@@ -1,31 +1,42 @@
 // Tree Kit — the tree builder (moved here from Oathwild's js/client/render/story-trees.js on 2026-11-26 so there is ONE
 // copy: Oathwild imports this file by path, like housekit and proctown). History: Thousandvale's storybook big-leaf
 // trees (2026-10-20, owner: "big interesting leaves", "more cartoony and mythical rather than realistic"), copied into
-// Oathwild 2026-11-24 with fluffy leaf tufts (js/tufts.js), and now built from PARTS in data/species.json.
+// Oathwild 2026-11-24 with fluffy leaf tufts (js/tufts.js), built from PARTS in data/species.json (2026-11-26), and in
+// round 3 (2026-11-30, owner, with a WoW forest picture: "this is how trees should look … Fantasy") given forked trunks,
+// pointed conifers, palms with a crown shaft, tree ferns with a shaggy trunk, bushes, bamboo, fruit you see in 3D,
+// states (sapling … ancient, bare, dead, stump, fallen, log) and seasons.
 //
-// HOW A TREE IS BUILT: every tree is first PLANNED from its seed — trunk path, roots, limbs, and a few round leaf CLUMPS
+// HOW A TREE IS BUILT: every tree is first PLANNED from its seed — trunk path, roots, limbs, and round leaf CLUMPS
 // (centre + radius) — and the plan is the same at every detail level. Each level only decides how many pieces draw it:
 //   level 0  a fluted, twisting trunk with a root flare; thick limbs into each clump; each clump a ball of big tufts
 //   level 1  the same clumps with fewer tufts, six-sided trunk
 //   level 2  the same clumps, fewest tufts, a five-sided trunk
 // so the silhouette, the colours and the size of a leaf are the same at 10 m and at 400 m (lessons rule 74).
 //
+// WHY A TREE IS ~1-2 THOUSAND TRIANGLES, NOT 17 THOUSAND: a tree is a tube (8 sides × ~12 rings ≈ 200 triangles), a
+// few limbs (5 sides × 4 rings ≈ 40 each) and leaf tufts — each tuft is ONE square (2 triangles) that the graphics card
+// turns to face the camera, so a clump of 26 tufts is 52 triangles. The page's corner counter is the whole scene: the
+// tree, the same tree again for its shadow, the 1.8 m person (~15,700) and the ground.
+//
 // Output: { bark, foliage, tufts } BufferGeometries with position, normal, uv, color, aWind (local sway weight, phase)
 // and aSway (the tree's height, how far its top bends in a gale, sway speed, leaf flutter — read by js/wind.js), Y up,
-// origin on the ground. Leaf cards sample the kit's leaf atlas (highdef-3d/js/kit/textures.js) through cellRect.
+// origin on the ground. Foliage cards (fronds, willow curtains, accents) sample the card atlas (js/cards.js) when the
+// caller passes tufts, else highdef-3d's leaf atlas (the old path).
 //
-//   buildStoryTree(id, { seed, lod, tufts, species })  -> { bark, foliage, tufts, height, radius, trunkRadius, plan, tris }
+//   buildStoryTree(id, { seed, lod, tufts, cards, species, state, season })
+//       -> { bark, foliage, tufts, height, scaleHeight, radius, trunkRadius, plan, tris, barkPicture, foliageAtlas }
 //       `species` (optional) draws that parts object instead of SPECIES[id] (the page's live edits)
-//   storyPlan(id, seed, species?)   the level-free plan (pure; tests read it)
+//       `state` js/states.js STATES (default 'mature'), `season` 'spring' | 'summer' | 'autumn' | 'winter'
+//       scaleHeight: the height to scale by so a stump / log / sapling stays in proportion with its grown tree
+//   storyPlan(id, seed, species?, state?)   the level-free plan (pure; tests read it)
 //   trunkRadiusAt(plan, y)          the drawn trunk's mean radius at height y (own units) — the collider measure
 //   hasStoryTree(id)
-//
-// The numbers live in data/species.json (js/species.js reads it). Nothing here changes the shared kit.
-
 import * as THREE from 'three';
 import { buildTree, cellRect, makeRng } from '../../highdef-3d/js/kit/trees.js';
-import { SPECIES, DATA, rowOf } from './species.js';
+import { SPECIES, DATA, rowOf, forget } from './species.js';
 import { buildTufts, tierClumps } from './tufts.js';
+import { cardAtlas, CARD_CELLS_ONLY } from './cards.js';
+import { stateSpecies, seasonLeaves, DEADWOOD } from './states.js';
 
 const STORY_LOD = DATA.detail;
 
@@ -38,7 +49,10 @@ const rand = (rng, a, b) => a + (b - a) * rng();
 const CORE_CELL = cellRect(3, 2);
 /** The kit's bark picture is a dark pine bark; storybook trunks are lighter and warmer (on top of each row's `bark`). */
 const BARK_GAIN = 1.4;
-const coreUV = (u, v) => [lerp(CORE_CELL.u0, CORE_CELL.u1, 0.5 + u * 0.16), lerp(CORE_CELL.v0, CORE_CELL.v1, 0.55 + v * 0.16)];
+/** Roughly each bark picture's own colour — a stump's cut face is painted in vertex colour over it. */
+const BARK_BASE = { pine: [0.24, 0.17, 0.12], oak: [0.27, 0.23, 0.19], birch: [0.72, 0.7, 0.66], dead: [0.38, 0.36, 0.33] };
+let coreCell = CORE_CELL;
+const coreUV = (u, v) => [lerp(coreCell.u0, coreCell.u1, 0.5 + u * 0.16), lerp(coreCell.v0, coreCell.v1, 0.55 + v * 0.16)];
 
 export const hasStoryTree = name => Object.prototype.hasOwnProperty.call(SPECIES, name);
 
@@ -88,8 +102,8 @@ export function addSway(g, sway) {
   g.setAttribute('aSway', new THREE.Float32BufferAttribute(a, 4));
   return g;
 }
-/** How far a tree's top travels in a full gale, as a share of its height: whippy (stiffness 0) 12 %, stiff (1) 1.5 %. */
-export const galeBend = stiffness => lerp(0.12, 0.015, clamp(stiffness, 0, 1));
+/** How far a tree's top travels in a full gale, as a share of its height: whippy (stiffness 0) 14 %, stiff (1) 2.5 %. */
+export const galeBend = stiffness => lerp(0.14, 0.025, clamp(stiffness, 0, 1));
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The plan (level-free)
@@ -138,6 +152,38 @@ function roundClumps(rng, S, cy, R) {
 }
 
 /**
+ * A FORKED crown (round 3, branches.forks): the trunk splits at the crown into `forks` thick main limbs that rise and
+ * spread; each carries a big clump at its end and one or two smaller ones beside it, with thinner side limbs into those.
+ * The crown is the sum of its limbs' masses — lumpy, wide, with dark gaps and the limbs showing under it, like a
+ * painted fantasy oak — instead of one ball on a stick. Own random numbers: forks 0 changes nothing else.
+ */
+function forkedCrown(plan, S, R, cy, seed) {
+  const rr = makeRng(seed * 211 + 5), n = S.forks, T = plan.trunk;
+  const out = [], limbs = [];
+  out.push({ c: V(rand(rr, -0.12, 0.12) * R, cy + R * S.squash * 0.45, rand(rr, -0.12, 0.12) * R), r: R * 0.42 * S.clumpK });
+  const a0 = rr() * TAU;
+  for (let k = 0; k < n; k++) {
+    const a = a0 + (k / n) * TAU + rand(rr, -0.35, 0.35);
+    const t0 = rand(rr, 0.8, 0.97), from = trunkPointAt(T, t0);
+    const reach = R * rand(rr, 0.6, 0.8) * (n <= 2 ? 0.8 : 1), y = cy + R * S.squash * rand(rr, -0.25, 0.2);
+    const end = az(a).multiplyScalar(reach).setY(y);
+    const mid = from.clone().lerp(end, 0.45).add(V(0, (end.y - from.y) * (0.2 + S.branchRise) + R * 0.05, 0));
+    const r0 = trunkR(T, t0) * clamp(1.35 / Math.sqrt(n), 0.55, 0.85), r1 = r0 * 0.42;
+    limbs.push({ pts: [from, mid, end], r0, r1, fork: true });
+    out.push({ c: end.clone().add(V(0, R * 0.08, 0)), r: R * rand(rr, 0.36, 0.44) * S.clumpK, limb: limbs.length - 1 });
+    // one or two side masses off each main limb: a short thin limb from the limb's middle, outward and up
+    const sides = rr() < 0.55 ? 2 : 1;
+    for (let j = 0; j < sides; j++) {
+      const b = a + (j ? 1 : -1) * rand(rr, 0.45, 0.85), at = mid.clone().lerp(end, rand(rr, 0.35, 0.6));
+      const c = at.clone().add(az(b).multiplyScalar(R * rand(rr, 0.28, 0.4))).add(V(0, R * S.squash * rand(rr, -0.05, 0.22), 0));
+      limbs.push({ pts: [at, at.clone().lerp(c, 0.5).add(V(0, R * 0.06, 0)), c], r0: r1 * 0.9, r1: r1 * 0.35 });
+      out.push({ c, r: R * rand(rr, 0.26, 0.33) * S.clumpK, limb: limbs.length - 1, side: true });
+    }
+  }
+  return { clumps: out, limbs };
+}
+
+/**
  * A spreading crown's lower skirt (crown.spread 0..1): a ring of smaller clumps lower and further out than the main ring,
  * so an oak is a broad dome with drooping edges, not a ball on a stick — and the limbs that reach them show under the
  * crown. Own random numbers (spread 0 changes nothing else).
@@ -163,47 +209,96 @@ function clumpTints(plan, seed) {
   }
 }
 
+/** The species parts a plan reads: the state reshapes them (js/states.js), cached per (parts, state). */
+const STATE_CACHE = new WeakMap();
+function partsFor(sp, state) {
+  if (!state || state === 'mature' || DEADWOOD.includes(state) || state === 'bare') return sp;
+  let m = STATE_CACHE.get(sp); if (!m) STATE_CACHE.set(sp, (m = new Map()));
+  if (!m.has(state)) m.set(state, stateSpecies(sp, state));
+  return m.get(state);
+}
+
 /** The plan of one tree: everything every detail level draws, from the seed alone. */
-export function storyPlan(name, seed = 1, species = null) {
-  const sp = species || SPECIES[name];
-  if (!sp) throw new Error(`treekit: no tree "${name}"`);
+export function storyPlan(name, seed = 1, species = null, state = 'mature') {
+  const sp0 = species || SPECIES[name];
+  if (!sp0) throw new Error(`treekit: no tree "${name}"`);
+  const sp = partsFor(sp0, state);
   const S = rowOf(sp);
   const rng = makeRng(seed);
   const h = S.h * rand(rng, 0.94, 1.06);
-  const plan = { name, seed, form: S.form, h, S, limbs: [], clumps: [], tiers: [], fronds: [], strands: [], accents: [], stubs: [], roots: [] };
+  const plan = { name, seed, form: S.form, h, S, sp, state, limbs: [], clumps: [], tiers: [], fronds: [], strands: [], accents: [], stubs: [], roots: [], fruit: [], culms: [], trunkStubs: [] };
   if (S.form === 'round' || S.form === 'weep') {
     const trunkTop = h * S.trunkH, R = S.crownR;
-    const cy = trunkTop + R * S.squash * 0.75;
-    plan.trunk = trunkPlan(rng, S, trunkTop + R * 0.15, { lean: 0.04, bend: 0.05 });
-    plan.clumps = roundClumps(rng, S, cy, R);
+    // a forked crown sits higher above the split, so the limbs show between the leaf masses (the fantasy-oak look)
+    const cy = trunkTop + R * S.squash * (S.forks ? 1.05 : 0.75);
+    plan.trunk = trunkPlan(rng, S, trunkTop + R * (S.forks ? 0.02 : 0.15), { lean: 0.04, bend: 0.05 });
+    if (S.forks > 0) {
+      // the forked crown has its own random numbers; the old ball crown's draws are still taken so roots etc. match
+      roundClumps(rng, S, cy, R);
+      const f = forkedCrown(plan, S, R, cy, seed);
+      plan.clumps = f.clumps; plan.limbs.push(...f.limbs); plan.forked = true;
+    } else plan.clumps = roundClumps(rng, S, cy, R);
     plan.skirt = skirtClumps(makeRng(seed * 53 + 11), S, cy, R);
     plan.canopy = { c: V(0, cy, 0), R, H: R * S.squash };
     if (S.form === 'weep') {
-      // the curtain: strands hang from the canopy's rim, longest at the front of the dome
       const a0 = rng() * TAU;
       for (let k = 0; k < S.strands; k++) {
         const a = a0 + (k / S.strands) * TAU + rand(rng, -0.12, 0.12), d = R * rand(rng, 0.72, 1.02);
         plan.strands.push({ top: az(a).multiplyScalar(d).setY(cy + R * S.squash * rand(rng, -0.1, 0.25)), len: rand(rng, 0.45, 0.72) * cy * (S.strandK ?? 1), w: R * 0.34, a, ph: rng() });
       }
     }
+  } else if (S.form === 'bush') {
+    // a bush: several stems from the ground fanning out into a low dome of overlapping clumps (no trunk to speak of)
+    // the dome is as tall as the bush (size.height) times crown.squash, as wide as crown.radius
+    const R = S.crownR, sq = (S.squash ?? 0.75) * (h / (R * 1.1)), n = S.stems ?? 4, rr = makeRng(seed * 31 + 7);
+    plan.trunk = trunkPlan(rng, S, R * sq * 0.5, { lean: 0.02, bend: 0.02 });
+    plan.clumps.push({ c: V(0, R * sq * 0.95, 0), r: R * 0.55 * S.clumpK });
+    const m = Math.max(3, S.clumps), a0 = rr() * TAU;
+    for (let k = 0; k < m; k++) {
+      const a = a0 + (k / m) * TAU + rand(rr, -0.3, 0.3), low = k % 2 === 1;
+      const c = az(a).multiplyScalar(R * (low ? rand(rr, 0.62, 0.78) : rand(rr, 0.35, 0.5))).setY(R * sq * (low ? rand(rr, 0.3, 0.45) : rand(rr, 0.62, 0.8)));
+      plan.clumps.push({ c, r: R * (low ? rand(rr, 0.34, 0.42) : rand(rr, 0.42, 0.5)) * S.clumpK });
+    }
+    for (let k = 0; k < n; k++) {
+      const cl = plan.clumps[1 + (k % m)], a = Math.atan2(cl.c.z, cl.c.x);
+      const from = az(a).multiplyScalar(S.rB * 0.6).setY(-0.05);
+      plan.limbs.push({ pts: [from, from.clone().lerp(cl.c, 0.5).add(V(0, R * 0.12, 0)), cl.c.clone().lerp(V(0, cl.c.y, 0), 0.25)], r0: S.rB, r1: S.rB * 0.35 });
+    }
+    plan.canopy = { c: V(0, R * sq * 0.6, 0), R, H: R * sq * 0.6 };
+    plan.noTrunk = true;
+  } else if (S.form === 'bamboo') {
+    // a clump of canes: segmented green culms leaning out a little, leaves in the upper half of each
+    const n = S.culms ?? 9, rr = makeRng(seed * 59 + 3), R = S.crownR;
+    for (let k = 0; k < n; k++) {
+      const a = rr() * TAU, d = Math.sqrt(rr()) * S.rB * 5, base = az(a).multiplyScalar(d).setY(-0.2);
+      const hh = h * rand(rr, 0.7, 1.05), lean = az(a + rand(rr, -0.4, 0.4)).multiplyScalar(hh * rand(rr, 0.12, 0.28));
+      const ctrl = [base, base.clone().add(lean.clone().multiplyScalar(0.15)).setY(hh * 0.35), base.clone().add(lean.clone().multiplyScalar(0.55)).setY(hh * 0.72), base.clone().add(lean).setY(hh)];
+      plan.culms.push({ ctrl, r: S.rB * rand(rr, 0.75, 1.1) });
+      const top = ctrl[3];
+      for (let j = 0; j < 4; j++) {
+        const t = lerp(0.42, 1, j / 3), p = new THREE.CatmullRomCurve3(ctrl).getPoint(t);
+        plan.clumps.push({ c: p.clone().add(az(rr() * TAU).multiplyScalar(R * 0.2)), r: R * rand(rr, 0.14, 0.22) * S.clumpK, flat: 0.7 });
+      }
+      void top;
+    }
+    plan.trunk = trunkPlan(rng, S, h, { lean: 0.02, bend: 0.02 }); plan.noTrunk = true;   // not drawn; a stump or log of bamboo is one cane
+    plan.canopy = { c: V(0, h * 0.75, 0), R: R * 1.5, H: h * 0.3 };
   } else if (S.form === 'tall') {
-    // a trunk that runs up through the crown, clumps stacked along it (a birch's or beech's tall oval)
     const trunkTop = h * 0.9, R = S.crownR, y0 = h * S.trunkH, y1 = h - R * 0.55;
     plan.trunk = trunkPlan(rng, S, trunkTop, { lean: 0.03, bend: 0.03 });
     const n = S.clumps;
     for (let k = 0; k < n; k++) {
-      const t = n === 1 ? 0.5 : k / (n - 1), w = Math.sin(lerp(0.35, 0.92, t) * Math.PI);    // widest a little below the middle
+      const t = n === 1 ? 0.5 : k / (n - 1), w = Math.sin(lerp(0.35, 0.92, t) * Math.PI);
       const a = rng() * TAU, d = R * 0.32 * w * (k === n - 1 ? 0.2 : 1);
       plan.clumps.push({ c: az(a).multiplyScalar(d).setY(lerp(y0 + R * 0.5, y1, t)), r: R * lerp(0.5, 0.82, w) * (k === n - 1 ? 0.8 : 1) * S.clumpK });
     }
-    // and two side clumps low on the crown so it is not a stick through a pile of balls
     for (let k = 0; k < 2; k++) { const a = rng() * TAU; plan.clumps.push({ c: az(a).multiplyScalar(R * 0.62).setY(lerp(y0, y1, 0.3 + 0.25 * k)), r: R * 0.48 * S.clumpK }); }
     plan.canopy = { c: V(0, (y0 + h) / 2, 0), R, H: (h - y0) / 2 };
   } else if (S.form === 'tiers' || S.form === 'crown') {
-    // a pine's trunk ends inside its top pad (no bare pole above the flat top); a fir / spruce runs up to its point
+    // a pine's trunk ends inside its top pad; a fir / spruce runs right up to its point (round 3: the point is the
+    // tree's height, and the tufts climb all the way up it — tufts.js tierClumps)
     const topT = (S.tiers - 1) / S.tiers;
-    const ybT = h * S.trunkH + 0.6, tipT = lerp(ybT, h * 0.8, Math.pow(topT, 0.92)) + (h - ybT) / S.tiers * 1.55;   // a fir's top tier's point
-    const trunkTop = S.form === 'crown' ? lerp(h * S.trunkH, h * 0.86, topT) + S.crownR * lerp(1, 0.55, topT) * 0.62 * 0.5 : Math.min(h * 0.97, tipT * 0.97);
+    const trunkTop = S.form === 'crown' ? lerp(h * S.trunkH, h * 0.86, topT) + S.crownR * lerp(1, 0.55, topT) * 0.62 * 0.5 : h * 0.93;
     plan.trunk = trunkPlan(rng, S, trunkTop, { lean: 0.015, bend: 0.012 });
     const n = S.tiers, yb = S.form === 'crown' ? h * S.trunkH : h * S.trunkH + 0.6;
     for (let k = 0; k < n; k++) {
@@ -214,6 +309,7 @@ export function storyPlan(name, seed = 1, species = null) {
       plan.tiers.push({ y, R, H: tierH, a: rng() * TAU, ph: rng() });
     }
     plan.canopy = { c: V(0, (yb + h) / 2, 0), R: S.crownR, H: (h - yb) / 2 };
+    if (S.form === 'tiers') plan.tip = trunkPointAt(plan.trunk, 1).add(V(0, h * 0.06, 0));   // the trunk ends inside the spire
   } else if (S.form === 'snag') {
     plan.trunk = trunkPlan(rng, S, h, { lean: 0.07, bend: 0.06 });
     for (let k = 0; k < S.limbs; k++) {
@@ -224,15 +320,36 @@ export function storyPlan(name, seed = 1, species = null) {
     plan.trunk = trunkPlan(rng, S, h, { lean: S.form === 'palm' ? 0.16 : 0.06, bend: S.form === 'palm' ? 0.06 : 0.02 });
     plan.trunk.segmented = S.form === 'palm';
     const top = trunkPointAt(plan.trunk, 1);
-    const a0 = rng() * TAU;
+    const a0 = rng() * TAU, fern = S.form === 'fern';
     for (let k = 0; k < S.fronds; k++) {
       const a = a0 + (k / S.fronds) * TAU + rand(rng, -0.2, 0.2);
-      plan.fronds.push({ base: top.clone(), a, len: S.frondLen * rand(rng, 0.85, 1.12), lift: rand(rng, 0.25, 0.6), droop: rand(rng, 0.55, 0.9), ph: rng(), col: k % 4 });
+      // a tree fern's crown is a shuttlecock: alternate fronds rise steeply then arch (round 3, owner: "tree fern look terrible")
+      const upper = fern && k % 2 === 0;
+      plan.fronds.push({ base: top.clone(), a, len: S.frondLen * rand(rng, 0.85, 1.12) * (upper ? 0.92 : 1), lift: upper ? rand(rng, 0.85, 1.25) : rand(rng, 0.25, 0.6), droop: upper ? rand(rng, 0.45, 0.7) : rand(rng, 0.55, 0.9), ph: rng(), col: k % 4, look: S.frondLook });
+    }
+    // young fronds standing up in the middle (a palm's spear, a fern's fiddleheads) — the crown is not a flat lid
+    const rs = makeRng(seed * 97 + 41);
+    for (let k = 0; k < (S.spears ?? (fern ? 3 : 2)); k++) {
+      const a = rs() * TAU;
+      plan.fronds.push({ base: top.clone(), a, len: S.frondLen * rand(rs, 0.4, 0.6), lift: rand(rs, 2.2, 3.4), droop: 0.05, ph: rs(), col: 0, look: S.frondLook, spear: true });
+    }
+    // old fronds hanging dead down the trunk (a fan palm's skirt)
+    for (let k = 0; k < (S.deadFronds ?? 0); k++) {
+      const a = rs() * TAU;
+      plan.fronds.push({ base: top.clone().add(V(0, -S.frondLen * 0.1, 0)), a, len: S.frondLen * rand(rs, 0.5, 0.65), lift: rand(rs, -5, -3.2), droop: 0.02, ph: rs(), col: 0, look: 3, dead: true });
+    }
+    // a tree fern's shaggy trunk: the stubs of old fronds all the way up, pointing out and down
+    if (S.stubs) {
+      const rt = makeRng(seed * 131 + 17);
+      for (let k = 0; k < S.stubs; k++) {
+        const t = lerp(0.5, 0.98, Math.sqrt((k + rt() * 0.6) / S.stubs));   // thickest near the crown, like old frond bases
+        plan.trunkStubs.push({ t, a: k * 2.39996 + rt() * 0.5, len: S.rB * rand(rt, 0.5, 0.95), down: rand(rt, 0.6, 1.3) });
+      }
     }
     plan.canopy = { c: top.clone(), R: S.frondLen, H: S.frondLen * 0.5 };
   }
   // limbs: from the trunk's top half into each clump (round / weep); tall trees get short ones from the trunk
-  if (plan.clumps.length && plan.trunk) {
+  if (plan.clumps.length && plan.trunk && !plan.forked && S.form !== 'bush') {
     const L = S.form === 'tall' ? plan.clumps.length - 1 : Math.min(S.limbs, plan.clumps.length - 1);
     const order = plan.clumps.slice(1).map((c, i) => [c, i]).sort((x, y) => y[0].r - x[0].r).slice(0, L);
     for (const [cl] of order) {
@@ -240,10 +357,10 @@ export function storyPlan(name, seed = 1, species = null) {
       const from = trunkPointAt(plan.trunk, t0), to = cl.c.clone().lerp(V(0, cl.c.y, 0), 0.25);
       const mid = from.clone().lerp(to, 0.5).add(V(0, (to.y - from.y) * S.branchRise + 0.3, 0));
       plan.limbs.push({ pts: [from, mid, to], r0: trunkR(plan.trunk, t0) * S.branchR0, r1: trunkR(plan.trunk, t0) * S.branchR1 });
+      cl.limb = plan.limbs.length - 1;
     }
   }
-  // a spreading crown's skirt: each lower clump gets a limb from the trunk below the crown, arching out to it (the
-  // branches you see under an oak); then the skirt joins the clumps (tufts, colours, accents)
+  // a spreading crown's skirt: each lower clump gets a limb from the trunk below the crown, arching out to it
   if (plan.skirt?.length && plan.trunk) {
     const rr = makeRng(seed * 71 + 3);
     for (const cl of plan.skirt) {
@@ -251,6 +368,7 @@ export function storyPlan(name, seed = 1, species = null) {
       const from = trunkPointAt(plan.trunk, t0), to = cl.c.clone().lerp(V(0, cl.c.y, 0), 0.3);
       const mid = from.clone().lerp(to, 0.55).add(V(0, (to.y - from.y) * (S.branchRise + 0.35) + 0.2, 0));
       plan.limbs.push({ pts: [from, mid, to], r0: trunkR(plan.trunk, t0) * S.branchR0 * 0.78, r1: trunkR(plan.trunk, t0) * S.branchR1 * 0.8 });
+      cl.limb = plan.limbs.length - 1;
     }
     plan.clumps.push(...plan.skirt);
   }
@@ -259,21 +377,28 @@ export function storyPlan(name, seed = 1, species = null) {
     for (let k = 0; k < S.accent.n; k++) {
       const cl = plan.clumps[k % plan.clumps.length], d = sphereDir(k, S.accent.n, rng() * TAU);
       if (d.y < -0.2) d.y = -d.y;
-      plan.accents.push({ p: cl.c.clone().addScaledVector(d, cl.r * 0.92), n: d, s: cl.r * rand(rng, 0.26, 0.36), ph: rng() });
+      plan.accents.push({ p: cl.c.clone().addScaledVector(d, cl.r * 0.92), n: d, s: cl.r * rand(rng, 0.26, 0.36) * (S.accent.kind === 'glow' ? 0.4 : 1), ph: rng() });
     }
   }
-  // a clump's picture: any of the four broadleaf clusters; for small-leaved trees the dense round-leaf one (the other three are sprigs)
   plan.leafCells = plan.clumps.map(() => { const c = Math.floor(rng() * 4) % 4; return cellRect(S.leafRow === 2 ? 3 : c, S.leafRow ?? 0); });
   for (const cl of plan.clumps) cl.ph = rng(), cl.roll = rng() * TAU;
   clumpTints(plan, seed);
-  // roots: buttresses that leave the trunk a little above the ground and dive into it (their own random numbers, so
-  // adding roots moves nothing else)
+  // roots: buttresses that leave the trunk a little above the ground and dive into it (their own random numbers)
   const RT = S.roots;
   if (RT && RT.count > 0 && plan.trunk) {
     const rr = makeRng(seed * 977 + 13), a0 = rr() * TAU;
     for (let k = 0; k < RT.count; k++) {
       const a = a0 + (k / RT.count) * TAU + rand(rr, -0.35, 0.35) / Math.max(1, RT.count / 3);
       plan.roots.push({ a, reach: S.rB * RT.reach * rand(rr, 0.8, 1.15), r: S.rB * RT.thickness * rand(rr, 0.8, 1.1), rise: S.rB * RT.rise * rand(rr, 0.75, 1.2), ph: rr() });
+    }
+  }
+  // fruit you see in 3D (fruit.count): hanging on the lower, outer side of the clumps (their own random numbers)
+  if (S.fruit && plan.clumps.length) {
+    const rf = makeRng(seed * 307 + 19), F = S.fruit;
+    for (let k = 0; k < F.n; k++) {
+      const cl = plan.clumps[(k * 7 + 3) % plan.clumps.length], a = rf() * TAU, y = rand(rf, -0.75, 0.25);
+      const d = V(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y));
+      plan.fruit.push({ p: cl.c.clone().addScaledVector(d, cl.r * rand(rf, 0.78, 0.95)), n: d, r: F.size * rand(rf, 0.85, 1.15), kind: F.kind, look: F.look, ph: cl.ph ?? rf() });
     }
   }
   return plan;
@@ -301,11 +426,11 @@ function sphereDir(i, n, turn = 0) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Drawing a plan at one detail level
 // ---------------------------------------------------------------------------------------------------------------------
-
+const MOSS = [0.55, 0.85, 0.32];
 /** Sweep a ring along a path. pts: [{ p, r, wind, ao }]. Ridges (fluting) turn up the tube by `twist` turns. */
 function tube(buf, pts, o) {
   const sides = o.sides, tint = o.tint, lobes = Math.max(2, Math.floor(sides / 2));
-  const ridgeK = clamp((sides - 3) / 5, 0, 1);   // 8 sides: full ridges; 6: 60 %; 5: 40 % (no star-shaped trunk foot)
+  const ridgeK = clamp((sides - 3) / 5, 0, 1);
   let nrm = null, arc = 0;
   const rings = [];
   const circ = TAU * Math.max(pts[0].r, 0.05);
@@ -322,10 +447,14 @@ function tube(buf, pts, o) {
       const a = (s / sides) * TAU;
       const out = nrm.clone().multiplyScalar(Math.cos(a)).addScaledVector(b, Math.sin(a));
       const ridge = o.ridge ? 1 + o.ridge * ridgeK * (1 + 1.6 * Math.max(0, 1 - f / 0.2)) * Math.cos(lobes * a + o.twist * TAU * f) : 1;
-      const seg = o.segmented && sides > 3 ? 1 + 0.12 * Math.cos(arc * 2.6) : 1;
-      const p = q.p.clone().addScaledVector(out, q.r * ridge * seg);
+      const seg = o.segmented && sides > 3 ? 1 + 0.12 * Math.cos(arc * (o.segK ?? 2.6)) : 1;
+      const jag = q.jag ? 1 + q.jag * Math.sin(a * 5 + q.jagPh) : 1;
+      const p = q.p.clone().addScaledVector(out, q.r * ridge * seg * jag);
+      if (q.lift) p.y += q.lift * (0.5 + 0.5 * Math.sin(a * 3 + (q.jagPh || 0)));
       const ao = (q.ao ?? 1) * (0.9 + 0.1 * Math.cos(lobes * a + o.twist * TAU * f));
-      ring.push(buf.v(p, out, (s / sides) * 2, (arc / circ), [tint[0] * ao, tint[1] * ao, tint[2] * ao], q.wind ?? 0, o.phase ?? 0));
+      let c = [tint[0] * ao, tint[1] * ao, tint[2] * ao];
+      if (o.moss && out.y > 0.2) { const m = clamp((out.y - 0.2) * 1.6, 0, 1) * o.moss; c = [lerp(c[0], MOSS[0] * o.mossK, m), lerp(c[1], MOSS[1] * o.mossK, m), lerp(c[2], MOSS[2] * o.mossK, m)]; }
+      ring.push(buf.v(p, out, (s / sides) * 2, (arc / circ), c, q.wind ?? 0, o.phase ?? 0));
     }
     rings.push(ring);
   }
@@ -335,6 +464,7 @@ function tube(buf, pts, o) {
     const c = buf.v(q.p, UP, 0.5, 0.5, tint.map(x => x * 0.8), q.wind ?? 0, o.phase ?? 0);
     for (let s = 0; s < sides; s++) buf.tri(last[s], last[s + 1], c);
   }
+  return rings;
 }
 
 /**
@@ -383,7 +513,7 @@ function puff(buf, c, r, shape, o) {
     const ids = [];
     for (let k = 0; k < 3; k++) {
       const d = shape[i + k];
-      const lump = 1 + 0.12 * Math.sin(d.x * 7.1 + d.z * 5.3 + o.seed) ;
+      const lump = 1 + 0.12 * Math.sin(d.x * 7.1 + d.z * 5.3 + o.seed);
       const p = c.clone().add(V(d.x * r * lump, d.y * r * o.sq * lump, d.z * r * lump));
       const n = V(d.x, d.y * 0.8 + 0.25, d.z).normalize();
       const [u, v] = coreUV(d.x, d.y);
@@ -407,27 +537,43 @@ function canopyShade(S, canopy, tint) {
   };
 }
 
+const barkTint = S => S.bark.map(x => x * BARK_GAIN);
+
 function drawTrunk(bark, plan, L, rng) {
   const T = plan.trunk, S = plan.S, n = Math.max(2, L.rings + (L.sides > 3 && plan.form === 'snag' ? 1 : 0));
-  // a birch's dark bands: each is a pair of close rings drawn dark, between light ones (level 0 and 1)
   const bandT = S.bands && L.sides > 3 ? [0.16, 0.29, 0.43, 0.55, 0.68, 0.8] : [];
   const ts = [];
   for (let i = 0; i < n; i++) ts.push(i / (n - 1));
-  if (L.sides > 3) ts.push(...(L.sides > 6 ? [0.035, 0.08] : [0.06]));      // the root flare gets its own rings (it is all in the first sixth)
+  if (L.sides > 3) ts.push(...(L.sides > 6 ? [0.035, 0.08] : [0.06]));
   for (const c of bandT) ts.push(c - 0.035, c - 0.012, c + 0.012, c + 0.035);
   ts.sort((a, b) => a - b);
   const dark = t => bandT.some(c => Math.abs(t - c) < 0.02);
   const pts = ts.map(t => ({ p: trunkPointAt(T, t), r: L.sides === 3 ? trunkR(T, t) * 1.12 : trunkR(T, t), wind: 0.25 * t * t, ao: lerp(0.55, 1, Math.min(1, t * 3)) * (dark(t) ? 0.38 : 1) }));
-  if (plan.form === 'snag') pts[pts.length - 1].r *= 0.6;
-  tube(bark, pts, { sides: L.sides, tint: S.bark.map(x => x * BARK_GAIN), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: T.phase, cap: plan.form !== 'snag' && L.sides > 3, segmented: T.segmented });
+  if (plan.form === 'snag' || plan.state === 'dead') pts[pts.length - 1].r *= 0.6;
+  tube(bark, pts, { sides: L.sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: T.phase, cap: plan.form !== 'snag' && plan.state !== 'dead' && L.sides > 3, segmented: T.segmented, segK: plan.form === 'palm' ? 2.6 : 2.6 });
   return pts;
 }
 
+/** A tree fern's shaggy trunk: the stubs of old fronds, short tapering cones pointing out and a little down. */
+function drawTrunkStubs(bark, plan, L) {
+  if (!plan.trunkStubs.length || L.sides <= 3) return;
+  const take = L.sides > 6 ? plan.trunkStubs : plan.trunkStubs.filter((_, i) => i % 2 === 0);
+  const tint = barkTint(plan.S).map(x => x * 0.85);
+  for (const st of take) {
+    const from = trunkPointAt(plan.trunk, st.t), r0 = trunkR(plan.trunk, st.t);
+    const dir = az(st.a).setY(-st.down).normalize();
+    const a = from.clone().addScaledVector(az(st.a), r0 * 0.7), b = a.clone().addScaledVector(dir, st.len);
+    tube(bark, [{ p: a, r: r0 * 0.34, wind: 0.25 * st.t * st.t, ao: 0.7 }, { p: b, r: r0 * 0.12, wind: 0.25 * st.t * st.t, ao: 1 }], { sides: 3, tint, ridge: 0, twist: 0, phase: plan.trunk.phase });
+  }
+}
+
 function drawLimbs(bark, plan, L) {
-  for (const lb of L.limbSides ? plan.limbs : []) {
-    const path = pathThrough(lb.pts, L.limbSides > 4 ? 5 : 3);
+  for (const lb of L.limbSides || plan.forked || plan.S.form === 'bush' ? plan.limbs : []) {
+    if (!L.limbSides && !lb.fork && plan.S.form !== 'bush') continue;   // far level: only the main forks (the silhouette)
+    const sides = Math.max(3, !lb.fork && L.limbSides <= 4 ? 3 : L.limbSides || 3);   // thin side limbs: three sides past the near level
+    const path = pathThrough(lb.pts, sides > 4 ? 5 : 3);
     const pts = path.map((p, i) => ({ p, r: lerp(lb.r0, lb.r1, i / (path.length - 1)), wind: lerp(0.22, 0.4, i / (path.length - 1)), ao: lerp(0.75, 0.95, i / (path.length - 1)) }));
-    tube(bark, pts, { sides: L.limbSides, tint: plan.S.bark.map(x => x * BARK_GAIN), ridge: 0, twist: 0, phase: plan.trunk.phase });
+    tube(bark, pts, { sides: lb.fork ? Math.max(sides, Math.min(L.sides, 6)) : sides, tint: barkTint(plan.S), ridge: lb.fork && L.sides > 5 ? plan.S.ridge * 0.6 : 0, twist: plan.S.twist * 0.3, phase: plan.trunk?.phase ?? 0 });
   }
   for (const st of plan.stubs.slice(0, L.limbSides ? 99 : 3)) {
     const from = trunkPointAt(plan.trunk, st.t), dir = az(st.a).setY(st.rise).normalize();
@@ -435,17 +581,50 @@ function drawLimbs(bark, plan, L) {
     const dir2 = az(st.a + st.kink).setY(st.rise + 1.1).normalize();
     const tip = elbow.clone().addScaledVector(dir2, st.len * 0.5);
     const r0 = trunkR(plan.trunk, st.t) * 0.62;
-    // a dead tree's crooked limbs ARE its silhouette, so the far level keeps them (one straight piece each)
     const pts = [{ p: from, r: r0, wind: 0.2, ao: 0.8 }, { p: elbow, r: r0 * 0.6, wind: 0.28, ao: 0.9 }, { p: tip, r: r0 * 0.12, wind: 0.35, ao: 1 }];
     tube(bark, L.limbSides ? pts : [pts[0], { ...pts[2], r: r0 * 0.3 }],
-      { sides: Math.max(3, L.limbSides), tint: plan.S.bark.map(x => x * BARK_GAIN), ridge: 0, twist: 0, phase: plan.trunk.phase });
+      { sides: Math.max(3, L.limbSides), tint: barkTint(plan.S), ridge: 0, twist: 0, phase: plan.trunk.phase });
+  }
+}
+
+/**
+ * A bare crown (winter, the 'bare' and 'dead' states): every clump becomes a spray of twigs, so a leafless oak is a
+ * net of branches against the sky, not a pole with a few sticks. Conifers that lost their needles get level spokes
+ * per tier. The plan is unchanged, so the bare tree has exactly the shape of its leafy one.
+ */
+function drawTwigs(bark, plan, L, lod) {
+  if (lod === 2) return;
+  const T = plan.trunk, tint = barkTint(plan.S), rr = makeRng(plan.seed * 613 + 1);
+  const twigs = lod === 0 ? 5 : 3;
+  if (plan.tiers.length) {
+    for (const tr of plan.tiers) {
+      const m = lod === 0 ? 7 : 5, tt = clamp((tr.y - T.ctrl[0].y) / (T.ctrl[4].y - T.ctrl[0].y), 0, 1);
+      const from = trunkPointAt(T, tt), r0 = trunkR(T, tt) * 0.3;
+      for (let k = 0; k < m; k++) {
+        const a = tr.a + (k / m) * TAU, end = from.clone().add(az(a).multiplyScalar(tr.R * 0.85)).add(V(0, -tr.R * 0.18, 0));
+        tube(bark, [{ p: from, r: r0, wind: 0.3, ao: 0.8 }, { p: from.clone().lerp(end, 0.5).add(V(0, tr.R * 0.04, 0)), r: r0 * 0.5, wind: 0.36, ao: 0.9 }, { p: end, r: r0 * 0.12, wind: 0.42, ao: 1 }], { sides: 3, tint, ridge: 0, twist: 0, phase: tr.ph });
+      }
+    }
+    return;
+  }
+  for (const cl of plan.clumps) {
+    const lb = cl.limb != null ? plan.limbs[cl.limb] : null;
+    const from = lb ? lb.pts[2].clone() : trunkPointAt(T, 0.94);
+    const r0 = lb ? Math.max(lb.r1, 0.02) : trunkR(T, 0.94) * 0.4;
+    // into the clump's middle, then twigs out to its surface (upper half and sides)
+    tube(bark, [{ p: from, r: r0, wind: 0.35, ao: 0.85 }, { p: from.clone().lerp(cl.c, 0.5).add(V(0, cl.r * 0.1, 0)), r: r0 * 0.7, wind: 0.4, ao: 0.9 }, { p: cl.c.clone(), r: r0 * 0.5, wind: 0.45, ao: 0.95 }], { sides: 3, tint, ridge: 0, twist: 0, phase: cl.ph ?? 0 });
+    for (let k = 0; k < twigs; k++) {
+      const a = rr() * TAU, y = rand(rr, -0.15, 0.85), d = V(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y));
+      const end = cl.c.clone().addScaledVector(d, cl.r * rand(rr, 0.75, 1.05)), mid = cl.c.clone().lerp(end, 0.5).add(V(0, cl.r * 0.12, 0));
+      tube(bark, [{ p: cl.c.clone(), r: r0 * 0.45, wind: 0.5, ao: 0.95 }, { p: mid, r: r0 * 0.25, wind: 0.6, ao: 1 }, { p: end, r: r0 * 0.06, wind: 0.75, ao: 1 }], { sides: 3, tint, ridge: 0, twist: 0, phase: cl.ph ?? 0 });
+    }
   }
 }
 
 /** Roots: thick at the trunk, thinning as they dive into the ground a few trunk-widths out. */
 function drawRoots(bark, plan, L) {
   if (!plan.roots.length) return;
-  const sides = L.sides > 6 ? 5 : L.sides > 5 ? 4 : 3, tint = plan.S.bark.map(x => x * BARK_GAIN);
+  const sides = L.sides > 6 ? 5 : 3, tint = barkTint(plan.S);
   const rB = plan.S.rB;
   for (const rt of plan.roots) {
     const d = az(rt.a);
@@ -461,6 +640,15 @@ function drawRoots(bark, plan, L) {
   }
 }
 
+/** A bush's stems and a bamboo clump's canes. */
+function drawCulms(bark, plan, L) {
+  for (const cu of plan.culms) {
+    const path = pathThrough(cu.ctrl, L.sides > 6 ? 9 : L.sides > 5 ? 6 : 4);
+    const pts = path.map((p, i) => { const f = i / (path.length - 1); return { p, r: cu.r * lerp(1, 0.6, f), wind: 0.5 * f * f, ao: lerp(0.7, 1, f) }; });
+    tube(bark, pts, { sides: Math.max(3, L.sides - 2), tint: barkTint(plan.S), ridge: 0, twist: 0, phase: 0, segmented: true, segK: 6 / Math.max(0.05, cu.r * 10) });
+  }
+}
+
 function drawClumps(leaf, plan, L, lod) {
   const S = plan.S, shade = canopyShade(S, plan.canopy, S.leaf);
   const list = lod === 2 ? plan.clumps.slice().sort((a, b) => b.r - a.r).slice(0, plan.strands.length ? 3 : 4) : plan.clumps;
@@ -470,7 +658,6 @@ function drawClumps(leaf, plan, L, lod) {
     const wind = p => clamp(0.4 + 0.5 * p.clone().sub(cl.c).length() / cl.r, 0.4, 0.95);
     const sh = lod === 2 ? (p => shade(p, cl).map(x => x * 0.9)) : (p => shade(p, cl));
     if (lod === 2) {
-      // the far tree: two crossed upright cards per clump, the same picture as the near cards, the clump's full width
       for (let k = 0; k < 2; k++) {
         const f = az(cl.roll + k * Math.PI / 2);
         card(leaf, { c: cl.c.clone(), up: UP, facing: f, w: cl.r * 2.25, h: cl.r * 2.05, rows: 2, cols: 2, cell, bow: 0, shade: sh, normal: (p) => p.clone().sub(cl.c).setY(0).normalize().addScaledVector(UP, 0.9).normalize(), wind: () => 0.5, ph: cl.ph });
@@ -480,25 +667,25 @@ function drawClumps(leaf, plan, L, lod) {
     if (L.core) puff(leaf, cl.c, cl.r * (lod === 0 ? 0.66 : 0.72), lod === 0 ? ICO : OCTA, { sq: 0.86, seed: cl.ph * 10, shade: sh, wind: 0.5, ph: cl.ph });
     const n = L.cards, off = lod === 0 ? 0.5 : 0.4, size = lod === 0 ? 1.6 : 1.9;
     for (let k = 0; k < n; k++) {
-      const d = sphereDir(k, n + 1, cl.roll);                   // n+1 so the bottom-most direction (straight down) is skipped
+      const d = sphereDir(k, n + 1, cl.roll);
       const fr = frame(d.clone().addScaledVector(UP, 0.25), cl.roll * 3 + k * 1.7);
       card(leaf, { c: cl.c.clone().addScaledVector(d, cl.r * off), up: fr.up, facing: fr.facing, w: cl.r * size, h: cl.r * size, rows: L.cardRows, cell, bow: 0.22, shade: sh, normal: ball, wind, ph: cl.ph });
     }
   });
 }
 
-function drawAccents(leaf, plan, L) {
+function drawAccents(leaf, plan, L, cards) {
   const a = plan.S.accent; if (!a || !L.accent) return;
-  const cell = cellRect(3, 2), n = Math.round(plan.accents.length * L.accent);
+  const cell = cards ? cards.cell('spot', a.kind === 'blossom' ? 2 : a.kind === 'petal' ? 3 : 0) : cellRect(3, 2), n = Math.round(plan.accents.length * L.accent);
   for (let k = 0; k < n; k++) {
     const ac = plan.accents[k], fr = frame(ac.n, ac.ph * TAU);
-    card(leaf, { c: ac.p, up: fr.up, facing: fr.facing, w: ac.s, h: ac.s, rows: 2, cols: 2, cell, bow: 0, shade: () => a.color, normal: () => ac.n, wind: () => 0.8, ph: ac.ph });
+    card(leaf, { c: ac.p, up: fr.up, facing: fr.facing, w: ac.s, h: ac.s, rows: 2, cols: 2, cell, bow: 0, shade: () => cards ? a.color.map(x => x * 0.55) : a.color, normal: () => ac.n, wind: () => 0.8, ph: ac.ph });
   }
 }
 
-function drawStrands(leaf, plan, L, lod) {
+function drawStrands(leaf, plan, L, lod, cards, look) {
   if (!plan.strands.length) return;
-  const S = plan.S, shade = canopyShade(S, plan.canopy, S.leaf), cell = cellRect(0, 2);
+  const S = plan.S, shade = canopyShade(S, plan.canopy, S.leaf), cell = cards ? cards.cell('strand', look) : cellRect(0, 2);
   const n = lod === 2 ? 4 : Math.round(plan.strands.length * L.strandsK);
   const step = plan.strands.length / Math.max(1, n);
   for (let k = 0; k < n; k++) {
@@ -512,17 +699,14 @@ function drawStrands(leaf, plan, L, lod) {
 
 function drawTiers(leaf, plan, L, lod, { cones = false } = {}) {
   const S = plan.S, base0 = canopyShade(S, plan.canopy, S.leaf);
-  // under tufts the cone is only the dark solid middle (no needle spray cards: the tufts are the fringe)
   const shade = cones ? (p => base0(p).map(x => x * 0.62)) : base0;
   const sides = lod === 0 ? 8 : lod === 1 ? 6 : 3;
   const spokes = cones ? 0 : lod === 0 ? 8 : lod === 1 ? 5 : 0;
-  // far level: at most five skirts (the smallest, top one goes; the next one's point is carried up to the tip)
   const tiers = lod === 2 && plan.tiers.length > 5 ? plan.tiers.slice(0, 5).map((t, i, a) => (i === a.length - 1 ? { ...t, H: plan.tiers[plan.tiers.length - 1].y + plan.tiers[plan.tiers.length - 1].H - t.y } : t)) : plan.tiers;
   for (const [i, tr] of tiers.entries()) {
-    if (cones) continue;   // under tufts the skirts ARE the tufts (a solid cone showed through as flat dark paper)
+    if (cones) continue;
     const apexY = tr.y + tr.H, base = [], baseY = tr.y;
     const wind = 0.35 + 0.4 * (i / tiers.length);
-    // the solid skirt: a cone from a wavy rim to an apex (a fir is stacked cones in every picture book)
     const apex = leaf.v(V(0, apexY, 0), UP, ...coreUV(0, 0.9), shade(V(0, apexY, 0)).map(x => x * 1.05), wind, tr.ph);
     for (let s = 0; s <= sides; s++) {
       const a = tr.a + (s / sides) * TAU, wav = sides > 3 ? 1 + 0.1 * Math.cos(s * 2.0) : 1.1;
@@ -532,11 +716,9 @@ function drawTiers(leaf, plan, L, lod, { cones = false } = {}) {
     }
     for (let s = 0; s < sides; s++) leaf.tri(base[s], base[s + 1], apex);
     if (lod < 2) {
-      // its dark underside (seen from below on a slope), slightly domed
       const mid = leaf.v(V(0, baseY + tr.H * 0.22, 0), V(0, -1, 0), ...coreUV(0, 0), S.leaf.map(x => x * 0.3), wind, tr.ph);
       for (let s = 0; s < sides; s++) leaf.tri(base[s + 1], base[s], mid);
     }
-    // the fringe: big needle sprays from inside the skirt, pointing out and down past the rim
     for (let k = 0; k < spokes; k++) {
       const a = tr.a + ((k + 0.5) / spokes) * TAU, out = az(a);
       const dir = out.clone().setY(-0.32).normalize();
@@ -547,50 +729,178 @@ function drawTiers(leaf, plan, L, lod, { cones = false } = {}) {
   }
 }
 
-function drawFronds(leaf, plan, L, lod) {
+function drawFronds(leaf, plan, L, lod, cards, leafy = 1) {
   const S = plan.S, shade = canopyShade(S, plan.canopy, S.leaf);
-  const n = lod === 2 ? 4 : lod === 1 ? Math.ceil(plan.fronds.length * 0.75) : plan.fronds.length;
-  const step = plan.fronds.length / n;
-  for (let k = 0; k < n; k++) {
-    const f = plan.fronds[Math.floor(k * step)];
+  const main = plan.fronds.filter(f => !f.spear && !f.dead), extra = plan.fronds.filter(f => f.spear || f.dead);
+  const n = Math.max(1, Math.round((lod === 2 ? Math.min(5, main.length) : lod === 1 ? Math.ceil(main.length * 0.75) : main.length) * leafy));
+  const step = main.length / n;
+  const list = [];
+  for (let k = 0; k < n; k++) list.push(main[Math.floor(k * step)]);
+  if (lod < 2) list.push(...extra.filter(f => leafy > 0.5 || f.dead));
+  list.forEach((f, k) => {
     const out = az(f.a), dir = out.clone().setY(f.lift).normalize();
-    // each frond rolled a little about its own length, alternately, so some show their face to a walker at eye level
-    const flatUp = UP.clone().addScaledVector(dir, -dir.y).normalize(), across = dir.clone().cross(flatUp).normalize();
+    const flatUp = UP.clone().addScaledVector(dir, -dir.y);
+    if (flatUp.lengthSq() < 1e-6) flatUp.copy(out); flatUp.normalize();
+    const across = dir.clone().cross(flatUp).normalize();
     const roll = (k % 2 ? 1 : -1) * 0.5, facing = flatUp.clone().multiplyScalar(Math.cos(roll)).addScaledVector(across, Math.sin(roll)).normalize();
-    const cell = cellRect(plan.form === 'palm' ? 0 : (f.col % 2 ? 3 : 0), 3);
-    card(leaf, { c: f.base, up: dir, facing, w: f.len * (plan.form === 'palm' ? 0.78 : 0.62) * (lod === 2 ? 1.2 : 1), h: f.len, rows: lod === 0 ? 5 : lod === 1 ? 3 : 2, cols: lod === 0 ? 3 : 2, cell, anchor: 'base', bow: 0.25, sag: f.droop,
-      shade: p => shade(p), normal: (p, flat) => flat.clone().lerp(UP, 0.45).normalize(), wind: (p, t) => 0.45 + 0.5 * t, ph: f.ph });
-  }
-  // a dark knot of nuts / fibre where the fronds meet (palm), level 0 and 1
-  if (lod < 2 && plan.form === 'palm') puff(leaf, plan.fronds[0].base.clone().add(V(0, -0.15, 0)), S.rB * 1.4, OCTA, { sq: 0.8, seed: 3, shade: () => [0.45, 0.33, 0.2], wind: 0.3, ph: 0 });
+    const look = f.look ?? (plan.form === 'palm' ? 0 : 1);
+    const cell = cards ? cards.cell('frond', look) : cellRect(plan.form === 'palm' ? 0 : (f.col % 2 ? 3 : 0), 3);
+    const fan = look === 2;
+    const w = f.len * (f.dead ? 0.36 : fan ? 1.0 : plan.form === 'palm' ? 0.78 : 0.62) * (lod === 2 ? 1.2 : 1);   // a dead frond hangs folded, narrow
+    const shadeF = f.dead ? (() => [0.95, 0.9, 0.85]) : (p => shade(p));
+    card(leaf, { c: f.base, up: dir, facing: fan ? UP.clone().lerp(facing, 0.6).normalize() : facing, w, h: f.len * (fan ? 1.15 : 1), rows: lod === 0 ? 5 : lod === 1 ? 3 : 2, cols: lod === 0 ? 3 : 2, cell, anchor: 'base', bow: fan ? 0.35 : 0.25, sag: f.droop,
+      shade: shadeF, normal: (p, flat) => flat.clone().lerp(UP, 0.45).normalize(), wind: (p, t) => (f.dead ? 0.3 : 0.45) + 0.5 * t, ph: f.ph });
+  });
+  if (lod < 2 && plan.form === 'palm' && plan.fronds.length) puff(leaf, plan.fronds[0].base.clone().add(V(0, -0.15, 0)), S.rB * 1.4, OCTA, { sq: 0.8, seed: 3, shade: () => [0.45, 0.33, 0.2], wind: 0.3, ph: 0 });
 }
 
-/** Build one storybook tree at one detail level (0 near, 1 middle, 2 far). */
+// ---------------------------------------------------------------------------------------------------------------------
+// Deadwood: stumps, fallen trees, logs (round 3). Bark only; the cut face is drawn in vertex colour.
+// ---------------------------------------------------------------------------------------------------------------------
+/** The cut face of a stump or log: concentric rings from the bark to the pith, in vertex colour over the bark picture. */
+function cutFace(bark, centre, normal, r, sides, plan, { jag = 0, rng = Math.random } = {}) {
+  const base = BARK_BASE[plan.S.barkPic] || BARK_BASE.pine;
+  const wood = (c) => c.map((x, i) => x / base[i] / BARK_GAIN * 0.85);
+  const sap = wood([0.82, 0.66, 0.44]), heart = wood([0.66, 0.46, 0.28]), ring = wood([0.56, 0.38, 0.22]), barkRim = barkTint(plan.S).map(x => x * 0.6);
+  const n = normal.clone().normalize(), t1 = Math.abs(n.y) < 0.9 ? V(0, 1, 0).cross(n).normalize() : V(1, 0, 0).cross(n).normalize(), t2 = n.clone().cross(t1);
+  const radii = [1, 0.9, 0.72, 0.55, 0.38, 0.2], cols = [barkRim, sap, ring, heart, ring, heart];
+  const rings = radii.map((k, ri) => {
+    const out = [];
+    for (let s = 0; s <= sides; s++) {
+      const a = (s / sides) * TAU, w = 1 + (ri ? 0.04 * Math.sin(a * 3 + ri) : 0);
+      const p = centre.clone().addScaledVector(t1, Math.cos(a) * r * k * w).addScaledVector(t2, Math.sin(a) * r * k * w);
+      if (jag) p.addScaledVector(n, jag * r * (ri === 0 ? 0.8 + 0.5 * Math.sin(a * 5 + 1) : 0.4 * Math.sin(a * 4 + ri) * (1 - k)));
+      out.push(bark.v(p, n, 0.5, 0.5, cols[ri], 0, 0));
+    }
+    return out;
+  });
+  for (let ri = 0; ri < rings.length - 1; ri++) for (let s = 0; s < sides; s++) bark.quad(rings[ri][s], rings[ri][s + 1], rings[ri + 1][s + 1], rings[ri + 1][s]);
+  const c = bark.v(centre.clone().addScaledVector(n, jag ? -jag * r * 0.2 : 0), n, 0.5, 0.5, wood([0.42, 0.28, 0.16]), 0, 0);
+  const last = rings[rings.length - 1];
+  for (let s = 0; s < sides; s++) bark.tri(last[s], last[s + 1], c);
+  void rng;
+}
+
+function drawStump(bark, plan, L, broken) {
+  const T = plan.trunk, S = plan.S, rr = makeRng(plan.seed * 41 + 9);
+  const hs = Math.max(S.rB * (broken ? 2.6 : 1.3), plan.h * (broken ? 0.09 : 0.035));
+  const y0 = T.ctrl[0].y, y1 = T.ctrl[T.ctrl.length - 1].y, tTop = clamp((hs - y0) / (y1 - y0), 0.02, 0.5);
+  const sides = Math.max(5, L.sides);
+  const ts = [0, tTop * 0.25, tTop * 0.5, tTop * 0.8, tTop];
+  const pts = ts.map(t => ({ p: trunkPointAt(T, t), r: trunkR(T, t), wind: 0, ao: lerp(0.6, 1, t / tTop) }));
+  if (broken) { const q = pts[pts.length - 1]; q.jag = 0.12; q.jagPh = rr() * TAU; q.lift = S.rB * 1.2; }
+  tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: 0, moss: L.sides > 5 ? 0.35 : 0, mossK: 1 / BARK_GAIN });
+  const top = pts[pts.length - 1];
+  cutFace(bark, top.p.clone().add(V(0, broken ? S.rB * 0.4 : 0, 0)), V(0.05, 1, 0.03), top.r * 0.98, sides, plan, { jag: broken ? 1.2 : 0, rng: rr });
+  if (broken && L.sides > 5) {
+    // splinters standing up round the break
+    for (let k = 0; k < 5; k++) {
+      const a = rr() * TAU, base = top.p.clone().add(az(a).multiplyScalar(top.r * 0.75));
+      tube(bark, [{ p: base, r: top.r * 0.16, wind: 0, ao: 1 }, { p: base.clone().add(V(0, S.rB * rand(rr, 1.0, 2.4), 0)).addScaledVector(az(a), top.r * 0.15), r: top.r * 0.02, wind: 0, ao: 1 }], { sides: 3, tint: barkTint(S), ridge: 0, twist: 0, phase: 0 });
+    }
+  }
+  drawRoots(bark, plan, L);
+}
+
+/** A fallen tree: the trunk lying on the ground with broken limbs, its root plate torn up at the foot. Or a cut log. */
+function drawFallen(bark, plan, L, log) {
+  const S = plan.S, T = plan.trunk, rr = makeRng(plan.seed * 43 + 5);
+  const len = plan.h * (log ? 0.32 : 0.72), dir = az(rr() * TAU), side = V(-dir.z, 0, dir.x);
+  const n = Math.max(3, log ? 3 : L.rings + 1), sides = Math.max(5, L.sides);
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), tt = log ? lerp(0.2, 0.2 + 0.32, t) : lerp(0.02, 0.72, t);
+    const r = log ? trunkR(T, tt) : trunkR(T, Math.max(tt, 0.12));
+    const wob = side.clone().multiplyScalar(Math.sin(t * 2.3 + plan.seed) * len * 0.03);
+    pts.push({ p: dir.clone().multiplyScalar(t * len - len * 0.5 * (log ? 1 : 0.2)).add(wob).setY(r * 0.88), r, wind: 0, ao: 0.85 + 0.15 * Math.sin(t * 7) });
+  }
+  if (!log) { const q = pts[pts.length - 1]; q.jag = 0.15; q.jagPh = rr() * TAU; }
+  tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge * 0.7 : 0, twist: S.twist, phase: 0, moss: L.sides > 5 ? 0.55 : 0.3, mossK: 1 / BARK_GAIN });
+  const a = pts[0], b = pts[pts.length - 1];
+  const along = b.p.clone().sub(a.p).normalize();
+  // the far end: a cut face (log) or a splintered break
+  cutFace(bark, b.p.clone(), along, b.r * 0.98, sides, plan, { jag: log ? 0 : 0.9, rng: rr });
+  if (log) cutFace(bark, a.p.clone(), along.clone().negate(), a.r * 0.98, sides, plan);
+  else {
+    // the root plate: a disc of earth and roots standing on edge at the foot, roots splaying out of it
+    const R = S.rB * 3.2, c = a.p.clone().addScaledVector(along, -S.rB * 0.3).setY(R * 0.62);
+    const earth = BARK_BASE[S.barkPic] || BARK_BASE.pine, dirt = [0.5 / earth[0] / BARK_GAIN, 0.38 / earth[1] / BARK_GAIN, 0.26 / earth[2] / BARK_GAIN];
+    const nrm = along.clone().negate(), t1 = side.clone(), t2 = UP.clone(), lit = nrm.clone().multiplyScalar(0.45).add(V(0, 0.9, 0)).normalize();   // lit from above on both faces
+    const m = L.sides > 5 ? 12 : 7, ring = [], ctr = bark.v(c.clone().addScaledVector(nrm, -R * 0.15), lit, 0.5, 0.5, dirt.map(x => x * 0.8), 0, 0);
+    for (let s = 0; s <= m; s++) {
+      const ang = (s / m) * TAU, k = 1 + 0.18 * Math.sin(ang * 3 + plan.seed);
+      ring.push(bark.v(c.clone().addScaledVector(t1, Math.cos(ang) * R * k).addScaledVector(t2, Math.sin(ang) * R * 0.62 * k).addScaledVector(nrm, R * 0.1), lit, 0.5, 0.5, dirt, 0, 0));
+    }
+    for (let s = 0; s < m; s++) bark.tri(ring[s], ring[s + 1], ctr);
+    for (let s = 0; s < m; s++) bark.tri(ring[s + 1], ring[s], ctr);   // seen from either side
+    if (L.limbSides) for (let k = 0; k < 6; k++) {
+      const ang = rr() * TAU, from = c.clone().addScaledVector(t1, Math.cos(ang) * R * 0.5).addScaledVector(t2, Math.sin(ang) * R * 0.32);
+      const to = c.clone().addScaledVector(t1, Math.cos(ang) * R * 1.2).addScaledVector(t2, Math.sin(ang) * R * 0.75).addScaledVector(nrm, R * 0.35);
+      tube(bark, [{ p: from, r: S.rB * 0.28, wind: 0, ao: 0.7 }, { p: to, r: S.rB * 0.05, wind: 0, ao: 0.8 }], { sides: 3, tint: barkTint(S), ridge: 0, twist: 0, phase: 0 });
+    }
+    // broken limbs sticking up and out of the upper half
+    const stubs = L.limbSides ? 5 : 2;
+    for (let k = 0; k < stubs; k++) {
+      const t = lerp(0.35, 0.92, (k + rr() * 0.8) / stubs), at = a.p.clone().lerp(b.p, t), r0 = lerp(a.r, b.r, t);
+      // a broken limb: a thick blunt stub at any angle round the log (not a row of spikes)
+      const up = UP.clone().multiplyScalar(rand(rr, 0.1, 0.9)).addScaledVector(side, rand(rr, -1, 1)).addScaledVector(along, rand(rr, -0.2, 0.7)).normalize();
+      const from = at.clone().addScaledVector(up, r0 * 0.6), len = r0 * rand(rr, 1, 3.2);
+      tube(bark, [{ p: from, r: r0 * 0.38, wind: 0, ao: 0.9 }, { p: from.clone().addScaledVector(up, len * 0.6).add(V(0, len * 0.08, 0)), r: r0 * 0.26, wind: 0, ao: 1 }, { p: from.clone().addScaledVector(up, len), r: r0 * 0.16, wind: 0, ao: 1 }], { sides: Math.max(3, L.limbSides), tint: barkTint(S), ridge: 0, twist: 0, phase: 0, moss: 0.3, mossK: 1 / BARK_GAIN });
+    }
+  }
+}
+
+/** Build one storybook tree at one detail level (0 near, 1 middle, 2 far), in a state and a season. */
 export function buildStoryTree(name, opts = {}) {
   const lod = clamp(Math.round(opts.lod || 0), 0, 2), L = STORY_LOD[lod];
-  const plan = storyPlan(name, opts.seed ?? 1, opts.species || null);
+  const state = opts.state || 'mature', season = opts.season || 'summer';
+  const spBase = opts.species || SPECIES[name];
+  if (!spBase) throw new Error(`treekit: no tree "${name}"`);
+  // the season picks the leaves; a season that changes them draws a copy of the parts with that picture and tint
+  const SL = seasonLeaves(spBase, season);
+  let sp = spBase;
+  if (spBase.leaves && (SL.picture !== spBase.leaves.picture || SL.tint !== spBase.leaves.tint || (!SL.fruit && spBase.fruit))) {
+    sp = { ...spBase, leaves: { ...spBase.leaves, picture: SL.picture, tint: SL.tint } };
+    if (!SL.fruit) delete sp.fruit;
+    forget(sp);
+  }
+  const plan = storyPlan(name, opts.seed ?? 1, sp, state);
   const bark = new Buf(), leaf = new Buf();
   const rng = makeRng((opts.seed ?? 1) * 7 + lod);
-  drawTrunk(bark, plan, L, rng);
-  drawLimbs(bark, plan, L);
-  drawRoots(bark, plan, L);
-  // Oathwild 2026-11-24: leaf clumps as fluffy camera-facing tufts (tufts.js) when the caller passes the tuft atlas
+  // the card pictures: the kit's own (js/cards.js) when the caller draws tufts; highdef-3d's atlas otherwise (old callers)
+  const cards = opts.cards || (opts.tufts ? (typeof document !== 'undefined' ? cardAtlas() : CARD_CELLS_ONLY) : null);
+  coreCell = cards ? cards.cell('single', 7) : CORE_CELL;
+  const dead = state === 'dead', bare = dead || state === 'bare' || SL.bare;
+  const leafy = dead || state === 'bare' ? 0 : SL.leafiness;
   let tufts = null;
-  if (plan.clumps.length && opts.tufts) tufts = buildTufts(plan, { lod, atlas: opts.tufts, kind: plan.S.tuftKind || (plan.S.leafRow === 1 ? 'needle' : 'leaf'), per: plan.S.tuftCount, size: plan.S.tuftSize, shade: canopyShade(plan.S, plan.canopy, plan.S.leaf) });
-  else if (plan.clumps.length) drawClumps(leaf, plan, L, lod);
-  if (plan.tiers.length && opts.tufts && !tufts) {
-    const shade = canopyShade(plan.S, plan.canopy, plan.S.leaf);
-    tufts = buildTufts({ seed: plan.seed, clumps: tierClumps(plan, lod) }, { lod, atlas: opts.tufts, kind: plan.S.tuftKind || (plan.S.leafRow === 1 ? 'needle' : 'leaf'), per: (plan.form === 'crown' ? 0.85 : 0.42) * plan.S.tuftCount, size: plan.S.tuftSize, shade });
+  if (DEADWOOD.includes(state)) {
+    if (state === 'stump' || state === 'stump_broken') drawStump(bark, plan, L, state === 'stump_broken');
+    else drawFallen(bark, plan, L, state === 'log');
+  } else {
+    if (plan.trunk && !plan.noTrunk) drawTrunk(bark, plan, L, rng);
+    drawTrunkStubs(bark, plan, L);
+    drawLimbs(bark, plan, L);
+    drawCulms(bark, plan, L);
+    drawRoots(bark, plan, L);
+    if (bare && plan.trunk) drawTwigs(bark, plan, L, lod);
+    const tuftOpts = { lod, atlas: opts.tufts, kind: plan.S.tuftKind || (plan.S.leafRow === 1 ? 'needle' : 'leaf'), per: plan.S.tuftCount, size: plan.S.tuftSize, shade: canopyShade(plan.S, plan.canopy || { c: V(0, plan.h * 0.6, 0), R: 4, H: 4 }, plan.S.leaf), leafiness: leafy };
+    if (plan.clumps.length && opts.tufts) { if (leafy > 0 || plan.fruit.length) tufts = buildTufts(leafy > 0 ? plan : { ...plan, clumps: [] }, tuftOpts); }
+    else if (plan.clumps.length && leafy > 0) drawClumps(leaf, plan, L, lod);
+    if (plan.tiers.length && opts.tufts && !tufts && leafy > 0) {
+      tufts = buildTufts({ seed: plan.seed, clumps: tierClumps(plan, lod), S: plan.S }, { ...tuftOpts, per: (plan.form === 'crown' ? 0.85 : 0.42) * plan.S.tuftCount });
+    }
+    if (leafy > 0) drawStrands(leaf, plan, L, lod, cards, season === 'autumn' ? 2 : 0);
+    if (plan.tiers.length && leafy > 0) drawTiers(leaf, plan, L, lod, { cones: !!opts.tufts });
+    if (plan.fronds.length) drawFronds(leaf, plan, L, lod, cards, Math.max(leafy, 0.25));
+    if (leafy > 0) drawAccents(leaf, plan, L, cards);
   }
-  drawStrands(leaf, plan, L, lod);
-  if (plan.tiers.length) drawTiers(leaf, plan, L, lod, { cones: !!opts.tufts });
-  if (plan.fronds.length) drawFronds(leaf, plan, L, lod);
-  drawAccents(leaf, plan, L);
   const radius = Math.max(Math.sqrt(Math.max(bark.maxR2, leaf.maxR2)), tufts?.userData.reach || 0);
-  const height = Math.max(bark.maxY, leaf.maxY, tufts?.userData.top || 0);
-  const sway = [height, galeBend(plan.S.stiffness), plan.S.sway, plan.S.flutter];
+  const height = Math.max(bark.maxY, leaf.maxY, tufts?.userData.top || 0, 0.01);
+  // a whole tree scales by its drawn height; deadwood and bare trees by the grown tree's, so they match it in a world
+  const scaleHeight = DEADWOOD.includes(state) ? plan.h : height;
+  const sway = [DEADWOOD.includes(state) ? 1e4 : height, galeBend(plan.S.stiffness), plan.S.sway, plan.S.flutter];
   if (tufts) addSway(tufts, sway);
-  // barkPicture: which bark material draws `bark` (js/materials.js barkFor — one shared material per picture)
-  return { bark: bark.geometry(sway), foliage: leaf.tris ? leaf.geometry(sway) : null, tufts, height, radius, trunkRadius: plan.S.rB, plan, sway, barkPicture: plan.S.barkPic || 'pine',
+  return { bark: bark.geometry(sway), foliage: leaf.tris ? leaf.geometry(sway) : null, tufts, height, scaleHeight, radius, trunkRadius: plan.S.rB, plan, sway, barkPicture: plan.S.barkPic || 'pine',
+    foliageAtlas: cards ? 'card' : 'leaf', state, season,
     tris: { bark: bark.tris, leaf: leaf.tris, tufts: tufts ? tufts.index.count / 3 : 0 } };
 }

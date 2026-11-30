@@ -68,12 +68,24 @@ test('a 200-tree wood: Low draws fewer than Medium, and Medium / Low stay within
 
 test('a spreading crown (crown.spread) reaches further out (never higher), with a limb to each new clump', () => {
   const oak = structuredClone(SPECIES.oak), ball = structuredClone(SPECIES.oak);
+  oak.branches.forks = 0; ball.branches.forks = 0;   // the old ball crown (forked crowns: the next test)
+  oak.crown.spread = 0.6;
   ball.crown.spread = 0;
   const a = storyPlan('x', 11, oak), b = storyPlan('x', 11, ball);
   const low = p => Math.min(...p.clumps.map(c => c.c.y - c.r)), wide = p => Math.max(...p.clumps.map(c => Math.hypot(c.c.x, c.c.z) + c.r));
   assert.ok(low(a) <= low(b) + 0.01, `lowest leaves ${low(a).toFixed(2)} vs ball ${low(b).toFixed(2)}`);
   assert.ok(wide(a) > wide(b), 'reaches further out');
   assert.equal(a.limbs.length - b.limbs.length, a.clumps.length - b.clumps.length, 'one limb per skirt clump');
+});
+
+test('a forked crown (branches.forks): the trunk splits into that many thick limbs, each carrying its own leaf mass', () => {
+  for (const [id, n] of [['oak', 3], ['ancient_oak', 5]]) {
+    const p = storyPlan(id, 11);
+    assert.equal(p.limbs.filter(l => l.fork).length, n, id + ' forks');
+    for (const [i, l] of p.limbs.entries()) if (l.fork) assert.ok(p.clumps.some(c => c.limb === i), id + ': every fork ends in a clump');
+    const top = p.trunk.ctrl[4].y, lowest = Math.min(...p.clumps.filter(c => !c.skirt).map(c => c.c.y - c.r));
+    assert.ok(lowest > top - p.h * 0.05, id + ': the limbs show between the split and the leaves');
+  }
 });
 
 test('no bare pole above a conifer: the trunk ends inside its needles', () => {

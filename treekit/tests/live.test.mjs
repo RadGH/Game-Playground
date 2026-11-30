@@ -100,7 +100,7 @@ test('notes: the owner pins one on a tree, the command line lists it, done turns
 
 test('bad requests get a reason a person can read; revert puts a tree back', async () => {
   await assert.rejects(cli('set', 'oak', 'trunk.colour', '2'), /no knob "trunk\.colour"/);
-  await assert.rejects(cli('set', 'maple', 'trunk.radius', '2'), /no tree "maple"/);
+  await assert.rejects(cli('set', 'plaidwood', 'trunk.radius', '2'), /no tree "plaidwood"/);
   await cli('set', 'birch', 'crown.radius', '5');
   await cli('revert', 'birch');
   const saved = JSON.parse(fs.readFileSync(FILE, 'utf8'));

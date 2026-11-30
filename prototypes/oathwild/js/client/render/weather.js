@@ -276,7 +276,8 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       // the wind: weather sets its strength; rain, clouds and cloud shadows follow it
       const W = windOf();
       // World Forge's wind is 0..1; the one wind's storm is ~1.35 — scaled so a storm bends the woods hardest
-      if (oneWind?.setFromWeather) oneWind.setFromWeather({ strength: N.wind * 1.55, gust: 0.3 + N.wind * 0.65 }); else ownWind.update(dt, N.wind);
+      // snow settles on the trees while it snows (Tree Kit round 3: white on every upward leaf and limb, melting slower)
+      if (oneWind?.setFromWeather) oneWind.setFromWeather({ strength: N.wind * 1.55, gust: 0.3 + N.wind * 0.65, snow: Math.min(1, (N.snow || 0) * 1.25) }); else ownWind.update(dt, N.wind);
       ATMOS.set({ wind: [W.dirX, W.dirZ] });
       // wetness: soaks in over ~40 s of rain, dries over ~4 minutes
       state.wet = clamp01(state.wet + (N.rain > 0.1 ? dt * N.rain / 40 : -dt / 240));

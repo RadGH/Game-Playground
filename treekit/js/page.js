@@ -1,8 +1,11 @@
-// Tree Kit page — three views of the trees Oathwild draws (the same builder, tufts, materials and wind):
+// Tree Kit page — five views of the trees Oathwild draws (the same builder, tufts, materials and wind):
 //   One tree   every knob of one species, its seed and detail level, drawn at a game size beside a 1.8 m person; notes
 //              pinned on the tree for Claude; Save writes data/species.json (the game reads it) through the live channel
 //   Species    every game kind (or every species) at its game height, a person beside each
-//   Forest     a patch of wood in the ONE wind: strength / direction / gusts / wave sliders, weather, a storm button
+//   Forest     a patch of wood in the ONE wind: strength / direction / gusts / wave sliders, weather, a storm button,
+//              the season and falling leaves
+//   Matrix     (round 3) every tree of a group side by side: one column per age, state or season (snow included)
+//   Biomes     (round 3) a 140 m square planted the way a real biome grows, from the ground or a city-builder view
 // The live channel (tools/live.mjs, port 8670) keeps this page and Claude's command line (tools/tree-edit.mjs) on one
 // working copy: a change from either side redraws here within a second, marked with who made it.
 import * as THREE from 'three';
@@ -20,6 +23,9 @@ import { createWind, WIND_PRESETS, WEATHER_WIND, WIND_GLSL } from './wind.js';
 import { sheafGeometry } from '../../proctown/js/propkit-three.js';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
 import { connectLive } from './live-client.js';
+import { STATES, SEASONS, LIVING_STATES, DEADWOOD, STATE_LABEL, SEASON_LABEL, stateHeight } from './states.js';
+import { planBiome, biomeList } from './biome.js';
+import { createFallingLeaves, makeLeafPiles, treeSource } from './effects.js';
 
 stopPageZoom();   // a pinch zooms the 3D view, never the whole page (iPhone)
 const $ = id => document.getElementById(id);
@@ -36,8 +42,23 @@ const kindsOf = id => Object.entries({ ...GAME().trees, ...GAME().understory }).
 /** `?lod=0|1|2` opens every view at that detail level (High / Medium / Low) — the look-shots use it. */
 const LOD0 = ['0', '1', '2'].includes(q.get('lod')) ? +q.get('lod') : 1;
 const firstId = q.get('tree') && SPECIES[q.get('tree')] ? q.get('tree') : 'oak';
+// species grouped for the chips and the matrix (round 3: 57 species)
+const GIANTS = ['elder_oak', 'redwood', 'kapok', 'ancient_oak', 'baobab'];
+const GROUPS = { trees: 'Broadleaf trees', conifers: 'Conifers, palms, ferns, dead trees', fruit: 'Fruit trees', bushes: 'Bushes and shrubs', giants: 'Giants' };
+const groupOf = id => {
+  const sp = SPECIES[id];
+  if (sp.fruit || id === 'olive') return 'fruit';
+  if (['bush', 'bamboo'].includes(sp.form) || id.startsWith('shrub') || id === 'fern_clump') return 'bushes';
+  if (['tiers', 'crown', 'palm', 'fern', 'snag'].includes(sp.form)) return 'conifers';
+  return 'trees';
+};
+const pick = (v, list, d) => (list.includes(v) ? v : d);
 const state = {
-  mode: ['one', 'gallery', 'forest'].includes(q.get('mode')) ? q.get('mode') : 'one',
+  mode: ['one', 'gallery', 'forest', 'matrix', 'biome'].includes(q.get('mode')) ? q.get('mode') : 'one',
+  oState: pick(q.get('state'), STATES, 'mature'), oSeason: pick(q.get('season'), SEASONS, 'summer'), snow: +(q.get('snow') || 0), cam: q.get('cam') === 'above' ? 'above' : 'ground',
+  mGroup: pick(q.get('group'), Object.keys(GROUPS), 'trees'), mCols: pick(q.get('cols'), ['ages', 'states', 'seasons'], 'ages'), mLod: ['0', '1', '2'].includes(q.get('lod')) ? +q.get('lod') : 1, mCam: q.get('cam') === 'above' ? 'above' : 'ground',
+  bId: q.get('biome') || 'temperate_deciduous', bSeason: pick(q.get('season'), SEASONS, null), bSnow: null, bLeaves: 'on', bLod: ['0', '1', '2'].includes(q.get('lod')) ? +q.get('lod') : 1, bCam: q.get('cam') === 'above' ? 'above' : 'ground', bSeed: 1,
+  fSeason: pick(q.get('season'), SEASONS, 'summer'), fLeaves: 'on',
   id: firstId, kind: kindsOf(firstId)[0]?.[0] || null, seed: 11, lod: LOD0,
   gLod: LOD0, gSet: q.get('set') === 'all' ? 'all' : 'game', fLod: LOD0, patch: 'mixed', weather: 'clear', preset: 'breeze',
 };
@@ -79,6 +100,9 @@ ground.receiveShadow = true; scene.add(ground);
 
 // ---------------------------------------------------------------- the ONE wind (the page's copy; the game has its own)
 const wind = createWind({ seed: 3, ...WIND_PRESETS.breeze, angle: 0.5 });
+/** The same wind with its own snow (the matrix shows a snowy column beside green ones: snow is a per-material number). */
+const snowWind = { uniforms: { uWind: wind.uniforms.uWind, uWindWave: wind.uniforms.uWindWave, uTreeSnow: { value: new THREE.Vector4(1, 0, 0, 0) } } };
+const groundColor = c => ground.material.color.set(c || '#9fb486');
 const held = q.get('wind');
 if (held && WIND_PRESETS[held]) { state.preset = held; wind.now(WIND_PRESETS[held]); }
 
@@ -193,11 +217,13 @@ async function buildOne() {
   const kind = state.kind && (GAME().trees[state.kind] || GAME().understory[state.kind]);
   const lod = state.lod, cheap = lod === 2;
   const mats = await treeMaterials({ cheap, wind });
-  const t = buildStoryTree(state.id, { seed: state.seed, lod, tufts: tuftAtlas(), species: sp });
-  const h = kind ? kind.height : t.height, k = h / t.height;
+  const t = buildStoryTree(state.id, { seed: state.seed, lod, tufts: tuftAtlas(), species: sp, state: state.oState, season: state.oSeason });
+  const dead = DEADWOOD.includes(state.oState);
+  const h0 = kind ? kind.height * (dead ? 1 : stateHeight(state.oState)) : (dead ? t.scaleHeight : t.height), k = h0 / (dead ? t.scaleHeight : t.height), h = t.height * k;
+  wind.setSnow(state.snow, { now: true });
   const group = new THREE.Group(); group.name = 'one tree';
   const meshes = [];
-  for (const [geo, mat, depth] of [[t.bark, mats.barkFor(t.barkPicture), mats.barkDepth], [t.foliage, mats.leaf, mats.leafDepth], [t.tufts, mats.tuft.color, mats.tuft.depth]]) {
+  for (const [geo, mat, depth] of [[t.bark, mats.barkFor(t.barkPicture), mats.barkDepth], [t.foliage, mats.foliageFor(t), mats.foliageDepthFor(t)], [t.tufts, mats.tuft.color, mats.tuft.depth]]) {
     if (!geo) continue;
     const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; if (depth) m.customDepthMaterial = depth;
     m.scale.setScalar(k); group.add(m); meshes.push(m);
@@ -209,9 +235,12 @@ async function buildOne() {
   view = { group, meshes, t, k, h, tris, dispose() { for (const g of [t.bark, t.foliage, t.tufts]) g?.dispose(); }, labels: [] };
   scene.add(group);
   const dist = Math.max(h * 1.55, reach * 2.6, 9);
-  if (!buildOne.framed || buildOne.framed !== state.id + state.kind) {
-    camera.position.set(dist * 0.62, h * 0.45 + 1.5, dist * 0.78); controls.target.set(0, h * 0.45, 0); controls.update();
-    buildOne.framed = state.id + state.kind;
+  const frameKey = state.id + state.kind + state.oState + state.cam;
+  if (!buildOne.framed || buildOne.framed !== frameKey) {
+    if (state.cam === 'above') { camera.position.set(0.01, Math.max(h, reach) * 2.4 + 8, dist * 0.08); controls.target.set(0, 0, 0); }
+    else { camera.position.set(dist * 0.62, h * 0.45 + 1.5, dist * 0.78); controls.target.set(0, h * 0.45, 0); }
+    controls.update();
+    buildOne.framed = frameKey;
   }
   frameSun(Math.max(reach, h * 0.6) + 6);
   pins();
@@ -261,14 +290,99 @@ async function buildForest() {
     if (r.giant && list.some(t => Math.hypot(t.x - x, t.z - z) < r.crown * 0.7)) continue;
     list.push({ id: r.tree, x, z, rot: rng() * 6.28, h: r.height * (0.85 + rng() * 0.3) });
   }
-  const f = await plantTrees(list, { lod: state.fLod, cheap: state.fLod === 2, wind, looks: state.fLod === 2 ? 1 : 2 });
+  wind.setSnow(state.fSeason === 'winter' ? 0.6 : 0, { now: true });
+  const f = await plantTrees(list, { lod: state.fLod, cheap: state.fLod === 2, wind, looks: state.fLod === 2 ? 1 : 2, season: state.fSeason });
   const group = f.group;
   const grass = grassPatch(R + 20, [12000, 8000, 4000][state.fLod], rngOf(9)); group.add(grass);
+  const falling = state.fLeaves === 'on' ? leavesFor(list, state.fSeason, [500, 350, 200][state.fLod]) : null;
+  if (falling) group.add(falling.mesh);
   for (const [x, z] of [[-6, 40], [-2, 44], [3, 38]]) { const pz = person(x, z, Math.PI + rng() - 0.5); if (pz) group.add(pz); }
-  view = { group, stats: { ...f.stats, triangles: f.stats.triangles + grass.count * grass.geometry.index.count / 3 }, dispose() { f.dispose(); grass.geometry.dispose(); }, labels: [] };
+  view = { group, stats: { ...f.stats, triangles: f.stats.triangles + grass.count * grass.geometry.index.count / 3 }, dispose() { f.dispose(); grass.geometry.dispose(); falling?.dispose(); }, labels: [] };
   scene.add(group);
   camera.position.set(-4, 7, 86); controls.target.set(0, 12, 6); controls.update();
   frameSun(R + 30);
+}
+/** Falling leaves from the leafy trees of a list (crowns from their species), near the middle of the view. */
+function leavesFor(list, season, count) {
+  const src = list.filter(t => { const sp = SPECIES[t.id]; return sp && !DEADWOOD.includes(t.state) && t.state !== 'dead' && t.state !== 'bare' && t.state !== 'sapling' && !['tiers', 'crown', 'palm', 'fern', 'snag', 'bamboo'].includes(sp.form) && Math.hypot(t.x, t.z) < 70; })
+    .slice(0, 90).map(t => { const sp = SPECIES[t.id], k = t.h / (sp.size?.height || 10); return treeSource(t.x, t.z, t.y || 0, { height: t.h, radius: (sp.crown?.radius || 3) * k }); });
+  return src.length ? createFallingLeaves({ wind, sources: src, count, season }) : null;
+}
+
+// ---------------------------------------------------------------- the matrix (round 3)
+const M_COLS = {
+  ages: LIVING_STATES.map(st => ({ state: st, label: STATE_LABEL[st] })),
+  states: ['mature', 'bare', 'dead', 'stump', 'stump_broken', 'fallen', 'log'].map(st => ({ state: st, label: STATE_LABEL[st] })),
+  seasons: [...SEASONS.map(se => ({ season: se, label: SEASON_LABEL[se] })), { season: 'winter', snow: true, label: 'Winter, snow' }],
+};
+const metresOf = id => (SPECIES[id].size?.height || 10) * (groupOf(id) === 'bushes' ? 1.15 : 1.6);
+const crownOf = (id, h) => { const sp = SPECIES[id], R = sp.crown?.radius ?? sp.crown?.frondLength ?? 2; return R * h / (sp.size?.height || 10); };
+async function buildMatrix() {
+  const ids = Object.keys(SPECIES).filter(id => (state.mGroup === 'giants' ? GIANTS.includes(id) : groupOf(id) === state.mGroup && !GIANTS.includes(id)));
+  const cols = M_COLS[state.mCols];
+  // species left to right (each as wide as its biggest crown), one row per column-kind front to back
+  const big = ids.map(id => Math.max(crownOf(id, metresOf(id)) * (state.mCols === 'ages' ? 1.5 : 1.1), state.mCols === 'states' ? metresOf(id) * 0.4 : 0, 2.5));
+  const rowD = Math.max(9, Math.min(70, Math.max(...big) * 2.2));
+  const plain = [], snowy = [], labels = [];
+  let x = 0;
+  ids.forEach((id, i) => {
+    const w = Math.max(7, big[i] * 2.1);
+    x += w / 2;
+    cols.forEach((c, j) => {
+      const st = c.state || 'mature', dead = DEADWOOD.includes(st);
+      const item = { id, x, z: j * rowD, rot: 0.6 + i * 0.37, h: metresOf(id) * (dead ? 1 : stateHeight(st)), state: st, season: c.season || 'summer' };
+      (c.snow ? snowy : plain).push(item);
+    });
+    labels.push(label(SPECIES[id].label, null, new THREE.Vector3(x, 0, (cols.length - 1) * rowD + rowD * 0.55), 'tk-label'));
+    x += w / 2;
+  });
+  cols.forEach((c, j) => labels.push(label(c.label, null, new THREE.Vector3(-4, 0, j * rowD), 'tk-label tk-row-label tk-col-label')));
+  const W = x, D = (cols.length - 1) * rowD;
+  wind.setSnow(0, { now: true });
+  const opts = { lod: state.mLod, cheap: state.mLod === 2, looks: 1 };
+  const f1 = await plantTrees(plain, { ...opts, wind });
+  const f2 = snowy.length ? await plantTrees(snowy, { ...opts, wind: snowWind }) : null;
+  const group = new THREE.Group(); group.add(f1.group); if (f2) group.add(f2.group);
+  view = { group, stats: { trees: plain.length + snowy.length, meshes: f1.stats.meshes + (f2?.stats.meshes || 0), triangles: f1.stats.triangles + (f2?.stats.triangles || 0) }, dispose() { f1.dispose(); f2?.dispose(); }, labels };
+  scene.add(group);
+  const cx = W / 2, cz = D / 2, span = Math.max(W, D);
+  if (state.mCam === 'above') { camera.position.set(cx, span * 1.05 + 20, cz + 0.01); controls.target.set(cx, 0, cz); }
+  else {
+    // back far enough that the whole width fits the screen (horizontal field of view from the aspect)
+    const hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), dist = (W * 0.55) / Math.tan(hf);
+    camera.position.set(cx, Math.max(14, dist * 0.42), D + dist * 0.9); controls.target.set(cx, 5, cz);
+  }
+  controls.update();
+  frameSun(span * 0.75 + 20);
+  scene.fog.near = span * 2.5; scene.fog.far = span * 8;
+  const tallest = Math.max(...plain.map(t => t.h));
+  const fl = $('m-facts'); fl.textContent = '';
+  for (const [a, b] of [['Trees', `${ids.length} kinds × ${cols.length} columns`], ['Triangles', fmt(view.stats.triangles, { decimals: 0 })], ['Tallest', `${m1(tallest)} m`]]) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; fl.append(dt, dd); }
+}
+
+// ---------------------------------------------------------------- a biome (round 3)
+async function buildBiome() {
+  const P = planBiome(state.bId, { size: 140, seed: state.bSeed, season: state.bSeason });
+  if (state.bSnow == null) state.bSnow = P.snow;
+  $('b-snow').value = state.bSnow; $('b-snow-v').textContent = `${Math.round(state.bSnow * 100)}%`;
+  wind.setSnow(state.bSnow, { now: true });
+  groundColor(P.groundColor);
+  paintSky(state.bSnow > 0.3 ? 'snow' : 'clear');
+  const lod = state.bLod;
+  const all = [...P.trees, ...P.shrubs, ...P.deadwood];
+  const f = await plantTrees(all, { lod, cheap: lod === 2, wind, looks: lod === 2 ? 1 : 2, season: P.season });
+  const piles = P.piles.length ? await makeLeafPiles(P.piles, { season: P.season, quality: ['high', 'medium', 'low'][lod], wind }) : null;
+  const falling = state.bLeaves === 'on' ? leavesFor(P.trees, P.season, [600, 400, 220][lod]) : null;
+  const group = new THREE.Group(); group.add(f.group); if (piles) group.add(piles.group); if (falling) group.add(falling.mesh);
+  for (const [x, z] of [[-3, 52], [1, 55], [4, 50]]) { const pz = person(x, z, Math.PI); if (pz) group.add(pz); }
+  view = { group, stats: { ...f.stats, triangles: f.stats.triangles + (piles?.stats.triangles || 0) }, dispose() { f.dispose(); piles?.dispose(); falling?.dispose(); }, labels: [] };
+  scene.add(group);
+  if (state.bCam === 'above') { camera.position.set(0, 175, 60); controls.target.set(0, 0, 0); }
+  else { camera.position.set(-4, 7, 92); controls.target.set(0, 11, 20); }
+  controls.update();
+  frameSun(110);
+  const fl = $('b-facts'); fl.textContent = '';
+  for (const [a, b] of [['Trees', fmt(P.counts.trees, { decimals: 0 })], ['Bushes', fmt(P.counts.shrubs, { decimals: 0 })], ['Fallen trees, stumps, logs', fmt(P.counts.deadwood, { decimals: 0 })], ['Leaf piles', fmt(P.counts.piles, { decimals: 0 })], ['Season', SEASON_LABEL[P.season]], ['Falling leaves', falling ? fmt(falling.count, { decimals: 0 }) : 'none']]) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; fl.append(dt, dd); }
 }
 function frameSun(r) {
   Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix();
@@ -283,7 +397,8 @@ async function rebuild() {
       again = false;
       await personReady;
       clearView();
-      if (state.mode === 'one') await buildOne(); else if (state.mode === 'gallery') await buildGallery(); else await buildForest();
+      if (state.mode !== 'biome') groundColor(null);
+      if (state.mode === 'one') await buildOne(); else if (state.mode === 'gallery') await buildGallery(); else if (state.mode === 'matrix') await buildMatrix(); else if (state.mode === 'biome') await buildBiome(); else await buildForest();
       rain.visible = state.mode === 'forest' && (state.weather === 'rain' || state.weather === 'storm');
       rebuilt++;
     } while (again);
@@ -311,6 +426,7 @@ function setMode(m) {
   for (const c of document.querySelectorAll('[data-for]')) c.hidden = c.dataset.for !== m;
   const u = new URL(location.href); u.searchParams.set('mode', m); if (m === 'one') u.searchParams.set('tree', state.id); history.replaceState(null, '', u);
   if (m !== 'forest') { paintSky('clear'); } else paintSky(state.weather);
+  if (m !== 'one' && m !== 'biome') wind.setSnow(0, { now: true });
   $('side').scrollTop = 0;
   rebuild();
 }
@@ -318,7 +434,10 @@ for (const b of $('modes').querySelectorAll('button')) b.onclick = () => setMode
 
 function speciesChips() {
   const el = $('species'); el.textContent = '';
-  for (const id of Object.keys(SPECIES)) chip(el, SPECIES[id].label, id === state.id, () => { state.id = id; state.kind = kindsOf(id)[0]?.[0] || null; panelOne(); rebuild(); });
+  for (const g of ['trees', 'conifers', 'fruit', 'bushes']) {
+    const h = document.createElement('p'); h.className = 'tk-group-h'; h.textContent = GROUPS[g]; el.appendChild(h);
+    for (const id of Object.keys(SPECIES).filter(i => groupOf(i) === g)) chip(el, SPECIES[id].label, id === state.id, () => { state.id = id; state.kind = kindsOf(id)[0]?.[0] || null; panelOne(); rebuild(); });
+  }
   const kEl = $('kind'); kEl.textContent = '';
   for (const [k, r] of kindsOf(state.id)) chip(kEl, k, k === state.kind, () => { state.kind = k; panelOne(); rebuild(); }, `${m1(r.height)} m`);
   chip(kEl, 'Own size', !state.kind, () => { state.kind = null; panelOne(); rebuild(); }, `${m1(SPECIES[state.id].size.height)} units`);
@@ -375,10 +494,19 @@ function knobRow(sp, k) {
 }
 function panelOne() {
   speciesChips();
+  const stEl = $('o-state'); stEl.textContent = '';
+  for (const st of STATES) chip(stEl, STATE_LABEL[st], st === state.oState, () => { state.oState = st; panelOne(); rebuild(); });
+  segFill($('o-season'), SEASONS.map(se => [se, SEASON_LABEL[se]]));
+  seg($('o-season'), state.oSeason, v => { state.oSeason = v; if (v === 'winter' && !state.snow) setSnowOne(0.5); panelOne(); rebuild(); });
+  seg($('o-cam'), state.cam, v => { state.cam = v; panelOne(); buildOne.framed = null; rebuild(); });
   seg($('lod'), state.lod, v => { state.lod = +v; panelOne(); rebuild(); });
   $('seed-v').textContent = state.seed;
   knobsPanel(); notesPanel(); markDirty();
 }
+/** a segmented control's buttons from [value, label] pairs (once) */
+function segFill(el, pairs) { if (el.children.length) return; for (const [v, t] of pairs) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t; el.appendChild(b); } }
+function setSnowOne(v) { state.snow = v; $('o-snow').value = v; $('o-snow-v').textContent = `${Math.round(v * 100)}%`; wind.setSnow(v, { now: true }); }
+$('o-snow').oninput = () => setSnowOne(+$('o-snow').value);
 $('seed-dn').onclick = () => { state.seed = Math.max(1, state.seed - 1); $('seed-v').textContent = state.seed; rebuild(); };
 $('seed-up').onclick = () => { state.seed++; $('seed-v').textContent = state.seed; rebuild(); };
 $('seed-rand').onclick = () => { state.seed = 1 + Math.floor(Math.random() * 9999); $('seed-v').textContent = state.seed; rebuild(); };
@@ -386,7 +514,7 @@ $('seed-rand').onclick = () => { state.seed = 1 + Math.floor(Math.random() * 999
 function facts() {
   if (state.mode !== 'one' || !view?.t) return;
   const t = view.t, sp = SPECIES[state.id], k = view.k;
-  const rows = [['Drawn height', `${m1(view.h)} m · ${fmt(view.h / PERSON, { decimals: 1 })}× a person`], ['Crown reach', `${m1(t.radius * k)} m`], ['Triangles', fmt(view.tris, { decimals: 0 })]];
+  const rows = [['Drawn height', `${m1(view.h)} m · ${fmt(view.h / PERSON, { decimals: 1 })}× a person`], ['Crown reach', `${m1(t.radius * k)} m`], ['Triangles (this tree)', fmt(view.tris, { decimals: 0 })], ['State · season', `${STATE_LABEL[state.oState]} · ${SEASON_LABEL[state.oSeason]}`]];
   for (const [kind, r] of kindsOf(state.id)) if (r.trunk != null) rows.push([`${kind} collider`, `trunk ${m2(r.trunk)} m · crown ${m1(r.crown)} m`]);
   if (!kindsOf(state.id).length) rows.push(['In the game', 'not used yet']);
   rows.push(['Gale bend', `${fmt(100 * (0.12 - 0.105 * Math.min(1, Math.max(0, sp.wind?.stiffness ?? 0.5))), { decimals: 1 })}% of the height`]);
@@ -436,7 +564,28 @@ function panelForest() {
   const pa = $('patch'); pa.textContent = '';
   for (const [k, p] of Object.entries(PATCHES)) chip(pa, p.label, state.patch === k, () => { state.patch = k; panelForest(); rebuild(); });
   seg($('lod-f'), state.fLod, v => { state.fLod = +v; panelForest(); rebuild(); });
+  segFill($('f-season'), SEASONS.map(se => [se, SEASON_LABEL[se]]));
+  seg($('f-season'), state.fSeason, v => { state.fSeason = v; panelForest(); rebuild(); });
+  seg($('f-leaves'), state.fLeaves, v => { state.fLeaves = v; panelForest(); rebuild(); });
 }
+function panelMatrix() {
+  const gEl = $('m-group'); gEl.textContent = '';
+  for (const [g, t] of Object.entries(GROUPS)) chip(gEl, t, state.mGroup === g, () => { state.mGroup = g; panelMatrix(); rebuild(); });
+  seg($('m-cols'), state.mCols, v => { state.mCols = v; panelMatrix(); rebuild(); });
+  seg($('m-lod'), state.mLod, v => { state.mLod = +v; panelMatrix(); rebuild(); });
+  seg($('m-cam'), state.mCam, v => { state.mCam = v; panelMatrix(); rebuild(); });
+}
+function panelBiome() {
+  const bEl = $('b-list'); bEl.textContent = '';
+  for (const b of biomeList()) chip(bEl, b.label, state.bId === b.id, () => { state.bId = b.id; state.bSeason = null; state.bSnow = null; panelBiome(); rebuild(); });
+  segFill($('b-season'), SEASONS.map(se => [se, SEASON_LABEL[se]]));
+  seg($('b-season'), state.bSeason || biomeList().find(b => b.id === state.bId)?.season, v => { state.bSeason = v; state.bSnow = v === 'winter' ? 0.6 : 0; panelBiome(); rebuild(); });
+  seg($('b-leaves'), state.bLeaves, v => { state.bLeaves = v; panelBiome(); rebuild(); });
+  seg($('b-lod'), state.bLod, v => { state.bLod = +v; panelBiome(); rebuild(); });
+  seg($('b-cam'), state.bCam, v => { state.bCam = v; panelBiome(); rebuild(); });
+}
+$('b-snow').oninput = () => { state.bSnow = +$('b-snow').value; $('b-snow-v').textContent = `${Math.round(state.bSnow * 100)}%`; wind.setSnow(state.bSnow, { now: true }); };
+$('b-seed').onclick = () => { state.bSeed++; rebuild(); };
 $('storm').onclick = () => {
   const on = $('storm').getAttribute('aria-pressed') !== 'true';
   state.weather = on ? 'storm' : 'clear'; state.preset = null;
@@ -573,7 +722,9 @@ renderer.setAnimationLoop(now => {
 });
 function drawHud() {
   const I = renderer.info.render, ws = wind.state;
-  const rows = [['Triangles', fmt(I.triangles, { decimals: 0 })], ['Draw calls', fmt(I.calls, { decimals: 0 })], ['Frame rate', `${fmt(fps, { decimals: 0 })}/s`]];
+  const rows = [];
+  if (state.mode === 'one' && view?.tris != null) rows.push(['This tree', `${fmt(view.tris, { decimals: 0 })} triangles`]);
+  rows.push(['Whole scene', `${fmt(I.triangles, { decimals: 0 })} triangles`], ['Draw calls', fmt(I.calls, { decimals: 0 })], ['Frame rate', `${fmt(fps, { decimals: 0 })}/s`]);
   if (state.mode === 'forest') rows.push(['Trees', fmt(view?.stats?.trees || 0, { decimals: 0 })], ['Wind', `${m2(ws.strength)} · ${compass(ws.angle * 180 / Math.PI)}`], ['Push here', m2(wind.pushAt(controls.target.x, controls.target.z))]);
   hud.textContent = '';
   for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; hud.append(dt, dd); }
@@ -589,6 +740,9 @@ window.__tk = {
   /** open one tree at a detail level (look-shots): same as tapping its chip and the detail button */
   show: (id, lod = state.lod) => { state.id = id; state.kind = kindsOf(id)[0]?.[0] || null; state.lod = lod; panelOne(); return rebuild(); },
   get view() { return view; },
+  /** point the camera (tests, close-ups): look([x,y,z], [tx,ty,tz]) */
+  look: (pos, target) => { camera.position.set(...pos); controls.target.set(...target); controls.update(); },
 };
-panelOne(); panelGallery(); panelForest();
+panelOne(); panelGallery(); panelForest(); panelMatrix(); panelBiome();
+if (state.snow) setSnowOne(state.snow);
 setMode(state.mode);

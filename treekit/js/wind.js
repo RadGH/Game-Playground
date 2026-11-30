@@ -63,10 +63,12 @@ export const WIND_PRESETS = Object.freeze({
 export function createWind({ seed = 1, strength = 0.3, gust = 0.4, angle = null, waveLength = 70, waveSpeed = 11 } = {}) {
   const base = angle ?? hash01(seed, 1) * TAU;
   const ph1 = hash01(seed, 2) * TAU, ph2 = hash01(seed, 3) * TAU;
-  const uniforms = { uWind: { value: new THREE.Vector4() }, uWindWave: { value: new THREE.Vector4(waveLength, waveSpeed, 0, 1) } };
+  const uniforms = { uWind: { value: new THREE.Vector4() }, uWindWave: { value: new THREE.Vector4(waveLength, waveSpeed, 0, 1) }, uTreeSnow: { value: new THREE.Vector4(0, 0, 0, 0) } };
   const target = { angle: base, strength, gust, waveLength, waveSpeed, wander: angle == null };
   const state = { angle: base, dirX: Math.cos(base), dirZ: Math.sin(base), strength, gust, time: 0 };
   let beforeStorm = null, held = null;
+  // snow cover on the trees (round 3): eases toward its target — it settles over a minute or so and melts slower
+  const snow = { now: 0, target: 0, rate: 1 / 40 };
 
   function write() {
     state.dirX = Math.cos(state.angle); state.dirZ = Math.sin(state.angle);
@@ -94,6 +96,9 @@ export function createWind({ seed = 1, strength = 0.3, gust = 0.4, angle = null,
       // a few seconds to follow: a storm rolls in rather than switching on
       state.strength += (target.strength - state.strength) * Math.min(1, d * 0.45);
       state.gust += (target.gust - state.gust) * Math.min(1, d * 0.45);
+      const ds = snow.target - snow.now, step = d * snow.rate * (ds < 0 ? 0.5 : 1);
+      snow.now = Math.abs(ds) <= step ? snow.target : snow.now + Math.sign(ds) * step;
+      uniforms.uTreeSnow.value.x = snow.now;
       write();
       return W;
     },
@@ -107,6 +112,7 @@ export function createWind({ seed = 1, strength = 0.3, gust = 0.4, angle = null,
       if (w.strength != null) v.strength = w.strength;
       if (w.gust != null) v.gust = w.gust;
       if (w.angle != null) v.angle = w.angle;
+      snow.target = w.snow != null ? clamp(+w.snow, 0, 1) : (w.kind ?? w.key) === 'snow' ? 1 : 0;
       beforeStorm = null;
       return W.set(v);
     },
@@ -116,6 +122,9 @@ export function createWind({ seed = 1, strength = 0.3, gust = 0.4, angle = null,
       return W;
     },
     get storming() { return !!beforeStorm; },
+    /** Snow on the trees 0..1 (white on every upward face of leaves and limbs; no rebuild). now = jump there. */
+    setSnow(v, { now = false, rate } = {}) { snow.target = clamp(+v || 0, 0, 1); if (rate) snow.rate = rate; if (now) { snow.now = snow.target; uniforms.uTreeSnow.value.x = snow.now; } return W; },
+    get snow() { return snow.now; },
     hold(v) { held = v ? { ...v } : null; if (v) W.now(v); return W; },
     get held() { return held; },
     get dirX() { return state.dirX; }, get dirZ() { return state.dirZ; }, get angle() { return state.angle; },
@@ -144,6 +153,8 @@ function gustAt(x, z, s, t) {
 export const WIND_GLSL = /* glsl */`
 uniform vec4 uWind;      // dirX, dirZ, strength, gustiness
 uniform vec4 uWindWave;  // wave length m, wave speed m/s, clock s, 1
+uniform vec4 uTreeSnow;  // snow cover 0..1, -, -, -
+#define TK_WIND
 float owGustAt(vec2 xz) {
   vec2 d = uWind.xy;
   float along = dot(xz, d), across = -xz.x * d.y + xz.y * d.x;
@@ -167,20 +178,23 @@ vec3 owTreeBend(vec3 p, vec4 sway, vec2 aw, vec2 base, vec2 dir) {
   float t = uWindWave.z;
   float tph = base.x * 0.137 + base.y * 0.091;
   float w = sway.z * 6.2831853;
-  float osc = sin(t * w + tph) * 0.62 + sin(t * w * 1.73 + tph * 1.3) * 0.24;
-  // a steady lean downwind plus a sway about it; still air keeps a faint breathing
-  float lean = push * (0.72 + 0.34 * osc) + 0.035 * osc;
-  float bend = lean * sway.y * H * yf * yf;
-  vec3 side = vec3(-dir.y, 0.0, dir.x);
-  vec3 off = vec3(dir.x, 0.0, dir.y) * bend;
-  off.y -= bend * bend / H * 0.6 * yf;                       // the top swings on an arc, it does not stretch
-  // branches swing sideways, leaves flutter: by the vertex's own weight, faster than the trunk
-  float br = smoothstep(0.15, 0.45, aw.x), lf = smoothstep(0.38, 1.0, aw.x);
-  float ph = aw.y * 6.2831853 + tph * 3.0;
-  float bs = sin(t * w * 2.1 + ph) * (0.25 + push * 0.9);
-  off += side * bs * br * H * 0.006 * yf;
-  float fl = sin(t * (w * 3.3 + 4.0) + ph * 5.0 + p.x * 0.9 + p.z * 0.7) * 0.6 + sin(t * (w * 5.1 + 6.0) + ph * 3.0) * 0.4;
-  off += (side * 0.7 + vec3(0.0, 0.55, 0.0) + vec3(dir.x, 0.0, dir.y) * 0.4) * fl * lf * sway.w * (0.05 + push * 0.55) * H * 0.012;
+  float osc = sin(t * w + tph) * 0.7 + sin(t * w * 1.73 + tph * 1.3) * 0.3;
+  float osc2 = sin(t * w * 0.83 + tph * 2.1 + 1.7);
+  // the WHOLE tree bends from its foot (round 3, owner 2026-11-30: "leaves wave in the wind but their trunks do not"):
+  // a steady lean downwind, a sway about it you can see (bigger in gusts), a slower swing across the wind, and a
+  // faint breathing in still air. Every vertex of the tree reads the same numbers, so trunk, limbs and crown move as one.
+  float lean = min(push * 0.7 + osc * (0.1 + push * 0.55), 1.7);
+  float k = sway.y * H * yf * yf;
+  vec3 side = vec3(-dir.y, 0.0, dir.x), down = vec3(dir.x, 0.0, dir.y);
+  vec3 off = down * lean * k + side * osc2 * (0.05 + push * 0.2) * k;
+  off.y -= (lean * k) * (lean * k) / H * 0.6 * yf;          // the top swings on an arc, it does not stretch
+  // limbs: a small extra swing by weight, one phase per branch / clump, slower than the leaves
+  float br = smoothstep(0.15, 0.45, aw.x);
+  float ph = aw.y * 6.2831853;
+  off += (side * 0.8 + down * 0.4) * sin(t * w * 1.6 + ph) * (0.15 + push * 0.6) * br * H * 0.004 * yf;
+  // leaves: only a tiny shiver here — the tufts also turn in place (tufts.js); no sliding, so no jelly
+  float lf = smoothstep(0.38, 1.0, aw.x);
+  off.y += sin(t * (w * 3.3 + 5.0) + ph * 7.0) * lf * sway.w * (0.02 + push * 0.12) * H * 0.004;
   return off;
 }
 /** Grass and crops: how far a blade's tip leans (world x/z offset) for blade height share k at world spot xz. */
@@ -205,6 +219,23 @@ const TREE_BEND = /* glsl */`
     transformed += owTreeBend(transformed, aSway, aWind, owM[3].xz, owDir);
   }`;
 
+/** Snow (round 3, owner 2026-11-30: "snow variants"): how much a face looks up, in the world (instance turned). */
+const SNOW_VERTEX = /* glsl */`
+  {
+    mat4 owS = modelMatrix;
+    #ifdef USE_INSTANCING
+      owS = modelMatrix * instanceMatrix;
+    #endif
+    vTkSnowUp = normalize(mat3(owS) * objectNormal).y;
+  }`;
+/** Upward faces turn white with uTreeSnow, keeping the picture's light and dark (a snowy leaf, not a white card). */
+const SNOW_FRAGMENT = /* glsl */`
+  {
+    float tkSnow = uTreeSnow.x * smoothstep(0.3, 0.78, vTkSnowUp + 0.2 * (uTreeSnow.x - 0.5));
+    float tkLum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.97) * (0.72 + tkLum * 0.9), tkSnow);
+  }`;
+
 /**
  * Make a tree material bend in `wind` (bark, leaf cards, tufts, and their shadow materials — give the shadow ones the
  * same treatment or a bent tree throws a straight shadow). Adds to any onBeforeCompile already there; the shader key
@@ -215,9 +246,13 @@ export function applyTreeWind(material, wind) {
   material.onBeforeCompile = (shader, r) => {
     if (prev) prev(shader, r);
     Object.assign(shader.uniforms, wind.uniforms);
+    const see = !material.isMeshDepthMaterial && !material.isMeshDistanceMaterial;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 aWind; attribute vec4 aSway;\n' + WIND_GLSL)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>' + TREE_BEND);
+      .replace('#include <common>', '#include <common>\nattribute vec2 aWind; attribute vec4 aSway;\n' + WIND_GLSL + (see ? 'varying float vTkSnowUp;\n' : ''))
+      .replace('#include <begin_vertex>', '#include <begin_vertex>' + TREE_BEND + (see ? SNOW_VERTEX : ''));
+    if (see) shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 uTreeSnow; varying float vTkSnowUp;')
+      .replace('#include <color_fragment>', '#include <color_fragment>' + SNOW_FRAGMENT);
   };
   const key = material.customProgramCacheKey?.bind(material);
   material.customProgramCacheKey = () => (key ? key() : '') + '|tk-wind';

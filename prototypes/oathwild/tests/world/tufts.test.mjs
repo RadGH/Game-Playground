@@ -22,7 +22,8 @@ test('every leafy species in the game draws tufts at every detail level', () => 
       assert.ok(t.tufts, `${name} lod ${lod}: no tufts`);
       const quads = t.tufts.index.count / 6;
       const plan = storyPlan(name, 11);
-      const clumps = plan.clumps.length || plan.tiers.length;
+      // a forked crown's small side masses are not drawn far away (Tree Kit round 3: the main masses carry the outline)
+      const clumps = plan.clumps.filter(c => !(c.side && lod >= 2)).length || plan.tiers.length;
       assert.ok(quads >= clumps * 4, `${name} lod ${lod}: only ${quads} tufts for ${clumps} clumps / tiers`);
     }
   }

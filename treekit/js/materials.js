@@ -1,39 +1,44 @@
 // Tree Kit — the materials every tree is drawn with (moved from Oathwild's js/client/render/trees.js 2026-11-26, so the
-// Tree Kit page and the game draw a tree the same way): the bark picture, the kit's leaf atlas for cards (willow
-// strands, palm and fern fronds), the painted fluffy tufts (js/tufts.js), and their shadow materials. With `wind` every
-// one of them bends in that wind (js/wind.js — uniforms only, no shader rebuild when the wind changes).
+// Tree Kit page and the game draw a tree the same way): the bark pictures, the leaf cards (willow curtains, palm and
+// fern fronds — round 3: the kit's own painted card atlas, js/cards.js), the painted fluffy tufts (js/tufts.js), and
+// their shadow materials. With `wind` every one of them bends in that wind and wears its snow (js/wind.js — uniforms
+// only, no shader rebuild when the wind or the snow changes).
 //
-//   const mats = await treeMaterials({ cheap, wind })   → { bark, barkFor, leaf, tuft: { color, depth }, barkDepth, leafDepth }
-//   mats.barkFor(t.barkPicture) → the ONE bark material for that picture (pine, oak, birch, dead; made on first use and
-//   shared by every tree wearing it — same shader program, so a new picture costs a texture, not a draw call or a compile)
+//   const mats = await treeMaterials({ cheap, wind })
+//     → { bark, barkFor, leaf, card, tuft: { color, depth }, barkDepth, leafDepth, cardDepth, foliageFor, foliageDepthFor }
+//   mats.barkFor(t.barkPicture) → the ONE bark material for that picture (pine, oak, birch, dead; made on first use)
+//   mats.foliageFor(t) / foliageDepthFor(t) → the card material a built tree's `foliage` needs (t.foliageAtlas)
 //   cheap = Lambert lighting (Low graphics); wind = a createWind() object, or null for still trees
+//   Materials are cached per (cheap, wind object): two winds (say a snowy one beside a green one) get two sets.
 import * as THREE from 'three';
 import { loadFoliageAtlas, makeSurface } from '../../highdef-3d/js/kit/textures.js';
 import { tuftAtlas, tuftMaterials } from './tufts.js';
+import { cardAtlas } from './cards.js';
 import { applyTreeWind } from './wind.js';
 
 /** A leaf card keeps the normal it was given on both faces (a clump lights like one soft ball — Thousandvale 2026-10-20). */
-function twoSidedLeaf(material) {
+function twoSidedLeaf(material, key = 'tk-leaf-2side') {
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (shader, r) => {
     if (prev) prev(shader, r);
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n  normal *= faceDirection; nonPerturbedNormal = normal;\n#endif');
   };
-  material.customProgramCacheKey = () => 'tk-leaf-2side';
+  const k0 = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => key + (k0 ? k0() : '');
   return material;
 }
 
 /** The bark pictures a species may wear (data/species.json bark.picture; highdef-3d's bark_<name> surfaces). */
 export const BARK_PICTURES = Object.freeze(['pine', 'oak', 'birch', 'dead']);
 
-const cache = new Map();
+const cache = new Map();   // 'c' | 's' → Map(wind or 'none' → mats promise)
 export function treeMaterials({ cheap = false, wind = null } = {}) {
-  const key = (cheap ? 'c' : 's') + (wind ? '|w' : '');
-  if (cache.has(key) && cache.get(key).wind === wind) return cache.get(key).mats;
-  const mats = make(cheap, wind);
-  cache.set(key, { wind, mats });
-  return mats;
+  const k = cheap ? 'c' : 's';
+  if (!cache.has(k)) cache.set(k, new Map());
+  const m = cache.get(k), wk = wind || 'none';
+  if (!m.has(wk)) m.set(wk, make(cheap, wind));
+  return m.get(wk);
 }
 
 async function make(cheap, wind) {
@@ -54,9 +59,16 @@ async function make(cheap, wind) {
   const leafMat = W(twoSidedLeaf(cheap
     ? new THREE.MeshLambertMaterial({ map: atlas.texture, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.5 })
     : new THREE.MeshStandardMaterial({ map: atlas.texture, alphaTest: 0.3, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.55 })));
-  // shadows bend with the tree (a bent trunk with a straight shadow looks wrong in a storm); the leaf cards' shadows
-  // are leaf-shaped (the picture's alpha), not whole cards
+  // the kit's own cards (round 3): fronds, fan leaves, willow curtains, accents
+  const cards = cardAtlas();
+  const cardMat = W(twoSidedLeaf(cheap
+    ? new THREE.MeshLambertMaterial({ map: cards.texture, alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, emissive: '#1c2a12', emissiveMap: cards.texture, emissiveIntensity: 0.45 })
+    : new THREE.MeshStandardMaterial({ map: cards.texture, alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, emissive: '#1c2a12', emissiveMap: cards.texture, emissiveIntensity: 0.5 }), 'tk-card-2side'));
+  // shadows bend with the tree; the leaf cards' shadows are leaf-shaped (the picture's alpha), not whole cards
   const barkDepth = wind ? W(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })) : null;
   const leafDepth = W(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas.texture, alphaTest: 0.35, side: THREE.DoubleSide }));
-  return { bark: barkMat, barkFor, barks, leaf: leafMat, tuft, barkDepth, leafDepth };
+  const cardDepth = W(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: cards.texture, alphaTest: 0.4, side: THREE.DoubleSide }));
+  const foliageFor = t => (t?.foliageAtlas === 'card' ? cardMat : leafMat);
+  const foliageDepthFor = t => (t?.foliageAtlas === 'card' ? cardDepth : leafDepth);
+  return { bark: barkMat, barkFor, barks, leaf: leafMat, card: cardMat, tuft, barkDepth, leafDepth, cardDepth, foliageFor, foliageDepthFor };
 }

@@ -29,6 +29,12 @@ import { buildStoryTree } from './build.js';
 import { tuftAtlas } from './tufts.js';
 import { treeMaterials } from './materials.js';
 import { plantTrees, treeTint, lookSeed, lookOf, groupTrees } from './plant.js';
+import { stateHeight } from './states.js';
+export { STATES, SEASONS, LIVING_STATES, DEADWOOD, STATE_LABEL, SEASON_LABEL, stateHeight, stateSpecies, seasonLeaves, isEvergreen } from './states.js';
+export { cardAtlas } from './cards.js';
+export { configureTufts } from './tufts.js';
+export { createFallingLeaves, makeLeafPile, makeLeafPiles } from './effects.js';
+export { planBiome, biomeList } from './biome.js';
 
 export { createWind, WIND_PRESETS, WEATHER_WIND, applyTreeWind, WIND_GLSL } from './wind.js';
 export { buildStoryTree, storyPlan } from './build.js';
@@ -57,8 +63,8 @@ export function preloadTrees(quality = 'medium', wind = null) {
 /** Plain meshes of one built tree, scaled to `height` metres (THREE.Group, origin at the foot of the trunk). */
 function meshesOf(t, mats, { height, shadows, tint }) {
   const group = new THREE.Group();
-  const k = height ? height / t.height : 1;
-  for (const [geo, mat, depth, leafy] of [[t.bark, mats.barkFor(t.barkPicture), mats.barkDepth, false], [t.foliage, mats.leaf, mats.leafDepth, true], [t.tufts, mats.tuft.color, mats.tuft.depth, true]]) {
+  const k = height ? height / (t.scaleHeight || t.height) : 1;
+  for (const [geo, mat, depth, leafy] of [[t.bark, mats.barkFor(t.barkPicture), mats.barkDepth, false], [t.foliage, mats.foliageFor(t), mats.foliageDepthFor(t), true], [t.tufts, mats.tuft.color, mats.tuft.depth, true]]) {
     if (!geo) continue;
     // a tint goes on the leaves as a one-copy instanced mesh (the same shader as a forest's, so no extra program)
     const m = leafy && tint ? new THREE.InstancedMesh(geo, mat, 1) : new THREE.Mesh(geo, mat);
@@ -70,15 +76,15 @@ function meshesOf(t, mats, { height, shadows, tint }) {
   return { group, k };
 }
 
-export async function makeTree(id, { seed = 1, height = 0, quality = 'medium', wind = null, shadows = true, species = null, tint = null } = {}) {
+export async function makeTree(id, { seed = 1, height = 0, quality = 'medium', wind = null, shadows = true, species = null, tint = null, state = 'mature', season = 'summer' } = {}) {
   if (!species && !SPECIES[id]) throw new Error(`treekit: no tree "${id}" (speciesList() lists them)`);
   const q = Q(quality), mats = await treeMaterials({ cheap: q.cheap, wind });
-  const t = buildStoryTree(id, { seed, lod: q.lod, tufts: tuftAtlas(), species });
+  const t = buildStoryTree(id, { seed, lod: q.lod, tufts: tuftAtlas(), species, state, season });
   const { group, k } = meshesOf(t, mats, { height, shadows, tint });
   group.name = 'tree ' + id;
   const geos = [t.bark, t.foliage, t.tufts].filter(Boolean);
   group.userData = {
-    id, height: t.height * k, radius: t.radius * k, trunkRadius: t.trunkRadius * k,
+    id, state, season, height: t.height * k, radius: t.radius * k, trunkRadius: t.trunkRadius * k,
     triangles: Object.values(t.tris).reduce((a, b) => a + b, 0),
     dispose() { group.removeFromParent(); for (const g of geos) g.dispose(); },
   };
@@ -97,9 +103,9 @@ export async function makeTreeLOD(id, { distances = [0, 60, 150], ...o } = {}) {
   return lod;
 }
 
-export async function makeForest(list, { quality = 'medium', wind = null, shadows = true, cell = 0, vary = 1, looks, species = null } = {}) {
+export async function makeForest(list, { quality = 'medium', wind = null, shadows = true, cell = 0, vary = 1, looks, species = null, season = 'summer' } = {}) {
   for (const t of list) if (!species?.[t.id] && !SPECIES[t.id]) throw new Error(`treekit: no tree "${t.id}" (speciesList() lists them)`);
   const q = Q(quality);
-  const list2 = list.map(t => (t.h ? t : { ...t, h: SPECIES[t.id]?.size?.height ?? 10 }));
-  return plantTrees(list2, { lod: q.lod, cheap: q.cheap, looks: looks ?? q.looks, wind, shadows, cell, vary, species });
+  const list2 = list.map(t => (t.h ? t : { ...t, h: (SPECIES[t.id]?.size?.height ?? 10) * stateHeight(t.state || 'mature') }));
+  return plantTrees(list2, { lod: q.lod, cheap: q.cheap, looks: looks ?? q.looks, wind, shadows, cell, vary, species, season });
 }

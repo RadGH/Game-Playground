@@ -64,7 +64,7 @@ test('setKnob clamps to the range, rounds to the step, refuses unknown knobs and
   assert.deepEqual(setKnob(sp, 'leaves.tint', '0.9 1.2 0.5'), [0.9, 1.2, 0.5]);
   assert.throws(() => setKnob(sp, 'trunk.colour', 1), /no knob/);
   assert.throws(() => setKnob(sp, 'trunk.radius', 'thick'), /number/);
-  assert.throws(() => setKnob(sp, 'leaves.picture', 'maple'), /one of/);
+  assert.throws(() => setKnob(sp, 'leaves.picture', 'plaid'), /one of/);
   assert.notEqual(rowOf(sp).rB, rowOf(SPECIES.oak).rB, 'the builder row follows the change');
 });
 
@@ -108,8 +108,11 @@ test('colliders = drawn trunks: the saved game sizes are the measured ones, for 
 
 test('the measured trunk is the trunk in the mesh: bark vertices 1 m up sit at the collider radius', () => {
   for (const [id, row] of Object.entries(DATA.oathwild.trees)) {
-    const t = buildStoryTree(row.tree, { seed: MEASURE_SEED, lod: 0, tufts: atlas });
-    const k = row.height / t.height, p = t.bark.getAttribute('position').array;
+    // roots off: they rise round the foot (ancient oak, round 3) and are their own random numbers, so the trunk is the same
+    const sp = structuredClone(SPECIES[row.tree]); if (sp.roots) sp.roots.count = 0;
+    const t = buildStoryTree(row.tree, { seed: MEASURE_SEED, lod: 0, tufts: atlas, species: sp });
+    const t0 = buildStoryTree(row.tree, { seed: MEASURE_SEED, lod: 0, tufts: atlas });
+    const k = row.height / t0.height, p = t.bark.getAttribute('position').array;
     const ring = [];
     for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 1] * k - 1) < 0.7 && Math.hypot(p[i], p[i + 2]) * k < row.trunk * 1.8) ring.push([p[i] * k, p[i + 2] * k]);
     assert.ok(ring.length >= 5, `${id}: ${ring.length} trunk vertices near 1 m`);

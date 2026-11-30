@@ -181,3 +181,11 @@
   .tk-seg button { padding: 6px 8px; }
 }
 .tk-hud:empty { display: none; }
+
+/* round 3: grouped species chips, sliders in a row, matrix / biome views */
+.tk-group-h { flex-basis: 100%; margin: 6px 0 0; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg2); }
+.tk-row-top { align-items: flex-start; }
+.tk-range { flex: 1 1 120px; min-width: 0; accent-color: var(--amber); }
+.tk-val { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.tk-label.tk-row-label { transform: translate(-100%, -50%); text-align: right; }
+.tk-label.tk-col-label { background: #2b2412; }

@@ -27,6 +27,8 @@ import { createInput } from '../input/input.js';
 import { castRow, barFor } from '../../rules/classes.js';
 import { targetKind, spellRow, chargeLength } from '../../rules/spells.js';
 import { telegraphFill } from '../../rules/telegraphs.js';
+import { castSteps, channelSteps, castMoveShare } from '../../rules/casting.js';
+import { sheetOf } from '../../rules/sheet.js';
 import { npcAt, npcPresent, liveObjects, questStatus, npcCall } from '../../world/quests.js';
 import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
@@ -162,7 +164,7 @@ export async function show(app, { enter = null } = {}) {
       u.hp = hp; u.mp = mp; u.st = st; u.ba = ba; u.fl = fl; u.downed = !!(fl & UF.downed);
       if (id === S.meId) {
         if (m.tp || u.buf.length === 1) { pred.reset(x, z); cam.update(0, { x, y: heightAt(x, z), z }, { snap: true }); }
-        else { if (m.sw != null) pred.syncAct(m.ack, m.sw, m.sl, m.se); if (m.stm) pred.syncStamina(m.ack, m.stm); pred.reconcile(m.ack, x, z); }
+        else { if (m.sw != null) pred.syncAct(m.ack, m.sw, m.sl, m.se, { cs: m.cs || 0, cc: m.cc || 0, cn: m.cn || 0 }); if (m.stm) pred.syncStamina(m.ack, m.stm); pred.reconcile(m.ack, x, z); }
         lastAck = m.ack;
       }
     }
@@ -343,6 +345,8 @@ export async function show(app, { enter = null } = {}) {
       case 'mount': { const a = actors.get(e.who); if (a) actors.setMounted(a, !!e.on); if (e.who === me && e.thrown) app.toast('Thrown from your horse.', 'bad'); break; }
       case 'leash': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], 'Evade', 'miss'); break; }
       case 'channelEnd': if (e.who === me) channelSlot = null; break;
+      // D3: the server's wind-up / channel for me names the spell on the cast bar (the timing comes from the prediction)
+      case 'castStart': case 'channel': if (e.who === me && !pred.state.cspell) pred.state.cspell = e.spell; break;
       default: break;
     }
   }
@@ -384,7 +388,6 @@ export async function show(app, { enter = null } = {}) {
     else if (S.aimingSlot != null && S.aimingSlot !== slot) slotUp(S.aimingSlot, { cancel: true });
     const row = rowOf(spell); if (!row) return;
     const kind = targetKind(row);
-    if (row.channel) { pending = { slot, held: true }; channelSlot = slot; predictCast(slot); return; }
     const aimed = AIMED.has(kind) || (kind === 'self' && (row.radius || 0) >= 3 && row.mult);
     if (aimed && src === 'touch' && kind === 'ground') { placeSlot = slot; app.play.touch?.placing(`Touch the ground to place ${row.name} (drag to move it)`); startAim(slot, row, kind); return; }
     if (aimed && !app.settings.quickCast && src !== 'touch') { startAim(slot, row, kind); return; }
@@ -418,6 +421,15 @@ export async function show(app, { enter = null } = {}) {
     if (!row || !me || me.downed || (S.cooldowns[spell] || 0) > 0.2 || me.mp < (row.mp || 0)) return;
     lastCastAt = performance.now() / 1000;
     look.press(spell, row);
+  }
+  /** D3/D4: my sheet (cast speed, Walking Cast), worked out again only when my character changes */
+  let sheetKey = null, sheetNow = null;
+  function mySheet() { const c = app.me?.char; if (!c) return null; if (c !== sheetKey) { sheetKey = c; try { sheetNow = sheetOf(app.rules, c); } catch { sheetNow = null; } } return sheetNow; }
+  /** The press the predictor needs (js/rules/casting.js, the server's own formulas): the wind-up and channel in steps */
+  function castPlan(slot) {
+    const spell = slotSpell(slot), row = spell && rowOf(spell);
+    if (!row) return null;
+    return { spell, steps: castSteps(row, mySheet(), STEP), chan: channelSteps(row, STEP) };
   }
   /** Will the server start this slot's spell on the next step? (the same checks as predictCast: known, ready, paid for) */
   function castWillStart(slot, me) {
@@ -604,7 +616,8 @@ export async function show(app, { enter = null } = {}) {
     const mounted = !!(me.fl & UF.mounted);
     pred.step({ x: dx, z: dz }, {
       canMove: !me.downed && !held, speed: app.me?.speed || 5, sneak: sneakOn, dodge, stamina: me.st, maxStamina: me.ms, power: !!power,
-      mounted, facingDir, attack: (attack || power) && !me.downed && !held && !mounted && !pred.state.rush, cast: !!pending && castWillStart(pending.slot, me),
+      mounted, facingDir, attack: (attack || power) && !me.downed && !held && !mounted && !pred.state.rush, cast: pending && castWillStart(pending.slot, me) ? castPlan(pending.slot) : null,
+      castMove: castMoveShare(app.rules.data.combat.casting, mySheet()),
     }, STEP);
     if (pred.state.dodged) actors.get(S.meId)?.roll(app.rules.data.combat.stamina.dodgeSeconds ?? 0.3);   // my roll, drawn at once
     const hero = { x: pred.state.x, z: pred.state.z };
@@ -622,6 +635,16 @@ export async function show(app, { enter = null } = {}) {
     if (attack || power) lastAttackAt = performance.now() / 1000;
   }
   const round = v => Math.round(v * 100) / 100;
+  /** D3: the cast bar over the action bar — a wind-up fills (pushed back: it slips), a channel drains; from the
+   *  prediction, which the server's snapshot re-bases every few steps */
+  function drawCastBar() {
+    const P = pred.state, hud = app.play?.hud;
+    if (!hud?.castBar) return;
+    const spell = P.cspell, name = spell ? rowOf(spell)?.name || '' : '';
+    if (P.cs > 0) hud.castBar(name, 1 - P.cs / Math.max(1, P.ctotal), { left: P.cs * STEP, kind: 'cast' });
+    else if (P.cc > 0) hud.castBar(name, P.cc / Math.max(1, P.cctotal), { left: P.cc * STEP, kind: 'channel' });
+    else hud.castBar(null, null);
+  }
   /** my basic attack's body move: a magic weapon points and fires (a sceptre swings), a bow shoots, the rest swing */
   function attackStyle() {
     const p = myPlan();
@@ -788,7 +811,7 @@ export async function show(app, { enter = null } = {}) {
       const lift = a.swimming ? (a.clip === 'Swim_Fwd_Loop' ? (app.tuning?.swimLiftStroke ?? 0.8) : (app.tuning?.swimLift ?? 0.55)) : 0;   // the stroke lies flatter: a little higher so the back shows
       a.lift = (a.lift ?? lift) + (lift - (a.lift ?? lift)) * Math.min(1, dt * 6);
       a.place(u.x, u.y + a.lift, u.z, u.drawFacing);
-      a.channeling = !!(u.fl & UF.channel);
+      a.channeling = !!(u.fl & (UF.channel | UF.casting)) || (u.id === S.meId && pred.casting());   // D3: a wind-up holds the casting pose too
       if (!!(u.fl & UF.mounted) !== !!a.mounted) actors.setMounted(a, !!(u.fl & UF.mounted));
       if (u.downed && !a.dead) a.act('death'); else if (!u.downed && a.dead && !dying.has(u.id)) a.revive();
       actors.moveClip(a, u.speed);
@@ -874,6 +897,7 @@ export async function show(app, { enter = null } = {}) {
       }
     }
     app.play.hud.update(dt, { ...S, meUnit: me, cooldowns: S.cooldowns }, project);
+    drawCastBar();
     lag?.mid();
     view.render();
     lag?.end();

@@ -10,7 +10,7 @@ export default {
   starter: ['quarterstaff', 'light_chest', 'light_legs'],
   spells: {
     thorn_blast: {
-      name: 'Thorn Blast', shape: 'melee', element: 'nature', mult: 1.5, reach: 10, arc: 1.2, cooldown: 3, mp: 6,
+      name: 'Thorn Blast', cast: 0.4, shape: 'melee', element: 'nature', mult: 1.5, reach: 10, arc: 1.2, cooldown: 3, mp: 6,
       knock: { push: 1.5 }, statuses: [{ id: 'bleed', seconds: 4 }],
       ranks: ranks({ reach: 3 }, { knock: { push: 3, down: 1 } }),
     },
@@ -64,7 +64,7 @@ export default {
       knock: { push: 2.5, down: 1 },
     },
     grasping_roots: {
-      name: 'Grasping Roots', shape: 'ground', element: 'nature', mult: 1.1, range: 22, radius: 5, delay: 0.3,
+      name: 'Grasping Roots', cast: 0.8, shape: 'ground', element: 'nature', mult: 1.1, range: 22, radius: 5, delay: 0.3,
       cooldown: 12, mp: 10, statuses: [{ id: 'root', seconds: 3 }],
       ranks: ranks({ radius: 1.5 }, { statuses: [{ id: 'bleed', seconds: 6 }] }),
     },
@@ -79,20 +79,20 @@ export default {
       ranks: ranks({ radius: 1.5 }, { statuses: [{ id: 'fear', seconds: 2 }] }),
     },
     tornado: {
-      name: 'Tornado', shape: 'ground', element: 'nature', mult: 0.55, range: 22, radius: 4.5, repeats: 6, repeatEvery: 0.4,
+      name: 'Tornado', cast: 1.2, shape: 'ground', element: 'nature', mult: 0.55, range: 22, radius: 4.5, repeats: 6, repeatEvery: 0.4,
       cooldown: 14, mp: 16, pullIn: { metres: 0.8 }, knock: { push: 2 },
       ranks: ranks({ repeats: 2 }, { radius: 1.5, knock: { push: 2, down: 1 } }),
     },
     call_wolf: {
-      name: 'Call Wolves', shape: 'summon', element: 'nature', pet: 'grove_wolf', count: 2, cooldown: 26, mp: 18,
+      name: 'Call Wolves', cast: 1.2, shape: 'summon', element: 'nature', pet: 'grove_wolf', count: 2, cooldown: 26, mp: 18,
       ranks: ranks({}, { count: 1 }),
     },
     healing_bloom: {
-      name: 'Healing Bloom', shape: 'ground', element: 'nature', range: 25, radius: 6, cooldown: 24, mp: 22,
+      name: 'Healing Bloom', cast: 1.0, shape: 'ground', element: 'nature', range: 25, radius: 6, cooldown: 24, mp: 22,
       place: { kind: 'zone', seconds: 8, radius: 6, every: 1, heal: 0.03 },
     },
     call_bear: {
-      name: 'Call Bear', shape: 'summon', element: 'nature', pet: 'grove_bear', count: 1, cooldown: 40, mp: 26,
+      name: 'Call Bear', cast: 2.0, shape: 'summon', element: 'nature', pet: 'grove_bear', count: 1, cooldown: 40, mp: 26,
     },
     stampede: {
       // a charge with a herd of animal spirits behind you: everything in the way goes flying
@@ -100,7 +100,7 @@ export default {
       dash: { through: true, range: 20 }, knock: { push: 6, down: 2.5 },
     },
     great_storm: {
-      name: 'Great Storm', shape: 'ground', element: 'nature', mult: 0.65, range: 30, radius: 10, delay: 0.4,
+      name: 'Great Storm', cast: 1.5, shape: 'ground', element: 'nature', mult: 0.65, range: 30, radius: 10, delay: 0.4,
       repeats: 10, repeatEvery: 0.35, cooldown: 32, mp: 30, pullIn: { metres: 0.6 }, knock: { push: 1.5, down: 1 },
     },
   },
@@ -117,6 +117,7 @@ export default {
     // level 5
     rank('grasping_roots', 2, 5), rank('tornado', 2, 5), passive('thick_hide', 'Thick Hide', 5, { maxHpPct: 30 }),
     mod('pack_leader', 'Pack Leader', 'wolf_shape', 5, { add: { form: { pack: { pet: 'grove_wolf', count: 2, seconds: 30 } } } }),
+    passive('walking_cast', 'Walking Cast', 5, { castMovePct: 50 }),
     // level 6
     spell('call_bear', 6), rank('call_wolf', 2, 6), passive('feral_strength', 'Feral Strength', 6, { meleePct: 25 }),
     mod('thorn_spray', 'Thorn Spray', 'thorn_blast', 6, { add: { arc: 0.6 } }),

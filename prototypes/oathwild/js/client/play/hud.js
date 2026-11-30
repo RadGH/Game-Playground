@@ -53,8 +53,8 @@ export function createHud(app, play) {
   <div class="hud-goal" hidden aria-hidden="true"><i></i><b></b></div>
   <div class="hud-cross" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <button type="button" class="hud-prompt" data-act="use" hidden></button>
-  <div class="hud-cast" hidden><i></i><span></span></div>
   <div class="hud-bottom">
+    <div class="hud-cast" hidden aria-live="off"><i></i><span></span><b></b></div>
     <div class="hud-xp"><i></i><span></span></div>
     <div class="hud-bar-row"><button type="button" class="hud-potion" data-potion aria-label="Drink a healing draught">${glyph('flask', 30)}<i class="hud-cd"></i><b class="hud-cd-t"></b><small class="hud-potion-n"></small><span class="hud-key"></span></button><div class="hud-slots"></div></div>
   </div>
@@ -233,7 +233,6 @@ export function createHud(app, play) {
     let row = null;
     try { row = castRow(app.rules, app.me.char, spell); } catch { row = null; }
     if (!row) return 'tap';
-    if (row.channel) return 'channel';
     return targetKind(row) === 'ground' ? 'place' : 'tap';
   }
 
@@ -483,7 +482,15 @@ export function createHud(app, play) {
     /** The marked quest's spot in this region (tests and game-eye read it). */
     get guide() { return guide; },
     crosshair(kind) { el.cross.className = `hud-cross ${kind || ''}`; },
-    castBar(name, k) { el.cast.hidden = k == null; if (k != null) { set(el.cast.querySelector('span'), 'textContent', name); el.cast.querySelector('i').style.width = `${Math.round(k * 100)}%`; } },
+    /** D3: the cast bar over the action bar. k = 0..1 filled (a wind-up fills, a channel drains); left = seconds to go. */
+    castBar(name, k, { left = null, kind = 'cast' } = {}) {
+      el.cast.hidden = k == null;
+      if (k == null) return;
+      set(el.cast.dataset, 'kind', kind);
+      set(el.cast.querySelector('span'), 'textContent', name || '');
+      set(el.cast.querySelector('b'), 'textContent', left != null ? `${fmt(Math.max(0, left), { decimals: 1 })} s` : '');
+      el.cast.querySelector('i').style.width = `${Math.round(Math.max(0, Math.min(1, k)) * 100)}%`;   // lint-ok: a computed fill
+    },
     destroy() { root.innerHTML = ''; minimap.destroy?.(); window.removeEventListener('ow:icons', onIcons); },
   };
   return hud;

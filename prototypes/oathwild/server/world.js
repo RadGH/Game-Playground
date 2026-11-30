@@ -806,6 +806,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (u.mounted) f |= UF.mounted;
     if (u.sneaking) f |= UF.sneaking;
     if (u.channel) f |= UF.channel;
+    if (u.casting) f |= UF.casting;                         // D3: a wind-up (others see the hero cast)
     if (u.returning) f |= UF.returning;
     if (world.t < (u.safeUntil || 0)) f |= UF.safe;
     if (u.sta?.winded) f |= UF.winded;
@@ -840,6 +841,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       // and my healing draught (sips left, seconds to ready, most sips)
       if (me.sta) msg.stm = [R2(me.sta.v), me.sta.wait || 0, me.sta.winded ? 1 : 0, R2(me.maxStamina || 0), R2(me.sheet?.staminaRegen || 0)];
       if (me.potion) msg.pt = [me.potion.left, R2(Math.max(0, me.potion.readyAt - world.t)), me.potion.max];
+      // D3 casting: my wind-up steps left (pushed back by blows), my channel steps left, and the channel after the wind-up
+      if (me.casting) { msg.cs = me.casting.steps; msg.cn = me.casting.chan || 0; msg.ct = me.casting.total; }
+      if (me.channel) msg.cc = me.channel.steps;
       if (add.length) msg.add = add;
       if (gone.length) msg.gone = gone;
       if (ev.length) msg.ev = ev;

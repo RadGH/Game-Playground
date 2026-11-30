@@ -32,12 +32,12 @@ export default {
       ranks: ranks({ range: 4 }, { width: 1.5 }),
     },
     holy_bomb: {
-      name: 'Holy Bomb', shape: 'ground', element: 'holy', mult: 2.2, range: 22, radius: 5, delay: 0.6, cooldown: 10, mp: 10,
+      name: 'Holy Bomb', cast: 0.8, shape: 'ground', element: 'holy', mult: 2.2, range: 22, radius: 5, delay: 0.6, cooldown: 10, mp: 10,
       knock: { push: 4, down: 1.5 },
       ranks: ranks({ radius: 1 }, { knock: { push: 5, down: 2.2 } }),
     },
     silence_bomb: {
-      name: 'Silence Bomb', shape: 'ground', element: 'holy', mult: 1.2, range: 22, radius: 5, delay: 0.4, cooldown: 14, mp: 10,
+      name: 'Silence Bomb', cast: 0.8, shape: 'ground', element: 'holy', mult: 1.2, range: 22, radius: 5, delay: 0.4, cooldown: 14, mp: 10,
       statuses: [{ id: 'silence', seconds: 3 }],
       ranks: ranks({ radius: 1.5 }, { seconds: 1.5 }),
     },
@@ -46,7 +46,7 @@ export default {
       knock: { push: 3 },
     },
     purge: {
-      name: 'Purge', shape: 'around', element: 'holy', mult: 3.6, radius: 12, cooldown: 30, mp: 28,
+      name: 'Purge', cast: 1.5, shape: 'around', element: 'holy', mult: 3.6, radius: 12, cooldown: 30, mp: 28,
       knock: { push: 6, down: 2.5 }, statuses: [{ id: 'silence', seconds: 3 }],
     },
     bolt_storm: {

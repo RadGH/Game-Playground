@@ -34,7 +34,7 @@ test('some ranks add a new effect (WoW-style), not only bigger numbers', () => {
 test('every row only keeps fields the sim runs, and does something', () => {
   for (const id of Object.keys(rules.spells)) {
     const row = spellRow(rules, id, { rank: maxRankOf(rules, id) });
-    for (const k of Object.keys(row)) assert.ok(SUPPORTED.has(k) || ['applies', 'id', 'rank', 'maxRank', 'mods', 'statusStrength'].includes(k), `${id}.${k}`);
+    for (const k of Object.keys(row)) assert.ok(SUPPORTED.has(k) || ['applies', 'id', 'rank', 'maxRank', 'mods', 'statusStrength', 'castPower'].includes(k), `${id}.${k}`);
     assert.ok(hasEffect(row), id);
     assert.ok(['bolt', 'ground', 'cone', 'line', 'self', 'beam'].includes(targetKind(row)), id);
   }

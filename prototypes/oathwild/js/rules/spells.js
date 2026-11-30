@@ -10,6 +10,8 @@
 //   rowScore(row)                              one number that grows with every rank (a test guards it)
 //   SUPPORTED                                  the fields the round-1 sim runs; anything else is dropped
 
+import { castPowerOf } from './casting.js';
+
 /** Fields js/rules/combat.js and js/rules/describe.js read. Everything else on a borrowed row is dropped at load. */
 export const SUPPORTED = Object.freeze(new Set([
   'name', 'shape', 'element', 'school', 'powerFrom', 'mult', 'reach', 'arc', 'range', 'radius', 'splash', 'width',
@@ -17,6 +19,8 @@ export const SUPPORTED = Object.freeze(new Set([
   'onHit', 'heal', 'healPower', 'leech', 'allies', 'target', 'buffs', 'selfBuff', 'place', 'ricochet', 'projectiles',
   'spread', 'pierce', 'pet', 'count', 'summon', 'dash', 'pullIn', 'barrier', 'hpCost', 'form', 'revive', 'channel',
   'execute', 'pen', 'critBonus', 'petPower', 'bonusSeconds', 'statusStrength', 'explode', 'blink', 'formOnly',
+  // D3 casting (js/rules/casting.js): `cast` = seconds of wind-up; `channel: true` = the repeats only land while you channel
+  'cast',
 ]));
 /** Sub-fields kept inside the nested blocks (the rest is dropped the same way). */
 const SUB = {
@@ -29,7 +33,6 @@ const SUB = {
   pullIn: ['metres', 'to'],
   barrier: ['share', 'seconds'],
   revive: ['share'],
-  channel: ['seconds', 'every'],
   execute: ['below', 'mult'],
   explode: ['radius'],
   ricochet: ['bounces', 'range', 'keep'],
@@ -227,6 +230,8 @@ export function spellRow(rules, id, { rank = 1, mods = [] } = {}) {
   }
   dropUnsupported(row);
   finalise(row);
+  // D3: a wind-up pays for itself — the one place a spell's cast time turns into power (js/rules/casting.js)
+  if (row.cast > 0) row.castPower = Math.round(castPowerOf(rules.data?.combat?.casting, row) * 1000) / 1000;
   row.id = id;
   row.rank = r;
   row.maxRank = cat.ranks.length;

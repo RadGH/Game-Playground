@@ -43,6 +43,7 @@ import { term } from './terms.js';
 import { ownLine, isRetired, weaponTrait } from './item-affixes.js';
 import { uniqueLines } from './uniques.js';
 import { weaponDps } from './dps.js';
+import { castSeconds, channelSeconds, castMoveShare } from './casting.js';
 
 export const ELEMENT_NAME = Object.freeze({ physical: 'Physical', fire: 'Fire', ice: 'Frost', lightning: 'Lightning', arcane: 'Arcane', shadow: 'Shadow', holy: 'Holy', nature: 'Nature', poison: 'Poison' });
 const KIND_TEXT = { bolt: 'Aimed bolt', ground: 'Placed on the ground', cone: 'In front of you', line: 'A line ahead', self: 'On yourself', beam: 'Held beam' };
@@ -70,7 +71,7 @@ const STAT_TEXT = {
   firePct: v => `${fmtSign(v)}% Fire damage`, icePct: v => `${fmtSign(v)}% Frost damage`, lightningPct: v => `${fmtSign(v)}% Lightning damage`,
   arcanePct: v => `${fmtSign(v)}% Arcane damage`, shadowPct: v => `${fmtSign(v)}% Shadow damage`, holyPct: v => `${fmtSign(v)}% Holy damage`,
   naturePct: v => `${fmtSign(v)}% Nature damage`, poisonPct: v => `${fmtSign(v)}% Poison damage`, physicalPct: v => `${fmtSign(v)}% Physical damage`,
-  movePct: v => `${fmtSign(v)}% move speed`, hastePct: v => `${fmtSign(v)}% attack speed`, cooldownPct: v => `${fmtSign(-v)}% spell cooldowns`,
+  movePct: v => `${fmtSign(v)}% move speed`, castMovePct: v => `Walk while casting or channelling at ${fmtSign(v)}% of your speed (moving no longer stops a spell)`, hastePct: v => `${fmtSign(v)}% attack speed`, cooldownPct: v => `${fmtSign(-v)}% spell cooldowns`,
   threatPct: v => `${fmtSign(v)}% threat`, carry: v => `${fmtSign(v)} kg carry weight`, priceCut: v => `${fmtSign(-v)}% shop prices`,
   lifeSteal: v => `${fmtSign(v)}% of weapon damage back as health`, thorns: v => `attackers take ${fmtPctOf(v * 100)} of their hit back`,
   enchantSlots: v => `${fmtSign(v)} enchantment slot on each item`,
@@ -158,7 +159,7 @@ function spellLines(rules, char, sheet, row) {
     let s = `Deals ${range2(hit)} ${el} damage ${shapePhrase(row)}`;
     if (n > 1) s = `Looses ${fmt(n)} bolts in a fan, each dealing ${range2(hit)} ${el} damage to the first enemy it hits`;
     if (reps > 1) s += `, ${fmt(reps)} times over ${fmtSecs(reps * (row.repeatEvery || 0.5))}`;
-    if (row.channel) s = `While held (up to ${fmtSecs(row.channel.seconds)}), deals ${range2(hit)} ${el} damage every ${fmtSecs(row.channel.every)} ${shapePhrase(row)}`;
+    if (row.channel) s = `Channelled: deals ${range2(hit)} ${el} damage ${shapePhrase(row)} ${fmt(reps)} times, once every ${fmtSecs(row.repeatEvery || 0.5)}, for as long as you keep channelling`;
     if (row.delay) s += `, landing ${fmtSecs(row.delay)} after you cast`;
     lines.push(s + '.');
     const parts = [`${cap(pw.words)} ${range2(pw.range)}`, `${fmtPctOf((row.mult || 0) * 100)} (${row.name}${row.rank > 1 ? ` rank ${row.rank}` : ''})`];
@@ -167,13 +168,16 @@ function spellLines(rules, char, sheet, row) {
     if ((row.classPower || 1) !== 1 && row.cls) parts.push(`${fmt(row.classPower)} (${classDef(rules, row.cls).name} level ${char.classLevels[row.cls]})`);
     const sch = sheet.school?.[row.element || 'physical'] || 0;
     if (sch) parts.push(`${fmt(1 + sch / 100)} (${fmtSign(sch)}% ${el})`);
+    if ((row.castPower || 1) !== 1) parts.push(`${fmt(row.castPower)} (its ${fmtSecs(row.cast)} cast)`);
     how.push(`${parts.join(' x ')} = ${range2(hit)} per hit, before armour.`);
     how.push(`Critical hits (${fmtPctOf(sheet.critChance + (row.critBonus || 0))} chance) deal ${fmtPctOf(sheet.critDamage)} more.`);
   }
   if (row.target === 'ally' && row.healPower) {
-    const h = (pw.range).map(v => v * row.healPower * (row.classPower || 1));
-    lines.push(`Restores ${range2(h)} health to the ally you aim at (or you), up to ${metres(row.range || 20)} away.`);
-    how.push(`${pw.words} ${range2(pw.range)} x ${fmtPctOf(row.healPower * 100)}${(row.classPower || 1) !== 1 ? ` x ${fmt(row.classPower)} (class level)` : ''} = ${range2(h)}.`);
+    const h = (pw.range).map(v => v * row.healPower * (row.classPower || 1) * (row.castPower || 1));
+    lines.push(row.channel && reps > 1
+      ? `Channelled: restores ${range2(h)} health to the ally you aim at (or you), up to ${metres(row.range || 20)} away, ${fmt(reps)} times, once every ${fmtSecs(row.repeatEvery || 0.5)}, while you keep channelling.`
+      : `Restores ${range2(h)} health to the ally you aim at (or you), up to ${metres(row.range || 20)} away.`);
+    how.push(`${pw.words} ${range2(pw.range)} x ${fmtPctOf(row.healPower * 100)}${(row.classPower || 1) !== 1 ? ` x ${fmt(row.classPower)} (class level)` : ''}${(row.castPower || 1) !== 1 ? ` x ${fmt(row.castPower)} (its ${fmtSecs(row.cast)} cast)` : ''} = ${range2(h)}.`);
   }
   if (row.heal && row.shape !== 'beam') {
     const amt = sheet.maxHp * row.heal * (row.classPower || 1) * (1 + (sheet.mods?.healPct || 0) / 100);
@@ -251,10 +255,23 @@ function spellLines(rules, char, sheet, row) {
 }
 const avgOf = r => (r[0] + r[1]) / 2;
 
-function spellRows(row, sheet) {
+/** The Cast row (D3/D4): the wind-up after cast speed, a channel's length, and what moving does to it. */
+export function castWords(rules, row, sheet) {
+  const K = rules.data.combat.casting || {};
+  const wind = castSeconds(row, sheet), chan = channelSeconds(row);
+  if (!wind && !chan) return row.delay ? `Instant, lands after ${fmtSecs(row.delay)}` : 'Instant';
+  const parts = [];
+  if (wind) parts.push(`${fmtSecs(wind)} cast`);
+  if (chan) parts.push(`channelled for ${fmtSecs(chan)}`);
+  const share = castMoveShare(K, sheet);
+  parts.push(share ? `you walk at ${fmtPctOf(share * 100)} speed while casting` : 'moving stops it');
+  return cap(parts.join(', '));
+}
+
+function spellRows(row, sheet, rules) {
   const rows = [];
   rows.push({ label: 'Cost', value: row.mp ? `${fmt(row.mp)} mana` : 'No mana' });
-  rows.push({ label: 'Cast', value: row.channel ? `Held, up to ${fmtSecs(row.channel.seconds)}` : row.delay ? `Lands after ${fmtSecs(row.delay)}` : 'Instant' });
+  rows.push({ label: 'Cast', value: castWords(rules, row, sheet) });
   const cd = row.cooldown * (1 - (sheet.cooldownPct || 0) / 100);
   rows.push({ label: term('cooldown', 'Cooldown'), value: cd ? fmtSecs(cd) : 'None' });
   const kind = targetKind(row);
@@ -279,7 +296,7 @@ export function describeSpell(rules, char, spellId, { rank = null, cls = null } 
   const body = spellLines(rules, char, sheet, row);
   const out = blank({
     title: row.name, kind: `${term('el:' + (ELEMENT_NAME[row.element] ? row.element : 'physical'), ELEMENT_NAME[row.element] || 'Physical')} spell`, icon: `spell_${spellId}`,
-    rank: { now: r, max: row.maxRank }, rows: spellRows(row, sheet), ...body, ok: !!known,
+    rank: { now: r, max: row.maxRank }, rows: spellRows(row, sheet, rules), ...body, ok: !!known,
   });
   // worn gear changing it: "+1 rank to Mage spells", a unique's power (item-affixes.js / item-powers.js spellPatch)
   if (row.gearRanks) out.lines.push(`Rank ${fmt(row.rank || r)} with your gear (+${fmt(row.gearRanks)} from worn items).`);
@@ -287,7 +304,7 @@ export function describeSpell(rules, char, spellId, { rank = null, cls = null } 
   if (r < row.maxRank) {
     const nextRow = spellRow(rules, spellId, { rank: r + 1, mods: modsForSpell(rules, char, spellId) });
     nextRow.cls = row.cls; nextRow.classPower = row.classPower;
-    out.next = { title: `Rank ${r + 1}`, lines: spellLines(rules, char, sheet, nextRow).lines, rows: spellRows(nextRow, sheet), needs: null };
+    out.next = { title: `Rank ${r + 1}`, lines: spellLines(rules, char, sheet, nextRow).lines, rows: spellRows(nextRow, sheet, rules), needs: null };
   }
   return out;
 }

@@ -28,7 +28,7 @@ export const STAT_KEYS = Object.freeze([
   'armor', 'armorPct', 'magicResist', 'dodge', 'critChance', 'critDamage', 'blockChance', 'blockPower', 'resistAll',
   'meleePct', 'rangedPct', 'spellPct', 'healPct', 'petPct',
   'firePct', 'icePct', 'lightningPct', 'arcanePct', 'shadowPct', 'holyPct', 'naturePct', 'poisonPct', 'physicalPct',
-  'movePct', 'hastePct', 'cooldownPct', 'threatPct', 'carry', 'priceCut', 'lifeSteal', 'thorns', 'enchantSlots',
+  'movePct', 'hastePct', 'cooldownPct', 'castMovePct', 'threatPct', 'carry', 'priceCut', 'lifeSteal', 'thorns', 'enchantSlots',
   // damage with one kind of weapon (owner 2026-11-26: a mastery per weapon kind, "25% increased damage, not 2%")
   ...WEAPON_KINDS.map(k => `${k}Pct`),
 ]);
@@ -267,6 +267,8 @@ export function sheetOf(rules, char, { form = null } = {}) {
     enchantSlots: m('enchantSlots'),
     moveSpeed, attackEvery, hastePct,
     // cast speed (magic weapon attacks now; spell cast times read it too); the share of armour weapon hits ignore
+    // D4: walking while casting (Walking Cast passives + the 'of the Wanderer' affix; js/rules/casting.js castMoveShare)
+    castMovePct: r2(m('castMovePct') + (own.castMove || 0)),
     castSpeedPct: r2(own.castSpeed), ignoreArmour: Math.min(85, r2(own.ignoreArmour + (trait.ignoreArmour || 0))),
     reachBonus: trait.reach || 0, trait: trait.kind ? trait : null,
     gearFx: own,                                   // Oathwild's own affixes, summed (js/rules/item-powers.js reads the on-hit ones)

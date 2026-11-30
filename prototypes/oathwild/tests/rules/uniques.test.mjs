@@ -87,7 +87,9 @@ test('every spell a unique changes exists, and the change lands on the spell row
   S.u.mp = 999;
   assert.equal(castRow(rules, S.u.char, 'fireball').projectiles, 3);
   castSpell(S.world, S.u, 'fireball', { aim: { origin: [0, 1, 0], dir: [0, 0, 1] } });
-  assert.equal(S.world.projectiles.length, 3);
+  let fired = null;                                                    // D3: the fireball winds up first
+  for (let i = 0; i < 40 && !fired; i++) fired = step(S.world, DT, {}).find(e => e.t === 'projectile' && e.who === S.u.id && e.spell === 'fireball');
+  assert.equal(fired?.n, 3);
 });
 
 test('powers do what they say, in the sim', () => {
@@ -159,7 +161,7 @@ test('powers do what they say, in the sim', () => {
     for (let i = 0; i < 40; i++) {
       S.u.mp = 999; S.u.cooldowns = {};
       castSpell(S.world, S.u, 'fireball', { aim: { origin: [0, 1, 0], dir: [0, 0, 1] } }); casts++;
-      for (let t = 0; t < 0.6; t += DT) for (const e of step(S.world, DT, {})) if (e.t === 'cast' && e.who === S.u.id) echoes++;
+      for (let t = 0; t < 1.4; t += DT) for (const e of step(S.world, DT, {})) if (e.t === 'cast' && e.who === S.u.id) echoes++;   // (D3: through the 0.8 s wind-up)
     }
     echoes -= casts;      // every cast's own event drains with the next step too
     assert.ok(echoes > 3 && echoes < 25, `${echoes} echoes of ${casts}`);

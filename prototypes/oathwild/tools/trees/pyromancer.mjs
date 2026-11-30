@@ -6,18 +6,18 @@ import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_ds
 export default {
   spells: {
     flame_burst: {
-      name: 'Flame Burst', shape: 'ground', element: 'fire', mult: 1.6, range: 24, radius: 3.5, delay: 0.3, cooldown: 2.5, mp: 6,
+      name: 'Flame Burst', cast: 0.6, shape: 'ground', element: 'fire', mult: 1.6, range: 24, radius: 3.5, delay: 0.3, cooldown: 2.5, mp: 6,
       knock: { push: 2 }, statuses: [{ id: 'burn', seconds: 4 }],
       ranks: ranks({ radius: 1 }, { knock: { push: 3, down: 1 } }),
     },
     flame_wave: {
-      name: 'Flame Wave', shape: 'melee', element: 'fire', mult: 2, reach: 10, arc: 1.6, cooldown: 8, mp: 10,
+      name: 'Flame Wave', cast: 0.5, shape: 'melee', element: 'fire', mult: 2, reach: 10, arc: 1.6, cooldown: 8, mp: 10,
       knock: { push: 5, down: 1 }, statuses: [{ id: 'burn', seconds: 4 }],
       ranks: ranks({ reach: 3 }, { arc: 0.5, knock: { push: 6, down: 1.8 } }),
     },
     fire_wall: {
       // a line of fire that keeps bursting up out of the ground
-      name: 'Fire Wall', shape: 'beam', element: 'fire', mult: 0.55, range: 18, width: 3.5, repeats: 5, repeatEvery: 0.5,
+      name: 'Fire Wall', cast: 1.0, shape: 'beam', element: 'fire', mult: 0.55, range: 18, width: 3.5, repeats: 5, repeatEvery: 0.5,
       cooldown: 12, mp: 12, statuses: [{ id: 'burn', seconds: 4 }],
       ranks: ranks({ repeats: 2 }, { width: 1.5 }),
     },
@@ -28,7 +28,7 @@ export default {
     },
     fire_bomb: {
       // stuck to the ground, it goes off a second later and throws everyone round it
-      name: 'Fire Bomb', shape: 'ground', element: 'fire', mult: 2.8, range: 24, radius: 6, delay: 1.2, cooldown: 12, mp: 14,
+      name: 'Fire Bomb', cast: 1.2, shape: 'ground', element: 'fire', mult: 2.8, range: 24, radius: 6, delay: 1.2, cooldown: 12, mp: 14,
       knock: { push: 5, down: 2 },
       ranks: ranks({ radius: 1 }, { knock: { push: 6, down: 2.8 } }),
     },
@@ -38,16 +38,16 @@ export default {
       ranks: ranks({ range: 3, dash: { range: 15 } }, { knock: { push: 3, down: 1.2 } }),
     },
     flame_pillar: {
-      name: 'Flame Pillar', shape: 'ground', element: 'fire', mult: 2.6, range: 26, radius: 3, delay: 0.5, cooldown: 9, mp: 10,
+      name: 'Flame Pillar', cast: 1.0, shape: 'ground', element: 'fire', mult: 2.6, range: 26, radius: 3, delay: 0.5, cooldown: 9, mp: 10,
       knock: { push: 1, down: 2 },
       ranks: ranks({ radius: 1 }, { repeats: 2, repeatEvery: 0.5 }),
     },
     inferno: {
-      name: 'Inferno', shape: 'around', element: 'fire', mult: 3.6, radius: 12, cooldown: 30, mp: 30,
+      name: 'Inferno', cast: 1.8, shape: 'around', element: 'fire', mult: 3.6, radius: 12, cooldown: 30, mp: 30,
       knock: { push: 7, down: 3 }, statuses: [{ id: 'burn', seconds: 6 }],
     },
     fire_storm: {
-      name: 'Fire Storm', shape: 'ground', element: 'fire', mult: 0.75, range: 30, radius: 10, delay: 0.4, repeats: 10, repeatEvery: 0.35,
+      name: 'Fire Storm', cast: 1.5, shape: 'ground', element: 'fire', mult: 0.75, range: 30, radius: 10, delay: 0.4, repeats: 10, repeatEvery: 0.35,
       cooldown: 30, mp: 30, knock: { push: 1.5, down: 0.8 }, statuses: [{ id: 'burn', seconds: 4 }],
     },
   },
@@ -62,6 +62,7 @@ export default {
     passive('burning_mind', 'Burning Mind', 3, { spellPct: 25 }),
     // level 4
     rank('flame_burst', 2, 4), rank('flame_wave', 2, 4), spell('flame_dash', 4), passive('deep_mana', 'Deep Mana', 4, { maxMpPct: 40, mpRegen: 2 }),
+    passive('walking_cast', 'Walking Cast', 4, { castMovePct: 50 }),
     // level 5
     spell('flame_pillar', 5), rank('fire_wall', 2, 5), rank('fire_nova', 2, 5),
     mod('big_burst', 'Big Burst', 'flame_burst', 5, { mult: 1.25, add: { radius: 1.5 } }),
@@ -70,6 +71,7 @@ export default {
     mod('scorching_wave', 'Scorching Wave', 'flame_wave', 6, { add: { reach: 3, statuses: [{ id: 'burn', seconds: 6 }] } }),
     // level 7
     rank('flame_burst', 3, 7), rank('flame_wave', 3, 7), rank('flame_pillar', 2, 7), passive('wildfire', 'Wildfire', 7, { critChance: 6 }),
+    passive('walking_cast_2', 'Walking Cast II', 7, { castMovePct: 20 }, { needs: ['walking_cast'] }),
     // level 8
     rank('fire_wall', 3, 8), rank('fire_nova', 3, 8), passive('quick_fire', 'Quick Fire', 8, { cooldownPct: 25 }),
     mod('cluster_bombs', 'Cluster Bombs', 'fire_bomb', 8, { add: { repeats: 3, repeatEvery: 0.35 } }),

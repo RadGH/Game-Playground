@@ -35,7 +35,7 @@ export default {
       ranks: ranks({ range: 5 }, { width: 1.5, knock: { push: 5, down: 2 } }),
     },
     rune_blast: {
-      name: 'Rune Blast', shape: 'ground', element: 'arcane', mult: 2.4, range: 20, radius: 4.5, delay: 0.5, cooldown: 12, mp: 12,
+      name: 'Rune Blast', cast: 1.0, shape: 'ground', element: 'arcane', mult: 2.4, range: 20, radius: 4.5, delay: 0.5, cooldown: 12, mp: 12,
       knock: { push: 4, down: 1.5 },
       ranks: ranks({ radius: 1 }, { knock: { push: 5, down: 2.2 } }),
     },

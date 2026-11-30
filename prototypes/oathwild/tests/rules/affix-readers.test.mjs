@@ -181,6 +181,7 @@ const PROBES = {
   addPoison: [W, c => hits(c, 1).m.statuses.poison?.power || 0],
   ignoreArmour: [W, c => hits(c, 2, { setup: S => { S.m.armor = 120; if (S.m.derived) S.m.derived.armor = 120; } }).total],
   castSpeed: [W, c => -wandPlan(c).attackEvery],
+  castMove: [W, c => sheet(c).castMovePct],            // D4 "of the Wanderer": the walk-while-casting share (tests/rules/casting.test.mjs walks with it)
   attackSpeed: [W, c => sheet(c).hastePct],
   lifeOnHit: [W, c => hits(c, 3, { setup: S => { S.u.hp = 10; } }).u.hp],
   manaOnHit: [W, c => hits(c, 3, { setup: S => { S.u.mp = 0; } }).u.mp],

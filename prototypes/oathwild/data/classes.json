@@ -1496,6 +1496,15 @@
      ]
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 3,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "fireball_2",
      "kind": "spell",
      "spell": "fireball",
@@ -1621,6 +1630,18 @@
      }
     },
     {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 6,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
+    },
+    {
      "id": "lightning_strike_2",
      "kind": "spell",
      "spell": "lightning_strike",
@@ -1739,6 +1760,18 @@
      "mods": {
       "critDamage": 60
      }
+    },
+    {
+     "id": "walking_cast_3",
+     "kind": "passive",
+     "name": "Walking Cast III",
+     "level": 9,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast_2"
+     ]
     },
     {
      "id": "meteor",
@@ -1963,6 +1996,15 @@
      ]
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 4,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "divine_hammer",
      "kind": "spell",
      "spell": "divine_hammer",
@@ -2114,6 +2156,18 @@
      "mods": {
       "cooldownPct": 25
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 8,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "holy_ground_3",
@@ -2403,6 +2457,15 @@
         }
        }
       }
+     }
+    },
+    {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 5,
+     "mods": {
+      "castMovePct": 50
      }
     },
     {
@@ -3235,6 +3298,15 @@
      }
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 5,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "thunder_leap_2",
      "kind": "spell",
      "spell": "thunder_leap",
@@ -3359,6 +3431,18 @@
        "reach": 1
       }
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 8,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "thunder_leap_3",
@@ -4433,6 +4517,15 @@
      ]
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 3,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "shadow_burst_2",
      "kind": "spell",
      "spell": "shadow_burst",
@@ -4552,6 +4645,18 @@
        ]
       }
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 6,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "shadow_burst_3",
@@ -5266,6 +5371,15 @@
      }
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 4,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "flame_pillar",
      "kind": "spell",
      "spell": "flame_pillar",
@@ -5389,6 +5503,18 @@
      "mods": {
       "critChance": 6
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 7,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "fire_wall_3",
@@ -5630,6 +5756,15 @@
      ]
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 3,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "chain_lightning_2",
      "kind": "spell",
      "spell": "chain_lightning",
@@ -5749,6 +5884,18 @@
        "radius": 2
       }
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 6,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "chain_lightning_3",
@@ -6075,6 +6222,15 @@
      "level": 4
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 4,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "corpse_explosion_2",
      "kind": "spell",
      "spell": "corpse_explosion",
@@ -6195,6 +6351,18 @@
      "mods": {
       "critChance": 6
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 7,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "corpse_explosion_3",

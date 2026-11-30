@@ -6,26 +6,27 @@ import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_ds
 export default {
   spells: {
     shadow_burst: {
-      name: 'Shadow Burst', shape: 'ground', element: 'shadow', mult: 1.6, range: 24, radius: 3.5, delay: 0.35, cooldown: 2.5, mp: 6,
+      name: 'Shadow Burst', cast: 0.6, shape: 'ground', element: 'shadow', mult: 1.6, range: 24, radius: 3.5, delay: 0.35, cooldown: 2.5, mp: 6,
       knock: { push: 1.5 }, statuses: [{ id: 'weaken', seconds: 3 }],
       ranks: ranks({ radius: 1 }, { knock: { push: 3, down: 1 } }),
     },
     drain_life: {
-      name: 'Drain Life', shape: 'beam', element: 'shadow', mult: 1.6, range: 18, width: 2, leech: 0.3, cooldown: 6, mp: 8,
+      // D3: channelled — 4 pulses 0.4 s apart; 4 × 0.55 = 2.2 (was one 1.6 hit)
+      name: 'Drain Life', channel: true, repeats: 4, repeatEvery: 0.4, shape: 'beam', element: 'shadow', mult: 0.55, range: 18, width: 2, leech: 0.3, cooldown: 6, mp: 8,
       ranks: ranks({ range: 4 }, { width: 1.5 }),
     },
     summon_imp: {
-      name: 'Summon Imp', shape: 'summon', element: 'shadow', pet: 'bound_imp', count: 1, hpCost: 0.1, cooldown: 30, mp: 16,
+      name: 'Summon Imp', cast: 1.2, shape: 'summon', element: 'shadow', pet: 'bound_imp', count: 1, hpCost: 0.1, cooldown: 30, mp: 16,
       summon: { def: 'bound_imp', name: 'Bound Imp' },
       ranks: ranks({}, { count: 1 }),
     },
     curse_cloud: {
-      name: 'Curse Cloud', shape: 'ground', element: 'shadow', mult: 0.4, range: 24, radius: 5, delay: 0.3, repeats: 6, repeatEvery: 0.6,
+      name: 'Curse Cloud', cast: 1.0, shape: 'ground', element: 'shadow', mult: 0.4, range: 24, radius: 5, delay: 0.3, repeats: 6, repeatEvery: 0.6,
       cooldown: 12, mp: 12, statuses: [{ id: 'curse', seconds: 6 }],
       ranks: ranks({ radius: 1.5 }, { repeats: 3 }),
     },
     dark_wave: {
-      name: 'Dark Wave', shape: 'melee', element: 'shadow', mult: 1.9, reach: 11, arc: 1.3, cooldown: 8, mp: 10,
+      name: 'Dark Wave', cast: 0.5, shape: 'melee', element: 'shadow', mult: 1.9, reach: 11, arc: 1.3, cooldown: 8, mp: 10,
       knock: { push: 5, down: 1 },
       ranks: ranks({ reach: 3 }, { arc: 0.5, knock: { push: 6, down: 1.8 } }),
     },
@@ -35,7 +36,7 @@ export default {
       ranks: ranks({ radius: 1.5 }, { knock: { push: 5, down: 2.2 } }),
     },
     terror: {
-      name: 'Terror', shape: 'ground', element: 'shadow', mult: 0.6, range: 20, radius: 5, delay: 0.3, cooldown: 18, mp: 12,
+      name: 'Terror', cast: 1.0, shape: 'ground', element: 'shadow', mult: 0.6, range: 20, radius: 5, delay: 0.3, cooldown: 18, mp: 12,
       statuses: [{ id: 'fear', seconds: 3 }],
       ranks: ranks({ radius: 1.5 }, { seconds: 1.5 }),
     },
@@ -44,12 +45,12 @@ export default {
       selfBuff: { name: 'Blood Pact', seconds: 12, damage: 0.4, haste: 0.2 },
     },
     demon_gate: {
-      name: 'Demon Gate', shape: 'ground', element: 'shadow', mult: 2.4, range: 26, radius: 5, delay: 0.4, hpCost: 0.1,
+      name: 'Demon Gate', cast: 2.0, shape: 'ground', element: 'shadow', mult: 2.4, range: 26, radius: 5, delay: 0.4, hpCost: 0.1,
       cooldown: 40, mp: 28, knock: { push: 5, down: 2 },
       place: { kind: 'zone', seconds: 10, radius: 8, every: 0.75, strike: { mult: 0.35 } },
     },
     dark_star: {
-      name: 'Dark Star', shape: 'ground', element: 'shadow', mult: 4.2, range: 30, radius: 8, delay: 1.2, cooldown: 30, mp: 30,
+      name: 'Dark Star', cast: 2.0, shape: 'ground', element: 'shadow', mult: 4.2, range: 30, radius: 8, delay: 1.2, cooldown: 30, mp: 30,
       knock: { push: 6, down: 3 }, statuses: [{ id: 'curse', seconds: 6 }],
     },
   },
@@ -61,6 +62,7 @@ export default {
     spell('curse_cloud', 2), spell('dark_wave', 2), prof('leather', 2), mastery('wand', 2),
     // level 3
     spell('shadow_nova', 3), passive('dark_power', 'Dark Power', 3, { shadowPct: 25 }), mastery('staff', 3), mastery('dagger', 3),
+    passive('walking_cast', 'Walking Cast', 3, { castMovePct: 50 }),
     // level 4
     rank('shadow_burst', 2, 4), rank('drain_life', 2, 4), rank('summon_imp', 2, 4), spell('terror', 4),
     // level 5
@@ -69,6 +71,7 @@ export default {
     rank('shadow_nova', 2, 6), passive('deep_mana', 'Deep Mana', 6, { maxMpPct: 40, mpRegen: 2 }),
     mod('hungry_shadows', 'Hungry Shadows', 'drain_life', 6, { mult: 1.2, add: { leech: 0.2 } }),
     mod('cursed_burst', 'Cursed Burst', 'shadow_burst', 6, { add: { statuses: [{ id: 'curse', seconds: 4 }] } }),
+    passive('walking_cast_2', 'Walking Cast II', 6, { castMovePct: 20 }, { needs: ['walking_cast'] }),
     // level 7
     rank('shadow_burst', 3, 7), rank('drain_life', 3, 7), rank('terror', 2, 7), passive('cruel_mind', 'Cruel Mind', 7, { critChance: 6 }),
     // level 8

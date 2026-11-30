@@ -18,7 +18,7 @@ export default {
       ranks: ranks({ range: 4, dash: { range: 18 } }, { splash: 1 }),
     },
     healing_light: {
-      name: 'Healing Light', shape: 'bolt', element: 'holy', target: 'ally', healPower: 1.6, range: 30, cooldown: 8, mp: 12,
+      name: 'Healing Light', cast: 1.0, shape: 'bolt', element: 'holy', target: 'ally', healPower: 1.6, range: 30, cooldown: 8, mp: 12,
       ranks: ranks(),
     },
     divine_storm: {
@@ -33,7 +33,7 @@ export default {
       ranks: ranks({ radius: 1.5, place: { radius: 7.5 } }, { place: { seconds: 11 } }),
     },
     light_hammer: {
-      name: 'Light Hammer', shape: 'ground', element: 'holy', mult: 2.4, range: 24, radius: 4, delay: 0.4, cooldown: 10, mp: 12,
+      name: 'Light Hammer', cast: 1.0, shape: 'ground', element: 'holy', mult: 2.4, range: 24, radius: 4, delay: 0.4, cooldown: 10, mp: 12,
       knock: { push: 3, down: 2 },
       ranks: ranks({ radius: 1 }, { knock: { push: 4, down: 2.8 } }),
     },
@@ -51,7 +51,7 @@ export default {
       selfBuff: { name: 'Holy Avatar', seconds: 15, damage: 0.5, haste: 0.3, move: 0.2 },
     },
     heavens_hammer: {
-      name: "Heaven's Hammer", shape: 'ground', element: 'holy', mult: 4, range: 28, radius: 10, delay: 1, cooldown: 30, mp: 30,
+      name: "Heaven's Hammer", cast: 1.5, shape: 'ground', element: 'holy', mult: 4, range: 28, radius: 10, delay: 1, cooldown: 30, mp: 30,
       knock: { push: 6, down: 3 },
     },
   },

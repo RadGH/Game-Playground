@@ -30,7 +30,7 @@ function rowsByStat(rules) {
 }
 
 export const OWN_STATS = Object.freeze(['enhancedDamage', 'enhancedSpell', 'addPhys', 'addFire', 'addCold', 'addLightning', 'addPoison',
-  'ignoreArmour', 'castSpeed', 'attackSpeed', 'lifeOnHit', 'manaOnHit', 'crushingBlow', 'openWounds', 'knockback', 'slowOnHit', 'classSkills']);
+  'ignoreArmour', 'castSpeed', 'attackSpeed', 'lifeOnHit', 'manaOnHit', 'crushingBlow', 'openWounds', 'knockback', 'slowOnHit', 'classSkills', 'castMove']);
 const RANGE_STATS = new Set(['addPhys', 'addFire', 'addCold', 'addLightning']);
 const SLOT_CLASS = { head: 'helm', chest: 'chest', legs: 'legs', hands: 'gloves', feet: 'boots', ring: 'ring', ring2: 'ring', necklace: 'necklace' };
 
@@ -161,6 +161,7 @@ const LINES = {
   ignoreArmour: a => `Weapon hits ignore ${n0(a.value)}% of the target's armour`,
   castSpeed: a => `${fmtSign(Math.round(a.value))}% cast speed (faster wand, staff, sceptre and tome attacks)`,
   attackSpeed: a => `${fmtSign(Math.round(a.value))}% attack speed`,
+  castMove: a => `Walk while casting or channelling at ${fmtSign(Math.round(a.value))}% of your speed (moving no longer stops a spell)`,
   lifeOnHit: a => `${fmtSign(Math.round(a.value))} health on every weapon hit`,
   manaOnHit: a => `${fmtSign(Math.round(a.value))} mana on every weapon hit`,
   crushingBlow: a => `${n0(a.value)}% chance of a crushing blow (takes a fifth of a monster's health; less on elites and bosses)`,
@@ -186,7 +187,7 @@ export function wornGear(rules, char) {
 /** The summed numbers of every own affix on worn, unbroken gear. `main` / `off`: the weapon-only shares. */
 export function ownTotals(rules, char) {
   const t = { enhancedDamage: 0, enhancedDamageOff: 0, enhancedSpell: 0, addPhys: [0, 0], addFire: [0, 0], addCold: [0, 0], addLightning: [0, 0], addPoison: 0,
-    ignoreArmour: 0, castSpeed: 0, attackSpeed: 0, lifeOnHit: 0, manaOnHit: 0, crushingBlow: 0, openWounds: 0, knockback: 0, slowOnHit: 0, classSkills: {}, any: false };
+    ignoreArmour: 0, castSpeed: 0, castMove: 0, attackSpeed: 0, lifeOnHit: 0, manaOnHit: 0, crushingBlow: 0, openWounds: 0, knockback: 0, slowOnHit: 0, classSkills: {}, any: false };
   for (const [slot, it] of Object.entries(wornGear(rules, char))) {
     for (const a of it.affixes || []) {
       if (!a.own) continue;

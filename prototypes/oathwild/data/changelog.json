@@ -1,6 +1,19 @@
 {
  "entries": [
   {
+   "id": "2026-11-29-casting",
+   "date": "2026-11-29",
+   "title": "Spells take time to cast",
+   "items": [
+    "Spells now take a moment to cast instead of going off at once: small ones like Fireball about half a second to most of a second, big ones like Meteor up to two seconds. A cast bar over your action bar fills as you cast, with the seconds left.",
+    "Because you stood still for it, a spell with a cast time hits harder: about +80% for a Fireball, double or more for the big ones. The spell's card shows the cast time and the extra in its numbers.",
+    "Moving or rolling stops a cast, and nothing is spent. Each hit you take while casting pushes the cast back a fifth of a second (up to 0.8 seconds a cast). Weapon blows, charges, leaps, shapes and battle cries stay instant.",
+    "Some spells are channelled: Chain Lightning, Drain Life and Blizzard keep striking, and the cleric's Heal keeps healing, only while you stand and keep channelling. Step away and the rest never comes. A channelled beam follows where you aim.",
+    "New passive for casters: Walking Cast. You can walk while casting and channelling at half your speed; its higher ranks (on the Mage tree) raise that to 70% and 90%. Mage, Pyromancer, Stormcaller, Warlock, Necromancer, Cleric, Shaman and Druid can learn it.",
+    "New gear roll \"of the Wanderer\" on staves, wands, boots and necklaces: walk while casting at a share of your speed, adding to Walking Cast."
+   ]
+  },
+  {
    "id": "2026-11-29-enemies",
    "date": "2026-11-29",
    "title": "Tougher foes, fewer free rolls",

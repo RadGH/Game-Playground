@@ -192,6 +192,13 @@
   "lungeMetres": 1.3,
   "lungeSeconds": 0.15
  },
+ "casting": {
+  "_doc": "D3/D4 (owner 2026-11-29: 'everything is basically instant cast … for casters there needs to be more channeling, more cast times, more delays'; 'let you move around (at a penalty) while channeling/casting though it should only be possible via unlocks'). A spell with `cast` (seconds, in tools/trees/<class>.mjs) winds up first: small spells 0.4-0.8 s, big ones 1.2-2 s; melee abilities, leaps, charges, shapes and buffs stay instant. Gear cast speed shortens the wind-up. A spell with `channel: true` holds you while its pulses (`repeats` × `repeatEvery`) land; stop and the rest never come. Moving stops a wind-up or a channel, unless you have Walking Cast (class passives, `castMovePct`) or the 'of the Wanderer' affix: then you walk at that share of your speed, capped at `moveCap`%. A dodge roll, a stun or another spell stops it too. Each blow taken during a wind-up pushes it back `pushbackSeconds`, at most `pushbackMaxSeconds` a cast (a channel is not pushed back). A wind-up pays for itself: the spell hits (or heals) × (1 + `powerPerSecond` × its base cast time). js/rules/casting.js is the one formula (combat.js and the browser's prediction both use it).",
+  "pushbackSeconds": 0.2,
+  "pushbackMaxSeconds": 0.8,
+  "moveCap": 90,
+  "powerPerSecond": 1
+ },
  "rush": {
   "_doc": "Spells that move the caster (js/rules/combat.js rush; the browser's prediction runs the same steps, so nothing snaps back). `leap`: the hero jumps to the aimed ground point (at most the row's `range`) over `leapSeconds`, cannot be hit in the air, and on landing hits everything within the row's `radius` (with its `knock`). `dash` (a charge): the hero runs the row's dash range at `dashSpeed` metres a second, hitting each foe it passes once, untouchable while it runs.",
   "leapSeconds": 0.45,

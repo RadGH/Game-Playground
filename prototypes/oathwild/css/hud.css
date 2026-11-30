@@ -71,8 +71,16 @@ body.ow-touch .hud-mini-place { font-size: 12px; letter-spacing: 0; margin-top: 
 .hud-prompt i { display: block; height: 4px; margin-top: 4px; background: linear-gradient(90deg, var(--gold) var(--k), rgba(255, 255, 255, .15) var(--k)); border-radius: 2px; }
 .hud-key { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 4px; background: rgba(0, 0, 0, .55); border: 1px solid var(--edge-soft); color: var(--gold); font-size: 12px; font-weight: 800; text-align: center; line-height: 18px; }
 body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
-.hud-cast { position: absolute; left: 50%; bottom: 160px; transform: translateX(-50%); width: 240px; height: 14px; background: rgba(0, 0, 0, .6); border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
-.hud-cast i { display: block; height: 100%; background: var(--gold); } .hud-cast span { position: absolute; inset: 0; text-align: center; font-size: 11px; font-weight: 800; }
+/* D3 cast bar: the first row of .hud-bottom, so it always sits just over the action bar (on a phone too, where the
+   slots wrap to two rows); the bottom-anchored grid grows upward, so nothing below it moves (lessons rule 68).
+   A wind-up fills in gold, a channel drains in pale blue; the spell's name on the left, the seconds left on the right. */
+.hud-cast { position: relative; width: min(300px, 78vw); height: 22px; margin-bottom: 4px; border-radius: 11px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(14, 11, 8, .82), rgba(30, 24, 17, .82)); border: 1px solid rgba(201, 162, 92, .75);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 235, 190, .08); pointer-events: none; }
+.hud-cast i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #f3d27a, #c08a2e); box-shadow: 0 0 10px rgba(243, 200, 110, .55); }
+.hud-cast[data-kind="channel"] i { background: linear-gradient(180deg, #bfe3ff, #5f9fd6); box-shadow: 0 0 10px rgba(150, 205, 255, .55); }
+.hud-cast span, .hud-cast b { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; font-size: 12px; font-weight: 800; color: #fff7e6; text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; }
+.hud-cast span { left: 12px; right: 54px; overflow: hidden; text-overflow: ellipsis; } .hud-cast b { right: 10px; font-variant-numeric: tabular-nums; }
 /* above the touch layer (.hud-touch, added later): its drag-to-look area covered a lone ability in the middle of a
    phone (owner 2026-11-25); only the slots themselves take touches, the rest of the bar lets drags through */
 .hud-bottom { z-index: 4; position: absolute; left: 50%; bottom: calc(10px + var(--safe-b)); transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; }

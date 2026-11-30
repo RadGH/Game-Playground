@@ -6,7 +6,8 @@ import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_ds
 export default {
   spells: {
     chain_lightning: {
-      name: 'Chain Lightning', shape: 'beam', element: 'lightning', mult: 1.5, range: 22, width: 2, cooldown: 2.5, mp: 6,
+      // D3 (owner 2026-11-29): channelled — 3 pulses 0.4 s apart while you stand; 3 × 0.7 = 2.1 (was one 1.5 hit)
+      name: 'Chain Lightning', channel: true, repeats: 3, repeatEvery: 0.4, shape: 'beam', element: 'lightning', mult: 0.7, range: 22, width: 2, cooldown: 2.5, mp: 6,
       statuses: [{ id: 'shock', seconds: 3 }], knock: { push: 1 },
       ranks: ranks({ range: 5 }, { width: 1, knock: { push: 2, down: 1 } }),
     },
@@ -16,17 +17,17 @@ export default {
       ranks: ranks({ radius: 1.5 }, { knock: { push: 5, down: 2.2 } }),
     },
     ball_lightning: {
-      name: 'Ball Lightning', shape: 'ground', element: 'lightning', mult: 2.4, range: 26, radius: 4.5, delay: 0.8, cooldown: 9, mp: 10,
+      name: 'Ball Lightning', cast: 1.0, shape: 'ground', element: 'lightning', mult: 2.4, range: 26, radius: 4.5, delay: 0.8, cooldown: 9, mp: 10,
       knock: { push: 4, down: 1.5 },
       ranks: ranks({ radius: 1 }, { knock: { push: 5, down: 2.2 } }),
     },
     wind_blast: {
-      name: 'Wind Blast', shape: 'melee', element: 'lightning', mult: 1.3, reach: 11, arc: 1.4, cooldown: 8, mp: 8,
+      name: 'Wind Blast', cast: 0.5, shape: 'melee', element: 'lightning', mult: 1.3, reach: 11, arc: 1.4, cooldown: 8, mp: 8,
       knock: { push: 8, down: 1.2 },
       ranks: ranks({ reach: 3 }, { arc: 0.5, knock: { push: 9, down: 2 } }),
     },
     static_field: {
-      name: 'Static Field', shape: 'ground', element: 'lightning', mult: 0.8, range: 22, radius: 6, delay: 0.3, cooldown: 14, mp: 14,
+      name: 'Static Field', cast: 1.0, shape: 'ground', element: 'lightning', mult: 0.8, range: 22, radius: 6, delay: 0.3, cooldown: 14, mp: 14,
       statuses: [{ id: 'shock', seconds: 3 }],
       place: { kind: 'zone', seconds: 7, radius: 6, every: 1, strike: { mult: 0.4 } },
       ranks: ranks({ radius: 1.5, place: { radius: 7.5 } }, { place: { seconds: 10 } }),
@@ -37,16 +38,16 @@ export default {
       ranks: ranks({ range: 4 }, { radius: 1.5 }),
     },
     storm_beam: {
-      name: 'Storm Beam', shape: 'beam', element: 'lightning', mult: 2.4, range: 28, width: 3, cooldown: 12, mp: 14,
+      name: 'Storm Beam', cast: 1.2, shape: 'beam', element: 'lightning', mult: 2.4, range: 28, width: 3, cooldown: 12, mp: 14,
       knock: { push: 3, down: 1.5 }, statuses: [{ id: 'shock', seconds: 3 }],
       ranks: ranks({ range: 6 }, { width: 1.5 }),
     },
     thunderstorm: {
-      name: 'Thunderstorm', shape: 'ground', element: 'lightning', mult: 0.7, range: 30, radius: 11, delay: 0.3, repeats: 12, repeatEvery: 0.3,
+      name: 'Thunderstorm', cast: 1.5, shape: 'ground', element: 'lightning', mult: 0.7, range: 30, radius: 11, delay: 0.3, repeats: 12, repeatEvery: 0.3,
       cooldown: 32, mp: 30, knock: { push: 1, down: 0.8 }, statuses: [{ id: 'shock', seconds: 3 }],
     },
     storm_eye: {
-      name: 'Eye of the Storm', shape: 'around', element: 'lightning', mult: 0.9, radius: 12, repeats: 6, repeatEvery: 0.6,
+      name: 'Eye of the Storm', cast: 1.5, shape: 'around', element: 'lightning', mult: 0.9, radius: 12, repeats: 6, repeatEvery: 0.6,
       cooldown: 30, mp: 30, pullIn: { metres: 1 }, knock: { push: 3, down: 1 },
     },
   },
@@ -58,6 +59,7 @@ export default {
     spell('ball_lightning', 2), spell('wind_blast', 2), mastery('wand', 2), prof('orb', 2),
     // level 3
     spell('static_field', 3), spell('storm_leap', 3), passive('storm_power', 'Storm Power', 3, { lightningPct: 25 }), mastery('staff', 3),
+    passive('walking_cast', 'Walking Cast', 3, { castMovePct: 50 }),
     // level 4
     rank('chain_lightning', 2, 4), rank('shock_nova', 2, 4), spell('storm_beam', 4), passive('deep_mana', 'Deep Mana', 4, { maxMpPct: 40, mpRegen: 2 }),
     // level 5
@@ -66,6 +68,7 @@ export default {
     // level 6
     rank('static_field', 2, 6), rank('storm_leap', 2, 6), passive('swift_winds', 'Swift Winds', 6, { movePct: 25, hastePct: 20 }),
     mod('overload', 'Overload', 'shock_nova', 6, { mult: 1.3, add: { radius: 2 } }),
+    passive('walking_cast_2', 'Walking Cast II', 6, { castMovePct: 20 }, { needs: ['walking_cast'] }),
     // level 7
     rank('chain_lightning', 3, 7), rank('shock_nova', 3, 7), rank('storm_beam', 2, 7), passive('static_charge', 'Static Charge', 7, { critChance: 6 }),
     // level 8

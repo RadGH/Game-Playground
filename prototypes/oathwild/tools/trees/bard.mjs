@@ -15,7 +15,7 @@ export default {
       ranks: ranks({ reach: 3 }, { knock: { push: 3, down: 1 } }),
     },
     sour_note: {
-      name: 'Sour Note', shape: 'ground', element: 'arcane', school: 'song', mult: 1.8, range: 24, radius: 4.5, delay: 0.3,
+      name: 'Sour Note', cast: 0.6, shape: 'ground', element: 'arcane', school: 'song', mult: 1.8, range: 24, radius: 4.5, delay: 0.3,
       cooldown: 7, mp: 8, statuses: [{ id: 'weaken', seconds: 5 }],
       ranks: ranks({ radius: 1 }, { knock: { push: 2, down: 1.2 } }),
     },
@@ -36,7 +36,7 @@ export default {
       ranks: ranks({ range: 3, dash: { range: 13 } }, { mult: 0.5 }),
     },
     lullaby: {
-      name: 'Lullaby', shape: 'ground', element: 'arcane', school: 'song', range: 22, radius: 5, delay: 0.2, cooldown: 16, mp: 12,
+      name: 'Lullaby', cast: 1.0, shape: 'ground', element: 'arcane', school: 'song', range: 22, radius: 5, delay: 0.2, cooldown: 16, mp: 12,
       statuses: [{ id: 'sleep', seconds: 4 }],
       ranks: ranks({ radius: 1.5 }, { seconds: 2 }),
     },
@@ -46,11 +46,11 @@ export default {
       ranks: ranks({ seconds: 4 }, {}),
     },
     crescendo: {
-      name: 'Crescendo', shape: 'around', element: 'arcane', school: 'song', mult: 3.6, radius: 11, cooldown: 30, mp: 28,
+      name: 'Crescendo', cast: 1.5, shape: 'around', element: 'arcane', school: 'song', mult: 3.6, radius: 11, cooldown: 30, mp: 28,
       knock: { push: 6, down: 2.5 },
     },
     grand_finale: {
-      name: 'Grand Finale', shape: 'beam', element: 'arcane', school: 'song', mult: 3.4, range: 26, width: 5, cooldown: 28, mp: 28,
+      name: 'Grand Finale', cast: 1.8, shape: 'beam', element: 'arcane', school: 'song', mult: 3.4, range: 26, width: 5, cooldown: 28, mp: 28,
       knock: { push: 5, down: 2 },
     },
   },

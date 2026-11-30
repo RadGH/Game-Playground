@@ -44,6 +44,7 @@ import { wearOnRespawn, mountRefusal } from './inventory.js';
 import { casterAttack, casterAfterHit, steerBolt } from './caster-attack.js';
 import { heroHitsMonster, monsterHitsHero } from './level-gap.js';
 import { kiteMoveMult, actSlowSteps } from './kite.js';
+import { castSteps, channelSteps, castMoveShare, pushSteps, pushCapSteps } from './casting.js';
 import { specialsFor, specialInRange, snapSeconds, makeTelegraph, inTelegraph, packTelegraph } from './telegraphs.js';
 import { createStamina, dodgeCost, canSpend, spend, refill } from './stamina.js';
 import * as Foes from './foes.js';
@@ -274,13 +275,17 @@ function stepPlayer(world, u, input, dt) {
   const slowed = u.actSlow > 0;
   if (slowed) u.actSlow--;
   const dashing = (u.dash && u.dash.steps > 0) || !!u.rush;
+  // D3/D4: a wind-up or a channel holds you — moving stops it, unless Walking Cast / "of the Wanderer" lets you crawl
+  // at castMoveShare of your speed (js/rules/casting.js; predict.js runs the same rule on the same step)
+  const casting = isCasting(u);
   if (ctl.move && !dashing && input.move && (input.move.x || input.move.z)) {
     const dir = norm2(input.move.x, input.move.z);
-    let speed = walkSpeedOf(world, u) * kiteMoveMult(C.kite, dir, { x: Math.sin(u.facing), z: Math.cos(u.facing) }, slowed, u.mounted);
+    const share = casting ? castMoveShare(C.casting, s) : 1;
+    if (casting && !share) stopCasting(world, u, 'moved');
+    let speed = walkSpeedOf(world, u) * kiteMoveMult(C.kite, dir, { x: Math.sin(u.facing), z: Math.cos(u.facing) }, slowed, u.mounted) * (share || 1);
     if (u.swimming) speed *= C.swimMult ?? 0.6;               // u.swimming: set by the host from the ground each step
     if (u.sneaking) speed *= hasPerk(rules, u.char, 'soft_soles') ? 0.75 : 0.55;
     u.x += dir.x * speed * dt; u.z += dir.z * speed * dt;
-    if (u.channel) endChannel(world, u);
   }
   // the dodge: a quick ROLL over dodgeSeconds (never a jump in one step), the way you are moving, or toward the
   // crosshair when standing still; untouchable for most of it; a short wait (dodgeCooldown) before the next.
@@ -292,7 +297,7 @@ function stepPlayer(world, u, input, dt) {
     u.dodgeWait = dodgeWaitSteps(C, dt);
     u.safeUntil = Math.max(u.safeUntil || 0, world.t + C.stamina.dodgeSafeSeconds);
     spendStamina(world, u, dodgeCost(C.stamina, u.maxStamina));    // D9: a third of the bar (3 rolls, then a refill)
-    if (u.channel) endChannel(world, u);
+    if (isCasting(u)) stopCasting(world, u, 'dodge');
     emit(world, { t: 'dodge', who: u.id, dir: [round2(d.x), round2(d.z)], seconds: C.stamina.dodgeSeconds });
   }
   if (u.dash && u.dash.steps > 0) {
@@ -312,13 +317,15 @@ function stepPlayer(world, u, input, dt) {
   else u.reviving = null;
 
   // casting (not in the middle of a leap or a charge: the landing is the spell)
-  if (u.channel) tickChannel(world, u, input);
+  // D3: a wind-up counts down (and goes off), a channel runs out; a stun / silence stops both
+  if (isCasting(u) && !ctl.cast) stopCasting(world, u, 'held');
+  stepCasting(world, u, input);
   if (input.cast && ctl.cast && !u.rush) {
     const spell = input.cast.spell || barFor(rules, u.char, u.form?.id)[input.cast.slot];   // in a shape, its own abilities sit on the bar (report #162)
-    if (spell && !(u.channel && u.channel.spell === spell)) castSpell(world, u, spell, { aim: input.aim, at: input.cast.at, held: input.cast.held });
+    if (spell && u.casting?.spell !== spell && u.channel?.spell !== spell) castSpell(world, u, spell, { aim: input.aim, at: input.cast.at, held: input.cast.held });
   }
-  // the weapon (or a shape's attack)
-  if (input.attack && ctl.act && world.t >= u.swingAt && !u.mounted && !u.rush) { basicAttack(world, u, input); u.swingEvery = round2(u.swingAt - world.t); }
+  // the weapon (or a shape's attack) — not while a spell winds up or a channel runs
+  if (input.attack && ctl.act && world.t >= u.swingAt && !u.mounted && !u.rush && !isCasting(u)) { basicAttack(world, u, input); u.swingEvery = round2(u.swingAt - world.t); }
 }
 
 const round2 = v => Math.round(v * 100) / 100;
@@ -506,22 +513,29 @@ export function spellPowerRange(rules, sheet, row) {
 /** The share a damaging spell hits for: rank-scaled mult x Farhold's cooldown power x class depth x school bonus. */
 export function spellMultiplier(sheet, row) {
   const school = 1 + (sheet.school?.[row.element || 'physical'] || 0) / 100;
-  return (row.mult || 0) * cooldownPower(row.cooldown) * (row.classPower || 1) * school;
+  return (row.mult || 0) * cooldownPower(row.cooldown) * (row.classPower || 1) * school * (row.castPower || 1);   // castPower: D3, a wind-up hits harder (spells.js)
 }
 
-export function castSpell(world, u, spellId, { aim = null, at = null, held = false, echo = null } = {}) {
+export function castSpell(world, u, spellId, { aim = null, at = null, held = false, echo = null, wound = false } = {}) {
   const rules = world.rules;
   // `echo` (a share): a worn power casts it again for free (js/rules/item-powers.js spellEcho) — no cost, no cooldown
   const why = echo ? (u.alive && !u.downed && castRow(rules, u.char, spellId) ? null : 'gone') : castRefusal(world, u, spellId);
   if (why) { if (!echo) emit(world, { t: 'refused', who: u.id, spell: spellId, why }); return false; }
   const row = castRow(rules, u.char, spellId);
   const s = u.sheet;
+  // D3: a spell with a cast time winds up first (stepCasting casts it again with `wound` when the wind-up is over);
+  // pressing another spell stops the one in hand (nothing paid for a wind-up that never went off)
+  if (!echo && !wound) {
+    if (isCasting(u)) stopCasting(world, u, 'another');
+    if (castSteps(row, s, world.dt || 0.05) > 0) { dismount(world, u); startCastWindup(world, u, spellId, row, { aim, at, held }); return true; }
+  }
   const dir = aimDir(u, aim);
   if (!echo) {
     u.mp -= Gear.spellCost(world, u, row);
     if (row.hpCost) u.hp = Math.max(1, u.hp - u.maxHp * row.hpCost);
     u.cooldowns[spellId] = world.t + row.cooldown * (1 - (s.cooldownPct || 0) / 100);
-    u.actSlow = actSlowSteps(CF(rules), world.dt || 0.05);  // D2: every ability start slows you for a moment
+    // D2: every ability start slows you for a moment — a wind-up already held you still, so it leaves no slow (D3)
+    if (!wound) u.actSlow = actSlowSteps(CF(rules), world.dt || 0.05);
   }
   if (u.kind === 'player') Gear.onCast(world, u, spellId, row, { aim, at, echo });
   dismount(world, u);
@@ -540,9 +554,12 @@ export function castSpell(world, u, spellId, { aim = null, at = null, held = fal
   if (row.pet || row.summon) { summon(world, u, row, spellId); if (!row.mult) return true; }
 
   const ctx = { powerRange, spell: spellId, ...(echo ? { echo } : {}) };
+  // D3: a channelled spell's pulses (its repeats) carry the channel's id, so stopping the channel drops the rest
+  if (row.channel && !echo) ctx.chan = startChannel(world, u, spellId, row);
   if (row.target === 'ally') {
     const ally = allyOnAim(world, u, dir, row.range || 20) || u;
-    healUnit(world, u, ally, row, ctx);
+    if ((row.repeats || 1) > 1) for (let i = 0; i < row.repeats; i++) schedule(world, i * (row.repeatEvery || 0.5), { type: 'heal', caster: u.id, row, to: ally.id, ...ctx });   // a heal over time
+    else healUnit(world, u, ally, row, ctx);
     return true;
   }
   switch (row.shape) {
@@ -555,10 +572,7 @@ export function castSpell(world, u, spellId, { aim = null, at = null, held = fal
     }
     case 'melee': repeatShape(world, u, row, 'cone', { dir, ...ctx }); break;
     case 'around': repeatShape(world, u, row, 'around', { at: origin, ...ctx }); break;
-    case 'beam':
-      if (row.channel) { u.channel = { spell: spellId, row, until: world.t + row.channel.seconds, next: world.t, ctx, dir }; }
-      else repeatShape(world, u, row, 'line', { from: origin, dir, ...ctx });
-      break;
+    case 'beam': repeatShape(world, u, row, 'line', { from: origin, dir, ...ctx }); break;
     case 'dash': startRush(world, u, row, spellId, 'dash', dir, chargeLength(row, u, dir, dashLength(row), targetsOf(world, u).map(t => ({ x: t.x, z: t.z, r: bodyR(t) })), bodyR(u)), ctx); break;
     case 'leap': {
       const p = groundPoint(u, dir, at, row.range || 12);
@@ -621,6 +635,8 @@ function stepPending(world) {
     const u = world.units.get(j.caster);
     if (!u || !u.alive) continue;
     const ctx = { powerRange: j.powerRange, spell: j.spell, basic: j.basic, vis: j.vis, cx: j.cx };
+    if (j.type === 'heal') { const a = world.units.get(j.to); if (a) healUnit(world, u, a, j.row, ctx); continue; }   // a heal over time's pulse (D3)
+    if (j.chan && (j.type === 'line' || j.type === 'cone')) j.dir = aimDir(u);   // a channelled beam follows where you aim now
     if (j.type === 'casterEcho') { if (u.sheet?.caster) casterAttack(world, u, { dir: j.dir, at: j.at, power: j.power, echo: { mult: j.mult } }, CASTER_OPS); continue; }
     if (j.type === 'area') {
       if (j.row.mult) aroundHit(world, u, j.row, j.at, ctx);
@@ -790,7 +806,7 @@ export function knockUnit(world, from, t, knock, { pull = false } = {}) {
   const dt = world.dt || 0.05;
   if (air > 0) { const steps = Math.max(1, Math.round(air / dt)); t.flight = { dx: d.x * push / steps, dz: d.z * push / steps, steps }; }
   cancelWindup(world, t);
-  t.channel = null;
+  if (isCasting(t)) stopCasting(world, t, 'knocked');
   const up = down > 0 ? (K.standUp ?? 0.45) : 0;
   if (down > 0) applyAura(rules, t, 'knockdown', { over: { seconds: air + down + up }, source: from.id || null });
   else if (air > 0 && !t.statuses?.knockdown) applyAura(rules, t, 'stagger', { over: { seconds: air }, source: from.id || null });
@@ -838,7 +854,7 @@ function startRush(world, u, row, spellId, kind, dir, len, ctx) {
   const steps = rushSteps(C, kind, len, dt);
   u.rush = { kind, row, spell: spellId, ctx, dx: dir.x * len / steps, dz: dir.z * len / steps, dir, steps, hit: new Set() };
   if (u.dash) u.dash = null;
-  if (u.channel) endChannel(world, u);
+  if (isCasting(u)) stopCasting(world, u, 'rush');
   u.safeUntil = Math.max(u.safeUntil || 0, world.t + steps * dt + 0.05);
   const to = [round2(u.x + dir.x * len), round2(u.z + dir.z * len)];
   if (kind === 'leap') emit(world, { t: 'leap', who: u.id, spell: spellId, from: [round2(u.x), round2(u.z)], to, air: round2(steps * dt) });
@@ -927,6 +943,7 @@ export function hit(world, u, t, row, ctx = {}) {
   if (shieldK < 1 && !row.noDamage) res.blocked = Math.max(1, Math.round(res.amount / Math.max(0.01, shieldK) * (1 - shieldK)) + (res.blocked || 0));
   u.lastFight = t.lastFight = world.t;
   if (t.kind === 'player') dismount(world, t);
+  if (t.casting && res.amount > 0 && isFoe(u, t)) pushBack(world, t);   // D3: a blow pushes a wind-up back
   if (u.kind === 'player') dismount(world, u);
   emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(shieldK < 1 ? { shield: 1 } : {}), ...(ctx.vis ? { vis: ctx.vis } : {}) });
   // D9: a blow on a caster winding up stops its spell; an elite's ward waits for the blows to stop; a vampiric elite drinks
@@ -981,6 +998,7 @@ function healUnit(world, u, ally, row, ctx) {
   if (row.healPower) amount += rollRange(world.rng, ctx.powerRange || s.heal) * row.healPower * (row.classPower || 1);
   if (row.heal && row.shape !== 'beam') amount += ally.maxHp * row.heal * (row.classPower || 1) * (1 + (s.mods?.healPct || 0) / 100);
   if (!(amount > 0)) return 0;
+  amount *= row.castPower || 1;                            // D3: a heal you stood still for heals more (spells.js castPower)
   const before = ally.hp;
   ally.hp = Math.min(ally.maxHp, ally.hp + amount);
   const done = Math.round(ally.hp - before);
@@ -1013,16 +1031,50 @@ function allyOnAim(world, u, dir, range) {
 
 // ---------------------------------------------------------------- channels, zones, forms, summons, revives
 
-function tickChannel(world, u, input) {
-  const c = u.channel;
-  if (!input.cast?.held || world.t > c.until) { endChannel(world, u); return; }
-  if (world.t >= c.next) {
-    c.next = world.t + (c.row.channel.every || 0.5);
-    const dir = aimDir(u, input.aim);
-    lineHit(world, u, c.row, { x: u.x, z: u.z }, dir, c.row.range || 20, c.ctx);
+// D3/D4 casting (owner 2026-11-29; numbers data/combat.json `casting`, formulas js/rules/casting.js, the browser's
+// prediction js/client/play/predict.js runs the same steps). u.casting = a wind-up { spell, args, steps, total, pushed,
+// chan }; u.channel = a channel running { id, spell, steps, total }. Both hold the hero (moving stops them unless
+// Walking Cast), block the weapon, and end on a dodge, a stun, a knock, being downed or another spell.
+export const isCasting = u => !!(u.casting || u.channel);
+/** Stop a wind-up (its spell never goes off and costs nothing) and a channel (its later pulses never come). */
+export function stopCasting(world, u, why = 'stopped') {
+  if (u.casting) { emit(world, { t: 'castEnd', who: u.id, spell: u.casting.spell, why }); u.casting = null; }
+  if (u.channel) {
+    const id = u.channel.id;
+    world.pending = world.pending.filter(j => j.chan !== id);
+    emit(world, { t: 'channelEnd', who: u.id, spell: u.channel.spell, why });
+    u.channel = null;
   }
 }
-function endChannel(world, u) { if (u.channel) emit(world, { t: 'channelEnd', who: u.id, spell: u.channel.spell }); u.channel = null; }
+function startCastWindup(world, u, spellId, row, args) {
+  const dt = world.dt || 0.05, steps = castSteps(row, u.sheet, dt);
+  u.casting = { spell: spellId, args, steps, total: steps, pushed: 0, chan: channelSteps(row, dt) };
+  emit(world, { t: 'castStart', who: u.id, spell: spellId, seconds: round2(steps * dt) });
+}
+function startChannel(world, u, spellId, row) {
+  const steps = channelSteps(row, world.dt || 0.05);
+  u.channel = { id: newId(world, 'ch'), spell: spellId, steps, total: steps };
+  emit(world, { t: 'channel', who: u.id, spell: spellId, seconds: round2(steps * (world.dt || 0.05)) });
+  return u.channel.id;
+}
+/** One step of a wind-up / a channel (stepPlayer, after the move): a channel runs out (its last pulse still lands); a
+ *  wind-up that reaches zero goes off where you aim now. */
+function stepCasting(world, u, input) {
+  if (u.channel && --u.channel.steps <= 0) { emit(world, { t: 'channelEnd', who: u.id, spell: u.channel.spell, why: 'done' }); u.channel = null; }
+  if (u.casting && --u.casting.steps <= 0) {
+    const c = u.casting;
+    u.casting = null;
+    castSpell(world, u, c.spell, { ...c.args, aim: input.aim?.dir ? input.aim : c.args.aim, wound: true });
+  }
+}
+/** A blow taken during a wind-up pushes it back (casting.pushbackSeconds a blow, at most pushbackMaxSeconds a cast). */
+function pushBack(world, t) {
+  const K = CF(world.rules).casting, dt = world.dt || 0.05, c = t.casting;
+  const add = Math.min(pushSteps(K, dt), pushCapSteps(K, dt) - c.pushed);
+  if (add <= 0) return;
+  c.steps += add; c.total += add; c.pushed += add;
+  emit(world, { t: 'castPush', who: t.id, spell: c.spell, seconds: round2(add * dt) });
+}
 
 function placeZone(world, u, row, at, ctx) {
   const p = row.place;
@@ -1124,7 +1176,7 @@ export function die(world, t, killer) {
     t.hp = 0; t.alive = false;
     t.downed = { until: world.t + CF(rules).death.downedSeconds, by: killer?.id || null };
     t.statuses = {};
-    t.channel = null;
+    if (isCasting(t)) stopCasting(world, t, 'downed');
     if (t.form) { t.form = null; }
     for (const m of world.units.values()) if (m.threat) forgetThreat(m, t.id);
     emit(world, { t: 'downed', who: t.id, by: killer?.id || null, until: t.downed.until });

@@ -8,12 +8,13 @@
 //   node prototypes/oathwild/tests/ui/weather-shots.mjs [--quality low|medium|high] [--phone] [--only rain,storm]
 // Needs the dev world server (tools/game-servers.sh start oathwild-dev) and the 8401 page server.
 // Writes test-results/oathwild-weather/<quality>[-phone]-<weather>.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const quality = arg('quality', 'medium'), phone = process.argv.includes('--phone');
 const only = arg('only', '') ? arg('only').split(',') : null;
-const out = new URL('../../../../test-results/oathwild-weather/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-weather/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } });
 // count every shader program the page links (three.js builds one per material kind it has not seen)

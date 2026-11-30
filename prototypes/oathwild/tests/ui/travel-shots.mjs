@@ -5,12 +5,13 @@
 // the server's place, the page's place, the HUD, and that the page threw nothing; pictures of each arrival.
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/travel-shots.mjs [--phone] [--quality medium]
 //   Pictures: prototypes/oathwild/shots/travel/<desktop|phone>-<quality>-<n>.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), quality = arg('quality', 'medium'), phone = process.argv.includes('--phone');
 const tag = `${phone ? 'phone' : 'desktop'}-${quality}`;
-const OUT = new URL('../../shots/travel/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/travel/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();

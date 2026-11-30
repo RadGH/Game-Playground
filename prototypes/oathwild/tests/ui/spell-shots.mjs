@@ -4,13 +4,14 @@
 // hit / burst events it would get from the server), at still dummies (dev-only devDummy) — LAN dev server only.
 //   node prototypes/oathwild/tests/ui/spell-shots.mjs [--base http://localhost:8401] [--only cleave,fireball] [--phone]
 // Writes test-results/oathwild-spells/<spell>-<n>.png. One browser at a time (flock /tmp/oathwild-browser.lock).
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
 const only = arg('only', '') ? arg('only').split(',') : null;
 const phone = process.argv.includes('--phone');
-const out = new URL(`../../../../test-results/oathwild-spells${phone ? '-phone' : ''}/`, import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL(`../../../../test-results/oathwild-spells${phone ? '-phone' : ''}/`, import.meta.url)); mkdirSync(out, { recursive: true });
 const SPELLS = ['cleave', 'sunlance', 'fireball', 'ground_slam', 'whirlwind', 'frost_nova', 'meteor', 'earthquake', 'ice_spikes', 'leap_strike'];
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

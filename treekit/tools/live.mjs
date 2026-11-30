@@ -20,6 +20,7 @@
 //
 // Unsaved changes are kept in data/live-draft.json (not committed) so a restart loses nothing; notes live in
 // data/notes.json (committed — they are the owner's review of the trees).
+import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,8 +32,8 @@ const { applyMeasure } = await import('../js/measure.js');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 export const LIVE_PORT = 8670;
 const port = +arg('port', process.env.TREEKIT_PORT || LIVE_PORT), host = arg('host', '0.0.0.0');
-const ROOT = path.resolve(new URL('../../', import.meta.url).pathname);
-const DATA_DIR = path.resolve(new URL('../data/', import.meta.url).pathname);
+const ROOT = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
+const DATA_DIR = path.resolve(fileURLToPath(new URL('../data/', import.meta.url)));
 const DRAFT = path.resolve(DATA_DIR, arg('draft', 'live-draft.json'));
 const NOTES = path.resolve(DATA_DIR, arg('notes', 'notes.json'));
 const SPECIES_PATH = arg('file', SPECIES_FILE.pathname);

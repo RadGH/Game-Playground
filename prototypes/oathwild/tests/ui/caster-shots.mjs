@@ -4,12 +4,13 @@
 //   node prototypes/oathwild/tests/ui/caster-shots.mjs [--base http://localhost:8401] [--only fan,tome_rune]
 // Writes test-results/oathwild-casters/<style>-<n>.png. Run browsers one at a time:
 //   flock /tmp/oathwild-browser.lock systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 node …
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
 const only = arg('only', '') ? arg('only').split(',') : null;
-const out = new URL('../../../../test-results/oathwild-casters/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-casters/', import.meta.url)); mkdirSync(out, { recursive: true });
 
 const SHOTS = [
   ['wand', 'bolt', 'fire'], ['wand', 'burst', 'ice'], ['wand', 'fan', 'arcane'], ['wand', 'chain', 'lightning'],

@@ -1,9 +1,10 @@
 // Pictures of the creator's four steps (Look, Class + tree, Background, Attributes) on a desktop and a phone, and
 // a check that Next walks them in that order. node prototypes/oathwild/tests/ui/creator-shots.mjs [--phone]
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const phone = process.argv.includes('--phone');
-const OUT = new URL('../../shots/creator/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/creator/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1366, height: 800 } });
 const page = await ctx.newPage();

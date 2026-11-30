@@ -3,13 +3,14 @@
 //   node prototypes/oathwild/tests/ui/bridge-shots.mjs [--phone] [--tag bridge] [--quality medium] [--only lark-road,troll-bank]
 // Writes test-results/oathwild-bridge/<tag>-<desktop|phone>-<view>.png. One browser at a time, memory-capped:
 //   flock /tmp/oathwild-browser.lock systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 node …
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'bridge'), quality = arg('quality', 'medium');
 const only = arg('only', '') ? arg('only').split(',') : null;
-const out = new URL('../../../../test-results/oathwild-bridge/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-bridge/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 402, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });
 const page = await ctx.newPage();

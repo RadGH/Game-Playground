@@ -4,12 +4,13 @@
 // card → Take; Take all — owner 2026-11-28, reports #139/#140); the Champions tab. Pictures + zero console errors.
 //   node prototypes/oathwild/tests/ui/arena-shots.mjs [--phone] [--base http://localhost:8401]   (needs oathwild-dev)
 // Pictures: prototypes/oathwild/shots/arena/<desktop|phone>-*.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'http://localhost:8401');
-const OUT = new URL('../../shots/arena/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/arena/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();

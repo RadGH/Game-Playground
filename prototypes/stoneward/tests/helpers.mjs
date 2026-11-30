@@ -1,11 +1,12 @@
 // Shared test setup: a world with a town, headless.
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { generateMacro } from '../js/planet/macro.js';
 import { compileMaterials } from '../js/sim/materials.js';
 import { createSim } from '../js/sim/sim.js';
 import { addSystems } from '../js/sim/world-systems.js';
 
-const here = new URL('..', import.meta.url).pathname;
+const here = fileURLToPath(new URL('..', import.meta.url));
 export const load = f => JSON.parse(readFileSync(here + 'data/' + f));
 const baseM = load('materials.json');
 export const MATERIALS = { ...baseM, list: [...baseM.list, ...(baseM.extras || []).flatMap(f => load(f).list)] };

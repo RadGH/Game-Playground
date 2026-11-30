@@ -1,4 +1,5 @@
 // Kestrel kit — the Thousandvale looks the clothing tests and tools dress (batch 4). Node only (reads the JSON tables).
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { dressAs } from '../../../js/class-outfits.js';
 import { kestrelLookFromChibi } from '../js/from-chibi.js';
@@ -10,7 +11,7 @@ import { CHIBI2_DUAL_ANIMS, CHIBI2_ANGLE_ANIMS, CHIBI2_REVIVE_ANIMS } from '../.
 import { CHIBI2_PROF_ANIMS } from '../../../js/chibi2-motion-prof.js';
 import { CHIBI2_REST_ANIMS } from '../../../js/chibi2-motion-rest.js';
 
-const ROOT = new URL('../../../../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const J = p => JSON.parse(fs.readFileSync(ROOT + p, 'utf8'));
 export const OUTFITS = J('avatar-3d/data/class-outfits.json').classes;
 export const OUTFITS2 = J('avatar-3d/data/class-outfits-t2.json').classes;

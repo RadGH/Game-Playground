@@ -2,11 +2,12 @@
 // phone layout check (one scroller, nothing wider than the screen: rule 11).
 //   node treekit/tests/page-shots.mjs [--base http://localhost:8670] [--tag page] [--only one,gallery,forest] [--devices desktop,phone] [--live 0]   → test-results/treekit/<tag>-*.png
 // Run it under `flock /tmp/oathwild-browser.lock` on the VM (one browser at a time).
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8670'), tag = arg('tag', 'page'), only = arg('only', ''), devs = arg('devices', 'desktop,phone'), live = arg('live', '');
-const out = new URL('../../test-results/treekit/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../test-results/treekit/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];
 const report = {};

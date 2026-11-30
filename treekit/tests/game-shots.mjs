@@ -4,11 +4,12 @@
 //     --base   where the game page is served (a worktree of an older commit gives the "before" pictures)
 //   → test-results/treekit/game-<tag>-<quality>-<shot>.png
 // Needs the dev world server (tools/game-servers.sh start oathwild-dev). Run under flock /tmp/oathwild-browser.lock.
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'after'), quality = arg('quality', 'medium'), windArg = arg('wind', '');
-const out = new URL('../../test-results/treekit/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../test-results/treekit/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
 const errors = [];

@@ -1,12 +1,13 @@
 // A player's path in a real browser: title → characters → creator → make a hero → new world → in the world →
 // walk with W (the hero moves away from the camera: forward) → attack → open the bag. Zero console errors.
 //   node prototypes/oathwild/tests/ui/smoke.mjs [--phone] [--base http://localhost:8401]   (needs the oathwild-dev server)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'http://localhost:8401');
-const OUT = new URL('../../shots/smoke/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/smoke/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();

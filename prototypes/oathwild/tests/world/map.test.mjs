@@ -2,6 +2,7 @@
 // The ground: same seed = same map; places on walkable, dry, gentle ground; roads walked every 2 m (lessons rule 23)
 // stay out of deep water except on a bridge or a ford; every crossing declared and built (rule 24); roads connect;
 // everything reachable on foot from the spawn; level bands sit inside their region's range.
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -130,8 +131,8 @@ test('level bands: the map is levels 1-5, every area inside its region (Vale 1-3
 
 test('the map preview tool draws a picture (pure Node PNG)', async () => {
   const { execFileSync } = await import('node:child_process');
-  const out = new URL('../../../../test-results/oathwild-map-test.png', import.meta.url).pathname;
-  execFileSync(process.execPath, [new URL('../../tools/map-preview.mjs', import.meta.url).pathname, '--out', out, '--scale', '4']);
+  const out = fileURLToPath(new URL('../../../../test-results/oathwild-map-test.png', import.meta.url));
+  execFileSync(process.execPath, [fileURLToPath(new URL('../../tools/map-preview.mjs', import.meta.url)), '--out', out, '--scale', '4']);
   const png = readFileSync(out);
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
 });

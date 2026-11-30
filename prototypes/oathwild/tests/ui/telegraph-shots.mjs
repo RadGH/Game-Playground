@@ -4,12 +4,13 @@
 // ticking after; plus the arena board's locked brackets (D1). Zero console errors.
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/telegraph-shots.mjs [--phone] [--base http://localhost:8401]
 //   Pictures: prototypes/oathwild/shots/telegraphs/<desktop|phone>-*.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), phone = process.argv.includes('--phone');
 const tag = phone ? 'phone' : 'desktop';
-const OUT = new URL('../../shots/telegraphs/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/telegraphs/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const KINDS = [['cleave', 'cone'], ['charge', 'line'], ['slam', 'circle'], ['quake', 'ring'], ['poison_pool', 'pool'], ['volley', 'circle-far'], ['aimed_shot', 'line-shot']];
 const only = arg('kinds', null)?.split(',');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

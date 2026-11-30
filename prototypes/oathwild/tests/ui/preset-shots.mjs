@@ -7,11 +7,12 @@
 //   * the pick survives a reload (rule 43)
 //   node prototypes/oathwild/tests/ui/preset-shots.mjs [--quality medium|high|low] [--phone]
 // Writes test-results/oathwild-presets/<quality>[-phone]-<preset>.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const quality = arg('quality', 'medium'), phone = process.argv.includes('--phone');
-const out = new URL('../../../../test-results/oathwild-presets/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-presets/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } });
 await ctx.addInitScript(() => {

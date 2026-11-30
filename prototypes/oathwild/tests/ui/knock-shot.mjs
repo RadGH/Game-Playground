@@ -3,11 +3,12 @@
 // Uses dev-only devTp / devDummy / devKnock (LAN dev server only).
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/knock-shot.mjs [--base http://localhost:8401]
 // Writes test-results/oathwild-knock/*.png.
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
-const out = new URL('../../../../test-results/oathwild-knock/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-knock/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
 const errors = [];

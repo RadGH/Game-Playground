@@ -1,6 +1,7 @@
 // Tree Kit live channel, through the REAL server (lessons rule 35): start tools/live.mjs on a spare port with copies of
 // the data files, listen on its event stream like the page does, and drive it with the real command line.
 //   node --test treekit/tests/live.test.mjs
+import { fileURLToPath } from 'node:url';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,7 +11,7 @@ import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 const run = promisify(execFile);
 
-const HERE = new URL('.', import.meta.url).pathname;
+const HERE = fileURLToPath(new URL('.', import.meta.url));
 const LIVE = path.join(HERE, '../tools/live.mjs'), CLI = path.join(HERE, '../tools/tree-edit.mjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'treekit-live-'));
 const FILE = path.join(tmp, 'species.json');

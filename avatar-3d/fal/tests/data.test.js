@@ -1,12 +1,13 @@
 // fal test data checks: node --test avatar-3d/fal/tests/data.test.js
 // The catalog the page reads must point at real files, its costs must add up to what fal.ai charged, and every
 // armour piece must exist for both human bodies with the body parts it hides.
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const J = p => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const cat = J('data/catalog.json'), spend = J('data/spend.json');
 

@@ -5,13 +5,14 @@
 // swaps to the catacombs (js/client/place.js usePlace), a few frames run, zero console errors.
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/dungeon-shots.mjs [--base http://localhost:8401] [--q medium] [--only desktop|phone] [--no-game]
 // Pictures: prototypes/oathwild/shots/dungeon/<desktop|phone>-<q>-*.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
 const qs = (arg('q', 'medium')).split(',');
 const only = arg('only', null);
-const OUT = new URL('../../shots/dungeon/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/dungeon/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [], report = [];
 const t0 = Date.now(), log = s => console.log(`${((Date.now() - t0) / 1000).toFixed(1)}s ${s}`);

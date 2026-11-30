@@ -1,13 +1,14 @@
 // The experiments home page is drawn from data/experiments.json. These checks keep that file honest:
 // every folder that IS an experiment (an index.html and a README.md) has a row, every row points at
 // something that exists, and the helpers the page uses for the Thousandvale buttons behave.
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { filterEntries, serverUrl, onPublicSite, forHost, sameHost, STATUS } from '../js/home.js';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = p => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const data = read('data/experiments.json');
 const live = read('data/live-links.json');

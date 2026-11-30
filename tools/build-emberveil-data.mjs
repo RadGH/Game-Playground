@@ -1,7 +1,8 @@
 // Builds prototypes/emberveil/data/*.json from the original Emberveil repo (~/claude/emberveil, read-only).
 // Re-run after changing the source: node tools/build-emberveil-data.mjs
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
-const SRC = process.env.EMBERVEIL_SRC || path.join(os.homedir(), 'claude/emberveil'); const OUT = new URL('../prototypes/emberveil/data/', import.meta.url).pathname;
+const SRC = process.env.EMBERVEIL_SRC || path.join(os.homedir(), 'claude/emberveil'); const OUT = fileURLToPath(new URL('../prototypes/emberveil/data/', import.meta.url));
 const read = p => fs.readFileSync(path.join(SRC, p), 'utf8');
 // ---------------------------------------------------------------------------------------------
 // Two things happen to every file on its way out of the original game and into this rebuild.
@@ -47,7 +48,7 @@ const zones = await dumpModule('src/maps/zones.js', ['PROLOGUE_ZONES', 'ACT1_ZON
 const { expandZones, addCrossings, addTowns, normalizeZones } = await import('./expand-emberveil-map.mjs');
 console.log('map expansion: +' + expandZones(zones) + ' nodes (≈50% longer zones, mostly combat)');
 // crossings are ours, not the original game's: travel hazards spliced into the road (data/crossings.json)
-const crossingData = JSON.parse(fs.readFileSync(new URL('../prototypes/emberveil/data/crossings.json', import.meta.url).pathname, 'utf8'));
+const crossingData = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../prototypes/emberveil/data/crossings.json', import.meta.url)), 'utf8'));
 console.log('crossings: +' + addCrossings(zones, crossingData) + ' nodes');
 console.log('settlements: +' + addTowns(zones) + ' nodes (one per act zone — there is no fast travel any more)');
 console.log('map shape: ' + normalizeZones(zones) + ' zones rewired into a layered road (max 4 branches, no shortcuts)');

@@ -2,6 +2,7 @@
 // tools/content-packs.mjs writes (pack-routes.json, vharlen-pack-routes.json). Every route is walkable and stays out of
 // towns, villages, quest givers' yards, waystones and dungeon doors (js/sim/pack-routes.js routeProblem, on the real
 // bake); a pack is only ever made of its zone's own kinds; 5-10 bodies; original names, plain words.
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -87,7 +88,7 @@ test('routes: every route of both provinces is walkable, out of the water, and c
 
 test('the routes file is what the tool makes today (nobody edited one without the other)', { timeout: 120000 }, () => {
   for (const [prov] of PROVS) {
-    const out = execFileSync(process.execPath, [new URL('../../tools/content-packs.mjs', import.meta.url).pathname, '--check', '--province=' + prov], { encoding: 'utf8' });
+    const out = execFileSync(process.execPath, [fileURLToPath(new URL('../../tools/content-packs.mjs', import.meta.url)), '--check', '--province=' + prov], { encoding: 'utf8' });
     assert.match(out, /is up to date/, out);
   }
 });

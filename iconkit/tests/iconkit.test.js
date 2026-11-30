@@ -1,4 +1,5 @@
 // Icon Kit: theme lookups, the spell -> glyph mapping, stable spec keys, and every layer file on disk.
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createKit, mechanicOf, timeText, SHAPES, STATES, DISPELS, ITEM_STATES } from '../js/iconkit.js';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = n => JSON.parse(readFileSync(join(ROOT, 'data', n + '.json'), 'utf8'));
 const data = { themes: read('themes'), glyphs: read('glyphs'), layers: read('layers'), items: read('items') };
 const kit = createKit(data);

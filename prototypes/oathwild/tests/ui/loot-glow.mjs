@@ -2,12 +2,13 @@
 // kills glow in the colour of the best item inside, and the Use prompt takes the same colour. Also checks the fallen
 // panel no longer mentions gold (#173). Pictures → shots/loot-glow/.
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/loot-glow.mjs [--desktop] [--base http://localhost:8401]   (needs oathwild-dev)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const desktop = process.argv.includes('--desktop');
 const base = arg('base', 'http://localhost:8401');
-const OUT = new URL('../../shots/loot-glow/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/loot-glow/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(desktop ? { viewport: { width: 1280, height: 800 } } : { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const page = await ctx.newPage();

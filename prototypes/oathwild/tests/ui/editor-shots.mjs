@@ -3,13 +3,14 @@
 //   node prototypes/oathwild/tests/ui/editor-shots.mjs [--phone] [--tag editor] [--quality medium] [--live]
 // Needs the dev world server (tools/game-servers.sh start oathwild-dev). Writes test-results/oathwild-editor/.
 // One browser at a time: flock /tmp/oathwild-browser.lock systemd-run --user --scope -q -p MemoryMax=4G node …
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone'), live = process.argv.includes('--live');
 const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'editor'), quality = arg('quality', 'medium');
 const only = arg('only', '') ? arg('only').split(',') : null;
-const out = new URL('../../../../test-results/oathwild-editor/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-editor/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 402, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1440, height: 860 } });
 const page = await ctx.newPage();
@@ -45,7 +46,7 @@ if (live) {
   await go(-150, 60, { height: 12, back: 22, pitch: -0.3 });
   await page.waitForTimeout(3000);
   const before = await page.evaluate(() => window.editor.app.scattered.trees.length);
-  const run = (...a) => spawnSync(process.execPath, [new URL('../../tools/map-edit.mjs', import.meta.url).pathname, ...a], { encoding: 'utf8' });
+  const run = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/map-edit.mjs', import.meta.url)), ...a], { encoding: 'utf8' });
   console.log(run('tree', 'add', 'ancient-oak', '-150', '60', '1.2').stdout.trim());
   await page.waitForFunction(n => window.editor.app.scattered.trees.length === n + 1 && !window.editor.busy, before, { timeout: 120000 });
   await page.waitForTimeout(4000);

@@ -1,11 +1,12 @@
 // Screenshots of the main screens on a desktop and a phone, for looking at by eye:
 //   node prototypes/grimring/tests/shots.mjs [--base http://localhost:8401] [--only desktop|phone]
 // Pictures land in test-results/grimring/.
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const BASE = flag('--base', 'http://localhost:8401'), only = flag('--only');
-const OUT = new URL('../../../test-results/grimring/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../../test-results/grimring/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const views = [{ id: 'desktop', w: 1280, h: 800 }, { id: 'phone', w: 390, h: 844, mobile: true }].filter(v => !only || v.id === only);
 for (const v of views) {

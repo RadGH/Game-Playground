@@ -4,8 +4,9 @@
 //   library/data/defaults.json                    (entries ev_<class>, tag "emberveil", so every page can use them)
 //   avatar-2d/data/presets.json                   (presets ev_<class>, so the 2D/3D builders show them)
 // Re-run after editing LOOKS: node tools/build-emberveil-classes.mjs
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
-const root = new URL('../', import.meta.url).pathname; const J = p => JSON.parse(fs.readFileSync(root + p, 'utf8')); const W = (p, o) => fs.writeFileSync(root + p, JSON.stringify(o, null, 1));
+const root = fileURLToPath(new URL('../', import.meta.url)); const J = p => JSON.parse(fs.readFileSync(root + p, 'utf8')); const W = (p, o) => fs.writeFileSync(root + p, JSON.stringify(o, null, 1));
 const classes = J('prototypes/emberveil/data/classes.json').classes; const voices = J('voice-lab/data/presets.json').presets;
 const H = (id, color) => ({ id, color });
 // [name, gender, skin, hair(id,color), beard, eyes(id,color), hat, top(id,color,color2), bottom, shoes, accessory, extras, cape, held, offhand, traits, width, voicePitch]

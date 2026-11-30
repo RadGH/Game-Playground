@@ -1,6 +1,7 @@
 // Lockstep over the loopback transport (PLAN §19 test 9): 0-300 ms latency with jitter (so unreliable
 // packets reorder), dropped packets, a couch pair on one machine, an AI seat, an injected desync, a
 // disconnect -> AI takeover at an announced tick, and a rejoin.
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRoom, config2v2, sameHashes, live } from './_net.mjs';
@@ -189,6 +190,6 @@ test('tools/desync-diff.mjs names the field two states disagree on', async () =>
   const dir = mkdtempSync(join(tmpdir(), 'bl-'));
   writeFileSync(join(dir, 'dump.json'), JSON.stringify({ tick: 50, host: snapA, client: snapB }));
   let out = '';
-  try { execFileSync(process.execPath, [new URL('../tools/desync-diff.mjs', import.meta.url).pathname, join(dir, 'dump.json')]); } catch (e) { out = String(e.stdout); }
+  try { execFileSync(process.execPath, [fileURLToPath(new URL('../tools/desync-diff.mjs', import.meta.url)), join(dir, 'dump.json')]); } catch (e) { out = String(e.stdout); }
   assert.match(out, /state\.players\[id=2\]\.gold/);
 });

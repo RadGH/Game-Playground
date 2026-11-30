@@ -5,6 +5,7 @@
 // Writes test-results/oathwild-look/<tag>-<quality>.png. Software rendering (swiftshader) — the frame time is only good
 // for comparing two runs on this machine, not for what a phone does. One browser at a time:
 //   flock /tmp/oathwild-browser.lock systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 node …
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
@@ -14,7 +15,7 @@ const at = arg('at', '-255,-8').split(',').map(Number);
 const yaw = Number(arg('yaw', String(Math.PI)));
 const phone = process.argv.includes('--phone');
 const tag = arg('tag', 'probe');
-const out = new URL('../../../../test-results/oathwild-look/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-look/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })).newPage();
 const problems = [];

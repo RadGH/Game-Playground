@@ -1,8 +1,9 @@
 // Pictures of a spear carried through the run loop (6 moments, side view), to look at the grip by eye.
 //   node avatar-3d/tabard/tests/qa-pole-shots.mjs   → test-results/tabard-pole/run-<n>.png   (dev server 8401)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
-const out = new URL('../../../test-results/tabard-pole/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../test-results/tabard-pole/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 700, height: 800 } });
 await page.goto('http://localhost:8401/avatar-3d/tabard/index.html?tab=dress&body=male&set=bare&clip=run');

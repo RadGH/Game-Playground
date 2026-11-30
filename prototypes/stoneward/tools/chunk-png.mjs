@@ -1,10 +1,11 @@
 // Render a block of generated chunks to PNG: node tools/chunk-png.mjs <seed> <width> <cx> <cy> <n> out.png
+import { fileURLToPath } from 'node:url';
 import { generateMacro } from '../js/planet/macro.js';
 import { createChunkGen, CH } from '../js/planet/chunkgen.js';
 import { compileMaterials } from '../js/sim/materials.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-const here = new URL('..', import.meta.url).pathname;
+const here = fileURLToPath(new URL('..', import.meta.url));
 const [seed = 7, width = 4096, cx0 = 10, cy0 = 10, n = 6, out = 'chunks.png'] = process.argv.slice(2).map((v, i) => i < 5 ? +v : v);
 const M = compileMaterials(JSON.parse(readFileSync(here + 'data/materials.json')));
 const macro = generateMacro({ seed, width });

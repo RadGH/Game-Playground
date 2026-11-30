@@ -3,12 +3,13 @@
 //   node prototypes/oathwild/tests/ui/town-shots.mjs [--town larkford] [--tag town] [--quality medium] [--only aerial,square] [--phone] [--views JSON]
 // Writes test-results/oathwild-town/<tag>-<view>.png. One browser at a time, memory-capped:
 //   flock /tmp/oathwild-browser.lock systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 node …
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'town'), quality = arg('quality', 'medium'), town = arg('town', 'larkford');
 const only = arg('only', '') ? arg('only').split(',') : null;
-const out = new URL('../../../../test-results/oathwild-town/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-town/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 // --phone: a 390 × 844 phone view (touch) instead of 1280 × 720
 const phone = process.argv.includes('--phone');

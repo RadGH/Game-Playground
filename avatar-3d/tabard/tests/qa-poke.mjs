@@ -2,6 +2,7 @@
 // evenly spaced moments, casts a ray from the piece's axis (pelvis vertical line / limb bone) out through every body
 // point; points whose ray never meets the piece are not under it (skipped); a point beyond the piece is poking out. Writes build/qa_poke.json.
 //   node avatar-3d/tabard/tests/qa-poke.mjs [bodies] [port]      (exit 1 when any clip is over the limit)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 const [bodies = 'male,female', port = '8401'] = process.argv.slice(2);
@@ -98,7 +99,7 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
       }
       await page.setViewportSize({ width: 800, height: 400 });
       await page.setContent(`<body style="margin:0;display:flex">${shots.map(b => `<img src="data:image/jpeg;base64,${b}" width=400>`).join('')}</body>`);
-      await page.screenshot({ path: new URL(`../build/qa_poke_${body}_${piece}_${clip}.png`, import.meta.url).pathname });
+      await page.screenshot({ path: fileURLToPath(new URL(`../build/qa_poke_${body}_${piece}_${clip}.png`, import.meta.url)) });
       await page.setViewportSize({ width: 400, height: 400 });
       await page.goto(`http://localhost:${port}/avatar-3d/tabard/index.html?tab=dress&body=${body}&set=${set}`);
       await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });

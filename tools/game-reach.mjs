@@ -39,7 +39,8 @@ function specifiers(src) {
 
 export function reach(game) {
   game = realpathSync(game);
-  const mods = files(game, p => /\.m?js$/.test(p) && /(^|\/)(js|server|src|lib)\//.test(relative(game, p)));
+  const rel = p => relative(game, p).replace(/\\/g, '/');   // forward slashes on Windows too (baseline keys use them)
+  const mods = files(game, p => /\.m?js$/.test(p) && /(^|\/)(js|server|src|lib)\//.test(rel(p)));
   const all = files(game, p => /\.m?js$/.test(p));
   const seen = new Set(), queue = [];
   const add = p => { try { p = realpathSync(p); } catch { return; } if (!p.startsWith(game) || seen.has(p)) return; seen.add(p); queue.push(p); };
@@ -61,7 +62,7 @@ export function reach(game) {
   if (existsSync(join(game, 'server'))) for (const f of files(join(game, 'server'), p => /\.m?js$/.test(p))) add(f);
   for (const f of ['sw.js', 'service-worker.js']) if (existsSync(join(game, f))) add(join(game, f));
   while (queue.length) { const f = queue.shift(); let src = ''; try { src = readFileSync(f, 'utf8'); } catch { continue; } follow(f, src); }
-  return { reached: seen.size, modules: mods.length, unreached: mods.filter(m => !seen.has(realpathSync(m))).map(m => relative(game, m)).sort() };
+  return { reached: seen.size, modules: mods.length, unreached: mods.filter(m => !seen.has(realpathSync(m))).map(rel).sort() };
 }
 
 export function baseline() { try { return JSON.parse(readFileSync(join(ROOT, 'tools', 'reach-baseline.json'), 'utf8')); } catch { return {}; } }

@@ -4,13 +4,14 @@
 //   node prototypes/oathwild/tests/ui/env-shots.mjs [--quality low|medium|high] [--tag before] [--phone] [--extra "tone=agx"]
 // Writes test-results/oathwild-env/<tag>-<quality>[-phone]-<view>.png and prints a brightness / contrast / saturation
 // summary per picture (a washed-out picture has a high mean, low spread and low saturation).
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const quality = arg('quality', 'high'), tag = arg('tag', 'env'), phone = process.argv.includes('--phone'), extra = arg('extra', '');
 const only = arg('only', '') ? arg('only').split(',') : null;
 const pitchOver = arg('pitch', null);   // one tilt for every view (e.g. -0.45 to look up at the sun)
-const out = new URL('../../../../test-results/oathwild-env/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-env/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } })).newPage();
 const errors = [];

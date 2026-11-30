@@ -7,10 +7,11 @@
 //
 // Tintable glyphs (`tintable: true` in data/glyphs.json) are drawn in light greys: the kit multiplies them by an
 // element colour, so one drawing serves fire, frost, holy…
+import { fileURLToPath } from 'node:url';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const OUT = new URL('../layers/placeholder/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../layers/placeholder/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 
 const INK = '#170d07';

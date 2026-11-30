@@ -4,11 +4,12 @@
 //   - the camera's worst roll change in one frame (a flip shows as a huge jump) and whether its up ever turned over
 //   - how many blocks the player's guns broke / damage dealt while holding Fire on the enemy
 //   node prototypes/hullforge/tests/aim-browser.mjs [base url]
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
 const BASE = process.argv[2] || 'http://localhost:8401';
-const OUT = new URL('../../../test-results/hullforge-aim/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../../test-results/hullforge-aim/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];

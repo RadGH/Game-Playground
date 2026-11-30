@@ -1,4 +1,5 @@
 // M0 — the planet. node --test prototypes/stoneward/tests/
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +9,7 @@ import { createChunkStore } from '../js/planet/chunks.js';
 import { compileMaterials } from '../js/sim/materials.js';
 import { BIOME } from '../js/planet/biomes.js';
 
-const here = new URL('..', import.meta.url).pathname;
+const here = fileURLToPath(new URL('..', import.meta.url));
 import { M } from './helpers.mjs';
 const settings = JSON.parse(readFileSync(here + 'data/worldsettings.json'));
 

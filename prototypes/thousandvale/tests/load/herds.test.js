@@ -8,6 +8,7 @@
 // RECEIVE (JSON + binary), counted at the socket.
 //   TV_PERF=1 node --test prototypes/thousandvale/tests/load/herds.test.js      (~5 min; alone on the VM)
 // Env: TV_LOAD_PROCS=N runs the server in stage 2 (gateway + N province processes); TV_HERD_WINDOW (default 62 s).
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadavg, availableParallelism } from 'node:os';
@@ -30,7 +31,7 @@ test('real sockets: 100 bots with herds (town 100, event 60) — p99 <= 20 ms, w
     const { execFileSync } = await import('node:child_process');
     const { mkdtempSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
     pgDir = join(mkdtempSync(join(tmpdir(), 'tv-herds-pg-')), 'pg');
-    const script = new URL('../../ops/scratch-pg.sh', import.meta.url).pathname;
+    const script = fileURLToPath(new URL('../../ops/scratch-pg.sh', import.meta.url));
     for (const l of execFileSync(script, ['start', pgDir, '55435'], { encoding: 'utf8' }).split('\n')) { const m = l.match(/^([A-Z_]+)=(.*)$/); if (m) pgEnv[m[1]] = m[2]; }
     execFileSync('createdb', ['thousandvale_herds_dev'], { env: { ...process.env, ...pgEnv } });
     Object.assign(pgEnv, { PGDATABASE: 'thousandvale_herds_dev', PGPASSWORD: '', DATABASE_URL: '' });
@@ -123,6 +124,6 @@ test('real sockets: 100 bots with herds (town 100, event 60) — p99 <= 20 ms, w
     console.log('# results ' + JSON.stringify(results));
     await Promise.all(bots.map(b => b.stop()));
     await srv.kill('SIGTERM');
-    if (pgDir) { const { execFileSync } = await import('node:child_process'); try { execFileSync(new URL('../../ops/scratch-pg.sh', import.meta.url).pathname, ['stop', pgDir]); } catch { /* gone */ } }
+    if (pgDir) { const { execFileSync } = await import('node:child_process'); try { execFileSync(fileURLToPath(new URL('../../ops/scratch-pg.sh', import.meta.url)), ['stop', pgDir]); } catch { /* gone */ } }
   }
 });

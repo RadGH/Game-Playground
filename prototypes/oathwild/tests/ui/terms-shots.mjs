@@ -7,11 +7,12 @@
 //     tap does not open the book; no context menu
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/terms-shots.mjs [--base http://localhost:8401]   (needs oathwild-dev)
 // Pictures: test-results/oathwild-terms/*.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
-const OUT = new URL('../../../../test-results/oathwild-terms/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../../../../test-results/oathwild-terms/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const fails = [], errors = [];

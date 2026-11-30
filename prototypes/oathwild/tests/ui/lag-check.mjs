@@ -1,12 +1,13 @@
 // The lag recorder in a real browser (owner 2026-11-26): make a hero, play ~15 s, open ☰ → Send a lag report, check
 // the window shows numbers and a graph, send it, and check the record carries frames + stalls.
 //   node prototypes/oathwild/tests/ui/lag-check.mjs [--phone] [--base http://localhost:8401]   (needs oathwild-dev)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'http://localhost:8401');
-const OUT = new URL('../../shots/lag/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/lag/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();

@@ -2,13 +2,14 @@
 // "Wake at the shrine". (Owner 2026-11-24: "I cannot click to interact with npcs or loot corpses on mobile. I also
 // cannot click to revive at the shrine.")  Real touch taps (page.touchscreen), not synthetic clicks.
 //   node prototypes/oathwild/tests/ui/tap-interact.mjs [--desktop] [--base http://localhost:8401]   (needs oathwild-dev)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const desktop = process.argv.includes('--desktop');
 const only = arg('only', '');   // 'fall' = just the fallen panel
 const base = arg('base', 'http://localhost:8401');
-const OUT = new URL('../../shots/tap/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/tap/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(desktop ? { viewport: { width: 1280, height: 800 } } : { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const page = await ctx.newPage();

@@ -2,11 +2,12 @@
 // (V), harpoon (G / hold T), a merchant and a convoy (F), founding and building an outpost (F), a raid warning, the
 // jobs screen (K) and the star map. Screenshots land in test-results/hullforge-world/.
 //   node prototypes/hullforge/tests/world-browser.mjs [base url]
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
 const BASE = process.argv[2] || 'http://localhost:8613';
-const OUT = new URL('../../../test-results/hullforge-world/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../../test-results/hullforge-world/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];

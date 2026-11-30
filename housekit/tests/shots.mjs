@@ -1,12 +1,13 @@
 // House Kit page pictures: every mode on desktop (1280x720) and phone (360x640), the numbers each shows, page errors.
 //   flock /tmp/oathwild-browser.lock node housekit/tests/shots.mjs [--base http://localhost:8401] [--only one,street] [--tag x] [--phone-only]
 // Writes test-results/housekit/<tag>-<mode>-<desktop|phone>.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'hk'), only = arg('only', '') ? arg('only').split(',') : null;
 const extra = arg('query', '');
-const out = new URL('../../test-results/housekit/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../test-results/housekit/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const sizes = process.argv.includes('--phone-only') ? [['phone', 360, 640]] : process.argv.includes('--desktop-only') ? [['desktop', 1280, 720]] : [['desktop', 1280, 720], ['phone', 360, 640]];
 let bad = 0;

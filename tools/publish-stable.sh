@@ -48,37 +48,57 @@ fi
 # --- now you do not know which of the two to believe.
 if [ "$FORCE" -eq 0 ]; then
   echo "Checking $SHA before publishing it…"
-  # syntax-check every module in the tree at that ref, which is what actually catches a half-written
-  # import — a unit test suite will not, because node --test does not load the browser modules
-  TMP="$(mktemp -d)"
-  trap 'rm -rf "$TMP"' EXIT
-  # Windows can't make the prototypes/tinyrts symlink (it points at a Linux path); TinyRTS is its own repo anyway
-  if [ "$WIN" = 1 ]; then git archive "$SHA" | tar -x -C "$TMP" --exclude=prototypes/tinyrts
-  else git archive "$SHA" | tar -x -C "$TMP"; fi
-  BAD=0
-  while IFS= read -r f; do
-    node --check "$f" >/dev/null 2>&1 || { echo "  syntax error: ${f#$TMP/}"; BAD=1; }
-  done < <(find "$TMP" -name '*.js' -not -path '*/node_modules/*' -not -path '*/vendor/*')
-  [ "$BAD" -eq 0 ] || { echo "Refusing to publish: that commit does not parse."; exit 1; }
+  T0=$SECONDS
+  OLD="$(git -C "$STABLE_DIR" rev-parse HEAD 2>/dev/null || echo "")"   # what stable serves now; only changes since it are checked
 
-  # Run the unit tests on THAT commit, not on the working tree: agents keep half-finished edits in
-  # the working tree, and testing those made this gate refuse good commits (and could pass bad ones).
-  if [ "$WIN" = 1 ]; then   # Git Bash `ln -s` copies the folder; a junction is the Windows link (no admin needed)
-    MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$TMP/node_modules")" "$(cygpath -w "$PWD/node_modules")" >/dev/null
-  else ln -s "$PWD/node_modules" "$TMP/node_modules"; fi
-  # the full log is kept (test-results/publish-stable-unit.log) and the failing tests are named, so a refusal says what
-  # broke instead of sending you off to rerun a 7-minute suite
+  # Check THAT commit, not the working tree: agents keep half-finished edits in the working tree, and testing those made
+  # this gate refuse good commits (and could pass bad ones). The check copy is a worktree KEPT between publishes, so a
+  # publish only writes the files that changed — unpacking the whole 1.2 GB tree to a temp folder every time was slow
+  # (owner 2026-11-30: publishing must be fast).
+  CHECK="${CHECK_DIR:-$(cd .. && pwd)/playground-check}"
+  if [ ! -e "$CHECK/.git" ]; then
+    echo "  (first run: making the reusable check copy $CHECK — one time only)"
+    git worktree add -q --detach "$CHECK" "$SHA"
+  fi
+  git -C "$CHECK" checkout -q -f --detach "$SHA"
+  git -C "$CHECK" clean -q -fd -e node_modules
+  if [ ! -e "$CHECK/node_modules" ]; then
+    if [ "$WIN" = 1 ]; then   # Git Bash `ln -s` copies the folder; a junction is the Windows link (no admin needed)
+      MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/node_modules")" "$(cygpath -w "$PWD/node_modules")" >/dev/null
+    else ln -s "$PWD/node_modules" "$CHECK/node_modules"; fi
+  fi
+
+  # Syntax-check the JavaScript that changed since stable (the rest parsed when it was published), which is what
+  # catches a half-written import — node --test does not load the browser modules. One process for every file
+  # (tools/check-syntax.mjs); `node --check` per file took ~4 minutes on Windows. No stable yet = check everything.
+  if [ -n "$OLD" ]; then
+    mkdir -p "$PWD/test-results"
+    git diff --name-only --diff-filter=AMR "$OLD" "$SHA" -- '*.js' > "$PWD/test-results/.changed-js"
+    [ -s "$PWD/test-results/.changed-js" ] && { node --experimental-vm-modules --no-warnings tools/check-syntax.mjs "$CHECK" - < "$PWD/test-results/.changed-js" \
+      || { echo "Refusing to publish: that commit does not parse."; exit 1; }; } || echo "  no JavaScript changed"
+  else
+    node --experimental-vm-modules --no-warnings tools/check-syntax.mjs "$CHECK" || { echo "Refusing to publish: that commit does not parse."; exit 1; }
+  fi
+  echo "  syntax: $((SECONDS - T0)) s"
+
+  # Unit tests: only the test folders that changed since stable (tools/unit-scope.mjs), never the abandoned games in
+  # tools/test-skip.json (owner 2026-11-30: "Stop testing old games!"). `npm run test:unit` still runs everything by hand.
+  # The full log is kept (test-results/publish-stable-unit.log) and the failing tests are named, so a refusal says what broke.
+  mapfile -t GLOBS < <(node "$CHECK/tools/unit-scope.mjs" "$OLD" "$SHA")
   LOG="$PWD/test-results/publish-stable-unit.log"; mkdir -p "$(dirname "$LOG")"
-  if ! ( cd "$TMP" && npm run test:unit --silent >"$LOG" 2>&1 ) \
+  T1=$SECONDS
+  if (( ${#GLOBS[@]} == 0 )); then
+    echo "  no tested folder changed — unit tests skipped"
+  elif ! { echo "  unit tests for: ${GLOBS[*]}"; ( cd "$CHECK" && node --test "${GLOBS[@]}" >"$LOG" 2>&1 ); } \
      && ! { echo "  Some tests failed — if they are only speed tests, rerunning them alone (busy machine, not a bug)…";
-            node tools/retry-timing.mjs "$LOG" "$TMP"; }; then
-    echo "Refusing to publish: npm run test:unit fails at $SHA:"
+            node tools/retry-timing.mjs "$LOG" "$CHECK"; }; then
+    echo "Refusing to publish: unit tests fail at $SHA:"
     grep -E '^ *not ok ' "$LOG" | sed 's/^ */    /' | head -20
     echo "  full log: $LOG"
     echo "  Use --force only if those failures are older than this change (check the commit before it)."
     exit 1
   fi
-  echo "  …it parses and the tests pass."
+  echo "  …it parses and the tests pass (tests: $((SECONDS - T1)) s)."
 
   # Every game that changed since the last stable passes tools/prepublish-check.sh (a game that has not had its QA
   # pass yet gets it the first time it is published again — owner 2026-11-11, see tools/qa-passed.json): game-lint, every module

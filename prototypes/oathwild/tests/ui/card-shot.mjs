@@ -2,11 +2,12 @@
 // visible, 1280x720): make a warrior, walk from Larkford to the West Meadow boars, fight, and keep the busiest frames.
 //   node prototypes/oathwild/tests/ui/card-shot.mjs [--base http://localhost:8401] [--out dir]   (needs oathwild-dev)
 // Writes card-1.png … card-N.png into --out (default test-results/oathwild-card); pick one, convert to WebP.
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
-const out = arg('out', new URL('../../../../test-results/oathwild-card/', import.meta.url).pathname);
+const out = arg('out', fileURLToPath(new URL('../../../../test-results/oathwild-card/', import.meta.url)));
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();

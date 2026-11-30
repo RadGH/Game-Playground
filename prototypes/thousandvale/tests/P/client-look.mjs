@@ -1,8 +1,9 @@
 // W9 (P-client): pictures of the 3D side (clips with tools, node models, stations) — for LOOKING at.
 //   cd ~/claude/playground && flock /tmp/claude-1000/farhold-pw.lock node prototypes/thousandvale/tests/P/client-look.mjs
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-const OUT = new URL('./shots/look/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('./shots/look/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const [name, q, w, h] of [['clips-q', 'view=clips&cam=q', 1100, 1500], ['clips-side', 'view=clips&cam=side', 1100, 1500], ['nodes', 'view=nodes', 1500, 900], ['stations', 'view=stations', 1500, 700]]) {
   if (process.argv[2] && !name.includes(process.argv[2])) continue;

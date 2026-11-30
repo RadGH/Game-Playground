@@ -6,13 +6,14 @@
 //   2. close-ups: each model on its own, 3 m away, idle / mid-swing / hit / dead (loot glow at the body).
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/mob-shots.mjs [--phone] [--mode both] [--no-close]
 //   Pictures + numbers: prototypes/oathwild/shots/mobs/<desktop|phone>-*.png, <tag>-report.json
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), quality = arg('quality', 'medium'), phone = process.argv.includes('--phone');
 const mode = arg('mode', 'both'), close = !process.argv.includes('--no-close');
 const tag = `${phone ? 'phone' : 'desktop'}-${quality}`;
-const OUT = new URL('../../shots/mobs/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/mobs/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const PACK = ['skeleton_archer', 'crypt_zombie', 'skeleton_warrior', 'zombie', 'named_dead', 'skeleton_archer', 'crypt_zombie', 'the_sexton', 'hollowborn', 'zombie'];
 const CLOSE = [['skeleton_archer', 'skeleton archer'], ['zombie', 'zombie'], ['named_dead', 'skeleton warrior'], ['the_sexton', 'cultist'], ['hill_ogre', 'ogre'], ['grave_robber', 'bandit'], ['redtusk', 'orc']];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

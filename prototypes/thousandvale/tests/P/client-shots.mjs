@@ -1,13 +1,14 @@
 // W9 (P-client): pictures of every profession scene in every frame, for LOOKING at (not a test).
 //   cd ~/claude/playground && flock /tmp/claude-1000/farhold-pw.lock node prototypes/thousandvale/tests/P/client-shots.mjs [scene-id-part] [device,device]
 // -> prototypes/thousandvale/tests/P/shots/<device>/<scene>.png and a line per scene with the stage's errors.
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { PROF_SCENES } from '../../js/client/gallery/prof-scenes.js';
 import { DEVICES } from '../../js/client/gallery/scenes.js';
 
 const BASE = 'http://localhost:8401/prototypes/thousandvale/';
-const OUT = new URL('./shots/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('./shots/', import.meta.url));
 const only = process.argv[2] || '', devs = (process.argv[3] || 'desktop,phone-p,phone-l,pad').split(',');
 const browser = await chromium.launch();
 let bad = 0;

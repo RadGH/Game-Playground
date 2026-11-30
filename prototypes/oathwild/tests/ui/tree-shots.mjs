@@ -2,11 +2,12 @@
 // from further off, at one graphics quality. Uses the dev-only devTp jump.
 //   node prototypes/oathwild/tests/ui/tree-shots.mjs [--quality low|medium|high] [--tag after] [--phone]
 // Writes test-results/oathwild-trees/<tag>-<quality>-<shot>.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const quality = arg('quality', 'medium'), tag = arg('tag', 'trees'), phone = process.argv.includes('--phone');
-const out = new URL('../../../../test-results/oathwild-trees/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-trees/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } })).newPage();
 const errors = [];

@@ -3,6 +3,7 @@
 //
 //   node prototypes/oathwild/tools/town-preview.mjs [--town larkford] [--out path.png] [--px 4] [--text]
 // Default output: test-results/oathwild-town/<town>.png (north at the top).
+import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createTerrain, BIOME_COLOUR } from '../js/world/terrain.js';
 import { planTowns, boxCorners } from '../js/world/town.js';
@@ -41,7 +42,7 @@ for (const w of P.walls) line(w.a, w.b, [60, 60, 70], 2);
 for (const p of P.props) { const [x, y] = toPx(...p.at); const c = p.lamp ? [255, 220, 60] : p.kind === 'fountain' ? [80, 160, 230] : [200, 120, 60]; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) put(x + a, y + b, c); }
 for (const v of P.villagers.filter(v => v.town === town)) for (let i = 1; i < v.route.length; i++) line([v.route[i - 1].x, v.route[i - 1].z], [v.route[i].x, v.route[i].z], [255, 255, 255]);
 for (const [id, s] of Object.entries(P.spots)) { const [x, y] = toPx(...s.at); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) put(x + a, y + b, [230, 40, 200]); }
-const out = arg('--out', new URL(`../../../test-results/oathwild-town/${town}.png`, import.meta.url).pathname);
+const out = arg('--out', fileURLToPath(new URL(`../../../test-results/oathwild-town/${town}.png`, import.meta.url)));
 mkdirSync(new URL('.', 'file://' + out).pathname, { recursive: true });
 writeFileSync(out, encodePng(W, H, img));
 const mineH = P.houses.filter(h => h.town === town);

@@ -5,11 +5,12 @@
 // bonuses, and lead its compare with "Weapon damage per second". Pictures of each card.
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/loot-cards.mjs [--base http://localhost:8401] [--only phone|desktop]
 //   Pictures: prototypes/oathwild/shots/loot/<desktop|phone>-<n>.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), only = arg('only', '');
-const OUT = new URL('../../shots/loot/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/loot/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const VIEWS = { desktop: { viewport: { width: 1280, height: 800 } }, phone: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } };
 const UNIQUES = ['stormtally', 'twinbite', 'ravenmoor_coat'];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

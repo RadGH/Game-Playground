@@ -9,12 +9,13 @@
 // Type base heights are in avatar-3d/js/creature-types.js — a titan is 2.6 m at size 1, a wolf 0.9 m.
 // A look is either { avatar } (humanoid, drawn by avatar-2d parts and the Mii 3D body) or { creature } (a procedural
 // 3D body from avatar-3d/js/creature-types.js). Both carry name, desc, voiceRole, traits.
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { CREATURE_TYPES, normalizeCreature } from '../avatar-3d/js/creature-types.js';
 import { normalizeAvatar } from '../avatar-2d/js/render.js';
 import { voiceFor } from '../shared/voices.js';
 
-const root = new URL('../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../', import.meta.url));
 const J = p => JSON.parse(fs.readFileSync(root + p, 'utf8'));
 const W = (p, o) => fs.writeFileSync(root + p, JSON.stringify(o, null, 1));
 

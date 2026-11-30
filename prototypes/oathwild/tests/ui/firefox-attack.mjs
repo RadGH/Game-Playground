@@ -5,12 +5,13 @@
 // colour). LAN dev server only (devTp / devDummy).
 //   flock /tmp/oathwild-browser.lock xvfb-run -a node prototypes/oathwild/tests/ui/firefox-attack.mjs [--base http://localhost:8401] [--chromium]
 // (Firefox has no WebGL headless on this VM: it runs headed inside xvfb-run, on llvmpipe)
+import { fileURLToPath } from 'node:url';
 import { firefox, chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
 const useChromium = process.argv.includes('--chromium');
-const out = new URL('../../../../test-results/oathwild-firefox/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-firefox/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = useChromium
   ? await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   : await firefox.launch({ headless: false, firefoxUserPrefs: { 'webgl.force-enabled': true, 'gfx.webrender.software': true } });

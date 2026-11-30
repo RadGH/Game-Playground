@@ -4,12 +4,13 @@
 // cast (the bar goes away and the server's castEnd says 'moved'). Zero console errors.
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/cast-shots.mjs [--phone] [--base http://localhost:8401]
 //   Pictures: prototypes/oathwild/shots/casting/<desktop|phone>-*.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), phone = process.argv.includes('--phone');
 const tag = phone ? 'phone' : 'desktop';
-const OUT = new URL('../../shots/casting/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/casting/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();

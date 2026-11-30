@@ -2,12 +2,13 @@
 // hero, open ☰ → Tune camera, check only the Camera group shows, move Look-ahead and the side offset and check the view
 // really moves (rule 32: every knob has a reader), Send to Claude answers, Reset all puts it back.
 //   node prototypes/oathwild/tests/ui/camera-tune.mjs [--phone] [--base http://localhost:8401]   (needs oathwild-dev)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'http://localhost:8401');
-const OUT = new URL('../../shots/camera/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/camera/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();

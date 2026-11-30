@@ -1,10 +1,11 @@
 // A picture of tools/tree-gallery.html (every species, a person for scale) at each detail level.
 //   node prototypes/oathwild/tests/ui/tree-gallery-shot.mjs [--tag after]   → test-results/oathwild-trees/<tag>-gallery-<lod>.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const tag = arg('tag', 'gallery');
-const out = new URL('../../../../test-results/oathwild-trees/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-trees/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 1600, height: 700 } })).newPage();
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

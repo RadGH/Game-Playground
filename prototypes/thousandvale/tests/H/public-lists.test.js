@@ -5,6 +5,7 @@
 //   * `/` is the playground home page, and every page data/experiments.json links is either served or reported
 //     as unavailable (so the home page hides it) — never a dead link;
 //   * server code, tools, tests, notes, package files, dotfiles and the synced library are refused everywhere.
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -13,7 +14,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ALLOW, DENY, PRIVATE_DIRS, PRIVATE_FILES, BROWSER_CODE, DEV_ONLY, HOST_INFO, resolveStatic, isPrivate, canServe, hostInfo, createStaticHandler } from '../../server/static.js';
 
-const GAME = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
+const GAME = fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, '');
 const PLAY = join(GAME, '..', '..');
 const script = readFileSync(join(GAME, 'tools/publish-thousandvale.sh'), 'utf8');
 const experiments = JSON.parse(readFileSync(join(PLAY, 'data/experiments.json'), 'utf8'));

@@ -1,10 +1,11 @@
 // Pictures of the Pixel Splats page: each mode at two turns of the knight (lamp fixed), and live splats with the lamp
 // in two places (the highlight should move), desktop + phone. node avatar-3d/pixelsplat/tests/shots.mjs [--phone]
 //   → avatar-3d/pixelsplat/shots/<device>-<name>.png
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const phone = process.argv.includes('--phone');
-const OUT = new URL('../shots/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 760 } })).newPage();
 const errors = [];

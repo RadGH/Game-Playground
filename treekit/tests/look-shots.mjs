@@ -3,11 +3,12 @@
 //   node treekit/tests/look-shots.mjs [--base http://localhost:8401] [--tag after] [--trees oak,pine] [--lods 0,1,2] [--gallery 1] [--atlas 1]
 //   → treekit/shots/<tag>-<tree>-<lod>.png (+ <tag>-gallery-<lod>.png with --gallery 1: every species side by side)
 // Run it under `flock /tmp/oathwild-browser.lock` on the VM (one browser at a time).
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'look'), lods = arg('lods', '1').split(',').map(Number);
-const out = new URL('../shots/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 1300, height: 780 } })).newPage();
 const errors = [];

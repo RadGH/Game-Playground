@@ -1,4 +1,5 @@
 // Armory — the pure half (armory/js/model.js): rows, filters, deep links, looks, flags.
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import {
   plainLook, itemRows, iconItem, exportFlags, SORTS, EMPTY_FILTER,
 } from '../js/model.js';
 
-const ROOT = new URL('../..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const RAW = [
   { id: 'fh_dagger', slot: 'held', kind: 'weapon', gameSlot: 'weapon', type: 'dagger', hands: 1, file: 'avatar-3d/js/chibi2-weapons.js', builder: 'BUILDERS.fh_dagger', games: ['farhold', 'thousandvale'], items: [{ game: 'thousandvale', base: 'dagger' }] },
   { id: 'fh_dagger', slot: 'offhand', kind: 'offhand', type: 'dagger', games: ['farhold'] },

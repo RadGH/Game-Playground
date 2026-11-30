@@ -6,6 +6,7 @@
 // (dev-only devTp / devDummy). One browser at a time: flock /tmp/oathwild-browser.lock.
 //   node prototypes/oathwild/tests/ui/swing-shots.mjs [--base http://localhost:8401] [--only one_hand,fist] [--repeat 3] [--phone] [--quality low]
 // Writes test-results/oathwild-swings[-phone]/<kind>-<n>.png.
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
@@ -13,7 +14,7 @@ const base = arg('base', 'http://localhost:8401');
 const only = arg('only', '') ? arg('only').split(',') : null;
 const phone = process.argv.includes('--phone');
 // (--out: Playwright suites wipe test-results/ when they start; another helper's run can take the pictures with it)
-const out = (arg('out', '') ? arg('out').replace(/\/?$/, '/') : new URL(`../../../../test-results/oathwild-swings${phone ? '-phone' : ''}/`, import.meta.url).pathname); mkdirSync(out, { recursive: true });
+const out = (arg('out', '') ? arg('out').replace(/\/?$/, '/') : fileURLToPath(new URL(`../../../../test-results/oathwild-swings${phone ? '-phone' : ''}/`, import.meta.url))); mkdirSync(out, { recursive: true });
 const data = JSON.parse(readFileSync(new URL('../../data/swing-visuals.json', import.meta.url), 'utf8'));
 // one weapon per kind (the server's gear form: base key, subtype, category, two-handed)
 const WEAPONS = {

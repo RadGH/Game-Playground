@@ -2,11 +2,12 @@
 // console errors, draw calls / triangles as counted by the browser, nothing wider than the screen.
 //   node treekit/tests/example-shots.mjs [--base http://localhost:8401] [--tag example]  → treekit/shots/<tag>-<device>-<q>.png
 // Run it under `flock /tmp/oathwild-browser.lock` on the VM (one browser at a time).
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'example');
-const out = new URL('../shots/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [], report = {};
 for (const [dev, ctx] of [['desktop', { viewport: { width: 1280, height: 760 } }], ['phone', { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }]]) {

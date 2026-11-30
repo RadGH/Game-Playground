@@ -1,4 +1,5 @@
 // M1 — cell rules on the chunked, wrapping world.
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { compileMaterials } from '../js/sim/materials.js';
 import { createSim } from '../js/sim/sim.js';
 import { BURN, STILL } from '../js/sim/cells.js';
 
-const here = new URL('..', import.meta.url).pathname;
+const here = fileURLToPath(new URL('..', import.meta.url));
 import { M } from './helpers.mjs';
 const macro = generateMacro({ seed: 7, width: 4096 });
 

@@ -1,12 +1,13 @@
 // After a publish: the LIVE game on games.radgh.com in a real browser, desktop and phone. Makes a private world and a
 // hero, enters, walks, opens the bag, then leaves and deletes both, so nothing is left in real players' world list.
 //   node prototypes/oathwild/tests/ui/live-check.mjs [--phone] [--base https://games.radgh.com/playground]
+import { fileURLToPath } from 'node:url';
 import { chromium, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'https://games.radgh.com/playground');
-const out = new URL('../../../../test-results/oathwild-live/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-live/', import.meta.url)); mkdirSync(out, { recursive: true });
 const tag = phone ? 'phone' : 'desktop';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { ...devices['Pixel 7'] } : { viewport: { width: 1280, height: 720 } });

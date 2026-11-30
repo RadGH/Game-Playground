@@ -1,4 +1,5 @@
 // node tools/bench.mjs [--save-baseline] — run bench_flood headless (software GPU) and print the report.
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -13,6 +14,6 @@ const report = await p.evaluate(async () => {
   return L.perf.bench;
 });
 console.log(JSON.stringify(report, null, 1));
-await p.screenshot({ path: new URL('../../../test-results/lanternfall-bench.png', import.meta.url).pathname });
+await p.screenshot({ path: fileURLToPath(new URL('../../../test-results/lanternfall-bench.png', import.meta.url)) });
 if (process.argv.includes('--save-baseline')) writeFileSync(new URL('../tests/fixtures/bench-baseline.json', import.meta.url), JSON.stringify(report, null, 1));
 await b.close();

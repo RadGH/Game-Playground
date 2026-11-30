@@ -6,13 +6,14 @@
 //   node prototypes/oathwild/tests/ui/graveyard-shots.mjs [--phone] [--quality medium] [--base http://192.168.1.34:8401] [--only gate,grave]
 // Pictures: test-results/oathwild-graveyard/<desktop|phone>-<quality>-<view>.png. One browser at a time:
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/graveyard-shots.mjs
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'http://localhost:8401'), quality = arg('quality', 'medium');
 const only = arg('only', '') ? arg('only').split(',') : null;
-const out = new URL('../../../../test-results/oathwild-graveyard/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-graveyard/', import.meta.url)); mkdirSync(out, { recursive: true });
 const tag = `${phone ? 'phone' : 'desktop'}-${quality}`;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });

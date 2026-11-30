@@ -2,6 +2,7 @@
 // not work for loot, but Take all does" — area looting added a `from` field to loot-take that js/net/protocol.js did not
 // list, so the hub dropped every Take as a bad frame, silently). Reads every `app.act('name', { … })` / `go('name', { … })`
 // in js/client and checks the action and each field against ACTS through the real parseFrame.
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -9,7 +10,7 @@ import { join } from 'node:path';
 import { ACTS, parseFrame } from '../../js/net/protocol.js';
 
 const SAMPLE = { number: 1, array: [], object: {}, boolean: true };   // a value of each field type
-const ROOT = new URL('../../js/client/', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../js/client/', import.meta.url));
 const files = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : p.endsWith('.js') ? [p] : []; });
 
 test('every action the client sends is in ACTS, with only fields ACTS allows (a stray field drops the whole message)', () => {

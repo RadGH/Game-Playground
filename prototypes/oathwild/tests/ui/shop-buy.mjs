@@ -10,12 +10,13 @@
 //      worn item, choose the enchantment, Enchant → it carries it; far from any shrine
 //   5. the shrine window has no Enchanting tab any more
 //   node prototypes/oathwild/tests/ui/shop-buy.mjs [--phone] [--base http://localhost:8401]   (needs oathwild-dev)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const phone = process.argv.includes('--phone');
 const base = arg('base', 'http://localhost:8401');
-const OUT = new URL('../../shots/shop/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL('../../shots/shop/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const W = phone ? 390 : 1280, H = phone ? 664 : 800;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext(phone ? { viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: W, height: H } });

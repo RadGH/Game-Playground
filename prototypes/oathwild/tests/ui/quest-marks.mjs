@@ -2,11 +2,12 @@
 // front of their name"): a fresh hero on Larkford's square; checks no name tag starts with ! or ?, a ! floats over at
 // least one quest giver, and photographs it close and from across town (marks show to 60 m, names to 22 m).
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/quest-marks.mjs [--phone] [--base http://localhost:8401]
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), phone = process.argv.includes('--phone'), tag = phone ? 'phone' : 'desktop';
-const out = new URL('../../../../test-results/oathwild-qmarks/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../../../../test-results/oathwild-qmarks/', import.meta.url)); mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })).newPage();
 const errors = []; page.on('pageerror', e => errors.push(e.message));

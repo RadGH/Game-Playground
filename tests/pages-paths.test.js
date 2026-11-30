@@ -3,19 +3,20 @@
 // (or built with new URL('…', import.meta.url)). This walks the shipped JS/HTML/CSS and fails on
 // a load that starts with '/'. The local-only /api/ endpoints (tools/serve.py) are allowed:
 // they are meant to fail quietly on the public site.
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SKIP = /(^|\/)(node_modules|vendor|tests|test-results|tools|research|\.scratch|tinyrts)(\/|$)/;
 const LOAD = /(?:fetch\(|import\(|from\s+|src=|href=|url\(|\.load\(|base\s*=\s*)\s*['"`](\/[a-zA-Z][^'"`]*)/g;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (SKIP.test(relative(ROOT, p))) continue;
+    if (SKIP.test(relative(ROOT, p).replace(/\\/g, '/'))) continue;   // forward slashes on Windows too
     const st = statSync(p, { throwIfNoEntry: false });
     if (!st) continue;
     if (st.isDirectory()) yield* walk(p);

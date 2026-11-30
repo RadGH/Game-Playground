@@ -1,11 +1,12 @@
 // Mech Kit data: every part in data/parts.json is complete, in range, from a real maker, and has a visual; the build
 // rules in js/stats.js add up. (The browser spec checks that every visual actually builds and bakes.)
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { buildStats, randomBuild, validBuild, weaponDps, FRAME_SLOTS } from '../js/stats.js';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = p => JSON.parse(readFileSync(ROOT + p, 'utf8'));
 const DATA = read('data/parts.json'), MAKERS = read('data/makers.json').makers;
 const PARTS = Object.fromEntries(DATA.parts.map(p => [p.id, p]));

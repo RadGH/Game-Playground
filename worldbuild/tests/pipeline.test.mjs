@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { runPipeline, STAGES } from '../js/pipeline.js';
 import { checkWorld } from '../js/checks.js';
@@ -40,8 +40,9 @@ test('same seed + same brief = the same world, byte for byte (twice in one proce
 
 test('same seed + same brief = the same world in a separate Node process', async () => {
   const here = await world();
-  const script = `import { readFileSync } from 'node:fs'; import { runPipeline } from '${resolve(ROOT, 'worldbuild/js/pipeline.js')}';
-    const read = p => JSON.parse(readFileSync('${ROOT}/' + p, 'utf8'));
+  // file:// URL + JSON-quoted root: a Windows path (D:\…) is neither an import specifier nor safe inside quotes
+  const script = `import { readFileSync } from 'node:fs'; import { runPipeline } from '${pathToFileURL(resolve(ROOT, 'worldbuild/js/pipeline.js')).href}';
+    const read = p => JSON.parse(readFileSync(${JSON.stringify(ROOT + '/')} + p, 'utf8'));
     const W = await runPipeline(read('worldbuild/data/briefs/valley-small.json'), { read });
     console.log(W.fingerprint);`;
   const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' }).trim();

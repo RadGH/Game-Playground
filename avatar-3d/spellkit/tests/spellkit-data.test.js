@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateVisuals, phaseLayers } from '../js/schema.js';
 
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,8 +29,8 @@ test('the validator catches broken layers (so the clean result above means somet
 });
 
 test('every Oathwild spell has a visual, and the kinds the rules use all have a fallback', async () => {
-  const { bootRules } = await import(join(PLAY, 'prototypes/oathwild/js/rules/boot.js'));
-  const { spellRow, targetKind } = await import(join(PLAY, 'prototypes/oathwild/js/rules/spells.js'));
+  const { bootRules } = await import(pathToFileURL(join(PLAY, 'prototypes/oathwild/js/rules/boot.js')).href);
+  const { spellRow, targetKind } = await import(pathToFileURL(join(PLAY, 'prototypes/oathwild/js/rules/spells.js')).href);
   const rules = await bootRules({ seed: 1 });
   const kinds = new Set();
   for (const id of Object.keys(rules.spells)) {

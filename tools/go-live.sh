@@ -108,6 +108,15 @@ for s in "${SLUGS[@]}"; do
   code="$(curl -sL -o /dev/null -m 20 -w '%{http_code}' "https://games.radgh.com/$s/" || echo 000)"
   [ "$code" = 200 ] && echo "LIVE: https://games.radgh.com/$s/" || { echo "!! https://games.radgh.com/$s/ answered $code"; BAD=1; }
 done
-echo "== go-live took $((SECONDS - T0)) s (${STEPS[*]/%/;})"
 [ "$BAD" = 0 ] || exit 1
-echo "Check it in a browser (desktop + phone) before saying it's done."
+# the browser look, automated: each live page in headless Chromium on a desktop and a phone, page errors + failed
+# module loads reported, screenshots in test-results/live-look/ (look at them). SKIP_LOOK=1 skips it.
+T=$SECONDS
+if [ "${SKIP_LOOK:-0}" != 1 ]; then
+  node tools/live-look.mjs "${SLUGS[@]}" || BAD=1
+  node tools/live-look.mjs "${SLUGS[@]}" --phone || BAD=1
+  STEPS+=("browser look $((SECONDS - T)) s")
+fi
+echo "== go-live took $((SECONDS - T0)) s (${STEPS[*]/%/;})"
+[ "$BAD" = 0 ] || { echo "!! a live page threw or failed to load a module (above) — fix it before saying it's done"; exit 1; }
+echo "Live, checked in a browser on desktop + phone. Glance at the screenshots in test-results/live-look/ before saying it's done."

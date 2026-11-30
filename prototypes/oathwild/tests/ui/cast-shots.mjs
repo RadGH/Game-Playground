@@ -23,7 +23,7 @@ await page.goto(`${base}/prototypes/oathwild/?quality=medium`);
 await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 180000 });
 await page.evaluate(async () => {
   const app = window.app;
-  const c = await app.net.request({ t: 'charNew', name: 'Cast Check', cls: 'mage', background: 'farmhand', attributes: { str: 8, dex: 12, con: 12, int: 16, wis: 12, cha: 10 }, look: { body: 'female' } }, 'chars');
+  const c = await app.net.request({ t: 'charNew', name: 'Cast Check', cls: 'mage', background: 'farmhand', attributes: { str: 8, dex: 12, con: 13, int: 15, wis: 12, cha: 10 }, look: { body: 'female' } }, 'chars');
   const w = await app.net.request({ t: 'worldNew', name: 'Casting', public: false }, 'worlds');
   app.net.world = w.made; app.net.char = c.made;
   const e = await new Promise(res => { const off = app.on('enter', m => { off(); res(m); }); app.net.send({ t: 'join', code: w.made, char: c.made }); });
@@ -46,15 +46,25 @@ async function pressAndFreeze() {
     await page.mouse.click(640, 300);          // focus the game
     await page.keyboard.press('Digit1');
   }
-  await page.waitForFunction(() => { const b = document.querySelector('.hud-cast'); return b && !b.hidden && parseFloat(b.querySelector('i').style.width) >= 35; }, null, { timeout: 15000, polling: 16 });
+  await page.waitForFunction(() => { const b = document.querySelector('.hud-cast'); return b && !b.hidden && parseFloat(b.querySelector('i').style.width) >= 20; }, null, { timeout: 15000, polling: 16 });
   await page.evaluate(() => { window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = cb => { window.__cb = cb; return 0; }; });
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(400);                 // a frame already asked for still runs once: let it, then look again
+  return !!(await bar());
 }
-const unfreeze = () => page.evaluate(() => { if (!window.__raf) return; window.requestAnimationFrame = window.__raf; window.__raf = null; if (window.__cb) window.requestAnimationFrame(window.__cb); window.__cb = null; });
+/** Up to 4 tries (a slow software-drawn page can run past the wind-up before the frame is held). */
+async function caught() {
+  for (let i = 0; i < 4; i++) {
+    const ok = await pressAndFreeze().catch(() => false);
+    if (ok) return true;
+    await unfreeze(); await page.waitForTimeout(3500);
+  }
+  return false;
+}
+var unfreeze = () => page.evaluate(() => { if (!window.__raf) return; window.requestAnimationFrame = window.__raf; window.__raf = null; if (window.__cb) window.requestAnimationFrame(window.__cb); window.__cb = null; });
 
-await pressAndFreeze();
+if (!(await caught())) errors.push('never caught the cast bar on screen');
 const mid = await bar();
-log(`cast bar: ${JSON.stringify(mid)}`);
+log(`cast bar: ${JSON.stringify(mid)} ${JSON.stringify(await page.evaluate(() => { const b = document.querySelector('.hud-cast'), r = b.getBoundingClientRect(), cs = getComputedStyle(b); return { r: [r.x, r.y, r.width, r.height], d: cs.display, v: cs.visibility, o: cs.opacity, hidden: b.hidden }; }))}`);
 if (!mid || mid.name !== 'Fireball' || !/s$/.test(mid.left)) errors.push(`cast bar wrong: ${JSON.stringify(mid)}`);
 await shot('cast-bar');
 // the whole bottom of the screen, close (the bar sits over the action bar, nothing covered)
@@ -71,9 +81,12 @@ log('fireball went off, bar gone');
 
 // walking stops the next one
 await page.waitForTimeout(3000);                // the cooldown
-await pressAndFreeze();
-await unfreeze();
-await page.keyboard.down('KeyD');
+await page.evaluate(() => { window.__ev = []; });
+if (phone) { const bt = await page.$('.hud-slot[data-slot="0"]'); const bx = await bt.boundingBox(); await page.touchscreen.tap(bx.x + bx.width / 2, bx.y + bx.height / 2); }
+else await page.keyboard.press('Digit1');
+await page.waitForTimeout(200);
+await page.keyboard.down('KeyD');                // walk at once (a software-drawn page is slow: 0.8 s goes quickly)
+await page.waitForFunction(() => (window.__ev || []).some(e => e.t === 'castStart' || e.t === 'castEnd'), null, { timeout: 8000 }).catch(() => errors.push('the second cast did not start'));
 await page.waitForFunction(() => (window.__ev || []).some(e => e.t === 'castEnd' && e.why === 'moved'), null, { timeout: 8000 }).catch(() => errors.push('walking did not stop the cast'));
 await page.keyboard.up('KeyD');
 await page.waitForTimeout(400);

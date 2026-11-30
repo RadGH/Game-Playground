@@ -19,6 +19,7 @@
 //   P.circles   [{ x, z, r }]                             solid round things (fountain, wells)
 //   P.trees     [{ art, x, z, y, rot, scale, r, h, crown }]  big trees in open ground between houses (scatter.js format;
 //                                                        the crown clears every roof; the trunk is solid)
+//   P.shrubs    [{ art, x, z, y, rot, h }]                flowering bushes in back yards (drawn with the understory, walk-through)
 //   P.spots     { npcId: { at:[x,z], face } }             where a townsperson stands to work (stall, anvil, door)
 //   P.graph     { nodes:[{x,z}], edges:[[a,b,len]] }       the street network the villagers walk
 //   P.villagers [{ id, town, look, route:[{x,z,wait,act}] }] each walks its loop for ever (villagers.js, world clock)
@@ -89,7 +90,7 @@ const DEFAULTS = {
 };
 
 export function planTowns(T, towns = {}, { placements = null, npcs = null, kit = null } = {}) {
-  const out = { houses: [], yards: [], fences: [], walls: [], props: [], boxes: [], circles: [], trees: [], spots: {}, graph: { nodes: [], edges: [] }, villagers: [], trace: globalThis.__townTrace ? {} : null };
+  const out = { houses: [], yards: [], fences: [], walls: [], props: [], boxes: [], circles: [], trees: [], shrubs: [], spots: {}, graph: { nodes: [], edges: [] }, villagers: [], trace: globalThis.__townTrace ? {} : null };
   // the hand-placed kit buildings first (every town plans round them); each belongs to the town it stands in, if any
   const landmarks = kit ? kitBuildings(T, placements, kit, towns) : [];
   for (const L of landmarks) { out.houses.push(L.house); for (const b of L.boxes) out.boxes.push(b); }
@@ -440,9 +441,11 @@ function planOne(T, id, def, out, { placements, npcs, kit, landmarks = [] }) {
   }
 
   // ---------------------------------------------------------------- 4b. a few big trees in open ground (crown clear of every roof)
-  const treeKinds = def.trees || [['oak-a', 2], ['birch', 2], ['oak-b', 1]];
+  // (Tree Kit round 3, owner 2026-11-30: "Add more trees than before to the main village": more of them, of more kinds —
+  // shade trees, blossom and fruit trees on the open ground, and a fruit tree in many back yards, below)
+  const treeKinds = def.trees || [['oak-a', 2], ['maple', 2], ['birch', 1.5], ['beech', 1], ['blossom', 1.5], ['apple', 1.5], ['pear', 1], ['cherry', 1], ['oak-b', 0.6]];
   const placedT = [];
-  for (let k = 0; k < (def.treeTries ?? 220) && placedT.length < (def.treeCount ?? 10); k++) {
+  for (let k = 0; k < (def.treeTries ?? 420) && placedT.length < (def.treeCount ?? 16); k++) {
     const a = r() * Math.PI * 2, d = radius * (0.25 + 0.72 * Math.sqrt(r())), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
     const art = pickW(r, treeKinds), sp = TREE_SPECIES[art], scale = 0.95 + r() * 0.25, crown = sp.crown * scale, trunk = sp.trunk * scale;
     if (inRoad(x, z, trunk + 1.2) || inPad(x, z, crown * 0.5) || inKeep(x, z, crown * 0.6) || !T.walkable(x, z)) continue;
@@ -450,6 +453,52 @@ function planOne(T, id, def, out, { placements, npcs, kit, landmarks = [] }) {
     if (placedT.some(t => Math.hypot(t.x - x, t.z - z) < (t.crown + crown) * 0.9)) continue;
     const t = { art, x: r2(x), z: r2(z), y: r2(T.heightAt(x, z)), rot: r2(r() * 6.283), scale: r2(scale), r: r2(trunk), h: r2(sp.h * scale), crown: r2(crown), town: id };
     placedT.push(t); out.trees.push(t);
+  }
+
+  // ---------------------------------------------------------------- 4b2. a tree at the corners of each paved square / yard
+  // pad (blossom and fruit trees: the square is where people meet), where the crown clears every house and stall
+  const padTrees = def.padTrees || [['blossom-small', 3], ['apple-yard', 1], ['plum-yard', 1], ['pear-yard', 1]];
+  for (const pd of pads) {
+    const c = Math.cos(pd.facing), sn = Math.sin(pd.facing);
+    let n = 0;
+    for (const [ux, uz] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [-0.55, -0.6], [0.55, -0.6], [0.55, 0.6], [-0.55, 0.6], [0, -0.7], [0, 0.7]]) {
+      if (n >= 4) break;
+      const art = pickW(r, padTrees), sp = TREE_SPECIES[art]; if (!sp) continue;
+      const scale = 0.9 + r() * 0.15, crown = sp.crown * scale, trunk = sp.trunk * scale;
+      const lx = ux * (pd.hw - 2.6), lz = uz * (pd.hd - 2.6), x = pd.x + lx * c + lz * sn, z = pd.z - lx * sn + lz * c;
+      if (out.boxes.some(b => toLocalIn(b, x, z, crown + 0.3)) || out.circles.some(q => Math.hypot(q.x - x, q.z - z) < q.r + trunk + 1.5)) continue;
+      if (out.props.some(q => q.at && Math.hypot(q.at[0] - x, q.at[1] - z) < 2) || out.trees.some(t => Math.hypot(t.x - x, t.z - z) < (t.crown + crown) * 0.75) || inKeep(x, z, 1.5) || inRoad(x, z, trunk + 0.8)) continue;
+      out.trees.push({ art, x: r2(x), z: r2(z), y: r2(T.heightAt(x, z)), rot: r2(r() * 6.283), scale: r2(scale), r: r2(trunk), h: r2(sp.h * scale), crown: r2(crown), town: id, square: true }); n++;
+    }
+  }
+
+  // ---------------------------------------------------------------- 4c. back yards: a small fruit tree near the far fence in
+  // many of them, and a flowering bush or two in the corners (the crown clears the house; nothing on a yard's clutter)
+  const yardTrees = def.yardTrees || [['apple-yard', 3], ['pear-yard', 1.5], ['plum-yard', 1.5]];
+  const yardShrubs = def.yardShrubs || [['rose-bush', 3], ['hydrangea', 2], ['lilac', 1.5], ['boxwood', 2], ['elderflower', 1], ['berry-bush', 1]];
+  const myHouses = new Set(out.houses.filter(h => h.town === id).map(h => h.id));
+  const clutterNear = (x, z, d) => out.props.some(pp => pp.at && Math.hypot(pp.at[0] - x, pp.at[1] - z) < d);
+  for (const y of out.yards) {
+    if (!myHouses.has(y.house)) continue;
+    const c = Math.cos(y.facing), sn = Math.sin(y.facing);
+    const W = (lx, lz) => [y.at[0] + lx * c + lz * sn, y.at[1] - lx * sn + lz * c];
+    if (y.d >= 4 && r() < (def.yardTreeShare ?? 0.55)) {
+      const art = pickW(r, yardTrees), sp = TREE_SPECIES[art];
+      if (sp) {
+        const scale = 0.9 + r() * 0.2, crown = sp.crown * scale, trunk = sp.trunk * scale;
+        const [x, z] = W((r() - 0.5) * Math.max(0, y.w - 3), y.d / 2 - 1.4);
+        if (!inRoad(x, z, trunk + 0.8) && !clutterNear(x, z, 1.4) && !out.boxes.some(b => toLocalIn(b, x, z, crown + 0.3)) && !out.trees.some(t => Math.hypot(t.x - x, t.z - z) < (t.crown + crown) * 0.75)) {
+          out.trees.push({ art, x: r2(x), z: r2(z), y: r2(T.heightAt(x, z)), rot: r2(r() * 6.283), scale: r2(scale), r: r2(trunk), h: r2(sp.h * scale), crown: r2(crown), town: id, yard: y.house });
+        }
+      }
+    }
+    const nS = r() < 0.35 ? 0 : r() < 0.7 ? 1 : 2;
+    for (let k = 0; k < nS; k++) {
+      const art = pickW(r, yardShrubs), side = k % 2 ? 1 : -1, far = r() < 0.5 ? 1 : -1;
+      const [x, z] = W(side * (y.w / 2 - 0.9), far * (y.d / 2 - 0.9));
+      if (clutterNear(x, z, 1.1) || inRoad(x, z, 0.8)) continue;
+      out.shrubs.push({ art, x: r2(x), z: r2(z), y: r2(T.heightAt(x, z)), rot: r2(r() * 6.283), h: r2((art === 'lilac' || art === 'elderflower' ? 2.6 : 1.3) * (0.85 + r() * 0.3)) });
+    }
   }
 
   // ---------------------------------------------------------------- 5. people's work spots

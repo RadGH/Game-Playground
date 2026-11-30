@@ -53,7 +53,8 @@ test('no grown tree hangs leaves in the camera\'s face (lowest leaves >= 5 m as 
       if (t.tufts) { const p = t.tufts.getAttribute('position').array, s = t.tufts.getAttribute('aSize').array; for (let i = 0; i < s.length; i++) low = Math.min(low, p[i * 3 + 1] - s[i] / 2); }
       if (t.foliage) { const p = t.foliage.getAttribute('position').array; for (let i = 1; i < p.length; i += 3) low = Math.min(low, p[i]); }
       if (low === Infinity) continue;   // a dead tree has no leaves
-      assert.ok(low * k >= 5, `${id} (${sp.story}) lod ${lod}: lowest leaves at ${(low * k).toFixed(1)} m — the hero's camera looks through them`);
+      // small trees (fruit, blossom, yew — Tree Kit round 3) are walked under: leaves above head height (the near fade does the rest)
+      assert.ok(low * k >= (sp.small ? 2.4 : 5), `${id} (${sp.story}) lod ${lod}: lowest leaves at ${(low * k).toFixed(1)} m — the hero's camera looks through them`);
     }
   }
 });

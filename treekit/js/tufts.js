@@ -187,7 +187,7 @@ export function buildTufts(plan, { lod = 0, shade, kind = 'leaf', atlas, per = 1
     }
     // a forked crown's small side masses: fewer tufts in the middle distance, none far away (the main masses carry the outline)
     if (cl.side && lod >= 2) return;
-    const count = Math.max(per < 1 ? 4 : lod >= 2 ? 5 : 6, Math.round(n * clamp(0.7 + cl.r / 6, 0.75, 1.25) * (cl.side && lod >= 1 ? 0.35 : 1)));
+    const count = cl.few ?? Math.max(per < 1 ? 4 : lod >= 2 ? 5 : 6, Math.round(n * clamp(0.7 + cl.r / 6, 0.75, 1.25) * (cl.side && lod >= 1 ? 0.35 : 1)));
     for (let k = 0; k < count; k++) {
       const t = (k + 0.5) / count, y = 1 - 2 * t, rr = Math.sqrt(Math.max(0, 1 - y * y)), a = k * 2.39996 + ci * 1.3;
       const shell = k % 5 === 0 ? lerp(0.15, 0.4, rng()) : lerp(0.55, 0.82, rng());
@@ -204,7 +204,8 @@ export function buildTufts(plan, { lod = 0, shade, kind = 'leaf', atlas, per = 1
     }
   });
   // fruit you can see in 3D: a small camera-facing picture of an apple / pear / orange hanging in the crown
-  for (const f of plan.fruit || []) push(f.p, f.n, f.r, [1, 1, 1], f.kind, f.look, 0, 0.75, f.ph);
+  // (far away the painted fruit in the leaf picture is enough: half the 3D fruit in the middle distance, none far)
+  for (const f of (plan.fruit || []).filter((_, i) => lod === 0 || (lod === 1 && i % 2 === 0))) push(f.p, f.n, f.r, [1, 1, 1], f.kind, f.look, 0, 0.75, f.ph);
   if (!idx.length) return null;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

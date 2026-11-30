@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createTerrain } from '../../js/world/terrain.js';
 import { planTowns, boxCorners, toLocal, boxesOverlap, CELL } from '../../js/world/town.js';
 import { createGround } from '../../js/game/ground.js';
+import { TREE_SPECIES } from '../../js/world/scatter.js';
 import { villagerLoop, villagerAt } from '../../js/client/play/villagers.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -129,7 +130,8 @@ test('town trees: big (scatter.js species), crowns clear of every house, trunks 
   assert.ok(P.trees.length >= 6, `${P.trees.length} trees`);
   const G = createGround(T, null, null, P);
   for (const t of P.trees) {
-    assert.ok(t.h >= 10 * 1.8, `${t.art} only ${t.h} m tall`);
+    // grown trees are big (lessons rule 74); fruit and blossom trees are the marked small class (Tree Kit round 3)
+    assert.ok(t.h >= (TREE_SPECIES[t.art]?.small ? 6 : 10 * 1.8), `${t.art} only ${t.h} m tall`);
     for (const h of P.houses) assert.ok(!inBox(houseBox(h), t.x, t.z, t.crown), `${t.art} at ${t.x},${t.z}: crown through ${h.id}`);
     for (const rd of T.roads) if (rd.pts.some(p => Math.hypot(p.x - t.x, p.z - t.z) < 80)) assert.ok(roadDist(rd, t.x, t.z) > rd.width / 2 + t.r, `${t.art} trunk on ${rd.id}`);
     assert.ok(G.solidsNear(t.x, t.z, 1).some(s => Math.hypot(s.x - t.x, s.z - t.z) < 0.01), 'the trunk is solid');

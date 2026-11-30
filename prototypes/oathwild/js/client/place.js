@@ -24,7 +24,7 @@ function partsOf(W) {
   // a dungeon has no outdoor scatter (trees, bushes, understory): its pieces come from its own plan
   const scattered = W.dungeon ? { trees: [], decor: [], report: { orphans: [] } } : worldScene(W);
   scattered.trees.push(...(W.town?.trees || []));
-  scattered.understory = W.dungeon ? [] : understory(W.terrain, W.data.placements, scattered.trees);
+  scattered.understory = W.dungeon ? [] : [...understory(W.terrain, W.data.placements, scattered.trees), ...(W.town?.shrubs || [])];   // + the towns' yard bushes (Tree Kit round 3)
   const ground = W.makeGround ? W.makeGround(scattered) : createGround(W.terrain, W.data.placements, scattered, W.town);
   return { W, scattered, ground };
 }

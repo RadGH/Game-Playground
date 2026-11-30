@@ -5,6 +5,24 @@
 **Next:** the owner plays Ashfield and the Catacombs (feel of travel, the fog, the open graves, the big halls, the indoor camera); the next regions from the plan (`docs/BRAINSTORM-2026-11-27-regions.md` §5: Saltmere Fen 6-9, Greystone Quarry 7-10, Goblin Warrens 5-8, Lantern Abbey 9-12, Bandit Hills 4-7, Dragonback Cliffs 11-14 — the last two need the level cap raised past 10); the unused Model Library models (goblin warrior / shaman / shieldbearer, bandit archer, lizardfolk) wait for the Goblin Warrens, Bandit Hills and Saltmere Fen; camera tuning, the parked swing trails, real-phone frame rate.
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
 
+## Trees and foliage (Tree Kit round 3, 2026-11-30 — owner: "Add the new tree system to oathwild and redecorate. Add more trees than before to the main village and arena and other zones … a grass/foliage density option")
+
+The trees are the Tree Kit's (`treekit/`, its README "Round 3"): own leaves per species, forked crowns, pointed
+conifers, the whole tree swaying, snow, falling leaves. In the game:
+
+| What | Where |
+|---|---|
+| 23 new tree kinds + 13 understory kinds (maple, beech, silver birch, aspen, poplar, gnarled oak, autumn maple, blossom, fir, larch, cedar, dead snag, swamp cypress, yew, apple / pear / cherry / plum, yard fruit trees, small blossom, elder oak; rose, lilac, hydrangea, elderflower, holly, boxwood, heather, gorse, rhododendron, juniper, berry bush, fern clump, birch sapling) — sizes and MEASURED colliders | `treekit/data/species.json` "oathwild" |
+| Each region its own mix; Ashfield's trees (it had none outside marsh and shore); woods ~33 % denser (`TREE_STEP` 11 → 9.5 m: the Vale 1,828 → 2,430 trees, the Arena valley 459 → 646); landmark trees named by the map (`"tree": "elder-oak"` on the Hartwood: 58 m) | `js/world/scatter.js`, `data/map.json` places |
+| Town trees: more (Larkford 25), more kinds (blossom, fruit, maple, beech), small trees on the squares, a fruit tree in back yards whose crown clears the house, flowering bushes in yard corners (`P.shrubs`, drawn with the understory) | `js/world/town.js` 4b-4c |
+| Meadow bushes of several kinds (by spot); leaf litter under some broadleaf trees; leaves falling from the trees near you (one draw call) | `js/client/render/world.js`, `render/trees.js` |
+| Snow settles on the trees while it snows (the weather's snow → `wind.setFromWeather({ snow })`) | `js/client/render/weather.js` |
+| **Settings → Graphics → Grass and foliage**: Sparse 0.5 · Normal 1 · Dense 1.3 · Lush 1.6 — grass density and reach, bushes and saplings, leaf litter, falling leaves; the world redraws in place | `js/client/ui/win-settings.js` `FOLIAGE`, `screens/play.js` 'foliage' |
+
+**Small trees** (fruit, blossom, yew, yard trees — `small: true` in the kit's oathwild block) are the one exception to
+lessons rule 74's 18 m: at least 6 m tall, lowest leaves above head height (the near-camera fade does the rest);
+`tests/world/town.test.mjs` and `textured.test.mjs` hold both classes.
+
 ## Classes: ranked passives and synergies (2026-11-29 — owner: "add synergies and passives to the class system, and passive points, like Diablo 2's skill tree. I have so many points remaining but it isn't worth spending them")
 
 Calls: `docs/BRAINSTORM-2026-11-29-depth.md` row D8. A live level-6 hero had 9 class points left with only trainings and +25% masteries to buy.

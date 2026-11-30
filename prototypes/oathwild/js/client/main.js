@@ -55,7 +55,7 @@ function autoQuality() {
   if (/nvidia|geforce|rtx|gtx|radeon rx|radeon pro|apple m[1-9]/i.test(gpu) && cores >= 6) return 'high';
   return 'medium';
 }
-const DEFAULTS = { quality: autoQuality(), qualityAuto: true, volume: 0.8, sfxOn: true, sens: 1, invertY: false, quickCast: false, names: true, numbers: true, shake: true, fov: 62, cameraDist: 4.6, hand: 'right' };
+const DEFAULTS = { quality: autoQuality(), qualityAuto: true, foliage: 'normal', volume: 0.8, sfxOn: true, sens: 1, invertY: false, quickCast: false, names: true, numbers: true, shake: true, fov: 62, cameraDist: 4.6, hand: 'right' };
 const URL_QUALITY = new URLSearchParams(location.search).get('quality');   // ?quality=low|medium|high: this visit only (tests, comparisons)
 const loadSettings = () => {
   let s = {}; try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { s = {}; }
@@ -150,7 +150,7 @@ async function boot() {
   await new Promise(r => setTimeout(r, 0));
   app.scattered = worldScene(app.W);                       // trees + decor with the map editor's layer (js/world/edits.js)
   app.scattered.trees.push(...(app.W.town?.trees || []));                  // the towns' own big trees are drawn with the rest
-  app.scattered.understory = understory(app.W.terrain, app.W.data.placements, app.scattered.trees);   // drawing only (no colliders)
+  app.scattered.understory = [...understory(app.W.terrain, app.W.data.placements, app.scattered.trees), ...(app.W.town?.shrubs || [])];   // + the towns' yard bushes (Tree Kit round 3)   // drawing only (no colliders)
   app.ground = createGround(app.W.terrain, app.W.data.placements, app.scattered, app.W.town);
   progress(0.85, 'Lighting the shrines…');
   try { app.tuning = await loadTuning(new URL('../../data/tuning.json', import.meta.url), { game: 'oathwild' }); tunePanel({ game: 'oathwild', tuning: app.tuning });

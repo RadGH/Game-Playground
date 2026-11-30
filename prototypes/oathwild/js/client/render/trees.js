@@ -11,7 +11,7 @@
 // every tree bends in the ONE wind (./wind.js) on the graphics card — trunks from the base, branches, leaf flutter.
 import * as THREE from 'three';
 // the Tree Kit's one door (treekit/js/kit.js — the same one any other game uses)
-import { buildStoryTree, tuftAtlas, treeMaterials, treeTint, createFallingLeaves } from '../../../../../treekit/js/kit.js';
+import { buildStoryTree, tuftAtlas, treeMaterials, treeTint, createFallingLeaves, makeLeafPiles } from '../../../../../treekit/js/kit.js';
 import { STORY_TREES } from './story-trees-data.js';
 import { TREE_SPECIES, UNDERSTORY_SPECIES } from '../../world/scatter.js';
 import { wind } from './wind.js';
@@ -23,7 +23,7 @@ const LOOKS_BY_Q = { low: 1, medium: 2, high: 2 };
 // shrub kinds differ only in size and tint: below High they share one group (draw calls on phones; environment round)
 const SHRUB_AS = { shrub_tall: 'shrub', shrub_dry: 'shrub', shrub_berry: 'shrub' };
 // trees are grouped in `cell`-metre blocks (bigger than the world's tiles: fewer, larger draws — a phone pays per draw)
-export async function createTrees({ trees = [], tileGroup, cell = 128, quality = 'medium', root = null }) {
+export async function createTrees({ trees = [], tileGroup, cell = 128, quality = 'medium', root = null, foliage = 1 }) {
   const cheap = quality === 'low', LOOKS = LOOKS_BY_Q[quality] ?? 2;
   const lod = quality === 'high' ? 0 : quality === 'medium' ? 1 : 2;   // story-trees: 0 near-detail, 2 two cards a clump
   const mats = await treeMaterials({ cheap, wind });
@@ -47,7 +47,7 @@ export async function createTrees({ trees = [], tileGroup, cell = 128, quality =
   let meshes = 0, triangles = 0, count = 0;
   for (const [k, items] of groups) {
     const [tile, species, look, shadow] = k.split('|');
-    const shrub = species.startsWith('shrub');
+    const shrub = species.startsWith('shrub') || STORY_TREES[species]?.form === 'bush';   // a bush's stems never show
     const g = geoFor(species, Number(look));
     const native = g.scaleHeight || g.height || STORY_TREES[species].h;
     const bark = shrub ? null : new THREE.InstancedMesh(g.bark, mats.barkFor(g.barkPicture), items.length);   // a shrub's stub never shows; each species its own bark (Tree Kit bark.picture)
@@ -75,7 +75,20 @@ export async function createTrees({ trees = [], tileGroup, cell = 128, quality =
   }
   // leaves drifting down from the broadleaf trees near the player (Tree Kit round 3: one draw call, worked out on the
   // graphics card from the wind's clock; the trees they fall from are re-picked every few seconds as you move). Off on Low.
-  const LEAVES_N = { low: 0, medium: 160, high: 260 }[quality] ?? 160;
+  // leaf litter: a carpet of fallen leaves round the foot of some broadleaf trees (walk-through, instanced; Medium and up)
+  let litter = null;
+  if (quality !== 'low' && root) {
+    const spots = [];
+    for (const t of trees) {
+      const sp = SPECIES[t.art], st = sp && STORY_TREES[sp.story];
+      if (!st || ['tiers', 'crown', 'snag', 'palm', 'fern', 'bush'].includes(st.form) || sp.story.startsWith('shrub') || (t.h || sp.h) < 8) continue;
+      const hsh = Math.abs(Math.sin(t.x * 3.17 + t.z * 7.93) * 9301.17) % 1;
+      if (hsh > 0.35 * Math.min(1.5, foliage)) continue;
+      spots.push({ x: t.x + (hsh - 0.17) * 3, z: t.z + (hsh - 0.2) * 3, y: t.y + 0.02, r: Math.min(5, (sp.crown || 6) * 0.45), flat: true, rot: hsh * 40 });
+    }
+    if (spots.length) { litter = await makeLeafPiles(spots, { season: 'autumn', quality, wind }); root.add(litter.group); }
+  }
+  const LEAVES_N = Math.round(({ low: 0, medium: 160, high: 260 }[quality] ?? 160) * Math.min(1.6, foliage));
   const leafy = LEAVES_N && root ? trees.filter(t => { const sp = SPECIES[t.art], st = sp && STORY_TREES[sp.story]; return st && !['tiers', 'crown', 'snag', 'palm', 'fern'].includes(st.form) && !sp.story.startsWith('shrub') && (t.h || sp.h) > 8; }) : [];
   const fall = leafy.length ? createFallingLeaves({ wind, sources: [], count: LEAVES_N, season: 'summer' }) : null;
   if (fall) root.add(fall.mesh);
@@ -88,6 +101,6 @@ export async function createTrees({ trees = [], tileGroup, cell = 128, quality =
       const near = leafy.filter(t => Math.abs(t.x - at.x) < 55 && Math.abs(t.z - at.z) < 55).slice(0, 40);
       fall.setSources(near.map(t => { const sp = SPECIES[t.art], h = t.h || sp.h; return { x: t.x, z: t.z, y0: t.y + h * 0.45, y1: t.y + h * 0.85, r: (sp.crown || h * 0.35) * 0.8, ground: t.y }; }));
     },
-    stats: { trees: count, meshes, triangles: Math.round(triangles), fallingLeaves: LEAVES_N },
+    stats: { trees: count, meshes, triangles: Math.round(triangles), fallingLeaves: LEAVES_N, litter: litter?.stats.piles || 0 },
   };
 }

@@ -38,7 +38,7 @@ test('every generated tree has a stable id from where it stands; the same world 
 });
 
 test('tree add / remove / move / area brushes change the trees AND the colliders the same way', async () => {
-  const victim = base.trees.find(t => Math.abs(t.x) > 100 && !/giant|ancient/.test(t.art));
+  const victim = base.trees.find(t => Math.abs(t.x) > 100 && !t.landmark && !/giant|ancient|elder/.test(t.art));   // (not the Hartwood's landmark elder oak, which the area brush below clears)
   const st = apply([
     { op: 'tree.remove', id: victim.id },
     { op: 'tree.add', art: 'birch', at: open, scale: 1.1 },

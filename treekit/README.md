@@ -334,6 +334,17 @@ like made of jello … Spruce … 17k triangles … why so dense"*; then *"there
   3.4 → 3.08 m); snow from the weather settles on its trees; leaves drift down from the trees near the player (Medium 160,
   High 260, off on Low; one draw call).
 
+## Round 3b (2026-11-30, owner on his phone)
+
+- *"Willow has some grids of tiny leaves"*: with tufts, a willow's curtain is chains of tall leaf tufts hanging from the
+  crown's rim (`strandClumps`), not flat strand cards (which read as ladders side-on).
+- *"Baobab trunk is not connected to the top evenly"*: forks now leave from the trunk's SIDE at the very top (t 0.9-1),
+  at least 62 % as thick as the trunk can share; the baobab is a proper bottle (top radius 1.3 → 0.85).
+- *"Gnarled oak … sapling has a few branches with extreme angles"*: every fork and side limb rises at least ~30°;
+  saplings have no low skirt limbs.
+- Oathwild got the new trees as game kinds (Oathwild README "Trees and foliage"): a `small` flag marks fruit, blossom,
+  yew and yard trees (the exception to the 18 m rule), `gameKinds()` passes it on.
+
 ## History
 
 - **2026-11-26** — round 1: Oathwild's trees moved here as parts (world-tools 4c / 4d / 4e): the builder, tufts,

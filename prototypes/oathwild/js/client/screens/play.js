@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { createAmbient } from '../render/ambient.js';
 import { dungeonAmbient } from '../render/dungeon-draw.js';
 import { createView } from '../render/view.js';
-import { makeWorldView } from '../live-edits.js';
+import { makeWorldView, dropWorldView } from '../live-edits.js';
 import { createZones } from '../render/zones.js';
 import { createWeatherView } from '../render/weather.js';
 import { createLook } from '../render/look.js';
@@ -368,6 +368,8 @@ export async function show(app, { enter = null } = {}) {
   // the first snapshots arrived while the world was being built: replay their units (not their old events)
   for (const m of early) onSnap({ ...m, ev: [] });
   offs.push(app.on('s', onSnap));
+  // the Foliage setting changed: redraw the world in place with the new density (as a map edit does; not in a dungeon)
+  offs.push(app.on('foliage', () => { if (!app.view || !app.worldView || app.W.dungeon) return; const old = app.worldView; app.worldView = makeWorldView(app); dropWorldView(app, old); }));
   offs.push(app.on('win', m => {
     if (m.kind === 'close') { findWin(m.which === 'shop' ? 'shop' : 'talk')?.close(); return; }   // which: 'shop' = walked away from the shop (#175)
     if (m.kind === 'loot') app.lastLoot = m;

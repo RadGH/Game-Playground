@@ -1,6 +1,22 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-trees",
+   "date": "2026-11-30",
+   "title": "New trees everywhere, and a Grass and foliage setting",
+   "items": [
+    "Every kind of tree now has its own leaves: oak leaves are lobed, birch leaves toothed, maples star-shaped, and pines, firs and spruces each have their own needles.",
+    "Oaks and other broadleaf trees split into thick limbs with separate masses of leaves, and old oaks have big roots. Firs and spruces end in a proper point.",
+    "More trees in the woods (about a third more), and more kinds: maple, beech, aspen, silver birch, gnarled oak, fir, larch and cedar. Ashfield finally has its own trees, with yews and grey old oaks round the graveyard.",
+    "Look for the elder oak at the heart of the Hartwood: a tree almost 60 m tall that stands over the whole wood.",
+    "Larkford and the other villages have more trees, blossom trees by the squares, apple, pear and plum trees in back yards, and roses, lilacs and hydrangeas by the fences.",
+    "Flowering and berry bushes, ferns, holly, heather and gorse grow through the countryside.",
+    "Trees now sway from the trunk in the wind instead of just their leaves wobbling. Leaves drift down from the trees around you, and old leaves carpet the ground under them.",
+    "Snow settles on the trees while it snows and melts away after.",
+    "New in Settings, Graphics: Grass and foliage (Sparse, Normal, Dense, Lush) sets how thick the grass, bushes and fallen leaves are."
+   ]
+  },
+  {
    "id": "2026-11-29-classes",
    "date": "2026-11-29",
    "title": "Class points that are worth spending",

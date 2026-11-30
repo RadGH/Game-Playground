@@ -198,7 +198,7 @@ export function rowOf(sp) {
 export function gameKinds(game = 'oathwild') {
   const G = DATA[game];
   if (!G) throw new Error(`treekit: no "${game}" block in species.json`);
-  const map = rows => Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, Object.freeze({ story: r.tree, h: r.height, ...(r.trunk != null ? { trunk: r.trunk } : {}), ...(r.crown != null ? { crown: r.crown } : {}), ...(r.giant ? { giant: true } : {}), ...(r.shadow != null ? { shadow: r.shadow } : {}) })]));
+  const map = rows => Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, Object.freeze({ story: r.tree, h: r.height, ...(r.trunk != null ? { trunk: r.trunk } : {}), ...(r.crown != null ? { crown: r.crown } : {}), ...(r.giant ? { giant: true } : {}), ...(r.small ? { small: true } : {}), ...(r.shadow != null ? { shadow: r.shadow } : {}) })]));
   return { trees: Object.freeze(map(G.trees)), understory: Object.freeze(map(G.understory || {})) };
 }
 

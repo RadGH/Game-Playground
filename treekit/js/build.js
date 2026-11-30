@@ -164,18 +164,20 @@ function forkedCrown(plan, S, R, cy, seed) {
   const a0 = rr() * TAU;
   for (let k = 0; k < n; k++) {
     const a = a0 + (k / n) * TAU + rand(rr, -0.35, 0.35);
-    const t0 = rand(rr, 0.8, 0.97), from = trunkPointAt(T, t0);
-    const reach = R * rand(rr, 0.6, 0.8) * (n <= 2 ? 0.8 : 1), y = cy + R * S.squash * rand(rr, -0.25, 0.2);
+    // each fork leaves from the trunk's SIDE (not its axis), as thick as the trunk can share out, and rises at least
+    // ~30° (owner 2026-11-30: a baobab's limbs looked stuck on top; a sapling's forks bent out near-flat)
+    const t0 = rand(rr, 0.9, 1), from = trunkPointAt(T, t0).add(az(a).multiplyScalar(trunkR(T, t0) * 0.45));
+    const reach = R * rand(rr, 0.6, 0.8) * (n <= 2 ? 0.8 : 1), y = Math.max(cy + R * S.squash * rand(rr, -0.25, 0.2), from.y + reach * 0.55);
     const end = az(a).multiplyScalar(reach).setY(y);
     const mid = from.clone().lerp(end, 0.45).add(V(0, (end.y - from.y) * (0.2 + S.branchRise) + R * 0.05, 0));
-    const r0 = trunkR(T, t0) * clamp(1.35 / Math.sqrt(n), 0.55, 0.85), r1 = r0 * 0.42;
+    const r0 = trunkR(T, t0) * clamp(1.6 / Math.sqrt(n), 0.62, 0.85), r1 = r0 * 0.42;
     limbs.push({ pts: [from, mid, end], r0, r1, fork: true });
     out.push({ c: end.clone().add(V(0, R * 0.08, 0)), r: R * rand(rr, 0.36, 0.44) * S.clumpK, limb: limbs.length - 1 });
     // one or two side masses off each main limb: a short thin limb from the limb's middle, outward and up
     const sides = rr() < 0.55 ? 2 : 1;
     for (let j = 0; j < sides; j++) {
       const b = a + (j ? 1 : -1) * rand(rr, 0.45, 0.85), at = mid.clone().lerp(end, rand(rr, 0.35, 0.6));
-      const c = at.clone().add(az(b).multiplyScalar(R * rand(rr, 0.28, 0.4))).add(V(0, R * S.squash * rand(rr, -0.05, 0.22), 0));
+      const out2 = R * rand(rr, 0.28, 0.4), c = at.clone().add(az(b).multiplyScalar(out2)).add(V(0, Math.max(R * S.squash * rand(rr, -0.05, 0.22), out2 * 0.5), 0));
       limbs.push({ pts: [at, at.clone().lerp(c, 0.5).add(V(0, R * 0.06, 0)), c], r0: r1 * 0.9, r1: r1 * 0.35 });
       out.push({ c, r: R * rand(rr, 0.26, 0.33) * S.clumpK, limb: limbs.length - 1, side: true });
     }
@@ -683,6 +685,22 @@ function drawAccents(leaf, plan, L, cards) {
   }
 }
 
+/**
+ * A willow's curtain as TUFT chains (round 3, owner: "Willow has some grids of tiny leaves on it" — the flat strand cards
+ * read as ladders from the side): each strand is a few tall, overlapping leaf tufts hanging from the crown's rim, so it
+ * reads as a soft curtain from every side. Fewer strands far away.
+ */
+function strandClumps(plan, lod) {
+  const n = Math.min(plan.strands.length, [14, 9, 6][lod]), step = plan.strands.length / Math.max(1, n), out = [];
+  for (let k = 0; k < n; k++) {
+    const s = plan.strands[Math.floor(k * step)], out1 = az(s.a);
+    for (const t of [0.22, 0.55, 0.86]) {
+      out.push({ c: s.top.clone().add(V(0, -s.len * t, 0)).addScaledVector(out1, s.w * 0.25 * t), r: s.w * 0.62 * (1 - 0.3 * t), flat: 1.7, few: [4, 3, 2][lod], ph: s.ph, tk: [1, 1, 1] });
+    }
+  }
+  return out;
+}
+
 function drawStrands(leaf, plan, L, lod, cards, look) {
   if (!plan.strands.length) return;
   const S = plan.S, shade = canopyShade(S, plan.canopy, S.leaf), cell = cards ? cards.cell('strand', look) : cellRect(0, 2);
@@ -884,12 +902,12 @@ export function buildStoryTree(name, opts = {}) {
     drawRoots(bark, plan, L);
     if (bare && plan.trunk) drawTwigs(bark, plan, L, lod);
     const tuftOpts = { lod, atlas: opts.tufts, kind: plan.S.tuftKind || (plan.S.leafRow === 1 ? 'needle' : 'leaf'), per: plan.S.tuftCount, size: plan.S.tuftSize, shade: canopyShade(plan.S, plan.canopy || { c: V(0, plan.h * 0.6, 0), R: 4, H: 4 }, plan.S.leaf), leafiness: leafy };
-    if (plan.clumps.length && opts.tufts) { if (leafy > 0 || plan.fruit.length) tufts = buildTufts(leafy > 0 ? plan : { ...plan, clumps: [] }, tuftOpts); }
+    if (plan.clumps.length && opts.tufts) { if (leafy > 0 || plan.fruit.length) tufts = buildTufts(leafy > 0 ? (plan.strands.length ? { ...plan, clumps: [...plan.clumps, ...strandClumps(plan, lod)] } : plan) : { ...plan, clumps: [] }, tuftOpts); }
     else if (plan.clumps.length && leafy > 0) drawClumps(leaf, plan, L, lod);
     if (plan.tiers.length && opts.tufts && !tufts && leafy > 0) {
       tufts = buildTufts({ seed: plan.seed, clumps: tierClumps(plan, lod), S: plan.S }, { ...tuftOpts, per: (plan.form === 'crown' ? 0.85 : 0.42) * plan.S.tuftCount });
     }
-    if (leafy > 0) drawStrands(leaf, plan, L, lod, cards, season === 'autumn' ? 2 : 0);
+    if (leafy > 0 && !opts.tufts) drawStrands(leaf, plan, L, lod, cards, season === 'autumn' ? 2 : 0);   // with tufts: strandClumps
     if (plan.tiers.length && leafy > 0) drawTiers(leaf, plan, L, lod, { cones: !!opts.tufts });
     if (plan.fronds.length) drawFronds(leaf, plan, L, lod, cards, Math.max(leafy, 0.25));
     if (leafy > 0) drawAccents(leaf, plan, L, cards);

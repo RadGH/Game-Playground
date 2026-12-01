@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "fa-otter-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/fa-otter-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a11c/vAN3dqpYz7hPrO_kBfnjh_fa-otter-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "fa-otter: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+ "tag": "faunakit-set",
+ "request_id": "01a22fd5-7b93-7272-b711-229eebdf024b",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fd5-7b93-7272-b711-229eebdf024b/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fd5-7b93-7272-b711-229eebdf024b",
+ "submitted": "2026-12-01T04:20:49.792Z",
+ "logged": true
+}

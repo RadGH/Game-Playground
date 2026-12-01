@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "fa-ram-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/fa-ram-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a0ef/I0g1k-bXQvJ1sGc-bmqYN_fa-ram-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "fa-ram: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+ "tag": "faunakit-set",
+ "request_id": "01a22fce-846a-7230-b036-e8f790bbe397",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fce-846a-7230-b036-e8f790bbe397/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fce-846a-7230-b036-e8f790bbe397",
+ "submitted": "2026-12-01T04:13:13.310Z",
+ "logged": true
+}

@@ -23,7 +23,7 @@ test('every animal named in a biome exists, with a valid level', () => {
 
 test('every animal lives somewhere and says where its model comes from', () => {
   const used = new Set(Object.values(FAUNA.biomes).flatMap(r => Object.keys(r)));
-  const farmOnly = ['cow', 'bull', 'raccoon'];   // farm / village animals: placed by towns, not by biome
+  const farmOnly = ['cow', 'bull', 'raccoon', 'dog', 'cat'];   // farm / village animals: placed by towns, not by biome
   for (const [id, k] of Object.entries(FAUNA.kinds)) {
     assert.ok(used.has(id) || farmOnly.includes(id), `${id} lives nowhere`);
     assert.ok(['procedural', 'fal', 'quaternius', 'needs-paid'].includes(k.source.kind), `${id}: source`);
@@ -47,4 +47,16 @@ test('faunaFor: most common first, night animals only at night', () => {
   assert.ok(night.includes('owl') && night.includes('bat') && !night.includes('songbird'));
   const all = faunaFor('meadow');
   for (let i = 1; i < all.length; i++) assert.ok(all[i - 1].mult >= all[i].mult);
+});
+
+test('tracking: every animal says its role and which set it uses today and long term, and the models exist', async () => {
+  const { readFileSync } = await import('node:fs');
+  const R = JSON.parse(readFileSync(new URL('../data/rigs.json', import.meta.url), 'utf8'));
+  for (const [id, k] of Object.entries(FAUNA.kinds)) {
+    assert.ok(['scenery', 'farm', 'monster', 'mount'].includes(k.role), `${id}: role`);
+    assert.ok(k.set && ['fal', 'cc0', 'procedural', 'none'].includes(k.set.today) && ['fal', 'cc0', 'procedural'].includes(k.set.longTerm), `${id}: set`);
+    for (const m of [...k.set.fal, ...k.set.cc0]) assert.ok(R.models[m.model], `${id}: ${m.model} is not in rigs.json`);
+    if (k.set.today === 'fal') assert.ok(k.set.fal.length, `${id}: today fal with no fal model`);
+    if (k.set.fal.some(m => m.role !== 'monster') && k.set.today !== 'procedural') assert.equal(k.set.today, 'fal', `${id}: has a regular fal model but does not use it (fal is the default)`);
+  }
 });

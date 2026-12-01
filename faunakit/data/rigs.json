@@ -136,7 +136,8 @@
    },
    "licence": "ours (code)",
    "cost": 0,
-   "source": "faunakit/js/camel.js"
+   "source": "faunakit/js/camel.js",
+   "role": "scenery"
   },
   "camel_fal": {
    "label": "fal.ai camel, saddled (Tripo P1 + our free rig)",
@@ -150,7 +151,9 @@
    },
    "licence": "ours (paid, fal.ai Tripo P1)",
    "cost": 0.5,
-   "source": "avatar-3d/fal (camel-tripo, 2026-11-30)"
+   "source": "avatar-3d/fal (camel-tripo, 2026-11-30)",
+   "role": "mount",
+   "dress": "saddled"
   },
   "camel_fal_plain": {
    "label": "fal.ai camel, plain (same drawing, saddle removed)",
@@ -164,7 +167,9 @@
    },
    "licence": "ours (paid, fal.ai FLUX Kontext edit + Tripo P1)",
    "cost": 0.54,
-   "source": "avatar-3d/fal (camel-plain-edit + camel-plain-tripo, 2026-11-30)"
+   "source": "avatar-3d/fal (camel-plain-edit + camel-plain-tripo, 2026-11-30)",
+   "role": "scenery",
+   "dress": "plain"
   },
   "camel_cc0": {
    "label": "Free CC0 camel (OpenGameArt base mesh, rigged here)",
@@ -179,54 +184,11 @@
    "paint": "camel",
    "licence": "CC0 1.0 (noway, OpenGameArt 2013)",
    "cost": 0,
-   "source": "https://opengameart.org/content/camel-basemesh"
-  },
-  "wolf_fal": {
-   "label": "fal.ai dire wolf",
-   "kind": "wolf",
-   "file": "avatar-3d/fal/models/final/wolf.glb",
-   "rig": "quad_rig",
-   "height": 1.1,
-   "hip": 0.75,
-   "style": {},
-   "licence": "ours (paid)",
-   "cost": 0.5
-  },
-  "bear_fal": {
-   "label": "fal.ai brown bear",
-   "kind": "bear",
-   "file": "avatar-3d/fal/models/final/brown-bear.glb",
-   "rig": "quad_rig",
-   "height": 1.35,
-   "hip": 0.9,
-   "style": {},
-   "licence": "ours (paid)",
-   "cost": 0.5
-  },
-  "boar_fal": {
-   "label": "fal.ai bristleback boar",
-   "kind": "boar",
-   "file": "avatar-3d/fal/models/final/bristleback.glb",
-   "rig": "quad_rig",
-   "height": 0.95,
-   "hip": 0.6,
-   "style": {},
-   "licence": "ours (paid)",
-   "cost": 0.5
-  },
-  "lion_fal": {
-   "label": "fal.ai mountain lion",
-   "kind": "mountain_lion",
-   "file": "avatar-3d/fal/models/final/mountain-lion.glb",
-   "rig": "quad_rig",
-   "height": 0.85,
-   "hip": 0.6,
-   "style": {},
-   "licence": "ours (paid)",
-   "cost": 0.5
+   "source": "https://opengameart.org/content/camel-basemesh",
+   "role": "scenery"
   },
   "horse_fal": {
-   "label": "fal.ai riding horse",
+   "label": "fal.ai riding horse, saddled",
    "kind": "horse",
    "file": "avatar-3d/fal/models/final/riding-horse.glb",
    "rig": "quad_rig",
@@ -234,7 +196,22 @@
    "hip": 1.15,
    "style": {},
    "licence": "ours (paid)",
-   "cost": 0.5
+   "cost": 0.5,
+   "role": "mount",
+   "dress": "saddled"
+  },
+  "horse_fal_plain": {
+   "label": "fal.ai horse, plain (the riding horse with its tack edited out)",
+   "kind": "horse",
+   "file": "avatar-3d/fal/models/final/riding-horse-plain.glb",
+   "rig": "quad_rig",
+   "height": 1.75,
+   "hip": 1.15,
+   "style": {},
+   "licence": "ours (paid, fal.ai FLUX Kontext edit + Tripo P1)",
+   "cost": 0.54,
+   "role": "farm",
+   "dress": "plain"
   },
   "stag_quaternius": {
    "label": "Stag (free CC0, Quaternius — what Oathwild uses), smoothed and painted here",
@@ -246,7 +223,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "scenery"
   },
   "fox_cc0": {
    "label": "Fox (free CC0, Quaternius, smoothed and painted here)",
@@ -258,7 +236,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "scenery"
   },
   "doe_cc0": {
    "label": "Doe (free CC0, Quaternius)",
@@ -270,7 +249,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "scenery"
   },
   "horse_cc0": {
    "label": "Wild horse (free CC0, Quaternius)",
@@ -282,7 +262,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "scenery"
   },
   "donkey_cc0": {
    "label": "Donkey (free CC0, Quaternius)",
@@ -294,7 +275,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "farm"
   },
   "alpaca_cc0": {
    "label": "Alpaca (free CC0, Quaternius)",
@@ -306,7 +288,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "farm"
   },
   "cow_cc0": {
    "label": "Cow (free CC0, Quaternius)",
@@ -318,7 +301,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "farm"
   },
   "bull_cc0": {
    "label": "Bull (free CC0, Quaternius)",
@@ -330,7 +314,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "farm"
   },
   "pig_cc0": {
    "label": "Pig (free CC0, Quaternius farm)",
@@ -342,7 +327,8 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "farm"
   },
   "sheep_cc0": {
    "label": "Sheep (free CC0, Quaternius farm)",
@@ -354,7 +340,459 @@
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
    "cost": 0,
-   "treat": "cc0"
+   "treat": "cc0",
+   "role": "farm"
+  },
+  "wolf_fal": {
+   "label": "fal.ai dire wolf",
+   "kind": "wolf",
+   "file": "avatar-3d/fal/models/final/wolf.glb",
+   "rig": "quad_rig",
+   "height": 1.1,
+   "hip": 0.75,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5,
+   "role": "monster"
+  },
+  "bear_fal": {
+   "label": "fal.ai brown bear",
+   "kind": "bear",
+   "file": "avatar-3d/fal/models/final/brown-bear.glb",
+   "rig": "quad_rig",
+   "height": 1.35,
+   "hip": 0.9,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5,
+   "role": "monster"
+  },
+  "boar_fal": {
+   "label": "fal.ai bristleback boar",
+   "kind": "boar",
+   "file": "avatar-3d/fal/models/final/bristleback.glb",
+   "rig": "quad_rig",
+   "height": 0.95,
+   "hip": 0.6,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5,
+   "role": "monster"
+  },
+  "lion_fal": {
+   "label": "fal.ai mountain lion",
+   "kind": "mountain_lion",
+   "file": "avatar-3d/fal/models/final/mountain-lion.glb",
+   "rig": "quad_rig",
+   "height": 0.85,
+   "hip": 0.6,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5,
+   "role": "monster"
+  },
+  "fa_cow": {
+   "label": "fal.ai cow",
+   "kind": "cow",
+   "file": "avatar-3d/fal/models/final/fa-cow.glb",
+   "rig": "quad_rig",
+   "height": 1.5,
+   "hip": 0.95,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_bull": {
+   "label": "fal.ai bull",
+   "kind": "bull",
+   "file": "avatar-3d/fal/models/final/fa-bull.glb",
+   "rig": "quad_rig",
+   "height": 1.65,
+   "hip": 1.05,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_ox": {
+   "label": "fal.ai ox",
+   "kind": "bull",
+   "file": "avatar-3d/fal/models/final/fa-ox.glb",
+   "rig": "quad_rig",
+   "height": 1.75,
+   "hip": 1.1,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_pig": {
+   "label": "fal.ai pig",
+   "kind": "pig",
+   "file": "avatar-3d/fal/models/final/fa-pig.glb",
+   "rig": "quad_rig",
+   "height": 0.85,
+   "hip": 0.5,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_sheep": {
+   "label": "fal.ai sheep",
+   "kind": "sheep",
+   "file": "avatar-3d/fal/models/final/fa-sheep.glb",
+   "rig": "quad_rig",
+   "height": 1,
+   "hip": 0.6,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_ram": {
+   "label": "fal.ai ram",
+   "kind": "sheep",
+   "file": "avatar-3d/fal/models/final/fa-ram.glb",
+   "rig": "quad_rig",
+   "height": 1.05,
+   "hip": 0.62,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_goat": {
+   "label": "fal.ai goat",
+   "kind": "goat",
+   "file": "avatar-3d/fal/models/final/fa-goat.glb",
+   "rig": "quad_rig",
+   "height": 1,
+   "hip": 0.62,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_donkey": {
+   "label": "fal.ai donkey",
+   "kind": "donkey",
+   "file": "avatar-3d/fal/models/final/fa-donkey.glb",
+   "rig": "quad_rig",
+   "height": 1.35,
+   "hip": 0.85,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_pony": {
+   "label": "fal.ai pony",
+   "kind": "horse",
+   "file": "avatar-3d/fal/models/final/fa-pony.glb",
+   "rig": "quad_rig",
+   "height": 1.3,
+   "hip": 0.8,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_dog": {
+   "label": "fal.ai village dog",
+   "kind": "dog",
+   "file": "avatar-3d/fal/models/final/fa-dog.glb",
+   "rig": "quad_rig",
+   "height": 0.75,
+   "hip": 0.45,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_cat": {
+   "label": "fal.ai village cat",
+   "kind": "cat",
+   "file": "avatar-3d/fal/models/final/fa-cat.glb",
+   "rig": "quad_rig",
+   "height": 0.42,
+   "hip": 0.24,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_stag": {
+   "label": "fal.ai red deer stag",
+   "kind": "deer",
+   "file": "avatar-3d/fal/models/final/fa-stag.glb",
+   "rig": "quad_rig",
+   "height": 2,
+   "hip": 1.05,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_doe": {
+   "label": "fal.ai red deer doe",
+   "kind": "deer",
+   "file": "avatar-3d/fal/models/final/fa-doe.glb",
+   "rig": "quad_rig",
+   "height": 1.45,
+   "hip": 0.9,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_elk": {
+   "label": "fal.ai elk",
+   "kind": "elk",
+   "file": "avatar-3d/fal/models/final/fa-elk.glb",
+   "rig": "quad_rig",
+   "height": 2.6,
+   "hip": 1.35,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_moose": {
+   "label": "fal.ai moose",
+   "kind": "elk",
+   "file": "avatar-3d/fal/models/final/fa-moose.glb",
+   "rig": "quad_rig",
+   "height": 2.7,
+   "hip": 1.5,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_fox": {
+   "label": "fal.ai red fox",
+   "kind": "fox",
+   "file": "avatar-3d/fal/models/final/fa-fox.glb",
+   "rig": "quad_rig",
+   "height": 0.6,
+   "hip": 0.36,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_wolf": {
+   "label": "fal.ai grey wolf",
+   "kind": "wolf",
+   "file": "avatar-3d/fal/models/final/fa-wolf.glb",
+   "rig": "quad_rig",
+   "height": 1.05,
+   "hip": 0.72,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_boar": {
+   "label": "fal.ai wild boar",
+   "kind": "boar",
+   "file": "avatar-3d/fal/models/final/fa-boar.glb",
+   "rig": "quad_rig",
+   "height": 0.95,
+   "hip": 0.6,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_bear": {
+   "label": "fal.ai brown bear",
+   "kind": "bear",
+   "file": "avatar-3d/fal/models/final/fa-bear.glb",
+   "rig": "quad_rig",
+   "height": 1.4,
+   "hip": 0.95,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_antelope": {
+   "label": "fal.ai antelope",
+   "kind": "antelope",
+   "file": "avatar-3d/fal/models/final/fa-antelope.glb",
+   "rig": "quad_rig",
+   "height": 1.3,
+   "hip": 0.75,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_ibex": {
+   "label": "fal.ai ibex",
+   "kind": "ibex",
+   "file": "avatar-3d/fal/models/final/fa-ibex.glb",
+   "rig": "quad_rig",
+   "height": 1.4,
+   "hip": 0.8,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_mountain_goat": {
+   "label": "fal.ai mountain goat",
+   "kind": "goat",
+   "file": "avatar-3d/fal/models/final/fa-mountain-goat.glb",
+   "rig": "quad_rig",
+   "height": 1.3,
+   "hip": 0.8,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_yak": {
+   "label": "fal.ai yak",
+   "kind": "yak",
+   "file": "avatar-3d/fal/models/final/fa-yak.glb",
+   "rig": "quad_rig",
+   "height": 1.9,
+   "hip": 1.1,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_mammoth": {
+   "label": "fal.ai mammoth",
+   "kind": "mammoth",
+   "file": "avatar-3d/fal/models/final/fa-mammoth.glb",
+   "rig": "quad_rig",
+   "height": 3.6,
+   "hip": 2,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_zebra": {
+   "label": "fal.ai zebra",
+   "kind": "zebra",
+   "file": "avatar-3d/fal/models/final/fa-zebra.glb",
+   "rig": "quad_rig",
+   "height": 1.65,
+   "hip": 1.1,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_lion": {
+   "label": "fal.ai lion",
+   "kind": "lion",
+   "file": "avatar-3d/fal/models/final/fa-lion.glb",
+   "rig": "quad_rig",
+   "height": 1.35,
+   "hip": 0.95,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_warthog": {
+   "label": "fal.ai warthog",
+   "kind": "warthog",
+   "file": "avatar-3d/fal/models/final/fa-warthog.glb",
+   "rig": "quad_rig",
+   "height": 0.85,
+   "hip": 0.55,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_badger": {
+   "label": "fal.ai badger",
+   "kind": "badger",
+   "file": "avatar-3d/fal/models/final/fa-badger.glb",
+   "rig": "quad_rig",
+   "height": 0.4,
+   "hip": 0.22,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_raccoon": {
+   "label": "fal.ai raccoon",
+   "kind": "raccoon",
+   "file": "avatar-3d/fal/models/final/fa-raccoon.glb",
+   "rig": "quad_rig",
+   "height": 0.45,
+   "hip": 0.25,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_otter": {
+   "label": "fal.ai otter",
+   "kind": "otter",
+   "file": "avatar-3d/fal/models/final/fa-otter.glb",
+   "rig": "quad_rig",
+   "height": 0.35,
+   "hip": 0.2,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_fey_deer": {
+   "label": "fal.ai fey deer",
+   "kind": "fey_deer",
+   "file": "avatar-3d/fal/models/final/fa-fey-deer.glb",
+   "rig": "quad_rig",
+   "height": 1.8,
+   "hip": 1,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
   }
  }
 }

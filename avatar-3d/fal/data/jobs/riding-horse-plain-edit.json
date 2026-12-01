@@ -1,0 +1,22 @@
+{
+ "endpoint": "fal-ai/flux-pro/kontext",
+ "name": "riding-horse-plain-edit",
+ "price": 0.04,
+ "input": {
+  "image_url": "@ref/riding-horse.png",
+  "prompt": "Remove the saddle, the saddle blanket, the stirrups and their straps, the girth, the bridle and the reins from the horse, so it is a plain natural wild horse with nothing on it. Keep everything else exactly the same: the same horse, the same pose and three-quarter view, the same proportions, legs, head, mane and tail, the same glossy chestnut coat with its white socks and white blaze, the same hand-painted game-art style, the same plain light-grey background. Where the saddle was, show the bare back and barrel with the same chestnut coat.",
+  "output_format": "png"
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a0d2/1CJmaq1G120WV_GRZ2g-8_riding-horse.png",
+  "prompt": "Remove the saddle, the saddle blanket, the stirrups and their straps, the girth, the bridle and the reins from the horse, so it is a plain natural wild horse with nothing on it. Keep everything else exactly the same: the same horse, the same pose and three-quarter view, the same proportions, legs, head, mane and tail, the same glossy chestnut coat with its white socks and white blaze, the same hand-painted game-art style, the same plain light-grey background. Where the saddle was, show the bare back and barrel with the same chestnut coat.",
+  "output_format": "png"
+ },
+ "note": "riding-horse-plain: the saddled reference with the tack removed (FLUX Kontext edit)",
+ "tag": "faunakit-plain",
+ "request_id": "01a22fca-3386-7ee2-8321-830cc7a923f0",
+ "status_url": "https://queue.fal.run/fal-ai/flux-pro/requests/01a22fca-3386-7ee2-8321-830cc7a923f0/status",
+ "response_url": "https://queue.fal.run/fal-ai/flux-pro/requests/01a22fca-3386-7ee2-8321-830cc7a923f0",
+ "submitted": "2026-12-01T04:08:30.456Z",
+ "logged": true
+}

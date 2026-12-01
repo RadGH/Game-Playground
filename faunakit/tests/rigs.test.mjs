@@ -22,8 +22,13 @@ test('every model faces +Z with its legs where their names say', () => {
     const buf = readFileSync(new URL(m.file, ROOT)), j = glbJson(buf), bin = 20 + buf.readUInt32LE(12) + 8;
     const acc = j.accessors[j.meshes[0].primitives[0].attributes.POSITION], bv = j.bufferViews[acc.bufferView], off = bin + (bv.byteOffset || 0) + (acc.byteOffset || 0);
     if (acc.componentType === 5126 && !acc.normalized && m.rig === 'quad_rig') {
-      let top = null; for (let i = 0; i < acc.count; i++) { const y = buf.readFloatLE(off + i * 12 + 4); if (!top || y > top[0]) top = [y, buf.readFloatLE(off + i * 12 + 8)]; }
-      assert.ok(Math.sign(top[1] - f.hips[2]) === 1 || id.startsWith('camel'), `${id}: the mesh's head is at the other end from the head bone`);
+      // the head end of a model carries more detail (eyes, ears, mouth, horns) than the tail end: count the points in
+      // the front and back fifths of its length — the head bone must be at the busier end (caught the dog, otter and
+      // mammoth rigged back to front, 2026-11-30)
+      let z0 = Infinity, z1 = -Infinity; const zs = [];
+      for (let i = 0; i < acc.count; i++) { const z = buf.readFloatLE(off + i * 12 + 8); zs.push(z); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      const L = z1 - z0, front = zs.filter(z => z > z1 - L * 0.2).length, back = zs.filter(z => z < z0 + L * 0.2).length;
+      assert.ok(front > back * 0.9, `${id}: the mesh's busier end (its head) is at the back — rigged back to front (front ${front} points, back ${back})`);
     }
   }
 });

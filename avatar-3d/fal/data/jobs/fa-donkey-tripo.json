@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "fa-donkey-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/fa-donkey-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a0ef/G_fN2dN-1HCKTFQZJX3iM_fa-donkey-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "fa-donkey: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+ "tag": "faunakit-set",
+ "request_id": "01a22fce-8549-7f83-8f8e-4b6517c7a3cb",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fce-8549-7f83-8f8e-4b6517c7a3cb/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fce-8549-7f83-8f8e-4b6517c7a3cb",
+ "submitted": "2026-12-01T04:13:13.539Z",
+ "logged": true
+}

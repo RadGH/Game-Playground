@@ -218,7 +218,8 @@
     "procedural",
     "world",
     "review"
-   ]
+   ],
+   "statusNote": "maintained kit"
   },
   {
    "id": "worldbuild",
@@ -1040,7 +1041,7 @@
     "procedural",
     "mounts"
    ],
-   "deprecated": "Owner 2026-11-30: the Mounts page is deprecated. The mount code under it is part of Chibi 2.6 and Oathwild still uses it, so it stays maintained."
+   "deprecated": "Owner 2026-11-30: deprecated."
   },
   {
    "id": "bannerline",
@@ -1190,7 +1191,7 @@
     "svg",
     "character"
    ],
-   "deprecated": "Owner 2026-11-30: deprecated as a page — 3D characters (Tabard, Chibi 2.6) replaced the paper doll. Its part list (js/parts/chibi2-parts.js) is still used by Chibi 2.6 and Tumblefair, so the folder stays."
+   "deprecated": "Owner 2026-11-30: deprecated. 3D characters (Tabard, Chibi 2.6) replaced the paper doll."
   }
  ]
 }

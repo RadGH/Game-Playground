@@ -27,7 +27,7 @@ import { repairItem, repairPrice, enchant, disenchant, carriedWeight, mountDef }
 import { auraList } from '../js/rules/auras.js';
 import { finishCaster } from '../js/rules/casters.js';
 import { makeRng, hashStr } from '../js/rules/farhold.js';
-import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts } from '../js/world/quests.js';
+import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts, storyStep } from '../js/world/quests.js';
 import { spawnCampFor, spawnZone } from '../js/world/encounters.js';
 import { equip, unequip, buyPrice, sellPrice, shopStock } from '../js/game/gear.js';
 import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons } from '../js/net/protocol.js';
@@ -193,6 +193,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const dropped = P.inputs.splice(0, P.inputs.length - 3);
         const once = dropped.reduce((b, x) => b | ((x.b || 0) & (32 | 64 | 128)), 0);   // … but never lose a dodge / mount / respawn press
         if (once) P.inputs[0] = { ...P.inputs[0], b: (P.inputs[0].b || 0) | once };
+        // … nor an ability press (report #192: "it often gets stuck and I have to stop attacking to use an ability")
+        const press = dropped.filter(x => Number.isInteger(x.c) && x.c >= 0).pop();
+        if (press && !(P.inputs[0].c >= 0)) P.inputs[0] = { ...P.inputs[0], c: press.c, ...(press.at ? { at: press.at } : {}), h: press.h };
       }
       P.inputs.push(msg);
       return;
@@ -738,7 +741,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const b = before.get(u.id);
         if (b && !locks.lockedAt(open, b.x, b.z)) { u.x = b.x; u.z = b.z; if (u.dash) u.dash = null; }
         else { u.x = spawnAt.x; u.z = spawnAt.z; u.mounted = false; u.safeUntil = world.t + 4; P.teleport = true; }
-        if (world.t - (turnedBack.get(P.key) ?? -99) > 5) { turnedBack.set(P.key, world.t); say(P, ch.closed || 'That way is closed for now.', 'info'); }
+        if (world.t - (turnedBack.get(P.key) ?? -99) > 5) { turnedBack.set(P.key, world.t); say(P, `${ch.closed || 'That way is closed for now.'} ${storyStep(book, ws, ctxOf(P))}`.trim(), 'info'); }   // #211: always the next step, never a dead end
       }
     }
     handleEvents(events);

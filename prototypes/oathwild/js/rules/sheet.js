@@ -187,13 +187,18 @@ export function sheetOf(rules, char, { form = null } = {}) {
   const wKind = weapon ? rules.data.proficiency.weapons.bySubtype[weapon.subtype] : null;
   const kindK = (1 + (wKind ? m(`${wKind}Pct`) : 0) / 100) * (1 + (base.meleePerLevel || 0) * (level - 1));   // + the weapon grows with the hero's level
   const shareM = weaponAttrShare(rules, weapon, A, { ranged: false });
-  const meleeK = (1 + shareM) * (1 + m('meleePct') / 100) * physK * kindK * (ranged ? 0.5 : 1);
+  // reports #192/#225/#228 (owner 2026-11-29..12-01: "More player damage! … More weapon damage!"): every hero weapon x
+  // combat.json abilities.weaponPower, growing with the WEAPON's item level (weaponPerItemLevel), so a level-1 sword
+  // stays a level-1 sword while monster health (x1.316 a level) no longer runs away from a found weapon
+  const AB = rules.data.combat?.abilities || {};
+  const wpnK = (AB.weaponPower || 1) * (1 + (AB.weaponPerItemLevel || 0) * Math.max(0, (weapon?.ilvl || 1) - 1));
+  const meleeK = (1 + shareM) * (1 + m('meleePct') / 100) * physK * kindK * wpnK * (ranged ? 0.5 : 1);
   // the weapon's own dice: + its enhanced damage, + added physical damage ("Adds 3-7 damage"), then everything else scales
   const isMagicW = weapon?.weaponCategory === 'magic';
   const dice = isMagicW ? d.damage : d.damage.map((v, i) => v * (1 + own.enhancedDamage / 100) + own.addPhys[i]);
   const melee = dice.map(v => Math.max(1, Math.round(v * meleeK)));
   const shareR = ranged ? weaponAttrShare(rules, weapon, A, { ranged: true }) : 0;
-  const rangedRange = ranged ? dice.map(v => Math.max(1, Math.round(v * (1 + shareR) * (1 + m('rangedPct') / 100) * physK * kindK))) : null;
+  const rangedRange = ranged ? dice.map(v => Math.max(1, Math.round(v * (1 + shareR) * (1 + m('rangedPct') / 100) * physK * kindK * wpnK))) : null;
   const offhand = d.offDamage ? d.offDamage.map(v => Math.max(1, Math.round(v * (1 + own.enhancedDamageOff / 100) * meleeK))) : null;
   // spell power: a level curve, plus a share of a magic weapon (and an orb or tome in the off hand)
   const lvlK = 1 + base.spellPerLevel * (level - 1);
@@ -260,6 +265,7 @@ export function sheetOf(rules, char, { form = null } = {}) {
     resistAll: r2((d.resistAll || 0) + m('resistAll')),
     lifeSteal: r2((d.lifeSteal || 0) + m('lifeSteal')), thorns: r2((d.thorns || 0) + m('thorns')),
     melee, ranged: rangedRange, offhand, spell, heal, school,
+    abilityPower: AB.abilityPower || 1,            // x every ability hit (combat.js spellMultiplier; reports #192/#225)
     petPct: r2(m('petPct') + pp('cha', 'petShare') * 100),
     // spell cooldowns: passives + `cooldownReduction` gear (Farhold's "skills come back 8% sooner", in points)
     cooldownPct: Math.min(40, r2(m('cooldownPct') + (d.cooldownReduction || 0))), threatPct: m('threatPct'),

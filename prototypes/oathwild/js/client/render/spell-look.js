@@ -58,6 +58,22 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
   let stopLeft = 0, lastStop = -9;
   const now = () => performance.now() / 1000;
   const visualOf = (spell, row) => (kit ? kit.visualFor(spell, row ? { kind: targetKind(row), element: row.element || 'physical' } : null) : null);
+  /** where a unit's feet are DRAWN now (its body; the server's spot when it has none) */
+  function feetOf(who, u) {
+    const p = actors.get(who)?.root?.position;
+    return p ? ground(p.x, p.z) : ground(u.x, u.z);
+  }
+  // effects that move with their caster (report #193: a whirlwind's spin and swirl): each frame their centre is put
+  // back on the caster's drawn feet (+ lift); the kit's shells, spin ribbons and emitters read fx.point every frame
+  const followers = [];
+  function follow(who, effect, lift = 0) { if (effect?.point) followers.push({ who, effect, lift }); return effect; }
+  function stepFollowers() {
+    for (let i = followers.length - 1; i >= 0; i--) {
+      const f = followers[i], p = actors.get(f.who)?.root?.position;
+      if (f.effect.done || !p) { followers.splice(i, 1); continue; }
+      f.effect.point.set(p.x, heightAt(p.x, p.z) + f.lift, p.z);
+    }
+  }
 
   /** a wind-up at the caster's hands for `sec`, then its release (every cast, instant ones too) */
   function windup(who, spell, sec = 0.28) {
@@ -98,11 +114,15 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
         kit.spread(vis, { shape: 'arc', at: feet, dir: d, radius: reach, angle: arc, n: arc > 2.5 ? 7 : 5, every: 0.025 });
       });
     } else if (shape === 'around' || (shape === 'self' && row.mult && row.radius)) {
+      // report #193 (owner 2026-11-29: "Whirlwind should follow the player each tick, it falls behind"): each pulse is
+      // drawn where the caster stands NOW (the server hits round the caster's current spot, combat.js stepPending), and
+      // its spin ribbon and swirling shells keep moving with the body while they play (follow() below)
       const R = row.radius || 4;
       for (let i = 0; i < reps; i++) later(i * every, () => {
-        if (def.sweep) kit.swing(feet, vis, { dir: d, radius: R * 0.85, angle: Math.PI * 2.2, seconds: 0.36, tail: 3 });
-        kit.impact(V(feet.x, feet.y + 0.3, feet.z), vis, { radius: R, dir: V(d.x, 0, d.z) });
-        kit.spread(vis, { shape: 'ring', at: feet, dir: d, radius: R, n: 12, every: 0.02, area: i === 0 });
+        const c = feetOf(e.who, u);
+        if (def.sweep) follow(e.who, kit.swing(c, vis, { dir: d, radius: R * 0.85, angle: Math.PI * 2.2, seconds: 0.36, tail: 3 }), 0);
+        follow(e.who, kit.impact(V(c.x, c.y + 0.3, c.z), vis, { radius: R, dir: V(d.x, 0, d.z) }), 0.3);
+        kit.spread(vis, { shape: 'ring', at: c, dir: d, radius: R, n: 12, every: 0.02, area: i === 0 });
       });
     } else if (shape === 'beam' && !row.channel) {
       const len = row.range || 15, hand = handPoint(e.who, u), end = ground(feet.x + d.x * len, feet.z + d.z * len, 1.1);
@@ -261,6 +281,7 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
     },
     /** dt for the world this frame: a hit-stop freezes it for a few hundredths of a second */
     update(dt) {
+      stepFollowers();
       if (stopLeft > 0) { stopLeft -= dt; return dt * 0.06; }
       return dt;
     },

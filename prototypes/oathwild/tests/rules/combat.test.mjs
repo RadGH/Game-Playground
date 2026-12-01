@@ -50,7 +50,7 @@ test('a party of four clears the bandit camp: everyone gets XP and their own cor
   const ps = chars.map((c, i) => addPlayer(world, c, { at: [i * 2, 0] }));
   const camp = rules.data.regions.regions.brightwater_vale.camps.bandit_camp;
   let k = 0;
-  for (const sp of camp.spawns) for (let i = 0; i < sp.count; i++) spawnMonster(world, sp.id, 4, [(k++ % 3) * 2 - 2, 12], { rank: sp.rank || 'normal', camp: 'bandit_camp' });
+  for (const sp of camp.spawns) for (let i = 0; i < sp.count; i++) spawnMonster(world, sp.id, 5, [(k++ % 3) * 2 - 2, 12], { rank: sp.rank || 'normal', camp: 'bandit_camp' });   // camp one level up (reports #192/#225 2026-12-01: heroes hit harder, a level-4 camp fell before the cleric bot landed a blow)
   const events = [];
   for (let t = 0; t < 120 && [...world.units.values()].some(u => u.kind === 'monster'); t += 0.05) {
     const inputs = Object.fromEntries(ps.map(p => [p.id, botInput(world, p)]));

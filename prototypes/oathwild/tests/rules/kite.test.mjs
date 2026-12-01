@@ -130,7 +130,8 @@ test('…the same monsters still die to a hero fighting them face-on, and kiting
     // on 5 health of 170, the new one loses it with the skeleton on 49 of 524). The rule: face-on is a fight you win or
     // all but win in good time; the kite half below still has to cost hits.
     assert.ok((f.killed || f.foeLeft < 0.15) && f.seconds < 24, `${id}: face-on ${f.killed ? 'killed' : `left it at ${Math.round(f.foeLeft * 100)}%`} in ${f.seconds}s`);
-    assert.ok(k.taken >= Math.ceil(f.taken * 0.6) || !k.killed || k.seconds > f.seconds * 1.3, `${id}: kiting took ${k.taken} hits in ${k.seconds}s, face-on ${f.taken} in ${f.seconds}s`);
+    // (0.6 -> 0.5, reports #192/#225 2026-12-01: hero weapons hit 25%+ harder, so a kited orc dies after 3 of the 6 face-on blows)
+    assert.ok(k.taken >= Math.ceil(f.taken * 0.5) || !k.killed || k.seconds > f.seconds * 1.3, `${id}: kiting took ${k.taken} hits in ${k.seconds}s, face-on ${f.taken} in ${f.seconds}s`);
   }
 });
 

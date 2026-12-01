@@ -31,6 +31,7 @@
 // attack starts a predicted swing when that clock runs out, and every snapshot re-bases the clock on the server's.
 import { kiteMoveMult } from '../../rules/kite.js';
 import { createStamina, dodgeCost, canSpend, spend, refill } from '../../rules/stamina.js';
+import { castForgiven } from '../../rules/casting.js';
 
 export function createPredictor({ ground, combat }) {
   const swimMult = combat.swimMult ?? 0.6;
@@ -44,6 +45,8 @@ export function createPredictor({ ground, combat }) {
   const R = combat.rush || {};
   const rushSteps = (kind, len, dt) => kind === 'blink' ? 1 : Math.max(1, Math.round((kind === 'leap' ? (R.leapSeconds ?? 0.45) : len / (R.dashSpeed ?? 34)) / dt));   // = combat.js rushSteps
   function stopCast() { st.cs = st.cc = st.cn = 0; st.cspell = null; }
+  // report #198: a wind-up at least casting.forgiveShare done goes on while you move (= combat.js stepPlayer, castForgiven)
+  const forgivenOf = t => t.cs > 0 && !(t.cc > 0) && castForgiven(combat.casting, t.cs, t.ctotal);
   /** combat.js stepCasting + the press, on any state with { slow, cs, cc, cn, cspell } (the live one or a replay) */
   function castTimers(t, cast, dt) {
     if (t.cc > 0) t.cc--;
@@ -83,7 +86,8 @@ export function createPredictor({ ground, combat }) {
       const dashing = (st.dash && st.dash.steps > 0) || !!st.rush;
       const casting = st.cs > 0 || st.cc > 0;                     // = combat.js isCasting, at the move
       const moving = !!(o.canMove && !dashing && (dir.x || dir.z));
-      const share = casting ? (o.castMove || 0) : 1;
+      const forgiven = casting && forgivenOf(st);
+      const share = forgiven ? 1 : casting ? (o.castMove || 0) : 1;
       if (moving && casting && !share) stopCast();
       if (moving) {
         // o.speed = the server's own walking speed for me (combat.js moveSpeedOf: slows, buffs, the horse); swimming here
@@ -138,7 +142,7 @@ export function createPredictor({ ground, combat }) {
       for (let k = i + 1; k < st.hist.length; k++) {
         const h = st.hist[k];
         if (t.slow > 0) t.slow--;
-        if (h.stop) { t.cs = t.cc = t.cn = 0; }
+        if (h.dodged || (h.stop && !forgivenOf(t))) { t.cs = t.cc = t.cn = 0; }
         castTimers(t, h.cast, h.dt);
         w -= h.dt;
         if (h.atk && !(t.cs > 0 || t.cc > 0) && w <= 1e-9) { w = st.swingEvery; t.slow = slowSteps(h.dt); }

@@ -1909,7 +1909,7 @@
    "cast": 0.8,
    "shape": "bolt",
    "element": "fire",
-   "mult": 1.26,
+   "mult": 1.68,
    "range": 30,
    "explode": {
     "radius": 4

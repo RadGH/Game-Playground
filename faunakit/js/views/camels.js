@@ -18,7 +18,7 @@ export async function mount(ctx) {
   const ground = groundDisc(40, 'sand', 10); scene.add(ground);
   frameSun(new THREE.Vector3(0, 0, 0), 9);
   const focus = q.get('focus');
-  if (focus != null) { const x = (+focus - 1) * gap; camera.position.set(x + 2.2, 1.7, 3.6); controls.target.set(x, 1.05, 0); } else { camera.position.set(0.3, 2.0, 8.6); controls.target.set(0, 1.0, 0); }
+  if (focus != null) { const x = (+focus - 1) * gap; camera.position.set(x + 2.2, 1.7, 3.6); controls.target.set(x, 1.05, 0); } else { camera.position.set(0.3, 2.2, 11); controls.target.set(0, 1.0, 0); }
   controls.update();
   ctx.setDay('day'); scene.background.set('#c9d9e6');
 

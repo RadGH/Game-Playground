@@ -170,3 +170,27 @@ test('gear asks for attributes and training, hardly level (owner 2026-11-25)', a
     }
   }
 });
+
+test('report #191: a weapon worn without its training goes back to the bag (the ring that granted it came off)', async () => {
+  const { dropUnwearable, unequip } = await import('../../js/game/gear.js');
+  const c = buildCharacter(rules, PLANS.mage.slice(0, 3), { seed: 4 });
+  // (the owner's case was a spear; no enchantment grants spear training, so an axe stands in)
+  const spear = rules.rpg.loot.generate('battleaxe', 'normal', 'medium', { rng: makeRng(5), ilvl: 1, level: 1, raw: true });
+  assert.ok(spear && !canWear(rules, c, spear, { slot: 'weapon' }).ok, 'a mage has no axe training');
+  const def = rules.data.proficiency.affixes.find(a => a.grants === 'axe');
+  assert.ok(def, 'an enchantment grants axe training');
+  const ring = addProfAffix(rules.rpg.loot.generate('ring', 'magic', 'medium', { rng: makeRng(6), ilvl: 1, level: 1, raw: true }) || { id: 'r1', name: 'Ring', type: 'accessory', slot: 'ring', affixes: [] }, def);
+  c.gear.ring = ring;
+  assert.ok(canWear(rules, c, spear, { slot: 'weapon' }).ok, 'the ring lends the training');
+  const old = c.gear.weapon;
+  c.gear.weapon = spear;
+  assert.deepEqual(dropUnwearable(rules, c), [], 'nothing moves while the ring is on');
+  unequip(c, 'ring');
+  const off = dropUnwearable(rules, c);
+  assert.equal(off.length, 1);
+  assert.equal(off[0].item, spear);
+  assert.match(off[0].why, /Axe/);
+  assert.ok(!c.gear.weapon && c.bag.includes(spear), 'the axe is in the bag, the hand is empty');
+  c.gear.weapon = old;
+  assert.deepEqual(dropUnwearable(rules, c), [], 'a mage\'s own staff stays');
+});

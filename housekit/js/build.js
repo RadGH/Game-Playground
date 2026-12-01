@@ -145,6 +145,15 @@ class Sink {
 const _m = new THREE.Matrix4(), _f = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _nm = new THREE.Matrix3(), _c = new THREE.Color();
 const UP = new THREE.Vector3(0, 1, 0);
 
+/** A short version of the atlas layout (its size + every square's place): the picture is asked for as
+ *  textures/atlas.webp?v=<this>, so a rebuilt atlas is never drawn with an older cached picture (Oathwild #226). */
+export function atlasVersion(A) {
+  const s = `${A.width}x${A.height}:` + Object.entries(A.tiles || {}).map(([k, t]) => k + (t.rect || []).join(',')).join(';');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+
 // one kit per quality for every caller that takes the stock styles + atlas (Oathwild's towns and its arena share one
 // painted atlas on the graphics card instead of loading it twice)
 const KITS = new Map();
@@ -157,11 +166,13 @@ export function loadHouseKit(opts = {}) {
 async function loadHouseKitFresh({ quality = 'medium', styles = null, atlas = null } = {}) {
   const [S, A] = await Promise.all([
     styles || fetch(new URL('data/styles.json', HERE)).then(r => r.json()),
-    atlas || fetch(new URL('data/atlas.json', HERE)).then(r => r.json()),
+    // (revalidated every load: the atlas map and its picture must be the same version — Oathwild #226, a phone kept an
+    // older picture and drew a whole stone house with the ivy square)
+    atlas || fetch(new URL('data/atlas.json', HERE), { cache: 'no-cache' }).then(r => r.json()),
   ]);
   const small = quality === 'low' && A.small;
   const file = small ? A.small : A.file;
-  const tex = await new THREE.TextureLoader().loadAsync(new URL('textures/' + file, HERE).href);
+  const tex = await new THREE.TextureLoader().loadAsync(new URL('textures/' + file + '?v=' + atlasVersion(A), HERE).href);
   tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const size = small ? A.size / 2 : A.size;

@@ -329,8 +329,7 @@
      ],
      "table": "chest_camp",
      "level": 3,
-     "refillMinutes": 30,
-     "lock": "apprentice"
+     "refillMinutes": 30
     },
     "warren_hoard": {
      "name": "Goblin Hoard",
@@ -340,8 +339,7 @@
      ],
      "table": "chest_camp",
      "level": 3,
-     "refillMinutes": 30,
-     "lock": null
+     "refillMinutes": 30
     },
     "mill_cellar": {
      "name": "Old Mill Cellar",
@@ -351,8 +349,7 @@
      ],
      "table": "chest_common",
      "level": 2,
-     "refillMinutes": 20,
-     "lock": "novice"
+     "refillMinutes": 20
     },
     "riverbank_cache": {
      "name": "Riverbank Cache",
@@ -362,8 +359,7 @@
      ],
      "table": "chest_common",
      "level": 2,
-     "refillMinutes": 20,
-     "lock": null
+     "refillMinutes": 20
     },
     "hill_reliquary": {
      "name": "Hill Shrine Reliquary",
@@ -373,8 +369,7 @@
      ],
      "table": "chest_camp",
      "level": 3,
-     "refillMinutes": 30,
-     "lock": "apprentice"
+     "refillMinutes": 30
     }
    },
    "shrines": {
@@ -849,8 +844,7 @@
      ],
      "table": "chest_boss",
      "level": 5,
-     "refillMinutes": 45,
-     "lock": "adept"
+     "refillMinutes": 45
     },
     "troll_pile": {
      "name": "Troll's Pile",
@@ -860,8 +854,7 @@
      ],
      "table": "chest_camp",
      "level": 4,
-     "refillMinutes": 30,
-     "lock": null
+     "refillMinutes": 30
     },
     "ruin_coffer": {
      "name": "Drowned Coffer",
@@ -871,8 +864,7 @@
      ],
      "table": "chest_camp",
      "level": 5,
-     "refillMinutes": 30,
-     "lock": "expert"
+     "refillMinutes": 30
     },
     "druid_offering": {
      "name": "Druid Circle Offering",
@@ -882,8 +874,7 @@
      ],
      "table": "chest_common",
      "level": 4,
-     "refillMinutes": 30,
-     "lock": null
+     "refillMinutes": 30
     },
     "redtusk_stash": {
      "name": "Redtusk Stash",
@@ -893,8 +884,7 @@
      ],
      "table": "chest_camp",
      "level": 4,
-     "refillMinutes": 30,
-     "lock": "apprentice"
+     "refillMinutes": 30
     }
    },
    "shrines": {
@@ -927,24 +917,6 @@
      ]
     }
    }
-  }
- },
- "locks": {
-  "_doc": "Lock levels (Lockpicking reads `chance` = base + skill x perPoint).",
-  "novice": {
-   "base": 0.8
-  },
-  "apprentice": {
-   "base": 0.55
-  },
-  "adept": {
-   "base": 0.35
-  },
-  "expert": {
-   "base": 0.15
-  },
-  "master": {
-   "base": 0.02
   }
  }
 }

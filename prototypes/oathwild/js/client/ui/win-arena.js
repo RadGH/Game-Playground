@@ -18,7 +18,9 @@ const MARK = { fair: ['Your level', 'fair'], hard: ['Hard — under its levels',
 export function open(app, data = {}) {
   app.arenaBoard = app.arenaBoard || {};
   const st = app.arenaBoard;
-  if (data.kind === 'ladder') st.ladder = data; else st.board = data;
+  // report #229: the other tab is asked for again when it is opened (a champion beaten or a bracket won since the last
+  // look must show as such; the old copy kept saying "Ready" and the next rank stayed locked)
+  if (data.kind === 'ladder') { st.ladder = data; st.board = null; } else { st.board = data; st.ladder = null; }
   const tab = data.kind === 'ladder' ? 'champions' : 'brackets';
   const w = openWin({
     id: 'arena', title: 'The Bracket Board', cls: 'win-arena', size: 'wide', tab,
@@ -35,7 +37,17 @@ export function open(app, data = {}) {
     if (b.dataset.pick) { if (w.tab === 'champions') st.champ = b.dataset.pick; else st.bracket = b.dataset.pick; w.render(); }
     if (b.dataset.honor != null) app.act('arena-title', { title: b.dataset.honor });
   });
-  if (!w.data.follows) { w.data.follows = true; w.follow(app, 'arenaView', () => JSON.stringify([app.arena?.state, app.arena?.wave])); }
+  if (!w.data.follows) {
+    w.data.follows = true;
+    // a match ending while the board is open: ask again for the tab on show (its won / beaten marks just changed)
+    let lastState = app.arena?.state;
+    w.follow(app, 'arenaView', () => {
+      const s = app.arena?.state;
+      if (s !== lastState && (s === 'idle' || s === 'won')) app.act(w.tab === 'champions' ? 'arena-ladder' : 'arena-board');
+      lastState = s;
+      return JSON.stringify([app.arena?.state, app.arena?.wave]);
+    });
+  }
   return w;
 }
 
@@ -109,7 +121,7 @@ function champions(app, st, w) {
         ${sel.greet ? `<blockquote>“${esc(sel.greet)}”</blockquote>` : ''}
         <p class="ar-mark ${sel.beaten ? 'easy' : sel.open ? 'fair' : 'hard'}">${sel.beaten ? 'Beaten. A rematch gives gold and experience only.' : sel.open ? 'Ready when you are. With friends they fight harder (more health).' : esc(sel.why || '')}</p>
         <div class="ar-reward"><h4>${glyph('star', 16)} Beat them for</h4>
-          <ul><li>The title <b class="ow-gold">${esc(sel.title)}</b>, shown with your name</li><li>Their own unique item:</li></ul>
+          <ul><li>The title <b class="ow-gold">${esc(sel.title)}</b>, shown with your name</li><li>One prize of your choice: their own unique item (below) or one of ${fmt((app.rules.data.arena.rewards.championChoice?.options || 4) - 1)} Legendary weapons of other kinds, picked for your trainings</li></ul>
           <div class="ar-unique">${sel.unique ? itemCardHtml(app, `item:${sel.unique.id}`) : ''}</div>
         </div>
       </div>

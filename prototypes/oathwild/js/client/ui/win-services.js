@@ -1,10 +1,10 @@
 // The services people and shrines offer: a trainer's classes, the stable's horse, changing your path (respec), fast
-// travel between the shrines your world has found, mending gear, a locked chest, and the SHRINE window (travel, change
+// travel between the shrines your world has found, mending gear, and the SHRINE window (travel, change
 // your path, rest here). One module, one window per kind; each redraws when the character changes (gold, bag, what is
 // known), so prices and "can I afford it" are always the live ones. Enchanting is the player's own Trade skills window
 // (win-trade.js, owner 2026-11-25), not the shrine's.
 //
-//   open(app, { kind: 'trainer' | 'stable' | 'respec' | 'travel' | 'repair' | 'locked' | 'shrine', … })
+//   open(app, { kind: 'trainer' | 'stable' | 'respec' | 'travel' | 'repair' | 'shrine', … })
 // The server's 'win' message is passed in as it came (server/world.js openService); 'shrine' comes from the play
 // screen (interacting with a shrine: { id, name }).
 // Also exports the small helpers the other world windows share: itemCell, live, goldLine, shrineName, and the
@@ -21,8 +21,6 @@ import { fmt } from '../../../../../shared/format.js';
 import { describeClass } from '../../rules/describe.js';
 import { respecPrice } from '../../rules/levels.js';
 import { repairPrice } from '../../rules/inventory.js';
-import { lockpickChance } from '../../rules/skills-use.js';
-import { chestDef } from '../../rules/loot.js';
 import { hintFor } from '../input/bindings.js';
 import { rarityOf } from './win-bag.js';
 
@@ -125,7 +123,6 @@ export function open(app, opts = {}) {
   if (k === 'respec') return respecWin(app, opts);
   if (k === 'travel') return travel(app, opts);
   if (k === 'repair') return repair(app, opts);
-  if (k === 'locked') return locked(app, opts);
   if (k === 'shrine') return shrine(app, opts);
   return null;
 }
@@ -285,25 +282,6 @@ function repair(app, opts) {
     },
   });
   return pickWatch(app, w, fresh);
-}
-
-function locked(app, opts) {
-  const w = openWin({
-    id: 'locked', title: opts.name || 'A locked chest', sub: 'Locked', size: 'narrow', cls: 'ow-svc',
-    render(body, tab, w) {
-      const def = chestDef(app.rules, opts.id);
-      const chance = def?.lock && app.me?.char ? lockpickChance(app.rules, app.me.char, def.lock) : null;
-      body.innerHTML = `<div class="ow-svc-lock ow-card"><div class="ow-svc-horse-ico">${glyph('lockOpen', 48)}</div>
-        <div><p>${esc(opts.why || 'It is locked.')}</p>${chance != null ? `<p>Your Lockpicking gives you a <b>${fmt(Math.round(chance * 100))}%</b> chance each try. Every success trains the skill.</p>` : ''}</div></div>`;
-      w.data.chance = chance;
-    },
-    foot(f, w) {
-      f.innerHTML = `<button type="button" class="ow-btn ow-ghost" data-leave>Leave it</button><button type="button" class="ow-btn ow-primary" data-pick>${glyph('lockOpen', 18)}<span>Pick the lock${w?.data?.chance != null ? ` (${fmt(Math.round(w.data.chance * 100))}%)` : ''}</span></button>`;
-      f.querySelector('[data-pick]').onclick = () => app.act('pick', { id: opts.id });
-      f.querySelector('[data-leave]').onclick = () => w.close();
-    },
-  });
-  return w;
 }
 
 // ---------------------------------------------------------------- the shrine

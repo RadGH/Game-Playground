@@ -24,7 +24,6 @@
 
 import { makeRng, hashStr } from './farhold.js';
 import { addProfAffix } from './proficiency.js';
-import { lockpickChance, gainSkill, hasPerk } from './skills-use.js';
 import { namedDrop } from './casters.js';
 import { isBroken } from './inventory.js';
 import { rollOwnAffixes } from './item-affixes.js';
@@ -33,8 +32,8 @@ import { uniqueDrop } from './uniques.js';
 const LT = rules => rules.data.lootTables;
 const RARITY = ['normal', 'magic', 'rare', 'legendary'];
 
-export function createContainer({ id, kind = 'corpse', at = [0, 0], level = 1, table = 'beast', eligible = [], seed = 1, expires = null, name = null, lock = null, family = null, monster = null }) {
-  return { id, kind, at, level, table, family, monster, eligible: [...new Set(eligible)], seed, expires, name, lock, shares: {} };
+export function createContainer({ id, kind = 'corpse', at = [0, 0], level = 1, table = 'beast', eligible = [], seed = 1, expires = null, name = null, family = null, monster = null }) {
+  return { id, kind, at, level, table, family, monster, eligible: [...new Set(eligible)], seed, expires, name, shares: {} };
 }
 
 /** A monster's family table: data/loot-tables.json `families` by monster id, else by its body's family, else the default. */
@@ -184,7 +183,6 @@ export function openFor(rules, c, playerId, { char = null } = {}) {
   if (!c.shares[playerId]) {
     const rng = makeRng((c.seed ^ hashStr(String(playerId))) >>> 0);
     const share = rollShare(rules, c.table, c.level, rng, { family: c.family, monster: c.monster, magicFind: char ? gearPct(rules, char, 'magicFind') : 0 });
-    if (c.kind === 'chest' && c.lock && char && hasPerk(rules, char, 'deep_pockets')) share.gold = Math.round(share.gold * 1.25);
     // worn "of Fortune" / "of the Plunderer" gear: more gold from every kill (they were printed on the card but did nothing)
     if (c.kind === 'corpse' && char) { const k = goldFindOf(rules, char); if (k) share.gold = Math.round(share.gold * (1 + k / 100)); }
     c.shares[playerId] = { gold: share.gold, items: share.items, opened: true };
@@ -228,9 +226,10 @@ export const isEmpty = c => c.eligible.every(p => isEmptyFor(c, p));
 
 /**
  * Open a world chest for one player. Chests refill per player: `ws` (world-state.js) remembers when
- * each player last emptied it. A locked chest needs a pick: `pick` = { rng } rolls Lockpicking once.
+ * each player last emptied it. Every chest opens freely (owner report #218, 2026-12-01: "Remove lockpicking entirely from
+ * the game. Just make those pick-able chests free to open").
  */
-export function chestOpenFor(rules, ws, chestId, playerId, now, { char = null, pick = null } = {}) {
+export function chestOpenFor(rules, ws, chestId, playerId, now, { char = null } = {}) {
   const def = chestDef(rules, chestId);
   if (!def) return { ok: false, why: 'There is no such chest.' };
   const last = ws.chests?.[chestId]?.[playerId];
@@ -242,22 +241,12 @@ export function chestOpenFor(rules, ws, chestId, playerId, now, { char = null, p
     const left = Math.ceil((refill - (now - last)) / 60);
     return { ok: false, why: `Empty — it fills again in about ${left} minute${left === 1 ? '' : 's'}.`, refillIn: refill - (now - last) };
   }
-  let skill = null;
-  if (def.lock && !(ws.unlocked?.[chestId]?.[playerId])) {
-    if (!pick) return { ok: false, why: `Locked (${def.lock}). Your odds: ${Math.round(lockpickChance(rules, char, def.lock) * 100)}%.`, locked: true };
-    const chance = lockpickChance(rules, char, def.lock);
-    const opened = pick.rng() < chance;
-    skill = opened ? gainSkill(rules, char, 'lockpicking', `pick${def.lock[0].toUpperCase()}${def.lock.slice(1)}`) : null;
-    if (!opened) return { ok: false, why: 'The pick slips. Try again.', locked: true, skill };
-    ws.unlocked = ws.unlocked || {};
-    (ws.unlocked[chestId] = ws.unlocked[chestId] || {})[playerId] = true;
-  }
-  const c = createContainer({ id: `${chestId}:${playerId}:${last ?? 0}`, kind: 'chest', at: def.at, level: def.level, table: def.table, eligible: [playerId], seed: hashStr(`${chestId}:${last ?? 0}`), name: def.name, lock: def.lock });
+  const c = createContainer({ id: `${chestId}:${playerId}:${last ?? 0}`, kind: 'chest', at: def.at, level: def.level, table: def.table, eligible: [playerId], seed: hashStr(`${chestId}:${last ?? 0}`), name: def.name });
   ws.chests = ws.chests || {};
   (ws.chests[chestId] = ws.chests[chestId] || {})[playerId] = now;
   ws.chestLoot = ws.chestLoot || {};
   (ws.chestLoot[chestId] = ws.chestLoot[chestId] || {})[playerId] = c;
-  return { ok: true, why: null, container: c, view: openFor(rules, c, playerId, { char }), skill };
+  return { ok: true, why: null, container: c, view: openFor(rules, c, playerId, { char }) };
 }
 
 /**

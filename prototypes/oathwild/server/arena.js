@@ -17,7 +17,7 @@
 import { createMatch, matchInputs, stepMatch, endMatch, matchView } from '../js/rules/arena-match.js';
 import {
   brackets, bracketOf, bracketMark, bracketRefusal, rosterFor, champions, championOf, challengeRefusal, arenaRecord, recordClear,
-  recordChampion, rewardShare, makeUnique, titleOf, nextChampion,
+  recordChampion, rewardShare, makeUnique, titleOf, nextChampion, championChoices,
 } from '../js/rules/arena.js';
 import { refreshPlayer } from '../js/rules/combat.js';
 import { addXp } from '../js/rules/levels.js';
@@ -81,7 +81,7 @@ export function createArenaMode(api) {
       const s = c.shares[id] || { gold: 0, items: [] };
       gold += s.gold || 0;
       for (const it of s.items || []) items.push({ ...it, box: c.id });
-      wins.push({ id: c.id, title: r.title, bracket: r.bracket, champion: r.champion || null, first: !!r.first, newTitle: r.newTitle || null, xp: r.xp || 0, gold: s.gold || 0, items: (s.items || []).length });
+      wins.push({ id: c.id, title: r.title, bracket: r.bracket, champion: r.champion || null, first: !!r.first, choice: !!r.choice, newTitle: r.newTitle || null, xp: r.xp || 0, gold: s.gold || 0, items: (s.items || []).length });
     }
     return { t: 'win', kind: 'arenaReward', wins, gold, items };
   }
@@ -187,9 +187,14 @@ export function createArenaMode(api) {
         const r = { id: `${M.no}_${P.char.id}`, kind: 'champion', champion: c.id, bracket: null, title: `${c.name}'s reward`, level: c.level, first: isNext, gold: AD.rewards.championGold + AD.rewards.championGoldPerLevel * c.level, items: [] };
         if (isNext) {
           const got = recordChampion(rules, P.char, c.id);
-          const it = makeUnique(rules, c.unique); if (it) r.items.push(it);
+          // report #230: a choice — the champion's unique or a weapon of another kind (take ONE, the rest go back)
+          r.items = championChoices(rules, c.id, P.char, { seed: hashStr(`${meta.code}:${M.no}:${P.char.id}`) });
+          r.choice = r.items.length > 1;
           r.newTitle = got.title;
           broadcast({ t: 'say', text: `${P.char.name} beat ${c.name} and is now called ${got.title}.`, kind: 'level' });
+          // report #229: say what the ladder opens next (the board's Champions tab is read fresh too)
+          const nx = nextChampion(rules, P.char);
+          if (nx) { const why = challengeRefusal(rules, P.char, nx.id); say(P, why ? `Next on the ladder: ${nx.name} (rank ${nx.rank}). ${why}` : `Next on the ladder: ${nx.name} (rank ${nx.rank}) is ready for you.`, 'quest'); }
         }
         const xp = Math.round(120 + 25 * c.level);
         const ax = addXp(rules, P.char, xp); r.xp = ax.added;
@@ -288,10 +293,12 @@ export function createArenaMode(api) {
           const c = boxes.find(b => b.id === m.box) || boxes.find(b => (b.shares[P.char.id]?.items || []).some(it => it.id === m.item));
           if (!c) { err(P, 'That reward is gone.'); return true; }
           const r = takeItem(rules, c, P.char.id, P.char, m.item); if (!r.ok) { err(P, r.why); return true; }
+          if (c.reward?.choice) { c.shares[P.char.id].items = []; say(P, `You took ${r.item?.name || 'your pick'}.`, 'good'); }   // report #230: one of the offer
         } else {
           let gold = 0;
           for (const c of boxes) {
             if (m.a === 'arena-gold') { const r = takeGold(c, P.char.id, P.char); if (r.ok) gold += r.gold; }
+            else if (c.reward?.choice) { const r = takeGold(c, P.char.id, P.char); if (r.ok) gold += r.gold; }   // a pick-one offer is never taken whole
             else { const r = takeAll(rules, c, P.char.id, P.char); gold += r.gold || 0; }
           }
           if (gold) say(P, `+${fmt(gold)} gold`, 'gold');

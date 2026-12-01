@@ -52,6 +52,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `avatar-3d/spellkit/` | Spell Lab: layered WoW-style spell visuals (wind-up hands, ground indicators, missiles, impacts, lingering ground spells, auras) from JSON; Codex-painted textures; pooled, budgeted |
 | `avatar-3d/pixelsplat/` | Pixel Splats: a model as square splats carrying material, lit live on a fixed pixel grid (from a Reddit post); vs baked splats / pixel filter / smooth |
 | `splat-town/` | Splat Town: a walkable isometric town (House Kit, Tree Kit, Tabard villagers) drawn entirely in Pixel Splats — skinned splats, sun shadows, live light; temporary experiment |
+| `biome-styles/` | Biome Styles (2026-11-30): one Biome Kit place drawn 8 ways, switchable live — cel/toon, ink & wash, watercolour, low-poly flat, pixel art (palettes, steady pixels), retro PS1, storybook, moonlit ink |
 | `avatar-3d/fal/` | Paid fal.ai test (2026-11-22): Rodin bodies + Meshy rig moved onto the free animation skeleton, Trellis-2 armour/weapon sets fitted and swappable; costs in `data/spend.json` |
 | `namegen/` | Name Forge: per-race languages and names for people, places, artifacts |
 | `items/` | Item Vault: tagged item catalog, materials, loot roller |
@@ -73,6 +74,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `housekit/` | House Kit: modular town houses (Kenney walls + Codex-painted atlas, decorations, landmarks), streets with front yards, market squares, town walls / keeps / castles (`js/castle.js`) — Oathwild imports it; review page |
 | `treekit/` | Tree Kit: Oathwild's trees from parts (species.json: trunk, roots, branches, leaf clumps, bark, wind), the ONE wind shader, live editing with Claude (`tools/live.mjs` 8670 + `tools/tree-edit.mjs`) — Oathwild imports it |
 | `biomekit/` | Biome Kit (2026-11-30): 46 biomes (Tree Kit + merged from World Forge / World Build / Oathwild / Star Forge + fantasy), 62 rock / plant / ruin / ground props built on highdef-3d's rock kit, `planBiome` / `planRegion` / `pickBiome` for the coming world generator |
+| `faunakit/` | Fauna Kit (2026-11-30): where creatures live now — 60 animals × 46 biomes matrix, 12 birds (57 looks, flocks, perching), 22 small animals, a four-leg gait system (walk/trot/pace/canter/gallop, planted feet) that fixes the fal beasts' bounding run; camel test (ours / fal.ai / CC0); costed fal list |
 
 ## Prototypes (games)
 

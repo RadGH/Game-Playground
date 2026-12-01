@@ -16,7 +16,8 @@ BL="$HOME/opt/blender/blender"
 sid="$1"; flip="${2:-}"
 export FAL_TAG="${FAL_TAG:-oathwild-props}" FAL_CAPS="${FAL_CAPS:-oathwild:25,oathwild-props:14}"
 mkdir -p "$HERE/models/scenery-raw" "$HERE/shots/scenery" "$HERE/data/logs"
-ids=$(node -e "const s=require('$HERE/data/scenery.json').sheets.find(x=>x.id==='$sid'); if(!s){console.error('no sheet $sid');process.exit(2)} console.log(s.objects.map(o=>o.id).join(' '))")
+# fal.ai is for characters only (owner 2026-11-30): a sheet holding a deprecated id is refused
+ids=$(node -e "const s=require('$HERE/data/scenery.json').sheets.find(x=>x.id==='$sid'); if(!s){console.error('no sheet $sid');process.exit(2)} const d=s.objects.filter(o=>o.status==='deprecated').map(o=>o.id); if(d.length){console.error('refused: deprecated scenery '+d.join(' ')+' (fal.ai is for characters only — use the kits)');process.exit(3)} console.log(s.objects.map(o=>o.id).join(' '))") || exit 1
 [ -f "$HERE/ref/$sid.png" ] || node "$HERE/tools/refdraw.mjs" "$sid"
 python3 -I "$HERE/tools/scenery-sheet.py" "$sid" ${FORCE_SHEET:+--force}
 job="scn-$sid"

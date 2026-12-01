@@ -14,7 +14,7 @@
       "name": "Bristleback boar",
       "status": "ready",
       "role": "beast",
-      "height": 1.3,
+      "height": 1,
       "skeleton": "quadruped",
       "triangles": 2999,
       "weapon": null,
@@ -47,7 +47,7 @@
       "name": "Dire wolf",
       "status": "ready",
       "role": "beast",
-      "height": 1.3,
+      "height": 1.1,
       "skeleton": "quadruped",
       "triangles": 3000,
       "weapon": null,
@@ -102,7 +102,7 @@
       "name": "Goblin warrior",
       "status": "ready",
       "role": "brawler",
-      "height": 1.8,
+      "height": 1,
       "skeleton": "biped",
       "triangles": 2999,
       "weapon": "gob-cleaver",
@@ -113,7 +113,7 @@
       "name": "Goblin rogue",
       "status": "ready",
       "role": "rogue",
-      "height": 1.75,
+      "height": 1,
       "skeleton": "biped",
       "triangles": 3000,
       "weapon": "gob-shiv",
@@ -124,7 +124,7 @@
       "name": "Goblin shaman",
       "status": "ready",
       "role": "caster",
-      "height": 1.75,
+      "height": 1,
       "skeleton": "biped",
       "triangles": 2994,
       "weapon": "gob-totem",
@@ -137,7 +137,7 @@
       "name": "Goblin warchief",
       "status": "ready",
       "role": "boss",
-      "height": 2.1,
+      "height": 1.35,
       "skeleton": "biped",
       "triangles": 4316,
       "weapon": "warchief-cleaver",
@@ -170,7 +170,7 @@
       "name": "Brown bear",
       "status": "ready",
       "role": "beast",
-      "height": 1.9,
+      "height": 1.35,
       "skeleton": "quadruped",
       "triangles": 4498,
       "weapon": null,
@@ -182,7 +182,7 @@
       "name": "Mountain lion",
       "status": "ready",
       "role": "beast",
-      "height": 1.25,
+      "height": 0.85,
       "skeleton": "quadruped",
       "triangles": 2869,
       "weapon": null,
@@ -194,7 +194,7 @@
       "name": "Dire wolf",
       "status": "ready",
       "role": "beast",
-      "height": 1.3,
+      "height": 1.1,
       "skeleton": "quadruped",
       "triangles": 3000,
       "weapon": null,
@@ -271,7 +271,7 @@
       "name": "Thornling",
       "status": "ready",
       "role": "beast",
-      "height": 1.6,
+      "height": 0.9,
       "skeleton": "biped",
       "triangles": 3000,
       "weapon": null,
@@ -434,13 +434,7 @@
      1.38,
      -0.374
     ],
-    "note": "seat = [x right, y up, z forward] metres from the body origin (three.js), on top of spine_2 (the middle back bone of the four-legged rig); follow spine_2 while it moves. Now measured on the fallback wolf at 1.75 m; re-measured when the horse is made.",
-    "rider": [
-     0,
-     0.8,
-     0.07
-    ],
-    "riderNote": "2026-11-30: where the RIDER root goes (metres, the horse frame: +z = its head). Measured: the saddle seat dips to y 1.25 at z -0.25 (the fixed horse faces +z; before it faced backwards and the rider faced its tail); the Tabard sit pose holds the pelvis 0.574 above and 0.324 behind its root, so root = (0, 1.37 - 0.574, -0.25 + 0.324). The old seat*0.98 / *0.4 rule left the rider ~0.6 m above the saddle."
+    "note": "seat = [x right, y up, z forward] metres from the body origin (three.js), on top of spine_2 (the middle back bone of the four-legged rig); follow spine_2 while it moves. Now measured on the fallback wolf at 1.75 m; re-measured when the horse is made."
    }
   }
  ],
@@ -449,7 +443,7 @@
    "id": "imp",
    "status": "ready",
    "body": "winged-imp",
-   "height": 1.4,
+   "height": 0.9,
    "note": "the warlock's bound imp = the fal winged imp"
   },
   {
@@ -486,14 +480,13 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/cottage-thatch.glb",
    "size": [
     6.37,
     5.97,
     5.67
    ],
-   "triangles": 2975
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "cottage-stone",
@@ -503,14 +496,13 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/cottage-stone.glb",
    "size": [
     5.52,
     6.18,
     8.06
    ],
-   "triangles": 2980
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "cottage-log",
@@ -519,14 +511,13 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/cottage-log.glb",
    "size": [
     5.62,
     5.46,
     5.99
    ],
-   "triangles": 2916
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "inn",
@@ -535,14 +526,13 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/inn.glb",
    "size": [
     9.86,
     9.07,
     6.86
    ],
-   "triangles": 2966
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "smithy",
@@ -551,14 +541,13 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/smithy.glb",
    "size": [
     4.72,
     6.14,
     7.14
    ],
-   "triangles": 2944
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "watermill",
@@ -567,14 +556,13 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/watermill.glb",
    "size": [
     5.89,
     7.47,
     8.55
    ],
-   "triangles": 2977
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "watchtower",
@@ -583,14 +571,13 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/watchtower.glb",
    "size": [
     4.86,
     9.81,
     4.72
    ],
-   "triangles": 1989
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "well",
@@ -599,14 +586,13 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/well.glb",
    "size": [
     2.4,
     2.82,
     1.85
    ],
-   "triangles": 1182
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "palisade-wall",
@@ -651,14 +637,13 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/palisade-gate.glb",
    "size": [
     4.98,
     4.49,
     1.4
    ],
-   "triangles": 1182
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "fence-rail",
@@ -668,14 +653,15 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/fence-rail.glb",
    "size": [
     3.04,
     1.28,
     0.48
    ],
-   "triangles": 296
+   "status": "kit",
+   "kit": "housekit:fence-wood",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "market-stall",
@@ -684,14 +670,13 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/market-stall.glb",
    "size": [
     2.52,
     2.79,
     1.35
    ],
-   "triangles": 1168
+   "status": "deprecated",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — not placed anywhere, never loaded"
   },
   {
    "id": "cart",
@@ -700,14 +685,15 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/cart.glb",
    "size": [
     3.01,
     2.12,
     1.98
    ],
-   "triangles": 992
+   "status": "kit",
+   "kit": "housekit:cart",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "haystack",
@@ -753,14 +739,15 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/lamp-post.glb",
    "size": [
     1.86,
     3.19,
     0.74
    ],
-   "triangles": 495
+   "status": "kit",
+   "kit": "housekit:lantern",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "anvil",
@@ -769,14 +756,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/anvil.glb",
    "size": [
     0.66,
     0.87,
     0.67
    ],
-   "triangles": 584
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "stone-wall-low",
@@ -824,14 +811,15 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/barrel.glb",
    "size": [
     0.9,
     1.01,
     0.91
    ],
-   "triangles": 278
+   "status": "kit",
+   "kit": "housekit:barrel",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "crate",
@@ -857,14 +845,15 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/sacks.glb",
    "size": [
     1.46,
     0.91,
     1.85
    ],
-   "triangles": 604
+   "status": "kit",
+   "kit": "atlas:sacks",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "weapon-rack",
@@ -873,14 +862,15 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/weapon-rack.glb",
    "size": [
     1.71,
     1.8,
     1.2
    ],
-   "triangles": 1205
+   "status": "kit",
+   "kit": "atlas:weapon-rack",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "bedroll",
@@ -890,14 +880,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/bedroll.glb",
    "size": [
     1.32,
     0.86,
     1.87
    ],
-   "triangles": 295
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "campfire",
@@ -907,14 +897,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/campfire.glb",
    "size": [
     0.76,
     0.58,
     0.75
    ],
-   "triangles": 591
+   "status": "kit",
+   "kit": "propkit:campfire",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "tent-small",
@@ -942,14 +932,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/tent-large.glb",
    "size": [
     3.4,
     2.71,
     3.53
    ],
-   "triangles": 1172
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "banner-bandit",
@@ -958,14 +948,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/banner-bandit.glb",
    "size": [
     2.52,
     3.2,
     0.52
    ],
-   "triangles": 382
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "banner-village",
@@ -974,14 +964,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/banner-village.glb",
    "size": [
     1.84,
     3.19,
     0.86
    ],
-   "triangles": 395
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "chest-common",
@@ -1077,14 +1067,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/barrel-open.glb",
    "size": [
     1,
     1.01,
     1.02
    ],
-   "triangles": 360
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "bridge-wood",
@@ -1094,14 +1084,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/bridge-wood.glb",
    "size": [
     3.42,
     3.1,
     8.05
    ],
-   "triangles": 1495
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "bridge-stone",
@@ -1110,14 +1100,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/bridge-stone.glb",
    "size": [
     4.74,
     4.64,
     11.98
    ],
-   "triangles": 2486
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "road-marker",
@@ -1127,14 +1117,15 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/road-marker.glb",
    "size": [
     0.96,
     1.2,
     0.79
    ],
-   "triangles": 273
+   "status": "kit",
+   "kit": "biomekit:stone_marker",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "waystone",
@@ -1144,14 +1135,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/waystone.glb",
    "size": [
     2.28,
     3.2,
     2.33
    ],
-   "triangles": 881
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "shrine-respawn",
@@ -1178,14 +1169,15 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/standing-stone-a.glb",
    "size": [
     1.56,
     3.01,
     1.63
    ],
-   "triangles": 298
+   "status": "kit",
+   "kit": "biomekit:standing_stone",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "standing-stone-b",
@@ -1194,14 +1186,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/standing-stone-b.glb",
    "size": [
     3.75,
     3.2,
     1.73
    ],
-   "triangles": 400
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "druid-stone",
@@ -1210,14 +1202,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/druid-stone.glb",
    "size": [
     2.06,
     3.38,
     1.34
    ],
-   "triangles": 382
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "ruin-wall",
@@ -1226,14 +1218,15 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/ruin-wall.glb",
    "size": [
     5.04,
     5.25,
     2.58
    ],
-   "triangles": 792
+   "status": "kit",
+   "kit": "biomekit:ruined_wall",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "ruin-arch",
@@ -1242,14 +1235,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/ruin-arch.glb",
    "size": [
     4.64,
     5.01,
     1.32
    ],
-   "triangles": 788
+   "status": "kit",
+   "kit": "propkit:ruined_arch",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "ruin-pillar",
@@ -1258,14 +1251,15 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/ruin-pillar.glb",
    "size": [
     1.34,
     3,
     1.39
    ],
-   "triangles": 500
+   "status": "kit",
+   "kit": "biomekit:ruined_pillar",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "ruin-tower",
@@ -1310,14 +1304,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/sarcophagus.glb",
    "size": [
     2.4,
     1.25,
     1.41
    ],
-   "triangles": 677
+   "status": "kit",
+   "kit": "propkit:tomb_chest",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "gravestone-a",
@@ -1326,14 +1320,15 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/gravestone-a.glb",
    "size": [
     1.03,
     1.22,
     0.41
    ],
-   "triangles": 185
+   "status": "kit",
+   "kit": "biomekit:gravestone",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "gravestone-b",
@@ -1342,14 +1337,15 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/gravestone-b.glb",
    "size": [
     0.87,
     1.49,
     0.43
    ],
-   "triangles": 296
+   "status": "kit",
+   "kit": "biomekit:gravestone",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "gravestone-c",
@@ -1358,14 +1354,15 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/gravestone-c.glb",
    "size": [
     1.02,
     0.89,
     0.59
    ],
-   "triangles": 183
+   "status": "kit",
+   "kit": "biomekit:gravestone",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "grave-fence",
@@ -1374,14 +1371,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/grave-fence.glb",
    "size": [
     2.04,
     1.41,
     0.33
    ],
-   "triangles": 400
+   "status": "kit",
+   "kit": "propkit:iron_fence",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "statue-broken",
@@ -1390,14 +1387,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/statue-broken.glb",
    "size": [
     1.6,
     2.55,
     1.25
    ],
-   "triangles": 798
+   "status": "kit",
+   "kit": "propkit:shrine_statue",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "rubble",
@@ -1406,14 +1403,15 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/rubble.glb",
    "size": [
     2.45,
     1.27,
     2.09
    ],
-   "triangles": 461
+   "status": "kit",
+   "kit": "biomekit:rock_cluster",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "rock-small",
@@ -1903,14 +1901,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/goblin-totem.glb",
    "size": [
     2.4,
     3.05,
     0.93
    ],
-   "triangles": 593
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "spike-barricade",
@@ -1919,14 +1917,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/spike-barricade.glb",
    "size": [
     3.04,
     1.94,
     0.79
    ],
-   "triangles": 434
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "junk-pile",
@@ -1935,14 +1933,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/junk-pile.glb",
    "size": [
     1.98,
     1.49,
     1.48
    ],
-   "triangles": 560
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "wheelbarrow",
@@ -1951,14 +1949,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/wheelbarrow.glb",
    "size": [
     0.68,
     0.69,
     1.49
    ],
-   "triangles": 495
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "trough",
@@ -1985,14 +1983,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/pumpkins.glb",
    "size": [
     1.59,
     1.26,
     1.54
    ],
-   "triangles": 459
+   "status": "kit",
+   "kit": "propkit:pumpkin_pile",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "scarecrow-post",
@@ -2001,14 +1999,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/scarecrow-post.glb",
    "size": [
     3.01,
     2.25,
     0.92
    ],
-   "triangles": 485
+   "status": "kit",
+   "kit": "propkit:scarecrow",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "hag-hut",
@@ -2017,14 +2015,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/hag-hut.glb",
    "size": [
     4.5,
     5.93,
     5.28
    ],
-   "triangles": 2455
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "boardwalk",
@@ -2052,14 +2050,15 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/rowboat.glb",
    "size": [
     1.69,
     1.21,
     3.5
    ],
-   "triangles": 699
+   "status": "kit",
+   "kit": "housekit:boat",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "fish-rack",
@@ -2069,14 +2068,15 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/fish-rack.glb",
    "size": [
     2,
     1.48,
     1.03
    ],
-   "triangles": 484
+   "status": "kit",
+   "kit": "housekit:fishrack",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "lookout",
@@ -2085,14 +2085,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/lookout.glb",
    "size": [
     3.08,
     5.06,
     3.94
    ],
-   "triangles": 1138
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "cage",
@@ -2101,14 +2101,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/cage.glb",
    "size": [
     1.83,
     2.1,
     2.34
    ],
-   "triangles": 788
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "stolen-goods",
@@ -2133,14 +2133,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/wanted-board.glb",
    "size": [
     1.79,
     2.3,
     1.54
    ],
-   "triangles": 380
+   "status": "kit",
+   "kit": "propkit:notice_post",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "druid-altar",
@@ -2149,14 +2149,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/druid-altar.glb",
    "size": [
     2.2,
     1.36,
     1.28
    ],
-   "triangles": 499
+   "status": "kit",
+   "kit": "propkit:altar_stone",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "antler-totem",
@@ -2165,14 +2165,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/antler-totem.glb",
    "size": [
     1.92,
     2.98,
     0.88
    ],
-   "triangles": 599
+   "status": "kit",
+   "kit": "propkit:trophy_post",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "wicker-effigy",
@@ -2181,14 +2181,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/wicker-effigy.glb",
    "size": [
     1.65,
     2.42,
     0.92
    ],
-   "triangles": 997
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "spirit-pool",
@@ -2197,14 +2197,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "ready",
-   "file": "avatar-3d/fal/models/final/scenery/spirit-pool.glb",
    "size": [
     2.51,
     0.4,
     2.48
    ],
-   "triangles": 598
+   "status": "kit",
+   "kit": "oathwild",
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
   },
   {
    "id": "shrine-bell",

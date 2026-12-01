@@ -1,12 +1,17 @@
-// The scenery kit gallery: every kit-props.js model in rows, drawn by kit-draw.js exactly as the game draws it.
+// The scenery kit gallery: every kit-props.js model in rows, drawn by kit-draw.js exactly as the game draws it, and
+// (2026-11-30, fal scenery deprecated) every shared-kit piece — House Kit atlas props, Biome Kit ruins / graves / stones —
+// drawn by shared-props-draw.js. ?only=shared shows just those; deprecated rows are never shown.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { kitModel, KIT_IDS } from '../js/client/render/kit-props.js';
 import { createKitDraw } from '../js/client/render/kit-draw.js';
+import { SHARED } from '../js/client/render/shared-props.js';
+import { createSharedPropsDraw } from '../js/client/render/shared-props-draw.js';
 
 const q = new URLSearchParams(location.search);
 const art = await fetch('../data/art.json').then(r => r.json());
-const rows = art.scenery.filter(a => a.status === 'kit' && KIT_IDS.includes(a.id))
+const rows = art.scenery.filter(a => a.status === 'kit' && (KIT_IDS.includes(a.id) || SHARED[a.id]))
+  .filter(a => q.get('only') !== 'shared' || SHARED[a.id])
   .filter(a => !q.get('group') || a.kind === q.get('group'))
   .filter(a => !q.get('ids') || q.get('ids').split(',').includes(a.id));
 const seed = Number(q.get('seed') || 1);
@@ -22,17 +27,21 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshL
 
 const root = new THREE.Group(); scene.add(root);
 const kit = createKitDraw({ root, tileGroup: () => root, tileKey: () => '0,0' });
+const shared = createSharedPropsDraw({ T: { heightAt: () => 0 }, tileGroup: () => root, tileKey: () => '0,0' });
+// a shared piece's box = its art row's size (what it is fitted to)
+const sharedBox = a => { const [w, , d] = a.size; return { bounds: [-w / 2, 0, -d / 2, w / 2, a.size[1], d / 2] }; };
 // rows of up to 8, spaced by the widest piece in the row; fronts face -Z (toward the camera)
 const perRow = Number(q.get('per') || 8), labels = [];
 let z = 0;
 for (let r = 0; r < rows.length; r += perRow) {
-  const row = rows.slice(r, r + perRow).map(a => ({ a, m: kitModel(a.id, { seed, size: a.size }) }));
+  const row = rows.slice(r, r + perRow).map(a => ({ a, m: SHARED[a.id] ? sharedBox(a) : kitModel(a.id, { seed, size: a.size }) }));
   const gap = Math.max(3, ...row.map(x => x.m.bounds[3] - x.m.bounds[0])) + 1.5;
   const depth = Math.max(3, ...row.map(x => x.m.bounds[5] - x.m.bounds[2])) + 3;
-  row.forEach((x, i) => { const px = (i - (row.length - 1) / 2) * gap; kit.place(x.m, px, 0, z, 0); labels.push({ id: x.a.id, at: new THREE.Vector3(px, -0.1, z + x.m.bounds[2] - 0.4) }); });
+  row.forEach((x, i) => { const px = (i - (row.length - 1) / 2) * gap; if (SHARED[x.a.id]) shared.add(x.a.id, px, 0, z, 0, x.a.size); else kit.place(x.m, px, 0, z, 0); labels.push({ id: x.a.id, at: new THREE.Vector3(px, -0.1, z + x.m.bounds[2] - 0.4) }); });
   z += depth;
 }
 kit.build();
+await shared.build();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 600);
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 1.5, Math.min(z / 2, 10)); camera.position.set(0, 9, -16); controls.update();

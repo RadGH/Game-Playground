@@ -221,6 +221,15 @@ close), `shots/props-grips.png` (every weapon with its grip point as a red ball)
   side bulges more is turned round; the arm point is the middle of the back (not the rim, which left the shield
   floating), pressed onto the forearm (`sockets.py`). Kite shields were already right.
 
+## Scenery is deprecated (owner 2026-11-30)
+
+*"Basically all the scenery by Fal.ai is unusable and really bad. Let's make a rule that Fal.ai only used for characters going forward. The wooden chest, loot bag, and stolen goods are OK but the chest needs improvement. Shrines are OK but not very good. Everything else should not be used in games and should be flagged as deprecated."*
+
+- `data/scenery.json` objects and `data/catalog.json` `scenery` rows carry `status` (keep | deprecated) + `statusNote`. Kept: `chest-common`, `chest-rare`, `chest-epic` (OK — needs improvement), `loot-sack`, `stolen-goods` (OK), `shrine-respawn` (OK, not very good). Every other id is deprecated.
+- The Scenery tab lists the kept props first, badges each row "OK for games" or "Deprecated — don't use in games", dims deprecated rows and greys their models; a status filter (`?pstatus=keep|deprecated`).
+- `tools/refdraw.mjs` and `tools/scenery.sh` refuse a sheet holding a deprecated id; `tools/oathwild-art.mjs` never hands a deprecated model to Oathwild (placed ids get a kit piece; unplaced ones become status "deprecated"). It now also runs without python (keeps the sizes already in art.json).
+- `tests/data.test.js` checks the six kept ids.
+
 ## Oathwild (owner 2026-11-23): animals, region monsters, scenery props
 
 Budget: US$25 for this job (~$12 props / ~$13 enemies). Every paid call carries a tag (`oathwild-props` /

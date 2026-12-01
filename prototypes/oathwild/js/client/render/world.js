@@ -6,6 +6,9 @@
 // shapes by kit-props.js (the playground's set-piece + building kits, and Oathwild's own pieces in the same style) and
 // instanced by kit-draw.js (placed things: one InstancedMesh per shape per tile; trees / rocks / bushes: one baked mesh
 // per kind). Only an id with neither falls back to the plain shape below.
+// fal.ai is for characters only (owner 2026-11-30): the fal scenery GLBs are deprecated except the chests, loot sack,
+// stolen goods and respawn shrine. A kit row named in shared-props.js is drawn by a SHARED kit (House Kit atlas pieces,
+// Biome Kit ruins / graves / stones: shared-props-draw.js); a "deprecated" row is never loaded (a kit stands in, if any).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -13,6 +16,8 @@ import { createGround, GROUND_CFG } from './ground.js';
 import { createGrass } from './grass.js';
 import { kitModel } from './kit-props.js';
 import { createKitDraw } from './kit-draw.js';
+import { createSharedPropsDraw } from './shared-props-draw.js';
+import { TOWN_ART } from './shared-props.js';
 import { createTrees } from './trees.js';
 import { wind } from './wind.js';
 import { createTownView } from './town-draw.js';
@@ -85,6 +90,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   }
   const pending = [];
   const kit = createKitDraw({ root, tileGroup, tileKey: tileOf });
+  const shared = createSharedPropsDraw({ T, tileGroup, tileKey: tileOf, quality });
   const seedAt = (x, z) => ((Math.floor(x * 7.31) * 73856093) ^ (Math.floor(z * 5.17) * 19349663)) >>> 0;
   /** A kit model for an art row (null when the row has a GLB or no kit). Same spot, same seed, same model. */
   const kitFor = (a, seed) => (a && a.status !== 'ready' ? kitModel(a.id, { seed, size: a.size || a.placeholder?.size }) : null);
@@ -100,6 +106,9 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
     tileGroup(x, z).add(holder);
     // a tree is never the flat kit tree (owner 2026-11-26, lessons rule 77): drawn by trees.js like every other tree
     if (TREE_SPECIES[id]) { placedTrees.push({ art: id, x, z, y: gy, rot: facing || 0, h: TREE_SPECIES[id].h * scale }); return holder; }
+    if (a?.status === 'deprecated') console.warn('scenery', id, 'is deprecated (fal scenery) and has no kit piece — placed anyway as a stand-in');
+    // a shared-kit piece (House Kit / Biome Kit): the holder stays as the named spot
+    if (a?.status === 'kit' && shared.add(id, x, gy, z, facing || 0, a.size)) { holder.userData.kit = a.id; return holder; }
     if (a?.status === 'ready' && a.file) {
       pending.push(glb(a.file).then(g => {
         const m = g.scene.clone(true);
@@ -140,11 +149,11 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
     objectMeshes.set(o.id, h);
   }
   // the towns (js/world/town.js plan → town-draw.js); the few town props drawn with the scenery kit go in first
-  const TOWN_ART = { rack: 'weapon-rack', banner: 'banner-village', dummy: 'scarecrow-post' };
   for (const p of town?.props || []) if (TOWN_ART[p.kind]) place(TOWN_ART[p.kind], p.at[0], p.at[1], p.y, p.facing || 0);
   let townView = null;
   if (town) pending.push(createTownView({ T, plan: town, quality, tileGroup, chimneys: kit.chimneys }).then(v => { townView = v; }).catch(e => console.warn('town', e)));
   kit.build();
+  pending.push(shared.build().catch(e => console.warn('shared scenery', e)));
   // the arena place (brainstorm 2026-11-27 §2b): its walls, stands, gates, crowd from the same layout the server walks
   let arenaView = null;
   if (placements.arenaLayout) pending.push(import('./arena-draw.js').then(m => m.createArenaView({ scene: root, L: placements.arenaLayout, quality })).then(v => { arenaView = v; }).catch(e => console.warn('arena', e)));
@@ -253,7 +262,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   return {
     get arena() { return arenaView; },
     get graveyard() { return graveyardView; },
-    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, chimneys: kit.chimneys, get treeStats() { return treeView?.stats || null; }, get townStats() { return townView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
+    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, sharedStats: shared.stats, chimneys: kit.chimneys, get treeStats() { return treeView?.stats || null; }, get townStats() { return townView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
     update(dt, at) {
       wt += dt;
       wind.update(dt);   // the ONE wind: trees, tufts, grass and crops all bend to it (./wind.js)

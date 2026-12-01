@@ -98,3 +98,15 @@ test('Oathwild bodies say their regions; druid forms and mounts are four-legged'
     if (b.druidForm || b.mount) assert.equal(b.skeleton, 'quadruped', b.id);
   }
 });
+
+// owner 2026-11-30: "Fal.ai only used for characters going forward" — the scenery set is deprecated except six props
+test('fal scenery: only the chests, loot bag, stolen goods and respawn shrine are kept; the rest is deprecated', () => {
+  const KEEP = ['chest-common', 'chest-rare', 'chest-epic', 'loot-sack', 'stolen-goods', 'shrine-respawn'];
+  const scen = J('data/scenery.json');
+  for (const o of scen.sheets.flatMap(s => s.objects)) {
+    assert.equal(o.status, KEEP.includes(o.id) ? 'keep' : 'deprecated', o.id);
+    assert.ok(o.statusNote, o.id + ': statusNote');
+  }
+  for (const p of cat.scenery || []) assert.equal(p.status, KEEP.includes(p.id) ? 'keep' : 'deprecated', 'catalog ' + p.id);
+  assert.deepEqual((cat.scenery || []).filter(p => p.status === 'keep').map(p => p.id).sort(), [...KEEP].sort());
+});

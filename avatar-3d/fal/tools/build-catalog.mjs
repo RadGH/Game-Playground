@@ -67,7 +67,8 @@ for (const [id, g] of Object.entries(gear.items)) {
   items.push(it);
 }
 
-// scenery props (Oathwild, data/scenery.json → tools/scenery.sh): real size read from the file (glTF: x wide, y up, z deep)
+// scenery props (Oathwild, data/scenery.json → tools/scenery.sh): real size read from the file (glTF: x wide, y up, z deep).
+// `status` keep | deprecated rides along (owner 2026-11-30: fal.ai is for characters only; the review page badges deprecated ones)
 export function glbBox(file) {
   const b = readFileSync(join(ROOT, file));
   const g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'));
@@ -82,7 +83,7 @@ for (const sh of scen.sheets) for (const o of sh.objects) {
   if (!existsSync(join(ROOT, file)) || o.stage === false) continue;
   const job = o.job || 'scn-' + sh.id;
   const sharing = scen.sheets.flatMap(s => s.objects.map(x => ({ x, sid: s.id }))).filter(({ x, sid }) => (x.job || 'scn-' + sid) === job).length;
-  scenery.push({ id: o.id, name: o.name, kind: o.kind, regions: o.regions || [], file, triangles: glbTriangles(file), size: glbBox(file), tex: o.tex || 512, kb: kb(file), job, cost: round(price(job) / sharing), ...rev({ round: o.round || sh.round, review: o.review, reviewNote: o.reviewNote }) });
+  scenery.push({ id: o.id, name: o.name, kind: o.kind, regions: o.regions || [], file, triangles: glbTriangles(file), size: glbBox(file), tex: o.tex || 512, kb: kb(file), job, cost: round(price(job) / sharing), ...rev({ round: o.round || sh.round, review: o.review, reviewNote: o.reviewNote }), ...(o.status ? { status: o.status, statusNote: o.statusNote || '' } : {}) });
 }
 
 const out = {

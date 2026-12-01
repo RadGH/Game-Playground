@@ -21,6 +21,8 @@ const id = process.argv[2];
 // scenery sheets (Oathwild 2026-11-23): data/scenery.json sheets [{ id, objects: [4 × { id, look }] }] → kind 'scenery4'
 const scen = existsSync(join(ROOT, 'data', 'scenery.json')) ? JSON.parse(readFileSync(join(ROOT, 'data', 'scenery.json'), 'utf8')) : { sheets: [] };
 const sh = scen.sheets.find(x => x.id === id);
+// fal.ai is for characters only (owner 2026-11-30): a sheet with a deprecated scenery object is never drawn again
+if (sh?.objects.some(o => o.status === 'deprecated')) { console.error(`refdraw: sheet ${id} holds deprecated scenery (${sh.objects.filter(o => o.status === 'deprecated').map(o => o.id).join(', ')}) — fal.ai is for characters only; build scenery from the kits`); process.exit(2); }
 const m = sh ? { id, kind: 'scenery4', look: '', objects: sh.objects, view: sh.view } : cat.items.find(x => x.id === id);
 if (!m) { console.error('unknown id ' + id); process.exit(2); }
 const out = join(ROOT, 'ref', id + '.png');

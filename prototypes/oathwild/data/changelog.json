@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-scenery",
+   "date": "2026-11-30",
+   "title": "Camps, ruins, graves and village props redrawn",
+   "items": [
+    "The old bumpy scenery models are gone. Barrels, carts, street lamps, fences, fish racks, the upturned boat, sack piles and weapon racks now match the painted look of the village houses.",
+    "The ruins in the Thornmere Mire, the old graves and the standing stones are carved, weathered stone with moss on them.",
+    "Bandit and goblin camps (tents, banners, bedrolls, fires, barricades, cages, totems), the road markers, waystones and shrines are drawn with wood grain, weathered stone and woven canvas instead of flat colour.",
+    "Everything stands exactly where it stood before, so paths, fights and quests are unchanged. The chests, loot bags, stolen goods and respawn shrines keep their look for now."
+   ]
+  },
+  {
    "id": "2026-11-30-spells",
    "date": "2026-11-30",
    "title": "Cleaner spell effects",

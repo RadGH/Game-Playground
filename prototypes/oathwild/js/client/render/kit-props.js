@@ -407,8 +407,8 @@ B['spirit-pool'] = { src: 'oathwild', build: k => {
   k.on('cyl', 0, -0.05, 0, 2.3, 0.08, 1.9, '#2a3f4a');
   k.on('cyl', 0, 0.03, 0, 2.0, 0.02, 1.6, '#7fe0d8', { tag: 'glow' });
   for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; k.on('pebble', Math.sin(a) * 1.15, -0.04, Math.cos(a) * 0.95, 0.4, 0.28 + (i % 3) * 0.08, 0.34, k.tone('#6f7266', 0.08)); }
-  for (const a of [0.6, 2.8, 4.6]) k.on('rock', Math.sin(a) * 1.3, -0.1, Math.cos(a) * 1.1, 0.35, 1.1, 0.3, '#6a6a60', { yaw: a });
-  for (const a of [0.6, 2.8, 4.6]) rune(k, Math.sin(a) * 1.3, 0.55, Math.cos(a) * 1.1 + 0.16, 0.08, 0.2, '#a8fff0');
+  for (const a of [0.6, 2.8, 4.6]) k.on('rock', Math.sin(a) * 1.3, -0.1, Math.cos(a) * 1.1, 0.35, 0.8, 0.3, '#6a6a60', { yaw: a });
+  for (const a of [0.6, 2.8, 4.6]) rune(k, Math.sin(a) * 1.3, 0.38, Math.cos(a) * 1.1 + 0.16, 0.08, 0.18, '#a8fff0');
   for (let i = 0; i < 6; i++) { const a = i * 1.1 + 0.3; k.on('box', Math.sin(a) * 1.25, 0, Math.cos(a) * 1.05, 0.04, 0.6 + (i % 2) * 0.3, 0.04, '#6e8a40', { rz: 0.1 }); }
   k.glow(0, 0.3, 0, '#7fe0d8');
 } };

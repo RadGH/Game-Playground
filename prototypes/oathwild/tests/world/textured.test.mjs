@@ -75,6 +75,7 @@ test('every art row is textured (ready GLB with pictures / fal body), grandfathe
   const bad = [];
   for (const r of rows) {
     if (r.textured === true || GRANDFATHERED.has(r.id)) continue;
+    if (r.status === 'deprecated') { if (r.file) bad.push(`${r.id}: deprecated but still names ${r.file}`); continue; }   // fal scenery dropped 2026-11-30: never drawn
     if (r.status !== 'ready') { bad.push(`${r.id}: status "${r.status}" (untextured stand-in)`); continue; }
     if (r.file && /\.glb$/i.test(r.file) && !glbHasPictures(r.file)) bad.push(`${r.id}: ${r.file} has no texture`);
   }

@@ -11,9 +11,9 @@ import { TREE_SPECIES } from '../../js/world/scatter.js';
 import { villagerLoop, villagerAt } from '../../js/client/play/villagers.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
-const map = J('../../data/map.json'), towns = J('../../data/towns.json'), placements = J('../../data/placements.json'), npcsFile = J('../../data/npcs.json'), kit = J('../../../../housekit/data/styles.json');
+const map = J('../../data/map.json'), towns = J('../../data/towns.json'), placements = J('../../data/placements.json'), npcsFile = J('../../data/npcs.json'), kit = J('../../../../housekit/data/styles.json'), castle = J('../../../../housekit/data/castle.json');
 const T = createTerrain(map);
-const P = planTowns(T, towns, { placements, npcs: npcsFile.npcs, kit });
+const P = planTowns(T, towns, { placements, npcs: npcsFile.npcs, kit, castle });
 const houseBox = h => ({ x: h.at[0], z: h.at[1], hw: h.w / 2, hd: h.d / 2, facing: h.facing });
 const inBox = (b, x, z, pad = 0) => { const [lx, lz] = toLocal(b, x, z); return Math.abs(lx) < b.hw + pad && Math.abs(lz) < b.hd + pad; };
 function samples(b, step = 0.5) { const out = []; for (let i = 0; i <= Math.ceil(b.hw * 2 / step); i++) for (let k = 0; k <= Math.ceil(b.hd * 2 / step); k++) { const lx = -b.hw + Math.min(b.hw * 2, i * step), lz = -b.hd + Math.min(b.hd * 2, k * step); const c = Math.cos(b.facing), s = Math.sin(b.facing); out.push([b.x + lx * c + lz * s, b.z - lx * s + lz * c]); } return out; }
@@ -21,8 +21,10 @@ const segD = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * d
 const roadDist = (rd, x, z) => { let best = Infinity; for (let q = 0; q < rd.pts.length - 1; q++) best = Math.min(best, segD(x, z, rd.pts[q], rd.pts[q + 1])); return best; };
 const lark = P.houses.filter(h => h.town === 'larkford');
 
-test('Larkford is a full town with room to breathe: 38+ houses, about a third one storey (#182), shops, yards, lamps, villagers', () => {
-  assert.ok(lark.length >= 38, `${lark.length} houses`);
+// (2026-11-30, the House Kit's town planner: every home has a front yard and a back yard now, so Larkford holds fewer
+// houses than its old 47 — roomier on purpose, owner: "cramped alleyways with no front yards")
+test('Larkford is a full town with room to breathe: 34+ houses, about a third one storey (#182), shops, yards, lamps, villagers', () => {
+  assert.ok(lark.length >= 34, `${lark.length} houses`);
   const one = lark.filter(h => h.storeys === 1).length / lark.length;
   assert.ok(one >= 0.2 && one <= 0.45, `${Math.round(one * 100)}% one storey (owner #182: about a third)`);
   assert.ok(lark.some(h => h.shop), 'some shop fronts');
@@ -50,9 +52,9 @@ test('no house stands on any street, square, water or another house (whole footp
   }
 });
 
-test('every house opens onto a street: its door spot is on a street or the square, its front faces the street', () => {
+test('every house opens onto a street: its garden gate (or, for a shop, its door spot) is on a street or the square, its front faces the street', () => {
   for (const h of P.houses.filter(h => !h.landmark)) {    // (hand-placed kit buildings: tests/world/town-kit.test.mjs)
-    const [x, z] = h.door.at;
+    const [x, z] = h.gate || h.door.at;
     const onStreet = T.roads.some(rd => roadDist(rd, x, z) <= rd.width / 2 + 1.6);
     const onSquare = T.places[h.town].pads?.some(p => inBox({ x: p.at[0], z: p.at[1], hw: p.size[0] / 2, hd: p.size[1] / 2, facing: p.angle || 0 }, x, z, 1.6));
     assert.ok(onStreet || onSquare, `${h.id}: door at ${x},${z} opens onto nothing`);
@@ -112,7 +114,7 @@ test('townspeople stand at their work spots: clear of houses, on walkable ground
 });
 
 test('the same data plans the same town (server and every browser agree)', () => {
-  const Q = planTowns(createTerrain(map), towns, { placements, npcs: npcsFile.npcs, kit });
+  const Q = planTowns(createTerrain(map), towns, { placements, npcs: npcsFile.npcs, kit, castle });
   assert.equal(JSON.stringify(Q.houses), JSON.stringify(P.houses));
   assert.equal(JSON.stringify(Q.villagers), JSON.stringify(P.villagers));
   assert.equal(CELL, 3);

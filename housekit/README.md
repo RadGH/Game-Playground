@@ -14,8 +14,9 @@ road, a wall walk with steps up, keeps in their own walled bailey; timber palisa
 dark slate stone, mossy old stone, rough fieldstone, river cobble, warm sandstone, whitewashed limestone, dark basalt) for
 houses, town walls and castles — see "Stone styles".
 **Play:** http://192.168.1.34:8401/housekit/ (dev) · stable: http://192.168.1.34:8400/housekit/ once published.
-**Next:** owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and of the new signs in Oathwild;
-then decide whether Oathwild's own planner should take the kit's front yards / market squares (it keeps its own today);
+**Oathwild (2026-11-30):** its towns are now planned by the kit — `planStreet` along its curved streets, `planMarket` for
+Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the kit's planner" below).
+**Next:** owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
 Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
 **Parked:** see "Parked / not done" at the bottom.
 
@@ -306,12 +307,38 @@ chosen cameras).
 picket palings are most of what the front yards add); the Village tab 55k → 62k triangles with a market square and its seven
 shops; the Market tab ~100k triangles (21 houses, 14 stalls on the square and 7 down the market street). Still one draw call per chunk.
 
-**Oathwild:** it uses its own planner (`js/world/town.js`) and passes each house to the kit, so its streets are
-unchanged. What it does see: every hanging shop sign is the new one (longer bracket, trade-shaped board, on the upper
+**Oathwild (first, same morning):** it used its own planner and only took the new signs — superseded the same day by
+"Oathwild on the kit's planner" below. What it saw then: every hanging shop sign is the new one (longer bracket, trade-shaped board, on the upper
 wall of a two-storey shop); one-storey shops (and the smithy) keep a wall bracket with a smaller board, so no new
 collider appears in the game. Its tests pass unchanged (`tests/world/town-kit`, `ground`, `town`, `bridges`,
 `kit-props`, `chimney`, `arena-gate`, `placements`, `bridge-walk`). Splat Town builds its streets through the kit, so
 its houses now get front yards too (not checked there — that experiment was left alone).
+
+## Oathwild on the kit's planner (2026-11-30)
+
+Owner: *"yes to updating oathwild"*. Oathwild's `js/world/town.js` no longer lays out houses itself: it calls
+`planStreet` for every street of a town, `planMarket` for a market square and `describeCastle` for a town wall, and only
+answers "may I build here?" for its own map (curved roads, hills, the river, fields, landmarks, people's spots, quest
+things). What the kit gained for it — every knob optional, a plain straight street plans exactly as before:
+
+| Knob | Where | What |
+|---|---|---|
+| `st.pts` | planStreet | a curved street `[[x, z]…]` instead of `from` / `to`: each house fronts the chord under it; a curved lane is drawn one strip a stretch |
+| `st.cells` | planStreet | per-street `{ wide, deep, storeys, front, yard, shop, oneStorey }` over the culture / `streetPlan.backYard` — a range or a weighted table `[[value, weight]…]` |
+| `st.lane: false`, `st.startAt` | planStreet | the game draws its own road; where along the street the first plot may start |
+| `opts.fit(box, info)` | planStreet, planMarket | → false refuses a plot (`info.what` 'plot' with `house` / `front` / `back` boxes), a market shop ('shop') or a prop ('prop': lamps, street props, stalls, clutter). A refused plot moves on a metre |
+| `opts.coreAt(x, z)` | planStreet | where houses stand in terraces (the game's town middle) instead of the street's middle share |
+| `m.centreAt` | planMarket | the centre piece off the middle (a crossroads square keeps its roads through the middle) |
+| `rec.plot` | planStreet result | per house `{ street, side, front, yard, gate, path }` — a game routes walkers street → gate → door |
+| `info.stallList`, `info.centreAt` | planMarket result | every stall `{ at, facing, behind }` — `behind` = where a trader stands |
+
+Rule changes that every caller sees: a house that rolls one storey always takes a one-storey type (Oathwild's rule, #182);
+after a refused plot the next one starts at least `alleyMin` (a cart) from the last house (it could start a metre
+after it); a market shop row tries narrower houses before it gives up on what is left of an edge. Walls: Oathwild passes
+a copy of `castle.json` with each gate's passage as wide as its widest road + 0.8 m (data, no kit change) and checks
+the result against its world (water, fields, roads, camps) — a wall that does not fit is left off. Tests: kit
+`node --test housekit/tests/*.test.mjs` (unchanged), Oathwild `tests/world/town-r4.test.mjs`. `tools/snap-town.mjs`
+now runs on Windows too (it compared `file://` + a Windows path).
 
 ## Town buildings and farms (round 3, 2026-11-29)
 
@@ -577,7 +604,7 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | Path | What |
 |---|---|
 | `js/housekit.js` | **the public entry point**: createHouseKit → build / house / street / bridge / names |
-| `js/layout.js` | pure: describeLayout, planStreet, **planMarket**, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, **colliderOf**, **boxesOverlap**, insideBox, toWorld |
+| `js/layout.js` | pure: describeLayout, planStreet (+ curved streets, fit, cells, coreAt for a game's own map), **planMarket**, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, **colliderOf**, **boxesOverlap**, insideBox, toWorld |
 | `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
 | `js/stones.js` | pure: **stone styles** — houseStone, stoneDef, restoneParts, stoneStyles, stoneIds (with `data/styles.json stones`) |
 | `js/castle.js` | pure: **describeCastle**, describeWalls (the `build({ walls, castles })` step), outlineRing, castleStyle(s), insidePoly, offsetPoly, boxCorners, boxesOverlap — with `data/castle.json` |
@@ -618,14 +645,13 @@ The new pieces use the existing atlas squares; these would lift them further (ad
   colliders only block). Towers and the keep are solid (no rooms inside). A round tower's collider is one box 0.8 × its
   diameter (plus `r` for a game with circle colliders). The wall's line is star-shaped round the town's middle, so a
   crescent or L-shaped town gets a fatter wall than it needs; a river or cliff edge does not stop a wall yet (no `skip`
-  area). Oathwild does not use the walls yet (not asked); its towns would pass their houses' boxes to
-  `hk.castle({ wall: true, enclose, roads })`.
+  area). Two roads that leave close together (a junction just outside) get ONE gate and the other is walled off —
+  Oathwild works round it by putting the junction inside (`junction` in its data); a kit fix would bend the line out
+  past where the roads part. The keep picks the highest free ground anywhere, even 90 m off (Oathwild's Thornwatch), and
+  drags the wall with it — a `keep.reach` limit is wanted. Gates take the style's width; a game with wider roads widens
+  it in a copy of castle.json (a per-road width is wanted).
 - `js/kenney-palette.js` is no longer used by anything that draws (bridges moved to the atlas 2026-11-28); kept because
   `town-draw.js` still re-exports it — remove both once nothing imports them.
-- Oathwild's towns keep their own planner (`js/world/town.js`, front strip 1 m) and pass each house to the kit with its
-  town's culture, so they do not get the kit's front yards, gates, paths or market squares yet (round 4). Moving its
-  planner onto `planStreet` / `planMarket` (or giving it the same rules) is the owner's call; its one-storey shops keep a
-  wall-bracket sign until its records carry `front`.
 - Splat Town builds its streets through the kit and so picked up front yards; it was not looked at (left alone on purpose).
 - Front-yard hedges are the culture's full 1.3 m hedge; a low clipped hedge would be a new fence kind.
 - Open bays are closed by a rail or counter in every landmark that has one (so the footprint is one honest collider).
@@ -650,6 +676,9 @@ The new pieces use the existing atlas squares; these would lift them further (ad
   out with a board per trade (shape + paint), sign posts for one-storey shops with a front yard; shop fronts; market
   streets; market squares (`markets[]`, `planMarket`, market stall + market cross props); page: Street on the kit planner,
   Village with a square, a Market tab.
+- 2026-11-30 — Oathwild's towns moved onto the kit's planner: planStreet learnt curved streets, `fit()`, per-street
+  `cells`, `coreAt`, `lane: false`; planMarket `fit()`, `centreAt`, the stall list; one-storey houses always typed; a
+  cart-wide gap after a refused plot; narrower shops before giving up an edge.
 - 2026-11-30 — walls, keeps and castles (`js/castle.js`, `data/castle.json`): a town wall that hugs the town (not a circle),
   towers, gatehouses on every road, wall walk, steps, slope steps; keeps in their own bailey with kit buildings; palisade /
   stone town / castle / ruin; `build({ walls, castles })`, `hk.castle()`; the page's Walls & castles tab with a plan view.

@@ -10,7 +10,8 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ?
 const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'town'), quality = arg('quality', 'medium'), town = arg('town', 'larkford');
 const only = arg('only', '') ? arg('only').split(',') : null;
 const out = fileURLToPath(new URL('../../../../test-results/oathwild-town/', import.meta.url)); mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+// --gpu: the PC's own GPU (Windows: ANGLE on D3D11) instead of the software renderer
+const browser = await chromium.launch({ args: process.argv.includes('--gpu') ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 // --phone: a 390 × 844 phone view (touch) instead of 1280 × 720
 const phone = process.argv.includes('--phone');
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } })).newPage();

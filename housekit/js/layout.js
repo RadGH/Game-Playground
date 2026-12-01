@@ -156,51 +156,82 @@ function propSize(kind, S) { const c = colliderOf(kind, S); return c ? [c[0], c[
  * keeps a fenced back yard with the culture's clutter (one fence between two neighbours, never two). A `market: true`
  * street is wider; its houses are shops with shop fronts right behind a paved apron, and stalls stand down the middle.
  * keepOut = layout boxes no plot may touch (a market square and its shops).
+ *
+ * For a game with its own map (Oathwild, 2026-11-30 — every knob below is optional; a plain straight street is planned
+ * exactly as before):
+ *   st.pts     [[x, z]…] a curved street (instead of from / to): each house fronts the chord under it, like a real lane
+ *   st.cells   { wide, deep, storeys, shop, oneStorey, front, yard } override the culture (and streetPlan.backYard) for
+ *              this street — wide / deep / storeys a range [lo, hi] or a weighted table [[value, weight]…]; front / yard
+ *              a range in metres; shop / oneStorey a share
+ *   st.lane    false = the game draws its own road (no lane piece)
+ *   st.startAt metres along the street where the first plot may start
+ *   opts.fit(box, info)  → false refuses a spot: info.what = 'plot' (box = front yard + house + back yard; info.house /
+ *              info.front / info.back are the three boxes, info.u, info.side) or 'prop' (a lamp or street prop, info.kind).
+ *              A refused plot moves on a metre (a river bank, another street, a hill too steep, the game's own things)
+ *   opts.coreAt(x, z)  → true where houses stand in terraces (the game's town middle) — instead of the street's middle share
+ * A house that rolls one storey always takes a one-storey type (cottage / workshop / long house — owner #182).
+ * Each house record carries `plot`: { street, side, front, yard, gate: [x, z] (null on a market street), path: [door, gate] }.
  */
-export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, quality = 'medium', keepOut = [] } = {}) {
+export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, quality = 'medium', keepOut = [], fit = null, coreAt = null } = {}) {
   const C = S.cell, SP = S.streetPlan, MS = SP.marketStreet;
   const cul = S.cultures[st.culture || culture] || S.cultures[Object.keys(S.cultures).find(k => !k.startsWith('_'))];
   const cultureId = Object.keys(S.cultures).find(k => S.cultures[k] === cul);
   const r = rng(((st.seed ?? seed) * 2654435761) >>> 0 || 1), g = groundAt || (() => 0);
   const market = !!st.market;
-  const [ax, az] = st.from, dx = st.to[0] - ax, dz = st.to[1] - az, L = Math.hypot(dx, dz);
-  const ux = dx / L, uz = dz / L, px = uz, pz = -ux, lw = st.width ?? (market ? MS.width : SP.lane);
-  const along = (u, lat) => [r3(ax + ux * u + px * lat), r3(az + uz * u + pz * lat)];
+  const line = st.pts ? polyline(st.pts) : null;
+  const [ax, az] = line ? st.pts[0] : st.from, dx = line ? 0 : st.to[0] - ax, dz = line ? 0 : st.to[1] - az, L = line ? line.len : Math.hypot(dx, dz);
+  const ux = line ? 0 : dx / L, uz = line ? 0 : dz / L, px = uz, pz = -ux, lw = st.width ?? (market ? MS.width : SP.lane);
+  // a point `lat` metres to the side of the street at u (straight: the old maths, exactly)
+  const along = (u, lat) => { if (!line) return [r3(ax + ux * u + px * lat), r3(az + uz * u + pz * lat)]; const p = line.at(u); return [r3(p.x + p.tz * lat), r3(p.z - p.tx * lat)]; };
+  // the way the street runs under a plot from u0 to u1 (a curve: the chord), and a point beside its middle
+  const dirOf = (u0, u1) => { if (!line) return [ux, uz]; const a = line.at(u0), b = line.at(u1), l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [(b.x - a.x) / l, (b.z - a.z) / l]; };
+  const beside = (u0, u1, lat) => { if (!line) return along((u0 + u1) / 2, lat); const m = line.at((u0 + u1) / 2), [tx, tz] = dirOf(u0, u1); return [r3(m.x + tz * lat), r3(m.z - tx * lat)]; };
   const out = { houses: [], fences: [], props: [], lanes: [] };
   const sides = st.sides === 'left' ? [-1] : st.sides === 'right' ? [1] : [1, -1];
-  const frontR = (cul.front || SP.front).map(v => Math.max(SP.frontMin, v));
+  const ov = st.cells || {};
+  const pickC = (v, fb) => { const x = v ?? fb; if (!Array.isArray(x[0])) return pickRange(x, r); let t = r() * x.reduce((a, [, w]) => a + w, 0); for (const [val, w] of x) if ((t -= w) <= 0) return val; return x[x.length - 1][0]; };
+  const frontR = (ov.front || cul.front || SP.front).map(v => Math.max(SP.frontMin, v));
   const alleyR = cul.alley.map(v => Math.max(SP.alleyMin, v));
   const core = st.core ?? (market ? 1 : SP.core);
+  const shopShare = ov.shop ?? cul.shop, oneShare = ov.oneStorey ?? cul.oneStorey ?? 0;
   const blocked = (x, z) => keepOut.some(b => insideBox(b, x, z));
+  const propOk = (kind, at, facing) => { if (blocked(...at)) return false; if (!fit) return true; const [w, d] = propSize(kind, S); return fit({ at, w, d, yaw: facing }, { what: 'prop', kind }) !== false; };
   const doors = { 1: [], '-1': [] };                                   // where each side's paths / doors meet the lane (u)
-  const facingOf = s => Math.atan2(s * px, s * pz);                    // a house on side s: its door looks back across the lane
+  const facingOf = (s, [tx, tz] = [ux, uz]) => Math.atan2(s * tz, s * -tx);   // a house on side s: its door looks back across the lane
   let n = 0;
   for (const s of sides) {
-    const facing = facingOf(s), xAlong = ux * Math.cos(facing) - uz * Math.sin(facing);
-    const prevSide = xAlong > 0 ? -1 : 1;                              // the end of a house (its local x) toward the one before it
-    let u = 1 + r() * 2;
+    let u = st.startAt ?? 1 + r() * 2, lastEnd = -Infinity;
     while (u < L - 4) {
-      const inCore = Math.abs(u - L / 2) < core * L / 2;
+      // (after a refused plot the next one starts a metre on: never closer than a cart's width to the last house)
+      if (u - lastEnd > 0.01 && u - lastEnd < SP.alleyMin) u = lastEnd + SP.alleyMin;
+      const inCore = coreAt ? !!coreAt(...along(u, 0)) : Math.abs(u - L / 2) < core * L / 2;
       const run = inCore ? pickRange(SP.terrace, r) : 1;
       const fy = market ? MS.apron : r3(between(frontR, r));            // one front line for a whole terrace
       const frontKind = market ? null : pickWeighted(cul.frontFence, r); // and one front fence
       let placed = 0, moved = false;
       for (let k = 0; k < run && u < L - 4; k++) {
-        const wc = pickRange(cul.wide, r), dc = pickRange(cul.deep, r), W = wc * C, D = dc * C;
+        const wc = pickC(ov.wide, cul.wide), dc = pickC(ov.deep, cul.deep), W = wc * C, D = dc * C;
         if (u + W > L - 0.5) { u = L; break; }
-        const yd = st.yards === false ? 0 : pickRange(SP.backYard, r);
+        const yd = st.yards === false ? 0 : pickRange(ov.yard || SP.backYard, r);
+        const dir = dirOf(u, u + W), facing = facingOf(s, dir), xAlong = dir[0] * Math.cos(facing) - dir[1] * Math.sin(facing);
+        const prevSide = xAlong > 0 ? -1 : 1;                            // the end of a house (its local x) toward the one before it
         // the whole plot (front yard + house + back yard) must stay clear of a square / anything kept out
-        const plot = { at: along(u + W / 2, s * (lw / 2 + (fy + D + yd) / 2)), w: W, d: fy + D + yd, yaw: facing };
-        if (keepOut.some(b => boxesOverlap(plot, b))) { u += 1; moved = true; break; }
-        const centre = along(u + W / 2, s * (lw / 2 + fy + D / 2)), storeys = pickRange(cul.storeys, r);
+        const plot = { at: beside(u, u + W, s * (lw / 2 + (fy + D + yd) / 2)), w: W, d: fy + D + yd, yaw: facing };
+        let ok = !keepOut.some(b => boxesOverlap(plot, b));
+        if (ok && fit) {
+          const box = (lat, d) => ({ at: beside(u, u + W, s * lat), w: W, d, yaw: facing });
+          ok = fit(plot, { what: 'plot', u, side: s, house: box(lw / 2 + fy + D / 2, D), front: box(lw / 2 + fy / 2, fy), back: yd ? box(lw / 2 + fy + D + yd / 2, yd) : null }) !== false;
+        }
+        if (!ok) { u += 1; moved = true; break; }
+        const centre = beside(u, u + W, s * (lw / 2 + fy + D / 2)), storeys = pickC(ov.storeys, cul.storeys);
         const spec = {
           at: centre, facing: r3(facing), cells: [wc, dc], storeys: market ? Math.max(MS.minStoreys, storeys) : storeys,
           style: pickWeighted(cul.styles, r), culture: cultureId, roof: Math.floor(r() * 4), plaster: Math.floor(r() * 4),
-          seed: Math.floor(r() * 1e6), shop: r() < (market ? MS.shops : cul.shop), jetty: r() < cul.jetty, chimney: r() < cul.chimney,
+          seed: Math.floor(r() * 1e6), shop: r() < (market ? MS.shops : shopShare), jetty: r() < cul.jetty, chimney: r() < cul.chimney,
           door: wc <= 2 ? Math.floor(r() * 2) : 1 + Math.floor(r() * (wc - 2)), yard: yd, front: fy,
         };
         if (market && spec.shop) spec.shopFront = true;
-        const type = market ? null : oneStoreyType(wc, spec.seed, cul.oneStorey ?? 0);
+        const type = market ? null : oneStoreyType(wc, spec.seed, spec.storeys === 1 ? 1 : oneShare);
         if (type) spec.type = type;
         const rec = houseRecord(spec, S, { groundAt: g, id: `${st.id || 'street'}-${s > 0 ? 'r' : 'l'}${++n}`, quality });
         out.houses.push(rec);
@@ -214,6 +245,7 @@ export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, q
           for (const [a, b] of [[lo, gx - gw / 2], [gx + gw / 2, hi]]) if (b - a > 0.3) out.fences.push({ a: T(a, z), b: T(b, z), kind });
         };
         const doorX = -W / 2 + C * (rec.house.door.cell + 0.5);
+        rec.plot = { street: st.id || null, side: s, front: fy, yard: yd, gate: null, path: null };
         // the back yard: fences on its open sides, a gate in the far one, clutter inside
         if (yd) {
           const fk = pickWeighted(cul.fences, r), z0 = D / 2, z1 = D / 2 + yd;
@@ -241,6 +273,7 @@ export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, q
           for (const x of xs) out.fences.push({ a: T(x, -D / 2 - 0.02), b: T(x, zf), kind: fk });
           out.props.push({ kind: 'yardgate', at: T(doorX, zf), facing: r3(facing), w: SP.gate });
           out.lanes.push(stripPiece(T(doorX, -D / 2 + 0.05), T(doorX, -D / 2 - fy), SP.pathWidth, g, SP.path, 'path', 0.04));
+          rec.plot.gate = T(doorX, -D / 2 - fy); rec.plot.path = [T(doorX, -D / 2 - 0.3), rec.plot.gate];
           doors[s].push(u + W / 2 + doorX * xAlong);
           if (st.props !== false) {
             const near = spec.shop ? (rec.house.storeys === 1 ? 2.0 : 1.6) : 1.3, x0 = Math.min(xa, xb) + 0.25, x1 = Math.max(xa, xb) - 0.25;
@@ -255,34 +288,52 @@ export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, q
             if (spec.shop) out.props.push({ kind: r() < 0.5 ? 'barrel' : 'crate', at: T(doorX + (doorX < 0 ? 1 : -1) * 1.05, -D / 2 - 0.55), facing: r3(facing) });
           }
         }
-        u += W; placed++;
+        u += W; placed++; lastEnd = u;
       }
       if (moved) continue;
       if (u >= L - 4) break;
       // the gap after a terrace (an alley a cart wide) or between detached houses, with a street prop in it when it fits
       const gap = inCore ? between(alleyR, r) : between(SP.detached, r);
       if (st.props !== false && u + gap < L - 1) {
-        const kind = pickWeighted(cul.street, r), box = colliderOf(kind, S), at = along(u + gap / 2, s * (lw / 2 + 1.4));
-        if ((!box || Math.max(box[0], box[1]) < gap - 0.6) && !blocked(...at)) out.props.push({ kind, at, facing: r3(facing) });
+        const kind = pickWeighted(cul.street, r), box = colliderOf(kind, S), at = along(u + gap / 2, s * (lw / 2 + 1.4)), f = r3(facingOf(s, dirOf(u, u + gap)));
+        if ((!box || Math.max(box[0], box[1]) < gap - 0.6) && propOk(kind, at, f)) out.props.push({ kind, at, facing: f });
       }
       u += gap;
     }
   }
   // market stalls down the middle of a wide market street, facing each side in turn
   if (market && st.props !== false && lw >= MS.stallLane) for (let u = MS.stallEvery / 2, i = 0; u < L - 2; u += MS.stallEvery, i++) {
-    const at = along(u, 0);
-    if (!blocked(...at)) out.props.push({ kind: 'marketstall', at, facing: r3(facingOf(i % 2 ? 1 : -1)) });
+    const at = along(u, 0), f = r3(facingOf(i % 2 ? 1 : -1, dirOf(Math.max(0, u - 1), Math.min(L, u + 1))));
+    if (propOk('marketstall', at, f)) out.props.push({ kind: 'marketstall', at, facing: f });
   }
   // street lamps every 14 m, alternate sides, on the lane's edge — never at a gate / door
   if (st.lamps !== false) for (let u = 6, i = 0; u < L - 2; u += 14, i++) {
     const s = i % 2 ? -1 : 1, at = along(u, s * (lw / 2 - 0.3));
-    if (r() < cul.lamps && !doors[s].some(d => Math.abs(d - u) < 1.6) && !blocked(...at)) out.props.push({ kind: 'lantern', at, facing: 0 });
+    if (r() < cul.lamps && !doors[s].some(d => Math.abs(d - u) < 1.6) && propOk('lantern', at, 0)) out.props.push({ kind: 'lantern', at, facing: 0 });
   }
-  // the lane: one piece following the ground along its centre line (no joints to flicker)
-  const nSeg = Math.max(2, Math.ceil(L / 2)), us = Array.from({ length: nSeg + 1 }, (_, i) => L * i / nSeg);
-  const prof = [...us.map(u => [r3(u), r3(g(...along(u, 0)) + 0.05)]), ...us.slice().reverse().map(u => [r3(u), r3(g(...along(u, 0)) - 0.45)])];
-  out.lanes.push({ s: 'prism', m: 'fieldstone', t: '#b8b0a4', top: cul.lane, pts: prof, h: r3(lw), p: [r3(ax), 0, r3(az)], r: [-Math.PI / 2, r3(Math.atan2(dx, dz) - Math.PI / 2), 0], tag: 'lane' });
+  // the lane: one piece following the ground along its centre line (no joints to flicker); a curved street: one piece a
+  // stretch between its bends
+  if (st.lane !== false) {
+    if (!line) {
+      const nSeg = Math.max(2, Math.ceil(L / 2)), us = Array.from({ length: nSeg + 1 }, (_, i) => L * i / nSeg);
+      const prof = [...us.map(u => [r3(u), r3(g(...along(u, 0)) + 0.05)]), ...us.slice().reverse().map(u => [r3(u), r3(g(...along(u, 0)) - 0.45)])];
+      out.lanes.push({ s: 'prism', m: 'fieldstone', t: '#b8b0a4', top: cul.lane, pts: prof, h: r3(lw), p: [r3(ax), 0, r3(az)], r: [-Math.PI / 2, r3(Math.atan2(dx, dz) - Math.PI / 2), 0], tag: 'lane' });
+    } else for (let i = 1; i < st.pts.length; i++) out.lanes.push(stripPiece(st.pts[i - 1], st.pts[i], lw, g, cul.lane, 'lane', 0.05));
+  }
   return out;
+}
+
+/** A street's centre line as arc length → point + unit tangent. */
+function polyline(pts) {
+  const s = [0];
+  for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const len = s[s.length - 1];
+  const at = u => {
+    let i = 1; while (i < pts.length - 1 && s[i] < u) i++;
+    const a = pts[i - 1], b = pts[i], l = (s[i] - s[i - 1]) || 1, t = Math.max(0, Math.min(1, (u - s[i - 1]) / l));
+    return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, tx: (b[0] - a[0]) / l, tz: (b[1] - a[1]) / l };
+  };
+  return { len, at };
 }
 
 const EDGES = ['back', 'front', 'left', 'right'];
@@ -293,8 +344,12 @@ const EDGES = ['back', 'front', 'left', 'right'];
  * rows of striped market stalls (a gap in the front row is the way in), crates and sacks between them, a lamp at each
  * corner, and along each `shops` edge a row of shop houses behind a paved apron, their shop fronts to the square.
  * Returns { houses (records), props, world (parts), area (boxes a street must keep off), info }.
+ * For a game with its own map (Oathwild, 2026-11-30): m.centreAt [lx, lz] moves the centre piece off the middle (a
+ * crossroads square keeps its roads through the middle); opts.fit(box, info) → false refuses a stall, clutter, a lamp
+ * (info.what = 'prop', info.kind) or a shop house (info.what = 'shop'; box = the house and its apron), as in planStreet.
+ * info.stalls lists every stall: { at, facing, behind: [x, z] } — behind = where a trader stands, at the back of it.
  */
-export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, quality = 'medium' } = {}) {
+export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, quality = 'medium', fit = null } = {}) {
   const M = S.market, SP = S.streetPlan, C = S.cell, [w, d] = m.size || M.size, yaw = m.yaw || 0, at = m.at || [0, 0];
   const cul = S.cultures[m.culture || culture] || S.cultures[Object.keys(S.cultures).find(k => !k.startsWith('_'))];
   const cultureId = Object.keys(S.cultures).find(k => S.cultures[k] === cul);
@@ -318,8 +373,11 @@ export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, qu
   for (const z of [-d / 2 + kw / 2, d / 2 - kw / 2]) out.world.push(stripPiece(T(-w / 2, z), T(w / 2, z), kw, g, M.kerb, 'kerb', ky));
   for (const x of [-w / 2 + kw / 2, w / 2 - kw / 2]) out.world.push(stripPiece(T(x, -d / 2 + kw), T(x, d / 2 - kw), kw, g, M.kerb, 'kerb', ky));
   // the centre piece
-  out.props.push({ kind: centreKind, at: T(0, 0), facing: r3(yaw) });
+  const [ccx, ccz] = m.centreAt || [0, 0];
+  out.props.push({ kind: centreKind, at: T(ccx, ccz), facing: r3(yaw) });
   const cc = colliderOf(centreKind, S) || [2, 2], clearR = Math.max(cc[0], cc[1]) / 2 + M.clear;
+  const propOk = (kind, at, facing) => { if (!fit) return true; const [pw, pd] = propSize(kind, S); return fit({ at, w: pw, d: pd, yaw: facing }, { what: 'prop', kind }) !== false; };
+  const stallList = [];
   // stalls in rows along each edge, their counters to the middle; the front row leaves the way in open
   const ST = M.stall, rows = [
     { z: d / 2 - M.rowInset, len: w, f: yaw, pos: t => [t, d / 2 - M.rowInset], behind: [0, 1] },
@@ -332,20 +390,21 @@ export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, qu
     const span = row.len - 2 * M.edge - ST.w;
     if (span < 0) continue;
     const count = Math.floor(span / M.pitch) + 1, ts = Array.from({ length: count }, (_, k) => (k - (count - 1) / 2) * M.pitch);
-    const ok = ts.map(t => { const [x, z] = row.pos(t); return !(row.door && Math.abs(t) < M.entrance / 2 + ST.w / 2) && Math.hypot(x, z) >= clearR + ST.d / 2 && !(m.stalls != null && stalls >= m.stalls); });
+    const ok = ts.map(t => { const [x, z] = row.pos(t); return !(row.door && Math.abs(t) < M.entrance / 2 + ST.w / 2) && Math.hypot(x - ccx, z - ccz) >= clearR + ST.d / 2 && propOk('marketstall', T(x, z), r3(row.f)); });
     ts.forEach((t, k) => {
-      if (!ok[k]) return;
+      if (!ok[k] || (m.stalls != null && stalls >= m.stalls)) return;
       stalls++;
       const [x, z] = row.pos(t);
       out.props.push({ kind: 'marketstall', at: T(x, z), facing: r3(row.f) });
+      stallList.push({ at: T(x, z), facing: r3(row.f), behind: T(x + row.behind[0] * (ST.d / 2 + 0.55), z + row.behind[1] * (ST.d / 2 + 0.55)) });
       if (k + 1 < count && ok[k + 1] && r() < M.clutterOdds) {
-        const [cx, cz] = row.pos(t + M.pitch / 2);
-        out.props.push({ kind: pickWeighted(M.clutter, r), at: T(cx + row.behind[0] * 0.35, cz + row.behind[1] * 0.35), facing: r3(row.f + (r() - 0.5) * 0.6) });
+        const [cx, cz] = row.pos(t + M.pitch / 2), kind = pickWeighted(M.clutter, r), at = T(cx + row.behind[0] * 0.35, cz + row.behind[1] * 0.35), f = r3(row.f + (r() - 0.5) * 0.6);
+        if (propOk(kind, at, f)) out.props.push({ kind, at, facing: f });
       }
     });
   }
   // a lamp at each corner
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.props.push({ kind: 'lantern', at: T(sx * (w / 2 - M.lampInset), sz * (d / 2 - M.lampInset)), facing: 0 });
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const at = T(sx * (w / 2 - M.lampInset), sz * (d / 2 - M.lampInset)); if (propOk('lantern', at, 0)) out.props.push({ kind: 'lantern', at, facing: 0 }); }
   // shop houses along the chosen edges, behind a paved apron, their shop fronts to the square
   const tradeIds = Object.keys(S.trades).filter(k => !k.startsWith('_'));
   let n = 0;
@@ -356,8 +415,13 @@ export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, qu
     out.world.push(stripPiece(T(...a0), T(...a1), M.apron, g, surf, 'apron', M.lift));
     let t = -len / 2 + 0.2, run = 0, runLen = pickRange(SP.terrace, r);
     while (t < len / 2) {
-      const wc = pickRange(cul.wide, r), dc = pickRange(cul.deep, r), W = wc * C, D = dc * C;
-      if (t + W > len / 2 - 0.2) break;
+      let wc = pickRange(cul.wide, r);
+      const dc = pickRange(cul.deep, r), D = dc * C;
+      // (the widest house up to the one picked that fits what is left of the edge — and, with a game's fit(), its ground)
+      const fits = k => t + k * C <= len / 2 - 0.2 && (!fit || fit({ at: T(...loc(t + k * C / 2, (M.apron + D) / 2)), w: k * C, d: r3(M.apron + D), yaw: facing }, { what: 'shop', edge: e }) !== false);
+      while (wc >= 2 && !fits(wc)) wc--;
+      if (wc < 2) { if (t + 2 * C > len / 2 - 0.2) break; t += 1; run = 0; continue; }
+      const W = wc * C;
       const spec = {
         at: T(...loc(t + W / 2, M.apron + D / 2)), facing, cells: [wc, dc], storeys: Math.max(SP.marketStreet.minStoreys, pickRange(cul.storeys, r)),
         style: pickWeighted(cul.styles, r), culture: cultureId, roof: Math.floor(r() * 4), plaster: Math.floor(r() * 4), seed: Math.floor(r() * 1e6),
@@ -371,7 +435,7 @@ export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, qu
       if (++run >= runLen) { t += between([SP.alleyMin, SP.alleyMin + 1.2], r); run = 0; runLen = pickRange(SP.terrace, r); }
     }
   }
-  out.info = { id, at, size: [w, d], yaw: r3(yaw), centre: centreKind, stalls, shops: out.houses.length };
+  out.info = { id, at, size: [w, d], yaw: r3(yaw), centre: centreKind, centreAt: T(ccx, ccz), stalls, shops: out.houses.length, stallList };
   return out;
 }
 

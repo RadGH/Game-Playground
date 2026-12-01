@@ -16,7 +16,7 @@ const src = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 test('every Larkford house: the game path and the page path give the same pieces', () => {
   const game = snapTown('larkford');                            // what town-draw.js hands the kit (live planner)
   const page = J('../data/larkford.json');                      // what the page opens
-  assert.ok(game.houses.length >= 38, `${game.houses.length} houses`);
+  assert.ok(game.houses.length >= 34, `${game.houses.length} houses`);   // (2026-11-30: a front and a back yard for every home — roomier, fewer)
   assert.equal(page.houses.length, game.houses.length, 'data/larkford.json is behind the planner — run node housekit/tools/snap-town.mjs');
   for (let i = 0; i < game.houses.length; i++) {
     const g = game.houses[i], p = JSON.parse(JSON.stringify(page.houses[i]));

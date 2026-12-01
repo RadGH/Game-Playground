@@ -10,11 +10,13 @@ gate, path, garden) before every home, alleys a cart wide, detached houses at th
 market squares (paving, kerb, market cross / well / fountain, stall rows, shops facing in) — see "Round 4".
 **Walls (2026-11-30):** town walls that hug the town instead of a circle, towers at the corners, a gatehouse on every
 road, a wall walk with steps up, keeps in their own walled bailey; timber palisade, stone town wall, castle, ruin — see
-"Walls, keeps and castles" and the page's **Walls & castles** tab.
+"Walls, keeps and castles" and the page's **Walls & castles** tab. **Stone styles (2026-11-30):** eight stones (grey ashlar,
+dark slate stone, mossy old stone, rough fieldstone, river cobble, warm sandstone, whitewashed limestone, dark basalt) for
+houses, town walls and castles — see "Stone styles".
 **Play:** http://192.168.1.34:8401/housekit/ (dev) · stable: http://192.168.1.34:8400/housekit/ once published.
 **Next:** owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and of the new signs in Oathwild;
 then decide whether Oathwild's own planner should take the kit's front yards / market squares (it keeps its own today);
-Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, flagstones).
+Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
 **Parked:** see "Parked / not done" at the bottom.
 
 ## The rule: changes land in the kit (owner 2026-11-29)
@@ -71,6 +73,65 @@ Owner, 2026-11-26: *"Can the modular building system be created and synced to an
 and extend it there? It's a good start but could use more decorations and textures."* Textures: *"Codex painted in a
 world of warcraft type of style. Big wood regions, borders, panels."*
 
+## Stone styles (2026-11-30)
+
+Owner, 2026-11-30: *"yes please more stone styles would be useful"* — after castles and town walls all read as warm pale
+sandstone (the kit had one cut-stone painting).
+
+| Id | Name | Painting | Default for |
+|---|---|---|---|
+| `sandstone` | Warm sandstone | the original `stone` square (unchanged) | any house / wall that picks nothing; the vale town (Larkford) |
+| `ashlar-grey` | Grey ashlar | new: cool grey cut blocks, thin dark joints, a few stained blocks | **castle**, stone town |
+| `granite` | Dark slate stone | new: dark blue-grey split-faced slate blocks | (pick it) |
+| `mossy-stone` | Mossy old stone | new: worn grey-brown blocks, moss in the joints, lichen | **ruined castle**, forest hold |
+| `fieldstone` | Rough fieldstone | the original rubble square, as the whole wall | timber village |
+| `cobble-river` | River cobble | new: round river stones in pale mortar | fishing hamlet |
+| `limestone` | Whitewashed limestone | new: pale cream soft-cornered blocks | market town |
+| `basalt-block` | Dark basalt block | new: massive near-black volcanic blocks, crisp pale edges (dwarven) | (pick it) |
+
+Two more new squares go with them: `dressed` (smooth light-grey cut stone, tinted per stone: the **trim** — quoins,
+lintels, a keep's pilasters and string courses) and `flagstones` (paving; now the walk on top of stone town walls and
+castle walls).
+
+**How to pick a stone** (data: `data/styles.json stones`, code: `js/stones.js`):
+
+- a house: `stone` on its record (`hk.house({ …, stone: 'granite' })`, `houses: [{ …, stone }]`) → else its culture's
+  `stone` → else its style's `stone` → else sandstone;
+- a wall / castle: `walls: [{ style, stone }]`, `hk.castle({ style, stone })` → else the castle.json style's `stone`
+  (castle grey ashlar, ruin mossy) → else the description's culture's (a town wall) → else sandstone; the bailey's
+  buildings are built in the same stone; `town.walls[i].stone` says which one was used;
+- the page: the **Stone** chips on One house (`?stone=`) and Walls & castles (`?wstone=`); "Style's own" = the rule above.
+
+How a stone repaints: every part already described with the cut-stone look (`stone`) or the rubble look (`fieldstone`)
+— wall pieces, towers, keeps, plinths, chimneys, steps, battlements, the bailey well — takes the stone's look (`swap`),
+and each tint keeps its own light / dark and warm / cool shift (tint ÷ the look's usual tint × the stone's tint), so a
+dark base course stays darker than the wall above it. Quoins and lintels move to the stone's `trim`. The sandstone has no
+`swap`: those houses are exactly what they were (Oathwild's Larkford test still holds). Adding a stone = one `stones` row
+(+ a painting if it needs a new square).
+
+**How the textures were made:** Codex painted the eight new squares (`node housekit/tools/codex-textures.mjs ashlar-grey
+granite mossy-stone cobble-river limestone basalt-block dressed flagstones`, three batches at once, about a minute each;
+prompts and logs in `ref/<id>/`, pictures kept as `painted.webp`) in the same "classic fantasy MMO" style line as the
+first seventeen, so they read as one family. `tools/textures.json` calms some down (`sat`) and lifts the dark ones
+(`gain`: slate × 1.4, basalt × 1.5, mossy × 1.15, grey ashlar × 1.12) so each sits near the sandstone on the page (average
+brightness in the atlas: sandstone 132, grey ashlar 144, slate 84, mossy 103, river cobble 109, limestone 223, basalt 72).
+Remake one: edit its row's `what` / `sat` / `gain`, `node housekit/tools/codex-textures.mjs <id> --again` (the builder
+reads painted.png or painted.webp), then `node housekit/tools/build-atlas.mjs`.
+
+**The atlas grew:** 4 × 6 squares of 512 px (was 4 × 4): `textures/atlas.webp` 2048 × 3072 (980 KB file, about 34 MB on
+the graphics card with mipmaps, was 22 MB) and `atlas-1024.webp` 1024 × 1536 for Low (338 KB, about 8 MB, was 5.6 MB).
+Every old square keeps its column and row; `data/atlas.json` rects are fractions of the width and of the height (new
+`width` / `height`; `size` = the width, for older readers). `atlasMaterial(tex, size, A)` works the mip level out per
+axis (`size` = the width, or [width, height]). Oathwild's dungeon has its own copy of that shader with one number for the
+size: it still draws right; only its mip level is a touch sharp up and down on the taller atlas.
+
+Pictures looked at (GPU Chromium, desktop + phone): the castle in all eight stones from above, at the gatehouse and at
+the keep; the ruin (mossy, its default) and the stone town wall (grey ashlar from its culture); a palisade; a stone house
+in every stone, from afar and close up. **Parked:** stone fences, market crosses and street wells keep the sandstone
+(props outside a house / castle are not repainted yet). **Note for Oathwild:** its towns pass cultures, so once
+published its stone towns' stone houses draw in grey ashlar, its timber village's stone ground floors in fieldstone and
+its forest hold's in mossy stone (Larkford and anything without a culture stone are unchanged).
+
 ## Walls, keeps and castles (2026-11-30)
 
 Owner, 2026-11-30: *"Also missing: Keeps and castles and walls. We built this for Thousandvale (walls around villages)
@@ -125,6 +186,7 @@ const c = describeCastle({ style, seed, enclose, roads, keep }, CASTLE, styles, 
 | Field (spec) | What |
 |---|---|
 | `style` | `palisade` / `town` / `castle` / `ruin` (`castleStyles()` lists them with labels) |
+| `stone` | a `data/styles.json stones` id (see "Stone styles"); else the style's, else `culture`'s |
 | `seed` | same seed + same input = the same walls |
 | `enclose` | `{ boxes: [kit colliders], points: [[x, z]] }` — what the wall goes round (`polygon: [[x, z]…]` also works); `build({ walls })` passes every house with its back yard |
 | `roads` | `[{ pts: [[x, z]…], width, draw }]` — every crossing gets a gatehouse; `draw: true` lays a track from the gate out along it; `build()` adds its streets |
@@ -404,14 +466,14 @@ and jetties hang above head height. The server's colliders (town.js `boxes`) are
 
 ## Textures (1e)
 
-`tools/textures.json` lists 17 textures. **Codex paints every one** (art only — Codex writes no code here):
+`tools/textures.json` lists 25 textures (17 + the 8 stone-style paintings of 2026-11-30, see "Stone styles"). **Codex paints every one** (art only — Codex writes no code here):
 
 ```
 node housekit/tools/codex-textures.mjs [id…] [--again]      # → ref/<id>/painted.png (kept in git as painted.webp) (+ prompt, log); at most ~3 batches at once
-python3 housekit/tools/build-atlas.py                       # → textures/atlas.webp (2048), atlas-1024.webp, data/atlas.json
+node housekit/tools/build-atlas.mjs                         # → textures/atlas.webp (2048 × 3072), atlas-1024.webp (1024 × 1536), data/atlas.json — about 4 s
 ```
 
-`build-atlas.py` crops each painting square, makes it repeat without a seam (a half-offset blend only where its own
+`build-atlas.mjs` (Node + Playwright's Chromium for the picture work; it replaced the Python `build-atlas.py` on 2026-11-30 — the Windows PC has no Python — with the same steps, checked to within 2/255 per square) crops each painting square, makes it repeat without a seam (a half-offset blend only where its own
 edges don't already meet), evens out plaster and cloth so a tint reads as one colour, and wraps a 32 px gutter of its own
 pixels round each square so mipmaps never bleed. `paintwood` is made from the planks painting (greyed, lightened) so
 shutters and window boxes take their own paint colour. A texture Codex has not painted yet gets a flat stand-in and is
@@ -517,15 +579,16 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `js/housekit.js` | **the public entry point**: createHouseKit → build / house / street / bridge / names |
 | `js/layout.js` | pure: describeLayout, planStreet, **planMarket**, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, **colliderOf**, **boxesOverlap**, insideBox, toWorld |
 | `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
+| `js/stones.js` | pure: **stone styles** — houseStone, stoneDef, restoneParts, stoneStyles, stoneIds (with `data/styles.json stones`) |
 | `js/castle.js` | pure: **describeCastle**, describeWalls (the `build({ walls, castles })` step), outlineRing, castleStyle(s), insidePoly, offsetPoly, boxCorners, boxesOverlap — with `data/castle.json` |
 | `js/build.js` | three.js: loadHouseKit, atlasMaterial, kitPiece, the triangle sink, houseMesh |
 | `js/kenney-palette.js` | the old repainted Kenney palette + loader, kept for Oathwild's bridge posts |
 | `js/page.js`, `index.html`, `housekit.css` | the review page (`js/page-walls.js`: the Walls & castles tab) |
 | `data/styles.json` | every knob |
 | `data/castle.json` | walls, towers, gates, keeps, baileys: every knob per style |
-| `data/atlas.json`, `textures/atlas*.webp` | written by `tools/build-atlas.py` |
+| `data/atlas.json`, `textures/atlas*.webp` | written by `tools/build-atlas.mjs` |
 | `data/larkford.json` | Larkford's houses as the game hands them to the kit (`tools/snap-town.mjs`) |
-| `tools/` | `textures.json` + `codex-textures.mjs` (Codex), `build-atlas.py`, `snap-town.mjs` |
+| `tools/` | `textures.json` + `codex-textures.mjs` (Codex), `build-atlas.mjs`, `snap-town.mjs` |
 | `ref/<id>/` | Codex's paintings, prompts and logs |
 | `tests/` | `describe.test.mjs`, `same-house.test.mjs`, `layout.test.mjs` (node), `shots.mjs` (page pictures, desktop + phone), `coplanar.mjs` (no two faces in one plane), `round4-shots.mjs` (round 4 pictures on the GPU: street, village, market, signs), `look.mjs` (one view from chosen cameras) |
 | `shots/` | before / after pictures of the page for each round |
@@ -539,15 +602,13 @@ Credits: Kenney Fantasy Town Kit and Survival Kit (CC0, already in `shared/credi
 ## Paintings wanted (Codex, later — art only)
 
 The new pieces use the existing atlas squares; these would lift them further (add to `tools/textures.json`, then
-`tools/codex-textures.mjs` + `tools/build-atlas.py`):
+`tools/codex-textures.mjs` + `tools/build-atlas.mjs`):
 
 - **net** — knotted fishing net, diamond mesh of tan cord on transparent-looking dark gaps, a cork float row; WoW style, big
   readable knots (nets on walls and racks use tinted `cloth` cords today).
 - **rope** — a coil seen from above and coiled rope along a band (rope coils use `cloth`).
 - **brick** — warm red brick courses with pale mortar and a few darker headers, for a brick-town culture.
 - **dirt lane** — packed earth with wheel ruts, pebbles and grass at the edges (lanes are cobbles or planks today).
-- **grey ashlar** — cool grey cut-stone blocks with thin dark joints and a few weathered, mossy blocks, for castles and
-  town walls (they use the warm sandstone `stone` square, lightened; a grey castle needs its own painting).
 - **painted boards** — horizontal clapboard (shiplap) with strong shadow lines under each board; the fisher cottages use
   the greyed planks (`paintwood`) and would read better as clapboard.
 
@@ -592,3 +653,6 @@ The new pieces use the existing atlas squares; these would lift them further (ad
 - 2026-11-30 — walls, keeps and castles (`js/castle.js`, `data/castle.json`): a town wall that hugs the town (not a circle),
   towers, gatehouses on every road, wall walk, steps, slope steps; keeps in their own bailey with kit buildings; palisade /
   stone town / castle / ruin; `build({ walls, castles })`, `hk.castle()`; the page's Walls & castles tab with a plan view.
+- 2026-11-30 — stone styles: eight stones (six new Codex paintings + trim and flagstone squares) as data (`stones`),
+  picked per house / culture / style / castle; the atlas grew to 2048 × 3072; `tools/build-atlas.mjs` replaced the Python
+  builder; Stone chips on the page.

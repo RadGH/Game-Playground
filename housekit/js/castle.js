@@ -11,6 +11,7 @@
 //     roads: [{ pts: [[x, z]…], width, draw }],     // every road crossing the wall gets a gatehouse; draw: a track outside
 //     keep: { at, shape, roof, buildings } | true | false,  // an inner bailey with a keep (at: omitted = the highest clear spot)
 //     wall: true,                                  // false: just the keep and its bailey (a lone castle)
+//     stone: 'ashlar-grey',                        // data/styles.json stones (else culture's stone, else the style's)
 //   }, CASTLE, styles, { groundAt });
 //   c.parts    kit parts in the WORLD frame — kit.addParts(sink, c.parts)
 //   c.houses   inner bailey buildings [{ house, ctx, parts, look, smoke }] (house frame, like describeLayout's houses)
@@ -32,6 +33,9 @@ const NODE_STYLES = IS_NODE ? JSON.parse((await import('node:fs')).readFileSync(
 
 import { houseRecord, houseBoxes, houseBox } from './layout.js';
 import { describeHouse, describeProp, rng, pickWeighted } from './describe.js';
+import { stoneDef, restoneParts } from './stones.js';
+/** castle parts painted in a stone's trim (data/styles.json stones) instead of its wall stone */
+const TRIM_TAGS = ['keep pilaster', 'keep course', 'keep lintel'];
 
 const TAU = Math.PI * 2, PI = Math.PI;
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -827,6 +831,8 @@ export function describeCastle(spec = {}, C = CASTLE, S = NODE_STYLES, { groundA
   const g = groundAt || (() => spec.ground ?? 0);
   const st = castleStyle(spec.style || 'town', C);
   const P = sinkOf(), ctx = { P, g, R, ruin: st.ruin || null };
+  // the stone (data/styles.json stones, js/stones.js): the spec's, else the style's (castle, ruin), else its culture's (a town wall); none = sandstone
+  const stone = S ? stoneDef(S, spec.stone || st.stone || (spec.culture && S.cultures?.[spec.culture]?.stone)) : null;
   const out = { parts: P.parts, boxes: P.boxes, houses: [], gates: [], walkTop: [], stairs: [], towers: [], rings: [], footprint: null, keep: null, conflicts: [], style: st.id };
   const roads = (spec.roads || []).map(rd => ({ ...rd, pts: rd.pts || [rd.from, rd.to], width: rd.width ?? 5 }));
   const enc = spec.enclose || {};
@@ -922,7 +928,7 @@ export function describeCastle(spec = {}, C = CASTLE, S = NODE_STYLES, { groundA
             const box = { at: [at[0] - n[0], at[1] - n[1]], w: probe.w, d: probe.d + 2, yaw: f };      // (+2 in front: the door kept clear)
             if (!boxCorners(box, 0.3).every(p => insidePoly(innerPoly, ...p))) continue;
             if (taken.some(o => boxesOverlap(o, box, 1))) continue;
-            const rec = houseRecord({ ...hs, id: `bailey-${name}`, at: [r3(at[0]), r3(at[1])], facing: r3(f), seed: seed * 31 + bi * 7 }, Sx, { groundAt: g, id: `bailey-${name}`, quality });
+            const rec = houseRecord({ ...hs, id: `bailey-${name}`, at: [r3(at[0]), r3(at[1])], facing: r3(f), seed: seed * 31 + bi * 7, ...(stone ? { stone: stone.id } : {}) }, Sx, { groundAt: g, id: `bailey-${name}`, quality });
             const d2 = describeHouse(rec.house, Sx, rec.ctx);
             out.houses.push({ house: rec.house, ctx: rec.ctx, parts: d2.parts, look: d2.look, smoke: d2.smoke.map(([x, y, z]) => { const [wx, wz] = toW(rec.house.at, rec.house.facing, x, z); return [r3(wx), y, r3(wz)]; }), name });
             P.boxes.push(...houseBoxes(rec.house, Sx).map(b2 => ({ ...b2, kind: b2.kind === 'house' ? 'bailey ' + name : b2.kind })));
@@ -986,6 +992,8 @@ export function describeCastle(spec = {}, C = CASTLE, S = NODE_STYLES, { groundA
     const W = ks.wall, half = W.thick / 2 + (W.base?.out ?? W.rails?.d ?? 0);
     out.footprint = { line: keepRing.line, outer: offsetPoly(keepRing.line, half + 0.5), inner: offsetPoly(keepRing.line, -(half + 0.5)) };
   }
+  if (stone) { const rp = restoneParts(P.parts, stone, TRIM_TAGS); P.parts.length = 0; P.parts.push(...rp); }
+  out.stone = stone?.id || 'sandstone';
   out.stats = { parts: P.parts.length + out.houses.reduce((s, h) => s + h.parts.length, 0), boxes: P.boxes.length, towers: out.towers.length, gates: out.gates.length, houses: out.houses.length, wallLength: r3(out.rings.reduce((s, r) => s + r.line.reduce((a, p, i) => a + dist(p, r.line[(i + 1) % r.line.length]), 0), 0)) };
   return out;
 }
@@ -1003,8 +1011,8 @@ export function describeWalls(desc, L, S, { groundAt = null, quality = 'medium' 
   });
   const streets = (desc.streets || []).map(st => ({ pts: [st.from, st.to], width: st.width ?? 5 }));
   const out = [];
-  (desc.walls || []).forEach((w, i) => out.push(describeCastle({ seed: (desc.seed ?? 1) * 101 + i, ...w, enclose: { boxes: [...boxes, ...(w.enclose?.boxes || [])], points: w.enclose?.points }, roads: [...streets, ...(w.roads || [])] }, CASTLE, S, { groundAt, quality })));
-  (desc.castles || []).forEach((w, i) => out.push(describeCastle({ seed: (desc.seed ?? 1) * 211 + i, wall: false, keep: {}, ...w, avoid: { boxes }, roads: [...streets, ...(w.roads || [])] }, CASTLE, S, { groundAt, quality })));
+  (desc.walls || []).forEach((w, i) => out.push(describeCastle({ seed: (desc.seed ?? 1) * 101 + i, culture: desc.culture, ...w, enclose: { boxes: [...boxes, ...(w.enclose?.boxes || [])], points: w.enclose?.points }, roads: [...streets, ...(w.roads || [])] }, CASTLE, S, { groundAt, quality })));
+  (desc.castles || []).forEach((w, i) => out.push(describeCastle({ seed: (desc.seed ?? 1) * 211 + i, culture: desc.culture, wall: false, keep: {}, ...w, avoid: { boxes }, roads: [...streets, ...(w.roads || [])] }, CASTLE, S, { groundAt, quality })));
   return out;
 }
 

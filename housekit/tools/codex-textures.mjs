@@ -1,8 +1,8 @@
 // House Kit: Codex paints the textures listed in tools/textures.json (ART ONLY — Codex writes no code here).
 //   node housekit/tools/codex-textures.mjs [id…] [--again]
-// Out: ref/<id>/painted.png (+ prompt.txt, codex.log). Then: python3 housekit/tools/build-atlas.py
+// Out: ref/<id>/painted.png (+ prompt.txt, codex.log; keep it in git as painted.webp). Then: node housekit/tools/build-atlas.mjs
 // Codex can run out of usage mid-batch: whatever is painted is kept; run again later for the rest (painted ids are
-// skipped unless --again). An id Codex never painted keeps the stand-in from build-atlas.py (it prints which).
+// skipped unless --again). An id Codex never painted keeps the stand-in from build-atlas.mjs (it prints which).
 // Copied from avatar-3d/spellkit/tools/codex-sheets.mjs (same call, same "find the picture Codex kept" fallback).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -53,7 +53,7 @@ let made = 0; const failed = [];
 for (const id of ids) {
   const t = S.textures[id];
   if (!t) { console.error('unknown texture ' + id); continue; }
-  if (t.from) continue;                                     // made from another painting by build-atlas.py
+  if (t.from) continue;                                     // made from another painting by build-atlas.mjs
   const job = join(ROOT, 'ref', id);
   mkdirSync(job, { recursive: true });
   if ((existsSync(join(job, 'painted.png')) || existsSync(join(job, 'painted.webp'))) && !again) { console.log(`${id}: already painted`); continue; }

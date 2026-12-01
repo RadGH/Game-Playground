@@ -186,18 +186,21 @@ async function loadHouseKitFresh({ quality = 'medium', styles = null, atlas = nu
   return kit;
 }
 
-/** The one material: Lambert, the atlas, vertex tints, and each atlas square repeating on its own. */
+/** The one material: Lambert, the atlas, vertex tints, and each atlas square repeating on its own. `size` = the loaded
+ *  picture's width in px (or [width, height]); the atlas may be taller than wide (A.width x A.height: 2048 x 3072 since
+ *  the stone styles, 2026-11-30), so the mip level is worked out per axis. */
 export function atlasMaterial(tex, size, A) {
+  const px = Array.isArray(size) ? size : [size, size * (A.height || A.size || size) / (A.width || A.size || size)];
   const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true });
   mat.name = 'housekit atlas';
   const maxLod = Math.log2(A.gutter || 32) - 0.5;
   mat.onBeforeCompile = sh => {
-    sh.uniforms.atlasSize = { value: size };
+    sh.uniforms.atlasSize = { value: new THREE.Vector2(px[0], px[1]) };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 tile;\nvarying vec4 vTile;\nvarying vec2 vTUv;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvTile = tile; vTUv = uv;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform float atlasSize;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;')
       .replace('#include <map_fragment>', `
         vec2 hkCell = fract(vTUv);
         vec2 hkUv = vTile.xy + hkCell * vTile.zw;
@@ -206,7 +209,7 @@ export function atlasMaterial(tex, size, A) {
         vec4 sampledDiffuseColor = textureLod(map, hkUv, hkLod);
         diffuseColor *= sampledDiffuseColor;`);
   };
-  mat.customProgramCacheKey = () => 'housekit-atlas-v1';
+  mat.customProgramCacheKey = () => 'housekit-atlas-v2';
   return mat;
 }
 

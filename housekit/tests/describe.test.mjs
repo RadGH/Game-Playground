@@ -46,6 +46,8 @@ function sample(S) {
     out.push(describeHouse(h, S, { streetY: h.floorY - 0.3, yard: { d: 5, y: 0 }, quality: 'medium' }));
   }
   out.push(describeHouse(houseFromKnobs({ kind: 'tower', style: 'wood', ownStyle: true, roofKind: 'shingles', seed: 4 }, S), S, ctx('medium')));
+  // stone styles (2026-11-30): a stone house and a plastered one (stone base, quoins, lintels) in every stone
+  for (const stone of Object.keys(S.stones || {})) if (!stone.startsWith('_')) for (const style of ['stone', 'plaster']) out.push(describeHouse({ ...houseFromKnobs({ style, wc: 3, dc: 2, storeys: 2, seed: 21 }, S), stone }, S, ctx('medium', allOn)));
   const g = { groundAt: () => 0 };
   for (const kind of ['wood', 'hedge', 'stone', 'picket']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
   for (const kind of propKinds(S)) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));

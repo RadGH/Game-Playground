@@ -1,17 +1,19 @@
 {
- "_doc": "written by tools/build-atlas.py \u2014 do not edit by hand. rect = [u, v, w, h] of the painted area as fractions of the atlas (v 0 = top row); metres = world size of one repeat.",
+ "_doc": "written by tools/build-atlas.mjs — do not edit by hand. rect = [u, v, w, h] of the painted area as fractions of the atlas width (u, w) and height (v, h) (v 0 = top row); metres = world size of one repeat. size = width (kept for older readers); the atlas is width x height (4 squares of 512 across, 6 rows since the stone styles 2026-11-30); the small one is half of each.",
  "file": "atlas.webp",
  "small": "atlas-1024.webp",
  "size": 2048,
+ "width": 2048,
+ "height": 3072,
  "slot": 512,
  "gutter": 32,
  "tiles": {
   "plaster": {
    "rect": [
     0.015625,
-    0.015625,
+    0.010417,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 2.4,
    "tile": "wrap",
@@ -20,9 +22,9 @@
   "timber": {
    "rect": [
     0.265625,
-    0.015625,
+    0.010417,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 1.6,
    "tile": "band",
@@ -31,20 +33,20 @@
   "planks": {
    "rect": [
     0.515625,
-    0.015625,
+    0.010417,
     0.21875,
-    0.21875
+    0.145833
    ],
-   "metres": 2.0,
+   "metres": 2,
    "tile": "wrap",
    "source": "codex"
   },
   "stone": {
    "rect": [
     0.765625,
-    0.015625,
+    0.010417,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 2.4,
    "tile": "wrap",
@@ -53,9 +55,9 @@
   "fieldstone": {
    "rect": [
     0.015625,
-    0.265625,
+    0.177083,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 2.2,
    "tile": "wrap",
@@ -64,9 +66,9 @@
   "shingles": {
    "rect": [
     0.265625,
-    0.265625,
+    0.177083,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 1.8,
    "tile": "wrap",
@@ -75,9 +77,9 @@
   "slate": {
    "rect": [
     0.515625,
-    0.265625,
+    0.177083,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 1.8,
    "tile": "wrap",
@@ -86,9 +88,9 @@
   "clay": {
    "rect": [
     0.765625,
-    0.265625,
+    0.177083,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 1.8,
    "tile": "wrap",
@@ -97,20 +99,20 @@
   "thatch": {
    "rect": [
     0.015625,
-    0.515625,
+    0.34375,
     0.21875,
-    0.21875
+    0.145833
    ],
-   "metres": 2.0,
+   "metres": 2,
    "tile": "wrap",
    "source": "codex"
   },
   "cobbles": {
    "rect": [
     0.265625,
-    0.515625,
+    0.34375,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 2.4,
    "tile": "wrap",
@@ -119,9 +121,9 @@
   "door": {
    "rect": [
     0.515625,
-    0.515625,
+    0.34375,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 1.2,
    "tile": "wrap",
@@ -130,9 +132,9 @@
   "window": {
    "rect": [
     0.765625,
-    0.515625,
+    0.34375,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 0.7,
    "tile": "wrap",
@@ -141,9 +143,9 @@
   "ivy": {
    "rect": [
     0.015625,
-    0.765625,
+    0.510417,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 1.4,
    "tile": "wrap",
@@ -152,9 +154,9 @@
   "flowers": {
    "rect": [
     0.265625,
-    0.765625,
+    0.510417,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 0.8,
    "tile": "wrap",
@@ -163,9 +165,9 @@
   "signs": {
    "rect": [
     0.515625,
-    0.765625,
+    0.510417,
     0.21875,
-    0.21875
+    0.145833
    ],
    "metres": 1,
    "tile": "cells",
@@ -178,9 +180,9 @@
   "iron": {
    "rect": [
     0.765625,
-    0.765625,
+    0.510417,
     0.09375,
-    0.09375
+    0.0625
    ],
    "metres": 0.8,
    "tile": "wrap",
@@ -189,9 +191,9 @@
   "paintwood": {
    "rect": [
     0.765625,
-    0.890625,
+    0.59375,
     0.09375,
-    0.09375
+    0.0625
    ],
    "metres": 1.2,
    "tile": "wrap",
@@ -200,11 +202,99 @@
   "cloth": {
    "rect": [
     0.890625,
-    0.765625,
+    0.510417,
     0.09375,
-    0.09375
+    0.0625
    ],
    "metres": 1.5,
+   "tile": "wrap",
+   "source": "codex"
+  },
+  "ashlar-grey": {
+   "rect": [
+    0.015625,
+    0.677083,
+    0.21875,
+    0.145833
+   ],
+   "metres": 2.4,
+   "tile": "wrap",
+   "source": "codex"
+  },
+  "granite": {
+   "rect": [
+    0.265625,
+    0.677083,
+    0.21875,
+    0.145833
+   ],
+   "metres": 2.4,
+   "tile": "wrap",
+   "source": "codex"
+  },
+  "mossy-stone": {
+   "rect": [
+    0.515625,
+    0.677083,
+    0.21875,
+    0.145833
+   ],
+   "metres": 2.4,
+   "tile": "wrap",
+   "source": "codex"
+  },
+  "cobble-river": {
+   "rect": [
+    0.765625,
+    0.677083,
+    0.21875,
+    0.145833
+   ],
+   "metres": 2,
+   "tile": "wrap",
+   "source": "codex"
+  },
+  "limestone": {
+   "rect": [
+    0.015625,
+    0.84375,
+    0.21875,
+    0.145833
+   ],
+   "metres": 2.4,
+   "tile": "wrap",
+   "source": "codex"
+  },
+  "basalt-block": {
+   "rect": [
+    0.265625,
+    0.84375,
+    0.21875,
+    0.145833
+   ],
+   "metres": 2.4,
+   "tile": "wrap",
+   "source": "codex"
+  },
+  "dressed": {
+   "rect": [
+    0.515625,
+    0.84375,
+    0.21875,
+    0.145833
+   ],
+   "metres": 1.6,
+   "tile": "wrap",
+   "source": "codex"
+  },
+  "flagstones": {
+   "rect": [
+    0.765625,
+    0.84375,
+    0.21875,
+    0.145833
+   ],
+   "metres": 2.4,
    "tile": "wrap",
    "source": "codex"
   }

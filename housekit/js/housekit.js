@@ -61,7 +61,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     const smoke = L.houses.flatMap(h => h.smoke);
     return {
       group, boxes: L.boxes, bridges: L.bridges, smoke, markets: L.markets,
-      walls: W.map(w => ({ style: w.style, gates: w.gates, walkTop: w.walkTop, towers: w.towers, stairs: w.stairs, footprint: w.footprint, keep: w.keep, rings: w.rings, stats: w.stats })),
+      walls: W.map(w => ({ style: w.style, stone: w.stone, gates: w.gates, walkTop: w.walkTop, towers: w.towers, stairs: w.stairs, footprint: w.footprint, keep: w.keep, rings: w.rings, stats: w.stats })),
       houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade })),
       stats: { houses: L.houses.length, parts, triangles, drawCalls: group.children.length, boxes: L.boxes.length },
       dispose() { for (const m of group.children) m.geometry.dispose(); group.clear(); },

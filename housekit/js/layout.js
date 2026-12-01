@@ -58,7 +58,7 @@ export function houseRecord(spec, S, { groundAt = null, id = 'house', seed = 1, 
     door: { cell: doorCell, at: doorAt }, shop: !!spec.shop || !!spec.trade, jetty: !!spec.jetty && storeys > 1, chimney: spec.chimney ?? land?.chimney ?? true,
     seed: (spec.seed ?? seed) >>> 0,
   };
-  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide', 'shopFront', 'front']) if (spec[k] != null) house[k] = spec[k];
+  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide', 'shopFront', 'front', 'stone']) if (spec[k] != null) house[k] = spec[k];
   if (house.kind) delete house.type;
   const fitted = fitForm(house, S);
   Object.assign(house, fitted);

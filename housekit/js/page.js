@@ -19,8 +19,8 @@ const DECO_NAMES = {
   bargeboards: 'Bargeboards', hipRoof: 'Hipped roof', gablet: 'Gablet', vane: 'Weather vane', doorPots: 'Door pots', lintels: 'Stone lintels',
   nets: 'Fishing net', oars: 'Oars',
 };
-const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil' };
-const MODES = ['one', 'gallery', 'street', 'village', 'bridge', 'walls', 'pieces'];
+const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil', marketstall: 'Market stall', marketcross: 'Market cross', yardgate: 'Garden gate' };
+const MODES = ['one', 'gallery', 'street', 'village', 'market', 'bridge', 'walls', 'pieces'];
 const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store' };
 /** The Building chips: a plain house, the one-storey types (styles.json types — size, style and colours stay yours), the landmarks. */
 const isType = k => !!kit?.S.types?.[k];
@@ -31,6 +31,7 @@ const state = {
   trade: '', jetty: true, chimney: true, quality: ['low', 'medium', 'high'].includes(Q.get('quality')) ? Q.get('quality') : 'medium',
   game: Q.get('house') || '', force: {}, mseed: 1,
   hculture: '', culture: Q.get('culture') || 'timber-village', vseed: +(Q.get('seed') || 1),
+  mcentre: Q.get('centre') || 'cross', msurface: Q.get('paving') || 'flagstone',
   bkind: Q.get('kind') === 'wood' ? 'wood' : 'stone', blen: 18, bwid: Q.get('kind') === 'wood' ? 3.2 : 4.2, bhump: Q.get('kind') === 'wood' ? 0.4 : 1, bspans: 2, brails: true,
 };
 let hk = null;                                         // the public entry point (createHouseKit) for Village + Bridge
@@ -194,54 +195,7 @@ function buildGallery() {
   phoneBack();
 }
 
-/** A short street on a slope, the way a town strings houses: terraces with alleys, yards and fences behind, lamps. */
-function buildStreet() {
-  const sink = kit.sink(), r = rng(state.mseed * 131 + 7), S = kit.S, C = S.cell;
-  const g = (x, z) => x * 0.07 + Math.max(0, Math.abs(z) - 3) * 0.14;      // climbs along the street and away from it
-  const styles = ['timber', 'timber', 'plaster', 'stone', 'plaster', 'wood'];
-  for (const side of [1, -1]) {
-    let x = -36;
-    while (x < 34) {
-      const run = 2 + Math.floor(r() * 3);
-      for (let k = 0; k < run && x < 34; k++) {
-        const wc = 2 + Math.floor(r() * 2), dc = 2 + (r() < 0.35 ? 1 : 0), W = wc * C, D = dc * C;
-        const cx = x + W / 2, cz = side * (3.4 + D / 2), facing = side > 0 ? 0 : Math.PI;
-        // footprint heights → floor and plinth (like the town planner)
-        let lo = Infinity, hi = -Infinity;
-        for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2], [0, 0]]) { const y = g(cx + lx, cz + side * lz); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-        const doorCell = wc <= 2 ? Math.floor(r() * 2) : 1;
-        const dlx = -W / 2 + C * (doorCell + 0.5), doorAt = [cx + dlx * (side > 0 ? 1 : -1), side * 2.3];
-        const h = {
-          id: 'st' + side + '_' + Math.round(x), at: [cx, cz], w: W, d: D, facing, cells: [wc, dc], storeys: 1 + Math.floor(r() * 3),
-          floorY: hi + 0.12, baseY: lo - 0.25, style: styles[Math.floor(r() * styles.length)], roof: Math.floor(r() * 4), plaster: Math.floor(r() * 4),
-          door: { cell: doorCell, at: doorAt }, shop: r() < 0.35, jetty: r() < 0.5, chimney: r() < 0.8, seed: Math.floor(r() * 1e6),
-        };
-        if (h.storeys < 2) h.jetty = false;
-        const yardD = 4 + Math.floor(r() * 3), yz = cz + side * (D / 2 + yardD / 2);
-        houseInto(sink, h, { streetY: g(...doorAt), yard: { d: yardD, y: g(cx, yz) } });
-        // the yard: fence on its three open sides, a gate, some clutter
-        const kind = ['wood', 'hedge', 'stone'][Math.floor(r() * 3)];
-        const x0 = cx - W / 2 + 0.1, x1 = cx + W / 2 - 0.1, z0 = cz + side * D / 2, z1 = cz + side * (D / 2 + yardD);
-        for (const [a, b] of [[[x0, z0], [x0, z1]], [[x1, z0], [x1, z1]], [[x0, z1], [cx - 0.8, z1]], [[cx + 0.8, z1], [x1, z1]]]) kit.addParts(sink, describeFence({ a, b, kind }, S, { groundAt: g }));
-        const clutter = ['barrel', 'crate', 'garden', 'washing', 'coop', 'sacks', 'woodpile'][Math.floor(r() * 7)];
-        const parts = describeProp({ kind: clutter, at: [cx + (r() - 0.5) * (W - 3), cz + side * (D / 2 + yardD * 0.6)], facing: facing + (r() - 0.5) * 0.5, y: g(cx, cz + side * (D / 2 + yardD * 0.6)) }, S);
-        if (parts) kit.addParts(sink, parts);
-        if (h.shop) for (const o of [-W / 2 + 0.7, W / 2 - 0.7]) { const px = cx + o * (side > 0 ? 1 : -1), pz = side * 2.85; kit.addParts(sink, describeProp({ kind: r() < 0.5 ? 'barrel' : 'crate', at: [px, pz], facing, y: g(px, pz) }, S)); }
-        x += W;
-      }
-      x += 3 + r() * 2;                                                 // an alley
-    }
-  }
-  // the street itself (cobbles following the slope) and lamps along it
-  const st = [];
-  for (let x = -38; x < 38; x += 2) st.push({ s: 'box', m: 'cobbles', t: '#d8d0c4', w: 2.05, h: 0.4, d: 5.4, p: [x + 1, g(x + 1, 0) - 0.18, 0], r: [0, 0, Math.atan(0.07)] });
-  kit.addParts(sink, st);
-  for (let x = -30; x < 34; x += 14) for (const side of [1, -1]) { const z = side * 2.95, px = x + (side > 0 ? 0 : 7); kit.addParts(sink, describeProp({ kind: 'lantern', at: [px, z], y: g(px, z) }, S)); }
-  content.add(meshOf(sink));
-  content.add(groundMesh(-44, -24, 44, 24, (x, z) => g(x, z) - 0.05, 1.5));
-  frame(34, new THREE.Vector3(0, 3, 0));
-  camera.position.set(-30, 18, -26); controls.update();
-}
+// (Street, Village and Market are built through the PUBLIC entry point, below)
 
 // ---------------------------------------------------------------- Village + Bridge: built through the PUBLIC entry point
 const waterMat = new THREE.MeshLambertMaterial({ color: '#5f8fa8', transparent: true, opacity: 0.82 });
@@ -257,15 +211,59 @@ function showDesc(desc, note) { lastDesc = desc; $('desc-json').textContent = JS
 function statRows(box, rows) { box.replaceChildren(...rows.flatMap(([a, b]) => [el('dt', { text: a }), el('dd', { text: b })])); }
 function addBuilt(res) { content.add(res.group); built.houses += res.stats.houses; built.parts += res.stats.parts; built.tris += res.stats.triangles; }
 
-/** A village street: one description + a seed → houses, yards, props, lamps, the lane and a bridge over the brook. */
+/**
+ * A street on a hill laid out by the kit's own planner (round 4): homes behind front yards — a fence or hedge on the
+ * lane with an open gate, a flagstone path to the door, garden beds — terraces in the middle with alleys a cart wide,
+ * detached houses at the ends, back yards behind. Step the seeds; the culture is the Village tab's.
+ */
+function buildStreet() {
+  const g = (x, z) => x * 0.05 + Math.max(0, Math.abs(z) - 3) * 0.1;
+  const desc = { seed: state.mseed, culture: state.culture, quality: state.quality, streets: [{ from: [-42, 0], to: [42, 0], width: 5.5 }] };
+  const res = hk.build(desc, { groundAt: g });
+  addBuilt(res);
+  content.add(groundMesh(-50, -30, 50, 30, (x, z) => g(x, z) - 0.05, 1.5));
+  showDesc(desc, 'groundAt: the page\'s hill — pass your own terrain height function');
+  frame(36, new THREE.Vector3(0, 3, 0), true);
+  controls.target.set(0, 1, 0); camera.position.set(-34, 14, -6); controls.update();
+  phoneBack();
+}
+
+/**
+ * A market square (round 4): paving with a kerb, a market cross / well / fountain, rows of striped stalls with their
+ * goods, lamps at the corners, shops round three sides with counters and awnings — and a market street along its
+ * front with shop fronts and stalls down the middle. Homes on the side street keep their front yards: the two read
+ * apart at a glance.
+ */
+function buildMarket() {
+  const g = (x, z) => x * 0.02 + z * 0.03;
+  const desc = {
+    seed: state.vseed, culture: state.culture, quality: state.quality,
+    markets: [{ at: [0, 0], size: [26, 20], yaw: 0, centre: state.mcentre, surface: state.msurface, shops: ['back', 'left', 'right'] }],
+    streets: [{ from: [-40, -14.5], to: [40, -14.5], market: true, sides: 'right' }, { from: [-40, 33], to: [40, 33], width: 5.5, sides: 'right' }],
+  };
+  const res = hk.build(desc, { groundAt: g });
+  addBuilt(res);
+  content.add(groundMesh(-50, -36, 50, 48, (x, z) => g(x, z) - 0.05, 1.5));
+  const m = res.markets[0], c = kit.S.cultures[state.culture];
+  showDesc(desc, 'groundAt: the page\'s gentle slope — pass your own terrain height function');
+  statRows($('vstats'), []);
+  statRows($('mstats'), [['Culture', c.label], ['Stalls', fmt(m.stalls)], ['Shops round the square', fmt(m.shops)], ['Houses in all', fmt(res.stats.houses)], ['Collision boxes', fmt(res.stats.boxes)], ['Triangles', fmt(res.stats.triangles)]]);
+  frame(40, new THREE.Vector3(0, 2, 0), true);
+  controls.target.set(0, 0, 0); camera.position.set(-12, 46, -38); controls.update();
+  phoneBack();
+}
+
+
+/** A village street: one description + a seed → houses behind front yards, a market square off the street with its shops, back yards, props, lamps, the lane, a farm and a bridge over the brook. */
 function buildVillage() {
   const brook = x => 2.6 * Math.exp(-(((x - 43) / 3.2) ** 2));
   const g = (x, z) => x * 0.035 + Math.max(0, Math.abs(z) - 3) * 0.09 - brook(x);
   const wood = ['timber-village', 'fishing-hamlet'].includes(state.culture);
   const desc = {
     seed: state.vseed, culture: state.culture, quality: state.quality,
-    streets: [{ from: [-34, 0], to: [35.6, 0], width: 5 }],
-    farms: [{ at: [-4, 40], size: [34, 14], yaw: 0.05 }],
+    streets: [{ from: [-34, 0], to: [35.6, 0], width: 5.5 }],
+    markets: [{ at: [10, 10.25], size: [22, 15], yaw: 0, shops: ['back', 'left', 'right'] }],
+    farms: [{ at: [-22, 40], size: [26, 14], yaw: 0.05 }],
     bridges: [{ a: [35.6, 0], b: [50.4, 0], ya: r2(g(35.6, 0) + 0.05), yb: r2(g(50.4, 0) + 0.05), base: r2(g(43, 0) - 0.3), kind: wood ? 'wood' : 'stone', width: wood ? 3.2 : 4.2, spans: 1 }],
   };
   const res = hk.build(desc, { groundAt: g });
@@ -350,7 +348,7 @@ function buildPieces() {
   // yard and street props
   for (const kind of propKinds(S))
     put(describeProp({ kind, at: [0, 0], facing: 0, y: 0 }, S), PROP_NAMES[kind] || kind.replace(/^./, c => c.toUpperCase()));
-  for (const kind of ['wood', 'hedge', 'stone']) put(describeFence({ a: [0, -2.6], b: [0, 2.6], kind }, S, { groundAt: () => 0 }), { wood: 'Fence', hedge: 'Hedge', stone: 'Low stone wall' }[kind]);
+  for (const kind of ['wood', 'hedge', 'stone', 'picket']) put(describeFence({ a: [0, -2.6], b: [0, 2.6], kind }, S, { groundAt: () => 0 }), { wood: 'Fence', hedge: 'Hedge', stone: 'Low stone wall', picket: 'Picket fence' }[kind]);
   const D = cz + rowD;
   content.add(groundMesh(-3, -3, maxX + 3, D + 3, () => -0.02, 4));
   frame(Math.max(maxX, D) * 0.45, new THREE.Vector3(maxX / 2, 0, 10), true);
@@ -407,10 +405,12 @@ function syncPanel() {
   $('trade').value = state.trade;
   $('game-house').value = state.game;
   for (const b of $('quality').children) b.setAttribute('aria-checked', String(b.dataset.v === state.quality));
-  $('mseed').textContent = `${state.mseed}–${state.mseed + 2}`;
+  $('mseed').textContent = state.mode === 'street' ? String(state.mseed) : `${state.mseed}–${state.mseed + 2}`;
   const cultures = Object.entries(S.cultures).filter(([k]) => !k.startsWith('_'));
   chips($('hculture'), [['', 'Own colours'], ...cultures.map(([k, c]) => [k, c.label])], () => state.hculture, v => { state.hculture = v; state.force = {}; });
   chips($('culture'), cultures.map(([k, c]) => [k, c.label]), () => state.culture, v => { state.culture = v; });
+  chips($('mcentre'), [['cross', 'Market cross'], ['well', 'Well'], ['fountain', 'Fountain']], () => state.mcentre, v => { state.mcentre = v; });
+  chips($('msurface'), [['flagstone', 'Flagstones'], ['cobbles', 'Cobbles']], () => state.msurface, v => { state.msurface = v; });
   $('vseed').textContent = String(state.vseed);
   chips($('bkind'), [['wood', 'Wooden'], ['stone', 'Stone, arched']], () => state.bkind, v => { state.bkind = v; state.bwid = v === 'wood' ? 3.2 : 4.2; state.bhump = v === 'wood' ? 0.4 : 1; });
   const bsteps = [['blen', 'Length', 8, 32, 2, ' m'], ['bwid', 'Width', 2.4, 6, 0.4, ' m'], ['bhump', 'Hump', 0, 1.6, 0.2, ' m']];
@@ -424,7 +424,7 @@ function syncPanel() {
   }));
   $('brails').setAttribute('aria-pressed', String(state.brails));
   const T = { gallery: ['Gallery', 'Every style with three seeds each, and the landmark buildings. Step the seeds to see more.'],
-    street: ['Street', 'A short street on a hill, strung the way a town does it: terraces with alleys, yards and fences behind, lamps along the cobbles.'],
+    street: ['Street', 'A street on a hill laid out by the kit: homes behind front yards (a fence or hedge on the lane, an open gate, a path to the door, garden beds), terraces in the middle with alleys a cart wide, detached houses at the ends, back yards behind. The culture is the one picked on the Village tab.'],
     pieces: ['Pieces', 'Every wall piece of every style and every decoration the kit can add, one by one and labelled.'] }[state.mode];
   if (T) { $('mode-title').textContent = T[0]; $('mode-text').textContent = T[1]; }
 }
@@ -437,8 +437,8 @@ function wire() {
   $('seed-prev').addEventListener('click', () => { state.seed = Math.max(0, state.seed - 1); state.force = {}; syncPanel(); rebuild(true); });
   $('seed-next').addEventListener('click', () => { state.seed++; state.force = {}; syncPanel(); rebuild(true); });
   $('seed-dice').addEventListener('click', () => { state.seed = Math.floor(Math.random() * 999999); state.force = {}; syncPanel(); rebuild(true); });
-  $('mseed-prev').addEventListener('click', () => { state.mseed = Math.max(1, state.mseed - 3); syncPanel(); rebuild(); });
-  $('mseed-next').addEventListener('click', () => { state.mseed += 3; syncPanel(); rebuild(); });
+  $('mseed-prev').addEventListener('click', () => { state.mseed = Math.max(1, state.mseed - (state.mode === 'street' ? 1 : 3)); syncPanel(); rebuild(); });
+  $('mseed-next').addEventListener('click', () => { state.mseed += state.mode === 'street' ? 1 : 3; syncPanel(); rebuild(); });
   $('jetty').addEventListener('click', () => { state.jetty = !state.jetty; syncPanel(); rebuild(true); });
   $('chimney').addEventListener('click', () => { state.chimney = !state.chimney; syncPanel(); rebuild(true); });
   $('trade').addEventListener('change', () => { state.trade = $('trade').value; rebuild(true); });
@@ -464,11 +464,12 @@ function rebuild(keepCam = false) {
     else if (state.mode === 'gallery') buildGallery();
     else if (state.mode === 'street') buildStreet();
     else if (state.mode === 'village') buildVillage();
+    else if (state.mode === 'market') buildMarket();
     else if (state.mode === 'bridge') buildBridge();
     else if (state.mode === 'walls') walls.build();
     else buildPieces();
     const u = new URL(location.href); walls.url(u); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
-    if (state.mode === 'village') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
+    if (state.mode === 'village' || state.mode === 'market') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
     history.replaceState(null, '', u);
   });
 }

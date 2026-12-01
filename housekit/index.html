@@ -10,7 +10,7 @@
 </head>
 <body class="hk">
 <!-- House Kit review page: the exact builder Oathwild's towns use (js/describe.js + js/build.js) and the public entry
-     point other games use (js/housekit.js: Village + Bridge modes). ?mode=one|gallery|street|village|bridge|walls|pieces (walls: ?wstyle=palisade|town|castle|ruin &wseed &wsize=hamlet|village|town &wkeep=0|1 &wplan=0|1)
+     point other games use (js/housekit.js: Village + Bridge modes). ?mode=one|gallery|street|village|market|bridge|walls|pieces (walls: ?wstyle=palisade|town|castle|ruin &wseed &wsize=hamlet|village|town &wkeep=0|1 &wplan=0|1)
      ?house=<Larkford house id> opens a house from the game. window.__hk = { ready, state, set(), stats() } for tests. -->
 <header class="hk-top">
   <a class="hk-back" href="../">← Playground</a>
@@ -25,6 +25,7 @@
   <button type="button" role="tab" data-mode="gallery">Gallery</button>
   <button type="button" role="tab" data-mode="street">Street</button>
   <button type="button" role="tab" data-mode="village">Village</button>
+  <button type="button" role="tab" data-mode="market">Market</button>
   <button type="button" role="tab" data-mode="bridge">Bridge</button>
   <button type="button" role="tab" data-mode="walls">Walls &amp; castles</button>
   <button type="button" role="tab" data-mode="pieces">Pieces</button>
@@ -78,14 +79,22 @@
       <div class="hk-deco" id="deco"></div>
     </section>
 
-    <section class="hk-card" data-for="village">
-      <h2>Village</h2>
-      <p class="hk-sum">A street laid out by the kit's public entry point from a short description and a seed — houses, yards, props, lamps, the lane and a bridge over the brook. Pick a culture; step the seed.</p>
+    <section class="hk-card" data-for="village market">
+      <h2>Culture and seed</h2>
+      <p class="hk-sum">Laid out by the kit's public entry point from a short description and a seed. Village: a street of homes behind front yards, a market square off it with shops round three sides, a farm and a bridge over the brook. Pick a culture; step the seed.</p>
       <div class="hk-chips" id="culture" role="radiogroup" aria-label="Culture"></div>
       <div class="hk-row"><span class="hk-lbl">Seed</span>
         <div class="hk-seed"><button type="button" id="vseed-prev" aria-label="Previous seed">◀</button><b class="hk-val" id="vseed"></b><button type="button" id="vseed-next" aria-label="Next seed">▶</button><button type="button" id="vseed-dice">Roll</button></div>
       </div>
       <dl class="hk-stats" id="vstats"></dl>
+    </section>
+
+    <section class="hk-card" data-for="market">
+      <h2>Market</h2>
+      <p class="hk-sum">A market square: paving with a stone kerb, a market cross, well or fountain in the middle, rows of striped stalls with their goods, lamps at the corners, shops round three sides with counters and awnings. Along its front runs a market street (shop fronts, stalls down the middle); behind it, a street of homes with front yards — so a market and a row of homes read apart at a glance.</p>
+      <div class="hk-row"><span class="hk-lbl">Middle</span><div class="hk-chips hk-chips-s" id="mcentre" role="radiogroup" aria-label="What stands in the middle"></div></div>
+      <div class="hk-row"><span class="hk-lbl">Paving</span><div class="hk-chips hk-chips-s" id="msurface" role="radiogroup" aria-label="Paving"></div></div>
+      <dl class="hk-stats" id="mstats"></dl>
     </section>
 
     <section class="hk-card" data-for="bridge">
@@ -112,7 +121,7 @@
       <dl class="hk-stats" id="wstats"></dl>
     </section>
 
-    <section class="hk-card" data-for="village bridge walls">
+    <section class="hk-card" data-for="street village market bridge walls">
       <h2>The description</h2>
       <p class="hk-sum">This is everything the view above was built from. Another game passes the same JSON to <code>createHouseKit().build()</code> and gets the same place back.</p>
       <pre class="hk-code" id="desc-json"></pre>

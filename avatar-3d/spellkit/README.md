@@ -1,9 +1,9 @@
 # Spell Kit + Spell Lab
 
-**Status:** playable — engine, 51 visuals, every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
-**Play:** Spell Lab at `avatar-3d/spellkit/` on the playground server (8400 stable / 8401 dev). `?spell=<visual id>`, `?quality=low`.
-**Next:** wire into Oathwild's client (`js/client/spells`), tune each visual in the live game camera; Wyrmroad and others can adopt it.
-**Parked:** soft particles (fading where a particle meets the ground — needs the depth texture); per-spell sounds (Sound Lab ids in the visual data).
+**Status:** playable — engine, 51 visuals + the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
+**Play:** Spell Lab at `avatar-3d/spellkit/` on the playground server (8400 stable / 8401 dev). `?spell=<visual id>`, `?quality=low`. Click a spell = it casts; Space / Enter / the "Cast again" pill on the stage recast; ground and area spells land where you click on the stage.
+**Next:** give Oathwild spells the new looks (Blizzard → `hailstorm`, a fire strike → `fire_pillar`, Meteor → `meteor_shower`… needs `spell-look.js` to call `kit.area` / `kit.emitter` for those rows); tune each visual in the live game camera; Wyrmroad and others can adopt it.
+**Parked:** server-driven bolts (`missile(…, { track })`, every Oathwild bolt) fly the server's path, so a volley's own curves show in the Lab and `kit.cast` only; soft particles (fading where a particle meets the ground — needs the depth texture); per-spell sounds (Sound Lab ids in the visual data).
 
 Layered, phased spell visuals for three.js games, after the owner's brief (2026-11-23, "more elaborate spell effects
 like in WoW"):
@@ -28,13 +28,18 @@ spellfx.js is unchanged (Thousandvale and Farhold keep using it).
 | `js/layers.js` | pooled ground grids (decals + indicators), shells, ribbons, glow meshes, lights |
 | `js/shaders.js` | the 5 shader programs (particles, ground, shell, ribbon, glow mesh) |
 | `js/textures.js` | loads `textures/manifest.json`, packs all particle sprites + flipbooks into one 2048² atlas |
-| `js/schema.js` | the data rules (`validateVisuals`), three-free so Node tests use it |
+| `js/schema.js` | the data rules (`validateVisuals`, `layerLists`), three-free so Node tests use it too |
+| `js/patterns.js` | pure logic, three-free: `seeded` randomness, `emitAngles` (emitter patterns), `pulseTimes`, `areaStage` (warn → storm → end), `dropPlan` (where an area's pieces land), `missileBend` + `bentPoint` (a volley's curves), `particleEstimate` |
 | `js/lab.js`, `index.html`, `lab.css` | the Spell Lab review page |
 | `textures/` | 43 white-on-black webp textures (all from Codex paintings) + `manifest.json` |
 | `data/oathwild-spells.json` | Oathwild spell names for the Lab's picker (written by `tools/map-spells.mjs`) |
 | `shots/` | phase strips per visual (`<id>.png`), best frames (`best/`), `contact.png` |
 | `tools/` | `codex-sheets.mjs` + `sheets.json` (Codex paints), `cut-sheets.py`, `procedural.py`, `map-spells.mjs`, `shots.mjs` + `sheet.py` |
 | `tests/spellkit-data.test.js` | data + texture checks (`npm run test:unit`) |
+| `tests/spellkit-area-emitter.test.js` | the 2026-11-30 round: area + emitter data, budgets, validator, the four fixes, the pure logic |
+| `tools/area-emitter-visuals.mjs` | writes the area / emitter / child visuals and the four fixes into the game file (safe to run again) |
+| `tools/look.mjs` | screenshots of chosen spells mid-cast, desktop + phone, real GPU, with frame cost: `node avatar-3d/spellkit/tools/look.mjs hailstorm@2.5 frost_orb@1.8:orb` (`LOOK_QUALITY=low`) → `shots/look/` |
+| `tools/count-phases.mjs` | casts spells on a hand clock and counts the effects each starts (proves drops / children happen) |
 | `../tests/spellkit.spec.js` | browser checks: storm, budget, no shader compiles, dispose, phone layout |
 
 The game's data: `prototypes/oathwild/data/spell-visuals.json`.
@@ -67,6 +72,9 @@ kit.update(dt); camera.position.add(kit.shakeOffset) /* optional, undo after ren
 | `kit.shakeOn` | the game's camera-shake setting (false = `shake` layers do nothing) |
 | `kit.cast(visual, { caster, hands, target, at, dir, chain, weapon, tip, onPhase })` | a whole cast, phase by phase (the Lab and quick use) |
 | `kit.visualFor(spellId, { kind, element })` | the spells map, then `fallback['<kind>:<element>']`, then `fallback[kind]` |
+| `kit.area(at, visual, { radius, seconds, warn, dir, seed })` → `{ fx, stop(), plan }` | an AREA spell: the warning circle (a telegraph that fills, then flashes), the strike (the visual's `impact`), the lasting `storm.layers`, the falling pieces (`storm.drop`), then `storm.end` |
+| `kit.emitter(from, visual, { dir, at, targets, seconds })` → `{ fx, stop() }` | an EMITTER spell: a carrier (a moving orb / wheel, or a totem standing `at`) that shoots its child spell in a pattern every `every` s, then bursts (the visual's `impact` + `end.count` children) |
+| `kit.missile(…, { bend, layers })` | `bend` = this missile's own curve (`kit.bendFor(def, i, seed)`); `layers` replaces the travel layers (an area's falling pieces) |
 | `kit.update(dt)`, `kit.warm()`, `kit.stats()`, `kit.clear()`, `kit.dispose()`, `kit.wait(s)` | `stats()`: particles, glow/smoke split, budget, effects, draws, lights lit, births refused, objects borrowed |
 
 `visual` everywhere = a visual id, a spell id, or `{ visual, school, scale }`. Slow motion = pass a smaller `dt`
@@ -85,13 +93,64 @@ kit.update(dt); camera.position.add(kit.shakeOffset) /* optional, undo after ren
 }
 ```
 
-`kind`: missile, ground, line, nova, beam, cone, melee, self, shift, summon, aura (decides what `cast()` plays).
+`kind`: missile, ground, line, nova, beam, cone, melee, self, shift, summon, aura, **area**, **emitter** (decides what `cast()` plays).
 `school` picks the palette (spellfx elements + blood, fel, dawn, moon, haste) and fills `{school}` in texture names
 (`rune_{school}`). `ref: "<other visual>"` borrows another visual. In the game file, `spells` maps each spell id to
 a visual (`"firebolt": "fire_bolt"` or `{ "visual", "school", "scale" }`) and `fallback` covers spells added later.
 
 Colours: `hot`, `mid`, `deep`, `smoke` (from the school), `accent` (a contrasting colour per school, `ACCENT` in spellkit.js), `white`, `black` or `#rrggbb`. Phases `point` (each point of the true shape) and `area` (once at the real radius) are played by `kit.spread`. Every texture is
 white-on-black; a layer's `color` is its bright parts, `edge` its dim parts (painted fire: white-yellow core, red edge).
+
+### Area spells (kind `area`) — 2026-11-30
+
+```json
+"hailstorm": { "kind": "area", "school": "frost", "windup": […], "release": […], "aim": { "shape": "circle" },
+  "impact": [ the strike, once, at the centre with the real radius — light + shake ],
+  "storm": { "radius": 5, "seconds": 6, "warn": { "seconds": 0.9, "kind": "danger" },
+    "layers": [ lasting: frost ground, rune ring, mist, snow, light ],
+    "drop": { "every": 0.055, "everyLow": 0.08, "height": 12, "fall": 0.55, "slant": [1.2, 0.6], "scale": [0.7, 1.25],
+              "layers": [ what falls ], "impact": [ where each lands ], "beam": false },
+    "end": [ once, when it stops ] } }
+```
+
+Pieces land evenly over the circle (`patterns.dropPlan`, a jittered golden-angle spiral, seeded), `everyLow` on phone
+quality, and are skipped as the particle budget fills (`kit.pressure()`). `drop.beam: true` = a bolt from the sky
+(lightning: `drop.layers` are `arc`s). A falling piece is a pooled missile: keep it particles (plus at most a glow mesh)
+— ~8 are in the air per storm. In the Lab the circle follows the mouse; a click on the stage casts there.
+
+| id | name | what it looks like |
+|---|---|---|
+| `hailstorm` | Hailstorm | frost ground with a slow rune ring and rolling mist, snow drifting down, ice shards streaking from the sky every 0.055 s, each landing in a small ring with ice chips and a puff |
+| `fire_pillar` | Fire Pillar | a red warning circle fills for 0.9 s → a 10 m column of fire slams down (flames raining down a scrolling flame wall), blast, ring, scorch, a big shake → 4 s of burning ground |
+| `meteor_shower` | Meteor Shower | a faint fire rune; flaming rocks fall at a slant every 0.32 s with flame and smoke trails; each lands in a blast, a scorch mark, a ring and a small shake |
+| `toxic_fog` | Toxic Fog | a green burst rolls out; 7 s of swirling poison cloud over a poison splat and rune, rising bubbles |
+| `sacred_circle` | Sacred Circle | a thin beam of light hits the centre; a pulsing holy rune, a low wall of scrolling runes at the rim, rising motes |
+| `thunderstorm` | Thunderstorm | a dark cloud low overhead, rain streaks, a flickering light; jagged lightning bolts strike every 0.28 s, each with a flash, sparks, a scorch and a ring |
+| `ground_fissures` | Ground Fissures | the ground cracks with a big shake; glowing cracks open one after another (every 0.16 s) throwing rocks and dust |
+
+### Emitter spells (kind `emitter`) — 2026-11-30
+
+```json
+"frost_orb": { "kind": "emitter", "impact": [ the final burst ],
+  "emit": { "carrier": { "move": "forward", "speed": 3.2, "seconds": 2.8, "height": 1.3, "layers": [ the orb ] },
+    "child": "orb_shard", "pattern": "spiral", "count": 4, "every": 0.08, "everyLow": 0.12, "spin": 0.38,
+    "range": 5.5, "speed": 13, "drop": 0, "impacts": 0.35, "pulse": [ at the carrier each pulse ],
+    "from": [0, 1.95, 0], "end": { "pattern": "radial", "count": 16, "range": 6.5 } } }
+```
+
+carrier `move`: `forward` (drifts along the aim, hugging the ground at `height`) or `still` (stands where you aim — a
+totem). `child`: a missile visual (flies; its impact plays for the `impacts` share of them) or a beam visual (zaps).
+Children are `plain` visuals (no wind-up of their own) and must stay light (≤ 40 pieces — there are dozens). `pattern`
+(`patterns.emitAngles`): `radial` (evenly all round, turning `spin` a pulse), `spiral` (`count` arms turning `spin` a
+pulse), `fan` (`count` across `fan` radians ahead), `random`, `targets` (the nearest `targets` in `range`; random ground
+spots when none). `from`: where children leave the carrier (a totem's top).
+
+| id | name | what it looks like |
+|---|---|---|
+| `frost_orb` | Frost Orb | a slow glowing ice orb with orbiting shards and a turning frost rune, spraying ice shards in a 4-arm turning spiral, then bursting into 16 shards all round |
+| `fire_wheel` | Fire Wheel | two counter-spinning rings of fire with flames whirling round them, throwing flames in a fast 2-arm spiral that sink to the ground, then a fire burst |
+| `storm_totem` | Storm Totem | a rune post of light on a lightning rune with a crackling orb on top; every 0.55 s it zaps the 2 nearest targets within 9 m |
+| `arcane_pulse` | Arcane Pulse | a slow pulsing arcane orb; every 0.6 s a pulse (ring, motes, a ground ring) throws 12 bolts in a ring, then 20 at the end |
 
 ### Layer types (common fields: `type`, `at`, `offset`, `delay`, `life`, `fadeIn`, `fadeOut`, `opacity`, `quality`)
 
@@ -100,16 +159,21 @@ white-on-black; a layer's `color` is its bright parts, `edge` its dim parts (pai
 
 | type | fields |
 |---|---|
-| `emitter` | `tex` or `texs` (random pick), `blend` add/normal, `rate`/s, `burst`, `max` (this emitter's cap), `life [a,b]`, `size [a,b]`, `sizeCurve [start,mid,end]`, `color` (1–3 stops over life), `edge`, `alpha [3 stops]`, `shape` point/sphere/disc/ring/line/cylinder, `radius` (m) or `rad` (share of the effect radius), `height`, `dir` up/down/out/outUp/in/forward/back/random, `speed`, `spread`, `up`, `swirl` (rad/s round the anchor), `gravity`, `drag`, `spin`, `rot: 0` (upright), `stretch` (streak along travel), `fps` (flipbook; default plays over life), `follow` (moves with the anchor), `converge` (gathers into the anchor), `onGround`, `duration` |
+| `emitter` | `tex` or `texs` (random pick), `blend` add/normal, `rate`/s, `burst`, `max` (this emitter's cap), `life [a,b]`, `size [a,b]`, `sizeCurve [start,mid,end]`, `color` (1–3 stops over life), `edge`, `alpha [3 stops]`, `shape` point/sphere/disc/ring/line/cylinder/cone (a wedge ahead; `cone` = its angle), `radius` (m) or `rad` (share of the effect radius), `height`, `dir` up/down/out/outUp/in/forward/back/random, `speed`, `spread`, `up`, `swirl` (rad/s round the anchor), `gravity`, `drag`, `spin`, `rot: 0` (upright), `stretch` (streak along travel), `fps` (flipbook; default plays over life), `follow` (moves with the anchor), `converge` (gathers into the anchor), `onGround`, `duration` |
 | `flipbook` | one big flipbook particle: `tex` (fx_burst, fx_flame, fx_smoke), `size`, `life`, `count` |
-| `decal` | projected on the terrain: `tex`, `size` (m) or `rad`, `spin`, `pulse [amount, hz]`, `grow [from, to, seconds]`, `blend` (normal = darkening scorch), `layer` (stack order), `follow` (re-drapes under a moving target) |
+| `decal` | projected on the terrain: `tex`, `size` (m) or `rad`, `cone` (full angle: only the wedge in front of the anchor along the effect's direction — sprays, breath), `ahead` / `aheadRad` (centre moved forward), `spin`, `pulse [amount, hz]`, `grow [from, to, seconds]`, `blend` (normal = darkening scorch), `layer` (stack order), `follow` (re-drapes under a moving target) |
 | `shell` | see-through wall: `shape` cylinder/cone/funnel/dome/sphere, `tex` (band), `radius`/`rad`, `height`, `grow`, `heightGrow`, `scroll [u,v]/s`, `repeat [u,v]`, `fade` (upward fade power), `spin`, `y`, `pulse` |
 | `mesh` | glowing body: `kind` core/shard/spike/ring/pillar/arrow, `size`, `stretch`, `spin [x,y,z]`, `pulse`, `grow`, `align: false` (don't point along travel) |
 | `ribbon` | trail behind its anchor: `width`, `seconds`, `step`, `tex` + `texMix`, `taper` |
 | `arc` | lightning/beam between the beam's points: `width`, `jitter`, `every` (re-shape), `fork` |
-| `sweep` | weapon trail between base and tip: `seconds`, `tex` |
+| `sweep` | weapon trail between base and tip: `seconds`, `tex`; with `kit.swing`: `inner`, `phase` (radians behind — a second blade opposite = pi), `y` (lift), `lean` (a spin band's inner edge lower, m), `tilt` |
 | `light` | pooled point light: `intensity`, `range`, `flicker`, `y` |
 | `shake` | `strength`, `seconds` (trauma-style; `kit.shakeOffset` + `onShake`) |
+
+Visual-level extras: `spin` `{ turns, seconds, height, reach, tail, inner }` — a full-turn `kit.swing` (Whirlwind)
+uses these instead of the caller's numbers (steady speed, the ring at `reach` x the radius). `travel.bend` `{ side, up,
+speed }` ranges — each missile of a volley on its own seeded curve (`patterns.missileBend`). `plain: true` — a child
+visual with no wind-up of its own (Oathwild's look test skips it).
 
 ### Adding a spell visual
 
@@ -137,7 +201,7 @@ paintings (warped frame by frame) by `cut-sheets.py`. `procedural.py` keeps a dr
   particles are two instanced meshes. CPU moves the particles (a few thousand is cheap) and writes one buffer a frame.
 - **Budget**: 9,000 particles (phone quality 6,000 — same counts per effect, smaller pools; no halving since 2026-11-26); each emitter has its own `max`; emitters slow down above 60% of
   the budget and births are refused at the cap (counted in `stats().refused`).
-- **Pools, made at load**: ground grids 64, walls per shape (cylinder 20…), ribbons 56, glow meshes 10 per shape,
+- **Pools, made at load** (`QUALITY` in spellkit.js, high / phone): ground grids 220 / 160, walls per shape (cylinder 40 / 28…), ribbons 80 / 56, glow meshes 16 / 12 per shape (shards 32 / 24, cores 24 / 18),
   lights 6 (phone: 2). When a pool runs dry the oldest item is taken over (`stats().stolen`) — never a new object.
 - **No shader rebuilds mid-game** (lessons rule 29): lights are always in the scene and always visible — only their
   intensity moves; nothing is created or disposed while playing; every pooled material is an instance of one of 5
@@ -148,6 +212,43 @@ paintings (warped frame by frame) by `cut-sheets.py`. `procedural.py` keeps a dr
   visuals for 10 s → peak 1,529 particles of 6,000, 92 spell draw calls, 61 effects at once, **0 shader programs
   compiled after warm()**, 0 pooled objects taken over, nothing left after; phone quality peak 701 of 3,000;
   three create/storm/dispose rounds leave the renderer's geometry and texture counts unchanged.
+
+## 2026-11-30 round — owner feedback
+
+> "Spell Lab: We are missing a section for area effect spells like Blizzard and Flamestrike (wow) equivalents, and
+> particle emitters like frost orb from diablo 2. Also for the Breath / spray cone, there is a circular effect that
+> doesn't make sense because it goes behind the character. Can you make it so it automatically casts a spell when you
+> click on it? Because I have to scroll down to click to cast, adds extra delay. Chain Lightning causes little spheres
+> along the line it draws each with its own circle, can you remove that and just keep the lightning effect except for
+> start and impact? It's too much. Whirlwind should be more a spin attack around the player with fewer particles, area
+> focused inside rather than out. Oh and the character is facing the wrong way, and his hat doesn't match his robes.
+> Arena Missiles each missile should take a different arc."
+
+What changed:
+- **Area spells** (new kind, `kit.area`, Lab section "Area spells"): the 7 visuals above. **Emitters** (new kind,
+  `kit.emitter`, Lab section "Emitters"): 4 visuals + 4 light child visuals (`orb_shard`, `wheel_flame`, `totem_zap`,
+  `pulse_bolt`).
+- **Breath / spray cone**: the rune circle and ring at the caster's feet (wind-up), the rune ring round him (release) and
+  the round ground marks centred on him (ring, scorch, walls, rings of pieces) are gone; its scorch, glow and shock wave
+  are cone decals now (new `cone` field: only the wedge in front) and its burning ground a `cone`-shaped emitter.
+- **Click = cast**: a spell chip (or the Oathwild list) casts at once; a "Cast again" pill on the stage (on a phone the
+  stage stays at the top while the list scrolls), Space / Enter recast; the chip stays lit and the pill names the spell.
+- **Chain lightning**: no `point` / `area` pieces along the line (the spheres and their rings); the hand flash and the hit
+  on each target stay; no rune ring round the caster on release.
+- **Whirlwind**: `spin` — two blade trails and a bright edge circling at waist height (1.75 turns in 0.6 s), a faint
+  wind wall, dust and leaves pulled IN (`converge` + swirl), a shock ring that shrinks inward, no bursts round the rim:
+  ~67 pieces instead of ~690.
+- **Caster**: faces the dummies (Tabard bodies face +z; the old turn by pi showed his back); the Starweaver hat is
+  re-tinted from purple to the robe's deep blue (gold band and silver stars kept) — `matchHat()` in `lab.js`.
+- **Arcane missiles** (the owner's "Arena Missiles"): 5 missiles, each on its own seeded curve (side bend 12-30 % of the
+  distance, alternating sides, a little loft, speed 0.86-1.12x), all ending on the target.
+- Pools: shard glow meshes 32 (phone 24), cores 24 (18), ground grids 220 (160) — 5-missile volleys ran the shard and ground pools dry in the 10-caster storm test.
+
+Cost (real GPU, Playwright `--use-angle=d3d11`, one spell at its busiest, `tools/look.mjs`): kit update + draw
+submission **0.7-1.3 ms a frame on High and 0.7-1.3 ms on Low** (the same counts — Low only has smaller pools); peak
+pieces 130-390 per area/emitter spell (budget 9,000 / 6,000); 2-20 spell draw calls. A one-off 13-17 ms frame shows at
+the start of a cast on both qualities (it was there before this round: the breath cone's "before" run had it too).
+Browser test: every area/emitter spell ends cleanly, 0 shader programs compiled, nothing taken over.
 
 ## Lessons
 
@@ -162,3 +263,10 @@ paintings (warped frame by frame) by `cut-sheets.py`. `procedural.py` keeps a dr
 - A 6-second scorch mark is not a leak: wait for the longest layer before asserting "everything ended".
 - Halving particles on phones bought nothing (the phone peak was 701 of 3,000) and left the owner's iPhone with "one bullet I can hardly see": keep a global cap, never cut per-effect counts.
 - Per-point bursts multiply fast: a 12-point ring of 70-piece bursts was ~840 pieces from the points alone — keep a point burst ~35 pieces and let the `area` layer carry the size.
+- A storm needs its pieces in time order and spread evenly: random spots clump on one side for a second; a jittered
+  golden-angle spiral (`dropPlan`) covers the circle every second and still repeats with a seed.
+- A flat spin band seen from a low camera is a line: lean it (inner edge lower) so it reads as a blade ring.
+- A live aiming circle left on during the cast reads as a hard-edged disc over the spell: hide it at the cast, bring it
+  back on the next mouse move.
+- `kit.clear()` hands pooled ground items back; an indicator handle kept by the page must go dead too, or its next
+  `set()` repaints an item a decal now owns.

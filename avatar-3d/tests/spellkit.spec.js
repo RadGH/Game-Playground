@@ -124,3 +124,38 @@ test('the Spell Lab fits a 360 px phone and casts from a tap', async ({ page }) 
   await page.waitForFunction(() => window.__lab.events.some(e => e.phase === 'linger'), null, { timeout: 60000 });
   expect(errors).toEqual([]);
 });
+
+test('area spells and emitters (2026-11-30): each casts clean, stays in budget, compiles nothing new and ends', async ({ page }) => {
+  test.setTimeout(240000);
+  const errors = await open(page);
+  const before = await page.evaluate(() => window.__links);
+  const r = await page.evaluate(async () => {
+    const L = window.__lab; L.manual(true);
+    const ids = ['hailstorm', 'fire_pillar', 'meteor_shower', 'toxic_fog', 'sacred_circle', 'thunderstorm', 'ground_fissures', 'frost_orb', 'fire_wheel', 'storm_totem', 'arcane_pulse'];
+    const out = {};
+    for (const id of ids) {
+      L.kit.clear(); L.begin(id);
+      const seen = new Set(); let peak = 0, children = 0;
+      for (let k = 0; k < 9 * 4; k++) {
+        await new Promise(r => setTimeout(r, 0));
+        L.advance(0.25);   // 15 kit steps, one picture (the software renderer is slow)
+        for (const fx of L.kit.effects) if (!seen.has(fx)) { seen.add(fx); if (fx.phase === 'travel' || fx.phase === 'beam') children++; }
+        peak = Math.max(peak, L.kit.liveParticles());
+      }
+      L.advance(14);
+      out[id] = { peak, children, left: L.kit.stats().effects, particles: L.kit.stats().particles };
+    }
+    return { out, budget: L.kit.Q.budget, stolen: L.kit.stats().stolen };
+  });
+  console.log('area / emitter peaks', JSON.stringify(r.out));
+  for (const [id, o] of Object.entries(r.out)) {
+    expect(o.peak, id).toBeLessThan(r.budget / 4);
+    expect(o.left, `${id} ended`).toBe(0);
+    expect(o.particles, `${id} left particles`).toBe(0);
+  }
+  for (const id of ['hailstorm', 'meteor_shower', 'thunderstorm', 'ground_fissures']) expect(r.out[id].children, `${id} drops pieces`).toBeGreaterThan(8);
+  for (const id of ['frost_orb', 'fire_wheel', 'storm_totem', 'arcane_pulse']) expect(r.out[id].children, `${id} shoots children`).toBeGreaterThan(8);
+  expect(r.stolen).toBeLessThan(5);
+  expect(await page.evaluate(() => window.__links) - before, 'shader programs compiled').toBe(0);
+  expect(errors).toEqual([]);
+});

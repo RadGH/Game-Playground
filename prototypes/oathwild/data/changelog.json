@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-spells",
+   "date": "2026-11-30",
+   "title": "Cleaner spell effects",
+   "items": [
+    "Chain Lightning and Storm Beam no longer leave a row of little glowing balls and rings along the bolt: you see the lightning itself, a flash at your hand and a hit on each target.",
+    "Whirlwind, Blade Dance, Fan of Knives, Knife Storm, Blood Storm, Rampage and Whirling Steel are now a real spin around you: blade trails circle you at waist height and dust and leaves are pulled in toward you, with far fewer sparks flying out.",
+    "Flame Wave, Wyrm's Breath and Arcane Blast only scorch the ground in front of you, no more ring of fire behind your back."
+   ]
+  },
+  {
    "id": "2026-11-30-crowds",
    "date": "2026-11-30",
    "title": "No more walking through each other",

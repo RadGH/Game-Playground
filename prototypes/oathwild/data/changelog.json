@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-12-01-arena-chests",
+   "date": "2026-12-01",
+   "title": "Arena ladder fixed, chests open freely",
+   "items": [
+    "Beating an arena champion now marks them Beaten and opens the next rank straight away.",
+    "No more Revive button after you beat a champion.",
+    "A champion's first win lets you pick one of four rewards, with different kinds of weapon to choose from.",
+    "Locked chests are gone: every chest opens freely."
+   ]
+  },
+  {
    "id": "2026-11-30-roads-roofs",
    "date": "2026-11-30",
    "title": "Town lanes that lead somewhere, roofs that fit together",

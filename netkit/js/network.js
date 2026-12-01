@@ -54,7 +54,11 @@ export function planNetwork({ seed = 1, size = 1024, towns = 4, rivers: riverCou
   // the castle, its moat and the channel to the river (dug now, so the moat is water every road must cross)
   const waters = [...rivers], castles = [];
   for (const p of places.filter(q => q.kind === 'castle')) {
-    const C = planCastle(p, roads, rivers, T, S);
+    // the castle is laid out on the ground as it was before its moat was dug (castle.js slides wall corners onto higher
+    // ground; on the dug ground a corner could slide toward the moat): the same ground is used to draw it later
+    const before = T.copy();
+    const C = planCastle(p, roads, rivers, before, S);
+    C.groundAt = before.heightAt;
     castles.push({ place: p.id, ...C });
     const dug = [C.moat, C.channel].filter(Boolean);
     if (dug.length) { const W2 = carveRivers(T, dug); for (let j = 0; j < W2.data.length; j++) if (!Number.isNaN(W2.data[j])) water.data[j] = Number.isNaN(water.data[j]) ? W2.data[j] : Math.max(water.data[j], W2.data[j]); waters.push(...dug); }
@@ -72,7 +76,7 @@ export function planNetwork({ seed = 1, size = 1024, towns = 4, rivers: riverCou
   const net = { seed, size: T.size, T, water, rivers, waters, places, exits, roads, crossings, castles, towns: [], time, S };
   net.waterAt = (x, z) => { const s = gridSample(water, x, z); if (Number.isNaN(s)) { const j = Math.round((z - water.minZ) / water.cell) * water.nx + Math.round((x - water.minX) / water.cell); const v = water.data[j]; if (Number.isNaN(v)) return null; return { surface: v, depth: v - T.heightAt(x, z) }; } return { surface: s, depth: s - T.heightAt(x, z) }; };
   if (layouts) {
-    for (const p of places) if (['town', 'village', 'hamlet', 'castle'].includes(p.kind)) net.towns.push(describeTown(p, net, S, T.heightAt, { quality }));
+    for (const p of places) if (['town', 'village', 'hamlet', 'castle'].includes(p.kind)) net.towns.push(describeTown(p, net, S, p.kind === 'castle' ? castles.find(c => c.place === p.id)?.groundAt ?? T.heightAt : T.heightAt, { quality }));
   }
   time.towns = lap(t0);
   net.issues = checkNetwork(net);

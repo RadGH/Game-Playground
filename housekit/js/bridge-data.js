@@ -9,7 +9,7 @@ export const BRIDGE_KINDS = {
     label: 'Covered timber bridge',
     about: 'A planked deck under a shingled gable roof, boarded sides with a window strip, on stone abutments (a stone pier every `spacing` m on a long one).',
     deck: ['timber', '#e8d0b0'], top: ['planks', '#f0dcc4'], beam: ['timber', '#d8bc9c'], post: ['timber', '#c8a888'],
-    boards: ['paintwood', '#b8604a'], trim: ['paintwood', '#f0e6d6'], roof: ['shingles', '#ffffff'], ridge: ['timber', '#a88a6c'], abut: ['stone', '#c8c4bc'],
+    boards: ['planks', '#c8785a'], trim: ['timber', '#efe2cc'], roof: ['shingles', '#ffffff'], ridge: ['timber', '#a88a6c'], abut: ['stone', '#c8c4bc'],
     width: 4.4, thick: 0.24, stringer: 0.45, sill: 1.0, window: 0.6, wall: 2.9, postEvery: 2.2, pitch: 0.55, eave: 0.45, roofThick: 0.16, spacing: 9, depth: 2.8, arch: 0,
   },
   trestle: {

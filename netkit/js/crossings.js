@@ -76,6 +76,9 @@ export function chooseCrossing({ width, depth, tier, culture = null, moat = fals
   return pick('stone', `A ${T.label.toLowerCase()} near a stone-building town: an arched stone bridge.`);
 }
 
+/** A deck's two ends in the order the road meets them (coming from point p). */
+const inOrder = (c, p) => Math.hypot(c.spec.a[0] - p[0], c.spec.a[1] - p[1]) <= Math.hypot(c.spec.b[0] - p[0], c.spec.b[1] - p[1]) ? [c.spec.a, c.spec.b] : [c.spec.b, c.spec.a];
+
 /** Resolve every crossing (mutates roads: straight over each deck). waters = rivers + moats; heightAt = the carved ground. */
 export function resolveCrossings(T, roads, waters, places, { seed = 1 } = {}) {
   const byId = new Map(waters.map(w => [w.id, w]));
@@ -127,7 +130,12 @@ export function resolveCrossings(T, roads, waters, places, { seed = 1 } = {}) {
       const K = BRIDGE_KINDS[ch.kind], tierW = ROAD.tiers[rd.tier].width;
       const width = ['stepping', 'footbridge'].includes(ch.kind) ? (K?.width ?? 1.5) : Math.max(K?.width ?? (ch.kind === 'stone' ? 4.2 : 3.2), tierW + 0.6);
       const spec = { a: [r2(A[0]), r2(A[1])], b: [r2(B[0]), r2(B[1])], ya: r2(ya), yb: r2(yb), kind: ch.kind, width: r2(width), base: r2(n.surface - n.depth - 0.25), water: r2(n.surface), seed: (seed * 131 + crossings.length) >>> 0 };
-      if (ch.kind === 'drawbridge') spec.raised = false;
+      if (ch.kind === 'drawbridge') {
+        // the leaf hinges at the castle's side (b): its pillars stand by the gate, it rests on a landing on the far bank
+        spec.raised = false;
+        const home = places.find(p => p.id === w.place);
+        if (home && Math.hypot(spec.a[0] - home.at[0], spec.a[1] - home.at[1]) < Math.hypot(spec.b[0] - home.at[0], spec.b[1] - home.at[1])) { [spec.a, spec.b] = [spec.b, spec.a]; [spec.ya, spec.yb] = [spec.yb, spec.ya]; }
+      }
       if (ch.kind === 'culvert') spec.hole = r2(Math.max(1.2, n.width + 0.4));
       const id = 'x' + (crossings.length + 1);
       crossings.push({ id, road: rd.id, tier: rd.tier, river: w.id, waterKind: w.kind, kind: ch.kind, reasons: ch.reasons, at: [r2(n.x), r2(n.z)], u0: r2(u0), u1: r2(u1), length: r2(L), width: r2(n.width), depth: r2(n.depth), surface: r2(n.surface), rise: r2(Math.max(0, rise)), culture: near?.culture ?? null, town: near?.name ?? null, spec, wet });
@@ -145,10 +153,10 @@ export function resolveCrossings(T, roads, waters, places, { seed = 1 } = {}) {
       if (c && S[i] >= c.u0 && S[i] <= c.u1) continue;
       if (mine.some(cc => Math.hypot(rd.pts[i][0] - cc.spec.a[0], rd.pts[i][1] - cc.spec.a[1]) < 0.3 || Math.hypot(rd.pts[i][0] - cc.spec.b[0], rd.pts[i][1] - cc.spec.b[1]) < 0.3)) continue;   // (the deck end itself stands there)
       // insert the deck ends in order
-      for (const cc of mine) if (!cc._in && S[i] > cc.u1) { out.push(cc.spec.a, cc.spec.b); cc._in = true; }
+      for (const cc of mine) if (!cc._in && S[i] > cc.u1) { out.push(...inOrder(cc, out[out.length - 1] || rd.pts[0])); cc._in = true; }
       out.push(rd.pts[i]);
     }
-    for (const cc of mine) if (!cc._in) { out.push(cc.spec.a, cc.spec.b); cc._in = true; }
+    for (const cc of mine) if (!cc._in) { out.push(...inOrder(cc, out[out.length - 1] || rd.pts[0])); cc._in = true; }
     for (const cc of mine) delete cc._in;
     rd.pts = out.filter((p, i) => i === 0 || Math.hypot(p[0] - out[i - 1][0], p[1] - out[i - 1][1]) > 0.05);
   }

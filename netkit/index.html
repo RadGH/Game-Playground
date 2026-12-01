@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Kit — rivers, roads, bridges and gates</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/netkit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body class="nk">
+<!-- Net Kit (js/page.js): a region with rivers, towns, a castle, roads and every crossing chosen by the kit.
+     ?seed= ?size=512|768|1024 ?towns=3..6 ?rivers=1..3 ?view=map|3d|kinds ?x=<crossing id> ?dress=1 ?layers=rivers,roads,towns,walls
+     window.__nk = { ready, net, select(id), view(mode), fly(id), layers(obj), stats() } for tests and screenshots. -->
+<header class="nk-top">
+  <a class="nk-back" href="../">← Playground</a>
+  <div class="nk-title">
+    <h1>Net Kit</h1>
+    <p>Rivers, roads, towns and walls — and every place a road meets water or a wall resolved by itself: bridges, fords and gates.</p>
+  </div>
+</header>
+
+<main class="nk-main">
+  <section class="nk-stage-wrap">
+    <div class="nk-tabs" role="tablist" aria-label="View">
+      <button type="button" role="tab" data-view="map" aria-selected="true">Map</button>
+      <button type="button" role="tab" data-view="3d" aria-selected="false">3D</button>
+      <button type="button" role="tab" data-view="kinds" aria-selected="false">Bridge kinds</button>
+    </div>
+    <canvas id="map" class="nk-map" aria-label="Map: drag to move, scroll or pinch to zoom, tap a crossing"></canvas>
+    <div id="gallery" class="nk-3d" hidden aria-label="Every bridge kind: drag to turn, scroll or pinch to zoom"></div>
+    <div id="view3d" class="nk-3d" hidden aria-label="3D view: drag to turn, scroll or pinch to zoom, right-drag to pan"></div>
+    <div id="loading" class="nk-loading">Laying out rivers and roads…</div>
+    <div class="nk-zoom" id="zoom">
+      <button type="button" data-z="in" aria-label="Zoom in">+</button>
+      <button type="button" data-z="out" aria-label="Zoom out">−</button>
+      <button type="button" data-z="fit" aria-label="Show the whole region">Fit</button>
+    </div>
+    <ul class="nk-legend" id="legend"></ul>
+    <p class="nk-hint" id="hint">Tap a crossing on the map to see why the kit chose it.</p>
+  </section>
+
+  <aside class="nk-side">
+    <section class="nk-card">
+      <h2>Region</h2>
+      <div class="nk-row">
+        <label for="seed">Seed</label>
+        <div class="nk-seed">
+          <button type="button" id="seed-prev" aria-label="Previous seed">‹</button>
+          <input id="seed" type="number" inputmode="numeric" min="1" value="7">
+          <button type="button" id="seed-next" aria-label="Next seed">›</button>
+        </div>
+      </div>
+      <div class="nk-row"><label for="size">Size</label>
+        <select id="size"><option value="512">512 m</option><option value="768">768 m</option><option value="1024" selected>1 km</option></select></div>
+      <div class="nk-row"><label for="towns">Places</label>
+        <select id="towns"><option value="3">3 — town, castle, village</option><option value="4" selected>4 — + a village</option><option value="5">5 — + a hamlet</option><option value="6">6 — + two hamlets</option></select></div>
+      <div class="nk-row"><label for="rivers">Rivers</label>
+        <select id="rivers"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+      <button type="button" class="nk-build" id="build">Build this region</button>
+    </section>
+
+    <section class="nk-card">
+      <h2>Show</h2>
+      <div class="nk-chips" id="layers" role="group" aria-label="Layers"></div>
+    </section>
+
+    <section class="nk-card nk-why" id="why" hidden>
+      <h2>Why this crossing</h2>
+      <div class="nk-why-head"><span class="nk-dot" id="why-dot"></span><strong id="why-kind"></strong></div>
+      <ul class="nk-reasons" id="why-reasons"></ul>
+      <dl class="nk-facts" id="why-facts"></dl>
+      <button type="button" id="why-fly">Look at it in 3D</button>
+    </section>
+
+    <section class="nk-card">
+      <h2>Crossings <span class="nk-count" id="x-count"></span></h2>
+      <ol class="nk-list" id="crossings"></ol>
+    </section>
+
+    <section class="nk-card">
+      <h2>Bridge kinds <span class="nk-count">House Kit</span></h2>
+      <ol class="nk-list" id="kinds"></ol>
+    </section>
+
+    <section class="nk-card">
+      <h2>Rules</h2>
+      <ul class="nk-rules" id="rules"></ul>
+    </section>
+
+    <section class="nk-card">
+      <h2>Network</h2>
+      <dl class="nk-facts" id="facts"></dl>
+    </section>
+  </aside>
+</main>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

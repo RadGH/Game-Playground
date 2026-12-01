@@ -184,7 +184,7 @@ export function pointAt(pts, s, u) {
  * meets the wall square-on at its own gate; two that would meet the wall closer than gap m (and every one after the
  * first at a castle: a bailey has one gate) join the first one just outside instead. Run before crossings.
  */
-export function straightEntries(roads, place, { reach = place.radius + 45, gap = 52, single = place.kind === 'castle' } = {}) {
+export function straightEntries(roads, place, { reach = place.radius + 45, gap = 52, minAngle = 0.7, single = place.kind === 'castle' } = {}) {
   const ent = [];
   for (const rd of roads) rd.ends.forEach((e, ei) => { if (e.place === place.id) ent.push({ rd, ei }); });
   const rank = t => ROAD.tiers[t].rank;
@@ -196,7 +196,10 @@ export function straightEntries(roads, place, { reach = place.radius + 45, gap =
     if (k <= 0) { if (done.length && rd.ends[1 - ei].road) rd.drop = true; continue; }   // (starts inside, on a road that already goes in)
     const a = pts[k - 1], b = pts[k], da = Math.hypot(a[0] - c[0], a[1] - c[1]), db = Math.hypot(b[0] - c[0], b[1] - c[1]), t = (da - reach) / ((da - db) || 1);
     const P = [r2(a[0] + (b[0] - a[0]) * t), r2(a[1] + (b[1] - a[1]) * t)];
-    const join = done.find(d => single || Math.hypot(d.P[0] - P[0], d.P[1] - P[1]) < gap);
+    // (closeness is measured as the angle round the middle: the wall can stand much nearer the middle than reach, where
+    // two roads gap m apart out here would meet it side by side)
+    const ang = q => Math.atan2(q[1] - c[1], q[0] - c[0]), dA = (p, q) => { const d = Math.abs(ang(p) - ang(q)) % (2 * Math.PI); return Math.min(d, 2 * Math.PI - d); };
+    const join = done.find(d => single || Math.hypot(d.P[0] - P[0], d.P[1] - P[1]) < gap || dA(d.P, P) < minAngle);
     let line, end;
     if (join) {
       // on to the first road a little outside the wall: its last point at least reach + 8 m out (a point ON its line)

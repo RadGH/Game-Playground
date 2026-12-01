@@ -10,7 +10,7 @@
 //   townStreets(place, roads, waters)          → [{ from, to, width, market?, connect: false }]
 //   townDescription(place, net, S)             → a House Kit description (streets, markets, walls / castles)
 //   planCastle(place, roads, waters, T, S)     → { spec, castle, moat, channel }
-//   describeTown(place, net, S, groundAt)      → { desc, houses, world, boxes, walls, gates, ring }
+//   describeTown(place, net, S, groundAt)      → { desc, houses, world, boxes, wallParts, wallHouses, wallBoxes, walls }
 
 import { describeCastle, CASTLE, offsetPoly, insidePoly } from '../../housekit/js/castle.js';
 import { describeLayout } from '../../housekit/js/layout.js';
@@ -69,10 +69,14 @@ function bankPoints(place, waters, reach, back = TOWN.bankWall) {
     // step from the centre line toward the town to the top of the bank (+ a little)
     const off = w.width[i] / 2 + bankOf(w.width[i]) + back, ux = (place.at[0] - p[0]) / (d || 1), uz = (place.at[1] - p[1]) / (d || 1);
     const q = [p[0] + ux * off, p[1] + uz * off];
-    if (Math.hypot(q[0] - place.at[0], q[1] - place.at[1]) < reach * 0.92 && !riverAt(waters, q[0], q[1], bankOf(w.width[i]) + 1)) pts.push([r2(q[0]), r2(q[1])]);
+    if (off < d - 25 && Math.hypot(q[0] - place.at[0], q[1] - place.at[1]) < reach * 0.92 && !riverAt(waters, q[0], q[1], bankOf(w.width[i]) + 1)) pts.push([r2(q[0]), r2(q[1])]);
   }
   return pts;
 }
+
+/** The roads' own line in the middle of a walled town: the wall goes round it (a wall hugging houses on either side of
+ *  a road could dip in between them and cross the road again and again). */
+const innerRoadPoints = (place, roads, waters) => roads.filter(rd => rd.ends.some(e => e.place === place.id)).flatMap(rd => rd.pts.filter((p, i) => i % 3 === 0 && Math.hypot(p[0] - place.at[0], p[1] - place.at[1]) < place.radius * 0.55 && !riverAt(waters, p[0], p[1], 22)));
 
 /** The roads near a place, as castle.js wants them (every one crossing the ring gets a gate). */
 const roadsNear = (place, roads, reach) => roads.filter(rd => rd.pts.some(p => Math.hypot(p[0] - place.at[0], p[1] - place.at[1]) < reach)).map(rd => ({ pts: rd.pts, width: Math.max(4, rd.width), draw: false, id: rd.id }));
@@ -88,9 +92,10 @@ export function townDescription(place, net, S) {
       const main = desc.streets[0], yaw = main ? Math.atan2(main.to[0] - main.from[0], main.to[1] - main.from[1]) : 0;
       desc.markets.push({ at: place.at, size: TOWN.square.size, yaw: r2(yaw) });
     }
-    if (place.walled) desc.walls.push({ style: 'town', roads: roadsNear(place, net.roads, place.radius * 2.2), enclose: { points: bankPoints(place, net.waters, place.radius + 12) } });
+    if (place.walled) desc.walls.push({ style: 'town', roads: roadsNear(place, net.roads, place.radius * 2.2), enclose: { points: bankPoints(place, net.waters, place.radius + 12), inner: innerRoadPoints(place, net.roads, net.waters) } });
   }
-  if (place.kind === 'castle') desc.castles.push(castleSpec(place, net.roads));
+  // (the castle as planned when its moat was dug: the same spec draws the same bailey inside the moat)
+  if (place.kind === 'castle') desc.castles.push(net.castles?.find(c => c.place === place.id)?.spec ?? castleSpec(place, net.roads));
   return desc;
 }
 const castleSpec = (place, roads) => ({ style: 'castle', seed: Math.round(Math.abs(place.at[0] * 7 + place.at[1] * 13)) + 1, keep: { at: place.at }, roads: roadsNear(place, roads, place.radius * 3) });
@@ -98,6 +103,10 @@ const castleSpec = (place, roads) => ({ style: 'castle', seed: Math.round(Math.a
 /** The castle (keep + bailey), its moat round the bailey wall and the channel joining the moat to the nearest river. */
 export function planCastle(place, roads, waters, T, S) {
   const spec = castleSpec(place, roads);
+  // the bailey gate faces the way the castle road comes in (it comes in straight: roads.js straightEntries), so the
+  // road runs through the gate and on into the bailey
+  const rd = roads.find(r => r.ends.some(e => e.place === place.id));
+  if (rd) { const pts = rd.ends[0].place === place.id ? rd.pts.slice().reverse() : rd.pts; const out = [...pts].reverse().find(p => Math.hypot(p[0] - place.at[0], p[1] - place.at[1]) > place.radius * 0.9); if (out) spec.keep = { ...spec.keep, toward: out }; }
   const castle = describeCastle({ ...spec, wall: false }, CASTLE, S, { groundAt: T.heightAt });
   const ring0 = castle.footprint?.outer || castle.keep?.bailey;
   if (!ring0) return { spec, castle, moat: null, channel: null };
@@ -139,6 +148,8 @@ function resample(poly, step) {
 export function describeTown(place, net, S, groundAt, { quality = 'medium' } = {}) {
   const desc = townDescription(place, net, S);
   const L = describeLayout(desc, S, { groundAt, quality });
+  // a wall goes round a town; a place whose streets all fell to the water keeps no wall (it would ring the bank alone)
+  if (desc.walls.length && L.houses.length < 6) desc.walls.length = 0;
   let W = wallsOf(desc, L, S, groundAt, quality);
   // the wall never stands in the water: where its line (castle.js grows it round what it encloses, with slack, and slides
   // corners onto higher ground) reaches a river, the bank points step back from the water and it is drawn again
@@ -147,9 +158,10 @@ export function describeTown(place, net, S, groundAt, { quality = 'medium' } = {
     desc.walls[0].enclose.points = k < 4 ? bankPoints(place, net.waters, place.radius + 12, TOWN.bankWall + 10 * k) : [];
     W = wallsOf(desc, L, S, groundAt, quality);
   }
-  for (const w of W) { L.houses.push(...w.houses); L.world.push(...w.parts); L.boxes.push(...w.boxes); }
   return {
     id: place.id, place, desc, houses: L.houses, world: L.world, boxes: L.boxes,
+    // the walls / castle apart (a page can hide them): their parts, the bailey's buildings and their colliders
+    wallParts: W.flatMap(w => w.parts), wallHouses: W.flatMap(w => w.houses), wallBoxes: W.flatMap(w => w.boxes),
     walls: W.map(w => ({ style: w.style, gates: w.gates, rings: w.rings, towers: w.towers, footprint: w.footprint, keep: w.keep })),
   };
 }
@@ -162,7 +174,7 @@ export function describeTown(place, net, S, groundAt, { quality = 'medium' } = {
 function wallsOf(desc, L, S, groundAt, quality) {
   const boxes = L.houses.map(h => { const b = houseBox(h.house, S), yd = h.ctx?.yard?.d || 0; if (!yd) return b; const f = h.house.facing; return { ...b, at: [b.at[0] + Math.sin(f) * yd / 2, b.at[1] + Math.cos(f) * yd / 2], d: b.d + yd }; });
   const out = [];
-  desc.walls.forEach((w, i) => out.push(describeCastle({ seed: desc.seed * 101 + i, culture: desc.culture, ...w, enclose: { boxes: [...boxes, ...(w.enclose?.boxes || [])], points: w.enclose?.points } }, CASTLE, S, { groundAt, quality })));
+  desc.walls.forEach((w, i) => out.push(describeCastle({ seed: desc.seed * 101 + i, culture: desc.culture, ...w, enclose: { boxes: [...boxes, ...(w.enclose?.boxes || [])], points: [...(w.enclose?.points || []), ...(w.enclose?.inner || [])] } }, CASTLE, S, { groundAt, quality })));
   desc.castles.forEach((w, i) => out.push(describeCastle({ culture: desc.culture, wall: false, ...w, avoid: { boxes } }, CASTLE, S, { groundAt, quality })));
   return out;
 }

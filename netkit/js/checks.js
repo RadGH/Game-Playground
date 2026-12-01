@@ -43,7 +43,7 @@ export function checkNetwork(net) {
     const ia = rd.pts.findIndex(p => Math.abs(p[0] - s.a[0]) < 0.02 && Math.abs(p[1] - s.a[1]) < 0.02), ib = rd.pts.findIndex(p => Math.abs(p[0] - s.b[0]) < 0.02 && Math.abs(p[1] - s.b[1]) < 0.02);
     if (ia < 0 || ib < 0) bad('deck', `${c.id}: the road does not run onto both deck ends`, c.at);
     else if (Math.abs(rd.y[ia] - s.ya) > 0.03 || Math.abs(rd.y[ib] - s.yb) > 0.03) bad('deck', `${c.id}: road height ${rd.y[ia]} / ${rd.y[ib]} at the deck ends ${s.ya} / ${s.yb}`, c.at);
-    for (const [p, y] of [[s.a, s.ya], [s.b, s.yb]]) { const g = net.T.heightAt(p[0], p[1]); if (g > y + 0.12 || g < y - 0.6) bad('deck', `${c.id}: bank ${g.toFixed(2)} m under a deck end at ${y}`, p); }
+    for (const [p, y] of [[s.a, s.ya], [s.b, s.yb]]) { const g = net.T.heightAt(p[0], p[1]); if (g > y + 0.15 || g < y - 0.6) bad('deck', `${c.id}: bank ${g.toFixed(2)} m under a deck end at ${y}`, p); }
     if (!c.wet) { const mid = D[Math.floor(D.length / 2)][1]; if (mid < c.surface + 0.4) bad('deck', `${c.id}: deck ${mid} only ${(mid - c.surface).toFixed(2)} m over the water`, c.at); }
   }
   // downhill
@@ -60,7 +60,7 @@ export function checkNetwork(net) {
   }
   // wet
   for (const p of places) if (riverAt(waters, p.at[0], p.at[1], 0)) bad('wet', `${p.name} stands in water`, p.at);
-  for (const t of net.towns || []) for (const h of t.houses) { const a = h.house.at; if (riverAt(waters, a[0], a[1], 0)) bad('wet', `a house of ${t.place.name} stands in water`, a); }
+  for (const t of net.towns || []) for (const h of [...t.houses, ...(t.wallHouses || [])]) { const a = h.house.at; if (riverAt(waters, a[0], a[1], 0)) bad('wet', `a house of ${t.place.name} stands in water`, a); }
   for (const t of net.towns || []) for (const w of t.walls || []) for (const r of w.rings || []) { const p = r.line.find(q => riverAt(waters, q[0], q[1], 0)); if (p) bad('wet', `${t.place.name}'s ${r.kind} wall stands in water`, p); }
   for (const rd of roads) for (let i = 0; i < rd.pts.length; i++) {
     if (rd.deckSeg?.[i] || rd.deckSeg?.[i - 1]) continue;

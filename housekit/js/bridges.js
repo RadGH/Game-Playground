@@ -285,9 +285,9 @@ const KINDS = {
         const a = F.at(s * W / 2 - s * 0.05, 0, ul), c = F.at(s * W / 2 - s * 0.05, 0, ur), tip = F.at(s * (W / 2 + B.cut), 0, mid);
         const pts = [[a[0], a[2]], [c[0], c[2]], [tip[0], tip[2]]].map(([x, z]) => [r3(x), r3(z)]);
         F.add({ s: 'prism', m: B.cutwater[0], t: B.cutwater[1], pts, h: r3(h), p: [0, r3(F.base + h / 2), 0] }, 'cutwater');
-        // a sloped cap: a low pyramid over the nose
-        const ap = F.at(s * (W / 2 + B.cut * 0.5), top, mid);
-        F.add({ s: 'cone', m: B.cap[0], t: B.cap[1], rb: r3(B.cut * 0.62), h: 0.55, n: 3, p: [ap[0], r3(top + 0.27), ap[2]], r: [0, r3(F.yaw + (s > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.PI / 6), 0], sc: [1, 1, 1] }, 'cutwater cap');
+        // a cap stone: the same nose outline a hand wider, a slab on top
+        const a2 = F.at(s * W / 2 - s * 0.05, 0, ul - 0.12), c2 = F.at(s * W / 2 - s * 0.05, 0, ur + 0.12), t2 = F.at(s * (W / 2 + B.cut + 0.15), 0, mid);
+        F.add({ s: 'prism', m: B.cap[0], t: B.cap[1], pts: [[a2[0], a2[2]], [c2[0], c2[2]], [t2[0], t2[2]]].map(([x, z]) => [r3(x), r3(z)]), h: 0.22, p: [0, r3(top + 0.11), 0] }, 'cutwater cap');
         F.box('cutwater', s * (W / 2 + B.cut / 2), mid, B.cut, ur - ul, F.base, top);
       }
       F.box('pier', 0, mid, W, ur - ul, F.base, Math.min(sorted[j].spring, sorted[j + 1].spring));

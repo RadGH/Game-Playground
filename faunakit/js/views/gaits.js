@@ -7,7 +7,8 @@ import { GAITS, gaitSpeeds } from '../gait-core.js';
 
 export async function mount(ctx) {
   const { THREE, scene, camera, controls, ui, frameSun, groundDisc, label, q } = ctx;
-  const ids = ['wolf_fal', 'bear_fal', 'boar_fal', 'lion_fal', 'horse_fal', 'camel_fal', 'stag_quaternius'];
+  const only = q.get('only');
+  const ids = only && RIGS.models[only] ? [only] : ['wolf_fal', 'bear_fal', 'boar_fal', 'lion_fal', 'horse_fal', 'camel_fal', 'stag_quaternius'];
   const st = { speed: ['stand', 'walk', 'trot', 'canter', 'gallop'].includes(q.get('mode')) ? q.get('mode') : 'trot', move: 'spot' };
   const animals = await Promise.all(ids.map(id => loadAnimal(id)));
   // the old motion on a second wolf
@@ -18,12 +19,14 @@ export async function mount(ctx) {
   scene.add(groundDisc(40, 'dirt', 12));
   old.group.position.set(-1.6, 0, 4); old.group.rotation.y = Math.PI / 2; scene.add(old.group);
   animals[0].group.position.set(1.6, 0, 4); animals[0].group.rotation.y = Math.PI / 2;
-  label('Before: old motion', null, new THREE.Vector3(-1.6, 1.5, 4)); label('After: Fauna Kit gait', null, new THREE.Vector3(1.6, 1.5, 4));
+  if (!q.get('only')) { label('Before: old motion', null, new THREE.Vector3(-1.6, 1.5, 4)); label('After: Fauna Kit gait', null, new THREE.Vector3(1.6, 1.5, 4)); }
+  if (only) { animals[0].group.position.set(0, 0, 0); old.group.visible = false; }
   animals.forEach((a, i) => {
-    if (i > 0) { a.group.position.set((i - 3.5) * 3.2, 0, -1.5); a.group.rotation.y = Math.PI / 2; label(RIGS.models[a.id].label.replace(/^fal\.ai /, ''), null, new THREE.Vector3((i - 3.5) * 3.2, a.def.height + 0.4, -1.5)); }
+    if (i > 0 && !only) { a.group.position.set((i - 3.5) * 3.2, 0, -1.5); a.group.rotation.y = Math.PI / 2; label(RIGS.models[a.id].label.replace(/^fal\.ai /, ''), null, new THREE.Vector3((i - 3.5) * 3.2, a.def.height + 0.4, -1.5)); }
     scene.add(a.group);
   });
-  camera.position.set(0, 3.2, 11.5); controls.target.set(0, 0.8, 1.5); controls.update();
+  if (only) { const h = animals[0].def.height; camera.position.set(0, h * 0.55, h * 2.6); controls.target.set(0, h * 0.45, 0); } else camera.position.set(0, 3.2, 11.5), controls.target.set(0, 0.8, 1.5);
+  controls.update();
   frameSun(new THREE.Vector3(0, 0, 1), 14);
 
   const c1 = ui.card('Four-leg walking', 'The owner saw fal.ai four-legged animals "move both front legs together at the same time and look like it\'s bending". Cause: their old motion runs as a bound (both fronts, then both hinds, back flexing) and swings legs by angle, so feet slide. Fix: every foot is placed on the ground in the right order for the gait, the back stays level.');

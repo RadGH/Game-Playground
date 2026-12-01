@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4a023/OvtvLXTKgT4mkBvvC1agJ_ac8fb6769bb64093bb340f2b048a5cb8.png",
+   "content_type": "image/jpeg",
+   "file_name": null,
+   "file_size": null,
+   "width": 1248,
+   "height": 832
+  }
+ ],
+ "timings": {},
+ "seed": 3858719154,
+ "has_nsfw_concepts": [
+  false
+ ],
+ "prompt": "Remove the woven saddle blanket, all the tassels, the rope halter and the bridle from the camel, so it is a plain natural wild camel with nothing on it. Keep everything else exactly the same: the same camel, the same pose and three-quarter view, the same proportions, legs, head and tail, the same sandy fur colours and hand-painted game-art style, the same plain light-grey background. Where the blanket was, show the bare one-humped back with the same shaggy darker fur on top of the hump."
+}

@@ -43,7 +43,7 @@
    }
   },
   "quaternius_animal": {
-   "about": "Quaternius Ultimate animated animals (assets/quaternius/animals: stag, cow, bull) — AnimalArmature. The leg chain starts one bone up (shoulder / BackLeg) because the skin has no separate hoof bone.",
+   "about": "Quaternius Ultimate Animated Animals (CC0) AnimalArmature — stag, deer, fox, horse, cow, bull, wolf, donkey, alpaca, husky, shiba. Its hooves / paws are skinned to IK bones that are NOT children of the legs (IKFrontLeg / IKBackLeg): the gait carries them to the bottom of each leg (hoofs), or they stay behind and the leg stretches (the wobbling rear leg the owner saw on the deer, 2026-11-30). Fore leg = upper arm → forearm → its end node; hind leg = shin → cannon → its end node (the thigh, BackLeg, stays with the body: turning it twisted the flank).",
    "hips": "Body",
    "spine": [
     "Back",
@@ -64,25 +64,31 @@
    ],
    "legs": {
     "lf": [
-     "FrontShoulder.L",
      "FrontUpperLeg.L",
-     "FrontLowerLeg.L"
+     "FrontLowerLeg.L",
+     "FrontLowerLeg.L_end"
     ],
     "rf": [
-     "FrontShoulder.R",
      "FrontUpperLeg.R",
-     "FrontLowerLeg.R"
+     "FrontLowerLeg.R",
+     "FrontLowerLeg.R_end"
     ],
     "lh": [
-     "BackLeg.L",
      "BackUpperLeg.L",
-     "BackLowerLeg.L"
+     "BackLowerLeg.L",
+     "BackLowerLeg.L_end"
     ],
     "rh": [
-     "BackLeg.R",
      "BackUpperLeg.R",
-     "BackLowerLeg.R"
+     "BackLowerLeg.R",
+     "BackLowerLeg.R_end"
     ]
+   },
+   "hoofs": {
+    "lf": "IKFrontLeg.L",
+    "rf": "IKFrontLeg.R",
+    "lh": "IKBackLeg.L",
+    "rh": "IKBackLeg.R"
    }
   }
  },
@@ -103,7 +109,7 @@
    "source": "faunakit/js/camel.js"
   },
   "camel_fal": {
-   "label": "fal.ai camel (Tripo P1 + our free rig)",
+   "label": "fal.ai camel, saddled (Tripo P1 + our free rig)",
    "kind": "camel",
    "file": "avatar-3d/fal/models/final/camel.glb",
    "rig": "quad_rig",
@@ -115,6 +121,20 @@
    "licence": "ours (paid, fal.ai Tripo P1)",
    "cost": 0.5,
    "source": "avatar-3d/fal (camel-tripo, 2026-11-30)"
+  },
+  "camel_fal_plain": {
+   "label": "fal.ai camel, plain (same drawing, saddle removed)",
+   "kind": "camel",
+   "file": "avatar-3d/fal/models/final/camel-plain.glb",
+   "rig": "quad_rig",
+   "height": 2.1,
+   "hip": 1.3,
+   "style": {
+    "trot": "pace"
+   },
+   "licence": "ours (paid, fal.ai FLUX Kontext edit + Tripo P1)",
+   "cost": 0.54,
+   "source": "avatar-3d/fal (camel-plain-edit + camel-plain-tripo, 2026-11-30)"
   },
   "camel_cc0": {
    "label": "Free CC0 camel (OpenGameArt base mesh, rigged here)",

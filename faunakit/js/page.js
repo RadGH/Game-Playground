@@ -154,7 +154,7 @@ new ResizeObserver(resize).observe(stage);
 const clock = new THREE.Clock();
 let t = 0, fpsT = 0, frames = 0; window.__fk.fps = 0;
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(0.05, clock.getDelta()); t += dt;
+  const dt = Math.min(0.05, clock.getDelta()) * (+q.get('slow') || 1); t += dt;   // ?slow=0.25 = slow motion (checking gaits)
   if (current && !SHEET.has(current)) {
     controls.update();
     view?.tick?.(dt, t);

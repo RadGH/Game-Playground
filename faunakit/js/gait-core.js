@@ -65,10 +65,19 @@ export function blendPhase(a, b, t) { let d = frac(b - a + 0.5) - 0.5; return fr
  */
 export function footAt(phi, duty) {
   phi = frac(phi);
-  if (phi < duty) { const s = phi / duty; return { along: 0.5 - s, lift: 0, stance: true, s }; }
+  if (phi < duty) {
+    // stance: flat on the ground; in the last quarter the heel rolls up over the toe (pitch +)
+    const s = phi / duty;
+    return { along: 0.5 - s, lift: 0, stance: true, s, pitch: s > 0.72 ? (s - 0.72) / 0.28 * 0.55 : 0 };
+  }
+  // swing: the foot leaves toe-last, folds up and back under the body (lift peaks early), then reaches forward and
+  // comes down heel-first with the toe a little up
   const u = (phi - duty) / (1 - duty);
-  const e = u * u * (3 - 2 * u);                            // ease in and out of the swing
-  return { along: -0.5 + e, lift: Math.sin(Math.PI * u) ** 1.3, stance: false, s: u };
+  const e = u * u * (3 - 2 * u);
+  const lift = Math.sin(Math.PI * Math.pow(u, 0.75)) ** 1.2;
+  const tuck = -0.14 * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u);
+  const pitch = u < 0.75 ? 0.55 + 0.5 * Math.sin(Math.PI * Math.min(1, u / 0.75)) : 0.55 * (1 - (u - 0.75) / 0.25) - 0.15 * ((u - 0.75) / 0.25);
+  return { along: -0.5 + e + tuck, lift, stance: false, s: u, pitch };
 }
 
 /** A blended gait (offsets / duty / numbers) as the animal changes gait: t 0..1 from a to b. */
@@ -106,10 +115,21 @@ export function gaitClock({ hipHeight = 1, style = {}, settle = 0.35 } = {}) {
       const feet = {};
       for (const k of LEGS) feet[k] = footAt(cycle - g.offsets[k], g.duty);
       const w = Math.PI * 2 * cycle;
+      // the body rides on its feet: each girdle (withers over the fore legs, hips over the hind legs) is lifted by the
+      // legs it stands on — highest at mid-stance, lowest as the weight passes from one foot to the next; it leans a
+      // little over the side bearing the weight; the head drops as each fore foot lands (the nod of a walk)
+      const lift = (a, b) => { let v = 0; for (const k of [a, b]) { const f = feet[k]; if (f.stance) v += Math.sin(Math.PI * f.s); } return v / 2; };
+      const fore = lift('lf', 'rf'), hind = lift('lh', 'rh');
+      const restLift = g.duty;                                 // the average of that over a stride, so standing = 0
+      const amp = g.bob * hipHeight * 2.2 * move;
+      let side = 0, n = 0; for (const k of LEGS) if (feet[k].stance) { side += k[0] === 'l' ? 1 : -1; n++; }
+      let land = 0; for (const k of ['lf', 'rf']) { const f = feet[k]; if (f.stance && f.s < 0.35) land += Math.sin(Math.PI * f.s / 0.35); }
       const body = {
-        bob: -g.bob * hipHeight * Math.cos(w * g.bobs) * move,
-        nod: g.nod * Math.sin(w * g.bobs + 0.6) * move,
-        sway: (g.sway || 0) * Math.sin(w) * move,
+        front: (fore - restLift * 0.64) * amp,
+        back: (hind - restLift * 0.64) * amp,
+        bob: ((fore + hind) / 2 - restLift * 0.64) * amp,
+        nod: (g.nod * (land - 0.4) + g.nod * 0.4 * Math.sin(w * g.bobs + 0.6)) * move,
+        sway: ((g.sway || 0) * 0.6 * Math.sin(w) + (n ? side / n : 0) * (g.sway || 0.01) * 0.5) * move,
         roll: (g.roll || 0) * Math.sin(w) * move,
         pitch: (g.pitch || 0) * Math.sin(w + 0.4) * move,
       };

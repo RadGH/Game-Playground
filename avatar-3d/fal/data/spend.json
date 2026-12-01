@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 49.2,
+ "total": 49.74,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -5175,6 +5175,62 @@
    "submitted": "2026-12-01T01:54:37.316Z",
    "done": "2026-12-01T01:55:49.157Z",
    "seconds": 74
+  },
+  {
+   "id": "camel-plain-edit",
+   "endpoint": "fal-ai/flux-pro/kontext",
+   "request_id": "01a22faf-217e-7532-851e-257060ae7e64",
+   "price": 0.04,
+   "input": {
+    "image_url": "@ref/camel.png",
+    "prompt": "Remove the woven saddle blanket, all the tassels, the rope halter and the bridle from the camel, so it is a plain natural wild camel with nothing on it. Keep everything else exactly the same: the same camel, the same pose and three-quarter view, the same proportions, legs, head and tail, the same sandy fur colours and hand-painted game-art style, the same plain light-grey background. Where the blanket was, show the bare one-humped back with the same shaggy darker fur on top of the hump.",
+    "output_format": "png"
+   },
+   "note": "camel-plain: the saddled camel reference with the saddle cloth, tassels and halter removed (FLUX Kontext edit), owner 2026-11-30",
+   "tag": "faunakit-camel",
+   "files": [
+    {
+     "file": "models/camel-plain-edit/images.0-OvtvLXTKgT4mkBvvC1agJ_ac8fb6769bb64093bb340f2b048a5cb8.png",
+     "bytes": 1046572
+    }
+   ],
+   "submitted": "2026-12-01T03:38:56.343Z",
+   "done": "2026-12-01T03:39:18.529Z",
+   "seconds": 25
+  },
+  {
+   "id": "camel-plain-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a22faf-9b77-7db1-97c1-341002f07a04",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/camel-plain-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "camel-plain: Tripo P1 textured, face_limit 4000 (from the edited reference, no saddle)",
+   "tag": "faunakit-camel",
+   "files": [
+    {
+     "file": "models/camel-plain-tripo/model_mesh-model.glb",
+     "bytes": 2937240
+    },
+    {
+     "file": "models/camel-plain-tripo/model_urls.glb-model.glb",
+     "bytes": 2937240
+    },
+    {
+     "file": "models/camel-plain-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2937240
+    },
+    {
+     "file": "models/camel-plain-tripo/rendered_image-preview.png",
+     "bytes": 118838
+    }
+   ],
+   "submitted": "2026-12-01T03:39:27.568Z",
+   "done": "2026-12-01T03:41:05.259Z",
+   "seconds": 100
   }
  ]
 }

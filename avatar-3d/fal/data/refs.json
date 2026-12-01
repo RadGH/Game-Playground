@@ -1249,6 +1249,48 @@
    "name": "Fey deer",
    "set": "fauna",
    "look": "a real fey deer (a fantasy animal) — a real natural animal with nothing on it (no saddle, no harness, no collar, no clothing, no jewellery), calm and natural, not a monster, in warm colourful high-fantasy game style: a slender pale silvery-white deer with soft moss-green patches on its back, branching antlers like pale birch twigs with tiny glowing teal leaves, gentle large eyes"
+  },
+  {
+   "id": "fa-lioness",
+   "kind": "beast",
+   "name": "Lioness",
+   "set": "fauna",
+   "look": "a real lioness — a real natural animal with nothing on it (no saddle, no harness, no collar, no clothing, no jewellery), calm and natural, not a monster, in warm colourful high-fantasy game style: sleek tawny golden coat, no mane, pale belly and muzzle, tufted tail tip"
+  },
+  {
+   "id": "fa-polar-bear",
+   "kind": "beast",
+   "name": "Polar bear",
+   "set": "fauna",
+   "look": "a real polar bear — a real natural animal with nothing on it (no saddle, no harness, no collar, no clothing, no jewellery), calm and natural, not a monster, in warm colourful high-fantasy game style: thick creamy-white fur, long neck, small rounded ears, black nose, big furry paws"
+  },
+  {
+   "id": "fa-musk-ox",
+   "kind": "beast",
+   "name": "Musk ox",
+   "set": "fauna",
+   "look": "a real musk ox — a real natural animal with nothing on it (no saddle, no harness, no collar, no clothing, no jewellery), calm and natural, not a monster, in warm colourful high-fantasy game style: very long shaggy dark brown hair hanging to the ground, pale saddle on the back, broad flat horns curving down and up across the forehead"
+  },
+  {
+   "id": "fa-wild-horse",
+   "kind": "beast",
+   "name": "Wild horse",
+   "set": "fauna",
+   "look": "a real stocky wild horse — a real natural animal with nothing on it (no saddle, no harness, no collar, no clothing, no jewellery), calm and natural, not a monster, in warm colourful high-fantasy game style: dun sandy coat, dark upright mane, dark tail, a dark stripe along the back, faint stripes on the legs, pale muzzle"
+  },
+  {
+   "id": "fa-llama",
+   "kind": "beast",
+   "name": "Llama",
+   "set": "fauna",
+   "look": "a real llama — a real natural animal with nothing on it (no saddle, no harness, no collar, no clothing, no jewellery), calm and natural, not a monster, in warm colourful high-fantasy game style: long neck, fluffy cream-and-brown wool, long banana-shaped ears, short tail"
+  },
+  {
+   "id": "fa-reindeer",
+   "kind": "beast",
+   "name": "Reindeer",
+   "set": "fauna",
+   "look": "a real reindeer — a real natural animal with nothing on it (no saddle, no harness, no collar, no clothing, no jewellery), calm and natural, not a monster, in warm colourful high-fantasy game style: thick grey-brown coat with a pale creamy neck mane, white belly and rump, big wide hooves, tall curving antlers with a forward brow tine"
   }
  ]
 }

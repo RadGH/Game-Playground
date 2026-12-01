@@ -17,6 +17,8 @@ export const SET = {
   'fa-yak': ['Yak', 'yak', 1.9, 1.1, 'scenery'], 'fa-mammoth': ['Mammoth', 'mammoth', 3.6, 2.0, 'scenery'], 'fa-zebra': ['Zebra', 'zebra', 1.65, 1.1, 'scenery'],
   'fa-lion': ['Lion', 'lion', 1.35, 0.95, 'scenery'], 'fa-warthog': ['Warthog', 'warthog', 0.85, 0.55, 'scenery'], 'fa-badger': ['Badger', 'badger', 0.4, 0.22, 'scenery'],
   'fa-raccoon': ['Raccoon', 'raccoon', 0.45, 0.25, 'scenery'], 'fa-otter': ['Otter', 'otter', 0.35, 0.2, 'scenery'], 'fa-fey-deer': ['Fey deer', 'fey_deer', 1.8, 1.0, 'scenery'],
+  'fa-lioness': ['Lioness', 'lion', 1.15, 0.9, 'scenery'], 'fa-polar-bear': ['Polar bear', 'bear', 1.55, 1.05, 'scenery'], 'fa-musk-ox': ['Musk ox', 'yak', 1.5, 1.05, 'scenery'],
+  'fa-wild-horse': ['Wild horse', 'horse', 1.6, 1.15, 'scenery'], 'fa-llama': ['Llama', 'llama', 1.8, 0.95, 'farm'], 'fa-reindeer': ['Reindeer', 'reindeer', 1.7, 1.0, 'scenery'],
 };
 let n = 0;
 for (const [id, [label, kind, height, hip, role]] of Object.entries(SET)) {

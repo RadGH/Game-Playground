@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const FA = new URL('../data/fauna.json', import.meta.url), RI = new URL('../data/rigs.json', import.meta.url);
 const D = JSON.parse(readFileSync(FA, 'utf8')), R = JSON.parse(readFileSync(RI, 'utf8'));
 const BIRD = ['songbird', 'crow', 'gull', 'hawk', 'owl', 'duck', 'goose', 'heron', 'parrot', 'hen', 'bat', 'spirit_bird'];
-const FARM = ['cow', 'bull', 'pig', 'sheep', 'goat', 'hen', 'dog', 'cat', 'donkey'];
+const FARM = ['cow', 'bull', 'pig', 'sheep', 'goat', 'hen', 'dog', 'cat', 'donkey', 'llama'];
 const MONSTER = ['shadow_hound'];
 // new kinds (owner 2026-11-30: farm animals for villages; the savanna's animals)
 const NEW = {
@@ -18,12 +18,15 @@ const NEW = {
   cat: { label: 'Village cat', class: 'mammal', size: 0.5, height: 0.42, group: [1, 2], active: 'both', temper: 'skittish', habitat: ['farm', 'roofs'], move: 'solo', perHa: 0.03, variations: ['tabby', 'black', 'ginger', 'grey'], anims: ['idle', 'sit', 'walk', 'trot'] },
   zebra: { label: 'Zebra', class: 'mammal', size: 2.3, height: 1.65, group: [4, 14], active: 'day', temper: 'skittish', habitat: ['open'], move: 'herd', perHa: 0.05, variations: ['plains', 'foal (small)'], anims: ['idle', 'graze', 'walk', 'trot', 'gallop'] },
   lion: { label: 'Lion', class: 'mammal', size: 2.4, height: 1.35, group: [1, 5], active: 'dusk', temper: 'hostile', habitat: ['open'], move: 'pack', perHa: 0.008, variations: ['male (mane)', 'lioness (a tint, no mane: needs her own model)'], anims: ['idle', 'walk', 'trot', 'run'] },
+  llama: { label: 'Llama', class: 'mammal', size: 1.8, height: 1.8, group: [1, 6], active: 'day', temper: 'tame', habitat: ['farm', 'rocks'], move: 'herd', perHa: 0.03, variations: ['cream', 'brown', 'pied'], anims: ['idle', 'graze', 'walk', 'trot'] },
+  reindeer: { label: 'Reindeer', class: 'mammal', size: 1.9, height: 1.7, group: [4, 20], active: 'both', temper: 'skittish', habitat: ['open'], move: 'herd', perHa: 0.05, variations: ['grey-brown', 'pale', 'calf (small)'], anims: ['idle', 'graze', 'walk', 'trot', 'gallop'] },
   warthog: { label: 'Warthog', class: 'mammal', size: 1.3, height: 0.85, group: [1, 5], active: 'day', temper: 'defensive', habitat: ['open'], move: 'herd', perHa: 0.04, variations: ['grey', 'piglet (small)'], anims: ['idle', 'root', 'walk', 'trot'] },
 };
 for (const [id, k] of Object.entries(NEW)) if (!D.kinds[id]) D.kinds[id] = { ...k, source: { kind: 'needs-paid' }, status: 'needs-paid', recommend: '' };
 const put = (b, k, v) => { if (D.biomes[b] && !D.biomes[b][k]) D.biomes[b][k] = v; };
 put('savanna', 'zebra', 'a'); put('savanna', 'lion', 'u'); put('savanna', 'warthog', 'c'); put('tropical_dry', 'warthog', 'u'); put('tropical_dry', 'zebra', 'u');
-put('meadow', 'donkey', 'r'); put('olive_grove', 'donkey', 'u'); put('mediterranean', 'donkey', 'r');
+put('tundra', 'reindeer', 'c'); put('boreal_taiga', 'reindeer', 'u'); put('frostwood', 'reindeer', 'u'); put('snow_peaks', 'reindeer', 'r'); put('alpine_treeline', 'llama', 'r');
+ put('meadow', 'donkey', 'r'); put('olive_grove', 'donkey', 'u'); put('mediterranean', 'donkey', 'r');
 
 const byKind = {};
 for (const [id, m] of Object.entries(R.models)) {

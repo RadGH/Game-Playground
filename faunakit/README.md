@@ -321,3 +321,44 @@ The must list covers every village and the most-seen wild animals for US$3.50.
 | "The animations still look unrealistic but it's better than what we had!" | Realism pass (`js/gait-core.js`, `js/gait.js`): the withers and hips ride up and down on the legs that carry them (highest at mid-stance, so the back rocks naturally), the head drops as each fore foot lands (the walk's nod), the body leans over the feet bearing its weight, the foot folds up and back early in the swing then reaches and lands heel-first, the hoof rolls over the toe as it leaves, the spine bends and the body banks into turns, the tail lags on a spring; gait changes blend over 0.35 s. Checked side-on in slow motion (`?slow=0.3&only=<model>` on the Four-leg walking view, `tests/strip.mjs`). |
 | "CC0 for now and Fal.ai can be added in as more detailed monsters" | Scenery animals are now free CC0 Quaternius models (Poly Pizza, each page "Public Domain (CC0)"): **fox, doe, wild horse, donkey, alpaca, pig** downloaded (`assets/quaternius/animals/`, README + credits row), with the stag, cow, bull and sheep already there. `models.js` `cc0Treatment` smooths them (welded points, averaged normals) and paints them (top light, darker belly, our fur picture over their colours); the gait walks them through `quaternius_animal` / `quaternius_farm` (one bone per leg) maps. `fauna.json` marks each animal's source. Wolves, bears, boars, lions, shadow hounds and the drake stay fal (monsters). Four-leg walking view: **Free CC0 scenery animals** switch. |
 | Switch the games | `avatar-3d/fal/js/fal.js` `createFalBeast`: idle / walk / run / sprint now run on the gait (speed measured from how the game moves the body; a walk clip on a body standing still walks on the spot), attack / hit / death stay on `beast.js`. That covers Oathwild's wolves, boars, bears, Old Scarback, mountain lions and the riding horse, and Wyrmroad's wolf and drake (the drake's wings rest while it walks). What's new entries added to both games. **Not published** — the lead goes live. |
+
+## Round 3 — the fal.ai animal set (2026-11-30, owner: "get fal.ai creatures, and actually use them for regular creatures too")
+
+**Spent US$19.04** this round (ledger `avatar-3d/fal/data/spend.json`: US$49.74 → US$68.78, tag `faunakit-set` /
+`faunakit-plain`): the plain riding horse (edit US$0.04 + Tripo US$0.50) and **37 animals × Tripo P1 US$0.50**, one
+generation each, no redos (three came back rigged back to front — dog, otter, mammoth, then musk ox — and were re-rigged
+for free, `TURN=-90`). Owner's balance before the round: US$45.26 → about **US$26.22 left** (worked out from the ledger;
+the fal account itself was not read).
+
+**One family:** every animal is drawn by Codex from the same template (refs.json `set: "fauna"`: a real natural animal
+with nothing on it, three-quarter view, the playground's painted-RPG style line, same light and grey background), made
+by Tripo P1 at 4,000 triangles with a 2048 picture, rigged by our free four-leg rig, untied from loose bits
+(`js/tidy.js`) and walked by the gait. Pictures to compare: `shots/refs-1.png`, `refs-2.png`, `rigs-1…5.png`.
+
+| Group | Made (model id `fa_<name>`, file `avatar-3d/fal/models/final/fa-<name>.glb`) |
+|---|---|
+| Farm & village | cow, bull, ox, pig, sheep, ram, goat, donkey, pony, llama, village dog, village cat; **plain horse** (`riding-horse-plain.glb`, the riding horse with its tack edited out — swaps 1:1 with the saddled one) |
+| Wild | red deer stag, doe, elk, moose, reindeer, red fox, grey wolf, wild boar, brown bear, polar bear, wild horse, antelope, ibex, mountain goat, yak, musk ox, mammoth, zebra, lion, lioness, warthog, badger, raccoon, otter |
+| Fantasy | fey deer |
+
+**Tracking** (`tools/set-tracking.mjs`, from `data/rigs.json`): every animal in `fauna.json` has `role` (scenery |
+farm | monster) and `set` = { today, longTerm, fal: [models], cc0: [models], procedural: [files] }. fal.ai is now the
+default for regular large animals (today: 32 kinds on fal, 34 drawn by our code, the free CC0 models kept as the
+fallback); the monsters (dire wolf, bristleback, the bear and lion used as foes, shadow hound) keep their own fal models
+(`role: monster`). "Who lives where" has a **Consistent set** table (today vs long term, every model per animal). Still
+no model: seal and monkey (both risky for the four-leg rig). New matrix animals: donkey, dog, cat, llama, reindeer,
+zebra, lion, warthog.
+
+**Animals tab:** every large model walking / trotting / grazing / galloping on the gait; filter by maker (fal.ai /
+free CC0 / our code) and kind (wild / farm & village / mounts / monsters); horse and camel plain or saddled.
+
+Tools: `tools/draw-set.mjs` (Codex drawings, 4 at a time), `tools/make-set.mjs` (Tripo + the free Blender steps; resumes,
+never pays twice; `FAL_CAP` = hard cap on the whole ledger), `tools/set-rows.mjs` (rigs.json rows), `tools/set-tracking.mjs`,
+`tools/sheet.mjs` (contact sheets). `tests/rigs.test.mjs` now also catches a back-to-front rig from the mesh itself (the
+head end has more points) — it would have caught the riding horse.
+
+**Verdicts (looked at in the Animals tab, the rig shots and a slow-motion cow trot):** a consistent painted set — the farm
+animals, deer, elk, moose, reindeer, fox, wolf, bear and the savanna animals read clearly and match the camel and horse.
+Weak spots: the shaggiest ones (yak, musk ox, mammoth, polar bear) come back with spiky hair fringes Tripo cut into
+flaps; the mammoth's trunk and the otter's long body move only with the head and tail bones; the cat and dog are small
+enough that a 4,000-triangle budget is generous. None needed a redo.

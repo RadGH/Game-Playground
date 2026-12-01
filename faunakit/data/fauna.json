@@ -1725,7 +1725,7 @@
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_bear; monster version: bear_fal.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_bear, fa_polar_bear; monster version: bear_fal.",
    "variations": [
     "brown",
     "black",
@@ -1754,6 +1754,11 @@
      {
       "model": "fa_bear",
       "file": "avatar-3d/fal/models/final/fa-bear.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "fa_polar_bear",
+      "file": "avatar-3d/fal/models/final/fa-polar-bear.glb",
       "role": "scenery"
      }
     ],
@@ -1883,7 +1888,7 @@
     "also": "assets/quaternius/animals/donkey.glb (donkey / pony); avatar-3d/fal/models/final/riding-horse.glb (the saddled mount, fal)"
    },
    "status": "ready",
-   "recommend": "fal.ai model (default for regular animals since 2026-11-30): horse_fal, horse_fal_plain, fa_pony; free CC0 fallback: horse_cc0, donkey_cc0.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): horse_fal, horse_fal_plain, fa_pony, fa_wild_horse; free CC0 fallback: horse_cc0, donkey_cc0.",
    "variations": [
     "bay",
     "chestnut",
@@ -1921,6 +1926,11 @@
       "model": "fa_pony",
       "file": "avatar-3d/fal/models/final/fa-pony.glb",
       "role": "farm"
+     },
+     {
+      "model": "fa_wild_horse",
+      "file": "avatar-3d/fal/models/final/fa-wild-horse.glb",
+      "role": "scenery"
      }
     ],
     "cc0": [
@@ -2510,7 +2520,7 @@
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_yak.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_yak, fa_musk_ox.",
    "variations": [
     "dark",
     "white",
@@ -2530,6 +2540,11 @@
      {
       "model": "fa_yak",
       "file": "avatar-3d/fal/models/final/fa-yak.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "fa_musk_ox",
+      "file": "avatar-3d/fal/models/final/fa-musk-ox.glb",
       "role": "scenery"
      }
     ],
@@ -3366,7 +3381,7 @@
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_lion.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_lion, fa_lioness.",
    "role": "scenery",
    "set": {
     "today": "fal",
@@ -3375,6 +3390,11 @@
      {
       "model": "fa_lion",
       "file": "avatar-3d/fal/models/final/fa-lion.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "fa_lioness",
+      "file": "avatar-3d/fal/models/final/fa-lioness.glb",
       "role": "scenery"
      }
     ],
@@ -3423,6 +3443,106 @@
      {
       "model": "fa_warthog",
       "file": "avatar-3d/fal/models/final/fa-warthog.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "llama": {
+   "label": "Llama",
+   "class": "mammal",
+   "size": 1.8,
+   "height": 1.8,
+   "group": [
+    1,
+    6
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "farm",
+    "rocks"
+   ],
+   "move": "herd",
+   "perHa": 0.03,
+   "variations": [
+    "cream",
+    "brown",
+    "pied"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-llama.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_llama.",
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_llama",
+      "file": "avatar-3d/fal/models/final/fa-llama.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "reindeer": {
+   "label": "Reindeer",
+   "class": "mammal",
+   "size": 1.9,
+   "height": 1.7,
+   "group": [
+    4,
+    20
+   ],
+   "active": "both",
+   "temper": "skittish",
+   "habitat": [
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.05,
+   "variations": [
+    "grey-brown",
+    "pale",
+    "calf (small)"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot",
+    "gallop"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-reindeer.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_reindeer.",
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_reindeer",
+      "file": "avatar-3d/fal/models/final/fa-reindeer.glb",
       "role": "scenery"
      }
     ],
@@ -3485,7 +3605,8 @@
    "hawk": "u",
    "moth": "u",
    "midges": "c",
-   "beetle": "u"
+   "beetle": "u",
+   "reindeer": "u"
   },
   "temperate_rainforest": {
    "elk": "c",
@@ -3617,7 +3738,8 @@
    "wolf": "u",
    "bear": "r",
    "songbird": "u",
-   "butterfly": "u"
+   "butterfly": "u",
+   "llama": "r"
   },
   "riparian": {
    "duck": "a",
@@ -3782,7 +3904,8 @@
    "goose": "c",
    "owl": "u",
    "crow": "u",
-   "midges": "a"
+   "midges": "a",
+   "reindeer": "c"
   },
   "glacier": {
    "bear": "r",
@@ -3868,7 +3991,8 @@
    "mammoth": "r",
    "wolf": "r",
    "hawk": "u",
-   "crow": "u"
+   "crow": "u",
+   "reindeer": "r"
   },
   "volcanic_ashlands": {
    "ember_salamander": "c",
@@ -4046,7 +4170,8 @@
    "squirrel": "u",
    "owl": "c",
    "crow": "c",
-   "spirit_bird": "r"
+   "spirit_bird": "r",
+   "reindeer": "u"
   }
  },
  "sources": [

@@ -793,6 +793,84 @@
    "cost": 0.5,
    "role": "scenery",
    "set": "fauna"
+  },
+  "fa_lioness": {
+   "label": "fal.ai lioness",
+   "kind": "lion",
+   "file": "avatar-3d/fal/models/final/fa-lioness.glb",
+   "rig": "quad_rig",
+   "height": 1.15,
+   "hip": 0.9,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_polar_bear": {
+   "label": "fal.ai polar bear",
+   "kind": "bear",
+   "file": "avatar-3d/fal/models/final/fa-polar-bear.glb",
+   "rig": "quad_rig",
+   "height": 1.55,
+   "hip": 1.05,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_musk_ox": {
+   "label": "fal.ai musk ox",
+   "kind": "yak",
+   "file": "avatar-3d/fal/models/final/fa-musk-ox.glb",
+   "rig": "quad_rig",
+   "height": 1.5,
+   "hip": 1.05,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_wild_horse": {
+   "label": "fal.ai wild horse",
+   "kind": "horse",
+   "file": "avatar-3d/fal/models/final/fa-wild-horse.glb",
+   "rig": "quad_rig",
+   "height": 1.6,
+   "hip": 1.15,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
+  },
+  "fa_llama": {
+   "label": "fal.ai llama",
+   "kind": "llama",
+   "file": "avatar-3d/fal/models/final/fa-llama.glb",
+   "rig": "quad_rig",
+   "height": 1.8,
+   "hip": 0.95,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "farm",
+   "set": "fauna"
+  },
+  "fa_reindeer": {
+   "label": "fal.ai reindeer",
+   "kind": "reindeer",
+   "file": "avatar-3d/fal/models/final/fa-reindeer.glb",
+   "rig": "quad_rig",
+   "height": 1.7,
+   "hip": 1,
+   "style": {},
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "role": "scenery",
+   "set": "fauna"
   }
  }
 }

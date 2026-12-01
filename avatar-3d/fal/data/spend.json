@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 65.78,
+ "total": 68.78,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -6341,6 +6341,210 @@
    "submitted": "2026-12-01T04:22:02.276Z",
    "done": "2026-12-01T04:23:23.565Z",
    "seconds": 83
+  },
+  {
+   "id": "fa-musk-ox-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a22fde-8a32-7870-b78c-227579b73532",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-musk-ox-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-musk-ox: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+   "tag": "faunakit-set",
+   "files": [
+    {
+     "file": "models/fa-musk-ox-tripo/model_mesh-model.glb",
+     "bytes": 2423944
+    },
+    {
+     "file": "models/fa-musk-ox-tripo/model_urls.glb-model.glb",
+     "bytes": 2423944
+    },
+    {
+     "file": "models/fa-musk-ox-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2423944
+    },
+    {
+     "file": "models/fa-musk-ox-tripo/rendered_image-preview.png",
+     "bytes": 171158
+    }
+   ],
+   "submitted": "2026-12-01T04:30:43.365Z",
+   "done": "2026-12-01T04:31:54.248Z",
+   "seconds": 74
+  },
+  {
+   "id": "fa-wild-horse-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a22fde-89c6-7151-b7fc-3b10ededb4a7",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-wild-horse-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-wild-horse: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+   "tag": "faunakit-set",
+   "files": [
+    {
+     "file": "models/fa-wild-horse-tripo/model_mesh-model.glb",
+     "bytes": 2266296
+    },
+    {
+     "file": "models/fa-wild-horse-tripo/model_urls.glb-model.glb",
+     "bytes": 2266296
+    },
+    {
+     "file": "models/fa-wild-horse-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2266296
+    },
+    {
+     "file": "models/fa-wild-horse-tripo/rendered_image-preview.png",
+     "bytes": 118354
+    }
+   ],
+   "submitted": "2026-12-01T04:30:43.259Z",
+   "done": "2026-12-01T04:31:54.484Z",
+   "seconds": 74
+  },
+  {
+   "id": "fa-lioness-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a22fde-8973-7323-910f-d71ebfffd2ca",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-lioness-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-lioness: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+   "tag": "faunakit-set",
+   "files": [
+    {
+     "file": "models/fa-lioness-tripo/model_mesh-model.glb",
+     "bytes": 2436284
+    },
+    {
+     "file": "models/fa-lioness-tripo/model_urls.glb-model.glb",
+     "bytes": 2436284
+    },
+    {
+     "file": "models/fa-lioness-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2436284
+    },
+    {
+     "file": "models/fa-lioness-tripo/rendered_image-preview.png",
+     "bytes": 137478
+    }
+   ],
+   "submitted": "2026-12-01T04:30:43.178Z",
+   "done": "2026-12-01T04:31:54.690Z",
+   "seconds": 74
+  },
+  {
+   "id": "fa-polar-bear-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a22fde-9107-73c1-866d-2c03d6cd541b",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-polar-bear-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-polar-bear: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+   "tag": "faunakit-set",
+   "files": [
+    {
+     "file": "models/fa-polar-bear-tripo/model_mesh-model.glb",
+     "bytes": 2645948
+    },
+    {
+     "file": "models/fa-polar-bear-tripo/model_urls.glb-model.glb",
+     "bytes": 2645948
+    },
+    {
+     "file": "models/fa-polar-bear-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2645948
+    },
+    {
+     "file": "models/fa-polar-bear-tripo/rendered_image-preview.png",
+     "bytes": 137986
+    }
+   ],
+   "submitted": "2026-12-01T04:30:45.120Z",
+   "done": "2026-12-01T04:31:56.227Z",
+   "seconds": 76
+  },
+  {
+   "id": "fa-llama-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a22fdf-aa3f-7bc2-9aa5-e2ddd309fdc8",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-llama-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-llama: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+   "tag": "faunakit-set",
+   "files": [
+    {
+     "file": "models/fa-llama-tripo/model_mesh-model.glb",
+     "bytes": 2766924
+    },
+    {
+     "file": "models/fa-llama-tripo/model_urls.glb-model.glb",
+     "bytes": 2766924
+    },
+    {
+     "file": "models/fa-llama-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2766924
+    },
+    {
+     "file": "models/fa-llama-tripo/rendered_image-preview.png",
+     "bytes": 104572
+    }
+   ],
+   "submitted": "2026-12-01T04:31:57.113Z",
+   "done": "2026-12-01T04:33:08.242Z",
+   "seconds": 74
+  },
+  {
+   "id": "fa-reindeer-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a22fdf-a72e-7e71-be05-d2d6370b1bae",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-reindeer-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-reindeer: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+   "tag": "faunakit-set",
+   "files": [
+    {
+     "file": "models/fa-reindeer-tripo/model_mesh-model.glb",
+     "bytes": 2773096
+    },
+    {
+     "file": "models/fa-reindeer-tripo/model_urls.glb-model.glb",
+     "bytes": 2773096
+    },
+    {
+     "file": "models/fa-reindeer-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2773096
+    },
+    {
+     "file": "models/fa-reindeer-tripo/rendered_image-preview.png",
+     "bytes": 104672
+    }
+   ],
+   "submitted": "2026-12-01T04:31:56.320Z",
+   "done": "2026-12-01T04:33:18.049Z",
+   "seconds": 84
   }
  ]
 }

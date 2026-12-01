@@ -1,0 +1,394 @@
+// Biome Kit review page. Three views, all through the kit's one door (kit.js) and the Tree Kit's:
+//   Biomes          one biome as a 140 m square of rolling land: its ground, trees, rocks, props (and their colliders)
+//   Rocks & props   every prop kind in three looks, a 1.8 m person for scale, bare / moss / snow on the rocks
+//   Region          a 360 m map of climate cells → pickBiome → planRegion, soft borders, a road and a town square kept clear
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { fmt } from '../../shared/format.js';
+import { stopPageZoom } from '../../shared/no-zoom.js';
+import { createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
+import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
+import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, LOOKS } from './kit.js';
+import { PROPS, BIOMES } from './data.js';
+
+stopPageZoom();
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const PERSON = 1.8;
+const n0 = v => fmt(v, { decimals: 0 }), n1 = v => fmt(v, { decimals: 1 });
+const pick = (v, list, d) => (list.includes(v) ? v : d);
+const LODQ = ['high', 'medium', 'low'];
+const phone = () => innerWidth <= 820;
+
+const state = {
+  mode: pick(q.get('mode'), ['biome', 'gallery', 'region'], 'biome'),
+  biome: BIOMES.biomes[q.get('biome')] ? q.get('biome') : 'temperate_deciduous',
+  group: pick(q.get('group'), Object.keys(PROPS.groups), 'rocks'),
+  lod: ['0', '1', '2'].includes(q.get('lod')) ? +q.get('lod') : 1,
+  cam: pick(q.get('cam'), ['ground', 'above'], 'ground'),
+  rcam: pick(q.get('cam'), ['ground', 'above'], 'above'),
+  seed: +(q.get('seed') || 1) || 1, rseed: +(q.get('seed') || 3) || 3,
+  cols: 'off', cover: pick(q.get('cover'), ['bare', 'moss', 'snow'], 'bare'), focus: q.get('focus') || null, fantasy: q.get('fantasy') === '0' ? 0 : 1,
+};
+
+// ---------------------------------------------------------------- renderer + scene
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.info.autoReset = false;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 2400);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495;
+const hemi = new THREE.HemisphereLight('#dfeeff', '#4a5a30', 1.3); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6; scene.add(sun, sun.target);
+scene.fog = new THREE.Fog('#b8d4ea', 180, 700);
+// the mood of a biome: sky, fog and light (no washed-out veil: fog only far away, lessons rule 75)
+const MOOD = {
+  clear: { sky: '#9cc4e8', fog: '#b8d4ea', hemi: 1.3, sun: 2.6, sunC: '#fff0d0', near: 200, far: 760, ground: '#4a5a30' },
+  haze: { sky: '#a9bcc4', fog: '#b5c3c6', hemi: 1.4, sun: 1.9, sunC: '#fff4dc', near: 120, far: 560, ground: '#3e4c30' },
+  cold: { sky: '#b7c9da', fog: '#c8d4de', hemi: 1.5, sun: 2.1, sunC: '#f2f6ff', near: 160, far: 640, ground: '#6d7680' },
+  gloom: { sky: '#5d5866', fog: '#6a6470', hemi: 1.05, sun: 1.3, sunC: '#e8d6c8', near: 90, far: 480, ground: '#3a3238' },
+  dusk: { sky: '#d9a777', fog: '#d2ab86', hemi: 1.15, sun: 2.2, sunC: '#ffc890', near: 140, far: 600, ground: '#4a3a24' },
+  glow: { sky: '#8fb9d8', fog: '#a7c6d8', hemi: 1.35, sun: 2.2, sunC: '#fff2dc', near: 160, far: 620, ground: '#3e5a3a' },
+};
+function paintMood(m) {
+  const s = MOOD[m] || MOOD.clear;
+  scene.background = new THREE.Color(s.sky); scene.fog.color.set(s.fog); scene.fog.near = s.near; scene.fog.far = s.far;
+  hemi.intensity = s.hemi; hemi.groundColor.set(s.ground); sun.intensity = s.sun; sun.color.set(s.sunC);
+}
+function frameSun(target, r) {
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 + 200 }); sun.shadow.camera.updateProjectionMatrix();
+  sun.position.set(target.x + 70, target.y + 120, target.z + 50); sun.target.position.copy(target);
+}
+const wind = createWind({ seed: 3, ...WIND_PRESETS.breeze, angle: 0.5 });
+
+// ---------------------------------------------------------------- the land: rolling ground (each biome's `relief` scales it)
+const groundFn = (amp) => (x, z) => amp * (3 * Math.sin(x * 0.035 + 1.3) * Math.cos(z * 0.028 - 0.4) + 1.4 * Math.sin(x * 0.085 + z * 0.06) + 0.45 * Math.sin(x * 0.21 - z * 0.17));
+
+// ---------------------------------------------------------------- a 1.8 m person (the game's textured body), for scale
+let personSrc = null;
+const personReady = new GLTFLoader().loadAsync('../avatar-3d/fal/models/final/male.glb').then(g => {
+  const root = g.scene; root.updateMatrixWorld(true);
+  for (const side of ['l', 'r']) {   // T-pose → arms down at the sides
+    const up = root.getObjectByName('upperarm_' + side), lo = root.getObjectByName('lowerarm_' + side);
+    if (!up || !lo || !up.parent) continue;
+    root.updateMatrixWorld(true);
+    const a = up.getWorldPosition(new THREE.Vector3()), b = lo.getWorldPosition(new THREE.Vector3());
+    const delta = new THREE.Quaternion().setFromUnitVectors(b.sub(a).normalize(), new THREE.Vector3(0, -1, 0.08).normalize());
+    const wq = up.getWorldQuaternion(new THREE.Quaternion()), pq = up.parent.getWorldQuaternion(new THREE.Quaternion());
+    up.quaternion.copy(pq.invert().multiply(delta.multiply(wq)));
+  }
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root), h = box.max.y - box.min.y;
+  root.scale.setScalar(PERSON / h); root.position.y = -box.min.y * PERSON / h;
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  personSrc = new THREE.Group(); personSrc.add(root);
+}).catch(e => console.warn('biomekit: person model', e.message));
+function person(x, y, z, rot = 0.4) { if (!personSrc) return null; const p = SkeletonUtils.clone(personSrc); p.position.set(x, y, z); p.rotation.y = rot; return p; }
+
+// ---------------------------------------------------------------- labels over the scene
+const labelsEl = $('labels');
+let labels = [];
+function label(text, small, at, fant = false) {
+  const el = document.createElement('div'); el.className = 'bk-label' + (fant ? ' fant' : '');
+  el.textContent = text; if (small) { const s = document.createElement('small'); s.textContent = small; el.appendChild(s); }
+  labelsEl.appendChild(el); labels.push({ el, at });
+}
+const _v = new THREE.Vector3();
+let labelReach = 90;
+function placeLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight, boxes = [];
+  // nearest first; a label that would sit on one already placed is hidden (nothing covers anything: lessons rule 15)
+  const order = labels.map(l => ({ l, d: camera.position.distanceTo(l.at) })).sort((a, b) => a.d - b.d);
+  for (const { l, d } of order) {
+    _v.copy(l.at).project(camera);
+    let vis = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1 && d < labelReach;
+    const px = (_v.x * 0.5 + 0.5) * w, py = (-_v.y * 0.5 + 0.5) * h, bw = l.w || 120, bh = 22;
+    if (vis && boxes.some(b => Math.abs(b[0] - px) < (b[2] + bw) / 2 + 4 && Math.abs(b[1] - py) < bh)) vis = false;
+    l.el.style.display = vis ? '' : 'none';
+    if (vis) { l.el.style.transform = `translate(${px}px, ${py}px) translate(-50%, 0)`; if (!l.w) l.w = l.el.offsetWidth; boxes.push([px, py, l.w]); }
+  }
+}
+
+/** Collider rings (what you bump into), drawn just above the ground. */
+function colliderRings(cols, groundAt) {
+  const pts = [];
+  for (const c of cols) {
+    const y = groundAt(c.x, c.z) + 0.12, n = c.r > 2 ? 32 : 16;
+    for (let i = 0; i < n; i++) {
+      const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+      pts.push(c.x + Math.cos(a0) * c.r, y, c.z + Math.sin(a0) * c.r, c.x + Math.cos(a1) * c.r, y, c.z + Math.sin(a1) * c.r);
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#ff5a4a', depthTest: false, transparent: true, opacity: 0.9 }));
+  m.renderOrder = 10; m.name = 'colliders';
+  return m;
+}
+
+// ---------------------------------------------------------------- the three views
+let view = null;   // { group, dispose(), stats }
+function clearView() {
+  if (view) { view.dispose?.(); view.group.removeFromParent(); }
+  view = null; labels = []; labelsEl.textContent = '';
+}
+
+async function viewBiome() {
+  labelReach = 90;
+  const B = getBiome(state.biome), amp = B.relief ?? 1, groundAt = groundFn(amp);
+  const plan = planBiome(state.biome, { size: 140, seed: state.seed, groundAt });
+  paintMood(plan.mood);
+  wind.setSnow(plan.snow || 0, { now: true });
+  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt, groundSize: 220 });
+  const extra = new THREE.Group(); group.add(extra);
+  const py = groundAt(1, 58);
+  for (const [x, z] of [[-2, 56], [2, 59]]) { const p = person(x, groundAt(x, z), z, Math.PI); if (p) extra.add(p); }
+  if (state.cols === 'on') extra.add(colliderRings(plan.colliders, groundAt));
+  scene.add(group);
+  view = { group, stats: group.userData.stats, dispose: () => group.userData.dispose() };
+  if (state.cam === 'above') { camera.position.set(0, py + 150, 120); controls.target.set(0, 0, 0); }
+  else { camera.position.set(-3, py + 6.5, 82); controls.target.set(0, py + 6, 20); }
+  controls.update(); frameSun(controls.target, 110);
+  // the side panel
+  $('b-name').textContent = B.label + (B.kind === 'fantasy' ? ' · fantasy' : '');
+  $('b-about').textContent = B.about;
+  facts($('b-facts'), [['Trees', n0(plan.counts.trees)], ['Bushes', n0(plan.counts.shrubs)], ['Fallen trees and stumps', n0(plan.counts.deadwood)],
+    ['Rocks', n0(plan.counts.rocks)], ['Other props', n0(plan.counts.props)], ['Things you bump into', n0(plan.counts.colliders)],
+    ['Climate', `${climateWord(B.climate)}`], ['Came from', B.sources]]);
+  $('b-seed-v').textContent = `Planting ${n0(state.seed)}`;
+}
+function climateWord(c) {
+  const t = (c.temperature[0] + c.temperature[1]) / 2, m = (c.moisture[0] + c.moisture[1]) / 2;
+  return `${t < 0.2 ? 'frozen' : t < 0.4 ? 'cold' : t < 0.65 ? 'mild' : 'hot'}, ${m < 0.25 ? 'dry' : m < 0.6 ? 'moderate rain' : 'wet'}`;
+}
+
+async function viewGallery() {
+  paintMood('clear'); wind.setSnow(0, { now: true });
+  const kinds = Object.entries(PROPS.kinds).filter(([, p]) => p.group === state.group);
+  const cols = phone() ? 2 : 3, items = [], heads = [], rings = [];
+  let z = 0, rowDepth = 0, x0 = 0, maxX = 0, focusAt = null;
+  const cover = { bare: { snow: 0, moss: 0 }, moss: { snow: 0, moss: 1 }, snow: { snow: 0.8, moss: 0 } }[state.cover];
+  kinds.forEach(([kind, P], i) => {
+    const size = P.sizeIs === 'scale' ? 1 : (P.size[0] + P.size[1]) / 2;
+    let reach = 0.5, h = 1;
+    for (let look = 0; look < LOOKS; look++) { const F = propFootprint(kind, look, size); reach = Math.max(reach, F.reach); h = Math.max(h, F.height); }
+    const step = Math.max(2.2, reach * 2.3);
+    if (i % cols === 0) { z += rowDepth; rowDepth = 0; x0 = 0; }
+    for (let look = 0; look < LOOKS; look++) {
+      const x = x0 + step * (look + 0.5);
+      items.push({ kind, x, y: 0, z, rot: 0.6 + look, size, scale: propFootprint(kind, look, size).scale, look, normal: [0, 1, 0], tone: P.tone, b: '_gallery' });
+      if (P.solid) for (const [lx, lz, lr] of propFootprint(kind, look, size).cols) { const c = Math.cos(0.6 + look), s = Math.sin(0.6 + look); rings.push({ x: x + lx * c + lz * s, z: z - lx * s + lz * c, r: lr }); }
+    }
+    if (kind === state.focus) focusAt = { x: x0 + step * 1.5, z, r: Math.max(step * 1.8, h * 1.6) };
+    heads.push({ text: P.label, small: `${n1(size)} m${P.sizeIs === 'scale' ? ' (as built)' : ''}${P.solid ? ' · solid' : ''}`, at: new THREE.Vector3(x0 + step * 1.5, 0, z + reach + 1.2), fant: !!P.fantasy });
+    x0 += step * 3 + 1.5; maxX = Math.max(maxX, x0);
+    rowDepth = Math.max(rowDepth, reach * 2 + 4.5, h * 0.35 + 4);
+  });
+  z += rowDepth;
+  const cx = maxX / 2, cz = z / 2;
+  for (const it of items) { it.x -= cx; it.z -= cz; }
+  for (const r of rings) { r.x -= cx; r.z -= cz; }
+  const props = buildProps(items, { quality: LODQ[state.lod], wind, biomeOf: () => ({ ground: cover }) });
+  const group = new THREE.Group(); group.add(props.group);
+  const size = Math.max(maxX, z) + 40;
+  const ground = makeGround({ size, center: [0, 0], biome: state.cover === 'snow' ? 'tundra' : 'meadow', res: 2 }); group.add(ground);
+  for (const h of heads) { h.at.x -= cx; h.at.z -= cz; label(h.text, h.small, h.at, h.fant); }
+  const p0 = person(-cx - 1.6, 0, -cz + 0.5, 0.3); if (p0) group.add(p0);
+  if (state.cols === 'on') group.add(colliderRings(rings, () => 0));
+  scene.add(group);
+  view = { group, stats: { props: items.length, triangles: props.stats.triangles, meshes: props.stats.meshes + 1 }, dispose: () => { props.dispose(); ground.geometry.dispose(); } };
+  const far = Math.max(maxX, z);
+  labelReach = focusAt ? 40 : 160;
+  if (focusAt) { const fx = focusAt.x - cx, fz = focusAt.z - cz; camera.position.set(fx + focusAt.r * 0.35, focusAt.r * 0.45 + 1, fz + focusAt.r); controls.target.set(fx, focusAt.r * 0.12, fz); }
+  else { camera.position.set(0, far * 0.42 + 4, far * 0.62 + 8); controls.target.set(0, 0, -far * 0.08); }
+  controls.update(); frameSun(controls.target, far * 0.7 + 10);
+  $('g-about').textContent = { rocks: 'Every rock in three looks, each built from its seed: boulders, slabs, needles, columns, ice, glowing lava and crystal. Sunk into the ground, never set on top of it.', plants: 'Mushrooms small and giant, glowing caps and plants, flowers, grass, reeds, cacti and thorns. Trees, bushes and ferns are the Tree Kit\'s.', remains: 'Ruins and remains: fallen columns, broken walls and archways, gravestones, great skulls and ribcages, bones and shells.', ground: 'Flat patches laid on the ground: lichen, cones, mushroom rings, roots, puddles, snow drifts, ripples, ash.' }[state.group];
+  facts($('g-facts'), [['Kinds', n0(kinds.length)], ['Models shown', n0(items.length)], ['Triangles', n0(props.stats.triangles)]]);
+  const ul = $('g-kinds'); ul.textContent = '';
+  for (const [, P] of kinds) {
+    const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+    a.textContent = P.label; b.textContent = `${n1(P.size[0])}–${n1(P.size[1])}${P.sizeIs === 'scale' ? '×' : ' m'}${P.solid ? ' · solid' : ''}`;
+    if (P.fantasy) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = ' fantasy'; a.appendChild(t); }
+    li.append(a, b); ul.appendChild(li);
+  }
+}
+
+// ---------------------------------------------------------------- the region: climate cells → biomes → one plan
+const REGION = 360;
+function regionMap(seed, fantasy) {
+  let s = seed * 9301 + 49297; const r = () => ((s = (s * 233280 + 49297) % 2147483647) / 2147483647);
+  const groundAt = (x, z) => 9 * Math.sin(x * 0.012 + seed) * Math.cos(z * 0.01 - seed * 0.7) + 3 * Math.sin(x * 0.04 + z * 0.03) + 1.2 * Math.sin(x * 0.11 - z * 0.09);
+  const cells = [];
+  for (let i = 0; i < 11; i++) {
+    const x = (r() - 0.5) * REGION, z = (r() - 0.5) * REGION, h = groundAt(x, z);
+    const spot = { temperature: 0.12 + r() * 0.8, moisture: r(), elevation: Math.max(0, Math.min(1, 0.15 + h / 30 + r() * 0.35)), fantasy, magic: r(), aura: r() * 2 - 1, coast: z > REGION * 0.32 && r() < 0.6, volcanic: r() < 0.08 };
+    cells.push({ x, z, spot, id: pickBiome(spot) });
+  }
+  const biomeAt = (x, z) => { let best = null, d = Infinity; for (const c of cells) { const dd = (c.x - x) ** 2 + (c.z - z) ** 2; if (dd < d) { d = dd; best = c; } } return best.id; };
+  // a road across the map and a town square on it (the world generator will pass its own)
+  const roadZ = x => 30 * Math.sin(x * 0.016 + seed) + 10 * Math.sin(x * 0.041);
+  const town = { x: 70, z: roadZ(70), r: 26 };
+  const avoid = (x, z) => Math.abs(z - roadZ(x)) < 5.5 || Math.hypot(x - town.x, z - town.z) < town.r;
+  return { cells, biomeAt, groundAt, roadZ, town, avoid };
+}
+function roadMesh(M) {
+  const pts = [], uv = [], idx = [], half = 3.2, H = REGION / 2 + 20;
+  let i = 0;
+  for (let x = -H; x <= H; x += 2, i++) {
+    const z = M.roadZ(x), dz = (M.roadZ(x + 1) - M.roadZ(x - 1)) / 2, n = Math.hypot(1, dz), sx = -dz / n, sz = 1 / n;
+    for (const s of [-1, 1]) { const px = x + sx * half * s, pz = z + sz * half * s; pts.push(px, M.groundAt(px, pz) + 0.07, pz); uv.push((s + 1) / 2 * 1.5, x / 4); }
+    if (i) idx.push((i - 1) * 2, (i - 1) * 2 + 1, i * 2, (i - 1) * 2 + 1, i * 2 + 1, i * 2);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const tex = makeSurface('dirt', { size: 256, seed: 3 }).map; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  const road = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, color: '#ead6b0', roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
+  road.receiveShadow = true; road.name = 'road';
+  const cob = makeSurface('cobble', { size: 256, seed: 2 }).map; cob.wrapS = cob.wrapT = THREE.RepeatWrapping; cob.repeat.set(10, 10);
+  const sq = new THREE.RingGeometry(0.01, M.town.r - 2, 48, 12).rotateX(-Math.PI / 2);
+  const p = sq.getAttribute('position'); for (let k = 0; k < p.count; k++) { const x = p.getX(k) + M.town.x, z = p.getZ(k) + M.town.z; p.setXYZ(k, x, M.groundAt(x, z) + 0.09, z); } sq.computeVertexNormals();
+  const square = new THREE.Mesh(sq, new THREE.MeshStandardMaterial({ map: cob, color: '#b9b2a6', roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 }));
+  square.receiveShadow = true; square.name = 'town square';
+  return [road, square];
+}
+function drawMinimap(M) {
+  const c = $('minimap'), x = c.getContext('2d'), N = c.width, img = x.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const wx = (i / N - 0.5) * REGION, wz = (j / N - 0.5) * REGION, id = M.biomeAt(wx, wz), hex = BIOMES.biomes[id].ground.color;
+    const v = parseInt(hex.slice(1), 16), k = (j * N + i) * 4, sh = 0.85 + M.groundAt(wx, wz) / 60;
+    img.data[k] = ((v >> 16) & 255) * sh; img.data[k + 1] = ((v >> 8) & 255) * sh; img.data[k + 2] = (v & 255) * sh; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  x.strokeStyle = '#f3e2bf'; x.lineWidth = 3; x.beginPath();
+  for (let i = 0; i <= N; i++) { const wx = (i / N - 0.5) * REGION, wz = M.roadZ(wx); const py = (wz / REGION + 0.5) * N; i ? x.lineTo(i, py) : x.moveTo(i, py); }
+  x.stroke();
+  x.fillStyle = '#d8d0c2'; x.beginPath(); x.arc((M.town.x / REGION + 0.5) * N, (M.town.z / REGION + 0.5) * N, M.town.r / REGION * N, 0, Math.PI * 2); x.fill();
+}
+async function viewRegion() {
+  const M = regionMap(state.rseed, state.fantasy);
+  const plan = planRegion({ biomeAt: M.biomeAt, bounds: [-REGION / 2, -REGION / 2, REGION / 2, REGION / 2], seed: state.rseed, groundAt: M.groundAt, avoid: M.avoid, density: 0.8, blend: 12 });
+  paintMood('clear'); scene.fog.near = 520; scene.fog.far = 1500;   // a map seen from above: no haze over it (lessons rule 75)
+  wind.setSnow(Math.max(0, ...plan.biomes.map(b => (BIOMES.biomes[b.id].ground.snow || 0) * (b.share > 0.25 ? 1 : 0.4))), { now: true });
+  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt: M.groundAt, biomeAt: M.biomeAt, groundSize: REGION + 60, res: [2, 2.6, 3.4][state.lod] });
+  for (const m of roadMesh(M)) group.add(m);
+  const tx = M.town.x, tz = M.town.z;
+  for (const [dx, dz] of [[0, 0], [2.2, 1.2]]) { const p = person(tx + dx, M.groundAt(tx + dx, tz + dz), tz + dz, 2.4); if (p) group.add(p); }
+  scene.add(group);
+  view = { group, stats: group.userData.stats, dispose: () => group.userData.dispose() };
+  if (state.rcam === 'above') { camera.position.set(0, 250, 300); controls.target.set(0, 0, 0); }
+  else { const x = tx - 40, z = M.roadZ(x); camera.position.set(x, M.groundAt(x, z) + 4, z); controls.target.set(tx, M.groundAt(tx, tz) + 3, tz); }
+  controls.update(); frameSun(new THREE.Vector3(0, 0, 0), REGION * 0.62);
+  $('minimap').hidden = false; drawMinimap(M);
+  const ul = $('r-legend'); ul.textContent = '';
+  for (const b of plan.biomes) {
+    const li = document.createElement('li'), i = document.createElement('i'), a = document.createElement('span'), s = document.createElement('span');
+    i.style.background = BIOMES.biomes[b.id].ground.color; a.textContent = b.label + (BIOMES.biomes[b.id].kind === 'fantasy' ? ' (fantasy)' : ''); s.textContent = `${n0(b.share * 100)}%`;
+    li.append(i, a, s); ul.appendChild(li);
+  }
+  facts($('r-facts'), [['Biomes', n0(plan.biomes.length)], ['Trees', n0(plan.counts.trees)], ['Rocks', n0(plan.counts.rocks)], ['Other props', n0(plan.counts.props)], ['On the road or square', n0(onRoad(plan, M))]]);
+  $('r-seed-v').textContent = `Map ${n0(state.rseed)}`;
+}
+/** How many planted things stand on the road or the town square (should be 0: avoid() keeps them off). */
+function onRoad(plan, M) { let n = 0; for (const k of ['trees', 'rocks', 'props', 'deadwood']) for (const it of plan[k]) if (M.avoid(it.x, it.z)) n++; return n; }
+
+function facts(dl, rows) {
+  dl.textContent = '';
+  for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); }
+}
+
+// ---------------------------------------------------------------- building, one at a time
+let building = null, again = false;
+async function rebuild() {
+  if (building) { again = true; return building; }
+  building = (async () => {
+    do {
+      again = false;
+      $('loading').style.display = ''; $('loading').classList.remove('gone');
+      await personReady;
+      clearView();
+      $('minimap').hidden = true;
+      try {
+        if (state.mode === 'biome') await viewBiome(); else if (state.mode === 'gallery') await viewGallery(); else await viewRegion();
+      } catch (e) { console.error(e); $('loading').textContent = 'Something went wrong building this view.'; }
+    } while (again);
+    building = null;
+    $('loading').classList.add('gone'); setTimeout(() => { if (!building) $('loading').style.display = 'none'; }, 450);
+    window.__bk.ready = true;
+  })();
+  return building;
+}
+
+// ---------------------------------------------------------------- the side panel
+function chip(parent, text, sel, on, colour, fant) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'bk-chip' + (fant ? ' fant' : ''); b.setAttribute('role', 'radio');
+  if (colour) { const i = document.createElement('i'); i.style.background = colour; b.appendChild(i); }
+  b.append(text); b.setAttribute('aria-checked', String(!!sel)); b.onclick = on; parent.appendChild(b); return b;
+}
+function seg(el, value, on) { for (const b of el.querySelectorAll('button')) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(b.dataset.v === String(value))); b.onclick = () => on(b.dataset.v); } }
+const ORIGIN = { tree: 'From the Tree Kit', gen: 'From our other generators', fantasy: 'Fantasy' };
+const originOf = b => (b.kind === 'fantasy' ? 'fantasy' : typeof b.trees === 'string' ? 'tree' : 'gen');
+function panelBiome() {
+  const el = $('b-list'); el.textContent = '';
+  for (const o of Object.keys(ORIGIN)) {
+    const h = document.createElement('p'); h.className = 'bk-group-h'; h.textContent = ORIGIN[o]; el.appendChild(h);
+    const box = document.createElement('div'); box.className = 'bk-chips'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', ORIGIN[o]); el.appendChild(box);
+    for (const b of biomeList()) { const B = BIOMES.biomes[b.id]; if (originOf(B) !== o) continue; chip(box, b.label, b.id === state.biome, () => { state.biome = b.id; url(); panelBiome(); rebuild(); }, B.ground.color, b.kind === 'fantasy'); }
+  }
+  seg($('b-cam'), state.cam, v => { state.cam = v; panelBiome(); rebuild(); });
+  seg($('b-lod'), state.lod, v => { state.lod = +v; panelBiome(); rebuild(); });
+  seg($('b-cols'), state.cols, v => { state.cols = v; panelBiome(); rebuild(); });
+}
+function panelGallery() {
+  const el = $('g-group'); el.textContent = '';
+  for (const [g, name] of Object.entries(PROPS.groups)) chip(el, name, g === state.group, () => { state.group = g; url(); panelGallery(); rebuild(); });
+  seg($('g-lod'), state.lod, v => { state.lod = +v; panelGallery(); rebuild(); });
+  seg($('g-cover'), state.cover, v => { state.cover = v; panelGallery(); rebuild(); });
+  seg($('g-cols'), state.cols, v => { state.cols = v; panelGallery(); rebuild(); });
+}
+function panelRegion() {
+  seg($('r-fantasy'), state.fantasy, v => { state.fantasy = +v; panelRegion(); rebuild(); });
+  seg($('r-lod'), state.lod, v => { state.lod = +v; panelRegion(); rebuild(); });
+  seg($('r-cam'), state.rcam, v => { state.rcam = v; panelRegion(); rebuild(); });
+}
+$('b-seed').onclick = () => { state.seed++; rebuild(); };
+$('r-seed').onclick = () => { state.rseed++; rebuild(); };
+function url() {
+  const u = new URL(location.href); u.searchParams.set('mode', state.mode);
+  if (state.mode === 'biome') u.searchParams.set('biome', state.biome); else u.searchParams.delete('biome');
+  if (state.mode === 'gallery') u.searchParams.set('group', state.group); else u.searchParams.delete('group');
+  history.replaceState(null, '', u);
+}
+function setMode(m) {
+  state.mode = m;
+  for (const b of $('modes').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.mode === m));
+  for (const c of document.querySelectorAll('[data-for]')) c.hidden = c.dataset.for !== m;
+  url(); $('side').scrollTop = 0;
+  if (m === 'biome') panelBiome(); else if (m === 'gallery') panelGallery(); else panelRegion();
+  return rebuild();
+}
+for (const b of $('modes').querySelectorAll('button')) b.onclick = () => setMode(b.dataset.mode);
+
+// ---------------------------------------------------------------- frame loop
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+const clock = new THREE.Clock();
+const hud = $('hud');
+let hudT = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, clock.getDelta());
+  wind.update(dt); controls.update();
+  renderer.info.reset(); renderer.render(scene, camera); placeLabels();
+  if ((hudT -= dt) < 0 && view) {
+    hudT = 0.5;
+    facts(hud, [['Draw calls', n0(renderer.info.render.calls)], ['Triangles', n0(renderer.info.render.triangles)]]);
+  }
+});
+
+window.__bk = { ready: false, state, set: async (o) => { Object.assign(state, o); window.__bk.ready = false; if (o.mode) return setMode(o.mode); if (state.mode === 'biome') panelBiome(); else if (state.mode === 'gallery') panelGallery(); else panelRegion(); return rebuild(); }, stats: () => view?.stats, calls: () => renderer.info.render.calls };
+setMode(state.mode);

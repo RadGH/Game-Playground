@@ -202,6 +202,25 @@
    "statusNote": "maintained kit"
   },
   {
+   "id": "biomekit",
+   "group": "world",
+   "title": "Biome Kit",
+   "href": "biomekit/",
+   "folder": "biomekit",
+   "summary": "Biomes as data, on top of the Tree Kit: 46 biomes — the Tree Kit's 18, 14 merged from World Forge, World Build, Oathwild and Star Forge, and 14 fantasy (fey glade, mushroom forest, crystal fields, haunted marsh, bone fields, stone forest, frostwood…) — each with its trees, painted ground, rocks and props. 62 prop kinds, rocks first: boulders, slabs, needles, basalt columns, glowing lava rock, ice, great crystals, hoodoos, river stones, scree; giant mushrooms, cacti, reeds, flowers; ruins, skulls, ribcages. Sunk into the ground on any slope (never floating), colliders measured from what is drawn, three detail levels. Walk each biome, see every prop in a gallery, and a region of many biomes picked from climate with soft borders and a road kept clear — the door for the world generator (pickBiome, planRegion).",
+   "status": "prototype",
+   "date": "2026-11-30",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "biomes",
+    "rocks",
+    "procedural",
+    "world",
+    "review"
+   ]
+  },
+  {
    "id": "worldbuild",
    "group": "world",
    "title": "World Build",

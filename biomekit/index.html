@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biome Kit — biomes, rocks and props</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/biomekit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body class="bk">
+<!-- Biome Kit review page (js/page.js): every biome as a square of land, every rock and prop in a gallery, and a region of
+     many biomes with a road kept clear. ?mode=biome|gallery|region ?biome=<id> ?group=rocks|plants|remains|ground
+     ?lod=0|1|2 ?cam=ground|above ?seed=<n> ?fantasy=0|1. window.__bk = { ready, state, set(), stats() } for tests. -->
+<header class="bk-top">
+  <a class="bk-back" href="../">← Playground</a>
+  <div class="bk-title">
+    <h1>Biome Kit</h1>
+    <p>Biomes as data: the Tree Kit's planting, painted ground, rocks and props — ready for the world generator.</p>
+  </div>
+</header>
+
+<div class="bk-bar">
+  <nav class="bk-modes" id="modes" role="tablist" aria-label="View">
+    <button type="button" role="tab" data-mode="biome">Biomes</button>
+    <button type="button" role="tab" data-mode="gallery">Rocks &amp; props</button>
+    <button type="button" role="tab" data-mode="region">Region</button>
+  </nav>
+</div>
+
+<main class="bk-main">
+  <section class="bk-stage-wrap">
+    <div id="stage" class="bk-stage" aria-label="3D view: drag to turn, pinch or scroll to zoom"></div>
+    <div id="labels" class="bk-labels" aria-hidden="true"></div>
+    <canvas id="minimap" class="bk-minimap" width="220" height="220" hidden aria-label="Region map"></canvas>
+    <div id="loading" class="bk-loading">Laying out the land…</div>
+    <dl class="bk-hud" id="hud"></dl>
+    <p class="bk-hint" id="hint">Drag to turn · scroll or pinch to zoom · right-drag to pan</p>
+  </section>
+
+  <aside class="bk-side" id="side">
+    <!-- BIOMES -->
+    <section class="bk-card" data-for="biome">
+      <h2 id="b-name">Biome</h2>
+      <p class="bk-about" id="b-about"></p>
+      <dl class="bk-facts" id="b-facts"></dl>
+      <div class="bk-row"><span class="bk-lbl">View</span>
+        <div class="bk-seg" id="b-cam"><button type="button" data-v="ground">From the ground</button><button type="button" data-v="above">From above</button></div>
+      </div>
+      <div class="bk-row"><span class="bk-lbl">Detail</span>
+        <div class="bk-seg" id="b-lod"><button type="button" data-v="0">High</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Low</button></div>
+      </div>
+      <div class="bk-row"><span class="bk-lbl">Colliders</span>
+        <div class="bk-seg" id="b-cols"><button type="button" data-v="off">Hidden</button><button type="button" data-v="on">Shown</button></div>
+      </div>
+      <div class="bk-actions"><button type="button" class="bk-btn" id="b-seed">Plant again</button><span class="bk-count" id="b-seed-v"></span></div>
+    </section>
+    <section class="bk-card" data-for="biome">
+      <h2>Every biome</h2>
+      <div id="b-list"></div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="bk-card" data-for="gallery">
+      <h2>Rocks &amp; props</h2>
+      <div class="bk-chips" id="g-group" role="radiogroup" aria-label="Group"></div>
+      <p class="bk-about" id="g-about"></p>
+      <div class="bk-row"><span class="bk-lbl">Detail</span>
+        <div class="bk-seg" id="g-lod"><button type="button" data-v="0">High</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Low</button></div>
+      </div>
+      <div class="bk-row"><span class="bk-lbl">On the rocks</span>
+        <div class="bk-seg" id="g-cover"><button type="button" data-v="bare">Bare</button><button type="button" data-v="moss">Moss</button><button type="button" data-v="snow">Snow</button></div>
+      </div>
+      <div class="bk-row"><span class="bk-lbl">Colliders</span>
+        <div class="bk-seg" id="g-cols"><button type="button" data-v="off">Hidden</button><button type="button" data-v="on">Shown</button></div>
+      </div>
+      <dl class="bk-facts" id="g-facts"></dl>
+    </section>
+    <section class="bk-card" data-for="gallery">
+      <h2>In this group</h2>
+      <ul class="bk-kinds" id="g-kinds"></ul>
+    </section>
+
+    <!-- REGION -->
+    <section class="bk-card" data-for="region">
+      <h2>A region of many biomes</h2>
+      <p class="bk-about">A 360 m square cut into climate cells; each cell's temperature, rain and height pick its biome, the borders mix, and a road and a town square are kept clear — the way the world generator will use the kit.</p>
+      <div class="bk-row"><span class="bk-lbl">Fantasy</span>
+        <div class="bk-seg" id="r-fantasy"><button type="button" data-v="0">Real only</button><button type="button" data-v="1">With fantasy</button></div>
+      </div>
+      <div class="bk-row"><span class="bk-lbl">Detail</span>
+        <div class="bk-seg" id="r-lod"><button type="button" data-v="0">High</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Low</button></div>
+      </div>
+      <div class="bk-row"><span class="bk-lbl">View</span>
+        <div class="bk-seg" id="r-cam"><button type="button" data-v="above">From above</button><button type="button" data-v="ground">From the road</button></div>
+      </div>
+      <div class="bk-actions"><button type="button" class="bk-btn" id="r-seed">New map</button><span class="bk-count" id="r-seed-v"></span></div>
+      <dl class="bk-facts" id="r-facts"></dl>
+    </section>
+    <section class="bk-card" data-for="region">
+      <h2>Biomes on this map</h2>
+      <ul class="bk-legend" id="r-legend"></ul>
+    </section>
+  </aside>
+</main>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

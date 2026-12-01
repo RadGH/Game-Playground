@@ -70,7 +70,7 @@ test('hair: style chips and colour swatches change the hair layer; a hat tucks i
   expect(tucked).toEqual(['under', true]);
   const hidden = await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('head', 'helm_bulwark'); await a.layers.hair.ready; return !!a.layers.hair.mesh; });
   expect(hidden).toBe(false);
-  expect(new URL(page.url()).searchParams.get('hair')).toBe('long');
+  expect(new globalThis.URL(page.url()).searchParams.get('hair')).toBe('long');
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
 

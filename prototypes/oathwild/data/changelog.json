@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-crowds",
+   "date": "2026-11-30",
+   "title": "No more walking through each other",
+   "items": [
+    "Boars, wolves and every other creature step round each other now instead of walking straight through, and a pack never piles into one spot.",
+    "Your called companions run ahead of you in a wedge while you travel, catch up quickly after a fight, and drop in behind you where the way is too narrow."
+   ]
+  },
+  {
    "id": "2026-11-30-horse",
    "date": "2026-11-30",
    "title": "Riding the right way round",

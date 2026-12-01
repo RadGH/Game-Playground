@@ -3,7 +3,7 @@
 // js/rules/ is PURE: no three.js, no DOM, no storage, no fetch, no wall clock, no unseeded dice, no
 // timers, no sockets — so the same modules run on the server, in the browser and in these tests,
 // and a fight replays exactly from its seed. Only js/rules/farhold.js reaches outside js/rules/
-// (Farhold, Emberveil, Thousandvale's rules, shared/format.js), so there is one list of what
+// (Farhold, Emberveil, Thousandvale's rules, shared/format.js, shared/crowd.js), so there is one list of what
 // Oathwild borrows. Only boot.js may read files (once, at start-up).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,13 +30,13 @@ test('no rules file touches three.js, the DOM, storage, the network, clocks, tim
   assert.deepEqual(bad, []);
 });
 
-test('only farhold.js imports from outside js/rules (Farhold, Emberveil, Thousandvale rules, shared/format.js)', () => {
+test('only farhold.js imports from outside js/rules (Farhold, Emberveil, Thousandvale rules, shared/format.js, shared/crowd.js)', () => {
   const bad = [];
   for (const f of files) {
     for (const m of code(f).matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g)) {
       const spec = m[1];
       if (f === 'farhold.js') {
-        if (!/^\.\.\/\.\.\/\.\.\/(farhold\/js|emberveil\/js|thousandvale\/js\/rules)\/[\w-]+\.js$|^\.\.\/\.\.\/\.\.\/\.\.\/shared\/format\.js$/.test(spec)) bad.push(`${f}: ${spec}`);
+        if (!/^\.\.\/\.\.\/\.\.\/(farhold\/js|emberveil\/js|thousandvale\/js\/rules)\/[\w-]+\.js$|^\.\.\/\.\.\/\.\.\/\.\.\/shared\/(format|crowd)\.js$/.test(spec)) bad.push(`${f}: ${spec}`);
         continue;
       }
       if (LOADERS.has(f) && spec === 'node:fs/promises') continue;

@@ -251,6 +251,7 @@ export const AVOID = {
   queueGap: 0.55,    // a walker slows behind a slower one this close ahead in its lane (doorways queue)
   neighbours: 24,    // most neighbours looked at
   look: 4,           // farthest (m) a walker looks for others
+  avoidFixed: true,  // step round fixed bodies (a hero) too; false = only the hard push (a game whose creatures CHASE the hero)
 };
 let _abuf = new Int32Array(24);
 /**
@@ -270,6 +271,7 @@ export function avoidVelocity(i, list, grid, vx, vz, maxSpeed, out, P = AVOID, m
     const b = list[buf[q]];
     const px = b.x - a.x, pz = b.z - a.z, d2 = px * px + pz * pz, R = a.r + b.r;
     const ib = invMass(b), share = ia === 0 ? 0 : ib === 0 ? 2 : 2 * ia / (ia + ib);   // who gives way
+    if (ib === 0 && !P.avoidFixed) continue;
     const d = Math.sqrt(d2) || 1e-6;
     // soft push when close
     const sr = R + P.sepRange;
@@ -759,7 +761,8 @@ function makeHerd(crowd, members, o) {
     for (const m of ms) { cx += m.x; cz += m.z; vx += m.vx; vz += m.vz; slow = Math.min(slow, m.speed); }
     cx /= ms.length; cz /= ms.length; G.cx = cx; G.cz = cz; G.cvx = vx / ms.length; G.cvz = vz / ms.length;
     // a threat near the group: everyone runs, from the same thing, the same way
-    if (G.state !== 'flee') for (const t of crowd.threats) if (Math.hypot(t.x - cx, t.z - cz) < (t.range ?? G.scare)) { G.flee(t.x, t.z, (t.range ?? G.scare) * 2.2); break; }
+    // (scare 0: a herd that never runs — cattle, a bear)
+    if (G.state !== 'flee' && G.scare > 0) for (const t of crowd.threats) if (Math.hypot(t.x - cx, t.z - cz) < (t.range ?? G.scare)) { G.flee(t.x, t.z, (t.range ?? G.scare) * 2.2); break; }
     G.timer -= h;
     if (G.state === 'graze') {
       G.ax += (cx - G.ax) * Math.min(1, h * 0.3); G.az += (cz - G.az) * Math.min(1, h * 0.3);   // the spot settles where they stand

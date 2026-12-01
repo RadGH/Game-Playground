@@ -251,7 +251,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   // come from? Unacceptable." — the trees Low / Medium used to thin out were drawn as the flat kit pine / oak instead).
   // Every tree is solid on the server (#132), so none is left out; extra trees join their block's existing groups
   // (same draw calls, more instances). tests/world/textured.test.mjs fails if a world tree goes through instance() again.
-  pending.push(createTrees({ trees: [...(scattered.trees || []), ...placedTrees, ...under], tileGroup: quality === 'low' ? () => root : tileGroup, cell: TILE * (quality === 'low' ? 4 : 2), quality, root, foliage }).then(v => { treeView = v; }));
+  pending.push(createTrees({ trees: [...(scattered.trees || []), ...placedTrees, ...under], tileGroup: quality === 'low' ? () => root : tileGroup, cell: TILE * (quality === 'low' ? 4 : 2), quality, root, foliage, heightAt: (x, z) => T.heightAt(x, z) }).then(v => { treeView = v; }));
   // (Low: 512 m blocks hang on the root — a far tile's hiding must not take a block whose near edge is beside you)
   // (anything solid is always drawn: a rock you bump into is never thinned away)
   const decorList = (scattered.decor || []).filter(d => !BUSH_AS[d.art]);

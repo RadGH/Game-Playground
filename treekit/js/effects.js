@@ -18,7 +18,8 @@
 // round a tree's foot). They use the tree card material, so they wear the same snow as the trees.
 //
 //   makeLeafPile({ seed, radius, height, season, lod, flat }) → BufferGeometry
-//   await makeLeafPiles(list, { season, quality, wind }) → { group, stats, dispose() }   list: [{ x, z, y?, r?, rot?, flat? }]
+//   await makeLeafPiles(list, { season, quality, wind, heightAt? }) → { group, stats, dispose() }   list: [{ x, z, y?, r?, rot?, flat? }]
+//     (heightAt(x, z): flat litter is laid leaf by leaf on the ground — real-size leaves that follow slopes)
 import * as THREE from 'three';
 import { cardAtlas, CARD_CELLS_ONLY } from './cards.js';
 import { WIND_GLSL } from './wind.js';
@@ -175,15 +176,65 @@ export function makeLeafPile({ seed = 1, radius = 1.2, height = 0.35, season = '
   return g;
 }
 
-/** Many piles / litter carpets, instanced (one draw per look: mound or flat). */
-export async function makeLeafPiles(list, { season = 'autumn', quality = 'medium', wind = null, looks = 2 } = {}) {
+/**
+ * Litter carpets that lie ON the ground (Oathwild #210: a carpet scaled up from a 1 m disc made each leaf a metre wide
+ * and stayed one flat plane, hovering over any slope). Every leaf keeps its real size (0.25-0.45 m, the storybook big
+ * leaf), and each of its four corners sits on `heightAt` — so the carpet follows bumps and slopes. Carpets are merged
+ * per `chunk` metres (one draw per chunk, culled with it). Same vertex layout as makeLeafPile.
+ */
+function litterChunks(list, { heightAt, season, lod, chunk = 64 }) {
+  const at = cards(), byChunk = new Map();
+  for (const p of list) { const k = `${Math.floor(p.x / chunk)},${Math.floor(p.z / chunk)}`; if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(p); }
+  const out = [];
+  const dens = lod === 0 ? 2.6 : lod === 1 ? 1.7 : 1.0;      // leaves per square metre
+  for (const items of byChunk.values()) {
+    const pos = [], nor = [], uv = [], col = [], idx = [];
+    for (const p of items) {
+      const R = p.r ?? 1.2, r = rngOf(Math.floor(Math.abs(p.x * 131 + p.z * 977)) + 7);
+      const n = Math.min(260, Math.round(Math.PI * R * R * dens));
+      for (let k = 0; k < n; k++) {
+        // denser near the trunk, thinning to the edge
+        const a = r() * TAU, d = Math.pow(r(), 0.65) * R, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
+        const s = 0.13 + r() * 0.09, rot = r() * TAU, cs = Math.cos(rot), sn = Math.sin(rot);
+        const look = pickLook(r, season), c = at.cell('single', look), shade = 0.72 + r() * 0.35, lift = 0.03 + (k % 7) * 0.003;
+        const base = pos.length / 3;
+        for (const [cx, cz, u, vv] of [[-1, -1, c.u0, c.v0], [1, -1, c.u1, c.v0], [1, 1, c.u1, c.v1], [-1, 1, c.u0, c.v1]]) {
+          const wx = x + (cx * cs - cz * sn) * s, wz = z + (cx * sn + cz * cs) * s;
+          pos.push(wx, heightAt(wx, wz) + lift, wz); nor.push(0, 1, 0); uv.push(u, vv); col.push(shade, shade, shade);
+        }
+        idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+      }
+    }
+    if (!idx.length) continue;
+    const g = new THREE.BufferGeometry(), count = pos.length / 3;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('aWind', new THREE.Float32BufferAttribute(new Float32Array(count * 2), 2));
+    const sway = new Float32Array(count * 4); for (let i = 0; i < count; i++) sway[i * 4] = 1e4;
+    g.setAttribute('aSway', new THREE.Float32BufferAttribute(sway, 4));
+    g.setIndex(idx); g.computeBoundingSphere();
+    out.push(g);
+  }
+  return out;
+}
+
+/** Many piles / litter carpets, instanced (one draw per look: mound or flat). With `heightAt(x, z)`, flat carpets are
+ *  laid leaf by leaf on the ground instead (litterChunks). */
+export async function makeLeafPiles(list, { season = 'autumn', quality = 'medium', wind = null, looks = 2, heightAt = null } = {}) {
   const lod = quality === 'high' ? 0 : quality === 'low' ? 2 : 1;
   const mats = await treeMaterials({ cheap: quality === 'low', wind });
   const group = new THREE.Group(); group.name = 'leaf piles';
   const geos = new Map(), byKey = new Map();
+  let triangles = 0;
+  if (heightAt) {
+    const ground = litterChunks(list.filter(p => p.flat), { heightAt, season, lod });
+    ground.forEach((g, i) => { const m = new THREE.Mesh(g, mats.card); m.receiveShadow = true; m.name = 'leaf litter ' + i; group.add(m); geos.set('g' + i, g); triangles += g.index.count / 3; });
+    list = list.filter(p => !p.flat);
+  }
   for (const p of list) { const k = `${p.flat ? 'f' : 'm'}${Math.floor(Math.abs(Math.sin(p.x * 12.9 + p.z * 78.2) * 43758.5) % looks)}`; if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(p); }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-  let triangles = 0;
   for (const [k, items] of byKey) {
     const flat = k[0] === 'f', look = +k.slice(1);
     const geo = makeLeafPile({ seed: 11 + look * 37, radius: 1, height: 0.3, season, lod, flat }); geos.set(k, geo);

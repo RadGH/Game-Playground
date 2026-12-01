@@ -3,7 +3,7 @@
 **Status:** prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
 looks built in code, 22 small-animal kinds with 86 looks, a four-leg gait for any rigged model (the fix for the fal
 animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed proposal for the large animals. Birds round 2: seamless necks, true sizes beside a person,
-flight that flexes and banks, and a reusable flocking system (Birds → Flocking). No game uses it yet.
+flight that flexes and banks, and a reusable flocking system (Birds → Flocking). Oathwild draws its hunted animals with it (fal set + the kit hen, rat and bat, 2026-12-01).
 **Play:** http://localhost:8401/faunakit/ (dev; on a phone http://192.168.1.111:8401/faunakit/) — views Birds (line-up · living flocks · flocking) · Small
 animals · In a biome · Who lives where · Camel test · Four-leg walking.
 **Next:** the owner picks a camel (and so a path for the big animals) and says yes / no to the proposal below; then
@@ -263,7 +263,9 @@ comes back wrong (owner rule: no redos without asking). **Top up the fal account
 
 The must list covers every village and the most-seen wild animals for US$3.50.
 
-## How Oathwild switches over (not done — the lead / owner decides)
+## How Oathwild switches over
+
+**Hunted animals: done 2026-12-01 (Oathwild report #195, "block based like minecraft").** `prototypes/oathwild/data/critters.json` names a `fal` model (sheep, cow, bull, deer, wild horse, raccoon → `fa-*.glb`, loaded by `avatar-3d/fal` `createFalAnimal` on the four-leg gait) or a `kit` body (hen and bat → `makeBird`, rat → `makeCritterOne`); the Quaternius file is only the fallback if those fail to load (`js/client/render/critters.js`). Ambient life (step 1) is still to do.
 
 1. **Ambient life (client only, nothing on the server):** after the world's Biome Kit / World Build plan for an area is
    known, `planFauna(plan, { seed: areaSeed, time })` → `makeFlock` / `makeCritter` for every `bird` / `critter` spawn, and
@@ -294,7 +296,7 @@ The must list covers every village and the most-seen wild animals for US$3.50.
 
 ## Not done (round 1)
 
-- **No game uses it yet** — Oathwild's switch-over above is for the lead / owner to schedule.
+- **Oathwild uses it for its hunted animals** (2026-12-01, report #195); ambient birds and small animals (step 1 above) are not in Oathwild yet.
 - **Large animals without a good model** (fox, elk, goat, pig, antelope… — 14 kinds) are listed in the matrix and the
   biome view's "Living here" list but not drawn (no stand-ins: rule 77); the proposal above would cover them.
 - **The gait has no attack / hit / death** — those stay in beast.js until a game swaps over; turning on the spot slides

@@ -227,6 +227,15 @@ export async function createFalCharacter(bodyId) {
 
 // Four-legged bodies (catalog skeleton 'quadruped', rigged by tools/blender/quad_rig.py): the same object as a biped,
 // moved by js/beast.js instead of library clips. They hold nothing: equip() only accepts null.
+/**
+ * A four-legged fal.ai animal that is not a catalog body — the Fauna Kit's animal set (faunakit/data/rigs.json `fa_*`,
+ * models/final/fa-*.glb, rigged with the same quad rig): `file` relative to the playground folder or to avatar-3d/fal.
+ * Same object as createFalCharacter gives for a beast (gait walk / run, beast.js attack / hit / death).
+ */
+export function createFalAnimal(file, id = file) {
+  return createFalBeast({ id, file: String(file).replace(/^avatar-3d\/fal\//, ''), skeleton: 'quadruped' });
+}
+
 async function createFalBeast(def) {
   const src = await glb(def.file);
   const root = SkeletonUtils.clone(src.scene);

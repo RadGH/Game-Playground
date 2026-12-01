@@ -27,6 +27,7 @@ import { findChimney } from './chimney.js';
 import { ATMOS } from './atmos.js';
 import { UNDERSTORY_SPECIES, TREE_SPECIES } from '../../world/scatter.js';
 import { makeSurface } from '../../../../../highdef-3d/js/kit/textures.js';
+import { createLamps } from './lamps.js';
 
 const TILE = 128;
 const ROOT = new URL('../../../../../', import.meta.url);     // the playground folder
@@ -153,6 +154,8 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   let townView = null;
   if (town) pending.push(createTownView({ T, plan: town, quality, tileGroup, chimneys: kit.chimneys }).then(v => { townView = v; }).catch(e => console.warn('town', e)));
   kit.build();
+  // street lamps light the street when it is dark (report #190): the town plan's lanterns + placed lamp posts
+  const lamps = createLamps(view, { quality, spots: [...(town?.props || []).filter(p => p.lamp).map(p => ({ x: p.at[0], y: p.y ?? T.heightAt(p.at[0], p.at[1]), z: p.at[1] })), ...(placements.props || []).filter(p => p.art === 'lamp-post').map(p => ({ x: p.at[0], y: p.y ?? T.heightAt(p.at[0], p.at[1]), z: p.at[1] }))] });
   pending.push(shared.build().catch(e => console.warn('shared scenery', e)));
   // the arena place (brainstorm 2026-11-27 §2b): its walls, stands, gates, crowd from the same layout the server walks
   let arenaView = null;
@@ -262,6 +265,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   return {
     get arena() { return arenaView; },
     get graveyard() { return graveyardView; },
+    lamps,
     root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, sharedStats: shared.stats, chimneys: kit.chimneys, get treeStats() { return treeView?.stats || null; }, get townStats() { return townView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
     update(dt, at) {
       wt += dt;
@@ -269,6 +273,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
       kit.update(dt, wt);
       arenaView?.update(dt, wt);
       graveyardView?.update(dt, wt, at);
+      lamps.update(dt, at, view.darkness ?? 0);     // (view.darkness: render/weather.js apply() — the storm's gloom)
       treeView?.update(wt, at);
       ground.update(dt, at);
       grass.update(view.camera.position);

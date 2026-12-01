@@ -119,7 +119,7 @@
   "decoSizes": {
     "_doc": "sizes of the decorations, metres",
     "windowBox": { "w": 1.2, "h": 0.26, "d": 0.32, "drop": 0.12 },
-    "sign": { "arm": 0.95, "w": 0.6, "h": 0.8, "y": 2.95 },
+    "sign": { "_doc": "hanging shop sign on a wrought-iron bracket (owner 2026-11-30: signs must reach out from the house): arm = how far the arm reaches out, side = how far beside the door it hangs, brace = how far below the arm the diagonal brace meets the wall, curl = the scroll radius, w x h = the board (its shape and paint come from its trade), thick = board thickness, inset = where the board starts out along the arm. yUpper = arm height on the upper wall of a house of two storeys or more (clear of a shop awning and a jetty beam). A one-storey house has low eaves: with a front yard (its record has front >= post + 0.5 m) the sign hangs from a post `post` m out from the wall, the arm postH up, the post postW thick; with no front yard (a game planner record without front) from a bracket y up, the board made small enough to clear heads", "arm": 1.15, "side": 1.65, "y": 2.95, "yUpper": 3.45, "brace": 0.62, "curl": 0.13, "w": 0.72, "h": 0.82, "thick": 0.08, "inset": 0.33, "post": 1.45, "postH": 3.2, "postW": 0.22 },
     "lantern": { "side": 0.95, "y": 2.0, "out": 0.3 },
     "canopy": { "w": 1.9, "d": 0.8, "y": 2.45, "rise": 0.45 },
     "balcony": { "w": 2.4, "d": 0.85, "rail": 0.95 },
@@ -130,15 +130,15 @@
     "floorBeam": 0.26
   },
   "trades": {
-    "_doc": "Shop trades: the sign emblem (atlas `signs` cell) each shows. A plan house with `shop` but no `trade` gets one from its seed.",
-    "smith": { "label": "Smith", "sign": "anvil" },
-    "alchemist": { "label": "Alchemist", "sign": "bottle" },
-    "baker": { "label": "Baker", "sign": "loaf" },
-    "inn": { "label": "Inn", "sign": "bed" },
-    "bowyer": { "label": "Bowyer", "sign": "bow" },
-    "armourer": { "label": "Armourer", "sign": "sword" },
-    "cobbler": { "label": "Cobbler", "sign": "boot" },
-    "tavern": { "label": "Tavern", "sign": "mug" }
+    "_doc": "Shop trades: the sign emblem (atlas `signs` cell) each shows, the board's shape (square / round / shield / arch) and paint, and the goods (market.goods) laid out on a shop-front counter. A plan house with `shop` but no `trade` gets one from its seed.",
+    "smith": { "label": "Smith", "sign": "anvil", "board": "square", "paint": "#5a6a7a", "goods": "tools" },
+    "alchemist": { "label": "Alchemist", "sign": "bottle", "board": "round", "paint": "#5a3f7a", "goods": "bottles" },
+    "baker": { "label": "Baker", "sign": "loaf", "board": "arch", "paint": "#b8823a", "goods": "bread" },
+    "inn": { "label": "Inn", "sign": "bed", "board": "square", "paint": "#7a3a2a", "goods": "mugs" },
+    "bowyer": { "label": "Bowyer", "sign": "bow", "board": "arch", "paint": "#4f7a4c", "goods": "bows" },
+    "armourer": { "label": "Armourer", "sign": "sword", "board": "shield", "paint": "#8a3c30", "goods": "shields" },
+    "cobbler": { "label": "Cobbler", "sign": "boot", "board": "round", "paint": "#6a4a30", "goods": "boots" },
+    "tavern": { "label": "Tavern", "sign": "mug", "board": "round", "paint": "#2f5a5a", "goods": "mugs" }
   },
   "signCells": { "_doc": "the emblems painted on the atlas square `signs`, in order, and its grid [columns, rows] (must match tools/textures.json)", "items": ["anvil", "bottle", "loaf", "bed", "bow", "sword", "boot", "mug"], "grid": [4, 2] },
   "quality": {
@@ -159,36 +159,73 @@
     "bench": ["town", "stall-bench", 2.4], "cart": ["town", "cart", 2.6], "barrel": ["survival", "barrel", 3], "crate": ["survival", "box", 3.2], "sacks": ["survival", "box-open", 3],
     "workbench": ["survival", "workbench", 3.6], "bucket": ["survival", "bucket", 3], "tools": ["survival", "tool-shovel", 3.4]
   },
-  "fences": { "stone": { "look": "fieldstone", "tint": "#d0c8bc", "h": 0.95, "w": 0.5, "cap": "stone", "capTint": "#a8a096" }, "wood": { "post": 0.14, "h": 1.05, "rails": 2 }, "hedge": { "h": 1.3, "w": 0.9, "tint": "#6f9a4a" } },
+  "fences": { "stone": { "look": "fieldstone", "tint": "#d0c8bc", "h": 0.95, "w": 0.5, "cap": "stone", "capTint": "#a8a096" }, "wood": { "post": 0.14, "h": 1.05, "rails": 2 }, "hedge": { "h": 1.3, "w": 0.9, "tint": "#6f9a4a" }, "picket": { "_doc": "a painted picket fence (front yards): palings `paling` wide every `every` m with pointed tops, two rails, stout posts", "h": 0.95, "w": 0.14, "post": 0.13, "paling": 0.08, "every": 0.19, "tint": "#f2ede2", "postTint": "#e2d8c6" } },
   "bridges": {
     "_doc": "describeBridge(): wood = planked deck on stringers, trestle bents down to the water, rails; stone = arched body (spans arches about `span` m wide, piers `pier` wide, abutments `abut`), parapets with a cap, newel posts with lanterns. depth = how far below the deck the base goes when the caller does not say; arch = default hump; crown = stone between the deck and an arch top.",
     "wood": { "deck": ["timber", "#e8d0b0"], "top": ["planks", "#f0dcc4"], "beam": ["timber", "#dcc4a8"], "post": ["timber", "#d0b496"], "width": 3.2, "thick": 0.22, "stringer": 0.3, "spacing": 3.2, "rail": 1.0, "railEvery": 1.7, "arch": 0.25, "depth": 2.6 },
     "stone": { "body": ["stone", "#c8cacc"], "top": ["cobbles", "#d0ccc4"], "parapet": ["stone", "#c4c6c8"], "cap": ["stone", "#aeb0b2"], "width": 4.2, "pthick": 0.4, "rail": 0.85, "span": 8, "pier": 1.6, "abut": 1.2, "arch": 0.9, "crown": 0.6, "depth": 3.4, "lamps": true }
   },
+  "streetPlan": {
+    "_doc": "How js/layout.js planStreet lays out a street (round 4, owner 2026-11-30: 'cramped alleyways with no front yards, houses right up next to the road'). lane = default lane width; a home stands behind a FRONT YARD `front` [low, high] m deep (a culture's own `front` wins; never under frontMin): a low fence or hedge along the lane edge with a gate, a flagstone path (path = [look, tint], pathWidth) from the gate to the door, a garden bed or planter each side (frontProps = the chance per side; sizes = footprints of front-yard things that have no collider). The middle `core` share of a street is terraces of `terrace` [low, high] houses with alleys at least alleyMin wide (a cart); beyond it houses stand detached, `detached` [low, high] m apart. Every house keeps a back yard `backYard` [low, high] m deep. marketStreet = a street with `market: true`: wider, its houses are shops (`shops` = the share) with shop fronts right behind a paved apron `apron` m deep, at least minStoreys tall, and market stalls down the middle every stallEvery m when the lane is at least stallLane wide.",
+    "lane": 5.5, "front": [2.6, 3.6], "frontMin": 2, "path": ["stone", "#e6ded2"], "pathWidth": 1.2, "gate": 1.3, "frontProps": 0.8,
+    "alleyMin": 3.2, "core": 0.4, "terrace": [2, 3], "detached": [3.2, 5], "backYard": [4, 7],
+    "sizes": { "garden": [2.2, 1.4], "woodpile": [1.8, 1.4], "bench": [1.8, 0.8], "barrel": [0.8, 0.8], "crate": [0.9, 0.9], "rope": [1, 1] },
+    "marketStreet": { "width": 8, "apron": 0.8, "shops": 0.85, "minStoreys": 2, "stallEvery": 11, "stallLane": 7 }
+  },
+  "shopFront": {
+    "_doc": "A shop front (a house with `shopFront`: market streets and squares): every ground-floor front cell but the door gets an open counter under its window (counter: h tall, d deep standing gap off the wall, inset from the cell edges, its look and tint, top = [look, tint] of its top board) with the trade's goods (market.goods, n of them)'s goods on it, and a striped cloth awning over it (awning: y = its top at the wall, out, drop to its front edge, valance strip, stripe width, thick, inset from the cell edges, colours = pairs of stripe colours, one pair per house).",
+    "counter": { "h": 0.9, "d": 0.34, "gap": 0.06, "inset": 0.35, "look": "planks", "tint": "#cfae8c", "top": ["timber", "#b89070"] },
+    "awning": { "y": 2.55, "out": 1.25, "drop": 0.3, "valance": 0.2, "stripe": 0.45, "thick": 0.05, "inset": 0.32, "colours": [["#b8463a", "#f0e8d8"], ["#3f6f9a", "#f0e8d8"], ["#4f8a5a", "#f0e4c8"], ["#c0903a", "#f4ecd8"]] }
+  },
+  "market": {
+    "_doc": "A market square (`markets[]` in a description, js/layout.js planMarket; owner 2026-11-30: 'not a good indicator between houses and marketplaces'): size [wide, deep] m, a paved surface (`surface` names one of `surfaces` = [look, tint]) laid as one sheet on a `strip`-metre grid following the ground, lifted `lift` over it, a stone kerb round it (kerb = [look, tint], kerbW wide, kerbUp proud of the paving), a centre piece (`centre` names one of `centres` = a prop kind), stalls in rows rowInset m in from the back and front edges (pitch = metres from stall to stall, edge = kept clear at each row end, entrance = the gap left in the front row, clear = kept round the centre piece), crates / sacks / barrels between stalls (clutter weights, clutterOdds), lamps lampInset in from each corner, and shop houses along the `shops` edges (back / left / right / front) behind a paved apron `apron` m deep, their shop fronts to the square. stall = a market stall (marketstall prop): w x d, counter height, roof [back, front] heights of its striped canopy, over = how far the canopy reaches past the counter, valance, stripe, post size, awnings = stripe colour pairs, goods weights (each kind's n things on its counter). cross = the market cross: steps radii, step height, shaft height and width. goods = what lies on counters and stalls: shape s (blob / cyl / box), look m, tints t, size (blob [r]; cyl [r, h]; box [w, h, d]), sc = squash, n = how many on one counter.",
+    "size": [26, 20], "lift": 0.07, "strip": 1, "surface": "flagstone", "surfaces": { "flagstone": ["stone", "#d4d6d6"], "cobbles": ["cobbles", "#d8ccbc"] },
+    "kerb": ["stone", "#b4ab9e"], "kerbW": 0.45, "kerbUp": 0.06,
+    "centre": "cross", "centres": { "cross": "marketcross", "well": "well", "fountain": "fountain" },
+    "rowInset": 3.2, "pitch": 3.8, "edge": 1.6, "entrance": 7, "clear": 1.5,
+    "clutter": { "crate": 2, "sacks": 2, "barrel": 2 }, "clutterOdds": 0.7, "lampInset": 0.9, "apron": 0.6, "shops": ["back"],
+    "stall": { "w": 2.8, "d": 1.5, "counter": 0.95, "roof": [2.65, 2.32], "over": 0.45, "valance": 0.2, "stripe": 0.4, "post": 0.12,
+      "awnings": [["#b8463a", "#f0e8d8"], ["#3f6f9a", "#f0e8d8"], ["#4f8a5a", "#f0e4c8"], ["#c0903a", "#f4ecd8"], ["#7a4a8a", "#f0e8d8"]],
+      "goods": { "produce": 3, "cloth": 2, "pots": 2, "bread": 2, "fish": 1 } },
+    "cross": { "steps": [1.5, 1.15, 0.8], "step": 0.28, "shaft": 3, "w": 0.34 },
+    "goods": {
+      "produce": { "s": "blob", "m": "cloth", "t": ["#c84a3a", "#e0a040", "#7aa04a", "#d8c050"], "size": [0.13], "n": 6 },
+      "bread": { "s": "blob", "m": "cloth", "t": ["#d89a50", "#c8843c", "#e8b070"], "size": [0.14], "sc": [1.5, 0.7, 1], "n": 4 },
+      "pots": { "s": "cyl", "m": "clay", "t": ["#c88a6a", "#b87a5a", "#d8a080"], "size": [0.14, 0.32], "n": 3 },
+      "bottles": { "s": "cyl", "m": "glass", "t": ["#9ad0a0", "#c0a0e0", "#e0a0a0", "#a0c0e8"], "size": [0.07, 0.28], "n": 5 },
+      "tools": { "s": "box", "m": "iron", "t": ["#ffffff", "#d0d4d8"], "size": [0.5, 0.08, 0.16], "n": 3 },
+      "cloth": { "s": "box", "m": "cloth", "t": ["#b8463a", "#3f6f9a", "#e8dcc0", "#5a8a52", "#c09a3a"], "size": [0.45, 0.14, 0.3], "n": 3 },
+      "fish": { "s": "blob", "m": "iron", "t": ["#c8d4dc", "#b0bcc4"], "size": [0.14], "sc": [1.8, 0.45, 0.6], "n": 5 },
+      "boots": { "s": "box", "m": "cloth", "t": ["#6a4a30", "#4a3424", "#8a5a38"], "size": [0.14, 0.28, 0.3], "n": 4 },
+      "mugs": { "s": "cyl", "m": "planks", "t": ["#d8bc9c", "#c8a888"], "size": [0.08, 0.18], "n": 5 },
+      "bows": { "s": "box", "m": "timber", "t": ["#e0c8a8", "#c8a888"], "size": [0.9, 0.06, 0.06], "n": 2 },
+      "shields": { "s": "cyl", "m": "paint", "t": ["#8a3c30", "#3f5f86", "#c09a3a"], "size": [0.26, 0.06], "n": 3 }
+    }
+  },
   "colliders": { "_doc": "props that block walking: [wide, deep, tall] boxes for js/layout.js (the rest are walk-through clutter)", "well": [2.2, 2.2, 1.2], "haystack": [2.4, 2.4, 2.4], "boat": [3.4, 1.4, 1.3], "netrack": [2.8, 0.4, 2.2], "fishrack": [2.6, 1.3, 1.8], "fountain": [6, 6, 1.4], "stall": [3, 2, 2.4], "cart": [2.6, 1.6, 1.6], "coop": [1.4, 1.1, 1.2], "workbench": [2, 1, 1], "planter": [1.8, 0.7, 0.8], "lobsterpots": [1.4, 0.7, 1] },
   "cultures": {
-    "_doc": "A village's palette, for js/layout.js streets and any house with `culture`: styles (weights), roofs per style (weights; else the style's own list), plasters / shutters (colours replacing the style's), deco (multiplies a decoration's chance), house sizes as [low, high] (wide / deep in 3 m cells, storeys), shop / jetty / chimney chances, fences / yard / street props (weights), lane = [look, tint] of the street, lamps = street lamp chance every 14 m, oneStorey = share of houses that are a one-storey type (cottage / workshop / long house: `types`), setback = metres between the lane's edge and a house front, alley = [low, high] gap between terraces.",
+    "_doc": "A village's palette, for js/layout.js streets and any house with `culture`: styles (weights), roofs per style (weights; else the style's own list), plasters / shutters (colours replacing the style's), deco (multiplies a decoration's chance), house sizes as [low, high] (wide / deep in 3 m cells, storeys), shop / jetty / chimney chances, fences / yard / street props (weights), lane = [look, tint] of the street, lamps = street lamp chance every 14 m, oneStorey = share of houses that are a one-storey type (cottage / workshop / long house: `types`), front = [low, high] metres of front yard between the lane's edge and a house front (else streetPlan.front), frontFence = what edges a front yard on the lane (weights: picket / hedge / stone / wood), frontYard = what stands in it beside the path (weights), alley = [low, high] gap between terraces (never under streetPlan.alleyMin).",
     "timber-village": { "label": "Timber village", "styles": { "timber": 4, "wood": 3, "stonetimber": 1.5 }, "roofs": { "timber": { "thatch": 3, "shingles": 1, "clay": 1 }, "wood": { "thatch": 2, "shingles": 2 }, "stonetimber": { "thatch": 1, "slate": 1 } },
       "deco": { "woodpile": 1.6, "windowBox": 1.3, "doorPots": 1.4 }, "wide": [2, 3], "deep": [2, 3], "storeys": [1, 2], "shop": 0.12, "oneStorey": 0.4, "jetty": 0.3, "chimney": 0.9,
-      "fences": { "wood": 3, "hedge": 3 }, "yard": { "garden": 3, "coop": 2, "haystack": 2, "woodpile": 2, "washing": 1 }, "street": { "well": 1, "cart": 1, "barrel": 2, "signpost": 1, "planter": 1 }, "lane": ["cobbles", "#c4ac90"], "lamps": 0.35, "setback": 1.4, "alley": [3, 6] },
+      "fences": { "wood": 3, "hedge": 3 }, "yard": { "garden": 3, "coop": 2, "haystack": 2, "woodpile": 2, "washing": 1 }, "street": { "well": 1, "cart": 1, "barrel": 2, "signpost": 1, "planter": 1 }, "lane": ["cobbles", "#c4ac90"], "lamps": 0.35, "front": [3, 4.5], "frontFence": { "picket": 3, "hedge": 2 }, "frontYard": { "garden": 3, "bench": 1, "barrel": 1 }, "alley": [3.5, 6] },
     "stone-town": { "label": "Stone town", "styles": { "stone": 4, "stonetimber": 3, "plaster": 2 }, "roofs": { "stone": { "slate": 4, "clay": 1 }, "stonetimber": { "slate": 3, "clay": 1 }, "plaster": { "slate": 2, "clay": 2 } },
       "deco": { "ivy": 1.3, "hipRoof": 1.8, "lintels": 1.2, "vane": 1.5, "doorPots": 1.2 }, "wide": [2, 4], "deep": [2, 3], "storeys": [2, 3], "shop": 0.35, "oneStorey": 0.2, "jetty": 0.4, "chimney": 0.95,
-      "fences": { "stone": 4, "hedge": 1 }, "yard": { "garden": 2, "barrel": 2, "crate": 2, "washing": 1, "planter": 1 }, "street": { "well": 1, "planter": 2, "bench": 2, "signpost": 1, "barrel": 1 }, "lane": ["cobbles", "#d8d0c4"], "lamps": 0.9, "setback": 1.2, "alley": [2.5, 4] },
+      "fences": { "stone": 4, "hedge": 1 }, "yard": { "garden": 2, "barrel": 2, "crate": 2, "washing": 1, "planter": 1 }, "street": { "well": 1, "planter": 2, "bench": 2, "signpost": 1, "barrel": 1 }, "lane": ["cobbles", "#d8d0c4"], "lamps": 0.9, "front": [2.2, 3], "frontFence": { "stone": 3, "picket": 1 }, "frontYard": { "planter": 3, "garden": 1, "bench": 1 }, "alley": [3.2, 4.5] },
     "fishing-hamlet": { "label": "Fishing hamlet", "styles": { "fisher": 5, "wood": 2, "plaster": 1 }, "roofs": { "fisher": { "thatch": 3, "shingles": 2 }, "wood": { "thatch": 1, "shingles": 2 }, "plaster": { "thatch": 2, "slate": 1 } },
       "plasters": { "plaster": ["#f4f2ec", "#e8eef0", "#efe6d6", "#dfe8ea"] }, "shutters": ["#3f6f9a", "#2f6a6a", "#9a4a3a", "#e8e4dc"],
       "deco": { "windowBox": 0.6, "nets": 1.2, "vane": 1.5 }, "wide": [2, 3], "deep": [2, 2], "storeys": [1, 2], "shop": 0.1, "oneStorey": 0.45, "jetty": 0, "chimney": 0.8,
-      "fences": { "wood": 3, "hedge": 1 }, "yard": { "netrack": 3, "fishrack": 2, "lobsterpots": 3, "boat": 2, "rope": 2 }, "street": { "lobsterpots": 2, "rope": 2, "barrel": 2, "crate": 1 }, "lane": ["planks", "#e0c8a8"], "lamps": 0.3, "setback": 1.6, "alley": [3.5, 7] },
+      "fences": { "wood": 3, "hedge": 1 }, "yard": { "netrack": 3, "fishrack": 2, "lobsterpots": 3, "boat": 2, "rope": 2 }, "street": { "lobsterpots": 2, "rope": 2, "barrel": 2, "crate": 1 }, "lane": ["planks", "#e0c8a8"], "lamps": 0.3, "front": [3, 5], "frontFence": { "picket": 2, "stone": 1 }, "frontYard": { "lobsterpots": 2, "rope": 2, "garden": 1 }, "alley": [3.5, 7] },
     "market-town": { "label": "Market town", "styles": { "timber": 3, "plaster": 3, "stonetimber": 2, "stone": 1 },
       "deco": { "canopy": 1.3, "windowBox": 1.3, "balcony": 1.5, "gablet": 1.3 }, "wide": [2, 3], "deep": [2, 3], "storeys": [2, 3], "shop": 0.6, "oneStorey": 0.2, "jetty": 0.6, "chimney": 0.85,
-      "fences": { "wood": 2, "hedge": 1, "stone": 1 }, "yard": { "barrel": 2, "crate": 2, "sacks": 2, "garden": 1, "washing": 1 }, "street": { "stall": 3, "cart": 1, "barrel": 2, "bench": 1, "planter": 1 }, "lane": ["cobbles", "#d8d0c4"], "lamps": 0.85, "setback": 1.2, "alley": [2.5, 4.5] },
+      "fences": { "wood": 2, "hedge": 1, "stone": 1 }, "yard": { "barrel": 2, "crate": 2, "sacks": 2, "garden": 1, "washing": 1 }, "street": { "stall": 3, "cart": 1, "barrel": 2, "bench": 1, "planter": 1 }, "lane": ["cobbles", "#d8d0c4"], "lamps": 0.85, "front": [2, 3], "frontFence": { "picket": 2, "stone": 2 }, "frontYard": { "planter": 2, "garden": 2, "crate": 1 }, "alley": [3.2, 4.5] },
     "vale-town": { "label": "Vale town", "_doc": "Each style's own roll, unchanged (Oathwild's Larkford, 2026-11-29: the look it had before towns took cultures): a mix of half-timbered, stone and plastered houses under clay, slate, shingles and thatch.", "styles": { "timber": 4, "stone": 2, "plaster": 3 },
       "wide": [2, 4], "deep": [2, 3], "storeys": [2, 3], "shop": 0.4, "jetty": 0.45, "chimney": 0.8, "oneStorey": 0.3,
-      "fences": { "wood": 4, "hedge": 3, "stone": 2 }, "yard": { "woodpile": 2, "barrel": 3, "crate": 3, "sacks": 2, "cart": 1, "washing": 2, "garden": 3, "coop": 1 }, "street": { "barrel": 2, "crate": 1, "bench": 1, "well": 1 }, "lane": ["cobbles", "#d0c4b4"], "lamps": 0.7, "setback": 1.0, "alley": [3, 4.5] },
+      "fences": { "wood": 4, "hedge": 3, "stone": 2 }, "yard": { "woodpile": 2, "barrel": 3, "crate": 3, "sacks": 2, "cart": 1, "washing": 2, "garden": 3, "coop": 1 }, "street": { "barrel": 2, "crate": 1, "bench": 1, "well": 1 }, "lane": ["cobbles", "#d0c4b4"], "lamps": 0.7, "frontFence": { "picket": 3, "hedge": 2, "stone": 1 }, "frontYard": { "garden": 3, "barrel": 1, "bench": 1 }, "alley": [3.2, 4.5] },
     "forest-hold": { "label": "Forest hold", "_doc": "Log cabins and stone-footed lodges in the woods: dark-stained planks, shingle roofs, stout chimneys, woodpiles everywhere, few flowers.", "styles": { "wood": 5, "stonetimber": 1.5 },
       "roofs": { "wood": { "shingles": 4, "thatch": 1 }, "stonetimber": { "shingles": 2, "slate": 1 } },
       "plasters": { "wood": ["#8a6440", "#7a5838", "#9a7048", "#6e5034"], "stonetimber": ["#e0d4bc", "#d4c8b0"] }, "shutters": ["#3c5a34", "#5a3424", "#2f4a3a", "#6a5030"],
       "deco": { "woodpile": 2, "windowBox": 0.3, "doorPots": 0.2, "ivy": 0.6, "chimneyPots": 0.5, "doorLantern": 1.5, "bargeboards": 1.3, "dormer": 0.5 }, "wide": [2, 3], "deep": [2, 2], "storeys": [1, 2], "shop": 0.15, "jetty": 0.1, "chimney": 0.95, "oneStorey": 0.45,
-      "fences": { "wood": 5, "hedge": 1 }, "yard": { "woodpile": 4, "crate": 2, "barrel": 2, "workbench": 2, "haystack": 1 }, "street": { "barrel": 2, "crate": 2, "signpost": 1, "cart": 1 }, "lane": ["planks", "#c8b090"], "lamps": 0.3, "setback": 1.5, "alley": [3, 6] }
+      "fences": { "wood": 5, "hedge": 1 }, "yard": { "woodpile": 4, "crate": 2, "barrel": 2, "workbench": 2, "haystack": 1 }, "street": { "barrel": 2, "crate": 2, "signpost": 1, "cart": 1 }, "lane": ["planks", "#c8b090"], "lamps": 0.3, "front": [3.5, 5], "frontFence": { "wood": 3, "picket": 1 }, "frontYard": { "woodpile": 2, "crate": 1, "garden": 1 }, "alley": [3.5, 6] }
   },
   "bayRails": { "_doc": "What closes an open bay (a landmark's or type's bayRail): stone = a counter wall (h, d) with a plank top (cap); wood = rails at `rails` heights on posts about `every` m apart.", "stone": { "h": 0.85, "d": 0.4, "cap": 0.08 }, "wood": { "h": 1.0, "rails": [0.45, 0.95], "every": 1.4 } },
   "landmarks": {

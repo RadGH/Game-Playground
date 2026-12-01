@@ -32,7 +32,13 @@ function sample(S) {
     out.push(describeHouse(flat, S, { streetY: flat.floorY - 0.12, yard: { d: 5, y: 0 }, force: { ...allOn, hipRoof: true } }));
     out.push(describeHouse({ ...flat, culture: Object.keys(S.cultures).filter(k => !k.startsWith('_'))[wc % 4] }, S, { streetY: flat.floorY - 0.12 }));
   }
-  for (const trade of Object.keys(S.trades)) if (!trade.startsWith('_')) out.push(describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 5, trade }, S), S, ctx('medium')));
+  for (const trade of Object.keys(S.trades)) if (!trade.startsWith('_')) {
+    out.push(describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 5, trade }, S), S, ctx('medium')));
+    // round 4: shop fronts (counters with the trade's goods, striped awnings), two storeys and one
+    for (const storeys of [1, 2]) out.push(describeHouse({ ...houseFromKnobs({ style: 'stone', wc: 3, dc: 2, storeys, seed: 7 + storeys, trade, doorCell: 1 }, S), shopFront: true }, S, ctx('medium')));
+    // a one-storey shop with a front yard hangs its sign from a post
+    out.push(describeHouse({ ...houseFromKnobs({ style: 'wood', wc: 3, dc: 2, storeys: 1, seed: 5, trade }, S), front: 3 }, S, ctx('medium')));
+  }
   for (const kind of Object.keys(S.landmarks)) if (!kind.startsWith('_')) for (const seed of [1, 2]) out.push(describeHouse(houseFromKnobs({ kind, seed }, S), S, ctx('medium')));
   // one-storey types on every family's styles, and a landmark in another style (a wooden tower)
   for (const type of Object.keys(S.types)) if (!type.startsWith('_')) for (const style of ['timber', 'stone', 'plaster', 'wood']) for (const wc of [2, 3, 4]) {
@@ -41,7 +47,7 @@ function sample(S) {
   }
   out.push(describeHouse(houseFromKnobs({ kind: 'tower', style: 'wood', ownStyle: true, roofKind: 'shingles', seed: 4 }, S), S, ctx('medium')));
   const g = { groundAt: () => 0 };
-  for (const kind of ['wood', 'hedge', 'stone']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
+  for (const kind of ['wood', 'hedge', 'stone', 'picket']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
   for (const kind of propKinds(S)) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));
   out.push(describeProp({ kind: 'stall', at: [1, 2], facing: 0.3, y: 0, colour: 'green' }, S));
   out.push(describeTerraceWall({ a: [0, 0], b: [5, 1], y0: 0, y1: 1.5 }, S));
@@ -51,13 +57,22 @@ function sample(S) {
 function layoutSample(S) {
   const out = [], g = (x, z) => x * 0.03 + Math.abs(z) * 0.05;
   for (const culture of Object.keys(S.cultures).filter(k => !k.startsWith('_'))) for (const seed of [1, 2, 3, 4, 5, 6]) {
-    const L = describeLayout({ seed, culture, quality: 'low', streets: [{ from: [-30, 0], to: [30, 0] }], props: seed === 1 ? propKinds(S).map((kind, i) => ({ kind, at: [i * 4, 40] })) : [] }, S, { groundAt: g });
+    const L = describeLayout({ seed, culture, quality: 'low', streets: [{ from: [-45, 0], to: [45, 0] }], props: seed === 1 ? propKinds(S).map((kind, i) => ({ kind, at: [i * 4, 40] })) : [] }, S, { groundAt: g });
     out.push(L.houses.map(h => [h.house, h.look]), L.world.filter(p => p.tag === 'lane' || p.tag === 'fence' || p.s === 'kit' || p.tag === 'lantern').map(p => [p.tag, p.p, p.top]), L.boxes);
   }
   for (const kind of ['wood', 'stone']) for (const arch of [0, 0.9]) out.push(describeBridge({ a: [0, 0], b: [16, 5], y: 1, kind, arch }, S), describeBridge({ a: [0, 0], b: [9, 0], y: 0.5, kind }, S));
   return JSON.stringify(out);
 }
-const LAYOUT_ONLY = new Set(['cultures', 'colliders', 'bridges']);
+/** Round 4 (front yards, market streets, market squares, shop fronts): every part, house and box of a few places. */
+function round4Sample(S) {
+  const out = [], g = (x, z) => x * 0.03 + Math.abs(z) * 0.05, full = L => [L.houses.map(h => [h.house, h.parts]), L.world, L.boxes, L.markets];
+  for (const culture of Object.keys(S.cultures).filter(k => !k.startsWith('_'))) for (const seed of [1, 2]) out.push(full(describeLayout({ seed, culture, quality: 'low', streets: [{ from: [-40, 0], to: [40, 0] }] }, S, { groundAt: g })));
+  for (const seed of [1, 2]) out.push(full(describeLayout({ seed, culture: seed === 1 ? 'market-town' : 'vale-town', quality: 'low', streets: [{ from: [-36, 0], to: [36, 0], market: true }] }, S, { groundAt: g })));
+  out.push(full(describeLayout({ seed: 3, culture: 'stone-town', quality: 'low', markets: [{ at: [0, 0], shops: ['back', 'left', 'right'] }, { at: [60, 0], yaw: 0.4, size: [30, 24], surface: 'cobbles', centre: 'well', shops: ['front'] }, { at: [-60, 0], size: [18, 14], centre: 'fountain' }], streets: [{ from: [-40, -14], to: [40, -14], sides: 'right' }] }, S, { groundAt: g })));
+  for (const trade of Object.keys(S.trades)) if (!trade.startsWith('_')) for (const storeys of [1, 2]) out.push(describeHouse({ ...houseFromKnobs({ style: 'plaster', wc: 3, dc: 2, storeys, seed: 3 + storeys, trade, doorCell: 1 }, S), shopFront: true }, S, { quality: 'low', streetY: -0.4 }).parts);
+  return JSON.stringify(out);
+}
+const LAYOUT_ONLY = new Set(['cultures', 'colliders', 'bridges']), ROUND4 = new Set(['streetPlan', 'market', 'shopFront']);
 
 test('same input, same house — and the seed changes it', () => {
   const h = houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 77, shop: true }, STYLES);
@@ -67,7 +82,7 @@ test('same input, same house — and the seed changes it', () => {
 });
 
 test('every knob in styles.json has a reader (rule 32: each moved to an odd value changes the houses)', () => {
-  const base = sample(STYLES), baseL = layoutSample(STYLES), dead = [];
+  const base = sample(STYLES), baseL = layoutSample(STYLES), base4 = round4Sample(STYLES), dead = [];
   const walk = (o, path) => {
     for (const [k, v] of Object.entries(o)) {
       if (k.startsWith('_') || k === 'label' || (path.length === 0 && k === 'looks')) continue;   // notes, page names; looks are read by js/build.js
@@ -75,7 +90,7 @@ test('every knob in styles.json has a reader (rule 32: each moved to an odd valu
       if (v && typeof v === 'object') { walk(v, p); continue; }
       const S = clone(STYLES); let t = S; for (const q of p.slice(0, -1)) t = t[q];
       const key = p[p.length - 1];
-      const weight = p[0] === 'cultures' && ['styles', 'roofs', 'fences', 'yard', 'street'].includes(p[2]);   // a weight: drop that option
+      const weight = (p[0] === 'cultures' && ['styles', 'roofs', 'fences', 'yard', 'street', 'frontFence', 'frontYard'].includes(p[2])) || (p[0] === 'market' && (p[1] === 'clutter' || (p[1] === 'stall' && p[2] === 'goods')));   // a weight: drop that option
       if (typeof v === 'number') t[key] = weight ? 0 : p.includes('deco') ? (v >= 0.5 ? 0.05 : v + 0.5) : v === 0 ? 0.37 : v * 1.37 + 0.11;
       else if (typeof v === 'boolean') t[key] = !v;
       else if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) t[key] = v === '#123456' ? '#654321' : '#123456';
@@ -87,7 +102,7 @@ test('every knob in styles.json has a reader (rule 32: each moved to an odd valu
         else if (p[0] === 'props' || p[0] === 'families' || p[0] === 'lowSwap' || p[0] === 'styles') t[key] = 'wall-half';
         else t[key] = v + 'x';
       } else continue;
-      try { if (LAYOUT_ONLY.has(p[0]) ? layoutSample(S) === baseL : sample(S) === base) dead.push(p.join('.')); } catch { /* a broken name changes the output too */ }
+      try { if (ROUND4.has(p[0]) ? round4Sample(S) === base4 : LAYOUT_ONLY.has(p[0]) ? layoutSample(S) === baseL : sample(S) === base) dead.push(p.join('.')); } catch { /* a broken name changes the output too */ }
     }
   };
   walk(STYLES, []);

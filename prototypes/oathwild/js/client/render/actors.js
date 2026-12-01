@@ -277,12 +277,13 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       a.mountLoading = true;
       const m = (art.mounts || [])[0] || {};
       const spec = m.status === 'ready' ? { body: m.id, height: m.height || 1.75 } : { body: m.fallback?.body || 'wolf', height: m.fallback?.height || 1.75, tint: m.fallback?.tint || '#8a4a22' };
-      later(async () => { try { const c = await falBody(spec); a.mountLoading = false; if (!actors.has(a.id)) return; a.mountBody = c; a.mountSeat = m.mount?.seat || m.fallback?.seat || [0, 0.875, 0.5]; a.root.add(c.group); c.group.visible = !!a.mounted; } catch (e) { a.mountLoading = false; console.warn('horse', e); } });
+      later(async () => { try { const c = await falBody(spec); a.mountLoading = false; if (!actors.has(a.id)) return; a.mountBody = c; a.mountSeat = m.mount?.seat || m.fallback?.seat || [0, 0.875, 0.5]; a.mountRider = m.mount?.rider || null; a.root.add(c.group); c.group.visible = !!a.mounted; if (a.mounted) setMounted(a, true); } catch (e) { a.mountLoading = false; console.warn('horse', e); } });
     }
     a.mounted = on;
     if (a.mountBody) a.mountBody.group.visible = on;
     const rider = a.body?.group;
-    if (rider) { rider.position.set(on ? a.mountSeat?.[0] || 0 : 0, on ? (a.mountSeat?.[1] || 0.875) * 0.98 : 0, on ? (a.mountSeat?.[2] || 0.5) * 0.4 : 0); }
+    const R = a.mountRider;   // art.json mount.rider: the measured rider spot (the stand-in horse keeps the old seat rule)
+    if (rider) { if (on && R) rider.position.set(R[0], R[1], R[2]); else rider.position.set(on ? a.mountSeat?.[0] || 0 : 0, on ? (a.mountSeat?.[1] || 0.875) * 0.98 : 0, on ? (a.mountSeat?.[2] || 0.5) * 0.4 : 0); }
   }
 
   /** Pick the moving clip from how fast the DRAWN body moves. */

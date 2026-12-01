@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-horse",
+   "date": "2026-11-30",
+   "title": "Riding the right way round",
+   "items": [
+    "Your horse faces forward now, and you sit in the saddle instead of floating above it facing its tail."
+   ]
+  },
+  {
    "id": "2026-11-30-animal-walk",
    "date": "2026-11-30",
    "title": "Animals walk and run naturally",

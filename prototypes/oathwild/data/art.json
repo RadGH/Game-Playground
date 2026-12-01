@@ -432,9 +432,15 @@
     "seat": [
      0,
      1.38,
-     0.374
+     -0.374
     ],
-    "note": "seat = [x right, y up, z forward] metres from the body origin (three.js), on top of spine_2 (the middle back bone of the four-legged rig); follow spine_2 while it moves. Now measured on the fallback wolf at 1.75 m; re-measured when the horse is made."
+    "note": "seat = [x right, y up, z forward] metres from the body origin (three.js), on top of spine_2 (the middle back bone of the four-legged rig); follow spine_2 while it moves. Now measured on the fallback wolf at 1.75 m; re-measured when the horse is made.",
+    "rider": [
+     0,
+     0.8,
+     0.07
+    ],
+    "riderNote": "2026-11-30: where the RIDER root goes (metres, the horse frame: +z = its head). Measured: the saddle seat dips to y 1.25 at z -0.25 (the fixed horse faces +z; before it faced backwards and the rider faced its tail); the Tabard sit pose holds the pelvis 0.574 above and 0.324 behind its root, so root = (0, 1.37 - 0.574, -0.25 + 0.324). The old seat*0.98 / *0.4 rule left the rider ~0.6 m above the saddle."
    }
   }
  ],

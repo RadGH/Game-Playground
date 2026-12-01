@@ -2,9 +2,9 @@
 
 **Status:** prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
 looks built in code, 22 small-animal kinds with 86 looks, a four-leg gait for any rigged model (the fix for the fal
-animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed proposal for the large animals. No game
-uses it yet.
-**Play:** http://localhost:8401/faunakit/ (dev; on a phone http://192.168.1.111:8401/faunakit/) — views Birds · Small
+animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed proposal for the large animals. Birds round 2: seamless necks, true sizes beside a person,
+flight that flexes and banks, and a reusable flocking system (Birds → Flocking). No game uses it yet.
+**Play:** http://localhost:8401/faunakit/ (dev; on a phone http://192.168.1.111:8401/faunakit/) — views Birds (line-up · living flocks · flocking) · Small
 animals · In a biome · Who lives where · Camel test · Four-leg walking.
 **Next:** the owner picks a camel (and so a path for the big animals) and says yes / no to the proposal below; then
 Oathwild switches over (section "How Oathwild switches over").
@@ -49,6 +49,8 @@ for (const s of fauna.spawns) {
 | `perchesFromTrees(trees)` | Tree Kit items → perch points up in the crowns (add `roofs` for houses) |
 | `makeBird(kind, { seed, look, quality })` | one bird; `.pose({ mode: perch \| flap \| glide \| soar \| takeoff, t, at, yaw })` |
 | `makeFlock({ kind, count, area, perches, groundAt, water, wind, seed, quality, style, looks })` | a living flock: one instanced draw per look |
+| `createFlock({ kind, count, preset, bounds \| path, heightAt, perches, obstacles, wind, seed, quality, … })` (`js/flocking.js`) | a flying flock by the flocking rules (swarm / V / soaring / loose / a hunting hawk) — see **Flocking** below |
+| `createFlockingSim(opts)` (`js/flocking-sim.js`, pure) | the same flock without three.js (a server, a test) |
 | `makeCritter(kind, { count, area, groundAt, water, seed, quality, looks })` | a living group of small animals |
 | `update(dt, camera)` | moves every live flock and group |
 | `createGait(group, rig, { hip, style, groundAt })` (`js/gait.js`) | four-legged walking for any rigged model; `g.update(dt, { speed })` after moving the group |
@@ -95,6 +97,89 @@ fold onto the flanks, flap with the tips lagging, glide and soar raised; heads p
 in flight. Flock behaviours: murmuration (boids) with landing on crowns / ground to hop and peck; V formation; circling
 and soaring with a few flaps to climb; perch-to-perch; swimming and dabbling; wading and striking; walking and pecking
 (hens); flitting (bats); slow loops (spirit bird). Skittish birds take off when the camera walks up.
+
+**Necks (round 2):** the chest, throat, neck and head are ONE lofted tube that starts on the body's last ring (the very
+same points, normals welded across) and ends inside the head oval, so there is no seam, step or open end from any angle.
+The head turns about the base of the neck and each ring of the neck takes a growing share of that turn (0 at the chest,
+1 at the head), so a peck or a look round bends the neck instead of swinging a stiff tube out of the body.
+`tests/birds.test.mjs` checks every kind and look in nine poses (perched, pecking, looking ±1.6 rad, banking): the
+chest seam stays shut (< 1 µm), the neck's end stays inside the head, no ring is more than 1.6× its neighbour.
+
+**True size (round 2):** `BIRDS[kind].real` = the real bird the kind is drawn as, its field-guide length (beak to tail
+tip, stretched out), wingspan and standing height, plus each look's own length (`cm`). The builder fits itself to them:
+length and wingspan within 6 % for every kind, each look at its own length (a swallow's streamers, a magpie's tail…).
+Standing height is a posture and lands within 22 % (crows, hawks, owls, geese and hens stand a little low).
+
+| Kind (drawn as) | Length | Wingspan | Standing height | Looks (real length) |
+|---|---|---|---|---|
+| Songbird (house sparrow) | 16 cm | 24 cm | 10 cm | finch 12, robin 14, swallow 18, starling 21, bluebird 17, wren 10 |
+| Crow (carrion crow) | 47 cm | 98 cm | 27 cm | raven 64, hooded 47, jackdaw 34, magpie 45 |
+| Gull (herring gull) | 60 cm | 1.40 m | 36 cm | black-backed 71, tern 33, kittiwake 40 |
+| Hawk (common buzzard) | 54 cm | 1.20 m | 42 cm | red kite 63, golden eagle 85, sea eagle 86, vulture 100, falcon 42 |
+| Owl (tawny owl) | 38 cm | 94 cm | 33 cm | barn 34, snowy 60, eagle owl 66, little owl 22 |
+| Duck (mallard) | 58 cm | 90 cm | 30 cm | mallard hen 55, teal 36, shelduck 61, white farm duck 65 |
+| Goose (greylag) | 82 cm | 1.60 m | 70 cm | dark goose 95, white farm goose 85, swan 150 |
+| Heron (grey heron) | 95 cm | 1.75 m | 95 cm | egret 95, stork 105, crane 115 |
+| Parrot (scarlet macaw) | 85 cm | 1.00 m | 40 cm | blue and gold 83, green 70, cockatoo 48, lorikeet 28 |
+| Hen (farm hen) | 46 cm | 75 cm | 40 cm | white 46, speckled 44, rooster 55, black 44 |
+| Bat (big brown bat) | 11 cm | 32 cm | — | fruit bat 24, pale bat 9 |
+| Spirit bird (fantasy) | 1.10 m with streamers | 1.60 m | 60 cm | — |
+
+The line-up's **True size** switch shows them like that, smallest to largest, beside a 1.8 m wooden figure and a post
+banded every 10 cm (**All the same** draws them one size, as before). Legs now have a feathered thigh, the backward heel
+joint and a bare shank; the heron's shank is about 1.6 cm across and its legs about half its height.
+
+**Flight that never goes stiff (round 2, all in the material — still one instanced draw):** a longer, stronger
+downstroke and a quicker upstroke; on the upstroke the hand folds back at the wrist and its tip bends; in a glide the
+wings keep a slow breathing flex, the two sides set a little differently, the hand curls up at the tip and the
+primaries part like fingers (most on hawks and crows); in a turn the body banks (tan bank = speed × turn rate / g), the
+wings set differently, the tail fans and twists to steer and the head stays level and looks about; a glider puts in a
+short burst of flaps every few seconds, a soaring bird a single slow beat; the neck reaches forward in flight (geese,
+ducks) and the upright body of an owl, hawk or parrot levels out. Per bird the drawing reads one more vec4 (`iAnim3`:
+flex clock, bank, tail fan) — with the instance matrix that is WebGL 2's full 16 attributes.
+
+## Flocking (`js/flocking.js`, `js/flocking-sim.js`)
+
+Owner, 2026-11-30: *"Can we add to the Birds tab a Flocking system where multiple birds of the same type fly in flocks,
+with semi-realistic flocking behaviors. Some fly in swarms and others fly in v-formation. It should be reusable code so
+games could add them as decoration, or maybe more."*
+
+**Birds in your game as decoration, in 3 lines:**
+
+```js
+import { createFlock, update } from '<playground>/faunakit/js/kit.js';
+scene.add(createFlock({ kind: 'songbird', count: 150, bounds: { x: 0, z: 0, r: 90 }, heightAt: terrainHeight }).group);
+// every frame: update(dt, camera)   — or flock.update(dt, camera) with { autoUpdate: false }
+```
+
+| Preset | Kinds (by default) | What it does |
+|---|---|---|
+| `swarm` | songbird (starlings, sparrows), bat | each bird watches only its 7 nearest (a starling's real rule), so turns run through the flock in waves; keeps ~1–2 m from neighbours; the flock splits round two drifting centres and joins again; panic (a hawk, a scatter) packs it tighter and faster |
+| `v` | goose, duck, heron | a V at ~35° either side of the line of flight, each bird in the wake slot behind the one ahead; the V turns as one piece; wing beats ripple back along each arm; every 22–34 s the leader drops to the end of the shorter arm and the next bird leads; `onHonk(e)` fires then (and now and then) |
+| `soar` | hawk, gull, spirit bird | circle in rising air on still wings, climb to its top, glide out to the next one sinking; tips curled, tail spread; one slow beat now and then |
+| `loose` | crow, parrot, owl, hen | a straggly group, wide spacing, flap-and-glide |
+| `chase` | (a predator) | `createFlock({ kind: 'hawk', count: 1, preset: 'chase', prey: otherFlock })`: stoops at the nearest bird, misses, climbs away, comes again; give the prey `setThreats([...])` and it flees |
+
+`createFlock(opts)` → `{ group, sim, birds, update(dt, camera), scatter(point, { radius }), land(), takeOff(),
+setPreset(name), setThreats(list), debug(), stats(), dispose() }`. Options: `kind`, `count`, `preset` (`auto` = by kind),
+`bounds` (`{ x, z, r }` circle or `{ min: [x, z], max: [x, z] }` box — a hard edge, soft push from 80 %), `path`
+(`[[x, height, z], …]` — the flock goes round it), `heightAt(x, z)` (terrain: looked ahead 1–2 s, never flown below),
+`band` ([low, high] m above the ground), `perches` (`[{ x, y, z }]` — `land()` puts each bird EXACTLY on its own point;
+birds beyond the perches land on the ground at `heightAt`), `obstacles` (spheres `{ x, y, z, r }`, boxes `{ min, max }` —
+never entered, except the tree a bird is landing in), `wind` (`{ x, z }` m/s drift), `fleeCamera` (m), `threats`,
+`cycle` (lands and takes off by itself when it has perches), `seed`, `quality` (High / Medium / Low: model detail, how
+many neighbours each bird watches, rules 30 / 30 / 20 times a second), `look`. The rules run at a fixed step, so the
+same seed and the same frames give the same flight on every machine. Speed limits and a turn-rate limit per preset; a
+V follower may slow to hold the inside of a turn.
+
+**Cost:** one draw call per flock; 200 starlings cost ~0.5 ms a frame of rules on this PC (`createFlockingSim`), the
+Flocking view runs at 60 fps with 160 birds + a hawk. `makeFlock` (above) stays the living-flock behaviour for a biome
+(perch-hopping, swimming, wading, walking hens); `createFlock` is the one for birds in the sky.
+
+**On the page:** Birds → **Flocking** — pick a kind, how many (3–400), the formation (by kind / swarm / V / soaring /
+loose), **Scatter / Land / Take off**, **Show the rules** (green: who a bird watches; yellow: V wake slots; blue: rising
+air; red: the swarm's centres), **A hawk hunts**, **Camera follows**; rolling hills and a wood whose crowns are perches.
+URL: `?view=birds&mode=flocking&kind=goose&preset=v&count=20&rules=1&hawk=1`.
 
 ## Small animals (`js/critters.js`, `js/critter-sim.js`)
 
@@ -201,10 +286,11 @@ The must list covers every village and the most-seen wild animals for US$3.50.
 | `js/rng.js`, `js/geo.js` | pure: seeded numbers; the mesh builder (lofts, ovals, blades, sheets; paint, motion, fold, skin weights) |
 | `js/birds.js`, `js/critters.js`, `js/camel.js` | pure: the models as plain arrays |
 | `js/flock.js`, `js/critter-sim.js`, `js/gait-core.js` | pure: behaviour and footfalls |
+| `js/flocking-sim.js` / `js/flocking.js` | the flocking system: pure rules / the instanced flock (three.js) |
 | `js/material.js`, `js/paint.js`, `js/draw.js`, `js/gait.js`, `js/models.js` | three.js: the one animal material (motion on the graphics card, packed to fit WebGL's 16 attributes), painted pictures, instanced groups, the gait on bones, rigged models |
 | `js/page.js`, `js/views/*.js`, `index.html`, `css/faunakit.css` | the review page (`?view=birds\|critters\|biome\|matrix\|camels\|gaits`, `&kind=`, `&mode=flock\|groups\|walk\|pace…`, `&pose=perch\|flap\|glide\|soar\|takeoff`, `&biome=`, `&time=day\|dusk\|night`, `&focus=0\|1\|2` on the camel test) |
 | `tests/*.test.mjs` | node tests (`node --test faunakit/tests/*.test.mjs`, in `npm run test:unit`) |
-| `tests/shots.mjs`, `tests/look.mjs` | screenshots desktop + phone → `shots/` (not committed); one close look with a hand-placed camera |
+| `tests/shots.mjs`, `tests/look.mjs`, `tests/bird-look.mjs` | screenshots desktop + phone → `shots/` (not committed); close looks with a hand-placed camera (`bird-look.mjs` takes many in one browser, `PHONE=1` for the phone) |
 
 ## Not done (round 1)
 
@@ -215,7 +301,11 @@ The must list covers every village and the most-seen wild animals for US$3.50.
   the feet a little (feet are placed for straight travel).
 - **Our procedural camel** is the weakest part visually next to the fal one (see the verdict); not polished further
   because the owner is choosing a path.
-- **Wind** only drifts flying birds (`makeFlock({ wind })`); birds don't yet lean into it or hang in it.
+- **Wind** only drifts flying birds (`makeFlock({ wind })`, `createFlock({ wind })`); birds don't yet lean into it or hang in it.
+- **Birds' standing height** is within 22 % of the real bird, not exact (it comes from posture; crows, hawks, owls, geese
+  and hens stand a little low). Length and wingspan are within 6 %.
+- **Flocking landings** come in from above and drop onto the spot; there is no flare-and-grab animation on the perch yet,
+  and a perched flock does not hop along its branch.
 - **Birds on roofs:** `planFauna({ roofs })` takes roof points, but no House Kit roof list is wired (no town in the page).
 - The biome view frames one group at a time (pick a row in "Living here"); a free-walking camera would show more.
 

@@ -216,8 +216,9 @@ export function createFlockingSim(opts = {}) {
     for (const [k, an] of anchors.entries()) {
       // the two centres: together most of the time; every ~25 s they drift apart for a few seconds, then join again
       const apart = Math.max(0, Math.sin(splitPhase * 0.25 + 0.6)) ** 3;
-      an.a += h * (0.09 + k * 0.02);
-      const base = path ? goalPoint() : [bounds.x + Math.cos(an.a * 0.7) * bounds.r * 0.35, 0, bounds.z + Math.sin(an.a) * bounds.r * 0.35];
+      an.a += h * 0.09;
+      const A = anchors[0].a;                     // one shared wandering middle; the two centres only part during a split
+      const base = path ? goalPoint() : [bounds.x + Math.cos(A * 0.7) * bounds.r * 0.35, 0, bounds.z + Math.sin(A) * bounds.r * 0.35];
       const off = (k ? 1 : -1) * apart * Math.min(12, bounds.r * 0.15);
       an.p = [base[0] + Math.cos(an.a * 1.3) * off, 0, base[2] + Math.sin(an.a * 1.3) * off];
     }
@@ -255,6 +256,8 @@ export function createFlockingSim(opts = {}) {
       const pull = name === 'swarm' ? 0.32 : 0.2;
       accv[0] += dx / d * Math.min(d, 40) * pull; accv[2] += dz / d * Math.min(d, 40) * pull;
       const anY = heightAt(an[0], an[2]) + lerp(band()[0], band()[1], 0.45); accv[1] += clamp(anY - b.p[1], -10, 10) * pull * 0.4;
+      // and toward the middle of its own sub-flock (stragglers come back; the two halves can still split)
+      const m = subMid[b.sub]; if (m.n > 3) { const mx = m.x / m.n - b.p[0], my = m.y / m.n - b.p[1], mz = m.z / m.n - b.p[2], md = Math.hypot(mx, my, mz); if (md > 6) { const k = (md - 6) * (name === 'swarm' ? 0.12 : 0.05) / md; accv[0] += mx * k; accv[1] += my * k * 0.5; accv[2] += mz * k; } }
       // wander: each bird's own slow drift
       b.wanderA += (Math.sin(clock * 0.7 + b.seedR * 30) * 1.6) * 0.033;
       accv[0] += Math.cos(b.wanderA) * P.wander * 2; accv[2] += Math.sin(b.wanderA) * P.wander * 2;
@@ -378,8 +381,11 @@ export function createFlockingSim(opts = {}) {
   }
 
   let formYaw = birds.length ? Math.atan2(birds[0].v[0], birds[0].v[2]) : 0;
+  const subMid = [{ x: 0, y: 0, z: 0, n: 0 }, { x: 0, y: 0, z: 0, n: 0 }];
   function stepOnce(h, cam) {
     clock += h;
+    for (const m of subMid) { m.x = m.y = m.z = m.n = 0; }
+    for (const b of birds) if (b.mode === 'fly') { const m = subMid[b.sub]; m.x += b.p[0]; m.y += b.p[1]; m.z += b.p[2]; m.n++; }
     if (presetName === 'v' && birds.length) { const l = birds[arms.lead]; formYaw += wrapA(Math.atan2(l.v[0], l.v[2]) - formYaw) * Math.min(1, h * 2.5); }
     buildGrid(); updateGoals(h);
     if (presetName === 'v' && birds.length > 2 && birds.every(b => b.mode === 'fly')) {

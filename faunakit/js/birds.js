@@ -182,12 +182,12 @@ export function birdSpec(kind, { seed = 1, look = null } = {}) {
   const rng = makeRng((seed * 2654435761) >>> 0 ^ kind.length * 977);
   const li = look != null ? ((look % K.looks.length) + K.looks.length) % K.looks.length : Math.floor(rng() * K.looks.length);
   const L = K.looks[li];
-  const rel = (K.real.cm[li] || K.real.length * 100) / (K.real.length * 100);
-  const size = rel * (0.94 + rng() * 0.12);
+  const rel = (K.real.cm[li] || K.real.length * 100) / (K.real.length * 100);   // this look's real length ÷ the kind's
+  const fit = lookFit(kind, li), size = fit * (0.94 + rng() * 0.12);
   const col = n => (L[n] ? jitter(hex(L[n]), rng, 0.06, 0.02) : null);
   const crest = K.crestPlume || L.crestTall ? true : (kind === 'songbird' && rng() < 0.18);
   return {
-    kind, look: li, lookName: L.name, seed, size, rel, len: birdCalibration(kind).S * size,
+    kind, look: li, lookName: L.name, seed, size, rel, fit, len: birdCalibration(kind).S * size,
     colors: { a: col('a'), b: col('b'), c: col('c') },
     L, crest, wing: { ...K.wing, ...(L.wing || {}) }, tail: { ...K.tail, ...(L.tail || {}) }, beakShape: L.beakShape || K.beak.shape,
     tailVar: 0.9 + rng() * 0.2, neck: L.neck ?? K.neck,
@@ -195,6 +195,17 @@ export function birdSpec(kind, { seed = 1, look = null } = {}) {
 }
 
 // ---- true size: every kind is built so its first look measures its real length, wingspan and standing height
+const LOOKFIT = new Map();
+/** How much to scale a look so ITS model measures its own real length (a swallow's streamers, a magpie's tail…). */
+function lookFit(kind, li) {
+  const key = kind + ':' + li;
+  if (LOOKFIT.has(key)) return LOOKFIT.get(key);
+  const K = BIRDS[kind], L = K.looks[li], cal = birdCalibration(kind);
+  const base = { kind, look: li, seed: 1, size: 1, L, crest: false, wing: { ...K.wing, ...(L.wing || {}) }, tail: { ...K.tail, ...(L.tail || {}) }, beakShape: L.beakShape || K.beak.shape, tailVar: 1, neck: L.neck ?? K.neck, colors: { a: [0.5, 0.5, 0.5], b: [0.5, 0.5, 0.5], c: [0.5, 0.5, 0.5] } };
+  const f = li === 0 ? 1 : (K.real.cm[li] / 100) / buildBird({ ...base, len: cal.S }, 'low', cal).measure.length;
+  LOOKFIT.set(key, f);
+  return f;
+}
 const CAL = new Map();
 /** → { S (body length, m), spanMul, legMul } for a kind, fitted once from three quick builds and remembered. */
 export function birdCalibration(kind) {
@@ -288,7 +299,8 @@ function buildBird(spec, quality, { spanMul = 1, legMul = 1 }) {
   else headC = [0, neckBase[1] + neckLen * up + S * K.head * 0.4, neckBase[2] + neckLen * Math.sqrt(1 - up * up) * 0.9 + S * 0.05];
   const hr = K.head * S;
   const P0 = bodyPath(CHEST), T0 = V.norm(V.sub(bodyPath(CHEST + 1e-3), bodyPath(CHEST - 1e-3)));
-  const neckEnd = V.add(headC, [0, -hr * 0.12, -hr * 0.18]);
+  const headR = [hr * (spec.kind === 'owl' ? 1.08 : 0.85), hr * 0.9 * (spec.kind === 'owl' ? 0.92 : 1), hr * (spec.kind === 'owl' ? 0.82 : 1.05)];
+  const neckEnd = V.add(headC, [0, -hr * 0.08, -hr * 0.12]);   // well inside the head, so its open end never shows
   const neckCurve = K.neckS
     ? bez(neckBase, [0, neckBase[1] + neckLen * 0.45, neckBase[2] + neckLen * 0.35], [0, neckBase[1] + neckLen * 0.2, neckBase[2] - neckLen * 0.1], neckEnd)
     : bez(neckBase, [0, lerp(neckBase[1], headC[1], 0.6), lerp(neckBase[2], headC[2], 0.3)], neckEnd);
@@ -297,7 +309,7 @@ function buildBird(spec, quality, { spanMul = 1, legMul = 1 }) {
   const chestCurve = bez(P0, V.add(P0, V.mul(T0, dCh * 0.55)), V.sub(neckBase, V.mul(n0, dCh * 0.3)), neckBase);
   const neck = chain([chestCurve, neckCurve]);
   const uc = neck.at[0];                                  // where the chest ends and the neck proper begins
-  const rn0 = Math.min(bw, bh) * (L.ruff ? 0.95 : 0.8), rn1 = hr * (spec.kind === 'owl' ? 0.95 : 0.8);
+  const rn0 = Math.min(bw, bh) * (L.ruff ? 0.95 : 0.8), rn1 = Math.min(...headR) * 0.81;   // as wide as fits inside the head (tests/birds.test.mjs)
   const neckR = (u, a) => {
     if (u <= uc) { const k = sstep(0.1, 1, u / uc); const [w0, h0] = bodyR(CHEST, a); return [lerp(w0, rn0, k), lerp(h0, rn0 * 1.05, k)]; }
     const v = (u - uc) / (1 - uc), r = lerp(rn0, rn1, sstep(0, 0.9, v));
@@ -343,7 +355,6 @@ function buildBird(spec, quality, { spanMul = 1, legMul = 1 }) {
     md.fold[(neckStart + j) * 3 + c] = md.pos[(bodyLastRing + j) * 3 + c];
   }
   const headStart = md.count;
-  const headR = [hr * (spec.kind === 'owl' ? 1.08 : 0.85), hr * 0.9 * (spec.kind === 'owl' ? 0.92 : 1), hr * (spec.kind === 'owl' ? 0.82 : 1.05)];
   md.with({ part: PART.head, pivot: headPivot, paint: headPaint('head') }, () => oval(md, headC, headR, { rings: R(12), segs: R(14) }));
   // owl facial disc: two shallow dishes with a rim
   if (K.disc) for (const s of [1, -1]) md.with({ part: PART.head, pivot: headPivot, paint: () => ({ paint: [0, 0, 0, 1], col: fixed(L.disc) }) },

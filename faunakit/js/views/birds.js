@@ -92,6 +92,7 @@ export async function mount(ctx) {
     for (const c of [...root.children]) root.remove(c);
     document.getElementById('labels').replaceChildren();
     poseSeg.set(st.pose);
+    controls.maxPolarAngle = Math.PI * 0.49;
     lineupBits.hidden = st.view !== 'lineup';
     fc.hidden = st.view !== 'flocking';
     syncUrl();
@@ -168,7 +169,8 @@ export async function mount(ctx) {
     }
     const left = -0.95, mid = (x + left) / 2, wide = x - left;
     const g = groundDisc(Math.max(12, wide), 'grass', 16); g.position.x = mid; root.add(g); extras.push(g);
-    const dist = Math.max(3.6, wide * 0.72);
+    // far enough that the whole row fits the screen's width (a phone is narrow)
+    const fitW = (wide / 2 + 0.4) / (Math.tan(camera.fov * Math.PI / 360) * Math.max(0.3, (ctx.stage.clientWidth || 1) / (ctx.stage.clientHeight || 1))), dist = Math.max(3.6, wide * 0.72, fitW);
     if (flying) { camera.position.set(mid, 4.6, dist * 0.8); controls.target.set(mid, 1.5, 0); }   // flying: from a little above, so the wings show
     else { camera.position.set(mid, Math.min(1.4, maxH * 0.55), dist); controls.target.set(mid, maxH * 0.42, 0); }
     frameSun(new THREE.Vector3(mid, 0, 0), Math.max(6, wide * 0.7));
@@ -207,6 +209,7 @@ export async function mount(ctx) {
 
   // ---------------------------------------------------------------- Flocking
   async function buildFlocking(my) {
+    controls.maxPolarAngle = Math.PI * 0.82;     // here you may look up at the birds against the sky (put back on leaving)
     setDay(st.kind === 'bat' ? 'dusk' : 'day'); if (st.kind !== 'bat') scene.background.set('#9cc4e8');
     // rolling hills (the flock reads their height through heightAt, as a game would pass its terrain)
     const size = 320, seg = 96;
@@ -239,16 +242,17 @@ export async function mount(ctx) {
     const lg = new THREE.BufferGeometry();
     lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6000 * 6), 3).setUsage(THREE.DynamicDrawUsage));
     lg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(6000 * 6), 3).setUsage(THREE.DynamicDrawUsage));
-    rules = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, depthTest: false }));
+    rules = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthTest: false, toneMapped: false }));
     rules.frustumCulled = false; rules.renderOrder = 5; rules.visible = st.rules; rules.userData.dispose = () => { lg.dispose(); rules.material.dispose(); };
     root.add(rules); extras.push(rules);
     setHawk();
     const c = centroid(flock.birds);
     // close enough to see them: a sparrow swarm from ~20 m, geese from ~45 m (they are drawn at their true size)
-    const dist = Math.max(20, BIRDS[kind].real.span * 24), high = ['v', 'soar'].includes(flock.preset);
+    const high = ['v', 'soar'].includes(flock.preset), dist = Math.max(20, BIRDS[kind].real.span * (high ? 17 : 24));
     // from the ground, looking up at them (as you watch a murmuration), never inside a hill
     const cx = c[0] + dist * 0.55, cz = c[2] + dist * 0.8;
-    camera.position.set(cx, high ? c[1] + dist * 0.45 : Math.max(hills(cx, cz) + 2, c[1] - dist * 0.3), cz);   // a V or a soaring circle reads best from above controls.target.set(c[0], c[1], c[2]);
+    camera.position.set(cx, high ? c[1] + dist * 0.45 : Math.max(hills(cx, cz) + 2, c[1] - dist * 0.3), cz);   // a V or a soaring circle reads best from above
+    controls.target.set(c[0], c[1], c[2]);
     frameSun(new THREE.Vector3(0, 0, 0), 120);
     controls.update();
   }
@@ -299,6 +303,7 @@ export async function mount(ctx) {
       for (const it of items) it.pose({ mode: st.pose, t: t + it.spec.seed * 0.37, at: it.base.at, scale: it.base.scale, yaw: st.pose === 'perch' ? 0.35 : st.scale === 'true' && st.view === 'lineup' ? 0.6 : 0, pitch: st.pose === 'takeoff' ? -0.35 : 0, bank: 0 });
       if (st.view === 'flocking' && flock) {
         drawRules();
+        camera.position.y = Math.max(camera.position.y, hills(camera.position.x, camera.position.z) + 1.6);
         if (st.follow) {
           const c = centroid(flock.birds); _a.set(c[0], c[1], c[2]);
           const k = Math.min(1, dt * 1.5), dx = (_a.x - controls.target.x) * k, dy = (_a.y - controls.target.y) * k, dz = (_a.z - controls.target.z) * k;
@@ -308,10 +313,10 @@ export async function mount(ctx) {
       }
     },
     hud: () => st.view === 'lineup' ? [['Birds', ui.n0(items.length)]] : [['Birds', ui.n0(flocks.reduce((a, f) => a + f.birds.length, 0))], ['Draw calls', ui.n0(flocks.reduce((a, f) => a + f.stats().draws, 0))]],
-    stats: () => ({ view: st.view, kind: st.kind, scale: st.scale, preset: flock?.preset, birds: st.view === 'lineup' ? items.length : flocks.reduce((a, f) => a + f.birds.length, 0), flocks: flocks.map(f => f.stats()), fps: window.__fk.fps }),
+    stats: () => ({ view: st.view, kind: st.kind, scale: st.scale, preset: flock?.preset, camera: [camera.position.toArray().map(Math.round), controls.target.toArray().map(Math.round)], middle: flock ? centroid(flock.birds).map(Math.round) : null, birds: st.view === 'lineup' ? items.length : flocks.reduce((a, f) => a + f.birds.length, 0), flocks: flocks.map(f => f.stats()), fps: window.__fk.fps }),
     // tests and screenshots: the flock and its controls
     flocking: () => flock, scatter: () => acts.children[0].click(), land: () => flock?.land(), takeOff: () => flock?.takeOff(),
-    dispose() { token++; for (const it of items) it.dispose(); for (const f of flocks) f.dispose(); },
+    dispose() { token++; controls.maxPolarAngle = Math.PI * 0.49; for (const it of items) it.dispose(); for (const f of flocks) f.dispose(); },
   };
 }
 

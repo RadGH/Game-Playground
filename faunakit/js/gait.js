@@ -39,9 +39,10 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
   const legs = {};
   for (const k of LEGS) {
     const chain = (rig.legs?.[k] || []).map(get);
-    if (chain.length === 3 && chain.every(Boolean)) legs[k] = { upper: chain[0], lower: chain[1], foot: chain[2], end: rig.ends?.[k] ? get(rig.ends[k]) : null, hoof: rig.hoofs?.[k] ? get(rig.hoofs[k]) : null };
+    if (chain.length === 2 && chain.every(Boolean)) legs[k] = { single: true, upper: chain[0], lower: chain[1], foot: chain[1], end: null, hoof: null };   // a one-bone leg (older free models)
+    else if (chain.length === 3 && chain.every(Boolean)) legs[k] = { upper: chain[0], lower: chain[1], foot: chain[2], end: rig.ends?.[k] ? get(rig.ends[k]) : null, hoof: rig.hoofs?.[k] ? get(rig.hoofs[k]) : null };
   }
-  const all = [hips, ...spine, ...neck, head, ...tail, ...Object.values(legs).flatMap(l => [l.upper, l.lower, l.foot, l.hoof])].filter(Boolean);
+  const all = [...new Set([hips, ...spine, ...neck, head, ...tail, ...Object.values(legs).flatMap(l => [l.upper, l.lower, l.foot, l.hoof])].filter(Boolean))];
   const rest = new Map(all.map(b => [b, { q: b.quaternion.clone(), p: b.position.clone() }]));
 
   // measure the rest pose in the group's own space
@@ -108,6 +109,11 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
   // two-bone reach, worked out in the group's space (so a scaled group is fine)
   function solveLeg(L, target) {
     root.updateMatrixWorld(false);
+    if (L.single) {   // one bone: swing it so its end points at the spot (it cannot shorten; a lifted foot swings a little forward)
+      toLocal(wp(L.upper, Hl)); dir.copy(target).sub(Hl).normalize();
+      endW.copy(Hl).addScaledVector(dir, L.l1 + L.l2); root.localToWorld(endW);
+      aim(L.upper, wp(L.lower, Aw), endW); return;
+    }
     toLocal(wp(L.upper, Hl));
     const l1 = L.l1, l2 = L.l2;
     dir.copy(target).sub(Hl); let d = dir.length();
@@ -125,6 +131,7 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
     aim(L.lower, Aw, endW);
   }
   function setFoot(L, pitch) {
+    if (L.single) return;
     // the foot keeps its rest turn relative to the group, tipped by `pitch` (+ = toe down / heel up)
     root.getWorldQuaternion(_rq);
     const want = _q.copy(_rq).multiply(L.footRest);

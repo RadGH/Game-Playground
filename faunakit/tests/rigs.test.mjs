@@ -70,7 +70,8 @@ test('nothing at the bottom of a leg is left behind (IK hooves are listed)', () 
     const lowest = Math.min(...Object.values(rig.legs).map(names => P.get(names[1])?.[1] ?? Infinity));
     for (const name of joints) {
       const p = P.get(name); if (!p) continue;
-      if (below(name).has(rig.hips)) continue;   // the root and anything above the hips carries the whole body
+      if (/^root$/i.test(name)) continue;   // an unused root bone at the ground
+      const under = below(name); if (under.has(rig.hips) || Object.values(rig.legs).some(l => under.has(l[0]))) continue;   // the root and anything above the hips / legs carries the whole body
       if (p[1] < lowest * 0.5 && !carried.has(name)) assert.fail(`${id}: ${name} sits at the bottom of a leg but nothing moves it (add it to the rig's hoofs)`);
     }
   }

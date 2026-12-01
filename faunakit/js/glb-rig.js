@@ -53,7 +53,8 @@ export function rigFacing(bones, rig) {
   if (!head || !hips) return { forward: 1, problems: ['head or hips missing'] };
   const legs = {};
   for (const [k, names] of Object.entries(rig.legs)) {
-    const [top, mid, end] = names.map(get);
+    let [top, mid, end] = names.map(get);
+    if (names.length === 2 && top && mid) { end = mid; mid = top.map((v, i) => (v + end[i]) / 2); }   // a one-bone leg
     if (!top || !mid || !end) { problems.push(`${k}: bone missing`); continue; }
     legs[k] = { top, mid, end, l1: len(sub(mid, top)), l2: len(sub(end, mid)) };
   }

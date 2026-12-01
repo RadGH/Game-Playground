@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paintTexture } from './paint.js';
 import { createGait } from './gait.js';
 import { buildCamel } from './camel.js';
 import { faunaMaterial, skinnedFrom, linColor } from './material.js';
@@ -59,6 +61,7 @@ export async function loadAnimal(id, { groundAt = null, quality = 'high', look }
       } else if (m && m.isMeshStandardMaterial) { m.roughness = Math.max(m.roughness, 0.8); m.metalness = 0; }
     });
     if (def.rig === 'quad_rig') { let moved = 0; model.traverse(o => { if (o.isSkinnedMesh) moved += tidyLegWeights(o, rig); }); tidied = moved; }
+    if (def.treat === 'cc0') { tris = cc0Treatment(model); texSize = texSize || 'its own colours + our painted fur'; }
     group.add(model);
     stats = { triangles: Math.round(tris), texture: texSize || (def.paint ? 'none in the file — painted here' : 'none'), licence: def.licence, cost: def.cost };
   }
@@ -143,4 +146,49 @@ export function tidyLegWeights(mesh, rig) {
   }
   if (moved) { si.needsUpdate = true; sw.needsUpdate = true; }
   return moved;
+}
+
+/**
+ * Our treatment for a free low-poly model (owner 2026-11-30: "CC0 for now … so they don't read as blocky"): its flat
+ * facets become smooth (points welded, normals averaged), and it gets the painted look — light baked from the top, a
+ * darker belly and feet, and our brush-stroke fur picture over its own colours (box-projected; a model that already
+ * has a picture keeps it). Its own colour per part stays. Returns the triangle count.
+ */
+export function cc0Treatment(model) {
+  let tris = 0;
+  const fur = paintTexture('fur', { seed: 21 }); fur.colorSpace = THREE.NoColorSpace;
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model), H = Math.max(1e-6, box.max.y - box.min.y);
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    let g = o.geometry.clone();
+    g.deleteAttribute('normal');
+    g = mergeVertices(g, 1e-4);
+    g.computeVertexNormals();
+    const pos = g.attributes.position, nrm = g.attributes.normal, n = pos.count;
+    g.computeBoundingBox(); const bb = g.boundingBox, h = Math.max(1e-6, bb.max.y - bb.min.y), size = Math.max(bb.max.x - bb.min.x, h, bb.max.z - bb.min.z);
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const y = (pos.getY(i) - bb.min.y) / h, ny = nrm.getY(i);
+      const v = 0.72 + 0.4 * (0.6 * (ny * 0.5 + 0.5) + 0.4 * y) - 0.12 * Math.max(0, 0.25 - y);
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = v;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const hadMap = [].concat(o.material).some(m => m?.map);
+    if (!hadMap) {   // box-projected picture coordinates for the fur
+      const uv = new Float32Array(n * 2), S = 6 / size;
+      for (let i = 0; i < n; i++) {
+        const ax = Math.abs(nrm.getX(i)), ay = Math.abs(nrm.getY(i)), az = Math.abs(nrm.getZ(i));
+        const [a, b] = ax >= ay && ax >= az ? [pos.getZ(i), pos.getY(i)] : ay >= az ? [pos.getX(i), pos.getZ(i)] : [pos.getX(i), pos.getY(i)];
+        uv[i * 2] = a * S; uv[i * 2 + 1] = b * S;
+      }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    o.geometry = g;
+    tris += (g.index ? g.index.count : pos.count) / 3;
+    const conv = m => new THREE.MeshStandardMaterial({ color: m.color ? m.color.clone().multiplyScalar(1.12) : 0xffffff, map: m.map || fur, vertexColors: true, roughness: 0.9, metalness: 0, side: m.side });
+    o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
+    o.castShadow = true; o.receiveShadow = true;
+  });
+  return Math.round(tris);
 }

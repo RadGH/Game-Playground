@@ -90,6 +90,36 @@
     "lh": "IKBackLeg.L",
     "rh": "IKBackLeg.R"
    }
+  },
+  "quaternius_farm": {
+   "about": "Quaternius farm animals (CC0, older pack: sheep, pig, horse, raccoon) — one bone per leg (FrontLeg.L → its end): the gait swings each leg to its spot, no knee.",
+   "hips": "All",
+   "spine": [
+    "Body"
+   ],
+   "neck": [],
+   "head": "Head",
+   "tail": [
+    "Tail"
+   ],
+   "legs": {
+    "lf": [
+     "FrontLeg.L",
+     "FrontLeg.L_end"
+    ],
+    "rf": [
+     "FrontLeg.R",
+     "FrontLeg.R_end"
+    ],
+    "lh": [
+     "BackLeg.L",
+     "BackLeg.L_end"
+    ],
+    "rh": [
+     "BackLeg.R",
+     "BackLeg.R_end"
+    ]
+   }
   }
  },
  "models": {
@@ -207,7 +237,7 @@
    "cost": 0.5
   },
   "stag_quaternius": {
-   "label": "Quaternius stag (free, CC0 — what Oathwild uses)",
+   "label": "Stag (free CC0, Quaternius — what Oathwild uses), smoothed and painted here",
    "kind": "deer",
    "file": "assets/quaternius/animals/stag.glb",
    "rig": "quaternius_animal",
@@ -215,7 +245,116 @@
    "hip": 1.05,
    "style": {},
    "licence": "CC0 1.0 (Quaternius)",
-   "cost": 0
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "fox_cc0": {
+   "label": "Fox (free CC0, Quaternius, smoothed and painted here)",
+   "kind": "fox",
+   "file": "assets/quaternius/animals/fox.glb",
+   "rig": "quaternius_animal",
+   "height": 0.6,
+   "hip": 0.38,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "doe_cc0": {
+   "label": "Doe (free CC0, Quaternius)",
+   "kind": "deer",
+   "file": "assets/quaternius/animals/doe.glb",
+   "rig": "quaternius_animal",
+   "height": 1.45,
+   "hip": 0.9,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "horse_cc0": {
+   "label": "Wild horse (free CC0, Quaternius)",
+   "kind": "horse",
+   "file": "assets/quaternius/animals/wild-horse.glb",
+   "rig": "quaternius_animal",
+   "height": 1.85,
+   "hip": 1.15,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "donkey_cc0": {
+   "label": "Donkey (free CC0, Quaternius)",
+   "kind": "horse",
+   "file": "assets/quaternius/animals/donkey.glb",
+   "rig": "quaternius_animal",
+   "height": 1.35,
+   "hip": 0.85,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "alpaca_cc0": {
+   "label": "Alpaca (free CC0, Quaternius)",
+   "kind": "camel",
+   "file": "assets/quaternius/animals/alpaca.glb",
+   "rig": "quaternius_animal",
+   "height": 1.75,
+   "hip": 0.85,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "cow_cc0": {
+   "label": "Cow (free CC0, Quaternius)",
+   "kind": "cow",
+   "file": "assets/quaternius/animals/cow.glb",
+   "rig": "quaternius_animal",
+   "height": 1.45,
+   "hip": 0.95,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "bull_cc0": {
+   "label": "Bull (free CC0, Quaternius)",
+   "kind": "bull",
+   "file": "assets/quaternius/animals/bull.glb",
+   "rig": "quaternius_animal",
+   "height": 1.6,
+   "hip": 1.05,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "pig_cc0": {
+   "label": "Pig (free CC0, Quaternius farm)",
+   "kind": "pig",
+   "file": "assets/quaternius/animals/pig.glb",
+   "rig": "quaternius_farm",
+   "height": 0.8,
+   "hip": 0.45,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
+  },
+  "sheep_cc0": {
+   "label": "Sheep (free CC0, Quaternius farm)",
+   "kind": "sheep",
+   "file": "assets/quaternius/animals/sheep.glb",
+   "rig": "quaternius_farm",
+   "height": 0.95,
+   "hip": 0.55,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0,
+   "treat": "cc0"
   }
  }
 }

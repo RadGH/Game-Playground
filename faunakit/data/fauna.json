@@ -1079,11 +1079,13 @@
    "perHa": 0.08,
    "source": {
     "kind": "quaternius",
-    "model": "assets/quaternius/animals/stag.glb",
-    "licence": "CC0 1.0"
+    "model": "assets/quaternius/animals/doe.glb",
+    "licence": "CC0 1.0 (Quaternius)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait",
+    "also": "assets/quaternius/animals/stag.glb (stag)"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal): a stag and a doe ($1.00). The Quaternius stag is the blocky one.",
+   "status": "ready",
+   "recommend": "Free CC0 for now (owner 2026-11-30): Quaternius stag + doe, smoothed and painted here, on the four-leg gait. A fal model can replace it later.",
    "variations": [
     "red deer stag (big antlers)",
     "doe (no antlers)",
@@ -1159,7 +1161,7 @@
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "Have it (fal bristleback). Piglets: the same model at 45% size, lighter tint.",
+   "recommend": "Have it (fal bristleback). Piglets: the same model at 45% size, lighter tint. Kept as the fal model: these are the monsters (owner 2026-11-30: fal for more detailed monsters).",
    "variations": [
     "adult",
     "old tusker (tinted dark)",
@@ -1199,7 +1201,7 @@
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "Have it (fal dire wolf). Grey / white / black are tints.",
+   "recommend": "Have it (fal dire wolf). Grey / white / black are tints. Kept as the fal model: these are the monsters (owner 2026-11-30: fal for more detailed monsters).",
    "variations": [
     "grey",
     "white (snow)",
@@ -1234,10 +1236,13 @@
    "move": "solo",
    "perHa": 0.05,
    "source": {
-    "kind": "needs-paid"
+    "kind": "quaternius",
+    "model": "assets/quaternius/animals/fox.glb",
+    "licence": "CC0 1.0 (Quaternius)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50; arctic, fennec and the fantasy frost fox are then free tints / scales of it.",
+   "status": "ready",
+   "recommend": "Free CC0 for now: Quaternius fox, smoothed and painted here (arctic / fennec / frost fox = tints).",
    "variations": [
     "red",
     "arctic (white)",
@@ -1275,7 +1280,7 @@
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "Have it (fal brown bear). Black and polar bears are tints.",
+   "recommend": "Have it (fal brown bear). Black and polar bears are tints. Kept as the fal model: these are the monsters (owner 2026-11-30: fal for more detailed monsters).",
    "variations": [
     "brown",
     "black",
@@ -1378,12 +1383,13 @@
    "perHa": 0.04,
    "source": {
     "kind": "quaternius",
-    "model": "assets/quaternius/animals/horse.glb",
-    "licence": "CC0 1.0",
-    "also": "avatar-3d/fal/models/final/riding-horse.glb (fal, saddled — the mount)"
+    "model": "assets/quaternius/animals/wild-horse.glb",
+    "licence": "CC0 1.0 (Quaternius)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait",
+    "also": "assets/quaternius/animals/donkey.glb (donkey / pony); avatar-3d/fal/models/final/riding-horse.glb (the saddled mount, fal)"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50: the riding horse without its saddle (same drawing, saddle left out). Pony = the same at 80% size.",
+   "status": "ready",
+   "recommend": "Free CC0 for now: Quaternius horse and donkey, smoothed and painted. The saddled riding horse stays fal (a plain fal horse is ready to make: faunakit/tools/plain-variant.sh riding-horse, US$0.54).",
    "variations": [
     "bay",
     "chestnut",
@@ -1421,10 +1427,12 @@
    "source": {
     "kind": "quaternius",
     "model": "assets/quaternius/animals/sheep.glb",
-    "licence": "CC0 1.0"
+    "licence": "CC0 1.0 (Quaternius)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait",
+    "note": "older farm pack: one bone per leg (no knees)"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50 — every village shows sheep; the blocky one stands out.",
+   "status": "ready",
+   "recommend": "Free CC0 for now: Quaternius farm sheep, smoothed and painted; its legs have no knees (one bone each).",
    "variations": [
     "white",
     "black",
@@ -1500,10 +1508,11 @@
    "source": {
     "kind": "quaternius",
     "model": "assets/quaternius/animals/cow.glb",
-    "licence": "CC0 1.0"
+    "licence": "CC0 1.0 (Quaternius)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50 — farms everywhere.",
+   "status": "ready",
+   "recommend": "Free CC0 for now: Quaternius cow, smoothed and painted.",
    "variations": [
     "black and white",
     "brown",
@@ -1538,10 +1547,11 @@
    "source": {
     "kind": "quaternius",
     "model": "assets/quaternius/animals/bull.glb",
-    "licence": "CC0 1.0"
+    "licence": "CC0 1.0 (Quaternius)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50 — the Field Bull foe; ox for carts is the same model.",
+   "status": "ready",
+   "recommend": "Free CC0 for now: Quaternius bull, smoothed and painted.",
    "variations": [
     "black",
     "brown",
@@ -1572,10 +1582,14 @@
    "move": "herd",
    "perHa": 0.06,
    "source": {
-    "kind": "needs-paid"
+    "kind": "quaternius",
+    "model": "assets/quaternius/animals/pig.glb",
+    "licence": "CC0 1.0 (Quaternius)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait",
+    "note": "older farm pack: one bone per leg (no knees)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50.",
+   "status": "ready",
+   "recommend": "Free CC0 for now: Quaternius farm pig, smoothed and painted; one bone per leg.",
    "variations": [
     "pink",
     "spotted",
@@ -1612,7 +1626,7 @@
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "Have it (fal). A lion / leopard for the savanna are tints and scales.",
+   "recommend": "Have it (fal). A lion / leopard for the savanna are tints and scales. Kept as the fal model: these are the monsters (owner 2026-11-30: fal for more detailed monsters).",
    "variations": [
     "tawny",
     "grey",
@@ -1814,10 +1828,11 @@
    "source": {
     "kind": "fal",
     "model": "avatar-3d/fal/models/final/camel.glb",
-    "licence": "ours (paid, fal.ai Tripo P1, 2026-11-30)"
+    "licence": "ours (paid, fal.ai Tripo P1, 2026-11-30)",
+    "also": "avatar-3d/fal/models/final/camel-plain.glb (plain, for scenery)"
    },
    "status": "ready",
-   "recommend": "Have it (fal camel, bought for the camel test, US$0.50; walks on the Fauna Kit gait, paces like a real camel). Our procedural camel and a CC0 one are on the Camel test view for comparison.",
+   "recommend": "Have it (fal camel, saddled US$0.50, and a plain one for scenery US$0.54 — the same drawing with the saddle edited out, so they swap). Our procedural camel and a CC0 one are on the Camel test view.",
    "variations": [
     "one hump",
     "two humps (needs a second model)"
@@ -1956,7 +1971,7 @@
     "note": "the dire wolf tinted near-black with violet eyes"
    },
    "status": "ready",
-   "recommend": "Free now: the fal wolf, tinted dark with glowing eyes. Its own model (smoky mane, thin legs) is in the proposal as optional ($0.50).",
+   "recommend": "Free now: the fal wolf, tinted dark with glowing eyes. Its own model (smoky mane, thin legs) is in the proposal as optional ($0.50). Kept as the fal model: these are the monsters (owner 2026-11-30: fal for more detailed monsters).",
    "variations": [
     "black",
     "violet",
@@ -2903,10 +2918,18 @@
    "cost": 0,
    "what": "One untextured, unrigged camel shape (727 faces)",
    "verdict": "Downloaded for the camel test; rigged and painted here. A good outline but no face, hair or picture: below both the fal and our procedural camel."
+  },
+  {
+   "id": "quaternius-ultimate",
+   "name": "Quaternius Ultimate Animated Animals + farm animals (Poly Pizza, downloaded 2026-11-30 into assets/quaternius/animals)",
+   "licence": "CC0 1.0",
+   "cost": 0,
+   "what": "fox, doe, wild horse, donkey, alpaca, pig (+ the stag, cow, bull, sheep already there)",
+   "verdict": "Used for the scenery animals for now (owner: CC0 for now) — smoothed, painted and walked by the kit so they don't read as blocky. Sheep and pig are from the older farm pack (one bone per leg)."
   }
  ],
  "proposal": {
-  "_about": "Costs from avatar-3d/fal/data/spend.json: Tripo P1 image-to-3D = US$0.50 per model (51 jobs, 25.50 in all). The four-leg rig (tools/blender/quad_rig.py) and the animation (js/beast.js) are ours and free; the drawing (Codex) is free. +30% = the margin the model catalogue uses for a model that comes back wrong (owner rule: no redos without asking). The fal account had about US$1.30 left after round 3 (rounds: 50 added, 48.70 spent) — top it up first.",
+  "_about": "Costs from avatar-3d/fal/data/spend.json: Tripo P1 image-to-3D = US$0.50 per model (51 jobs, 25.50 in all). The four-leg rig (tools/blender/quad_rig.py) and the animation (js/beast.js) are ours and free; the drawing (Codex) is free. +30% = the margin the model catalogue uses for a model that comes back wrong (owner rule: no redos without asking). The fal account had about US$1.30 left after round 3 (rounds: 50 added, 48.70 spent) — top it up first. 2026-11-30: the owner chose free CC0 models for the scenery animals for now (fox, deer, horse, sheep, cow, bull, pig are now Quaternius CC0); fal is kept for monsters — this list is for later.",
   "price": 0.5,
   "retry": 0.3,
   "rows": [

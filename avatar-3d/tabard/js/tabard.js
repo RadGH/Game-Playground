@@ -178,7 +178,35 @@ const HOLD_CLIPS = /^(Idle_Loop|Walk_Loop|Jog_Fwd_Loop|Sprint_Loop|Idle_Talking_
 // Legs a tabard flap keeps clear of: [from bone, to bone, radius there, radius at the end]
 const FLAP_LEGS = [['thigh_l', 'calf_l', 0.085, 0.06], ['calf_l', 'foot_l', 0.055, 0.04], ['thigh_r', 'calf_r', 0.085, 0.06], ['calf_r', 'foot_r', 0.055, 0.04]];
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null } = {}) {
+// ---- memory (owner 2026-11-30: the crowd test ran 24 characters at 60 fps on an iPhone 16 Pro, but 48 crashed the tab —
+// "Can't open this page", iOS's out-of-memory kill). Each character used to keep two 1024² drawing canvases alive (body
+// paint + face, 4 MB each, and iOS caps ALL canvas memory near 384 MB) plus a 4 MB skin-tinted face copy, on top of
+// two 1024² textures on the graphics card. Now, once a paint is finished, its picture is handed to the texture as an
+// ImageBitmap and the canvas is shrunk to 1×1 (a repaint wakes it), and on phones the textures go up at 512² (a quarter
+// of the graphics memory — no visible loss at phone size). createTabard({ texSize: 1024 }) forces full size;
+// { keepCanvas: true } keeps the live canvas (the dressing room shows it).
+const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 820;
+const wake = (cv, size) => { if (cv.width !== size) { cv.width = cv.height = size; } };
+/** Hand a finished canvas to its texture as a (possibly smaller) ImageBitmap, then free the canvas. */
+async function settle(cv, tex, size, isCurrent) {
+  let src = cv;
+  if (size < cv.width) {
+    src = document.createElement('canvas'); src.width = src.height = size;
+    const g = src.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, size, size);
+  }
+  let img = src;
+  if (typeof createImageBitmap === 'function') {
+    try { img = await createImageBitmap(src, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { img = src; }
+  }
+  if (!isCurrent()) { if (img !== src) img.close?.(); return; }
+  const old = tex.image;
+  tex.image = img; tex.needsUpdate = true;
+  if (old && old !== cv && old !== img && old !== src) { old.close?.(); if (old.width && !old.close) old.width = old.height = 1; }
+  if (img !== src && src !== cv) src.width = src.height = 1;
+  cv.width = cv.height = 1;                                   // the drawing surface is not needed until the next paint
+}
+
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false } = {}) {
   const D = await loadTabardData();
   const [g, A] = await Promise.all([glb(`models/${body}.glb`), anims()]);
   const root = SkeletonUtils.clone(g.scene);
@@ -186,6 +214,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
 
   // ---- paint layer: one canvas texture for the body and every swap-in piece
   const S = D.regions.size;
+  const OUT = texSize === 'auto' ? (PHONE ? Math.min(512, S) : S) : Math.min(S, texSize);   // the size the textures go up at
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = S;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });   // the skin recolour reads it back: keep it in memory
   const tex = new THREE.CanvasTexture(canvas);
@@ -254,13 +283,18 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     const pics = {};
     await Promise.all([...wantedPaint].map(async p => { pics[p] = await image(`models/${body}/${p}.webp`); }));
     if (v !== version) return;                       // a newer equip arrived while pictures loaded
+    wake(canvas, S);                                 // (freed after the last paint: settle)
     const want = (curLook || null)?.skin?.color;
     const pkey = `${body}|${S}|${want || ''}|${Object.entries(worn).filter(([, id]) => D.items.items[id]?.paint).map(([sl, id]) => sl + ':' + id).sort().join(',')}`;
     const on = new Set(), off = new Set();
     for (const id of Object.values(worn)) { const it = D.items.items[id]; if (it) { (it.geosets || []).forEach(x => on.add(x)); (it.hides || []).forEach(x => off.add(x)); } }
-    const done = () => { tex.needsUpdate = true; for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule(); };
+    const done = () => {
+      if (keepCanvas) { if (tex.image !== canvas) tex.image = canvas; tex.needsUpdate = true; }
+      for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule();
+      return keepCanvas ? null : settle(canvas, tex, OUT, () => v === version);   // (createTabard resolves once settled)
+    };
     const hit = paintCache.get(pkey);
-    if (hit) { ctx.putImageData(hit, 0, 0); done(); return; }
+    if (hit) { ctx.putImageData(hit, 0, 0); return done(); }
     ctx.globalCompositeOperation = 'copy'; ctx.drawImage(pics.skin, 0, 0, S, S);
     ctx.globalCompositeOperation = 'source-over';
     for (const [slot, id] of Object.entries(worn)) {
@@ -277,7 +311,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       if (paintCache.size >= PAINT_MAX) paintCache.delete(paintCache.keys().next().value);
       paintCache.set(pkey, im);
     }
-    done();
+    return done();
   }
 
   async function attach(slot, id) {
@@ -499,9 +533,19 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   const ctxLayer = { THREE, D, body, bones, root, group, bodyMesh, faceMesh, faceCanvas, faceTex, geosets, at };
   const [faceMod, hairMod] = await Promise.all([import('./face.js'), import('./hair.js')]);
   [layers.face, layers.hair] = await Promise.all([faceMod.createFace(ctxLayer), hairMod.createHair(ctxLayer)]);
+  let faceVersion = 0;
+  async function setFace(L) {
+    if (!layers.face) return;
+    const fv = ++faceVersion;
+    wake(faceCanvas, 1024);                          // face.js repaints the whole face from its shared clean picture
+    await layers.face.set(L);
+    if (fv !== faceVersion) return;
+    if (keepCanvas || !faceMesh) faceTex.needsUpdate = true;
+    else await settle(faceCanvas, faceTex, OUT, () => fv === faceVersion);
+  }
   async function applyLook() {
     const L = curLook || faceMod.defaultLook(body);
-    await Promise.all([paint(), layers.face?.set(L), layers.hair?.set(hairLook())]);
+    await Promise.all([paint(), setFace(L), layers.hair?.set(hairLook())]);
   }
 
   for (const id of items) { const it = D.items.items[id]; if (it) worn[it.slot] = id; }

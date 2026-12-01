@@ -153,3 +153,19 @@ Check renders: `tb_regions_look.py <body>` (boxes coloured on the body), `tb_loo
 
 Quaternius Universal Base Characters (Standard) and Universal Animation Library: CC0. Codex pictures: generated for
 this project. Blender runs only at build time.
+
+## Memory on phones (2026-11-30)
+
+Owner: *"Tabard crowd test on iphone 16 pro 24 characters = 60fps, 48 characters = crash … is this something we can fix
+or optimize"* — the tab showed "Can't open this page", which is iOS killing it for memory. Each character kept two
+1024² drawing canvases (body paint + face: 4 MB each, and iOS caps ALL canvas memory near 384 MB — 48 × 2 × 4 MB is that
+limit) plus a 4 MB skin-tinted face copy, on top of two 1024² textures on the graphics card.
+
+Now (`js/tabard.js settle`): when a paint finishes, the picture goes to the texture as an ImageBitmap and the canvas is
+shrunk to 1×1 (the next paint wakes it); `js/face.js` drops its tinted copy after each `set`; on phones (coarse pointer,
+short side < 820 px) the body and face textures go up at **512²** — a quarter of the graphics memory, no visible loss at
+phone size. `createTabard({ texSize: 1024 })` forces full size; `{ keepCanvas: true }` keeps the live canvas (the
+dressing room's atlas preview). Checked: crowd of 48 in a phone-sized browser, all textured, every canvas freed, no
+errors. Not yet: sharing one texture between villagers dressed alike (towns repeat outfits — the next saving).
+Known old test mismatch (not this change): tabard.spec.js "hair … a hat tucks it" expects the kettle helm to tuck hair
+`under`; the Oathwild gear round (9a4b160b) made it `hide`.

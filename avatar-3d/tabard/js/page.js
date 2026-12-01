@@ -55,7 +55,7 @@ const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairCol
 async function showDress() {
   clearStage(); loading(true);
   const set = D.items.sets[dress.set];
-  const a = await createTabard({ body: dress.body, items: set ? set.items : [], clip: dress.clip, calm: dress.calm / 100 });
+  const a = await createTabard({ body: dress.body, items: set ? set.items : [], clip: dress.clip, calm: dress.calm / 100, keepCanvas: true });   // the atlas preview shows its live canvas
   if (dress.hair) await a.setLook({ ...(a.look || defaultLook(a.body)), hair: dress.hair });
   view.scene.add(a.group); T.actors = [a]; dress.actor = a;
   view.controls.target.set(0, 1.0, 0); view.camera.position.set(0.9, 1.5, 3.6); view.controls.update();

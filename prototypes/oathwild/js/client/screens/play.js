@@ -196,6 +196,11 @@ export async function show(app, { enter = null } = {}) {
     // the spot instead of falling (owner report #163, 2026-11-27)
     for (const e of m.ev || []) if (e.t === 'death') dying.add(e.who);
     for (const id of m.gone || []) { if (!S.units.has(id)) continue; S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
+    // #196 (a killed sheep's frame stayed up reading 8 hp): every snapshot lists EVERY unit in view, so one missing from
+    // it has left — even if a 'gone' was lost to an error earlier in some message; and a death clears my target at once
+    const listed = new Set(m.u.map(r => r[0]));
+    for (const id of [...S.units.keys()]) if (!listed.has(id) && id !== S.meId) { S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
+    for (const e of m.ev || []) if (e.t === 'death') { const u = S.units.get(e.who); if (u) u.hp = 0; if (S.target === e.who) S.target = null; }
     if (m.au) { for (const [id, list] of Object.entries(m.au)) if (id !== 'b') S.auras.set(id, list); S.barrier = m.au.b || 0; }
     if (m.cd) S.cooldowns = m.cd;
     if (m.pt) S.potion = { left: m.pt[0], ready: m.pt[1], max: m.pt[2], at: performance.now() };   // D9: my healing draught

@@ -37,6 +37,7 @@ import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
 import { fmt } from '../../../../../shared/format.js';
 import { usePlace, placeOf } from '../place.js';
+import { revivable } from '../play/revive.js';
 
 const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel', locked: 'locked' };
 const AIMED = new Set(['ground', 'cone', 'line']);
@@ -522,7 +523,8 @@ export async function show(app, { enter = null } = {}) {
     const R = app.tuning?.interactMetres || LOOT_R;
     const add = (o, x, z) => { const d = Math.hypot(x - me.x, z - me.z); if (d <= maxD) out.push({ ...o, x, z, d, y: heightAt(x, z) }); };
     const D = app.rules.data.combat.death;
-    for (const u of S.units.values()) if (u.info.k === 'player' && u.downed && u.id !== S.meId) add({ kind: 'revive', id: u.id, name: u.info.n, r: D.reviveRange + 0.5, bias: -99, h: 0.6, text: `Hold to bring ${u.info.n} back`, progress: S.revive?.id === u.id ? S.revive.held / D.reviveSeconds : null }, u.x, u.z);
+    const mySide = S.units.get(S.meId)?.info.side || 'heroes';   // report #227: never a beaten champion (play/revive.js)
+    for (const u of S.units.values()) if (revivable(u, { meId: S.meId, side: mySide })) add({ kind: 'revive', id: u.id, name: u.info.n, r: D.reviveRange + 0.5, bias: -99, h: 0.6, text: `Hold to bring ${u.info.n} back`, progress: S.revive?.id === u.id ? S.revive.held / D.reviveSeconds : null }, u.x, u.z);
     for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, rarity: b.best, text: `Search ${b.name || 'the remains'}` }, b.x, b.z);
     for (const o of app.arenaUi?.spots() || []) add(o, o.x, o.z);       // the arena's bracket board (js/client/arena-ui.js)
     for (const n of S.npcs) add({ kind: 'talk', id: n.id, name: n.name, r: NPC_R, bias: 0, h: 1.85, text: `Talk to ${npcCall(book.npcs[n.id] || n)}` }, n.x, n.z);

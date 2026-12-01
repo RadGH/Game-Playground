@@ -85,3 +85,6 @@ body.in-arena .hud-tracker { display: none; }
 .ar-gold { color: var(--gold); }
 .ar-gold .ow-wcell-why { color: var(--ink-dim); }   /* "Take gold" is an action, not a warning (.ow-wcell-why is red elsewhere) */
 .scr-worlds-card.is-arena .scr-worlds-icon { color: var(--gold); }
+/* a champion's pick-one offer (report #230): a gold-edged row of its own, apart from the items you take whole */
+.ar-choice { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(232, 190, 92, .45); background: rgba(232, 190, 92, .07); }
+.ar-choice .ar-note { margin: 0 0 8px; color: var(--ink-dim); font-size: 14px; }

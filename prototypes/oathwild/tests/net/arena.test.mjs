@@ -393,3 +393,88 @@ test('between matches in the court: the smith stocks round MY level, repairs; th
   await a.send({ t: 'act', a: 'choose', npc: 'arena_master', option: 'service:arena' });
   assert.equal(a.last('win').kind, 'arena', 'the Arena Master opens the board');
 });
+
+/** Win a champion bout fast (dev build: devArena downs the champion) and walk back to the court. */
+async function quickChampion(env, a, id) {
+  const R = roomOf(env, a);
+  await a.send({ t: 'act', a: 'arena-start', champion: id });
+  assert.ok(R.arena.match, `the bout with ${id} began (${JSON.stringify(a.last('err'))})`);
+  for (let i = 0; i < 200 && R.arena.match && R.arena.match.state !== 'won'; i++) { if (R.arena.match.champUnit) await a.send({ t: 'devArena' }); env.run(0.5); }
+  assert.equal(R.arena.match?.state, 'won', 'the bout was won');
+  return R;
+}
+
+test('report #229: beat the 2nd champion → the ladder says Beaten, the 3rd opens after its bracket; the record saves; a line says what is next', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await arenaPlayer(env, 'Gil');
+  const u = meOf(env, a);
+  u.char.arena.clears.b1 = 1; u.char.arena.clears.b2 = 1;
+  await quickChampion(env, a, 'garran');
+  env.run(8);
+  await quickChampion(env, a, 'marra');
+  assert.ok(a.all('say').some(m => /Next on the ladder: Tobiah/.test(m.text)), `a line names the next rank (${a.all('say').map(m => m.text).slice(-4)})`);
+  env.run(8);
+  await a.send({ t: 'act', a: 'arena-ladder' });
+  let w = a.last('win');
+  const by = id => w.champions.find(c => c.id === id);
+  assert.ok(by('garran').beaten && by('marra').beaten, 'Garran and Marra show Beaten');
+  assert.ok(!by('marra').open || by('marra').beaten, 'Marra is not "Ready" any more');
+  assert.equal(w.rank, 2);
+  assert.ok(!by('tobiah').open && /Silver|b3|bracket/i.test(by('tobiah').why), `Tobiah waits for his bracket: ${by('tobiah').why}`);
+  u.char.arena.clears.b3 = 1;
+  await a.send({ t: 'act', a: 'arena-ladder' });
+  w = a.last('win');
+  assert.ok(by('tobiah').open, 'with Silver won, Tobiah (rank 8) is ready');
+  // saved on the hero
+  a.close();
+  env.tick(200000); env.run(1); env.tick(200000); env.run(1);
+  const saved = env.store.loadPlayer('dev:dev-gil-00000001').chars.find(c => c.id === a.charId);
+  assert.deepEqual(saved.arena.beaten, ['garran', 'marra']);
+});
+
+test('report #230: a champion\'s first win offers a pick of four (the unique + weapons of other kinds); Take keeps one, the rest go back; Take all never takes the offer', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await arenaPlayer(env, 'Hal', { cls: 'mage' });
+  const u = meOf(env, a);
+  u.char.arena.clears.b1 = 1;
+  await quickChampion(env, a, 'garran');
+  env.run(8);
+  let w = await handIn(env, a);
+  const C = env.rules.data.arena.rewards.championChoice;
+  const offer = w.items.filter(i => i.choice);
+  assert.equal(offer.length, C.options, `${C.options} to pick from`);
+  assert.equal(offer[0].name, "Garran's Knuckle Shield");
+  assert.equal(new Set(offer.map(i => i.baseKey)).size, offer.length, 'all different');
+  assert.ok(w.wins[0].choice, 'the win says it is a pick');
+  const bag0 = a.last('me').char.bag.length, gold0 = a.last('me').char.gold;
+  await a.send({ t: 'act', a: 'arena-all' });
+  env.run(0.1);
+  assert.equal(a.last('me').char.bag.length, bag0, 'Take all took none of the offer …');
+  assert.ok(a.last('me').char.gold > gold0, '… only the gold');
+  w = a.last('win');
+  assert.equal(w.items.length, C.options, 'the offer still waits');
+  const pick = w.items.find(i => i.baseKey !== 'shield');
+  await a.send({ t: 'act', a: 'arena-take', box: pick.box, item: pick.id });
+  env.run(0.1);
+  const me = a.last('me').char;
+  assert.equal(me.bag.length, bag0 + 1, 'one item in the bag');
+  assert.ok(me.bag.some(i => i.id === pick.id), 'the one I picked');
+  assert.equal(a.last('win').items.length, 0, 'the others went back');
+  assert.equal(a.last('arena').view.rewards.length, 0, 'nothing more to hand in');
+});
+
+test('report #227: a beaten champion lying on the sand is never offered for Revive; a fallen friend is', async () => {
+  const { revivable } = await import('../../js/client/play/revive.js');
+  const env = await setup({ build: 'dev' });
+  const a = await arenaPlayer(env, 'Ivo');
+  meOf(env, a).char.arena.clears.b1 = 1;
+  const R = await quickChampion(env, a, 'garran');
+  const champ = [...R.world.units.values()].find(x => x.champion === 'garran');
+  assert.ok(champ?.downed, 'Garran lies downed after the bout');
+  const info = a.all('s').flatMap(x => x.add || []).filter(i => i.id === champ.id).at(-1);
+  assert.ok(info && info.k === 'player' && info.champ === 'garran' && info.side === 'monsters', 'the client is told he is a champion on the other side');
+  const me = meOf(env, a);
+  assert.equal(revivable({ id: champ.id, downed: true, info }, { meId: me.id, side: 'heroes' }), false, 'no Revive for the champion');
+  assert.equal(revivable({ id: 'p2', downed: true, info: { k: 'player', side: 'heroes' } }, { meId: me.id, side: 'heroes' }), true, 'Revive for a fallen friend');
+  assert.equal(revivable({ id: me.id, downed: true, info: { k: 'player', side: 'heroes' } }, { meId: me.id, side: 'heroes' }), false, 'not yourself');
+});

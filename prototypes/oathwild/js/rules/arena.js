@@ -10,6 +10,7 @@
 //   arenaScale(rules, rank, heroes)    → { hp, dmg }   the ONE place arena monsters are sized for the party (rule 33)
 //   rewardShare(rules, b, { first, heroLevel, seed }) → { gold, items }   one hero's reward (individual loot)
 //   makeUnique(rules, id, { rng })     → a named unique item (data-driven stats) · uniqueIds(rules)
+//   championChoices(rules, id, char, { seed }) → the 3-4 items a first champion win offers (take ONE; report #230)
 //   champions(rules) · championOf(rules, id) · championChar(rules, id) · championScale(rules, champ, heroes)
 //   arenaRecord(char)                  → char.arena, filled in (rank, clears, firsts, beaten, titles, title)
 //   challengeRefusal(rules, char, id)  → why a hero may not fight that champion yet, or null
@@ -19,7 +20,8 @@ import { makeRng, hashStr, rollAffixValue } from './farhold.js';
 import { rollItem } from './loot.js';
 import { affixTemplate } from './inventory.js';
 import { buildCharacter } from './hero-ai.js';
-import { canWear } from './proficiency.js';
+import { canWear, itemNeeds, profSources } from './proficiency.js';
+import { rollOwnAffixes } from './item-affixes.js';
 import { fillBar } from './hero-ai.js';
 
 const A = rules => rules.data.arena;
@@ -159,6 +161,58 @@ export function makeUnique(rules, id, { rng = makeRng(hashStr(id)) } = {}) {
   it.uniqueId = id;
   it.lore = def.lore;
   return it;
+}
+
+/** True when the hero is trained for this item (proficiency only — level and attributes grow; report #230's pick). */
+export function trainedFor(rules, char, item) {
+  const need = itemNeeds(rules, item);
+  return !need?.prof || !!profSources(rules, char)[need.prof];
+}
+
+/**
+ * What a first win over champion `id` offers `char` (owner report #230: a choice, not always the champion's bow): the
+ * champion's unique plus Legendary weapons of other families (data/arena.json rewards.championChoice) — first ones the
+ * hero is trained for, then others for variety — at the champion's level or up to `levelsAbove` higher for a hero
+ * above it. The same hero and champion always get the same offer (seeded). Every item carries `choice: true`.
+ */
+export function championChoices(rules, id, char, { seed = 1 } = {}) {
+  const c = championOf(rules, id);
+  if (!c) return [];
+  const C = A(rules).rewards.championChoice;
+  const rng = makeRng((seed ^ hashStr(`choice:${id}`)) >>> 0);
+  const out = [];
+  const u = makeUnique(rules, c.unique);
+  if (u) out.push(u);
+  const famOf = base => C.families.findIndex(f => f.includes(base));
+  const used = new Set([famOf(u?.baseKey)]);
+  const bases = rules.data.items.weaponBases;
+  const lv = Math.max(c.level, Math.min((char?.level || 1), c.level + (C.levelsAbove || 0)));
+  const roll = base => {
+    const it = rules.rpg.loot.generate(base, C.rarity || 'legendary', C.quality || 'high', { rng, ilvl: lv, level: lv });
+    if (!it) return null;
+    rollOwnAffixes(rules, it, C.rarity || 'legendary', rng);
+    it.id = `i${Math.floor(rng() * 1e9).toString(36)}`;
+    return it;
+  };
+  // shuffle the families (seeded), then sort the ones this hero is trained for first
+  const fams = C.families.map((f, i) => ({ i, f: f.filter(b => bases[b]), k: rng() })).filter(x => x.f.length && !used.has(x.i)).sort((a, b) => a.k - b.k);
+  const pick = f => f[Math.floor(rng() * f.length)];
+  const probe = fams.map(x => ({ ...x, base: pick(x.f) }));
+  const trained = probe.filter(x => char && trainedFor(rules, char, { type: 'weapon', subtype: bases[x.base].subtype || x.base, baseKey: x.base, ...probeItem(rules, x.base) }));
+  const order = [...trained.slice(0, C.usable), ...probe.filter(x => !trained.slice(0, C.usable).includes(x))];
+  for (const x of order) {
+    if (out.length >= C.options) break;
+    const it = roll(x.base);
+    if (it) out.push(it);
+  }
+  for (const it of out) { it.choice = true; it.from = `Champion: ${c.name}`; }
+  return out;
+}
+// a cheap look at a base (its subtype) without rolling a whole item
+const probeCache = new Map();
+function probeItem(rules, base) {
+  if (!probeCache.has(base)) { const it = rules.rpg.loot.generate(base, 'normal', 'normal', { rng: makeRng(1), ilvl: 1, level: 1 }); probeCache.set(base, it ? { subtype: it.subtype, type: it.type } : {}); }
+  return probeCache.get(base);
 }
 
 // ---------------------------------------------------------------- champions

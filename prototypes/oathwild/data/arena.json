@@ -50,7 +50,12 @@
     "items": 3, "firstItems": 1,
     "rarityBoost": 1.6, "boostPerBracket": 0.35, "firstMinRarity": "magic",
     "kinds": { "weapon": 3, "armour": 3, "jewellery": 1.5, "magic": 1 },
-    "championGold": 80, "championGoldPerLevel": 30
+    "championGold": 80, "championGoldPerLevel": 30,
+    "championChoice": {
+      "_doc": "A champion's first win (owner report #230, 2026-12-01: 'too specific to one build … give 3-4 options to pick from so not always a bow, could take a staff or scepter … all weapon options … spanning several levels'): the reward window offers `options` items and the hero takes ONE (the rest go back). The champion's own unique is one of them; the others are Legendary weapons of different families — first `usable` families the hero is trained for, then any other — rolled at the champion's level or up to `levelsAbove` levels higher when the hero is that far above (gear they can use now). Families: a list of interchangeable bases; one base is drawn per family. js/rules/arena.js championChoices.",
+      "options": 4, "usable": 2, "levelsAbove": 2, "rarity": "legendary", "quality": "high",
+      "families": [["longsword", "sword", "rapier"], ["staff", "quarterstaff"], ["scepter"], ["bow", "shortbow", "crossbow"], ["iron_mace", "hammer", "warhammer"], ["dagger"], ["wand"], ["spear", "halberd"], ["battleaxe", "axe2h", "sword2h"], ["orb", "tome"]]
+    }
   },
   "champions": {
     "_doc": "The ladder (owner answer 2: made-up champions only; ten ranks to a Grand Champion). Each champion is BUILT LIKE A PLAYER (js/rules/hero-ai.js buildCharacter: the class plan, points, talents, gear of its level and `gear` rarity, and its own unique equipped) and FIGHTS like one (hero-ai.js championInput: its bar, rolls out of hero bolts and ground zones at `dodge`, a red mark for `tell` seconds before any ability with a cooldown of `specialCooldown` s or more). `needs`: the bracket that must be cleared first (and the rank before beaten). `hp` / `dmg`: the champion against ONE hero; `party` adds per extra hero. `title`: what a hero who beats them is called (shown with their name). `unique`: their signature item (uniques below).",

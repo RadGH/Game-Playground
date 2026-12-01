@@ -170,3 +170,33 @@ test('balance pin (data/arena.json _goal, short): Novice alone is won by most he
   const bout = run('champion', { champion: 'garran' }, [buildCharacter(rules, PLANS.warrior.slice(0, 2), { seed: 300, gearLevel: 2, gearRarity: 'normal' })], 0.5, 2000, 300);
   assert.ok(bout.won && bout.t - D.match.gather > 12, `Garran is beaten after a real fight (${Math.round(bout.t - D.match.gather)} s)`);
 });
+
+test('report #230: a champion win offers a pick of 4 — the unique plus Legendary weapons of other kinds, the hero\'s trainings first, at the champion\'s level or a little above', () => {
+  const C = D.rewards.championChoice;
+  const W = rules.data.items.weaponBases;
+  for (const fam of C.families) for (const b of fam) assert.ok(W[b], `family base ${b} is a weapon base`);
+  const famOf = it => C.families.findIndex(f => f.includes(it.baseKey));
+  for (const cls of ['mage', 'warrior', 'ranger', 'cleric', 'rogue']) {
+    const hero = buildCharacter(rules, [cls, cls, cls], { seed: 3, gearLevel: 3, gearRarity: 'magic' });
+    const offer = AR.championChoices(rules, 'marra', hero, { seed: 11 });
+    assert.equal(offer.length, C.options, `${cls}: ${C.options} options`);
+    assert.equal(offer[0].name, "Quill's Longbow", 'the champion\'s own unique is one of them');
+    assert.ok(offer.every(it => it.choice), 'every option is marked a choice');
+    const fams = offer.map(famOf);
+    assert.equal(new Set(fams).size, offer.length, `${cls}: all different kinds (${offer.map(i => i.baseKey)})`);
+    assert.ok(offer.slice(1).every(it => it.rarity === 'legendary' && it.type === 'weapon'), 'the others are Legendary weapons');
+    const usable = offer.filter(it => AR.trainedFor(rules, hero, it)).length;
+    assert.ok(usable >= 2, `${cls}: at least two the hero is trained for (${usable})`);
+    assert.deepEqual(AR.championChoices(rules, 'marra', hero, { seed: 11 }).map(i => i.id), offer.map(i => i.id), 'the same offer every time');
+  }
+  // a mage is never stuck with only a bow
+  const mage = buildCharacter(rules, ['mage', 'mage', 'mage'], { seed: 3, gearLevel: 3, gearRarity: 'magic' });
+  for (let seed = 1; seed <= 5; seed++) assert.ok(AR.championChoices(rules, 'marra', mage, { seed }).some(it => it.baseKey !== 'longbow' && AR.trainedFor(rules, mage, it)), 'a mage gets a weapon they are trained for besides the bow');
+  // levels: the champion's, or up to levelsAbove higher for a hero above it
+  const high = buildCharacter(rules, ['warrior', 'warrior', 'warrior', 'warrior', 'warrior', 'warrior', 'warrior'], { seed: 3, gearLevel: 7, gearRarity: 'magic' });
+  const lv = AR.championChoices(rules, 'garran', high, { seed: 2 }).slice(1).map(i => i.ilvl);
+  assert.ok(lv.every(v => v === 2 + C.levelsAbove), `a level-7 hero beating level-2 Garran gets level-${2 + C.levelsAbove} weapons (${lv})`);
+  // a hero at or under the champion's level: the champion's level
+  const low = buildCharacter(rules, ['mage'], { seed: 3, gearLevel: 1, gearRarity: 'magic' });
+  assert.ok(AR.championChoices(rules, 'garran', low, { seed: 2 }).slice(1).every(i => i.ilvl === 2), `level-${low.level} hero: level-2 weapons`);
+});

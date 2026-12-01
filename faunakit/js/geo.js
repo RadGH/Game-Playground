@@ -45,7 +45,7 @@ export class MeshData {
   quad(a, b, c, d) { this.idx.push(a, b, c, a, c, d); }
 
   /** Smooth normals (from the faces, per primitive — primitives don't share points) + the baked painted shading. */
-  finish({ shadeTop = 1.1, shadeBottom = 0.66, crease = 0.18 } = {}) {
+  finish({ shadeTop = 1.1, shadeBottom = 0.66, crease = 0.18, weld = false } = {}) {
     const n = new Float32Array(this.pos.length), P = this.pos, I = this.idx;
     for (let i = 0; i < I.length; i += 3) {
       const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3;
@@ -53,6 +53,24 @@ export class MeshData {
       const vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       for (const k of [a, b, c]) { n[k] += nx; n[k + 1] += ny; n[k + 2] += nz; }
+    }
+    // weld: points at exactly the same place whose normals roughly agree share one smooth normal (a loft's seam, two
+    // lofts that share a ring — the birds' body and neck), so no shading line shows where the pieces meet
+    if (weld) {
+      const groups = new Map();
+      for (let v = 0; v < this.count; v++) {
+        const k = `${P[v * 3].toFixed(6)},${P[v * 3 + 1].toFixed(6)},${P[v * 3 + 2].toFixed(6)}`;
+        const g = groups.get(k); if (g) g.push(v); else groups.set(k, [v]);
+      }
+      for (const g of groups.values()) {
+        if (g.length < 2) continue;
+        const a = g[0] * 3, la = Math.hypot(n[a], n[a + 1], n[a + 2]) || 1;
+        const same = g.filter(v => { const b = v * 3, lb = Math.hypot(n[b], n[b + 1], n[b + 2]) || 1; return (n[a] * n[b] + n[a + 1] * n[b + 1] + n[a + 2] * n[b + 2]) / (la * lb) > 0.3; });
+        if (same.length < 2) continue;
+        let sx = 0, sy = 0, sz = 0;
+        for (const v of same) { sx += n[v * 3]; sy += n[v * 3 + 1]; sz += n[v * 3 + 2]; }
+        for (const v of same) { n[v * 3] = sx; n[v * 3 + 1] = sy; n[v * 3 + 2] = sz; }
+      }
     }
     for (let i = 0; i < n.length; i += 3) {
       const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1;

@@ -237,6 +237,9 @@ body.ow-touch .hud-bar-row > .hud-potion { display: none; }
 .hud-foe-chip.interrupt, .hud-foe-chip.spacing { color: #e8dcc0; border-color: rgba(200, 190, 160, .45); background: rgba(40, 34, 26, .85); }
 .hud-target.champion { border-color: #d98a3a; }
 
+/* report #201: elemental weakness / resistance chips (js/rules/elements.js elementLines) */
+.hud-foe-chip.weak { color: #ffe27a; border-color: rgba(255, 214, 90, .75); background: rgba(70, 50, 14, .88); }
+.hud-foe-chip.resist { color: #b9c6d6; border-color: rgba(160, 176, 196, .55); background: rgba(30, 34, 42, .88); }
 /* ---- a chapter's title card (ui/chapter-card.js; owner 2026-11-30 "one clear way forward … like nwn2") ---- */
 .ow-chap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: auto; opacity: 0; transition: opacity .9s ease; background: radial-gradient(ellipse at center, rgba(10, 8, 5, .55) 0%, rgba(10, 8, 5, .25) 45%, rgba(10, 8, 5, 0) 75%); }
 .ow-chap.ow-chap-in { opacity: 1; }

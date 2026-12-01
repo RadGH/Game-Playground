@@ -45,6 +45,7 @@ import { casterAttack, casterAfterHit, steerBolt } from './caster-attack.js';
 import { heroHitsMonster, monsterHitsHero } from './level-gap.js';
 import { kiteMoveMult, actSlowSteps } from './kite.js';
 import { castSteps, channelSteps, castMoveShare, castForgiven, pushSteps, pushCapSteps } from './casting.js';
+import { elementK } from './elements.js';
 import { specialsFor, specialInRange, snapSeconds, makeTelegraph, inTelegraph, packTelegraph } from './telegraphs.js';
 import { createStamina, dodgeCost, canSpend, spend, refill } from './stamina.js';
 import * as Foes from './foes.js';
@@ -964,6 +965,9 @@ export function hit(world, u, t, row, ctx = {}) {
     opening = true;
     if (hasPerk(rules, u.char, 'opening_cut')) mult *= 1.5;
   }
+  // report #201: a monster's elemental weakness / resistance (data/combat.json elements; never 0 — nothing is immune)
+  const ek = t.kind === 'monster' && (u.kind === 'player' || u.kind === 'pet') && !row.noDamage ? elementK(rules, t, row.element || 'physical') : 1;
+  mult *= ek;
   let res, pre = null;
   // D9: a shield bearer blocks a physical blow from its front (js/rules/foes.js shieldTakes; data/foes.json shield)
   const shieldK = t.kind === 'monster' && t.traits ? Foes.shieldTakes(rules, t, u, row.element || u.ranged?.element || 'physical') : 1;
@@ -1002,7 +1006,7 @@ export function hit(world, u, t, row, ctx = {}) {
   if (t.kind === 'player') dismount(world, t);
   if (t.casting && res.amount > 0 && isFoe(u, t)) pushBack(world, t);   // D3: a blow pushes a wind-up back
   if (u.kind === 'player') dismount(world, u);
-  emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(shieldK < 1 ? { shield: 1 } : {}), ...(ctx.vis ? { vis: ctx.vis } : {}) });
+  emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(shieldK < 1 ? { shield: 1 } : {}), ...(ek !== 1 ? { ek: round2(ek) } : {}), ...(ctx.vis ? { vis: ctx.vis } : {}) });
   // D9: a blow on a caster winding up stops its spell; an elite's ward waits for the blows to stop; a vampiric elite drinks
   if (t.kind === 'monster') { if (t.wardMax) t.wardHitAt = world.t; if (t.windup && u.side !== t.side) Foes.interruptOnHit(world, t, u, FOE_OPS); }
   if (u.affixes && u.kind === 'monster') Foes.afterFoeHit(world, u, t, res, FOE_OPS);

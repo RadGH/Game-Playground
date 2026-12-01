@@ -162,3 +162,34 @@ test('a weapon swing deals its blow on the contact moment (not when it starts), 
   assert.ok(axe.hitIn >= 0.4, `a great axe's contact ${axe.hitIn}`);
   assert.ok(dagger.hitIn < axe.hitIn, `a dagger lands sooner (${dagger.hitIn} < ${axe.hitIn})`);
 });
+
+// ---------------------------------------------------------------- elements (#201, #235)
+
+test('holy hits undead 50% harder; a water elemental resists ice and takes extra fire; nothing is ever immune', async () => {
+  const { elementK, elementLines } = await import('../../js/rules/elements.js');
+  const world = createWorld(rules, { seed: 2 });
+  const skel = spawnMonster(world, 'skeleton_warrior', 5, [0, 0]), water = spawnMonster(world, 'water_elemental', 5, [4, 0]), thug = spawnMonster(world, 'road_thug', 5, [8, 0]);
+  assert.equal(elementK(rules, skel, 'holy'), 1.5);
+  assert.equal(elementK(rules, water, 'ice'), 0.5);
+  assert.equal(elementK(rules, water, 'fire'), 1.5);
+  assert.equal(elementK(rules, thug, 'holy'), 1, 'a plain bandit: no change');
+  for (const id of Object.keys(rules.data.monsters.monsters)) for (const el of ['physical', 'fire', 'ice', 'lightning', 'holy', 'shadow', 'arcane', 'nature', 'poison']) {
+    const k = elementK(rules, { defId: id, kind: 'monster' }, el);
+    assert.ok(k >= 0.5 && k <= 2, `${id} ${el}: x${k} (never immune, never absurd)`);
+  }
+  assert.deepEqual(elementLines(rules, 'water_elemental').map(l => l.name), ['Weak to fire, lightning', 'Resists poison, ice']);
+  // dealt in the world sim: the same hero's Sunlance (holy) on a skeleton vs on a bandit of the same level, armour off
+  const ch = buildCharacter(rules, PLANS.cleric.slice(0, 5), { seed: 11, gearLevel: 5 });
+  const dealt = id => {
+    const w = createWorld(rules, { seed: 9 });
+    const u = addPlayer(w, ch, { at: [0, 0] }); u.mp = u.maxMp = 1e4;
+    const m = spawnMonster(w, id, 5, [0, 6]); m.maxHp = m.hp = 1e9; m.armor = 0; m.magicResist = 0; m.speed = 0; m.dmg = [0, 0]; m.aggroRange = 0;
+    let sum = 0, ek = null;
+    step(w, STEP, { [u.id]: { aim: AIM, cast: { spell: 'sunlance' } } });
+    for (let i = 0; i < 60; i++) for (const e of step(w, STEP, { [u.id]: { aim: AIM } })) if (e.t === 'hit' && e.from === u.id && e.spell === 'sunlance') { sum += e.amount; ek = e.ek ?? ek; }
+    return { sum, ek };
+  };
+  const a = dealt('skeleton_warrior'), b = dealt('road_thug');
+  assert.equal(a.ek, 1.5, 'the hit says it struck a weakness');
+  assert.ok(a.sum > b.sum * 1.3, `Sunlance on a skeleton ${a.sum} vs a bandit ${b.sum}`);
+});

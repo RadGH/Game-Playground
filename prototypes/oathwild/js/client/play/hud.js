@@ -13,6 +13,7 @@ import { esc } from '../ui/kit.js';
 import { tipAttrs, hideTip } from '../ui/tip.js';
 import { targetKind } from '../../rules/spells.js';
 import { foeLines } from '../../rules/foes.js';
+import { elementLines } from '../../rules/elements.js';
 import { waiting, bubble, WAIT_LABEL } from '../ui/alerts.js';
 import { uiIcon, glyph, spellIcon } from '../ui/icons.js';
 import { hintFor } from '../input/bindings.js';
@@ -406,10 +407,11 @@ export function createHud(app, play) {
         width(el.tgHp, tg.hp / Math.max(1, tg.info.mh)); set(el.tgHpT, 'textContent', `${fmtHp(tg.hp)} / ${fmtHp(tg.info.mh)}${tg.ba > 0 ? ` +${fmtHp(tg.ba)} ward` : ''}`);
         width(el.tgBarrier, (tg.ba || 0) / Math.max(1, tg.info.mh));
         // D9: an elite's affixes and a foe's traits, each a chip whose tip has its numbers (js/rules/foes.js foeLines)
-        const fk = JSON.stringify([tg.id, tg.info.ax, tg.info.tr]);
+        const fk = JSON.stringify([tg.id, tg.info.ax, tg.info.tr, tg.info.def]);
         if (el.tgFoe.dataset.k !== fk) {
           el.tgFoe.dataset.k = fk;
-          const lines = foeLines(app.rules, { ax: tg.info.ax || [], tr: tg.info.tr || [] });
+          // + report #201: what it is weak to / resists (js/rules/elements.js), same chips with the numbers in the tip
+          const lines = [...foeLines(app.rules, { ax: tg.info.ax || [], tr: tg.info.tr || [] }), ...(tg.hostile ? elementLines(app.rules, tg.info.def) : [])];
           el.tgFoe.hidden = !lines.length;
           el.tgFoe.innerHTML = lines.map(l => `<button type="button" class="hud-foe-chip ${l.id}" ${tipAttrs('text', { title: l.name, text: l.text })} aria-label="${esc(`${l.name}: ${l.text}`)}">${esc(l.name)}</button>`).join('');
           for (const n of el.tgFoe.querySelectorAll('button')) n.style.pointerEvents = 'auto';

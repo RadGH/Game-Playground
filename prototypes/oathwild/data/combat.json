@@ -185,6 +185,84 @@
   "heavyShare": 0.18,
   "heavyStagger": 0.35
  },
+ "elements": {
+  "_doc": "Owner report #201 (2026-12-01): 'Holy damage should have 50% increased damage against undead. Enemies should have similar elemental vulnerabilities (or strengths) while never being completely immune unless temporary or by buff'; #235 'Water elemental should resist ice damage and extra fire'. x on a hero's (or a companion's) blow of that element on a monster: the family row (the Farhold body's family: undead, elemental, construct, giant, beast, humanoid), then the monster's own row on top. Always held inside [min, max]: nothing is immune. js/rules/elements.js is the one reader (combat.js hit; the target frame's 'Weak to' / 'Resists' chips; a 'Weak' / 'Resisted' word over the first such hit).",
+  "min": 0.5,
+  "max": 2,
+  "byFamily": {
+   "undead": {
+    "holy": 1.5,
+    "fire": 1.25,
+    "shadow": 0.6,
+    "poison": 0.5,
+    "ice": 0.8
+   },
+   "elemental": {
+    "poison": 0.5
+   },
+   "construct": {
+    "lightning": 1.25,
+    "poison": 0.5,
+    "shadow": 0.75
+   },
+   "giant": {
+    "fire": 1.2,
+    "ice": 0.8
+   },
+   "beast": {
+    "fire": 1.2
+   }
+  },
+  "byMonster": {
+   "water_elemental": {
+    "ice": 0.5,
+    "fire": 1.5,
+    "lightning": 1.3
+   },
+   "earth_elemental": {
+    "lightning": 0.6,
+    "nature": 1.3,
+    "physical": 0.85
+   },
+   "field_scarecrow": {
+    "fire": 1.5,
+    "nature": 0.7
+   },
+   "thornling": {
+    "fire": 1.5,
+    "nature": 0.6,
+    "poison": 0.6
+   },
+   "wraith_knight": {
+    "physical": 0.8,
+    "holy": 1.6
+   },
+   "shrine_cultist": {
+    "shadow": 0.7,
+    "holy": 1.25
+   },
+   "choir_speaker": {
+    "shadow": 0.7,
+    "holy": 1.25
+   },
+   "goblin_shaman": {
+    "nature": 0.7
+   },
+   "root_caller": {
+    "nature": 0.7,
+    "fire": 1.2
+   },
+   "marsh_hag": {
+    "poison": 0.5,
+    "fire": 1.2
+   },
+   "drowned_brute": {
+    "ice": 0.7,
+    "lightning": 1.3,
+    "fire": 1
+   }
+  }
+ },
  "swingContact": {
   "_doc": "Report #215 (owner 2026-12-01: 'This axe deals damage before it hits the target, feels wrong. Can we add a delay based on attack speed?'). A melee weapon swing (js/rules/combat.js basicAttack) deals its blow `seconds` after it starts (the measured contact moment of the hero swing clips, data/swing-visuals.json `contact`), but never later than `share` of the time between that weapon's swings (after attack speed): a dagger lands in under a tenth of a second, a great axe at 0.45 s. The server sends a `swing` event with that delay; the browser starts the clip on it and plays it fast enough that the blade meets the body then.",
   "seconds": 0.45,

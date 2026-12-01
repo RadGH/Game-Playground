@@ -225,6 +225,7 @@ export async function show(app, { enter = null } = {}) {
   const keepSpot = id => { const u = S.units.get(id); if (u) goneAt.set(id, [u.x, u.y, u.z]); };
   const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y, u.z] : goneAt.get(id) || null; };
   /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
+  const elWords = new Map();   // #201: foe|element -> until when its Weak / Resisted word stays quiet
   const drawDelay = e => (clockOff == null || e.at == null || Array.isArray(e.at) ? (app.tuning?.interpDelay ?? 0.1) : Math.max(0, Math.min(0.5, e.at - (performance.now() / 1000 + clockOff - (app.tuning?.interpDelay ?? 0.1)))));
   // ---------------------------------------------------------------- monster tells (lessons rule 39: every blow can be seen and dodged)
   // A monster winding up leans back into its swing. Only a SPECIAL shows a mark on the ground (owner report #137; D5
@@ -333,6 +334,8 @@ export async function show(app, { enter = null } = {}) {
         // a shield took part of it (blocks by itself: js/rules/combat.js blockRoll): a "Blocked" word over the hero
         if (p && e.blocked > 0 && e.to === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], `Blocked ${fmt(e.blocked)}`, 'block'); app.sfx('status.block.apply'); }
         // D9: a shield bearer took my blow on its shield (hit it from the side): the word, a bright flash on the shield, the clang
+        // report #201: my blow on a weakness / a resistance — the word over the first one on each foe and element (6 s)
+        if (p && e.ek && e.from === me) { const k = `${e.to}|${e.element}`, t = performance.now(); if (!(elWords.get(k) > t)) { if (elWords.size > 200) elWords.clear(); elWords.set(k, t + 6000); app.play.hud.number(p[0], p[1] + 0.5, p[2], e.ek > 1 ? `Weak to ${e.element === 'physical' ? 'weapons' : e.element}` : 'Resisted', e.ek > 1 ? 'crit' : 'block'); } }
         if (p && e.shield && e.from === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], 'Blocked', 'block'); app.sfx('status.block.apply'); shieldFlash(e.to); }
         actors.get(e.to)?.act(e.blocked > 0 && S.units.get(e.to)?.info.k === 'player' ? 'block' : 'hit');
         const from = S.units.get(e.from);

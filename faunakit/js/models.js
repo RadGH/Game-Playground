@@ -1,0 +1,94 @@
+// Fauna Kit — rigged four-legged models (fal.ai, CC0, or our procedural ones) walked by js/gait.js (three.js).
+//
+//   import { loadAnimal, RIGS } from '<playground>/faunakit/js/models.js';
+//   const a = await loadAnimal('camel_fal', { groundAt });   // a row of data/rigs.json "models"
+//   scene.add(a.group);   every frame: move a.group, then a.update(dt, { speed })
+//   a.stats → { triangles, texture: '1024 × 1024' | 'painted in code', licence, cost }
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { createGait } from './gait.js';
+import { buildCamel } from './camel.js';
+import { faunaMaterial, skinnedFrom, linColor } from './material.js';
+import { hex } from './rng.js';
+
+const ROOT = new URL('../../', import.meta.url);        // the playground folder
+export const RIGS = await (await fetch(new URL('../data/rigs.json', import.meta.url))).json();
+const loader = new GLTFLoader();
+const cache = new Map();
+
+/** Paint colours for an untextured model (the CC0 base mesh): back / belly / accent. */
+const MODEL_PAINT = { camel: { a: '#c98f52', b: '#e6bd86', c: '#94582e' } };
+
+export async function loadAnimal(id, { groundAt = null, quality = 'high', look } = {}) {
+  const def = RIGS.models[id];
+  if (!def) throw new Error('faunakit: unknown model ' + id);
+  const rig = RIGS.rigs[def.rig];
+  const group = new THREE.Group(); group.name = id;
+  let stats;
+  if (def.procedural === 'camel') {
+    const c = buildCamel({ quality, look });
+    const mat = faunaMaterial({ instanced: false, kind: 'fur', seed: 5 });
+    const u = mat.userData.fk; u.uColA.value.copy(linColor(c.colors.a)); u.uColB.value.copy(linColor(c.colors.b)); u.uColC.value.copy(linColor(c.colors.c));
+    const mesh = skinnedFrom(c.arrays, c.bones, mat);
+    group.add(mesh);
+    stats = { triangles: c.triangles, texture: 'painted in code (256 × 256 brush picture)', licence: def.licence, cost: def.cost };
+  } else {
+    if (!cache.has(def.file)) cache.set(def.file, loader.loadAsync(new URL(def.file, ROOT).href));
+    const src = await cache.get(def.file);
+    const model = SkeletonUtils.clone(src.scene);
+    // stand it up: feet on y = 0, scaled to its real height, facing +Z, centred
+    model.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const s = def.height / Math.max(1e-6, box.max.y - box.min.y);
+    model.scale.setScalar(s);
+    model.position.set(-(box.min.x + box.max.x) / 2 * s, -box.min.y * s, -(box.min.z + box.max.z) / 2 * s);
+    let tris = 0, texSize = null;
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      const m = o.material;
+      if (m?.map?.image) texSize = `${m.map.image.width} × ${m.map.image.height}`;
+      if (def.paint && !m?.map) {   // an untextured model gets our painted look (rule 77)
+        paintModel(o.geometry, MODEL_PAINT[def.paint]);
+        const mat = faunaMaterial({ instanced: false, kind: 'fur', seed: 9 });
+        const P = MODEL_PAINT[def.paint], u = mat.userData.fk;
+        u.uColA.value.copy(linColor(hex(P.a))); u.uColB.value.copy(linColor(hex(P.b))); u.uColC.value.copy(linColor(hex(P.c)));
+        o.material = mat; o.customDepthMaterial = mat.userData.depth;
+      } else if (m && m.isMeshStandardMaterial) { m.roughness = Math.max(m.roughness, 0.8); m.metalness = 0; }
+    });
+    group.add(model);
+    stats = { triangles: Math.round(tris), texture: texSize || (def.paint ? 'none in the file — painted here' : 'none'), licence: def.licence, cost: def.cost };
+  }
+  const gait = createGait(group, rig, { hip: def.hip, style: def.style || {}, groundAt });
+  return { id, def, group, gait, stats, update: (dt, o) => gait.update(dt, o) };
+}
+
+/**
+ * Give a plain model the attributes faunaMaterial reads: belly lighter (normal pointing down / low), back darker,
+ * a painted top-light baked in, box-projected picture coordinates (the CC0 mesh has none).
+ */
+export function paintModel(g) {
+  const pos = g.attributes.position, nrm = g.attributes.normal || (g.computeVertexNormals(), g.attributes.normal), n = pos.count;
+  g.computeBoundingBox(); const bb = g.boundingBox, h = Math.max(1e-6, bb.max.y - bb.min.y);
+  const paint = new Float32Array(n * 4), col = new Float32Array(n * 3), anim = new Float32Array(n * 4), piv = new Float32Array(n * 3), fold = new Float32Array(n * 3), glow = new Float32Array(n), shade = new Float32Array(n), uv = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    const y = (pos.getY(i) - bb.min.y) / h, ny = nrm.getY(i), nx = nrm.getX(i), nz = nrm.getZ(i);
+    const belly = Math.min(1, Math.max(0, -ny * 0.9 + (y < 0.45 ? 0.5 : 0)));
+    const top = Math.max(0, ny - 0.75) * 2.5 * (y > 0.8 ? 1 : 0);
+    const b = belly * (1 - top), c = top;
+    paint.set([Math.max(0, 1 - b - c), b, c, 0], i * 4);
+    fold.set([pos.getX(i), pos.getY(i), pos.getZ(i)], i * 3);
+    shade[i] = 0.68 + 0.42 * (0.65 * (ny * 0.5 + 0.5) + 0.35 * y);
+    const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), S = 2.5;
+    if (ax >= ay && ax >= az) { uv[i * 2] = pos.getZ(i) * S; uv[i * 2 + 1] = pos.getY(i) * S; }
+    else if (ay >= az) { uv[i * 2] = pos.getX(i) * S; uv[i * 2 + 1] = pos.getZ(i) * S; }
+    else { uv[i * 2] = pos.getX(i) * S; uv[i * 2 + 1] = pos.getY(i) * S; }
+  }
+  g.setAttribute('aPaint', new THREE.BufferAttribute(paint, 4));
+  g.setAttribute('aAnim', new THREE.BufferAttribute(anim, 4)); g.setAttribute('aPivot', new THREE.BufferAttribute(piv, 3));
+  g.setAttribute('aFold', new THREE.BufferAttribute(fold, 3));
+  const misc = new Float32Array(n * 3); for (let i = 0; i < n; i++) misc[i * 3 + 1] = shade[i];
+  g.setAttribute('aMisc', new THREE.BufferAttribute(misc, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}

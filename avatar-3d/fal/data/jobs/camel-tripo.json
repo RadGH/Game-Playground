@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "camel-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/camel-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab49daf/kDMgtcxlbxdewU21-uNyh_camel-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "camel (Fauna Kit comparison, owner-approved 2026-11-30): Tripo P1 textured, face_limit 4000",
+ "tag": "faunakit-camel",
+ "request_id": "01a22f4f-a064-7dd0-8e7a-cd3f9225327b",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22f4f-a064-7dd0-8e7a-cd3f9225327b/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22f4f-a064-7dd0-8e7a-cd3f9225327b",
+ "submitted": "2026-12-01T01:54:37.316Z",
+ "logged": true
+}

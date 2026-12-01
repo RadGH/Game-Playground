@@ -1026,6 +1026,12 @@
    "look": "a simple short hunting bow of yellow-brown yew wood with a gentle curve, a leather-wrapped grip in the middle and a thin taut string",
    "length": 1.05,
    "grip_at": 0.5
+  },
+  {
+   "id": "camel",
+   "kind": "beast",
+   "name": "Camel",
+   "look": "a real one-humped desert camel (a natural animal) in warm colourful high-fantasy game style, calm and sturdy: sandy-tan coat painted with soft warm highlights and a slightly darker shaggy hump top, neck mane and upper legs, a long curved neck, a gentle long-muzzled face with heavy-lidded eyes and small ears, long slim legs with knobbly knees and wide flat two-toed padded feet, a short tufted tail; a simple woven red-and-ochre blanket with tassels draped over the hump and a plain rope halter; mouth closed"
   }
  ]
 }

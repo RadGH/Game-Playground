@@ -1,6 +1,8 @@
 // Biome Styles — the page: one Biome Kit biome (or a small region), drawn in a style you switch live, same camera.
-//   ?style=<id>&biome=<id|region>&seed=<n>&view=walk|overlook|close&fly=1&k.<knob>=<value>
-//   window.__bs = { ready, state, set(o), stats() } for tests (tests/shots.mjs).
+//   ?style=<id>&biome=<id|region>&seed=<n>&view=walk|overlook|close&fly=1&cam=third|first&creatures=0&bob=0&k.<knob>=<value>
+//   window.__bs = { ready, state, set(o), stats(), play(), place(), creatures() } for tests (tests/shots.mjs).
+// The ranger (js/hero.js, a Tabard man) stands in every place; Third / First person (js/play-cam.js) walk him round;
+// the biome's animals (js/creatures.js, the Fauna Kit) live there unless Creatures is Off.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { fmt } from '../../shared/format.js';
@@ -12,6 +14,9 @@ import { Post } from './post.js';
 import { applyStyle } from './patch.js';
 import { snapAxis } from './maths.js';
 import { STYLES, styleById, COST_WORDS } from './styles/index.js';
+import { createHero } from './hero.js';
+import { createCreatures } from './creatures.js';
+import { createPlay } from './play-cam.js';
 
 stopPageZoom();
 const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'biome-styles', title: "What's new" });
@@ -33,7 +38,11 @@ const state = {
   seed: Math.max(1, +(q.get('seed') || 1) || 1),
   view: ['walk', 'overlook', 'close'].includes(q.get('view')) ? q.get('view') : 'walk',
   fly: q.get('fly') === '1',
+  cam: ['third', 'first'].includes(q.get('cam')) ? q.get('cam') : null,     // the hero cameras (null = orbit / fly)
+  creatures: q.get('creatures') !== '0',
+  bob: q.get('bob') !== '0',
 };
+if (state.cam) state.fly = false;
 
 // ---------------------------------------------------------------- renderer, world, cameras
 const stage = $('stage');
@@ -48,11 +57,17 @@ const ocam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.3, 2400);
 const controls = new OrbitControls(pcam, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495;
 controls.addEventListener('start', () => { if (state.fly) setFly(false); });
+const H = createHero(W);
+const heroLoad = H.load().catch(e => { console.error('ranger:', e); });
+const C = createCreatures(W);
+const PLAY = createPlay({ canvas: renderer.domElement, wrap: stage.parentElement, pcam, hero: H, W, onSwap: () => setCam(state.cam === 'first' ? 'third' : 'first') });
+PLAY.bob = state.bob;
 
 const ctx = { renderer, W, P, pcam, cam: pcam, knobs: {}, cost: { calls: 0, triangles: 0 }, scale: 1, dpr: 1, px: 1, time: 0, lowSize: null };
 /** The flat (orthographic) view a style may ask for: the perspective view's direction and framing, snapped to cells. */
 const _F = new THREE.Vector3(), _R = new THREE.Vector3(), _U = new THREE.Vector3(), _B = new THREE.Vector3();
 ctx.useOrtho = (lh, lw = Math.ceil(lh * pcam.aspect)) => {
+  if (state.cam) return;     // third / first person always look through the perspective camera (it follows the hero)
   const tgt = controls.target, dist = pcam.position.distanceTo(tgt);
   _F.subVectors(tgt, pcam.position).normalize();
   // a flat view from ground height looks along the land and under its edge: tilt it down at least 30° (the classic
@@ -96,8 +111,12 @@ async function rebuild() {
       cur?.leave?.(ctx); cur = null;
       try { await W.build({ biome: state.biome, seed: state.seed, quality: qualityWanted() }); }
       catch (e) { console.error(e); $('loading').textContent = 'Something went wrong building this place.'; }
+      await heroLoad;
+      placeHero();
+      if (state.creatures) await buildCreatures(); else C.clear();
       enterStyle(true);
-      setView(state.view, !state.fly);
+      setView(state.view, !state.fly && !state.cam);
+      if (state.cam) { PLAY.setMode(null); PLAY.setMode(state.cam); controls.enabled = false; }
     } while (again);
     busy = null;
     $('loading').classList.add('gone'); setTimeout(() => { if (!busy) $('loading').hidden = true; }, 400);
@@ -106,6 +125,17 @@ async function rebuild() {
   })();
   return busy;
 }
+/** The ranger stands a little in front of the walk-in view's look spot, facing into the biome. */
+function placeHero() {
+  if (!H.ready || !W.group) return;
+  const R = W.built?.region;
+  H.place(R ? 0 : 2, R ? 52 : 34, 0.15);
+}
+const fauQuality = () => (qualityWanted() === 'low' || phone() ? 'low' : 'medium');
+async function buildCreatures() { try { await C.build({ seed: state.seed, quality: fauQuality(), phone: phone() }); } catch (e) { console.error('creatures:', e); } }
+/** Style the things that came in after the style was put on (the animals). */
+function restyle() { const s = styleById(state.style); if (W.group) applyStyle(W.scene, s.patch(knobsFor[s.id])); }
+
 /** Wait until the shaders a new style needs are compiled (a few frames), so the first picture is the real one. */
 async function settle() { for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r)); }
 
@@ -137,7 +167,29 @@ function setView(name, apply = true) {
   const [p, t] = W.views()[name];
   pcam.position.set(...p); controls.target.set(...t); controls.update();
 }
-function setFly(on) { state.fly = on; controls.enabled = !on; url(); panel(); if (!on) controls.update(); }
+function setFly(on) { state.fly = on; if (on && state.cam) { state.cam = null; PLAY.setMode(null); } controls.enabled = !on && !state.cam; url(); panel(); if (!on && !state.cam) controls.update(); }
+/** Orbit (presets), fly-through, or one of the hero cameras. */
+function setCam(m) {
+  const was = state.cam;
+  if (m === 'fly') return setFly(true);
+  state.fly = false;
+  state.cam = m === 'third' || m === 'first' ? m : null;
+  PLAY.setMode(state.cam);
+  controls.enabled = !state.cam;
+  if (!state.cam && was) {          // back to orbit: round the ranger, from where the hero camera was
+    controls.target.set(H.pos.x, H.pos.y + 1.2, H.pos.z);
+    if (was === 'first') pcam.position.addScaledVector(new THREE.Vector3(Math.sin(PLAY.yaw), 0.5, Math.cos(PLAY.yaw)), 4);
+    controls.update();
+  }
+  $('hint').textContent = PLAY.hint();
+  url(); panel();
+}
+async function setCreatures(on) {
+  state.creatures = on; url(); panel();
+  window.__bs.ready = false;
+  if (on) { await buildCreatures(); restyle(); await settle(); } else C.clear();
+  window.__bs.ready = true;
+}
 
 // ---------------------------------------------------------------- the panel
 function seg(el, options, value, on) {
@@ -187,8 +239,11 @@ function panel() {
     sel.onchange = () => { if (!sel.value) return; state.biome = sel.value; url(); panel(); rebuild(); };
   }
   sel.value = FAVOURITES.includes(state.biome) ? '' : state.biome;
-  seg($('view'), [['walk', 'Walk in'], ['overlook', 'Overlook'], ['close', 'Close up']], state.fly ? null : state.view, v => { setFly(false); setView(v); panel(); url(); });
-  seg($('fly'), [[0, 'Still'], [1, 'Fly through']], state.fly ? 1 : 0, v => setFly(!!+v));
+  seg($('view'), [['walk', 'Walk in'], ['overlook', 'Overlook'], ['close', 'Close up']], state.fly || state.cam ? null : state.view, v => { setCam(null); setFly(false); setView(v); panel(); url(); });
+  seg($('fly'), [['orbit', 'Orbit'], ['fly', 'Fly through'], ['third', 'Third person'], ['first', 'First person']], state.cam || (state.fly ? 'fly' : 'orbit'), v => setCam(v));
+  $('bob-row').hidden = state.cam !== 'first';
+  seg($('bob'), [[1, 'On'], [0, 'Off']], state.bob ? 1 : 0, v => { state.bob = !!+v; PLAY.bob = state.bob; url(); panel(); });
+  seg($('creatures'), [[1, 'On'], [0, 'Off']], state.creatures ? 1 : 0, v => setCreatures(!!+v));
   $('seed-v').textContent = `Planting ${n0(state.seed)}`;
 }
 function setKnob(id, v) {
@@ -206,6 +261,9 @@ function url() {
   if (state.seed !== 1) u.searchParams.set('seed', state.seed); else u.searchParams.delete('seed');
   u.searchParams.set('view', state.view);
   if (state.fly) u.searchParams.set('fly', '1'); else u.searchParams.delete('fly');
+  if (state.cam) u.searchParams.set('cam', state.cam); else u.searchParams.delete('cam');
+  if (!state.creatures) u.searchParams.set('creatures', '0'); else u.searchParams.delete('creatures');
+  if (!state.bob) u.searchParams.set('bob', '0'); else u.searchParams.delete('bob');
   for (const k of s.knobs) if (knobsFor[s.id][k.id] !== k.def) u.searchParams.set('k.' + k.id, knobsFor[s.id][k.id]);
   history.replaceState(null, '', u);
 }
@@ -217,9 +275,15 @@ const _g = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   const now = performance.now(), raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
   ctx.time += dt;
-  if (state.fly && W.group) { flyT += dt; W.fly(flyT, _v); pcam.position.copy(_v.pos); controls.target.copy(_v.look); pcam.lookAt(_v.look); }
-  else controls.update();
-  _g.copy(pcam.position).lerp(controls.target, 0.5);
+  // the hero moves first, then the camera follows him in the same frame (PLAY.frame does both, in that order)
+  if (state.cam && W.group) { PLAY.frame(dt); _g.copy(H.pos); }
+  else {
+    if (state.fly && W.group) { flyT += dt; W.fly(flyT, _v); pcam.position.copy(_v.pos); controls.target.copy(_v.look); pcam.lookAt(_v.look); }
+    else controls.update();
+    H.idle(dt);
+    _g.copy(pcam.position).lerp(controls.target, 0.5);
+  }
+  C.update(dt, state.cam ? { position: H.pos } : pcam, H.ready ? H.pos : null);
   W.tick(dt, ctx.time, pcam, { position: _g });
   P.U.uTime.value = ctx.time;
   ctx.cam = pcam; ctx.cost.calls = 0; ctx.cost.triangles = 0; P.passes = 0; ctx.lowSize = null;
@@ -230,24 +294,34 @@ renderer.setAnimationLoop(() => {
 });
 function hud() {
   const sz = P.size(), pic = ctx.lowSize ? `${n0(ctx.lowSize[0])} × ${n0(ctx.lowSize[1])}` : `${n0(sz.x * ctx.scale)} × ${n0(sz.y * ctx.scale)}`;
-  const rows = [['Frames a second', n0(fps)], ['Draw calls', n0(ctx.cost.calls)], ['Triangles', n0(ctx.cost.triangles)], ['After-passes', n0(P.passes)], ['Picture', pic]];
+  const cs = C.stats();
+  const rows = [['Frames a second', n0(fps)], ['Draw calls', n0(ctx.cost.calls)], ['Triangles', n0(ctx.cost.triangles)], ['After-passes', n0(P.passes)], ['Picture', pic],
+    ['Animals', state.creatures ? n0(cs.animals) + (cs.large ? ' (' + n0(cs.large) + ' large)' : '') : 'off']];
   const dl = $('hud'); dl.textContent = '';
   for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); }
-  window.__bs.last = { fps, calls: ctx.cost.calls, triangles: ctx.cost.triangles, passes: P.passes, picture: pic };
+  window.__bs.last = { fps, calls: ctx.cost.calls, triangles: ctx.cost.triangles, passes: P.passes, picture: pic, animals: cs.animals, large: cs.large, groups: cs.groups };
+  const hint = PLAY.hint(); if ($('hint').textContent !== hint) $('hint').textContent = hint;
 }
 
 window.__bs = {
-  ready: false, state, knobsFor, W, P,
+  ready: false, state, knobsFor, W, P, pcam, H, PLAY,
   async set(o = {}) {
     if (o.knobs) Object.assign(knobsFor[o.style || state.style], o.knobs);
     const needBuild = (o.biome && o.biome !== state.biome) || (o.seed && o.seed !== state.seed);
     if (o.biome) state.biome = o.biome; if (o.seed) state.seed = o.seed;
     if (o.view) state.view = o.view; if ('fly' in o) setFly(!!o.fly);
+    if ('cam' in o) setCam(o.cam);
+    if ('creatures' in o && !!o.creatures !== state.creatures) await setCreatures(!!o.creatures);
     if (o.style) state.style = styleById(o.style).id;
     if (needBuild || (W.built && W.built.quality !== qualityWanted())) { panel(); url(); return rebuild(); }
-    window.__bs.ready = false; enterStyle(); if (o.view) setView(o.view); panel(); url();
+    window.__bs.ready = false; enterStyle(); if (o.view && !state.cam) setView(o.view); panel(); url();
     await settle(); window.__bs.ready = true;
   },
-  stats: () => ({ ...window.__bs.last, build: W.group?.userData?.stats }),
+  stats: () => ({ ...window.__bs.last, build: W.group?.userData?.stats, creatures: C.stats(), hero: H.stats }),
+  /** The hero camera's state: camera vs ground / colliders, the ranger's feet vs the ground. */
+  play: () => PLAY.info(),
+  /** Stand the ranger somewhere (x, z, facing yaw; 0 = toward -z) — the cameras follow. */
+  place: (x, z, yaw) => { H.place(x, z, yaw); if (state.cam) { PLAY.setMode(null); PLAY.setMode(state.cam); } },
+  creatures: () => C.beasts.map(a => ({ kind: a.kind, x: a.group.position.x, y: a.group.position.y, z: a.group.position.z, ground: W.groundAt(a.group.position.x, a.group.position.z), r: a.r })),
 };
 resize(); panel(); url(); rebuild();

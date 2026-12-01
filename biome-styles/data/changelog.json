@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-ranger",
+   "date": "2026-11-30",
+   "title": "Walk a ranger through the place",
+   "items": [
+    "Two new cameras: Third person (over the shoulder, drag to look round him, scroll or pinch to zoom) and First person (through his eyes; click the picture to look with the mouse, with an optional head bob).",
+    "A ranger in leather, cap, cape and bow walks and runs with WASD or the arrows (Shift runs), a gamepad (left stick walks, right stick looks, Y swaps the view) or the stick in the corner on a phone. He slides round tree trunks and rocks, and the camera comes in close instead of going through them.",
+    "Animals that belong in each place: birds in flocks that settle in the trees, small animals in the grass, and deer, cows, foxes, wolves and others walking and grazing. Creatures can be turned off — then none are made at all.",
+    "Every style draws the ranger and the animals too: outlines, light steps, pixel palettes, the old-console wobble, night glow."
+   ]
+  },
+  {
    "id": "2026-11-30",
    "date": "2026-11-30",
    "title": "Biome Styles opens",

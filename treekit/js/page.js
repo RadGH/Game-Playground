@@ -3,7 +3,7 @@
 //              pinned on the tree for Claude; Save writes data/species.json (the game reads it) through the live channel
 //   Species    every game kind (or every species) at its game height, a person beside each
 //   Forest     a patch of wood in the ONE wind: strength / direction / gusts / wave sliders, weather, a storm button,
-//              the season and falling leaves
+//              how hard it rains and the rain's quality (the ONE weather, js/weather-fx.js), the season and falling leaves
 //   Matrix     (round 3) every tree of a group side by side: one column per age, state or season (snow included)
 //   Biomes     (round 3) a 140 m square planted the way a real biome grows, from the ground or a city-builder view
 // The live channel (tools/live.mjs, port 8670) keeps this page and Claude's command line (tools/tree-edit.mjs) on one
@@ -26,6 +26,8 @@ import { connectLive } from './live-client.js';
 import { STATES, SEASONS, LIVING_STATES, DEADWOOD, STATE_LABEL, SEASON_LABEL, stateHeight } from './states.js';
 import { planBiome, biomeList } from './biome.js';
 import { createFallingLeaves, makeLeafPiles, treeSource } from './effects.js';
+import { createWeather } from './weather-fx.js';
+import { weatherNumbers, createLightning, WEATHER_KINDS, QUALITY_NAMES } from './weather.js';
 
 stopPageZoom();   // a pinch zooms the 3D view, never the whole page (iPhone)
 const $ = id => document.getElementById(id);
@@ -61,6 +63,8 @@ const state = {
   fSeason: pick(q.get('season'), SEASONS, 'summer'), fLeaves: 'on',
   id: firstId, kind: kindsOf(firstId)[0]?.[0] || null, seed: 11, lod: LOD0,
   gLod: LOD0, gSet: q.get('set') === 'all' ? 'all' : 'game', fLod: LOD0, patch: 'mixed', weather: 'clear', preset: 'breeze',
+  // how hard it rains 0..1 (the weather chips set it, the slider moves it) and the rain's quality (phones: Low)
+  rain: 0, wq: QUALITY_NAMES.includes(q.get('rainq')) ? q.get('rainq') : (typeof matchMedia === 'function' && matchMedia('(pointer: coarse), (max-width: 700px)').matches ? 'low' : 'medium'),
 };
 
 // ---------------------------------------------------------------- renderer + scene
@@ -90,9 +94,10 @@ scene.fog = new THREE.Fog('#b8d4ea', 180, 620);
 function paintSky(w) {
   const s = SKY[w] || SKY.clear;
   scene.background = new THREE.Color(s.sky); scene.fog.color.set(s.fog); scene.fog.near = s.near; scene.fog.far = s.far;
-  hemi.intensity = s.hemi; sun.intensity = s.sun; baseHemi = s.hemi;
+  hemi.intensity = s.hemi; sun.intensity = s.sun;
+  Object.assign(skyBase, { hemi: s.hemi, sun: s.sun, near: s.near, far: s.far }); skyBase.bg.set(s.sky);
 }
-let baseHemi = 1.35;
+const skyBase = { hemi: 1.35, sun: 2.6, near: 180, far: 620, bg: new THREE.Color('#9cc4e8') };
 const meadow = makeSurface('meadow', { size: 512, seed: 5 });
 meadow.map.wrapS = meadow.map.wrapT = THREE.RepeatWrapping; meadow.map.repeat.set(90, 90); meadow.map.anisotropy = 8;
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: meadow.map, color: '#9fb486' }));
@@ -166,32 +171,36 @@ function grassPatch(R, n, rng) {
   return m;
 }
 
-// ---------------------------------------------------------------- rain (leans with the wind's rainVelocity)
-const RAIN_N = 2200, RAIN_BOX = 90;
-const rainGeo = new THREE.BufferGeometry();
-rainGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(RAIN_N * 6), 3));
-const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#c9d6e4', transparent: true, opacity: 0.45, fog: true }));
-rain.frustumCulled = false; rain.visible = false; scene.add(rain);
-const drops = Array.from({ length: RAIN_N }, () => [Math.random(), Math.random(), Math.random()]);
-function stepRain(dt) {
-  if (!rain.visible) return;
-  const v = wind.rainVelocity(28), c = controls.target, arr = rainGeo.attributes.position.array, len = 0.045;
-  for (let i = 0; i < RAIN_N; i++) {
-    const d = drops[i];
-    d[1] -= (28 / 60) * dt; d[0] += (v.x / RAIN_BOX) * dt * 0.5; d[2] += (v.z / RAIN_BOX) * dt * 0.5;
-    if (d[1] < 0) { d[1] += 1; d[0] = Math.random(); d[2] = Math.random(); }
-    d[0] -= Math.floor(d[0]); d[2] -= Math.floor(d[2]);
-    const x = c.x + (d[0] - 0.5) * RAIN_BOX, y = d[1] * 60, z = c.z + (d[2] - 0.5) * RAIN_BOX;
-    arr.set([x, y, z, x - v.x * len, y - v.y * len, z - v.z * len], i * 6);
-  }
-  rainGeo.attributes.position.needsUpdate = true;
+// ---------------------------------------------------------------- the ONE weather (js/weather-fx.js — Oathwild draws the same)
+// Made once at the High tier (so the quality switch can go up and down without building anything new); the forest's
+// weather chips, the rain slider and Storm now drive it. Rain leans and gusts with the ONE wind; the ground darkens and
+// puddles fill as the rain soaks in, and dry out slowly after.
+const weather = createWeather(scene, { quality: 'high', wind, renderer, sun, wetUniforms: [snowWind.uniforms.uTreeSnow] });
+weather.setQuality(state.wq);
+const lightning = createLightning({ seed: 5 });
+const flashBg = new THREE.Color('#c9d6ff');
+/** Each frame: the weather round the camera, the lightning's flash in the sky and its light on the land, the haze. */
+function stepWeather(dt) {
+  const forest = state.mode === 'forest';
+  const kind = forest ? state.weather : 'clear';
+  const N = weatherNumbers(kind, { rain: forest ? state.rain : 0 });
+  const L = lightning.update(dt, N.lightning);
+  weather.update(dt, { camera, weather: N, flash: L.flash, viewHeight: stage.clientHeight });
+  if (!forest) return;
+  // storm light: the sky flickers first, the land lights a moment later (bumpAt), the haze thickens with the rain
+  hemi.intensity = skyBase.hemi + L.bump * 2.2;
+  sun.intensity = skyBase.sun * (1 - N.rain * 0.25) + L.bump * 1.6;
+  if (scene.background?.isColor) scene.background.copy(skyBase.bg).lerp(flashBg, L.flash * 0.55);
+  scene.fog.near = skyBase.near * (1 - N.haze * 0.55); scene.fog.far = skyBase.far * (1 - N.haze * 0.4);
 }
-let flash = 0, nextFlash = 4;
-function stepLightning(dt) {
-  if (state.mode !== 'forest' || state.weather !== 'storm') { hemi.intensity = baseHemi; return; }
-  nextFlash -= dt;
-  if (nextFlash < 0) { flash = 0.28; nextFlash = 5 + Math.random() * 9; }
-  if (flash > 0) { flash -= dt; hemi.intensity = baseHemi + (Math.sin(flash * 60) > 0 ? 2.6 : 0.6); } else hemi.intensity = baseHemi;
+/** A weather chip / Storm now: the kind, its own rain (the slider follows), the wind's share. */
+function setWeather(w, { rain = null } = {}) {
+  state.weather = w; state.preset = null;
+  state.rain = rain ?? WEATHER_KINDS[w]?.rain ?? 0;
+  wind.setFromWeather({ kind: w }); paintSky(w);
+  $('storm').setAttribute('aria-pressed', String(w === 'storm'));
+  if (w === 'storm') lightning.strike();
+  panelForest();
 }
 
 // ---------------------------------------------------------------- the three views
@@ -295,12 +304,20 @@ async function buildForest() {
   const group = f.group;
   const grass = grassPatch(R + 20, [12000, 8000, 4000][state.fLod], rngOf(9)); group.add(grass);
   const falling = state.fLeaves === 'on' ? leavesFor(list, state.fSeason, [500, 350, 200][state.fLod]) : null;
+  weather.setDrips(dripsFor(list));
   if (falling) group.add(falling.mesh);
   for (const [x, z] of [[-6, 40], [-2, 44], [3, 38]]) { const pz = person(x, z, Math.PI + rng() - 0.5); if (pz) group.add(pz); }
   view = { group, stats: { ...f.stats, triangles: f.stats.triangles + grass.count * grass.geometry.index.count / 3 }, dispose() { f.dispose(); grass.geometry.dispose(); falling?.dispose(); }, labels: [] };
   scene.add(group);
   camera.position.set(-4, 7, 86); controls.target.set(0, 12, 6); controls.update();
   frameSun(R + 30);
+}
+/** Where drips fall from while the trees are wet: the crowns near the middle of the view (x, z, crown radius, crown base). */
+function dripsFor(list) {
+  return list.filter(t => SPECIES[t.id] && Math.hypot(t.x, t.z - 40) < 60).slice(0, 60).map(t => {
+    const sp = SPECIES[t.id], k = t.h / (sp.size?.height || 10);
+    return { x: t.x, z: t.z, r: (sp.crown?.radius || 3) * k, y0: t.h * 0.42, ground: t.y || 0 };
+  });
 }
 /** Falling leaves from the leafy trees of a list (crowns from their species), near the middle of the view. */
 function leavesFor(list, season, count) {
@@ -400,7 +417,6 @@ async function rebuild() {
       clearView();
       if (state.mode !== 'biome') groundColor(null);
       if (state.mode === 'one') await buildOne(); else if (state.mode === 'gallery') await buildGallery(); else if (state.mode === 'matrix') await buildMatrix(); else if (state.mode === 'biome') await buildBiome(); else await buildForest();
-      rain.visible = state.mode === 'forest' && (state.weather === 'rain' || state.weather === 'storm');
       rebuilt++;
     } while (again);
     building = null;
@@ -426,7 +442,7 @@ function setMode(m) {
   for (const b of $('modes').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.mode === m));
   for (const c of document.querySelectorAll('[data-for]')) c.hidden = c.dataset.for !== m;
   const u = new URL(location.href); u.searchParams.set('mode', m); if (m === 'one') u.searchParams.set('tree', state.id); history.replaceState(null, '', u);
-  if (m !== 'forest') { paintSky('clear'); } else paintSky(state.weather);
+  if (m !== 'forest') { paintSky('clear'); weather.setWet(0); } else paintSky(state.weather);
   if (m !== 'one' && m !== 'biome') wind.setSnow(0, { now: true });
   $('side').scrollTop = 0;
   rebuild();
@@ -547,10 +563,9 @@ const WIND_KNOBS = [
 const compass = deg => ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][Math.round(((deg % 360) + 360) % 360 / 45) % 8];
 function panelForest() {
   const wEl = $('weather'); wEl.textContent = '';
-  for (const w of ['clear', 'cloudy', 'rain', 'storm', 'fog', 'snow']) chip(wEl, w[0].toUpperCase() + w.slice(1), state.weather === w, () => {
-    state.weather = w; state.preset = null; wind.setFromWeather({ kind: w }); paintSky(w); $('storm').setAttribute('aria-pressed', String(w === 'storm'));
-    rain.visible = w === 'rain' || w === 'storm'; panelForest();
-  });
+  for (const w of ['clear', 'cloudy', 'rain', 'storm', 'fog', 'snow']) chip(wEl, w[0].toUpperCase() + w.slice(1), state.weather === w, () => setWeather(w));
+  $('rain').value = Math.round(state.rain * 100); $('rain-v').textContent = `${Math.round(state.rain * 100)}%`;
+  seg($('rain-q'), state.wq, v => { state.wq = v; weather.setQuality(v); panelForest(); });
   const pEl = $('presets'); pEl.textContent = '';
   for (const p of Object.keys(WIND_PRESETS)) chip(pEl, p[0].toUpperCase() + p.slice(1), state.preset === p, () => { state.preset = p; wind.set(WIND_PRESETS[p]); panelForest(); });
   const box = $('wind-knobs'); box.textContent = '';
@@ -587,12 +602,8 @@ function panelBiome() {
 }
 $('b-snow').oninput = () => { state.bSnow = +$('b-snow').value; $('b-snow-v').textContent = `${Math.round(state.bSnow * 100)}%`; wind.setSnow(state.bSnow, { now: true }); };
 $('b-seed').onclick = () => { state.bSeed++; rebuild(); };
-$('storm').onclick = () => {
-  const on = $('storm').getAttribute('aria-pressed') !== 'true';
-  state.weather = on ? 'storm' : 'clear'; state.preset = null;
-  wind.setFromWeather({ kind: state.weather }); paintSky(state.weather); rain.visible = on;
-  $('storm').setAttribute('aria-pressed', String(on)); panelForest();
-};
+$('storm').onclick = () => setWeather($('storm').getAttribute('aria-pressed') !== 'true' ? 'storm' : 'clear');
+$('rain').oninput = () => { state.rain = +$('rain').value / 100; $('rain-v').textContent = `${Math.round(state.rain * 100)}%`; };
 
 // ---------------------------------------------------------------- live channel, saving, notes
 const ago = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 10 ? 'just now' : s < 90 ? `${s} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
@@ -708,7 +719,7 @@ new ResizeObserver(resize).observe(stage); resize();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   fps += ((1 / Math.max(1e-3, dt)) - fps) * 0.05;
-  wind.update(dt); controls.update(); stepRain(dt); stepLightning(dt);
+  wind.update(dt); controls.update(); stepWeather(dt);
   renderer.info.reset(); renderer.render(scene, camera);
   if (view?.labels?.length) {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -726,14 +737,16 @@ function drawHud() {
   const rows = [];
   if (state.mode === 'one' && view?.tris != null) rows.push(['This tree', `${fmt(view.tris, { decimals: 0 })} triangles`]);
   rows.push(['Whole scene', `${fmt(I.triangles, { decimals: 0 })} triangles`], ['Draw calls', fmt(I.calls, { decimals: 0 })], ['Frame rate', `${fmt(fps, { decimals: 0 })}/s`]);
-  if (state.mode === 'forest') rows.push(['Trees', fmt(view?.stats?.trees || 0, { decimals: 0 })], ['Wind', `${m2(ws.strength)} · ${compass(ws.angle * 180 / Math.PI)}`], ['Push here', m2(wind.pushAt(controls.target.x, controls.target.z))]);
+  if (state.mode === 'forest') rows.push(['Trees', fmt(view?.stats?.trees || 0, { decimals: 0 })], ['Wind', `${m2(ws.strength)} · ${compass(ws.angle * 180 / Math.PI)}`], ['Push here', m2(wind.pushAt(controls.target.x, controls.target.z))], ['Rain', `${Math.round(state.rain * 100)}%`], ['Wet ground', `${Math.round(weather.wet * 100)}%`]);
   hud.textContent = '';
   for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; hud.append(dt, dd); }
 }
 
 // ---------------------------------------------------------------- start
 window.__tk = {
-  ready: false, state, wind, species: SPECIES, get rebuilt() { return rebuilt; }, get live() { return live; }, get notes() { return notes; },
+  ready: false, state, wind, weather, lightning, species: SPECIES,
+  /** the weather now (tests, pictures): setWeather('storm', { rain, wet }) — wet jumps the ground's wetness there */
+  setWeather: (w, { rain = null, wet = null } = {}) => { setWeather(w, { rain }); if (wet != null) weather.setWet(wet); }, get rebuilt() { return rebuilt; }, get live() { return live; }, get notes() { return notes; },
   stats: () => ({ ...renderer.info.render, view: view?.stats || (view?.tris != null ? { triangles: view.tris } : null), height: view?.h, crown: view?.t ? view.t.radius * view.k : null }),
   set: (path, v) => { setKnob(SPECIES[state.id], path, v); forget(SPECIES[state.id]); knobsPanel(); return rebuild(); },
   mode: m => { setMode(m); return building || Promise.resolve(); },

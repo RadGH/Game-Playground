@@ -1,8 +1,10 @@
 // The weather, drawn (world-tools round 2026-11-26 — owner: "Can we have weather from thousand vale, it has lightning and
 // storm effects"). The server decides WHAT the weather is, per region (js/world/weather.js, World Forge's odds); this
 // draws it round the camera, ported from the games that already had it:
-//   rain        Farhold's rain on the graphics card (prototypes/farhold/js/rain.js, used by path): streaks leaning with the
-//               wind, splashes and rings where drops land (wider ripples on water), grey sheets of rain in the distance
+//   rain        the Tree Kit's ONE weather (treekit/js/weather-fx.js — Farhold's rain on the graphics card, moved there and
+//               taken further 2026-11-30; this file used to import Farhold's copy by path): streaks leaning and gusting
+//               with the ONE wind in a near and a far layer, splash rings and crowns, grey sheets far out, a curtain of rain
+//               blowing past, low mist and spray in heavy rain, drips under wet trees, wet (darker, shinier) bark and leaves
 //   clouds      a cloud layer inside the sky: Thousandvale's painted clouds (img/sky/cloudy.webp, from its sky set) round
 //               the horizon for fair and cloudy days, and Farhold's cloud deck crossing the sky downwind, darker and lower
 //               the heavier the weather, grey veil over the blue in a storm
@@ -11,9 +13,11 @@
 //               Strike times come from the world's seed + clock, so everyone in the world sees the same bolt.
 //   thunder     sfx `thunder`, later the further away the strike (sound covers ~343 m a second), quieter and deeper
 //   gloom       a heavy sky steals the sun, darkens and greys the fog, pulls the fog in; fog weather thickens the mist
-//   wet         puddles that grow on flat ground the longer it rains (they mirror the sky) and dry out slowly after
+//   wet         the ground darkens (the Look's own wet look) and shines; puddles fill the flat low spots the longer it
+//               rains, rippled by the drops, and dry out slowly after. Low: no reflections (glossy wet ground, dark
+//               puddles); Medium: the sky in the puddles; High: the scene itself mirrored in them (treekit WEATHER_QUALITY)
 //   sound       the rain / storm bed instead of the place's own (render/ambient.js bedOverride)
-// Cost: everything is pooled and made at start; Low draws a third of the rain and no splashes, sheets or puddles.
+// Cost: everything is pooled and made at start; Low draws the least rain and no splashes, sheets, mist or reflections.
 //
 //   const wx = createWeatherView(view, { heightAt, T, quality, sound })   ← BEFORE the first frame (its light is in the
 //                                                                            light count every material compiles with)
@@ -24,14 +28,13 @@
 //   wx.numbers / wx.state / wx.wind / wx.stats           what is drawn now (tests, game-eye)
 //   The ONE wind (render/wind.js) is driven from here: setFromWeather every frame (eases there itself)
 import * as THREE from 'three';
-import { createPrecipitation } from '../../../../farhold/js/rain.js';
-import { createWind } from '../../../../farhold/js/wind.js';
+import { createWeather, createWind, DEBRIS } from '../../../../../treekit/js/kit.js';
 import { makeNoise2D } from '../../../../../worldgen/js/noise.js';
 import { numbersAt, regionNumbers, strikesBetween, WEATHER_SETUP } from '../../world/weather.js';
 import { ATMOS } from './atmos.js';
 import { wind as ONE_WIND } from './wind.js';
 
-/** Particles per graphics setting (Farhold's gfx shape). Low (phones): a third of the rain, no splashes / sheets. */
+/** The game's graphics setting → the weather's tier (treekit WEATHER_QUALITY has the counts; low = phones). Kept for tools. */
 export const WEATHER_GFX = {
   low: { rainDrops: 1600, splashes: 0, rainSheets: false, snowFlakes: 900, debris: 0, puddles: 0, deck: 128 },
   medium: { rainDrops: 4200, splashes: 160, rainSheets: true, snowFlakes: 2200, debris: 160, puddles: 40, deck: 256 },
@@ -120,12 +123,14 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
   // ---- the wind: the game's ONE wind (render/wind.js — trees, leaves, grass and crops bend with it); the weather sets its
   // strength and gusts and the rain leans with it. Farhold's wind (by path) only stands in if it is missing.
   let oneWind = wind || ONE_WIND;
-  const ownWind = createWind({ seed });
+  const ownWind = createWind({ seed });                          // a stand-in only if the game's wind is missing
   const windOf = () => (oneWind && Number.isFinite(oneWind.dirX) ? oneWind : ownWind);
 
-  // ---- rain, splashes, sheets, snow, blown leaves (Farhold)
-  const precip = createPrecipitation(scene, gfx);
-  const terrain = { heightAt: (x, z) => heightAt(x, z), waterAt: (x, z) => TT()?.waterAt?.(x, z) || null };
+  // ---- rain, splashes, veils, mist, spray, snow, blown leaves, drips, wet ground and puddles: the Tree Kit's ONE weather
+  // (its wet look darkens nothing itself here — the Look's ground shader already does, from ATMOS wet below)
+  const fx = createWeather(scene, { quality, wind: windOf(), heightAt: (x, z) => heightAt(x, z), waterAt: (x, z) => TT()?.waterAt?.(x, z) || null,
+    renderer, sun: view.sun, darkenGround: false, debris: DEBRIS.leaves, treeLine: 0.45, mirrorEvery: 2 });   // High's mirror every other frame (a town is busy)
+  const precip = fx.precip;
 
   // ---- the cloud layer (inside the sky dome, before the distant hills: an opaque-list mesh that blends itself)
   const paint = new THREE.TextureLoader().load(PAINT.url, t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; skyU.uReady.value = 1; }, undefined, () => {});
@@ -160,35 +165,10 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
   flashLight.castShadow = false; flashLight.name = 'weather lightning';
   scene.add(flashLight); scene.add(flashLight.target);
 
-  // ---- puddles: flat discs on level ground near you that mirror the sky, growing the longer it rains
-  const NP = G0.puddles;
-  const pudTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 4, 32, 32, 31); r.addColorStop(0, '#fff'); r.addColorStop(0.55, '#fff'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
-  const pudMat = new THREE.MeshStandardMaterial({ color: '#2e3a44', roughness: 0.04, metalness: 0.0, envMapIntensity: 2.6, transparent: true, opacity: 0, alphaMap: pudTex, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  const puddles = NP ? new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), pudMat, NP) : null;
-  if (puddles) { puddles.count = 0; puddles.frustumCulled = false; puddles.name = 'weather puddles'; puddles.renderOrder = 1; scene.add(puddles); }
-  let pudT = 0;
-  const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3();
-  const hsh = (a, b, k) => { const s = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
-  function placePuddles(cx, cz, size) {
-    if (!puddles) return;
-    const CELL = 7, R = 38; let n = 0;
-    const i0 = Math.floor((cx - R) / CELL), i1 = Math.floor((cx + R) / CELL), k0 = Math.floor((cz - R) / CELL), k1 = Math.floor((cz + R) / CELL);
-    for (let i = i0; i <= i1 && n < NP; i++) for (let k = k0; k <= k1 && n < NP; k++) {
-      if (hsh(i, k, 1) > 0.2) continue;
-      const x = (i + 0.2 + hsh(i, k, 2) * 0.6) * CELL, z = (k + 0.2 + hsh(i, k, 3) * 0.6) * CELL;
-      if (Math.hypot(x - cx, z - cz) > R) continue;
-      const w = TT()?.waterAt?.(x, z); if (w && w.depth > -0.2) continue;
-      const y = heightAt(x, z), r = 0.7 + hsh(i, k, 4) * 1.5;
-      if (Math.abs(heightAt(x + r, z) - y) > 0.08 || Math.abs(heightAt(x, z + r) - y) > 0.08 || Math.abs(heightAt(x - r, z) - y) > 0.08 || Math.abs(heightAt(x, z - r) - y) > 0.08) continue;   // level ground only
-      const sz = r * size;
-      puddles.setMatrixAt(n++, m4.compose(v3.set(x, y + 0.035, z), q4.identity(), s3.set(sz * (1 + hsh(i, k, 5) * 0.5), 1, sz)));
-    }
-    puddles.count = n; puddles.instanceMatrix.needsUpdate = true;
-  }
-
   // ---- state
   const N = regionNumbers(['clear', null, 0, 1]);
   const state = { flash: 0, strikes: 0, lastStrike: null, wet: 0, preview: null, thunderQueued: 0 };
+  let lastWet = 0;
   let flash = 0, holdFlash = 0, restrike = -1, boltLife = 0, lastT = null, warm = 3, previewRow = null, previewSince = 0, localT = 0;
   const strikeDir = new THREE.Vector3(1, 0, 0);
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), toCam = new THREE.Vector3(), side = new THREE.Vector3();
@@ -244,7 +224,7 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
   }
 
   const wx = {
-    numbers: N, state, precip, skyLayer, bolt, flashLight, puddles, gfx,
+    numbers: N, state, precip, fx, skyLayer, bolt, flashLight, puddles: fx.ground.group, gfx,
     get wind() { return windOf(); },
     /** The one wind (render/wind.js) once it exists: rain leans with it and the weather sets it (setFromWeather). */
     setWind(w) { oneWind = w || null; },
@@ -255,11 +235,12 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       q = next; const G = WEATHER_GFX[next] || WEATHER_GFX.medium;
       // never above what was made at start (no new buffers or shaders mid-game)
       gfx.rainDrops = Math.min(G.rainDrops, G0.rainDrops); gfx.snowFlakes = Math.min(G.snowFlakes, G0.snowFlakes); gfx.debris = Math.min(G.debris, G0.debris);
+      fx.setQuality(next);
       warm = 3;                                                // a new after-effect chain: draw everything once while hidden
     },
     stats() {
-      return { quality: q, rainDrops: precip.streaks?.mesh.visible ? precip.streaks.mesh.geometry.instanceCount : 0, splashes: precip.splashes ? precip.splashes.count : 0,
-        sheets: !!precip.sheets?.mesh.visible, puddles: puddles?.count || 0, strikes: state.strikes, weather: N.key, wet: +state.wet.toFixed(2) };
+      const F = fx.stats();
+      return { ...F, quality: q, sheets: F.sheets, puddles: F.puddles ? 1 : 0, strikes: state.strikes, weather: N.key, wet: +state.wet.toFixed(2) };
     },
     /**
      * dt seconds. wire/seed from the world state (wstate.wx / wxs), time = the world clock in seconds (for strikes and
@@ -277,17 +258,19 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       const W = windOf();
       // World Forge's wind is 0..1; the one wind's storm is ~1.35 — scaled so a storm bends the woods hardest
       // snow settles on the trees while it snows (Tree Kit round 3: white on every upward leaf and limb, melting slower)
-      if (oneWind?.setFromWeather) oneWind.setFromWeather({ strength: N.wind * 1.55, gust: 0.3 + N.wind * 0.65, snow: Math.min(1, (N.snow || 0) * 1.25) }); else ownWind.update(dt, N.wind);
+      if (oneWind?.setFromWeather) oneWind.setFromWeather({ strength: N.wind * 1.55, gust: 0.3 + N.wind * 0.65, snow: Math.min(1, (N.snow || 0) * 1.25) });
+      else { ownWind.setFromWeather({ strength: N.wind * 1.55, gust: 0.3 + N.wind * 0.65 }); ownWind.update(dt); }
       ATMOS.set({ wind: [W.dirX, W.dirZ] });
-      // wetness: soaks in over ~40 s of rain, dries over ~4 minutes
-      state.wet = clamp01(state.wet + (N.rain > 0.1 ? dt * N.rain / 40 : -dt / 240));
-      // ---- rain etc. (Farhold)
+      // ---- the ONE weather (Tree Kit): rain, veils, mist, spray, drips, wet ground and puddles; it eases the wetness
+      // itself (soaks in over ~half a minute of rain, dries over ~3 minutes) and wets the trees through the wind
       fogNow.copy(scene.fog.color);
       rainCol.copy(fogNow).lerp(new THREE.Color('#8fa2b6'), 0.5).multiplyScalar(0.5 + 0.2 * (1 - N.gloom));   // drops darker than the sky: rings and streaks never read as white chalk
-      precip.update(dt, { camera, weather: N, wind: W, terrain, colour: rainCol, flash: flash * flash, viewHeight: view.size?.h || 720, fogColour: fogNow, biome: 'temperateForest', daylight: 1 - N.gloom * 0.4 });
-      // Farhold's splash rings are drawn for a darker world: here they are fainter and take the rain's own colour
+      if (state.wet !== lastWet) fx.setWet(state.wet);           // a test or the editor set it: start from there
+      fx.update(dt, { camera, weather: { rain: N.rain, snow: N.snow, gloom: N.gloom, mist: Math.max(N.fog || 0, (N.rain || 0) * 0.6), cloud: N.cloud, dust: N.dust || 0 },
+        colour: rainCol, flash: flash * flash, viewHeight: view.size?.h || 720, fogColour: fogNow, daylight: 1 - N.gloom * 0.4 });
+      state.wet = lastWet = fx.wet;
+      // splash rings are drawn fainter here and take the rain's own colour
       if (precip.splashes) { precip.splashes.uniforms.uAmount.value *= 0.42; precip.splashes.uniforms.uColor.value.copy(rainCol).multiplyScalar(1.3); }
-      if (q === 'low') { if (precip.splashes) precip.splashes.mesh.visible = false; if (precip.sheets) precip.sheets.mesh.visible = false; }
       // ---- clouds
       const L = skyLayer;
       L.position.copy(view.sky.position); L.scale.setScalar(view.sky.scale.x * 0.97);
@@ -315,20 +298,11 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       skyU.uFlash.value = state.flash;
       flashLight.intensity = state.flash * WEATHER_LOOK.flashLight;
       flashLight.position.copy(camera.position).addScaledVector(strikeDir, 120); flashLight.target.position.copy(camera.position);
-      // ---- puddles
-      if (puddles) {
-        pudT -= dt;
-        const size = smooth(0.05, 0.7, state.wet);
-        if (pudT <= 0) { pudT = 0.6; if (size > 0.01) placePuddles(camera.position.x, camera.position.z, size); else puddles.count = 0; }
-        pudMat.opacity = size * 0.85;
-      }
       // ---- warm-up: the first frames after start (or a quality change) draw every weather piece once, invisibly, so
       // their shaders are built now and never when the first storm arrives mid-game (rule 29)
       if (warm > 0) {
         warm--;
-        for (const m of [precip.streaks, precip.splashes, precip.sheets, precip.snow, precip.debris]) if (m) { m.mesh.visible = true; if (m.uniforms.uAmount) m.uniforms.uAmount.value = 0; }
         if (boltGeo.drawRange.count === 0) { boltPos.fill(0, 0, 18); boltGeo.setDrawRange(0, 6); boltGeo.attributes.position.needsUpdate = true; boltMat.color.setRGB(0, 0, 0); }
-        if (puddles && !puddles.count) { puddles.count = 1; puddles.setMatrixAt(0, m4.makeScale(0.001, 0.001, 0.001)); puddles.instanceMatrix.needsUpdate = true; }
       }
       return N;
     },
@@ -355,10 +329,9 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       ATMOS.set({ wet: state.wet * (view.lookFx?.wet || 0) });       // the Look's wet look: soaked ground darkens in the rain (0 in Classic)
     },
     dispose() {
-      precip.dispose();
-      for (const o of [skyLayer, bolt, flashLight, flashLight.target, puddles]) if (o) scene.remove(o);
+      fx.dispose();
+      for (const o of [skyLayer, bolt, flashLight, flashLight.target]) if (o) scene.remove(o);
       skyLayer.geometry.dispose(); skyMat.dispose(); deckTex.dispose(); paint.dispose(); boltGeo.dispose(); boltMat.dispose();
-      if (puddles) { puddles.geometry.dispose(); pudMat.dispose(); pudTex.dispose(); }
     },
   };
 

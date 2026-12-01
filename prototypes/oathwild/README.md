@@ -437,19 +437,24 @@ per region, so everyone in a world sees the same storm.
   messages from the world clock.
 - **Lightning is the same for everyone** — one roll per second of world time from the world's seed
   (`strikesBetween`); each player hears the thunder after their own distance (343 m a second).
-- **Drawing** — `js/client/render/weather.js`: Farhold's rain on the graphics card (`prototypes/farhold/js/rain.js`, used
-  by path: streaks leaning with the wind, splashes and rings, grey sheets of rain in the distance, blown leaves in a
-  gale), a cloud layer inside the sky (Thousandvale's painted cloudy sky round the horizon — `img/sky/cloudy.webp`,
+- **Drawing** — `js/client/render/weather.js`: the Tree Kit's ONE weather (`treekit/js/weather-fx.js` through
+  `treekit/js/kit.js` — Farhold's rain on the graphics card moved there 2026-11-30 and improved; this game no longer
+  imports Farhold's copy): rain in a near and a far layer leaning and gusting with the ONE wind, splash rings and crowns,
+  grey sheets far out, a rain curtain blowing past, low mist and spray in heavy rain, drips under wet trees, wet bark
+  and leaves, blown leaves in a gale, and wet ground with puddles on flat low spots (rippled; reflections by quality), a cloud layer inside the sky (Thousandvale's painted cloudy sky round the horizon — `img/sky/cloudy.webp`,
   copied from `thousandvale/assets/sky/` — plus Farhold's cloud deck crossing overhead downwind, grey veil in a storm),
   a bolt with branches, a light made once with the view that flashes the ground (rule 29), the sky lit from inside,
   thunder (`sfx` `thunder`), gloom (less sun and sky fill, slate-grey fog, slightly lower exposure and colour), fog that
-  pulls the view in and thickens the valley mist, cloud shadows that come and go with the cover, puddles on level ground
-  that grow the longer it rains and mirror the sky, and the rain / storm sound bed (`ambience.rain.*`, `ambience.storm`).
+  pulls the view in and thickens the valley mist, cloud shadows that come and go with the cover, and the rain / storm sound bed (`ambience.rain.*`, `ambience.storm`).
   Motes fade and butterflies shelter in the rain (`render/ambient.js` `wet`, `bedOverride`).
 - **Wind** — the weather drives the ONE wind (`render/wind.js`, tree kit round): every frame `setFromWeather({ strength: wind × 1.55, gust })`, so a storm bends the woods hardest and the rain leans the same way as the trees and grass. (Farhold's wind stands in only if the one wind is missing.)
-- **Cost** — all pooled and made at start, drawn once hidden in the first frames so nothing compiles when the first storm
-  arrives. Low: 1,600 rain streaks, no splashes, sheets, puddles or blown leaves. Medium 4,200 / 160 splashes / 40
-  puddles; High 7,000 / 300 / 72. Measured numbers: `tests/ui/weather-shots.mjs`.
+- **Cost** — all pooled and made at start, drawn once hidden in the first frames (High's mirror too) so nothing compiles
+  when the first storm arrives (0 programs built while the weather changed, checked 2026-11-30). The graphics setting maps
+  straight onto the Tree Kit's tiers (`WEATHER_QUALITY`): Low 2,600 streaks, wet glossy ground and dark puddles, no
+  splashes, sheets, mist or reflections; Medium + far rain, splashes and crowns, curtains, mist, spray, the sky in the
+  puddles; High more of each and a real mirror in the puddles (drawn every other frame here). Measured on the dev PC
+  (RTX 3080 Ti, uncapped, in a storm next to Larkford): Low +0.6 ms a frame, Medium +1.3 ms, High +3.5 ms.
+  Pictures: `tests/ui/weather-shots.mjs`.
 - **Dev** — `{ t: 'devWeather', key: 'storm', region?, lock?, instant?, secs? }` or `{ t: 'devWeather', release: true }`
   (dev world server only). Map editor: `mountWeatherPicker(slot, { weather, onForce })` from
   `js/client/weather-picker.js` (preview here, or hold one for the dev world). Tests: `tests/net/weather.test.mjs`

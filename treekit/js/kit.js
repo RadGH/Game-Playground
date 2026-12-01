@@ -22,6 +22,9 @@
 //   treeTint(x, z, vary) the per-tree shade makeForest gives a tree at x, z (for a game that instances by itself)
 //   preloadTrees(quality) loads the bark / leaf pictures before the first tree (optional)
 //   createWind, WIND_PRESETS, WEATHER_WIND, applyTreeWind, WIND_GLSL   the ONE wind (js/wind.js)
+//   createWeather(scene, o)  the ONE weather drawn round the camera (js/weather-fx.js): rain that leans and gusts with the
+//                      wind, splashes and crowns, veils, mist, spray, wet ground, puddles with reflections, drips, wet trees
+//   weatherNumbers, easeWetness, puddleMask, WEATHER_QUALITY, qualityTier, createLightning   its pure side (js/weather.js)
 //   buildStoryTree, tuftAtlas, treeMaterials   the lower level, for a game that groups trees its own way (Oathwild)
 import * as THREE from 'three';
 import { SPECIES } from './species.js';
@@ -37,6 +40,8 @@ export { createFallingLeaves, makeLeafPile, makeLeafPiles } from './effects.js';
 export { planBiome, biomeList } from './biome.js';
 
 export { createWind, WIND_PRESETS, WEATHER_WIND, applyTreeWind, WIND_GLSL } from './wind.js';
+export { createWeather, createPrecipitation, DEBRIS } from './weather-fx.js';
+export { weatherNumbers, easeWetness, wetTarget, puddleMask, WEATHER_KINDS, WEATHER_QUALITY, QUALITY_NAMES, qualityTier, createLightning, flashAt, bumpAt, rainVelocity, snowDrift, debrisVelocity } from './weather.js';
 export { buildStoryTree, storyPlan } from './build.js';
 export { tuftAtlas } from './tufts.js';
 export { treeMaterials } from './materials.js';

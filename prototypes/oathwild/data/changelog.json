@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-rain",
+   "date": "2026-11-30",
+   "title": "Better rain and storms",
+   "items": [
+    "Rain leans and gusts with the wind: you can see a gust sweep through the rain, and storms fall in heavier sheets with a curtain of rain blowing past and low mist on the ground.",
+    "Drops splash on the ground with little bursts of water, and rings ripple across the puddles.",
+    "The ground gets darker and shinier the longer it rains, and puddles fill the flat, low spots. On High graphics the puddles mirror the trees, houses and people round them; on Medium they show the sky; on Low (phones) the ground is wet and glossy with no mirror.",
+    "Trees drip under their crowns while they are wet, and their bark and leaves look darker and wet until they dry after the rain."
+   ]
+  },
+  {
    "id": "2026-11-30-towns",
    "date": "2026-11-30",
    "title": "Roomier towns, a market square and Thornwatch's wall",

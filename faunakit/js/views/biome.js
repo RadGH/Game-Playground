@@ -1,16 +1,22 @@
 // In a biome: a Biome Kit biome (its own trees, rocks, props and grass — biomekit is imported, not changed) with the
 // animals the matrix says live there, placed by planFauna: birds perching in its tree crowns, small animals by its
 // water, flowers and rocks, and the large animals we have good models for walking on the four-leg gait.
+// The large animals move through the Crowd Kit (shared/crowd.js — owner 2026-11-30: "boars move through each other",
+// "bears walking into trees"): each group is a herd (wolves a pack) that grazes, moves on and runs from you together,
+// nobody walks through anybody, and every tree trunk, rock and prop in the plan is a solid thing sized as drawn.
 import { biomeList, planBiome, buildBiome, tickGrass } from '../../../biomekit/js/kit.js';
 import { createWind, WIND_PRESETS } from '../../../treekit/js/kit.js';
 import { planFauna, faunaFor, faunaKind, STATUS_LABEL, FAUNA } from '../plan.js';
 import { makeFlock, makeCritter } from '../draw.js';
 import { loadAnimal, RIGS } from '../models.js';
 import { BIRDS } from '../birds.js';
+import { createCrowd } from '../../../shared/crowd.js';
 
 // which rigged model draws a large animal here (only good ones: fal models; the Quaternius stag for deer until a fal one is bought)
 const MODEL_FOR = { wolf: 'wolf_fal', bear: 'bear_fal', boar: 'boar_fal', mountain_lion: 'lion_fal', camel: 'camel_fal', shadow_hound: 'wolf_fal' };
 const TINT = { shadow_hound: '#2a2238' };
+const PACK = new Set(['wolf', 'shadow_hound']);
+const RUN = { wolf: 5.5, shadow_hound: 5.5, mountain_lion: 5, bear: 4.2, boar: 4.4, camel: 4, deer: 6 };   // top speed (m/s); they walk at ~a third
 
 export async function mount(ctx) {
   const { THREE, scene, camera, controls, ui, frameSun, q, setDay } = ctx;
@@ -18,7 +24,8 @@ export async function mount(ctx) {
   const st = { biome: biomes.some(b => b.id === q.get('biome')) ? q.get('biome') : 'temperate_deciduous', time: ['day', 'dusk', 'night'].includes(q.get('time')) ? q.get('time') : 'day', seed: 1, quality: 'medium' };
   const wind = createWind({ seed: 3, ...WIND_PRESETS.breeze, angle: 0.5 });
   const groundAt = (x, z) => 1.1 * Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.04 - 0.4) + 0.4 * Math.sin(x * 0.11 + z * 0.08);
-  let land = null, groups = [], beasts = [], plan = null, fauna = null, clock = 0, token = 0;
+  let land = null, groups = [], beasts = [], plan = null, fauna = null, clock = 0, token = 0, crowd = null;
+  const threat = { x: 0, z: 0, range: 0 };
   const c1 = ui.card('In a biome', 'A Biome Kit biome with the animals the matrix puts there, placed from what the biome holds: birds in its tree crowns, frogs and herons by its water, butterflies on its flowers, lizards on its rocks. Large animals we have good models for walk on the new four-leg gait.');
   ui.seg(c1, 'Time', [['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']], st.time, v => { st.time = v; build(); });
   const bar = document.createElement('div'); bar.className = 'fk-row';
@@ -30,7 +37,7 @@ export async function mount(ctx) {
 
   function clear() {
     for (const g of groups) g.dispose(); groups = [];
-    for (const b of beasts) b.group.removeFromParent(); beasts = [];
+    for (const b of beasts) b.group.removeFromParent(); beasts = []; crowd = null;
     if (land) { land.userData.dispose?.(); land.removeFromParent(); land = null; }
   }
   async function build() {
@@ -47,7 +54,8 @@ export async function mount(ctx) {
       const f = faunaFor(st.biome, { time: st.time }).find(x => MODEL_FOR[x.id]);
       if (f) { const t = plan.trees[0], x = t ? t.x + 9 : 10, z = t ? t.z + 6 : 10; fauna.spawns.push({ kind: f.id, label: f.label, drawn: 'model', count: Math.min(3, f.group[1]), x, y: groundAt(x, z), z, radius: 8, seed: 7 }); }
     }
-    const pondY = groundAt(0, 0);
+    // one crowd for the large animals: the plan's colliders (tree trunks as drawn, rocks, props) are solid
+    crowd = createCrowd({ seed: st.seed, obstacles: plan.colliders, bounds: { x: 0, z: 0, r: 53 }, threats: [threat] });
     for (const s of fauna.spawns) {
       if (s.drawn === 'bird') {
         const r = BIRDS[s.kind] ? s.radius : 20;
@@ -56,17 +64,24 @@ export async function mount(ctx) {
       } else if (s.drawn === 'critter') {
         const g = makeCritter(s.kind, { count: s.count, area: { x: s.x, z: s.z, r: Math.max(2, s.radius) }, groundAt, seed: s.seed % 1000, quality: st.quality, looks: 2, water: { y: s.y + 0.02 } });
         scene.add(g.group); groups.push(g);
-      } else if (MODEL_FOR[s.kind] && beasts.length < 8) {
-        for (let i = 0; i < Math.min(s.count, 3); i++) {
+      } else if (MODEL_FOR[s.kind] && beasts.length < 12) {
+        const members = [];
+        for (let i = 0; i < Math.min(s.count, 5); i++) {
           const a = await loadAnimal(MODEL_FOR[s.kind], { groundAt });
           if (my !== token) return;
           if (TINT[s.kind]) a.group.traverse(o => { if (o.isMesh && o.material?.color) { o.material = o.material.clone(); o.material.color.set(TINT[s.kind]); } });
-          const x = s.x + i * 2.5, z = s.z + i * 1.5;
+          // its body: a circle as wide as the animal, reaching most of the way to nose and tail
+          const box = new THREE.Box3().setFromObject(a.group), len = box.max.z - box.min.z, wid = box.max.x - box.min.x;
+          const r = Math.max(0.25, Math.max(wid * 0.5, len * 0.36));
+          // a free spot near the group's place (never inside a trunk or a rock)
+          let x = s.x, z = s.z;
+          for (let k = 0; k < 40; k++) { const ang = k * 2.39996 + i, d = 1.5 + Math.sqrt(k + i) * r * 1.6; x = s.x + Math.cos(ang) * d; z = s.z + Math.sin(ang) * d; if (crowd.isFree(x, z, r * 1.1) && !crowd.agents.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r + 0.2)) break; }
           a.group.position.set(x, groundAt(x, z), z);
           a.kind = s.kind;
-          a.wander = { home: [s.x, s.z], r: Math.max(6, s.radius * 2), target: null, speed: 0, t: i * 1.3 };
-          scene.add(a.group); beasts.push(a);
+          a.agent = crowd.add({ x, z, r, speed: RUN[s.kind] || 4.5, accel: 6, mass: r * r * 4 });
+          scene.add(a.group); beasts.push(a); members.push(a.agent);
         }
+        if (members.length) (PACK.has(s.kind) ? crowd.pack : crowd.herd)(members, { home: [s.x, s.z], radius: Math.max(9, s.radius * 2), spread: Math.max(2.2, members[0].r * 3.2), pace: PACK.has(s.kind) ? 0.42 : 0.3, scare: 9 });
       }
     }
     focus(beasts[0] ? beasts[0].kind : (fauna.spawns.find(x => ['duck', 'goose', 'hen', 'heron'].includes(x.kind)) || fauna.spawns.find(x => x.drawn === 'critter' && !/fly|moth|midge|ray|beetle/.test(x.kind)) || fauna.spawns[0])?.kind);
@@ -89,36 +104,33 @@ export async function mount(ctx) {
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * Math.PI * 2, cx = p[0] + Math.cos(a) * far, cz = p[2] + Math.sin(a) * far;
       let clear = Infinity;
-      for (const t of plan.trees) for (const f of [0.25, 0.5, 0.75, 1]) clear = Math.min(clear, Math.hypot(t.x - (p[0] + (cx - p[0]) * f), t.z - (p[2] + (cz - p[2]) * f)) - (1 + t.h * 0.08));
+      for (const t of plan.colliders) for (const f of [0.25, 0.5, 0.75, 1]) clear = Math.min(clear, Math.hypot(t.x - (p[0] + (cx - p[0]) * f), t.z - (p[2] + (cz - p[2]) * f)) - (0.8 + t.r));   // the drawn trunks / rocks
       if (!best || clear > best.clear) best = { clear, cx, cz };
     }
     camera.position.set(best.cx, p[1] + far * 0.62, best.cz); controls.target.set(p[0], p[1] + (b ? 0.8 : 0.2), p[2]); controls.update();
   }
 
-  function wander(a, dt) {
-    const w = a.wander; w.t -= dt;
-    if (!w.target || w.t < 0) {
-      const r = Math.random();
-      w.speed = r < 0.35 ? 0 : r < 0.85 ? 1.3 : 3.6; w.t = 3 + Math.random() * 6;
-      const ang = Math.random() * 6.28, d = Math.random() * w.r;
-      w.target = [w.home[0] + Math.cos(ang) * d, w.home[1] + Math.sin(ang) * d];
-    }
-    const g = a.group, dx = w.target[0] - g.position.x, dz = w.target[1] - g.position.z, dist = Math.hypot(dx, dz);
-    let sp = dist < 0.8 ? 0 : w.speed;
-    if (sp > 0) {
-      const yaw = Math.atan2(dx, dz); let d = yaw - g.rotation.y; d = ((d + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-      g.rotation.y += d * Math.min(1, dt * 2); if (Math.abs(d) > 1) sp *= 0.4;
-      g.position.x += Math.sin(g.rotation.y) * sp * dt; g.position.z += Math.cos(g.rotation.y) * sp * dt;
-    }
-    g.position.y = groundAt(g.position.x, g.position.z);
-    a.update(dt, { speed: sp });
+  // the crowd moved it: put the model where its body is, facing where it walks, the gait at its real speed
+  function place(a, dt) {
+    const g = a.group, ag = a.agent;
+    g.position.set(ag.rx, groundAt(ag.rx, ag.rz), ag.rz);
+    g.rotation.y = ag.heading;
+    a.update(dt, { speed: Math.hypot(ag.vx, ag.vz) });
+  }
+  // you are a threat when the camera comes down near them (they run together, then settle)
+  function threatFrom(cam) {
+    const gy = groundAt(cam.x, cam.z);
+    threat.x = cam.x; threat.z = cam.z; threat.range = cam.y - gy < 4 ? 9 : 0;   // only when you come down among them
   }
 
   await build();
   return {
-    tick(dt) { clock += dt; wind.update(dt); tickGrass(wind, clock); land?.userData?.grass?.update(camera.position); for (const b of beasts) wander(b, dt); },
+    tick(dt) { clock += dt; wind.update(dt); tickGrass(wind, clock); land?.userData?.grass?.update(camera.position); if (crowd) { threatFrom(camera.position); crowd.update(dt); for (const b of beasts) place(b, dt); } },
     hud: () => [['Biome', biomes.find(b => b.id === st.biome)?.label || ''], ['Animals', ui.n0((fauna?.counts.animals || 0) + beasts.length)]],
-    stats: () => ({ biome: st.biome, time: st.time, spawns: fauna?.spawns.length, animals: fauna?.counts.animals, beasts: beasts.length, groups: groups.length }),
+    stats: () => ({ biome: st.biome, time: st.time, spawns: fauna?.spawns.length, animals: fauna?.counts.animals, beasts: beasts.length, groups: groups.length, crowd: crowd ? { ...crowd.stats(), minGap: crowd.agents.length > 1 ? crowd.minGap() : null, inTrunk: crowd.agents.filter(a => crowd.obstacles?.hit(a.x, a.z, a.r * 0.8)).length, herds: crowd.groups.map(g => g.state), kinds: [...new Set(beasts.map(b => b.kind))], at: beasts.length ? [beasts[0].agent.x, groundAt(beasts[0].agent.x, beasts[0].agent.z), beasts[0].agent.z] : null } : null }),
+    /** For tests and screenshots: where the large animals stand ({ kind, x, z, r }), and scaring them from a point. */
+    beasts: () => beasts.map(b => ({ kind: b.kind, x: b.agent.x, z: b.agent.z, r: b.agent.r })),
+    scare: (x, z) => { for (const g of crowd?.groups || []) g.flee(x, z, 20); },
     dispose() { token++; clear(); },
   };
 }

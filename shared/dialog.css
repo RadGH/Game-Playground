@@ -16,6 +16,8 @@
 .gdlg-input:focus { outline: 2px solid var(--dlg-accent, #d9a43a); outline-offset: 1px; }
 .gdlg-code { display: flex; gap: 8px; } .gdlg-code .gdlg-input { flex: 1; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
 .gdlg-copy { flex: none; margin-bottom: 16px; }
+.gdlg-check { display: flex; align-items: center; gap: 10px; margin: -4px 0 16px; min-height: 40px; cursor: pointer; color: var(--dlg-ink, #3a2814); font-size: 15px; }
+.gdlg-check input { width: 22px; height: 22px; flex: none; accent-color: var(--dlg-accent, #d9a43a); }
 .gdlg-btns { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .gdlg-btn, .gdlg-copy { min-height: 44px; min-width: 96px; padding: 0 18px; border-radius: 10px; cursor: pointer; font: 600 15px var(--dlg-font, Spectral, Georgia, serif);
   border: 1.5px solid var(--dlg-edge, #b4893c); background: transparent; color: var(--dlg-ink, #3a2814); }

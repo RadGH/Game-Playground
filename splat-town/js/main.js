@@ -17,6 +17,7 @@ import { densityFor } from './splats.js';
 import { buildModels } from './models.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWhatsNew } from '../../shared/whats-new.js';
+import { steerMoves } from '../../shared/crowd.js';
 
 stopPageZoom();
 const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'splat-town', title: "What's new" });
@@ -303,14 +304,12 @@ function npcThink(a, dt) {
   a.path = W.walk.path([a.x, a.z], to);
   a.wait = 2 + Math.random() * 5;
 }
-function separate() {
-  for (let i = 0; i < actors.length; i++) for (let j = i + 1; j < actors.length; j++) {
-    const A = actors[i], B = actors[j], dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
-    if (d > 0 && d < 0.7) {
-      const k = (0.7 - d) / 2 / d;
-      if (A.npc) { A.x -= dx * k; A.z -= dz * k; } if (B.npc) { B.x += dx * k; B.z += dz * k; }
-    }
-  }
+// the Crowd Kit (shared/crowd.js, owner 2026-11-30): villagers step round each other instead of through, and are
+// pushed apart if they touch; the hero is never pushed; everyone stays on walkable ground
+function separate(dt) {
+  for (const a of actors) { a.r = 0.35; a.fixed = !a.npc; }
+  steerMoves(actors, dt);
+  for (const a of actors) if (a.npc) [a.x, a.z] = W.walk.push(a.x, a.z);
 }
 
 // ---------------------------------------------------------------- time of day: sun, sky, the hero's light
@@ -350,8 +349,8 @@ function frame(now) {
   uniforms.uShadowOn.value = S.shadows ? 1 : 0;
   if (S.clock) { S.hour = (S.hour + dt * 24 / 240) % 24; setTime(S.hour); if (Math.random() < 0.02) syncHour(); }
   if (W && !building) {
-    for (const a of actors) stepActor(a, dt);
-    separate();
+    for (const a of actors) { a.px = a.x; a.pz = a.z; stepActor(a, dt); }
+    separate(dt);
     for (const a of actors) {
       const g = a.tab.group; g.position.set(a.x, 0, a.z); g.rotation.y = a.yaw;
       a.tab.update(dt); g.updateMatrixWorld(true); a.splat.update();

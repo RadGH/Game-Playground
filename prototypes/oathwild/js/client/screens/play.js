@@ -225,6 +225,20 @@ export async function show(app, { enter = null } = {}) {
   const keepSpot = id => { const u = S.units.get(id); if (u) goneAt.set(id, [u.x, u.y, u.z]); };
   const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y, u.z] : goneAt.get(id) || null; };
   /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
+  // report #214 (owner 2026-12-01: 'separate in combat and not-in-combat stances so that the character puts their
+  // weapons at their waist or on their back when not in use, and take them out when entering combat. Press Z to
+  // manually toggle it (desktop only, no mobile button)'): a hero's weapons are drawn while the server says they are in
+  // combat (UF.fight) or they attacked / cast in the last few seconds, and put away otherwise (Tabard api.sheathe).
+  // Z sets my own choice until the next fight starts.
+  let zSheath = null, wasFight = false;
+  function sheathFor(u, a) {
+    const b = a.body; if (!b?.sheathe || u.info.k !== 'player') return;
+    const fight = !!(u.fl & UF.fight) || performance.now() / 1000 - (u.actedAt || -9) < 4;
+    let want = !fight || !!(u.fl & UF.mounted);
+    if (u.id === S.meId) { if (fight && !wasFight) zSheath = null; wasFight = fight; if (zSheath != null && !(fight && performance.now() / 1000 - (u.actedAt || -9) < 4)) want = zSheath; }
+    if (b.sheathed !== want) b.sheathe(want);
+  }
+  function sheathToggle() { const a = actors.get(S.meId); zSheath = !(a?.body?.sheathed); }
   const elWords = new Map();   // #201: foe|element -> until when its Weak / Resisted word stays quiet
   const drawDelay = e => (clockOff == null || e.at == null || Array.isArray(e.at) ? (app.tuning?.interpDelay ?? 0.1) : Math.max(0, Math.min(0.5, e.at - (performance.now() / 1000 + clockOff - (app.tuning?.interpDelay ?? 0.1)))));
   // ---------------------------------------------------------------- monster tells (lessons rule 39: every blow can be seen and dodged)
@@ -806,6 +820,7 @@ export async function show(app, { enter = null } = {}) {
     if (input.take('dodge')) dodgePress = true;
     if (input.take('mount')) mountPress = true;
     if (input.take('power')) powerPress = true;
+    if (input.take('sheathe')) sheathToggle();                // #214: Z draws / puts away my weapons (desktop)
     if (input.take('potion')) potionPress = true;           // D9: the healing draught (Q / L3 / the flask button)
     if (input.take('target')) pickTarget(false);
     if (input.take('targetNext')) pickTarget(true);
@@ -885,6 +900,7 @@ export async function show(app, { enter = null } = {}) {
       a.place(u.x, u.y + a.lift, u.z, u.drawFacing);
       a.channeling = !!(u.fl & (UF.channel | UF.casting)) || (u.id === S.meId && pred.casting());   // D3: a wind-up holds the casting pose too
       if (!!(u.fl & UF.mounted) !== !!a.mounted) actors.setMounted(a, !!(u.fl & UF.mounted));
+      sheathFor(u, a);                                          // #214: weapons at the hip / on the back out of combat
       if (u.downed && !a.dead) a.act('death'); else if (!u.downed && a.dead && !dying.has(u.id)) a.revive();
       actors.moveClip(a, u.speed);
     }

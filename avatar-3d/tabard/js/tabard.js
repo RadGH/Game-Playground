@@ -405,6 +405,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     }
     if (slot === 'mainhand' && !list.length) holdPole = false;
     attached[slot] = list; hairRule();
+    if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
   }
 
   // A cape is stiff (one piece on the upper back), so leaning forward would lift it out behind like a board. Each frame
@@ -495,6 +496,56 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     hd.parent.getWorldQuaternion(_qh); hd.quaternion.copy(_qh.invert().multiply(_q));
   }
 
+  // ---- sheathed weapons (Oathwild owner report #214, 2026-12-01: "separate in combat and not-in-combat stances so that
+  // the character puts their weapons at their waist or on their back when not in use, and take them out when entering
+  // combat"). api.sheathe(true) moves each held weapon's holder off the hand onto the body: a one-hander to the left hip
+  // (point down and back, a cross-draw), an off-hand weapon to the right hip, a staff / spear / two-hander / bow across
+  // the back (grip low on the left, head over the right shoulder). Shields stay on the arm. api.sheathe(false) puts
+  // them back in the hand on their own sockets. The place is worked out in the BODY's frame (its forward and up) from
+  // the spine / pelvis bones as they stand at that moment, then kept in that bone's frame, so it rides the body.
+  let sheathed = false;
+  const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3(), _sp = new THREE.Vector3(), _ss = new THREE.Vector3(), _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion();
+  const isShieldItem = id => { const it = D.items.items[id]; return /shield|buckler|aegis|bulwark/.test(`${id} ${it?.attach || ''}`); };
+  function stowOne(h, slot) {
+    if (!h.userData.held) h.userData.held = { parent: h.parent, matrix: h.matrix.clone() };
+    const it = D.items.items[worn[slot]] || {}, fi = it.fal ? D.fal.items[it.fal] : null;
+    const back = slot === 'mainhand' && (holdPole || it.hold === 'pole' || fi?.grip === 'palm_l');
+    const bone = back ? (bones.spine_02 || bones.spine_01) : (bones.pelvis || bones.spine_01);
+    if (!bone) return;
+    group.updateMatrixWorld(true);
+    root.getWorldQuaternion(_sq);
+    const fw = new THREE.Vector3(0, 0, 1).applyQuaternion(_sq), up = new THREE.Vector3(0, 1, 0).applyQuaternion(_sq);
+    const left = new THREE.Vector3().crossVectors(up, fw).normalize();     // the body's own left (+X with +Z forward)
+    h.updateMatrixWorld(true); h.matrixWorld.decompose(_sp, _sq, _ss);
+    const ws = _ss.x;                                                      // keep the weapon its own size
+    bone.getWorldPosition(_sp);
+    if (back) {
+      _sp.addScaledVector(fw, -0.17).addScaledVector(left, 0.1).addScaledVector(up, -0.12);
+      _sz.copy(up).addScaledVector(left, -0.55).normalize();               // grip low left, head over the right shoulder
+    } else {
+      const side = slot === 'offhand' ? -1 : 1;                            // the main hand's weapon on the LEFT hip
+      _sp.addScaledVector(left, 0.17 * side).addScaledVector(fw, 0.03).addScaledVector(up, 0.04);
+      _sz.copy(up).multiplyScalar(-0.88).addScaledVector(fw, -0.42).addScaledVector(left, 0.03 * side).normalize();   // point down and back
+    }
+    _sx.crossVectors(fw, _sz); if (_sx.lengthSq() < 1e-4) _sx.crossVectors(up, _sz); _sx.normalize().multiplyScalar(back ? -1 : 1);
+    _sy.crossVectors(_sz, _sx).normalize();
+    _sm.makeBasis(_sx.multiplyScalar(ws), _sy.multiplyScalar(ws), _sz.clone().multiplyScalar(ws)).setPosition(_sp);
+    bone.updateMatrixWorld(true);
+    h.matrix.copy(bone.matrixWorld).invert().multiply(_sm);
+    bone.add(h);
+  }
+  function drawOne(h) {
+    const held = h.userData.held; if (!held) return;
+    held.parent.add(h); h.matrix.copy(held.matrix); delete h.userData.held;
+  }
+  function sheathe(on) {
+    sheathed = !!on;
+    for (const slot of ['mainhand', 'offhand']) {
+      if (slot === 'offhand' && isShieldItem(worn.offhand)) continue;
+      for (const h of attached[slot] || []) (sheathed ? stowOne(h, slot) : drawOne(h));
+    }
+  }
+
   function hairRule() {   // a head item's `hair` rule: 'hide' | 'under' | 'keep' (old data: hidesHair = 'hide')
     const h = D.items.items[worn.head], rule = h?.hair && typeof h.hair === 'object' ? h.hair[body] : h?.hair;   // may be per body
     const hide = h ? (rule ? rule === 'hide' : !!h.hidesHair) : false;
@@ -565,6 +616,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     get clip() { return currentName; },
     duration() { return current ? current.getClip().duration : 0; },
     play, equip, wearSet,
+    /** Oathwild #214: weapons to the hip / back (true) or in the hands (false); see sheathe() above */
+    sheathe, get sheathed() { return sheathed; },
     get look() { return curLook; },
     /** A Chibi 2.6 look (see above); null = the body's default look. */
     async setLook(look) { curLook = look; await applyLook(); },
@@ -593,7 +646,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           b.quaternion.multiply(_qa.setFromAxisAngle(_v.normalize(), sgn * 0.24 * k));
         }
       }
-      if (holdPole) {   // carrying a staff / two-hander: the holding pose (after calm, on the clean pose — see above)
+      if (holdPole && !sheathed) {   // carrying a staff / two-hander: the holding pose (after calm, on the clean pose — see above)
         let w = 0;
         for (const c of clips.values()) { const a = mixer.existingAction(c); if (a?.isRunning() && HOLD_CLIPS.test(c.name)) w += a.getEffectiveWeight(); }
         if (w > 0.001) poseHold(Math.min(1, w));

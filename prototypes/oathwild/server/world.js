@@ -844,6 +844,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (u.returning) f |= UF.returning;
     if (world.t < (u.safeUntil || 0)) f |= UF.safe;
     if (u.sta?.winded) f |= UF.winded;
+    if (u.kind === 'player' && world.t - (u.lastFight ?? -999) < (rules.data.combat.combatState?.seconds ?? 6)) f |= UF.fight;   // #214: in combat, weapons drawn
     return f;
   }
   function sendAll(events) {

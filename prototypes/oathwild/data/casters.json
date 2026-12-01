@@ -2,9 +2,11 @@
  "_doc": "How a wand, tome, staff, sceptre or off-hand focus ATTACKS in Oathwild (owner 2026-11-24: 'Did you keep the itemization from Thousandvale? Especially wands and tomes having special attacks or other effects'). The styles themselves are Thousandvale's (thousandvale/data/rules/caster-forms.json, read by path through js/rules/farhold.js and pinned by the drift guard): a wand rolls one of 13 styles by its id (weighted `w`), a tome one of 4 tome styles, a staff one of Thousandvale's two staff styles (22%) or else Farhold's element spell, an off-hand focus adds a rider. THIS file holds only what Oathwild adds or decides on top: the numbers for rules Thousandvale keeps in code (chain, homing, the staff's ground spell), the sceptre's swing, which style a starting kit gets, how an orb rolls its rider, a tome held in the off hand, named items, and how each style is drawn (`look`). js/rules/casters.js is the one reader; it writes every card sentence from the same plan js/rules/caster-attack.js fights with. Guessed values are marked in `_guessed`.",
  "_guessed": "sceptre.mult, homing, staffGround, starter, focusRoll, offhandTome, named items and their drop chances (Claude 2026-11-24; owner may overrule in one line).",
  "sceptre": {
-  "mult": 1.0,
+  "mult": 1,
   "minReach": 2.4,
-  "minArc": 1.6
+  "minArc": 1.6,
+  "holyShare": 0.5,
+  "_holy": "Report #187 (owner 2026-11-29: paladins want sceptres, a Diablo classic): holyShare of sceptres come out Hallowed (holy element; js/rules/casters.js hallowSceptre). Weapon shops always keep one on the rack (loot-tables.json shopAlways)."
  },
  "chain": {
   "range": 8,
@@ -122,7 +124,7 @@
   },
   "seeking": {
    "as": "missile",
-   "scale": 1.0
+   "scale": 1
   },
   "heavy": {
    "as": "missile",

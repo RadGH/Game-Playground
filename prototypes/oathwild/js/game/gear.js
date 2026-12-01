@@ -143,6 +143,14 @@ export function shopStock(rules, service, seed, { count = 12 } = {}) {
     it.id = `s${seed % 997}_${out.length}`;
     out.push(it);
   }
+  // report #187: what every shop of a kind keeps on its rack (loot-tables.json shopAlways: a sceptre at the weaponsmith)
+  for (const kind of kinds) for (const baseKey of LT.shopAlways?.[kind] || []) {
+    if (out.some(it => it.baseKey === baseKey)) continue;
+    const it = rules.rpg.loot.generate(baseKey, rng() < 0.35 ? 'magic' : 'normal', 'medium', { rng, ilvl: hi, level: hi });
+    if (!it) continue;
+    it.id = `s${seed % 997}_${out.length}`;
+    out.push(it);
+  }
   return out;
 }
 

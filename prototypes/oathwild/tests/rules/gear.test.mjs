@@ -194,3 +194,20 @@ test('report #191: a weapon worn without its training goes back to the bag (the 
   c.gear.weapon = old;
   assert.deepEqual(dropUnwearable(rules, c), [], 'a mage\'s own staff stays');
 });
+
+test('report #187: a paladin has sceptres to pick from — every weaponsmith keeps one, about half are Hallowed (holy), and a paladin may wield them', async () => {
+  const { shopStock } = await import('../../js/game/gear.js');
+  let n = 0, holy = 0, shops = 0;
+  for (let s = 1; s <= 30; s++) {
+    const st = shopStock(rules, { sells: ['weapon', 'armour'], levels: [1, 3] }, s * 7919);
+    const sc = st.filter(i => i.baseKey === 'scepter');
+    shops++; n += sc.length; holy += sc.filter(i => i.castElement === 'holy').length;
+    assert.ok(sc.length >= 1, `shop ${s} has a sceptre`);
+    for (const i of sc.filter(x => x.castElement === 'holy')) assert.match(i.name, /^Hallowed /, 'named for it, no other element word');
+  }
+  assert.ok(holy >= n * 0.3 && holy <= n * 0.7, `${holy} of ${n} sceptres hallowed`);
+  assert.equal(rules.data.lootTables.kinds.weapon.filter(k => k === 'scepter').length, 2, 'twice as common in the weapon pool');
+  const pal = buildCharacter(rules, PLANS.paladin.slice(0, 5), { seed: 3, gearLevel: 5 });
+  const sc = shopStock(rules, { sells: ['weapon'], levels: [3, 5] }, 11).find(i => i.baseKey === 'scepter');
+  assert.ok(canWear(rules, pal, sc, { slot: 'weapon' }).ok, 'a paladin wields a sceptre');
+});

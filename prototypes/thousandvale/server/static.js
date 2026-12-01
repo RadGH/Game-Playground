@@ -19,7 +19,7 @@ export const ALLOW = Object.freeze([
   'shared', 'vendor', 'assets',
   // experiments
   'armory', 'avatar-2d', 'avatar-3d', 'citykit', 'combined', 'conversations', 'highdef-3d', 'housekit', 'icons', 'iconkit', 'items', 'library', 'model-library',
-  'lingo', 'mechkit', 'meters', 'namegen', 'proctown', 'sfx', 'splat-town', 'treekit', 'universe', 'voice-lab', 'worldgen', 'biomekit', 'faunakit', 'biome-styles',
+  'lingo', 'mechkit', 'meters', 'namegen', 'proctown', 'sfx', 'splat-town', 'treekit', 'universe', 'voice-lab', 'worldgen', 'biomekit', 'faunakit', 'biome-styles', 'crowdkit', 'netkit',
   // prototypes (prototypes/tinyrts is a symlink to another repo, so a published copy cannot hold it)
   'prototypes/thousandvale', 'prototypes/farhold', 'prototypes/emberveil', 'prototypes/bannerline',
   'prototypes/frontier-foundry', 'prototypes/lanternfall', 'prototypes/lodestar', 'prototypes/kindlewild', 'prototypes/stoneward', 'prototypes/oddhaven', 'prototypes/voidwright', 'prototypes/spirehold',

@@ -92,11 +92,47 @@ async function makeCaster() {
   if (BARE) { caster = new THREE.Group(); caster.position.set(0, heightAt(0, 0), 0); scene.add(caster); return; }
   const { createTabard } = await import('../../tabard/js/tabard.js');
   tabard = await createTabard({ body: 'male', items: [], clip: 'idle', calm: 0.6 });
-  try { await tabard.wearSet?.('wizard'); } catch (e) { console.warn('wizard set', e); }
+  try { await tabard.wearSet?.('wizard'); await matchHat(); } catch (e) { console.warn('wizard set', e); }
   caster = tabard.group; caster.position.set(0, heightAt(0, 0), 0);
-  caster.rotation.y = Math.PI;   // Tabard bodies face -z; the dummies are toward +z
+  // Tabard bodies face +z, like the dummies (2026-11-30: the old turn by pi had him casting with his back to them)
+  caster.rotation.y = Math.atan2(dummies[0].position.x, dummies[0].position.z);
   scene.add(caster);
   bones = tabard.bones;
+}
+/**
+ * The Starweaver hat is painted purple; the Starweaver robe is deep blue (owner 2026-11-30: "his hat doesn't match his
+ * robes"). Re-tint the hat's painting: purple and magenta felt turns the robe's blue, the gold band and silver stars stay.
+ */
+async function matchHat() {
+  const head = bones.Head || tabard.bones?.Head; if (!head) return;
+  const hatMeshes = [];
+  head.traverse(o => { if (o.isMesh && o.material?.map?.image && /hat/i.test((o.name || '') + (o.parent?.name || '') + (o.material.name || '') + (o.material.map.name || '')) ) hatMeshes.push(o); });
+  if (!hatMeshes.length) head.traverse(o => { if (o.isMesh && o.material?.map?.image && !/hair|face|brow|beard/i.test(o.name + (o.material.name || ''))) hatMeshes.push(o); });
+  const done = new Map();
+  for (const m of hatMeshes) {
+    const src = m.material.map;
+    if (!done.has(src)) {
+      const img = src.image, w = img.width, h = img.height;
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, w, h), d = px.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), c = mx - mn;
+        if (c < 0.08) continue;                                   // greys, silver stars
+        let hue = mx === r ? ((gg - b) / c) % 6 : mx === gg ? (b - r) / c + 2 : (r - gg) / c + 4; hue *= 60; if (hue < 0) hue += 360;
+        if (hue < 250 && hue > 20) continue;                      // gold band, buckle: keep
+        // purple / magenta / crimson felt → the robe's deep blue (hue 222), a touch darker
+        const v = mx * 0.92, sat = Math.min(1, c / mx * 1.05), H = 222 / 60, X = v * sat * (1 - Math.abs((H % 2) - 1)), C = v * sat, mm = v - C;
+        const [rr, g2, bb] = [mm + 0, mm + X, mm + C];            // H in [3, 4): (0, X, C)
+        d[i] = rr * 255; d[i + 1] = g2 * 255; d[i + 2] = bb * 255;
+      }
+      g.putImageData(px, 0, 0);
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = src.colorSpace; t.flipY = src.flipY; t.wrapS = src.wrapS; t.wrapT = src.wrapT; t.anisotropy = src.anisotropy;
+      done.set(src, t);
+    }
+    m.material = m.material.clone(); m.material.map = done.get(src); m.material.needsUpdate = true;
+  }
+  lab.hatRecoloured = hatMeshes.length;
 }
 const hands = () => (bones.hand_l && bones.hand_r ? [bones.hand_l, bones.hand_r] : null);
 const play = (clip, back = 0) => { if (!tabard) return; tabard.play(clip); if (back) kitWait(back).then(() => tabard.play('idle')); };
@@ -118,6 +154,8 @@ async function makeKit() {
 const GROUPS = [
   ['Bolts and missiles', ['fire_bolt', 'frost_bolt', 'arcane_missile', 'shadow_bolt', 'nature_bolt', 'bolt_generic', 'arrow']],
   ['Ground', ['fireball', 'ring_of_dawn', 'poison_cloud', 'blizzard', 'meteor', 'thunder_strike', 'fire_wall', 'flask_throw', 'arrow_rain', 'ground_generic', 'summon_circle']],
+  ['Area spells (placed on the ground)', ['hailstorm', 'fire_pillar', 'meteor_shower', 'toxic_fog', 'sacred_circle', 'thunderstorm', 'ground_fissures']],
+  ['Emitters (shoot smaller spells)', ['frost_orb', 'fire_wheel', 'storm_totem', 'arcane_pulse']],
   ['Around the caster', ['ground_slam', 'leap_slam', 'whirlwind', 'frost_nova', 'nova_generic', 'whirl_slash', 'war_cry', 'battle_shout']],
   ['Beams, lines and cones', ['line_wave', 'ice_spikes', 'earthquake', 'chain_lightning', 'beam_generic', 'breath_cone']],
   ['Weapons', ['cleave_arc', 'shield_bash', 'melee_slash', 'elemental_slash', 'charge_rush', 'dash_generic']],
@@ -143,7 +181,7 @@ function buildPicker() {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sl-chip'; b.dataset.id = id;
       const dot = document.createElement('i'); dot.style.color = dot.style.background = schoolHex(v.school);
       b.append(dot, document.createTextNode(v.label || id));
-      b.addEventListener('click', () => pick(id));
+      b.addEventListener('click', () => { pick(id); castAll(); });   // owner 2026-11-30: a click casts, no scrolling to a button
       chips.append(b);
     }
     sec.append(chips); host.append(sec);
@@ -152,7 +190,7 @@ function buildPicker() {
   const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
   sel.append(opt('', 'Choose a spell…'));
   for (const [id, [name]] of Object.entries(names).sort((a, b) => a[1][0].localeCompare(b[1][0]))) sel.append(opt(id, name));
-  sel.addEventListener('change', () => { if (sel.value) pickSpell(sel.value); });
+  sel.addEventListener('change', () => { if (sel.value) { pickSpell(sel.value); castAll(); } });
 }
 
 function pick(id, school = null, scale = 1, name = null) {
@@ -162,6 +200,8 @@ function pick(id, school = null, scale = 1, name = null) {
   if (!name) $('game-spell').value = '';
   const v = def();
   const used = Object.entries(data.spells).filter(([, m]) => (typeof m === 'string' ? m : m.visual) === id).map(([s]) => names[s]?.[0] || s);
+  $('now-name').textContent = name || v.label || id;
+  refreshAim();
   const p = $('picked'); p.textContent = '';
   const b = document.createElement('b'); b.textContent = name || v.label || id; p.append(b);
   p.append(document.createTextNode(name ? ` uses “${v.label}”${school ? ' in ' + school : ''}${scale !== 1 ? ' at ' + fmt(scale) + '×' : ''}.`
@@ -181,7 +221,15 @@ const target = () => dummies[0];
 const meleeAt = () => caster.position.clone().addScaledVector(dirTo(), 1.3).add(new THREE.Vector3(0, 1.1, 0));
 const dirTo = () => new THREE.Vector3().subVectors(target().position, caster.position).setY(0).normalize();
 const handPos = () => { const out = new THREE.Vector3(); if (bones.hand_r) bones.hand_r.getWorldPosition(out); else out.copy(caster.position).add(new THREE.Vector3(-0.3, 1.2, 0.3)); return out; };
-const aimShape = () => def().aim?.shape || ({ ground: 'circle', summon: 'circle', line: 'line', cone: 'cone' }[def().kind]) || 'none';
+const aimShape = () => def().aim?.shape || ({ ground: 'circle', summon: 'circle', area: 'circle', line: 'line', cone: 'cone' }[def().kind]) || 'none';
+const aimRadius = () => (def().aim?.radius || def().storm?.radius || def().linger?.radius || 4) * curScale;
+/** circle spells (ground, area, a totem): the circle follows the mouse / finger all the time; a click there casts */
+let liveAim = null;
+function refreshAim() {
+  liveAim?.stop(); liveAim = null;
+  if (aimShape() !== 'circle' || !kit) return;
+  liveAim = kit.indicator('circle', { at: aimAt, radius: aimRadius(), kind: def().aim?.kind || 'valid' });
+}
 const isSelf = () => ['self', 'shift', 'nova', 'aura'].includes(def().kind);
 
 const PHASES = [
@@ -193,6 +241,8 @@ const PHASES = [
   ['sweep', 'Swing', () => !!def().sweep],
   ['impact', 'Impact', () => !!def().impact],
   ['linger', 'Ground', () => !!def().linger],
+  ['storm', 'Area', () => !!def().storm],
+  ['emit', 'Emitter', () => !!def().emit],
   ['aura', 'On body', () => !!def().aura],
 ];
 const actions = {
@@ -204,7 +254,8 @@ const actions = {
     if (aim) { aim.stop(); aim = null; return; }
     const d = def().aim || {};
     const shape = aimShape();
-    const o = shape === 'circle' ? { at: aimAt, radius: (def().linger?.radius || 4) * curScale, kind: d.kind || 'valid' }
+    if (shape === 'circle' && liveAim) return;   // the live circle is already showing where it lands
+    const o = shape === 'circle' ? { at: aimAt, radius: aimRadius(), kind: d.kind || 'valid' }
       : { at: caster.position, dir: dirTo(), length: d.length || def().linger?.length || 8, width: d.width || 1.6, angle: d.angle || 1.2, kind: d.kind || 'hostile' };
     aim = kit.indicator(shape, o);
   },
@@ -218,7 +269,8 @@ const actions = {
     if (d.travel?.from === 'sky') return kit.missile(aimAt.clone().add(new THREE.Vector3(-3, 14, -2)), aimAt.clone(), ref());
     if (d.kind === 'ground') return kit.missile(handPos(), aimAt.clone(), ref());
     const n = d.travel?.count || 1;
-    for (let i = 0; i < n; i++) kit.missile(handPos(), target(), ref(), { delay: i * (d.travel?.every ?? 0.12) });
+    const seed = Math.floor(Math.random() * 1e6);
+    for (let i = 0; i < n; i++) kit.missile(handPos(), target(), ref(), { delay: i * (d.travel?.every ?? 0.12), bend: kit.bendFor(d, i, seed) });
   },
   beam() { kit.beam(bones.hand_r || handPos(), dummies, ref()); },
   sweep() { play('attack', 0.9); kit.trail(bones.hand_r || caster, ref(), { base: swordTip(0.25), tip: swordTip(), seconds: def().sweepTime ?? 0.4 }); },
@@ -228,6 +280,8 @@ const actions = {
       : k === 'melee' ? meleeAt() : target().position.clone().add(new THREE.Vector3(0, 1.08, 0));
     kit.impact(at, ref(), { dir: dirTo(), radius: def().linger?.radius ?? 2, target: isSelf() ? caster : target() });
   },
+  storm() { kit.area(aimAt.clone(), ref(), { dir: dirTo() }); },
+  emit() { kit.emitter(handPos(), ref(), { dir: dirTo(), at: aimAt.clone(), targets: dummies }); },
   linger() { kit.ground(isSelf() ? caster.position : (def().kind === 'line' ? caster.position.clone().addScaledVector(dirTo(), 1.2) : aimAt), ref(), { dir: dirTo() }); },
   aura() {
     if (aura) { aura.stop(); aura = null; return; }
@@ -265,19 +319,22 @@ function showPhase(name) {
   const el = $('phase-now'); el.textContent = name; el.classList.add('on');
   clearTimeout(phaseTimer); phaseTimer = setTimeout(() => el.classList.remove('on'), 1400);
 }
-const PHASE_LABEL = { windup: 'Wind-up', release: 'Release', travel: 'Travel', impact: 'Impact', linger: 'Ground', beam: 'Beam', sweep: 'Swing', aura: 'On body' };
+const PHASE_LABEL = { windup: 'Wind-up', release: 'Release', travel: 'Travel', impact: 'Impact', linger: 'Ground', beam: 'Beam', sweep: 'Swing', aura: 'On body', area: 'Area', emit: 'Emitter' };
 
 // ---------------------------------------------------------------------------------------------- whole cast
 let castRun = 0;
 async function castAll() {
   const run = ++castRun;
   stopAll(true);
+  liveAim?.stop(); liveAim = null;   // the spell's own marks take over; the circle comes back when the mouse moves
   const d = def();
   const showAim = aimShape() !== 'none' && !manual;
   if (showAim) actions.aim();
   lab.events = [];
   await kit.cast(ref(), {
-    caster, hands: hands(), target: isSelf() ? caster : d.kind === 'melee' ? meleeAt() : target(), at: isSelf() ? caster.position.clone() : (d.kind === 'line' ? caster.position.clone().addScaledVector(dirTo(), 1.2) : aimAt.clone()),
+    caster, hands: hands(), target: isSelf() ? caster : d.kind === 'melee' ? meleeAt() : target(), chainTargets: dummies,
+    // a totem stands a few steps short of the dummies (not inside one) unless the spot was clicked
+    at: isSelf() ? caster.position.clone() : (d.kind === 'line' ? caster.position.clone().addScaledVector(dirTo(), 1.2) : d.kind === 'emitter' && aimAt.distanceTo(target().position) < 1 ? aimAt.clone().addScaledVector(dirTo(), -3.5) : aimAt.clone()),
     dir: dirTo(), chain: dummies, weapon: bones.hand_r || caster, tip: swordTip(), base: swordTip(0.25),
     onPhase: p => {
       lab.events.push({ phase: p, t: kit.time });
@@ -393,21 +450,36 @@ function seg(id, value, on) {
 }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-renderer.domElement.addEventListener('pointermove', e => {
-  if (!aim) return;
+function groundHit(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObject(ground)[0];
+  return ray.intersectObject(ground)[0] || null;
+}
+const inRange = p => p.distanceTo(caster.position) < 16;
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!liveAim && aimShape() === 'circle') refreshAim();
+  if (!aim && !liveAim) return;
+  const hit = groundHit(e);
   if (!hit) return;
   if (aimShape() === 'circle') {
-    aimAt.copy(hit.point);
-    aim.set({ at: aimAt, valid: hit.point.distanceTo(caster.position) < 14 });
-  } else aim.set({ dir: hit.point.clone().sub(caster.position).setY(0).normalize() });
+    if (inRange(hit.point)) aimAt.copy(hit.point);
+    liveAim?.set({ at: hit.point, valid: inRange(hit.point) });
+    aim?.set({ at: aimAt, valid: inRange(hit.point) });
+  } else aim?.set({ dir: hit.point.clone().sub(caster.position).setY(0).normalize() });
+});
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8 || performance.now() - downAt.t > 450) { downAt = null; return; }
+  downAt = null;
+  if (aimShape() === 'circle') { const hit = groundHit(e); if (hit && inRange(hit.point)) { aimAt.copy(hit.point); liveAim?.set({ at: aimAt, valid: true }); } }
+  castAll();
 });
 
+// Space / Enter cast again (a focused button keeps its own Space / Enter: a spell chip casts that spell)
 addEventListener('keydown', e => {
-  if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); castAll(); }
+  if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName)) { e.preventDefault(); castAll(); }
 });
 
 // controller: A = cast, LB/RB = previous/next spell
@@ -435,7 +507,7 @@ Object.assign(lab, {
   /** start a whole cast (manual or live) and return the phase events list (filled as it plays) */
   begin(id) { pick(id); castAll(); return lab.events; },
   setSpeed(v) { speed = v; },
-  async setQuality(q) { quality = q; await makeKit(); pick(cur, curSchool, curScale, curName); },
+  async setQuality(q) { quality = q; liveAim = null; await makeKit(); pick(cur, curSchool, curScale, curName); },
   view(pos, look) { camera.position.set(...pos); controls.target.set(...look); controls.update(); },
 });
 
@@ -450,10 +522,11 @@ Object.assign(lab, {
   pick(cur);
   seg('speed', 1, v => { speed = Number(v); });
   seg('loop', 0, v => { loop = v === '1'; if (loop) castAll(); });
-  seg('quality', quality, async v => { quality = v; await makeKit(); pick(cur, curSchool, curScale, curName); });
+  seg('quality', quality, async v => { quality = v; liveAim = null; await makeKit(); pick(cur, curSchool, curScale, curName); });
   $('play-all').addEventListener('click', castAll);
+  $('again').addEventListener('click', castAll);
   $('storm').addEventListener('click', () => storm(10, 10));
-  $('clear').addEventListener('click', () => { stopAll(); kit.clear(); });
+  $('clear').addEventListener('click', () => { stopAll(); kit.clear(); liveAim = null; refreshAim(); });
   $('loading').classList.add('gone'); setTimeout(() => { $('loading').hidden = true; }, 450);
   frame(); pollPad();
   lab.ready = true;

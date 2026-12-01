@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "fa-stag-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/fa-stag-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a0fa/wXRQ57o3hVDkSKlJqU6W0_fa-stag-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "fa-stag: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+ "tag": "faunakit-set",
+ "request_id": "01a22fd0-30b9-7fb1-b65a-1600550d469e",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fd0-30b9-7fb1-b65a-1600550d469e/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fd0-30b9-7fb1-b65a-1600550d469e",
+ "submitted": "2026-12-01T04:15:02.950Z",
+ "logged": true
+}

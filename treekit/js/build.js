@@ -815,26 +815,51 @@ function drawFronds(leaf, plan, L, lod, cards, leafy = 1) {
 // Deadwood: stumps, fallen trees, logs (round 3). Bark only; the cut face is drawn in vertex colour.
 // ---------------------------------------------------------------------------------------------------------------------
 /** The cut face of a stump or log: concentric rings from the bark to the pith, in vertex colour over the bark picture. */
-function cutFace(bark, centre, normal, r, sides, plan, { jag = 0, rng = Math.random } = {}) {
+/** The positions of one tube ring (tube() returns rings of vertex indices into the buffer). */
+const ringPoints = (buf, ring) => ring.map(i => V(buf.pos[i * 3], buf.pos[i * 3 + 1], buf.pos[i * 3 + 2]));
+
+/**
+ * The cut end of a stump / log. `edge` (the bark tube's own end ring, sides + 1 points) makes the face's rim THE SAME
+ * points as the bark's rim, and every growth ring follows that outline inward. Owner 2026-11-30: "Recurring problem with
+ * stumps is their top cut doesn't match the bark so it is see through … Actually the problem also exists on the sideways
+ * logs" — the face used to be a plain regular polygon at 0.98 × the radius while the bark rim is fluted, twisted and
+ * jagged, so open slivers showed between them (tests/cut-faces.test.mjs checks every species × deadwood state).
+ */
+function cutFace(bark, centre, normal, r, sides, plan, { jag = 0, rng = Math.random, edge = null } = {}) {
   const base = BARK_BASE[plan.S.barkPic] || BARK_BASE.pine;
   const wood = (c) => c.map((x, i) => x / base[i] / BARK_GAIN * 0.85);
   const sap = wood([0.82, 0.66, 0.44]), heart = wood([0.66, 0.46, 0.28]), ring = wood([0.56, 0.38, 0.22]), barkRim = barkTint(plan.S).map(x => x * 0.6);
   const n = normal.clone().normalize(), t1 = Math.abs(n.y) < 0.9 ? V(0, 1, 0).cross(n).normalize() : V(1, 0, 0).cross(n).normalize(), t2 = n.clone().cross(t1);
   const radii = [1, 0.9, 0.72, 0.55, 0.38, 0.2], cols = [barkRim, sap, ring, heart, ring, heart];
+  if (edge) { sides = edge.length - 1; centre = edge.slice(0, sides).reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / sides).addScaledVector(n, jag ? -jag * r * 0.15 : 0); }
   const rings = radii.map((k, ri) => {
     const out = [];
     for (let s = 0; s <= sides; s++) {
       const a = (s / sides) * TAU, w = 1 + (ri ? 0.04 * Math.sin(a * 3 + ri) : 0);
-      const p = centre.clone().addScaledVector(t1, Math.cos(a) * r * k * w).addScaledVector(t2, Math.sin(a) * r * k * w);
-      if (jag) p.addScaledVector(n, jag * r * (ri === 0 ? 0.8 + 0.5 * Math.sin(a * 5 + 1) : 0.4 * Math.sin(a * 4 + ri) * (1 - k)));
+      let p;
+      if (edge) {
+        // the rim IS the bark's rim; inner rings shrink that same outline toward the centre (on the cut's plane)
+        p = ri === 0 ? edge[s].clone() : centre.clone().lerp(edge[s], k * w);
+        if (jag && ri) p.addScaledVector(n, jag * r * 0.4 * Math.sin(a * 4 + ri) * (1 - k));
+      } else {
+        p = centre.clone().addScaledVector(t1, Math.cos(a) * r * k * w).addScaledVector(t2, Math.sin(a) * r * k * w);
+        if (jag) p.addScaledVector(n, jag * r * (ri === 0 ? 0.8 + 0.5 * Math.sin(a * 5 + 1) : 0.4 * Math.sin(a * 4 + ri) * (1 - k)));
+      }
       out.push(bark.v(p, n, 0.5, 0.5, cols[ri], 0, 0));
     }
     return out;
   });
-  for (let ri = 0; ri < rings.length - 1; ri++) for (let s = 0; s < sides; s++) bark.quad(rings[ri][s], rings[ri][s + 1], rings[ri + 1][s + 1], rings[ri + 1][s]);
-  const c = bark.v(centre.clone().addScaledVector(n, jag ? -jag * r * 0.2 : 0), n, 0.5, 0.5, wood([0.42, 0.28, 0.16]), 0, 0);
+  const c = bark.v(centre.clone().addScaledVector(n, jag && !edge ? -jag * r * 0.2 : 0), n, 0.5, 0.5, wood([0.42, 0.28, 0.16]), 0, 0);
+  // the bark ring may run either way round: wind every triangle so its front faces along n
+  const P = i => V(bark.pos[i * 3], bark.pos[i * 3 + 1], bark.pos[i * 3 + 2]);
+  const a0 = P(rings[0][0]), a1 = P(rings[0][1]), cc = P(c);
+  const flip = a1.clone().sub(a0).cross(cc.clone().sub(a0)).dot(n) < 0;
+  const tri = (x, y, z) => (flip ? bark.tri(x, z, y) : bark.tri(x, y, z));
+  for (let ri = 0; ri < rings.length - 1; ri++) for (let s = 0; s < sides; s++) {
+    tri(rings[ri][s], rings[ri][s + 1], rings[ri + 1][s + 1]); tri(rings[ri][s], rings[ri + 1][s + 1], rings[ri + 1][s]);
+  }
   const last = rings[rings.length - 1];
-  for (let s = 0; s < sides; s++) bark.tri(last[s], last[s + 1], c);
+  for (let s = 0; s < sides; s++) tri(last[s], last[s + 1], c);
   void rng;
 }
 
@@ -847,9 +872,9 @@ function drawStump(bark, plan, L, broken) {
   const pts = ts.map(t => ({ p: trunkPointAt(T, t), r: trunkR(T, t), wind: 0, ao: lerp(0.6, 1, t / tTop) }));
   const arc0 = buryFoot(pts, S.rB);
   if (broken) { const q = pts[pts.length - 1]; q.jag = 0.12; q.jagPh = rr() * TAU; q.lift = S.rB * 1.2; }
-  tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: 0, arc0, moss: L.sides > 5 ? 0.35 : 0, mossK: 1 / BARK_GAIN });
+  const stumpRings = tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: 0, arc0, moss: L.sides > 5 ? 0.35 : 0, mossK: 1 / BARK_GAIN });
   const top = pts[pts.length - 1];
-  cutFace(bark, top.p.clone().add(V(0, broken ? S.rB * 0.4 : 0, 0)), V(0.05, 1, 0.03), top.r * 0.98, sides, plan, { jag: broken ? 1.2 : 0, rng: rr });
+  cutFace(bark, top.p.clone(), V(0, 1, 0), top.r, sides, plan, { jag: broken ? 1.2 : 0, rng: rr, edge: ringPoints(bark, stumpRings[stumpRings.length - 1]) });
   if (broken && L.sides > 5) {
     // splinters standing up round the break
     for (let k = 0; k < 5; k++) {
@@ -873,12 +898,12 @@ function drawFallen(bark, plan, L, log) {
     pts.push({ p: dir.clone().multiplyScalar(t * len - len * 0.5 * (log ? 1 : 0.2)).add(wob).setY(r * 0.88), r, wind: 0, ao: 0.85 + 0.15 * Math.sin(t * 7) });
   }
   if (!log) { const q = pts[pts.length - 1]; q.jag = 0.15; q.jagPh = rr() * TAU; }
-  tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge * 0.7 : 0, twist: S.twist, phase: 0, moss: L.sides > 5 ? 0.55 : 0.3, mossK: 1 / BARK_GAIN });
+  const logRings = tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge * 0.7 : 0, twist: S.twist, phase: 0, moss: L.sides > 5 ? 0.55 : 0.3, mossK: 1 / BARK_GAIN });
   const a = pts[0], b = pts[pts.length - 1];
   const along = b.p.clone().sub(a.p).normalize();
   // the far end: a cut face (log) or a splintered break
-  cutFace(bark, b.p.clone(), along, b.r * 0.98, sides, plan, { jag: log ? 0 : 0.9, rng: rr });
-  if (log) cutFace(bark, a.p.clone(), along.clone().negate(), a.r * 0.98, sides, plan);
+  cutFace(bark, b.p.clone(), along, b.r, sides, plan, { jag: log ? 0 : 0.9, rng: rr, edge: ringPoints(bark, logRings[logRings.length - 1]) });
+  if (log) cutFace(bark, a.p.clone(), along.clone().negate(), a.r, sides, plan, { edge: ringPoints(bark, logRings[0]) });
   else {
     // the root plate: a disc of earth and roots standing on edge at the foot, roots splaying out of it
     const R = S.rB * 3.2, c = a.p.clone().addScaledVector(along, -S.rB * 0.3).setY(R * 0.62);

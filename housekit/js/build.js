@@ -340,6 +340,23 @@ function emit(kit, sink, tris, M, NM, part, perTri, origin, frame) {
   sink.n += nt;
 }
 
+/** Bare triangles of generated parts (no textures, kit wall pieces left out): a flat [x,y,z, …] list in the parts' own
+ *  frame, three vertices a triangle. For tests (tests/roofs.test.mjs welds them and casts rays through them). */
+export function partTriangles(parts) {
+  const out = [], M = new THREE.Matrix4(), E = new THREE.Euler(), Qn = new THREE.Quaternion(), Sc = new THREE.Vector3(), Pp = new THREE.Vector3(), V = new THREE.Vector3();
+  for (const part of parts) {
+    const tris = part.s === 'box' ? boxTris(part.w, part.h, part.d) : part.s === 'cyl' ? cylTris(part.rt, part.rb, part.h, part.n || 8) : part.s === 'cone' ? coneTris(part.rb, part.h, part.n || 4)
+      : part.s === 'quad' ? quadTris(part.w, part.h, false) : part.s === 'blob' ? blobTris(part.rad) : part.s === 'tri' ? triTris(part.pts) : part.s === 'prism' ? prismTris(part.pts, part.h) : null;
+    if (!tris) continue;
+    if (tris.abs) M.identity();
+    else { const sc = part.sc || [1, 1, 1], r = part.r || [0, 0, 0]; E.set(r[0], r[1], r[2], 'YXZ'); M.compose(Pp.set(...part.p), Qn.setFromEuler(E), Sc.set(sc[0], sc[1], sc[2])); }
+    const tri = [];
+    for (let i = 0; i < tris.pos.length; i += 3) { V.set(tris.pos[i], tris.pos[i + 1], tris.pos[i + 2]).applyMatrix4(M); tri.push(V.x, V.y, V.z); }
+    out.push({ part, pos: tri });
+  }
+  return out;
+}
+
 /** Build one described house into its own mesh (the review page; the game merges whole chunks instead). */
 export function houseMesh(kit, desc, house) {
   const sink = kit.sink();

@@ -40,7 +40,7 @@ export { createFallingLeaves, makeLeafPile, makeLeafPiles } from './effects.js';
 export { planBiome, biomeList } from './biome.js';
 
 export { createWind, WIND_PRESETS, WEATHER_WIND, applyTreeWind, WIND_GLSL } from './wind.js';
-export { createWeather, createPrecipitation, DEBRIS } from './weather-fx.js';
+export { createWeather, createPrecipitation, wetGroundMaterial, DEBRIS } from './weather-fx.js';
 export { weatherNumbers, easeWetness, wetTarget, puddleMask, WEATHER_KINDS, WEATHER_QUALITY, QUALITY_NAMES, qualityTier, createLightning, flashAt, bumpAt, rainVelocity, snowDrift, debrisVelocity } from './weather.js';
 export { buildStoryTree, storyPlan } from './build.js';
 export { tuftAtlas } from './tufts.js';

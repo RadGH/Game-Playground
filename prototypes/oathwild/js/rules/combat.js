@@ -48,6 +48,9 @@ import { castSteps, channelSteps, castMoveShare, pushSteps, pushCapSteps } from 
 import { specialsFor, specialInRange, snapSeconds, makeTelegraph, inTelegraph, packTelegraph } from './telegraphs.js';
 import { createStamina, dodgeCost, canSpend, spend, refill } from './stamina.js';
 import * as Foes from './foes.js';
+// the Crowd Kit (through farhold.js): bodies never overlap, walkers step round each other, companions hold formation
+// slots ahead of their hero (owner 2026-11-30)
+import { steerMoves, createFormation, FOLLOW_MODES, FORMATION_SHAPES } from './farhold.js';
 
 const CF = rules => rules.data.combat;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -199,6 +202,7 @@ export function step(world, dt, inputs = {}) {
   world.dt = dt;
   world.tick++;
   stepFlights(world);
+  for (const u of world.units.values()) { u.px = u.x; u.pz = u.z; }   // where everyone stood (the crowd pass reads it)
   for (const u of [...world.units.values()]) {
     if (u.kind === 'player') stepPlayer(world, u, inputs[u.id] || {}, dt);
   }
@@ -206,6 +210,7 @@ export function step(world, dt, inputs = {}) {
     if (u.kind === 'monster') stepMonster(world, u, dt);
     else if (u.kind === 'pet') stepPet(world, u, dt);
   }
+  stepCrowd(world, dt);
   stepProjectiles(world, dt);
   stepPending(world);
   stepZones(world);
@@ -1460,6 +1465,45 @@ function wanderStep(world, m, dt, ctl) {
   m.wanderFrom = before;
 }
 
+/**
+ * Nobody walks through anybody (owner 2026-11-30: creatures walking through each other, in every game): after the
+ * monsters and companions moved, their moves are bent round each other (two boars meeting step aside) and bodies
+ * are pushed apart (shared/crowd.js steerMoves). Heroes are never moved by it (the browser predicts its own hero),
+ * nor is anything flying, charging or walking home after a leash; they still count as bodies the others avoid.
+ * data/combat.json crowd: { on, gap } — on: false turns it off.
+ */
+const _crowd = [];
+function stepCrowd(world, dt) {
+  const K = CF(world.rules).crowd || {};
+  if (K.on === false) return;
+  _crowd.length = 0;
+  for (const u of world.units.values()) {
+    if (!u.alive || u.flight) continue;
+    u.r = bodyR(u);
+    u.fixed = u.kind === 'player' || !!u.charge || !!u.returning || !!u.dash || !!u.rush || u.speed === 0;
+    _crowd.push(u);
+  }
+  // (avoidFixed false: a monster walks straight at the hero it chases — the hero only pushes it out of its body)
+  if (_crowd.length > 1) steerMoves(_crowd, dt, { gap: K.gap ?? 0.05, iterations: 3, avoid: { avoidFixed: false } });
+}
+
+// companions' formation round their hero (one per hero; data/combat.json pets.formation)
+const _forms = new WeakMap();
+function formationOf(world, owner) {
+  let F = _forms.get(owner);
+  const P = CF(world.rules).pets?.formation || {};
+  if (!F) { F = { f: createFormation({ shape: P.shape || 'wedge', mode: P.mode || 'front', spacing: P.spacing ?? 2, gap: P.gap ?? 2.2 }), tick: -1 }; _forms.set(owner, F); }
+  return F;
+}
+/** A hero's companions' formation: mode 'front' | 'flank' | 'behind' | 'free', shape 'wedge' | 'line' | … (for a menu). */
+export function setCompanionFormation(world, ownerId, { mode = null, shape = null } = {}) {
+  const owner = world.units.get(ownerId); if (!owner) return false;
+  const F = formationOf(world, owner);
+  if (mode && FOLLOW_MODES.includes(mode)) F.f.setMode(mode);
+  if (shape && FORMATION_SHAPES.includes(shape)) F.f.setShape(shape);
+  return true;
+}
+
 // world.steer (a dungeon, js/world/dungeon/place.js): where to head for to reach p round walls and columns — the
 // next tile of a path when the straight line is blocked (regions, owner 2026-11-27: no walking at walls, no teleports)
 function moveToward(u, p, len, world = null) {
@@ -1481,10 +1525,11 @@ function stepPet(world, p, dt) {
   // (an arena champion — a hero on the other side — is fought whenever it is near: it keeps no threat list)
   const foes = [...world.units.values()].filter(m => m.side !== p.side && m.alive && !m.downed && dist(m, owner) < 20 && ((m.kind === 'monster' && (m.threat?.has(owner.id) || m.threat?.has(p.id))) || m.kind === 'player'));
   const target = foes.sort((a, b) => dist(a, p) - dist(b, p))[0];
+  p.fighting = !!target;   // (a fighting companion leaves the formation; it comes back with a catch-up when it is over)
   // report #167 (owner 2026-11-27: the grove wolf pair "stack up on each other and face the wrong way when attacking"):
   // a pet always faces where it is going or what it bites, and a pack spreads round its target, each to its own side
   const face = q => { if (Math.hypot(q.x - p.x, q.z - p.z) > 0.05) p.facing = Math.atan2(q.x - p.x, q.z - p.z); };
-  if (!target) { if (dist(p, owner) > C.followMetres && ctl.move) { face(owner); moveToward(p, owner, p.speed * dt, world); } return; }
+  if (!target) { followOwner(world, p, owner, dt, ctl, face); return; }
   const reach = p.ranged ? p.ranged.range * 0.8 : (p.reach || 2.2) + bodyR(target);
   if (!p.ranged) {
     const pack = [...world.units.values()].filter(o => o.owner === p.owner && o.alive && !o.ranged).sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -1504,6 +1549,31 @@ function stepPet(world, p, dt) {
   if (!ctl.act || world.t < p.swingAt) return;
   p.swingAt = world.t + (p.attackEvery || 1.5);
   hit(world, p, target, { mult: 1, element: p.ranged?.element || 'physical', applies: [] }, { basic: true });
+}
+
+/**
+ * Nothing to fight: hold a slot in the hero's formation — PROACTIVE (owner 2026-11-30: "companions try to stay in
+ * front in a formation"): the slots sit where the hero is going, ahead by default; a companion far from its slot runs
+ * faster to catch up (after a fight they regroup by themselves); where a slot can't be stood on (world.walkable says
+ * no — a wall, a cliff) they fall in behind on the hero's trail.
+ */
+function followOwner(world, p, owner, dt, ctl, face) {
+  const F = formationOf(world, owner);
+  if (F.tick !== world.tick) {   // once a step per hero, for all its idle companions together
+    F.tick = world.tick;
+    const pack = [];
+    for (const o of world.units.values()) if (o.kind === 'pet' && o.owner === owner.id && o.alive && !o.fighting) pack.push(o);
+    pack.sort((a, b) => (a.id < b.id ? -1 : 1));
+    F.f.update({ x: owner.x, z: owner.z, heading: owner.facing }, dt, pack, world.walkable ? (x, z) => world.walkable(x, z) : null);
+  }
+  if (p.slotX == null || !ctl.move) return;
+  const d = Math.hypot(p.slotX - p.x, p.slotZ - p.z);
+  if (d > 0.15) {
+    const lead = Math.hypot(p.slotVX || 0, p.slotVZ || 0);
+    const sp = Math.min(p.speed * (p.slotBoost || 1), lead + d * 2.2);   // match the hero's pace, plus enough to close the gap
+    moveToward(p, { x: p.slotX, z: p.slotZ }, sp * dt, world);
+    face({ x: p.slotX, z: p.slotZ });
+  } else if (p.slotHeading != null) p.facing = p.slotHeading;
 }
 
 // ---------------------------------------------------------------- for the network

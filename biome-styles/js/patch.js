@@ -6,18 +6,20 @@
 //
 //   applyStyle(root, patch)   every mesh material under root gets `patch` (or none: the kit's own look)
 //   patch = { key, compile(shader, rec), setup(material, rec), undo(material, rec), uniforms }
-//   rec   = { cls: 'ground' | 'grass' | 'leaf' | 'prop' | 'bark' | 'other', u: per-material uniforms }
+//   rec   = { cls: 'ground' | 'grass' | 'leaf' | 'prop' | 'bark' | 'actor' | 'animal' | 'other', u: per-material uniforms }
 //
 // Every patched material also writes an "ink weight" into the picture's alpha: how strongly the outline passes may
 // draw a line where this thing is in front (grass 0 — no noise in the lawn — leaves a little, rocks and trunks fully).
 // A style switch recompiles the shaders once (a deliberate action, not mid-play: lessons rule 29).
 import * as THREE from 'three';
 
-export const INK = Object.freeze({ ground: 0.55, grass: 0, leaf: 0.4, prop: 1, bark: 1, other: 1 });
+export const INK = Object.freeze({ ground: 0.55, grass: 0, leaf: 0.4, prop: 1, bark: 1, other: 1, actor: 1, animal: 0.9 });
 const REC = new WeakMap();
 
 /** What kind of thing a material draws — read from names the kits already give. */
 export function classify(mesh, mat) {
+  // the ranger and the animals are tagged by the page (userData.bsKind on their root): drawn as characters
+  for (let o = mesh; o; o = o.parent) if (o.userData?.bsKind) return o.userData.bsKind;
   if (mat.name === 'biomekit ground') return 'ground';
   for (let o = mesh; o; o = o.parent) if (o.name === 'grass field') return 'grass';
   if (mat.alphaTest > 0 && mat.side === THREE.DoubleSide) return 'leaf';

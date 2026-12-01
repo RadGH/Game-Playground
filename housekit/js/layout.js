@@ -25,10 +25,18 @@
 //     farms:   [{ at:[x,z], size:[w,d], yaw, fence, store }]   a fenced field: gate + track to the nearest street + hay store (planFarm)
 //     bridges: [{ a:[x,z], b:[x,z], y, kind, width, arch, base, spans, rails }] }
 // Facing: a house's front (its door side) looks along (−sin facing, −cos facing); facing 0 = its door faces −z.
+import { reachBox } from './envelope.js';
+import { planWorkyard, tradePropBoxes } from './trades.js';
+import { connectRoads, roadParts, roadKeepOut } from './roads.js';
 import { describeHouse, describeFence, describeProp, describeBridge, rng, rngFor, pickWeighted, houseForm, houseLook, fitForm, wheelBox, signX, signPost } from './describe.js';
 
 const r3 = v => Math.round(v * 1000) / 1000;
-const ROOF_PITCH = 1.2;                                                // roof height allowance for a house box (rise / half span)
+const ROOF_PITCH = 1.2;
+/** How far a house's roof, overhangs and trims may reach past its walls (m): a new house's walls grown by this must not
+ *  touch another house's real reach (js/envelope.js) — eaves 0.65 + a bargeboard, a jetty 0.5 + its beam. */
+const REACH = 1.0;
+/** A house's real ground reach as a layout box (eaves, gable overhangs, jetty, signs: js/envelope.js reachBox). */
+export function houseReachBox(house, S, quality = 'medium') { return reachBox(house, describeHouse(house, S, { quality }).parts, 0, S); }                                                // roof height allowance for a house box (rise / half span)
 
 /** A local point of a house frame → world [x, z]. */
 export function toWorld(at, facing, lx, lz) {
@@ -58,7 +66,7 @@ export function houseRecord(spec, S, { groundAt = null, id = 'house', seed = 1, 
     door: { cell: doorCell, at: doorAt }, shop: !!spec.shop || !!spec.trade, jetty: !!spec.jetty && storeys > 1, chimney: spec.chimney ?? land?.chimney ?? true,
     seed: (spec.seed ?? seed) >>> 0,
   };
-  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide', 'shopFront', 'front', 'stone']) if (spec[k] != null) house[k] = spec[k];
+  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide', 'shopFront', 'front', 'stone', 'roofShape']) if (spec[k] != null) house[k] = spec[k];
   if (house.kind) delete house.type;
   const fitted = fitForm(house, S);
   Object.assign(house, fitted);
@@ -172,7 +180,7 @@ function propSize(kind, S) { const c = colliderOf(kind, S); return c ? [c[0], c[
  * A house that rolls one storey always takes a one-storey type (cottage / workshop / long house — owner #182).
  * Each house record carries `plot`: { street, side, front, yard, gate: [x, z] (null on a market street), path: [door, gate] }.
  */
-export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, quality = 'medium', keepOut = [], fit = null, coreAt = null } = {}) {
+export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, quality = 'medium', keepOut = [], fit = null, coreAt = null, reach = [] } = {}) {
   const C = S.cell, SP = S.streetPlan, MS = SP.marketStreet;
   const cul = S.cultures[st.culture || culture] || S.cultures[Object.keys(S.cultures).find(k => !k.startsWith('_'))];
   const cultureId = Object.keys(S.cultures).find(k => S.cultures[k] === cul);
@@ -186,7 +194,7 @@ export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, q
   // the way the street runs under a plot from u0 to u1 (a curve: the chord), and a point beside its middle
   const dirOf = (u0, u1) => { if (!line) return [ux, uz]; const a = line.at(u0), b = line.at(u1), l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [(b.x - a.x) / l, (b.z - a.z) / l]; };
   const beside = (u0, u1, lat) => { if (!line) return along((u0 + u1) / 2, lat); const m = line.at((u0 + u1) / 2), [tx, tz] = dirOf(u0, u1); return [r3(m.x + tz * lat), r3(m.z - tx * lat)]; };
-  const out = { houses: [], fences: [], props: [], lanes: [] };
+  const out = { houses: [], fences: [], props: [], lanes: [], plots: [] };
   const sides = st.sides === 'left' ? [-1] : st.sides === 'right' ? [1] : [1, -1];
   const ov = st.cells || {};
   const pickC = (v, fb) => { const x = v ?? fb; if (!Array.isArray(x[0])) return pickRange(x, r); let t = r() * x.reduce((a, [, w]) => a + w, 0); for (const [val, w] of x) if ((t -= w) <= 0) return val; return x[x.length - 1][0]; };
@@ -208,33 +216,54 @@ export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, q
       const run = inCore ? pickRange(SP.terrace, r) : 1;
       const fy = market ? MS.apron : r3(between(frontR, r));            // one front line for a whole terrace
       const frontKind = market ? null : pickWeighted(cul.frontFence, r); // and one front fence
-      let placed = 0, moved = false;
+      let placed = 0, moved = false, terr = null, prevRec = null, prevDir = null;
       for (let k = 0; k < run && u < L - 4; k++) {
-        const wc = pickC(ov.wide, cul.wide), dc = pickC(ov.deep, cul.deep), W = wc * C, D = dc * C;
+        // a terrace (owner 2026-11-30, roofs clipping at the corners): one depth, one height, one jetty line and one roof
+        // pitch for the whole row, so the roofs meet end to end at each party wall (describe.js party, js/envelope.js)
+        const wc = pickC(ov.wide, cul.wide), dc = terr ? (pickC(ov.deep, cul.deep), terr.dc) : pickC(ov.deep, cul.deep), W = wc * C, D = dc * C;
         if (u + W > L - 0.5) { u = L; break; }
         const yd = st.yards === false ? 0 : pickRange(ov.yard || SP.backYard, r);
         const dir = dirOf(u, u + W), facing = facingOf(s, dir), xAlong = dir[0] * Math.cos(facing) - dir[1] * Math.sin(facing);
+        // (on a bend the next house turns: it cannot share a flat party wall — the terrace ends here, an alley follows)
+        if (prevDir && Math.abs(Math.atan2(dir[0] * prevDir[1] - dir[1] * prevDir[0], dir[0] * prevDir[0] + dir[1] * prevDir[1])) > 0.01) break;
         const prevSide = xAlong > 0 ? -1 : 1;                            // the end of a house (its local x) toward the one before it
         // the whole plot (front yard + house + back yard) must stay clear of a square / anything kept out
         const plot = { at: beside(u, u + W, s * (lw / 2 + (fy + D + yd) / 2)), w: W, d: fy + D + yd, yaw: facing };
-        let ok = !keepOut.some(b => boxesOverlap(plot, b));
+        // (and its walls + the widest overhang clear of every other house's real reach: eaves never meet over an alley,
+        // round a bend or across a corner — the row's own previous house shares a party wall and is left out)
+        const wallsGrown = { at: beside(u, u + W, s * (lw / 2 + fy + D / 2)), w: W + 2 * REACH, d: D + 2 * REACH, yaw: facing };
+        let ok = !keepOut.some(b => boxesOverlap(plot, b)) && !reach.some(q => q.house !== prevRec?.house.id && boxesOverlap(wallsGrown, q, 0.02));
         if (ok && fit) {
           const box = (lat, d) => ({ at: beside(u, u + W, s * lat), w: W, d, yaw: facing });
           ok = fit(plot, { what: 'plot', u, side: s, house: box(lw / 2 + fy + D / 2, D), front: box(lw / 2 + fy / 2, fy), back: yd ? box(lw / 2 + fy + D + yd / 2, yd) : null }) !== false;
         }
         if (!ok) { u += 1; moved = true; break; }
-        const centre = beside(u, u + W, s * (lw / 2 + fy + D / 2)), storeys = pickC(ov.storeys, cul.storeys);
+        const centre = beside(u, u + W, s * (lw / 2 + fy + D / 2)), storeys0 = pickC(ov.storeys, cul.storeys), storeys = terr ? terr.storeys : storeys0;
         const spec = {
           at: centre, facing: r3(facing), cells: [wc, dc], storeys: market ? Math.max(MS.minStoreys, storeys) : storeys,
           style: pickWeighted(cul.styles, r), culture: cultureId, roof: Math.floor(r() * 4), plaster: Math.floor(r() * 4),
           seed: Math.floor(r() * 1e6), shop: r() < (market ? MS.shops : shopShare), jetty: r() < cul.jetty, chimney: r() < cul.chimney,
           door: wc <= 2 ? Math.floor(r() * 2) : 1 + Math.floor(r() * (wc - 2)), yard: yd, front: fy,
         };
+        if (run > 1) {
+          if (!terr) terr = { dc, storeys: spec.storeys, jetty: spec.jetty, pitch: r3(SP.terracePitch[0] + r() * (SP.terracePitch[1] - SP.terracePitch[0])) };
+          spec.storeys = terr.storeys; spec.jetty = terr.jetty; spec.pitch = terr.pitch;
+        }
         if (market && spec.shop) spec.shopFront = true;
-        const type = market ? null : oneStoreyType(wc, spec.seed, spec.storeys === 1 ? 1 : oneShare);
+        // (a one-storey type in a terrace only when the whole row is one storey: a type never changes the row's height)
+        const type = market ? null : oneStoreyType(wc, spec.seed, spec.storeys === 1 ? 1 : terr ? 0 : oneShare);
         if (type) spec.type = type;
-        const rec = houseRecord(spec, S, { groundAt: g, id: `${st.id || 'street'}-${s > 0 ? 'r' : 'l'}${++n}`, quality });
+        const rec = houseRecord(spec, S, { groundAt: g, id: `${st.id || 'street'}-${s > 0 ? 'r' : 'l'}${n + 1}`, quality });
+        // its real reach (a sign, an awning, a jetty, the eaves) must not meet another house's: else the plot moves on
+        const rb = { ...houseReachBox(rec.house, S, quality), house: rec.house.id };
+        if (reach.some(q => q.house !== prevRec?.house.id && boxesOverlap(rb, q, 0.02))) { u += 1; moved = true; break; }
+        n++;
         out.houses.push(rec);
+        out.plots.push({ ...plot, house: rec.house.id });
+        // the party wall with the house before it in the row (local x sides: this one's toward it, that one's toward this)
+        if (prevRec) { rec.house.party = [prevSide]; prevRec.house.party = [...(prevRec.house.party || []), -prevSide]; }
+        prevRec = rec; prevDir = dir;
+        reach.push(rb);
         const T = (lx, lz) => toWorld(rec.house.at, facing, lx, lz), touch = placed > 0;
         // fences run 0.1 m inside the house's width; between two houses of a terrace only the earlier one's is drawn,
         // and the later one's front / back fences reach across to it
@@ -302,7 +331,7 @@ export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, q
     }
   }
   // market stalls down the middle of a wide market street, facing each side in turn
-  if (market && st.props !== false && lw >= MS.stallLane) for (let u = MS.stallEvery / 2, i = 0; u < L - 2; u += MS.stallEvery, i++) {
+  if (market && st.props !== false && lw >= MS.stallLane) for (let u = (st.stallEvery ?? MS.stallEvery) / 2, i = 0; u < L - 2; u += st.stallEvery ?? MS.stallEvery, i++) {
     const at = along(u, 0), f = r3(facingOf(i % 2 ? 1 : -1, dirOf(Math.max(0, u - 1), Math.min(L, u + 1))));
     if (propOk('marketstall', at, f)) out.props.push({ kind: 'marketstall', at, facing: f });
   }
@@ -349,7 +378,7 @@ const EDGES = ['back', 'front', 'left', 'right'];
  * (info.what = 'prop', info.kind) or a shop house (info.what = 'shop'; box = the house and its apron), as in planStreet.
  * info.stalls lists every stall: { at, facing, behind: [x, z] } — behind = where a trader stands, at the back of it.
  */
-export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, quality = 'medium', fit = null } = {}) {
+export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, quality = 'medium', fit = null, reach = [] } = {}) {
   const M = S.market, SP = S.streetPlan, C = S.cell, [w, d] = m.size || M.size, yaw = m.yaw || 0, at = m.at || [0, 0];
   const cul = S.cultures[m.culture || culture] || S.cultures[Object.keys(S.cultures).find(k => !k.startsWith('_'))];
   const cultureId = Object.keys(S.cultures).find(k => S.cultures[k] === cul);
@@ -408,31 +437,54 @@ export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, qu
   // shop houses along the chosen edges, behind a paved apron, their shop fronts to the square
   const tradeIds = Object.keys(S.trades).filter(k => !k.startsWith('_'));
   let n = 0;
+  // (a shop's eaves, gable overhangs and jetty must not reach another row's house at a corner of the square: each house's
+  // real reach (js/envelope.js) is kept, a new one is tried against them with its own walls + the widest overhang)
+  const placedReach = reach;
+  let prevRec = null;
+  const reachOf = h => houseReachBox(h, S, quality);
+  const clash = (c, W, D, f, joined) => { const b = { at: c, w: W + 2 * REACH, d: D + 2 * REACH, yaw: f }; return placedReach.some(q => !(joined && q.house === prevRec?.house.id) && boxesOverlap(b, q, 0.02)); };
   for (const e of shops) {
     const len = e === 'back' || e === 'front' ? w : d, facing = r3(yaw + { back: 0, front: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[e]);
     const loc = (t, off) => e === 'back' ? [t, d / 2 + off] : e === 'front' ? [-t, -d / 2 - off] : e === 'left' ? [-w / 2 - off, t] : [w / 2 + off, -t];
     const [a0, a1] = [loc(-len / 2, M.apron / 2), loc(len / 2, M.apron / 2)];
     out.world.push(stripPiece(T(...a0), T(...a1), M.apron, g, surf, 'apron', M.lift));
-    let t = -len / 2 + 0.2, run = 0, runLen = pickRange(SP.terrace, r);
+    let t = -len / 2 + 0.2, run = 0, runLen = pickRange(SP.terrace, r), terr = null;
+    prevRec = null;
     while (t < len / 2) {
       let wc = pickRange(cul.wide, r);
-      const dc = pickRange(cul.deep, r), D = dc * C;
+      const dc0 = pickRange(cul.deep, r), dc = terr ? terr.dc : dc0, D = dc * C;
       // (the widest house up to the one picked that fits what is left of the edge — and, with a game's fit(), its ground)
-      const fits = k => t + k * C <= len / 2 - 0.2 && (!fit || fit({ at: T(...loc(t + k * C / 2, (M.apron + D) / 2)), w: k * C, d: r3(M.apron + D), yaw: facing }, { what: 'shop', edge: e }) !== false);
+      const fits = k => t + k * C <= len / 2 - 0.2 && !clash(T(...loc(t + k * C / 2, M.apron + D / 2)), k * C, D, facing, run > 0) && (!fit || fit({ at: T(...loc(t + k * C / 2, (M.apron + D) / 2)), w: k * C, d: r3(M.apron + D), yaw: facing }, { what: 'shop', edge: e }) !== false);
       while (wc >= 2 && !fits(wc)) wc--;
-      if (wc < 2) { if (t + 2 * C > len / 2 - 0.2) break; t += 1; run = 0; continue; }
-      const W = wc * C;
+      if (wc < 2) { if (t + 2 * C > len / 2 - 0.2) break; t += 1; run = 0; terr = null; prevRec = null; continue; }
+      const storeys0 = Math.max(SP.marketStreet.minStoreys, pickRange(cul.storeys, r));
       const spec = {
-        at: T(...loc(t + W / 2, M.apron + D / 2)), facing, cells: [wc, dc], storeys: Math.max(SP.marketStreet.minStoreys, pickRange(cul.storeys, r)),
+        at: null, facing, cells: [wc, dc], storeys: terr ? terr.storeys : storeys0,
         style: pickWeighted(cul.styles, r), culture: cultureId, roof: Math.floor(r() * 4), plaster: Math.floor(r() * 4), seed: Math.floor(r() * 1e6),
         shop: true, shopFront: true, trade: tradeIds[Math.floor(r() * tradeIds.length)], jetty: r() < cul.jetty, chimney: r() < cul.chimney,
         door: wc <= 2 ? Math.floor(r() * 2) : 1 + Math.floor(r() * (wc - 2)), yard: 0,
       };
-      const rec = houseRecord(spec, S, { groundAt: g, id: `${id}-${e}${++n}`, quality });
+      // a shop row is a terrace: one depth, height, jetty line and roof pitch, party walls between (as planStreet)
+      if (!terr) terr = { dc, storeys: spec.storeys, jetty: spec.jetty, pitch: r3(SP.terracePitch[0] + r() * (SP.terracePitch[1] - SP.terracePitch[0])) };
+      spec.jetty = terr.jetty; spec.pitch = terr.pitch;
+      // (its real reach — eaves, sign, awning — clear of every other house's; else a narrower one, else a metre on)
+      let rec = null, rb = null, W = 0;
+      for (let k = wc; k >= 2 && !rec; k--) {
+        if (k < wc && !fits(k)) continue;
+        W = k * C;
+        const sp = { ...spec, at: T(...loc(t + W / 2, M.apron + D / 2)), cells: [k, dc], door: Math.min(spec.door, k - 1) };
+        const rc = houseRecord(sp, S, { groundAt: g, id: `${id}-${e}${n + 1}`, quality }), b = { ...reachOf(rc.house), house: rc.house.id };
+        if (!placedReach.some(q => q.house !== prevRec?.house.id && boxesOverlap(b, q, 0.02))) { rec = rc; rb = b; }
+      }
+      if (!rec) { t += 1; run = 0; terr = null; prevRec = null; continue; }
+      n++;
       out.houses.push(rec);
+      if (prevRec) { rec.house.party = [-1]; prevRec.house.party = [...(prevRec.house.party || []), 1]; }   // (t runs along local +x)
+      prevRec = rec;
+      placedReach.push(rb);
       out.area.push({ at: rec.house.at, w: r3(W + 1), d: r3(D + 1), yaw: facing });
       t += W;
-      if (++run >= runLen) { t += between([SP.alleyMin, SP.alleyMin + 1.2], r); run = 0; runLen = pickRange(SP.terrace, r); }
+      if (++run >= runLen) { t += between([SP.alleyMin, SP.alleyMin + 1.2], r); run = 0; runLen = pickRange(SP.terrace, r); terr = null; prevRec = null; }
     }
   }
   out.info = { id, at, size: [w, d], yaw: r3(yaw), centre: centreKind, centreAt: T(ccx, ccz), stalls, shops: out.houses.length, stallList };
@@ -440,19 +492,32 @@ export function planMarket(m, S, { groundAt = null, seed = 1, culture = null, qu
 }
 
 /** Everything a description makes, as parts + collision boxes (see the top of this file). */
-export function describeLayout(desc, S, { groundAt = null, quality = desc.quality || 'medium' } = {}) {
+export function describeLayout(desc, S, { groundAt = null, quality = desc.quality || 'medium', bounds = null } = {}) {
   const seed = desc.seed ?? 1, culture = desc.culture || null;
+  // the roads first (owner 2026-11-30: "No stray roads"): every street end meets a street, a square, a bridge or the
+  // plot's edge (js/roads.js); houses, yards and props are planned after, off every lane, junction and connector
+  const net = connectRoads(desc, S, { bounds });
   const recs = [], fences = [...(desc.fences || [])], props = [...(desc.props || [])], world = [], boxes = [], bridges = [];
   (desc.houses || []).forEach((spec, i) => recs.push(houseRecord({ culture, ...spec }, S, { groundAt, id: 'house' + (i + 1), seed: seed * 7919 + i * 104729, quality })));
   // market squares first: their paving, stalls and shop rows are kept clear by every street's plots
-  const keepOut = [], markets = [];
+  const roadBoxes = roadKeepOut(net, 0.3, S);
+  const keepOut = [...roadBoxes], markets = [], reach = [];                     // reach: every planned house's real roof reach (no eaves meet)
   [...(desc.markets || []), ...(desc.squares || [])].forEach((m, i) => {
-    const P = planMarket({ id: 'market' + (i + 1), ...m }, S, { groundAt, seed: seed + i * 13, culture, quality });
+    // (its shops and stalls keep off every road but its own way in)
+    const offRoad = b => !roadBoxes.some(rb => rb.street !== `market${i + 1}-way` && boxesOverlap(b, rb, 0.02));
+    const P = planMarket({ id: 'market' + (i + 1), ...m }, S, { groundAt, seed: seed + i * 13, culture, quality, reach, fit: m.fit === false ? null : (b, info) => info.what === 'prop' && (info.kind === 'marketstall' || info.kind === 'lantern') ? true : offRoad(b) });
     recs.push(...P.houses); props.push(...P.props); world.push(...P.world); keepOut.push(...P.area); markets.push(P.info);
   });
   // farms: the gate faces the nearest street, a track runs to it, a hay store stands by the gate (never in the field);
   // planned before the streets, so no street plot is laid over a field, its track or its store
-  const roads = (desc.streets || []).map(st => ({ pts: [st.from, st.to], width: st.width ?? (st.market ? S.streetPlan.marketStreet.width : S.streetPlan.lane) }));
+  const roads = net.streets.map(st => ({ pts: st.pts, width: st.width }));
+  const workyards = [];
+  // workyards (js/trades.js, 2026-11-30): a trade's or a farm's plot — its building and yard pieces; kept clear by the streets
+  (desc.workyards || []).forEach((w, i) => {
+    const P = planWorkyard({ seed: seed * 17 + i, ...w }, S);
+    P.houses.forEach((spec, k) => recs.push(houseRecord({ culture, ...spec }, S, { groundAt, id: 'yard' + (i + 1) + (k ? '-' + k : ''), quality })));
+    props.push(...P.props); keepOut.push(P.box); workyards.push(P.info);
+  });
   (desc.farms || []).forEach((fm, i) => {
     const F = planFarm(fm, { roads, fence: fm.fence || 'wood', store: fm.store === false ? null : fm.store || { kind: 'haystore' }, clear: (at, yaw, w, d) => !keepOut.some(b => boxesOverlap({ at, w: w + 1, d: d + 1, yaw }, b)) }, S);
     fences.push(...F.fences);
@@ -463,10 +528,14 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
     if (L > 0.5) { world.push(trackPiece(a, b, F.track.width, g)); keepOut.push({ at: [r3((a[0] + b[0]) / 2), r3((a[1] + b[1]) / 2)], w: r3(F.track.width + 1), d: r3(L + 1), yaw: r3(Math.atan2(b[0] - a[0], b[1] - a[1])) }); }
     if (F.store?.ok) { const st = houseRecord({ ...F.store.spec, seed: seed * 31 + i }, S, { groundAt, id: 'farm' + (i + 1) + '-store', quality }); recs.push(st); keepOut.push({ ...houseBox(st.house, S), w: st.house.w + 1, d: st.house.d + 1 }); }
   });
-  (desc.streets || []).forEach((st, i) => {
-    const p = planStreet({ id: 'street' + (i + 1), ...st }, S, { groundAt, seed: seed + i * 7, culture, quality, keepOut });
+  net.streets.forEach((st, i) => {
+    if (st.houses === false) return;
+    const { pts, ...rest } = st, line = pts.length === 2 ? { from: pts[0], to: pts[1] } : { pts };
+    const p = planStreet({ ...rest, ...line, lane: false }, S, { groundAt, seed: seed + i * 7, culture, quality, keepOut: keepOut.filter(b => b.street !== st.id), reach, coreAt: desc.core ? (x, z) => Math.hypot(x - desc.core.at[0], z - desc.core.at[1]) < desc.core.r : null });
     recs.push(...p.houses); fences.push(...p.fences); props.push(...p.props); world.push(...p.lanes);
+    keepOut.push(...p.plots);                                          // (the next street's plots keep off these)
   });
+  world.push(...roadParts(net, S, groundAt || (() => 0), { culture: S.cultures[culture] || null }));
   const ctxG = { groundAt: groundAt || (() => 0) };
   const houses = recs.map(({ house, ctx }) => {
     const d = describeHouse(house, S, ctx);
@@ -483,6 +552,8 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
     const parts = describeProp(p, S, ctxG);
     if (!parts) continue;
     world.push(...parts);
+    const tb = tradePropBoxes(p, p.y ?? ctxG.groundAt(p.at[0], p.at[1]));   // trade / farm pieces: their own colliders (js/trades.js)
+    if (tb) { boxes.push(...tb); continue; }
     const c = colliderOf(p.kind, S);
     if (c) { const y = p.y ?? ctxG.groundAt(p.at[0], p.at[1]); boxes.push({ kind: p.kind, at: p.at, w: c[0], d: c[1], yaw: r3(p.facing || 0), y0: r3(y), y1: r3(y + c[2]) }); }
   }
@@ -490,7 +561,7 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
     const d = describeBridge(b, S);
     world.push(...d.parts); boxes.push(...d.boxes); bridges.push({ deck: d.deck, width: d.width, length: d.length });
   }
-  return { houses, world, boxes, bridges, markets };
+  return { houses, world, boxes, workyards, bridges, markets, roads: net };
 }
 
 /** A farm track: packed earth following the ground from a to b (one piece, like a lane). */

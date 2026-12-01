@@ -1164,7 +1164,7 @@ export function clampViewX(G, x, pad = 0.5) { return clamp(x, G.camX - viewHalf(
 function clampToView(G, e, pad = 0.5) { e.x = clampViewX(G, e.x, pad); }
 function separate(G) {
   const all = [...G.heroes.filter(h => alive(h) && h.state !== 'held'), ...G.foes.filter(f => alive(f) && f.state !== 'held' && f.state !== 'thrown' && f.state !== 'enter' && f.state !== 'rise' && !isBig(f.def))];
-  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {   // two passes: a body squeezed between two others still comes out (owner 2026-11-30: no stacking)
     const a = all[i], b = all[j];
     if (a.team === b.team && a.side === 'hero' && b.side === 'hero') continue;   // heroes pass through each other
     const dx = b.x - a.x, dz = (b.z - a.z) * 1.6, d = Math.hypot(dx, dz), min = 0.55;

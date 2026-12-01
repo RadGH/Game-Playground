@@ -19,6 +19,7 @@
 import { ELEMENT_PALETTE, elementName } from '../../js/spellfx.js';
 import { loadSpellTextures } from './textures.js';
 import { validateVisuals } from './schema.js';
+import { seeded, emitAngles, areaStage, dropPlan, missileBend, bentPoint } from './patterns.js';
 import { ParticlePool, Emitter } from './particles.js';
 import {
   Pool, makeGround, drape, shellGeometries, makeShell, makeRibbon, fillRibbon, meshGeometries, makeGlow, makeLight,
@@ -43,8 +44,8 @@ const TEX_SCHOOL = { ice: 'frost', frost: 'frost', fire: 'fire', holy: 'holy', n
 // (the global cap, which the pressure() slow-down keeps storms under) and 2 lights instead of 6 — never 0, so a
 // phone's spells still light the ground (lights are pooled and never toggled: lessons rule 29).
 export const QUALITY = {
-  high: { budget: 9000, normalShare: 0.5, ground: 180, shells: { cylinder: 40, cone: 6, funnel: 6, dome: 10, sphere: 12 }, ribbons: 80, glows: 16, lights: 6 },
-  low: { budget: 6000, normalShare: 0.5, ground: 130, shells: { cylinder: 28, cone: 4, funnel: 4, dome: 6, sphere: 8 }, ribbons: 56, glows: 12, lights: 2 },
+  high: { budget: 9000, normalShare: 0.5, ground: 220, shells: { cylinder: 40, cone: 6, funnel: 6, dome: 10, sphere: 12 }, ribbons: 80, glows: 16, glowsBy: { shard: 32, core: 24 }, lights: 6 },
+  low: { budget: 6000, normalShare: 0.5, ground: 160, shells: { cylinder: 28, cone: 4, funnel: 4, dome: 6, sphere: 8 }, ribbons: 56, glows: 12, glowsBy: { shard: 24, core: 18 }, lights: 2 },
 };
 /** A contrasting accent per school (the Paladin's gold + cyan): sparks, rims and shards that pop off the main colour. */
 export const ACCENT = {
@@ -125,7 +126,8 @@ export class SpellKit {
     this.ribbons = new Pool(() => add(makeRibbon(THREE, this.tex)), Q.ribbons);
     this.meshGeo = meshGeometries(THREE);
     this.glows = {};
-    for (const [k, g] of Object.entries(this.meshGeo)) this.glows[k] = new Pool(() => add(makeGlow(THREE, g)), Q.glows);
+    // glowsBy: busier shapes get bigger pools (a 5-missile volley = 5 shards in the air per caster; meteors, orbs = cores)
+    for (const [k, g] of Object.entries(this.meshGeo)) this.glows[k] = new Pool(() => add(makeGlow(THREE, g)), Q.glowsBy?.[k] ?? Q.glows);
     this.lights = new Pool(() => add(makeLight(THREE)), Q.lights);
     return this;
   }
@@ -254,6 +256,7 @@ export class SpellKit {
       it.u.uOpacity.value = Math.min(1, st.t / 0.12);
     };
     const me = { steal: () => { st.alive = false; this.indicators.delete(tick); } }; it.owner = me;
+    tick.kill = () => { st.alive = false; };   // clear(): the handle goes dead, so a later set() can't touch a reused item
     (this.indicators ||= new Set()).add(tick);
     handle.set(opts);
     return handle;
@@ -263,7 +266,7 @@ export class SpellKit {
    * A missile from → to (Vector3 / Object3D — an Object3D is followed, aimed at its chest). Or { dir, range }.
    * Resolves with the arrival point. opts: speed, arc, height (target chest height), scale, school.
    */
-  missile(from, to, visual, { speed, arc, dir = null, range = 25, height = 1.8, scale, school, delay = 0, track = null } = {}) {
+  missile(from, to, visual, { speed, arc, dir = null, range = 25, height = 1.8, scale, school, delay = 0, track = null, bend = null, layers = null } = {}) {
     const THREE = this.THREE, r = this.resolve(visual, { scale, school });
     const tr = r.def.travel || {};
     const start = toVec(from, new THREE.Vector3());
@@ -279,8 +282,11 @@ export class SpellKit {
     const fx = this.effect(r, 'travel', { point: start.clone(), loop: true });
     fx.missile = start.clone(); fx.missileVel = new THREE.Vector3();
     fx.dir.subVectors(end, start).normalize();
-    fx.addLayers(tr.layers || []);
-    const sp = (speed ?? tr.speed ?? 16), ar = arc ?? tr.arc ?? 0;
+    fx.addLayers(layers || tr.layers || []);
+    // bend: this missile's own curve in a volley ({ side, up, speed } from patterns.missileBend) — a sideways and upward
+    // hump that starts at the hand and ends exactly on the target, and its own speed
+    const sp = (speed ?? tr.speed ?? 16) * (bend?.speed ?? 1), ar = arc ?? tr.arc ?? 0;
+    const _a = [0, 0, 0], _b = [0, 0, 0];
     let t = -delay; const prev = new THREE.Vector3().copy(start);
     let done = null;
     // track(out): a game-driven missile (a server projectile) — it goes where track() says each frame, starting from
@@ -307,8 +313,13 @@ export class SpellKit {
         const dist = start.distanceTo(end), dur = Math.max(0.05, dist / sp);
         const k = Math.min(1, t / dur);
         prev.copy(fx.missile);
-        fx.missile.lerpVectors(start, end, k);
-        fx.missile.y += ar * dist * 4 * k * (1 - k);
+        if (bend) {
+          _a[0] = start.x; _a[1] = start.y; _a[2] = start.z; _b[0] = end.x; _b[1] = end.y; _b[2] = end.z;
+          const q = bentPoint(_a, _b, k, { arc: ar, side: bend.side, up: bend.up }); fx.missile.set(q[0], q[1], q[2]);
+        } else {
+          fx.missile.lerpVectors(start, end, k);
+          fx.missile.y += ar * dist * 4 * k * (1 - k);
+        }
         fx.missileVel.subVectors(fx.missile, prev).divideScalar(Math.max(dt, 1e-4));
         if (fx.missileVel.lengthSq() > 1e-6) fx.dir.copy(fx.missileVel).normalize();
         fx.point.copy(fx.missile);
@@ -366,6 +377,145 @@ export class SpellKit {
     return { fx, stop: () => fx.stop() };
   }
 
+  /**
+   * An AREA spell (a hailstorm, a fire pillar, a meteor shower…): placed on the ground at `at`, it plays the visual's
+   * `storm` block — an optional telegraph (storm.warn: a circle filling on the ground for warn.seconds, then flashing),
+   * the strike (the visual's impact phase, or storm.strike; one-shot, at the centre with the real radius), the lasting layers (storm.layers, for
+   * storm.seconds) and the falling pieces (storm.drop: each piece flies from the sky onto its own spot in the circle,
+   * drop.layers while falling and drop.impact where it lands; spread evenly by patterns.dropPlan), then storm.end.
+   * Budget: drops come `drop.every` apart (`drop.everyLow` on phone quality) and are skipped as the particle budget
+   * fills (kit.pressure()). opts: radius, seconds, warn (seconds, 0 = none), dir, scale, school, seed.
+   * Returns { fx, stop(), plan }.
+   */
+  area(at, visual, { radius, seconds, warn, dir = null, scale, school, seed } = {}) {
+    const THREE = this.THREE, r = this.resolve(visual, { scale, school });
+    const S = r.def.storm || {};
+    const R = (radius ?? S.radius ?? 4) * r.scale, sec = seconds ?? S.seconds ?? 5;
+    const W = warn ?? (typeof S.warn === 'object' ? S.warn.seconds : S.warn) ?? 0;
+    const c = toVec(at, new THREE.Vector3()); if (this.heightAt) c.y = this.heightAt(c.x, c.z);
+    const fx = this.effect(r, 'storm', { point: c, radius: R / r.scale, dir, seconds: W + sec });
+    const D = S.drop, low = this.quality === 'low';
+    const sd = seed ?? (this._casts = (this._casts || 0) + 1);
+    const plan = D ? dropPlan({ ...D, every: (low && D.everyLow) || D.every }, sec, R, sd) : [];
+    const rng = seeded(sd * 31 + 7);
+    let next = 0, struck = false, ended = false, tel = null, live = true;
+    if (W > 0) tel = this.indicator('circle', { at: c, radius: R, kind: S.warn?.kind || 'danger', fill: 0 });
+    const sky = new THREE.Vector3(), land = new THREE.Vector3();
+    const slant = D?.slant || [0, 0];
+    fx.mover = () => {
+      const st = areaStage({ warn: W, seconds: sec, fadeOut: 0 }, fx.t);
+      if (!live) { fx.mover = null; return; }
+      if (st.stage === 'warn') { tel?.set({ fill: st.k }); return; }
+      if (!struck) {
+        struck = true;
+        if (tel) { tel.flash(0.25); tel = null; }
+        const strike = S.strike || r.def.impact;   // the strike = the visual's impact phase (or storm.strike)
+        if (strike) this.effect(r, 'impact', { point: c.clone(), radius: R / r.scale, dir }).addLayers(strike);
+        fx.addLayers(S.layers || []);
+      }
+      const s = fx.t - W;
+      while (next < plan.length && plan[next].t <= s) {
+        const d = plan[next++];
+        if (rng() > this.pressure()) continue;   // the budget is filling: fewer pieces, never a pile-up
+        land.set(c.x + d.x, 0, c.z + d.z); land.y = this.heightAt ? this.heightAt(land.x, land.z) : c.y;
+        const h = (D.height ?? 12) * r.scale;
+        sky.set(land.x + slant[0] * h * 0.25, land.y + h, land.z + (slant[1] ?? 0) * h * 0.25);
+        const ds = Array.isArray(D.scale) ? D.scale[0] + rng() * (D.scale[1] - D.scale[0]) : (D.scale ?? 1);
+        const piece = { ...r, scale: r.scale * ds };
+        if (D.beam) {   // a bolt from the sky (lightning): drop.layers are arcs, the hit is at once
+          this.beam(sky.clone(), [land.clone()], piece, { seconds: D.beamSeconds ?? 0.22, hop: 0, layers: D.layers });
+          if (D.impact) this.effect(piece, 'impact', { point: land.clone(), radius: 0.8 }).addLayers(D.impact);
+        } else this.missile(sky.clone(), land.clone(), piece, { speed: sky.distanceTo(land) / (D.fall ?? 0.45), arc: 0, layers: D.layers || [] })
+          .then(p => { if (D.impact) this.effect(piece, 'impact', { point: p, radius: 0.8 }).addLayers(D.impact); });
+      }
+      if (s >= sec) {
+        if (!ended) { ended = true; if (S.end) this.effect(r, 'impact', { point: c.clone(), radius: R / r.scale, dir }).addLayers(S.end); }
+        fx.mover = null;
+      }
+    };
+    const stop = () => { live = false; tel?.stop(); tel = null; fx.stop(); };
+    return { fx, stop, plan };
+  }
+
+  /**
+   * An EMITTER spell: a carrier (a slow orb, a spinning wheel, a totem on the ground) that shoots child spells while
+   * it lasts, then bursts. The visual's `emit` block: carrier { move: forward | still, speed, seconds, height, layers },
+   * child (a visual id: its travel layers fly, its impact plays where each lands; a beam visual zaps instead), pattern
+   * (radial | spiral | fan | random | targets — patterns.emitAngles), count (per pulse), every (seconds between pulses,
+   * `everyLow` on phone quality), spin (radians the pattern turns each pulse), fan, range, speed (the child's), drop
+   * (metres a child sinks over its flight), impacts (share of children that play their impact), pulse (layers at the
+   * carrier each pulse), end { pattern, count, range, layers } (the final burst).
+   * opts: dir (forward), at (where a still carrier stands), targets (Object3Ds / points for pattern 'targets'),
+   * seconds, scale, school. Returns { fx, stop() }.
+   */
+  emitter(from, visual, { dir = null, at = null, targets = null, seconds, scale, school } = {}) {
+    const THREE = this.THREE, r = this.resolve(visual, { scale, school });
+    const E = r.def.emit || {}, C = E.carrier || {}, low = this.quality === 'low';
+    const sec = seconds ?? C.seconds ?? 3;
+    const fwd = new THREE.Vector3(dir?.x ?? 0, 0, dir?.z ?? 1); if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, 1); fwd.normalize();
+    const still = C.move === 'still';
+    const pos = still ? toVec(at || from, new THREE.Vector3()) : toVec(from, new THREE.Vector3());
+    if (still && this.heightAt) pos.y = this.heightAt(pos.x, pos.z) + (C.height ?? 0) * r.scale;
+    const fx = this.effect(r, 'emit', { point: pos.clone(), dir: fwd, seconds: sec + (C.linger ?? 0) });
+    fx.missile = pos.clone(); fx.missileVel = new THREE.Vector3();
+    fx.addLayers(C.layers || []);
+    const child = E.child ? this.resolve(E.child) : null;
+    const childR = child ? { ...child, school: E.childSchool === 'own' ? r.school : child.school, scale: child.scale * r.scale } : null;
+    const every = Math.max(0.03, (low && E.everyLow) || E.every || 0.25);
+    const base = Math.atan2(fwd.x, fwd.z), rng = seeded((this._casts = (this._casts || 0) + 1) * 977);
+    let pulse = 0, nextAt = E.first ?? 0, live = true, ended = false;
+    const tmp = new THREE.Vector3(), end = new THREE.Vector3(), org = new THREE.Vector3();
+    const off = new THREE.Vector3(...(E.from || [0, 0, 0])).multiplyScalar(r.scale);   // where children leave the carrier (a totem's top)
+    const origin = () => org.copy(fx.missile).add(off);
+    const targetPos = (t, out) => toVec(t, out, t?.isObject3D ? 1.1 : 0);
+    const shoot = (angles, range, list = null) => {
+      if (!childR) return;
+      angles.forEach((a, i) => {
+        if (list) targetPos(list[i], end);
+        else { origin(); end.set(org.x + Math.sin(a) * range, org.y - (E.drop ?? 0) * r.scale, org.z + Math.cos(a) * range); }
+        if (childR.def.kind === 'beam') {
+          this.beam(origin().clone(), [end.clone()], childR, { seconds: E.zapSeconds ?? 0.25, hop: 0 });
+          if (childR.def.impact) this.effect(childR, 'impact', { point: end.clone(), radius: 1, dir: fwd }).addLayers(childR.def.impact);
+        } else {
+          this.missile(origin().clone(), end.clone(), childR, { speed: (E.speed ?? childR.def.travel?.speed ?? 14) * r.scale, arc: E.arc ?? 0 })
+            .then(p => { if (childR.def.impact && (E.impacts ?? 1) > rng()) this.effect(childR, 'impact', { point: p, radius: 0.8, dir: fwd }).addLayers(childR.def.impact); });
+        }
+      });
+    };
+    const fire = () => {
+      const pattern = E.pattern || 'radial', count = E.count ?? 4, range = (E.range ?? 6) * r.scale;
+      if (pattern === 'targets') {
+        const near = (targets || []).map(t => ({ t, d: targetPos(t, tmp).distanceTo(origin()) })).filter(o => o.d <= range && o.d > 0.8).sort((a, b) => a.d - b.d);
+        if (near.length) { const list = []; for (let i = 0; i < Math.min(count, near.length); i++) list.push(near[(pulse + i) % near.length].t); shoot(list.map(() => 0), range, list); }
+        else shoot(emitAngles('random', { count, rng }), range * (0.4 + 0.5 * rng()));
+      } else shoot(emitAngles(pattern, { count, pulse, spin: E.spin ?? 0.5, fan: E.fan ?? 1.2, base, rng }), range);
+      if (E.pulse) this.effect(r, 'impact', { point: fx.missile.clone(), radius: 1, dir: fwd }).addLayers(E.pulse);
+    };
+    fx.mover = dt => {
+      if (!live) { fx.mover = null; return; }
+      if (!still && fx.t < sec) {   // drift forward, hugging the ground at its height
+        fx.missileVel.copy(fwd).multiplyScalar((C.speed ?? 3) * r.scale);
+        fx.missile.addScaledVector(fx.missileVel, dt);
+        if (this.heightAt) fx.missile.y += ((this.heightAt(fx.missile.x, fx.missile.z) + (C.height ?? 1.2) * r.scale) - fx.missile.y) * Math.min(1, dt * 3);
+      }
+      fx.point.copy(fx.missile);
+      while (fx.t >= nextAt && nextAt < sec) {
+        if (rng() <= this.pressure()) fire();
+        pulse++; nextAt += every;
+      }
+      if (fx.t >= sec && !ended) {
+        ended = true;
+        const B = E.end;
+        if (B?.count) shoot(emitAngles(B.pattern || 'radial', { count: B.count, pulse, spin: 0, base, rng }), (B.range ?? E.range ?? 6) * r.scale);
+        const burst = B?.layers || r.def.impact;   // the final burst = the visual's impact phase (or emit.end.layers)
+        if (burst) this.effect(r, 'impact', { point: fx.missile.clone(), radius: 1.5, dir: fwd }).addLayers(burst);
+        fx.mover = null; fx.stop();
+      }
+    };
+    const stop = () => { live = false; fx.stop(); };
+    return { fx, stop };
+  }
+
   /** Looping body effect (buffs/debuffs) on an Object3D. Returns { stop() }. */
   aura(target, visual, { height = 1.8, scale, school, seconds = Infinity } = {}) {
     const r = this.resolve(visual, { scale, school });
@@ -378,12 +528,12 @@ export class SpellKit {
    * Arcs between points: from → each target in turn (chain lightning), or a held channel beam. points: Vector3s or
    * Object3Ds (followed). opts.seconds, opts.hop (seconds between jumps, the chain grows link by link).
    */
-  beam(from, points, visual, { seconds, hop = 0.08, scale, school, height = 1.8 } = {}) {
+  beam(from, points, visual, { seconds, hop = 0.08, scale, school, height = 1.8, layers = null } = {}) {
     const r = this.resolve(visual, { scale, school });
     const B = r.def.beam || {};
     const fx = this.effect(r, 'beam', { point: toVec(points[0] || from, new this.THREE.Vector3()), seconds: seconds ?? B.seconds ?? 0.6, height });
     fx.chain = [from, ...points]; fx.hop = hop;
-    fx.addLayers(B.layers || []);
+    fx.addLayers(layers || B.layers || []);
     return { fx, stop: () => fx.stop() };
   }
 
@@ -404,8 +554,16 @@ export class SpellKit {
    */
   swing(at, visual, { dir = { x: 0, z: 1 }, radius = 3, angle = 1.8, seconds = 0.2, height = 1.1, inner = 0.3, tail = 1.1, overhead = false, scale, school } = {}) {
     const r = this.resolve(visual, { scale, school });
+    // spin (visual data, for angle >= 2 pi): { turns, seconds, height, reach (share of the radius), tail (radians),
+    // inner } — a spin attack round the caster at waist height, steady speed, the ring kept inside the radius
+    const SP = angle >= Math.PI * 2 - 0.01 ? r.def.spin : null;
+    let linear = false;
+    if (SP) {
+      angle = Math.PI * 2 * (SP.turns ?? 1.5); seconds = SP.seconds ?? seconds; height = SP.height ?? height;
+      radius *= SP.reach ?? 1; inner = SP.inner ?? inner; tail = SP.tail ?? tail; linear = true;
+    }
     const fx = this.effect(r, 'sweep', { point: toVec(at, new this.THREE.Vector3()), seconds: seconds + 0.5 });
-    fx.swingArc = { a0: Math.atan2(dir.x, dir.z), angle, R: radius, inner, h: height, seconds, tail: Math.min(angle, tail * (angle > 6 ? 2.2 : 1)), overhead };
+    fx.swingArc = { a0: Math.atan2(dir.x, dir.z), angle, R: radius, inner, h: height, seconds, tail: SP ? Math.min(angle, tail) : Math.min(angle, tail * (angle > 6 ? 2.2 : 1)), overhead, linear };
     const L = (r.def.sweep || []).filter(l => l.type === 'sweep');
     fx.addLayers(L.length ? L : [{ type: 'sweep', color: 'white', edge: 'mid', tex: 'band_mist' }, { type: 'sweep', color: 'hot', edge: 'accent', tex: 'band_light', inner: 0.75 }]);
     return fx;
@@ -458,7 +616,8 @@ export class SpellKit {
       ph('travel');
       const n = d.travel?.count || 1;
       const hits = [];
-      for (let i = 0; i < n; i++) hits.push(this.missile(hand.clone(), o.target || tgtPos, R, { delay: i * (d.travel?.every ?? 0.12) }).then(p => { if (i === 0) ph('impact'); this.impact(p, R, { dir, target: o.target?.isObject3D ? o.target : null }); return p; }));
+      const seed = (this._casts = (this._casts || 0) + 1);
+      for (let i = 0; i < n; i++) hits.push(this.missile(hand.clone(), o.target || tgtPos, R, { delay: i * (d.travel?.every ?? 0.12), bend: this.bendFor(d, i, seed) }).then(p => { if (i === 0) ph('impact'); this.impact(p, R, { dir, target: o.target?.isObject3D ? o.target : null }); return p; }));
       const p = await hits[0];
       if (d.linger) { ph('linger'); this.ground(p, R, { radius: o.radius, seconds: o.seconds }); }
       await Promise.all(hits);
@@ -491,6 +650,15 @@ export class SpellKit {
       await this.wait(d.hitDelay ?? 0.25);
       ph('impact'); this.impact(toVec(o.target || tgtPos, new THREE.Vector3(), 1.1), R, { dir });
       if (d.point || d.area) this.spread(R, { shape: 'arc', at: casterPos, dir, radius: o.radius ?? 3, angle: 1.8, n: 6 });
+    } else if (kind === 'area') {
+      ph('area');
+      const a = this.area(at, R, { radius: o.radius, seconds: o.seconds, dir });
+      await this.wait((a.fx.seconds ?? 0) * 0.5);
+    } else if (kind === 'emitter') {
+      ph('emit');
+      const still = d.emit?.carrier?.move === 'still';
+      this.emitter(hand.clone(), R, { dir, at: still ? at : null, targets: o.chainTargets || o.chain || (o.target ? [o.target] : null) });
+      await this.wait(0.3);
     } else if (kind === 'self' || kind === 'shift') {
       if (d.impact) { ph('impact'); this.impact(casterPos, R, { target: o.caster, radius: o.radius ?? 2 }); }
       if (d.point || d.area) this.spread(R, { shape: 'ring', at: casterPos, radius: o.radius ?? 3, n: 12 });
@@ -498,6 +666,12 @@ export class SpellKit {
       if (d.linger) { ph('linger'); this.ground(casterPos, R, { radius: o.radius, seconds: o.seconds }); }
     }
   }
+
+  /**
+   * Missile i of a volley's own curve: the visual's travel.bend ({ side, up, speed } ranges) seeded by `seed` (a cast
+   * counter: every volley differs, the same seed repeats). null when the visual has no bend (a single straight bolt).
+   */
+  bendFor(def, i, seed = 1) { const b = def?.travel?.bend; return b && (def.travel.count || 1) > 1 ? missileBend(i, b, seed) : null; }
 
   /** resolves after `sec` seconds of KIT time (so slow motion stretches cast sequences too) */
   wait(sec) { return new Promise(ok => this.waits.push({ at: this.time + sec, ok })); }
@@ -555,7 +729,7 @@ export class SpellKit {
   clear() {
     for (const fx of this.effects) fx.free();
     this.effects.clear();
-    if (this.indicators) { this.grounds.each(it => { if (it.busy && it.obj.material.uniforms.uShape.value > 0) this.grounds.put(it); }); this.indicators.clear(); }
+    if (this.indicators) { for (const t of this.indicators) t.kill?.(); this.grounds.each(it => { if (it.busy && it.obj.material.uniforms.uShape.value > 0) this.grounds.put(it); }); this.indicators.clear(); }
     this.pools.add.clear(); this.pools.normal.clear();
     this.waits = [];
   }
@@ -712,15 +886,19 @@ const LAYERS = {
     const kit = fx.kit, THREE = kit.THREE, it = kit.grounds.get();
     const half = (L.rad != null ? L.rad * fx.radius : (L.size ?? 2) * 0.5 * fx.scale);
     const life = L.life ?? fx.defaultLife();
+    // cone: the decal is only the wedge (full angle, radians) in front of its anchor along the effect's direction
+    // (breath, sprays); ahead / aheadRad: its centre moves that many metres (share of the radius) forward
+    const ahead = L.aheadRad != null ? L.aheadRad * fx.radius : (L.ahead ?? 0) * fx.scale;
     const p = new THREE.Vector3(); anchor(p);
     const lay = { done: false, t: -(L.delay || 0), stopAt: null, it, last: p.clone() };
     const u = it.u;
     u.uShape.value = 0; u.uMap.value = kit.tex.map(fx.subst(L.tex || 'rune_{school}'));
     u.uCol.value.copy(fx.hex(L.color || 'mid')); u.uEdge.value.copy(fx.hex(L.edge || 'deep'));
-    u.uHalf.value = half; u.uRot.value = L.rot ?? Math.random() * 6.28; u.uOpacity.value = 0; u.uScale.value = 1;
+    u.uHalf.value = half; u.uRot.value = L.rot ?? (L.cone ? 0 : Math.random() * 6.28); u.uOpacity.value = 0; u.uScale.value = 1;
+    u.uCone.value.x = L.cone ? L.cone / 2 : 0; u.uCone.value.y = ahead;
     it.obj.material.blending = L.blend === 'normal' ? THREE.NormalBlending : THREE.AdditiveBlending;
     it.obj.renderOrder = L.blend === 'normal' ? 4 : 5;
-    const place = () => drape(it, kit.heightAt, lay.last.x, lay.last.z, fx.dir, [-half, half, -half, half], L.lift ?? 0.04 + (L.layer || 0) * 0.01);
+    const place = () => drape(it, kit.heightAt, lay.last.x, lay.last.z, fx.dir, [-half, half, ahead - half, ahead + half], L.lift ?? 0.04 + (L.layer || 0) * 0.01);
     place();
     const me = { steal: () => { lay.done = true; kit.counts.stolen++; } }; it.owner = me;
     const fin = L.fadeIn ?? 0.15, fout = L.fadeOut ?? 0.5;
@@ -736,7 +914,7 @@ const LAYERS = {
       if (lay.t >= life || (lay.stopAt != null && lay.t - lay.stopAt > fout)) lay.free();
     };
     lay.stop = () => { if (lay.stopAt == null) lay.stopAt = Math.max(0, lay.t); };
-    lay.free = () => { if (!lay.freed) { lay.freed = true; if (it.busy && it.owner === me) kit.grounds.put(it); } lay.done = true; };
+    lay.free = () => { if (!lay.freed) { lay.freed = true; u.uCone.value.x = 0; u.uCone.value.y = 0; if (it.busy && it.owner === me) kit.grounds.put(it); } lay.done = true; };
     return lay;
   },
 
@@ -964,8 +1142,10 @@ function swingLayer(fx, L) {
   const c = fx.point, inner = (L.inner ?? S.inner), fout = L.fadeOut ?? 0.22;
   lay.update = dt => {
     lay.t += dt; if (lay.t < 0) return;
-    const k = Math.min(1, lay.t / S.seconds), e = 1 - (1 - k) ** 2;
-    const head = -S.angle / 2 + S.angle * e, back = Math.max(-S.angle / 2, head - S.tail);
+    const k = Math.min(1, lay.t / S.seconds), e = S.linear ? k : 1 - (1 - k) ** 2;
+    // L.phase: this ribbon runs that many radians behind the first (a second blade opposite: phase pi); L.y: lift (m)
+    const ph = L.phase ?? 0, ly = (L.y ?? 0) * fx.scale;
+    const head = -S.angle / 2 + S.angle * e - ph, back = Math.max(-S.angle / 2 - ph, head - S.tail);
     const fadeAll = lay.t > S.seconds ? Math.max(0, 1 - (lay.t - S.seconds) / fout) : 1;
     for (let i = 0; i < M; i++) {
       const f = i / (M - 1), a = head + (back - head) * f;
@@ -977,8 +1157,10 @@ function swingLayer(fx, L) {
         pts[i * 2 + 1].set(c.x + fx0 * rr, c.y + 0.25 + Math.sin(pitch) * S.R * 0.6, c.z + fz0 * rr);
       } else {
         const ang = S.a0 + a, sx = Math.sin(ang), sz = Math.cos(ang);
-        pts[i * 2].set(c.x + sx * S.R * inner, c.y + S.h, c.z + sz * S.R * inner);
-        pts[i * 2 + 1].set(c.x + sx * S.R, c.y + S.h + 0.15, c.z + sz * S.R);
+        const tilt = S.linear ? (L.tilt ?? 0.15) * Math.sin(ang + ph) : 0;   // a spin's blade rises and dips a little round the turn
+        // a spin's band leans (inner edge low, outer edge high) so it reads from a low camera, not edge-on
+        pts[i * 2].set(c.x + sx * S.R * inner, c.y + S.h + ly + tilt * 0.5 - (S.linear ? (L.lean ?? 0.4) * fx.scale : 0), c.z + sz * S.R * inner);
+        pts[i * 2 + 1].set(c.x + sx * S.R, c.y + S.h + ly + 0.15 + tilt, c.z + sz * S.R);
       }
       fades[i] = (1 - f) * fadeAll;
     }

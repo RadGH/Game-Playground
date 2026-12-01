@@ -1,0 +1,31 @@
+{
+ "model_mesh": {
+  "url": "https://v3b.fal.media/files/b/0ab4a02d/kpl6pLAC64cMYukWA2TQ2_model.glb",
+  "content_type": "model/gltf-binary",
+  "file_name": "model.glb",
+  "file_size": 2937240
+ },
+ "model_urls": {
+  "glb": {
+   "url": "https://v3b.fal.media/files/b/0ab4a02d/kpl6pLAC64cMYukWA2TQ2_model.glb",
+   "content_type": "model/gltf-binary",
+   "file_name": "model.glb",
+   "file_size": 2937240
+  },
+  "fbx": null,
+  "base_model": null,
+  "pbr_model": {
+   "url": "https://v3b.fal.media/files/b/0ab4a02d/kpl6pLAC64cMYukWA2TQ2_model.glb",
+   "content_type": "model/gltf-binary",
+   "file_name": "model.glb",
+   "file_size": 2937240
+  }
+ },
+ "rendered_image": {
+  "url": "https://v3b.fal.media/files/b/0ab4a02e/e9jF8znH4IO_nWHy6Q5MQ_preview.png",
+  "content_type": "image/png",
+  "file_name": "preview.png",
+  "file_size": 118838
+ },
+ "task_id": "3e6c476d-9503-418b-8271-e23969892c0e"
+}

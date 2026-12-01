@@ -98,6 +98,15 @@ table.fk-plain { border-collapse: collapse; width: 100%; font-size: 13px; }
 .fk-plain td.num { text-align: right; font-family: var(--mono, ui-monospace, monospace); white-space: nowrap; }
 .fk-plain tr.total td { font-weight: 700; color: var(--amber); }
 
+/* flocking controls (Birds → Flocking): a count slider, action buttons, on / off switches, the rules' colour key */
+.fk-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fk-btn[aria-pressed="false"] { background: #131713; border-color: var(--line); color: var(--muted); }
+.fk-btn[aria-pressed="true"] { background: #3a3120; border-color: var(--amber); color: #fff2d6; }
+.fk-range { flex: 1; min-width: 140px; accent-color: var(--amber); }
+.fk-range-val { min-width: 34px; text-align: right; color: var(--cream); font: 12.5px var(--mono, ui-monospace, monospace); }
+.fk-key { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12px; color: var(--cream); }
+.fk-key i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 8px; }
+
 @media (max-width: 820px) {
   .fk-top { padding: 8px 14px; }
   .fk-title p { display: none; }

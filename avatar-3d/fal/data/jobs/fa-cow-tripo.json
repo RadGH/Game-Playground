@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "fa-cow-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/fa-cow-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a0e4/MbBDFe1pDe2477KvgRMly_fa-cow-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "fa-cow: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+ "tag": "faunakit-set",
+ "request_id": "01a22fcc-e357-7d03-841d-c8dff2b213d8",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fcc-e357-7d03-841d-c8dff2b213d8/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fcc-e357-7d03-841d-c8dff2b213d8",
+ "submitted": "2026-12-01T04:11:26.540Z",
+ "logged": true
+}

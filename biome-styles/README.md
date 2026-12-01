@@ -1,9 +1,10 @@
 # Biome Styles — one place, many ways to draw it
 
 **Status:** rendering trial, 2026-11-30 — eight styles (plus the kits' plain look) over any Biome Kit biome or a small
-region, switchable live, same camera. No game uses it yet.
+region, switchable live, same camera. Round 2 (same day): a Tabard ranger to walk round in **Third person** and **First
+person**, and the biome's animals from the Fauna Kit (Creatures On / Off). No game uses it yet.
 **Play:** http://localhost:8401/biome-styles/ (dev) · on a phone on the LAN http://192.168.1.111:8401/biome-styles/
-**Next:** the owner looks and picks which styles are worth keeping; a kept style moves into a shared module a game can
+**Next:** the owner walks the ranger through a few styles and picks which are worth keeping; a kept style moves into a shared module a game can
 import (see "Using a style in a game").
 **Parked:** see "Not done / parked" at the bottom.
 
@@ -19,8 +20,38 @@ through. The corner shows what the style costs right now: frames a second, draw 
 size of the picture it draws.
 
 Address options: `?style=cel|ink|watercolour|lowpoly|pixel|ps1|storybook|moonlit|plain&biome=<id>|region&seed=<n>
-&view=walk|overlook|close&fly=1&k.<knob>=<value>` (the page keeps the address in step as you click, so a look can be
+&view=walk|overlook|close&fly=1&cam=third|first&creatures=0&bob=0&k.<knob>=<value>` (the page keeps the address in step as you click, so a look can be
 shared as a link).
+
+## The ranger, the hero cameras and the animals (round 2, 2026-11-30)
+
+Owner, 2026-11-30: *"Add to the Biome Styles page: Camera view Third Person and First Person. Add a human male character
+using Tabard system with ranger clothing, and several animals matching the biome from the fauna kit. Add option to toggle
+creatures off, they are just decoration."*
+
+| Piece | What it does |
+|---|---|
+| **The ranger** (`js/hero.js`) | A male Tabard body (`createTabard`, through its door) in the ranger set: trail jerkin, gloves, trousers, boots, cap, pauldrons, horn bow and the wanderer's cape (real cloth). Idle / walk (1.55 m/s) / run (4.2 m/s) from Tabard's clip names, blended. Feet on the Biome Kit ground (`W.groundAt`); slides round trunks and rocks (the plan's `colliders`, circle push-out, all overlaps at once so two rocks squeeze him out sideways); kept inside the planted square. He also stands (idle) in the orbit views. |
+| **Camera** row | Orbit · Fly through · **Third person** · **First person** (the view presets still work: picking one goes back to Orbit). |
+| **Third person** (`js/play-cam.js`) | Over the right shoulder, 4.6 m back, 16° down. Drag (mouse or finger) swings round him, wheel / pinch zooms (1.6-12 m). The boom (`boomLength`) is cut short at once by a trunk or rock between him and the lens (a ray against each collider cylinder, 0.3 m clear of the bark) or by the ground behind (marched, then a fine search), never below 0.7 m, and eases back out (k 3.5). When it is cut short the lens lifts up to 0.3 m and looks a little ahead, so you see over his head. |
+| **First person** | Eyes at 1.65 m, 12 cm ahead of the head (the body is hidden). Mouse look with pointer lock (click the picture; Esc lets go; under automation a fake lock, game-standards §8), drag to look on touch. **Head bob** On / Off (a 3.5 cm dip per step and a little sway, scaled by speed). Near plane 0.1 m here (0.3 elsewhere). |
+| **Controls** | WASD / arrows walk (camera-relative: W away from the camera, D screen-right), Shift runs, V swaps third / first. Gamepad (standard mapping): left stick walks, click it to run (until you let go), right stick looks, Y swaps. Touch screens: a stick in the bottom-left corner of the picture (push to the rim to run), drag the picture to look, two fingers pinch to zoom. Forgotten iOS pointers are cleared on a fresh touch (lessons rule 30). |
+| **Creatures** (`js/creatures.js`) | `planFauna` on the biome's own plan (the region's too) → birds (`makeFlock`, perching in the plan's tree crowns), small animals (`makeCritter`) and large animals where a model exists: fal.ai wolf / bear / boar / mountain lion, the plain fal camel, the free CC0 stag, doe, fox, wild horse, cow, bull, sheep, pig, walking, trotting and grazing on the four-leg gait (`loadAnimal`). One modelled kind is always placed when the place has one. Large animals wander round a home spot, keep apart (`separate`, about half a body length each) and off the ranger, slide round trunks and rocks, stay on the ground. Skittish birds and small animals flee the ranger in the hero cameras (the camera otherwise). **Creatures: Off** = none built at all. Desktop: up to 26 groups, 7 large; phone: 14 groups, 4 large, fewer per group. The corner shows "Animals". |
+| **Every style draws them** | They live in the same scene, so `applyStyle` wraps their materials like the land's. `js/patch.js` reads `userData.bsKind` on their root: the ranger is `actor` (full ink outline), the animals `animal` (ink 0.9); low-poly keeps the ranger's painted regions (texture flattened to mip 4, animals 3) instead of one average colour; pixel art's flat camera is skipped in the hero cameras (always the perspective view, which follows him). |
+
+**Smoothness (the recurring jitter bug).** Each frame: input, then the ranger moves, then the camera is set from his new
+position, in that order, in the same frame. Every follow eases with 1 − e^(−k·dt) (`dampK`: the same at 30 / 60 / 144
+frames a second, tested). No fixed-step sim, nothing snapped to pixels. Measured by `tests/shots.mjs` from inside the
+frame loop (each frame's distance ÷ its own dt): walking straight on, the camera's speed holds at 1.55 m/s within
+0.01 m/s in third person and 0.00 in first person (the check fails above 10 %). Low-resolution styles (pixel art, PS1)
+re-draw their small picture from a smoothly moving camera: the pixels shimmer as in any moving pixel-art 3D view, but
+nothing jumps; PS1's corner wobble is the style (Wobble: Off calms it).
+
+**Cost** (this PC, desktop, Medium detail): broadleaf wood in third person 348 draws / 1.24 M triangles, first person
+~320 / 1.22 M (the orbit walk-in view: ~370 / 1.24 M with the animals, ~265 / 0.96 M before); low-poly / PS1 ~264 / 0.27 M;
+phone-sized window ~250 / 0.33 M. The ranger is ~10 draws (body, face, hair, each prop); the animals one draw per flock /
+group look plus the large ones (~78 animals, 3 large, in the broadleaf wood). Every style held 60 frames a second in both
+hero cameras, desktop and phone-sized.
 
 ## The styles
 
@@ -68,6 +99,8 @@ Nothing in `biomekit/`, `treekit/` or `highdef-3d/` is changed. Everything goes 
 | Pure maths | `js/maths.js` | Palettes, OKLab nearest colour, Bayer 4×4 dither, cel bands, PS1 / pixel snapping, the small-picture size — each with its GLSL twin in the same file (tested in node). |
 | The styles | `js/styles/*.js` | One file each: `{ id, label, about, suits, cost, quality, knobs, patch(), mood(), frame(ctx) }`; `common.js` has the scene draw, the band patch, the rim patch and bloom (three.js's UnrealBloomPass behind a clean-up pass). |
 | The page | `js/main.js`, `index.html`, `css/biome-styles.css` | Panel, camera, the flat (orthographic) camera for pixel art, the cost readout, `window.__bs` for tests, What's new. |
+| The ranger + hero cameras | `js/hero.js`, `js/play-cam.js`, `js/play-maths.js` | The Tabard ranger walking with colliders; third / first person and every control; the pure maths (damping, controls mapping, push-out, boom, separation, head bob; tested in node). |
+| The animals | `js/creatures.js` | Fauna Kit spawns for the built biome; large animals wandering on the gait. |
 
 Things found while building it (fixed here; worth knowing for any game that adds a look on top of the kits):
 
@@ -103,9 +136,21 @@ then does `applyStyle(scene, style.patch(knobs))` once after building its world 
   colour matches itself, OKLab picks a green for a green, dither tiles average to the true value and repeat every 4
   pixels, cel bands are flat and never go down, PS1 / pixel snapping lands on the grid within half a cell and pans by
   less than half a cell don't move the picture, every function has its GLSL twin.
-- `node biome-styles/tests/shots.mjs [--styles a,b] [--biomes a,b] [--devices desktop,phone] [--view walk]` — every
-  style × broadleaf wood + mushroom forest, desktop + phone → `shots/` (not committed) + `shots/costs.json`; fails on
-  any console error, a page wider than the phone, or a `title=` tooltip. Last run: 36 pictures, 0 errors, all looked at.
+- `node --test biome-styles/tests/play.test.mjs`: damping lands on the same value at 30 / 60 / 144 fps and with uneven
+  frames; angles ease the short way; stick dead zone; keys (W / arrows forward, A / D sideways, a diagonal not faster,
+  Shift runs); gamepad mapping; camera-relative moving (D is screen-right at every yaw, lessons rule 55d); push-out
+  (between two rocks too); the boom cut by a trunk, not by a low rock it passes over, cut by a hill, not collapsed when
+  he brushes a trunk; snaps in, eases out; separation never pushes the ranger; head bob small, and none when off.
+- `node biome-styles/tests/shots.mjs [--styles a,b] [--biomes a,b] [--devices desktop,phone] [--view walk]
+  [--hero-styles …] [--cams third,first] [--hero-biomes meadow,temperate_deciduous] [--only hero|styles]` — every
+  style × broadleaf wood + mushroom forest, desktop + phone → `shots/` (not committed) + `shots/costs.json`; then the
+  hero cameras in 7 styles, standing 9 m from a large animal and walking with the REAL keys (W, then D). Fails if he
+  didn't walk, the camera is under 0.2 m above the ground or inside a trunk / rock, his feet or any large animal are more
+  than 5-10 cm off the ground, the camera's speed jumps while walking (> 10 %), the boom doesn't come in for a trunk right
+  behind him, or Creatures Off still builds anything; plus any console error, a page wider than the phone, or a
+  `title=` tooltip. Last runs (2026-11-30): 18 orbit pictures (broadleaf wood, desktop + phone), 28 hero pictures desktop
+  (meadow + broadleaf wood × 7 styles × 2 cameras), 8 phone, the region (ink, storybook) and the trunk shots — 0 errors,
+  all looked at.
 
 ## Files
 
@@ -117,9 +162,13 @@ then does `applyStyle(scene, style.patch(knobs))` once after building its world 
 | `js/patch.js` | wraps the kits' materials for a style; ink weight |
 | `js/post.js` | render targets, full-screen passes, shared GLSL (filmic curve, depth, noise, ink edges) |
 | `js/maths.js` | pure maths + GLSL twins |
+| `js/hero.js` | the Tabard ranger: load, place, walk / run with colliders |
+| `js/play-cam.js` | third / first person cameras; keyboard, mouse, pointer lock, touch, pinch, gamepad; the on-screen stick |
+| `js/play-maths.js` | pure: damping, controls mapping, push-out, camera boom, separation, head bob |
+| `js/creatures.js` | the Fauna Kit animals for the built biome (Creatures On / Off) |
 | `js/styles/*.js` | the nine styles and their shared parts |
 | `data/changelog.json` | What's new |
-| `tests/maths.test.mjs`, `tests/shots.mjs` | node tests, screenshots |
+| `tests/maths.test.mjs`, `tests/play.test.mjs`, `tests/shots.mjs` | node tests, screenshots |
 
 ## Not done / parked
 
@@ -131,3 +180,11 @@ then does `applyStyle(scene, style.patch(knobs))` once after building its world 
 - **Low-poly trees are still the kit's leaf cards** (flattened colour, flat faces), not true faceted blob canopies —
   those would need canopy shapes from the Tree Kit's plans.
 - A shared module for games (above) — waits for the owner's pick.
+- **Round 2 (ranger + animals):** the shared crowd / steering kit had not landed (no shared steering module in git), so
+  the animals' separation and push-out are this page's own small versions (`js/play-maths.js`); swap to the kit when it
+  lands. Animals don't steer AROUND trunks on purpose (they slide round them when pushed). The ranger has no jump, sword
+  or swimming (water is just ground here). Walk / run clips play at their own pace (Tabard doesn't expose the clip speed;
+  the walking speeds were picked to match). In first person the body is hidden (no arms or feet in view). Only animals
+  with a model are drawn (the 14 "needs a paid model" kinds are not — no stand-ins, rule 77). The animals are planned for
+  day, so Moonlit ink shows the day crowd, not bats and owls. Touch was checked only in a phone-sized Playwright window,
+  not on a real iPhone.

@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "fa-sheep-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/fa-sheep-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a0ee/xnF1tomLRq3O4-JpSTfpY_fa-sheep-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "fa-sheep: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+ "tag": "faunakit-set",
+ "request_id": "01a22fce-8232-7f13-817b-583b307d3cf9",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fce-8232-7f13-817b-583b307d3cf9/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fce-8232-7f13-817b-583b307d3cf9",
+ "submitted": "2026-12-01T04:13:12.743Z",
+ "logged": true
+}

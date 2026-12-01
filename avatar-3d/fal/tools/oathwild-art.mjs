@@ -8,12 +8,20 @@
 //   props the game builds itself (status "kit", 2026-11-24): `kit` = what prototypes/oathwild/js/client/render/kit-props.js
 //          draws it from (propkit / buildkit / Oathwild's own unit-shape pieces) and `size` = the planned [w, h, d] the
 //          world was laid out for (placement radii); no `placeholder`. A fal model, once made, wins (status "ready").
+//   fal scenery is DEPRECATED (owner 2026-11-30: "Fal.ai only used for characters going forward"): a catalog scenery row
+//          with status "deprecated" never becomes "ready". If the world places it (data/placements.json, the arena and
+//          region placements, map bridges, or shared-props.js PLACED_IN_CODE) it becomes status "kit" — drawn by a shared
+//          kit (shared-props.js SHARED: House Kit / Biome Kit, `textured: true`) or by kit-props.js; a placed deprecated
+//          id with neither is an error. Not placed anywhere → status "deprecated" (no file: the game never loads it).
+//          Only the six kept props (chests, loot sack, stolen goods, respawn shrine) stay on their fal GLBs.
 //   node avatar-3d/fal/tools/oathwild-art.mjs        (run after build-catalog.mjs; ids never change)
+//   (python3 + PIL measure the drawings for placeholder sizes; without them the sizes already in art.json are kept)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { KIT_SOURCE } from '../../../prototypes/oathwild/js/client/render/kit-props.js';
+import { SHARED_SOURCE, PLACED_IN_CODE } from '../../../prototypes/oathwild/js/client/render/shared-props.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '..', '..', 'prototypes', 'oathwild', 'data', 'art.json');
@@ -67,7 +75,11 @@ for s in json.load(open(os.path.join(root, 'data', 'scenery.json')))['sheets']:
                 if px[x, y] != (200, 200, 200): xs.append(x); ys.append(y)
         out[o['id']] = [max(xs) - min(xs) + 1, max(ys) - min(ys) + 1] if xs else [1, 1]
 print(json.dumps(out))`;
-const aspect = JSON.parse(execFileSync('python3', ['-I', '-c', py, ROOT], { encoding: 'utf8' }));
+let aspect = null;
+try { aspect = JSON.parse(execFileSync('python3', ['-I', '-c', py, ROOT], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch { aspect = null; }
+// no python (the Windows PC): keep the planned sizes the last run wrote
+const PREV = existsSync(OUT) ? new Map(JSON.parse(readFileSync(OUT, 'utf8')).scenery.map(r => [r.id, r])) : new Map();
+if (!aspect) console.warn('oathwild-art: no python3 + PIL — keeping the sizes already in art.json');
 const colours = {};
 for (const s of scen.sheets) { const f = join(ROOT, 'ref', `sheet-${s.id}.colors.json`); if (existsSync(f)) Object.assign(colours, JSON.parse(readFileSync(f, 'utf8'))); }
 
@@ -82,7 +94,9 @@ function shapeOf(o) {
 }
 const r2 = v => Math.round(v * 100) / 100;
 function placeholder(o) {
-  const [aw, ah] = aspect[o.id] || [1, 1];
+  const prev = PREV.get(o.id);
+  if (!aspect && (prev?.placeholder || prev?.size)) return prev.placeholder || { shape: shapeOf(o), size: prev.size, colour: colours[o.id] ? hex(colours[o.id]) : '#8a7a66' };
+  const [aw, ah] = aspect?.[o.id] || [1, 1];
   let w, h, d;
   if (o.h) { h = o.h; w = Math.max(0.2, h * aw / ah * 0.75); d = w * (o.kind === 'wall' ? 0.25 : 0.8); }
   else { w = o.w; h = Math.max(0.15, w * ah / aw * 0.8); d = o.kind === 'wall' ? 0.45 : Math.max(0.2, w * (o.kind === 'travel' ? 0.3 : 0.5)); }
@@ -90,9 +104,29 @@ function placeholder(o) {
   return { shape: shapeOf(o), size: [r2(w), r2(h), r2(d)], colour: colours[o.id] ? hex(colours[o.id]) : '#8a7a66' };
 }
 
+// every scenery id the world places (deprecated fal ids that are placed get a kit piece; the rest are dropped)
+const OW = join(ROOT, '..', '..', 'prototypes', 'oathwild', 'data');
+const OWJ = p => JSON.parse(readFileSync(join(OW, p), 'utf8'));
+const PLACED = new Set(PLACED_IN_CODE);
+for (const p of ['placements.json', 'regions/ashfield-placements.json', 'arena/placements.json']) if (existsSync(join(OW, p))) {
+  const P = OWJ(p);
+  for (const g of ['buildings', 'props', 'shrines', 'chests', 'objects']) for (const r of P[g] || []) if (r.art && !r.kit) PLACED.add(r.art);
+}
+for (const b of OWJ('map.json').crossings || []) if (b.art) PLACED.add(b.art);   // bridges: bridge-draw.js builds them
 const scenery = [];
 for (const s of scen.sheets) for (const o of s.objects) {
-  const c0 = (cat.scenery || []).find(x => x.id === o.id), c = flagged(c0) ? null : c0;
+  const c0 = (cat.scenery || []).find(x => x.id === o.id);
+  // (only the props that were in the game as fal GLBs; a row that never had one keeps its kit / placeholder below)
+  if (c0 && !flagged(c0) && c0.status === 'deprecated') {
+    const base = { id: o.id, name: o.name, kind: o.kind, regions: o.regions, size: c0?.size || placeholder(o).size };
+    const why = 'fal scenery, deprecated 2026-11-30 (fal.ai is for characters only)';
+    if (!PLACED.has(o.id)) scenery.push({ ...base, status: 'deprecated', note: why + ' — not placed anywhere, never loaded' });
+    else if (SHARED_SOURCE[o.id]) scenery.push({ ...base, status: 'kit', kit: SHARED_SOURCE[o.id], textured: true, note: why + ' — drawn by a shared kit' });
+    else if (KIT_SOURCE[o.id]) scenery.push({ ...base, status: 'kit', kit: KIT_SOURCE[o.id], note: why + ' — drawn by the game scenery kit' });
+    else throw new Error(`${o.id}: placed in the world, its fal model is deprecated and no kit draws it (add it to shared-props.js or kit-props.js)`);
+    continue;
+  }
+  const c = flagged(c0) ? null : c0;
   const rv = flagged(c0) ? { review: 'problem', reviewNote: c0.reviewNote } : {};
   scenery.push(c
     ? { id: o.id, name: o.name, kind: o.kind, regions: o.regions, status: 'ready', file: 'avatar-3d/fal/' + c.file, size: c.size, triangles: c.triangles }
@@ -129,4 +163,4 @@ const art = {
 };
 writeFileSync(OUT, JSON.stringify(art, null, 1) + '\n');
 const n = k => scenery.filter(s => s.status === k).length;
-console.log(`art.json: ${n('ready')} props ready, ${n('kit')} built by the game's kit, ${n('placeholder')} placeholders; monsters still on stand-ins: ${[...art.regions.brightwater.enemies.waiting, ...art.regions.thornmere.enemies.waiting].filter(e => e.status !== 'ready').length}; horse ${art.mounts[0].status}`);
+console.log(`art.json: ${n('ready')} props ready (fal), ${n('deprecated')} deprecated fal props dropped, ${n('kit')} built by the game's kit, ${n('placeholder')} placeholders; monsters still on stand-ins: ${[...art.regions.brightwater.enemies.waiting, ...art.regions.thornmere.enemies.waiting].filter(e => e.status !== 'ready').length}; horse ${art.mounts[0].status}`);

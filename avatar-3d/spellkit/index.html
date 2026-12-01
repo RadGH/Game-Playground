@@ -15,7 +15,7 @@
   <a class="sl-back" href="../../">← Playground</a>
   <div class="sl-title">
     <h1>Spell Lab</h1>
-    <p>Spells in layers: hands that light up, a targeting ring, the missile, the impact and the ground it leaves behind.</p>
+    <p>Spells in layers: hands that light up, a targeting ring, the missile, the impact, area storms and emitters.</p>
   </div>
 </header>
 
@@ -25,11 +25,16 @@
     <div id="loading" class="sl-loading">Loading the caster and the spell textures…</div>
     <div class="sl-phase" id="phase-now" aria-live="polite"></div>
     <div class="sl-hud" id="hud"></div>
+    <div class="sl-again-bar">
+      <span class="sl-now" id="now-name" aria-live="polite"></span>
+      <button type="button" class="sl-again" id="again">Cast again <kbd>Space</kbd></button>
+    </div>
   </section>
 
   <aside class="sl-side">
     <section class="sl-card">
       <h2>Spell</h2>
+      <p class="sl-hint">Click a spell to cast it. Ground and area spells land where you click on the stage.</p>
       <div id="spell-groups"></div>
       <label class="sl-field">
         <span>Or an Oathwild spell</span>
@@ -41,7 +46,7 @@
     <section class="sl-card">
       <h2>Play</h2>
       <div class="sl-play">
-        <button type="button" class="primary sl-big" id="play-all">Cast it <kbd>Space</kbd></button>
+        <button type="button" class="primary sl-big" id="play-all">Cast again <kbd>Space</kbd> <kbd>Enter</kbd></button>
       </div>
       <div class="sl-phases" id="phases" role="group" aria-label="Phases one at a time"></div>
       <div class="sl-row">

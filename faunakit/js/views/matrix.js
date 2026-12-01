@@ -60,6 +60,26 @@ export async function mount(ctx) {
   }
   st.appendChild(sb); el.appendChild(h('div', 'fk-table-wrap')).appendChild(st);
 
+  // the consistent set: which model each animal uses today, and the one chosen for the long term
+  el.appendChild(h('h2', null, 'Consistent set: which model each animal uses'));
+  el.appendChild(h('p', 'fk-about', 'Owner 2026-11-30: fal.ai models for regular animals too, CC0 as the fallback, so the set can become one family. "Today" is what a game gets now; "Long term" is the chosen set.'));
+  const SET = { fal: 'fal.ai', cc0: 'Free CC0', procedural: 'Our code', none: 'None yet' };
+  const ROLE = { scenery: 'Wild', farm: 'Farm & village', monster: 'Monster', mount: 'Mount' };
+  const ct = h('table', 'fk-plain'), chd = h('thead'), chr = h('tr');
+  for (const c of ['Animal', 'Role', 'Today', 'Long term', 'fal.ai models', 'Free CC0 models']) chr.appendChild(h('th', null, c));
+  chd.appendChild(chr); ct.appendChild(chd);
+  const cb = h('tbody');
+  for (const k of kinds) {
+    const K = FAUNA.kinds[k.id], S = K.set || {}, r = h('tr');
+    r.appendChild(h('td', null, K.label)); r.appendChild(h('td', null, ROLE[K.role] || ''));
+    const td = h('td'); td.appendChild(h('span', 'fk-tag ' + (S.today === 'none' ? 'needs-paid' : S.today === S.longTerm ? 'ready' : 'free-model'), SET[S.today] || '')); r.appendChild(td);
+    r.appendChild(h('td', null, SET[S.longTerm] || ''));
+    r.appendChild(h('td', null, (S.fal || []).map(m => m.model + (m.role === 'monster' ? ' (monster)' : m.dress ? ' (' + m.dress + ')' : '')).join(', ')));
+    r.appendChild(h('td', null, (S.cc0 || []).map(m => m.model).join(', ')));
+    cb.appendChild(r);
+  }
+  ct.appendChild(cb); el.appendChild(h('div', 'fk-table-wrap')).appendChild(ct);
+
   // survey
   el.appendChild(h('h2', null, 'Where good models could come from'));
   const sv = h('table', 'fk-plain'), svh = h('tr');

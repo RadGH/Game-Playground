@@ -1123,7 +1123,7 @@ const PROP_BUILDERS = {
     // two broken pillars and the surviving stones of the span, with the missing ones on the ground
     const W = 2.6, H = 3.2, ch = byLod(lod, 0.02, 0, 0);
     for (const s of [-1, 1]) {
-      const h = H * 0.62 * rand(rng, 0.85, 1.05);
+      const h = H * 0.62 * rand(rng, 1.0, 1.05);   // never short of the spring line (0.85 left the arch stones floating up to 0.3 m above — owner 2026-11-30 via the Oathwild scenery round)
       for (let i = 0; i < byLod(lod, 5, 3, 1); i++) {
         const bh = h / byLod(lod, 5, 3, 1);
         box(m, [0.5, bh - 0.01, 0.5], jitterColor(rng, C.stone, 0.08), { at: [s * W / 2 + (rng() - 0.5) * 0.03, bh / 2 + i * bh, (rng() - 0.5) * 0.03], rot: [0, (rng() - 0.5) * 0.05, 0], chamfer: ch });

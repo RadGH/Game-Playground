@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "fa-pony-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/fa-pony-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a0f9/ecaIxkBMbJt9HTW2i9cSQ_fa-pony-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "fa-pony: Tripo P1 textured, face_limit 4000 (Fauna Kit set, owner 2026-11-30)",
+ "tag": "faunakit-set",
+ "request_id": "01a22fd0-0426-7b23-b1a9-886ba01bb61f",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fd0-0426-7b23-b1a9-886ba01bb61f/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fd0-0426-7b23-b1a9-886ba01bb61f",
+ "submitted": "2026-12-01T04:14:51.532Z",
+ "logged": true
+}

@@ -37,6 +37,7 @@ export { handOf, handText, handRefusal, isOrb, isTome } from '../../../thousandv
 // js/rules/casters.js turns the style into its own attack plan and card (Oathwild's power and its world sim).
 export { buildCasterForms, wandStyle, staffStyle, riderOf, isHeldFocus } from '../../../thousandvale/js/rules/caster-forms.js';
 
+export { steerMoves, createFormation, FOLLOW_MODES, FORMATION_SHAPES } from '../../../../shared/crowd.js';   // the Crowd Kit (owner 2026-11-30)
 export { fmt, hp as fmtHp, pct as fmtPct, pctOf as fmtPctOf, sign as fmtSign, range as fmtRange, secs as fmtSecs, hasLongDecimal } from '../../../../shared/format.js';
 
 /** Where the borrowed data lives, relative to this file (js/rules/data.js reads these). */

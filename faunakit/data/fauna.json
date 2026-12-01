@@ -1,5 +1,5 @@
 {
- "_about": "Fauna Kit matrix (2026-11-30). `kinds`: every animal, with how it lives (size in metres = body length, height = to the top of the back/head; group = how many come together; active = day | night | dusk | both; temper = skittish | harmless | defensive | hostile | tame; habitat = where in a biome it is found; move = how it moves) and where its model comes from (`source.kind`: procedural = built by this kit's code, fal = a model we already paid for (avatar-3d/fal), quaternius = a free CC0 model already in assets/ (blocky), needs-paid = nothing good yet). `status`: ready (good enough to ship), free-model (works but is the blocky free model), needs-paid. `perHa` = groups per hectare where the animal is 'c' (common). `biomes`: for every Biome Kit biome id, which animals live there and how common: a = abundant (x2), c = common (x1), u = uncommon (x0.4), r = rare (x0.12). An entry may be an object { c, group, active } to override the kind's own numbers in that biome. `levels` are those multipliers. `sources` = the survey of where models could come from; `proposal` = the costed fal.ai plan for the hero animals (not spent).",
+ "_about": "Fauna Kit matrix (2026-11-30). `kinds`: every animal, with how it lives (size in metres = body length, height = to the top of the back/head; group = how many come together; active = day | night | dusk | both; temper = skittish | harmless | defensive | hostile | tame; habitat = where in a biome it is found; move = how it moves) and where its model comes from (`source.kind`: procedural = built by this kit's code, fal = a model we already paid for (avatar-3d/fal), quaternius = a free CC0 model already in assets/ (blocky), needs-paid = nothing good yet). `status`: ready (good enough to ship), free-model (works but is the blocky free model), needs-paid. `perHa` = groups per hectare where the animal is 'c' (common). `biomes`: for every Biome Kit biome id, which animals live there and how common: a = abundant (x2), c = common (x1), u = uncommon (x0.4), r = rare (x0.12). An entry may be an object { c, group, active } to override the kind's own numbers in that biome. `levels` are those multipliers. `sources` = the survey of where models could come from; `proposal` = the costed fal.ai plan for the hero animals (not spent). Tracking (2026-11-30): every kind has `role` (scenery | farm | monster) and `set` = { today, longTerm, fal: [models], cc0: [models], procedural: [files] } — written by faunakit/tools/set-tracking.mjs from data/rigs.json; fal.ai is the default for regular large animals where a model exists, free CC0 the fallback, our code the birds and small animals.",
  "levels": {
   "a": {
    "label": "Abundant",
@@ -71,7 +71,19 @@
     "take off",
     "land",
     "murmuration"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "crow": {
    "label": "Crow / raven",
@@ -113,7 +125,19 @@
     "perch",
     "take off",
     "land"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "gull": {
    "label": "Gull",
@@ -153,7 +177,19 @@
     "hang in the wind",
     "walk",
     "perch"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "hawk": {
    "label": "Hawk / eagle",
@@ -193,7 +229,19 @@
     "flap",
     "perch",
     "stoop"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "owl": {
    "label": "Owl",
@@ -232,7 +280,19 @@
     "silent flap",
     "glide",
     "land"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "duck": {
    "label": "Duck",
@@ -270,7 +330,19 @@
     "flap",
     "fast flight",
     "waddle"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "goose": {
    "label": "Goose / swan",
@@ -309,7 +381,19 @@
     "swim",
     "graze",
     "walk"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "heron": {
    "label": "Heron / stork",
@@ -346,7 +430,19 @@
     "strike",
     "slow flap",
     "glide"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "parrot": {
    "label": "Parrot",
@@ -384,7 +480,19 @@
     "climb",
     "head bob",
     "flock flight"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "hen": {
    "label": "Hen / rooster",
@@ -422,7 +530,19 @@
     "peck",
     "scratch",
     "flutter"
-   ]
+   ],
+   "role": "farm",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "bat": {
    "label": "Bat",
@@ -458,7 +578,19 @@
     "flap",
     "flit",
     "swarm"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "spirit_bird": {
    "label": "Spirit bird",
@@ -494,7 +626,19 @@
     "slow graceful flap",
     "glide in loops",
     "perch"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
   },
   "rabbit": {
    "label": "Rabbit",
@@ -532,7 +676,19 @@
     "hop",
     "run zig-zag",
     "ears up"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "hare": {
    "label": "Hare",
@@ -565,7 +721,19 @@
     "sit",
     "lope",
     "sprint"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "squirrel": {
    "label": "Squirrel",
@@ -600,7 +768,19 @@
     "nibble",
     "dash",
     "tail flick"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "rat": {
    "label": "Rat / mouse",
@@ -637,7 +817,19 @@
     "scurry",
     "sniff",
     "stop and look"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "frog": {
    "label": "Frog / toad",
@@ -672,7 +864,19 @@
     "croak (throat)",
     "hop",
     "swim"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "fish": {
    "label": "Fish shoal",
@@ -707,7 +911,19 @@
     "swim",
     "turn",
     "dart away"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "butterfly": {
    "label": "Butterfly",
@@ -744,7 +960,19 @@
     "flutter",
     "rest wings up",
     "drift"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "moth": {
    "label": "Moth",
@@ -780,7 +1008,19 @@
     "flutter",
     "circle a light",
     "rest"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "firefly": {
    "label": "Fireflies",
@@ -815,7 +1055,19 @@
     "drift",
     "blink",
     "wing buzz"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "dragonfly": {
    "label": "Dragonfly",
@@ -849,7 +1101,19 @@
     "hover",
     "dart",
     "wing blur"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "midges": {
    "label": "Midge swarm",
@@ -880,7 +1144,19 @@
    ],
    "anims": [
     "swarm"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "snake": {
    "label": "Snake",
@@ -918,7 +1194,19 @@
     "coil and rest",
     "tongue flick",
     "rear up"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "lizard": {
    "label": "Lizard",
@@ -954,7 +1242,19 @@
     "bask",
     "dart",
     "head bob"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "crab": {
    "label": "Crab",
@@ -989,7 +1289,19 @@
     "scuttle sideways",
     "claws up",
     "rest"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "beetle": {
    "label": "Beetle",
@@ -1024,7 +1336,19 @@
    "anims": [
     "crawl",
     "stop"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "scorpion": {
    "label": "Scorpion",
@@ -1058,7 +1382,19 @@
     "crawl",
     "tail raised",
     "claws up"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "deer": {
    "label": "Deer (stag, doe, fawn)",
@@ -1078,12 +1414,14 @@
    "move": "herd",
    "perHa": 0.08,
    "source": {
-    "kind": "quaternius",
-    "model": "assets/quaternius/animals/stag.glb",
-    "licence": "CC0 1.0"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-stag.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait",
+    "also": "assets/quaternius/animals/stag.glb (stag)"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal): a stag and a doe ($1.00). The Quaternius stag is the blocky one.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_stag, fa_doe; free CC0 fallback: stag_quaternius, doe_cc0.",
    "variations": [
     "red deer stag (big antlers)",
     "doe (no antlers)",
@@ -1099,7 +1437,37 @@
     "gallop",
     "ears",
     "flee"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_stag",
+      "file": "avatar-3d/fal/models/final/fa-stag.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "fa_doe",
+      "file": "avatar-3d/fal/models/final/fa-doe.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [
+     {
+      "model": "stag_quaternius",
+      "file": "assets/quaternius/animals/stag.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "doe_cc0",
+      "file": "assets/quaternius/animals/doe.glb",
+      "role": "scenery"
+     }
+    ],
+    "procedural": []
+   }
   },
   "elk": {
    "label": "Elk / moose",
@@ -1119,10 +1487,12 @@
    "move": "herd",
    "perHa": 0.03,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-elk.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50 — one big-antlered elk; a moose would be another $0.50 (not proposed).",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_elk, fa_moose.",
    "variations": [
     "bull (antlers)",
     "cow (none)",
@@ -1134,7 +1504,26 @@
     "walk",
     "trot",
     "charge"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_elk",
+      "file": "avatar-3d/fal/models/final/fa-elk.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "fa_moose",
+      "file": "avatar-3d/fal/models/final/fa-moose.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "boar": {
    "label": "Boar",
@@ -1155,11 +1544,11 @@
    "perHa": 0.06,
    "source": {
     "kind": "fal",
-    "model": "avatar-3d/fal/models/final/bristleback.glb",
+    "model": "avatar-3d/fal/models/final/fa-boar.glb",
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "Have it (fal bristleback). Piglets: the same model at 45% size, lighter tint.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_boar; monster version: boar_fal.",
    "variations": [
     "adult",
     "old tusker (tinted dark)",
@@ -1173,7 +1562,26 @@
     "charge",
     "hit",
     "death"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "boar_fal",
+      "file": "avatar-3d/fal/models/final/bristleback.glb",
+      "role": "monster"
+     },
+     {
+      "model": "fa_boar",
+      "file": "avatar-3d/fal/models/final/fa-boar.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "wolf": {
    "label": "Wolf",
@@ -1195,11 +1603,11 @@
    "perHa": 0.02,
    "source": {
     "kind": "fal",
-    "model": "avatar-3d/fal/models/final/wolf.glb",
+    "model": "avatar-3d/fal/models/final/fa-wolf.glb",
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "Have it (fal dire wolf). Grey / white / black are tints.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_wolf; monster version: wolf_fal.",
    "variations": [
     "grey",
     "white (snow)",
@@ -1214,7 +1622,26 @@
     "howl (head up)",
     "hit",
     "death"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "wolf_fal",
+      "file": "avatar-3d/fal/models/final/wolf.glb",
+      "role": "monster"
+     },
+     {
+      "model": "fa_wolf",
+      "file": "avatar-3d/fal/models/final/fa-wolf.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "fox": {
    "label": "Fox",
@@ -1234,10 +1661,13 @@
    "move": "solo",
    "perHa": 0.05,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-fox.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50; arctic, fennec and the fantasy frost fox are then free tints / scales of it.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_fox; free CC0 fallback: fox_cc0.",
    "variations": [
     "red",
     "arctic (white)",
@@ -1250,7 +1680,27 @@
     "pounce",
     "run",
     "sit"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_fox",
+      "file": "avatar-3d/fal/models/final/fa-fox.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [
+     {
+      "model": "fox_cc0",
+      "file": "assets/quaternius/animals/fox.glb",
+      "role": "scenery"
+     }
+    ],
+    "procedural": []
+   }
   },
   "bear": {
    "label": "Bear",
@@ -1271,11 +1721,11 @@
    "perHa": 0.01,
    "source": {
     "kind": "fal",
-    "model": "avatar-3d/fal/models/final/brown-bear.glb",
+    "model": "avatar-3d/fal/models/final/fa-bear.glb",
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "Have it (fal brown bear). Black and polar bears are tints.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_bear, fa_polar_bear; monster version: bear_fal.",
    "variations": [
     "brown",
     "black",
@@ -1290,7 +1740,31 @@
     "attack",
     "hit",
     "death"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "bear_fal",
+      "file": "avatar-3d/fal/models/final/brown-bear.glb",
+      "role": "monster"
+     },
+     {
+      "model": "fa_bear",
+      "file": "avatar-3d/fal/models/final/fa-bear.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "fa_polar_bear",
+      "file": "avatar-3d/fal/models/final/fa-polar-bear.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "badger": {
    "label": "Badger",
@@ -1310,10 +1784,12 @@
    "move": "solo",
    "perHa": 0.03,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-badger.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50 — nice to have; low body, the four-leg rig should handle it.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_badger.",
    "variations": [
     "grey",
     "honey badger (dark, pale back)"
@@ -1322,7 +1798,21 @@
     "idle",
     "waddle",
     "dig"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_badger",
+      "file": "avatar-3d/fal/models/final/fa-badger.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "raccoon": {
    "label": "Raccoon",
@@ -1343,12 +1833,12 @@
    "move": "solo",
    "perHa": 0.04,
    "source": {
-    "kind": "quaternius",
-    "model": "assets/quaternius/animals/raccoon.glb",
-    "licence": "CC0 1.0"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-raccoon.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50 to replace the blocky one — low priority.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_raccoon.",
    "variations": [
     "grey",
     "dark"
@@ -1358,7 +1848,21 @@
     "walk",
     "run",
     "wash paws"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_raccoon",
+      "file": "avatar-3d/fal/models/final/fa-raccoon.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "horse": {
    "label": "Wild horse / pony",
@@ -1377,13 +1881,14 @@
    "move": "herd",
    "perHa": 0.04,
    "source": {
-    "kind": "quaternius",
-    "model": "assets/quaternius/animals/horse.glb",
-    "licence": "CC0 1.0",
-    "also": "avatar-3d/fal/models/final/riding-horse.glb (fal, saddled — the mount)"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/riding-horse.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait",
+    "also": "assets/quaternius/animals/donkey.glb (donkey / pony); avatar-3d/fal/models/final/riding-horse.glb (the saddled mount, fal)"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50: the riding horse without its saddle (same drawing, saddle left out). Pony = the same at 80% size.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): horse_fal, horse_fal_plain, fa_pony, fa_wild_horse; free CC0 fallback: horse_cc0, donkey_cc0.",
    "variations": [
     "bay",
     "chestnut",
@@ -1399,7 +1904,49 @@
     "trot",
     "gallop",
     "rear"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "horse_fal",
+      "file": "avatar-3d/fal/models/final/riding-horse.glb",
+      "role": "mount",
+      "dress": "saddled"
+     },
+     {
+      "model": "horse_fal_plain",
+      "file": "avatar-3d/fal/models/final/riding-horse-plain.glb",
+      "role": "farm",
+      "dress": "plain"
+     },
+     {
+      "model": "fa_pony",
+      "file": "avatar-3d/fal/models/final/fa-pony.glb",
+      "role": "farm"
+     },
+     {
+      "model": "fa_wild_horse",
+      "file": "avatar-3d/fal/models/final/fa-wild-horse.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [
+     {
+      "model": "horse_cc0",
+      "file": "assets/quaternius/animals/wild-horse.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "donkey_cc0",
+      "file": "assets/quaternius/animals/donkey.glb",
+      "role": "farm"
+     }
+    ],
+    "procedural": []
+   }
   },
   "sheep": {
    "label": "Sheep / ram",
@@ -1419,12 +1966,14 @@
    "move": "herd",
    "perHa": 0.12,
    "source": {
-    "kind": "quaternius",
-    "model": "assets/quaternius/animals/sheep.glb",
-    "licence": "CC0 1.0"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-sheep.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait",
+    "note": "older farm pack: one bone per leg (no knees)"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50 — every village shows sheep; the blocky one stands out.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_sheep, fa_ram; free CC0 fallback: sheep_cc0.",
    "variations": [
     "white",
     "black",
@@ -1439,7 +1988,32 @@
     "walk",
     "run",
     "headbutt"
-   ]
+   ],
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_sheep",
+      "file": "avatar-3d/fal/models/final/fa-sheep.glb",
+      "role": "farm"
+     },
+     {
+      "model": "fa_ram",
+      "file": "avatar-3d/fal/models/final/fa-ram.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [
+     {
+      "model": "sheep_cc0",
+      "file": "assets/quaternius/animals/sheep.glb",
+      "role": "farm"
+     }
+    ],
+    "procedural": []
+   }
   },
   "goat": {
    "label": "Goat",
@@ -1460,10 +2034,12 @@
    "move": "herd",
    "perHa": 0.08,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-goat.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50; the mountain goat is a tint of it.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_goat, fa_mountain_goat.",
    "variations": [
     "white",
     "brown",
@@ -1478,7 +2054,26 @@
     "walk",
     "climb",
     "headbutt"
-   ]
+   ],
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_goat",
+      "file": "avatar-3d/fal/models/final/fa-goat.glb",
+      "role": "farm"
+     },
+     {
+      "model": "fa_mountain_goat",
+      "file": "avatar-3d/fal/models/final/fa-mountain-goat.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "cow": {
    "label": "Cow",
@@ -1498,12 +2093,13 @@
    "move": "herd",
    "perHa": 0.08,
    "source": {
-    "kind": "quaternius",
-    "model": "assets/quaternius/animals/cow.glb",
-    "licence": "CC0 1.0"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-cow.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50 — farms everywhere.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_cow; free CC0 fallback: cow_cc0.",
    "variations": [
     "black and white",
     "brown",
@@ -1516,7 +2112,27 @@
     "graze",
     "walk",
     "run"
-   ]
+   ],
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_cow",
+      "file": "avatar-3d/fal/models/final/fa-cow.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [
+     {
+      "model": "cow_cc0",
+      "file": "assets/quaternius/animals/cow.glb",
+      "role": "farm"
+     }
+    ],
+    "procedural": []
+   }
   },
   "bull": {
    "label": "Bull / ox",
@@ -1536,12 +2152,13 @@
    "move": "solo",
    "perHa": 0.02,
    "source": {
-    "kind": "quaternius",
-    "model": "assets/quaternius/animals/bull.glb",
-    "licence": "CC0 1.0"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-bull.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait"
    },
-   "status": "free-model",
-   "recommend": "Paid (fal) $0.50 — the Field Bull foe; ox for carts is the same model.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_bull, fa_ox; free CC0 fallback: bull_cc0.",
    "variations": [
     "black",
     "brown",
@@ -1553,7 +2170,32 @@
     "walk",
     "charge",
     "headbutt"
-   ]
+   ],
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_bull",
+      "file": "avatar-3d/fal/models/final/fa-bull.glb",
+      "role": "farm"
+     },
+     {
+      "model": "fa_ox",
+      "file": "avatar-3d/fal/models/final/fa-ox.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [
+     {
+      "model": "bull_cc0",
+      "file": "assets/quaternius/animals/bull.glb",
+      "role": "farm"
+     }
+    ],
+    "procedural": []
+   }
   },
   "pig": {
    "label": "Pig",
@@ -1572,10 +2214,14 @@
    "move": "herd",
    "perHa": 0.06,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-pig.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)",
+    "treatment": "smoothed and painted by the Fauna Kit (cc0Treatment), walked by its gait",
+    "note": "older farm pack: one bone per leg (no knees)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_pig; free CC0 fallback: pig_cc0.",
    "variations": [
     "pink",
     "spotted",
@@ -1587,7 +2233,27 @@
     "root",
     "walk",
     "run"
-   ]
+   ],
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_pig",
+      "file": "avatar-3d/fal/models/final/fa-pig.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [
+     {
+      "model": "pig_cc0",
+      "file": "assets/quaternius/animals/pig.glb",
+      "role": "farm"
+     }
+    ],
+    "procedural": []
+   }
   },
   "mountain_lion": {
    "label": "Mountain lion",
@@ -1612,7 +2278,7 @@
     "licence": "ours (paid, fal.ai Tripo P1)"
    },
    "status": "ready",
-   "recommend": "Have it (fal). A lion / leopard for the savanna are tints and scales.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): lion_fal; monster version: lion_fal.",
    "variations": [
     "tawny",
     "grey",
@@ -1626,7 +2292,21 @@
     "pounce",
     "hit",
     "death"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "lion_fal",
+      "file": "avatar-3d/fal/models/final/mountain-lion.glb",
+      "role": "monster"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "antelope": {
    "label": "Antelope",
@@ -1645,10 +2325,12 @@
    "move": "herd",
    "perHa": 0.08,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-antelope.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50 — the savanna's herds (gazelle / impala).",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_antelope.",
    "variations": [
     "gazelle",
     "impala",
@@ -1660,7 +2342,21 @@
     "walk",
     "gallop",
     "leap"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_antelope",
+      "file": "avatar-3d/fal/models/final/fa-antelope.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "seal": {
    "label": "Seal",
@@ -1694,7 +2390,15 @@
     "hump along",
     "swim",
     "head up"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "none",
+    "longTerm": "fal",
+    "fal": [],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "mammoth": {
    "label": "Mammoth",
@@ -1713,10 +2417,12 @@
    "move": "herd",
    "perHa": 0.005,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-mammoth.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50 — the cold biomes' big beast; also a war mount later.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_mammoth.",
    "variations": [
     "brown",
     "dark",
@@ -1727,7 +2433,21 @@
     "walk",
     "trumpet",
     "charge"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_mammoth",
+      "file": "avatar-3d/fal/models/final/fa-mammoth.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "ibex": {
    "label": "Ibex",
@@ -1746,10 +2466,12 @@
    "move": "herd",
    "perHa": 0.05,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-ibex.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50 (the goat model can stand in until then: tinted, bigger horns not possible).",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_ibex.",
    "variations": [
     "male (huge horns)",
     "female"
@@ -1759,7 +2481,21 @@
     "graze",
     "walk",
     "leap"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_ibex",
+      "file": "avatar-3d/fal/models/final/fa-ibex.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "yak": {
    "label": "Yak / musk ox",
@@ -1779,10 +2515,12 @@
    "move": "herd",
    "perHa": 0.03,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-yak.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_yak, fa_musk_ox.",
    "variations": [
     "dark",
     "white",
@@ -1793,7 +2531,26 @@
     "graze",
     "walk",
     "run"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_yak",
+      "file": "avatar-3d/fal/models/final/fa-yak.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "fa_musk_ox",
+      "file": "avatar-3d/fal/models/final/fa-musk-ox.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "camel": {
    "label": "Camel",
@@ -1814,10 +2571,11 @@
    "source": {
     "kind": "fal",
     "model": "avatar-3d/fal/models/final/camel.glb",
-    "licence": "ours (paid, fal.ai Tripo P1, 2026-11-30)"
+    "licence": "ours (paid, fal.ai Tripo P1)",
+    "also": "avatar-3d/fal/models/final/camel-plain.glb (plain, for scenery)"
    },
    "status": "ready",
-   "recommend": "Have it (fal camel, bought for the camel test, US$0.50; walks on the Fauna Kit gait, paces like a real camel). Our procedural camel and a CC0 one are on the Camel test view for comparison.",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): camel_fal, camel_fal_plain; free CC0 fallback: camel_cc0, alpaca_cc0.",
    "variations": [
     "one hump",
     "two humps (needs a second model)"
@@ -1827,7 +2585,44 @@
     "walk",
     "sit",
     "chew"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "camel_fal",
+      "file": "avatar-3d/fal/models/final/camel.glb",
+      "role": "mount",
+      "dress": "saddled"
+     },
+     {
+      "model": "camel_fal_plain",
+      "file": "avatar-3d/fal/models/final/camel-plain.glb",
+      "role": "scenery",
+      "dress": "plain"
+     }
+    ],
+    "cc0": [
+     {
+      "model": "camel_cc0",
+      "file": "assets/oga-camel/camel-rigged.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "alpaca_cc0",
+      "file": "assets/quaternius/animals/alpaca.glb",
+      "role": "farm"
+     }
+    ],
+    "procedural": [
+     {
+      "model": "camel_procedural",
+      "file": "faunakit/js/camel.js"
+     }
+    ]
+   }
   },
   "monkey": {
    "label": "Monkey",
@@ -1861,7 +2656,15 @@
     "walk",
     "climb",
     "leap"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "none",
+    "longTerm": "fal",
+    "fal": [],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "otter": {
    "label": "Otter",
@@ -1881,10 +2684,12 @@
    "move": "solo",
    "perHa": 0.05,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-otter.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50 — nice to have.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_otter.",
    "variations": [
     "river otter",
     "sea otter (floats on its back)"
@@ -1893,7 +2698,21 @@
     "swim",
     "lope",
     "sit up"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_otter",
+      "file": "avatar-3d/fal/models/final/fa-otter.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "fey_deer": {
    "label": "Fey deer",
@@ -1914,10 +2733,12 @@
    "perHa": 0.05,
    "fantasy": true,
    "source": {
-    "kind": "needs-paid"
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-fey-deer.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Paid (fal) $0.50 — a pale deer with branching glowing antlers and moss on its back; the glow is painted, the kit adds light.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_fey_deer.",
    "variations": [
     "white",
     "moss green",
@@ -1929,7 +2750,21 @@
     "walk",
     "vanish (fade)",
     "gallop"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_fey_deer",
+      "file": "avatar-3d/fal/models/final/fa-fey-deer.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "shadow_hound": {
    "label": "Shadow hound",
@@ -1952,11 +2787,11 @@
    "source": {
     "kind": "fal",
     "model": "avatar-3d/fal/models/final/wolf.glb",
-    "licence": "ours (paid)",
+    "licence": "ours (paid, fal.ai Tripo P1)",
     "note": "the dire wolf tinted near-black with violet eyes"
    },
    "status": "ready",
-   "recommend": "Free now: the fal wolf, tinted dark with glowing eyes. Its own model (smoky mane, thin legs) is in the proposal as optional ($0.50).",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): wolf_fal; monster version: wolf_fal.",
    "variations": [
     "black",
     "violet",
@@ -1968,7 +2803,21 @@
     "run",
     "attack",
     "fade"
-   ]
+   ],
+   "role": "monster",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "wolf_fal",
+      "file": "avatar-3d/fal/models/final/wolf.glb",
+      "role": "monster"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "frost_fox": {
    "label": "Frost fox",
@@ -1989,18 +2838,34 @@
    "perHa": 0.05,
    "fantasy": true,
    "source": {
-    "kind": "needs-paid",
-    "note": "free once the fox is bought: white tint + ice-blue glow on the tail tip"
+    "kind": "fal",
+    "note": "free once the fox is bought: white tint + ice-blue glow on the tail tip",
+    "model": "avatar-3d/fal/models/final/fa-fox.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
    },
-   "status": "needs-paid",
-   "recommend": "Free once the fox ($0.50) exists: white tint, blue-glowing tail tips.",
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_fox.",
    "variations": [
     "white",
     "ice blue"
    ],
    "anims": [
     "as the fox"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_fox",
+      "file": "avatar-3d/fal/models/final/fa-fox.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   },
   "ember_salamander": {
    "label": "Ember salamander",
@@ -2035,7 +2900,19 @@
     "bask",
     "dart",
     "glow pulse"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "glow_moth": {
    "label": "Glow moth",
@@ -2072,7 +2949,19 @@
     "slow flutter",
     "drift",
     "rest"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "crystal_beetle": {
    "label": "Crystal beetle",
@@ -2108,7 +2997,19 @@
     "crawl",
     "stop",
     "glow pulse"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "sky_ray": {
    "label": "Sky ray",
@@ -2142,7 +3043,19 @@
     "ripple glide",
     "bank",
     "slow climb"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "spore_toad": {
    "label": "Spore toad",
@@ -2177,7 +3090,19 @@
     "sit",
     "croak",
     "hop"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
   },
   "moon_hare": {
    "label": "Moon hare",
@@ -2210,7 +3135,420 @@
     "sit",
     "lope",
     "sprint"
-   ]
+   ],
+   "role": "scenery",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
+   }
+  },
+  "donkey": {
+   "label": "Donkey",
+   "class": "mammal",
+   "size": 1.8,
+   "height": 1.35,
+   "group": [
+    1,
+    4
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "farm",
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.03,
+   "variations": [
+    "grey",
+    "brown",
+    "pale"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-donkey.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_donkey.",
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_donkey",
+      "file": "avatar-3d/fal/models/final/fa-donkey.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "dog": {
+   "label": "Village dog",
+   "class": "mammal",
+   "size": 0.9,
+   "height": 0.75,
+   "group": [
+    1,
+    3
+   ],
+   "active": "both",
+   "temper": "tame",
+   "habitat": [
+    "farm"
+   ],
+   "move": "solo",
+   "perHa": 0.03,
+   "variations": [
+    "brown and white",
+    "black",
+    "sandy"
+   ],
+   "anims": [
+    "idle",
+    "sit",
+    "walk",
+    "trot",
+    "run"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-dog.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_dog.",
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_dog",
+      "file": "avatar-3d/fal/models/final/fa-dog.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "cat": {
+   "label": "Village cat",
+   "class": "mammal",
+   "size": 0.5,
+   "height": 0.42,
+   "group": [
+    1,
+    2
+   ],
+   "active": "both",
+   "temper": "skittish",
+   "habitat": [
+    "farm",
+    "roofs"
+   ],
+   "move": "solo",
+   "perHa": 0.03,
+   "variations": [
+    "tabby",
+    "black",
+    "ginger",
+    "grey"
+   ],
+   "anims": [
+    "idle",
+    "sit",
+    "walk",
+    "trot"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-cat.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_cat.",
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_cat",
+      "file": "avatar-3d/fal/models/final/fa-cat.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "zebra": {
+   "label": "Zebra",
+   "class": "mammal",
+   "size": 2.3,
+   "height": 1.65,
+   "group": [
+    4,
+    14
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.05,
+   "variations": [
+    "plains",
+    "foal (small)"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot",
+    "gallop"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-zebra.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_zebra.",
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_zebra",
+      "file": "avatar-3d/fal/models/final/fa-zebra.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "lion": {
+   "label": "Lion",
+   "class": "mammal",
+   "size": 2.4,
+   "height": 1.35,
+   "group": [
+    1,
+    5
+   ],
+   "active": "dusk",
+   "temper": "hostile",
+   "habitat": [
+    "open"
+   ],
+   "move": "pack",
+   "perHa": 0.008,
+   "variations": [
+    "male (mane)",
+    "lioness (a tint, no mane: needs her own model)"
+   ],
+   "anims": [
+    "idle",
+    "walk",
+    "trot",
+    "run"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-lion.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_lion, fa_lioness.",
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_lion",
+      "file": "avatar-3d/fal/models/final/fa-lion.glb",
+      "role": "scenery"
+     },
+     {
+      "model": "fa_lioness",
+      "file": "avatar-3d/fal/models/final/fa-lioness.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "warthog": {
+   "label": "Warthog",
+   "class": "mammal",
+   "size": 1.3,
+   "height": 0.85,
+   "group": [
+    1,
+    5
+   ],
+   "active": "day",
+   "temper": "defensive",
+   "habitat": [
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.04,
+   "variations": [
+    "grey",
+    "piglet (small)"
+   ],
+   "anims": [
+    "idle",
+    "root",
+    "walk",
+    "trot"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-warthog.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_warthog.",
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_warthog",
+      "file": "avatar-3d/fal/models/final/fa-warthog.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "llama": {
+   "label": "Llama",
+   "class": "mammal",
+   "size": 1.8,
+   "height": 1.8,
+   "group": [
+    1,
+    6
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "farm",
+    "rocks"
+   ],
+   "move": "herd",
+   "perHa": 0.03,
+   "variations": [
+    "cream",
+    "brown",
+    "pied"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-llama.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_llama.",
+   "role": "farm",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_llama",
+      "file": "avatar-3d/fal/models/final/fa-llama.glb",
+      "role": "farm"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
+  },
+  "reindeer": {
+   "label": "Reindeer",
+   "class": "mammal",
+   "size": 1.9,
+   "height": 1.7,
+   "group": [
+    4,
+    20
+   ],
+   "active": "both",
+   "temper": "skittish",
+   "habitat": [
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.05,
+   "variations": [
+    "grey-brown",
+    "pale",
+    "calf (small)"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot",
+    "gallop"
+   ],
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/fa-reindeer.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "fal.ai model (default for regular animals since 2026-11-30): fa_reindeer.",
+   "role": "scenery",
+   "set": {
+    "today": "fal",
+    "longTerm": "fal",
+    "fal": [
+     {
+      "model": "fa_reindeer",
+      "file": "avatar-3d/fal/models/final/fa-reindeer.glb",
+      "role": "scenery"
+     }
+    ],
+    "cc0": [],
+    "procedural": []
+   }
   }
  },
  "biomes": {
@@ -2267,7 +3605,8 @@
    "hawk": "u",
    "moth": "u",
    "midges": "c",
-   "beetle": "u"
+   "beetle": "u",
+   "reindeer": "u"
   },
   "temperate_rainforest": {
    "elk": "c",
@@ -2298,7 +3637,8 @@
    "crow": "u",
    "butterfly": "c",
    "beetle": "u",
-   "scorpion": "r"
+   "scorpion": "r",
+   "donkey": "r"
   },
   "savanna": {
    "antelope": "a",
@@ -2311,7 +3651,10 @@
    "snake": "u",
    "beetle": "c",
    "butterfly": "u",
-   "scorpion": "r"
+   "scorpion": "r",
+   "zebra": "a",
+   "lion": "u",
+   "warthog": "c"
   },
   "tropical_rainforest": {
    "monkey": "c",
@@ -2340,7 +3683,9 @@
    "songbird": "c",
    "butterfly": "c",
    "beetle": "c",
-   "bat": "u"
+   "bat": "u",
+   "warthog": "u",
+   "zebra": "u"
   },
   "desert_xeric": {
    "lizard": "a",
@@ -2393,7 +3738,8 @@
    "wolf": "u",
    "bear": "r",
    "songbird": "u",
-   "butterfly": "u"
+   "butterfly": "u",
+   "llama": "r"
   },
   "riparian": {
    "duck": "a",
@@ -2446,7 +3792,8 @@
    "beetle": "c",
    "rabbit": "u",
    "hawk": "r",
-   "snake": "r"
+   "snake": "r",
+   "donkey": "u"
   },
   "autumn_deciduous": {
    "deer": "c",
@@ -2494,7 +3841,8 @@
    "beetle": "c",
    "moth": "c",
    "bat": "u",
-   "snake": "r"
+   "snake": "r",
+   "donkey": "r"
   },
   "hills": {
    "sheep": "c",
@@ -2556,7 +3904,8 @@
    "goose": "c",
    "owl": "u",
    "crow": "u",
-   "midges": "a"
+   "midges": "a",
+   "reindeer": "c"
   },
   "glacier": {
    "bear": "r",
@@ -2642,7 +3991,8 @@
    "mammoth": "r",
    "wolf": "r",
    "hawk": "u",
-   "crow": "u"
+   "crow": "u",
+   "reindeer": "r"
   },
   "volcanic_ashlands": {
    "ember_salamander": "c",
@@ -2820,7 +4170,8 @@
    "squirrel": "u",
    "owl": "c",
    "crow": "c",
-   "spirit_bird": "r"
+   "spirit_bird": "r",
+   "reindeer": "u"
   }
  },
  "sources": [
@@ -2903,10 +4254,18 @@
    "cost": 0,
    "what": "One untextured, unrigged camel shape (727 faces)",
    "verdict": "Downloaded for the camel test; rigged and painted here. A good outline but no face, hair or picture: below both the fal and our procedural camel."
+  },
+  {
+   "id": "quaternius-ultimate",
+   "name": "Quaternius Ultimate Animated Animals + farm animals (Poly Pizza, downloaded 2026-11-30 into assets/quaternius/animals)",
+   "licence": "CC0 1.0",
+   "cost": 0,
+   "what": "fox, doe, wild horse, donkey, alpaca, pig (+ the stag, cow, bull, sheep already there)",
+   "verdict": "Used for the scenery animals for now (owner: CC0 for now) — smoothed, painted and walked by the kit so they don't read as blocky. Sheep and pig are from the older farm pack (one bone per leg)."
   }
  ],
  "proposal": {
-  "_about": "Costs from avatar-3d/fal/data/spend.json: Tripo P1 image-to-3D = US$0.50 per model (51 jobs, 25.50 in all). The four-leg rig (tools/blender/quad_rig.py) and the animation (js/beast.js) are ours and free; the drawing (Codex) is free. +30% = the margin the model catalogue uses for a model that comes back wrong (owner rule: no redos without asking). The fal account had about US$1.30 left after round 3 (rounds: 50 added, 48.70 spent) — top it up first.",
+  "_about": "Costs from avatar-3d/fal/data/spend.json: Tripo P1 image-to-3D = US$0.50 per model (51 jobs, 25.50 in all). The four-leg rig (tools/blender/quad_rig.py) and the animation (js/beast.js) are ours and free; the drawing (Codex) is free. +30% = the margin the model catalogue uses for a model that comes back wrong (owner rule: no redos without asking). The fal account had about US$1.30 left after round 3 (rounds: 50 added, 48.70 spent) — top it up first. 2026-11-30: the owner chose free CC0 models for the scenery animals for now (fox, deer, horse, sheep, cow, bull, pig are now Quaternius CC0); fal is kept for monsters — this list is for later.",
   "price": 0.5,
   "retry": 0.3,
   "rows": [

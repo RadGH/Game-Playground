@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4a0d3/t45a5KTJgN1xbm0-KGUD3_aaa356af80bc4f698c5254d436eeb957.png",
+   "content_type": "image/jpeg",
+   "file_name": null,
+   "file_size": null,
+   "width": 1248,
+   "height": 832
+  }
+ ],
+ "timings": {},
+ "seed": 4083262624,
+ "has_nsfw_concepts": [
+  false
+ ],
+ "prompt": "Remove the saddle, the saddle blanket, the stirrups and their straps, the girth, the bridle and the reins from the horse, so it is a plain natural wild horse with nothing on it. Keep everything else exactly the same: the same horse, the same pose and three-quarter view, the same proportions, legs, head, mane and tail, the same glossy chestnut coat with its white socks and white blaze, the same hand-painted game-art style, the same plain light-grey background. Where the saddle was, show the bare back and barrel with the same chestnut coat."
+}

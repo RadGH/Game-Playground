@@ -17,12 +17,16 @@
 //   makeBird(kind, { seed, look, quality })                     one bird posed by hand: .pose({ mode: perch|flap|glide|soar|takeoff, t })
 //   makeFlock({ kind, count, area, perches, groundAt, water, wind, seed, quality, style, looks })   a living flock (one draw per look)
 //   makeCritter(kind, { count, area, groundAt, water, seed, quality, looks })                     a living group of small animals
+//   createFlock({ kind, count, preset, bounds|path, heightAt, perches, obstacles, wind, seed, quality })   birds in the sky by
+//                                      the flocking rules (swarm / V / soar / loose / chase): .scatter(p) .land() .takeOff()
 //   update(dt, camera)                 moves every live flock / group (they also flee the camera if they are skittish)
 //   createGait(group, rig, { hip, style, groundAt })   four-legged walking for any rigged model (js/gait.js); RIGS / loadAnimal in js/models.js
 export { FAUNA, faunaList, faunaFor, faunaKind, faunaBiomes, planFauna, perchesFromTrees, drawnBy, activeShare, STATUS_LABEL, LEVELS, BIRD_KINDS, CRITTER_KINDS } from './plan.js';
-export { BIRDS, birdSpec, birdMesh } from './birds.js';
+export { BIRDS, birdSpec, birdMesh, birdCalibration, headDeform } from './birds.js';
 export { CRITTERS, critterSpec, critterMesh } from './critters.js';
-export { makeBird, makeFlock, makeCritter, makeCritterOne, update, liveGroups } from './draw.js';
+export { makeBird, makeFlock, makeCritter, makeCritterOne, update, liveGroups, birdPose } from './draw.js';
+export { createFlock, FLOCK_PRESETS, FLOCK_PRESET_OF } from './flocking.js';
+export { createFlockingSim } from './flocking-sim.js';
 export { createGait } from './gait.js';
 export { GAITS, gaitClock, pickGait, gaitSpeeds } from './gait-core.js';
 export { faunaMaterial } from './material.js';

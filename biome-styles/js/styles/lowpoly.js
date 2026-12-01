@@ -19,7 +19,8 @@ function patch(key) {
     setup(m) { m.flatShading = true; },
     compile(sh, rec) {
       // leaves keep a little of their picture (a flat average would be one colour for every leaf in the atlas)
-      const lod = rec.cls === 'leaf' ? '5.0' : rec.cls === 'grass' ? '0.0' : '9.0';
+      // the ranger and the animals keep their painted regions (jerkin / trousers / boots; back / belly), not one average
+      const lod = rec.cls === 'leaf' ? '5.0' : rec.cls === 'grass' ? '0.0' : rec.cls === 'actor' ? '4.0' : rec.cls === 'animal' ? '3.0' : '9.0';
       inject.fragPars(sh, /* glsl */`
         uniform float uSteps; uniform float uTexKeep; uniform float uRefL;
         vec4 bsFlatTex(sampler2D s, vec2 c) { vec4 a = texture(s, c); vec3 f = textureLod(s, c, ${lod}).rgb; return vec4(mix(f, a.rgb, uTexKeep), a.a); }`);

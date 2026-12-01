@@ -3,6 +3,8 @@
 // Ranged foes keep their distance and line up on your lane first. Bosses unlock moves by phase. Pure.
 import { foesOf, startMove, hittable, viewHalf, DEPTH, alive, summonFoes } from './brawl.js';
 import { skyPass } from './big.js';
+// the Crowd Kit (playground shared/, shipped with the server release): the ally's catch-up follow (owner 2026-11-30)
+import { followVelocity } from '../../../../shared/crowd.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sgn = v => (v < 0 ? -1 : 1);
@@ -13,7 +15,7 @@ export function thinkFoe(G, f, dt) {
   for (const k in ai.cd) if (ai.cd[k] > 0) ai.cd[k] -= dt;
   ai.think -= dt; if (ai.wait > 0) ai.wait -= dt;
   const targets = foesOf(G, f).filter(o => o.state !== 'gone');
-  if (!targets.length) { f.vx = 0; f.vz = 0; f.anim = 'idle'; return; }
+  if (!targets.length) { if (f.team === 0) allyFollow(G, f); else { f.vx = 0; f.vz = 0; f.anim = 'idle'; } return; }
   let t = targets.find(o => o.id === ai.target);
   if (!t || ai.think <= 0) {
     ai.think = 0.4 + G.rand() * 0.4;
@@ -65,11 +67,19 @@ export function thinkFoe(G, f, dt) {
     if (D.ai === 'healer') { const hurt = G.foes.find(o => o.team === f.team && o !== f && o.state !== 'dead' && o.hp < o.max * 0.7); if (hurt) { wantX = hurt.x + side * 2; wantZ = hurt.z; } }
   } else {
     const slot = (D.moves.find(m => !RANGED(m) && !m.range)?.reach || 1.2) * 0.85;
-    if (free || ai.token || countTokens(G, t) < T.attackTokens) wantX = t.x - sgn(dx) * slot;
+    if (free || ai.token || countTokens(G, t) < T.attackTokens) {
+      // two with a turn on the same side would stand on one spot: they split a little in depth (both still in reach)
+      const side = sgn(dx), mates = free ? [] : G.foes.filter(o => o.team === f.team && o.ai?.token && o.ai.target === t.id && o.state !== 'dead' && sgn(t.x - o.x) === side);
+      wantX = t.x - side * slot;
+      if (mates.length > 1) wantZ = clamp(t.z + (mates.indexOf(f) % 2 ? 0.28 : -0.28), -DEPTH + 0.3, DEPTH - 0.3);
+    }
     else {
-      // waiting for a turn: hover a few steps off and drift up/down
-      wantX = t.x - sgn(dx) * (3 + (f.id % 3) * 0.6);
-      wantZ = clamp(t.z + ai.strafe * 1.6, -DEPTH + 0.3, DEPTH - 0.3);
+      // waiting for a turn: hover a few steps off, each in its OWN spot (owner 2026-11-30: no stacking) — the waiting
+      // foes on this side of the target share out depth lanes and two rows, and drift a little about their spot
+      const side = sgn(dx), waiting = G.foes.filter(o => o.team === f.team && !o.boss && o.ai && o.ai.target === t.id && !o.ai.token && sgn(t.x - o.x) === side && o.state !== 'dead' && o.state !== 'gone');
+      const k = Math.max(0, waiting.indexOf(f)), LANES = [0, -1.5, 1.5, -0.75, 0.75, -2.2, 2.2];
+      wantX = t.x - side * (3 + (Math.floor(k / LANES.length) + (k % 2) * 0.5) * 1.1);
+      wantZ = clamp(t.z + LANES[k % LANES.length] + ai.strafe * 0.35, -DEPTH + 0.3, DEPTH - 0.3);
       if (G.rand() < 0.01) ai.strafe = -ai.strafe;
       speed *= 0.6;
     }
@@ -83,6 +93,26 @@ export function thinkFoe(G, f, dt) {
   f.dir = D.ai === 'guard' || Math.abs(f.vx) < 0.01 ? sgn(dx) : sgn(f.vx);
   if (D.ai === 'guard' || ranged) f.dir = sgn(dx);
   f.anim = Math.abs(f.vx) + Math.abs(f.vz) > 0.01 ? 'walk' : 'idle';
+}
+
+/**
+ * The story ally with nobody to fight: keeps up with the hero PROACTIVELY (owner 2026-11-30: "companions try to stay
+ * in front in a formation") — a spot a little ahead of where the hero is going (its facing + its pace), on the other
+ * depth lane so it never stands in the hero's path; it runs to catch up when left behind, faces the way the hero goes.
+ */
+function allyFollow(G, f) {
+  const h = G.heroes.find(alive) || G.heroes[0];
+  if (!h) { f.vx = 0; f.vz = 0; f.anim = 'idle'; return; }
+  const dir = h.dir || 1, lead = 0.45;
+  f.slotX = h.x + dir * 1.5 + (h.vx || 0) * lead;
+  f.slotZ = clamp(h.z + (h.z > 0.2 ? -1.3 : 1.3), -DEPTH + 0.3, DEPTH - 0.3);
+  f.slotVX = h.vx || 0; f.slotVZ = 0;
+  const far = Math.hypot(f.slotX - f.x, f.slotZ - f.z);
+  f.slotBoost = 1 + clamp((far - 1.5) / 4, 0, 1) * 0.7;
+  const v = followVelocity(f, Math.max(f.def.speed, Math.hypot(h.vx || 0, h.vz || 0) + 0.3));   // it keeps the hero's pace, then the catch-up on top
+  f.vx = Math.abs(v.x) > 0.05 ? v.x : 0; f.vz = Math.abs(v.z) > 0.05 ? v.z * 0.8 : 0;
+  f.dir = Math.abs(f.vx) > 0.3 ? sgn(f.vx) : dir;
+  f.anim = Math.abs(f.vx) + Math.abs(f.vz) > 0.05 ? 'walk' : 'idle';
 }
 
 /**

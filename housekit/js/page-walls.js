@@ -27,15 +27,14 @@ export function wallsTab(env) {
   /** the description: streets laid east-west (the top one has houses on its south side only, so the hill above stays clear) */
   function describe() {
     const n = { hamlet: 1, village: 2, town: 3 }[state.wsize], half = state.wsize === 'town' ? 44 : 36;
-    const streets = [], roads = [];
-    for (let i = 0; i < n; i++) {
-      const z = -i * 44;
-      streets.push({ from: [-half, z], to: [half, z], width: 5, ...(i === 0 ? { sides: 'right' } : {}) });
-      roads.push({ pts: [[-half - 70, z], [half + 70, z]], width: 4.4, draw: true });
-    }
+    // (2026-11-30, "no stray roads"): a lane ties the streets together; each street runs on to the plot's edge
+    // (js/roads.js), so it leaves through a gate with its own road under the arch — no separate road to draw
+    const streets = [];
+    for (let i = 0; i < n; i++) streets.push({ from: [-half, -i * 44], to: [half, -i * 44], width: 5, ...(i === 0 ? { sides: 'right' } : {}) });
+    if (n > 1) streets.push({ from: [0, 0], to: [0, -(n - 1) * 44], width: 4.2, tier: 'lane' });
     return {
-      seed: state.wseed, culture: CULTURE[state.wstyle], quality: state.quality, streets,
-      walls: [{ style: state.wstyle, keep: state.wkeep ? {} : false, roads, ...(state.wstone ? { stone: state.wstone } : {}) }],
+      seed: state.wseed, culture: CULTURE[state.wstyle], quality: state.quality, streets, bounds: [-half - 70, -(n - 1) * 44 - 48, half + 70, 120],
+      walls: [{ style: state.wstyle, keep: state.wkeep ? {} : false, ...(state.wstone ? { stone: state.wstone } : {}) }],
     };
   }
 
@@ -46,7 +45,8 @@ export function wallsTab(env) {
     env.addBuilt(res);
     const W = res.walls[0], line = W.footprint.outer;
     const xs = line.map(p => p[0]), zs = line.map(p => p[1]);
-    const x0 = Math.min(...xs) - 40, x1 = Math.max(...xs) + 40, z0 = Math.min(...zs) - 40, z1 = Math.max(...zs) + 40;
+    // (the ground reaches the plot's edge on the sides, where the streets run on out of the gates — js/roads.js)
+    const B = desc.bounds, x0 = Math.min(Math.min(...xs) - 40, B[0]), x1 = Math.max(Math.max(...xs) + 40, B[2]), z0 = Math.min(...zs) - 40, z1 = Math.max(...zs) + 40;
     env.content.add(env.groundMesh(x0, z0, x1, z1, (x, z) => ground(x, z) - 0.05, 2));
     if (state.wplan) env.content.add(planOverlay(res, W));
     const c = new THREE.Vector3((x0 + x1) / 2, ground((x0 + x1) / 2, (z0 + z1) / 2), (z0 + z1) / 2), R = Math.max(x1 - x0, z1 - z0) / 2;

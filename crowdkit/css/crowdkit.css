@@ -1,0 +1,39 @@
+/* Crowd Kit review page. Phone-first: the view on top, the cards below; side by side from 900 px. */
+.ck { --ck-gold: #e8b45a; --ck-card: #1c1f26; --ck-line: #2f3440; min-height: 100vh; background: #121419; }
+.ck-top { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--ck-line); background: #171a20; }
+.ck-back { color: var(--fg2); text-decoration: none; white-space: nowrap; font-size: 13px; }
+.ck-back:hover { color: var(--fg); }
+.ck-title h1 { margin: 0; color: var(--ck-gold); font-size: 20px; }
+.ck-title p { margin: 2px 0 0; color: var(--fg2); font-size: 13px; }
+
+.ck-main { display: grid; grid-template-columns: 1fr; }
+.ck-stage-wrap { position: relative; height: 62vh; min-height: 320px; background: #2b3a26; overflow: hidden; touch-action: none; }
+.ck-stage { width: 100%; height: 100%; display: block; cursor: crosshair; }
+.ck-hud { position: absolute; top: 10px; right: 10px; margin: 0; padding: 8px 10px; background: rgba(12, 14, 18, .78); border-radius: 8px;
+  display: grid; grid-template-columns: auto auto; gap: 2px 14px; font: 12px/1.4 var(--mono); pointer-events: none; }
+.ck-hud dt { color: var(--fg2); } .ck-hud dd { margin: 0; text-align: right; color: var(--fg); }
+.ck-hud dd.ok { color: var(--ok); } .ck-hud dd.bad { color: var(--bad); }
+.ck-hint { position: absolute; left: 10px; bottom: 8px; margin: 0; padding: 4px 8px; font-size: 12px; color: #dfe6d4; background: rgba(12, 14, 18, .6); border-radius: 6px; pointer-events: none; }
+
+.ck-side { padding: 12px; display: grid; gap: 12px; align-content: start; }
+.ck-card { background: var(--ck-card); border: 1px solid var(--ck-line); border-radius: 10px; padding: 12px 14px; }
+.ck-card h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ck-gold); }
+.ck-about { margin: 10px 0 0; color: var(--fg); font-size: 13px; }
+.ck-muted { margin: 8px 0 0; color: var(--fg2); font-size: 12px; }
+.ck-code { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.5; background: #101216; }
+
+.ck-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.ck-seg button { min-height: 40px; padding: 6px 12px; border-radius: 8px; background: #23272f; border: 1px solid var(--ck-line); color: var(--fg); font-size: 13px; }
+.ck-seg button[aria-checked="true"] { background: #3b3220; border-color: var(--ck-gold); color: #fff2d6; }
+.ck-row { display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: center; margin-bottom: 10px; }
+.ck-row:last-child { margin-bottom: 0; }
+.ck-lbl { color: var(--fg2); font-size: 13px; }
+.ck-btn { min-height: 40px; padding: 6px 14px; border-radius: 8px; background: #3b3220; border: 1px solid var(--ck-gold); color: #fff2d6; font-size: 13px; }
+.ck-btn:hover { background: #4a3e26; }
+.ck-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (min-width: 900px) {
+  .ck-main { grid-template-columns: 1fr 360px; height: calc(100vh - 66px); }
+  .ck-stage-wrap { height: 100%; }
+  .ck-side { overflow-y: auto; border-left: 1px solid var(--ck-line); }
+}

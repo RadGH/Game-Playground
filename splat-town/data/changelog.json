@@ -1,5 +1,15 @@
 {
  "entries": [
+  {"id":"2026-11-30-crowds","date":"2026-11-30","title":"Villagers step round each other","items":["Villagers walking toward each other now step aside early instead of walking through one another, and nobody ends up standing inside someone else."]},
+  {
+   "id": "2026-11-30-camera",
+   "date": "2026-11-30",
+   "title": "Smoother camera, people stay put",
+   "items": [
+    "The camera glides smoothly while you run instead of jumping in uneven steps.",
+    "Changing the camera distance or pixel size no longer makes the people vanish."
+   ]
+  },
   {
    "id": "2026-11-30",
    "date": "2026-11-30",

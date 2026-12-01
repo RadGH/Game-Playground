@@ -73,3 +73,14 @@
 .fl-round { border-color: #6b5630; }
 .fl-round h2 { color: var(--gold2); }
 #c-filter { margin-bottom: 8px; }
+
+/* fal scenery status (owner 2026-11-30: fal.ai is for characters only) */
+.fl-ruling { border-left: 3px solid #d07a3e; padding-left: 8px; }
+.fl-badge { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 600; line-height: 1.5; white-space: normal; }
+.fl-badge.keep { background: #2f4a2a; color: #cfe8b8; }
+.fl-badge.deprecated { background: #5a2a22; color: #ffd6c8; }
+.fl-roster tbody tr.fl-deprecated td { opacity: 0.55; }
+.fl-roster tbody tr.fl-deprecated.on td { opacity: 0.85; }
+.fl-roster tbody tr.fl-group td { background: #1b1f27; color: var(--ink2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding-top: 10px; }
+.fl-shown { margin: 0 0 8px; font-size: 13px; color: var(--ink2); }
+.fl-shown:empty { display: none; }

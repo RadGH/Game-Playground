@@ -17,6 +17,9 @@
 // type (a one-storey house type: cottage|longhouse|workshop), culture, roofKind, ridge, pitch }.
 
 import { houseStone, stoneDef, stoneStyles, restoneParts } from './stones.js';
+import { roofShapeOf, pickRoofShape, describeRoofShape, roofDressing } from './roofs.js';
+import { TRADE_PROPS } from './trades.js';
+import { describeMoreBridge, isMoreBridge } from './bridges.js';   // the extra bridge kinds (covered, trestle, footbridge, stepping, ford, viaduct, humpback, drawbridge, culvert)
 
 export const VERSION = 1;
 const CORNER_LIP = 0.01, CORNER_INSET = 0.03;   // m: front / back runs reach past a corner, side runs stop short of it (no two faces in one plane: report #156)
@@ -67,6 +70,7 @@ export function houseLook(h, S, { quality = 'medium', force = null } = {}) {
     style: styleId, family: st.family, roof: roofId, plaster, quality,
     shutter: pickC(cul?.shutters || st.shutters, 'shutter'), door: pickC(st.doorTints, 'door'), frame: st.frameTint,
     trade, kind: h.kind || null, type: typ ? h.type : null, culture: cul ? h.culture : null, deco,
+    roofShape: pickRoofShape(h, S, land, typ, cul) || null,              // js/roofs.js (2026-11-30): flat, mansard, saltbox… null = classic
     stone: stoneDef(S, houseStone(h, S))?.id || null,
   };
 }
@@ -108,6 +112,13 @@ function describePlainHouse(h, S, ctx) {
   const doorPiece = form.doorPiece === 'wide' ? (fam.wideDoor || 'wall-doorway-round') : form.doorPiece;
   const porch = !land && L.deco.porch && wc >= 2 && storeys >= 2 && !h.shop ? h.door.cell : -1;   // recessed porch at the door
   const pd = DS.porch.depth;
+  // party walls (owner 2026-11-30: "potential clipping between houses, especially the corners of the roofs"): a terrace
+  // house shares its side wall with the next one (h.party: the local x sides, -1 / 1). Nothing of it reaches past a party
+  // wall — no gable overhang, bargeboard, corner post, beam end, plinth lip or side window there — and its roof is a
+  // gable along the street, so two neighbours' roofs meet end to end at the wall (js/envelope.js checks it).
+  const party = new Set((h.party || []).filter(v => v === -1 || v === 1));
+  const out1 = (sx, v) => party.has(sx) ? 0 : v;                // how far a trim may stand out past side sx
+
 
   // -------------------------------------------------------------- walls, storey by storey (Kenney pieces)
   // side: outward normal n, the edge point of cell i, how many cells; the front is -z
@@ -143,6 +154,7 @@ function describePlainHouse(h, S, ctx) {
       if (front && k === 0 && i < openFront) continue;       // open forge front
       if (front && k === 0 && i === h.door.cell) id = doorPiece || fam.door;
       else if (front && k >= 1 && L.deco.balcony && i === balconyCell(h, wc)) id = fk.door;
+      else if (!front && party.has(sd.key === 'left' ? -1 : sd.key === 'right' ? 1 : 0)) { rnd(); id = fk.plain; }
       else if (!front && rnd() < plainOdds) id = fk.plain;
       else if (!front) id = fk.small;
       else id = pick(k === 0 ? fam.ground : fk.upper);
@@ -168,7 +180,7 @@ function describePlainHouse(h, S, ctx) {
       // (big double doors take the building's light frame colour: dark door paint over 2 m of shaded doorway read as a hole)
       if (doorPiece && id === doorPiece && form.doorFill) { const [hz, y0, y1] = form.doorFill; add({ s: 'box', m: 'door', t: st.frameTint, w: r3(hz * 2 * C + 0.1), h: r3((y1 - y0) * C), d: 0.08, p: [r3(e[0]), r3(y + (y0 + y1) / 2 * C), r3(e[1] + 0.12)] }, 'double door'); }
       if (g && (front || sd.key === 'left' || sd.key === 'right')) windowsAt.push({ e, n: sd.n, y, k, side: sd.key, i, half: g[0] * C, id, g });
-      if (!front && !g && k === 0 && (sd.key === 'left' || sd.key === 'right')) blankSide.push({ e, n: sd.n, i, side: sd.key });
+      if (!front && !g && k === 0 && (sd.key === 'left' || sd.key === 'right') && !party.has(sd.key === 'left' ? -1 : 1)) blankSide.push({ e, n: sd.n, i, side: sd.key });
     }
     // a jettied storey stands out past the one below: close its sides over the overhang
     if (k >= 1 && jd) for (const sx of [-1, 1]) add({ s: 'box', m: stU.wall, t: L.plaster, w: 0.3, h: C, d: r3(jd - 0.03), p: [r3(sx * (W / 2 - 0.15)), r3(y + C / 2), r3(-D / 2 - jd / 2 + 0.015)] }, 'jetty side');   // 3 cm behind the upper front wall's face (#156)
@@ -177,7 +189,7 @@ function describePlainHouse(h, S, ctx) {
   if (jd) for (let k = 1; k < storeys; k++) {
     const y = floorY + k * C;
     add({ s: 'box', m: 'planks', t: '#f0dcc4', w: r3(W - 0.10), h: 0.16, d: r3(jd + 0.25), p: [0, r3(y - 0.08), r3(-D / 2 - jd / 2 + 0.145)] }, 'jetty floor');   // ends 5 cm inside (buried in a corner porch's post + side) the side walls, front 2 cm behind the upper wall's face (#156)
-    add({ s: 'box', m: 'timber', t: stU.frameTint, w: r3(W + 0.1), h: 0.3, d: 0.3, p: [0, r3(y - 0.05), r3(-D / 2 - jd + 0.1)] }, 'jetty beam');
+    { const a = -W / 2 - out1(-1, 0.05), b = W / 2 + out1(1, 0.05); add({ s: 'box', m: 'timber', t: stU.frameTint, w: r3(b - a), h: 0.3, d: 0.3, p: [r3((a + b) / 2), r3(y - 0.05), r3(-D / 2 - jd + 0.1)] }, 'jetty beam'); }
     if (S.jetty.corbels) for (let i = 0; i <= wc; i++) {
       const x = -W / 2 + C * i + (i === 0 ? 0.2 : i === wc ? -0.2 : 0);
       add({ s: 'box', m: 'timber', t: stU.frameTint, w: 0.22, h: 0.55, d: r3(jd + 0.1), p: [r3(x), r3(y - 0.45), r3(-D / 2 - jd / 2)], r: [0.5, 0, 0] }, 'corbel');
@@ -198,6 +210,10 @@ function describePlainHouse(h, S, ctx) {
     const bay = { x0: -W / 2 + 0.25, x1: x1 - 0.25, z0: -D / 2 + 0.45, z1: D / 2 - 0.3, y: floorY + 0.1 };
     if (form.hay) bayHay(bay, add, h.seed);
     if (form.bench) bayBench(bay, add, S, h.seed);
+    // stall partitions between the hay bales (a stable, a byre: one beast a stall), and a trade's own pieces in the bay
+    // (styles.json landmarks bayKit: [kind, share across, share deep, yaw] — js/trades.js pieces: a meat rack, a potter's wheel…)
+    if (form.stalls) { const bw = bay.x1 - bay.x0, n = Math.max(1, Math.floor(bw / 1.3)); for (let i = 1; i < n; i++) { const x = bay.x0 + bw * i / n; add({ s: 'box', m: 'planks', t: '#d8bc9c', w: 0.08, h: 1.3, d: 1.5, p: [r3(x), r3(bay.y + 0.65), r3(bay.z1 - 0.8)] }, 'stall partition'); add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.14, h: 1.5, d: 0.14, p: [r3(x), r3(bay.y + 0.75), r3(bay.z1 - 1.55)] }, 'stall post'); } }
+    for (const [kind, fx, fz, yaw = 0] of form.bayKit || []) for (const q of describeProp({ kind, at: [r3(bay.x0 + (bay.x1 - bay.x0) * fx), r3(bay.z0 + (bay.z1 - bay.z0) * fz)], facing: yaw, y: bay.y }, S) || []) add(q, q.tag);
   }
   // the porch: two posts on the front line, a deck, side panels and a ceiling (all inside the house's footprint)
   if (porch >= 0) {
@@ -217,36 +233,40 @@ function describePlainHouse(h, S, ctx) {
   // -------------------------------------------------------------- timber dressing: corner posts, floor beams
   if (L.deco.corners) for (let k = 0; k < storeys; k++) {
     const y = floorY + k * C, fz = frontZ(k), cs = DS.corner, sk = k >= 1 ? stU : st;
-    for (const [x, z] of [[-W / 2, fz], [W / 2, fz], [-W / 2, D / 2], [W / 2, D / 2]])
+    for (const [x, z] of [[-W / 2, fz], [W / 2, fz], [-W / 2, D / 2], [W / 2, D / 2]]) if (!party.has(Math.sign(x)))
       add({ s: 'box', m: sk.quoin, t: sk.quoinTint, w: cs, h: C, d: cs, p: [r3(x - Math.sign(x) * (cs / 2 - 0.08)), r3(y + C / 2), r3(z - Math.sign(z) * (cs / 2 - 0.08))] }, 'corner beam');
   }
   if (L.deco.floorBeams) for (let k = 1; k < storeys; k++) {
     const y = floorY + k * C, fz = frontZ(k), b = DS.floorBeam;
-    add({ s: 'box', m: 'timber', t: stU.frameTint, w: r3(W + 0.12), h: b, d: 0.12, p: [0, r3(y), r3(fz - 0.05)] }, 'floor beam');   // 1 cm proud of the wall's own trim (#156)
-    for (const sx of [-1, 1]) add({ s: 'box', m: 'timber', t: stU.frameTint, w: 0.12, h: b, d: r3(D + jd + 0.04), p: [r3(sx * (W / 2 + 0.04)), r3(y), r3(-jd / 2)] }, 'floor beam');   // 2 cm past the front and back walls (#156)
+    { const a = -W / 2 - out1(-1, 0.06), c = W / 2 + out1(1, 0.06); add({ s: 'box', m: 'timber', t: stU.frameTint, w: r3(c - a), h: b, d: 0.12, p: [r3((a + c) / 2), r3(y), r3(fz - 0.05)] }, 'floor beam'); }   // 1 cm proud of the wall's own trim (#156)
+    for (const sx of [-1, 1]) if (!party.has(sx)) add({ s: 'box', m: 'timber', t: stU.frameTint, w: 0.12, h: b, d: r3(D + jd + 0.04), p: [r3(sx * (W / 2 + 0.04)), r3(y), r3(-jd / 2)] }, 'floor beam');   // 2 cm past the front and back walls (#156)
   }
   // a stone base course round the bottom of the walls (gaps at the door and an open front)
   if (st.baseCourse && !openFront) {
     const bh = st.baseCourse, o = DS.baseCourseOut, y = floorY + bh / 2;
     const dx0 = -W / 2 + C * h.door.cell, dx1 = dx0 + C;
     const doorGap = porch >= 0 ? [dx0, dx1] : [dx0 + C / 2 - 0.62, dx0 + C / 2 + 0.62];
-    for (const [a, b] of [[-W / 2 - o, doorGap[0]], [doorGap[1], W / 2 + o]]) if (b - a > 0.05) add({ s: 'box', m: st.base, t: st.baseTint, w: r3(b - a), h: bh, d: 0.14, p: [r3((a + b) / 2), r3(y), r3(-D / 2 - o + 0.07 - 0.07)] }, 'base course');
-    add({ s: 'box', m: st.base, t: st.baseTint, w: r3(W + 2 * o), h: bh, d: 0.14, p: [0, r3(y), r3(D / 2 + o - 0.07)] }, 'base course');
-    for (const sx of [-1, 1]) add({ s: 'box', m: st.base, t: st.baseTint, w: 0.14, h: bh, d: r3(D + 2 * o), p: [r3(sx * (W / 2 + o - 0.07)), r3(y), 0] }, 'base course');
+    for (const [a, b] of [[-W / 2 - out1(-1, o), doorGap[0]], [doorGap[1], W / 2 + out1(1, o)]]) if (b - a > 0.05) add({ s: 'box', m: st.base, t: st.baseTint, w: r3(b - a), h: bh, d: 0.14, p: [r3((a + b) / 2), r3(y), r3(-D / 2 - o + 0.07 - 0.07)] }, 'base course');
+    { const a = -W / 2 - out1(-1, o), b = W / 2 + out1(1, o); add({ s: 'box', m: st.base, t: st.baseTint, w: r3(b - a), h: bh, d: 0.14, p: [r3((a + b) / 2), r3(y), r3(D / 2 + o - 0.07)] }, 'base course'); }
+    for (const sx of [-1, 1]) if (!party.has(sx)) add({ s: 'box', m: st.base, t: st.baseTint, w: 0.14, h: bh, d: r3(D + 2 * o), p: [r3(sx * (W / 2 + o - 0.07)), r3(y), 0] }, 'base course');
   }
 
   // -------------------------------------------------------------- the roof
   const roofRect = { x0: -W / 2, x1: W / 2, z0: -D / 2 - jd, z1: D / 2 };
-  const ridgeKind = form.ridge || h.ridge || (L.deco.hipRoof ? 'hip' : 'long');
+  const ridgeKind = party.size && !land ? 'x' : form.ridge || h.ridge || (L.deco.hipRoof ? 'hip' : 'long');
   const pitch = form.pitch || h.pitch || (roofK.pitch[0] + (roofK.pitch[1] - roofK.pitch[0]) * ((h.seed % 7) / 6));
-  const roof = ridgeKind === 'pyramid' ? pyramidRoof(roofRect, top, roofK, st, L, add, land)
+  // a roof SHAPE (js/roofs.js, styles.json roofShapes: shallow, flat with a patio, mansard, saltbox, cross gable, turret)
+  const shapeId = roofShapeOf(h, S, L, party, land), roofFrom = parts.length;
+  const roof = shapeId ? describeRoofShape(shapeId, { R: roofRect, top, roofK, st: stTop, L, add, S, h, party, pitch, gableRoof, hipRoof, W, D, C, floorY, storeys, Q })
+    : ridgeKind === 'pyramid' ? pyramidRoof(roofRect, top, roofK, st, L, add, land)
     : ridgeKind === 'hip' ? hipRoof(roofRect, top, roofK, stTop, L, add, { pitch: pitch * (S.hip?.pitch ?? 1) })
-    : gableRoof(roofRect, top, roofK, stTop, L, add, { front: ridgeKind === 'front' || (ridgeKind === 'long' && W < D), pitch });
+    : gableRoof(roofRect, top, roofK, stTop, L, add, { front: ridgeKind === 'front' || (ridgeKind === 'long' && W < D), pitch, party: ridgeKind === 'x' ? [...party] : [] });
   // a gablet (a little gable standing on the front eave) or dormers on a big front slope — never both
   const gab = S.gablet;
   if (L.deco.gablet && roof.kind === 'gable' && roof.slopeFront && roof.len >= gab.minLen && roof.span >= 4.5) gablet(roof, sides[0].edge(h.door.cell, 0)[0], stTop, L, roofK, add, gab, S);
   else if (L.deco.dormer && roof.kind === 'gable' && roof.slopeFront && roof.span >= 5.5 && roof.len >= 6 && !roofK.noDormers) dormers(roof, h, stTop, L, roofK, add, DS, S);
   if (L.deco.vane && (roof.kind === 'gable' || roof.kind === 'hip') && !land) weatherVane(roof, h, roofK, add, S.vane);
+  roofDressing(parts, roofFrom, roofK, h, quality, add);       // modelled barrel tiles, sod tufts (roofs with tubes / tufts)
   // the chimney through the roof by one gable end: stack, cap, pots
   if ((h.chimney && h.kind !== 'tower') || land?.forge) {
     const g = roof;
@@ -265,7 +285,7 @@ function describePlainHouse(h, S, ctx) {
   }
 
   // -------------------------------------------------------------- plinth + steps (the house on a slope)
-  if (floorY - h.baseY > 0.12) add({ s: 'box', m: 'stone', t: '#c0b8aa', w: r3(W + 0.24), h: r3(floorY - h.baseY), d: r3(D + 0.24), p: [0, r3(h.baseY + (floorY - h.baseY) / 2), 0] }, 'plinth');
+  if (floorY - h.baseY > 0.12) { const a = -W / 2 - out1(-1, 0.12), b = W / 2 + out1(1, 0.12); add({ s: 'box', m: 'stone', t: '#c0b8aa', w: r3(b - a), h: r3(floorY - h.baseY), d: r3(D + 0.24), p: [r3((a + b) / 2), r3(h.baseY + (floorY - h.baseY) / 2), 0] }, 'plinth'); }
   const [doorLX] = sides[0].edge(h.door.cell, 0);
   const streetY = ctx.streetY ?? floorY - 0.12;
   const climb = floorY - streetY;
@@ -367,9 +387,10 @@ function describePlainHouse(h, S, ctx) {
       const lean = (ir() - 0.5) * 0.4;
       for (let j = 0; j < 3; j++) {
         const pw = 0.5 + ir() * 0.5 - j * 0.1, ph = hgt * (1 - j * 0.28), px = x + lean * j + (ir() - 0.5) * 0.3;
-        add({ s: 'box', m: 'ivy', t: ['#ffffff', '#e0f0d0', '#c8e0b8'][j], w: r3(Math.max(0.3, pw)), h: r3(ph), d: 0.07, p: [r3(Math.max(-W / 2 + 0.2, Math.min(W / 2 - 0.2, px))), r3(floorY + ph / 2 - 0.05), r3(z + (front ? -1 : 1) * j * 0.015)] }, 'ivy');
+        const iw = Math.max(0.3, pw);   // (kept inside the wall's ends: ivy never reaches round a corner or past a party wall)
+        add({ s: 'box', m: 'ivy', t: ['#ffffff', '#e0f0d0', '#c8e0b8'][j], w: r3(iw), h: r3(ph), d: 0.07, p: [r3(Math.max(-W / 2 + iw / 2 + 0.02, Math.min(W / 2 - iw / 2 - 0.02, px))), r3(floorY + ph / 2 - 0.05), r3(z + (front ? -1 : 1) * j * 0.015)] }, 'ivy');
       }
-      add({ s: 'blob', m: 'ivy', t: '#ffffff', rad: 0.3, p: [r3(Math.max(-W / 2 + 0.2, Math.min(W / 2 - 0.2, x))), r3(floorY + hgt - 0.05), r3(z)] }, 'ivy');
+      add({ s: 'blob', m: 'ivy', t: '#ffffff', rad: 0.3, p: [r3(Math.max(-W / 2 + 0.33, Math.min(W / 2 - 0.33, x))), r3(floorY + hgt - 0.05), r3(z)] }, 'ivy');
     }
   }
   if (ctx.yard && ctx.yard.d >= 2.5) {
@@ -378,7 +399,7 @@ function describePlainHouse(h, S, ctx) {
       const sx = (h.seed % 2 ? -1 : 1) * (W / 2 - 0.55);
       add({ s: 'kit', kit: 'survival', id: 'barrel', p: [r3(sx), r3(yy - 0.05), r3(yz + 0.5)], r: [0, 0, 0], sc: [2.6, 2.6, 2.6], cells: S.kitCells.survival }, 'rain barrel');
       add({ s: 'box', m: 'iron', t: '#a0a4a8', w: 0.12, h: r3(top - yy - 1.0), d: 0.12, p: [r3(sx), r3(yy + 0.9 + (top - yy - 1.0) / 2), r3(yz + 0.12)] }, 'down pipe');
-      add({ s: 'box', m: 'iron', t: '#a0a4a8', w: r3(Math.min(W, 6)), h: 0.14, d: 0.18, p: [r3(sx * 0.5), r3(top - 0.1), r3(yz + 0.12)] }, 'gutter');
+      { const gw = Math.min(W - 0.1, 6), gx = Math.max(-W / 2 + 0.05 + gw / 2, Math.min(W / 2 - 0.05 - gw / 2, sx * 0.5)); add({ s: 'box', m: 'iron', t: '#a0a4a8', w: r3(gw), h: 0.14, d: 0.18, p: [r3(gx), r3(top - 0.1), r3(yz + 0.12)] }, 'gutter'); }
     }
     if (L.deco.woodpile) woodpile((h.seed % 2 ? 1 : -1) * (W / 2 - 1.3), yy, yz, add, h.seed);
   }
@@ -494,35 +515,43 @@ export function familyCells(S, styleId, L = null, pieceId = null) {
 function balconyCell(h, wc) { return h.door.cell + 1 < wc ? h.door.cell + 1 : Math.max(0, h.door.cell - 1); }
 
 /** Gable roof over a rectangle: two slabs, gable triangles (with beams on timber), ridge cap, finials. */
-function gableRoof(R, top, roofK, st, L, add, { front, pitch, ends = [-1, 1], braces = true }) {
+function gableRoof(R, top, roofK, st, L, add, { front, pitch, ends = [-1, 1], braces = true, party = [] }) {
   const W = R.x1 - R.x0, D = R.z1 - R.z0, cx = (R.x0 + R.x1) / 2, cz = (R.z0 + R.z1) / 2;
   const alongX = !front, len = alongX ? W : D, span = alongX ? D : W;
   const e = roofK.eave, gOver = roofK.gableOver, th = roofK.thick;
   const rise = (span / 2) * pitch, ang = Math.atan2(rise, span / 2), slope = (span / 2 + e) / Math.cos(ang);
   const turn = alongX ? 0 : Math.PI / 2;
+  // (a party end stops at the wall: no overhang, bargeboard, finial or brace there — the neighbour's roof meets it)
+  const isParty = end => party.includes(end);
+  ends = ends.filter(end => !isParty(end));
+  const ext = (end, side) => isParty(end) ? (side > 0 ? -0.005 : -0.015) : gOver + (side > 0 ? 0.01 : 0);
+
   for (const side of [-1, 1]) {
     // a slab: tilted about the ridge, its underside through the wall top at the eave line; in the house frame
     const mid = slope / 2, dy = Math.sin(ang) * mid, dh = Math.cos(ang) * mid;
     // slab centre: from the ridge (y top+rise, across 0) down the slope by `mid`, lifted by th/2 along its normal
     const nY = Math.cos(ang), nA = Math.sin(ang) * side;
     const across = side * dh + nA * th / 2, y = top + rise - dy + nY * th / 2;
-    const [px, pz] = alongX ? [cx, cz + across] : [cx + across, cz];
+    const eL = ext(-1, side), eR = ext(1, side), off = (eR - eL) / 2;
+    const [px, pz] = alongX ? [cx + off, cz + across] : [cx + across, cz + off];
     // the two slabs' ends stop 1 cm apart (their end faces would share a plane by the ridge)
-    add({ s: 'box', m: roofK.look, t: roofK.tint, under: roofK.under, edge: roofK.edge, w: r3(len + gOver * 2 + (side > 0 ? 0.02 : 0)), h: th, d: r3(slope), p: [r3(px), r3(y), r3(pz)], r: [r3(side * ang), turn, 0] }, 'roof');
+    add({ s: 'box', m: roofK.look, t: roofK.tint, under: roofK.under, edge: roofK.edge, w: r3(len + eL + eR), h: th, d: r3(slope), p: [r3(px), r3(y), r3(pz)], r: [r3(side * ang), turn, 0] }, 'roof');
   }
   // ridge cap
   const ry = top + rise + th * 0.6;
+  { const rL = isParty(-1) ? -0.04 : gOver + 0.05, rR = isParty(1) ? -0.04 : gOver + 0.05, roff = (rR - rL) / 2, rlen = len + rL + rR;
+  const rcx = alongX ? cx + roff : cx, rcz = alongX ? cz : cz + roff;
   if (roofK.ridge === 'roll' || roofK.ridge === 'thick') {
     const rr = roofK.ridge === 'thick' ? 0.34 : 0.17;
-    add({ s: 'cyl', m: roofK.ridgeLook, t: roofK.ridgeTint, rt: rr, rb: rr, h: r3(len + gOver * 2 + 0.1), n: roofK.ridge === 'thick' ? 8 : 6, p: [r3(cx), r3(ry), r3(cz)], r: alongX ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0] }, 'ridge');
-  } else add({ s: 'box', m: roofK.ridgeLook, t: roofK.ridgeTint, w: alongX ? r3(len + gOver * 2 + 0.1) : 0.36, h: 0.24, d: alongX ? 0.36 : r3(len + gOver * 2 + 0.1), p: [r3(cx), r3(ry - 0.04), r3(cz)] }, 'ridge');
+    add({ s: 'cyl', m: roofK.ridgeLook, t: roofK.ridgeTint, rt: rr, rb: rr, h: r3(rlen), n: roofK.ridge === 'thick' ? 8 : 6, p: [r3(rcx), r3(ry), r3(rcz)], r: alongX ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0] }, 'ridge');
+  } else add({ s: 'box', m: roofK.ridgeLook, t: roofK.ridgeTint, w: alongX ? r3(rlen) : 0.36, h: 0.24, d: alongX ? 0.36 : r3(rlen), p: [r3(rcx), r3(ry - 0.04), r3(rcz)] }, 'ridge'); }
   // gable ends
   for (const end of [-1, 1]) {
     const g = end * (len / 2 - 0.06);
     const P = (a, y, b) => alongX ? [r3(cx + a), r3(y), r3(cz + b)] : [r3(cx + b), r3(y), r3(cz + a)];
     add({ s: 'tri', m: st.gable, t: st.gable === st.wall ? L.plaster : '#ffffff', pts: [P(g, top, -span / 2), P(g, top, span / 2), P(g, top + rise, 0)] }, 'gable');
     // timber gables: a tie beam, a king post and two struts
-    if (st.gableBeams && L.deco.gableBraces && braces) {
+    if (st.gableBeams && L.deco.gableBraces && braces && !isParty(end)) {
       const gg = end * (len / 2 + 0.02), b = 0.2, ft = st.frameTint;
       const beamAt = (a, b2, tag) => {
         const [x0, y0, z0] = a, [x1, y1, z1] = b2, l = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
@@ -735,7 +764,10 @@ const SIGN_BOARDS = ['square', 'round', 'shield', 'arch'];
  * emblem painted on both faces so it reads from up and down the street. z = the wall's face, y = the arm's height.
  */
 function shopSign(h, L, S, add, { doorLX, W, wc, z, y, post = null, fit = null }) {
-  const T = S.trades[L.trade], sz = S.decoSizes.sign, items = S.signCells.items, [sc0, sc1] = S.signCells.grid;
+  const T = S.trades[L.trade], sz = S.decoSizes.sign;
+  // the emblem: on the first sign sheet (signCells) or the trades sheet (signCells.more: butcher, cooper, potter… 2026-11-30)
+  const M = S.signCells.more, inMore = !S.signCells.items.includes(T.sign) && M?.items.includes(T.sign);
+  const items = inMore ? M.items : S.signCells.items, [sc0, sc1] = inMore ? M.grid : S.signCells.grid, signLook = inMore ? M.look : 'sign';
   const cell = items.indexOf(T.sign);
   if (cell < 0) throw new Error(`housekit: the sign "${T.sign}" is not painted on the atlas (styles.json signCells)`);
   const board = T.board || 'square';
@@ -768,7 +800,7 @@ function shopSign(h, L, S, add, { doorLX, W, wc, z, y, post = null, fit = null }
     for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI; pts.push([Hh - Ww + Ww * Math.sin(a), Ww * Math.cos(a)]); }
     add({ s: 'prism', m: 'paint', t: paint, pts: pts.map(([a, b]) => [r3(a), r3(b)]), h: th, p: [x, r3(by), r3(bz)], r: stand }, 'sign board'); k = 0.8; dy = -0.05;
   }
-  for (const sx of [-1, 1]) add({ s: 'quad', m: 'sign', t: '#ffffff', w: r3(bw * k), h: r3(bh * k), fit: [cell % sc0, Math.floor(cell / sc0), sc0, sc1], p: [r3(x + sx * (th / 2 + 0.008)), r3(by + dy), r3(bz)], r: [0, r3(sx * Math.PI / 2), 0] }, 'sign');
+  for (const sx of [-1, 1]) add({ s: 'quad', m: signLook, t: '#ffffff', w: r3(bw * k), h: r3(bh * k), fit: [cell % sc0, Math.floor(cell / sc0), sc0, sc1], p: [r3(x + sx * (th / 2 + 0.008)), r3(by + dy), r3(bz)], r: [0, r3(sx * Math.PI / 2), 0] }, 'sign');
 }
 
 /** What lies on a counter or a stall (styles.json market.goods): n things of one kind spread from x0 to x1 on top at y. */
@@ -886,6 +918,8 @@ export function describeProp(p, S, ctx = {}) {
     out.push({ s: 'cyl', m: 'water', t: '#8ab8d8', rt: r3(pp[2] * 0.86), rb: r3(pp[2] * 0.86), h: 0.1, n: 24, p: [r3(x), r3(y + pp[2] * 0.33), r3(z)], tag: 'fountain water' });
     return out;
   }
+  const trade = TRADE_PROPS[p.kind];                      // trades, industry and farm pieces (js/trades.js, 2026-11-30)
+  if (trade) return trade(rngFor(Math.round(x * 31 + z * 17) >>> 0, p.kind), p).parts.map(o => moveTo(o, x, y, z, f));
   const made = PROPS[p.kind];
   if (made) { made(out, S, rngFor(Math.round(x * 31 + z * 17) >>> 0, p.kind), p); return out.map(o => moveTo(o, x, y, z, f)); }
   const pp = p.kind === 'stall' && p.colour === 'green' ? S.props['stall-green'] : S.props[p.kind];
@@ -1030,7 +1064,7 @@ const PROPS = {
 };
 
 /** Every prop kind describeProp draws (Kenney pieces from styles.json `props` + the kit's own). */
-export function propKinds(S) { return [...Object.keys(S.props).filter(k => !k.startsWith('_') && k !== 'stall-green'), 'garden', 'washing', 'coop', 'woodpile', ...Object.keys(PROPS)]; }
+export function propKinds(S) { return [...Object.keys(S.props).filter(k => !k.startsWith('_') && k !== 'stall-green'), 'garden', 'washing', 'coop', 'woodpile', ...Object.keys(PROPS), ...Object.keys(TRADE_PROPS)]; }
 
 function moveTo(o, x, y, z, f) {
   const c = Math.cos(f), s = Math.sin(f), [lx, ly, lz] = o.p;
@@ -1057,6 +1091,7 @@ export function describeTerraceWall(w, S) {
  * width, length }. The deck, parapets and rails are each ONE piece that follows the hump (no joints to flicker).
  */
 export function describeBridge(b, S) {
+  if (isMoreBridge(b.kind)) return describeMoreBridge(b, S);   // js/bridges.js + js/bridge-data.js
   const K = b.kind === 'stone' ? 'stone' : 'wood', B = S.bridges[K];
   const [ax, az] = b.a, dx = b.b[0] - ax, dz = b.b[1] - az, L = Math.hypot(dx, dz);
   const ya = b.ya ?? b.y ?? 0, yb = b.yb ?? b.y ?? ya, W = b.width ?? B.width, hump = b.arch ?? B.arch;
@@ -1205,12 +1240,12 @@ export function houseFromKnobs(k, S) {
     style: land ? (k.style && k.ownStyle ? k.style : land.style) : k.style, roof: k.roof ?? 0, roofKind: k.roofKind || undefined, plaster: k.plaster ?? 0,
     door: { cell: doorCell, at: [r3(at[0] + dl[0] * c + dl[1] * s), r3(at[1] - dl[0] * s + dl[1] * c)] },
     shop: !!k.shop || !!k.trade, trade: k.trade || undefined, jetty: !!k.jetty, chimney: k.chimney ?? land?.chimney ?? true, seed: k.seed >>> 0,
-    kind: k.kind || undefined, type: (!k.kind && k.type) || undefined, culture: k.culture || undefined, stone: k.stone || undefined, _ground: groundAt,
+    kind: k.kind || undefined, type: (!k.kind && k.type) || undefined, culture: k.culture || undefined, stone: k.stone || undefined, roofShape: k.roofShape || undefined, _ground: groundAt,
   }, S);
 }
 /** The page's knobs that reproduce a plan house exactly (the same-house test round-trips every Larkford house). */
 export function knobsFromHouse(h) {
-  return { wc: h.cells[0], dc: h.cells[1], storeys: h.storeys, style: h.style, roof: h.roof, plaster: h.plaster, doorCell: h.door.cell, shop: h.shop, trade: h.trade, jetty: h.jetty, chimney: h.chimney, seed: h.seed, kind: h.kind, type: h.type, culture: h.culture, stone: h.stone, roofKind: h.roofKind, at: h.at, facing: h.facing, ...(h.kind && h.style ? { ownStyle: true } : {}) };
+  return { wc: h.cells[0], dc: h.cells[1], storeys: h.storeys, style: h.style, roof: h.roof, plaster: h.plaster, doorCell: h.door.cell, shop: h.shop, trade: h.trade, jetty: h.jetty, chimney: h.chimney, seed: h.seed, kind: h.kind, type: h.type, culture: h.culture, stone: h.stone, roofKind: h.roofKind, roofShape: h.roofShape, at: h.at, facing: h.facing, ...(h.kind && h.style ? { ownStyle: true } : {}) };
 }
 
 /**

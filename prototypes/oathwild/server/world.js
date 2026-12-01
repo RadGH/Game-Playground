@@ -61,6 +61,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   const world = createWorld(rules, { seed: (ws.seed * 7919 + Math.floor(ws.time)) >>> 0, flags: ws.flags });
   // a dungeon (the Catacombs): monsters notice only what they can see and walk round walls (js/world/dungeon/place.js)
   if (W.dungeon) Object.assign(world, dungeonAI(W));
+  // companions' formation slots (js/rules/combat.js followOwner): a slot on ground nobody can stand on (a wall, deep water,
+  // a solid tree or rock) sends that companion to fall in behind its hero on the hero's trail
+  world.walkable = (x, z) => T.walkable(x, z) && !(ground.inBox?.(x, z, 0.3)) && !ground.solidsNear(x, z, 1).some(o => Math.hypot(o.x - x, o.z - z) < o.r + 0.4);
   const players = new Map();          // key -> P
   const unitMeta = new Map();         // monster id -> { camp, zone }
   const activeCamps = new Set();

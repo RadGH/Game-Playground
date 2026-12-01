@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "riding-horse-plain-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/riding-horse-plain-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4a0d4/-unw6awb234xuH0c-qn1s_riding-horse-plain-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "riding-horse-plain: Tripo P1 textured, face_limit 4000 (plain, from the edited reference)",
+ "tag": "faunakit-plain",
+ "request_id": "01a22fca-68df-72d0-85dd-db337d5d5a64",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fca-68df-72d0-85dd-db337d5d5a64/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a22fca-68df-72d0-85dd-db337d5d5a64",
+ "submitted": "2026-12-01T04:08:44.113Z",
+ "logged": true
+}

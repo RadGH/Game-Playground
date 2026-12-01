@@ -6,6 +6,10 @@
 // Scatter (trees, rocks, bushes): bake() merges a model into ONE low-poly vertex-coloured geometry, which world.js
 // instances per tile like before (one draw call per kind per tile).
 // Fires flicker (two additive cones each, one InstancedMesh for the whole world), the mill wheel turns.
+// Painted, not flat (lessons rule 77; fal scenery dropped 2026-11-30, so more of the world is kit pieces): the placed
+// pieces' material lays a painted picture over each part's colour in world space (three-way projection, no stretched
+// seams) — wood grain on browns, chiselled rock on greys, a soft weave on cloth and paint — keeping the part's own colour
+// and brightness (the picture is normalised by its mean, like the scattered rocks in world.js).
 //
 //   const kit = createKitDraw({ root, tileGroup, tileKey })
 //   kit.place(model, x, y, z, yaw)      queue a model (kitModel() output) at a world spot
@@ -16,6 +20,54 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { unitGeometry as propkitUnit } from '../../../../../proctown/js/propkit-three.js';
+import { makeSurface } from '../../../../../highdef-3d/js/kit/textures.js';
+
+/** A painted picture (repeat-wrapped) and its mean brightness in linear light. */
+function surface(name, seed) {
+  const tex = makeSurface(name, { size: 256, seed }).map;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  let mean = 0.5;
+  try { const c = tex.image, g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data; let s = 0; const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; for (let i = 0; i < d.length; i += 16) s += 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]); mean = Math.max(0.02, s / (d.length / 16)); } catch { /* keep 0.5 */ }
+  return { tex, mean };
+}
+/** The placed pieces' material: Lambert + instance colours + the painted pictures picked per part by its colour. */
+function paintedMaterial() {
+  const m = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  let S = null;
+  try { S = { wood: surface('wood_plank', 3), rock: surface('rock', 5), weave: surface('sand', 9) }; } catch { return m; }   // (no canvas: plain)
+  m.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, { uWood: { value: S.wood.tex }, uRock: { value: S.rock.tex }, uWeave: { value: S.weave.tex }, uMeans: { value: new THREE.Vector3(S.wood.mean, S.rock.mean, S.weave.mean) } });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vKitPos; varying vec3 vKitN;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { vec4 kw = vec4(transformed, 1.0); vec3 kn = objectNormal;
+          #ifdef USE_INSTANCING
+            kw = instanceMatrix * kw; kn = mat3(instanceMatrix) * kn;
+          #endif
+          kw = modelMatrix * kw; vKitPos = kw.xyz; vKitN = normalize(mat3(modelMatrix) * kn); }`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform sampler2D uWood; uniform sampler2D uRock; uniform sampler2D uWeave; uniform vec3 uMeans; varying vec3 vKitPos; varying vec3 vKitN;
+vec3 kitTri(sampler2D t, vec3 p, vec3 bw) { return texture2D(t, p.zy).rgb * bw.x + texture2D(t, p.xz).rgb * bw.y + texture2D(t, p.xy).rgb * bw.z; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        #if defined( USE_INSTANCING_COLOR ) || defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+        { vec3 kc = sqrt(max(vColor.rgb, vec3(0.0)));   // (about the sRGB colour the part was given)
+          float hi = max(kc.r, max(kc.g, kc.b)), lo = min(kc.r, min(kc.g, kc.b)), sat = (hi - lo) / max(hi, 0.001);
+          float gr = kc.g / max(kc.r, 0.001);   // wood is orange-brown: green about 0.6-0.9 of red (not red cloth, not olive)
+          float woody = smoothstep(0.18, 0.32, sat) * smoothstep(0.58, 0.66, gr) * (1.0 - smoothstep(0.9, 0.98, gr)) * step(kc.b, kc.g) * (1.0 - smoothstep(0.56, 0.63, hi));   // (pale tans are canvas, not wood)
+          float stony = 1.0 - smoothstep(0.08, 0.2, sat);
+          vec3 bw = pow(abs(normalize(vKitN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
+          float lw = dot(kitTri(uWood, vKitPos * vec3(0.55, 0.22, 0.55), bw), vec3(0.2126, 0.7152, 0.0722)) / uMeans.x;
+          float lr = dot(kitTri(uRock, vKitPos * 0.45, bw), vec3(0.2126, 0.7152, 0.0722)) / uMeans.y;
+          float lc = dot(kitTri(uWeave, vKitPos * 1.6, bw), vec3(0.2126, 0.7152, 0.0722)) / uMeans.z;
+          float l = mix(mix(mix(1.0, lc, 0.45), lr, stony), lw, woody * (1.0 - stony));
+          diffuseColor.rgb *= mix(1.0, clamp(l, 0.35, 1.7), 0.8); }
+        #endif`);
+  };
+  m.customProgramCacheKey = () => 'ow-kit-painted';
+  return m;
+}
 
 const hashN = n => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 
@@ -64,7 +116,7 @@ export function createKitDraw({ root, tileGroup, tileKey }) {
     M.set(kind, g);
     return g;
   };
-  const solidMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const solidMat = paintedMaterial();
   const glowMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   const buckets = new Map();     // `${tile}|${kind}|${glow}` -> [{ m, c }]
   const spinners = [];           // { pivot, axis, speed }

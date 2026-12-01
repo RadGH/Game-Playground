@@ -91,18 +91,23 @@ uniform float uTime;
 uniform float uFill;       // < 0: the aiming look; 0..1: a telegraph filling from the inside out
 uniform float uInner;      // ring: the safe middle's radius
 uniform float uFlash;      // 0..1: the telegraph's blow landing (bright, then gone)
+uniform vec2 uCone;        // decal: x = half angle of a cone in front of the anchor (0 = a whole picture), y = metres ahead
 varying vec2 vLocal;
 ${RAMP}
 const float PI = 3.14159265;
 void main() {
   if (uShape < 0.5) {
-    vec2 p = vLocal / (uHalf * 2.0);
+    vec2 p = (vLocal - vec2(0.0, uCone.y)) / (uHalf * 2.0);
     float cs = cos(uRot), sn = sin(uRot);
     p = vec2(p.x * cs - p.y * sn, p.x * sn + p.y * cs) / max(uScale, 0.001);
     vec2 q = p + 0.5;
     if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) discard;
     float lum = texture2D(uMap, q).r;
     vec4 o = ramp(lum, uCol, uEdge, uOpacity);
+    if (uCone.x > 0.0) {   // a cone decal: only the wedge in front of the anchor, soft at its sides and far edge
+      float a = abs(atan(vLocal.x, vLocal.y)), r = length(vLocal), far = uCone.y + uHalf * uScale;
+      o.a *= smoothstep(uCone.x, uCone.x * 0.72, a) * smoothstep(0.0, 0.35, vLocal.y) * smoothstep(far, far * 0.82, r);
+    }
     if (o.a < 0.004) discard;
     gl_FragColor = o;
     #include <tonemapping_fragment>

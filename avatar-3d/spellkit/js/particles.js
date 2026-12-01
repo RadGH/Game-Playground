@@ -210,6 +210,9 @@ export class Emitter {
     } else if (shape === 'ring') {
       const r = R * (1 + (Math.random() - 0.5) * (L.jitter ?? 0.1));
       ox = Math.cos(ang) * r; oz = Math.sin(ang) * r; nx = Math.cos(ang); nz = Math.sin(ang);
+    } else if (shape === 'cone') {   // a wedge in front of the anchor along the effect's direction (sprays, breath)
+      const a0 = Math.atan2(fx.dir.x, fx.dir.z), a = a0 + (Math.random() - 0.5) * (L.cone ?? 1.2), r = R * Math.sqrt(Math.random());
+      ox = Math.sin(a) * r; oz = Math.cos(a) * r; nx = Math.sin(a); nz = Math.cos(a);
     } else if (shape === 'line') {   // along the effect's direction (line spells, walls)
       const len = (L.length != null ? L.length * s : fx.length), w = (L.width ?? 0.4) * s;
       const along = Math.random() * len, side = (Math.random() - 0.5) * w;

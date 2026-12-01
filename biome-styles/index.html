@@ -12,12 +12,12 @@
 <body class="bs">
 <!-- Biome Styles (js/main.js): a Biome Kit biome drawn in a style you switch live — cel, ink & wash, watercolour,
      low-poly, pixel art, retro PS1, storybook, moonlit ink, plain. ?style= ?biome= ?seed= ?view= ?fly=1 ?k.<knob>=
-     window.__bs = { ready, state, set(), stats() } for tests. -->
+     window.__bs = { ready, state, set(), stats(), play(), place(), creatures() } for tests. ?cam=third|first ?creatures=0 ?bob=0 -->
 <header class="bs-top">
   <a class="bs-back" href="../">← Playground</a>
   <div class="bs-title">
     <h1>Biome Styles</h1>
-    <p>One place from the Biome Kit, drawn eight different ways — switch live, same camera.</p>
+    <p>One place from the Biome Kit, drawn eight different ways — switch live, same camera. Walk a ranger round it.</p>
   </div>
   <div class="bs-news" id="news-slot"></div>
 </header>
@@ -27,7 +27,7 @@
     <div id="stage" class="bs-stage" aria-label="3D view: drag to turn, pinch or scroll to zoom"></div>
     <div id="loading" class="bs-loading">Planting the biome…</div>
     <dl class="bs-hud" id="hud"></dl>
-    <p class="bs-hint">Drag to turn · scroll or pinch to zoom · right-drag to pan</p>
+    <p class="bs-hint" id="hint">Drag to turn · scroll or pinch to zoom · right-drag to pan</p>
   </section>
 
   <aside class="bs-side">
@@ -48,6 +48,9 @@
       <label class="bs-more"><span class="bs-lbl">More</span><select id="more" aria-label="Any other biome"></select></label>
       <div class="bs-row"><span class="bs-lbl">View</span><div class="bs-seg" id="view" role="radiogroup" aria-label="View"></div></div>
       <div class="bs-row"><span class="bs-lbl">Camera</span><div class="bs-seg" id="fly" role="radiogroup" aria-label="Camera"></div></div>
+      <div class="bs-row" id="bob-row" hidden><span class="bs-lbl">Head bob</span><div class="bs-seg" id="bob" role="radiogroup" aria-label="Head bob"></div></div>
+      <div class="bs-row"><span class="bs-lbl">Creatures</span><div class="bs-seg" id="creatures" role="radiogroup" aria-label="Creatures"></div></div>
+      <p class="bs-muted bs-keys">Third and First person walk the ranger: WASD or arrows, Shift to run, drag to look (click the picture in First person to look with the mouse; Esc lets go), scroll or pinch to zoom, V swaps the view. Gamepad: left stick walks (click it to run), right stick looks, Y swaps. On a phone: the stick in the corner (push to the edge to run), drag the picture to look.</p>
       <div class="bs-actions"><button type="button" class="bs-btn" id="seed">Plant again</button><span class="bs-muted" id="seed-v"></span></div>
     </section>
   </aside>

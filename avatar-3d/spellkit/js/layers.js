@@ -47,7 +47,7 @@ export function makeGround(THREE, tex, segs = DECAL_SEGS) {
       uMap: { value: tex.map('glow_holy') }, uRim: { value: tex.map('band_runes') },
       uCol: { value: new THREE.Color(1, 1, 1) }, uEdge: { value: new THREE.Color(0.5, 0.5, 0.5) },
       uOpacity: { value: 1 }, uRot: { value: 0 }, uScale: { value: 1 }, uHalf: { value: 1 }, uShape: { value: 0 },
-      uDims: { value: new THREE.Vector3(1, 1, 0) }, uTime: { value: 0 }, uFill: { value: -1 }, uInner: { value: 0 }, uFlash: { value: 0 },
+      uDims: { value: new THREE.Vector3(1, 1, 0) }, uTime: { value: 0 }, uFill: { value: -1 }, uInner: { value: 0 }, uFlash: { value: 0 }, uCone: { value: new THREE.Vector2(0, 0) },
     },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,

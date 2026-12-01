@@ -1,6 +1,64 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-roads-roofs",
+   "date": "2026-11-30",
+   "title": "Town lanes that lead somewhere, roofs that fit together",
+   "items": [
+    "Three village lanes that used to stop in the grass now join up: Brook Lane in Crossbrook loops back to the Lark Road, Crossbrook's back lane runs on to the hideout trail, and Sawyer's Lane in Fernstead loops back to the Lark Road.",
+    "Houses built in a row share their side walls cleanly: the same height and roof line along the row, and no roof corner poking into the house next door.",
+    "Houses round a bend or across a lane keep enough room that their eaves, signs and awnings never touch."
+   ]
+  },
+  {
+   "id": "2026-11-30-scenery",
+   "date": "2026-11-30",
+   "title": "Camps, ruins, graves and village props redrawn",
+   "items": [
+    "The old bumpy scenery models are gone. Barrels, carts, street lamps, fences, fish racks, the upturned boat, sack piles and weapon racks now match the painted look of the village houses.",
+    "The ruins in the Thornmere Mire, the old graves and the standing stones are carved, weathered stone with moss on them.",
+    "Bandit and goblin camps (tents, banners, bedrolls, fires, barricades, cages, totems), the road markers, waystones and shrines are drawn with wood grain, weathered stone and woven canvas instead of flat colour.",
+    "Everything stands exactly where it stood before, so paths, fights and quests are unchanged. The chests, loot bags, stolen goods and respawn shrines keep their look for now."
+   ]
+  },
+  {
+   "id": "2026-11-30-spells",
+   "date": "2026-11-30",
+   "title": "Cleaner spell effects",
+   "items": [
+    "Chain Lightning and Storm Beam no longer leave a row of little glowing balls and rings along the bolt: you see the lightning itself, a flash at your hand and a hit on each target.",
+    "Whirlwind, Blade Dance, Fan of Knives, Knife Storm, Blood Storm, Rampage and Whirling Steel are now a real spin around you: blade trails circle you at waist height and dust and leaves are pulled in toward you, with far fewer sparks flying out.",
+    "Flame Wave, Wyrm's Breath and Arcane Blast only scorch the ground in front of you, no more ring of fire behind your back."
+   ]
+  },
+  {
+   "id": "2026-11-30-crowds",
+   "date": "2026-11-30",
+   "title": "No more walking through each other",
+   "items": [
+    "Boars, wolves and every other creature step round each other now instead of walking straight through, and a pack never piles into one spot.",
+    "Your called companions run ahead of you in a wedge while you travel, catch up quickly after a fight, and drop in behind you where the way is too narrow."
+   ]
+  },
+  {
+   "id": "2026-11-30-horse",
+   "date": "2026-11-30",
+   "title": "Riding the right way round",
+   "items": [
+    "Your horse faces forward now, and you sit in the saddle instead of floating above it facing its tail."
+   ]
+  },
+  {
+   "id": "2026-11-30-animal-walk",
+   "date": "2026-11-30",
+   "title": "Animals walk and run naturally",
+   "items": [
+    "Wolves, boars, bears, Old Scarback and mountain lions walk and run naturally now: each foot lands in the right order and stays planted on the ground, front legs no longer move together, and the back stays level instead of bending.",
+    "They trot, canter and gallop as they speed up, their heads nod with their steps, and they lean into turns.",
+    "The riding horse now faces the way it walks (it was built back to front), and you sit facing its head."
+   ]
+  },
+  {
    "id": "2026-11-30-rain",
    "date": "2026-11-30",
    "title": "Better rain and storms",

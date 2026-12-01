@@ -73,7 +73,7 @@ export function createGallery(el, { hk }) {
     const s = info[i], D = Math.max(14, s.L * 1.1);
     controls.target.set(s.x, s.bank * 0.5, 0); camera.position.set(s.x + D * 0.95, s.bank + D * 0.45, D * 0.55); controls.update();
   }
-  function overview() { controls.target.set(total / 2, 0, 0); camera.position.set(total / 2, total * 0.16, total * 0.3); controls.update(); }
+  function overview() { controls.target.set(total / 2, 0, 0); camera.position.set(total / 2, total * 0.22, total * 0.62); controls.update(); }
   overview();
   let running = true;
   (function frame() { if (!running) return; requestAnimationFrame(frame); controls.update(); renderer.render(scene, camera); })();

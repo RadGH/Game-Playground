@@ -1,18 +1,17 @@
 // Net Kit — pictures to look at (not a test gate): the map and the 3D view on desktop and phone, and a close-up of every
-// bridge kind the chosen seeds produce. node netkit/tests/shots.mjs [seed…]  → test-results/netkit/*.png (+ netkit/shots/
-// copies of the README pictures with --readme). Uses the dev server (8401) and the real GPU (d3d11).
+// bridge kind the chosen seeds produce. node netkit/tests/shots.mjs [seed…]  → test-results/netkit/*.png (the README
+// pictures in shots/ are a few of these as webp). Uses the dev server (8401) and the real GPU (d3d11).
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { mkdirSync, copyFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 
-const args = process.argv.slice(2), readme = args.includes('--readme');
+const args = process.argv.slice(2);
 const seeds = args.filter(a => /^\d+$/.test(a)).map(Number);
 const out = fileURLToPath(new URL('../../test-results/netkit/', import.meta.url)); mkdirSync(out, { recursive: true });
-const keep = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(keep, { recursive: true });
 const BASE = process.env.NK_URL || 'http://localhost:8401/netkit/';
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const wait = page => page.waitForFunction(() => window.__nk?.ready, null, { timeout: 120000 });
-const shot = async (page, name) => { const f = out + name + '.png'; await page.screenshot({ path: f }); if (readme) copyFileSync(f, keep + name + '.png'); console.log(name); };
+const shot = async (page, name) => { const f = out + name + '.png'; await page.screenshot({ path: f }); console.log(name); };
 
 for (const seed of seeds.length ? seeds : [7, 22]) {
   // desktop: map, 3D overview, every crossing close

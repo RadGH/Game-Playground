@@ -64,7 +64,7 @@ browser draws (lessons rule 22). `insideBox(box, x, z)` is a quick point test.
 | `farms[]` | `at`, `size` [wide, deep], `yaw`, `fence` (wood / hedge / stone), `store` (a house spec for the barn, default `{ kind: 'haystore' }`; false = none) — see "Town buildings and farms" |
 | `props[]` | `kind` (any of `hk.names().props`), `at`, `facing` |
 | `fences[]` | `a`, `b`, `kind` (wood / hedge / stone) |
-| `bridges[]` | `a`, `b`, `y` or `ya` / `yb` (deck height at each end), `kind` (wood / stone), `width`, `arch` (hump), `base` (water or ground under it), `spans` (stone arches), `rails` (false = a jetty / bare deck) |
+| `bridges[]` | `a`, `b`, `y` or `ya` / `yb` (deck height at each end), `kind` (wood / stone, or one of the nine more kinds below: covered / trestle / footbridge / stepping / ford / viaduct / humpback / drawbridge / culvert), `width`, `arch` (hump), `base` (water or ground under it), `spans` (stone arches), `rails` (false = a jetty / bare deck), `water` (the surface: stepping stones, fords), `raised` (drawbridge) |
 
 **Outside the playground:** copy `housekit/` (js, data, textures) and `assets/kenney/fantasy-town/` + `assets/kenney/survival/`
 (CC0; the kit finds them at `../assets/kenney/` from `housekit/`), and give the page an import map for three.js r16x.
@@ -755,6 +755,29 @@ The new pieces use the existing atlas squares; these would lift them further (ad
 - **dirt lane** — packed earth with wheel ruts, pebbles and grass at the edges (lanes are cobbles or planks today).
 - **painted boards** — horizontal clapboard (shiplap) with strong shadow lines under each board; the fisher cottages use
   the greyed planks (`paintwood`) and would read better as clapboard.
+
+## More bridge kinds (2026-11-30, for Net Kit)
+
+Owner: *"I want to use the bridges from the House Kit, but add more varieties of similar style."* Nine more kinds on the
+same atlas, through the same call (`describeBridge(b, S)` hands them to `js/bridges.js`; numbers in `js/bridge-data.js`,
+a game overrides any of them under its own `styles.bridges.<kind>`). Wood and stone are untouched.
+
+| `kind` | What is drawn |
+|---|---|
+| `covered` | planked deck under a shingled gable roof, board sides with a window strip, stone abutments (+ a pier every 9 m) |
+| `trestle` | tall narrow deck on battered timber bents, a tie and an X brace per tier, stone footings |
+| `footbridge` | sagging plank walk on two logs, four end posts, two rope hand-lines each side with rope hangers |
+| `stepping` | flat-topped stones a stride apart; their tops are the walked line, ramped to the banks |
+| `ford` | a paved bed dipping under the water (the walked line), marker stakes both sides |
+| `viaduct` | many tall arches, pointed cutwaters with cap stones on every pier, parapets |
+| `humpback` | one steep arch (hump at most 12% of the span, so it stays walkable), voussoir ring on both faces, low parapets |
+| `drawbridge` | plank leaf with iron straps hinged at `b` between two stone pillars, chains, a landing at `a`; `raised: true` stands it up (a collider shuts the way, the walked line stops at the landing) |
+| `culvert` | the road over a small stream on a stone fill with one low arch (`hole` m) and kerb stones |
+
+Every kind returns what `describeBridge` always returned (`parts`, `boxes`, `deck` = the walked line, `width`,
+`length`, `clear`) plus `kind` and `label`. `tests/bridges.test.mjs`: deck continuous and on the banks, the deck line
+IS the drawn top (no gap or seam), rails / parapets / kerbs end to end, colliders round drawn parts. Seen side by side
+on Net Kit's Bridge kinds tab (`netkit/`), which also picks the kind for every road / water crossing by itself.
 
 ## Parked / not done
 

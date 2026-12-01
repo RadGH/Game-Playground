@@ -144,7 +144,8 @@ const ROAM = [
   { id: 'tansy_scarecrows', name: 'the walking scarecrows', kind: 'roamer', at: [-205, 104], radius: 22, levels: [2, 2], packs: 2, roster: [{ id: 'field_scarecrow', weight: 1, pack: [1, 2] }] },
   { id: 'ford_road_thugs', name: 'thugs on the Ford Road', kind: 'roamer', at: [-205, 160], radius: 26, levels: [2, 2], packs: 2, roster: [{ id: 'road_thug', weight: 2, pack: [1, 2] }, { id: 'cutpurse', weight: 1, pack: [1, 1] }] },
   { id: 'gobbet_scouts', name: 'goblin scouts', kind: 'roamer', at: [-352, -186], radius: 26, levels: [2, 2], packs: 2, roster: [{ id: 'goblin_sneak', weight: 1, pack: [1, 1] }, { id: 'goblin_warrior', weight: 2, pack: [1, 2] }] },
-  { id: 'knoll_wildlife', name: 'Watch Knoll wolves and boars', kind: 'wildlife', at: [30, 150], radius: 40, levels: [2, 3], packs: 2, roster: [{ id: 'vale_wolf', weight: 1, pack: [1, 2] }, { id: 'bristleback', weight: 1, pack: [1, 1] }] },
+  { id: 'knoll_wildlife', name: 'Watch Knoll wolves and boars', kind: 'wildlife', at: [25, 175], radius: 30,   // #202: moved off Chestnut the mare's spot (24, 96)
+  levels: [2, 3], packs: 2, roster: [{ id: 'vale_wolf', weight: 1, pack: [1, 2] }, { id: 'bristleback', weight: 1, pack: [1, 1] }] },
   { id: 'old_hill_slopes', name: 'Choir sentries', kind: 'roamer', at: [-456, 184], radius: 18, levels: [3, 3], packs: 1, roster: [{ id: 'shrine_cultist', weight: 2, pack: [1, 1] }, { id: 'bounty_hunter', weight: 1, pack: [1, 1] }] },
   { id: 'gate_wolves', name: 'Thornmere wolves', kind: 'wildlife', at: [132, 70], radius: 38, levels: [3, 3], packs: 2, roster: [{ id: 'thornmere_wolf', weight: 1, pack: [1, 2] }] },
   { id: 'grove_wilds', name: 'Greenhollow thornlings', kind: 'roamer', at: [214, -122], radius: 30, levels: [3, 4], packs: 2, roster: [{ id: 'thornling', weight: 2, pack: [1, 2] }, { id: 'thornmere_wolf', weight: 1, pack: [1, 2] }] },
@@ -170,7 +171,8 @@ const ROAM = [
   { id: 'riverbank_raccoons', name: 'raccoons on the riverbank', kind: 'wildlife', at: [-168, 40], radius: 30, levels: [1, 1], packs: 3, roster: [{ id: 'raccoon', weight: 1, pack: [1, 2] }] },
   { id: 'downs_horses', name: 'wild horses on the downs', kind: 'wildlife', at: [-170, -300], radius: 45, levels: [2, 2], packs: 2, roster: [{ id: 'wild_horse', weight: 1, pack: [2, 4] }] },
   { id: 'south_meadow_deer', name: 'deer of the south meadows', kind: 'wildlife', at: [-300, 190], radius: 40, levels: [2, 2], packs: 3, roster: [{ id: 'red_deer', weight: 2, pack: [1, 3] }, { id: 'bristleback', weight: 1, pack: [1, 1] }] },
-  { id: 'ford_meadow', name: 'the ford meadows', kind: 'wildlife', at: [-20, 130], radius: 36, levels: [2, 2], packs: 3, roster: [{ id: 'red_deer', weight: 2, pack: [1, 2] }, { id: 'vale_wolf', weight: 1, pack: [1, 2] }, { id: 'raccoon', weight: 1, pack: [1, 1] }] },
+  { id: 'ford_meadow', name: 'the ford meadows', kind: 'wildlife', at: [-62, 172], radius: 26,   // #202: further from the mare and the Watch Sergeant
+  levels: [2, 2], packs: 3, roster: [{ id: 'red_deer', weight: 2, pack: [1, 2] }, { id: 'vale_wolf', weight: 1, pack: [1, 2] }, { id: 'raccoon', weight: 1, pack: [1, 1] }] },
   { id: 'north_hartwood_wolves', name: 'wolves of the north Hartwood', kind: 'wildlife', at: [10, -290], radius: 40, levels: [2, 2], packs: 3, roster: [{ id: 'vale_wolf', weight: 1, pack: [1, 3] }] },
   { id: 'south_boars', name: 'boars of Bramble Rise', kind: 'wildlife', at: [-250, 280], radius: 40, levels: [2, 2], packs: 3, roster: [{ id: 'bristleback', weight: 2, pack: [1, 2] }, { id: 'red_deer', weight: 1, pack: [1, 2] }] },
   { id: 'goblin_hills_wolves', name: 'wolves of the Gobbet Hills', kind: 'wildlife', at: [-470, -260], radius: 40, levels: [2, 3], packs: 2, roster: [{ id: 'vale_wolf', weight: 1, pack: [1, 2] }, { id: 'bristleback', weight: 1, pack: [1, 1] }] },

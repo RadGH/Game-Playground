@@ -588,6 +588,12 @@ function createWetGround({ N, cell, heightAt, waterAt, darken, windU, mirrorScal
         float edge = tkEdge();
         float m = tkPuddleMask( vWorld.xz, uWet, vFlat.x, vFlat.y );
         if ( edge < 0.01 || uWet < 0.01 ) discard;
+        // the ground itself under this spot (the sheet is draped on it): the sheen is worked out on the real slope, and
+        // fades out on steep ground — water runs off a hillside; it does not lie on it as a mirror (Oathwild #212: a
+        // mountain lit up like plastic, its slope shaded as if it were level and seen at a glancing angle)
+        vec3 N0 = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) ); if ( N0.y < 0.0 ) N0 = - N0;
+        float level = smoothstep( 0.62, 0.9, N0.y );
+        if ( level < 0.01 ) discard;
         vec3 N = vec3( 0.0, 1.0, 0.0 );
         if ( uRipples > 0.5 && uRain > 0.02 ) {
           vec2 rp = tkRipple( vWorld.xz, uTime, uRain * 0.85 + 0.1 );
@@ -596,7 +602,7 @@ function createWetGround({ N, cell, heightAt, waterAt, darken, windU, mirrorScal
         // the wet ground outside the puddles is rough (a dull sheen); the puddles are smooth
         // rough wet ground: a soft, smooth wobble (never blocky cells — they shimmer as squares at a glancing look)
         vec2 jit = vec2( tkVN( vWorld.xz * 1.7 ), tkVN( vWorld.zx * 1.7 + 9.3 ) ) - 0.5;
-        vec3 Ng = normalize( mix( vec3( 0.0, 1.0, 0.0 ), N, m ) + vec3( jit.x, 0.0, jit.y ) * 0.35 * ( 1.0 - m ) );
+        vec3 Ng = normalize( mix( N0, N, m ) + vec3( jit.x, 0.0, jit.y ) * 0.35 * ( 1.0 - m ) );
         vec3 V = normalize( cameraPosition - vWorld );
         vec3 R = reflect( - V, Ng );
         float fres = 0.03 + 0.97 * pow( 1.0 - max( dot( Ng, V ), 0.0 ), 5.0 );
@@ -616,7 +622,7 @@ function createWetGround({ N, cell, heightAt, waterAt, darken, windU, mirrorScal
         vec3 water = uWater;
         vec3 col = mix( water, refl, clamp( fres * ( 0.6 + 0.4 * m ) + m * 0.32, 0.0, 1.0 ) ) + uSunCol * glint;
         float a = m * 0.9 + ( 1.0 - m ) * uWet * clamp( fres * 0.75 + glint * 0.5, 0.0, 0.6 );
-        a *= edge * smoothstep( 0.0, 0.15, uWet );
+        a *= edge * level * smoothstep( 0.0, 0.15, uWet );
         col = mix( col, uFogCol, tkFog() );
         if ( a < 0.004 ) discard;
         gl_FragColor = vec4( col, a );

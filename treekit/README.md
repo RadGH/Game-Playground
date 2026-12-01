@@ -492,3 +492,13 @@ was the best base, so it moved here and grew:
   cost is three more 256 px textures. Oak tints were rescaled so each tree keeps its approved average colour on the new
   grain; birch and dead use their picture's own colour. Pictures: `shots/before-bark-*` / `after-bark-*`.
 - **2026-11-30** — round 4: softer crown shadows (above).
+
+## Cut faces close (2026-11-30)
+
+Owner: *"Recurring problem with stumps is their top cut doesn't match the bark so it is see through"* … *"Actually the
+problem also exists on the sideways logs."* The cut face was a regular polygon at 0.98 × the radius, while the bark rim
+it sits on is fluted, twisted and (broken ends) jagged — open slivers between the two let the ground show through.
+Now `cutFace(…, { edge })` takes the bark tube's own end ring: the face's rim IS the bark's rim and every growth ring
+shrinks that outline inward, wound to face out whichever way the tube runs (stumps, both log ends, the broken end of a
+fallen tree). `tests/cut-faces.test.mjs` welds every species' log (all detail levels) and stump (two seeds) and fails
+on any open edge at the bark wall near the cut — it fails 2/2 on the old code.

@@ -1,0 +1,49 @@
+{
+  "_doc": "The dragon's lair brief the README asked for: an outdoor approach (open sky, cliffs instead of walls), a cavern with a locked shortcut back toward the approach, and a boss arena with event anchors (perch, landings, breath lane, collapse spots, entry seal, reinforcements, phase two). Same brief shape as sunken-keep.json.",
+  "id": "ashfang-lair",
+  "name": "Ashfang's Lair",
+  "theme": "lair",
+  "environment": "lair",
+  "summary": "A cinder valley climbs to a smoking cave. Cultists guard the way in, drakes nest in the warm deep, and Ashfang sleeps on a bed of gold over a lake of fire.",
+  "style": { "wall": "basalt-block", "floor": "mud", "trim": "charcoal", "column": "basalt-block", "wallTint": "#857873", "floorTint": "#7b6f66", "fog": "#120b09", "fill": "#7a5a4e", "cave": true, "outdoorFloor": "soil", "outdoorTint": "#9a8b72", "cliff": "granite" },
+  "loops": 1,
+  "shortcut": true,
+  "roster": {
+    "melee": ["shrine_cultist"], "ranged": ["bandit_crossbow"], "caster": ["choir_speaker"], "brute": ["hill_ogre"],
+    "skirmisher": ["drake_whelp"], "minion": ["cave_bat"], "leader": ["shrine_cultist"]
+  },
+  "levels": [
+    { "id": "valley", "name": "Cinder Valley", "monsterLevel": 8, "y": 0,
+      "rooms": [
+        { "id": "trailhead", "purpose": "approach", "entrance": "main" },
+        { "id": "ash-camp", "purpose": "camp" },
+        { "id": "overlook", "purpose": "ledge" }
+      ],
+      "branches": [ { "purpose": "approach" } ]
+    },
+    { "id": "maw", "name": "The Smoking Maw", "monsterLevel": 9, "y": -8,
+      "roster": { "melee": ["shrine_cultist"], "ranged": ["bandit_crossbow"], "caster": ["choir_speaker"], "brute": ["earth_elemental"], "skirmisher": ["drake_whelp"], "minion": ["cave_bat"], "leader": ["rook_varrow"] },
+      "rooms": [
+        { "id": "smoke-gate", "purpose": "mouth" },
+        { "purpose": "cavern" },
+        { "id": "clutch", "purpose": "eggs" },
+        { "purpose": "bonepit" }
+      ],
+      "branches": [
+        { "id": "tithe-vault", "purpose": "hoard", "gate": { "key": "cult-shrine" } },
+        { "id": "cult-shrine", "purpose": "shrine" },
+        { "id": "cinder-cache", "purpose": "hoard", "secret": true, "hoard": true }
+      ]
+    },
+    { "id": "crown", "name": "The Cinder Crown", "monsterLevel": 10, "y": -16,
+      "roster": { "melee": ["drake_whelp"], "ranged": ["drake_whelp"], "caster": ["choir_speaker"], "brute": ["earth_elemental"], "skirmisher": ["drake_whelp"], "minion": ["drake_whelp"], "leader": ["rook_varrow"] },
+      "rooms": [
+        { "id": "antechamber", "purpose": "cavern" },
+        { "id": "wyrm-bed", "purpose": "arena", "boss": { "id": "ashfang", "name": "Ashfang the Cinder Wyrm", "level": 12 }, "exit": "flight-shaft" }
+      ],
+      "branches": [ { "purpose": "bonepit", "after": "antechamber" } ]
+    }
+  ],
+  "named": [ { "room": "clutch", "name": "Broodmother Seethe", "lead": "drake_whelp" } ],
+  "patrols": [ { "level": "valley", "roles": ["melee", "ranged"], "count": 1 }, { "level": "maw", "roles": ["skirmisher", "skirmisher"], "count": 1 } ]
+}

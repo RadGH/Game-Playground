@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dungeon Kit | Playground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+  <header>
+    <a href="../">Playground</a>
+    <h1>Dungeon Kit</h1>
+  </header>
+  <main>
+    <form id="controls">
+      <div class="field"><label for="site">Site</label><select id="site"><option value="bandit-camp">Blackpine Camp</option><option value="catacombs">The Catacombs</option></select></div>
+      <label>Seed <input id="seed" type="number" min="0" max="4294967295" value="42" required></label>
+      <button type="submit">Generate</button>
+      <label>Camera <select id="camera"><option value="map">Plan view</option><option value="follow">Third person</option></select></label>
+      <label>Floor <select id="level"></select></label>
+      <label class="check"><input id="jump" type="checkbox"> Allow jump routes</label>
+      <button type="button" id="export">Export plan</button>
+    </form>
+    <div class="workspace">
+      <section class="scene" aria-label="Site preview">
+        <canvas id="view" aria-label="Rendered site plan"></canvas>
+        <div id="map-labels" aria-hidden="true"></div>
+        <div class="legend"><span>● Player</span><span>◆ Objective</span><span>■ Gate</span></div>
+      </section>
+      <aside>
+        <h2 id="place">Loading site</h2>
+        <p id="status" role="status"></p>
+        <section aria-labelledby="action-title"><h3 id="action-title">Actions</h3><div id="actions"></div></section>
+        <section aria-labelledby="route-title"><h3 id="route-title">Routes</h3><div id="routes"></div></section>
+        <details open><summary>Objectives</summary><ul id="objectives"></ul></details>
+        <button type="button" id="reset">Restart route</button>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="js/page.js"></script>
+</body>
+</html>

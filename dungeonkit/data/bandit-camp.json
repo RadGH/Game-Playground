@@ -1,0 +1,62 @@
+{
+  "id": "bandit-camp",
+  "name": "Blackpine Camp",
+  "environment": "woodland",
+  "levels": [
+    { "id": "valley", "name": "Pine Valley", "y": 0 },
+    { "id": "ridge", "name": "The Ridge", "y": 8 }
+  ],
+  "areas": [
+    { "id": "trail", "name": "Woodland Trail", "level": "valley", "kind": "clearing", "at": [0, 28], "size": [14, 12] },
+    { "id": "scout", "name": "Scout Post", "level": "valley", "kind": "camp", "at": [-22, 17], "jitter": 2, "size": [15, 12] },
+    { "id": "gate", "name": "Stockade Yard", "level": "valley", "kind": "camp", "at": [0, 3], "size": [18, 15] },
+    { "id": "sluice", "name": "Sluice Works", "level": "valley", "kind": "works", "at": [24, 4], "jitter": 2, "size": [15, 14] },
+    { "id": "winch", "name": "Upper Winch", "level": "ridge", "kind": "works", "at": [24, -9], "size": [15, 13] },
+    { "id": "lookout", "name": "Captain’s Lookout", "level": "ridge", "kind": "camp", "at": [2, -24], "jitter": 2, "size": [20, 16] },
+    { "id": "escape", "name": "Ridge Escape", "level": "ridge", "kind": "clearing", "at": [-25, -25], "jitter": 2, "size": [14, 12] }
+  ],
+  "links": [
+    { "id": "scout-trail", "from": "trail", "to": "scout", "mode": "walk", "width": 4 },
+    { "id": "stockade", "from": "trail", "to": "gate", "mode": "walk", "width": 5, "requires": ["iron-key"] },
+    { "id": "creek-bridge", "from": "gate", "to": "sluice", "mode": "bridge", "width": 4 },
+    { "id": "winch-lift", "from": "sluice", "to": "winch", "mode": "lift", "seconds": 4, "width": 4, "requires": ["brake"] },
+    { "id": "ridge-path", "from": "winch", "to": "lookout", "mode": "walk", "width": 4 },
+    { "id": "rope-ferry", "from": "lookout", "to": "escape", "mode": "moving-platform", "seconds": 4, "width": 4, "requires": ["captain"] },
+    { "id": "jump-shortcut", "from": "scout", "to": "gate", "mode": "jump", "width": 3, "requires": ["iron-key"] }
+  ],
+  "branchGroups": [
+    {
+      "choices": [
+        {
+          "area": { "id": "cache", "name": "Smuggler’s Cache", "level": "valley", "kind": "camp", "at": [-22, -4], "jitter": 2, "size": [12, 10] },
+          "link": { "id": "cache-path", "from": "gate", "to": "cache", "mode": "walk", "width": 3 },
+          "objectives": [{ "id": "supplies", "area": "cache", "kind": "search", "name": "Recover the stolen supplies" }]
+        },
+        {
+          "area": { "id": "shrine", "name": "Broken Wayside Shrine", "level": "valley", "kind": "clearing", "at": [-32, 34], "jitter": 2, "size": [12, 10] },
+          "link": { "id": "shrine-path", "from": "scout", "to": "shrine", "mode": "walk", "width": 3 },
+          "objectives": [{ "id": "journal", "area": "shrine", "kind": "search", "name": "Recover the scout’s journal" }]
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    { "id": "iron-key", "area": "scout", "kind": "key", "name": "Take the stockade key" },
+    { "id": "pump", "area": "sluice", "kind": "switch", "name": "Divert the millstream" },
+    { "id": "brake", "area": "gate", "kind": "switch", "requires": ["pump"], "name": "Release the lift brake" },
+    { "id": "captain", "area": "lookout", "kind": "boss", "name": "Challenge the bandit captain", "encounter": { "enemy": "bandit-captain", "guards": ["bandit-scout", "bandit-guard"] } }
+  ],
+  "assets": [
+    { "id": "trail-pine", "kit": "treekit", "kind": "pine", "area": "trail", "offset": [-5, 0, 3], "size": 7 },
+    { "id": "scout-pine", "kit": "treekit", "kind": "pine", "area": "scout", "offset": [5, 0, 3], "size": 8 },
+    { "id": "escape-pine", "kit": "treekit", "kind": "pine", "area": "escape", "offset": [-4, 0, -3], "size": 7 },
+    { "id": "trail-rock", "kit": "biomekit", "kind": "boulder", "area": "trail", "offset": [4, 0, 3], "size": 2.5 },
+    { "id": "yard-rock", "kit": "biomekit", "kind": "boulder", "area": "gate", "offset": [-6, 0, 4], "size": 2.3 },
+    { "id": "ridge-rock", "kit": "biomekit", "kind": "boulder", "area": "lookout", "offset": [4, 0, -5], "size": 3.2 },
+    { "id": "stockade-fence", "kit": "housekit", "kind": "fence", "area": "gate", "offset": [-4, 0, -6], "size": 7 },
+    { "id": "scout-fence", "kit": "housekit", "kind": "fence", "area": "scout", "offset": [-3, 0, -4], "size": 6 }
+  ],
+  "start": "trail",
+  "exit": "escape",
+  "completion": ["captain"]
+}

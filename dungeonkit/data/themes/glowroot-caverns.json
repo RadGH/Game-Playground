@@ -1,0 +1,45 @@
+{
+  "_doc": "A natural cave system. Same brief shape as sunken-keep.json. Cave rooms are carved as irregular shapes on the 2 m grid (js/layout.js), tunnels get rough walls, and pools are open water nobody can walk into.",
+  "id": "glowroot-caverns",
+  "name": "Glowroot Caverns",
+  "theme": "cavern",
+  "environment": "cavern",
+  "summary": "Limestone caves lit by glowing fungus. Goblin diggers hold the upper galleries; a troll keeps the drowned deep.",
+  "style": { "wall": "basalt-block", "floor": "fieldstone", "trim": "granite", "column": "basalt-block", "wallTint": "#8d939b", "floorTint": "#80878c", "fog": "#081113", "fill": "#4f7d88", "cave": true },
+  "loops": 2,
+  "shortcut": true,
+  "roster": {
+    "melee": ["goblin_warrior"], "ranged": ["goblin_sneak"], "caster": ["goblin_shaman"], "brute": ["earth_elemental"],
+    "skirmisher": ["goblin_sneak"], "minion": ["cave_bat"], "leader": ["goblin_warchief"]
+  },
+  "levels": [
+    { "id": "galleries", "name": "The Upper Galleries", "monsterLevel": 4, "y": 0,
+      "rooms": [
+        { "id": "sinkhole", "purpose": "mouth", "entrance": "main" },
+        { "purpose": "cavern" },
+        { "id": "glowroot-grove", "purpose": "fungus" },
+        { "purpose": "den" }
+      ],
+      "branches": [
+        { "purpose": "mine" },
+        { "purpose": "roost" },
+        { "id": "digger-den", "purpose": "den", "after": "glowroot-grove" }
+      ]
+    },
+    { "id": "deeps", "name": "The Drowned Deep", "monsterLevel": 6, "y": -8,
+      "roster": { "melee": ["goblin_warrior"], "ranged": ["goblin_sneak"], "caster": ["goblin_shaman"], "brute": ["bridge_troll"], "skirmisher": ["cave_bat"], "minion": ["cave_bat"], "leader": ["goblin_warchief"] },
+      "rooms": [
+        { "purpose": "pool" },
+        { "id": "amethyst", "purpose": "grotto" },
+        { "id": "troll-hollow", "purpose": "cavern", "size": [44, 40], "boss": { "id": "deep_troll", "name": "Old Moss-Jaw", "level": 8 }, "gate": { "lever": "crank-cave" }, "exit": "underway" }
+      ],
+      "branches": [
+        { "id": "crank-cave", "purpose": "mine", "after": "amethyst" },
+        { "purpose": "nest" },
+        { "purpose": "grotto", "secret": true, "hoard": true }
+      ]
+    }
+  ],
+  "named": [ { "room": "digger-den", "name": "Gritch the Digger", "lead": "goblin_warchief" } ],
+  "patrols": [ { "level": "galleries", "roles": ["melee", "skirmisher"], "count": 2 }, { "level": "deeps", "roles": ["brute"], "count": 1 } ]
+}

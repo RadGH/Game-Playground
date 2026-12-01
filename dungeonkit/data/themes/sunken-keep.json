@@ -1,0 +1,59 @@
+{
+  "_doc": "Ruined keep over its own crypt. Read by js/dungeon.js buildDungeon(brief, purposes, seed). levels[].rooms = the main line in order (each hangs off the one before; the first room of a new level is reached by a long ramp). branches = side rooms (after = the room they hang off; none = a random room of that level). Room flags: gate {lever|key: room id} (shut until pulled / unlocked), secret (hidden door from the parent), boss, exit, entrance. loops = extra straight corridors the layout tries to add; shortcut = one of them is barred from the deep side.",
+  "id": "sunken-keep",
+  "name": "The Sunken Keep",
+  "theme": "keep",
+  "environment": "keep",
+  "summary": "A border keep that slid into the marsh. Bandits hold the gatehouse, the great hall is a ruin, and something old wakes in the crypts below.",
+  "style": { "wall": "ashlar-grey", "floor": "flagstones", "trim": "dressed", "column": "limestone", "wallTint": "#b3ada2", "floorTint": "#a39d92", "fog": "#0d0f13", "fill": "#6c7690" },
+  "loops": 2,
+  "shortcut": true,
+  "roster": {
+    "melee": ["road_thug", "orc_grunt"], "ranged": ["bandit_crossbow"], "caster": ["shrine_cultist"], "brute": ["hill_ogre"],
+    "skirmisher": ["cutpurse"], "minion": ["barn_rat"], "leader": ["bandit_chief"]
+  },
+  "levels": [
+    { "id": "gatehouse", "name": "The Gatehouse", "monsterLevel": 5, "y": 0,
+      "rooms": [
+        { "id": "gate-hall", "purpose": "entrance", "entrance": "main" },
+        { "purpose": "guard" },
+        { "id": "great-hall", "purpose": "hall" },
+        { "purpose": "kitchen" }
+      ],
+      "branches": [
+        { "purpose": "barracks", "after": "great-hall" },
+        { "purpose": "storeroom" },
+        { "purpose": "armory" }
+      ]
+    },
+    { "id": "cellars", "name": "The Flooded Cellars", "monsterLevel": 6, "y": -8,
+      "rooms": [
+        { "purpose": "well" },
+        { "id": "cell-block", "purpose": "prison" },
+        { "purpose": "library" }
+      ],
+      "branches": [
+        { "id": "strongroom", "purpose": "vault", "after": "cell-block", "gate": { "key": "warden-post" } },
+        { "purpose": "storeroom" },
+        { "id": "warden-post", "purpose": "guard" }
+      ]
+    },
+    { "id": "crypts", "name": "The Founders' Crypts", "monsterLevel": 7, "y": -16,
+      "roster": { "melee": ["skeleton_warrior"], "ranged": ["skeleton_archer"], "caster": ["barrow_ghoul"], "brute": ["crypt_zombie"], "minion": ["zombie"], "skirmisher": ["hollowborn"], "leader": ["wraith_knight"] },
+      "rooms": [
+        { "purpose": "crypt" },
+        { "id": "bone-chapel", "purpose": "ossuary" },
+        { "id": "founders-throne", "purpose": "boss", "boss": { "id": "drowned_lord", "name": "The Drowned Lord", "level": 9 }, "gate": { "lever": "lever-shrine" }, "exit": "postern" }
+      ],
+      "branches": [
+        { "id": "lever-shrine", "purpose": "shrine", "after": "bone-chapel" },
+        { "purpose": "crypt", "secret": true, "hoard": true }
+      ]
+    }
+  ],
+  "named": [
+    { "room": "great-hall", "name": "Mag the Hammer", "lead": "bandit_chief" },
+    { "room": "cell-block", "name": "Warden Ossel", "lead": "road_thug" }
+  ],
+  "patrols": [ { "level": "gatehouse", "roles": ["melee", "ranged"], "count": 1 }, { "level": "crypts", "roles": ["melee", "melee"], "count": 1 } ]
+}

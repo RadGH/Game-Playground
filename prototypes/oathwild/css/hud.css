@@ -160,8 +160,11 @@ body.ow-touch .hud-prompt i { width: 40px; margin: 0; }
 .hud-tb.big { grid-column: 2; grid-row: 1; align-self: center; height: 100px; gap: 4px; border-radius: 50%; border: 2px solid rgba(232, 193, 112, .7); background: radial-gradient(circle at 50% 35%, rgba(176, 74, 44, .92), rgba(110, 36, 22, .9)); box-shadow: 0 2px 10px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 220, 180, .25); font-size: 15px; color: #fff3e0; }
 .hud-tb.big svg { width: 34px; height: 34px; }
 .hud-tb:active { transform: scale(.96); filter: brightness(1.15); }
-/* phones: no rows of empty dashed slots — only the spells you have (assign more in the Spellbook) */
-body.ow-touch .hud-slot.empty { display: none; }
+/* phones: no empty dashed slots — only the spells you have (assign more in the Spellbook); an empty slot still keeps its
+   cell so no spell ever shifts when another slot empties or a shape swaps the bar (#194) */
+body.ow-touch .hud-slot.empty { visibility: hidden; pointer-events: none; }
+/* a touch screen wider than a phone (tablet): the same fixed 4 × 2 grid as a phone, never a wrapping row */
+body.ow-touch .hud-slots { display: grid; grid-template-columns: repeat(4, auto); }
 .hud-tb.on { border-color: var(--gold); color: var(--gold); }
 .hud-place { position: absolute; left: 50%; top: calc(70px + var(--safe-t)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: rgba(26, 21, 15, .85); border: 1px solid var(--gold); border-radius: 10px; font-weight: 700; }
 body.ow-touch .hud-wins, body.ow-touch .hud-cross { display: none; }
@@ -174,7 +177,9 @@ body.ow-touch .hud-wins, body.ow-touch .hud-cross { display: none; }
   .hud-party { top: calc(128px + var(--safe-t)); width: 130px; }
   .hud-slot { width: 44px; height: 44px; } .hud-slot svg, .hud-slot .ow-motif { width: 38px; height: 38px; }
   .hud-slot > .ik { width: 42px !important; height: 42px !important; }   /* lint-ok: overrides the kit's inline size; layers are % of the box */
-  .hud-slots { gap: 4px; padding: 4px; flex-wrap: wrap; max-width: 96vw; justify-content: center; }
+  /* #194 (owner: "my skills should never ever move around during combat"): a fixed 4 × 2 grid, slot 1-4 on top, 5-8
+     below, every slot keeps its cell (an empty one is an invisible placeholder) — it used to wrap 5/3 or 4/4 by width */
+  .hud-slots { display: grid; grid-template-columns: repeat(4, 44px); grid-auto-rows: 44px; gap: 4px; padding: 4px; }
   .hud-log { display: none; }
   /* phones: the tracker sits under the minimap on the right, above the look area and clear of the stick / Attack;
      the marked quest shows in full, the others as one line each */

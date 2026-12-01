@@ -1,0 +1,83 @@
+{
+  "_doc": "House Kit walls, keeps and castles (js/castle.js describeCastle; owner 2026-11-30: 'Keeps and castles and walls ... they were always a boring circle. I would rather have a dwarf-fortress type of generator'). A town wall hugs what it encloses (an irregular outline with slack, following high ground), towers at every corner and every 20-35 m, a gatehouse where each road crosses it, a wall walk with a parapet and merlons, steps up inside, wall pieces stepping down slopes. A keep stands in an inner bailey with its own curtain, gate and buildings (kit houses). Lengths in metres. Every number has a reader (housekit/tests/castle.test.mjs moves each one).",
+  "outline": {
+    "_doc": "the town wall's line: `slack` metres clear of everything it encloses, `jitter` (share of slack) pushed out at random per corner, `smooth` passes, one corner every `step` m before `simplify` (m off a straight line) merges corners (and corners closer than half the style's tower spacing); with ground, each corner may slide up to `highGround` m outward onto higher ground (`highPull` = how much a metre of height is worth)",
+    "slack": 7.5, "jitter": 0.5, "smooth": 2, "step": 6, "simplify": 2.2, "highGround": 8, "highPull": 1.2
+  },
+  "place": {
+    "_doc": "where a keep goes when no `at` is given: the highest spot on a `grid` with its bailey `clear` m from every house and road; `centrePull` = metres of height a metre nearer the town's middle is worth",
+    "grid": 4, "clear": 3, "centrePull": 0.08
+  },
+  "buildings": {
+    "_doc": "inner bailey buildings: House Kit house specs (js/layout.js houseRecord), backs to the curtain, doors to the yard",
+    "hall": { "label": "Great hall", "cells": [4, 2], "storeys": 2, "style": "stone", "roofKind": "slate", "chimney": true },
+    "chapel": { "label": "Chapel", "kind": "chapel" },
+    "barracks": { "label": "Barracks", "cells": [3, 2], "storeys": 2, "style": "stonetimber", "roofKind": "clay" },
+    "stable": { "label": "Stable", "kind": "stable" },
+    "store": { "label": "Store", "kind": "shed" },
+    "lodge": { "label": "Lodge", "cells": [3, 2], "style": "wood", "roofKind": "shingles", "type": "longhouse" }
+  },
+  "styles": {
+    "palisade": {
+      "label": "Timber palisade", "kind": "palisade",
+      "wall": {
+        "h": 4.4, "thick": 0.46, "down": 0.7, "stepLen": 3, "stepQ": 0.3, "look": "timber", "tint": "#f2dcc0", "tip": 0.7, "vary": 0.45, "sides": 6,
+        "rails": { "at": [1.0, 3.1], "h": 0.22, "d": 0.16, "tint": "#dcc4a8" },
+        "walk": { "below": 1.45, "w": 1.3, "post": 0.24, "look": "planks", "tint": "#f0dcc4" }
+      },
+      "tower": { "size": 4.2, "spacing": [28, 40], "up": 2.4, "roof": 0.8, "roofH": 2.8, "overhang": 0.5, "roofLook": "shingles", "roofTint": "#d8b48c", "look": "paint", "tint": "#c49c70", "frameTint": "#d8c0a0", "rail": 1.1, "post": 0.34, "clear": 2.3 },
+      "gate": { "width": 3.8, "height": 3.9, "depth": 3.2, "jamb": 0.5, "leafTint": "#c8a070", "deck": 0.3 },
+      "stairs": { "every": 4, "w": 1.1, "rise": 0.3, "tread": 0.38, "look": "planks", "tint": "#f0dcc4" },
+      "keep": {
+        "shape": { "square": 3, "round": 1 }, "size": 8.5, "storeys": 3, "storeyH": 3.3, "look": "paint", "tint": "#c49c70",
+        "plinth": { "h": 1.0, "out": 0.5, "down": 1.0, "look": "fieldstone", "tint": "#9e9482" },
+        "pilaster": { "w": 0.5, "out": 0.18, "look": "timber", "tint": "#dcc4a8" }, "course": 0.1,
+        "band": { "out": 0.6, "h": 0.5 }, "parapet": { "h": 1.1, "d": 0.2 },
+        "roof": { "pyramid": 3, "gable": 1 }, "roofH": 4.2, "roofLook": "shingles", "roofTint": "#d8b48c", "bartizans": 0,
+        "windows": { "slit": [0.3, 0.9], "glass": [0.8, 1.0] }, "door": { "w": 1.4, "h": 2.3 }, "stairW": 1.4
+      },
+      "bailey": { "radius": 24, "sides": [5, 6], "jitter": 0.18, "buildings": ["lodge", "stable", "store"], "well": 1 }
+    },
+    "town": {
+      "label": "Stone town wall", "kind": "stone",
+      "wall": {
+        "h": 6.4, "thick": 2.2, "down": 1.4, "stepLen": 4, "stepQ": 0.5, "look": "stone", "tint": "#efe9df", "walk": ["fieldstone", "#c0bcb2"],
+        "base": { "h": 1.1, "out": 0.3, "look": "fieldstone", "tint": "#a8a49a" },
+        "parapet": { "h": 1.0, "d": 0.6, "tint": "#e8e2d8" },
+        "merlon": { "w": 0.9, "gap": 0.75, "h": 0.85 }
+      },
+      "tower": { "round": 0.65, "r": 3.0, "spacing": [22, 32], "up": 3.0, "batter": 0.16, "batterH": 2.2, "band": { "out": 0.3, "h": 0.7 }, "roof": 0.45, "roofH": 5, "overhang": 0.45, "roofLook": "slate", "roofTint": "#6a7482", "look": "stone", "tint": "#ebe5db", "slits": 2, "sides": 14 },
+      "gate": { "width": 4.2, "height": 5.4, "depth": 7, "jamb": 1.0, "up": 1.4, "towerUp": 2.0, "leafTint": "#7a5a3a", "bars": 7, "barTint": "#2f3236", "banner": { "w": 1.5, "h": 2.6, "tint": "#2f4f8a" } },
+      "stairs": { "every": 3, "w": 1.6, "rise": 0.3, "tread": 0.34, "look": "stone", "tint": "#e2dcd2" },
+      "bailey": { "inner": "castle" }
+    },
+    "castle": {
+      "label": "Castle", "kind": "stone",
+      "wall": {
+        "h": 8.5, "thick": 3.0, "down": 1.8, "stepLen": 4, "stepQ": 0.6, "look": "stone", "tint": "#dcd8d0", "walk": ["fieldstone", "#b4b0a8"],
+        "base": { "h": 1.6, "out": 0.4, "look": "fieldstone", "tint": "#9a978f" },
+        "parapet": { "h": 1.1, "d": 0.7, "tint": "#d6d2ca" },
+        "merlon": { "w": 1.0, "gap": 0.8, "h": 1.0 }
+      },
+      "tower": { "round": 0.85, "r": 4.0, "spacing": [20, 28], "up": 3.6, "batter": 0.2, "batterH": 3.0, "band": { "out": 0.4, "h": 0.9 }, "roof": 0.35, "roofH": 6.5, "overhang": 0.5, "roofLook": "slate", "roofTint": "#5e6878", "look": "stone", "tint": "#d8d4cc", "slits": 3, "sides": 16 },
+      "gate": { "width": 4.6, "height": 6.0, "depth": 9, "jamb": 1.2, "up": 1.8, "towerUp": 2.6, "leafTint": "#6e4f32", "bars": 8, "barTint": "#2b2e32", "banner": { "w": 1.8, "h": 3.4, "tint": "#8a2a24" } },
+      "stairs": { "every": 3, "w": 1.8, "rise": 0.3, "tread": 0.34, "look": "stone", "tint": "#d0ccc4" },
+      "keep": {
+        "shape": { "square": 3, "round": 2 }, "size": 14, "storeys": 5, "storeyH": 4.2, "look": "stone", "tint": "#e0dcd4",
+        "plinth": { "h": 1.8, "out": 0.7, "down": 1.6, "look": "fieldstone", "tint": "#9a978f" },
+        "pilaster": { "w": 1.2, "out": 0.4, "look": "stone", "tint": "#cfcbc3" }, "course": 0.14,
+        "band": { "out": 0.5, "h": 1.0 }, "parapet": { "h": 1.1, "d": 0.7 }, "merlon": { "w": 1.0, "gap": 0.8, "h": 1.0 },
+        "roof": { "flat": 2, "pyramid": 2, "gable": 1 }, "roofH": 7, "roofLook": "slate", "roofTint": "#5e6878", "bartizans": 1,
+        "windows": { "slit": [0.3, 1.6], "glass": [1.0, 1.9] }, "door": { "w": 1.7, "h": 2.8 }, "stairW": 2.0
+      },
+      "bailey": { "radius": 26, "sides": [5, 7], "jitter": 0.18, "buildings": ["hall", "chapel", "barracks", "stable"], "well": 1 }
+    },
+    "ruin": {
+      "label": "Ruined castle", "base": "castle",
+      "ruin": {
+        "_doc": "chances per wall piece / tower: `gap` a breach (rubble, no collider), `broken` a jagged lower top (`drop` share of its height lost), `merlonLoss` per merlon, `towerBroken` a tower lost its top (and roof), `rubble` stones per breach, `ivy` a patch per piece, `leafLoss` the gate leaves are gone",
+        "gap": 0.16, "broken": 0.3, "drop": [0.3, 0.7], "merlonLoss": 0.4, "towerBroken": 0.5, "rubble": 5, "ivy": 0.35, "leafLoss": 0.8
+      }
+    }
+  }
+}

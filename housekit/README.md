@@ -5,8 +5,11 @@
 village, its collision boxes and its numbers. Round 3 (2026-11-29): the landmarks are the game's real town buildings
 (inn, smithy, tower, chapel, stable, water mill…), one-storey cottages / workshops / long houses, farms (fence, open
 gate, track to the road, hay store), six cultures — one per Oathwild town.
+**Walls (2026-11-30):** town walls that hug the town instead of a circle, towers at the corners, a gatehouse on every
+road, a wall walk with steps up, keeps in their own walled bailey; timber palisade, stone town wall, castle, ruin — see
+"Walls, keeps and castles" and the page's **Walls & castles** tab.
 **Play:** http://192.168.1.34:8401/housekit/ (dev) · stable: http://192.168.1.34:8400/housekit/ once published.
-**Next:** owner review of round 3 in the game (Larkford's landmarks, the farms) and on the page (Building chips, Village
+**Next:** owner review of the Walls & castles tab (styles, plan view); owner review of round 3 in the game (Larkford's landmarks, the farms) and on the page (Building chips, Village
 tab's farm); Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane).
 **Parked:** see "Parked / not done" at the bottom.
 
@@ -62,6 +65,92 @@ Your own styles or a second atlas: `createHouseKit({ styles, atlas })` with your
 Owner, 2026-11-26: *"Can the modular building system be created and synced to an experiment page so that we can review
 and extend it there? It's a good start but could use more decorations and textures."* Textures: *"Codex painted in a
 world of warcraft type of style. Big wood regions, borders, panels."*
+
+## Walls, keeps and castles (2026-11-30)
+
+Owner, 2026-11-30: *"Also missing: Keeps and castles and walls. We built this for Thousandvale (walls around villages)
+which was OK except they were always a boring circle. I would rather have a dwarf-fortress type of generator."* (His two
+pictures: an irregular curtain wall hugging the town with many round towers, inner walled compounds, gate towers with
+long roads out; a walled town in its fields.) Thousandvale's walls were a ring of stakes at one radius
+(`prototypes/thousandvale/js/client/camp.js`, `site-view.js`); nothing of the circle is kept.
+
+`js/castle.js` (pure, no three.js) + `data/castle.json` → parts on the kit's atlas (ONE material, like every house),
+colliders, gates, the wall walk, towers, stairs and footprints. How it is laid out:
+
+- **The line** hugs what it encloses: every house (with its back yard) grown by `outline.slack` (7.5 m); one corner per
+  6 m round the middle at the farthest point that way, pushed out at random (`jitter`), slid up to 8 m outward onto
+  higher ground when there is a `groundAt` (`highGround`, `highPull`), smoothed, straight runs merged (`simplify`; two
+  towers never closer than half the style's tower spacing), then pushed out again until nothing is outside.
+- **Gates:** every road that crosses the line gets a gatehouse square to the road (a street that stops short inside is
+  carried on out); it slides out along its road until nothing is under it. Stone: two flank towers (a touch taller), an
+  arched passage block with battlements, open leaves, a raised portcullis, a banner. Timber: two timber towers, a
+  fighting deck over the gap, plank leaves. The opening is walkable; the jambs and towers are solid.
+- **Towers** at every corner and every `tower.spacing` (20-40 m): stone round (batter at the foot, corbel ring,
+  battlements or a cone roof, arrow slits facing out) or square (pyramid roof); timber towers with a plank base, an
+  overhanging platform with a rail, a roof on corner posts.
+- **The wall** between two towers is one piece per stretch that **steps with the slope** (`wall.stepLen` pieces, tops
+  rounded up to `stepQ`, feet `down` into the ground): body, base course, a parapet flush with the outer face, merlons
+  (never astride a step), a walk on top (`walkTop`). Palisades: pointed stakes each on its own ground, two rails, a plank
+  walkway on posts behind. **Steps up** inside beside every gate and on every `stairs.every`-th stretch.
+- **Keep and bailey:** the keep takes the highest spot whose bailey stays `place.clear` m from every house and road (or
+  `keep.at`); the bailey is an irregular 5-7 sided curtain in the keep's style (a town wall's keep is a **castle**) with
+  its own gate toward the nearest road and a track to it. The keep: square (plinth, pilasters, string courses, corbelled
+  parapet, merlons, bartizans with cone roofs on a castle, glazed top storey, a raised door up an outside stair) or round
+  (a forebuilding with the way in); roof flat with a stair turret / pyramid / gabled (round: a cone on a drum). In the
+  yard, backs to the curtain and doors to the yard: kit houses from `castle.json buildings` (great hall, chapel,
+  barracks, stable; a palisade's lodge, stable, store) and a well — whatever fits clear of the keep, the towers, the
+  stairs and the way from the gate to the keep.
+- **Styles:** `palisade` (timber village), `town` (stone town wall; its keep is a castle), `castle` (heavy stone: higher,
+  thicker, bigger towers), `ruin` (the castle with breaches and rubble — no collider in a breach, so you can climb
+  through — broken jagged tops, lost merlons and roofs, ivy, missing gate leaves).
+
+```js
+// with the kit's streets: one call; the wall goes round the streets' houses and yards, a gate where each street leaves
+const town = hk.build({ seed: 7, culture: 'stone-town', streets: [...],
+  walls: [{ style: 'town', keep: {}, roads: [{ pts: [[-120, 0], [120, 0]], width: 4.4, draw: true }] }] }, { groundAt });
+town.walls[0];   // { gates, walkTop, towers, stairs, footprint, keep, rings, stats } (town.boxes has every collider)
+// a lone castle on a hill, or a wall round your own town (your houses' boxes / points / a polygon)
+hk.castle({ style: 'castle', seed: 3, keep: { at: [x, z] }, roads }, { groundAt });
+hk.castle({ wall: true, style: 'palisade', seed: 3, enclose: { boxes: myHouseBoxes }, roads }, { groundAt });
+// no three.js (a server): the same parts and colliders
+import { describeCastle, CASTLE } from '.../housekit/js/castle.js';
+const c = describeCastle({ style, seed, enclose, roads, keep }, CASTLE, styles, { groundAt });
+```
+
+| Field (spec) | What |
+|---|---|
+| `style` | `palisade` / `town` / `castle` / `ruin` (`castleStyles()` lists them with labels) |
+| `seed` | same seed + same input = the same walls |
+| `enclose` | `{ boxes: [kit colliders], points: [[x, z]] }` — what the wall goes round (`polygon: [[x, z]…]` also works); `build({ walls })` passes every house with its back yard |
+| `roads` | `[{ pts: [[x, z]…], width, draw }]` — every crossing gets a gatehouse; `draw: true` lays a track from the gate out along it; `build()` adds its streets |
+| `keep` | `false` / `{}` / `{ at, shape: 'square' or 'round', roof: 'flat' / 'pyramid' / 'gable', buildings: ['hall', …], toward, approach: false, scale }` |
+| `wall` | `false` = only the keep and its bailey (`castles: [...]` in `build()`, the default of `hk.castle`) |
+| `outline` | override any `castle.json outline` number for this wall |
+
+| Result | What |
+|---|---|
+| `parts` / `houses` | world-frame parts / the bailey's kit houses (`build()` draws both as part of the place, one material) |
+| `boxes` | colliders `{ kind, at, w, d, yaw, y0, y1 }`: `wall` per stepped piece, `tower` (round ones also carry `r` for a game with circle colliders), `gate` jambs, `gate leaf`, `post`, `keep`, `forebuilding`, `bailey <building>`, `well`. Gate openings, stairs and breaches are walkable |
+| `gates` | `[{ at, facing, ring, width, centre, opening }]` — `at` is 2.5 m outside, `facing` the way out (x += sin, z += cos), `opening` the passage box |
+| `walkTop` | the wall walk: one `[[x, y, z]…]` line per stretch between towers (y steps with the wall) |
+| `stairs` | `[{ pts: [foot, top], width }]` up to the walk and to the keep's door — a game makes them a ramp |
+| `towers` | `[{ at, r, round, y0, y1, ring: 'town' or 'bailey', roofed, broken }]` |
+| `footprint` | `{ line, outer, inner }` — the wall's centre line and its outside / inside edges; a town planner keeps houses in `inner` |
+| `keep` | `{ at, facing, shape, roof, top, radius, door: { at, y, facing, raised }, bailey: [[x, z]…], centre, buildings, approach }` |
+
+Every number in `castle.json` has a reader (`tests/castle.test.mjs` moves each one; pick weights are taken out).
+Tests (`node --test housekit/tests/castle.test.mjs`, 10 tests, about 40 s): the wall is a closed loop round every house —
+a flood fill from the main street can't get out with the gates shut and can with them open; no wall, tower, gate or step
+in a house; every road gets a gate and its opening is walked straight through (both jambs solid); towers on the wall
+line, the walk on a wall; every collider stands on a drawn piece and every solid piece has a collider; wall feet in the
+ground and tops above it every 0.5 m along each stretch; the keep in its bailey, its buildings not overlapping anything;
+`build({ streets, walls })` encloses a real kit street with a gate at each end; same seed = same castle; ruins have
+breaches. Pictures: `node housekit/tests/walls-shots.mjs --close` (GPU Chromium; desktop + phone, plan view, close-ups
+of a gate, the bailey gate, the keep and a tower) → `shots/walls-*.png`.
+
+Cost (walls only, a 100 × 70 m town with two roads through it, Medium; the same one draw call as the houses): stone town
+wall 11k triangles (400 m, 22 towers, 110 colliders), castle 12.7k, ruin 11.8k, palisade 42k (every stake is its own
+log); keep + bailey + its buildings add 13-15k (palisade 25k). Built in 10-70 ms.
 
 ## Town buildings and farms (round 3, 2026-11-29)
 
@@ -257,6 +346,10 @@ neighbouring pieces. Per-house colour = texture × vertex tint; the lowest 1.6 m
 - **Village** — a street built through the public entry point (`createHouseKit().build()`) from a description shown
   under it (copyable JSON): pick a culture, step the seed; houses, yards, props, lamps, the lane and a bridge over a brook.
 - **Bridge** — wooden or arched stone; length, width, hump, arches, rails / parapets on or off.
+- **Walls & castles** (2026-11-30) — a walled hamlet / village / town on a hill built through `build({ streets, walls })`:
+  pick the style (palisade, stone town wall, castle, ruin), size, seed; keep and bailey on / off; **Plan view** looks
+  straight down and draws the wall line, the bailey, towers, gates and every house box (like a fortress-sim map). The
+  tab's code is `js/page-walls.js`; `?mode=walls&wstyle=castle&wseed=5&wsize=town&wplan=1` opens a given one.
 - **Pieces** — every wall piece of every style and every decoration and prop, one by one, labelled (labels are drawn over
   the 3D view; no browser tooltips).
 - Quality Low / Medium / High, draw calls and triangles on screen and in the panel. Phone: 3D view on top, the panel below,
@@ -321,10 +414,12 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `js/housekit.js` | **the public entry point**: createHouseKit → build / house / street / bridge / names |
 | `js/layout.js` | pure: describeLayout, planStreet, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, insideBox, toWorld |
 | `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
+| `js/castle.js` | pure: **describeCastle**, describeWalls (the `build({ walls, castles })` step), outlineRing, castleStyle(s), insidePoly, offsetPoly, boxCorners, boxesOverlap — with `data/castle.json` |
 | `js/build.js` | three.js: loadHouseKit, atlasMaterial, kitPiece, the triangle sink, houseMesh |
 | `js/kenney-palette.js` | the old repainted Kenney palette + loader, kept for Oathwild's bridge posts |
-| `js/page.js`, `index.html`, `housekit.css` | the review page |
+| `js/page.js`, `index.html`, `housekit.css` | the review page (`js/page-walls.js`: the Walls & castles tab) |
 | `data/styles.json` | every knob |
+| `data/castle.json` | walls, towers, gates, keeps, baileys: every knob per style |
 | `data/atlas.json`, `textures/atlas*.webp` | written by `tools/build-atlas.py` |
 | `data/larkford.json` | Larkford's houses as the game hands them to the kit (`tools/snap-town.mjs`) |
 | `tools/` | `textures.json` + `codex-textures.mjs` (Codex), `build-atlas.py`, `snap-town.mjs` |
@@ -348,11 +443,19 @@ The new pieces use the existing atlas squares; these would lift them further (ad
 - **rope** — a coil seen from above and coiled rope along a band (rope coils use `cloth`).
 - **brick** — warm red brick courses with pale mortar and a few darker headers, for a brick-town culture.
 - **dirt lane** — packed earth with wheel ruts, pebbles and grass at the edges (lanes are cobbles or planks today).
+- **grey ashlar** — cool grey cut-stone blocks with thin dark joints and a few weathered, mossy blocks, for castles and
+  town walls (they use the warm sandstone `stone` square, lightened; a grey castle needs its own painting).
 - **painted boards** — horizontal clapboard (shiplap) with strong shadow lines under each board; the fisher cottages use
   the greyed planks (`paintwood`) and would read better as clapboard.
 
 ## Parked / not done
 
+- **Walls:** a game still has to make the wall walk and the stairs walkable (`walkTop` and `stairs` are given; the kit's
+  colliders only block). Towers and the keep are solid (no rooms inside). A round tower's collider is one box 0.8 × its
+  diameter (plus `r` for a game with circle colliders). The wall's line is star-shaped round the town's middle, so a
+  crescent or L-shaped town gets a fatter wall than it needs; a river or cliff edge does not stop a wall yet (no `skip`
+  area). Oathwild does not use the walls yet (not asked); its towns would pass their houses' boxes to
+  `hk.castle({ wall: true, enclose, roads })`.
 - `js/kenney-palette.js` is no longer used by anything that draws (bridges moved to the atlas 2026-11-28); kept because
   `town-draw.js` still re-exports it — remove both once nothing imports them.
 - The page's **Street** tab is still the round-1 hand-strung street (it shows what Oathwild's planner does); the
@@ -375,3 +478,6 @@ The new pieces use the existing atlas squares; these would lift them further (ad
   houseBoxes / oneStoreyType / planFarm / fitForm for any game.
 - 2026-11-29 — `bridgeGroundClear()` (and `describeBridge().clear`) tells a game where its ground must stay 15 cm under a
   bridge deck, so road ends graded to the deck no longer flicker through the planks (Oathwild #178).
+- 2026-11-30 — walls, keeps and castles (`js/castle.js`, `data/castle.json`): a town wall that hugs the town (not a circle),
+  towers, gatehouses on every road, wall walk, steps, slope steps; keeps in their own bailey with kit buildings; palisade /
+  stone town / castle / ruin; `build({ walls, castles })`, `hk.castle()`; the page's Walls & castles tab with a plan view.

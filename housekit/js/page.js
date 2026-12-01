@@ -8,6 +8,7 @@ import { stopPageZoom } from '../../shared/no-zoom.js';
 import { loadHouseKit } from './build.js';
 import { describeHouse, describeFence, describeProp, houseFromKnobs, familyCells, rng, propKinds } from './describe.js';
 import { createHouseKit } from './housekit.js';
+import { wallsTab } from './page-walls.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -19,7 +20,7 @@ const DECO_NAMES = {
   nets: 'Fishing net', oars: 'Oars',
 };
 const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil' };
-const MODES = ['one', 'gallery', 'street', 'village', 'bridge', 'pieces'];
+const MODES = ['one', 'gallery', 'street', 'village', 'bridge', 'walls', 'pieces'];
 const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store' };
 /** The Building chips: a plain house, the one-storey types (styles.json types — size, style and colours stay yours), the landmarks. */
 const isType = k => !!kit?.S.types?.[k];
@@ -33,6 +34,8 @@ const state = {
   bkind: Q.get('kind') === 'wood' ? 'wood' : 'stone', blen: 18, bwid: Q.get('kind') === 'wood' ? 3.2 : 4.2, bhump: Q.get('kind') === 'wood' ? 0.4 : 1, bspans: 2, brails: true,
 };
 let hk = null;                                         // the public entry point (createHouseKit) for Village + Bridge
+// the Walls & castles tab (js/page-walls.js): it gets this page's stage helpers
+const walls = wallsTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, scene: () => scene, groundMesh, frame, phoneBack, showDesc, statRows, addBuilt, syncPanel, rebuild });
 
 // ---------------------------------------------------------------- three.js stage
 const stage = $('stage');
@@ -379,6 +382,7 @@ function chips(box, items, get, set, cls = 'hk-chip') {
 }
 function syncPanel() {
   const S = kit.S;
+  walls.sync();
   for (const b of $('modes').children) b.setAttribute('aria-selected', String(b.dataset.mode === state.mode));
   for (const c of document.querySelectorAll('[data-for]')) c.hidden = !c.dataset.for.split(' ').includes(state.mode);
   const isHouse = (state.kind === 'house' || isType(state.kind)) && !state.game;
@@ -426,6 +430,7 @@ function syncPanel() {
 }
 
 function wire() {
+  walls.wire();
   for (const b of $('modes').children) b.addEventListener('click', () => { state.mode = b.dataset.mode; syncPanel(); rebuild(); });
   $('slope').addEventListener('input', () => { state.slope = +$('slope').value; $('slope-v').textContent = fmt(state.slope * 100) + '%'; rebuild(true); });
   $('seed').addEventListener('change', () => { state.seed = Math.max(0, Math.min(999999, Math.round(+$('seed').value || 0))); state.force = {}; rebuild(true); });
@@ -460,8 +465,9 @@ function rebuild(keepCam = false) {
     else if (state.mode === 'street') buildStreet();
     else if (state.mode === 'village') buildVillage();
     else if (state.mode === 'bridge') buildBridge();
+    else if (state.mode === 'walls') walls.build();
     else buildPieces();
-    const u = new URL(location.href); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
+    const u = new URL(location.href); walls.url(u); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
     if (state.mode === 'village') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
     history.replaceState(null, '', u);
   });

@@ -3,7 +3,7 @@
 // Builders: (m, rng, lod, size, opts) → info, standing on y = 0 (stems sunk a little). Albedo colours: the vertex colour
 // IS the colour (grass and reeds are pale so a biome's tone can tint them per copy). aWind.x = how far a point sways.
 import * as THREE from 'three';
-import { lathe, tube, placeRock, byLod, hash1, mat } from './hd.js';
+import { lathe, tube, placeRock, byLod, hash1, mat, xf } from './hd.js';
 import { rand, mul3, mix3, lerp, pickOf, blade, COL, FLOWER, CAPS, TAU } from './util.js';
 
 /**
@@ -62,19 +62,65 @@ export const PLANTS = {
     return {};
   },
 
-  /** A giant mushroom (fantasy): a thick pale stem with a root flare, a wide cap well above head height, a few small
-   *  ones at its foot. size = its height (5-14 m). opts.glow → glowing gills and spots. */
+  /** A giant mushroom (fantasy), round 2: a curved, bulbous stem with a skirt, a smooth many-segment cap painted rim to
+   *  crown, raised warts that sit on the cap, real gills (thin fins) under it, small ones at its foot. size = height.
+   *  opts.glow → the underside, gills and warts give off light. Smooth normals (props.json "smooth"). */
   giant_mushroom(m, rng, lod, size, opts = {}) {
     const glow = opts.glow ? pickOf(rng, [COL.glowTeal, COL.glowBlue, COL.glowViolet]) : null;
-    const capCol = opts.glow ? pickOf(rng, [[0.28, 0.22, 0.45], [0.18, 0.3, 0.42], [0.35, 0.2, 0.32]]) : pickOf(rng, [[0.7, 0.16, 0.1], [0.6, 0.4, 0.24], [0.78, 0.62, 0.45], [0.5, 0.28, 0.42]]);
+    const capCol = opts.glow ? pickOf(rng, [[0.3, 0.22, 0.5], [0.16, 0.3, 0.46], [0.4, 0.2, 0.36]]) : pickOf(rng, [[0.72, 0.15, 0.09], [0.62, 0.4, 0.22], [0.8, 0.64, 0.46], [0.52, 0.28, 0.44]]);
     const shape = pickOf(rng, ['dome', 'dome', 'flat', 'cone']);
-    const capR = size * rand(rng, 0.36, 0.48);
-    // the stem is a short cap-less mushroom profile with a flared root, so the cap reads as one piece above it
-    mushroom(m, rng, lod, [0, 0, 0], size, capR, capCol, { spots: opts.glow || rng() < 0.5, glow, tilt: [rand(rng, -0.04, 0.04), rand(rng, -0.04, 0.04)], shape, radial: byLod(lod, 24, 16, 8), ring: rng() < 0.7 });
-    lathe(m, [[0, -0.2], [size * 0.11, -0.2], [size * 0.085, size * 0.05], [size * 0.05, size * 0.14], [0, size * 0.16]], byLod(lod, 14, 10, 6), mul3(COL.stem, 0.8));
+    const capR = size * rand(rng, 0.36, 0.48), rad = byLod(lod, 32, 20, 10), seed = rng() * 100;
+    const yaw = rng() * TAU, lean = rand(rng, 0.04, 0.1), la = rng() * TAU;
+    // the stem: a curved tube, a bulb at its foot, narrowing to the neck
+    const stemTop = size * 0.66, sr = size * rand(rng, 0.065, 0.08), segs = byLod(lod, 12, 8, 5), stem = [];
+    for (let i = 0; i <= segs; i++) { const t = i / segs, bend = Math.sin(t * Math.PI * 0.9) * size * lean; stem.push([Math.cos(la) * bend, -size * 0.04 + t * (stemTop + size * 0.05), Math.sin(la) * bend]); }
+    const stemR = t => sr * (1 + 0.55 * Math.exp(-t * 9) - 0.18 * t + 0.05 * Math.sin(t * 9));
+    tube(m, stem, stemR, byLod(lod, 18, 12, 7), (i, k) => mul3(COL.stem, 0.72 + 0.28 * (i / segs) + 0.05 * hash1(k * 1.7 + seed)), { caps: true, capColor: COL.stem });
+    const top = stem[segs], tilt = [Math.sin(la) * lean * 1.6, -Math.cos(la) * lean * 1.6];
+    // the skirt round the stem
+    const y0 = stemTop * 0.82, ring = stem[Math.round(segs * 0.82)];
+    lathe(m, [[sr * 0.92, 0], [sr * 1.75, -size * 0.05], [sr * 1.7, -size * 0.065], [sr * 0.9, -size * 0.025]], rad, (j) => mul3(COL.stem, j === 1 ? 0.78 : 0.95), { at: [ring[0], y0, ring[2]] });
+    // the cap: underside (gill plate) from the neck to the rim, then the dome
+    const rimY = shape === 'flat' ? size * 0.12 : shape === 'cone' ? -size * 0.04 : size * 0.02, crown = shape === 'flat' ? size * 0.2 : shape === 'cone' ? size * 0.5 : size * 0.3;
+    const rings = byLod(lod, 12, 8, 5), prof = [[0, -size * 0.01], [sr * 0.9, -size * 0.01], [capR * 0.94, rimY - size * 0.015], [capR, rimY + size * 0.02]];
+    for (let i = 1; i <= rings; i++) {
+      const t = i / rings, a2 = t * Math.PI / 2;
+      const r = shape === 'cone' ? capR * Math.pow(1 - t, 1.1) : shape === 'flat' ? capR * Math.pow(Math.cos(a2), 0.45) : capR * Math.pow(Math.cos(a2), 0.8);
+      const y = shape === 'cone' ? lerp(rimY + size * 0.02, crown, t) : lerp(rimY + size * 0.02, crown, shape === 'flat' ? Math.sin(a2) ** 2 : Math.sin(a2));
+      prof.push([i === rings ? 0 : r, y]);
+    }
+    const under = glow ? mul3(glow, 0.85) : COL.gill;
+    lathe(m, prof, rad, (j, k) => {
+      if (j <= 1) return under;
+      const t = (j - 2) / (prof.length - 3);
+      const streak = 0.06 * Math.sin(k * 2.1 + seed) + 0.04 * hash1(k * 3.3 + seed);
+      return mul3(capCol, (j === 2 ? 0.55 : 0.7 + 0.45 * t) + streak);
+    }, { at: top, rot: [tilt[0], yaw, tilt[1]] });
+    const M0 = mat({ at: top, rot: [tilt[0], yaw, tilt[1]] });
+    // gills: thin fins from the neck out to the rim, under the cap
+    const fins = byLod(lod, 44, 22, 0), gill = glow || [0.78, 0.68, 0.56];
+    for (let i = 0; i < fins; i++) {
+      const a2 = (i / fins) * TAU, c = Math.cos(a2), sn = Math.sin(a2), r0 = sr * 1.05, r1 = capR * 0.92, d = size * 0.035;
+      const P = (r, y) => xf(M0, [c * r, y, sn * r]);
+      // each fin hangs deepest near the stem and meets the cap's underside at the rim (no teeth below the rim)
+      const A = P(r0, -size * 0.012), B = P(r1, lerp(-size * 0.012, rimY - size * 0.015, 0.97)), D = P(r0 * 1.6, -size * 0.012 - d);
+      m.tri(A, B, D, gill); m.tri(A, D, B, gill);
+    }
+    // warts sitting on the cap, turned to face out of it
+    const warts = opts.glow || rng() < 0.6, up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), q = new THREE.Quaternion(), fleck = glow || [0.97, 0.94, 0.86];
+    const capPts = prof.slice(3);
+    for (let i = 0; i < 26; i++) {
+      const u = rand(rng, 0.08, 0.8) * (capPts.length - 1), j = Math.floor(u), fr = u - j, A = capPts[j], B = capPts[j + 1];
+      const r = lerp(A[0], B[0], fr), y = lerp(A[1], B[1], fr), a2 = rng() * TAU, dr = B[0] - A[0], dy = B[1] - A[1];
+      n.set(dy * Math.cos(a2), -dr, dy * Math.sin(a2)).normalize();
+      const rs = capR * rand(rng, 0.05, 0.11);
+      if (!warts || n.y < -0.2 || lod === 2 || (lod === 1 && i % 2)) continue;   // same draws at every level
+      const M = M0.clone().multiply(new THREE.Matrix4().makeRotationFromQuaternion(q.setFromUnitVectors(up, n)).setPosition(r * Math.cos(a2), y, r * Math.sin(a2)));
+      lathe(m, [[0, -rs * 0.2], [rs, -rs * 0.12], [rs * 0.75, rs * 0.16], [0, rs * 0.24]], 8, fleck, { matrix: M });
+    }
     for (let i = 0; i < 3; i++) {   // small ones at its foot, at every level (part of what you bump into)
-      const a = rng() * TAU, d = size * rand(rng, 0.11, 0.15), h = size * rand(rng, 0.05, 0.09);
-      mushroom(m, rng, lod, [Math.cos(a) * d, 0, Math.sin(a) * d], h, h * 0.6, capCol, { glow, spots: !!glow, tilt: [Math.sin(a) * 0.3, -Math.cos(a) * 0.3] });
+      const a2 = rng() * TAU, d = size * rand(rng, 0.11, 0.15), h = size * rand(rng, 0.05, 0.09);
+      mushroom(m, rng, lod, [Math.cos(a2) * d, 0, Math.sin(a2) * d], h, h * 0.6, capCol, { glow, spots: !!glow, tilt: [Math.sin(a2) * 0.3, -Math.cos(a2) * 0.3] });
     }
     return { emissive: !!glow };
   },
@@ -156,11 +202,11 @@ export const PLANTS = {
 
   /** A tall desert cactus with ribs, pale spines and arms that turn up. size = its height (2.5-6 m). */
   cactus_tall(m, rng, lod, size) {
-    const r = size * rand(rng, 0.07, 0.09), ribs = byLod(lod, 12, 10, 8), rad = ribs * 2;
+    const r = size * rand(rng, 0.07, 0.09), ribs = byLod(lod, 14, 12, 8), rad = ribs * 2;
     const prof = [[0, -0.2], [r * 1.02, -0.2]];
     for (let i = 1; i <= 10; i++) prof.push([r * (1 - 0.03 * Math.sin(i * 1.7)), size * 0.88 * i / 10]);
     prof.push([r * 0.82, size * 0.96], [r * 0.4, size], [0, size + 0.01]);
-    const colOf = (j, k) => (k % 2 ? COL.cactus : (hash1(j * 5.3 + k * 1.7) > 0.86 && lod < 2 ? COL.spine : COL.cactusRib));
+    const colOf = (j, k) => mul3(k % 2 ? COL.cactus : (hash1(j * 5.3 + k * 1.7) > 0.88 && lod < 2 ? COL.spine : COL.cactusRib), 0.78 + 0.3 * Math.min(1, j / prof.length));
     lathe(m, prof, rad, colOf, { jitter: (j, k) => [k % 2 ? -prof[j][0] * 0.1 : 0, 0] });
     const arms = 1 + Math.floor(rng() * 3);
     for (let i = 0; i < arms; i++) {
@@ -168,7 +214,7 @@ export const PLANTS = {
       const c = Math.cos(a), s = Math.sin(a);
       const pts = [[c * r * 0.3, ya, s * r * 0.3], [c * out * 0.7, ya + ra * 0.2, s * out * 0.7], [c * out, ya + ra * 1.4, s * out], [c * out, ya + up * 0.6, s * out], [c * out, ya + up, s * out]];
       const pts2 = []; for (let t = 0; t <= 1.0001; t += 0.125) { const u = t * (pts.length - 1), i0 = Math.min(pts.length - 2, Math.floor(u)), f = u - i0; pts2.push([lerp(pts[i0][0], pts[i0 + 1][0], f), lerp(pts[i0][1], pts[i0 + 1][1], f), lerp(pts[i0][2], pts[i0 + 1][2], f)]); }
-      tube(m, pts2, () => ra, byLod(lod, 12, 8, 6), (seg, k) => (k % 2 ? COL.cactus : COL.cactusRib), { caps: true, capColor: mul3(COL.cactusRib, 1.1) });
+      tube(m, pts2, () => ra, byLod(lod, 16, 10, 6), (seg, k) => (k % 2 ? COL.cactus : COL.cactusRib), { caps: true, capColor: mul3(COL.cactusRib, 1.1) });
     }
     return {};
   },

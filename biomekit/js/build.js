@@ -3,18 +3,20 @@
 // props and plants carry their colours in the model with the same picture laid over them as grain, the ground blends
 // eight painted surfaces. Trees, bushes, deadwood and leaf piles are drawn by the Tree Kit (makeForest, makeLeafPiles).
 //
-//   kitMaterials({ wind })                  the six shared materials (rock, glowrock, ice, prop, glow, plant)
+//   kitMaterials({ wind })                  the seven shared materials (rock, glowrock, ice, prop, glow, plant, soft)
 //   makeProp(kind, { look, size, quality, wind }) → THREE.Mesh of one prop, standing on its origin
 //   buildProps(items, { quality, wind, biomeOf }) → { group, stats, dispose() }   instanced: one draw per kind × look
 //   makeGround({ size, center, groundAt, biomeAt | biome, res, blend }) → THREE.Mesh, the painted, blended ground
 //   buildBiome(plan, { quality, wind, groundAt, ground, biomeAt }) → THREE.Group  (userData: { stats, dispose() })
 import * as THREE from 'three';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
+import { createGrass } from '../../highdef-3d/js/grass.js';
+import { SHARED as HD_SHARED } from '../../highdef-3d/js/materials.js';
 import { makeForest, makeLeafPiles, WIND_GLSL } from '../../treekit/js/kit.js';
 import { propGeometry } from './props/index.js';
 import { PROPS, BIOMES } from './data.js';
 import { BIOMES as TK_BIOMES } from '../../treekit/js/species.js';
-import { SURFACES, groundBlend } from './plan.js';
+import { SURFACES, groundBlend, grassAt } from './plan.js';
 
 export const QUALITY_LOD = { high: 0, medium: 1, low: 2 };
 const lodOf = q => QUALITY_LOD[q] ?? (typeof q === 'number' ? q : 1);
@@ -134,6 +136,7 @@ export function kitMaterials({ wind = null } = {}) {
     prop: make('prop', { grain: 0.35 }),
     glow: make('glow', { grain: 0.3, glow: 1.5 }),
     plant: make('plant', { grain: 0.15, glow: 1.4, sway: true, rough: 0.85 }),
+    soft: make('soft', { tex: T.snow, mean: T.snowMean, scale: 0.6, grain: 0.35, glow: 1.6, rough: 0.7 }),
   };
   MATS_WIND = wind;
   return MATS;
@@ -263,6 +266,48 @@ export function makeGround({ size = 140, center = [0, 0], groundAt = () => 0, bi
   return mesh;
 }
 
+// ------------------------------------------------------------------ the grass field (round 2: "make ground cover dense")
+/** Grass by quality: how far round the camera it grows and how thick (highdef-3d's numbers; Low = phones). */
+export const GRASS_QUALITY = { high: { grass: true, grassDistance: 70, grassDensity: 1 }, medium: { grass: true, grassDistance: 50, grassDensity: 0.7 }, low: { grass: true, grassDistance: 30, grassDensity: 0.35 } };
+/**
+ * A dense field of grass blades — highdef-3d's grass (one instanced mesh, blades nailed to the ground, thick near the
+ * camera and thinning with distance, all placed on the graphics card), grown over this kit's ground: a mask says how
+ * much grows where (each biome's `grass`, blended across borders; nothing where `avoid` says — a road, a square).
+ * → { mesh, count, update(centre), dispose() }; call grass.update(cameraTarget) as the view moves and tickGrass(wind, t)
+ * every frame.
+ */
+export function makeGrass({ size = 180, center = [0, 0], groundAt = () => 0, biome = null, biomeAt = null, avoid = null, quality = 'medium', res = 1 } = {}) {
+  const at = biomeAt || (() => biome);
+  const dim = Math.max(32, Math.min(512, Math.round(size / res))), heights = new Float32Array(dim * dim), mask = new Uint8Array(256 * 256 * 4);
+  const [cx, cz] = center, half = size / 2;
+  // highdef-3d's grass reads a world centred on 0, so the field is laid out round `center` and its group moved there
+  for (let j = 0; j < dim; j++) for (let i = 0; i < dim; i++) heights[j * dim + i] = groundAt(cx - half + i * size / (dim - 1), cz - half + j * size / (dim - 1));
+  let tall = 0, n = 0;
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    const x = cx - half + i * size / 255, z = cz - half + j * size / 255, g = grassAt(at, x, z, 6), k = (j * 256 + i) * 4;
+    const e = 0.6, slope = Math.min(1, Math.hypot(groundAt(x + e, z) - groundAt(x - e, z), groundAt(x, z + e) - groundAt(x, z - e)) / (2 * e));
+    const dens = avoid && avoid(x, z) ? 0 : g.density * Math.max(0, 1 - Math.max(0, slope - 0.45) * 2.5);
+    mask[k] = Math.round(dens * 255); mask[k + 1] = Math.round((1 - g.dry * 0.5) * 255); mask[k + 2] = Math.round((1 - g.dry) * 255); mask[k + 3] = Math.round(slope * 255);
+    if (dens > 0.05) { tall += g.height; n++; }
+  }
+  if (!n) return { mesh: null, count: 0, update() {}, dispose() {} };   // nothing grows here (ice, ash, sand): no field at all
+  const tex = new THREE.DataTexture(mask, 256, 256, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  const world = { size, dim, heights, heightAt: (x, z) => groundAt(x + cx, z + cz) };
+  const q = GRASS_QUALITY[quality] || GRASS_QUALITY.medium;
+  const g = createGrass(world, q, { mask: tex, fog: false, dryMax: 0.95 });
+  if (!g.mesh) return { mesh: null, count: 0, update() {}, dispose() {} };
+  g.uniforms.uBlade.value.set(0.03, n ? tall / n : 0.45);
+  g.uniforms.uTipColor.value.set('#a6c865'); g.uniforms.uBaseColor.value.set('#66843f'); g.uniforms.uDryColor.value.set('#d4bb76');
+  const group = new THREE.Group(); group.name = 'grass field'; group.position.set(cx, 0, cz); group.add(g.mesh);
+  return { mesh: group, count: g.count, update(c) { g.update({ x: c.x - cx, z: c.z - cz }); }, dispose() { g.dispose(); group.removeFromParent(); } };
+}
+/** Drive the grass with the Tree Kit's ONE wind (direction and strength) and the frame clock. */
+export function tickGrass(wind, t) {
+  HD_SHARED.uTime.value = t;
+  if (wind?.state) { HD_SHARED.uWindDir.value.set(wind.state.dirX, 0, wind.state.dirZ); HD_SHARED.uWindStrength.value = 0.35 + wind.state.strength * 1.6; }
+}
+
 // ------------------------------------------------------------------ a whole biome (or region)
 /** The season a biome is drawn in: its own planting's (our mix) or its Tree Kit biome's. */
 function seasonOfBiome(id) { const B = BIOMES.biomes[id]; if (!B) return null; return typeof B.trees === 'object' ? B.trees.season : TK_BIOMES.biomes[B.trees]?.season; }
@@ -270,7 +315,7 @@ function seasonOfBiome(id) { const B = BIOMES.biomes[id]; if (!B) return null; r
  * Draw a plan (planBiome or planRegion): trees and deadwood through the Tree Kit, leaf piles, rocks, props and,
  * unless ground: false, the painted ground. → THREE.Group, userData = { stats, dispose() }.
  */
-export async function buildBiome(plan, { quality = 'medium', wind = null, groundAt = () => 0, ground = true, biomeAt = null, groundSize = null, res = null } = {}) {
+export async function buildBiome(plan, { quality = 'medium', wind = null, groundAt = () => 0, ground = true, grass = ground, biomeAt = null, avoid = null, groundSize = null, res = null } = {}) {
   const group = new THREE.Group(); group.name = 'biome ' + (plan.id || 'region');
   const lod = lodOf(quality), parts = [];
   // one forest draw per season: a region keeps each biome's own season (a fey glade in spring beside an autumn wood)
@@ -288,8 +333,16 @@ export async function buildBiome(plan, { quality = 'medium', wind = null, ground
     gmesh = makeGround({ size, center, groundAt, biome: plan.id, biomeAt, res: res || [1.2, 1.6, 2.4][lod] });
     group.add(gmesh);
   }
+  let field = null;
+  if (grass) {
+    const size = Math.min(420, groundSize || (plan.bounds ? Math.max(plan.bounds[2] - plan.bounds[0], plan.bounds[3] - plan.bounds[1]) : plan.size) + 40);
+    const center = plan.bounds ? [(plan.bounds[0] + plan.bounds[2]) / 2, (plan.bounds[1] + plan.bounds[3]) / 2] : plan.center || [0, 0];
+    field = makeGrass({ size, center, groundAt, biome: plan.id, biomeAt, avoid, quality: ['high', 'medium', 'low'][lod] });
+    if (field.mesh) group.add(field.mesh);
+  }
   const stats = { trees: plan.trees.length, shrubs: plan.shrubs.length, deadwood: plan.deadwood.length, rocks: plan.rocks.length, props: plan.props.length,
     meshes: parts.reduce((s, p) => s + (p.stats?.meshes || 0), 0) + (gmesh ? 1 : 0), triangles: Math.round(parts.reduce((s, p) => s + (p.stats?.triangles || 0), 0)) };
-  group.userData = { stats, dispose() { for (const p of parts) p.dispose(); if (gmesh) { gmesh.geometry.dispose(); gmesh.removeFromParent(); } group.removeFromParent(); } };
+  if (field) stats.grassBlades = field.count || 0;
+  group.userData = { stats, grass: field, dispose() { for (const p of parts) p.dispose(); field?.dispose(); if (gmesh) { gmesh.geometry.dispose(); gmesh.removeFromParent(); } group.removeFromParent(); } };
   return group;
 }

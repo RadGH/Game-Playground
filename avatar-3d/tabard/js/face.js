@@ -466,6 +466,7 @@ export async function createFace(ctx) {
     marks(L.extras?.id, L);
     faceTex.needsUpdate = true;
     applyLids(0);
+    basePx = null; baseKey = '';      // 4 MB per character: rebuilt from the shared clean picture on the next set (memory, 2026-11-30)
   }
   function applyLids(close) {
     for (const e of eyes) {

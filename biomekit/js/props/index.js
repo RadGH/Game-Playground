@@ -7,11 +7,12 @@
 //   lookSeed(kind, look)                      the seed a look is built from (same look = same model at every level)
 import { MeshBuilder, buildRock, buildProp, buildGroundDetail, makeRng } from './hd.js';
 import { ROCKS } from './rocks.js';
+import { CHUNKY } from './chunky.js';
 import { PLANTS } from './plants.js';
 import { REMAINS } from './remains.js';
 import { PROPS } from '../data.js';
 
-export const BUILDERS = { ...ROCKS, ...PLANTS, ...REMAINS };
+export const BUILDERS = { ...ROCKS, ...CHUNKY, ...PLANTS, ...REMAINS };
 export const lookSeed = (kind, look) => `biomekit:${kind}#${look}`;
 const cache = new Map();
 
@@ -31,7 +32,7 @@ export function propGeometry(kind, { look = 0, lod = 0, fresh = false } = {}) {
     if (!fn) throw new Error(`biomekit: prop "${kind}" has no builder`);
     const m = new MeshBuilder();
     const info = fn(m, rng, lod, P.ref, P.opts || {}) || {};
-    geometry = m.build(); emissive = !!info.emissive;
+    geometry = m.build({ smooth: !!P.smooth }); emissive = !!info.emissive;
   }
   geometry.computeBoundingBox(); geometry.computeBoundingSphere();
   geometry.userData.kind = kind;

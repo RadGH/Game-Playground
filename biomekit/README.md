@@ -1,8 +1,10 @@
 # Biome Kit — biomes as data: trees, ground, rocks and props
 
-**Status:** prototype, round 1 (2026-11-30): 46 biomes (18 from the Tree Kit — its elder grove is fantasy — 14 merged
+**Status:** prototype, round 2 (2026-11-30): 46 biomes (18 from the Tree Kit — its elder grove is fantasy — 14 merged
 from our other generators, 14 new fantasy), 62 prop kinds (28 rocks, 13 plants and fungi, 13 ruins and remains, 8
-ground patches), a pure planner, a drawing half, and the region door for the world generator. No game uses it yet.
+ground patches), a pure planner, a drawing half, and the region door for the world generator. Round 2 (lead's quality
+list): a dense grass field per biome, chiselled chunky rocks, smooth painted mushrooms with gills, crystals with a
+glow gradient, a gallery in a real grid with one label at a time. No game uses it yet.
 **Play:** http://localhost:8401/biomekit/ (dev; on a phone http://192.168.1.111:8401/biomekit/) — views Biomes ·
 Rocks & props · Region.
 **Next:** the owner looks at the three views and says which biomes and props look right; then the World Forge / World
@@ -59,11 +61,13 @@ scene.add(group);
 | `makeProp(kind, { look, size, quality, tone, snow, moss })` | one prop as a mesh standing on its origin |
 | `buildProps(items, { quality, wind })` | the props alone, instanced: one draw per kind × look |
 | `makeGround({ size, center, groundAt, biome \| biomeAt })` | the painted, blended ground alone |
+| `makeGrass({ size, center, groundAt, biome \| biomeAt, avoid, quality })` | (round 2) a dense grass field — highdef-3d's grass (one instanced mesh, blades nailed to the ground, thick round the camera, thinner further out; High 70 m, Medium 50 m, Low 30 m and a third of the blades) grown from each biome's `grass` (density, how dry, blade height), blended at borders, none where `avoid` says. `buildBiome` adds it with the ground (`grass: false` to leave it out). Every frame: `grass.update(camera.position)` (`group.userData.grass`) and `tickGrass(wind, seconds)` — it leans in the Tree Kit's ONE wind |
+| `grassOf(id)` / `grassAt(biomeAt, x, z, blend)` | (round 2, pure) the grass numbers for a game's own grass shader |
 | `propGeometry(kind, { look, lod })` / `measureModel(geometry, ref)` | the lower level (the measure tool and the tests) |
 
 **Quality:** `high` / `medium` / `low` pick the detail level of every model (same seed, same outline, fewer faces).
 Low also halves the small things nothing collides with (grass, flowers, pebbles, ground patches) — never a solid one
-(lessons rule 22b). **Materials:** six shared ones (rock, glowing rock, ice, prop, glowing prop, plant). A rock's colour
+(lessons rule 22b). **Materials:** seven shared ones (rock, glowing rock, ice, prop, glowing prop, plant, soft). A rock's colour
 is its `tone` × the painted rock picture × the shading baked in the model; snow and moss settle on the tops of rocks per
 biome (`ground.snow`, `ground.moss`) in the shader — no extra models.
 
@@ -187,8 +191,36 @@ A new kind: a builder in `js/props/rocks.js` / `plants.js` / `remains.js` (or a 
 | `tests/plan.test.mjs`, `tests/props.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
 | `tests/shots.mjs` | screenshots desktop + phone → `shots/` (not committed); `--jobs "name~query;…"` for any view |
 
+## Round 2 (2026-11-30, the lead's quality list)
+
+1. **Dense ground cover:** every biome has a `grass` row (density, dry, blade height); `makeGrass` grows highdef-3d's grass
+   field from it (highdef-3d's `createGrass` gained three optional settings — a ready mask, scene fog, how dry blades may
+   turn — its own world is unchanged). Flower patches come in drifts of 5-12; open biomes got many more pebbles and
+   stones; a `landmark: true` entry (bone fields' ribcages and skulls, ruin desert's columns and walls, haunted marsh's
+   graves, badlands' rock pillars and arch) plants its groups near the middle of the square, where you meet them.
+   Biomes where nothing grows (ice, ash, sand) get no field at all. Hilly biomes' ground view looks over the next rise.
+2. **Rounded living things:** a kind can ask for smooth shading (`smooth` in props.json) and a seventh material, `soft`
+   (a soft painted grain instead of rock cracks; glowing parts light up). Giant mushrooms rebuilt: a curved, bulbous stem
+   with a skirt, a 32-segment cap shaded dark rim → light crown with streaks, raised warts sitting on the cap, 44 gill
+   fins under it (glowing ones: the underside, gills and warts glow). Cacti: smooth, more ribs, darker at the foot.
+   Crystals (cluster and great crystal): a chunky base and six-sided crystals cloudy at the root, clear in the body, bright
+   (glowing) at the tip, alternate faces a shade apart. Stone log: twice the segments, grooves of old bark round it.
+3. **Gallery:** kinds sorted into size bands (small in front, big behind), each band a grid of equal cells; one label at a
+   time (under the mouse, tapped, or picked); the side list is buttons that frame the camera on that kind; the camera
+   frames the whole group on open. `?focus=<kind>` opens on one.
+4. **Chunky rocks** (`js/props/chunky.js`): highdef-3d's rock core, then chiselled by 8-12 big planes (broad flat faces,
+   hard edges) and low ledges; each facet its own shade, painted light (lit tops, dark overhangs), a darker foot, crack
+   lines, moss by the face's normal, lichen in patches. Used for stone, boulder, mossy / split boulder, slab, standing
+   stone, rock cluster, outcrop (tilted chiselled beds), arch (two legs and a span of chiselled blocks), shore rock,
+   sandstone, and the crystals' bases. highdef-3d's pebbles, shards, cairns, ore rocks are still its own.
+
+Before / after pictures of each fix: `shots/before-r2/` (round 1) and `shots/` (now) — not committed.
+
 ## Parked / not done
 
+- **Grass blades on dry, almost bare ground** read as thin dark sticks (badlands, desert); those biomes now grow very
+  little grass. A per-biome blade colour in highdef-3d's grass (it has one tip / base colour per field) would fix it.
+- **The gallery overview is small on a phone** (all 28 rocks in one view); pick one in the list to see it close.
 - **Fallen trees and logs have no collider yet**: the Tree Kit picks the direction a fallen trunk lies in inside its
   builder, so the planner only keeps rocks off it (a keep-out circle). Suggestion for the Tree Kit: return that direction
   (or the trunk's two ends) from its plan so a chain of circles can follow it.
@@ -196,8 +228,6 @@ A new kind: a builder in `js/props/rocks.js` / `plants.js` / `remains.js` (or a 
   removed right after the one call). Cleaner: the Tree Kit's `planBiome` could accept a mix object (a Tree Kit change).
 - **Floating sky islands** (the sky meadow is on the ground for now), **water** (lakes, rivers, tide pools as real water)
   and **weather per biome** (rain, ash fall, snow fall) — the next round.
-- **A dense grass field**: grass is tufts (up to ~700 a hectare); a meadow would look fuller with highdef-3d's grass field
-  under the tufts.
 - **Fantasy leaf colours** (blighted purple leaves, frost-blue needles): the Tree Kit's `makeForest(species)` override
   could do it; not wired.
 - **Big-world streaming**: blocks per tile (like `makeForest`'s `cell`) and draw distances — with the world generator round.

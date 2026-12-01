@@ -13,6 +13,7 @@
 //   planRegion({ biomeAt, bounds, seed, groundAt, avoid, density, blend }) → one plan for a map of many biomes
 //   groundBlend(biomeAt, x, z, blend) → { color: [r, g, b] 0..1, weights: [one per surface] } (soft borders)
 //   fromAlias(source, name)           → a biome id for another generator's biome name (World Forge, World Build…)
+//   grassOf(id) / grassAt(biomeAt, x, z, blend) → the grass field there: { density, dry, height }
 //
 // A placed rock or prop: { kind, x, y, z, rot, size, scale, look, normal: [nx, ny, nz], tone, b (biome id), solid }.
 //   y is where its base sits: the lowest ground under its footprint (upright things), or a plane laid on the slope
@@ -40,6 +41,14 @@ export function getBiome(id) {
   const b = BIOMES.biomes[id];
   if (!b) throw new Error(`biomekit: no biome "${id}" (biomeList() lists them)`);
   return { id, ...b };
+}
+/** A biome's grass field: { density 0..1, dry 0..1, height m } (data/biomes.json `grass`). */
+export const grassOf = id => BIOMES.biomes[id]?.grass || { density: 0, dry: 0, height: 0.4 };
+/** The grass at a spot, averaged across a border (`blend` metres) — for a game's own grass shader. */
+export function grassAt(biomeAt, x, z, blend = 8) {
+  let d = 0, dry = 0, h = 0, n = 0;
+  for (const [dx, dz] of [[0, 0], [blend, 0], [-blend, 0], [0, blend], [0, -blend]]) { const g = grassOf(biomeAt(x + dx, z + dz)); d += g.density; dry += g.dry; h += g.height; n++; }
+  return { density: d / n, dry: dry / n, height: h / n };
 }
 export const propKinds = () => Object.entries(PROPS.kinds).map(([id, p]) => ({ id, label: p.label, group: p.group, solid: !!p.solid, fantasy: !!p.fantasy, material: p.material }));
 export function fromAlias(source, name) {
@@ -148,7 +157,8 @@ export function planBiome(id, { size = 120, seed = 1, groundAt = flat0, avoid = 
       const [c0, c1] = e.cluster || [1, 1], spread = e.spread ?? 2;
       let made = 0, guard = 0;
       while (made < Math.max(1, n) && guard++ < n * 3 + 6) {
-        const gx = cx + (r() - 0.5) * size, gz = cz + (r() - 0.5) * size, k = Math.max(1, Math.round(rand(r, c0, c1 + 0.999) - 0.5));
+        // a landmark's groups (great skulls, ruins, graves) stand near the middle, where you will come across them
+        const span = e.landmark ? size * 0.32 : size, gx = cx + (r() - 0.5) * span, gz = cz + (r() - 0.5) * span, k = Math.max(1, Math.round(rand(r, c0, c1 + 0.999) - 0.5));
         for (let i = 0; i < k && made < Math.max(1, n); i++) {
           made++;
           const a = r() * TAU, d = i === 0 ? 0 : Math.sqrt(r()) * spread, x = gx + Math.cos(a) * d, z = gz + Math.sin(a) * d;

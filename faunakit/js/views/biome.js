@@ -42,6 +42,11 @@ export async function mount(ctx) {
     if (my !== token) { group.userData.dispose?.(); return; }
     land = group; scene.add(group);
     fauna = planFauna(plan, { seed: st.seed, time: st.time, groundAt, density: 1.6 });
+    // for the review: if the dice placed none of the large animals we have models for, place one group of the most common
+    if (!fauna.spawns.some(s => MODEL_FOR[s.kind])) {
+      const f = faunaFor(st.biome, { time: st.time }).find(x => MODEL_FOR[x.id]);
+      if (f) { const t = plan.trees[0], x = t ? t.x + 9 : 10, z = t ? t.z + 6 : 10; fauna.spawns.push({ kind: f.id, label: f.label, drawn: 'model', count: Math.min(3, f.group[1]), x, y: groundAt(x, z), z, radius: 8, seed: 7 }); }
+    }
     const pondY = groundAt(0, 0);
     for (const s of fauna.spawns) {
       if (s.drawn === 'bird') {
@@ -64,7 +69,7 @@ export async function mount(ctx) {
         }
       }
     }
-    focus(beasts[0] ? beasts[0].kind : (fauna.spawns.find(x => x.drawn === 'critter' && !/fly|moth|midge|ray/.test(x.kind)) || fauna.spawns[0])?.kind);
+    focus(beasts[0] ? beasts[0].kind : (fauna.spawns.find(x => ['duck', 'goose', 'hen', 'heron'].includes(x.kind)) || fauna.spawns.find(x => x.drawn === 'critter' && !/fly|moth|midge|ray|beetle/.test(x.kind)) || fauna.spawns[0])?.kind);
     frameSun(new THREE.Vector3(0, 0, 0), 60);
     // the list of who lives here
     here.querySelector('.fk-list')?.remove();
@@ -78,8 +83,16 @@ export async function mount(ctx) {
   function focus(kind) {
     const b = beasts.find(x => x.kind === kind), s = fauna?.spawns.find(x => x.kind === kind);
     const p = b ? [b.group.position.x, b.group.position.y, b.group.position.z] : s ? [s.x, s.y + (s.drawn === 'bird' ? 2 : 0), s.z] : [0, groundAt(0, 0), 0];
-    const far = b ? 9 : s?.drawn === 'bird' ? 14 : 4.5;
-    camera.position.set(p[0] + far * 0.7, p[1] + far * 0.45, p[2] + far * 0.9); controls.target.set(p[0], p[1] + (b ? 0.8 : 0.2), p[2]); controls.update();
+    const far = b ? 10 : s?.drawn === 'bird' ? 16 : 7;
+    // pick the side with the clearest view: away from tree trunks along the line of sight
+    let best = null;
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2, cx = p[0] + Math.cos(a) * far, cz = p[2] + Math.sin(a) * far;
+      let clear = Infinity;
+      for (const t of plan.trees) for (const f of [0.25, 0.5, 0.75, 1]) clear = Math.min(clear, Math.hypot(t.x - (p[0] + (cx - p[0]) * f), t.z - (p[2] + (cz - p[2]) * f)) - (1 + t.h * 0.08));
+      if (!best || clear > best.clear) best = { clear, cx, cz };
+    }
+    camera.position.set(best.cx, p[1] + far * 0.62, best.cz); controls.target.set(p[0], p[1] + (b ? 0.8 : 0.2), p[2]); controls.update();
   }
 
   function wander(a, dt) {

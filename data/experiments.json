@@ -222,6 +222,26 @@
    "statusNote": "maintained kit"
   },
   {
+   "id": "faunakit",
+   "group": "world",
+   "title": "Fauna Kit",
+   "href": "faunakit/",
+   "folder": "faunakit",
+   "summary": "Who lives in every biome, and the animals themselves. A matrix of 60 animals × the Biome Kit's 46 biomes (how common, group size, day or night, temper, habitat, where each model comes from). Birds built in code with real overlapping feathers and painted plumage — songbirds, crows, gulls, hawks, owls, ducks, geese, herons, parrots, hens, bats and a spirit bird, 57 looks — that perch, hop, peck, flap, glide and soar, in murmurations, V formations and circling thermals, hundreds at once. 22 small animals in the same painted style (rabbits, frogs, fish shoals, butterflies, fireflies, snakes, lizards, crabs, glow moths, sky rays…). A four-leg gait that places every foot (the fix for the fal animals moving both front legs together), and a camel test: ours, fal.ai and a free CC0 one side by side.",
+   "status": "prototype",
+   "date": "2026-11-30",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "animals",
+    "birds",
+    "procedural",
+    "biomes",
+    "review"
+   ],
+   "statusNote": "new kit"
+  },
+  {
    "id": "worldbuild",
    "group": "world",
    "title": "World Build",

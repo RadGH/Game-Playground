@@ -1,6 +1,23 @@
 {
  "_about": "Fauna Kit matrix (2026-11-30). `kinds`: every animal, with how it lives (size in metres = body length, height = to the top of the back/head; group = how many come together; active = day | night | dusk | both; temper = skittish | harmless | defensive | hostile | tame; habitat = where in a biome it is found; move = how it moves) and where its model comes from (`source.kind`: procedural = built by this kit's code, fal = a model we already paid for (avatar-3d/fal), quaternius = a free CC0 model already in assets/ (blocky), needs-paid = nothing good yet). `status`: ready (good enough to ship), free-model (works but is the blocky free model), needs-paid. `perHa` = groups per hectare where the animal is 'c' (common). `biomes`: for every Biome Kit biome id, which animals live there and how common: a = abundant (x2), c = common (x1), u = uncommon (x0.4), r = rare (x0.12). An entry may be an object { c, group, active } to override the kind's own numbers in that biome. `levels` are those multipliers. `sources` = the survey of where models could come from; `proposal` = the costed fal.ai plan for the hero animals (not spent).",
- "levels": { "a": { "label": "Abundant", "mult": 2 }, "c": { "label": "Common", "mult": 1 }, "u": { "label": "Uncommon", "mult": 0.4 }, "r": { "label": "Rare", "mult": 0.12 } },
+ "levels": {
+  "a": {
+   "label": "Abundant",
+   "mult": 2
+  },
+  "c": {
+   "label": "Common",
+   "mult": 1
+  },
+  "u": {
+   "label": "Uncommon",
+   "mult": 0.4
+  },
+  "r": {
+   "label": "Rare",
+   "mult": 0.12
+  }
+ },
  "classes": {
   "bird": "Birds",
   "mammal": "Large animals",
@@ -10,156 +27,3015 @@
   "fantasy": "Fantasy"
  },
  "kinds": {
-  "songbird": { "label": "Songbird", "class": "bird", "size": 0.15, "height": 0.12, "group": [6, 30], "active": "day", "temper": "skittish", "habitat": ["trees", "ground", "roofs"], "move": "murmuration", "perHa": 0.6, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done): sparrow, finch, robin, swallow, starling, bluebird, wren.", "variations": ["sparrow", "finch", "robin", "swallow (forked tail)", "starling", "bluebird", "wren", "crest on/off", "size 0.85-1.15"], "anims": ["flap", "glide", "hop", "peck", "perch", "take off", "land", "murmuration"] },
-  "crow": { "label": "Crow / raven", "class": "bird", "size": 0.45, "height": 0.3, "group": [2, 12], "active": "day", "temper": "skittish", "habitat": ["trees", "ground", "roofs", "rocks"], "move": "perch", "perHa": 0.25, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["carrion crow", "raven (bigger, shaggy throat)", "hooded crow (grey vest)", "jackdaw (small, pale eye)", "magpie (black and white, long tail)"], "anims": ["flap", "glide", "hop", "peck", "perch", "take off", "land"] },
-  "gull": { "label": "Gull", "class": "bird", "size": 0.45, "height": 0.3, "group": [3, 16], "active": "day", "temper": "skittish", "habitat": ["shore", "sky", "rocks", "water"], "move": "circle", "perHa": 0.5, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["herring gull", "black-backed", "tern (forked tail, black cap)", "kittiwake (black wingtips)"], "anims": ["flap", "glide", "soar", "hang in the wind", "walk", "perch"] },
-  "hawk": { "label": "Hawk / eagle", "class": "bird", "size": 0.55, "height": 0.45, "group": [1, 2], "active": "day", "temper": "skittish", "habitat": ["sky", "rocks", "trees"], "move": "soar", "perHa": 0.06, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["buzzard", "red kite (forked tail)", "golden eagle (big)", "sea eagle (white tail)", "vulture (bare head, ruff)", "falcon (pointed wings)"], "anims": ["soar in circles", "glide", "flap", "perch", "stoop"] },
-  "owl": { "label": "Owl", "class": "bird", "size": 0.38, "height": 0.4, "group": [1, 2], "active": "night", "temper": "skittish", "habitat": ["trees", "rocks", "roofs"], "move": "perch", "perHa": 0.05, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["tawny owl", "barn owl (white face)", "snowy owl", "eagle owl (ear tufts, big)", "little owl"], "anims": ["perch", "head turn", "silent flap", "glide", "land"] },
-  "duck": { "label": "Duck", "class": "bird", "size": 0.5, "height": 0.35, "group": [2, 10], "active": "day", "temper": "skittish", "habitat": ["water", "water_edge"], "move": "swim", "perHa": 0.4, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["mallard drake (green head)", "mallard hen (brown)", "teal", "shelduck", "white farm duck"], "anims": ["swim", "dabble (tail up)", "flap", "fast flight", "waddle"] },
-  "goose": { "label": "Goose / swan", "class": "bird", "size": 0.8, "height": 0.7, "group": [5, 18], "active": "day", "temper": "defensive", "habitat": ["water", "open", "sky"], "move": "v-formation", "perHa": 0.15, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["grey goose", "dark goose (black neck)", "white farm goose", "swan (long neck, big)"], "anims": ["V formation", "flap", "glide in", "swim", "graze", "walk"] },
-  "heron": { "label": "Heron / stork", "class": "bird", "size": 0.9, "height": 0.95, "group": [1, 3], "active": "day", "temper": "skittish", "habitat": ["water_edge", "water"], "move": "wade", "perHa": 0.08, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["grey heron", "white egret", "stork (red bill)", "crane (red crown)"], "anims": ["stand", "wade", "strike", "slow flap", "glide"] },
-  "parrot": { "label": "Parrot", "class": "bird", "size": 0.4, "height": 0.3, "group": [2, 10], "active": "day", "temper": "skittish", "habitat": ["canopy", "trees"], "move": "perch", "perHa": 0.4, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["scarlet", "blue and gold", "green", "white cockatoo (crest)", "lorikeet (rainbow)"], "anims": ["flap", "perch", "climb", "head bob", "flock flight"] },
-  "hen": { "label": "Hen / rooster", "class": "bird", "size": 0.4, "height": 0.42, "group": [3, 12], "active": "day", "temper": "tame", "habitat": ["farm", "ground"], "move": "ground", "perHa": 0.6, "source": { "kind": "procedural", "file": "faunakit/js/birds.js", "replaces": "assets/quaternius/animals/chicken.glb" }, "status": "ready", "recommend": "Procedural (done) — replaces the blocky Quaternius chicken.", "variations": ["brown hen", "white hen", "speckled hen", "rooster (comb, sickle tail)", "black hen"], "anims": ["walk", "peck", "scratch", "flutter"] },
-  "bat": { "label": "Bat", "class": "bird", "size": 0.12, "height": 0.08, "group": [4, 30], "active": "night", "temper": "skittish", "habitat": ["sky", "caves", "trees"], "move": "flit", "perHa": 0.5, "source": { "kind": "procedural", "file": "faunakit/js/birds.js", "replaces": "assets/quaternius/animals/bat.glb" }, "status": "ready", "recommend": "Procedural (done) — leather wings; replaces the blocky Quaternius bat. A giant cave bat foe stays a monster (fal).", "variations": ["brown bat", "fruit bat (bigger, fox face)", "pale bat"], "anims": ["flap", "flit", "swarm"] },
-  "spirit_bird": { "label": "Spirit bird", "class": "fantasy", "size": 0.7, "height": 0.4, "group": [1, 3], "active": "dusk", "temper": "harmless", "habitat": ["sky", "trees"], "move": "drift", "perHa": 0.04, "fantasy": true, "source": { "kind": "procedural", "file": "faunakit/js/birds.js" }, "status": "ready", "recommend": "Procedural (done): feathers that glow at the edges, long streaming tail plumes.", "variations": ["dawn (gold and rose)", "moon (silver and blue)", "fey (green and violet)", "ember (orange and red)"], "anims": ["slow graceful flap", "glide in loops", "perch"] },
-
-  "rabbit": { "label": "Rabbit", "class": "small", "size": 0.35, "height": 0.25, "group": [2, 8], "active": "both", "temper": "skittish", "habitat": ["open", "ground"], "move": "hop", "perHa": 0.8, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["brown", "grey", "sandy", "white", "black and white"], "anims": ["sit", "nibble", "hop", "run zig-zag", "ears up"] },
-  "hare": { "label": "Hare", "class": "small", "size": 0.55, "height": 0.35, "group": [1, 2], "active": "both", "temper": "skittish", "habitat": ["open"], "move": "hop", "perHa": 0.3, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["brown hare", "mountain hare (white in snow)", "desert hare (huge ears)"], "anims": ["sit", "lope", "sprint"] },
-  "squirrel": { "label": "Squirrel", "class": "small", "size": 0.25, "height": 0.18, "group": [1, 3], "active": "day", "temper": "skittish", "habitat": ["trees", "ground"], "move": "dart", "perHa": 0.6, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["red", "grey", "dark"], "anims": ["sit up", "nibble", "dash", "tail flick"] },
-  "rat": { "label": "Rat / mouse", "class": "small", "size": 0.22, "height": 0.09, "group": [2, 10], "active": "night", "temper": "skittish", "habitat": ["ground", "farm", "ruins"], "move": "scurry", "perHa": 0.6, "source": { "kind": "procedural", "file": "faunakit/js/critters.js", "replaces": "assets/quaternius/animals/rat.glb" }, "status": "ready", "recommend": "Procedural (done) for ambient vermin; the 'Barn Rat' foe can keep Quaternius's attack clips until a fal giant rat is bought.", "variations": ["brown rat", "black rat", "field mouse (small)", "white"], "anims": ["scurry", "sniff", "stop and look"] },
-  "frog": { "label": "Frog / toad", "class": "cold", "size": 0.1, "height": 0.06, "group": [2, 10], "active": "both", "temper": "harmless", "habitat": ["water_edge"], "move": "hop", "perHa": 0.8, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["green frog", "brown toad (warts)", "tree frog (bright, red eyes)", "poison frog (blue / yellow)"], "anims": ["sit", "croak (throat)", "hop", "swim"] },
-  "fish": { "label": "Fish shoal", "class": "cold", "size": 0.25, "height": 0.08, "group": [8, 40], "active": "both", "temper": "skittish", "habitat": ["under_water"], "move": "shoal", "perHa": 1, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["trout (speckled)", "perch (striped)", "carp (gold)", "silver minnow", "reef fish (bright)"], "anims": ["swim", "turn", "dart away"] },
-  "butterfly": { "label": "Butterfly", "class": "insect", "size": 0.06, "height": 0.02, "group": [3, 14], "active": "day", "temper": "harmless", "habitat": ["flowers", "open"], "move": "flutter", "perHa": 1.2, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["orange", "blue", "white", "yellow", "peacock (eyes)", "swallowtail (tails)"], "anims": ["flutter", "rest wings up", "drift"] },
-  "moth": { "label": "Moth", "class": "insect", "size": 0.05, "height": 0.02, "group": [3, 12], "active": "night", "temper": "harmless", "habitat": ["trees", "open", "lights"], "move": "flutter", "perHa": 1, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["dusty brown", "pale", "tiger (orange)", "big silk moth (green)"], "anims": ["flutter", "circle a light", "rest"] },
-  "firefly": { "label": "Fireflies", "class": "insect", "size": 0.02, "height": 0.01, "group": [10, 40], "active": "night", "temper": "harmless", "habitat": ["open", "water_edge", "trees"], "move": "drift", "perHa": 1, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done): a real beetle with wings, its tail lights and blinks (not a floating light — lessons rule 72).", "variations": ["yellow-green", "amber", "blue (fantasy)"], "anims": ["drift", "blink", "wing buzz"] },
-  "dragonfly": { "label": "Dragonfly", "class": "insect", "size": 0.08, "height": 0.02, "group": [1, 5], "active": "day", "temper": "harmless", "habitat": ["water_edge"], "move": "dart", "perHa": 0.8, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["blue", "red", "green", "gold"], "anims": ["hover", "dart", "wing blur"] },
-  "midges": { "label": "Midge swarm", "class": "insect", "size": 0.01, "height": 0.01, "group": [30, 80], "active": "dusk", "temper": "harmless", "habitat": ["water_edge", "open"], "move": "swarm", "perHa": 0.6, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done): a cloud of tiny winged insects dancing over one spot.", "variations": ["dark", "pale"], "anims": ["swarm"] },
-  "snake": { "label": "Snake", "class": "cold", "size": 1.1, "height": 0.06, "group": [1, 1], "active": "day", "temper": "defensive", "habitat": ["ground", "rocks", "water_edge"], "move": "slither", "perHa": 0.2, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["grass snake (green, yellow collar)", "adder (zig-zag)", "desert (sand, banded)", "coral (red-black-yellow bands)", "python (big, blotched)"], "anims": ["slither", "coil and rest", "tongue flick", "rear up"] },
-  "lizard": { "label": "Lizard", "class": "cold", "size": 0.3, "height": 0.05, "group": [1, 3], "active": "day", "temper": "skittish", "habitat": ["rocks", "ground"], "move": "dart", "perHa": 0.6, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["green", "sand", "striped", "blue-tailed", "gecko (pale)"], "anims": ["bask", "dart", "head bob"] },
-  "crab": { "label": "Crab", "class": "cold", "size": 0.18, "height": 0.08, "group": [2, 10], "active": "both", "temper": "defensive", "habitat": ["shore"], "move": "scuttle", "perHa": 1, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["red", "green shore crab", "blue", "sand-coloured", "big (coconut crab)"], "anims": ["scuttle sideways", "claws up", "rest"] },
-  "beetle": { "label": "Beetle", "class": "insect", "size": 0.04, "height": 0.02, "group": [2, 8], "active": "both", "temper": "harmless", "habitat": ["ground", "rocks"], "move": "crawl", "perHa": 1, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done).", "variations": ["black", "green sheen", "stag beetle (big jaws)", "dung beetle", "red ladybird"], "anims": ["crawl", "stop"] },
-  "scorpion": { "label": "Scorpion", "class": "cold", "size": 0.14, "height": 0.05, "group": [1, 2], "active": "night", "temper": "defensive", "habitat": ["ground", "rocks"], "move": "crawl", "perHa": 0.5, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done) as wildlife; a giant scorpion foe would be a fal monster.", "variations": ["sand", "black", "red"], "anims": ["crawl", "tail raised", "claws up"] },
-
-  "deer": { "label": "Deer (stag, doe, fawn)", "class": "mammal", "size": 1.7, "height": 1.6, "group": [2, 7], "active": "dusk", "temper": "skittish", "habitat": ["open", "trees"], "move": "herd", "perHa": 0.08, "source": { "kind": "quaternius", "model": "assets/quaternius/animals/stag.glb", "licence": "CC0 1.0" }, "status": "free-model", "recommend": "Paid (fal): a stag and a doe ($1.00). The Quaternius stag is the blocky one.", "variations": ["red deer stag (big antlers)", "doe (no antlers)", "fawn (spots, small)", "fallow (pale spots, flat antlers)", "roe (small)"], "anims": ["idle", "graze", "walk", "trot", "gallop", "ears", "flee"] },
-  "elk": { "label": "Elk / moose", "class": "mammal", "size": 2.6, "height": 2.1, "group": [1, 4], "active": "dusk", "temper": "defensive", "habitat": ["trees", "water_edge"], "move": "herd", "perHa": 0.03, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — one big-antlered elk; a moose would be another $0.50 (not proposed).", "variations": ["bull (antlers)", "cow (none)", "calf"], "anims": ["idle", "graze", "walk", "trot", "charge"] },
-  "boar": { "label": "Boar", "class": "mammal", "size": 1.3, "height": 0.9, "group": [1, 6], "active": "both", "temper": "defensive", "habitat": ["trees", "ground"], "move": "herd", "perHa": 0.06, "source": { "kind": "fal", "model": "avatar-3d/fal/models/final/bristleback.glb", "licence": "ours (paid, fal.ai Tripo P1)" }, "status": "ready", "recommend": "Have it (fal bristleback). Piglets: the same model at 45% size, lighter tint.", "variations": ["adult", "old tusker (tinted dark)", "piglet (small, striped tint)"], "anims": ["idle", "root", "walk", "run", "charge", "hit", "death"] },
-  "wolf": { "label": "Wolf", "class": "mammal", "size": 1.4, "height": 0.95, "group": [3, 7], "active": "both", "temper": "hostile", "habitat": ["trees", "open", "rocks"], "move": "pack", "perHa": 0.02, "source": { "kind": "fal", "model": "avatar-3d/fal/models/final/wolf.glb", "licence": "ours (paid, fal.ai Tripo P1)" }, "status": "ready", "recommend": "Have it (fal dire wolf). Grey / white / black are tints.", "variations": ["grey", "white (snow)", "black", "brown"], "anims": ["idle", "walk", "run", "attack", "howl (head up)", "hit", "death"] },
-  "fox": { "label": "Fox", "class": "mammal", "size": 0.9, "height": 0.45, "group": [1, 2], "active": "dusk", "temper": "skittish", "habitat": ["trees", "open"], "move": "solo", "perHa": 0.05, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50; arctic, fennec and the fantasy frost fox are then free tints / scales of it.", "variations": ["red", "arctic (white)", "fennec (sand, big ears)", "grey"], "anims": ["idle", "trot", "pounce", "run", "sit"] },
-  "bear": { "label": "Bear", "class": "mammal", "size": 2, "height": 1.3, "group": [1, 2], "active": "both", "temper": "hostile", "habitat": ["trees", "water_edge"], "move": "solo", "perHa": 0.01, "source": { "kind": "fal", "model": "avatar-3d/fal/models/final/brown-bear.glb", "licence": "ours (paid, fal.ai Tripo P1)" }, "status": "ready", "recommend": "Have it (fal brown bear). Black and polar bears are tints.", "variations": ["brown", "black", "polar (white)", "cub (small)"], "anims": ["idle", "walk", "run", "rear up", "attack", "hit", "death"] },
-  "badger": { "label": "Badger", "class": "mammal", "size": 0.8, "height": 0.35, "group": [1, 2], "active": "night", "temper": "defensive", "habitat": ["trees", "burrow"], "move": "solo", "perHa": 0.03, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — nice to have; low body, the four-leg rig should handle it.", "variations": ["grey", "honey badger (dark, pale back)"], "anims": ["idle", "waddle", "dig"] },
-  "raccoon": { "label": "Raccoon", "class": "mammal", "size": 0.6, "height": 0.35, "group": [1, 3], "active": "night", "temper": "skittish", "habitat": ["trees", "water_edge", "farm"], "move": "solo", "perHa": 0.04, "source": { "kind": "quaternius", "model": "assets/quaternius/animals/raccoon.glb", "licence": "CC0 1.0" }, "status": "free-model", "recommend": "Paid (fal) $0.50 to replace the blocky one — low priority.", "variations": ["grey", "dark"], "anims": ["idle", "walk", "run", "wash paws"] },
-  "horse": { "label": "Wild horse / pony", "class": "mammal", "size": 2.2, "height": 1.65, "group": [3, 9], "active": "day", "temper": "skittish", "habitat": ["open"], "move": "herd", "perHa": 0.04, "source": { "kind": "quaternius", "model": "assets/quaternius/animals/horse.glb", "licence": "CC0 1.0", "also": "avatar-3d/fal/models/final/riding-horse.glb (fal, saddled — the mount)" }, "status": "free-model", "recommend": "Paid (fal) $0.50: the riding horse without its saddle (same drawing, saddle left out). Pony = the same at 80% size.", "variations": ["bay", "chestnut", "grey", "black", "dun pony (small)", "piebald"], "anims": ["idle", "graze", "walk", "trot", "gallop", "rear"] },
-  "sheep": { "label": "Sheep / ram", "class": "mammal", "size": 1.2, "height": 0.95, "group": [4, 14], "active": "day", "temper": "tame", "habitat": ["open", "farm"], "move": "herd", "perHa": 0.12, "source": { "kind": "quaternius", "model": "assets/quaternius/animals/sheep.glb", "licence": "CC0 1.0" }, "status": "free-model", "recommend": "Paid (fal) $0.50 — every village shows sheep; the blocky one stands out.", "variations": ["white", "black", "brown-faced", "ram (curled horns)", "lamb (small)", "shorn"], "anims": ["idle", "graze", "walk", "run", "headbutt"] },
-  "goat": { "label": "Goat", "class": "mammal", "size": 1.1, "height": 0.85, "group": [2, 8], "active": "day", "temper": "tame", "habitat": ["rocks", "farm", "open"], "move": "herd", "perHa": 0.08, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50; the mountain goat is a tint of it.", "variations": ["white", "brown", "black", "pied", "kid (small)", "mountain goat (shaggy white)"], "anims": ["idle", "graze", "walk", "climb", "headbutt"] },
-  "cow": { "label": "Cow", "class": "mammal", "size": 2.1, "height": 1.45, "group": [3, 10], "active": "day", "temper": "tame", "habitat": ["farm", "open"], "move": "herd", "perHa": 0.08, "source": { "kind": "quaternius", "model": "assets/quaternius/animals/cow.glb", "licence": "CC0 1.0" }, "status": "free-model", "recommend": "Paid (fal) $0.50 — farms everywhere.", "variations": ["black and white", "brown", "red", "highland (long hair)", "calf"], "anims": ["idle", "graze", "walk", "run"] },
-  "bull": { "label": "Bull / ox", "class": "mammal", "size": 2.3, "height": 1.6, "group": [1, 1], "active": "day", "temper": "defensive", "habitat": ["farm", "open"], "move": "solo", "perHa": 0.02, "source": { "kind": "quaternius", "model": "assets/quaternius/animals/bull.glb", "licence": "CC0 1.0" }, "status": "free-model", "recommend": "Paid (fal) $0.50 — the Field Bull foe; ox for carts is the same model.", "variations": ["black", "brown", "ox (pale, yoked)"], "anims": ["idle", "graze", "walk", "charge", "headbutt"] },
-  "pig": { "label": "Pig", "class": "mammal", "size": 1.2, "height": 0.75, "group": [2, 6], "active": "day", "temper": "tame", "habitat": ["farm"], "move": "herd", "perHa": 0.06, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50.", "variations": ["pink", "spotted", "black", "piglet"], "anims": ["idle", "root", "walk", "run"] },
-  "mountain_lion": { "label": "Mountain lion", "class": "mammal", "size": 1.8, "height": 0.75, "group": [1, 1], "active": "dusk", "temper": "hostile", "habitat": ["rocks", "trees"], "move": "solo", "perHa": 0.01, "source": { "kind": "fal", "model": "avatar-3d/fal/models/final/mountain-lion.glb", "licence": "ours (paid, fal.ai Tripo P1)" }, "status": "ready", "recommend": "Have it (fal). A lion / leopard for the savanna are tints and scales.", "variations": ["tawny", "grey", "savanna lion (gold, bigger)", "leopard (tint)"], "anims": ["idle", "stalk", "run", "pounce", "hit", "death"] },
-  "antelope": { "label": "Antelope", "class": "mammal", "size": 1.5, "height": 1.2, "group": [4, 16], "active": "day", "temper": "skittish", "habitat": ["open"], "move": "herd", "perHa": 0.08, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — the savanna's herds (gazelle / impala).", "variations": ["gazelle", "impala", "oryx (long straight horns)"], "anims": ["idle", "graze", "walk", "gallop", "leap"] },
-  "seal": { "label": "Seal", "class": "mammal", "size": 1.6, "height": 0.5, "group": [2, 8], "active": "day", "temper": "skittish", "habitat": ["shore", "water"], "move": "solo", "perHa": 0.06, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — RISK: no legs, our four-leg rig won't fit; would need a simple bend-the-body rig (free, our code).", "variations": ["grey", "spotted", "pup (white)"], "anims": ["lie", "hump along", "swim", "head up"] },
-  "mammoth": { "label": "Mammoth", "class": "mammal", "size": 4.5, "height": 3.6, "group": [1, 4], "active": "day", "temper": "defensive", "habitat": ["open"], "move": "herd", "perHa": 0.005, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — the cold biomes' big beast; also a war mount later.", "variations": ["brown", "dark", "calf"], "anims": ["idle", "walk", "trumpet", "charge"] },
-  "ibex": { "label": "Ibex", "class": "mammal", "size": 1.4, "height": 0.95, "group": [2, 8], "active": "day", "temper": "skittish", "habitat": ["rocks"], "move": "herd", "perHa": 0.05, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 (the goat model can stand in until then: tinted, bigger horns not possible).", "variations": ["male (huge horns)", "female"], "anims": ["idle", "graze", "walk", "leap"] },
-  "yak": { "label": "Yak / musk ox", "class": "mammal", "size": 2.4, "height": 1.7, "group": [3, 10], "active": "day", "temper": "defensive", "habitat": ["open", "rocks"], "move": "herd", "perHa": 0.03, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50.", "variations": ["dark", "white", "musk ox (brown, low horns)"], "anims": ["idle", "graze", "walk", "run"] },
-  "camel": { "label": "Camel", "class": "mammal", "size": 2.8, "height": 2.2, "group": [1, 6], "active": "day", "temper": "tame", "habitat": ["open"], "move": "herd", "perHa": 0.02, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — also a pack / riding animal for desert towns.", "variations": ["one hump", "two humps (needs a second model)"], "anims": ["idle", "walk", "sit", "chew"] },
-  "monkey": { "label": "Monkey", "class": "mammal", "size": 0.6, "height": 0.5, "group": [3, 10], "active": "day", "temper": "skittish", "habitat": ["canopy", "trees"], "move": "troop", "perHa": 0.1, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — RISK: climbs, four legs + long arms; the four-leg rig handles walking only.", "variations": ["brown", "golden", "black-and-white"], "anims": ["sit", "walk", "climb", "leap"] },
-  "otter": { "label": "Otter", "class": "mammal", "size": 0.9, "height": 0.3, "group": [1, 3], "active": "dusk", "temper": "skittish", "habitat": ["water", "water_edge"], "move": "solo", "perHa": 0.05, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — nice to have.", "variations": ["river otter", "sea otter (floats on its back)"], "anims": ["swim", "lope", "sit up"] },
-
-  "fey_deer": { "label": "Fey deer", "class": "fantasy", "size": 1.7, "height": 1.7, "group": [1, 4], "active": "dusk", "temper": "skittish", "habitat": ["trees", "open"], "move": "herd", "perHa": 0.05, "fantasy": true, "source": { "kind": "needs-paid" }, "status": "needs-paid", "recommend": "Paid (fal) $0.50 — a pale deer with branching glowing antlers and moss on its back; the glow is painted, the kit adds light.", "variations": ["white", "moss green", "twilight blue"], "anims": ["idle", "graze", "walk", "vanish (fade)", "gallop"] },
-  "shadow_hound": { "label": "Shadow hound", "class": "fantasy", "size": 1.5, "height": 1, "group": [2, 5], "active": "night", "temper": "hostile", "habitat": ["trees", "open"], "move": "pack", "perHa": 0.03, "fantasy": true, "source": { "kind": "fal", "model": "avatar-3d/fal/models/final/wolf.glb", "licence": "ours (paid)", "note": "the dire wolf tinted near-black with violet eyes" }, "status": "ready", "recommend": "Free now: the fal wolf, tinted dark with glowing eyes. Its own model (smoky mane, thin legs) is in the proposal as optional ($0.50).", "variations": ["black", "violet", "ash grey"], "anims": ["idle", "stalk", "run", "attack", "fade"] },
-  "frost_fox": { "label": "Frost fox", "class": "fantasy", "size": 0.95, "height": 0.5, "group": [1, 3], "active": "both", "temper": "skittish", "habitat": ["open", "trees"], "move": "solo", "perHa": 0.05, "fantasy": true, "source": { "kind": "needs-paid", "note": "free once the fox is bought: white tint + ice-blue glow on the tail tip" }, "status": "needs-paid", "recommend": "Free once the fox ($0.50) exists: white tint, blue-glowing tail tips.", "variations": ["white", "ice blue"], "anims": ["as the fox"] },
-  "ember_salamander": { "label": "Ember salamander", "class": "fantasy", "size": 0.45, "height": 0.07, "group": [1, 4], "active": "both", "temper": "defensive", "habitat": ["rocks", "ground"], "move": "dart", "perHa": 0.5, "fantasy": true, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done): black lizard body, glowing orange cracks and frill.", "variations": ["orange", "red", "blue-flame"], "anims": ["bask", "dart", "glow pulse"] },
-  "glow_moth": { "label": "Glow moth", "class": "fantasy", "size": 0.12, "height": 0.03, "group": [3, 12], "active": "night", "temper": "harmless", "habitat": ["trees", "open", "flowers"], "move": "flutter", "perHa": 0.9, "fantasy": true, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done): a large moth with glowing wing eyes and trailing tails.", "variations": ["cyan", "violet", "gold", "rose"], "anims": ["slow flutter", "drift", "rest"] },
-  "crystal_beetle": { "label": "Crystal beetle", "class": "fantasy", "size": 0.18, "height": 0.08, "group": [1, 5], "active": "both", "temper": "harmless", "habitat": ["rocks", "ground"], "move": "crawl", "perHa": 0.7, "fantasy": true, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done): a big beetle whose shell grows faceted crystals that glow.", "variations": ["amethyst", "aquamarine", "rose quartz", "citrine"], "anims": ["crawl", "stop", "glow pulse"] },
-  "sky_ray": { "label": "Sky ray", "class": "fantasy", "size": 2.4, "height": 0.3, "group": [1, 4], "active": "both", "temper": "harmless", "habitat": ["sky"], "move": "drift", "perHa": 0.03, "fantasy": true, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done): a manta that swims through the air, wings rippling, glowing spots.", "variations": ["dusk blue", "pearl", "deep violet"], "anims": ["ripple glide", "bank", "slow climb"] },
-  "spore_toad": { "label": "Spore toad", "class": "fantasy", "size": 0.25, "height": 0.15, "group": [1, 4], "active": "both", "temper": "harmless", "habitat": ["ground", "water_edge"], "move": "hop", "perHa": 0.6, "fantasy": true, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done): a fat toad with glowing mushroom caps growing on its back.", "variations": ["teal caps", "violet caps", "red caps"], "anims": ["sit", "croak", "hop"] },
-  "moon_hare": { "label": "Moon hare", "class": "fantasy", "size": 0.55, "height": 0.4, "group": [1, 3], "active": "night", "temper": "skittish", "habitat": ["open"], "move": "hop", "perHa": 0.2, "fantasy": true, "source": { "kind": "procedural", "file": "faunakit/js/critters.js" }, "status": "ready", "recommend": "Procedural (done): a silver-white hare with long glowing ear tips.", "variations": ["silver", "pale gold"], "anims": ["sit", "lope", "sprint"] }
+  "songbird": {
+   "label": "Songbird",
+   "class": "bird",
+   "size": 0.15,
+   "height": 0.12,
+   "group": [
+    6,
+    30
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "trees",
+    "ground",
+    "roofs"
+   ],
+   "move": "murmuration",
+   "perHa": 0.6,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): sparrow, finch, robin, swallow, starling, bluebird, wren.",
+   "variations": [
+    "sparrow",
+    "finch",
+    "robin",
+    "swallow (forked tail)",
+    "starling",
+    "bluebird",
+    "wren",
+    "crest on/off",
+    "size 0.85-1.15"
+   ],
+   "anims": [
+    "flap",
+    "glide",
+    "hop",
+    "peck",
+    "perch",
+    "take off",
+    "land",
+    "murmuration"
+   ]
+  },
+  "crow": {
+   "label": "Crow / raven",
+   "class": "bird",
+   "size": 0.45,
+   "height": 0.3,
+   "group": [
+    2,
+    12
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "trees",
+    "ground",
+    "roofs",
+    "rocks"
+   ],
+   "move": "perch",
+   "perHa": 0.25,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "carrion crow",
+    "raven (bigger, shaggy throat)",
+    "hooded crow (grey vest)",
+    "jackdaw (small, pale eye)",
+    "magpie (black and white, long tail)"
+   ],
+   "anims": [
+    "flap",
+    "glide",
+    "hop",
+    "peck",
+    "perch",
+    "take off",
+    "land"
+   ]
+  },
+  "gull": {
+   "label": "Gull",
+   "class": "bird",
+   "size": 0.45,
+   "height": 0.3,
+   "group": [
+    3,
+    16
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "shore",
+    "sky",
+    "rocks",
+    "water"
+   ],
+   "move": "circle",
+   "perHa": 0.5,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "herring gull",
+    "black-backed",
+    "tern (forked tail, black cap)",
+    "kittiwake (black wingtips)"
+   ],
+   "anims": [
+    "flap",
+    "glide",
+    "soar",
+    "hang in the wind",
+    "walk",
+    "perch"
+   ]
+  },
+  "hawk": {
+   "label": "Hawk / eagle",
+   "class": "bird",
+   "size": 0.55,
+   "height": 0.45,
+   "group": [
+    1,
+    2
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "sky",
+    "rocks",
+    "trees"
+   ],
+   "move": "soar",
+   "perHa": 0.06,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "buzzard",
+    "red kite (forked tail)",
+    "golden eagle (big)",
+    "sea eagle (white tail)",
+    "vulture (bare head, ruff)",
+    "falcon (pointed wings)"
+   ],
+   "anims": [
+    "soar in circles",
+    "glide",
+    "flap",
+    "perch",
+    "stoop"
+   ]
+  },
+  "owl": {
+   "label": "Owl",
+   "class": "bird",
+   "size": 0.38,
+   "height": 0.4,
+   "group": [
+    1,
+    2
+   ],
+   "active": "night",
+   "temper": "skittish",
+   "habitat": [
+    "trees",
+    "rocks",
+    "roofs"
+   ],
+   "move": "perch",
+   "perHa": 0.05,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "tawny owl",
+    "barn owl (white face)",
+    "snowy owl",
+    "eagle owl (ear tufts, big)",
+    "little owl"
+   ],
+   "anims": [
+    "perch",
+    "head turn",
+    "silent flap",
+    "glide",
+    "land"
+   ]
+  },
+  "duck": {
+   "label": "Duck",
+   "class": "bird",
+   "size": 0.5,
+   "height": 0.35,
+   "group": [
+    2,
+    10
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "water",
+    "water_edge"
+   ],
+   "move": "swim",
+   "perHa": 0.4,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "mallard drake (green head)",
+    "mallard hen (brown)",
+    "teal",
+    "shelduck",
+    "white farm duck"
+   ],
+   "anims": [
+    "swim",
+    "dabble (tail up)",
+    "flap",
+    "fast flight",
+    "waddle"
+   ]
+  },
+  "goose": {
+   "label": "Goose / swan",
+   "class": "bird",
+   "size": 0.8,
+   "height": 0.7,
+   "group": [
+    5,
+    18
+   ],
+   "active": "day",
+   "temper": "defensive",
+   "habitat": [
+    "water",
+    "open",
+    "sky"
+   ],
+   "move": "v-formation",
+   "perHa": 0.15,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "grey goose",
+    "dark goose (black neck)",
+    "white farm goose",
+    "swan (long neck, big)"
+   ],
+   "anims": [
+    "V formation",
+    "flap",
+    "glide in",
+    "swim",
+    "graze",
+    "walk"
+   ]
+  },
+  "heron": {
+   "label": "Heron / stork",
+   "class": "bird",
+   "size": 0.9,
+   "height": 0.95,
+   "group": [
+    1,
+    3
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "water_edge",
+    "water"
+   ],
+   "move": "wade",
+   "perHa": 0.08,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "grey heron",
+    "white egret",
+    "stork (red bill)",
+    "crane (red crown)"
+   ],
+   "anims": [
+    "stand",
+    "wade",
+    "strike",
+    "slow flap",
+    "glide"
+   ]
+  },
+  "parrot": {
+   "label": "Parrot",
+   "class": "bird",
+   "size": 0.4,
+   "height": 0.3,
+   "group": [
+    2,
+    10
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "canopy",
+    "trees"
+   ],
+   "move": "perch",
+   "perHa": 0.4,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "scarlet",
+    "blue and gold",
+    "green",
+    "white cockatoo (crest)",
+    "lorikeet (rainbow)"
+   ],
+   "anims": [
+    "flap",
+    "perch",
+    "climb",
+    "head bob",
+    "flock flight"
+   ]
+  },
+  "hen": {
+   "label": "Hen / rooster",
+   "class": "bird",
+   "size": 0.4,
+   "height": 0.42,
+   "group": [
+    3,
+    12
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "farm",
+    "ground"
+   ],
+   "move": "ground",
+   "perHa": 0.6,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js",
+    "replaces": "assets/quaternius/animals/chicken.glb"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done) — replaces the blocky Quaternius chicken.",
+   "variations": [
+    "brown hen",
+    "white hen",
+    "speckled hen",
+    "rooster (comb, sickle tail)",
+    "black hen"
+   ],
+   "anims": [
+    "walk",
+    "peck",
+    "scratch",
+    "flutter"
+   ]
+  },
+  "bat": {
+   "label": "Bat",
+   "class": "bird",
+   "size": 0.12,
+   "height": 0.08,
+   "group": [
+    4,
+    30
+   ],
+   "active": "night",
+   "temper": "skittish",
+   "habitat": [
+    "sky",
+    "caves",
+    "trees"
+   ],
+   "move": "flit",
+   "perHa": 0.5,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js",
+    "replaces": "assets/quaternius/animals/bat.glb"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done) — leather wings; replaces the blocky Quaternius bat. A giant cave bat foe stays a monster (fal).",
+   "variations": [
+    "brown bat",
+    "fruit bat (bigger, fox face)",
+    "pale bat"
+   ],
+   "anims": [
+    "flap",
+    "flit",
+    "swarm"
+   ]
+  },
+  "spirit_bird": {
+   "label": "Spirit bird",
+   "class": "fantasy",
+   "size": 0.7,
+   "height": 0.4,
+   "group": [
+    1,
+    3
+   ],
+   "active": "dusk",
+   "temper": "harmless",
+   "habitat": [
+    "sky",
+    "trees"
+   ],
+   "move": "drift",
+   "perHa": 0.04,
+   "fantasy": true,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): feathers that glow at the edges, long streaming tail plumes.",
+   "variations": [
+    "dawn (gold and rose)",
+    "moon (silver and blue)",
+    "fey (green and violet)",
+    "ember (orange and red)"
+   ],
+   "anims": [
+    "slow graceful flap",
+    "glide in loops",
+    "perch"
+   ]
+  },
+  "rabbit": {
+   "label": "Rabbit",
+   "class": "small",
+   "size": 0.35,
+   "height": 0.25,
+   "group": [
+    2,
+    8
+   ],
+   "active": "both",
+   "temper": "skittish",
+   "habitat": [
+    "open",
+    "ground"
+   ],
+   "move": "hop",
+   "perHa": 0.8,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "brown",
+    "grey",
+    "sandy",
+    "white",
+    "black and white"
+   ],
+   "anims": [
+    "sit",
+    "nibble",
+    "hop",
+    "run zig-zag",
+    "ears up"
+   ]
+  },
+  "hare": {
+   "label": "Hare",
+   "class": "small",
+   "size": 0.55,
+   "height": 0.35,
+   "group": [
+    1,
+    2
+   ],
+   "active": "both",
+   "temper": "skittish",
+   "habitat": [
+    "open"
+   ],
+   "move": "hop",
+   "perHa": 0.3,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "brown hare",
+    "mountain hare (white in snow)",
+    "desert hare (huge ears)"
+   ],
+   "anims": [
+    "sit",
+    "lope",
+    "sprint"
+   ]
+  },
+  "squirrel": {
+   "label": "Squirrel",
+   "class": "small",
+   "size": 0.25,
+   "height": 0.18,
+   "group": [
+    1,
+    3
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "trees",
+    "ground"
+   ],
+   "move": "dart",
+   "perHa": 0.6,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "red",
+    "grey",
+    "dark"
+   ],
+   "anims": [
+    "sit up",
+    "nibble",
+    "dash",
+    "tail flick"
+   ]
+  },
+  "rat": {
+   "label": "Rat / mouse",
+   "class": "small",
+   "size": 0.22,
+   "height": 0.09,
+   "group": [
+    2,
+    10
+   ],
+   "active": "night",
+   "temper": "skittish",
+   "habitat": [
+    "ground",
+    "farm",
+    "ruins"
+   ],
+   "move": "scurry",
+   "perHa": 0.6,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js",
+    "replaces": "assets/quaternius/animals/rat.glb"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done) for ambient vermin; the 'Barn Rat' foe can keep Quaternius's attack clips until a fal giant rat is bought.",
+   "variations": [
+    "brown rat",
+    "black rat",
+    "field mouse (small)",
+    "white"
+   ],
+   "anims": [
+    "scurry",
+    "sniff",
+    "stop and look"
+   ]
+  },
+  "frog": {
+   "label": "Frog / toad",
+   "class": "cold",
+   "size": 0.1,
+   "height": 0.06,
+   "group": [
+    2,
+    10
+   ],
+   "active": "both",
+   "temper": "harmless",
+   "habitat": [
+    "water_edge"
+   ],
+   "move": "hop",
+   "perHa": 0.8,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "green frog",
+    "brown toad (warts)",
+    "tree frog (bright, red eyes)",
+    "poison frog (blue / yellow)"
+   ],
+   "anims": [
+    "sit",
+    "croak (throat)",
+    "hop",
+    "swim"
+   ]
+  },
+  "fish": {
+   "label": "Fish shoal",
+   "class": "cold",
+   "size": 0.25,
+   "height": 0.08,
+   "group": [
+    8,
+    40
+   ],
+   "active": "both",
+   "temper": "skittish",
+   "habitat": [
+    "under_water"
+   ],
+   "move": "shoal",
+   "perHa": 1,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "trout (speckled)",
+    "perch (striped)",
+    "carp (gold)",
+    "silver minnow",
+    "reef fish (bright)"
+   ],
+   "anims": [
+    "swim",
+    "turn",
+    "dart away"
+   ]
+  },
+  "butterfly": {
+   "label": "Butterfly",
+   "class": "insect",
+   "size": 0.06,
+   "height": 0.02,
+   "group": [
+    3,
+    14
+   ],
+   "active": "day",
+   "temper": "harmless",
+   "habitat": [
+    "flowers",
+    "open"
+   ],
+   "move": "flutter",
+   "perHa": 1.2,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "orange",
+    "blue",
+    "white",
+    "yellow",
+    "peacock (eyes)",
+    "swallowtail (tails)"
+   ],
+   "anims": [
+    "flutter",
+    "rest wings up",
+    "drift"
+   ]
+  },
+  "moth": {
+   "label": "Moth",
+   "class": "insect",
+   "size": 0.05,
+   "height": 0.02,
+   "group": [
+    3,
+    12
+   ],
+   "active": "night",
+   "temper": "harmless",
+   "habitat": [
+    "trees",
+    "open",
+    "lights"
+   ],
+   "move": "flutter",
+   "perHa": 1,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "dusty brown",
+    "pale",
+    "tiger (orange)",
+    "big silk moth (green)"
+   ],
+   "anims": [
+    "flutter",
+    "circle a light",
+    "rest"
+   ]
+  },
+  "firefly": {
+   "label": "Fireflies",
+   "class": "insect",
+   "size": 0.02,
+   "height": 0.01,
+   "group": [
+    10,
+    40
+   ],
+   "active": "night",
+   "temper": "harmless",
+   "habitat": [
+    "open",
+    "water_edge",
+    "trees"
+   ],
+   "move": "drift",
+   "perHa": 1,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): a real beetle with wings, its tail lights and blinks (not a floating light — lessons rule 72).",
+   "variations": [
+    "yellow-green",
+    "amber",
+    "blue (fantasy)"
+   ],
+   "anims": [
+    "drift",
+    "blink",
+    "wing buzz"
+   ]
+  },
+  "dragonfly": {
+   "label": "Dragonfly",
+   "class": "insect",
+   "size": 0.08,
+   "height": 0.02,
+   "group": [
+    1,
+    5
+   ],
+   "active": "day",
+   "temper": "harmless",
+   "habitat": [
+    "water_edge"
+   ],
+   "move": "dart",
+   "perHa": 0.8,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "blue",
+    "red",
+    "green",
+    "gold"
+   ],
+   "anims": [
+    "hover",
+    "dart",
+    "wing blur"
+   ]
+  },
+  "midges": {
+   "label": "Midge swarm",
+   "class": "insect",
+   "size": 0.01,
+   "height": 0.01,
+   "group": [
+    30,
+    80
+   ],
+   "active": "dusk",
+   "temper": "harmless",
+   "habitat": [
+    "water_edge",
+    "open"
+   ],
+   "move": "swarm",
+   "perHa": 0.6,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): a cloud of tiny winged insects dancing over one spot.",
+   "variations": [
+    "dark",
+    "pale"
+   ],
+   "anims": [
+    "swarm"
+   ]
+  },
+  "snake": {
+   "label": "Snake",
+   "class": "cold",
+   "size": 1.1,
+   "height": 0.06,
+   "group": [
+    1,
+    1
+   ],
+   "active": "day",
+   "temper": "defensive",
+   "habitat": [
+    "ground",
+    "rocks",
+    "water_edge"
+   ],
+   "move": "slither",
+   "perHa": 0.2,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "grass snake (green, yellow collar)",
+    "adder (zig-zag)",
+    "desert (sand, banded)",
+    "coral (red-black-yellow bands)",
+    "python (big, blotched)"
+   ],
+   "anims": [
+    "slither",
+    "coil and rest",
+    "tongue flick",
+    "rear up"
+   ]
+  },
+  "lizard": {
+   "label": "Lizard",
+   "class": "cold",
+   "size": 0.3,
+   "height": 0.05,
+   "group": [
+    1,
+    3
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "rocks",
+    "ground"
+   ],
+   "move": "dart",
+   "perHa": 0.6,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "green",
+    "sand",
+    "striped",
+    "blue-tailed",
+    "gecko (pale)"
+   ],
+   "anims": [
+    "bask",
+    "dart",
+    "head bob"
+   ]
+  },
+  "crab": {
+   "label": "Crab",
+   "class": "cold",
+   "size": 0.18,
+   "height": 0.08,
+   "group": [
+    2,
+    10
+   ],
+   "active": "both",
+   "temper": "defensive",
+   "habitat": [
+    "shore"
+   ],
+   "move": "scuttle",
+   "perHa": 1,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "red",
+    "green shore crab",
+    "blue",
+    "sand-coloured",
+    "big (coconut crab)"
+   ],
+   "anims": [
+    "scuttle sideways",
+    "claws up",
+    "rest"
+   ]
+  },
+  "beetle": {
+   "label": "Beetle",
+   "class": "insect",
+   "size": 0.04,
+   "height": 0.02,
+   "group": [
+    2,
+    8
+   ],
+   "active": "both",
+   "temper": "harmless",
+   "habitat": [
+    "ground",
+    "rocks"
+   ],
+   "move": "crawl",
+   "perHa": 1,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done).",
+   "variations": [
+    "black",
+    "green sheen",
+    "stag beetle (big jaws)",
+    "dung beetle",
+    "red ladybird"
+   ],
+   "anims": [
+    "crawl",
+    "stop"
+   ]
+  },
+  "scorpion": {
+   "label": "Scorpion",
+   "class": "cold",
+   "size": 0.14,
+   "height": 0.05,
+   "group": [
+    1,
+    2
+   ],
+   "active": "night",
+   "temper": "defensive",
+   "habitat": [
+    "ground",
+    "rocks"
+   ],
+   "move": "crawl",
+   "perHa": 0.5,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done) as wildlife; a giant scorpion foe would be a fal monster.",
+   "variations": [
+    "sand",
+    "black",
+    "red"
+   ],
+   "anims": [
+    "crawl",
+    "tail raised",
+    "claws up"
+   ]
+  },
+  "deer": {
+   "label": "Deer (stag, doe, fawn)",
+   "class": "mammal",
+   "size": 1.7,
+   "height": 1.6,
+   "group": [
+    2,
+    7
+   ],
+   "active": "dusk",
+   "temper": "skittish",
+   "habitat": [
+    "open",
+    "trees"
+   ],
+   "move": "herd",
+   "perHa": 0.08,
+   "source": {
+    "kind": "quaternius",
+    "model": "assets/quaternius/animals/stag.glb",
+    "licence": "CC0 1.0"
+   },
+   "status": "free-model",
+   "recommend": "Paid (fal): a stag and a doe ($1.00). The Quaternius stag is the blocky one.",
+   "variations": [
+    "red deer stag (big antlers)",
+    "doe (no antlers)",
+    "fawn (spots, small)",
+    "fallow (pale spots, flat antlers)",
+    "roe (small)"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot",
+    "gallop",
+    "ears",
+    "flee"
+   ]
+  },
+  "elk": {
+   "label": "Elk / moose",
+   "class": "mammal",
+   "size": 2.6,
+   "height": 2.1,
+   "group": [
+    1,
+    4
+   ],
+   "active": "dusk",
+   "temper": "defensive",
+   "habitat": [
+    "trees",
+    "water_edge"
+   ],
+   "move": "herd",
+   "perHa": 0.03,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 — one big-antlered elk; a moose would be another $0.50 (not proposed).",
+   "variations": [
+    "bull (antlers)",
+    "cow (none)",
+    "calf"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot",
+    "charge"
+   ]
+  },
+  "boar": {
+   "label": "Boar",
+   "class": "mammal",
+   "size": 1.3,
+   "height": 0.9,
+   "group": [
+    1,
+    6
+   ],
+   "active": "both",
+   "temper": "defensive",
+   "habitat": [
+    "trees",
+    "ground"
+   ],
+   "move": "herd",
+   "perHa": 0.06,
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/bristleback.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "Have it (fal bristleback). Piglets: the same model at 45% size, lighter tint.",
+   "variations": [
+    "adult",
+    "old tusker (tinted dark)",
+    "piglet (small, striped tint)"
+   ],
+   "anims": [
+    "idle",
+    "root",
+    "walk",
+    "run",
+    "charge",
+    "hit",
+    "death"
+   ]
+  },
+  "wolf": {
+   "label": "Wolf",
+   "class": "mammal",
+   "size": 1.4,
+   "height": 0.95,
+   "group": [
+    3,
+    7
+   ],
+   "active": "both",
+   "temper": "hostile",
+   "habitat": [
+    "trees",
+    "open",
+    "rocks"
+   ],
+   "move": "pack",
+   "perHa": 0.02,
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/wolf.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "Have it (fal dire wolf). Grey / white / black are tints.",
+   "variations": [
+    "grey",
+    "white (snow)",
+    "black",
+    "brown"
+   ],
+   "anims": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "howl (head up)",
+    "hit",
+    "death"
+   ]
+  },
+  "fox": {
+   "label": "Fox",
+   "class": "mammal",
+   "size": 0.9,
+   "height": 0.45,
+   "group": [
+    1,
+    2
+   ],
+   "active": "dusk",
+   "temper": "skittish",
+   "habitat": [
+    "trees",
+    "open"
+   ],
+   "move": "solo",
+   "perHa": 0.05,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50; arctic, fennec and the fantasy frost fox are then free tints / scales of it.",
+   "variations": [
+    "red",
+    "arctic (white)",
+    "fennec (sand, big ears)",
+    "grey"
+   ],
+   "anims": [
+    "idle",
+    "trot",
+    "pounce",
+    "run",
+    "sit"
+   ]
+  },
+  "bear": {
+   "label": "Bear",
+   "class": "mammal",
+   "size": 2,
+   "height": 1.3,
+   "group": [
+    1,
+    2
+   ],
+   "active": "both",
+   "temper": "hostile",
+   "habitat": [
+    "trees",
+    "water_edge"
+   ],
+   "move": "solo",
+   "perHa": 0.01,
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/brown-bear.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "Have it (fal brown bear). Black and polar bears are tints.",
+   "variations": [
+    "brown",
+    "black",
+    "polar (white)",
+    "cub (small)"
+   ],
+   "anims": [
+    "idle",
+    "walk",
+    "run",
+    "rear up",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  "badger": {
+   "label": "Badger",
+   "class": "mammal",
+   "size": 0.8,
+   "height": 0.35,
+   "group": [
+    1,
+    2
+   ],
+   "active": "night",
+   "temper": "defensive",
+   "habitat": [
+    "trees",
+    "burrow"
+   ],
+   "move": "solo",
+   "perHa": 0.03,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 — nice to have; low body, the four-leg rig should handle it.",
+   "variations": [
+    "grey",
+    "honey badger (dark, pale back)"
+   ],
+   "anims": [
+    "idle",
+    "waddle",
+    "dig"
+   ]
+  },
+  "raccoon": {
+   "label": "Raccoon",
+   "class": "mammal",
+   "size": 0.6,
+   "height": 0.35,
+   "group": [
+    1,
+    3
+   ],
+   "active": "night",
+   "temper": "skittish",
+   "habitat": [
+    "trees",
+    "water_edge",
+    "farm"
+   ],
+   "move": "solo",
+   "perHa": 0.04,
+   "source": {
+    "kind": "quaternius",
+    "model": "assets/quaternius/animals/raccoon.glb",
+    "licence": "CC0 1.0"
+   },
+   "status": "free-model",
+   "recommend": "Paid (fal) $0.50 to replace the blocky one — low priority.",
+   "variations": [
+    "grey",
+    "dark"
+   ],
+   "anims": [
+    "idle",
+    "walk",
+    "run",
+    "wash paws"
+   ]
+  },
+  "horse": {
+   "label": "Wild horse / pony",
+   "class": "mammal",
+   "size": 2.2,
+   "height": 1.65,
+   "group": [
+    3,
+    9
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.04,
+   "source": {
+    "kind": "quaternius",
+    "model": "assets/quaternius/animals/horse.glb",
+    "licence": "CC0 1.0",
+    "also": "avatar-3d/fal/models/final/riding-horse.glb (fal, saddled — the mount)"
+   },
+   "status": "free-model",
+   "recommend": "Paid (fal) $0.50: the riding horse without its saddle (same drawing, saddle left out). Pony = the same at 80% size.",
+   "variations": [
+    "bay",
+    "chestnut",
+    "grey",
+    "black",
+    "dun pony (small)",
+    "piebald"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "trot",
+    "gallop",
+    "rear"
+   ]
+  },
+  "sheep": {
+   "label": "Sheep / ram",
+   "class": "mammal",
+   "size": 1.2,
+   "height": 0.95,
+   "group": [
+    4,
+    14
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "open",
+    "farm"
+   ],
+   "move": "herd",
+   "perHa": 0.12,
+   "source": {
+    "kind": "quaternius",
+    "model": "assets/quaternius/animals/sheep.glb",
+    "licence": "CC0 1.0"
+   },
+   "status": "free-model",
+   "recommend": "Paid (fal) $0.50 — every village shows sheep; the blocky one stands out.",
+   "variations": [
+    "white",
+    "black",
+    "brown-faced",
+    "ram (curled horns)",
+    "lamb (small)",
+    "shorn"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "run",
+    "headbutt"
+   ]
+  },
+  "goat": {
+   "label": "Goat",
+   "class": "mammal",
+   "size": 1.1,
+   "height": 0.85,
+   "group": [
+    2,
+    8
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "rocks",
+    "farm",
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.08,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50; the mountain goat is a tint of it.",
+   "variations": [
+    "white",
+    "brown",
+    "black",
+    "pied",
+    "kid (small)",
+    "mountain goat (shaggy white)"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "climb",
+    "headbutt"
+   ]
+  },
+  "cow": {
+   "label": "Cow",
+   "class": "mammal",
+   "size": 2.1,
+   "height": 1.45,
+   "group": [
+    3,
+    10
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "farm",
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.08,
+   "source": {
+    "kind": "quaternius",
+    "model": "assets/quaternius/animals/cow.glb",
+    "licence": "CC0 1.0"
+   },
+   "status": "free-model",
+   "recommend": "Paid (fal) $0.50 — farms everywhere.",
+   "variations": [
+    "black and white",
+    "brown",
+    "red",
+    "highland (long hair)",
+    "calf"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "run"
+   ]
+  },
+  "bull": {
+   "label": "Bull / ox",
+   "class": "mammal",
+   "size": 2.3,
+   "height": 1.6,
+   "group": [
+    1,
+    1
+   ],
+   "active": "day",
+   "temper": "defensive",
+   "habitat": [
+    "farm",
+    "open"
+   ],
+   "move": "solo",
+   "perHa": 0.02,
+   "source": {
+    "kind": "quaternius",
+    "model": "assets/quaternius/animals/bull.glb",
+    "licence": "CC0 1.0"
+   },
+   "status": "free-model",
+   "recommend": "Paid (fal) $0.50 — the Field Bull foe; ox for carts is the same model.",
+   "variations": [
+    "black",
+    "brown",
+    "ox (pale, yoked)"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "charge",
+    "headbutt"
+   ]
+  },
+  "pig": {
+   "label": "Pig",
+   "class": "mammal",
+   "size": 1.2,
+   "height": 0.75,
+   "group": [
+    2,
+    6
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "farm"
+   ],
+   "move": "herd",
+   "perHa": 0.06,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50.",
+   "variations": [
+    "pink",
+    "spotted",
+    "black",
+    "piglet"
+   ],
+   "anims": [
+    "idle",
+    "root",
+    "walk",
+    "run"
+   ]
+  },
+  "mountain_lion": {
+   "label": "Mountain lion",
+   "class": "mammal",
+   "size": 1.8,
+   "height": 0.75,
+   "group": [
+    1,
+    1
+   ],
+   "active": "dusk",
+   "temper": "hostile",
+   "habitat": [
+    "rocks",
+    "trees"
+   ],
+   "move": "solo",
+   "perHa": 0.01,
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/mountain-lion.glb",
+    "licence": "ours (paid, fal.ai Tripo P1)"
+   },
+   "status": "ready",
+   "recommend": "Have it (fal). A lion / leopard for the savanna are tints and scales.",
+   "variations": [
+    "tawny",
+    "grey",
+    "savanna lion (gold, bigger)",
+    "leopard (tint)"
+   ],
+   "anims": [
+    "idle",
+    "stalk",
+    "run",
+    "pounce",
+    "hit",
+    "death"
+   ]
+  },
+  "antelope": {
+   "label": "Antelope",
+   "class": "mammal",
+   "size": 1.5,
+   "height": 1.2,
+   "group": [
+    4,
+    16
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.08,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 — the savanna's herds (gazelle / impala).",
+   "variations": [
+    "gazelle",
+    "impala",
+    "oryx (long straight horns)"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "gallop",
+    "leap"
+   ]
+  },
+  "seal": {
+   "label": "Seal",
+   "class": "mammal",
+   "size": 1.6,
+   "height": 0.5,
+   "group": [
+    2,
+    8
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "shore",
+    "water"
+   ],
+   "move": "solo",
+   "perHa": 0.06,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 — RISK: no legs, our four-leg rig won't fit; would need a simple bend-the-body rig (free, our code).",
+   "variations": [
+    "grey",
+    "spotted",
+    "pup (white)"
+   ],
+   "anims": [
+    "lie",
+    "hump along",
+    "swim",
+    "head up"
+   ]
+  },
+  "mammoth": {
+   "label": "Mammoth",
+   "class": "mammal",
+   "size": 4.5,
+   "height": 3.6,
+   "group": [
+    1,
+    4
+   ],
+   "active": "day",
+   "temper": "defensive",
+   "habitat": [
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.005,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 — the cold biomes' big beast; also a war mount later.",
+   "variations": [
+    "brown",
+    "dark",
+    "calf"
+   ],
+   "anims": [
+    "idle",
+    "walk",
+    "trumpet",
+    "charge"
+   ]
+  },
+  "ibex": {
+   "label": "Ibex",
+   "class": "mammal",
+   "size": 1.4,
+   "height": 0.95,
+   "group": [
+    2,
+    8
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "rocks"
+   ],
+   "move": "herd",
+   "perHa": 0.05,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 (the goat model can stand in until then: tinted, bigger horns not possible).",
+   "variations": [
+    "male (huge horns)",
+    "female"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "leap"
+   ]
+  },
+  "yak": {
+   "label": "Yak / musk ox",
+   "class": "mammal",
+   "size": 2.4,
+   "height": 1.7,
+   "group": [
+    3,
+    10
+   ],
+   "active": "day",
+   "temper": "defensive",
+   "habitat": [
+    "open",
+    "rocks"
+   ],
+   "move": "herd",
+   "perHa": 0.03,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50.",
+   "variations": [
+    "dark",
+    "white",
+    "musk ox (brown, low horns)"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "run"
+   ]
+  },
+  "camel": {
+   "label": "Camel",
+   "class": "mammal",
+   "size": 2.8,
+   "height": 2.2,
+   "group": [
+    1,
+    6
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.02,
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/camel.glb",
+    "licence": "ours (paid, fal.ai Tripo P1, 2026-11-30)"
+   },
+   "status": "ready",
+   "recommend": "Have it (fal camel, bought for the camel test, US$0.50; walks on the Fauna Kit gait, paces like a real camel). Our procedural camel and a CC0 one are on the Camel test view for comparison.",
+   "variations": [
+    "one hump",
+    "two humps (needs a second model)"
+   ],
+   "anims": [
+    "idle",
+    "walk",
+    "sit",
+    "chew"
+   ]
+  },
+  "monkey": {
+   "label": "Monkey",
+   "class": "mammal",
+   "size": 0.6,
+   "height": 0.5,
+   "group": [
+    3,
+    10
+   ],
+   "active": "day",
+   "temper": "skittish",
+   "habitat": [
+    "canopy",
+    "trees"
+   ],
+   "move": "troop",
+   "perHa": 0.1,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 — RISK: climbs, four legs + long arms; the four-leg rig handles walking only.",
+   "variations": [
+    "brown",
+    "golden",
+    "black-and-white"
+   ],
+   "anims": [
+    "sit",
+    "walk",
+    "climb",
+    "leap"
+   ]
+  },
+  "otter": {
+   "label": "Otter",
+   "class": "mammal",
+   "size": 0.9,
+   "height": 0.3,
+   "group": [
+    1,
+    3
+   ],
+   "active": "dusk",
+   "temper": "skittish",
+   "habitat": [
+    "water",
+    "water_edge"
+   ],
+   "move": "solo",
+   "perHa": 0.05,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 — nice to have.",
+   "variations": [
+    "river otter",
+    "sea otter (floats on its back)"
+   ],
+   "anims": [
+    "swim",
+    "lope",
+    "sit up"
+   ]
+  },
+  "fey_deer": {
+   "label": "Fey deer",
+   "class": "fantasy",
+   "size": 1.7,
+   "height": 1.7,
+   "group": [
+    1,
+    4
+   ],
+   "active": "dusk",
+   "temper": "skittish",
+   "habitat": [
+    "trees",
+    "open"
+   ],
+   "move": "herd",
+   "perHa": 0.05,
+   "fantasy": true,
+   "source": {
+    "kind": "needs-paid"
+   },
+   "status": "needs-paid",
+   "recommend": "Paid (fal) $0.50 — a pale deer with branching glowing antlers and moss on its back; the glow is painted, the kit adds light.",
+   "variations": [
+    "white",
+    "moss green",
+    "twilight blue"
+   ],
+   "anims": [
+    "idle",
+    "graze",
+    "walk",
+    "vanish (fade)",
+    "gallop"
+   ]
+  },
+  "shadow_hound": {
+   "label": "Shadow hound",
+   "class": "fantasy",
+   "size": 1.5,
+   "height": 1,
+   "group": [
+    2,
+    5
+   ],
+   "active": "night",
+   "temper": "hostile",
+   "habitat": [
+    "trees",
+    "open"
+   ],
+   "move": "pack",
+   "perHa": 0.03,
+   "fantasy": true,
+   "source": {
+    "kind": "fal",
+    "model": "avatar-3d/fal/models/final/wolf.glb",
+    "licence": "ours (paid)",
+    "note": "the dire wolf tinted near-black with violet eyes"
+   },
+   "status": "ready",
+   "recommend": "Free now: the fal wolf, tinted dark with glowing eyes. Its own model (smoky mane, thin legs) is in the proposal as optional ($0.50).",
+   "variations": [
+    "black",
+    "violet",
+    "ash grey"
+   ],
+   "anims": [
+    "idle",
+    "stalk",
+    "run",
+    "attack",
+    "fade"
+   ]
+  },
+  "frost_fox": {
+   "label": "Frost fox",
+   "class": "fantasy",
+   "size": 0.95,
+   "height": 0.5,
+   "group": [
+    1,
+    3
+   ],
+   "active": "both",
+   "temper": "skittish",
+   "habitat": [
+    "open",
+    "trees"
+   ],
+   "move": "solo",
+   "perHa": 0.05,
+   "fantasy": true,
+   "source": {
+    "kind": "needs-paid",
+    "note": "free once the fox is bought: white tint + ice-blue glow on the tail tip"
+   },
+   "status": "needs-paid",
+   "recommend": "Free once the fox ($0.50) exists: white tint, blue-glowing tail tips.",
+   "variations": [
+    "white",
+    "ice blue"
+   ],
+   "anims": [
+    "as the fox"
+   ]
+  },
+  "ember_salamander": {
+   "label": "Ember salamander",
+   "class": "fantasy",
+   "size": 0.45,
+   "height": 0.07,
+   "group": [
+    1,
+    4
+   ],
+   "active": "both",
+   "temper": "defensive",
+   "habitat": [
+    "rocks",
+    "ground"
+   ],
+   "move": "dart",
+   "perHa": 0.5,
+   "fantasy": true,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): black lizard body, glowing orange cracks and frill.",
+   "variations": [
+    "orange",
+    "red",
+    "blue-flame"
+   ],
+   "anims": [
+    "bask",
+    "dart",
+    "glow pulse"
+   ]
+  },
+  "glow_moth": {
+   "label": "Glow moth",
+   "class": "fantasy",
+   "size": 0.12,
+   "height": 0.03,
+   "group": [
+    3,
+    12
+   ],
+   "active": "night",
+   "temper": "harmless",
+   "habitat": [
+    "trees",
+    "open",
+    "flowers"
+   ],
+   "move": "flutter",
+   "perHa": 0.9,
+   "fantasy": true,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): a large moth with glowing wing eyes and trailing tails.",
+   "variations": [
+    "cyan",
+    "violet",
+    "gold",
+    "rose"
+   ],
+   "anims": [
+    "slow flutter",
+    "drift",
+    "rest"
+   ]
+  },
+  "crystal_beetle": {
+   "label": "Crystal beetle",
+   "class": "fantasy",
+   "size": 0.18,
+   "height": 0.08,
+   "group": [
+    1,
+    5
+   ],
+   "active": "both",
+   "temper": "harmless",
+   "habitat": [
+    "rocks",
+    "ground"
+   ],
+   "move": "crawl",
+   "perHa": 0.7,
+   "fantasy": true,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): a big beetle whose shell grows faceted crystals that glow.",
+   "variations": [
+    "amethyst",
+    "aquamarine",
+    "rose quartz",
+    "citrine"
+   ],
+   "anims": [
+    "crawl",
+    "stop",
+    "glow pulse"
+   ]
+  },
+  "sky_ray": {
+   "label": "Sky ray",
+   "class": "fantasy",
+   "size": 2.4,
+   "height": 0.3,
+   "group": [
+    1,
+    4
+   ],
+   "active": "both",
+   "temper": "harmless",
+   "habitat": [
+    "sky"
+   ],
+   "move": "drift",
+   "perHa": 0.03,
+   "fantasy": true,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): a manta that swims through the air, wings rippling, glowing spots.",
+   "variations": [
+    "dusk blue",
+    "pearl",
+    "deep violet"
+   ],
+   "anims": [
+    "ripple glide",
+    "bank",
+    "slow climb"
+   ]
+  },
+  "spore_toad": {
+   "label": "Spore toad",
+   "class": "fantasy",
+   "size": 0.25,
+   "height": 0.15,
+   "group": [
+    1,
+    4
+   ],
+   "active": "both",
+   "temper": "harmless",
+   "habitat": [
+    "ground",
+    "water_edge"
+   ],
+   "move": "hop",
+   "perHa": 0.6,
+   "fantasy": true,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): a fat toad with glowing mushroom caps growing on its back.",
+   "variations": [
+    "teal caps",
+    "violet caps",
+    "red caps"
+   ],
+   "anims": [
+    "sit",
+    "croak",
+    "hop"
+   ]
+  },
+  "moon_hare": {
+   "label": "Moon hare",
+   "class": "fantasy",
+   "size": 0.55,
+   "height": 0.4,
+   "group": [
+    1,
+    3
+   ],
+   "active": "night",
+   "temper": "skittish",
+   "habitat": [
+    "open"
+   ],
+   "move": "hop",
+   "perHa": 0.2,
+   "fantasy": true,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done): a silver-white hare with long glowing ear tips.",
+   "variations": [
+    "silver",
+    "pale gold"
+   ],
+   "anims": [
+    "sit",
+    "lope",
+    "sprint"
+   ]
+  }
  },
  "biomes": {
-  "temperate_deciduous": { "deer": "c", "boar": "u", "wolf": "r", "fox": "u", "bear": "r", "badger": "u", "squirrel": "a", "rabbit": "c", "songbird": "a", "crow": "c", "owl": "u", "hawk": "u", "butterfly": "c", "moth": "c", "firefly": "u", "frog": "u", "snake": "r", "beetle": "c", "bat": "u" },
-  "temperate_mixed": { "deer": "c", "elk": "r", "boar": "u", "wolf": "u", "fox": "u", "bear": "u", "squirrel": "a", "rabbit": "c", "songbird": "a", "crow": "c", "owl": "u", "hawk": "u", "butterfly": "u", "moth": "c", "beetle": "c", "bat": "u" },
-  "boreal_taiga": { "elk": "c", "deer": "u", "wolf": "c", "bear": "u", "fox": "u", "squirrel": "c", "hare": "c", "songbird": "c", "crow": "c", "owl": "c", "hawk": "u", "moth": "u", "midges": "c", "beetle": "u" },
-  "temperate_rainforest": { "elk": "c", "deer": "c", "bear": "u", "wolf": "r", "squirrel": "c", "otter": "u", "frog": "c", "fish": "u", "songbird": "c", "crow": "c", "owl": "u", "beetle": "c", "moth": "c", "snake": "r" },
-  "mediterranean": { "goat": "c", "sheep": "u", "boar": "u", "fox": "u", "rabbit": "c", "lizard": "a", "snake": "u", "songbird": "c", "hawk": "u", "crow": "u", "butterfly": "c", "beetle": "u", "scorpion": "r" },
-  "savanna": { "antelope": "a", "horse": "u", "mountain_lion": "u", "hawk": "c", "crow": "u", "songbird": "c", "lizard": "c", "snake": "u", "beetle": "c", "butterfly": "u", "scorpion": "r" },
-  "tropical_rainforest": { "monkey": "c", "parrot": "a", "songbird": "c", "snake": "c", "lizard": "c", "frog": "a", "butterfly": "a", "firefly": "c", "beetle": "a", "bat": "c", "boar": "u", "mountain_lion": "r", "fish": "u", "dragonfly": "u" },
-  "tropical_dry": { "monkey": "u", "parrot": "c", "boar": "u", "antelope": "u", "lizard": "c", "snake": "c", "hawk": "u", "songbird": "c", "butterfly": "c", "beetle": "c", "bat": "u" },
-  "desert_xeric": { "lizard": "a", "snake": "c", "scorpion": "c", "hare": "u", "fox": "r", "camel": "r", "hawk": "u", "crow": "u", "beetle": "c", "bat": "u" },
-  "swamp_wetland": { "frog": "a", "heron": "c", "duck": "c", "snake": "c", "fish": "c", "dragonfly": "a", "midges": "a", "firefly": "c", "crow": "u", "boar": "r", "otter": "u", "moth": "c", "bat": "c" },
-  "mangrove_coast": { "crab": "a", "heron": "c", "gull": "c", "fish": "c", "parrot": "u", "snake": "u", "monkey": "u", "frog": "c", "midges": "c", "dragonfly": "c", "lizard": "u" },
-  "alpine_treeline": { "ibex": "c", "goat": "u", "yak": "r", "hawk": "c", "crow": "c", "hare": "u", "fox": "u", "wolf": "u", "bear": "r", "songbird": "u", "butterfly": "u" },
-  "riparian": { "duck": "a", "heron": "c", "goose": "c", "fish": "a", "frog": "c", "otter": "u", "dragonfly": "a", "songbird": "c", "deer": "u", "butterfly": "c", "rabbit": "u", "snake": "u", "midges": "c", "bat": "c" },
-  "orchard": { "songbird": "a", "crow": "c", "butterfly": "a", "rabbit": "c", "hen": "c", "sheep": "u", "pig": "u", "horse": "r", "squirrel": "c", "beetle": "u", "moth": "c", "bat": "u", "rat": "u" },
-  "citrus_grove": { "songbird": "c", "butterfly": "a", "lizard": "c", "hen": "u", "goat": "u", "parrot": "r", "beetle": "c", "moth": "u" },
-  "olive_grove": { "goat": "c", "sheep": "c", "songbird": "c", "lizard": "c", "crow": "u", "butterfly": "c", "beetle": "c", "rabbit": "u", "hawk": "r", "snake": "r" },
-  "autumn_deciduous": { "deer": "c", "boar": "c", "squirrel": "a", "crow": "c", "owl": "u", "songbird": "c", "goose": "c", "fox": "u", "badger": "u", "rabbit": "c", "wolf": "r", "moth": "u", "beetle": "c", "bat": "u" },
-  "elder_grove": { "fey_deer": "u", "deer": "c", "owl": "c", "songbird": "c", "squirrel": "a", "glow_moth": "c", "firefly": "c", "spirit_bird": "r", "butterfly": "c", "bear": "r", "moon_hare": "u" },
-  "meadow": { "rabbit": "a", "hare": "c", "deer": "u", "fox": "u", "sheep": "u", "cow": "u", "horse": "u", "songbird": "a", "crow": "c", "hawk": "c", "goose": "r", "butterfly": "a", "firefly": "c", "beetle": "c", "moth": "c", "bat": "u", "snake": "r" },
-  "hills": { "sheep": "c", "goat": "u", "horse": "u", "deer": "u", "rabbit": "c", "hare": "c", "fox": "u", "wolf": "r", "hawk": "c", "crow": "c", "songbird": "c", "butterfly": "c", "beetle": "u" },
-  "shrubland": { "rabbit": "c", "lizard": "c", "snake": "c", "goat": "u", "fox": "u", "hawk": "c", "songbird": "c", "crow": "u", "beetle": "c", "butterfly": "u", "scorpion": "r" },
-  "moor": { "sheep": "c", "hare": "c", "deer": "u", "fox": "u", "badger": "r", "horse": { "c": "u", "group": [2, 6] }, "hawk": "u", "crow": "c", "songbird": "c", "midges": "c", "moth": "u", "frog": "u", "snake": "r", "bat": "u" },
-  "tundra": { "hare": "c", "fox": "c", "wolf": "u", "bear": "r", "yak": "u", "mammoth": "r", "goose": "c", "owl": "u", "crow": "u", "midges": "a" },
-  "glacier": { "bear": "r", "seal": "u", "frost_fox": "u", "hawk": "r", "crow": "r" },
-  "sand_desert": { "camel": "u", "scorpion": "c", "snake": "u", "lizard": "c", "beetle": "c", "fox": "r", "hawk": "r", "crow": "r", "bat": "r" },
-  "badlands": { "lizard": "c", "snake": "c", "scorpion": "u", "ibex": "u", "mountain_lion": "u", "hare": "u", "hawk": "c", "crow": "c", "beetle": "c", "bat": "u" },
-  "fen": { "duck": "a", "goose": "c", "heron": "c", "frog": "a", "fish": "c", "dragonfly": "a", "midges": "a", "snake": "u", "otter": "u", "deer": "r", "songbird": "c", "crow": "u", "moth": "c", "bat": "c" },
-  "beach": { "gull": "a", "crab": "a", "seal": "u", "fish": "c", "heron": "r", "crow": "r", "beetle": "u" },
-  "sea_cliffs": { "gull": "a", "seal": "c", "hawk": "u", "crow": "u", "goat": "u", "rabbit": "u", "sheep": "r", "butterfly": "r" },
-  "mountain_rock": { "ibex": "c", "goat": "c", "yak": "r", "mountain_lion": "u", "wolf": "r", "bear": "r", "hawk": "c", "crow": "c", "lizard": "u", "bat": "u" },
-  "snow_peaks": { "ibex": "u", "yak": "u", "frost_fox": "r", "mammoth": "r", "wolf": "r", "hawk": "u", "crow": "u" },
-  "volcanic_ashlands": { "ember_salamander": "c", "lizard": "u", "crow": "c", "beetle": "c", "scorpion": "u", "rat": "u", "bat": "u" },
-  "fey_glade": { "fey_deer": "c", "moon_hare": "c", "deer": "u", "squirrel": "c", "songbird": "a", "spirit_bird": "u", "butterfly": "a", "glow_moth": "a", "firefly": "a", "frog": "u", "dragonfly": "c" },
-  "mushroom_forest": { "spore_toad": "a", "glow_moth": "a", "beetle": "a", "crystal_beetle": "u", "frog": "c", "snake": "u", "rat": "c", "owl": "u", "bat": "c", "moth": "c", "midges": "c", "firefly": "c" },
-  "crystal_fields": { "crystal_beetle": "a", "sky_ray": "u", "glow_moth": "c", "lizard": "u", "moon_hare": "r", "hawk": "r", "crow": "r" },
-  "haunted_marsh": { "crow": "a", "bat": "a", "shadow_hound": "u", "frog": "c", "snake": "c", "rat": "c", "owl": "c", "heron": "r", "fish": "u", "glow_moth": "u", "midges": "a", "moth": "c" },
-  "ash_plain": { "crow": "a", "ember_salamander": "u", "shadow_hound": "r", "beetle": "c", "scorpion": "u", "rat": "u", "bat": "c", "hawk": "r" },
-  "blighted_wood": { "crow": "a", "shadow_hound": "c", "wolf": "u", "boar": "u", "rat": "a", "bat": "a", "snake": "c", "owl": "u", "beetle": "c", "moth": "c", "midges": "c" },
-  "gloom_hills": { "crow": "a", "shadow_hound": "u", "wolf": "c", "goat": "u", "rat": "u", "snake": "u", "owl": "u", "hawk": "r", "bat": "c" },
-  "sky_meadow": { "sky_ray": "c", "spirit_bird": "u", "moon_hare": "c", "goat": "u", "ibex": "u", "sheep": "u", "hawk": "c", "songbird": "c", "butterfly": "a", "glow_moth": "u" },
-  "ruin_desert": { "scorpion": "c", "lizard": "c", "snake": "c", "camel": "u", "fox": "r", "rat": "u", "crow": "c", "hawk": "c", "beetle": "c", "bat": "c" },
-  "tide_shore": { "crab": "a", "fish": "a", "gull": "c", "seal": "u", "heron": "u", "parrot": "r", "lizard": "u", "sky_ray": "r", "dragonfly": "u" },
-  "spirit_wood": { "fey_deer": "c", "deer": "c", "fox": "u", "moon_hare": "u", "squirrel": "a", "crow": "c", "owl": "c", "spirit_bird": "c", "goose": "u", "songbird": "c", "glow_moth": "c", "firefly": "u" },
-  "bone_fields": { "crow": "a", "hawk": "c", "shadow_hound": "u", "wolf": "u", "rat": "c", "snake": "c", "lizard": "c", "scorpion": "u", "beetle": "a", "bat": "u" },
-  "petrified_forest": { "lizard": "c", "crystal_beetle": "c", "snake": "u", "hare": "u", "ibex": "r", "crow": "u", "hawk": "u", "beetle": "c", "moth": "u", "bat": "u" },
-  "frostwood": { "frost_fox": "c", "wolf": "c", "elk": "u", "deer": "u", "bear": "r", "hare": "c", "squirrel": "u", "owl": "c", "crow": "c", "spirit_bird": "r" }
+  "temperate_deciduous": {
+   "deer": "c",
+   "boar": "u",
+   "wolf": "r",
+   "fox": "u",
+   "bear": "r",
+   "badger": "u",
+   "squirrel": "a",
+   "rabbit": "c",
+   "songbird": "a",
+   "crow": "c",
+   "owl": "u",
+   "hawk": "u",
+   "butterfly": "c",
+   "moth": "c",
+   "firefly": "u",
+   "frog": "u",
+   "snake": "r",
+   "beetle": "c",
+   "bat": "u"
+  },
+  "temperate_mixed": {
+   "deer": "c",
+   "elk": "r",
+   "boar": "u",
+   "wolf": "u",
+   "fox": "u",
+   "bear": "u",
+   "squirrel": "a",
+   "rabbit": "c",
+   "songbird": "a",
+   "crow": "c",
+   "owl": "u",
+   "hawk": "u",
+   "butterfly": "u",
+   "moth": "c",
+   "beetle": "c",
+   "bat": "u"
+  },
+  "boreal_taiga": {
+   "elk": "c",
+   "deer": "u",
+   "wolf": "c",
+   "bear": "u",
+   "fox": "u",
+   "squirrel": "c",
+   "hare": "c",
+   "songbird": "c",
+   "crow": "c",
+   "owl": "c",
+   "hawk": "u",
+   "moth": "u",
+   "midges": "c",
+   "beetle": "u"
+  },
+  "temperate_rainforest": {
+   "elk": "c",
+   "deer": "c",
+   "bear": "u",
+   "wolf": "r",
+   "squirrel": "c",
+   "otter": "u",
+   "frog": "c",
+   "fish": "u",
+   "songbird": "c",
+   "crow": "c",
+   "owl": "u",
+   "beetle": "c",
+   "moth": "c",
+   "snake": "r"
+  },
+  "mediterranean": {
+   "goat": "c",
+   "sheep": "u",
+   "boar": "u",
+   "fox": "u",
+   "rabbit": "c",
+   "lizard": "a",
+   "snake": "u",
+   "songbird": "c",
+   "hawk": "u",
+   "crow": "u",
+   "butterfly": "c",
+   "beetle": "u",
+   "scorpion": "r"
+  },
+  "savanna": {
+   "antelope": "a",
+   "horse": "u",
+   "mountain_lion": "u",
+   "hawk": "c",
+   "crow": "u",
+   "songbird": "c",
+   "lizard": "c",
+   "snake": "u",
+   "beetle": "c",
+   "butterfly": "u",
+   "scorpion": "r"
+  },
+  "tropical_rainforest": {
+   "monkey": "c",
+   "parrot": "a",
+   "songbird": "c",
+   "snake": "c",
+   "lizard": "c",
+   "frog": "a",
+   "butterfly": "a",
+   "firefly": "c",
+   "beetle": "a",
+   "bat": "c",
+   "boar": "u",
+   "mountain_lion": "r",
+   "fish": "u",
+   "dragonfly": "u"
+  },
+  "tropical_dry": {
+   "monkey": "u",
+   "parrot": "c",
+   "boar": "u",
+   "antelope": "u",
+   "lizard": "c",
+   "snake": "c",
+   "hawk": "u",
+   "songbird": "c",
+   "butterfly": "c",
+   "beetle": "c",
+   "bat": "u"
+  },
+  "desert_xeric": {
+   "lizard": "a",
+   "snake": "c",
+   "scorpion": "c",
+   "hare": "u",
+   "fox": "r",
+   "camel": "r",
+   "hawk": "u",
+   "crow": "u",
+   "beetle": "c",
+   "bat": "u"
+  },
+  "swamp_wetland": {
+   "frog": "a",
+   "heron": "c",
+   "duck": "c",
+   "snake": "c",
+   "fish": "c",
+   "dragonfly": "a",
+   "midges": "a",
+   "firefly": "c",
+   "crow": "u",
+   "boar": "r",
+   "otter": "u",
+   "moth": "c",
+   "bat": "c"
+  },
+  "mangrove_coast": {
+   "crab": "a",
+   "heron": "c",
+   "gull": "c",
+   "fish": "c",
+   "parrot": "u",
+   "snake": "u",
+   "monkey": "u",
+   "frog": "c",
+   "midges": "c",
+   "dragonfly": "c",
+   "lizard": "u"
+  },
+  "alpine_treeline": {
+   "ibex": "c",
+   "goat": "u",
+   "yak": "r",
+   "hawk": "c",
+   "crow": "c",
+   "hare": "u",
+   "fox": "u",
+   "wolf": "u",
+   "bear": "r",
+   "songbird": "u",
+   "butterfly": "u"
+  },
+  "riparian": {
+   "duck": "a",
+   "heron": "c",
+   "goose": "c",
+   "fish": "a",
+   "frog": "c",
+   "otter": "u",
+   "dragonfly": "a",
+   "songbird": "c",
+   "deer": "u",
+   "butterfly": "c",
+   "rabbit": "u",
+   "snake": "u",
+   "midges": "c",
+   "bat": "c"
+  },
+  "orchard": {
+   "songbird": "a",
+   "crow": "c",
+   "butterfly": "a",
+   "rabbit": "c",
+   "hen": "c",
+   "sheep": "u",
+   "pig": "u",
+   "horse": "r",
+   "squirrel": "c",
+   "beetle": "u",
+   "moth": "c",
+   "bat": "u",
+   "rat": "u"
+  },
+  "citrus_grove": {
+   "songbird": "c",
+   "butterfly": "a",
+   "lizard": "c",
+   "hen": "u",
+   "goat": "u",
+   "parrot": "r",
+   "beetle": "c",
+   "moth": "u"
+  },
+  "olive_grove": {
+   "goat": "c",
+   "sheep": "c",
+   "songbird": "c",
+   "lizard": "c",
+   "crow": "u",
+   "butterfly": "c",
+   "beetle": "c",
+   "rabbit": "u",
+   "hawk": "r",
+   "snake": "r"
+  },
+  "autumn_deciduous": {
+   "deer": "c",
+   "boar": "c",
+   "squirrel": "a",
+   "crow": "c",
+   "owl": "u",
+   "songbird": "c",
+   "goose": "c",
+   "fox": "u",
+   "badger": "u",
+   "rabbit": "c",
+   "wolf": "r",
+   "moth": "u",
+   "beetle": "c",
+   "bat": "u"
+  },
+  "elder_grove": {
+   "fey_deer": "u",
+   "deer": "c",
+   "owl": "c",
+   "songbird": "c",
+   "squirrel": "a",
+   "glow_moth": "c",
+   "firefly": "c",
+   "spirit_bird": "r",
+   "butterfly": "c",
+   "bear": "r",
+   "moon_hare": "u"
+  },
+  "meadow": {
+   "rabbit": "a",
+   "hare": "c",
+   "deer": "u",
+   "fox": "u",
+   "sheep": "u",
+   "cow": "u",
+   "horse": "u",
+   "songbird": "a",
+   "crow": "c",
+   "hawk": "c",
+   "goose": "r",
+   "butterfly": "a",
+   "firefly": "c",
+   "beetle": "c",
+   "moth": "c",
+   "bat": "u",
+   "snake": "r"
+  },
+  "hills": {
+   "sheep": "c",
+   "goat": "u",
+   "horse": "u",
+   "deer": "u",
+   "rabbit": "c",
+   "hare": "c",
+   "fox": "u",
+   "wolf": "r",
+   "hawk": "c",
+   "crow": "c",
+   "songbird": "c",
+   "butterfly": "c",
+   "beetle": "u"
+  },
+  "shrubland": {
+   "rabbit": "c",
+   "lizard": "c",
+   "snake": "c",
+   "goat": "u",
+   "fox": "u",
+   "hawk": "c",
+   "songbird": "c",
+   "crow": "u",
+   "beetle": "c",
+   "butterfly": "u",
+   "scorpion": "r"
+  },
+  "moor": {
+   "sheep": "c",
+   "hare": "c",
+   "deer": "u",
+   "fox": "u",
+   "badger": "r",
+   "horse": {
+    "c": "u",
+    "group": [
+     2,
+     6
+    ]
+   },
+   "hawk": "u",
+   "crow": "c",
+   "songbird": "c",
+   "midges": "c",
+   "moth": "u",
+   "frog": "u",
+   "snake": "r",
+   "bat": "u"
+  },
+  "tundra": {
+   "hare": "c",
+   "fox": "c",
+   "wolf": "u",
+   "bear": "r",
+   "yak": "u",
+   "mammoth": "r",
+   "goose": "c",
+   "owl": "u",
+   "crow": "u",
+   "midges": "a"
+  },
+  "glacier": {
+   "bear": "r",
+   "seal": "u",
+   "frost_fox": "u",
+   "hawk": "r",
+   "crow": "r"
+  },
+  "sand_desert": {
+   "camel": "u",
+   "scorpion": "c",
+   "snake": "u",
+   "lizard": "c",
+   "beetle": "c",
+   "fox": "r",
+   "hawk": "r",
+   "crow": "r",
+   "bat": "r"
+  },
+  "badlands": {
+   "lizard": "c",
+   "snake": "c",
+   "scorpion": "u",
+   "ibex": "u",
+   "mountain_lion": "u",
+   "hare": "u",
+   "hawk": "c",
+   "crow": "c",
+   "beetle": "c",
+   "bat": "u"
+  },
+  "fen": {
+   "duck": "a",
+   "goose": "c",
+   "heron": "c",
+   "frog": "a",
+   "fish": "c",
+   "dragonfly": "a",
+   "midges": "a",
+   "snake": "u",
+   "otter": "u",
+   "deer": "r",
+   "songbird": "c",
+   "crow": "u",
+   "moth": "c",
+   "bat": "c"
+  },
+  "beach": {
+   "gull": "a",
+   "crab": "a",
+   "seal": "u",
+   "fish": "c",
+   "heron": "r",
+   "crow": "r",
+   "beetle": "u"
+  },
+  "sea_cliffs": {
+   "gull": "a",
+   "seal": "c",
+   "hawk": "u",
+   "crow": "u",
+   "goat": "u",
+   "rabbit": "u",
+   "sheep": "r",
+   "butterfly": "r"
+  },
+  "mountain_rock": {
+   "ibex": "c",
+   "goat": "c",
+   "yak": "r",
+   "mountain_lion": "u",
+   "wolf": "r",
+   "bear": "r",
+   "hawk": "c",
+   "crow": "c",
+   "lizard": "u",
+   "bat": "u"
+  },
+  "snow_peaks": {
+   "ibex": "u",
+   "yak": "u",
+   "frost_fox": "r",
+   "mammoth": "r",
+   "wolf": "r",
+   "hawk": "u",
+   "crow": "u"
+  },
+  "volcanic_ashlands": {
+   "ember_salamander": "c",
+   "lizard": "u",
+   "crow": "c",
+   "beetle": "c",
+   "scorpion": "u",
+   "rat": "u",
+   "bat": "u"
+  },
+  "fey_glade": {
+   "fey_deer": "c",
+   "moon_hare": "c",
+   "deer": "u",
+   "squirrel": "c",
+   "songbird": "a",
+   "spirit_bird": "u",
+   "butterfly": "a",
+   "glow_moth": "a",
+   "firefly": "a",
+   "frog": "u",
+   "dragonfly": "c"
+  },
+  "mushroom_forest": {
+   "spore_toad": "a",
+   "glow_moth": "a",
+   "beetle": "a",
+   "crystal_beetle": "u",
+   "frog": "c",
+   "snake": "u",
+   "rat": "c",
+   "owl": "u",
+   "bat": "c",
+   "moth": "c",
+   "midges": "c",
+   "firefly": "c"
+  },
+  "crystal_fields": {
+   "crystal_beetle": "a",
+   "sky_ray": "u",
+   "glow_moth": "c",
+   "lizard": "u",
+   "moon_hare": "r",
+   "hawk": "r",
+   "crow": "r"
+  },
+  "haunted_marsh": {
+   "crow": "a",
+   "bat": "a",
+   "shadow_hound": "u",
+   "frog": "c",
+   "snake": "c",
+   "rat": "c",
+   "owl": "c",
+   "heron": "r",
+   "fish": "u",
+   "glow_moth": "u",
+   "midges": "a",
+   "moth": "c"
+  },
+  "ash_plain": {
+   "crow": "a",
+   "ember_salamander": "u",
+   "shadow_hound": "r",
+   "beetle": "c",
+   "scorpion": "u",
+   "rat": "u",
+   "bat": "c",
+   "hawk": "r"
+  },
+  "blighted_wood": {
+   "crow": "a",
+   "shadow_hound": "c",
+   "wolf": "u",
+   "boar": "u",
+   "rat": "a",
+   "bat": "a",
+   "snake": "c",
+   "owl": "u",
+   "beetle": "c",
+   "moth": "c",
+   "midges": "c"
+  },
+  "gloom_hills": {
+   "crow": "a",
+   "shadow_hound": "u",
+   "wolf": "c",
+   "goat": "u",
+   "rat": "u",
+   "snake": "u",
+   "owl": "u",
+   "hawk": "r",
+   "bat": "c"
+  },
+  "sky_meadow": {
+   "sky_ray": "c",
+   "spirit_bird": "u",
+   "moon_hare": "c",
+   "goat": "u",
+   "ibex": "u",
+   "sheep": "u",
+   "hawk": "c",
+   "songbird": "c",
+   "butterfly": "a",
+   "glow_moth": "u"
+  },
+  "ruin_desert": {
+   "scorpion": "c",
+   "lizard": "c",
+   "snake": "c",
+   "camel": "u",
+   "fox": "r",
+   "rat": "u",
+   "crow": "c",
+   "hawk": "c",
+   "beetle": "c",
+   "bat": "c"
+  },
+  "tide_shore": {
+   "crab": "a",
+   "fish": "a",
+   "gull": "c",
+   "seal": "u",
+   "heron": "u",
+   "parrot": "r",
+   "lizard": "u",
+   "sky_ray": "r",
+   "dragonfly": "u"
+  },
+  "spirit_wood": {
+   "fey_deer": "c",
+   "deer": "c",
+   "fox": "u",
+   "moon_hare": "u",
+   "squirrel": "a",
+   "crow": "c",
+   "owl": "c",
+   "spirit_bird": "c",
+   "goose": "u",
+   "songbird": "c",
+   "glow_moth": "c",
+   "firefly": "u"
+  },
+  "bone_fields": {
+   "crow": "a",
+   "hawk": "c",
+   "shadow_hound": "u",
+   "wolf": "u",
+   "rat": "c",
+   "snake": "c",
+   "lizard": "c",
+   "scorpion": "u",
+   "beetle": "a",
+   "bat": "u"
+  },
+  "petrified_forest": {
+   "lizard": "c",
+   "crystal_beetle": "c",
+   "snake": "u",
+   "hare": "u",
+   "ibex": "r",
+   "crow": "u",
+   "hawk": "u",
+   "beetle": "c",
+   "moth": "u",
+   "bat": "u"
+  },
+  "frostwood": {
+   "frost_fox": "c",
+   "wolf": "c",
+   "elk": "u",
+   "deer": "u",
+   "bear": "r",
+   "hare": "c",
+   "squirrel": "u",
+   "owl": "c",
+   "crow": "c",
+   "spirit_bird": "r"
+  }
  },
  "sources": [
-  { "id": "procedural", "name": "This kit's code (procedural)", "licence": "ours", "cost": 0, "what": "Birds (12 kinds), rabbit, hare, squirrel, rat, frog, fish, insects, snake, lizard, crab, scorpion and 7 fantasy small creatures", "verdict": "Use for every small animal and every bird: smooth painted bodies, feathered wings, animated on the graphics card, hundreds at once." },
-  { "id": "fal", "name": "fal.ai models we already paid for (avatar-3d/fal)", "licence": "ours (paid)", "cost": 0, "what": "Dire wolf, brown bear, bristleback boar, mountain lion, riding horse (saddled); rigged free by quad_rig.py, moved by js/beast.js", "verdict": "Use: the painted hand-made look the owner wants. Tints give black / polar bears, white / black wolves, shadow hounds." },
-  { "id": "quaternius-animals", "name": "Quaternius animated animals (in assets/quaternius/animals)", "licence": "CC0 1.0", "cost": 0, "what": "Stag, cow, bull, sheep, horse, raccoon, chicken, rat, bat — what Oathwild uses now", "verdict": "Replace: flat-shaded low-poly (the 'blocky' look the owner reported). Hen, rat and bat are now procedural here; the rest are in the fal proposal." },
-  { "id": "quaternius-other", "name": "Quaternius's other animal packs (LowPoly Animated Animals, Farm Animals, Animal Pack Vol. 2 — itch.io / OpenGameArt / Poly Pizza)", "licence": "CC0 1.0", "cost": 0, "what": "Fox, wolf, deer, alpaca, husky and farm animals in the same style", "verdict": "Not downloaded: same flat low-poly style as what we have, so no better." },
-  { "id": "kenney", "name": "Kenney (kenney.nl) animal / cube kits", "licence": "CC0 1.0", "cost": 0, "what": "Blocky toy animals", "verdict": "No — more blocky than Quaternius." },
-  { "id": "poly-pizza", "name": "Poly Pizza (Google Poly archive)", "licence": "mostly CC-BY 3.0 (credit needed), some CC0", "cost": 0, "what": "Many single animals by many authors, mostly static (no animation), mixed styles", "verdict": "No — unrigged and every model in a different style; would clash." },
-  { "id": "opengameart", "name": "OpenGameArt animated animals", "licence": "CC0 / CC-BY (varies)", "cost": 0, "what": "Quaternius mirrors; a CC0 animated wolf / eagle / cat set (2017, flat shaded); 2D pixel-art animal sprites", "verdict": "No — flat-shaded or 2D." },
-  { "id": "sketchfab", "name": "Sketchfab CC0 / CC-BY stylised animals", "licence": "per model (CC-BY needs credit)", "cost": 0, "what": "Some good hand-painted animals exist, one author at a time", "verdict": "Not downloaded: needs an account to download, every animal a different painter, rigs differ. Worth a look by hand for one-off heroes only." },
-  { "id": "paid-packs", "name": "Paid stylised packs (e.g. CGTrader 'forest animals' kits, ~$10 each)", "licence": "royalty-free (not CC0)", "cost": 10, "what": "Rigged, animated, hand-painted deer / fox / wolf sets", "verdict": "Possible later, but the fal path matches our other models' look and costs about the same per animal; not proposed." }
+  {
+   "id": "procedural",
+   "name": "This kit's code (procedural)",
+   "licence": "ours",
+   "cost": 0,
+   "what": "Birds (12 kinds), rabbit, hare, squirrel, rat, frog, fish, insects, snake, lizard, crab, scorpion and 7 fantasy small creatures",
+   "verdict": "Use for every small animal and every bird: smooth painted bodies, feathered wings, animated on the graphics card, hundreds at once."
+  },
+  {
+   "id": "fal",
+   "name": "fal.ai models we already paid for (avatar-3d/fal)",
+   "licence": "ours (paid)",
+   "cost": 0,
+   "what": "Dire wolf, brown bear, bristleback boar, mountain lion, riding horse (saddled); rigged free by quad_rig.py, moved by js/beast.js",
+   "verdict": "Use: the painted hand-made look the owner wants. Tints give black / polar bears, white / black wolves, shadow hounds."
+  },
+  {
+   "id": "quaternius-animals",
+   "name": "Quaternius animated animals (in assets/quaternius/animals)",
+   "licence": "CC0 1.0",
+   "cost": 0,
+   "what": "Stag, cow, bull, sheep, horse, raccoon, chicken, rat, bat — what Oathwild uses now",
+   "verdict": "Replace: flat-shaded low-poly (the 'blocky' look the owner reported). Hen, rat and bat are now procedural here; the rest are in the fal proposal."
+  },
+  {
+   "id": "quaternius-other",
+   "name": "Quaternius's other animal packs (LowPoly Animated Animals, Farm Animals, Animal Pack Vol. 2 — itch.io / OpenGameArt / Poly Pizza)",
+   "licence": "CC0 1.0",
+   "cost": 0,
+   "what": "Fox, wolf, deer, alpaca, husky and farm animals in the same style",
+   "verdict": "Not downloaded: same flat low-poly style as what we have, so no better."
+  },
+  {
+   "id": "kenney",
+   "name": "Kenney (kenney.nl) animal / cube kits",
+   "licence": "CC0 1.0",
+   "cost": 0,
+   "what": "Blocky toy animals",
+   "verdict": "No — more blocky than Quaternius."
+  },
+  {
+   "id": "poly-pizza",
+   "name": "Poly Pizza (Google Poly archive)",
+   "licence": "mostly CC-BY 3.0 (credit needed), some CC0",
+   "cost": 0,
+   "what": "Many single animals by many authors, mostly static (no animation), mixed styles",
+   "verdict": "No — unrigged and every model in a different style; would clash."
+  },
+  {
+   "id": "opengameart",
+   "name": "OpenGameArt animated animals",
+   "licence": "CC0 / CC-BY (varies)",
+   "cost": 0,
+   "what": "Quaternius mirrors; a CC0 animated wolf / eagle / cat set (2017, flat shaded); 2D pixel-art animal sprites",
+   "verdict": "No — flat-shaded or 2D."
+  },
+  {
+   "id": "sketchfab",
+   "name": "Sketchfab CC0 / CC-BY stylised animals",
+   "licence": "per model (CC-BY needs credit)",
+   "cost": 0,
+   "what": "Some good hand-painted animals exist, one author at a time",
+   "verdict": "Not downloaded: needs an account to download, every animal a different painter, rigs differ. Worth a look by hand for one-off heroes only."
+  },
+  {
+   "id": "paid-packs",
+   "name": "Paid stylised packs (e.g. CGTrader 'forest animals' kits, ~$10 each)",
+   "licence": "royalty-free (not CC0)",
+   "cost": 10,
+   "what": "Rigged, animated, hand-painted deer / fox / wolf sets",
+   "verdict": "Possible later, but the fal path matches our other models' look and costs about the same per animal; not proposed."
+  },
+  {
+   "id": "oga-camel",
+   "name": "OpenGameArt camel base mesh (noway, 2013) — assets/oga-camel",
+   "licence": "CC0 1.0",
+   "cost": 0,
+   "what": "One untextured, unrigged camel shape (727 faces)",
+   "verdict": "Downloaded for the camel test; rigged and painted here. A good outline but no face, hair or picture: below both the fal and our procedural camel."
+  }
  ],
  "proposal": {
   "_about": "Costs from avatar-3d/fal/data/spend.json: Tripo P1 image-to-3D = US$0.50 per model (51 jobs, 25.50 in all). The four-leg rig (tools/blender/quad_rig.py) and the animation (js/beast.js) are ours and free; the drawing (Codex) is free. +30% = the margin the model catalogue uses for a model that comes back wrong (owner rule: no redos without asking). The fal account had about US$1.30 left after round 3 (rounds: 50 added, 48.70 spent) — top it up first.",
   "price": 0.5,
   "retry": 0.3,
   "rows": [
-   { "kind": "deer", "model": "Red deer stag", "priority": "must", "note": "the most-seen wild animal; replaces the blocky stag" },
-   { "kind": "deer", "model": "Doe (also fawn at 55% size)", "priority": "must", "note": "herds need does" },
-   { "kind": "fox", "model": "Red fox (arctic / fennec / frost fox are tints)", "priority": "must", "note": "4 animals from one model" },
-   { "kind": "horse", "model": "Wild horse, no saddle (pony = 80%)", "priority": "must", "note": "same drawing as the riding horse, saddle left out" },
-   { "kind": "sheep", "model": "Sheep (ram = second model, not proposed)", "priority": "must", "note": "every village" },
-   { "kind": "cow", "model": "Cow", "priority": "must", "note": "every farm" },
-   { "kind": "goat", "model": "Goat (mountain goat = tint)", "priority": "must", "note": "farms, hills, mountains" },
-   { "kind": "pig", "model": "Pig", "priority": "should", "note": "farms" },
-   { "kind": "bull", "model": "Bull / ox", "priority": "should", "note": "the Field Bull foe; carts" },
-   { "kind": "elk", "model": "Elk", "priority": "should", "note": "boreal and frost woods" },
-   { "kind": "antelope", "model": "Antelope", "priority": "should", "note": "savanna herds" },
-   { "kind": "ibex", "model": "Ibex", "priority": "should", "note": "mountains, badlands" },
-   { "kind": "fey_deer", "model": "Fey deer", "priority": "should", "note": "fey glade, spirit wood, elder grove" },
-   { "kind": "badger", "model": "Badger", "priority": "nice", "note": "woods at night" },
-   { "kind": "raccoon", "model": "Raccoon", "priority": "nice", "note": "replaces the blocky one" },
-   { "kind": "yak", "model": "Yak / musk ox", "priority": "nice", "note": "cold open land" },
-   { "kind": "mammoth", "model": "Mammoth", "priority": "nice", "note": "tundra, snow peaks" },
-   { "kind": "camel", "model": "Camel", "priority": "nice", "note": "deserts, desert towns" },
-   { "kind": "otter", "model": "Otter", "priority": "nice", "note": "rivers" },
-   { "kind": "seal", "model": "Seal", "priority": "nice", "note": "RISK: no legs — needs a body-bend rig (free code)" },
-   { "kind": "monkey", "model": "Monkey", "priority": "nice", "note": "RISK: climbing not covered by the four-leg rig" },
-   { "kind": "shadow_hound", "model": "Shadow hound (own model)", "priority": "nice", "note": "optional — the tinted wolf works now" }
+   {
+    "kind": "deer",
+    "model": "Red deer stag",
+    "priority": "must",
+    "note": "the most-seen wild animal; replaces the blocky stag"
+   },
+   {
+    "kind": "deer",
+    "model": "Doe (also fawn at 55% size)",
+    "priority": "must",
+    "note": "herds need does"
+   },
+   {
+    "kind": "fox",
+    "model": "Red fox (arctic / fennec / frost fox are tints)",
+    "priority": "must",
+    "note": "4 animals from one model"
+   },
+   {
+    "kind": "horse",
+    "model": "Wild horse, no saddle (pony = 80%)",
+    "priority": "must",
+    "note": "same drawing as the riding horse, saddle left out"
+   },
+   {
+    "kind": "sheep",
+    "model": "Sheep (ram = second model, not proposed)",
+    "priority": "must",
+    "note": "every village"
+   },
+   {
+    "kind": "cow",
+    "model": "Cow",
+    "priority": "must",
+    "note": "every farm"
+   },
+   {
+    "kind": "goat",
+    "model": "Goat (mountain goat = tint)",
+    "priority": "must",
+    "note": "farms, hills, mountains"
+   },
+   {
+    "kind": "pig",
+    "model": "Pig",
+    "priority": "should",
+    "note": "farms"
+   },
+   {
+    "kind": "bull",
+    "model": "Bull / ox",
+    "priority": "should",
+    "note": "the Field Bull foe; carts"
+   },
+   {
+    "kind": "elk",
+    "model": "Elk",
+    "priority": "should",
+    "note": "boreal and frost woods"
+   },
+   {
+    "kind": "antelope",
+    "model": "Antelope",
+    "priority": "should",
+    "note": "savanna herds"
+   },
+   {
+    "kind": "ibex",
+    "model": "Ibex",
+    "priority": "should",
+    "note": "mountains, badlands"
+   },
+   {
+    "kind": "fey_deer",
+    "model": "Fey deer",
+    "priority": "should",
+    "note": "fey glade, spirit wood, elder grove"
+   },
+   {
+    "kind": "badger",
+    "model": "Badger",
+    "priority": "nice",
+    "note": "woods at night"
+   },
+   {
+    "kind": "raccoon",
+    "model": "Raccoon",
+    "priority": "nice",
+    "note": "replaces the blocky one"
+   },
+   {
+    "kind": "yak",
+    "model": "Yak / musk ox",
+    "priority": "nice",
+    "note": "cold open land"
+   },
+   {
+    "kind": "mammoth",
+    "model": "Mammoth",
+    "priority": "nice",
+    "note": "tundra, snow peaks"
+   },
+   {
+    "kind": "otter",
+    "model": "Otter",
+    "priority": "nice",
+    "note": "rivers"
+   },
+   {
+    "kind": "seal",
+    "model": "Seal",
+    "priority": "nice",
+    "note": "RISK: no legs — needs a body-bend rig (free code)"
+   },
+   {
+    "kind": "monkey",
+    "model": "Monkey",
+    "priority": "nice",
+    "note": "RISK: climbing not covered by the four-leg rig"
+   },
+   {
+    "kind": "shadow_hound",
+    "model": "Shadow hound (own model)",
+    "priority": "nice",
+    "note": "optional — the tinted wolf works now"
+   }
   ]
  }
 }

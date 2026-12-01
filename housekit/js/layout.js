@@ -25,6 +25,7 @@
 //     farms:   [{ at:[x,z], size:[w,d], yaw, fence, store }]   a fenced field: gate + track to the nearest street + hay store (planFarm)
 //     bridges: [{ a:[x,z], b:[x,z], y, kind, width, arch, base, spans, rails }] }
 // Facing: a house's front (its door side) looks along (−sin facing, −cos facing); facing 0 = its door faces −z.
+import { planWorkyard, tradePropBoxes } from './trades.js';
 import { describeHouse, describeFence, describeProp, describeBridge, rng, rngFor, pickWeighted, houseForm, houseLook, fitForm, wheelBox, signX, signPost } from './describe.js';
 
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -58,7 +59,7 @@ export function houseRecord(spec, S, { groundAt = null, id = 'house', seed = 1, 
     door: { cell: doorCell, at: doorAt }, shop: !!spec.shop || !!spec.trade, jetty: !!spec.jetty && storeys > 1, chimney: spec.chimney ?? land?.chimney ?? true,
     seed: (spec.seed ?? seed) >>> 0,
   };
-  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide', 'shopFront', 'front', 'stone']) if (spec[k] != null) house[k] = spec[k];
+  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide', 'shopFront', 'front', 'stone', 'roofShape']) if (spec[k] != null) house[k] = spec[k];
   if (house.kind) delete house.type;
   const fitted = fitForm(house, S);
   Object.assign(house, fitted);
@@ -453,6 +454,13 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
   // farms: the gate faces the nearest street, a track runs to it, a hay store stands by the gate (never in the field);
   // planned before the streets, so no street plot is laid over a field, its track or its store
   const roads = (desc.streets || []).map(st => ({ pts: [st.from, st.to], width: st.width ?? (st.market ? S.streetPlan.marketStreet.width : S.streetPlan.lane) }));
+  const workyards = [];
+  // workyards (js/trades.js, 2026-11-30): a trade's or a farm's plot — its building and yard pieces; kept clear by the streets
+  (desc.workyards || []).forEach((w, i) => {
+    const P = planWorkyard({ seed: seed * 17 + i, ...w }, S);
+    P.houses.forEach((spec, k) => recs.push(houseRecord({ culture, ...spec }, S, { groundAt, id: 'yard' + (i + 1) + (k ? '-' + k : ''), quality })));
+    props.push(...P.props); keepOut.push(P.box); workyards.push(P.info);
+  });
   (desc.farms || []).forEach((fm, i) => {
     const F = planFarm(fm, { roads, fence: fm.fence || 'wood', store: fm.store === false ? null : fm.store || { kind: 'haystore' }, clear: (at, yaw, w, d) => !keepOut.some(b => boxesOverlap({ at, w: w + 1, d: d + 1, yaw }, b)) }, S);
     fences.push(...F.fences);
@@ -483,6 +491,8 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
     const parts = describeProp(p, S, ctxG);
     if (!parts) continue;
     world.push(...parts);
+    const tb = tradePropBoxes(p, p.y ?? ctxG.groundAt(p.at[0], p.at[1]));   // trade / farm pieces: their own colliders (js/trades.js)
+    if (tb) { boxes.push(...tb); continue; }
     const c = colliderOf(p.kind, S);
     if (c) { const y = p.y ?? ctxG.groundAt(p.at[0], p.at[1]); boxes.push({ kind: p.kind, at: p.at, w: c[0], d: c[1], yaw: r3(p.facing || 0), y0: r3(y), y1: r3(y + c[2]) }); }
   }
@@ -490,7 +500,7 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
     const d = describeBridge(b, S);
     world.push(...d.parts); boxes.push(...d.boxes); bridges.push({ deck: d.deck, width: d.width, length: d.length });
   }
-  return { houses, world, boxes, bridges, markets };
+  return { houses, world, boxes, workyards, bridges, markets };
 }
 
 /** A farm track: packed earth following the ground from a to b (one piece, like a lane). */

@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describeHouse, describeFence, describeProp, describeTerraceWall, describeBridge, houseFromKnobs, houseLook, propKinds } from '../js/describe.js';
 import { describeLayout } from '../js/layout.js';
+import { industryList } from '../js/trades.js';
+import { planTown } from '../js/town.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const STYLES = J('../data/styles.json'), ATLAS = J('../data/atlas.json');
@@ -48,6 +50,13 @@ function sample(S) {
   out.push(describeHouse(houseFromKnobs({ kind: 'tower', style: 'wood', ownStyle: true, roofKind: 'shingles', seed: 4 }, S), S, ctx('medium')));
   // stone styles (2026-11-30): a stone house and a plastered one (stone base, quoins, lintels) in every stone
   for (const stone of Object.keys(S.stones || {})) if (!stone.startsWith('_')) for (const style of ['stone', 'plaster']) out.push(describeHouse({ ...houseFromKnobs({ style, wc: 3, dc: 2, storeys: 2, seed: 21 }, S), stone }, S, ctx('medium', allOn)));
+  // roof shapes and the new roof kinds (2026-11-30, js/roofs.js): every shape x kind, a terrace house, a flat roof's patio at several seeds
+  for (const roofShape of Object.keys(S.roofShapes || {}).filter(k => !k.startsWith('_'))) for (const roofKind of ['clay', 'barrel', 'barrel-worn', 'sod', 'leadslate']) for (const seed of [1, 2]) {
+    const h = houseFromKnobs({ style: seed % 2 ? 'plaster' : 'timber', wc: 3 + seed % 2, dc: 2 + seed % 2, storeys: 1 + seed, seed: seed * 11 + roofKind.length, roofKind }, S);
+    out.push(describeHouse({ ...h, roofShape }, S, ctx(roofKind === 'barrel' && seed === 2 ? 'low' : 'medium')));
+    if (seed === 1) out.push(describeHouse({ ...h, roofShape, party: [1] }, S, ctx('medium')));
+  }
+  for (const seed of [3, 4, 5, 6, 7, 8, 9, 10]) out.push(describeHouse({ ...houseFromKnobs({ style: 'stone', wc: 2 + seed % 3, dc: 2 + seed % 2, storeys: 2, seed, roofKind: 'barrel' }, S), roofShape: 'flat' }, S, ctx('medium')));
   const g = { groundAt: () => 0 };
   for (const kind of ['wood', 'hedge', 'stone', 'picket']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
   for (const kind of propKinds(S)) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));
@@ -62,6 +71,7 @@ function layoutSample(S) {
     const L = describeLayout({ seed, culture, quality: 'low', streets: [{ from: [-45, 0], to: [45, 0] }], props: seed === 1 ? propKinds(S).map((kind, i) => ({ kind, at: [i * 4, 40] })) : [] }, S, { groundAt: g });
     out.push(L.houses.map(h => [h.house, h.look]), L.world.filter(p => p.tag === 'lane' || p.tag === 'fence' || p.s === 'kit' || p.tag === 'lantern').map(p => [p.tag, p.p, p.top]), L.boxes);
   }
+  out.push(industryList(S), describeLayout({ seed: 2, quality: 'low', workyards: industryList(S).map((w, i) => ({ kind: w.id, at: [(i % 4) * 25, Math.floor(i / 4) * 20], facing: 0.2 })) }, S, { groundAt: g }).boxes);
   for (const kind of ['wood', 'stone']) for (const arch of [0, 0.9]) out.push(describeBridge({ a: [0, 0], b: [16, 5], y: 1, kind, arch }, S), describeBridge({ a: [0, 0], b: [9, 0], y: 0.5, kind }, S));
   return JSON.stringify(out);
 }
@@ -74,7 +84,7 @@ function round4Sample(S) {
   for (const trade of Object.keys(S.trades)) if (!trade.startsWith('_')) for (const storeys of [1, 2]) out.push(describeHouse({ ...houseFromKnobs({ style: 'plaster', wc: 3, dc: 2, storeys, seed: 3 + storeys, trade, doorCell: 1 }, S), shopFront: true }, S, { quality: 'low', streetY: -0.4 }).parts);
   return JSON.stringify(out);
 }
-const LAYOUT_ONLY = new Set(['cultures', 'colliders', 'bridges']), ROUND4 = new Set(['streetPlan', 'market', 'shopFront']);
+const LAYOUT_ONLY = new Set(['cultures', 'colliders', 'bridges', 'industry']), ROUND4 = new Set(['streetPlan', 'market', 'shopFront']);
 
 test('same input, same house — and the seed changes it', () => {
   const h = houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 77, shop: true }, STYLES);
@@ -92,7 +102,7 @@ test('every knob in styles.json has a reader (rule 32: each moved to an odd valu
       if (v && typeof v === 'object') { walk(v, p); continue; }
       const S = clone(STYLES); let t = S; for (const q of p.slice(0, -1)) t = t[q];
       const key = p[p.length - 1];
-      const weight = (p[0] === 'cultures' && ['styles', 'roofs', 'fences', 'yard', 'street', 'frontFence', 'frontYard'].includes(p[2])) || (p[0] === 'market' && (p[1] === 'clutter' || (p[1] === 'stall' && p[2] === 'goods')));   // a weight: drop that option
+      const weight = (p[0] === 'cultures' && ['styles', 'roofs', 'roofShapes', 'fences', 'yard', 'street', 'frontFence', 'frontYard'].includes(p[2])) || (p[0] === 'market' && (p[1] === 'clutter' || (p[1] === 'stall' && p[2] === 'goods')));   // a weight: drop that option
       if (typeof v === 'number') t[key] = weight ? 0 : p.includes('deco') ? (v >= 0.5 ? 0.05 : v + 0.5) : v === 0 ? 0.37 : v * 1.37 + 0.11;
       else if (typeof v === 'boolean') t[key] = !v;
       else if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) t[key] = v === '#123456' ? '#654321' : '#123456';

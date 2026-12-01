@@ -28,6 +28,7 @@
   <button type="button" role="tab" data-mode="market">Market</button>
   <button type="button" role="tab" data-mode="bridge">Bridge</button>
   <button type="button" role="tab" data-mode="walls">Walls &amp; castles</button>
+  <button type="button" role="tab" data-mode="trades">Trades &amp; farm</button>
   <button type="button" role="tab" data-mode="pieces">Pieces</button>
 </nav>
 
@@ -52,6 +53,7 @@
       <div class="hk-chips" id="style"></div>
       <div class="hk-row"><span class="hk-lbl">Walls</span><div class="hk-swatches" id="plaster" role="radiogroup" aria-label="Wall colour"></div></div>
       <div class="hk-row"><span class="hk-lbl">Roof</span><div class="hk-chips hk-chips-s" id="roof"></div></div>
+      <div class="hk-row"><span class="hk-lbl">Roof shape</span><div class="hk-chips hk-chips-s" id="rshape" role="radiogroup" aria-label="Roof shape"></div></div>
       <div class="hk-row"><span class="hk-lbl">Culture</span><div class="hk-chips hk-chips-s" id="hculture"></div></div>
       <div class="hk-row"><span class="hk-lbl">Stone</span><div class="hk-chips hk-chips-s" id="hstone" role="radiogroup" aria-label="Stone"></div></div>
     </section>
@@ -123,11 +125,21 @@
       <dl class="hk-stats" id="wstats"></dl>
     </section>
 
-    <section class="hk-card" data-for="street village market bridge walls">
+    <section class="hk-card" data-for="street village market bridge walls trades">
       <h2>The description</h2>
       <p class="hk-sum">This is everything the view above was built from. Another game passes the same JSON to <code>createHouseKit().build()</code> and gets the same place back.</p>
       <pre class="hk-code" id="desc-json"></pre>
       <div class="hk-row"><button type="button" class="hk-toggle" id="desc-copy">Copy the description</button><span class="hk-note" id="desc-done" aria-live="polite"></span></div>
+    </section>
+
+    <section class="hk-card" data-for="trades">
+      <h2>Trades &amp; farm</h2>
+      <p class="hk-sum">Every workyard a town planner can place: the blacksmith's open forge with its anvil, quench trough, tool rack and coal; the charcoal burner's hut, earth kiln and log stacks; butcher and smokehouse; tannery; carpenter's saw pit; cooper; potter's kiln; weaver and dyer; bakery with its bread oven; brewery. Farm: pig sty, sheep fold, cattle byre, stable yard, hen yard, kitchen garden, farmyard — troughs and pens sized for the farm animals. Every piece blocks exactly what is drawn.</p>
+      <div class="hk-chips" id="tgroup" role="radiogroup" aria-label="Which workyards"></div>
+      <div class="hk-row"><span class="hk-lbl">Seed</span>
+        <div class="hk-seed"><button type="button" id="tseed-prev" aria-label="Previous seed">◀</button><b class="hk-val" id="tseed"></b><button type="button" id="tseed-next" aria-label="Next seed">▶</button></div>
+      </div>
+      <dl class="hk-stats" id="tstats"></dl>
     </section>
 
     <section class="hk-card" data-for="gallery street pieces">

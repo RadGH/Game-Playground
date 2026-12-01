@@ -17,6 +17,8 @@
 // type (a one-storey house type: cottage|longhouse|workshop), culture, roofKind, ridge, pitch }.
 
 import { houseStone, stoneDef, stoneStyles, restoneParts } from './stones.js';
+import { roofShapeOf, pickRoofShape, describeRoofShape, roofDressing } from './roofs.js';
+import { TRADE_PROPS } from './trades.js';
 import { describeMoreBridge, isMoreBridge } from './bridges.js';   // the extra bridge kinds (covered, trestle, footbridge, stepping, ford, viaduct, humpback, drawbridge, culvert)
 
 export const VERSION = 1;
@@ -68,6 +70,7 @@ export function houseLook(h, S, { quality = 'medium', force = null } = {}) {
     style: styleId, family: st.family, roof: roofId, plaster, quality,
     shutter: pickC(cul?.shutters || st.shutters, 'shutter'), door: pickC(st.doorTints, 'door'), frame: st.frameTint,
     trade, kind: h.kind || null, type: typ ? h.type : null, culture: cul ? h.culture : null, deco,
+    roofShape: pickRoofShape(h, S, land, typ, cul) || null,              // js/roofs.js (2026-11-30): flat, mansard, saltbox… null = classic
     stone: stoneDef(S, houseStone(h, S))?.id || null,
   };
 }
@@ -199,6 +202,10 @@ function describePlainHouse(h, S, ctx) {
     const bay = { x0: -W / 2 + 0.25, x1: x1 - 0.25, z0: -D / 2 + 0.45, z1: D / 2 - 0.3, y: floorY + 0.1 };
     if (form.hay) bayHay(bay, add, h.seed);
     if (form.bench) bayBench(bay, add, S, h.seed);
+    // stall partitions between the hay bales (a stable, a byre: one beast a stall), and a trade's own pieces in the bay
+    // (styles.json landmarks bayKit: [kind, share across, share deep, yaw] — js/trades.js pieces: a meat rack, a potter's wheel…)
+    if (form.stalls) { const bw = bay.x1 - bay.x0, n = Math.max(1, Math.floor(bw / 1.3)); for (let i = 1; i < n; i++) { const x = bay.x0 + bw * i / n; add({ s: 'box', m: 'planks', t: '#d8bc9c', w: 0.08, h: 1.3, d: 1.5, p: [r3(x), r3(bay.y + 0.65), r3(bay.z1 - 0.8)] }, 'stall partition'); add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.14, h: 1.5, d: 0.14, p: [r3(x), r3(bay.y + 0.75), r3(bay.z1 - 1.55)] }, 'stall post'); } }
+    for (const [kind, fx, fz, yaw = 0] of form.bayKit || []) for (const q of describeProp({ kind, at: [r3(bay.x0 + (bay.x1 - bay.x0) * fx), r3(bay.z0 + (bay.z1 - bay.z0) * fz)], facing: yaw, y: bay.y }, S) || []) add(q, q.tag);
   }
   // the porch: two posts on the front line, a deck, side panels and a ceiling (all inside the house's footprint)
   if (porch >= 0) {
@@ -240,7 +247,10 @@ function describePlainHouse(h, S, ctx) {
   const roofRect = { x0: -W / 2, x1: W / 2, z0: -D / 2 - jd, z1: D / 2 };
   const ridgeKind = form.ridge || h.ridge || (L.deco.hipRoof ? 'hip' : 'long');
   const pitch = form.pitch || h.pitch || (roofK.pitch[0] + (roofK.pitch[1] - roofK.pitch[0]) * ((h.seed % 7) / 6));
-  const roof = ridgeKind === 'pyramid' ? pyramidRoof(roofRect, top, roofK, st, L, add, land)
+  // a roof SHAPE (js/roofs.js, styles.json roofShapes: shallow, flat with a patio, mansard, saltbox, cross gable, turret)
+  const shapeId = roofShapeOf(h, S, L, new Set(), land), roofFrom = parts.length;
+  const roof = shapeId ? describeRoofShape(shapeId, { R: roofRect, top, roofK, st: stTop, L, add, S, h, party: new Set(), pitch, gableRoof, hipRoof, W, D, C, floorY, storeys, Q })
+    : ridgeKind === 'pyramid' ? pyramidRoof(roofRect, top, roofK, st, L, add, land)
     : ridgeKind === 'hip' ? hipRoof(roofRect, top, roofK, stTop, L, add, { pitch: pitch * (S.hip?.pitch ?? 1) })
     : gableRoof(roofRect, top, roofK, stTop, L, add, { front: ridgeKind === 'front' || (ridgeKind === 'long' && W < D), pitch });
   // a gablet (a little gable standing on the front eave) or dormers on a big front slope — never both
@@ -248,6 +258,7 @@ function describePlainHouse(h, S, ctx) {
   if (L.deco.gablet && roof.kind === 'gable' && roof.slopeFront && roof.len >= gab.minLen && roof.span >= 4.5) gablet(roof, sides[0].edge(h.door.cell, 0)[0], stTop, L, roofK, add, gab, S);
   else if (L.deco.dormer && roof.kind === 'gable' && roof.slopeFront && roof.span >= 5.5 && roof.len >= 6 && !roofK.noDormers) dormers(roof, h, stTop, L, roofK, add, DS, S);
   if (L.deco.vane && (roof.kind === 'gable' || roof.kind === 'hip') && !land) weatherVane(roof, h, roofK, add, S.vane);
+  roofDressing(parts, roofFrom, roofK, h, quality, add);       // modelled barrel tiles, sod tufts (roofs with tubes / tufts)
   // the chimney through the roof by one gable end: stack, cap, pots
   if ((h.chimney && h.kind !== 'tower') || land?.forge) {
     const g = roof;
@@ -736,7 +747,10 @@ const SIGN_BOARDS = ['square', 'round', 'shield', 'arch'];
  * emblem painted on both faces so it reads from up and down the street. z = the wall's face, y = the arm's height.
  */
 function shopSign(h, L, S, add, { doorLX, W, wc, z, y, post = null, fit = null }) {
-  const T = S.trades[L.trade], sz = S.decoSizes.sign, items = S.signCells.items, [sc0, sc1] = S.signCells.grid;
+  const T = S.trades[L.trade], sz = S.decoSizes.sign;
+  // the emblem: on the first sign sheet (signCells) or the trades sheet (signCells.more: butcher, cooper, potter… 2026-11-30)
+  const M = S.signCells.more, inMore = !S.signCells.items.includes(T.sign) && M?.items.includes(T.sign);
+  const items = inMore ? M.items : S.signCells.items, [sc0, sc1] = inMore ? M.grid : S.signCells.grid, signLook = inMore ? M.look : 'sign';
   const cell = items.indexOf(T.sign);
   if (cell < 0) throw new Error(`housekit: the sign "${T.sign}" is not painted on the atlas (styles.json signCells)`);
   const board = T.board || 'square';
@@ -769,7 +783,7 @@ function shopSign(h, L, S, add, { doorLX, W, wc, z, y, post = null, fit = null }
     for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI; pts.push([Hh - Ww + Ww * Math.sin(a), Ww * Math.cos(a)]); }
     add({ s: 'prism', m: 'paint', t: paint, pts: pts.map(([a, b]) => [r3(a), r3(b)]), h: th, p: [x, r3(by), r3(bz)], r: stand }, 'sign board'); k = 0.8; dy = -0.05;
   }
-  for (const sx of [-1, 1]) add({ s: 'quad', m: 'sign', t: '#ffffff', w: r3(bw * k), h: r3(bh * k), fit: [cell % sc0, Math.floor(cell / sc0), sc0, sc1], p: [r3(x + sx * (th / 2 + 0.008)), r3(by + dy), r3(bz)], r: [0, r3(sx * Math.PI / 2), 0] }, 'sign');
+  for (const sx of [-1, 1]) add({ s: 'quad', m: signLook, t: '#ffffff', w: r3(bw * k), h: r3(bh * k), fit: [cell % sc0, Math.floor(cell / sc0), sc0, sc1], p: [r3(x + sx * (th / 2 + 0.008)), r3(by + dy), r3(bz)], r: [0, r3(sx * Math.PI / 2), 0] }, 'sign');
 }
 
 /** What lies on a counter or a stall (styles.json market.goods): n things of one kind spread from x0 to x1 on top at y. */
@@ -887,6 +901,8 @@ export function describeProp(p, S, ctx = {}) {
     out.push({ s: 'cyl', m: 'water', t: '#8ab8d8', rt: r3(pp[2] * 0.86), rb: r3(pp[2] * 0.86), h: 0.1, n: 24, p: [r3(x), r3(y + pp[2] * 0.33), r3(z)], tag: 'fountain water' });
     return out;
   }
+  const trade = TRADE_PROPS[p.kind];                      // trades, industry and farm pieces (js/trades.js, 2026-11-30)
+  if (trade) return trade(rngFor(Math.round(x * 31 + z * 17) >>> 0, p.kind), p).parts.map(o => moveTo(o, x, y, z, f));
   const made = PROPS[p.kind];
   if (made) { made(out, S, rngFor(Math.round(x * 31 + z * 17) >>> 0, p.kind), p); return out.map(o => moveTo(o, x, y, z, f)); }
   const pp = p.kind === 'stall' && p.colour === 'green' ? S.props['stall-green'] : S.props[p.kind];
@@ -1031,7 +1047,7 @@ const PROPS = {
 };
 
 /** Every prop kind describeProp draws (Kenney pieces from styles.json `props` + the kit's own). */
-export function propKinds(S) { return [...Object.keys(S.props).filter(k => !k.startsWith('_') && k !== 'stall-green'), 'garden', 'washing', 'coop', 'woodpile', ...Object.keys(PROPS)]; }
+export function propKinds(S) { return [...Object.keys(S.props).filter(k => !k.startsWith('_') && k !== 'stall-green'), 'garden', 'washing', 'coop', 'woodpile', ...Object.keys(PROPS), ...Object.keys(TRADE_PROPS)]; }
 
 function moveTo(o, x, y, z, f) {
   const c = Math.cos(f), s = Math.sin(f), [lx, ly, lz] = o.p;
@@ -1207,12 +1223,12 @@ export function houseFromKnobs(k, S) {
     style: land ? (k.style && k.ownStyle ? k.style : land.style) : k.style, roof: k.roof ?? 0, roofKind: k.roofKind || undefined, plaster: k.plaster ?? 0,
     door: { cell: doorCell, at: [r3(at[0] + dl[0] * c + dl[1] * s), r3(at[1] - dl[0] * s + dl[1] * c)] },
     shop: !!k.shop || !!k.trade, trade: k.trade || undefined, jetty: !!k.jetty, chimney: k.chimney ?? land?.chimney ?? true, seed: k.seed >>> 0,
-    kind: k.kind || undefined, type: (!k.kind && k.type) || undefined, culture: k.culture || undefined, stone: k.stone || undefined, _ground: groundAt,
+    kind: k.kind || undefined, type: (!k.kind && k.type) || undefined, culture: k.culture || undefined, stone: k.stone || undefined, roofShape: k.roofShape || undefined, _ground: groundAt,
   }, S);
 }
 /** The page's knobs that reproduce a plan house exactly (the same-house test round-trips every Larkford house). */
 export function knobsFromHouse(h) {
-  return { wc: h.cells[0], dc: h.cells[1], storeys: h.storeys, style: h.style, roof: h.roof, plaster: h.plaster, doorCell: h.door.cell, shop: h.shop, trade: h.trade, jetty: h.jetty, chimney: h.chimney, seed: h.seed, kind: h.kind, type: h.type, culture: h.culture, stone: h.stone, roofKind: h.roofKind, at: h.at, facing: h.facing, ...(h.kind && h.style ? { ownStyle: true } : {}) };
+  return { wc: h.cells[0], dc: h.cells[1], storeys: h.storeys, style: h.style, roof: h.roof, plaster: h.plaster, doorCell: h.door.cell, shop: h.shop, trade: h.trade, jetty: h.jetty, chimney: h.chimney, seed: h.seed, kind: h.kind, type: h.type, culture: h.culture, stone: h.stone, roofKind: h.roofKind, roofShape: h.roofShape, at: h.at, facing: h.facing, ...(h.kind && h.style ? { ownStyle: true } : {}) };
 }
 
 /**

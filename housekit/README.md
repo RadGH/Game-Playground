@@ -16,7 +16,8 @@ houses, town walls and castles — see "Stone styles".
 **Play:** http://192.168.1.34:8401/housekit/ (dev) · stable: http://192.168.1.34:8400/housekit/ once published.
 **Oathwild (2026-11-30):** its towns are now planned by the kit — `planStreet` along its curved streets, `planMarket` for
 Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the kit's planner" below).
-**Next:** owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
+**Roof styles, trades & farm (2026-11-30):** barrel tiles (new and old, slipping off the eaves), sod, lead-ridged slate; low gables / hips, flat roofs with patios, mansards, saltboxes, cross gables, corner turrets; a Southern coast culture; 38 trade and farm pieces (open forge, charcoal kiln, butcher's rack and smokehouse, tannery, saw pit, kilns, vats, troughs, pens, byre…) and 17 workyards a planner can place — see "Roof styles, trades and farm pieces" and the **Trades & farm** tab.
+**Next:** owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
 Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
 **Parked:** see "Parked / not done" at the bottom.
 
@@ -73,6 +74,119 @@ Your own styles or a second atlas: `createHouseKit({ styles, atlas })` with your
 Owner, 2026-11-26: *"Can the modular building system be created and synced to an experiment page so that we can review
 and extend it there? It's a good start but could use more decorations and textures."* Textures: *"Codex painted in a
 world of warcraft type of style. Big wood regions, borders, panels."*
+
+## Roof styles, trades and farm pieces (2026-11-30)
+
+Owner, 2026-11-30: *"For houses, can we add a few more roof styles? What about some cylindrical tile styles like from
+Jurassic Park when he's hanging from tiles and they're falling off. Or roofs with shallower slopes, or flat roofs with a
+patio on top. Just more variety especially when viewed from above. Let us add more industry and profession shops.
+Blacksmith forge, charcoal hut, butcher stuff, farm stuff, things for the new farm models like troughs. Mostly for the
+house kit."*
+
+A roof is now two choices: what it is **made of** (`roofs`, the roof kind — `roofKind` on a house) and its **shape**
+(`roofShapes`, new — `roofShape` on a house). `js/roofs.js` (pure) draws the shapes and lays the modelled tiles.
+
+**Roof kinds (new):**
+
+| Id | What |
+|---|---|
+| `barrel` | curved half-round terracotta tiles in rows down every slope — real modelled half-rounds (closed prisms, their flat side sunk in the slab) over a new Codex painting of barrel tiles; low pitch (0.4-0.55) |
+| `barrel-worn` | the same, old: the last three tiles at the eave of every row are single tiles, some **missing** (the bare channel shows) and some **slipped** down over the eave, more of them nearer the eave — the "hanging from the falling tiles" roof |
+| `sod` | a turf roof (new Codex painting) with grass tufts and a few flowers on it, a thick turf ridge, plank edges |
+| `leadslate` | slate with a lead-capped ridge and lead hips (new Codex lead painting) |
+
+**Roof shapes:**
+
+| Id | What | Terrace house (party walls) |
+|---|---|---|
+| `classic` | the style's own gable / hip / pyramid (what every house had) | — |
+| `shallow` | a low gable (pitch 0.32-0.46) with wide eaves (0.78 m) | yes |
+| `shallow-hip` | a low hipped roof, wide eaves | becomes `shallow` |
+| `flat` | a paved deck with a parapet (cap, rain spouts) and a **patio**: a stair house (the hatch up), a pergola with a vine or a striped awning over a table and chairs, planters along the front, clay pots in the corners, a washing line — all placed clear of the chimney and of each other | yes (one parapet on the shared wall) |
+| `mansard` | steep lower slopes all round with dormer windows, a lead kerb at the break, a low hipped top | classic |
+| `saltbox` | the ridge a third of the way back, a short steep front and a long low back slope | yes |
+| `cross` | a gabled wing over the door crossing the main roof (a T / cross from above), a window in its gable | yes |
+| `turret` | a round corner turret on a corbel (from the first floor, or above head height on a one-storey house) with a cone roof and finial | yes (on the open side) |
+
+**Who gets what:** a house's own `roofShape` → its landmark's / type's → its culture's `roofShapes` weights (picked from
+the house's own seed, so nothing else reshuffles) → classic. **New culture `southern-coast`** (whitewashed plaster and
+pale limestone, blue / green shutters, flowers): barrel and old barrel tiles, flat patio roofs 3, low gables 3, low hips 2,
+classic 1, a turret now and then. The others got a little variety: timber village (cross gables, saltboxes, sod on
+cabins), stone town (mansards, turrets, cross gables, lead-ridged slate), fishing hamlet (saltboxes, low gables), market
+town (cross gables, mansards, a few flat roofs and turrets), forest hold (sod roofs, saltboxes, low gables). **Vale town
+(Oathwild's Larkford) is unchanged.** Once published, Oathwild's other towns (they pass these cultures) show the new
+shapes and roofs.
+
+**Trades & farm (`js/trades.js`, `styles.json industry`):** 38 new pieces drawn from the kit's own shapes on the one
+atlas, each with colliders laid from the same numbers that draw it:
+
+- **Blacksmith:** `forge-hearth` (an open forge: stone hearth with glowing coals, hood, tall chimney with a glowing mouth,
+  leather bellows, a lean-to shingle roof on posts you walk in under), `anvil` (on its stump, a hammer), `quench-trough`,
+  `tool-rack`, `coal-heap`.
+- **Charcoal burner:** `charcoal-hut` (a turf-covered cone of poles), `charcoal-kiln` (the earth mound over the stack,
+  vents, a smoke hole — tag `kiln smoke`), `log-stack`.
+- **Butcher:** `meat-rack` (hooks, sides of meat), `chop-block` (a cleaver bitten in), `smokehouse`.
+- **Tanner:** `hide-rack` (hides on frames, new hide painting), `tan-vats`. **Carpenter:** `sawpit`, `lumber-stack`
+  (with a sawhorse). **Cooper:** `barrel-stack`. **Potter:** `pottery-kiln` (bottle kiln, fire mouth), `potters-wheel`,
+  `pot-shelf`. **Weaver / dyer:** `dye-vats`, `cloth-lines`. **Baker:** `bread-oven`. **Brewer:** `mash-tun`, `brew-barrels`.
+- **Farm** (sized for the Fauna Kit animals — cow / ox / horse ~2.3-2.4 m, pig 1.4, sheep / goat 1.2): `trough-water` and
+  `trough-feed` (2.2 m), `pigsty` (stone shelter, a 5 × 4 m railed pen of mud, trough), `sheepfold` (7 × 6 m of woven
+  hurdles, the gate hurdle swung open), `hen-run` (hen house on legs with a ramp, a wire run), `hay-rack`, `dung-heap`,
+  `well-sweep` (well with bucket and a sweep pole), `haycart`, `plough`, `scarecrow`, `beehives` (straw skeps),
+  `veg-plot` (raised bed), `hurdle-stack`.
+
+**Trade buildings (new landmarks):** `butcher` (open counter bay with the meat rack and chopping block), `tannery`,
+`carpenter` (gable to the street, bench + lumber in the bay), `cooper`, `pottery` (potter's wheel in the bay), `weaver`,
+`bakery`, `brewery` (4 × 3, wide doors), `byre` (cattle byre: three open bays with stall partitions and hay); the
+**stable** now has stall partitions too. What stands in a bay is data (`bayKit: [kind, share across, share deep, yaw]`).
+**New trades and signs:** butcher (cleaver), tanner (hide), carpenter (saw), cooper (barrel), potter (jug), weaver and
+dyer (spool), brewer (barley sheaf), charcoal burner (flame) — a second Codex sign sheet (`signs2`,
+`signCells.more`); the old eight are untouched.
+
+**Workyards — how a planner places trades.** `styles.json industry` lists 17 plots (10 trades: forge, charcoal, butcher,
+tannery, carpenter, cooper, potter, weaver, baker, brewer; 7 farm: pigsty, sheepfold, byre, stableyard, henyard, garden,
+farmyard): each a `size` [w, d], its `group` ('trade' / 'farm'), `trade`, an optional building (`building` + `buildingAt`)
+and its yard pieces. The front of a plot (local −z) meets the road; facing as a house's.
+
+```js
+hk.names().workyards;     // [{ id, label, group, trade, size: [w, d], building, props }] — the planner's list
+const town = hk.build({ ..., workyards: [{ kind: 'forge', at: [x, z], facing }] });   // or hk.workyard(spec)
+town.workyards;           // [{ id, label, trade, at, facing, size }] — where the smith works
+// no three.js: import { industryList, planWorkyard, tradePropBoxes } from 'housekit/js/trades.js'
+//   planWorkyard(spec, S) → { houses: [house specs], props: [{ kind, at, facing }], box (the plot), info }
+//   describeLayout({ workyards }) plans them before the streets: the plot is kept clear of street plots
+```
+
+The town planner (another helper's `layout.js` / `town.js`) can place them as plots off a street (trades) or beside a
+farm's field (farm); the kit already keeps street plots off a workyard. Colliders: `describeLayout` gives each piece its
+own boxes (a pen is its rails — the animals' space inside stays open; the forge is its posts, hearth and bellows — you walk
+in under the roof).
+
+**Textures (Codex, same "classic fantasy MMO" line):** `barrel`, `sod`, `signs2` (8 trade emblems), and quarter squares
+`lead`, `hide`, `mud`, `charcoal` (`node housekit/tools/codex-textures.mjs barrel lead hide`, … three batches at once;
+prompts / logs in `ref/<id>/`). The atlas grew one row: **2048 × 3584** (`atlas.webp` 1.2 MB, ~40 MB on the graphics card
+with mipmaps) and **1024 × 1792** for Low (404 KB). Every old square kept its place.
+
+**Page:** One house has a **Roof shape** row under Roof (the Roof row lists the new kinds), the Building chips list the new
+trade buildings and the byre; a new **Trades & farm** tab shows every workyard on one field, labelled (All / Trades /
+Farm, seed) — `?mode=trades&tgroup=farm`; `?mode=one&roofshape=flat`. The Village tab with **Southern coast** shows the
+new roofs from above.
+
+**Tests:** `tests/roofs.test.mjs` (7): every roof part of every shape × kind × size (and terrace houses) is a closed solid
+(welded, no open edge); from above the roof covers the whole house; from inside the roof space every look outward hits
+the roof or a gable (no open gable or eave); terrace houses keep everything inside their party walls; barrel rows on every
+slope, loose tiles only near eaves; the patio stays on the deck inside the parapet; culture picks (vale town unchanged).
+`tests/trades.test.mjs` (5): every piece drawn and listed; **colliders = drawn** (every solid part's real triangles inside
+its colliders, every collider on something drawn and no taller); every workyard stays on its plot with nothing standing in
+anything else, both turns; trade buildings show their sign from the right sheet and keep their bay pieces inside one
+footprint collider; the sign sheet is on the atlas. `tests/describe.test.mjs` moves every new knob (roofs, roofShapes,
+cultures' roofShapes, landmarks, trades, industry). Pictures: `node housekit/tests/roofs-shots.mjs` → `shots/roofs-*.png`,
+`shots/trades-*.png` (GPU Chromium, desktop + phone).
+
+**Cost** (a 3 × 2 two-storey plaster house's roof and dressings, without the wall pieces): clay 846 triangles (Low 640);
+barrel 2,382 (Low 1,168: wider rows); old barrel 5,950 (the single eave tiles; Low 1,144 — no loose tiles); sod 3,102
+(tufts; Low 1,488); flat with patio 1,578; mansard 946; turret 1,182. A southern-coast Village tab ≈ 156k triangles
+(Medium), one draw call per chunk as always.
 
 ## Stone styles (2026-11-30)
 
@@ -606,6 +720,9 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `js/housekit.js` | **the public entry point**: createHouseKit → build / house / street / bridge / names |
 | `js/layout.js` | pure: describeLayout, planStreet (+ curved streets, fit, cells, coreAt for a game's own map), **planMarket**, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, **colliderOf**, **boxesOverlap**, insideBox, toWorld |
 | `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
+| `js/roofs.js` | pure: **roof shapes** (shallow, flat + patio, mansard, saltbox, cross, turret) and the dressings (barrel tiles, sod tufts) — describeRoofShape, roofShapeOf, pickRoofShape, roofDressing, slopeSlab |
+| `js/trades.js` | pure: **trades & farm pieces** (TRADE_PROPS, their colliders tradePropBoxes) and **workyards** (industryList, planWorkyard) with `data/styles.json industry` |
+| `js/page-trades.js` | the review page's Trades & farm tab |
 | `js/stones.js` | pure: **stone styles** — houseStone, stoneDef, restoneParts, stoneStyles, stoneIds (with `data/styles.json stones`) |
 | `js/castle.js` | pure: **describeCastle**, describeWalls (the `build({ walls, castles })` step), outlineRing, castleStyle(s), insidePoly, offsetPoly, boxCorners, boxesOverlap — with `data/castle.json` |
 | `js/build.js` | three.js: loadHouseKit, atlasMaterial, kitPiece, the triangle sink, houseMesh |
@@ -641,6 +758,19 @@ The new pieces use the existing atlas squares; these would lift them further (ad
 
 ## Parked / not done
 
+- **Roof styles / trades (2026-11-30):** the town planner does not place workyards on its own yet (it has the list:
+  `hk.names().workyards`; the planner helper owns that). Workyard plots are flat-ground plots (the building takes the
+  ground under it; yard pieces sit on `groundAt` at their centre). Old barrel tiles cost ~6k triangles a house on Medium.
+  The charcoal kiln and forge chimney give no smoke points yet (`town.smoke` is chimneys only; the kiln's tag is
+  `kiln smoke`). Mansard and saltbox roofs take no gablets / weather vanes.
+
+- **Roads / towns (2026-11-30):** planTown lays a straight grid (main street, square branches, parallel back lanes) with
+  a little jitter — no winding or radial old-town streets yet (curved streets work in planStreet: a game passes `pts`).
+  Junction pieces assume straight stretches where streets meet; two curved kit streets meeting on a bend are not pieced.
+  No distance LOD for houses at city scale (48 m chunks only; the 8× town draws ~310 calls with its planting). The planted
+  trees' colliders are in `planDecor().colliders`, not in `build().boxes`. "A rare stall at a junction" was not added:
+  general streets simply have none. Oathwild draws its own worn-in roads, so its town lanes were joined up instead of
+  ending in turning circles.
 - **Walls:** a game still has to make the wall walk and the stairs walkable (`walkTop` and `stairs` are given; the kit's
   colliders only block). Towers and the keep are solid (no rooms inside). A round tower's collider is one box 0.8 × its
   diameter (plus `r` for a game with circle colliders). The wall's line is star-shaped round the town's middle, so a
@@ -682,6 +812,9 @@ The new pieces use the existing atlas squares; these would lift them further (ad
 - 2026-11-30 — walls, keeps and castles (`js/castle.js`, `data/castle.json`): a town wall that hugs the town (not a circle),
   towers, gatehouses on every road, wall walk, steps, slope steps; keeps in their own bailey with kit buildings; palisade /
   stone town / castle / ruin; `build({ walls, castles })`, `hk.castle()`; the page's Walls & castles tab with a plan view.
+- 2026-11-30 — roof styles (barrel / old barrel / sod / lead-ridged slate; shallow, low hip, flat + patio, mansard, saltbox,
+  cross gable, turret), Southern coast culture, trades & farm pieces, trade buildings, workyards, `signs2`; atlas 2048 × 3584;
+  page: Roof shape row, Trades & farm tab; tests/roofs.test.mjs, tests/trades.test.mjs.
 - 2026-11-30 — stone styles: eight stones (six new Codex paintings + trim and flagstone squares) as data (`stones`),
   picked per house / culture / style / castle; the atlas grew to 2048 × 3072; `tools/build-atlas.mjs` replaced the Python
   builder; Stone chips on the page.

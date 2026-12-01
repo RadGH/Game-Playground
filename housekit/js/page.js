@@ -10,6 +10,7 @@ import { describeHouse, describeFence, describeProp, houseFromKnobs, familyCells
 import { createHouseKit } from './housekit.js';
 import { wallsTab } from './page-walls.js';
 import { stoneIds } from './stones.js';
+import { tradesTab } from './page-trades.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -21,14 +22,14 @@ const DECO_NAMES = {
   nets: 'Fishing net', oars: 'Oars',
 };
 const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil', marketstall: 'Market stall', marketcross: 'Market cross', yardgate: 'Garden gate' };
-const MODES = ['one', 'gallery', 'street', 'village', 'market', 'bridge', 'walls', 'pieces'];
+const MODES = ['one', 'gallery', 'street', 'village', 'market', 'bridge', 'walls', 'trades', 'pieces'];
 const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store' };
 /** The Building chips: a plain house, the one-storey types (styles.json types — size, style and colours stay yours), the landmarks. */
 const isType = k => !!kit?.S.types?.[k];
 
 const state = {
   mode: MODES.includes(Q.get('mode')) ? Q.get('mode') : 'one',
-  kind: 'house', style: 'timber', wc: 3, dc: 2, storeys: 2, roofKind: 'clay', plaster: 0, slope: 0.15, seed: 4127,
+  kind: 'house', style: 'timber', wc: 3, dc: 2, storeys: 2, roofKind: 'clay', roofShape: Q.get('roofshape') || '', plaster: 0, slope: 0.15, seed: 4127,
   trade: '', jetty: true, chimney: true, quality: ['low', 'medium', 'high'].includes(Q.get('quality')) ? Q.get('quality') : 'medium',
   game: Q.get('house') || '', force: {}, mseed: 1,
   hculture: '', hstone: Q.get('stone') || '', culture: Q.get('culture') || 'timber-village', vseed: +(Q.get('seed') || 1),
@@ -36,6 +37,9 @@ const state = {
   bkind: Q.get('kind') === 'wood' ? 'wood' : 'stone', blen: 18, bwid: Q.get('kind') === 'wood' ? 3.2 : 4.2, bhump: Q.get('kind') === 'wood' ? 0.4 : 1, bspans: 2, brails: true,
 };
 let hk = null;                                         // the public entry point (createHouseKit) for Village + Bridge
+// the Trades & farm tab (js/page-trades.js, 2026-11-30)
+const trades = tradesTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, styles: () => kit.S, groundMesh, frame, showDesc, statRows, addBuilt, syncPanel, rebuild,
+  label: (text, [x, y, z], cls) => label(text, new THREE.Vector3(x, y, z), cls), v3: (x, y, z) => new THREE.Vector3(x, y, z), stageWidth: () => stage.clientWidth });
 // the Walls & castles tab (js/page-walls.js): it gets this page's stage helpers
 const walls = wallsTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, scene: () => scene, styles: () => kit.S, groundMesh, frame, phoneBack, showDesc, statRows, addBuilt, syncPanel, rebuild });
 
@@ -130,7 +134,8 @@ function knobHouse() {
   const typ = isType(state.kind);
   return houseFromKnobs({ kind: state.kind === 'house' || typ ? undefined : state.kind, type: typ ? state.kind : undefined, style: state.style, wc: state.wc, dc: state.dc, storeys: state.storeys,
     roofKind: state.kind === 'house' || typ ? state.roofKind : undefined, plaster: state.plaster, slope: state.slope, seed: state.seed,
-    trade: state.trade || undefined, jetty: state.jetty, chimney: state.chimney, culture: state.hculture || undefined, stone: state.hstone || undefined }, kit.S);
+    trade: state.trade || undefined, jetty: state.jetty, chimney: state.chimney, culture: state.hculture || undefined, stone: state.hstone || undefined,
+    roofShape: (state.kind === 'house' || typ) && state.roofShape ? state.roofShape : undefined }, kit.S);
 }
 
 let lastLook = null;
@@ -362,6 +367,7 @@ function showLook(L, h) {
   const style = S.styles[L.style], roof = S.roofs[L.roof];
   const bits = [`<b>${style.label}</b>, ${h.cells[0]} × ${h.cells[1]} cells, ${h.storeys} ${h.storeys === 1 ? 'storey' : 'storeys'}`, `${roof.label} roof`];
   if (L.kind) bits.unshift(`<b>${KIND_NAMES[L.kind]}</b>`);
+  if (L.roofShape && S.roofShapes?.[L.roofShape] && L.roofShape !== 'classic') bits.push(`${S.roofShapes[L.roofShape].label}`);
   if (L.trade) bits.push(`sign: ${S.trades[L.trade].label}`);
   if (L.culture) bits.push(`${S.cultures[L.culture].label} colours`);
   $('summary').innerHTML = bits.join(' · ');
@@ -387,6 +393,8 @@ function syncPanel() {
   const isHouse = (state.kind === 'house' || isType(state.kind)) && !state.game;
   chips($('kind'), Object.entries(KIND_NAMES), () => (state.game ? '' : state.kind), v => { state.kind = v; state.game = ''; state.force = {}; });
   chips($('style'), Object.entries(S.styles).map(([k, s]) => [k, s.label]), () => state.style, v => { state.style = v; state.roofKind = S.styles[v].roofs[0]; state.force = {}; });
+  chips($('rshape'), [['', 'Culture / classic'], ...Object.entries(S.roofShapes || {}).filter(([k]) => !k.startsWith('_') && k !== 'classic').map(([k, r]) => [k, r.label])], () => state.roofShape, v => { state.roofShape = v; });
+  trades.sync();
   chips($('roof'), Object.entries(S.roofs).filter(([k]) => !k.startsWith('_')).map(([k, r]) => [k, r.label]), () => state.roofKind, v => { state.roofKind = v; });
   $('plaster').replaceChildren(...S.styles[state.style].plasters.map((c, i) => {
     const b = el('button', { type: 'button', class: 'hk-swatch', role: 'radio', 'aria-checked': String(state.plaster === i), 'aria-label': `Wall colour ${i + 1}`, style: { background: c } });
@@ -432,7 +440,7 @@ function syncPanel() {
 }
 
 function wire() {
-  walls.wire();
+  walls.wire(); trades.wire();
   for (const b of $('modes').children) b.addEventListener('click', () => { state.mode = b.dataset.mode; syncPanel(); rebuild(); });
   $('slope').addEventListener('input', () => { state.slope = +$('slope').value; $('slope-v').textContent = fmt(state.slope * 100) + '%'; rebuild(true); });
   $('seed').addEventListener('change', () => { state.seed = Math.max(0, Math.min(999999, Math.round(+$('seed').value || 0))); state.force = {}; rebuild(true); });
@@ -469,8 +477,9 @@ function rebuild(keepCam = false) {
     else if (state.mode === 'market') buildMarket();
     else if (state.mode === 'bridge') buildBridge();
     else if (state.mode === 'walls') walls.build();
+    else if (state.mode === 'trades') trades.build();
     else buildPieces();
-    const u = new URL(location.href); walls.url(u); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
+    const u = new URL(location.href); walls.url(u); trades.url(u); if (state.mode === 'one' && state.roofShape) u.searchParams.set('roofshape', state.roofShape); else u.searchParams.delete('roofshape'); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
     if (state.mode === 'one' && state.hstone) u.searchParams.set('stone', state.hstone); else u.searchParams.delete('stone');
     if (state.mode === 'village' || state.mode === 'market') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
     history.replaceState(null, '', u);

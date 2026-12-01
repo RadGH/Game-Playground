@@ -17,6 +17,7 @@
 // type (a one-storey house type: cottage|longhouse|workshop), culture, roofKind, ridge, pitch }.
 
 import { houseStone, stoneDef, stoneStyles, restoneParts } from './stones.js';
+import { describeMoreBridge, isMoreBridge } from './bridges.js';   // the extra bridge kinds (covered, trestle, footbridge, stepping, ford, viaduct, humpback, drawbridge, culvert)
 
 export const VERSION = 1;
 const CORNER_LIP = 0.01, CORNER_INSET = 0.03;   // m: front / back runs reach past a corner, side runs stop short of it (no two faces in one plane: report #156)
@@ -1057,6 +1058,7 @@ export function describeTerraceWall(w, S) {
  * width, length }. The deck, parapets and rails are each ONE piece that follows the hump (no joints to flicker).
  */
 export function describeBridge(b, S) {
+  if (isMoreBridge(b.kind)) return describeMoreBridge(b, S);   // js/bridges.js + js/bridge-data.js
   const K = b.kind === 'stone' ? 'stone' : 'wood', B = S.bridges[K];
   const [ax, az] = b.a, dx = b.b[0] - ax, dz = b.b[1] - az, L = Math.hypot(dx, dz);
   const ya = b.ya ?? b.y ?? 0, yb = b.yb ?? b.y ?? ya, W = b.width ?? B.width, hump = b.arch ?? B.arch;

@@ -1,6 +1,29 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-rain",
+   "date": "2026-11-30",
+   "title": "Better rain and storms",
+   "items": [
+    "Rain leans and gusts with the wind: you can see a gust sweep through the rain, and storms fall in heavier sheets with a curtain of rain blowing past and low mist on the ground.",
+    "Drops splash on the ground with little bursts of water, and rings ripple across the puddles.",
+    "The ground gets darker and shinier the longer it rains, and puddles fill the flat, low spots. On High graphics the puddles mirror the trees, houses and people round them; on Medium they show the sky; on Low (phones) the ground is wet and glossy with no mirror.",
+    "Trees drip under their crowns while they are wet, and their bark and leaves look darker and wet until they dry after the rain."
+   ]
+  },
+  {
+   "id": "2026-11-30-towns",
+   "date": "2026-11-30",
+   "title": "Roomier towns, a market square and Thornwatch's wall",
+   "items": [
+    "Every home now has a front garden: a picket fence, hedge or low stone wall along the lane, an open garden gate and a stone path up to the door, with flower beds and benches. Houses stand back from the road, with a fenced back yard behind them.",
+    "Alleys between houses are wide enough for a cart, and toward the edge of town the houses stand apart.",
+    "Larkford's square is a proper market square: paved with a stone kerb round it, the fountain in the middle, rows of striped market stalls and shops facing in. The Shopkeeper, the Weaver and the Locksmith now trade from stalls there.",
+    "The streets either side of Larkford's square are shopping streets, with counters, goods and striped awnings on the shop fronts.",
+    "Thornwatch is walled in stone, with towers along the wall and a gatehouse on every road in and out."
+   ]
+  },
+  {
    "id": "2026-11-30-phone-memory",
    "date": "2026-11-30",
    "title": "Lighter on phones",

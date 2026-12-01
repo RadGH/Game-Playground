@@ -19,7 +19,9 @@
 //   wind.state                             { angle, dirX, dirZ, strength, gust, time } as drawn this frame
 //   wind.pushAt(x, z)                      the push (0..~2) at a world spot right now — the same sum as the shader's
 //   wind.rainVelocity(fall = 30)           metres a second for rain streaks (leans downwind, harder in gusts)
-//   wind.uniforms                          { uWind, uWindWave } — hand these to any shader
+//   wind.uniforms                          { uWind, uWindWave, uTreeSnow } — hand these to any shader (uTreeSnow.y is the
+//                                          wetness the weather writes: wet bark and leaves, js/weather-fx.js)
+//   wind.setWet(v) / wind.wet              wetness on the trees 0..1 (the weather sets it each frame)
 //   WIND_GLSL                              the shader functions: owWindPush(xz), owTreeBend(...), owGrassLean(...)
 //   applyTreeWind(material, wind)          a tree material (bark, leaf cards, tufts, their shadow materials) bends
 //
@@ -125,6 +127,9 @@ export function createWind({ seed = 1, strength = 0.3, gust = 0.4, angle = null,
     /** Snow on the trees 0..1 (white on every upward face of leaves and limbs; no rebuild). now = jump there. */
     setSnow(v, { now = false, rate } = {}) { snow.target = clamp(+v || 0, 0, 1); if (rate) snow.rate = rate; if (now) { snow.now = snow.target; uniforms.uTreeSnow.value.x = snow.now; } return W; },
     get snow() { return snow.now; },
+    /** Wet bark and leaves 0..1 (darker, shinier; js/weather-fx.js eases it as the rain soaks in and dries). */
+    setWet(v) { uniforms.uTreeSnow.value.y = clamp(+v || 0, 0, 1); return W; },
+    get wet() { return uniforms.uTreeSnow.value.y; },
     hold(v) { held = v ? { ...v } : null; if (v) W.now(v); return W; },
     get held() { return held; },
     get dirX() { return state.dirX; }, get dirZ() { return state.dirZ; }, get angle() { return state.angle; },
@@ -153,7 +158,7 @@ function gustAt(x, z, s, t) {
 export const WIND_GLSL = /* glsl */`
 uniform vec4 uWind;      // dirX, dirZ, strength, gustiness
 uniform vec4 uWindWave;  // wave length m, wave speed m/s, clock s, 1
-uniform vec4 uTreeSnow;  // snow cover 0..1, -, -, -
+uniform vec4 uTreeSnow;  // snow cover 0..1, wetness 0..1 (js/weather-fx.js), -, -
 #define TK_WIND
 float owGustAt(vec2 xz) {
   vec2 d = uWind.xy;
@@ -234,7 +239,12 @@ const SNOW_FRAGMENT = /* glsl */`
     float tkSnow = uTreeSnow.x * smoothstep(0.3, 0.78, vTkSnowUp + 0.2 * (uTreeSnow.x - 0.5));
     float tkLum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.97) * (0.72 + tkLum * 0.9), tkSnow);
+    // wet bark and leaves (2026-11-30, the ONE weather): a little darker while it rains, drying after it stops
+    diffuseColor.rgb *= 1.0 - 0.26 * uTreeSnow.y * (1.0 - tkSnow);
   }`;
+/** Wet leaves and bark shine (smoother surface) — only the Standard materials have a roughness to lower. */
+const WET_ROUGH = /* glsl */`
+  roughnessFactor = mix(roughnessFactor, 0.34, uTreeSnow.y * 0.8);`;
 
 /**
  * Make a tree material bend in `wind` (bark, leaf cards, tufts, and their shadow materials — give the shadow ones the
@@ -252,7 +262,8 @@ export function applyTreeWind(material, wind) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>' + TREE_BEND + (see ? SNOW_VERTEX : ''));
     if (see) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec4 uTreeSnow; varying float vTkSnowUp;')
-      .replace('#include <color_fragment>', '#include <color_fragment>' + SNOW_FRAGMENT);
+      .replace('#include <color_fragment>', '#include <color_fragment>' + SNOW_FRAGMENT)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>' + WET_ROUGH);
   };
   const key = material.customProgramCacheKey?.bind(material);
   material.customProgramCacheKey = () => (key ? key() : '') + '|tk-wind';

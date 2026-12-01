@@ -16,6 +16,8 @@
 // at}, shop, jetty, chimney, seed } + optional { trade, kind (a landmark: inn|tower|smithy|chapel|stable|shed|haystore),
 // type (a one-storey house type: cottage|longhouse|workshop), culture, roofKind, ridge, pitch }.
 
+import { houseStone, stoneDef, stoneStyles, restoneParts } from './stones.js';
+
 export const VERSION = 1;
 const CORNER_LIP = 0.01, CORNER_INSET = 0.03;   // m: front / back runs reach past a corner, side runs stop short of it (no two faces in one plane: report #156)
 
@@ -65,6 +67,7 @@ export function houseLook(h, S, { quality = 'medium', force = null } = {}) {
     style: styleId, family: st.family, roof: roofId, plaster, quality,
     shutter: pickC(cul?.shutters || st.shutters, 'shutter'), door: pickC(st.doorTints, 'door'), frame: st.frameTint,
     trade, kind: h.kind || null, type: typ ? h.type : null, culture: cul ? h.culture : null, deco,
+    stone: stoneDef(S, houseStone(h, S))?.id || null,
   };
 }
 
@@ -74,6 +77,15 @@ export function houseLook(h, S, { quality = 'medium', force = null } = {}) {
  * nothing is put behind a house that has none), quality.
  */
 export function describeHouse(h, S, ctx = {}) {
+  // a stone style (data/styles.json stones; h.stone / its culture's / its style's): quoins and lintels in the stone's
+  // trim, then every cut-stone and rubble look repainted in the stone (js/stones.js); the sandstone = the plain house
+  const def = stoneDef(S, houseStone(h, S));
+  if (!def) return describePlainHouse(h, S, ctx);
+  const d = describePlainHouse(h, stoneStyles(S, def), ctx);
+  d.parts = restoneParts(d.parts, def);
+  return d;
+}
+function describePlainHouse(h, S, ctx) {
   const C = S.cell, quality = ctx.quality || 'medium', Q = S.quality[quality] || S.quality.medium;
   const L = houseLook(h, S, { quality, force: ctx.force });
   const st = S.styles[L.style], fam = S.families[L.family], roofK = S.roofs[L.roof], land = h.kind ? S.landmarks[h.kind] : null;
@@ -1193,12 +1205,12 @@ export function houseFromKnobs(k, S) {
     style: land ? (k.style && k.ownStyle ? k.style : land.style) : k.style, roof: k.roof ?? 0, roofKind: k.roofKind || undefined, plaster: k.plaster ?? 0,
     door: { cell: doorCell, at: [r3(at[0] + dl[0] * c + dl[1] * s), r3(at[1] - dl[0] * s + dl[1] * c)] },
     shop: !!k.shop || !!k.trade, trade: k.trade || undefined, jetty: !!k.jetty, chimney: k.chimney ?? land?.chimney ?? true, seed: k.seed >>> 0,
-    kind: k.kind || undefined, type: (!k.kind && k.type) || undefined, culture: k.culture || undefined, _ground: groundAt,
+    kind: k.kind || undefined, type: (!k.kind && k.type) || undefined, culture: k.culture || undefined, stone: k.stone || undefined, _ground: groundAt,
   }, S);
 }
 /** The page's knobs that reproduce a plan house exactly (the same-house test round-trips every Larkford house). */
 export function knobsFromHouse(h) {
-  return { wc: h.cells[0], dc: h.cells[1], storeys: h.storeys, style: h.style, roof: h.roof, plaster: h.plaster, doorCell: h.door.cell, shop: h.shop, trade: h.trade, jetty: h.jetty, chimney: h.chimney, seed: h.seed, kind: h.kind, type: h.type, culture: h.culture, roofKind: h.roofKind, at: h.at, facing: h.facing, ...(h.kind && h.style ? { ownStyle: true } : {}) };
+  return { wc: h.cells[0], dc: h.cells[1], storeys: h.storeys, style: h.style, roof: h.roof, plaster: h.plaster, doorCell: h.door.cell, shop: h.shop, trade: h.trade, jetty: h.jetty, chimney: h.chimney, seed: h.seed, kind: h.kind, type: h.type, culture: h.culture, stone: h.stone, roofKind: h.roofKind, at: h.at, facing: h.facing, ...(h.kind && h.style ? { ownStyle: true } : {}) };
 }
 
 /**

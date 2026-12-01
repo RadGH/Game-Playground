@@ -1,6 +1,6 @@
 # Oathwild
 
-**Status:** 2026-11-29 classes round (D8, "Classes: ranked passives and synergies" below): weapon and armour trainings are free and unlock at their level, passives are ranked (1-5, a point a rank, one more rank each class level) with two new ones per class at level 1, every spell that hits or heals has 1-2 synergies (+6% a point in its passive, +8% a point in a sibling spell) shown on its card, every hero saved before gets their class points back once with a message on Classes / Talents; attack speed fixed (it slowed swings). 2026-11-29 casting round (D3/D4, "Casting" below): spells take 0.4-2 s to cast with a cast bar over the action bar and hit harder for it, Chain Lightning / Drain Life / Blizzard / Heal are channelled, moving or rolling stops a cast and blows push it back 0.2 s, Walking Cast passives (50/70/90%) and the "of the Wanderer" affix let casters walk while casting. 2026-11-29 enemies round (D9, "Enemies and penalties" below): three rolls then winded, no health back in a fight, a Healing Draught with sips and a cooldown (Q / the flask), elites with 1-3 affixes in their name, interruptible casters, shield bearers that block from the front, archers that keep their distance — one lesson per region. 2026-11-29 combat round (D1/D2/D5, "Kiting and marks" below): attacks and ability starts slow you for half a second, backing up is slower, swings land only in front, monsters lunge on their blow; only strong blows show a mark — per-monster specials in five shapes (cone, charge line, circle on you, ring safe inside, ticking pools) that fill from the inside out and land the moment they fill; arena brackets open in order. 2026-11-29 loot round (D6/D7, "Loot" below): weapons roll % and flat damage and on-hit affixes, weapon kinds have their own traits, 18 uniques + 3 sets with powers drop from elites/bosses, every printed affix works, the compare leads with damage per second. 2026-11-29: towns rebuilt from the House Kit — every town building (Larkford's inn, smithy, stable, tower, Elder's house + a new chapel and water mill; Thornwatch, Ashfield, the lone huts) is a kit building with honest colliders, a kit culture per town, a third of houses one storey, farms with gates, tracks and hay stores (reports #179 #182 #183; "Towns" below). 2026-11-28: the arena round (owner): whole waves out of every gate at once, about twice the monsters (each weaker), 5 s breathers that wash off harm and ready every ability, matches of 2-3 min; four gates (no gate markers); no reward chests — win, then hand in at the Arena Master (? over his head, a row in the quest list) in a shop-style reward window (icons → card → Take / Take all); new grounded arena sounds + crowd bed (the old fanfare banned everywhere, report #171); E = Take all in loot windows (#170); the chests' stray contact shadows gone. 2026-11-27 evening: owner reports #146-169 + 4 lag reports all done (`docs/BRAINSTORM-2026-11-27-reports.md`): the face-painting freeze behind the lag (Tabard face.js), arena loot only in the end chest + 10 s breather, death falls + loot sacks, monsters hold their weapons, charge/teleport/aim-cancel, druid shape abilities, Firefox black-screen fix, levelling (no forced attribute pick, ☰ count bubble, respec fix, future abilities), House Kit faces never share a plane. Earlier that day: the regions round (Brightwater Vale 1-5, Ashfield 3-8, the Catacombs 6-8), gear upgrades like D2, reports #139-145.
+**Status:** 2026-11-30 towns on the House Kit's planner ("Towns on the House Kit's planner" below): front yards with gates and paths, back yards, cart-wide alleys, Larkford's market square and market street, Thornwatch walled in stone. 2026-11-29 classes round (D8, "Classes: ranked passives and synergies" below): weapon and armour trainings are free and unlock at their level, passives are ranked (1-5, a point a rank, one more rank each class level) with two new ones per class at level 1, every spell that hits or heals has 1-2 synergies (+6% a point in its passive, +8% a point in a sibling spell) shown on its card, every hero saved before gets their class points back once with a message on Classes / Talents; attack speed fixed (it slowed swings). 2026-11-29 casting round (D3/D4, "Casting" below): spells take 0.4-2 s to cast with a cast bar over the action bar and hit harder for it, Chain Lightning / Drain Life / Blizzard / Heal are channelled, moving or rolling stops a cast and blows push it back 0.2 s, Walking Cast passives (50/70/90%) and the "of the Wanderer" affix let casters walk while casting. 2026-11-29 enemies round (D9, "Enemies and penalties" below): three rolls then winded, no health back in a fight, a Healing Draught with sips and a cooldown (Q / the flask), elites with 1-3 affixes in their name, interruptible casters, shield bearers that block from the front, archers that keep their distance — one lesson per region. 2026-11-29 combat round (D1/D2/D5, "Kiting and marks" below): attacks and ability starts slow you for half a second, backing up is slower, swings land only in front, monsters lunge on their blow; only strong blows show a mark — per-monster specials in five shapes (cone, charge line, circle on you, ring safe inside, ticking pools) that fill from the inside out and land the moment they fill; arena brackets open in order. 2026-11-29 loot round (D6/D7, "Loot" below): weapons roll % and flat damage and on-hit affixes, weapon kinds have their own traits, 18 uniques + 3 sets with powers drop from elites/bosses, every printed affix works, the compare leads with damage per second. 2026-11-29: towns rebuilt from the House Kit — every town building (Larkford's inn, smithy, stable, tower, Elder's house + a new chapel and water mill; Thornwatch, Ashfield, the lone huts) is a kit building with honest colliders, a kit culture per town, a third of houses one storey, farms with gates, tracks and hay stores (reports #179 #182 #183; "Towns" below). 2026-11-28: the arena round (owner): whole waves out of every gate at once, about twice the monsters (each weaker), 5 s breathers that wash off harm and ready every ability, matches of 2-3 min; four gates (no gate markers); no reward chests — win, then hand in at the Arena Master (? over his head, a row in the quest list) in a shop-style reward window (icons → card → Take / Take all); new grounded arena sounds + crowd bed (the old fanfare banned everywhere, report #171); E = Take all in loot windows (#170); the chests' stray contact shadows gone. 2026-11-27 evening: owner reports #146-169 + 4 lag reports all done (`docs/BRAINSTORM-2026-11-27-reports.md`): the face-painting freeze behind the lag (Tabard face.js), arena loot only in the end chest + 10 s breather, death falls + loot sacks, monsters hold their weapons, charge/teleport/aim-cancel, druid shape abilities, Firefox black-screen fix, levelling (no forced attribute pick, ☰ count bubble, respec fix, future abilities), House Kit faces never share a plane. Earlier that day: the regions round (Brightwater Vale 1-5, Ashfield 3-8, the Catacombs 6-8), gear upgrades like D2, reports #139-145.
 **Play:** https://games.radgh.com/oathwild/ · LAN dev http://192.168.1.34:8401/prototypes/oathwild/ (start the world server first: `tools/game-servers.sh start oathwild-dev`; https for controllers: https://192.168.1.34:8441/prototypes/oathwild/). Stable 8400/8442 pairs with the `oathwild` unit (8660/8662) after publish-stable.
 **Next:** the owner plays Ashfield and the Catacombs (feel of travel, the fog, the open graves, the big halls, the indoor camera); the next regions from the plan (`docs/BRAINSTORM-2026-11-27-regions.md` §5: Saltmere Fen 6-9, Greystone Quarry 7-10, Goblin Warrens 5-8, Lantern Abbey 9-12, Bandit Hills 4-7, Dragonback Cliffs 11-14 — the last two need the level cap raised past 10); the unused Model Library models (goblin warrior / shaman / shieldbearer, bandit archer, lizardfolk) wait for the Goblin Warrens, Bandit Hills and Saltmere Fen; camera tuning, the parked swing trails, real-phone frame rate.
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
@@ -437,19 +437,24 @@ per region, so everyone in a world sees the same storm.
   messages from the world clock.
 - **Lightning is the same for everyone** — one roll per second of world time from the world's seed
   (`strikesBetween`); each player hears the thunder after their own distance (343 m a second).
-- **Drawing** — `js/client/render/weather.js`: Farhold's rain on the graphics card (`prototypes/farhold/js/rain.js`, used
-  by path: streaks leaning with the wind, splashes and rings, grey sheets of rain in the distance, blown leaves in a
-  gale), a cloud layer inside the sky (Thousandvale's painted cloudy sky round the horizon — `img/sky/cloudy.webp`,
+- **Drawing** — `js/client/render/weather.js`: the Tree Kit's ONE weather (`treekit/js/weather-fx.js` through
+  `treekit/js/kit.js` — Farhold's rain on the graphics card moved there 2026-11-30 and improved; this game no longer
+  imports Farhold's copy): rain in a near and a far layer leaning and gusting with the ONE wind, splash rings and crowns,
+  grey sheets far out, a rain curtain blowing past, low mist and spray in heavy rain, drips under wet trees, wet bark
+  and leaves, blown leaves in a gale, and wet ground with puddles on flat low spots (rippled; reflections by quality), a cloud layer inside the sky (Thousandvale's painted cloudy sky round the horizon — `img/sky/cloudy.webp`,
   copied from `thousandvale/assets/sky/` — plus Farhold's cloud deck crossing overhead downwind, grey veil in a storm),
   a bolt with branches, a light made once with the view that flashes the ground (rule 29), the sky lit from inside,
   thunder (`sfx` `thunder`), gloom (less sun and sky fill, slate-grey fog, slightly lower exposure and colour), fog that
-  pulls the view in and thickens the valley mist, cloud shadows that come and go with the cover, puddles on level ground
-  that grow the longer it rains and mirror the sky, and the rain / storm sound bed (`ambience.rain.*`, `ambience.storm`).
+  pulls the view in and thickens the valley mist, cloud shadows that come and go with the cover, and the rain / storm sound bed (`ambience.rain.*`, `ambience.storm`).
   Motes fade and butterflies shelter in the rain (`render/ambient.js` `wet`, `bedOverride`).
 - **Wind** — the weather drives the ONE wind (`render/wind.js`, tree kit round): every frame `setFromWeather({ strength: wind × 1.55, gust })`, so a storm bends the woods hardest and the rain leans the same way as the trees and grass. (Farhold's wind stands in only if the one wind is missing.)
-- **Cost** — all pooled and made at start, drawn once hidden in the first frames so nothing compiles when the first storm
-  arrives. Low: 1,600 rain streaks, no splashes, sheets, puddles or blown leaves. Medium 4,200 / 160 splashes / 40
-  puddles; High 7,000 / 300 / 72. Measured numbers: `tests/ui/weather-shots.mjs`.
+- **Cost** — all pooled and made at start, drawn once hidden in the first frames (High's mirror too) so nothing compiles
+  when the first storm arrives (0 programs built while the weather changed, checked 2026-11-30). The graphics setting maps
+  straight onto the Tree Kit's tiers (`WEATHER_QUALITY`): Low 2,600 streaks, wet glossy ground and dark puddles, no
+  splashes, sheets, mist or reflections; Medium + far rain, splashes and crowns, curtains, mist, spray, the sky in the
+  puddles; High more of each and a real mirror in the puddles (drawn every other frame here). Measured on the dev PC
+  (RTX 3080 Ti, uncapped, in a storm next to Larkford): Low +0.6 ms a frame, Medium +1.3 ms, High +3.5 ms.
+  Pictures: `tests/ui/weather-shots.mjs`.
 - **Dev** — `{ t: 'devWeather', key: 'storm', region?, lock?, instant?, secs? }` or `{ t: 'devWeather', release: true }`
   (dev world server only). Map editor: `mountWeatherPicker(slot, { weather, onForce })` from
   `js/client/weather-picker.js` (preview here, or hold one for the dev world). Tests: `tests/net/weather.test.mjs`
@@ -643,6 +648,44 @@ clipped numbers per picture (a washed-out picture has a high mean, low spread, l
 Not done from the guide, on purpose: §8 spending (needs the owner's OK), ez-tree (big-leaf rule 74; tufts instead),
 three-csm (see above), KTX2 texture compression (see the round's notes), @takram atmosphere (our painted sky + matched fog).
 
+## Towns on the House Kit's planner (2026-11-30 — owner: "yes to updating oathwild")
+
+The towns are planned by the House Kit's own town planner now (its round 4; owner's complaint that started it: "cramped
+alleyways with no front yards, houses right up next to the road, signs … don't reach out from the house very far … not
+a good indicator between houses and marketplaces"). `js/world/town.js` keeps the things only the game knows — its
+curved streets, hills, river, fields, landmarks, people's spots, quest things — and asks the kit to lay out every
+street (`housekit/js/layout.js planStreet` with the knobs added for it: `pts` for a curved street, `fit()` to refuse a
+plot, `cells` per street, `coreAt`, `lane: false`), the market square (`planMarket` with `fit()` and `centreAt`) and
+the town wall (`housekit/js/castle.js describeCastle`).
+
+| Town | What it got |
+|---|---|
+| Larkford | Every home behind a front yard (picket fence / hedge / low wall, an open garden gate, a flagstone path to the door, flower beds and benches), a fenced back yard, terraces in the middle with cart-wide alleys, detached houses toward the edge. **Market square** on the old square pad: flagstone paving with a kerb, the fountain where it always stood, 9 striped stalls kept off the four roads that cross it, lamps, crates and sacks, 4 shops facing in (shop fronts with counters and awnings). The Shopkeeper, the Weaver and the Locksmith stand behind stalls nearest their old spots (towns.json `market.traders`; npcs.json kept in step). The high street east and west of the square (`lark_road`, `lark_west`) is a **market street**: shops right behind a paved apron. **No wall:** the west fields reach the houses and the tower terrace stands at a field's corner, so any wall line runs through a field (tried palisade and stone, every seed and slack). 35 buildings (was 47 — every home now has its yards). |
+| Thornwatch | Front and back yards (smaller: front 2-2.6 m, back 2-4 m, it is a small hill town). A **stone town wall** (kit style `town`, 370 m, 20 towers, 5 gatehouses: the East Road both ways, the Grove Trail north and south, the South Wilds track); the road junction east of the town is taken inside the wall so the East Road and the South Wilds each leave by their own gate. No keep: the kit's keep went to the highest free ground 90 m west and dragged the wall with it. 10 buildings (was 15). |
+| Crossbrook, Fernstead | Front and back yards (front 2.2-3 m, back 3-4 m). **No wall:** a palisade would cross the monsters' roam zones next to them (the riverbank raccoons; the eastern glades, whose circle reaches the houses) — a wall is left off when it would. 9 and 8 houses (were 12 and 10). |
+| Ashfield Crossing | Front and back yards from the same planner. No wall (tried: the line crosses its fold track away from a gate or a roam zone). |
+
+How a wall is checked (`planWalls`, towns.json `walls`: `style`, `seed`, `outline`, `junction`, `junctionReach`,
+`gate`, `keep`): the wall goes round every house with its yards, the market, the people's spots, placed things and the
+road junctions just outside; every road and farm track that crosses it gets a gatehouse whose passage is the widest road
++ 0.8 m (walkers and travellers pass between the jambs). It is **left off** (`P.why['walls:<town>']` says why) if any
+piece or step would stand in water, a field, on a road away from its gates, on a bridge, in a house or yard, on a placed
+thing or a person's spot, at the arena, across a camp or roam zone, or with a camp inside it. Its boxes join the town's
+colliders (server = browser, `townWall` = the part); scattered and town trees keep off it (`edits.js sceneryWithEdits`).
+
+Tests: `tests/world/town-r4.test.mjs` (every home: a front yard 2 m+, its gate on its street, a gate drawn, the house
+2 m+ from every street, the path to the door clear; back yards; alleys a cart wide; Larkford's square: fountain in
+place, stalls off every road and out of houses and solid, shops facing in, traders behind a stall, outside every
+collider, npcs.json in step; the market street; walls: every road near a walled town walked every 0.5 m on its middle
+and both edges never meets the wall, nothing in water or a field, every house inside; same data = same plan), and the
+older town / town-kit / ground tests unchanged but for Larkford's count (38+ → 34+: roomier on purpose) and "every door
+opens onto a street" reading the garden gate. Villagers walk street → gate → door. Pictures: `tests/ui/town-shots.mjs
+--gpu` (the PC's GPU on Windows), `tools/town-preview.mjs --pad 45` (the wall from above).
+
+Cost (Node count of the town meshes, 48 m chunks = draw calls, whole Vale): 36 → 37 chunks (the Thornwatch wall's east
+side), 10.6k → 13.8k kit parts (front fences, paths, the square, the wall); in the browser (Medium, GPU, every town and farm of the Vale)
+the town meshes are 37 draw calls and 293k triangles (`town-shots.mjs` townStats; one material, one mesh a 48 m chunk).
+
 ## Towns (town round, 2026-11-25 — owner: "the town is still very empty … just tiny houses plopped onto a flat area")
 
 Streets first, then the houses that line them (lessons rule 76). Larkford went from nine 6 m houses on a 120 m disc of
@@ -720,6 +763,10 @@ smithy hammering and market chatter in the town's sound; a tall landmark (a temp
 - `node prototypes/oathwild/tools/classes-md.mjs --write` — regenerate the trees in `docs/CLASSES.md`.
 
 ## History
+
+- 2026-11-30 — towns on the House Kit's town planner: front yards with gates and paths, back yards, cart-wide alleys,
+  detached edges, Larkford's market square (traders behind stalls) and market street, Thornwatch's stone town wall with
+  five gatehouses; walls left off where they would cut fields or monster grounds. See "Towns on the House Kit's planner".
 
 - 2026-11-29 — loot round (D6/D7): own weapon affixes, weapon kinds, uniques and sets, every printed affix wired (about
   40 `cond_*` / `initiative` / `cooldownReduction` rows did nothing; Farhold's strike-time ones also ran off a stale

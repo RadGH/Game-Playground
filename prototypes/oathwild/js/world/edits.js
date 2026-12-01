@@ -188,7 +188,8 @@ export function sceneryWithEdits(W, { scatter, keepOuts, species, decorInfo = ()
   const base = scatter(T, P);
   // the House Kit buildings out in the country (a farm's hay store, a lone tower): no generated tree's crown through
   // their roof and no stone in their walls (the towns' own planner keeps its trees off its houses already)
-  const lone = (W.town?.houses || []).filter(h => !h.town);
+  // — and none growing through a town wall or its towers (towns.json `walls`, town.js planWalls: their boxes carry townWall)
+  const lone = [...(W.town?.houses || []).filter(h => !h.town), ...(W.town?.boxes || []).filter(b => b.townWall).map(b => ({ at: [b.x, b.z], w: b.hw * 2, d: b.hd * 2, facing: b.facing }))];
   const inHouse = (x, z, pad) => lone.some(h => { const c = Math.cos(h.facing), s = Math.sin(h.facing), dx = x - h.at[0], dz = z - h.at[1]; return Math.abs(dx * c - dz * s) < h.w / 2 + pad && Math.abs(dx * s + dz * c) < h.d / 2 + pad; });
   let trees = lone.length ? base.trees.filter(t => !inHouse(t.x, t.z, (t.crown || 3) * 0.8)) : base.trees;
   let decor = lone.length ? base.decor.filter(d => !inHouse(d.x, d.z, (d.r || 0.6) + 0.5)) : base.decor;

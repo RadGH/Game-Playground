@@ -33,20 +33,25 @@
     "villagers": 14,
     "lampEvery": 16,
     "streetRules": {
-      "lark_road": { "storeys": [[2, 3], [3, 2]], "depths": [[3, 3], [2, 1]], "shops": 0.45 },
-      "square": { "widths": [[2, 3], [3, 3], [4, 1]], "depths": [[3, 2], [2, 1]], "storeys": [[2, 2], [3, 3]], "shops": 0.6, "setback": 0.3 },
-      "road": { "widths": [[2, 3], [3, 3], [4, 1]], "setback": 0.4 },
+      "lark_road": { "storeys": [[2, 3], [3, 2]], "depths": [[3, 3], [2, 1]], "market": true },
+      "road": { "widths": [[2, 3], [3, 3], [4, 1]] },
       "north_track": { "storeys": [[2, 4], [3, 1]], "shops": 0.25 },
       "south_road": { "storeys": [[2, 4], [3, 1]], "shops": 0.25 },
-      "lark_west": { "storeys": [[2, 3], [3, 1]], "shops": 0.3 },
+      "lark_west": { "storeys": [[2, 3], [3, 1]], "market": true },
       "trail": { "widths": [[2, 3], [3, 1]], "storeys": [[1, 2], [2, 2]], "depths": [[2, 1]] },
       "lark_mill_lane": { "none": true }
     },
     "keep": [[-225, 22.5, 6], [-258.5, -10, 4.2]],
+    "market": {
+      "_doc": "The market square on the town's first pad (House Kit planMarket): paving, kerb, the fountain where it always stood, rows of stalls clear of the roads through the square, shops round it where they fit. Each trader stands behind the free stall nearest `near` (js/world/town.js).",
+      "pad": 0, "centre": "fountain", "centreAt": [-258.5, -10], "surface": "flagstone", "shops": ["back", "front", "left", "right"],
+      "traders": [
+        { "npc": "merchant_pell", "near": [-272, -13.7], "idle": "shopkeeper" },
+        { "npc": "widow_perrin", "near": [-258.5, 6.4], "idle": "shopkeeper" },
+        { "npc": "nim_tallow", "near": [-251.2, 2.5], "idle": "crafter" }
+      ]
+    },
     "spots": [
-      { "npc": "merchant_pell", "at": [-272, -13.7], "face": 0, "idle": "shopkeeper" },
-      { "npc": "widow_perrin", "at": [-258.5, 6.4], "face": 3.14, "idle": "shopkeeper" },
-      { "npc": "nim_tallow", "at": [-251.2, 2.5], "face": -1.57, "idle": "crafter" },
       { "npc": "smith_ulla", "at": [-211.5, -7.9], "face": 1.57, "idle": "smith" },
       { "npc": "innkeeper_josse", "at": [-280.0, 1.6], "face": 1.57, "idle": "innkeeper" },
       { "npc": "lark_minstrel", "at": [-277.2, 11.6], "face": 2.41, "idle": "minstrel" },
@@ -60,28 +65,15 @@
       { "npc": "wren_ashby", "at": [-280.2, -49.6], "face": 3.14, "idle": "watcher" },
       { "npc": "grandmother_isk", "at": [-290.6, -31.2], "face": 0.76, "idle": "elder" }
     ],
-    "stalls": [
-      { "at": [-272, -12], "facing": 3.14, "kind": "stall", "colour": "red" },
-      { "at": [-258.5, 4.6], "facing": 0, "kind": "stall", "colour": "green" },
-      { "at": [-253, 2.5], "facing": -1.57, "kind": "stall", "colour": "red" }
-    ],
     "props": [
-      { "kind": "fountain", "at": [-258.5, -10], "solid": 3.1 },
       { "kind": "bench", "at": [-263.2, -10.4], "facing": 1.57 },
       { "kind": "bench", "at": [-258.6, -5.2], "facing": 0 },
-      { "kind": "cart", "at": [-272.6, 3.4], "facing": 0.5 },
-      { "kind": "crate", "at": [-274.6, -12.4], "facing": 0.2 },
-      { "kind": "barrel", "at": [-269.6, -12.9], "facing": 0 },
-      { "kind": "sacks", "at": [-256.2, 5.4], "facing": 0.3 },
       { "kind": "banner", "at": [-249.5, -11.5], "facing": -1.57 },
       { "kind": "dummy", "at": [-226.2, 22.4], "facing": 0.75 },
       { "kind": "dummy", "at": [-223.6, 23.8], "facing": -2.4 },
       { "kind": "rack", "at": [-229.6, 24.2], "facing": 2.2 }
     ],
     "stops": [
-      { "at": [-272, -9.7], "kind": "stall", "face": 3.14 },
-      { "at": [-258.5, 2.4], "kind": "stall", "face": 0 },
-      { "at": [-255.4, 2.5], "kind": "stall", "face": 1.57 },
       { "at": [-258.5, -6.3], "kind": "square", "face": 3.14 },
       { "at": [-262.4, -10], "kind": "square", "face": 1.57 },
       { "at": [-254.6, -10], "kind": "square", "face": -1.57 },
@@ -94,10 +86,11 @@
     "seed": 911,
     "radius": 40,
     "culture": "stone-town",
+    "walls": { "_doc": "A stone town wall round the ranger town on its hill (House Kit describeCastle, js/world/town.js planWalls): a gatehouse on every road; the road junction east of the town is taken inside (junction / junctionReach m) so the East Road and the South Wilds track leave by gates of their own. No keep: the kit put one on the highest free ground 90 m west, which dragged the wall out with it. Left off by itself if it would cut a road, field, river, camp or anything placed.", "style": "town", "seed": 1, "junction": 25, "junctionReach": 20, "outline": { "slack": 5 } },
     "streets": ["grove_trail", "lark_road"],
     "villagers": 6,
     "lampEvery": 20,
-    "rules": { "widths": [[2, 4], [3, 2]], "depths": [[2, 1]], "storeys": [[1, 3], [2, 2]], "gapEvery": [2, 3], "outskirts": 0.8 },
+    "rules": { "widths": [[2, 4], [3, 2]], "depths": [[2, 1]], "storeys": [[1, 3], [2, 2]], "yard": [2, 4], "front": [2, 2.6] },
     "streetRules": { "lark_road": { "sides": [-1] } },
     "spots": [
       { "npc": "ranger_captain_fen", "at": [172, -60], "face": -0.17, "idle": "guard" },
@@ -125,14 +118,14 @@
     "seed": 3301, "radius": 30, "culture": "timber-village",
     "streets": ["lark_road"],
     "villagers": 4, "lampEvery": 22, "treeCount": 6,
-    "rules": { "widths": [[2, 4], [3, 2]], "depths": [[2, 2], [3, 1]], "storeys": [[1, 3], [2, 3]], "gapEvery": [2, 3], "outskirts": 0.8 },
+    "rules": { "widths": [[2, 4], [3, 2]], "depths": [[2, 2], [3, 1]], "storeys": [[1, 3], [2, 3]], "yard": [3, 4], "front": [2.2, 3] },
     "stops": [{ "at": [-104, -1], "kind": "square", "face": 3.14 }]
   },
   "fernstead": {
     "seed": 919, "radius": 28, "culture": "forest-hold",
     "streets": ["lark_road"],
     "villagers": 3, "lampEvery": 24, "treeCount": 8,
-    "rules": { "widths": [[2, 3], [3, 1]], "depths": [[2, 1]], "storeys": [[1, 3], [2, 1]], "gapEvery": [2, 3], "outskirts": 0.8 },
+    "rules": { "widths": [[2, 3], [3, 1]], "depths": [[2, 1]], "storeys": [[1, 3], [2, 1]], "yard": [3, 4], "front": [2.2, 3] },
     "stops": [{ "at": [276, -24], "kind": "square", "face": 0 }]
   }
 }

@@ -47,6 +47,9 @@ export async function createTownView({ T, plan, quality = 'medium', tileGroup, c
     kit.addParts(chunkOf(p.at[0], p.at[1]).sink, parts);
   }
   for (const w of plan.walls) kit.addParts(chunkOf((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2).sink, describeTerraceWall(w, kit.S));
+  // world-frame kit pieces (2026-11-30): front-yard paths, shop aprons, the market square's paving and kerb, town walls,
+  // towers and gatehouses — each into the chunk it stands in, on the same one material
+  for (const p of plan.world || []) kit.addParts(chunkOf(p.p?.[0] ?? 0, p.p?.[2] ?? 0).sink, [p]);
 
   // ---------------------------------------------------------------- one mesh per chunk
   let triangles = 0, drawCalls = 0;

@@ -5,6 +5,7 @@
 // Default output: test-results/oathwild-town/<town>.png (north at the top).
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createTerrain, BIOME_COLOUR } from '../js/world/terrain.js';
 import { planTowns, boxCorners } from '../js/world/town.js';
 import { encodePng } from '../../thousandvale/tools/lib/png.mjs';
@@ -15,9 +16,9 @@ const town = arg('--town', 'larkford'), PX = +arg('--px', 4);
 const map = J('../data/map.json'), towns = J('../data/towns.json'), placements = J('../data/placements.json'), npcs = J('../data/npcs.json').npcs;
 const T = createTerrain(map);
 const t0 = performance.now();
-const P = planTowns(T, towns, { placements, npcs, kit: J('../../../housekit/data/styles.json') });
+const P = planTowns(T, towns, { placements, npcs, kit: J('../../../housekit/data/styles.json'), castle: J('../../../housekit/data/castle.json') });
 const ms = performance.now() - t0;
-const place = T.places[town], R = (towns[town]?.radius || place.radius) + 14;
+const place = T.places[town], R = (towns[town]?.radius || place.radius) + +arg('--pad', 14);
 const [cx, cz] = place.at, W = Math.round(R * 2 * PX), H = W;
 const img = new Uint8Array(W * H * 4);
 const toPx = (x, z) => [Math.round((x - cx + R) * PX), Math.round((z - cz + R) * PX)];
@@ -39,11 +40,17 @@ for (const h of P.houses) if (h.town === town) { fillBox({ x: h.at[0], z: h.at[1
 for (const b of placements.buildings) if (Math.hypot(b.at[0] - cx, b.at[1] - cz) < R) fillBox({ x: b.at[0], z: b.at[1], hw: b.footprint / 2 * 0.75, hd: b.footprint / 2 * 0.75, facing: b.facing }, [70, 40, 90]);
 for (const f of P.fences) line(f.a, f.b, f.kind === 'hedge' ? [40, 90, 40] : f.kind === 'stone' ? [150, 150, 150] : [110, 80, 50]);
 for (const w of P.walls) line(w.a, w.b, [60, 60, 70], 2);
+// solid kit pieces (stalls, carts, wells, sign posts…), the market square, town walls with their towers and gates
+for (const b of P.boxes) if (b.prop || b.part === 'sign post') fillBox(b, [150, 60, 40], 0.8);
+for (const m of P.markets || []) if (m.town === town) { const cs = boxCorners({ x: m.at[0], z: m.at[1], hw: m.size[0] / 2, hd: m.size[1] / 2, facing: m.yaw }); for (let e = 0; e < 4; e++) line(cs[e], cs[(e + 1) % 4], [235, 225, 200], 2); }
+for (const b of P.boxes) if (b.townWall && b.town === town) fillBox(b, b.townWall === 'gate' ? [40, 40, 40] : [125, 125, 135]);
+for (const w of P.townWalls || []) if (w.town === town) for (const g of w.gates) { const [x, y] = toPx(...g.centre); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) put(x + a, y + b, [255, 60, 60]); }
+for (const h of P.houses) if (h.town === town && h.gate) { const [x, y] = toPx(...h.gate); put(x, y, [255, 255, 255]); put(x + 1, y, [255, 255, 255]); }
 for (const p of P.props) { const [x, y] = toPx(...p.at); const c = p.lamp ? [255, 220, 60] : p.kind === 'fountain' ? [80, 160, 230] : [200, 120, 60]; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) put(x + a, y + b, c); }
 for (const v of P.villagers.filter(v => v.town === town)) for (let i = 1; i < v.route.length; i++) line([v.route[i - 1].x, v.route[i - 1].z], [v.route[i].x, v.route[i].z], [255, 255, 255]);
 for (const [id, s] of Object.entries(P.spots)) { const [x, y] = toPx(...s.at); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) put(x + a, y + b, [230, 40, 200]); }
 const out = arg('--out', fileURLToPath(new URL(`../../../test-results/oathwild-town/${town}.png`, import.meta.url)));
-mkdirSync(new URL('.', 'file://' + out).pathname, { recursive: true });
+mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, encodePng(W, H, img));
 const mineH = P.houses.filter(h => h.town === town);
 console.log(`${town}: ${mineH.length} houses (${mineH.filter(h => h.shop).length} shops, storeys ${[1, 2, 3].map(s => mineH.filter(h => h.storeys === s).length).join('/')}), ${P.yards.length} yards, ${P.fences.length} fence runs, ${P.walls.length} terrace walls, ${P.props.length} props, ${P.villagers.length} villagers, graph ${P.graph.nodes.length} nodes / ${P.graph.edges.length} edges; planned in ${Math.round(ms)} ms; height ${lo.toFixed(1)}-${hi.toFixed(1)} m → ${out}`);

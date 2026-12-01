@@ -1,0 +1,220 @@
+# Fauna Kit — who lives in every biome, and the animals themselves
+
+**Status:** prototype, round 1 (2026-11-30). The matrix (60 animals × the Biome Kit's 46 biomes), 12 bird kinds with 57
+looks built in code, 22 small-animal kinds with 86 looks, a four-leg gait for any rigged model (the fix for the fal
+animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed proposal for the large animals. No game
+uses it yet.
+**Play:** http://localhost:8401/faunakit/ (dev; on a phone http://192.168.1.111:8401/faunakit/) — views Birds · Small
+animals · In a biome · Who lives where · Camel test · Four-leg walking.
+**Next:** the owner picks a camel (and so a path for the big animals) and says yes / no to the proposal below; then
+Oathwild switches over (section "How Oathwild switches over").
+**Parked:** see "Not done" at the bottom.
+
+Owner, 2026-11-30: *"I noted in feedback on oathwild about animals having blocky look like minecraft characters and think
+we need to locate existing or design our own animals matching all of the different biomes using another matrix. We
+should have a few bird varieties with their own variations. I'm not sure where best to place creatures as our other
+creature library was farhold-grade graphics and out dated."*
+And later the same day: *"fal.ai may work but the animations for four legged animals is weird. They move both front legs
+together at the same time and look like it's bending. Can we fix that too?"* — *"Let me see your version, fal.ai, and
+one or more free cc0 models for a camel and we'll decide based on that."*
+
+**Where creatures live from now on: this kit.** Birds, small animals, who-lives-where and four-legged walking are here;
+the old procedural creatures page (`avatar-3d/creatures.html`, the "farhold-grade" one) stays archived. Monsters stay in
+`avatar-3d/fal/` (paid models) — their four-legged ones now have a better walk here.
+
+## Use it
+
+One file is the door: **`js/kit.js`** (needs an import map with `three`). A server, world generator or test that has no
+three.js imports the pure half, **`js/plan.js`**, directly.
+
+```js
+import { planBiome } from '../../biomekit/js/kit.js';
+import { planFauna, makeFlock, makeCritter, update } from '../../faunakit/js/kit.js';
+
+const plan = planBiome('riparian', { size: 140, seed: 4, groundAt });       // the Biome Kit's plan (or planRegion)
+const fauna = planFauna(plan, { seed: 1, time: 'day', groundAt });          // plain data — same plan + seed → same list
+for (const s of fauna.spawns) {
+  if (s.drawn === 'bird') scene.add(makeFlock({ kind: s.kind, count: s.count, area: { x: s.x, z: s.z, r: s.radius }, perches: s.perches, groundAt, water: s.water ? { y: s.y } : null }).group);
+  if (s.drawn === 'critter') scene.add(makeCritter(s.kind, { count: s.count, area: { x: s.x, z: s.z, r: s.radius }, groundAt, water: { y: s.y } }).group);
+  // s.drawn === 'model': a large animal — see data/rigs.json + js/models.js (loadAnimal) for the ones we have
+}
+// every frame: update(dt, camera)     (skittish animals flee the camera)
+```
+
+| Call | What you get |
+|---|---|
+| `faunaList()` | every animal: `{ id, label, class, status, source, fantasy, drawn }` (`drawn`: bird / critter / model) |
+| `faunaFor(biomeId, { time })` | what lives in a biome, most common first: level, group size, day / night, temper, habitat, how it moves, model status |
+| `planFauna(plan, { seed, time, density, groundAt, avoid, water, roofs, classes, maxGroups })` | `{ spawns, counts }` — each spawn `{ kind, count, x, y, z, radius, habitat, move, active, temper, status, perches?, water?, seed }`. Placed from what the plan holds: birds near trees (perches = the trees' crowns), frogs / herons / fish by its reeds and pools, butterflies at its flowers, lizards on its rocks; fish never where there is no water |
+| `perchesFromTrees(trees)` | Tree Kit items → perch points up in the crowns (add `roofs` for houses) |
+| `makeBird(kind, { seed, look, quality })` | one bird; `.pose({ mode: perch \| flap \| glide \| soar \| takeoff, t, at, yaw })` |
+| `makeFlock({ kind, count, area, perches, groundAt, water, wind, seed, quality, style, looks })` | a living flock: one instanced draw per look |
+| `makeCritter(kind, { count, area, groundAt, water, seed, quality, looks })` | a living group of small animals |
+| `update(dt, camera)` | moves every live flock and group |
+| `createGait(group, rig, { hip, style, groundAt })` (`js/gait.js`) | four-legged walking for any rigged model; `g.update(dt, { speed })` after moving the group |
+| `loadAnimal(id, { groundAt })` (`js/models.js`) | a row of `data/rigs.json` (fal wolf / bear / boar / lion / horse / camel, the CC0 camel, our camel, the Quaternius stag) loaded and walking |
+
+**Quality:** High / Medium / Low pick the detail (Low ≈ half the triangles, same outline) and the count (100 % / 80 % /
+50 %). Tiny insects always use Low. **Performance:** a flock of 140 songbirds is one draw call; the flock view (146 birds
+of 12 kinds, 21 draws) and every line-up run at 60 fps on this PC; a whole biome with its grass and ~200 animals at 42-49.
+
+## The matrix (`data/fauna.json`)
+
+60 animals: 12 birds, 4 small mammals, 8 insects, 6 reptiles / frogs / fish / crabs, 21 large animals, 9 fantasy.
+Every Biome Kit biome has a row (4-19 animals each; the test fails if a biome is missing or a name is wrong), each
+animal marked **A**bundant / **C**ommon / **U**ncommon / **R**are. Per animal: size, group size, day / night / dusk,
+temper (skittish, harmless, defensive, hostile, tame), habitat (open, trees, canopy, water edge, under water, rocks,
+flowers, shore, sky…), how it moves, groups per hectare, where its model comes from, its variations and the animations
+it needs. The "Who lives where" view shows it as a coloured table with each animal's model status.
+
+| Status | Animals |
+|---|---|
+| **Ready, made here (34)** | birds: songbird, crow / raven, gull, hawk / eagle, owl, duck, goose / swan, heron / stork, parrot, hen / rooster, bat, spirit bird · small: rabbit, hare, squirrel, rat / mouse, frog / toad, fish shoal, butterfly, moth, fireflies, dragonfly, midge swarm, snake, lizard, crab, beetle, scorpion · fantasy: moon hare, spore toad, glow moth, ember salamander, crystal beetle, sky ray |
+| **Ready, fal model we already have (7)** | wolf, bear, boar, mountain lion, camel (new), shadow hound (the wolf, tinted), and the riding horse (saddled — a mount) |
+| **Free model, blocky (5)** | deer (Quaternius stag), wild horse, sheep, cow, bull, raccoon — what Oathwild shows now |
+| **Needs a paid model (14)** | fox (+ frost fox as a tint), elk, badger, goat, pig, antelope, seal, mammoth, ibex, yak, monkey, otter, fey deer |
+
+## Birds (`js/birds.js`, `js/flock.js`)
+
+Twelve kinds × their looks (57 in all), each bird a little different from its seed (size ±10 %, colour, a crest now and
+then): **songbird** (sparrow, finch, robin, swallow, starling, bluebird, wren), **crow** (carrion crow, raven, hooded
+crow, jackdaw, magpie), **gull** (herring gull, black-backed gull, tern, kittiwake), **hawk** (buzzard, red kite, golden
+eagle, sea eagle, vulture, falcon), **owl** (tawny, barn, snowy, eagle owl, little owl), **duck** (mallard drake and hen,
+teal, shelduck, white farm duck), **goose** (grey, dark, white farm goose, swan), **heron** (grey heron, egret, stork,
+crane), **parrot** (scarlet, blue and gold, green, cockatoo, lorikeet), **hen** (brown, white, speckled, rooster, black),
+**bat** (brown, fruit bat, pale) and the fantasy **spirit bird** (dawn, moon, fey, ember — glowing feather edges and long
+streamers).
+
+How they are made: a smooth egg-shaped body, a neck and head, a beak shaped for the kind (cone, thick, hooked, gull,
+dagger, flat bill, parrot), eyes with a glint, wings of real overlapping feathers (a covert panel, secondaries, primaries
+— fingered for crows and hawks, swept for gulls and falcons, a leather sheet with finger bones for bats), a tail of the
+kind's shape (notched, forked, wedge, fan, streamers), legs with toes (webbed for swimmers). Painted in colour regions —
+back, belly, accent, and fixed patterns (caps, hoods, masks, bibs, breasts, wing bars, speculums, combs) — over a painted
+feather picture with the light baked in (rule 77: no untextured models). Everything moves on the graphics card: wings
+fold onto the flanks, flap with the tips lagging, glide and soar raised; heads peck and look about; tails dip; legs tuck
+in flight. Flock behaviours: murmuration (boids) with landing on crowns / ground to hop and peck; V formation; circling
+and soaring with a few flaps to climb; perch-to-perch; swimming and dabbling; wading and striking; walking and pecking
+(hens); flitting (bats); slow loops (spirit bird). Skittish birds take off when the camera walks up.
+
+## Small animals (`js/critters.js`, `js/critter-sim.js`)
+
+22 kinds, 86 looks: rabbit, hare, moon hare, squirrel, rat / mouse, frog / toad, spore toad, fish, butterfly (with eye
+spots and swallowtails), moth, glow moth, firefly, dragonfly, midges, snake (grass snake, adder zig-zag, desert, coral
+rings, python), lizard, ember salamander (glowing cracks and frill), crab, beetle (stag beetle, ladybird…), crystal
+beetle, scorpion, sky ray. Moving: hopping with ear flicks, dash-and-freeze, shoals that scatter together, fluttering and
+resting with wings up, drifting and blinking, a dancing swarm, slithering with the body wave matched to the speed,
+crawling, sideways scuttling, rippling glides. Fireflies and glow moths are real insects whose tails / wings glow (rule
+72: no glowing blobs standing in for a creature).
+
+## Four-legged walking (`js/gait-core.js`, `js/gait.js`, `data/rigs.json`)
+
+**The cause** (owner: "they move both front legs together at the same time and look like it's bending"): the fal
+four-legged animals are moved by `avatar-3d/fal/js/beast.js`. Its **run** is a bound — hind feet at 0 and 0.1 of the
+stride, front feet at 0.5 and 0.6 — with the spine flexed ±0.2 rad and the hips pitched: both front legs go together and
+the back bends. Every leg is swung by a fixed angle on a clock, never to a spot on the ground, so feet slide at every
+speed but one, and the walk can't change with speed. **Who shows it today:** Oathwild (`js/client/render/actors.js` →
+`createFalCharacter`): the dire wolf (Vale / Thornmere wolves), bristleback boar, brown bear (and Old Scarback), mountain
+lion and the riding horse — it plays `run` from 3.6 m/s, `sprint` falls back to `run`, and every lunge plays `run`.
+Wyrmroad (`js/render/hd.js`): the dire wolf and the drake, same file. Neither game was changed (owner rule: report, don't
+change).
+
+**The fix:** every foot is **placed**. The gait clock picks the gait from the speed and the animal's size (Froude
+number: walk → trot ≈ 0.45, → canter ≈ 1.9, → gallop ≈ 3.4): a four-beat **walk** (left hind, left fore, right hind,
+right fore), a diagonal **trot**, a lateral **pace** for camels, a three-beat **canter**, a four-beat transverse
+**gallop** where no two feet land together. A foot on the ground stays put while the body passes over it (the test
+walks the body and checks every planted foot moves < 4 mm); a lifted foot arcs forward to its next spot with the toe
+down. A two-bone reach sets each leg (front middle joint bending forward, hind hock back), the feet follow the ground
+on slopes (`groundAt`), the body stays level with a small bob, roll (pacers), nod and sway; standing animals breathe,
+look about and graze now and then. Any rigged four-legged model works with a row in `data/rigs.json` naming its hips,
+spine, neck, head, tail and each leg's three bones — our free rig (`quad_rig`, every fal animal) and the Quaternius
+animals are mapped; the "Four-leg walking" view shows the old motion and the new gait side by side on the same wolf.
+
+## Camel test (owner: "we'll decide based on that")
+
+Three camels, same light, same gait (walking, pacing — camels pace — galloping, grazing), stats under each. Pictures:
+`faunakit/shots/desktop-camels.png` (line-up), `desktop-camel0.png` (ours, close), `desktop-camel-pace.png` (fal, pacing),
+`desktop-gaits.png` (old vs new walk). (Shots are not committed: `node faunakit/tests/shots.mjs --jobs "camels~view=camels&mode=walk"`.)
+
+| Camel | Triangles | Picture | Licence | Cost | Verdict |
+|---|---|---|---|---|---|
+| **fal.ai** (Tripo P1 + our free rig) | 4,000 | 2048 × 2048 painted | ours (paid) | **US$0.50** (one model, no rig fee, no retry) | **Best.** The hand-painted character look the owner wants: drawn face, shaggy hump, woven cloth with tassels; paces cleanly on the new gait. One fixed look (a second colour = a tint); tassels and halter stretch a little when the legs swing. |
+| **Ours** (procedural, `js/camel.js`) | 9,252 (Low 2,512) | painted in code | ours | free | Second. Smooth, painted, a real hump, knobbly knees, two-toed pads, any colour or size, walks on the same gait. But simpler and softer up close: no drawn face detail, the cloth is a painted patch, the shoulders show where the legs join. Good enough far away or in herds; not hero quality. |
+| **Free CC0** (OpenGameArt "Camel basemesh", noway 2013) | 8,968 after smoothing (727 as published) | none — painted here | CC0 1.0 | free | Third. A good outline, but no face, eyes, hair or picture and no rig (rigged here): a plain statue next to the other two. Not worth using. |
+
+How the fal camel was made (one paid step): Codex drew the reference (free, `ref/camel.prompt.txt`), Tripo P1 made the
+textured model (`camel-tripo`, US$0.50, recorded in `avatar-3d/fal/data/spend.json` — the account total is now
+US$49.20 of the US$50 added, so about **US$0.80 is left**), then free Blender steps (turn to front, reduce to 4,000
+triangles, `quad_rig.py --straighten`) → `avatar-3d/fal/models/final/camel.glb`. Blender on this PC is 2.93: the fal
+Blender scripts ran unchanged through a small wrapper that drops two newer export options (WebP pictures).
+
+**Recommendation:** fal.ai for the big hero animals (deer, fox, horse, farm animals…), our code for birds and every small
+animal, the new gait for all four-legged models. Free CC0 / CC-BY packs are not better than what we have (survey below).
+
+## Survey of sources (also in `data/fauna.json` "sources" and the "Who lives where" view)
+
+| Source | Licence | Verdict |
+|---|---|---|
+| This kit's code | ours | **Use** for all birds and small animals |
+| fal.ai models we have (wolf, bear, boar, lion, horse, camel) | ours (paid) | **Use** — the painted look; tints give polar / black bears, white / black wolves, shadow hounds |
+| Quaternius animated animals (in `assets/quaternius/animals`, what Oathwild uses) | CC0 | **Replace** — the flat-shaded "blocky" look; hen, rat and bat are now made here |
+| Quaternius's other packs (LowPoly Animated Animals, Farm Animals, Animal Pack Vol. 2) | CC0 | not downloaded — same flat style |
+| Kenney animal / cube kits | CC0 | no — even blockier |
+| Poly Pizza (Google Poly archive) — e.g. its six camels | mostly CC-BY 3.0 | no — unrigged, every model a different style (the camels found were CC-BY, not CC0) |
+| OpenGameArt | CC0 / CC-BY | flat-shaded 3D or 2D sprites; one CC0 camel base mesh downloaded for the test (above) |
+| Sketchfab CC0 / CC-BY stylised animals | per model | not downloaded — needs an account, every animal a different painter and rig |
+| Paid packs (e.g. CGTrader stylised forest animals, ~US$10 a pack) | royalty-free, not CC0 | possible, but fal matches our other models and costs about the same per animal |
+
+## Proposal: paid models for the large animals (NOT spent — owner to approve)
+
+Per animal: **Tripo P1 US$0.50** (from `spend.json`: 51 Tripo jobs, US$25.50) — the drawing (Codex), the four-leg rig
+(`quad_rig.py`) and the walking (this kit's gait) are free. **US$0.65** with the usual 30 % margin for a model that
+comes back wrong (owner rule: no redos without asking). **Top up the fal account first** (about US$0.80 left).
+
+| Priority | Models | Base | +30 % |
+|---|---|---|---|
+| **Must** (7) | red deer stag; doe (fawn = 55 % size); red fox (arctic, fennec and the fantasy frost fox are tints); wild horse without saddle (pony = 80 %); sheep; cow; goat (mountain goat = tint) | **US$3.50** | US$4.55 |
+| **Should** (6) | pig; bull / ox; elk; antelope; ibex; fey deer | +US$3.00 → **US$6.50** | US$8.45 |
+| **Nice** (8) | badger; raccoon; yak / musk ox; mammoth; otter; seal (risk: no legs — needs a simple body-bend rig, free code); monkey (risk: climbing); shadow hound's own model (the tinted wolf works now) | +US$4.00 → **US$10.50** | **US$13.65** |
+
+The must list covers every village and the most-seen wild animals for US$3.50.
+
+## How Oathwild switches over (not done — the lead / owner decides)
+
+1. **Ambient life (client only, nothing on the server):** after the world's Biome Kit / World Build plan for an area is
+   known, `planFauna(plan, { seed: areaSeed, time })` → `makeFlock` / `makeCritter` for every `bird` / `critter` spawn, and
+   `update(dt, camera)` once a frame. Same seed on every client → everyone sees the same birds.
+2. **Hunted animals** (`data/monsters.json`, `data/critters.json`): hen, barn rat and cave bat → the kit's hen / rat / bat
+   (procedural, the Quaternius ones go); deer, wild horse, sheep, cow, bull stay on Quaternius until their fal models are
+   bought, then point `art` at them.
+3. **Four-legged walking:** in `avatar-3d/fal/js/fal.js` `createFalBeast`, drive walk / run / sprint with
+   `createGait(group, RIGS.rigs.quad_rig, { hip })` (actors.js already knows each body's speed) and keep beast.js only for
+   attack / hit / death. That one change fixes Oathwild's wolves, boars, bears, lions and horse, and Wyrmroad's wolf and drake.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `data/fauna.json` | the matrix: kinds, biomes, levels, sources, proposal |
+| `data/rigs.json` | bone maps for the gait + the rigged models the kit shows |
+| `js/kit.js` | the door |
+| `js/plan.js` | pure: the matrix, `faunaFor`, `planFauna`, `perchesFromTrees` |
+| `js/rng.js`, `js/geo.js` | pure: seeded numbers; the mesh builder (lofts, ovals, blades, sheets; paint, motion, fold, skin weights) |
+| `js/birds.js`, `js/critters.js`, `js/camel.js` | pure: the models as plain arrays |
+| `js/flock.js`, `js/critter-sim.js`, `js/gait-core.js` | pure: behaviour and footfalls |
+| `js/material.js`, `js/paint.js`, `js/draw.js`, `js/gait.js`, `js/models.js` | three.js: the one animal material (motion on the graphics card, packed to fit WebGL's 16 attributes), painted pictures, instanced groups, the gait on bones, rigged models |
+| `js/page.js`, `js/views/*.js`, `index.html`, `css/faunakit.css` | the review page (`?view=birds\|critters\|biome\|matrix\|camels\|gaits`, `&kind=`, `&mode=flock\|groups\|walk\|pace…`, `&pose=perch\|flap\|glide\|soar\|takeoff`, `&biome=`, `&time=day\|dusk\|night`, `&focus=0\|1\|2` on the camel test) |
+| `tests/*.test.mjs` | node tests (`node --test faunakit/tests/*.test.mjs`, in `npm run test:unit`) |
+| `tests/shots.mjs`, `tests/look.mjs` | screenshots desktop + phone → `shots/` (not committed); one close look with a hand-placed camera |
+
+## Not done (round 1)
+
+- **No game uses it yet** — Oathwild's switch-over above is for the lead / owner to schedule.
+- **Large animals without a good model** (fox, elk, goat, pig, antelope… — 14 kinds) are listed in the matrix and the
+  biome view's "Living here" list but not drawn (no stand-ins: rule 77); the proposal above would cover them.
+- **The gait has no attack / hit / death** — those stay in beast.js until a game swaps over; turning on the spot slides
+  the feet a little (feet are placed for straight travel).
+- **Our procedural camel** is the weakest part visually next to the fal one (see the verdict); not polished further
+  because the owner is choosing a path.
+- **Wind** only drifts flying birds (`makeFlock({ wind })`); birds don't yet lean into it or hang in it.
+- **Birds on roofs:** `planFauna({ roofs })` takes roof points, but no House Kit roof list is wired (no town in the page).
+- The biome view frames one group at a time (pick a row in "Living here"); a free-walking camera would show more.

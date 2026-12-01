@@ -10,7 +10,7 @@
 </head>
 <body class="hk">
 <!-- House Kit review page: the exact builder Oathwild's towns use (js/describe.js + js/build.js) and the public entry
-     point other games use (js/housekit.js: Village + Bridge modes). ?mode=one|gallery|street|village|market|bridge|walls|pieces (walls: ?wstyle=palisade|town|castle|ruin &wseed &wsize=hamlet|village|town &wkeep=0|1 &wplan=0|1)
+     point other games use (js/housekit.js: Village + Bridge modes). ?mode=one|gallery|street|village|market|bridge|walls|pieces (walls: ?wstyle=palisade|town|castle|ruin &wseed &wsize=hamlet|village|town &wkeep=0|1 &wplan=0|1 &wstone=&lt;stone id&gt;; one: &stone=&lt;stone id&gt;)
      ?house=<Larkford house id> opens a house from the game. window.__hk = { ready, state, set(), stats() } for tests. -->
 <header class="hk-top">
   <a class="hk-back" href="../">← Playground</a>
@@ -53,6 +53,7 @@
       <div class="hk-row"><span class="hk-lbl">Walls</span><div class="hk-swatches" id="plaster" role="radiogroup" aria-label="Wall colour"></div></div>
       <div class="hk-row"><span class="hk-lbl">Roof</span><div class="hk-chips hk-chips-s" id="roof"></div></div>
       <div class="hk-row"><span class="hk-lbl">Culture</span><div class="hk-chips hk-chips-s" id="hculture"></div></div>
+      <div class="hk-row"><span class="hk-lbl">Stone</span><div class="hk-chips hk-chips-s" id="hstone" role="radiogroup" aria-label="Stone"></div></div>
     </section>
 
     <section class="hk-card" data-for="one">
@@ -110,6 +111,7 @@
       <h2>Walls &amp; castles</h2>
       <p class="hk-sum">A town wall that hugs the houses instead of a circle: towers at its corners and every 20-35 m, a gatehouse wherever a road leaves, a walk behind the battlements with steps up, the wall stepping down the slope. The keep finds the hilltop and gets its own walled yard with a hall, chapel, barracks or stable.</p>
       <div class="hk-chips" id="wstyle" role="radiogroup" aria-label="Wall style"></div>
+      <div class="hk-row"><span class="hk-lbl">Stone</span><div class="hk-chips hk-chips-s" id="wstone" role="radiogroup" aria-label="Stone"></div></div>
       <div class="hk-row"><span class="hk-lbl">Size</span><div class="hk-chips hk-chips-s" id="wsize" role="radiogroup" aria-label="Size of the place"></div></div>
       <div class="hk-row"><span class="hk-lbl">Seed</span>
         <div class="hk-seed"><button type="button" id="wseed-prev" aria-label="Previous seed">◀</button><b class="hk-val" id="wseed"></b><button type="button" id="wseed-next" aria-label="Next seed">▶</button><button type="button" id="wseed-dice">Roll</button></div>

@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 48.7,
+ "total": 49.2,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -5141,6 +5141,40 @@
    "submitted": "2026-11-24T19:12:48.714Z",
    "done": "2026-11-24T19:13:28.961Z",
    "seconds": 54
+  },
+  {
+   "id": "camel-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a22f4f-a064-7dd0-8e7a-cd3f9225327b",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/camel-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "camel (Fauna Kit comparison, owner-approved 2026-11-30): Tripo P1 textured, face_limit 4000",
+   "tag": "faunakit-camel",
+   "files": [
+    {
+     "file": "models/camel-tripo/model_mesh-model.glb",
+     "bytes": 3443592
+    },
+    {
+     "file": "models/camel-tripo/model_urls.glb-model.glb",
+     "bytes": 3443592
+    },
+    {
+     "file": "models/camel-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 3443592
+    },
+    {
+     "file": "models/camel-tripo/rendered_image-preview.png",
+     "bytes": 147670
+    }
+   ],
+   "submitted": "2026-12-01T01:54:37.316Z",
+   "done": "2026-12-01T01:55:49.157Z",
+   "seconds": 74
   }
  ]
 }

@@ -429,11 +429,17 @@ function sphereDir(i, n, turn = 0) {
 // Drawing a plan at one detail level
 // ---------------------------------------------------------------------------------------------------------------------
 const MOSS = [0.55, 0.85, 0.32];
+/**
+ * The deepest a trunk's flutes may cut: every corner of a ring stays between 0.4× and 1.6× the round trunk. The flutes
+ * swell toward the foot and the ancient age deepens them again; past this an 8-sided ring folds into a thin-armed star
+ * (part of the Elder grove root bug — see buryFoot). The grown trees sit at or just under it already.
+ */
+export const RIDGE_MAX = 0.6;
 /** Sweep a ring along a path. pts: [{ p, r, wind, ao }]. Ridges (fluting) turn up the tube by `twist` turns. */
 function tube(buf, pts, o) {
   const sides = o.sides, tint = o.tint, lobes = Math.max(2, Math.floor(sides / 2));
   const ridgeK = clamp((sides - 3) / 5, 0, 1);
-  let nrm = null, arc = 0;
+  let nrm = null, arc = o.arc0 || 0;   // arc0: drawTrunk's buried plug keeps the bark above the ground in place
   const rings = [];
   const circ = TAU * Math.max(pts[0].r, 0.05);
   for (let i = 0; i < pts.length; i++) {
@@ -448,7 +454,8 @@ function tube(buf, pts, o) {
     for (let s = 0; s <= sides; s++) {
       const a = (s / sides) * TAU;
       const out = nrm.clone().multiplyScalar(Math.cos(a)).addScaledVector(b, Math.sin(a));
-      const ridge = o.ridge ? 1 + o.ridge * ridgeK * (1 + 1.6 * Math.max(0, 1 - f / 0.2)) * Math.cos(lobes * a + o.twist * TAU * f) : 1;
+      const rf = q.ridgeF ?? f;   // a ring can borrow another ring's flutes (drawTrunk: the part under the ground)
+      const ridge = o.ridge ? 1 + Math.min(RIDGE_MAX, o.ridge * ridgeK * (1 + 1.6 * Math.max(0, 1 - rf / 0.2))) * Math.cos(lobes * a + o.twist * TAU * rf) : 1;
       const seg = o.segmented && sides > 3 ? 1 + 0.12 * Math.cos(arc * (o.segK ?? 2.6)) : 1;
       const jag = q.jag ? 1 + q.jag * Math.sin(a * 5 + q.jagPh) : 1;
       const p = q.p.clone().addScaledVector(out, q.r * ridge * seg * jag);
@@ -541,6 +548,35 @@ function canopyShade(S, canopy, tint) {
 
 const barkTint = S => S.bark.map(x => x * BARK_GAIN);
 
+/**
+ * The foot goes STRAIGHT DOWN into the ground (owner 2026-11-30, Elder grove on an iPhone: "This big tree has a very
+ * large outstretching triangle in the roots at the bottom"). A trunk starts 0.4 under the ground, where the root flare
+ * and the flutes are at their widest; on an ancient giant that buried ring was a 4-pointed star 5 trunk-widths across,
+ * only half a metre below the first ring above the ground and twisted against it, so the faces between them lay almost
+ * flat — and wherever the ground falls away from the tree (a slope: the Biome Kit plants on hills) that buried skirt
+ * showed as long thin dark wedges far past the roots. Now the last buried ring moves up to where the old surface met
+ * the ground (same width and flutes there, so the foot a tree shows above the grass is unchanged) and the rings below
+ * copy it, the deepest one a trunk-width further down, so the buried part is a straight plug that stays hidden on a
+ * slope. Returns the bark-picture shift that keeps the bark above the ground where it was. Trunks and stumps.
+ */
+function buryFoot(pts, rB) {
+  const g = pts.findIndex(q => q.p.y >= 0);
+  if (g < 1) return 0;
+  const along = () => { let d = 0; for (let i = 1; i <= g; i++) d += pts[i].p.distanceTo(pts[i - 1].p); return d; };
+  const before = along();
+  const n = pts.length - 1, lo = pts[g - 1], hi = pts[g];
+  const s = clamp((0 - lo.p.y) / Math.max(1e-6, hi.p.y - lo.p.y), 0, 1);
+  const ground = { p: lo.p.clone().lerp(hi.p, s), r: lerp(lo.r, hi.r, s), ridgeF: lerp(g - 1, g, s) / n };
+  ground.p.y = Math.min(ground.p.y, -0.02);   // a hair under the grass, never level with it
+  const deep = -(0.4 + rB);
+  for (let i = 0; i < g; i++) {
+    pts[i].r = ground.r; pts[i].ridgeF = ground.ridgeF;
+    pts[i].p = ground.p.clone();
+    if (i < g - 1 || g === 1) pts[i].p.y = g === 1 ? deep : lerp(deep, ground.p.y, i / (g - 1));
+  }
+  return before - along();
+}
+
 function drawTrunk(bark, plan, L, rng) {
   const T = plan.trunk, S = plan.S, n = Math.max(2, L.rings + (L.sides > 3 && plan.form === 'snag' ? 1 : 0));
   const bandT = S.bands && L.sides > 3 ? [0.16, 0.29, 0.43, 0.55, 0.68, 0.8] : [];
@@ -551,8 +587,9 @@ function drawTrunk(bark, plan, L, rng) {
   ts.sort((a, b) => a - b);
   const dark = t => bandT.some(c => Math.abs(t - c) < 0.02);
   const pts = ts.map(t => ({ p: trunkPointAt(T, t), r: L.sides === 3 ? trunkR(T, t) * 1.12 : trunkR(T, t), wind: 0.25 * t * t, ao: lerp(0.55, 1, Math.min(1, t * 3)) * (dark(t) ? 0.38 : 1) }));
+  const arc0 = buryFoot(pts, S.rB);
   if (plan.form === 'snag' || plan.state === 'dead') pts[pts.length - 1].r *= 0.6;
-  tube(bark, pts, { sides: L.sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: T.phase, cap: plan.form !== 'snag' && plan.state !== 'dead' && L.sides > 3, segmented: T.segmented, segK: plan.form === 'palm' ? 2.6 : 2.6 });
+  tube(bark, pts, { sides: L.sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: T.phase, arc0, cap: plan.form !== 'snag' && plan.state !== 'dead' && L.sides > 3, segmented: T.segmented, segK: plan.form === 'palm' ? 2.6 : 2.6 });
   return pts;
 }
 
@@ -634,7 +671,9 @@ function drawRoots(bark, plan, L) {
       d.clone().multiplyScalar(rB * 0.35).setY(rt.rise),
       d.clone().multiplyScalar(rB * 0.95 + (rt.reach - rB) * 0.3).setY(rt.rise * 0.42),
       d.clone().multiplyScalar(rB + (rt.reach - rB) * 0.72).setY(0.02),
-      d.clone().multiplyScalar(rt.reach).setY(-0.3),
+      // the tip dives a fifth of the root's reach under the ground (was a flat 0.3): on a slope falling away from the
+      // tree the root still ends IN the hill instead of hanging over it as a long dark wedge (Elder grove, 2026-11-30)
+      d.clone().multiplyScalar(rt.reach).setY(-(0.3 + rt.reach * 0.2)),
     ];
     const path = pathThrough(ctrl, L.sides > 6 ? 6 : 4);
     const pts = path.map((p, i) => { const f = i / (path.length - 1); return { p, r: lerp(rt.r, rt.r * 0.22, f), wind: 0, ao: lerp(0.62, 0.8, f) }; });
@@ -806,8 +845,9 @@ function drawStump(bark, plan, L, broken) {
   const sides = Math.max(5, L.sides);
   const ts = [0, tTop * 0.25, tTop * 0.5, tTop * 0.8, tTop];
   const pts = ts.map(t => ({ p: trunkPointAt(T, t), r: trunkR(T, t), wind: 0, ao: lerp(0.6, 1, t / tTop) }));
+  const arc0 = buryFoot(pts, S.rB);
   if (broken) { const q = pts[pts.length - 1]; q.jag = 0.12; q.jagPh = rr() * TAU; q.lift = S.rB * 1.2; }
-  tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: 0, moss: L.sides > 5 ? 0.35 : 0, mossK: 1 / BARK_GAIN });
+  tube(bark, pts, { sides, tint: barkTint(S), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: 0, arc0, moss: L.sides > 5 ? 0.35 : 0, mossK: 1 / BARK_GAIN });
   const top = pts[pts.length - 1];
   cutFace(bark, top.p.clone().add(V(0, broken ? S.rB * 0.4 : 0, 0)), V(0.05, 1, 0.03), top.r * 0.98, sides, plan, { jag: broken ? 1.2 : 0, rng: rr });
   if (broken && L.sides > 5) {

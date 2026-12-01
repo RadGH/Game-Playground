@@ -6,6 +6,7 @@
 // draws the wall line, the bailey, towers, gates and every house box over it (like a fortress-sim map).
 import * as THREE from 'three';
 import { castleStyles } from './castle.js';
+import { stoneIds } from './stones.js';
 
 const CULTURE = { palisade: 'timber-village', town: 'stone-town', castle: 'market-town', ruin: 'vale-town' };
 const SIZES = [['hamlet', 'Hamlet'], ['village', 'Village'], ['town', 'Town']];
@@ -20,7 +21,7 @@ export function wallsTab(env) {
   Object.assign(state, {
     wstyle: ['palisade', 'town', 'castle', 'ruin'].includes(Q.get('wstyle')) ? Q.get('wstyle') : 'town',
     wseed: +(Q.get('wseed') || 3), wsize: SIZES.some(s => s[0] === Q.get('wsize')) ? Q.get('wsize') : 'village',
-    wkeep: Q.get('wkeep') !== '0', wplan: Q.get('wplan') === '1',
+    wkeep: Q.get('wkeep') !== '0', wplan: Q.get('wplan') === '1', wstone: Q.get('wstone') || '',
   });
 
   /** the description: streets laid east-west (the top one has houses on its south side only, so the hill above stays clear) */
@@ -34,7 +35,7 @@ export function wallsTab(env) {
     }
     return {
       seed: state.wseed, culture: CULTURE[state.wstyle], quality: state.quality, streets,
-      walls: [{ style: state.wstyle, keep: state.wkeep ? {} : false, roads }],
+      walls: [{ style: state.wstyle, keep: state.wkeep ? {} : false, roads, ...(state.wstone ? { stone: state.wstone } : {}) }],
     };
   }
 
@@ -62,7 +63,8 @@ export function wallsTab(env) {
     if (!state.wplan) env.phoneBack();
     env.showDesc(desc, 'groundAt: the page\'s hill — pass your own terrain height function. The result\'s walls[0] has gates, walkTop, towers, stairs, footprint and keep.');
     const S = castleStyles().find(s => s.id === state.wstyle), K = W.keep;
-    const rows = [['Style', S.label], ['Wall', fmt(Math.round(W.stats.wallLength)) + ' m'], ['Towers', fmt(W.towers.length)], ['Gates', fmt(W.gates.length)], ['Steps up', fmt(W.stairs.length)]];
+    const stoneLabel = stoneIds(env.styles()).find(s => s.id === W.stone)?.label || W.stone;
+    const rows = [['Style', S.label], ['Stone', stoneLabel], ['Wall', fmt(Math.round(W.stats.wallLength)) + ' m'], ['Towers', fmt(W.towers.length)], ['Gates', fmt(W.gates.length)], ['Steps up', fmt(W.stairs.length)]];
     if (K) rows.push(['Keep', `${K.shape === 'round' ? 'Round' : 'Square'}, ${ROOF_NAMES[K.roof] || K.roof}`], ['In the bailey', K.buildings.length ? K.buildings.map(b => b[0].toUpperCase() + b.slice(1)).join(', ') : 'nothing fits']);
     rows.push(['Houses in town', fmt(res.stats.houses - (K ? K.buildings.length : 0))], ['Collision boxes', fmt(res.stats.boxes)], ['Triangles', fmt(res.stats.triangles)]);
     env.statRows($('wstats'), rows);
@@ -101,6 +103,7 @@ export function wallsTab(env) {
       return b;
     }));
     chips('wstyle', castleStyles().map(s => [s.id, s.label]), () => state.wstyle, v => { state.wstyle = v; });
+    chips('wstone', [['', "Style's own"], ...stoneIds(env.styles()).map(s => [s.id, s.label])], () => state.wstone, v => { state.wstone = v; });
     chips('wsize', SIZES, () => state.wsize, v => { state.wsize = v; });
     $('wseed').textContent = String(state.wseed);
     $('wkeep').setAttribute('aria-pressed', String(state.wkeep));
@@ -119,12 +122,12 @@ export function wallsTab(env) {
   /** the address bar keeps the tab's choices (a link opens the same walled town) */
   function url(u) {
     if (state.mode !== 'walls') {
-      for (const k of ['wstyle', 'wseed', 'wsize', 'wkeep', 'wplan']) u.searchParams.delete(k);
+      for (const k of ['wstyle', 'wseed', 'wsize', 'wkeep', 'wplan', 'wstone']) u.searchParams.delete(k);
       if (fogWas) { Object.assign(env.scene().fog, fogWas); fogWas = null; }
       return;
     }
     u.searchParams.set('wstyle', state.wstyle); u.searchParams.set('wseed', state.wseed); u.searchParams.set('wsize', state.wsize);
-    u.searchParams.set('wkeep', state.wkeep ? '1' : '0'); u.searchParams.set('wplan', state.wplan ? '1' : '0');
+    u.searchParams.set('wkeep', state.wkeep ? '1' : '0'); if (state.wstone) u.searchParams.set('wstone', state.wstone); else u.searchParams.delete('wstone'); u.searchParams.set('wplan', state.wplan ? '1' : '0');
   }
 
   return { build, sync, wire, url };

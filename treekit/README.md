@@ -5,12 +5,15 @@
 painted leaf, forked fantasy crowns, pointed conifers, states (sapling … ancient, bare, dead, stump, fallen, log), seasons and
 snow, falling leaves and leaf piles, 17 real-world biomes, and a Matrix view of all of it. **Round 4 (2026-11-30): softer
 shadows on the crowns** — a crown now shades like one soft ball (bright sunny side and top, darker underneath), no dark
-blotches on sunlit tops, shaded leaves stay green (below).
+blotches on sunlit tops, shaded leaves stay green (below). **Round 5 (2026-11-30): no more long flat wedges at the foot
+of big trees, and the ONE weather** — better rain and storms for the Forest view's Storm now button and for Oathwild:
+rain that gusts with the wind, splashes, mist, wet ground, puddles with reflections, drips, wet trees (below).
 **Play:** http://localhost:8401/treekit/ (dev; on a phone http://192.168.1.111:8401/treekit/) — views One tree · Species ·
 Forest in the wind · **Matrix** · **Biomes**. The example of using it in a game: http://localhost:8401/treekit/example.html ·
 with the live channel: `node treekit/tools/live.mjs`, then http://localhost:8670/treekit/.
-**Next:** the owner looks at round 4's crowns in the game and round 3 (Matrix and Biomes views), says which new trees Oathwild should plant (orchards by the
-farms? an elder grove?), pins notes.
+**Next:** the owner looks at round 5's storm (Forest in the wind → Storm now, the Rain slider and Rain quality) and the
+ancient oaks' feet, round 4's crowns in the game and round 3 (Matrix and Biomes views); says which new trees Oathwild
+should plant (orchards by the farms? an elder grove?); the Biome Kit could draw the same weather (not wired yet).
 **Parked:** see "Parked / not done" at the bottom.
 
 Owner, 2026-11-26: *"Can our tree physics bend in the wind. Can we have a modular tree system as another experiment so
@@ -209,6 +212,10 @@ applyTreeWind(material, wind)                      // a tree material bends (nee
 // then owWindPush(xz) (0 calm … ~1 gale … more in a storm gust) or owGrassLean(xz, k) (an x/z offset for a blade tip)
 ```
 
+**Wet trees** (round 5): `uTreeSnow.y` is the wetness — the ONE weather (`js/weather-fx.js`) writes it each frame (or
+`wind.setWet(v)`); bark and leaves darken a little and get shinier (lower roughness) while wet, drying with the ground.
+No new uniform, no new shader.
+
 Kinds the weather may name: `clear` 0.22, `cloudy` 0.38, `fog` 0.08, `rain` 0.6, `snow` 0.45, `storm` 1.35 (strength;
 gusts 0.15-0.95). In Oathwild: `js/client/render/wind.js` exports the game's one `wind` (world.js updates it; trees,
 tufts, grass and crop sheaves read it; `window.__owWind` for tests; `?wind=storm` holds a named wind), and the weather
@@ -223,6 +230,10 @@ view should be handed it (`createWeatherView(view, { wind })` or `weatherView.se
     nothing else; the file stays in its tidy form; **colliders = drawn trunks** (the saved sizes are the measured ones,
     within 8 % for every look and detail level, and the mesh's own bark ring 1 m up is at the collider radius);
     Oathwild's scatter reads this file; trees are big with big leaves (rule 74); wind numbers on every vertex.
+  - `roots.test.mjs` — (round 5) no stretched or flat triangle at the foot of any tree: every species × state × 3 seeds ×
+    3 detail levels, nothing at ground level past the roots, the fluted foot or the crown.
+  - `weather.test.mjs` — (round 5) the ONE weather's numbers: wetness, puddles, quality tiers, kinds, lightning, and one copy
+    (the page, Oathwild and Farhold all draw it from `js/weather-fx.js`).
   - `wind.test.mjs` — the weather hook, hold, storm and back, gusts rolling 10 m downwind in a second at 10 m/s, the
     uniforms, the material hook keeps what was there and shares the uniform objects.
   - `live.test.mjs` — through the REAL server (rule 35): a knob set from the command line reaches a listening page in
@@ -239,6 +250,8 @@ view should be handed it (`createWeatherView(view, { wind })` or `weatherView.se
   a wood from further off; the same wood calm and in a storm; the shader count before and after the storm.
   - `shadows.test.mjs` — (round 4) the soft leaf shadow and fill go into three.js's own lights chunk (and only the leaves'),
     crown normals face up on top and down underneath, the sun-lookup distance stays in range.
+- `node treekit/tests/storm-shots.mjs [tag] [low,medium,high] [desktop,phone] [--uncapped]` — (round 5) the Forest view in a
+  soaked storm at each rain quality on the graphics card, frame rates before / during → `test-results/treekit/storm-*.png`.
 - `node treekit/tests/shadow-shots.mjs [--tag after] [--trees oak,maple] [--lod 0]` — (round 4) on the real graphics card: oak,
   maple, beech, apple, pine, spruce, willow under a high and a low side sun, the forest view and the example page →
   `shots/round4-<tag>-*.png`. `game-shots.mjs --gpu 1` uses the graphics card too.
@@ -394,6 +407,66 @@ green instead of a near-black ceiling.
   saplings have no low skirt limbs.
 - Oathwild got the new trees as game kinds (Oathwild README "Trees and foliage"): a `small` flag marks fruit, blossom,
   yew and yard trees (the exception to the 18 m rule), `gameKinds()` passes it on.
+
+## Round 5: the roots bug and the ONE weather (2026-11-30)
+
+Owner, on an iPhone in the Biome Kit's Elder grove: *"This big tree has a very large outstretching triangle in the roots
+at the bottom."* And: *"for the tree kit storm now button I'd like to see a better quality reflection system for better
+rain effects and better weather, which would be great to get into the existing tools. can we also add water drops to
+the ground. windy mist, anything else we can use to make rain look better"*. Rule: improve the existing systems, one copy.
+
+**The roots bug** (`js/build.js` `buryFoot`, `RIDGE_MAX`). A trunk starts 0.4 under the ground, where the root flare
+and the flutes are widest. On the ancient age (flutes ×1.5, flare ×1.25) that buried ring became a 4-pointed star 5
+trunk-widths across, only half a metre below the first ring above the grass and twisted against it — so the faces
+between them lay almost flat and stuck out past the roots as long thin dark wedges (worst on a slope, where the ground
+falls away from the tree: the Biome Kit plants on hills). Fix at the source: the last buried ring moves up to where the
+old surface met the ground (same width and flutes, so what shows above the grass is unchanged), the rings below copy
+it and the deepest drops a trunk-width further (a straight plug that stays hidden on a slope); the bark picture keeps
+its place (`arc0`); root tips now dive a fifth of their reach under the ground instead of a flat 0.3 m; flutes are
+capped at ±60 % (`RIDGE_MAX`; no grown tree went past it). Stumps get the same foot. Grown trees look the same.
+`tests/roots.test.mjs` builds every species × state × 3 seeds × 3 detail levels and checks the bark at
+ground level: nothing past the roots (or the fluted foot), no long flat triangle on the ground, nothing past the crown.
+The old code fails it 631 times; it passes now. (Small trees and bushes whose whole flare was under the ground never
+showed it — the knob test now skips `trunk.flare` for them.)
+
+**The ONE weather.** Where weather lived before: Oathwild drew Farhold's GPU rain (`prototypes/farhold/js/rain.js`,
+by path: streaks, splash rings, far sheets, snow, blown leaves) plus its own sky, lightning bolt and flat mirror-disc
+puddles (`render/weather.js`); the Tree Kit page drew 2,200 line segments moved on the processor and a hemisphere-light
+flicker; the Biome Kit, highdef-3d and World Forge draw no rain (World Forge only decides the weather). Farhold's rain
+was the best base, so it moved here and grew:
+
+- `js/weather.js` — the pure side (node-tested): `weatherNumbers(kind, { rain })`, `easeWetness` (soaks in over ~30 s of
+  hard rain, a drizzle soaks less, dries over ~3 min), `puddleMask` (+ the same sum in GLSL: puddles fill flat, low
+  spots first as it soaks), `WEATHER_QUALITY` / `qualityTier`, `createLightning` with `flashAt` (the sky's double
+  flicker) and `bumpAt` (the land lit a moment later, longer).
+- `js/weather-fx.js` — the drawing, `createWeather(scene, { quality, wind, heightAt, waterAt, renderer, sun })`: rain
+  in a near and a far box leaning with the ONE wind, where the wind's own gust waves pass the rain thickens, brightens
+  and leans harder (you see gusts sheet across); splash rings (wider in puddles and on water) and splash crowns; far
+  sheets, a nearer rain curtain blowing downwind and swelling in gusts, low ground mist and wind-blown spray in heavy
+  rain; drips under wet crowns (still falling after the rain); wet trees (`uTreeSnow.y`); a sheet draped over the ground
+  ahead of the camera that darkens it as it soaks (multiplies whatever ground is there), makes it shine, and fills
+  puddles rippled by rain rings. Farhold's `createPrecipitation(scene, gfx)` API is kept (Farhold's `rain.js` is now a
+  door to this file).
+- Quality: **Low** (phones) 2,600 streaks, wet glossy ground and dark puddles with the sun's glint, no splashes,
+  veils, mist or reflections; **Medium** + far rain, splashes and crowns, curtains, mist, spray, the sky and clouds in the
+  puddles (dark near the horizon where the woods are); **High** more of each and a real mirror: the scene drawn upside
+  down at half size at puddle level (oblique clip like three.js's Reflector, a short far plane, shadows not redrawn),
+  rippled and softly blurred, the sky where it shows nothing. Everything is made at start and drawn once hidden (High's
+  mirror too), so no shader is built when a storm arrives (Oathwild's weather check: 0).
+- The page: the weather chips set the kind and its rain; the **Rain** slider (0-100 %) and **Rain quality** (Low /
+  Medium / High; phones start on Low; `?rainq=`) under Storm now; the storm darkens the sky, flashes (sky first, the
+  land a moment later), and the haze closes in with the rain; the readout shows Rain and Wet ground.
+- Oathwild imports it through `kit.js` (`render/weather.js`): its graphics setting maps straight onto the tiers, its own
+  sky, bolt, thunder and gloom stay; its Look already darkens the ground in the rain, so the weather's darkening is off
+  there; High draws its mirror every other frame (a town is busy).
+- Cost (RTX 3080 Ti, frame rate uncapped): Tree Kit forest, desktop — clear about 1.5 ms a frame, storm Medium about
+  +0.9 ms, High about +1.4 ms, Low no measurable cost; phone-sized view (390×844 ×2) Low +0.7, High +1.4. Oathwild by
+  Larkford in a storm: Low +0.6 ms, Medium +1.3 ms, High +3.5 ms (+9 ms before the mirror went to every other frame).
+- Checks: `tests/weather.test.mjs` (wetness, puddles, tiers, kinds, lightning, rain lean, one copy),
+  `tests/storm-shots.mjs` (the storm at each quality on desktop and phone, frame rates, the weather's numbers).
+- Not done: a lightning bolt drawn in the Tree Kit page's sky (Oathwild's bolt stays in Oathwild); rain on roofs and
+  rocks (splashes land on the ground height only); the Biome Kit does not draw the weather yet (it can: `createWeather`
+  with its `heightAt`).
 
 ## History
 

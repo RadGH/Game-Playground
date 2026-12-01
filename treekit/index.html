@@ -140,6 +140,13 @@
       <h2>Weather</h2>
       <div class="tk-chips" id="weather" role="radiogroup" aria-label="Weather"></div>
       <button type="button" class="tk-btn storm" id="storm" aria-pressed="false">Storm now</button>
+      <div class="tk-row"><label class="tk-lbl" for="rain">Rain</label><input type="range" id="rain" class="tk-range" min="0" max="100" step="1" value="0"><b id="rain-v" class="tk-val">0%</b></div>
+      <div class="tk-row"><span class="tk-lbl">Rain quality</span>
+        <div class="tk-seg" id="rain-q" role="radiogroup" aria-label="Rain quality">
+          <button type="button" data-v="low">Low</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="high">High</button>
+        </div>
+      </div>
+      <p class="tk-note-s">Rain leans and gusts with the wind. The ground darkens and puddles fill as it soaks in, then dry slowly after. Low: wet, shiny ground (phones). Medium: the sky in the puddles. High: the trees mirrored in the puddles too.</p>
     </section>
     <section class="tk-card" data-for="forest">
       <h2>Wind</h2>

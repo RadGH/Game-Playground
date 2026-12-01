@@ -1,0 +1,201 @@
+{
+ "_about": "Bone maps for the four-legged gait (js/gait.js). A rig names which bones are the hips, spine, neck, head and tail, and for each leg (lf, rf = fore, lh, rh = hind; l = the animal's left) the chain [upper, lower, foot]: upper starts at the shoulder / hip, lower at the elbow-knee / stifle-hock, foot at the wrist / fetlock. Any rigged four-legged model works once it has a row here. `models` = the models this kit shows: file (from the playground folder), rig, height (metres to the top), hip (metres, the hip / shoulder height — sets the gait speeds), style (trot: 'pace' for pacers like camels), paint (procedural colour for models without a picture).",
+ "rigs": {
+  "quad_rig": {
+   "about": "Our free Blender rig (avatar-3d/fal/tools/blender/quad_rig.py): every fal four-legged animal and any model rigged with it",
+   "hips": "hips",
+   "spine": [
+    "spine_1",
+    "spine_2",
+    "spine_3"
+   ],
+   "neck": [
+    "neck"
+   ],
+   "head": "head",
+   "tail": [
+    "tail_1",
+    "tail_2",
+    "tail_3",
+    "tail_4"
+   ],
+   "legs": {
+    "lf": [
+     "leg_fl_1",
+     "leg_fl_2",
+     "leg_fl_3"
+    ],
+    "rf": [
+     "leg_fr_1",
+     "leg_fr_2",
+     "leg_fr_3"
+    ],
+    "lh": [
+     "leg_bl_1",
+     "leg_bl_2",
+     "leg_bl_3"
+    ],
+    "rh": [
+     "leg_br_1",
+     "leg_br_2",
+     "leg_br_3"
+    ]
+   }
+  },
+  "quaternius_animal": {
+   "about": "Quaternius Ultimate animated animals (assets/quaternius/animals: stag, cow, bull) — AnimalArmature. The leg chain starts one bone up (shoulder / BackLeg) because the skin has no separate hoof bone.",
+   "hips": "Body",
+   "spine": [
+    "Back",
+    "Torso",
+    "Torso2",
+    "Torso3"
+   ],
+   "neck": [
+    "Neck1",
+    "Neck2",
+    "Neck3"
+   ],
+   "head": "Head",
+   "tail": [
+    "Tail1",
+    "Tail2",
+    "Tail3"
+   ],
+   "legs": {
+    "lf": [
+     "FrontShoulder.L",
+     "FrontUpperLeg.L",
+     "FrontLowerLeg.L"
+    ],
+    "rf": [
+     "FrontShoulder.R",
+     "FrontUpperLeg.R",
+     "FrontLowerLeg.R"
+    ],
+    "lh": [
+     "BackLeg.L",
+     "BackUpperLeg.L",
+     "BackLowerLeg.L"
+    ],
+    "rh": [
+     "BackLeg.R",
+     "BackUpperLeg.R",
+     "BackLowerLeg.R"
+    ]
+   }
+  }
+ },
+ "models": {
+  "camel_procedural": {
+   "label": "Our procedural camel",
+   "kind": "camel",
+   "procedural": "camel",
+   "rig": "quad_rig",
+   "height": 2.1,
+   "hip": 1.3,
+   "style": {
+    "trot": "pace",
+    "noGallop": false
+   },
+   "licence": "ours (code)",
+   "cost": 0,
+   "source": "faunakit/js/camel.js"
+  },
+  "camel_fal": {
+   "label": "fal.ai camel (Tripo P1 + our free rig)",
+   "kind": "camel",
+   "file": "avatar-3d/fal/models/final/camel.glb",
+   "rig": "quad_rig",
+   "height": 2.1,
+   "hip": 1.3,
+   "style": {
+    "trot": "pace"
+   },
+   "licence": "ours (paid, fal.ai Tripo P1)",
+   "cost": 0.5,
+   "source": "avatar-3d/fal (camel-tripo, 2026-11-30)"
+  },
+  "camel_cc0": {
+   "label": "Free CC0 camel (OpenGameArt base mesh, rigged here)",
+   "kind": "camel",
+   "file": "assets/oga-camel/camel-rigged.glb",
+   "rig": "quad_rig",
+   "height": 2.1,
+   "hip": 1.3,
+   "style": {
+    "trot": "pace"
+   },
+   "paint": "camel",
+   "licence": "CC0 1.0 (noway, OpenGameArt 2013)",
+   "cost": 0,
+   "source": "https://opengameart.org/content/camel-basemesh"
+  },
+  "wolf_fal": {
+   "label": "fal.ai dire wolf",
+   "kind": "wolf",
+   "file": "avatar-3d/fal/models/final/wolf.glb",
+   "rig": "quad_rig",
+   "height": 1.1,
+   "hip": 0.75,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5
+  },
+  "bear_fal": {
+   "label": "fal.ai brown bear",
+   "kind": "bear",
+   "file": "avatar-3d/fal/models/final/brown-bear.glb",
+   "rig": "quad_rig",
+   "height": 1.35,
+   "hip": 0.9,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5
+  },
+  "boar_fal": {
+   "label": "fal.ai bristleback boar",
+   "kind": "boar",
+   "file": "avatar-3d/fal/models/final/bristleback.glb",
+   "rig": "quad_rig",
+   "height": 0.95,
+   "hip": 0.6,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5
+  },
+  "lion_fal": {
+   "label": "fal.ai mountain lion",
+   "kind": "mountain_lion",
+   "file": "avatar-3d/fal/models/final/mountain-lion.glb",
+   "rig": "quad_rig",
+   "height": 0.85,
+   "hip": 0.6,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5
+  },
+  "horse_fal": {
+   "label": "fal.ai riding horse",
+   "kind": "horse",
+   "file": "avatar-3d/fal/models/final/riding-horse.glb",
+   "rig": "quad_rig",
+   "height": 1.75,
+   "hip": 1.15,
+   "style": {},
+   "licence": "ours (paid)",
+   "cost": 0.5
+  },
+  "stag_quaternius": {
+   "label": "Quaternius stag (free, CC0 — what Oathwild uses)",
+   "kind": "deer",
+   "file": "assets/quaternius/animals/stag.glb",
+   "rig": "quaternius_animal",
+   "height": 1.75,
+   "hip": 1.05,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius)",
+   "cost": 0
+  }
+ }
+}

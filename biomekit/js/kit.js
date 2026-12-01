@@ -1,0 +1,21 @@
+// Biome Kit — the ONE door for any game or world generator (README "Use it"). A biome = the Tree Kit's planting +
+// painted ground + rocks + props, as data (data/biomes.json, data/props.json). The planning half is pure (plan.js —
+// node, servers, tests); the drawing half needs three.js (build.js).
+//
+//   import { biomeList, getBiome, planBiome, buildBiome, makeProp, pickBiome, planRegion } from '<playground>/biomekit/js/kit.js';
+//   const plan = planBiome('temperate_deciduous', { size: 140, seed: 4, groundAt });   // plain data
+//   const group = await buildBiome(plan, { quality: 'medium', wind, groundAt });        // THREE.Group
+//   scene.add(group);
+//
+//   biomeList() / getBiome(id) / propKinds() / fromAlias(source, name)    the catalogue
+//   planBiome(id, { size, seed, groundAt, avoid, density, center, season }) → { trees, shrubs, deadwood, piles, rocks, props, colliders, … }
+//   pickBiome({ temperature, moisture, elevation, fantasy, magic, aura, coast, river, volcanic }) → id   (rankBiomes: every score)
+//   planRegion({ biomeAt, bounds, seed, groundAt, avoid, density, blend })   many biomes, soft borders, roads/towns kept clear
+//   groundBlend(biomeAt, x, z, blend)                                        the ground's colour + surface mix at a spot
+//   buildBiome(plan, { quality, wind, groundAt, ground, biomeAt })           → THREE.Group (userData.stats, dispose())
+//   makeProp(kind, { look, size, quality, tone }) / buildProps(items, …)    props alone
+//   makeGround({ size, center, groundAt, biome | biomeAt })                 the painted ground alone
+//   QUALITY_LOD = { high: 0, medium: 1, low: 2 }
+export { biomeList, getBiome, propKinds, fromAlias, planBiome, pickBiome, rankBiomes, planRegion, groundBlend, ditherBiome, seat, propFootprint, trunkOf, SURFACES, LOOKS } from './plan.js';
+export { buildBiome, buildProps, makeProp, makeGround, kitMaterials, QUALITY_LOD } from './build.js';
+export { propGeometry, measureModel } from './props/index.js';

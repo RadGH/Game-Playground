@@ -4,12 +4,22 @@
   {
    "id": "characters",
    "title": "Characters & gear",
-   "blurb": "Bodies, faces, creatures, mounts and everything they wear or hold."
+   "blurb": "Tabard heroes and townsfolk, Chibi 2.6, monsters, and everything they wear or hold. Maintained ones first."
   },
   {
    "id": "world",
    "title": "World",
-   "blurb": "Maps, planets, towns, buildings, scenery and the high-detail outdoor world."
+   "blurb": "The kits games build places from — houses, castles, trees, biomes — then maps, worlds and the high-detail outdoor scene."
+  },
+  {
+   "id": "render",
+   "title": "Rendering trials",
+   "blurb": "Ways of drawing things, tried on their own before a game commits to one."
+  },
+  {
+   "id": "systems",
+   "title": "Systems",
+   "blurb": "Spells, icons, items, blueprints and combat tools."
   },
   {
    "id": "language",
@@ -17,52 +27,33 @@
    "blurb": "Voices, speech, names, conversations and sound effects."
   },
   {
-   "id": "systems",
-   "title": "Systems",
-   "blurb": "Items, blueprints, combat tools, effects and the pieces wired together."
-  },
-  {
    "id": "prototypes",
    "title": "Prototypes",
    "blurb": "Small games built from the experiments, to test ideas before they get their own project."
+  },
+  {
+   "id": "archive",
+   "title": "Archive",
+   "blurb": "Kept for reference and still openable, but replaced or abandoned: do not build new work on these."
   }
  ],
  "entries": [
   {
-   "id": "armory",
+   "id": "tabard",
    "group": "characters",
-   "title": "Armory",
-   "href": "armory/",
-   "folder": "armory",
-   "summary": "The one place to review every wearable and holdable model: swords, daggers, wands, staves, shields, foci, helms, chest pieces, capes and the rest. Each one shows its source file and builder, triangle count, size in metres, which games and items use it, a 3D preview on a body you can orbit (main hand, off hand or both, any attack animation, any race) and its in-game icon. Flag the ones you dislike and export the list.",
-   "status": "done",
-   "date": "2026-10-06",
+   "title": "Tabard",
+   "href": "avatar-3d/tabard/",
+   "folder": "avatar-3d",
+   "summary": "Low-poly characters in the hand-painted 2000s MMO style, with armour you can swap piece by piece. A free CC0 base body reshaped (softer, about 3,900 triangles), its texture split into fixed boxes per body part; Codex paints each outfit straight onto the 3D body's own picture and the painting is projected back onto it. Three layers like the classic games: painted-on armour boxes, swap-in mesh pieces (robe skirt, boot and gauntlet cuffs) and props on bones (helm, pauldrons, torn see-through cape, sword, staff, shield). Dressing room, a side-by-side with Chibi 2.6 and the original body, and a crowd test.",
+   "status": "prototype",
+   "statusNote": "maintained — the hero and townsfolk kit",
+   "date": "2026-11-22",
    "isNew": true,
    "tags": [
     "3d",
-    "gear",
-    "weapons",
-    "armour",
-    "review"
-   ]
-  },
-  {
-   "id": "model-library",
-   "group": "characters",
-   "title": "Model Library",
-   "href": "model-library/",
-   "folder": "model-library",
-   "summary": "Rigged and animated 3D enemy models made with the Meshy service from Codex reference sheets: goblins, skeletons, a zombie, an orc, an ogre, bandits, a cultist and a lizardfolk. Each one shows its reference sheet, the exact prompt, its height, triangles, file size, credits spent and every animation clip, in a 3D viewer you can orbit. Not used by any game yet.",
-   "status": "playable",
-   "statusNote": "models only, no game uses them yet",
-   "date": "2026-11-11",
-   "isNew": true,
-   "tags": [
-    "3d",
-    "enemies",
-    "meshy",
-    "models",
-    "animation"
+    "character",
+    "three.js",
+    "armour"
    ]
   },
   {
@@ -92,51 +83,25 @@
      "label": "Chibi 1 (archived showcase)",
      "href": "avatar-3d/chibi1.html"
     }
-   ]
-  },
-  {
-   "id": "chibi3",
-   "group": "characters",
-   "title": "Chibi 3",
-   "href": "avatar-3d/chibi3.html",
-   "folder": "avatar-3d",
-   "summary": "Higher-detail characters with heroic proportions: one welded skin built from blended shapes, armour and clothes fitted to any body, physically based materials, a 66-bone rig with layered animation, face expressions and lip shapes, springy capes and hair, three levels of detail. Knight, Wizard and Orc Berserker, a full builder, a side-by-side with Chibi 2, a benchmark and a verdict.",
-   "status": "prototype",
-   "statusNote": "on hold (2026-10-21) — no game uses it",
-   "date": "2026-10-01",
-   "tags": [
-    "3d",
-    "character",
-    "three.js"
    ],
-   "links": [
-    {
-     "label": "Verdict",
-     "href": "avatar-3d/data/chibi3-verdict.html"
-    }
-   ]
+   "statusNote": "Chibi 2.6 — maintained"
   },
   {
-   "id": "kestrel",
+   "id": "armory",
    "group": "characters",
-   "title": "Kestrel",
-   "href": "avatar-3d/kestrel/",
-   "folder": "avatar-3d",
-   "summary": "The next character system, as a trial: realistic proportions (about seven heads tall), more detail than Chibi 2.5, still light enough for phones, built from swappable pieces, and a drop-in for games that use Chibi 2 today. Several attempts build the same male and female base bodies to one contract: hand-coded by Opus, hand-coded by Fable, and later AI 3D services, side by side with the Codex reference pictures, with numbers, a crowd test and a score sheet.",
-   "status": "prototype",
-   "statusNote": "test 1 (hand-coded) 2026-10-27",
-   "date": "2026-10-27",
+   "title": "Armory",
+   "href": "armory/",
+   "folder": "armory",
+   "summary": "The one place to review every wearable and holdable model: swords, daggers, wands, staves, shields, foci, helms, chest pieces, capes and the rest. Each one shows its source file and builder, triangle count, size in metres, which games and items use it, a 3D preview on a body you can orbit (main hand, off hand or both, any attack animation, any race) and its in-game icon. Flag the ones you dislike and export the list.",
+   "status": "done",
+   "date": "2026-10-06",
    "isNew": true,
    "tags": [
     "3d",
-    "character",
-    "three.js"
-   ],
-   "links": [
-    {
-     "label": "Reference pictures",
-     "href": "avatar-3d/kestrel/ref/"
-    }
+    "gear",
+    "weapons",
+    "armour",
+    "review"
    ]
   },
   {
@@ -148,7 +113,7 @@
    "readme": "avatar-3d/fal/README.md",
    "summary": "A paid test of the fal.ai picture-to-3D service for low-poly, hand-painted characters: a man, a woman and a goblin made from redrawn reference pictures, rigged and moved onto the free animation skeleton, plus four armour sets (cloth, leather, mail, plate: head, chest, hands, legs, feet) fitted and swappable piece by piece, and seven weapons held in the hand. Shows triangles and the cost of every model; about five dollars in all.",
    "status": "prototype",
-   "statusNote": "test 1, 2026-11-22",
+   "statusNote": "its monster models and weapons are used by Oathwild and Wyrmroad",
    "date": "2026-11-22",
    "isNew": true,
    "tags": [
@@ -160,104 +125,118 @@
    ]
   },
   {
-   "id": "tabard",
+   "id": "model-library",
    "group": "characters",
-   "title": "Tabard",
-   "href": "avatar-3d/tabard/",
-   "folder": "avatar-3d",
-   "summary": "Low-poly characters in the hand-painted 2000s MMO style, with armour you can swap piece by piece. A free CC0 base body reshaped (softer, about 3,900 triangles), its texture split into fixed boxes per body part; Codex paints each outfit straight onto the 3D body's own picture and the painting is projected back onto it. Three layers like the classic games: painted-on armour boxes, swap-in mesh pieces (robe skirt, boot and gauntlet cuffs) and props on bones (helm, pauldrons, torn see-through cape, sword, staff, shield). Dressing room, a side-by-side with Chibi 2.6 and the original body, and a crowd test.",
-   "status": "prototype",
-   "statusNote": "round 1 (free path) 2026-11-22",
-   "date": "2026-11-22",
+   "title": "Model Library",
+   "href": "model-library/",
+   "folder": "model-library",
+   "summary": "Rigged and animated 3D enemy models made with the Meshy service from Codex reference sheets: goblins, skeletons, a zombie, an orc, an ogre, bandits, a cultist and a lizardfolk. Each one shows its reference sheet, the exact prompt, its height, triangles, file size, credits spent and every animation clip, in a 3D viewer you can orbit. Not used by any game yet.",
+   "status": "playable",
+   "statusNote": "models only, no game uses them yet",
+   "date": "2026-11-11",
    "isNew": true,
    "tags": [
     "3d",
-    "character",
-    "three.js",
-    "armour"
+    "enemies",
+    "meshy",
+    "models",
+    "animation"
    ]
   },
   {
-   "id": "chibi4",
+   "id": "mechkit",
    "group": "characters",
-   "title": "Chibi 4",
-   "href": "avatar-3d/chibi4/",
-   "folder": "avatar-3d",
-   "summary": "A step-by-step trial of a more realistic character system to replace Chibi 2: MakeHuman bodies from sliders with Codex-painted skin and hair, our own robe and armour measured off the body with the skin under them removed, skirt bones so feet never run through a robe (checked on every frame), and a three.js runtime with one mesh, one texture and three distance versions per character. Every step scored against the same reference sheet.",
+   "title": "Mech Kit",
+   "href": "mechkit/",
+   "folder": "mechkit",
+   "summary": "Overdrive Frame's mech parts from four makers with four looks (sleek, chunky, rounded, scrap-built): dress up a mech part by part, paint it, turn the legs and the aim separately, play every animation from noon to night and read every stat, all drawn from the same layered baked pictures the game uses.",
    "status": "prototype",
-   "statusNote": "on hold (2026-10-21) — future game, too realistic for Thousandvale; LAN only",
-   "date": "2026-10-16",
+   "date": "2026-11-17",
    "isNew": true,
    "tags": [
     "3d",
-    "character",
-    "three.js",
-    "blender"
+    "2d",
+    "iso",
+    "mech",
+    "dress-up",
+    "review"
+   ]
+  },
+  {
+   "id": "housekit",
+   "group": "world",
+   "title": "House Kit",
+   "href": "housekit/",
+   "folder": "housekit",
+   "summary": "Modular houses, whole villages and bridges for any game, from one JSON description and a seed — the same kit that draws Oathwild's towns and bridges. Kenney wall pieces dressed with Codex-painted textures in six styles (half-timbered, stone, plastered, wooden cabin, stone & timber, fisher's cottage) and four village cultures (timber village, stone town, fishing hamlet, market town); hipped roofs, gablets, bargeboards, lintels, window boxes, shop signs, porches, balconies, dormers, jetties, ivy, nets, wells, boats; wooden and arched stone bridges; collision boxes for every house. One house with every knob, a gallery, a street, a village per culture, a bridge builder, and every piece labelled.",
+   "status": "prototype",
+   "date": "2026-11-26",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "buildings",
+    "town",
+    "procedural",
+    "review"
    ],
-   "links": [
-    {
-     "label": "Chibi 2 vs 4 + dress up",
-     "href": "avatar-3d/chibi4/compare.html"
-    }
-   ]
+   "statusNote": "maintained kit"
   },
   {
-   "id": "avatar-2d",
-   "group": "characters",
-   "title": "Avatar 2D",
-   "href": "avatar-2d/",
-   "folder": "avatar-2d",
-   "summary": "Paper-doll character builder from stacked SVG layers: hair, eyes, brows, nose, mouth, body height and width, tops, bottoms, shoes, accessories and about 85 gear parts. Presets, randomize by race, save in the browser, export PNG, SVG or JSON.",
-   "status": "done",
-   "date": "2026-09-09",
-   "tags": [
-    "svg",
-    "character"
-   ]
-  },
-  {
-   "id": "creatures",
-   "group": "characters",
-   "title": "Creatures 3D",
-   "href": "avatar-3d/creatures.html",
-   "folder": "avatar-3d",
-   "summary": "37 procedural non-humanoid bodies over six body plans: wolves, boars, bears, rats, horses, deer, bats, spiders, snakes, drakes, dragons, golems, wisps and more, with walk, run, attack, talk, fly and dead animations and a creature JSON.",
-   "status": "done",
-   "date": "2026-09-13",
+   "id": "treekit",
+   "group": "world",
+   "title": "Tree Kit",
+   "href": "treekit/",
+   "folder": "treekit",
+   "summary": "Oathwild's big storybook trees built from parts as data — trunk shape and flutes, roots, branch levels, big leaf clumps, bark and leaf colours, age, wind stiffness — by the very builder the game uses. One tree with every knob and its seed, every species at its game height beside a 1.8 m person, and a forest patch in the one wind (strength, direction, rolling gusts, weather, a storm button). Live with Claude: changes from the command line redraw the open page within a second, and notes pinned on a tree go straight to Claude. Round 2: spreading crowns with visible limbs, full conifers, every clump and every tree its own shade, autumn / blossom / new needle pictures, five new trees, and one door for any game (js/kit.js: makeTree, makeForest, quality levels, the wind) with a running example.",
+   "status": "prototype",
+   "date": "2026-11-26",
+   "isNew": true,
    "tags": [
     "3d",
+    "trees",
+    "wind",
     "procedural",
-    "animals"
-   ]
+    "review",
+    "live"
+   ],
+   "statusNote": "maintained kit"
   },
   {
-   "id": "mounts",
-   "group": "characters",
-   "title": "Mounts 3D",
-   "href": "avatar-3d/mounts.html",
-   "folder": "avatar-3d",
-   "summary": "Rideable creatures with saddle, stirrups, bridle and reins and a seated Chibi 2 rider: horse, pony, courser, barded warhorse, stag, crag ram and mire drake, with walk, trot, gallop and mount / dismount.",
-   "status": "done",
-   "date": "2026-10-05",
+   "id": "biomekit",
+   "group": "world",
+   "title": "Biome Kit",
+   "href": "biomekit/",
+   "folder": "biomekit",
+   "summary": "Biomes as data, on top of the Tree Kit: 46 biomes — the Tree Kit's 18, 14 merged from World Forge, World Build, Oathwild and Star Forge, and 14 fantasy (fey glade, mushroom forest, crystal fields, haunted marsh, bone fields, stone forest, frostwood…) — each with its trees, painted ground, rocks and props. 62 prop kinds, rocks first: boulders, slabs, needles, basalt columns, glowing lava rock, ice, great crystals, hoodoos, river stones, scree; giant mushrooms, cacti, reeds, flowers; ruins, skulls, ribcages. Sunk into the ground on any slope (never floating), colliders measured from what is drawn, three detail levels. Walk each biome, see every prop in a gallery, and a region of many biomes picked from climate with soft borders and a road kept clear — the door for the world generator (pickBiome, planRegion).",
+   "status": "prototype",
+   "date": "2026-11-30",
+   "isNew": true,
    "tags": [
     "3d",
+    "biomes",
+    "rocks",
     "procedural",
-    "mounts"
-   ]
+    "world",
+    "review"
+   ],
+   "statusNote": "maintained kit"
   },
   {
-   "id": "vehicles",
-   "group": "characters",
-   "title": "Vehicles 3D",
-   "href": "avatar-3d/vehicles.html",
-   "folder": "avatar-3d",
-   "summary": "Procedural travel vehicles in the creature style: hand cart, pack mule, covered wagon, ox cart, iron-plated war wagon, closed coach and a sled pulled by a drake, with real animal bodies in the shafts.",
-   "status": "done",
-   "date": "2026-09-13",
+   "id": "worldbuild",
+   "group": "world",
+   "title": "World Build",
+   "href": "worldbuild/",
+   "folder": "worldbuild",
+   "summary": "Big game worlds from a plain brief: regions with themes and level bands, mountains, rivers, lakes, the sea, towns, camps, dungeons and landmarks — shaped, placed, joined by graded roads with a bridge at every crossing, then checked (every place walkable from the start, nothing on a road, rivers only run downhill, levels rise smoothly). Pins Oathwild's hand-made map unchanged inside a 4 x 4 km world. Each stage has its own picture; click any spot to fly over it in 3D, with the ground, trees and towns streamed in by tile.",
+   "status": "prototype",
+   "date": "2026-11-26",
+   "isNew": true,
    "tags": [
-    "3d",
+    "worldgen",
+    "map",
     "procedural",
-    "travel"
+    "streaming",
+    "3d"
    ]
   },
   {
@@ -276,22 +255,6 @@
    ]
   },
   {
-   "id": "universe",
-   "group": "world",
-   "title": "Star Forge",
-   "href": "universe/",
-   "folder": "universe",
-   "summary": "A seeded universe: a galaxy laid out in spiral arms, clusters or rings; eleven kinds of star from blue giants to black holes; systems of planets with moons, rings, belts and comets; fourteen planet archetypes with their own hazards and rare elements. Land on one and World Forge draws its surface.",
-   "status": "done",
-   "date": "2026-09-14",
-   "tags": [
-    "universe",
-    "space",
-    "3d",
-    "worldgen"
-   ]
-  },
-  {
    "id": "proctown",
    "group": "world",
    "title": "Procedural Towns",
@@ -304,21 +267,6 @@
     "towns",
     "procgen",
     "layout"
-   ]
-  },
-  {
-   "id": "buildkit",
-   "group": "world",
-   "title": "Building Kit",
-   "href": "proctown/kit.html",
-   "folder": "proctown",
-   "summary": "The parts every town building is made of (walls, roofs, doors, windows, chimneys, stalls) drawn on their own, so a roof that does not meet its walls is obvious here rather than three hundred metres away in the game.",
-   "status": "done",
-   "date": "2026-09-20",
-   "tags": [
-    "towns",
-    "3d",
-    "parts"
    ]
   },
   {
@@ -353,6 +301,41 @@
    ]
   },
   {
+   "id": "citykit",
+   "group": "world",
+   "title": "City Kit",
+   "href": "citykit/",
+   "folder": "citykit",
+   "summary": "Arcline's procedural futuristic city, drawn the SimCity 4 way: three.js models baked into isometric 2D pictures with a matching night-lights layer. Review every building (the same Hotel from 1 to 48 storeys), wall, turret, creature and vehicle from all four view turns, from noon to night, with sliders for every setting.",
+   "status": "prototype",
+   "date": "2026-11-15",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "2d",
+    "iso",
+    "city",
+    "procedural",
+    "review"
+   ]
+  },
+  {
+   "id": "universe",
+   "group": "world",
+   "title": "Star Forge",
+   "href": "universe/",
+   "folder": "universe",
+   "summary": "A seeded universe: a galaxy laid out in spiral arms, clusters or rings; eleven kinds of star from blue giants to black holes; systems of planets with moons, rings, belts and comets; fourteen planet archetypes with their own hazards and rare elements. Land on one and World Forge draws its surface.",
+   "status": "done",
+   "date": "2026-09-14",
+   "tags": [
+    "universe",
+    "space",
+    "3d",
+    "worldgen"
+   ]
+  },
+  {
    "id": "assets",
    "group": "world",
    "title": "Asset Library",
@@ -374,96 +357,146 @@
    ]
   },
   {
-   "id": "mechkit",
-   "group": "characters",
-   "title": "Mech Kit",
-   "href": "mechkit/",
-   "folder": "mechkit",
-   "summary": "Overdrive Frame's mech parts from four makers with four looks (sleek, chunky, rounded, scrap-built): dress up a mech part by part, paint it, turn the legs and the aim separately, play every animation from noon to night and read every stat, all drawn from the same layered baked pictures the game uses.",
+   "id": "splat-town",
+   "group": "render",
+   "title": "Splat Town",
+   "href": "splat-town/",
+   "folder": "splat-town",
+   "summary": "A small isometric town you walk around in, drawn entirely in Pixel Splats: House Kit streets and landmarks, Tree Kit trees, grass blades and Tabard villagers whose splats move with their skeletons. Live light, sun shadows, a hero light at night, wind. A temporary experiment to judge the splat look for a whole game.",
    "status": "prototype",
-   "date": "2026-11-17",
-   "isNew": true,
+   "statusNote": "temporary experiment",
+   "date": "2026-11-30",
    "tags": [
     "3d",
-    "2d",
-    "iso",
-    "mech",
-    "dress-up",
-    "review"
+    "pixel-art",
+    "rendering",
+    "splats",
+    "isometric"
+   ],
+   "isNew": true
+  },
+  {
+   "id": "pixelsplat",
+   "group": "render",
+   "title": "Pixel Splats",
+   "href": "avatar-3d/pixelsplat/",
+   "folder": "avatar-3d/pixelsplat",
+   "summary": "A knight made of tens of thousands of square splats, each carrying its own material (colour, surface direction, how metal, how rough), lit live and kept on a fixed pixel grid, so it stays crisp pixel art while it turns and the highlights slide over the steel. Compare it with baked-light splats, a pixel filter on the normal model, and the smooth model.",
+   "status": "playable",
+   "date": "2026-11-24",
+   "tags": [
+    "3d",
+    "pixel-art",
+    "rendering",
+    "splats"
+   ],
+   "isNew": true
+  },
+  {
+   "id": "spellkit",
+   "group": "systems",
+   "title": "Spell Lab",
+   "href": "avatar-3d/spellkit/",
+   "folder": "avatar-3d/spellkit",
+   "summary": "Layered spell visuals in the style of a classic fantasy MMO: hands that light up while you aim, targeting rings that hug the ground, missiles with trails, impacts with flash, shockwave and scorch, and lingering ground spells with a turning rune, a rising wall of light and many painted particle layers. Data-driven, pooled, one particle draw for everything.",
+   "status": "playable",
+   "statusNote": "maintained — Oathwild uses it",
+   "date": "2026-11-23",
+   "tags": [
+    "3d",
+    "particles",
+    "combat",
+    "codex-art"
+   ],
+   "isNew": true
+  },
+  {
+   "id": "iconkit",
+   "group": "systems",
+   "title": "Icon Kit",
+   "href": "iconkit/",
+   "folder": "iconkit",
+   "summary": "Layered spell and ability icons any game can use: a gold frame, a stone background tinted by class, a painted glyph and a glow tinted by element, in circle or square. The review page builds icons layer by layer, shows every glyph in every class's colours, puts each Oathwild spell's current icon beside its new kit icon, lists every old icon, and maps which element and kind combinations still need a glyph. This is the one icon set for new games. The older Icon Library and Game Icons pictures (192 spells, 51 buttons, 280 items) are retrofitted into it, lifted off their old backdrops and drawn in the kit's frames.",
+   "status": "prototype",
+   "date": "2026-11-27",
+   "isNew": true,
+   "tags": [
+    "icons",
+    "spells",
+    "ui",
+    "codex art"
+   ],
+   "statusNote": "maintained kit"
+  },
+  {
+   "id": "meters",
+   "group": "systems",
+   "title": "Damage Meter",
+   "href": "meters/",
+   "folder": "meters",
+   "summary": "Drill-down combat meter: bars per fighter, drill into sources, drill into every hit with crit, overkill and damage type. Feed it from any combat system.",
+   "status": "done",
+   "date": "2026-09-11",
+   "tags": [
+    "combat",
+    "ui"
    ]
   },
   {
-   "id": "citykit",
-   "group": "world",
-   "title": "City Kit",
-   "href": "citykit/",
-   "folder": "citykit",
-   "summary": "Arcline's procedural futuristic city, drawn the SimCity 4 way: three.js models baked into isometric 2D pictures with a matching night-lights layer. Review every building (the same Hotel from 1 to 48 storeys), wall, turret, creature and vehicle from all four view turns, from noon to night, with sliders for every setting.",
-   "status": "prototype",
-   "date": "2026-11-15",
-   "isNew": true,
+   "id": "items",
+   "group": "systems",
+   "title": "Item Vault",
+   "href": "items/",
+   "folder": "items",
+   "summary": "Tagged catalog of about 340 items (weapons, armour, vessels, regalia, lore, tools, instruments, food) with race affinities and exclusives, plus a loot roller: material, quality, enchantment, artifact name, value and lore. For how an item LOOKS in 3D, see the Armory.",
+   "status": "done",
+   "date": "2026-09-10",
    "tags": [
-    "3d",
-    "2d",
-    "iso",
-    "city",
-    "procedural",
-    "review"
+    "items",
+    "loot"
    ]
   },
   {
-   "id": "housekit",
-   "group": "world",
-   "title": "House Kit",
-   "href": "housekit/",
-   "folder": "housekit",
-   "summary": "Modular houses, whole villages and bridges for any game, from one JSON description and a seed — the same kit that draws Oathwild's towns and bridges. Kenney wall pieces dressed with Codex-painted textures in six styles (half-timbered, stone, plastered, wooden cabin, stone & timber, fisher's cottage) and four village cultures (timber village, stone town, fishing hamlet, market town); hipped roofs, gablets, bargeboards, lintels, window boxes, shop signs, porches, balconies, dormers, jetties, ivy, nets, wells, boats; wooden and arched stone bridges; collision boxes for every house. One house with every knob, a gallery, a street, a village per culture, a bridge builder, and every piece labelled.",
-   "status": "prototype",
-   "date": "2026-11-26",
-   "isNew": true,
+   "id": "library",
+   "group": "systems",
+   "title": "Library",
+   "href": "library/",
+   "folder": "library",
+   "summary": "Blueprints of characters, NPCs, enemies, items and parties shared by every experiment and prototype. Stamp copies into games; export JSON or sync straight to Claude.",
+   "status": "done",
+   "date": "2026-09-10",
    "tags": [
-    "3d",
-    "buildings",
-    "town",
-    "procedural",
-    "review"
+    "blueprints",
+    "sync"
    ]
   },
   {
-   "id": "worldbuild",
-   "group": "world",
-   "title": "World Build",
-   "href": "worldbuild/",
-   "folder": "worldbuild",
-   "summary": "Big game worlds from a plain brief: regions with themes and level bands, mountains, rivers, lakes, the sea, towns, camps, dungeons and landmarks — shaped, placed, joined by graded roads with a bridge at every crossing, then checked (every place walkable from the start, nothing on a road, rivers only run downhill, levels rise smoothly). Pins Oathwild's hand-made map unchanged inside a 4 x 4 km world. Each stage has its own picture; click any spot to fly over it in 3D, with the ground, trees and towns streamed in by tile.",
-   "status": "prototype",
-   "date": "2026-11-26",
-   "isNew": true,
+   "id": "sfx",
+   "group": "language",
+   "title": "Sound Lab",
+   "href": "sfx/",
+   "folder": "sfx",
+   "summary": "Sound effects with four interchangeable makers (our own synthesizer, a CC0 sample pack, a hybrid of the two, and chiptune) over one catalog of 164 logical ids: spells, statuses, melee, deaths, loot, interface, ambience. Every clip is measured and levelled, so nothing is too quiet or too loud.",
+   "status": "done",
+   "date": "2026-09-13",
    "tags": [
-    "worldgen",
-    "map",
-    "procedural",
-    "streaming",
-    "3d"
+    "audio",
+    "web-audio",
+    "loudness"
    ]
   },
   {
-   "id": "treekit",
-   "group": "world",
-   "title": "Tree Kit",
-   "href": "treekit/",
-   "folder": "treekit",
-   "summary": "Oathwild's big storybook trees built from parts as data — trunk shape and flutes, roots, branch levels, big leaf clumps, bark and leaf colours, age, wind stiffness — by the very builder the game uses. One tree with every knob and its seed, every species at its game height beside a 1.8 m person, and a forest patch in the one wind (strength, direction, rolling gusts, weather, a storm button). Live with Claude: changes from the command line redraw the open page within a second, and notes pinned on a tree go straight to Claude. Round 2: spreading crowns with visible limbs, full conifers, every clump and every tree its own shade, autumn / blossom / new needle pictures, five new trees, and one door for any game (js/kit.js: makeTree, makeForest, quality levels, the wind) with a running example.",
-   "status": "prototype",
-   "date": "2026-11-26",
-   "isNew": true,
+   "id": "conversations",
+   "group": "language",
+   "title": "Conversations",
+   "href": "conversations/",
+   "folder": "conversations",
+   "summary": "Back-and-forth talk with structure: 82 topics with roles and requirements over real memories, loot, gear comparisons and weapon kill counts, spoken through Lingo personalities.",
+   "status": "done",
+   "date": "2026-09-11",
    "tags": [
-    "3d",
-    "trees",
-    "wind",
-    "procedural",
-    "review",
-    "live"
+    "dialog",
+    "memory"
    ]
   },
   {
@@ -511,199 +544,129 @@
    ]
   },
   {
-   "id": "conversations",
-   "group": "language",
-   "title": "Conversations",
-   "href": "conversations/",
-   "folder": "conversations",
-   "summary": "Back-and-forth talk with structure: 82 topics with roles and requirements over real memories, loot, gear comparisons and weapon kill counts, spoken through Lingo personalities.",
-   "status": "done",
-   "date": "2026-09-11",
-   "tags": [
-    "dialog",
-    "memory"
-   ]
-  },
-  {
-   "id": "sfx",
-   "group": "language",
-   "title": "Sound Lab",
-   "href": "sfx/",
-   "folder": "sfx",
-   "summary": "Sound effects with four interchangeable makers (our own synthesizer, a CC0 sample pack, a hybrid of the two, and chiptune) over one catalog of 164 logical ids: spells, statuses, melee, deaths, loot, interface, ambience. Every clip is measured and levelled, so nothing is too quiet or too loud.",
-   "status": "done",
-   "date": "2026-09-13",
-   "tags": [
-    "audio",
-    "web-audio",
-    "loudness"
-   ]
-  },
-  {
-   "id": "icons",
-   "group": "systems",
-   "title": "Icon Library",
-   "href": "icons/",
-   "folder": "icons",
-   "summary": "192 spell icons for all 32 Thousandvale classes, drawn in Starcaller’s gold-on-midnight style. Browse names, descriptions and categories; filter by class or five-class batch, preview small sizes and download SVGs.",
-   "status": "deprecated",
-   "date": "2026-10-11",
-   "isNew": false,
-   "tags": [
-    "icons",
-    "svg",
-    "spells",
-    "library"
-   ],
-   "deprecated": "Its look is replaced by the Icon Kit (2026-11-28), but its pictures live on: the Icon Kit draws every one of these 192 icons in its own frames (Old library tab, kit.legacyIcon). Thousandvale and Rogueloot keep this set as it is."
-  },
-  {
-   "id": "iconkit",
-   "group": "systems",
-   "title": "Icon Kit",
-   "href": "iconkit/",
-   "folder": "iconkit",
-   "summary": "Layered spell and ability icons any game can use: a gold frame, a stone background tinted by class, a painted glyph and a glow tinted by element, in circle or square. The review page builds icons layer by layer, shows every glyph in every class's colours, puts each Oathwild spell's current icon beside its new kit icon, lists every old icon, and maps which element and kind combinations still need a glyph. This is the one icon set for new games. The older Icon Library and Game Icons pictures (192 spells, 51 buttons, 280 items) are retrofitted into it, lifted off their old backdrops and drawn in the kit's frames.",
-   "status": "prototype",
-   "date": "2026-11-27",
-   "isNew": true,
-   "tags": [
-    "icons",
-    "spells",
-    "ui",
-    "codex art"
-   ]
-  },
-  {
-   "id": "game-icons",
-   "group": "systems",
-   "title": "Game Icons",
-   "href": "icons/game.html",
-   "folder": "icons",
-   "summary": "Every picture in Thousandvale that is not a spell: buttons, menus, emotes, professions, potions, food, goods, tools, 55 materials, 78 fish, and three spell-effect shapes for each of 30 classes in that class's own colours. Hand-drawn SVG by Codex.",
-   "status": "deprecated",
-   "date": "2026-10-14",
-   "isNew": false,
-   "tags": [
-    "icons",
-    "svg",
-    "items",
-    "library"
-   ],
-   "deprecated": "Its look is replaced by the Icon Kit (2026-11-28), but its pictures live on: the Icon Kit draws every button icon and item picture here in its own frames (Old library tab, kit.legacyIcon). Thousandvale and Rogueloot keep this set as it is."
-  },
-  {
-   "id": "items",
-   "group": "systems",
-   "title": "Item Vault",
-   "href": "items/",
-   "folder": "items",
-   "summary": "Tagged catalog of about 340 items (weapons, armour, vessels, regalia, lore, tools, instruments, food) with race affinities and exclusives, plus a loot roller: material, quality, enchantment, artifact name, value and lore. For how an item LOOKS in 3D, see the Armory.",
-   "status": "done",
-   "date": "2026-09-10",
-   "tags": [
-    "items",
-    "loot"
-   ]
-  },
-  {
-   "id": "library",
-   "group": "systems",
-   "title": "Library",
-   "href": "library/",
-   "folder": "library",
-   "summary": "Blueprints of characters, NPCs, enemies, items and parties shared by every experiment and prototype. Stamp copies into games; export JSON or sync straight to Claude.",
-   "status": "done",
-   "date": "2026-09-10",
-   "tags": [
-    "blueprints",
-    "sync"
-   ]
-  },
-  {
-   "id": "meters",
-   "group": "systems",
-   "title": "Damage Meter",
-   "href": "meters/",
-   "folder": "meters",
-   "summary": "Drill-down combat meter: bars per fighter, drill into sources, drill into every hit with crit, overkill and damage type. Feed it from any combat system.",
-   "status": "done",
-   "date": "2026-09-11",
-   "tags": [
-    "combat",
-    "ui"
-   ]
-  },
-  {
-   "id": "spellfx",
-   "group": "systems",
-   "title": "Spell FX",
-   "href": "avatar-3d/spellfx.html",
-   "folder": "avatar-3d",
-   "summary": "Spell effects for a 3D stage: element projectiles (flame cones, ice shard clusters, jagged bolts, arcing runes), impact bursts and 23 looping status auras, built from shaped geometry and the effect sprite sheet.",
-   "status": "done",
-   "date": "2026-09-13",
-   "tags": [
-    "3d",
-    "particles",
-    "combat"
-   ]
-  },
-  {
-   "id": "spellkit",
-   "group": "systems",
-   "title": "Spell Lab",
-   "href": "avatar-3d/spellkit/",
-   "folder": "avatar-3d/spellkit",
-   "summary": "Layered spell visuals in the style of a classic fantasy MMO: hands that light up while you aim, targeting rings that hug the ground, missiles with trails, impacts with flash, shockwave and scorch, and lingering ground spells with a turning rune, a rising wall of light and many painted particle layers. Data-driven, pooled, one particle draw for everything.",
-   "status": "playable",
-   "statusNote": "first used by Oathwild",
-   "date": "2026-11-23",
-   "tags": [
-    "3d",
-    "particles",
-    "combat",
-    "codex-art"
-   ],
-   "isNew": true
-  },
-  {
-   "id": "combined",
-   "group": "systems",
-   "title": "Combined demo",
-   "href": "combined/",
-   "folder": "combined",
-   "summary": "One character sheet that ties avatar, voice and speech together: two full characters in one 3D scene, talking with generated lines in their own voices.",
-   "status": "deprecated",
-   "date": "2026-09-10",
-   "tags": [
-    "integration"
-   ],
-   "deprecated": "Still works, but it draws its characters with the original procedural Chibi body, which Chibi 2 replaced. Kept as the reference for wiring avatar + voice + speech together."
-  },
-  {
-   "id": "thousandvale",
+   "id": "oathwild",
    "group": "prototypes",
-   "title": "Thousandvale",
-   "folder": "prototypes/thousandvale",
-   "summary": "An online RPG in one huge walkable world, shared by everyone on the server: Farhold's 30 classes, skills, talents and loot in a province of big zones with towns, farms, forts, dungeons, rares, zone events and hidden treasure. Parties, guilds, trading, mail and friends. It runs on its own game server, so it has two ways in: over this network, or by the public link.",
-   "status": "playable",
-   "statusNote": "online, own server",
-   "date": "2026-10-06",
+   "title": "Oathwild",
+   "href": "prototypes/oathwild/",
+   "folder": "prototypes/oathwild",
+   "summary": "A third-person fantasy RPG for one to ten players in one shared, saved world: pick a class every level from 27 (as many as you like per hero), aim weapons and spells over the shoulder with ground markers, loot corpses and chests, and quest through Brightwater Vale and the Thornmere Wilds. New arena mode with five-wave brackets and ten champions; weather with storms; a Look setting. Its world-building tools: map editor (live with Claude), house kit, tree kit, world builder.",
+   "status": "prototype",
+   "statusNote": "Arena, weather, tools",
+   "date": "2026-11-26",
    "isNew": true,
    "tags": [
-    "online",
     "rpg",
-    "multiplayer",
     "3d",
-    "loot"
+    "co-op",
+    "open world"
    ],
-   "server": {
-    "port": 8490,
-    "path": "prototypes/thousandvale/"
-   },
-   "live": "thousandvale",
-   "readme": "prototypes/thousandvale/docs/PLAN.md"
+   "links": [
+    {
+     "label": "Map editor",
+     "href": "prototypes/oathwild/editor/"
+    },
+    {
+     "label": "House kit",
+     "href": "housekit/"
+    },
+    {
+     "label": "Tree kit",
+     "href": "treekit/"
+    },
+    {
+     "label": "World builder",
+     "href": "worldbuild/"
+    }
+   ]
+  },
+  {
+   "id": "wyrmroad",
+   "group": "prototypes",
+   "title": "Wyrmroad",
+   "href": "prototypes/wyrmroad/",
+   "folder": "prototypes/wyrmroad",
+   "summary": "A side-scrolling 3D brawler with Chibi 2.6 heroes: four classes mixing melee and magic, six story chapters along a road on a sleeping wyrm's back, gear from every chapter worn on the body, and co-op for one to four on one screen or online.",
+   "status": "prototype",
+   "statusNote": "Playable",
+   "date": "2026-11-20",
+   "tags": [
+    "brawler",
+    "3d",
+    "co-op",
+    "story"
+   ]
+  },
+  {
+   "id": "overdrive-frame",
+   "group": "prototypes",
+   "title": "Overdrive Frame",
+   "href": "prototypes/overdrive-frame/",
+   "folder": "prototypes/overdrive-frame",
+   "summary": "Isometric mech action in a neon city: pick a maker's frame, drop into a district and blow up swarms by the hundred. Boost, quick-boost, hover; energy and heat; buildings that crack, burn and collapse. Everything is a 3D model baked to pictures (City Kit + Mech Kit).",
+   "status": "prototype",
+   "statusNote": "Round 1",
+   "date": "2026-11-17",
+   "isNew": true,
+   "tags": [
+    "action",
+    "mechs",
+    "iso",
+    "2d",
+    "sci-fi"
+   ]
+  },
+  {
+   "id": "grimring",
+   "group": "prototypes",
+   "title": "Grimring",
+   "href": "prototypes/grimring/",
+   "folder": "prototypes/grimring",
+   "summary": "A small 3D arena for the Model Library's Meshy fighters: pick one of twelve (goblins, skeletons, zombie, orc, ogre, bandits, cultist, lizardfolk) and face one or two at a time in an eight-round Gauntlet with boons, a Duel, or just watch them fight.",
+   "status": "prototype",
+   "statusNote": "Playable",
+   "date": "2026-11-15",
+   "tags": [
+    "arena",
+    "3d",
+    "action",
+    "meshy"
+   ]
+  },
+  {
+   "id": "arcline",
+   "group": "prototypes",
+   "title": "Arcline",
+   "href": "prototypes/arcline/",
+   "folder": "prototypes/arcline",
+   "summary": "A SimCity 4-style isometric city builder: a futuristic cyber city on an alien world. Zone homes, shops and industry, run power and water, settle the people your ships bring down, and hold the line with walls and turrets against flocking alien wildlife. Generated worlds of mixed-size regions.",
+   "status": "prototype",
+   "statusNote": "Building",
+   "date": "2026-11-15",
+   "isNew": true,
+   "tags": [
+    "city",
+    "iso",
+    "2d",
+    "defence",
+    "sci-fi"
+   ]
+  },
+  {
+   "id": "hullforge",
+   "group": "prototypes",
+   "title": "Hullforge",
+   "href": "prototypes/hullforge/",
+   "folder": "prototypes/hullforge",
+   "summary": "A 3D space game where you build your ship from cubes: corners fill in by themselves, eight kinds of turret each look and move their own way, and you fly in every direction to mine, fight pirates and hive swarms, and grow your ship across a star map of rising danger.",
+   "status": "prototype",
+   "statusNote": "Playable, desktop only",
+   "date": "2026-11-14",
+   "tags": [
+    "space",
+    "ship builder",
+    "3d",
+    "shooter"
+   ]
   },
   {
    "id": "rogueloot",
@@ -727,6 +690,106 @@
     "path": "prototypes/rogueloot/"
    },
    "live": "rogueloot"
+  },
+  {
+   "id": "spirehold",
+   "group": "prototypes",
+   "title": "Spirehold",
+   "href": "prototypes/spirehold/",
+   "folder": "prototypes/spirehold",
+   "summary": "A semi-idle city defence game: the city grows by itself while you hold the walls against ever bigger sieges with towers, court mages and your own spells (meteors, chain lightning, frost), and send hired adventuring parties on quests for gold, lore and relics.",
+   "status": "prototype",
+   "statusNote": "Playable",
+   "date": "2026-11-08",
+   "tags": [
+    "idle",
+    "tower defence",
+    "city",
+    "spells",
+    "adventurers"
+   ]
+  },
+  {
+   "id": "voidwright",
+   "group": "prototypes",
+   "title": "Voidwright",
+   "href": "prototypes/voidwright/",
+   "folder": "prototypes/voidwright",
+   "summary": "A 2D space game where you build your ship block by block: mine asteroids, trade between stations, fight pirates and four alien races, fit turrets, shields, drones and a harpoon, and grow from a tiny skiff into a dreadnought.",
+   "status": "prototype",
+   "statusNote": "Playable, live",
+   "date": "2026-11-06",
+   "tags": [
+    "space",
+    "ship builder",
+    "shooter",
+    "trading"
+   ]
+  },
+  {
+   "id": "stoneward",
+   "group": "prototypes",
+   "title": "Stoneward",
+   "href": "prototypes/stoneward/",
+   "folder": "prototypes/stoneward",
+   "summary": "A medieval city sim on a whole pixel-physics planet: the map wraps around and zooms out to a globe; towns grow on their own while you connect, harvest and defend.",
+   "status": "prototype",
+   "statusNote": "M0-M12 built",
+   "date": "2026-11-03",
+   "tags": [
+    "city sim",
+    "pixel physics",
+    "planet",
+    "medieval"
+   ]
+  },
+  {
+   "id": "oddhaven",
+   "group": "prototypes",
+   "title": "Oddhaven",
+   "href": "prototypes/oddhaven/",
+   "folder": "prototypes/oddhaven",
+   "summary": "A modern town that keeps living without you, and you can jump into anyone in it. So far (M1): pick one of 13 households, watch 300 people live out their days across two towns from a god camera, tap anyone, give them orders. Jumping in comes next.",
+   "status": "prototype",
+   "statusNote": "M1 the street lives",
+   "date": "2026-10-30",
+   "tags": [
+    "life sim",
+    "god game",
+    "driving"
+   ]
+  },
+  {
+   "id": "lodestar",
+   "group": "prototypes",
+   "title": "Lodestar",
+   "href": "prototypes/lodestar/",
+   "folder": "prototypes/lodestar",
+   "summary": "A top-down pixel-physics strategy game played from a commander's bunker: screens, knobs and switches. Mine and refine, draw walls and roads, hold off raids from growing nests, cast spells on mana from crystals, and later take it to space.",
+   "status": "prototype",
+   "statusNote": "being built in milestones",
+   "date": "2026-10-28",
+   "tags": [
+    "rts",
+    "city-building",
+    "pixel physics"
+   ]
+  },
+  {
+   "id": "kindlewild",
+   "group": "prototypes",
+   "title": "Kindlewild",
+   "href": "prototypes/kindlewild/",
+   "folder": "prototypes/kindlewild",
+   "summary": "A pixel god-game sandbox in a medieval fantasy realm: wildfires that run with the wind, lava floods, meteors, dragons and little villagers who farm, build and raise families. Sandbox, six challenge levels and a Realm whose people's faith feeds your mana.",
+   "status": "prototype",
+   "statusNote": "Act I playable",
+   "date": "2026-10-28",
+   "tags": [
+    "god game",
+    "pixel physics",
+    "sandbox"
+   ]
   },
   {
    "id": "roverlands",
@@ -798,36 +861,59 @@
    "live": "tumblefair"
   },
   {
-   "id": "farhold",
+   "id": "thousandvale",
    "group": "prototypes",
-   "title": "Farhold",
-   "href": "prototypes/farhold/",
-   "folder": "prototypes/farhold",
-   "summary": "A third-person RPG on a whole planet, and off it. Land on a world of a seeded star system and fight, loot, build and level your way across it: 30 classes with 180 skills, towns full of people who talk, bases, automation, followers, mounts, boats and flights to the neighbouring worlds.",
+   "title": "Thousandvale",
+   "folder": "prototypes/thousandvale",
+   "summary": "An online RPG in one huge walkable world, shared by everyone on the server: Farhold's 30 classes, skills, talents and loot in a province of big zones with towns, farms, forts, dungeons, rares, zone events and hidden treasure. Parties, guilds, trading, mail and friends. It runs on its own game server, so it has two ways in: over this network, or by the public link.",
    "status": "playable",
-   "date": "2026-10-03",
+   "statusNote": "online, own server",
+   "date": "2026-10-06",
+   "isNew": true,
    "tags": [
+    "online",
     "rpg",
-    "planet",
+    "multiplayer",
     "3d",
-    "loot",
-    "space"
+    "loot"
+   ],
+   "server": {
+    "port": 8490,
+    "path": "prototypes/thousandvale/"
+   },
+   "live": "thousandvale",
+   "readme": "prototypes/thousandvale/docs/PLAN.md"
+  },
+  {
+   "id": "lanternfall",
+   "group": "prototypes",
+   "title": "Lanternfall",
+   "href": "prototypes/lanternfall/",
+   "folder": "prototypes/lanternfall",
+   "summary": "A side-scrolling pixel action RPG in a drowned chasm-city. Every pixel is simulated (water, wax, oil, fire, steam, rubble) and you build your own spells from a flame, a shape and charms. Six acts going down, lamp-posts to rest at, shops, 30 monsters and bosses.",
+   "status": "playable",
+   "statusNote": "later bosses are stand-ins",
+   "date": "2026-09-26",
+   "tags": [
+    "action-rpg",
+    "pixel physics",
+    "spellcrafting"
    ]
   },
   {
-   "id": "bannerline",
+   "id": "tinyrts",
    "group": "prototypes",
-   "title": "Bannerline",
-   "href": "prototypes/bannerline/",
-   "folder": "prototypes/bannerline",
-   "summary": "A lane war for the couch and online. Guard your Keep with a hero while you spend gold sending units down the enemy field: four races of twelve units, five heroes, items, upgrades and battlefield powers. 1v1 to 3v3 with AI, split screen, gamepads and online play by room code; plus Hunters vs Farmers and a five-mission campaign.",
+   "title": "Tiny RTS",
+   "href": "prototypes/tinyrts/",
+   "folder": "prototypes/tinyrts",
+   "summary": "A side-view RTS / defence game where everything is made of pixels. Mine crystal, paint walls a cell at a time, put turrets on them and hold against waves, or against a rival commander building its own fort. An 8-mission campaign, Siege and Versus free play, synthesized sound.",
    "status": "playable",
-   "date": "2026-10-04",
+   "statusNote": "own repo",
+   "date": "2026-09-25",
    "tags": [
-    "lane war",
-    "multiplayer",
-    "online",
-    "gamepad"
+    "rts",
+    "tower-defence",
+    "physics"
    ]
   },
   {
@@ -861,278 +947,251 @@
    ]
   },
   {
-   "id": "tinyrts",
-   "group": "prototypes",
-   "title": "Tiny RTS",
-   "href": "prototypes/tinyrts/",
-   "folder": "prototypes/tinyrts",
-   "summary": "A side-view RTS / defence game where everything is made of pixels. Mine crystal, paint walls a cell at a time, put turrets on them and hold against waves, or against a rival commander building its own fort. An 8-mission campaign, Siege and Versus free play, synthesized sound.",
-   "status": "playable",
-   "statusNote": "own repo",
-   "date": "2026-09-25",
+   "id": "kestrel",
+   "group": "archive",
+   "title": "Kestrel",
+   "href": "avatar-3d/kestrel/",
+   "folder": "avatar-3d",
+   "summary": "The next character system, as a trial: realistic proportions (about seven heads tall), more detail than Chibi 2.5, still light enough for phones, built from swappable pieces, and a drop-in for games that use Chibi 2 today. Several attempts build the same male and female base bodies to one contract: hand-coded by Opus, hand-coded by Fable, and later AI 3D services, side by side with the Codex reference pictures, with numbers, a crowd test and a score sheet.",
+   "status": "deprecated",
+   "date": "2026-10-27",
    "tags": [
-    "rts",
-    "tower-defence",
-    "physics"
-   ]
-  },
-  {
-   "id": "lanternfall",
-   "group": "prototypes",
-   "title": "Lanternfall",
-   "href": "prototypes/lanternfall/",
-   "folder": "prototypes/lanternfall",
-   "summary": "A side-scrolling pixel action RPG in a drowned chasm-city. Every pixel is simulated (water, wax, oil, fire, steam, rubble) and you build your own spells from a flame, a shape and charms. Six acts going down, lamp-posts to rest at, shops, 30 monsters and bosses.",
-   "status": "playable",
-   "statusNote": "later bosses are stand-ins",
-   "date": "2026-09-26",
-   "tags": [
-    "action-rpg",
-    "pixel physics",
-    "spellcrafting"
-   ]
-  },
-  {
-   "id": "lodestar",
-   "group": "prototypes",
-   "title": "Lodestar",
-   "href": "prototypes/lodestar/",
-   "folder": "prototypes/lodestar",
-   "summary": "A top-down pixel-physics strategy game played from a commander's bunker: screens, knobs and switches. Mine and refine, draw walls and roads, hold off raids from growing nests, cast spells on mana from crystals, and later take it to space.",
-   "status": "prototype",
-   "statusNote": "being built in milestones",
-   "date": "2026-10-28",
-   "tags": [
-    "rts",
-    "city-building",
-    "pixel physics"
-   ]
-  },
-  {
-   "id": "oddhaven",
-   "group": "prototypes",
-   "title": "Oddhaven",
-   "href": "prototypes/oddhaven/",
-   "folder": "prototypes/oddhaven",
-   "summary": "A modern town that keeps living without you, and you can jump into anyone in it. So far (M1): pick one of 13 households, watch 300 people live out their days across two towns from a god camera, tap anyone, give them orders. Jumping in comes next.",
-   "status": "prototype",
-   "statusNote": "M1 the street lives",
-   "date": "2026-10-30",
-   "tags": [
-    "life sim",
-    "god game",
-    "driving"
-   ]
-  },
-  {
-   "id": "kindlewild",
-   "group": "prototypes",
-   "title": "Kindlewild",
-   "href": "prototypes/kindlewild/",
-   "folder": "prototypes/kindlewild",
-   "summary": "A pixel god-game sandbox in a medieval fantasy realm: wildfires that run with the wind, lava floods, meteors, dragons and little villagers who farm, build and raise families. Sandbox, six challenge levels and a Realm whose people's faith feeds your mana.",
-   "status": "prototype",
-   "statusNote": "Act I playable",
-   "date": "2026-10-28",
-   "tags": [
-    "god game",
-    "pixel physics",
-    "sandbox"
-   ]
-  },
-  {
-   "id": "stoneward",
-   "group": "prototypes",
-   "title": "Stoneward",
-   "href": "prototypes/stoneward/",
-   "folder": "prototypes/stoneward",
-   "summary": "A medieval city sim on a whole pixel-physics planet: the map wraps around and zooms out to a globe; towns grow on their own while you connect, harvest and defend.",
-   "status": "prototype",
-   "statusNote": "M0-M12 built",
-   "date": "2026-11-03",
-   "tags": [
-    "city sim",
-    "pixel physics",
-    "planet",
-    "medieval"
-   ]
-  },
-  {
-   "id": "voidwright",
-   "group": "prototypes",
-   "title": "Voidwright",
-   "href": "prototypes/voidwright/",
-   "folder": "prototypes/voidwright",
-   "summary": "A 2D space game where you build your ship block by block: mine asteroids, trade between stations, fight pirates and four alien races, fit turrets, shields, drones and a harpoon, and grow from a tiny skiff into a dreadnought.",
-   "status": "prototype",
-   "statusNote": "Playable, live",
-   "date": "2026-11-06",
-   "tags": [
-    "space",
-    "ship builder",
-    "shooter",
-    "trading"
-   ]
-  },
-  {
-   "id": "hullforge",
-   "group": "prototypes",
-   "title": "Hullforge",
-   "href": "prototypes/hullforge/",
-   "folder": "prototypes/hullforge",
-   "summary": "A 3D space game where you build your ship from cubes: corners fill in by themselves, eight kinds of turret each look and move their own way, and you fly in every direction to mine, fight pirates and hive swarms, and grow your ship across a star map of rising danger.",
-   "status": "prototype",
-   "statusNote": "Playable, desktop only",
-   "date": "2026-11-14",
-   "tags": [
-    "space",
-    "ship builder",
     "3d",
-    "shooter"
-   ]
-  },
-  {
-   "id": "spirehold",
-   "group": "prototypes",
-   "title": "Spirehold",
-   "href": "prototypes/spirehold/",
-   "folder": "prototypes/spirehold",
-   "summary": "A semi-idle city defence game: the city grows by itself while you hold the walls against ever bigger sieges with towers, court mages and your own spells (meteors, chain lightning, frost), and send hired adventuring parties on quests for gold, lore and relics.",
-   "status": "prototype",
-   "statusNote": "Playable",
-   "date": "2026-11-08",
-   "tags": [
-    "idle",
-    "tower defence",
-    "city",
-    "spells",
-    "adventurers"
-   ]
-  },
-  {
-   "id": "grimring",
-   "group": "prototypes",
-   "title": "Grimring",
-   "href": "prototypes/grimring/",
-   "folder": "prototypes/grimring",
-   "summary": "A small 3D arena for the Model Library's Meshy fighters: pick one of twelve (goblins, skeletons, zombie, orc, ogre, bandits, cultist, lizardfolk) and face one or two at a time in an eight-round Gauntlet with boons, a Duel, or just watch them fight.",
-   "status": "prototype",
-   "statusNote": "Playable",
-   "date": "2026-11-15",
-   "tags": [
-    "arena",
-    "3d",
-    "action",
-    "meshy"
-   ]
-  },
-  {
-   "id": "wyrmroad",
-   "group": "prototypes",
-   "title": "Wyrmroad",
-   "href": "prototypes/wyrmroad/",
-   "folder": "prototypes/wyrmroad",
-   "summary": "A side-scrolling 3D brawler with Chibi 2.6 heroes: four classes mixing melee and magic, six story chapters along a road on a sleeping wyrm's back, gear from every chapter worn on the body, and co-op for one to four on one screen or online.",
-   "status": "prototype",
-   "statusNote": "Playable",
-   "date": "2026-11-20",
-   "tags": [
-    "brawler",
-    "3d",
-    "co-op",
-    "story"
-   ]
-  },
-  {
-   "id": "arcline",
-   "group": "prototypes",
-   "title": "Arcline",
-   "href": "prototypes/arcline/",
-   "folder": "prototypes/arcline",
-   "summary": "A SimCity 4-style isometric city builder: a futuristic cyber city on an alien world. Zone homes, shops and industry, run power and water, settle the people your ships bring down, and hold the line with walls and turrets against flocking alien wildlife. Generated worlds of mixed-size regions.",
-   "status": "prototype",
-   "statusNote": "Building",
-   "date": "2026-11-15",
-   "isNew": true,
-   "tags": [
-    "city",
-    "iso",
-    "2d",
-    "defence",
-    "sci-fi"
-   ]
-  },
-  {
-   "id": "overdrive-frame",
-   "group": "prototypes",
-   "title": "Overdrive Frame",
-   "href": "prototypes/overdrive-frame/",
-   "folder": "prototypes/overdrive-frame",
-   "summary": "Isometric mech action in a neon city: pick a maker's frame, drop into a district and blow up swarms by the hundred. Boost, quick-boost, hover; energy and heat; buildings that crack, burn and collapse. Everything is a 3D model baked to pictures (City Kit + Mech Kit).",
-   "status": "prototype",
-   "statusNote": "Round 1",
-   "date": "2026-11-17",
-   "isNew": true,
-   "tags": [
-    "action",
-    "mechs",
-    "iso",
-    "2d",
-    "sci-fi"
-   ]
-  },
-  {
-   "id": "oathwild",
-   "group": "prototypes",
-   "title": "Oathwild",
-   "href": "prototypes/oathwild/",
-   "folder": "prototypes/oathwild",
-   "summary": "A third-person fantasy RPG for one to ten players in one shared, saved world: pick a class every level from 27 (as many as you like per hero), aim weapons and spells over the shoulder with ground markers, loot corpses and chests, and quest through Brightwater Vale and the Thornmere Wilds. New arena mode with five-wave brackets and ten champions; weather with storms; a Look setting. Its world-building tools: map editor (live with Claude), house kit, tree kit, world builder.",
-   "status": "prototype",
-   "statusNote": "Arena, weather, tools",
-   "date": "2026-11-26",
-   "isNew": true,
-   "tags": [
-    "rpg",
-    "3d",
-    "co-op",
-    "open world"
+    "character",
+    "three.js"
    ],
    "links": [
     {
-     "label": "Map editor",
-     "href": "prototypes/oathwild/editor/"
-    },
-    {
-     "label": "House kit",
-     "href": "housekit/"
-    },
-    {
-     "label": "Tree kit",
-     "href": "treekit/"
-    },
-    {
-     "label": "World builder",
-     "href": "worldbuild/"
+     "label": "Reference pictures",
+     "href": "avatar-3d/kestrel/ref/"
     }
-   ]
+   ],
+   "deprecated": "Owner 2026-11-30: only Chibi 2.6 and Tabard are maintained."
   },
   {
-   "id": "pixelsplat",
-   "group": "characters",
-   "title": "Pixel Splats",
-   "href": "avatar-3d/pixelsplat/",
-   "folder": "avatar-3d/pixelsplat",
-   "summary": "A knight made of tens of thousands of square splats, each carrying its own material (colour, surface direction, how metal, how rough), lit live and kept on a fixed pixel grid, so it stays crisp pixel art while it turns and the highlights slide over the steel. Compare it with baked-light splats, a pixel filter on the normal model, and the smooth model.",
-   "status": "playable",
-   "date": "2026-11-24",
+   "id": "chibi4",
+   "group": "archive",
+   "title": "Chibi 4",
+   "href": "avatar-3d/chibi4/",
+   "folder": "avatar-3d",
+   "summary": "A step-by-step trial of a more realistic character system to replace Chibi 2: MakeHuman bodies from sliders with Codex-painted skin and hair, our own robe and armour measured off the body with the skin under them removed, skirt bones so feet never run through a robe (checked on every frame), and a three.js runtime with one mesh, one texture and three distance versions per character. Every step scored against the same reference sheet.",
+   "status": "deprecated",
+   "date": "2026-10-16",
    "tags": [
     "3d",
-    "pixel-art",
-    "rendering",
-    "splats"
+    "character",
+    "three.js",
+    "blender"
    ],
-   "isNew": true
+   "links": [
+    {
+     "label": "Chibi 2 vs 4 + dress up",
+     "href": "avatar-3d/chibi4/compare.html"
+    }
+   ],
+   "deprecated": "Owner 2026-11-30: only Chibi 2.6 and Tabard are maintained."
+  },
+  {
+   "id": "game-icons",
+   "group": "archive",
+   "title": "Game Icons",
+   "href": "icons/game.html",
+   "folder": "icons",
+   "summary": "Every picture in Thousandvale that is not a spell: buttons, menus, emotes, professions, potions, food, goods, tools, 55 materials, 78 fish, and three spell-effect shapes for each of 30 classes in that class's own colours. Hand-drawn SVG by Codex.",
+   "status": "deprecated",
+   "date": "2026-10-14",
+   "isNew": false,
+   "tags": [
+    "icons",
+    "svg",
+    "items",
+    "library"
+   ],
+   "deprecated": "Its look is replaced by the Icon Kit (2026-11-28), but its pictures live on: the Icon Kit draws every button icon and item picture here in its own frames (Old library tab, kit.legacyIcon). Thousandvale and Rogueloot keep this set as it is."
+  },
+  {
+   "id": "icons",
+   "group": "archive",
+   "title": "Icon Library",
+   "href": "icons/",
+   "folder": "icons",
+   "summary": "192 spell icons for all 32 Thousandvale classes, drawn in Starcaller’s gold-on-midnight style. Browse names, descriptions and categories; filter by class or five-class batch, preview small sizes and download SVGs.",
+   "status": "deprecated",
+   "date": "2026-10-11",
+   "isNew": false,
+   "tags": [
+    "icons",
+    "svg",
+    "spells",
+    "library"
+   ],
+   "deprecated": "Its look is replaced by the Icon Kit (2026-11-28), but its pictures live on: the Icon Kit draws every one of these 192 icons in its own frames (Old library tab, kit.legacyIcon). Thousandvale and Rogueloot keep this set as it is."
+  },
+  {
+   "id": "mounts",
+   "group": "archive",
+   "title": "Mounts 3D",
+   "href": "avatar-3d/mounts.html",
+   "folder": "avatar-3d",
+   "summary": "Rideable creatures with saddle, stirrups, bridle and reins and a seated Chibi 2 rider: horse, pony, courser, barded warhorse, stag, crag ram and mire drake, with walk, trot, gallop and mount / dismount.",
+   "status": "deprecated",
+   "date": "2026-10-05",
+   "tags": [
+    "3d",
+    "procedural",
+    "mounts"
+   ],
+   "deprecated": "Owner 2026-11-30: deprecated."
+  },
+  {
+   "id": "bannerline",
+   "group": "archive",
+   "title": "Bannerline",
+   "href": "prototypes/bannerline/",
+   "folder": "prototypes/bannerline",
+   "summary": "A lane war for the couch and online. Guard your Keep with a hero while you spend gold sending units down the enemy field: four races of twelve units, five heroes, items, upgrades and battlefield powers. 1v1 to 3v3 with AI, split screen, gamepads and online play by room code; plus Hunters vs Farmers and a five-mission campaign.",
+   "status": "deprecated",
+   "date": "2026-10-04",
+   "tags": [
+    "lane war",
+    "multiplayer",
+    "online",
+    "gamepad"
+   ],
+   "deprecated": "Abandoned (owner 2026-11-30)."
+  },
+  {
+   "id": "farhold",
+   "group": "archive",
+   "title": "Farhold",
+   "href": "prototypes/farhold/",
+   "folder": "prototypes/farhold",
+   "summary": "A third-person RPG on a whole planet, and off it. Land on a world of a seeded star system and fight, loot, build and level your way across it: 30 classes with 180 skills, towns full of people who talk, bases, automation, followers, mounts, boats and flights to the neighbouring worlds.",
+   "status": "deprecated",
+   "date": "2026-10-03",
+   "tags": [
+    "rpg",
+    "planet",
+    "3d",
+    "loot",
+    "space"
+   ],
+   "deprecated": "Abandoned (owner 2026-11-30)."
+  },
+  {
+   "id": "chibi3",
+   "group": "archive",
+   "title": "Chibi 3",
+   "href": "avatar-3d/chibi3.html",
+   "folder": "avatar-3d",
+   "summary": "Higher-detail characters with heroic proportions: one welded skin built from blended shapes, armour and clothes fitted to any body, physically based materials, a 66-bone rig with layered animation, face expressions and lip shapes, springy capes and hair, three levels of detail. Knight, Wizard and Orc Berserker, a full builder, a side-by-side with Chibi 2, a benchmark and a verdict.",
+   "status": "deprecated",
+   "date": "2026-10-01",
+   "tags": [
+    "3d",
+    "character",
+    "three.js"
+   ],
+   "links": [
+    {
+     "label": "Verdict",
+     "href": "avatar-3d/data/chibi3-verdict.html"
+    }
+   ],
+   "deprecated": "Owner 2026-11-30: only Chibi 2.6 and Tabard are maintained."
+  },
+  {
+   "id": "buildkit",
+   "group": "archive",
+   "title": "Building Kit",
+   "href": "proctown/kit.html",
+   "folder": "proctown",
+   "summary": "The parts every town building is made of (walls, roofs, doors, windows, chimneys, stalls) drawn on their own, so a roof that does not meet its walls is obvious here rather than three hundred metres away in the game.",
+   "status": "deprecated",
+   "date": "2026-09-20",
+   "tags": [
+    "towns",
+    "3d",
+    "parts"
+   ],
+   "deprecated": "Replaced by the House Kit, which draws every Oathwild town building."
+  },
+  {
+   "id": "creatures",
+   "group": "archive",
+   "title": "Creatures 3D",
+   "href": "avatar-3d/creatures.html",
+   "folder": "avatar-3d",
+   "summary": "37 procedural non-humanoid bodies over six body plans: wolves, boars, bears, rats, horses, deer, bats, spiders, snakes, drakes, dragons, golems, wisps and more, with walk, run, attack, talk, fly and dead animations and a creature JSON.",
+   "status": "deprecated",
+   "date": "2026-09-13",
+   "tags": [
+    "3d",
+    "procedural",
+    "animals"
+   ],
+   "deprecated": "Owner 2026-11-30: deprecated. Monsters come from the paid fal.ai and Model Library models; animals from CC0 packs (Oathwild)."
+  },
+  {
+   "id": "vehicles",
+   "group": "archive",
+   "title": "Vehicles 3D",
+   "href": "avatar-3d/vehicles.html",
+   "folder": "avatar-3d",
+   "summary": "Procedural travel vehicles in the creature style: hand cart, pack mule, covered wagon, ox cart, iron-plated war wagon, closed coach and a sled pulled by a drake, with real animal bodies in the shafts.",
+   "status": "deprecated",
+   "date": "2026-09-13",
+   "tags": [
+    "3d",
+    "procedural",
+    "travel"
+   ],
+   "deprecated": "Owner 2026-11-30: deprecated."
+  },
+  {
+   "id": "spellfx",
+   "group": "archive",
+   "title": "Spell FX",
+   "href": "avatar-3d/spellfx.html",
+   "folder": "avatar-3d",
+   "summary": "Spell effects for a 3D stage: element projectiles (flame cones, ice shard clusters, jagged bolts, arcing runes), impact bursts and 23 looping status auras, built from shaped geometry and the effect sprite sheet.",
+   "status": "deprecated",
+   "date": "2026-09-13",
+   "tags": [
+    "3d",
+    "particles",
+    "combat"
+   ],
+   "deprecated": "Replaced by the Spell Lab (layered spell visuals from data), which Oathwild uses."
+  },
+  {
+   "id": "combined",
+   "group": "archive",
+   "title": "Combined demo",
+   "href": "combined/",
+   "folder": "combined",
+   "summary": "One character sheet that ties avatar, voice and speech together: two full characters in one 3D scene, talking with generated lines in their own voices.",
+   "status": "deprecated",
+   "date": "2026-09-10",
+   "tags": [
+    "integration"
+   ],
+   "deprecated": "Still works, but it draws its characters with the original procedural Chibi body, which Chibi 2 replaced. Kept as the reference for wiring avatar + voice + speech together."
+  },
+  {
+   "id": "avatar-2d",
+   "group": "archive",
+   "title": "Avatar 2D",
+   "href": "avatar-2d/",
+   "folder": "avatar-2d",
+   "summary": "Paper-doll character builder from stacked SVG layers: hair, eyes, brows, nose, mouth, body height and width, tops, bottoms, shoes, accessories and about 85 gear parts. Presets, randomize by race, save in the browser, export PNG, SVG or JSON.",
+   "status": "deprecated",
+   "date": "2026-09-09",
+   "tags": [
+    "svg",
+    "character"
+   ],
+   "deprecated": "Owner 2026-11-30: deprecated. 3D characters (Tabard, Chibi 2.6) replaced the paper doll."
   }
  ]
 }

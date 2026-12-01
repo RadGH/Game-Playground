@@ -1,0 +1,295 @@
+// Biome Kit — the DRAWING half (three.js): plans from plan.js become instanced meshes. Every model is textured
+// (lessons rule 77): rocks wear highdef-3d's painted rock picture from three sides at once (no stretching on any face),
+// props and plants carry their colours in the model with the same picture laid over them as grain, the ground blends
+// eight painted surfaces. Trees, bushes, deadwood and leaf piles are drawn by the Tree Kit (makeForest, makeLeafPiles).
+//
+//   kitMaterials({ wind })                  the six shared materials (rock, glowrock, ice, prop, glow, plant)
+//   makeProp(kind, { look, size, quality, wind }) → THREE.Mesh of one prop, standing on its origin
+//   buildProps(items, { quality, wind, biomeOf }) → { group, stats, dispose() }   instanced: one draw per kind × look
+//   makeGround({ size, center, groundAt, biomeAt | biome, res, blend }) → THREE.Mesh, the painted, blended ground
+//   buildBiome(plan, { quality, wind, groundAt, ground, biomeAt }) → THREE.Group  (userData: { stats, dispose() })
+import * as THREE from 'three';
+import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
+import { makeForest, makeLeafPiles, WIND_GLSL } from '../../treekit/js/kit.js';
+import { propGeometry } from './props/index.js';
+import { PROPS, BIOMES } from './data.js';
+import { BIOMES as TK_BIOMES } from '../../treekit/js/species.js';
+import { SURFACES, groundBlend } from './plan.js';
+
+export const QUALITY_LOD = { high: 0, medium: 1, low: 2 };
+const lodOf = q => QUALITY_LOD[q] ?? (typeof q === 'number' ? q : 1);
+
+// ------------------------------------------------------------------ textures (painted on canvases at load: nothing downloaded)
+let TEX = null;
+function textures() {
+  if (TEX) return TEX;
+  const rock = makeSurface('rock', { size: 512, seed: 11 }).map, snow = makeSurface('snow', { size: 256, seed: 4 }).map;
+  for (const t of [rock, snow]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; }
+  TEX = { rock, snow, rockMean: meanOf(rock), snowMean: meanOf(snow) };
+  return TEX;
+}
+/** The picture's average brightness, so laying it over a colour as grain keeps that colour's brightness. */
+function meanOf(tex) {
+  try {
+    const c = tex.image, x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data;
+    let s = 0; for (let i = 0; i < d.length; i += 16) s += (d[i] + d[i + 1] + d[i + 2]) / 3;
+    return Math.max(0.05, s / (d.length / 16) / 255);
+  } catch { return 0.45; }
+}
+
+// ------------------------------------------------------------------ the shared materials
+const VERT_PARS = /* glsl */`
+  varying vec3 vBkW; varying vec3 vBkN; varying vec3 vBkGlow; varying vec2 vBkSM;
+  attribute vec2 aSM; attribute vec2 aWind;
+  uniform float uSway;
+`;
+const VERT_MAIN = /* glsl */`
+  {
+    mat4 bkM = modelMatrix;
+    #ifdef USE_INSTANCING
+      bkM = modelMatrix * instanceMatrix;
+    #endif
+    vBkW = (bkM * vec4(transformed, 1.0)).xyz;
+    vBkN = normalize(mat3(bkM) * objectNormal);
+    vBkGlow = vec3(0.0);
+    #ifdef USE_COLOR
+      vBkGlow = max(color.rgb - vec3(1.0), vec3(0.0));
+      #ifdef USE_INSTANCING_COLOR
+        vBkGlow *= instanceColor.rgb;
+      #endif
+    #endif
+    vBkSM = vec2(0.0);
+    #ifdef USE_INSTANCING
+      vBkSM = aSM;
+    #endif
+  }
+`;
+const SWAY = /* glsl */`
+  #if defined(BK_WIND) && defined(USE_INSTANCING)
+  {
+    vec2 lean = owGrassLean(instanceMatrix[3].xz, aWind.x * uSway);
+    float s2 = max(1e-4, dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz));
+    transformed += (transpose(mat3(instanceMatrix)) * vec3(lean.x, 0.0, lean.y)) / s2;
+  }
+  #endif
+`;
+const FRAG_PARS = /* glsl */`
+  varying vec3 vBkW; varying vec3 vBkN; varying vec3 vBkGlow; varying vec2 vBkSM;
+  uniform sampler2D tBk; uniform float uBkScale; uniform float uBkMean; uniform float uBkGrain; uniform float uBkGlow; uniform float uBkTint;
+  vec3 bkTri(sampler2D t, vec3 p, vec3 n, float k) {
+    vec3 b = pow(abs(n), vec3(4.0)); b /= (b.x + b.y + b.z);
+    return texture2D(t, p.zy * k).rgb * b.x + texture2D(t, p.xz * k).rgb * b.y + texture2D(t, p.xy * k).rgb * b.z;
+  }
+`;
+const FRAG_MAP = /* glsl */`
+  {
+    vec3 n = normalize(vBkN);
+    vec3 t = bkTri(tBk, vBkW, n, uBkScale);
+    if (uBkTint > 0.5) { float l = dot(t, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(l), t, 0.3) / uBkMean, 0.6) * 1.12; }   // rock: the picture's light and dark; the tone gives the hue
+    else diffuseColor.rgb *= mix(1.0, dot(t, vec3(0.3333)) / uBkMean, uBkGrain);             // props: the picture as grain
+    #ifdef BK_SNOW
+      float up = n.y + (t.r - uBkMean) * 0.6;
+      float moss = smoothstep(0.45, 0.85, up) * vBkSM.y;
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.95, 0.4) + vec3(0.02, 0.05, 0.0), moss * 0.85);
+      float snow = smoothstep(0.82 - vBkSM.x * 0.3, 0.95 - vBkSM.x * 0.25, up) * step(0.01, vBkSM.x);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98) * (0.85 + 0.15 * t.r / uBkMean), snow);
+    #endif
+  }
+`;
+const FRAG_EMIT = /* glsl */`
+  #include <emissivemap_fragment>
+  totalEmissiveRadiance += vBkGlow * uBkGlow;
+`;
+
+let MATS = null, MATS_WIND = null;
+/** The six materials every prop uses (one shader program each; a game reuses them for every biome). */
+export function kitMaterials({ wind = null } = {}) {
+  if (MATS && MATS_WIND === wind) return MATS;
+  const T = textures();
+  const make = (name, { tex = T.rock, mean = T.rockMean, scale = 0.45, tint = false, grain = 0.4, glow = 0, snow = false, sway = false, rough = 0.9, color = 0xffffff } = {}) => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0, color });
+    const uniforms = { tBk: { value: tex }, uBkScale: { value: scale }, uBkMean: { value: mean }, uBkGrain: { value: grain }, uBkGlow: { value: glow }, uBkTint: { value: tint ? 1 : 0 }, uSway: { value: 1 } };
+    m.userData.bk = uniforms;
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, uniforms);
+      if (sway && wind) { Object.assign(sh.uniforms, wind.uniforms); sh.defines = { ...(sh.defines || {}), BK_WIND: 1 }; }
+      if (snow) sh.defines = { ...(sh.defines || {}), BK_SNOW: 1 };
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\n' + VERT_PARS + (sway && wind ? WIND_GLSL : ''))
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + SWAY)
+        .replace('#include <project_vertex>', VERT_MAIN + '\n#include <project_vertex>');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\n' + FRAG_PARS)
+        .replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_MAP)
+        .replace('#include <emissivemap_fragment>', FRAG_EMIT);
+    };
+    m.customProgramCacheKey = () => `biomekit-${name}-${sway && wind ? 'w' : ''}`;
+    m.name = 'biomekit ' + name;
+    return m;
+  };
+  MATS = {
+    rock: make('rock', { tint: true, snow: true }),
+    glowrock: make('glowrock', { tint: true, snow: true, glow: 1.6 }),
+    ice: make('ice', { tex: T.snow, mean: T.snowMean, scale: 0.35, tint: true, rough: 0.35 }),
+    prop: make('prop', { grain: 0.35 }),
+    glow: make('glow', { grain: 0.3, glow: 1.5 }),
+    plant: make('plant', { grain: 0.15, glow: 1.4, sway: true, rough: 0.85 }),
+  };
+  MATS_WIND = wind;
+  return MATS;
+}
+
+// ------------------------------------------------------------------ props
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _qy = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _n = new THREE.Vector3(), _c = new THREE.Color();
+
+/** One prop as a plain mesh (a gallery, a hand-placed landmark). Origin at its foot. */
+export function makeProp(kind, { look = 0, seed = null, size = null, quality = 'high', wind = null, tone = null, snow = 0, moss = 0 } = {}) {
+  const P = PROPS.kinds[kind]; if (!P) throw new Error(`biomekit: no prop "${kind}"`);
+  const g = propGeometry(kind, { look: seed ?? look, lod: lodOf(quality) });
+  const mesh = new THREE.InstancedMesh(g.geometry, kitMaterials({ wind })[P.material], 1);
+  const s = size ? (P.sizeIs === 'scale' ? size : size / P.ref) : 1;
+  mesh.setMatrixAt(0, _m.compose(_p.set(0, 0, 0), _q.identity(), _s.setScalar(s)));
+  mesh.setColorAt(0, _c.set(tone || P.tone || '#ffffff'));
+  g.geometry.setAttribute('aSM', new THREE.InstancedBufferAttribute(new Float32Array([snow, moss]), 2));
+  mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = kind;
+  mesh.userData = { kind, look: seed ?? look, height: (P.looks?.[(seed ?? look) % 3]?.h ?? 1) * P.ref * s };
+  return mesh;
+}
+
+/**
+ * Many placed props, instanced: one draw per (kind, look). Quality picks the detail level; Low also halves the small
+ * things nothing collides with (grass, flowers, pebbles, ground patches) — never a solid one (lessons rule 22b).
+ * biomeOf(item) → the biome row (for its snow and moss); default: the item's own `b`.
+ */
+export function buildProps(items, { quality = 'medium', wind = null, biomeOf = null } = {}) {
+  const lod = lodOf(quality), mats = kitMaterials({ wind }), group = new THREE.Group(); group.name = 'biome props';
+  const by = new Map();
+  items.forEach((it, i) => {
+    const P = PROPS.kinds[it.kind]; if (!P) return;
+    if (lod === 2 && !P.solid && (P.group === 'ground' || P.group === 'plants' || it.kind === 'pebble') && (i % 2)) return;
+    const k = `${it.kind}|${it.look}`; (by.get(k) || by.set(k, []).get(k)).push(it);
+  });
+  let triangles = 0, count = 0;
+  const geos = [];
+  for (const [k, list] of by) {
+    const [kind, look] = k.split('|'), P = PROPS.kinds[kind];
+    const g = propGeometry(kind, { look: +look, lod });
+    // instanced snow/moss ride on a per-mesh copy of the attribute set (the geometry itself is shared and cached)
+    const geo = g.geometry.clone(); geos.push(geo);
+    const sm = new Float32Array(list.length * 2);
+    const mesh = new THREE.InstancedMesh(geo, mats[P.material], list.length);
+    list.forEach((it, i) => {
+      _qy.setFromAxisAngle(_up, it.rot || 0);
+      if (it.normal && P.align !== 'upright') { _n.set(...it.normal); _q.setFromUnitVectors(_up, _n).multiply(_qy); } else _q.copy(_qy);
+      mesh.setMatrixAt(i, _m.compose(_p.set(it.x, it.y, it.z), _q, _s.setScalar(it.scale)));
+      mesh.setColorAt(i, _c.set(it.tone || P.tone || '#ffffff'));
+      const B = (biomeOf ? biomeOf(it) : BIOMES.biomes[it.b]) || {};
+      sm[i * 2] = B.ground?.snow || 0; sm[i * 2 + 1] = B.ground?.moss || 0;
+    });
+    geo.setAttribute('aSM', new THREE.InstancedBufferAttribute(sm, 2));
+    const big = P.solid || (P.looks?.[0]?.h ?? 0) * P.ref > 1.2;
+    mesh.castShadow = big; mesh.receiveShadow = true; mesh.name = k;
+    mesh.computeBoundingSphere();
+    group.add(mesh);
+    triangles += geo.getAttribute('position').count / 3 * list.length; count += list.length;
+  }
+  return { group, stats: { props: count, meshes: group.children.length, triangles }, dispose() { group.removeFromParent(); for (const g of geos) g.dispose(); } };
+}
+
+// ------------------------------------------------------------------ the ground
+let GROUND_MAT = null;
+const srgbToLinear = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+/** Average luminance of a painted surface, in the same (linear) space the shader samples it in. */
+function meanLum(tex) { const m = meanOf(tex); return Math.max(0.03, Math.pow(m, 2.2)); }
+function groundMaterial() {
+  if (GROUND_MAT) return GROUND_MAT;
+  const maps = SURFACES.map((s, i) => { const t = makeSurface(s, { size: 512, seed: 5 + i }).map; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; });
+  const cliff = makeSurface('cliff', { size: 512, seed: 9 }).map; cliff.wrapS = cliff.wrapT = THREE.RepeatWrapping;
+  const uniforms = { uScale: { value: 0.22 }, tCliff: { value: cliff }, uMean0: { value: new THREE.Vector4(...maps.slice(0, 4).map(meanLum)) }, uMean1: { value: new THREE.Vector4(...maps.slice(4, 8).map(meanLum)) } };
+  maps.forEach((t, i) => { uniforms['tS' + i] = { value: t }; });
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec4 aW0; attribute vec4 aW1; attribute vec3 aTint; varying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN;')
+      .replace('#include <project_vertex>', 'vW0 = aW0; vW1 = aW1; vTint = aTint; vGW = (modelMatrix * vec4(transformed, 1.0)).xyz; vGN = normalize(mat3(modelMatrix) * objectNormal);\n#include <project_vertex>');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN; uniform float uScale; uniform sampler2D tCliff; uniform vec4 uMean0; uniform vec4 uMean1;\n' + SURFACES.map((_, i) => `uniform sampler2D tS${i};`).join('\n'))
+      .replace('#include <map_fragment>', `
+        {
+          vec2 uv = vGW.xz * uScale;
+          vec3 t = texture2D(tS0, uv).rgb * vW0.x + texture2D(tS1, uv).rgb * vW0.y + texture2D(tS2, uv).rgb * vW0.z + texture2D(tS3, uv).rgb * vW0.w
+                 + texture2D(tS4, uv).rgb * vW1.x + texture2D(tS5, uv).rgb * vW1.y + texture2D(tS6, uv).rgb * vW1.z + texture2D(tS7, uv).rgb * vW1.w;
+          float wsum = dot(vW0, vec4(1.0)) + dot(vW1, vec4(1.0)); t /= max(0.001, wsum);
+          // a far, slow second scale breaks the tiling up
+          vec3 t2 = texture2D(tS2, vGW.xz * uScale * 0.13).rgb;
+          float lum = dot(t, vec3(0.299, 0.587, 0.114));
+          // the biome's colour, with the painted surface's light and dark (normalised by the surface's own average)
+          float mean = (dot(vW0, uMean0) + dot(vW1, uMean1)) / max(0.001, wsum);
+          vec3 c = vTint * mix(vec3(lum / mean), t / mean, 0.25) * (0.72 + 0.16 * dot(t2, vec3(0.333)) / uMean0.z);
+          // steep ground shows rock
+          vec3 n = normalize(vGN);
+          vec3 b = pow(abs(n), vec3(4.0)); b /= (b.x + b.y + b.z);
+          vec3 rk = texture2D(tCliff, vGW.zy * uScale).rgb * b.x + texture2D(tCliff, vGW.xz * uScale).rgb * b.y + texture2D(tCliff, vGW.xy * uScale).rgb * b.z;
+          c = mix(c, rk * 1.1, 1.0 - smoothstep(0.62, 0.8, n.y));
+          diffuseColor.rgb = c;
+        }`);
+  };
+  m.customProgramCacheKey = () => 'biomekit-ground';
+  m.name = 'biomekit ground';
+  GROUND_MAT = m;
+  return m;
+}
+
+/**
+ * The ground under a plan: a grid `size` metres across at `res` metres a square, lifted by groundAt, painted with the
+ * biome's surfaces (or, with biomeAt, every biome's blended at its borders).
+ */
+export function makeGround({ size = 140, center = [0, 0], groundAt = () => 0, biome = null, biomeAt = null, res = 1.5, blend = 10 } = {}) {
+  const n = Math.max(8, Math.round(size / res)), g = new THREE.PlaneGeometry(size, size, n, n).rotateX(-Math.PI / 2);
+  const pos = g.getAttribute('position'), cnt = pos.count;
+  const w0 = new Float32Array(cnt * 4), w1 = new Float32Array(cnt * 4), tint = new Float32Array(cnt * 3);
+  const at = biomeAt || (() => biome);
+  for (let i = 0; i < cnt; i++) {
+    const x = pos.getX(i) + center[0], z = pos.getZ(i) + center[1];
+    pos.setXYZ(i, x, groundAt(x, z), z);
+    const gb = groundBlend(at, x, z, biomeAt ? blend : 0.001);
+    for (let k = 0; k < 4; k++) { w0[i * 4 + k] = gb.weights[k] || 0; w1[i * 4 + k] = gb.weights[k + 4] || 0; }
+    for (let k = 0; k < 3; k++) tint[i * 3 + k] = srgbToLinear(gb.color[k]);
+  }
+  g.setAttribute('aW0', new THREE.BufferAttribute(w0, 4)); g.setAttribute('aW1', new THREE.BufferAttribute(w1, 4)); g.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
+  g.computeVertexNormals(); g.computeBoundingSphere();
+  const mesh = new THREE.Mesh(g, groundMaterial()); mesh.receiveShadow = true; mesh.name = 'biome ground';
+  return mesh;
+}
+
+// ------------------------------------------------------------------ a whole biome (or region)
+/** The season a biome is drawn in: its own planting's (our mix) or its Tree Kit biome's. */
+function seasonOfBiome(id) { const B = BIOMES.biomes[id]; if (!B) return null; return typeof B.trees === 'object' ? B.trees.season : TK_BIOMES.biomes[B.trees]?.season; }
+/**
+ * Draw a plan (planBiome or planRegion): trees and deadwood through the Tree Kit, leaf piles, rocks, props and,
+ * unless ground: false, the painted ground. → THREE.Group, userData = { stats, dispose() }.
+ */
+export async function buildBiome(plan, { quality = 'medium', wind = null, groundAt = () => 0, ground = true, biomeAt = null, groundSize = null, res = null } = {}) {
+  const group = new THREE.Group(); group.name = 'biome ' + (plan.id || 'region');
+  const lod = lodOf(quality), parts = [];
+  // one forest draw per season: a region keeps each biome's own season (a fey glade in spring beside an autumn wood)
+  const bySeason = new Map(), seasonOf = it => (plan.bounds ? seasonOfBiome(it.b) : null) || plan.season || 'summer';
+  for (const it of [...plan.trees, ...plan.shrubs, ...plan.deadwood]) { const k = seasonOf(it); (bySeason.get(k) || bySeason.set(k, []).get(k)).push(it); }
+  for (const [season, list] of bySeason) { const f = await makeForest(list, { quality: ['high', 'medium', 'low'][lod], wind, season }); group.add(f.group); parts.push(f); }
+  const piles = new Map(); for (const p of plan.piles || []) { const k = seasonOf(p); (piles.get(k) || piles.set(k, []).get(k)).push(p); }
+  for (const [season, list] of piles) { const p = await makeLeafPiles(list, { season, quality: ['high', 'medium', 'low'][lod], wind }); group.add(p.group); parts.push(p); }
+  const props = buildProps([...plan.rocks, ...plan.props], { quality, wind });
+  group.add(props.group); parts.push(props);
+  let gmesh = null;
+  if (ground) {
+    const size = groundSize || (plan.bounds ? Math.max(plan.bounds[2] - plan.bounds[0], plan.bounds[3] - plan.bounds[1]) : plan.size) + 40;
+    const center = plan.bounds ? [(plan.bounds[0] + plan.bounds[2]) / 2, (plan.bounds[1] + plan.bounds[3]) / 2] : plan.center || [0, 0];
+    gmesh = makeGround({ size, center, groundAt, biome: plan.id, biomeAt, res: res || [1.2, 1.6, 2.4][lod] });
+    group.add(gmesh);
+  }
+  const stats = { trees: plan.trees.length, shrubs: plan.shrubs.length, deadwood: plan.deadwood.length, rocks: plan.rocks.length, props: plan.props.length,
+    meshes: parts.reduce((s, p) => s + (p.stats?.meshes || 0), 0) + (gmesh ? 1 : 0), triangles: Math.round(parts.reduce((s, p) => s + (p.stats?.triangles || 0), 0)) };
+  group.userData = { stats, dispose() { for (const p of parts) p.dispose(); if (gmesh) { gmesh.geometry.dispose(); gmesh.removeFromParent(); } group.removeFromParent(); } };
+  return group;
+}

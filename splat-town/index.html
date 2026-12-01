@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Splat Town</title>
+<link rel="stylesheet" href="../shared/whats-new.css">
+<link rel="stylesheet" href="splat-town.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body class="st loading">
+<!-- Splat Town: an isometric town (House Kit + Tree Kit) with Tabard villagers, every one of them drawn as Pixel Splats.
+     ?pix=2..6 &zoom=near|mid|far &hour=0..24 &clock=1 &shadows=0 &grass=0 &poster=1 -->
+<canvas id="view" aria-label="The town"></canvas>
+<header class="st-top">
+  <a class="st-back" href="../">Playground</a>
+  <h1>Splat Town</h1>
+  <span id="news-slot" class="st-news"></span>
+  <button type="button" id="menu-btn" class="st-menu-btn" aria-expanded="false" aria-controls="menu">☰ <span>Menu</span></button>
+</header>
+<div id="menu" class="st-menu" hidden>
+  <div class="st-menu-head"><h2>Splat Town</h2><button type="button" id="menu-close" class="st-close" aria-label="Close the menu">✕</button></div>
+  <p class="st-about">A town drawn without a single textured triangle on screen: every house, tree, blade of grass and villager is
+    a cloud of square splats that carry their own colour and surface direction, lit live and snapped to a pixel grid.</p>
+  <div id="menu-body"></div>
+  <p id="stats" class="st-stats"></p>
+</div>
+<p class="st-hint"><span class="wide">Click the ground to walk · hold to keep going · WASD · gamepad</span><span class="narrow">Tap the ground to walk · hold to keep going</span></p>
+<span id="mark" class="st-mark" aria-hidden="true"></span>
+<div class="st-load" aria-live="polite"><p id="status">Loading…</p><div class="st-track"><div id="bar"></div></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

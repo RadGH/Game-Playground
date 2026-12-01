@@ -1,0 +1,203 @@
+# Biome Kit — biomes as data: trees, ground, rocks and props
+
+**Status:** prototype, round 1 (2026-11-30): 46 biomes (18 from the Tree Kit — its elder grove is fantasy — 14 merged
+from our other generators, 14 new fantasy), 62 prop kinds (28 rocks, 13 plants and fungi, 13 ruins and remains, 8
+ground patches), a pure planner, a drawing half, and the region door for the world generator. No game uses it yet.
+**Play:** http://localhost:8401/biomekit/ (dev; on a phone http://192.168.1.111:8401/biomekit/) — views Biomes ·
+Rocks & props · Region.
+**Next:** the owner looks at the three views and says which biomes and props look right; then the World Forge / World
+Build hookup (below), and Oathwild's scatter swapping its flat-colour rocks for these (the aliases are ready).
+**Parked:** see "Parked / not done" at the bottom.
+
+Owner, 2026-11-30: *"I would like to create a new Biome Kit with different biomes, random objects that you might find in
+that biome besides trees/foliage (rocks especially). We should incorporate biomes we built trees for, and fantasy biomes,
+and biomes we already built into other generators. The biome kit would eventually combine with the world generation kit
+so that when you generate a map with various biomes, we can plot cities and roads, then add decorations. Please work on
+these, trying to get good detailed models avoiding common issues we have been trying to fix. The more biomes and content
+supported the better."* And: *"We should continue updating our old systems rather than reinventing them all the time."*
+Medieval fantasy for now; Oathwild later becomes more open-world (separate smaller maps).
+
+## What it is built on (nothing copied)
+
+| Part | From | How |
+|---|---|---|
+| Trees, bushes, ferns, fallen trees, stumps, logs, leaf piles, the wind, snow on trees | `treekit/` | imported: its `planBiome` plants every biome (a Tree Kit biome id, or our own mix in its format lent to its planner for one call); `makeForest` / `makeLeafPiles` draw them |
+| 12 rocks, 3 cliff pieces, 7 ruins and markers, 8 ground patches, the mesh builder, rock noise, lathe / tube / disc | `highdef-3d/js/kit/rocks.js` | imported as they are; its lower level is now exported (§11 of that file, additive only) and the 27 new kinds here are built with it |
+| Painted surfaces (grass, forest floor, dirt, sand, snow, ash, mud, gravel, rock, cliff, cobble) | `highdef-3d/js/kit/textures.js` | imported: the ground blends eight of them; rocks wear the rock picture from three sides at once (no stretching) |
+| Biome names, colours, climate rules | `worldgen/` (World Forge), `worldbuild/` (World Build), Oathwild's scatter, `universe/` (Star Forge planets), Thousandvale's zones (World Forge keys) | merged into one id per biome (`sources` on each row); `aliases` map every one of their names to ours |
+
+Kenney's CC0 rocks (`assets/kenney/survival`, `fantasy-town`) were looked at and not used: flat-coloured low-poly lumps
+(lessons rule 77). Nothing new from outside is used, so `shared/credits.json` is unchanged.
+
+## Use it
+
+One file is the door: **`js/kit.js`**. The planning half (`js/plan.js`) is pure — it runs in node (a server, a world
+generator, a test); the drawing half (`js/build.js`) needs three.js and an import map with `three`.
+
+```js
+import { planBiome, buildBiome, pickBiome, planRegion } from '../../biomekit/js/kit.js';
+import { createWind } from '../../treekit/js/kit.js';
+
+const wind = createWind({ strength: 0.3 });                     // the ONE wind: trees, grass, reeds and flowers lean in it
+const groundAt = (x, z) => myTerrain.height(x, z);              // anything: the kit sits everything on it
+const plan = planBiome('temperate_deciduous', { size: 140, seed: 4, groundAt, avoid: (x, z) => onRoad(x, z) });
+const group = await buildBiome(plan, { quality: 'medium', wind, groundAt, ground: false });   // ground: false = you draw yours
+scene.add(group);
+// every frame: wind.update(dt)  ·  plan.colliders → your physics (circles at body height, measured from the models)
+```
+
+| Call | What you get |
+|---|---|
+| `biomeList()` / `getBiome(id)` | `[{ id, label, kind, family, about }]` / the full row of `data/biomes.json` |
+| `propKinds()` | `[{ id, label, group, solid, fantasy, material }]` — every rock and prop |
+| `fromAlias(source, name)` | our biome id for another generator's name: `worldgen`, `worldbuild`, `worldbuildThemes`, `oathwild`, `universe`; `oathwildDecor` maps Oathwild's scatter ids to prop kinds |
+| `planBiome(id, { size, seed, groundAt, avoid, keep, density, center, season })` | plain data: `trees`, `shrubs`, `deadwood`, `piles` (Tree Kit items with `y`), `rocks`, `props` (`{ kind, x, y, z, rot, size, scale, look, normal, tone, b, solid }`), `colliders` (`{ x, z, r, h, kind }`), `ground`, `snow`, `mood`, `counts`. Same arguments → same plan |
+| `pickBiome({ temperature, moisture, elevation, fantasy, magic, aura, coast, river, volcanic })` | the biome id for a spot (0..1; elevation 0 = the shore, 1 = the highest peak, World Forge's scale; aura −1 good … 1 evil). Fantasy biomes only when `fantasy > 0` and their magic / aura is in range; beach, mangrove, coral shore only with `coast`; riverbank with `river`; ashlands with `volcanic`. `rankBiomes(spot)` lists every score |
+| `planRegion({ biomeAt, bounds, seed, groundAt, avoid, density, blend })` | one plan for a whole map: `biomeAt(x, z)` → biome id; each biome present is planted over the region and keeps only its own ground (borders dithered `blend` metres, so they mix); `avoid` keeps roads, towns, rivers clear; one shared collision map. Adds `biomes: [{ id, label, share }]` |
+| `groundBlend(biomeAt, x, z, blend)` | the ground's colour and surface weights at a spot, averaged across a border (for a game's own terrain shader) |
+| `buildBiome(plan, { quality, wind, groundAt, ground, biomeAt })` | `THREE.Group` (trees per season, leaf piles, instanced props, the painted ground); `userData = { stats, dispose() }` |
+| `makeProp(kind, { look, size, quality, tone, snow, moss })` | one prop as a mesh standing on its origin |
+| `buildProps(items, { quality, wind })` | the props alone, instanced: one draw per kind × look |
+| `makeGround({ size, center, groundAt, biome \| biomeAt })` | the painted, blended ground alone |
+| `propGeometry(kind, { look, lod })` / `measureModel(geometry, ref)` | the lower level (the measure tool and the tests) |
+
+**Quality:** `high` / `medium` / `low` pick the detail level of every model (same seed, same outline, fewer faces).
+Low also halves the small things nothing collides with (grass, flowers, pebbles, ground patches) — never a solid one
+(lessons rule 22b). **Materials:** six shared ones (rock, glowing rock, ice, prop, glowing prop, plant). A rock's colour
+is its `tone` × the painted rock picture × the shading baked in the model; snow and moss settle on the tops of rocks per
+biome (`ground.snow`, `ground.moss`) in the shader — no extra models.
+
+## Rules it keeps (docs/lessons-from-games.md)
+
+- **Nothing floats** (rules 22 / 25): an upright thing sits at the lowest ground under its whole footprint (sampled
+  about every 1.5 m round it, 12 points at least) and 4 cm lower; a slab, a bed of stones or a ground patch is laid on a
+  plane along the slope and lowered until it is nowhere above the ground. Every model's base is sunk below its origin.
+  `tests/plan.test.mjs` checks every rock and prop of every biome on hilly ground at 49 points round its footprint.
+- **Colliders = drawn** (rule 22): `tools/measure.mjs` builds every look of every kind at all three detail levels and
+  fits circles to what is drawn below body height — one circle for a round thing, a chain along a long one (a wall, a
+  fallen column, a stone log), separate circles for separate pieces (an arch keeps its way through). Saved in
+  `data/props.json` (`looks`); `tests/props.test.mjs` re-measures and fails if anything drawn is outside them or they
+  reach far past it. Tree trunks: `data/trunks.json`, measured by the Tree Kit's own `measureTree`.
+- **Nothing stands in anything:** solid props keep a ring clear of each other and of tree trunks; `avoid` keeps roads
+  and towns clear (tested along a winding road and a town square; the Region view counts what is on them: 0).
+- **Textured** (rule 77), **big things big** (giant mushrooms 4-13 m, great crystals 3-10 m, rock needles 6-16 m, a 1.8 m
+  person beside them on the page), **no code names** on screen, **no browser tooltips**, **one wind**, **no wash-out**
+  (fog only far away; the region map has none).
+
+## Biomes
+
+| Biome | Id | From | What you see |
+|---|---|---|---|
+| Broadleaf wood | `temperate_deciduous` | Tree Kit | Oak and beech with hollies and ferns beneath, mossy boulders and fallen trunks. |
+| Mixed wood | `temperate_mixed` | Tree Kit | Broadleaf and conifer together; cones and roots on the floor, grey boulders. |
+| Boreal forest | `boreal_taiga` | Tree Kit | Dark spruce and pine, lichen-crusted boulders left by old ice, cones underfoot. |
+| Temperate rainforest | `temperate_rainforest` | Tree Kit | Giant conifers dripping with moss, ferns to the knee, every rock furred green. |
+| Mediterranean scrub | `mediterranean` | Tree Kit | Olive, cedar and cypress on pale stony ground, sun-bleached limestone. |
+| Savanna | `savanna` | Tree Kit | Tall gold grass, flat-topped acacias, granite boulders sunning themselves. |
+| Tropical rainforest | `tropical_rainforest` | Tree Kit | Buttress giants, palms and tree ferns; wet dark rock and bright fungus. |
+| Tropical dry forest | `tropical_dry` | Tree Kit | Trees that drop their leaves in the dry season, red earth and termite-pale stones. |
+| Desert scrub | `desert_xeric` | Tree Kit | Scattered juniper and thorn on hard sand; cacti, sandstone and bleached bones. |
+| Swamp | `swamp_wetland` | Tree Kit | Cypress and willow standing in black mud, reeds and pools, moss on every stone. |
+| Mangrove coast | `mangrove_coast` | Tree Kit | Mangroves on their roots in the tidal mud, shells and dark shore rocks. |
+| Alpine tree line | `alpine_treeline` | Tree Kit | The last stunted pines and larches before bare rock: scree, slabs and cushion grass. |
+| Riverbank | `riparian` | Tree Kit | Willow and poplar along the water: river stones, reeds and wildflowers. |
+| Orchard | `orchard` | Tree Kit | Fruit trees in rows on mown grass; a few field stones piled at the edges. |
+| Citrus grove | `citrus_grove` | Tree Kit | Orange and lemon trees on warm red earth. |
+| Olive grove | `olive_grove` | Tree Kit | Old twisted olives on stony terraces, pale rock showing through. |
+| Autumn wood | `autumn_deciduous` | Tree Kit | The broadleaf wood in red and gold, leaf piles round every root. |
+| Elder grove | `elder_grove` | Tree Kit (fantasy) | Elder oaks taller than towers over a soft green floor, standing stones and carved rocks among the roots. |
+| Meadow | `meadow` | Other generators | Open grass and wildflowers, a lone oak or birch, field stones and the odd boulder. |
+| Rolling hills | `hills` | Other generators | Wild grass over rolling ground, rock breaking through on the crests, copses of birch and pine. |
+| Shrubland | `shrubland` | Other generators | Low thorny scrub on hard ground, dry grass, broken stone. |
+| Heather moor | `moor` | Other generators | Purple heather, peat and cotton grass, grey granite tors and cairns on the tops. |
+| Tundra | `tundra` | Other generators | Frozen ground under low moss and lichen, frost-split boulders, a few dwarf birches. |
+| Glacier and ice field | `glacier` | Other generators | Snow over blue ice, ice chunks and spikes pushed up by the moving glacier, dark rock showing through. |
+| Sand desert | `sand_desert` | Other generators | Rippled dunes, wind-carved sandstone, the white bones of what did not make it. |
+| Red rock badlands | `badlands` | Other generators | Banded red pillars and arches, scree fans, cracked dust and dead wood. |
+| Fen and marsh | `fen` | Other generators | Open water meadows of reed and sedge, black pools, half-sunk logs and stones. |
+| Beach | `beach` | Other generators | Pale sand and shingle, tide-worn rocks with weed, shells and driftwood. |
+| Sea cliffs | `sea_cliffs` | Other generators | Wind-cut grass on the cliff tops, outcrops and fallen blocks, gulls' stones. |
+| Mountain rock | `mountain_rock` | Other generators | Bare rock: outcrops, needles, slabs and long fans of scree. |
+| Snow peaks | `snow_peaks` | Other generators | Snow over broken rock, wind-scoured slabs, drifts against every boulder. |
+| Volcanic ashlands | `volcanic_ashlands` | Other generators | Black ash and cinder, basalt columns, lava rock still glowing in its cracks, burnt dead trees. |
+| Fey glade | `fey_glade` | Fantasy | A bright clearing in blossom and silver birch, mushroom rings, glowcaps and flowers everywhere, standing stones in a ring. |
+| Mushroom forest | `mushroom_forest` | Fantasy | Giant mushrooms taller than houses, glowing caps beneath, damp mossy rocks and very few trees. |
+| Crystal fields | `crystal_fields` | Fantasy | Pale stony ground split by great glowing crystals, clusters of smaller ones, nothing much growing. |
+| Haunted marsh | `haunted_marsh` | Fantasy | Dead trees in black water, grey reeds, gravestones sinking into the mud and bones in the shallows. |
+| Ash plain | `ash_plain` | Fantasy | A grey plain of cold ash where a great fire once burned: charred stumps, bones and dark glass. |
+| Blighted wood | `blighted_wood` | Fantasy | A wood gone wrong: bare black trees, thorn brambles choking the floor, sickly glowing fungus. |
+| Gloom hills | `gloom_hills` | Fantasy | Grey-violet hills under a low sky: leaning standing stones, cairns of the dead, cracked rock. |
+| High sky meadow | `sky_meadow` | Fantasy | A wind-combed meadow high above the clouds: pale grass, white and blue flowers, rune-carved stones, crystal flecks. |
+| Desert of ruins | `ruin_desert` | Fantasy | Dunes over a lost city: broken columns and walls, fallen archways, great skulls and sandstone. |
+| Coral shore | `tide_shore` | Fantasy | Warm white sand where the sea has left its coral heads, shells, tide-worn rock and pools. |
+| Autumn spirit wood | `spirit_wood` | Fantasy | A wood stuck forever in autumn: red maples and gold birch, glowing plants among the leaf piles, carved stones. |
+| Bone fields | `bone_fields` | Fantasy | Dry grass over the bones of enormous beasts: ribcages like halls, skulls the size of carts, cairns for the fallen. |
+| Stone forest | `petrified_forest` | Fantasy | A forest that turned to stone: grey trunks lying where they fell, stone stumps, pale gravel and crystal seams. |
+| Frostwood | `frostwood` | Fantasy | Snow-loaded spruce and dead pines locked in ice, blue ice spikes and frosted crystal among the trunks. |
+
+Each row in `data/biomes.json`: the Tree Kit planting, the ground (surface, second surface, colour, snow, moss), rocks and
+props (kind, per hectare, size, group size and spread, a tone), climate ranges (temperature, moisture, elevation, and
+magic / aura for fantasy), `relief` (how hilly), `mood` (sky and light) and `sources`. Orchards, groves and the autumn
+wood are `pick: false` (placed by hand or by season, never chosen by climate).
+
+## Props (data/props.json)
+
+- **Rocks and stone:** pebbles, stone, boulder, mossy boulder, split boulder, rock shard, flat slab, standing stone, rock
+  cluster, cairn, rock with ore seams, crystal cluster (highdef-3d's); basalt columns, lava rock with glowing cracks, ice
+  chunk, ice spikes, great crystal, river stones, scree, banded sandstone, rock pillar (hoodoo), black glass shards, shore
+  rock with its tide line and barnacles, rock outcrop, rock needle, stone arch, stone log, coral (new).
+- **Plants and fungi** (trees, bushes, ferns, heather are the Tree Kit's): mushrooms, giant mushroom (with a skirt and
+  warts), giant glowing mushroom, glowcaps, wildflowers, grass, dry grass, reeds and cattails, tall cactus, barrel cactus,
+  paddle cactus, glow plant, thorn bramble.
+- **Ruins and remains:** great beast's skull, giant ribcage, fallen column, gravestone (new); broken pillar, ruined wall,
+  ruined archway, dolmen, carved stone, way stone, skull totem, scattered bones (highdef-3d's); sea shells (new).
+- **On the ground** (highdef-3d's): lichen, fallen cones, mushroom ring, surface roots, puddle, snow drift, sand ripples,
+  ash and embers.
+
+A new kind: a builder in `js/props/rocks.js` / `plants.js` / `remains.js` (or a highdef-3d one by name), a row in
+`data/props.json`, then `node biomekit/tools/measure.mjs`. A builder must give every detail level the same outline
+(same random draws; Low drops faces and small details, never a piece you can bump into) — the tests check it.
+
+## How it plugs into world generation (next)
+
+1. **World Forge / Star Forge** already classify every cell (`worldgen/js/biomes.js classify`): `fromAlias('worldgen',
+   key)` turns a cell into our biome, or `pickBiome({ temperature, moisture, elevation, magic, aura, coast, volcanic })`
+   reads the same fields directly (a finer pick: 46 biomes instead of 22).
+2. **World Build** stages 3 → 6 (regions, places, roads, detail) give `biomeAt` (its region themes:
+   `fromAlias('worldbuildThemes', theme)`) and the roads and towns, whose footprints become `avoid(x, z)`.
+3. Stream it: call `planRegion` per map tile (`bounds` = the tile, a seed per tile) — same seed, same tile, so a server
+   and every client agree; `colliders` go to the server's physics, `buildBiome(…, { ground: false })` to the client over
+   the game's own terrain (`groundAt` = the terrain's height function, `groundBlend` for its colours).
+4. Oathwild: its scatter decor ids map to our kinds (`aliases.oathwildDecor`) — swapping its flat-colour rocks
+   (`kit-props.js`, grandfathered under rule 77) for these is a drop-in once the owner says so.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `data/biomes.json` | the catalogue (46 biomes) and the aliases; `tools/format-biomes.mjs` keeps one field per line |
+| `data/props.json` | every prop kind; `looks` measured by `tools/measure.mjs` |
+| `data/trunks.json` | every Tree Kit species' drawn trunk radius as a share of its height (measured) |
+| `js/kit.js` | the door |
+| `js/plan.js` | pure planning: biomes, sitting things on the ground, colliders, pickBiome, planRegion, groundBlend |
+| `js/build.js` | three.js: materials, instanced props, the blended ground, buildBiome |
+| `js/data.js` | loads the data (fetch in a browser, the file system in node) |
+| `js/props/*.js` | the models: `hd.js` (highdef-3d's kit), `rocks.js`, `plants.js`, `remains.js`, `util.js`, `index.js` (one call for every kind + the collider measure) |
+| `js/page.js`, `index.html`, `css/biomekit.css` | the review page (`?mode=biome\|gallery\|region`, `&biome=…`, `&group=…`, `&focus=<kind>`, `&lod=0\|1\|2`, `&cam=ground\|above`, `&cover=bare\|moss\|snow`, `&fantasy=0\|1`) |
+| `tests/plan.test.mjs`, `tests/props.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
+| `tests/shots.mjs` | screenshots desktop + phone → `shots/` (not committed); `--jobs "name~query;…"` for any view |
+
+## Parked / not done
+
+- **Fallen trees and logs have no collider yet**: the Tree Kit picks the direction a fallen trunk lies in inside its
+  builder, so the planner only keeps rocks off it (a keep-out circle). Suggestion for the Tree Kit: return that direction
+  (or the trunk's two ends) from its plan so a chain of circles can follow it.
+- **Our own tree mixes are lent to the Tree Kit's planner** (`plan.js treesFor`: a row added to its biome table and
+  removed right after the one call). Cleaner: the Tree Kit's `planBiome` could accept a mix object (a Tree Kit change).
+- **Floating sky islands** (the sky meadow is on the ground for now), **water** (lakes, rivers, tide pools as real water)
+  and **weather per biome** (rain, ash fall, snow fall) — the next round.
+- **A dense grass field**: grass is tufts (up to ~700 a hectare); a meadow would look fuller with highdef-3d's grass field
+  under the tufts.
+- **Fantasy leaf colours** (blighted purple leaves, frost-blue needles): the Tree Kit's `makeForest(species)` override
+  could do it; not wired.
+- **Big-world streaming**: blocks per tile (like `makeForest`'s `cell`) and draw distances — with the world generator round.

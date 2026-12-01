@@ -277,19 +277,14 @@ export function describeHouse(h, S, ctx = {}) {
     const sx = lanterns === 2 ? (i ? 1 : -1) : (h.seed % 2 ? 1 : -1);
     wallLantern(doorLX + sx * DS.lantern.side, floorY + DS.lantern.y, doorZ, add, DS.lantern);
   }
-  // hanging shop sign beside the door, on an iron arm
-  if (L.trade) {
-    const sgn = S.trades[L.trade].sign, items = S.signCells.items, [sc0, sc1] = S.signCells.grid;
-    const sx = (h.door.cell + 1 < wc ? 1 : -1), x = doorLX + sx * 1.15, sz = DS.sign, y = floorY + sz.y, z = -D / 2;
-    add({ s: 'box', m: 'iron', t: '#ffffff', w: 0.06, h: 0.06, d: sz.arm, p: [r3(x), r3(y), r3(z - sz.arm / 2)] }, 'sign arm');
-    add({ s: 'box', m: 'iron', t: '#ffffff', w: 0.05, h: 0.5, d: 0.05, p: [r3(x), r3(y - 0.22), r3(z - 0.06)], r: [-0.75, 0, 0] }, 'sign arm');
-    const sy = y - 0.06 - sz.h / 2, szz = z - 0.2 - sz.w / 2;
-    add({ s: 'box', m: 'planks', t: '#d0b496', w: 0.07, h: r3(sz.h + 0.08), d: r3(sz.w + 0.08), p: [r3(x), r3(sy), r3(szz)] }, 'sign board');
-    const cell = items.indexOf(sgn);
-    if (cell < 0) throw new Error(`housekit: the sign "${sgn}" is not painted on the atlas (styles.json signCells)`);
-    for (const sx2 of [-1, 1]) add({ s: 'quad', m: 'sign', t: '#ffffff', w: sz.w, h: sz.h, fit: [cell % sc0, Math.floor(cell / sc0), sc0, sc1], p: [r3(x + sx2 * 0.045), r3(sy), r3(szz)], r: [0, r3(sx2 * Math.PI / 2), 0] }, 'sign');
-    for (const o of [-1, 1]) add({ s: 'box', m: 'iron', t: '#ffffff', w: 0.03, h: 0.08, d: 0.03, p: [r3(x), r3(y - 0.06), r3(szz + o * (sz.w / 2 - 0.08))] }, 'sign ring');
-  }
+  // hanging shop sign beside the door, on a wrought-iron bracket that reaches well out over the street (round 4)
+  // (a one-storey house's eaves come down low: with a front yard (h.front) its sign hangs from a post in front of it,
+  // without one from a bracket under the eaves with a smaller board, still clear of heads)
+  if (L.trade) shopSign(h, L, S, add, storeys > 1 ? { doorLX, W, wc, z: frontZ(1), y: floorY + DS.sign.yUpper }
+    : signPost(h, S) ? { doorLX, W, wc, z: -D / 2, y: floorY + DS.sign.postH, post: streetY }
+    : { doorLX, W, wc, z: -D / 2, y: floorY + DS.sign.y, fit: floorY + 2.02 });
+  // a shop front (market streets and squares): open counters with the trade's goods and striped awnings
+  if (h.shopFront && h.shop && !land) shopFrontParts(h, L, S, add, { W, D, C, wc, openFront, floorY, groundY: Math.min(streetY - 0.05, h.baseY ?? floorY - 0.3), signX: null });
   // a banner beside a shop door (the old shop look, kept)
   if (h.shop && !land && storeys > 1) {
     const bi = h.door.cell + (h.door.cell + 1 < wc ? 1 : -1);
@@ -716,6 +711,96 @@ function wallLantern(x, y, z, add, c) {
   add({ s: 'cone', m: 'iron', t: '#ffffff', rb: 0.14, h: 0.14, n: 4, p: [r3(x), r3(y + 0.32), r3(z - o)], r: [0, Math.PI / 4, 0] }, 'lantern');
 }
 
+/** Where a shop sign hangs along the front: beside the door (toward the house's middle when the door is at an end). */
+/** Does this house hang its shop sign from a post? (one storey, a trade, and a front yard deep enough: h.front) */
+export function signPost(h, S) { return h.storeys === 1 && (h.front ?? 0) >= S.decoSizes.sign.post + 0.5; }
+export function signX(h, sz, doorLX, W, wc) { const dir = h.door.cell + 1 < wc ? 1 : -1; return r3(Math.max(-W / 2 + 0.35, Math.min(W / 2 - 0.35, doorLX + dir * sz.side))); }
+const SIGN_BOARDS = ['square', 'round', 'shield', 'arch'];
+/**
+ * A hanging shop sign (owner 2026-11-30: "signs are present but they don't reach out from the house very far"): a
+ * wall plate, an iron arm reaching `arm` m out over the street, a diagonal brace and a scroll under it, a knob on its
+ * end, and the board hanging on two chains from a bar — its shape and paint from the trade (styles.json trades), the
+ * emblem painted on both faces so it reads from up and down the street. z = the wall's face, y = the arm's height.
+ */
+function shopSign(h, L, S, add, { doorLX, W, wc, z, y, post = null, fit = null }) {
+  const T = S.trades[L.trade], sz = S.decoSizes.sign, items = S.signCells.items, [sc0, sc1] = S.signCells.grid;
+  const cell = items.indexOf(T.sign);
+  if (cell < 0) throw new Error(`housekit: the sign "${T.sign}" is not painted on the atlas (styles.json signCells)`);
+  const board = T.board || 'square';
+  if (!SIGN_BOARDS.includes(board)) throw new Error(`housekit: trade "${L.trade}" has an unknown sign board "${board}" (${SIGN_BOARDS.join(' / ')})`);
+  const x = signX(h, sz, doorLX, W, wc), A = sz.arm, iron = '#ffffff';
+  if (post != null) {
+    // a sign post: a stout timber post `post` m out from the wall with a cap; the arm leaves it toward the street
+    const pz = z - sz.post, pw = sz.postW, ph = y + 0.25 - post;
+    add({ s: 'box', m: 'timber', t: '#d8c0a4', w: pw, h: r3(ph), d: pw, p: [x, r3(post + ph / 2), r3(pz)] }, 'sign post');
+    add({ s: 'cone', m: 'shingles', t: '#ffffff', rb: r3(pw * 0.95), h: 0.22, n: 4, p: [x, r3(post + ph + 0.11), r3(pz)], r: [0, Math.PI / 4, 0] }, 'sign post');
+    z = pz - pw / 2;
+  } else add({ s: 'box', m: 'iron', t: '#d8d8d8', w: 0.12, h: r3(sz.brace + 0.14), d: 0.04, p: [x, r3(y - sz.brace / 2 + 0.05), r3(z - 0.02)] }, 'sign bracket');
+  add({ s: 'box', m: 'iron', t: iron, w: 0.06, h: 0.07, d: r3(A), p: [x, r3(y), r3(z - A / 2)] }, 'sign arm');
+  add(beam([x, y - sz.brace, z - 0.04], [x, y - 0.03, z - A * 0.6], 0.05, 0.05, 'iron', iron), 'sign brace');
+  // the scroll: most of a circle between the arm and the brace
+  const cz = z - A * 0.28, cy = y - sz.curl - 0.04, at = th => [x, cy + sz.curl * Math.sin(th), cz + sz.curl * Math.cos(th)];
+  for (let i = 0; i < 6; i++) add(beam(at(Math.PI / 2 + i * Math.PI * 5 / 18), at(Math.PI / 2 + (i + 1) * Math.PI * 5 / 18), 0.035, 0.035, 'iron', iron), 'sign scroll');
+  add({ s: 'blob', m: 'iron', t: '#e8c070', rad: 0.055, p: [x, r3(y), r3(z - A - 0.03)] }, 'sign arm');
+  // the board on its bar and chains
+  const sc = fit == null ? 1 : Math.min(1, (y - 0.235 - fit) / (sz.h + 0.08)), bw = r3(sz.w * sc), bh = r3(sz.h * sc), th = sz.thick, bz = z - sz.inset - bw / 2, yr = y - 0.165, by = yr - 0.03 - bh / 2 - 0.04;
+  for (const o of [-1, 1]) add({ s: 'box', m: 'iron', t: '#d0d0d0', w: 0.03, h: 0.1, d: 0.03, p: [x, r3(y - 0.085), r3(bz + o * (bw / 2 - 0.08))] }, 'sign chain');
+  add({ s: 'box', m: 'timber', t: '#c8a888', w: 0.06, h: 0.06, d: r3(bw + 0.12), p: [x, r3(yr), r3(bz)] }, 'sign bar');
+  const paint = T.paint || '#d0b496', Hh = (bh + 0.08) / 2, Ww = (bw + 0.08) / 2, stand = [0, 0, Math.PI / 2];   // (a prism stood up: its outline is [up, along])
+  let k = 0.86, dy = 0;
+  if (board === 'square') add({ s: 'box', m: 'paint', t: paint, w: th, h: r3(bh + 0.08), d: r3(bw + 0.08), p: [x, r3(by), r3(bz)] }, 'sign board');
+  else if (board === 'round') { add({ s: 'cyl', m: 'paint', t: paint, rt: r3(Hh), rb: r3(Hh), h: th, n: 16, p: [x, r3(by), r3(bz)], r: stand }, 'sign board'); k = 0.7; }
+  else if (board === 'shield') { add({ s: 'prism', m: 'paint', t: paint, pts: [[Hh, -Ww], [Hh, Ww], [-Hh * 0.3, Ww], [-Hh, 0], [-Hh * 0.3, -Ww]].map(([a, b]) => [r3(a), r3(b)]), h: th, p: [x, r3(by), r3(bz)], r: stand }, 'sign board'); k = 0.72; dy = 0.07; }
+  else {
+    const pts = [[-Hh, -Ww], [-Hh, Ww]];
+    for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI; pts.push([Hh - Ww + Ww * Math.sin(a), Ww * Math.cos(a)]); }
+    add({ s: 'prism', m: 'paint', t: paint, pts: pts.map(([a, b]) => [r3(a), r3(b)]), h: th, p: [x, r3(by), r3(bz)], r: stand }, 'sign board'); k = 0.8; dy = -0.05;
+  }
+  for (const sx of [-1, 1]) add({ s: 'quad', m: 'sign', t: '#ffffff', w: r3(bw * k), h: r3(bh * k), fit: [cell % sc0, Math.floor(cell / sc0), sc0, sc1], p: [r3(x + sx * (th / 2 + 0.008)), r3(by + dy), r3(bz)], r: [0, r3(sx * Math.PI / 2), 0] }, 'sign');
+}
+
+/** What lies on a counter or a stall (styles.json market.goods): n things of one kind spread from x0 to x1 on top at y. */
+export function goodsParts(G, n, r, { x0, x1, y, z, depth = 0.3 }) {
+  const out = [], sz = G.size;
+  for (let k = 0; k < n; k++) {
+    const x = x0 + (x1 - x0) * (k + 0.5) / n, zz = z + (r() - 0.5) * depth * 0.4, t = G.t[Math.floor(r() * G.t.length)];
+    if (G.s === 'blob') out.push({ s: 'blob', m: G.m, t, rad: sz[0], ...(G.sc ? { sc: G.sc } : {}), p: [r3(x), r3(y + sz[0] * 0.8 * (G.sc?.[1] ?? 1)), r3(zz)], tag: 'goods' });
+    else if (G.s === 'cyl') out.push({ s: 'cyl', m: G.m, t, rt: sz[0], rb: r3(sz[0] * 0.9), h: sz[1], n: 8, p: [r3(x), r3(y + sz[1] / 2), r3(zz)], tag: 'goods' });
+    else if (G.s === 'box') out.push({ s: 'box', m: G.m, t, w: sz[0], h: sz[1], d: sz[2], p: [r3(x), r3(y + sz[1] / 2), r3(zz)], r: [0, r3((r() - 0.5) * 0.4), 0], tag: 'goods' });
+    else throw new Error(`housekit: goods shape "${G.s}" (blob / cyl / box)`);
+  }
+  return out;
+}
+
+/**
+ * A shop front (house record `shopFront`, market streets and squares): every ground-floor front cell but the door (and
+ * an open bay) gets an open counter under its window with the trade's goods on it (within a step of the wall, so it
+ * stays inside the house's own footprint rule) and a striped cloth awning on iron brackets above head height.
+ */
+function shopFrontParts(h, L, S, add, { W, D, C, wc, openFront, floorY, groundY, signX: sgx }) {
+  const F = S.shopFront, K = F.counter, A = F.awning, T = S.trades[L.trade];
+  const G = S.market.goods[T.goods];
+  if (!G) throw new Error(`housekit: trade "${L.trade}" names goods "${T.goods}" that market.goods does not have`);
+  const r = rngFor(h.seed, 'shopfront'), cols = A.colours[Math.floor(r() * A.colours.length)];
+  const a = Math.atan2(A.drop, A.out), sl = Math.hypot(A.out, A.drop);
+  for (let i = openFront; i < wc; i++) {
+    if (i === h.door.cell) continue;
+    const xc = -W / 2 + C * (i + 0.5), cw = C - 2 * K.inset, top = floorY + K.h, zc = -D / 2 - K.gap - K.d / 2;
+    add({ s: 'box', m: K.look, t: K.tint, w: r3(cw), h: r3(top - groundY), d: K.d, p: [r3(xc), r3((top + groundY) / 2), r3(zc)] }, 'shop counter');
+    add({ s: 'box', m: K.top[0], t: K.top[1], w: r3(cw + 0.06), h: 0.06, d: r3(K.d + 0.04), p: [r3(xc), r3(top + 0.03), r3(zc)] }, 'shop counter top');
+    for (const p of goodsParts(G, G.n, r, { x0: xc - cw / 2 + 0.12, x1: xc + cw / 2 - 0.12, y: top + 0.06, z: zc, depth: K.d })) add(p, 'shop goods');
+    // the awning (a one-storey shop's sign hangs where this cell's awning would be: that cell has none)
+    if (sgx != null && Math.abs(sgx - xc) < C / 2) continue;
+    const aw = C - 2 * A.inset, n = Math.max(2, Math.round(aw / A.stripe)), sw = aw / n, y0 = floorY + A.y;
+    for (let j = 0; j < n; j++) {
+      const x = xc - aw / 2 + sw * (j + 0.5), t = cols[j % 2];
+      add({ s: 'box', m: 'cloth', t, w: r3(sw), h: r3(A.thick + (j % 2) * 0.012), d: r3(sl), p: [r3(x), r3(y0 - A.drop / 2), r3(-D / 2 - A.out / 2)], r: [r3(-a), 0, 0] }, 'shop awning cloth');
+      add({ s: 'box', m: 'cloth', t, w: r3(sw), h: A.valance, d: r3(0.03 + (j % 2) * 0.012), p: [r3(x), r3(y0 - A.drop - A.valance / 2 + 0.02), r3(-D / 2 - A.out + 0.02)] }, 'shop awning cloth');
+    }
+    for (const o of [-1, 1]) add(beam([xc + o * (aw / 2 - 0.1), y0 - 0.45, -D / 2 - 0.02], [xc + o * (aw / 2 - 0.1), y0 - A.drop - 0.03, -D / 2 - A.out + 0.12], 0.04, 0.04, 'iron', '#ffffff'), 'awning bracket');
+  }
+}
+
 /** Firewood stacked against the back wall under a small lean-to. */
 function woodpile(x, floorY, z, add, seed) {
   const r = rngFor(seed, 'woodpile'), logs = [];
@@ -739,6 +824,20 @@ export function describeFence(f, S, ctx) {
     } else if (f.kind === 'hedge') {
       parts.push({ s: 'box', m: 'ivy', t: F.hedge.tint, w: F.hedge.w, h: F.hedge.h, d: r3(seg + 0.1), p: [r3(mx), r3(y + F.hedge.h / 2), r3(mz)], r: [0, r3(yaw), 0], tag: 'hedge' });
       parts.push({ s: 'blob', m: 'ivy', t: F.hedge.tint, rad: r3(F.hedge.w * 0.62), p: [r3(mx), r3(y + F.hedge.h), r3(mz)], tag: 'hedge' });
+    } else if (f.kind === 'picket') {
+      // a painted picket fence: a post at each bay end (one per joint), two rails behind, pointed palings
+      const P = F.picket, sx = Math.sin(yaw), sz = Math.cos(yaw), nx = sz, nz = -sx, np = Math.max(2, Math.round(seg / P.every));
+      for (const t of i === 0 ? [-0.5, 0.5] : [0.5]) {
+        parts.push({ s: 'box', m: 'paint', t: P.postTint, w: P.post, h: r3(P.h + 0.12), d: P.post, p: [r3(mx + sx * t * seg), r3(y + (P.h + 0.12) / 2), r3(mz + sz * t * seg)], r: [0, r3(yaw), 0], tag: 'picket post' });
+        parts.push({ s: 'blob', m: 'paint', t: P.postTint, rad: r3(P.post * 0.62), p: [r3(mx + sx * t * seg), r3(y + P.h + 0.16), r3(mz + sz * t * seg)], tag: 'picket post' });
+      }
+      for (const k of [0.28, 0.7]) parts.push({ s: 'box', m: 'paint', t: P.postTint, w: 0.04, h: 0.08, d: r3(seg - P.post), p: [r3(mx + nx * (P.w / 2 - 0.03)), r3(y + P.h * k), r3(mz + nz * (P.w / 2 - 0.03))], r: [0, r3(yaw), 0], tag: 'picket rail' });
+      for (let k = 0; k < np; k++) {
+        const t = -0.5 + (k + 0.5) / np, px = mx + sx * t * seg, pz = mz + sz * t * seg, ph = P.h - 0.1;
+        if (Math.abs(t * seg) > seg / 2 - P.post / 2 - P.paling / 2) continue;      // (not inside a post)
+        parts.push({ s: 'box', m: 'paint', t: P.tint, w: 0.03, h: r3(ph), d: P.paling, p: [r3(px), r3(y + ph / 2), r3(pz)], r: [0, r3(yaw), 0], tag: 'picket' });
+        parts.push({ s: 'cone', m: 'paint', t: P.tint, rb: r3(P.paling * 0.62), h: 0.12, n: 4, p: [r3(px), r3(y + ph + 0.055), r3(pz)], r: [0, r3(yaw + Math.PI / 4), 0], tag: 'picket' });
+      }
     } else {
       const W_ = F.wood, ny = Math.max(1, Math.round(seg / 1.3));
       for (let j = 0; j <= ny; j++) { const t = -0.5 + j / ny; parts.push({ s: 'box', m: 'timber', t: '#e8d4bc', w: W_.post, h: W_.h, d: W_.post, p: [r3(mx + Math.sin(yaw) * t * seg), r3(y + W_.h / 2), r3(mz + Math.cos(yaw) * t * seg)], r: [0, r3(yaw), 0], tag: 'fence' }); }
@@ -776,7 +875,7 @@ export function describeProp(p, S, ctx = {}) {
     return out;
   }
   const made = PROPS[p.kind];
-  if (made) { made(out, S, rngFor(Math.round(x * 31 + z * 17) >>> 0, p.kind)); return out.map(o => moveTo(o, x, y, z, f)); }
+  if (made) { made(out, S, rngFor(Math.round(x * 31 + z * 17) >>> 0, p.kind), p); return out.map(o => moveTo(o, x, y, z, f)); }
   const pp = p.kind === 'stall' && p.colour === 'green' ? S.props['stall-green'] : S.props[p.kind];
   if (!pp) return null;
   const cells = p.kind === 'lantern' ? S.lanternLook.town : S.kitCells[pp[0]];
@@ -786,6 +885,54 @@ export function describeProp(p, S, ctx = {}) {
 // Props the kit makes from its own shapes (local frame: x along the prop's front, y up from the ground, −z its front)
 const P_ = (o, tag) => ({ ...o, tag });
 const PROPS = {
+  /** A market stall (styles.json market.stall): four posts, a counter at the front (local -z) with goods on it, a table
+   *  behind with a crate, and a striped cloth canopy sloping to the front over the customers' heads. Its collider is
+   *  w x d (layout.js colliderOf): everything below the canopy stands inside it. */
+  marketstall(out, S, r) {
+    const T = S.market.stall, w = T.w, d = T.d, [yb, yf] = T.roof, p = T.post;
+    const cols = T.awnings[Math.floor(r() * T.awnings.length)], G = S.market.goods[pickWeighted(T.goods, r)];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const ph = sz < 0 ? yf : yb; out.push(P_({ s: 'box', m: 'timber', t: '#d8c0a4', w: p, h: r3(ph), d: p, p: [r3(sx * (w / 2 - p / 2)), r3(ph / 2), r3(sz * (d / 2 - p / 2))] }, 'stall post')); }
+    out.push(P_({ s: 'box', m: 'planks', t: '#d8bc9c', w: r3(w - 2 * p - 0.02), h: T.counter, d: 0.55, p: [0, r3(T.counter / 2), r3(-d / 2 + 0.3)] }, 'stall counter'));
+    out.push(P_({ s: 'box', m: 'paint', t: cols[0], w: r3(w - 2 * p + 0.04), h: 0.07, d: 0.62, p: [0, r3(T.counter + 0.035), r3(-d / 2 + 0.3)] }, 'stall counter'));
+    out.push(P_({ s: 'box', m: 'planks', t: '#e0c8a8', w: r3(w - 2 * p - 0.3), h: 0.75, d: 0.45, p: [0, 0.375, r3(d / 2 - 0.3)] }, 'stall table'));
+    out.push(P_({ s: 'box', m: 'planks', t: '#e8d0b0', w: 0.5, h: 0.42, d: 0.4, p: [r3(w / 2 - 0.65), 0.96, r3(d / 2 - 0.3)], r: [0, 0.2, 0] }, 'crate'));
+    out.push(...goodsParts(G, G.n, r, { x0: -w / 2 + 0.3, x1: w / 2 - 0.3, y: T.counter + 0.07, z: -d / 2 + 0.3, depth: 0.5 }));
+    // the canopy: stripes across, from the back posts' tops down past the front ones, a valance along its front edge
+    const run = d + T.over, a = Math.atan2(yb - yf, d), sl = run / Math.cos(a), n = Math.max(3, Math.round((w + 0.2) / T.stripe)), sw = (w + 0.2) / n;
+    const yFront = yb - Math.tan(a) * run, zc = d / 2 - run / 2, yc = yb - Math.tan(a) * run / 2 + 0.03;
+    for (let j = 0; j < n; j++) {
+      const x = -(w + 0.2) / 2 + sw * (j + 0.5), t = cols[j % 2];
+      out.push(P_({ s: 'box', m: 'cloth', t, w: r3(sw), h: r3(0.05 + (j % 2) * 0.012), d: r3(sl), p: [r3(x), r3(yc), r3(zc)], r: [r3(-a), 0, 0] }, 'stall canopy'));
+      out.push(P_({ s: 'box', m: 'cloth', t, w: r3(sw), h: T.valance, d: r3(0.03 + (j % 2) * 0.012), p: [r3(x), r3(yFront - T.valance / 2 + 0.04), r3(-d / 2 - T.over + 0.02)] }, 'stall canopy'));
+    }
+  },
+  /** A market cross: stepped round base, a stone shaft, a capital and a cross head with a gilt knob. */
+  marketcross(out, S) {
+    const X = S.market.cross;
+    X.steps.forEach((rr, i) => out.push(P_({ s: 'cyl', m: 'stone', t: ['#cfc7ba', '#d8d0c4', '#e0d8cc'][i % 3], rt: rr, rb: rr, h: X.step, n: 8, p: [0, r3(X.step * (i + 0.5)), 0] }, 'market cross')));
+    const y0 = X.step * X.steps.length, w = X.w;
+    out.push(P_({ s: 'box', m: 'stone', t: '#c8c0b2', w: r3(w * 1.6), h: 0.3, d: r3(w * 1.6), p: [0, r3(y0 + 0.15), 0] }, 'market cross'));
+    out.push(P_({ s: 'box', m: 'stone', t: '#e0d8ca', w, h: X.shaft, d: w, p: [0, r3(y0 + 0.3 + X.shaft / 2), 0] }, 'market cross'));
+    const yt = y0 + 0.3 + X.shaft;
+    out.push(P_({ s: 'box', m: 'stone', t: '#c8c0b2', w: r3(w * 1.5), h: 0.2, d: r3(w * 1.5), p: [0, r3(yt + 0.1), 0] }, 'market cross'));
+    out.push(P_({ s: 'box', m: 'stone', t: '#e8e0d2', w: r3(w * 0.7), h: 0.9, d: r3(w * 0.7), p: [0, r3(yt + 0.65), 0] }, 'market cross'));
+    out.push(P_({ s: 'box', m: 'stone', t: '#e8e0d2', w: 0.8, h: r3(w * 0.66), d: r3(w * 0.66), p: [0, r3(yt + 0.75), 0] }, 'market cross'));
+    out.push(P_({ s: 'blob', m: 'iron', t: '#e8c070', rad: 0.12, p: [0, r3(yt + 1.18), 0] }, 'market cross'));
+  },
+  /** A front-yard gate in a fence gap (local x along the fence, -z toward the lane): two capped posts and a picket
+   *  leaf standing open into the yard, so the path to the door is clear. p.w = the gap (streetPlan.gate). */
+  yardgate(out, S, r, p = {}) {
+    const P = S.fences.picket, w = p.w ?? S.streetPlan.gate, hx = w / 2 + P.post / 2;
+    for (const sx of [-1, 1]) {
+      out.push(P_({ s: 'box', m: 'paint', t: P.postTint, w: r3(P.post + 0.03), h: r3(P.h + 0.25), d: r3(P.post + 0.03), p: [r3(sx * hx), r3((P.h + 0.25) / 2), 0] }, 'gate post'));
+      out.push(P_({ s: 'blob', m: 'paint', t: P.postTint, rad: r3(P.post * 0.7), p: [r3(sx * hx), r3(P.h + 0.3), 0] }, 'gate post'));
+    }
+    // the leaf: hinged on the +x post, swung right back into the yard (+z), clear of the path
+    const L = w - 0.06, th = 1.4, dx = Math.cos(th), dz = Math.sin(th), h0 = [w / 2 - 0.02, 0, 0.1], yaw = Math.atan2(dx, dz);
+    for (const y of [0.25, 0.62]) out.push(beam([h0[0], y, h0[2]], [h0[0] + dx * L, y, h0[2] + dz * L], 0.04, 0.07, 'paint', P.postTint, 'gate'));
+    const np = Math.max(3, Math.round(L / P.every));
+    for (let k = 0; k < np; k++) { const t = (k + 0.5) / np; out.push(P_({ s: 'box', m: 'paint', t: P.tint, w: 0.03, h: r3(P.h - 0.2), d: P.paling, p: [r3(h0[0] + dx * L * t), r3((P.h - 0.2) / 2 + 0.06), r3(h0[2] + dz * L * t + 0.035)], r: [0, r3(yaw), 0] }, 'gate')); }
+  },
   /** A field gate standing open: two stout posts 3 m apart and a five-bar gate swung back against the fence (local x
    *  runs along the fence, the opening is centred on the prop). */
   farmgate(out) {

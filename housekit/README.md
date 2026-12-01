@@ -4,10 +4,17 @@
 (2026-11-28) made it a kit any game can use: one entry point (`js/housekit.js`), a JSON description + a seed → a
 village, its collision boxes and its numbers. Round 3 (2026-11-29): the landmarks are the game's real town buildings
 (inn, smithy, tower, chapel, stable, water mill…), one-storey cottages / workshops / long houses, farms (fence, open
-gate, track to the road, hay store), six cultures — one per Oathwild town.
+gate, track to the road, hay store), six cultures — one per Oathwild town. **Round 4 (2026-11-30):** front yards (fence,
+gate, path, garden) before every home, alleys a cart wide, detached houses at the ends, signs on brackets that reach
+1.15 m out in each trade's shape and paint, shop fronts (counters with goods, striped awnings), market streets and
+market squares (paving, kerb, market cross / well / fountain, stall rows, shops facing in) — see "Round 4".
+**Walls (2026-11-30):** town walls that hug the town instead of a circle, towers at the corners, a gatehouse on every
+road, a wall walk with steps up, keeps in their own walled bailey; timber palisade, stone town wall, castle, ruin — see
+"Walls, keeps and castles" and the page's **Walls & castles** tab.
 **Play:** http://192.168.1.34:8401/housekit/ (dev) · stable: http://192.168.1.34:8400/housekit/ once published.
-**Next:** owner review of round 3 in the game (Larkford's landmarks, the farms) and on the page (Building chips, Village
-tab's farm); Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane).
+**Next:** owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and of the new signs in Oathwild;
+then decide whether Oathwild's own planner should take the kit's front yards / market squares (it keeps its own today);
+Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, flagstones).
 **Parked:** see "Parked / not done" at the bottom.
 
 ## The rule: changes land in the kit (owner 2026-11-29)
@@ -47,7 +54,8 @@ browser draws (lessons rule 22). `insideBox(box, x, z)` is a quick point test.
 | Field | What |
 |---|---|
 | `seed`, `culture`, `quality` | the whole description; a house or street can override `culture` / `seed` |
-| `streets[]` | `from`, `to`, `width` (5), `sides` ('both' / 'left' / 'right'), `yards` / `props` / `lamps` (false to leave out) |
+| `streets[]` | `from`, `to`, `width` (5.5; a market street 8), `sides` ('both' / 'left' / 'right'), `yards` / `props` / `lamps` (false to leave out), `market` (shops with shop fronts, stalls down the middle), `core` (share that is terraced) — homes get front yards (round 4) |
+| `markets[]` (or `squares[]`) | `at`, `size` [w, d], `yaw`, `surface` (flagstone / cobbles), `centre` (cross / well / fountain), `shops` (edges), `stalls`, `culture`, `seed` — a market square (round 4) |
 | `houses[]` | `at`, `facing` (door looks along −sin, −cos), `cells` [wide, deep] in 3 m cells, `storeys`, `style`, `roof` (0-3) or `roofKind`, `plaster` (0-3), `seed`, `shop`, `trade`, `jetty`, `chimney`, `door` (cell), `kind` (a landmark: inn / tower / smithy / chapel / mill / stable / shed / haystore), `type` (one storey: cottage / workshop / longhouse), `wheelSide` (a mill: left / right), `yard` (metres of back yard) |
 | `farms[]` | `at`, `size` [wide, deep], `yaw`, `fence` (wood / hedge / stone), `store` (a house spec for the barn, default `{ kind: 'haystore' }`; false = none) — see "Town buildings and farms" |
 | `props[]` | `kind` (any of `hk.names().props`), `at`, `facing` |
@@ -62,6 +70,186 @@ Your own styles or a second atlas: `createHouseKit({ styles, atlas })` with your
 Owner, 2026-11-26: *"Can the modular building system be created and synced to an experiment page so that we can review
 and extend it there? It's a good start but could use more decorations and textures."* Textures: *"Codex painted in a
 world of warcraft type of style. Big wood regions, borders, panels."*
+
+## Walls, keeps and castles (2026-11-30)
+
+Owner, 2026-11-30: *"Also missing: Keeps and castles and walls. We built this for Thousandvale (walls around villages)
+which was OK except they were always a boring circle. I would rather have a dwarf-fortress type of generator."* (His two
+pictures: an irregular curtain wall hugging the town with many round towers, inner walled compounds, gate towers with
+long roads out; a walled town in its fields.) Thousandvale's walls were a ring of stakes at one radius
+(`prototypes/thousandvale/js/client/camp.js`, `site-view.js`); nothing of the circle is kept.
+
+`js/castle.js` (pure, no three.js) + `data/castle.json` → parts on the kit's atlas (ONE material, like every house),
+colliders, gates, the wall walk, towers, stairs and footprints. How it is laid out:
+
+- **The line** hugs what it encloses: every house (with its back yard) grown by `outline.slack` (7.5 m); one corner per
+  6 m round the middle at the farthest point that way, pushed out at random (`jitter`), slid up to 8 m outward onto
+  higher ground when there is a `groundAt` (`highGround`, `highPull`), smoothed, straight runs merged (`simplify`; two
+  towers never closer than half the style's tower spacing), then pushed out again until nothing is outside.
+- **Gates:** every road that crosses the line gets a gatehouse square to the road (a street that stops short inside is
+  carried on out); it slides out along its road until nothing is under it. Stone: two flank towers (a touch taller), an
+  arched passage block with battlements, open leaves, a raised portcullis, a banner. Timber: two timber towers, a
+  fighting deck over the gap, plank leaves. The opening is walkable; the jambs and towers are solid.
+- **Towers** at every corner and every `tower.spacing` (20-40 m): stone round (batter at the foot, corbel ring,
+  battlements or a cone roof, arrow slits facing out) or square (pyramid roof); timber towers with a plank base, an
+  overhanging platform with a rail, a roof on corner posts.
+- **The wall** between two towers is one piece per stretch that **steps with the slope** (`wall.stepLen` pieces, tops
+  rounded up to `stepQ`, feet `down` into the ground): body, base course, a parapet flush with the outer face, merlons
+  (never astride a step), a walk on top (`walkTop`). Palisades: pointed stakes each on its own ground, two rails, a plank
+  walkway on posts behind. **Steps up** inside beside every gate and on every `stairs.every`-th stretch.
+- **Keep and bailey:** the keep takes the highest spot whose bailey stays `place.clear` m from every house and road (or
+  `keep.at`); the bailey is an irregular 5-7 sided curtain in the keep's style (a town wall's keep is a **castle**) with
+  its own gate toward the nearest road and a track to it. The keep: square (plinth, pilasters, string courses, corbelled
+  parapet, merlons, bartizans with cone roofs on a castle, glazed top storey, a raised door up an outside stair) or round
+  (a forebuilding with the way in); roof flat with a stair turret / pyramid / gabled (round: a cone on a drum). In the
+  yard, backs to the curtain and doors to the yard: kit houses from `castle.json buildings` (great hall, chapel,
+  barracks, stable; a palisade's lodge, stable, store) and a well — whatever fits clear of the keep, the towers, the
+  stairs and the way from the gate to the keep.
+- **Styles:** `palisade` (timber village), `town` (stone town wall; its keep is a castle), `castle` (heavy stone: higher,
+  thicker, bigger towers), `ruin` (the castle with breaches and rubble — no collider in a breach, so you can climb
+  through — broken jagged tops, lost merlons and roofs, ivy, missing gate leaves).
+
+```js
+// with the kit's streets: one call; the wall goes round the streets' houses and yards, a gate where each street leaves
+const town = hk.build({ seed: 7, culture: 'stone-town', streets: [...],
+  walls: [{ style: 'town', keep: {}, roads: [{ pts: [[-120, 0], [120, 0]], width: 4.4, draw: true }] }] }, { groundAt });
+town.walls[0];   // { gates, walkTop, towers, stairs, footprint, keep, rings, stats } (town.boxes has every collider)
+// a lone castle on a hill, or a wall round your own town (your houses' boxes / points / a polygon)
+hk.castle({ style: 'castle', seed: 3, keep: { at: [x, z] }, roads }, { groundAt });
+hk.castle({ wall: true, style: 'palisade', seed: 3, enclose: { boxes: myHouseBoxes }, roads }, { groundAt });
+// no three.js (a server): the same parts and colliders
+import { describeCastle, CASTLE } from '.../housekit/js/castle.js';
+const c = describeCastle({ style, seed, enclose, roads, keep }, CASTLE, styles, { groundAt });
+```
+
+| Field (spec) | What |
+|---|---|
+| `style` | `palisade` / `town` / `castle` / `ruin` (`castleStyles()` lists them with labels) |
+| `seed` | same seed + same input = the same walls |
+| `enclose` | `{ boxes: [kit colliders], points: [[x, z]] }` — what the wall goes round (`polygon: [[x, z]…]` also works); `build({ walls })` passes every house with its back yard |
+| `roads` | `[{ pts: [[x, z]…], width, draw }]` — every crossing gets a gatehouse; `draw: true` lays a track from the gate out along it; `build()` adds its streets |
+| `keep` | `false` / `{}` / `{ at, shape: 'square' or 'round', roof: 'flat' / 'pyramid' / 'gable', buildings: ['hall', …], toward, approach: false, scale }` |
+| `wall` | `false` = only the keep and its bailey (`castles: [...]` in `build()`, the default of `hk.castle`) |
+| `outline` | override any `castle.json outline` number for this wall |
+
+| Result | What |
+|---|---|
+| `parts` / `houses` | world-frame parts / the bailey's kit houses (`build()` draws both as part of the place, one material) |
+| `boxes` | colliders `{ kind, at, w, d, yaw, y0, y1 }`: `wall` per stepped piece, `tower` (round ones also carry `r` for a game with circle colliders), `gate` jambs, `gate leaf`, `post`, `keep`, `forebuilding`, `bailey <building>`, `well`. Gate openings, stairs and breaches are walkable |
+| `gates` | `[{ at, facing, ring, width, centre, opening }]` — `at` is 2.5 m outside, `facing` the way out (x += sin, z += cos), `opening` the passage box |
+| `walkTop` | the wall walk: one `[[x, y, z]…]` line per stretch between towers (y steps with the wall) |
+| `stairs` | `[{ pts: [foot, top], width }]` up to the walk and to the keep's door — a game makes them a ramp |
+| `towers` | `[{ at, r, round, y0, y1, ring: 'town' or 'bailey', roofed, broken }]` |
+| `footprint` | `{ line, outer, inner }` — the wall's centre line and its outside / inside edges; a town planner keeps houses in `inner` |
+| `keep` | `{ at, facing, shape, roof, top, radius, door: { at, y, facing, raised }, bailey: [[x, z]…], centre, buildings, approach }` |
+
+Every number in `castle.json` has a reader (`tests/castle.test.mjs` moves each one; pick weights are taken out).
+Tests (`node --test housekit/tests/castle.test.mjs`, 10 tests, about 40 s): the wall is a closed loop round every house —
+a flood fill from the main street can't get out with the gates shut and can with them open; no wall, tower, gate or step
+in a house; every road gets a gate and its opening is walked straight through (both jambs solid); towers on the wall
+line, the walk on a wall; every collider stands on a drawn piece and every solid piece has a collider; wall feet in the
+ground and tops above it every 0.5 m along each stretch; the keep in its bailey, its buildings not overlapping anything;
+`build({ streets, walls })` encloses a real kit street with a gate at each end; same seed = same castle; ruins have
+breaches. Pictures: `node housekit/tests/walls-shots.mjs --close` (GPU Chromium; desktop + phone, plan view, close-ups
+of a gate, the bailey gate, the keep and a tower) → `shots/walls-*.png`.
+
+Cost (walls only, a 100 × 70 m town with two roads through it, Medium; the same one draw call as the houses): stone town
+wall 11k triangles (400 m, 22 towers, 110 colliders), castle 12.7k, ruin 11.8k, palisade 42k (every stake is its own
+log); keep + bailey + its buildings add 13-15k (palisade 25k). Built in 10-70 ms.
+
+## Round 4 (2026-11-30): front yards, signs that reach out, market squares
+
+Owner, 2026-11-30: *"Our house kit and town planner makes cramped alleyways with no front yards, houses right up next to
+the road, signs are present but they don't reach out from the house very far. And there is not a good indicator between
+houses and marketplaces. I fixed some of this in Oathwild but it must not have made it into the main house kit. Please
+update the house kit."*
+
+Oathwild's roomier-towns rules (commit 2846a7c9: wider lanes, a front strip, a yard kept for every house beyond the core,
+detached edges) lived only in the game's planner. They are now kit data (`styles.json streetPlan` + each culture), pushed
+further, so every game that lays a street with the kit gets them.
+
+**Streets (`planStreet`, `streetPlan`):**
+- Every home stands behind a **front yard** 2-5 m deep (`front` per culture: timber village 3-4.5, stone town 2.2-3,
+  fishing hamlet 3-5, market town 2-3, forest hold 3.5-5, vale town the default 2.6-3.6; never under `frontMin` 2 m).
+  A terrace shares one front line. On the lane edge: a **picket fence** (new fence kind), hedge, low stone wall or rail
+  fence (`frontFence` weights per culture) with an **open garden gate** (`yardgate` prop: capped posts, the leaf swung
+  back into the yard), a **flagstone path** from the gate to the door steps, and a garden bed / planter / bench / barrel
+  against the side fences (`frontYard` weights), never on the path.
+- Lanes default to 5.5 m (`lane`). The middle `core` (40 %) of a street is terraces of 2-3 houses; between terraces the
+  alley is at least `alleyMin` 3.2 m (a cart). Beyond the core houses stand detached, 3.2-5 m apart. Every house keeps a
+  fenced back yard 4-7 m deep. Two neighbours share ONE side fence (it used to be two, 20 cm apart).
+- Lamps stand on the lane edge, never in front of a gate. Farms are planned before streets: no house is laid over a
+  field, its track or its hay store (`keepOut`).
+- **`market: true`** on a street: 8 m wide, its houses are shops (85 %) at least two storeys, with **shop fronts** right
+  behind a paved apron (0.8 m), and striped market stalls down the middle every 11 m with 2.4 m+ of lane either side.
+
+**Shop fronts (`shopFront` on a house record; `styles.json shopFront`):** every ground-floor front cell but the door gets
+an open counter under its window with the trade's goods laid out (bread, bottles, tools, boots, mugs, bows, shields —
+`market.goods`, per trade `goods`) and a striped cloth awning on iron brackets, above head height. The door keeps the
+shop's timber overhang. Counters stay within the 0.45 m street rule.
+
+**Signs that reach out (`decoSizes.sign`, `trades`):** a wrought-iron bracket — wall plate, an arm reaching **1.15 m**
+out (was 0.95 with the board 0.2-0.8 m out; now the board hangs 0.33-1.05 m out), a diagonal brace, a scroll and a gilt
+knob — and the board on a bar and two chains. Each trade has its own board shape and paint (`board`: square / round /
+shield / arch; `paint`): smith square slate-blue, alchemist round purple, baker arched wheat, inn square red, bowyer
+arched green, armourer shield red, cobbler round brown, tavern round teal; the emblem is painted on both faces. On a
+house of two storeys or more the arm comes off the upper wall (3.45 m, above an awning and a jetty beam). A one-storey
+house's eaves come down too low: with a front yard (`front` on its record, from the kit planner) the sign hangs from a
+**sign post** 1.45 m out — the post is a collider (`houseBoxes` → `'sign post'`); without one (a game planner's record,
+e.g. Oathwild) it stays on a wall bracket with the board made small enough to clear heads.
+
+**Market squares (`markets[]` / `squares[]`, `planMarket`, `styles.json market`):** a paved square (flagstones or
+cobbles: one sheet on a 1 m grid following the ground) with a **stone kerb** round it, a **market cross** (new prop:
+stepped base, shaft, cross head), a well or a fountain in the middle, **rows of market stalls** (new prop `marketstall`:
+four posts, a counter with goods, a back table with a crate, a striped canopy with a valance; colliders = what is drawn)
+on all four sides with a way in left open at the front, crates / sacks / barrels between stalls, a lamp at each corner,
+and rows of **shop houses** along the chosen edges (`shops`: back / left / right / front) behind a paved apron, their
+shop fronts to the square. Streets keep their plots off it. `build()` returns `markets: [{ id, at, size, yaw, centre,
+stalls, shops }]` so a game knows where its traders go.
+
+| New field | Where | What |
+|---|---|---|
+| `markets[]` / `squares[]` | description | `at`, `size` [w, d] (26 × 20), `yaw` (its front, local −z, meets the street), `surface` (flagstone / cobbles), `centre` (cross / well / fountain), `shops` (edges, default ['back']), `stalls` (a cap), `culture`, `seed` |
+| `streets[].market` | description | a market street (shops, shop fronts, apron, stalls down the middle) |
+| `streets[].core` | description | share of the street's length that is terraced (default `streetPlan.core`) |
+| `houses[].shopFront` | description / house record | counters with goods and striped awnings on the ground floor |
+| `houses[].front` | description / house record | metres of front yard before it (the kit planner sets it; a one-storey shop then hangs its sign from a post) |
+| `hk.market(spec)` | entry point | one market square |
+| `hk.names()` | entry point | + `fences`, `marketCentres`, `marketSurfaces`, `marketGoods` |
+| `colliderOf(kind, S)`, `boxesOverlap(a, b)`, `planMarket(m, S, opts)` | `js/layout.js` | a prop's collider (stalls / cross from their own sizes), box overlap, the square on its own |
+| `goodsParts`, `signX`, `signPost` | `js/describe.js` | goods on a counter; where a sign hangs; does it hang from a post |
+
+New knobs (all read — `tests/describe.test.mjs` moves each one): `streetPlan` (lane, front, frontMin, path, pathWidth,
+gate, frontProps, alleyMin, core, terrace, detached, backYard, sizes, marketStreet), `shopFront` (counter, awning),
+`market` (size, lift, strip, surface(s), kerb, centre(s), rows, clutter, lamps, apron, shops, stall, cross, goods),
+`fences.picket`, `decoSizes.sign` (arm, side, y, yUpper, brace, curl, w, h, thick, inset, post, postH, postW), per
+trade `board` / `paint` / `goods`, per culture `front` / `frontFence` / `frontYard` (culture `setback` is gone; alley
+lows raised to the cart rule).
+
+**Tests** (`tests/layout.test.mjs`, round 4 block): no home within its front yard of the lane edge and every door
+reachable from the lane through its gate (three walking lines through every collider), every home has a path and a gate;
+gaps between houses are 0 (terrace) or ≥ 3.2 m, every house keeps a back yard; market street shops sit on the apron line
+with counters and awnings, stalls leave 2.4 m+ of lane; market squares have paving, a kerb, a centre piece, stalls that
+overlap nothing, shops facing in, no street house on the square; a stall's and a cross's colliders hold every part below
+head height and are no bigger than what is drawn; signs on every trade × storeys × jetty × shop front × front yard reach
+≥ 1 m out, hang ≥ 2 m up, never cut an awning, and a sign post is drawn exactly where its collider is.
+
+**Page:** the **Street** tab is now the kit's own planner (it was the round-1 hand-strung street); **Village** has a
+market square off the street with shops round three sides; a new **Market** tab (a square with its shop rows, a market
+street along its front, a street of homes behind — market cross / well / fountain, flagstones / cobbles, culture, seed).
+Pictures: `shots/before-r4-*.png` and `shots/after-r4-*.png` (`tests/round4-shots.mjs`; `tests/look.mjs` = one view from
+chosen cameras).
+
+**Cost:** a 84 m street (timber village, Medium): ~70k triangles for 15 houses with their front and back yards (the
+picket palings are most of what the front yards add); the Village tab 55k → 62k triangles with a market square and its seven
+shops; the Market tab ~100k triangles (21 houses, 14 stalls on the square and 7 down the market street). Still one draw call per chunk.
+
+**Oathwild:** it uses its own planner (`js/world/town.js`) and passes each house to the kit, so its streets are
+unchanged. What it does see: every hanging shop sign is the new one (longer bracket, trade-shaped board, on the upper
+wall of a two-storey shop); one-storey shops (and the smithy) keep a wall bracket with a smaller board, so no new
+collider appears in the game. Its tests pass unchanged (`tests/world/town-kit`, `ground`, `town`, `bridges`,
+`kit-props`, `chimney`, `arena-gate`, `placements`, `bridge-walk`). Splat Town builds its streets through the kit, so
+its houses now get front yards too (not checked there — that experiment was left alone).
 
 ## Town buildings and farms (round 3, 2026-11-29)
 
@@ -252,11 +440,19 @@ neighbouring pieces. Per-house colour = texture × vertex tint; the lowest 1.6 m
   game; style, wall colour, roof kind, wide / deep / storeys, slope of the ground, seed, shop trade, jetty, chimney.
   "This house rolled" lists every decoration and each chip switches it on or off.
 - **Gallery** — every style with three seeds, plus the landmarks; step the seeds.
-- **Street** — a short street on a hill strung the way a town does it (terraces with alleys, fenced yards with clutter
-  behind, shop barrels, lamps along cobbles).
+- **Street** — a street on a hill laid out by the kit's own planner through the public entry point (round 4; it was a
+  hand-strung round-1 street): homes behind front yards, terraces with alleys a cart wide, detached ends, back yards,
+  lamps; the description is shown under it.
 - **Village** — a street built through the public entry point (`createHouseKit().build()`) from a description shown
-  under it (copyable JSON): pick a culture, step the seed; houses, yards, props, lamps, the lane and a bridge over a brook.
+  under it (copyable JSON): pick a culture, step the seed; houses, yards, props, lamps, the lane and a bridge over a brook;
+  round 4: a market square off the street with shops round three sides.
+- **Market** (round 4) — a market square with shop rows on three sides, a market street along its front and a street of
+  homes behind it; market cross / well / fountain, flagstones / cobbles, culture, seed.
 - **Bridge** — wooden or arched stone; length, width, hump, arches, rails / parapets on or off.
+- **Walls & castles** (2026-11-30) — a walled hamlet / village / town on a hill built through `build({ streets, walls })`:
+  pick the style (palisade, stone town wall, castle, ruin), size, seed; keep and bailey on / off; **Plan view** looks
+  straight down and draws the wall line, the bailey, towers, gates and every house box (like a fortress-sim map). The
+  tab's code is `js/page-walls.js`; `?mode=walls&wstyle=castle&wseed=5&wsize=town&wplan=1` opens a given one.
 - **Pieces** — every wall piece of every style and every decoration and prop, one by one, labelled (labels are drawn over
   the 3D view; no browser tooltips).
 - Quality Low / Medium / High, draw calls and triangles on screen and in the panel. Phone: 3D view on top, the panel below,
@@ -319,17 +515,19 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | Path | What |
 |---|---|
 | `js/housekit.js` | **the public entry point**: createHouseKit → build / house / street / bridge / names |
-| `js/layout.js` | pure: describeLayout, planStreet, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, insideBox, toWorld |
+| `js/layout.js` | pure: describeLayout, planStreet, **planMarket**, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, **colliderOf**, **boxesOverlap**, insideBox, toWorld |
 | `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
+| `js/castle.js` | pure: **describeCastle**, describeWalls (the `build({ walls, castles })` step), outlineRing, castleStyle(s), insidePoly, offsetPoly, boxCorners, boxesOverlap — with `data/castle.json` |
 | `js/build.js` | three.js: loadHouseKit, atlasMaterial, kitPiece, the triangle sink, houseMesh |
 | `js/kenney-palette.js` | the old repainted Kenney palette + loader, kept for Oathwild's bridge posts |
-| `js/page.js`, `index.html`, `housekit.css` | the review page |
+| `js/page.js`, `index.html`, `housekit.css` | the review page (`js/page-walls.js`: the Walls & castles tab) |
 | `data/styles.json` | every knob |
+| `data/castle.json` | walls, towers, gates, keeps, baileys: every knob per style |
 | `data/atlas.json`, `textures/atlas*.webp` | written by `tools/build-atlas.py` |
 | `data/larkford.json` | Larkford's houses as the game hands them to the kit (`tools/snap-town.mjs`) |
 | `tools/` | `textures.json` + `codex-textures.mjs` (Codex), `build-atlas.py`, `snap-town.mjs` |
 | `ref/<id>/` | Codex's paintings, prompts and logs |
-| `tests/` | `describe.test.mjs`, `same-house.test.mjs`, `layout.test.mjs` (node), `shots.mjs` (page pictures, desktop + phone), `coplanar.mjs` (no two faces in one plane) |
+| `tests/` | `describe.test.mjs`, `same-house.test.mjs`, `layout.test.mjs` (node), `shots.mjs` (page pictures, desktop + phone), `coplanar.mjs` (no two faces in one plane), `round4-shots.mjs` (round 4 pictures on the GPU: street, village, market, signs), `look.mjs` (one view from chosen cameras) |
 | `shots/` | before / after pictures of the page for each round |
 
 Tests: `node --test housekit/tests/*.test.mjs` · pictures: `flock /tmp/oathwild-browser.lock node housekit/tests/shots.mjs`
@@ -348,16 +546,27 @@ The new pieces use the existing atlas squares; these would lift them further (ad
 - **rope** — a coil seen from above and coiled rope along a band (rope coils use `cloth`).
 - **brick** — warm red brick courses with pale mortar and a few darker headers, for a brick-town culture.
 - **dirt lane** — packed earth with wheel ruts, pebbles and grass at the edges (lanes are cobbles or planks today).
+- **grey ashlar** — cool grey cut-stone blocks with thin dark joints and a few weathered, mossy blocks, for castles and
+  town walls (they use the warm sandstone `stone` square, lightened; a grey castle needs its own painting).
 - **painted boards** — horizontal clapboard (shiplap) with strong shadow lines under each board; the fisher cottages use
   the greyed planks (`paintwood`) and would read better as clapboard.
 
 ## Parked / not done
 
+- **Walls:** a game still has to make the wall walk and the stairs walkable (`walkTop` and `stairs` are given; the kit's
+  colliders only block). Towers and the keep are solid (no rooms inside). A round tower's collider is one box 0.8 × its
+  diameter (plus `r` for a game with circle colliders). The wall's line is star-shaped round the town's middle, so a
+  crescent or L-shaped town gets a fatter wall than it needs; a river or cliff edge does not stop a wall yet (no `skip`
+  area). Oathwild does not use the walls yet (not asked); its towns would pass their houses' boxes to
+  `hk.castle({ wall: true, enclose, roads })`.
 - `js/kenney-palette.js` is no longer used by anything that draws (bridges moved to the atlas 2026-11-28); kept because
   `town-draw.js` still re-exports it — remove both once nothing imports them.
-- The page's **Street** tab is still the round-1 hand-strung street (it shows what Oathwild's planner does); the
-  **Village** tab is the kit's own planner (now with a farm). Oathwild's towns keep their own planner
-  (`js/world/town.js`) and pass each house to the kit with its town's culture.
+- Oathwild's towns keep their own planner (`js/world/town.js`, front strip 1 m) and pass each house to the kit with its
+  town's culture, so they do not get the kit's front yards, gates, paths or market squares yet (round 4). Moving its
+  planner onto `planStreet` / `planMarket` (or giving it the same rules) is the owner's call; its one-storey shops keep a
+  wall-bracket sign until its records carry `front`.
+- Splat Town builds its streets through the kit and so picked up front yards; it was not looked at (left alone on purpose).
+- Front-yard hedges are the culture's full 1.3 m hedge; a low clipped hedge would be a new fence kind.
 - Open bays are closed by a rail or counter in every landmark that has one (so the footprint is one honest collider).
   Walk-in bays work in the kit (`houseBoxes` gives the bay's walls) but a game must then raise its walked floor to the
   bay floor (the plinth top); Oathwild's ground does not do that yet, so its bays keep their rails.
@@ -375,3 +584,11 @@ The new pieces use the existing atlas squares; these would lift them further (ad
   houseBoxes / oneStoreyType / planFarm / fitForm for any game.
 - 2026-11-29 — `bridgeGroundClear()` (and `describeBridge().clear`) tells a game where its ground must stay 15 cm under a
   bridge deck, so road ends graded to the deck no longer flicker through the planks (Oathwild #178).
+- 2026-11-30 — round 4: front yards (picket fence / hedge / wall, open gate, flagstone path, garden beds) before every
+  home, 5.5 m lanes, alleys a cart wide, detached ends, shared side fences, farms kept clear; shop signs on brackets 1.15 m
+  out with a board per trade (shape + paint), sign posts for one-storey shops with a front yard; shop fronts; market
+  streets; market squares (`markets[]`, `planMarket`, market stall + market cross props); page: Street on the kit planner,
+  Village with a square, a Market tab.
+- 2026-11-30 — walls, keeps and castles (`js/castle.js`, `data/castle.json`): a town wall that hugs the town (not a circle),
+  towers, gatehouses on every road, wall walk, steps, slope steps; keeps in their own bailey with kit buildings; palisade /
+  stone town / castle / ruin; `build({ walls, castles })`, `hk.castle()`; the page's Walls & castles tab with a plan view.

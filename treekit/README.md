@@ -3,11 +3,13 @@
 **Status:** prototype, in the game and ready for other games. Round 3 (2026-11-30, owner, with a WoW forest picture:
 *"this is how trees should look … Fantasy"*): 57 species (fruit trees, bushes, giants, biome trees), every species its own
 painted leaf, forked fantasy crowns, pointed conifers, states (sapling … ancient, bare, dead, stump, fallen, log), seasons and
-snow, falling leaves and leaf piles, 17 real-world biomes, and a Matrix view of all of it.
+snow, falling leaves and leaf piles, 17 real-world biomes, and a Matrix view of all of it. **Round 4 (2026-11-30): softer
+shadows on the crowns** — a crown now shades like one soft ball (bright sunny side and top, darker underneath), no dark
+blotches on sunlit tops, shaded leaves stay green (below).
 **Play:** http://localhost:8401/treekit/ (dev; on a phone http://192.168.1.111:8401/treekit/) — views One tree · Species ·
 Forest in the wind · **Matrix** · **Biomes**. The example of using it in a game: http://localhost:8401/treekit/example.html ·
 with the live channel: `node treekit/tools/live.mjs`, then http://localhost:8670/treekit/.
-**Next:** the owner looks at round 3 (Matrix and Biomes views), says which new trees Oathwild should plant (orchards by the
+**Next:** the owner looks at round 4's crowns in the game and round 3 (Matrix and Biomes views), says which new trees Oathwild should plant (orchards by the
 farms? an elder grove?), pins notes.
 **Parked:** see "Parked / not done" at the bottom.
 
@@ -73,7 +75,7 @@ itself copied from Thousandvale). It now lives here; Oathwild imports it by path
 | `data/species.json` | **The data.** Every tree as parts: `size`, `trunk`, `roots`, `branches`, `crown`, `leaves`, `bark`, `wind`; the detail levels (`detail`); and Oathwild's tree kinds (`oathwild.trees` / `.understory`: which tree, how tall in metres, and the MEASURED trunk and crown). |
 | `js/species.js` | Pure. Loads the file (fetch in a browser, the file system in node), the knob list (`KNOBS`: path, label, range, step), `getKnob` / `setKnob` (clamped, rounded), `rowOf(species)` = the flat row the builder reads, `gameKinds('oathwild')`, `formatSpecies` (one line per part, so a saved change is a one-line diff). |
 | `js/build.js` | three.js. A tree is PLANNED from its seed (trunk path, roots, limbs, round leaf clumps), then drawn at a detail level: `buildStoryTree(id, { seed, lod, tufts, species })` → `{ bark, foliage, tufts, height, radius, plan, sway, tris }`. |
-| `js/tufts.js` | The fluffy leaf tufts (camera-facing quads per clump, painted big-leaf / needle pictures, the see-through fade near the camera, backlit leaves). |
+| `js/tufts.js` | The fluffy leaf tufts (camera-facing quads per clump, painted big-leaf / needle pictures, the see-through fade near the camera, backlit leaves; round 4: shadow looked up toward the sun, soft leaf shadow + fill `softLeafShadow`, canopy-wide normals). |
 | `js/materials.js` | `treeMaterials({ cheap, wind })` → bark, leaf cards, tufts and their shadow materials, all bending in `wind`. `mats.barkFor(t.barkPicture)` = the ONE shared bark material of a picture (made on first use). |
 | `js/wind.js` | **The ONE wind** (below). |
 | `data/leaves.json`, `js/leafpaint.js` | (round 3) **every leaf picture, painted at load** — nothing downloaded, nothing to license. Tuft kinds (oak lobes, beech, birch teeth, maple stars, willow blades, poplar hearts, apple / pear / cherry / orange / lemon / plum / olive with their fruit, pink and white blossom, four autumn sets, pine / spruce / fir / cedar / juniper needles, a conifer spire, rose, lilac, hydrangea, gorse, elderflower, holly, boxwood, heather, rhododendron, acacia, bamboo, dry scrub, berries, 3D fruit) and card kinds (palm frond, fern frond, fan-palm leaf, dead frond, willow curtain, single leaves, glow spots) |
@@ -235,6 +237,11 @@ view should be handed it (`createWeatherView(view, { wind })` or `weatherView.se
   than the screen, no `title=` (pictures in `test-results/treekit/`).
 - `node treekit/tests/game-shots.mjs [--base …] [--tag …]` — Oathwild in the game: hero beside an oak, a giant, a birch,
   a wood from further off; the same wood calm and in a storm; the shader count before and after the storm.
+  - `shadows.test.mjs` — (round 4) the soft leaf shadow and fill go into three.js's own lights chunk (and only the leaves'),
+    crown normals face up on top and down underneath, the sun-lookup distance stays in range.
+- `node treekit/tests/shadow-shots.mjs [--tag after] [--trees oak,maple] [--lod 0]` — (round 4) on the real graphics card: oak,
+  maple, beech, apple, pine, spruce, willow under a high and a low side sun, the forest view and the example page →
+  `shots/round4-<tag>-*.png`. `game-shots.mjs --gpu 1` uses the graphics card too.
 - Oathwild's own tree tests still run on this data (`tests/world/trees.test.mjs`, `tufts.test.mjs`, `textured.test.mjs`).
 
 Run browser checks under `flock /tmp/oathwild-browser.lock` on the VM (one browser at a time).
@@ -334,6 +341,49 @@ like made of jello … Spruce … 17k triangles … why so dense"*; then *"there
   3.4 → 3.08 m); snow from the weather settles on its trees; leaves drift down from the trees near the player (Medium 160,
   High 260, off on Low; one draw call).
 
+## Round 4: shadows (2026-11-30)
+
+Owner: *"for our trees the shadows are a bit too strong and I'm not sure why. There are too many shadows even at the tops
+of the trees sometimes and that's not realistic … The shadows seem to be flat images rather than boxes of flat planes that
+form spheres like in the World of Warcraft screenshot."*
+
+**Why it happened (two causes, one made worse by a third).**
+1. *A tuft looked up its shadow at one point — its middle.* A leaf tuft is a picture turned to face the camera; three.js
+   works out "am I in shadow?" from the tuft's centre, before the corners are spread out. So each tuft was either fully lit
+   or fully dark: a flat dark picture in a lit crown. That is the "flat images" look.
+2. *Each tuft stood in its own shadow.* For the shadow, the same tuft is drawn as a picture facing the SUN, right through
+   that same centre, and the tufts of the outer layer overlap it. The lookup point sat exactly on (or just behind) its own
+   shadow picture and its neighbours', so tufts on the sunny top shadowed themselves at random — the dark blotches on the
+   tops. In Oathwild it was worse: its sun has a smaller "normal bias" (0.05 against the kit page's 0.6, the small push
+   off a surface that hides this), so more tops went dark there.
+3. *Shade went nearly black.* A shadowed tuft got no sun at all, on top of the darkening already painted into the crown
+   (inside and underneath darker) — near-black holes between leaf masses.
+
+Not the cause: the shadow the tree throws on the ground was already made of sun-facing tufts (three.js draws the shadow
+pass from the sun's camera, and the tuft shader turns each tuft to whatever camera draws it), so it is round leaf masses
+with holes, not flat squares. That part is unchanged.
+
+**What changed** (all in the kit; Oathwild gets it by path, no game file changed):
+- `js/tufts.js` `SUN_LOOKUP`: a tuft looks for its shadow about one tuft-size **toward the sun** (`TUFT_SUN_REACH` 1.1).
+  It is in shadow only when leaves clearly further out stand between it and the sun: the sunny side of every clump is lit,
+  the far side and the inside are not. The sun's direction is read from the shadow matrix itself — no new setting.
+- `softLeafShadow` (tufts and the leaf / frond / willow cards in `js/materials.js`): a leaf in shadow keeps 45 % of
+  the sun (`LEAF_SHADOW` 0.55) and every leaf gets a little scattered sunlight (`LEAF_FILL` 0.22, more on the sunny side),
+  so shade is a darker green, never black. Ground, bark and everything else keep full-strength shadows.
+- Crown normals: each tuft's light direction now leans half out of the WHOLE canopy as well as out of its clump
+  (`CANOPY_BEND` 0.5), so the crown lights as one soft volume (top and sunny side bright, underside darker) instead of a
+  pile of separately lit balls; deep tufts are a little less dark (0.74 → 0.8).
+- The wind still bends the shadows (the shadow materials did not change); the page has `__tk.sunAt([x, y, z])` for tests.
+
+**Cost:** nothing you can count — the same draw calls, triangles and shader programs (Oathwild: 147 programs before and
+after, calm and storm); a few more sums per tuft corner and per leaf pixel.
+
+**Pictures** (`shots/round4-before-*` / `round4-after-*`, real graphics card): oak, maple, beech, apple, pine, spruce,
+willow under a high sun and a low side sun, the forest, the example page, and Oathwild (`round4-*-game-oak-near`,
+`-giant-near`, `-wood-edge`, `-wood-far`). Before: black patches across the sunlit tops and between masses; after: the
+tops are lit, shade falls on the far side and underneath, crowns read as rounded masses; in the game the wood is a lit
+green instead of a near-black ceiling.
+
 ## Round 3b (2026-11-30, owner on his phone)
 
 - *"Willow has some grids of tiny leaves"*: with tufts, a willow's curtain is chains of tall leaf tufts hanging from the
@@ -368,4 +418,4 @@ like made of jello … Spruce … 17k triangles … why so dense"*; then *"there
   and the ONE wind), so a forest's draw calls did not change (each species × look was already its own bark draw); the
   cost is three more 256 px textures. Oak tints were rescaled so each tree keeps its approved average colour on the new
   grain; birch and dead use their picture's own colour. Pictures: `shots/before-bark-*` / `after-bark-*`.
-
+- **2026-11-30** — round 4: softer crown shadows (above).

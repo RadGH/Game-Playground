@@ -1415,3 +1415,9 @@ export const CATALOG = {
   props: Object.keys(PROP_BUILDERS),
   ground: Object.keys(GROUND_BUILDERS),
 };
+
+// ============================================================================================
+// 11. THE LOWER LEVEL — for kits that build their own pieces on this one (biomekit/js/props/*,
+// 2026-11-30: "continue updating our old systems rather than reinventing them"). Same contract.
+// ============================================================================================
+export { MeshBuilder, rockCore, placeRock, box, lathe, cylinder, tube, disc, grassTuft, makeNoise, mat, xf, byLod, hash1, jitterColor, measure, C as KIT_COLOURS };

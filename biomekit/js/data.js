@@ -1,0 +1,16 @@
+// Biome Kit — the data files, loaded once (fetch in a browser, the file system in node — the Tree Kit's way).
+// Pure: no three.js, no DOM.
+async function load(file) {
+  if (typeof process !== 'undefined' && process.versions?.node && typeof window === 'undefined') {
+    const fs = await import('node:fs');
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  }
+  const r = await fetch(file);
+  if (!r.ok) throw new Error(`biomekit: could not load ${file} (${r.status})`);
+  return r.json();
+}
+export const BIOMES = await load(new URL('../data/biomes.json', import.meta.url));
+export const PROPS = await load(new URL('../data/props.json', import.meta.url));
+export const TRUNKS = await load(new URL('../data/trunks.json', import.meta.url));
+/** How many looks (seeds) each prop kind has. A placed copy picks one; its colliders were measured from it. */
+export const LOOKS = 3;

@@ -14,8 +14,10 @@ import { loadHouseKit } from './build.js';
 import { describeLayout } from './layout.js';
 import { propKinds } from './describe.js';
 import { describeArena } from './arena.js';
+import { describeWalls } from './castle.js';
 
 export { describeArena } from './arena.js';
+export { describeCastle, describeWalls, CASTLE, castleStyles } from './castle.js';
 
 export { describeLayout } from './layout.js';
 
@@ -33,6 +35,9 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
    */
   function build(desc = {}, { groundAt = null, chunk = 0, shadows = true } = {}) {
     const L = describeLayout(desc, S, { groundAt, quality: desc.quality || quality });
+    // walls: [...] round the whole place, castles: [...] lone keeps (js/castle.js, README 'Walls, keeps and castles')
+    const W = desc.walls?.length || desc.castles?.length ? describeWalls(desc, L, S, { groundAt, quality: desc.quality || quality }) : [];
+    for (const w of W) { L.houses.push(...w.houses); L.world.push(...w.parts); L.boxes.push(...w.boxes); }
     const group = new THREE.Group(); group.name = 'housekit';
     const sinks = new Map();
     const sinkAt = (x, z) => {
@@ -55,7 +60,8 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     }
     const smoke = L.houses.flatMap(h => h.smoke);
     return {
-      group, boxes: L.boxes, bridges: L.bridges, smoke,
+      group, boxes: L.boxes, bridges: L.bridges, smoke, markets: L.markets,
+      walls: W.map(w => ({ style: w.style, gates: w.gates, walkTop: w.walkTop, towers: w.towers, stairs: w.stairs, footprint: w.footprint, keep: w.keep, rings: w.rings, stats: w.stats })),
       houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade })),
       stats: { houses: L.houses.length, parts, triangles, drawCalls: group.children.length, boxes: L.boxes.length },
       dispose() { for (const m of group.children) m.geometry.dispose(); group.clear(); },
@@ -71,6 +77,10 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     street: (spec, opts) => build({ seed: spec.seed, culture: spec.culture, streets: [spec] }, opts),
     /** one bridge: { a, b, y, kind: 'wood' | 'stone', width, arch, base, spans, rails } */
     bridge: (spec, opts) => build({ bridges: [spec] }, opts),
+    /** one market square: { at, size, yaw, surface, centre, shops, culture, seed } (see layout.js planMarket) */
+    market: (spec, opts) => build({ seed: spec.seed, culture: spec.culture, markets: [spec] }, opts),
+    /** walls / a keep (js/castle.js, data/castle.json): { style, seed, keep, wall, enclose, roads } — wall: true = a town wall round enclose, else a lone keep + bailey */
+    castle: (spec, opts) => build({ seed: spec.seed, [spec.wall ? 'walls' : 'castles']: [spec] }, opts),
     /** a round fighting arena (js/arena.js, data/arena.json): { at, facing, y, radius, height } → { group, boxes, gate, radius, stats } */
     arena(spec = {}, { shadows = true } = {}) {
       const A = describeArena(spec);
@@ -89,6 +99,8 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       landmarks: Object.keys(S.landmarks).filter(k => !k.startsWith('_')),
       props: propKinds(S),
       trades: Object.keys(S.trades).filter(k => !k.startsWith('_')),
+      fences: Object.keys(S.fences).filter(k => !k.startsWith('_')),
+      marketCentres: Object.keys(S.market.centres), marketSurfaces: Object.keys(S.market.surfaces), marketGoods: Object.keys(S.market.goods),
     }),
   };
 }

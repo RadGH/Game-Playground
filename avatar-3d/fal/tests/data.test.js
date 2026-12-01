@@ -17,10 +17,10 @@ test('every file in the catalog exists', () => {
   assert.ok(existsSync(join(ROOT, 'models/final/anims.glb')));
 });
 
-test('spend total is the sum of its jobs and stays under the caps (US$32.80 before Oathwild + its US$25)', () => {
+test('spend total is the sum of its jobs and stays under the caps (US$32.80 before Oathwild + its US$25 + the owner-approved Fauna Kit animals, 2026-11-30: one camel test, the plain camel, ~US$20 of animals, cap US$24)', () => {
   const sum = Math.round(spend.jobs.reduce((a, j) => a + j.price, 0) * 100) / 100;
   assert.equal(spend.total, sum);
-  assert.ok(spend.total <= 57.8, "over the planned budget: $" + spend.total);
+  assert.ok(spend.total <= 57.8 + 0.5 + 0.54 + 24, "over the planned budget: $" + spend.total);   // 57.80 + camel test + plain camel + the US$24 animal cap
   const ow = spend.jobs.filter(j => (j.tag || "").startsWith("oathwild")).reduce((a, j) => a + j.price, 0);
   assert.ok(ow <= 25 + 1e-9, "Oathwild job over its US$25: $" + ow);
   const ow2 = spend.jobs.filter(j => (j.tag || "").startsWith("oathwild2")).reduce((a, j) => a + j.price, 0);

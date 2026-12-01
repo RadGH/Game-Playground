@@ -160,3 +160,17 @@ test('the README promises what kit.js offers', () => {
   const kit = fs.readFileSync(new URL('../js/kit.js', import.meta.url), 'utf8');
   for (const fn of ['biomeList', 'getBiome', 'makeProp', 'planBiome', 'buildBiome', 'pickBiome', 'planRegion']) assert.ok(new RegExp(`\\b${fn}\\b`).test(kit), `kit.js exports ${fn}`);
 });
+
+test('round 2: every biome has a grass field; landmarks (skulls, ruins, graves) stand near the middle', async () => {
+  const { grassOf, grassAt } = await import('../js/plan.js');
+  for (const id of ids) { const g = grassOf(id); assert.ok(g.density >= 0 && g.density <= 1 && g.dry >= 0 && g.dry <= 1 && g.height > 0.1, `${id}: grass numbers`); }
+  assert.ok(grassOf('meadow').density > 0.9 && grassOf('glacier').density === 0 && grassOf('bone_fields').dry > 0.7);
+  const half = grassAt(x => (x < 0 ? 'meadow' : 'glacier'), 0, 0, 8);
+  assert.ok(half.density > 0.1 && half.density < 0.9, 'grass thins across a border');
+  for (const id of ['bone_fields', 'ruin_desert', 'haunted_marsh']) {
+    const p = planBiome(id, { size: 140, seed: 2 }), marks = BIOMES.biomes[id].props.filter(e => e.landmark).map(e => e.kind);
+    const placed = p.props.filter(it => marks.includes(it.kind));
+    assert.ok(placed.length > 0, `${id}: landmarks planted`);
+    for (const it of placed) assert.ok(Math.abs(it.x) < 140 * 0.16 + 16 && Math.abs(it.z) < 140 * 0.16 + 16, `${id}: ${it.kind} near the middle`);
+  }
+});

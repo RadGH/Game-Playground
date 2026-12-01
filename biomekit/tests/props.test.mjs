@@ -19,7 +19,7 @@ test('a wide catalogue: rocks first, then plants, remains and ground patches', (
   assert.ok(by('plants') >= 10 && by('remains') >= 10 && by('ground') >= 6);
   for (const [k, p] of kinds) {
     assert.ok(p.label && !p.label.includes('_'), `${k}: a plain label`);
-    assert.ok(['rock', 'glowrock', 'ice', 'prop', 'glow', 'plant'].includes(p.material), `${k}: material`);
+    assert.ok(['rock', 'glowrock', 'ice', 'prop', 'glow', 'plant', 'soft'].includes(p.material), `${k}: material`);
     assert.ok(['upright', 'slope', 'decal'].includes(p.align), `${k}: align`);
     assert.equal(p.looks?.length, LOOKS, `${k}: measured looks (run tools/measure.mjs)`);
   }

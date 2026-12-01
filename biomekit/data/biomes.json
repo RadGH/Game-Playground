@@ -1,5 +1,5 @@
 {
-  "_about": "Biome Kit catalogue (README 'Biomes'). One id per biome. `kind`: real | fantasy. `trees`: a Tree Kit biome id (its own planting, never copied) or a planting mix in the Tree Kit's format (species weights, ages, trees per hectare, grouping, shrubs, ground deadwood — treekit/data/biomes.json '_about'). `treeState`: share of the planted trees drawn dead or bare. `ground`: the painted surface and its second surface (`mix` = how much of the second), the tint colour, `snow` and `moss` on the tops of rocks. `rocks` / `props`: kind (data/props.json), `per` = per hectare (100 x 100 m), `size` in metres (or a multiplier for kinds sized by scale), `cluster` = how many in a group, `spread` = the group's radius in metres, `tone` = a colour for this biome's copies. `climate`: temperature, moisture and elevation ranges 0..1 (worldgen's scale: elevation 0 = the shore, 1 = the highest peak); fantasy biomes also need `magic` (0..1) and/or `aura` (-1 good .. 1 evil) in range; `needs`: coast | river | volcanic (only picked there); `pick: false` = never chosen by climate (planted by hand: orchards, seasons). `relief`: how hilly its ground tends to be (1 = rolling; a world generator or the review page scales its height noise by it). `mood`: sky and light (clear, haze, cold, gloom, dusk, glow). `sources`: where the biome came from. `aliases`: other generators' biome names → ids here (one door for World Forge, World Build, Oathwild, Star Forge, Thousandvale).",
+  "_about": "Biome Kit catalogue (README 'Biomes'). One id per biome. `kind`: real | fantasy. `trees`: a Tree Kit biome id (its own planting, never copied) or a planting mix in the Tree Kit's format (species weights, ages, trees per hectare, grouping, shrubs, ground deadwood — treekit/data/biomes.json '_about'). `treeState`: share of the planted trees drawn dead or bare. `ground`: the painted surface and its second surface (`mix` = how much of the second), the tint colour, `snow` and `moss` on the tops of rocks. `rocks` / `props`: kind (data/props.json), `per` = per hectare (100 x 100 m), `size` in metres (or a multiplier for kinds sized by scale), `cluster` = how many in a group, `spread` = the group's radius in metres, `tone` = a colour for this biome's copies. `climate`: temperature, moisture and elevation ranges 0..1 (worldgen's scale: elevation 0 = the shore, 1 = the highest peak); fantasy biomes also need `magic` (0..1) and/or `aura` (-1 good .. 1 evil) in range; `needs`: coast | river | volcanic (only picked there); `pick: false` = never chosen by climate (planted by hand: orchards, seasons). `grass`: the grass field (density 0..1, dry 0..1 = how straw-coloured, height of a blade in metres). `landmark: true` on a rock or prop entry: its groups stand near the middle of the planted square (remains you should come across). `relief`: how hilly its ground tends to be (1 = rolling; a world generator or the review page scales its height noise by it). `mood`: sky and light (clear, haze, cold, gloom, dusk, glow). `sources`: where the biome came from. `aliases`: other generators' biome names → ids here (one door for World Forge, World Build, Oathwild, Star Forge, Thousandvale).",
   "surfaces": ["grass", "forest_floor", "dirt", "sand", "snow", "ash", "mud", "gravel"],
   "biomes": {
     "temperate_deciduous": {
@@ -14,7 +14,8 @@
       "props": [{"kind": "mushroom_cluster", "per": 22, "size": [0.3,0.7]}, {"kind": "mushroom_ring", "per": 2, "size": [0.9,1.4]}, {"kind": "root_mat", "per": 6, "size": [0.9,1.4]}, {"kind": "grass_tuft", "per": 90, "size": [0.5,0.8], "tone": "#7c9b43", "cluster": [2,5], "spread": 2}, {"kind": "flower_patch", "per": 8, "size": [0.6,1.1]}],
       "climate": {"temperature": [0.42,0.68], "moisture": [0.55,0.86], "elevation": [0.02,0.5]},
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.45, "dry": 0.1, "height": 0.4}
     },
     "temperate_mixed": {
       "label": "Mixed wood",
@@ -28,7 +29,8 @@
       "props": [{"kind": "pine_cone_scatter", "per": 10, "size": [0.8,1.2]}, {"kind": "mushroom_cluster", "per": 14, "size": [0.3,0.6]}, {"kind": "root_mat", "per": 4, "size": [0.9,1.3]}, {"kind": "grass_tuft", "per": 70, "size": [0.5,0.8], "tone": "#6d8c41", "cluster": [2,4], "spread": 2}],
       "climate": {"temperature": [0.32,0.5], "moisture": [0.5,0.85], "elevation": [0.02,0.55]},
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.4, "dry": 0.15, "height": 0.4}
     },
     "boreal_taiga": {
       "label": "Boreal forest",
@@ -42,7 +44,8 @@
       "props": [{"kind": "lichen_patch", "per": 14, "size": [0.8,1.4]}, {"kind": "pine_cone_scatter", "per": 18, "size": [0.8,1.3]}, {"kind": "mushroom_cluster", "per": 8, "size": [0.3,0.5]}, {"kind": "grass_tuft", "per": 40, "size": [0.5,0.7], "tone": "#687b4d"}],
       "climate": {"temperature": [0.12,0.32], "moisture": [0.45,1], "elevation": [0,0.6]},
       "mood": "cold",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.4, "dry": 0.15, "height": 0.4}
     },
     "temperate_rainforest": {
       "label": "Temperate rainforest",
@@ -56,7 +59,8 @@
       "props": [{"kind": "mushroom_cluster", "per": 30, "size": [0.3,0.8]}, {"kind": "root_mat", "per": 10, "size": [1,1.5]}, {"kind": "puddle_ring", "per": 4, "size": [0.9,1.6]}, {"kind": "grass_tuft", "per": 50, "size": [0.6,0.9], "tone": "#476938"}],
       "climate": {"temperature": [0.38,0.6], "moisture": [0.86,1], "elevation": [0,0.45]},
       "mood": "haze",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.4, "dry": 0.15, "height": 0.4}
     },
     "mediterranean": {
       "label": "Mediterranean scrub",
@@ -70,7 +74,8 @@
       "props": [{"kind": "dry_grass", "per": 60, "size": [0.6,1], "tone": "#c7b77a", "cluster": [2,5], "spread": 2}, {"kind": "flower_patch", "per": 6, "size": [0.6,1]}],
       "climate": {"temperature": [0.6,0.78], "moisture": [0.25,0.45], "elevation": [0,0.5]},
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.55, "dry": 0.7, "height": 0.45}
     },
     "savanna": {
       "label": "Savanna",
@@ -80,11 +85,12 @@
       "about": "Tall gold grass, flat-topped acacias, granite boulders sunning themselves.",
       "trees": "savanna",
       "ground": {"surface": "dirt", "second": "grass", "mix": 0.4, "color": "#b8a45e", "moss": 0},
-      "rocks": [{"kind": "boulder", "per": 1.5, "size": [1.6,3.5], "cluster": [2,5], "spread": 6, "tone": "#b8a690"}, {"kind": "stone", "per": 6, "size": [0.3,0.7], "tone": "#b5a38c"}],
-      "props": [{"kind": "dry_grass", "per": 484, "size": [0.8,1.1], "tone": "#d2bb6e", "cluster": [3,7], "spread": 3}, {"kind": "bone_scatter", "per": 0.8, "size": [0.9,1.3]}],
+      "rocks": [{"kind": "boulder", "per": 1.5, "size": [1.6,3.5], "cluster": [2,5], "spread": 6, "tone": "#b8a690"}, {"kind": "stone", "per": 6, "size": [0.3,0.7], "tone": "#b5a38c"}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}],
+      "props": [{"kind": "dry_grass", "per": 484, "size": [0.8,1.1], "tone": "#d2bb6e", "cluster": [3,7], "spread": 3}, {"kind": "bone_scatter", "per": 0.8, "size": [0.9,1.3], "landmark": true}],
       "climate": {"temperature": [0.68,1], "moisture": [0.32,0.55], "elevation": [0,0.45]},
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 1, "dry": 0.85, "height": 0.85}
     },
     "tropical_rainforest": {
       "label": "Tropical rainforest",
@@ -98,7 +104,8 @@
       "props": [{"kind": "mushroom_cluster", "per": 20, "size": [0.3,0.7]}, {"kind": "root_mat", "per": 12, "size": [1,1.5]}, {"kind": "flower_patch", "per": 10, "size": [0.6,1.1]}, {"kind": "grass_tuft", "per": 60, "size": [0.6,0.9], "tone": "#507135"}],
       "climate": {"temperature": [0.72,1], "moisture": [0.72,1], "elevation": [0,0.45]},
       "mood": "haze",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.4, "dry": 0.15, "height": 0.4}
     },
     "tropical_dry": {
       "label": "Tropical dry forest",
@@ -112,7 +119,8 @@
       "props": [{"kind": "dry_grass", "per": 90, "size": [0.7,1], "tone": "#c4ad6c", "cluster": [2,5], "spread": 2}, {"kind": "cactus_barrel", "per": 2, "size": [0.5,0.9]}],
       "climate": {"temperature": [0.7,1], "moisture": [0.5,0.72], "elevation": [0,0.45]},
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.4, "dry": 0.15, "height": 0.4}
     },
     "desert_xeric": {
       "label": "Desert scrub",
@@ -126,7 +134,8 @@
       "props": [{"kind": "cactus_tall", "per": 3, "size": [2.5,5.5]}, {"kind": "cactus_barrel", "per": 6, "size": [0.5,1]}, {"kind": "prickly_pear", "per": 4, "size": [0.9,1.8]}, {"kind": "dry_grass", "per": 40, "size": [0.6,0.9], "tone": "#c9b27a", "cluster": [1,3], "spread": 2}, {"kind": "bone_scatter", "per": 1, "size": [0.9,1.3]}],
       "climate": {"temperature": [0.55,1], "moisture": [0.12,0.25], "elevation": [0,0.6]},
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.08, "dry": 0.95, "height": 0.4}
     },
     "swamp_wetland": {
       "label": "Swamp",
@@ -140,7 +149,8 @@
       "props": [{"kind": "reeds", "per": 70, "size": [1.3,2.2], "cluster": [3,8], "spread": 3}, {"kind": "puddle_ring", "per": 14, "size": [1,1.8]}, {"kind": "mushroom_cluster", "per": 10, "size": [0.3,0.6]}, {"kind": "root_mat", "per": 6, "size": [1,1.5]}],
       "climate": {"temperature": [0.45,0.85], "moisture": [0.86,1], "elevation": [0,0.12]},
       "mood": "haze",
-      "relief": 0.3
+      "relief": 0.3,
+      "grass": {"density": 0.85, "dry": 0.05, "height": 0.6}
     },
     "mangrove_coast": {
       "label": "Mangrove coast",
@@ -155,7 +165,8 @@
       "climate": {"temperature": [0.7,1], "moisture": [0.75,1], "elevation": [0,0.04]},
       "needs": "coast",
       "mood": "haze",
-      "relief": 0.3
+      "relief": 0.3,
+      "grass": {"density": 0.2, "dry": 0.2, "height": 0.4}
     },
     "alpine_treeline": {
       "label": "Alpine tree line",
@@ -166,10 +177,11 @@
       "trees": "alpine_treeline",
       "ground": {"surface": "grass", "second": "gravel", "mix": 0.45, "color": "#7f9a54", "moss": 0.3, "snow": 0.15},
       "rocks": [{"kind": "boulder", "per": 7.8, "size": [1.2,3.2], "cluster": [1,4], "spread": 5, "tone": "#9a9894"}, {"kind": "slab", "per": 5.2, "size": [1.2,3]}, {"kind": "scree_patch", "per": 10.4, "size": [2,4]}, {"kind": "stone", "per": 26, "size": [0.3,0.8], "cluster": [2,5], "spread": 2}],
-      "props": [{"kind": "grass_tuft", "per": 300, "size": [0.6,1.1], "tone": "#8eac5e", "cluster": [2,5], "spread": 2}, {"kind": "flower_patch", "per": 10, "size": [0.5,0.9]}, {"kind": "lichen_patch", "per": 10, "size": [0.8,1.4]}],
+      "props": [{"kind": "grass_tuft", "per": 300, "size": [0.6,1.1], "tone": "#8eac5e", "cluster": [2,5], "spread": 2}, {"kind": "flower_patch", "per": 30, "size": [0.5,0.9], "cluster": [5,12], "spread": 7}, {"kind": "lichen_patch", "per": 10, "size": [0.8,1.4]}],
       "climate": {"temperature": [0.15,0.45], "moisture": [0.3,0.8], "elevation": [0.55,0.75]},
       "mood": "cold",
-      "relief": 2
+      "relief": 2,
+      "grass": {"density": 0.75, "dry": 0.3, "height": 0.35}
     },
     "riparian": {
       "label": "Riverbank",
@@ -180,11 +192,12 @@
       "trees": "riparian",
       "ground": {"surface": "grass", "second": "mud", "mix": 0.3, "color": "#6c8a3e", "moss": 0.5},
       "rocks": [{"kind": "river_stones", "per": 10, "size": [1.2,3]}, {"kind": "boulder", "per": 2, "size": [1,2.2], "tone": "#8f8c84"}, {"kind": "pebble", "per": 30, "size": [0.15,0.3], "cluster": [3,8], "spread": 2}],
-      "props": [{"kind": "reeds", "per": 40, "size": [1.3,2.1], "cluster": [3,6], "spread": 3}, {"kind": "flower_patch", "per": 14, "size": [0.6,1.2]}, {"kind": "grass_tuft", "per": 320, "size": [0.6,1.1], "tone": "#799b45", "cluster": [2,5], "spread": 2}],
+      "props": [{"kind": "reeds", "per": 40, "size": [1.3,2.1], "cluster": [3,6], "spread": 3}, {"kind": "flower_patch", "per": 30, "size": [0.6,1.2], "cluster": [5,12], "spread": 7}, {"kind": "grass_tuft", "per": 320, "size": [0.6,1.1], "tone": "#799b45", "cluster": [2,5], "spread": 2}],
       "climate": {"temperature": [0.3,0.8], "moisture": [0.6,0.95], "elevation": [0,0.3]},
       "needs": "river",
       "mood": "clear",
-      "relief": 0.5
+      "relief": 0.5,
+      "grass": {"density": 0.95, "dry": 0.05, "height": 0.6}
     },
     "orchard": {
       "label": "Orchard",
@@ -195,11 +208,12 @@
       "trees": "orchard",
       "ground": {"surface": "grass", "second": "dirt", "mix": 0.15, "color": "#7c9a46", "moss": 0.2},
       "rocks": [{"kind": "stone", "per": 4, "size": [0.3,0.6]}, {"kind": "cairn", "per": 0.5, "size": [0.8,1.2]}],
-      "props": [{"kind": "grass_tuft", "per": 380, "size": [0.6,1.1], "tone": "#8bac4e", "cluster": [2,5], "spread": 2}, {"kind": "flower_patch", "per": 14, "size": [0.6,1.1]}],
+      "props": [{"kind": "grass_tuft", "per": 380, "size": [0.6,1.1], "tone": "#8bac4e", "cluster": [2,5], "spread": 2}, {"kind": "flower_patch", "per": 30, "size": [0.6,1.1], "cluster": [5,12], "spread": 7}],
       "climate": {"temperature": [0.4,0.65], "moisture": [0.4,0.7], "elevation": [0,0.35]},
       "pick": false,
       "mood": "clear",
-      "relief": 0.5
+      "relief": 0.5,
+      "grass": {"density": 0.95, "dry": 0.15, "height": 0.4}
     },
     "citrus_grove": {
       "label": "Citrus grove",
@@ -214,7 +228,8 @@
       "climate": {"temperature": [0.62,0.85], "moisture": [0.35,0.6], "elevation": [0,0.3]},
       "pick": false,
       "mood": "clear",
-      "relief": 0.5
+      "relief": 0.5,
+      "grass": {"density": 0.9, "dry": 0.15, "height": 0.4}
     },
     "olive_grove": {
       "label": "Olive grove",
@@ -229,7 +244,8 @@
       "climate": {"temperature": [0.6,0.8], "moisture": [0.25,0.45], "elevation": [0,0.4]},
       "pick": false,
       "mood": "clear",
-      "relief": 0.8
+      "relief": 0.8,
+      "grass": {"density": 0.9, "dry": 0.15, "height": 0.4}
     },
     "autumn_deciduous": {
       "label": "Autumn wood",
@@ -244,7 +260,8 @@
       "climate": {"temperature": [0.38,0.6], "moisture": [0.55,0.85], "elevation": [0.02,0.5]},
       "pick": false,
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.4, "dry": 0.15, "height": 0.4}
     },
     "elder_grove": {
       "label": "Elder grove",
@@ -260,7 +277,8 @@
       "magic": [0.55,1],
       "aura": [-1,0.2],
       "mood": "glow",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.4, "dry": 0.15, "height": 0.4}
     },
     "meadow": {
       "label": "Meadow",
@@ -270,11 +288,12 @@
       "about": "Open grass and wildflowers, a lone oak or birch, field stones and the odd boulder.",
       "trees": {"species": {"oak": 0.45, "birch": 0.2, "silver_birch": 0.1, "ancient_oak": 0.05}, "sizes": {"sapling": 0.2, "young": 0.3, "mature": 0.4, "ancient": 0.1}, "density": 4, "grouping": "clumps", "shrubs": {"gorse": 0.3, "rose_bush": 0.2, "elderflower": 0.2, "boxwood": 0.3}, "shrubCount": 25, "ground": {"stump": 0.5}, "season": "summer", "groundColor": "#7ea54f"},
       "ground": {"surface": "grass", "second": "dirt", "mix": 0.12, "color": "#7ea54f", "moss": 0.3},
-      "rocks": [{"kind": "boulder", "per": 0.8, "size": [1.2,2.6]}, {"kind": "stone", "per": 8, "size": [0.3,0.7], "cluster": [1,3], "spread": 2}, {"kind": "pebble", "per": 10, "size": [0.15,0.3], "cluster": [2,5], "spread": 1.5}],
-      "props": [{"kind": "grass_tuft", "per": 700, "size": [0.6,1.1], "tone": "#8db958", "cluster": [3,7], "spread": 3}, {"kind": "flower_patch", "per": 40, "size": [0.6,1.4], "cluster": [1,4], "spread": 4}],
+      "rocks": [{"kind": "boulder", "per": 0.8, "size": [1.2,2.6]}, {"kind": "stone", "per": 8, "size": [0.3,0.7], "cluster": [1,3], "spread": 2}, {"kind": "pebble", "per": 10, "size": [0.15,0.3], "cluster": [2,5], "spread": 1.5}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}],
+      "props": [{"kind": "grass_tuft", "per": 700, "size": [0.6,1.1], "tone": "#8db958", "cluster": [3,7], "spread": 3}, {"kind": "flower_patch", "per": 40, "size": [0.6,1.4], "cluster": [5,12], "spread": 7}],
       "climate": {"temperature": [0.35,0.68], "moisture": [0.3,0.55], "elevation": [0,0.35]},
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 1, "dry": 0.1, "height": 0.55}
     },
     "hills": {
       "label": "Rolling hills",
@@ -284,11 +303,12 @@
       "about": "Wild grass over rolling ground, rock breaking through on the crests, copses of birch and pine.",
       "trees": {"species": {"pine": 0.3, "birch": 0.3, "oak": 0.3, "dead_snag": 0.1}, "sizes": {"sapling": 0.2, "young": 0.35, "mature": 0.4, "ancient": 0.05}, "density": 8, "grouping": "patches", "shrubs": {"gorse": 0.4, "heather": 0.3, "juniper_bush": 0.3}, "shrubCount": 40, "ground": {"stump": 1, "fallen": 0.5}, "season": "summer", "groundColor": "#7a964c"},
       "ground": {"surface": "grass", "second": "gravel", "mix": 0.2, "color": "#7a964c", "moss": 0.4},
-      "rocks": [{"kind": "boulder", "per": 2.5, "size": [1.2,3], "cluster": [1,3], "spread": 4}, {"kind": "cliff_chunk", "per": 0.6, "size": [4,8]}, {"kind": "mossy_boulder", "per": 1.5, "size": [1.2,2.4]}, {"kind": "stone", "per": 12, "size": [0.3,0.8], "cluster": [1,4], "spread": 2}],
-      "props": [{"kind": "grass_tuft", "per": 520, "size": [0.6,1.1], "tone": "#89a855", "cluster": [3,6], "spread": 3}, {"kind": "dry_grass", "per": 40, "size": [0.7,1], "tone": "#b8ad72"}, {"kind": "flower_patch", "per": 12, "size": [0.6,1.2]}],
+      "rocks": [{"kind": "boulder", "per": 2.5, "size": [1.2,3], "cluster": [1,3], "spread": 4}, {"kind": "cliff_chunk", "per": 0.6, "size": [4,8]}, {"kind": "mossy_boulder", "per": 1.5, "size": [1.2,2.4]}, {"kind": "stone", "per": 12, "size": [0.3,0.8], "cluster": [1,4], "spread": 2}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}],
+      "props": [{"kind": "grass_tuft", "per": 520, "size": [0.6,1.1], "tone": "#89a855", "cluster": [3,6], "spread": 3}, {"kind": "dry_grass", "per": 40, "size": [0.7,1], "tone": "#b8ad72"}, {"kind": "flower_patch", "per": 30, "size": [0.6,1.2], "cluster": [5,12], "spread": 7}],
       "climate": {"temperature": [0.3,0.7], "moisture": [0.3,0.7], "elevation": [0.35,0.62]},
       "mood": "clear",
-      "relief": 1.6
+      "relief": 1.6,
+      "grass": {"density": 0.95, "dry": 0.25, "height": 0.5}
     },
     "shrubland": {
       "label": "Shrubland",
@@ -298,11 +318,12 @@
       "about": "Low thorny scrub on hard ground, dry grass, broken stone.",
       "trees": {"species": {"juniper_bush": 0.3, "gnarled_oak": 0.3, "acacia": 0.2, "dead_snag": 0.2}, "sizes": {"sapling": 0.25, "young": 0.4, "mature": 0.3, "ancient": 0.05}, "density": 5, "grouping": "even", "shrubs": {"gorse": 0.35, "shrub_dry": 0.4, "juniper_bush": 0.25}, "shrubCount": 120, "ground": {"stump": 1}, "season": "summer", "groundColor": "#9a9a5c"},
       "ground": {"surface": "dirt", "second": "gravel", "mix": 0.35, "color": "#9a9a5c", "moss": 0},
-      "rocks": [{"kind": "boulder", "per": 1.5, "size": [1,2.2], "tone": "#ab9f8a"}, {"kind": "stone", "per": 18, "size": [0.3,0.7], "tone": "#a89c88", "cluster": [1,4], "spread": 2}, {"kind": "scree_patch", "per": 3, "size": [1.5,3]}],
+      "rocks": [{"kind": "boulder", "per": 1.5, "size": [1,2.2], "tone": "#ab9f8a"}, {"kind": "stone", "per": 18, "size": [0.3,0.7], "tone": "#a89c88", "cluster": [1,4], "spread": 2}, {"kind": "scree_patch", "per": 3, "size": [1.5,3]}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}],
       "props": [{"kind": "dry_grass", "per": 330, "size": [0.6,1], "tone": "#c2b072", "cluster": [2,5], "spread": 2}, {"kind": "cactus_barrel", "per": 1, "size": [0.5,0.8]}],
       "climate": {"temperature": [0.4,0.75], "moisture": [0.18,0.33], "elevation": [0,0.5]},
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.65, "dry": 0.75, "height": 0.5}
     },
     "moor": {
       "label": "Heather moor",
@@ -312,11 +333,12 @@
       "about": "Purple heather, peat and cotton grass, grey granite tors and cairns on the tops.",
       "trees": {"species": {"pine": 0.3, "birch": 0.4, "dead_snag": 0.3}, "sizes": {"sapling": 0.3, "young": 0.4, "mature": 0.3}, "density": 3, "grouping": "clumps", "shrubs": {"heather": 0.7, "gorse": 0.2, "juniper_bush": 0.1}, "shrubCount": 320, "ground": {"stump": 0.5}, "season": "summer", "groundColor": "#86766a"},
       "ground": {"surface": "grass", "second": "dirt", "mix": 0.45, "color": "#86766a", "moss": 0.5},
-      "rocks": [{"kind": "rock_cluster", "per": 1.5, "size": [2,4], "cluster": [1,3], "spread": 5, "tone": "#8f8d88"}, {"kind": "boulder", "per": 3, "size": [1.2,3], "tone": "#8c8a86"}, {"kind": "cairn", "per": 0.4, "size": [1,1.6]}, {"kind": "standing_stone", "per": 0.2, "size": [2.5,3.6]}],
+      "rocks": [{"kind": "rock_cluster", "per": 1.5, "size": [2,4], "cluster": [1,3], "spread": 5, "tone": "#8f8d88"}, {"kind": "boulder", "per": 3, "size": [1.2,3], "tone": "#8c8a86"}, {"kind": "cairn", "per": 0.4, "size": [1,1.6]}, {"kind": "standing_stone", "per": 0.2, "size": [2.5,3.6]}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}, {"kind": "stone", "per": 24, "size": [0.3,0.75], "cluster": [2,6], "spread": 3}],
       "props": [{"kind": "dry_grass", "per": 264, "size": [0.5,0.9], "tone": "#b7a27a", "cluster": [2,5], "spread": 3}, {"kind": "lichen_patch", "per": 6, "size": [0.8,1.4]}, {"kind": "puddle_ring", "per": 3, "size": [1,1.6]}],
       "climate": {"temperature": [0.25,0.42], "moisture": [0.45,0.8], "elevation": [0.3,0.65]},
       "mood": "haze",
-      "relief": 1.4
+      "relief": 1.4,
+      "grass": {"density": 0.75, "dry": 0.55, "height": 0.45}
     },
     "tundra": {
       "label": "Tundra",
@@ -326,11 +348,12 @@
       "about": "Frozen ground under low moss and lichen, frost-split boulders, a few dwarf birches.",
       "trees": {"species": {"birch": 0.4, "larch": 0.3, "dead_snag": 0.3}, "sizes": {"sapling": 0.6, "young": 0.4}, "density": 2, "grouping": "clumps", "shrubs": {"heather": 0.5, "juniper_bush": 0.3, "berry_bush": 0.2}, "shrubCount": 60, "ground": {}, "season": "autumn", "groundColor": "#8d9a7f"},
       "ground": {"surface": "grass", "second": "snow", "mix": 0.3, "color": "#8d9a7f", "moss": 0.5, "snow": 0.35},
-      "rocks": [{"kind": "cracked_boulder", "per": 2, "size": [1.4,3]}, {"kind": "boulder", "per": 2.5, "size": [1,2.6], "cluster": [1,3], "spread": 4}, {"kind": "stone", "per": 16, "size": [0.3,0.7], "cluster": [2,5], "spread": 2}],
-      "props": [{"kind": "lichen_patch", "per": 20, "size": [0.8,1.6]}, {"kind": "dry_grass", "per": 60, "size": [0.4,0.7], "tone": "#a9a17e", "cluster": [2,4], "spread": 2}, {"kind": "snow_drift", "per": 6, "size": [1,2]}],
+      "rocks": [{"kind": "cracked_boulder", "per": 2, "size": [1.4,3]}, {"kind": "boulder", "per": 2.5, "size": [1,2.6], "cluster": [1,3], "spread": 4}, {"kind": "stone", "per": 16, "size": [0.3,0.7], "cluster": [2,5], "spread": 2}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}, {"kind": "stone", "per": 24, "size": [0.3,0.75], "cluster": [2,6], "spread": 3}, {"kind": "scree_patch", "per": 6, "size": [1.5,3]}],
+      "props": [{"kind": "lichen_patch", "per": 20, "size": [0.8,1.6]}, {"kind": "dry_grass", "per": 60, "size": [0.4,0.7], "tone": "#a9a17e", "cluster": [2,4], "spread": 2}],
       "climate": {"temperature": [0.08,0.24], "moisture": [0,0.45], "elevation": [0,0.6]},
       "mood": "cold",
-      "relief": 0.8
+      "relief": 0.8,
+      "grass": {"density": 0.6, "dry": 0.6, "height": 0.3}
     },
     "glacier": {
       "label": "Glacier and ice field",
@@ -344,7 +367,8 @@
       "props": [{"kind": "snow_drift", "per": 30, "size": [1,2]}],
       "climate": {"temperature": [0,0.12], "moisture": [0,1], "elevation": [0,1]},
       "mood": "cold",
-      "relief": 1.4
+      "relief": 1.4,
+      "grass": {"density": 0, "dry": 0, "height": 0.3}
     },
     "sand_desert": {
       "label": "Sand desert",
@@ -355,10 +379,11 @@
       "trees": {"species": {"palm_fan": 0.6, "dead_snag": 0.4}, "sizes": {"young": 0.4, "mature": 0.6}, "density": 0.3, "grouping": "clumps", "shrubs": {"shrub_dry": 1}, "shrubCount": 6, "ground": {}, "season": "summer", "groundColor": "#dcc690"},
       "ground": {"surface": "sand", "second": "dirt", "mix": 0.1, "color": "#dcc690", "moss": 0},
       "rocks": [{"kind": "sandstone_rock", "per": 4, "size": [1.2,3.2], "cluster": [1,4], "spread": 6}, {"kind": "hoodoo", "per": 0.5, "size": [3,6]}],
-      "props": [{"kind": "sand_ripple", "per": 30, "size": [1.2,2]}, {"kind": "bone_scatter", "per": 1.5, "size": [0.9,1.3]}, {"kind": "beast_skull", "per": 0.25, "size": [1.2,2.2]}, {"kind": "dry_grass", "per": 8, "size": [0.5,0.8], "tone": "#d0bd84"}],
+      "props": [{"kind": "sand_ripple", "per": 30, "size": [1.2,2]}, {"kind": "bone_scatter", "per": 1.5, "size": [0.9,1.3]}, {"kind": "beast_skull", "per": 0.25, "size": [1.2,2.2], "landmark": true}, {"kind": "dry_grass", "per": 8, "size": [0.5,0.8], "tone": "#d0bd84"}],
       "climate": {"temperature": [0.68,1], "moisture": [0,0.12], "elevation": [0,0.4]},
       "mood": "clear",
-      "relief": 1.2
+      "relief": 1.2,
+      "grass": {"density": 0.04, "dry": 1, "height": 0.4}
     },
     "badlands": {
       "label": "Red rock badlands",
@@ -368,11 +393,12 @@
       "about": "Banded red pillars and arches, scree fans, cracked dust and dead wood.",
       "trees": {"species": {"dead_snag": 0.5, "juniper_bush": 0.3, "dead_pine": 0.2}, "sizes": {"young": 0.4, "mature": 0.6}, "density": 1.5, "grouping": "even", "shrubs": {"shrub_dry": 0.7, "gorse": 0.3}, "shrubCount": 30, "ground": {"fallen": 0.3}, "season": "summer", "groundColor": "#b9784e"},
       "ground": {"surface": "dirt", "second": "gravel", "mix": 0.35, "color": "#c4825a", "moss": 0},
-      "rocks": [{"kind": "hoodoo", "per": 4, "size": [3,8], "cluster": [2,5], "spread": 9}, {"kind": "sandstone_rock", "per": 8, "size": [1,3.2], "cluster": [1,4], "spread": 5}, {"kind": "rock_arch", "per": 0.25, "size": [7,10], "tone": "#c98a5e"}, {"kind": "cliff_chunk", "per": 1, "size": [5,9], "tone": "#c0805a"}, {"kind": "scree_patch", "per": 6, "size": [2,4], "tone": "#b98660"}, {"kind": "rock_spire", "per": 0.4, "size": [8,14], "tone": "#c08560"}, {"kind": "stone", "per": 14, "size": [0.3,0.7], "tone": "#b98a66", "cluster": [2,5], "spread": 2}],
+      "rocks": [{"kind": "hoodoo", "per": 4, "size": [3,8], "cluster": [2,5], "spread": 9, "landmark": true}, {"kind": "sandstone_rock", "per": 12, "size": [1,3.2], "cluster": [1,4], "spread": 5}, {"kind": "rock_arch", "per": 0.25, "size": [7,10], "tone": "#c98a5e", "landmark": true}, {"kind": "cliff_chunk", "per": 1, "size": [5,9], "tone": "#c0805a"}, {"kind": "scree_patch", "per": 6, "size": [2,4], "tone": "#b98660"}, {"kind": "rock_spire", "per": 0.4, "size": [8,14], "tone": "#c08560"}, {"kind": "stone", "per": 14, "size": [0.3,0.7], "tone": "#b98a66", "cluster": [2,5], "spread": 2}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}, {"kind": "stone", "per": 24, "size": [0.3,0.75], "cluster": [2,6], "spread": 3}],
       "props": [{"kind": "dry_grass", "per": 25, "size": [0.5,0.8], "tone": "#c0a072"}, {"kind": "cactus_barrel", "per": 1.5, "size": [0.5,0.9]}, {"kind": "bone_scatter", "per": 0.8, "size": [0.9,1.2]}],
       "climate": {"temperature": [0.6,1], "moisture": [0.1,0.32], "elevation": [0.25,0.7]},
       "mood": "clear",
-      "relief": 2.2
+      "relief": 2.2,
+      "grass": {"density": 0.08, "dry": 0.95, "height": 0.4}
     },
     "fen": {
       "label": "Fen and marsh",
@@ -386,7 +412,8 @@
       "props": [{"kind": "reeds", "per": 160, "size": [1.3,2.3], "cluster": [3,9], "spread": 4}, {"kind": "puddle_ring", "per": 30, "size": [1.1,1.8]}, {"kind": "grass_tuft", "per": 110, "size": [0.6,0.9], "tone": "#749469"}],
       "climate": {"temperature": [0.25,0.6], "moisture": [0.88,1], "elevation": [0,0.1]},
       "mood": "haze",
-      "relief": 0.3
+      "relief": 0.3,
+      "grass": {"density": 0.9, "dry": 0.1, "height": 0.7}
     },
     "beach": {
       "label": "Beach",
@@ -401,7 +428,8 @@
       "climate": {"temperature": [0.2,1], "moisture": [0,1], "elevation": [0,0.03]},
       "needs": "coast",
       "mood": "clear",
-      "relief": 0.4
+      "relief": 0.4,
+      "grass": {"density": 0.18, "dry": 0.7, "height": 0.45}
     },
     "sea_cliffs": {
       "label": "Sea cliffs",
@@ -412,11 +440,12 @@
       "trees": {"species": {"pine": 0.6, "birch": 0.3, "dead_pine": 0.1}, "sizes": {"young": 0.5, "mature": 0.5}, "density": 3, "grouping": "clumps", "shrubs": {"gorse": 0.6, "heather": 0.4}, "shrubCount": 60, "ground": {}, "season": "summer", "groundColor": "#7f9a5a"},
       "ground": {"surface": "grass", "second": "gravel", "mix": 0.3, "color": "#7f9a5a", "moss": 0.3},
       "rocks": [{"kind": "cliff_chunk", "per": 1.5, "size": [5,10]}, {"kind": "tide_rock", "per": 2, "size": [1.2,2.6]}, {"kind": "slab", "per": 3, "size": [1.2,2.6]}, {"kind": "stone", "per": 14, "size": [0.3,0.7], "cluster": [2,4], "spread": 2}],
-      "props": [{"kind": "grass_tuft", "per": 420, "size": [0.6,1.1], "tone": "#8eac65", "cluster": [3,6], "spread": 3}, {"kind": "flower_patch", "per": 10, "size": [0.5,1]}],
+      "props": [{"kind": "grass_tuft", "per": 420, "size": [0.6,1.1], "tone": "#8eac65", "cluster": [3,6], "spread": 3}, {"kind": "flower_patch", "per": 30, "size": [0.5,1], "cluster": [5,12], "spread": 7}],
       "climate": {"temperature": [0.15,0.6], "moisture": [0.3,1], "elevation": [0.03,0.25]},
       "needs": "coast",
       "mood": "clear",
-      "relief": 1.6
+      "relief": 1.6,
+      "grass": {"density": 0.95, "dry": 0.3, "height": 0.45}
     },
     "mountain_rock": {
       "label": "Mountain rock",
@@ -430,7 +459,8 @@
       "props": [{"kind": "lichen_patch", "per": 8, "size": [0.8,1.4]}, {"kind": "dry_grass", "per": 30, "size": [0.4,0.7], "tone": "#a6a17c"}],
       "climate": {"temperature": [0.2,1], "moisture": [0,1], "elevation": [0.72,0.9]},
       "mood": "clear",
-      "relief": 2.6
+      "relief": 2.6,
+      "grass": {"density": 0.3, "dry": 0.4, "height": 0.35}
     },
     "snow_peaks": {
       "label": "Snow peaks",
@@ -444,7 +474,8 @@
       "props": [{"kind": "snow_drift", "per": 40, "size": [1,2]}],
       "climate": {"temperature": [0,0.4], "moisture": [0,1], "elevation": [0.75,1]},
       "mood": "cold",
-      "relief": 2.6
+      "relief": 2.6,
+      "grass": {"density": 0, "dry": 0, "height": 0.3}
     },
     "volcanic_ashlands": {
       "label": "Volcanic ashlands",
@@ -460,7 +491,8 @@
       "climate": {"temperature": [0.5,1], "moisture": [0,0.6], "elevation": [0.2,0.9]},
       "needs": "volcanic",
       "mood": "gloom",
-      "relief": 1.8
+      "relief": 1.8,
+      "grass": {"density": 0.02, "dry": 1, "height": 0.3}
     },
     "fey_glade": {
       "label": "Fey glade",
@@ -471,11 +503,12 @@
       "trees": {"species": {"blossom_tree": 0.35, "silver_birch": 0.3, "elder_oak": 0.03, "ancient_oak": 0.1, "willow": 0.1, "birch": 0.12}, "sizes": {"sapling": 0.15, "young": 0.25, "mature": 0.45, "ancient": 0.12, "giant": 0.03}, "density": 18, "grouping": "clumps", "shrubs": {"rose_bush": 0.3, "hydrangea": 0.3, "lilac": 0.25, "elderflower": 0.15}, "shrubCount": 90, "ground": {"leaf_pile": 4}, "season": "spring", "groundColor": "#86b862"},
       "ground": {"surface": "grass", "second": "forest_floor", "mix": 0.15, "color": "#86b862", "moss": 0.8},
       "rocks": [{"kind": "standing_stone", "per": 1, "size": [2.5,3.8], "cluster": [5,8], "spread": 8}, {"kind": "mossy_boulder", "per": 2, "size": [1,2.2]}, {"kind": "crystal_cluster", "per": 2, "size": [0.6,1.2], "tone": "#e6d2ff"}],
-      "props": [{"kind": "flower_patch", "per": 90, "size": [0.7,1.4], "cluster": [2,5], "spread": 4}, {"kind": "mushroom_ring", "per": 6, "size": [1.1,1.6]}, {"kind": "glowcap", "per": 18, "size": [0.3,0.6]}, {"kind": "glow_plant", "per": 6, "size": [0.8,1.4]}, {"kind": "grass_tuft", "per": 420, "size": [0.6,1.1], "tone": "#96ce6e", "cluster": [2,5], "spread": 3}],
+      "props": [{"kind": "flower_patch", "per": 90, "size": [0.7,1.4], "cluster": [5,12], "spread": 7}, {"kind": "mushroom_ring", "per": 6, "size": [1.1,1.6]}, {"kind": "glowcap", "per": 18, "size": [0.3,0.6]}, {"kind": "glow_plant", "per": 6, "size": [0.8,1.4]}, {"kind": "grass_tuft", "per": 420, "size": [0.6,1.1], "tone": "#96ce6e", "cluster": [2,5], "spread": 3}],
       "climate": {"temperature": [0.3,0.75], "moisture": [0.4,0.9], "elevation": [0,0.5]},
       "aura": [-1,-0.45],
       "mood": "glow",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.95, "dry": 0.05, "height": 0.5}
     },
     "mushroom_forest": {
       "label": "Mushroom forest",
@@ -490,7 +523,8 @@
       "climate": {"temperature": [0.35,0.75], "moisture": [0.7,1], "elevation": [0,0.45]},
       "magic": [0.45,1],
       "mood": "gloom",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.35, "dry": 0.1, "height": 0.4}
     },
     "crystal_fields": {
       "label": "Crystal fields",
@@ -505,7 +539,8 @@
       "climate": {"temperature": [0,1], "moisture": [0,0.7], "elevation": [0,1]},
       "magic": [0.75,1],
       "mood": "glow",
-      "relief": 1.4
+      "relief": 1.4,
+      "grass": {"density": 0.1, "dry": 0.6, "height": 0.3}
     },
     "haunted_marsh": {
       "label": "Haunted marsh",
@@ -517,11 +552,12 @@
       "treeState": {"dead": 0.55, "bare": 0.25},
       "ground": {"surface": "mud", "second": "forest_floor", "mix": 0.35, "color": "#454a3e", "moss": 0.6},
       "rocks": [{"kind": "mossy_boulder", "per": 1.5, "size": [1,2], "tone": "#6c6c66"}, {"kind": "stone", "per": 8, "size": [0.3,0.6], "tone": "#6e6c66"}],
-      "props": [{"kind": "gravestone", "per": 10, "size": [0.8,1.4], "cluster": [3,7], "spread": 6}, {"kind": "reeds", "per": 90, "size": [1.3,2.2], "cluster": [3,7], "spread": 4}, {"kind": "puddle_ring", "per": 35, "size": [1.2,1.8]}, {"kind": "bone_scatter", "per": 6, "size": [0.9,1.3]}, {"kind": "glowcap", "per": 6, "size": [0.3,0.5]}],
+      "props": [{"kind": "gravestone", "per": 10, "size": [0.8,1.4], "cluster": [3,7], "spread": 6, "landmark": true}, {"kind": "reeds", "per": 90, "size": [1.3,2.2], "cluster": [3,7], "spread": 4}, {"kind": "puddle_ring", "per": 35, "size": [1.2,1.8]}, {"kind": "bone_scatter", "per": 6, "size": [0.9,1.3]}, {"kind": "glowcap", "per": 6, "size": [0.3,0.5]}],
       "climate": {"temperature": [0.2,0.75], "moisture": [0.75,1], "elevation": [0,0.15]},
       "aura": [0.45,1],
       "mood": "gloom",
-      "relief": 0.35
+      "relief": 0.35,
+      "grass": {"density": 0.5, "dry": 0.7, "height": 0.55}
     },
     "ash_plain": {
       "label": "Ash plain",
@@ -533,11 +569,12 @@
       "treeState": {"dead": 0.9},
       "ground": {"surface": "ash", "second": "dirt", "mix": 0.2, "color": "#6a6461", "moss": 0},
       "rocks": [{"kind": "obsidian_shard", "per": 4, "size": [0.8,1.8], "cluster": [1,3], "spread": 3}, {"kind": "boulder", "per": 2, "size": [1.2,2.6], "tone": "#5e5a58"}, {"kind": "scree_patch", "per": 4, "size": [2,3.5], "tone": "#5d5958"}],
-      "props": [{"kind": "ash_patch", "per": 16, "size": [0.9,1.6], "tone": "#77716c"}, {"kind": "bone_scatter", "per": 5, "size": [0.9,1.3]}, {"kind": "beast_skull", "per": 0.5, "size": [1.4,2.6]}, {"kind": "dry_grass", "per": 20, "size": [0.4,0.7], "tone": "#8e8a84"}],
+      "props": [{"kind": "ash_patch", "per": 16, "size": [0.9,1.6], "tone": "#77716c"}, {"kind": "bone_scatter", "per": 5, "size": [0.9,1.3]}, {"kind": "beast_skull", "per": 0.5, "size": [1.4,2.6], "landmark": true}, {"kind": "dry_grass", "per": 20, "size": [0.4,0.7], "tone": "#8e8a84"}],
       "climate": {"temperature": [0.2,0.9], "moisture": [0,0.5], "elevation": [0,0.5]},
       "aura": [0.6,1],
       "mood": "gloom",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.12, "dry": 1, "height": 0.35}
     },
     "blighted_wood": {
       "label": "Blighted wood",
@@ -553,7 +590,8 @@
       "climate": {"temperature": [0.25,0.8], "moisture": [0.45,1], "elevation": [0,0.55]},
       "aura": [0.6,1],
       "mood": "gloom",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.25, "dry": 0.8, "height": 0.4}
     },
     "gloom_hills": {
       "label": "Gloom hills",
@@ -569,7 +607,8 @@
       "climate": {"temperature": [0.2,0.7], "moisture": [0.2,0.8], "elevation": [0.3,0.7]},
       "aura": [0.5,1],
       "mood": "gloom",
-      "relief": 1.7
+      "relief": 1.7,
+      "grass": {"density": 0.85, "dry": 0.6, "height": 0.5}
     },
     "sky_meadow": {
       "label": "High sky meadow",
@@ -579,12 +618,13 @@
       "about": "A wind-combed meadow high above the clouds: pale grass, white and blue flowers, rune-carved stones, crystal flecks.",
       "trees": {"species": {"silver_birch": 0.4, "blossom_tree": 0.3, "pine": 0.3}, "sizes": {"young": 0.4, "mature": 0.5, "ancient": 0.1}, "density": 3, "grouping": "clumps", "shrubs": {"heather": 0.5, "lilac": 0.5}, "shrubCount": 40, "ground": {}, "season": "spring", "groundColor": "#a3c27a"},
       "ground": {"surface": "grass", "second": "gravel", "mix": 0.15, "color": "#a3c27a", "moss": 0.3},
-      "rocks": [{"kind": "standing_stone", "per": 0.6, "size": [2.5,3.6], "cluster": [3,5], "spread": 6}, {"kind": "boulder", "per": 1.5, "size": [1.2,2.6], "tone": "#b4b2ae"}, {"kind": "crystal_cluster", "per": 3, "size": [0.6,1.1], "tone": "#d8ecff"}],
-      "props": [{"kind": "grass_tuft", "per": 650, "size": [0.6,1.1], "tone": "#b7d989", "cluster": [3,7], "spread": 3}, {"kind": "flower_patch", "per": 60, "size": [0.6,1.3], "cluster": [1,4], "spread": 4}, {"kind": "rune_stone", "per": 0.6, "size": [0.9,1.2]}],
+      "rocks": [{"kind": "standing_stone", "per": 0.6, "size": [2.5,3.6], "cluster": [3,5], "spread": 6}, {"kind": "boulder", "per": 1.5, "size": [1.2,2.6], "tone": "#b4b2ae"}, {"kind": "crystal_cluster", "per": 3, "size": [0.6,1.1], "tone": "#d8ecff"}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}],
+      "props": [{"kind": "grass_tuft", "per": 650, "size": [0.6,1.1], "tone": "#b7d989", "cluster": [3,7], "spread": 3}, {"kind": "flower_patch", "per": 60, "size": [0.6,1.3], "cluster": [5,12], "spread": 7}, {"kind": "rune_stone", "per": 0.6, "size": [0.9,1.2]}],
       "climate": {"temperature": [0.3,0.7], "moisture": [0.3,0.8], "elevation": [0.55,0.88]},
       "magic": [0.55,1],
       "mood": "clear",
-      "relief": 1.3
+      "relief": 1.3,
+      "grass": {"density": 1, "dry": 0.15, "height": 0.5}
     },
     "ruin_desert": {
       "label": "Desert of ruins",
@@ -595,11 +635,12 @@
       "trees": {"species": {"palm_fan": 0.5, "dead_snag": 0.5}, "sizes": {"young": 0.4, "mature": 0.6}, "density": 0.6, "grouping": "clumps", "shrubs": {"shrub_dry": 1}, "shrubCount": 8, "ground": {}, "season": "summer", "groundColor": "#d8bf88"},
       "ground": {"surface": "sand", "second": "gravel", "mix": 0.15, "color": "#d8bf88", "moss": 0},
       "rocks": [{"kind": "sandstone_rock", "per": 4, "size": [1,3], "cluster": [1,3], "spread": 4}],
-      "props": [{"kind": "broken_column", "per": 7.2, "size": [2.5,5], "cluster": [2,5], "spread": 10}, {"kind": "ruined_pillar", "per": 4.5, "size": [0.9,1.25], "cluster": [2,5], "spread": 8}, {"kind": "ruined_wall", "per": 3.6, "size": [0.9,1.2], "cluster": [1,3], "spread": 8}, {"kind": "ruined_arch", "per": 0.5, "size": [1,1.25]}, {"kind": "beast_skull", "per": 0.6, "size": [1.6,3]}, {"kind": "ribcage", "per": 0.25, "size": [5,9]}, {"kind": "sand_ripple", "per": 24, "size": [1.2,2]}, {"kind": "dry_grass", "per": 10, "size": [0.5,0.8], "tone": "#cdb980"}],
+      "props": [{"kind": "broken_column", "per": 7.2, "size": [2.5,5], "cluster": [2,5], "spread": 10, "landmark": true}, {"kind": "ruined_pillar", "per": 4.5, "size": [0.9,1.25], "cluster": [2,5], "spread": 8, "landmark": true}, {"kind": "ruined_wall", "per": 3.6, "size": [0.9,1.2], "cluster": [1,3], "spread": 8, "landmark": true}, {"kind": "ruined_arch", "per": 0.5, "size": [1,1.25], "landmark": true}, {"kind": "beast_skull", "per": 0.6, "size": [1.6,3], "landmark": true}, {"kind": "ribcage", "per": 0.25, "size": [5,9], "landmark": true}, {"kind": "sand_ripple", "per": 24, "size": [1.2,2]}, {"kind": "dry_grass", "per": 10, "size": [0.5,0.8], "tone": "#cdb980"}],
       "climate": {"temperature": [0.6,1], "moisture": [0,0.25], "elevation": [0,0.5]},
       "magic": [0.35,1],
       "mood": "clear",
-      "relief": 0.9
+      "relief": 0.9,
+      "grass": {"density": 0.06, "dry": 1, "height": 0.4}
     },
     "tide_shore": {
       "label": "Coral shore",
@@ -615,7 +656,8 @@
       "needs": "coast",
       "magic": [0.35,1],
       "mood": "clear",
-      "relief": 0.4
+      "relief": 0.4,
+      "grass": {"density": 0.06, "dry": 0.6, "height": 0.4}
     },
     "spirit_wood": {
       "label": "Autumn spirit wood",
@@ -631,7 +673,8 @@
       "magic": [0.4,1],
       "aura": [-0.6,0.3],
       "mood": "dusk",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.5, "dry": 0.6, "height": 0.4}
     },
     "bone_fields": {
       "label": "Bone fields",
@@ -642,12 +685,13 @@
       "trees": {"species": {"dead_snag": 0.8, "acacia": 0.2}, "sizes": {"young": 0.4, "mature": 0.6}, "density": 1, "grouping": "random", "shrubs": {"shrub_dry": 1}, "shrubCount": 20, "ground": {"stump_broken": 1}, "season": "summer", "groundColor": "#a89a6a"},
       "treeState": {"dead": 0.6},
       "ground": {"surface": "dirt", "second": "grass", "mix": 0.35, "color": "#a89a6a", "moss": 0},
-      "rocks": [{"kind": "cairn", "per": 1.5, "size": [0.9,1.6], "cluster": [1,4], "spread": 5}, {"kind": "boulder", "per": 1, "size": [1.2,2.4], "tone": "#a39b8c"}],
-      "props": [{"kind": "ribcage", "per": 2.5, "size": [6,11]}, {"kind": "beast_skull", "per": 4, "size": [1.6,3]}, {"kind": "bone_scatter", "per": 14, "size": [0.9,1.4]}, {"kind": "skull_totem", "per": 0.6, "size": [0.9,1.1]}, {"kind": "dry_grass", "per": 352, "size": [0.6,1.1], "tone": "#c2ae70", "cluster": [2,6], "spread": 3}],
+      "rocks": [{"kind": "cairn", "per": 1.5, "size": [0.9,1.6], "cluster": [1,4], "spread": 5}, {"kind": "boulder", "per": 1, "size": [1.2,2.4], "tone": "#a39b8c"}, {"kind": "pebble", "per": 60, "size": [0.12,0.3], "cluster": [3,9], "spread": 2.5}],
+      "props": [{"kind": "ribcage", "per": 2.5, "size": [6,11], "landmark": true, "cluster": [2,4], "spread": 14}, {"kind": "beast_skull", "per": 4, "size": [1.6,3], "landmark": true, "cluster": [2,5], "spread": 10}, {"kind": "bone_scatter", "per": 14, "size": [0.9,1.4]}, {"kind": "skull_totem", "per": 0.6, "size": [0.9,1.1], "landmark": true}, {"kind": "dry_grass", "per": 352, "size": [0.6,1.1], "tone": "#c2ae70", "cluster": [2,6], "spread": 3}],
       "climate": {"temperature": [0.4,1], "moisture": [0.05,0.4], "elevation": [0,0.5]},
       "aura": [0.35,1],
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.95, "dry": 0.85, "height": 0.75}
     },
     "petrified_forest": {
       "label": "Stone forest",
@@ -663,7 +707,8 @@
       "climate": {"temperature": [0.35,0.9], "moisture": [0.1,0.4], "elevation": [0,0.6]},
       "magic": [0.3,0.85],
       "mood": "clear",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.25, "dry": 0.85, "height": 0.35}
     },
     "frostwood": {
       "label": "Frostwood",
@@ -678,7 +723,8 @@
       "climate": {"temperature": [0,0.25], "moisture": [0.4,1], "elevation": [0,0.7]},
       "magic": [0.4,1],
       "mood": "cold",
-      "relief": 1
+      "relief": 1,
+      "grass": {"density": 0.05, "dry": 0.4, "height": 0.3}
     }
   },
   "aliases": {

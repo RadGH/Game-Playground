@@ -90,7 +90,13 @@ function maskTexture(world, size = 512) {
   return tex;
 }
 
-export function createGrass(world, quality, { csm, seed = 99 } = {}) {
+/**
+ * opts (2026-11-30, for biomekit/): mask — a ready grass mask texture (same channels as maskTexture) instead of one
+ * read from this experiment's own world, so another kit can grow this grass over its own ground (then `world` only needs
+ * size, dim, heights and heightAt); fog — false uses three's ordinary scene fog instead of the height fog here;
+ * dryMax — how far dry ground may turn the blades straw-coloured (0.30 = this world's look).
+ */
+export function createGrass(world, quality, { csm, seed = 99, mask = null, fog = true, dryMax = 0.30 } = {}) {
   const radius = quality.grassDistance || 0;
   if (!quality.grass || radius <= 0) {
     // A stub with the same shape, so the app does not need to check whether grass exists.
@@ -151,7 +157,7 @@ export function createGrass(world, quality, { csm, seed = 99 } = {}) {
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), radius * 1.5);
 
   const tHeight = heightTexture(world);
-  const tMask = maskTexture(world, 512);
+  const tMask = mask || maskTexture(world, 512);
 
   const uniforms = {
     tHeight:   { value: tHeight },
@@ -166,6 +172,7 @@ export function createGrass(world, quality, { csm, seed = 99 } = {}) {
     uTipColor: { value: new THREE.Color(0x8cae52) },
     uBaseColor:{ value: new THREE.Color(0x36492a) },
     uDryColor: { value: new THREE.Color(0x93864f) },
+    uDryMax:   { value: dryMax },
   };
 
   const material = new THREE.MeshStandardMaterial({
@@ -178,7 +185,7 @@ export function createGrass(world, quality, { csm, seed = 99 } = {}) {
   });
 
   enhance(material, {
-    csm, fog: true, wind: false,
+    csm, fog, wind: false,
     uniforms,
     defines: { HD_GRASS: '' },
     vertex: {
@@ -291,6 +298,7 @@ export function createGrass(world, quality, { csm, seed = 99 } = {}) {
     fragment: {
       pars: /* glsl */`
         uniform vec3 uTipColor, uBaseColor, uDryColor;
+        uniform float uDryMax;
         varying float vBladeT;
         varying vec3  vTint;
         varying float vDry;
@@ -301,7 +309,7 @@ export function createGrass(world, quality, { csm, seed = 99 } = {}) {
           // Dry, straw-coloured grass only where the ground really is dry. At three quarters this
           // washed a whole meadow to cream, which is the first thing that stops a field reading
           // as grass at all.
-          g = mix( g, uDryColor, clamp( vDry * 0.30, 0.0, 1.0 ) );
+          g = mix( g, uDryColor, clamp( vDry * uDryMax, 0.0, 1.0 ) );
           g *= 0.78 + vTint.x * 0.42;
           // a touch of ambient occlusion at the root so the field has depth in it
           g *= mix( 0.55, 1.0, vBladeT * 0.8 + 0.2 );

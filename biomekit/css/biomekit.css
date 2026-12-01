@@ -81,3 +81,11 @@
   .bk-minimap { width: 120px; height: 120px; left: 8px; top: 8px; }
   .bk-hint { display: none; }
 }
+
+/* round 2: the gallery's list is the way to every kind — a row per kind, picked one highlighted */
+.bk-kinds li { padding: 0; border: 0; display: block; }
+.bk-kind { display: flex; width: 100%; justify-content: space-between; gap: 10px; padding: 6px 8px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--fg, #e8e8e8); font-size: 12.5px; text-align: left; }
+.bk-kind:hover { background: #1a1f22; border-color: var(--line); }
+.bk-kind[aria-pressed="true"] { background: #3b3020; border-color: var(--sand2); color: #fff2d6; }
+.bk-kind span:last-child { color: var(--muted); white-space: nowrap; }
+.bk-kind:focus-visible { outline: 2px solid var(--sand); outline-offset: 1px; }

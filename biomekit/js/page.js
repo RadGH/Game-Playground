@@ -10,7 +10,7 @@ import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
-import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, LOOKS } from './kit.js';
+import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS } from './kit.js';
 import { PROPS, BIOMES } from './data.js';
 
 stopPageZoom();
@@ -154,7 +154,7 @@ async function viewBiome() {
   scene.add(group);
   view = { group, stats: group.userData.stats, dispose: () => group.userData.dispose() };
   if (state.cam === 'above') { camera.position.set(0, py + 150, 120); controls.target.set(0, 0, 0); }
-  else { camera.position.set(-3, py + 6.5, 82); controls.target.set(0, py + 6, 20); }
+  else { const lift = Math.max(0, (B.relief ?? 1) - 1) * 9; camera.position.set(-3, py + 6.5 + lift, 82); controls.target.set(0, py + 6 + lift * 0.4, 20); }   // hilly biomes: look over the next rise
   controls.update(); frameSun(controls.target, 110);
   // the side panel
   $('b-name').textContent = B.label + (B.kind === 'fantasy' ? ' · fantasy' : '');
@@ -169,56 +169,119 @@ function climateWord(c) {
   return `${t < 0.2 ? 'frozen' : t < 0.4 ? 'cold' : t < 0.65 ? 'mild' : 'hot'}, ${m < 0.25 ? 'dry' : m < 0.6 ? 'moderate rain' : 'wet'}`;
 }
 
+// ---------------------------------------------------------------- the gallery (round 2: a real grid, one label at a time)
+// Kinds are sorted into size bands — small in front, big at the back — and each band is a grid of equal cells sized for
+// its biggest kind, so a rock needle never crowds a pebble. One label shows: the kind under the pointer (or tapped), or
+// the one picked in the list; the list on the side names them all and frames the camera on the one you pick.
+let gal = null;   // { cells: Map(kind → { x, z, w, d, h, info }), meshes, bounds }
+const BANDS = [{ max: 1.1, cols: [5, 3] }, { max: 3.2, cols: [4, 2] }, { max: 99, cols: [3, 2] }];
 async function viewGallery() {
   paintMood('clear'); wind.setSnow(0, { now: true });
   const kinds = Object.entries(PROPS.kinds).filter(([, p]) => p.group === state.group);
-  const cols = phone() ? 2 : 3, items = [], heads = [], rings = [];
-  let z = 0, rowDepth = 0, x0 = 0, maxX = 0, focusAt = null;
   const cover = { bare: { snow: 0, moss: 0 }, moss: { snow: 0, moss: 1 }, snow: { snow: 0.8, moss: 0 } }[state.cover];
-  kinds.forEach(([kind, P], i) => {
+  const info = kinds.map(([kind, P]) => {
     const size = P.sizeIs === 'scale' ? 1 : (P.size[0] + P.size[1]) / 2;
-    let reach = 0.5, h = 1;
+    let reach = 0.3, h = 0.3;
     for (let look = 0; look < LOOKS; look++) { const F = propFootprint(kind, look, size); reach = Math.max(reach, F.reach); h = Math.max(h, F.height); }
-    const step = Math.max(2.2, reach * 2.3);
-    if (i % cols === 0) { z += rowDepth; rowDepth = 0; x0 = 0; }
-    for (let look = 0; look < LOOKS; look++) {
-      const x = x0 + step * (look + 0.5);
-      items.push({ kind, x, y: 0, z, rot: 0.6 + look, size, scale: propFootprint(kind, look, size).scale, look, normal: [0, 1, 0], tone: P.tone, b: '_gallery' });
-      if (P.solid) for (const [lx, lz, lr] of propFootprint(kind, look, size).cols) { const c = Math.cos(0.6 + look), s = Math.sin(0.6 + look); rings.push({ x: x + lx * c + lz * s, z: z - lx * s + lz * c, r: lr }); }
-    }
-    if (kind === state.focus) focusAt = { x: x0 + step * 1.5, z, r: Math.max(step * 1.8, h * 1.6) };
-    heads.push({ text: P.label, small: `${n1(size)} m${P.sizeIs === 'scale' ? ' (as built)' : ''}${P.solid ? ' · solid' : ''}`, at: new THREE.Vector3(x0 + step * 1.5, 0, z + reach + 1.2), fant: !!P.fantasy });
-    x0 += step * 3 + 1.5; maxX = Math.max(maxX, x0);
-    rowDepth = Math.max(rowDepth, reach * 2 + 4.5, h * 0.35 + 4);
-  });
-  z += rowDepth;
-  const cx = maxX / 2, cz = z / 2;
+    return { kind, P, size, reach, h };
+  }).sort((a, b) => a.reach - b.reach);
+  const items = [], rings = [], cells = new Map();
+  let z = 0, maxX = 0;
+  for (const band of BANDS) {
+    const mine = info.filter(k => k.reach <= band.max && !k.placed);
+    if (!mine.length) continue;
+    const cols = band.cols[phone() ? 1 : 0], step = Math.max(1.6, Math.max(...mine.map(k => k.reach)) * 2.3), cellW = step * 3 + step * 0.6;
+    const rowD = Math.max(step * 1.6, Math.max(...mine.map(k => k.h)) * 0.5 + step);
+    mine.forEach((k, i) => {
+      k.placed = true;
+      const col = i % cols, row = Math.floor(i / cols), x0 = col * cellW, zz = -(z + row * rowD);   // small kinds nearest the camera, big ones behind
+      for (let look = 0; look < LOOKS; look++) {
+        const x = x0 + step * (look + 0.5), rot = 0.6 + look * 1.3, F = propFootprint(k.kind, look, k.size);
+        items.push({ kind: k.kind, x, y: 0, z: zz, rot, size: k.size, scale: F.scale, look, normal: [0, 1, 0], tone: k.P.tone, b: '_gallery' });
+        if (k.P.solid) for (const [lx, lz, lr] of F.cols) { const c = Math.cos(rot), s = Math.sin(rot); rings.push({ x: x + lx * c + lz * s, z: zz - lx * s + lz * c, r: lr }); }
+      }
+      cells.set(k.kind, { x: x0 + step * 1.5, z: zz, w: step * 3, d: step, h: k.h, info: k });
+      maxX = Math.max(maxX, x0 + cellW);
+    });
+    z += Math.ceil(mine.length / cols) * rowD + step * 0.4;
+  }
+  const cx = maxX / 2, cz = -z / 2;
   for (const it of items) { it.x -= cx; it.z -= cz; }
   for (const r of rings) { r.x -= cx; r.z -= cz; }
+  for (const c of cells.values()) { c.x -= cx; c.z -= cz; }
   const props = buildProps(items, { quality: LODQ[state.lod], wind, biomeOf: () => ({ ground: cover }) });
   const group = new THREE.Group(); group.add(props.group);
   const size = Math.max(maxX, z) + 40;
   const ground = makeGround({ size, center: [0, 0], biome: state.cover === 'snow' ? 'tundra' : 'meadow', res: 2 }); group.add(ground);
-  for (const h of heads) { h.at.x -= cx; h.at.z -= cz; label(h.text, h.small, h.at, h.fant); }
-  const p0 = person(-cx - 1.6, 0, -cz + 0.5, 0.3); if (p0) group.add(p0);
+  const first = [...cells.values()][0];
+  const p0 = person(first.x - first.w / 2 - 1.2, 0, first.z, 0.3); if (p0) group.add(p0);
   if (state.cols === 'on') group.add(colliderRings(rings, () => 0));
   scene.add(group);
-  view = { group, stats: { props: items.length, triangles: props.stats.triangles, meshes: props.stats.meshes + 1 }, dispose: () => { props.dispose(); ground.geometry.dispose(); } };
-  const far = Math.max(maxX, z);
-  labelReach = focusAt ? 40 : 160;
-  if (focusAt) { const fx = focusAt.x - cx, fz = focusAt.z - cz; camera.position.set(fx + focusAt.r * 0.35, focusAt.r * 0.45 + 1, fz + focusAt.r); controls.target.set(fx, focusAt.r * 0.12, fz); }
-  else { camera.position.set(0, far * 0.42 + 4, far * 0.62 + 8); controls.target.set(0, 0, -far * 0.08); }
-  controls.update(); frameSun(controls.target, far * 0.7 + 10);
+  gal = { cells, meshes: props.group.children, bounds: { w: maxX, d: z } };
+  view = { group, stats: { props: items.length, triangles: props.stats.triangles, meshes: props.stats.meshes + 1 }, dispose: () => { props.dispose(); ground.geometry.dispose(); gal = null; } };
+  labelReach = 1e9;
+  if (state.focus && cells.has(state.focus)) frameKind(state.focus); else frameAll();
   $('g-about').textContent = { rocks: 'Every rock in three looks, each built from its seed: boulders, slabs, needles, columns, ice, glowing lava and crystal. Sunk into the ground, never set on top of it.', plants: 'Mushrooms small and giant, glowing caps and plants, flowers, grass, reeds, cacti and thorns. Trees, bushes and ferns are the Tree Kit\'s.', remains: 'Ruins and remains: fallen columns, broken walls and archways, gravestones, great skulls and ribcages, bones and shells.', ground: 'Flat patches laid on the ground: lichen, cones, mushroom rings, roots, puddles, snow drifts, ripples, ash.' }[state.group];
   facts($('g-facts'), [['Kinds', n0(kinds.length)], ['Models shown', n0(items.length)], ['Triangles', n0(props.stats.triangles)]]);
   const ul = $('g-kinds'); ul.textContent = '';
-  for (const [, P] of kinds) {
-    const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
-    a.textContent = P.label; b.textContent = `${n1(P.size[0])}–${n1(P.size[1])}${P.sizeIs === 'scale' ? '×' : ' m'}${P.solid ? ' · solid' : ''}`;
-    if (P.fantasy) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = ' fantasy'; a.appendChild(t); }
-    li.append(a, b); ul.appendChild(li);
+  for (const k of info) {
+    const li = document.createElement('li'), btn = document.createElement('button'), a = document.createElement('span'), b = document.createElement('span');
+    btn.type = 'button'; btn.className = 'bk-kind'; btn.dataset.kind = k.kind; btn.setAttribute('aria-pressed', String(state.focus === k.kind));
+    a.textContent = k.P.label; b.textContent = `${n1(k.P.size[0])}–${n1(k.P.size[1])}${k.P.sizeIs === 'scale' ? '×' : ' m'}${k.P.solid ? ' · solid' : ''}`;
+    if (k.P.fantasy) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = ' fantasy'; a.appendChild(t); }
+    btn.append(a, b);
+    btn.onclick = () => {
+      state.focus = state.focus === k.kind ? null : k.kind;
+      for (const x of ul.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.kind === state.focus));
+      if (state.focus) frameKind(state.focus); else frameAll();
+    };
+    li.appendChild(btn); ul.appendChild(li);
   }
 }
+/** Frame the whole group: every cell in view, looking down the rows from the small ones at the front. */
+function frameAll() {
+  const { w, d } = gal.bounds, aspect = Math.max(0.45, camera.aspect), fov = THREE.MathUtils.degToRad(camera.fov);
+  const halfW = w / 2 + 1, need = halfW / (Math.tan(fov / 2) * aspect), dist = Math.max(need * 1.3, d * 0.8) + 2;
+  camera.position.set(0, dist * 0.7, d * 0.5 + dist * 0.55); controls.target.set(0, 0, -d * 0.08);
+  controls.update(); frameSun(controls.target, Math.max(w, d) * 0.7 + 10); showKindLabel(state.focus);
+}
+/** Frame one kind's three looks, close enough to read them. */
+function frameKind(kind) {
+  const c = gal.cells.get(kind); if (!c) return frameAll();
+  const aspect = Math.max(0.45, camera.aspect), r = Math.max((c.w * 0.62) / aspect, c.h * 1.4, 3);
+  camera.position.set(c.x + r * 0.2, Math.max(1.6, c.h * 0.55) + r * 0.35, c.z + r * 1.05); controls.target.set(c.x, c.h * 0.35, c.z);
+  controls.update(); frameSun(controls.target, Math.max(gal.bounds.w, gal.bounds.d) * 0.7 + 10); showKindLabel(kind);
+}
+/** The one label: over the kind picked or under the pointer. */
+function showKindLabel(kind) {
+  labels = []; labelsEl.textContent = '';
+  const c = kind && gal?.cells.get(kind); if (!c) return;
+  const P = c.info.P;
+  label(P.label, `${n1(c.info.size)} m${P.sizeIs === 'scale' ? ' (as built)' : ''}${P.solid ? ' · solid' : ''}`, new THREE.Vector3(c.x, 0, c.z + c.d * 0.55 + 0.4), !!P.fantasy);
+}
+// hover (mouse) or tap (touch) on a model shows its label; the picked one stays when the pointer leaves
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let hoverKind = null, downAt = null;
+function kindAt(ev) {
+  if (!gal) return null;
+  const b = renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX - b.left) / b.width) * 2 - 1, -((ev.clientY - b.top) / b.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(gal.meshes, false)[0];
+  return hit ? hit.object.name.split('|')[0] : null;
+}
+renderer.domElement.addEventListener('pointermove', ev => {
+  if (state.mode !== 'gallery' || ev.pointerType !== 'mouse' || ev.buttons) return;
+  const k = kindAt(ev); if (k === hoverKind) return;
+  hoverKind = k; showKindLabel(k || state.focus);
+});
+renderer.domElement.addEventListener('pointerdown', ev => { downAt = [ev.clientX, ev.clientY]; });
+renderer.domElement.addEventListener('pointerup', ev => {
+  if (state.mode !== 'gallery' || !downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) return;
+  const k = kindAt(ev); if (!k) return;
+  state.focus = k; for (const x of $('g-kinds').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.kind === k));
+  showKindLabel(k);
+});
 
 // ---------------------------------------------------------------- the region: climate cells → biomes → one plan
 const REGION = 360;
@@ -275,7 +338,7 @@ async function viewRegion() {
   const plan = planRegion({ biomeAt: M.biomeAt, bounds: [-REGION / 2, -REGION / 2, REGION / 2, REGION / 2], seed: state.rseed, groundAt: M.groundAt, avoid: M.avoid, density: 0.8, blend: 12 });
   paintMood('clear'); scene.fog.near = 520; scene.fog.far = 1500;   // a map seen from above: no haze over it (lessons rule 75)
   wind.setSnow(Math.max(0, ...plan.biomes.map(b => (BIOMES.biomes[b.id].ground.snow || 0) * (b.share > 0.25 ? 1 : 0.4))), { now: true });
-  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt: M.groundAt, biomeAt: M.biomeAt, groundSize: REGION + 60, res: [2, 2.6, 3.4][state.lod] });
+  const group = await buildBiome(plan, { quality: LODQ[state.lod], wind, groundAt: M.groundAt, biomeAt: M.biomeAt, avoid: M.avoid, groundSize: REGION + 60, res: [2, 2.6, 3.4][state.lod] });
   for (const m of roadMesh(M)) group.add(m);
   const tx = M.town.x, tz = M.town.z;
   for (const [dx, dz] of [[0, 0], [2.2, 1.2]]) { const p = person(tx + dx, M.groundAt(tx + dx, tz + dz), tz + dz, 2.4); if (p) group.add(p); }
@@ -346,7 +409,7 @@ function panelBiome() {
 }
 function panelGallery() {
   const el = $('g-group'); el.textContent = '';
-  for (const [g, name] of Object.entries(PROPS.groups)) chip(el, name, g === state.group, () => { state.group = g; url(); panelGallery(); rebuild(); });
+  for (const [g, name] of Object.entries(PROPS.groups)) chip(el, name, g === state.group, () => { state.group = g; state.focus = null; url(); panelGallery(); rebuild(); });
   seg($('g-lod'), state.lod, v => { state.lod = +v; panelGallery(); rebuild(); });
   seg($('g-cover'), state.cover, v => { state.cover = v; panelGallery(); rebuild(); });
   seg($('g-cols'), state.cols, v => { state.cols = v; panelGallery(); rebuild(); });
@@ -383,6 +446,7 @@ let hudT = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
   wind.update(dt); controls.update();
+  tickGrass(wind, clock.elapsedTime); view?.group?.userData?.grass?.update(camera.position);   // the grass field grows round the camera
   renderer.info.reset(); renderer.render(scene, camera); placeLabels();
   if ((hudT -= dt) < 0 && view) {
     hudT = 0.5;

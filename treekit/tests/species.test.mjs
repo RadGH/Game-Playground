@@ -40,6 +40,9 @@ test('every knob of every species changes the built tree (no knob without a read
       const sp = structuredClone(sp0);
       if (k.path.startsWith('roots.') && k.path !== 'roots.count') setKnob(sp, 'roots.count', 4);   // roots need roots
       if (k.path.startsWith('branches.') && k.path !== 'branches.count' && sp.branches.count === 0) setKnob(sp, 'branches.count', 2);
+      // a trunk so short that its whole root flare (the lowest 16%) is under the ground shows no flare: since the
+      // Elder grove root fix (2026-11-30) nothing buried is drawn wider than the trunk where it meets the grass
+      if (k.path === 'trunk.flare') { const c = storyPlan('x', 11, sp).trunk?.ctrl; if (c && c[0].y + 0.16 * (c[c.length - 1].y - c[0].y) < 0) continue; }
       const before = hashOf(build(sp));
       setKnob(sp, k.path, odd(k, getKnob(sp, k.path)));
       if (hashOf(build(sp)) === before) dead.push(`${id} ${k.path}`);

@@ -54,7 +54,7 @@ export class SpatialHash {
     this._ensure(n); this.n = n;
     const { head, next, cx, cz, xs, zs, inv, mask } = this;
     head.fill(-1);
-    for (let i = 0; i < n; i++) {
+    for (let i = n - 1; i >= 0; i--) {   // backwards, so each cell lists its members in list order
       const a = list[i], x = a.p ? a.p[0] : a.x, z = a.p ? a.p[2] : a.z;
       xs[i] = x; zs[i] = z;
       const ix = Math.floor(x * inv), iz = Math.floor(z * inv); cx[i] = ix; cz[i] = iz;
@@ -62,16 +62,18 @@ export class SpatialHash {
     }
     return this;
   }
-  /** Indices within r of (x, z) (by the positions at build time), skipping `skip`. */
-  near(x, z, r, out, skip = -1) {
+  /**
+   * Indices within r of (x, z) (by the positions at build time), skipping `skip`, cell by cell, each cell in list
+   * order. whole = true: everyone in the cells that reach r, unfiltered (a caller that measures live positions itself).
+   */
+  near(x, z, r, out, skip = -1, whole = false) {
     const { head, next, cx, cz, xs, zs, inv, mask } = this, r2 = r * r, max = out.length;
     const x0 = Math.floor((x - r) * inv), x1 = Math.floor((x + r) * inv), z0 = Math.floor((z - r) * inv), z1 = Math.floor((z + r) * inv);
     let k = 0;
     for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
       for (let j = head[hash2(ix, iz) & mask]; j !== -1; j = next[j]) {
         if (j === skip || cx[j] !== ix || cz[j] !== iz) continue;
-        const dx = xs[j] - x, dz = zs[j] - z;
-        if (dx * dx + dz * dz > r2) continue;
+        if (!whole) { const dx = xs[j] - x, dz = zs[j] - z; if (dx * dx + dz * dz > r2) continue; }
         out[k++] = j; if (k >= max) return k;
       }
     }
@@ -92,7 +94,7 @@ export class SpatialHash3 {
     this._ensure(n); this.n = n;
     const { head, next, c, ps, inv, mask } = this;
     head.fill(-1);
-    for (let i = 0; i < n; i++) {
+    for (let i = n - 1; i >= 0; i--) {
       const a = list[i], x = a.p ? a.p[0] : a.x, y = a.p ? a.p[1] : a.y, z = a.p ? a.p[2] : a.z;
       ps[i * 3] = x; ps[i * 3 + 1] = y; ps[i * 3 + 2] = z;
       const ix = Math.floor(x * inv), iy = Math.floor(y * inv), iz = Math.floor(z * inv);

@@ -16,6 +16,7 @@
 //   sim.step(dt, cameraPos?)   sim.scatter([x, y, z])   sim.land()   sim.takeOff()   sim.setThreats([...])   sim.debug()
 // Every bird: { p, v, mode, yaw, pitch, bank, phase, amp, fold, peck, look, seedR, scale } (what draw.js reads).
 import { makeRng, clamp, lerp } from './rng.js';
+import { SpatialHash } from '../../shared/crowd.js';   // the Crowd Kit's neighbour grid (no allocation per step)
 
 // speeds are shares of the kind's own flying speed (birds.js fly.speed); distances in metres; band = height above ground
 export const PRESETS = {
@@ -96,7 +97,8 @@ export function createFlockingSim(opts = {}) {
   let nextRotate = lerp(PRESETS.v.rotate[0], PRESETS.v.rotate[1], rng()), leaderChanges = 0;
   let cycleT = lerp(25, 45, rng()), cycleState = 'fly';
   const events = [];
-  const grid = new Map();
+  const grid = new SpatialHash(8), fliers = [];
+  let cand = new Int32Array(64);
 
   function makeArms() {
     const ids = birds.map(b => b.i);
@@ -121,27 +123,26 @@ export function createFlockingSim(opts = {}) {
 
   // ---- neighbours: a grid on the ground plane, cell = how far a bird looks
   function buildGrid() {
-    grid.clear();
+    fliers.length = 0;
+    for (const b of birds) if (b.mode === 'fly' || b.mode === 'takeoff') fliers.push(b);
     const c = P.view || 8;
-    for (const b of birds) {
-      if (b.mode !== 'fly' && b.mode !== 'takeoff') continue;
-      const k = ((Math.floor(b.p[0] / c) & 0xffff) << 16) | (Math.floor(b.p[2] / c) & 0xffff);
-      let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(b);
-    }
+    if (grid.cell !== c) { grid.cell = c; grid.inv = 1 / c; }
+    grid.build(fliers);
+    if (cand.length < fliers.length) cand = new Int32Array(fliers.length);   // room for the whole flock (only when it grows)
   }
   const near = [], nearD = [];
   function nearest(b, k) {
-    const c = P.view || 8, gx = Math.floor(b.p[0] / c), gz = Math.floor(b.p[2] / c), R2 = c * c;
+    const c = P.view || 8, R2 = c * c;
     near.length = 0; nearD.length = 0;
-    for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz++) {
-      const l = grid.get((((gx + ix) & 0xffff) << 16) | ((gz + iz) & 0xffff)); if (!l) continue;
-      for (const o of l) {
-        if (o === b) continue;
-        const dx = o.p[0] - b.p[0], dy = o.p[1] - b.p[1], dz = o.p[2] - b.p[2], d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 > R2) continue;
-        if (near.length < k) { near.push(o); nearD.push(d2); }
-        else { let w = 0; for (let j = 1; j < k; j++) if (nearD[j] > nearD[w]) w = j; if (d2 < nearD[w]) { near[w] = o; nearD[w] = d2; } }
-      }
+    // everyone within the view on the ground plane (the grid), then the 3D distance, keeping the k nearest
+    const n = grid.near(b.p[0], b.p[2], c, cand, -1, true);   // the 3 x 3 cells round it, measured live below
+    for (let q = 0; q < n; q++) {
+      const o = fliers[cand[q]];
+      if (o === b) continue;
+      const dx = o.p[0] - b.p[0], dy = o.p[1] - b.p[1], dz = o.p[2] - b.p[2], d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 > R2) continue;
+      if (near.length < k) { near.push(o); nearD.push(d2); }
+      else { let w = 0; for (let j = 1; j < k; j++) if (nearD[j] > nearD[w]) w = j; if (d2 < nearD[w]) { near[w] = o; nearD[w] = d2; } }
     }
     return near;
   }

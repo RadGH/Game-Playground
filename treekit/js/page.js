@@ -26,7 +26,7 @@ import { connectLive } from './live-client.js';
 import { STATES, SEASONS, LIVING_STATES, DEADWOOD, STATE_LABEL, SEASON_LABEL, stateHeight } from './states.js';
 import { planBiome, biomeList } from './biome.js';
 import { createFallingLeaves, makeLeafPiles, treeSource } from './effects.js';
-import { createWeather } from './weather-fx.js';
+import { createWeather, wetGroundMaterial } from './weather-fx.js';
 import { weatherNumbers, createLightning, WEATHER_KINDS, QUALITY_NAMES } from './weather.js';
 
 stopPageZoom();   // a pinch zooms the 3D view, never the whole page (iPhone)
@@ -175,7 +175,9 @@ function grassPatch(R, n, rng) {
 // Made once at the High tier (so the quality switch can go up and down without building anything new); the forest's
 // weather chips, the rain slider and Storm now drive it. Rain leans and gusts with the ONE wind; the ground darkens and
 // puddles fill as the rain soaks in, and dry out slowly after.
-const weather = createWeather(scene, { quality: 'high', wind, renderer, sun, wetUniforms: [snowWind.uniforms.uTreeSnow] });
+// the ground's own material darkens as it soaks (no edge); the sheet round the camera only adds puddles + shine
+const weather = createWeather(scene, { quality: 'high', wind, renderer, sun, darkenGround: false, wetUniforms: [snowWind.uniforms.uTreeSnow] });
+wetGroundMaterial(ground.material, weather);
 weather.setQuality(state.wq);
 const lightning = createLightning({ seed: 5 });
 const flashBg = new THREE.Color('#c9d6ff');

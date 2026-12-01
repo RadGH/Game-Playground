@@ -544,7 +544,10 @@ function createWetGround({ N, cell, heightAt, waterAt, darken, windU, mirrorScal
     varying vec3 vWorld;
     varying vec2 vFlat;
     varying float vDist;
-    float tkEdge() { return 1.0 - smoothstep( uRadius * 0.7, uRadius, length( vWorld.xz - uCenter ) ); }
+    // fade by distance from the CAMERA, well inside the sheet in every direction (owner 2026-11-30: "an elliptical layer
+    // of what sort of looks like 2d fog about 15m from the camera" — the sheet sat 26 m ahead and faded at its own edge,
+    // only ~15-20 m away to the sides and behind, so the wet look ended in a visible ring)
+    float tkEdge() { return 1.0 - smoothstep( uRadius * 0.5, uRadius * 0.85, length( vWorld.xz - cameraPosition.xz ) ); }   // the sheet reaches ≥ 0.75 of its half-width behind the camera, 1.25 ahead
     float tkFog() { return smoothstep( uFogNear, uFogFar, vDist ); }`;
   // the soaked ground darkens: this pass MULTIPLIES what is already drawn there (any ground, any shader)
   const darkMat = darken ? new THREE.ShaderMaterial({
@@ -984,6 +987,27 @@ function pxScale(camera, viewHeight = 720) {
  *   mirrorEvery  High: draw the mirror picture every Nth frame (2 halves its cost in a busy scene; the ripples hide the lag)
  *   debris       a DEBRIS kind (or null) for things blown along the ground; debrisFor(biome) instead, Farhold-style
  */
+/**
+ * Make a ground material darken as it soaks, EVERYWHERE (no edge): the even, distance-free part of 'wet'. Use it with
+ * createWeather({ darkenGround: false }) so the wet sheet round the camera only adds puddles and shine (which fade with
+ * distance on their own). Works on Lambert / Phong / Standard materials; returns the material.
+ *   wetGroundMaterial(ground.material, weather)
+ */
+export function wetGroundMaterial(material, weather, { darken = 0.34 } = {}) {
+  const uWet = weather.ground.uniforms.uWet;
+  const prev = material.onBeforeCompile;
+  material.onBeforeCompile = (sh, r) => {
+    prev?.(sh, r);
+    sh.uniforms.uTkWet = uWet;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTkWet;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 1.0 - uTkWet * ' + darken.toFixed(3) + ';');
+  };
+  material.customProgramCacheKey = () => 'tk-wet-ground-' + darken;
+  material.needsUpdate = true;
+  return material;
+}
+
 export function createWeather(scene, { quality = 'medium', wind = null, heightAt = () => 0, waterAt = null, renderer = null, sun = null, darkenGround = true, wetUniforms = [], debris = DEBRIS.leaves, debrisFor = null, treeLine = 0.6, mirrorEvery = 1 } = {}) {
   const name0 = qualityTier(quality), G0 = WEATHER_QUALITY[name0];
   const windU = wind?.uniforms ? { uWind: wind.uniforms.uWind, uWindWave: wind.uniforms.uWindWave, uTreeSnow: wind.uniforms.uTreeSnow } : stillWind();
@@ -1037,7 +1061,7 @@ export function createWeather(scene, { quality = 'medium', wind = null, heightAt
       const U = ground.uniforms;
       // the sheet sits mostly AHEAD of the camera (what you look at is what gets wet)
       camera.getWorldDirection(fwd); fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, -1); fwd.normalize();
-      const ahead = ground.half * 0.55;
+      const ahead = ground.half * 0.25;
       ground.drape(camera.position.x + fwd.x * ahead, camera.position.z + fwd.z * ahead);
       U.uWet.value = wet; U.uRain.value = N.rain || 0; U.uTime.value = time; U.uFlash.value = (ctx.flash || 0) * 0.6;
       U.uMode.value = reflectFor(q);

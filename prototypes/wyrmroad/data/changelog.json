@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-phone-memory",
+   "date": "2026-11-30",
+   "title": "Lighter on phones",
+   "items": [
+    "Phones use much less memory per character, so busy scenes with lots of people no longer risk closing the page."
+   ]
+  },
+  {
    "id": "2026-11-30-smarter-arcanist",
    "date": "2026-11-30",
    "title": "A smarter Arcanist companion",

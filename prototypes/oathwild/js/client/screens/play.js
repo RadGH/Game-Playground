@@ -22,6 +22,7 @@ import { createCamera } from '../play/camera.js';
 import { createPredictor } from '../play/predict.js';
 import { chapterLocks } from '../../world/chapters.js';
 import { createChapterVeil } from '../render/chapter-veil.js';
+import { createQuestMarks } from '../render/quest-marks.js';
 import { showChapter } from '../ui/chapter-card.js';
 import { createHud } from '../play/hud.js';
 import { createTouch } from '../play/touch.js';
@@ -32,7 +33,7 @@ import { targetKind, spellRow, chargeLength } from '../../rules/spells.js';
 import { telegraphFill } from '../../rules/telegraphs.js';
 import { castSteps, channelSteps, castMoveShare } from '../../rules/casting.js';
 import { sheetOf } from '../../rules/sheet.js';
-import { npcAt, npcPresent, liveObjects, questStatus, npcCall } from '../../world/quests.js';
+import { npcAt, npcPresent, liveObjects, questStatus, npcCall, offersQuest, takesQuest } from '../../world/quests.js';
 import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
 import { fmt } from '../../../../../shared/format.js';
@@ -135,6 +136,8 @@ export async function show(app, { enter = null } = {}) {
   }) : app.ground;
   const pred = createPredictor({ ground: predGround, combat: app.rules.data.combat });
   const veil = locks.has && !app.W.dungeon ? createChapterVeil(app.view, { T: app.W.terrain, locks }) : null;
+  // the ! and ? over quest givers, drawn IN the scene so houses and trees hide them (#203-#205; main story on a seal, #200)
+  const qMarks = app.questMarks = createQuestMarks(app.view);
   // a chapter title card: the chapter you are in when you arrive, and every new one as it opens (like a book's chapters)
   let openSeen = null;
   const chapterCheck = () => {
@@ -222,9 +225,6 @@ export async function show(app, { enter = null } = {}) {
   // report #209 (the killing blow showed no number): a unit that dies leaves this same update BEFORE its events are read,
   // so the spot it stood on is kept for that update's events (its last hit's number, its death)
   const goneAt = new Map();
-  const keepSpot = id => { const u = S.units.get(id); if (u) goneAt.set(id, [u.x, u.y, u.z]); };
-  const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y, u.z] : goneAt.get(id) || null; };
-  /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
   // report #214 (owner 2026-12-01: 'separate in combat and not-in-combat stances so that the character puts their
   // weapons at their waist or on their back when not in use, and take them out when entering combat. Press Z to
   // manually toggle it (desktop only, no mobile button)'): a hero's weapons are drawn while the server says they are in
@@ -240,6 +240,9 @@ export async function show(app, { enter = null } = {}) {
   }
   function sheathToggle() { const a = actors.get(S.meId); zSheath = !(a?.body?.sheathed); }
   const elWords = new Map();   // #201: foe|element -> until when its Weak / Resisted word stays quiet
+  const keepSpot = id => { const u = S.units.get(id); if (u) goneAt.set(id, [u.x, u.y, u.z]); };
+  const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y, u.z] : goneAt.get(id) || null; };
+  /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
   const drawDelay = e => (clockOff == null || e.at == null || Array.isArray(e.at) ? (app.tuning?.interpDelay ?? 0.1) : Math.max(0, Math.min(0.5, e.at - (performance.now() / 1000 + clockOff - (app.tuning?.interpDelay ?? 0.1)))));
   // ---------------------------------------------------------------- monster tells (lessons rule 39: every blow can be seen and dodged)
   // A monster winding up leans back into its swing. Only a SPECIAL shows a mark on the ground (owner report #137; D5
@@ -345,11 +348,11 @@ export async function show(app, { enter = null } = {}) {
       case 'hit': {
         const p = posOf(e.to);
         if (p) app.play.hud.number(p[0], p[1], p[2], `${e.crit ? '' : ''}${fmt(e.amount)}${e.crit ? '!' : ''}`, e.to === me ? 'hurt' : e.from === me ? (e.crit ? 'crit' : 'mine') : 'other');
+        // report #201: my blow on a weakness / a resistance — the word over the first one on each foe and element (6 s)
+        if (p && e.ek && e.from === me) { const k = `${e.to}|${e.element}`, t = performance.now(); if (!(elWords.get(k) > t)) { if (elWords.size > 200) elWords.clear(); elWords.set(k, t + 6000); app.play.hud.number(p[0], p[1] + 0.5, p[2], e.ek > 1 ? `Weak to ${e.element === 'physical' ? 'weapons' : e.element}` : 'Resisted', e.ek > 1 ? 'crit' : 'block'); } }
         // a shield took part of it (blocks by itself: js/rules/combat.js blockRoll): a "Blocked" word over the hero
         if (p && e.blocked > 0 && e.to === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], `Blocked ${fmt(e.blocked)}`, 'block'); app.sfx('status.block.apply'); }
         // D9: a shield bearer took my blow on its shield (hit it from the side): the word, a bright flash on the shield, the clang
-        // report #201: my blow on a weakness / a resistance — the word over the first one on each foe and element (6 s)
-        if (p && e.ek && e.from === me) { const k = `${e.to}|${e.element}`, t = performance.now(); if (!(elWords.get(k) > t)) { if (elWords.size > 200) elWords.clear(); elWords.set(k, t + 6000); app.play.hud.number(p[0], p[1] + 0.5, p[2], e.ek > 1 ? `Weak to ${e.element === 'physical' ? 'weapons' : e.element}` : 'Resisted', e.ek > 1 ? 'crit' : 'block'); } }
         if (p && e.shield && e.from === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], 'Blocked', 'block'); app.sfx('status.block.apply'); shieldFlash(e.to); }
         actors.get(e.to)?.act(e.blocked > 0 && S.units.get(e.to)?.info.k === 'player' ? 'block' : 'hit');
         const from = S.units.get(e.from);
@@ -496,14 +499,14 @@ export async function show(app, { enter = null } = {}) {
   }
   /** The key press shows at once (client prediction, CASE-PALADIN §4 phase 0): the body moves and the hands light up
    *  when the spell is ready and paid for; the server's 'cast' then adds the impacts without moving the body again. */
-  function predictCast(slot) {
-    const spell = slotSpell(slot), row = spell && rowOf(spell);
-    if (!readyToCast(spell, row)) return;
   /** known, off cooldown (within a step or so) and paid for: what the hands may light up for */
   function readyToCast(spell, row) {
     const me = meUnit();
     return !!(row && me && !me.downed && (S.cooldowns[spell] || 0) <= 0.2 && (me.mp ?? 0) >= (row.mp || 0));
   }
+  function predictCast(slot) {
+    const spell = slotSpell(slot), row = spell && rowOf(spell);
+    if (!readyToCast(spell, row)) return;
     lastCastAt = performance.now() / 1000;
     look.press(spell, row);
   }
@@ -921,6 +924,7 @@ export async function show(app, { enter = null } = {}) {
       else actors.playLoop(a, routineClip(IDLES[def.idle], nowS + (n.id.length * 7.3) % 11));
     }
     villagers?.update(dt, pred.state);
+    qMarks.update(S.npcs.filter(n => n.mark && Math.hypot(n.x - pred.state.x, n.z - pred.state.z) < 60), nowS, heightAt);
     // tags: enemies near, damaged ones, the party, people (with ! / ? for quests)
     S.tags = [];
     const tagR = app.tuning?.nameplateMetres || 38;
@@ -936,15 +940,12 @@ export async function show(app, { enter = null } = {}) {
       if (calm && S.target !== u.id && u.hp >= u.mh) continue;
       S.tags.push({ id: u.id, x: u.x, y: u.y, z: u.z, h: actors.get(u.id)?.height || 1.8, name: u.info.k === 'monster' ? (calm ? u.info.n : `${u.info.n} · ${u.info.lv}`) : u.info.ti ? `${u.info.n}, ${u.info.ti}` : u.info.n, cls, hp: calm ? (u.hp < u.mh ? u.hp / Math.max(1, u.mh) : null) : u.hostile || u.info.k === 'player' ? u.hp / Math.max(1, u.mh) : null });
     }
-    // people: the name within 22 m; a quest giver's ! / ? floats over the head (owner #188: not in front of the name) and
-    // shows from further away (60 m, no name) so you can find who has work for you across a town
+    // people: the name within 22 m (it waits for the body). A quest giver's ! / ? is not a tag any more: it is drawn in
+    // the 3D scene over the head (render/quest-marks.js, #203-#205) out to 60 m, so walls and trees hide it
     for (const n of S.npcs) {
       const d = Math.hypot(n.x - pred.state.x, n.z - pred.state.z);
-      // (a name waits for the body; a ! / ? doesn't — bodies load nearest first, one at a time, and the mark is how you
-      // find who has work for you from across town)
-      const shown = actors.shown('npc:' + n.id);
-      if ((d >= 22 && !(n.mark && d < 60)) || (!shown && !n.mark)) continue;
-      S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: d < 22 && shown ? n.name : '', mark: n.mark || '', cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
+      if (d >= 22 || !actors.shown('npc:' + n.id)) continue;
+      S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: n.name, mark: '', cls: `npc${n.mark ? ` quest${n.main ? ' story' : ''}` : ''}`, hp: null });
     }
     if ((slowTick += dt) > 0.5) {
       slowTick = 0;
@@ -1005,17 +1006,22 @@ export async function show(app, { enter = null } = {}) {
       if (!at) continue;
       const d = Math.hypot(at[0] - pred.state.x, at[1] - pred.state.z);
       if (d > 70) { if (actors.get('npc:' + n.id)) actors.drop('npc:' + n.id); continue; }
-      let mark = '';
+      // ? (a hand-in) beats ! (an offer); the main story beats a side quest — a giver of both shows the story seal (#200).
+      // Helpers (#211) show the same marks as the giver / hand-in they stand in for.
+      let mark = '', main = false;
+      const rank = (m, isMain) => (m === '?' ? 2 : 1) * 2 + (isMain ? 1 : 0);
       for (const q of Object.values(book.quests)) {
-        if (q.turnIn === n.id || q.giver === n.id) {
-          const s = questStatus(book, ws, q.id, { playerId: app.me?.char?.id, level: app.me?.char?.level, flags: app.me?.flags || [] });
-          if (q.turnIn === n.id && (s === 'ready' || (s === 'done' && !ws.quests[q.id]?.rewarded?.[app.me?.char?.id]))) { mark = '?'; break; }
-          if (q.giver === n.id && s === 'available') mark = '!';
-        }
+        const takes = takesQuest(q, n.id), offers = offersQuest(q, n.id);
+        if (!takes && !offers) continue;
+        const s = questStatus(book, ws, q.id, { playerId: app.me?.char?.id, level: app.me?.char?.level, flags: app.me?.flags || [] });
+        let m = '';
+        if (takes && (s === 'ready' || (s === 'done' && !ws.quests[q.id]?.rewarded?.[app.me?.char?.id]))) m = '?';
+        else if (offers && s === 'available') m = '!';
+        if (m && (!mark || rank(m, q.kind === 'main') > rank(mark, main))) { mark = m; main = q.kind === 'main'; }
       }
       if (!mark && n.services?.some(v => v.kind === 'arena') && app.arena?.rewards?.length) mark = '?';   // an arena reward to hand in
       const prev = S.npcs.find(x => x.id === n.id);
-      near.push({ id: n.id, name: n.name, x: at[0], z: at[1], quest: !!mark, mark, face: prev?.face, escort: esc.has(n.id) });
+      near.push({ id: n.id, name: n.name, x: at[0], z: at[1], quest: !!mark, mark, main, face: prev?.face, escort: esc.has(n.id) });
       actors.npc(n, { quest: !!mark });
     }
     S.npcs = near;
@@ -1040,6 +1046,7 @@ export async function show(app, { enter = null } = {}) {
       alive = false; cancelAnimationFrame(raf); lag?.stop();
       for (const off of offs) off();
       veil?.dispose();
+      qMarks.dispose(); if (app.questMarks === qMarks) app.questMarks = null;
       stopAim();
       landFx?.stop(); landFx = null;
       ambient.dispose();

@@ -22,7 +22,7 @@ export function myLog(app) {
   if (!c || !app.W) return { active: [], ready: [], available: [], done: [] };
   return withArenaRewards(app, questLog(app.W.book, wsLike(app), { playerId: c.id, level: c.level, flags: app.me?.flags || [] }));
 }
-const kindLabel = q => (q.kind === 'main' ? 'Main story' : q.kind === 'arena' ? 'Arena' : 'Side quest');
+const kindLabel = q => (q.kind === 'main' ? '<i class="ow-seal" aria-hidden="true"></i>Main story' : q.kind === 'arena' ? 'Arena' : 'Side quest');   // #200: the story's crimson seal
 /** Tracked quest ids (the HUD tracker reads this list; empty = it follows the main quest and the next ones). */
 export function tracked(app) { if (!Array.isArray(app.settings.tracked)) app.settings.tracked = []; return app.settings.tracked; }
 
@@ -39,7 +39,7 @@ export function open(app, opts = {}) {
       if (!list.length) { body.innerHTML = `<p class="ow-empty">${tab === 'active' ? 'No quests on the go. People with something to ask have a mark over their heads.' : tab === 'ready' ? 'Nothing to hand in.' : tab === 'available' ? 'Nobody you know has more to ask right now.' : 'No quests finished yet.'}</p>`; return; }
       const T = tracked(app);
       body.innerHTML = `<div class="ow-q-cols">
-        <ul class="ow-q-list">${list.map(q => `<li><button type="button" class="ow-q-item${sel?.id === q.id ? ' ow-q-sel' : ''}" data-q="${esc(q.id)}">
+        <ul class="ow-q-list">${list.map(q => `<li><button type="button" class="ow-q-item${q.kind === 'main' ? ' ow-q-story' : ''}${sel?.id === q.id ? ' ow-q-sel' : ''}" data-q="${esc(q.id)}">
           <span class="ow-q-lvl">${fmt(q.level)}</span><span class="ow-q-name"><b>${esc(q.title)}</b><small>${kindLabel(q)}${q.kind === 'arena' ? '' : ` · ${esc(regionLabel(app, questRegion(app, q)))}`}</small></span>
           ${q.id === mk ? '<span class="ow-q-trk ow-q-mk" aria-label="Marked"><i></i></span>' : T.includes(q.id) ? `<span class="ow-q-trk">${glyph('eye', 16)}</span>` : ''}${q.rewardWaiting ? `<span class="ow-q-trk ow-gold">${glyph('star', 16)}</span>` : ''}</button></li>`).join('')}</ul>
         ${sel ? detail(app, sel, tab, T) : ''}
@@ -65,12 +65,13 @@ function detail(app, q, tab, T) {
   const who = [];
   if (q.giver) who.push(`From ${esc(q.giver.name)}`);
   if (q.turnIn && q.turnIn.id !== q.giver?.id) who.push(`hand in to ${esc(q.turnIn.name)}`);
+  if (q.helpers?.length) who.push(`also ${q.helpers.map(h => `${esc(h.name)}${h.where ? ` ${esc(h.where)}` : ''}`).join(' or ')}`);   // #211: people near the next stretch
   return `<article class="ow-q-detail ow-card">
     <h3>${esc(q.title)}</h3>
     <p class="ow-dim">Level ${fmt(q.level)} · ${kindLabel(q)}${who.length ? ` · ${who.join(', ')}` : ''}</p>
     ${q.summary ? `<p>${esc(q.summary)}</p>` : ''}
     ${steps ? `<ol class="ow-q-steps">${steps}</ol>` : ''}
-    ${tab === 'ready' ? `<p class="ow-gold">${glyph('check', 16)} Done — go back to ${esc(q.turnIn?.name || 'the one who asked')}.</p>` : ''}
+    ${tab === 'ready' ? `<p class="ow-gold">${glyph('check', 16)} Done — go back to ${esc(q.turnIn?.name || 'the one who asked')}${q.helpers?.length ? ` or ${esc(q.helpers.map(h => h.name).join(' or '))}` : ''}.</p>` : ''}
     ${q.rewardWaiting ? `<p class="ow-gold">${glyph('star', 16)} Collect your reward from ${esc(q.turnIn?.name || 'the one who asked')}.</p>` : ''}
     ${q.rewards?.length ? `<div class="ow-q-rewards"><span class="ow-dim">Rewards</span>${q.rewards.map(r => `<span class="ow-svc-chip">${esc(r)}</span>`).join('')}</div>` : ''}
     <div class="ow-row ow-q-acts">

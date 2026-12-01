@@ -136,6 +136,10 @@
 .ow-q-lvl { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--edge); font-weight: 800; color: var(--gold); font-size: 14px; }
 .ow-q-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .ow-q-name small { color: var(--ink-dim); font-size: 13px; }
+/* #200 a main-story row: crimson edge, the seal before "Main story", the level ring in the story's colour */
+.ow-q-item.ow-q-story { border-left: 4px solid var(--story); background: linear-gradient(90deg, rgba(110, 16, 20, .35), rgba(0, 0, 0, .15) 60%); }
+.ow-q-story .ow-q-lvl { border-color: var(--story); background: rgba(110, 16, 20, .55); color: #ffe2b8; }
+.ow-q-story .ow-q-name small { color: #ffb4a0; }
 .ow-q-trk { color: var(--ink-dim); display: grid; }
 .ow-q-detail h3 { font-size: 19px; }
 .ow-q-detail p { margin: 6px 0; }
@@ -179,6 +183,10 @@
 .ow-map-dia { display: block; width: 11px; height: 11px; transform: rotate(45deg); background: #ffcf4a; border: 1.5px solid #3a2a10; }
 .ow-map-guide .ow-map-pin { border-color: #ffcf4a; background: #3a2a10; box-shadow: 0 0 0 2px rgba(255, 207, 74, .35), 0 2px 6px rgba(0, 0, 0, .5); }
 .ow-map-guide .ow-map-label { color: #ffe9a8; }
+/* #200 the main story's pin: crimson with a gold rim, always named */
+.ow-map-story.ow-map-quest .ow-map-pin, .ow-map-pin.ow-map-story-key { border-color: #f5c542; color: #ffe2b8; background: var(--story); }
+.ow-map-story.ow-map-quest .ow-map-label { color: #ffc8b8; }
+.ow-map-story.ow-map-guide .ow-map-pin { background: var(--story); }
 .ow-map-gate .ow-map-pin { border-color: #f3e2b8; background: #4a3420; color: #fff0d0; border-radius: 7px; }
 
 /* ---- the Places tab: every place you know of and how to get there (win-map.js placesTab) ---- */

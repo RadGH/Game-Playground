@@ -41,7 +41,9 @@ body.ow-touch .hud-mini-place { font-size: 12px; letter-spacing: 0; margin-top: 
 /* each tracked quest is a button: tap → it becomes the marked one (gold diamond); tap the marked one → the Quests window */
 .hud-q { display: grid; gap: 1px; width: 100%; padding: 5px 8px 6px 10px; text-align: left; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
   border: 0; border-left: 3px solid var(--edge); border-radius: 0 8px 8px 0; background: linear-gradient(90deg, rgba(20, 16, 11, .55), rgba(20, 16, 11, .12)); text-shadow: inherit; }
-.hud-q.main { border-left-color: var(--gold-deep); }
+.hud-q.main { border-left-color: var(--story); border-left-width: 4px; }   /* #200 the main story stands apart */
+.hud-q.main b { color: #ffd9c8; }
+.hud-q.main.on { border-left-color: var(--story); background: linear-gradient(90deg, rgba(110, 16, 20, .7), rgba(30, 22, 10, .2)); }
 .hud-q.on { border-left-color: #ffcf4a; background: linear-gradient(90deg, rgba(58, 42, 14, .78), rgba(30, 22, 10, .2)); }
 .hud-q b { display: flex; align-items: center; gap: 6px; color: #fff2d2; font-size: 14px; line-height: 1.2; }
 .hud-q-dia { flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid rgba(255, 207, 74, .55); }
@@ -118,7 +120,7 @@ body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
 .hud-down h3 { color: #ffb4a0; font-size: 22px; margin-bottom: 6px; } .hud-down p { margin: 8px 0; }
 .hud-plates, .hud-nums { position: absolute; inset: 0; overflow: hidden; }
 .hud-plate { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 2px; font-size: 13px; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 3px #000; will-change: transform; }
-.hud-plate b { color: #ffe9c0; } .hud-plate.foe b { color: #ffab95; } .hud-plate.ally b { color: #9fd6ff; } .hud-plate.npc b { color: #f4ecd8; } .hud-plate.quest b { color: var(--gold); } .hud-plate.boss b { color: #ffcf6a; font-size: 15px; }
+.hud-plate b { color: #ffe9c0; } .hud-plate.foe b { color: #ffab95; } .hud-plate.ally b { color: #9fd6ff; } .hud-plate.npc b { color: #f4ecd8; } .hud-plate.quest b { color: var(--gold); } .hud-plate.quest.story b { color: #ffb4a0; } .hud-plate.boss b { color: #ffcf6a; font-size: 15px; }
 .hud-qmark { font: 900 34px/1 Georgia, 'Times New Roman', serif; font-style: normal; color: #ffd24a; -webkit-text-stroke: 1.5px #3a2400; text-shadow: 0 2px 0 #3a2400, 0 0 10px rgba(255, 196, 60, 0.65); animation: hud-qmark-bob 1.6s ease-in-out infinite; margin-bottom: 2px; }
 .hud-qmark.turnin { color: #ffe680; }
 .hud-qmark[hidden] { display: none; }
@@ -235,11 +237,11 @@ body.ow-touch .hud-bar-row > .hud-potion { display: none; }
 .hud-foe-chip.shielded, .hud-foe-chip.shield { color: #cfe6ff; border-color: rgba(150, 200, 255, .65); }
 .hud-foe-chip.vampiric { color: #ff9aa6; border-color: rgba(230, 90, 110, .65); }
 .hud-foe-chip.interrupt, .hud-foe-chip.spacing { color: #e8dcc0; border-color: rgba(200, 190, 160, .45); background: rgba(40, 34, 26, .85); }
-.hud-target.champion { border-color: #d98a3a; }
-
 /* report #201: elemental weakness / resistance chips (js/rules/elements.js elementLines) */
 .hud-foe-chip.weak { color: #ffe27a; border-color: rgba(255, 214, 90, .75); background: rgba(70, 50, 14, .88); }
 .hud-foe-chip.resist { color: #b9c6d6; border-color: rgba(160, 176, 196, .55); background: rgba(30, 34, 42, .88); }
+.hud-target.champion { border-color: #d98a3a; }
+
 /* ---- a chapter's title card (ui/chapter-card.js; owner 2026-11-30 "one clear way forward … like nwn2") ---- */
 .ow-chap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: auto; opacity: 0; transition: opacity .9s ease; background: radial-gradient(ellipse at center, rgba(10, 8, 5, .55) 0%, rgba(10, 8, 5, .25) 45%, rgba(10, 8, 5, 0) 75%); }
 .ow-chap.ow-chap-in { opacity: 1; }

@@ -1,5 +1,5 @@
 {
-  "_doc": "Oathwild's quests (world builder 2026-11-23). js/world/quests.js is the one reader. Progress belongs to the shared world; each player collects the reward once from `turnIn` (also a player who joins later). `level` = the level the quest is made for; it can be taken from `minLevel` (default level - 2). Step kinds: talk (npc, say, options = a story choice: `flag` sets a world flag, `personalFlag` one for the chooser), kill (targets: monster id and/or camp, count, label; kills by anyone in the world count once the quest is started), collect (objects = quest containers in data/placements.json `objects`; taking the quest item from each counts), use (objects to use), reach (place in data/map.json), escort (npc follows the nearest hero to place `to`). `worldFlags` on a step or in rewards are set for everyone. Rewards: xp, gold, items / pick (Emberveil base keys, made at the quest level), flags (personal, e.g. the pact or a class contract), byChoice (parts swapped by the choice the group made). XP sizing (Guessed): side quests 30 + 22 x level, main quests 45 + 30 x level, so quests give about half of the XP from level 1 to 10 and kills the rest (tests/world/bot.test.mjs measures it).",
+  "_doc": "Oathwild's quests (world builder 2026-11-23). js/world/quests.js is the one reader. Progress belongs to the shared world; each player collects the reward once from `turnIn` (also a player who joins later). `level` = the level the quest is made for; it can be taken from `minLevel` (default level - 2). Step kinds: talk (npc, say, options = a story choice: `flag` sets a world flag, `personalFlag` one for the chooser), kill (targets: monster id and/or camp, count, label; kills by anyone in the world count once the quest is started), collect (objects = quest containers in data/placements.json `objects`; taking the quest item from each counts), use (objects to use), reach (place in data/map.json), escort (npc follows the nearest hero to place `to`). `worldFlags` on a step or in rewards are set for everyone. `helpers` = people near the next stretch of the map (owner #211: 'There should be an NPC near the zone which can give you the same quest without having to go back to town every time') who can offer the quest and take its hand-in, as the giver and turnIn do. Rewards: xp, gold, items / pick (Emberveil base keys, made at the quest level), flags (personal, e.g. the pact or a class contract), byChoice (parts swapped by the choice the group made). XP sizing (Guessed): side quests 30 + 22 x level, main quests 45 + 30 x level, so quests give about half of the XP from level 1 to 10 and kills the rest (tests/world/bot.test.mjs measures it).",
   "quests": {
     "silent_bell": {
       "title": "The Silent Bell", "kind": "main", "region": "brightwater_vale", "level": 1, "minLevel": 1,
@@ -17,7 +17,7 @@
     },
     "tracks_by_the_river": {
       "title": "Tracks by the River", "kind": "main", "region": "brightwater_vale", "level": 2,
-      "giver": "brother_tobin", "turnIn": "captain_edda", "requires": { "quests": ["silent_bell"] },
+      "giver": "brother_tobin", "turnIn": "captain_edda", "helpers": ["ford_sergeant"], "requires": { "quests": ["silent_bell"] },
       "summary": "Someone has been carrying shrine candles away along the river at night.",
       "offer": ["The shrine's candle chest is half empty, and there were wet footprints on the floor.", "The fisher says lights move along Lantern Reach at night. Will you look there, and take what you find to Captain Brandt?"],
       "acceptReply": "Follow the river south from the bridge. Lantern Reach is the shallow bend.",
@@ -30,7 +30,7 @@
     },
     "the_ford_road": {
       "title": "The Ford Road", "kind": "main", "region": "brightwater_vale", "level": 3,
-      "giver": "captain_edda", "turnIn": "captain_edda", "requires": { "quests": ["tracks_by_the_river"] },
+      "giver": "captain_edda", "turnIn": "captain_edda", "helpers": ["ford_sergeant", "oldhill_sister"], "requires": { "quests": ["tracks_by_the_river"] },
       "summary": "The bandits at the ford sell to anyone. Their chief keeps a ledger.",
       "offer": ["The bandits at the ford have been selling to the Choir. Candles, rope, lamp oil.", "Their chief writes everything down. He cannot help himself. Bring me that ledger, and bring the chief down."],
       "acceptReply": "Take the Ford Road south. Go with friends if you have them.",
@@ -43,7 +43,7 @@
     },
     "the_hollow_choir": {
       "title": "The Hollow Choir", "kind": "main", "region": "brightwater_vale", "level": 3,
-      "giver": "captain_edda", "turnIn": "elder_maren", "requires": { "quests": ["the_ford_road"] },
+      "giver": "captain_edda", "turnIn": "elder_maren", "helpers": ["ford_sergeant", "oldhill_sister", "gate_warden"], "requires": { "quests": ["the_ford_road"] },
       "summary": "The Choir's Speaker holds the Old Hill Shrine. Break the Choir and light the flame again.",
       "offer": ["The Old Hill Shrine. Their Speaker is there, singing the flame out.", "Climb the Old Hill Path, break the Choir, and light the shrine again. Then go to the elder. She will want to hear it from you."],
       "acceptReply": "The path starts south of the village, past the fields. Touch the waystone at the bottom of the hill first.",
@@ -57,7 +57,7 @@
     },
     "through_the_gate": {
       "title": "Through the Thornmere Gate", "kind": "main", "region": "thornmere_wilds", "level": 3,
-      "giver": "elder_maren", "turnIn": "ranger_captain_fen", "requires": { "quests": ["the_hollow_choir"] },
+      "giver": "elder_maren", "turnIn": "ranger_captain_fen", "helpers": ["oldhill_sister", "gate_warden"], "requires": { "quests": ["the_hollow_choir"] },
       "summary": "Carry the Speaker's warning east, through the gap in the Thornback Ridge, to Thornwatch.",
       "offer": ["Follow the Lark Road east, through the Thornmere Gate. Ranger-Captain Fen Asher keeps the lodge at Thornwatch.", "The Wilds are older than the vale, and less polite. Touch the gate shrine on the way, so it knows you."],
       "acceptReply": "Go well. Larkford will keep a light for you.",
@@ -71,7 +71,7 @@
     },
     "words_of_the_grove": {
       "title": "Words of the Grove", "kind": "main", "region": "thornmere_wilds", "level": 3,
-      "giver": "ranger_captain_fen", "turnIn": "archdruid_teodor", "requires": { "quests": ["through_the_gate"] },
+      "giver": "ranger_captain_fen", "turnIn": "archdruid_teodor", "helpers": ["barrow_scout"], "requires": { "quests": ["through_the_gate"] },
       "summary": "Ask the druids how the Barrow King was bound, and how to bind him again.",
       "offer": ["Take the Grove Trail north to the Druid Circle. Archdruid Teodor is older than my lodge and twice as stubborn.", "Ask him how the King was bound. And be polite to the trees."],
       "acceptReply": "North along the Grove Trail. You cannot miss the stones.",
@@ -98,7 +98,7 @@
     },
     "the_barrow_king": {
       "title": "The Barrow King", "kind": "main", "region": "thornmere_wilds", "level": 5,
-      "giver": "archdruid_teodor", "turnIn": "ranger_captain_fen", "requires": { "quests": ["seal_stones"] },
+      "giver": "archdruid_teodor", "turnIn": "ranger_captain_fen", "helpers": ["barrow_scout"], "requires": { "quests": ["seal_stones"] },
       "summary": "Defeat the oathbreaker in his barrow and bring his crown to Thornwatch.",
       "offer": ["He sits on his stone throne with his crown on his knees, waiting for the seals to fail.", "End him. Bring the crown to Fen Asher; it must not stay in the dark."],
       "acceptReply": "The barrow's mouth faces the morning. Go in together if you can.",

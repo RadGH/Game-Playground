@@ -20,6 +20,10 @@
 //   npcAt(book, ws, npcId)                where the NPC stands now (escorts walk; `moves` relocates)
 //   servicesOf(book, ws, npcId, ctx)      shop / trainer / stable / respec / pact, with prices that read the world
 //   markerOf(book, ws, id)                where the current step points: { at: [x, z], radius, label }
+//   offersQuest(q, npcId) / takesQuest(q, npcId)   the giver / hand-in, or one of the quest's `helpers` (owner #211:
+//                                         people near the next stretch who offer it and take it in, so nobody walks
+//                                         back to town for every order)
+//   storyStep(book, ws, ctx)              the main story's next step in plain words, naming who and where (#211)
 //
 // ctx = { playerId, level, flags } (flags = world-state flagsFor(ws, playerId)).
 
@@ -34,6 +38,11 @@ export function npcCall(n, { start = false } = {}) {
   if (!n) return start ? 'Someone' : 'someone';
   return n.role ? `${start ? 'The' : 'the'} ${n.name}` : n.name;
 }
+
+/** Who can offer quest q: its giver, or one of its helpers (#211). */
+export const offersQuest = (q, npcId) => !!npcId && (q.giver === npcId || !!q.helpers?.includes(npcId));
+/** Who can take quest q's hand-in (and pay its reward): its turnIn, or one of its helpers (#211). */
+export const takesQuest = (q, npcId) => !!npcId && (q.turnIn === npcId || !!q.helpers?.includes(npcId));
 
 export const STEP_KINDS = Object.freeze(['talk', 'kill', 'collect', 'reach', 'use', 'escort']);
 
@@ -68,6 +77,7 @@ export function checkBook(book) {
   for (const q of Object.values(Q)) {
     if (q.giver && !N[q.giver]) out.push(`${q.id}: giver ${q.giver} missing`);
     if (q.turnIn && !N[q.turnIn]) out.push(`${q.id}: turnIn ${q.turnIn} missing`);
+    for (const h of q.helpers || []) if (!N[h]) out.push(`${q.id}: helper ${h} missing`);
     for (const r of q.requires?.quests || []) if (!Q[r]) out.push(`${q.id}: needs unknown quest ${r}`);
     if (!q.steps?.length) out.push(`${q.id}: no steps`);
     for (const s of q.steps || []) {
@@ -132,7 +142,7 @@ function enterStep(book, ws, id) {
 function ready(book, ws, id) {
   const q = book.quests[id];
   if (!q.turnIn) return finish(book, ws, id);
-  return [{ t: 'quest-ready', quest: id, text: `Return to ${npcCall(book.npcs[q.turnIn])}.` }];
+  return [{ t: 'quest-ready', quest: id, text: `Return to ${handInWords(book, q)}.` }];
 }
 
 function finish(book, ws, id) {
@@ -323,6 +333,7 @@ export function questLog(book, ws, ctx = {}) {
       id, title: q.title, kind: q.kind, region: q.region, level: q.level, status, summary: q.summary,
       giver: q.giver ? { id: q.giver, name: npcCall(book.npcs[q.giver]), at: book.npcs[q.giver].at } : null,
       turnIn: q.turnIn ? { id: q.turnIn, name: npcCall(book.npcs[q.turnIn]), at: book.npcs[q.turnIn].at } : null,
+      helpers: (q.helpers || []).filter(h => book.npcs[h]).map(h => ({ id: h, name: npcCall(book.npcs[h]), at: book.npcs[h].at, where: placeWords(book, book.npcs[h].at) })),
       steps: q.steps.map((s, i) => ({ id: s.id, text: s.text, done: !!st && (st.done || i < st.step), current: !!st && !st.done && i === st.step })).filter((s, i) => !st || st.done || i <= st.step),
       progress: st && !st.done ? progressText(book, ws, id) : null,
       marker: markerOf(book, ws, id),
@@ -386,9 +397,9 @@ export function talkTo(book, ws, npcId, ctx = {}) {
     const q = book.quests[id];
     const status = questStatus(book, ws, id, ctx);
     const st = ws.quests[id];
-    if (q.turnIn === npcId && status === 'ready') options.push({ id: `turnin:${id}`, text: `${q.title} (done)`, kind: 'turnin' });
-    if (q.turnIn === npcId && status === 'done' && ctx.playerId && !st.rewarded[ctx.playerId]) options.push({ id: `reward:${id}`, text: `${q.title}: collect your reward`, kind: 'reward' });
-    if (q.giver === npcId && status === 'available') options.push({ id: `offer:${id}`, text: q.title, kind: 'offer' });
+    if (takesQuest(q, npcId) && status === 'ready') options.push({ id: `turnin:${id}`, text: `${q.title} (done)`, kind: 'turnin' });
+    if (takesQuest(q, npcId) && status === 'done' && ctx.playerId && !st.rewarded[ctx.playerId]) options.push({ id: `reward:${id}`, text: `${q.title}: collect your reward`, kind: 'reward' });
+    if (offersQuest(q, npcId) && status === 'available') options.push({ id: `offer:${id}`, text: q.title, kind: 'offer' });
     if (status === 'active') {
       const s = q.steps[st.step];
       if (s.kind === 'talk' && s.npc === npcId) options.push({ id: `step:${id}`, text: s.ask || q.title, kind: 'step' });
@@ -419,7 +430,8 @@ export function choose(book, rules, ws, npcId, optionId, ctx = {}) {
   }
   if (kind === 'service') { res.open = { kind: qid, npc: npcId, ...servicesOf(book, ws, npcId, ctx).find(s => s.kind === qid) }; return res; }
   if (kind === 'offer') {
-    res.lines = [...q.offer];
+    // a helper passes the giver's words on (#211): "Captain Edda Brandt left word with me:" + the offer
+    res.lines = q.giver && q.giver !== npcId && q.helpers?.includes(npcId) ? [`${npcCall(book.npcs[q.giver], { start: true })} left word with me:`, ...q.offer] : [...q.offer];
     res.options = [{ id: `accept:${qid}`, text: q.acceptText || 'I will do it.', kind: 'accept' }, { id: 'bye', text: 'Not now.', kind: 'bye' }];
     return res;
   }
@@ -456,18 +468,56 @@ export function choose(book, rules, ws, npcId, optionId, ctx = {}) {
     res.events = [{ t: 'escort-start', quest: qid, npc: npcId }];
     return res;
   }
-  if (kind === 'turnin' && st && !st.done && st.step >= q.steps.length && q.turnIn === npcId) {
-    res.lines = [...(q.done || [])];
+  if (kind === 'turnin' && st && !st.done && st.step >= q.steps.length && takesQuest(q, npcId)) {
+    res.lines = q.turnIn !== npcId ? [`I will send word to ${npcCall(book.npcs[q.turnIn])}. Here is what was promised.`] : [...(q.done || [])];
     res.events = finish(book, ws, qid);
     if (ctx.char) res.rewards = claimReward(book, rules, ws, qid, ctx.char, ctx);
     return res;
   }
-  if (kind === 'reward' && st?.done && q.turnIn === npcId && ctx.char) {
-    res.lines = [...(q.done || [])];
+  if (kind === 'reward' && st?.done && takesQuest(q, npcId) && ctx.char) {
+    res.lines = q.turnIn !== npcId ? ['Here is what was promised.'] : [...(q.done || [])];
     res.rewards = claimReward(book, rules, ws, qid, ctx.char, ctx);
     return res;
   }
   return res;
+}
+
+// ---------------------------------------------------------------- the story's next step (#211)
+
+/** The nearest named place to a spot, as words ("by the Thornmere Gate"), or ''. */
+export function placeWords(book, at) {
+  if (!at) return '';
+  let best = null, bd = Infinity;
+  for (const p of Object.values(book.places)) { if (!p.at || elsewhere(book, p)) continue; const d = Math.hypot(p.at[0] - at[0], p.at[1] - at[1]); if (d < bd) { bd = d; best = p; } }
+  return best && bd < 120 ? `${bd < 25 ? 'at' : 'near'} ${best.name}` : '';
+}
+/** "Captain Edda Brandt in Larkford, or the Gate Warden on the Gate road" — the hand-in and its helpers. */
+export function handInWords(book, q) {
+  const who = [q.turnIn, ...(q.helpers || [])].filter((v, i, a) => v && a.indexOf(v) === i && book.npcs[v]);
+  return who.map(id => { const n = book.npcs[id], w = placeWords(book, n.at); return `${npcCall(n)}${w ? ` ${w}` : ''}`; }).join(', or ') || 'the quest giver';
+}
+function offerWords(book, q) {
+  const who = [q.giver, ...(q.helpers || [])].filter((v, i, a) => v && a.indexOf(v) === i && book.npcs[v]);
+  return who.map(id => { const n = book.npcs[id], w = placeWords(book, n.at); return `${npcCall(n)}${w ? ` ${w}` : ''}`; }).join(', or ');
+}
+/**
+ * The main story's next step in plain words (#211: a closed road said "Elder Maren will send for you when the time comes",
+ * a dead end). The quest you are on: its step (or who takes the hand-in, helpers included); else the next main quest you
+ * can take and everyone who offers it; else a level to reach. '' when the story is done.
+ */
+export function storyStep(book, ws, ctx = {}) {
+  const main = book.order.map(id => book.quests[id]).filter(q => q.kind === 'main');
+  const on = main.find(q => ws.quests?.[q.id] && !ws.quests[q.id].done);
+  if (on) {
+    const st = ws.quests[on.id];
+    if (st.step >= on.steps.length) return `${on.title}: done — hand it in to ${handInWords(book, on)}.`;
+    return `${on.title}: ${on.steps[st.step].text}`;
+  }
+  const next = main.find(q => !ws.quests?.[q.id] && (q.requires?.quests || []).every(r => ws.quests?.[r]?.done));
+  if (!next) return '';
+  const lv = refusal(book, ws, next.id, ctx);
+  if (lv && /level/.test(lv)) return `Next: "${next.title}" — ${lv}`;
+  return `Next: "${next.title}" — ask ${offerWords(book, next)}.`;
 }
 
 /**

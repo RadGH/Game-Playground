@@ -137,6 +137,25 @@
       "lines": [
         { "flag": "tamsin_safe", "say": ["Mire-mint, bog-lily, and one very angry frog. Good haul!"] },
         { "say": ["My lantern went out and every path looks the same. Please, which way is dry?"] }
+      ] },
+    "ford_sergeant": { "name": "Watch Sergeant", "role": true, "title": "Larkford Watch, Ford Road post", "place": "ford_post", "at": [-24, 95], "face": 1.6, "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "mail", "colour": "#3c5f8c", "fallback": "male" },
+      "lines": [
+        { "flag": "bandits_broken", "say": ["The ford is ours again. The captain says I can hand out her orders out here, so you need not walk back to town."] },
+        { "say": ["The captain posted me here so you need not walk back to Larkford for every order. Ask me what she wants next."] }
+      ] },
+    "oldhill_sister": { "name": "Shrine Sister", "role": true, "title": "Brightwater Shrine, Old Hill road", "place": "old_hill_road", "at": [-329, 144], "face": 2.4, "body": { "kind": "tabard", "sex": "female", "age": "middle", "outfit": "robe", "colour": "#e8d9a8", "fallback": "female" },
+      "lines": [
+        { "flag": "choir_broken", "say": ["The singing has stopped. The elder will want to hear it from you, but I can carry the word."] },
+        { "say": ["Brother Tobin sent me to keep a lamp on this road. The elder's orders come through me, if you would rather not walk back."] }
+      ] },
+    "gate_warden": { "name": "Gate Warden", "role": true, "title": "Thornwatch rangers, the Gate road", "place": "gate_road", "at": [52, -4], "face": -1.6, "body": { "kind": "tabard", "sex": "female", "age": "young", "outfit": "leather", "colour": "#3c5a3c", "fallback": "female" },
+      "lines": [
+        { "flag": "choir_broken", "say": ["The gate is open to you now. Ranger-Captain Fen waits at Thornwatch, just past it."] },
+        { "say": ["Nobody goes through the Thornmere Gate while the Hollow Choir sings on the Old Hill. Silence it and I will open the way myself."] }
+      ] },
+    "barrow_scout": { "name": "Ranger Scout", "role": true, "title": "Thornwatch rangers, the Barrow road", "place": "barrow_road", "at": [306, -242], "face": 2.9, "body": { "kind": "tabard", "sex": "male", "age": "young", "outfit": "leather", "colour": "#3c5a3c", "fallback": "male" },
+      "lines": [
+        { "say": ["The captain keeps me out here to watch the downs. Report to me and I will run it back to Thornwatch."] }
       ] }
   }
 }

@@ -19,6 +19,7 @@
   --hp: #d8483a;
   --xp: #b07ef0;
   --common: #e9e2d0; --magic: #6fa8ff; --rare: #f1d35a; --legendary: #ff9a3c; --unique: #d9a86a; --set: #6fe08a; --quest: #f7e07a;
+  --story: #c8323a; --story-deep: #6e1014;   /* #200: the main story's colour (the seal over a giver, tracker, quest log, map) */
   --r: 10px;
   --shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 2px 0 rgba(255, 230, 170, .05) inset;
   --font-head: 'Cinzel', Georgia, serif;
@@ -194,3 +195,6 @@ button.ow-term:focus-visible, .ow-term.pad-focus { outline: 2px solid var(--gold
 .tt-syn-head span { color: var(--ink-dim); font-weight: 700; } .tt-syn-head span.is-on { color: var(--good); }
 .tt-syn p { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin: 2px 0; align-items: baseline; }
 .tt-syn-pts { min-width: 30px; text-align: right; font-weight: 700; color: var(--ink-dim); } .tt-syn-pts.is-on { color: var(--gold); }
+
+/* #200 the main story's seal: a crimson disc with a gold rim (the same seal floats over a main-story giver, render/quest-marks.js) */
+.ow-seal { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0483c, var(--story) 60%, var(--story-deep)); border: 2px solid #f5c542; box-sizing: border-box; vertical-align: -1px; margin-right: 6px; }

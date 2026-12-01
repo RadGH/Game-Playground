@@ -18,7 +18,7 @@ import { waiting, bubble, WAIT_LABEL } from '../ui/alerts.js';
 import { uiIcon, glyph, spellIcon } from '../ui/icons.js';
 import { hintFor } from '../input/bindings.js';
 import { createMinimap } from './minimap.js';
-import { followed, guideFor, markQuest, questRegion, regionLabel, tone, loadRoutes } from './quest-guide.js';
+import { followed, guideFor, markQuest, questRegion, regionLabel, tone, loadRoutes, handIn } from './quest-guide.js';
 import { Vector3 } from 'three';
 
 const set = (el, prop, v) => { if (el && el[prop] !== v) el[prop] = v; };
@@ -450,9 +450,9 @@ export function createHud(app, play) {
         if (k !== lastTrack) {
           lastTrack = k;
           el.tracker.innerHTML = rows.length ? `<h4>Quests</h4>${rows.map(({ q, g, region }) => {
-            const step = q.status === 'ready' ? `Return to ${q.turnIn?.name || 'the quest giver'}` : q.steps.find(s => s.current)?.text || '';
+            const step = q.status === 'ready' ? `Return to ${handIn(q, pos)?.name || 'the quest giver'}` : q.steps.find(s => s.current)?.text || '';
             const where = q.kind === 'arena' ? 'The Arena Court' : g?.far ? g.via : regionLabel(app, region);
-            return `<button type="button" class="hud-q ${q.kind} lv-${tone(q.level, q.level, c.level)}${q.id === marked?.id ? ' on' : ''}" data-mark="${esc(q.id)}" aria-label="${esc(q.title)}"><b><i class="hud-q-dia"></i>${esc(q.title)}</b><small><span class="hud-q-where">${esc(where)}</span><span class="hud-q-dist" data-dist="${esc(q.id)}"></span></small><span class="hud-q-step">${esc(step)}${q.progress ? ` <em>${esc(q.progress)}</em>` : ''}</span></button>`;
+            return `<button type="button" class="hud-q ${q.kind} lv-${tone(q.level, q.level, c.level)}${q.id === marked?.id ? ' on' : ''}" data-mark="${esc(q.id)}" aria-label="${esc(q.kind === 'main' ? `Main story: ${q.title}` : q.title)}"><b><i class="hud-q-dia"></i>${q.kind === 'main' ? '<i class="ow-seal" aria-hidden="true"></i>' : ''}${esc(q.title)}</b><small><span class="hud-q-where">${esc(where)}</span><span class="hud-q-dist" data-dist="${esc(q.id)}"></span></small><span class="hud-q-step">${esc(step)}${q.progress ? ` <em>${esc(q.progress)}</em>` : ''}</span></button>`;
           }).join('')}` : '';
           for (const n of el.tracker.querySelectorAll('button')) n.style.pointerEvents = 'auto';
         }

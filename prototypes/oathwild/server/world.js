@@ -27,7 +27,7 @@ import { repairItem, repairPrice, enchant, disenchant, carriedWeight, mountDef }
 import { auraList } from '../js/rules/auras.js';
 import { finishCaster } from '../js/rules/casters.js';
 import { makeRng, hashStr } from '../js/rules/farhold.js';
-import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts, storyStep } from '../js/world/quests.js';
+import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts, storyStep, handInWords } from '../js/world/quests.js';
 import { spawnCampFor, spawnZone } from '../js/world/encounters.js';
 import { equip, unequip, buyPrice, sellPrice, shopStock, dropUnwearable } from '../js/game/gear.js';
 import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons } from '../js/net/protocol.js';
@@ -691,7 +691,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       if (e.t === 'quest-count') broadcast({ t: 'say', text: `${q.title}: ${e.progress}`, kind: 'quest' });
       else if (e.t === 'quest-step') broadcast({ t: 'say', text: `${q.title}: ${q.steps[ws.quests[e.quest]?.step]?.text || 'ready to hand in'}`, kind: 'quest' });
       else if (e.t === 'quest-start') broadcast({ t: 'say', text: `New quest: ${q.title}`, kind: 'quest' });
-      else if (e.t === 'quest-ready') broadcast({ t: 'say', text: `${q.title}: return to ${npcCall(book.npcs[q.turnIn])}.`, kind: 'quest' });
+      else if (e.t === 'quest-ready') broadcast({ t: 'say', text: `${q.title}: return to ${handInWords(book, q)}.`, kind: 'quest' });
       else if (e.t === 'quest-done') { broadcast({ t: 'say', text: `Quest complete: ${q.title}`, kind: 'quest' }); note(ws, `${q.title} was completed.`); }
       else if (e.t === 'flag') { /* class unlocks etc.: the world-state message carries them */ }
     }

@@ -68,12 +68,15 @@ const full = new THREE.WebGLRenderTarget(1, 1, { samples: 4, depthBuffer: true }
 // curve, gamma and small palette here (uGrade), so both modes look alike
 const blitScene = new THREE.Scene(), blitCam = new THREE.Camera();
 const blitMat = new THREE.ShaderMaterial({
-  uniforms: { t: { value: low.texture }, uGrade: { value: 0 }, uPoster: uniforms.uPoster }, depthTest: false, depthWrite: false,
+  uniforms: { t: { value: low.texture }, uGrade: { value: 0 }, uPoster: uniforms.uPoster, uSub: { value: new THREE.Vector4(0, 0, 0, 0) }, uLow: { value: new THREE.Vector2(1, 1) } }, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: /* glsl */`
-    uniform sampler2D t; uniform float uGrade; uniform float uPoster; varying vec2 u;
+    uniform sampler2D t; uniform float uGrade; uniform float uPoster; uniform vec4 uSub; uniform vec2 uLow; varying vec2 u;
     void main(){
-      vec3 c = texture2D(t, u).rgb;
+      // the small picture has a one-cell margin; the screen shows its middle, slid by the camera's leftover fraction of a
+      // cell (uSub.xy, in cells) — the world scrolls smoothly while every still thing keeps its own pixels (uSub.z = on)
+      vec2 uv = uSub.z > 0.5 ? (1.0 + u * uLow + uSub.xy) / (uLow + 2.0) : u;
+      vec3 c = texture2D(t, uv).rgb;
       if (uGrade > 0.5) {
         c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
         c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -113,12 +116,21 @@ function layout() {
   // the canvas is exactly lowW·pix wide (it may hang a few pixels past the edge) so every cell is the same size
   canvas.style.width = lowW * S.pix + 'px'; canvas.style.height = lowH * S.pix + 'px';
   renderer.setSize(lowW * S.pix, lowH * S.pix, false);
-  low.setSize(lowW, lowH);
+  low.setSize(lowW + 2, lowH + 2);                 // one cell of margin each side: the screen pass slides inside it
   full.setSize(lowW * S.pix, lowH * S.pix);
+  blitMat.uniforms.uLow.value.set(lowW, lowH);
   // at least 1.2 × the zoom height across, so a tall phone screen sees as much town as a wide one
   cell = Math.max(zoomH() / lowH, zoomH() * 1.2 / lowW);
   uniforms.uCell.value = cell;
-  camera.left = -lowW * cell / 2; camera.right = lowW * cell / 2; camera.top = lowH * cell / 2; camera.bottom = -lowH * cell / 2;
+  frustum(1);
+}
+/** The camera's view: `margin` cells wider each side for the small picture (0 for the full-size "smooth" picture). */
+let frustumMargin = -1;
+function frustum(margin) {
+  if (margin === frustumMargin && camera.right === (lowW / 2 + margin) * cell) return;
+  frustumMargin = margin;
+  camera.left = -(lowW / 2 + margin) * cell; camera.right = (lowW / 2 + margin) * cell;
+  camera.top = (lowH / 2 + margin) * cell; camera.bottom = -(lowH / 2 + margin) * cell;
   camera.updateProjectionMatrix();
 }
 
@@ -212,7 +224,11 @@ let held = null, repath = 0;
 const ray = new THREE.Raycaster(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 function groundAt(cx, cy) {
   const r = canvas.getBoundingClientRect();
-  const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  let ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  if (frustumMargin > 0) {                         // the screen shows the middle of a wider, slid view (frame())
+    const s = blitMat.uniforms.uSub.value;
+    ndc = new THREE.Vector2(((ndc.x * 0.5 + 0.5) * lowW + 1 + s.x) / (lowW + 2) * 2 - 1, ((ndc.y * 0.5 + 0.5) * lowH + 1 + s.y) / (lowH + 2) * 2 - 1);
+  }
   ray.setFromCamera(ndc, camera);
   const hit = new THREE.Vector3();
   return ray.ray.intersectPlane(groundPlane, hit) ? [hit.x, hit.z] : null;
@@ -341,17 +357,24 @@ function frame(now) {
       a.tab.update(dt); g.updateMatrixWorld(true); a.splat.update();
     }
   }
-  // the camera: follow the hero, moving only by whole pixel cells (a still town keeps its pixels)
+  // the camera, AFTER everyone moved this frame. Owner 2026-11-30: "The camera is somewhat jittery when moving". It used
+  // to move only by whole pixel cells: at a run the hero crosses ~1.3 cells a frame, so the world jumped 1, 1, 2, 1, 2
+  // cells — uneven steps = jitter. Now the small picture is still drawn from a whole-cell camera (still things keep
+  // their pixels), and the screen pass slides it by the leftover fraction (uSub), so the scroll is smooth.
+  // docs/lessons-from-games.md "camera jitter" has the rule for every game.
   if (player) focus.set(player.x, 0.9, player.z);
+  const m = modelMode(), smooth = m && S.draw === 'smooth';
   const R = new THREE.Vector3(Math.cos(YAW), 0, -Math.sin(YAW)), up = new THREE.Vector3().crossVectors(VIEW, R).normalize();   // the screen's right and up, in the world
-  const fr = Math.round(focus.dot(R) / cell) * cell, fu = Math.round(focus.dot(up) / cell) * cell, ff = focus.dot(VIEW);
-  const snapped = new THREE.Vector3().addScaledVector(R, fr).addScaledVector(up, fu).addScaledVector(VIEW, ff);
+  const er = focus.dot(R) / cell, eu = focus.dot(up) / cell, ff = focus.dot(VIEW);
+  const sr = smooth ? er : Math.round(er), su = smooth ? eu : Math.round(eu);
+  const snapped = new THREE.Vector3().addScaledVector(R, sr * cell).addScaledVector(up, su * cell).addScaledVector(VIEW, ff);
+  frustum(smooth ? 0 : 1);
+  blitMat.uniforms.uSub.value.set(er - sr, eu - su, smooth ? 0 : 1, 0);
   camera.position.copy(snapped).addScaledVector(VIEW, 120);
   camera.lookAt(snapped);
   camera.updateMatrixWorld();
   uniforms.uTorch.value.set(focus.x, 1.4, focus.z, 10);
 
-  const m = modelMode();
   if (models) {
     models.lights.sync(uniforms, focus, S.shadows);
     models.wind.set({ strength: S.wind ? 0.3 : 0 }); models.wind.update(dt);
@@ -436,7 +459,7 @@ function drawStats() {
 }
 
 // ---------------------------------------------------------------- start
-window.splatTown = { ready: false, state: S, actors, get world() { return W; }, get models() { return models; }, get drawing() { return modelMode() ? S.draw : 'splats'; } };
+window.splatTown = { ready: false, state: S, actors, get sub() { return blitMat.uniforms.uSub.value.toArray(); }, get cam() { return camera.position.toArray(); }, get world() { return W; }, get models() { return models; }, get drawing() { return modelMode() ? S.draw : 'splats'; } };
 let resizeT = 0;
 addEventListener('resize', () => {
   layout();

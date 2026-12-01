@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-camera",
+   "date": "2026-11-30",
+   "title": "Smoother camera, people stay put",
+   "items": [
+    "The camera glides smoothly while you run instead of jumping in uneven steps.",
+    "Changing the camera distance or pixel size no longer makes the people vanish."
+   ]
+  },
+  {
    "id": "2026-11-30",
    "date": "2026-11-30",
    "title": "Splat Town opens",

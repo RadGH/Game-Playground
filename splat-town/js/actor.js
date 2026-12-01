@@ -34,7 +34,10 @@ function pixelsOf(img) {
 const lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const srgb = c => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 
-function shown(o, root) { for (let p = o; p && p !== root.parent; p = p.parent) if (!p.visible) return false; return true; }
+// a part counts when it and its parents up to (NOT including) the character's own group are shown: the group itself is
+// hidden whenever the splats draw instead of the meshes ("Draw with" — owner 2026-11-30: after changing the camera
+// distance the characters vanished, because re-sampling a hidden group skipped every part)
+function shown(o, root) { for (let p = o; p && p !== root; p = p.parent) if (!p.visible) return false; return true; }
 
 export function splatActor(tabard, density, { seed = 5, xray = false } = {}) {
   const root = tabard.group;

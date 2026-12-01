@@ -142,7 +142,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   }
   function join({ key, char, send, name = null, arrive = null }) {
     const old = players.get(key);
-    if (old) { old.send = send; old.away = 0; sendEnter(old); return old; }
+    // report #208 (after rejoining, the hero stood off-centre and swings missed): a new page counts its inputs from 1
+    // again, so the last input number heard before must go — else every snapshot acks an input the browser never sent
+    // and its prediction is never corrected (it drifted up to 4 m from where the server had the hero)
+    if (old) { old.send = send; old.away = 0; old.ack = 0; old.inputs = []; old.last = null; sendEnter(old); return old; }
     if (players.size >= MAX_PLAYERS) return { error: 'This world is full (10 players).' };
     for (const P of players.values()) if (P.char.id === char.id) return { error: 'That character is already in this world.' };
     // a magic item made before casters existed learns its element and style now (same item id = same answer)

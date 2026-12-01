@@ -185,6 +185,11 @@
   "heavyShare": 0.18,
   "heavyStagger": 0.35
  },
+ "swingContact": {
+  "_doc": "Report #215 (owner 2026-12-01: 'This axe deals damage before it hits the target, feels wrong. Can we add a delay based on attack speed?'). A melee weapon swing (js/rules/combat.js basicAttack) deals its blow `seconds` after it starts (the measured contact moment of the hero swing clips, data/swing-visuals.json `contact`), but never later than `share` of the time between that weapon's swings (after attack speed): a dagger lands in under a tenth of a second, a great axe at 0.45 s. The server sends a `swing` event with that delay; the browser starts the clip on it and plays it fast enough that the blade meets the body then.",
+  "seconds": 0.45,
+  "share": 0.5
+ },
  "kite": {
   "_doc": "D2 (owner 2026-11-29: 'Kiting is very easy … hold backwards and keep swinging and you land 100% of the hits and the enemy can't land any. Attacking and using abilities should cause a 0.5 second of slowness'). Every attack and every ability start slows the hero to `actSlow` of their speed for `actSlowSeconds` (counted in whole 20 Hz steps; js/rules/combat.js and the browser's prediction js/client/play/predict.js run the same steps, the server sends its swing clock so they agree). Walking backwards (away from where you aim) is `backMult` of your speed, sideways is full speed, in between blends. A melee weapon swing only lands on foes within `meleeFrontDegrees` either side of where you aim. A monster's plain blow lunges up to `lungeMetres` toward its target over the last `lungeSeconds` of its windup, so you cannot hover just outside its reach. These are rules numbers (the server reads them), so they live here and not in data/tuning.json (the browser-only feel panel).",
   "actSlow": 0.5,

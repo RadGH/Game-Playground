@@ -195,11 +195,12 @@ export async function show(app, { enter = null } = {}) {
     // a death and its unit leaving come in the same update: mark the dying BEFORE the gone list, or the body vanishes on
     // the spot instead of falling (owner report #163, 2026-11-27)
     for (const e of m.ev || []) if (e.t === 'death') dying.add(e.who);
-    for (const id of m.gone || []) { if (!S.units.has(id)) continue; S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
+    goneAt.clear();
+    for (const id of m.gone || []) { if (!S.units.has(id)) continue; keepSpot(id); S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
     // #196 (a killed sheep's frame stayed up reading 8 hp): every snapshot lists EVERY unit in view, so one missing from
     // it has left — even if a 'gone' was lost to an error earlier in some message; and a death clears my target at once
     const listed = new Set(m.u.map(r => r[0]));
-    for (const id of [...S.units.keys()]) if (!listed.has(id) && id !== S.meId) { S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
+    for (const id of [...S.units.keys()]) if (!listed.has(id) && id !== S.meId) { keepSpot(id); S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
     for (const e of m.ev || []) if (e.t === 'death') { const u = S.units.get(e.who); if (u) u.hp = 0; if (S.target === e.who) S.target = null; }
     if (m.au) { for (const [id, list] of Object.entries(m.au)) if (id !== 'b') S.auras.set(id, list); S.barrier = m.au.b || 0; }
     if (m.cd) S.cooldowns = m.cd;
@@ -218,7 +219,11 @@ export async function show(app, { enter = null } = {}) {
   const dying = new Set();
   const later = (s, f) => (s > 0.01 ? setTimeout(f, s * 1000) : f());
   const elementOf = spell => { try { return spell ? castRow(app.rules, app.me.char, spell)?.element || app.rules.spells?.[spell]?.element : null; } catch { return app.rules.spells?.[spell]?.element || null; } };
-  const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y, u.z] : null; };
+  // report #209 (the killing blow showed no number): a unit that dies leaves this same update BEFORE its events are read,
+  // so the spot it stood on is kept for that update's events (its last hit's number, its death)
+  const goneAt = new Map();
+  const keepSpot = id => { const u = S.units.get(id); if (u) goneAt.set(id, [u.x, u.y, u.z]); };
+  const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y, u.z] : goneAt.get(id) || null; };
   /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
   const drawDelay = e => (clockOff == null || e.at == null || Array.isArray(e.at) ? (app.tuning?.interpDelay ?? 0.1) : Math.max(0, Math.min(0.5, e.at - (performance.now() / 1000 + clockOff - (app.tuning?.interpDelay ?? 0.1)))));
   // ---------------------------------------------------------------- monster tells (lessons rule 39: every blow can be seen and dodged)
@@ -333,7 +338,7 @@ export async function show(app, { enter = null } = {}) {
         const from = S.units.get(e.from);
         // every hit lands with weight: pushed back and puffed for a moment (heavier on a crit or a big share of health)
         if (from) actors.get(e.to)?.flinch(from.x, from.z, !!e.crit || e.amount >= (S.units.get(e.to)?.mh || 1e9) * 0.18);
-        if (from && !e.spell && !e.vis && performance.now() / 1000 - (from.swungAt || 0) > 0.35) { from.swungAt = performance.now() / 1000; from.actedAt = from.swungAt; actors.get(e.from)?.act('attack'); }
+        if (from && !e.spell && !e.vis && performance.now() / 1000 - (from.swingEvAt || -9) > 1 && performance.now() / 1000 - (from.swungAt || 0) > 0.35) { from.swungAt = performance.now() / 1000; from.actedAt = from.swungAt; actors.get(e.from)?.act('attack'); }
         const lk = look.hit(e) || { scale: 1 };
         if (p && e.spell) { const at = p.map((v, i) => (i === 1 ? v + 1.1 : v)); fx.impact(at, e.spell, e.element, 1.2, lk); fx.noteHit(at, e.spell); }
         else if (p && e.vis) fx.impact(p.map((v, i) => (i === 1 ? v + 1.1 : v)), fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);   // a magic weapon's hit lands in its element
@@ -354,7 +359,18 @@ export async function show(app, { enter = null } = {}) {
       case 'hop': cfx.hop(e); break;
       case 'rider': if (e.who === me && e.rider === 'siphon' && e.amt > 0) { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], `+${fmt(e.amt)} mana`, 'heal'); } break;
       // owner report #136 (2026-11-26): "Miss" only when a blow went at someone; a swing at the air just swings
-      case 'miss': { const p = posOf(e.to || e.who); if (p && e.to && (e.who === me || e.to === me)) app.play.hud.number(p[0], p[1], p[2], e.dodged ? 'Dodged' : e.evade ? 'Evaded' : 'Miss', 'miss'); if (e.who && !e.to) { const u = S.units.get(e.who); if (u && performance.now() / 1000 - (u.swungAt || 0) > 0.35) { u.swungAt = u.actedAt = performance.now() / 1000; actors.get(e.who)?.act('attack'); } } if (e.who === me) app.sfx('melee.swing'); break; }
+      case 'miss': { const p = posOf(e.to || e.who); if (p && e.to && (e.who === me || e.to === me)) app.play.hud.number(p[0], p[1], p[2], e.dodged ? 'Dodged' : e.evade ? 'Evaded' : 'Miss', 'miss'); if (e.who && !e.to) { const u = S.units.get(e.who); if (u && performance.now() / 1000 - (u.swingEvAt || -9) > 1 && performance.now() / 1000 - (u.swungAt || 0) > 0.35) { u.swungAt = u.actedAt = performance.now() / 1000; actors.get(e.who)?.act('attack'); } } if (e.who === me) app.sfx('melee.swing'); break; }
+      // report #215: a weapon swing starts now and lands `hitIn` s later (js/rules/combat.js basicAttack): its clip starts
+      // here, played so the blade meets the body then (render/swings.js swingContact); its hit / miss will not swing again.
+      // My own first swing already started on the key press (spell-look pressAttack)
+      case 'swing': {
+        const u = S.units.get(e.who), a = actors.get(e.who), t = performance.now() / 1000;
+        if (!u) break;
+        u.swingEvAt = t;
+        if (a) a.swingContact = e.hitIn || null;
+        if (t - (u.swungAt || 0) > 0.2) { u.swungAt = u.actedAt = t; a?.act('attack'); }
+        break;
+      }
       case 'cast': {
         look.cast(e);                    // body, wind-up, release and the spell at its true shape and size
         if (e.who === me) { lastCastAt = performance.now() / 1000; app.sfx('cast.start'); }
@@ -451,7 +467,9 @@ export async function show(app, { enter = null } = {}) {
     const heal = row.heal || row.healPower || row.target === 'ally';
     aimFx = { shape, row, kind, h: fx.indicator(shape, { at: { x: 0, z: 0 }, radius: row.radius || row.place?.radius || 3, length: kind === 'cone' ? Math.max(row.reach || 3, 2) : (row.dash?.range || row.range || 20), width: row.width || (row.splash ? row.splash * 2 : 1.6), angle: row.arc || 1.6, kind: heal ? 'friendly' : 'hostile' }) };
     const a = actors.get(S.meId);
-    windFx = a ? fx.windup(a.body?.bones?.hand_r || a.root, slotSpell(slot), row.element, a.body?.bones ? [a.body.bones.hand_l, a.body.bones.hand_r].filter(Boolean) : null) : null;
+    // report #219 (owner: 'Pre-cast Spell FX shouldn't appear if a spell is still on CD or OOM'): the hands light up
+    // only for a spell that is ready and paid for (the same test as predictCast)
+    windFx = a && readyToCast(slotSpell(slot), row) ? fx.windup(a.body?.bones?.hand_r || a.root, slotSpell(slot), row.element, a.body?.bones ? [a.body.bones.hand_l, a.body.bones.hand_r].filter(Boolean) : null) : null;
   }
   function stopAim() { aimFx?.h.stop(); aimFx = null; windFx?.stop(); windFx = null; S.aimingSlot = null; }
   function cast(slot) {
@@ -462,8 +480,13 @@ export async function show(app, { enter = null } = {}) {
   /** The key press shows at once (client prediction, CASE-PALADIN §4 phase 0): the body moves and the hands light up
    *  when the spell is ready and paid for; the server's 'cast' then adds the impacts without moving the body again. */
   function predictCast(slot) {
-    const spell = slotSpell(slot), me = meUnit(), row = spell && rowOf(spell);
-    if (!row || !me || me.downed || (S.cooldowns[spell] || 0) > 0.2 || me.mp < (row.mp || 0)) return;
+    const spell = slotSpell(slot), row = spell && rowOf(spell);
+    if (!readyToCast(spell, row)) return;
+  /** known, off cooldown (within a step or so) and paid for: what the hands may light up for */
+  function readyToCast(spell, row) {
+    const me = meUnit();
+    return !!(row && me && !me.downed && (S.cooldowns[spell] || 0) <= 0.2 && (me.mp ?? 0) >= (row.mp || 0));
+  }
     lastCastAt = performance.now() / 1000;
     look.press(spell, row);
   }

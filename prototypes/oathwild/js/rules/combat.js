@@ -491,12 +491,21 @@ function basicAttack(world, u, input) {
   // D2: a weapon swing lands only in front of you (± kite.meleeFrontDegrees round where you aim), never behind
   const front = (C.kite?.meleeFrontDegrees ?? 180) * Math.PI / 180;
   const row = { mult: (st.damage || 1) * power, element: 'physical', reach: st.reach + (s.reachBonus || 0), arc: Math.min(Math.max(st.arc, 0.6), front) * 2, pen: st.pen || 0, applies: [], front: true };
-  coneHit(world, u, row, dir, { powerRange: s.melee, basic: true });
+  // report #215 (owner 2026-12-01: "This axe deals damage before it hits the target … add a delay based on attack
+  // speed"): the blow lands on the swing's contact moment — combat.json swingContact.seconds into the swing (the
+  // measured clip's contact, data/swing-visuals.json), never later than `share` of the time between swings, so a fast
+  // weapon lands sooner. The 'swing' event starts every body's clip on the same clock (render/swings.js plays it so the
+  // blade meets the body at `hitIn`).
+  const SC = C.swingContact || {};
+  const contact = round2(Math.max(0, Math.min(SC.seconds ?? 0, (SC.share ?? 0.5) * Math.max(0.2, t.every))));
+  emit(world, { t: 'swing', who: u.id, hitIn: contact });
+  if (contact > 0) schedule(world, contact, { type: 'cone', caster: u.id, row, dir, powerRange: s.melee, basic: true });
+  else coneHit(world, u, row, dir, { powerRange: s.melee, basic: true });
   // a weapon in the off hand strikes right after, for Farhold's off-hand share of its own dice
   const off = u.char.gear?.offhand;
   if (off?.type === 'weapon' && off.weaponCategory !== 'magic' && s.offhand) {
     const os = strikeAt(off, 0);
-    schedule(world, 0.15, { type: 'cone', caster: u.id, row: { ...row, mult: (os.damage || 1) * OFFHAND_DAMAGE * power, reach: Math.max(os.reach, row.reach) }, dir, powerRange: s.offhand, basic: true });
+    schedule(world, contact + 0.15, { type: 'cone', caster: u.id, row: { ...row, mult: (os.damage || 1) * OFFHAND_DAMAGE * power, reach: Math.max(os.reach, row.reach) }, dir, powerRange: s.offhand, basic: true });
   }
 }
 

@@ -55,7 +55,9 @@ test('a weapon swing lands only in front: a foe behind you (or beside, past the 
     const a = deg * Math.PI / 180, r = 1.6;
     const m = spawnMonster(world, 'road_thug', 4, [Math.sin(a) * r, Math.cos(a) * r]);
     m.aggroRange = 0; m.hp = m.maxHp = 1e6;
+    // (the blow lands on the swing's contact moment, report #215: step on until it has)
     const ev = step(world, STEP, { [u.id]: { attack: true, aim: { dir: [0, 0, 1] } } });
+    for (let i = 0; i < 12; i++) ev.push(...step(world, STEP, { [u.id]: { aim: { dir: [0, 0, 1] } } }));
     assert.equal(ev.some(e => e.t === 'hit' && e.from === u.id && e.to === m.id), hits, `a foe ${deg}° off my aim: ${hits ? 'hit' : 'not hit'}`);
   }
 });

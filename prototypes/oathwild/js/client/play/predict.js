@@ -173,7 +173,9 @@ export function createPredictor({ ground, combat }) {
     reconcile(ack, sx, sz, { snap = false } = {}) {
       const i = st.hist.findIndex(h => h.q === ack);
       if (snap || i < 0) {
-        if (snap || Math.hypot(sx - st.x, sz - st.z) > 4) { st.ox += st.x - sx; st.oz += st.z - sz; if (snap) { st.ox = st.oz = 0; } st.x = st.px = sx; st.z = st.pz = sz; st.hist.length = 0; }
+        // report #208: an ack AHEAD of every input I sent (a server that still counts a page from before a rejoin) can never
+        // be matched — take the server's spot rather than drift from it for good
+        if (snap || ack > st.q || Math.hypot(sx - st.x, sz - st.z) > 4) { st.ox += st.x - sx; st.oz += st.z - sz; if (snap) { st.ox = st.oz = 0; } st.x = st.px = sx; st.z = st.pz = sz; st.hist.length = 0; }
         return 0;
       }
       const h = st.hist[i];

@@ -34,7 +34,7 @@ export function pressReport(rules, plan, level, { gear = 'magic', seed = 11, tri
     return total / n;
   };
   const autoFn = () => {}; autoFn.input = { attack: true };
-  const auto = runOne(autoFn, 0.12);
+  const auto = runOne(autoFn, 0.6);   // (one swing: the blow lands on its contact moment, up to 0.45 s in — report #215)
   const rows = [];
   for (const id of barFor(rules, ch).filter(Boolean)) {
     const row = castRow(rules, ch, id);

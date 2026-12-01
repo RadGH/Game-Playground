@@ -137,3 +137,28 @@ test('an ability pressed just before it is ready is held and cast the moment it 
   assert.ok(!refused, 'not refused');
   assert.ok(castAt != null && castAt - ready < STEP + 1e-9, `cast on time (ready ${ready.toFixed(2)}, cast ${castAt})`);
 });
+
+// ---------------------------------------------------------------- the blow lands on the swing's contact (#215)
+
+test('a weapon swing deals its blow on the contact moment (not when it starts), sooner for a faster weapon', () => {
+  const contactOf = base => {
+    const ch = buildCharacter(rules, PLANS.warrior.slice(0, 5), { seed: 11, gearLevel: 5, gearRarity: 'normal' });
+    ch.gear.weapon = rules.rpg.loot.generate(base, 'normal', 'medium', { rng: () => 0.5, ilvl: 5, level: 5, raw: true });
+    delete ch.gear.offhand;
+    const world = createWorld(rules, { seed: 2 });
+    const u = addPlayer(world, ch, { at: [0, 0] });
+    const m = spawnMonster(world, 'road_thug', 5, [0, 1.6]);
+    m.maxHp = m.hp = 1e9; m.speed = 0; m.dmg = [0, 0]; m.windupSeconds = 999; m.aggroRange = 0;
+    const first = step(world, STEP, { [u.id]: { aim: AIM, attack: true } });
+    const sw = first.find(e => e.t === 'swing' && e.who === u.id);
+    assert.ok(sw, `${base}: a swing event`);
+    assert.ok(!first.some(e => e.t === 'hit' && e.from === u.id), `${base}: no damage the moment the swing starts`);
+    const t0 = world.t;
+    for (let i = 0; i < 20; i++) for (const e of step(world, STEP, { [u.id]: { aim: AIM } })) if (e.t === 'hit' && e.from === u.id) return { hitIn: sw.hitIn, landed: world.t - t0 };
+    assert.fail(`${base}: never landed`);
+  };
+  const axe = contactOf('axe2h'), dagger = contactOf('dagger');
+  assert.ok(Math.abs(axe.landed - axe.hitIn) <= STEP + 1e-9, `great axe lands on its contact (${axe.landed.toFixed(2)} vs ${axe.hitIn})`);
+  assert.ok(axe.hitIn >= 0.4, `a great axe's contact ${axe.hitIn}`);
+  assert.ok(dagger.hitIn < axe.hitIn, `a dagger lands sooner (${dagger.hitIn} < ${axe.hitIn})`);
+});

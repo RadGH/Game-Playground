@@ -298,3 +298,22 @@ test('dev builds: devGold with loot + uniques passes the message check and lands
   assert.equal(P.char.bag.length, before + 6, 'four drops and two uniques');
   assert.ok(P.char.bag.some(i => i.name === 'Stormtally') && P.char.bag.some(i => i.name === 'Twinbite'), 'the named uniques');
 });
+
+test('report #208: after a rejoin the snapshots ack the NEW page\'s inputs (it counts from 1 again), so its prediction is corrected', async () => {
+  const env = await setup();
+  const a = await env.player('Ivo');
+  for (let q = 1; q <= 400; q++) await a.send({ t: 'in', q, mx: 0, mz: 0, dx: 0, dy: 0, dz: 1, b: 0, c: -1 });
+  env.run(1);
+  const R = env.room(a.code);
+  const tok = a.all('welcome')[0].token;
+  a.close();
+  env.run(1);
+  const b = env.client('Ivo');
+  await b.send({ t: 'hello', v: PROTOCOL, token: tok, device: 'dev-ivo-00000001' });
+  await b.send({ t: 'join', code: a.code, char: a.charId });
+  assert.equal([...R.players.values()][0].ack, 0, 'the old page\'s input count is gone');
+  for (let q = 1; q <= 5; q++) { await b.send({ t: 'in', q, mx: 1, mz: 0, dx: 0, dy: 0, dz: 1, b: 0, c: -1 }); env.run(0.05); }
+  env.run(0.2);
+  const s = b.last('s');
+  assert.ok(s && s.ack >= 1 && s.ack <= 5, `snapshot acks the new page's input (ack ${s?.ack})`);
+});

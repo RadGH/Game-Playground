@@ -98,7 +98,8 @@ test('the room server address pairs with the page server', () => {
 test('snapshots: a changes-only stream equals a full snapshot of the same moment', () => {
   const G = createBrawl({ data, T, chapter: 'thornwood', seed: 4, heroes: ['vanguard', 'arcanist'].map((c, i) => ({ pid: 'p' + i, cls: c, level: 4, gear: starterGear(data.items, c), ctrl: 'bot' })) });
   const P = createPacker(), L = createLatest();
-  for (let i = 1; i <= 60 * 50; i++) { step(G, {}); if (i % 3 === 0) applySnap(L, P.pack(G, { step: i })); }
+  // 50 s in, then on until a fight is on (when sections clear depends on how the foes move)
+  for (let i = 1; i <= 60 * 120; i++) { step(G, {}); if (i % 3 === 0) { applySnap(L, P.pack(G, { step: i })); if (i >= 60 * 50 && G.foes.length) break; } }
   const F = applySnap(createLatest(), P.pack(G, { full: true, step: 0 }));
   const strip = m => JSON.stringify([...m.values()].sort((a, b) => a.id - b.id));
   assert.ok(G.foes.length > 0, 'mid-fight');

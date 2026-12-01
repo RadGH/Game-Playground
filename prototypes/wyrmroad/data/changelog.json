@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-crowds",
+   "date": "2026-11-30",
+   "title": "Your ally keeps up, foes stop piling up",
+   "items": [
+    "The ally who fights beside you walks with you now, a little ahead and off to the side so it is never in your way, instead of standing still where the last fight ended.",
+    "Foes waiting for their turn spread out round you instead of standing on top of each other."
+   ]
+  },
+  {
    "id": "2026-11-30-animal-walk",
    "date": "2026-11-30",
    "title": "Wolves and drakes move naturally",

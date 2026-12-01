@@ -433,6 +433,26 @@
    "isNew": true
   },
   {
+   "id": "crowdkit",
+   "group": "systems",
+   "title": "Crowd Kit",
+   "href": "crowdkit/",
+   "folder": "crowdkit",
+   "summary": "Creatures that never walk through each other, from one module every game can use (shared/crowd.js, also on game servers). Herds and packs that graze, move on and run together; crowds that step round each other and queue at doorways; companions that hold a formation in FRONT of the hero (or flanking, behind, free), catch up after a fight and drop in behind in narrow passes; bird flocks (boids, V formations, soaring). Thousand creatures in under 2 ms.",
+   "status": "done",
+   "date": "2026-11-30",
+   "isNew": true,
+   "tags": [
+    "ai",
+    "animals",
+    "companions",
+    "flocking",
+    "formations",
+    "review"
+   ],
+   "statusNote": "new kit"
+  },
+  {
    "id": "spellkit",
    "group": "systems",
    "title": "Spell Lab",

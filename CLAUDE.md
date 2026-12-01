@@ -76,6 +76,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `treekit/` | Tree Kit: Oathwild's trees from parts (species.json: trunk, roots, branches, leaf clumps, bark, wind), the ONE wind shader, live editing with Claude (`tools/live.mjs` 8670 + `tools/tree-edit.mjs`) — Oathwild imports it |
 | `biomekit/` | Biome Kit (2026-11-30): 46 biomes (Tree Kit + merged from World Forge / World Build / Oathwild / Star Forge + fantasy), 62 rock / plant / ruin / ground props built on highdef-3d's rock kit, `planBiome` / `planRegion` / `pickBiome` for the coming world generator |
 | `faunakit/` | Fauna Kit (2026-11-30): where creatures live now — 60 animals × 46 biomes matrix, 12 birds (57 looks, flocks, perching), 22 small animals, a four-leg gait system (walk/trot/pace/canter/gallop, planted feet) that fixes the fal beasts' bounding run; camel test (ours / fal.ai / CC0); costed fal list |
+| `crowdkit/` | Crowd Kit (2026-11-30): `shared/crowd.js` — nobody walks through anybody, herds/packs, proactive companion formations (in front by default), boids for birds; used by the Fauna Kit, Biome Styles, Oathwild, Wyrmroad |
 
 ## Prototypes (games)
 

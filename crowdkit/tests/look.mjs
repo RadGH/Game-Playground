@@ -21,11 +21,12 @@ async function open(dev) {
 
 if (!only || only === 'review') for (const dev of ['desktop', 'phone']) {
   const page = await open(dev);
-  for (const demo of ['herd', 'crossing', 'doorway', 'party', 'birds']) {
-    await page.goto(`${base}/crowdkit/?demo=${demo}`);
+  for (const demo of ['herd', 'crossing', 'doorway', 'party', 'birds', 'birds-v']) {
+    await page.goto(`${base}/crowdkit/?demo=${demo.split('-')[0]}`);
     await page.waitForFunction(() => window.__ck?.ready, null, { timeout: 60000 });
     if (demo === 'party') await page.evaluate(() => window.__ck.walk([[18, 18], [-14, 16], [-10, -12]]));
     if (demo === 'herd') await page.evaluate(() => setTimeout(() => window.__ck.scare(), 3500));
+    if (demo === 'birds-v') await page.getByRole('radio', { name: 'V formation' }).click();
     await page.waitForTimeout(demo === 'herd' ? 5000 : 4000);
     await page.screenshot({ path: `${out}review-${dev}-${demo}.png` });
     const r = await page.evaluate(() => ({ stats: window.__ck.stats(), titled: document.querySelectorAll('[title]').length, wide: document.documentElement.scrollWidth > innerWidth + 1 }));

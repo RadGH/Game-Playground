@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crowd Kit — herds, crowds, companions and flocks</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/crowdkit.css">
+</head>
+<body class="ck">
+<!-- Crowd Kit review (js/review.js): every behaviour of shared/crowd.js, seen from above. ?demo=herd|crossing|doorway|party|birds
+     window.__ck = { ready, demo, stats(), walk(points), scare() } for tests (tests/look.mjs). -->
+<header class="ck-top">
+  <a class="ck-back" href="../">← Playground</a>
+  <div class="ck-title">
+    <h1>Crowd Kit</h1>
+    <p>Creatures that never walk through each other — herds, crowds, companions in formation and bird flocks, from one module.</p>
+  </div>
+</header>
+
+<main class="ck-main">
+  <section class="ck-stage-wrap">
+    <canvas id="stage" class="ck-stage" aria-label="Top-down view: tap or click to send the hero or scare the herd"></canvas>
+    <dl class="ck-hud" id="hud"></dl>
+    <p class="ck-hint" id="hint"></p>
+  </section>
+
+  <aside class="ck-side">
+    <section class="ck-card">
+      <h2>Show</h2>
+      <div class="ck-seg ck-demos" id="demos" role="radiogroup" aria-label="Demo"></div>
+      <p class="ck-about" id="about"></p>
+    </section>
+    <section class="ck-card" id="controls-card">
+      <h2>Try it</h2>
+      <div id="controls"></div>
+    </section>
+    <section class="ck-card">
+      <h2>In your game</h2>
+      <pre class="ck-code" id="code"></pre>
+      <p class="ck-muted">The module is <code>shared/crowd.js</code> — pure, no three.js, runs on game servers too. Read <code>crowdkit/README.md</code>.</p>
+    </section>
+  </aside>
+</main>
+<script type="module" src="js/review.js"></script>
+</body>
+</html>

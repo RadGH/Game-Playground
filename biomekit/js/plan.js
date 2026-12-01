@@ -20,7 +20,7 @@
 //   (slope / decal things) — never above the ground anywhere under it (lessons rule 22 / 25: nothing floats).
 // A collider: { x, z, r, h, kind, of } — circles at body height, measured from the drawn models (data/props.json looks,
 //   data/trunks.json for trees), so what you bump into is what you see.
-import { BIOMES, PROPS, TRUNKS, LOOKS } from './data.js';
+import { BIOMES, PROPS, TRUNKS, TRUNK_AGES, LOOKS } from './data.js';
 import { planBiome as treekitPlan } from '../../treekit/js/biome.js';
 import { BIOMES as TK_BIOMES, SPECIES } from '../../treekit/js/species.js';
 
@@ -68,6 +68,16 @@ export function propFootprint(kind, look, size) {
 
 /** The trunk radius (where a walker meets it) of a Tree Kit tree h metres tall — measured by tools/measure.mjs. */
 export const trunkOf = (id, h) => (TRUNKS[id] ?? 0.035) * h;
+/**
+ * The radius to BUMP INTO: the drawn trunk of a tree of that age (an ancient trunk is far stouter than a grown one, and
+ * flares out at the foot), never less than trunkOf. ages: the tree's age and what it became (an ancient tree gone dead).
+ * Owner 2026-11-30: bears walked into the massive trees — their colliders were the grown tree's ratio, half the drawn trunk.
+ */
+export function trunkHit(id, h, ...ages) {
+  const A = TRUNK_AGES[id]; let k = TRUNKS[id] ?? 0.035;
+  if (A) for (const s of ages) if (A[s || 'mature'] > k) k = A[s || 'mature'];
+  return k * h;
+}
 
 // ------------------------------------------------------------------ a spatial hash of circles (what is already standing)
 function circles(cell = 8) {
@@ -138,14 +148,14 @@ export function planBiome(id, { size = 120, seed = 1, groundAt = flat0, avoid = 
     if (['young', 'mature', 'ancient'].includes(state)) { const u = tr(); if (u < (dead.dead || 0)) state = 'dead'; else if (u < (dead.dead || 0) + (dead.bare || 0)) state = 'bare'; }
     const y = seat(groundAt, x, z, Math.max(0.5, rt)).y;
     trees.push({ ...t, x, z, y, state, b: id });
-    if (rt > 0.08) { taken.add(x, z, rt); colliders.push({ x, z, r: rt, h: t.h, kind: 'tree', of: t.id }); }
+    if (rt > 0.08) { taken.add(x, z, rt); colliders.push({ x, z, r: trunkHit(t.id, t.h, t.state, state), h: t.h, kind: 'tree', of: t.id }); }   // spacing by rt keeps layouts; the collider is the drawn trunk
   }
   for (const t of T.shrubs) { const x = t.x + cx, z = t.z + cz; if (!free(x, z) || taken.hits(x, z, 0.3)) continue; shrubs.push({ ...t, x, z, y: seat(groundAt, x, z, 0.5).y, b: id }); }
   for (const t of T.deadwood) {
     const x = t.x + cx, z = t.z + cz, lying = t.state === 'fallen' || t.state === 'log', reach = lying ? t.h * 0.4 : trunkOf(t.id, t.h);
     if (!freeRing(x, z, reach) || taken.hits(x, z, lying ? reach * 0.5 : reach, 0.3)) continue;
     deadwood.push({ ...t, x, z, y: seat(groundAt, x, z, Math.max(0.5, lying ? reach * 0.5 : reach)).y, b: id });
-    if (!lying) { const rt = trunkOf(t.id, t.h); taken.add(x, z, rt); colliders.push({ x, z, r: rt, h: 1, kind: 'stump', of: t.id }); }
+    if (!lying) { const rt = trunkOf(t.id, t.h); taken.add(x, z, rt); colliders.push({ x, z, r: trunkHit(t.id, t.h, t.state), h: 1, kind: 'stump', of: t.id }); }
     else taken.add(x, z, reach * 0.5);   // keep rocks off a lying trunk (its own direction is the Tree Kit's; no collider yet — README "Parked")
   }
   for (const p of T.piles) { const x = p.x + cx, z = p.z + cz; if (free(x, z)) piles.push({ ...p, x, z, y: seat(groundAt, x, z, p.r, 'decal').y, b: id }); }

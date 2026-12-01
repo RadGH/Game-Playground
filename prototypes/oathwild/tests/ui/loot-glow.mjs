@@ -53,7 +53,7 @@ try {
   // 2. the chest opened and emptied: the glow goes
   await page.evaluate(id => window.app.act('chest', { id }), chest.id); await page.waitForTimeout(1500);
   // a locked chest: pick it until it opens (the odds are shown; a slip just tries again)
-  for (let i = 0; i < 8 && !(await page.evaluate(() => window.app.lastLoot?.id)); i++) { await page.evaluate(id => window.app.act('pick', { id }), chest.id); await page.waitForTimeout(1200); }
+  for (let i = 0; i < 8 && !(await page.evaluate(() => window.app.lastLoot?.id)); i++) { await page.evaluate(id => window.app.act('chest', { id }), chest.id); await page.waitForTimeout(1200); }
   const opened = await page.evaluate(() => ({ id: window.app.lastLoot?.id, items: (window.app.lastLoot?.items || []).length, gold: window.app.lastLoot?.gold, why: window.app.lastLoot?.why }));
   log(`chest window: ${JSON.stringify(opened)}`);
   await shot('1b-chest-open');

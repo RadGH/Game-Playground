@@ -1100,7 +1100,6 @@
    },
    "skills": {
     "sneak": 15,
-    "lockpicking": 10,
     "pickpocket": 10
    },
    "nodes": [
@@ -9468,8 +9467,7 @@
     }
    },
    "skills": {
-    "sneak": 10,
-    "lockpicking": 5
+    "sneak": 10
    },
    "nodes": [
     {
@@ -10130,8 +10128,7 @@
     }
    },
    "skills": {
-    "smithing": 15,
-    "lockpicking": 10
+    "smithing": 15
    },
    "nodes": [
     {

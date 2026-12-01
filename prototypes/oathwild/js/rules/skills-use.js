@@ -9,7 +9,6 @@
 //   skillPerks(rules, char)                      [{ skill, at, id, name, value }]
 //   hasPerk(rules, char, perkId)
 //   noticeRange(rules, char, base, { sneaking })  how close an enemy must be to notice you
-//   lockpickChance(rules, char, lock)            0..1
 //   pickpocketChance(rules, char, difficulty)    0..1
 //   priceMult(rules, char, { selling })          what shops charge / pay you, as a multiplier
 //   enchantPower(rules, char)                    share of a fresh roll an enchantment you apply gets
@@ -29,6 +28,7 @@ export function xpToNext(rules, v) {
 export function ensureSkills(rules, char) {
   char.skills = char.skills || {};
   for (const id of skillIds(rules)) if (!char.skills[id]) char.skills[id] = { v: S(rules).start, xp: 0 };
+  for (const id of Object.keys(char.skills)) if (!S(rules).skills[id]) delete char.skills[id];   // a skill taken out of the game (Lockpicking, #218)
   return char.skills;
 }
 
@@ -41,7 +41,7 @@ export function boostSkill(rules, char, id, by) {
 }
 
 /**
- * Do the thing: `use` names an entry in the skill's `gain` table (e.g. lockpicking 'pickAdept').
+ * Do the thing: `use` names an entry in the skill's `gain` table (e.g. pickpocket 'lift').
  * A later-round skill gains nothing. Returns what changed for the event log.
  */
 export function gainSkill(rules, char, id, use, n = 1) {
@@ -90,16 +90,6 @@ export function noticeRange(rules, char, base, { sneaking = false } = {}) {
   return Math.max(1.5, r);
 }
 
-/** Odds of opening a lock of `lock` level ('novice' … 'master'). */
-export function lockpickChance(rules, char, lock) {
-  const L = rules.data.regions.locks;
-  if (!lock) return 1;
-  let level = lock;
-  if (lock === 'expert' && hasPerk(rules, char, 'master_hands')) level = 'adept';
-  if (lock === 'master' && hasPerk(rules, char, 'unlocked')) return 1;
-  const base = L[level]?.base ?? 0;
-  return Math.max(0, Math.min(1, base + skillValue(char, 'lockpicking') * S(rules).skills.lockpicking.perPoint.chance));
-}
 
 /** Odds of lifting a purse; `difficulty` 0..1 (a guard captain is hard). */
 export function pickpocketChance(rules, char, difficulty = 0.5) {

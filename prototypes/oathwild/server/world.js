@@ -392,14 +392,13 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         return;
       }
       case 'loot-close': P.loot.delete(m.id); return;
-      case 'chest': case 'pick': {
+      case 'chest': {
         const def = chestDef(rules, m.id);
         const spot = placements.chests.find(x => x.id === m.id);
         if (!def || !spot) return err(P, 'There is no chest there.');
         if (!near(u, spot.at, USE_METRES + 1.5)) return err(P, 'Too far away.');
-        const r = chestOpenFor(rules, ws, m.id, c.id, ws.time, { char: c, pick: m.a === 'pick' ? { rng } : null });
-        if (r.skill?.gained) changed(P, { refresh: false });
-        if (!r.ok) return win(P, { kind: 'locked', id: m.id, name: def.name, why: r.why, locked: !!r.locked });
+        const r = chestOpenFor(rules, ws, m.id, c.id, ws.time, { char: c });   // every chest opens freely (#218: no lockpicking)
+        if (!r.ok) return err(P, r.why);
         r.container.at = spot.at;
         extra.set(r.container.id, r.container);
         wsDirty = true;

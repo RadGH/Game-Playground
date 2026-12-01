@@ -48,8 +48,8 @@
 .ow-svc-rows dt { color: var(--ink-dim); } .ow-svc-rows dd { margin: 0; }
 .ow-svc-need { color: var(--bad); }
 .ow-svc-need b { color: var(--ink); }
-.ow-svc-horse, .ow-svc-lock, .ow-svc-rest { display: flex; gap: 16px; align-items: flex-start; }
-.ow-svc-horse p, .ow-svc-lock p, .ow-svc-rest p { margin: 6px 0; }
+.ow-svc-horse, .ow-svc-rest { display: flex; gap: 16px; align-items: flex-start; }
+.ow-svc-horse p, .ow-svc-rest p { margin: 6px 0; }
 .ow-svc-horse-ico { flex: none; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 12px; background: rgba(0, 0, 0, .25); border: 1px solid var(--edge-soft); color: var(--gold); }
 .ow-svc-respec h3 { font-size: 17px; }
 .ow-svc-respec p { margin: 6px 0 10px; color: var(--ink-dim); }

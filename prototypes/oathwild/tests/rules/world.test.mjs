@@ -8,7 +8,7 @@ import { buildCharacter } from './bot.mjs';
 import { PLANS } from './plans.mjs';
 import { createContainer, openFor, takeItem, takeGold, takeAll, isEmpty, rollShare, chestOpenFor, monsterTable } from '../../js/rules/loot.js';
 import { applyAura, tickAuras, dispel, control, auraList } from '../../js/rules/auras.js';
-import { gainSkill, skillValue, milestonesReached, noticeRange, lockpickChance, priceMult, ensureSkills, roundOneSkills, hasPerk } from '../../js/rules/skills-use.js';
+import { gainSkill, skillValue, milestonesReached, noticeRange, priceMult, ensureSkills, roundOneSkills, hasPerk } from '../../js/rules/skills-use.js';
 import { talentPointsEarned } from '../../js/rules/talents.js';
 import * as WS from '../../js/rules/world-state.js';
 import { makeRng } from '../../js/rules/farhold.js';
@@ -67,7 +67,7 @@ test('loot tables: item level near the region, proficiency enchantments can roll
   assert.equal(monsterTable(rules, { rank: 'normal', family: 'humanoid' }), 'humanoid');
 });
 
-test('chests refill per player on a timer; a locked chest needs Lockpicking', () => {
+test('chests refill per player on a timer; every chest opens freely (no lockpicking, #218)', () => {
   const ws = WS.createWorldState({ id: 'w' });
   const ch = buildCharacter(rules, PLANS.rogue, { seed: 1 });
   const a1 = chestOpenFor(rules, ws, 'riverbank_cache', 'a', 0, { char: ch });
@@ -76,13 +76,12 @@ test('chests refill per player on a timer; a locked chest needs Lockpicking', ()
   assert.match(chestOpenFor(rules, ws, 'riverbank_cache', 'a', 60, { char: ch }).why, /fills again in about 19 minutes/);
   assert.ok(chestOpenFor(rules, ws, 'riverbank_cache', 'b', 60, { char: ch }).ok, 'another player has their own fill');
   assert.ok(chestOpenFor(rules, ws, 'riverbank_cache', 'a', 20 * 60 + 1, { char: ch }).ok, 'refilled');
-  const locked = chestOpenFor(rules, ws, 'bandit_strongbox', 'a', 0, { char: ch });
-  assert.equal(locked.ok, false);
-  assert.match(locked.why, /Locked \(apprentice\)\. Your odds: \d+%/);
-  let opened = false;
-  const rng = makeRng(2);
-  for (let i = 0; i < 30 && !opened; i++) opened = chestOpenFor(rules, ws, 'bandit_strongbox', 'a', 0, { char: ch, pick: { rng } }).ok;
-  assert.ok(opened);
+  assert.ok(chestOpenFor(rules, ws, 'bandit_strongbox', 'a', 0, { char: ch }).ok, 'the old "locked" strongbox opens on the first try');
+  for (const r of Object.values(rules.data.regions.regions)) for (const [id, c] of Object.entries(r.chests || {})) assert.ok(!('lock' in c), `${id} still has a lock`);
+  assert.ok(!rules.data.skillsUse.skills.lockpicking, 'Lockpicking is gone from the skills');
+  const old = { skills: { lockpicking: { v: 30, xp: 0 } } };
+  ensureSkills(rules, old);
+  assert.ok(!old.skills.lockpicking, 'an old save loses the Lockpicking row');
 });
 
 // ------------------------------------------------------------------ auras
@@ -139,25 +138,24 @@ test('control statuses stop moving, acting and casting', () => {
 test('use-skills are non-combat only and rise by doing them', () => {
   const ids = Object.keys(rules.data.skillsUse.skills);
   for (const banned of ['oneHanded', 'twoHanded', 'archery', 'block', 'destruction', 'restoration', 'alteration']) assert.ok(!ids.includes(banned), banned);
-  assert.deepEqual(roundOneSkills(rules).sort(), ['enchanting', 'lockpicking', 'pickpocket', 'sneak', 'speech']);
+  assert.deepEqual(roundOneSkills(rules).sort(), ['enchanting', 'pickpocket', 'sneak', 'speech']);
   const ch = { skills: {}, level: 1 };
   ensureSkills(rules, ch);
   let r;
-  for (let i = 0; i < 400; i++) r = gainSkill(rules, ch, 'lockpicking', 'pickAdept');
-  assert.ok(skillValue(ch, 'lockpicking') >= 25);
+  for (let i = 0; i < 400; i++) r = gainSkill(rules, ch, 'pickpocket', 'liftItem');
+  assert.ok(skillValue(ch, 'pickpocket') >= 25);
   assert.equal(gainSkill(rules, ch, 'smithing', 'craft').gained, 0, 'smithing waits for the forge (a later round)');
   assert.ok(milestonesReached(rules, ch) >= 1);
   assert.ok(talentPointsEarned(rules, ch) >= 1, 'a skill milestone gives a talent point');
-  assert.ok(hasPerk(rules, ch, 'light_touch'));
+  assert.ok(hasPerk(rules, ch, 'nimble'));
 });
 
-test('skill effects: sneaking pulls notice in, lockpicking and speech improve with points', () => {
+test('skill effects: sneaking pulls notice in, speech improves with points', () => {
   const lo = { skills: {} }, hi = { skills: {} };
   ensureSkills(rules, lo); ensureSkills(rules, hi);
-  hi.skills.sneak.v = 80; hi.skills.lockpicking.v = 80; hi.skills.speech.v = 80;
+  hi.skills.sneak.v = 80; hi.skills.speech.v = 80;
   assert.ok(noticeRange(rules, hi, 20, { sneaking: true }) < noticeRange(rules, lo, 20, { sneaking: true }));
   assert.equal(noticeRange(rules, hi, 20, { sneaking: false }), 20);
-  assert.ok(lockpickChance(rules, hi, 'expert') > lockpickChance(rules, lo, 'expert'));
   assert.ok(priceMult(rules, hi) < priceMult(rules, lo));
   assert.ok(priceMult(rules, hi, { selling: true }) > priceMult(rules, lo, { selling: true }));
 });

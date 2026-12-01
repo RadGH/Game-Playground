@@ -63,5 +63,5 @@ test('every data rule has a reader: mods vocabularies match the sheet', () => {
   for (const t of Object.values(d.talents.talents)) for (const k of Object.keys(t.grants?.mods || {})) used.add(k);
   for (const b of Object.values(d.backgrounds.backgrounds)) for (const k of Object.keys(b.mods || {})) used.add(k);
   for (const k of used) assert.ok(STAT_KEYS.includes(k), k);
-  for (const s of Object.values(d.skillsUse.skills)) assert.ok(['noticeRange', 'lockpickChance', 'pickpocketChance', 'priceMult', 'enchantPower', 'later'].includes(s.reader), s.name);
+  for (const s of Object.values(d.skillsUse.skills)) assert.ok(['noticeRange', 'pickpocketChance', 'priceMult', 'enchantPower', 'later'].includes(s.reader), s.name);
 });

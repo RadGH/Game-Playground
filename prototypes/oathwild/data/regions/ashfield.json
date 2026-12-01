@@ -98,9 +98,9 @@
         ] }
     },
     "chests": {
-      "chapel_coffer": { "name": "Chapel Coffer", "at": [-15, -71], "table": "chest_camp", "level": 5, "refillMinutes": 30, "lock": "novice" },
-      "hill_reliquary": { "name": "Hill Reliquary", "at": [-90, -58], "table": "chest_camp", "level": 8, "refillMinutes": 40, "lock": "adept" },
-      "robbers_cache": { "name": "Robbers' Cache", "at": [-106, 128], "table": "chest_camp", "level": 5, "refillMinutes": 30, "lock": null }
+      "chapel_coffer": { "name": "Chapel Coffer", "at": [-15, -71], "table": "chest_camp", "level": 5, "refillMinutes": 30 },
+      "hill_reliquary": { "name": "Hill Reliquary", "at": [-90, -58], "table": "chest_camp", "level": 8, "refillMinutes": 40 },
+      "robbers_cache": { "name": "Robbers' Cache", "at": [-106, 128], "table": "chest_camp", "level": 5, "refillMinutes": 30 }
     },
     "shrines": {
       "ashfield_shrine": { "name": "Ashfield Shrine", "at": [106, 34] }

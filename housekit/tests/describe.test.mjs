@@ -81,10 +81,13 @@ function round4Sample(S) {
   for (const culture of Object.keys(S.cultures).filter(k => !k.startsWith('_'))) for (const seed of [1, 2]) out.push(full(describeLayout({ seed, culture, quality: 'low', streets: [{ from: [-40, 0], to: [40, 0] }] }, S, { groundAt: g })));
   for (const seed of [1, 2]) out.push(full(describeLayout({ seed, culture: seed === 1 ? 'market-town' : 'vale-town', quality: 'low', streets: [{ from: [-36, 0], to: [36, 0], market: true }] }, S, { groundAt: g })));
   out.push(full(describeLayout({ seed: 3, culture: 'stone-town', quality: 'low', markets: [{ at: [0, 0], shops: ['back', 'left', 'right'] }, { at: [60, 0], yaw: 0.4, size: [30, 24], surface: 'cobbles', centre: 'well', shops: ['front'] }, { at: [-60, 0], size: [18, 14], centre: 'fountain' }], streets: [{ from: [-40, -14], to: [40, -14], sides: 'right' }] }, S, { groundAt: g })));
+  // the road network (roads.*): a town with every tier, a crossing, a dead end, a stray end that becomes a connector
+  out.push(full(describeLayout(planTown({ size: 2, density: 0.8, seed: 2, culture: 'stone-town' }, S).desc, S, { groundAt: g })));
+  out.push(full(describeLayout({ seed: 4, culture: 'vale-town', quality: 'low', houses: [{ at: [40, 0], cells: [2, 2] }], streets: [{ from: [-30, 0], to: [30, 0] }, { from: [0, -20], to: [0, 20], tier: 'lane' }, { from: [10, 30], to: [20, 30], deadEnd: true }, { from: [-30, 50], to: [-20, 50], tier: 'alley' }, { from: [25, 0], to: [25, 30], tier: 'lane', deadEnd: true }] }, S, { groundAt: g })).slice(1, 2));
   for (const trade of Object.keys(S.trades)) if (!trade.startsWith('_')) for (const storeys of [1, 2]) out.push(describeHouse({ ...houseFromKnobs({ style: 'plaster', wc: 3, dc: 2, storeys, seed: 3 + storeys, trade, doorCell: 1 }, S), shopFront: true }, S, { quality: 'low', streetY: -0.4 }).parts);
   return JSON.stringify(out);
 }
-const LAYOUT_ONLY = new Set(['cultures', 'colliders', 'bridges', 'industry']), ROUND4 = new Set(['streetPlan', 'market', 'shopFront']);
+const LAYOUT_ONLY = new Set(['cultures', 'colliders', 'bridges', 'industry']), ROUND4 = new Set(['streetPlan', 'market', 'shopFront', 'roads']);
 
 test('same input, same house — and the seed changes it', () => {
   const h = houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 77, shop: true }, STYLES);

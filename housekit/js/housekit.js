@@ -15,12 +15,19 @@ import { describeLayout } from './layout.js';
 import { propKinds } from './describe.js';
 import { describeArena } from './arena.js';
 import { describeWalls } from './castle.js';
+import { planTown } from './town.js';
+import { townDecor } from './decor.js';
+import { roadIssues } from './roads.js';
 import { industryList } from './trades.js';
 
 export { describeArena } from './arena.js';
 export { describeCastle, describeWalls, CASTLE, castleStyles } from './castle.js';
 
 export { describeLayout } from './layout.js';
+export { connectRoads, roadIssues, roadParts, roadKeepOut, endKind } from './roads.js';
+export { planTown } from './town.js';
+export { townDecor } from './decor.js';
+export { roofClashes, houseReach, reachBox } from './envelope.js';
 
 /**
  * @param {object} opts  quality ('low' | 'medium' | 'high'), styles / atlas (your own copies of data/*.json, optional)
@@ -34,7 +41,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
    * Build a description. opts: groundAt(x, z) → height (default flat 0), chunk = metres per mesh (0 = one mesh; a big
    * town in 48 m chunks lets the camera skip what it cannot see), shadows (default true).
    */
-  function build(desc = {}, { groundAt = null, chunk = 0, shadows = true } = {}) {
+  function build(desc = {}, { groundAt = null, chunk = 0, shadows = true, decor = false } = {}) {
     const L = describeLayout(desc, S, { groundAt, quality: desc.quality || quality });
     // walls: [...] round the whole place, castles: [...] lone keeps (js/castle.js, README 'Walls, keeps and castles')
     const W = desc.walls?.length || desc.castles?.length ? describeWalls(desc, L, S, { groundAt, quality: desc.quality || quality }) : [];
@@ -60,8 +67,11 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       group.add(mesh); triangles += sink.n;
     }
     const smoke = L.houses.flatMap(h => h.smoke);
+    // the road network (js/roads.js) and, when asked, the places left for trees, bushes and rocks (js/decor.js)
+    const roads = { streets: L.roads.streets.map(st => ({ id: st.id, tier: st.tier, width: st.width, pts: st.pts, ...(st.connector ? { connector: true } : {}), ...(st.runOn ? { runOn: st.runOn } : {}), ...(st.deadEnd ? { deadEnd: st.deadEnd } : {}) })), joins: L.roads.joins, bounds: L.roads.bounds, issues: roadIssues(L) };
+    const slots = decor ? townDecor(L, S, { seed: desc.seed ?? 1, walls: W, bounds: L.roads.bounds }) : null;
     return {
-      group, boxes: L.boxes, bridges: L.bridges, smoke, markets: L.markets, workyards: L.workyards || [],
+      group, boxes: L.boxes, bridges: L.bridges, smoke, markets: L.markets, roads, ...(slots ? { decor: slots } : {}), workyards: L.workyards || [],
       walls: W.map(w => ({ style: w.style, stone: w.stone, gates: w.gates, walkTop: w.walkTop, towers: w.towers, stairs: w.stairs, footprint: w.footprint, keep: w.keep, rings: w.rings, stats: w.stats })),
       houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade })),
       stats: { houses: L.houses.length, parts, triangles, drawCalls: group.children.length, boxes: L.boxes.length },
@@ -76,6 +86,8 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     house: (spec, opts) => build({ houses: [spec] }, opts),
     /** one street: { from, to, width, sides, culture, seed, yards, props, lamps } */
     street: (spec, opts) => build({ seed: spec.seed, culture: spec.culture, streets: [spec] }, opts),
+    /** a whole town (js/town.js planTown): { size (x the Market demo's area), density, seed, culture, centre, yaw, market, walls } → build() + { town: { bounds, core, info } } */
+    town(spec = {}, opts = {}) { const T = planTown(spec, S); const res = build({ ...T.desc, quality: spec.quality, ...(spec.walls ? { walls: spec.walls } : {}) }, opts); return { ...res, town: { bounds: T.bounds, core: T.core, info: T.info, desc: T.desc } }; },
     /** one bridge: { a, b, y, kind: 'wood' | 'stone', width, arch, base, spans, rails } */
     bridge: (spec, opts) => build({ bridges: [spec] }, opts),
     /** one market square: { at, size, yaw, surface, centre, shops, culture, seed } (see layout.js planMarket) */
@@ -105,6 +117,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       props: propKinds(S),
       trades: Object.keys(S.trades).filter(k => !k.startsWith('_')),
       fences: Object.keys(S.fences).filter(k => !k.startsWith('_')),
+      roadTiers: Object.keys(S.roads.tiers),
       marketCentres: Object.keys(S.market.centres), marketSurfaces: Object.keys(S.market.surfaces), marketGoods: Object.keys(S.market.goods),
     }),
   };

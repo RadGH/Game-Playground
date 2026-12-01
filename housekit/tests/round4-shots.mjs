@@ -1,5 +1,5 @@
-// House Kit round 4 pictures (front yards, signs, markets): named views of the page on desktop (+ phone with --phone),
-// GPU chromium. node housekit/tests/round4-shots.mjs --tag before [--only street,village-market] [--base http://localhost:8401]
+// House Kit pictures: named views of the page on desktop (+ phone with --phone), GPU chromium. Round 4 (front yards,
+// signs, markets) and the roads / roofs round (2026-11-30: road ends, junctions, roof joins, the City tab, walls' gates). node housekit/tests/round4-shots.mjs --tag before [--only street,village-market] [--base http://localhost:8401]
 // Writes housekit/shots/<tag>-<view>-<desktop|phone>.png and prints page errors.
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -20,6 +20,23 @@ const VIEWS = [
   ['market-shops', 'mode=market', { pos: [-2, 4, -4], target: [4, 2, 8] }],
   ['sign', 'mode=one&kind=house', { pos: [-7, 4.2, -9], target: [0, 2.6, -3] }],
   ['sign-street', 'mode=one&kind=house', { pos: [-9, 3.6, -5.4], target: [0, 3.2, -4.2] }],
+  // roads / roofs round
+  ['market-top', 'mode=market&culture=market-town&seed=1', { pos: [0, 95, -2], target: [0, 0, 6] }],
+  ['market-way', 'mode=market&culture=market-town&seed=1', { pos: [9, 9, -13], target: [0, 0, -11] }],
+  ['market-lane-t', 'mode=market&culture=market-town&seed=1', { pos: [-24, 11, -4], target: [-34, 0, -14] }],
+  ['market-roofs', 'mode=market&culture=market-town&seed=1', { pos: [-2, 22, -4], target: [-16, 6, 16] }],
+  ['street-roofs', 'mode=street&culture=stone-town', { pos: [-6, 16, -16], target: [2, 6, 8] }],
+  ['street-top', 'mode=street', { pos: [0, 80, -1], target: [0, 0, 0] }],
+  ['village-top', 'mode=village&culture=timber-village&seed=1', { pos: [8, 90, -1], target: [8, 0, 10] }],
+  ['city', 'mode=city&culture=market-town&csize=8&cdens=0.6&cbiome=temperate_deciduous', null],
+  ['city-top', 'mode=city&culture=market-town&csize=8&cdens=0.6&cbiome=temperate_deciduous', { pos: [0, 260, -1], target: [0, 0, 0] }],
+  ['city-close', 'mode=city&culture=market-town&csize=8&cdens=0.8&cbiome=temperate_deciduous', { pos: [-30, 18, -30], target: [-10, 2, -5] }],
+  ['city-desert', 'mode=city&culture=vale-town&csize=4&cdens=0.5&cbiome=desert_xeric', null],
+  ['city-taiga', 'mode=city&culture=forest-hold&csize=4&cdens=0.4&cbiome=boreal_taiga', null],
+  ['walls', 'mode=walls&wstyle=town&wsize=village&wseed=3', null],
+  ['walls-gate', 'mode=walls&wstyle=town&wsize=village&wseed=3', { pos: [-30, 14, -16], target: [-50, 1, 0] }],
+  ['walls-bailey', 'mode=walls&wstyle=town&wsize=village&wseed=3', { pos: [22, 18, 12], target: [8, 2, 24] }],
+  ['walls-plan', 'mode=walls&wstyle=town&wsize=village&wseed=3&wplan=1', null],
 ];
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const sizes = process.argv.includes('--phone') ? [['desktop', 1280, 720], ['phone', 360, 640]] : [['desktop', 1280, 720]];
@@ -36,13 +53,14 @@ for (const [dev, w, h] of sizes) {
     await page.goto(`${base}/housekit/?${q}`);
     await page.waitForFunction(() => window.__hk?.ready, null, { timeout: 180000 });
     if (q.includes('kind=house')) await page.evaluate(() => window.__hk.set({ trade: 'baker', seed: 11 }));
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(q.includes('mode=city') ? 6000 : 1500);
+    if (q.includes('mode=city')) await page.waitForFunction(() => !window.__hk.state.ctrees || window.__hk.city?.decor, null, { timeout: 180000 }).catch(() => {});
     if (cam) await page.evaluate(c => { const { camera, controls } = window.__hk; camera.position.set(...c.pos); controls.target.set(...c.target); controls.update(); }, cam);
     await page.waitForTimeout(1200);
     const f = `${out}${tag}-${name}-${dev}.png`;
     await page.screenshot({ path: f, timeout: 120000 });
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-    console.log(dev, name, JSON.stringify(await page.evaluate(() => window.__hk.stats())), scroll ? '!! sideways scroll' : '', f);
+    console.log(dev, name, JSON.stringify(await page.evaluate(() => ({ ...window.__hk.stats(), ...(window.__hk.city ? { city: window.__hk.city } : {}) }))), scroll ? '!! sideways scroll' : '', f);
     if (scroll) bad++;
   }
   if (errors.length) { console.log(dev, 'errors:', [...new Set(errors)].join(' | ')); bad++; }

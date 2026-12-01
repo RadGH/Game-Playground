@@ -650,7 +650,7 @@ function roadCrossings(V, c, roads, minGap) {
     const found = [];
     const scan = P2 => { for (let k = 0; k < P2.length - 1; k++) for (let i = 0; i < ring.length; i++) { const h = segHit(P2[k], P2[k + 1], ring[i], ring[(i + 1) % ring.length]); if (h) { const d = norm([P2[k + 1][0] - P2[k][0], P2[k + 1][1] - P2[k][1]]), sgn = Math.sign(d[0] * (h.p[0] - c[0]) + d[1] * (h.p[1] - c[1])) || 1; found.push({ at: h.p, out: [d[0] * sgn, d[1] * sgn], road: ri, seg: k }); } } };
     scan(pts);
-    if (!found.length && pts.length > 1) {
+    if (!found.length && pts.length > 1 && !rd.inside) {            // (a street of the town's own network stays inside: no gate)
       // both ends inside (a street that stops short of the wall): carry each end on out of the ring
       for (const e of [[pts[1], pts[0]], [pts[pts.length - 2], pts[pts.length - 1]]]) {
         const d = norm([e[1][0] - e[0][0], e[1][1] - e[0][1]]);
@@ -946,11 +946,33 @@ export function describeCastle(spec = {}, C = CASTLE, S = NODE_STYLES, { groundA
       }
     }
     // the way in: a track from the bailey gate to the nearest road (when nothing stands between)
-    if (gB && kspec.approach !== false && target && roads.length) {
-      const a = gB.at, b = target, path = { pts: [a, b].map(p => [r3(p[0]), r3(p[1])]), width: 3.2 };
-      const L = dist(a, b), bx = { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w: L, d: 3.2, yaw: yawOf(b[0] - a[0], b[1] - a[1]) };
-      path.clear = !avoidBoxes.some(o => boxesOverlap(o, bx, 0.2));
-      if (path.clear && L > 1) track(P, path.pts, path.width, g);
+    // (owner 2026-11-30: "On the inside wall, it also does not pass the inside gate … does not connect to the tower"):
+    // the track runs from the keep's door, through the bailey gate's passage, out to the nearest street it can reach in
+    // a straight line past no house — and stops at that street's edge (no slab over the lane)
+    if (gB && kspec.approach !== false && roads.length) {
+      const AW = C.outline.approach ?? 3.2, inward = norm([gB.centre[0] - gB.at[0], gB.centre[1] - gB.at[1]]), gdp = ks.gate.depth || 4;
+      const inner = [gB.centre[0] + inward[0] * (gdp / 2 + 1.2), gB.centre[1] + inward[1] * (gdp / 2 + 1.2)];
+      const door = keepRes.door.at;
+      const cand = [];
+      for (const rd of roads) for (let k = 0; k < rd.pts.length - 1; k++) {
+        const a = rd.pts[k], b = rd.pts[k + 1], L = dist(a, b), n = Math.max(1, Math.ceil(L / 2));
+        for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; cand.push({ p, w: rd.width, d: dist(p, gB.at) }); }
+      }
+      cand.sort((x, y) => x.d - y.d);
+      const ringPoly = keepRing.line;
+      let path = null;
+      for (const c of cand.slice(0, 400)) {
+        const a = gB.at, L = c.d; if (L < 0.5) { path = { pts: [door, inner, gB.centre, a], width: AW, clear: true, to: c.p }; break; }
+        const u = [(c.p[0] - a[0]) / L, (c.p[1] - a[1]) / L], e = [c.p[0] - u[0] * Math.max(0, c.w / 2 - 0.05), c.p[1] - u[1] * Math.max(0, c.w / 2 - 0.05)], Le = dist(a, e);
+        const bx = { at: [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2], w: AW + 0.6, d: Le, yaw: yawOf(e[0] - a[0], e[1] - a[1]) };
+        if (avoidBoxes.some(o => boxesOverlap(o, bx, 0.05))) continue;
+        if (Array.from({ length: 9 }, (_, i) => [a[0] + (e[0] - a[0]) * (i + 1) / 10, a[1] + (e[1] - a[1]) * (i + 1) / 10]).some(q => insidePoly(ringPoly, ...q))) continue;
+        path = { pts: [door, inner, gB.centre, a, e], width: AW, clear: true, to: c.p };
+        break;
+      }
+      if (!path) path = { pts: [door, inner, gB.centre, gB.at], width: AW, clear: false };
+      path.pts = path.pts.map(p => [r3(p[0]), r3(p[1])]);
+      track(P, path.pts, path.width, g);
       keepRes.approach = path;
     }
     out.keep = { ...keepRes, bailey: line, centre: [r3(bc[0]), r3(bc[1])], style: ks.id, buildings: out.houses.map(h => h.name) };
@@ -1002,17 +1024,31 @@ export function describeCastle(spec = {}, C = CASTLE, S = NODE_STYLES, { groundA
  * The House Kit build() step for `walls: [...]` (a wall round everything the description builds, gates where its streets
  * leave, optional keep) and `castles: [...]` (a lone keep and bailey, placed clear of the houses). L = describeLayout().
  */
-export function describeWalls(desc, L, S, { groundAt = null, quality = 'medium' } = {}) {
+export function describeWalls(desc, L, S, { groundAt = null, quality = 'medium', castle = CASTLE } = {}) {
   const boxes = L.houses.map(h => {
     const b = houseBox(h.house, S), yd = h.ctx?.yard?.d || 0;
     if (!yd) return b;
     // the house and its back yard (the fence runs round it): the box grows backwards by the yard's depth
     const f = h.house.facing; return { ...b, at: [b.at[0] + Math.sin(f) * yd / 2, b.at[1] + Math.cos(f) * yd / 2], d: b.d + yd };
   });
-  const streets = (desc.streets || []).map(st => ({ pts: [st.from, st.to], width: st.width ?? 5 }));
+  // the layout's road network (js/roads.js: run-ons to the plot's edge included, so every street leaves through a gate)
+  const net = L.roads, streets = net ? net.streets.map(st => ({ id: st.id, pts: st.pts, width: st.width, inside: !st.runOn && !net.joins.some(j => j.street === st.id && j.kind === 'exit') })) : (desc.streets || []).map(st => ({ pts: [st.from, st.to], width: st.width ?? 5 }));
+  // (owner 2026-11-30: "There are some parts where the road touches the walls"): the wall keeps outline.roadClear m
+  // off every lane edge of a street with houses (it crosses roads only at its gates)
+  const RC = castle.outline.roadClear ?? 3, roadPts = [];
+  if (net) for (const st of net.streets) {
+    if (st.houses === false || st.runOn) continue;
+    for (let k = 0; k < st.pts.length - 1; k++) {
+      const a = st.pts[k], b = st.pts[k + 1], L2 = dist(a, b), n = Math.max(1, Math.ceil(L2 / 3)), u = [(b[0] - a[0]) / (L2 || 1), (b[1] - a[1]) / (L2 || 1)], off = st.width / 2 + RC;
+      for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; roadPts.push([p[0] - u[1] * off, p[1] + u[0] * off], [p[0] + u[1] * off, p[1] - u[0] * off]); }
+    }
+  }
+  // gates as wide as the widest road through them (+ 0.8 m), on a copy of the style
+  const widest = Math.max(0, ...streets.map(r => r.width));
+  const wide = style => { const st = castle.styles[style]; if (!st?.gate || st.gate.width >= widest + 0.8) return castle; return { ...castle, styles: { ...castle.styles, [style]: { ...st, gate: { ...st.gate, width: Math.round((widest + 0.8) * 100) / 100 } } } }; };
   const out = [];
-  (desc.walls || []).forEach((w, i) => out.push(describeCastle({ seed: (desc.seed ?? 1) * 101 + i, culture: desc.culture, ...w, enclose: { boxes: [...boxes, ...(w.enclose?.boxes || [])], points: w.enclose?.points }, roads: [...streets, ...(w.roads || [])] }, CASTLE, S, { groundAt, quality })));
-  (desc.castles || []).forEach((w, i) => out.push(describeCastle({ seed: (desc.seed ?? 1) * 211 + i, culture: desc.culture, wall: false, keep: {}, ...w, avoid: { boxes }, roads: [...streets, ...(w.roads || [])] }, CASTLE, S, { groundAt, quality })));
+  (desc.walls || []).forEach((w, i) => out.push(describeCastle({ seed: (desc.seed ?? 1) * 101 + i, culture: desc.culture, ...w, enclose: { boxes: [...boxes, ...(w.enclose?.boxes || [])], points: [...roadPts, ...(w.enclose?.points || [])] }, roads: [...streets, ...(w.roads || [])] }, wide(w.style || 'town'), S, { groundAt, quality })));
+  (desc.castles || []).forEach((w, i) => out.push(describeCastle({ seed: (desc.seed ?? 1) * 211 + i, culture: desc.culture, wall: false, keep: {}, ...w, avoid: { boxes }, roads: [...streets, ...(w.roads || [])] }, castle, S, { groundAt, quality })));
   return out;
 }
 

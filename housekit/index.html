@@ -26,6 +26,7 @@
   <button type="button" role="tab" data-mode="street">Street</button>
   <button type="button" role="tab" data-mode="village">Village</button>
   <button type="button" role="tab" data-mode="market">Market</button>
+  <button type="button" role="tab" data-mode="city">City</button>
   <button type="button" role="tab" data-mode="bridge">Bridge</button>
   <button type="button" role="tab" data-mode="walls">Walls &amp; castles</button>
   <button type="button" role="tab" data-mode="trades">Trades &amp; farm</button>
@@ -82,7 +83,7 @@
       <div class="hk-deco" id="deco"></div>
     </section>
 
-    <section class="hk-card" data-for="village market">
+    <section class="hk-card" data-for="village market city">
       <h2>Culture and seed</h2>
       <p class="hk-sum">Laid out by the kit's public entry point from a short description and a seed. Village: a street of homes behind front yards, a market square off it with shops round three sides, a farm and a bridge over the brook. Pick a culture; step the seed.</p>
       <div class="hk-chips" id="culture" role="radiogroup" aria-label="Culture"></div>
@@ -98,6 +99,19 @@
       <div class="hk-row"><span class="hk-lbl">Middle</span><div class="hk-chips hk-chips-s" id="mcentre" role="radiogroup" aria-label="What stands in the middle"></div></div>
       <div class="hk-row"><span class="hk-lbl">Paving</span><div class="hk-chips hk-chips-s" id="msurface" role="radiogroup" aria-label="Paving"></div></div>
       <dl class="hk-stats" id="mstats"></dl>
+    </section>
+
+    <section class="hk-card" data-for="city">
+      <h2>City</h2>
+      <p class="hk-sum">A whole town planned from a few knobs: a main street through the middle with the market strip and the market square at its heart, streets branching off it, back lanes tying them together and, when it is dense, alleys through the downtown blocks. Every road meets another, a square or the edge of the land. The downtown is taller and terraced, the edge lower and detached. Trees, bushes and rocks from the chosen biome fill the back yards, verges, greens and the copses round the town.</p>
+      <div class="hk-row"><span class="hk-lbl">Size</span><input type="range" id="csize" min="1" max="12" step="1" aria-label="Size of the town, in Market demos"><b class="hk-val" id="csize-v"></b></div>
+      <div class="hk-row"><span class="hk-lbl">Density</span><input type="range" id="cdens" min="0" max="1" step="0.1" aria-label="How dense the town is"><b class="hk-val" id="cdens-v"></b></div>
+      <div class="hk-row"><span class="hk-lbl">Biome</span><div class="hk-chips hk-chips-s" id="cbiome" role="radiogroup" aria-label="Biome"></div></div>
+      <div class="hk-row"><span class="hk-lbl">Seed</span>
+        <div class="hk-seed"><button type="button" id="cseed-prev" aria-label="Previous seed">◀</button><b class="hk-val" id="cseed"></b><button type="button" id="cseed-next" aria-label="Next seed">▶</button></div>
+      </div>
+      <div class="hk-row hk-toggles"><button type="button" class="hk-toggle" id="ctrees" aria-pressed="true">Trees and bushes</button></div>
+      <dl class="hk-stats" id="cstats"></dl>
     </section>
 
     <section class="hk-card" data-for="bridge">
@@ -125,7 +139,7 @@
       <dl class="hk-stats" id="wstats"></dl>
     </section>
 
-    <section class="hk-card" data-for="street village market bridge walls trades">
+    <section class="hk-card" data-for="street village market city bridge walls trades">
       <h2>The description</h2>
       <p class="hk-sum">This is everything the view above was built from. Another game passes the same JSON to <code>createHouseKit().build()</code> and gets the same place back.</p>
       <pre class="hk-code" id="desc-json"></pre>

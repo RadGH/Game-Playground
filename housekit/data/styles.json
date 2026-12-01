@@ -225,9 +225,20 @@
   "streetPlan": {
     "_doc": "How js/layout.js planStreet lays out a street (round 4, owner 2026-11-30: 'cramped alleyways with no front yards, houses right up next to the road'). lane = default lane width; a home stands behind a FRONT YARD `front` [low, high] m deep (a culture's own `front` wins; never under frontMin): a low fence or hedge along the lane edge with a gate, a flagstone path (path = [look, tint], pathWidth) from the gate to the door, a garden bed or planter each side (frontProps = the chance per side; sizes = footprints of front-yard things that have no collider). The middle `core` share of a street is terraces of `terrace` [low, high] houses with alleys at least alleyMin wide (a cart); beyond it houses stand detached, `detached` [low, high] m apart. Every house keeps a back yard `backYard` [low, high] m deep. marketStreet = a street with `market: true`: wider, its houses are shops (`shops` = the share) with shop fronts right behind a paved apron `apron` m deep, at least minStoreys tall, and market stalls down the middle every stallEvery m when the lane is at least stallLane wide.",
     "lane": 5.5, "front": [2.6, 3.6], "frontMin": 2, "path": ["stone", "#e6ded2"], "pathWidth": 1.2, "gate": 1.3, "frontProps": 0.8,
-    "alleyMin": 3.2, "core": 0.4, "terrace": [2, 3], "detached": [3.2, 5], "backYard": [4, 7],
+    "alleyMin": 3.2, "core": 0.4, "terrace": [2, 3], "terracePitch": [0.85, 1.05], "detached": [3.2, 5], "backYard": [4, 7],
     "sizes": { "garden": [2.2, 1.4], "woodpile": [1.8, 1.4], "bench": [1.8, 0.8], "barrel": [0.8, 0.8], "crate": [0.9, 0.9], "rope": [1, 1] },
     "marketStreet": { "width": 8, "apron": 0.8, "shops": 0.85, "minStoreys": 2, "stallEvery": 11, "stallLane": 7 }
+  },
+  "roads": {
+    "_doc": "The road network rule (owner 2026-11-30: 'No stray roads. There should be a connection made.') and the road hierarchy (owner: 'a downtown/market strip, branch off smaller roads and even smaller alleyways'). js/roads.js connectRoads: every street end meets another street (a T or crossing piece: the lower tier's lane stops at the higher one's edge, a paved patch fills the angle, 'fillet' m corner fillets), a market square, a bridge, a gate, or runs on to the plot's edge as an exit ('exitMargin' m past everything when no bounds are given); a street flagged deadEnd ends in a turning circle (radius = max(turn, width * 0.9)). A square gets a paved connector 'square' m wide from its open edge to the nearest street. tiers = width and surface [look, tint] of each kind of road, in rank order (market, main, street, lane, alley: the earlier wins at a crossing); a plain street is paved with its culture's lane; a street's own width wins.",
+    "reach": 60, "fillet": 1.4, "turn": 4.2, "square": 5, "exitMargin": 10, "lift": 0.05,
+    "tiers": {
+      "market": { "width": 8, "surface": ["stone", "#d4d6d6"], "label": "Market strip (flagstones)" },
+      "main": { "width": 7, "surface": ["stone", "#ddd8d0"], "label": "Main street (flagstones)" },
+      "street": { "width": 5.5, "label": "Street (the culture's lane: cobbles, planks)" },
+      "lane": { "width": 4.2, "surface": ["cobbles", "#b8a48c"], "label": "Lane (packed earth)" },
+      "alley": { "width": 2.8, "surface": ["cobbles", "#c8bcae"], "label": "Alley" }
+    }
   },
   "shopFront": {
     "_doc": "A shop front (a house with `shopFront`: market streets and squares): every ground-floor front cell but the door gets an open counter under its window (counter: h tall, d deep standing gap off the wall, inset from the cell edges, its look and tint, top = [look, tint] of its top board) with the trade's goods (market.goods, n of them)'s goods on it, and a striped cloth awning over it (awning: y = its top at the wall, out, drop to its front edge, valance strip, stripe width, thick, inset from the cell edges, colours = pairs of stripe colours, one pair per house).",

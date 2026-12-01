@@ -205,7 +205,8 @@ test('every number in data/castle.json changes something', () => {
   const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
   const dead = [];
   const cases = [];
-  for (const p of numbers({ outline: CASTLE.outline, place: CASTLE.place, buildings: CASTLE.buildings })) cases.push([p, p[0] === 'buildings' && p[1] === 'lodge' ? 'palisade' : 'castle']);
+  // (outline.roadClear is read by describeWalls from a layout's road network — tests/roads-roofs.test.mjs moves it)
+  for (const p of numbers({ outline: CASTLE.outline, place: CASTLE.place, buildings: CASTLE.buildings })) if (p.join('.') !== 'outline.roadClear') cases.push([p, p[0] === 'buildings' && p[1] === 'lodge' ? 'palisade' : 'castle']);
   for (const id of Object.keys(CASTLE.styles)) for (const p of numbers(CASTLE.styles[id], ['styles', id])) cases.push([p, id]);
   const bases = {};
   for (const [path, style] of cases) {

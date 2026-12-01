@@ -255,7 +255,8 @@ test('market square: paving with a kerb, a centre piece, stalls in rows that ove
     }
     // the shops face into the square, with shop fronts; no street house stands on the square or its shop rows
     const shops = L.houses.filter(h => h.house.id.startsWith('market1'));
-    assert.ok(shops.length >= 6, `${culture}: ${shops.length} shops round the square`);
+    // (2026-11-30: rows are terraces of one depth and no shop's eaves may reach another row's at a corner: 5+ on a 24 x 18 square)
+    assert.ok(shops.length >= 5, `${culture}: ${shops.length} shops round the square`);
     for (const { house: h, parts } of shops) {
       assert.ok(Math.hypot(h.door.at[0] - m.at[0], h.door.at[1] - m.at[1]) < Math.hypot(h.at[0] - m.at[0], h.at[1] - m.at[1]), `${h.id} faces the square`);
       assert.ok(parts.some(p => p.tag === 'shop counter'), `${h.id} shop front`);

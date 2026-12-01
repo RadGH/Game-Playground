@@ -9,6 +9,7 @@ import { loadHouseKit } from './build.js';
 import { describeHouse, describeFence, describeProp, houseFromKnobs, familyCells, rng, propKinds } from './describe.js';
 import { createHouseKit } from './housekit.js';
 import { wallsTab } from './page-walls.js';
+import { cityTab } from './page-city.js';
 import { stoneIds } from './stones.js';
 import { tradesTab } from './page-trades.js';
 
@@ -22,7 +23,7 @@ const DECO_NAMES = {
   nets: 'Fishing net', oars: 'Oars',
 };
 const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil', marketstall: 'Market stall', marketcross: 'Market cross', yardgate: 'Garden gate' };
-const MODES = ['one', 'gallery', 'street', 'village', 'market', 'bridge', 'walls', 'trades', 'pieces'];
+const MODES = ['one', 'gallery', 'street', 'village', 'market', 'city', 'bridge', 'walls', 'trades', 'pieces'];
 const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store' };
 /** The Building chips: a plain house, the one-storey types (styles.json types — size, style and colours stay yours), the landmarks. */
 const isType = k => !!kit?.S.types?.[k];
@@ -41,6 +42,7 @@ let hk = null;                                         // the public entry point
 const trades = tradesTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, styles: () => kit.S, groundMesh, frame, showDesc, statRows, addBuilt, syncPanel, rebuild,
   label: (text, [x, y, z], cls) => label(text, new THREE.Vector3(x, y, z), cls), v3: (x, y, z) => new THREE.Vector3(x, y, z), stageWidth: () => stage.clientWidth });
 // the Walls & castles tab (js/page-walls.js): it gets this page's stage helpers
+const city = cityTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, scene: () => scene, groundMesh, frame, phoneBack, showDesc, statRows, addBuilt, rebuild });
 const walls = wallsTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, scene: () => scene, styles: () => kit.S, groundMesh, frame, phoneBack, showDesc, statRows, addBuilt, syncPanel, rebuild });
 
 // ---------------------------------------------------------------- three.js stage
@@ -224,7 +226,7 @@ function addBuilt(res) { content.add(res.group); built.houses += res.stats.house
  */
 function buildStreet() {
   const g = (x, z) => x * 0.05 + Math.max(0, Math.abs(z) - 3) * 0.1;
-  const desc = { seed: state.mseed, culture: state.culture, quality: state.quality, streets: [{ from: [-42, 0], to: [42, 0], width: 5.5 }] };
+  const desc = { seed: state.mseed, culture: state.culture, quality: state.quality, streets: [{ from: [-42, 0], to: [42, 0], width: 5.5 }], bounds: [-50, -30, 50, 30] };   // (bounds = the ground drawn: the street runs on to its edge)
   const res = hk.build(desc, { groundAt: g });
   addBuilt(res);
   content.add(groundMesh(-50, -30, 50, 30, (x, z) => g(x, z) - 0.05, 1.5));
@@ -245,7 +247,10 @@ function buildMarket() {
   const desc = {
     seed: state.vseed, culture: state.culture, quality: state.quality,
     markets: [{ at: [0, 0], size: [26, 20], yaw: 0, centre: state.mcentre, surface: state.msurface, shops: ['back', 'left', 'right'] }],
-    streets: [{ from: [-40, -14.5], to: [40, -14.5], market: true, sides: 'right' }, { from: [-40, 33], to: [40, 33], width: 5.5, sides: 'right' }],
+    // (2026-11-30, "no stray roads": a lane joins the market street and the home street; both run on to the ground's edge,
+    // the square gets a paved way onto the market street — js/roads.js)
+    streets: [{ from: [-40, -14.5], to: [40, -14.5], market: true, sides: 'right' }, { from: [-40, 33], to: [40, 33], width: 5.5, sides: 'right' }, { from: [-34, -14.5], to: [-34, 33], tier: 'lane' }],
+    bounds: [-50, -36, 50, 48],
   };
   const res = hk.build(desc, { groundAt: g });
   addBuilt(res);
@@ -271,6 +276,7 @@ function buildVillage() {
     markets: [{ at: [10, 10.25], size: [22, 15], yaw: 0, shops: ['back', 'left', 'right'] }],
     farms: [{ at: [-22, 40], size: [26, 14], yaw: 0.05 }],
     bridges: [{ a: [35.6, 0], b: [50.4, 0], ya: r2(g(35.6, 0) + 0.05), yb: r2(g(50.4, 0) + 0.05), base: r2(g(43, 0) - 0.3), kind: wood ? 'wood' : 'stone', width: wood ? 3.2 : 4.2, spans: 1 }],
+    bounds: [-44, -26, 60, 50],                                            // (the ground drawn: the road runs on past the bridge to its edge)
   };
   const res = hk.build(desc, { groundAt: g });
   addBuilt(res);
@@ -387,7 +393,7 @@ function chips(box, items, get, set, cls = 'hk-chip') {
 }
 function syncPanel() {
   const S = kit.S;
-  walls.sync();
+  walls.sync(); city.sync();
   for (const b of $('modes').children) b.setAttribute('aria-selected', String(b.dataset.mode === state.mode));
   for (const c of document.querySelectorAll('[data-for]')) c.hidden = !c.dataset.for.split(' ').includes(state.mode);
   const isHouse = (state.kind === 'house' || isType(state.kind)) && !state.game;
@@ -440,7 +446,7 @@ function syncPanel() {
 }
 
 function wire() {
-  walls.wire(); trades.wire();
+  walls.wire(); trades.wire(); city.wire();
   for (const b of $('modes').children) b.addEventListener('click', () => { state.mode = b.dataset.mode; syncPanel(); rebuild(); });
   $('slope').addEventListener('input', () => { state.slope = +$('slope').value; $('slope-v').textContent = fmt(state.slope * 100) + '%'; rebuild(true); });
   $('seed').addEventListener('change', () => { state.seed = Math.max(0, Math.min(999999, Math.round(+$('seed').value || 0))); state.force = {}; rebuild(true); });
@@ -464,13 +470,16 @@ function wire() {
   for (const b of $('quality').children) b.addEventListener('click', async () => { state.quality = b.dataset.v; syncPanel(); kit = await kitFor(state.quality); hk = await createHouseKit({ quality: state.quality }); rebuild(true); });
 }
 
-let pending = null;
+let pending = null, cityFog = null;
 function rebuild(keepCam = false) {
   if (!kit) return;
   cancelAnimationFrame(pending);
   pending = requestAnimationFrame(() => {
+    city.leave();
     clear();
-    if (state.mode === 'one') buildOne(keepCam);
+    if (state.mode !== 'city' && cityFog) { scene.fog.near = cityFog[0]; scene.fog.far = cityFog[1]; }
+    if (state.mode === 'city') { cityFog ||= [scene.fog.near, scene.fog.far]; city.build(); }
+    else if (state.mode === 'one') buildOne(keepCam);
     else if (state.mode === 'gallery') buildGallery();
     else if (state.mode === 'street') buildStreet();
     else if (state.mode === 'village') buildVillage();
@@ -479,9 +488,9 @@ function rebuild(keepCam = false) {
     else if (state.mode === 'walls') walls.build();
     else if (state.mode === 'trades') trades.build();
     else buildPieces();
-    const u = new URL(location.href); walls.url(u); trades.url(u); if (state.mode === 'one' && state.roofShape) u.searchParams.set('roofshape', state.roofShape); else u.searchParams.delete('roofshape'); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
+    const u = new URL(location.href); walls.url(u); city.url(u); trades.url(u); if (state.mode === 'one' && state.roofShape) u.searchParams.set('roofshape', state.roofShape); else u.searchParams.delete('roofshape'); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
     if (state.mode === 'one' && state.hstone) u.searchParams.set('stone', state.hstone); else u.searchParams.delete('stone');
-    if (state.mode === 'village' || state.mode === 'market') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
+    if (state.mode === 'village' || state.mode === 'market' || state.mode === 'city') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
     history.replaceState(null, '', u);
   });
 }

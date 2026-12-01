@@ -2,7 +2,9 @@
   "_doc": "House Kit walls, keeps and castles (js/castle.js describeCastle; owner 2026-11-30: 'Keeps and castles and walls ... they were always a boring circle. I would rather have a dwarf-fortress type of generator'). A town wall hugs what it encloses (an irregular outline with slack, following high ground), towers at every corner and every 20-35 m, a gatehouse where each road crosses it, a wall walk with a parapet and merlons, steps up inside, wall pieces stepping down slopes. A keep stands in an inner bailey with its own curtain, gate and buildings (kit houses). Lengths in metres. Every number has a reader (housekit/tests/castle.test.mjs moves each one). `stone` (a spec's, else the style's, else the culture's) = data/styles.json stones: the stone the walls, towers, keep and bailey buildings are built in (2026-11-30; castle grey ashlar, ruin mossy old stone, a town wall its culture's, palisade timber); none = the warm sandstone.",
   "outline": {
     "_doc": "the town wall's line: `slack` metres clear of everything it encloses, `jitter` (share of slack) pushed out at random per corner, `smooth` passes, one corner every `step` m before `simplify` (m off a straight line) merges corners (and corners closer than half the style's tower spacing); with ground, each corner may slide up to `highGround` m outward onto higher ground (`highPull` = how much a metre of height is worth)",
-    "slack": 7.5, "jitter": 0.5, "smooth": 2, "step": 6, "simplify": 2.2, "highGround": 8, "highPull": 1.2
+    "slack": 7.5, "jitter": 0.5, "smooth": 2, "step": 6, "simplify": 2.2, "highGround": 8, "highPull": 1.2,
+    "_roadClear": "roadClear = metres the wall keeps off every lane edge of a street with houses (it crosses roads only at its gates); approach = width of the track from the keep door through the bailey gate to the nearest street (roads & roofs round, 2026-11-30)",
+    "roadClear": 3, "approach": 3.2
   },
   "place": {
     "_doc": "where a keep goes when no `at` is given: the highest spot on a `grid` with its bailey `clear` m from every house and road; `centrePull` = metres of height a metre nearer the town's middle is worth",

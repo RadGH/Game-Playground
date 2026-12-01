@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-roads-roofs",
+   "date": "2026-11-30",
+   "title": "Town lanes that lead somewhere, roofs that fit together",
+   "items": [
+    "Three village lanes that used to stop in the grass now join up: Brook Lane in Crossbrook loops back to the Lark Road, Crossbrook's back lane runs on to the hideout trail, and Sawyer's Lane in Fernstead loops back to the Lark Road.",
+    "Houses built in a row share their side walls cleanly: the same height and roof line along the row, and no roof corner poking into the house next door.",
+    "Houses round a bend or across a lane keep enough room that their eaves, signs and awnings never touch."
+   ]
+  },
+  {
    "id": "2026-11-30-scenery",
    "date": "2026-11-30",
    "title": "Camps, ruins, graves and village props redrawn",

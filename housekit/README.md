@@ -16,8 +16,9 @@ houses, town walls and castles — see "Stone styles".
 **Play:** http://192.168.1.34:8401/housekit/ (dev) · stable: http://192.168.1.34:8400/housekit/ once published.
 **Oathwild (2026-11-30):** its towns are now planned by the kit — `planStreet` along its curved streets, `planMarket` for
 Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the kit's planner" below).
+**Roads, roofs, whole towns (2026-11-30):** no stray roads (every end meets a street, a square, a bridge, a gate or the edge; T / crossing pieces, turning circles, square ways), road tiers (market strip → main → street → lane → alley), terraces with party walls and no roof clipping, `planTown` + the **City** tab (8× the Market demo), decoration slots filled from the Biome Kit, roads under every gate — see "Roads, roofs and whole towns".
 **Roof styles, trades & farm (2026-11-30):** barrel tiles (new and old, slipping off the eaves), sod, lead-ridged slate; low gables / hips, flat roofs with patios, mansards, saltboxes, cross gables, corner turrets; a Southern coast culture; 38 trade and farm pieces (open forge, charcoal kiln, butcher's rack and smokehouse, tannery, saw pit, kilns, vats, troughs, pens, byre…) and 17 workyards a planner can place — see "Roof styles, trades and farm pieces" and the **Trades & farm** tab.
-**Next:** owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
+**Next:** owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the City tab and the road / roof rules on Street, Village, Market and Walls & castles; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
 Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
 **Parked:** see "Parked / not done" at the bottom.
 
@@ -187,6 +188,100 @@ cultures' roofShapes, landmarks, trades, industry). Pictures: `node housekit/tes
 barrel 2,382 (Low 1,168: wider rows); old barrel 5,950 (the single eave tiles; Low 1,144 — no loose tiles); sod 3,102
 (tufts; Low 1,488); flat with patio 1,578; mansard 946; turret 1,182. A southern-coast Village tab ≈ 156k triangles
 (Medium), one draw call per chunk as always.
+
+## Roads, roofs and whole towns (2026-11-30)
+
+Owner, 2026-11-30, on a picture of the Market tab: *"For house kit we should find a way to solve the stray roads problem.
+No stray roads. There should be a connection made. Also there is potential clipping between houses, especially the
+corners of the roofs, in this photo."* And the same day: *"Roads should have road hierarchy. Our town planning system
+should plan a downtown/market strip (in most cases) and branch of smaller roads and even smaller alleyways, depending on
+density. Our city generator should be able to build much larger scale cities like 8x bigger than the Market demo, is
+that feasible? We should incorporate places where decoration can be placed, and tie that into our new biome/tree kit
+system so they can automatically fit the biome. I think in the Market demo there are a lot of stalls … for a general city
+that is too many stalls."* On Walls & castles: *"The dirt road does not actually connect under the gate. On the inside
+wall, it also does not pass the inside gate. It also does not connect to the tower in the gate. This city also has a
+stray road … more spacing around the buildings and walls. There are some parts where the road touches the walls."*
+
+**The road rule (`js/roads.js`, `styles.json roads`).** `describeLayout` now lays the roads FIRST (`connectRoads`) and
+plans houses, yards and props after, off every lane, junction and connector. Every street end must:
+- meet another street — a **T or crossing piece**: the lower street's lane stops at the other's edge, a paved patch fills
+  the angle, two small fillets round the corners (no gap, no slab over another; an end that overshoots a crossing by a
+  short stub is trimmed back to a T); where two streets both end at a corner, the higher one runs on past the corner;
+- or end in a **market square / square** (every square gets a paved connector from its open edge to the nearest street),
+  a **bridge** end (a loose bridge end gets a road on), a **gate**, or a game's **stop** (`stops`: a mill, a cabin door);
+- or **run on to the plot's edge** as an exit road (`bounds` [x0, z0, x1, z1] in the description or the build options;
+  `exits` points; with neither, `exitMargin` 10 m past everything) — the run-on is a road of its own, with no houses;
+- or be flagged **`deadEnd: true`** ('start' / 'both'): it ends in a paved **turning circle**, never abruptly.
+- A stray end with nothing ahead gets a **connector lane** to the nearest street ahead of it (never back along itself).
+
+Road **tiers** (`roads.tiers`, in rank order — the earlier wins at a crossing): market strip (8 m flagstones), main street
+(7 m flagstones), street (5.5 m, the culture's lane), lane (4.2 m packed earth), alley (2.8 m). A street takes `tier`.
+`build()` returns `roads: { streets, joins, bounds, issues }`; `roadIssues(layout | network)` lists every stray end, cut-off
+square and loose bridge end (`[]` = connected). A game that passes its own road graph opts a street out with
+`connect: false` and checks its network with `roadIssues({ streets, squares, bridges, gates, stops, exits, bounds })`.
+Exports from `js/housekit.js`: `connectRoads`, `roadIssues`, `roadParts`, `roadKeepOut`, `endKind`, `planTown`,
+`townDecor`, `roofClashes`, `houseReach`, `reachBox`; `hk.town(spec, opts)`; `hk.names().roadTiers`.
+
+**The roof rule (`js/envelope.js`).** A house's walls are its collider, but its eaves, gable overhangs, bargeboards,
+jetty, chimney, dormers, sign and trims reach past them. `houseReach` / `reachBox` compute a house's REAL footprint from
+the parts `describeHouse` draws; `roofClashes(houses)` checks every pair's 3D solids (separating axes):
+- **Terraces share party walls** (`house.party`: the local x sides, −1 / 1, set by planStreet and planMarket). A terrace is
+  one depth, one height, one jetty line and one roof pitch (`streetPlan.terracePitch`); its roofs are gables along the
+  street that stop flush at each party wall — no overhang, bargeboard, finial, corner post, beam end, plinth lip, ivy,
+  gutter, net or window past it; the party side wall is plain. Roof shapes (js/roofs.js) that cannot meet a neighbour
+  are swapped; a cross-gable wing slides off the party side (or is left off on a narrow house).
+- **A row ends on a bend** (on a curved street the next house would turn — no flat party wall); an alley follows.
+- **No two other houses' real reaches meet**: planStreet / planMarket keep every planned house's reach box (shared across
+  streets and squares through the `reach` option) and move a plot on a metre — or try a narrower shop — when a new one's
+  eaves, sign or awning would touch another's (a corner of a market square, round a bend, across a T).
+- Plots of one street keep off another street's plots and lanes (keepOut), so corner houses at junctions get space.
+
+**Whole towns (`js/town.js planTown`, `hk.town()`, the page's City tab).** `planTown({ size, density, seed, culture,
+centre, yaw, market, exits })` → a description: the main street through the middle (its middle stretch the market strip,
+the market square on its north side), streets branching off it square every 40-64 m (denser = shorter blocks), back
+lanes tying them together every 38-46 m, alleys through the downtown blocks above 45 % density (more above 75 %), the
+middle street each way and the main street running on out of the town as exit roads. `core` = the downtown circle
+(terraces); streets near the middle get 2-3 storeys and more shops, the edge 1-2 storeys, more one-storey types,
+detached. `size` = area in Market demos (100 × 84 m): 8 = a town about 283 × 238 m.
+**Measured (desktop, RTX 3080 Ti, Chromium/ANGLE d3d11, size 8, density 0.6, market town):** planned + built in ~1.4 s;
+221 houses; 1.04 M triangles in 40 meshes (48 m chunks); the planting (222 trees, 186 bushes, 233 rocks / small props)
+~1.6 s and 0.17 M triangles in 150 instanced meshes; on screen ~310 draw calls and 2.4 M triangles a frame (shadow pass
+included). Node: describeLayout of the 8× town ~0.4 s. Feasible as is; distance LOD for houses is parked (below).
+
+**Stalls:** only on market squares and market strips; general streets no longer roll a stall (market-town's street props
+lost `stall`); planTown caps the square's stalls (6-12 by density) and spaces the strip's stalls 16-24 m (`stallEvery`
+on a street). The Market demo keeps its busy square.
+
+**Decoration slots (`js/decor.js townDecor`, `js/decor-biome.js`).** `build(desc, { decor: true })` → `decor`: slots
+`{ kind, at, r (room on the ground), canopy (room before a roof) }` — `yard tree` (a back yard's far corner), `street tree`
+(verges in the gaps between plots, along exit roads), `planter` (outside a square's corners), `green` (open patches inside
+the town), `copse` (open ground out to the plot's edge), `wall foot` (outside a town wall, clear of gates) — never on a
+lane or a collider. `fillDecor(slots, { biome, seed, groundAt, quality })` plants them from the Biome Kit (`planBiome`)
+and Tree Kit (`makeForest`): the biome's own trees sized to the room, its bushes in planters and at the wall foot, a light
+planting in greens and its full planting in copses — a desert town gets its cacti and palms, a taiga town spruces.
+`planDecor` gives the same as plain data. The City tab has a biome picker (10 biomes).
+
+**Walls & castles (`js/castle.js`, `castle.json outline.roadClear / approach`).** Streets run on to the plot's edge, so each
+one leaves through its own gatehouse with its road **under the arch**, end to end; gates are as wide as their road + 0.8 m;
+the town's inner streets get no gate; the wall keeps `roadClear` 3 m off every lane edge of a street with houses (it
+crosses roads only at gates) and the houses' `slack` 7.5 m; the keep's track runs **from its door, through the bailey
+gate's passage, out to the nearest street** it can reach in a straight line past no house, and stops at that street's
+edge. The Walls tab's streets are joined by a lane; its separately drawn roads are gone (they lay over the streets).
+
+**Oathwild:** its planner call passes one shared `reach` list to planMarket and every planStreet (no roofs meeting across
+streets or round a bend; rows end on bends). `tests/world/town-roads.test.mjs` checks its own road graph with
+`roadIssues` (stops = landmarks, cabins, the mill): three town lanes stopped in the grass and were joined up in
+`data/map.json` — Brook Lane (Crossbrook) loops back to the Lark Road, Crossbrook's back lane runs on to the hideout
+trail, Sawyer's Lane (Fernstead) loops back to the Lark Road.
+
+**Tests:** `tests/roads-roofs.test.mjs` — Street, Village, Market, Walls town × every culture × 2 seeds and the City at
+1×, 4×, 8× (sparse and dense): no stray road, no two houses' volumes meeting (roof slabs, eaves, overhangs, bargeboards,
+chimneys, dormers, jetties, signs, walls) except flush along a declared party wall, no house box over another; the city
+has every tier, a taller downtown, stalls only on the market, decoration slots; the rule itself (T trim, run-on, turning
+circle, square way, junction pieces, no lane slab over another); walls: a road through every gate passage, the keep's
+track door → bailey gate → street, the wall a lane off every house and `roadClear` off lane edges. `tests/describe.test.mjs`
+reads every new knob (`roads.*`, `streetPlan.terracePitch`). `tests/views.mjs` = the page's views as descriptions.
+Pictures: `shots/rr-*.png` (`tests/round4-shots.mjs`).
 
 ## Stone styles (2026-11-30)
 
@@ -734,7 +829,9 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `data/larkford.json` | Larkford's houses as the game hands them to the kit (`tools/snap-town.mjs`) |
 | `tools/` | `textures.json` + `codex-textures.mjs` (Codex), `build-atlas.mjs`, `snap-town.mjs` |
 | `ref/<id>/` | Codex's paintings, prompts and logs |
-| `tests/` | `describe.test.mjs`, `same-house.test.mjs`, `layout.test.mjs` (node), `shots.mjs` (page pictures, desktop + phone), `coplanar.mjs` (no two faces in one plane), `round4-shots.mjs` (round 4 pictures on the GPU: street, village, market, signs), `look.mjs` (one view from chosen cameras) |
+| `js/roads.js`, `js/envelope.js`, `js/town.js`, `js/decor.js`, `js/decor-biome.js` | the road network rule + tiers + junction pieces; a house's real reach + party walls + roofClashes; planTown; decoration slots; filling them from the Biome Kit (browser) |
+| `js/page-city.js` | the review page's City tab |
+| `tests/` | `roads-roofs.test.mjs` (no stray road, no roof clipping, city, walls' gates), `views.mjs` (the page's views as descriptions), `describe.test.mjs`, `same-house.test.mjs`, `layout.test.mjs` (node), `shots.mjs` (page pictures, desktop + phone), `coplanar.mjs` (no two faces in one plane), `round4-shots.mjs` (round 4 pictures on the GPU: street, village, market, signs), `look.mjs` (one view from chosen cameras) |
 | `shots/` | before / after pictures of the page for each round |
 
 Tests: `node --test housekit/tests/*.test.mjs` · pictures: `flock /tmp/oathwild-browser.lock node housekit/tests/shots.mjs`
@@ -835,6 +932,7 @@ on Net Kit's Bridge kinds tab (`netkit/`), which also picks the kind for every r
 - 2026-11-30 — walls, keeps and castles (`js/castle.js`, `data/castle.json`): a town wall that hugs the town (not a circle),
   towers, gatehouses on every road, wall walk, steps, slope steps; keeps in their own bailey with kit buildings; palisade /
   stone town / castle / ruin; `build({ walls, castles })`, `hk.castle()`; the page's Walls & castles tab with a plan view.
+- 2026-11-30 — roads, roofs and whole towns: js/roads.js (connectRoads, junction pieces, turning circles, roadIssues), road tiers, js/envelope.js (real roof reach, party walls, roofClashes), js/town.js planTown + the City tab, js/decor.js + js/decor-biome.js (decoration slots from the Biome Kit), roads through every gate and the keep's track; Oathwild's stray lanes joined up.
 - 2026-11-30 — roof styles (barrel / old barrel / sod / lead-ridged slate; shallow, low hip, flat + patio, mansard, saltbox,
   cross gable, turret), Southern coast culture, trades & farm pieces, trade buildings, workyards, `signs2`; atlas 2048 × 3584;
   page: Roof shape row, Trades & farm tab; tests/roofs.test.mjs, tests/trades.test.mjs.

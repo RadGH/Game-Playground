@@ -359,6 +359,9 @@ function planOne(T, id, def, out, { placements, npcs, kit, landmarks = [] }) {
   // or a prop on another street, a square, water, a field, a hand-placed thing, a person's spot or a slope too steep.)
   const st = { ...(def.streetRules || {}) };
   let n = 0;
+  // every planned house's real roof reach (eaves, signs, jetty — housekit/js/envelope.js): no two roofs meet across
+  // streets or round a bend (2026-11-30, owner: "potential clipping between houses, especially the corners of the roofs")
+  const reach = [];
   const g = (x, z) => T.heightAt(x, z);
   const toPl = b => ({ x: b.at[0], z: b.at[1], hw: b.w / 2, hd: b.d / 2, facing: b.yaw });
   const yAt = (x, z) => r2(T.heightAt(x, z));
@@ -412,7 +415,7 @@ function planOne(T, id, def, out, { placements, npcs, kit, landmarks = [] }) {
     const padBox = pad ? pads[M.pad] : null;
     const c0 = Math.cos(yaw), s0 = Math.sin(yaw), local = M.centreAt ? (() => { const dx = M.centreAt[0] - at[0], dz = M.centreAt[1] - at[1]; return [dx * c0 - dz * s0, dx * s0 + dz * c0]; })() : null;
     const P = planMarket({ id: `${id}_market`, at, size, yaw, surface: M.surface, centre: M.centre, centreAt: local, shops: M.shops, stalls: M.stalls, culture: def.culture, seed: def.seed || 1 }, kit, {
-      groundAt: g,
+      groundAt: g, reach,
       fit: (b, info) => {
         if (info.what === 'prop') return propFit(b, info.kind, { square: true });
         tag = 'shop:' + info.edge; const B = toPl(b), ok = free(B, { padPad: 0.2, exceptPad: padBox, keepPad: 0.3 }); tag = '';
@@ -468,7 +471,7 @@ function planOne(T, id, def, out, { placements, npcs, kit, landmarks = [] }) {
         id: runs.length > 1 ? `${rd.id}_${ri + 1}` : rd.id, pts, width: rd.width, lane: false, sides, market: !!rule.market, startAt: rule.startAt,
         culture: def.culture, seed: (def.seed || 1) * 31 + si * 7 + ri,
         cells: { wide: rule.widths, deep: rule.depths, storeys: rule.storeys, shop: rule.shops ?? 0, oneStorey, yard: rule.yard, ...(rule.front ? { front: rule.front } : {}) },
-      }, kit, { groundAt: g, fit, coreAt: (x, z) => Math.hypot(x - cx, z - cz) < radius * cfg.core });
+      }, kit, { groundAt: g, fit, reach, coreAt: (x, z) => Math.hypot(x - cx, z - cz) < radius * cfg.core });
       for (const rec of P.houses) addHouse(rec, rd.id);
       for (const f of P.fences) out.fences.push({ ...f, y: yAt((f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2) });
       for (const p of P.props) addProp(p);

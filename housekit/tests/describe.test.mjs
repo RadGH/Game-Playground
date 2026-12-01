@@ -52,11 +52,11 @@ function sample(S) {
   for (const stone of Object.keys(S.stones || {})) if (!stone.startsWith('_')) for (const style of ['stone', 'plaster']) out.push(describeHouse({ ...houseFromKnobs({ style, wc: 3, dc: 2, storeys: 2, seed: 21 }, S), stone }, S, ctx('medium', allOn)));
   // roof shapes and the new roof kinds (2026-11-30, js/roofs.js): every shape x kind, a terrace house, a flat roof's patio at several seeds
   for (const roofShape of Object.keys(S.roofShapes || {}).filter(k => !k.startsWith('_'))) for (const roofKind of ['clay', 'barrel', 'barrel-worn', 'sod', 'leadslate']) for (const seed of [1, 2]) {
-    const h = houseFromKnobs({ style: seed % 2 ? 'plaster' : 'timber', wc: 3 + seed % 2, dc: 2 + seed % 2, storeys: 1 + seed, seed: seed * 11 + roofKind.length, roofKind }, S);
-    out.push(describeHouse({ ...h, roofShape }, S, ctx(roofKind === 'barrel' && seed === 2 ? 'low' : 'medium')));
+    const h = houseFromKnobs({ style: seed % 2 ? 'plaster' : 'timber', wc: 3 + seed % 2, dc: 2 + seed % 2, storeys: seed, seed: seed * 11 + roofKind.length, roofKind }, S);
+    out.push(describeHouse({ ...h, roofShape }, S, ctx(roofKind.startsWith('barrel') && seed === 2 ? 'low' : 'medium')));
     if (seed === 1) out.push(describeHouse({ ...h, roofShape, party: [1] }, S, ctx('medium')));
   }
-  for (const seed of [3, 4, 5, 6, 7, 8, 9, 10]) out.push(describeHouse({ ...houseFromKnobs({ style: 'stone', wc: 2 + seed % 3, dc: 2 + seed % 2, storeys: 2, seed, roofKind: 'barrel' }, S), roofShape: 'flat' }, S, ctx('medium')));
+  for (let seed = 3; seed < 21; seed++) out.push(describeHouse({ ...houseFromKnobs({ style: 'stone', wc: 2 + seed % 3, dc: 2 + seed % 2, storeys: 2, seed, roofKind: 'barrel' }, S), roofShape: 'flat' }, S, ctx('medium')));
   const g = { groundAt: () => 0 };
   for (const kind of ['wood', 'hedge', 'stone', 'picket']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
   for (const kind of propKinds(S)) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));
@@ -172,8 +172,10 @@ test('a shop sign shows its trade; shutters take the house colour', () => {
     if (trade.startsWith('_')) continue;
     const h = houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 9, trade }, S);
     const sign = describeHouse(h, S, {}).parts.find(p => p.tag === 'sign');
-    const cells = ATLAS.tiles.signs.cells, items = J('../tools/textures.json').textures.signs.items, i = items.indexOf(t.sign);
-    assert.deepEqual(S.signCells.items, items); assert.deepEqual(S.signCells.grid, cells);
+    // (the trades sheet, 2026-11-30: butcher, cooper, potter… are on signs2 — signCells.more)
+    const sheet = S.signCells.items.includes(t.sign) ? 'signs' : 'signs2', M = sheet === 'signs' ? S.signCells : S.signCells.more;
+    const cells = ATLAS.tiles[sheet].cells, items = J('../tools/textures.json').textures[sheet].items, i = items.indexOf(t.sign);
+    assert.deepEqual(M.items, items); assert.deepEqual(M.grid, cells); assert.equal(sign.m, sheet === 'signs' ? 'sign' : M.look);
     assert.deepEqual(sign.fit, [i % cells[0], Math.floor(i / cells[0]), cells[0], cells[1]], trade);
   }
   const a = describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 1 }, S), S, { force: { shutters: true } });

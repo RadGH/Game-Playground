@@ -9,6 +9,7 @@
 //   const g = createGait(group, RIGS.rigs.quad_rig, { hip: 1.3, style: { trot: 'pace' }, groundAt });
 //   every frame, AFTER moving `group`:  g.update(dt, { speed })   (metres per second along the group's +Z)
 //                                       g.update(dt)              (no speed: it is measured from how the group moved)
+//                                       g.update(dt, { fallback: 1.1 })  (and if it isn't moving, walk on the spot at 1.1 hip heights a second)
 //   g.gait → 'walk' | 'trot' | 'pace' | 'canter' | 'gallop'; g.pose = 'auto' | 'idle' | 'graze'
 //
 // `group` = the object the game moves, facing +Z, feet on its y = 0. It may be scaled (a game scales a 1 m model to its
@@ -22,6 +23,9 @@ import { gaitClock, LEGS } from './gait-core.js';
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _rq = new THREE.Quaternion();
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _t = new THREE.Vector3(), _s = new THREE.Vector3();
+
+/** Our free four-leg rig (avatar-3d/fal/tools/blender/quad_rig.py) — the same map as data/rigs.json "quad_rig" (a test keeps them equal), here so a game can use the gait without loading the json. */
+export const QUAD_RIG = Object.freeze({"hips":"hips","spine":["spine_1","spine_2","spine_3"],"neck":["neck"],"head":"head","tail":["tail_1","tail_2","tail_3","tail_4"],"legs":{"lf":["leg_fl_1","leg_fl_2","leg_fl_3"],"rf":["leg_fr_1","leg_fr_2","leg_fr_3"],"lh":["leg_bl_1","leg_bl_2","leg_bl_3"],"rh":["leg_br_1","leg_br_2","leg_br_3"]}});
 
 export function findBone(root, name) {
   if (!name) return null;
@@ -68,7 +72,7 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
   const clock = gaitClock({ hipHeight: H, style });
   const len = (legs.lf && legs.lh) ? Math.abs(legs.lf.home.z - legs.lh.home.z) || H : H;
   let pose = 'auto', still = 0, graze = 0, grazeTarget = 0, clockT = 0, lastStep = null;
-  let lastPos = null, lastYaw = null, turn = 0;
+  let lastPos = null, lastYaw = null, turn = 0, smooth = 0;
   const tailSpring = { a: 0, v: 0 };
   const lookSeed = Math.random() * 10;
 
@@ -158,7 +162,7 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
     get step() { return lastStep; },
     get pose() { return pose; }, set pose(v) { pose = v; },
     /** world speed in m/s (optional: measured from the group's movement when left out) */
-    update(dt, { speed = null } = {}) {
+    update(dt, { speed = null, fallback = 0 } = {}) {
       dt = Math.min(Math.max(dt, 1e-4), 0.1); clockT += dt;
       const sc = scaleOf();
       // how the group moved since last frame: forward speed and turn rate
@@ -168,7 +172,9 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
       let measured = 0, yawRate = 0;
       if (lastPos) { measured = _a.copy(wpos).sub(lastPos).dot(fwd) / dt; let dy = yaw - lastYaw; dy = ((dy + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; yawRate = dy / dt; }
       lastPos = (lastPos || new THREE.Vector3()).copy(wpos); lastYaw = yaw;
-      const sp = Math.max(0, speed ?? measured) / sc;           // into the group's units
+      if (speed == null) smooth += (measured - smooth) * Math.min(1, dt * 8);   // a game's positions jitter a little
+      // fallback (body heights a second): a clip that asks to walk while the group stands still walks on the spot
+      const sp = speed != null ? Math.max(0, speed) / sc : smooth < 0.05 * sc && fallback ? fallback * H : Math.max(0, smooth) / sc;
       turn += (Math.max(-2, Math.min(2, yawRate)) - turn) * Math.min(1, dt * 5);
       const st = clock.step(dt, sp); lastStep = st;
       for (const [b, r] of rest) { b.quaternion.copy(r.q); b.position.copy(r.p); }

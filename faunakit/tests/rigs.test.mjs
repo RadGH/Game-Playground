@@ -94,3 +94,11 @@ test('no moonwalking in any gait: a planted foot moves backward under the body, 
   const c = gaitClock({ hipHeight: 1 });
   for (const sp of [0.8, 2.6, 5, 9]) for (let i = 0; i < 120; i++) { const st = c.step(1 / 60, sp); assert.ok(st.reach >= 0 && Number.isFinite(st.body.front) && Number.isFinite(st.body.back)); }
 });
+
+test('the rig map built into gait.js (for games) is the same as data/rigs.json quad_rig', () => {
+  const src = readFileSync(new URL('../js/gait.js', import.meta.url), 'utf8');
+  const m = src.match(/export const QUAD_RIG = Object\.freeze\((\{.*\})\);/);
+  assert.ok(m, 'QUAD_RIG not found');
+  const { about, ...rig } = RIGS.rigs.quad_rig;
+  assert.deepEqual(JSON.parse(m[1]), rig);
+});

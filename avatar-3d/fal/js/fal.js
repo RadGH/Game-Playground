@@ -16,6 +16,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { blendTo } from '../../js/anim-blend.js';
 import { createBeastMotion } from './beast.js';
+// four-legged walking and running: the Fauna Kit's gait (every foot placed, the right footfalls per gait, a level back) —
+// owner 2026-11-30: the old motion moved both front legs together and bent the back. beast.js keeps attack / hit / death.
+import { createGait, QUAD_RIG } from '../../../faunakit/js/gait.js';
+import { tidyLegWeights } from '../../../faunakit/js/tidy.js';
 
 const ROOT = new URL('../', import.meta.url);
 const at = p => new URL(p, ROOT).href;
@@ -233,6 +237,12 @@ async function createFalBeast(def) {
     if (o.isSkinnedMesh) { o.frustumCulled = false; o.castShadow = true; o.material = paintedMaterial(o.material); regions[o.name.replace(/^Body_/, '')] = o; }
   });
   const motion = createBeastMotion(root, bones);
+  // standing, walking and running are the gait (speed measured from how the game moves the group); the one-shot clips
+  // (attack, hit, death, cast, punch) stay on beast.js
+  root.traverse(o => { if (o.isSkinnedMesh) tidyLegWeights(o, QUAD_RIG); });   // saddle cloths, stirrups, tassels: off the legs
+  const gait = createGait(group, QUAD_RIG);
+  const LOCO = new Set(['idle', 'walk', 'run', 'sprint', 'ready', 'dance', 'channel']);
+  let clip = 'idle';
   function stats() {
     let triangles = 0, draws = 0;
     group.traverse(o => { if (o.isMesh && o.visible) { const g = o.geometry; triangles += (g.index ? g.index.count : g.attributes.position.count) / 3; draws++; } });
@@ -240,10 +250,11 @@ async function createFalBeast(def) {
   }
   motion.play('idle', 0);
   return {
-    group, bones, regions, def, worn: {}, stats,
-    play: (key, fade) => motion.play(key, fade),
+    group, bones, regions, def, worn: {}, stats, gait,
+    play(key, fade) { clip = key; if (!LOCO.has(key)) motion.play(key, fade); },
     async equip(slot, itemId) { if (itemId) throw new Error(def.id + ' cannot hold ' + itemId); },
-    get clip() { return motion.clip; },
-    update(dt) { motion.update(dt); },
+    get clip() { return clip; },
+    // a walk / run clip with the body standing still (a review page) walks on the spot
+    update(dt) { if (LOCO.has(clip)) gait.update(dt, { fallback: { walk: 1.1, run: 3.2, sprint: 4.8 }[clip] || 0 }); else motion.update(dt); },
   };
 }

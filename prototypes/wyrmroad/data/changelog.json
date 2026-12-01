@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-animal-walk",
+   "date": "2026-11-30",
+   "title": "Wolves and drakes move naturally",
+   "items": [
+    "Wolves and drakes walk and run naturally now: each foot lands in the right order and stays planted, the front legs no longer move together, and the back stays level instead of bending."
+   ]
+  },
+  {
    "id": "2026-11-30-phone-memory",
    "date": "2026-11-30",
    "title": "Lighter on phones",

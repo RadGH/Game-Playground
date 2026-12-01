@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-animal-walk",
+   "date": "2026-11-30",
+   "title": "Animals walk and run naturally",
+   "items": [
+    "Wolves, boars, bears, Old Scarback and mountain lions walk and run naturally now: each foot lands in the right order and stays planted on the ground, front legs no longer move together, and the back stays level instead of bending.",
+    "They trot, canter and gallop as they speed up, their heads nod with their steps, and they lean into turns.",
+    "The riding horse now faces the way it walks (it was built back to front), and you sit facing its head."
+   ]
+  },
+  {
    "id": "2026-11-30-rain",
    "date": "2026-11-30",
    "title": "Better rain and storms",

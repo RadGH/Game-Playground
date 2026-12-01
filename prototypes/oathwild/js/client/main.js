@@ -153,8 +153,9 @@ async function boot() {
   app.scattered.understory = [...understory(app.W.terrain, app.W.data.placements, app.scattered.trees), ...(app.W.town?.shrubs || [])];   // + the towns' yard bushes (Tree Kit round 3)   // drawing only (no colliders)
   app.ground = createGround(app.W.terrain, app.W.data.placements, app.scattered, app.W.town);
   progress(0.85, 'Lighting the shrines…');
-  try { app.tuning = await loadTuning(new URL('../../data/tuning.json', import.meta.url), { game: 'oathwild' }); tunePanel({ game: 'oathwild', tuning: app.tuning });
-    // the camera tuner (owner 2026-11-26: "create camera edit mode so i can fine tune the knobs"): ☰ → Tune camera, or ?camera;
+  try { app.tuning = await loadTuning(new URL('../../data/tuning.json', import.meta.url), { game: 'oathwild' }); app.tuner = tunePanel({ game: 'oathwild', tuning: app.tuning });
+    // the camera tuner (owner 2026-11-26: "create camera edit mode so i can fine tune the knobs"): Settings → Developer → Tune
+    // camera (owner #221: only while Developer mode is on), or ?camera;
     // the world stays live beside it; "Send to Claude" puts the changed numbers in the report box (kind 'tune')
     app.cameraTuner = tunePanel({ game: 'oathwild', tuning: app.tuning, groups: ['Camera'], title: 'Camera', key: null, button: false,
       send: async text => (await import('./ui/win-report.js')).sendReport({ kind: 'tune', text, ...(await import('./ui/win-report.js')).context(app) }) });

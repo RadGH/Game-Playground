@@ -233,6 +233,8 @@
 .ow-set-row > span { display: flex; flex-direction: column; }
 .ow-set-row small { color: var(--ink-dim); font-size: 13px; font-weight: 400; }
 .ow-set-row.ow-check { justify-content: flex-start; }
+.ow-set-btnrow > span { min-width: 0; flex: 1; }
+.ow-set-btnrow > .ow-btn { flex: none; }
 .ow-set-slide { flex-wrap: wrap; }
 .ow-set-slide .ow-range { flex: 1 1 220px; max-width: 360px; }
 .ow-set-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

@@ -29,8 +29,17 @@ try {
   await tap('[data-act="new"]'); await page.waitForSelector('[data-make]'); await tap('[data-make]');
   await screen('play'); log('play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); log('in world');
   await page.waitForTimeout(4000);
+  // #221: the tuner lives in Settings → Developer, shown only once Developer mode is on (the ☰ menu has no row for it)
   await page.evaluate(() => window.app.openWindow('menu', { where: 'play' }));
-  await page.waitForSelector('.ow-menu [data-m="camera"]'); await tap('.ow-menu [data-m="camera"]');
+  await page.waitForSelector('.ow-menu [data-m="settings"]');
+  if (await page.locator('.ow-menu [data-m="camera"]').count()) throw new Error('the ☰ menu should not offer Tune camera (#221)');
+  await tap('.ow-menu [data-m="settings"]'); await page.waitForSelector('.ow-set [data-bool="devMode"]');
+  if (await page.locator('.ow-set [data-tab="dev"]').count()) throw new Error('the Developer tab should wait for Developer mode');
+  if (!(await page.locator('.ow-set [data-dev="lag"]').count())) throw new Error('the lag report should stay on the main settings screen');
+  await page.locator('.ow-set [data-bool="devMode"]').evaluate(el => { el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await page.waitForSelector('.ow-set [data-tab="dev"]'); await tap('.ow-set [data-tab="dev"]');
+  await page.waitForSelector('.ow-set [data-dev="camera"]'); await page.screenshot({ path: `${OUT}${phone ? 'phone' : 'desktop'}-developer.png` });
+  await tap('.ow-set [data-dev="camera"]');
   await page.waitForSelector('.tune-root:not([hidden]) .tune-panel[aria-label="Camera"]'); await page.waitForTimeout(300);
   const groups = await page.locator('.tune-root:not([hidden]) .tune-group h3').allTextContents();
   console.log('groups', groups);

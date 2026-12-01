@@ -13,7 +13,9 @@ import { BIRDS } from '../birds.js';
 import { createCrowd } from '../../../shared/crowd.js';
 
 // which rigged model draws a large animal here (only good ones: fal models; the Quaternius stag for deer until a fal one is bought)
-const MODEL_FOR = { wolf: 'wolf_fal', bear: 'bear_fal', boar: 'boar_fal', mountain_lion: 'lion_fal', camel: 'camel_fal', shadow_hound: 'wolf_fal' };
+// the model each large animal uses today (fauna.json set: fal.ai by default, CC0 as the fallback; plain, not saddled)
+const modelOf = kind => { const s = FAUNA.kinds[kind]?.set; if (!s) return null; const m = s.fal.find(x => x.role !== 'monster' && x.dress !== 'saddled' && !x.tint) || s.fal.find(x => x.tint) || s.cc0[0] || s.fal[0]; return m?.model || null; };
+const MODEL_FOR = new Proxy({}, { get: (_, k) => modelOf(k) });
 const TINT = { shadow_hound: '#2a2238' };
 const PACK = new Set(['wolf', 'shadow_hound']);
 const RUN = { wolf: 5.5, shadow_hound: 5.5, mountain_lion: 5, bear: 4.2, boar: 4.4, camel: 4, deer: 6 };   // top speed (m/s); they walk at ~a third

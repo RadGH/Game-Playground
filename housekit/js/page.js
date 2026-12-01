@@ -24,7 +24,8 @@ const DECO_NAMES = {
 };
 const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil', marketstall: 'Market stall', marketcross: 'Market cross', yardgate: 'Garden gate' };
 const MODES = ['one', 'gallery', 'street', 'village', 'market', 'city', 'bridge', 'walls', 'trades', 'pieces'];
-const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store' };
+const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store',
+  butcher: 'Butcher', tannery: 'Tannery', carpenter: "Carpenter's shop", cooper: 'Cooperage', pottery: 'Pottery', weaver: "Weaver's house", bakery: 'Bakery', brewery: 'Brewery', byre: 'Cattle byre' };
 /** The Building chips: a plain house, the one-storey types (styles.json types — size, style and colours stay yours), the landmarks. */
 const isType = k => !!kit?.S.types?.[k];
 

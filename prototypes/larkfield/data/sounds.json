@@ -1,15 +1,20 @@
 {
-  "_doc": "Game sound names → Sound Lab ids (sfx/js/sfx.js; PLAN §7 L7). bus = effects | ambience | ui; loop only for beds. Ids must exist in sfx/data/catalog.json.",
-  "step_grass": {
-    "sfx": "travel.step.soft",
-    "bus": "effects",
-    "loop": false,
-    "vol": 0.5
-  },
-  "coin_count": {
-    "sfx": "coin",
-    "bus": "ui",
-    "loop": false,
-    "vol": 0.6
-  }
+ "_doc": "Game sound names → Sound Lab ids (sfx/js/sfx.js; PLAN §7 L7; js/client/audio/sound.js). Minimal and grounded: no jingles. bus = effects | ambience | ui (the Sound Lab's sfx / ambience / ui buses, which follow the catalog's category); loop only for the beds (bed: true). vol = gain on top of the Sound Lab's loudness normalising; pitch = playback rate (the same recording made lighter / heavier for another surface); gap = the fewest seconds between two plays (footsteps, the text blip). Ids must exist in sfx/data/catalog.json (tests/data.test.mjs).",
+ "step_grass": { "sfx": "travel.step.soft", "bus": "effects", "loop": false, "vol": 0.35, "pitch": 1.05, "gap": 0.18 },
+ "step_dirt": { "sfx": "travel.step.soft", "bus": "effects", "loop": false, "vol": 0.42, "pitch": 0.88, "gap": 0.18 },
+ "step_gravel": { "sfx": "travel.step", "bus": "effects", "loop": false, "vol": 0.38, "pitch": 1.0, "gap": 0.18 },
+ "step_wood": { "sfx": "travel.step", "bus": "effects", "loop": false, "vol": 0.4, "pitch": 1.25, "gap": 0.18 },
+ "hoe": { "sfx": "build.place", "bus": "effects", "loop": false, "vol": 0.45, "pitch": 1.2 },
+ "water": { "sfx": "water.pour", "bus": "effects", "loop": false, "vol": 0.55 },
+ "harvest_pop": { "sfx": "equip", "bus": "effects", "loop": false, "vol": 0.5, "pitch": 1.1 },
+ "splash": { "sfx": "water.splash.small", "bus": "effects", "loop": false, "vol": 0.5 },
+ "coin_count": { "sfx": "coin", "bus": "ui", "loop": false, "vol": 0.6, "gap": 0.07 },
+ "door": { "sfx": "rope.creak", "bus": "effects", "loop": false, "vol": 0.45, "pitch": 1.1 },
+ "mailbox": { "sfx": "lever.pull", "bus": "effects", "loop": false, "vol": 0.4, "pitch": 1.35 },
+ "text_blip": { "sfx": "ui.hover", "bus": "ui", "loop": false, "vol": 0.22, "pitch": 1.3, "gap": 0.06 },
+ "bed_birds": { "sfx": "ambience.forest", "bus": "ambience", "loop": true, "bed": true, "vol": 0.55 },
+ "bed_night": { "sfx": "ambience.night", "bus": "ambience", "loop": true, "bed": true, "vol": 0.6 },
+ "bed_rain": { "sfx": "ambience.rain.light", "bus": "ambience", "loop": true, "bed": true, "vol": 0.75 },
+ "bed_storm": { "sfx": "ambience.rain.heavy", "bus": "ambience", "loop": true, "bed": true, "vol": 0.8 },
+ "bed_wind": { "sfx": "ambience.wind", "bus": "ambience", "loop": true, "bed": true, "vol": 0.5 }
 }

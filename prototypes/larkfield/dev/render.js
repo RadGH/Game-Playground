@@ -7,6 +7,7 @@ import { testArea } from '../js/client/render/test-area.js';
 import { weatherKinds } from '../../../biomekit/js/kit.js';
 import { talkLayout } from '../js/client/ui/talk.js';
 import { createInput } from '../js/client/input/index.js';
+import { createSound, BEDS } from '../js/client/audio/sound.js';
 
 const q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -62,6 +63,12 @@ btn.addEventListener('pointerdown', e => { e.preventDefault(); I.press('act', tr
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, () => I.press('act', false));
 const knob = document.createElement('div'); knob.id = 'stick'; document.body.append(knob);
 let marker = null, goTo = null, lastInput = null;
+// ---- sound (L7): footfalls by the ground under you, the hoe on Use, beds from the hour and the weather
+const snd = q.get('sound') === '0' ? null : await createSound({ data: await get('sounds.json') });
+const wakeSound = () => snd?.wake();
+addEventListener('pointerdown', wakeSound, { once: true }); addEventListener('keydown', wakeSound, { once: true });
+let stride = 0;
+const surfaceUnder = (x, z) => { const s = src.surfaceAt(x, z); return s[1] > 0.5 ? 'gravel' : s[0] > 0.5 || src.farm && x > src.farm.x0 && z > src.farm.z0 && x < src.farm.x0 + src.farm.w && z < src.farm.z0 + src.farm.h && (R.farm?.at(x, z)?.g === 1) ? 'dirt' : 'grass'; };
 let last = performance.now(), walkT = 0, frames = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -83,13 +90,16 @@ function frame(now) {
   const fi = Math.floor(S.pos[0] + fx * 0.9 - src.farm.x0), fj = Math.floor(S.pos[2] + fz * 0.9 - src.farm.z0);
   const row = f.act.row ? [1, 2, 3, 4].map(k => [src.farm.x0 + fi + 0.5 + fx * k, src.farm.z0 + fj + 0.5 + fz * k]) : [];
   marker = fi >= 0 && fj >= 0 && fi < src.farm.w && fj < src.farm.h ? { centre: [src.farm.x0 + fi + 0.5, src.farm.z0 + fj + 0.5], ok: true, row } : null;
-  if (f.act.pressed && marker) R.fx.soil(marker.centre[0], S.pos[1], marker.centre[1]);
+  if (f.act.pressed && marker) { R.fx.soil(marker.centre[0], S.pos[1], marker.centre[1]); snd?.play('hoe'); }
+  stride += Math.hypot(S.vel[0], S.vel[2]) * dt;
+  if (stride > (f.walk ? 0.62 : 0.9)) { stride = 0; snd?.step(surfaceUnder(S.pos[0], S.pos[2])); }
   const minute = Math.round(S.hour * 60) % 1440;
   const spd = Math.hypot(S.vel[0], S.vel[2]);
   if (spd > 0.1) S.yaw = Math.atan2(S.vel[0], S.vel[2]);
   const folk = withPeople ? [{ ...ME, pos: S.pos, yaw: S.yaw || 0, speed: spd }, ...FOLK.map(f => ({ id: f.id, look: f.look, pos: [f.spot[0], src.heightAt(...f.spot), f.spot[1]], yaw: 0, clip: f.id === talkId ? 'talk' : 'idle' }))] : [];
   const st = R.frame(dt, { focus: { pos: S.pos, vel: S.vel }, clock: { minute, season: S.season, day: S.day }, act: marker, people: folk });
   if (talkId) drawTalk(dt);
+  if (snd) { const sk = R.sky.state, c = R.weather.wx.state.conditions; snd.beds({ day: 1 - (sk?.night ?? 0), night: sk?.night ?? 0, rain: c.rain, storm: c.lightning > 0.3 ? c.rain : 0, wind: c.wind }, dt); }
   hooks.afterFrame?.(dt, st);
   if (++frames % 15 === 0) $('stats').textContent = JSON.stringify(st, null, 1) + '\n' + JSON.stringify(info);
   $('hourOut').textContent = `${String(Math.floor(S.hour) % 24).padStart(2, '0')}:${String(Math.floor((S.hour % 1) * 60)).padStart(2, '0')}`;
@@ -124,7 +134,7 @@ window.lfDev = {
     if (o.x != null) { S.pos = [o.x, src.heightAt(o.x, o.z), o.z]; R.cam.jump(S.pos); }
   },
   stats: () => R.stats(),
-  input: () => lastInput, get pos() { return S.pos.slice(); },
+  input: () => lastInput, get pos() { return S.pos.slice(); }, sound: () => snd?.stats(), snd: () => snd, BEDS,
   /** Let the ground catch up with the weather (wet soil, settled snow) as if `s` seconds had passed. */
   settle(s = 900) { for (let k = 0; k < 30; k++) R.weather.wx.state.update(s / 30); },
 };

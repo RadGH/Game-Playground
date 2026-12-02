@@ -152,7 +152,8 @@ walk / sprint, both bodies) before switching.
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in
-every painting + `models/<body>/face.webp`) → export → prop places → publish textures (≈5 min for both bodies;
+every painting + `models/<body>/face.webp`) → `tools/robe_paint.py` (round 5: trouser seams off a robe painted from a
+trousers outfit) → export → prop places → publish textures (≈4–8 min for both bodies on the Windows PC;
 `SKIP_BAKE=1` for a mesh-only try; `UV=1` re-runs the texture layout first). Props: `tb_prop.py bake <id>`, then
 `tb_prop.py sockets`. The bake treats the pre-fit hands as blockers (the painter drew them bigger).
 
@@ -178,13 +179,34 @@ Write each finding into the round's checklist, fix, rebuild, re-run. Send the ow
 - With a hint: whether proportions/posture *look* right — needs the owner's reference turned into numbers.
 - Only the owner: taste ("too muscular", "WoW enough"). That is what the page's feedback button is for.
 
-## Known limits (round 2, 2026-11-22)
+## Known limits (round 2, 2026-11-22; round 5 status 2026-12-01)
 - One-piece robe: a running heel kick / deep lunge still shows the ankle through the back (ceilings in qa-poke.mjs).
-  Fix if wanted: a split skirt (front + back flaps).
-- Pale streaks on leg sides and the woman's robe picking up the trouser seams: from the round-1 paintings; needs a
-  repaint (robe as its own painting).
-- Woman's shoulder joints are narrower than the reference (1.21 vs ~1.35 head-heights); widening means moving the
-  skeleton — owner to decide.
+  Round 5: the back now bends fully with the knee from a quarter of the way down (`ROBE_CALF_BACK 1.0`,
+  `ROBE_CALF_START_BACK 0.25`): qa-poke run 15.5 → 13.8% (man), 17.5 → 13.9% (woman). The back SLIT
+  (`ROBE_SLIT < 1`) was tried and is OFF: the shin came out bare through the opening and qa-poke doubled.
+- Pale streaks on leg sides / under arms: round 5 keys painting background out of the bake (`align.py` BGKEY, below).
+  The woman's robe trouser seams: removed in code (`tools/robe_paint.py`); a robe painted as its own outfit (Codex)
+  would still be better.
+- Woman's shoulders: round 5 `shapes.json female.fit.shift` moves each arm 1.6 cm out (shoulders 1.21 → 1.33
+  head-heights by tb_measure, reference ~1.35); the paintings line up with the unshifted shape (`_fitpaint.blend`).
+
+## Round 5 knobs (2026-12-01)
+- `tb_geo.py`: `ROBE_CALF_START(_BACK)`, `ROBE_SLIT`, `ROBE_SLIT_SPAN`; `TB_GEO_KNOBS='{"ROBE_SLIT":0.5}'` overrides
+  any knob for one run (try it with `SKIP_BAKE=1 tools/rebuild-body.sh`, then `tests/qa-poke.mjs`).
+- `shapes.json <body>.fit.shift`: `{bone: [x, y, z] m}` moves that bone and everything below it (x = the character's
+  left); the parent stretches. `tb_fit.py` saves the unshifted shape as `build/<body>_fitpaint.blend`, which
+  `tb_sheet.py` and `tb_bake.py` use (`tb_lib.paint_blend`); export and sockets use the shifted one.
+- `tools/align.py` BGKEY (default 14, `TB_BGKEY=` env, `--no-bgkey`): painting pixels within that summed RGB distance
+  of the background inside the clay outline (+2 px rim) get alpha 0, so the bake takes another view there.
+  `build/<body>_<outfit>_align.json` reports `bgkey_pct` per view; above 4% it warns — that means real paint (grey
+  mail) is being keyed: lower BGKEY. The cloud default 34 took 5–9% of the mail; at 14 every view is ≤ 1.5%.
+- `tools/robe_paint.py <body> [--debug]`: `TROUSERS` outfits, `SEAM_PX`, `FRONT_KEEP` (the front pendant under the
+  belt is kept as painted). rebuild-body.sh deletes its `_robe_raw.png` copy after each bake so it starts fresh.
+- `tools/blender/tb_poke.py <body> [clip…]` (`TB_POKE_BACK=1`): quick poke count in Blender, no browser. Rough —
+  `tests/qa-poke.mjs` is the reference (they disagreed on the slit). `tests/qa-pose-shots.mjs <out> [bodies] [sets]`:
+  frozen sprint / jog / walk frames, front / side / back / legs-back, for before/after pictures.
+- `tb_sheet.py` renders the bare body only (robe, cuffs, face layer hidden). Do NOT re-run it for existing bodies
+  unless new masks are needed, and never commit a re-rendered `ref/<body>/base.png` (Codex painted over the old one).
 
 ## 6. Lessons — what went wrong and the rule that stops it (round 4, 2026-11-23, owner: "note our fixes in the workflow")
 Each entry: the symptom the owner saw → the cause → the rule → the check that now catches it.

@@ -93,10 +93,12 @@ ROBE_BLEND = 0.12      # width (m) over which the skirt hands over from the left
 ROBE_LEG_RISE = 2.2    # how fast the legs take over from the pelvis going down (1 = only at the hem)
 ROBE_LEG_MAX = 1.0
 ROBE_CALF = 0.35       # share of the lowest skirt FRONT that bends with the knee
-ROBE_CALF_BACK = 0.9   # … and of the BACK, where a running heel kicks up into it
+ROBE_CALF_BACK = 1.0   # … and of the BACK, where a running heel kicks up into it
 ROBE_CALF_START = 0.45 # how far down the skirt (0 waist … 1 hem) the knee starts to take over, front …
-ROBE_CALF_START_BACK = 0.45  # … and back
-ROBE_SLIT = 0.5        # the back slit starts this far down the skirt (0 waist … 1 hem; 1 = no slit)
+ROBE_CALF_START_BACK = 0.25  # … and back
+ROBE_SLIT = 1.0        # the back slit starts this far down the skirt (0 waist … 1 hem; 1 = no slit). OFF since the PC
+                       # rebuild 2026-12-01: at 0.5 the kicked shin showed bare through the open slit and qa-poke ran
+                       # 15.5 → 33.9% (man) / 17.5 → 29.1% (woman); the knee follow below alone brought them DOWN
 ROBE_SLIT_SPAN = 1.2   # radians either side of the back that are pulled onto their own leg below the slit
 BOOT_GROW = (0.016, 0.006)   # boot cuff clearance at its top (knee end) and bottom (m)
 # TB_GEO_KNOBS='{"ROBE_CALF_BACK": 1.0}' overrides any knob above for one run (tuning with tb_poke.py)

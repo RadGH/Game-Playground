@@ -35,6 +35,9 @@ def box_of(solid):
 corners = np.concatenate([P[:12, :12].reshape(-1, 3), P[:12, -12:].reshape(-1, 3), P[-12:, :12].reshape(-1, 3), P[-12:, -12:].reshape(-1, 3)])
 bg = np.median(corners, axis=0)
 report = {}
+BGKEY = int(os.environ.get("TB_BGKEY", 14))   # |rgb - background| summed over R, G, B below this = background (0-255 each).
+# 34 (cloud default) ate 5-9% of the grey mail; the real background left inside the outline is near-exact grey (same
+# share at 34 and at 12 on every other painting), so 14 keeps it out without touching mail (2026-12-01 sweep).
 for v, d in meta["views"].items():
     x0, w = d["x"], d["w"]; H = M.shape[0]
     # search a slightly wider strip in the painting (Codex may drift sideways)
@@ -57,6 +60,21 @@ for v, d in meta["views"].items():
     # pull the outline in by 3 px: right at the silhouette the painting is often background-tinted
     from PIL import ImageFilter
     alpha = np.asarray(Image.fromarray(M[:, x0:x0 + w]).filter(ImageFilter.MinFilter(7)))
+    # background key (round 5, 2026-12-02): where the painter left background INSIDE the clay outline (the painted
+    # figure a little slimmer than the clay, the gap between arm and body, between the legs), that grey must not be
+    # projected onto the body — it showed as pale streaks down the leg sides and under the arms. Those pixels (and a
+    # 2 px rim of background-tinted blend round them) get alpha 0: the bake takes another view there, or the
+    # neighbours' paint. Props with see-through parts handle background below.
+    bgpct = 0.0
+    if "--see-through" not in sys.argv and "--no-bgkey" not in sys.argv:
+        near = np.abs(rgb.astype(np.int32) - bg).sum(axis=2)
+        key = near < BGKEY
+        key = np.asarray(Image.fromarray(key.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
+        rim = key & (near < BGKEY * 2.2)            # widen only into pixels that still look partly like background
+        key = (near < BGKEY) | rim
+        inside = alpha > 128
+        bgpct = round(float((key & inside).sum()) / max(1, inside.sum()) * 100, 2)
+        alpha = np.where(key, 0, alpha).astype(np.uint8)
     if "--see-through" in sys.argv:   # props with torn parts: where the painting shows background, it is see-through
         painted = (np.abs(rgb.astype(np.int32) - bg).sum(axis=2) > 30).astype(np.uint8) * 255
         painted = np.asarray(Image.fromarray(painted).filter(ImageFilter.MedianFilter(3)))
@@ -64,6 +82,8 @@ for v, d in meta["views"].items():
     out = np.dstack([rgb, alpha])
     Image.fromarray(out, "RGBA").save(os.path.join(B, f"{body}_{outfit}_{v}.png"))
     report[v] = {"scale": round(float(k), 4), "shift_x": round(float(cxp - cxm), 1), "shift_soles": round(float(py1 - my1), 1)}
+    report[v]["bgkey_pct"] = bgpct
+    if bgpct > 4: print(f"WARN {body}/{outfit} {v}: {bgpct}% of the figure looks like background (bgkey)")
     if abs(k - 1) > 0.06: print(f"WARN {body}/{outfit} {v}: painted figure is {k:.2f}x the clay height")
 json.dump(report, open(os.path.join(B, f"{body}_{outfit}_align.json"), "w"), indent=1)
 print(body, outfit, report)

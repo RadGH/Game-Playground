@@ -27,6 +27,7 @@ ITEMS = json.load(open(os.path.join(T, "data", "items.json")))["items"]
 # outfits that have trousers under the skirt (their robe must not copy the legs); a gown-like outfit is left out
 TROUSERS = {"cloth", "leather", "plate", "mail"}
 SEAM_PX = 24          # vertical features narrower than this (in the 512-wide box ≈ 360°) are seams
+FRONT_KEEP = (40, 0.45)   # kept as painted: ± this many px round the box's middle (the front), top share of the rows
 x0, y0, w, h = REG["geosets"]["robe"]["rect"]
 m = 4                 # the box's own margin (tb_geo.build)
 
@@ -50,6 +51,14 @@ for outfit in robe_outfits:
     keep = 1.0 - ndi.gaussian_filter(seam.astype(np.float32), 1.5)
     out = med + fine * keep[..., None] * 0.9
     out = np.clip(out[:, pad:-pad], 0, 255)
+    # the front panel under the belt (a buckle pendant hanging down the middle of the box = the front) is narrow too,
+    # but it belongs to the robe: keep the original there, fading out over a few pixels (2026-12-01, PC rebuild: the
+    # median had smeared the man's gold pendant into a brown blob)
+    ih, iw = out.shape[:2]
+    yy, xx = np.mgrid[0:ih, 0:iw]
+    prot = (np.abs(xx - iw / 2) < FRONT_KEEP[0]) & (yy < ih * FRONT_KEEP[1])
+    prot = ndi.gaussian_filter(prot.astype(np.float32), 3)[..., None]
+    out = out * (1 - prot) + inner * prot
     res = box.copy(); res[m:h - m, m:w - m] = out
     res[:m] = res[m]; res[h - m:] = res[h - m - 1]; res[:, :m] = res[:, m:m + 1]; res[:, w - m:] = res[:, w - m - 1:w - m]
     atlas[y0:y0 + h, x0:x0 + w] = res.astype(np.uint8)

@@ -1,6 +1,8 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** round 3 (2026-11-23) gear variety: 16 new painted props from a variant table (winged / horned greathelms,
+> **Status:** round 5 (2026-12-01, rebuilt on the Windows PC from the owner's cloud session): robe back follows the knee
+> harder (running poke-through down), pale background streaks keyed out of the bakes, the woman's shoulders 1.6 cm
+> wider each side, trouser seams cleaned off the Wanderer's Robe — see "Round 5" below. Earlier: round 3 (2026-11-23) gear variety: 16 new painted props from a variant table (winged / horned greathelms,
 > visored helm, nasal + kettle helms, leather cap, hood, mail coif, circlet, wizard hat; round / kite / tower shields;
 > spiked + leather pauldrons; a crimson cape), two new outfit paintings (Ironlink mail, Mossgrove robe), 10 more
 > outfit sets, and **every fal.ai weapon wearable** (`equip('mainhand', 'fal:axe')`). Wyrmroad's high-detail mode maps
@@ -134,6 +136,11 @@ neutral, opens the hands, and brings the upper arms in.
 
 ## Rebuild
 
+**Blender:** 5.2.2 LTS — the `build/*.blend` files are 5.2 files (Blender 2.93, still in Program Files on the PC,
+cannot open them). Windows PC: `D:\blender\blender-5.2.2-windows-x64\blender.exe` (official zip, SHA-256 checked,
+2026-12-01), with Pillow + scipy pip-installed into its own Python (`5.2\python\bin\python.exe`; the PC has no other
+Python). `tools/env.sh` finds both on the PC and on the old Linux VM (`BLENDER=` / `PYTHON=` override); the `.sh` tools
+run in Git Bash. In the manual steps below read `$B` as that Blender and `python3` as that Python.
 ```
 B=~/opt/blender/blender; cd avatar-3d/tabard/tools/blender
 for b in male female; do $B -b --python tb_body.py -- $b; $B -b --python tb_uv.py -- $b; $B -b --python tb_geo.py -- $b; $B -b --python tb_sheet.py -- $b; (cd ../.. && python3 tools/sheet.py $b); done
@@ -145,7 +152,7 @@ for p in $(python3 -c "import json; print(' '.join(json.load(open('../../data/pr
 $B -b --python tb_prop.py -- sockets
 ```
 Day to day after the paintings exist: `tools/rebuild-body.sh male female` (`UV=1` after a texture layout change)
-does geo → fit → face layer → align + bake every painting (+ `head`, `clay`) → head_clean → export → sockets → publish.
+does geo → fit → face layer → align + bake every painting (+ `head`, `clay`) → head_clean → robe_paint → export → sockets → publish.
 Check renders: `tb_regions_look.py <body>` (boxes coloured on the body), `tb_look.py <body> <outfit>` (TB_GEO=robe,…),
 `python3 tools/uv_picture.py <body>` (texture layout). Page shots: `node tests/shoot.mjs "<query>" out.png [w h wait]`.
 

@@ -849,6 +849,231 @@ export const TRADE_PROPS = {
   },
 };
 
+// ------------------------------------------------------------------ interior furniture (2026-12-02, for Larkfield's cutaway
+// interiors; usable by any game). Era: "somewhat modern but before cell phones" — a CRT television, a wooden valve radio, a
+// fridge, a shop till. Each piece takes its footprint from the placement: p.size = [w along its front, d deep] and p.h
+// (metres; a game's interior data gives them), with a sensible default; local −z is its front (the side you use it from).
+// One collider = the footprint at the piece's drawn height (tests/trades.test.mjs: colliders = drawn).
+const FW = '#d8bc98', FD = '#b08a68', CLOTH = ['#c8d8e8', '#e8d0c0', '#d0c8e0'];
+const fsize = (p, w, d, h) => [p?.size?.[0] ?? w, p?.size?.[1] ?? d, p?.h ?? h];
+/** Goods on a shelf board from x0 to x1 at height y: tins, boxes and bottles in shop colours. */
+function shelfGoods(k, x0, x1, y, z, depth, r) {
+  const cols = ['#c84a3a', '#e8c860', '#4a7ab0', '#e8e0d0', '#6a9a4a', '#b87a3a'];
+  let x = x0 + 0.06;
+  while (x < x1 - 0.12) {
+    const kind = Math.floor(r() * 3), c = cols[Math.floor(r() * cols.length)];
+    if (kind === 0) { const rad = 0.06 + r() * 0.03, h = 0.12 + r() * 0.08; k.cyl('paint', c, rad, rad, h, x + rad, y + h / 2, z, 'goods', { n: 8 }); x += rad * 2 + 0.03; }
+    else if (kind === 1) { const w = 0.14 + r() * 0.12, h = 0.16 + r() * 0.14; k.box('paint', c, w, h, Math.min(depth, 0.22), x + w / 2, y + h / 2, z, 'goods'); x += w + 0.03; }
+    else { const h = 0.2 + r() * 0.08; k.cyl('glass', '#d8e8e0', 0.05, 0.05, h, x + 0.05, y + h / 2, z, 'goods', { n: 6 }); x += 0.13; }
+  }
+}
+const FURNITURE = {
+  /** A double bed: a timber frame on legs, a headboard at the back (+z), a white mattress, a patchwork quilt over the
+   *  lower two thirds and two pillows. Default 1.6 × 2.1 m. */
+  bed(r, p) {
+    const k = pen(), [w, d] = fsize(p, 1.6, 2.1, 0.6), q = CLOTH[Math.floor(r() * CLOTH.length)];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', FD, 0.1, 0.3, 0.1, sx * (w / 2 - 0.05), 0.15, sz * (d / 2 - 0.05), 'bed leg');
+    k.box('timber', FW, w, 0.14, d, 0, 0.32, 0, 'bed frame');
+    k.box('timber', FD, w, 0.9, 0.08, 0, 0.45, d / 2 - 0.04, 'bed head');
+    k.box('cloth', '#f4f0e8', w - 0.1, 0.16, d - 0.16, 0, 0.47, -0.04, 'mattress');
+    k.box('cloth', q, w - 0.04, 0.06, (d - 0.2) * 0.66, 0, 0.57, -d / 2 + 0.06 + (d - 0.2) * 0.33, 'quilt');
+    for (let i = 0; i < 4; i++) k.box('cloth', ['#b86a5a', '#6a8ab8', '#d8b060', '#7aa86a'][i], (w - 0.1) / 4, 0.065, 0.3, -w / 2 + 0.05 + (w - 0.1) / 8 * (2 * i + 1), 0.575, -d / 2 + 0.25, 'quilt patch');
+    for (const sx of [-1, 1]) k.box('cloth', '#ffffff', w * 0.38, 0.12, 0.34, sx * w * 0.23, 0.6, d / 2 - 0.3, 'pillow');
+    k.solid(0, 0, w, d, 0.9);
+    return k;
+  },
+  /** A chest of drawers: three drawers with knobs, a lace runner, a lamp and a framed photo on top. 1.0 × 0.5 m. */
+  dresser(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 1.0, 0.5, 1.0), top = h - 0.3;
+    k.box('timber', FW, w, top, d, 0, top / 2, 0, 'dresser');
+    for (let i = 0; i < 3; i++) { const y = 0.12 + (i + 0.5) * (top - 0.14) / 3; k.box('planks', '#e4c8a4', w - 0.08, (top - 0.14) / 3 - 0.04, 0.02, 0, y, -d / 2 - 0.01, 'drawer'); for (const sx of [-1, 1]) k.cyl('iron', '#d8c080', 0.025, 0.025, 0.03, sx * w * 0.25, y, -d / 2 - 0.03, 'knob', { n: 6, r: [Math.PI / 2, 0, 0] }); }
+    k.box('cloth', '#f4f0e8', w * 0.8, 0.01, d * 0.7, 0, top + 0.005, 0, 'runner');
+    k.cyl('clay', '#c8886a', 0.07, 0.09, 0.16, -w * 0.3, top + 0.08, 0, 'lamp base', { n: 8 });
+    k.cone('cloth', '#f0e0b0', 0.14, 0.14, -w * 0.3, top + 0.16, 0, 'lamp shade', { n: 8 });
+    k.box('timber', FD, 0.16, 0.2, 0.03, w * 0.25, top + 0.1, d * 0.1, 'photo frame', { r: [0.2, 0, 0] });
+    k.solid(0, 0, w, d, top + 0.23);
+    return k;
+  },
+  /** A kitchen stove: an enamelled range with four hob rings, an oven door and a handle. 0.9 × 0.8 m. */
+  'kitchen-stove'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.9, 0.8, 0.95);
+    k.box('paint', '#e8e4d8', w, h - 0.03, d, 0, (h - 0.03) / 2, 0, 'stove');
+    k.box('iron', '#3a3a3a', w - 0.04, 0.03, d - 0.04, 0, h - 0.015, 0, 'hob');
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.cyl('iron', '#5a5a5a', 0.11, 0.11, 0.02, sx * w * 0.24, h + 0.01, sz * d * 0.22, 'hob ring', { n: 10 });
+    k.box('glass', '#3a3a40', w * 0.7, h * 0.42, 0.02, 0, h * 0.32, -d / 2 - 0.01, 'oven door');
+    k.box('iron', '#d0d0d0', w * 0.6, 0.03, 0.03, 0, h * 0.58, -d / 2 - 0.03, 'oven handle');
+    k.solid(0, 0, w, d, h + 0.02);
+    return k;
+  },
+  /** A rounded cream fridge with chrome handles. 0.8 × 0.7 m, 1.8 m. */
+  fridge(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.8, 0.7, 1.8);
+    k.box('paint', '#f0ece0', w, h - 0.06, d, 0, (h - 0.06) / 2, 0, 'fridge');
+    k.box('paint', '#f4f0e6', w - 0.06, 0.06, d - 0.06, 0, h - 0.03, 0, 'fridge top');
+    k.box('paint', '#d8d4c8', w - 0.04, 0.015, 0.02, 0, h * 0.66, -d / 2 - 0.005, 'fridge seam');
+    k.box('iron', '#e0e0e8', 0.04, 0.3, 0.05, w / 2 - 0.1, h * 0.8, -d / 2 - 0.03, 'fridge handle');
+    k.box('iron', '#e0e0e8', 0.04, 0.4, 0.05, w / 2 - 0.1, h * 0.42, -d / 2 - 0.03, 'fridge handle');
+    k.solid(0, -0.03, w, d + 0.06, h);
+    return k;
+  },
+  /** A kitchen worktop: cupboards with doors, a pale stone top, a sink with a tap, a bread bin and jars. 1.5 × 0.7 m. */
+  worktop(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 1.5, 0.7, 0.92);
+    k.box('timber', '#c8dcc8', w, h - 0.04, d, 0, (h - 0.04) / 2, 0, 'cupboard');
+    const n = Math.max(2, Math.round(w / 0.5));
+    for (let i = 0; i < n; i++) k.box('planks', '#d8e8d4', w / n - 0.06, h - 0.2, 0.02, -w / 2 + w / n * (i + 0.5), (h - 0.04) / 2, -d / 2 - 0.01, 'cupboard door');
+    k.box('stone', '#e8e4dc', w, 0.04, d, 0, h - 0.02, 0, 'worktop');
+    k.box('iron', '#c8ccd0', 0.5, 0.03, 0.36, -w * 0.18, h + 0.005, 0, 'sink');
+    k.cyl('iron', '#d0d4d8', 0.015, 0.015, 0.22, -w * 0.18, h + 0.11, d / 2 - 0.1, 'tap', { n: 6 });
+    k.box('paint', '#c84a3a', 0.3, 0.18, 0.22, w * 0.3, h + 0.09, d * 0.1, 'bread bin');
+    for (let i = 0; i < 3; i++) k.cyl('glass', '#e8dcc0', 0.05, 0.05, 0.14, w * 0.08 + i * 0.12, h + 0.07, d / 2 - 0.12, 'jar', { n: 6 });
+    k.solid(0, 0, w, d, h + 0.22);
+    return k;
+  },
+  /** A kitchen table with a checked cloth, a jug of flowers and a chair at each end; the footprint holds the chairs
+   *  (the table is 1 m shorter than the footprint). Default 2.4 × 0.9 m. */
+  'dining-table'(r, p) {
+    const k = pen(), [w, d] = fsize(p, 2.4, 0.9, 0.76), tw = Math.max(0.8, w - 1.0), h = 0.76;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', FD, 0.07, h - 0.04, 0.07, sx * (tw / 2 - 0.08), (h - 0.04) / 2, sz * (d / 2 - 0.08), 'table leg');
+    k.box('planks', FW, tw, 0.04, d, 0, h - 0.02, 0, 'table top');
+    k.box('cloth', '#e8d8c8', tw * 0.7, 0.01, d * 0.9, 0, h + 0.005, 0, 'tablecloth');
+    for (let i = 0; i < 4; i++) k.box('cloth', '#c85a4a', tw * 0.7 / 8, 0.012, d * 0.9, -tw * 0.35 + tw * 0.7 / 8 * (2 * i + 0.5), h + 0.006, 0, 'tablecloth check');
+    k.cyl('clay', '#e0e8f0', 0.06, 0.07, 0.18, 0, h + 0.1, 0, 'jug', { n: 8 });
+    k.blob('flowers', '#f0d060', 0.1, 0, h + 0.24, 0, 'flowers');
+    for (const sx of [-1, 1]) {
+      const cx = sx * (tw / 2 + 0.3);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) k.box('timber', FD, 0.05, 0.45, 0.05, cx + a * 0.17, 0.225, b * 0.17, 'chair leg');
+      k.box('planks', FW, 0.42, 0.04, 0.42, cx, 0.46, 0, 'chair seat');
+      k.box('timber', FD, 0.05, 0.5, 0.42, cx + sx * 0.19, 0.73, 0, 'chair back');
+    }
+    k.solid(0, 0, tw + 1.0, d, h + 0.25);
+    return k;
+  },
+  /** A deep armchair: cloth seat, back and rolled arms, a cushion and an antimacassar. 0.9 × 0.9 m, its seat faces −z. */
+  armchair(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.9, 0.9, 1.0), C = ['#8a5a4a', '#5a7a5a', '#6a6a9a'][Math.floor(r() * 3)];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', FD, 0.06, 0.1, 0.06, sx * (w / 2 - 0.08), 0.05, sz * (d / 2 - 0.08), 'chair foot');
+    k.box('cloth', C, w - 0.24, 0.32, d - 0.2, 0, 0.26, -0.06, 'armchair seat');
+    k.box('cloth', '#e8dcc0', w - 0.3, 0.1, d - 0.34, 0, 0.47, -0.1, 'cushion');
+    k.box('cloth', C, w, h - 0.1, 0.22, 0, (h - 0.1) / 2 + 0.1, d / 2 - 0.11, 'armchair back');
+    k.box('cloth', '#f4f0e8', w * 0.45, 0.22, 0.02, 0, h - 0.2, d / 2 - 0.23, 'antimacassar');
+    for (const sx of [-1, 1]) k.box('cloth', C, 0.12, 0.62, d, sx * (w / 2 - 0.06), 0.41, 0, 'armchair arm');
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** A television on a low cabinet: a boxy wood-cased set with a grey-glass screen on its front (−z), dials, and a pair
+   *  of rabbit-ear aerials. 0.9 × 0.5 m. */
+  'tv-set'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.9, 0.5, 1.0), cab = 0.45, tw = Math.min(w - 0.1, 0.7), th = h - cab - 0.1;
+    k.box('timber', FD, w, cab, d, 0, cab / 2, 0, 'tv cabinet');
+    k.box('planks', '#c8a080', w - 0.1, cab - 0.12, 0.02, 0, cab / 2, -d / 2 - 0.01, 'tv cabinet door');
+    k.box('timber', '#8a5a3a', tw, th, d - 0.06, 0, cab + th / 2, 0.02, 'television');
+    k.box('glass', '#6a7a84', tw * 0.68, th * 0.72, 0.02, -tw * 0.1, cab + th / 2, -d / 2 + 0.02, 'tv screen');
+    for (let i = 0; i < 2; i++) k.cyl('iron', '#d8d0b8', 0.025, 0.025, 0.03, tw * 0.36, cab + th * (0.35 + i * 0.3), -d / 2 + 0.02, 'tv dial', { n: 6, r: [Math.PI / 2, 0, 0] });
+    for (const sx of [-1, 1]) k.rod([sx * 0.04, cab + th, 0.05], [sx * 0.2, cab + th + 0.08, 0.1], 0.008, 'iron', '#d0d0d0', 'aerial');
+    k.solid(0, 0, w, d, cab + th + 0.08);
+    return k;
+  },
+  /** A wooden valve radio on a little side table: fabric speaker grille, a lit dial window, two knobs. 0.5 × 0.5 m. */
+  'radio-set'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.5, 0.5, 0.9), tab = h - 0.3;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', FD, 0.04, tab - 0.03, 0.04, sx * (w / 2 - 0.05), (tab - 0.03) / 2, sz * (d / 2 - 0.05), 'side table leg');
+    k.box('planks', FW, w, 0.03, d, 0, tab - 0.015, 0, 'side table');
+    const rw = Math.min(w - 0.06, 0.42), rd = Math.min(d - 0.1, 0.22);
+    k.box('timber', '#9a6a40', rw, 0.28, rd, 0, tab + 0.14, 0, 'radio');
+    k.box('cloth', '#d8c8a0', rw * 0.5, 0.18, 0.01, -rw * 0.18, tab + 0.15, -rd / 2 - 0.005, 'radio grille');
+    k.box('glass', '#f0d890', rw * 0.3, 0.06, 0.01, rw * 0.25, tab + 0.2, -rd / 2 - 0.005, 'radio dial');
+    for (let i = 0; i < 2; i++) k.cyl('iron', '#3a2a1a', 0.022, 0.022, 0.025, rw * (0.15 + i * 0.2), tab + 0.07, -rd / 2 - 0.01, 'radio knob', { n: 6, r: [Math.PI / 2, 0, 0] });
+    k.solid(0, 0, w, d, tab + 0.28);
+    return k;
+  },
+  /** A shop counter: panelled front (−z, the customers' side), a polished top, an iron till, a bell, a jar of sweets
+   *  and a ledger. Default 3 × 0.8 m. */
+  'shop-counter'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 3, 0.8, 1.0);
+    k.box('timber', FW, w, h - 0.05, d, 0, (h - 0.05) / 2, 0, 'counter');
+    const n = Math.max(2, Math.round(w / 0.8));
+    for (let i = 0; i < n; i++) k.box('planks', '#e4c8a4', w / n - 0.1, h - 0.3, 0.02, -w / 2 + w / n * (i + 0.5), (h - 0.05) / 2, -d / 2 - 0.01, 'counter panel');
+    k.box('planks', '#b08060', w, 0.05, d, 0, h - 0.025, 0, 'counter top');
+    k.box('iron', '#a0a4a8', 0.42, 0.24, 0.36, w * 0.28, h + 0.12, 0.05, 'till');
+    k.box('iron', '#d0b060', 0.38, 0.05, 0.12, w * 0.28, h + 0.27, -0.06, 'till keys', { r: [0.4, 0, 0] });
+    k.cyl('glass', '#f0e0e8', 0.1, 0.1, 0.22, -w * 0.2, h + 0.11, 0, 'sweet jar', { n: 8 });
+    for (let i = 0; i < 6; i++) k.blob('paint', ['#e84a4a', '#f0c040', '#5ab05a'][i % 3], 0.03, -w * 0.2 + (i % 3 - 1) * 0.05, h + 0.06 + Math.floor(i / 3) * 0.06, (i % 2) * 0.04 - 0.02, 'sweets');
+    k.box('paint', '#f4ecd8', 0.3, 0.03, 0.22, -w * 0.38, h + 0.015, 0.1, 'ledger');
+    k.cyl('iron', '#d8c060', 0.05, 0.06, 0.06, w * 0.05, h + 0.03, -0.15, 'bell', { n: 8 });
+    k.solid(0, 0, w, d, h + 0.3);
+    return k;
+  },
+  /** Shop shelving: uprights, a back, three or four boards and goods on every board (tins, boxes, bottles). Default 2 × 0.5 m. */
+  'shop-shelf'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 2, 0.5, 2), boards = h >= 1.7 ? 4 : 3;
+    for (const sx of [-1, 1]) k.box('timber', FD, 0.06, h, d, sx * (w / 2 - 0.03), h / 2, 0, 'shelf side');
+    k.box('planks', '#c8a880', w - 0.12, h - 0.1, 0.02, 0, h / 2, d / 2 - 0.01, 'shelf back');
+    for (let i = 0; i < boards; i++) { const y = 0.08 + i * (h - 0.2) / (boards - 1); k.box('planks', FW, w - 0.12, 0.03, d - 0.04, 0, y, 0, 'shelf board'); if (y < h - 0.35) shelfGoods(k, -w / 2 + 0.08, w / 2 - 0.08, y + 0.015, -0.02, d - 0.08, r); }
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** A rack of radios for sale: a stepped stand with three rows of wooden and cream sets. 1.6 × 0.6 m. */
+  'radio-rack'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 1.6, 0.6, 1.4);
+    for (let i = 0; i < 3; i++) {
+      const y = 0.3 + i * (h - 0.5) / 2, z = (d - 0.3) / 2 - (2 - i) * (d - 0.3) / 4;
+      k.box('planks', FW, w - 0.1, 0.04, 0.26, 0, y, z, 'rack step');
+      for (let j = 0; j < 3; j++) { const c = ['#9a6a40', '#e8e0c8', '#6a4a30'][(i + j) % 3]; k.box('timber', c, w / 3 - 0.14, 0.2, 0.18, -w / 3 + j * w / 3, y + 0.12, z, 'radio'); k.box('cloth', '#d8c8a0', 0.1, 0.12, 0.01, -w / 3 + j * w / 3 - 0.06, y + 0.12, z - 0.095, 'radio grille'); }
+    }
+    for (const sx of [-1, 1]) k.box('timber', FD, 0.05, h, d - 0.04, sx * (w / 2 - 0.025), h / 2, 0, 'rack side');
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** A seed rack: a stand of ledges with seed packets (a picture of the crop in each packet's colour), a price card at
+   *  the top. Default 2.6 × 0.6 m. */
+  'seed-rack'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 2.6, 0.6, 1.8), rows = Math.max(3, Math.round(h / 0.32)), cols = ['#d84a3a', '#e8b83a', '#5a9a3a', '#e07a2a', '#8a5aa8', '#3a7ab8', '#e8e0c8'];
+    for (const sx of [-1, 1]) k.box('timber', FD, 0.06, h, d, sx * (w / 2 - 0.03), h / 2, 0, 'rack side');
+    k.box('planks', '#c8a880', w - 0.12, h - 0.15, 0.03, 0, (h - 0.15) / 2 + 0.1, d / 2 - 0.08, 'rack back');
+    for (let i = 0; i < rows; i++) {
+      const y = 0.25 + i * (h - 0.55) / (rows - 1), z = -d / 2 + 0.12 + i * (d - 0.3) / rows;
+      k.box('planks', FW, w - 0.12, 0.03, 0.14, 0, y - 0.02, z, 'rack ledge');
+      const n = Math.max(3, Math.floor((w - 0.16) / 0.16));
+      for (let j = 0; j < n; j++) { const x = -w / 2 + 0.1 + (j + 0.5) * (w - 0.2) / n; k.box('paint', '#f4ecd8', 0.12, 0.18, 0.015, x, y + 0.08, z + 0.02, 'seed packet', { r: [-0.25, 0, 0] }); k.box('paint', cols[Math.floor(r() * cols.length)], 0.09, 0.08, 0.016, x, y + 0.06, z + 0.015, 'seed picture', { r: [-0.25, 0, 0] }); }
+    }
+    k.box('paint', '#2a3a2a', w * 0.5, 0.18, 0.02, 0, h - 0.1, d / 2 - 0.12, 'price card');
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** A platform scale for feed sacks: an iron deck, a column with a round dial and a sack on the deck. 0.8 × 0.8 m. */
+  'feed-scale'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.8, 0.8, 1.2);
+    k.box('iron', '#6a7078', w, 0.12, d, 0, 0.06, 0, 'scale deck');
+    k.box('iron', '#5a6068', 0.1, h - 0.3, 0.1, 0, 0.12 + (h - 0.3) / 2, d / 2 - 0.08, 'scale column');
+    k.cyl('paint', '#f4ecd8', 0.15, 0.15, 0.04, 0, h - 0.15, d / 2 - 0.08, 'scale dial', { n: 14, r: [Math.PI / 2, 0, 0] });
+    k.blob('cloth', '#e4d4b0', 0.24, 0, 0.32, -0.05, 'sack', { sc: [1.1, 0.85, 0.9] });
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** Stacked hay bales: a row of straw bales with twine, one on top. Default 2 × 1 m. */
+  'hay-bales'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 2, 1, 1.1), bh = Math.min(0.45, h / 2.2), n = Math.max(1, Math.round(w / 0.9));
+    for (let i = 0; i < n; i++) { const x = -w / 2 + w / n * (i + 0.5); k.box('thatch', '#f0dca0', w / n - 0.04, bh, d - 0.04, x, bh / 2, 0, 'hay bale'); for (const o of [-0.2, 0.2]) k.box('cloth', '#c8a060', 0.02, bh + 0.01, d - 0.03, x + o * (w / n), bh / 2, 0, 'bale twine'); }
+    k.box('thatch', '#f4e0a8', w / n - 0.04, bh, d - 0.04, -w / 2 + w / n / 2 + (n > 1 ? 0.2 : 0), bh * 1.5, 0, 'hay bale');
+    k.solid(0, 0, w, d, bh * 2);
+    return k;
+  },
+  /** Feed sacks on a pallet: hessian sacks side by side and a second row on top. Default 2.2 × 1 m. */
+  'feed-sacks'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 2.2, 1, 1);
+    k.box('timber', FD, w, 0.12, d, 0, 0.06, 0, 'pallet');
+    const nx = Math.max(1, Math.round(w / 0.7)), nz = Math.max(1, Math.round(d / 0.55)), sx = Math.min(1, w / nx / 0.62), sz = Math.min(1, d / nz / 0.62);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.blob('cloth', (i + j) % 2 ? '#e4d4b0' : '#d8c49c', 0.3, -w / 2 + w / nx * (i + 0.5), 0.3, -d / 2 + d / nz * (j + 0.5), 'sack', { sc: [sx, 0.6, sz] });
+    for (let i = 0; i < Math.max(1, nx - 1); i++) k.blob('cloth', '#e8d8b8', 0.28, nx > 1 ? -w / 2 + w / nx * (i + 1) : 0, 0.6, 0, 'sack', { sc: [sx, 0.55, Math.min(1, d / 0.6)] });
+    k.solid(0, 0, w, d, 0.7);
+    return k;
+  },
+};
+Object.assign(TRADE_PROPS, FURNITURE);
+/** The interior furniture pieces (a game's interior data names them). */
+export const FURNITURE_KINDS = Object.freeze(Object.keys(FURNITURE));
+
 /** The colliders of a placed trade / farm piece in the world ({ kind, at, w, d, yaw, y0, y1 }), or null when the kind is not one of these. */
 export function tradePropBoxes(p, y = 0) {
   const f = TRADE_PROPS[p.kind];

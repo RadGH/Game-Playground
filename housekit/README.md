@@ -107,6 +107,31 @@ at night) needed these in the kit, usable by any game:
   road, broken / mended bridge, every house vertex tagged with glass and the back wall flagged, uniforms-only material,
   the lights schedule) + `tests/trades.test.mjs` runs colliders = drawn on every new piece.
 
+## Interior furniture (2026-12-02, for Larkfield's cutaway interiors)
+
+Sixteen furniture pieces in `js/trades.js` (`FURNITURE`, merged into `TRADE_PROPS`, so `describeProp`, `tradePropBoxes`,
+`hk.build({ props })` and the review page take them like any trade piece; `FURNITURE_KINDS` lists them). Era: "somewhat
+modern but before cell phones". Each takes its footprint from the placement — `{ kind, at, facing, size: [w along its
+front, d deep], h, y }` (y = the house floor) — with a default size; local −z is its front (the side you use it from);
+one collider = the footprint at the drawn height (`tests/trades.test.mjs` colliders = drawn, both turns).
+
+| Piece | What |
+|---|---|
+| `bed` | timber frame on legs, headboard at the back, mattress, patchwork quilt, two pillows |
+| `dresser` | chest of three drawers with knobs, runner, lamp, framed photo |
+| `kitchen-stove` · `fridge` · `worktop` | enamel range with hob rings and oven door · rounded cream fridge, chrome handles · cupboards, stone top, sink and tap, bread bin, jars |
+| `dining-table` | table with a checked cloth and a jug of flowers, a chair at each end (the footprint holds the chairs: table = size − 1 m) |
+| `armchair` | cloth seat, back and arms, cushion, antimacassar |
+| `tv-set` · `radio-set` | boxy wood-cased television with a grey screen, dials and rabbit-ear aerials on a cabinet · valve radio (grille, lit dial, knobs) on a side table |
+| `shop-counter` | panelled front, polished top, till, bell, sweet jar, ledger |
+| `shop-shelf` · `radio-rack` · `seed-rack` | uprights and boards filled with tins, boxes and bottles · stepped stand of radios · ledges of seed packets with crop-colour pictures, price card |
+| `feed-scale` · `hay-bales` · `feed-sacks` | platform scale with dial and a sack · stacked straw bales with twine · hessian sacks on a pallet |
+
+**Cutaway fix (same day):** an open house used to squash everything above the cut line DOWN to it, so a roof became a
+flat lid at floor + 1.1 m that hid the room. Now the vertex shader still lowers what crosses the line, and a face whose
+corners were ALL above it (roof, wall tops, ceiling) is dropped in the fragment shader (`vHkCutOff`; program key
+`housekit-atlas-v4`). Uniforms only, as before.
+
 ## Settlement presets (2026-12-01)
 
 Codex backlog: *"House Kit settlement presets: add reusable market-town and frontier-outpost data with activity anchors

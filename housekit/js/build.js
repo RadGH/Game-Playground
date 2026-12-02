@@ -227,7 +227,8 @@ export function atlasMaterial(tex, size, A) {
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvTile = tile; vTUv = uv;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + HK_VERT_BODY);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;\nvarying float vHkWin;\nuniform float uHkNight;\nuniform vec3 uHkWindow;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;\nvarying float vHkWin;\nvarying float vHkCutOff;\nuniform float uHkNight;\nuniform vec3 uHkWindow;')
+      .replace('#include <clipping_planes_fragment>', 'if (vHkCutOff > 0.999) discard;\n#include <clipping_planes_fragment>')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHkWindow * vHkWin * uHkNight;')
       .replace('#include <map_fragment>', `
         vec2 hkCell = fract(vTUv);
@@ -237,18 +238,21 @@ export function atlasMaterial(tex, size, A) {
         vec4 sampledDiffuseColor = textureLod(map, hkUv, hkLod);
         diffuseColor *= sampledDiffuseColor;`);
   };
-  mat.customProgramCacheKey = () => 'housekit-atlas-v3';
+  mat.customProgramCacheKey = () => 'housekit-atlas-v4';
   return mat;
 }
 
 // cutaway + window lights (vertex shader; hkCut = tag, flags, floor y, seed — see the top of this file)
 export const HK_VERT_HEAD = `attribute vec4 hkCut;
 uniform float uHkCut; uniform float uHkCutY; uniform float uHkCutBack; uniform float uHkHour; uniform float uHkLit;
-varying float vHkWin;`;
+varying float vHkWin; varying float vHkCutOff;`;
 export const HK_VERT_BODY = `{
   float hkF = hkCut.y;
   bool hkHouse = mod(hkF, 2.0) > 0.5, hkBack = mod(floor(hkF / 2.0), 2.0) > 0.5, hkGlass = floor(hkF / 4.0) > 0.5;
-  if (hkHouse && uHkCut > 0.5 && abs(hkCut.x - uHkCut) < 0.5) transformed.y = min(transformed.y, hkCut.z + (hkBack ? uHkCutBack : uHkCutY));
+  // the open house: everything above the cut line comes down to it; a face ALL of whose corners were above (the roof,
+  // wall tops, the ceiling) is dropped in the fragment shader (vHkCutOff = 1 at all three) instead of lying there as a lid
+  vHkCutOff = 0.0;
+  if (hkHouse && uHkCut > 0.5 && abs(hkCut.x - uHkCut) < 0.5) { float hkTop = hkCut.z + (hkBack ? uHkCutBack : uHkCutY); vHkCutOff = transformed.y > hkTop + 0.01 ? 1.0 : 0.0; transformed.y = min(transformed.y, hkTop); }
   float hkOn = 17.5 + hkCut.w * 1.5, hkOff = 21.0 + fract(hkCut.w * 7.31) * 3.5;
   float hkH = uHkHour < 6.0 ? uHkHour + 24.0 : uHkHour;
   float hkLit = (hkH >= hkOn && hkH < hkOff && fract(hkCut.w * 13.7) >= 0.12) ? 1.0 : 0.0;

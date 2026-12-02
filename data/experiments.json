@@ -473,6 +473,18 @@
    "statusNote": "new kit"
   },
   {
+   "id": "dungeonkit",
+   "group": "systems",
+   "title": "Dungeon Kit",
+   "href": "dungeonkit/",
+   "folder": "dungeonkit",
+   "summary": "Seeded, populated dungeons on Oathwild's walk grid: a ruined keep, natural caverns and a dragon's lair, each room with a purpose, monster packs with roles and levels, patrols, loot, traps with visible tells, lights, props, secrets, a barred shortcut and boss-fight anchors. Every build is checked (reachable, no doors to nowhere, difficulty rises to the boss). Explore it in 3D or as a plan; Oathwild's Catacombs and Blackpine Camp too.",
+   "status": "playable",
+   "date": "2026-12-01",
+   "isNew": true,
+   "tags": ["dungeons", "world", "procedural", "review"]
+  },
+  {
    "id": "spellkit",
    "group": "systems",
    "title": "Spell Lab",

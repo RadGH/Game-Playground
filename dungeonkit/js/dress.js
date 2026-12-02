@@ -196,8 +196,11 @@ export function dressDungeon(grid, brief, purposes, seed = 1, { purposeOf = room
 
     // 1. set dressing: a few of the purpose's sets, each piece near the set's first one
     const area = tiles.length * TILE * TILE;
-    const setCount = Math.min(K.sets.length, area < 380 ? 2 : area < 800 ? 3 : 4);
-    for (const [si, set] of rng.shuffle(K.sets).slice(0, setCount).entries()) {
+    // about one set per 110 m² (2 at least): big halls repeat their sets in new spots rather than stay bare
+    const setCount = Math.max(2, Math.min(9, Math.round(area / 110)));
+    const order = rng.shuffle(K.sets);
+    const chosen = Array.from({ length: setCount }, (_, j) => order[j % order.length]);
+    for (const [si, set] of chosen.entries()) {
       let anchor = null;
       const placed = [];
       for (const [pi, kind] of set.entries()) {

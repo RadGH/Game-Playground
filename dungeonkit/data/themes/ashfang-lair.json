@@ -5,7 +5,7 @@
   "theme": "lair",
   "environment": "lair",
   "summary": "A cinder valley climbs to a smoking cave. Cultists guard the way in, drakes nest in the warm deep, and Ashfang sleeps on a bed of gold over a lake of fire.",
-  "style": { "wall": "basalt-block", "floor": "mud", "trim": "charcoal", "column": "basalt-block", "wallTint": "#857873", "floorTint": "#7b6f66", "fog": "#120b09", "fill": "#7a5a4e", "cave": true, "outdoorFloor": "soil", "outdoorTint": "#9a8b72", "cliff": "granite" },
+  "style": { "wall": "fieldstone", "floor": "fieldstone", "trim": "charcoal", "column": "basalt-block", "wallTint": "#857873", "floorTint": "#9a8478", "fog": "#120b09", "fill": "#7a5a4e", "cave": true, "outdoorFloor": "soil", "outdoorTint": "#9a8b72", "cliff": "granite" },
   "loops": 1,
   "shortcut": true,
   "roster": {

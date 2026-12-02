@@ -277,48 +277,8 @@
    "reader": "js/client/render/people.js",
    "round": 1
   },
-  "cam.pitch": {
-   "reader": "js/client/render/camera.js",
-   "round": 1
-  },
-  "cam.zoomNear": {
-   "reader": "js/client/render/camera.js",
-   "round": 1
-  },
-  "cam.zoomNormal": {
-   "reader": "js/client/render/camera.js",
-   "round": 1
-  },
-  "cam.zoomFar": {
-   "reader": "js/client/render/camera.js",
-   "round": 1
-  },
-  "cam.zoomDrive": {
-   "reader": "js/client/render/camera.js",
-   "round": 1
-  },
-  "cam.lookAhead": {
-   "reader": "js/client/render/camera.js",
-   "round": 1
-  },
-  "cam.lookAheadDrive": {
-   "reader": "js/client/render/camera.js",
-   "round": 1
-  },
-  "cam.ease": {
-   "reader": "js/client/render/camera.js",
-   "round": 1
-  },
-  "pixel.cellsShort": {
-   "reader": "js/client/render/pixel.js",
-   "round": 1
-  },
   "pixel.portraitCellFactor": {
    "reader": "js/client/render/portrait.js",
-   "round": 1
-  },
-  "pixel.dither": {
-   "reader": "js/client/render/pixel.js",
    "round": 1
   },
   "coop.seatKeepMinutes": {

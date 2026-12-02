@@ -51,6 +51,7 @@ export function runSeason({ seed = 1, bot = 'farmer', days = 28, data = loadData
   const time = { walk: 0, work: 0, shop: 0, animals: 0, other: 0, idle: 0 };
   const perDay = [];
   let earned = 0, actions = 0;
+  const sold = {};                        // season → item → units through the bin (the demand and glut reports)
   const secs = () => w.time;
   const hourSecs = () => tune(data, 'cal.realSecondsPerGameHour', 48);
   const jog = () => tune(data, 'move.jog', 5) * (me().energy <= 0 ? tune(data, 'energy.tiredWalk', 0.85) : 1);
@@ -245,6 +246,7 @@ export function runSeason({ seed = 1, bot = 'farmer', days = 28, data = loadData
     w.events();
     const sum = summaries.p1;
     const got = sum.shippedTotal + (sum.market || 0);
+    for (const l of sum.shipped || []) (sold[sum.date.season] ||= {})[l.item] = (sold[sum.date.season][l.item] || 0) + l.n;
     earned += got;
     perDay.push({ day: d, season: sum.date.season, coins: S.purse, shipped: got, spent: Math.max(0, purse0 - before), energyUsed: Math.round(e0 - eBed), tiles: plot().length, sprinklers: placed().length, animals: S.animals.length, farmLevel: S.farmLevel.level, points: S.farmLevel.points, weather: w.yearOf(1).days[d - 1]?.kind });
   }
@@ -253,7 +255,7 @@ export function runSeason({ seed = 1, bot = 'farmer', days = 28, data = loadData
   const flOn = (season, day) => perDay.find(x => x.day === (season === 'summer' ? 28 : 0) + day - 1)?.farmLevel ?? null;
   return { seed, bot, days, earned, spring: bySeason('spring'), summer: bySeason('summer'), purse: S.purse, target: TARGET_SPRING, share: Math.round((bySeason('spring') / TARGET_SPRING) * 1000) / 1000,
     summerShare: Math.round((bySeason('summer') / TARGET_SUMMER) * 1000) / 1000, tiles: plot().length, sprinklers: placed().length, animals: S.animals.length, farmLevel: S.farmLevel.level, points: S.farmLevel.points,
-    flSpring22: flOn('spring', 22), flSummer14: flOn('summer', 14), flSummer22: flOn('summer', 22), actions, time: Object.fromEntries(Object.entries(time).map(([k, v]) => [k, Math.round(v)])), perDay };
+    flSpring22: flOn('spring', 22), flSummer14: flOn('summer', 14), flSummer22: flOn('summer', 22), actions, sold, time: Object.fromEntries(Object.entries(time).map(([k, v]) => [k, Math.round(v)])), perDay };
 }
 
 // ------------------------------------------------------------------ CLI

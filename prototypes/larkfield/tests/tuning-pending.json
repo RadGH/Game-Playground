@@ -269,18 +269,6 @@
    "reader": "js/sim/projects.js",
    "round": 4
   },
-  "people.maxBodiesNear": {
-   "reader": "js/client/render/people.js",
-   "round": 1
-  },
-  "people.farCopyDistance": {
-   "reader": "js/client/render/people.js",
-   "round": 1
-  },
-  "pixel.portraitCellFactor": {
-   "reader": "js/client/render/portrait.js",
-   "round": 1
-  },
   "coop.seatKeepMinutes": {
    "reader": "server/hub.js",
    "round": 4

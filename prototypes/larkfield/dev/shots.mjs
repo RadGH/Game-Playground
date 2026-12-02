@@ -12,7 +12,7 @@ const LOOKS = {
   noon: { hour: 13 }, dawn: { hour: 6.4 }, dusk: { hour: 19.3 }, night: { hour: 23.5, x: 14, z: -16 },
   'night-pond': { hour: 0.5, x: 20, z: -20 }, rain: { hour: 11, weather: 'rain' }, snow: { hour: 12, weather: 'snow', season: 'winter' },
   fog: { hour: 8, weather: 'fog' }, storm: { hour: 16, weather: 'storm' }, cloudy: { hour: 14, weather: 'cloudy' },
-  'night-town': { hour: 22, x: 15, z: 26 }, town: { hour: 10.5, x: 12, z: 30 }, farmhouse: { hour: 16, x: -12, z: -20 }, far: { hour: 15, zoom: 'far' }, near: { hour: 10, zoom: 'near' },
+  'night-town': { hour: 22, x: 15, z: 26 }, talk: { hour: 10, x: -1.5, z: 1.5 }, folk: { hour: 16, x: -2, z: 1 }, town: { hour: 10.5, x: 12, z: 30 }, farmhouse: { hour: 16, x: -12, z: -20 }, far: { hour: 15, zoom: 'far' }, near: { hour: 10, zoom: 'near' },
 };
 const SIZES = { desktop: { width: 1366, height: 768, deviceScaleFactor: 1 }, portrait: { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, landscape: { width: 844, height: 390, deviceScaleFactor: 3, isMobile: true, hasTouch: true } };
 const names = want === 'all' ? Object.keys(LOOKS) : want === 'quick' ? ['noon', 'dusk', 'night-pond', 'rain'] : want.split(',');
@@ -33,7 +33,7 @@ try {
     for (const name of names) {
       const L = LOOKS[name];
       await page.evaluate(L => { window.lfDev.set(L); window.lfDev.settle(L.weather ? 900 : 0); }, L);
-      await page.waitForTimeout(1600);
+      await page.waitForTimeout(+(process.env.LF_WAIT || 1600));
       const stats = await page.evaluate(() => window.lfDev.stats());
       await page.screenshot({ path: `${OUT}/${name}-${size}.png` });
       report[`${name}-${size}`] = stats;

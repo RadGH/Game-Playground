@@ -200,12 +200,14 @@ export function open(app, opts = {}) {
     raf = requestAnimationFrame(padLoop);
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     const pad = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected);
-    if (!pad || !w.open || !w.data.apply) return;
+    const P = w.tab === 'world' ? w.data.pan : (w.data.apply ? { view, apply: w.data.apply } : null);   // #223: the World map pans and zooms too
+    if (!pad || !w.open || !P) return;
     const rx = pad.axes[2] || 0, ry = pad.axes[3] || 0, zi = pad.buttons[7]?.value || 0, zo = pad.buttons[6]?.value || 0;
     let any = false;
-    if (Math.hypot(rx, ry) > 0.15) { view.x -= rx * 600 * dt; view.y -= ry * 600 * dt; any = true; }
-    if (zi > 0.1 || zo > 0.1) { const k = 1 + (zi - zo) * 1.6 * dt; view.z = Math.max(0.4, Math.min(8, view.z * k)); any = true; }
-    if (any) w.data.apply();
+    const V = P.view;
+    if (Math.hypot(rx, ry) > 0.15) { V.x -= rx * 600 * dt; V.y -= ry * 600 * dt; any = true; }
+    if (zi > 0.1 || zo > 0.1) { const k = 1 + (zi - zo) * 1.6 * dt; V.z = Math.max(0.4, Math.min(8, V.z * k)); any = true; }
+    if (any) P.apply();
   };
   raf = requestAnimationFrame(padLoop);
   // the party moves: redraw their dots now and then while the map is open

@@ -188,3 +188,36 @@ test('pieces: grid queries match brute force; slot layouts; V slots; boids pull 
   assert.ok(acc[0] < 0, 'cohesion pulls it back toward the flock');
   assert.ok(acc[2] < 0, "alignment turns it toward the flock's heading");
 });
+
+// Herd + mount check (2026-12-01, codex-recommendations "Fauna Kit and Crowd Kit"): a herd driven through a gate in a
+// fence a little wider than one body. Before the fix the members whose place round the moving centre lay behind the
+// fence pressed against it (4 of the 5 cases below never got everyone through in 90 s, the 5th took 66 s); now they walk the centre's trail.
+function gateRun({ r, gap, n, gateX = 0, route }) {
+  const fence = [{ minX: -30, minZ: -0.1, maxX: gateX - gap / 2, maxZ: 0.1 }, { minX: gateX + gap / 2, minZ: -0.1, maxX: 30, maxZ: 0.1 }];
+  const c = createCrowd({ seed: 3, obstacles: fence });
+  const ms = []; for (let i = 0; i < n; i++) ms.push(c.add({ x: (i % 4 - 1.5) * 1.6, z: -6 - Math.floor(i / 4) * 1.6, r, speed: 2 }));
+  const herd = c.herd(ms, { home: [0, -6], radius: 4, scare: 0 });
+  route ? herd.follow(route) : herd.moveTo(0, 10);
+  let closest = Infinity, inFence = 0, through = -1, t = 0;
+  run(c, 90, () => {
+    t += 1 / c.C.hz;
+    if (herd.state === 'graze') herd.timer = 99;   // stay put once there
+    closest = Math.min(closest, c.minGap());
+    for (const m of ms) for (const b of fence) { const cx = Math.max(b.minX, Math.min(m.x, b.maxX)), cz = Math.max(b.minZ, Math.min(m.z, b.maxZ)); inFence = Math.max(inFence, m.r - Math.hypot(m.x - cx, m.z - cz)); }
+    if (through < 0 && ms.every(m => m.z > 1)) through = t;
+  });
+  return { closest, inFence, through };
+}
+test('a herd goes through a gate barely wider than one body: all through, nobody in the fence or in each other', () => {
+  for (const [r, gap, n, max] of [[0.45, 1.3, 8, 30], [0.45, 1.1, 8, 30], [0.6, 1.5, 6, 30], [0.6, 1.4, 10, 60], [0.3, 0.8, 12, 30]]) {
+    const o = gateRun({ r, gap, n });
+    assert.ok(o.through > 0 && o.through < max, `r ${r} gap ${gap} ×${n}: everyone through after ${o.through.toFixed(1)} s`);
+    assert.ok(o.closest >= 0.98, `r ${r} gap ${gap}: two bodies overlapped (${o.closest.toFixed(3)} of touching)`);
+    assert.ok(o.inFence < 0.01, `r ${r} gap ${gap}: a body ${o.inFence.toFixed(3)} m into the fence`);
+  }
+});
+test('a gate off to one side: the herd follows waypoints (any A* result) and the cut-off ones walk its trail', () => {
+  const o = gateRun({ r: 0.5, gap: 1.3, n: 8, gateX: 9, route: [[9, -2], [9, 2], [2, 9]] });
+  assert.ok(o.through > 0 && o.through < 60, `everyone through after ${o.through.toFixed(1)} s`);
+  assert.ok(o.closest >= 0.98 && o.inFence < 0.01);
+});

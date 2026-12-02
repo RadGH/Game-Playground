@@ -4,10 +4,12 @@
 looks built in code, 22 small-animal kinds with 86 looks, a four-leg gait for any rigged model (the fix for the fal
 animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed proposal for the large animals. Birds round 2: seamless necks, true sizes beside a person,
 flight that flexes and banks, and a reusable flocking system (Birds → Flocking). Oathwild draws its hunted animals with it (fal set + the kit hen, rat and bat, 2026-12-01).
+**Herd + mount check (2026-12-01):** feet now stay planted on bends, turning on the spot and on slopes (they skated / hung in
+the air before), a reusable rider-on-the-saddle (`js/rider.js`), herds go through narrow gates (Crowd Kit), a **Herd + rider** view.
 **Play:** http://localhost:8401/faunakit/ (dev; on a phone http://192.168.1.111:8401/faunakit/) — views Birds (line-up · living flocks · flocking) · Small
-animals · In a biome · Who lives where · Camel test · Four-leg walking.
-**Next:** the owner picks a camel (and so a path for the big animals) and says yes / no to the proposal below; then
-Oathwild switches over (section "How Oathwild switches over").
+animals · Animals · In a biome · Herd + rider · Who lives where · Camel test · Four-leg walking.
+**Next:** Oathwild seats its rider with `attachRider` (section "Herd + mount check"); farm animals for the top-down pixel farming
+game need sprite sheets baked from these models and the gaps in "Farm animals" filled; the owner picks a camel.
 **Parked:** see "Not done" at the bottom.
 
 Owner, 2026-11-30: *"I noted in feedback on oathwild about animals having blocky look like minecraft characters and think
@@ -277,6 +279,75 @@ The must list covers every village and the most-seen wild animals for US$3.50.
    `createGait(group, RIGS.rigs.quad_rig, { hip })` (actors.js already knows each body's speed) and keep beast.js only for
    attack / hit / death. That one change fixes Oathwild's wolves, boars, bears, lions and horse, and Wyrmroad's wolf and drake.
 
+## Herd + mount check (2026-12-01)
+
+The backlog row "Fauna Kit and Crowd Kit" (codex-recommendations.md): *verify one herd and one mount in a game — speed-matched
+gait on slopes, turns, rider alignment, trunks, and narrow gates.* Checked with node tests that measure (below) and the new
+**Herd + rider** view (`?view=riding`): seven fal.ai sheep move between two pastures on a hill through a **1.7 m gate** in a
+fence, past oak trunks (Biome Kit trunk sizes); the fal riding horse laps the hill (up, down, round bends) at a walk or a
+trot with a Tabard rider. Pictures: `node faunakit/tests/ride-look.mjs` → `shots/ride-*.png`.
+
+| Checked | Before | Now | Test |
+|---|---|---|---|
+| Feet match the ground speed, straight | planted feet crept up to 3.4 mm a frame (a leg could not reach a foot at the front / back of a long stride, so it hung) | 0.0 mm — the body crouches by what a leg can't reach, then rises gently | `tests/gait-bones.test.mjs` |
+| On a bend | planted feet skated sideways: mean 3.8 mm a frame at a walk, 6.9 at a trot (feet were placed for straight travel only) | 0.1–0.3 mm: a planted foot is placed where the body's real path (speed + turn) leaves it, so it sweeps sideways under the turning body | same |
+| Turning on the spot | the feet never stepped and spun round with the body (10.9 mm a frame of pure skating) | quick short steps (fast enough that the body turns at most 0.45 rad over one planted foot); 0 mm slide | same |
+| Slopes | the body tipped about its hip bone, lifting the hind feet off an uphill slope: 0.15 m in the air at 25 %, 0.25 m at 40 % | the body tips about its middle and crouches by what a leg can't reach: 0 mm off the ground, 0 mm slide (±25 %, ±40 %, and a scaled body) | same |
+| Rider on the saddle | nothing in the kit; Oathwild seats the rider at a fixed spot on the actor (`actors.js` `setMounted`: art.json seat × 0.98 / × 0.4), never following `spine_2` (its own art.json note says to) | `js/rider.js` `attachRider`: the rider's pelvis rides on the saddle bone (bob, crouch, tip on slopes), faces where the mount goes, takes 85 % of the back's pitch / roll. A seat fixed to the mount was 2–15 cm off the saddle in the same runs (most uphill) | `tests/rider.test.mjs` |
+| Trunks | — | the herd never touched a trunk or the fence (0 frames over two trips, browser); the Crowd Kit's 40-boar wood test still passes | `crowdkit/tests/crowd.test.mjs` |
+| Narrow gate | herd members whose place round the moving centre lay behind the fence pressed against it: in 4 of 5 gate cases not everyone got through in 90 s (the 5th took 66 s) | they walk the herd's trail through the gap: everyone through in 17–20 s (40 s for ten big bodies in a 1.4 m gap), nobody overlapping or in the fence; a gate off to one side works with `herd.follow(waypoints)` | same |
+
+Browser look (desktop 1400 × 820 + phone 390 × 844, 60 frames a second, 0 console errors, no sideways scroll): the rider
+sits between pommel and cantle at a walk and a trot, up and down the hill; the sheep queue through the gate one or two at
+a time and spread out again on the far side; closest two sheep 1.17–1.9 × touching; 0 frames in the fence or a trunk.
+
+**Use it (a game with a mount):**
+```js
+import { attachRider } from '<playground>/faunakit/js/rider.js';
+const seat = attachRider(horse.group, rider.group, { saddle: RIGS.models.horse_fal.saddle });   // horse in its rest pose; rider playing its sitting clip
+// every frame, after the horse's gait: seat.update()      (seat.detach() when they get off)
+```
+`saddle` = `{ bone, seat? }` (rows of mounts in `data/rigs.json` carry `{ bone: 'spine_2' }`; no `seat` = measured from the mesh
+at load: the dip in the back's top line between the hips and the neck — for the riding horse that is between pommel and
+cantle). The rider's `pelvis` / `hips` bone is found by name; `sit` (default 0.1 m) = how far that bone rides above the
+saddle's surface; `follow` (default 0.85) = the share of the back's tilt the rider takes.
+
+**For Oathwild (not changed here — other sessions are editing it):** in `js/client/render/actors.js` `setMounted`, replace the
+fixed `rider.position.set(…)` with `a.seat = attachRider(a.mountBody.group, a.body.group, { saddle: { bone: 'spine_2' } })`
+and call `a.seat.update()` after `a.mountBody.update(dt)` (`a.seat.detach()` on dismount). On this page, Oathwild's own
+numbers (the rider's feet at seat y × 0.98, z × 0.4) put the sitting rider's pelvis ~0.7 m above the saddle (Rider →
+"Fixed seat (old)"); Oathwild's horse is set up by fal.js, not loadAnimal, so check it there with one look before trusting
+that number.
+
+**Still not right:** the Tabard animation library has no riding clip — the rider plays the chair-sitting clip, so the legs
+hang forward together instead of straddling the horse (needs a riding pose clip: Tabard / animation work). Sheep at the
+gate sometimes queue two abreast and touch shoulders (closest 1.17 × touching, never overlapping).
+
+## Farm animals (2026-12-01 — for the coming top-down pixel-art farming game)
+
+Looked at in the Animals tab (Farm & village, fal.ai and free CC0) and Birds → Hen; pictures `shots/desktop-farm-fal.png`,
+`desktop-farm-cc0.png`, `desktop-hen.png` (`node faunakit/tests/shots.mjs --devices desktop --jobs "farm-fal~view=animals&role=farm&source=fal;farm-cc0~view=animals&role=farm&source=cc0;hen~view=birds&kind=hen"`).
+
+| Animal | What we have (model id) | Source | Rigged / animated | Verdict |
+|---|---|---|---|---|
+| Cow | `fa_cow`; bull `fa_bull`, ox `fa_ox`; fallback `cow_cc0`, `bull_cc0` | fal.ai (Tripo P1, US$0.50 each); CC0 Quaternius | our four-leg rig; walks / trots / grazes on the gait | **Good** — painted, patches and horns read at a distance; the CC0 ones are flat brown / black blocks |
+| Sheep | `fa_sheep`, ram `fa_ram`; fallback `sheep_cc0` | fal.ai; CC0 | rigged, on the gait; herds through gates (Herd + rider) | **Good** — woolly, reads at small size, curled horns on the ram; the CC0 sheep is a cube (blocky look — don't use) |
+| Goat | `fa_goat` (+ `fa_mountain_goat`) | fal.ai | rigged, on the gait | **Good**, small; no CC0 fallback |
+| Pig | `fa_pig`; fallback `pig_cc0` | fal.ai; CC0 | rigged, on the gait | **Good** (smooth pink); the CC0 pig is a cube |
+| Horse | riding horse saddled `horse_fal` / plain `horse_fal_plain`, `fa_pony`, `fa_wild_horse`, donkey `fa_donkey`, llama `fa_llama`; fallback `horse_cc0`, `donkey_cc0`, `alpaca_cc0` | fal.ai; CC0 | rigged, on the gait; the saddled horse carries a rider (`attachRider`); every horse-like row has a saddle bone | **Best of the set** — the saddled horse with a rider is ready; donkey and pony match |
+| Chicken | hen + rooster (`makeBird('hen')`: brown, white, speckled, black hen, rooster) | our code (`js/birds.js`) | not on the four-leg gait (two legs): walks and pecks, flaps; true size (46 cm) | **Good** — clear shapes, combs, rooster tail; no chicks |
+| Dog | `fa_dog` (village dog) | fal.ai | rigged, on the gait | **OK** — reads as a dog at line-up size; no sit / lie / wag; not looked at up close today |
+| Cat | `fa_cat` (village cat) | fal.ai | rigged, on the gait | **OK** — tiny (0.42 m) but reads; no sit / lie / groom; not looked at up close today |
+| Also | duck, goose (`js/birds.js`) for a farm pond; rabbit (`js/critters.js`) | our code | bird / small-animal motion | good |
+
+**Gaps for a top-down pixel-art farming game:** (1) everything here is 3D — the game needs **sprite sheets baked from these
+models** (4 or 8 directions × walk / idle / graze / run frames on a fixed pixel grid; the City Kit already bakes three.js
+models to 2D pictures and Biome Styles has a pixel-art look to borrow) — not built; (2) **babies** — calf, lamb, piglet,
+kid, foal, chick, puppy, kitten: none (an adult scaled down reads wrong); (3) **farm actions** — lying down / sleeping,
+eating from a trough, being milked or sheared (no sheared-sheep look), laying an egg, a dog that herds, a cat that sits and
+grooms: none; (4) the rider's sitting clip (above). Seen from straight above, leg detail matters less and body shape and
+colour matter more — the fal set's clear outlines suit that.
+
 ## Files
 
 | File | What it does |
@@ -289,9 +360,12 @@ The must list covers every village and the most-seen wild animals for US$3.50.
 | `js/birds.js`, `js/critters.js`, `js/camel.js` | pure: the models as plain arrays |
 | `js/flock.js`, `js/critter-sim.js`, `js/gait-core.js` | pure: behaviour and footfalls |
 | `js/flocking-sim.js` / `js/flocking.js` | the flocking system: pure rules / the instanced flock (three.js) |
+| `js/rider.js` | three.js: a rider on a mount's saddle bone (`attachRider`, `measureSeat`) |
 | `js/material.js`, `js/paint.js`, `js/draw.js`, `js/gait.js`, `js/models.js` | three.js: the one animal material (motion on the graphics card, packed to fit WebGL's 16 attributes), painted pictures, instanced groups, the gait on bones, rigged models |
-| `js/page.js`, `js/views/*.js`, `index.html`, `css/faunakit.css` | the review page (`?view=birds\|critters\|biome\|matrix\|camels\|gaits`, `&kind=`, `&mode=flock\|groups\|walk\|pace…`, `&pose=perch\|flap\|glide\|soar\|takeoff`, `&biome=`, `&time=day\|dusk\|night`, `&focus=0\|1\|2` on the camel test) |
+| `js/page.js`, `js/views/*.js`, `index.html`, `css/faunakit.css` | the review page (`?view=birds\|critters\|animals\|biome\|riding\|matrix\|camels\|gaits`, `&seat=fixed`, `&pace=trot` on Herd + rider, `&kind=`, `&mode=flock\|groups\|walk\|pace…`, `&pose=perch\|flap\|glide\|soar\|takeoff`, `&biome=`, `&time=day\|dusk\|night`, `&focus=0\|1\|2` on the camel test) |
 | `tests/*.test.mjs` | node tests (`node --test faunakit/tests/*.test.mjs`, in `npm run test:unit`) |
+| `tests/quad-fixture.mjs` | a stick-figure four-legged body on our rig's bone names, for node tests of the gait and the rider (no model to load) |
+| `tests/ride-look.mjs` | Herd + rider pictures over time (rider on the saddle / fixed seat, trot, gate, herd, phone) + the live numbers |
 | `tests/shots.mjs`, `tests/look.mjs`, `tests/bird-look.mjs` | screenshots desktop + phone → `shots/` (not committed); close looks with a hand-placed camera (`bird-look.mjs` takes many in one browser, `PHONE=1` for the phone) |
 
 ## Not done (round 1)
@@ -299,8 +373,8 @@ The must list covers every village and the most-seen wild animals for US$3.50.
 - **Oathwild uses it for its hunted animals** (2026-12-01, report #195); ambient birds and small animals (step 1 above) are not in Oathwild yet.
 - **Large animals without a good model** (fox, elk, goat, pig, antelope… — 14 kinds) are listed in the matrix and the
   biome view's "Living here" list but not drawn (no stand-ins: rule 77); the proposal above would cover them.
-- **The gait has no attack / hit / death** — those stay in beast.js until a game swaps over; turning on the spot slides
-  the feet a little (feet are placed for straight travel).
+- **The gait has no attack / hit / death** — those stay in beast.js until a game swaps over. (Turning on the spot and bends
+  no longer slide the feet: fixed 2026-12-01, see "Herd + mount check".)
 - **Our procedural camel** is the weakest part visually next to the fal one (see the verdict); not polished further
   because the owner is choosing a path.
 - **Wind** only drifts flying birds (`makeFlock({ wind })`, `createFlock({ wind })`); birds don't yet lean into it or hang in it.

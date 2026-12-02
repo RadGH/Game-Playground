@@ -153,7 +153,10 @@
    "cost": 0.5,
    "source": "avatar-3d/fal (camel-tripo, 2026-11-30)",
    "role": "mount",
-   "dress": "saddled"
+   "dress": "saddled",
+   "saddle": {
+    "bone": "spine_2"
+   }
   },
   "camel_fal_plain": {
    "label": "fal.ai camel, plain (same drawing, saddle removed)",
@@ -169,7 +172,10 @@
    "cost": 0.54,
    "source": "avatar-3d/fal (camel-plain-edit + camel-plain-tripo, 2026-11-30)",
    "role": "scenery",
-   "dress": "plain"
+   "dress": "plain",
+   "saddle": {
+    "bone": "spine_2"
+   }
   },
   "camel_cc0": {
    "label": "Free CC0 camel (OpenGameArt base mesh, rigged here)",
@@ -198,7 +204,11 @@
    "licence": "ours (paid)",
    "cost": 0.5,
    "role": "mount",
-   "dress": "saddled"
+   "dress": "saddled",
+   "saddle": {
+    "bone": "spine_2",
+    "about": "seat measured from the mesh at load (js/rider.js measureSeat: top of the back over the middle of spine_2) — the same spot as avatar-3d/fal/data/gear.json mount.seat, which is in fal.js's own model frame"
+   }
   },
   "horse_fal_plain": {
    "label": "fal.ai horse, plain (the riding horse with its tack edited out)",
@@ -211,7 +221,11 @@
    "licence": "ours (paid, fal.ai FLUX Kontext edit + Tripo P1)",
    "cost": 0.54,
    "role": "farm",
-   "dress": "plain"
+   "dress": "plain",
+   "saddle": {
+    "bone": "spine_2",
+    "about": "seat measured from the mesh at load (js/rider.js measureSeat: top of the back over the middle of spine_2) — the same spot as avatar-3d/fal/data/gear.json mount.seat, which is in fal.js's own model frame"
+   }
   },
   "stag_quaternius": {
    "label": "Stag (free CC0, Quaternius — what Oathwild uses), smoothed and painted here",
@@ -493,7 +507,10 @@
    "licence": "ours (paid, fal.ai Tripo P1)",
    "cost": 0.5,
    "role": "farm",
-   "set": "fauna"
+   "set": "fauna",
+   "saddle": {
+    "bone": "spine_2"
+   }
   },
   "fa_pony": {
    "label": "fal.ai pony",
@@ -506,7 +523,10 @@
    "licence": "ours (paid, fal.ai Tripo P1)",
    "cost": 0.5,
    "role": "farm",
-   "set": "fauna"
+   "set": "fauna",
+   "saddle": {
+    "bone": "spine_2"
+   }
   },
   "fa_dog": {
    "label": "fal.ai village dog",
@@ -844,7 +864,10 @@
    "licence": "ours (paid, fal.ai Tripo P1)",
    "cost": 0.5,
    "role": "scenery",
-   "set": "fauna"
+   "set": "fauna",
+   "saddle": {
+    "bone": "spine_2"
+   }
   },
   "fa_llama": {
    "label": "fal.ai llama",
@@ -857,7 +880,10 @@
    "licence": "ours (paid, fal.ai Tripo P1)",
    "cost": 0.5,
    "role": "farm",
-   "set": "fauna"
+   "set": "fauna",
+   "saddle": {
+    "bone": "spine_2"
+   }
   },
   "fa_reindeer": {
    "label": "fal.ai reindeer",

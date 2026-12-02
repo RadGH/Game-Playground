@@ -10,7 +10,7 @@ import { update as faunaUpdate } from './draw.js';
 stopPageZoom();
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const VIEWS = ['birds', 'critters', 'animals', 'biome', 'matrix', 'camels', 'gaits'];
+const VIEWS = ['birds', 'critters', 'animals', 'biome', 'riding', 'matrix', 'camels', 'gaits'];
 const SHEET = new Set(['matrix']);
 window.__fk = { ready: false, view: null, stats: () => ({}) };
 

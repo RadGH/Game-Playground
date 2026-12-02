@@ -95,23 +95,27 @@ export function mixGait(a, b, t) {
 /**
  * The gait clock: feed it speed each frame, read each foot's place. Pure — the bone side (gait.js) and the tests use it.
  *   const c = gaitClock({ hipHeight: 1.2, style: { trot: 'pace' } });
- *   c.step(dt, speed) → { gait, cycle, f, length, feet: { lf: { along, lift, stance }, … }, move (0..1), body: { bob, nod, sway, pitch, roll } }
+ *   c.step(dt, speed, minF) → { gait, cycle, f, length, feet: { lf: { along, lift, stance }, … }, move (0..1), body: { bob, nod, sway, pitch, roll } }
  */
 export function gaitClock({ hipHeight = 1, style = {}, settle = 0.35 } = {}) {
   let cycle = 0, gait = 'walk', from = 'walk', blend = 1, move = 0, lastSpeed = 0;
   return {
     get gait() { return gait; },
-    step(dt, speed = 0) {
+    // minF (strides a second, optional): step at least this often — an animal turning on the spot or in a tight
+    // circle takes quick short steps (js/gait.js asks for it while the body turns); the gait is still picked by speed
+    step(dt, speed = 0, minF = 0) {
       speed = Math.max(0, speed || 0);
+      const going = speed > 0.03 || minF > 0;
       const want = speed < 0.02 ? gait : pickGait(speed, hipHeight, gait, style);
       if (want !== gait) { from = blend < 1 ? from : gait; gait = want; blend = 0; }
       blend = Math.min(1, blend + dt / settle);
       const g = blend < 1 ? mixGait(from, gait, blend) : GAITS[gait];
       // moving share: 0 standing … 1 walking; feet go home when it reaches 0
-      const target = speed > 0.03 ? 1 : 0;
+      const target = going ? 1 : 0;
       move += (target - move) * Math.min(1, dt * (target ? 6 : 3));
       const st = stride(Math.max(speed, 0.05), hipHeight, gait);
-      cycle = frac(cycle + st.f * dt * (speed > 0.03 ? 1 : Math.max(0, move - 0.02)));
+      if (minF > st.f) { st.f = minF; st.length = speed / minF; }
+      cycle = frac(cycle + st.f * dt * (going ? 1 : Math.max(0, move - 0.02)));
       const feet = {};
       for (const k of LEGS) feet[k] = footAt(cycle - g.offsets[k], g.duty);
       const w = Math.PI * 2 * cycle;

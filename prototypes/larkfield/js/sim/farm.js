@@ -47,7 +47,11 @@ export function layoutOf(data) {
   const F = b.farm || {};
   const rect = r => (Array.isArray(r) && r.length === 4 ? [Math.round(r[0] + w / 2), Math.round(r[1] + h / 2), Math.round(r[2] - r[0]), Math.round(r[3] - r[1])] : null);
   const pt = p => (Array.isArray(p) && p.length === 2 ? [Math.round(p[0] + w / 2), Math.round(p[1] + h / 2)] : null);
-  if (rect(F.field)) { L.field = rect(F.field); L.tilled = [L.field[0] + 4, L.field[1] + 4, 3, 3]; }
+  if (rect(F.field)) {
+    L.field = rect(F.field); L.tilled = [L.field[0] + 4, L.field[1] + 4, 3, 3];
+    // until the brief names them: the house, bin and well beside the home field (not across the farm)
+    L.house = [L.field[0] - 12, L.field[1], 7, 5]; L.bin = [L.field[0] - 2, L.field[1] + 1]; L.well = [L.field[0] - 2, L.field[1] + 6];
+  }
   for (const k of ['house', 'pond', 'lane']) if (rect(F[k])) L[k] = rect(F[k]);
   for (const k of ['bin', 'well']) if (pt(F[k])) L[k] = pt(F[k]);
   if (F.tilled && rect(F.tilled)) L.tilled = rect(F.tilled);

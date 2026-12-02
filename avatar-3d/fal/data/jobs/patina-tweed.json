@@ -1,0 +1,34 @@
+{
+ "endpoint": "fal-ai/patina/material",
+ "name": "patina-tweed",
+ "price": 0.0415,
+ "input": {
+  "prompt": "brown tweed wool fabric with a small herringbone weave and flecks of rust and oatmeal, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "resolved": {
+  "prompt": "brown tweed wool fabric with a small herringbone weave and flecks of rust and oatmeal, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "note": "PATINA test: Brown tweed (base colour only, 1024², made once)",
+ "tag": "patina-test",
+ "request_id": "01a237b3-a11a-77f3-bbf3-640deac2defb",
+ "status_url": "https://queue.fal.run/fal-ai/patina/requests/01a237b3-a11a-77f3-bbf3-640deac2defb/status",
+ "response_url": "https://queue.fal.run/fal-ai/patina/requests/01a237b3-a11a-77f3-bbf3-640deac2defb",
+ "submitted": "2026-12-02T17:00:48.912Z",
+ "logged": true
+}

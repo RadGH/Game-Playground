@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4ad/XUgB-e1zUvMLZ34z8B0eY_ZrRq0Kr8.png",
+   "content_type": "image/png",
+   "file_name": "XUgB-e1zUvMLZ34z8B0eY_ZrRq0Kr8.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4af/bhVxmzGTeSiBrM9QkjunC_PxvfrXa2.png",
+   "content_type": "image/png",
+   "file_name": "bhVxmzGTeSiBrM9QkjunC_PxvfrXa2.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 218362394,
+ "prompt": "red and dark red plaid flannel shirt fabric with black and thin cream check lines, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+ "timings": {
+  "texture_generation": 8.286441762999857,
+  "pbr_prediction": 22.799538844999915
+ }
+}

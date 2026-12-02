@@ -3,6 +3,7 @@
 **Status:** Oathwild art round 3 done 2026-11-24 (owner added US$50: "NO REDOS … send them to me to review"): **US$12.10 spent of the US$13.00 cap, US$37.90 left of the US$50** for feedback. Made once each: the riding horse, 8 monsters, 4 boss weapons, 8 hero weapons, 17 scenery sheets (68 props). Problems are **flagged for the owner's review** (catalog `review: 'problem'` + `reviewNote`), never paid for again, and kept out of the game. All-time US$48.70.
 **Play:** `avatar-3d/fal/index.html` on the dev server (8401) or stable (8400): Enemies (group Oathwild + Weapons card), Scenery, Dressing room, Makers, Costs. Review: `?tab=enemies&round=oathwild3`, `?tab=scenery&review=1`, `?tab=costs`.
 **Next:** the owner reviews the flagged models (`?review=1`) and decides each one: keep, redraw + remake, or leave to the game's kit model. Older: imp wings, bell maul, bounty hunter knees.
+**PATINA texture test (2026-12-02):** 8 seamless cloth / wall textures for US$0.33 — `patina/README.md`, picture `patina/comparison.png`.
 **Parked:** dragon (owner: not yet); goblin-shaped armour; capes; finger bones; the remaining Chibi 2.6 catalog.
 
 ## Who uses these files

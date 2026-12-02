@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4ad/p_uazpZKX4zSXobepwDaM_gnU1UauT.png",
+   "content_type": "image/png",
+   "file_name": "p_uazpZKX4zSXobepwDaM_gnU1UauT.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4b0/TWD_SnCEKCe9f5dvJBOym_ZCDC6Tdv.png",
+   "content_type": "image/png",
+   "file_name": "TWD_SnCEKCe9f5dvJBOym_ZCDC6Tdv.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 1925705085,
+ "prompt": "faded calico cotton print fabric, small scattered flowers in muted rose and blue on a warm off-white ground, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+ "timings": {
+  "texture_generation": 9.122720574000141,
+  "pbr_prediction": 28.590818908000074
+ }
+}

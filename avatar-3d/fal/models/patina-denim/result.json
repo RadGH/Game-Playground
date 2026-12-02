@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4ad/pWtrO1FYeHALC4jalozrP_6N42OuvT.png",
+   "content_type": "image/png",
+   "file_name": "pWtrO1FYeHALC4jalozrP_6N42OuvT.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4b0/6jHDo-KZdoXQmklAKh_WK_IFn7jQoZ.png",
+   "content_type": "image/png",
+   "file_name": "6jHDo-KZdoXQmklAKh_WK_IFn7jQoZ.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 645443060,
+ "prompt": "blue denim fabric with a soft diagonal twill weave and gentle faded highlights, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+ "timings": {
+  "texture_generation": 8.998432675999993,
+  "pbr_prediction": 32.76544567300016
+ }
+}

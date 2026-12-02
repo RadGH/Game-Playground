@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 68.78,
+ "total": 69.11,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -9,6 +9,14 @@
    "cap": 13,
    "before": 36.6,
    "rule": "Owner: \"NO REDOS. Send them to me to review instead if there are problems … Use only what's necessary and leave leftover for feedback.\" Every model is made once; a bad one is flagged here, not paid for again."
+  },
+  {
+   "tag": "patina-test",
+   "name": "PATINA seamless texture test (2026-12-02)",
+   "added": 0,
+   "cap": 1.5,
+   "before": 68.78,
+   "rule": "Owner 2026-12-02: \"let's try it and generate some cloth and other textures\" + \"Would it be useful to generate wood and plastered wall textures for the house kit?\" Hard cap US$1.50, NO REDOS: 8 jobs (6 cloth, 2 house walls), each made once, base colour map only at 1024 square, shown to the owner as is."
   }
  ],
  "jobs": [
@@ -6545,6 +6553,238 @@
    "submitted": "2026-12-01T04:31:56.320Z",
    "done": "2026-12-01T04:33:18.049Z",
    "seconds": 84
+  },
+  {
+   "id": "patina-green-wool",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237b3-a110-7a21-a652-837cc9ca99b9",
+   "price": 0.0415,
+   "input": {
+    "prompt": "plain mossy green woven wool cloth with a soft fuzzy texture, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA test: Green wool (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was near-identical and not kept.",
+   "tag": "patina-test",
+   "files": [
+    {
+     "file": "patina/green-wool.png",
+     "bytes": 1611349,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:00:48.905Z",
+   "done": "2026-12-02T17:01:06.960Z",
+   "seconds": 18
+  },
+  {
+   "id": "patina-wood-planks",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237b3-a113-7c11-8913-525ab31047c9",
+   "price": 0.0415,
+   "input": {
+    "prompt": "weathered vertical wooden wall boards, grey-brown planks with dark gaps, painted wood grain and a few knots, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA test: Weathered wood planks (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was near-identical and not kept.",
+   "tag": "patina-test",
+   "files": [
+    {
+     "file": "patina/wood-planks.png",
+     "bytes": 1708645,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:00:48.909Z",
+   "done": "2026-12-02T17:01:11.396Z",
+   "seconds": 23
+  },
+  {
+   "id": "patina-plaster",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237b3-a113-7e30-9812-e01dbab8ea16",
+   "price": 0.0415,
+   "input": {
+    "prompt": "whitewashed lime plaster wall, warm white with soft uneven patches and a few thin hairline cracks, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA test: Whitewashed plaster (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was near-identical and not kept.",
+   "tag": "patina-test",
+   "files": [
+    {
+     "file": "patina/plaster.png",
+     "bytes": 1009081,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:00:48.907Z",
+   "done": "2026-12-02T17:01:16.437Z",
+   "seconds": 28
+  },
+  {
+   "id": "patina-tweed",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237b3-a11a-77f3-bbf3-640deac2defb",
+   "price": 0.0415,
+   "input": {
+    "prompt": "brown tweed wool fabric with a small herringbone weave and flecks of rust and oatmeal, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA test: Brown tweed (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was near-identical and not kept.",
+   "tag": "patina-test",
+   "files": [
+    {
+     "file": "patina/tweed.png",
+     "bytes": 2238729,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:00:48.912Z",
+   "done": "2026-12-02T17:01:16.753Z",
+   "seconds": 28
+  },
+  {
+   "id": "patina-plaid-flannel",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237b3-a116-7f91-ad65-6d2b0d7fecf2",
+   "price": 0.0415,
+   "input": {
+    "prompt": "red and dark red plaid flannel shirt fabric with black and thin cream check lines, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA test: Red plaid flannel (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was near-identical and not kept.",
+   "tag": "patina-test",
+   "files": [
+    {
+     "file": "patina/plaid-flannel.png",
+     "bytes": 1909137,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:00:48.910Z",
+   "done": "2026-12-02T17:01:22.026Z",
+   "seconds": 34
+  },
+  {
+   "id": "patina-cable-knit",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237b3-a10f-78d3-9542-61f67b4d4d18",
+   "price": 0.0415,
+   "input": {
+    "prompt": "cream wool cable knit sweater fabric with rows of chunky twisted cables, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA test: Cream cable knit (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was near-identical and not kept.",
+   "tag": "patina-test",
+   "files": [
+    {
+     "file": "patina/cable-knit.png",
+     "bytes": 1791033,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:00:48.904Z",
+   "done": "2026-12-02T17:01:27.650Z",
+   "seconds": 39
+  },
+  {
+   "id": "patina-calico",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237b3-a10b-7fa0-98f6-85ad70d00972",
+   "price": 0.0415,
+   "input": {
+    "prompt": "faded calico cotton print fabric, small scattered flowers in muted rose and blue on a warm off-white ground, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA test: Faded calico print (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was near-identical and not kept.",
+   "tag": "patina-test",
+   "files": [
+    {
+     "file": "patina/calico.png",
+     "bytes": 1606324,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:00:48.902Z",
+   "done": "2026-12-02T17:01:32.612Z",
+   "seconds": 44
+  },
+  {
+   "id": "patina-denim",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237b3-a111-73b1-a943-e3c6a3d6ea41",
+   "price": 0.0415,
+   "input": {
+    "prompt": "blue denim fabric with a soft diagonal twill weave and gentle faded highlights, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA test: Blue denim (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was near-identical and not kept.",
+   "tag": "patina-test",
+   "files": [
+    {
+     "file": "patina/denim.png",
+     "bytes": 2790027,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:00:48.899Z",
+   "done": "2026-12-02T17:01:37.909Z",
+   "seconds": 49
   }
  ]
 }

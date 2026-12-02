@@ -1,0 +1,34 @@
+{
+ "endpoint": "fal-ai/patina/material",
+ "name": "patina-denim",
+ "price": 0.0415,
+ "input": {
+  "prompt": "blue denim fabric with a soft diagonal twill weave and gentle faded highlights, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "resolved": {
+  "prompt": "blue denim fabric with a soft diagonal twill weave and gentle faded highlights, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "note": "PATINA test: Blue denim (base colour only, 1024², made once)",
+ "tag": "patina-test",
+ "request_id": "01a237b3-a111-73b1-a943-e3c6a3d6ea41",
+ "status_url": "https://queue.fal.run/fal-ai/patina/requests/01a237b3-a111-73b1-a943-e3c6a3d6ea41/status",
+ "response_url": "https://queue.fal.run/fal-ai/patina/requests/01a237b3-a111-73b1-a943-e3c6a3d6ea41",
+ "submitted": "2026-12-02T17:00:48.899Z",
+ "logged": true
+}

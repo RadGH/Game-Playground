@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4ad/M6hRB0Q_gI7O1MO1WIX_P_9oZhElXk.png",
+   "content_type": "image/png",
+   "file_name": "M6hRB0Q_gI7O1MO1WIX_P_9oZhElXk.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4ae/Qiu5M-DmZ_E7awaqg44TR_OH39tVmM.png",
+   "content_type": "image/png",
+   "file_name": "Qiu5M-DmZ_E7awaqg44TR_OH39tVmM.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 968882345,
+ "prompt": "weathered vertical wooden wall boards, grey-brown planks with dark gaps, painted wood grain and a few knots, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+ "timings": {
+  "texture_generation": 7.922350688999813,
+  "pbr_prediction": 9.884449846999814
+ }
+}

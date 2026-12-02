@@ -1,0 +1,34 @@
+{
+ "endpoint": "fal-ai/patina/material",
+ "name": "patina-wood-planks",
+ "price": 0.0415,
+ "input": {
+  "prompt": "weathered vertical wooden wall boards, grey-brown planks with dark gaps, painted wood grain and a few knots, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "resolved": {
+  "prompt": "weathered vertical wooden wall boards, grey-brown planks with dark gaps, painted wood grain and a few knots, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "note": "PATINA test: Weathered wood planks (base colour only, 1024², made once)",
+ "tag": "patina-test",
+ "request_id": "01a237b3-a113-7c11-8913-525ab31047c9",
+ "status_url": "https://queue.fal.run/fal-ai/patina/requests/01a237b3-a113-7c11-8913-525ab31047c9/status",
+ "response_url": "https://queue.fal.run/fal-ai/patina/requests/01a237b3-a113-7c11-8913-525ab31047c9",
+ "submitted": "2026-12-02T17:00:48.909Z",
+ "logged": true
+}

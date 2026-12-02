@@ -1,0 +1,136 @@
+// Larkfield — helper A's baked valley (data/world/**, A3) as a renderer world source: the same shape test-area.js has
+// (heightAt, surfaceAt, farm, spawn, lamps) plus what a 2.56 km valley needs — tiles fetched as the camera comes near
+// (js/world/terrain.js reads them: the same ground the sim walks on, rule 22), each 64 m chunk's trees / shrubs / rocks
+// from the bake's scatter and its water surfaces from the tiles' water layer, and the settlements built with the House
+// Kit from data/world/town.json at their baked origins and pad heights (towns.json).
+//
+//   const src = await bakedWorld({ base })          base = URL of data/world/
+//   await src.prepare(x, z, r)                       fetch the tiles within r metres (loading; the chunk ring does the rest)
+//   await src.chunk(cx, cz, { quality, wind, water }) → THREE.Group | null   (trees, shrubs, rocks, water for that chunk)
+//   await src.settlements({ quality }) → [{ id, group, houses, kit }]
+import * as THREE from 'three';
+import { createTerrain } from '../../world/terrain.js';
+import { makeForest } from '../../../../../treekit/js/kit.js';
+import { buildProps } from '../../../../../biomekit/js/kit.js';
+import { houseKit } from './world-build.js';
+
+const SURF = { tarmac: [0, 0, 1, 0], asphalt: [0, 0, 1, 0], gravel: [0, 1, 0, 0], dirt: [1, 0, 0, 0], track: [1, 0, 0, 0], dirt_track: [1, 0, 0, 0], footpath: [0.8, 0.3, 0, 0], path: [0.8, 0.3, 0, 0], cobbles: [0, 0.9, 0, 0], flagstone: [0, 0.9, 0, 0] };
+const FOREST = new Set(['temperate_mixed', 'temperate_deciduous', 'boreal_taiga']);
+
+export async function bakedWorld({ base = new URL('../../../data/world/', import.meta.url) } = {}) {
+  const get = p => fetch(new URL(p, base)).then(r => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r; });
+  const [map, towns, town] = await Promise.all(['map.json', 'towns.json', 'town.json'].map(p => get(p).then(r => r.json())));
+  const TILE = map.baked.tile, bytes = new Map(), pending = new Map(), scatter = new Map();
+  let T = createTerrain(map, (tx, tz) => bytes.get(tx + ',' + tz) || null);
+  const tileKey = (x, z) => [Math.floor(x / TILE), Math.floor(z / TILE)];
+  async function loadTile(tx, tz) {
+    const k = tx + ',' + tz;
+    if (bytes.has(k) || tx * TILE < map.bounds.minX || tz * TILE < map.bounds.minZ || tx * TILE >= map.bounds.maxX || tz * TILE >= map.bounds.maxZ) return;
+    if (!pending.has(k)) pending.set(k, Promise.all([
+      get(`${map.baked.path}${tx}_${tz}${map.baked.ext}`).then(r => r.arrayBuffer()),
+      get(`scatter/${tx}_${tz}.json`).then(r => r.json()).catch(() => null),
+    ]).then(([b, s]) => { bytes.set(k, b); if (s) scatter.set(k, s); T = createTerrain(map, (x, z) => bytes.get(x + ',' + z) || null); }));
+    return pending.get(k);
+  }
+  async function ensure(x0, z0, x1, z1) {
+    const [a, b] = tileKey(x0, z0), [c, d] = tileKey(x1, z1), jobs = [];
+    for (let tx = a; tx <= c; tx++) for (let tz = b; tz <= d; tz++) jobs.push(loadTile(tx, tz));
+    await Promise.all(jobs);
+  }
+  // the farm grid the sim uses (260 × 220 tiles centred on Lark Hollow's origin; the sim's own tiles message wins)
+  const F = map.farm, farm = { x0: F.origin[0] - 130, z0: F.origin[1] - 110, w: 260, h: 220 };
+  const fi = F.field[0] + 130, fj = F.field[1] + 110;          // the home field's corner, in farm tiles
+  const patch = [{ i: fi + 8, j: fj + 7, n: 3, g: [1, 1, 1], w: [0, 0, 0], c: [null, null, null], s: [0, 0, 0], r: [0, 0, 0], d: [null, null, null], p: ['fair', 'fair', 'fair'] },
+    { i: fi + 8, j: fj + 8, n: 3, g: [1, 1, 1], w: [0, 0, 0], c: [null, null, null], s: [0, 0, 0], r: [0, 0, 0], d: [null, null, null], p: ['fair', 'fair', 'fair'] },
+    { i: fi + 8, j: fj + 9, n: 3, g: [1, 1, 1], w: [0, 0, 0], c: [null, null, null], s: [0, 0, 0], r: [0, 0, 0], d: [null, null, null], p: ['fair', 'fair', 'fair'] }];
+
+  const src = {
+    id: 'larkfield-valley', map, towns, kind: 'baked',
+    bounds: [map.bounds.minX, map.bounds.minZ, map.bounds.maxX, map.bounds.maxZ],
+    heightAt: (x, z) => T.heightAt(x, z),
+    surfaceAt(x, z) {
+      const r = T.roadAt(x, z);
+      if (r && r.d < r.width / 2 + 0.3) return SURF[r.surface] || SURF.gravel;
+      const w = T.waterAt(x, z);
+      if (w || (T.waterAt(x + 1.5, z) || T.waterAt(x - 1.5, z) || T.waterAt(x, z + 1.5) || T.waterAt(x, z - 1.5))) return [0, 0, 0, 0.9];
+      return FOREST.has(T.biomeAt(x, z)) ? [0.35, 0, 0, 0] : null;
+    },
+    terrain: () => T,
+    farm, patch,
+    spawn: map.spawn.farm,
+    lamps: map.lamps.map(l => ({ x: l.at[0], y: l.y, z: l.at[1] })),
+    water: [],
+    prepare: (x, z, r = 200) => ensure(x - r, z - r, x + r, z + r),
+    /** One 64 m chunk's trees, shrubs, rocks and water. */
+    async chunk(cx, cz, { quality = 'medium', wind = null, water = null, size = 64 } = {}) {
+      const x0 = cx * size, z0 = cz * size, x1 = x0 + size, z1 = z0 + size;
+      await ensure(x0 - 2, z0 - 2, x1 + 2, z1 + 2);
+      const g = new THREE.Group(); g.name = `chunk ${cx},${cz}`;
+      const [tx, tz] = tileKey(x0 + 1, z0 + 1), S = scatter.get(tx + ',' + tz);
+      const inside = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1;
+      if (S) {
+        const trees = [];
+        for (const t of S.trees || []) if (inside(t[1], t[2])) trees.push({ id: t[0], x: t[1], z: t[2], y: t[3], rot: t[4], state: t[5], h: t[6] });
+        for (const t of S.shrubs || []) if (inside(t[1], t[2])) trees.push({ id: t[0], x: t[1], z: t[2], y: t[3], rot: t[4], state: t[5], h: t[6] });
+        if (trees.length) {
+          try { const f = await makeForest(trees, { quality: quality === 'high' ? 'medium' : 'low', wind, shadows: quality !== 'low', cell: 0 }); g.add(f.group); g.userData.trees = f; }
+          catch (e) { console.warn('[larkfield] trees', cx, cz, e?.message); }
+        }
+        const rocks = (S.rocks || []).filter(r => inside(r[1], r[2])).map(r => ({ kind: r[0], x: r[1], z: r[2], y: r[3], rot: r[4], scale: r[5], look: r[6], tone: r[7] }));
+        if (rocks.length) { try { const p = buildProps(rocks, { quality, wind }); g.add(p.group || p); } catch (e) { console.warn('[larkfield] rocks', e?.message); } }
+      }
+      if (water) { const m = waterChunk(x0, z0, size, T, water); if (m) g.add(m); }
+      return g.children.length ? g : null;
+    },
+    /** Every settlement, built by the House Kit at its baked origin and pad height (town.json presets). */
+    async settlements({ quality = 'medium' } = {}) {
+      const hk = await houseKit(quality), out = [];
+      let tagBase = 0;
+      for (const [id, s] of Object.entries(town.settlements)) {
+        const at = towns[id] || { origin: s.origin, y: 0 };
+        try {
+          const res = await hk.settlement({ ...s.preset, tagBase }, { seed: map.seed ?? 1, chunk: 64 });
+          res.group.position.set(at.origin[0], at.y ?? 0, at.origin[1]);
+          res.group.name = 'settlement ' + id;
+          tagBase += res.houses.length;
+          out.push({ id, group: res.group, houses: res.houses.map(h => ({ ...h, at: [h.at[0] + at.origin[0], h.at[1] + at.origin[1]] })), kit: hk });
+        } catch (e) { console.warn('[larkfield] settlement', id, e?.message); }
+      }
+      return out;
+    },
+  };
+  return src;
+}
+
+/** A 64 m chunk's water as one mesh: 2 m cells where the tiles mark water, at the water's own surface. */
+function waterChunk(x0, z0, size, T, water) {
+  const step = 2, n = size / step, pos = [], depth = [], idx = [];
+  const vid = new Map();
+  const v = (i, k) => {
+    const key = i + ',' + k; if (vid.has(key)) return vid.get(key);
+    const x = x0 + i * step, z = z0 + k * step, w = T.waterAt(x, z) || T.waterAt(x + 0.9, z + 0.9) || T.waterAt(x - 0.9, z - 0.9);
+    const s = w ? w.surface : null;
+    pos.push(x, s ?? T.heightAt(x, z) - 0.05, z); depth.push(w ? Math.max(0, w.depth) : 0);
+    vid.set(key, pos.length / 3 - 1); return vid.get(key);
+  };
+  for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) {
+    const cxm = x0 + (i + 0.5) * step, czm = z0 + (k + 0.5) * step;
+    if (!T.waterAt(cxm, czm)) continue;
+    const a = v(i, k), b = v(i + 1, k), c = v(i, k + 1), d = v(i + 1, k + 1);
+    idx.push(a, c, b, b, c, d);
+  }
+  if (!idx.length) return null;
+  // a cell's corners at the shore have no water: lift them to the neighbour's surface so the sheet stays flat
+  const P = new Float32Array(pos);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  g.setAttribute('aDepth', new THREE.BufferAttribute(new Float32Array(depth), 1));
+  g.setIndex(idx);
+  // flatten: each triangle's dry corners take the highest wet surface among its corners
+  for (let t = 0; t < idx.length; t += 3) {
+    let s = -Infinity; for (let q = 0; q < 3; q++) { const j = idx[t + q]; if (depth[j] > 0) s = Math.max(s, P[j * 3 + 1]); }
+    if (s > -Infinity) for (let q = 0; q < 3; q++) { const j = idx[t + q]; if (depth[j] <= 0) P[j * 3 + 1] = s; }
+  }
+  g.computeBoundingSphere();
+  return water.mesh(g);
+}

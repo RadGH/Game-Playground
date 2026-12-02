@@ -4,6 +4,7 @@
 // window.lfDev = { ready, set({ hour, weather, season, day, zoom, x, z }), stats(), R, input }
 import { createRenderer } from '../js/client/render/index.js';
 import { testArea } from '../js/client/render/test-area.js';
+import { bakedWorld } from '../js/client/render/world-source.js';
 import { weatherKinds } from '../../../biomekit/js/kit.js';
 import { talkLayout } from '../js/client/ui/talk.js';
 import { createInput } from '../js/client/input/index.js';
@@ -15,7 +16,8 @@ const get = p => fetch(new URL('../data/' + p, import.meta.url)).then(r => r.jso
 const [palettes, sky, tuning, peopleData] = await Promise.all([get('palettes.json'), get('sky.json'), get('tuning.json'), get('people.json')]);
 const quality = q.get('q') || (matchMedia('(pointer: coarse)').matches ? 'low' : 'medium');
 const R = await createRenderer({ canvas: $('view'), data: { palettes, sky, tuning }, quality });
-const src = testArea();
+// ?world=test = the small stand-in corner; default = helper A's baked valley (data/world, A3)
+const src = q.get('world') === 'test' ? testArea() : await bakedWorld();
 const info = await R.loadWorld(src);
 
 // ---- people (L4): the farmer + the six round-1 townsfolk, standing round the field. Looks from data/people.json; the
@@ -26,7 +28,7 @@ const STAND_IN = {
   june: { body: 'female', skin: '#f2d2b8', hair: { color: '#d8b060' }, round1: { outfit: 'cloth', hair: 'ponytail' } },
   otto: { body: 'male', skin: '#8a5a3c', hair: { color: '#1c1410' }, round1: { outfit: 'sage', hair: 'buzz' } },
 };
-const FOLK = ['agnes', 'ezra', 'mabel', 'teodor', 'june', 'otto'].map((id, k) => ({ id, look: peopleData[id]?.look || STAND_IN[id], spot: [-8 + k * 2.6, -1 - (k % 2) * 1.5] }));
+const FOLK = ['agnes', 'ezra', 'mabel', 'teodor', 'june', 'otto'].map((id, k) => ({ id, look: peopleData[id]?.look || STAND_IN[id], spot: [src.spawn[0] + 3 + k * 2.6, src.spawn[1] + 5 + (k % 2) * 1.5] }));
 const ME = { id: 'me', me: true, look: { body: q.get('body') || 'male', skin: '#e0b090', hair: { color: '#5a3a22' }, round1: { outfit: 'leather', hair: 'short' } } };
 const withPeople = q.get('people') !== '0';
 const talkId = q.get('talk');

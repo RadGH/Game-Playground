@@ -57,7 +57,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
   const fx = createFx(scene);
   const people = createPeople(scene, { tune: T, quality, style: root => px.style(root) });
   const portrait = createPortrait(three, { px, tune: T, scene });
-  let world = null, farm = null, crops = null, lamps = null, chunks = null, ground = null;
+  let world = null, farm = null, crops = null, lamps = null, chunks = null, ground = null, hk = null, houses = [];
   let layout = null, t = 0, warmFrames = 0, programsAfterWarm = -1;
   const cost = { calls: 0, triangles: 0 }, timing = { ms: 0 };
 
@@ -80,26 +80,46 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       farm.apply(src.patch || []);
       ground = groundMaterial({ farm });
       const root = new THREE.Group(); root.name = 'world'; scene.add(root);
-      chunks = createChunks(root, { size: 64, bounds: src.bounds, build: (cx, cz) => {
+      // a chunk = its ground + (a baked world) its trees, shrubs, rocks and water; one built per frame round the camera
+      chunks = createChunks(root, { size: 64, bounds: src.bounds, build: async (cx, cz) => {
+        if (src.chunk) await src.prepare(cx * 64 + 32, cz * 64 + 32, 40);
+        const g = new THREE.Group(); g.name = `chunk ${cx},${cz}`;
         const m = groundChunk({ x0: cx * 64, z0: cz * 64, size: 64, res: 1, heightAt: src.heightAt, surfaceAt: src.surfaceAt }, ground);
-        px.style(m);
-        m.userData.dispose = () => m.geometry.dispose();
-        return m;
+        g.add(m);
+        const extra = src.chunk ? await src.chunk(cx, cz, { quality, wind, water }) : null;
+        if (extra) g.add(extra);
+        px.style(g);
+        g.userData.dispose = () => { g.traverse(o => { if (o.geometry && o.material !== undefined && !o.isInstancedMesh) o.geometry.dispose?.(); }); extra?.userData.trees?.dispose?.(); };
+        return g;
       } });
+      if (src.prepare) await src.prepare(src.spawn[0], src.spawn[1], 260);
       const at = src.spawn ? [src.spawn[0], heightAt(...src.spawn), src.spawn[1]] : [0, 0, 0];
       await chunks.fill(at);
-      const parts = await Promise.all([buildTown(src, { quality }), buildTrees(src, { quality, wind })]);
-      for (const p of parts) if (p) root.add(p.group);
-      root.add(buildWater(src, water));
+      let parts, kit = null;
+      if (src.settlements) {
+        const towns = await src.settlements({ quality });
+        for (const t of towns) root.add(t.group);
+        kit = towns[0]?.kit || null; houses = towns.flatMap(t => t.houses);
+        parts = [];
+      } else {
+        parts = await Promise.all([buildTown(src, { quality }), buildTrees(src, { quality, wind })]);
+        for (const p of parts) if (p) root.add(p.group);
+        root.add(buildWater(src, water));
+        kit = parts[0]?.kit || null; houses = parts[0]?.houses || [];
+      }
+      hk = kit;
+      // lit windows: the House Kit lifts glass to window warm; brighter than the pixel pass's threshold so they land on
+      // the reserved colour (a uniform: the kit stays as it is)
+      if (hk?.material?.userData?.hk) hk.material.userData.hk.uHkWindow.value.set('#ffd890').multiplyScalar(4.2);
       crops = createCrops(scene, { farm, heightAt });
-      lamps = createLamps(scene, { spots: src.lamps || [], quality, windowUniform: parts[0]?.windowUniform || null });
+      lamps = createLamps(scene, { spots: src.lamps || [], quality });
       px.style(scene);
       weather.warm();
       cam.jump(at);
       // build every program now, seen or not (trees out of view, the night mask): none at the first dusk (rule 29)
       px.compile(scene, cam.camera); if (lamps.mask) px.compile(lamps.mask, cam.camera);
       warmFrames = 0; programsAfterWarm = -1;
-      return { town: parts[0]?.stats, trees: parts[1]?.stats };
+      return { town: parts[0]?.stats, trees: parts[1]?.stats, houses: houses.length, chunks: chunks.stats };
     },
     applyTiles(msg) {
       if (!farm) return;
@@ -107,6 +127,11 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       farm.apply(msg.patch || []);
     },
     setWeather(kind, o) { weather.set(kind, o); },
+    /** Buildings (House Kit): their cut tags, doors and footprints; cutaway(tag) opens one in place (0 = none). */
+    get houses() { return houses; },
+    cutaway(tag = 0) { hk?.cutaway(tag); },
+    /** The farmhouse's windows lit whenever it is night (someone is home); 0 = none. */
+    litHouse(tag = 0) { hk?.lit(tag); },
     setZoom: id => cam.setZoom(id), zoomStep: d => cam.zoomStep(d),
     screenOf: p => cam.screenOf(p),
     groundAt: (x, y) => cam.groundAt(x, y, heightAt),
@@ -129,6 +154,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       water.update(t, S, { view: cam.basis.VIEW, weather: W.targets, fogColour: scene.fog.color, target: snap.pos });
       if (ground) ground.userData.lf.uLfFocus.value.set(pos[0], pos[1], pos[2]);
       crops?.update();
+      hk?.night(S.night, (view.clock?.minute ?? 720) / 60 % 24);
       lamps?.update(dt, { x: pos[0], z: pos[2] }, Math.max(S.lamps, W.targets.sky.gloom * 0.7, W.cond.fog * 0.6 || 0), S.windows);
       marker.set(view.act ? { ...view.act, y: heightAt(view.act.centre[0], view.act.centre[1]) } : null);
       marker.update(t);

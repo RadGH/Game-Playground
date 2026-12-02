@@ -23,7 +23,7 @@ export async function buildTown(src, { quality = 'medium' } = {}) {
   town.group.name = 'town';
   // A2 adds the night-window mask (uHkNight) to the kit's material; until then there is no window number to drive
   const windowUniform = hk.material?.userData?.uHkNight || null;
-  return { group: town.group, stats: town.stats, houses: town.houses, boxes: town.boxes, windowUniform };
+  return { group: town.group, stats: town.stats, houses: town.houses, boxes: town.boxes, windowUniform, kit: hk };
 }
 
 export async function buildTrees(src, { quality = 'medium', wind = null } = {}) {

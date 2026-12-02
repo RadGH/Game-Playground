@@ -15,6 +15,7 @@ import { unitPrice, saleValue, recordSale, sellable, indexOf } from './economy.j
 import { weekdayOf, daysPerSeason } from './clock.js';
 import { createRng, hashSeed } from './rng.js';
 import { TIERS, upgradePrice } from './tools.js';
+import { hayPrice } from './animals.js';
 
 const hhmm = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const NAME = (data, id) => itemOf(data, id)?.name || id;
@@ -53,8 +54,8 @@ export function lockedWhy(ctx, row) {
     const next = SEASON_ORDER.find(s => plants.seasons.includes(s));
     return u?.season && SEASON_ORDER.indexOf(u.season) > SEASON_ORDER.indexOf(clock.season) ? `From ${u.season}` : `Sold in ${next}`;
   }
-  if (it.needs?.building === 'barn_or_coop' && !save.buildings?.some(b => b.kind === 'barn' || b.kind === 'coop')) return 'Needs a barn or coop';
-  if (it.needs?.building && it.needs.building !== 'barn_or_coop' && !save.buildings?.some(b => b.kind === it.needs.building)) return `Needs a ${it.needs.building}`;
+  if (it.needs?.building === 'barn_or_coop' && !save.buildings?.some(b => /coop|barn/.test(b.kind))) return 'Needs a barn or coop';
+  if (it.needs?.building && it.needs.building !== 'barn_or_coop' && !save.buildings?.some(b => b.kind.includes(it.needs.building))) return `Needs a ${it.needs.building}`;
   if (it.effect?.bagSlots && player && player.bag.length >= it.effect.bagSlots) return 'You have one';
   if (it.needs?.item === 'backpack' && player && player.bag.length < 36) return 'Needs the Backpack first';
   return null;
@@ -73,6 +74,7 @@ export function listPrice(data, id) {
   const it = itemOf(data, id); if (!it) return 0;
   if (it.plants) return data.crops[it.plants]?.seed?.price ?? it.price ?? it.base * 2;
   if (it.effect?.tool) return upgradePrice(data, it.effect.tool, it.effect.tier);
+  if (id === 'hay') return hayPrice(data);
   return it.price ?? it.base * 2;
 }
 export function buyPrice(ctx, shopId, id) {

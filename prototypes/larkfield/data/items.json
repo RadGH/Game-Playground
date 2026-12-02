@@ -3140,7 +3140,7 @@
       "egg",
       "animal"
     ],
-    "base": 50,
+    "base": 25,
     "gift": true,
     "eat": {
       "energy": 12
@@ -3156,7 +3156,7 @@
       "milk",
       "animal"
     ],
-    "base": 90,
+    "base": 60,
     "gift": true,
     "eat": {
       "energy": 20
@@ -6091,5 +6091,293 @@
     "gift": true,
     "eat": null,
     "icon": "feather"
+  },
+  "animal_chicken": {
+    "name": "Chicken",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 400,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_chicken",
+    "effect": {
+      "animal": "chicken"
+    }
+  },
+  "animal_duck": {
+    "name": "Duck",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 600,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_duck",
+    "effect": {
+      "animal": "duck"
+    }
+  },
+  "animal_rabbit": {
+    "name": "Rabbit",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 2500,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_rabbit",
+    "effect": {
+      "animal": "rabbit"
+    }
+  },
+  "animal_cow": {
+    "name": "Cow",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 1500,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_cow",
+    "effect": {
+      "animal": "cow"
+    }
+  },
+  "animal_goat": {
+    "name": "Goat",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_goat",
+    "effect": {
+      "animal": "goat"
+    }
+  },
+  "animal_sheep": {
+    "name": "Sheep",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 3000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_sheep",
+    "effect": {
+      "animal": "sheep"
+    }
+  },
+  "animal_pig": {
+    "name": "Pig",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 6000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_pig",
+    "effect": {
+      "animal": "pig"
+    }
+  },
+  "animal_horse": {
+    "name": "Horse",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 5000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_horse",
+    "effect": {
+      "animal": "horse"
+    }
+  },
+  "build_coop": {
+    "name": "Coop",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 4000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_coop",
+    "effect": {
+      "building": "coop"
+    }
+  },
+  "build_big_coop": {
+    "name": "Big coop",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_big_coop",
+    "effect": {
+      "building": "big_coop"
+    }
+  },
+  "build_deluxe_coop": {
+    "name": "Deluxe coop",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 20000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_deluxe_coop",
+    "effect": {
+      "building": "deluxe_coop"
+    }
+  },
+  "build_barn": {
+    "name": "Barn",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 6000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_barn",
+    "effect": {
+      "building": "barn"
+    }
+  },
+  "build_big_barn": {
+    "name": "Big barn",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 12000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_big_barn",
+    "effect": {
+      "building": "big_barn"
+    }
+  },
+  "build_deluxe_barn": {
+    "name": "Deluxe barn",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 25000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_deluxe_barn",
+    "effect": {
+      "building": "deluxe_barn"
+    }
+  },
+  "build_stable": {
+    "name": "Stable",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 8000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_stable",
+    "effect": {
+      "building": "stable"
+    }
+  },
+  "build_silo": {
+    "name": "Silo",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 1500,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_silo",
+    "effect": {
+      "building": "silo"
+    }
+  },
+  "build_bee_hive": {
+    "name": "Bee hive",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 1000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_bee_hive",
+    "effect": {
+      "building": "bee_hive"
+    }
+  },
+  "build_water_trough": {
+    "name": "Water trough",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 300,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_water_trough",
+    "effect": {
+      "building": "water_trough"
+    }
   }
 }

@@ -35,7 +35,7 @@ import { STEPS, runOvernight } from './overnight.js';
 import { createFarm, contextAt, toolTiles, useArea, rowNext, VERBS, tilesPatch, farmRect, tileAt, tileCentre, inFarm, idx, GROUND, layoutOf } from './farm.js';
 import { growNight, soilNight, morningWater, seasonStart, isRipe, cropIdAt } from './crops.js';
 import { newBag, add, take, count, room, itemOf, free } from './items.js';
-import { startTools, area as toolArea, canHolds, tierOf } from './tools.js';
+import { startTools, area as toolArea, canHolds, tierOf, toolEnergy } from './tools.js';
 import { yearWeather, weatherView, farmOutlook, forecastLines, sorryLine, waters, forecastBonus, dayRecord, dayKind, forceKind } from './weather-day.js';
 import { newPrices, stepPrices, shipBin, saleValue, unitPrice } from './economy.js';
 import * as shop from './shop.js';
@@ -123,6 +123,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   const spawnPos = () => { const p = porch(); if (!G) return [p.x, 0, p.z]; const [x, z] = G.standAt(p.x, p.z); return [x, G.groundY(x, z), z]; };
   const facingOf = yaw => { const s = Math.sin(yaw), c = Math.cos(yaw); return Math.abs(s) > Math.abs(c) ? [Math.sign(s), 0] : [0, Math.sign(c) || 1]; };
   const markTiles = tiles => { for (const [i, j] of tiles) if (inFarm(farm, i, j)) rt.dirty.add(j * farm.w + i); };
+  const toolEnergyOf = (tool, tier) => toolEnergy(data, tool, tier);
   const shopCtx = id => ({ save: S, data, prices: S.prices, player: P(id), playerId: id, clock: S.clock, absDay: abs(), sellMul: it => A.sellMul(id, it), lockedExtra: (row, it) => A.lockedWhy(id, row, it) });
   // round 2: forestry, fishing, foraging, cooking, animals, orders (js/sim/activities.js wires their pure modules in)
   const A = createActivities({ S, data, P, R, today, ev, abs, G, farm, kindNow, rng: tag => createRng(hashSeed(S.seed, abs(), tag)), milestone: id => milestone(S, id, data), count: (key, n, o) => tally(S, key, n, data, o), time: () => rt.t, iceOn: () => snowRun() >= 3, canHolds: t => canHolds(data, t), maxEnergy: p => maxEnergy(p, data) });
@@ -192,7 +193,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const players = Object.entries(S.players).filter(([k, o]) => k !== forPlayer && rt.players[k]?.here && p && Math.hypot(o.pos[0] - p.pos[0], o.pos[2] - p.pos[2]) <= NEAR)
       .map(([k, o]) => ({ id: k, name: o.name, pos: o.pos.slice(), yaw: o.yaw, look: o.look, act: R(k).held ? 'work' : null }));
     const extras = p ? journalView(forPlayer) : {};
-    return { clock: clockView(), weather: weatherNow(), me, players, people, animals: [], pets: [], vehicles: [], crates: [], ...extras, ...(p ? A.view(forPlayer) : {}), ...(full ? {} : { gone: [] }) };
+    return { clock: clockView(), weather: weatherNow(), me, players, people, pets: [], vehicles: [], crates: [], ...extras, ...(p ? A.view(forPlayer) : {}), ...(full ? {} : { gone: [] }) };
   }
 
   /** What the journal and the backpack read (helper C's screens): letters, requests, today so far, prices, known likes. */
@@ -267,6 +268,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const tier = tool ? tierOf(p, tool) || 'basic' : 'basic';
     const tilesHit = tool ? toolTiles(tile, facingOf(p.yaw), toolArea(data, tool, tier, narrow)) : [tile];
     const r = tilesHit.length > 1 ? useArea(farm, tilesHit, verb, ctx, item) : { ...fn(farm, ti, tj, ctx, item), results: null };
+    if (!r.ok && verb === 'scythe' && A.scytheGrass) { const hay = A.scytheGrass(id, tilesHit.map(t => idx(farm, t[0], t[1])).filter(k => farm.ground[k] === GROUND.grass && !farm.crop[k] && !farm.debris[k]), null); if (hay != null) { spend(p, toolEnergyOf('scythe', tier) * A.toolMul(id, 'scythe'), data); return { ok: true, verb, events: [], energy: 0, items: [], hay }; } }
     if (!r.ok) return refuse(id, r.why || probe.why || 'Nothing here', `refused:${verb}`);
     spend(p, (r.energy || 0) * A.toolMul(id, tool), data);
     markTiles(r.results ? r.results.filter(x => x.ok).map(x => x.tile) : [tile]);
@@ -492,6 +494,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       case 'order': return { ok: false, why: 'Orders open with the post office board', events: [] };
       case 'tidy': case 'move': case 'eat': case 'drop': return bagOp(id, msg.op, msg);
       case 'cook': return A.cookOp(id, msg.recipe || msg.id);
+      case 'sell_animal': return A.sellAnimal(id, msg.id);
+      case 'rename': return A.renameAnimal(id, msg.id, msg.name);
       case 'perk': {
         // pick one of the two cards (skill + perk; the level is the offer's), or change one at the library perk desk (value 'change')
         const skill = msg.skill, perkId = msg.perk;
@@ -516,6 +520,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
         const m = takeMail(S, id, msg.id, { data, playerRec: p }); return { ok: m.ok, why: m.why, events: [{ type: 'ui', op: 'mail', id: msg.id, result: m }] }; }
       case 'settings': {
         if (msg.id === 'track') { p.tracked = msg.value ?? null; return { ok: true, events: [] }; }
+        if (msg.id === 'raise') return A.raiseYoung(id, msg.value?.building, msg.value?.on);
         if (msg.id === 'bait') { const b = msg.value ? itemOf(data, msg.value) : null; if (msg.value && b?.kind !== 'bait') return { ok: false, why: "That isn't bait", events: [] }; p.bait = msg.value || null; return { ok: true, events: [] }; }
         if (msg.id === 'tv') return { ok: true, events: [{ type: 'ui', op: 'tv', id: 'tv', view: tvView(msg.value || 'weather', id) }] };
         if (msg.id === 'radio') return { ok: true, events: [{ type: 'ui', op: 'radio', id: 'radio', view: { ...forecastView('radio'), on: msg.value !== false && msg.value !== 'off' } }] };
@@ -699,6 +704,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
         }
       },
       trees() { A.night.trees(nightCtx); },
+      animals() { const r = A.night.animals(nightCtx); nightCtx.animals = r; },
       woodpile() { A.night.woodpile(nightCtx); },
       crops() { const fp = A.farmPerks(); grow = growNight(farm, { swift: fp.includes('swift_growth'), giantMul: fp.includes('giant_grower') ? 3 : 1, data, season: date.season, nextSeason: next.season, weatherKind: rec?.kind || 'clear', rng: forkRng(daySeed(S.seed, date.year, date.season, date.day), 'crops') }); },
       soil() { soilNight(farm, { data, season: date.season, weatherKind: rec?.kind || 'clear' }); },
@@ -745,6 +751,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
           summaries[id] = {
             date, shipped, shippedTotal: shipped.reduce((a, l) => a + l.coins, 0), market: t.market || 0, skills: xpUps[id] || [], people,
             tomorrow: { weather: outl[0] ? { season: outl[0].season, day: outl[0].day, kind: outl[0].kind, sure: outl[0].sure } : null, ripen: Object.entries(grow.ripeTomorrow || {}).map(([crop, n]) => ({ crop, n })), birthdays, events: (S.intros.today || []).map(id => ({ id, text: data.intros?.[id]?.title || id })) },
+            animals: nightCtx.animals ? { built: nightCtx.animals.built.map(b => b.kind), arrived: nightCtx.animals.arrived.map(x => x.kind), born: nightCtx.animals.born.map(x => x.kind), ready: nightCtx.animals.ready } : null,
             perks: perkOffers(p, data), milestones: (S.farmLevel.recent || []).map(m => ({ ...m })), purse: { before: t.before ?? purseBefore, after: S.purse }, farmPoints: S.farmLevel.points, farmLevel: levelChange && levelChange.to > levelChange.from ? levelChange : null, notes: t.notes.slice(),
           };
         }

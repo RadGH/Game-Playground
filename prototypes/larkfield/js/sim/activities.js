@@ -23,6 +23,7 @@ import { spawnDay, glintRange, visible, pick as pickForage, dugFind, lostOwner }
 import { friendOf, addPoints } from './people.js';
 import { cookView, cook as cookDish, eat as eatDish, buffValue, tvRecipe } from './cooking.js';
 import { areaSpots } from './forage.js';
+import * as An from './animals.js';
 
 export function createActivities(env) {
   const { S, data, P, today, ev } = env;
@@ -300,8 +301,73 @@ export function createActivities(env) {
   const qualityBonus = id => { const p = P(id); return p ? perkValue(p, 'qualityScore', data) + buffValue(p, 'quality', data) : 0; };
   const walkBonus = id => { const p = P(id); if (!p) return 1; return 1 + buffValue(p, 'walk', data) + (env.kindNow() === 'snow' ? buffValue(p, 'walkSnow', data) : 0); };
 
+  // ------------------------------------------------------------------ animals (§2.8)
+  S.buildings ||= []; S.animals ||= []; S.ranch ||= An.newRanch();
+  function animalCare(id, aid, verb) {
+    const p = P(id), an = S.animals.find(x => x.id === aid);
+    if (!an) return no('No animal here');
+    if (verb === 'auto') verb = an.ready?.length ? 'collect' : !an.today.pet ? 'pet' : data.animals[an.kind]?.brush && !an.today.brush ? 'brush' : 'pet';
+    const r = An.care(S, data, aid, verb, { player: p, perks: perksOf(p), petExtra: Math.round(levelValue(p, 'ranching', 'contentPet', data)) + buffValue(p, 'petBonus', data) });
+    if (!r.ok) return no(r.why);
+    if (r.items?.length && !give(id, r.items)) { an.ready = r.items; an.today.collected = false; return no('Your bag is full'); }
+    gainXp(id, 'ranching', r.xp);
+    const events = [];
+    if (r.items?.length) { env.milestone?.('first_product'); events.push(ev('harvested', 'product:' + r.items[0].item, { data: { item: r.items[0].item, q: r.items[0].q, n: r.items[0].n, animal: aid, player: id } })); }
+    return { ok: true, events, items: r.items || [], mood: An.mood(an.content) };
+  }
+  function buildingUse(id, bid, verb, item) {
+    const p = P(id), b = S.buildings.find(x => x.id === bid);
+    if (!b) return no('No building here');
+    if (verb === 'feed' || (verb === 'auto' && (b.hopper || 0) < An.animalsIn(S, bid).length)) {
+      const r = An.feedBuilding(S, data, bid, { takeFromBag: n => { let got = 0; for (const it of ['hay', 'chicken_feed']) { if (it === 'chicken_feed' && !b.kind.includes('coop')) continue; got += take(p.bag, it, n - got).reduce((s, x) => s + x.n, 0); if (got >= n) break; } return got; } });
+      return r.ok ? { ok: true, events: [], fed: r.n } : no(r.why);
+    }
+    if (verb === 'refill' || verb === 'auto') { const r = An.waterBuilding(S, bid, env.abs()); if (r.ok || verb === 'refill') return r.ok ? { ok: true, events: [] } : no(r.why); }
+    if (verb === 'open' || verb === 'auto') { const r = An.letOut(S, bid, !b.out); return { ok: true, events: [], out: r.out }; }
+    return no('Nothing to do');
+  }
+  /** hay into the silo from the bag */
+  function loadSilo(id) {
+    const p = P(id), have = count(p.bag, 'hay');
+    if (!have) return no('No hay in your bag');
+    const k = An.addHay(S, data, have);
+    if (!k) return no(An.siloCap(S, data) ? 'The silo is full' : 'Build a silo first');
+    take(p.bag, 'hay', k);
+    return { ok: true, events: [], hay: S.ranch.hay };
+  }
+  /** the scythe on plain grass: hay into the silo (Basic 50 %, Sturdy 75 %, Master every tile), the grass back in 3 days */
+  function scytheGrass(id, tiles, k0) {
+    if (!An.siloCap(S, data)) return null;
+    const p = P(id), tier = tierOf(p, 'scythe') || 'basic', chance = data.tools?.scythe?.tiers?.find(t => t.id === tier)?.hay ?? 0.5;
+    S.mown ||= {};
+    let got = 0;
+    for (const k of tiles) {
+      if (S.mown[k] != null && env.abs() - S.mown[k] < (S.clock.season === 'winter' ? 999 : 3)) continue;
+      S.mown[k] = env.abs();
+      if (env.rng('hay:' + k).chance(chance)) got += An.addHay(S, data, 1);
+    }
+    return got;
+  }
+  function sellAnimal(id, aid) {
+    const an = S.animals.find(x => x.id === aid);
+    if (!an) return no('No animal here');
+    if (data.animals[an.kind]?.feeds === false) return no("Bees aren't sold");
+    const coins = An.sellValue(data, an);
+    S.animals.splice(S.animals.indexOf(an), 1);
+    S.purse += coins;
+    addLog(S, { day: env.abs(), minute: S.clock.minute, kind: 'animals', key: 'sold_animal', data: { kind: an.kind, name: an.name, coins }, player: id });
+    return { ok: true, events: [ev('sold', 'animal:' + aid, { data: { coins, player: id, animal: aid } })], coins };
+  }
+  function renameAnimal(id, aid, name) { const an = S.animals.find(x => x.id === aid); if (!an) return no('No animal here'); an.name = String(name || '').slice(0, 24) || null; return { ok: true, events: [] }; }
+  function raiseYoung(id, bid, on) { const b = S.buildings.find(x => x.id === bid); if (!b) return no('No building here'); b.raise = !!on; return { ok: true, events: [] }; }
+  const animalsView = () => S.animals.map(an => ({ id: an.id, kind: an.kind, name: an.name, adult: an.adult, home: an.home, mood: An.mood(an.content), ready: an.ready.map(x => x.item), today: { ...an.today }, out: !!S.buildings.find(b => b.id === an.home)?.out }));
+  const buildingsView = () => S.buildings.map(b => ({ id: b.id, kind: b.kind, plot: b.plot, built: b.built, out: !!b.out, raise: !!b.raise, hopper: b.hopper || 0, water: b.water === env.abs(), animals: An.animalsIn(S, b.id).length, spaces: data.buildings[b.kind]?.spaces || 0 }));
+
   function useThing(id, thing, verb, item) {
     const [kind, key] = String(thing).split(':');
+    if (kind === 'animal') return animalCare(id, key, verb);
+    if (kind === 'building') return buildingUse(id, key, verb, item);
+    if (thing === 'silo') return loadSilo(id);
     if (kind === 'forage') return forage(id, key);
     if (kind === 'water' || verb === 'cast') return startCast(id);
     if (kind === 'tree') return verb === 'clear' ? clearTreeStump(id, key) : chopTree(id, key);
@@ -332,7 +398,22 @@ export function createActivities(env) {
   }
 
   // ------------------------------------------------------------------ the night
+  function animalsNight() {
+    const flowers = {};
+    const f = env.farm;
+    for (let k = 0; k < f.crop.length; k++) if (f.crop[k]) { const c = f.cropIds[f.crop[k] - 1]; flowers[c] = (flowers[c] || 0) + 1; }
+    const r = An.animalNight(S, data, { day: env.abs(), weather: env.kindNow(), season: S.clock.season, rng: env.rng('animals'), perks: farmPerks(), warm: new Set(S.stove?.warm ? S.buildings.filter(b => data.buildings[b.kind]?.stove).map(b => b.id) : []), flowers });
+    for (const b of r.built) {
+      if (data.buildings[b.kind]?.comes?.includes('ranch_kit')) for (const p of Object.values(S.players)) p.tools.ranch_kit ||= 'basic';
+      addLog(S, { day: env.abs(), minute: 1500, kind: 'animals', key: 'built', data: { kind: b.kind }, player: b.player });
+    }
+    for (const x of r.arrived) { env.milestone?.('first_animal'); addLog(S, { day: env.abs(), minute: 1500, kind: 'animals', key: 'arrived', data: { kind: x.kind }, player: x.player }); }
+    for (const x of r.born) addLog(S, { day: env.abs(), minute: 1500, kind: 'animals', key: 'born', data: { kind: x.kind } });
+    env.count?.('animals', S.animals.filter(x => data.animals[x.kind]?.feeds !== false).length, { set: true });
+    return r;
+  }
   const night = {
+    animals: animalsNight,
     trees() { const r = forestNight(S.forest, { data, day: env.abs(), perks: farmPerks() }); syncFelled(); return r; },
     woodpile() {
       const kindling = S.stove.lit && Object.values(S.players).some(p => count(p.bag, 'kindling_bundle') > 0 && S.stove.kindling);
@@ -353,7 +434,7 @@ export function createActivities(env) {
   function view(id) {
     const p = P(id);
     const at = p ? [p.pos[0], p.pos[2]] : null;
-    return { fishing: p ? fishingView(id) : null, forage: p ? visible(forageToday(), at, glint(id)).map(s => ({ id: s.id, at: s.at, item: s.item, area: s.area })) : [], forest: forestView(S.forest, at, 80), woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()), stove: { lit: !!S.stove.lit, warm: !!S.stove.warm } };
+    return { animals: animalsView(), buildings: buildingsView(), ranch: { hay: S.ranch.hay, cap: An.siloCap(S, data) }, fishing: p ? fishingView(id) : null, forage: p ? visible(forageToday(), at, glint(id)).map(s => ({ id: s.id, at: s.at, item: s.item, area: s.area })) : [], forest: forestView(S.forest, at, 80), woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()), stove: { lit: !!S.stove.lit, warm: !!S.stove.warm } };
   }
 
   syncFelled();
@@ -361,9 +442,11 @@ export function createActivities(env) {
   S.toolOrders ||= [];
   function ordered(id, item, e, n = 1) {
     if (e.tool) { const o = { player: id, tool: e.tool, tier: e.tier, day: env.abs(), item }; S.toolOrders.push(o); return [o]; }
-    return env.orderedMore ? env.orderedMore(id, item, e, n) : [];
+    if (e.building) return [An.orderBuilding(S, data, e.building, { player: id, day: env.abs() })];
+    if (e.animal) { const out = []; for (let k = 0; k < n; k++) { const o = An.orderAnimal(S, data, e.animal, { player: id, day: env.abs() }); if (o) out.push(o); } return out; }
+    return [];
   }
-  function unorder(list) { for (const o of list) { const i = S.toolOrders.indexOf(o); if (i >= 0) S.toolOrders.splice(i, 1); env.unorderMore?.(o); } }
+  function unorder(list) { for (const o of list) { const i = S.toolOrders.indexOf(o); if (i >= 0) S.toolOrders.splice(i, 1); An.unorder(S, o); } }
   /** the night: upgraded tools are handed over (the loaner goes back) */
   function deliverTools() {
     const done = [];
@@ -371,7 +454,11 @@ export function createActivities(env) {
     S.toolOrders = [];
     return done;
   }
-  const lockedWhy = (id, row, it) => env.lockedMore?.(id, row, it) || null;
+  const lockedWhy = (id, row, it) => {
+    if (it.effect?.building) return An.lockedBuilding(S, data, it.effect.building, S.buildOrders || []);
+    if (it.effect?.animal) return An.lockedAnimal(S, data, it.effect.animal, { pending: S.animalOrders || [], absDay: env.abs() });
+    return null;
+  };
 
-  return { cookOp, eatOp, watchCooking, sellMul, toolMul, qualityBonus, walkBonus, afterTill, returnLost, forageToday, ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
+  return { scytheGrass, sellAnimal, renameAnimal, raiseYoung, cookOp, eatOp, watchCooking, sellMul, toolMul, qualityBonus, walkBonus, afterTill, returnLost, forageToday, ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
 }

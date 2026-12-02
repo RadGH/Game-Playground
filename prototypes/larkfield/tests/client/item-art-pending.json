@@ -54,6 +54,24 @@
     "goat_milk_large",
     "wool",
     "soft_wool",
-    "feather"
+    "feather",
+    "animal_chicken",
+    "animal_duck",
+    "animal_rabbit",
+    "animal_cow",
+    "animal_goat",
+    "animal_sheep",
+    "animal_pig",
+    "animal_horse",
+    "build_coop",
+    "build_big_coop",
+    "build_deluxe_coop",
+    "build_barn",
+    "build_big_barn",
+    "build_deluxe_barn",
+    "build_stable",
+    "build_silo",
+    "build_bee_hive",
+    "build_water_trough"
   ]
 }

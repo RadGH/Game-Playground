@@ -69,38 +69,6 @@
    "reader": "js/sim/trailer.js",
    "round": 3
   },
-  "animals.birthChance": {
-   "reader": "js/sim/animals.js",
-   "round": 2
-  },
-  "animals.pet": {
-   "reader": "js/sim/animals.js",
-   "round": 2
-  },
-  "animals.brush": {
-   "reader": "js/sim/animals.js",
-   "round": 2
-  },
-  "animals.outside": {
-   "reader": "js/sim/animals.js",
-   "round": 2
-  },
-  "animals.unfed": {
-   "reader": "js/sim/animals.js",
-   "round": 2
-  },
-  "animals.noWater": {
-   "reader": "js/sim/animals.js",
-   "round": 2
-  },
-  "animals.drift": {
-   "reader": "js/sim/animals.js",
-   "round": 2
-  },
-  "animals.hayPrice": {
-   "reader": "js/sim/animals.js",
-   "round": 2
-  },
   "pets.dogsPerPlayer": {
    "reader": "js/sim/pets.js",
    "round": 4

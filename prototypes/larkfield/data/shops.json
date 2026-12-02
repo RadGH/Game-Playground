@@ -454,8 +454,79 @@
         "sat"
       ]
     },
-    "stock": [],
-    "stockNote": "animals, ranch kit, troughs and pets — round 2 / 4",
+    "stock": [
+      {
+        "item": "animal_chicken",
+        "unlock": {
+          "farmLevel": 5,
+          "date": {
+            "season": "summer",
+            "day": 1
+          }
+        }
+      },
+      {
+        "item": "animal_duck",
+        "unlock": {
+          "farmLevel": 5,
+          "date": {
+            "season": "summer",
+            "day": 1
+          }
+        }
+      },
+      {
+        "item": "animal_rabbit",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "animal_cow",
+        "unlock": {
+          "farmLevel": 6,
+          "date": {
+            "season": "summer",
+            "day": 15
+          }
+        }
+      },
+      {
+        "item": "animal_goat",
+        "unlock": {
+          "farmLevel": 6,
+          "date": {
+            "season": "summer",
+            "day": 15
+          }
+        }
+      },
+      {
+        "item": "animal_sheep",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "animal_pig",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "animal_horse",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "hay"
+      },
+      {
+        "item": "chicken_feed"
+      }
+    ],
+    "stockNote": "Animals (they arrive the next morning in a building with room), hay and chicken feed; pets at the rescue corner (round 4). Buys animals back (sell_animal: half the price + 10 a point of contentment above 50).",
     "buys": {
       "tags": [
         "animal"
@@ -623,8 +694,77 @@
         "sat"
       ]
     },
-    "stock": [],
-    "stockNote": "coop, barn, stable, silo, hives, lean-to, house upgrades — round 2",
+    "stock": [
+      {
+        "item": "build_coop",
+        "unlock": {
+          "farmLevel": 5,
+          "date": {
+            "season": "summer",
+            "day": 1
+          }
+        }
+      },
+      {
+        "item": "build_big_coop",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "build_deluxe_coop",
+        "unlock": {
+          "farmLevel": 10
+        }
+      },
+      {
+        "item": "build_barn",
+        "unlock": {
+          "farmLevel": 6,
+          "date": {
+            "season": "summer",
+            "day": 15
+          }
+        }
+      },
+      {
+        "item": "build_big_barn",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "build_deluxe_barn",
+        "unlock": {
+          "farmLevel": 10
+        }
+      },
+      {
+        "item": "build_stable",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "build_silo",
+        "unlock": {
+          "farmLevel": 5
+        }
+      },
+      {
+        "item": "build_bee_hive",
+        "unlock": {
+          "farmLevel": 5
+        }
+      },
+      {
+        "item": "build_water_trough",
+        "unlock": {
+          "farmLevel": 6
+        }
+      }
+    ],
+    "stockNote": "Farm buildings, built overnight on their plot (upgrades are built over the old one; the animals stay). House upgrades, lean-to and fences: round 3 / 4.",
     "buys": null,
     "deals": null,
     "orders": false

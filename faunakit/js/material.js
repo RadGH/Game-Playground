@@ -140,6 +140,10 @@ export function faunaMaterial(opts = {}) {
   depth.onBeforeCompile = s => patch(s, true);
   depth.customProgramCacheKey = () => 'faunaD' + (instanced ? 'I' : 'U');
   mat.userData.depth = depth;
+  // FK_INST is in the materials' own defines from the start: patch() used to add it to MeshStandardMaterial's defines
+  // object DURING the first compile, which changed the program's cache key, so every animal material was compiled twice
+  // (the second time on screen, mid-game — Oathwild lag reports #197/#206/#207)
+  if (instanced) { mat.defines = { ...(mat.defines || {}), FK_INST: '' }; depth.defines = { ...(depth.defines || {}), FK_INST: '' }; }
   return mat;
 }
 

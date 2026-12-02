@@ -6,6 +6,7 @@ import { createRenderer } from '../js/client/render/index.js';
 import { testArea } from '../js/client/render/test-area.js';
 import { weatherKinds } from '../../../biomekit/js/kit.js';
 import { talkLayout } from '../js/client/ui/talk.js';
+import { createInput } from '../js/client/input/index.js';
 
 const q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -52,24 +53,37 @@ $('day').oninput = e => { S.day = +e.target.value; };
 $('zoom').value = q.get('zoom') || 'normal'; $('zoom').onchange = e => R.setZoom(e.target.value);
 $('clock').onchange = e => { S.clock = e.target.checked; };
 
-// ---- a stand-in walker (L5's input replaces this in the app): WASD / arrows, W = up the screen (north)
-const keys = new Set();
-addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'KeyZ') R.zoomStep(-1); if (e.code === 'KeyX') R.zoomStep(1); });
-addEventListener('keyup', e => keys.delete(e.code));
-let marker = null;
+// ---- input (L5): the real input door — keys, mouse, touch stick + tap-to-walk, pad; a dev context button and stick
+// drawing stand in for helper C's HUD (in the app, ui.on('hud') → I.press('act', down) and ui.input({ stick }) draw them)
+const bindings = await get('bindings.json');
+const I = createInput({ bindings, canvas: $('view'), stickZone: () => ({ x: 0, y: innerHeight * 0.35, w: innerWidth / 2, h: innerHeight * 0.65 }) });
+const btn = document.createElement('button'); btn.id = 'actbtn'; btn.textContent = 'Use'; document.body.append(btn);
+btn.addEventListener('pointerdown', e => { e.preventDefault(); I.press('act', true); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, () => I.press('act', false));
+const knob = document.createElement('div'); knob.id = 'stick'; document.body.append(knob);
+let marker = null, goTo = null, lastInput = null;
 let last = performance.now(), walkT = 0, frames = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  let mx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
-  let mz = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
+  const f = I.poll(dt); lastInput = f;
+  for (const id of f.actions) { if (id === 'zoom_in') R.zoomStep(-1); if (id === 'zoom_out') R.zoomStep(1); }
+  if (f.tap) { const g = R.groundAt(f.tap.x, f.tap.y); if (g) goTo = g; }
+  let [mx, mz] = f.move;
+  if (mx || mz) goTo = null;
+  else if (goTo) { const dx = goTo[0] - S.pos[0], dz = goTo[2] - S.pos[2], d = Math.hypot(dx, dz); if (d < 0.4) goTo = null; else { mx = dx / d; mz = dz / d; } }
   if (S.walk) { walkT += dt; mx = Math.cos(walkT * 0.25); mz = Math.sin(walkT * 0.25); }
-  const l = Math.hypot(mx, mz) || 1, sp = keys.has('ShiftLeft') ? 2.2 : 5;
-  S.vel = [mx / l * sp * (mx || mz ? 1 : 0), 0, mz / l * sp * (mx || mz ? 1 : 0)];
+  const sp = f.walk ? 2.2 : 5;
+  S.vel = [mx * sp, 0, mz * sp];
   S.pos[0] += S.vel[0] * dt; S.pos[2] += S.vel[2] * dt; S.pos[1] = src.heightAt(S.pos[0], S.pos[2]);
   if (S.clock) { S.hour += dt / 8; if (S.hour > 26) S.hour = 5; $('hour').value = S.hour; }
-  // the marker on the tile in front (south of the walker by default)
-  const fi = Math.floor(S.pos[0] - src.farm.x0), fj = Math.floor(S.pos[2] - 1 - src.farm.z0);
-  marker = fi >= 0 && fj >= 0 && fi < src.farm.w && fj < src.farm.h ? { centre: [src.farm.x0 + fi + 0.5, src.farm.z0 + fj + 0.5], ok: true, row: [] } : null;
+  knob.style.display = f.stick.active ? 'block' : 'none';
+  if (f.stick.active) knob.style.transform = `translate(${f.stick.x - 28}px, ${f.stick.y - 28}px)`;
+  // the marker: the tile in front of the farmer (the way they face); held = a run of dots along the row
+  const fx = Math.round(Math.sin(S.yaw || 0)), fz = Math.round(Math.cos(S.yaw || 0));
+  const fi = Math.floor(S.pos[0] + fx * 0.9 - src.farm.x0), fj = Math.floor(S.pos[2] + fz * 0.9 - src.farm.z0);
+  const row = f.act.row ? [1, 2, 3, 4].map(k => [src.farm.x0 + fi + 0.5 + fx * k, src.farm.z0 + fj + 0.5 + fz * k]) : [];
+  marker = fi >= 0 && fj >= 0 && fi < src.farm.w && fj < src.farm.h ? { centre: [src.farm.x0 + fi + 0.5, src.farm.z0 + fj + 0.5], ok: true, row } : null;
+  if (f.act.pressed && marker) R.fx.soil(marker.centre[0], S.pos[1], marker.centre[1]);
   const minute = Math.round(S.hour * 60) % 1440;
   const spd = Math.hypot(S.vel[0], S.vel[2]);
   if (spd > 0.1) S.yaw = Math.atan2(S.vel[0], S.vel[2]);
@@ -110,6 +124,7 @@ window.lfDev = {
     if (o.x != null) { S.pos = [o.x, src.heightAt(o.x, o.z), o.z]; R.cam.jump(S.pos); }
   },
   stats: () => R.stats(),
+  input: () => lastInput, get pos() { return S.pos.slice(); },
   /** Let the ground catch up with the weather (wet soil, settled snow) as if `s` seconds had passed. */
   settle(s = 900) { for (let k = 0; k < 30; k++) R.weather.wx.state.update(s / 30); },
 };

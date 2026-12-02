@@ -9,3 +9,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14121a; col
 #panel input[type=range] { width: 100%; }
 #panel pre { font-size: 12px; white-space: pre-wrap; margin: 8px 0 0; }
 #toggle { position: fixed; bottom: 12px; right: 12px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: #5d8a4a; color: #fff; font-weight: 700; }
+#actbtn { position: fixed; right: 16px; bottom: 76px; width: 72px; height: 72px; border-radius: 50%; border: 3px solid #2f2618; background: #f3ead6; color: #2f2618; font-weight: 800; touch-action: none; }
+#stick { position: fixed; left: 0; top: 0; width: 56px; height: 56px; border-radius: 50%; background: rgba(243, 234, 214, 0.5); border: 2px solid #2f2618; display: none; pointer-events: none; }

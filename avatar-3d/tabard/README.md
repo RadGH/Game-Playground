@@ -6,6 +6,10 @@
 > old looks load, missing gear shows a plain stand-in. **Kettle helm hair fixed in hair.js** (was 19 style × body
 > pairs through the back brim; now none for any head item): tails, buns and curtains start below a brim that rests on
 > the nape, or stay tucked inside when there is no room (the woman's kettle helm hides long hair and tails).
+> **Shorter neck on the woman** (2026-12-02, owner: "shrink the Tabard Woman's neck slightly, it is too tall"): the
+> head sits 3.5 cm lower (`shapes.json female.fit.shift Head [0, 0, -0.035]`; the neck squeezes, head, shoulders and
+> body unchanged; about a third less visible neck). `tb_face.py` now applies a head shift to the eyes too. Before /
+> after: `shots/neck/before-after.png` (`tests/qa-neck-shots.mjs`: 3/4 + side of 7 looks with hats, hood, coif).
 > Round 5 (2026-12-01, rebuilt on the Windows PC from the owner's cloud session): robe back follows the knee
 > harder (running poke-through down), pale background streaks keyed out of the bakes, the woman's shoulders 1.6 cm
 > wider each side, trouser seams cleaned off the Wanderer's Robe — see "Round 5" below. Earlier: round 3 (2026-11-23) gear variety: 16 new painted props from a variant table (winged / horned greathelms,

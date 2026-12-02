@@ -2,14 +2,14 @@
  "_doc": "Written by tools/qa.sh. tests/data.test.js checks every entry passed and the hashes match the model files.",
  "models": {
   "models\\anims.glb": "7521f401205f",
-  "models\\female.glb": "af8b1492526d",
-  "models\\female\\cloth.webp": "0a787ee69fd0",
-  "models\\female\\face.webp": "186266cac585",
-  "models\\female\\leather.webp": "27498dc5ac6d",
-  "models\\female\\mail.webp": "bf7cfb69d559",
-  "models\\female\\plate.webp": "f6e2fd5d086c",
-  "models\\female\\sage.webp": "7063e0df6dba",
-  "models\\female\\skin.webp": "6d08fa7965ab",
+  "models\\female.glb": "43ed1a19b072",
+  "models\\female\\cloth.webp": "641b84dff6c3",
+  "models\\female\\face.webp": "15d1afb65833",
+  "models\\female\\leather.webp": "3ba6982a779d",
+  "models\\female\\mail.webp": "428884caf2e6",
+  "models\\female\\plate.webp": "bbd47d8f9e70",
+  "models\\female\\sage.webp": "00312102a8d3",
+  "models\\female\\skin.webp": "42d8850dcd89",
   "models\\male.glb": "eab734e333ba",
   "models\\male\\cloth.webp": "a19a0a98fbc5",
   "models\\male\\face.webp": "29afda4a8abd",
@@ -124,12 +124,12 @@
   },
   "female": {
    "height": {
-    "value": 1.804,
+    "value": 1.769,
     "target": null,
     "ok": true
    },
    "heads_tall": {
-    "value": 7.177,
+    "value": 7.038,
     "target": [
      6.6,
      7.6
@@ -161,7 +161,7 @@
     "ok": true
    },
    "fingertip_height": {
-    "value": 0.409,
+    "value": 0.417,
     "target": [
      0.34,
      0.42
@@ -179,162 +179,6 @@
   }
  },
  "poke": [
-  {
-   "body": "male",
-   "set": "cloth",
-   "piece": "geo_robe",
-   "clip": "idle",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "cloth",
-   "piece": "geo_robe",
-   "clip": "walk",
-   "worst": 0.0337,
-   "worst_i": 6,
-   "worstT": 0.375,
-   "mean": 0.0121,
-   "limit": 0.07,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "cloth",
-   "piece": "geo_robe",
-   "clip": "run",
-   "worst": 0.1378,
-   "worst_i": 3,
-   "worstT": 0.1875,
-   "mean": 0.0789,
-   "limit": 0.18,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "cloth",
-   "piece": "geo_robe",
-   "clip": "attack",
-   "worst": 0.166,
-   "worst_i": 6,
-   "worstT": 0.375,
-   "mean": 0.056,
-   "limit": 0.19,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "cloth",
-   "piece": "geo_robe",
-   "clip": "cast",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "cloth",
-   "piece": "geo_robe",
-   "clip": "talk",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "cloth",
-   "piece": "geo_robe",
-   "clip": "hit",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "leather",
-   "piece": "geo_bootcuff_l",
-   "clip": "idle",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "leather",
-   "piece": "geo_bootcuff_l",
-   "clip": "walk",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "leather",
-   "piece": "geo_bootcuff_l",
-   "clip": "run",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "plate",
-   "piece": "geo_glovecuff_r",
-   "clip": "idle",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "plate",
-   "piece": "geo_glovecuff_r",
-   "clip": "walk",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
-  {
-   "body": "male",
-   "set": "plate",
-   "piece": "geo_glovecuff_r",
-   "clip": "attack",
-   "worst": 0,
-   "worst_i": 0,
-   "worstT": 0,
-   "mean": 0,
-   "limit": 0.01,
-   "ok": true
-  },
   {
    "body": "female",
    "set": "cloth",
@@ -496,6 +340,6 @@
   "male": true,
   "female": true
  },
- "hairHats": false,
+ "hairHats": true,
  "hairPhysics": true
 }

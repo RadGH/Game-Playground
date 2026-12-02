@@ -42,7 +42,13 @@ def reshape(p):
     q = H0 + (Vector(p) - H0) * grow
     k = SH.get("fit", {}).get("scale", {}).get("Head")
     if k: q = H0 + (q - H0) * k
-    return q
+    return q + HEAD_SHIFT
+
+
+# tb_fit shift (round 6, 2026-12-02): a shift on the Head bone or any bone above it moves the whole head
+_up, _b = set(), arm0.data.bones['Head']
+while _b is not None: _up.add(_b.name); _b = _b.parent
+HEAD_SHIFT = sum((Vector(v) for k, v in SH.get('fit', {}).get('shift', {}).items() if k in _up), Vector())
 
 
 def pts_of(prefix):

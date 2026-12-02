@@ -216,7 +216,8 @@ Write each finding into the round's checklist, fix, rebuild, re-run. Send the ow
 - `tb_geo.py`: `ROBE_CALF_START(_BACK)`, `ROBE_SLIT`, `ROBE_SLIT_SPAN`; `TB_GEO_KNOBS='{"ROBE_SLIT":0.5}'` overrides
   any knob for one run (try it with `SKIP_BAKE=1 tools/rebuild-body.sh`, then `tests/qa-poke.mjs`).
 - `shapes.json <body>.fit.shift`: `{bone: [x, y, z] m}` moves that bone and everything below it (x = the character's
-  left); the parent stretches. `tb_fit.py` saves the unshifted shape as `build/<body>_fitpaint.blend`, which
+  left); the parent stretches (or squeezes: the woman's `Head [0, 0, -0.035]`, 2026-12-02, shortens her neck;
+  `tb_face.py` adds a shift on Head or any bone above it to the eyes it measures). `tb_fit.py` saves the unshifted shape as `build/<body>_fitpaint.blend`, which
   `tb_sheet.py` and `tb_bake.py` use (`tb_lib.paint_blend`); export and sockets use the shifted one.
 - `tools/align.py` BGKEY (default 14, `TB_BGKEY=` env, `--no-bgkey`): painting pixels within that summed RGB distance
   of the background inside the clay outline (+2 px rim) get alpha 0, so the bake takes another view there.

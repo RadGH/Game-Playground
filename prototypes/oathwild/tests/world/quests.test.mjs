@@ -20,8 +20,9 @@ test('the book checks out: every giver, hand-in, step NPC, place, object and cam
   assert.equal(qs.filter(q => q.kind === 'main').length, 8);
   for (const r of ['brightwater_vale', 'thornmere_wilds']) {
     const n = qs.filter(q => q.kind === 'side' && q.region === r).length;
-    // the Vale got three early road quests (owner report #186: questing must out-level the arena)
-    assert.ok(n >= 6 && n <= 10, `${r} has ${n} side quests`);
+    // the Vale got three early road quests (owner report #186: questing must out-level the arena) and the Blacksmith's
+    // weapon quest at the end of Act 3 (#216)
+    assert.ok(n >= 6 && n <= 11, `${r} has ${n} side quests`);
   }
   // every quest has a hand-in person, the main thread has a boss in each region and a hook onward
   for (const q of qs) assert.ok(book.npcs[q.turnIn], `${q.id} hand-in`);
@@ -97,7 +98,7 @@ test('talk steps, collect, use and reach; a story choice sets a world flag and s
   // the shared choice's gold, as the book pays it (quest rewards x data/regions.json questRewards)
   const M = book.quests.the_millers_sacks.rewards;
   assert.equal(r.gold, (M.byChoice?.share?.gold ?? M.gold));
-  assert.equal(r.items.length, 1);
+  assert.equal(r.items.length, 2, 'the shared charm + the picked leggings (#216)');
   assert.match(QS.talkTo(book, ws, 'widow_perrin', ctx(ws, a)).lines[0], /little ones/);
 });
 

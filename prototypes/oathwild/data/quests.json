@@ -1,5 +1,5 @@
 {
-  "_doc": "Oathwild's quests (world builder 2026-11-23). js/world/quests.js is the one reader. Progress belongs to the shared world; each player collects the reward once from `turnIn` (also a player who joins later). `level` = the level the quest is made for; it can be taken from `minLevel` (default level - 2). Step kinds: talk (npc, say, options = a story choice: `flag` sets a world flag, `personalFlag` one for the chooser), kill (targets: monster id and/or camp, count, label; kills by anyone in the world count once the quest is started), collect (objects = quest containers in data/placements.json `objects`; taking the quest item from each counts), use (objects to use), reach (place in data/map.json), escort (npc follows the nearest hero to place `to`). `worldFlags` on a step or in rewards are set for everyone. `helpers` = people near the next stretch of the map (owner #211: 'There should be an NPC near the zone which can give you the same quest without having to go back to town every time') who can offer the quest and take its hand-in, as the giver and turnIn do. Rewards: xp, gold, items / pick (Emberveil base keys, made at the quest level), flags (personal, e.g. the pact or a class contract), byChoice (parts swapped by the choice the group made). XP sizing (Guessed): side quests 30 + 22 x level, main quests 45 + 30 x level, so quests give about half of the XP from level 1 to 10 and kills the rest (tests/world/bot.test.mjs measures it).",
+  "_doc": "Oathwild's quests (world builder 2026-11-23). js/world/quests.js is the one reader. Progress belongs to the shared world; each player collects the reward once from `turnIn` (also a player who joins later). `level` = the level the quest is made for; it can be taken from `minLevel` (default level - 2). Step kinds: talk (npc, say, options = a story choice: `flag` sets a world flag, `personalFlag` one for the chooser), kill (targets: monster id and/or camp, count, label; kills by anyone in the world count once the quest is started), collect (objects = quest containers in data/placements.json `objects`; taking the quest item from each counts), use (objects to use), reach (place in data/map.json), escort (npc follows the nearest hero to place `to`). `worldFlags` on a step or in rewards are set for everyone. `helpers` = people near the next stretch of the map (owner #211: 'There should be an NPC near the zone which can give you the same quest without having to go back to town every time') who can offer the quest and take its hand-in, as the giver and turnIn do. Rewards: xp, gold, items / pick (Emberveil base keys, made at the quest level; a pick row may carry `name`, `for` (the builds it suits), `stats` ([stat, value] pairs that replace the rolled affixes, so the reward is pre-designed), `ilvl` and `rarity` — owner #216: a full set of gear from side quests by the end of Act 3, WoW-style choose-your-reward), flags (personal, e.g. the pact or a class contract), byChoice (parts swapped by the choice the group made). XP sizing (Guessed): side quests 30 + 22 x level, main quests 45 + 30 x level, so quests give about half of the XP from level 1 to 10 and kills the rest (tests/world/bot.test.mjs measures it).",
   "quests": {
     "silent_bell": {
       "title": "The Silent Bell", "kind": "main", "region": "brightwater_vale", "level": 1, "minLevel": 1,
@@ -120,7 +120,12 @@
         { "id": "wolves", "kind": "kill", "targets": [{ "monster": "vale_wolf", "count": 6, "label": "Vale Wolves", "near": "hartwood" }], "text": "Hunt Vale Wolves at the edge of the Hartwood." }
       ],
       "done": ["Six! My lambs thank you, and so do I. Here, it is not much, but it is honest."],
-      "rewards": { "xp": 15, "gold": 6, "items": [{ "base": "light_boots", "label": "sturdy boots", "rarity": "normal" }], "worldFlags": ["fold_safe"] }
+      "rewards": { "xp": 15, "gold": 6, "worldFlags": ["fold_safe"], "pick": [
+        { "base": "heavy_boots", "label": "plate boots", "name": "Foldguard Sabatons", "for": "Warriors, Paladins and Clerics", "stats": [["str", 3], ["con", 2]], "ilvl": 4 },
+        { "base": "medium_boots", "label": "mail boots", "name": "Shepherd's Mail Boots", "for": "Rangers, Shamans and Spellblades", "stats": [["dex", 3], ["con", 2]] },
+        { "base": "light_boots", "label": "leather boots", "name": "Wolf-Hide Boots", "for": "Rogues, Druids, Bards and Warlocks", "stats": [["dex", 3], ["wis", 2]] },
+        { "base": "necklace", "label": "a charm for casters", "name": "Shepherd's Wool Charm", "for": "Mages and every caster (nobody makes cloth boots, so a charm instead)", "stats": [["int", 3], ["mp", 8]] }
+      ] }
     },
     "pip_in_the_hartwood": {
       "title": "A Boy in the Hartwood", "kind": "side", "region": "brightwater_vale", "level": 1, "minLevel": 1,
@@ -132,7 +137,12 @@
         { "id": "find", "kind": "escort", "npc": "pip_rowe", "to": "larkford", "radius": 40, "ask": "There is pie at home, lad.", "say": ["Pie? ...All right. But you go first. In case of wolves."], "text": "Find the farmer's boy at the Hartwood's edge and walk him home to Larkford." }
       ],
       "done": ["There you are! Oh, you muddy little - thank you. Thank you so much."],
-      "rewards": { "xp": 15, "gold": 5, "worldFlags": ["pip_home"] }
+      "rewards": { "xp": 15, "gold": 5, "worldFlags": ["pip_home"], "pick": [
+        { "base": "heavy_helm", "label": "a plate helm", "name": "Hartwood Warden's Helm", "for": "Warriors, Paladins and Clerics", "stats": [["str", 3], ["con", 2]], "ilvl": 4 },
+        { "base": "medium_helm", "label": "a mail helm", "name": "Hartwood Coif", "for": "Rangers, Shamans and Spellblades", "stats": [["dex", 3], ["con", 2]] },
+        { "base": "light_helm", "label": "a leather helm", "name": "Woodsman's Hood", "for": "Rogues, Druids, Bards and Warlocks", "stats": [["dex", 3], ["wis", 2]] },
+        { "base": "cloth_helm", "label": "a cloth helm", "name": "Hedge-Witch's Cowl", "for": "Mages and every caster", "stats": [["int", 3], ["wis", 2]] }
+      ] }
     },
     "the_millers_sacks": {
       "title": "The Miller's Sacks", "kind": "side", "region": "brightwater_vale", "level": 2,
@@ -150,7 +160,12 @@
           ] }
       ],
       "done": ["Two sacks? One got 'eaten by scarecrows'? ...Never mind. Two is better than none."],
-      "rewards": { "xp": 20, "gold": 12, "byChoice": { "share": { "gold": 6, "items": [{ "base": "silver_amulet", "label": "The weaver's knitted charm", "rarity": "magic" }] }, "return": { "gold": 18 } } }
+      "rewards": { "xp": 20, "gold": 12, "byChoice": { "share": { "gold": 6, "items": [{ "base": "silver_amulet", "label": "The weaver's knitted charm", "rarity": "magic" }] }, "return": { "gold": 18 } }, "pick": [
+        { "base": "heavy_legs", "label": "plate leggings", "name": "Millstone Greaves", "for": "Warriors, Paladins and Clerics", "stats": [["str", 4], ["con", 3]], "ilvl": 4 },
+        { "base": "medium_legs", "label": "mail leggings", "name": "Miller's Mail Leggings", "for": "Rangers, Shamans and Spellblades", "stats": [["dex", 4], ["con", 3]] },
+        { "base": "light_legs", "label": "leather leggings", "name": "Flour-Dusted Breeches", "for": "Rogues, Druids, Bards and Warlocks", "stats": [["dex", 4], ["wis", 3]] },
+        { "base": "cloth_legs", "label": "cloth leggings", "name": "Weaver's Trousers", "for": "Mages and every caster", "stats": [["int", 4], ["wis", 3]] }
+      ] }
     },
     "the_runaway_mare": {
       "title": "The Runaway Mare", "kind": "side", "region": "brightwater_vale", "level": 2,
@@ -174,7 +189,15 @@
         { "id": "boars", "kind": "kill", "targets": [{ "monster": "bristleback", "count": 4, "label": "Bristlebacks", "near": "ada_fold" }], "text": "Drive off the Bristlebacks along the fold road." }
       ],
       "done": ["Not a snout in the barley this morning. Here, for your trouble."],
-      "rewards": { "xp": 20, "gold": 8 }
+      "rewards": { "xp": 20, "gold": 8, "pick": [
+        { "base": "sword", "label": "a sword", "name": "Watchman's Sword", "for": "Warriors and Paladins", "stats": [["str", 3]] },
+        { "base": "hammer", "label": "a hammer", "name": "Fold Hammer", "for": "Clerics and Paladins", "stats": [["str", 2], ["wis", 2]] },
+        { "base": "dagger", "label": "a dagger", "name": "Skinning Knife", "for": "Rogues and Bards", "stats": [["dex", 3]] },
+        { "base": "shortbow", "label": "a shortbow", "name": "Hunting Bow", "for": "Rangers", "stats": [["dex", 3]] },
+        { "base": "staff", "label": "a staff", "name": "Shepherd's Crook-Staff", "for": "Mages and Druids", "stats": [["int", 3]] },
+        { "base": "wand", "label": "a wand", "name": "Willow Wand", "for": "Warlocks and Necromancers", "stats": [["int", 3]] },
+        { "base": "scepter", "label": "a sceptre", "name": "Chapel Sceptre", "for": "Paladins, Clerics and Shamans", "stats": [["wis", 3]] }
+      ] }
     },
     "the_walking_scarecrows": {
       "title": "The Walking Scarecrows", "kind": "side", "region": "brightwater_vale", "level": 2,
@@ -186,7 +209,12 @@
         { "id": "straw", "kind": "kill", "targets": [{ "monster": "field_scarecrow", "count": 2, "label": "Field Scarecrows", "near": "tansy_field" }], "text": "Knock down the walking scarecrows in the Miller's Field." }
       ],
       "done": ["Just straw again. I will burn them tonight, to be sure."],
-      "rewards": { "xp": 30, "gold": 12 }
+      "rewards": { "xp": 30, "gold": 12, "pick": [
+        { "base": "heavy_gauntlets", "label": "plate gloves", "name": "Straw-Bane Gauntlets", "for": "Warriors, Paladins and Clerics", "stats": [["str", 4], ["con", 3]], "ilvl": 4 },
+        { "base": "medium_gauntlets", "label": "mail gloves", "name": "Harvest Mail Gloves", "for": "Rangers, Shamans and Spellblades", "stats": [["dex", 4], ["con", 3]] },
+        { "base": "light_gauntlets", "label": "leather gloves", "name": "Reaper's Gloves", "for": "Rogues, Druids, Bards and Warlocks", "stats": [["dex", 4], ["wis", 3]] },
+        { "base": "ring", "label": "a ring for casters", "name": "Scarecrow-Burner's Ring", "for": "Mages and every caster (nobody makes cloth gloves, so a charm instead)", "stats": [["int", 4], ["mp", 12]] }
+      ] }
     },
     "trouble_on_the_ford_road": {
       "title": "Trouble on the Ford Road", "kind": "side", "region": "brightwater_vale", "level": 2,
@@ -198,7 +226,12 @@
         { "id": "thugs", "kind": "kill", "targets": [{ "monster": "road_thug", "count": 2, "label": "Road Thugs", "near": "riverbank" }, { "monster": "cutpurse", "count": 2, "label": "Cutpurses", "near": "riverbank" }], "text": "Break up the thugs on the ford road." }
       ],
       "done": ["The carts are rolling again. That is the kind of toll I like: none."],
-      "rewards": { "xp": 35, "gold": 15 }
+      "rewards": { "xp": 35, "gold": 15, "pick": [
+        { "base": "heavy_chest", "label": "a plate chest piece", "name": "Watch Breastplate", "for": "Warriors, Paladins and Clerics", "stats": [["str", 5], ["con", 3]], "ilvl": 4 },
+        { "base": "medium_chest", "label": "a mail chest piece", "name": "Watch Hauberk", "for": "Rangers, Shamans and Spellblades", "stats": [["dex", 5], ["con", 3]] },
+        { "base": "light_chest", "label": "a leather chest piece", "name": "Road Warden's Jerkin", "for": "Rogues, Druids, Bards and Warlocks", "stats": [["dex", 5], ["wis", 3]] },
+        { "base": "cloth_chest", "label": "a cloth robe", "name": "Lantern-Keeper's Robe", "for": "Mages and every caster", "stats": [["int", 5], ["wis", 3]] }
+      ] }
     },
     "wanted_rook_varrow": {
       "title": "Wanted: Rook Varrow", "kind": "side", "region": "brightwater_vale", "level": 2,
@@ -210,7 +243,12 @@
         { "id": "rook", "kind": "kill", "targets": [{ "camp": "rook_hideout", "monster": "rook_varrow", "count": 1, "label": "Rook Varrow" }], "text": "Stop Rook Varrow at his hideout." }
       ],
       "done": ["That is one name off the board. The bounty is yours, fair and square."],
-      "rewards": { "xp": 30, "gold": 25 }
+      "rewards": { "xp": 30, "gold": 25, "pick": [
+        { "base": "shield", "label": "a shield", "name": "Rook's Iron Shield", "for": "Warriors, Paladins and Clerics", "stats": [["con", 3], ["str", 2]] },
+        { "base": "buckler", "label": "a buckler", "name": "Cutpurse-Catcher Buckler", "for": "Rogues, Duelists and Spellblades", "stats": [["dex", 3], ["con", 2]] },
+        { "base": "quiver", "label": "a quiver", "name": "Bounty Hunter's Quiver", "for": "Rangers, with a bow", "stats": [["dex", 4]] },
+        { "base": "warded_focus", "label": "a spell focus", "name": "Wardwatch Focus", "for": "Mages, Warlocks and every caster", "stats": [["int", 3], ["mp", 10]] }
+      ] }
     },
     "lights_on_the_water": {
       "title": "Lights on the Water", "kind": "side", "region": "brightwater_vale", "level": 2,
@@ -229,6 +267,29 @@
       ],
       "done": ["The innkeeper? Ha! So that is the little light. Thank you for settling my nerves."],
       "rewards": { "xp": 30, "gold": 14, "byChoice": { "report": { "gold": 28 }, "keep": { "gold": 8, "items": [{ "base": "gold_signet", "label": "The innkeeper's spare signet ring", "rarity": "magic" }] } } }
+    },
+
+    "the_smiths_stolen_steel": {
+      "title": "The Smith's Stolen Steel", "kind": "side", "region": "brightwater_vale", "level": 3,
+      "giver": "smith_ulla", "turnIn": "smith_ulla", "requires": { "quests": ["tracks_by_the_river"] },
+      "summary": "The bandits at the ford took a cart of the Blacksmith's best blades on its way to Thornwatch.",
+      "offer": ["A whole cart of my best steel, made for the rangers at Thornwatch. The ford bandits took it the day it left.", "Get it back from them and you can take your pick of it. I would rather you carried one than a bandit."],
+      "acceptReply": "The camp is by the ford, south down the Ford Road. Mind the crossbows.",
+      "steps": [
+        { "id": "cart", "kind": "kill", "targets": [{ "camp": "bandit_camp", "monster": "road_thug", "count": 2, "label": "Road Thugs" }, { "camp": "bandit_camp", "monster": "bandit_crossbow", "count": 1, "label": "Bandit Crossbowman" }], "text": "Take the Blacksmith's steel back from the bandits at the ford." }
+      ],
+      "done": ["That is my mark on every one of them. Not a scratch, either.", "Go on, pick one. It was made to be used, not hung on a bandit's belt."],
+      "rewards": { "xp": 45, "gold": 18, "pick": [
+        { "base": "longsword", "label": "a longsword", "name": "Ford-Forged Longsword", "for": "Warriors and Paladins", "stats": [["str", 5], ["con", 3]], "rarity": "rare", "ilvl": 5 },
+        { "base": "warhammer", "label": "a warhammer", "name": "Ford-Forged Warhammer", "for": "Clerics and Paladins", "stats": [["str", 4], ["wis", 4]], "rarity": "rare", "ilvl": 5 },
+        { "base": "battleaxe", "label": "a battleaxe", "name": "Ford-Forged Battleaxe", "for": "Warriors", "stats": [["str", 5], ["con", 3]], "rarity": "rare", "ilvl": 5 },
+        { "base": "dagger", "label": "a dagger", "name": "Ford-Forged Dagger", "for": "Rogues and Bards", "stats": [["dex", 5], ["con", 3]], "rarity": "rare", "ilvl": 5 },
+        { "base": "spear", "label": "a spear", "name": "Ford-Forged Spear", "for": "Warriors, Rangers and Witch Hunters", "stats": [["str", 4], ["dex", 4]], "rarity": "rare", "ilvl": 5 },
+        { "base": "bow", "label": "a bow", "name": "Ford-Forged Bow", "for": "Rangers", "stats": [["dex", 5], ["con", 3]], "rarity": "rare", "ilvl": 5 },
+        { "base": "staff", "label": "a staff", "name": "Ford-Forged Staff", "for": "Mages and Druids", "stats": [["int", 5], ["wis", 3]], "rarity": "rare", "ilvl": 5 },
+        { "base": "wand", "label": "a wand", "name": "Ford-Forged Wand", "for": "Warlocks and Necromancers", "stats": [["int", 5], ["mp", 12]], "rarity": "rare", "ilvl": 5 },
+        { "base": "scepter", "label": "a sceptre", "name": "Ford-Forged Sceptre", "for": "Paladins, Clerics and Shamans", "stats": [["wis", 5], ["str", 3]], "rarity": "rare", "ilvl": 5 }
+      ] }
     },
     "goblin_trouble": {
       "title": "Goblin Trouble", "kind": "side", "region": "brightwater_vale", "level": 3,

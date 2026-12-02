@@ -29,7 +29,9 @@
 
 import { startQuest, setQuestStep, completeQuest, claimQuestReward, setFlag, hasFlag, flagsFor, note } from '../rules/world-state.js';
 import { addXp } from '../rules/levels.js';
-import { makeNamed } from '../rules/casters.js';
+import { makeNamed, finishCaster } from '../rules/casters.js';
+import { makeAffix } from '../rules/item-affixes.js';
+import { empower } from '../rules/gear-power.js';
 
 // How a sentence names a person: main-story people by name ("Captain Edda Brandt"), everyone else by
 // their job ("the Blacksmith"; `start` = at the start of a sentence, "The Blacksmith"). Name tags and window
@@ -541,11 +543,32 @@ export function claimReward(book, rules, ws, id, char, { pick = 0, rng = null } 
   for (const sp of specs) {
     // `named`: a named magic weapon from data/casters.json (its element and attack style are fixed)
     const it = sp.named ? makeNamed(rules, sp.named, { rng: dice, ilvl: sp.ilvl || q.level, level: q.level })
+      : sp.stats ? designed(rules, sp, q, dice)
       : rules.rpg.loot.generate(sp.base, sp.rarity || 'magic', sp.quality || 'high', { rng: dice, ilvl: sp.ilvl || q.level, level: q.level });
     if (it) { char.bag = char.bag || []; char.bag.push(it); out.items.push(it); }
   }
   for (const f of R.flags || []) { setFlag(ws, f, { player: char.id }); out.flags.push(f); }
   return out;
+}
+
+/**
+ * A pre-designed reward (#216): the base at the quest's item level, its rolled affixes swapped for the row's `stats`
+ * ([stat, value] — the same fixed affixes a unique carries), under the row's `name`, so a "plate helm for Warriors"
+ * is that every time. Gear power and a caster's attack are worked out again afterwards, as for a unique.
+ */
+export function designed(rules, sp, q, rng) {
+  const ilvl = sp.ilvl || q.level;
+  const it = rules.rpg.loot.generate(sp.base, sp.rarity || 'magic', sp.quality || 'high', { rng, ilvl, level: q.level, raw: true });
+  if (!it) return null;
+  const fixed = ([stat, v]) => (rules.data.affixes.rows.some(r => r.stat === stat) ? makeAffix(rules, stat, v) : { id: `q:${stat}`, name: stat, stat, value: v, fixed: true });
+  const merged = new Map();
+  for (const [stat, v] of sp.stats) merged.set(stat, (merged.get(stat) || 0) + v);
+  it.affixes = [...(it.affixes || []).filter(a => a.baseIntrinsic || a.stat === 'castElement'), ...[...merged].map(fixed)];
+  if (sp.name) it.name = sp.name;
+  it.questReward = q.id;
+  delete it.power;
+  empower(rules, it);
+  return finishCaster(rules, it);
 }
 
 function seeded(str) {

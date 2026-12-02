@@ -10,8 +10,12 @@ import tb_lib as L, tb_pose as P
 
 body = sys.argv[sys.argv.index("--") + 1]
 BUILD = os.path.join(L.TABARD, "build")
-bpy.ops.wm.open_mainfile(filepath=L.final_blend(body))
+bpy.ops.wm.open_mainfile(filepath=L.paint_blend(body))
 mesh = bpy.data.objects["Body"]; arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+# the bare body only: swap-in pieces (robe, cuffs) and the face layer are not painted over, and in the mask they
+# would claim background as body (the robe between the legs) — the bake then painted grey there (2026-12-02)
+for o in bpy.data.objects:
+    if o.type == "MESH" and o is not mesh: o.hide_render = True
 P.a_pose(arm, 62)
 me = mesh.data; me.materials.clear(); me.materials.append(P.flat_material("clay", (0.78, 0.76, 0.74, 1), 0.85))
 L.studio(bg=(0.62, 0.62, 0.62), sun=2.4)

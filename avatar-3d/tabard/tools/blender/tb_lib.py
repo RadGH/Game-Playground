@@ -7,7 +7,10 @@ ASSETS = os.path.join(TABARD, "assets")
 QUAT = os.path.join(ASSETS, "quaternius")
 UAL = os.path.normpath(os.path.join(TABARD, "..", "chibi4", "assets", "ual", "UAL1_Standard.glb"))
 sys.path.insert(0, os.path.normpath(os.path.join(TABARD, "..", "chibi4", "tools", "blender")))
-from c4lib import shot  # noqa: E402  (camera + render helper)
+try:
+    from c4lib import shot  # noqa: E402  (camera + render helper)
+except ImportError:  # chibi4 is left out of the published copy of the repo
+    from tb_shot import shot  # noqa: E402
 
 
 def reset():
@@ -40,3 +43,10 @@ def final_blend(body):
     """The finished body for every step after the swap-in pieces: build/<body>_fit.blend (tb_fit.py), else _uv.blend."""
     f = os.path.join(TABARD, "build", f"{body}_fit.blend")
     return f if os.path.exists(f) else os.path.join(TABARD, "build", f"{body}_uv.blend")
+
+
+def paint_blend(body):
+    """The shape the paintings line up with: build/<body>_fitpaint.blend when tb_fit.py shifted bones after painting
+    (shapes.json <body>.fit.shift), else the finished body. The clay sheet and the bakes use this one."""
+    f = os.path.join(TABARD, "build", f"{body}_fitpaint.blend")
+    return f if os.path.exists(f) else final_blend(body)

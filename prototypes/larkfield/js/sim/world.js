@@ -102,7 +102,17 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   const farmingLevel = id => P(id)?.skills?.farming?.level ?? 1;
   const verbCtx = (id, extra = {}) => ({ data, player: P(id), season: S.clock.season, minute: S.clock.minute, day: abs(), weatherKind: kindNow(), farmingLevel: farmingLevel(id), held: heldItem(id), ...extra });
   const heldItem = id => { const p = P(id); const s = p?.bag[p.hotbar]; return s?.item || null; };
-  const spawnPos = () => { const L = farm.layout; const t = tileCentre(farm, L.tilled[0] + 1, L.tilled[1] + L.tilled[3] + 2); if (!G) return [t[0], 0, t[2]]; const [x, z] = G.standAt(t[0], t[2]); return [x, G.groundY(x, z), z]; };
+  // a new day starts on the farmhouse porch (PLAN §7 L8): 2.6 m out of the front door, facing the yard — the house, barn,
+  // bin and trees in view. Fallbacks: in front of the layout's house rect (door side south), else by the tilled square.
+  const porch = () => {
+    const d = data.world?.places?.farmhouse?.spots?.door;
+    if (d?.at) { const f = d.facing || 0; return { x: d.at[0] + Math.sin(f) * 2.6, z: d.at[2] + Math.cos(f) * 2.6, yaw: f }; }
+    const L = farm.layout;
+    if (L?.house) { const t = tileCentre(farm, L.house[0] + Math.floor(L.house[2] / 2), L.house[1] + L.house[3] + 2); return { x: t[0], z: t[2], yaw: 0 }; }
+    const t = tileCentre(farm, L.tilled[0] + 1, L.tilled[1] + L.tilled[3] + 2); return { x: t[0], z: t[2], yaw: Math.PI };
+  };
+  const spawnYaw = () => porch().yaw;
+  const spawnPos = () => { const p = porch(); if (!G) return [p.x, 0, p.z]; const [x, z] = G.standAt(p.x, p.z); return [x, G.groundY(x, z), z]; };
   const facingOf = yaw => { const s = Math.sin(yaw), c = Math.cos(yaw); return Math.abs(s) > Math.abs(c) ? [Math.sign(s), 0] : [0, Math.sign(c) || 1]; };
   const markTiles = tiles => { for (const [i, j] of tiles) if (inFarm(farm, i, j)) rt.dirty.add(j * farm.w + i); };
   const shopCtx = id => ({ save: S, data, prices: S.prices, player: P(id), playerId: id, clock: S.clock, absDay: abs() });
@@ -112,7 +122,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       const bag = newBag(data);
       add(bag, data, 'radish_seed', 0, 15);                                 // the welcome sack (§1)
       S.players[id] = {
-        name, look, pos: spawnPos(), yaw: Math.PI, energy: tune(data, 'energy.max', 100), max: tune(data, 'energy.max', 100), tired: false, buff: null,
+        name, look, pos: spawnPos(), yaw: spawnYaw(), energy: tune(data, 'energy.max', 100), max: tune(data, 'energy.max', 100), tired: false, buff: null,
         bag, hotbar: 0, tools: startTools(), can: { water: canHolds(data, 'basic'), holds: canHolds(data, 'basic') }, skills: {}, perks: {}, recipes: [], friends: {}, place: 'lark_hollow',
       };
       if (!S.intros.seen.length) pickToday(S, data, { absDay: abs(), farmLevel: S.farmLevel.level });
@@ -279,7 +289,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       if (r.asleep) continue;
       const mag = Math.hypot(inp.mx, inp.mz);
       if (mag > 0.05) {
-        const speed = tune(data, 'move.jog', 5) * walkMul(p, data) * Math.min(1, mag);
+        // full-stick speed: stepBody scales it by the stick ONCE (half stick = half speed)
+        const speed = tune(data, 'move.jog', 5) * walkMul(p, data);
         // the same step the client predicts with (js/sim/body.js over js/world/walk.js; free walking without a baked valley)
         const m = G ? G.step(p.pos, inp.mx, inp.mz, speed, dt) : stepBody(null, p.pos, inp.mx, inp.mz, speed, dt);
         p.pos = m.pos;
@@ -705,7 +716,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
             events.push({ type: 'ev', kind: 'passed_out', key: 'passed_out', toast: true, text: 'You passed out. A neighbour walked you home.', data: { player: id } });
           } else p.energy = sleepRefill(p, r.bedMinute ?? DAY_START + 900, data);
           p.buff = null; p.max = maxEnergy(p, data); p.tired = p.energy <= 0;
-          p.pos = spawnPos(); p.yaw = Math.PI; p.can.water = p.can.holds;
+          p.pos = spawnPos(); p.yaw = spawnYaw(); p.can.water = p.can.holds;
           r.asleep = false; r.bedMinute = null; r.row = null;
           S.today[id] = { shipped: [], xp: {}, people: {}, notes: [], before: S.purse, harvested: 0 };
         }

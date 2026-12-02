@@ -9,16 +9,24 @@ import { createSnapper, applyDelta, diff } from '../../js/net/snap.js';
 import { validate } from '../../js/net/protocol.js';
 import { data } from '../sim/helpers.mjs';
 
-// a session: hello, walk a bit, plant and water the square with the context button, open the TV, sleep
+// a session: hello, walk from the porch to the field, plant and water the square with the context button, open the TV, sleep
+// the hosts' clock (ms): the rate limiter lets 30 inputs a second through, so the walk moves the clock 50 ms an input
+let T = 0;
+const nowMs = () => T;
 function session(link) {
   const out = [];
   link.on(m => out.push(m));
+  T = 0;
   link.boot({ seed: 9, name: 'Robin' });
   let t = 0; const clock = () => (t += 40);
   link.send({ type: 'hello', token: 'solo', name: 'Robin' });
   let seq = 0;
-  for (let k = 0; k < 12; k++) { link.send({ type: 'in', seq: ++seq, mx: 0, mz: -1, act: false, held: false }); link.tick?.(0.05); }
-  for (let k = 0; k < 30; k++) { link.send({ type: 'in', seq: ++seq, mx: 0, mz: 0, act: true, held: true }); link.tick?.(0.05); }
+  // from the porch (the start spot) west to the field gate's line, south through the gate to just below the tilled square
+  // (5 m/s × 0.05 s = 0.25 m an input), then up to it, as the old start by the square did
+  const walk = (mx, mz, n) => { for (let k = 0; k < n; k++) { T += 50; link.send({ type: 'in', seq: ++seq, mx, mz, act: false, held: false }); link.tick?.(0.05); } };
+  walk(-1, 0, 18); walk(0, 1, 236);
+  walk(0, -1, 12);
+  for (let k = 0; k < 30; k++) { T += 50; link.send({ type: 'in', seq: ++seq, mx: 0, mz: 0, act: true, held: true }); link.tick?.(0.05); }
   link.send({ type: 'ui', op: 'open', id: 'tv' }); link.send({ type: 'ui', op: 'close' });
   for (let k = 0; k < 600; k++) link.tick?.(1);                    // on to 18:00
   link.send({ type: 'ui', op: 'sleep' });
@@ -26,11 +34,11 @@ function session(link) {
   clock();
   return out;
 }
-const local = () => createLink({ mode: 'local', data });
+const local = () => createLink({ mode: 'local', data, now: nowMs });
 function fakeWorkerLink() {
   // a Worker stand-in: postMessage → the same host, messages back through onmessage (structured clone like the real one)
   const fake = { onmessage: null, host: null, postMessage(m) {
-    if (m.type === '__boot') { fake.host = createSimHost({ data, seed: m.seed, name: m.name, post: x => fake.onmessage?.({ data: structuredClone(x) }) }); fake.onmessage?.({ data: { type: '__ready' } }); return; }
+    if (m.type === '__boot') { fake.host = createSimHost({ data, seed: m.seed, name: m.name, now: nowMs, post: x => fake.onmessage?.({ data: structuredClone(x) }) }); fake.onmessage?.({ data: { type: '__ready' } }); return; }
     if (m.type === '__save_now') { fake.onmessage?.({ data: { type: '__save', kind: 'resume', save: fake.host.save() } }); return; }
     if (m.type === '__stop') return;
     fake.host.receive(structuredClone(m));

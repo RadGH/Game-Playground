@@ -162,3 +162,28 @@ test('talking: a greeting the first time, small talk the second, +8 friendship o
     assert.equal(w.save.players.p1.friends.ezra.pts, Math.round(8 * 0.8));   // stubborn: × 0.8 until level 3
   } else assert.match(t1.why, /asleep|far/);
 });
+
+test('the stick scales speed once: half stick walks half as far as full stick (sim; the client predicts the same step)', () => {
+  const far = mag => {
+    const w = createFarmWorld({ seed: 4, data, now: 1000 });
+    w.join('p1', { name: 'Robin' });
+    const c = tileCentre(w.farm, w.farm.layout.field[0] + 20, w.farm.layout.field[1] + 6);       // open ground in the home field
+    w.moveTo('p1', [c[0], 0, c[2]]);
+    const a = w.snapshot('p1').me.pos;
+    for (let k = 0; k < 10; k++) w.step(0.05, [{ player: 'p1', seq: k + 1, mx: mag, mz: 0, act: false, held: false }]);
+    const b = w.snapshot('p1').me.pos;
+    return Math.hypot(b[0] - a[0], b[2] - a[2]);
+  };
+  const full = far(1), half = far(0.5);
+  assert.ok(full > 1, `full stick moved ${full.toFixed(2)} m`);
+  assert.ok(Math.abs(half / full - 0.5) < 0.03, `half stick ${half.toFixed(3)} m vs full ${full.toFixed(3)} m`);
+});
+
+test('a new farm starts on the farmhouse porch, facing the yard', () => {
+  const w = createFarmWorld({ seed: 4, data, now: 1000 });
+  w.join('p1', { name: 'Robin' });
+  const me = w.snapshot('p1').me, door = data.world.places.farmhouse.spots.door.at;
+  assert.ok(Math.hypot(me.pos[0] - door[0], me.pos[2] - door[2]) < 4, `by the door: ${me.pos.map(v => v.toFixed(1))}`);
+  assert.ok(me.pos[2] > door[2], 'outside, in front of the door');
+  assert.ok(Math.abs(me.yaw) < 0.01, `facing the yard (yaw ${me.yaw})`);
+});

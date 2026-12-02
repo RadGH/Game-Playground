@@ -384,7 +384,7 @@ export async function startApp() {
     // the sim's own step: move.jog × energy.tiredWalk (js/sim/energy.js walkMul) × the stick, through js/sim/body.js on
     // the same walk (js/sim/world.js step does exactly this), so a wall stops the guess where it stops the sim
     const speed = T('move.jog', 5) * walkMul(me || { energy: 1 }, data);
-    const move = (p, ix, iz, d) => { const l = Math.hypot(ix, iz); if (l <= 0.05) return p; const sp = speed * Math.min(1, l); return G.ground ? G.ground.step(p, ix, iz, sp, d).pos : stepBody(null, p, ix, iz, sp, d).pos; };
+    const move = (p, ix, iz, d) => (Math.hypot(ix, iz) <= 0.05 ? p : G.ground ? G.ground.step(p, ix, iz, speed, d).pos : stepBody(null, p, ix, iz, speed, d).pos);   // stepBody applies the stick once
     const mag = Math.hypot(mx, mz);
     const was = G.pred, np = move(G.pred, mx, mz, dt);
     const step = [np[0] - was[0], np[2] - was[2]];

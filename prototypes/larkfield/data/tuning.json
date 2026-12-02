@@ -1596,5 +1596,15 @@
     "label": "Co-op: guests may spend without asking",
     "group": "Co-op",
     "unit": "coins"
+  },
+  "cam.portraitZoom": {
+    "value": 0.72,
+    "min": 0.5,
+    "max": 1,
+    "step": 0.02,
+    "label": "Zoom: closer in portrait",
+    "group": "Camera",
+    "unit": "×",
+    "note": "Owner look 2026-12-02: on phone portrait the farmer was ~13 cells tall on a big field; portrait views multiply every zoom height by this."
   }
 }

@@ -40,7 +40,9 @@ export function createCamera({ tune = {} } = {}) {
       layout = lay;
       zoom.step(dt);
       const t = follow.step(dt, p, v, { lookAhead: drivingNow ? (T('cam.lookAheadDrive') ?? 9) : (T('cam.lookAhead') ?? 2.5), speedRef: drivingNow ? 20 : 4.5 });
-      const cell = cellMetres(zoom.value, lay, pitch);
+      // phone portrait: the short side is the width, so the same metres leave the farmer small on a tall screen — come closer
+      const tall = lay && lay.lowH > lay.lowW * 1.15;
+      const cell = cellMetres(zoom.value * (tall ? (T('cam.portraitZoom') ?? 0.72) : 1), lay, pitch);
       snap = snapSlide(t, b, cell);
       // one cell wider each side than the screen: the screen pass slides inside that margin
       if (cell !== lastCell || camera.userData.lw !== lay.lowW || camera.userData.lh !== lay.lowH) {

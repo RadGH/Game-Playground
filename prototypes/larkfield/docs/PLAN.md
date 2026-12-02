@@ -2220,7 +2220,7 @@ context button names ("Watch TV", "Cook", "Sleep", "Change clothes").
 **Camera:** orthographic, **fixed** (never turns), looking north, 50° down (T: `cam.pitch`, 45–60). Zoom steps by the
 short side of the screen in ground metres: Near 14 m (close work, interiors, festivals) · **Normal 18 m** · Far 26 m ·
 Drive 30–34 m (automatic in a vehicle, eased with speed). Zoom changes ease over 0.35 s; no free zoom. Look-ahead: 2.5 m
-on foot, up to 9 m in a vehicle, eased (`1 − exp(−k·dt)`, k = 4). Every device sees the same ground on its short side.
+on foot, up to 9 m in a vehicle, eased (`1 − exp(−k·dt)`, k = 4). Every device sees the same ground on its short side, except phone portrait, which multiplies every zoom by `cam.portraitZoom` (0.72; lead 2026-12-02: the farmer was too small on a tall screen).
 
 **Pixel size:** ~12 cells per metre at Normal on every device: `cellsShort = 216` cells across the short side (Settings:
 Chunky 180 / Normal 216 / Fine 270); `pix = max(2, round(shortSideDevicePx / cellsShort))` in device pixels so every

@@ -33,7 +33,7 @@ econ.stallPerHour econ.hallMul econ.contractMul econ.depotMul econ.orderMulMin e
 skills.perkChangeCost farm.pointsPerCoins farm.levelPoints farm.levelEarliestDay intro.perDay projects.buildDays
 projects.maxOpen friend.levelPoints friend.firstTalk friend.giftLoved friend.giftLiked friend.giftNeutral friend.giftDisliked
 friend.birthdayMul friend.giftsPerWeek friend.decayAfterDays friend.decayPerDay people.maxBodiesNear people.farCopyDistance
-cam.pitch cam.zoomNear cam.zoomNormal cam.zoomFar cam.zoomDrive cam.lookAhead cam.lookAheadDrive cam.ease pixel.cellsShort
+cam.pitch cam.zoomNear cam.zoomNormal cam.zoomFar cam.zoomDrive cam.portraitZoom cam.lookAhead cam.lookAheadDrive cam.ease pixel.cellsShort
 pixel.portraitCellFactor pixel.dither talk.charsPerSecond notify.toastSeconds notify.queueMax notify.dedupeSeconds
 notify.staleSeconds coop.pauseWhenAllInMenus coop.seatKeepMinutes coop.emptyCloseMinutes coop.guestSpendLimit`.split(/\s+/).filter(Boolean);
 

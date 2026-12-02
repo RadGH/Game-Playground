@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-12-01-weather",
+   "date": "2026-12-01",
+   "title": "Weather",
+   "items": [
+    "A Weather card: clear, cloudy, rain, storm, fog, snow, heatwave, drought and windy — laid over any style. Change it smoothly or at once.",
+    "Rain leans with the wind, the ground and trees darken and shine, puddles fill; storms gust and flash with lightning; snow settles on the ground, rocks and tree tops and buries the grass; a drought yellows the grass and leaves and blows dust about; fog closes in; a heatwave turns the light gold and hazy.",
+    "Pixel art gets real pixel rain too.",
+    "The week ahead for each place and season: what the forecast said, how sure it was, and what really came. Tap a day to see its weather and what it did on a farm."
+   ]
+  },
+  {
    "id": "2026-11-30-ranger",
    "date": "2026-11-30",
    "title": "Walk a ranger through the place",

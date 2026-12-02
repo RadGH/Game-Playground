@@ -7,7 +7,7 @@
 // spray, mist, wet ground, puddles with reflections, drips under trees, wet bark and leaves) and reads only these numbers
 // plus the ONE wind (js/wind.js). Both the Tree Kit page and Oathwild (render/weather.js) use it — one copy, like the wind.
 //
-//   weatherNumbers(kind, { rain })   'clear' | 'cloudy' | 'rain' | 'storm' | 'fog' | 'snow' → { rain, snow, gloom, mist,
+//   weatherNumbers(kind, { rain })   'clear' | 'cloudy' | 'rain' | 'storm' | 'fog' | 'snow' | 'windy' | 'heatwave' | 'drought' → { rain, snow, gloom, mist,
 //                                    haze, cloud, lightning } (each 0..1); `rain` (0..1) overrides how hard it rains
 //   easeWetness(wet, rain, dt)       one step of the wetness: soaks in over ~half a minute of rain, dries over ~3 minutes
 //   puddleMask(x, z, wet, flat, low) 0..1 how much puddle covers a world spot (PUDDLE_GLSL is the same sum for shaders)
@@ -28,6 +28,10 @@ export const WEATHER_KINDS = Object.freeze({
   rain: { rain: 0.6, snow: 0, gloom: 0.5, mist: 0.35, cloud: 0.95, lightning: 0 },
   storm: { rain: 1, snow: 0, gloom: 0.85, mist: 0.7, cloud: 1, lightning: 1 },
   snow: { rain: 0, snow: 0.8, gloom: 0.3, mist: 0.3, cloud: 0.9, lightning: 0 },
+  // 2026-12-01 (Biome Kit weather, biomekit/js/weather.js): the farming kinds
+  windy: { rain: 0, snow: 0, gloom: 0.1, mist: 0, cloud: 0.45, lightning: 0, dust: 0.35 },
+  heatwave: { rain: 0, snow: 0, gloom: 0, mist: 0, cloud: 0, lightning: 0, dust: 0.15 },
+  drought: { rain: 0, snow: 0, gloom: 0, mist: 0, cloud: 0.05, lightning: 0, dust: 0.6 },
 });
 
 /**

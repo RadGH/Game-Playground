@@ -2,7 +2,9 @@
 
 **Status:** rendering trial, 2026-11-30 — eight styles (plus the kits' plain look) over any Biome Kit biome or a small
 region, switchable live, same camera. Round 2 (same day): a Tabard ranger to walk round in **Third person** and **First
-person**, and the biome's animals from the Fauna Kit (Creatures On / Off). No game uses it yet.
+person**, and the biome's animals from the Fauna Kit (Creatures On / Off). **Round 3 (2026-12-01): Weather** — nine kinds
+(clear, cloudy, rain, storm, fog, snow, heatwave, drought, windy) laid over any style, changing smoothly or at once, and a
+week's forecast for the place and season (tap a day to see its real weather and what it does to a farm). No game uses it yet.
 **Play:** http://localhost:8401/biome-styles/ (dev) · on a phone on the LAN http://192.168.1.111:8401/biome-styles/
 **Next:** the owner walks the ranger through a few styles and picks which are worth keeping; a kept style moves into a shared module a game can
 import (see "Using a style in a game").
@@ -20,7 +22,7 @@ through. The corner shows what the style costs right now: frames a second, draw 
 size of the picture it draws.
 
 Address options: `?style=cel|ink|watercolour|lowpoly|pixel|ps1|storybook|moonlit|plain&biome=<id>|region&seed=<n>
-&view=walk|overlook|close&fly=1&cam=third|first&creatures=0&bob=0&k.<knob>=<value>` (the page keeps the address in step as you click, so a look can be
+&view=walk|overlook|close&fly=1&cam=third|first&creatures=0&bob=0&k.<knob>=<value>&weather=<kind>&season=<season>` (the page keeps the address in step as you click, so a look can be
 shared as a link).
 
 ## The ranger, the hero cameras and the animals (round 2, 2026-11-30)
@@ -52,6 +54,32 @@ nothing jumps; PS1's corner wobble is the style (Wobble: Off calms it).
 phone-sized window ~250 / 0.33 M. The ranger is ~10 draws (body, face, hair, each prop); the animals one draw per flock /
 group look plus the large ones (~78 animals, 3 large, in the broadleaf wood). Every style held 60 frames a second in both
 hero cameras, desktop and phone-sized.
+
+## Weather (round 3, 2026-12-01)
+
+The **Weather** card: the nine kinds of the Biome Kit's weather (`biomekit/js/weather.js`, README "Weather"), **Change**
+Smooth (6 s) / Now, a **Season**, and the week ahead for this place and planting — each day the forecast, how sure it
+sounded and the temperature; a wrong forecast shows what really came in orange. Tap a day: its real weather rolls in and
+the line under it says what it did on a farm ("The rain watered the crops. Soil moisture 62 %, growth 100 %").
+
+How it is wired (`js/world.js`): `W.weather = createSceneWeather(scene, { wind, sun, hemi, heightAt })` — ONE
+conditions object each frame drives the Tree Kit wind (bend, gusts, snow on crowns, wet and dry leaves), the Tree Kit's
+rain / snowfall / splashes / puddles, the Biome Kit ground, rocks, props and grass (wet, snow cover, drought) and the sun,
+sky light, shadows, fog and lightning; the painted sky dome follows its `sky` numbers. The weather sits ON TOP of the
+mood (`captureBase()` after every `W.mood`), so switching style keeps the weather, and `W.litRef()` is the clear day's
+light — the banded styles (cel, pixel, low-poly) really get darker under cloud instead of stretching their bands.
+
+**Pixel Art:** the flat camera stands far off, so the rain, splashes and puddles are drawn round a stand-in camera 18 m in
+front of what it looks at, and each drop is at least one picture pixel wide and five long (`setPixelScale(k, cell)`), so
+rain reads in a 340 × 254 picture. In every low-resolution look (pixel, PS1, watercolour) the drops are widened by the
+picture's scale. The rain / snow / puddle shaders are built when a style is entered (`W.weather.warm()`), never at the
+first storm (lessons rule 29 — the test counts the programs).
+
+`node biome-styles/tests/weather-shots.mjs [--devices desktop,phone]` — ONE seed (broadleaf wood, planting 1) clear and
+storm in Plain and Pixel Art on desktop and phone, then each other kind once; fails if the trees' wetness / snow / dryness
+differs from the ground's, the storm's wind is not the storm's, the light does not dim or the fog does not close in, the
+rain is not drawn, a clear day has rain, a storm builds new shader programs, the change is not smooth, a console error, a
+page wider than the phone, or a `title=` tooltip. Pictures: `shots/weather-*.png`.
 
 ## The styles
 
@@ -166,6 +194,7 @@ then does `applyStyle(scene, style.patch(knobs))` once after building its world 
 | `js/play-cam.js` | third / first person cameras; keyboard, mouse, pointer lock, touch, pinch, gamepad; the on-screen stick |
 | `js/play-maths.js` | pure: damping, controls mapping, push-out, camera boom, separation, head bob |
 | `js/creatures.js` | the Fauna Kit animals for the built biome (Creatures On / Off) |
+| (weather) | `js/world.js` `W.weather` + the sky; `js/main.js` the Weather card, `?weather=` / `?season=`, `__bs.weather()`; `tests/weather-shots.mjs` |
 | `js/styles/*.js` | the nine styles and their shared parts |
 | `data/changelog.json` | What's new |
 | `tests/maths.test.mjs`, `tests/play.test.mjs`, `tests/shots.mjs` | node tests, screenshots |
@@ -180,6 +209,10 @@ then does `applyStyle(scene, style.patch(knobs))` once after building its world 
 - **Low-poly trees are still the kit's leaf cards** (flattened colour, flat faces), not true faceted blob canopies —
   those would need canopy shapes from the Tree Kit's plans.
 - A shared module for games (above) — waits for the owner's pick.
+- **Weather in the flat pixel view (2026-12-01):** rain falls round a spot 18 m in front of the view, so the far corners of a
+  wide flat view stay dry; the ground mist band, rain curtains and the Tree Kit's puddle sheet are hidden there (they are
+  made to be seen from eye height and read as pale pools from above) — the Biome Kit ground draws dark puddles instead. A
+  small pale spot of splashes can remain under the centre. No heat shimmer (heatwave = warm light + haze), no ash fall.
 - **Round 2 (ranger + animals):** the shared crowd / steering kit had not landed (no shared steering module in git), so
   the animals' separation and push-out are this page's own small versions (`js/play-maths.js`); swap to the kit when it
   lands. Animals don't steer AROUND trunks on purpose (they slide round them when pushed). The ranger has no jump, sword

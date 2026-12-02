@@ -139,6 +139,7 @@ function foot(app, st, el, w) {
     el.innerHTML = `<button type="button" class="ow-btn ow-ghost" data-act="close">Close</button><button type="button" class="ow-btn ow-primary" data-act="start" data-primary ${!b || busy || b.locked ? 'disabled' : ''}>${glyph(b?.locked ? 'lock' : 'sword', 18)}<span>${b?.locked ? esc(b.locked) : b ? `Start ${esc(b.name)}` : 'Start'}</span></button>`;
   }
   el.querySelector('[data-act="close"]').onclick = () => w.close();
-  el.querySelector('[data-act="start"]')?.addEventListener('click', () => { app.act('arena-start', { bracket: st.bracket }); w.close(); });
-  el.querySelector('[data-act="challenge"]')?.addEventListener('click', () => { app.act('arena-start', { champion: st.champ }); w.close(); });
+  // (report #231: arenaStartAt — a board answer still on its way is not opened again over the gates; arena-ui.js)
+  el.querySelector('[data-act="start"]')?.addEventListener('click', () => { app.arenaStartAt = performance.now(); app.act('arena-start', { bracket: st.bracket }); w.close(); });
+  el.querySelector('[data-act="challenge"]')?.addEventListener('click', () => { app.arenaStartAt = performance.now(); app.act('arena-start', { champion: st.champ }); w.close(); });
 }

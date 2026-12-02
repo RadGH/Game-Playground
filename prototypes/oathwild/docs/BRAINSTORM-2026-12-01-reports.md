@@ -1,6 +1,6 @@
 # Owner reports #187-230 (2026-11-29 .. 2026-12-01)
 
-From the live game (playground.reports on the droplet). Owner 2026-12-01: "When all is completed, incorporate new feedback from oathwild". Status column filled as each is done. Paused 2026-12-01, resumed the same evening and finished (owner: "Continue"). #231-236 came in during the round: 235 done with #201, 236 done (56b1b931), 231-234 in progress.
+From the live game (playground.reports on the droplet). Owner 2026-12-01: "When all is completed, incorporate new feedback from oathwild". Status column filled as each is done. Paused 2026-12-01, resumed the same evening and finished (owner: "Continue"). #231-236 came in during the round: 235 done with #201, 236 done (56b1b931), 231-234 done in a88d3056 (arena board closes on Start, arena monsters always hunt + always sent + far-enemy markers, phone camera drag covers the whole screen).
 
 | # | When | Kind | Report (owner, verbatim) | Where (x, z · place) | Shot | Status |
 |---|---|---|---|---|---|---|

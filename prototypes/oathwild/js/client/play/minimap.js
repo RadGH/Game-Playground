@@ -44,6 +44,14 @@ export function createMinimap(app, canvas) {
         if (u.info.k === 'monster') dot(u.x, u.z, u.info.rank === 'boss' ? 4 : 2.4, '#e2553f');
         else if (u.info.k === 'player') dot(u.x, u.z, 3.2, '#7fd0ff', '#fff');
       }
+      // reports #232/#234: an arena match's enemies past the minimap's edge sit on its rim, pointing the way
+      const av = app.arena;
+      if (av && (av.state === 'wave' || av.state === 'bout')) for (const id of av.foes || []) {
+        const u = S.units.get(id); if (!u) continue;
+        const dx = u.x - me.x, dz = u.z - me.z, d = Math.hypot(dx, dz); if (d <= R) continue;
+        ctx.beginPath(); ctx.arc(W / 2 + dx / d * (W / 2 - 7), H / 2 + dz / d * (H / 2 - 7), 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#e2553f'; ctx.fill(); ctx.strokeStyle = '#fff2d8'; ctx.lineWidth = 1.2; ctx.stroke();
+      }
       // travel points out of this region: a small arch
       for (const p of G.points || []) {
         if (Math.hypot(p.at[0] - me.x, p.at[1] - me.z) > R - 4) continue;

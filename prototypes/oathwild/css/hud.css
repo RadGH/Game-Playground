@@ -152,7 +152,14 @@ body.ow-touch .hud-prompt i { width: 40px; margin: 0; }
 .hud-touch > * { pointer-events: auto; }
 .hud-stick { position: absolute; left: calc(26px + var(--safe-l)); bottom: calc(var(--tb-lift, 96px) + var(--safe-b)); width: 132px; height: 132px; border-radius: 50%; background: rgba(26, 21, 15, .35); border: 2px solid rgba(232, 193, 112, .4); touch-action: none; }
 .hud-stick i { position: absolute; left: 41px; top: 41px; width: 50px; height: 50px; border-radius: 50%; background: rgba(232, 193, 112, .55); }
-.hud-look { position: absolute; left: 45%; right: 0; top: 30%; bottom: 0; touch-action: none; pointer-events: auto; }
+/* report #233 (owner 2026-12-01: "an untouchable area over the left thumbstick … difficult to aim"): the drag-to-look
+   area spans the whole screen (it was the right 55 % below 30 %), the stick's side and a landscape phone's top too, UNDER every other HUD piece (z-index -1 inside #hud's own
+   stacking context: still above the 3D view) — a drag beside or above the stick turns the camera / moves a ground
+   spell's marker instead of falling on nothing; the stick, buttons and slots sit on top and keep their touches */
+.hud-look { position: absolute; inset: 0; z-index: -1; touch-action: none; pointer-events: auto; }
+/* (#233) the clusters' empty gaps between their buttons pass touches to the look area; only the buttons take them */
+.hud-touch > .hud-tbtns, body.ow-touch .hud-slots { pointer-events: none; }
+.hud-tbtns > *, body.ow-touch .hud-slot:not(.empty) { pointer-events: auto; }
 /* one big round Attack under the right thumb, a round Dodge tucked against its lower left (the thumb rocks between
    them); Block and Run went 2026-11-25, Use 2026-11-26 (the on-screen prompt is the use button) */
 .hud-tbtns { position: absolute; right: calc(14px + var(--safe-r)); bottom: calc(var(--tb-lift, 96px) + var(--safe-b)); display: grid; grid-template-columns: 74px 100px; grid-template-rows: 100px; column-gap: 12px; align-items: end; }

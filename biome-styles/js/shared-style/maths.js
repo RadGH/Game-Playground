@@ -1,4 +1,5 @@
-// Biome Styles — the pure maths every style leans on (no three.js, no DOM: node-tested in tests/maths.test.mjs).
+// Biome Styles shared style module (js/shared-style/, moved from js/ 2026-12-01) — the pure maths every style leans on
+// (no three.js, no DOM: node-tested in tests/maths.test.mjs).
 // Each function here has a GLSL twin in the same file (the GLSL_* strings) written from the same formula, so what the
 // tests prove about the JavaScript is what the shaders do.
 //

@@ -1,12 +1,12 @@
 // Pixel art — the biome drawn into a small picture (screen ÷ pixel size) and blown up with hard edges, like splat-town:
-// light in four crisp bands, every colour matched to a fantasy palette by how it LOOKS (OKLab distance, js/maths.js),
+// light in four crisp bands, every colour matched to a fantasy palette by how it LOOKS (OKLab distance, maths.js),
 // optional ordered dither (a fixed 4×4 pattern on the pixel grid, so it never swims), a one-pixel dark outline round
 // shapes, and — in the flat (orthographic) view — the camera moved only by whole pixel cells, so a still scene keeps
 // exactly its pixels while you pan (splat-town's rule). Turning the view still re-draws every pixel: that is what
 // pixel art does when the camera turns.
 import * as THREE from 'three';
-import { drawScene, sceneTarget, bandPatch, BAND_UNIFORMS } from './common.js';
-import { GLSL_OKLAB, GLSL_BAYER, PALETTES, paletteLab, paletteRgb, lowRes } from '../maths.js';
+import { drawScene, sceneTarget, bandPatch, BAND_UNIFORMS } from './band.js';
+import { GLSL_OKLAB, GLSL_BAYER, PALETTES, paletteLab, paletteRgb, lowRes } from './maths.js';
 
 const FRAG = GLSL_OKLAB + GLSL_BAYER + /* glsl */`
   uniform vec2 uLow; uniform float uPix; uniform vec3 uPal[32]; uniform vec3 uPalRgb[32]; uniform float uPalN;

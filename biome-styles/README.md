@@ -6,8 +6,8 @@ person**, and the biome's animals from the Fauna Kit (Creatures On / Off). **Rou
 (clear, cloudy, rain, storm, fog, snow, heatwave, drought, windy) laid over any style, changing smoothly or at once, and a
 week's forecast for the place and season (tap a day to see its real weather and what it does to a farm). No game uses it yet.
 **Play:** http://localhost:8401/biome-styles/ (dev) · on a phone on the LAN http://192.168.1.111:8401/biome-styles/
-**Next:** the owner walks the ranger through a few styles and picks which are worth keeping; a kept style moves into a shared module a game can
-import (see "Using a style in a game").
+**Next:** the owner walks the ranger through a few styles and picks which are worth keeping. **Pixel art is kept** (owner ruling for
+Larkfield, 2026-12-01): it now lives in the shared module `js/shared-style/` that games import (see "Using a style in a game").
 **Parked:** see "Not done / parked" at the bottom.
 
 Owner, 2026-11-30: *"I see we now have a section for 'Rendering trials'. Can you generate a few other rendering styles
@@ -148,10 +148,29 @@ Things found while building it (fixed here; worth knowing for any game that adds
 
 ## Using a style in a game
 
-Copy nothing yet — ask first which style is kept. The parts that would move into a shared module: `patch.js`
-(material wrapping + ink weight), `post.js` (targets, passes, ink edges), `maths.js`, and the kept style's file. A game
-then does `applyStyle(scene, style.patch(knobs))` once after building its world and calls `style.frame(ctx)` instead of
-`renderer.render`. Hooks that would make this cleaner in the kits (suggestions, not done):
+**The pixel-art pass is a shared module (2026-12-01, Larkfield round 0 step 0.4)** — owner: *"the pixel art filter from
+the biome styles page"* for Larkfield. The files moved, unchanged apart from their import paths, into `js/shared-style/`;
+this page imports them back from there (one copy), and Larkfield imports the same files.
+
+| File | What it is |
+|---|---|
+| `js/shared-style/index.js` | the door a game imports: everything below re-exported; `pixelStyle` = the Pixel art style object |
+| `js/shared-style/maths.js` | pure maths + GLSL twins (palettes, OKLab match, Bayer dither, bands, snapping, `lowRes`) — was `js/maths.js` |
+| `js/shared-style/post.js` | `Post`: render targets, full-screen passes, shared GLSL — was `js/post.js` |
+| `js/shared-style/patch.js` | `applyStyle`: wraps the kits' materials; ink weight — was `js/patch.js` |
+| `js/shared-style/band.js` | `drawScene`, `sceneTarget`, `BAND_UNIFORMS`, `bandPatch` — moved out of `js/styles/common.js`, which re-exports them (cel uses the same objects) |
+| `js/shared-style/pixel.js` | the Pixel art style (knobs, patch, frame) — was `js/styles/pixel.js` |
+
+A game calls `applyStyle(worldRoot, pixelStyle.patch(knobs))` once after building its world (again after adding meshes)
+and `pixelStyle.frame(ctx)` instead of `renderer.render`. `ctx` is what `js/main.js` passes: `{ renderer, P: new
+Post(renderer), W: { scene, skyScene, litRef() }, cam, pcam, dpr, scale, knobs: { pix, pal, dither, outline, camera },
+cost: { calls, triangles }, useOrtho(lowH, lowW) }`. Changes a game needs (Larkfield PLAN §5.3: slide, world-tied dither,
+reserved colours, night twins) are made HERE as options that default to today's look, with a before / after screenshot
+of this page. The move itself was checked with one before / after screenshot (Pixel art, broadleaf wood, seed 7,
+Overlook, no animals, 1280 × 760): the same picture, the same draw calls (324) and triangles (994,904), no console errors.
+
+The other styles stay page-only until a game picks one. Hooks that would make this cleaner in the kits (suggestions, not
+done):
 
 - **Biome Kit / Tree Kit:** tag each material with what it is (`material.userData.kind = 'leaf' | 'bark' | 'rock' |
   'ground' | 'grass'`) so a style doesn't guess from names and alpha settings.
@@ -187,15 +206,13 @@ then does `applyStyle(scene, style.patch(knobs))` once after building its world 
 | `index.html`, `css/biome-styles.css` | the page (picture left, panel right; picture on top on a phone, one scroller) |
 | `js/main.js` | state, panel, cameras (orbit, presets, fly-through, the snapped flat camera), frame loop, cost readout |
 | `js/world.js` | builds the biome / region, sky dome, moods, light, views |
-| `js/patch.js` | wraps the kits' materials for a style; ink weight |
-| `js/post.js` | render targets, full-screen passes, shared GLSL (filmic curve, depth, noise, ink edges) |
-| `js/maths.js` | pure maths + GLSL twins |
+| `js/shared-style/*.js` | the shared pixel-art module games import: `patch.js` (material wrapping, ink weight), `post.js` (targets, passes, shared GLSL), `maths.js` (pure maths + GLSL twins), `band.js` (draw the scene, cel bands), `pixel.js` (Pixel art), `index.js` (the door) |
 | `js/hero.js` | the Tabard ranger: load, place, walk / run with colliders |
 | `js/play-cam.js` | third / first person cameras; keyboard, mouse, pointer lock, touch, pinch, gamepad; the on-screen stick |
 | `js/play-maths.js` | pure: damping, controls mapping, push-out, camera boom, separation, head bob |
 | `js/creatures.js` | the Fauna Kit animals for the built biome (Creatures On / Off) |
 | (weather) | `js/world.js` `W.weather` + the sky; `js/main.js` the Weather card, `?weather=` / `?season=`, `__bs.weather()`; `tests/weather-shots.mjs` |
-| `js/styles/*.js` | the nine styles and their shared parts |
+| `js/styles/*.js` | the other eight styles and their shared parts (`common.js` re-exports `band.js`) |
 | `data/changelog.json` | What's new |
 | `tests/maths.test.mjs`, `tests/play.test.mjs`, `tests/shots.mjs` | node tests, screenshots |
 
@@ -208,7 +225,7 @@ then does `applyStyle(scene, style.patch(knobs))` once after building its world 
 - **The flat pixel-art view from Overlook** can show a thin strip past the edge of the land at the very bottom.
 - **Low-poly trees are still the kit's leaf cards** (flattened colour, flat faces), not true faceted blob canopies —
   those would need canopy shapes from the Tree Kit's plans.
-- A shared module for games (above) — waits for the owner's pick.
+- A shared module for the other styles — waits for the owner's pick (Pixel art is shared since 2026-12-01).
 - **Weather in the flat pixel view (2026-12-01):** rain falls round a spot 18 m in front of the view, so the far corners of a
   wide flat view stay dry; the ground mist band, rain curtains and the Tree Kit's puddle sheet are hidden there (they are
   made to be seen from eye height and read as pale pools from above) — the Biome Kit ground draws dark puddles instead. A

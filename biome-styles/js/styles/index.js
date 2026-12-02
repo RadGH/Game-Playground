@@ -8,7 +8,7 @@ import cel from './cel.js';
 import ink from './ink.js';
 import watercolour from './watercolour.js';
 import lowpoly from './lowpoly.js';
-import pixel from './pixel.js';
+import pixel from '../shared-style/pixel.js';
 import ps1 from './ps1.js';
 import storybook from './storybook.js';
 import moonlit from './moonlit.js';

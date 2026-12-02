@@ -1,8 +1,8 @@
-// Biome Styles — the pure maths the shaders mirror (js/maths.js): palette match, ordered dither, cel bands, snapping.
+// Biome Styles — the pure maths the shaders mirror (js/shared-style/maths.js): palette match, ordered dither, cel bands, snapping.
 //   node --test biome-styles/tests/maths.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PALETTES, paletteList, hexToRgb, srgbToOklab, nearestColour, BAYER4, bayer4, ditherQuantise, bandLevel, snapNdc, snapAxis, lowRes, paletteLab, GLSL_BAND, GLSL_BAYER, GLSL_SNAP, GLSL_OKLAB } from '../js/maths.js';
+import { PALETTES, paletteList, hexToRgb, srgbToOklab, nearestColour, BAYER4, bayer4, ditherQuantise, bandLevel, snapNdc, snapAxis, lowRes, paletteLab, GLSL_BAND, GLSL_BAYER, GLSL_SNAP, GLSL_OKLAB } from '../js/shared-style/maths.js';
 
 test('palettes: the sizes they say, valid colours, no repeats', () => {
   assert.equal(PALETTES.vale32.colours.length, 32);

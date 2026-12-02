@@ -19,6 +19,9 @@
 //   G.town                      { resolve(place, spot), route(fromAt, toAt), places } for js/sim/schedule.js pathAt
 //   G.routeMisses               legs nav could not route (drawn straight; tests keep it at 0)
 //   G.walkRoute(from, to)       walking waypoints [[x, z]…] round walls, fences and trees, through doors (bots, browser tests)
+//   G.trees(x, z, r)            standing-tree rows near a point: [{ key, species, stage, at: [x, z], farm }] (the bake's
+//                               scatter + the farm dressing's trees) — js/sim/forest.js chops them by key
+//   G.setFelled(keys)           trees cut down (forest.felled without a regrowing sapling) stop blocking the walk
 import { createTerrain } from '../world/terrain.js';
 import { createWalk, PERSON_R } from '../world/walk.js';
 import { createNav } from '../world/nav.js';
@@ -26,6 +29,7 @@ import { createPlaces } from '../world/places.js';
 import { createStateLayer } from '../world/state-layer.js';
 import { stepBody } from './body.js';
 import { dressingColliders, colliderTest } from '../world/dressing.js';
+import { treeKey } from './forest.js';
 
 /**
  * A tile store the Worker fills as tiles arrive: put(kind, tx, tz, value) with kind 'bytes' | 'scatter' | 'nav'
@@ -98,15 +102,23 @@ function staticOf(world, tiles) {
 export function createGround({ world, tiles = world?.tiles, save = null }) {
   const map = world.map, TILE = map.baked.tile, B = map.bounds;
   const state = createStateLayer(world.state_layer || { sites: {}, locked: [] }, save || {});
-  let ver = -1, stateVer = -1, walk = null, nav = null;
+  let ver = -1, stateVer = -1, walk = null, nav = null, felled = new Set(), felledVer = 0, builtFelled = -1;
   const routes = new Map();
   const G = { state, routeMisses: 0 };
   function sync() {
     const s = staticOf(world, tiles);
-    if (ver !== tiles.version) {
-      ver = tiles.version;
+    if (ver !== tiles.version || builtFelled !== felledVer) {
+      const tilesChanged = ver !== tiles.version;
+      ver = tiles.version; builtFelled = felledVer;
       s.extra ||= dressingColliders(world.dressing, map);       // the farm dressing (data/farm-dressing.json) the renderer draws
-      walk = createWalk({ terrain: s.terrain, towns: world.towns, scatterOf: (tx, tz) => tiles.scatter(tx, tz), state, interiors: s.furnished, extra: s.extra });
+      // trees cut down stop blocking (their trunk collider is dropped by position; stumps are walked over)
+      const scatterOf = !felled.size ? (tx, tz) => tiles.scatter(tx, tz) : (tx, tz) => {
+        const sc = tiles.scatter(tx, tz); if (!sc) return sc;
+        return { ...sc, colliders: sc.colliders.filter(c => c[4] !== 't' || !felled.has(treeKey(c[0], c[1]))) };
+      };
+      const extra = !felled.size ? s.extra : { ...s.extra, circles: s.extra.circles.filter(c => !felled.has(treeKey(c[0], c[1]))) };
+      walk = createWalk({ terrain: s.terrain, towns: world.towns, scatterOf, state, interiors: s.furnished, extra });
+      if (!tilesChanged && nav) return s;
       s.graph ||= joinGraph(world.roads || { nodes: [], edges: [] }, graph => createNav({ map, graph, navTile: (tx, tz) => tiles.nav(tx, tz) }));
       s.extraTest ||= colliderTest(s.extra);
       nav = createNav({ map, graph: s.graph, navTile: (tx, tz) => tiles.nav(tx, tz), state, cross: s.extraTest.size ? s.extraTest.cross : null });
@@ -233,5 +245,25 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
 
   const resolve = (place, spot) => { sync(); return staticOf(world, tiles).places.resolve(place, spot); };
   G.town = { resolve, route, placeOfPoint, places: P };
+
+  // ------------------------------------------------------------------ trees (forestry)
+  const dressTrees = () => {
+    const o = world.dressing && map?.farm?.id === world.dressing.farm ? map.farm.origin : null;
+    return o ? (world.dressing.trees || []).map(t => ({ key: treeKey(o[0] + t.at[0], o[1] + t.at[1]), species: t.id, stage: 'mature', at: [o[0] + t.at[0], o[1] + t.at[1]], farm: true })) : [];
+  };
+  let dressed = null;
+  // the farm: map.farm.origin is its middle; the 260 × 220 m farm grid runs ±130 / ±110 m round it
+  const onFarm = (x, z) => { const f = map?.farm; if (!f?.origin) return false; return Math.abs(x - f.origin[0]) <= 130 && Math.abs(z - f.origin[1]) <= 110; };
+  G.trees = (x, z, r = 4) => {
+    const out = [];
+    for (let tx = tileOf(x - r); tx <= tileOf(x + r); tx++) for (let tz = tileOf(z - r); tz <= tileOf(z + r); tz++) {
+      const sc = inMap(tx, tz) ? tiles.scatter(tx, tz) : null;
+      for (const t of sc?.trees || []) if (Math.hypot(t[1] - x, t[2] - z) <= r) out.push({ key: treeKey(t[1], t[2]), species: t[0], stage: t[5], at: [t[1], t[2]], farm: onFarm(t[1], t[2]) });
+    }
+    dressed ||= dressTrees();
+    for (const t of dressed) if (Math.hypot(t.at[0] - x, t.at[1] - z) <= r) out.push(t);
+    return out.sort((a, b) => Math.hypot(a.at[0] - x, a.at[1] - z) - Math.hypot(b.at[0] - x, b.at[1] - z));
+  };
+  G.setFelled = keys => { const k = [...keys].sort().join(); if (k === [...felled].sort().join()) return; felled = new Set(keys); felledVer++; };
   return G;
 }

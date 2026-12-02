@@ -53,6 +53,7 @@ import { addLog } from './log.js';
 import { post, take as takeMail, overnightMail, unread } from './mail.js';
 import { pickToday } from './intro.js';
 import { encodeFarm, decodeFarm, migrate, SAVE_VERSION } from './save.js';
+import { createActivities } from './activities.js';
 
 export { tune, weekdayOf, SAVE_VERSION };
 export const DAY_START = 360;    // 06:00 in minutes
@@ -121,6 +122,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   const facingOf = yaw => { const s = Math.sin(yaw), c = Math.cos(yaw); return Math.abs(s) > Math.abs(c) ? [Math.sign(s), 0] : [0, Math.sign(c) || 1]; };
   const markTiles = tiles => { for (const [i, j] of tiles) if (inFarm(farm, i, j)) rt.dirty.add(j * farm.w + i); };
   const shopCtx = id => ({ save: S, data, prices: S.prices, player: P(id), playerId: id, clock: S.clock, absDay: abs() });
+  // round 2: forestry, fishing, foraging, cooking, animals, orders (js/sim/activities.js wires their pure modules in)
+  const A = createActivities({ S, data, P, R, today, ev, abs, G, farm, kindNow, rng: tag => createRng(hashSeed(S.seed, abs(), tag)), milestone: id => milestone(S, id, data) });
 
   function join(id, { name = 'Farmer', look = null } = {}) {
     if (!S.players[id]) {
@@ -185,7 +188,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const players = Object.entries(S.players).filter(([k, o]) => k !== forPlayer && rt.players[k]?.here && p && Math.hypot(o.pos[0] - p.pos[0], o.pos[2] - p.pos[2]) <= NEAR)
       .map(([k, o]) => ({ id: k, name: o.name, pos: o.pos.slice(), yaw: o.yaw, look: o.look, act: R(k).held ? 'work' : null }));
     const extras = p ? journalView(forPlayer) : {};
-    return { clock: clockView(), weather: weatherNow(), me, players, people, animals: [], pets: [], vehicles: [], crates: [], ...extras, ...(full ? {} : { gone: [] }) };
+    return { clock: clockView(), weather: weatherNow(), me, players, people, animals: [], pets: [], vehicles: [], crates: [], ...extras, ...(p ? A.view(forPlayer) : {}), ...(full ? {} : { gone: [] }) };
   }
 
   /** What the journal and the backpack read (helper C's screens): letters, requests, today so far, prices, known likes. */
@@ -253,6 +256,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     if (Math.hypot(c[0] - p.pos[0], c[2] - p.pos[2]) > REACH + 0.75) return refuse(id, 'Too far away');
     const ctx = verbCtx(id);
     if (verb === 'auto') { const c2 = contextAt(farm, ti, tj, ctx); verb = c2.verb; item = item || c2.item || null; if (verb === 'none') return refuse(id, c2.why || 'Nothing here'); }
+    if (verb === 'plant' && itemOf(data, item)?.kind === 'tree_seed') { const r = A.plantSeed(id, item, [c[0], c[2]]); return r.ok ? { ok: true, verb, events: [], energy: 0, items: [] } : refuse(id, r.why); }
     const fn = VERBS[verb]; if (!fn) return refuse(id, 'Nothing here');
     const probe = contextAt(farm, ti, tj, { ...ctx, held: item && VERBS[verb] && ['plant', 'fertilise', 'place'].includes(verb) ? item : ctx.held });
     const tool = { till: 'hoe', water: 'watering_can', scythe: 'scythe' }[verb] || null;
@@ -432,7 +436,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const r = R(id);
     if (msg.type === 'use') {
       if (msg.person) return talk(id, msg.person, { item: msg.item || null });
-      if (msg.thing) return useThing(id, msg.thing, msg.verb);
+      if (msg.thing) return useThing(id, msg.thing, msg.verb, msg.item || null);
       if (msg.tile) { const res = useTile(id, msg.tile, msg.verb, msg.item || null, { narrow: !!msg.narrow }); return { ok: res.ok, why: res.why, events: [] }; }
       return { ok: false, why: 'Nothing here', events: [] };
     }
@@ -503,8 +507,10 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   }
   const shopOp = m => ({ op: m.op === 'quote' ? (m.tab === 'sell' ? 'sell' : m.tab === 'buyback' ? 'buyback' : 'buy') : m.op, shop: m.shop, item: m.item, q: m.q, n: m.n, lines: m.lines, id: m.id });
 
-  function useThing(id, thing, verb) {
+  function useThing(id, thing, verb, item = null) {
     const p = P(id);
+    const a = A.useThing(id, thing, verb, item);
+    if (a) return a;
     if (thing === 'bin') { R(id).ui = 'window'; return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView(id) }] }; }
     if (thing === 'bed') return sleep(id, 'sleep');
     if (thing === 'tv' || thing === 'radio') return apply(id, { type: 'ui', op: 'open', id: thing });
@@ -675,6 +681,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
           events.push({ type: 'ev', kind: 'sold', key: 'sold:bin', data: { coins: ship.total } });
         }
       },
+      trees() { A.night.trees(nightCtx); },
+      woodpile() { A.night.woodpile(nightCtx); },
       crops() { grow = growNight(farm, { data, season: date.season, nextSeason: next.season, weatherKind: rec?.kind || 'clear', rng: forkRng(daySeed(S.seed, date.year, date.season, date.day), 'crops') }); },
       soil() { soilNight(farm, { data, season: date.season, weatherKind: rec?.kind || 'clear' }); },
       weather() { /* tomorrow becomes today: the year is cached; a project may raise the forecast bonus */ const b = forecastBonus(S.stateLayer.open, data); if (b !== S.weather.forecastBonus) S.weather.forecastBonus = b; },
@@ -727,7 +735,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
             addLog(S, { day, minute: DAY_END, kind: 'farm', key: 'passed_out', player: id });
             events.push({ type: 'ev', kind: 'passed_out', key: 'passed_out', toast: true, text: 'You passed out. A neighbour walked you home.', data: { player: id } });
           } else p.energy = sleepRefill(p, r.bedMinute ?? DAY_START + 900, data);
-          p.buff = null; p.max = maxEnergy(p, data); p.tired = p.energy <= 0;
+          p.buff = null; p.warm = null; p.max = maxEnergy(p, data); A.morning(id); p.tired = p.energy <= 0;
           p.pos = spawnPos(); p.yaw = spawnYaw(); p.can.water = p.can.holds;
           r.asleep = false; r.bedMinute = null; r.row = null;
           S.today[id] = { shipped: [], xp: {}, people: {}, notes: [], before: S.purse, harvested: 0 };

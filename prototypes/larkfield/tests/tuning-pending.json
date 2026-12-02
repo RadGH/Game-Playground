@@ -5,30 +5,6 @@
    "reader": "js/world/walk.js",
    "round": 1
   },
-  "tools.axeSwings.basic": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "tools.axeSwings.sturdy": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "tools.axeSwings.master": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "tools.maulSwings.basic": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "tools.maulSwings.sturdy": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "tools.maulSwings.master": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
   "vehicles.crateSize": {
    "reader": "js/sim/crates.js",
    "round": 3
@@ -92,34 +68,6 @@
   "trailer.jackknifeMax": {
    "reader": "js/sim/trailer.js",
    "round": 3
-  },
-  "forest.respawnDays": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "forest.seasonDays": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "forest.piecesPerLog": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "forest.autumnMul": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "forest.winterMul": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "heat.seasonedPerNight": {
-   "reader": "js/sim/forest.js",
-   "round": 2
-  },
-  "heat.greenPerNight": {
-   "reader": "js/sim/forest.js",
-   "round": 2
   },
   "animals.birthChance": {
    "reader": "js/sim/animals.js",
@@ -227,10 +175,6 @@
   },
   "cook.minutes": {
    "reader": "js/sim/cooking.js",
-   "round": 2
-  },
-  "skills.perkChangeCost": {
-   "reader": "js/sim/skills.js",
    "round": 2
   },
   "projects.buildDays": {

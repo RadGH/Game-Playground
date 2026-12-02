@@ -3114,7 +3114,8 @@
     "stack": 99,
     "gift": false,
     "eat": null,
-    "icon": "log"
+    "icon": "log",
+    "wood": "dead"
   },
   "chicken_feed": {
     "name": "Chicken feed",
@@ -3347,5 +3348,469 @@
     },
     "stack": 99,
     "icon": "plum_cake"
+  },
+  "log_oak": {
+    "name": "Oak log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "hardwood"
+    ],
+    "base": 42,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "oak"
+  },
+  "acorn": {
+    "name": "Acorn",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "acorn",
+    "grows": "oak",
+    "price": 80
+  },
+  "log_beech": {
+    "name": "Beech log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "hardwood"
+    ],
+    "base": 39,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "beech"
+  },
+  "beech_seed": {
+    "name": "Beech mast",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "beech_seed",
+    "grows": "beech",
+    "price": 80
+  },
+  "log_maple": {
+    "name": "Maple log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "hardwood"
+    ],
+    "base": 39,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "maple"
+  },
+  "maple_key": {
+    "name": "Maple key",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "maple_key",
+    "grows": "maple",
+    "price": 80
+  },
+  "log_birch": {
+    "name": "Birch log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "light"
+    ],
+    "base": 21,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "birch"
+  },
+  "birch_seed": {
+    "name": "Birch catkin",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "birch_seed",
+    "grows": "birch",
+    "price": 80
+  },
+  "log_aspen": {
+    "name": "Aspen log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "light"
+    ],
+    "base": 21,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "aspen"
+  },
+  "aspen_seed": {
+    "name": "Aspen seed",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "aspen_seed",
+    "grows": "aspen",
+    "price": 80
+  },
+  "log_willow": {
+    "name": "Willow log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "light"
+    ],
+    "base": 21,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "willow"
+  },
+  "willow_whip": {
+    "name": "Willow whip",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "willow_whip",
+    "grows": "willow",
+    "price": 80
+  },
+  "log_pine": {
+    "name": "Pine log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "softwood"
+    ],
+    "base": 21,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "pine"
+  },
+  "pine_seed": {
+    "name": "Pine seed",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "pine_seed",
+    "grows": "pine",
+    "price": 80
+  },
+  "log_cedar": {
+    "name": "Cedar log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "softwood"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "cedar"
+  },
+  "cedar_seed": {
+    "name": "Cedar seed",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "cedar_seed",
+    "grows": "cedar",
+    "price": 80
+  },
+  "log_fruit": {
+    "name": "Fruitwood log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "fruitwood"
+    ],
+    "base": 49,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "fruit"
+  },
+  "log_dead": {
+    "name": "Dry log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "dry"
+    ],
+    "base": 18,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "dead"
+  },
+  "bundle_hardwood_green": {
+    "name": "Hardwood bundle (green)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "green",
+      "hardwood"
+    ],
+    "base": 140,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "hardwood",
+      "seasoned": false,
+      "pieces": 10
+    }
+  },
+  "bundle_hardwood_seasoned": {
+    "name": "Hardwood bundle (seasoned)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "seasoned",
+      "hardwood"
+    ],
+    "base": 240,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "hardwood",
+      "seasoned": true,
+      "pieces": 10
+    },
+    "seasonal": true
+  },
+  "bundle_light_green": {
+    "name": "Light wood bundle (green)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "green",
+      "light"
+    ],
+    "base": 85,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "light",
+      "seasoned": false,
+      "pieces": 10
+    }
+  },
+  "bundle_light_seasoned": {
+    "name": "Light wood bundle (seasoned)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "seasoned",
+      "light"
+    ],
+    "base": 170,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "light",
+      "seasoned": true,
+      "pieces": 10
+    },
+    "seasonal": true
+  },
+  "bundle_softwood_green": {
+    "name": "Softwood bundle (green)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "green",
+      "softwood"
+    ],
+    "base": 85,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "softwood",
+      "seasoned": false,
+      "pieces": 10
+    }
+  },
+  "bundle_softwood_seasoned": {
+    "name": "Softwood bundle (seasoned)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "seasoned",
+      "softwood"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "softwood",
+      "seasoned": true,
+      "pieces": 10
+    },
+    "seasonal": true
+  },
+  "bundle_fruitwood_green": {
+    "name": "Fruitwood bundle (green)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "green",
+      "fruitwood"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "fruitwood",
+      "seasoned": false,
+      "pieces": 10
+    }
+  },
+  "bundle_fruitwood_seasoned": {
+    "name": "Fruitwood bundle (seasoned)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "seasoned",
+      "fruitwood"
+    ],
+    "base": 350,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "fruitwood",
+      "seasoned": true,
+      "pieces": 10
+    },
+    "seasonal": true
+  },
+  "kindling_bundle": {
+    "name": "Birch-bark kindling",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "kindling"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "kindling_bundle",
+    "kindling": true
+  },
+  "maple_syrup": {
+    "name": "Maple syrup",
+    "kind": "product",
+    "tags": [
+      "product",
+      "sweet",
+      "maple_syrup"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "maple_syrup"
   }
 }

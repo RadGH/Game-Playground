@@ -16,7 +16,8 @@
 //   sellable(data, item)                   can it be sold at all (base > 0, not a seed bag upgrade…)
 //   shipBin(ctx, bin)                      the overnight bin sale → { lines: [{ item, q, n, coins }], total }
 import { tune } from './clock.js';
-import { itemOf } from './items.js';
+import { itemOf, hasTag } from './items.js';
+import { bundleSeasonMul } from './forest.js';
 
 export const BUYERS = Object.freeze(['bin', 'counter', 'stall', 'hall', 'contract', 'depot', 'order', 'shop:<id>']);
 
@@ -25,14 +26,20 @@ export function qualityMul(q, data) {
 }
 
 /** The buyer's multiplier (PLAN §2.12 table). An order pays between econ.orderMulMin and orderMulMax (its own roll). */
-export function buyerMul(buyer, data, { orderRoll = 0 } = {}) {
+export function buyerMul(buyer, data, { orderRoll = 0, item = null } = {}) {
   switch (buyer) {
     case 'stall': return tune(data, 'econ.stallMul', 1.3);
     case 'hall': return tune(data, 'econ.hallMul', 1.2);
     case 'contract': return tune(data, 'econ.contractMul', 1.5);
     case 'depot': return tune(data, 'econ.depotMul', 1.15);
     case 'order': { const a = tune(data, 'econ.orderMulMin', 1.3), b = tune(data, 'econ.orderMulMax', 1.6); return a + (b - a) * orderRoll; }
-    default: return buyer?.startsWith('shop:') ? (data?.shops?.[buyer.slice(5)]?.buys?.mul ?? 1) : 1;
+    default: {
+      if (!buyer?.startsWith('shop:')) return 1;
+      const b = data?.shops?.[buyer.slice(5)]?.buys;
+      // a shop can pay more for some tags (the sawmill pays its full log price; the bin pays 70 % of it)
+      const byTag = item && b?.tagMul ? Object.entries(b.tagMul).find(([t]) => hasTag(data, item, t)) : null;
+      return byTag ? byTag[1] : (b?.mul ?? 1);
+    }
   }
 }
 /** Shoppers through a Saturday stall in an hour (econ.stallPerHour) — the stall sim (round 4) reads it. */
@@ -58,7 +65,7 @@ export function unitPrice(ctx, id, q = 0, { buyer = 'bin', sold = 0, orderRoll =
   const { data, prices } = ctx, it = itemOf(data, id);
   if (!it || !sellable(data, id)) return 0;
   const flat = buyer === 'depot';
-  const v = it.base * qualityMul(q, data) * (flat ? 1 : indexOf(prices, data, id)) * buyerMul(buyer, data, { orderRoll }) * (flat ? 1 : glutMul(prices, data, id, sold));
+  const v = it.base * qualityMul(q, data) * (flat ? 1 : indexOf(prices, data, id)) * buyerMul(buyer, data, { orderRoll, item: id }) * (flat ? 1 : glutMul(prices, data, id, sold)) * bundleSeasonMul(data, id, prices.season);
   return Math.max(1, Math.round(v));
 }
 
@@ -92,6 +99,7 @@ export function stepPrices(prices, data, { rng, season, newWeek = false, demand 
   }
   if (newWeek) { prices.glut = {}; prices.week = (prices.week || 0) + 1; }
   prices.day = day;
+  if (season) prices.season = season;
   return prices;
 }
 

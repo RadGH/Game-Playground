@@ -1,0 +1,33 @@
+{
+  "_doc": "ids helper C still has to draw; must be empty before round 2 goes live",
+  "ids": [
+    "log_oak",
+    "acorn",
+    "log_beech",
+    "beech_seed",
+    "log_maple",
+    "maple_key",
+    "log_birch",
+    "birch_seed",
+    "log_aspen",
+    "aspen_seed",
+    "log_willow",
+    "willow_whip",
+    "log_pine",
+    "pine_seed",
+    "log_cedar",
+    "cedar_seed",
+    "log_fruit",
+    "log_dead",
+    "bundle_hardwood_green",
+    "bundle_hardwood_seasoned",
+    "bundle_light_green",
+    "bundle_light_seasoned",
+    "bundle_softwood_green",
+    "bundle_softwood_seasoned",
+    "bundle_fruitwood_green",
+    "bundle_fruitwood_seasoned",
+    "kindling_bundle",
+    "maple_syrup"
+  ]
+}

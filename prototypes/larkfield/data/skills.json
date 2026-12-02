@@ -1,5 +1,5 @@
 {
-  "_doc": "The seven skills (PLAN §2.13; G2). perks = the two choices at levels 3, 6 and 9 (ids into perks); perLevel = small automatic gains each level; energyAt = +max energy at those levels; xp = how it is earned (text for the journal; the sim computes it). Level curve: tuning skills.curve.",
+  "_doc": "The seven skills (PLAN §2.13; G2). perks = the two choices at levels 3, 6 and 9; perkText = their names and the words on the card (numbers written out); effects = the numbers the sim reads (js/sim/skills.js perkValue — one key each: cropSell, hoeWaterEnergy, qualityScore, growth, extraCrop, giantMul, extraLog, axeEnergy, seasonDays, treeSeed, saplingFast, stoveCut, warmStart, woodSell, contentDaily, herder, tierUp, birthMul, growFast, productSell, honeyEvery, doubleProduct, barWidth, biteSooner, rareMul, fishSell, doubleFish, fishTierUp, glintRange, extraSpot, offRoadSpeed, doublePick, mushroomWet, minTier, wildSeeds, dishEnergy, noTime, keepIngredient, buffLasts, dishSell, doubleDish, signature, crateSize, vehicleSpeed, tractorWork, stallPrice, stallRate, extraOrder, depot, contract, contractTier); perLevel = the small automatic gain per level above 1 (levelValue); energyAt = +max energy at those levels; xp = how it is earned (journal words); trophy = the looks-only level-10 piece. Level curve: tuning skills.curve.",
   "farming": {
     "name": "Farming",
     "perks": {
@@ -24,6 +24,7 @@
       "10": 2
     },
     "trophy": "straw_hat",
+    "xp": "The crop's XP for every item harvested",
     "perkText": {
       "market_eye": {
         "name": "Market eye",
@@ -32,6 +33,190 @@
       "quick_hands": {
         "name": "Quick hands",
         "text": "Hoe and watering energy −25%"
+      },
+      "green_thumb": {
+        "name": "Green thumb",
+        "text": "Quality score +8"
+      },
+      "swift_growth": {
+        "name": "Swift growth",
+        "text": "Crops grow 10% faster (7-day crops at least 1 day)"
+      },
+      "big_harvest": {
+        "name": "Big harvest",
+        "text": "+10% chance of an extra crop"
+      },
+      "giant_grower": {
+        "name": "Giant grower",
+        "text": "Giant crops ×3 as likely"
+      }
+    },
+    "effects": {
+      "market_eye": {
+        "cropSell": 0.1
+      },
+      "quick_hands": {
+        "hoeWaterEnergy": -0.25
+      },
+      "green_thumb": {
+        "qualityScore": 8
+      },
+      "swift_growth": {
+        "growth": 0.1
+      },
+      "big_harvest": {
+        "extraCrop": 0.1
+      },
+      "giant_grower": {
+        "giantMul": 3
+      }
+    }
+  },
+  "forestry": {
+    "name": "Forestry",
+    "perks": {
+      "3": [
+        "woodsman",
+        "light_swing"
+      ],
+      "6": [
+        "seasoner",
+        "seedkeeper"
+      ],
+      "9": [
+        "warm_house",
+        "timber_trade"
+      ]
+    },
+    "perLevel": {
+      "toolEnergy": -0.02
+    },
+    "energyAt": {
+      "5": 2,
+      "10": 2
+    },
+    "trophy": "loggers_cap",
+    "xp": "6 a mature tree, 2 a stump, 1 a log split",
+    "perkText": {
+      "woodsman": {
+        "name": "Woodsman",
+        "text": "+1 log a tree"
+      },
+      "light_swing": {
+        "name": "Light swing",
+        "text": "Axe and maul energy −30%"
+      },
+      "seasoner": {
+        "name": "Seasoner",
+        "text": "Firewood seasons in 4 days"
+      },
+      "seedkeeper": {
+        "name": "Seedkeeper",
+        "text": "Felled trees always drop a seed; saplings grow 25% faster"
+      },
+      "warm_house": {
+        "name": "Warm house",
+        "text": "The stove burns 30% less; Warm start +30"
+      },
+      "timber_trade": {
+        "name": "Timber trade",
+        "text": "Logs and firewood sell +25%"
+      }
+    },
+    "effects": {
+      "woodsman": {
+        "extraLog": 1
+      },
+      "light_swing": {
+        "axeEnergy": -0.3
+      },
+      "seasoner": {
+        "seasonDays": 4
+      },
+      "seedkeeper": {
+        "treeSeed": 1,
+        "saplingFast": 0.25
+      },
+      "warm_house": {
+        "stoveCut": 0.3,
+        "warmStart": 10
+      },
+      "timber_trade": {
+        "woodSell": 0.25
+      }
+    }
+  },
+  "ranching": {
+    "name": "Ranching",
+    "perks": {
+      "3": [
+        "gentle_touch",
+        "herder"
+      ],
+      "6": [
+        "fine_produce",
+        "breeder"
+      ],
+      "9": [
+        "ranch_brand",
+        "busy_hives"
+      ]
+    },
+    "perLevel": {
+      "contentPet": 1
+    },
+    "energyAt": {
+      "5": 2,
+      "10": 2
+    },
+    "trophy": "ranch_boots",
+    "xp": "2 a pet, 1 a brush, 2 a product",
+    "perkText": {
+      "gentle_touch": {
+        "name": "Gentle touch",
+        "text": "Every animal +5 contentment a day"
+      },
+      "herder": {
+        "name": "Herder",
+        "text": "Animals go in at dusk and the doors close themselves"
+      },
+      "fine_produce": {
+        "name": "Fine produce",
+        "text": "25% of products are a tier better"
+      },
+      "breeder": {
+        "name": "Breeder",
+        "text": "Births ×2; babies grow 30% faster"
+      },
+      "ranch_brand": {
+        "name": "Ranch brand",
+        "text": "Animal products sell +20%"
+      },
+      "busy_hives": {
+        "name": "Busy hives",
+        "text": "Honey every 3 days; 10% double products"
+      }
+    },
+    "effects": {
+      "gentle_touch": {
+        "contentDaily": 5
+      },
+      "herder": {
+        "herder": 1
+      },
+      "fine_produce": {
+        "tierUp": 0.25
+      },
+      "breeder": {
+        "birthMul": 2,
+        "growFast": 0.3
+      },
+      "ranch_brand": {
+        "productSell": 0.2
+      },
+      "busy_hives": {
+        "honeyEvery": 3,
+        "doubleProduct": 0.1
       }
     }
   },
@@ -56,6 +241,7 @@
     },
     "energyAt": {},
     "trophy": "fishing_vest",
+    "xp": "3 + difficulty ÷ 5 a fish",
     "perkText": {
       "steady_hands": {
         "name": "Steady hands",
@@ -64,6 +250,260 @@
       "patient": {
         "name": "Patient",
         "text": "Bites 25% sooner"
+      },
+      "anglers_luck": {
+        "name": "Angler's luck",
+        "text": "Rare fish ×1.5 as likely"
+      },
+      "fishmonger": {
+        "name": "Fishmonger",
+        "text": "Fish sell +20%"
+      },
+      "double_hook": {
+        "name": "Double hook",
+        "text": "10% chance of two fish"
+      },
+      "master_caster": {
+        "name": "Master caster",
+        "text": "Fish are a tier better"
+      }
+    },
+    "effects": {
+      "steady_hands": {
+        "barWidth": 0.15
+      },
+      "patient": {
+        "biteSooner": 0.25
+      },
+      "anglers_luck": {
+        "rareMul": 0.5
+      },
+      "fishmonger": {
+        "fishSell": 0.2
+      },
+      "double_hook": {
+        "doubleFish": 0.1
+      },
+      "master_caster": {
+        "fishTierUp": 1
+      }
+    }
+  },
+  "foraging": {
+    "name": "Foraging",
+    "perks": {
+      "3": [
+        "keen_eye",
+        "light_step"
+      ],
+      "6": [
+        "gatherer",
+        "mushroom_sense"
+      ],
+      "9": [
+        "botanist",
+        "wild_seeds"
+      ]
+    },
+    "perLevel": {
+      "glintRange": 1
+    },
+    "energyAt": {
+      "5": 2,
+      "10": 2
+    },
+    "trophy": "foragers_satchel",
+    "xp": "3 a pick",
+    "perkText": {
+      "keen_eye": {
+        "name": "Keen eye",
+        "text": "Glints seen 30 m farther; +1 spot an area"
+      },
+      "light_step": {
+        "name": "Light step",
+        "text": "+8% walk speed off roads"
+      },
+      "gatherer": {
+        "name": "Gatherer",
+        "text": "20% chance of a double pick"
+      },
+      "mushroom_sense": {
+        "name": "Mushroom sense",
+        "text": "Mushrooms ×2 in rain and fog"
+      },
+      "botanist": {
+        "name": "Botanist",
+        "text": "Forage is always Fine or better"
+      },
+      "wild_seeds": {
+        "name": "Wild seeds",
+        "text": "15% of picks also give 5 seasonal seeds"
+      }
+    },
+    "effects": {
+      "keen_eye": {
+        "glintRange": 30,
+        "extraSpot": 1
+      },
+      "light_step": {
+        "offRoadSpeed": 0.08
+      },
+      "gatherer": {
+        "doublePick": 0.2
+      },
+      "mushroom_sense": {
+        "mushroomWet": 1
+      },
+      "botanist": {
+        "minTier": 2
+      },
+      "wild_seeds": {
+        "wildSeeds": 0.15
+      }
+    }
+  },
+  "cooking": {
+    "name": "Cooking",
+    "perks": {
+      "3": [
+        "hearty",
+        "quick_cook"
+      ],
+      "6": [
+        "lasting_flavour",
+        "chefs_table"
+      ],
+      "9": [
+        "double_serving",
+        "signature_dish"
+      ]
+    },
+    "perLevel": {
+      "dishEnergy": 0.02
+    },
+    "energyAt": {
+      "5": 2,
+      "10": 2
+    },
+    "trophy": "apron",
+    "xp": "15 the first time you cook a dish, 3 after",
+    "perkText": {
+      "hearty": {
+        "name": "Hearty",
+        "text": "Dishes give +20% energy"
+      },
+      "quick_cook": {
+        "name": "Quick cook",
+        "text": "Cooking takes no time; 15% chance to keep an ingredient"
+      },
+      "lasting_flavour": {
+        "name": "Lasting flavour",
+        "text": "Buffs last until 12:00 the next day"
+      },
+      "chefs_table": {
+        "name": "Chef's table",
+        "text": "Cooked food sells +25%"
+      },
+      "double_serving": {
+        "name": "Double serving",
+        "text": "20% chance of two dishes"
+      },
+      "signature_dish": {
+        "name": "Signature dish",
+        "text": "Pick one dish: its buff is doubled"
+      }
+    },
+    "effects": {
+      "hearty": {
+        "dishEnergy": 0.2
+      },
+      "quick_cook": {
+        "noTime": 1,
+        "keepIngredient": 0.15
+      },
+      "lasting_flavour": {
+        "buffLasts": 1
+      },
+      "chefs_table": {
+        "dishSell": 0.25
+      },
+      "double_serving": {
+        "doubleDish": 0.2
+      },
+      "signature_dish": {
+        "signature": 1
+      }
+    }
+  },
+  "trade": {
+    "name": "Trade",
+    "perks": {
+      "3": [
+        "crate_packer",
+        "smooth_driver"
+      ],
+      "6": [
+        "haggler",
+        "regulars"
+      ],
+      "9": [
+        "wholesaler",
+        "good_name"
+      ]
+    },
+    "perLevel": {
+      "stallPrice": 0.005
+    },
+    "energyAt": {},
+    "trophy": "driving_gloves",
+    "xp": "2 for every 100 coins sold through the stall, hall, orders, contracts, depot or the city buyer (never the bin)",
+    "perkText": {
+      "crate_packer": {
+        "name": "Crate packer",
+        "text": "Crates hold 36"
+      },
+      "smooth_driver": {
+        "name": "Smooth driver",
+        "text": "Vehicles +10% speed; tractor work +15%"
+      },
+      "haggler": {
+        "name": "Haggler",
+        "text": "Stall prices +10%"
+      },
+      "regulars": {
+        "name": "Regulars",
+        "text": "Stalls sell 30% faster; +1 order on the board"
+      },
+      "wholesaler": {
+        "name": "Wholesaler",
+        "text": "The City Depot pays +10%"
+      },
+      "good_name": {
+        "name": "Good name",
+        "text": "Contracts +15% and take one tier lower"
+      }
+    },
+    "effects": {
+      "crate_packer": {
+        "crateSize": 36
+      },
+      "smooth_driver": {
+        "vehicleSpeed": 0.1,
+        "tractorWork": 0.15
+      },
+      "haggler": {
+        "stallPrice": 0.1
+      },
+      "regulars": {
+        "stallRate": 0.3,
+        "extraOrder": 1
+      },
+      "wholesaler": {
+        "depot": 0.1
+      },
+      "good_name": {
+        "contract": 0.15,
+        "contractTier": -1
       }
     }
   }

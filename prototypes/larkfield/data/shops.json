@@ -793,13 +793,66 @@
         "sat"
       ]
     },
-    "stock": [],
-    "stockNote": "forest saplings — round 2",
+    "stock": [
+      {
+        "item": "acorn",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "beech_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "maple_key",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "birch_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "aspen_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "willow_whip",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "pine_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "cedar_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      }
+    ],
+    "stockNote": "Tree seeds of every forest species (after the Mill Road opens); buys raw logs at the sawmill price (tagMul: the bin pays 70 %) and firewood bundles.",
     "buys": {
       "tags": [
-        "wood"
+        "log",
+        "firewood"
       ],
-      "mul": 1
+      "mul": 1,
+      "tagMul": {
+        "log": 1.43
+      }
     },
     "deals": null,
     "orders": false,

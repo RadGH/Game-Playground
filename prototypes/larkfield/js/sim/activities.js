@@ -1,0 +1,172 @@
+// Larkfield — the round-2 activities wired into the farm world (PLAN §2.7–2.11, §2.13). PURE. js/sim/world.js builds one
+// with its own helpers and calls it for `use { thing }` messages, a few `ui` ops, the night steps it owns and the
+// snapshot fields the screens read. Each system's rules live in its own module (forest.js, fishing.js, forage.js,
+// cooking.js, animals.js, orders.js); this file only moves items, energy, XP and events between them and the save.
+//
+//   const A = createActivities(env)
+//     env = { S, data, P(id), R(id), today(id), ev(kind, key, extra), abs(), G (ground | null), farm, kindNow(), rng(tag) }
+//   A.useThing(id, thing, verb, item) → a result { ok, why?, events } | null (not one of these things)
+//   A.night.trees(ctx) / woodpile(ctx) …   the overnight steps (§2.1 order) this file owns
+//   A.morning(id)                          per player at 06:00 (a warm night's start, …)
+//   A.view(id)                             snapshot extras: forest, woodpile, …
+import { addXp, perksOf, hasPerk, perkValue, levelValue } from './skills.js';
+import { spend } from './energy.js';
+import { add, room, count, take, itemOf } from './items.js';
+import { toolEnergy, tierOf } from './tools.js';
+import { chop, clearStump, splitLog, pileView, takeBundle, stoveNight, forestNight, forestView, plantTree, treeState, newForest, newWoodpile } from './forest.js';
+import { warmStart } from './energy.js';
+import { addLog } from './log.js';
+
+export function createActivities(env) {
+  const { S, data, P, today, ev } = env;
+  S.forest = { ...newForest(), ...(S.forest || {}) };
+  S.woodpile ||= newWoodpile();
+  S.stove ||= { lit: false };
+
+  const farmPerks = () => [...new Set(Object.values(S.players).flatMap(perksOf))];
+  const no = why => ({ ok: false, why, events: [] });
+  const gainXp = (id, skill, n) => { if (!n) return; const t = today(id); t.xp[skill] = (t.xp[skill] || 0) + n; const r = addXp(P(id), skill, n, data); if (r.perkReady.length) ev('perk_ready', `perk:${skill}`, { data: { player: id, skill, levels: r.perkReady } }); };
+  /** all-or-nothing into the bag */
+  const give = (id, items) => { const p = P(id); for (const it of items) if (room(p.bag, data, it.item, it.q ?? 0) < it.n) return false; for (const it of items) add(p.bag, data, it.item, it.q ?? 0, it.n); return true; };
+  const toolE = (id, tool) => toolEnergy(data, tool, tierOf(P(id), tool) || 'basic') * (1 + levelValue(P(id), 'forestry', 'toolEnergy', data));
+  const near = (id, at, r) => { const p = P(id).pos; return Math.hypot(at[0] - p[0], at[1] - p[2]) <= r; };
+
+  // ------------------------------------------------------------------ forestry (§2.7)
+  const keyPos = key => { const m = /^t(-?\d+)_(-?\d+)$/.exec(key); return m ? [+m[1] / 10, +m[2] / 10] : null; };
+  /** the tree behind a key: the ground's (the bake's scatter + the farm dressing), a planted one, or a regrown one */
+  function treeOf(key) {
+    const at = keyPos(key); if (!at) return null;
+    const planted = S.forest.planted.find(t => t.key === key);
+    if (planted) return { key, species: planted.wood, stage: planted.stage === 'seed' ? null : planted.stage, at, farm: true, planted: true };
+    const found = env.G?.trees(at[0], at[1], 0.5).find(t => t.key === key) || env.trees?.(key);
+    if (found) return found;
+    const g = S.forest.regrow[key];
+    return g ? { key, species: g.wood, stage: g.stage, at } : null;
+  }
+  const syncFelled = () => env.G?.setFelled?.(Object.keys(S.forest.felled).filter(k => !S.forest.regrow[k]));
+
+  function chopTree(id, key) {
+    const p = P(id), t = treeOf(key);
+    if (!t || !t.stage) return no('Nothing to chop');
+    if (!near(id, t.at, 3.2)) return no('Too far away');
+    const tier = tierOf(p, 'axe');
+    if (!tier) return no('Needs an axe');
+    if (treeState(S.forest, key) === 'stump') return clearTreeStump(id, key);
+    const perks = perksOf(p);
+    const r = chop(S.forest, t, { data, tier, day: env.abs(), rng: env.rng('chop:' + key), perks, energyPerSwing: toolE(id, 'axe'), from: [p.pos[0], p.pos[2]] });
+    if (!r.ok) return no(r.why);
+    if (r.felled && !give(id, r.items)) {                       // the logs need room: the last swing waits for it
+      S.forest.felled[key] = undefined; delete S.forest.felled[key]; delete S.forest.stumps[key];
+      S.forest.hits[key] = { n: 999, day: env.abs() };
+      return no('Your bag is full');
+    }
+    spend(p, r.energy, data);
+    const events = [];
+    if (r.felled) {
+      gainXp(id, 'forestry', r.xp);
+      syncFelled();
+      events.push(ev('harvested', `felled:${key}`, { data: { tree: key, items: r.items, fall: r.fall, player: id, wood: r.wood } }));
+      addLog(S, { day: env.abs(), minute: S.clock.minute, kind: 'farm', key: 'felled', data: { wood: r.wood }, player: id });
+      env.milestone?.('first_tree');
+      env.count?.('trees', 1);
+    }
+    return { ok: true, events, felled: r.felled, left: r.left, items: r.items || [] };
+  }
+  function clearTreeStump(id, key) {
+    const p = P(id), at = keyPos(key);
+    if (!at || !near(id, at, 3.2)) return no('Too far away');
+    const tier = tierOf(p, 'axe');
+    if (!tier) return no('Needs an axe');
+    const s = S.forest.stumps[key];
+    if (!s) return no('No stump here');
+    const items = data.trees?.[s.wood]?.log ? [{ item: data.trees[s.wood].log, q: 0, n: 1 }] : [];
+    for (const it of items) if (room(p.bag, data, it.item, 0) < it.n) return no('Your bag is full');
+    const r = clearStump(S.forest, key, { data, tier, day: env.abs(), energyPerSwing: toolE(id, 'axe') });
+    if (!r.ok) return no(r.why);
+    give(id, r.items);
+    spend(p, r.energy, data);
+    gainXp(id, 'forestry', r.xp);
+    syncFelled();
+    return { ok: true, events: [ev('harvested', `stump:${key}`, { data: { stump: key, items: r.items, player: id } })], items: r.items };
+  }
+
+  function split(id, logItem) {
+    const p = P(id);
+    const tier = tierOf(p, 'maul');
+    if (!tier) return no('Needs a splitting maul');
+    const log = logItem && count(p.bag, logItem) ? logItem : p.bag.find(s => s && itemOf(data, s.item)?.tags?.includes('log'))?.item;
+    if (!log) return no('No logs to split');
+    const r = splitLog(S.woodpile, log, { data, tier, day: env.abs(), energyPerSwing: toolEnergy(data, 'maul', tier) * (1 + levelValue(p, 'forestry', 'toolEnergy', data)), perks: perksOf(p) });
+    if (!r.ok) return no(r.why);
+    take(p.bag, log, 1);
+    spend(p, r.energy, data);
+    gainXp(id, 'forestry', r.xp);
+    env.count?.('split', 1);
+    return { ok: true, events: [], pieces: r.pieces, swings: r.swings, woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()) };
+  }
+  function bundle(id, seasoned = true) {
+    const p = P(id);
+    const probe = structuredClone(S.woodpile);
+    const r = takeBundle(probe, data, env.abs(), { seasoned, perks: farmPerks() });
+    if (!r.ok) return no(r.why);
+    if (room(p.bag, data, r.item, 0) < 1) return no('Your bag is full');
+    S.woodpile = probe;
+    add(p.bag, data, r.item, 0, 1);
+    return { ok: true, events: [], item: r.item, woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()) };
+  }
+
+  function useThing(id, thing, verb, item) {
+    const [kind, key] = String(thing).split(':');
+    if (kind === 'tree') return verb === 'clear' ? clearTreeStump(id, key) : chopTree(id, key);
+    if (kind === 'stump') return clearTreeStump(id, key);
+    if (thing === 'woodpile' || thing === 'chopping_block') {
+      if (verb === 'split' || verb === 'auto') return split(id, item);
+      if (verb === 'load' || verb === 'collect') return bundle(id, item !== 'green');
+      return { ok: true, events: [], woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()) };
+    }
+    if (thing === 'stove') {
+      // light it for the night (it burns at step 8); "Light the stove" again puts it out
+      S.stove.lit = verb === 'open' || verb === 'auto' ? !S.stove.lit : true;
+      return { ok: true, events: [], stove: { lit: S.stove.lit, woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()) } };
+    }
+    return null;
+  }
+
+  /** a tree seed planted on a farm tile (grass) — world.useTile hands tree seeds here */
+  function plantSeed(id, itemId, at) {
+    const p = P(id);
+    if (!count(p.bag, itemId)) return no('None left in your bag');
+    const r = plantTree(S.forest, itemId, at, { data, day: env.abs() });
+    if (!r.ok) return no(r.why);
+    take(p.bag, itemId, 1);
+    return { ok: true, events: [] };
+  }
+
+  // ------------------------------------------------------------------ the night
+  const night = {
+    trees() { const r = forestNight(S.forest, { data, day: env.abs(), perks: farmPerks() }); syncFelled(); return r; },
+    woodpile() {
+      const kindling = S.stove.lit && Object.values(S.players).some(p => count(p.bag, 'kindling_bundle') > 0 && S.stove.kindling);
+      const r = stoveNight(S.woodpile, env.abs(), data, { perks: farmPerks(), lit: !!S.stove.lit, kindling });
+      S.stove.warm = !!r.warm; S.stove.used = r.used; S.stove.lit = false;
+      return r;
+    },
+  };
+  /** 06:00 after a warm night: Warm start (+energy.warmStartBonus max energy today, Warm house +more), the extra filled */
+  function morning(id) {
+    const p = P(id);
+    if (!S.stove.warm) return;
+    const before = p.max;
+    warmStart(p, data, perkValue(p, 'warmStart', data));
+    p.energy = Math.min(p.max, p.energy + (p.max - before));
+  }
+
+  function view(id) {
+    const p = P(id);
+    const at = p ? [p.pos[0], p.pos[2]] : null;
+    return { forest: forestView(S.forest, at, 80), woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()), stove: { lit: !!S.stove.lit, warm: !!S.stove.warm } };
+  }
+
+  syncFelled();
+  return { useThing, plantSeed, night, morning, view, farmPerks, treeOf };
+}

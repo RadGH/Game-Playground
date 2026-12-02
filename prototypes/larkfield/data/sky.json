@@ -1,25 +1,71 @@
 {
-  "_doc": "Sky and light per season (PLAN §2.1, §5.3; Lead). sunPeak = the sun angle at 13:00 in degrees; dusk = the hour dusk starts; colours for the sky light at dawn / noon / dusk / night; moon = the full-moon day (8 phases a season).",
-  "spring": {
-    "sunPeak": 55,
-    "dusk": 19,
-    "dawnSky": "#f3c9a8",
-    "noonSky": "#9fd0e6",
-    "duskSky": "#7f6fc4",
-    "nightSky": "#16203a",
-    "moon": {
-      "fullDay": 15
-    }
-  },
-  "summer": {
-    "sunPeak": 68,
-    "dusk": 20,
-    "dawnSky": "#f6d0a0",
-    "noonSky": "#8cc8ea",
-    "duskSky": "#9a5a8a",
-    "nightSky": "#141c34",
-    "moon": {
-      "fullDay": 15
-    }
+ "_doc": "Sky and light (PLAN §2.1, §5.3; Lead L3; js/client/render/sky-light.js). Per season: sunPeak = the sun's height at 13:00 (degrees; js/sim/sky.js uses the same numbers), dusk = the hour dusk starts, sky colours for the water's reflection. light = the colour table by time of day, eased between stops; `at` is 'dawn', 'noon' or 'dusk' plus or minus hours (dawn = 06:00, noon = 13:00, dusk = the season's dusk hour). sun / hemi intensities are three.js units; night = how far the palette slides to its night twins (data/palettes.json); exposure lifts the picture; tint = the hour's colour cast laid over the picture before the palette match (dawn rose-gold, golden hour, dusk violet-pink, blue hour). moon = the moonlight at full moon (darker toward new moon, never below moonMin) and its arc (art-directed so it crosses the water's reflection band — 50° up in the north — for a few hours most nights).",
+ "spring": {
+  "sunPeak": 55,
+  "dusk": 19,
+  "dawnSky": "#f3c9a8",
+  "noonSky": "#9fd0e6",
+  "duskSky": "#7f6fc4",
+  "nightSky": "#16203a",
+  "moon": {
+   "fullDay": 15
   }
+ },
+ "summer": {
+  "sunPeak": 68,
+  "dusk": 20,
+  "dawnSky": "#f6d0a0",
+  "noonSky": "#8cc8ea",
+  "duskSky": "#9a5a8a",
+  "nightSky": "#141c34",
+  "moon": {
+   "fullDay": 15
+  }
+ },
+ "autumn": {
+  "sunPeak": 45,
+  "dusk": 18,
+  "dawnSky": "#f0bf98",
+  "noonSky": "#a6c8dc",
+  "duskSky": "#8a5a7a",
+  "nightSky": "#151b30",
+  "moon": {
+   "fullDay": 15
+  }
+ },
+ "winter": {
+  "sunPeak": 30,
+  "dusk": 17,
+  "dawnSky": "#e8c4b4",
+  "noonSky": "#b4cede",
+  "duskSky": "#6a6094",
+  "nightSky": "#121a2e",
+  "moon": {
+   "fullDay": 15
+  }
+ },
+ "light": {
+  "stops": [
+   { "at": "dawn-1", "sun": "#ff9a7a", "sunI": 0, "hemiSky": "#4a4f82", "hemiGround": "#1e2030", "hemiI": 0.55, "night": 0.85, "exposure": 2.1, "tint": "#d4ccff" },
+   { "at": "dawn+0", "sun": "#ffae86", "sunI": 1.3, "hemiSky": "#d6a8b8", "hemiGround": "#3a3236", "hemiI": 0.85, "night": 0.18, "exposure": 1.45, "tint": "#ffc8a8" },
+   { "at": "dawn+1.2", "sun": "#ffe2b0", "sunI": 2.1, "hemiSky": "#e6e2e6", "hemiGround": "#4a4636", "hemiI": 1.1, "night": 0, "exposure": 1.1, "tint": "#fff0dc" },
+   { "at": "noon-3", "sun": "#fff6e4", "sunI": 2.6, "hemiSky": "#e2eeff", "hemiGround": "#4a5a30", "hemiI": 1.3, "night": 0, "exposure": 1.05, "tint": "#ffffff" },
+   { "at": "noon+2", "sun": "#fffaf0", "sunI": 2.7, "hemiSky": "#e6f0ff", "hemiGround": "#4a5a30", "hemiI": 1.3, "night": 0, "exposure": 1.05, "tint": "#ffffff" },
+   { "at": "dusk-1.5", "sun": "#ffc070", "sunI": 2.3, "hemiSky": "#f2d4b0", "hemiGround": "#4a4028", "hemiI": 1.1, "night": 0, "exposure": 1.1, "tint": "#ffd8a0" },
+   { "at": "dusk+0", "sun": "#ff8c6e", "sunI": 1.2, "hemiSky": "#b08cc0", "hemiGround": "#3a2c3a", "hemiI": 0.9, "night": 0.2, "exposure": 2, "tint": "#ffa8c8" },
+   { "at": "dusk+1", "sun": "#8a7ac0", "sunI": 0, "hemiSky": "#5c5c98", "hemiGround": "#22223a", "hemiI": 0.62, "night": 0.65, "exposure": 2.4, "tint": "#ccc0ff" },
+   { "at": "dusk+2.5", "sun": "#aebfff", "sunI": 0, "hemiSky": "#33407a", "hemiGround": "#141828", "hemiI": 0.5, "night": 1, "exposure": 2.4, "tint": "#ffffff" }
+  ],
+  "moon": {
+   "colour": "#b8c8ff",
+   "intensity": 1.1,
+   "moonMin": 0.45,
+   "rise": 19.5,
+   "set": 5.5,
+   "peak": 52,
+   "azimuthSpan": 70
+  },
+  "windowsOn": 0.35,
+  "lampsOn": 0.3
+ }
 }

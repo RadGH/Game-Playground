@@ -127,3 +127,9 @@
 .lf-rep-label { display: block; margin-bottom: 8px; font-weight: 800; }
 .lf-rep-text { width: 100%; box-sizing: border-box; min-height: 140px; padding: 10px 12px; border: 2px solid var(--lf-ink); border-radius: var(--lf-radius); background: #fffaf0; color: var(--lf-ink); font: 16px/1.4 var(--lf-font); resize: vertical; }
 .lf-rep-msg { min-height: 1.4em; font-weight: 700; }
+
+/* the item-picture contact sheet (?ui=icons) */
+.lf-icons-group + .lf-icons-group { margin-top: 18px; }
+.lf-icons-group small { color: var(--lf-ink-soft); font: 700 13px/1 var(--lf-font); }
+.lf-icons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.lf-icons-grid li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 2px solid var(--lf-paper-3); border-radius: 6px; background: #fffaf0; text-align: center; font: 600 13px/1.2 var(--lf-font); color: var(--lf-ink); }

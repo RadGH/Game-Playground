@@ -4,9 +4,12 @@
 //
 //   glyph('menu', 22)            → '<svg …>' for a UI glyph (one colour, follows the text colour)
 //   weatherIcon('rain', 20)      → a coloured weather picture (Biome Kit weather ids: clear, cloudy, rain, …)
-//   itemIcon('radish', 32, data) → the item's picture (items.json `icon`, else its kind), never a letter on a box
+//   itemIcon('radish', 32, data) → the item's own picture (js/client/ui/item-art.js: one per item, crops from the same
+//                                  colours as the 3D crop), else its kind's picture — never a letter on a box
+//   toolIcon('hoe', 'sturdy', 32, data) → the tool with its tier's metal
 //   hearts(6, 10)                → five hearts with halves for a friendship level out of 10
 // Pure strings: safe in node tests.
+import { artFor } from './item-art.js';
 
 const PAL = {
   k: '#2b2a22', w: '#f4f1e8', g: '#a7b3bd', G: '#6f7d88', y: '#f2c641', o: '#e8962e', r: '#c4506a', R: '#8c2f45',
@@ -86,7 +89,7 @@ const ICON_GRID = { seed_packet: 'i_seed_packet', radish: 'i_radish', dandelion:
 const WEATHER = { clear: 'w_clear', cloudy: 'w_cloud', rain: 'w_rain', storm: 'w_storm', fog: 'w_fog', snow: 'w_snow', heatwave: 'w_heat', drought: 'w_dry', windy: 'w_wind' };
 
 /** A grid → SVG with one rect per run of the same colour in a row (crisp at whole-number scales). */
-export function gridSvg(rows, size = 20, { cls = '', label = '' } = {}) {
+export function gridSvg(rows, size = 20, { cls = '', label = '', pal = PAL } = {}) {
   const h = rows.length, w = Math.max(...rows.map(r => r.length));
   let rects = '';
   rows.forEach((row, y) => {
@@ -94,7 +97,7 @@ export function gridSvg(rows, size = 20, { cls = '', label = '' } = {}) {
       const c = row[x];
       if (c === '.' || c === ' ') { x++; continue; }
       let e = x + 1; while (e < row.length && row[e] === c) e++;
-      rects += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${c === '#' ? 'currentColor' : PAL[c] || 'currentColor'}"/>`;
+      rects += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${c === '#' ? 'currentColor' : pal[c] || PAL[c] || 'currentColor'}"/>`;
       x = e;
     }
   });
@@ -105,11 +108,18 @@ export function gridSvg(rows, size = 20, { cls = '', label = '' } = {}) {
 export const GLYPHS = Object.keys(G).filter(k => !/^(w_|i_|heart)/.test(k));
 export function glyph(name, size = 20) { return gridSvg(G[name] || G.star, size); }
 export function weatherIcon(kind, size = 20, label = '') { return gridSvg(G[WEATHER[kind] || 'w_cloud'], size, { cls: 'lf-ico-w', label }); }
-/** The item's picture: items.json `icon` → a drawn grid, else the kind's picture. */
+/** The item's picture: its own drawing (item-art.js), else the kind's picture. */
 export function itemIcon(id, size = 32, data = null) {
+  const art = artFor(id, data);
+  if (art) return gridSvg(art.rows, size, { cls: 'lf-ico-item', pal: art.pal });
   const it = data?.items?.[id];
   const g = ICON_GRID[it?.icon] || ICON_GRID[id] || KIND_ICON[it?.kind] || (/_seed$/.test(id) ? 'i_seed_packet' : 'i_box');
   return gridSvg(G[g], size, { cls: 'lf-ico-item' });
+}
+/** A tool's picture, its head in the tier's metal (tools.json look.tiers). */
+export function toolIcon(id, tier = 'basic', size = 32, data = null) {
+  const art = artFor(id, data?.items?.[id] ? { ...data, items: {} } : data, tier);
+  return art ? gridSvg(art.rows, size, { cls: 'lf-ico-item', pal: art.pal }) : gridSvg(G.i_tool, size, { cls: 'lf-ico-item' });
 }
 /** Friendship level 0–10 → five hearts with halves (G19). */
 export function hearts(level, size = 14) {

@@ -19,12 +19,32 @@ import { itemName, personName, seasonName, hourText, qualityWord } from './names
 import { itemCardHtml, lovedByKnown } from './card.js';
 import { sparkline } from './journal.js';
 import { registerWindow } from './index.js';
+import { pickLine } from '../../sim/talk.js';
+import { timeName } from '../../sim/sky.js';
 
 export const SHOP_TABS = [['buy', 'Buy'], ['sell', 'Sell'], ['buyback', 'Buy back'], ['orders', 'Orders']];
 export const SORTS = [['profit', 'Profit a day'], ['price', 'Price'], ['name', 'Name'], ['days', 'Days to grow'], ['season', 'In season first']];
 export const FILTERS = [['season', 'In season'], ['ripens', 'Ripens in time'], ['regrows', 'Regrows'], ['afford', 'Can afford']];
 const LIMIT_WORDS = { coins: 'what you can pay', bag: 'bag space', stock: 'in stock', have: 'what you have' };
 export const COMPARE_MAX = 3;
+
+/**
+ * Pure: the keeper's line over the counter. The sim's own line when it sends one; else the keeper's `shop` lines
+ * (data/lines/<keeper>.txt: by friendship, time of day, season, weather) picked the way the sim picks (same seed per
+ * day), then a greeting; a keeper with no lines yet (a later round's shop) says a plain welcome. Never empty.
+ */
+export function keeperLine(view, { lines = {}, clock = null, weather = null, name = '', seed = 0, data = null } = {}) {
+  if (view?.line) return view.line;
+  const season = clock?.season || 'spring';
+  const have = { lvl: Math.round(view?.friend?.hearts || 0), season, time: clock?.minute != null ? timeName(clock.minute, season, data) : 'day', weather: weather?.kind || 'clear', mood: 'fine', place: view?.shop };
+  const short = String(name || '').trim().split(/s+/)[0] || 'friend';
+  const opts = { day: ((clock?.year || 1) - 1) * 112 + ['spring', 'summer', 'autumn', 'winter'].indexOf(season) * 28 + (clock?.day || 1), seed, person: view?.keeper || '', vars: { player: { short, name: name || short } } };
+  const own = lines[view?.keeper];
+  const pick = own && (pickLine(own, 'shop', have, {}, opts) || pickLine(own, 'greet', have, {}, opts));
+  if (pick?.text && !/{[a-z_.~|]+}/.test(pick.text)) return pick.text;
+  const hello = have.time === 'evening' || have.time === 'night' ? 'Evening' : have.time === 'day' ? 'Afternoon' : 'Morning';
+  return `${hello}. Welcome to ${view?.name || 'the shop'}. Have a look round.`;
+}
 
 /** Pure: the rows to show for a view + the player's sort / filters / search (no numbers are made here). */
 export function shopRows(view, { sort = 'profit', filters = [], search = '', season = null } = {}) {
@@ -156,7 +176,7 @@ function openShop(ui, opts = {}) {
   const send = (op, extra = {}) => ui.send({ type: 'ui', op, shop: v().shop, ...extra });
   const w = openWin({
     id: 'shop', title: v().name || 'Shop', size: 'wide', cls: 'lf-shop', menu: () => ui.open('menu'),
-    right: () => `<span class="lf-shop-hours${v().hours?.closingSoon ? ' is-late' : ''}">${glyph('clock', 16)} Open till ${hourText(v().hours?.close)}</span><span class="lf-coin">◉ ${fmt(v().purse)}</span>`,
+    right: () => `<span class="lf-shop-hours${v().hours?.closingSoon ? ' is-late' : ''}">${glyph('clock', 16)}<span class="lf-shop-hours-w"> Open till</span> ${hourText(v().hours?.close)}</span><span class="lf-coin">◉ ${fmt(v().purse)}</span>`,
     tabs: SHOP_TABS.map(([id, label]) => ({ id, label })), tab: opts.tab || v().tab || 'buy',
     render(body, tab, win) {
       const view = v(), q = ui.state.v.quote, season = ui.state.v.clock?.season;
@@ -169,7 +189,7 @@ function openShop(ui, opts = {}) {
       const undo = ui.state.v.result?.undo && performance.now() < st.undoUntil ? ui.state.v.result : null;
       body.innerHTML = `
         <header class="lf-shop-keeper"><div class="lf-shop-portrait" data-portrait="${esc(view.keeper || '')}" aria-label="${esc(personName(view.keeper))}"></div>
-          <div class="lf-shop-say"><p class="lf-shop-line">“${esc(view.line || '')}”</p>
+          <div class="lf-shop-say"><p class="lf-shop-line">“${esc(keeperLine(view, { lines: ui.data.lines, data: ui.data, clock: ui.state.v.clock, weather: ui.state.v.weather, name: ui.state.v.me?.name }))}”</p>
             <p class="lf-shop-friend">${esc(personName(view.keeper))} ${hearts(friend.hearts || 0, 12)}${friend.off ? ` <b>Friends' price −${pct(friend.off)}</b>` : ''}</p></div></header>
         ${deals && tab === 'buy' ? `<p class="lf-shop-deals">${glyph('star', 16)}<b>Deals today:</b> ${deals}</p>` : ''}
         ${undo ? `<button type="button" class="lf-b is-small lf-shop-undo" data-undo>${glyph('undo', 16)}<span>Undo: ${esc(undo.label || 'last sale')}</span></button>` : ''}

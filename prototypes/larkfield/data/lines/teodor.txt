@@ -163,3 +163,28 @@ Take your time. I'll worry while you look.
 # shop lvl:3-4
 A little off for you, {player.short}. Don't tell Margo.
 For a friend, the price a friend pays. Which is less. That's the point.
+
+# shop lvl:0-2 time:dawn,morning
+Morning! Now then, the bread's warm and the shelves are full. Well, nearly full.
+Early bird! I counted the tins twice this morning. They're all here. Probably.
+Morning. Flour on the left, sugar on the right, string everywhere.
+
+# shop lvl:0-2 time:day
+Afternoon! Can't complain. Well, I could. The van's making a noise again.
+Afternoon. Take your time, I've nothing to do but worry about the restock.
+Now then. What'll it be? I've counted everything, so I'll know.
+
+# shop lvl:0-2 time:evening,night
+Evening. Nearly closing, but I'll not turn anyone away. Not with prices like Margo's.
+Late shopper! Between you and me, that's when I do my best counting.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}! Lottie put the kettle on. Pick what you need, it can wait.
+{player.short}! First customer of the day. I'll remember that.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. I've put a little something aside for you. Don't tell Margo.
+Now then, {player.short}. Busy day? Mine too. Mostly worrying.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. I'll lock up after you. No rush. Well. A little rush.

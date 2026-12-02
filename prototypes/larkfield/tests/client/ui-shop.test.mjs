@@ -64,3 +64,23 @@ test('Max names its limit; compare marks the best green and the worst red', () =
   assert.match(c, /lf-good-t">7.9</); assert.match(c, /lf-bad-t">5</);
   assert.equal(COMPARE_MAX, 3);
 });
+
+test('the keeper always says something: the sim\'s line, else their own shop line for the hour and friendship', async () => {
+  const { keeperLine } = await import('../../js/client/ui/shop.js');
+  const { readFileSync } = await import('node:fs');
+  const lines = JSON.parse(readFileSync(new URL('../../data/lines.json', import.meta.url), 'utf8'));
+  assert.equal(keeperLine({ line: 'Sim line.', keeper: 'mabel' }, { lines }), 'Sim line.');
+  const shops = Object.entries(data.shops).filter(([k, s]) => !k.startsWith('_') && s.keeper);
+  const seen = new Set();
+  for (const [id, s] of shops) for (const minute of [6 * 60 + 30, 9 * 60, 14 * 60, 19 * 60 + 30, 23 * 60]) for (const hearts of [0, 2, 4]) {
+    const t = keeperLine({ shop: id, name: s.name, keeper: s.keeper, line: '', friend: { hearts } }, { lines, data, clock: { year: 1, season: 'spring', day: 5, minute }, weather: { kind: 'clear' }, name: 'Robin Hale' });
+    assert.ok(t && t.trim().length > 3, `${id} ${minute} ${hearts}: "${t}"`);
+    assert.ok(!/[{}]/.test(t), `no template left: ${t}`);
+    if (lines[s.keeper]) seen.add(`${s.keeper}:${t}`);
+  }
+  // the three keepers with lines say different things by the hour (not one line all day)
+  for (const k of ['mabel', 'teodor', 'june']) assert.ok([...seen].filter(x => x.startsWith(k + ':')).length >= 4, `${k} varies`);
+  // friends hear their name
+  const friend = keeperLine({ shop: 'feed_seed', keeper: 'mabel', friend: { hearts: 4 } }, { lines, clock: { season: 'spring', day: 3, minute: 600 }, name: 'Robin Hale' });
+  assert.ok(friend.length > 3 && !/\{/.test(friend));
+});

@@ -2112,6 +2112,129 @@
      "text": "For you, {player.short}, a little extra. Don't tell Calvin, he does the sums."
     }
    ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, love! Ovens are on. What've you got for me today?"
+    },
+    {
+     "text": "Early! Sit, sit. Show me what's fresh before Delphine gets it."
+    },
+    {
+     "text": "Morning. Greens, eggs, anything with dew still on it, love."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, love. Lunch rush is done. Let's see your basket."
+    },
+    {
+     "text": "Oh, you'll never guess who was in. Later. What have you brought?"
+    },
+    {
+     "text": "Afternoon. I'm short on greens for supper. Tell me you've got greens."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, love. Kitchen's winding down but I'll still take good veg."
+    },
+    {
+     "text": "Late one! Quick, before I put the lamps out."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}! Tea's poured. On the house. Don't argue."
+    },
+    {
+     "text": "{player.short}, love! I saved you a bun. Now, what's in the bag?"
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. You always bring the good stuff. Let's see."
+    },
+    {
+     "text": "There's my favourite farmer. Don't tell the others, love."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. Sit a minute. Then sell me everything."
+    }
+   ]
   }
  ],
  "mabel": [
@@ -2810,6 +2933,129 @@
     },
     {
      "text": "For you, the good sack from the back. The top one's for strangers."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning. Seed's just in off the cart. Mind the sacks, they're not stacked yet."
+    },
+    {
+     "text": "Early. Good. The best packets go before nine."
+    },
+    {
+     "text": "Morning. Rain's coming, or it isn't. Either way you'll want seed."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon. Most of the morning crowd's been and gone. Plenty left."
+    },
+    {
+     "text": "Back for more? Good. Seed's no use sitting in my drawers."
+    },
+    {
+     "text": "Afternoon. Have a look. Ask if a packet's past its season. I'll tell you straight."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Quick, I'm closing. Seeds don't need you to dawdle."
+    },
+    {
+     "text": "Evening. I'll keep the lamp on a minute. Only a minute."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}. I put the good packets at the front for you. Don't tell anyone."
+    },
+    {
+     "text": "{player.short}. Kettle's on in the back. Shop first, tea after."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. Your rows need feeding. Compost's by the door."
+    },
+    {
+     "text": "There you are. I was saving this sack for somebody sensible."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. I'll stay open for you. Hmph. Just this once. Again."
     }
    ]
   }
@@ -4242,6 +4488,129 @@
     },
     {
      "text": "For a friend, the price a friend pays. Which is less. That's the point."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning! Now then, the bread's warm and the shelves are full. Well, nearly full."
+    },
+    {
+     "text": "Early bird! I counted the tins twice this morning. They're all here. Probably."
+    },
+    {
+     "text": "Morning. Flour on the left, sugar on the right, string everywhere."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon! Can't complain. Well, I could. The van's making a noise again."
+    },
+    {
+     "text": "Afternoon. Take your time, I've nothing to do but worry about the restock."
+    },
+    {
+     "text": "Now then. What'll it be? I've counted everything, so I'll know."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening. Nearly closing, but I'll not turn anyone away. Not with prices like Margo's."
+    },
+    {
+     "text": "Late shopper! Between you and me, that's when I do my best counting."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}! Lottie put the kettle on. Pick what you need, it can wait."
+    },
+    {
+     "text": "{player.short}! First customer of the day. I'll remember that."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. I've put a little something aside for you. Don't tell Margo."
+    },
+    {
+     "text": "Now then, {player.short}. Busy day? Mine too. Mostly worrying."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. I'll lock up after you. No rush. Well. A little rush."
     }
    ]
   }

@@ -18,6 +18,7 @@ import { registerWindow } from './index.js';
 export const PAUSES = { ',': 80, ';': 80, ':': 80, '.': 220, '?': 220, '!': 220, '…': 400 };
 export const SPEEDS = { slow: 30, fast: 90 };   // normal = tuning talk.charsPerSecond (50); instant = 0
 export const MAX_CHOICES = 3;
+const CHOICE_GLYPH = { shop: 'basket', gift: 'gift', bye: 'door', chat: 'talk' };
 const tv = (t, k, d) => { const v = t?.[k]; return typeof v === 'number' ? v : typeof v?.value === 'number' ? v.value : d; };
 /** Characters a second for the player's setting (Normal reads the tuning key, so the panel tunes it live). */
 export function typeSpeed(setting, tuning) { return setting === 'instant' ? 0 : SPEEDS[setting] || tv(tuning, 'talk.charsPerSecond', 50); }
@@ -32,47 +33,65 @@ export function typeSchedule(text, cps) {
 }
 
 /**
- * Pure layout in CSS px (× dpr for the canvas). Phone portrait: a bottom sheet (42 % of the screen, up to 50 % when the
- * choices need it), the portrait square on the left (40 % of the sheet's width), the name plate + hearts and the text on
- * its right, up to 3 full-width choice buttons ≥ 48 px under them. Landscape / desktop: a bottom band, the portrait
- * 30 % of the band's width × 34 % of the screen height, text and choices to its right.
+ * Pure layout in CSS px (× dpr for the canvas). The sheet is as tall as what it holds (no empty paper), and it is laid out
+ * for the talk's FINAL choices from the first line on, so it never jumps when the choices arrive.
+ * Phone portrait: a bottom sheet — the portrait square top left, the name plate in three rows beside it (name, job,
+ * hearts with "n / 10 · band"), the text full width under them, then the choices (two side by side when a small phone
+ * needs the room). Landscape / desktop: a bottom band, the portrait on the left, the name plate in two rows
+ * (name · job, then hearts), the text, and the choices side by side under the text.
  */
 export function talkLayout(w, h, { dpr = 1, choices = MAX_CHOICES, safe = {} } = {}) {
   const S = { top: 0, right: 0, bottom: 0, left: 0, ...safe };
-  const pad = 12, gap = 8, btnH = 48, nameH = 30, font = 17, lineH = Math.round(font * 1.4), textH = lineH * 3;
+  const pad = 12, gap = 8, btnH = 48, font = 17, lineH = Math.round(font * 1.4), textH = lineH * 3;
   const n = Math.min(MAX_CHOICES, Math.max(0, choices));
   const r = (x, y, ww, hh) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(ww), h: Math.round(hh) });
   const L = { font, lineH };
   const W = w - S.left - S.right, bottom = h - S.bottom, H = h - S.top - S.bottom;
   if (h > w) {
     L.mode = 'portrait';
-    const choicesH = n ? n * btnH + (n - 1) * gap + gap : 0;
-    let port = Math.min(Math.round(W * 0.4), Math.round(H * 0.25));
-    port = Math.max(port, nameH + textH);
-    const need = pad + port + choicesH + pad;
-    const sheetH = Math.min(Math.round(H * 0.52), Math.max(Math.round(H * 0.42), need));
-    if (need > sheetH) port = Math.max(88, sheetH - choicesH - 2 * pad);
+    // top row: the portrait square + the name plate (name, job, hearts) beside it; the text full width under them (four
+    // lines: a 140-character line fits on a 360 px phone); the choices under the text. A small phone first puts two
+    // choices side by side, then drops to three text lines, then shrinks the portrait (never under 88 px).
+    const nameH = 64, cap = Math.round(H * 0.58), fullW = W - 2 * pad, halfW = (fullW - gap) / 2;
+    const rows2 = Math.ceil(n / 2), cols1H = n ? n * btnH + (n - 1) * gap : 0, cols2H = n ? rows2 * btnH + (rows2 - 1) * gap : 0;
+    const want = Math.max(nameH, Math.min(Math.round(W * 0.34), Math.round(H * 0.22)));
+    const rest = (lines, chH) => pad + gap + lines * lineH + (n ? gap + chH : 0) + pad;
+    let lines = 4, twoUp = false;
+    if (want + rest(4, cols1H) > cap && n > 1) twoUp = true;
+    if (want + rest(4, twoUp ? cols2H : cols1H) > cap) lines = 3;
+    const chH = twoUp ? cols2H : cols1H;
+    const port = Math.max(88, Math.min(want, cap - rest(lines, chH)));
+    const sheetH = port + rest(lines, chH);
     L.sheet = r(S.left, bottom - sheetH, W, sheetH);
     L.portrait = r(L.sheet.x + pad, L.sheet.y + pad, port, port);
-    const tx = L.portrait.x + port + pad, tw = L.sheet.x + W - pad - tx;
-    L.name = r(tx, L.sheet.y + pad, tw, nameH);
-    L.text = r(tx, L.name.y + nameH + 4, tw, Math.max(textH, port - nameH - 4));
-    const cy = L.portrait.y + port + gap;
-    L.choices = Array.from({ length: n }, (_, i) => r(L.sheet.x + pad, cy + i * (btnH + gap), W - 2 * pad, btnH));
+    const tx = L.portrait.x + port + pad;
+    L.name = r(tx, L.sheet.y + pad + Math.max(0, (port - nameH) / 2), L.sheet.x + W - pad - tx, nameH);
+    L.text = r(L.sheet.x + pad, L.portrait.y + port + gap, fullW, lines * lineH);
+    const cy = L.text.y + L.text.h + gap;
+    L.choices = Array.from({ length: n }, (_, i) => {
+      if (!twoUp) return r(L.sheet.x + pad, cy + i * (btnH + gap), fullW, btnH);
+      // an odd count: the FIRST one (the shop's or the question's longest line) gets the whole row, the rest pair up
+      const odd = n % 2 === 1, k = odd ? i - 1 : i;
+      if (odd && i === 0) return r(L.sheet.x + pad, cy, fullW, btnH);
+      const row = (odd ? 1 : 0) + Math.floor(k / 2);
+      return r(L.sheet.x + pad + (k % 2) * (halfW + gap), cy + row * (btnH + gap), halfW, btnH);
+    });
+    L.twoUp = twoUp;
   } else {
     L.mode = 'band';
+    const nameH = 46;                                                        // name · job 24, hearts 20 (+2)
     const bw = Math.min(W - 2 * pad, 1100), bx = S.left + (W - bw) / 2;
     const pw = Math.max(96, Math.min(Math.round(bw * 0.3), bw - 3 * pad - (n * 120 + Math.max(0, n - 1) * gap))), ph = Math.round(h * 0.34);   // narrower on a small phone so 3 choices fit
-    const rows = n ? 1 : 0;                                                    // the choices sit side by side under the text
-    const rightH = nameH + 4 + textH + (rows ? gap + rows * btnH + (rows - 1) * gap : 0);
+    const rightH = nameH + 4 + textH + (n ? gap + btnH : 0);                 // the choices sit side by side under the text
     const bandH = Math.min(Math.round(H * 0.62), Math.max(Math.min(ph, Math.round(H * 0.5)), rightH) + 2 * pad);
     L.sheet = r(bx, bottom - bandH - pad, bw, bandH);
     const port = Math.min(ph, bandH - 2 * pad);
     L.portrait = r(bx + pad, L.sheet.y + pad, pw, port);
     const tx = L.portrait.x + pw + pad, tw = bx + bw - pad - tx;
     L.name = r(tx, L.sheet.y + pad, tw, nameH);
-    L.text = r(tx, L.name.y + nameH + 4, tw, textH);
-    const cy = L.text.y + textH + gap, cw = n ? (tw - (n - 1) * gap) / n : tw;
+    // the choices sit on the band's floor, level with the portrait's foot; the text takes the room above them
+    const ty = L.name.y + nameH + 4, cy = n ? L.sheet.y + bandH - pad - btnH : 0, cw = n ? (tw - (n - 1) * gap) / n : tw;
+    L.text = r(tx, ty, tw, Math.max(textH, (n ? cy - gap : L.sheet.y + bandH - pad) - ty));
     L.choices = Array.from({ length: n }, (_, i) => r(tx + i * (cw + gap), cy, cw, btnH));
   }
   L.speakerZone = r(0, S.top, w, L.sheet.y - S.top);
@@ -113,14 +132,16 @@ function openTalk(ui) {
     render(body, tab, win) {
       const v = view(), line = (v.lines || [])[st.line] || { text: '' };
       const lastLine = st.line >= (v.lines || []).length - 1;
-      const ch = st.done && lastLine ? talkChoices(v) : [];
+      const ch = talkChoices(v), ready = st.done && lastLine;       // laid out from the first line, live on the last
       const L = talkLayout(innerWidth, innerHeight, { dpr: devicePixelRatio || 1, choices: ch.length });
       win.layout = L;
+      win.el.classList.toggle('is-portrait', L.mode === 'portrait'); win.el.classList.toggle('is-twoup', !!L.twoUp);
+      const role = personRole(v.person);
       body.innerHTML = `<div class="lf-talk-portrait" data-portrait="${esc(v.person || '')}" aria-hidden="true"></div>
-        <div class="lf-talk-name"><b>${esc(personName(v.person))}</b>${personRole(v.person) ? `<span> · ${esc(personRole(v.person))}</span>` : ''}${v.hearts != null ? `<span class="lf-talk-hearts">${hearts(v.hearts, 14)}<small>${fmt(v.hearts)} / 10 · ${esc(bandName(v.hearts))}</small></span>` : ''}</div>
+        <div class="lf-talk-name"><b class="lf-talk-who">${esc(personName(v.person))}</b>${role ? `<span class="lf-talk-role">${esc(role)}</span>` : ''}${v.hearts != null ? `<span class="lf-talk-hearts">${hearts(v.hearts, 14)}<small>${fmt(v.hearts)} / 10 · ${esc(bandName(v.hearts))}</small></span>` : ''}</div>
         <p class="lf-talk-text" aria-live="polite">${esc(line.text)}</p>
-        ${!st.done || !lastLine ? `<span class="lf-talk-more" aria-hidden="true">${glyph('down', 14)}</span>` : ''}
-        ${ch.map((c, i) => `<button type="button" class="lf-b lf-talk-choice is-${c.kind}" data-choice="${esc(c.id)}" ${i === 0 && c.ok !== false ? 'data-primary' : ''} ${c.ok === false ? 'disabled' : ''}>${esc(c.text)}${c.ok === false && c.why ? `<small class="lf-talk-why">${esc(c.why)}</small>` : ''}</button>`).join('')}`;
+        ${!ready ? `<span class="lf-talk-more" aria-hidden="true">${glyph('down', 14)}</span>` : ''}
+        ${ch.map((c, i) => `<button type="button" class="lf-b lf-talk-choice is-${c.kind}${ready ? '' : ' is-wait'}" ${ready ? `data-choice="${esc(c.id)}"` : `data-wait="${esc(c.id)}" aria-disabled="true" tabindex="-1"`} ${ready && i === 0 && c.ok !== false ? 'data-primary' : ''} ${c.ok === false ? 'disabled' : ''}>${CHOICE_GLYPH[c.kind] ? `<span class="lf-talk-ico">${glyph(CHOICE_GLYPH[c.kind], 18)}</span>` : ''}<span class="lf-talk-ctext">${esc(c.text)}${c.ok === false && c.why ? `<small class="lf-talk-why">${esc(c.why)}</small>` : ''}</span></button>`).join('')}`;
       place(body, L, win);
       body.querySelectorAll('[data-choice]').forEach(b => { b.onclick = e => { e.stopPropagation(); pick(b.dataset.choice); }; });
       ui.emit('portrait', { el: body.querySelector('[data-portrait]'), person: v.person, where: 'talk', rect: L.portrait, canvas: L.px('portrait') });
@@ -132,7 +153,9 @@ function openTalk(ui) {
     win.el.style.cssText = `left:${L.sheet.x}px;top:${L.sheet.y}px;width:${L.sheet.w}px;height:${L.sheet.h}px`;
     const rel = q => q && { ...q, x: q.x - L.sheet.x, y: q.y - L.sheet.y };
     set('.lf-talk-portrait', rel(L.portrait)); set('.lf-talk-name', rel(L.name)); set('.lf-talk-text', rel(L.text));
-    body.querySelectorAll('[data-choice]').forEach((b, i) => { const q = rel(L.choices[i]); if (q) Object.assign(b.style, { left: `${q.x}px`, top: `${q.y}px`, width: `${q.w}px`, height: `${q.h}px` }); });
+    const more = body.querySelector('.lf-talk-more'), t = rel(L.text);                // the 'more' mark sits at the text's end, never on a choice
+    if (more) Object.assign(more.style, { left: `${t.x + t.w - 14}px`, top: `${t.y + t.h - 16}px`, right: 'auto', bottom: 'auto' });
+    body.querySelectorAll('.lf-talk-choice').forEach((b, i) => { const q = rel(L.choices[i]); if (q) Object.assign(b.style, { left: `${q.x}px`, top: `${q.y}px`, width: `${q.w}px`, height: `${q.h}px` }); });
   }
   function startLine() {
     const v = view(), line = (v.lines || [])[st.line];

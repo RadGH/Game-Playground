@@ -163,3 +163,28 @@ What'll it be? And don't say "just looking". Nobody just looks.
 # shop lvl:3-4
 Friends' price for you. Don't spread it about.
 For you, the good sack from the back. The top one's for strangers.
+
+# shop lvl:0-2 time:dawn,morning
+Morning. Seed's just in off the cart. Mind the sacks, they're not stacked yet.
+Early. Good. The best packets go before nine.
+Morning. Rain's coming, or it isn't. Either way you'll want seed.
+
+# shop lvl:0-2 time:day
+Afternoon. Most of the morning crowd's been and gone. Plenty left.
+Back for more? Good. Seed's no use sitting in my drawers.
+Afternoon. Have a look. Ask if a packet's past its season. I'll tell you straight.
+
+# shop lvl:0-2 time:evening,night
+Quick, I'm closing. Seeds don't need you to dawdle.
+Evening. I'll keep the lamp on a minute. Only a minute.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}. I put the good packets at the front for you. Don't tell anyone.
+{player.short}. Kettle's on in the back. Shop first, tea after.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. Your rows need feeding. Compost's by the door.
+There you are. I was saving this sack for somebody sensible.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. I'll stay open for you. Hmph. Just this once. Again.

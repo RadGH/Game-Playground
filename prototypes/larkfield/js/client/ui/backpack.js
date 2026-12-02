@@ -6,7 +6,7 @@
 // Bag changes are sim actions (send); this window only redraws when what it shows changed (rule 12b).
 import { fmt } from '../../../../../shared/format.js';
 import { openWin, esc, ask } from './kit.js';
-import { glyph, itemIcon } from './icons.js';
+import { glyph, itemIcon, toolIcon } from './icons.js';
 import { itemName, toolName, personName, qualityWord } from './names.js';
 import { itemCardHtml, binPrice, lovedByKnown } from './card.js';
 import { registerWindow } from './index.js';
@@ -50,7 +50,7 @@ function toolsHtml(ui) {
     if (T?.energy != null) facts.push(`${fmt(T.energy)} energy a use`);
     if (id === 'watering_can' && can) facts.push(`${fmt(can.water)} / ${fmt(can.holds)} water`);
     else if (T?.holds) facts.push(`Holds ${fmt(T.holds)} water`);
-    return `<li class="lf-bag-tool">${itemIcon('tool', 34, ui.data)}<span><b>${esc(toolName(id, tier))}</b><small>${esc(facts.join(' · ') || 'Picked for you by what you face')}</small></span></li>`;
+    return `<li class="lf-bag-tool">${toolIcon(id, tier, 34, ui.data)}<span><b>${esc(toolName(id, tier))}</b><small>${esc(facts.join(' · ') || 'Picked for you by what you face')}</small></span></li>`;
   }).join('');
   return rows ? `<ul class="lf-bag-tools">${rows}</ul><p class="lf-dim lf-bag-toolnote">The right tool comes out by itself for the tile you face.</p>` : '<p class="lf-empty">No tools yet.</p>';
 }

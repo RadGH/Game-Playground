@@ -31,7 +31,7 @@ for (const [w, h] of SIZES) {
       assert.ok(L.text.h >= 3 * L.lineH && L.font >= 17, 'three lines at 17 px');
       assert.ok(L.portrait.w >= 88 && L.portrait.h >= 88, `portrait big enough ${L.portrait.w}×${L.portrait.h}`);
       const H = h - (safe.top || 0) - (safe.bottom || 0);
-      assert.ok(L.sheet.h <= Math.round(H * (w > h ? 0.62 : 0.52)), 'the sheet stays low');
+      assert.ok(L.sheet.h <= Math.round(H * (w > h ? 0.62 : 0.58)), 'the sheet stays low');
       assert.ok(L.speakerZone.h >= H * 0.36, `speaker zone ${L.speakerZone.h} of ${H}`);
       assert.ok(!overlaps(L.speakerZone, L.sheet), 'nothing covers the speaker');
       const p = L.px('portrait'); assert.equal(p.w, L.portrait.w * 2, 'canvas pixels = css × dpr');

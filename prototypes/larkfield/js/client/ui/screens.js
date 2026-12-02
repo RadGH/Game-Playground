@@ -8,3 +8,4 @@ import './settings.js';
 import './report.js';
 import './shop.js';
 import './talk.js';
+import './icon-sheet.js';

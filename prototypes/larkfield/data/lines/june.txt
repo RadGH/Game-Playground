@@ -164,3 +164,28 @@ Today's menu needs radishes. And whatever else you're hiding in that bag.
 
 # shop lvl:3-4
 For you, {player.short}, a little extra. Don't tell Calvin, he does the sums.
+
+# shop lvl:0-2 time:dawn,morning
+Morning, love! Ovens are on. What've you got for me today?
+Early! Sit, sit. Show me what's fresh before Delphine gets it.
+Morning. Greens, eggs, anything with dew still on it, love.
+
+# shop lvl:0-2 time:day
+Afternoon, love. Lunch rush is done. Let's see your basket.
+Oh, you'll never guess who was in. Later. What have you brought?
+Afternoon. I'm short on greens for supper. Tell me you've got greens.
+
+# shop lvl:0-2 time:evening,night
+Evening, love. Kitchen's winding down but I'll still take good veg.
+Late one! Quick, before I put the lamps out.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}! Tea's poured. On the house. Don't argue.
+{player.short}, love! I saved you a bun. Now, what's in the bag?
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. You always bring the good stuff. Let's see.
+There's my favourite farmer. Don't tell the others, love.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. Sit a minute. Then sell me everything.

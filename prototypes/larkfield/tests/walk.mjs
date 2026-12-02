@@ -47,5 +47,6 @@ export default {
     { name: 'ui-gift', open: async page => { await ui('talk')(page); for (let i = 0; i < 4 && !(await page.locator('[data-choice="gift"]').count()); i++) { await page.locator('.lf-talk').click(); await page.waitForTimeout(250); } await page.locator('[data-choice="gift"]').click(); await page.waitForSelector('.lf-bag'); } },
     { name: 'ui-tv', open: ui('tv'), input: ['click:[data-more]', 'wait:300'], area: '.lf-tv' },
     { name: 'ui-radio', open: ui('radio') },
+    { name: 'ui-icons', open: ui('icons') },
   ],
 };

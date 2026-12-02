@@ -1,0 +1,189 @@
+# Hugo Brennick — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: a builder of few words, dry, proud of good work, stubborn. Says "right then", "solid", "square", "level".
+# Married to Pilar (soft on her, won't say it), rival of Calvin (tractor pulls, darts), his late father built the river
+# bridge the flood took. Judges everything by how it's put together. Praise is rare and exact.
+
+# greet lvl:0-2 time:dawn,morning
+Morning. You're the one on Abel's old place. Roof still on? Good.
+Morning. Can't stop. Timber doesn't stack itself.
+Hm. Early. I like early.
+Morning. Mind the planks. They're level. I'd like them to stay level.
+
+# greet lvl:0-2 time:day
+Afternoon. If you're after a coop, you'll want to see the plans first.
+Hm. You again. Need something built, or just looking at my wood?
+Afternoon. Don't lean on that. It's drying.
+Afternoon. Brennick. I build things. You'll need me sooner or later.
+
+# greet lvl:0-2 time:evening,night
+Evening. I'm done for the day. Talk quick.
+Evening. Out walking? Watch the yard at night, there's nails.
+Right then. Evening.
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}. Your fence posts lean east. Fix that before winter.
+{player.short}. Good. Hold this end. No, keep it level. There.
+Morning. Pilar says I should say good morning properly. Good morning. Properly.
+Morning. You look like someone who's been working. Good.
+
+# greet lvl:3-4 time:day
+Afternoon, {player.short}. Sit on the sawhorse. It'll hold you. I built it.
+{player.short}. I was just thinking about your barn. Not in a bad way.
+Afternoon. Calvin says he could build a shed. Calvin could not build a shed.
+Afternoon. Pilar sent you over, didn't she. She thinks I need company.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. I've got a minute. One.
+Evening. Long day? Mine too. Good kind of tired.
+Evening. Walk with me as far as the corner. Knees don't like the cold.
+
+# greet lvl:0-4 season:spring
+Spring. Everyone wants a coop in spring. I want a holiday.
+Spring rain gets into green timber. That's why I stack it under cover.
+
+# greet lvl:0-4 season:summer
+Summer. Best building weather there is. Dry wood, long light.
+Hot. Roofs are like ovens up there. I go up before nine or not at all.
+
+# greet lvl:0-4 season:autumn
+Autumn. Last chance to get a roof tight before the snow.
+Autumn. The sawmill road. One day we'll clear it. One day.
+
+# greet lvl:0-4 season:winter
+Winter. Indoor work. Doors, shelves, a cradle for somebody, maybe.
+Cold. Glue won't set and neither will I.
+
+# greet lvl:0-4 weather:rain {e:annoyed}
+Rain. No roof work. So I sweep. I hate sweeping.
+Wet wood, wet hands, wet temper. Morning.
+
+# greet lvl:0-4 weather:cloudy
+Grey sky. Good. Sun gets in your eyes on a ladder.
+Clouds. My kind of day. Cool enough to work, dry enough to finish.
+
+# greet lvl:0-4 place:building_yard
+Building yard. Coops, barns, sheds, fences. If it's wood, ask me.
+Plans on the counter. Prices on the plans. No haggling. It's good work.
+
+# small lvl:0-2
+A building is just a lot of small things done right, one after another.
+Anything I build, I build so my grandchildren could sit on it. Haven't got grandchildren. Still.
+My father built the river bridge. The flood took it. The bridge was good. The river was better.
+Calvin and I pull tractors at the Harvest Show. He won once. He tells everyone. Once.
+Order your coop early. The timber comes from the mill and the mill road's still blocked.
+
+# small lvl:3-4
+Pilar puts flowers on my workbench. I move them where they get the light. Don't tell her.
+You hammer like you mean it now. I noticed.
+The bridge plans are in my desk. My father's hand. I look at them sometimes.
+I'd build you a porch for nothing, you know. Don't tell anyone. I've a name to keep.
+Calvin's all right. Don't tell him I said so.
+
+# small lvl:0-4 weather:rain
+Rain. I'll be in the workshop sanding something that doesn't need sanding.
+Look at that gutter. Mine. Not a drop over the side.
+
+# chat:measure lvl:0-4
+Measure twice, cut once. Or cut once and see what happens?
+> good: Measure twice, always | Right. And then measure a third time if you're me. {g:nod} {e:proud}
+> neutral: Depends what it is | Hm. Fair. Firewood, sure. A door, no.
+> poor: Cut first, fix it later | That's how you end up with a door that opens on its own. {g:head_shake}
+
+# chat:rival lvl:0-4
+Tractor pull at the show. Me or Calvin. Who wins?
+> good: You, of course | Hm. Smart answer. True answer, too. {g:arms_crossed} {e:proud}
+> neutral: Whoever trains harder | Then it's me. I lift beams. He lifts spanners.
+> poor: Calvin, easily | Calvin's been talking to you. Hm. We'll see. {e:annoyed}
+
+# chat:wood lvl:0-4
+If you could build anything for your farm, what would it be?
+> good: A good solid barn | Barn. Yes. Everything else on a farm hangs off a good barn. {g:nod} {e:happy}
+> neutral: A nice porch to sit on | A porch. Hm. Not a bad idea. Watch the sunset off it.
+> poor: Something quick and cheap | Quick and cheap is how roofs fall in. Come back when you mean it.
+
+# chat:bridge lvl:2-4
+The old river bridge. Rebuild it the way it was, or stronger?
+> good: Stronger, so it lasts | That's it. Stronger. That's what he'd have said, in the end. {g:hand_on_chest} {e:proud}
+> neutral: Just the way it was | Hm. It looked good. It didn't last.
+> poor: Does the town even need it? | Ask anyone on the far bank. Then come back and ask me again.
+
+# gift:loved {g:nod} {e:happy}
+Hm. That's good, that is. Thank you.
+Well. You didn't have to. I'm glad you did.
+That's a proper gift. Solid. Thank you.
+
+# gift:loved item:hearty_stew {e:happy}
+Stew. A proper one. That'll see me through a whole roof.
+
+# gift:loved item:campfire_trout {e:happy}
+Trout off the fire. My father did it like this. Thank you.
+
+# gift:loved item:hazelnut {e:happy}
+Hazelnuts. I crack them with my thumb. Pilar hates it. Thank you.
+
+# gift:liked {g:nod}
+That'll do. Thank you.
+Useful. Good.
+Thanks, {player.short}.
+
+# gift:neutral
+Hm. Thank you.
+I'll put it somewhere.
+Right. Thanks.
+
+# gift:disliked {g:arms_crossed} {e:annoyed}
+No. Take it back. I don't eat those.
+Hm. No. Give it to Calvin, he eats anything.
+
+# birthday when:day {e:happy}
+How did you know? Pilar. Hm. Thank you.
+Forty-eight. Still climbing ladders. Thank you.
+
+# birthday when:before
+Pilar says my birthday's coming. I say it's just another Saturday.
+
+# bye
+Right then.
+Back to it.
+Mind the nails on your way out.
+That's it, then.
+
+# bye lvl:3-4 {g:nod}
+See you, {player.short}. Keep it level.
+Off you go. Come by if the roof leaks.
+
+# shop lvl:0-4
+Plans on the counter. Pick one and I'll tell you when it'll stand.
+Coop, barn, silo, fence. All built overnight, if the timber's in.
+I don't do cheap. I do solid. Solid lasts.
+Every building here comes with my name on it. I don't put my name on rubbish.
+Fence by the metre. Gates by the gate.
+
+# shop lvl:3-4
+For you, I'll throw in the hinges. Don't spread it about.
+I'll put your order first. Calvin can wait.
+
+# shop lvl:0-2 time:dawn,morning
+Morning. Order before noon, the timber goes out by cart.
+Early. Good. Plans are on the counter.
+Morning. Have a look. Ask before you climb on anything.
+
+# shop lvl:0-2 time:day
+Afternoon. Need a building, or just shade? Both are free to look at.
+Afternoon. Have a look at the coop plans. Good coop. I built the first one myself.
+Back again. Made up your mind? Take your time. I mean that. Take your time.
+
+# shop lvl:0-2 time:evening,night
+Evening. Quick, I'm locking the yard.
+Last order of the day. Make it a good one.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}. I sharpened the pencils for you. Let's build something.
+{player.short}. Coffee's in the flask. Plans first, coffee after.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. I've been sketching a porch for your house. Just in case.
+There you are. Come and see the timber that came in. Lovely grain.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. I'll keep the lamp on. One plan. Then home.

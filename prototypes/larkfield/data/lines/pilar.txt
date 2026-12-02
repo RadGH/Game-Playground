@@ -1,0 +1,189 @@
+# Pilar Brennick — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: warm, unhurried, a painter's eye. Talks in colours and moods; says "oh", "lovely", "come in". Florist and
+# nursery keeper, married to Hugo (teases him gently), a soft rivalry with Mabel over flowers versus food, loves bees
+# and the old flower clock in the square. Never pushy about selling; asks how things make you feel.
+
+# greet lvl:0-2 time:dawn,morning
+Oh, good morning. You're the new farmer. Come in, the dew's still on everything.
+Morning. Mind the trays, the seedlings are having a lie-in.
+Hello! Early riser. The light is best now, before it goes flat.
+Morning. Hugo's already gone. He leaves before the birds, that man.
+
+# greet lvl:0-2 time:day
+Afternoon. Look at that sky. Nearly the blue of a cornflower.
+Hello again. I was just talking to the sweet peas. They didn't answer.
+Oh, hello. Come and stand in the shade a minute, it's lovely here.
+Afternoon. Pilar, from the nursery. You'll see me with dirt on my nose. Always.
+
+# greet lvl:0-2 time:evening,night
+Evening. The white flowers glow a bit at dusk. Have you noticed?
+Oh, hello. Out late. The night-scented ones are just waking up.
+Evening. I'm watering. It's the only quiet hour in a nursery.
+
+# greet lvl:3-4 time:dawn,morning
+{player.short}! Morning. I put a cutting aside for you. Don't argue, it wants a home.
+Morning, {player.short}. You look like someone who slept. Good. Rare in this valley.
+There you are. I saw your field from the lane. Lovely straight rows. Hugo would approve.
+Morning, love. Tea's in the pot behind the counter. Help yourself.
+
+# greet lvl:3-4 time:day
+{player.short}. Sit with me a moment. The bees are working, so we don't have to.
+Afternoon, {player.short}. You've got the sun on your face. Suits you.
+Oh, good. I wanted someone to tell me if this yellow is too loud.
+Hello, {player.short}. Hugo asked after you. Well. He grunted. That's asking.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. Walk me to the gate? The evening primrose is opening.
+Evening. I'm too tired to be tidy. Come in anyway.
+{player.short}. Look at the moon on the glasshouse roof. Isn't it something.
+
+# greet lvl:0-4 season:spring {e:happy}
+Spring. Everything wants to be planted at once. Including me.
+Blossom on every branch. The whole valley smells like a jam jar.
+
+# greet lvl:0-4 season:summer
+Summer. The dahlias are showing off. I let them.
+Hot one. I've moved the shy plants into the shade. Shy people too, if they like.
+
+# greet lvl:0-4 season:autumn
+Autumn. The colours are all going warm. My favourite palette.
+Leaves everywhere. Hugo calls it mess. I call it a carpet.
+
+# greet lvl:0-4 season:winter
+Winter. Bare branches have their own beauty. You just have to look harder.
+Cold. I've got the glasshouse stove going. Come and stand by the geraniums.
+
+# greet lvl:0-4 weather:rain {e:happy}
+Rain! Lovely. I can stop watering and start painting.
+Soft rain. The petals hold it like little cups.
+
+# greet lvl:0-4 weather:snow {e:worried}
+Snow. My poor tender ones. I've wrapped them in sacking like babies.
+Snow on the glasshouse. I keep knocking it off with a broom. It keeps coming back.
+
+# greet lvl:0-4 place:nursery
+Welcome to the nursery. Flowers this side, little trees that side, me in the muddle.
+Come in, come in. Touch the leaves if you like. They don't mind.
+
+# small lvl:0-2
+Flowers aren't only pretty. The bees need them, and your crops need the bees.
+Mabel says you can't eat a tulip. She's right. You can't eat a sunset either.
+The old flower clock in the square used to bloom on the hour. It's bare now.
+Hugo builds things. I grow things. Between us we make a terrible mess and a nice house.
+Sweet peas like a cane to climb. So do most of us.
+
+# small lvl:3-4
+Hugo pretends he doesn't like the flowers on his workbench. He moves them into the light.
+I used to paint every Sunday by the lake. I'm starting again. Don't look at my skies.
+Would you grow a row of flowers for me one day? Any colour. I'd like to see what you'd choose.
+When I'm sad I repot something. By the third pot I'm fine.
+Mabel and I argue about flowers every week. She buys my lavender every month. Don't tell her I told you.
+
+# small lvl:0-4 weather:rain
+Rain on the glasshouse sounds like applause. For the plants, obviously.
+Grey day. Good for greens. Every green looks deeper in the rain.
+
+# chat:colours lvl:0-4
+If your farm were a colour, what colour would it be?
+> good: A soft green, like new shoots | Oh, yes. Hopeful. That's exactly it. {g:hand_on_chest} {e:happy}
+> neutral: Brown, mostly. It's soil | Honest. Brown's a good colour. It holds everything else.
+> poor: Colours don't matter much | Oh. Well. They matter to the bees, at least. {e:sad}
+
+# chat:bees lvl:0-4
+There's a bee on your sleeve. What do you do?
+> good: Let it walk off on its own | Good. They've work to do. So do you, I expect. {g:nod} {e:happy}
+> neutral: Brush it off gently | Gently. That's fine. They only sting when they're frightened.
+> poor: Swat it! | Oh, no. Please don't. They're half the reason anything grows here. {g:head_shake} {e:worried}
+
+# chat:flower_clock lvl:0-4
+The square had a flower clock once. Should we plant it again, do you think?
+> good: Yes, the town needs it | That's what I keep saying. You'll help me, won't you? {g:hands_clasped} {e:happy}
+> neutral: If there's time | There's never time. That's why we have to make it.
+> poor: Seems like a lot of work for flowers | It is. Most lovely things are. {g:shrug}
+
+# chat:gifts lvl:2-4
+What's the best gift you've ever been given?
+> good: Something someone made by hand | Yes. You can feel the hours in it. {e:happy}
+> neutral: Something I'd been saving for | Practical. Hugo would say the same.
+> poor: Money, honestly | Ha. Well. Money doesn't wilt, I'll give it that.
+
+# gift:loved {g:hand_on_chest} {e:happy}
+Oh! Oh, that's lovely. You remembered.
+For me? I'll put it where I see it first thing in the morning.
+You've made my whole week. Truly. Thank you.
+
+# gift:loved item:dahlia {e:happy}
+A dahlia! Look at all those petals, folded like a little ballgown. Thank you.
+
+# gift:loved item:lavender {e:happy}
+Lavender. I'll hang it in the kitchen. Hugo will complain and then sleep like a baby.
+
+# gift:loved item:cherry {e:happy}
+Cherries! Oh, these take me back. My grandmother had a tree by her door.
+
+# gift:liked {g:nod}
+That's very kind. Thank you.
+How lovely. I'll find a jar for it.
+Thank you, {player.short}. It's a happy colour.
+
+# gift:neutral
+Oh. Thank you. I'm sure I'll find a use for it.
+That's thoughtful of you.
+Thank you. Hugo might like it.
+
+# gift:disliked {g:look_away} {e:sad}
+Oh. That's... thank you. I'll pass it to Hugo.
+I'm sorry, I can't bear the smell of it. You weren't to know.
+
+# birthday when:day {e:happy}
+You remembered my birthday? Oh, come here. Thank you.
+Forty-five today. I feel about nineteen and look about sixty. Thank you, love.
+
+# birthday when:before
+It's my birthday soon. Hugo always forgets until the day. Then he builds me something.
+
+# bye
+Off you go. Mind the trays.
+Come back soon.
+Bye, now. Go and grow something.
+Take a sprig of mint for the walk.
+
+# bye lvl:3-4 {g:wave}
+Bye, {player.short}. Say hello to your field for me.
+See you soon, love.
+
+# shop lvl:0-4
+Flower seeds on the shelf, little trees by the wall. Ask me anything.
+Bees love the lavender. So will you, once it's out.
+Sweet peas are easy and they climb anything. Good for a start.
+Everything here was raised from seed in that glasshouse. I talk to all of it.
+Compost's rich this week. Your soil will drink it up.
+
+# shop lvl:3-4
+For you, I'll pick the strongest seedlings myself.
+Friends' price. Don't tell Hugo, he does the books.
+
+# shop lvl:0-2 time:dawn,morning
+Morning. The seed packets are fresh, I filled them last night.
+Early! Good. The tulips sell first, before the sun gets to them.
+Morning. Have a look round. The tags tell you when everything flowers.
+
+# shop lvl:0-2 time:day
+Afternoon. Take your time. Plants don't hurry and neither do I.
+Hello. If you want bees on your farm, start with lavender.
+Afternoon. Have a look. Pick the colour that makes you smile.
+
+# shop lvl:0-2 time:evening,night
+Evening. I'm about to close, but come in. Quickly, the moths are coming too.
+Last customer. I'll keep the lamp lit while you choose.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}. I set aside a packet of something special. Look under the counter.
+{player.short}! Tea first, shopping after.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. Your sweet peas did well, I hear. Want more?
+There you are. I've been saving the good compost for you.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. For you I'm never closed. Well. For a little while.

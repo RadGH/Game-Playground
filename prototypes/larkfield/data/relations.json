@@ -1,5 +1,5 @@
 {
-  "_doc": "Directional feelings between townsfolk (PLAN §2.17; the Lingo relations.js factors): from → to → { warmth, trust, familiarity } each −1..1, plus an optional plain-word tag for lines. Directional on purpose: Agnes may trust Ezra more than he trusts her. Round 1: the six of the first playable; pairs with people who come in later rounds are added with them.",
+  "_doc": "Directional feelings between townsfolk (PLAN §2.17; the Lingo relations.js factors): from → to → { warmth, trust, familiarity } each −1..1, plus an optional plain-word tag for lines. Directional on purpose: Agnes may trust Ezra more than he trusts her. Round 1: the six of the first playable; round 2 adds Pilar, Hugo, Calvin, Fergus, Hollis, Delphine (and the first six toward them); pairs with people who come in later rounds are added with them.",
   "agnes": {
     "ezra": {
       "warmth": 0.5,
@@ -30,6 +30,18 @@
       "trust": 0.6,
       "familiarity": 0.8,
       "tag": "neighbour"
+    },
+    "hugo": {
+      "warmth": 0.6,
+      "trust": 0.8,
+      "familiarity": 0.8,
+      "tag": "respects"
+    },
+    "pilar": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "flower_clock"
     }
   },
   "ezra": {
@@ -62,6 +74,18 @@
       "trust": 0.5,
       "familiarity": 0.7,
       "tag": "customer"
+    },
+    "fergus": {
+      "warmth": 0.7,
+      "trust": 0.7,
+      "familiarity": 0.9,
+      "tag": "old_friend"
+    },
+    "calvin": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "old_tractor"
     }
   },
   "mabel": {
@@ -94,6 +118,18 @@
       "trust": 0.4,
       "familiarity": 0.6,
       "tag": "weather"
+    },
+    "pilar": {
+      "warmth": 0.2,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "gentle_rivalry"
+    },
+    "delphine": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "wheat"
     }
   },
   "otto": {
@@ -126,6 +162,18 @@
       "trust": 0.6,
       "familiarity": 0.7,
       "tag": "regular"
+    },
+    "fergus": {
+      "warmth": 0.4,
+      "trust": 0.4,
+      "familiarity": 0.8,
+      "tag": "weather_arguments"
+    },
+    "hollis": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "radio_log"
     }
   },
   "june": {
@@ -158,6 +206,18 @@
       "trust": 0.4,
       "familiarity": 0.7,
       "tag": "regular"
+    },
+    "calvin": {
+      "warmth": 0.95,
+      "trust": 0.95,
+      "familiarity": 0.98,
+      "tag": "spouse"
+    },
+    "delphine": {
+      "warmth": 0.8,
+      "trust": 0.7,
+      "familiarity": 0.9,
+      "tag": "pie_rival"
     }
   },
   "teodor": {
@@ -190,6 +250,240 @@
       "trust": 0.6,
       "familiarity": 0.7,
       "tag": "lottie_mentor"
+    },
+    "calvin": {
+      "warmth": 0.7,
+      "trust": 0.7,
+      "familiarity": 0.9,
+      "tag": "school_friend"
+    }
+  },
+  "pilar": {
+    "hugo": {
+      "warmth": 0.9,
+      "trust": 0.9,
+      "familiarity": 0.95,
+      "tag": "spouse"
+    },
+    "mabel": {
+      "warmth": 0.2,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "gentle_rivalry"
+    },
+    "delphine": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "friend"
+    },
+    "agnes": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "flower_clock"
+    },
+    "june": {
+      "warmth": 0.6,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "neighbour"
+    },
+    "hollis": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.6,
+      "tag": "saplings"
+    }
+  },
+  "hugo": {
+    "pilar": {
+      "warmth": 0.9,
+      "trust": 0.95,
+      "familiarity": 0.95,
+      "tag": "spouse"
+    },
+    "calvin": {
+      "warmth": 0.1,
+      "trust": 0.6,
+      "familiarity": 0.85,
+      "tag": "rival"
+    },
+    "agnes": {
+      "warmth": 0.6,
+      "trust": 0.8,
+      "familiarity": 0.8,
+      "tag": "respects"
+    },
+    "delphine": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "pie_lunch"
+    },
+    "ezra": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "old_hand"
+    },
+    "fergus": {
+      "warmth": 0.4,
+      "trust": 0.5,
+      "familiarity": 0.6,
+      "tag": "ferry_timber"
+    }
+  },
+  "calvin": {
+    "june": {
+      "warmth": 0.95,
+      "trust": 0.95,
+      "familiarity": 0.98,
+      "tag": "spouse"
+    },
+    "hugo": {
+      "warmth": 0.15,
+      "trust": 0.6,
+      "familiarity": 0.85,
+      "tag": "rival"
+    },
+    "teodor": {
+      "warmth": 0.7,
+      "trust": 0.7,
+      "familiarity": 0.9,
+      "tag": "school_friend"
+    },
+    "fergus": {
+      "warmth": 0.5,
+      "trust": 0.5,
+      "familiarity": 0.6,
+      "tag": "outboard"
+    },
+    "delphine": {
+      "warmth": 0.5,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "neighbour"
+    },
+    "ezra": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "old_tractor"
+    }
+  },
+  "fergus": {
+    "ezra": {
+      "warmth": 0.7,
+      "trust": 0.7,
+      "familiarity": 0.9,
+      "tag": "old_friend"
+    },
+    "otto": {
+      "warmth": 0.3,
+      "trust": 0.4,
+      "familiarity": 0.8,
+      "tag": "weather_arguments"
+    },
+    "hollis": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.6,
+      "tag": "the_water"
+    },
+    "calvin": {
+      "warmth": 0.5,
+      "trust": 0.5,
+      "familiarity": 0.6,
+      "tag": "outboard"
+    },
+    "delphine": {
+      "warmth": 0.5,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "inn_regular"
+    },
+    "hugo": {
+      "warmth": 0.4,
+      "trust": 0.5,
+      "familiarity": 0.6,
+      "tag": "ferry_timber"
+    }
+  },
+  "hollis": {
+    "otto": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "radio_log"
+    },
+    "pilar": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.6,
+      "tag": "saplings"
+    },
+    "fergus": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.6,
+      "tag": "the_water"
+    },
+    "mabel": {
+      "warmth": 0.4,
+      "trust": 0.5,
+      "familiarity": 0.5,
+      "tag": "seeds"
+    },
+    "ezra": {
+      "warmth": 0.5,
+      "trust": 0.5,
+      "familiarity": 0.6,
+      "tag": "the_old_oak"
+    },
+    "june": {
+      "warmth": 0.5,
+      "trust": 0.5,
+      "familiarity": 0.6,
+      "tag": "regular"
+    }
+  },
+  "delphine": {
+    "june": {
+      "warmth": 0.8,
+      "trust": 0.7,
+      "familiarity": 0.9,
+      "tag": "pie_rival"
+    },
+    "pilar": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "friend"
+    },
+    "mabel": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "wheat"
+    },
+    "hugo": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "pie_lunch"
+    },
+    "agnes": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "neighbour"
+    },
+    "calvin": {
+      "warmth": 0.5,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "neighbour"
     }
   }
 }

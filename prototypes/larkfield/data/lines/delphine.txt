@@ -1,0 +1,193 @@
+# Delphine Holloway — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: brisk, warm, a perfectionist about dough, quick to laugh. Says "proper", "loaf", "the ovens", "pet". Baker at
+# Holloway Bakery next to the inn, up at half four; sister of Baxter (they live over the inn); friendly pie rival of
+# June; buys wheat through Mabel. Hates a heatwave (the dough over-proves). Gives away the end piece of every loaf.
+
+# greet lvl:0-2 time:dawn,morning
+Morning! Mind the step, the floor's floured. First batch is out.
+Morning. You're the new farmer. You look like you need bread. Everyone does.
+Hello, pet. Early. Good. The rolls are still warm.
+Morning! Don't touch the loaves, they're still talking.
+
+# greet lvl:0-2 time:day
+Afternoon. Shelves are half empty. The morning lot are vultures.
+Hello again. Afternoon's when I do the pies. Smell that? Rhubarb.
+Afternoon. Sit, if you like. Not on the flour sack. That's lunch for tomorrow.
+Oh, hello. Delphine. Bakery. Baxter's sister. In that order, mostly.
+
+# greet lvl:0-2 time:evening,night
+Evening. I'm half asleep. Ovens at half four, you see.
+Evening! Out for a walk? Good. I'm out for a yawn.
+Evening, pet. Bakery's shut. My eyes are nearly shut too.
+
+# greet lvl:3-4 time:dawn,morning
+{player.short}! Morning. I kept you the end piece. Bakers get the end piece. Now so do you.
+Morning, pet. Taste this and tell me the truth. No, the actual truth.
+There you are. Sit on the stool, the bun tray needs company.
+Morning, {player.short}. June came by and stole a croissant. Don't let me catch you doing the same.
+
+# greet lvl:3-4 time:day
+Afternoon, {player.short}. You've flour on your elbow. Oh, that's mine. Sorry.
+{player.short}! Good. Help me carry these to the Kettle. It's an excuse to chat.
+Afternoon. Baxter's asleep upstairs. If you hear snoring, it isn't the oven.
+Afternoon, pet. Look at this crust. Proper. That's a proper crust.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. Supper at the inn? Baxter does a stew. It's nearly as good as mine.
+Evening. Walk me home? It's only next door. Still.
+{player.short}. I can't stay up long. The dough's resting and so must I.
+
+# greet lvl:0-4 season:spring
+Spring! Rhubarb's in. I'm going to make so many crumbles.
+Spring. Light mornings. I don't feel like a mole any more.
+
+# greet lvl:0-4 season:summer
+Summer. Strawberries, cream, a tart. Then sleep.
+Summer. The kitchen's a furnace by nine. I bake before the sun.
+
+# greet lvl:0-4 season:autumn
+Autumn. Apples, plums, the Harvest Show. My favourite time.
+Autumn. Pie season. June thinks it's her season. It's mine.
+
+# greet lvl:0-4 season:winter {e:happy}
+Winter! The ovens keep the whole street warm. Everyone pops in to stand by them.
+Snow. Lovely. Dough behaves in the cold. So do customers.
+
+# greet lvl:0-4 weather:snow {e:happy}
+Snow! Best baking weather there is. Cool kitchen, warm loaves.
+Snowing. I'll do a cinnamon batch. It's a rule.
+
+# greet lvl:0-4 weather:heatwave {e:worried}
+This heat. The dough's rising before I've finished kneading it.
+Too hot. I've been up since three just to beat the sun.
+
+# greet lvl:0-4 weather:rain
+Rain. Good day for staying in and buying a cake.
+Wet out. Come in by the oven and dry off.
+
+# greet lvl:0-4 place:bakery
+Holloway Bakery. Bread, buns, pies. All baked this morning.
+Come in, come in. Point at what you want. I'll tell you if you're right.
+
+# small lvl:0-2
+A loaf is honest. It tells you exactly what you did to it.
+June and I have a pie rivalry. Nobody remembers how it started. We'll never stop.
+Baxter runs the inn. I run the bakery. Mother ran both and never sat down.
+I buy my wheat through Mabel. She haggles like a fox. I haggle back.
+Good bread needs three things. Flour, time, and somebody who won't rush it.
+
+# small lvl:3-4
+My grandmother had a pie recipe. Lost it at a fair in the city. I've been chasing it for years.
+You've a good palate, {player.short}. I can tell by your face when you taste things.
+I entered the city fair once. Came second. Still annoyed. Very politely annoyed.
+If you ever grow rhubarb, bring me the first stalks. I'll make you something proper.
+Baxter's a softie. Don't tell him I said so. He'll start crying into the beer.
+
+# small lvl:0-4 weather:rain
+Rain. Everybody comes in for a warm bun and stays for gossip.
+Rainy days, I make soup bread. Soup bread is bread for dunking. Very important.
+
+# chat:crust lvl:0-4
+Soft crust or hard crust?
+> good: A proper crisp crust | Yes! Someone who understands. Crisp outside, soft inside. {g:thumbs_up} {e:happy}
+> neutral: Soft, for sandwiches | Fair. Sandwiches are important. I won't argue. Much.
+> poor: I don't really eat bread | You don't... oh, pet. We'll fix that. {g:hand_to_forehead} {e:surprised}
+
+# chat:pie lvl:0-4
+June's pie or mine. Be honest.
+> good: Yours, obviously | Ha! I knew it. Don't tell June. Actually, do. {g:laugh} {e:laughing}
+> neutral: Both are lovely | Diplomatic. You'd do well on the council.
+> poor: June's, I think | June's! Well. I'll have to try harder. Watch out, June. {e:annoyed}
+
+# chat:early lvl:0-4
+Up at half four every morning. Could you do it?
+> good: For fresh bread, yes | That's the spirit. The first loaf's worth every yawn. {g:nod} {e:proud}
+> neutral: Maybe once or twice | Once or twice is how it starts. Then it's thirty years.
+> poor: Never in a hundred years | Ha! Then you'll buy your bread from me. That's fine too.
+
+# chat:fruit lvl:2-4
+Harvest Show pie. Apple, plum or cherry?
+> good: Apple, done properly | Apple. Proper and simple. The judges can't argue with a good apple. {g:nod} {e:happy}
+> neutral: Plum, something different | Plum. Bold. I like bold.
+> poor: Whatever's cheapest | Cheapest! Pet. It's the Harvest Show. {g:wag_finger}
+
+# gift:loved {g:hand_on_chest} {e:happy}
+Oh, you lovely thing. Thank you!
+That's going straight into something special. Thank you!
+You've been asking around, haven't you. Thank you, pet.
+
+# gift:loved item:rhubarb {e:happy}
+Rhubarb! Oh, a crumble. No, a tart. No, both. Thank you!
+
+# gift:loved item:honey {e:happy}
+Honey. For the honey bread. You've made my whole week.
+
+# gift:loved item:strawberry {e:happy}
+Strawberries! Shortcake tonight. You're getting a slice.
+
+# gift:liked {g:nod}
+That's useful, thank you.
+Lovely. That'll go in the next batch.
+Thank you, {player.short}.
+
+# gift:neutral
+Oh. Thank you, pet.
+I'll find a use for it. I always do.
+That's kind. Thank you.
+
+# gift:disliked {g:look_away} {e:annoyed}
+Fish? In a bakery? Oh, pet. No.
+Wild garlic. Everything will taste of it for a week. Take it back, please.
+
+# birthday when:day {e:happy}
+My birthday! Baxter forgot. You didn't. Thank you.
+Forty-one. Still the best baker in the valley. Thank you, love.
+
+# birthday when:before
+My birthday's coming. I bake my own cake. Nobody else dares.
+
+# bye
+Off you go. Mind the flour.
+Bye, pet.
+See you tomorrow. Early.
+Take a bun for the walk.
+
+# bye lvl:3-4 {g:wave}
+Bye, {player.short}. Come back for the second batch.
+See you, pet. Tell June I said hello. Nicely.
+
+# shop lvl:0-4
+Bread, buns, pies. All made this morning by these two hands.
+The rhubarb crumble's going fast. Just saying.
+Everything here was flour at four o'clock this morning.
+A loaf keeps two days. A cake keeps one. A pie keeps till somebody finds it.
+Try the honey bread. It's the best thing I do. Don't tell the crumble.
+
+# shop lvl:3-4
+For you, the warm one from the back.
+Friend's price. Baxter does the sums, so don't tell Baxter.
+
+# shop lvl:0-2 time:dawn,morning
+Morning! First batch out. Point at anything.
+Early, good. The buns go by nine.
+Morning, pet. Mind the trays, they're hot.
+
+# shop lvl:0-2 time:day
+Afternoon. Not much left, but what's left is good.
+Back again? The pies just came out.
+Afternoon. I'll be shutting soon. Take what you can carry.
+
+# shop lvl:0-2 time:evening,night
+Evening. I'm shut, really. But come in. One thing.
+Last bun of the day. It's yours if you want it.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}! I baked one with your name on it. Not literally. Nearly.
+{player.short}. Taste this first. Then shop.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. I saved you the last tart. Don't tell anyone.
+There you are. Help me pick the best loaf for the inn tonight.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. I'll open up for you. Quick, before I fall asleep.

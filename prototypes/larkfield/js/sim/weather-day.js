@@ -51,6 +51,9 @@ function setKind(y, rec, kind, why, fixes) {
   rec.forecast = forecastFor({ seed: y.seed, day: rec.day, kind, lead: 1, accuracyBonus: y.accuracyBonus || 0 });
 }
 
+/** Testers' dev hook (world.dev weather): one day's kind changed the kit's way (rain amounts follow the kind). */
+export function forceKind(yw, dayIdx, kind) { const rec = yw.days[dayIdx]; if (rec && KIT.kinds[kind]) setKind(yw, rec, kind, 'dev', []); return rec?.kind; }
+
 /**
  * Larkfield's fixed days (§2.4), applied in this order (later rules win): a real winter (≥ minSnowDays snow days: the
  * coldest grey / wet winter days turn to snow), a warm summer (≥ minHeatDays heatwave days: the hottest clear / dry

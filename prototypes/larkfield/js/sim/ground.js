@@ -18,6 +18,7 @@
 //   G.wants(x, z, radius)       [[tx, tz]…] tiles around a point that are not loaded yet (the Worker fetches them)
 //   G.town                      { resolve(place, spot), route(fromAt, toAt), places } for js/sim/schedule.js pathAt
 //   G.routeMisses               legs nav could not route (drawn straight; tests keep it at 0)
+//   G.walkRoute(from, to)       walking waypoints [[x, z]…] round walls, fences and trees, through doors (bots, browser tests)
 import { createTerrain } from '../world/terrain.js';
 import { createWalk, PERSON_R } from '../world/walk.js';
 import { createNav } from '../world/nav.js';
@@ -174,6 +175,57 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
     routes.set(key, pts);
     return pts;
   }
+  // ------------------------------------------------------------------ a walker's route (bots, the browser path test)
+  /** can a body walk straight from p to q ([x, z]) — sampled every 0.25 m with a little room to spare */
+  const clear = (p, q, r = PERSON_R + 0.05) => { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.25)); for (let k = 0; k <= n; k++) if (!walk.fits(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, r)) return false; return true; };
+  /** A* on a 0.5 m grid over the walk check, inside the box round p and q (+ pad m), string-pulled → [[x, z]…] | null */
+  function finePath(p, q, { pad = 24, step = 0.5, r = PERSON_R + 0.08, maxNodes = 250000 } = {}) {
+    sync();
+    const x0 = Math.min(p[0], q[0]) - pad, z0 = Math.min(p[1], q[1]) - pad, W = Math.ceil((Math.abs(q[0] - p[0]) + 2 * pad) / step) + 1, H = Math.ceil((Math.abs(q[1] - p[1]) + 2 * pad) / step) + 1;
+    const cell = (x, z) => [Math.round((x - x0) / step), Math.round((z - z0) / step)], at = (i, k) => [x0 + i * step, z0 + k * step];
+    const okC = new Int8Array(W * H).fill(-1), fit = (i, k) => { if (i < 0 || k < 0 || i >= W || k >= H) return false; const c = k * W + i; if (okC[c] < 0) { const [x, z] = at(i, k); okC[c] = walk.fits(x, z, r) ? 1 : 0; } return okC[c] === 1; };
+    const [si, sk] = cell(...p), [ei, ek] = cell(...q);
+    const g = new Float32Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1), shut = new Uint8Array(W * H);
+    const open = [[0, si, sk]]; g[sk * W + si] = 0; let n = 0, found = false;
+    const push = e => { open.push(e); let i = open.length - 1; while (i > 0) { const pa = (i - 1) >> 1; if (open[pa][0] <= open[i][0]) break; [open[pa], open[i]] = [open[i], open[pa]]; i = pa; } };
+    const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, rr = l + 1; let m = i; if (l < open.length && open[l][0] < open[m][0]) m = l; if (rr < open.length && open[rr][0] < open[m][0]) m = rr; if (m === i) break; [open[m], open[i]] = [open[i], open[m]]; i = m; } } return top; };
+    while (open.length && n++ < maxNodes) {
+      const [, i, k] = pop(), c = k * W + i;
+      if (shut[c]) continue; shut[c] = 1;
+      if (Math.abs(i - ei) <= 2 && Math.abs(k - ek) <= 2) { found = c; break; }      // within a metre: a spot by furniture may not fit the margin
+      for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const ni = i + di, nk = k + dk;
+        if (!fit(ni, nk) || (di && dk && (!fit(i + di, k) || !fit(i, k + dk)))) continue;
+        const nc = nk * W + ni, ng = g[c] + (di && dk ? Math.SQRT2 : 1);
+        if (ng < g[nc]) { g[nc] = ng; from[nc] = c; push([ng + Math.hypot(ni - ei, nk - ek), ni, nk]); }
+      }
+    }
+    if (found === false) return null;
+    const cells = []; for (let c = found; c >= 0; c = from[c]) cells.push(at(c % W, (c - c % W) / W));
+    cells.reverse(); cells[0] = p; cells.push(q);
+    const out = [p]; let a = 0;                         // string-pull: the farthest point still in a straight line
+    while (a < cells.length - 1) { let b = cells.length - 1; while (b > a + 1 && !clear(cells[a], cells[b])) b--; out.push(cells[b]); a = b; }
+    return out;
+  }
+  /** from → to ([x, y, z] or [x, z]) as walking waypoints [[x, z]…]: the nav route for long trips (roads, doors), every leg
+   *  that cannot be walked straight (an inner wall, a fence, a tree) replaced by a fine path round it */
+  G.walkRoute = (from, to) => {
+    sync();
+    const a = [from[0], from.length > 2 ? from[2] : from[1]], b = [to[0], to.length > 2 ? to[2] : to[1]];
+    let pts = Math.hypot(b[0] - a[0], b[1] - a[1]) < 150 ? [a, b] : route([a[0], 0, a[1]], [b[0], 0, b[1]]);
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const p = out[out.length - 1], q = pts[i];
+      if (clear(p, q)) { out.push(q); continue; }
+      const f = finePath(p, q) || finePath(p, q, { r: PERSON_R + 0.02, step: 0.25, pad: 16 });     // a tight door: a finer grid, less margin
+      if (f) out.push(...f.slice(1)); else out.push(q);
+    }
+    // drop the waypoints a straight walk skips
+    const pull = [out[0]]; let i = 0;
+    while (i < out.length - 1) { let j = out.length - 1; while (j > i + 1 && !(Math.hypot(out[j][0] - out[i][0], out[j][1] - out[i][1]) < 60 && clear(out[i], out[j]))) j--; pull.push(out[j]); i = j; }
+    return pull.map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100]);
+  };
+
   const resolve = (place, spot) => { sync(); return staticOf(world, tiles).places.resolve(place, spot); };
   G.town = { resolve, route, placeOfPoint, places: P };
   return G;

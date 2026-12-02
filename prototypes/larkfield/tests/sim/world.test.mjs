@@ -187,3 +187,20 @@ test('a new farm starts on the farmhouse porch, facing the yard', () => {
   assert.ok(me.pos[2] > door[2], 'outside, in front of the door');
   assert.ok(Math.abs(me.yaw) < 0.01, `facing the yard (yaw ${me.yaw})`);
 });
+
+test('a tap that turns into a hold goes on along the row with the same verb (never till → plant on one tile)', () => {
+  const w = createFarmWorld({ seed: 4, data, now: 1000 });
+  w.join('p1', { name: 'Robin' });
+  const L = w.farm.layout, i = L.tilled[0] + 3, j = L.tilled[1];
+  const c = tileCentre(w.farm, i, j - 1);
+  w.moveTo('p1', [c[0], 0, c[2] - 0.3]);
+  let seq = 0;
+  w.step(0.05, [{ player: 'p1', seq: ++seq, mx: 0, mz: 0.2, act: false, held: false }]);          // face south
+  w.moveTo('p1', [c[0], 0, c[2]]);
+  for (let k = 0; k < 8; k++) w.step(0.05, [{ player: 'p1', seq: ++seq, mx: 0, mz: 0, act: true, held: false }]);   // the tap…
+  for (let k = 0; k < 80; k++) w.step(0.05, [{ player: 'p1', seq: ++seq, mx: 0, mz: 0, act: true, held: true }]);  // …held on
+  w.step(0.05, [{ player: 'p1', seq: ++seq, mx: 0, mz: 0, act: false, held: false }]);
+  const g = jj => w.farm.ground[jj * w.farm.w + i], crop = jj => w.farm.crop[jj * w.farm.w + i];
+  assert.deepEqual([g(j), g(j + 1), g(j + 2)], [1, 1, 1], 'three tiles tilled along the row');
+  assert.equal(crop(j), 0, 'nothing planted on the first tile by the same hold');
+});

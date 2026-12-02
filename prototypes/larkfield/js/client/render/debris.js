@@ -58,7 +58,7 @@ export function createDebris(root, { farm, heightAt, quality = 'medium', wind = 
         continue;
       }
       const spec = debrisSpec(p.row === 'log' ? 'stump' : p.row);
-      if (p.row === 'log') { trees.push({ id: 'birch', state: 'log', x: p.x, z: p.z, y: p.y, rot: p.rot }); continue; }
+      if (p.row === 'log') { trees.push({ id: 'oak', state: 'log', x: p.x, z: p.z, y: p.y, rot: p.rot }); continue; }
       if (spec.from === 'treekit') { trees.push({ id: spec.id, state: spec.state, x: p.x, z: p.z, y: p.y, rot: p.rot }); continue; }
       if (spec.from === 'biomekit') {
         // weeds come in little clumps (2-3 tufts), stones alone

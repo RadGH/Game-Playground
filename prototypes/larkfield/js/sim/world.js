@@ -36,7 +36,7 @@ import { createFarm, contextAt, toolTiles, useArea, rowNext, VERBS, tilesPatch, 
 import { growNight, soilNight, morningWater, seasonStart, isRipe, cropIdAt } from './crops.js';
 import { newBag, add, take, count, room, itemOf, free } from './items.js';
 import { startTools, area as toolArea, canHolds, tierOf } from './tools.js';
-import { yearWeather, weatherView, farmOutlook, forecastLines, sorryLine, waters, forecastBonus, dayRecord, dayKind } from './weather-day.js';
+import { yearWeather, weatherView, farmOutlook, forecastLines, sorryLine, waters, forecastBonus, dayRecord, dayKind, forceKind } from './weather-day.js';
 import { newPrices, stepPrices, shipBin, saleValue, unitPrice } from './economy.js';
 import * as shop from './shop.js';
 import { friendOf, levelOf, addPoints, firstTalkPoints, decay } from './people.js';
@@ -85,9 +85,13 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   const G = ground || (hasGround(data.world) ? createGround({ world: data.world, save: S.stateLayer }) : null);
   G?.syncOpen(S.stateLayer?.open);
   const townWorld = town || G?.town || createTownResolver({ places: data.world?.places || {}, nav: data.world?.nav || { nodes: {}, edges: [] } });
-  const rt = { players: {}, dirty: new Set(), pending: [], t: 0, tick: 0, passOut: false, refusedAt: {} };
+  const rt = { players: {}, dirty: new Set(), pending: [], t: 0, tick: 0, passOut: false, refusedAt: {}, devWeather: new Map() };
   const years = new Map();
-  const yearOf = y => { const k = `${y}:${S.weather.forecastBonus}`; if (!years.has(k)) years.set(k, yearWeather({ seed: S.seed, year: y, bonus: S.weather.forecastBonus, data })); return years.get(k); };
+  const yearOf = y => {
+    const k = `${y}:${S.weather.forecastBonus}`;
+    if (!years.has(k)) { const yw = yearWeather({ seed: S.seed, year: y, bonus: S.weather.forecastBonus, data }); for (const [d, kind] of rt.devWeather.get(y) || []) forceKind(yw, d, kind); years.set(k, yw); }
+    return years.get(k);
+  };
 
   // ------------------------------------------------------------------ helpers
   const clock = () => S.clock;
@@ -156,13 +160,13 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     return { verb: c.verb, label: c.label, ok: c.ok, ...(c.why && !c.ok ? { why: c.why } : {}), tile, area: tool ? toolArea(data, tool, tier) : [1, 1] };
   }
 
-  function peopleNear(pos) {
+  function peopleNear(pos, near = NEAR) {
     const out = [];
     for (const [pid, person] of Object.entries(data.people || {})) {
       if (pid.startsWith('_') || person.arrives) continue;
       const st = S.people[pid] || {};
       const at = pathAt(person, abs(), S.clock.minute, { data, world: townWorld, weather: kindNow(), mood: st.mood || 'fine' });
-      if (!at.pos || Math.hypot(at.pos[0] - pos[0], at.pos[2] - pos[2]) > NEAR) continue;
+      if (!at.pos || Math.hypot(at.pos[0] - pos[0], at.pos[2] - pos[2]) > near) continue;
       out.push({ id: pid, pos: at.pos.map(v => Math.round(v * 100) / 100), yaw: Math.round(at.yaw * 100) / 100, activity: at.activity, mood: st.mood || 'fine', talkable: at.activity !== 'sleep', talked: false, thought: null });
     }
     return out;
@@ -302,8 +306,14 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       const pressed = inp.act && !r.lastAct;
       // a held button works along the row and STOPS at its end (PLAN §2.3): it never starts on the next tile's new verb
       // (plant the tile it just harvested, hoe past the row) until the button is let go and pressed again
+      // the hold begins after a tap already worked the first tile (the client counts a press as "held" after 0.35 s): go on
+      // to the NEXT tile with the SAME verb, never a second verb on the tile just worked (till → plant on one tile)
+      if (!pressed && inp.act && inp.held && !r.row && !r.rowDone && r.last) {
+        const n = rowNext(farm, r.last.tile, facingOf(p.yaw), r.last.verb, verbCtx(id));
+        if (n.tile) r.row = { tile: n.tile, verb: r.last.verb }; else r.rowDone = true;
+      }
       if ((pressed || (inp.act && inp.held && !r.rowDone)) && r.cool <= 0) act(id, inp.held);
-      if (!inp.act) { r.row = null; r.rowDone = false; }
+      if (!inp.act) { r.row = null; r.rowDone = false; r.last = null; }
       r.lastAct = inp.act; r.held = !!inp.held;
     }
     for (const [k, r] of Object.entries(rt.players)) if (!latest[k]) r.cool = Math.max(0, r.cool - dt);
@@ -324,6 +334,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     if (c.verb === 'none' || !c.ok) { r.row = null; r.rowDone = !!held; refuse(id, c.why || 'Nothing here', `refused:${c.verb}`); return; }
     const res = useTile(id, tile, c.verb, c.item || null);
     if (!res.ok) { r.row = null; r.rowDone = !!held; return; }
+    r.last = { tile, verb: c.verb };
     if (held) { const n = rowNext(farm, tile, facingOf(p.yaw), c.verb, verbCtx(id)); r.row = n.tile ? { tile: n.tile, verb: c.verb } : null; r.rowDone = !r.row; }
     else r.row = null;
     // the player steps onto the row as it goes (the client predicts the same)
@@ -749,6 +760,26 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   function exportSave() { S.farm = encodeFarm(farm); S.savedAt = now; S.playedAt = now; return structuredClone(S); }
   function events() { const e = rt.pending; rt.pending = []; return e; }
 
-  return { step, apply, snapshot, tiles, farmTiles, endDay, dayOver, export: exportSave, events, join, leave, welcome, moveTo, ground: G,
+  /**
+   * Testers' hooks (the solo Worker's `__dev`, never the co-op server; tests/ui/player-path.mjs; README "Dev hooks"):
+   *   { op: 'weather', kind, when: 'today' | 'tomorrow' }   force a day's weather (not saved: gone after a reload)
+   *   { op: 'minute', minute }                              set the clock (e.g. to the evening, so the bed takes you)
+   *   { op: 'people' }                                      where everyone is now [{ id, pos, activity }]
+   *   { op: 'route', from, to }                             walking waypoints round walls / fences / trees (ground.js walkRoute)
+   */
+  function dev(m = {}) {
+    if (m.op === 'weather') {
+      const c = m.when === 'tomorrow' ? nextDay(S.clock, data) : S.clock, d = dayOfYear(c, data);
+      if (!rt.devWeather.has(c.year)) rt.devWeather.set(c.year, new Map());
+      rt.devWeather.get(c.year).set(d, m.kind); years.clear();
+      return { ok: true, kind: dayRecord(yearOf(c.year), d)?.kind };
+    }
+    if (m.op === 'route') return { ok: !!G, pts: G ? G.walkRoute(m.from, m.to) : [m.from, m.to] };
+    if (m.op === 'minute') { S.clock = { ...S.clock, minute: Math.max(0, Math.min(1439, m.minute | 0)) }; return { ok: true, minute: S.clock.minute }; }
+    if (m.op === 'people') return { ok: true, people: peopleNear(S.players[Object.keys(S.players)[0]]?.pos || [0, 0, 0], Infinity).map(p => ({ id: p.id, pos: p.pos, activity: p.activity })) };
+    return { ok: false, why: 'unknown dev op' };
+  }
+
+  return { dev, step, apply, snapshot, tiles, farmTiles, endDay, dayOver, export: exportSave, events, join, leave, welcome, moveTo, ground: G,
     ack: id => R(id).ack, get tick() { return rt.tick; }, get time() { return rt.t; }, get farm() { return farm; }, get save() { return S; }, yearOf };
 }

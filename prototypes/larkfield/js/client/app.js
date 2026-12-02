@@ -395,7 +395,12 @@ export async function startApp() {
       const tp = G.pending.reduce((p, e) => move(p, e.mx, e.mz, e.dt), G.simPos);
       const tx = tp[0], tz = tp[2], k = Math.min(1, dt * 6);
       if (Math.hypot(tx - G.pred[0], tz - G.pred[2]) > 5) { G.pred[0] = tx; G.pred[2] = tz; }
-      else { G.pred[0] += (tx - G.pred[0]) * k; G.pred[2] += (tz - G.pred[2]) * k; }
+      else {
+        const nx = G.pred[0] + (tx - G.pred[0]) * k, nz = G.pred[2] + (tz - G.pred[2]) * k;
+        // easing in a straight line can cut a door frame or a wall corner: then take the sim's answer as it is, so the
+        // guess never stands inside a wall (where the step would let him walk free, through it)
+        if (!G.ground || G.ground.fits(nx, nz)) { G.pred[0] = nx; G.pred[2] = nz; } else { G.pred[0] = tx; G.pred[2] = tz; }
+      }
     }
     G.pred[1] = src.heightAt(G.pred[0], G.pred[2]);
     G.vel = [step[0] / Math.max(dt, 1e-3), 0, step[1] / Math.max(dt, 1e-3)];
@@ -482,6 +487,7 @@ export async function startApp() {
   }
 
   // ---------------------------------------------------------------- gameEye (game-standards §7) + test helpers
+  const DEV = new URLSearchParams(location.search).get('dev') === '1';
   window.gameEye = {
     state() {
       const me = G.snap?.me, c = G.snap?.clock;
@@ -506,6 +512,9 @@ export async function startApp() {
     load: id => store.load(id),
     /** A test's edited copy becomes the newest resume point; this tab stops saving so it is not written over. */
     putSave: save => { G.saveHeld = true; return store.write(save, 'resume'); },
+    /** testers' hooks, only with ?dev=1 in the address (README "Dev hooks"): js/sim/world.js dev — force a day's weather,
+     *  set the clock, where everyone is, walking waypoints round walls / fences / trees → a promise of the answer */
+    dev: msg => (DEV && link ? link.dev(msg) : Promise.resolve({ ok: false, why: 'add ?dev=1 to the address' })),
     ui, get R() { return R; }, G,
   };
   window.larkfield = { ...(window.larkfield || {}), screen: () => window.gameEye.state().screen, ui };

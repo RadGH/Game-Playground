@@ -35,6 +35,21 @@ checklist: `D:\playground\agent\larkfield-checklist.md`.
 protocol (unknown / oversize / flood dropped, the mock validates), contract (rng repeats, world stub shapes validate),
 data (every file parses, ids match), tuning (format, pending ⊆ keys). Screens: `tests/walk.mjs` (strict).
 
+**The round-1 player path** (PLAN §7 L8) in a real browser: `node prototypes/larkfield/tests/ui/player-path.mjs`
+(`LF_SIZES=desktop|phone|landscape`, comma-separated; the dev server on 8401). Porch start → TV + radio → hold along a
+row (till, plant, water) → resume point → sleep → growth → a forced rain day → harvest along the row → a gift for Ezra →
+ship → paid next morning exactly the bin's quote → the lane to town → buy seeds → talk to all six (portrait drawn) →
+every ☰ menu by keyboard and a simulated pad (phones: touch) → night: lamps, windows, the moon on the pond. Screenshots
+in `test-results/larkfield/path/`, PASS / FAIL lines in its `report.txt`.
+
+### Dev hooks (testers only)
+
+With `?dev=1` in the address, `window.gameEye.dev(msg)` reaches the solo Worker's `js/sim/world.js` `dev()` (never the
+co-op server; nothing is saved by them): `{ op: 'weather', kind: 'rain', when: 'today' | 'tomorrow' }` forces a day's
+weather (gone after a reload), `{ op: 'minute', minute }` sets the clock (the bed only takes you from 18:00),
+`{ op: 'people' }` lists where all the townsfolk are, `{ op: 'route', from, to }` gives walking waypoints round walls,
+fences and trees and through doorways (`js/sim/ground.js` walkRoute — the player path walks these).
+
 ## Rounds
 
 - **Round 0 (2026-12-01, lead):** scaffold, contracts, tuning file, the shared pixel-art module in Biome Styles.

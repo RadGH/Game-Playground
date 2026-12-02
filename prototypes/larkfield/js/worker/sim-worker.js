@@ -130,7 +130,9 @@ export function createSimHost({ data, save = null, seed = 1, name = 'Farmer', no
     if (world.dayOver()) endDay();
   }
 
-  return { receive, tick, save: () => world.export(), world };
+  /** testers' hooks (world.dev; only the solo Worker / local link — the co-op server has none) */
+  function dev(m) { const r = world.dev(m); flushEvents(); return r; }
+  return { receive, tick, dev, save: () => world.export(), world };
 }
 
 // ------------------------------------------------------------------ the Worker shell (only when running as a Worker)
@@ -151,6 +153,7 @@ if (isWorker) {
       self.postMessage({ type: '__ready' });
       return;
     }
+    if (m?.type === '__dev') { self.postMessage({ type: '__dev', id: m.id, result: host ? host.dev(m.msg) : { ok: false, why: 'not booted' } }); return; }
     if (m?.type === '__save_now') { if (host) self.postMessage({ type: '__save', kind: 'resume', save: host.save() }); return; }
     if (m?.type === '__stop') { clearInterval(timer); timer = null; return; }
     if (!host) { queue.push(m); return; }

@@ -181,7 +181,7 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
   /** A* on a 0.5 m grid over the walk check, inside the box round p and q (+ pad m), string-pulled → [[x, z]…] | null */
   // r: the margin it walks through (a tight door still passes); roomy: cells closer than this to a wall cost 3× (the path
   // keeps to the middle of a gate or a doorway wherever there is room), and the string-pull keeps that margin too
-  function finePath(p, q, { pad = 24, step = 0.5, r = PERSON_R + 0.02, roomy = PERSON_R + 0.25, maxNodes = 250000 } = {}) {
+  function finePath(p, q, { pad = 24, step = 0.5, r = PERSON_R + 0.1, roomy = PERSON_R + 0.25, maxNodes = 250000 } = {}) {
     sync();
     const x0 = Math.min(p[0], q[0]) - pad, z0 = Math.min(p[1], q[1]) - pad, W = Math.ceil((Math.abs(q[0] - p[0]) + 2 * pad) / step) + 1, H = Math.ceil((Math.abs(q[1] - p[1]) + 2 * pad) / step) + 1;
     const cell = (x, z) => [Math.round((x - x0) / step), Math.round((z - z0) / step)], at = (i, k) => [x0 + i * step, z0 + k * step];
@@ -222,7 +222,7 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
     for (let i = 1; i < pts.length; i++) {
       const p = out[out.length - 1], q = pts[i];
       if (clear(p, q, PERSON_R + 0.2)) { out.push(q); continue; }
-      const f = finePath(p, q) || finePath(p, q, { step: 0.25, pad: 16 });     // a tight door: a finer grid
+      const f = finePath(p, q) || finePath(p, q, { step: 0.2, pad: 16, r: PERSON_R + 0.05 });     // a tight door: a finer grid
       if (f) out.push(...f.slice(1)); else out.push(q);
     }
     // drop the waypoints a straight walk skips

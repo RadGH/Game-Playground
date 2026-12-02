@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabard animation test</title>
+<link rel="stylesheet" href="page.css">
+<script type="importmap">{ "imports": { "three": "../../../../vendor/three/three.module.js", "three/addons/": "../../../../vendor/three/addons/" } }</script>
+</head>
+<body>
+<!-- Tabard anim test (xhigh): Chibi 2.6 weapon clips retargeted onto both Tabard bodies + a new grounded run.
+     ?body=male|female&clip=xh_twohand|xh_dual|xh_dual_r|xh_dual_l|xh_bow|xh_run|run  ·  window.__xh for scripts. -->
+<header>
+  <h1>Tabard animation test</h1>
+  <p>Weapon clips ported from Chibi 2.6 and a new grounded run, played by Tabard's own runtime.</p>
+</header>
+<main>
+  <div id="stage"></div>
+  <aside>
+    <section><h2>Body</h2><div class="chips" id="bodies"></div></section>
+    <section><h2>Clip</h2><div class="chips" id="clips"></div></section>
+    <section><h2>Playback</h2><div class="chips" id="speed"></div><p class="note" id="note"></p></section>
+  </aside>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

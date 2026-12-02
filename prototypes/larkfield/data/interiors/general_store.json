@@ -1,0 +1,24 @@
+{
+  "_doc": "Vance General Store (see farmhouse.json for the format). A counter across the back with the till, shelves down both side walls, a rack of radios and a barrel of worms by the door.",
+  "id": "general_store",
+  "name": "Vance General Store",
+  "size": [12, 6],
+  "door": -1.5,
+  "walls": [],
+  "furniture": [
+    {"id": "counter", "kind": "counter", "at": [2.2, 4.1], "size": [5.0, 0.8], "h": 1.0},
+    {"id": "shelf_left", "kind": "shelf", "at": [-5.6, 3.2], "size": [0.6, 4.8], "h": 2.0},
+    {"id": "shelf_right", "kind": "shelf", "at": [5.6, 2.6], "size": [0.6, 3.6], "h": 2.0},
+    {"id": "back_shelf", "kind": "shelf", "at": [2.2, 5.7], "size": [5.0, 0.5], "h": 2.0},
+    {"id": "radios", "kind": "rack", "at": [-3.4, 5.6], "size": [1.6, 0.6], "h": 1.4},
+    {"id": "worms", "kind": "barrel", "at": [-3.9, 0.9], "size": [0.7, 0.7], "h": 0.9},
+    {"id": "middle_shelf", "kind": "shelf", "at": [-2.6, 2.9], "size": [2.4, 0.7], "h": 1.5}
+  ],
+  "spots": {
+    "counter": {"kind": "counter", "at": [2.2, 5.0], "facing": 0, "use": ["keep_shop"]},
+    "till": {"kind": "counter", "at": [2.2, 3.1], "facing": 180, "use": ["shop"]},
+    "shelves": {"kind": "browse", "at": [-4.6, 3.6], "facing": 90, "use": ["browse"]},
+    "radios": {"kind": "browse", "at": [-3.4, 4.6], "facing": 180, "use": ["browse"]},
+    "stock_room": {"kind": "work", "at": [5.0, 5.0], "facing": 180, "use": ["work"]}
+  }
+}

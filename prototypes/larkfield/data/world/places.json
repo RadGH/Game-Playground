@@ -16,11 +16,13 @@
    "square_corner_by_the_well": "square-corner-by-the-well",
    "hall_steps": "hall-steps",
    "flower_clock": "flower-clock",
+   "rain_gauge": "rain-gauge",
    "bus_stop": "bus-stop",
    "bus_stop_shelter": "bus-stop-shelter",
    "bandstand": "bandstand",
    "constable_s_round": "constable-s-round",
-   "flower_bed": "flower-clock"
+   "flower_bed": "flower-clock",
+   "bench": "council-hall.hall-bench"
   },
   "anchors": {
    "market-square-stall-1": {
@@ -149,11 +151,20 @@
    "flower-clock": {
     "at": [
      160,
-     24.4
+     25.3
     ],
     "facing": 0,
     "type": "work",
     "name": "Flower clock"
+   },
+   "rain-gauge": {
+    "at": [
+     165,
+     25
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Rain gauge"
    },
    "bus-stop": {
     "at": [
@@ -379,7 +390,8 @@
   },
   "spots": {
    "door": "bakery.holloway-bakery-door",
-   "bakery_step": "bakery.bakery-step"
+   "bakery_step": "bakery.bakery-step",
+   "counter": "interior:counter"
   },
   "anchors": {
    "bakery.holloway-bakery-door": {
@@ -448,7 +460,8 @@
    "door": "general-store.vance-general-store-door",
    "store_porch": "general-store.store-porch",
    "store_porch_bench": "general-store.store-porch-bench",
-   "counter": "interior:counter"
+   "counter": "interior:counter",
+   "back_room": "interior:stock_room"
   },
   "anchors": {
    "general-store.vance-general-store-door": {
@@ -708,7 +721,12 @@
    "orders_board": "post-office.orders-board",
    "post_box": "post-office.post-box",
    "counter": "interior:counter",
-   "flat": "interior:upstairs"
+   "flat": "interior:upstairs",
+   "table": "interior:table",
+   "bed": "interior:bed",
+   "desk": "interior:desk",
+   "armchair": "interior:armchair",
+   "house": "post-office.post-office-door"
   },
   "anchors": {
    "post-office.post-office-door": {
@@ -790,7 +808,8 @@
    "door": "inn.sheaf-lantern-door",
    "inn_porch": "inn.inn-porch",
    "hitching_rail": "inn.hitching-rail",
-   "fireside": "interior:fireside"
+   "fireside": "interior:fireside",
+   "chess": "interior:chess"
   },
   "anchors": {
    "inn.sheaf-lantern-door": {
@@ -1105,7 +1124,8 @@
    "kettle_kitchen_door": "kettle.kettle-kitchen-door",
    "booth_1": "interior:booth_1",
    "booth_2": "interior:booth_2",
-   "counter": "interior:counter"
+   "counter": "interior:counter",
+   "kitchen": "interior:kitchen"
   },
   "anchors": {
    "kettle.the-kettle-door": {
@@ -1240,7 +1260,8 @@
    "door": "feed-store.ostrander-feed-seed-door",
    "dock_hand": "feed-store.dock-hand",
    "feed_truck_at_the_dock": "feed-store.feed-truck-at-the-dock",
-   "counter": "interior:counter"
+   "counter": "interior:counter",
+   "plot": "nursery.nursery-beds"
   },
   "anchors": {
    "feed-store.ostrander-feed-seed-door": {
@@ -1959,7 +1980,7 @@
   "name": "Coldwell farm",
   "settlement": "coldwell",
   "lot": null,
-  "door": null,
+  "door": "farmhouse.farmhouse-door",
   "spots": {
    "east_field_gate": "east-field-gate",
    "west_field_gate": "west-field-gate",
@@ -1978,7 +1999,12 @@
    "field": "east-field-gate",
    "porch": "farmhouse.porch-bench",
    "barn": "barn.barn-door-2",
-   "house": "farmhouse.farmhouse-door"
+   "house": "farmhouse.farmhouse-door",
+   "fence": "west-field-gate",
+   "table": "interior:table",
+   "armchair": "interior:armchair",
+   "bed": "interior:bed",
+   "desk": "interior:desk"
   },
   "anchors": {
    "east-field-gate": {
@@ -2144,7 +2170,8 @@
      ]
     ]
    }
-  }
+  },
+  "interior": null
  },
  "coldwell_farmhouse": {
   "name": "Farmhouse",
@@ -2301,7 +2328,8 @@
    "by_the_farmhouse": "by-the-farmhouse",
    "yard_a_truck_turns_here": "yard-a-truck-turns-here",
    "home_field_gate": "home-field-gate",
-   "fence": "east-fence"
+   "fence": "east-fence",
+   "gate": "mailbox"
   },
   "anchors": {
    "shipping-bin": {
@@ -2402,7 +2430,10 @@
    "porch_bench": "farmhouse.porch-bench",
    "chopping_block": "farmhouse.chopping-block",
    "bed": "interior:bed",
-   "stove": "interior:stove"
+   "stove": "interior:stove",
+   "table": "interior:table",
+   "desk": "interior:desk",
+   "armchair": "interior:armchair"
   },
   "anchors": {
    "farmhouse.farmhouse-door": {
@@ -2473,6 +2504,7 @@
   "door": null,
   "spots": {
    "lake_shore": "lake-shore",
+   "picnic_spot": "picnic-spot",
    "shore_parking": "shore-parking"
   },
   "anchors": {
@@ -2484,6 +2516,15 @@
     "facing": 0,
     "type": "chat",
     "name": "Lake shore"
+   },
+   "picnic-spot": {
+    "at": [
+     67,
+     684
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Picnic spot"
    },
    "shore-parking": {
     "at": [
@@ -2879,5 +2920,347 @@
     "name": "Market square well"
    }
   }
+ },
+ "general": {
+  "name": "Vance General Store",
+  "settlement": "town",
+  "lot": "general-store",
+  "role": "shop",
+  "door": "general-store.vance-general-store-door",
+  "hours": {
+   "open": 8,
+   "close": 18,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": "general-store.vance-general-store-door",
+   "store_porch": "general-store.store-porch",
+   "store_porch_bench": "general-store.store-porch-bench",
+   "counter": "interior:counter",
+   "back_room": "interior:stock_room"
+  },
+  "anchors": {
+   "general-store.vance-general-store-door": {
+    "at": [
+     121.5,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Vance General Store door",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "general-store.store-porch": {
+    "at": [
+     124.5,
+     53.6
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Store porch",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "general-store.store-porch-bench": {
+    "at": [
+     115.8,
+     53.9
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Store porch bench",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "interior": "general_store",
+  "aliasOf": "general_store"
+ },
+ "mabel_house": {
+  "name": "Home (Church road 1)",
+  "settlement": "town",
+  "lot": "home-1",
+  "role": "home",
+  "door": "home-1.home-church-road-1-door",
+  "spots": {
+   "door": "home-1.home-church-road-1-door",
+   "driveway": "home-1.driveway",
+   "mailbox": "home-1.mailbox",
+   "front_garden": "home-1.front-garden",
+   "house": "home-1.home-church-road-1-door",
+   "table": "interior:table",
+   "bed": "interior:bed",
+   "desk": "interior:desk",
+   "armchair": "interior:armchair"
+  },
+  "anchors": {
+   "home-1.home-church-road-1-door": {
+    "at": [
+     157.65,
+     84
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 1) door"
+   },
+   "home-1.driveway": {
+    "at": [
+     161.55,
+     77.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-1.mailbox": {
+    "at": [
+     153.25,
+     75.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-1.front-garden": {
+    "at": [
+     154.95,
+     86.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "aliasOf": "home_1"
+ },
+ "vance_house": {
+  "name": "Home (Church road 2)",
+  "settlement": "town",
+  "lot": "home-2",
+  "role": "home",
+  "door": "home-2.home-church-road-2-door",
+  "spots": {
+   "door": "home-2.home-church-road-2-door",
+   "driveway": "home-2.driveway",
+   "mailbox": "home-2.mailbox",
+   "front_garden": "home-2.front-garden",
+   "house": "home-2.home-church-road-2-door",
+   "table": "interior:table",
+   "bed": "interior:bed",
+   "desk": "interior:desk",
+   "armchair": "interior:armchair",
+   "van": "home-2.driveway"
+  },
+  "anchors": {
+   "home-2.home-church-road-2-door": {
+    "at": [
+     157.65,
+     101
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 2) door"
+   },
+   "home-2.driveway": {
+    "at": [
+     161.55,
+     94.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-2.mailbox": {
+    "at": [
+     153.25,
+     92.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-2.front-garden": {
+    "at": [
+     154.95,
+     103.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "aliasOf": "home_2"
+ },
+ "pike_house": {
+  "name": "Home (Church road 3)",
+  "settlement": "town",
+  "lot": "home-3",
+  "role": "home",
+  "door": "home-3.home-church-road-3-door",
+  "spots": {
+   "door": "home-3.home-church-road-3-door",
+   "driveway": "home-3.driveway",
+   "mailbox": "home-3.mailbox",
+   "front_garden": "home-3.front-garden",
+   "house": "home-3.home-church-road-3-door",
+   "table": "interior:table",
+   "bed": "interior:bed",
+   "desk": "interior:desk",
+   "armchair": "interior:armchair"
+  },
+  "anchors": {
+   "home-3.home-church-road-3-door": {
+    "at": [
+     157.65,
+     118
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 3) door"
+   },
+   "home-3.driveway": {
+    "at": [
+     161.55,
+     111.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-3.mailbox": {
+    "at": [
+     153.25,
+     109.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-3.front-garden": {
+    "at": [
+     154.95,
+     120.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "aliasOf": "home_3"
+ },
+ "otto_hut": {
+  "name": "Radio shack",
+  "settlement": "beacon",
+  "lot": "radio-shack",
+  "role": "civic",
+  "door": "radio-shack.radio-shack-door",
+  "spots": {
+   "door": "radio-shack.radio-shack-door",
+   "house": "radio-shack.radio-shack-door",
+   "table": "interior:table",
+   "bed": "interior:bed",
+   "desk": "interior:desk",
+   "armchair": "interior:armchair",
+   "radio": "interior:radio",
+   "hilltop": "hilltop-view"
+  },
+  "anchors": {
+   "radio-shack.radio-shack-door": {
+    "at": [
+     -707.5,
+     -514.9
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Radio shack door"
+   }
+  },
+  "aliasOf": "radio_shack"
+ },
+ "lake": {
+  "name": "Stillwater shore",
+  "settlement": "lakeshore",
+  "lot": null,
+  "door": "tackle-shop.dunmore-tackle-boat-shed-door",
+  "spots": {
+   "lake_shore": "lake-shore",
+   "picnic_spot": "picnic-spot",
+   "shore_parking": "shore-parking",
+   "shore": "lake-shore",
+   "pier": "lake-shore",
+   "picnic": "picnic-spot"
+  },
+  "anchors": {
+   "lake-shore": {
+    "at": [
+     99,
+     684
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Lake shore"
+   },
+   "picnic-spot": {
+    "at": [
+     67,
+     684
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Picnic spot"
+   },
+   "shore-parking": {
+    "at": [
+     86,
+     674
+    ],
+    "facing": 0,
+    "type": "parking",
+    "name": "Shore parking",
+    "vehicle": "pickup"
+   }
+  },
+  "aliasOf": "lake_shore"
  }
 }

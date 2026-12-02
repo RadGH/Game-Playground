@@ -164,7 +164,7 @@ for (const l of lakes) {
       WATER[j] = l.surface; WKIND[j] = l.id === 'stillwater' ? WATER_KIND.lake : WATER_KIND.pond;
     } else {
       const d = (e - wob) * Math.min(rx, rz);        // metres past the shore (roughly)
-      if (d < sh) H[j] = clamp(H[j], l.surface + 0.3 + d * 0.05, l.surface + 0.3 + d * 0.35);
+      if (d < sh && Number.isNaN(WATER[j])) H[j] = clamp(H[j], l.surface + 0.3 + d * 0.05, l.surface + 0.3 + d * 0.35);
     }
   });
 }
@@ -194,7 +194,11 @@ for (const c of BRIEF.crossings) {
   const spec = { a: P[a], b: P[b], y, kind: c.kind, width: rd.width + 1.6, base: r2(rv.surfaceAt(u) - rv.depth) };
   crossings.push({ id: c.id, name: c.name, road: c.road, river: c.river, project: c.project, state: c.state, ia: a, ib: b, spec, deck: [[...P[a], y], [...P[b], y]], surface: r2(rv.surfaceAt(u)) });
 }
-for (const rd of roads) {
+// grade in dependency order: a road whose end lands on another road is graded after it (that end takes its height)
+const endsOn = rd => roads.filter(o => o !== rd && [rd.dense[0], rd.dense[rd.dense.length - 1]].some(e => lineClosest(o.dense, e, cumOf(o.dense)).d < 2));
+const order = [], left = [...roads];
+while (left.length) { const i = Math.max(0, left.findIndex(rd => endsOn(rd).every(o => order.includes(o)))); order.push(left.splice(i, 1)[0]); }
+for (const rd of order) {
   const P = rd.dense, n = P.length, ds = 2;
   const pin = new Array(n).fill(null);
   P.forEach((p, i) => { const s = inPad(p[0], p[1], -0.5); if (s) pin[i] = s.y; });
@@ -219,9 +223,10 @@ for (const rd of roads) {
   rd.y = y.map(r2);
   rd.surface = rd.surface || surfaceFor(rd.tier, { inTown: false });
 }
+const best = new Map();      // each vertex takes the height of its NEAREST road segment (any road)
 // stamp: the road's width + 0.6 m exactly at its height, a 4 m shoulder easing back to the ground; not on decks
 for (const rd of roads) {
-  const P = rd.dense, half = rd.width / 2 + 0.6, sh = 4, cum = cumOf(P);
+  const P = rd.dense, half = rd.width / 2 + 0.6, sh = 4;
   const onDeck = i => crossings.some(c => c.road === rd.id && i > c.ia && i < c.ib);
   for (let i = 0; i < P.length - 1; i++) {
     if (onDeck(i) || onDeck(i + 1)) continue;
@@ -229,8 +234,11 @@ for (const rd of roads) {
     box(Math.min(a[0], b[0]) - half - sh, Math.min(a[1], b[1]) - half - sh, Math.max(a[0], b[0]) + half + sh, Math.max(a[1], b[1]) + half + sh, (ii, kk, x, z) => {
       const c = segClosest([x, z], a, b), j = kk * NX + ii; if (c.d > half + sh) return;
       if (!Number.isNaN(WATER[j])) return;
+      if (best.has(j) && best.get(j).d <= c.d) return;
+      if (!best.has(j)) best.set(j, { d: c.d, h0: H[j] }); else best.get(j).d = c.d;
+      const h0 = best.get(j).h0;
       const ry = lerp(rd.y[i], rd.y[i + 1], c.t);
-      if (c.d <= half) H[j] = ry; else { const w = smooth(1 - (c.d - half) / sh); H[j] = lerp(H[j], ry, w); }
+      if (c.d <= half) H[j] = ry; else { const w = smooth(1 - (c.d - half) / sh); H[j] = lerp(h0, ry, w); }
     });
   }
 }
@@ -305,7 +313,7 @@ const siteBoxes = [];                       // world colliders of every state-la
 function avoid(x, z) {
   if (wetAt(x, z) || wetAt(x + 2, z) || wetAt(x - 2, z) || wetAt(x, z + 2) || wetAt(x, z - 2)) return true;
   const [fx, fz] = lhAt(x, z);
-  if (inRect([-131, -111, 131, 111], fx, fz) && !inRect(LHF.woodlot, fx, fz)) return true;     // the farm stays open (woodlot aside)
+  if (inRect([-131, -111, 131, 111], fx, fz)) return !inRect([LHF.woodlot[0] + 2, LHF.woodlot[1] + 2, LHF.woodlot[2] - 2, LHF.woodlot[3] - 2], fx, fz);   // the farm stays open, but its woodlot
   if (inPad(x, z, 3)) return true;
   if (roadNear(x, z, 2.5) || bridgeNear(x, z, 3)) return true;
   if (siteBoxes.some(b => Math.hypot(x - b.at[0], z - b.at[1]) < Math.hypot(b.w, b.d) / 2 + 2)) return true;
@@ -331,7 +339,21 @@ for (const [tx, tz] of TILES) {
 }
 // the farm's old oak and Coldwell's: one ancient tree each
 const addTree = (x, z, t) => { const key = `${Math.floor(x / TILE)}_${Math.floor(z / TILE)}`, sc = scatter.get(key); sc.trees.push({ id: 'oak', x, z, y: r2(groundAt(x, z) - 0.04), rot: 1.2, state: 'ancient', h: t.h, scale: t.scale, giant: true, b: 'meadow', ...t.extra }); sc.colliders.push({ x, z, r: t.r, h: t.h, kind: 'tree', of: 'oak' }); };
-addTree(lh.origin[0] + LHF.oak[0], lh.origin[1] + LHF.oak[1], { h: 26, scale: 1.6, r: 1.4, extra: { name: 'the old oak' } });
+addTree(lh.origin[0] + LHF.oak[0], lh.origin[1] + LHF.oak[1], { h: 30, scale: 1.8, r: 1.5, extra: { name: 'the old oak' } });
+// the farm's woodlot (PLAN §5.1: ~60 trees on the east edge): planted thicker than the open-valley copses
+{
+  const wl = LHF.woodlot, x0 = lh.origin[0] + wl[0], z0 = lh.origin[1] + wl[1], x1 = lh.origin[0] + wl[2], z1 = lh.origin[1] + wl[3];
+  const keep = (x, z) => x > x0 + 2 && x < x1 - 2 && z > z0 + 2 && z < z1 - 2;
+  const P = planBiome('temperate_deciduous', { size: Math.max(x1 - x0, z1 - z0), center: [(x0 + x1) / 2, (z0 + z1) / 2], seed: seed ^ 0x5eed, groundAt, density: 3, keep });
+  const rng = makeRng(hashStr('woodlot') ^ seed);
+  for (const t0 of P.trees) {
+    if (!keep(t0.x, t0.z)) continue;
+    const sc = scatter.get(`${Math.floor(t0.x / TILE)}_${Math.floor(t0.z / TILE)}`);
+    if (sc.trees.some(q => Math.hypot(q.x - t0.x, q.z - t0.z) < 4)) continue;
+    const c0 = P.colliders.find(c => c.x === t0.x && c.z === t0.z), t = bigTree(t0, rng);
+    sc.trees.push(t); if (c0) sc.colliders.push({ ...c0, r: c0.r * (t.h / c0.h), h: t.h });
+  }
+}
 // thickets: every dry stretch of a locked area's edge (but the road through it, where its barrier stands)
 for (const L of LOCKED) {
   const P = L.poly, rng = makeRng(hashStr('thicket ' + L.id) ^ seed);
@@ -434,6 +456,27 @@ addSpot('coldwell', 'porch', places.coldwell_farmhouse?.spots?.porch_bench || nu
 addSpot('coldwell', 'barn', places.coldwell_barn?.spots?.barn_door || null);
 addSpot('coldwell', 'house', places.coldwell_farmhouse?.door || null);
 addSpot('lark_hollow', 'fence', Object.keys(places.lark_hollow.anchors).find(k => /east-fence/.test(k)));
+// ---- the names data/schedules.json and people.json use (helper C, round 1) → these places and spots
+const anchorBy = (place, re) => Object.entries(places[place]?.anchors || {}).find(([, a]) => re.test(a.name))?.[0] || null;
+const alias = (id, from, extra = {}) => { places[id] = { ...places[from], spots: { ...places[from].spots, ...extra }, aliasOf: from }; };
+alias('general', 'general_store', { back_room: 'interior:stock_room' });
+places.general_store.spots.back_room = 'interior:stock_room';
+addSpot('feed_seed', 'plot', anchorBy('nursery', /nursery beds/i));
+addSpot('kettle', 'kitchen', 'interior:kitchen'); addSpot('inn', 'chess', 'interior:chess'); addSpot('bakery', 'counter', 'interior:counter');
+addSpot('square', 'bench', anchorBy('council', /hall bench/i)); addSpot('square', 'rain_gauge', anchorBy('square', /rain gauge/i));
+addSpot('lark_hollow', 'gate', anchorBy('lark_hollow', /mailbox/i));
+places.coldwell.door = places.coldwell_farmhouse.door; places.coldwell.interior = null;
+for (const [k, v] of [['fence', anchorBy('coldwell', /west field gate/i)], ['table', 'interior:table'], ['armchair', 'interior:armchair'], ['bed', 'interior:bed']]) addSpot('coldwell', k, v);
+// townsfolk homes (people.json home = "<place>.<spot>"): the House Kit homes on Church road and the radio shack
+const home = (id, from, extra = {}) => { alias(id, from, { house: places[from].door, table: 'interior:table', bed: 'interior:bed', desk: 'interior:desk', armchair: 'interior:armchair', ...extra }); };
+home('mabel_house', 'home_1'); home('vance_house', 'home_2', { van: anchorBy('home_2', /driveway/i) }); home('pike_house', 'home_3');
+home('otto_hut', 'radio_shack', { radio: 'interior:radio', hilltop: anchorBy('beacon_hill', /hilltop/i) });
+// a "home:<spot>" block lands in whoever's home place: every home has the same room spots
+for (const id of ['post_office', 'coldwell', 'farmhouse']) for (const k of ['table', 'bed', 'desk', 'armchair']) addSpot(id, k, 'interior:' + k);
+addSpot('post_office', 'house', places.post_office.door); addSpot('coldwell', 'house', places.coldwell.door);
+// the lake (C's later schedules: pier, shore, picnic) — the pier comes with the lake shore's round-2 pieces
+alias('lake', 'lake_shore', { shore: anchorBy('lake_shore', /lake shore/i), pier: anchorBy('lake_shore', /lake shore/i), picnic: anchorBy('lake_shore', /picnic/i) });
+places.lake.door = places.tackle.door;
 for (const p of Object.values(places)) if (p && typeof p === 'object') for (const [k, v] of Object.entries(p.spots || {})) if (v == null) delete p.spots[k];
 
 const towns = { _doc: 'Baked by tools/bake-world.mjs (helper A, A3): every settlement in world metres — origin, floor y (its levelled pad), lots, and every collider box (House Kit layout boxes moved by the origin: { kind, id?, at, w, d, yaw, y0, y1 }); the renderer builds the same place with hk.settlement / planSettlement from town.json at this origin.' };

@@ -73,7 +73,8 @@
         "anchors": [
           {"type": "chat", "name": "Square corner (by the well)", "at": [-5, -16]},
           {"type": "chat", "name": "Hall steps", "at": [0, -34.6]},
-          {"type": "work", "name": "Flower clock", "at": [10, -35.6]},
+          {"type": "work", "name": "Flower clock", "at": [10, -34.7]},
+          {"type": "work", "name": "Rain gauge", "at": [15, -35]},
           {"type": "deliver", "name": "Bus stop", "at": [-46, 2.4], "facing": 1.5708, "vehicle": "truck"},
           {"type": "sit", "name": "Bus stop shelter", "at": [-46, 5.4]},
           {"type": "chat", "name": "Bandstand", "at": [15.8, -18]}
@@ -202,6 +203,7 @@
         ],
         "anchors": [
           {"type": "chat", "name": "Lake shore", "at": [4, 12]},
+          {"type": "sit", "name": "Picnic spot", "at": [-28, 12]},
           {"type": "parking", "name": "Shore parking", "at": [-9, 2], "facing": 0, "vehicle": "pickup"}
         ],
         "patrols": []

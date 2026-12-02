@@ -1,37 +1,31 @@
 {
-  "_doc": "An interior (PLAN §2.18, §5): the rooms behind a House Kit door, with typed spots schedules and the sim use (counter, booth, armchair, bed, workbench, stove…). at = metres from the door anchor, facing in degrees. Helper A owns data/interiors/**.",
+  "_doc": "An interior (PLAN §2.18, §5.2; helper A owns data/interiors/**): the rooms behind a House Kit door, drawn and walked by cutaway in place. Coordinates are the building's FRONT frame (the House Kit lot frame): at = [x, z], x along the front from its middle (as the House Kit lays it), z metres in from the front wall (0 = the front wall, size[1] = the back wall). size must equal the building's footprint (w, d). door = the front door's x (its gap is cut in the front wall). walls = inner walls { a, b, gaps: [[from, to] metres along a→b] }; furniture = solid pieces { id, kind, at, size [along x, along z], h }; spots = where a person stands to do something { kind, at, facing (degrees, the House Kit way: 0 = looking out of the front door, 180 = looking at the back wall), use: [verbs the context button names] }. js/world/interior.js turns it into walls, furniture boxes and spots in the world.",
   "id": "farmhouse",
-  "door": "front",
-  "size": [
-    9,
-    7
+  "name": "Farmhouse",
+  "size": [9, 6],
+  "door": 0,
+  "walls": [
+    {"a": [1.6, 0], "b": [1.6, 6], "gaps": [[1.4, 2.6]]}
+  ],
+  "furniture": [
+    {"id": "bed", "kind": "bed", "at": [3.2, 4.75], "size": [2.0, 2.1], "h": 0.6},
+    {"id": "dresser", "kind": "dresser", "at": [4.05, 1.6], "size": [0.6, 1.4], "h": 1.3},
+    {"id": "stove", "kind": "stove", "at": [-3.9, 5.4], "size": [0.9, 0.8], "h": 0.95},
+    {"id": "fridge", "kind": "fridge", "at": [-2.8, 5.45], "size": [0.8, 0.7], "h": 1.8},
+    {"id": "worktop", "kind": "worktop", "at": [-1.6, 5.45], "size": [1.5, 0.7], "h": 0.92},
+    {"id": "table", "kind": "table", "at": [-3.2, 2.6], "size": [1.4, 0.9], "h": 0.76},
+    {"id": "armchair", "kind": "armchair", "at": [-1.6, 3.7], "size": [0.9, 0.9], "h": 1.0},
+    {"id": "tv", "kind": "tv", "at": [-1.6, 0.45], "size": [0.9, 0.5], "h": 1.0},
+    {"id": "radio", "kind": "radio", "at": [-4.15, 1.0], "size": [0.4, 0.6], "h": 0.9}
   ],
   "spots": {
-    "bed": {
-      "kind": "bed",
-      "at": [
-        3.2,
-        0,
-        5.4
-      ],
-      "facing": 180,
-      "use": [
-        "sleep",
-        "nap"
-      ]
-    },
-    "stove": {
-      "kind": "stove",
-      "at": [
-        -2.8,
-        0,
-        2.1
-      ],
-      "facing": 90,
-      "use": [
-        "cook",
-        "warm"
-      ]
-    }
+    "bed": {"kind": "bed", "at": [3.2, 3.3], "facing": 180, "use": ["sleep", "nap"]},
+    "dresser": {"kind": "dresser", "at": [3.2, 1.6], "facing": -90, "use": ["change_clothes"]},
+    "stove": {"kind": "stove", "at": [-3.9, 4.5], "facing": 180, "use": ["cook", "warm"]},
+    "fridge": {"kind": "fridge", "at": [-2.8, 4.5], "facing": 180, "use": ["open_fridge"]},
+    "table": {"kind": "chair", "at": [-3.2, 1.6], "facing": 180, "use": ["eat"]},
+    "armchair": {"kind": "armchair", "at": [-1.6, 2.75], "facing": 180, "use": ["sit", "watch_tv"]},
+    "tv": {"kind": "tv", "at": [-1.6, 1.4], "facing": 0, "use": ["watch_tv"]},
+    "radio": {"kind": "radio", "at": [-3.3, 1.0], "facing": 90, "use": ["listen_radio"]}
   }
 }

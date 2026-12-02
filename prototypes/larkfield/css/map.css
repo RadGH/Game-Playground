@@ -16,7 +16,7 @@
 
 .lf-map-name { position: absolute; width: 0; height: 0; }
 .lf-map-name[hidden] { display: none; }
-.lf-map-name > span { position: absolute; left: 0; top: 0; transform: scale(var(--inv, 1)) translate(-50%, -50%); transform-origin: 0 0; white-space: nowrap; color: #3b2a1a;
+.lf-map-name > span { position: absolute; left: 0; top: 0; transform: scale(var(--inv, 1)) translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))); transform-origin: 0 0; white-space: nowrap; color: #3b2a1a;
   font: 700 14px/1 var(--lf-font-head); letter-spacing: 0.01em; text-shadow: 0 0 3px #f3e7c6, 0 0 3px #f3e7c6, 0 0 6px #f3e7c6; }
 .lf-map-name.is-s2 > span { font-size: 17px; font-style: italic; }
 .lf-map-name.is-s3 > span { font-size: 22px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -55,7 +55,6 @@
 .lf-map-who { display: inline-flex; align-items: center; gap: 4px; color: var(--lf-good) !important; font-weight: 700; }
 @media (max-width: 560px) { .lf-map-under { padding: 6px 10px calc(6px + var(--lf-safe-bottom, 0px)); } .lf-map-detail { flex-basis: 100%; } }
 @media (max-height: 460px) { .lf-map-under { flex-wrap: nowrap; } .lf-map-detail { flex-basis: auto; } .lf-map-show .lf-chip { min-height: 36px; padding: 0 10px; } }
-.lf-map-name.is-under > span { transform: scale(var(--inv, 1)) translate(-50%, 18px); }
 .lf-map-pin[hidden] { display: none; }
 .lf-map-cluster .lf-map-dot { width: 34px; height: 34px; background: #6b5a3e; color: #fbf4df; font: 800 15px/1 var(--lf-font); }
 .lf-map-cluster.is-lit .lf-map-dot { background: #b8862a; box-shadow: 0 0 0 2px var(--lf-ink), 0 0 10px 2px rgba(242,198,65,.6); }

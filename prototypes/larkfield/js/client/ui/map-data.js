@@ -122,3 +122,64 @@ export function clusterPins(pts, r = 30) {
   }
   return out;
 }
+
+// ---------------------------------------------------------------- pins and names on screen (lessons rules 15 + 69)
+// Both work in "stage-screen" px: a picture pixel times the box scale (px * s), the pan left out — what sits under what
+// does not change when the map slides. Pin sizes are the CSS dots (css/map.css), names are measured (or estimated).
+
+/** Radius on screen of each pin's dot (css/map.css widths / 2, the 2 px ink ring included). */
+export const PIN_R = { place: 14, farm: 14, vehicle: 15, me: 15, seal: 21, cluster: 19, default: 17 };
+export const pinR = pin => PIN_R[pin] || PIN_R.default;
+const CLUSTERED = new Set(['shop', 'buyer', 'place', 'farm']);
+
+/** The pins as drawn at scale s: close shops / places merge into one numbered cluster (the selected one never does).
+ *  all: [{ id, kind, pin, px, py }] → [{ id, ids?, pin, sx, sy, r }] */
+export function visiblePins(all, s, sel = null, clusterR = 34) {
+  const pts = all.filter(p => CLUSTERED.has(p.kind) && p.id !== sel).map(p => ({ id: p.id, sx: p.px * s, sy: p.py * s }));
+  const groups = clusterPins(pts, clusterR), hide = new Set(), out = [];
+  for (const g of groups) if (g.ids.length > 1) { g.ids.forEach(id => hide.add(id)); out.push({ id: 'cluster:' + g.ids.join(','), ids: g.ids, pin: 'cluster', sx: g.sx, sy: g.sy, r: PIN_R.cluster }); }
+  for (const p of all) if (!hide.has(p.id)) out.push({ id: p.id, pin: p.pin || p.kind, sx: p.px * s, sy: p.py * s, r: pinR(p.pin || p.kind) });
+  return out;
+}
+
+/** A name's size on screen when it cannot be measured (css/map.css fonts: 14 / 17 / 22 px, the town name in capitals). */
+export function labelSize(text, size = 1) {
+  const fs = size === 3 ? 22 : size === 2 ? 17 : 14;
+  const per = size === 3 ? 0.78 : 0.56;   // the serif's average advance (capitals + 0.06 em spacing for the town)
+  return { w: Math.ceil(String(text).length * fs * per) + 6, h: Math.ceil(fs * 1.15) + 4 };
+}
+
+const GAP = 3;
+/** Where each name goes: bigger names first (towns and water before areas of the same size); each tries its spot (centred on its place, or under its own pin), then
+ *  below / above / right / left of the anchor, clear of every pin and every name already placed; if no spot is clear it
+ *  is hidden. labels: [{ id, sx, sy, w, h, size, minZoom, own? }] (own = the name belongs to a pin at its anchor),
+ *  pins: visiblePins(...) → [{ id, ids?, dx, dy, hidden, rect }] in the labels' order. */
+export function placeLabels(labels, pins, zoom = 1) {
+  const kept = [], res = new Map();
+  const rank = l => (l.size || 1) * 2 + (l.kind === 'water' || l.kind === 'town' ? 1 : 0);   // a lake's name before a shore's
+  const order = labels.map((l, i) => ({ l, i })).sort((a, b) => rank(b.l) - rank(a.l) || a.i - b.i);
+  for (const { l } of order) {
+    if (zoom + 1e-9 < (l.minZoom || 1)) { res.set(l, { id: l.id, hidden: true, dx: 0, dy: 0 }); continue; }
+    const own = l.own ? Math.max(PIN_R.place, ...pins.filter(p => Math.hypot(p.sx - l.sx, p.sy - l.sy) < 2).map(p => p.r)) : 0;
+    const r = own || 14;
+    const v = r + GAP + l.h / 2, hz = r + GAP + l.w / 2, n = l.w / 3;
+    // the nearest spots first; then a step further out and nudged sideways — never more than ~2 name heights away
+    const near = [[0, v], [0, -v], [hz, 0], [-hz, 0]];
+    const far = [[0, v + l.h * 0.6], [0, -v - l.h * 0.6], [n, v], [-n, v], [n, -v], [-n, -v], [0, v + l.h * 1.2], [0, -v - l.h * 1.2], [n, v + l.h * 0.6], [-n, v + l.h * 0.6]];
+    const spots = own ? [...near, ...far] : [[0, 0], ...near, ...far];
+    let done = null;
+    for (const [dx, dy] of spots) {
+      const rect = { x0: l.sx + dx - l.w / 2, x1: l.sx + dx + l.w / 2, y0: l.sy + dy - l.h / 2, y1: l.sy + dy + l.h / 2 };
+      if (pins.some(p => circleHitsRect(p, rect)) || kept.some(k => rectsHit(k, rect))) continue;
+      done = { id: l.id, hidden: false, dx, dy, rect }; break;
+    }
+    if (done) kept.push(done.rect);
+    res.set(l, done || { id: l.id, hidden: true, dx: 0, dy: 0 });
+  }
+  return labels.map(l => res.get(l));
+}
+export function circleHitsRect(p, r, pad = GAP) {
+  const cx = Math.max(r.x0, Math.min(p.sx, r.x1)), cy = Math.max(r.y0, Math.min(p.sy, r.y1));
+  return Math.hypot(p.sx - cx, p.sy - cy) < p.r + pad;
+}
+export const rectsHit = (a, b, pad = 2) => a.x0 < b.x1 + pad && b.x0 < a.x1 + pad && a.y0 < b.y1 + pad && b.y0 < a.y1 + pad;

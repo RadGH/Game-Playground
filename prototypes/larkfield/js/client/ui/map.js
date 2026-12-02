@@ -13,7 +13,7 @@ import { openWin, esc } from './kit.js';
 import { glyph, itemIcon, hearts } from './icons.js';
 import { personName, itemName, plain, clockText, spotWords, placeName } from './names.js';
 import { registerWindow } from './index.js';
-import { fitBox, zoomAbout, worldToPx, mapPlaces, mapLabels, openWords, projectNo, ROMAN, ZOOM_MAX, ZOOM_MIN, clusterPins } from './map-data.js';
+import { fitBox, zoomAbout, worldToPx, mapPlaces, mapLabels, openWords, projectNo, ROMAN, ZOOM_MAX, ZOOM_MIN, visiblePins, placeLabels, labelSize } from './map-data.js';
 import { whereNow, townsfolk } from './people.js';
 import { scheduleAt, createTownResolver } from '../../sim/schedule.js';
 
@@ -147,8 +147,7 @@ function openMap(ui, opts = {}) {
     stageEl.style.transform = `translate(${st.box.ox}px, ${st.box.oy}px) scale(${st.box.s})`;
     stageEl.style.setProperty('--inv', String(1 / st.box.s));
     stageEl.dataset.zoom = String(Math.round(st.zoom * 10) / 10);
-    for (const n of stageEl.querySelectorAll('[data-min-zoom]')) n.hidden = st.zoom < +n.dataset.minZoom;
-    if (Math.abs((st.clusterZoom || 0) - st.zoom) > 0.02 || st.fw !== fw || st.fh !== fh) { st.fw = fw; st.fh = fh; cluster(); declutter(); }
+    if (Math.abs((st.clusterZoom || 0) - st.zoom) > 0.02 || st.fw !== fw || st.fh !== fh) { st.fw = fw; st.fh = fh; layout(); }
     w.el.querySelector('[data-zoom="-1"]')?.toggleAttribute('disabled', st.zoom <= ZOOM_MIN + 0.01);
     w.el.querySelector('[data-zoom="1"]')?.toggleAttribute('disabled', st.zoom >= ZOOM_MAX - 0.01);
   }
@@ -160,10 +159,22 @@ function openMap(ui, opts = {}) {
   function panBy(dx, dy) { if (st.box) place(fitBox(frameEl.clientWidth, frameEl.clientHeight, st.pic.W, st.pic.H, st.zoom, [st.pan[0] + dx, st.pan[1] + dy])); }
   function recentre() { st.pan = null; st.centreOn = 'me'; place(); }
   // ---- names and pins: positioned in the picture's own pixels inside the stage (rule 69)
+  const OWN = ['farm', 'town', 'building', 'hill'];
   function drawNames() {
     const el = stageEl?.querySelector('.lf-map-names'); if (!el) return;
-    el.innerHTML = mapLabels(st.world).map(l => { const [px, py] = st.pic.toPx(l.at[0], l.at[1]); return `<span class="lf-map-name is-s${l.size} is-${esc(l.kind || 'place')}${['farm', 'town', 'building', 'hill'].includes(l.kind) ? ' is-under' : ''}" style="left:${px}px;top:${py}px" data-min-zoom="${l.minZoom}"><span>${esc(l.text)}</span></span>`; }).join('');
-    for (const n of el.querySelectorAll('[data-min-zoom]')) n.hidden = st.zoom < +n.dataset.minZoom;
+    st.labels = mapLabels(st.world).map(l => { const [px, py] = st.pic.toPx(l.at[0], l.at[1]); return { ...l, px, py, own: OWN.includes(l.kind) }; });
+    el.innerHTML = st.labels.map((l, i) => `<span class="lf-map-name is-s${l.size} is-${esc(l.kind || 'place')}" style="left:${l.px}px;top:${l.py}px" data-label="${i}"><span>${esc(l.text)}</span></span>`).join('');
+    measureNames();
+    document.fonts?.ready?.then(() => { if (stageEl?.isConnected) { measureNames(); layout(); } });
+  }
+  // a name's size on screen: the span is scaled by 1 / s inside a stage scaled by s, so its layout box IS screen px
+  function measureNames() {
+    for (const n of stageEl?.querySelectorAll('.lf-map-name') || []) {
+      const l = st.labels[+n.dataset.label], hid = n.hidden; n.hidden = false;
+      const sp = n.firstElementChild, est = labelSize(l.text, l.size);
+      l.w = Math.max(est.w * 0.6, (sp.offsetWidth || est.w) + 6); l.h = Math.max(est.h * 0.6, (sp.offsetHeight || est.h) + 2);
+      n.hidden = hid;
+    }
   }
   let lastPins = [];
   function drawPins() {
@@ -175,45 +186,37 @@ function openMap(ui, opts = {}) {
       <span class="lf-map-dot"${p.pin === 'me' ? ` style="--yaw:${-(p.yaw || 0)}rad"` : ''}>${p.pin === 'me' ? '' : p.pin === 'seal' ? `<b>${ROMAN[projectNo(p.project)] || ''}</b>` : glyph(PIN_GLYPH[p.pin] || 'pin', 14)}</span></button>`).join('');
     el.querySelectorAll('[data-pin]').forEach(b => { b.onclick = e => { if (dragged) { e.preventDefault(); return; } st.sel = b.dataset.pin; el.querySelectorAll('.is-sel').forEach(x => x.classList.remove('is-sel')); b.classList.add('is-sel'); drawDetail(); }; });
     st.allPins = all;
-    st.clusterZoom = 0; cluster(); declutter();
+    st.clusterZoom = 0; layout();
   }
-  // names never sit on each other or under a pin: bigger names first (lessons rule 15; Tumblefair declutter)
-  function declutter() {
-    const names = [...(stageEl?.querySelectorAll('.lf-map-name') || [])];
-    for (const n of names) n.hidden = st.zoom < +n.dataset.minZoom;
-    const pins = [...stageEl.querySelectorAll('.lf-map-pin:not([hidden]) .lf-map-dot')].map(d => d.getBoundingClientRect());
-    const kept = [];
-    const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
-    for (const n of names.filter(x => !x.hidden).sort((a, b) => (b.className.match(/is-s(\d)/)?.[1] || 1) - (a.className.match(/is-s(\d)/)?.[1] || 1))) {
-      const r = n.firstElementChild.getBoundingClientRect();
-      if (kept.some(k => hit(k, r)) || pins.some(p => hit(p, r))) n.hidden = true; else kept.push(r);
-    }
-  }
-  // places close together on screen share one numbered pin; a tap zooms in until they part
-  const CLUSTERED = new Set(['shop', 'buyer', 'place', 'farm']);
-  function cluster() {
+  // one layout pass (map-data.js, pure + tested): close places share a numbered pin (a tap zooms in until they part),
+  // then every name finds a spot clear of every pin and every bigger name, or hides (lessons rules 15 + 69)
+  function layout() {
     const layer = stageEl?.querySelector('.lf-map-pins'); if (!layer || !st.allPins || !st.box) return;
     st.clusterZoom = st.zoom;
+    const s = st.box.s, pins = visiblePins(st.allPins, s, st.sel);
     layer.querySelectorAll('.lf-map-cluster').forEach(n => n.remove());
-    const pts = st.allPins.filter(p => CLUSTERED.has(p.kind) && p.id !== st.sel).map(p => ({ id: p.id, sx: p.px * st.box.s, sy: p.py * st.box.s }));
-    const groups = clusterPins(pts, 34);
-    const hide = new Set();
-    for (const g of groups) {
-      if (g.ids.length < 2) continue;
-      g.ids.forEach(id => hide.add(id));
+    const shown = new Set(pins.map(p => p.id));
+    for (const g of pins.filter(p => p.ids)) {
       const lit = g.ids.some(id => st.allPins.find(p => p.id === id)?.lit);
       const b = document.createElement('button');
-      b.type = 'button'; b.className = `lf-map-pin lf-map-cluster${lit ? ' is-lit' : ''}`; b.style.left = `${g.sx / st.box.s}px`; b.style.top = `${g.sy / st.box.s}px`;
+      b.type = 'button'; b.className = `lf-map-pin lf-map-cluster${lit ? ' is-lit' : ''}`; b.style.left = `${g.sx / s}px`; b.style.top = `${g.sy / s}px`;
       b.setAttribute('aria-label', `${g.ids.length} places: zoom in`);
       b.innerHTML = `<span class="lf-map-dot"><b>${g.ids.length}</b></span>`;
       b.onclick = () => {
         if (dragged) return;
         if (st.zoom >= ZOOM_MAX - 0.01) { st.sel = 'cluster:' + g.ids.join(','); drawDetail(); return; }   // as close as it goes: list them
-        const [sx, sy] = st.box.toScreen(g.sx / st.box.s, g.sy / st.box.s); zoomBy(2, sx, sy);
+        const [sx, sy] = st.box.toScreen(g.sx / s, g.sy / s); zoomBy(2, sx, sy);
       };
       layer.append(b);
     }
-    layer.querySelectorAll('[data-pin]').forEach(b => { b.hidden = hide.has(b.dataset.pin); });
+    layer.querySelectorAll('[data-pin]').forEach(b => { b.hidden = !shown.has(b.dataset.pin); });
+    if (!st.labels) return;
+    const spots = placeLabels(st.labels.map(l => ({ ...l, sx: l.px * s, sy: l.py * s, w: l.w || labelSize(l.text, l.size).w, h: l.h || labelSize(l.text, l.size).h })), pins, st.zoom);
+    stageEl.querySelectorAll('.lf-map-name').forEach(n => {
+      const p = spots[+n.dataset.label];
+      n.hidden = p.hidden;
+      n.style.setProperty('--dx', `${p.dx}px`); n.style.setProperty('--dy', `${p.dy}px`);
+    });
   }
   function drawDetail() {
     const el = w.body?.querySelector('[data-detail]'); if (!el) return;

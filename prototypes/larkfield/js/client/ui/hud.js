@@ -115,7 +115,7 @@ export function createHud(ui) {
     layout();
     if (sig === S.sig) return;
     S.sig = sig;
-    $('.lf-hud-clock').innerHTML = `<span class="lf-hud-clock-t">${esc(clockLine(c))}</span>${weatherIcon(wx?.kind, 22, weatherWord(wx?.kind))}`;
+    $('.lf-hud-clock').innerHTML = `<span class="lf-hud-clock-t">${esc(clockLine(c))}</span>${weatherIcon(wx?.kind, 22, weatherWord(wx?.kind), { night: c?.minute != null && (c.minute % 1440 < 360 || c.minute % 1440 >= 1230) })}`;
     $('.lf-hud-clock').setAttribute('aria-label', `${seasonName(c.season)} ${c.day}, ${clockText(c.minute)}, ${weatherWord(wx?.kind)}. Open the journal; hold for the 3-day outlook.`);
     const money = $('.lf-hud-money');
     money.textContent = S.moneyText; money.classList.toggle('is-on', now < S.moneyUntil); money.classList.toggle('is-down', !S.moneyUp);

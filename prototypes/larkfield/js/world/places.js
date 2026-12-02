@@ -50,3 +50,18 @@ export function createPlaces({ places, towns, interiors = {}, heightAt = () => 0
   }
   return { resolve, ids: () => Object.keys(places).filter(k => !k.startsWith('_')), interiorOf, anchor: id => anchors.get(id) || null };
 }
+
+/**
+ * Where a player can reach a person: their own spot, or — while they work inside a building nobody walks into yet
+ * (no planned interior: the post office, the Kettle…) — that building's front door. [x, z] points; the sim's talk
+ * check and the client's context button both use it, so a shopkeeper behind a solid counter is still a neighbour.
+ */
+export function meetPoints(places, pos) {
+  const out = [[pos[0], pos[2]]];
+  for (const [id, p] of Object.entries(places || {})) {
+    if (id.startsWith('_') || !p?.box || p.interior) continue;
+    const [x0, z0, x1, z1] = p.box;
+    if (pos[0] > x0 && pos[0] < x1 && pos[2] > z0 && pos[2] < z1 && Array.isArray(p.at)) { out.push([p.at[0], p.at[2]]); break; }
+  }
+  return out;
+}

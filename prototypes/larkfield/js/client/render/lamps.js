@@ -34,7 +34,7 @@ export function createLamps(scene, { spots = [], quality = 'medium', windowUnifo
   group.add(pools);
   // the lamp-light mask (pixel.js): the same pools alone, white, into a small picture — what they cover keeps its day
   // colours at night. Shares the geometry and the instance matrices: one extra draw.
-  const maskMat = new THREE.MeshBasicMaterial({ map: poolTex, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false });
+  const maskMat = new THREE.MeshBasicMaterial({ map: poolTex, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, depthTest: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.AdditiveBlending, fog: false });   // depth-tested against the scene (pixel.js shares its depth)
   const maskPools = new THREE.InstancedMesh(pools.geometry, maskMat, Math.max(1, n));
   maskPools.instanceMatrix = pools.instanceMatrix; maskPools.count = n; maskPools.frustumCulled = false;
   const mask = new THREE.Scene(); mask.add(maskPools);

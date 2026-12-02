@@ -240,6 +240,61 @@ async function run(tag) {
       check(part > full * 0.35 && part < full * 0.85, `the stick part-way walks slower, not crawling (${part.toFixed(2)} m vs ${full.toFixed(2)} m in 1 s)`);
     }
 
+    const whereIs = async pid => (await dev({ op: 'people' })).people.find(p => p.id === pid);
+    const talkTo = async (pid, { gift = false } = {}) => {
+      const p0 = await whereIs(pid);
+      if (!p0?.pos) return check(false, `${pid}: nowhere to be found`);
+      // at work inside a building nobody walks into yet, they are met at its door (js/world/places.js meetPoints)
+      const atDoor = p0.meet && Math.hypot(p0.meet[0] - p0.pos[0], p0.meet[1] - p0.pos[2]) > 0.5;
+      let r = 'there';
+      if (atDoor) { await go(p0.meet, 0.8); s = await eye(); }
+      else {
+        await go([p0.pos[0], p0.pos[2]], 3.5);
+        r = await walkTo(async () => { const p = await whereIs(pid); return p?.pos ? [p.pos[0], p.pos[2]] : null; }, 1.6, 60000);
+        s = await eye();
+        if (s.context?.kind !== 'person' || s.context.id !== pid) { await walkTo(async () => { const p = await whereIs(pid); return p?.pos ? [p.pos[0], p.pos[2]] : null; }, 1.1, 20000); s = await eye(); }
+      }
+      check(s.context?.kind === 'person' && s.context.id === pid, `${pid}: walked up${atDoor ? ' to the door (at work inside)' : ''} (${r}); the button says "${s.context?.label}"`);
+      await act();
+      await page.waitForSelector('.lf-talk', { timeout: 10000 }).catch(() => {});
+      await nap(2600);
+      s = await eye();
+      await shot(`13-talk-${pid}`);
+      check(s.talk?.drawn && s.talk?.person === pid, `${pid}: the 3D portrait is drawn into the dialog (${s.talk?.person})`);
+      const hole = await page.evaluate(r => { const e = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2); return e ? getComputedStyle(e).backgroundColor + ' ' + e.className : 'none'; }, s.talk?.rect || { x: 0, y: 0, w: 0, h: 0 });
+      check(/rgba\(0, 0, 0, 0\)|transparent/.test(hole), `${pid}: the portrait square is see-through`);
+      // every line to the end, then the choices
+      // every line to the end; a question from them is answered with its first answer; until Give a gift / Goodbye shows
+      const want = gift ? '[data-choice="gift"]' : '[data-choice="bye"]';
+      for (let k = 0; k < 14 && !(await page.locator('.lf-talk ' + want).count()); k++) {
+        const chat = page.locator('.lf-talk .lf-talk-choice.is-chat[data-choice]');
+        if (await chat.count()) { await shot(`13-ask-${pid}`); if (V.touch) await chat.first().tap(); else await chat.first().click(); }
+        else await tapEl('.lf-talk').catch(() => {});
+        await nap(900);
+      }
+      if (gift) {
+        const before = bagN(await eye(), 'radish');
+        await tapEl('.lf-talk [data-choice="gift"]');
+        await page.waitForSelector('.lf-bag', { timeout: 8000 }).catch(() => {});
+        await nap(600);
+        const slot = page.locator('.lf-bag .lf-bag-slot:not(.is-empty)');
+        const radishSlot = page.locator('.lf-bag-slot[aria-label^="Radish,"], .lf-bag-slot[aria-label^="Radish "]').first();
+        if (await radishSlot.count()) { if (V.touch) await radishSlot.tap(); else await radishSlot.click(); } else await slot.first().click();
+        await nap(500);
+        await shot('14-gift-pick');
+        await tapEl('.lf-bag [data-do="give"]');
+        await nap(2500);
+        await shot('15-gift-given');
+        const after = bagN(await eye(), 'radish');
+        check(after === before - 1, `${pid}: a radish given (${before} → ${after})`);
+        for (let k = 0; k < 6 && !(await page.locator('.lf-talk [data-choice="bye"]').count()) && (await eye()).windows; k++) { await tapEl('.lf-talk').catch(() => {}); await nap(700); }
+      }
+      if (await page.locator('.lf-talk [data-choice="bye"]').count()) await tapEl('.lf-talk [data-choice="bye"]').catch(() => {});
+      await nap(600);
+      await closeAll();
+    };
+    // LF_SKIP=days goes straight to town (quick runs while fixing the later steps; the full path is the real check)
+    if (process.env.LF_SKIP !== 'days') {
     // ---------------------------------------------------------------- 3. the TV and the radio in the farmhouse
     const tv = things.find(t => t.kind === 'tv'), radio = things.find(t => t.kind === 'radio');
     s = await go(tv.at, 0.8);
@@ -332,46 +387,6 @@ async function run(tag) {
     // ---------------------------------------------------------------- 9. a gift for Ezra (he comes by the farmhouse in the morning)
     await dev({ op: 'minute', minute: 9 * 60 });
     await nap(1200);
-    const whereIs = async pid => (await dev({ op: 'people' })).people.find(p => p.id === pid);
-    const talkTo = async (pid, { gift = false } = {}) => {
-      const p0 = await whereIs(pid);
-      if (!p0?.pos) return check(false, `${pid}: nowhere to be found`);
-      await go([p0.pos[0], p0.pos[2]], 3.5);
-      const r = await walkTo(async () => { const p = await whereIs(pid); return p?.pos ? [p.pos[0], p.pos[2]] : null; }, 1.6, 60000);
-      s = await eye();
-      if (s.context?.kind !== 'person') { await walkTo(async () => { const p = await whereIs(pid); return p?.pos ? [p.pos[0], p.pos[2]] : null; }, 1.1, 20000); s = await eye(); }
-      check(s.context?.kind === 'person', `${pid}: walked up (${r}); the button says "${s.context?.label}"`);
-      await act();
-      await page.waitForSelector('.lf-talk', { timeout: 10000 }).catch(() => {});
-      await nap(2600);
-      s = await eye();
-      await shot(`13-talk-${pid}`);
-      check(s.talk?.drawn && s.talk?.person === pid, `${pid}: the 3D portrait is drawn into the dialog (${s.talk?.person})`);
-      const hole = await page.evaluate(r => { const e = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2); return e ? getComputedStyle(e).backgroundColor + ' ' + e.className : 'none'; }, s.talk?.rect || { x: 0, y: 0, w: 0, h: 0 });
-      check(/rgba\(0, 0, 0, 0\)|transparent/.test(hole), `${pid}: the portrait square is see-through`);
-      // every line to the end, then the choices
-      for (let k = 0; k < 8 && !(await page.locator('.lf-talk [data-choice]').count()); k++) { await tapEl('.lf-talk .lf-win-body, .lf-talk').catch(() => {}); await nap(700); }
-      if (gift) {
-        const before = bagN(await eye(), 'radish');
-        await tapEl('.lf-talk [data-choice="gift"]');
-        await page.waitForSelector('.lf-bag', { timeout: 8000 }).catch(() => {});
-        await nap(600);
-        const slot = page.locator('.lf-bag .lf-bag-slot:not(.is-empty)');
-        const radishSlot = page.locator('.lf-bag-slot[aria-label^="Radish,"], .lf-bag-slot[aria-label^="Radish "]').first();
-        if (await radishSlot.count()) { if (V.touch) await radishSlot.tap(); else await radishSlot.click(); } else await slot.first().click();
-        await nap(500);
-        await shot('14-gift-pick');
-        await tapEl('.lf-bag [data-do="give"]');
-        await nap(2500);
-        await shot('15-gift-given');
-        const after = bagN(await eye(), 'radish');
-        check(after === before - 1, `${pid}: a radish given (${before} → ${after})`);
-        for (let k = 0; k < 6 && !(await page.locator('.lf-talk [data-choice="bye"]').count()) && (await eye()).windows; k++) { await tapEl('.lf-talk').catch(() => {}); await nap(700); }
-      }
-      if (await page.locator('.lf-talk [data-choice="bye"]').count()) await tapEl('.lf-talk [data-choice="bye"]').catch(() => {});
-      await nap(600);
-      await closeAll();
-    };
     await talkTo('ezra', { gift: true });
 
     // ---------------------------------------------------------------- 10. ship the rest in the bin → paid next morning = the quote
@@ -396,6 +411,7 @@ async function run(tag) {
     check(s.clock.day === 6 && s.money - coinsBefore === quote, `next morning: ${coinsBefore} → ${s.money} coins (+${s.money - coinsBefore}) = the bin's quote ${quote}`);
     await shot('17-paid');
 
+    }
     // ---------------------------------------------------------------- 11. the lane to town on foot: the Feed & Seed, buy seeds
     const shop = things.find(t => t.kind === 'shop' && t.id === 'feed_seed');
     const t0 = Date.now();
@@ -468,14 +484,15 @@ async function run(tag) {
     }
 
     // ---------------------------------------------------------------- 14. night at home: lamps, windows, the moon on the pond
+    s = await go([-364.5, 47.6], 0.8);                       // the yard in front of the porch: the lantern, the lit windows
     await dev({ op: 'minute', minute: 21 * 60 + 30 });
-    s = await go([-361, 50], 1.0);
-    await nap(2500);
+    await nap(3000);
     await shot('22-night-yard');
     const nightStats = (await eye()).render;
     check(nightStats?.lamps?.lamps > 0 && (nightStats?.night ?? 1) > 0.5, `night in the yard: lamps lit (${JSON.stringify(nightStats?.lamps)}, night ${nightStats?.night})`);
-    s = await go([-421, 112], 1.2);
-    await nap(2500);
+    s = await go([-440, 103.5], 1.2);                         // the pond's north shore, the water below him
+    await dev({ op: 'minute', minute: 24 * 60 + 30 });       // half past midnight: the moon over the pond
+    await nap(3000);
     await shot('23-night-pond');
     check(true, 'night by the pond (look at the screenshot: moon glints)');
     check(!errors.length, `zero console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);

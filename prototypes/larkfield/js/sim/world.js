@@ -46,6 +46,7 @@ import { pickLine, remember, talkSlot } from './talk.js';
 import { pathAt, createTownResolver } from './schedule.js';
 import { createGround, hasGround } from './ground.js';
 import { stepBody } from './body.js';
+import { meetPoints } from '../world/places.js';
 import { addXp, skillLevel } from './skills.js';
 import { earn, milestone, settle, levelFor } from './farm-level.js';
 import { addLog } from './log.js';
@@ -359,7 +360,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const p = P(id), rec = friendOf(p, personId), day = abs();
     const st = (S.people[personId] ||= { mood: 'fine', needs: newNeeds(), gossip: [] });
     const at = pathAt(person, day, S.clock.minute, { data, world: townWorld, weather: kindNow(), mood: st.mood });
-    if (at.pos && Math.hypot(at.pos[0] - p.pos[0], at.pos[2] - p.pos[2]) > 4) return { ok: false, why: 'Too far away', events: [] };
+    if (at.pos && !meetPoints(data.world?.places, at.pos).some(q => Math.hypot(q[0] - p.pos[0], q[1] - p.pos[2]) <= 4)) return { ok: false, why: 'Too far away', events: [] };
     if (at.activity === 'sleep') return { ok: false, why: `${person.short} is asleep`, events: [] };
     const have = { lvl: rec.level, season: S.clock.season, weather: kindNow(), time: timeName(S.clock.minute, S.clock.season, data), mood: st.mood, place: at.place, weekday: weekdayOf(S.clock.day), players: Object.keys(S.players).length };
     const mem = (S.talkMemory[personId] ||= {});
@@ -775,8 +776,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       return { ok: true, kind: dayRecord(yearOf(c.year), d)?.kind };
     }
     if (m.op === 'route') return { ok: !!G, pts: G ? G.walkRoute(m.from, m.to) : [m.from, m.to] };
-    if (m.op === 'minute') { S.clock = { ...S.clock, minute: Math.max(0, Math.min(1439, m.minute | 0)) }; return { ok: true, minute: S.clock.minute }; }
-    if (m.op === 'people') return { ok: true, people: peopleNear(S.players[Object.keys(S.players)[0]]?.pos || [0, 0, 0], Infinity).map(p => ({ id: p.id, pos: p.pos, activity: p.activity })) };
+    if (m.op === 'minute') { S.clock = { ...S.clock, minute: Math.max(0, Math.min(1559, m.minute | 0)) };      // past midnight is 1440+ (you pass out at 26:00) return { ok: true, minute: S.clock.minute }; }
+    if (m.op === 'people') return { ok: true, people: peopleNear(S.players[Object.keys(S.players)[0]]?.pos || [0, 0, 0], Infinity).map(p => ({ id: p.id, pos: p.pos, activity: p.activity, meet: meetPoints(data.world?.places, p.pos).at(-1) })) };
     return { ok: false, why: 'unknown dev op' };
   }
 

@@ -28,6 +28,7 @@ import { newSave } from '../sim/world.js';
 import { tune as tuneOf, secondsPerGameHour } from '../sim/clock.js';
 import { createGround, tileStore } from '../sim/ground.js';
 import { stepBody } from '../sim/body.js';
+import { meetPoints } from '../world/places.js';
 import { walkMul } from '../sim/energy.js';
 import { createRenderer } from './render/index.js';
 import { bakedWorld } from './render/world-source.js';
@@ -277,7 +278,9 @@ export async function startApp() {
     for (const p of G.snap?.people || []) {
       if (p.talkable === false) continue;
       const at = G.folk.get(p.id)?.pos || p.pos;
-      consider({ kind: 'person', id: p.id, label: `Talk to ${personName(p.id).split(' ')[0]}`, at: xz(at) }, dist2(pos, at), REACH_PERSON);
+      // at their spot, or at the door of a building nobody walks into yet (meetPoints: the sim's talk check is the same)
+      const d = Math.min(...meetPoints(P, at).map(q => Math.hypot(q[0] - pos[0], q[1] - pos[2])));
+      consider({ kind: 'person', id: p.id, label: `Talk to ${personName(p.id).split(' ')[0]}`, at: xz(at) }, d, REACH_PERSON);
     }
     for (const t of THINGS) consider(t, dist2(pos, t.at), t.r || REACH_THING);
     return best;

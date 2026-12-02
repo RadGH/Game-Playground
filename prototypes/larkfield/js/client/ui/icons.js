@@ -56,6 +56,7 @@ const G = {
   pin: ['...####...', '..######..', '.###..###.', '.###..###.', '..######..', '..######..', '...####...', '....##....', '....##....', '..........'],
   // ---- weather (coloured, 11 × 11)
   w_clear: ['.....y.....', '.y...y...y.', '..y.....y..', '....ooo....', '...ooooo...', 'yy.ooooo.yy', '...ooooo...', '....ooo....', '..y.....y..', '.y...y...y.', '.....y.....'],
+  w_moon: ['...........', '....yyy....', '..yyy......', '..yy.......', '.yyy.......', '.yyy.......', '.yyy.......', '..yy.......', '..yyy...y..', '....yyyy...', '...........'],
   w_cloud: ['...........', '...........', '....kkk....', '...kwwwk...', '.kkwwwwwkk.', 'kwwwwwwwwwk', 'kwwwwwwwwwk', 'kgggggggggk', '.kkkkkkkkk.', '...........', '...........'],
   w_rain: ['....kkk....', '...kwwwk...', '.kkwwwwwkk.', 'kwwwwwwwwwk', 'kgggggggggk', '.kkkkkkkkk.', '...........', '.b..b..b...', '..b..b..b..', '.b..b..b...', '..b..b..b..'],
   w_storm: ['....kkk....', '...kGGGk...', '.kkGGGGGkk.', 'kGGGGGGGGGk', 'kGGGGGGGGGk', '.kkkyykkkk.', '....yy.....', '...yy..b...', '..yyyy..b..', '....yy.b...', '....y......'],
@@ -107,7 +108,11 @@ export function gridSvg(rows, size = 20, { cls = '', label = '', pal = PAL } = {
 
 export const GLYPHS = Object.keys(G).filter(k => !/^(w_|i_|heart)/.test(k));
 export function glyph(name, size = 20) { return gridSvg(G[name] || G.star, size); }
-export function weatherIcon(kind, size = 20, label = '') { return gridSvg(G[WEATHER[kind] || 'w_cloud'], size, { cls: 'lf-ico-w', label }); }
+export function weatherIcon(kind, size = 20, label = '', { night = false } = {}) {
+  // a clear (or hot, dry) night shows the moon, not the sun
+  const g = night && ['clear', 'heatwave', 'drought'].includes(kind) ? 'w_moon' : WEATHER[kind] || 'w_cloud';
+  return gridSvg(G[g], size, { cls: 'lf-ico-w', label });
+}
 /** The item's picture: its own drawing (item-art.js), else the kind's picture. */
 export function itemIcon(id, size = 32, data = null) {
   const art = artFor(id, data);

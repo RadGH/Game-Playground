@@ -179,11 +179,14 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
   /** can a body walk straight from p to q ([x, z]) — sampled every 0.25 m with a little room to spare */
   const clear = (p, q, r = PERSON_R + 0.05) => { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.25)); for (let k = 0; k <= n; k++) if (!walk.fits(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, r)) return false; return true; };
   /** A* on a 0.5 m grid over the walk check, inside the box round p and q (+ pad m), string-pulled → [[x, z]…] | null */
-  function finePath(p, q, { pad = 24, step = 0.5, r = PERSON_R + 0.08, maxNodes = 250000 } = {}) {
+  // r: the margin it walks through (a tight door still passes); roomy: cells closer than this to a wall cost 3× (the path
+  // keeps to the middle of a gate or a doorway wherever there is room), and the string-pull keeps that margin too
+  function finePath(p, q, { pad = 24, step = 0.5, r = PERSON_R + 0.02, roomy = PERSON_R + 0.25, maxNodes = 250000 } = {}) {
     sync();
     const x0 = Math.min(p[0], q[0]) - pad, z0 = Math.min(p[1], q[1]) - pad, W = Math.ceil((Math.abs(q[0] - p[0]) + 2 * pad) / step) + 1, H = Math.ceil((Math.abs(q[1] - p[1]) + 2 * pad) / step) + 1;
     const cell = (x, z) => [Math.round((x - x0) / step), Math.round((z - z0) / step)], at = (i, k) => [x0 + i * step, z0 + k * step];
-    const okC = new Int8Array(W * H).fill(-1), fit = (i, k) => { if (i < 0 || k < 0 || i >= W || k >= H) return false; const c = k * W + i; if (okC[c] < 0) { const [x, z] = at(i, k); okC[c] = walk.fits(x, z, r) ? 1 : 0; } return okC[c] === 1; };
+    const okC = new Int8Array(W * H).fill(-1), fit = (i, k) => { if (i < 0 || k < 0 || i >= W || k >= H) return false; const c = k * W + i; if (okC[c] < 0) { const [x, z] = at(i, k); okC[c] = walk.fits(x, z, r) ? (walk.fits(x, z, roomy) ? 1 : 2) : 0; } return okC[c] > 0; };
+    const cost = (i, k) => (okC[k * W + i] === 2 ? 3 : 1);
     const [si, sk] = cell(...p), [ei, ek] = cell(...q);
     const g = new Float32Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1), shut = new Uint8Array(W * H);
     const open = [[0, si, sk]]; g[sk * W + si] = 0; let n = 0, found = false;
@@ -196,7 +199,7 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
       for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
         const ni = i + di, nk = k + dk;
         if (!fit(ni, nk) || (di && dk && (!fit(i + di, k) || !fit(i, k + dk)))) continue;
-        const nc = nk * W + ni, ng = g[c] + (di && dk ? Math.SQRT2 : 1);
+        const nc = nk * W + ni, ng = g[c] + (di && dk ? Math.SQRT2 : 1) * cost(ni, nk);
         if (ng < g[nc]) { g[nc] = ng; from[nc] = c; push([ng + Math.hypot(ni - ei, nk - ek), ni, nk]); }
       }
     }
@@ -204,7 +207,7 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
     const cells = []; for (let c = found; c >= 0; c = from[c]) cells.push(at(c % W, (c - c % W) / W));
     cells.reverse(); cells[0] = p; cells.push(q);
     const out = [p]; let a = 0;                         // string-pull: the farthest point still in a straight line
-    while (a < cells.length - 1) { let b = cells.length - 1; while (b > a + 1 && !clear(cells[a], cells[b])) b--; out.push(cells[b]); a = b; }
+    while (a < cells.length - 1) { let b = cells.length - 1; while (b > a + 1 && !clear(cells[a], cells[b], roomy)) b--; out.push(cells[b]); a = b; }
     return out;
   }
   /** from → to ([x, y, z] or [x, z]) as walking waypoints [[x, z]…]: the nav route for long trips (roads, doors), every leg
@@ -212,17 +215,19 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
   G.walkRoute = (from, to) => {
     sync();
     const a = [from[0], from.length > 2 ? from[2] : from[1]], b = [to[0], to.length > 2 ? to[2] : to[1]];
-    let pts = Math.hypot(b[0] - a[0], b[1] - a[1]) < 150 ? [a, b] : route([a[0], 0, a[1]], [b[0], 0, b[1]]);
+    // near and both outdoors: straight (then round what is in the way); else the town route (doors, paths, roads)
+    const inA = placeOfPoint([a[0], 0, a[1]]), inB = placeOfPoint([b[0], 0, b[1]]);
+    let pts = Math.hypot(b[0] - a[0], b[1] - a[1]) < 150 && (!inA || inA === inB) && !inB ? [a, b] : route([a[0], 0, a[1]], [b[0], 0, b[1]]);
     const out = [pts[0]];
     for (let i = 1; i < pts.length; i++) {
       const p = out[out.length - 1], q = pts[i];
-      if (clear(p, q)) { out.push(q); continue; }
-      const f = finePath(p, q) || finePath(p, q, { r: PERSON_R + 0.02, step: 0.25, pad: 16 });     // a tight door: a finer grid, less margin
+      if (clear(p, q, PERSON_R + 0.2)) { out.push(q); continue; }
+      const f = finePath(p, q) || finePath(p, q, { step: 0.25, pad: 16 });     // a tight door: a finer grid
       if (f) out.push(...f.slice(1)); else out.push(q);
     }
     // drop the waypoints a straight walk skips
     const pull = [out[0]]; let i = 0;
-    while (i < out.length - 1) { let j = out.length - 1; while (j > i + 1 && !(Math.hypot(out[j][0] - out[i][0], out[j][1] - out[i][1]) < 60 && clear(out[i], out[j]))) j--; pull.push(out[j]); i = j; }
+    while (i < out.length - 1) { let j = out.length - 1; while (j > i + 1 && !(Math.hypot(out[j][0] - out[i][0], out[j][1] - out[i][1]) < 60 && clear(out[i], out[j], PERSON_R + 0.2))) j--; pull.push(out[j]); i = j; }
     return pull.map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100]);
   };
 

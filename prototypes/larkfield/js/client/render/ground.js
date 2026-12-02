@@ -20,7 +20,7 @@ const FPARS = /* glsl */`
     return mix(mix(gH(i), gH(i + vec2(1, 0)), f.x), mix(gH(i + vec2(0, 1)), gH(i + vec2(1, 1)), f.x), f.y); }
   vec3 lfSoil(float health, float wet) {
     vec3 dry = mix(vec3(0.50, 0.36, 0.23), vec3(0.44, 0.31, 0.19), health);
-    return mix(dry, vec3(0.27, 0.18, 0.12), wet);
+    return mix(dry, vec3(0.34, 0.23, 0.15), wet);       // wet soil: darker, still brown (a rain day's sky darkens it more)
   }`;
 const PAINT = /* glsl */`
   {
@@ -39,7 +39,7 @@ const PAINT = /* glsl */`
     c = mix(c, gravel, smoothstep(0.35, 0.65, vSurf.y + (n3 - 0.5) * 0.2));
     c = mix(c, tarmac, smoothstep(0.45, 0.55, vSurf.z));
     c = mix(c, sand, smoothstep(0.35, 0.65, vSurf.w + (n2 - 0.5) * 0.3));
-    float wetSoil = uBkWx.x * (1.0 - uBkWx.y);
+    float wetSoil = uBkWx.x * (1.0 - uBkWx.y), soilT = 0.0;
     // the farm's tiles
     if (uLfFarmOn > 0.5) {
       vec2 fu = (p - uLfFarm.xy) / uLfFarm.zw;
@@ -54,7 +54,7 @@ const PAINT = /* glsl */`
           s *= 0.86 + 0.22 * (1.0 - furrow) + 0.06 * gH(floor(p * 8.0));
           float edge = max(smoothstep(0.06, 0.0, f.x), smoothstep(0.94, 1.0, f.x));
           s *= 1.0 - edge * 0.25;
-          c = s;
+          c = s; soilT = 1.0;
         } else if (g == 2.0) {
           c = gravel * 0.95;
         }
@@ -67,7 +67,7 @@ const PAINT = /* glsl */`
     // the weather (BK_WEATHER): drought browns green ground, wet darkens it, snow lies over it
     float wxG = clamp((c.g - max(c.r, c.b)) * 6.0, 0.0, 1.0);
     c = mix(c, vec3(dot(c, vec3(0.4, 0.5, 0.1))) * vec3(1.32, 1.05, 0.55), smoothstep(0.3, 0.8, uBkWx.z) * wxG * 0.8);
-    c *= 1.0 - 0.3 * wetSoil;
+    c *= 1.0 - 0.3 * wetSoil * (1.0 - 0.7 * soilT);       // tilled soil is already darkened by its own "watered"
     c = mix(c, vec3(0.88, 0.91, 0.96) * (0.92 + 0.08 * n3), uBkWx.y * smoothstep(0.2, 0.6, uBkWx.y + (n1 - 0.5) * 0.4));
     diffuseColor.rgb = pow(max(c, vec3(0.0)), vec3(2.2));      // painted in sRGB, lit in linear
   }`;

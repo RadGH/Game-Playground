@@ -115,7 +115,11 @@ export function createUi({ data = {}, send = () => {}, root = null, hud = null, 
     ui.credits = createCredits({ game: 'larkfield', made: 'Larkfield, by Radley Sustaire.' });
     ui.pad = createPadNav({
       busy: () => ui.front === 'play' && !windowsOpen() && !doc.querySelector('.gdlg-modal, .wn-modal, .cr-modal'),
-      back: () => { if (topWin()) { topWin().close(); return true; } const b = doc.querySelector('.lf-front [data-act="back"]'); if (b) { b.click(); return true; } return false; },
+      back: () => {
+        // a shared modal on top (What's new, Credits, a dialog): B closes it like its own ✕ / Esc
+        const m = [...doc.querySelectorAll('.gdlg-modal, .wn-modal, .cr-modal')].pop();
+        if (m) { const x = m.querySelector('[data-close]'); if (x) x.click(); else m.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true; }
+        if (topWin()) { topWin().close(); return true; } const b = doc.querySelector('.lf-front [data-act="back"]'); if (b) { b.click(); return true; } return false; },
       buttons: btn => (topWin()?.padButton?.(btn) ?? ui.screenKeys?.(btn)) || false,
     });
   }

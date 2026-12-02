@@ -172,6 +172,9 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
       // the lamp-light mask (one draw: the pools alone) when it is dark enough to matter
       if (mask) {      // drawn every frame (1 draw) so its program exists from the first frame, not at the first dusk
         const mt = P.target('lf-mask', { w: lowW + 2, h: lowH + 2, nearest: true, float: false });
+        // the pools test against the scene's own depth (only the colour is cleared): a roof or a tree over a lamp's pool
+        // hides it, so the lamp never "lights" the roof above it
+        if (mt.depthTexture !== scn.depthTexture) { mt.dispose(); mt.depthTexture = scn.depthTexture; }
         renderer.setRenderTarget(mt); renderer.setClearColor(0x000000, 1); renderer.clear(true, false, false);
         renderer.render(mask, camera);
         pal.uniforms.tMask.value = mt.texture; pal.uniforms.uMaskOn.value = 1;

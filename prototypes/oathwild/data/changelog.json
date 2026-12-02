@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-12-02-arena-fixes",
+   "date": "2026-12-02",
+   "title": "Arena fixes and easier camera turning on phones",
+   "items": [
+    "Starting an arena match always closes the Bracket Board, even when a friend starts it while you are reading.",
+    "Monsters from the far gates always come for you now, so no more waiting on one standing still across the sand. Any that get stuck are brought back into the fight.",
+    "When only a few enemies are left, each gets a marker showing how far away it is, and they show as red dots on the edge of the minimap.",
+    "On phones you can drag anywhere on the screen to turn the camera, including right beside and above the movement stick."
+   ]
+  },
+  {
    "id": "2026-12-01-big-round",
    "date": "2026-12-01",
    "title": "Harder-hitting abilities, gear quests, smoother fights",

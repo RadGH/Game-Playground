@@ -1,59 +1,5 @@
 {
-  "_doc": "Shops (PLAN §2.12; these hours override the House Kit preset). lot = the House Kit lot id in data/world/town.json; keeper = a person id (also = more keepers); hours.close may pass 24; short = a weekday that closes early; stock rows may carry an unlock (shown greyed with its reason until then); buys = tags this counter buys and its multiplier; deals = how many a day and the discount range (seeded per day). Sim API: shop.view, shop.quote, shop.apply, shop.undo, shop.buyBack (lessons rule 64: apply does exactly what quote said).",
-  "feed_seed": {
-    "name": "Ostrander Feed & Seed",
-    "lot": "feed-store",
-    "keeper": "mabel",
-    "hours": {
-      "open": 7,
-      "close": 17,
-      "days": [
-        "mon",
-        "tue",
-        "wed",
-        "thu",
-        "fri",
-        "sat"
-      ]
-    },
-    "stock": [
-      {
-        "item": "radish_seed"
-      },
-      {
-        "item": "spinach_seed"
-      },
-      {
-        "item": "lettuce_seed",
-        "unlock": {
-          "farmLevel": 2
-        }
-      },
-      {
-        "item": "compost"
-      },
-      {
-        "item": "hay"
-      }
-    ],
-    "buys": {
-      "tags": [
-        "crop"
-      ],
-      "mul": 1
-    },
-    "deals": {
-      "perDay": [
-        1,
-        3
-      ],
-      "off": [
-        0.15,
-        0.3
-      ]
-    },
-    "orders": true
-  },
+  "_doc": "Shops (PLAN §2.12; these hours override the House Kit preset). lot = the House Kit lot id in data/world/town.json; keeper = a person id (also = more keepers); hours { open, close (may pass 24), days, short: { weekday: closing hour } }; closed = what the sign says; stock rows may carry an unlock ({ farmLevel } · { season } · { day } · { project }), shown greyed with its reason until then; stock.perDay = a daily limit (null = plenty); buys = tags this counter buys at its multiplier ('any' = everything sellable); deals = how many a day and the discount range (seeded per day); stockNote = what arrives in a later round. Sim API (js/sim/shop.js): view, quote, apply, undo, buyBack, maxFor (lessons rule 64: apply does exactly what quote said).",
   "general": {
     "name": "Vance General Store",
     "lot": "general-store",
@@ -81,7 +27,37 @@
         "item": "flour"
       },
       {
+        "item": "sugar"
+      },
+      {
         "item": "oil"
+      },
+      {
+        "item": "salt"
+      },
+      {
+        "item": "butter"
+      },
+      {
+        "item": "yeast"
+      },
+      {
+        "item": "rice"
+      },
+      {
+        "item": "oats"
+      },
+      {
+        "item": "cocoa"
+      },
+      {
+        "item": "tea"
+      },
+      {
+        "item": "sandwich"
+      },
+      {
+        "item": "ginger_beer"
       },
       {
         "item": "worms",
@@ -93,10 +69,31 @@
         "item": "backpack"
       },
       {
+        "item": "big_backpack",
+        "unlock": {
+          "farmLevel": 4
+        }
+      },
+      {
         "item": "chest"
       },
       {
         "item": "lightning_rod"
+      },
+      {
+        "item": "cloche"
+      },
+      {
+        "item": "gravel_path"
+      },
+      {
+        "item": "flagstone_path"
+      },
+      {
+        "item": "radio"
+      },
+      {
+        "item": "gift_wrap"
       }
     ],
     "buys": {
@@ -116,5 +113,780 @@
       ]
     },
     "orders": true
+  },
+  "feed_seed": {
+    "name": "Ostrander Feed & Seed",
+    "lot": "feed-store",
+    "keeper": "mabel",
+    "hours": {
+      "open": 7,
+      "close": 17,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [
+      {
+        "item": "radish_seed"
+      },
+      {
+        "item": "spinach_seed"
+      },
+      {
+        "item": "carrot_seed"
+      },
+      {
+        "item": "potato_seed"
+      },
+      {
+        "item": "lettuce_seed",
+        "unlock": {
+          "farmLevel": 2
+        }
+      },
+      {
+        "item": "garlic_seed",
+        "unlock": {
+          "farmLevel": 2
+        }
+      },
+      {
+        "item": "peas_seed",
+        "unlock": {
+          "farmLevel": 2
+        }
+      },
+      {
+        "item": "onion_seed",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "cauliflower_seed",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "cabbage_seed",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "asparagus_seed",
+        "unlock": {
+          "farmLevel": 6
+        }
+      },
+      {
+        "item": "tomato_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "courgette_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "pepper_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "cucumber_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "wheat_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "chilli_seed",
+        "unlock": {
+          "farmLevel": 4
+        }
+      },
+      {
+        "item": "beans_seed",
+        "unlock": {
+          "farmLevel": 4
+        }
+      },
+      {
+        "item": "melon_seed",
+        "unlock": {
+          "farmLevel": 5
+        }
+      },
+      {
+        "item": "sweetcorn_seed",
+        "unlock": {
+          "farmLevel": 5
+        }
+      },
+      {
+        "item": "blueberry_seed",
+        "unlock": {
+          "farmLevel": 6
+        }
+      },
+      {
+        "item": "beetroot_seed",
+        "unlock": {
+          "season": "autumn"
+        }
+      },
+      {
+        "item": "chard_seed",
+        "unlock": {
+          "season": "autumn"
+        }
+      },
+      {
+        "item": "kale_seed",
+        "unlock": {
+          "season": "autumn"
+        }
+      },
+      {
+        "item": "leek_seed",
+        "unlock": {
+          "season": "autumn"
+        }
+      },
+      {
+        "item": "squash_seed",
+        "unlock": {
+          "season": "autumn"
+        }
+      },
+      {
+        "item": "aubergine_seed",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "sweetpotato_seed",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "pumpkin_seed",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "artichoke_seed",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "grape_seed",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "parsnip_seed",
+        "unlock": {
+          "season": "winter"
+        }
+      },
+      {
+        "item": "swede_seed",
+        "unlock": {
+          "season": "winter"
+        }
+      },
+      {
+        "item": "winterlettuce_seed",
+        "unlock": {
+          "season": "winter"
+        }
+      },
+      {
+        "item": "savoy_seed",
+        "unlock": {
+          "season": "winter"
+        }
+      },
+      {
+        "item": "sprouts_seed",
+        "unlock": {
+          "season": "winter"
+        }
+      },
+      {
+        "item": "snowpeas_seed",
+        "unlock": {
+          "season": "winter"
+        }
+      },
+      {
+        "item": "logmushroom_seed",
+        "unlock": {
+          "farmLevel": 5
+        }
+      },
+      {
+        "item": "clover_seed"
+      },
+      {
+        "item": "tulip_seed"
+      },
+      {
+        "item": "sweet_pea_seed"
+      },
+      {
+        "item": "sunflower_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "lavender_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "dahlia_seed",
+        "unlock": {
+          "season": "autumn"
+        }
+      },
+      {
+        "item": "snowrose_seed",
+        "unlock": {
+          "season": "winter"
+        }
+      },
+      {
+        "item": "clover_seed"
+      },
+      {
+        "item": "compost"
+      },
+      {
+        "item": "grow_feed",
+        "unlock": {
+          "farmLevel": 4
+        }
+      },
+      {
+        "item": "straw_mulch"
+      },
+      {
+        "item": "scarecrow"
+      },
+      {
+        "item": "hay"
+      },
+      {
+        "item": "chicken_feed"
+      }
+    ],
+    "buys": {
+      "tags": [
+        "crop"
+      ],
+      "mul": 1
+    },
+    "deals": {
+      "perDay": [
+        1,
+        3
+      ],
+      "off": [
+        0.15,
+        0.3
+      ]
+    },
+    "orders": true
+  },
+  "pens": {
+    "name": "Feed & Seed pens",
+    "lot": "feed-store",
+    "keeper": "ruben",
+    "hours": {
+      "open": 8,
+      "close": 17,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [],
+    "stockNote": "animals, ranch kit, troughs and pets — round 2 / 4",
+    "buys": {
+      "tags": [
+        "animal"
+      ],
+      "mul": 1
+    },
+    "deals": null,
+    "orders": false
+  },
+  "pikes": {
+    "name": "Pike's Garage & Hardware",
+    "lot": "garage",
+    "keeper": "calvin",
+    "hours": {
+      "open": 8,
+      "close": 18,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [
+      {
+        "item": "sprinkler",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "ring_sprinkler",
+        "unlock": {
+          "farmLevel": 5
+        }
+      },
+      {
+        "item": "big_sprinkler",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "drip_line",
+        "unlock": {
+          "farmLevel": 9
+        }
+      },
+      {
+        "item": "fence"
+      },
+      {
+        "item": "fence_gate"
+      }
+    ],
+    "stockNote": "tool upgrades (overnight), vehicles, attachments, the trailer, the car fix and paint — rounds 2 / 3",
+    "buys": null,
+    "deals": {
+      "perDay": [
+        0,
+        1
+      ],
+      "off": [
+        0.1,
+        0.15
+      ]
+    },
+    "orders": false
+  },
+  "yard": {
+    "name": "Brennick Building Yard",
+    "lot": "building-yard",
+    "keeper": "hugo",
+    "hours": {
+      "open": 7,
+      "close": 17,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [],
+    "stockNote": "coop, barn, stable, silo, hives, lean-to, house upgrades — round 2",
+    "buys": null,
+    "deals": null,
+    "orders": false
+  },
+  "nursery": {
+    "name": "Brennick Nursery",
+    "lot": "nursery",
+    "keeper": "pilar",
+    "hours": {
+      "open": 8,
+      "close": 17,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [
+      {
+        "item": "tulip_seed"
+      },
+      {
+        "item": "sweet_pea_seed"
+      },
+      {
+        "item": "sunflower_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "lavender_seed",
+        "unlock": {
+          "season": "summer"
+        }
+      },
+      {
+        "item": "dahlia_seed",
+        "unlock": {
+          "season": "autumn"
+        }
+      },
+      {
+        "item": "snowrose_seed",
+        "unlock": {
+          "season": "winter"
+        }
+      },
+      {
+        "item": "rich_compost"
+      },
+      {
+        "item": "prize_feed",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "quick_grow",
+        "unlock": {
+          "farmLevel": 8
+        }
+      }
+    ],
+    "stockNote": "bouquets; fruit saplings after the bridge — rounds 2 / 4",
+    "buys": {
+      "tags": [
+        "flower"
+      ],
+      "mul": 1
+    },
+    "deals": {
+      "perDay": [
+        1,
+        2
+      ],
+      "off": [
+        0.1,
+        0.2
+      ]
+    },
+    "orders": false
+  },
+  "tackle": {
+    "name": "Dunmore Tackle & Boat Shed",
+    "lot": "tackle-shop",
+    "keeper": "fergus",
+    "also": [
+      "wren"
+    ],
+    "hours": {
+      "open": 9,
+      "close": 17,
+      "days": [
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ]
+    },
+    "stock": [
+      {
+        "item": "worms"
+      }
+    ],
+    "stockNote": "rod upgrades, bait and lures — round 2",
+    "buys": {
+      "tags": [
+        "fish"
+      ],
+      "mul": 1.1
+    },
+    "deals": null,
+    "orders": false
+  },
+  "tailor": {
+    "name": "Quill's Tailoring",
+    "lot": "tailor",
+    "keeper": "roz",
+    "hours": {
+      "open": 10,
+      "close": 18,
+      "days": [
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [],
+    "stockNote": "clothes, dyes, mending — round 2",
+    "buys": {
+      "tags": [
+        "wool"
+      ],
+      "mul": 1
+    },
+    "deals": null,
+    "orders": false
+  },
+  "kettle": {
+    "name": "The Kettle",
+    "lot": "kettle",
+    "keeper": "june",
+    "hours": {
+      "open": 7,
+      "close": 15,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "late": {
+        "thu": [
+          17,
+          21
+        ],
+        "fri": [
+          17,
+          21
+        ],
+        "sat": [
+          17,
+          21
+        ]
+      }
+    },
+    "stock": [
+      {
+        "item": "sandwich"
+      },
+      {
+        "item": "ginger_beer"
+      }
+    ],
+    "stockNote": "meals with buffs — round 2",
+    "buys": null,
+    "deals": null,
+    "orders": false
+  },
+  "bakery": {
+    "name": "Holloway Bakery",
+    "lot": "bakery",
+    "keeper": "delphine",
+    "hours": {
+      "open": 7,
+      "close": 13,
+      "days": [
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ]
+    },
+    "stock": [],
+    "stockNote": "bread, pies, cakes — round 2",
+    "buys": null,
+    "deals": null,
+    "orders": false
+  },
+  "inn": {
+    "name": "Sheaf & Lantern",
+    "lot": "inn",
+    "keeper": "baxter",
+    "hours": {
+      "open": 11,
+      "close": 24,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "late": {
+        "mon": [
+          17,
+          24
+        ]
+      }
+    },
+    "stock": [
+      {
+        "item": "ginger_beer"
+      }
+    ],
+    "stockNote": "suppers, cider, cocoa — round 2",
+    "buys": null,
+    "deals": null,
+    "orders": false
+  },
+  "sawmill": {
+    "name": "Greaves Sawmill",
+    "lot": "sawmill",
+    "keeper": "amos",
+    "also": [
+      "tobin"
+    ],
+    "hours": {
+      "open": 6,
+      "close": 17,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [],
+    "stockNote": "forest saplings — round 2",
+    "buys": {
+      "tags": [
+        "wood"
+      ],
+      "mul": 1
+    },
+    "deals": null,
+    "orders": false,
+    "needs": {
+      "project": "mill_road"
+    }
+  },
+  "market": {
+    "name": "Saturday market",
+    "lot": "square",
+    "keeper": "margo",
+    "hours": {
+      "open": 9,
+      "close": 15,
+      "days": [
+        "sat"
+      ]
+    },
+    "stock": [],
+    "stockNote": "the other stalls' goods — round 4",
+    "buys": null,
+    "deals": null,
+    "orders": false
+  },
+  "creamery": {
+    "name": "Larkfield Creamery",
+    "lot": "creamery",
+    "keeper": "solveig",
+    "hours": {
+      "open": 5,
+      "close": 15,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [],
+    "stockNote": "cheese, butter, cream — round 4",
+    "buys": {
+      "tags": [
+        "milk"
+      ],
+      "mul": 1.2
+    },
+    "deals": null,
+    "orders": false,
+    "needs": {
+      "project": "creamery"
+    }
+  },
+  "halt": {
+    "name": "Larkfield Halt",
+    "lot": "halt",
+    "keeper": "gideon",
+    "also": [
+      "cosmo"
+    ],
+    "hours": {
+      "open": 6.5,
+      "close": 19,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ]
+    },
+    "stock": [
+      {
+        "item": "rhubarb_seed"
+      },
+      {
+        "item": "forcedrhubarb_seed"
+      }
+    ],
+    "buys": null,
+    "deals": null,
+    "orders": false,
+    "needs": {
+      "project": "rail_halt"
+    }
   }
 }

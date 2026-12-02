@@ -241,58 +241,6 @@
    "reader": "js/sim/cooking.js",
    "round": 2
   },
-  "econ.indexPull": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.indexNoise": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.indexMin": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.indexMax": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.glutPer10": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.glutFloor": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.stallMul": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.stallPerHour": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.hallMul": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.contractMul": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.depotMul": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.orderMulMin": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "econ.orderMulMax": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
   "skills.curve": {
    "reader": "js/sim/skills.js",
    "round": 2

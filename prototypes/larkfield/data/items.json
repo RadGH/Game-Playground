@@ -1,5 +1,5 @@
 {
-  "_doc": "Every item a player can hold (PLAN §2.12). kind: crop | seed | fish | forage | dish | staple | product | wood | tool | placeable | gift | junk | key. base = Fair price at the bin before the daily index; stack ≤ tuning bag.stack. tags drive recipes (needs.tag), buyers (shops.buys.tags) and gifts. eat = energy when eaten (null = not food). Players only ever see `name` (js/client/ui/names.js). Helper B fills every item in round 1 (B4).",
+  "_doc": "Every item a player can hold (PLAN §2.12). kind: crop | seed | fish | forage | dish | staple | product | wood | tool | placeable | fertiliser | bait | upgrade | gift | junk | key. base = Fair price at the bin before the daily index (0 = cannot be sold); price = what a shop asks (seeds: the crop's seed price); stack ≤ tuning bag.stack. tags drive recipes (needs.tag), buyers (shops.buys.tags) and gifts. eat = energy when eaten (null = not food). fert = fertiliser slot effects; effect = what an upgrade does when bought (bagSlots); needs = what must exist before a shop sells it. Players only ever see `name` (js/client/ui/names.js).",
   "radish": {
     "name": "Radish",
     "kind": "crop",
@@ -62,7 +62,7 @@
   },
   "compost": {
     "name": "Compost",
-    "kind": "placeable",
+    "kind": "fertiliser",
     "tags": [
       "fertiliser"
     ],
@@ -74,7 +74,8 @@
     "fert": {
       "quality": 10,
       "soil": 10
-    }
+    },
+    "price": 15
   },
   "hay": {
     "name": "Hay",
@@ -86,7 +87,11 @@
     "stack": 999,
     "gift": false,
     "eat": null,
-    "icon": "hay"
+    "icon": "hay",
+    "price": 50,
+    "needs": {
+      "building": "barn_or_coop"
+    }
   },
   "dandelion": {
     "name": "Dandelion",
@@ -133,7 +138,8 @@
     "icon": "worms",
     "bait": {
       "waitMul": 0.7
-    }
+    },
+    "price": 5
   },
   "radish_heirloom": {
     "name": "Speckled radish",
@@ -2665,5 +2671,597 @@
     "eat": null,
     "icon": "seed_packet",
     "plants": "clover"
+  },
+  "flour": {
+    "name": "Flour",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "flour"
+    ],
+    "base": 15,
+    "price": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "flour"
+  },
+  "sugar": {
+    "name": "Sugar",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "sugar"
+    ],
+    "base": 13,
+    "price": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "sugar"
+  },
+  "oil": {
+    "name": "Cooking oil",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "oil"
+    ],
+    "base": 15,
+    "price": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "oil"
+  },
+  "salt": {
+    "name": "Salt",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "salt"
+    ],
+    "base": 5,
+    "price": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "salt"
+  },
+  "butter": {
+    "name": "Butter",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "butter"
+    ],
+    "base": 23,
+    "price": 45,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "butter"
+  },
+  "yeast": {
+    "name": "Yeast",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "yeast"
+    ],
+    "base": 8,
+    "price": 15,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "yeast"
+  },
+  "rice": {
+    "name": "Rice",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "rice"
+    ],
+    "base": 18,
+    "price": 35,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "rice"
+  },
+  "oats": {
+    "name": "Oats",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "oats"
+    ],
+    "base": 13,
+    "price": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "oats"
+  },
+  "cocoa": {
+    "name": "Cocoa",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "cocoa"
+    ],
+    "base": 25,
+    "price": 50,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "cocoa"
+  },
+  "tea": {
+    "name": "Tea",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "tea"
+    ],
+    "base": 15,
+    "price": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "tea"
+  },
+  "rich_compost": {
+    "name": "Rich compost",
+    "kind": "fertiliser",
+    "tags": [
+      "fertiliser"
+    ],
+    "base": 30,
+    "price": 60,
+    "fert": {
+      "quality": 20,
+      "soil": 15
+    },
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "rich_compost"
+  },
+  "prize_feed": {
+    "name": "Prize feed",
+    "kind": "fertiliser",
+    "tags": [
+      "fertiliser"
+    ],
+    "base": 75,
+    "price": 150,
+    "fert": {
+      "quality": 30,
+      "soil": 5
+    },
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "prize_feed"
+  },
+  "grow_feed": {
+    "name": "Grow feed",
+    "kind": "fertiliser",
+    "tags": [
+      "fertiliser"
+    ],
+    "base": 20,
+    "price": 40,
+    "fert": {
+      "growth": 0.1
+    },
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "grow_feed"
+  },
+  "quick_grow": {
+    "name": "Quick grow",
+    "kind": "fertiliser",
+    "tags": [
+      "fertiliser"
+    ],
+    "base": 60,
+    "price": 120,
+    "fert": {
+      "growth": 0.25
+    },
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "quick_grow"
+  },
+  "straw_mulch": {
+    "name": "Straw mulch",
+    "kind": "fertiliser",
+    "tags": [
+      "fertiliser"
+    ],
+    "base": 10,
+    "price": 20,
+    "fert": {
+      "mulch": true
+    },
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "straw_mulch"
+  },
+  "sprinkler": {
+    "name": "Sprinkler",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 250,
+    "price": 500,
+    "water": "plus",
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "sprinkler"
+  },
+  "ring_sprinkler": {
+    "name": "Ring sprinkler",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 900,
+    "price": 1800,
+    "water": "ring3",
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "ring_sprinkler"
+  },
+  "big_sprinkler": {
+    "name": "Big sprinkler",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 3000,
+    "price": 6000,
+    "water": "ring5",
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "big_sprinkler"
+  },
+  "drip_line": {
+    "name": "Drip line",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 1250,
+    "price": 2500,
+    "water": "row10",
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "drip_line"
+  },
+  "scarecrow": {
+    "name": "Scarecrow",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 75,
+    "price": 150,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "scarecrow"
+  },
+  "chest": {
+    "name": "Chest",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 150,
+    "price": 300,
+    "slots": 36,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "chest"
+  },
+  "lightning_rod": {
+    "name": "Lightning rod",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 400,
+    "price": 800,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "lightning_rod"
+  },
+  "cloche": {
+    "name": "Cloche",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 25,
+    "price": 50,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "cloche"
+  },
+  "gravel_path": {
+    "name": "Gravel path",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 1,
+    "price": 2,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "gravel_path"
+  },
+  "flagstone_path": {
+    "name": "Flagstone path",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 3,
+    "price": 5,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "flagstone_path"
+  },
+  "fence": {
+    "name": "Fence",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 5,
+    "price": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "fence"
+  },
+  "fence_gate": {
+    "name": "Fence gate",
+    "kind": "placeable",
+    "tags": [
+      "placeable"
+    ],
+    "base": 30,
+    "price": 60,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "fence_gate"
+  },
+  "backpack": {
+    "name": "Backpack",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 3000,
+    "stack": 1,
+    "effect": {
+      "bagSlots": 36
+    },
+    "gift": false,
+    "eat": null,
+    "icon": "backpack"
+  },
+  "big_backpack": {
+    "name": "Big backpack",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 9000,
+    "stack": 1,
+    "effect": {
+      "bagSlots": 48
+    },
+    "needs": {
+      "item": "backpack"
+    },
+    "gift": false,
+    "eat": null,
+    "icon": "big_backpack"
+  },
+  "kindling": {
+    "name": "Kindling",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "kindling"
+    ],
+    "base": 2,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "kindling"
+  },
+  "log": {
+    "name": "Log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log"
+    ],
+    "base": 15,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log"
+  },
+  "chicken_feed": {
+    "name": "Chicken feed",
+    "kind": "product",
+    "tags": [
+      "feed"
+    ],
+    "base": 5,
+    "price": 10,
+    "needs": {
+      "building": "coop"
+    },
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "chicken_feed"
+  },
+  "egg": {
+    "name": "Egg",
+    "kind": "product",
+    "tags": [
+      "product",
+      "egg",
+      "animal"
+    ],
+    "base": 50,
+    "gift": true,
+    "eat": {
+      "energy": 12
+    },
+    "stack": 99,
+    "icon": "egg"
+  },
+  "milk": {
+    "name": "Milk",
+    "kind": "product",
+    "tags": [
+      "product",
+      "milk",
+      "animal"
+    ],
+    "base": 90,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "stack": 99,
+    "icon": "milk"
+  },
+  "gift_wrap": {
+    "name": "Gift wrap",
+    "kind": "gift",
+    "tags": [
+      "gift"
+    ],
+    "base": 0,
+    "price": 20,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "gift_wrap"
+  },
+  "radio": {
+    "name": "Kitchen radio",
+    "kind": "placeable",
+    "tags": [
+      "placeable",
+      "furniture"
+    ],
+    "base": 150,
+    "price": 400,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "radio"
+  },
+  "junk": {
+    "name": "Soggy boot",
+    "kind": "junk",
+    "tags": [
+      "junk"
+    ],
+    "base": 0,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "junk"
+  },
+  "sandwich": {
+    "name": "Ploughman’s sandwich",
+    "kind": "dish",
+    "tags": [
+      "dish",
+      "ready_food"
+    ],
+    "base": 40,
+    "price": 80,
+    "eat": {
+      "energy": 40
+    },
+    "gift": true,
+    "stack": 99,
+    "icon": "sandwich"
+  },
+  "ginger_beer": {
+    "name": "Ginger beer",
+    "kind": "dish",
+    "tags": [
+      "dish",
+      "drink",
+      "ready_food"
+    ],
+    "base": 20,
+    "price": 40,
+    "eat": {
+      "energy": 15
+    },
+    "gift": true,
+    "stack": 99,
+    "icon": "ginger_beer"
+  },
+  "fried_egg": {
+    "name": "Fried egg",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 50,
+    "gift": true,
+    "eat": {
+      "energy": 30
+    },
+    "stack": 99,
+    "icon": "fried_egg"
+  },
+  "pancakes": {
+    "name": "Pancakes",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 240,
+    "gift": true,
+    "eat": {
+      "energy": 70
+    },
+    "stack": 99,
+    "icon": "pancakes"
   }
 }

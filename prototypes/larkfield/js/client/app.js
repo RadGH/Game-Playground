@@ -389,6 +389,9 @@ export async function startApp() {
     const speed = T('move.jog', 5) * walkMul(me || { energy: 1 }, data);
     const move = (p, ix, iz, d) => (Math.hypot(ix, iz) <= 0.05 ? p : G.ground ? G.ground.step(p, ix, iz, speed, d).pos : stepBody(null, p, ix, iz, speed, d).pos);   // stepBody applies the stick once
     const mag = Math.hypot(mx, mz);
+    // a guess standing inside a wall would walk free (stepBody lets a body stuck inside something out) and drift through
+    // the house: put it back where the sim has him first
+    if (G.ground && G.simPos && !G.ground.fits(G.pred[0], G.pred[2]) && G.ground.fits(G.simPos[0], G.simPos[2])) G.pred = G.simPos.slice();
     const was = G.pred, np = move(G.pred, mx, mz, dt);
     const step = [np[0] - was[0], np[2] - was[2]];
     G.pred = [np[0], was[1], np[2]];
@@ -426,8 +429,9 @@ export async function startApp() {
     if (G.inAcc >= 1 / IN_HZ) {
       const slot = G.inAcc; G.inAcc = 0;
       const live = I.state.ctx === 'play';
-      const m = { type: 'in', seq: ++G.seq, mx: live ? +mx.toFixed(3) : 0, mz: live ? +mz.toFixed(3) : 0, act: live && actDown, held: live && !!f.act.row };
-      const l2 = m.mx * m.mx + m.mz * m.mz; if (l2 > 1) { const s = 1 / Math.sqrt(l2); m.mx = +(m.mx * s).toFixed(3); m.mz = +(m.mz * s).toFixed(3); }
+      // the stick inside its circle, rounded TOWARD zero (rounding up could leave it a hair outside; the sim refuses those)
+      const l = Math.hypot(mx, mz), k = live && l > 1 ? 1 / l : live ? 1 : 0, q = v => Math.trunc(v * k * 1000) / 1000;
+      const m = { type: 'in', seq: ++G.seq, mx: q(mx), mz: q(mz), act: !!(live && actDown), held: live && !!f.act.row };
       link?.send(m);
       const sl = Math.hypot(m.mx, m.mz);
       G.pending.push({ seq: m.seq, mx: sl > 0.05 ? m.mx : 0, mz: sl > 0.05 ? m.mz : 0, dt: slot });

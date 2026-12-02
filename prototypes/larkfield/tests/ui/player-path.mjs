@@ -71,8 +71,14 @@ async function run(tag) {
   }
   // walk: keys on a desktop (8 ways), the floating stick on a phone (any angle)
   let held = new Set(), lastDir = null;
-  async function steer(dir) {
+  // walking on a desktop goes on the simulated pad's left stick (any angle: a doorway is met square); the keys are
+  // checked on their own (W walks up the screen) and drive every menu below
+  async function steer(dir, { keys = false } = {}) {
     if (dir) lastDir = dir;
+    if (!V.touch && !keys) {
+      await page.evaluate(d => { const P = window.__pad; P.on = true; P.pad.axes[0] = d ? d[0] : 0; P.pad.axes[1] = d ? d[1] : 0; P.pad.timestamp++; }, dir || null);
+      return;
+    }
     if (!V.touch) {
       const want = new Set();
       if (dir) { const [dx, dz] = dir; if (dx > 0.38) want.add('KeyD'); if (dx < -0.38) want.add('KeyA'); if (dz < -0.38) want.add('KeyW'); if (dz > 0.38) want.add('KeyS'); }
@@ -90,7 +96,7 @@ async function run(tag) {
   const DIRS8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7071, 0.7071], [0.7071, -0.7071], [-0.7071, 0.7071], [-0.7071, -0.7071]];
   function heading(p, from, at) {
     const dx = at[0] - p[0], dz = at[1] - p[1], d = Math.hypot(dx, dz);
-    if (V.touch) return [dx / d, dz / d];
+    return [dx / d, dz / d];
     const lx = at[0] - from[0], lz = at[1] - from[1], L = Math.hypot(lx, lz) || 1;
     const step = Math.min(0.35, d);
     let best = null, bs = Infinity;
@@ -113,7 +119,7 @@ async function run(tag) {
       if (!at) break;
       const dx = at[0] - me(s)[0], dz = at[1] - me(s)[2], d = Math.hypot(dx, dz);
       if (d <= reach) break;
-      if (d < best - 0.15) { best = d; bestAt = Date.now(); } else if (Date.now() - bestAt > 3000) { out = 'stuck'; if (process.env.LF_DEBUG) console.log('  stuck at', s.me.pos, 'sim', s.me.sim, '→', at); break; }
+      if (d < best - 0.15) { best = d; bestAt = Date.now(); } else if (Date.now() - bestAt > 3000) { out = 'stuck'; if (process.env.LF_DEBUG) console.log('  stuck at', s.me.pos, 'sim', s.me.sim, '→', at, JSON.stringify(s.recv.slice(-3)), s.clock?.minute, s.fps); break; }
       if (Date.now() - t0 > ms) { out = 'timeout'; break; }
       await steer(typeof target === 'function' ? [dx / d, dz / d] : heading([me(s)[0], me(s)[2]], from, at));
       await nap(d > 12 ? 160 : d > 3 ? 70 : 30);
@@ -145,7 +151,8 @@ async function run(tag) {
     const bed = things.find(t => t.kind === 'bed');
     const cur = await eye();
     if (cur.clock.minute < minute) await dev({ op: 'minute', minute });
-    const s = await go(bed.at, 0.9);
+    let s = await go(bed.at, 0.9);
+    if (s.context?.kind !== 'bed') s = await go(bed.at, 0.6);
     check(s.context?.kind === 'bed', `${name}: by the bed the button says "${s.context?.label}"`);
     await act();
     await page.waitForSelector('.lf-sum', { timeout: 30000 }).catch(() => {});
@@ -226,7 +233,7 @@ async function run(tag) {
     // ---------------------------------------------------------------- 2. W / the stick moves the farmer UP the screen
     s = await go([-358, 54], 0.6);
     const p0 = s.me.pos;
-    await steer([0, -1]); await nap(800); await steer(null); await nap(500);
+    await steer([0, -1], { keys: true }); await nap(800); await steer(null, { keys: true }); await nap(500);
     s = await eye();
     const up = await page.evaluate(p => { const a = window.gameEye.R.screenOf(p), b = window.gameEye.state().screenOfMe; return [a[1], b[1]]; }, p0);
     check(s.me.pos[2] < p0[2] - 1.5 && Math.abs(s.me.pos[0] - p0[0]) < 0.6 && up[1] < up[0] - 10, `${V.touch ? 'the stick pushed up' : 'W'} walks north, up the screen (Δz ${(s.me.pos[2] - p0[2]).toFixed(2)}, start now ${Math.round(up[0] - up[1])} px below the farmer)`);
@@ -442,6 +449,7 @@ async function run(tag) {
     const rows = ['backpack', 'journal', 'settings', 'news', 'report', 'credits'];
     const opened = async () => page.evaluate(() => { const w = [...document.querySelectorAll('.lf-shade, .gdlg-modal, .wn-modal, .cr-modal')].filter(e => e.getBoundingClientRect().width > 2); return w.length; });
     if (!V.touch) {
+      await page.evaluate(() => { window.__pad.on = false; });   // keys alone first
       for (const r of rows) {
         await page.keyboard.press('Escape'); await nap(500);
         let ok = false;

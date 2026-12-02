@@ -1,36 +1,8 @@
 {
  "_doc": "Tuning keys whose reader lands in a later round (PLAN §8; rule 32). Each names the module that will read it and the round. When a module starts reading a key, delete its line here (tests/tuning.test.mjs fails while a listed key is already read, and while an unlisted key has no reader). Must be empty by round 6.",
  "keys": {
-  "cal.dayStartHour": {
-   "reader": "js/sim/clock.js",
-   "round": 1
-  },
-  "cal.passOutHour": {
-   "reader": "js/sim/clock.js",
-   "round": 1
-  },
-  "day.passOutWakeHour": {
-   "reader": "js/sim/clock.js",
-   "round": 1
-  },
-  "day.passOutEnergyPct": {
-   "reader": "js/sim/clock.js",
-   "round": 1
-  },
   "save.resumeEverySec": {
    "reader": "js/client/save-local.js",
-   "round": 1
-  },
-  "energy.lateBedPenaltyPerHalfHour": {
-   "reader": "js/sim/energy.js",
-   "round": 1
-  },
-  "energy.tiredActionTime": {
-   "reader": "js/sim/energy.js",
-   "round": 1
-  },
-  "energy.tiredWalk": {
-   "reader": "js/sim/energy.js",
    "round": 1
   },
   "energy.hoe": {
@@ -55,18 +27,6 @@
   },
   "energy.scythe": {
    "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "energy.benchPer10Min": {
-   "reader": "js/sim/energy.js",
-   "round": 1
-  },
-  "energy.warmStartBonus": {
-   "reader": "js/sim/energy.js",
-   "round": 1
-  },
-  "energy.napEnergy": {
-   "reader": "js/sim/energy.js",
    "round": 1
   },
   "move.jog": {
@@ -648,10 +608,6 @@
   "notify.staleSeconds": {
    "reader": "js/client/ui/notify.js",
    "round": 1
-  },
-  "coop.pauseWhenAllInMenus": {
-   "reader": "js/sim/world.js",
-   "round": 4
   },
   "coop.seatKeepMinutes": {
    "reader": "server/hub.js",

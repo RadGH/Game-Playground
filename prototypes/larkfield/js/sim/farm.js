@@ -41,6 +41,11 @@ export function layoutOf(data) {
   const b = data?.world?.brief?.places?.lark_hollow;
   const L = { ...DEFAULT_LAYOUT };
   if (!b) return L;
+  // helper A's tile layout (brief.json places.lark_hollow.layout: the same farmstead the bake and the House Kit drew) wins
+  if (b.layout?.origin && b.layout?.size) {
+    for (const k of ['size', 'origin', 'field', 'tilled', 'house', 'barn', 'pond', 'lane', 'yard', 'woodlot', 'ruin', 'bin', 'well', 'oak', 'gate']) if (Array.isArray(b.layout[k])) L[k] = b.layout[k].slice();
+    return L;
+  }
   if (b.size) L.size = b.size;
   const [w, h] = L.size;
   if (Array.isArray(b.at)) { const ax = b.at[0], az = b.at.length === 3 ? b.at[2] : b.at[1]; L.origin = [ax - w / 2, az - h / 2]; }
@@ -75,7 +80,7 @@ export function createFarm({ seed = 1, data }) {
     f.seed[k] = s;
     const field = inRect(i, j, L.field);
     f.soil[k] = soilStart(data, field);
-    if (inRect(i, j, L.house)) { f.ground[k] = GROUND.building; continue; }
+    if (inRect(i, j, L.house) || inRect(i, j, L.barn)) { f.ground[k] = GROUND.building; continue; }
     if (inRect(i, j, L.pond)) { f.ground[k] = GROUND.water; continue; }
     if (inRect(i, j, L.lane)) { f.ground[k] = GROUND.path; continue; }
     if ((L.bin && i === L.bin[0] && j === L.bin[1]) || (L.well && i === L.well[0] && j === L.well[1])) { f.ground[k] = GROUND.building; continue; }

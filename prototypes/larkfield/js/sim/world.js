@@ -8,8 +8,12 @@
 //     data   every JSON in data/ by file name without .json: { tuning, crops, items, shops, people, … } + data.world
 //            ({ brief, places, nav, … } from data/world/); tuning as the raw file, read through tune(data, key)
 //     now    ms (the caller's clock; only used to stamp savedAt / playedAt — never for game time)
-//     town   optional { resolve(place, spot), route(from, to) } for townsfolk (A's js/world places + nav); default:
-//            createTownResolver over data.world.places / data.world.nav
+//     town   optional { resolve(place, spot), route(from, to) } for townsfolk; default: the ground's (js/sim/ground.js:
+//            A's js/world places + nav, routes out through doors and along paths / roads), else createTownResolver over
+//            data.world.places / data.world.nav (fixture data with no baked valley)
+//     ground optional js/sim/ground.js createGround(...); default: built from data.world when it carries the baked
+//            valley (map, towns, tiles). Players then walk on js/world/walk.js (js/sim/body.js stepBody: water, walls
+//            with door gaps, fences, barriers until their project opens); without it they walk free (fixture tests)
 //
 //   world.step(dt, inputs)       advance dt real seconds; inputs: [{ player, seq, mx, mz, act, held }] (the 30 Hz `in`)
 //   world.apply(player, msg)     a validated `use` / `ui` / `drive` message → { ok, why?, events: [DOWN messages] }
@@ -22,6 +26,7 @@
 //   world.events()               the `ev` messages since the last call (then cleared)
 //   world.join(player, { name, look }) / world.leave(player) / world.welcome(player)
 //   world.moveTo(player, [x, y, z])   set a player's position (load / bots / tests; never from the network)
+//   world.ground                 the js/sim/ground.js it walks on (null without a baked valley)
 import { createRng, hashSeed, daySeed, forkRng, SEASONS } from './rng.js';
 import { tune, weekdayOf, advance, nextDay, isPaused, absDay as absDayOf, dayOfYear, daysPerSeason, bedRule, passOutWake, dayStartMinute, passOutMinute } from './clock.js';
 import { nightness, timeName } from './sky.js';
@@ -39,6 +44,8 @@ import { gift as giveGift, giftCheck } from './gifts.js';
 import { newNeeds, stepNeeds, moodOf } from './mood.js';
 import { pickLine, remember, talkSlot } from './talk.js';
 import { pathAt, createTownResolver } from './schedule.js';
+import { createGround, hasGround } from './ground.js';
+import { stepBody } from './body.js';
 import { addXp, skillLevel } from './skills.js';
 import { earn, milestone, settle, levelFor } from './farm-level.js';
 import { addLog } from './log.js';
@@ -71,11 +78,13 @@ export function newSave({ seed, data, now = 0, name = 'Lark Hollow', owner = 'p1
   };
 }
 
-export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, town = null } = {}) {
+export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, town = null, ground = null } = {}) {
   const S = save ? migrate(structuredClone(save)) : newSave({ seed, data, now });
   const farm = decodeFarm(S.farm, S.seed);
   if (!farm.layout) farm.layout = layoutOf(data);
-  const townWorld = town || createTownResolver({ places: data.world?.places || {}, nav: data.world?.nav || { nodes: {}, edges: [] } });
+  const G = ground || (hasGround(data.world) ? createGround({ world: data.world, save: S.stateLayer }) : null);
+  G?.syncOpen(S.stateLayer?.open);
+  const townWorld = town || G?.town || createTownResolver({ places: data.world?.places || {}, nav: data.world?.nav || { nodes: {}, edges: [] } });
   const rt = { players: {}, dirty: new Set(), pending: [], t: 0, tick: 0, passOut: false, refusedAt: {} };
   const years = new Map();
   const yearOf = y => { const k = `${y}:${S.weather.forecastBonus}`; if (!years.has(k)) years.set(k, yearWeather({ seed: S.seed, year: y, bonus: S.weather.forecastBonus, data })); return years.get(k); };
@@ -93,7 +102,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   const farmingLevel = id => P(id)?.skills?.farming?.level ?? 1;
   const verbCtx = (id, extra = {}) => ({ data, player: P(id), season: S.clock.season, minute: S.clock.minute, day: abs(), weatherKind: kindNow(), farmingLevel: farmingLevel(id), held: heldItem(id), ...extra });
   const heldItem = id => { const p = P(id); const s = p?.bag[p.hotbar]; return s?.item || null; };
-  const spawnPos = () => { const L = farm.layout; const t = tileCentre(farm, L.tilled[0] + 1, L.tilled[1] + L.tilled[3] + 2); return [t[0], 0, t[2]]; };
+  const spawnPos = () => { const L = farm.layout; const t = tileCentre(farm, L.tilled[0] + 1, L.tilled[1] + L.tilled[3] + 2); if (!G) return [t[0], 0, t[2]]; const [x, z] = G.standAt(t[0], t[2]); return [x, G.groundY(x, z), z]; };
   const facingOf = yaw => { const s = Math.sin(yaw), c = Math.cos(yaw); return Math.abs(s) > Math.abs(c) ? [Math.sign(s), 0] : [0, Math.sign(c) || 1]; };
   const markTiles = tiles => { for (const [i, j] of tiles) if (inFarm(farm, i, j)) rt.dirty.add(j * farm.w + i); };
   const shopCtx = id => ({ save: S, data, prices: S.prices, player: P(id), playerId: id, clock: S.clock, absDay: abs() });
@@ -114,7 +123,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     return S.players[id];
   }
   function leave(id) { R(id).here = false; ev('player_leave', 'leave:' + id, { data: { player: id } }); }
-  function moveTo(id, pos) { const p = P(id); if (p) p.pos = [pos[0], 0, pos[2]]; }
+  function moveTo(id, pos) { const p = P(id); if (p) p.pos = [pos[0], G ? G.groundY(pos[0], pos[2]) : 0, pos[2]]; }
 
   // ------------------------------------------------------------------ views
   function clockView() {
@@ -261,6 +270,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   // ------------------------------------------------------------------ step
   function step(dt, inputs = []) {
     rt.tick++; rt.t += dt;
+    G?.syncOpen(S.stateLayer?.open);
     const latest = {};
     for (const i of inputs) if (S.players[i.player]) latest[i.player] = i;
     for (const [id, inp] of Object.entries(latest)) {
@@ -270,15 +280,19 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       const mag = Math.hypot(inp.mx, inp.mz);
       if (mag > 0.05) {
         const speed = tune(data, 'move.jog', 5) * walkMul(p, data) * Math.min(1, mag);
-        p.pos[0] += (inp.mx / mag) * speed * dt; p.pos[2] += (inp.mz / mag) * speed * dt;
-        p.pos[0] = Math.max(-1280, Math.min(1280, p.pos[0])); p.pos[2] = Math.max(-1280, Math.min(1280, p.pos[2]));
+        // the same step the client predicts with (js/sim/body.js over js/world/walk.js; free walking without a baked valley)
+        const m = G ? G.step(p.pos, inp.mx, inp.mz, speed, dt) : stepBody(null, p.pos, inp.mx, inp.mz, speed, dt);
+        p.pos = m.pos;
+        if (!G) { p.pos[0] = Math.max(-1280, Math.min(1280, p.pos[0])); p.pos[2] = Math.max(-1280, Math.min(1280, p.pos[2])); }
         p.yaw = Math.atan2(inp.mx, inp.mz);
         if (r.row && !inp.held) r.row = null;
       }
       r.cool = Math.max(0, r.cool - dt);
       const pressed = inp.act && !r.lastAct;
-      if ((pressed || (inp.act && inp.held)) && r.cool <= 0) act(id, inp.held);
-      if (!inp.act) r.row = null;
+      // a held button works along the row and STOPS at its end (PLAN §2.3): it never starts on the next tile's new verb
+      // (plant the tile it just harvested, hoe past the row) until the button is let go and pressed again
+      if ((pressed || (inp.act && inp.held && !r.rowDone)) && r.cool <= 0) act(id, inp.held);
+      if (!inp.act) { r.row = null; r.rowDone = false; }
       r.lastAct = inp.act; r.held = !!inp.held;
     }
     for (const [k, r] of Object.entries(rt.players)) if (!latest[k]) r.cool = Math.max(0, r.cool - dt);
@@ -296,13 +310,13 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const p = P(id), r = R(id);
     const tile = targetTile(id);
     const c = contextAt(farm, ...tile, verbCtx(id));
-    if (c.verb === 'none' || !c.ok) { r.row = null; refuse(id, c.why || 'Nothing here', `refused:${c.verb}`); return; }
+    if (c.verb === 'none' || !c.ok) { r.row = null; r.rowDone = !!held; refuse(id, c.why || 'Nothing here', `refused:${c.verb}`); return; }
     const res = useTile(id, tile, c.verb, c.item || null);
-    if (!res.ok) { r.row = null; return; }
-    if (held) { const n = rowNext(farm, tile, facingOf(p.yaw), c.verb, verbCtx(id)); r.row = n.tile ? { tile: n.tile, verb: c.verb } : null; }
+    if (!res.ok) { r.row = null; r.rowDone = !!held; return; }
+    if (held) { const n = rowNext(farm, tile, facingOf(p.yaw), c.verb, verbCtx(id)); r.row = n.tile ? { tile: n.tile, verb: c.verb } : null; r.rowDone = !r.row; }
     else r.row = null;
     // the player steps onto the row as it goes (the client predicts the same)
-    if (r.row) { const t = tileCentre(farm, tile[0], tile[1]); p.pos = [t[0], 0, t[2]]; }
+    if (r.row) { const t = tileCentre(farm, tile[0], tile[1]); p.pos = [t[0], G ? G.groundY(t[0], t[2]) : 0, t[2]]; }
   }
 
   function hourly() {
@@ -724,6 +738,6 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   function exportSave() { S.farm = encodeFarm(farm); S.savedAt = now; S.playedAt = now; return structuredClone(S); }
   function events() { const e = rt.pending; rt.pending = []; return e; }
 
-  return { step, apply, snapshot, tiles, farmTiles, endDay, dayOver, export: exportSave, events, join, leave, welcome, moveTo,
+  return { step, apply, snapshot, tiles, farmTiles, endDay, dayOver, export: exportSave, events, join, leave, welcome, moveTo, ground: G,
     ack: id => R(id).ack, get tick() { return rt.tick; }, get time() { return rt.t; }, get farm() { return farm; }, get save() { return S; }, yearOf };
 }

@@ -22,12 +22,5 @@
   },
   "tumblefair": {
     "js/shared/svg-raster.js": "test helper: tests/odd-one-out-looks.test.js draws each picture at phone size"
-  },
-  "larkfield": {
-    "js/world/interior.js": "helper A's world module (walls, doors, nav, places, project barriers): tested in tests/world, NOT yet used by the sim — round 1 the farmer and townsfolk walk free through walls; B wires js/sim to it next (Larkfield checklist, L6 request)",
-    "js/world/nav.js": "helper A's world module (walls, doors, nav, places, project barriers): tested in tests/world, NOT yet used by the sim — round 1 the farmer and townsfolk walk free through walls; B wires js/sim to it next (Larkfield checklist, L6 request)",
-    "js/world/places.js": "helper A's world module (walls, doors, nav, places, project barriers): tested in tests/world, NOT yet used by the sim — round 1 the farmer and townsfolk walk free through walls; B wires js/sim to it next (Larkfield checklist, L6 request)",
-    "js/world/state-layer.js": "helper A's world module (walls, doors, nav, places, project barriers): tested in tests/world, NOT yet used by the sim — round 1 the farmer and townsfolk walk free through walls; B wires js/sim to it next (Larkfield checklist, L6 request)",
-    "js/world/walk.js": "helper A's world module (walls, doors, nav, places, project barriers): tested in tests/world, NOT yet used by the sim — round 1 the farmer and townsfolk walk free through walls; B wires js/sim to it next (Larkfield checklist, L6 request)"
   }
 }

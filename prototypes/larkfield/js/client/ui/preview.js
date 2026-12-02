@@ -11,6 +11,21 @@ const MOCK_FARMS = [
   { id: 'farm_two', name: 'Thistle Croft', lines: ['Summer 12, year 2', '48,210 coins · Farm Level 8', 'Played 31 h · 3 players'], badges: ['device', 'account'] },
 ];
 let ui = null, mockMsgs = null;
+// What the mock snapshot does not carry yet (letters, requests, today, price history, a few log lines) so the journal
+// screens show real content in the walk; the same shapes the sim sends in s.d (see the checklist interface).
+const PREVIEW_EXTRA = { type: 's', t: 413, ack: 1881, d: {
+  mail: [
+    { id: 'mabel_welcome', from: 'mabel', subject: 'Seeds, and a cup of tea', date: { season: 'spring', day: 2 }, read: false, text: 'Agnes tells me the radishes are in. Come by the Feed & Seed when you have a minute. I keep the kettle on and the spinach seed cheap for newcomers.', attach: [{ item: 'spinach_seed', n: 5 }] },
+    { id: 'council_ad', from: 'council', subject: 'Farm to let: the keys', date: { season: 'spring', day: 1 }, read: true, taken: true, text: 'Welcome to Larkfield. The field by the lane is yours to work, rent free for a year.\nThe council board is in the hall, if you have time to spare.' },
+  ],
+  requests: [
+    { id: 'r1', from: 'agnes', kind: 'board', item: 'radish', n: 5, reward: { coins: 300, friendship: 40 }, daysLeft: 3, fresh: true },
+    { id: 'r2', from: 'ezra', kind: 'personal', item: 'dandelion', n: 2, reward: { coins: 80, friendship: 60 }, daysLeft: 2, tracked: true },
+  ],
+  today: { shipped: [{ item: 'radish', q: 1, n: 6, coins: 300 }], earned: 300, gifts: [{ id: 'agnes', item: 'dandelion', tier: 'liked' }], friends: [{ id: 'agnes', delta: 33 }], skills: [{ skill: 'farming', xp: 24 }], intro: { title: "Mabel's Feed & Seed", text: 'Seeds for every season are sold in town, next to the post office.' } },
+  prices: { history: { radish: [40, 41, 40, 42, 43, 41, 40, 39, 41, 44, 46, 45, 44, 47], dandelion: [25, 25, 24, 26, 25, 23, 22, 24, 25, 25, 26, 27, 26, 25] } },
+  known: { agnes: { liked: ['strawberry', 'honey'], loved: [] }, ezra: { liked: ['perch'], loved: [] } },
+} };
 
 export async function previewUi() {
   if (ui) return ui;
@@ -20,6 +35,8 @@ export async function previewUi() {
   // the shop / summary / talk windows open from their own messages: feed the world first, open those on request
   for (const m of mockMsgs) if (!['ui', 'day'].includes(m.type)) ui.feed(m);
   for (const m of mockMsgs) if (m.type === 'ui' || m.type === 'day') ui.state.feed(m);
+  ui.feed(PREVIEW_EXTRA);
+  for (const [kind, text] of [['harvested', 'Picked 3 Radish (Good)'], ['gift', 'Agnes liked the Dandelion'], ['sold', 'Shipped 6 Radish: 300 coins tomorrow morning'], ['mail', 'A letter from Mabel']]) ui.feed({ type: 'ev', kind, key: `preview:${kind}`, text });
   const loop = t => { ui.frame(t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
   document.querySelectorAll('.lf-title').forEach(n => n.remove());     // main.js's round-0 card (app.js replaces it in L6)

@@ -15,7 +15,7 @@ export function createUiState() {
   const v = {
     you: null, farm: null, clock: null, weather: null, stateLayer: null, me: null, players: [], people: [], animals: [], pets: [],
     vehicles: [], crates: [], tiles: null, shop: null, quote: null, result: null, ui: {}, summary: null, events: [], room: null,
-    prices: null, known: {}, log: [], err: null, mail: [], requests: [],
+    prices: null, known: {}, log: [], err: null, mail: [], requests: [], today: null,
   };
   const subs = new Map();
   const emit = (kind, msg) => { for (const k of [kind, 'any']) for (const fn of subs.get(k) || []) { try { fn(msg, kind); } catch (e) { console.error(e); } } };
@@ -51,6 +51,7 @@ export function createUiState() {
           if (d.known) v.known = { ...v.known, ...d.known };
           if (d.mail) v.mail = d.mail;
           if (d.requests) v.requests = d.requests;
+          if (d.today) v.today = d.today;
           emit('s', msg); return 's';
         }
         case 'tiles': v.tiles = { farm: msg.farm, patch: msg.patch }; emit('tiles', msg); return 'tiles';

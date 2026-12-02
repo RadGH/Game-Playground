@@ -53,7 +53,7 @@ export const SETTINGS_DEFAULTS = {
   tapWalk: true, holdRepeat: true, leftHanded: false, stickSize: 'normal', vibration: true, hints: true,
   zoom: 'normal', lookAhead: true, shake: true,
   textSize: 100, calmLightning: false, ripeMarker: 'sparkle', reduceMotion: false,
-  typewriter: 'normal', dayLength: 16, pauseInMenus: true, lightningTrees: true,
+  typewriter: 'normal', dayLength: 16, pauseInMenus: true, lightningTrees: true, resumeEvery: 120,
   coopArrivals: true, forecastWarnings: true,
 };
 

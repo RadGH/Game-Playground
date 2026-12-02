@@ -6,6 +6,7 @@
 @import url("ui-kit.css");
 @import url("front.css");
 @import url("hud.css");
+@import url("windows.css");
 :root {
   /* paper and ink */
   --lf-paper: #f3ead2;

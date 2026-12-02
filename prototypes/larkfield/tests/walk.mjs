@@ -6,7 +6,7 @@
 // the lead adds the play screens with `input: [...]`, `inputPhone` and `live: true`.
 const screen = (page, name, ms = 60000) => page.waitForFunction(n => window.larkfield?.screen() === n, name, { timeout: ms });
 // helper C: a screen rendered from the mock snapshot through js/client/ui/preview.js (no app.js needed)
-const ui = (name, ms = 30000) => async page => { await esc(page); await page.evaluate(async n => { const m = await import(new URL('js/client/ui/preview.js', location.href).href); await m.preview(n); }, name); await page.waitForFunction(n => window.larkfield?.screen?.() === n, name, { timeout: ms }); await page.waitForTimeout(250); };
+const ui = (name, opts = {}, wait = name, ms = 30000) => async page => { await esc(page); await page.evaluate(async ([n, o]) => { const m = await import(new URL('js/client/ui/preview.js', location.href).href); await m.preview(n, o); }, [name, opts]); await page.waitForFunction(n => window.larkfield?.screen?.() === n, wait, { timeout: ms }); await page.waitForTimeout(300); };
 const esc = async page => { for (let i = 0; i < 4 && await page.evaluate(() => !!document.querySelector('.wn-modal, .cr-modal, .gdlg')); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
 
 export default {
@@ -23,6 +23,19 @@ export default {
     { name: 'ui-naming', open: ui('naming') },
     { name: 'ui-loading', open: ui('loading') },
     // the HUD over the mock farm (no world drawn yet: the lead's play screen adds input/live with the renderer)
-    { name: 'ui-hud', open: ui('play'), input: async page => { await page.evaluate(() => window.larkfield.ui.feed({ type: 's', t: 1, ack: 1, d: { me: { purse: 1360, energy: 20 } } })); await page.waitForTimeout(400); } },
+    { name: 'ui-hud', open: ui('play', {}, 'play'), input: async page => { await page.evaluate(() => window.larkfield.ui.feed({ type: 's', t: 1, ack: 1, d: { me: { purse: 1360, energy: 20 } } })); await page.waitForTimeout(400); } },
+    { name: 'ui-menu', open: ui('menu') },
+    { name: 'ui-backpack', open: ui('backpack'), input: ['click:.lf-bag-grid .lf-bag-slot', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-backpack-tools', open: ui('backpack', { tab: 'tools' }, 'backpack') },
+    { name: 'ui-journal-today', open: ui('journal', { tab: 'today' }, 'journal') },
+    { name: 'ui-journal-letters', open: ui('journal', { tab: 'letters' }, 'journal'), input: ['click:.lf-jr-mailrow', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-journal-requests', open: ui('journal', { tab: 'requests' }, 'journal') },
+    { name: 'ui-journal-calendar', open: ui('journal', { tab: 'calendar' }, 'journal'), input: ['click:.lf-cal-day', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-journal-prices', open: ui('journal', { tab: 'prices' }, 'journal') },
+    { name: 'ui-journal-log', open: ui('journal', { tab: 'log' }, 'journal') },
+    { name: 'ui-summary', open: ui('summary'), input: ['click:.lf-win-body', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-settings', open: ui('settings'), input: ['click:.lf-set-tog', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-report', open: ui('report') },
+    { name: 'ui-credits', open: async page => { await ui('menu')(page); await page.locator('[data-go="credits"]').click(); await page.waitForSelector('.cr-modal'); }, close: esc },
   ],
 };

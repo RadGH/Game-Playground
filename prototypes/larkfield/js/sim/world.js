@@ -776,7 +776,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       return { ok: true, kind: dayRecord(yearOf(c.year), d)?.kind };
     }
     if (m.op === 'route') return { ok: !!G, pts: G ? G.walkRoute(m.from, m.to) : [m.from, m.to] };
-    if (m.op === 'minute') { S.clock = { ...S.clock, minute: Math.max(0, Math.min(1559, m.minute | 0)) };      // past midnight is 1440+ (you pass out at 26:00) return { ok: true, minute: S.clock.minute }; }
+    // past midnight is 1440+ (you pass out at 26:00)
+    if (m.op === 'minute') { S.clock = { ...S.clock, minute: Math.max(0, Math.min(1559, m.minute | 0)) }; return { ok: true, minute: S.clock.minute }; }
     if (m.op === 'people') return { ok: true, people: peopleNear(S.players[Object.keys(S.players)[0]]?.pos || [0, 0, 0], Infinity).map(p => ({ id: p.id, pos: p.pos, activity: p.activity, meet: meetPoints(data.world?.places, p.pos).at(-1) })) };
     return { ok: false, why: 'unknown dev op' };
   }

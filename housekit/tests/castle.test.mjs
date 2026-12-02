@@ -191,7 +191,9 @@ test('same seed, same castle; another seed, another one; ruins have breaches', (
   assert.ok(breaches.length >= 2, `ruins: the wall is broken through (${breaches.length} of 4)`);
 });
 
-test('every number in data/castle.json changes something', () => {
+// The knob sweep rebuilds the whole sample once per knob (minutes): it runs only with HOUSEKIT_FULL=1
+// (`HOUSEKIT_FULL=1 node --test housekit/tests/`), so the root `npm run test:unit` stays fast. Run it after adding knobs.
+test('every number in data/castle.json changes something', { skip: process.env.HOUSEKIT_FULL !== '1' && 'slow knob sweep: HOUSEKIT_FULL=1 runs it' }, () => {
   const sig = (C, style) => {
     const out = [];
     for (const seed of [1, 2, 3, 4, 5, 6]) {

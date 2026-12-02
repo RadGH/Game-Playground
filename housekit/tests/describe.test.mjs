@@ -96,7 +96,9 @@ test('same input, same house — and the seed changes it', () => {
   assert.notDeepEqual(describeHouse(h, STYLES, {}).parts, describeHouse(h2, STYLES, {}).parts);
 });
 
-test('every knob in styles.json has a reader (rule 32: each moved to an odd value changes the houses)', () => {
+// The knob sweep rebuilds the whole sample once per knob (minutes): it runs only with HOUSEKIT_FULL=1
+// (`HOUSEKIT_FULL=1 node --test housekit/tests/`), so the root `npm run test:unit` stays fast. Run it after adding knobs.
+test('every knob in styles.json has a reader (rule 32: each moved to an odd value changes the houses)', { skip: process.env.HOUSEKIT_FULL !== '1' && 'slow knob sweep: HOUSEKIT_FULL=1 runs it' }, () => {
   const base = sample(STYLES), baseL = layoutSample(STYLES), base4 = round4Sample(STYLES), dead = [];
   const walk = (o, path) => {
     for (const [k, v] of Object.entries(o)) {

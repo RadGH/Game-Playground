@@ -56,7 +56,10 @@ export function createUiState() {
           if (d.mail) v.mail = d.mail;
           if (d.requests) v.requests = d.requests;
           if (d.today) v.today = d.today;
-          if (d.farmLevel) { v.farmLevel = { ...v.farmLevel, ...d.farmLevel }; if (v.farm) v.farm = { ...v.farm, farmLevel: v.farmLevel }; }
+          const fl = d.farmLevel || d.me?.farmLevel;   // the sim sends it inside me (farm-level.js progress)
+          if (fl) { v.farmLevel = msg.full || d.me?.farmLevel ? { ...fl } : { ...v.farmLevel, ...fl }; if (v.farm) v.farm = { ...v.farm, farmLevel: v.farmLevel }; }
+          if (d.fishing !== undefined) v.fishing = d.fishing;
+          if (d.stove !== undefined) v.stove = d.stove;
           if (d.friends) v.friends = msg.full ? { ...d.friends } : mergeMap(v.friends, d.friends);
           if (d.collection) v.collection = msg.full ? { ...d.collection } : { ...v.collection, ...d.collection };
           if (d.me?.collection) v.collection = { ...v.collection, ...d.me.collection };

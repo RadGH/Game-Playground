@@ -39,8 +39,22 @@ const GROUPS = [
   ['finds', 'Dug finds', it => it.kind === 'find' || (it.tags || []).some(t => t === 'dug' || t === 'find')],
 ];
 
+/** The sim keeps the collection by group ({ fish: { perch: { n, best: { cm }, first: day } }, forage: {…} }); the UI
+ *  reads one flat record per item: { n, first: { year, season, day }, best: quality | null, biggest: { cm, kg } | null }. */
+const SEAS = ['spring', 'summer', 'autumn', 'winter'];
+const dayDate = d => (typeof d === 'number' ? { year: Math.floor(d / 112) + 1, season: SEAS[Math.floor((d % 112) / 28)], day: (d % 28) + 1 } : d);
+export function flatCollection(col = {}) {
+  const out = {};
+  const one = (id, r) => { const big = r.biggest || (r.best && typeof r.best === 'object' ? r.best : null); out[id] = { ...r, first: dayDate(r.first), best: typeof r.best === 'number' ? r.best : r.q ?? null, biggest: big }; };
+  for (const [k, r] of Object.entries(col || {})) {
+    if (r && typeof r === 'object' && !('n' in r) && !('first' in r) && Object.values(r).every(x => x && typeof x === 'object')) for (const [id, x] of Object.entries(r)) one(id, x);
+    else if (r) one(k, r);
+  }
+  return out;
+}
+
 export function collectionGroups(ui) {
-  const items = ui.data?.items || {}, rec = ui.state.v.collection || {};
+  const items = ui.data?.items || {}, rec = flatCollection(ui.state.v.collection);
   const list = Object.entries(items).filter(([id]) => !id.startsWith('_')).map(([id, it]) => ({ ...it, _id: id }));
   return GROUPS.map(([id, label, f]) => {
     const its = list.filter(f).map(it => ({ id: it._id, got: !!rec[it._id], rec: rec[it._id] || null }));
@@ -80,7 +94,7 @@ const WATER = { pond: 'the farm pond', river: 'the Brannock', stream: 'Haskett s
 const AREA = { meadow: 'meadows and farm edges', wood: 'Haskett Wood', river: 'the riverbank', isle: 'Heron Isle', upper: 'the upper meadows' };
 
 export function findCard(ui, id) {
-  const r = ui.state.v.collection?.[id] || null;
+  const r = flatCollection(ui.state.v.collection)[id] || null;
   return { id, name: itemName(id), got: !!r, count: r?.n || 0, first: r?.first ? dateText(r.first, { year: true }) : '', best: r?.best != null ? qualityWord(r.best) : '',
     biggest: r?.biggest?.cm ? `${fmt(r.biggest.cm)} cm${r.biggest.kg ? `, ${fmt(r.biggest.kg)} kg` : ''}` : '', where: whereWhen(ui, id), at: r?.where || '' };
 }

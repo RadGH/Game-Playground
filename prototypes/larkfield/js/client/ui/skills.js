@@ -16,6 +16,7 @@ import { registerWindow } from './index.js';
 import { skillLevel, SKILLS } from '../../sim/skills.js';
 
 export const PERK_LEVELS = [3, 6, 9];
+const tvk = (t, k) => { const v = t?.[k]; return v && typeof v === 'object' && !Array.isArray(v) && 'value' in v ? v.value : v; };
 const SEASON_I = { spring: 0, summer: 1, autumn: 2, winter: 3 };
 
 // what a Farm Level opens, in words (item ids go through names.js; these are the feature ids in farm-level.json)
@@ -58,16 +59,25 @@ export function gainLine(row) {
 const energyLine = row => { const at = Object.entries(row?.energyAt || {}).filter(([, n]) => n > 0); return at.length ? `+${fmt(at[0][1])} max energy at level ${at.map(([l]) => fmt(+l)).join(' and ')}` : ''; };
 
 /** The Farm Level card's numbers: points into this level, the next level's need, the earliest day if it is waiting. */
+// fl comes in two shapes: welcome.farm.farmLevel { level, points, next: points } and the sim's me.farmLevel (farm-level.js
+// progress) { level, points, next: level | null, need: points | null, waiting, earliestDay: day of the year, opens: [ids] }
+const yearDay = d => ({ year: Math.floor((d - 1) / 112) + 1, season: Object.keys(SEASON_I)[Math.floor(((d - 1) % 112) / 28)], day: ((d - 1) % 28) + 1 });
 export function farmLevelView(data, fl = {}, clock = null) {
   const table = data?.['farm-level'] || {};
   const levels = Object.keys(table).filter(k => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b);
   const level = Math.max(1, fl.level | 0 || 1), points = Math.max(0, +fl.points || 0);
   const nextRow = table[String(level + 1)];
-  const here = table[String(level)]?.points ?? 0;
-  const nextPts = nextRow?.points ?? fl.next ?? null;
+  const sim = 'need' in fl;
+  const curve = tvk(data?.tuning, 'farm.levelPoints');
+  const here = table[String(level)]?.points ?? (Array.isArray(curve) ? curve[level - 1] : null) ?? 0;
+  const nextPts = sim ? fl.need : nextRow?.points ?? fl.next ?? null;
+  const hasNext = sim ? fl.next != null && fl.need != null : !!nextRow || fl.next != null;
   const max = levels.length ? levels[levels.length - 1] : level;
-  const out = { level, points, max: level >= max && !nextRow && fl.next == null, nextLevel: nextRow || fl.next != null ? level + 1 : null, into: points - here, need: nextPts != null ? nextPts - here : 0, nextPoints: nextPts, waitDay: null, opens: [] };
-  if (nextRow) {
+  const out = { level, points, max: !hasNext && level >= max, nextLevel: hasNext ? level + 1 : null, into: points - here, need: nextPts != null ? nextPts - here : 0, nextPoints: nextPts, waitDay: null, opens: [] };
+  if (sim && hasNext) {
+    out.opens = (fl.opens || nextRow?.opens || []).map(id => unlockWord(id, data));
+    if (fl.waiting && fl.earliestDay) out.waitDay = yearDay(fl.earliestDay);
+  } else if (nextRow) {
     out.opens = (nextRow.opens || []).map(id => unlockWord(id, data));
     const e = fl.earliest || nextRow.earliest;
     if (e && points >= nextPts) {
@@ -99,7 +109,9 @@ export function skillRows(data, me = {}) {
 
 /** Perk choices waiting: the sim's list when it sends one, else every reached 3 / 6 / 9 with nothing chosen. */
 export function waitingPerks(data, me = {}) {
-  if (Array.isArray(me?.perkWaiting)) return me.perkWaiting.filter(p => p?.options?.length);
+  // the sim's offers: me.perkOffers [{ skill, level, options: [{ id, name, text }] }] (older: perkWaiting with ids)
+  const sim = me?.perkOffers || me?.perkWaiting;
+  if (Array.isArray(sim)) return sim.filter(p => p?.options?.length).map(p => ({ skill: p.skill, level: p.level, options: p.options.map(o => (typeof o === 'string' ? o : o.id)) }));
   const out = [];
   for (const r of skillRows(data, me)) for (const p of r.perks) if (p.state === 'waiting') out.push({ skill: r.id, level: p.at, options: p.options });
   return out;
@@ -147,7 +159,7 @@ function openSkills(ui, opts = {}) {
       }; });
     },
   });
-  w.follow(fn => ui.state.on('any', fn), () => JSON.stringify([ui.state.v.me?.skills, ui.state.v.me?.perks, ui.state.v.me?.perkWaiting, ui.state.v.farmLevel, ui.state.v.farm?.farmLevel, ui.state.v.clock?.day]));
+  w.follow(fn => ui.state.on('any', fn), () => JSON.stringify([ui.state.v.me?.skills, ui.state.v.me?.perks, ui.state.v.me?.perkWaiting, ui.state.v.me?.perkOffers, ui.state.v.farmLevel, ui.state.v.farm?.farmLevel, ui.state.v.clock?.day]));
   if (opts.perk) { const p = waitingPerks(ui.data, ui.state.v.me || {}).find(x => x.skill === opts.perk) || waitingPerks(ui.data, ui.state.v.me || {})[0]; if (p) openPerk(ui, p); }
   return w;
 }

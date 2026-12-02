@@ -70,7 +70,7 @@ export function createFishMeter(ui) {
     (ui.hudRoot || doc.body).append(el);
     return el;
   };
-  const view = () => ui.state.v.me?.fish ?? ui.state.v.fish ?? null;
+  const view = () => ui.state.v.me?.fish ?? ui.state.v.fishing ?? null;   // the sim sends s.d.fishing (sessionView)
   return {
     place(x, y) { at = [x, y]; if (el) el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; },
     frame(now) {

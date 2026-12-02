@@ -208,7 +208,8 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
     try { r.compile(g, view.camera, scene); } catch { /* a warm-up only */ }
     for (const m of used) giveMat(m);
     tri.dispose(); grid.dispose();
-    try { kit?.warm?.(); } catch { /* a warm-up only */ }
+    // the Spell Kit's own pooled pieces only (kit.warm() would compile the whole scene in one frame)
+    try { if (kit?.root) r.compile(kit.root, view.camera, scene); } catch { /* a warm-up only */ }
   }
   const api = {
     flash,

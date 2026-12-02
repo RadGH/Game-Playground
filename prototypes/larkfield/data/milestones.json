@@ -14,6 +14,21 @@
       "first": "sale"
     }
   },
+  "first_sow": {
+    "name": "First seeds sown",
+    "points": 25,
+    "when": {
+      "first": "sow"
+    }
+  },
+  "tiles_20": {
+    "name": "20 tiles tilled",
+    "points": 25,
+    "when": {
+      "count": "tiles",
+      "at": 20
+    }
+  },
   "first_fish": {
     "name": "First fish",
     "points": 25,

@@ -1106,14 +1106,14 @@
     "unit": ""
   },
   "econ.glutPer10": {
-    "value": 0.03,
+    "value": 0.05,
     "min": 0,
     "max": 1,
     "step": 0.01,
     "label": "Glut: price drop per 10 sold this week",
     "group": "Economy",
     "unit": "",
-    "note": "Round 2 (B12/B15): 0.03 — 10 % off per 30 of one item sold in a week (floor econ.glutFloor), so planting one crop wall to wall pays less than a mix (PLAN said 0.01)."
+    "note": "Round 2 (B12/B15): 0.05 — 5 % off per 10 of one item sold in a week (floor econ.glutFloor), so planting one crop wall to wall pays less than a mix; narrows the optimising bot's lead (PLAN said 0.01)."
   },
   "econ.glutFloor": {
     "value": 0.7,
@@ -1226,13 +1226,13 @@
   "farm.levelPoints": {
     "value": [
       0,
-      150,
-      400,
-      800,
-      1400,
-      2200,
-      3200,
-      4400,
+      100,
+      250,
+      600,
+      820,
+      1750,
+      3000,
+      4300,
       5800,
       7500,
       9500,
@@ -1245,7 +1245,7 @@
     "group": "Farm Level",
     "unit": "points",
     "edit": "text",
-    "note": "An array, edited as text (PLAN §2.14)."
+    "note": "An array, edited as text (PLAN §2.14). Round 2 (B15): lowered from 150 / 400 / 800 / 1,400 / 2,200 / 3,200 / 4,400 so the season bot's average farmer (glut 0.05) meets each level on its earliest day: FL5 spring 22, FL7 summer 22; the lazy farmer FL5 by summer 14."
   },
   "farm.levelEarliestDay": {
     "value": [

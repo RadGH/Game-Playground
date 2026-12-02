@@ -12,7 +12,7 @@
     ]
   },
   "2": {
-    "points": 150,
+    "points": 100,
     "earliest": {
       "season": "spring",
       "day": 3
@@ -25,7 +25,7 @@
     ]
   },
   "3": {
-    "points": 400,
+    "points": 250,
     "earliest": {
       "season": "spring",
       "day": 8
@@ -41,7 +41,7 @@
     ]
   },
   "4": {
-    "points": 800,
+    "points": 600,
     "earliest": {
       "season": "spring",
       "day": 15
@@ -58,7 +58,7 @@
     ]
   },
   "5": {
-    "points": 1400,
+    "points": 820,
     "earliest": {
       "season": "spring",
       "day": 22
@@ -78,7 +78,7 @@
     ]
   },
   "6": {
-    "points": 2200,
+    "points": 1750,
     "earliest": {
       "season": "summer",
       "day": 8
@@ -97,7 +97,7 @@
     ]
   },
   "7": {
-    "points": 3200,
+    "points": 3000,
     "earliest": {
       "season": "summer",
       "day": 22
@@ -116,7 +116,7 @@
     ]
   },
   "8": {
-    "points": 4400,
+    "points": 4300,
     "earliest": {
       "season": "autumn",
       "day": 8

@@ -275,6 +275,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     markTiles(r.results ? r.results.filter(x => x.ok).map(x => x.tile) : [tile]);
     const rs = r.results ? r.results.filter(x => x.ok) : [r];
     const events = [];
+    if (verb === 'plant') firstTime(S, 'sow', data);
     if (verb === 'till') { tally(S, 'tiles', rs.length, data); for (const x of rs) { const e = A.afterTill(id, x.tile || tile); if (e) events.push(e); } }
     for (const x of rs) {
       if (x.xp) for (const [skill, n] of Object.entries(x.xp)) { const t = today(id); t.xp[skill] = (t.xp[skill] || 0) + n; const up = addXp(p, skill, n, data); if (up.perkReady.length) ev('perk_ready', `perk:${skill}`, { data: { player: id, skill, levels: up.perkReady } }); }

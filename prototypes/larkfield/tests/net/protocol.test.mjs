@@ -120,3 +120,12 @@ test('the mock snapshot validates against the protocol and covers every screen\'
   // and every DOWN type is described
   for (const type of types) assert.ok(DOWN[type]);
 });
+
+test('backpack + journal ops pass the validator (helper C round 1)', async () => {
+  const { validate } = await import('../../js/net/protocol.js');
+  for (const m of [{ type: 'ui', op: 'tidy' }, { type: 'ui', op: 'move', id: '3', value: 'chest' }, { type: 'ui', op: 'eat', item: 'egg', q: 0, id: '2' },
+    { type: 'ui', op: 'drop', item: 'stone', q: 0, n: 2, id: '5' }, { type: 'ui', op: 'track', id: 'req:1' }]) {
+    const r = validate('up', m);
+    assert.equal(r.ok, true, `${m.op}: ${JSON.stringify(r)}`);
+  }
+});

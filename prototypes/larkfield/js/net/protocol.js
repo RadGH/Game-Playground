@@ -28,7 +28,7 @@ export const WHY = Object.freeze({
 // rename, sell an animal, pick a perk, sleep (bed / nap / vote), cook, set the stall, mail take, close a window.
 export const UI_OPS = Object.freeze(['open', 'close', 'quote', 'buy', 'sell', 'undo', 'buyback', 'order', 'gift', 'ship', 'unship',
   'project_give', 'wear', 'adopt', 'rehome', 'rename', 'sell_animal', 'perk', 'sleep', 'nap', 'sleep_vote', 'cook', 'stall',
-  'mail_take', 'talk_pick', 'settings']);
+  'mail_take', 'talk_pick', 'settings', 'tidy', 'move', 'eat', 'drop', 'track']);   // backpack + journal (helper C, round 1)
 export const USE_VERBS = Object.freeze(['auto', 'till', 'water', 'plant', 'harvest', 'scythe', 'clear', 'fertilise', 'place', 'pick_up',
   'chop', 'split', 'cast', 'reel', 'forage', 'talk', 'pet', 'brush', 'milk', 'shear', 'collect', 'feed', 'open', 'load', 'unload',
   'refill', 'read', 'sit', 'search']);

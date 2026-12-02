@@ -1,6 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** round 5 (2026-12-01, rebuilt on the Windows PC from the owner's cloud session): robe back follows the knee
+> **Status:** 2026-12-01 (helper G): **saved looks** — one appearance preset (`js/preset.js`, WORKFLOW §2e) for body,
+> face, hair, colours and any gear slot, with each game's own item mapping; the dressing room keeps your look between
+> visits ("Saved look" card, `?look=<JSON>`), Oathwild and Wyrmroad have adapters (not wired into their saves yet),
+> old looks load, missing gear shows a plain stand-in. **Kettle helm hair fixed in hair.js** (was 19 style × body
+> pairs through the back brim; now none for any head item): tails, buns and curtains start below a brim that rests on
+> the nape, or stay tucked inside when there is no room (the woman's kettle helm hides long hair and tails).
+> Round 5 (2026-12-01, rebuilt on the Windows PC from the owner's cloud session): robe back follows the knee
 > harder (running poke-through down), pale background streaks keyed out of the bakes, the woman's shoulders 1.6 cm
 > wider each side, trouser seams cleaned off the Wanderer's Robe — see "Round 5" below. Earlier: round 3 (2026-11-23) gear variety: 16 new painted props from a variant table (winged / horned greathelms,
 > visored helm, nasal + kettle helms, leather cap, hood, mail coif, circlet, wizard hat; round / kite / tower shields;
@@ -127,6 +133,7 @@ neutral, opens the hands, and brings the upper arms in.
 | `ref/` | clay sheets and Codex paintings (`job-*` folders are ignored by git) |
 | `tools/` | the pipeline (below) |
 | `assets/quaternius/` | the CC0 Universal Base Characters (free Standard pack: Superhero male + female) |
+| `js/preset.js`, `tests/preset.test.js` | the shared appearance preset (WORKFLOW §2e): `migratePreset`, `resolvePreset`, `presetFromTabard`, `tabardLook`, `chibiLook` |
 | `js/hair.js`, `data/hair.json` | the hair layer: `createHair(ctx)` → `{ set({id, color} \| null), setHead(headItemId \| null), update(dt), settle(), stats(), dispose(), id, styles, ready }`; the 25 styles (+ aliases for the other Chibi ids) |
 | `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie) |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |

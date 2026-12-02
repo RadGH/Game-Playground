@@ -182,7 +182,7 @@
    "name": "Footman's Kettle Helm",
    "attach": "helm_kettle",
    "hair": "under",
-   "hairNote": "owner 2026-11-30: tuck it under (we will see how it goes). qa-hair hats: 19 style x body pairs poke 7-15 mm through the back brim (ponytail, bun, topknot, braids, long) — reseat the helm higher at the nape if it shows in the game. 2026-12-01 (Claude): reseating does NOT fix it — turn 6/9/10/12/14 x lift 0.004-0.02 all left 10-14 pairs (it moves between styles and bodies); the cause is hair.js tucking under a wide brim close to the nape. Fix needs hair.js work (treat a brim within ~3 cm of the neck as the rim for tails / sheets), not placement."
+   "hairNote": "owner 2026-11-30: tuck it under (we will see how it goes). Seat stays turn 18 / lift 0.01 (re-seating did not help). 2026-12-01: fixed in js/hair.js — tails, buns and curtains start below a brim resting on the nape (down onto the neck at the back) or stay tucked inside when there is no room; qa-hair hats clean for every style on both bodies. On the woman the brim lies on the nape, so long hair and tails end up tucked (hidden); locs show at the sides."
   },
   "cap_trail": {
    "slot": "head",

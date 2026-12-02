@@ -1,0 +1,196 @@
+// Tabard appearance preset (2026-12-01): ONE saved look a player's traveller keeps across the Tabard dressing room,
+// Oathwild, Wyrmroad and later games (the farming game: farm clothes and tools). Plain JSON, no three.js, so servers
+// and node tests can read it.
+//
+//   {
+//     "format": "tabard-look", "v": 1,
+//     "body": "male" | "female",                             // the Tabard body
+//     "skin": "#e7b48f",
+//     "face": { "eyes": "round", "eyeColor": "#5a3a22", "brows": "straight", "marks": "none", "beard": "none" },
+//     "hair": { "id": "short", "color": "#3b2618" },          // data/hair.json style id (Chibi 2.6 ids + aliases)
+//     "colors": { "primary": "#8c5a2a" },                     // cloth colours a game may tint with (primary, secondary,
+//                                                             // accent); Tabard paints are fixed today, so it is kept, not drawn
+//     "slots": {                                              // any slot name; Tabard knows head, shoulders, back, chest,
+//       "chest": { "item": "hauberk_ironlink" },             // tabard, hands, legs, feet, mainhand, offhand (+ hair)
+//       "mainhand": { "item": "sword_arming", "ref": { "game": "oathwild", "id": "sword" } },
+//       "tool": { "ref": { "game": "farm", "id": "hoe_iron" } }   // a slot Tabard does not draw (yet): kept as is
+//     }
+//   }
+//
+// A slot says what is worn as a Tabard item id (`item`), as the game's OWN item id (`ref`), or both. Each game keeps
+// its own mapping from its ids to Tabard ids and hands it in when the look is drawn (resolvePreset `maps`): its own
+// ref wins in that game, the Tabard item is what every other game (and the dressing room) shows. Gear that cannot be
+// found (an unknown id, a game without a mapping) is drawn as a plain stand-in for that slot (SLOT_FALLBACK) and
+// listed in `missing`, so a page can say so instead of leaving the slot silently empty.
+//
+//   migratePreset(anything, data?) → v1 preset   (v1, Oathwild's saved look, a Chibi 2.6 / Wyrmroad look, a Tabard
+//                                                 { body, items, look } or { body, set }, null → a default traveller)
+//   resolvePreset(preset, { data, maps, game }) → { body, look, items, missing, slots }   (createTabard's inputs)
+//   presetFromTabard(actor, extra?)             → v1 preset of a live createTabard() character
+//   tabardLook(preset) / chibiLook(preset)      → the face + hair look Tabard reads / a Chibi 2.6 look
+export const PRESET_FORMAT = 'tabard-look';
+export const PRESET_VERSION = 1;
+/** Slots every game should understand (Tabard's own plus room to grow: `tool`, `neck`, `waist`, `ring`… are kept). */
+export const CORE_SLOTS = ['head', 'chest', 'legs', 'feet', 'hands', 'back', 'mainhand', 'offhand'];
+export const TABARD_SLOTS = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+/** The plain stand-in drawn when a slot's gear can't be found (null = leave the slot empty: nothing plain to show). */
+export const SLOT_FALLBACK = {
+  head: 'cap_trail', chest: 'tunic_wanderer', legs: 'leggings_wanderer', feet: 'shoes_wanderer', hands: 'wraps_wanderer',
+  back: 'cape_wanderer', mainhand: 'staff_oak', offhand: 'shield_oakring', shoulders: null, tabard: null, hair: null,
+};
+const DEFAULT = {
+  male: { skin: '#e7b48f', face: { eyes: 'round', eyeColor: '#5a3a22', brows: 'straight', marks: 'none', beard: 'short_beard' }, hair: { id: 'short', color: '#3b2618' } },
+  female: { skin: '#e7b48f', face: { eyes: 'almond', eyeColor: '#5a3a22', brows: 'soft', marks: 'none', beard: 'none' }, hair: { id: 'ponytail', color: '#5a3a22' } },
+};
+// the plain clothes under everything (Oathwild's rule: nobody is bare) — a brand-new preset starts in them
+const UNDERWEAR = { chest: 'tunic_wanderer', legs: 'leggings_wanderer', feet: 'shoes_wanderer' };
+
+const ID = /^[a-z0-9][a-z0-9_:.-]{0,63}$/i, HEX = /^#[0-9a-f]{6}$/i, SLOT = /^[a-z][a-z0-9_]{0,23}$/;
+const id = (v, d = null) => (typeof v === 'string' && ID.test(v) ? v : d);
+const hex = (v, d = null) => (typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : d);
+const bodyOf = v => {
+  const b = typeof v === 'string' ? v : v && typeof v === 'object' ? (v.form || v.sex || v.id) : null;
+  return b === 'female' || b === 'fem' || b === 'f' ? 'female' : 'male';
+};
+
+/** A clean v1 preset (fills defaults, drops anything malformed, keeps unknown slots and refs). */
+export function normalizePreset(p = {}) {
+  const body = bodyOf(p.body), D = DEFAULT[body], f = p.face || {};
+  const out = {
+    format: PRESET_FORMAT, v: PRESET_VERSION, body,
+    skin: hex(p.skin, D.skin),
+    face: { eyes: id(f.eyes, D.face.eyes), eyeColor: hex(f.eyeColor, D.face.eyeColor), brows: id(f.brows, D.face.brows),
+      marks: id(f.marks, 'none'), beard: id(f.beard, body === 'female' ? 'none' : D.face.beard) },
+    hair: p.hair === null ? null : { id: id(p.hair?.id, D.hair.id), color: hex(p.hair?.color, D.hair.color) },
+    colors: {},
+    slots: {},
+  };
+  if (typeof p.name === 'string' && p.name.trim()) out.name = p.name.trim().slice(0, 40);
+  for (const k of ['primary', 'secondary', 'accent']) { const c = hex(p.colors?.[k]); if (c) out.colors[k] = c; }
+  for (const [slot, e0] of Object.entries(p.slots || {})) {
+    if (!SLOT.test(slot)) continue;
+    const e = typeof e0 === 'string' ? { item: e0 } : e0;
+    if (!e || typeof e !== 'object') continue;
+    const s = {};
+    if (id(e.item)) s.item = e.item;
+    if (e.ref && id(e.ref.game) && id(String(e.ref.id ?? ''))) s.ref = { game: e.ref.game, id: String(e.ref.id) };
+    if (hex(e.color)) s.color = hex(e.color);
+    if (s.item || s.ref) out.slots[slot] = s;
+  }
+  return out;
+}
+
+/** Any saved look this project has used → a v1 preset. `data` (Tabard's loadTabardData() or { items: items.json })
+ *  lets a plain item list or an outfit set be sorted into slots. */
+export function migratePreset(raw, data = null) {
+  if (raw == null) return normalizePreset({ slots: UNDERWEAR });
+  if (typeof raw === 'string') { try { return migratePreset(JSON.parse(raw), data); } catch { return migratePreset(null); } }
+  if (typeof raw !== 'object') return migratePreset(null);
+  if (raw.format === PRESET_FORMAT) {
+    if ((raw.v | 0) > PRESET_VERSION) return { ...normalizePreset(raw), newer: raw.v };   // a newer game saved it: read what we know
+    return normalizePreset(raw);                                                        // v1 (future: step up v1 → v2 here)
+  }
+  const items = data?.items?.items || data?.items || null;
+  const slotOf = x => (items && items[x] ? items[x].slot : null);
+  // 1. Tabard's own inputs: { body, items: [...] | { slot: id }, look } or { body, set }
+  const slots = {};
+  const list = Array.isArray(raw.items) ? raw.items : raw.items && typeof raw.items === 'object' ? Object.entries(raw.items) : null;
+  if (list) for (const x of list) { if (Array.isArray(x)) slots[x[0]] = { item: x[1] }; else { const s = slotOf(x); if (s) slots[s] = { item: x }; } }
+  if (raw.set && data?.items?.sets?.[raw.set]) for (const x of data.items.sets[raw.set].items) { const s = slotOf(x); if (s) slots[s] = { item: x }; }
+  if (raw.worn && typeof raw.worn === 'object') for (const [s, x] of Object.entries(raw.worn)) if (x) slots[s] = { item: x };
+  // 2. the face + hair: a Tabard / Oathwild look ({ skin:{color}, hair, eyes, brows, extras, facialHair, cloth }) or a
+  //    Chibi 2.6 look (Wyrmroad: body:{form, skin}, the same face fields, worn parts top/bottom/shoes/hat/held/…)
+  const L = raw.look && typeof raw.look === 'object' ? raw.look : raw;
+  const body = bodyOf(raw.body ?? L.body);
+  const p = {
+    body,
+    skin: L.skin?.color || (typeof L.skin === 'string' ? L.skin : null) || L.body?.skin,
+    face: { eyes: L.eyes?.id, eyeColor: L.eyes?.color, brows: L.brows?.id, marks: L.extras?.id, beard: L.facialHair?.id },
+    hair: L.hair === null ? null : L.hair ? { id: L.hair.id === 'none' ? 'bald' : L.hair.id, color: L.hair.color } : undefined,
+    colors: { primary: L.cloth || raw.colour || L.top?.color, secondary: L.bottom?.color, accent: L.top?.color2 },
+    slots,
+  };
+  // Chibi 2.6 worn parts become refs in the 'chibi26' namespace (Wyrmroad's hd-models.json maps them to Tabard)
+  const CHIBI = { hat: 'head', top: 'chest', bottom: 'legs', shoes: 'feet', cape: 'back', held: 'mainhand', offhand: 'offhand' };
+  for (const [part, slot] of Object.entries(CHIBI)) {
+    const pid = L[part]?.id; if (!pid || pid === 'none' || slots[slot]) continue;
+    slots[slot] = { ref: { game: 'chibi26', id: pid }, ...(L[part].color ? { color: L[part].color } : {}) };
+  }
+  if (!Object.keys(slots).length && !list && !raw.set && !raw.worn) Object.assign(slots, Object.fromEntries(Object.entries(UNDERWEAR).map(([s, x]) => [s, { item: x }])));
+  return normalizePreset(p);
+}
+
+/** Turn a game's mapping into lookup(slot, id) → Tabard id | null. A mapping is a function (slot, id, preset), a
+ *  per-slot table { slot: { gameId: tabardId | [ids…] } }, or one flat table { gameId: tabardId | [ids…] }. */
+function lookupOf(map, has) {
+  if (!map) return () => null;
+  const pick = v => [].concat(v ?? []).find(x => typeof x === 'string' && has(x)) ?? null;
+  if (typeof map === 'function') return (slot, gid, p) => pick(map(slot, gid, p));
+  return (slot, gid) => pick(map[slot] && typeof map[slot] === 'object' && !Array.isArray(map[slot]) ? map[slot][gid] : undefined) ?? pick(map[gid]);
+}
+
+/**
+ * What to draw: createTabard({ body, items, look }) inputs plus a report.
+ *   data  Tabard data (loadTabardData() or { items: items.json }) — which item ids exist and their slots
+ *   maps  { [game]: mapping } — each game's own mapping (see lookupOf); 'tabard' refs need none
+ *   game  this game's name: its own refs are tried first
+ * Returns { body, look, items: [Tabard ids], slots: { slot: id }, missing: [{ slot, wanted, standIn }], kept: [slot] }.
+ */
+export function resolvePreset(preset, { data = null, maps = {}, game = null } = {}) {
+  const p = preset?.format === PRESET_FORMAT && preset.v === PRESET_VERSION ? preset : migratePreset(preset, data);
+  const items = data?.items?.items || data?.items || {};
+  const has = x => !!items[x];
+  const lookups = Object.fromEntries(Object.entries(maps || {}).map(([g, m]) => [g, lookupOf(m, has)]));
+  const out = {}, missing = [], kept = [];
+  for (const [slot, e] of Object.entries(p.slots)) {
+    const known = TABARD_SLOTS.includes(slot);
+    let pick = null;
+    const viaRef = () => (e.ref ? (e.ref.game === 'tabard' ? (has(e.ref.id) ? e.ref.id : null) : lookups[e.ref.game]?.(slot, e.ref.id, p) ?? null) : null);
+    if (e.ref && e.ref.game === game) pick = viaRef();        // this game's own id first
+    if (!pick && e.item && has(e.item)) pick = e.item;
+    if (!pick) pick = viaRef();
+    if (pick && items[pick].slot !== slot) pick = known ? null : pick;
+    if (!known && !pick) { kept.push(slot); continue; }      // a slot Tabard does not draw: kept in the preset, not drawn
+    if (!pick) {
+      const standIn = SLOT_FALLBACK[slot] && has(SLOT_FALLBACK[slot]) ? SLOT_FALLBACK[slot] : null;
+      missing.push({ slot, wanted: e.item || (e.ref ? `${e.ref.game}:${e.ref.id}` : null), standIn });
+      pick = standIn;
+    }
+    if (pick) out[items[pick]?.slot || slot] = pick;
+  }
+  return { body: p.body, look: tabardLook(p), items: Object.values(out), slots: out, missing, kept };
+}
+
+/** The look Tabard's face + hair layers read (js/face.js, js/hair.js; the Chibi 2.6 face field names). */
+export function tabardLook(preset) {
+  const p = preset?.format === PRESET_FORMAT ? preset : migratePreset(preset);
+  return {
+    skin: { color: p.skin },
+    hair: p.hair ? { id: p.hair.id, color: p.hair.color } : { id: 'bald', color: DEFAULT[p.body].hair.color },
+    eyes: { id: p.face.eyes, color: p.face.eyeColor }, brows: { id: p.face.brows }, extras: { id: p.face.marks }, facialHair: { id: p.face.beard },
+  };
+}
+
+/** A Chibi 2.6 look (Wyrmroad, the 2D creators): body form + skin, the face fields; worn parts from 'chibi26' refs. */
+export function chibiLook(preset, base = {}) {
+  const p = preset?.format === PRESET_FORMAT ? preset : migratePreset(preset);
+  const L = { ...base, ...tabardLook(p), body: { ...(base.body || {}), form: p.body === 'female' ? 'fem' : 'masc', skin: p.skin } };
+  const CHIBI = { head: 'hat', chest: 'top', legs: 'bottom', feet: 'shoes', back: 'cape', mainhand: 'held', offhand: 'offhand' };
+  for (const [slot, part] of Object.entries(CHIBI)) {
+    const e = p.slots[slot];
+    if (e?.ref?.game === 'chibi26') L[part] = { ...(base[part] || {}), id: e.ref.id, ...(e.color ? { color: e.color } : {}) };
+  }
+  return L;
+}
+
+/** A v1 preset of a live createTabard() character (its body, what it wears, its look). `extra` adds refs / colours /
+ *  a name: { name, colors, refs: { slot: { game, id } } }. */
+export function presetFromTabard(actor, extra = {}) {
+  const p = migratePreset({ body: actor.body, worn: actor.worn, look: actor.look || null });
+  if (!actor.look) { const d = normalizePreset({ body: actor.body }); p.skin = d.skin; p.face = d.face; p.hair = d.hair; }
+  for (const [slot, ref] of Object.entries(extra.refs || {})) p.slots[slot] = { ...(p.slots[slot] || {}), ref };
+  return normalizePreset({ ...p, name: extra.name ?? p.name, colors: { ...p.colors, ...(extra.colors || {}) } });
+}
+
+/** Same preset, as the string a game stores (stable key order, so two saves of one look compare equal). */
+export function presetJSON(preset) { return JSON.stringify(normalizePreset(preset)); }

@@ -26,15 +26,18 @@ for (const body of bodies.split(',')) {
   await page.addStyleTag({ content: '.tb-side,header,nav,#loading,.tb-tabs{display:none!important} #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}' });
   await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   const styles = await page.evaluate(() => Object.entries(window.__tabard.actors[0].layers.hair.styles).map(([id, s]) => [id, s.name]));
-  const pose = async (style, head) => page.evaluate(async ([style, head, color]) => {
+  const pose = async (style, head) => page.evaluate(async ([style, head, color, QA_T]) => {   // QA_T: idle clip time (s) to check at
     const T = window.__tabard, a = T.actors[0]; T.__freeze = true;
     await a.equip('head', head);
     await a.setLook({ ...(a.look || {}), hair: { id: style, color } });
     await a.layers.hair.ready;
     a.play('idle', 0); a.layers.hair.settle();
+    // the same moment of the idle clip every time: the page ran it for however long loading took, so the hats check
+    // used to catch a tail mid-swing on one run and not the next (2026-12-01)
+    a._mixer.stopAllAction(); a.play('idle', 0); a._mixer.setTime(QA_T); a.layers.hair.settle();
     for (let i = 0; i < 60; i++) a.update(1 / 60);
     return a.layers.hair.stats();
-  }, [style, head, COLOR[body]]);
+  }, [style, head, COLOR[body], +(process.env.QA_T || 0)]);
 
   if (modes.includes('sheet')) {
     const cells = [];

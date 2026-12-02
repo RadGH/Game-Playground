@@ -6,6 +6,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { createScene } from '../../js/scene.js';
 import { createTabard, loadTabardData, CLIPS, CLIP_NAMES } from './tabard.js';
 import { FACE_OPTIONS, defaultLook } from './face.js';
+import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON } from './preset.js';
 import { fmt } from '../../../shared/format.js';
 
 const q = new URLSearchParams(location.search);
@@ -51,30 +52,59 @@ view.addTicker(dt => { if (T.__freeze) return; for (const a of T.actors) a.updat
 const HAIR_COLORS = [['Black', '#1d1714'], ['Dark brown', '#3b2618'], ['Brown', '#5a3a22'], ['Chestnut', '#7a4a2a'], ['Auburn', '#8a3a20'],
   ['Ginger', '#b4602c'], ['Honey', '#b8894a'], ['Blonde', '#d8b878'], ['Ash', '#9a8f80'], ['Grey', '#8a8a8a'], ['White', '#e8e4dc'],
   ['Teal', '#2f7f7a'], ['Violet', '#6a3f8f'], ['Rose', '#b04a6a']];
-const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', calm: 60, spin: false, actor: null };
+const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', calm: 60, spin: false, actor: null, preset: null, missing: [] };
+// The traveller's look is kept as a shared appearance preset (js/preset.js) — the same JSON Oathwild and Wyrmroad read.
+// ?look=<preset JSON> loads one; with no ?set / ?hair / ?look the last look made here comes back (this browser only).
+const LOOK_KEY = 'tabard.look';
+const storeGet = () => { try { return localStorage.getItem(LOOK_KEY); } catch { return null; } };
+const storeSet = v => { try { if (v == null) localStorage.removeItem(LOOK_KEY); else localStorage.setItem(LOOK_KEY, v); } catch { /* private window: not kept */ } };
+{
+  const saved = q.get('look') || (!q.get('set') && !q.get('hair') && !q.get('body') ? storeGet() : null);
+  if (saved) { dress.preset = migratePreset(saved, D); dress.body = dress.preset.body; dress.set = null; }
+}
 async function showDress() {
   clearStage(); loading(true);
   const set = D.items.sets[dress.set];
-  const a = await createTabard({ body: dress.body, items: set ? set.items : [], clip: dress.clip, calm: dress.calm / 100, keepCanvas: true });   // the atlas preview shows its live canvas
-  if (dress.hair) await a.setLook({ ...(a.look || defaultLook(a.body)), hair: dress.hair });
+  const r = dress.preset ? resolvePreset({ ...dress.preset, body: dress.body }, { data: D }) : null;
+  dress.missing = r ? r.missing : [];
+  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: dress.clip, calm: dress.calm / 100, keepCanvas: true });   // the atlas preview shows its live canvas
+  if (dress.hair && !r) await a.setLook({ ...(a.look || defaultLook(a.body)), hair: dress.hair });
   view.scene.add(a.group); T.actors = [a]; dress.actor = a;
   view.controls.target.set(0, 1.0, 0); view.camera.position.set(0.9, 1.5, 3.6); view.controls.update();
   tick = dt => { if (dress.spin) a.group.rotation.y += dt * 0.5; };
   const atlas = $('#d-atlas'); atlas.replaceChildren(a.canvas);
-  loading(false); drawDress();
+  loading(false); drawDress(); if (!r) keepLook(); else drawLookNote();
+}
+/** After every change: the look as a preset, kept for next time (and window.__tabard.preset for tests). */
+function keepLook() {
+  const a = dress.actor; if (!a) return;
+  dress.preset = presetFromTabard(a, { colors: dress.preset?.colors, name: dress.preset?.name });
+  for (const [slot, e] of Object.entries(dress.preset.slots)) { const old = T.preset?.slots?.[slot]; if (old?.ref && old.item === e.item) e.ref = old.ref; }
+  for (const [slot, e] of Object.entries(T.preset?.slots || {})) if (!(slot in dress.preset.slots) && !D.items.slots[slot]) dress.preset.slots[slot] = e;   // slots Tabard does not draw (a game's tool) stay
+  dress.missing = dress.missing.filter(m => a.worn[m.slot] === m.standIn && m.standIn);
+  for (const m of dress.missing) if (T.preset?.slots?.[m.slot]) dress.preset.slots[m.slot] = T.preset.slots[m.slot];   // a stand-in is not saved over the gear it stands in for
+  T.preset = dress.preset; storeSet(presetJSON(dress.preset)); drawLookNote();
+}
+function drawLookNote() {
+  T.preset = dress.preset;
+  const el = $('#d-look-note'); if (!el) return;
+  el.textContent = dress.missing.length
+    ? `Some saved gear was not found, so plain stand-ins are worn: ${dress.missing.map(m => D.items.slots[m.slot]?.name || m.slot).join(', ')}.`
+    : 'This look is kept for next time. Games that use Tabard characters load the same look.';
+  el.classList.toggle('tb-warn', dress.missing.length > 0);
 }
 function drawDress() {
   const a = dress.actor; if (!a) return;
-  chipsInto($('#d-body'), Object.entries(BODY_NAMES), id => id === dress.body, id => { dress.body = id; showDress(); });
+  chipsInto($('#d-body'), Object.entries(BODY_NAMES), id => id === dress.body, id => { dress.body = id; if (dress.actor) { dress.preset = presetFromTabard(dress.actor, { colors: dress.preset?.colors }); dress.preset.body = id; dress.preset.face = normalizePreset({ body: id }).face; } showDress(); });   // gear, skin and hair stay; the face starts from that body's own
   chipsInto($('#d-sets'), Object.entries(D.items.sets).map(([id, s]) => [id, s.name]), id => id === dress.set,
-    async id => { dress.set = id; await a.wearSet(id); drawDress(); });
+    async id => { dress.set = id; await a.wearSet(id); drawDress(); keepLook(); });
   const worn = a.worn;
   $('#d-slots').replaceChildren(...SLOT_ORDER.map(slot => {
     const row = document.createElement('div'); row.className = 'tb-slot';
     const name = document.createElement('span'); name.textContent = D.items.slots[slot].name;
     const chips = document.createElement('div'); chips.className = 'tb-chips';
     const options = [[null, 'None'], ...Object.entries(D.items.items).filter(([, it]) => it.slot === slot).map(([id, it]) => [id, it.name])];
-    for (const [id, label] of options) chips.append(chip(label, (worn[slot] || null) === id, async () => { dress.set = null; await a.equip(slot, id); drawDress(); }));
+    for (const [id, label] of options) chips.append(chip(label, (worn[slot] || null) === id, async () => { dress.set = null; await a.equip(slot, id); drawDress(); keepLook(); }));
     row.append(name, chips); return row;
   }));
   drawHair(a); drawFace(a);
@@ -91,7 +121,7 @@ function drawHair(a) {
   const pick = async h => {
     dress.hair = h; await a.setLook({ ...(a.look || defaultLook(a.body)), hair: h });
     const u = new URL(location.href); u.searchParams.set('hair', h.id); u.searchParams.set('hairColor', h.color); history.replaceState(null, '', u);
-    drawHair(a); drawDressStats(a);
+    drawHair(a); drawDressStats(a); keepLook();
   };
   chipsInto($('#d-hair'), Object.entries(H.styles).map(([id, st]) => [id, st.name]), id => id === (H.id || 'bald'), id => pick({ ...cur(), id }));
   $('#d-hair-color').replaceChildren(...HAIR_COLORS.map(([name, hex]) => {
@@ -114,7 +144,7 @@ function drawFace(a) {
     else if (key === 'skin') L.skin = { color: v };
     else if (key === 'eyes') L.eyes = { ...(L.eyes || {}), id: v };
     else L[key] = { id: v };
-    await a.setLook(L); drawFace(a);
+    await a.setLook(L); drawFace(a); keepLook();
   };
   $('#d-face').replaceChildren(...FACE_ROWS.map(([key, label, , swatch]) => {
     const row = document.createElement('div'); row.className = 'tb-slot';
@@ -139,6 +169,12 @@ function drawDressStats(a) {
 }
 $('#d-calm').addEventListener('input', e => { dress.calm = +e.target.value; if (dress.actor) dress.actor.calm = dress.calm / 100; $('#d-calm-out').textContent = `${fmt(dress.calm, { decimals: 0 })}%`; });
 $('#d-spin').addEventListener('change', e => { dress.spin = e.target.checked; });
+$('#d-look-copy')?.addEventListener('click', async () => {
+  const b = $('#d-look-copy');
+  try { await navigator.clipboard.writeText(presetJSON(dress.preset)); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; }
+  setTimeout(() => { b.textContent = 'Copy look'; }, 1600);
+});
+$('#d-look-reset')?.addEventListener('click', () => { storeSet(null); dress.preset = null; dress.missing = []; dress.set = 'plate'; dress.hair = null; showDress(); });
 
 // ------------------------------------------------------------------ comparison
 const loader = new GLTFLoader();

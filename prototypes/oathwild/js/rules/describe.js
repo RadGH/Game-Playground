@@ -240,7 +240,7 @@ function spellLines(rules, char, sheet, row) {
   if (row.form) {
     const f = row.form;
     const st = Object.entries(f.stats || {}).map(([k2, v]) => modLine(rules, k2 === 'thorns' ? 'thorns' : k2, k2 === 'thorns' ? v : v * 100)).filter(Boolean);
-    lines.push(`Become a ${f.name}${f.body?.creature ? ` (a real ${f.body.creature})` : ''}: ${st.join(', ')}. Cast again to return to your own body.`);
+    lines.push(`Become a ${f.name}: ${st.join(', ')}. Cast again to return to your own body.`);
     if (f.basic) {
       const base = f.basic.element && f.basic.element !== 'physical' ? sheet.spell.wis : sheet.melee;
       lines.push(`Your attack becomes ${f.basic.hits > 1 ? `${fmt(f.basic.hits)} bites` : 'a strike'} for ${range2(base.map(v => v * (f.basic.mult || 1)))} each${f.basic.status ? `, leaving ${statusSentence(rules, f.basic.status).name}` : ''}.`);

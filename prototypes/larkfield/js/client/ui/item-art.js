@@ -1283,6 +1283,15 @@ export function artFor(id, data = null, tier = null) {
   return cropArt(it?.icon || id);
 }
 
+/** True when the id has its OWN drawing (not a crop / kind stand-in) — tests/client/item-art-pending.json may only shrink. */
+export function hasOwnArt(id, data = null) {
+  const it = data?.items?.[id];
+  if (ITEM_ART[id] || (TOOL_ART[id] && !it)) return true;
+  if (it?.kind === 'seed' || /_seed$/.test(id)) return !!CROP_ART[it?.plants || id.replace(/_seed$/, '')];
+  if (/_heirloom$/.test(id)) return !!CROP_ART[id.replace(/_heirloom$/, '')];
+  return !!CROP_ART[it?.icon || id];
+}
+
 /** Every id that has a picture: items.json rows + each tool × tier (for the contact sheet and the tests). */
 export function allArtIds(data) {
   const items = Object.keys(data?.items || {}).filter(k => !k.startsWith('_'));

@@ -4,18 +4,31 @@
 // (biomekit/data/crops-look.json); every crop in data/crops.json has its own shape row; no emoji.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { itemIcon, toolIcon } from '../../js/client/ui/icons.js';
-import { T, CROP_ART, ITEM_ART, artFor, allArtIds, SIZE } from '../../js/client/ui/item-art.js';
+import { T, CROP_ART, ITEM_ART, artFor, allArtIds, SIZE, hasOwnArt } from '../../js/client/ui/item-art.js';
 import { loadData, ids } from './ui-fixture.mjs';
 
 const data = loadData();
+// helper B lists new item ids here until helper C draws them (round 2); the list may only shrink, and it must be empty
+// before a go-live. A listed id that already has its own drawing fails (take it off the list).
+const PENDING_URL = new URL('./item-art-pending.json', import.meta.url);
+const pendingRaw = existsSync(PENDING_URL) ? JSON.parse(readFileSync(PENDING_URL, 'utf8')) : [];
+const PENDING = new Set(Array.isArray(pendingRaw) ? pendingRaw : Array.isArray(pendingRaw.ids) ? pendingRaw.ids : Object.keys(pendingRaw).filter(k => !k.startsWith('_')));
+const drawn = () => ids(data.items).filter(id => !PENDING.has(id));
+
+test('item-art-pending.json only lists items that still need a drawing', () => {
+  for (const id of PENDING) {
+    assert.ok(data.items?.[id], `pending ${id} is a real item`);
+    assert.ok(!hasOwnArt(id, data), `${id} has its own drawing now: take it off tests/client/item-art-pending.json`);
+  }
+});
 const look = JSON.parse(readFileSync(new URL('../../../../biomekit/data/crops-look.json', import.meta.url), 'utf8')).crops;
 
 test('every item in items.json has its own picture, and no two items share one', () => {
   const seen = new Map();
-  for (const id of ids(data.items)) {
-    assert.ok(artFor(id, data), `${id} has a drawing`);
+  for (const id of drawn()) {
+    assert.ok(hasOwnArt(id, data), `${id} has its own drawing`);
     const svg = itemIcon(id, 32, data);
     assert.ok(!seen.has(svg), `${id} looks the same as ${seen.get(svg)}`);
     seen.set(svg, id);
@@ -25,7 +38,7 @@ test('every item in items.json has its own picture, and no two items share one',
     assert.ok(!seen.has(svg), `${id} ${tier} looks the same as ${seen.get(svg)}`);
     seen.set(svg, `${id}:${tier}`);
   }
-  assert.ok(seen.size >= ids(data.items).length + 7);
+  assert.ok(seen.size >= drawn().length + 7);
 });
 
 test('one style: every shape is 12 × 12 with an empty outer ring; every picture has the ink outline', () => {
@@ -35,8 +48,8 @@ test('one style: every shape is 12 × 12 with an empty outer ring; every picture
     const ring = rows[0] + rows[SIZE - 1] + rows.map(r => r[0] + r[SIZE - 1]).join('');
     assert.ok(/^[.wqSZ]*$/.test(ring), `${k} touches the edge`);
   }
-  for (const id of ids(data.items)) assert.ok(artFor(id, data).rows.some(r => r.includes('k')), `${id} outlined`);
-  for (const id of ids(data.items)) assert.ok(!/\p{Extended_Pictographic}/u.test(itemIcon(id, 32, data)), `${id} no emoji`);
+  for (const id of drawn()) assert.ok(artFor(id, data).rows.some(r => r.includes('k')), `${id} outlined`);
+  for (const id of drawn()) assert.ok(!/\p{Extended_Pictographic}/u.test(itemIcon(id, 32, data)), `${id} no emoji`);
 });
 
 test('every crop has a shape row, a seed packet and an heirloom with the gold sparkle', () => {

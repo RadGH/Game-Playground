@@ -7,5 +7,6 @@ import './summary.js';
 import './settings.js';
 import './report.js';
 import './shop.js';
+import './skills.js';
 import './talk.js';
 import './icon-sheet.js';

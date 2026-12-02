@@ -24,6 +24,11 @@ const MOCK_FARMS = [
   { id: 'farm_two', name: 'Thistle Croft', lines: ['Summer 12, year 2', '48,210 coins · Farm Level 8', 'Played 31 h · 3 players'], badges: ['device', 'account'] },
 ];
 let ui = null, mockMsgs = null;
+// round 2 (helper C): what the skills / people / animals / journal / map screens read, in the shapes listed in the checklist
+const PREVIEW_R2 = {
+  me: { skills: { farming: { level: 3, xp: 290 }, fishing: { level: 2, xp: 140 }, forestry: { level: 4, xp: 520, perks: { 3: 'woodsman' } }, foraging: { level: 1, xp: 60 }, cooking: { level: 1, xp: 15 } } },
+  farmLevel: { level: 2, points: 410, next: 400 },
+};
 // What the mock snapshot does not carry yet (letters, requests, today, price history, a few log lines) so the journal
 // screens show real content in the walk; the same shapes the sim sends in s.d (see the checklist interface).
 const PREVIEW_EXTRA = { type: 's', t: 413, ack: 1881, d: {
@@ -38,6 +43,7 @@ const PREVIEW_EXTRA = { type: 's', t: 413, ack: 1881, d: {
   today: { shipped: [{ item: 'radish', q: 1, n: 6, coins: 300 }], earned: 300, gifts: [{ id: 'agnes', item: 'dandelion', tier: 'liked' }], friends: [{ id: 'agnes', delta: 33 }], skills: [{ skill: 'farming', xp: 24 }], intro: { title: "Mabel's Feed & Seed", text: 'Seeds for every season are sold in town, next to the post office.' } },
   prices: { history: { radish: [40, 41, 40, 42, 43, 41, 40, 39, 41, 44, 46, 45, 44, 47], dandelion: [25, 25, 24, 26, 25, 23, 22, 24, 25, 25, 26, 27, 26, 25] } },
   known: { agnes: { liked: ['strawberry', 'honey'], loved: [] }, ezra: { liked: ['perch'], loved: [] } },
+  ...PREVIEW_R2,
 } };
 
 export async function previewUi() {

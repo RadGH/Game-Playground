@@ -10,6 +10,7 @@ import { openWin, esc } from './kit.js';
 import { glyph, weatherIcon, itemIcon, hearts } from './icons.js';
 import { itemName, personName, skillName, perkName, perkText, qualityWord, dateText, weatherWord, sureWord, bandName } from './names.js';
 import { registerWindow } from './index.js';
+import { openPerk } from './skills.js';
 
 export const STEP_MS = 320;          // between lines
 export const COUNT_MS = 520;         // one number counting up
@@ -94,20 +95,6 @@ function openSummary(ui, opts = {}) {
   return w;
 }
 
-/** The perk pick (PLAN §3.15): two cards with the exact effect, each with its own Choose, then a confirm. */
-export function openPerk(ui, perk) {
-  return openWin({
-    id: 'perk', title: `${skillName(perk.skill)} level ${fmt(perk.level)}`, size: 'narrow', cls: 'lf-perk',
-    render(body, tab, w) {
-      body.innerHTML = `<div class="lf-perk-cards">${perk.options.map((o, i) => `
-        <article class="lf-perk-card"><h3>${esc(perkName(perk.skill, o))}</h3><p>${esc(perkText(perk.skill, o))}</p>
-        <button type="button" class="lf-b is-main" data-pick="${esc(o)}" ${i === 0 ? 'data-primary' : ''}>Choose ${esc(perkName(perk.skill, o))}</button></article>`).join('')}</div>`;
-      body.querySelectorAll('[data-pick]').forEach(b => { b.onclick = async () => {
-        const { ask } = await import('./kit.js');
-        if (await ask({ title: `Choose ${perkName(perk.skill, b.dataset.pick)}?`, text: perkText(perk.skill, b.dataset.pick), ok: 'Choose' })) { ui.send({ type: 'ui', op: 'perk', skill: perk.skill, perk: b.dataset.pick }); w.close(); }
-      }; });
-    },
-  });
-}
+export { openPerk };   // the one perk pick lives with the Skills screen (skills.js)
 
 registerWindow('summary', openSummary);

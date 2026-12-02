@@ -48,5 +48,8 @@ export default {
     { name: 'ui-tv', open: ui('tv'), input: ['click:[data-more]', 'wait:300'], area: '.lf-tv' },
     { name: 'ui-radio', open: ui('radio') },
     { name: 'ui-icons', open: ui('icons') },
+    // round 2 (helper C)
+    { name: 'ui-skills', open: ui('skills') },
+    { name: 'ui-perk', open: ui('perk'), input: ['click:[data-pick]', 'wait:500'], close: esc },
   ],
 };

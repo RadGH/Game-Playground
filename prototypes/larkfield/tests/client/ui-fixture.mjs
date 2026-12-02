@@ -5,7 +5,8 @@ import { setNames } from '../../js/client/ui/names.js';
 
 const D = new URL('../../data/', import.meta.url);
 const read = f => JSON.parse(readFileSync(new URL(f, D), 'utf8'));
-export const DATA_FILES = ['items', 'crops', 'people', 'skills', 'shops', 'weather-words', 'tuning', 'schedules', 'tools', 'festivals', 'changelog'];
+export const DATA_FILES = ['items', 'crops', 'people', 'skills', 'shops', 'weather-words', 'tuning', 'schedules', 'tools', 'festivals', 'changelog', 'recipes',
+  'farm-level', 'milestones', 'animals', 'buildings', 'pets', 'fish', 'forage', 'trees', 'projects', 'relations'];
 export function loadData() {
   const data = {};
   for (const f of DATA_FILES) if (existsSync(new URL(f + '.json', D))) data[f] = read(f + '.json');

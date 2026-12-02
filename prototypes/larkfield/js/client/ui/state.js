@@ -16,6 +16,8 @@ export function createUiState() {
     you: null, farm: null, clock: null, weather: null, stateLayer: null, me: null, players: [], people: [], animals: [], pets: [],
     vehicles: [], crates: [], tiles: null, shop: null, quote: null, result: null, ui: {}, summary: null, events: [], room: null,
     prices: null, known: {}, log: [], err: null, mail: [], requests: [], today: null,
+    // round 2 (helper C screens; every one optional — see the checklist 'what the new screens read')
+    farmLevel: null, friends: {}, collection: {}, woodpile: null, buildings: [], silo: null, ledger: [], tracked: null,
   };
   const subs = new Map();
   const emit = (kind, msg) => { for (const k of [kind, 'any']) for (const fn of subs.get(k) || []) { try { fn(msg, kind); } catch (e) { console.error(e); } } };
@@ -25,6 +27,7 @@ export function createUiState() {
     for (const id of gone || []) by.delete(id);
     return [...by.values()];
   };
+  const mergeMap = (a, b) => { const o = { ...a }; for (const [k, x] of Object.entries(b || {})) o[k] = x === null ? undefined : { ...(a[k] || {}), ...x }; for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k]; return o; };
   const st = {
     v,
     on(kind, fn) { if (!subs.has(kind)) subs.set(kind, new Set()); subs.get(kind).add(fn); return () => subs.get(kind)?.delete(fn); },
@@ -32,6 +35,7 @@ export function createUiState() {
       if (!msg || typeof msg.type !== 'string') return null;
       switch (msg.type) {
         case 'welcome':
+          if (msg.farm?.farmLevel) v.farmLevel = { ...msg.farm.farmLevel };
           Object.assign(v, { you: msg.you, farm: msg.farm, clock: msg.clock, weather: msg.weather, stateLayer: msg.stateLayer, code: msg.code ?? null });
           emit('welcome', msg); return 'welcome';
         case 's': {
@@ -52,6 +56,13 @@ export function createUiState() {
           if (d.mail) v.mail = d.mail;
           if (d.requests) v.requests = d.requests;
           if (d.today) v.today = d.today;
+          if (d.farmLevel) { v.farmLevel = { ...v.farmLevel, ...d.farmLevel }; if (v.farm) v.farm = { ...v.farm, farmLevel: v.farmLevel }; }
+          if (d.friends) v.friends = msg.full ? { ...d.friends } : mergeMap(v.friends, d.friends);
+          if (d.collection) v.collection = msg.full ? { ...d.collection } : { ...v.collection, ...d.collection };
+          if (d.me?.collection) v.collection = { ...v.collection, ...d.me.collection };
+          for (const k of ['woodpile', 'silo']) if (d[k] !== undefined) v[k] = d[k];
+          for (const k of ['buildings', 'ledger']) if (d[k]) v[k] = d[k];
+          if (d.tracked !== undefined) v.tracked = d.tracked;
           emit('s', msg); return 's';
         }
         case 'tiles': v.tiles = { farm: msg.farm, patch: msg.patch }; emit('tiles', msg); return 'tiles';

@@ -33,7 +33,8 @@ import { createWhatsNew } from '../../../../../shared/whats-new.js';
 import { createCredits } from '../../../../../shared/credits.js';
 import { makeStore } from '../../../../../shared/store.js';
 
-export const UI_DATA = ['items', 'crops', 'people', 'skills', 'shops', 'weather-words', 'tuning', 'tools', 'festivals', 'schedules', 'recipes', 'mail'];
+export const UI_DATA = ['items', 'crops', 'people', 'skills', 'shops', 'weather-words', 'tuning', 'tools', 'festivals', 'schedules', 'recipes', 'mail',
+  'farm-level', 'milestones', 'animals', 'buildings', 'pets', 'fish', 'forage', 'trees', 'projects', 'relations'];
 
 /** Fetch the data files the screens read (missing ones come back empty, never throw). */
 export async function loadUiData(base = new URL('../../../data/', import.meta.url)) {

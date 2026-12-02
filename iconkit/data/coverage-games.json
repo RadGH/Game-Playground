@@ -1,0 +1,8 @@
+{
+  "_doc": "Games the Icon Kit's Coverage tab can read (js/coverage.js). One row per game: adapter = a module under iconkit/ that reads the game's own data files read-only and returns one entry per spell / item / move / button it draws (see README 'Coverage'). A row with adapter null is listed as not ready yet.",
+  "games": [
+    { "id": "oathwild", "name": "Oathwild", "adapter": "js/coverage/oathwild.js", "note": "Uses the Icon Kit (hairline ring in the class colour)." },
+    { "id": "wyrmroad", "name": "Wyrmroad", "adapter": "js/coverage/wyrmroad.js", "note": "Own line icon set; gear drawn from the worn model." },
+    { "id": "larkfield", "name": "Larkfield", "adapter": null, "note": "Farming game in planning (prototypes/larkfield/docs): no data files yet. Copy js/coverage/wyrmroad.js when its items and tools exist." }
+  ]
+}

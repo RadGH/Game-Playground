@@ -198,3 +198,48 @@ body { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
   .ikr-itemrow { grid-template-columns: repeat(3, auto); justify-content: start; }
   .ikr-itemname { grid-column: 1 / -1; }
 }
+
+/* ---- Coverage tab (2026-12-01): one game's icons sorted by where their picture comes from ---- */
+.ikr-cov { --c-authored: #6fc98a; --c-legacy: #e6c14a; --c-generic: #ff9a5a; --c-missing: #ff6f7d; --c-repeat: #c99bff; }
+.ikr-covf { grid-template-columns: 1fr; }
+.ikr-covshow .ikr-seg button { padding: 6px 10px; }
+.ikr-covnote { margin: 12px 0; }
+.ikr-covnote code { font-size: 11.5px; color: #c9cfdc; overflow-wrap: anywhere; }
+.ikr-covtiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.ikr-covtile { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--cc, var(--line)); color: var(--fg); min-height: 0; }
+.ikr-covtile b { font-size: 24px; line-height: 1.1; color: var(--cc); font-variant-numeric: tabular-nums; }
+.ikr-covtile span { font-size: 13px; font-weight: 600; }
+.ikr-covtile small { font-size: 11px; color: var(--fg2); line-height: 1.25; }
+.ikr-covtile.is-on { background: var(--card2); box-shadow: 0 0 0 1px var(--cc) inset; }
+.ikr-covtile.c-authored, .ikr-cov .c-authored { --cc: var(--c-authored); }
+.ikr-covtile.c-legacy, .ikr-cov .c-legacy { --cc: var(--c-legacy); }
+.ikr-covtile.c-generic, .ikr-cov .c-generic { --cc: var(--c-generic); }
+.ikr-covtile.c-missing, .ikr-cov .c-missing { --cc: var(--c-missing); }
+.ikr-covtile.c-repeat, .ikr-cov .c-repeat { --cc: var(--c-repeat); }
+.ikr-covgroups { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.ikr-covgroup { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 2px 10px; align-items: center; font-size: 13px; }
+.ikr-covgroup small { grid-column: 2; color: var(--fg2); font-size: 11.5px; }
+.ikr-stack { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--ink); }
+.ikr-stack i { display: block; min-width: 3px; background: var(--cc); }
+.ikr-reps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 6px; }
+.ikr-rep { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid #8a7340; }
+.ikr-rep.is-generic { border-left-color: var(--c-generic); }
+.ikr-reppic, .ikr-covpic { display: grid; place-items: center; width: 48px; height: 48px; line-height: 0; }
+.ikr-covlist { margin-top: 10px; content-visibility: auto; contain-intrinsic-size: auto 800px; }
+.ikr-covlist h3 { font-size: 13px; margin: 14px 0 6px; color: var(--soft); text-transform: uppercase; letter-spacing: .05em; }
+.ikr-covlist h3 small { color: var(--fg2); }
+.ikr-covrow { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 10px; margin-bottom: 6px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--cc); }
+.ikr-covrow.is-rep { box-shadow: inset 0 0 0 1px #c99bff55; }
+.ikr-cov .ikr-chip.c-authored, .ikr-cov .ikr-chip.c-legacy, .ikr-cov .ikr-chip.c-generic, .ikr-cov .ikr-chip.c-missing, .ikr-cov .ikr-chip.c-repeat { color: var(--cc); border-color: color-mix(in srgb, var(--cc) 45%, transparent); }
+/* a game's own line / button SVG icon, on a plain tile the size of a kit icon */
+.ikr-svgic { display: grid; place-items: center; width: var(--s, 44px); height: var(--s, 44px); border-radius: 10px; background: linear-gradient(#2a2f3c, #1a1d25); border: 1px solid var(--line); color: #ece4cc; line-height: 0; box-sizing: border-box; }
+.ikr-svgic > svg { width: 64%; height: 64%; display: block; }
+@media (min-width: 720px) {
+  .ikr-covf { grid-template-columns: 180px 220px minmax(160px, 1fr); }
+  .ikr-covf > .ikr-field:nth-child(n+4) { grid-column: span 3; }
+  .ikr-covtiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ikr-covgroup { grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1.1fr); }
+  .ikr-covgroup small { grid-column: auto; }
+  .ikr-covlist { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .ikr-covlist > h3 { grid-column: 1 / -1; }
+}

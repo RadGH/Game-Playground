@@ -57,7 +57,7 @@ export function describeItem(ui, slot, opts = {}) {
   if (opts.price != null) m.rows.push(['Price', `${fmt(opts.price)} ◉`]);
   const bin = binPrice(ui, id, q);
   if (opts.sellHere != null) m.rows.push(['Sells here', `${fmt(opts.sellHere)} ◉`]);
-  if (bin != null && it.kind !== 'seed' && it.kind !== 'tool' && it.kind !== 'key') m.rows.push(['Shipping bin', `${fmt(bin)} ◉${m.n > 1 ? ` · ${fmt(bin * m.n)} for ${fmt(m.n)}` : ''}`]);
+  if (bin != null && !opts.noBin && it.kind !== 'seed' && it.kind !== 'tool' && it.kind !== 'key') m.rows.push(['Shipping bin', `${fmt(bin)} ◉${m.n > 1 ? ` · ${fmt(bin * m.n)} for ${fmt(m.n)}` : ''}`]);
   if (opts.market) m.rows.push(['Best market today', `${fmt(opts.market.price)} ◉ at ${esc(opts.market.where)}`]);
   const loved = opts.lovedBy || lovedByKnown(ui, id);
   if (loved.length) m.rows.push(['Gift', loved.map(l => `${personName(l.id)} ${l.tier}`).join(', ')]);

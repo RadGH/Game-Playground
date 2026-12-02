@@ -6,6 +6,15 @@ import { createUi, loadUiData } from './index.js';
 import { closeAll } from './kit.js';
 import './screens.js';
 
+// the other shop tabs and the bin, in the shapes the sim sends (checklist: UI ↔ app interface)
+const sellRow = (item, q, n, price, bin, best, allCoins) => ({ item, q, n, price, bin, best, allCoins, ok: true, facts: {}, trend: 0 });
+const PREVIEW_SHOP = {
+  sell: { tab: 'sell', rows: [sellRow('radish', 1, 12, 55, 50, { where: 'the Kettle', price: 58 }, 660), sellRow('radish', 2, 3, 66, 60, null, 198), sellRow('dandelion', 0, 2, 20, 25, null, 40), { item: 'perch', q: 1, n: 1, ok: false, why: 'Mabel does not buy fish: try the Kettle', facts: {} }], basket: [] },
+  buyback: { tab: 'buyback', rows: [sellRow('radish', 1, 4, 55, 50, null, 220)], basket: [] },
+  orders: { tab: 'orders', rows: [{ item: 'lettuce_seed', price: 48, ok: true, facts: { deliver: 2, days: 7 }, trend: 0 }, { item: 'hay', price: 50, ok: false, why: 'Needs a barn or coop', facts: { deliver: 1 } }], basket: [] },
+};
+const PREVIEW_BIN = { binned: [{ item: 'radish', q: 1, n: 6, coins: 300 }], total: 300, rows: [{ item: 'radish', q: 1, n: 12, price: 50, allCoins: 600 }, { item: 'radish', q: 2, n: 3, price: 60, allCoins: 180 }, { item: 'dandelion', q: 0, n: 2, price: 25, allCoins: 50 }] };
+
 const MOCK_FARMS = [
   { id: 'farm_mock', name: 'Lark Hollow', lines: ['Spring 5, year 1', '1,240 coins · Farm Level 2', 'Played 1 h 30 min · solo'], badges: ['device'] },
   { id: 'farm_two', name: 'Thistle Croft', lines: ['Summer 12, year 2', '48,210 coins · Farm Level 8', 'Played 31 h · 3 players'], badges: ['device', 'account'] },
@@ -30,11 +39,18 @@ const PREVIEW_EXTRA = { type: 's', t: 413, ack: 1881, d: {
 export async function previewUi() {
   if (ui) return ui;
   const data = await loadUiData();
-  ui = createUi({ data, send: msg => { (window.larkfieldSent ||= []).push(msg); } });
+  ui = createUi({ data, send: msg => {
+    (window.larkfieldSent ||= []).push(msg);
+    // a pretend counter so the walk can switch shop tabs without the sim
+    if (msg.op === 'open' && msg.tab && ui.state.v.shop) setTimeout(() => ui.state.feed({ type: 'ui', op: 'shop', id: msg.shop, view: { ...BUY, ...(PREVIEW_SHOP[msg.tab] || BUY), tab: msg.tab } }), 0);
+  } });
+  let BUY = null;
   mockMsgs = (await (await fetch(new URL('../../../tests/fixtures/mock-state.json', import.meta.url))).json()).messages;
   // the shop / summary / talk windows open from their own messages: feed the world first, open those on request
   for (const m of mockMsgs) if (!['ui', 'day'].includes(m.type)) ui.feed(m);
   for (const m of mockMsgs) if (m.type === 'ui' || m.type === 'day') ui.state.feed(m);
+  BUY = ui.state.v.shop;
+  ui.state.feed({ type: 'ui', op: 'bin', view: PREVIEW_BIN });
   ui.feed(PREVIEW_EXTRA);
   for (const [kind, text] of [['harvested', 'Picked 3 Radish (Good)'], ['gift', 'Agnes liked the Dandelion'], ['sold', 'Shipped 6 Radish: 300 coins tomorrow morning'], ['mail', 'A letter from Mabel']]) ui.feed({ type: 'ev', kind, key: `preview:${kind}`, text });
   const loop = t => { ui.frame(t); requestAnimationFrame(loop); };

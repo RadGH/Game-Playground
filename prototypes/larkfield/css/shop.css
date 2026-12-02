@@ -1,0 +1,64 @@
+/* The shop (PLAN §3.21) and the shipping bin. Full screen on phones (the kit's ≥ 90 % rule), two columns on wider
+   screens: the list on the left, the full card + quantity tools on the right, the basket pinned in the footer. */
+.lf-shop .lf-win-body { display: flex; flex-direction: column; gap: 10px; }
+.lf-shop-hours { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 14px; color: var(--lf-ink-2); }
+.lf-shop-hours.is-late { color: #a0560c; }
+.lf-shop-keeper { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; }
+.lf-shop-portrait { width: 96px; height: 96px; border: 3px solid var(--lf-ink); border-radius: 6px; background: linear-gradient(180deg, #a9c7b0, #d8c99c); }
+.lf-shop-line { margin: 0; font: italic 600 17px/1.35 var(--lf-font); }
+.lf-shop-friend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 0; color: var(--lf-ink-2); font-size: 14px; }
+.lf-shop-deals { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border-radius: var(--lf-radius); background: #f6e3b8; color: #6a4a08; }
+.lf-shop-undo { align-self: flex-start; }
+.lf-shop-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lf-shop-search { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 160px; min-height: 44px; padding: 0 10px; border: 2px solid var(--lf-ink); border-radius: var(--lf-radius); background: #fffaf0; }
+.lf-shop-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--lf-ink); font: 600 16px/1 var(--lf-font); outline: none; }
+.lf-shop-sort { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.lf-shop-sort select { min-height: 44px; padding: 0 8px; border: 2px solid var(--lf-ink); border-radius: var(--lf-radius); background: var(--lf-paper); color: var(--lf-ink); font: 700 15px/1 var(--lf-font); }
+.lf-shop-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lf-shop-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.lf-shop-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.lf-shop-row { display: flex; align-items: stretch; gap: 4px; }
+.lf-shop-pick { flex: 1; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; min-height: 60px; padding: 6px 10px; border: 2px solid var(--lf-paper-3); border-radius: var(--lf-radius); background: #fffaf0; color: var(--lf-ink); text-align: left; cursor: pointer; }
+.lf-shop-row.is-sel .lf-shop-pick { border-color: var(--lf-field-dark); box-shadow: inset 0 0 0 2px var(--lf-field-dark); }
+.lf-shop-row.is-off .lf-shop-pick { background: var(--lf-paper-2); color: var(--lf-ink-2); }
+.lf-shop-pick:hover, .lf-shop-pick:focus-visible { border-color: var(--lf-ink); outline: none; }
+.lf-shop-ico { width: 40px; height: 40px; display: grid; place-items: center; }
+.lf-shop-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lf-shop-name b { font-size: 16px; }
+.lf-shop-name small { color: var(--lf-ink-soft); font-size: 13px; }
+.lf-shop-why { color: var(--lf-bad); font-style: normal; font-weight: 700; font-size: 13px; }
+.lf-shop-price { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 16px; }
+.lf-shop-price s { color: var(--lf-ink-soft); }
+.lf-shop-up { color: var(--lf-good); } .lf-shop-down { color: var(--lf-bad); }
+.lf-shop-cmp { flex: none; width: 48px; border: 2px solid var(--lf-paper-3); border-radius: var(--lf-radius); background: var(--lf-paper); color: var(--lf-ink-2); cursor: pointer; display: grid; place-items: center; }
+.lf-shop-cmp[aria-pressed="true"] { border-color: var(--lf-field-dark); color: var(--lf-field-dark); background: #e3efd2; }
+.lf-shop-detail { position: sticky; top: 0; display: flex; flex-direction: column; gap: 10px; }
+.lf-shop-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 10px 12px; border-radius: var(--lf-radius); background: var(--lf-paper-2); }
+.lf-shop-facts dt { color: var(--lf-ink-soft); }
+.lf-shop-facts dd { margin: 0; font-weight: 700; text-align: right; }
+.lf-shop-hist { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; }
+.lf-shop-hist small { grid-column: 1 / 3; color: var(--lf-ink-soft); }
+.lf-shop-qty { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lf-shop-qbtn { width: 48px; height: 48px; display: grid; place-items: center; border: 2px solid var(--lf-ink); border-radius: var(--lf-radius); background: var(--lf-paper); color: var(--lf-ink); cursor: pointer; touch-action: manipulation; }
+.lf-shop-n { min-width: 48px; text-align: center; font: 800 20px/1 var(--lf-font); font-variant-numeric: tabular-nums; }
+.lf-shop-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.lf-shop-basket { flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.lf-shop-btotal b { font-size: 16px; }
+.lf-shop-cmpt { width: 100%; border-collapse: collapse; font-size: 15px; }
+.lf-shop-cmpt th, .lf-shop-cmpt td { padding: 6px 8px; border-bottom: 1px solid var(--lf-paper-3); text-align: right; }
+.lf-shop-cmpt th:first-child { text-align: left; color: var(--lf-ink-soft); font-weight: 700; }
+.lf-shop-cmpt thead th { color: var(--lf-ink); font-weight: 800; }
+@media (max-width: 760px) {
+  .lf-shop-cols { grid-template-columns: 1fr; }
+  .lf-shop-detail { position: static; }
+  .lf-shop-keeper { grid-template-columns: 72px 1fr; }
+  .lf-shop-portrait { width: 72px; height: 72px; }
+}
+
+/* ---- shipping bin */
+.lf-bin-note { margin: 0 0 4px; color: var(--lf-ink-2); }
+.lf-bin-list { margin: 0; padding: 0; list-style: none; }
+.lf-bin-list li { display: grid; grid-template-columns: 30px 1fr auto auto; align-items: center; gap: 8px; min-height: 54px; border-bottom: 1px solid var(--lf-paper-2); }
+.lf-bin-list li span { display: flex; flex-direction: column; }
+.lf-bin-list small { color: var(--lf-ink-soft); font-size: 13px; }
+.lf-bin-total { margin: 8px 0 0; font-size: 17px; text-align: right; }

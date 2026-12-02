@@ -1,0 +1,66 @@
+// C5 shop (PLAN §3.21, lessons rule 64): every coin amount the shop shows is a number from the sim's view or its
+// quote() result — the screen does no price sums of its own; greyed rows say why ON the row; Max names its limit;
+// filters (Ripens in time…), sort and compare work from the view's facts.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { shopRows, rowHtml, detailHtml, basketHtml, compareHtml, rowReason, COMPARE_MAX } from '../../js/client/ui/shop.js';
+import { loadData, mockState } from './ui-fixture.mjs';
+
+const data = loadData();
+const st = mockState();
+const view = st.v.shop, quote = st.v.quote;
+const ui = { data, state: st };
+const text = h => h.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ');
+const numbers = obj => { const out = new Set(); (function walk(v) { if (typeof v === 'number') { out.add(v); out.add(Math.abs(v)); } else if (Array.isArray(v)) { v.forEach(walk); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); })(obj); return out; };
+const ALLOWED = numbers([view, quote]);
+/** every number written right before a coin mark (◉) or inside a price cell */
+function coinNumbers(html) {
+  const t = text(html), out = [];
+  for (const m of t.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*◉/g)) out.push(+m[1].replace(/,/g, ''));
+  return out;
+}
+
+test('every coin amount in rows, detail and basket comes from the view or the quote', () => {
+  let seen = 0;
+  for (const r of shopRows(view, { filters: [] })) {
+    for (const n of coinNumbers(rowHtml(r, {}, data))) { assert.ok(ALLOWED.has(n), `row ${r.item}: ${n} is not in the view`); seen++; }
+    const d = detailHtml(ui, view, r, { n: 1 }, quote);
+    for (const n of coinNumbers(d)) { assert.ok(ALLOWED.has(n), `detail ${r.item}: ${n}`); seen++; }
+  }
+  const b = basketHtml(view, quote);
+  const bn = coinNumbers(b);
+  assert.ok(bn.includes(Math.abs(quote.coins)), 'the total is the quote');
+  for (const n of bn) assert.ok(ALLOWED.has(n), `basket: ${n}`);
+  assert.match(text(b), /you'll have 840/, 'coins after = quote.after.purse');
+  assert.match(text(b), /Radish seeds × 20 \(400\)/, 'line coins = view.basket');
+  assert.ok(seen >= 8, `${seen} coin amounts checked`);
+});
+
+test('a deal shows the old price struck through and the new one; trends are marked', () => {
+  const sp = view.rows.find(r => r.item === 'spinach_seed');
+  const h = rowHtml(sp, {}, data);
+  assert.match(h, /<s>25<\/s>/); assert.match(text(h), /19\s*◉/); assert.match(h, /price down/);
+});
+
+test('greyed rows carry their reason on the row; Ripens in time greys with the date', () => {
+  const hay = view.rows.find(r => r.item === 'hay');
+  assert.match(text(rowHtml(hay, {}, data)), /Needs a barn or coop/);
+  assert.match(rowHtml(hay, {}, data), /is-off/);
+  const late = { item: 'radish_seed', price: 20, ok: true, facts: { days: 4, ripensInTime: false, ripensOn: { season: 'summer', day: 2 } } };
+  assert.equal(rowReason(late), 'Ripens on Summer 2: after the season');
+  assert.equal(shopRows({ rows: [late, ...view.rows] }, { filters: ['ripens'] }).includes(late), false);
+  const sorted = shopRows(view, { sort: 'profit' });
+  assert.equal(sorted.at(-1).item, 'hay', 'greyed rows sink to the bottom');
+  assert.equal(sorted[0].item, 'lettuce_seed', 'best profit a day first');
+  assert.deepEqual(shopRows(view, { filters: ['regrows'] }), []);
+  assert.equal(shopRows(view, { search: 'spin' }).length, 1);
+});
+
+test('Max names its limit; compare marks the best green and the worst red', () => {
+  const d = text(detailHtml(ui, view, view.rows[0], { n: 1 }, quote));
+  assert.match(d, /Max 62 \(what you can pay\)/);
+  assert.match(d, /Ripens in time\s+yes, Spring 9/);
+  const c = compareHtml(view.rows.slice(0, 3));
+  assert.match(c, /lf-good-t">7.9</); assert.match(c, /lf-bad-t">5</);
+  assert.equal(COMPARE_MAX, 3);
+});

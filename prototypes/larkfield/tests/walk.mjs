@@ -37,5 +37,10 @@ export default {
     { name: 'ui-settings', open: ui('settings'), input: ['click:.lf-set-tog', 'wait:300'], area: '.lf-win' },
     { name: 'ui-report', open: ui('report') },
     { name: 'ui-credits', open: async page => { await ui('menu')(page); await page.locator('[data-go="credits"]').click(); await page.waitForSelector('.cr-modal'); }, close: esc },
+    { name: 'ui-shop', open: ui('shop'), input: ['click:.lf-shop-pick', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-shop-sell', open: ui('shop', { tab: 'sell' }, 'shop'), input: ['click:.lf-shop-pick', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-shop-orders', open: ui('shop', { tab: 'orders' }, 'shop') },
+    { name: 'ui-shop-compare', open: async page => { await ui('shop')(page); for (const b of await page.locator('.lf-shop-cmp').all()) await b.click(); await page.locator('[data-show-cmp]').click(); await page.waitForSelector('.lf-shop-cmpt'); } },
+    { name: 'ui-bin', open: ui('bin') },
   ],
 };

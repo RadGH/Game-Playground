@@ -6,3 +6,4 @@ import './journal.js';
 import './summary.js';
 import './settings.js';
 import './report.js';
+import './shop.js';

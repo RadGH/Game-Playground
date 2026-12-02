@@ -2,7 +2,7 @@
 // what Ruben pays (50 % + 10 a point above 50), age, care, never a raw id.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contentWord, tierOf, sellValue, animalView, buildingTabs, petView } from '../../js/client/ui/animals.js';
+import { contentWord, tierOf, sellValue, animalView, buildingTabs, petView, careReach, moveTargets } from '../../js/client/ui/animals.js';
 import { createUiState } from '../../js/client/ui/state.js';
 import { loadData, MOCK } from './ui-fixture.mjs';
 
@@ -55,4 +55,33 @@ test('tabs: each building with the animals inside it, a Pasture tab for those ou
   assert.equal(p.species, 'Dog');
   assert.equal(p.type, data.pets.low_herder.name);
   assert.ok(!RAW.test(p.coat));
+});
+
+// Round-2 follow-up (B's c00931a6): Pet / Collect grey out away from the building with the reason in words (the sim's own
+// reach rule: animals.reach from the building's plot, + animals.yardReach while the doors are open); Move to… lists the
+// farm's other buildings of the line with a free space, or says why there is nowhere; quality and price from the sim.
+test('care reach mirrors the sim, Move to… targets or the reason, quality and price from the sim', () => {
+  const u = ui();
+  const plots = { coop: [-60, -28, -40, -12], barn: [-62, 4, -34, 26] };
+  u.state.v.tiles = { farm: { x0: -400, z0: 0, w: 200, h: 120 } };   // centre (-300, 60)
+  const hen = ANIMALS[0];
+  u.state.v.me = { ...(u.state.v.me || {}), pos: [-300 - 50, 0, 60 - 20] };   // inside the coop plot
+  assert.deepEqual(careReach(u, hen, plots), { near: true, where: 'the coop' });
+  u.state.v.me.pos = [-300 - 50, 0, 60 - 28 - 2.9];   // 2.9 m off the plot's edge
+  assert.equal(careReach(u, hen, plots).near, true);
+  u.state.v.me.pos = [-300 - 50, 0, 60 - 28 - 3.5];
+  assert.equal(careReach(u, hen, plots).near, false, 'beyond animals.reach (3 m)');
+  u.state.v.buildings = u.state.v.buildings.map(b => (b.id === 'coop_1' ? { ...b, out: true } : b));
+  assert.equal(careReach(u, hen, plots).near, true, 'doors open: the yard counts');
+  assert.equal(careReach(u, hen, null), null, 'no plots yet: the sim decides');
+  // move: the only coop → nowhere to go, with the reason; a second coop with room → a target
+  assert.deepEqual(moveTargets(u, hen), { targets: [], why: 'No other coop on the farm to move to' });
+  u.state.v.buildings = [...u.state.v.buildings, { id: 'coop_2', kind: 'big_coop', spaces: 8, animals: 8 }];
+  assert.equal(moveTargets(u, hen).why, 'Every other coop is full');
+  u.state.v.buildings = u.state.v.buildings.map(b => (b.id === 'coop_2' ? { ...b, animals: 5 } : b));
+  assert.deepEqual(moveTargets(u, hen).targets, [{ id: 'coop_2', name: 'Big coop', free: 3 }]);
+  assert.equal(moveTargets(u, { id: 'b1', kind: 'bees', home: 'hive_1' }), null, 'bees stay with their hive');
+  const v = animalView(u, { ...hen, q: 2, value: 210 });
+  assert.equal(v.q, 2);
+  assert.equal(v.value, 210, "Ruben's price is the sim's number");
 });

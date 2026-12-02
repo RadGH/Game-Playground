@@ -93,3 +93,27 @@ test('animals (B13): the sim view — mood word, ready items, doors per building
   for (const v of [d.name, d.kind, d.gives, d.word]) assert.ok(!RAW.test(v), v);
   assert.ok(st.v.ranch && 'hay' in st.v.ranch);
 });
+
+test('round-2 follow-ups (B c00931a6): friends hearts / mood reason, animal quality + price, the ledger, cook n', async () => {
+  const { personView } = await import('../../js/client/ui/people.js');
+  const { animalView, moveTargets } = await import('../../js/client/ui/animals.js');
+  const { st, ui } = fed((p, save) => {
+    p.friends.agnes = { pts: 150, level: 0, talkedDay: 0, talks: 3, gifts: [{ item: 'dandelion', q: 0, day: 0, tier: 'liked', points: 25 }], week: { n: 1, week: 0 }, giftDay: -1, known: { dandelion: 'liked' }, lastSeen: 0 };
+    save.buildings.push({ id: 'b1', kind: 'coop', plot: 'coop', built: 0, out: false, raise: false, hopper: 4 });
+    save.animals.push({ id: 'a1', kind: 'chicken', name: 'Hettie', adult: true, born: 0, home: 'b1', content: 82, ready: [], today: {} });
+  });
+  const f = st.v.friends.agnes;
+  assert.ok(f && f.level >= 1, `hearts from the sim: ${JSON.stringify(f)}`);
+  const pv = personView(ui, 'agnes');
+  assert.equal(pv.level, f.level);
+  assert.ok(pv.tiers.find(t => t.tier === 'liked').known.length >= 1, 'known likes from s.d.friends');
+  assert.equal(pv.lastGift.tier, 'liked');
+  assert.ok(!RAW.test(pv.reason), pv.reason);
+  const a = st.v.animals[0];
+  assert.ok(a.q != null && a.value > 0, JSON.stringify(a));
+  const d = animalView(ui, a);
+  assert.equal(d.q, 2, 'contentment 82 gives Fine products');
+  assert.equal(d.value, a.value);
+  assert.equal(moveTargets(ui, a).targets.length, 0, 'one coop: nowhere to move yet');
+  assert.ok(Array.isArray(st.v.ledger), 'the ledger is a list (empty in solo)');
+});

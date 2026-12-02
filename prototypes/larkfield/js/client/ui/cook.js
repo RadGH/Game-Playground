@@ -28,6 +28,7 @@ export function buffText(data, id) {
 }
 const WHERE = { stove: ['Stove', 3], kitchen: ['Kitchen', 5], campfire: ['Campfire', 2] };
 const START = ['fried_egg', 'garden_salad', 'baked_potato', 'grilled_fish'];
+export const COOK_MAX = 20;   // ui cook { recipe, n }: the sim cooks 1–20 at once
 
 /** Does a bag item fill an ingredient? { item } = that id; { tag } = an item carrying the tag (or the id itself). */
 export function fills(data, need, id) {
@@ -89,7 +90,7 @@ function openCook(ui, opts = {}) {
       const me = ui.state.v.me || {};
       const { rows, toLearn } = cookRows(ui.data, me.bag, me.recipes, slots);
       const simRows = new Map((v.rows || []).map(r => [r.recipe || r.id, r]));
-      for (const r of rows) { const s = simRows.get(r.id); if (s) { r.ok = !!s.ok && r.max > 0; if (!s.ok) r.why = s.why === 'Missing ingredients' && r.why ? r.why : s.why || r.why; } }
+      for (const r of rows) { r.max = Math.min(r.max, COOK_MAX); const s = simRows.get(r.id); if (s) { r.ok = !!s.ok && r.max > 0; if (!s.ok) r.why = s.why === 'Missing ingredients' && r.why ? r.why : s.why || r.why; } }
       win.data.n ||= {};
       body.innerHTML = `${rows.length ? `<ul class="lf-cook-list">${rows.map(r => { const n = Math.max(1, Math.min(r.max || 1, win.data.n[r.id] || 1)); return `<li class="lf-cook-row${r.ok ? '' : ' is-off'}">
         <span class="lf-cook-pic">${itemIcon(r.id, 40, ui.data)}</span>
@@ -102,7 +103,7 @@ function openCook(ui, opts = {}) {
       </li>`; }).join('')}</ul>` : '<p class="lf-empty">No recipes yet.</p>'}
       ${toLearn > 0 ? `<p class="lf-cook-more">${glyph('book', 18)}<span>${fmt(toLearn)} more ${toLearn === 1 ? 'recipe' : 'recipes'} to learn: the Wednesday cooking show on TV, friends' letters and the library.</span></p>` : ''}`;
       body.querySelectorAll('[data-n]').forEach(b => { b.onclick = () => { const r = rows.find(x => x.id === b.dataset.n); win.data.n[b.dataset.n] = Math.max(1, Math.min(r?.max || 1, (win.data.n[b.dataset.n] || 1) + +b.dataset.d)); win.render(); }; });
-      body.querySelectorAll('[data-cook]').forEach(b => { b.onclick = () => { const id = b.dataset.cook, r = rows.find(x => x.id === id); const n = Math.max(1, Math.min(r?.max || 1, win.data.n[id] || 1)); for (let k = 0; k < n; k++) setTimeout(() => ui.send({ type: 'ui', op: 'cook', recipe: id }), k * 160);   // one dish a message (ui rate 8/s)
+      body.querySelectorAll('[data-cook]').forEach(b => { b.onclick = () => { const id = b.dataset.cook, r = rows.find(x => x.id === id); const n = Math.max(1, Math.min(r?.max || 1, win.data.n[id] || 1)); ui.send({ type: 'ui', op: 'cook', recipe: id, n });   // the sim cooks 1–20 in one message
         ui.emit('cook', { recipe: id, n }); win.data.n[id] = 1; }; });
     },
   });

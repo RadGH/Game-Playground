@@ -1,7 +1,8 @@
 // Animals (PLAN §3.17, §2.8, §2.9): tabs by building (Coop, Barn, Stable, Pasture) + Pets; the same list / details
 // pattern as People. Rows: a 3D thumbnail square (the lead draws the Fauna Kit animal into it), name and kind, age, a mood
 // word + hearts (contentment, never a bar), today's care (fed ✔ / petted ✔ / brushed —), what it gives today and
-// tomorrow, and what Ruben would pay. Details: the live model on a turntable, the same facts, Rename · Move to… (a
+// tomorrow, and what Ruben would pay. Details: the live model on a turntable, the same facts, quality now + contentment,
+// Pet / Brush / Collect (greyed with the reason while the farmer is away from its building: careReach), Rename · Move to… (a
 // building with space) · Sell (the game's own dialog with the price and "This can't be undone") · Let out / Bring in.
 // The building card: spaces used, what it comes with (stove, feeder…), hay stored, "Raise young".
 //
@@ -14,6 +15,7 @@ import { openWin, esc, ask, askText } from './kit.js';
 import { glyph, itemIcon, hearts } from './icons.js';
 import { itemName, plain, qualityWord, personName } from './names.js';
 import { registerWindow } from './index.js';
+import { loadMapWorld } from './map.js';
 
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 const tv = (t, k, d) => { const v = t?.[k]; return v && typeof v === 'object' && 'value' in v ? v.value : v ?? d; };
@@ -33,6 +35,42 @@ export function sellValue(data, a) {
 }
 const kindName = (data, k) => data?.animals?.[k]?.name || plain(k);
 export function buildingName(data, b) { return b?.name || data?.buildings?.[b?.kind]?.name || plain(b?.kind || ''); }
+
+// the farm's build plots (data/world/map.json farm.plots), fetched once with the map's files; null until loaded
+let PLOTS = null;
+export function setPlots(p) { PLOTS = p || {}; }
+
+/** Can the farmer reach this animal now? The sim's own rule (js/sim/activities.js nearAnimal): within animals.reach of the
+ *  building's plot (the whole farm for one without a plot), the plot grown by animals.yardReach while the doors are open.
+ *  → { near: bool, where: 'the coop' } or null when the client cannot tell (no position / farm / plots yet: the sim decides). */
+export function careReach(ui, a, plots = PLOTS) {
+  const v = ui.state.v, data = ui.data || {}, p = v.me?.pos, F = v.tiles?.farm;
+  const b = (v.buildings || []).find(x => x.id === a.home);
+  const where = b ? `the ${buildingName(data, b).toLowerCase()}` : 'the farm';
+  if (!p || !F) return null;
+  const key = data.buildings?.[b?.kind]?.plot;
+  if (key && !plots) return null;
+  const plot = key ? plots[key] : null, cx = F.x0 + F.w / 2, cz = F.z0 + F.h / 2;
+  const r = plot ? [cx + plot[0], cz + plot[1], cx + plot[2], cz + plot[3]] : [F.x0, F.z0, F.x0 + F.w, F.z0 + F.h];
+  const g = b?.out ? tv(data.tuning, 'animals.yardReach', 20) : 0;
+  const x = p[0], z = p.length > 2 ? p[2] : p[1];
+  const dx = Math.max(r[0] - g - x, 0, x - r[2] - g), dz = Math.max(r[1] - g - z, 0, z - r[3] - g);
+  return { near: Math.hypot(dx, dz) <= tv(data.tuning, 'animals.reach', 3), where };
+}
+
+/** Where an animal could move: the farm's other buildings of its line with a free space (the sim's move_animal rules).
+ *  → null for bees (they stay with their hive), else { targets: [{ id, name, free }], why } — why says why there are none. */
+export function moveTargets(ui, a) {
+  const v = ui.state.v, data = ui.data || {}, row = data.animals?.[a.kind] || {};
+  if (row.feeds === false) return null;
+  const homes = Object.entries(data.buildings || {}).filter(([k, b]) => !k.startsWith('_') && b.holds?.includes(a.kind)).map(([k]) => k);
+  const others = (v.buildings || []).filter(b => b.id !== a.home && homes.includes(b.kind));
+  const used = b => b.animals ?? (v.animals || []).filter(x => x.home === b.id).length;
+  const targets = others.map(b => ({ id: b.id, name: buildingName(data, b), free: Math.max(0, (b.spaces ?? data.buildings?.[b.kind]?.spaces ?? 0) - used(b)) })).filter(t => t.free > 0);
+  const line = homes.length ? (data.buildings[homes[0]]?.name || plain(homes[0])).toLowerCase().replace(/^(big|deluxe) /, '') : 'building';
+  const why = targets.length ? '' : others.length ? `Every other ${line} is full` : `No other ${line} on the farm to move to`;
+  return { targets, why };
+}
 
 export function animalView(ui, a) {
   const data = ui.data || {}, row = data.animals?.[a.kind] || {}, c = ui.state.v.clock;
@@ -59,6 +97,7 @@ export function animalView(ui, a) {
     id: a.id, name: a.name || kindName(data, a.kind), kind: kindName(data, a.kind), kindId: a.kind, adult,
     age: age == null ? '' : adult ? (age >= 112 ? `${fmt(Math.floor(age / 112))} ${Math.floor(age / 112) === 1 ? 'year' : 'years'} old` : `${fmt(age)} ${age === 1 ? 'day' : 'days'} old`) : `Young, ${fmt(age)} ${age === 1 ? 'day' : 'days'} old`,
     content, word: a.mood ? plain(a.mood) : contentWord(content ?? 50), hearts: content != null ? Math.round(content / 10) : MOOD_HEARTS[a.mood] ?? 6, care, gives, tomorrow, value: sellValue(data, a),
+    q: a.q ?? (content != null ? tierOf(content) : null), hasProduct: !!(adult && prod), ready: Array.isArray(a.ready) ? a.ready : [], brush: !!row.brush, tool: prod?.tool || null,
     out: !!(a.out ?? t.out), home: a.home, productItem: adult && prod ? (a.ready?.[0] || (content != null && content >= (prod.big?.min ?? 999) ? prod.big.id : prod.id)) : null,
   };
 }
@@ -106,7 +145,26 @@ function buildingCard(ui, b) {
     <small class="lf-dim lf-ani-young">Two happy adults and a free space: a baby some nights.</small></section>`;
 }
 
-function detailHtml(ui, a) {
+// Pet / Brush / Collect: greyed with the reason in words while the farmer is away from the animal's building (the sim
+// refuses "Too far away" beyond animals.reach; a tap never just fails)
+const COLLECT = { pail: 'Milk', shears: 'Shear' };
+function careActs(ui, a, d) {
+  const reach = careReach(ui, a), far = !!reach && !reach.near, t = a.today || {};
+  const acts = [['pet', 'Pet', 'heart', !t.pet]];
+  if (d.brush) acts.push(['brush', 'Brush', 'hand', !t.brush]);
+  if (d.hasProduct) acts.push(['collect', COLLECT[d.tool] || 'Collect', 'basket', d.ready.length > 0]);
+  return `<div class="lf-ani-acts lf-ani-care-acts">${acts.map(([verb, label, g, can]) => `<button type="button" class="lf-b is-small" data-care="${verb}" data-aid="${esc(a.id)}"${far || !can ? ' disabled' : ''}>${glyph(g, 16)}<span>${esc(label)}</span></button>`).join('')}</div>
+    ${far ? `<p class="lf-ani-why">Walk over to ${esc(reach.where)} to look after ${esc(d.name)}.</p>` : ''}`;
+}
+function moveHtml(ui, a, moving) {
+  const m = moveTargets(ui, a);
+  if (!m) return '';
+  return `<div class="lf-ani-acts"><button type="button" class="lf-b is-small" data-move="${esc(a.id)}" aria-expanded="${!!moving}"${m.targets.length ? '' : ' disabled'}>${glyph('door', 16)}<span>Move to…</span></button></div>
+    ${m.why ? `<p class="lf-ani-why">${esc(m.why)}</p>` : ''}
+    ${moving && m.targets.length ? `<ul class="lf-ani-move">${m.targets.map(t => `<li><button type="button" class="lf-b is-small is-ghost" data-move-to="${esc(t.id)}" data-aid="${esc(a.id)}"><b>${esc(t.name)}</b><small>${fmt(t.free)} ${t.free === 1 ? 'space' : 'spaces'} free</small></button></li>`).join('')}</ul>` : ''}`;
+}
+
+function detailHtml(ui, a, moving = false) {
   if (!a) return '<p class="lf-empty">Pick an animal.</p>';
   const d = animalView(ui, a);
   return `<article class="lf-ani-detail"><div class="lf-ani-big" data-face="${esc(a.id)}" data-live="1">${glyph('paw', 48)}</div>
@@ -114,7 +172,10 @@ function detailHtml(ui, a) {
     <div class="lf-ani-band">${hearts(d.hearts, 16)}<b>${esc(d.word)}</b></div>
     <dl class="lf-ani-facts"><dt>Today</dt><dd>${careHtml(d)}</dd>
       ${d.gives ? `<dt>Gives</dt><dd>${esc(d.gives)}</dd>` : ''}${d.tomorrow ? `<dt>Next</dt><dd>${esc(d.tomorrow)}</dd>` : ''}
-      ${d.value != null ? `<dt>Ruben pays</dt><dd>${fmt(d.value)} ◉</dd>` : ''}<dt>Where</dt><dd>${d.out ? 'Out on the pasture' : esc(buildingName(ui.data, (ui.state.v.buildings || []).find(b => b.id === a.home) || { kind: a.home }))}</dd></dl>
+      ${d.hasProduct && d.q != null ? `<dt>Quality now</dt><dd>${esc(qualityWord(d.q))}${d.content != null ? ` · contentment ${fmt(d.content)} / 100` : ''}</dd>` : d.content != null ? `<dt>Contentment</dt><dd>${fmt(d.content)} / 100</dd>` : ''}
+      ${d.value != null ? `<dt>Ruben pays</dt><dd>${fmt(d.value)} ◉ today</dd>` : ''}<dt>Where</dt><dd>${d.out ? 'Out on the pasture' : esc(buildingName(ui.data, (ui.state.v.buildings || []).find(b => b.id === a.home) || { kind: a.home }))}</dd></dl>
+    ${careActs(ui, a, d)}
+    ${moveHtml(ui, a, moving)}
     <div class="lf-ani-acts">
       <button type="button" class="lf-b is-small" data-rename="${esc(a.id)}">${glyph('scroll', 16)}<span>Rename</span></button>
       <button type="button" class="lf-b is-small is-danger" data-sell="${esc(a.id)}">${glyph('coins', 16)}<span>Sell</span></button>
@@ -141,6 +202,8 @@ function petsHtml(ui, w) {
 }
 
 function openAnimals(ui, opts = {}) {
+  let win = null;
+  if (!PLOTS) loadMapWorld().then(w => { setPlots(w.map?.farm?.plots); win?.render?.(); }).catch(() => {});
   const w = openWin({
     id: 'animals', title: 'Animals', size: 'wide', cls: 'lf-ani', menu: () => ui.open('menu'), tab: opts.tab || null,
     tabs: () => buildingTabs(ui).map(t => ({ id: t.id, label: t.label, badge: t.id !== 'pets' && t.animals.some(a => !a.today?.fed) ? String(t.animals.filter(a => !a.today?.fed).length) : '' })),
@@ -161,7 +224,7 @@ function openAnimals(ui, opts = {}) {
       body.innerHTML = `${cur.building ? buildingCard(ui, cur.building) : ''}
         <div class="lf-ani-grid${narrow ? ' is-narrow' : ''}">
           <section><ul class="lf-ani-list">${list.map(a => rowHtml(ui, a, a.id === d.sel)).join('')}</ul>${!list.length ? `<p class="lf-empty">${cur.id === 'pasture' ? 'Nobody is out. Let animals out on a fair day.' : 'Empty. Ruben sells animals at the Feed & Seed pens.'}</p>` : ''}</section>
-          ${list.length ? `<section class="lf-ani-main">${detailHtml(ui, list.find(a => a.id === d.sel))}</section>` : ''}</div>`;
+          ${list.length ? `<section class="lf-ani-main">${detailHtml(ui, list.find(a => a.id === d.sel), d.moving === d.sel)}</section>` : ''}</div>`;
       body.querySelectorAll('[data-animal]').forEach(b => { b.onclick = () => { d.sel = b.dataset.animal; win.render(); if (narrow) win.body.querySelector('.lf-ani-main')?.scrollIntoView({ block: 'start' }); }; });
       body.querySelectorAll('[data-young]').forEach(b => { b.onclick = () => { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(on)); ui.send({ type: 'ui', op: 'settings', id: 'raise', value: { building: b.dataset.young, on } }); }; });
       body.querySelectorAll('[data-doors]').forEach(b => { b.onclick = () => ui.send({ type: 'use', thing: `building:${b.dataset.doors}`, verb: 'open' }); });
@@ -170,7 +233,10 @@ function openAnimals(ui, opts = {}) {
     },
   });
   function find(id) { return (ui.state.v.animals || []).find(a => a.id === id); }
-  function wireAnimal(body) {
+  function wireAnimal(body, win) {
+    body.querySelectorAll('[data-care]').forEach(b => { b.onclick = () => ui.send({ type: 'use', thing: `animal:${b.dataset.aid}`, verb: b.dataset.care }); });
+    body.querySelectorAll('[data-move]').forEach(b => { b.onclick = () => { win.data.moving = win.data.moving === b.dataset.move ? null : b.dataset.move; win.render(); }; });
+    body.querySelectorAll('[data-move-to]').forEach(b => { b.onclick = () => { ui.send({ type: 'ui', op: 'move_animal', id: b.dataset.aid, building: b.dataset.moveTo }); win.data.moving = null; win.render(); }; });
     body.querySelectorAll('[data-rename]').forEach(b => { b.onclick = async () => {
       const a = find(b.dataset.rename); if (!a) return;
       const name = await askText({ title: `Rename ${a.name || kindName(ui.data, a.kind)}`, value: a.name || '', ok: 'Rename', maxLength: 24 });
@@ -189,7 +255,9 @@ function openAnimals(ui, opts = {}) {
       if (await ask({ title: `Rehome ${p.name}?`, text: `${personName('ruben')} takes ${p.name} back to the rescue corner and finds a kind home.`, ok: 'Rehome' })) ui.send({ type: 'ui', op: 'rehome', id: p.id });
     }; });
   }
-  w.follow(fn => ui.state.on('any', fn), () => JSON.stringify([ui.state.v.animals, ui.state.v.buildings, ui.state.v.pets, ui.state.v.silo, ui.state.v.clock?.day]));
+  win = w;
+  // the reach answer per animal is in the key, so Pet / Collect light up on arrival without a redraw every frame
+  w.follow(fn => ui.state.on('any', fn), () => JSON.stringify([ui.state.v.animals, ui.state.v.buildings, ui.state.v.pets, ui.state.v.silo, ui.state.v.clock?.day, (ui.state.v.animals || []).map(a => careReach(ui, a)?.near)]));
   return w;
 }
 

@@ -13,7 +13,7 @@
 import { fmt } from '../../../../../shared/format.js';
 import { openWin, esc } from './kit.js';
 import { glyph, itemIcon, hearts } from './icons.js';
-import { personName, personRole, bandName, moodWord, itemName, seasonName, placeName, spotWords, clockText, dateText, skillName } from './names.js';
+import { personName, personRole, bandName, moodWord, itemName, seasonName, placeName, spotWords, clockText, dateText, skillName, weatherWord, plain } from './names.js';
 import { registerWindow } from './index.js';
 import { scheduleAt } from '../../sim/schedule.js';
 
@@ -93,10 +93,19 @@ export function whereNow(ui, id) {
   } catch { return null; }
 }
 
+// s.d.friends reason ids (js/sim/mood.js moodOf) in words; a reason the sim adds later reads in plain words
+const REASONS = { weather_like: w => `likes ${w} weather`, weather_dislike: w => `doesn't like ${w} weather`, good_day: () => 'having a good day',
+  need_energy: () => 'tired out', need_social: () => 'lonely, could do with a chat', need_comfort: () => 'not comfortable, wants a sit down' };
+export function reasonWords(reason, weather) {
+  if (!reason) return '';
+  const w = weather ? weatherWord(weather).toLowerCase() : 'this';
+  return REASONS[reason]?.(w) || plain(reason).toLowerCase();
+}
+
 export function personView(ui, id) {
   const p = ui.data?.people?.[id];
   if (!p) return null;
-  const f = friendOf(ui, id), known = ui.state.v.known?.[id] || {};
+  const f = friendOf(ui, id), known = ui.state.v.known?.[id] || f.known || {};
   const tiers = ['loved', 'liked', 'disliked'].map(t => ({ tier: t, label: { loved: 'Loves', liked: 'Likes', disliked: 'Dislikes' }[t],
     known: (known[t] || []).map(itemName), total: (p.gifts?.[t] || []).length }))
     .map(t => ({ ...t, unknown: Math.max(0, t.total - t.known.length) }));
@@ -106,7 +115,7 @@ export function personView(ui, id) {
     id, name: personName(id, { full: true }), role: personRole(id), level: f.level, band: bandName(f.level), into: f.into, need: f.need, met: f.met,
     birthday: p.birthday ? `${seasonName(p.birthday.season)} ${fmt(p.birthday.day)}${until === 0 ? ', today' : until != null && until <= 3 ? `, in ${fmt(until)} ${until === 1 ? 'day' : 'days'}` : ''}` : '',
     tiers, lastGift: f.lastGift ? { item: f.lastGift.item, name: itemName(f.lastGift.item), tier: f.lastGift.tier, when: f.lastGift.date ? dateText(f.lastGift.date) : '' } : null,
-    told: (f.told || []).slice(0, 8), household, mood: f.mood ? moodWord(f.mood) : null, reason: f.reason || '',
+    told: (f.told || []).slice(0, 8), household, mood: f.mood ? moodWord(f.mood) : null, reason: reasonWords(f.reason, ui.state.v.weather?.kind),
     week: f.week, perWeek: tv(ui.data?.tuning, 'friend.giftsPerWeek', 2), giftToday: !!f.giftToday,
     where: whereNow(ui, id), home: placeName(p.home), rewards: friendRewards(ui, id),
   };

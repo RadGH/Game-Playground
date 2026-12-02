@@ -33,15 +33,15 @@ const PREVIEW_R2 = {
   buildings: [{ id: 'coop_1', kind: 'coop', spaces: 4, raise: false, hopper: 6, water: true, out: false }, { id: 'barn_1', kind: 'barn', spaces: 4, raise: true, hopper: 0, water: false, out: true }],
   ranch: { hay: 42, cap: 240 },
   animals: [
-    { id: 'a1', kind: 'chicken', name: 'Hettie', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 82, home: 'coop_1', today: { fed: true, water: true, pet: true, collected: false } },
-    { id: 'a2', kind: 'chicken', name: 'Pip', born: { season: 'spring', day: 2, year: 1 }, adult: false, content: 55, home: 'coop_1', today: { fed: true, water: true, pet: false } },
-    { id: 'a3', kind: 'cow', name: 'Clover', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 64, home: 'barn_1', today: { fed: false, water: true, pet: true, brush: false } },
-    { id: 'a4', kind: 'cow', name: 'Bramble', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 93, home: 'barn_1', out: true, today: { fed: true, water: true, pet: true, brush: true, out: true } },
+    { id: 'a1', kind: 'chicken', name: 'Hettie', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 82, q: 2, value: 290, ready: ['egg_large'], home: 'coop_1', today: { fed: true, water: true, pet: true, collected: false } },
+    { id: 'a2', kind: 'chicken', name: 'Pip', born: { season: 'spring', day: 2, year: 1 }, adult: false, content: 55, q: 1, value: 200, ready: [], home: 'coop_1', today: { fed: true, water: true, pet: false } },
+    { id: 'a3', kind: 'cow', name: 'Clover', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 64, q: 1, value: 890, ready: ['milk'], home: 'barn_1', today: { fed: false, water: true, pet: true, brush: false } },
+    { id: 'a4', kind: 'cow', name: 'Bramble', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 93, q: 3, value: 1180, ready: [], home: 'barn_1', out: true, today: { fed: true, water: true, pet: true, brush: true, out: true } },
   ],
   pets: [{ id: 'pet_1', species: 'dog', type: 'low_herder', coat: { pattern: 'bicolour', base: 'red', second: 'white' }, traits: ['brave', 'playful'], name: 'Biscuit', friend: 240, today: { pet: true } }],
   friends: {
-    agnes: { level: 3, pts: 270, into: 30, need: 120, week: 1, met: true, mood: 'cheerful', reason: 'The council voted her way on the bandstand', lastGift: { item: 'dandelion', tier: 'liked', date: { season: 'spring', day: 4 } }, told: ['She has run the post office for thirty-one years', 'Thursday is council night'] },
-    ezra: { level: 2, pts: 150, into: 10, need: 100, week: 0, met: true, mood: 'content', reason: 'A dry morning for his knees' },
+    agnes: { level: 3, pts: 270, into: 30, need: 120, week: 1, met: true, mood: 'cheerful', reason: 'good_day', known: { loved: [], liked: ['dandelion'], disliked: [] }, lastGift: { item: 'dandelion', tier: 'liked', date: { season: 'spring', day: 4 } }, told: ['She has run the post office for thirty-one years', 'Thursday is council night'] },
+    ezra: { level: 2, pts: 150, into: 10, need: 100, week: 0, met: true, mood: 'content', reason: 'weather_like' },
     mabel: { level: 1, pts: 70, into: 10, need: 80, week: 0, met: true, mood: 'fine' },
     june: { level: 0, pts: 8, into: 8, need: 60, week: 0, met: true },
   },
@@ -111,6 +111,7 @@ export async function preview(name, opts = {}) {
     u.state.feed({ type: 's', t: 3, ack: 3, d: { me: { bag } } });
     u.state.feed({ type: 'ui', op: 'cook', view: { where: 'stove', slots: 3 } });
   }
+  if (name === 'animals') u.state.feed({ type: 'tiles', farm: { x0: -480, z0: 0, w: 240, h: 120 }, patch: [] });
   if (name === 'talk') u.state.feed({ type: 'ui', op: 'talk', view: opts.chat ? PREVIEW_CHAT : PREVIEW_TALK });
   if (name !== 'play' && name !== 'hud') u.open(name, opts);
   return u;

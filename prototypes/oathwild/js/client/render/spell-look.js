@@ -98,6 +98,9 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
     const feet = ground(u.x, u.z), reps = Math.max(1, row.repeats || 1), every = row.repeatEvery || 0.3;
     const later = (s, f) => (s > 0 ? kit.wait(s).then(() => safe(f)) : safe(f));
     const shape = row.shape;
+    // report #199: a ghost weapon (the visual's ghost phase: a glowing hammer, sword, axe or mace) falls onto the spot and
+    // lands with the spell — over the spell's own delay for a placed spell, quickly in front for a strike or a slam
+    const ghost = (p, fall) => { if (def.ghost) safe(() => kit.ghost(p, vis, { fall, dir: V(d.x, 0, d.z) })); };
     if (shape === 'melee' && (row.reach || 3) > 6) {
       // a long cone is a SPRAY, not a swing (Arcane Blast, Flame Wave, Multi-Shot): from the hand out to the reach —
       // a fan of real missiles for a missile visual, the visual's cone spray for the rest; impacts across the far arc
@@ -109,6 +112,7 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
       });
     } else if (shape === 'melee') {
       const reach = row.reach || 3, arc = Math.min(Math.PI * 2, row.arc || 1.6);
+      ghost(ground(feet.x + d.x * reach * 0.55, feet.z + d.z * reach * 0.55), 0.16);
       for (let i = 0; i < reps; i++) later(i * every + 0.06, () => {
         kit.swing(feet, vis, { dir: d, radius: reach, angle: Math.max(1.2, arc), seconds: 0.2 });
         kit.spread(vis, { shape: 'arc', at: feet, dir: d, radius: reach, angle: arc, n: arc > 2.5 ? 7 : 5, every: 0.025 });
@@ -118,6 +122,7 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
       // drawn where the caster stands NOW (the server hits round the caster's current spot, combat.js stepPending), and
       // its spin ribbon and swirling shells keep moving with the body while they play (follow() below)
       const R = row.radius || 4;
+      ghost(reps > 1 ? feet : ground(feet.x + d.x * 1.4, feet.z + d.z * 1.4), 0.2);
       for (let i = 0; i < reps; i++) later(i * every, () => {
         const c = feetOf(e.who, u);
         if (def.sweep) follow(e.who, kit.swing(c, vis, { dir: d, radius: R * 0.85, angle: Math.PI * 2.2, seconds: 0.36, tail: 3 }), 0);
@@ -139,6 +144,7 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
         kit.spread(vis, { shape: 'disc', at, dir: d, radius: R, n: Math.max(7, Math.min(14, Math.round(R * 1.6))), every: 0.025 });
         if (R >= 4 && near(at, 30)) shake(0.4);
       };
+      ghost(at, Math.max(0.2, delay));
       const tr = def.travel;
       if (tr && (tr.from === 'sky' || delay >= 0.3)) {
         const from = tr.from === 'sky' ? V(at.x - 4, at.y + 18, at.z - 3) : handPoint(e.who, u);
@@ -253,6 +259,7 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
       const row = rowOf(e.spell, e.who), vis = visualOf(e.spell, row) || 'leap_slam', R = e.radius || row?.radius || 4;
       const at = ground(e.at[0], e.at[1]);
       if (!e.blink && !row?.blink) moves.play(e.who, 'slam', { spell: true });
+      safe(() => kit.ghost(at, vis, { fall: 0.14 }));   // #199: the ghost weapon lands with you
       safe(() => kit.impact(V(at.x, at.y + 0.3, at.z), vis, { radius: R }));
       safe(() => kit.spread(vis, { shape: 'ring', at, radius: R, n: 12, every: 0.02 }));
       if (near(at, 25)) shake(e.who === meId() ? 0.6 : 0.35);

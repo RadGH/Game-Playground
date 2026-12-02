@@ -169,7 +169,36 @@ export function meshGeometries(THREE) {
   const ring = new THREE.TorusGeometry(0.5, 0.05, 8, 48); ring.rotateX(Math.PI / 2);
   const pillar = new THREE.CylinderGeometry(0.5, 0.5, 1, 24, 1, true); pillar.translate(0, 0.5, 0);
   const arrow = new THREE.CylinderGeometry(0.02, 0.02, 1, 6); arrow.rotateX(Math.PI / 2);
-  return { spike, shard, core, ring, pillar, arrow };
+  return { spike, shard, core, ring, pillar, arrow, ...ghostWeapons(THREE) };
+}
+
+/**
+ * Ghost weapons (Oathwild owner report #199, 2026-12-01: "Light Hammer skill should actually have a model of a magical
+ * hammer that smashes into the ground. We should have a magic/ghost hammer, sword, and other weapons to use for spell
+ * fx … Right now it's hard to tell a warrior spell from a paladin spell"). Glow meshes (the same see-through glow
+ * shader as cores and shards) about 1 m long, built STRIKING END DOWN at the origin and the rest straight up +y, so a
+ * mesh layer with `drop` brings the head / the point / the edge down onto its anchor: hammer, sword, axe, mace.
+ */
+export function ghostWeapons(THREE) {
+  const at = (g, x, y, z, rx = 0, rz = 0) => { g.rotateX(rx); g.rotateZ(rz); g.translate(x, y, z); return g.index ? g.toNonIndexed() : g; };
+  const merge = parts => {
+    const pos = [], nor = [];
+    for (const g of parts) { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    out.computeBoundingSphere();
+    return out;
+  };
+  const handle = (from, to, r = 0.035) => at(new THREE.CylinderGeometry(r, r, to - from, 8), 0, (from + to) / 2, 0);
+  const knob = (y, r = 0.05) => at(new THREE.IcosahedronGeometry(r, 0), 0, y, 0);
+  const hammer = merge([at(new THREE.BoxGeometry(0.5, 0.28, 0.28), 0, 0.14, 0), at(new THREE.BoxGeometry(0.56, 0.06, 0.32), 0, 0.03, 0), handle(0.28, 1), knob(1.02, 0.06)]);
+  const sword = merge([at(new THREE.CylinderGeometry(0.075, 0.004, 0.72, 4), 0, 0.36, 0).scale(1, 1, 0.22),
+    at(new THREE.BoxGeometry(0.34, 0.05, 0.08), 0, 0.745, 0), handle(0.77, 0.95, 0.028), knob(0.98, 0.045)]);
+  const axe = merge([at(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 14, 1, false, Math.PI / 2, Math.PI), 0, 0.3, 0, Math.PI / 2), handle(0.24, 1), knob(1.02)]);
+  const mace = merge([at(new THREE.IcosahedronGeometry(0.17, 0), 0, 0.17, 0), at(new THREE.OctahedronGeometry(0.22, 0).scale(1, 0.55, 0.3), 0, 0.17, 0),
+    at(new THREE.OctahedronGeometry(0.22, 0).scale(0.3, 0.55, 1), 0, 0.17, 0), handle(0.3, 0.98), knob(1)]);
+  return { hammer, sword, axe, mace };
 }
 
 export function makeGlow(THREE, geo) {

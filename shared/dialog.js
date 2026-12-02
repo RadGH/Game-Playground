@@ -4,8 +4,9 @@
 // touch, keyboard (Enter = the main button, Esc = cancel, Tab stays inside) and a controller (any pad-nav that walks
 // `.modal` buttons, e.g. Tumblefair's padnav.js), and scroll when taller than the screen.
 //
-//   import { ask, tell, askText, showCode } from '<…>/shared/dialog.js';   (+ <link rel="stylesheet" href="<…>/shared/dialog.css">)
+//   import { ask, askCheck, tell, askText, showCode } from '<…>/shared/dialog.js';   (+ <link rel="stylesheet" href="<…>/shared/dialog.css">)
 //   if (await ask({ title: 'Salvage?', text: 'Gone for good.', ok: 'Salvage', danger: true })) …
+//   const { ok, checked } = await askCheck({ title: 'Sell?', text: '…', check: "Don't ask again until I close the shop", ok: 'Sell it' });
 //   await tell({ title: 'Trade ended', text: why });
 //   const name = await askText({ title: 'Delete hero', text: 'Type the name to confirm', confirmMatch: hero.name, ok: 'Delete', danger: true });
 //   await showCode({ title: 'Invite link', code: url });          // the one place a copyable code belongs
@@ -44,6 +45,21 @@ export function ask({ title, text, ok = 'OK', cancel = 'Cancel', danger = false 
     const d = build({ title, text, buttons: [{ label: cancel, cls: 'gdlg-cancel' }, { label: ok, cls: danger ? 'gdlg-ok gdlg-danger' : 'gdlg-ok' }],
       onKey: e => { if (e.key === 'Escape') finish(false); else if (e.key === 'Enter') finish(true); } });
     const finish = v => { d.close(); res(v); done(v); };
+    d.root.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) finish(b.dataset.i === '1'); else if (e.target === d.root) finish(false); });
+    d.root.querySelector('.gdlg-ok').focus();
+  }));
+}
+/**
+ * Yes / no with a tick box under the text ("Don't ask again until I close the shop"). Resolves { ok, checked }:
+ * ok = the main button; checked = the box (only meaningful with ok — a cancel never remembers anything).
+ */
+export function askCheck({ title, text, check, ok = 'OK', cancel = 'Cancel', danger = false } = {}) {
+  return queue(done => new Promise(res => {
+    const d = build({ title, text, body: `<label class="gdlg-check"><input type="checkbox"><span>${esc(check || '')}</span></label>`,
+      buttons: [{ label: cancel, cls: 'gdlg-cancel' }, { label: ok, cls: danger ? 'gdlg-ok gdlg-danger' : 'gdlg-ok' }],
+      onKey: e => { if (e.key === 'Escape') finish(false); else if (e.key === 'Enter' && e.target?.type !== 'checkbox') finish(true); } });
+    const box = d.root.querySelector('.gdlg-check input');
+    const finish = v => { const checked = !!v && box.checked; d.close(); res({ ok: !!v, checked }); done(v); };
     d.root.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) finish(b.dataset.i === '1'); else if (e.target === d.root) finish(false); });
     d.root.querySelector('.gdlg-ok').focus();
   }));

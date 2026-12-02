@@ -9,6 +9,7 @@
 //   regionLabel(app, id)        its name
 //   questRegion(app, q)         the region of a quest's NEXT goal (step `region`, else the quest's, else home)
 //   guideFor(app, q, me)        { at, label, region, far, via, dist } — where to walk for that quest in THIS region
+//   handIn(q, me)               the nearest of the quest's hand-in and its helpers (#211): { id, name, at } or null
 //   followed(app, log)          { list (≤ 3 quests the tracker shows), marked (the one with the gold diamond) }
 //   markQuest(app, id)          make a quest the marked one (and tracked); remembered on this device
 //   trackQuest(app, id, on)     add / drop a tracked quest (3 at most)
@@ -142,11 +143,18 @@ export function shrineHere(app, me) {
 }
 
 // ---------------------------------------------------------------- one quest's guide
+/** Whoever is nearest of a quest's hand-in and its helpers (#211: people near the next stretch take it in too). */
+export function handIn(q, me) {
+  const who = [q.turnIn, ...(q.helpers || [])].filter(Boolean);
+  if (!who.length) return null;
+  if (!me) return who[0];
+  return who.reduce((a, b) => (Math.hypot(b.at[0] - me.x, b.at[1] - me.z) < Math.hypot(a.at[0] - me.x, a.at[1] - me.z) ? b : a));
+}
 /** Where to walk for quest `q` in the region drawn now. `me` = { x, z } or null. */
 export function guideFor(app, q, me) {
   const region = questRegion(app, q), here = hereRegion(app);
   const goal = q.status === 'ready' || !q.marker
-    ? (q.turnIn ? { at: q.turnIn.at, label: `Hand in to ${q.turnIn.name}`, radius: 3 } : null)
+    ? (handIn(q, me) ? { at: handIn(q, me).at, label: `Hand in to ${handIn(q, me).name}`, radius: 3 } : null)
     : { at: q.marker.at, label: q.marker.label, radius: q.marker.radius };
   const d = at => (me && at ? Math.hypot(at[0] - me.x, at[1] - me.z) : null);
   if (region === here) return goal ? { ...goal, region, far: false, via: '', dist: d(goal.at) } : null;

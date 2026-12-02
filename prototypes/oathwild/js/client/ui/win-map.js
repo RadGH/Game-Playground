@@ -106,7 +106,7 @@ export function open(app, opts = {}) {
         <div class="ow-map-view" data-mapview>
           <div class="ow-map-stage" data-stage>
             <div class="ow-map-paint" data-paint></div>
-            ${marks.map(m => `<button type="button" class="ow-map-mark ow-map-${m.type}${m.found === false ? ' ow-map-unfound' : ''}${sel?.key === m.key ? ' ow-map-on' : ''}" data-mark="${esc(m.key)}" style="left:${m.px}px;top:${m.py}px" aria-label="${esc(m.label)}"><span class="ow-map-pin">${m.icon}</span>${m.showName ? `<span class="ow-map-label">${esc(m.label)}</span>` : ''}</button>`).join('')}
+            ${marks.map(m => `<button type="button" class="ow-map-mark ow-map-${m.type}${m.story ? ' ow-map-story' : ''}${m.found === false ? ' ow-map-unfound' : ''}${sel?.key === m.key ? ' ow-map-on' : ''}" data-mark="${esc(m.key)}" style="left:${m.px}px;top:${m.py}px" aria-label="${esc(m.label)}"><span class="ow-map-pin">${m.icon}</span>${m.showName ? `<span class="ow-map-label">${esc(m.label)}</span>` : ''}</button>`).join('')}
           </div>
           <div class="ow-map-zoom"><button type="button" class="ow-btn ow-small" data-zoom="1" aria-label="Zoom in">${glyph('plus', 18)}</button><button type="button" class="ow-btn ow-small" data-zoom="-1" aria-label="Zoom out">${glyph('minus', 18)}</button><button type="button" class="ow-btn ow-small" data-zoom="0" aria-label="Show me">${glyph('eye', 18)}</button></div>
           <div class="ow-map-north">N</div>
@@ -200,12 +200,14 @@ export function open(app, opts = {}) {
     raf = requestAnimationFrame(padLoop);
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     const pad = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected);
-    if (!pad || !w.open || !w.data.apply) return;
+    const P = w.tab === 'world' ? w.data.pan : (w.data.apply ? { view, apply: w.data.apply } : null);   // #223: the World map pans and zooms too
+    if (!pad || !w.open || !P) return;
     const rx = pad.axes[2] || 0, ry = pad.axes[3] || 0, zi = pad.buttons[7]?.value || 0, zo = pad.buttons[6]?.value || 0;
     let any = false;
-    if (Math.hypot(rx, ry) > 0.15) { view.x -= rx * 600 * dt; view.y -= ry * 600 * dt; any = true; }
-    if (zi > 0.1 || zo > 0.1) { const k = 1 + (zi - zo) * 1.6 * dt; view.z = Math.max(0.4, Math.min(8, view.z * k)); any = true; }
-    if (any) w.data.apply();
+    const V = P.view;
+    if (Math.hypot(rx, ry) > 0.15) { V.x -= rx * 600 * dt; V.y -= ry * 600 * dt; any = true; }
+    if (zi > 0.1 || zo > 0.1) { const k = 1 + (zi - zo) * 1.6 * dt; V.z = Math.max(0.4, Math.min(8, V.z * k)); any = true; }
+    if (any) P.apply();
   };
   raf = requestAnimationFrame(padLoop);
   // the party moves: redraw their dots now and then while the map is open
@@ -241,7 +243,7 @@ function markers(app, B) {
     if (!q.marker?.at || questRegion(app, q) !== hereRegion(app)) continue;   // a goal in another region has no spot on this map
     const tracked = (app.settings.tracked || []).includes(q.id);
     const [px, py] = at(q.marker.at[0], q.marker.at[1]);
-    out.push({ key: 'quest:' + q.id, type: 'quest', id: q.id, px, py, x: q.marker.at[0], z: q.marker.at[1], label: `${q.title}: ${q.marker.label}`, quest: q, showName: tracked, icon: glyph('scroll', 16) });
+    out.push({ key: 'quest:' + q.id, type: 'quest', story: q.kind === 'main', id: q.id, px, py, x: q.marker.at[0], z: q.marker.at[1], label: `${q.title}: ${q.marker.label}`, quest: q, showName: tracked || q.kind === 'main', icon: glyph('scroll', 16) });   // #200: the main story's pin is crimson and named
   }
   // the way out: travel points to other regions
   for (const p of app.play?.S?.points || []) {
@@ -252,7 +254,7 @@ function markers(app, B) {
   const me0 = app.play?.positions?.()?.find(p => p.me) || null;
   const mk = followed(app, log).marked;
   const g = mk && guideFor(app, mk, me0);
-  if (g?.at) { const [px, py] = at(g.at[0], g.at[1]); out.push({ key: 'guide:' + mk.id, type: 'guide', id: mk.id, px, py, x: g.at[0], z: g.at[1], label: g.far ? g.via : `${mk.title}: ${g.label}`, quest: mk, guide: g, showName: true, icon: '<i class="ow-map-dia"></i>' }); }
+  if (g?.at) { const [px, py] = at(g.at[0], g.at[1]); out.push({ key: 'guide:' + mk.id, type: 'guide', story: mk.kind === 'main', id: mk.id, px, py, x: g.at[0], z: g.at[1], label: g.far ? g.via : `${mk.title}: ${g.label}`, quest: mk, guide: g, showName: true, icon: '<i class="ow-map-dia"></i>' }); }
   for (const p of app.play?.positions?.() || []) {
     const [px, py] = at(p.x, p.z);
     out.push({ key: (p.me ? 'me:' : 'party:') + p.id, type: p.me ? 'me' : 'party', id: p.id, px, py, x: p.x, z: p.z, label: p.me ? 'You' : p.name, showName: !p.me, icon: glyph(p.me ? 'level' : 'people', 16) });
@@ -301,6 +303,7 @@ function legend(app) {
     <li><span class="ow-map-pin ow-map-party">${glyph('people', 14)}</span>Your party</li>
     <li><span class="ow-map-pin ow-map-guide"><i class="ow-map-dia"></i></span>Your marked quest</li>
     <li><span class="ow-map-pin ow-map-quest">${glyph('scroll', 14)}</span>Where a quest points</li>
+    <li><span class="ow-map-pin ow-map-story-key">${glyph('scroll', 14)}</span>Where the main story points</li>
     <li><span class="ow-map-pin ow-map-gate">${glyph('door', 14)}</span>Road to another region</li>
     <li><span class="ow-map-pin ow-map-shrine">${glyph('shrine', 14)}</span>Shrine (${fmt(n)} found)</li>
     <li><span class="ow-map-pin ow-map-camp">${glyph('sword', 14)}</span>Camp</li>

@@ -4,6 +4,8 @@ Reusable **experiments** (libraries, top-level folders; the home page groups the
 
 **This file is a short index on purpose.** Each folder's own `README.md` holds its details and its history — read it before touching that folder, and write new notes THERE, never here. Add one line to the tables below when a folder is new; nothing more.
 
+**Codex handoff.** At session start, read [codex-recommendations.md](codex-recommendations.md) for the actionable kit backlog and [Dungeon Kit](dungeonkit/README.md) before extending the kit. Round 2 (2026-12-01, Claude): tile-accurate layouts in Oathwild walk-grid shape, 32 dressed room purposes with encounters/loot/traps/lights, three new themes (Sunken Keep, Glowroot Caverns, Ashfang's Lair) plus Catacombs and Blackpine, reachability and difficulty checks, 3D + plan review page. Next: build a new Oathwild dungeon from it (README "How Oathwild builds a dungeon"). The README gives the review route, test results, and next integration step. Update this status and the README after each round.
+
 ## Do not stop while work is queued
 
 When work is laid out (rounds, milestones, a feedback list), finish ALL of it before stopping. Do not stop for feedback unless the user asked for it; do not stop after one milestone while others are pending — use agents, `/loop`, or scheduled tasks to keep going. Anything put on hold is written down in the game's docs and brought up when the rest is done. (2026-09-17: an agent stopped after round 6 overnight with 3 rounds still pending; the user lost 12 hours.)
@@ -78,6 +80,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `netkit/` | Net Kit (2026-11-30): the road + river layer for the coming map generator — rivers downhill, 4 road tiers, towns/castles/moats from the House Kit, every crossing resolved (9 new House Kit bridge kinds: covered, trestle, footbridge, stepping stones, ford, viaduct, humpback, drawbridge, culvert) and gates at walls; `planNetwork()` |
 | `faunakit/` | Fauna Kit (2026-11-30): where creatures live now — 60 animals × 46 biomes matrix, 12 birds (57 looks, flocks, perching), 22 small animals, a four-leg gait system (walk/trot/pace/canter/gallop, planted feet) that fixes the fal beasts' bounding run; camel test (ours / fal.ai / CC0); costed fal list |
 | `crowdkit/` | Crowd Kit (2026-11-30): `shared/crowd.js` — nobody walks through anybody, herds/packs, proactive companion formations (in front by default), boids for birds; used by the Fauna Kit, Biome Styles, Oathwild, Wyrmroad |
+| `dungeonkit/` | Dungeon Kit with seeded layouts, gates, objectives, lifts and platforms. Tile-accurate dressed dungeons (Sunken Keep, Glowroot Caverns, Ashfang's Lair, Catacombs, Blackpine) in 3D and plan view. |
 
 ## Prototypes (games)
 

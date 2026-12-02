@@ -102,7 +102,9 @@ export function createLagMeter(app, view) {
         if (gap) row.gap = true;
         if (info.programs > last.programs) {
           const had = new Set(last.progList || []);
-          row.newPrograms = info.progs.filter(p => !had.has(p)).slice(0, 6).map(p => String(p.name || p.cacheKey || '?').slice(0, 60));
+          // the name and the END of the key too: the light counts and the flag masks (skinned, two-sided, see-through…) are
+          // at the end, and they tell which material it was (lag reports #197/#206/#207 only had "basic,highp,srgb,…")
+          row.newPrograms = info.progs.filter(p => !had.has(p)).slice(0, 6).map(p => { const k = String(p.cacheKey || ''); return (p.name ? p.name + ' | ' : '') + (k.length > 150 ? k.slice(0, 40) + '…' + k.slice(-110) : k); });
         }
         stalls.push(row); if (stalls.length > KEEP_STALLS) stalls.shift();
       }

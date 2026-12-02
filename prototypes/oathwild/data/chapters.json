@@ -14,7 +14,7 @@
       "closed": "Nobody goes up the Old Hill or into the Gobbet Hills while the ford is in bandit hands." },
     { "id": "thornmere_gate", "n": 5, "title": "The Thornmere Gate", "levels": [3, 3], "areas": ["gate"], "opensAfter": "the_hollow_choir",
       "line": "The old gate in the hills, and the wild country behind it.",
-      "closed": "The Thornmere Gate is shut and its wardens let no one through. Elder Maren will send for you when the time comes." },
+      "closed": "The Thornmere Gate stays shut while the Hollow Choir sings on the Old Hill. The Gate Warden on this road can tell you more." },
     { "id": "thornmere", "n": 6, "title": "Thornmere", "levels": [3, 5], "areas": ["grove", "troll", "bearwood", "mire_road", "mire", "redtusk", "ruins"], "opensAfter": "through_the_gate",
       "line": "The druids' Greenhollow, the Troll Bridge, the Bearwood and the Mire.",
       "closed": "The rangers at the gate turn you back: speak with Ranger-Captain Fen before you go into Thornmere." },
@@ -25,5 +25,8 @@
   "points": {
     "vale-east-road": { "after": "the_barrow_king", "closed": "The road to Ashfield is closed while the Barrow King walks. End what started in the Vale first." }
   },
-  "always": ["larkford-arena-gate"]
+  "always": ["larkford-arena-gate"],
+  "alwaysOpen": [
+    { "place": "larkford_arena", "radius": 36, "_why": "Owner #224 (2026-12-01, phone): \"arena looks weird on mobile\" — the Grand Arena stands just past the River Road's closed edge, so the mist veil stood across its gate and wrapped the whole building. The arena and its forecourt are open land from the start (the gate is always open); the veil keeps off the building (render/chapter-veil.js)." }
+  ]
 }

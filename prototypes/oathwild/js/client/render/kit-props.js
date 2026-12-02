@@ -116,7 +116,8 @@ function stake(k, x, z, h, dia, colour, { lean = 0, yaw = 0 } = {}) {
 function rune(k, x, y, z, w, h, colour = '#9fe8ff') { k.block(x, y, z, w, h, 0.03, colour, { tag: 'glow' }); }
 function pennant(k, x, y, z, len, colour) {
   k.block(x + len / 2, y - 0.35, z, len, 0.35, 0.03, colour);
-  k.on('gable', x + len + 0.12, y - 0.35, z, 0.24, 0.35, 0.03, colour, { rz: -PI / 2 });
+  // (a gable turned on its side is centred on its base line: the point sits half-way up the cloth, flush with its end — #213)
+  k.on('gable', x + len, y - 0.175, z, 0.35, 0.24, 0.03, colour, { rz: -PI / 2 });
 }
 
 // ------------------------------------------------------------------------------------------- trees and plants
@@ -568,9 +569,12 @@ B.signpost = { src: 'oathwild', build: k => {
   for (let i = 0; i < 4; i++) { const a = i * 1.3 + 0.2; k.on('pebble', Math.sin(a) * 0.22, 0, Math.cos(a) * 0.22, 0.2, 0.14, 0.18, k.tone(C.stone, 0.08)); }
   const arms = [[2.15, -0.5, 1], [1.8, 0.9, -1], [1.45, 2.4, 1]];
   for (const [y, yaw, s] of arms) k.group(0, y, 0, { yaw }, () => {
-    k.block(s * 0.45, 0, 0.1, 0.78, 0.2, 0.04, k.tone(C.plank, 0.06));
-    k.on('gable', s * 0.92, 0, 0.1, 0.22, 0.2, 0.04, k.tone(C.plank, 0.06), { rz: -s * PI / 2 });
-    k.block(s * 0.4, 0.08, 0.125, 0.5, 0.035, 0.01, '#3a2e22');
+    // the board is nailed INTO the pole (starts behind its middle, back face inside it) and the arrow point carries on
+    // from the board's end at its middle height (report #213: a gap at the pole, and the point sat low and apart)
+    const tone = k.tone(C.plank, 0.06);
+    k.block(s * 0.41, 0, 0.07, 0.86, 0.2, 0.04, tone);
+    k.on('gable', s * 0.84, 0.1, 0.07, 0.24, 0.2, 0.04, tone, { rz: -s * PI / 2 });
+    k.block(s * 0.42, 0.08, 0.093, 0.5, 0.035, 0.01, '#3a2e22');
   });
 } };
 B['lamp-post'] = { src: 'oathwild', build: k => {
@@ -598,7 +602,10 @@ B.anvil = { src: 'oathwild', build: k => {
 B['stone-wall-low'] = prop('stone_wall');
 B['fence-rail'] = prop('wooden_fence', { fit: 'w' });
 B.woodpile = { src: 'oathwild', build: k => {
-  for (const s of [-1, 1]) k.block(s * 0.95, 0, 0, 0.12, 1.2, 0.12, C.woodD);
+  // four corner posts carry two beams and the lean-to roof runs the length of the pile (report #217: the roof was
+  // turned a quarter round — a dark wedge across the logs with two posts outside it)
+  for (const s of [-1, 1]) for (const t of [-1, 1]) k.block(s * 0.95, 0, t * 0.42, 0.1, 1.2, 0.1, C.woodD);
+  for (const t of [-1, 1]) k.block(0, 1.1, t * 0.42, 2.0, 0.1, 0.1, C.woodD);
   k.block(0, 0, 0, 2.0, 0.1, 0.9, C.woodD);
   for (let r = 0; r < 4; r++) for (let i = 0; i < 7; i++) {
     const x = -0.78 + i * 0.26 + (r % 2) * 0.1;
@@ -606,7 +613,8 @@ B.woodpile = { src: 'oathwild', build: k => {
     k.cylZ(x, 0.22 + r * 0.24, 0, 0.82, 0.24 * k.j(1, 0.1), k.tone(C.bark, 0.1));
     k.on('cyl', x, 0.22 + r * 0.24, 0.41, 0.2, 0.02, 0.2, '#c8a878', { rx: PI / 2 });
   }
-  k.on('shed', 0, 1.2, 0, 2.2, 0.25, 1.1, '#6a5a44', { yaw: PI / 2 });
+  k.on('shed', 0, 1.2, 0, 2.2, 0.22, 1.1, k.tone(C.plank, 0.05));
+  for (let i = 0; i < 5; i++) k.block(-0.88 + i * 0.44, 1.16, 0, 0.05, 0.04, 1.08, shade(C.plank, -0.22));   // rafters under the roof
   k.on('cyl', 0.62, 0, 0.75, 0.5, 0.4, 0.5, C.bark); k.on('cyl', 0.62, 0.39, 0.75, 0.42, 0.02, 0.42, '#c8a878');   // the chopping block
   k.block(0.62, 0.4, 0.75, 0.05, 0.5, 0.05, C.wood, { rz: 0.5 }); k.block(0.5, 0.36, 0.75, 0.04, 0.12, 0.16, IRON, { rz: 0.5 });
 } };

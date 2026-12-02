@@ -309,6 +309,7 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
     /** The light and the air under this weather — after the Look numbers and the zones each frame (view.afterWeather). */
     apply() {
       const g = N.gloom, f = N.fog, Lk = WEATHER_LOOK;
+      view.darkness = Math.max(view.night || 0, g * 0.9);          // how dark it is for the street lamps (render/lamps.js, #190); view.night: a night clock later
       mul(renderer, 'toneMappingExposure', 1 - Lk.exposure * g);
       mul(view.sun, 'intensity', 1 - Math.max(Lk.sun * g, Lk.overcastSun * smooth(0.6, 1, N.cloud)));
       mul(view.hemi, 'intensity', 1 - Lk.fill * g, state.flash * Lk.flashFill);

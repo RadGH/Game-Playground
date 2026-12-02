@@ -44,7 +44,8 @@ import { wearOnRespawn, mountRefusal } from './inventory.js';
 import { casterAttack, casterAfterHit, steerBolt } from './caster-attack.js';
 import { heroHitsMonster, monsterHitsHero } from './level-gap.js';
 import { kiteMoveMult, actSlowSteps } from './kite.js';
-import { castSteps, channelSteps, castMoveShare, pushSteps, pushCapSteps } from './casting.js';
+import { castSteps, channelSteps, castMoveShare, castForgiven, pushSteps, pushCapSteps } from './casting.js';
+import { elementK } from './elements.js';
 import { specialsFor, specialInRange, snapSeconds, makeTelegraph, inTelegraph, packTelegraph } from './telegraphs.js';
 import { createStamina, dodgeCost, canSpend, spend, refill } from './stamina.js';
 import * as Foes from './foes.js';
@@ -285,7 +286,10 @@ function stepPlayer(world, u, input, dt) {
   const casting = isCasting(u);
   if (ctl.move && !dashing && input.move && (input.move.x || input.move.z)) {
     const dir = norm2(input.move.x, input.move.z);
-    const share = casting ? castMoveShare(C.casting, s) : 1;
+    // report #198: a wind-up at least casting.forgiveShare done is no longer stopped by moving — you walk at full
+    // speed and it goes off on time (a channel never is: stop and the rest never come)
+    const forgiven = casting && !u.channel && castForgiven(C.casting, u.casting.steps, u.casting.total);
+    const share = forgiven ? 1 : casting ? castMoveShare(C.casting, s) : 1;
     if (casting && !share) stopCasting(world, u, 'moved');
     let speed = walkSpeedOf(world, u) * kiteMoveMult(C.kite, dir, { x: Math.sin(u.facing), z: Math.cos(u.facing) }, slowed, u.mounted) * (share || 1);
     if (u.swimming) speed *= C.swimMult ?? 0.6;               // u.swimming: set by the host from the ground each step
@@ -325,12 +329,25 @@ function stepPlayer(world, u, input, dt) {
   // D3: a wind-up counts down (and goes off), a channel runs out; a stun / silence stops both
   if (isCasting(u) && !ctl.cast) stopCasting(world, u, 'held');
   stepCasting(world, u, input);
-  if (input.cast && ctl.cast && !u.rush) {
+  // report #192 (owner: "activating an ability should be higher priority than auto attacking, but it often gets
+  // stuck"): a press that comes while its spell is at most casting.queueSeconds from ready (or mid leap / charge) is
+  // HELD and cast the moment it can be, never dropped; while one is held the weapon waits
+  const Q = C.casting?.queueSeconds || 0;
+  if (input.cast) {
     const spell = input.cast.spell || barFor(rules, u.char, u.form?.id)[input.cast.slot];   // in a shape, its own abilities sit on the bar (report #162)
-    if (spell && u.casting?.spell !== spell && u.channel?.spell !== spell) castSpell(world, u, spell, { aim: input.aim, at: input.cast.at, held: input.cast.held });
+    if (spell && u.casting?.spell !== spell && u.channel?.spell !== spell) {
+      const args = { aim: input.aim, at: input.cast.at, held: input.cast.held };
+      const wait = Math.max(0, (u.cooldowns[spell] || 0) - world.t);
+      if (Q > 0 && ((wait > 0 && wait <= Q) || (u.rush && ctl.cast))) u.queued = { spell, args, until: world.t + Math.max(wait, Q) + 1e-6 };
+      else if (ctl.cast && !u.rush) { u.queued = null; castSpell(world, u, spell, args); }
+    }
+  } else if (u.queued) {
+    const q = u.queued;
+    if (world.t > q.until || !ctl.cast) u.queued = null;
+    else if (!u.rush && !((u.cooldowns[q.spell] || 0) > world.t)) { u.queued = null; castSpell(world, u, q.spell, { ...q.args, aim: input.aim?.dir ? input.aim : q.args.aim }); }
   }
-  // the weapon (or a shape's attack) — not while a spell winds up or a channel runs
-  if (input.attack && ctl.act && world.t >= u.swingAt && !u.mounted && !u.rush && !isCasting(u)) { basicAttack(world, u, input); u.swingEvery = round2(u.swingAt - world.t); }
+  // the weapon (or a shape's attack) — not while a spell winds up, a channel runs or a press is held for its spell
+  if (input.attack && ctl.act && world.t >= u.swingAt && !u.mounted && !u.rush && !isCasting(u) && !u.queued) { basicAttack(world, u, input); u.swingEvery = round2(u.swingAt - world.t); }
 }
 
 const round2 = v => Math.round(v * 100) / 100;
@@ -475,12 +492,21 @@ function basicAttack(world, u, input) {
   // D2: a weapon swing lands only in front of you (± kite.meleeFrontDegrees round where you aim), never behind
   const front = (C.kite?.meleeFrontDegrees ?? 180) * Math.PI / 180;
   const row = { mult: (st.damage || 1) * power, element: 'physical', reach: st.reach + (s.reachBonus || 0), arc: Math.min(Math.max(st.arc, 0.6), front) * 2, pen: st.pen || 0, applies: [], front: true };
-  coneHit(world, u, row, dir, { powerRange: s.melee, basic: true });
+  // report #215 (owner 2026-12-01: "This axe deals damage before it hits the target … add a delay based on attack
+  // speed"): the blow lands on the swing's contact moment — combat.json swingContact.seconds into the swing (the
+  // measured clip's contact, data/swing-visuals.json), never later than `share` of the time between swings, so a fast
+  // weapon lands sooner. The 'swing' event starts every body's clip on the same clock (render/swings.js plays it so the
+  // blade meets the body at `hitIn`).
+  const SC = C.swingContact || {};
+  const contact = round2(Math.max(0, Math.min(SC.seconds ?? 0, (SC.share ?? 0.5) * Math.max(0.2, t.every))));
+  emit(world, { t: 'swing', who: u.id, hitIn: contact });
+  if (contact > 0) schedule(world, contact, { type: 'cone', caster: u.id, row, dir, powerRange: s.melee, basic: true });
+  else coneHit(world, u, row, dir, { powerRange: s.melee, basic: true });
   // a weapon in the off hand strikes right after, for Farhold's off-hand share of its own dice
   const off = u.char.gear?.offhand;
   if (off?.type === 'weapon' && off.weaponCategory !== 'magic' && s.offhand) {
     const os = strikeAt(off, 0);
-    schedule(world, 0.15, { type: 'cone', caster: u.id, row: { ...row, mult: (os.damage || 1) * OFFHAND_DAMAGE * power, reach: Math.max(os.reach, row.reach) }, dir, powerRange: s.offhand, basic: true });
+    schedule(world, contact + 0.15, { type: 'cone', caster: u.id, row: { ...row, mult: (os.damage || 1) * OFFHAND_DAMAGE * power, reach: Math.max(os.reach, row.reach) }, dir, powerRange: s.offhand, basic: true });
   }
 }
 
@@ -502,23 +528,50 @@ export function castRefusal(world, u, spellId) {
   return null;
 }
 
-/** The number range a spell rolls from, for this caster. */
+/**
+ * A melee weapon's average weight a swing (Farhold strikeAt `damage` over its whole pattern: sword 1.15, axe 1.2, mace
+ * 1.7, great axe 2.0), never below 1 — a weapon swing carries it, so an ability powered by the weapon does too
+ * (reports #192/#228: a great axe's swing out-hit Cleave). Bows and magic weapons: 1.
+ */
+export function weaponWeight(weapon) {
+  if (!weapon || weapon.ranged || weapon.weaponCategory === 'magic') return 1;
+  const n = Math.max(1, strikeAt(weapon, 0).of || 1);
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += strikeAt(weapon, i).damage || 1;
+  return Math.max(1, sum / n);
+}
+const scaleRange = (r, k) => (k === 1 ? r : [Math.max(1, Math.round(r[0] * k)), Math.max(1, Math.round(r[1] * k))]);
+
+/** The number range a spell rolls from, for this caster (combat.json `abilities`: the weapon's weight, the spell floor). */
 export function spellPowerRange(rules, sheet, row) {
+  const A = rules.data.combat.abilities || {};
   const src = powerFrom(row, { ranged: sheet.holdsRanged });
-  if (src === 'melee') return sheet.melee;
-  if (src === 'ranged') return sheet.ranged || sheet.melee;
+  const weight = A.weaponWeight ? weaponWeight(sheet.weapon) : 1;
+  const melee = scaleRange(sheet.melee, weight);
+  if (src === 'melee') return melee;
+  if (src === 'ranged') return sheet.ranged || melee;
   if (src === 'heal') return sheet.heal;
   const attr = row.school === 'song' ? 'cha' : (rules.data.attributes.schoolAttr[row.element] || 'int');
-  const sp = sheet.spell[attr];
-  if (src === 'blend') return [Math.round((sheet.melee[0] + sp[0]) / 2), Math.round((sheet.melee[1] + sp[1]) / 2)];
-  if (src === 'blendRanged') { const r = sheet.ranged || sheet.melee; return [Math.round((r[0] + sp[0]) / 2), Math.round((r[1] + sp[1]) / 2)]; }
+  let sp = sheet.spell[attr];
+  // the spell floor: one hit of a spell is never weaker than `spellFloor` x one blow of the (non-magic) weapon in your
+  // hand, before ability power — a good sword makes Fireball better too (report #228). Compared as HITS (power x the
+  // spell's own multiplier), since spell multipliers are sized for spell power, not weapon dice. A wand, staff or
+  // sceptre already feeds spell power itself.
+  const k = row.mult ? spellMultiplier({ ...sheet, abilityPower: 1 }, row) : 0;
+  if (A.spellFloor > 0 && k > 0 && sheet.weapon && sheet.weapon.weaponCategory !== 'magic') {
+    const w = sheet.holdsRanged && sheet.ranged ? sheet.ranged : melee;
+    sp = [Math.max(sp[0], Math.round(w[0] * A.spellFloor / k)), Math.max(sp[1], Math.round(w[1] * A.spellFloor / k))];
+  }
+  if (src === 'blend') return [Math.round((melee[0] + sp[0]) / 2), Math.round((melee[1] + sp[1]) / 2)];
+  if (src === 'blendRanged') { const r = sheet.ranged || melee; return [Math.round((r[0] + sp[0]) / 2), Math.round((r[1] + sp[1]) / 2)]; }
   return sp;
 }
 
-/** The share a damaging spell hits for: rank-scaled mult x Farhold's cooldown power x class depth x school bonus. */
+/** The share a damaging spell hits for: rank-scaled mult x Farhold's cooldown power x class depth x school bonus x the
+ *  hero's ability power (combat.json abilities.abilityPower, on the sheet: every ability out-hits a weapon blow, #192). */
 export function spellMultiplier(sheet, row) {
   const school = 1 + (sheet.school?.[row.element || 'physical'] || 0) / 100;
-  return (row.mult || 0) * cooldownPower(row.cooldown) * (row.classPower || 1) * school * (row.castPower || 1);   // castPower: D3, a wind-up hits harder (spells.js)
+  return (row.mult || 0) * cooldownPower(row.cooldown) * (row.classPower || 1) * school * (row.castPower || 1) * (sheet.abilityPower || 1);   // castPower: D3, a wind-up hits harder (spells.js)
 }
 
 export function castSpell(world, u, spellId, { aim = null, at = null, held = false, echo = null, wound = false } = {}) {
@@ -912,6 +965,9 @@ export function hit(world, u, t, row, ctx = {}) {
     opening = true;
     if (hasPerk(rules, u.char, 'opening_cut')) mult *= 1.5;
   }
+  // report #201: a monster's elemental weakness / resistance (data/combat.json elements; never 0 — nothing is immune)
+  const ek = t.kind === 'monster' && (u.kind === 'player' || u.kind === 'pet') && !row.noDamage ? elementK(rules, t, row.element || 'physical') : 1;
+  mult *= ek;
   let res, pre = null;
   // D9: a shield bearer blocks a physical blow from its front (js/rules/foes.js shieldTakes; data/foes.json shield)
   const shieldK = t.kind === 'monster' && t.traits ? Foes.shieldTakes(rules, t, u, row.element || u.ranged?.element || 'physical') : 1;
@@ -950,7 +1006,7 @@ export function hit(world, u, t, row, ctx = {}) {
   if (t.kind === 'player') dismount(world, t);
   if (t.casting && res.amount > 0 && isFoe(u, t)) pushBack(world, t);   // D3: a blow pushes a wind-up back
   if (u.kind === 'player') dismount(world, u);
-  emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(shieldK < 1 ? { shield: 1 } : {}), ...(ctx.vis ? { vis: ctx.vis } : {}) });
+  emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(shieldK < 1 ? { shield: 1 } : {}), ...(ek !== 1 ? { ek: round2(ek) } : {}), ...(ctx.vis ? { vis: ctx.vis } : {}) });
   // D9: a blow on a caster winding up stops its spell; an elite's ward waits for the blows to stop; a vampiric elite drinks
   if (t.kind === 'monster') { if (t.wardMax) t.wardHitAt = world.t; if (t.windup && u.side !== t.side) Foes.interruptOnHit(world, t, u, FOE_OPS); }
   if (u.affixes && u.kind === 'monster') Foes.afterFoeHit(world, u, t, res, FOE_OPS);

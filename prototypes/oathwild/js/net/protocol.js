@@ -47,7 +47,7 @@ export const unpackButtons = b => Object.fromEntries(Object.entries(BTN).map(([k
 
 // Unit flags in a snapshot row
 // (bit 4 was `blocking`, retired 2026-11-25 with the block button)
-export const UF = Object.freeze({ downed: 1, mounted: 2, sneaking: 8, channel: 16, returning: 32, safe: 64, casting: 128, winded: 256 });   // winded: D9 stamina spent to empty
+export const UF = Object.freeze({ downed: 1, mounted: 2, sneaking: 8, channel: 16, returning: 32, safe: 64, casting: 128, winded: 256, fight: 512 });   // fight: in combat (report #214: weapons drawn)   // winded: D9 stamina spent to empty
 
 // Window actions (act.a) and the fields each may carry: [name, type, max]
 const S = 'string', N = 'number', B = 'boolean', A = 'array', O = 'object';

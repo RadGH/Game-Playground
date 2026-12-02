@@ -67,7 +67,11 @@ export function createSwings({ fx, actors, moves, data, unitOf, meId }) {
     let K = data.kinds[id];
     if (!K || id === 'caster') return null;
     if (K.alt) { const L = last.get(a.id); if (L && now() - L.at < 1.6 && (L.kind === id)) { id = K.alt; K = data.kinds[id]; } }
-    const speed = K.speed || 1;
+    // report #215: the server lands the blow `a.swingContact` s after the swing starts (its 'swing' event): a faster
+    // weapon's clip is played faster so the blade meets the body on that moment, never slower than its own speed
+    const own = K.speed || 1, want = a.swingContact > 0 ? (K.contact ?? 0.45) / a.swingContact : 0;
+    const speed = Math.min(3, Math.max(own, want));
+    a.swingContact = null;
     last.set(a.id, { kind: id, at: now(), contact: (K.contact ?? 0.45) / speed });
     if (K.move && !a.mounted) moves.play(a.id, K.move, { clip: false, speed });
     if (kit && K.visual && K.path?.length) {

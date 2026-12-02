@@ -44,8 +44,8 @@ const TEX_SCHOOL = { ice: 'frost', frost: 'frost', fire: 'fire', holy: 'holy', n
 // (the global cap, which the pressure() slow-down keeps storms under) and 2 lights instead of 6 — never 0, so a
 // phone's spells still light the ground (lights are pooled and never toggled: lessons rule 29).
 export const QUALITY = {
-  high: { budget: 9000, normalShare: 0.5, ground: 220, shells: { cylinder: 40, cone: 6, funnel: 6, dome: 10, sphere: 12 }, ribbons: 80, glows: 16, glowsBy: { shard: 32, core: 24 }, lights: 6 },
-  low: { budget: 6000, normalShare: 0.5, ground: 160, shells: { cylinder: 28, cone: 4, funnel: 4, dome: 6, sphere: 8 }, ribbons: 56, glows: 12, glowsBy: { shard: 24, core: 18 }, lights: 2 },
+  high: { budget: 9000, normalShare: 0.5, ground: 220, shells: { cylinder: 40, cone: 6, funnel: 6, dome: 10, sphere: 12 }, ribbons: 80, glows: 16, glowsBy: { shard: 32, core: 24, hammer: 4, sword: 6, axe: 4, mace: 4 }, lights: 6 },
+  low: { budget: 6000, normalShare: 0.5, ground: 160, shells: { cylinder: 28, cone: 4, funnel: 4, dome: 6, sphere: 8 }, ribbons: 56, glows: 12, glowsBy: { shard: 24, core: 18, hammer: 3, sword: 4, axe: 3, mace: 3 }, lights: 2 },
 };
 /** A contrasting accent per school (the Paladin's gold + cyan): sparks, rims and shards that pop off the main colour. */
 export const ACCENT = {
@@ -54,7 +54,7 @@ export const ACCENT = {
   fel: 0xfff07a, moon: 0xfff0c0, haste: 0xfff6b0, true: 0xffffff,
 };
 /** Phases that play once and are done (decals etc. default to a 1 s life). */
-const ONE_SHOT = new Set(['impact', 'release', 'point', 'area']);
+const ONE_SHOT = new Set(['impact', 'release', 'point', 'area', 'ghost']);
 
 /**
  * Points spread over a spell's TRUE shape (Thousandvale's ringPoints / arcPoints / fillPoints): the impact is repeated
@@ -331,6 +331,19 @@ export class SpellKit {
     p.stop = () => { if (!fx.mover) return; fx.mover = null; fx.stop(); done(fx.missile.clone()); };
     p.where = () => fx.missile;
     return p;
+  }
+
+  /**
+   * A ghost weapon (Oathwild #199): the visual's `ghost` phase at `at` — its mesh layers with `drop` fall onto the
+   * point over `fall` seconds (the spell's own delay, so the hammer lands with the blast). opts: fall, dir, scale.
+   */
+  ghost(at, visual, { scale, school, fall = null, dir = null, radius = 1.5 } = {}) {
+    const r = this.resolve(visual, { scale, school });
+    if (!r.def.ghost) return null;
+    const fx = this.effect(r, 'ghost', { point: toVec(at, new this.THREE.Vector3()), radius, dir });
+    fx.fall = fall;
+    fx.addLayers(r.def.ghost);
+    return fx;
   }
 
   /** The burst where something lands. opts: scale, school, normal, radius, dir. */
@@ -627,6 +640,7 @@ export class SpellKit {
         const from = d.travel.from === 'sky' ? at.clone().add(new THREE.Vector3(-3, 14, -2)) : hand.clone();
         await this.missile(from, at, R, {});
       }
+      if (d.ghost && !d.travel) { ph('ghost'); this.ghost(at, R, { fall: 0.35, dir }); await this.wait(0.35); }   // a ghost weapon lands, then the blast (Oathwild #199)
       if (kind === 'line' && d.beam) { ph('beam'); this.beam(hand.clone(), [at.clone().addScaledVector(dir, o.length ?? 8).setY(at.y + 1)], R, {}); }
       if (kind === 'nova' && d.sweep) this.swing(casterPos, R, { dir, radius: o.radius ?? 4, angle: Math.PI * 2.2, seconds: 0.4 });
       if (d.impact) { ph('impact'); this.impact(at, R, { radius: o.radius ?? d.linger?.radius ?? 4, dir }); }
@@ -647,6 +661,7 @@ export class SpellKit {
       ph('sweep');
       if (o.weapon && d.sweep && !d.point) this.trail(o.weapon, R, { tip: o.tip, base: o.base, seconds: d.sweepTime ?? 0.4 });
       else this.swing(casterPos, R, { dir, radius: o.radius ?? 3, angle: 1.9, seconds: 0.2 });
+      if (d.ghost) { ph('ghost'); this.ghost(toVec(o.target || tgtPos, new THREE.Vector3()), R, { fall: d.hitDelay ?? 0.25, dir }); }
       await this.wait(d.hitDelay ?? 0.25);
       ph('impact'); this.impact(toVec(o.target || tgtPos, new THREE.Vector3(), 1.1), R, { dir });
       if (d.point || d.area) this.spread(R, { shape: 'arc', at: casterPos, dir, radius: o.radius ?? 3, angle: 1.8, n: 6 });
@@ -966,9 +981,16 @@ const LAYERS = {
     const spin = L.spin || [0, 0, 0];
     const me = { steal: () => { lay.done = true; kit.counts.stolen++; } }; it.owner = me;
     const fin = L.fadeIn ?? 0.05, fout = L.fadeOut ?? 0.15;
+    // a ghost weapon (Oathwild #199): `rot` its starting turn (radians; the pooled mesh keeps no old turn), `drop`:
+    // [height, seconds] it falls from above its anchor onto it, faster and faster (an effect's `fall` option sets the
+    // seconds so it lands on the spell's own moment); `yaw` turns it to face the effect's direction
+    const drop = L.drop ? [L.drop[0] * fx.scale, fx.fall ?? L.drop[1] ?? 0.35] : null;
+    if (L.rot || drop || L.yaw) m.rotation.set(...(L.rot || [0, 0, 0]));
+    if (L.yaw && fx.dir) m.rotation.y += Math.atan2(fx.dir.x, fx.dir.z);
     lay.update = dt => {
       lay.t += dt; if (lay.t < 0) return;
       anchor(p); if (L.offset) p.add(look.set(...L.offset).multiplyScalar(fx.scale));
+      if (drop) { const k = Math.min(1, lay.t / Math.max(0.01, drop[1])); p.y += drop[0] * (1 - k * k); }
       m.position.copy(p);
       if (L.align !== false && fx.missileVel && fx.missileVel.lengthSq() > 1e-4) { look.copy(p).add(fx.missileVel); m.lookAt(look); m.rotateZ(lay.t * (spin[2] || 0)); }
       else { m.rotation.x += spin[0] * dt; m.rotation.y += spin[1] * dt; m.rotation.z += spin[2] * dt; }

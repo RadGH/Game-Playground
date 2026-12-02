@@ -97,9 +97,18 @@ export function createLootBags(scene, { art, heightAt }) {
       else holder.add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshStandardMaterial({ color: '#8a5a32', roughness: 0.9 })));
     });
   }
+  // a glow drawn deep under the world for the first few updates of play (once the world and its lights are in), so
+  // its shaders are built then and not when the first monster drops loot mid-fight (lag reports #197/#206/#207)
+  let warmLeft = -1, warmG = null;
+  function warmUp() {
+    if (warmLeft === 0) return;
+    if (warmLeft < 0) { warmG = makeGlow('magic', 0.01); warmG.position.set(0, -500, 0); warmG.traverse(o => { o.frustumCulled = false; }); root.add(warmG); warmLeft = 6; return; }
+    if (--warmLeft === 0) { root.remove(warmG); warmG = null; }
+  }
   return {
     /** Match the bags to the loot containers the server lists (S.lootBoxes); a bag shows once its body has gone. */
     sync(boxes) {
+      warmUp();
       const now = performance.now(), live = new Set();
       for (const box of boxes || []) {
         if (box.kind === 'chest') continue;

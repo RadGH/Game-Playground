@@ -6,23 +6,16 @@
 //   showChapter(app, chapter, { opened })
 import { esc } from './kit.js';
 import { range } from '../../../../../shared/format.js';
+import { storyStep } from '../../world/quests.js';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 let live = null;
 
-/** Where the story sends you next, in plain words (the main quest you can take or are on). */
+/** Where the story sends you next, in plain words (js/world/quests.js storyStep — the server's turn-back line says the same). */
 export function nextStepWords(app) {
   const book = app.W?.book, ws = app.ws;
   if (!book || !ws) return '';
-  const main = Object.values(book.quests).filter(q => q.kind === 'main');
-  const on = main.find(q => ws.quests?.[q.id] && !ws.quests[q.id].done);
-  if (on) {
-    const st = ws.quests[on.id], step = on.steps[Math.min(st.step, on.steps.length - 1)];
-    return st.step >= on.steps.length ? `${on.title}: return to ${book.npcs[on.turnIn]?.name || 'the quest giver'}.` : `${on.title}: ${step?.text || ''}`;
-  }
-  const next = main.find(q => !ws.quests?.[q.id] && (q.requires?.quests || []).every(r => ws.quests?.[r]?.done));
-  if (next) return `Next: ${book.npcs[next.giver]?.name || 'someone in town'} has work for you — "${next.title}".`;
-  return '';
+  return storyStep(book, ws, { playerId: app.me?.char?.id, level: app.me?.char?.level, flags: app.me?.flags || [] });
 }
 
 export function showChapter(app, ch, { opened = false } = {}) {

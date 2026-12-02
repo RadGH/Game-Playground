@@ -69,6 +69,31 @@ export function equip(rules, char, itemId, want = null) {
   return { ok: true, why: null, slot, off };
 }
 
+/**
+ * Report #191 (owner 2026-11-29: "I am somehow using a spear but realized I don't have spear training. It still shows
+ * in red on the tooltip too"): a worn piece you no longer may wear (the training came from a ring you took off, a class
+ * change, an old save) goes back to the bag, so you never fight with an untrained weapon. Repeats until nothing moves
+ * (taking off an enchanted piece can take a training away from another). Returns the pieces moved, with why.
+ */
+export function dropUnwearable(rules, char) {
+  const out = [];
+  for (let pass = 0; pass < SLOTS.length; pass++) {
+    let moved = false;
+    for (const slot of SLOTS) {
+      const it = char.gear?.[slot];
+      if (!it) continue;
+      const w = canWear(rules, char, it, { slot });
+      if (w.ok) continue;
+      (char.bag = char.bag || []).push(it);
+      delete char.gear[slot];
+      out.push({ item: it, slot, why: w.why });
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return out;
+}
+
 export function unequip(char, slot) {
   const it = char.gear?.[slot];
   if (!it) return { ok: false, why: 'Nothing is worn there.' };
@@ -114,6 +139,14 @@ export function shopStock(rules, service, seed, { count = 12 } = {}) {
     const level = lo + Math.floor(rng() * (hi - lo + 1));
     const rarity = rng() < 0.25 ? 'magic' : 'normal';
     const it = rules.rpg.loot.generate(baseKey, rarity, 'medium', { rng, ilvl: level, level });
+    if (!it) continue;
+    it.id = `s${seed % 997}_${out.length}`;
+    out.push(it);
+  }
+  // report #187: what every shop of a kind keeps on its rack (loot-tables.json shopAlways: a sceptre at the weaponsmith)
+  for (const kind of kinds) for (const baseKey of LT.shopAlways?.[kind] || []) {
+    if (out.some(it => it.baseKey === baseKey)) continue;
+    const it = rules.rpg.loot.generate(baseKey, rng() < 0.35 ? 'magic' : 'normal', 'medium', { rng, ilvl: hi, level: hi });
     if (!it) continue;
     it.id = `s${seed % 997}_${out.length}`;
     out.push(it);

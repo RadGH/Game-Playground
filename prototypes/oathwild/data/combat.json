@@ -185,6 +185,89 @@
   "heavyShare": 0.18,
   "heavyStagger": 0.35
  },
+ "elements": {
+  "_doc": "Owner report #201 (2026-12-01): 'Holy damage should have 50% increased damage against undead. Enemies should have similar elemental vulnerabilities (or strengths) while never being completely immune unless temporary or by buff'; #235 'Water elemental should resist ice damage and extra fire'. x on a hero's (or a companion's) blow of that element on a monster: the family row (the Farhold body's family: undead, elemental, construct, giant, beast, humanoid), then the monster's own row on top. Always held inside [min, max]: nothing is immune. js/rules/elements.js is the one reader (combat.js hit; the target frame's 'Weak to' / 'Resists' chips; a 'Weak' / 'Resisted' word over the first such hit).",
+  "min": 0.5,
+  "max": 2,
+  "byFamily": {
+   "undead": {
+    "holy": 1.5,
+    "fire": 1.25,
+    "shadow": 0.6,
+    "poison": 0.5,
+    "ice": 0.8
+   },
+   "elemental": {
+    "poison": 0.5
+   },
+   "construct": {
+    "lightning": 1.25,
+    "poison": 0.5,
+    "shadow": 0.75
+   },
+   "giant": {
+    "fire": 1.2,
+    "ice": 0.8
+   },
+   "beast": {
+    "fire": 1.2
+   }
+  },
+  "byMonster": {
+   "water_elemental": {
+    "ice": 0.5,
+    "fire": 1.5,
+    "lightning": 1.3
+   },
+   "earth_elemental": {
+    "lightning": 0.6,
+    "nature": 1.3,
+    "physical": 0.85
+   },
+   "field_scarecrow": {
+    "fire": 1.5,
+    "nature": 0.7
+   },
+   "thornling": {
+    "fire": 1.5,
+    "nature": 0.6,
+    "poison": 0.6
+   },
+   "wraith_knight": {
+    "physical": 0.8,
+    "holy": 1.6
+   },
+   "shrine_cultist": {
+    "shadow": 0.7,
+    "holy": 1.25
+   },
+   "choir_speaker": {
+    "shadow": 0.7,
+    "holy": 1.25
+   },
+   "goblin_shaman": {
+    "nature": 0.7
+   },
+   "root_caller": {
+    "nature": 0.7,
+    "fire": 1.2
+   },
+   "marsh_hag": {
+    "poison": 0.5,
+    "fire": 1.2
+   },
+   "drowned_brute": {
+    "ice": 0.7,
+    "lightning": 1.3,
+    "fire": 1
+   }
+  }
+ },
+ "swingContact": {
+  "_doc": "Report #215 (owner 2026-12-01: 'This axe deals damage before it hits the target, feels wrong. Can we add a delay based on attack speed?'). A melee weapon swing (js/rules/combat.js basicAttack) deals its blow `seconds` after it starts (the measured contact moment of the hero swing clips, data/swing-visuals.json `contact`), but never later than `share` of the time between that weapon's swings (after attack speed): a dagger lands in under a tenth of a second, a great axe at 0.45 s. The server sends a `swing` event with that delay; the browser starts the clip on it and plays it fast enough that the blade meets the body then.",
+  "seconds": 0.45,
+  "share": 0.5
+ },
  "kite": {
   "_doc": "D2 (owner 2026-11-29: 'Kiting is very easy … hold backwards and keep swinging and you land 100% of the hits and the enemy can't land any. Attacking and using abilities should cause a 0.5 second of slowness'). Every attack and every ability start slows the hero to `actSlow` of their speed for `actSlowSeconds` (counted in whole 20 Hz steps; js/rules/combat.js and the browser's prediction js/client/play/predict.js run the same steps, the server sends its swing clock so they agree). Walking backwards (away from where you aim) is `backMult` of your speed, sideways is full speed, in between blends. A melee weapon swing only lands on foes within `meleeFrontDegrees` either side of where you aim. A monster's plain blow lunges up to `lungeMetres` toward its target over the last `lungeSeconds` of its windup, so you cannot hover just outside its reach. These are rules numbers (the server reads them), so they live here and not in data/tuning.json (the browser-only feel panel).",
   "actSlow": 0.5,
@@ -199,7 +282,18 @@
   "pushbackSeconds": 0.2,
   "pushbackMaxSeconds": 0.8,
   "moveCap": 90,
-  "powerPerSecond": 1
+  "powerPerSecond": 1,
+  "_forgive": "Owner report #198 (2026-12-01): 'If a spell is over 75% finished casting and you move, it should have forgiveness and allow the spell to finish casting … not interrupt the player.' Once a wind-up is `forgiveShare` done, moving no longer stops it: you walk at full speed and it goes off on time (js/rules/casting.js castForgiven; the browser's prediction runs the same test). `queueSeconds` (report #192: 'activating an ability should be higher priority than auto attacking, but it often gets stuck'): a press that arrives while its spell is at most that long from ready is held and cast the moment it is ready, never dropped.",
+  "forgiveShare": 0.75,
+  "queueSeconds": 0.4
+ },
+ "abilities": {
+  "_doc": "Owner reports #192 (2026-11-29: 'All of my abilities do less damage than a regular auto attack … cleave, whirlwind etc should do MORE damage than an auto attack … More player damage! More ability damage! More weapon damage!'), #225 / #228 (2026-12-01: 'Basic starting weapon does more damage than fireball, double fireball dmg' / 'I have a very good sword that is just better'). Measured with tools/sim-press.mjs on the owner's live heroes: a level-8 paladin with a great axe hit 346 a swing while Cleave hit 316 (x0.91) and Sunlance 131 (x0.38); a cleric with a mace: Cleave x0.72. Two causes: a weapon swing carries its kind's weight per blow (sword 1.15, axe 1.2, mace 1.7, great axe 2.0: Farhold strikeAt damage) that abilities never got, and spell power grew with level only while weapons grow with item level and rarity. Read by js/rules/combat.js spellPowerRange / spellMultiplier (the spell card uses the same two, so it shows these numbers): `abilityPower` x every ability hit; `weaponWeight`: an ability powered by the weapon also gets the weapon's average weight a swing (never below 1, so daggers keep their own tuning); `spellFloor`: a spell's power is never below this share of your weapon's (weight included) — a good sword makes your Fireball better too, so spells are worth casting at every level; `weaponPower` x every hero weapon (the sheet's melee and ranged numbers, js/rules/sheet.js), and `weaponPerItemLevel` more a WEAPON item level above 1 (monster health grows x1.316 a level while a found weapon grew +12% an item level: a level-10 bot sword took 26 swings for a median level-10 monster; now about 14), so a level-1 sword stays a level-1 sword. Pinned by tests/rules/abilities.test.mjs (every damaging ability press beats one weapon blow; a melee ability's single hit does too; Fireball doubled).",
+  "abilityPower": 1.5,
+  "weaponWeight": true,
+  "spellFloor": 1,
+  "weaponPower": 1.25,
+  "weaponPerItemLevel": 0.06
  },
  "rush": {
   "_doc": "Spells that move the caster (js/rules/combat.js rush; the browser's prediction runs the same steps, so nothing snaps back). `leap`: the hero jumps to the aimed ground point (at most the row's `range`) over `leapSeconds`, cannot be hit in the air, and on landing hits everything within the row's `radius` (with its `knock`). `dash` (a charge): the hero runs the row's dash range at `dashSpeed` metres a second, hitting each foe it passes once, untouchable while it runs.",

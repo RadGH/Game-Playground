@@ -109,14 +109,25 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   // Nothing equipped them before owner report #150 (2026-11-27: "bandit chief had no weapon, looks sad"): every armed
   // monster fought empty-handed. A tinted stand-in body (a placeholder monster drawn as another) holds that body's weapon.
   function armBody(c, spec) {
-    if (spec.critter || !c.equip) return;
-    loadCatalog().then(cat => {
+    if (spec.critter || !c.equip) return Promise.resolve();
+    return loadCatalog().then(cat => {
       const row = cat.bodies.find(b => b.id === spec.body);
+      const jobs = [];
       for (const id of [row?.weapon, row?.offhand]) {
         const it = id && cat.items.find(i => i.id === id);
-        if (it) c.equip(it.slot, it.id).catch(e => console.warn('monster weapon', spec.body, id, e));
+        if (it) jobs.push(c.equip(it.slot, it.id).catch(e => console.warn('monster weapon', spec.body, id, e)));
       }
+      return Promise.all(jobs);
     }).catch(() => {});
+  }
+  // Lag reports #197/#206/#207 (2026-12-01): a monster's body (and its weapon) used to be shown the moment it loaded, so
+  // its shaders were compiled inside the next frame — 1.3-9.8 s frozen on a Windows graphics driver, just as a fight
+  // started. Now the shaders are built off to the side (KHR_parallel_shader_compile) while the stand-in still shows,
+  // and the body swaps in only once they are ready. (Capped at 4 s: a driver that never says "ready" still gets a body.)
+  function warmed(group) {
+    const r = view.renderer;
+    if (!r?.compileAsync) return Promise.resolve();
+    return Promise.race([r.compileAsync(group, view.camera, scene).catch(() => {}), new Promise(res => setTimeout(res, 4000))]);
   }
 
   function makeActor(id, info, { npc = null, me = false } = {}) {
@@ -181,8 +192,10 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         }
         if (!c) c = await falBody(spec);
         if (!actors.has(a.id)) return;
+        if (!c.isLibrary) await Promise.race([armBody(c, spec), new Promise(res => setTimeout(res, 3000))]);
+        await warmed(c.group);
+        if (!actors.has(a.id)) return;
         a.body = c;
-        if (!c.isLibrary) armBody(c, spec);
         if (a.standin) { a.root.remove(a.standin); a.standin = null; }
         a.root.add(c.group);
         if (a.dead) c.play('death', 0);
@@ -202,6 +215,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       try {
         const t = await createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle' });
         t.isTabard = true;
+        if (!a.isMe) await warmed(t.group);                  // (see warmed(): townsfolk and other heroes never freeze a frame)
         if (!actors.has(a.id) || !a.tabardPending) { t.dispose?.(); return; }   // gone, or handed back while it loaded
         tabardsLive++;
         a.body = t; a.height = 1.8; a.clip = null;

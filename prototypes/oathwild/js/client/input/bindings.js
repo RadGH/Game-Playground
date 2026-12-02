@@ -16,6 +16,7 @@ export const ACTIONS = [
   ['Move', 'mount', 'Call / leave your horse', ['KeyR'], [12], 'press'],
   ['Fight', 'attack', 'Attack', ['Mouse0'], [7], 'hold'],
   ['Fight', 'power', 'Power attack (uses stamina)', ['KeyF'], [3], 'press'],
+  ['Fight', 'sheathe', 'Draw / put away weapons', ['KeyZ'], [], 'press'],   // report #214: desktop only, no pad button or touch button
   ['Fight', 'potion', 'Drink a healing draught', ['KeyQ'], [10], 'press'],
   ['Fight', 'target', 'Target the nearest enemy', ['Tab'], [11], 'press'],
   ['Fight', 'targetNext', 'Next target', ['Backquote'], [15], 'press'],

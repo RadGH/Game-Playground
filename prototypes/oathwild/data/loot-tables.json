@@ -21,9 +21,13 @@
     ],
     "armourFromLevel": [{ "prefix": "heavy_", "from": 4, "else": "medium_" }]
   },
+  "shopAlways": {
+    "_doc": "Report #187 (owner 2026-11-29: \"Paladins should have scepter options too - this is a classic in diablo\"): bases every shop selling that kind keeps on its rack besides its random stock (js/game/gear.js shopStock). Sceptres also come up twice as often in the weapon pool (kinds.weapon), and half of them are Hallowed (holy; data/casters.json sceptre.holyShare).",
+    "weapon": ["scepter"]
+  },
   "kinds": {
     "_doc": "Which Emberveil base keys can drop, by kind. Bases with minAct > 2 or dragon parts are left out of round 1.",
-    "weapon": ["dagger", "sword", "longsword", "rapier", "wand", "scepter", "staff", "quarterstaff", "hammer", "warhammer", "battleaxe", "iron_mace", "sword2h", "axe2h", "halberd", "spear", "bow", "shortbow", "crossbow", "javelin", "orb", "tome"],
+    "weapon": ["dagger", "sword", "longsword", "rapier", "wand", "scepter", "scepter", "staff", "quarterstaff", "hammer", "warhammer", "battleaxe", "iron_mace", "sword2h", "axe2h", "halberd", "spear", "bow", "shortbow", "crossbow", "javelin", "orb", "tome"],
     "armour": ["cloth_helm", "light_helm", "medium_helm", "heavy_helm", "cloth_chest", "light_chest", "medium_chest", "heavy_chest", "cloth_legs", "light_legs", "medium_legs", "heavy_legs", "light_gauntlets", "medium_gauntlets", "heavy_gauntlets", "light_boots", "medium_boots", "heavy_boots", "buckler", "shield", "kite_shield", "warded_focus", "quiver"],
     "jewellery": ["ring", "necklace", "silver_amulet", "gold_signet"],
     "magic": ["wand", "wand", "wand", "tome", "tome", "staff", "scepter", "orb", "orb", "warded_focus", "rune_aegis", "spellguard_orb", "arcane_bulwark"],

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dungeon Kit | Playground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../">Playground</a>
+    <div class="titles">
+      <h1>Dungeon Kit</h1>
+      <p id="tagline">Seeded, populated dungeons on Oathwild's walk grid</p>
+    </div>
+  </header>
+  <main>
+    <form id="controls" class="toolbar" autocomplete="off">
+      <div class="field grow">
+        <label for="site">Dungeon</label>
+        <select id="site">
+          <option value="sunken-keep">The Sunken Keep · ruined keep and crypts</option>
+          <option value="glowroot-caverns">Glowroot Caverns · natural caves</option>
+          <option value="ashfang-lair">Ashfang's Lair · dragon's lair</option>
+          <option value="catacombs">The Catacombs · Oathwild's own</option>
+          <option value="bandit-camp">Blackpine Camp · outdoor route</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="seed">Seed</label>
+        <div class="joined">
+          <input id="seed" type="number" min="0" max="4294967295" value="42" required inputmode="numeric">
+          <button type="button" id="reroll" class="secondary">Reroll</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="level">Floor</label>
+        <select id="level"></select>
+      </div>
+      <button type="submit" class="primary">Build</button>
+      <button type="button" id="export" class="secondary">Export plan</button>
+    </form>
+
+    <div class="workspace">
+      <section class="stage" aria-label="Dungeon view">
+        <div class="stage-bar">
+          <div class="tabs" role="tablist" aria-label="View">
+            <button type="button" role="tab" id="tab-3d" aria-selected="true" data-view="3d">3D view</button>
+            <button type="button" role="tab" id="tab-plan" aria-selected="false" data-view="plan">Plan</button>
+          </div>
+          <div class="view-options" id="view-options">
+            <button type="button" id="cutaway" class="toggle" aria-pressed="true">Cutaway walls</button>
+            <button type="button" id="lighting" class="toggle" aria-pressed="false">Daylight</button>
+            <button type="button" id="frame" class="secondary small">Whole floor</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="view3d" aria-label="3D view of the dungeon"></canvas>
+          <canvas id="plan" aria-label="Plan of the dungeon" hidden></canvas>
+          <canvas id="route-view" aria-label="Route view of the site" hidden></canvas>
+          <div id="map-labels" aria-hidden="true" hidden></div>
+          <div class="busy" id="busy" hidden><span></span>Building…</div>
+        </div>
+        <div class="legend" id="legend" aria-label="Show on the map"></div>
+      </section>
+
+      <aside class="panel">
+        <section class="card" id="overview">
+          <h2 id="name">Loading</h2>
+          <p id="summary" class="muted"></p>
+          <div class="stats" id="stats"></div>
+        </section>
+
+        <section class="card" id="room-card" hidden>
+          <div class="card-head">
+            <h3 id="room-name"></h3>
+            <button type="button" id="room-close" class="secondary small">Close</button>
+          </div>
+          <p id="room-meta" class="muted"></p>
+          <div id="room-body"></div>
+        </section>
+
+        <section class="card" id="curve-card">
+          <h3>Difficulty along the main route</h3>
+          <svg id="curve" viewBox="0 0 300 90" role="img" aria-label="Monster level along the main route"></svg>
+          <p id="curve-note" class="muted"></p>
+        </section>
+
+        <section class="card">
+          <h3>Checks</h3>
+          <ul id="checks" class="checks"></ul>
+        </section>
+
+        <section class="card" id="rooms-card">
+          <h3>Rooms</h3>
+          <div id="rooms"></div>
+        </section>
+
+        <details class="card" id="walk">
+          <summary>Walk the route</summary>
+          <p class="muted small-print">A guided run through the plan's gates and objectives, the way a game would award them.</p>
+          <h3 id="place">Loading</h3>
+          <p id="status" role="status"></p>
+          <label class="check"><input id="jump" type="checkbox"> Allow jump routes</label>
+          <h4>Actions</h4>
+          <div id="actions" class="stack"></div>
+          <h4>Routes</h4>
+          <div id="routes" class="stack"></div>
+          <h4>Objectives</h4>
+          <ul id="objectives"></ul>
+          <button type="button" id="reset" class="secondary">Restart route</button>
+        </details>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="js/page.js"></script>
+</body>
+</html>

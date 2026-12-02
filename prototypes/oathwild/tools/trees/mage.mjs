@@ -13,7 +13,8 @@ export default {
       // THE one exception to "no plain projectiles" (owner 2026-11-26): "massive, twice the size of your head, spinning
       // with trailing embers falling and a huge explosion. Not just a dink on the enemies little toe." An aimed ball
       // that bursts on the first enemy (or at the end of its range) and hits everything in `explode.radius`.
-      name: 'Fireball', cast: 0.8, shape: 'bolt', element: 'fire', mult: 1.8, range: 30, explode: { radius: 4 }, cooldown: 2.5, mp: 7,
+      name: 'Fireball', cast: 0.8, shape: 'bolt', element: 'fire', mult: 2.4,   // 1.8 -> 2.4 x combat.json abilityPower 1.5 = Fireball twice as hard (owner #225 'double fireball dmg', 2026-12-01)
+      range: 30, explode: { radius: 4 }, cooldown: 2.5, mp: 7,
       knock: { push: 2.5 }, statuses: [{ id: 'burn', seconds: 4 }],
       ranks: ranks({ explode: { radius: 5 } }, { knock: { push: 4, down: 1.2 } }),
     },

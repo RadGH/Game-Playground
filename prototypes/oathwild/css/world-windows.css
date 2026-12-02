@@ -23,6 +23,18 @@
 .ow-talk-reward { display: flex; gap: 8px; align-items: center; margin: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid #6a9a4a; color: #dff5c8; background: rgba(110, 160, 80, .12); font-weight: 700; }
 .ow-talk-opts, .ow-talk-pick { display: flex; flex-direction: column; gap: 8px; }
 .ow-talk-pick h3 { font-size: 15px; }
+/* #216 choose-your-reward cards: picture, name in its rarity colour, kind, stats, who it suits, can you wear it */
+.ow-talk-card { display: flex; gap: 12px; align-items: flex-start; width: 100%; min-height: 64px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--edge); background: linear-gradient(180deg, rgba(58, 48, 36, .85), rgba(35, 29, 22, .9)); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.ow-talk-card:hover, .ow-talk-card.pad-focus, .ow-talk-card:focus-visible { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; outline: none; }
+.ow-talk-card-pic { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+.ow-talk-card-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ow-talk-card-txt b { font-size: 15px; color: var(--magic); line-height: 1.2; }
+.ow-talk-card.r-rare .ow-talk-card-txt b { color: var(--rare); }
+.ow-talk-card-txt small { color: var(--ink-dim); font-size: 13px; }
+.ow-talk-card-txt em { font-style: normal; color: var(--good); font-size: 14px; font-weight: 700; }
+.ow-talk-card-txt i { font-style: normal; color: var(--ink-faint); font-size: 13px; }
+.ow-talk-card-no { color: var(--bad); font-size: 13px; }
+.ow-talk-card.no-wear { opacity: .78; }
 .ow-btn.ow-talk-opt { justify-content: flex-start; text-align: left; min-height: 48px; padding: 8px 14px; font-weight: 700; line-height: 1.25; }
 .ow-btn.ow-talk-quest { border-color: var(--gold-deep); color: var(--gold); }
 .ow-btn.ow-talk-choice { border-color: #8a7aa8; color: #e4d8ff; }
@@ -136,6 +148,10 @@
 .ow-q-lvl { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--edge); font-weight: 800; color: var(--gold); font-size: 14px; }
 .ow-q-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .ow-q-name small { color: var(--ink-dim); font-size: 13px; }
+/* #200 a main-story row: crimson edge, the seal before "Main story", the level ring in the story's colour */
+.ow-q-item.ow-q-story { border-left: 4px solid var(--story); background: linear-gradient(90deg, rgba(110, 16, 20, .35), rgba(0, 0, 0, .15) 60%); }
+.ow-q-story .ow-q-lvl { border-color: var(--story); background: rgba(110, 16, 20, .55); color: #ffe2b8; }
+.ow-q-story .ow-q-name small { color: #ffb4a0; }
 .ow-q-trk { color: var(--ink-dim); display: grid; }
 .ow-q-detail h3 { font-size: 19px; }
 .ow-q-detail p { margin: 6px 0; }
@@ -179,6 +195,10 @@
 .ow-map-dia { display: block; width: 11px; height: 11px; transform: rotate(45deg); background: #ffcf4a; border: 1.5px solid #3a2a10; }
 .ow-map-guide .ow-map-pin { border-color: #ffcf4a; background: #3a2a10; box-shadow: 0 0 0 2px rgba(255, 207, 74, .35), 0 2px 6px rgba(0, 0, 0, .5); }
 .ow-map-guide .ow-map-label { color: #ffe9a8; }
+/* #200 the main story's pin: crimson with a gold rim, always named */
+.ow-map-story.ow-map-quest .ow-map-pin, .ow-map-pin.ow-map-story-key { border-color: #f5c542; color: #ffe2b8; background: var(--story); }
+.ow-map-story.ow-map-quest .ow-map-label { color: #ffc8b8; }
+.ow-map-story.ow-map-guide .ow-map-pin { background: var(--story); }
 .ow-map-gate .ow-map-pin { border-color: #f3e2b8; background: #4a3420; color: #fff0d0; border-radius: 7px; }
 
 /* ---- the Places tab: every place you know of and how to get there (win-map.js placesTab) ---- */
@@ -233,6 +253,8 @@
 .ow-set-row > span { display: flex; flex-direction: column; }
 .ow-set-row small { color: var(--ink-dim); font-size: 13px; font-weight: 400; }
 .ow-set-row.ow-check { justify-content: flex-start; }
+.ow-set-btnrow > span { min-width: 0; flex: 1; }
+.ow-set-btnrow > .ow-btn { flex: none; }
 .ow-set-slide { flex-wrap: wrap; }
 .ow-set-slide .ow-range { flex: 1 1 220px; max-width: 360px; }
 .ow-set-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -318,8 +340,11 @@
 .ow-wcell > .ik { grid-row: span 2; align-self: center; }
 
 /* ---- Map → World (ui/map-world.js; owner 2026-11-30: "a region map too. Stylized as always") ---- */
-.ow-wm .ow-wm-view { position: relative; overflow: auto; background: #2a2419; min-height: 300px; display: grid; place-items: center; padding: 10px; }
+/* #223 the World map zooms and pans: the painted canvas sits on a stage moved by a transform inside a clipped view */
+.ow-wm .ow-wm-view { position: relative; overflow: hidden; background: #2a2419; min-height: 300px; touch-action: none; cursor: grab; }
+.ow-wm .ow-wm-view:active { cursor: grabbing; }
 .ow-wm-paint { width: 100%; }
+.ow-wm-paint.ow-wm-stage { position: absolute; left: 0; top: 0; width: auto; transform-origin: 0 0; will-change: transform; }
 .ow-wm-canvas { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 6px 24px rgba(0, 0, 0, .55); }
 .ow-wm-wait { color: var(--ink-dim); font-style: italic; text-align: center; padding: 40px 0; }
 .ow-wm-next { margin: 0 0 12px; padding: 10px 12px; border: 1px solid rgba(232, 193, 112, .5); border-radius: 8px; background: linear-gradient(rgba(58, 44, 24, .85), rgba(38, 29, 17, .85)); }

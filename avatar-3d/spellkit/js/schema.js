@@ -4,13 +4,13 @@
 export const LAYER_TYPES = ['emitter', 'flipbook', 'decal', 'shell', 'mesh', 'light', 'shake', 'ribbon', 'trail', 'arc', 'sweep'];
 // point: drawn at each point of the spell's true shape (kit.spread); area: once at the real radius
 // storm: an area spell's lasting layers (kit.area); emit: an emitter spell's carrier layers (kit.emitter)
-export const PHASES = ['windup', 'release', 'travel', 'impact', 'point', 'area', 'linger', 'aura', 'beam', 'sweep', 'storm', 'emit'];
+export const PHASES = ['windup', 'release', 'travel', 'impact', 'point', 'area', 'linger', 'aura', 'beam', 'sweep', 'storm', 'emit', 'ghost'];   // ghost: a ghost weapon falling onto the spot (Oathwild #199)
 export const KINDS = ['missile', 'ground', 'line', 'nova', 'beam', 'cone', 'melee', 'self', 'shift', 'summon', 'aura', 'area', 'emitter'];
 export const EMIT_PATTERNS = ['radial', 'spiral', 'fan', 'random', 'targets'];
 export const ANCHORS = ['point', 'ground', 'hands', 'hand_l', 'hand_r', 'caster', 'chest', 'head', 'feet', 'target', 'body', 'missile', 'tip'];
 export const SHAPES = ['point', 'sphere', 'disc', 'ring', 'line', 'cylinder', 'cone'];
 export const SHELLS = ['cylinder', 'cone', 'funnel', 'dome', 'sphere'];
-export const MESHES = ['spike', 'shard', 'core', 'ring', 'pillar', 'arrow'];
+export const MESHES = ['spike', 'shard', 'core', 'ring', 'pillar', 'arrow', 'hammer', 'sword', 'axe', 'mace'];   // hammer … mace: ghost weapons (layers.js ghostWeapons)
 export const SCHOOLS = ['fire', 'ice', 'frost', 'holy', 'nature', 'arcane', 'shadow', 'lightning', 'poison', 'physical', 'bleed', 'blood', 'fel', 'dawn', 'moon', 'haste', 'true'];
 const SCHOOL_TEX = ['fire', 'frost', 'holy', 'nature', 'arcane', 'shadow', 'lightning', 'poison'];
 const COLOR = /^(hot|mid|deep|smoke|accent|white|black|#[0-9a-f]{6})$/i;

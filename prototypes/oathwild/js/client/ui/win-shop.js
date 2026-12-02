@@ -3,20 +3,22 @@
 // items on mobile so you can't read their description"): a tap / click / the pad's A on any item only picks it; the
 // details pane shows the one item card (the tooltip's own, with the compare against what you wear and the price) and
 // the one button that commits — "Buy — N gold" for the seller's goods, "Sell — N gold" for yours — greyed with the
-// reason when your gold is short. A rare or better asks before it is sold. Desktop: the pane is a column beside the
+// reason when your gold is short. Only a rare find or a real upgrade asks before it is sold (#222, js/game/sell-ask.js),
+// and that question has "Don't ask again until I close the shop". Desktop: the pane is a column beside the
 // grids; phone: it is pinned at the bottom of the window. kind 'repair' goes to the repair window.
 // BUY BACK (owner report #175, 2026-11-28): what you sold this visit sits under your bag as "Sold this visit"
 // (the server's `sold` list); "Buy back — N gold" returns it for exactly what you were paid. Closing the window tells
 // the server ('shop-close') and the list is gone; walking away closes it too (server/world.js slowTick).
-import { openWin, ask, findWin } from './kit.js';
+import { openWin, findWin } from './kit.js';
+import { askCheck } from '../../../../../shared/dialog.js';
+import { sellAsk } from '../../game/sell-ask.js';
+import { slotFor } from '../../game/gear.js';
 import { itemCell, goldOf, wirePick, dropGonePick, pickFoot, pickRef, cellTips, pickWatch } from './win-services.js';
 import { open as openService } from './win-services.js';
-import { itemCardHtml } from './tip.js';
+import { itemCardHtml, itemModel } from './tip.js';
 import { sellPrice } from '../../game/gear.js';
 import { fmt } from '../../../../../shared/format.js';
 import { glyph } from './icons.js';
-
-const GOOD = new Set(['rare', 'legendary', 'unique']);
 
 export function open(app, opts = {}) {
   if (opts.kind === 'repair') return openService(app, opts);
@@ -73,8 +75,15 @@ export function open(app, opts = {}) {
           act = {
             label: `Sell — ${fmt(price)} gold`, icon: glyph('coin', 18),
             run: async () => {
-              // worth asking only for something good: a rare or better (it can be bought back only until the shop closes)
-              if (GOOD.has(it.rarity) && !(await ask({ title: `Sell ${it.name}?`, text: `For ${fmt(price)} gold. You can buy it back for the same price until you close the shop.`, ok: 'Sell it', cancel: 'Keep it' }))) return;
+              // #222: ask only for a rare find or a real upgrade over what you wear, and never again this visit once
+              // "Don't ask again until I close the shop" was ticked (w.data lives as long as the window)
+              const slot = slotFor(it, c);
+              const q = w.data.noAsk ? null : sellAsk(it, itemModel(app, ref)?.m, { emptySlot: !!slot && !c.gear?.[slot] });
+              if (q) {
+                const r = await askCheck({ title: `Sell ${it.name}?`, text: `${q.why} It sells for ${fmt(price)} gold.`, check: "Don't ask again until I close the shop", ok: 'Sell it', cancel: 'Keep it' });
+                if (!r.ok) return;
+                if (r.checked) w.data.noAsk = true;
+              }
               app.act('sell', { npc: d.npc, item: it.id });
             },
           };

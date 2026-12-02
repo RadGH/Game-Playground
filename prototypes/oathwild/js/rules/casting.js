@@ -13,6 +13,7 @@
 //   channelSteps(row, dt)            …in whole steps (0 = not channelled)
 //   castPowerOf(K, row)              how much harder a spell with a wind-up hits (or heals): 1 + powerPerSecond × cast
 //   castMoveShare(K, sheet)          the share of walking speed while casting (0 = moving stops the cast)
+//   castForgiven(K, stepsLeft, total) report #198: a wind-up at least forgiveShare done goes on while you move
 //   pushSteps(K, dt), pushCapSteps(K, dt)   a blow taken during the wind-up adds pushSteps, up to pushCapSteps a cast
 //
 // K = data/combat.json `casting`.
@@ -44,6 +45,16 @@ export function castPowerOf(K, row) {
 export function castMoveShare(K, sheet) {
   const pct = Math.min(K?.moveCap ?? 90, sheet?.castMovePct || 0);
   return pct > 0 ? pct / 100 : 0;
+}
+
+/**
+ * Cast forgiveness (owner report #198): a wind-up at least `forgiveShare` done (steps left of total) is no longer
+ * stopped by moving — it goes off on time while you walk at full speed. Channels never are (stop and the rest never come).
+ */
+export function castForgiven(K, stepsLeft, total) {
+  const share = K?.forgiveShare;
+  if (!(share > 0) || !(total > 0) || !(stepsLeft > 0)) return false;
+  return (total - stepsLeft) / total >= share - 1e-9;
 }
 
 export const pushSteps = (K, dt) => stepsOf(K?.pushbackSeconds || 0, dt);

@@ -27,9 +27,9 @@ import { repairItem, repairPrice, enchant, disenchant, carriedWeight, mountDef }
 import { auraList } from '../js/rules/auras.js';
 import { finishCaster } from '../js/rules/casters.js';
 import { makeRng, hashStr } from '../js/rules/farhold.js';
-import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts } from '../js/world/quests.js';
+import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts, storyStep, handInWords } from '../js/world/quests.js';
 import { spawnCampFor, spawnZone } from '../js/world/encounters.js';
-import { equip, unequip, buyPrice, sellPrice, shopStock } from '../js/game/gear.js';
+import { equip, unequip, buyPrice, sellPrice, shopStock, dropUnwearable } from '../js/game/gear.js';
 import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons } from '../js/net/protocol.js';
 import { normWeather, stepWeather, forceWeather, releaseWeather, weatherWire, WEATHER_CHOICES } from '../js/world/weather.js';
 import { createArenaMode } from './arena.js';
@@ -142,13 +142,17 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   }
   function join({ key, char, send, name = null, arrive = null }) {
     const old = players.get(key);
-    if (old) { old.send = send; old.away = 0; sendEnter(old); return old; }
+    // report #208 (after rejoining, the hero stood off-centre and swings missed): a new page counts its inputs from 1
+    // again, so the last input number heard before must go — else every snapshot acks an input the browser never sent
+    // and its prediction is never corrected (it drifted up to 4 m from where the server had the hero)
+    if (old) { old.send = send; old.away = 0; old.ack = 0; old.inputs = []; old.last = null; sendEnter(old); return old; }
     if (players.size >= MAX_PLAYERS) return { error: 'This world is full (10 players).' };
     for (const P of players.values()) if (P.char.id === char.id) return { error: 'That character is already in this world.' };
     // a magic item made before casters existed learns its element and style now (same item id = same answer)
     for (const it of [...Object.values(char.gear || {}), ...(char.bag || [])]) finishCaster(rules, it);
     // a hero saved on the old ranked trees (before 2026-11-26) moves onto the new ones: unknown nodes go, points back
     cleanNodes(rules, char);
+    const offAtJoin = dropUnwearable(rules, char);   // report #191: nothing worn without its training (an old save, a lost enchantment)
     const at = startPoint(char, arrive);
     char.where = { code: meta.code, region: region || null };
     const shrine = shrinePos(homeShrine(ws, char.id)) || spawnAt;
@@ -161,6 +165,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     broadcast({ t: 'say', text: `${char.name} has joined the world.`, kind: 'join' }, key);
     log('world.join', { code: meta.code, key, char: char.name, players: players.size });
     sendEnter(P);
+    for (const d of offAtJoin) say(P, `${d.why} It is back in your bag.`, 'warn');
     return P;
   }
   function sendEnter(P) {
@@ -193,6 +198,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const dropped = P.inputs.splice(0, P.inputs.length - 3);
         const once = dropped.reduce((b, x) => b | ((x.b || 0) & (32 | 64 | 128)), 0);   // … but never lose a dodge / mount / respawn press
         if (once) P.inputs[0] = { ...P.inputs[0], b: (P.inputs[0].b || 0) | once };
+        // … nor an ability press (report #192: "it often gets stuck and I have to stop attacking to use an ability")
+        const press = dropped.filter(x => Number.isInteger(x.c) && x.c >= 0).pop();
+        if (press && !(P.inputs[0].c >= 0)) P.inputs[0] = { ...P.inputs[0], c: press.c, ...(press.at ? { at: press.at } : {}), h: press.h };
       }
       P.inputs.push(msg);
       return;
@@ -308,7 +316,12 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function broadcast(obj, exceptKey = null) { const s = JSON.stringify(obj); for (const [k, P] of players) if (k !== exceptKey) P.send(s); }
   const ctxOf = P => ({ playerId: P.char.id, level: P.char.level, flags: flagsFor(ws, P.char.id), char: P.char });
   const near = (u, at, r) => u && Math.hypot(u.x - at[0], u.z - at[1]) <= r;
-  function changed(P, { refresh = true } = {}) { if (refresh) refreshPlayer(world, P.unitId); P.meDirty = true; }
+  function changed(P, { refresh = true } = {}) {
+    // report #191: a piece you may no longer wear (its training came from what you just took off, a respec) goes to the bag
+    if (refresh) for (const d of dropUnwearable(rules, P.char)) say(P, `${d.why} It is back in your bag.`, 'warn');
+    if (refresh) refreshPlayer(world, P.unitId);
+    P.meDirty = true;
+  }
   function itemIn(P, id) { return (P.char.bag || []).find(it => it.id === id) || null; }
 
   /** A chest's colour for one player: the best rarity it will show them ('' = gold only), or null while it refills. Cached by fill. */
@@ -678,7 +691,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       if (e.t === 'quest-count') broadcast({ t: 'say', text: `${q.title}: ${e.progress}`, kind: 'quest' });
       else if (e.t === 'quest-step') broadcast({ t: 'say', text: `${q.title}: ${q.steps[ws.quests[e.quest]?.step]?.text || 'ready to hand in'}`, kind: 'quest' });
       else if (e.t === 'quest-start') broadcast({ t: 'say', text: `New quest: ${q.title}`, kind: 'quest' });
-      else if (e.t === 'quest-ready') broadcast({ t: 'say', text: `${q.title}: return to ${npcCall(book.npcs[q.turnIn])}.`, kind: 'quest' });
+      else if (e.t === 'quest-ready') broadcast({ t: 'say', text: `${q.title}: return to ${handInWords(book, q)}.`, kind: 'quest' });
       else if (e.t === 'quest-done') { broadcast({ t: 'say', text: `Quest complete: ${q.title}`, kind: 'quest' }); note(ws, `${q.title} was completed.`); }
       else if (e.t === 'flag') { /* class unlocks etc.: the world-state message carries them */ }
     }
@@ -738,7 +751,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const b = before.get(u.id);
         if (b && !locks.lockedAt(open, b.x, b.z)) { u.x = b.x; u.z = b.z; if (u.dash) u.dash = null; }
         else { u.x = spawnAt.x; u.z = spawnAt.z; u.mounted = false; u.safeUntil = world.t + 4; P.teleport = true; }
-        if (world.t - (turnedBack.get(P.key) ?? -99) > 5) { turnedBack.set(P.key, world.t); say(P, ch.closed || 'That way is closed for now.', 'info'); }
+        if (world.t - (turnedBack.get(P.key) ?? -99) > 5) { turnedBack.set(P.key, world.t); say(P, `${ch.closed || 'That way is closed for now.'} ${storyStep(book, ws, ctxOf(P))}`.trim(), 'info'); }   // #211: always the next step, never a dead end
       }
     }
     handleEvents(events);
@@ -831,6 +844,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (u.returning) f |= UF.returning;
     if (world.t < (u.safeUntil || 0)) f |= UF.safe;
     if (u.sta?.winded) f |= UF.winded;
+    if (u.kind === 'player' && world.t - (u.lastFight ?? -999) < (rules.data.combat.combatState?.seconds ?? 6)) f |= UF.fight;   // #214: in combat, weapons drawn
     return f;
   }
   function sendAll(events) {

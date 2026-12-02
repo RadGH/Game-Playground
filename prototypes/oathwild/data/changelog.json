@@ -1,6 +1,38 @@
 {
  "entries": [
   {
+   "id": "2026-12-01-big-round",
+   "date": "2026-12-01",
+   "title": "Harder-hitting abilities, gear quests, smoother fights",
+   "items": [
+    "Abilities now hit much harder than a plain weapon swing: Cleave, Whirlwind and the rest are clearly worth pressing, Fireball does twice its old damage, and better weapons hit harder all round.",
+    "Pressing an ability while you're attacking fires it straight away. A spell that's at least three-quarters cast keeps going if you start moving.",
+    "Weapons deal damage when the blade actually lands, the killing blow shows its number, and Whirlwind's spin stays with you.",
+    "Holy damage hurts the undead 50% more. Every monster has its own weaknesses and resistances, shown on its target frame, and nothing is ever fully immune. Water elementals resist ice and burn easily.",
+    "Paladin spells call down glowing hammers and swords, and warriors slam with a ghostly axe.",
+    "Out of combat your weapons rest at your hip or on your back and come out when a fight starts. Press Z to draw or stow them on desktop.",
+    "Paladins find more sceptres, including holy Hallowed ones, and every weaponsmith keeps one in stock. Gear you don't have the training for goes back to your bag.",
+    "Rejoining a world no longer leaves your hero standing off to one side.",
+    "Quest givers' ! and ? marks now sit over their heads in the world, bolder and brighter, and walls and trees hide them.",
+    "The main story stands out with a crimson seal over the giver, in your tracker, quest log and on the map.",
+    "A closed road now tells you exactly what to do next, and new guards and scouts at the edge of each area can give you the next story quest and take it back.",
+    "Early side quests now give a full set of armour: pick plate, mail, leather or cloth for each piece. There's an early weapon choice too, and a new end-of-Act-3 quest with a pick of rare weapons.",
+    "Your action bar keeps its layout: your skills never move.",
+    "A defeated enemy's health frame clears right away.",
+    "Selling only asks before you part with something rare or better than what you wear, and you can turn the question off until you leave the shop.",
+    "The world map zooms and pans.",
+    "The Grand Arena is no longer hidden behind mist.",
+    "Camera tuning moved to Settings, under a new Developer mode.",
+    "Fights no longer freeze for a few seconds when you start casting or when monsters come into view.",
+    "Sheep, cows, bulls, deer, wild horses and raccoons are hand-painted now, and hens, rats and bats got a new, smoother look.",
+    "Town lamps glow and light the street around them when a storm darkens the sky.",
+    "Fallen leaves lie on the ground, even on hillsides, and rain no longer makes distant mountains shine like plastic.",
+    "Signposts are properly nailed together, the woodpile shelter has a real wooden roof, and cherry trees in bloom are all pink.",
+    "A house that showed up covered in leaves on some phones is back to stone.",
+    "The Locksmith is now the Shadow Tutor, and druid forms no longer explain that a bear is a real bear."
+   ]
+  },
+  {
    "id": "2026-12-01-arena-chests",
    "date": "2026-12-01",
    "title": "Arena ladder fixed, chests open freely",

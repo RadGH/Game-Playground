@@ -84,6 +84,7 @@ export function finishCaster(rules, item, { fresh = true, starter = false } = {}
     // (its own client's reach rules), which would make Oathwild's sheet halve its melee and grow a bow row
     item.ranged = false;
   }
+  if (kind === 'sceptre') hallowSceptre(cfg, item);
   if (starter && cfg.starter?.[kind] && !item.castStyle) item.castStyle = cfg.starter[kind];
   if (kind === 'wand' || kind === 'tome') {
     wandStyle(forms, item, { fresh });
@@ -105,6 +106,24 @@ export function finishCaster(rules, item, { fresh = true, starter = false } = {}
     const r = riderOf(forms, item);
     if (r) item.focusRider = r.key;
   }
+  return item;
+}
+
+/**
+ * Report #187 (owner 2026-11-29: 'Paladins should have scepter options too - this is a classic in diablo'): a share of
+ * sceptres (casters.json sceptre.holyShare, decided once from the item id) are HALLOWED — holy, the paladin's and the
+ * cleric's own element (Farhold's attunement has no holy, so it is written here over the one it rolled). A named or
+ * branded sceptre keeps its own element; an item decided before keeps what it has.
+ */
+export function hallowSceptre(cfg, item) {
+  if (item.hallowed != null) return item;
+  const share = cfg.sceptre?.holyShare || 0;
+  item.hallowed = !item.brand && !item.attune && hash01(`${item.id || item.baseKey}:hallow`) < share;
+  if (!item.hallowed) return item;
+  const was = item.castName;
+  item.castElement = 'holy'; item.castStatus = null; item.castName = 'Hallowed';
+  if (was && item.name?.startsWith(was + ' ')) item.name = 'Hallowed ' + item.name.slice(was.length + 1);
+  for (const a of item.affixes || []) if (a.stat === 'castElement') { a.element = 'holy'; a.name = 'Hallowed'; a.id = 'cast_holy'; }
   return item;
 }
 

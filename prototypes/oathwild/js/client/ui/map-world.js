@@ -143,14 +143,61 @@ function chapterRows(app, C, valeMap) {
   return rows;
 }
 
+/**
+ * Zoom and pan on the World map (owner #223, 2026-12-01: "Allow to zoom in on the world map"): the mouse wheel zooms at
+ * the pointer, two fingers pinch, a drag pans, the +, − and whole-map buttons, and the controller's triggers zoom and
+ * right stick pans (win-map.js padLoop reads win.data.pan). From the whole map up to 6 × closer; the map never leaves
+ * the view.
+ */
+function panZoom(vp, stage, c, win, body) {
+  if (!vp) return;
+  const view = { z: 1, x: 0, y: 0, min: 1 };
+  const box = () => vp.getBoundingClientRect();
+  const clamp = () => {
+    const r = box(), w = c.width * view.z, h = c.height * view.z;
+    view.x = w <= r.width ? (r.width - w) / 2 : Math.min(0, Math.max(r.width - w, view.x));
+    view.y = h <= r.height ? (r.height - h) / 2 : Math.min(0, Math.max(r.height - h, view.y));
+  };
+  const apply = () => { clamp(); stage.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`; vp.classList.toggle('is-zoomed', view.z > view.min * 1.02); };
+  const fit = () => { const r = box(); view.min = Math.min(r.width / c.width, r.height / c.height) || 1; view.z = view.min; apply(); };
+  const zoomAt = (k, cx, cy) => {
+    const r = box(), ox = cx ?? r.width / 2, oy = cy ?? r.height / 2;
+    const nz = Math.max(view.min, Math.min(view.min * 6, view.z * k));
+    view.x = ox - (ox - view.x) * (nz / view.z); view.y = oy - (oy - view.y) * (nz / view.z); view.z = nz;
+    apply();
+  };
+  stage.classList.add('ow-wm-stage'); stage.style.width = `${c.width}px`; stage.style.height = `${c.height}px`;
+  c.style.width = `${c.width}px`; c.style.height = `${c.height}px`;
+  requestAnimationFrame(fit);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const was = view.z <= view.min * 1.02; const r = box(); view.min = Math.min(r.width / c.width, r.height / c.height) || 1; if (was) view.z = view.min; apply(); }) : null;
+  ro?.observe(vp);
+  body.querySelectorAll('[data-wmzoom]').forEach(b => { b.onclick = () => { const d = +b.dataset.wmzoom; if (d) zoomAt(d > 0 ? 1.5 : 1 / 1.5); else fit(); }; });
+  vp.addEventListener('wheel', e => { e.preventDefault(); const r = box(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  const ptrs = new Map(); let pinch = null, moved = 0;
+  vp.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; } });
+  vp.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); const r = box(); zoomAt(d / (pinch.d || d), (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return; }
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 4) { try { vp.setPointerCapture?.(e.pointerId); } catch { /* lifted */ } view.x += dx; view.y += dy; apply(); }
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+  // the controller (win-map.js padLoop): right stick pans, triggers zoom
+  win.data.pan = { view, apply: () => { view.z = Math.max(view.min, Math.min(view.min * 6, view.z)); apply(); } };
+}
+
 export async function worldTab(app, body, win) {
+  win.data.pan = null;
   body.innerHTML = '<p class="ow-wm-wait">Unrolling the map…</p>';
   const [C, vale] = await Promise.all([loadChapters(app), terrainOf(app, 'vale')]);
   if (!body.isConnected || win.tab !== 'world') return;
   const rows = chapterRows(app, C, vale.map), next = nextStepWords(app);
   const ICON = { done: glyph('check', 16), now: '<i class="ow-wm-dia"></i>', open: glyph('door', 16), closed: glyph('lock', 16) };
   body.innerHTML = `<div class="ow-map-wrap ow-wm">
-    <div class="ow-wm-view"><div class="ow-wm-paint" data-wm><p class="ow-wm-wait">Inking the map…</p></div></div>
+    <div class="ow-wm-view" data-wmview><div class="ow-wm-paint" data-wm><p class="ow-wm-wait">Inking the map…</p></div>
+      <div class="ow-map-zoom"><button type="button" class="ow-btn ow-small" data-wmzoom="1" aria-label="Zoom in">${glyph('plus', 18)}</button><button type="button" class="ow-btn ow-small" data-wmzoom="-1" aria-label="Zoom out">${glyph('minus', 18)}</button><button type="button" class="ow-btn ow-small" data-wmzoom="0" aria-label="Whole map">${glyph('globe', 18)}</button></div></div>
     <aside class="ow-map-side ow-wm-side">
       ${next ? `<div class="ow-wm-next"><span>Your way forward</span><p>${esc(next)}</p></div>` : ''}
       <ol class="ow-wm-list">${rows.map(r => `<li class="ow-wm-ch ow-wm-${r.state}">
@@ -165,5 +212,6 @@ export async function worldTab(app, body, win) {
     host.textContent = '';
     c.classList.add('ow-wm-canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Map of the Vale, Ashfield and the Catacombs with the chapters of the story');
     host.appendChild(c);
+    panZoom(body.querySelector('[data-wmview]'), host, c, win, body);
   }).catch(e => { if (host.isConnected) host.innerHTML = `<p class="ow-empty">The map could not be drawn (${esc(e.message)}).</p>`; });
 }

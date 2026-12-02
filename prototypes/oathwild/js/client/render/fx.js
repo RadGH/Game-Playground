@@ -49,11 +49,24 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
     return geo;
   }
+  // Materials are POOLED, never disposed (lag reports #197/#206/#207, 2026-12-01: a wand flash or a ground ring made a
+  // material and disposed it a moment later; the last user of a shader program going away frees the program, so EVERY
+  // cast compiled the shader again — 1.3-4.8 s on a Windows graphics driver). Kinds: flat (no picture), ring (the
+  // ring picture), side2 (both faces, no picture). warmFx() below compiles each kind once at load.
+  const matPool = { flat: [], ring: [], side2: [] };
+  const MAT_OPTS = {
+    flat: () => ({ map: null, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+    ring: () => ({ map: ringTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+    side2: () => ({ map: null, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
+  };
+  const takeMat = kind => matPool[kind].pop() || Object.assign(new THREE.MeshBasicMaterial(MAT_OPTS[kind]()), { userData: { pool: kind } });
+  const giveMat = m => { m.opacity = 1; m.color.set('#ffffff'); matPool[m.userData.pool]?.push(m); };
   const KIND = { valid: '#8fdcff', friendly: '#9af0a0', hostile: '#ffb070', invalid: '#ff7a7a', neutral: '#ffe6a0', danger: '#ff5a2a' };
   function simpleIndicator(shape, opts) {
     if (shape === 'ring') shape = 'circle';                  // (the simple layer draws a ring's outer circle)
     const geo = drapedGrid();
-    const mat = new THREE.MeshBasicMaterial({ map: shape === 'circle' ? ringTex : null, color: KIND.valid, transparent: true, opacity: shape === 'circle' ? 0.9 : 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    const mat = takeMat(shape === 'circle' ? 'ring' : 'flat');
+    mat.color.set(KIND.valid); mat.opacity = shape === 'circle' ? 0.9 : 0.32;
     const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 6;
     scene.add(mesh);
     const st = { at: { x: 0, z: 0 }, dir: { x: 0, z: 1 }, radius: 3, length: 8, width: 1.6, angle: Math.PI / 2, kind: 'valid' };
@@ -79,7 +92,7 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
         geo.attributes.position.needsUpdate = true; geo.attributes.uv.needsUpdate = true; geo.computeBoundingSphere();
         return h;
       },
-      stop() { scene.remove(mesh); geo.dispose(); mat.dispose(); },
+      stop() { if (!mesh.parent) return; scene.remove(mesh); geo.dispose(); giveMat(mat); },
       flash(seconds = 0.3) { mat.opacity = 1; mat.color.set('#fff2dc'); setTimeout(() => h.stop(), seconds * 1000); return h; },
       mat,
     };
@@ -99,11 +112,13 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
   const rings = [];
   function groundRing(at, colour, radius, seconds) {
     const geo = new THREE.RingGeometry(radius * 0.92, radius, 40); geo.rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+    const ringMat = takeMat('side2'); ringMat.color.set(colour); ringMat.opacity = 0.55;
+    const m = new THREE.Mesh(geo, ringMat);
     m.position.set(at[0], heightAt(at[0], at[2]) + 0.12, at[2]); m.renderOrder = 5; scene.add(m);
-    const fill = new THREE.Mesh(new THREE.CircleGeometry(radius, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ringTex, color: colour, transparent: true, opacity: 0.28, depthWrite: false }));
+    const fillMat = takeMat('ring'); fillMat.color.set(colour); fillMat.opacity = 0.28;
+    const fill = new THREE.Mesh(new THREE.CircleGeometry(radius, 40).rotateX(-Math.PI / 2), fillMat);
     fill.position.copy(m.position); fill.position.y -= 0.02; scene.add(fill);
-    const r = { m, fill, left: seconds, stop() { scene.remove(m); scene.remove(fill); m.geometry.dispose(); m.material.dispose(); fill.geometry.dispose(); fill.material.dispose(); } };
+    const r = { m, fill, left: seconds, stop() { scene.remove(m); scene.remove(fill); m.geometry.dispose(); giveMat(m.material); fill.geometry.dispose(); giveMat(fill.material); } };
     rings.push(r);
     return r;
   }
@@ -179,6 +194,23 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
     const o0 = h.mat.opacity;
     flashes.push({ h, left: seconds, max: seconds, o0 });
   }
+  // compile every pooled kind (and the Spell Kit again) once the world and its lights are in the scene: the first
+  // frame of play, not mid-fight (a program is keyed by the scene's light count, so warming before the world's lights
+  // exist would not count)
+  let warmed = false;
+  function warmFx() {
+    warmed = true;
+    const r = view.renderer; if (!r?.compile) return;
+    // both shapes of mesh each kind is drawn on: the draped grid (no normals) and a ring / disc (with normals) —
+    // a program also depends on which attributes the geometry has
+    const g = new THREE.Group(), tri = new THREE.PlaneGeometry(0.01, 0.01), grid = drapedGrid(), used = [];
+    for (const k of Object.keys(matPool)) for (const geo of [tri, grid]) { const m = takeMat(k); used.push(m); g.add(new THREE.Mesh(geo, m)); }
+    try { r.compile(g, view.camera, scene); } catch { /* a warm-up only */ }
+    for (const m of used) giveMat(m);
+    tri.dispose(); grid.dispose();
+    // the Spell Kit's own pooled pieces only (kit.warm() would compile the whole scene in one frame)
+    try { if (kit?.root) r.compile(kit.root, view.camera, scene); } catch { /* a warm-up only */ }
+  }
   const api = {
     flash,
     kit, looks: null, ELEMENT_COLOUR, burst, groundRing,
@@ -207,6 +239,7 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
     swing(at, colour = '#fff4dc') { burst(at, colour, 0.9, 0.18); },
     bolts: syncBolts,
     update(dt) {
+      if (!warmed) warmFx();
       kit?.update(dt);
       if (kit && ends.length) settleEnds();
       for (const p of sprites) {

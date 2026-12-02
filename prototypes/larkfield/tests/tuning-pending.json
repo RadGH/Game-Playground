@@ -1,0 +1,669 @@
+{
+ "_doc": "Tuning keys whose reader lands in a later round (PLAN §8; rule 32). Each names the module that will read it and the round. When a module starts reading a key, delete its line here (tests/tuning.test.mjs fails while a listed key is already read, and while an unlisted key has no reader). Must be empty by round 6.",
+ "keys": {
+  "cal.dayStartHour": {
+   "reader": "js/sim/clock.js",
+   "round": 1
+  },
+  "cal.passOutHour": {
+   "reader": "js/sim/clock.js",
+   "round": 1
+  },
+  "day.passOutWakeHour": {
+   "reader": "js/sim/clock.js",
+   "round": 1
+  },
+  "day.passOutEnergyPct": {
+   "reader": "js/sim/clock.js",
+   "round": 1
+  },
+  "save.resumeEverySec": {
+   "reader": "js/client/save-local.js",
+   "round": 1
+  },
+  "energy.lateBedPenaltyPerHalfHour": {
+   "reader": "js/sim/energy.js",
+   "round": 1
+  },
+  "energy.tiredActionTime": {
+   "reader": "js/sim/energy.js",
+   "round": 1
+  },
+  "energy.tiredWalk": {
+   "reader": "js/sim/energy.js",
+   "round": 1
+  },
+  "energy.hoe": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "energy.water": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "energy.axe": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "energy.maul": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "energy.cast": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "energy.scythe": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "energy.benchPer10Min": {
+   "reader": "js/sim/energy.js",
+   "round": 1
+  },
+  "energy.warmStartBonus": {
+   "reader": "js/sim/energy.js",
+   "round": 1
+  },
+  "energy.napEnergy": {
+   "reader": "js/sim/energy.js",
+   "round": 1
+  },
+  "move.jog": {
+   "reader": "js/world/walk.js",
+   "round": 1
+  },
+  "move.walk": {
+   "reader": "js/world/walk.js",
+   "round": 1
+  },
+  "move.tiredFactor": {
+   "reader": "js/world/walk.js",
+   "round": 1
+  },
+  "crops.graceDays": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "crops.giantChance": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "crops.doubleChance": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "crops.heirloomChance": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "crops.volunteerChance": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "crops.untendedRevertDays": {
+   "reader": "js/sim/farm.js",
+   "round": 1
+  },
+  "crops.droughtRevertDays": {
+   "reader": "js/sim/farm.js",
+   "round": 1
+  },
+  "quality.waterWeight": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "quality.soilWeight": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "quality.levelWeight": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "quality.random": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "quality.good": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "quality.fine": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "quality.prize": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "quality.mul.good": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "quality.mul.fine": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "quality.mul.prize": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "soil.start": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "soil.startNew": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "soil.fallowPerDay": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "soil.rotationBonus": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "soil.sameFamilyPenalty": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "soil.clover": {
+   "reader": "js/sim/crops.js",
+   "round": 1
+  },
+  "weather.biome": {
+   "reader": "js/sim/weather-day.js",
+   "round": 1
+  },
+  "weather.waterMm": {
+   "reader": "js/sim/weather-day.js",
+   "round": 1
+  },
+  "weather.lightningChance": {
+   "reader": "js/sim/weather-day.js",
+   "round": 1
+  },
+  "weather.lightningTwoChance": {
+   "reader": "js/sim/weather-day.js",
+   "round": 1
+  },
+  "weather.lightningFruitTrees": {
+   "reader": "js/sim/weather-day.js",
+   "round": 1
+  },
+  "weather.rodRadius": {
+   "reader": "js/sim/weather-day.js",
+   "round": 1
+  },
+  "weather.bonusRadio": {
+   "reader": "js/sim/weather-day.js",
+   "round": 1
+  },
+  "weather.bonusLookout": {
+   "reader": "js/sim/weather-day.js",
+   "round": 1
+  },
+  "tools.sturdyPrice": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "tools.masterPrice": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "tools.canSize.basic": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "tools.canSize.sturdy": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "tools.canSize.master": {
+   "reader": "js/sim/tools.js",
+   "round": 1
+  },
+  "tools.axeSwings.basic": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "tools.axeSwings.sturdy": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "tools.axeSwings.master": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "tools.maulSwings.basic": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "tools.maulSwings.sturdy": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "tools.maulSwings.master": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "bag.stack": {
+   "reader": "js/sim/items.js",
+   "round": 1
+  },
+  "vehicles.crateSize": {
+   "reader": "js/sim/crates.js",
+   "round": 3
+  },
+  "vehicles.speed.bicycle": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.speed.hatchback": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.speed.pickup": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.speed.jeep": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.speed.horse": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.speed.boxtruck": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.speed.tractor": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.steerRate": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.reverseAngle": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.reverseSpeed": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.laneAssist": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.bubbleMargin": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "vehicles.stopGap": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "tractor.rowSeconds": {
+   "reader": "js/sim/vehicle.js",
+   "round": 3
+  },
+  "trailer.jackknifeMax": {
+   "reader": "js/sim/trailer.js",
+   "round": 3
+  },
+  "forest.respawnDays": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "forest.seasonDays": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "forest.piecesPerLog": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "forest.autumnMul": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "forest.winterMul": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "heat.seasonedPerNight": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "heat.greenPerNight": {
+   "reader": "js/sim/forest.js",
+   "round": 2
+  },
+  "animals.birthChance": {
+   "reader": "js/sim/animals.js",
+   "round": 2
+  },
+  "animals.pet": {
+   "reader": "js/sim/animals.js",
+   "round": 2
+  },
+  "animals.brush": {
+   "reader": "js/sim/animals.js",
+   "round": 2
+  },
+  "animals.outside": {
+   "reader": "js/sim/animals.js",
+   "round": 2
+  },
+  "animals.unfed": {
+   "reader": "js/sim/animals.js",
+   "round": 2
+  },
+  "animals.noWater": {
+   "reader": "js/sim/animals.js",
+   "round": 2
+  },
+  "animals.drift": {
+   "reader": "js/sim/animals.js",
+   "round": 2
+  },
+  "animals.hayPrice": {
+   "reader": "js/sim/animals.js",
+   "round": 2
+  },
+  "pets.dogsPerPlayer": {
+   "reader": "js/sim/pets.js",
+   "round": 4
+  },
+  "pets.catsPerPlayer": {
+   "reader": "js/sim/pets.js",
+   "round": 4
+  },
+  "pets.maxPerFarm": {
+   "reader": "js/sim/pets.js",
+   "round": 4
+  },
+  "pets.leadDistance": {
+   "reader": "js/sim/pets.js",
+   "round": 4
+  },
+  "fish.waitMin": {
+   "reader": "js/sim/fishing.js",
+   "round": 2
+  },
+  "fish.waitMax": {
+   "reader": "js/sim/fishing.js",
+   "round": 2
+  },
+  "fish.hookWindow": {
+   "reader": "js/sim/fishing.js",
+   "round": 2
+  },
+  "fish.redSlipSeconds": {
+   "reader": "js/sim/fishing.js",
+   "round": 2
+  },
+  "fish.junkChance": {
+   "reader": "js/sim/fishing.js",
+   "round": 2
+  },
+  "fish.range.basic": {
+   "reader": "js/sim/fishing.js",
+   "round": 2
+  },
+  "fish.range.sturdy": {
+   "reader": "js/sim/fishing.js",
+   "round": 2
+  },
+  "fish.range.master": {
+   "reader": "js/sim/fishing.js",
+   "round": 2
+  },
+  "forage.perArea.meadow": {
+   "reader": "js/sim/forage.js",
+   "round": 2
+  },
+  "forage.perArea.wood": {
+   "reader": "js/sim/forage.js",
+   "round": 2
+  },
+  "forage.perArea.river": {
+   "reader": "js/sim/forage.js",
+   "round": 2
+  },
+  "forage.perArea.isle": {
+   "reader": "js/sim/forage.js",
+   "round": 2
+  },
+  "forage.perArea.upper": {
+   "reader": "js/sim/forage.js",
+   "round": 2
+  },
+  "forage.glintRange": {
+   "reader": "js/sim/forage.js",
+   "round": 2
+  },
+  "cook.minutes": {
+   "reader": "js/sim/cooking.js",
+   "round": 2
+  },
+  "econ.indexPull": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.indexNoise": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.indexMin": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.indexMax": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.glutPer10": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.glutFloor": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.stallMul": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.stallPerHour": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.hallMul": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.contractMul": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.depotMul": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.orderMulMin": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "econ.orderMulMax": {
+   "reader": "js/sim/economy.js",
+   "round": 1
+  },
+  "skills.curve": {
+   "reader": "js/sim/skills.js",
+   "round": 2
+  },
+  "skills.perkChangeCost": {
+   "reader": "js/sim/skills.js",
+   "round": 2
+  },
+  "farm.pointsPerCoins": {
+   "reader": "js/sim/farm-level.js",
+   "round": 2
+  },
+  "farm.levelPoints": {
+   "reader": "js/sim/farm-level.js",
+   "round": 2
+  },
+  "farm.levelEarliestDay": {
+   "reader": "js/sim/farm-level.js",
+   "round": 2
+  },
+  "intro.perDay": {
+   "reader": "js/sim/intro.js",
+   "round": 1
+  },
+  "projects.buildDays": {
+   "reader": "js/sim/projects.js",
+   "round": 4
+  },
+  "projects.maxOpen": {
+   "reader": "js/sim/projects.js",
+   "round": 4
+  },
+  "friend.levelPoints": {
+   "reader": "js/sim/people.js",
+   "round": 1
+  },
+  "friend.firstTalk": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "friend.giftLoved": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "friend.giftLiked": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "friend.giftNeutral": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "friend.giftDisliked": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "friend.birthdayMul": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "friend.giftsPerWeek": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "friend.decayAfterDays": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "friend.decayPerDay": {
+   "reader": "js/sim/gifts.js",
+   "round": 1
+  },
+  "people.maxBodiesNear": {
+   "reader": "js/client/render/people.js",
+   "round": 1
+  },
+  "people.farCopyDistance": {
+   "reader": "js/client/render/people.js",
+   "round": 1
+  },
+  "cam.pitch": {
+   "reader": "js/client/render/camera.js",
+   "round": 1
+  },
+  "cam.zoomNear": {
+   "reader": "js/client/render/camera.js",
+   "round": 1
+  },
+  "cam.zoomNormal": {
+   "reader": "js/client/render/camera.js",
+   "round": 1
+  },
+  "cam.zoomFar": {
+   "reader": "js/client/render/camera.js",
+   "round": 1
+  },
+  "cam.zoomDrive": {
+   "reader": "js/client/render/camera.js",
+   "round": 1
+  },
+  "cam.lookAhead": {
+   "reader": "js/client/render/camera.js",
+   "round": 1
+  },
+  "cam.lookAheadDrive": {
+   "reader": "js/client/render/camera.js",
+   "round": 1
+  },
+  "cam.ease": {
+   "reader": "js/client/render/camera.js",
+   "round": 1
+  },
+  "pixel.cellsShort": {
+   "reader": "js/client/render/pixel.js",
+   "round": 1
+  },
+  "pixel.portraitCellFactor": {
+   "reader": "js/client/render/portrait.js",
+   "round": 1
+  },
+  "pixel.dither": {
+   "reader": "js/client/render/pixel.js",
+   "round": 1
+  },
+  "talk.charsPerSecond": {
+   "reader": "js/client/ui/talk.js",
+   "round": 1
+  },
+  "notify.toastSeconds": {
+   "reader": "js/client/ui/notify.js",
+   "round": 1
+  },
+  "notify.queueMax": {
+   "reader": "js/client/ui/notify.js",
+   "round": 1
+  },
+  "notify.dedupeSeconds": {
+   "reader": "js/client/ui/notify.js",
+   "round": 1
+  },
+  "notify.staleSeconds": {
+   "reader": "js/client/ui/notify.js",
+   "round": 1
+  },
+  "coop.pauseWhenAllInMenus": {
+   "reader": "js/sim/world.js",
+   "round": 4
+  },
+  "coop.seatKeepMinutes": {
+   "reader": "server/hub.js",
+   "round": 4
+  },
+  "coop.emptyCloseMinutes": {
+   "reader": "server/hub.js",
+   "round": 4
+  },
+  "coop.guestSpendLimit": {
+   "reader": "server/hub.js",
+   "round": 4
+  }
+ }
+}

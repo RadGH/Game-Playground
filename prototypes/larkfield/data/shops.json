@@ -94,6 +94,21 @@
       },
       {
         "item": "gift_wrap"
+      },
+      {
+        "item": "lemon"
+      },
+      {
+        "item": "cheese",
+        "unlock": {
+          "project": "creamery"
+        }
+      },
+      {
+        "item": "cream",
+        "unlock": {
+          "project": "creamery"
+        }
       }
     ],
     "buys": {

@@ -1,5 +1,63 @@
 {
-  "_doc": "Recipes (PLAN §2.11). needs = ingredients, each { item } or { tag }; slots = the fewest slots that cook it (stove 3, Cottage kitchen 5, campfire 2); energy restored; buff = one effect id for the rest of the day (null = none); source = how it is learned ({ start }, { tv: week }, { letter: person }, { heart: [person, level] }, { library }, { festival }). Round 1: the four start recipes (fried egg, radish salad, spinach omelette, pancakes — the kitchen intro on spring 5) and the dishes people love; cooking itself lands in round 2 (B11).",
+  "_doc": "Recipes (PLAN §2.11). needs = ingredients, each { item } · { tag } · { any: [items] } · { tags: [any of] }, with n (default 1); slots = how many ingredients (the farmhouse stove cooks up to 3, the Cottage kitchen 5, a campfire 2 — campfire: true dishes need one); energy restored (Hearty +20 %, +2 % a Cooking level); buff = one effect for the rest of the day (_buffs; a new dish replaces it); sell = the dish's Fair price; source = how it is learned ({ start } · { tv: week of the year, the Wednesday cooking show } · { letter: person } · { heart: [person, level] } · { library: book } · { festival } · { project } · { contract }). Dish quality = the ingredients' average (+1 tier from Cooking 8). Cooking XP 15 the first time, 3 after; tuning cook.minutes at the stove.",
+  "_buffs": {
+    "warm": {
+      "name": "Warm",
+      "text": "+10% speed in snow",
+      "walkSnow": 0.1
+    },
+    "warm_chilli": {
+      "name": "Warm",
+      "text": "No tired slow-down for 2 hours",
+      "untiredMinutes": 120
+    },
+    "warm_hearty": {
+      "name": "Warm and hard-working",
+      "text": "+10% speed in snow, +20 max energy",
+      "walkSnow": 0.1,
+      "maxEnergy": 20
+    },
+    "steady": {
+      "name": "Steady",
+      "text": "Tool energy −10%",
+      "toolEnergy": -0.1
+    },
+    "hard_worker": {
+      "name": "Hard worker",
+      "text": "+20 max energy",
+      "maxEnergy": 20
+    },
+    "keen_nose": {
+      "name": "Keen nose",
+      "text": "+1 forage spot an area today",
+      "extraSpot": 1
+    },
+    "steady_hands": {
+      "name": "Steady hands",
+      "text": "Fishing tension bar +10%",
+      "barWidth": 0.1
+    },
+    "angler": {
+      "name": "Angler",
+      "text": "Rare fish ×1.2",
+      "rareMul": 1.2
+    },
+    "light_step": {
+      "name": "Light step",
+      "text": "+10% walk speed",
+      "walk": 0.1
+    },
+    "sweet": {
+      "name": "Sweet",
+      "text": "Animals +5 contentment when petted",
+      "petBonus": 5
+    },
+    "lucky": {
+      "name": "Lucky",
+      "text": "+5 quality on harvests today",
+      "quality": 5
+    }
+  },
   "fried_egg": {
     "name": "Fried egg",
     "needs": [
@@ -18,26 +76,59 @@
     },
     "slots": 2
   },
-  "pancakes": {
-    "name": "Pancakes",
+  "garden_salad": {
+    "name": "Garden salad",
     "needs": [
       {
-        "item": "flour"
+        "any": [
+          "lettuce",
+          "spinach"
+        ]
       },
       {
-        "tag": "egg"
-      },
-      {
-        "tag": "milk"
+        "tag": "vegetable"
       }
     ],
-    "energy": 70,
+    "energy": 40,
     "buff": null,
-    "sell": 240,
+    "sell": 120,
     "source": {
       "start": true
     },
-    "slots": 3
+    "slots": 2
+  },
+  "baked_potato": {
+    "name": "Baked potato",
+    "needs": [
+      {
+        "item": "potato"
+      },
+      {
+        "item": "butter"
+      }
+    ],
+    "energy": 35,
+    "buff": null,
+    "sell": 110,
+    "source": {
+      "start": true
+    },
+    "slots": 2
+  },
+  "grilled_fish": {
+    "name": "Grilled fish",
+    "needs": [
+      {
+        "tag": "fish"
+      }
+    ],
+    "energy": 40,
+    "buff": null,
+    "sell": 110,
+    "source": {
+      "start": true
+    },
+    "slots": 1
   },
   "radish_salad": {
     "name": "Radish salad",
@@ -81,53 +172,102 @@
     },
     "slots": 3
   },
-  "leek_potato_soup": {
-    "name": "Leek and potato soup",
+  "pancakes": {
+    "name": "Pancakes",
     "needs": [
-      {
-        "item": "leek"
-      },
-      {
-        "item": "potato"
-      },
-      {
-        "item": "butter"
-      }
-    ],
-    "energy": 80,
-    "buff": "warm",
-    "sell": 260,
-    "source": {
-      "heart": [
-        "ezra",
-        4
-      ]
-    },
-    "slots": 3
-  },
-  "rhubarb_crumble": {
-    "name": "Rhubarb crumble",
-    "needs": [
-      {
-        "item": "rhubarb"
-      },
       {
         "item": "flour"
       },
       {
-        "item": "sugar"
+        "tag": "egg"
       },
       {
-        "item": "butter"
+        "tag": "milk"
       }
     ],
-    "energy": 90,
+    "energy": 70,
     "buff": null,
-    "sell": 420,
+    "sell": 240,
     "source": {
-      "letter": "agnes"
+      "start": true
     },
-    "slots": 4
+    "slots": 3
+  },
+  "veg_soup": {
+    "name": "Vegetable soup",
+    "needs": [
+      {
+        "tag": "vegetable",
+        "n": 2
+      }
+    ],
+    "energy": 50,
+    "buff": "warm",
+    "sell": 150,
+    "source": {
+      "tv": 1
+    },
+    "slots": 2
+  },
+  "omelette": {
+    "name": "Omelette",
+    "needs": [
+      {
+        "tag": "egg"
+      },
+      {
+        "tag": "milk"
+      },
+      {
+        "tag": "vegetable"
+      }
+    ],
+    "energy": 60,
+    "buff": null,
+    "sell": 200,
+    "source": {
+      "tv": 2
+    },
+    "slots": 3
+  },
+  "porridge": {
+    "name": "Porridge",
+    "needs": [
+      {
+        "item": "oats"
+      },
+      {
+        "tag": "milk"
+      }
+    ],
+    "energy": 45,
+    "buff": "steady",
+    "sell": 120,
+    "source": {
+      "tv": 3
+    },
+    "slots": 2
+  },
+  "jam_toast": {
+    "name": "Jam toast",
+    "needs": [
+      {
+        "item": "flour"
+      },
+      {
+        "tags": [
+          "jam",
+          "berry"
+        ]
+      }
+    ],
+    "energy": 40,
+    "buff": null,
+    "sell": 140,
+    "source": {
+      "tv": 4
+    },
+    "slots": 2
   },
   "carrot_cake": {
     "name": "Carrot cake",
@@ -149,7 +289,509 @@
     "buff": null,
     "sell": 300,
     "source": {
-      "tv": 2
+      "tv": 5
+    },
+    "slots": 4
+  },
+  "fish_stew": {
+    "name": "Fish stew",
+    "needs": [
+      {
+        "tag": "fish"
+      },
+      {
+        "item": "potato"
+      },
+      {
+        "tag": "onion"
+      }
+    ],
+    "energy": 80,
+    "buff": "steady_hands",
+    "sell": 300,
+    "source": {
+      "tv": 6
+    },
+    "slots": 3
+  },
+  "tomato_soup": {
+    "name": "Tomato soup",
+    "needs": [
+      {
+        "item": "tomato"
+      },
+      {
+        "tag": "onion"
+      }
+    ],
+    "energy": 55,
+    "buff": null,
+    "sell": 180,
+    "source": {
+      "tv": 7
+    },
+    "slots": 2
+  },
+  "corn_chowder": {
+    "name": "Corn chowder",
+    "needs": [
+      {
+        "item": "sweetcorn"
+      },
+      {
+        "tag": "milk"
+      },
+      {
+        "item": "potato"
+      }
+    ],
+    "energy": 85,
+    "buff": "hard_worker",
+    "sell": 320,
+    "source": {
+      "tv": 8
+    },
+    "slots": 3
+  },
+  "stuffed_pepper": {
+    "name": "Stuffed peppers",
+    "needs": [
+      {
+        "item": "pepper"
+      },
+      {
+        "item": "rice"
+      },
+      {
+        "tag": "onion"
+      }
+    ],
+    "energy": 65,
+    "buff": null,
+    "sell": 260,
+    "source": {
+      "tv": 9
+    },
+    "slots": 3
+  },
+  "pumpkin_soup": {
+    "name": "Pumpkin soup",
+    "needs": [
+      {
+        "item": "pumpkin"
+      },
+      {
+        "tag": "onion"
+      },
+      {
+        "tag": "milk"
+      }
+    ],
+    "energy": 90,
+    "buff": "warm",
+    "sell": 420,
+    "source": {
+      "tv": 10
+    },
+    "slots": 3
+  },
+  "roast_roots": {
+    "name": "Roast roots",
+    "needs": [
+      {
+        "tag": "root",
+        "n": 3
+      },
+      {
+        "item": "oil"
+      }
+    ],
+    "energy": 75,
+    "buff": "steady",
+    "sell": 300,
+    "source": {
+      "tv": 11
+    },
+    "slots": 4
+  },
+  "blackberry_jam": {
+    "name": "Blackberry jam",
+    "needs": [
+      {
+        "tag": "blackberry",
+        "n": 3
+      },
+      {
+        "item": "sugar"
+      }
+    ],
+    "energy": 30,
+    "buff": null,
+    "sell": 160,
+    "source": {
+      "tv": 12
+    },
+    "slots": 4
+  },
+  "winter_stew": {
+    "name": "Winter stew",
+    "needs": [
+      {
+        "item": "parsnip"
+      },
+      {
+        "item": "swede"
+      },
+      {
+        "item": "leek"
+      },
+      {
+        "tag": "milk"
+      }
+    ],
+    "energy": 120,
+    "buff": "warm_hearty",
+    "sell": 520,
+    "source": {
+      "tv": 13
+    },
+    "slots": 4
+  },
+  "sprout_hash": {
+    "name": "Sprout hash",
+    "needs": [
+      {
+        "item": "sprouts"
+      },
+      {
+        "item": "potato"
+      },
+      {
+        "tag": "egg"
+      }
+    ],
+    "energy": 70,
+    "buff": "steady",
+    "sell": 260,
+    "source": {
+      "tv": 14
+    },
+    "slots": 3
+  },
+  "nettle_soup": {
+    "name": "Nettle soup",
+    "needs": [
+      {
+        "item": "nettles"
+      },
+      {
+        "item": "potato"
+      },
+      {
+        "tag": "onion"
+      }
+    ],
+    "energy": 55,
+    "buff": "steady",
+    "sell": 180,
+    "source": {
+      "heart": [
+        "mabel",
+        4
+      ]
+    },
+    "slots": 3
+  },
+  "leek_potato_soup": {
+    "name": "Leek and potato soup",
+    "needs": [
+      {
+        "item": "leek"
+      },
+      {
+        "item": "potato"
+      },
+      {
+        "tag": "milk"
+      }
+    ],
+    "energy": 70,
+    "buff": "warm",
+    "sell": 260,
+    "source": {
+      "letter": "ezra"
+    },
+    "slots": 3
+  },
+  "hearty_stew": {
+    "name": "Hearty stew",
+    "needs": [
+      {
+        "tag": "vegetable",
+        "n": 3
+      },
+      {
+        "tag": "mushroom"
+      }
+    ],
+    "energy": 90,
+    "buff": "hard_worker",
+    "sell": 340,
+    "source": {
+      "letter": "hugo"
+    },
+    "slots": 4
+  },
+  "potato_bake": {
+    "name": "Potato bake",
+    "needs": [
+      {
+        "item": "potato"
+      },
+      {
+        "item": "potato"
+      },
+      {
+        "item": "cheese"
+      },
+      {
+        "tag": "milk"
+      }
+    ],
+    "energy": 80,
+    "buff": null,
+    "sell": 300,
+    "source": {
+      "heart": [
+        "teodor",
+        4
+      ]
+    },
+    "slots": 4
+  },
+  "mushroom_omelette": {
+    "name": "Mushroom omelette",
+    "needs": [
+      {
+        "tag": "egg"
+      },
+      {
+        "tag": "mushroom"
+      }
+    ],
+    "energy": 65,
+    "buff": "keen_nose",
+    "sell": 240,
+    "source": {
+      "letter": "hollis"
+    },
+    "slots": 2
+  },
+  "mushroom_toast": {
+    "name": "Mushroom toast",
+    "needs": [
+      {
+        "item": "flour"
+      },
+      {
+        "tag": "mushroom"
+      },
+      {
+        "item": "butter"
+      }
+    ],
+    "energy": 55,
+    "buff": "keen_nose",
+    "sell": 220,
+    "source": {
+      "letter": "hollis",
+      "after": "mushroom_omelette"
+    },
+    "slots": 3
+  },
+  "herb_omelette": {
+    "name": "Herb omelette",
+    "needs": [
+      {
+        "tag": "egg"
+      },
+      {
+        "tag": "wild_herb",
+        "n": 2
+      }
+    ],
+    "energy": 65,
+    "buff": "keen_nose",
+    "sell": 260,
+    "source": {
+      "letter": "hollis",
+      "after": "mushroom_toast"
+    },
+    "slots": 3
+  },
+  "fish_pie": {
+    "name": "Fish pie",
+    "needs": [
+      {
+        "tag": "fish"
+      },
+      {
+        "item": "potato"
+      },
+      {
+        "tag": "milk"
+      },
+      {
+        "item": "flour"
+      }
+    ],
+    "energy": 95,
+    "buff": "angler",
+    "sell": 380,
+    "source": {
+      "letter": "fergus"
+    },
+    "slots": 4
+  },
+  "campfire_trout": {
+    "name": "Campfire trout",
+    "needs": [
+      {
+        "tag": "trout"
+      }
+    ],
+    "energy": 50,
+    "buff": "angler",
+    "sell": 170,
+    "source": {
+      "heart": [
+        "bram",
+        4
+      ]
+    },
+    "slots": 1,
+    "campfire": true
+  },
+  "chilli_pot": {
+    "name": "Chilli pot",
+    "needs": [
+      {
+        "item": "chilli"
+      },
+      {
+        "item": "beans"
+      },
+      {
+        "item": "tomato"
+      }
+    ],
+    "energy": 90,
+    "buff": "warm_chilli",
+    "sell": 360,
+    "source": {
+      "library": 1
+    },
+    "slots": 3
+  },
+  "berry_tart": {
+    "name": "Berry tart",
+    "needs": [
+      {
+        "item": "flour"
+      },
+      {
+        "tag": "berry"
+      },
+      {
+        "tag": "egg"
+      }
+    ],
+    "energy": 60,
+    "buff": "light_step",
+    "sell": 280,
+    "source": {
+      "library": 2
+    },
+    "slots": 3
+  },
+  "blueberry_pancakes": {
+    "name": "Blueberry pancakes",
+    "needs": [
+      {
+        "item": "flour"
+      },
+      {
+        "tag": "egg"
+      },
+      {
+        "tag": "milk"
+      },
+      {
+        "tag": "blueberry"
+      }
+    ],
+    "energy": 85,
+    "buff": "light_step",
+    "sell": 330,
+    "source": {
+      "heart": [
+        "otto",
+        4
+      ]
+    },
+    "slots": 4
+  },
+  "strawberry_shortcake": {
+    "name": "Strawberry shortcake",
+    "needs": [
+      {
+        "item": "strawberry"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "item": "cream"
+      },
+      {
+        "item": "sugar"
+      }
+    ],
+    "energy": 75,
+    "buff": null,
+    "sell": 360,
+    "source": {
+      "heart": [
+        "delphine",
+        4
+      ]
+    },
+    "slots": 4
+  },
+  "rhubarb_crumble": {
+    "name": "Rhubarb crumble",
+    "needs": [
+      {
+        "item": "rhubarb"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "item": "butter"
+      },
+      {
+        "item": "sugar"
+      }
+    ],
+    "energy": 80,
+    "buff": null,
+    "sell": 380,
+    "source": {
+      "heart": [
+        "agnes",
+        4
+      ]
     },
     "slots": 4
   },
@@ -157,26 +799,312 @@
     "name": "Plum cake",
     "needs": [
       {
-        "item": "plum"
+        "tag": "plum"
       },
       {
         "item": "flour"
       },
       {
+        "tag": "egg"
+      },
+      {
         "item": "sugar"
+      }
+    ],
+    "energy": 85,
+    "buff": null,
+    "sell": 400,
+    "source": {
+      "heart": [
+        "elsie",
+        4
+      ]
+    },
+    "slots": 4
+  },
+  "apple_pie": {
+    "name": "Apple pie",
+    "needs": [
+      {
+        "tag": "apple"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "tag": "egg"
       },
       {
         "item": "butter"
       }
     ],
-    "energy": 90,
-    "buff": null,
+    "energy": 80,
+    "buff": "light_step",
     "sell": 380,
     "source": {
+      "festival": "harvest_show"
+    },
+    "slots": 4
+  },
+  "mushroom_risotto": {
+    "name": "Mushroom risotto",
+    "needs": [
+      {
+        "tag": "mushroom",
+        "n": 2
+      },
+      {
+        "item": "rice"
+      },
+      {
+        "tag": "onion"
+      },
+      {
+        "item": "goat_milk"
+      }
+    ],
+    "energy": 100,
+    "buff": "keen_nose",
+    "sell": 450,
+    "source": {
+      "library": 3
+    },
+    "slots": 5
+  },
+  "smoked_fish": {
+    "name": "Cedar-smoked fish",
+    "needs": [
+      {
+        "tag": "fish"
+      },
+      {
+        "item": "log_cedar"
+      }
+    ],
+    "energy": 70,
+    "buff": "angler",
+    "sell": 200,
+    "source": {
+      "contract": "kettle"
+    },
+    "slots": 2
+  },
+  "honey_bread": {
+    "name": "Honey bread",
+    "needs": [
+      {
+        "item": "honey"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "item": "yeast"
+      }
+    ],
+    "energy": 70,
+    "buff": null,
+    "sell": 260,
+    "source": {
       "heart": [
-        "elsie",
+        "delphine",
         6
       ]
+    },
+    "slots": 3
+  },
+  "honey_cake": {
+    "name": "Honey cake",
+    "needs": [
+      {
+        "item": "honey"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "tag": "egg"
+      }
+    ],
+    "energy": 85,
+    "buff": "sweet",
+    "sell": 420,
+    "source": {
+      "library": 4
+    },
+    "slots": 3
+  },
+  "maple_pancakes": {
+    "name": "Maple pancakes",
+    "needs": [
+      {
+        "item": "maple_syrup"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "tag": "egg"
+      },
+      {
+        "tag": "milk"
+      }
+    ],
+    "energy": 110,
+    "buff": "hard_worker",
+    "sell": 520,
+    "source": {
+      "library": 5
+    },
+    "slots": 4
+  },
+  "cheese_toastie": {
+    "name": "Cheese toastie",
+    "needs": [
+      {
+        "item": "cheese"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "item": "butter"
+      }
+    ],
+    "energy": 60,
+    "buff": null,
+    "sell": 200,
+    "source": {
+      "project": "creamery"
+    },
+    "slots": 3
+  },
+  "scones": {
+    "name": "Scones",
+    "needs": [
+      {
+        "item": "flour"
+      },
+      {
+        "tag": "milk"
+      },
+      {
+        "tag": "egg"
+      },
+      {
+        "item": "butter"
+      }
+    ],
+    "energy": 60,
+    "buff": null,
+    "sell": 220,
+    "source": {
+      "letter": "delphine"
+    },
+    "slots": 4
+  },
+  "truffle_pasta": {
+    "name": "Truffle pasta",
+    "needs": [
+      {
+        "tag": "truffle"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "tag": "egg"
+      }
+    ],
+    "energy": 100,
+    "buff": "lucky",
+    "sell": 900,
+    "source": {
+      "library": 6
+    },
+    "slots": 3
+  },
+  "roast_chestnuts": {
+    "name": "Roast chestnuts",
+    "needs": [
+      {
+        "tag": "chestnut",
+        "n": 3
+      }
+    ],
+    "energy": 35,
+    "buff": "warm",
+    "sell": 120,
+    "source": {
+      "festival": "cider_pressing"
+    },
+    "slots": 3,
+    "campfire": true
+  },
+  "hot_cocoa": {
+    "name": "Hot cocoa",
+    "needs": [
+      {
+        "item": "cocoa"
+      },
+      {
+        "tag": "milk"
+      },
+      {
+        "item": "sugar"
+      }
+    ],
+    "energy": 25,
+    "buff": "warm",
+    "sell": 90,
+    "source": {
+      "festival": "ice_derby"
+    },
+    "slots": 3
+  },
+  "restoring_broth": {
+    "name": "Restoring broth",
+    "needs": [
+      {
+        "tag": "vegetable"
+      },
+      {
+        "tag": "onion"
+      },
+      {
+        "item": "salt"
+      }
+    ],
+    "energy": 120,
+    "buff": null,
+    "sell": 200,
+    "source": {
+      "heart": [
+        "iris",
+        8
+      ]
+    },
+    "slots": 3
+  },
+  "lake_platter": {
+    "name": "Lake platter",
+    "needs": [
+      {
+        "tag": "shellfish",
+        "n": 2
+      },
+      {
+        "tag": "fish"
+      },
+      {
+        "item": "lemon"
+      }
+    ],
+    "energy": 110,
+    "buff": "angler",
+    "sell": 800,
+    "source": {
+      "letter": "tamsin"
     },
     "slots": 4
   }

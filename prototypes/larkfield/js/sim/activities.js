@@ -21,6 +21,8 @@ import { createRng, hashSeed } from './rng.js';
 import { moonPhase } from './sky.js';
 import { spawnDay, glintRange, visible, pick as pickForage, dugFind, lostOwner } from './forage.js';
 import { friendOf, addPoints } from './people.js';
+import { cookView, cook as cookDish, eat as eatDish, buffValue, tvRecipe } from './cooking.js';
+import { areaSpots } from './forage.js';
 
 export function createActivities(env) {
   const { S, data, P, today, ev } = env;
@@ -223,6 +225,81 @@ export function createActivities(env) {
     return { ok: true, events: [{ type: 'ui', op: 'talk', id: personId, view: { person: personId, slot: 'lost_returned', item, lines: [], hearts: friendOf(p, personId).level, canGift: false } }, ev('gift', 'returned:' + item, { data: { person: personId, item, player: id, returned: true } })] };
   }
 
+  // ------------------------------------------------------------------ cooking (§2.11)
+  function openKitchen(id, kitchen) {
+    env.R(id).kitchen = kitchen; env.R(id).ui = 'window';
+    return { ok: true, events: [{ type: 'ui', op: 'cook', id: kitchen, view: { ...cookView(data, P(id), { kitchen }), stove: { lit: !!S.stove.lit } } }] };
+  }
+  /** a campfire by the water: one piece of kindling (kindling, driftwood, pine cones, a snow-split branch) lights it */
+  function lightCampfire(id) {
+    const p = P(id), r = env.R(id);
+    if (r.campfire && r.campfire.until > S.clock.minute) return openKitchen(id, 'campfire');
+    const fuel = p.bag.find(s => s && itemOf(data, s.item)?.tags?.includes('kindling'));
+    if (!fuel) return no('Needs kindling to light');
+    take(p.bag, fuel.item, 1);
+    r.campfire = { until: S.clock.minute + 120, at: [p.pos[0], p.pos[2]] };
+    return openKitchen(id, 'campfire');
+  }
+  function cookOp(id, recipe) {
+    const p = P(id), r = env.R(id);
+    const kitchen = r.kitchen || 'stove';
+    const res = cookDish(p, recipe, { data, kitchen, rng: env.rng('cook:' + id + ':' + recipe + ':' + (p.cooked?.[recipe] || 0)), perks: perksOf(p), level: p.skills?.cooking?.level ?? 1 });
+    if (!res.ok) return no(res.why);
+    gainXp(id, 'cooking', res.xp);
+    if (res.first) { env.milestone?.('first_dish'); env.count?.('dishes', Object.keys(p.cooked).length, { set: true }); }
+    if (res.minutes && Object.keys(S.players).length === 1) S.clock = { ...S.clock, minute: Math.min(S.clock.minute + res.minutes, 1559) };
+    return { ok: true, events: [{ type: 'ui', op: 'cook', id: kitchen, view: { ...cookView(data, p, { kitchen }), stove: { lit: !!S.stove.lit }, result: res } }, ev('harvested', 'dish:' + recipe, { data: { item: recipe, q: res.dish.q, n: res.dish.n, player: id, dish: true } })] };
+  }
+  /** eat from the bag: energy + the dish's buff (Keen nose: one more forage spot an area today) */
+  function eatOp(id, item, q) {
+    const p = P(id);
+    const slot = p.bag.find(s => s && s.item === item && (q == null || s.q === q));
+    if (!slot) return no('Not in your bag');
+    const before = p.buff?.id;
+    const v = eatDish(p, item, slot.q, data, { minute: S.clock.minute, perks: perksOf(p) });
+    if (!v) return no("That isn't food");
+    take(p.bag, item, 1, slot.q);
+    p.max = env.maxEnergy(p);
+    p.energy = Math.min(p.max, p.energy + v.energy); p.tired = p.energy <= 0;
+    if (v.buff === 'keen_nose' && before !== 'keen_nose') extraForage(id);
+    return { ok: true, events: [], energy: v.energy, buff: v.buff };
+  }
+  function extraForage(id) {
+    const st = forageToday(), rng = env.rng('forage-extra:' + id);
+    for (const area of ['meadow', 'wood', 'river', 'isle', 'upper']) {
+      const used = new Set(st.spots.map(s => s.id));
+      const free = areaSpots(data, S.seed, area).filter(s => !used.has(s.id));
+      const same = st.spots.filter(s => s.area === area);
+      if (!free.length || !same.length) continue;
+      const s = free[Math.floor(rng.next() * free.length)];
+      st.spots.push({ id: s.id, area, at: s.at, item: same[Math.floor(rng.next() * same.length)].item });
+    }
+  }
+  /** the Wednesday cooking show teaches its dish to whoever watches */
+  function watchCooking(id) {
+    const week = Math.floor(env.abs() / 7) + 1, rid = tvRecipe(data, week), p = P(id);
+    if (!rid || p.recipes.includes(rid)) return null;
+    p.recipes.push(rid);
+    return ev('first', 'recipe:' + rid, { text: 'A new recipe for the kitchen.', toast: true, data: { recipe: rid, player: id } });
+  }
+
+  // ------------------------------------------------------------------ what perks and buffs do to the farm work (one place each)
+  const sellMul = (id, item) => {
+    const p = P(id); if (!p) return 1;
+    const it = itemOf(data, item); if (!it) return 1;
+    const k = it.kind === 'crop' ? 'cropSell' : it.kind === 'fish' ? 'fishSell' : it.kind === 'dish' ? 'dishSell' : it.kind === 'product' && it.tags?.includes('animal') ? 'productSell' : it.kind === 'wood' ? 'woodSell' : null;
+    return k ? 1 + perkValue(p, k, data) : 1;
+  };
+  const toolMul = (id, tool) => {
+    const p = P(id); if (!p) return 1;
+    let m = 1 + buffValue(p, 'toolEnergy', data);
+    if (tool === 'hoe' || tool === 'watering_can') m += perkValue(p, 'hoeWaterEnergy', data);
+    if (tool === 'axe' || tool === 'maul') m += perkValue(p, 'axeEnergy', data);
+    return Math.max(0.2, m);
+  };
+  const qualityBonus = id => { const p = P(id); return p ? perkValue(p, 'qualityScore', data) + buffValue(p, 'quality', data) : 0; };
+  const walkBonus = id => { const p = P(id); if (!p) return 1; return 1 + buffValue(p, 'walk', data) + (env.kindNow() === 'snow' ? buffValue(p, 'walkSnow', data) : 0); };
+
   function useThing(id, thing, verb, item) {
     const [kind, key] = String(thing).split(':');
     if (kind === 'forage') return forage(id, key);
@@ -234,11 +311,13 @@ export function createActivities(env) {
       if (verb === 'load' || verb === 'collect') return bundle(id, item !== 'green');
       return { ok: true, events: [], woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()) };
     }
-    if (thing === 'stove') {
+    if (thing === 'stove' && verb === 'open') {
       // light it for the night (it burns at step 8); "Light the stove" again puts it out
-      S.stove.lit = verb === 'open' || verb === 'auto' ? !S.stove.lit : true;
+      S.stove.lit = !S.stove.lit;
       return { ok: true, events: [], stove: { lit: S.stove.lit, woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()) } };
     }
+    if (thing === 'stove' || thing === 'kitchen') return openKitchen(id, (S.house?.level ?? 0) >= 1 ? 'kitchen' : 'stove');
+    if (thing === 'campfire') return lightCampfire(id);
     return null;
   }
 
@@ -294,5 +373,5 @@ export function createActivities(env) {
   }
   const lockedWhy = (id, row, it) => env.lockedMore?.(id, row, it) || null;
 
-  return { afterTill, returnLost, forageToday, ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
+  return { cookOp, eatOp, watchCooking, sellMul, toolMul, qualityBonus, walkBonus, afterTill, returnLost, forageToday, ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
 }

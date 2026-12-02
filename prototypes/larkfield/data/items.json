@@ -550,7 +550,8 @@
       "vegetable",
       "allium",
       "spring",
-      "summer"
+      "summer",
+      "onion"
     ],
     "base": 75,
     "stack": 99,
@@ -585,7 +586,8 @@
       "allium",
       "spring",
       "summer",
-      "heirloom"
+      "heirloom",
+      "onion"
     ],
     "base": 98,
     "stack": 99,
@@ -1458,7 +1460,8 @@
       "crop",
       "fruit",
       "berry",
-      "summer"
+      "summer",
+      "blueberry"
     ],
     "base": 50,
     "stack": 99,
@@ -1491,7 +1494,8 @@
       "fruit",
       "berry",
       "summer",
-      "heirloom"
+      "heirloom",
+      "blueberry"
     ],
     "base": 65,
     "stack": 99,
@@ -3297,10 +3301,11 @@
     "base": 260,
     "gift": true,
     "eat": {
-      "energy": 80
+      "energy": 70
     },
     "stack": 99,
-    "icon": "leek_potato_soup"
+    "icon": "leek_potato_soup",
+    "buff": "warm"
   },
   "rhubarb_crumble": {
     "name": "Rhubarb crumble",
@@ -3308,10 +3313,10 @@
     "tags": [
       "dish"
     ],
-    "base": 420,
+    "base": 380,
     "gift": true,
     "eat": {
-      "energy": 90
+      "energy": 80
     },
     "stack": 99,
     "icon": "rhubarb_crumble"
@@ -3336,10 +3341,10 @@
     "tags": [
       "dish"
     ],
-    "base": 380,
+    "base": 400,
     "gift": true,
     "eat": {
-      "energy": 90
+      "energy": 85
     },
     "stack": 99,
     "icon": "plum_cake"
@@ -5282,5 +5287,809 @@
     "eat": null,
     "icon": "recipe_card",
     "owner": "june"
+  },
+  "garden_salad": {
+    "name": "Garden salad",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "garden_salad"
+  },
+  "baked_potato": {
+    "name": "Baked potato",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 35
+    },
+    "icon": "baked_potato"
+  },
+  "grilled_fish": {
+    "name": "Grilled fish",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "grilled_fish"
+  },
+  "veg_soup": {
+    "name": "Vegetable soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 50
+    },
+    "icon": "veg_soup",
+    "buff": "warm"
+  },
+  "omelette": {
+    "name": "Omelette",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "omelette"
+  },
+  "porridge": {
+    "name": "Porridge",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 45
+    },
+    "icon": "porridge",
+    "buff": "steady"
+  },
+  "jam_toast": {
+    "name": "Jam toast",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 140,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "jam_toast"
+  },
+  "fish_stew": {
+    "name": "Fish stew",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 300,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 80
+    },
+    "icon": "fish_stew",
+    "buff": "steady_hands"
+  },
+  "tomato_soup": {
+    "name": "Tomato soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 180,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 55
+    },
+    "icon": "tomato_soup"
+  },
+  "corn_chowder": {
+    "name": "Corn chowder",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 320,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 85
+    },
+    "icon": "corn_chowder",
+    "buff": "hard_worker"
+  },
+  "stuffed_pepper": {
+    "name": "Stuffed peppers",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 65
+    },
+    "icon": "stuffed_pepper"
+  },
+  "pumpkin_soup": {
+    "name": "Pumpkin soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 420,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 90
+    },
+    "icon": "pumpkin_soup",
+    "buff": "warm"
+  },
+  "roast_roots": {
+    "name": "Roast roots",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 300,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 75
+    },
+    "icon": "roast_roots",
+    "buff": "steady"
+  },
+  "blackberry_jam": {
+    "name": "Blackberry jam",
+    "kind": "dish",
+    "tags": [
+      "dish",
+      "jam"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 30
+    },
+    "icon": "blackberry_jam"
+  },
+  "winter_stew": {
+    "name": "Winter stew",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 520,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 120
+    },
+    "icon": "winter_stew",
+    "buff": "warm_hearty"
+  },
+  "sprout_hash": {
+    "name": "Sprout hash",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 70
+    },
+    "icon": "sprout_hash",
+    "buff": "steady"
+  },
+  "nettle_soup": {
+    "name": "Nettle soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 180,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 55
+    },
+    "icon": "nettle_soup",
+    "buff": "steady"
+  },
+  "hearty_stew": {
+    "name": "Hearty stew",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 340,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 90
+    },
+    "icon": "hearty_stew",
+    "buff": "hard_worker"
+  },
+  "potato_bake": {
+    "name": "Potato bake",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 300,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 80
+    },
+    "icon": "potato_bake"
+  },
+  "mushroom_omelette": {
+    "name": "Mushroom omelette",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 240,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 65
+    },
+    "icon": "mushroom_omelette",
+    "buff": "keen_nose"
+  },
+  "mushroom_toast": {
+    "name": "Mushroom toast",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 220,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 55
+    },
+    "icon": "mushroom_toast",
+    "buff": "keen_nose"
+  },
+  "herb_omelette": {
+    "name": "Herb omelette",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 65
+    },
+    "icon": "herb_omelette",
+    "buff": "keen_nose"
+  },
+  "fish_pie": {
+    "name": "Fish pie",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 380,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 95
+    },
+    "icon": "fish_pie",
+    "buff": "angler"
+  },
+  "campfire_trout": {
+    "name": "Campfire trout",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 170,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 50
+    },
+    "icon": "campfire_trout",
+    "buff": "angler"
+  },
+  "chilli_pot": {
+    "name": "Chilli pot",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 360,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 90
+    },
+    "icon": "chilli_pot",
+    "buff": "warm_chilli"
+  },
+  "berry_tart": {
+    "name": "Berry tart",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 280,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "berry_tart",
+    "buff": "light_step"
+  },
+  "blueberry_pancakes": {
+    "name": "Blueberry pancakes",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 330,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 85
+    },
+    "icon": "blueberry_pancakes",
+    "buff": "light_step"
+  },
+  "strawberry_shortcake": {
+    "name": "Strawberry shortcake",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 360,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 75
+    },
+    "icon": "strawberry_shortcake"
+  },
+  "apple_pie": {
+    "name": "Apple pie",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 380,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 80
+    },
+    "icon": "apple_pie",
+    "buff": "light_step"
+  },
+  "mushroom_risotto": {
+    "name": "Mushroom risotto",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 450,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 100
+    },
+    "icon": "mushroom_risotto",
+    "buff": "keen_nose"
+  },
+  "smoked_fish": {
+    "name": "Cedar-smoked fish",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 70
+    },
+    "icon": "smoked_fish",
+    "buff": "angler"
+  },
+  "honey_bread": {
+    "name": "Honey bread",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 70
+    },
+    "icon": "honey_bread"
+  },
+  "honey_cake": {
+    "name": "Honey cake",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 420,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 85
+    },
+    "icon": "honey_cake",
+    "buff": "sweet"
+  },
+  "maple_pancakes": {
+    "name": "Maple pancakes",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 520,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 110
+    },
+    "icon": "maple_pancakes",
+    "buff": "hard_worker"
+  },
+  "cheese_toastie": {
+    "name": "Cheese toastie",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "cheese_toastie"
+  },
+  "scones": {
+    "name": "Scones",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 220,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "scones"
+  },
+  "truffle_pasta": {
+    "name": "Truffle pasta",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 900,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 100
+    },
+    "icon": "truffle_pasta",
+    "buff": "lucky"
+  },
+  "roast_chestnuts": {
+    "name": "Roast chestnuts",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 35
+    },
+    "icon": "roast_chestnuts",
+    "buff": "warm"
+  },
+  "hot_cocoa": {
+    "name": "Hot cocoa",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 25
+    },
+    "icon": "hot_cocoa",
+    "buff": "warm"
+  },
+  "restoring_broth": {
+    "name": "Restoring broth",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 120
+    },
+    "icon": "restoring_broth"
+  },
+  "lake_platter": {
+    "name": "Lake platter",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 800,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 110
+    },
+    "icon": "lake_platter",
+    "buff": "angler"
+  },
+  "cheese": {
+    "name": "Cheese",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "cheese",
+      "dairy"
+    ],
+    "base": 30,
+    "price": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "cheese"
+  },
+  "cream": {
+    "name": "Cream",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "cream",
+      "dairy"
+    ],
+    "base": 20,
+    "price": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "cream"
+  },
+  "lemon": {
+    "name": "Lemon",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "fruit"
+    ],
+    "base": 12,
+    "price": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": {
+      "energy": 4
+    },
+    "icon": "lemon"
+  },
+  "goat_milk": {
+    "name": "Goat milk",
+    "kind": "product",
+    "tags": [
+      "product",
+      "milk",
+      "goat_milk",
+      "animal"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "goat_milk"
+  },
+  "honey": {
+    "name": "Honey",
+    "kind": "product",
+    "tags": [
+      "product",
+      "honey",
+      "sweet"
+    ],
+    "base": 100,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "honey"
+  },
+  "truffle": {
+    "name": "Truffle",
+    "kind": "product",
+    "tags": [
+      "product",
+      "truffle",
+      "mushroom"
+    ],
+    "base": 180,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "truffle"
+  },
+  "duck_egg": {
+    "name": "Duck egg",
+    "kind": "product",
+    "tags": [
+      "product",
+      "egg",
+      "animal"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "duck_egg"
+  },
+  "egg_large": {
+    "name": "Large egg",
+    "kind": "product",
+    "tags": [
+      "product",
+      "egg",
+      "animal"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "egg_large"
+  },
+  "milk_large": {
+    "name": "Large milk",
+    "kind": "product",
+    "tags": [
+      "product",
+      "milk",
+      "animal"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 25
+    },
+    "icon": "milk_large"
+  },
+  "goat_milk_large": {
+    "name": "Large goat milk",
+    "kind": "product",
+    "tags": [
+      "product",
+      "milk",
+      "goat_milk",
+      "animal"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 25
+    },
+    "icon": "goat_milk_large"
+  },
+  "wool": {
+    "name": "Wool",
+    "kind": "product",
+    "tags": [
+      "product",
+      "wool",
+      "animal"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "wool"
+  },
+  "soft_wool": {
+    "name": "Soft wool",
+    "kind": "product",
+    "tags": [
+      "product",
+      "wool",
+      "animal"
+    ],
+    "base": 250,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "soft_wool"
+  },
+  "feather": {
+    "name": "Duck feather",
+    "kind": "product",
+    "tags": [
+      "product",
+      "feather",
+      "animal"
+    ],
+    "base": 100,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "feather"
   }
 }

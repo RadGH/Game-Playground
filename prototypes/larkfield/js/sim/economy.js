@@ -65,7 +65,7 @@ export function unitPrice(ctx, id, q = 0, { buyer = 'bin', sold = 0, orderRoll =
   const { data, prices } = ctx, it = itemOf(data, id);
   if (!it || !sellable(data, id)) return 0;
   const flat = buyer === 'depot';
-  const v = it.base * qualityMul(q, data) * (flat ? 1 : indexOf(prices, data, id)) * buyerMul(buyer, data, { orderRoll, item: id }) * (flat ? 1 : glutMul(prices, data, id, sold)) * bundleSeasonMul(data, id, prices.season);
+  const v = it.base * qualityMul(q, data) * (flat ? 1 : indexOf(prices, data, id)) * buyerMul(buyer, data, { orderRoll, item: id }) * (flat ? 1 : glutMul(prices, data, id, sold)) * bundleSeasonMul(data, id, prices.season) * (ctx.sellMul ? ctx.sellMul(id) : 1);   // a seller's perks (Market eye, Fishmonger…)
   return Math.max(1, Math.round(v));
 }
 
@@ -109,7 +109,7 @@ export function shipBin(ctx, bin) {
   let total = 0;
   for (const s of bin) {
     if (!s || !s.n) continue;
-    const v = saleValue(ctx, s.item, s.q, s.n, { buyer: 'bin' });
+    const v = saleValue(ctx.sellMulFor ? { ...ctx, sellMul: id => ctx.sellMulFor(s.by, id) } : ctx, s.item, s.q, s.n, { buyer: 'bin' });
     recordSale(ctx.prices, s.item, s.n, 'bin');
     const line = lines.find(l => l.item === s.item && l.q === s.q && l.by === s.by);
     if (line) { line.n += s.n; line.coins += v.coins; } else lines.push({ item: s.item, q: s.q, n: s.n, coins: v.coins, by: s.by || null });

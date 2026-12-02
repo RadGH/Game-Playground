@@ -54,6 +54,7 @@ import { post, take as takeMail, overnightMail, unread } from './mail.js';
 import { pickToday } from './intro.js';
 import { encodeFarm, decodeFarm, migrate, SAVE_VERSION } from './save.js';
 import { createActivities } from './activities.js';
+import { tvRecipe } from './cooking.js';
 
 export { tune, weekdayOf, SAVE_VERSION };
 export const DAY_START = 360;    // 06:00 in minutes
@@ -106,7 +107,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   const today = id => (S.today[id] ||= { shipped: [], xp: {}, people: {}, notes: [], before: S.purse, harvested: 0 });
   const ev = (kind, key, extra = {}) => { const e = { type: 'ev', kind, key, ...extra }; rt.pending.push(e); return e; };
   const farmingLevel = id => P(id)?.skills?.farming?.level ?? 1;
-  const verbCtx = (id, extra = {}) => ({ data, player: P(id), season: S.clock.season, minute: S.clock.minute, day: abs(), weatherKind: kindNow(), farmingLevel: farmingLevel(id), held: heldItem(id), ...extra });
+  const verbCtx = (id, extra = {}) => ({ data, qualityBonus: A.qualityBonus(id), player: P(id), season: S.clock.season, minute: S.clock.minute, day: abs(), weatherKind: kindNow(), farmingLevel: farmingLevel(id), held: heldItem(id), ...extra });
   const heldItem = id => { const p = P(id); const s = p?.bag[p.hotbar]; return s?.item || null; };
   // a new day starts on the farmhouse porch (PLAN §7 L8): 2.6 m out of the front door, facing the yard — the house, barn,
   // bin and trees in view. Fallbacks: in front of the layout's house rect (door side south), else by the tilled square.
@@ -121,9 +122,9 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   const spawnPos = () => { const p = porch(); if (!G) return [p.x, 0, p.z]; const [x, z] = G.standAt(p.x, p.z); return [x, G.groundY(x, z), z]; };
   const facingOf = yaw => { const s = Math.sin(yaw), c = Math.cos(yaw); return Math.abs(s) > Math.abs(c) ? [Math.sign(s), 0] : [0, Math.sign(c) || 1]; };
   const markTiles = tiles => { for (const [i, j] of tiles) if (inFarm(farm, i, j)) rt.dirty.add(j * farm.w + i); };
-  const shopCtx = id => ({ save: S, data, prices: S.prices, player: P(id), playerId: id, clock: S.clock, absDay: abs(), lockedExtra: (row, it) => A.lockedWhy(id, row, it) });
+  const shopCtx = id => ({ save: S, data, prices: S.prices, player: P(id), playerId: id, clock: S.clock, absDay: abs(), sellMul: it => A.sellMul(id, it), lockedExtra: (row, it) => A.lockedWhy(id, row, it) });
   // round 2: forestry, fishing, foraging, cooking, animals, orders (js/sim/activities.js wires their pure modules in)
-  const A = createActivities({ S, data, P, R, today, ev, abs, G, farm, kindNow, rng: tag => createRng(hashSeed(S.seed, abs(), tag)), milestone: id => milestone(S, id, data), time: () => rt.t, iceOn: () => snowRun() >= 3, canHolds: t => canHolds(data, t) });
+  const A = createActivities({ S, data, P, R, today, ev, abs, G, farm, kindNow, rng: tag => createRng(hashSeed(S.seed, abs(), tag)), milestone: id => milestone(S, id, data), time: () => rt.t, iceOn: () => snowRun() >= 3, canHolds: t => canHolds(data, t), maxEnergy: p => maxEnergy(p, data) });
   /** snow days in a row up to today (the tarn freezes after 3) */
   function snowRun() { let n = 0; const yw = yearOf(S.clock.year); for (let d = dIdx(); d >= 0 && n < 10; d--) { if (dayRecord(yw, d)?.kind === 'snow') n++; else break; } return n; }
 
@@ -203,7 +204,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     }).reverse();
     const base = it => itemOf(data, it)?.base || 0;
     const bin = {}, history = {};
-    for (const s of p.bag) if (s && !bin[s.item] && (itemOf(data, s.item)?.base || 0) > 0) bin[s.item] = [0, 1, 2, 3].map(q => unitPrice({ data, prices: S.prices }, s.item, q, { buyer: 'bin' }));
+    for (const s of p.bag) if (s && !bin[s.item] && (itemOf(data, s.item)?.base || 0) > 0) bin[s.item] = [0, 1, 2, 3].map(q => unitPrice({ data, prices: S.prices, sellMul: it => A.sellMul(id, it) }, s.item, q, { buyer: 'bin' }));
     const seen = new Set([...Object.keys(bin), ...(S.ledger || []).flatMap(l => (l.items || []).map(x => x.item)), ...Object.keys(S.prices.glut || {})]);
     for (const it of seen) if (S.prices.history?.[it]) history[it] = S.prices.history[it].map(x => Math.round(base(it) * x));
     const known = {};
@@ -266,7 +267,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const tilesHit = tool ? toolTiles(tile, facingOf(p.yaw), toolArea(data, tool, tier, narrow)) : [tile];
     const r = tilesHit.length > 1 ? useArea(farm, tilesHit, verb, ctx, item) : { ...fn(farm, ti, tj, ctx, item), results: null };
     if (!r.ok) return refuse(id, r.why || probe.why || 'Nothing here', `refused:${verb}`);
-    spend(p, r.energy || 0, data);
+    spend(p, (r.energy || 0) * A.toolMul(id, tool), data);
     markTiles(r.results ? r.results.filter(x => x.ok).map(x => x.tile) : [tile]);
     const rs = r.results ? r.results.filter(x => x.ok) : [r];
     const events = [];
@@ -303,7 +304,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       if (A.isFishing(id)) { A.stepFishing(id, inp.act, mag > 0.3, dt); r.lastAct = inp.act; r.fishStepped = true; if (A.isFishing(id) || inp.act) { r.cool = 0.3; continue; } }
       if (mag > 0.05) {
         // full-stick speed: stepBody scales it by the stick ONCE (half stick = half speed)
-        const speed = tune(data, 'move.jog', 5) * walkMul(p, data);
+        const speed = tune(data, 'move.jog', 5) * walkMul(p, data) * A.walkBonus(id);
         // the same step the client predicts with (js/sim/body.js over js/world/walk.js; free walking without a baked valley)
         const m = G ? G.step(p.pos, inp.mx, inp.mz, speed, dt) : stepBody(null, p.pos, inp.mx, inp.mz, speed, dt);
         p.pos = m.pos;
@@ -451,7 +452,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     switch (msg.op) {
       case 'open': {
         if (msg.shop) { r.ui = 'shop'; const v = shop.view(sctx, msg.shop, msg.tab || 'buy'); return { ok: true, events: [{ type: 'ui', op: 'shop', id: msg.shop, view: v }] }; }
-        if (msg.id === 'tv' || msg.id === 'radio') { r.ui = 'window'; return { ok: true, events: [{ type: 'ui', op: msg.id, id: msg.id, view: msg.id === 'tv' ? tvView(msg.tab || msg.value || 'weather') : forecastView('radio') }] }; }
+        if (msg.id === 'tv' || msg.id === 'radio') { r.ui = 'window'; return { ok: true, events: [{ type: 'ui', op: msg.id, id: msg.id, view: msg.id === 'tv' ? tvView(msg.tab || msg.value || 'weather', id) : forecastView('radio') }] }; }
         if (msg.id === 'bin') { r.ui = 'window'; return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView(id) }] }; }
         r.ui = msg.id === 'map' ? 'map' : 'menu';
         return { ok: true, events: [] };
@@ -487,6 +488,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       case 'undo': { const u = shop.undo(sctx); if (u.ok) A.unorder(p.visit?.orders?.pop() || []); return { ok: u.ok, why: u.why, events: msg.shop ? [{ type: 'ui', op: 'shop', id: msg.shop, view: shop.view(sctx, msg.shop, msg.tab || 'buy') }] : [] }; }
       case 'order': return { ok: false, why: 'Orders open with the post office board', events: [] };
       case 'tidy': case 'move': case 'eat': case 'drop': return bagOp(id, msg.op, msg);
+      case 'cook': return A.cookOp(id, msg.recipe || msg.id);
       case 'track': p.tracked = msg.value ?? msg.id ?? null; return { ok: true, events: [] };
       case 'ship': return ship(id, msg.item, msg.q ?? 0, msg.n ?? 1);
       case 'unship': return unship(id, msg.item, msg.q ?? 0, msg.n ?? 1);
@@ -503,7 +505,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       case 'settings': {
         if (msg.id === 'track') { p.tracked = msg.value ?? null; return { ok: true, events: [] }; }
         if (msg.id === 'bait') { const b = msg.value ? itemOf(data, msg.value) : null; if (msg.value && b?.kind !== 'bait') return { ok: false, why: "That isn't bait", events: [] }; p.bait = msg.value || null; return { ok: true, events: [] }; }
-        if (msg.id === 'tv') return { ok: true, events: [{ type: 'ui', op: 'tv', id: 'tv', view: tvView(msg.value || 'weather') }] };
+        if (msg.id === 'tv') return { ok: true, events: [{ type: 'ui', op: 'tv', id: 'tv', view: tvView(msg.value || 'weather', id) }] };
         if (msg.id === 'radio') return { ok: true, events: [{ type: 'ui', op: 'radio', id: 'radio', view: { ...forecastView('radio'), on: msg.value !== false && msg.value !== 'off' } }] };
         const v = msg.value && typeof msg.value === 'object' ? msg.value : {};
         if ('dayMinutes' in v) S.options.dayMinutes = [12, 16, 20].includes(v.dayMinutes) ? v.dayMinutes : null;
@@ -530,7 +532,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
 
   /** The bin window: what is in the bin (paid overnight) and, for the bag side, what each stack would fetch there. */
   function binView(id) {
-    const ctx = { data, prices: S.prices };
+    const ctx = { data, prices: S.prices, sellMul: it => (id ? A.sellMul(id, it) : 1) };
     const binned = S.bin.map(s => ({ ...s, coins: saleValue(ctx, s.item, s.q, s.n, { buyer: 'bin' }).coins }));
     const rows = [], seen = new Set();
     for (const s of (id ? P(id).bag : [])) {
@@ -561,7 +563,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
 
   /** Evening TV: channels weather · market · cooking (Wednesday's show) · news. */
   const TV_CHANNELS = ['weather', 'market', 'cooking', 'news'];
-  function tvView(channel = 'weather') {
+  function tvView(channel = 'weather', viewer = null) {
     const ch = TV_CHANNELS.includes(channel) ? channel : 'weather';
     const base = { channel: ch, channels: TV_CHANNELS.slice(), presenter: { weather: 'otto', market: 'anjali', cooking: 'june', news: 'anjali' }[ch] };
     if (ch === 'weather') {
@@ -584,8 +586,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     }
     if (ch === 'cooking') {
       const wed = weekdayOf(S.clock.day) === 'wed';
-      const shows = Object.entries(data.recipes || {}).filter(([k, r]) => !k.startsWith('_') && r.source?.tv);
-      const pick = shows[Math.floor(abs() / 7) % Math.max(1, shows.length)];
+      const rid = tvRecipe(data, Math.floor(abs() / 7) + 1), pick = rid ? [rid, data.recipes[rid]] : null;
+      if (wed && pick && viewer) A.watchCooking(viewer);                // watching it on a Wednesday teaches the dish
       return { ...base, lines: wed && pick ? [{ text: `Tonight on the cooking show: ${pick[1].name}.` }] : [{ text: 'The cooking show is on Wednesday evenings.' }], recipe: wed && pick ? pick[0] : null };
     }
     const intro = (S.intros.today || [])[0];
@@ -605,13 +607,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       for (const s of all) add(bag, data, s.item, s.q, s.n);
       return done();
     }
-    if (op === 'eat') {
-      const it = itemOf(data, msg.item);
-      if (!it?.eat) return no("That isn't food");
-      if (!take(bag, msg.item, 1, msg.q ?? null).length) return no('Not in your bag');
-      gain(p, it.eat.energy, data);
-      return done();
-    }
+    if (op === 'eat') return A.eatOp(id, msg.item, msg.q ?? null);
     if (op === 'drop') {
       const got = take(bag, msg.item, Math.max(1, msg.n ?? 1), msg.q ?? null);
       return got.length ? done() : no('Not in your bag');
@@ -681,7 +677,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     runOvernight(nightCtx, {
       lock() { for (const id of ids) { R(id).row = null; R(id).ui = null; } },
       ship() {
-        ship = shipBin({ data, prices: S.prices }, S.bin);
+        ship = shipBin({ data, prices: S.prices, sellMulFor: (by, it) => (by ? A.sellMul(by, it) : 1) }, S.bin);
         S.bin = [];
         if (ship.total) {
           S.purse += ship.total; earn(S, ship.total, data); milestone(S, 'first_sale', data);

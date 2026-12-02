@@ -55,6 +55,7 @@ export function qualityScore(farm, k, ctx) {
     + tune(data, 'quality.soilWeight', 25) * farm.soil[k] / 100
     + fertLow(farm, k) * 10
     + tune(data, 'quality.levelWeight', 1.5) * (ctx.farmingLevel ?? 1)
+    + (ctx.qualityBonus || 0)                                        // Green thumb, a Lucky dish
     + farm.heat[k]
     + (ctx.bees ? 5 : 0)
     + (c?.frostQuality && farm.frosted?.[k] ? c.frostQuality : 0)

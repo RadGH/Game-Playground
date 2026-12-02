@@ -97,18 +97,6 @@
    "reader": "js/sim/crops.js",
    "round": 1
   },
-  "quality.mul.good": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "quality.mul.fine": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
-  "quality.mul.prize": {
-   "reader": "js/sim/economy.js",
-   "round": 1
-  },
   "soil.start": {
    "reader": "js/sim/crops.js",
    "round": 1
@@ -559,22 +547,6 @@
   },
   "talk.charsPerSecond": {
    "reader": "js/client/ui/talk.js",
-   "round": 1
-  },
-  "notify.toastSeconds": {
-   "reader": "js/client/ui/notify.js",
-   "round": 1
-  },
-  "notify.queueMax": {
-   "reader": "js/client/ui/notify.js",
-   "round": 1
-  },
-  "notify.dedupeSeconds": {
-   "reader": "js/client/ui/notify.js",
-   "round": 1
-  },
-  "notify.staleSeconds": {
-   "reader": "js/client/ui/notify.js",
    "round": 1
   },
   "coop.seatKeepMinutes": {

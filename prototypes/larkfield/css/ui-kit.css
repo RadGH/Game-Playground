@@ -1,0 +1,96 @@
+/* Larkfield window kit, cards, toasts and shared widgets (helper C, PLAN §3.0). Built on the --lf-* tokens in
+   larkfield.css. Frames are the pixel 9-slice PNGs from js/client/ui/frames.js (--lf-fr-*), shown at 2× with
+   image-rendering: pixelated; a plain border stands in until they are drawn. One class is styled in one file only. */
+
+/* the shared widgets in the almanac colours */
+:root {
+  --dlg-bg: var(--lf-paper); --dlg-ink: var(--lf-ink); --dlg-edge: #7a4e2c; --dlg-accent: var(--lf-field); --dlg-accent-ink: #fffaf0;
+  --dlg-danger: var(--lf-bad); --dlg-title: var(--lf-ink); --dlg-font: var(--lf-font); --dlg-title-font: var(--lf-font-head);
+  --wn-bg: var(--lf-paper); --wn-ink: var(--lf-ink); --wn-edge: #7a4e2c; --wn-accent: var(--lf-field);
+  --tip-bg: var(--lf-paper); --tip-fg: var(--lf-ink); --tip-line: #a88f62; --tip-muted: var(--lf-ink-soft); --tip-strong: var(--lf-ink);
+}
+
+.lf-ico { display: inline-block; flex: none; vertical-align: middle; image-rendering: pixelated; }
+
+/* ---- the shade + window */
+.lf-shade { position: fixed; inset: 0; z-index: 40; display: flex; align-items: safe center; justify-content: center; padding: calc(12px + var(--lf-safe-top)) calc(12px + var(--lf-safe-right)) calc(12px + var(--lf-safe-bottom)) calc(12px + var(--lf-safe-left)); background: rgba(20, 18, 12, 0.45); pointer-events: auto; overflow: hidden; }
+.lf-win { position: relative; display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; background: var(--lf-paper); color: var(--lf-ink); border: 10px solid #7a4e2c; border-image: var(--lf-fr-wood) 5 fill / 10px / 0 stretch; image-rendering: pixelated; box-shadow: var(--lf-shadow); }
+.lf-win > * { image-rendering: auto; }
+.lf-win-wide { width: min(980px, 100%); }
+.lf-win-narrow { width: min(440px, 100%); }
+.lf-win-side { width: min(420px, 100%); margin-left: auto; height: 100%; }
+.lf-full { padding: 0; }
+.lf-full .lf-win { width: 100%; height: 100%; max-height: none; border-width: 0; border-image: none; box-shadow: none; padding-top: var(--lf-safe-top); padding-bottom: var(--lf-safe-bottom); }
+.lf-win-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px; border-bottom: 2px solid var(--lf-paper-3); }
+.lf-win-back, .lf-win-menu { flex: none; width: var(--lf-touch); height: var(--lf-touch); display: grid; place-items: center; border: 0; border-radius: var(--lf-radius); background: transparent; color: var(--lf-ink); cursor: pointer; }
+.lf-win-back:hover, .lf-win-menu:hover, .lf-win-back:focus-visible, .lf-win-menu:focus-visible { background: var(--lf-paper-2); outline: none; }
+.lf-win-title { flex: 1; min-width: 0; margin: 0; font: 800 22px/1.15 var(--lf-font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-win-sub { font: 600 var(--lf-text-small)/1 var(--lf-font); color: var(--lf-ink-soft); }
+.lf-win-right { flex: none; display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.lf-tabs { display: flex; gap: 4px; padding: 6px 10px 0; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid var(--lf-paper-3); }
+.lf-tabs::-webkit-scrollbar { display: none; }
+.lf-tab { flex: none; position: relative; min-height: 44px; padding: 0 14px; border: 2px solid transparent; border-bottom: 0; border-radius: var(--lf-radius) var(--lf-radius) 0 0; background: transparent; color: var(--lf-ink-2); font: 700 15px/1 var(--lf-font); cursor: pointer; }
+.lf-tab[aria-selected="true"] { background: var(--lf-paper-2); border-color: var(--lf-paper-3); color: var(--lf-ink); }
+.lf-tab:hover, .lf-tab:focus-visible { color: var(--lf-ink); outline: none; background: var(--lf-paper-2); }
+.lf-tab-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 5px; border-radius: 10px; background: var(--lf-heart); color: #fff; font-size: 12px; }
+.lf-win-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 14px 16px 18px; overscroll-behavior: contain; }
+.lf-win-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 10px 14px; background: var(--lf-paper-2); border-top: 2px solid var(--lf-paper-3); }
+
+/* ---- buttons (the plain .lf-btn lives in larkfield.css; these are the kit's looks) */
+.lf-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--lf-touch); padding: 0 16px; border: 0 solid var(--lf-ink); border-image: var(--lf-fr-btn) 5 / 10px / 0 stretch; background: var(--lf-paper); color: var(--lf-ink); font: 800 16px/1.1 var(--lf-font); cursor: pointer; box-shadow: inset 0 0 0 2px var(--lf-ink); border-radius: 4px; touch-action: manipulation; }
+.lf-b:hover, .lf-b:focus-visible { background: #fffaf0; outline: none; }
+.lf-b:active { background: var(--lf-paper-2); transform: translateY(1px); }
+.lf-b[disabled] { opacity: 0.55; cursor: default; }
+.lf-b.is-main { border-image-source: var(--lf-fr-main); background: var(--lf-field-dark); color: #fffaf0; box-shadow: inset 0 0 0 2px var(--lf-ink), inset 0 -4px 0 rgba(0, 0, 0, 0.2); min-height: 52px; padding: 0 22px; font-size: 17px; }
+.lf-b.is-main:hover, .lf-b.is-main:focus-visible { background: var(--lf-good); }
+.lf-b.is-ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--lf-paper-3); }
+.lf-b.is-small { min-height: 44px; padding: 0 12px; font-size: 15px; }
+.lf-b.is-danger { color: var(--lf-bad); }
+.lf-b.is-on { background: var(--lf-wheat); }
+.pad-focus { outline: 3px solid var(--lf-coin) !important; outline-offset: 2px; }
+
+/* ---- stepper rows ‹ value › */
+.lf-step { display: grid; grid-template-columns: minmax(80px, 34%) 48px 1fr 48px; align-items: center; gap: 6px; min-height: 52px; }
+.lf-step-label { font-weight: 700; color: var(--lf-ink-2); }
+.lf-step-btn { width: 48px; height: 48px; display: grid; place-items: center; border: 2px solid var(--lf-ink); border-radius: var(--lf-radius); background: var(--lf-paper); color: var(--lf-ink); cursor: pointer; }
+.lf-step-btn:hover, .lf-step-btn:focus-visible { background: var(--lf-paper-2); outline: none; }
+.lf-step-val { display: flex; flex-direction: column; align-items: center; text-align: center; font-weight: 800; }
+.lf-step-val small { font-weight: 600; font-size: 13px; color: var(--lf-ink-soft); }
+
+/* ---- the item card */
+.lf-card { padding: 12px 14px; border: 10px solid var(--lf-paper-3); border-image: var(--lf-fr-paper) 5 fill / 10px / 0 stretch; background: var(--lf-paper); }
+.lf-card-head { display: flex; align-items: center; gap: 10px; }
+.lf-card-pic { flex: none; width: 48px; height: 48px; display: grid; place-items: center; background: var(--lf-paper-2); border-radius: var(--lf-radius); }
+.lf-card-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 18px; }
+.lf-card-count { color: var(--lf-ink-soft); font-weight: 700; }
+.lf-card-kind { margin: 6px 0 0; color: var(--lf-ink-soft); font-size: 14px; }
+.lf-card-lines { margin: 8px 0 0; padding: 0 0 0 18px; }
+.lf-card-lines li { margin: 2px 0; }
+.lf-card-rows { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0 0; }
+.lf-card-rows dt { color: var(--lf-ink-soft); }
+.lf-card-rows dd { margin: 0; font-weight: 700; text-align: right; }
+.lf-ribbon { display: inline-block; padding: 2px 8px; border-radius: 3px; color: #fff; font: 800 12px/1.4 var(--lf-font); letter-spacing: 0.02em; }
+.lf-ribbon.q0 { background: #6b7287; }
+.lf-ribbon.q1 { background: var(--lf-q1); }
+.lf-ribbon.q2 { background: var(--lf-q2); }
+.lf-ribbon.q3 { background: #9a6c10; }
+
+/* ---- hearts, coins, small bits */
+.lf-hearts { display: inline-flex; gap: 2px; align-items: center; }
+.lf-coin { color: #8a6410; font-weight: 800; white-space: nowrap; }
+.lf-dim { color: var(--lf-ink-soft); }
+.lf-good-t { color: var(--lf-good); }
+.lf-bad-t { color: var(--lf-bad); }
+.lf-h3 { margin: 18px 0 8px; font: 800 17px/1.2 var(--lf-font-head); color: var(--lf-ink); }
+.lf-h3:first-child { margin-top: 0; }
+.lf-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2px solid var(--lf-paper-3); border-radius: 20px; background: var(--lf-paper); color: var(--lf-ink); font: 700 14px/1 var(--lf-font); cursor: pointer; }
+.lf-chip[aria-pressed="true"] { background: var(--lf-field-dark); border-color: var(--lf-field-dark); color: #fffaf0; }
+.lf-chip:hover, .lf-chip:focus-visible { border-color: var(--lf-ink); outline: none; }
+.lf-empty { padding: 18px; text-align: center; color: var(--lf-ink-soft); }
+
+/* ---- toasts (one at a time, under the clock — placed by the HUD) */
+.lf-toast { display: inline-flex; align-items: center; gap: 10px; max-width: min(92vw, 420px); padding: 8px 14px; border: 10px solid var(--lf-ink); border-image: var(--lf-fr-pill) 5 fill / 10px / 0 stretch; border-width: 0; border-radius: 6px; background: rgba(36, 34, 26, 0.9); color: var(--lf-paper); font: 700 15px/1.3 var(--lf-font); box-shadow: var(--lf-shadow); pointer-events: auto; animation: lf-toast-in 160ms ease-out; }
+.lf-toast.is-refused { color: #ffd9a0; }
+.lf-toast-go { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 4px; background: var(--lf-paper); color: var(--lf-ink); font: 800 13px/1 var(--lf-font); cursor: pointer; }
+@keyframes lf-toast-in { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lf-toast { animation: none; } }

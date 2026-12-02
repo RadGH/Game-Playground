@@ -2,6 +2,8 @@
    The almanac look: warm paper, ink, field greens and wheat, drawn crisp to sit with the pixel-art world.
    Screens use lf- classes in their own stylesheets (hud.css, windows.css, shop.css, map.css, creator.css, talk.css);
    a class is styled in one stylesheet only (lessons rule 52). */
+/* helper C: the screens' stylesheets (kept here so index.html needs no change; @import must come before any rule) */
+@import url("ui-kit.css");
 :root {
   /* paper and ink */
   --lf-paper: #f3ead2;

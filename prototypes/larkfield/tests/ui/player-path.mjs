@@ -15,6 +15,12 @@
 // round the farm's fences and trees), never in straight lines through walls.
 // Dev hooks (?dev=1, README "Dev hooks"): the clock is moved to the evening for bed and to the hours the townsfolk are
 // out, tomorrow's weather is forced to rain, and the waypoints come from the sim. Screenshots: test-results/larkfield/path/.
+// Round 2 leg (LF_LEG=r2 runs only it; default: round 1 then round 2): a resume point moved to autumn 2 (Farm Level 5,
+// coins, the maul and a rod, Forestry level 3 so a perk waits, the grilled-fish recipe) → chop a tree on the farm until it
+// falls (stump drawn) → pick apples from the farm's apple tree (fruit drawn in the crown) → split the logs at the woodpile (the stack grows) → fish from the pond's north shore (hold, tap
+// the bite, reel) → cook the catch at the stove and eat it → Hugo's yard: buy a coop → the night (passing out) → the
+// summary's perk pick → Ruben's pens: two hens + hay → the night → feed, water, open the doors, pet the hens → the
+// night → collect an egg → map / people / animals / skills by keyboard and pad (desktop) or touch (phones) → a storm.
 // Prints PASS / FAIL lines; exits 1 on any FAIL.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
@@ -28,6 +34,7 @@ const ALL = {
   landscape: { width: 844, height: 390, touch: true },
 };
 const sizes = (process.env.LF_SIZES || 'desktop,phone,landscape').split(',').filter(k => ALL[k]);
+const LEG = process.env.LF_LEG || 'all';          // r1 | r2 | all
 let fails = 0;
 const results = [];
 
@@ -190,6 +197,346 @@ async function run(tag) {
     return { label, t };
   }
 
+  // ================================================================ round 2: the deep systems, drawn and reachable
+  const r2shot = name => page.screenshot({ path: `${OUT}/${tag}-r2-${name}.png` });
+  const life = () => page.evaluate(() => window.gameEye.life());
+  const passNight = async (name, shotName) => {
+    await dev({ op: 'minute', minute: 1555 });                       // 01:55: he passes out at 02:00 (the night runs)
+    await page.waitForSelector('.lf-sum', { timeout: 60000 }).catch(() => {});
+    await nap(2200);
+    check(await page.locator('.lf-sum').isVisible(), `${name}: the night → the summary`);
+    if (shotName) await r2shot(shotName);
+  };
+  const sumContinue = async () => {
+    await page.locator('.lf-sum [data-continue]').first().click({ timeout: 5000 }).catch(() => page.keyboard.press('Escape'));
+    await nap(1500);
+    if ((await eye()).windows) await closeAll();
+    return eye();
+  };
+  const buyAt = async (shopId, items, { stay = false, there = false } = {}) => {
+    const sh = things.find(t => t.kind === 'shop' && t.id === shopId);
+    if (!check(!!sh, `${shopId}: the shop has a door the button knows`)) return false;
+    if (!there) {
+      const s = await go(sh.at, 1.2);
+      check(s.context?.kind === 'shop' && s.context.id === shopId, `walked to ${shopId}: the button says "${s.context?.label}"`);
+      await act();
+      await page.waitForSelector('.lf-shop', { timeout: 10000 }).catch(() => {});
+      await nap(1200);
+    }
+    for (const [item, n] of items) {
+      for (let k = 0; k < n; k++) {
+        const row = page.locator(`.lf-shop .lf-shop-pick[data-row^="${item}"]`).first();
+        if (!(await row.count())) { check(false, `${shopId}: no row for ${item}`); break; }
+        await row.scrollIntoViewIfNeeded().catch(() => {});
+        if (V.touch) await row.tap(); else await row.click();
+        await nap(350);
+        await tapEl('.lf-shop [data-add]'); await nap(700);
+      }
+    }
+    await page.waitForSelector('.lf-shop [data-buy]:not([disabled])', { timeout: 8000 }).catch(() => {});
+    await r2shot(`shop-${shopId}`);
+    const coins0 = (await eye()).money;
+    await page.locator('.lf-shop [data-buy]').first().click({ timeout: 5000 }).catch(() => {}); await nap(1600);
+    const coins1 = (await eye()).money;
+    check(coins1 < coins0, `${shopId}: bought ${items.map(([i, n]) => n + ' × ' + i).join(', ')} (${coins0} → ${coins1} coins)`);
+    if (!stay) await closeAll();
+    return coins1 < coins0;
+  };
+  const actDown = async () => { if (!V.touch) await page.keyboard.down('KeyE'); else { const b = await page.locator('.lf-hud-act').boundingBox(); await touch('touchStart', [[b.x + b.width / 2, b.y + b.height / 2]]); } };
+  const actUp = async () => { if (!V.touch) await page.keyboard.up('KeyE'); else await touch('touchEnd', []); };
+  const animalAt = async id => { const x = (await life()).animals.find(q => q.id === id)?.at; return x ? [x[0], x[2]] : null; };
+
+  async function round2() {
+    // ---- a resume point moved to autumn 2 (a Tuesday: apples and pears are in) at 09:00 on the porch, set up for round 2
+    await page.evaluate(() => window.gameEye.saveNow());
+    const fid = (await page.evaluate(() => window.gameEye.farms()))[0]?.id;
+    await page.evaluate(async id => {
+      const sv = (await window.gameEye.load(id)).save, p = sv.players.p1;
+      sv.clock = { ...sv.clock, season: 'autumn', day: 2, minute: 9 * 60 };
+      sv.farmLevel = { ...(sv.farmLevel || {}), level: Math.max(5, sv.farmLevel?.level || 0) };
+      sv.purse = 20000;
+      p.tools = { ...p.tools, maul: 'basic', fishing_rod: 'basic' };
+      p.skills = { ...(p.skills || {}), forestry: { ...(p.skills?.forestry || {}), level: 3, xp: Math.max(p.skills?.forestry?.xp || 0, 400) } };
+      p.recipes = [...new Set([...(p.recipes || []), 'grilled_fish'])];
+      p.energy = p.max || 100; p.pos = [-366, p.pos?.[1] ?? 10.5, 45]; p.yaw = Math.PI;
+      p.place = 'lark_hollow';
+      await window.gameEye.putSave(sv);
+    }, fid);
+    await page.reload();
+    await waitEye(s => s.screen === 'title', 120000);
+    await page.waitForFunction(() => !document.querySelector('.lf-front-title.is-bare'), null, { timeout: 120000 });
+    await tapEl('.lf-front-title [data-act="continue"]');
+    await waitEye(s => s.play && s.me, 180000);
+    await nap(2000);
+    let s = await eye();
+    check(s.clock.season === 'autumn' && s.clock.day === 2, `round 2 starts on autumn 2 at ${Math.floor(s.clock.minute / 60)}:${String(s.clock.minute % 60).padStart(2, '0')}`);
+    things = await page.evaluate(() => window.gameEye.things());
+
+    // ---- 1. chop a tree on the farm until it falls
+    const trees = (await page.evaluate(() => window.gameEye.trees(-366, 40, 60))).filter(t => !['sapling', 'seed', 'ancient'].includes(t.stage) && /^(oak|beech|maple|birch|silver_birch|willow|aspen|pine)$/.test(t.species)).map(t => ({ ...t, d: Math.hypot(t.at[0] + 366, t.at[1] - 44) })).sort((a, b) => a.d - b.d);
+    let felled = null;
+    for (const tr of trees.slice(0, 4)) {
+      // stand ~1.7 m from the trunk on the porch's side, the last steps toward it (he faces the tree)
+      const dx = -366 - tr.at[0], dz = 44 - tr.at[1], L = Math.hypot(dx, dz) || 1;
+      await go([tr.at[0] + dx / L * 3.4, tr.at[1] + dz / L * 3.4], 0.5);
+      await walkTo([tr.at[0] + dx / L * 1.7, tr.at[1] + dz / L * 1.7], 0.3);
+      await nap(400);
+      s = await eye();
+      if (s.context?.kind !== 'tree' || s.context.label !== 'Chop') continue;
+      check(/Chop/.test(s.context.label), `by a ${tr.species} the button says "${s.context.label}"`);
+      await r2shot('01-tree');
+      const logs = st => (st.me.bag || []).filter(b => /^log_/.test(b.item)).reduce((a, b) => a + b.n, 0);
+      const bag0 = logs(s);
+      for (let k = 0; k < 30; k++) {
+        await act(); await nap(650);
+        const f = (await life()).forest;
+        if ((f?.felled || []).includes(tr.key) || (f?.stumps || []).some(x => x.key === tr.key)) { felled = tr; break; }
+      }
+      await nap(900);
+      await r2shot('02-falling');
+      s = await eye();
+      check(!!felled && logs(s) > bag0, `the ${tr.species} falls (${tr.key}): logs ${bag0} → ${logs(s)}`);
+      break;
+    }
+    if (!felled) check(false, `no tree to chop near the farmhouse (${trees.length} found)`);
+    await nap(3500);
+    s = await eye();
+    check(s.render?.falling === 0, 'the falling tree has gone (its chunk draws the stump)');
+    if (felled) check(s.context?.kind === 'tree' && /stump/i.test(s.context.label), `the stump: the button says "${s.context?.label}"`);
+    await r2shot('03-stump');
+
+    // ---- 1b. the farm's apple tree: fruit drawn in its crown, the button picks it
+    const fruitList = (await life()).forest?.fruit || [];
+    const ft = fruitList.filter(x => x.n > 0).sort((a, b) => Math.hypot(a.at[0] + 366, a.at[1] - 44) - Math.hypot(b.at[0] + 366, b.at[1] - 44))[0];
+    if (check(!!ft && (await eye()).render?.life?.fruit > 0, `fruit waiting on the farm's orchard trees (${fruitList.map(x => x.item + ' ' + x.n).join(', ')}; ${(await eye()).render?.life?.fruit} drawn)`)) {
+      const dx = -366 - ft.at[0], dz = 44 - ft.at[1], L = Math.hypot(dx, dz) || 1;
+      await go([ft.at[0] + dx / L * 3.6, ft.at[1] + dz / L * 3.6], 0.5);
+      await walkTo([ft.at[0] + dx / L * 1.8, ft.at[1] + dz / L * 1.8], 0.3);
+      await nap(500);
+      s = await eye();
+      check(s.context?.kind === 'tree' && /^Pick/.test(s.context.label), `under the ${ft.item} tree the button says "${s.context?.label}"`);
+      await r2shot('03b-fruit');
+      const n0 = bagN(s, ft.item);
+      await act(); await nap(1200);
+      const n1 = bagN(await eye(), ft.item);
+      check(n1 > n0, `picked ${ft.item}s (${n0} → ${n1})`);
+    }
+
+    // ---- 2. split at the woodpile; the stack grows
+    const wp = things.find(t => t.kind === 'woodpile');
+    s = await go(wp.at, 0.9);
+    check(s.context?.kind === 'woodpile' && /Split/.test(s.context.label), `at the chopping block the button says "${s.context?.label}"`);
+    const pile0 = (await life()).woodpile?.total ?? 0;
+    for (let k = 0; k < 14 && (await eye()).context?.label?.startsWith('Split'); k++) { await act(); await nap(700); }
+    const W = (await life()).woodpile;
+    s = await eye();
+    check((W?.total ?? 0) > pile0 && s.render?.life?.logs > 0, `split into the woodpile: ${pile0} → ${W?.total} pieces, ${W?.steps} of 10 steps (${s.render?.life?.logs} pieces drawn on the stack)`);
+    if (s.context?.kind === 'woodpile' && !/Split/.test(s.context.label)) {
+      await act(); await nap(900);
+      check(await page.locator('.lf-win').filter({ hasText: /Seasoned|Drying/ }).count() > 0, 'no logs left: the woodpile card opens (seasoned / drying)');
+      await r2shot('04-woodpile-card');
+      await closeAll();
+    }
+    await walkTo([wp.at[0] + 2.5, wp.at[1] + 2], 0.5);
+    await r2shot('05-woodpile');
+
+    // ---- 3. fish from the farm pond's north shore
+    s = await go([-440, 100.5], 0.6);
+    for (let k = 0; k < 10 && s.context?.kind !== 'water'; k++) { await walkTo([-440, s.me.pos[2] + 0.6], 0.2); s = await eye(); }
+    check(s.context?.kind === 'water', `on the pond's shore the button says "${s.context?.label}"`);
+    let caught = null;
+    for (let cast = 0; cast < 10 && !caught; cast++) {
+      await actDown(); await nap(700);
+      if (cast === 0) await r2shot('06-cast-aim');
+      await actUp();
+      // the bite: tap within the hook window
+      await page.waitForFunction(() => { const f = window.gameEye.state().fishing; return f && (f.phase === 'bite' || f.phase === 'done'); }, null, { timeout: 45000, polling: 30 }).catch(() => {});
+      const ph = (await eye()).fishing?.phase;
+      if (cast === 0) await r2shot('07-line');
+      if (ph !== 'bite') { await nap(3500); continue; }
+      await act(60);
+      // reel: hold while the tension is low, ease off when it climbs
+      const t0 = Date.now(); let down = false, shot = false;
+      while (Date.now() - t0 < 40000) {
+        const f = await page.evaluate(() => window.gameEye.G.snap?.fishing);
+        if (!f || f.phase === 'done' || f.phase === 'aim') break;
+        if (f.phase === 'reel') {
+          const want = (f.tension ?? 0) < 0.62;
+          if (want && !down) { await actDown(); down = true; } else if (!want && down) { await actUp(); down = false; }
+          if (!shot && (f.tension ?? 0) > 0.3) { await r2shot('08-reel'); shot = true; }
+        }
+        await nap(45);
+      }
+      if (down) await actUp();
+      await nap(300);
+      const done = await page.evaluate(() => window.gameEye.G.snap?.fishing);
+      if (done?.result === 'caught') { const k = await page.evaluate(id => window.gameEye.ui.data.items?.[id]?.kind, done.fish); if (k === 'fish') { caught = done.fish; await r2shot('09-caught'); } else console.log(`  (${tag}: reeled in ${done.fish}, casting again)`); }
+      await nap(3200);
+    }
+    check(!!caught, `caught a fish: ${caught || 'none in 10 casts'}`);
+
+    // ---- 4. cook it at the stove, eat it
+    const stove = things.find(t => t.kind === 'stove');
+    s = await go(stove.at, 0.7);
+    check(s.context?.kind === 'stove', `at the kitchen stove the button says "${s.context?.label}"`);
+    await act();
+    await page.waitForSelector('.lf-cook', { timeout: 10000 }).catch(() => {});
+    await nap(900);
+    await r2shot('10-stove');
+    const cookBtn = page.locator('.lf-cook [data-cook="grilled_fish"]');
+    if (check(await cookBtn.count() > 0, 'the stove offers Grilled fish')) { if (V.touch) await cookBtn.first().tap(); else await cookBtn.first().click(); }
+    await nap(1500);
+    s = await eye();
+    const dish = (s.me.bag || []).find(b => b.item === 'grilled_fish');
+    check(!!dish, `cooked: grilled fish in the bag (${dish?.n || 0})`);
+    await closeAll();
+    if (dish) {
+      const e0 = (await eye()).me.energy;
+      if (!V.touch) await page.keyboard.press('KeyI'); else { await tapEl('.lf-hud-menu'); await nap(500); await tapEl('.lf-mnu-row[data-go="backpack"]'); }
+      await page.waitForSelector('.lf-bag', { timeout: 8000 }).catch(() => {});
+      await nap(600);
+      const slot = page.locator('.lf-bag-slot[aria-label^="Grilled fish"]').first();
+      if (await slot.count()) { if (V.touch) await slot.tap(); else await slot.click(); }
+      await nap(500);
+      await r2shot('11-eat');
+      await tapEl('.lf-bag [data-do="eat"]').catch(() => {});
+      await nap(1200);
+      s = await eye();
+      const left = (s.me.bag || []).filter(b => b.item === 'grilled_fish').reduce((a, b) => a + b.n, 0);
+      check(left < dish.n && s.me.energy >= e0, `ate the grilled fish (energy ${e0} → ${s.me.energy})`);
+      await closeAll();
+    }
+
+    // ---- 5. Hugo's yard: a coop (built tonight); the night; the summary's perk pick
+    await buyAt('yard', [['build_coop', 1]]);
+    await passNight('night A', 'sum-perk');
+    const perkBtn = page.locator('.lf-sum [data-perk]');
+    if (check(await perkBtn.count() > 0, 'the summary offers "Choose a perk"')) {
+      await tapEl('.lf-sum [data-perk]'); await nap(900);
+      await r2shot('12-perk');
+      await tapEl('.lf-perk [data-pick]'); await nap(600);
+      await tapEl('.gdlg-ok'); await nap(1200);
+      const picked = await page.evaluate(() => window.gameEye.G.snap?.me?.perks?.forestry);
+      check(picked && Object.keys(picked).length > 0, `a forestry perk chosen (${JSON.stringify(picked)})`);
+    }
+    s = await sumContinue();
+    // ---- 6. Ruben's pens: two hens and hay; the night
+    // an animal is one to a basket (the sim: "Just the one"), so two baskets
+    await buyAt('pens', [['animal_chicken', 1], ['hay', 3]], { stay: true });
+    await buyAt('pens', [['animal_chicken', 1]], { there: true });
+    await passNight('night B');
+    s = await sumContinue();
+    // ---- 7. the hens arrived: feed, water, open the doors, pet them
+    let L = await life();
+    const coop = L.buildings.find(b => /coop/.test(b.kind));
+    check(!!coop && L.animals.length >= 2, `the coop stands on its plot and ${L.animals.length} hens arrived`);
+    if (coop) {
+      s = await go(coop.door, 0.8);
+      const said = [];
+      for (let k = 0; k < 6 && s.context?.kind === 'building' && s.context.label !== 'Shut the doors'; k++) {
+        const lbl = s.context.label; said.push(lbl);
+        await act(); await nap(900); s = await eye();
+        if (s.context?.label === lbl) break;
+      }
+      console.log(`  (${tag}: at the coop door: ${said.join(' → ')} → ${s.context?.label})`);
+      const b = (await page.evaluate(() => window.gameEye.G.snap?.buildings || [])).find(x => x.id === coop.id);
+      check(b && b.hopper > 0 && b.water && b.out, `at the coop door: fed (hopper ${b?.hopper}), water filled, doors open`);
+      await nap(4000);
+      await r2shot('13-coop');
+      for (const a of (await life()).animals) {
+        await walkTo(() => animalAt(a.id), 1.3, 20000);
+        s = await eye();
+        if (s.context?.kind === 'animal') { await act(); await nap(800); }
+      }
+      const petted = (await life()).animals.filter(a => a.today?.pet).length;
+      check(petted >= 2, `petted ${petted} hens`);
+      await r2shot('14-hens');
+    }
+    await passNight('night C');
+    s = await sumContinue();
+    // ---- 8. an egg
+    L = await life();
+    const ready = L.animals.find(a => a.ready?.length);
+    check(!!ready, `a hen has something ready (${JSON.stringify(L.animals.map(a => a.ready))})`);
+    if (ready) {
+      const eggs = st => bagN(st, 'egg') + bagN(st, 'egg_large');
+      const eggs0 = eggs(await eye());
+      await walkTo(() => animalAt(ready.id), 1.3, 30000);
+      s = await eye();
+      check(s.context?.kind === 'animal' && /Collect/.test(s.context.label), `by the hen the button says "${s.context?.label}"`);
+      await act(); await nap(1000);
+      const eggs1 = eggs(await eye());
+      check(eggs1 > eggs0, `collected an egg (${eggs0} → ${eggs1})`);
+      await r2shot('15-egg');
+    }
+
+    // ---- 9. map / people / animals / skills: keyboard + pad (desktop), touch (phones)
+    const opened = async () => page.evaluate(() => [...document.querySelectorAll('.lf-shade, .gdlg-modal')].filter(e => e.getBoundingClientRect().width > 2).length);
+    const screens = [['map', 'KeyM', 3], ['people', 'KeyP', 13], ['skills', 'KeyK', null], ['animals', null, null]];
+    const portraitsDrawn = async id => { if (id !== 'people' && id !== 'animals') return; const st = (await eye()).stills; check(st.some(x => x.done), `${id}: portraits drawn into the rows (${st.filter(x => x.done).length} / ${st.length})`); };
+    if (!V.touch) {
+      await page.evaluate(() => { window.__pad.on = false; });
+      for (const [id, key] of screens) {
+        if (key) { await page.keyboard.press(key); await nap(1400); }
+        else {
+          await page.keyboard.press('Escape'); await nap(500);
+          let ok = false;
+          for (let k = 0; k < 24; k++) { if (await page.evaluate(i => document.activeElement?.dataset?.go === i, id)) { ok = true; break; } await page.keyboard.press('Tab'); await nap(60); }
+          if (ok) { await page.keyboard.press('Enter'); await nap(1400); }
+        }
+        const cur = (await eye()).screen;
+        check(cur === id && await opened() > 0, `keyboard: ${key ? key.replace('Key', '') : 'Esc → ☰ → Tab'} opens ${id} (${cur})`);
+        await nap(id === 'people' || id === 'animals' ? 3500 : 800);
+        await r2shot(`16-key-${id}`);
+        await portraitsDrawn(id);
+        for (let k = 0; k < 4 && await opened(); k++) { await page.keyboard.press('Escape'); await nap(450); }
+        check(!(await opened()), `keyboard: Esc closes ${id}`);
+      }
+      await page.evaluate(() => { window.__pad.on = true; });
+      const btn = async (i, ms = 140) => { await page.evaluate(i => { const b = window.__pad.pad.buttons[i]; b.pressed = true; b.value = 1; window.__pad.pad.timestamp++; }, i); await nap(ms); await page.evaluate(i => { const b = window.__pad.pad.buttons[i]; b.pressed = false; b.value = 0; window.__pad.pad.timestamp++; }, i); await nap(220); };
+      for (const [id, , padBtn] of screens) {
+        if (padBtn != null) { await btn(padBtn); await nap(1200); }
+        else {
+          await btn(9); await nap(500);
+          for (let d = 0; d < 14; d++) { if (await page.evaluate(i => document.querySelector('.pad-focus')?.dataset?.go === i, id)) break; await btn(13); }
+          await btn(0); await nap(1200);
+        }
+        const cur = (await eye()).screen;
+        check(cur === id && await opened() > 0, `pad: ${padBtn === 3 ? 'Y' : padBtn === 13 ? 'd-pad down' : 'Start → ☰ → A'} opens ${id} (${cur})`);
+        await r2shot(`17-pad-${id}`);
+        for (let q = 0; q < 4 && await opened(); q++) await btn(1, 120);
+        check(!(await opened()), `pad: B closes ${id}`);
+      }
+      await page.evaluate(() => { window.__pad.on = false; });
+    } else {
+      for (const [id] of screens) {
+        await tapEl('.lf-hud-menu').catch(() => {}); await nap(600);
+        const row = page.locator(`.lf-mnu-row[data-go="${id}"]`);
+        if (await row.count()) { await row.scrollIntoViewIfNeeded().catch(() => {}); await row.tap(); }
+        await nap(id === 'people' || id === 'animals' ? 3500 : 1200);
+        const cur = (await eye()).screen;
+        check(cur === id && await opened() > 0, `touch: ☰ → ${id} opens (${cur})`);
+        await r2shot(`16-touch-${id}`);
+        await portraitsDrawn(id);
+        for (let k = 0; k < 4 && await opened(); k++) await closeTop();
+        check(!(await opened()), `touch: ✕ closes ${id}`);
+      }
+    }
+
+    // ---- 10. a storm day (forced): rain, gloom; strikes come as the sim rolls them
+    await dev({ op: 'weather', kind: 'storm', when: 'today' });
+    await nap(8000);
+    await r2shot('18-storm');
+    const wx = (await eye()).weather;
+    check(wx === 'storm' || wx === 'rain', `a forced storm day draws (${wx}; look at the screenshot)`);
+    // the bolt + flash as a strike event draws them (a strike's own timing is the sim's: shown here on demand)
+    const st = await eye();
+    await page.evaluate(p => window.gameEye.R.life.strike([p[0] + 9, p[2] - 6]), st.me.pos);
+    await nap(60);
+    await r2shot('19-strike');
+    check((await eye()).render?.life != null, 'a lightning strike: the bolt and the flash (look at the screenshot)');
+  }
+
   try {
     // ---------------------------------------------------------------- 1. title → creator → names → loading → farm
     await page.goto(BASE);
@@ -230,6 +577,7 @@ async function run(tag) {
       check(hit, 'elementFromPoint at the context button = the button');
     }
 
+    if (LEG !== 'r2') {
     // ---------------------------------------------------------------- 2. W / the stick moves the farmer UP the screen
     s = await go([-358, 54], 0.6);
     const p0 = s.me.pos;
@@ -507,6 +855,8 @@ async function run(tag) {
     await nap(3000);
     await shot('23-night-pond');
     check(true, 'night by the pond (look at the screenshot: moon glints)');
+    }
+    if (LEG !== 'r1') await round2();
     check(!errors.length, `zero console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
   } catch (e) {
     check(false, `stopped: ${e.message.split('\n')[0]}`);

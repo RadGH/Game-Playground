@@ -1,8 +1,7 @@
-{
- "_doc": "Game sound names → Sound Lab ids (sfx/js/sfx.js; PLAN §7 L7; js/client/audio/sound.js). Minimal and grounded: no jingles. bus = effects | ambience | ui (the Sound Lab's sfx / ambience / ui buses, which follow the catalog's category); loop only for the beds (bed: true). vol = gain on top of the Sound Lab's loudness normalising; pitch = playback rate (the same recording made lighter / heavier for another surface); gap = the fewest seconds between two plays (footsteps, the text blip). Ids must exist in sfx/data/catalog.json (tests/data.test.mjs).",
+{ "_doc": "Game sound names → Sound Lab ids (sfx/js/sfx.js; PLAN §7 L7; js/client/audio/sound.js). Minimal and grounded: no jingles. bus = effects | ambience | ui (the Sound Lab's sfx / ambience / ui buses, which follow the catalog's category); loop only for the beds (bed: true). vol = gain on top of the Sound Lab's loudness normalising; pitch = playback rate (the same recording made lighter / heavier for another surface); gap = the fewest seconds between two plays (footsteps, the text blip). Round 2 adds chop / split / tree_fall, splash_big / reel, sizzle / fire, thunder and the farm animals' calls (call_*). Ids must exist in sfx/data/catalog.json (tests/data.test.mjs).",
  "step_grass": { "sfx": "travel.step.soft", "bus": "effects", "loop": false, "vol": 0.35, "pitch": 1.05, "gap": 0.18 },
  "step_dirt": { "sfx": "travel.step.soft", "bus": "effects", "loop": false, "vol": 0.42, "pitch": 0.88, "gap": 0.18 },
- "step_gravel": { "sfx": "travel.step", "bus": "effects", "loop": false, "vol": 0.38, "pitch": 1.0, "gap": 0.18 },
+ "step_gravel": { "sfx": "travel.step", "bus": "effects", "loop": false, "vol": 0.38, "pitch": 1, "gap": 0.18 },
  "step_wood": { "sfx": "travel.step", "bus": "effects", "loop": false, "vol": 0.4, "pitch": 1.25, "gap": 0.18 },
  "hoe": { "sfx": "build.place", "bus": "effects", "loop": false, "vol": 0.45, "pitch": 1.2 },
  "water": { "sfx": "water.pour", "bus": "effects", "loop": false, "vol": 0.55 },
@@ -16,5 +15,17 @@
  "bed_night": { "sfx": "ambience.night", "bus": "ambience", "loop": true, "bed": true, "vol": 0.6 },
  "bed_rain": { "sfx": "ambience.rain.light", "bus": "ambience", "loop": true, "bed": true, "vol": 0.75 },
  "bed_storm": { "sfx": "ambience.rain.heavy", "bus": "ambience", "loop": true, "bed": true, "vol": 0.8 },
- "bed_wind": { "sfx": "ambience.wind", "bus": "ambience", "loop": true, "bed": true, "vol": 0.5 }
+ "bed_wind": { "sfx": "ambience.wind", "bus": "ambience", "loop": true, "bed": true, "vol": 0.5 },
+ "chop": { "sfx": "wood.chop", "bus": "effects", "loop": false, "vol": 0.6, "gap": 0.12 },
+ "split": { "sfx": "wood.chop", "bus": "effects", "loop": false, "vol": 0.55, "pitch": 0.82, "gap": 0.12 },
+ "tree_fall": { "sfx": "fragment.crash.large", "bus": "effects", "loop": false, "vol": 0.5, "pitch": 0.62 },
+ "splash_big": { "sfx": "water.splash.big", "bus": "effects", "loop": false, "vol": 0.5 },
+ "reel": { "sfx": "rope.creak", "bus": "effects", "loop": false, "vol": 0.35, "pitch": 1.7, "gap": 0.5 },
+ "sizzle": { "sfx": "fire.crackle", "bus": "effects", "loop": false, "vol": 0.5, "pitch": 1.3 },
+ "fire": { "sfx": "fire.whoosh", "bus": "effects", "loop": false, "vol": 0.4, "pitch": 0.85 },
+ "thunder": { "sfx": "thunder", "bus": "ambience", "loop": false, "vol": 0.8 },
+ "call_hen": { "sfx": "animal.hen.cluck", "bus": "effects", "loop": false, "vol": 0.45, "gap": 1.5 },
+ "call_cow": { "sfx": "animal.cow.moo", "bus": "effects", "loop": false, "vol": 0.45, "gap": 3 },
+ "call_sheep": { "sfx": "animal.sheep.bleat", "bus": "effects", "loop": false, "vol": 0.45, "gap": 2 },
+ "call_pig": { "sfx": "animal.pig.oink", "bus": "effects", "loop": false, "vol": 0.45, "gap": 2 }
 }

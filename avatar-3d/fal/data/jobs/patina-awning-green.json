@@ -1,0 +1,34 @@
+{
+ "endpoint": "fal-ai/patina/material",
+ "name": "patina-awning-green",
+ "price": 0.0415,
+ "input": {
+  "prompt": "seamless fabric texture, green and cream awning stripe canvas, wide even vertical stripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "resolved": {
+  "prompt": "seamless fabric texture, green and cream awning stripe canvas, wide even vertical stripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "note": "PATINA round 2 (bold cloth): Green-cream awning stripe (base colour only, 1024², made once)",
+ "tag": "patina-bold-2",
+ "request_id": "01a237ca-21f0-7801-b6e6-99e938e0aacd",
+ "status_url": "https://queue.fal.run/fal-ai/patina/requests/01a237ca-21f0-7801-b6e6-99e938e0aacd/status",
+ "response_url": "https://queue.fal.run/fal-ai/patina/requests/01a237ca-21f0-7801-b6e6-99e938e0aacd",
+ "submitted": "2026-12-02T17:25:23.690Z",
+ "logged": true
+}

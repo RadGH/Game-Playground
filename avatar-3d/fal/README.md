@@ -4,6 +4,7 @@
 **Play:** `avatar-3d/fal/index.html` on the dev server (8401) or stable (8400): Enemies (group Oathwild + Weapons card), Scenery, Dressing room, Makers, Costs. Review: `?tab=enemies&round=oathwild3`, `?tab=scenery&review=1`, `?tab=costs`.
 **Next:** the owner reviews the flagged models (`?review=1`) and decides each one: keep, redraw + remake, or leave to the game's kit model. Older: imp wings, bell maul, bounty hunter knees.
 **PATINA texture test (2026-12-02):** 8 seamless cloth / wall textures for US$0.33 — `patina/README.md`, picture `patina/comparison.png`.
+**PATINA round 2, bold cloth (2026-12-02):** 16 plaid / denim / stripe / check swatches for US$0.66 (13 keep, 3 drop, no creatures) — `patina/README.md` "Round 2", picture `patina/comparison-2.png`.
 **Parked:** dragon (owner: not yet); goblin-shaped armour; capes; finger bones; the remaining Chibi 2.6 catalog.
 
 ## Who uses these files

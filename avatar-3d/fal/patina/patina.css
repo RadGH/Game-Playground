@@ -20,3 +20,18 @@ p { margin: 4px 0 10px; color: var(--dim); }
 .walls { grid-template-columns: repeat(4, 1fr); }
 .walls .card .tile { background-size: auto; }
 @media (max-width: 700px) { .row, .pair, .walls { grid-template-columns: repeat(2, 1fr); } }
+/* round 2 */
+#round2 { padding-bottom: 8px; }
+.r2grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.r2 { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.r2 .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; align-items: end; }
+.r2 .tile { aspect-ratio: 1; border-radius: 4px; background-size: 50% 50%; background-repeat: repeat; }
+.r2 canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
+.r2 .lbl { margin-top: 5px; font-weight: 600; font-size: 14px; }
+.r2 .sub { font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+.r2 .verdict { margin-top: 4px; font-size: 13px; }
+.r2 .verdict b { padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+.r2 .verdict.keep b { background: #2f6b3a; }
+.r2 .verdict.drop b { background: #7a2d28; }
+.r2 .verdict.maybe b { background: #7a6326; }
+@media (max-width: 900px) { .r2grid { grid-template-columns: 1fr; } }

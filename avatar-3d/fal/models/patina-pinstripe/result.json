@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d541/3Ff_v0HCgKi-uwz7zVK7X_fqW5TFhj.png",
+   "content_type": "image/png",
+   "file_name": "3Ff_v0HCgKi-uwz7zVK7X_fqW5TFhj.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d543/JNGfQJk09YYKnw8xKOOx7_bcU4khQz.png",
+   "content_type": "image/png",
+   "file_name": "JNGfQJk09YYKnw8xKOOx7_bcU4khQz.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 1891714176,
+ "prompt": "seamless fabric texture, navy blue wool with narrow white pinstripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+ "timings": {
+  "texture_generation": 7.592590700000073,
+  "pbr_prediction": 14.527536202000192
+ }
+}

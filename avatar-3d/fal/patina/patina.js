@@ -139,4 +139,35 @@ for (const [kid, fid, fm] of [['plaster', 'plaster', 2.4], ['planks', 'wood-plan
 	walls.append(wallCard(k.draw, k.metres, `House Kit today: ${kid}`, `Codex painting · ${k.metres} m repeat`));
 	walls.append(wallCard((g, t) => g.drawImage(sw[fid], 0, 0, t, t), fm, `PATINA: ${label(fid)}`, `fal.ai · ${fm} m repeat (assumed)`));
 }
+// ---- Round 2: bold cloth patterns, each on both outfits (same mask + light method as section 2)
+const P2 = await (await fetch('prompts-2.json')).json();
+const jobs2 = spend.jobs.filter(j => j.tag === 'patina-bold-2');
+const cap2 = spend.rounds.find(r => r.tag === 'patina-bold-2')?.cap ?? 1;
+document.getElementById('cost2').insertAdjacentHTML('beforeend', ` <b>Spent US$${jobs2.reduce((a, j) => a + j.price, 0).toFixed(2)} of the US$${cap2.toFixed(2)} cap</b> (${jobs2.length} jobs, US$${jobs2[0]?.price.toFixed(3)} each).`);
+const sw2 = {};
+await Promise.all(P2.swatches.map(async s => { sw2[s.id] = await img(s.id + '.png'); }));
+async function dressed(B, swatch) {
+	const a = await createTabard({ body: B.body, items: B.items, clip: 'idle', keepCanvas: true });
+	await new Promise(r => setTimeout(r, 150));
+	if (swatch) {
+		layCloth(a.canvas, swatch, B.hue, B.width);
+		a.root.traverse(o => { if (o.isSkinnedMesh && o.material?.map?.image === a.canvas) o.material.map.needsUpdate = true; });
+	}
+	return shoot(a, '', !swatch).querySelector('canvas');
+}
+function r2card(title, sub, tileSrc, canvases, verdict) {
+	const c = document.createElement('div'); c.className = 'r2';
+	const trio = document.createElement('div'); trio.className = 'trio';
+	const t = document.createElement('div'); t.className = 'tile';
+	if (tileSrc) t.style.backgroundImage = `url(${tileSrc})`; else t.style.visibility = 'hidden';
+	trio.append(t, ...canvases); c.append(trio);
+	c.insertAdjacentHTML('beforeend', `<div class="lbl">${title}</div><div class="sub">${sub}</div>`);
+	if (verdict) c.insertAdjacentHTML('beforeend', `<div class="verdict ${verdict.call}"><b>${verdict.call}</b>${verdict.why}</div>`);
+	return c;
+}
+document.getElementById('r2before').append(r2card('Before (current paintings)', 'woman · wanderer (blue) | man · mossgrove (green)', null, [await dressed(BODIES[0]), await dressed(BODIES[1])]));
+for (const s of P2.swatches) {
+	const cs = [await dressed(BODIES[0], sw2[s.id]), await dressed(BODIES[1], sw2[s.id])];
+	document.getElementById('r2').append(r2card(s.label, `${s.group} · ${s.id}.png · “${s.pattern}”`, s.id + '.png', cs, s.verdict));
+}
 state.done = true;

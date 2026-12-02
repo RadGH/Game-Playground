@@ -1,0 +1,167 @@
+{
+ "_doc": "PATINA round 2 (2026-12-02): bold cloth patterns only, for Tabard clothing (Larkfield farm + Oathwild). One fal-ai/patina/material job each, made once (no redos). Prompt = lead + pattern + tail. No style words (round 1's 'fantasy MMO' style line is blamed for the deer and blob creatures).",
+ "lead": "seamless fabric texture",
+ "tail": "bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+ "swatches": [
+  {
+   "id": "buffalo-check",
+   "group": "plaid",
+   "label": "Blue-black buffalo check",
+   "pattern": "blue and black buffalo check flannel, large even squares",
+   "verdict": {
+    "call": "keep",
+    "why": "big clean squares, reads at a glance on both bodies; no creatures, seams clean"
+   }
+  },
+  {
+   "id": "tartan-green",
+   "group": "plaid",
+   "label": "Green-yellow tartan",
+   "pattern": "green and yellow tartan plaid with dark green bands and thin yellow lines",
+   "verdict": {
+    "call": "keep",
+    "why": "reads clearly; very loud lime and yellow, tone down saturation before a game uses it"
+   }
+  },
+  {
+   "id": "flannel-brown",
+   "group": "plaid",
+   "label": "Brown-orange flannel plaid",
+   "pattern": "brown and orange flannel plaid with cream lines",
+   "verdict": {
+    "call": "keep",
+    "why": "warm farm-shirt flannel, reads on both; seams clean"
+   }
+  },
+  {
+   "id": "tartan-grey",
+   "group": "plaid",
+   "label": "Grey-red tartan",
+   "pattern": "grey and red tartan plaid with charcoal bands and thin red lines",
+   "verdict": {
+    "call": "keep",
+    "why": "grey checks with red lines read on both; quieter, good for a work coat"
+   }
+  },
+  {
+   "id": "denim-dark",
+   "group": "denim",
+   "label": "Dark indigo denim",
+   "pattern": "dark indigo blue denim with a visible diagonal twill weave",
+   "verdict": {
+    "call": "keep",
+    "why": "reads as jeans blue with a grain; twill lines vanish at size but the colour carries it (like round 1 denim)"
+   }
+  },
+  {
+   "id": "denim-faded",
+   "group": "denim",
+   "label": "Faded light denim",
+   "pattern": "faded light blue washed denim with a visible diagonal twill weave",
+   "verdict": {
+    "call": "drop",
+    "why": "too bright sky-blue; reads as plain cyan cloth, not worn denim"
+   }
+  },
+  {
+   "id": "duck-canvas",
+   "group": "denim",
+   "label": "Brown canvas duck cloth",
+   "pattern": "tan brown heavy canvas duck cloth work fabric with a coarse plain weave",
+   "verdict": {
+    "call": "drop",
+    "why": "reads as plain tan, no pattern at character size; a flat paint does the same for free"
+   }
+  },
+  {
+   "id": "ticking",
+   "group": "stripe",
+   "label": "Blue-white ticking stripe",
+   "pattern": "blue and white ticking stripe cotton, wide vertical stripes",
+   "verdict": {
+    "call": "keep",
+    "why": "bold blue-white stripes read on both; seams clean"
+   }
+  },
+  {
+   "id": "stripe-red",
+   "group": "stripe",
+   "label": "Red-white bold stripe",
+   "pattern": "red and white bold wide vertical stripes cotton",
+   "verdict": {
+    "call": "keep",
+    "why": "boldest of all, reads instantly; candy-stripe loud, best for aprons, awnings, jesters"
+   }
+  },
+  {
+   "id": "awning-green",
+   "group": "stripe",
+   "label": "Green-cream awning stripe",
+   "pattern": "green and cream awning stripe canvas, wide even vertical stripes",
+   "verdict": {
+    "call": "keep",
+    "why": "green-cream stripes read clearly; seams clean"
+   }
+  },
+  {
+   "id": "pinstripe",
+   "group": "stripe",
+   "label": "Navy pinstripe (fine test)",
+   "pattern": "navy blue wool with narrow white pinstripes",
+   "verdict": {
+    "call": "keep",
+    "why": "came back as a navy grid check, not a pinstripe; not too fine, reads well as a check"
+   }
+  },
+  {
+   "id": "gingham",
+   "group": "check",
+   "label": "Red-white gingham",
+   "pattern": "red and white gingham check cotton, large squares",
+   "verdict": {
+    "call": "keep",
+    "why": "classic red-white check reads on both; a faint thin line at the tile seam, hardly visible"
+   }
+  },
+  {
+   "id": "houndstooth",
+   "group": "check",
+   "label": "Black-white houndstooth",
+   "pattern": "black and white houndstooth wool, large houndstooth shapes",
+   "verdict": {
+    "call": "keep",
+    "why": "bold black-white reads, a bit broken in shape up close; fine at character size"
+   }
+  },
+  {
+   "id": "windowpane",
+   "group": "check",
+   "label": "Mustard-brown windowpane",
+   "pattern": "mustard yellow wool with a large brown windowpane check",
+   "verdict": {
+    "call": "keep",
+    "why": "reads more like a mustard plaid than a windowpane; bold and warm"
+   }
+  },
+  {
+   "id": "patchwork",
+   "group": "other",
+   "label": "Patchwork quilt",
+   "pattern": "patchwork quilt of sewn square cotton patches in red, blue, cream and brown with stitched seams",
+   "verdict": {
+    "call": "keep",
+    "why": "big patches read; blocks shift slightly at the tile seam, patchwork hides it"
+   }
+  },
+  {
+   "id": "herringbone",
+   "group": "other",
+   "label": "Large herringbone weave",
+   "pattern": "large chevron herringbone weave wool in brown and cream",
+   "verdict": {
+    "call": "drop",
+    "why": "zigzag melts into plain oatmeal speckle at character size"
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 69.11,
+ "total": 69.78,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -17,6 +17,14 @@
    "cap": 1.5,
    "before": 68.78,
    "rule": "Owner 2026-12-02: \"let's try it and generate some cloth and other textures\" + \"Would it be useful to generate wood and plastered wall textures for the house kit?\" Hard cap US$1.50, NO REDOS: 8 jobs (6 cloth, 2 house walls), each made once, base colour map only at 1024 square, shown to the owner as is."
+  },
+  {
+   "tag": "patina-bold-2",
+   "name": "PATINA bold cloth patterns, round 2 (2026-12-02)",
+   "added": 0,
+   "cap": 1,
+   "before": 69.11,
+   "rule": "Owner 2026-12-02: Patina ONLY for BOLD cloth patterns (plaid, denim, big stripes/checks) on Tabard clothing — fine patterns vanish at character size; \"You can generate some more patterns\". Cap US$1.00, NO REDOS: 16 jobs, each made once, base colour only at 1024 square, plain fabric-only prompts (no fantasy/game/MMO words), shown to the owner as is."
   }
  ],
  "jobs": [
@@ -6785,6 +6793,470 @@
    "submitted": "2026-12-02T17:00:48.899Z",
    "done": "2026-12-02T17:01:37.909Z",
    "seconds": 49
+  },
+  {
+   "id": "patina-buffalo-check",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-14a8-70d0-bb68-beca6dae6492",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, blue and black buffalo check flannel, large even squares, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Blue-black buffalo check (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/buffalo-check.png",
+     "bytes": 2334748,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:20.295Z",
+   "done": "2026-12-02T17:25:37.665Z",
+   "seconds": 18
+  },
+  {
+   "id": "patina-flannel-brown",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-170d-7db1-8c06-c673cc2d15af",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, brown and orange flannel plaid with cream lines, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Brown-orange flannel plaid (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/flannel-brown.png",
+     "bytes": 2077858,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:20.904Z",
+   "done": "2026-12-02T17:25:37.775Z",
+   "seconds": 17
+  },
+  {
+   "id": "patina-tartan-green",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-1577-7562-9619-f4bca67935ef",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, green and yellow tartan plaid with dark green bands and thin yellow lines, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Green-yellow tartan (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/tartan-green.png",
+     "bytes": 2423880,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:20.498Z",
+   "done": "2026-12-02T17:25:42.748Z",
+   "seconds": 22
+  },
+  {
+   "id": "patina-tartan-grey",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-188c-7f11-8d03-d8ef788c6ff1",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, grey and red tartan plaid with charcoal bands and thin red lines, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Grey-red tartan (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/tartan-grey.png",
+     "bytes": 2230013,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:21.286Z",
+   "done": "2026-12-02T17:25:48.545Z",
+   "seconds": 27
+  },
+  {
+   "id": "patina-denim-dark",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-1a2d-76f1-90f5-471bca23c65d",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, dark indigo blue denim with a visible diagonal twill weave, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Dark indigo denim (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/denim-dark.png",
+     "bytes": 2536781,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:21.711Z",
+   "done": "2026-12-02T17:25:48.920Z",
+   "seconds": 27
+  },
+  {
+   "id": "patina-denim-faded",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-1bb0-7483-a850-69a0927775a0",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, faded light blue washed denim with a visible diagonal twill weave, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Faded light denim (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/denim-faded.png",
+     "bytes": 2841158,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:22.090Z",
+   "done": "2026-12-02T17:25:49.163Z",
+   "seconds": 27
+  },
+  {
+   "id": "patina-ticking",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-1ed5-71a3-b57e-8eb897f44240",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, blue and white ticking stripe cotton, wide vertical stripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Blue-white ticking stripe (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/ticking.png",
+     "bytes": 2292381,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:22.899Z",
+   "done": "2026-12-02T17:25:55.320Z",
+   "seconds": 33
+  },
+  {
+   "id": "patina-awning-green",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-21f0-7801-b6e6-99e938e0aacd",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, green and cream awning stripe canvas, wide even vertical stripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Green-cream awning stripe (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/awning-green.png",
+     "bytes": 1688646,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:23.690Z",
+   "done": "2026-12-02T17:25:55.817Z",
+   "seconds": 32
+  },
+  {
+   "id": "patina-pinstripe",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-237f-7c63-aca2-b03d6a3f2884",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, navy blue wool with narrow white pinstripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Navy pinstripe (fine test) (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/pinstripe.png",
+     "bytes": 2302142,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:24.086Z",
+   "done": "2026-12-02T17:25:55.824Z",
+   "seconds": 32
+  },
+  {
+   "id": "patina-houndstooth",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-269c-7cb3-ac92-1a9a6257241b",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, black and white houndstooth wool, large houndstooth shapes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Black-white houndstooth (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/houndstooth.png",
+     "bytes": 2295612,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:24.883Z",
+   "done": "2026-12-02T17:26:02.000Z",
+   "seconds": 37
+  },
+  {
+   "id": "patina-gingham",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-2514-7790-8871-a1f80880e9f9",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, red and white gingham check cotton, large squares, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Red-white gingham (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/gingham.png",
+     "bytes": 2217288,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:24.490Z",
+   "done": "2026-12-02T17:26:02.088Z",
+   "seconds": 38
+  },
+  {
+   "id": "patina-patchwork",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-29c8-7a42-b287-353ecb6ab38d",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, patchwork quilt of sewn square cotton patches in red, blue, cream and brown with stitched seams, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Patchwork quilt (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/patchwork.png",
+     "bytes": 1434331,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:25.696Z",
+   "done": "2026-12-02T17:26:07.817Z",
+   "seconds": 42
+  },
+  {
+   "id": "patina-windowpane",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-2836-72a2-871a-bd6cd36d97e9",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, mustard yellow wool with a large brown windowpane check, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Mustard-brown windowpane (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/windowpane.png",
+     "bytes": 2337138,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:25.294Z",
+   "done": "2026-12-02T17:26:08.155Z",
+   "seconds": 43
+  },
+  {
+   "id": "patina-herringbone",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-2b57-7e61-b039-8769d3bee8c6",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, large chevron herringbone weave wool in brown and cream, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Large herringbone weave (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/herringbone.png",
+     "bytes": 2625825,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:26.090Z",
+   "done": "2026-12-02T17:26:13.816Z",
+   "seconds": 48
+  },
+  {
+   "id": "patina-duck-canvas",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-1d49-7641-9cf5-ac0ab3504b1f",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, tan brown heavy canvas duck cloth work fabric with a coarse plain weave, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Brown canvas duck cloth (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/duck-canvas.png",
+     "bytes": 2384795,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:22.498Z",
+   "done": "2026-12-02T17:26:25.761Z",
+   "seconds": 63
+  },
+  {
+   "id": "patina-stripe-red",
+   "endpoint": "fal-ai/patina/material",
+   "request_id": "01a237ca-2068-7bd3-9f25-713bede41060",
+   "price": 0.0415,
+   "input": {
+    "prompt": "seamless fabric texture, red and white bold wide vertical stripes cotton, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+    "image_size": "square_hd",
+    "maps": [
+     "basecolor"
+    ],
+    "enable_prompt_expansion": false,
+    "tiling_mode": "both",
+    "output_format": "png",
+    "num_images": 1
+   },
+   "note": "PATINA round 2 (bold cloth): Red-white bold stripe (base colour only, 1024², made once). The lit preview image fal also returned (images.0) was not kept.",
+   "tag": "patina-bold-2",
+   "files": [
+    {
+     "file": "patina/stripe-red.png",
+     "bytes": 1982393,
+     "map": "basecolor"
+    }
+   ],
+   "submitted": "2026-12-02T17:25:23.298Z",
+   "done": "2026-12-02T17:26:36.804Z",
+   "seconds": 74
   }
  ]
 }

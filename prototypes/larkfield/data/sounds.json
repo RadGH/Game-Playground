@@ -1,0 +1,15 @@
+{
+  "_doc": "Game sound names → Sound Lab ids (sfx/js/sfx.js; PLAN §7 L7). bus = effects | ambience | ui; loop only for beds. Ids must exist in sfx/data/catalog.json.",
+  "step_grass": {
+    "sfx": "travel.step.soft",
+    "bus": "effects",
+    "loop": false,
+    "vol": 0.5
+  },
+  "coin_count": {
+    "sfx": "coin",
+    "bus": "ui",
+    "loop": false,
+    "vol": 0.6
+  }
+}

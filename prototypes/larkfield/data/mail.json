@@ -1,0 +1,26 @@
+{
+  "_doc": "Letters (PLAN §2.21). from = a person (or council); when = the trigger (a date, an intro, a heart level, a project, weekly); text = the letter (plain, warm, era: no phones); attach = items / recipes / coins taken with \"Take\". {player.short} etc. are Lingo templates.",
+  "mabel_welcome": {
+    "from": "mabel",
+    "when": {
+      "intro": "feed_seed"
+    },
+    "subject": "Seeds, and a cup of tea",
+    "text": "Agnes tells me the radishes are in. Come by the Feed & Seed when you have a minute. I keep the kettle on and the spinach seed cheap for newcomers.",
+    "attach": [
+      {
+        "item": "spinach_seed",
+        "n": 5
+      }
+    ]
+  },
+  "sunday_recap": {
+    "from": "council",
+    "when": {
+      "weekly": "sun"
+    },
+    "subject": "The week in Larkfield",
+    "text": "{recap.lines}",
+    "attach": []
+  }
+}

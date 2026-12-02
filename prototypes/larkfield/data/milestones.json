@@ -1,0 +1,19 @@
+{
+  "_doc": "Farm-point milestones (PLAN §2.14), once per farm. when = the event that earns it (an ev kind + match).",
+  "first_harvest": {
+    "name": "First harvest",
+    "points": 50,
+    "when": {
+      "ev": "harvested",
+      "first": true
+    }
+  },
+  "first_sale": {
+    "name": "First sale",
+    "points": 25,
+    "when": {
+      "ev": "sold",
+      "first": true
+    }
+  }
+}

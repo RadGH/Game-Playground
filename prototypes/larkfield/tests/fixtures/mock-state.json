@@ -1,0 +1,954 @@
+{
+ "_doc": "A FULL snapshot for helper C to render every round-1 screen from before the sim is wired (PLAN §6.2). It is a list of the protocol's DOWN messages (js/net/protocol.js), folded in order the way js/client/app.js will fold the live stream: welcome (farm, clock, weather + 3-day outlook, state layer) → s full:true (you: position, energy, held item, the 24-slot bag, tools, the context action; people, a bicycle and a crate nearby) → tiles (the 7 × 5 patch round the player: grass, tilled, watered radishes at stage 2, two ripe ones, a path, a stone and a weed) → ui shop (the Feed & Seed Buy tab: a deal, a greyed row with its reason, the basket) → ui quote (what Buy basket will do) → day (the end-of-day summary with a perk to pick) → ev (a harvest) → room (solo). Every message validates (tests/net/protocol.test.mjs). Every item id is in data/items.json; people ids are named by data/people.json (Mabel arrives with C7).",
+ "messages": [
+  {
+   "type": "welcome",
+   "you": "p1",
+   "code": null,
+   "v": 1,
+   "farm": {
+    "id": "farm_mock",
+    "name": "Lark Hollow",
+    "owner": "p1",
+    "purse": 1240,
+    "farmLevel": {
+     "level": 2,
+     "points": 210,
+     "next": 400
+    },
+    "playMs": 5400000
+   },
+   "clock": {
+    "year": 1,
+    "season": "spring",
+    "day": 5,
+    "weekday": "fri",
+    "minute": 580,
+    "paused": false,
+    "speed": 1
+   },
+   "weather": {
+    "kind": "cloudy",
+    "next": "rain",
+    "mix": 0.2,
+    "wet": 0,
+    "snowCover": 0,
+    "dryness": 0.1,
+    "flash": 0,
+    "outlook": [
+     {
+      "season": "spring",
+      "day": 6,
+      "kind": "rain",
+      "sure": "fairly"
+     },
+     {
+      "season": "spring",
+      "day": 7,
+      "kind": "clear",
+      "sure": "fairly"
+     },
+     {
+      "season": "spring",
+      "day": 8,
+      "kind": "windy",
+      "sure": "maybe"
+     }
+    ]
+   },
+   "stateLayer": {
+    "open": [],
+    "looks": {
+     "mill_road_trees": "before",
+     "bridge_east": "before"
+    }
+   }
+  },
+  {
+   "type": "s",
+   "t": 412.35,
+   "ack": 1880,
+   "full": true,
+   "d": {
+    "clock": {
+     "year": 1,
+     "season": "spring",
+     "day": 5,
+     "weekday": "fri",
+     "minute": 580,
+     "paused": false,
+     "speed": 1
+    },
+    "weather": {
+     "kind": "cloudy",
+     "next": "rain",
+     "mix": 0.2,
+     "wet": 0,
+     "snowCover": 0,
+     "dryness": 0.1,
+     "flash": 0,
+     "outlook": [
+      {
+       "season": "spring",
+       "day": 6,
+       "kind": "rain",
+       "sure": "fairly"
+      },
+      {
+       "season": "spring",
+       "day": 7,
+       "kind": "clear",
+       "sure": "fairly"
+      },
+      {
+       "season": "spring",
+       "day": 8,
+       "kind": "windy",
+       "sure": "maybe"
+      }
+     ]
+    },
+    "me": {
+     "id": "p1",
+     "name": "Robin",
+     "pos": [
+      -529.5,
+      0,
+      164.5
+     ],
+     "yaw": 0,
+     "energy": 74,
+     "max": 100,
+     "tired": false,
+     "buff": {
+      "id": "steady",
+      "until": "day"
+     },
+     "held": {
+      "slot": 0,
+      "item": "radish_seed",
+      "n": 9
+     },
+     "bag": [
+      {
+       "item": "radish_seed",
+       "q": 0,
+       "n": 9
+      },
+      {
+       "item": "spinach_seed",
+       "q": 0,
+       "n": 5
+      },
+      {
+       "item": "radish",
+       "q": 1,
+       "n": 12
+      },
+      {
+       "item": "radish",
+       "q": 2,
+       "n": 3
+      },
+      {
+       "item": "dandelion",
+       "q": 0,
+       "n": 2
+      },
+      {
+       "item": "perch",
+       "q": 1,
+       "n": 1
+      },
+      {
+       "item": "worms",
+       "q": 0,
+       "n": 7
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "hotbar": 0,
+     "tools": {
+      "hoe": "basic",
+      "watering_can": "basic",
+      "axe": "basic",
+      "scythe": "basic",
+      "fishing_rod": "basic"
+     },
+     "can": {
+      "water": 22,
+      "holds": 30
+     },
+     "act": {
+      "verb": "plant",
+      "label": "Plant Radish",
+      "ok": true,
+      "tile": [
+       20,
+       14
+      ],
+      "area": [
+       1,
+       1
+      ]
+     },
+     "purse": 1240,
+     "place": "lark_hollow",
+     "skills": {
+      "farming": {
+       "level": 2,
+       "xp": 168
+      },
+      "fishing": {
+       "level": 1,
+       "xp": 21
+      }
+     }
+    },
+    "players": [],
+    "people": [
+     {
+      "id": "ezra",
+      "pos": [
+       -512,
+       0,
+       160
+      ],
+      "yaw": 1.4,
+      "activity": "lean_fence",
+      "mood": "content",
+      "talkable": true,
+      "talked": false,
+      "thought": null
+     },
+     {
+      "id": "agnes",
+      "pos": [
+       -470,
+       0,
+       190
+      ],
+      "yaw": -2.2,
+      "activity": "walk",
+      "mood": "cheerful",
+      "talkable": true,
+      "talked": true,
+      "thought": "music"
+     }
+    ],
+    "animals": [],
+    "pets": [],
+    "vehicles": [
+     {
+      "id": "v1",
+      "kind": "bicycle",
+      "pos": [
+       -534,
+       0,
+       158
+      ],
+      "yaw": 0.3,
+      "paint": "green",
+      "driver": null,
+      "seats": [
+       null
+      ],
+      "load": []
+     }
+    ],
+    "crates": [
+     {
+      "id": "c1",
+      "item": "radish",
+      "q": 1,
+      "n": 18,
+      "at": [
+       -533,
+       0,
+       157
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "tiles",
+   "farm": {
+    "x0": -550,
+    "z0": 150,
+    "w": 260,
+    "h": 220
+   },
+   "patch": [
+    {
+     "i": 17,
+     "j": 12,
+     "n": 7,
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0
+     ],
+     "w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "c": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "s": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "r": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "d": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "stone",
+      null
+     ],
+     "p": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "i": 17,
+     "j": 13,
+     "n": 7,
+     "g": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "w": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     "c": [
+      null,
+      "radish",
+      "radish",
+      "radish",
+      null,
+      null,
+      null
+     ],
+     "s": [
+      0,
+      2,
+      2,
+      2,
+      0,
+      0,
+      0
+     ],
+     "r": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "d": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "p": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "i": 17,
+     "j": 14,
+     "n": 7,
+     "g": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      5
+     ],
+     "w": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     "c": [
+      null,
+      "radish",
+      "radish",
+      null,
+      null,
+      null,
+      null
+     ],
+     "s": [
+      0,
+      4,
+      4,
+      0,
+      0,
+      0,
+      0
+     ],
+     "r": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     "d": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "weed"
+     ],
+     "p": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "i": 17,
+     "j": 15,
+     "n": 7,
+     "g": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "c": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "s": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "r": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "d": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "p": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "i": 17,
+     "j": 16,
+     "n": 7,
+     "g": [
+      0,
+      0,
+      2,
+      2,
+      2,
+      0,
+      0
+     ],
+     "w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "c": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "s": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "r": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "d": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "p": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ui",
+   "op": "shop",
+   "id": "feed_seed",
+   "view": {
+    "shop": "feed_seed",
+    "name": "Ostrander Feed & Seed",
+    "keeper": "mabel",
+    "hours": {
+     "open": 7,
+     "close": 17,
+     "closingSoon": false
+    },
+    "line": "Spinach is cheap today: the rain did it good.",
+    "friend": {
+     "hearts": 2,
+     "off": 0
+    },
+    "tab": "buy",
+    "deals": [
+     {
+      "item": "spinach_seed",
+      "off": 0.25
+     }
+    ],
+    "rows": [
+     {
+      "item": "radish_seed",
+      "price": 20,
+      "ok": true,
+      "stock": null,
+      "facts": {
+       "days": 4,
+       "regrow": null,
+       "sell": [
+        40,
+        50,
+        60,
+        80
+       ],
+       "profitPerDay": 5,
+       "ripensInTime": true,
+       "ripensOn": {
+        "season": "spring",
+        "day": 9
+       },
+       "seasons": [
+        "spring"
+       ]
+      },
+      "trend": 0
+     },
+     {
+      "item": "spinach_seed",
+      "price": 19,
+      "was": 25,
+      "deal": true,
+      "ok": true,
+      "stock": null,
+      "facts": {
+       "days": 5,
+       "regrow": null,
+       "sell": [
+        55,
+        69,
+        83,
+        110
+       ],
+       "profitPerDay": 6,
+       "ripensInTime": true,
+       "ripensOn": {
+        "season": "spring",
+        "day": 10
+       },
+       "seasons": [
+        "spring"
+       ]
+      },
+      "trend": -1
+     },
+     {
+      "item": "lettuce_seed",
+      "price": 40,
+      "ok": true,
+      "stock": null,
+      "facts": {
+       "days": 7,
+       "regrow": null,
+       "sell": [
+        95,
+        119,
+        143,
+        190
+       ],
+       "profitPerDay": 7.9,
+       "ripensInTime": true,
+       "ripensOn": {
+        "season": "spring",
+        "day": 12
+       },
+       "seasons": [
+        "spring"
+       ]
+      },
+      "trend": 1
+     },
+     {
+      "item": "compost",
+      "price": 15,
+      "ok": true,
+      "stock": null,
+      "facts": {
+       "quality": 10,
+       "soil": 10
+      },
+      "trend": 0
+     },
+     {
+      "item": "hay",
+      "price": 50,
+      "ok": false,
+      "why": "Needs a barn or coop",
+      "stock": null,
+      "facts": {},
+      "trend": 0
+     }
+    ],
+    "basket": [
+     {
+      "item": "radish_seed",
+      "n": 20,
+      "coins": 400
+     }
+    ],
+    "purse": 1240,
+    "bagFree": 17,
+    "price14": {
+     "radish_seed": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+     ]
+    }
+   }
+  },
+  {
+   "type": "ui",
+   "op": "quote",
+   "id": "q-buy-1",
+   "quote": {
+    "id": "q-buy-1",
+    "op": "buy",
+    "coins": -400,
+    "items": [
+     {
+      "item": "radish_seed",
+      "q": 0,
+      "n": 20
+     }
+    ],
+    "ok": true,
+    "after": {
+     "purse": 840,
+     "bagFree": 17
+    },
+    "limit": {
+     "max": 62,
+     "why": "coins"
+    }
+   }
+  },
+  {
+   "type": "day",
+   "summary": {
+    "date": {
+     "year": 1,
+     "season": "spring",
+     "day": 5
+    },
+    "shipped": [
+     {
+      "item": "radish",
+      "q": 1,
+      "n": 24,
+      "coins": 1200
+     },
+     {
+      "item": "radish",
+      "q": 2,
+      "n": 6,
+      "coins": 360
+     },
+     {
+      "item": "dandelion",
+      "q": 0,
+      "n": 4,
+      "coins": 100
+     }
+    ],
+    "shippedTotal": 1660,
+    "market": 0,
+    "skills": [
+     {
+      "skill": "farming",
+      "xp": 90,
+      "level": 3,
+      "from": 2,
+      "to": 3
+     },
+     {
+      "skill": "foraging",
+      "xp": 12,
+      "level": 1,
+      "from": 1,
+      "to": 1
+     }
+    ],
+    "people": [
+     {
+      "id": "agnes",
+      "hearts": 3,
+      "delta": 68,
+      "note": "loved"
+     },
+     {
+      "id": "ezra",
+      "hearts": 2,
+      "delta": 8,
+      "note": null
+     }
+    ],
+    "tomorrow": {
+     "weather": {
+      "season": "spring",
+      "day": 6,
+      "kind": "rain",
+      "sure": "fairly"
+     },
+     "ripen": [
+      {
+       "crop": "radish",
+       "n": 3
+      }
+     ],
+     "birthdays": [],
+     "events": []
+    },
+    "perks": [
+     {
+      "skill": "farming",
+      "level": 3,
+      "options": [
+       "market_eye",
+       "quick_hands"
+      ]
+     }
+    ],
+    "purse": {
+     "before": 1240,
+     "after": 2900
+    },
+    "farmPoints": 66,
+    "farmLevel": null,
+    "notes": []
+   }
+  },
+  {
+   "type": "ev",
+   "kind": "harvested",
+   "key": "harvest:radish",
+   "data": {
+    "item": "radish",
+    "q": 1,
+    "n": 1,
+    "tile": [
+     18,
+     14
+    ]
+   }
+  },
+  {
+   "type": "room",
+   "players": [
+    {
+     "id": "p1",
+     "name": "Robin",
+     "host": true,
+     "away": false,
+     "here": true
+    }
+   ],
+   "host": "p1",
+   "perms": {
+    "spendLimit": 2000,
+    "sellAnimals": false,
+    "fellTrees": true,
+    "moveBuildings": false,
+    "adoptPets": false
+   },
+   "public": false
+  }
+ ]
+}

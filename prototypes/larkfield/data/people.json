@@ -1,0 +1,158 @@
+{
+  "_doc": "Townsfolk (PLAN §2.17; full sheets in docs/brainstorm-people.md §2.6–2.7 with the PLAN's fixes). traits are behaviour ids; sliders 0..1; gifts by tier (item ids from the canonical lists); birthday per §2.18; schedule = a key in schedules.json; look.round1 = the stand-in from today's Tabard parts until the round-2 clothing exists. Helper C owns this file (round 1: Agnes, Ezra, Mabel, Teodor, June, Otto).",
+  "agnes": {
+    "id": "agnes",
+    "name": "Agnes Thornbury",
+    "short": "Agnes",
+    "pronouns": "she",
+    "age": 68,
+    "job": "postmistress",
+    "shop": null,
+    "home": "post_office.flat",
+    "arrives": null,
+    "traits": [
+      "organiser",
+      "proud",
+      "early_bird"
+    ],
+    "sliders": {
+      "warmth": 0.6,
+      "energy": 0.7,
+      "tidiness": 0.95,
+      "curiosity": 0.6,
+      "humour": 0.4,
+      "patience": 0.5
+    },
+    "weather": {
+      "likes": [
+        "clear",
+        "snow"
+      ],
+      "dislikes": [
+        "heatwave",
+        "storm"
+      ]
+    },
+    "gifts": {
+      "loved": [
+        "rhubarb_crumble",
+        "sweet_pea",
+        "plum_cake"
+      ],
+      "liked": [
+        "strawberry",
+        "honey",
+        "apple_pie",
+        "lavender"
+      ],
+      "disliked": [
+        "carp",
+        "wild_garlic",
+        "junk"
+      ]
+    },
+    "birthday": {
+      "season": "spring",
+      "day": 4
+    },
+    "schedule": "agnes",
+    "arc": "agnes",
+    "look": {
+      "body": "female",
+      "fit": "elder",
+      "skin": "#f0c9a8",
+      "hair": {
+        "id": "set_curls",
+        "color": "#c9c6c2"
+      },
+      "items": [
+        "cardigan_twinset@lavender",
+        "skirt_tweed",
+        "shoes_court",
+        "glasses_halfmoon"
+      ],
+      "round1": {
+        "outfit": "cloth",
+        "hair": "bun"
+      }
+    }
+  },
+  "ezra": {
+    "id": "ezra",
+    "name": "Ezra Coldwell",
+    "short": "Ezra",
+    "pronouns": "he",
+    "age": 80,
+    "job": "farmer",
+    "shop": null,
+    "home": "coldwell.house",
+    "arrives": null,
+    "traits": [
+      "storyteller",
+      "stubborn",
+      "early_bird",
+      "green_thumb",
+      "generous"
+    ],
+    "sliders": {
+      "warmth": 0.75,
+      "energy": 0.35,
+      "tidiness": 0.4,
+      "curiosity": 0.5,
+      "humour": 0.7,
+      "patience": 0.8
+    },
+    "weather": {
+      "likes": [
+        "rain",
+        "fog"
+      ],
+      "dislikes": [
+        "drought",
+        "heatwave"
+      ]
+    },
+    "gifts": {
+      "loved": [
+        "leek_potato_soup",
+        "pumpkin",
+        "pancakes"
+      ],
+      "liked": [
+        "potato",
+        "apple",
+        "milk",
+        "perch"
+      ],
+      "disliked": [
+        "dandelion",
+        "junk"
+      ]
+    },
+    "birthday": {
+      "season": "autumn",
+      "day": 27
+    },
+    "schedule": "ezra",
+    "arc": "ezra",
+    "look": {
+      "body": "male",
+      "fit": "elder",
+      "skin": "#e2b58f",
+      "hair": {
+        "id": "thin_back",
+        "color": "#d8d4cc"
+      },
+      "items": [
+        "shirt_flannel@moss",
+        "overalls_worn",
+        "boots_work",
+        "cap_flat"
+      ],
+      "round1": {
+        "outfit": "leather",
+        "hair": "short"
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "_doc": "Built from data/lines/*.txt by tools/build-lines.mjs (helper C) — do not edit by hand. Per person: blocks of { slot, tags, lines: [{ text, g?, e? }] }. slot = greet | small | chat:<topic> | gift:<tier> | birthday | request | event | festival | bye | shop; tags = the header's filters (lvl, season, time, weather, mood, place, item…). g = gesture id, e = expression id. Round 0: two example blocks built by hand from the example .txt files.",
+  "agnes": [
+    {
+      "slot": "greet",
+      "tags": {
+        "lvl": [
+          0,
+          2
+        ],
+        "season": "spring",
+        "time": "morning"
+      },
+      "lines": [
+        {
+          "text": "Morning. You're the one Ezra put the ad in for. Well. Welcome."
+        },
+        {
+          "text": "Post goes out at four. If you've letters, I'll take them."
+        }
+      ]
+    },
+    {
+      "slot": "gift:loved",
+      "tags": {
+        "item": "plum_cake"
+      },
+      "lines": [
+        {
+          "text": "Oh! You've been talking to Elsie. Don't tell her I cried.",
+          "g": "hand_on_chest",
+          "e": "happy"
+        }
+      ]
+    }
+  ],
+  "ezra": [
+    {
+      "slot": "greet",
+      "tags": {
+        "lvl": [
+          0,
+          2
+        ],
+        "season": "spring",
+        "time": "morning"
+      },
+      "lines": [
+        {
+          "text": "You found the hoe, then. Mind the stones by the gate, they bite."
+        },
+        {
+          "text": "Radishes first. Quick, forgiving. Like me, on a good day."
+        }
+      ]
+    },
+    {
+      "slot": "greet",
+      "tags": {
+        "lvl": [
+          5,
+          10
+        ],
+        "weather": "rain",
+        "mood": "cheerful"
+      },
+      "lines": [
+        {
+          "text": "Rain on the gauge, kettle on the stove. Best kind of morning, {player.short}.",
+          "g": "rub_hands",
+          "e": "happy"
+        }
+      ]
+    }
+  ]
+}

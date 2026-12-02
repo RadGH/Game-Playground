@@ -1,0 +1,37 @@
+{
+  "_doc": "An interior (PLAN §2.18, §5): the rooms behind a House Kit door, with typed spots schedules and the sim use (counter, booth, armchair, bed, workbench, stove…). at = metres from the door anchor, facing in degrees. Helper A owns data/interiors/**.",
+  "id": "farmhouse",
+  "door": "front",
+  "size": [
+    9,
+    7
+  ],
+  "spots": {
+    "bed": {
+      "kind": "bed",
+      "at": [
+        3.2,
+        0,
+        5.4
+      ],
+      "facing": 180,
+      "use": [
+        "sleep",
+        "nap"
+      ]
+    },
+    "stove": {
+      "kind": "stove",
+      "at": [
+        -2.8,
+        0,
+        2.1
+      ],
+      "facing": 90,
+      "use": [
+        "cook",
+        "warm"
+      ]
+    }
+  }
+}

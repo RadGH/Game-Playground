@@ -1,0 +1,39 @@
+{
+  "_doc": "Introductions (PLAN §2.15): at most tuning intro.perDay a day, in the morning, as one short line from a person or a letter + a journal page. day = earliest date; after = intro ids that must come first; through = how it arrives; page = the journal page it opens.",
+  "arrival": {
+    "day": {
+      "season": "spring",
+      "day": 1
+    },
+    "after": [],
+    "through": {
+      "person": "agnes",
+      "scene": "walk_up_lane"
+    },
+    "teaches": [
+      "till",
+      "plant",
+      "water",
+      "bin",
+      "bed"
+    ],
+    "page": "farm_basics"
+  },
+  "feed_seed": {
+    "day": {
+      "season": "spring",
+      "day": 2
+    },
+    "after": [
+      "arrival"
+    ],
+    "through": {
+      "letter": "mabel_welcome"
+    },
+    "teaches": [
+      "shop",
+      "tv_forecast"
+    ],
+    "page": "town_shops"
+  }
+}

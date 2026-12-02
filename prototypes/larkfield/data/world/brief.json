@@ -1,0 +1,39 @@
+{
+  "_doc": "The pinned valley layout (PLAN §5.1; helper A, A1). Metres, origin at the valley centre, +x east, +z south. Two example places; A writes the full brief.",
+  "size": [
+    2560,
+    2560
+  ],
+  "seed": 1,
+  "biome": "temperate_mixed",
+  "places": {
+    "lark_hollow": {
+      "kind": "farm",
+      "at": [
+        -420,
+        0,
+        260
+      ],
+      "size": [
+        260,
+        220
+      ],
+      "flat": true,
+      "note": "your farm; 400 m from the square by the lane"
+    },
+    "larkfield": {
+      "kind": "town",
+      "at": [
+        -60,
+        0,
+        120
+      ],
+      "size": [
+        360,
+        300
+      ],
+      "preset": "farming_village",
+      "river": "brannock"
+    }
+  }
+}

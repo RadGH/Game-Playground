@@ -1,0 +1,21 @@
+{
+  "_doc": "Baked by tools/bake-world.mjs (helper A, A3) from the House Kit town: Larkfield place ids → { lot, door, spots: { spot → anchor id | interior spot } }. Schedules and shops name these. Round 0: two hand-written examples so the schedule shape is concrete.",
+  "post_office": {
+    "lot": "post-office",
+    "door": "post-office:door",
+    "spots": {
+      "counter": "interior:counter",
+      "flat": "interior:upstairs",
+      "notice": "post-office:notice"
+    }
+  },
+  "kettle": {
+    "lot": "kettle",
+    "door": "kettle:door",
+    "spots": {
+      "booth_1": "interior:booth_1",
+      "booth_2": "interior:booth_2",
+      "counter": "interior:counter"
+    }
+  }
+}

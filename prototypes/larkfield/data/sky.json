@@ -1,0 +1,25 @@
+{
+  "_doc": "Sky and light per season (PLAN §2.1, §5.3; Lead). sunPeak = the sun angle at 13:00 in degrees; dusk = the hour dusk starts; colours for the sky light at dawn / noon / dusk / night; moon = the full-moon day (8 phases a season).",
+  "spring": {
+    "sunPeak": 55,
+    "dusk": 19,
+    "dawnSky": "#f3c9a8",
+    "noonSky": "#9fd0e6",
+    "duskSky": "#7f6fc4",
+    "nightSky": "#16203a",
+    "moon": {
+      "fullDay": 15
+    }
+  },
+  "summer": {
+    "sunPeak": 68,
+    "dusk": 20,
+    "dawnSky": "#f6d0a0",
+    "noonSky": "#8cc8ea",
+    "duskSky": "#9a5a8a",
+    "nightSky": "#141c34",
+    "moon": {
+      "fullDay": 15
+    }
+  }
+}

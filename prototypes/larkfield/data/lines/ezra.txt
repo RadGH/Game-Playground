@@ -1,0 +1,8 @@
+# Ezra Coldwell — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+
+# greet lvl:0-2 season:spring time:morning
+You found the hoe, then. Mind the stones by the gate, they bite.
+Radishes first. Quick, forgiving. Like me, on a good day.
+
+# greet lvl:5-10 weather:rain mood:cheerful {g:rub_hands} {e:happy}
+Rain on the gauge, kettle on the stove. Best kind of morning, {player.short}.

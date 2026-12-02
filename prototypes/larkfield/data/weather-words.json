@@ -1,0 +1,53 @@
+{
+  "_doc": "Biome Kit weather ids → the words a player sees (PLAN §2.4). glyph = the icon id; line = the plain TV / radio sentence start; sure = how the forecaster says each confidence.",
+  "clear": {
+    "word": "Sunny",
+    "glyph": "sun",
+    "line": "Sunshine"
+  },
+  "cloudy": {
+    "word": "Cloudy",
+    "glyph": "cloud",
+    "line": "Grey skies"
+  },
+  "rain": {
+    "word": "Rain",
+    "glyph": "rain",
+    "line": "Rain on the way"
+  },
+  "storm": {
+    "word": "Storm",
+    "glyph": "storm",
+    "line": "Thunderstorms"
+  },
+  "fog": {
+    "word": "Fog",
+    "glyph": "fog",
+    "line": "Fog in the low fields"
+  },
+  "snow": {
+    "word": "Snow",
+    "glyph": "snow",
+    "line": "Snow"
+  },
+  "heatwave": {
+    "word": "Heatwave",
+    "glyph": "heat",
+    "line": "A hot one"
+  },
+  "drought": {
+    "word": "Dry spell",
+    "glyph": "dry",
+    "line": "Still no rain"
+  },
+  "windy": {
+    "word": "Windy",
+    "glyph": "wind",
+    "line": "A blustery day"
+  },
+  "_sure": {
+    "sure": "sure",
+    "fairly": "fairly sure",
+    "maybe": "maybe"
+  }
+}

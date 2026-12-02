@@ -1,0 +1,97 @@
+{
+  "_doc": "Vehicles (PLAN §2.6; no fuel, no wear, no crash damage). speed = top m/s (tuning vehicles.speed.<id> wins); accel / brake m/s²; wheelbase m; steerMax rad; hitch and seatPoints in model metres; bed.slots = crates; size = [length, width] m (the never-hurt bubble); look = Vehicle Kit art. Helper V owns this file from round 3.",
+  "bicycle": {
+    "name": "Bicycle",
+    "price": 0,
+    "seats": 1,
+    "crates": 1,
+    "offroad": "tracks",
+    "speed": 9,
+    "accel": 3,
+    "brake": 6,
+    "wheelbase": 1.05,
+    "steerMax": 0.7,
+    "hitch": null,
+    "bed": {
+      "slots": 1,
+      "kind": "basket"
+    },
+    "seatPoints": [
+      [
+        0,
+        1,
+        -0.1
+      ]
+    ],
+    "petSeat": null,
+    "size": [
+      1.8,
+      0.6
+    ],
+    "unlock": {
+      "gift": "calvin",
+      "day": 3
+    },
+    "shop": null,
+    "look": {
+      "kit": "vehiclekit",
+      "art": "bicycle",
+      "paints": [
+        "green",
+        "red",
+        "cream"
+      ]
+    }
+  },
+  "pickup": {
+    "name": "Pickup truck",
+    "price": 12000,
+    "seats": 2,
+    "crates": 8,
+    "offroad": "light",
+    "speed": 18,
+    "accel": 6,
+    "brake": 9,
+    "wheelbase": 3.2,
+    "steerMax": 0.6,
+    "hitch": [
+      0,
+      0.5,
+      -2.9
+    ],
+    "bed": {
+      "slots": 8
+    },
+    "seatPoints": [
+      [
+        -0.4,
+        1,
+        0.3
+      ],
+      [
+        0.4,
+        1,
+        0.3
+      ]
+    ],
+    "petSeat": "bed",
+    "size": [
+      5.4,
+      2.05
+    ],
+    "unlock": {
+      "farmLevel": 4
+    },
+    "shop": "pikes",
+    "look": {
+      "kit": "vehiclekit",
+      "art": "pickup",
+      "paints": [
+        "sage",
+        "cream",
+        "red",
+        "navy"
+      ]
+    }
+  }
+}

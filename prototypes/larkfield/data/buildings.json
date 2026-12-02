@@ -1,0 +1,68 @@
+{
+  "_doc": "Farm buildings ordered at Hugo's building yard, built overnight on the farm's build plots (PLAN §2.8, §2.12). spaces = animals it holds; upgrade = the next building; plot = [w, d] tiles; look = the House Kit piece (helper A, round 3).",
+  "coop": {
+    "name": "Coop",
+    "price": 4000,
+    "kind": "animal",
+    "holds": [
+      "chicken",
+      "duck"
+    ],
+    "spaces": 4,
+    "upgrade": "big_coop",
+    "comes": [
+      "feed_hopper",
+      "water_dish",
+      "ranch_kit"
+    ],
+    "unlock": {
+      "farmLevel": 5,
+      "date": {
+        "season": "summer",
+        "day": 1
+      }
+    },
+    "plot": [
+      6,
+      5
+    ],
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "farm_coop"
+    }
+  },
+  "barn": {
+    "name": "Barn",
+    "price": 6000,
+    "kind": "animal",
+    "holds": [
+      "cow",
+      "goat",
+      "sheep"
+    ],
+    "spaces": 4,
+    "upgrade": "big_barn",
+    "comes": [
+      "hay_rack",
+      "trough",
+      "manure_bin"
+    ],
+    "unlock": {
+      "farmLevel": 6,
+      "date": {
+        "season": "summer",
+        "day": 15
+      }
+    },
+    "plot": [
+      10,
+      8
+    ],
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "farm_barn"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "_doc": "Overheard topics for townsfolk talking to each other (PLAN §2.17, the Conversations engine; target 160). who = pairs or tags of people that can have it; when = tags that must match (season, weather, project state, news); lines = 2–4 alternating lines, A then B.",
+  "rain_gauge": {
+    "who": [
+      [
+        "ezra",
+        "otto"
+      ]
+    ],
+    "when": {
+      "weather": [
+        "rain",
+        "storm"
+      ]
+    },
+    "lines": [
+      "Twelve millimetres in the gauge by breakfast.",
+      "Fourteen up on the hill. You keep yours under that elm.",
+      "The elm was there first."
+    ]
+  },
+  "mill_road_open": {
+    "who": [
+      [
+        "agnes",
+        "mabel"
+      ],
+      [
+        "teodor",
+        "june"
+      ]
+    ],
+    "when": {
+      "project": {
+        "mill_road": "open"
+      }
+    },
+    "lines": [
+      "Amos says he's buying logs again.",
+      "About time. The stove at the store eats a cord a month."
+    ]
+  }
+}

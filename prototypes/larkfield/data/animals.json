@@ -1,0 +1,67 @@
+{
+  "_doc": "Farm animals (PLAN §2.8). home = building kind; adultDays; product every N days, a Large version at contentment ≥ big.min; tool = what collects it (null = picked up). Sold by Ruben at the Feed & Seed pens. Never die, never sick. Per animal in the save: { id, kind, name, born, adult, content, today: { fed, water, pet, brush, out, collected }, home, pos }.",
+  "cow": {
+    "name": "Cow",
+    "home": "barn",
+    "price": 1500,
+    "adultDays": 14,
+    "brush": true,
+    "grazes": true,
+    "manure": 0.5,
+    "product": {
+      "id": "milk",
+      "every": 1,
+      "sell": 60,
+      "big": {
+        "id": "milk_large",
+        "sell": 90,
+        "min": 70
+      },
+      "tool": "pail"
+    },
+    "unlock": {
+      "farmLevel": 6,
+      "date": {
+        "season": "summer",
+        "day": 15
+      }
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_cow",
+      "baby": "calf"
+    }
+  },
+  "chicken": {
+    "name": "Chicken",
+    "home": "coop",
+    "price": 400,
+    "adultDays": 7,
+    "brush": false,
+    "grazes": true,
+    "manure": 0,
+    "product": {
+      "id": "egg",
+      "every": 1,
+      "sell": 25,
+      "big": {
+        "id": "egg_large",
+        "sell": 40,
+        "min": 70
+      },
+      "tool": null
+    },
+    "unlock": {
+      "farmLevel": 5,
+      "date": {
+        "season": "summer",
+        "day": 1
+      }
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_chicken",
+      "baby": "chick"
+    }
+  }
+}

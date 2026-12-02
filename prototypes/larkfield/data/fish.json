@@ -1,0 +1,51 @@
+{
+  "_doc": "Fish (PLAN §2.10). where = water kinds (pond, river, stream, lake, deep_lake, mill_pond, tarn, river_edge, isle_shallows); hours [from, to] on a 24 h clock (to above 24 = after midnight: 26 is 02:00); weather = kinds it needs (null = any); zone near | mid | far (cast distance); diff 0..100; sell = Fair base; size = [min, max] cm for the journal record.",
+  "perch": {
+    "name": "Perch",
+    "where": [
+      "pond",
+      "lake"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn",
+      "winter"
+    ],
+    "hours": [
+      6,
+      20
+    ],
+    "weather": null,
+    "zone": "near",
+    "diff": 15,
+    "sell": 40,
+    "size": [
+      15,
+      35
+    ]
+  },
+  "pike": {
+    "name": "Pike",
+    "where": [
+      "river",
+      "lake"
+    ],
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "hours": [
+      6,
+      18
+    ],
+    "weather": null,
+    "zone": "far",
+    "diff": 60,
+    "sell": 180,
+    "size": [
+      50,
+      110
+    ]
+  }
+}

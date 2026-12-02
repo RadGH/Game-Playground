@@ -1,0 +1,74 @@
+{
+  "_doc": "Town projects (PLAN §2.16). coins + goods (by tag or id) + an optional task; needs = projects that must be done first; buildDays after full funding; site = the House Kit site whose look changes; opens = what the state layer turns on (areas, people, crossings, features, looks). Never changes the bake.",
+  "mill_road": {
+    "name": "Clear the Mill Road",
+    "coins": 500,
+    "goods": [
+      {
+        "tag": "log",
+        "count": 20
+      }
+    ],
+    "task": null,
+    "needs": [],
+    "farmLevel": 1,
+    "buildDays": 3,
+    "site": "mill_road_trees",
+    "opens": {
+      "areas": [
+        "mill_road",
+        "haskett_south",
+        "mill_pond"
+      ],
+      "people": [],
+      "crossings": [],
+      "features": [
+        "sawmill_buyer"
+      ],
+      "looks": {
+        "mill_road_trees": "after"
+      }
+    },
+    "plaque": true
+  },
+  "river_bridge": {
+    "name": "Rebuild the river bridge",
+    "coins": 6000,
+    "goods": [
+      {
+        "tag": "log",
+        "count": 40
+      },
+      {
+        "id": "firewood_bundle",
+        "count": 20
+      }
+    ],
+    "task": null,
+    "needs": [
+      "mill_road"
+    ],
+    "farmLevel": 1,
+    "buildDays": 3,
+    "site": "bridge_east",
+    "opens": {
+      "areas": [
+        "orchard_rise",
+        "east_bank"
+      ],
+      "people": [
+        "mirela"
+      ],
+      "crossings": [
+        "bridge_east"
+      ],
+      "features": [
+        "saplings"
+      ],
+      "looks": {
+        "bridge_east": "after"
+      }
+    },
+    "plaque": true
+  }
+}

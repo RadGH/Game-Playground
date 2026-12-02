@@ -1,0 +1,56 @@
+{
+  "_doc": "Forest trees by Tree Kit species id (PLAN §2.7). logs per mature tree; firewood = pieces per log and the green / seasoned value of one piece; regrow = days per stage on the farm; sawmill = coins per raw log at Amos's; tap = maple syrup tap allowed. Woodpile state: { capacity, batches: [{ species, count, splitDay }] }.",
+  "oak": {
+    "name": "Oak",
+    "logs": 6,
+    "wood": "hardwood",
+    "firewood": {
+      "pieces": 5,
+      "green": 15,
+      "seasoned": 25
+    },
+    "regrow": {
+      "seedToSapling": 7,
+      "saplingToYoung": 10,
+      "youngToMature": 28
+    },
+    "seed": "acorn",
+    "sawmill": 60,
+    "mushroomLog": true,
+    "tap": null,
+    "kit": {
+      "species": [
+        "oak"
+      ]
+    }
+  },
+  "birch": {
+    "name": "Birch",
+    "logs": 3,
+    "wood": "light",
+    "firewood": {
+      "pieces": 4,
+      "green": 9,
+      "seasoned": 18
+    },
+    "regrow": {
+      "seedToSapling": 7,
+      "saplingToYoung": 10,
+      "youngToMature": 18
+    },
+    "seed": "birch_seed",
+    "sawmill": 30,
+    "mushroomLog": false,
+    "tap": null,
+    "bark": {
+      "item": "kindling_bundle",
+      "sell": 40
+    },
+    "kit": {
+      "species": [
+        "birch",
+        "silver_birch"
+      ]
+    }
+  }
+}

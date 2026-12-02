@@ -1,0 +1,45 @@
+{
+  "_doc": "Larkfield's side of the weather (PLAN §2.4). The kit's data/weather.json stays the kit's: Larkfield uses biomekit/js/weather.js as it is (forecast / outlook / weatherAt) with these fixups. One object, not rows.",
+  "biome": "temperate_mixed",
+  "words": "weather-words.json",
+  "waterMm": 4,
+  "fixed": [
+    {
+      "year": 1,
+      "season": "spring",
+      "day": 1,
+      "kind": "clear"
+    }
+  ],
+  "noRainFirstDays": 3,
+  "festivalNever": [
+    "storm"
+  ],
+  "iceDerby": {
+    "season": "winter",
+    "days": [
+      9,
+      12
+    ],
+    "kinds": [
+      "snow",
+      "cloudy"
+    ]
+  },
+  "lightning": {
+    "perStorm": [
+      0.6,
+      0.15
+    ],
+    "hours": [
+      12,
+      22
+    ],
+    "cell": 24,
+    "rodRadius": 10
+  },
+  "bonus": {
+    "radio_mast": 0.05,
+    "fire_lookout": 0.05
+  }
+}

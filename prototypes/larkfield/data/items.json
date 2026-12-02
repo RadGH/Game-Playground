@@ -1,0 +1,138 @@
+{
+  "_doc": "Every item a player can hold (PLAN §2.12). kind: crop | seed | fish | forage | dish | staple | product | wood | tool | placeable | gift | junk | key. base = Fair price at the bin before the daily index; stack ≤ tuning bag.stack. tags drive recipes (needs.tag), buyers (shops.buys.tags) and gifts. eat = energy when eaten (null = not food). Players only ever see `name` (js/client/ui/names.js). Helper B fills every item in round 1 (B4).",
+  "radish": {
+    "name": "Radish",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "spring"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 10
+    },
+    "icon": "radish",
+    "family": "R"
+  },
+  "radish_seed": {
+    "name": "Radish seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "radish"
+  },
+  "spinach_seed": {
+    "name": "Spinach seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 12,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "spinach"
+  },
+  "lettuce_seed": {
+    "name": "Lettuce seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "lettuce"
+  },
+  "compost": {
+    "name": "Compost",
+    "kind": "placeable",
+    "tags": [
+      "fertiliser"
+    ],
+    "base": 7,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "compost",
+    "fert": {
+      "quality": 10,
+      "soil": 10
+    }
+  },
+  "hay": {
+    "name": "Hay",
+    "kind": "product",
+    "tags": [
+      "feed"
+    ],
+    "base": 25,
+    "stack": 999,
+    "gift": false,
+    "eat": null,
+    "icon": "hay"
+  },
+  "dandelion": {
+    "name": "Dandelion",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "flower",
+      "spring"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 8
+    },
+    "icon": "dandelion"
+  },
+  "perch": {
+    "name": "Perch",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "lake_fish"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 12
+    },
+    "icon": "perch"
+  },
+  "worms": {
+    "name": "Worms",
+    "kind": "bait",
+    "tags": [
+      "bait"
+    ],
+    "base": 5,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "worms",
+    "bait": {
+      "waitMul": 0.7
+    }
+  }
+}

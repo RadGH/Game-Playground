@@ -1,0 +1,120 @@
+{
+  "_doc": "Hand tools and their tiers (PLAN §2.5). area = [across, ahead] in tiles; energy per use (tuning energy.<tool> wins for Basic); Master needs the matching skill at 5. Upgrades take one night; you keep a loaner Basic, so nothing is blocked.",
+  "hoe": {
+    "name": "Hoe",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 2
+      },
+      {
+        "id": "sturdy",
+        "area": [
+          1,
+          3
+        ],
+        "energy": 3,
+        "price": 2000,
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "id": "master",
+        "area": [
+          3,
+          3
+        ],
+        "energy": 4,
+        "price": 10000,
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      }
+    ],
+    "verbs": [
+      "till",
+      "clear"
+    ],
+    "shop": "pikes",
+    "look": {
+      "prop": "hoe",
+      "tiers": [
+        "wood",
+        "iron",
+        "steel"
+      ]
+    }
+  },
+  "watering_can": {
+    "name": "Watering can",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 1,
+        "holds": 30
+      },
+      {
+        "id": "sturdy",
+        "area": [
+          1,
+          3
+        ],
+        "energy": 2,
+        "holds": 60,
+        "price": 2000,
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "id": "master",
+        "area": [
+          3,
+          3
+        ],
+        "energy": 3,
+        "holds": 120,
+        "price": 10000,
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      }
+    ],
+    "verbs": [
+      "water",
+      "refill"
+    ],
+    "refill": [
+      "well",
+      "pond",
+      "river",
+      "greenhouse_pump"
+    ],
+    "shop": "pikes",
+    "look": {
+      "prop": "watering_can",
+      "tiers": [
+        "tin",
+        "copper",
+        "brass"
+      ]
+    }
+  }
+}

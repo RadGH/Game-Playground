@@ -1,0 +1,28 @@
+{
+  "1": {
+    "points": 0,
+    "earliest": {
+      "season": "spring",
+      "day": 1
+    },
+    "opens": [
+      "field",
+      "bin",
+      "start_tools"
+    ]
+  },
+  "2": {
+    "points": 150,
+    "earliest": {
+      "season": "spring",
+      "day": 3
+    },
+    "opens": [
+      "lettuce_seed",
+      "garlic_seed",
+      "peas_seed",
+      "forage_map"
+    ]
+  },
+  "_doc": "Farm Level (PLAN §2.14): a level arrives when it has its points AND its earliest day has come. opens = ids the level unlocks (shown in the summary and journal). Points: tuning farm.pointsPerCoins + data/milestones.json."
+}

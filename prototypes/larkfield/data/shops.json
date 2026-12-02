@@ -1,0 +1,120 @@
+{
+  "_doc": "Shops (PLAN §2.12; these hours override the House Kit preset). lot = the House Kit lot id in data/world/town.json; keeper = a person id (also = more keepers); hours.close may pass 24; short = a weekday that closes early; stock rows may carry an unlock (shown greyed with its reason until then); buys = tags this counter buys and its multiplier; deals = how many a day and the discount range (seeded per day). Sim API: shop.view, shop.quote, shop.apply, shop.undo, shop.buyBack (lessons rule 64: apply does exactly what quote said).",
+  "feed_seed": {
+    "name": "Ostrander Feed & Seed",
+    "lot": "feed-store",
+    "keeper": "mabel",
+    "hours": {
+      "open": 7,
+      "close": 17,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    },
+    "stock": [
+      {
+        "item": "radish_seed"
+      },
+      {
+        "item": "spinach_seed"
+      },
+      {
+        "item": "lettuce_seed",
+        "unlock": {
+          "farmLevel": 2
+        }
+      },
+      {
+        "item": "compost"
+      },
+      {
+        "item": "hay"
+      }
+    ],
+    "buys": {
+      "tags": [
+        "crop"
+      ],
+      "mul": 1
+    },
+    "deals": {
+      "perDay": [
+        1,
+        3
+      ],
+      "off": [
+        0.15,
+        0.3
+      ]
+    },
+    "orders": true
+  },
+  "general": {
+    "name": "Vance General Store",
+    "lot": "general-store",
+    "keeper": "teodor",
+    "also": [
+      "lottie"
+    ],
+    "hours": {
+      "open": 8,
+      "close": 18,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "short": {
+        "wed": 13
+      }
+    },
+    "stock": [
+      {
+        "item": "flour"
+      },
+      {
+        "item": "oil"
+      },
+      {
+        "item": "worms",
+        "unlock": {
+          "day": 3
+        }
+      },
+      {
+        "item": "backpack"
+      },
+      {
+        "item": "chest"
+      },
+      {
+        "item": "lightning_rod"
+      }
+    ],
+    "buys": {
+      "tags": [
+        "any"
+      ],
+      "mul": 1
+    },
+    "deals": {
+      "perDay": [
+        1,
+        2
+      ],
+      "off": [
+        0.1,
+        0.25
+      ]
+    },
+    "orders": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "_doc": "Pixel-art palettes for the world pass (PLAN §5.3; Lead, L1). Larkfield starts from Biome Styles Vale 32 (biome-styles/js/shared-style/maths.js PALETTES.vale32); reserved = colours only the UI / markers may use (never matched by the world); night = the night twin each day colour maps to.",
+  "day": {
+    "base": "vale32",
+    "reserved": [
+      "#f7d86a",
+      "#d98fb0"
+    ],
+    "note": "Vale 32 as the pass uses it today"
+  },
+  "night": {
+    "base": "vale32",
+    "shift": {
+      "towards": "#2b2450",
+      "amount": 0.45
+    },
+    "keepLit": [
+      "#f0a04a",
+      "#f7d86a"
+    ],
+    "note": "night twins: colours pulled toward the dusk violet; lamp and window colours stay warm"
+  }
+}

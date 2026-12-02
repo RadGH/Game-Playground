@@ -1,0 +1,81 @@
+{
+  "_doc": "Every crop (PLAN §2.3). Helper B writes all 45 rows in round 1 (B3); these two are the real shape. family: R roots, L leafy, P legumes, F fruiting, G gourds, C grains, W flowers, B berries, A alliums, K perennials. days = to first harvest; regrow = days between later harvests (null = single harvest); yield = [min, max] per harvest; sell = Fair base price; xp = max(1, round(sell / 15)) Farming XP per item; soil = soil health change on harvest / regrow; look.art = the Biome Kit crop id (biomekit/js/crops.js, helper A).",
+  "radish": {
+    "name": "Radish",
+    "family": "R",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "radish_seed",
+      "price": 20,
+      "shop": "feed_seed",
+      "unlock": null
+    },
+    "days": 4,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 40,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -10,
+      "regrow": 0
+    },
+    "heirloom": {
+      "id": "radish_breakfast",
+      "name": "Long breakfast radish",
+      "sellMul": 1.3
+    },
+    "xp": 3,
+    "look": {
+      "stages": 5,
+      "art": "radish"
+    }
+  },
+  "tomato": {
+    "name": "Tomato",
+    "family": "F",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "tomato_seed",
+      "price": 50,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "summer"
+      }
+    },
+    "days": 11,
+    "regrow": 4,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 60,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "tomato_striped",
+      "name": "Striped tomato",
+      "sellMul": 1.3
+    },
+    "xp": 4,
+    "look": {
+      "stages": 5,
+      "art": "tomato"
+    }
+  }
+}

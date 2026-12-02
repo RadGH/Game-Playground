@@ -1,0 +1,169 @@
+{
+  "_doc": "Schedules (PLAN §2.18). Blocks are [time, \"place:spot\"] (a bare place = its default spot); places and spots come from data/world/places.json. weekday / sat / sun / \"tue,thu\" overrides ({ after, blocks } replaces from that time); rain.replace swaps spots in wet weather; festival = the festival role. Pure scheduleAt / pathAt read this (helper B).",
+  "agnes": {
+    "weekday": [
+      [
+        "06:30",
+        "home"
+      ],
+      [
+        "08:00",
+        "post_office:counter"
+      ],
+      [
+        "12:00",
+        "kettle:booth_2"
+      ],
+      [
+        "13:00",
+        "post_office:counter"
+      ],
+      [
+        "17:00",
+        "home"
+      ],
+      [
+        "19:00",
+        "home:armchair"
+      ],
+      [
+        "22:00",
+        "home:bed"
+      ]
+    ],
+    "tue,thu": {
+      "after": "17:00",
+      "blocks": [
+        [
+          "17:30",
+          "council:chair"
+        ],
+        [
+          "20:00",
+          "home"
+        ]
+      ]
+    },
+    "sat": [
+      [
+        "09:00",
+        "market:browse"
+      ],
+      [
+        "12:00",
+        "kettle"
+      ],
+      [
+        "14:00",
+        "square:flower_bed"
+      ],
+      [
+        "16:30",
+        "home"
+      ]
+    ],
+    "sun": [
+      [
+        "10:00",
+        "chapel:choir"
+      ],
+      [
+        "12:30",
+        "home"
+      ],
+      [
+        "14:00",
+        "library:tea"
+      ],
+      [
+        "17:00",
+        "home"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "square:flower_bed": "home:armchair"
+      }
+    },
+    "festival": "host"
+  },
+  "ezra": {
+    "weekday": [
+      [
+        "05:30",
+        "home"
+      ],
+      [
+        "06:00",
+        "coldwell:yard"
+      ],
+      [
+        "09:00",
+        "coldwell:field"
+      ],
+      [
+        "12:00",
+        "home:table"
+      ],
+      [
+        "14:00",
+        "lark_hollow:fence"
+      ],
+      [
+        "16:00",
+        "coldwell:porch"
+      ],
+      [
+        "20:30",
+        "home:bed"
+      ]
+    ],
+    "sat": [
+      [
+        "07:00",
+        "coldwell:yard"
+      ],
+      [
+        "10:00",
+        "market:browse"
+      ],
+      [
+        "12:30",
+        "kettle:booth_1"
+      ],
+      [
+        "14:00",
+        "coldwell:porch"
+      ],
+      [
+        "20:30",
+        "home:bed"
+      ]
+    ],
+    "sun": [
+      [
+        "07:00",
+        "coldwell:yard"
+      ],
+      [
+        "11:00",
+        "inn:fireside"
+      ],
+      [
+        "15:00",
+        "coldwell:porch"
+      ],
+      [
+        "20:30",
+        "home:bed"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "coldwell:field": "coldwell:barn",
+        "lark_hollow:fence": "home:armchair"
+      }
+    },
+    "festival": "guest"
+  }
+}

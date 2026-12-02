@@ -1,0 +1,10 @@
+# Agnes Thornbury — lines (PLAN §2.19). A header picks the slot and its tags; lines below it until the next header.
+# Tags: lvl:a-b · season · time:morning|day|evening|night · weather:<kit id> · mood · place · item · {g:gesture} {e:expression}
+# tools/build-lines.mjs (helper C) turns every data/lines/*.txt into data/lines.json. ≤ 140 characters a line.
+
+# greet lvl:0-2 season:spring time:morning
+Morning. You're the one Ezra put the ad in for. Well. Welcome.
+Post goes out at four. If you've letters, I'll take them.
+
+# gift:loved item:plum_cake {g:hand_on_chest} {e:happy}
+Oh! You've been talking to Elsie. Don't tell her I cried.

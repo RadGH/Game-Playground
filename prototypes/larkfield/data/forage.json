@@ -1,0 +1,36 @@
+{
+  "_doc": "Forage finds (PLAN §2.11). areas = meadow | wood | river | isle | upper; seasons; sell = Fair base; tags for recipes (mushroom, wild_herb, berry…); weather = spawn-weight multipliers by weather kind (null = none).",
+  "dandelion": {
+    "name": "Dandelion",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 25,
+    "tags": [
+      "forage",
+      "wild_herb",
+      "flower"
+    ],
+    "weather": null
+  },
+  "morels": {
+    "name": "Morels",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 120,
+    "tags": [
+      "forage",
+      "mushroom"
+    ],
+    "weather": {
+      "rain": 1.5
+    }
+  }
+}

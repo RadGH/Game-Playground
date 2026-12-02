@@ -1,0 +1,25 @@
+{
+  "_doc": "Every control, one owner per key (PLAN §3.7; Lead, L5; tests/client/bindings.test.mjs). keys = KeyboardEvent.code; pad = standard-mapping names; label = what the button shows (hints follow the device: no keyboard letters on phones).",
+  "act": {
+    "label": "Use",
+    "keys": [
+      "KeyE",
+      "Space"
+    ],
+    "pad": [
+      "a"
+    ],
+    "touch": "context_button"
+  },
+  "menu": {
+    "label": "Menu",
+    "keys": [
+      "Escape",
+      "Tab"
+    ],
+    "pad": [
+      "start"
+    ],
+    "touch": "menu_button"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "_doc": "What a project opening changes (PLAN §2.16, §5.2): sites with a before / scaffold / after look and what each state blocks or opens on the walk grid. Baked by helper A (A3); a save keeps only { open: [ids], looks: { site: state } }.",
+  "mill_road_trees": {
+    "project": "mill_road",
+    "kind": "barrier",
+    "at": [
+      310,
+      0,
+      -140
+    ],
+    "blocks": {
+      "walk": true,
+      "drive": true
+    },
+    "looks": [
+      "before",
+      "scaffold",
+      "after"
+    ]
+  },
+  "bridge_east": {
+    "project": "river_bridge",
+    "kind": "crossing",
+    "at": [
+      40,
+      0,
+      60
+    ],
+    "blocks": {
+      "walk": true,
+      "drive": true
+    },
+    "looks": [
+      "before",
+      "scaffold",
+      "after"
+    ]
+  }
+}

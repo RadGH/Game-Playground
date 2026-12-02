@@ -100,7 +100,7 @@ function openBackpack(ui, opts = {}) {
         if (worth >= 200 && !(await ask({ title: `Drop ${itemName(s.item)}?`, text: `${fmt(s.n)} worth ${fmt(worth)} coins at the bin. Dropped things stay on the ground until you pick them up.`, ok: 'Drop', danger: true }))) return;
         ui.send({ type: 'ui', op: 'drop', item: s.item, q: s.q, n: s.n, id: String(st.sel) }); break;
       }
-      case 'give': ui.send({ type: 'ui', op: 'gift', person: gift, item: s.item, q: s.q, id: String(st.sel) }); opts.onPick?.(s); w.close(); break;
+      case 'give': if (opts.onPick) opts.onPick(s); else ui.send({ type: 'ui', op: 'talk_pick', person: gift, item: s.item, q: s.q, choice: 0 }); w.close(); break;
       case 'chest': ui.send({ type: 'ui', op: 'move', id: String(st.sel), value: 'chest' }); break;
       case 'chest_kind': ui.send({ type: 'ui', op: 'move', item: s.item, value: 'chest_all' }); break;
     }

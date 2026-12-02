@@ -68,3 +68,18 @@ test('TV layout: presenter, map, captions and the channel bar inside the frame, 
     assert.ok(L.bar.h >= 48 && L.presenter.h >= 80, `${w}×${h} presenter ${L.presenter.h}`);
   }
 });
+
+test('the sim\'s own talk, gift and forecast views read the same as the full ones', async () => {
+  const { normalizeTalk, tvLines } = await import('../../js/client/ui/talk.js');
+  const line = normalizeTalk({ person: 'agnes', slot: 'greet', text: 'Morning.', g: 'nod', e: null, hearts: 2, shop: null });
+  assert.deepEqual(line.lines, [{ text: 'Morning.', g: 'nod', e: null }]);
+  assert.equal(line.canGift, true);
+  assert.deepEqual(talkChoices(line).map(c => c.id), ['gift', 'bye']);
+  const ask = normalizeTalk({ person: 'ezra', mode: 'gift_or_chat', item: 'radish', choices: [{ id: 0, label: 'Give the radish', ok: false, why: 'One gift a day' }, { id: 1, label: 'Just chat', ok: true }] });
+  assert.deepEqual(talkChoices(ask).map(c => [c.text, c.ok]), [['Give the radish', false], ['Just chat', true]]);
+  const after = normalizeTalk({ person: 'otto', slot: 'gift:loved', text: 'Splendid!', tier: 'loved', hearts: 4 });
+  assert.equal(after.canGift, false);
+  const tv = tvLines({ show: 'tv', lines: [{ text: 'Tomorrow: Rain on the way. Fairly sure.', season: 'spring', day: 6, kind: 'rain', sure: 'fairly' }], sorry: 'Well, that rain went north of us.' });
+  assert.equal(tv.lines.length, 2);
+  assert.deepEqual(tv.outlook, [{ season: 'spring', day: 6, kind: 'rain', sure: 'fairly' }]);
+});

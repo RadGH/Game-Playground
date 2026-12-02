@@ -40,3 +40,5 @@
 .lf-radio-caption { min-height: 3em; margin: 14px 0; font: 600 18px/1.45 var(--lf-font); }
 .lf-radio-out { display: flex; flex-wrap: wrap; gap: 10px; }
 .lf-radio-out span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; background: var(--lf-paper-2); font-weight: 700; }
+.lf-talk-choice { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.lf-talk-why { display: block; color: var(--lf-bad); font: 700 12px/1.2 var(--lf-font); }

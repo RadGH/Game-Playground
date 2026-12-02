@@ -147,6 +147,8 @@ export function createHud(ui) {
     return inline ? `<span class="lf-hud-bar">${h}</span>` : h;
   }
 
+  // a hotbar pick goes to the sim (ui settings { hotbar }) and to the lead's input as an event
+  function pickSlot(slot) { ui.send({ type: 'ui', op: 'settings', value: { hotbar: slot } }); ui.emit('hud', { act: 'slot', slot }); }
   // ---- taps (buttons act on release; the context button reports down + up for hold-to-row)
   let longT = 0, longDone = false, swipe = null;
   el.addEventListener('pointerdown', e => {
@@ -162,14 +164,14 @@ export function createHud(ui) {
     if (ab.classList.contains('is-down')) { ab.classList.remove('is-down'); ui.emit('hud', { act: 'act', down: false, cancel: e.type === 'pointercancel' }); }
     if (b?.dataset.hud === 'chip' && swipe) {
       const dx = e.clientX - swipe.x; swipe = null;
-      if (Math.abs(dx) > 36) { const me = ui.state.v.me, cur = me?.held?.slot ?? 0; ui.emit('hud', { act: 'slot', slot: (cur + (dx < 0 ? 1 : 9)) % 10 }); e.preventDefault(); b.dataset.swiped = '1'; }
+      if (Math.abs(dx) > 36) { const me = ui.state.v.me, cur = me?.held?.slot ?? me?.hotbar ?? 0; pickSlot((cur + (dx < 0 ? 1 : 9)) % 10); e.preventDefault(); b.dataset.swiped = '1'; }
     }
   };
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', up);
   el.addEventListener('click', e => {
     const s = e.target.closest('[data-slot]');
-    if (s) { ui.emit('hud', { act: 'slot', slot: +s.dataset.slot }); S.strip = false; draw(); return; }
+    if (s) { pickSlot(+s.dataset.slot); S.strip = false; draw(); return; }
     const b = e.target.closest('[data-hud]'); if (!b) return;
     switch (b.dataset.hud) {
       case 'clock': if (longDone) { longDone = false; return; } outlook(false); ui.emit('hud', { act: 'clock' }); ui.open('journal', { tab: 'today' }); break;

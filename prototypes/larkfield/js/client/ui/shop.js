@@ -238,11 +238,11 @@ function openShop(ui, opts = {}) {
 }
 
 // ---------------------------------------------------------------- the shipping bin (a small Sell-like panel)
-// view (ui op 'bin'): { binned: [{ item, q, n, coins }], total, rows: [{ item, q, n, price, allCoins }] } — paid overnight;
+// view (ui op 'bin'): { items | binned: [{ item, q, n, coins }], total, rows?: [{ item, q, n, price, allCoins }] } — paid overnight;
+// without rows (the sim's view today) the bag's sellable stacks are listed with no price (never a guessed one, rule 64);
 // anything in the bin can be taken back until bed (op 'unship').
 function openBin(ui) {
-  const v = () => ui.state.v.ui.bin || {};
-  const st = { sel: null };
+  const v = () => { const b = ui.state.v.ui.bin || {}; return { ...b, binned: b.binned || b.items || [], rows: b.rows || bagRows(ui) }; };
   const w = openWin({
     id: 'bin', title: 'Shipping bin', size: 'narrow', cls: 'lf-bin',
     right: () => `<span class="lf-coin">◉ ${fmt(ui.state.v.me?.purse)}</span>`,
@@ -250,13 +250,18 @@ function openBin(ui) {
       const view = v();
       body.innerHTML = `<p class="lf-bin-note">Paid tomorrow morning. Take things back out any time before bed.</p>
         <h3 class="lf-h3">In the bin</h3>${(view.binned || []).length ? `<ul class="lf-bin-list">${view.binned.map((b, i) => `<li>${itemIcon(b.item, 26, ui.data)}<span>${esc(itemName(b.item))}${b.q ? ` (${esc(qualityWord(b.q))})` : ''} × ${fmt(b.n)}</span><b>${fmt(b.coins)} ◉</b><button type="button" class="lf-b is-small is-ghost" data-unship="${i}">${glyph('undo', 14)}<span>Take back</span></button></li>`).join('')}</ul><p class="lf-bin-total">Tomorrow: <b>${fmt(view.total)} ◉</b></p>` : '<p class="lf-empty">Empty.</p>'}
-        <h3 class="lf-h3">From your bag</h3><ul class="lf-bin-list">${(view.rows || []).map((r, i) => `<li>${itemIcon(r.item, 26, ui.data)}<span>${esc(itemName(r.item))}${r.q ? ` (${esc(qualityWord(r.q))})` : ''} × ${fmt(r.n)}<small>bin ${fmt(r.price)} each</small></span><button type="button" class="lf-b is-small" data-ship="${i}" ${i === 0 ? 'data-primary' : ''}>Ship all: ${fmt(r.allCoins)} ◉</button></li>`).join('') || '<li class="lf-empty">Nothing in your bag the bin takes.</li>'}</ul>`;
+        <h3 class="lf-h3">From your bag</h3><ul class="lf-bin-list">${(view.rows || []).map((r, i) => `<li>${itemIcon(r.item, 26, ui.data)}<span>${esc(itemName(r.item))}${r.q ? ` (${esc(qualityWord(r.q))})` : ''} × ${fmt(r.n)}${r.price != null ? `<small>bin ${fmt(r.price)} each</small>` : ''}</span><button type="button" class="lf-b is-small" data-ship="${i}" ${i === 0 ? 'data-primary' : ''}>${r.allCoins != null ? `Ship all: ${fmt(r.allCoins)} ◉` : `Ship all ${fmt(r.n)}`}</button></li>`).join('') || '<li class="lf-empty">Nothing in your bag the bin takes.</li>'}</ul>`;
       body.querySelectorAll('[data-ship]').forEach(b => { b.onclick = () => { const r = view.rows[+b.dataset.ship]; ui.send({ type: 'ui', op: 'ship', item: r.item, q: r.q || 0, n: r.n }); }; });
       body.querySelectorAll('[data-unship]').forEach(b => { b.onclick = () => { const r = view.binned[+b.dataset.unship]; ui.send({ type: 'ui', op: 'unship', item: r.item, q: r.q || 0, n: r.n }); }; });
     },
   });
   w.follow(fn => ui.state.on('ui', fn), () => JSON.stringify(v()));
   return w;
+}
+
+/** The bag's stacks the bin takes (anything with a base price that isn't a seed, tool or key). */
+function bagRows(ui) {
+  return (ui.state.v.me?.bag || []).filter(Boolean).filter(s => { const it = ui.data.items?.[s.item]; return it && it.base > 0 && !['seed', 'tool', 'key'].includes(it.kind); }).map(s => ({ item: s.item, q: s.q || 0, n: s.n }));
 }
 
 registerWindow('shop', openShop);

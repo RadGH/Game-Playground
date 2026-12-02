@@ -80,6 +80,19 @@ export function talkLayout(w, h, { dpr = 1, choices = MAX_CHOICES, safe = {} } =
   return L;
 }
 
+/**
+ * The sim's talk view in one shape. The sim (js/sim/world.js talk) sends { person, slot, text, g, e, hearts, shop } for a
+ * line, { mode: 'gift_or_chat', item, choices: [{ id, label, ok, why }] } when you talk holding a giftable item, and
+ * { slot: 'gift:<tier>', text, tier, hearts, known } after a gift. A view may also carry lines: [{ text, g, e }] and
+ * chat answers (choices with text). → { person, lines, choices, hearts, shop, canGift, item, done }
+ */
+export function normalizeTalk(v = {}) {
+  const lines = Array.isArray(v.lines) ? v.lines.map(l => (typeof l === 'string' ? { text: l } : l)) : v.text ? [{ text: v.text, g: v.g || null, e: v.e || null }] : [];
+  const choices = (v.choices || []).map(c => ({ id: c.id, text: c.text || c.label || '', ok: c.ok !== false, why: c.why || '', score: c.score }));
+  const canGift = v.canGift ?? (v.mode !== 'gift_or_chat' && !v.tier && !(v.slot || '').startsWith('gift'));
+  return { person: v.person, lines, choices, hearts: v.hearts, shop: v.shop || null, shopText: v.shopText, canGift, item: v.item || null, mode: v.mode || null, done: !!v.done };
+}
+
 /** The choices a talk offers after its lines: the sim's own (chat answers…) + Give a gift + the shop + Goodbye. */
 export function talkChoices(view) {
   if (view.done) return [{ id: 'bye', text: 'Goodbye', kind: 'bye' }];
@@ -93,7 +106,7 @@ export function talkChoices(view) {
 }
 
 function openTalk(ui) {
-  const view = () => ui.state.v.ui.talk || {};
+  const view = () => normalizeTalk(ui.state.v.ui.talk || {});
   const st = { line: 0, shown: 0, start: 0, sched: [], done: false, key: '' };
   const w = openWin({
     id: 'talk', title: personName(view().person), chrome: false, cls: 'lf-talk', shadeCls: 'lf-talk-shade',
@@ -107,7 +120,7 @@ function openTalk(ui) {
         <div class="lf-talk-name"><b>${esc(personName(v.person))}</b>${personRole(v.person) ? `<span> · ${esc(personRole(v.person))}</span>` : ''}${v.hearts != null ? `<span class="lf-talk-hearts">${hearts(v.hearts, 14)}<small>${fmt(v.hearts)} / 10 · ${esc(bandName(v.hearts))}</small></span>` : ''}</div>
         <p class="lf-talk-text" aria-live="polite">${esc(line.text)}</p>
         ${!st.done || !lastLine ? `<span class="lf-talk-more" aria-hidden="true">${glyph('down', 14)}</span>` : ''}
-        ${ch.map((c, i) => `<button type="button" class="lf-b lf-talk-choice is-${c.kind}" data-choice="${esc(c.id)}" ${i === 0 ? 'data-primary' : ''}>${esc(c.text)}</button>`).join('')}`;
+        ${ch.map((c, i) => `<button type="button" class="lf-b lf-talk-choice is-${c.kind}" data-choice="${esc(c.id)}" ${i === 0 && c.ok !== false ? 'data-primary' : ''} ${c.ok === false ? 'disabled' : ''}>${esc(c.text)}${c.ok === false && c.why ? `<small class="lf-talk-why">${esc(c.why)}</small>` : ''}</button>`).join('')}`;
       place(body, L);
       body.querySelectorAll('[data-choice]').forEach(b => { b.onclick = e => { e.stopPropagation(); pick(b.dataset.choice); }; });
       ui.emit('portrait', { el: body.querySelector('[data-portrait]'), person: v.person, where: 'talk', rect: L.portrait, canvas: L.px('portrait') });
@@ -148,9 +161,11 @@ function openTalk(ui) {
   function pick(id) {
     const v = view();
     if (id === 'bye') { w.close(); return; }
-    if (id === 'gift') { ui.open('backpack', { gift: v.person }); return; }
+    if (id === 'gift') { ui.open('backpack', { gift: v.person, onPick: s => ui.send({ type: 'ui', op: 'talk_pick', person: v.person, item: s.item, q: s.q, choice: 0 }) }); return; }
     if (id === 'shop') { w.close(); ui.send({ type: 'ui', op: 'open', shop: v.shop, tab: 'buy' }); return; }
-    ui.send({ type: 'ui', op: 'talk_pick', person: v.person, id: String(id), choice: (v.choices || []).findIndex(c => c.id === id) });
+    if (v.mode === 'gift_or_chat') { ui.send({ type: 'ui', op: 'talk_pick', person: v.person, item: v.item, choice: Number(id) }); return; }
+    const c = v.choices.find(x => String(x.id) === String(id));
+    ui.send({ type: 'ui', op: 'talk_pick', person: v.person, id: String(id), choice: v.choices.indexOf(c), value: c?.score || null });
   }
   w.el.addEventListener('click', e => { if (!e.target.closest('[data-choice]')) advance(); });
   const keys = e => {
@@ -173,6 +188,14 @@ function openTalk(ui) {
 // ---------------------------------------------------------------- TV (Watch TV) and the radio
 // ui op 'tv' view: { channel, channels: [id…], presenter, lines: [{ text, g? }], outlook: [...], deals?: [{ item, off }] }
 // ui op 'radio' view: { station, on, lines: [{ text }], outlook? }   UP: { op:'settings', id:'tv'|'radio', value:<channel|on> }
+/** The sim's forecast view (js/sim/world.js forecastView: { show, lines: [{ text, season, day, kind, sure }], sorry, today })
+ *  or a full TV view → the caption lines and the 3-day outlook. */
+export function tvLines(v = {}) {
+  const lines = (v.lines || []).map(l => (typeof l === 'string' ? { text: l } : l)).filter(l => l.text);
+  const sorry = v.sorry ? [{ text: typeof v.sorry === 'string' ? v.sorry : v.sorry.text }] : [];
+  const outlook = v.outlook || lines.filter(l => l.kind && l.day).map(l => ({ season: l.season, day: l.day, kind: l.kind, sure: l.sure }));
+  return { lines: [...sorry, ...lines], outlook };
+}
 export const CHANNELS = { weather: 'Weather', market: 'Market report', cooking: 'Cooking show', news: 'Local news' };
 /** Pure: the TV picture fills the view with a frame; the presenter on the left, the painted map on the right, captions under. */
 export function tvLayout(w, h) {
@@ -207,7 +230,8 @@ function openTv(ui) {
   const w = openWin({
     id: 'tv', title: 'Television', chrome: false, cls: 'lf-tv', shadeCls: 'lf-tv-shade',
     render(body) {
-      const v = view(), L = tvLayout(innerWidth, innerHeight), chans = v.channels || Object.keys(CHANNELS), i = chans.indexOf(v.channel);
+      const raw = view(), T = tvLines(raw), v = { channel: 'weather', ...raw, lines: T.lines, outlook: T.outlook.length ? T.outlook : null };
+      const L = tvLayout(innerWidth, innerHeight), chans = v.channels || ['weather'], i = Math.max(0, chans.indexOf(v.channel));
       w.layout = L;
       w.el.style.cssText = `left:${L.frame.x}px;top:${L.frame.y}px;width:${L.frame.w}px;height:${L.frame.h}px`;
       const rel = q => `left:${q.x - L.frame.x}px;top:${q.y - L.frame.y}px;width:${q.w}px;height:${q.h}px`;
@@ -218,8 +242,8 @@ function openTv(ui) {
       body.innerHTML = `<div class="lf-tv-presenter" data-portrait="${esc(v.presenter || 'otto')}" style="${rel(L.presenter)}"></div>
         <div class="lf-tv-right" style="${rel(L.map)}">${right}</div>
         <p class="lf-tv-caption" style="${rel(L.caption)}" aria-live="polite">${esc(cap)}</p>
-        <div class="lf-tv-bar" style="${rel(L.bar)}"><button type="button" class="lf-b is-small" data-ch="-1" aria-label="Previous channel">${glyph('back', 16)}</button>
-          <span class="lf-tv-ch">${esc(CHANNELS[v.channel] || '')}</span><button type="button" class="lf-b is-small" data-ch="1" aria-label="Next channel">${glyph('next', 16)}</button>
+        <div class="lf-tv-bar" style="${rel(L.bar)}">${chans.length > 1 ? `<button type="button" class="lf-b is-small" data-ch="-1" aria-label="Previous channel">${glyph('back', 16)}</button>` : ''}
+          <span class="lf-tv-ch">${esc(CHANNELS[v.channel] || '')}</span>${chans.length > 1 ? `<button type="button" class="lf-b is-small" data-ch="1" aria-label="Next channel">${glyph('next', 16)}</button>` : ''}
           <button type="button" class="lf-b is-small" data-more ${line < (v.lines || []).length - 1 ? 'data-primary' : 'disabled'}>Next line</button>
           <button type="button" class="lf-b is-small" data-off>Turn off</button></div>`;
       body.querySelectorAll('[data-ch]').forEach(b => { b.onclick = () => { line = 0; ui.send({ type: 'ui', op: 'settings', id: 'tv', value: chans[(i + +b.dataset.ch + chans.length) % chans.length] }); }; });
@@ -239,7 +263,7 @@ function openRadio(ui) {
   const w = openWin({
     id: 'radio', title: 'Radio', size: 'narrow', cls: 'lf-radio',
     render(body) {
-      const v = view(), cap = (v.lines || [])[line]?.text || '';
+      const raw = view(), T = tvLines(raw), v = { ...raw, lines: T.lines, outlook: T.outlook.length ? T.outlook : null }, cap = v.lines[line]?.text || '';
       body.innerHTML = `<div class="lf-radio-dial">${glyph('radio', 40)}<span><b>${esc(v.station || 'Valley Radio')}</b><small>${v.on === false ? 'Off' : 'On'}</small></span></div>
         <p class="lf-radio-caption" aria-live="polite">${esc(cap) || '<span class="lf-dim">Music.</span>'}</p>
         ${v.outlook ? `<div class="lf-radio-out">${v.outlook.map(d => `<span>${weatherIcon(d.kind, 22)}${esc(seasonName(d.season).slice(0, 3))} ${fmt(d.day)}: ${esc(weatherWord(d.kind))}</span>`).join('')}</div>` : ''}`;
@@ -247,7 +271,7 @@ function openRadio(ui) {
     foot(f) {
       f.innerHTML = `<button type="button" class="lf-b" data-onoff>${view().on === false ? 'Turn on' : 'Turn off'}</button><button type="button" class="lf-b is-main" data-more>Next line</button>`;
       f.querySelector('[data-onoff]').onclick = () => ui.send({ type: 'ui', op: 'settings', id: 'radio', value: view().on === false });
-      f.querySelector('[data-more]').onclick = () => { line = Math.min(line + 1, (view().lines || []).length - 1); w.render(); };
+      f.querySelector('[data-more]').onclick = () => { line = Math.min(line + 1, tvLines(view()).lines.length - 1); w.render(); };
     },
   });
   w.follow(fn => ui.state.on('ui', fn), () => JSON.stringify(view()));

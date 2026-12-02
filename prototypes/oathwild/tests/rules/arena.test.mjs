@@ -200,3 +200,19 @@ test('report #230: a champion win offers a pick of 4 — the unique plus Legenda
   const low = buildCharacter(rules, ['mage'], { seed: 3, gearLevel: 1, gearRarity: 'magic' });
   assert.ok(AR.championChoices(rules, 'garran', low, { seed: 2 }).slice(1).every(i => i.ilvl === 2), `level-${low.level} hero: level-2 weapons`);
 });
+
+test('reports #232/#234: a monster out of the far gate comes for a hero standing still at the other end — none stays out of reach', () => {
+  const world = createWorld(rules, { seed: 11 });
+  const h = addPlayer(world, buildCharacter(rules, PLANS.warrior.slice(0, 3), { seed: 11, gearLevel: 3 }), { at: L.heroAt });
+  h.hp = h.maxHp = 1e7;   // a hero who never falls and never swings: only the monsters move
+  const M = createMatch(rules, world, { bracket: AR.bracketOf(rules, 'b1'), heroes: [h.id], seed: 5, place: L });
+  let far = 0, closest = Infinity;
+  for (let t = 0; t < 40 && M.state !== 'won' && M.state !== 'lost'; t += 0.05) {
+    h.x = L.heroAt[0]; h.z = L.heroAt[1]; h.hp = h.maxHp;
+    const ev = step(world, 0.05, matchInputs(world, M)); stepMatch(world, M, 0.05, ev);
+    if (M.state === 'wave' && !far) far = Math.max(0, ...[...M.alive].map(id => { const u = world.units.get(id); return Math.hypot(u.x - h.x, u.z - h.z); }));
+  }
+  assert.ok(far > 90, `a monster came out past the old 90 m thinking range (${Math.round(far)} m)`);
+  for (const id of M.alive) { const u = world.units.get(id); closest = Math.min(closest, Math.hypot(u.x - h.x, u.z - h.z)); assert.ok(Math.hypot(u.x - h.x, u.z - h.z) < 30, `${u.name} is ${Math.round(Math.hypot(u.x - h.x, u.z - h.z))} m away after 35 s`); }
+  assert.ok(M.alive.size > 0, 'the wave is still on (the hero never swings)');
+});

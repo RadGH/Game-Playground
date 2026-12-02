@@ -8,7 +8,7 @@
 //
 //   installArena(app)      once (main.js). app.arena = the last match view; app.arenaUi = { spots(), use(it) } (play.js)
 import { placeOf } from './place.js';
-import { esc } from './ui/kit.js';
+import { esc, findWin } from './ui/kit.js';
 import { glyph } from './ui/icons.js';
 import { fmt } from '../../../../shared/format.js';
 
@@ -28,13 +28,26 @@ export function installArena(app) {
     /** The match panel with a given view, wherever you are (the screen walk, tests/walk.mjs). */
     preview(view) { S.view = view; mount(); draw(); },
   };
+  // report #231 (owner 2026-12-01: "Starting arena sometimes does not close the arena menu"): Start closed the board, but
+  // an older "open the board" answer still on its way (the board tapped / E pressed twice, a tab asked for, a match ending
+  // just before) opened it again over the gates. Now (1) a board / ladder answer arriving within a few seconds of Start, or
+  // while I am one of the match's heroes, is dropped, and (2) the board closes whenever a match begins — also one
+  // ANOTHER hero started while mine was open (co-op).
+  const ACTIVE = new Set(['gather', 'wave', 'bout', 'breather']);
+  const fighting = () => ACTIVE.has(app.arena?.state) && (app.arena.heroes || []).includes(app.play?.S?.meId);
   app.on('win', m => {
     const name = WIN[m.kind];
     if (!name) return;
+    if (name === 'arena' && (performance.now() - (app.arenaStartAt || -1e9) < 4000 || fighting())) return;
     app.openWindow(name, m);
   });
   app.on('arena', m => {
-    if (m.view) { S.view = m.view; app.arena = m.view; draw(); app.emit('arenaView', m.view); }
+    if (m.view) {
+      const was = S.view?.state;
+      S.view = m.view; app.arena = m.view; draw();
+      if (ACTIVE.has(m.view.state) && !ACTIVE.has(was)) findWin('arena')?.close();   // a match began: the board goes
+      app.emit('arenaView', m.view);
+    }
     if (m.event) onEvent(m);
   });
   app.on('screen', name => { if (name === 'play' && placeOf(app) === 'arena') mount(); else unmount(); });
@@ -118,14 +131,22 @@ export function installArena(app) {
     const marks = [];
     if (v && (v.state === 'wave' || v.state === 'bout')) {
       const S2 = app.play.S;
-      for (const id of v.foes || []) { const u = S2?.units?.get(id); if (u && !u.downed) marks.push({ x: u.x, z: u.z, h: 1.2, cls: 'foe' }); }
+      // reports #232/#234: with the last few left, every one is marked — on screen too when it is far (a small figure across
+      // the sand is easy to miss) — with how far it is
+      const few = (v.foes || []).length <= 3;
+      const me = app.play.meState?.();
+      for (const id of v.foes || []) {
+        const u = S2?.units?.get(id); if (!u || u.downed) continue;
+        const d = me ? Math.hypot(u.x - me.x, u.z - me.z) : 0;
+        marks.push({ x: u.x, z: u.z, h: 1.2, cls: 'foe', far: few && d > 22, text: few && d > 22 ? `${fmt(Math.round(d))} m` : '' });
+      }
     }
     const W = innerWidth, H = innerHeight, pad = 34;
     const html = [];
     for (const m of marks.slice(0, 16)) {
       const p = app.play.screenOf(m.x, m.z, m.h);
       const on = p && p.x > pad && p.x < W - pad && p.y > pad && p.y < H - pad;
-      if (on && m.cls === 'foe') continue;                       // seen: its own name plate shows it
+      if (on && m.cls === 'foe' && !m.far) continue;             // seen: its own name plate shows it (a far one of the last few keeps its ring)
       let x, y, ang;
       if (on) { x = p.x; y = p.y; ang = null; }
       else {

@@ -16,7 +16,7 @@
 // Events: { t:'arenaWave', wave, of, total, brute, boss } · { t:'arenaPack', gate, ids, brute, boss, names } ·
 //         { t:'arenaBreather', seconds, next } · { t:'arenaWon' } · { t:'arenaLost' } · { t:'arenaStart', kind }
 import { spawnMonster, addPlayer, removePlayer, refreshPlayer } from './combat.js';
-import { makeRng } from './farhold.js';
+import { makeRng, noticeThreat } from './farhold.js';
 import { wavePlan, arenaScale, championOf, championChar, championScale } from './arena.js';
 import { championInput } from './hero-ai.js';
 
@@ -133,6 +133,7 @@ export function stepMatch(world, M, dt, events = []) {
     return out;
   }
   if (M.state === 'wave') {
+    hunt(world, M, dt);
     for (const p of M.queue) if (!p.out && M.t >= p.due) { p.out = true; out.push(spawnPack(world, M, p)); }
     M.queue = M.queue.filter(p => !p.out);
     if (!M.queue.length && !M.alive.size) {
@@ -157,6 +158,42 @@ export function stepMatch(world, M, dt, events = []) {
   }
   if (M.state === 'breather' && M.t >= M.until) startWave(world, M, out);
   return out;
+}
+
+// Reports #232/#234 (owner 2026-12-01: "Arena got stuck with 1 enemy remaining … he was just too far away to render or
+// aggro"): a monster that came out of a far gate stood still — the sim only lets a monster think within thinkRadius
+// (90 m) of a hero, and the floor is ~116 m across. Every step of a wave, a match monster with nobody on its list
+// notices the nearest hero still standing (whatever the distance), and a straggler — further than STRAY_M from every
+// hero and no closer for STRAY_S seconds (stuck on a gate's corner, a ranged one that backed off too far) — is pulled
+// back onto the sand, PULL_M short of the nearest hero, toward the middle.
+const STRAY_M = 30, STRAY_S = 8, PULL_M = 12;
+function hunt(world, M, dt) {
+  const heroes = standing(world, M);
+  if (!heroes.length) return;
+  M.stray = M.stray || new Map();
+  const C = AD(world.rules).match, cx = M.place.centre[0], cz = M.place.centre[1];
+  for (const id of M.alive) {
+    const m = world.units.get(id);
+    if (!m || !m.alive || m.downed) { M.stray.delete(id); continue; }
+    let near = null, nd = Infinity;
+    for (const h of heroes) { const d = Math.hypot(h.x - m.x, h.z - m.z); if (d < nd) { nd = d; near = h; } }
+    if (!m.returning && !m.threat?.size) noticeThreat(m, near);
+    if (nd <= STRAY_M) { M.stray.delete(id); continue; }
+    const s = M.stray.get(id);
+    if (!s || nd < s.d - 2) { M.stray.set(id, { d: nd, t: 0 }); continue; }
+    s.t += dt;
+    if (s.t < STRAY_S) continue;
+    // back onto the sand: PULL_M from the hero on the side of the middle (or the hero's own spot near the middle)
+    let ox = cx - near.x, oz = cz - near.z; const ol = Math.hypot(ox, oz);
+    if (ol < 1) { ox = m.x - near.x; oz = m.z - near.z; } const L = Math.hypot(ox, oz) || 1;
+    let px = near.x + ox / L * PULL_M, pz = near.z + oz / L * PULL_M;
+    const R = (C.floorRadius || 58) - 8, pr = Math.hypot(px - cx, pz - cz);
+    if (pr > R) { px = cx + (px - cx) / pr * R; pz = cz + (pz - cz) / pr * R; }
+    m.x = px; m.z = pz; m.returning = false; m.windup = null; m.charge = null;
+    m.facing = Math.atan2(near.x - px, near.z - pz);
+    noticeThreat(m, near);
+    M.stray.delete(id);
+  }
 }
 
 /** Take away what is left of a match (its monsters, the champion). */

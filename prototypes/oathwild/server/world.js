@@ -855,7 +855,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       if (!me) continue;
       const rows = [], add = [], keep = new Set();
       for (const u of world.units.values()) {
-        const inView = u === me || u.kind === 'player' || Math.hypot(u.x - me.x, u.z - me.z) < VIEW_METRES;
+        // reports #232/#234: an arena match's monsters (and its champion) are always sent, whatever the distance — the far
+        // side of the sand is past VIEW_METRES, and a last monster you cannot see (nor its edge marker) stalls the match
+        const inView = u === me || u.kind === 'player' || u.arena || u.champion || Math.hypot(u.x - me.x, u.z - me.z) < VIEW_METRES;
         if (!inView) continue;
         keep.add(u.id);
         const info = unitInfo(u);

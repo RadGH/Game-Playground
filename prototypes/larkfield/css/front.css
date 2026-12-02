@@ -46,7 +46,8 @@
 @media (max-width: 520px) { .lf-frm-card { grid-template-columns: 1fr; } .lf-frm-shot { width: 100%; } }
 
 /* ---- Your look (creator): the stage is where app.js draws the live 3D body */
-.lf-front-creator { background: linear-gradient(180deg, #b9d3c0 0%, #e7dcc0 55%, var(--lf-paper) 100%); }
+/* the stage is a see-through hole: app.js draws the 3D farmer on the canvas under it (its own paper backdrop) */
+.lf-front-creator { background: transparent; }
 .lf-cre-wrap { flex: 1 0 auto; display: flex; flex-direction: column; }
 .lf-cre-stage { position: relative; flex: none; height: clamp(220px, 42vh, 420px); }
 .lf-cre-stage-acts { position: absolute; right: 12px; bottom: 10px; display: flex; gap: 8px; }

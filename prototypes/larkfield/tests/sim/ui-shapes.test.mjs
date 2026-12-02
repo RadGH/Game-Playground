@@ -8,14 +8,20 @@ import { tileCentre } from '../../js/sim/farm.js';
 import { count } from '../../js/sim/items.js';
 import { validate } from '../../js/net/protocol.js';
 import { data } from './helpers.mjs';
+import { pathAt, createTownResolver } from '../../js/sim/schedule.js';
+import { absDay } from '../../js/sim/clock.js';
 
 const ok = (m, what) => assert.equal(validate('down', m).ok, true, `${what}: ${JSON.stringify(m).slice(0, 200)}`);
 const fresh = (seed = 6) => { const w = createFarmWorld({ seed, data }); w.join('p1', { name: 'Robin Ash' }); return w; };
 const ui = (w, m) => w.apply('p1', { type: 'ui', ...m });
+// talking needs you within 4 m (A's baked places put people where they really are): stand beside them first
+const town = createTownResolver({ places: data.world?.places || {}, nav: data.world?.nav || { nodes: {}, edges: [] } });
+const beside = (w, who) => { const c = w.save.clock, at = pathAt(data.people[who], absDay(c, data), c.minute, { data, world: town, weather: w.snapshot('p1').weather?.kind || 'clear', mood: w.save.people?.[who]?.mood || 'fine' }); if (at.pos) w.moveTo('p1', [at.pos[0] + 1, 0, at.pos[2]]); };
 
 test('talk: the first talk of the day asks one chat topic with answers; picking one replies and scores; canGift', () => {
   const w = fresh(); w.step(150, []);                                // 09:00: everyone is up
   const who = Object.keys(data.lines).find(id => !id.startsWith('_') && data.lines[id].some(b => b.slot.startsWith('chat:')));
+  beside(w, who);
   const t1 = w.apply('p1', { type: 'use', person: who, verb: 'talk' });
   assert.equal(t1.ok, true, t1.why); ok(t1.events[0], 'talk');
   const v = t1.events[0].view;
@@ -61,6 +67,7 @@ test('snapshot extras: letters, requests, today, prices (bin per quality + 14-da
   assert.equal(ui(w, { op: 'mail_take', id: m.id, value: 'read' }).ok, true); assert.equal(w.snapshot('p1').mail[0].read, true);
   // known likes after a gift
   w.step(150, []); w.save.players.p1.bag[6] = { item: 'sweet_pea', q: 0, n: 1 };
+  beside(w, 'agnes');
   ui(w, { op: 'talk_pick', person: 'agnes', item: 'sweet_pea', q: 0, choice: 0 });
   assert.deepEqual(w.snapshot('p1').known.agnes?.loved, ['sweet_pea']);
 });

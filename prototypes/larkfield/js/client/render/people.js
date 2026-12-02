@@ -17,6 +17,7 @@
 //   people.stats → { people, bodies, loading }
 import * as THREE from 'three';
 import { createTabard, loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
+import { resolvePreset, PRESET_FORMAT } from '../../../../../avatar-3d/tabard/js/preset.js';
 
 export const CLIP_MAP = {
   idle: 'Idle_Loop', walk: 'Walk_Loop', jog: 'Jog_Fwd_Loop', stroll: 'Walk_Formal_Loop', talk: 'Idle_Talking_Loop',
@@ -35,6 +36,8 @@ const DROP = new Set(['mainhand', 'offhand', 'back', 'head']);   // no weapons, 
 /** A person's look → createTabard's inputs (round-1 stand-in: a Tabard set by look.round1.outfit). */
 export async function tabardSpec(look = {}) {
   const D = await loadTabardData();
+  // the farmer: a versioned Tabard appearance preset from the creator (ui/creator) — drawn exactly as chosen
+  if (look?.format === PRESET_FORMAT) { const r = resolvePreset(look, { data: D, game: 'larkfield' }); return { body: r.body, items: r.items.filter(id => !DROP.has(D.items.items[id]?.slot) || D.items.items[id]?.slot === 'head'), look: r.look }; }
   const set = D.items.sets[look.round1?.outfit] || D.items.sets.cloth;
   const items = set.items.filter(id => !DROP.has(D.items.items[id]?.slot));
   const hair = look.round1?.hair || 'short';

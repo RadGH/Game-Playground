@@ -10,7 +10,7 @@
 //       clock: { minute, season, day },  sky?: sim sky { sunDir, moonDir } (js/sim/sky.js, when B lands)
 //       driving?: bool, act?: { centre: [x, z], ok, row?: [[x, z]…] } | null (the tile marker),
 //       people?: [{ id, look, pos, yaw, clip?, speed?, me? }] (the farmer with me: true; townsfolk at their drawn spots) }
-//   R.drawPortrait(personId, rect)      while talking, right after frame(): the 3D portrait into talkLayout().portrait
+//   R.drawPortrait(personId, rect, frame?)  while talking, right after frame(): the 3D portrait into talkLayout().portrait
 //   R.people.gesture(id, name)          a line's {g:…} gesture (people.js GESTURE_MAP)
 //   R.setWeather(kind, { seconds })     clear | cloudy | rain | storm | fog | snow | heatwave | drought | windy
 //   R.applyTiles(msg)                   a `tiles` DOWN message (farm + patch): ground texels + crops
@@ -111,7 +111,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       // lit windows: the House Kit lifts glass to window warm; brighter than the pixel pass's threshold so they land on
       // the reserved colour (a uniform: the kit stays as it is)
       if (hk?.material?.userData?.hk) hk.material.userData.hk.uHkWindow.value.set('#ffd890').multiplyScalar(4.2);
-      crops = createCrops(scene, { farm, heightAt });
+      crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) });
       lamps = createLamps(scene, { spots: src.lamps || [], quality });
       px.style(scene);
       weather.warm();
@@ -123,7 +123,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     },
     applyTiles(msg) {
       if (!farm) return;
-      if (msg.farm && (msg.farm.x0 !== farm.farm.x0 || msg.farm.w !== farm.farm.w)) { farm = createFarmTiles(msg.farm); ground.userData.setFarm(farm); crops?.dispose?.(); crops = createCrops(scene, { farm, heightAt }); }
+      if (msg.farm && (msg.farm.x0 !== farm.farm.x0 || msg.farm.w !== farm.farm.w)) { farm = createFarmTiles(msg.farm); ground.userData.setFarm(farm); crops?.dispose?.(); crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) }); }
       farm.apply(msg.patch || []);
     },
     setWeather(kind, o) { weather.set(kind, o); },
@@ -177,7 +177,15 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       warmFrames = 0; programsAfterWarm = -1;
     },
     /** The talk portrait: after frame(), while a dialog is open. rect = talkLayout(w, h).portrait (CSS px). */
-    drawPortrait(id, rect) { const p = people.get(id); if (p) portrait.draw(p, rect); return !!p; },
+    drawPortrait(id, rect, frame) {
+      const p = people.get(id); if (!p) return false;
+      // only the speaker in the picture: the farmer standing in front of them would block the portrait camera
+      const hidden = people.group.children.filter(c => c !== p.group && c.visible);
+      for (const c of hidden) c.visible = false;
+      portrait.draw(p, rect, frame);
+      for (const c of hidden) c.visible = true;
+      return true;
+    },
     stats() {
       const p = three.info.programs?.length ?? 0;
       return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, lamps: lamps?.stats, people: people.stats, weather: weather.kind, night: sky.state?.night };

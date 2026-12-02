@@ -117,6 +117,11 @@ export function openWin({ id, title: heading = '', sub = '', cls = '', size = ''
     },
     get open() { return stack.includes(w); },
   };
+  // rule 86: a window ignores taps for its first 350 ms — the finger that opened it (the context button, a key) must not
+  // also press whatever button now sits under it (the TV's Turn off landed under the context button in landscape)
+  const openedAt = performance.now();
+  const early = e => { if (performance.now() - openedAt < 350) { e.stopPropagation(); e.preventDefault(); } };
+  for (const t of ['pointerdown', 'pointerup', 'click']) shade.addEventListener(t, early, true);
   shade.addEventListener('pointerdown', e => { if (e.target === shade && chrome) w.close(); });
   stack.push(w);
   (document.getElementById('ui') || document.body).append(shade);

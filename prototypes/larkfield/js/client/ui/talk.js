@@ -121,15 +121,15 @@ function openTalk(ui) {
         <p class="lf-talk-text" aria-live="polite">${esc(line.text)}</p>
         ${!st.done || !lastLine ? `<span class="lf-talk-more" aria-hidden="true">${glyph('down', 14)}</span>` : ''}
         ${ch.map((c, i) => `<button type="button" class="lf-b lf-talk-choice is-${c.kind}" data-choice="${esc(c.id)}" ${i === 0 && c.ok !== false ? 'data-primary' : ''} ${c.ok === false ? 'disabled' : ''}>${esc(c.text)}${c.ok === false && c.why ? `<small class="lf-talk-why">${esc(c.why)}</small>` : ''}</button>`).join('')}`;
-      place(body, L);
+      place(body, L, win);
       body.querySelectorAll('[data-choice]').forEach(b => { b.onclick = e => { e.stopPropagation(); pick(b.dataset.choice); }; });
       ui.emit('portrait', { el: body.querySelector('[data-portrait]'), person: v.person, where: 'talk', rect: L.portrait, canvas: L.px('portrait') });
     },
     onClose() { ui.frames.delete(tick); ui.send({ type: 'ui', op: 'close', person: view().person, id: 'talk' }); ui.emit('talk-close', view()); },
   });
-  function place(body, L) {
+  function place(body, L, win = w) {      // win: the first render runs inside openWin, before `w` is assigned
     const set = (sel, q) => { const n = body.querySelector(sel); if (n && q) Object.assign(n.style, { left: `${q.x}px`, top: `${q.y}px`, width: `${q.w}px`, height: `${q.h}px` }); };
-    w.el.style.cssText = `left:${L.sheet.x}px;top:${L.sheet.y}px;width:${L.sheet.w}px;height:${L.sheet.h}px`;
+    win.el.style.cssText = `left:${L.sheet.x}px;top:${L.sheet.y}px;width:${L.sheet.w}px;height:${L.sheet.h}px`;
     const rel = q => q && { ...q, x: q.x - L.sheet.x, y: q.y - L.sheet.y };
     set('.lf-talk-portrait', rel(L.portrait)); set('.lf-talk-name', rel(L.name)); set('.lf-talk-text', rel(L.text));
     body.querySelectorAll('[data-choice]').forEach((b, i) => { const q = rel(L.choices[i]); if (q) Object.assign(b.style, { left: `${q.x}px`, top: `${q.y}px`, width: `${q.w}px`, height: `${q.h}px` }); });
@@ -229,11 +229,11 @@ function openTv(ui) {
   let line = 0;
   const w = openWin({
     id: 'tv', title: 'Television', chrome: false, cls: 'lf-tv', shadeCls: 'lf-tv-shade',
-    render(body) {
+    render(body, tab, win) {            // win, not w: the first render runs inside openWin, before `w` is assigned
       const raw = view(), T = tvLines(raw), v = { channel: 'weather', ...raw, lines: T.lines, outlook: T.outlook.length ? T.outlook : null };
       const L = tvLayout(innerWidth, innerHeight), chans = v.channels || ['weather'], i = Math.max(0, chans.indexOf(v.channel));
-      w.layout = L;
-      w.el.style.cssText = `left:${L.frame.x}px;top:${L.frame.y}px;width:${L.frame.w}px;height:${L.frame.h}px`;
+      win.layout = L;
+      win.el.style.cssText = `left:${L.frame.x}px;top:${L.frame.y}px;width:${L.frame.w}px;height:${L.frame.h}px`;
       const rel = q => `left:${q.x - L.frame.x}px;top:${q.y - L.frame.y}px;width:${q.w}px;height:${q.h}px`;
       const cap = (v.lines || [])[line]?.text || '';
       const right = v.channel === 'weather' ? weatherMapHtml(v.outlook || ui.state.v.weather?.outlook)

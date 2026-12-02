@@ -1,13 +1,18 @@
 // Larkfield — crops on the farm (PLAN §5.3 budget: one draw per crop × stage; Lead L2). Reads farm-tiles.js's crop
 // list; every (crop, stage) pair is ONE InstancedMesh, re-filled only when the tiles change (ft.version). The plant
-// models come from helper A's Biome Kit crop builder (biomekit/js/crops.js, A5) through `models(crop, stage)`; until it
-// lands a textured stand-in is drawn (leafy tufts that grow with the stage, a coloured root / fruit at stage 4 — rule
+// models come from helper A's Biome Kit crop builder (biomekit/js/crops.js, A5: cropGeometry + cropMaterial, the default
+// `models`); a crop the kit has no look for yet gets a textured stand-in (leafy tufts that grow with the stage, a coloured root / fruit at stage 4 — rule
 // 77: nothing untextured). Ripe crops twinkle (fx.js) — this file only reports where.
 //
 //   const crops = createCrops(scene, { farm, heightAt, models })
 //   crops.update(dt) → rebuilds instances when farm.version changed · crops.ripeSpots → [[x, y, z]] · crops.stats
 //   crops.pop(i, j) → the instance's world position (the harvest pop starts there)
 import * as THREE from 'three';
+import { cropGeometry, cropMaterial, cropList } from '../../../../../biomekit/js/crops.js';
+
+/** Helper A's Biome Kit crop builder (A5): the textured plant for a crop at a stage; null = draw the stand-in. */
+const KIT = new Set(cropList());
+export function kitModel(crop, stage) { if (!KIT.has(crop)) return null; try { return cropGeometry(crop, stage); } catch { return null; } }
 
 const LOOK = {   // stand-in colours per crop (A5 replaces the whole model)
   radish: { leaf: '#4f8a34', fruit: '#c8344a' }, parsnip: { leaf: '#5f9a3a', fruit: '#e8dcb0' }, potato: { leaf: '#3f7a30', fruit: '#a07a4a' },
@@ -58,11 +63,12 @@ function merge(list) {
   return out;
 }
 
-export function createCrops(scene, { farm, heightAt = () => 0, models = null }) {
+export function createCrops(scene, { farm, heightAt = () => 0, models = kitModel, style = null }) {
   const group = new THREE.Group(); group.name = 'crops'; scene.add(group);
   const tex = leafTexture();
   const geos = new Map(), mats = new Map(), meshes = new Map();
-  const mat = crop => {
+  const mat = (crop, stage) => {
+    if (models === kitModel && kitModel(crop, stage)) return cropMaterial();
     if (!mats.has(crop)) {
       const L = LOOK[crop] || LOOK._;
       const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide, color: L.leaf });
@@ -100,9 +106,10 @@ export function createCrops(scene, { farm, heightAt = () => 0, models = null }) 
       if (!m || m.instanceMatrix.count < list.length) {
         if (m) { group.remove(m); m.dispose(); }
         const [crop, stage] = k.split(':');
-        m = new THREE.InstancedMesh(geo(crop, +stage), mat(crop), Math.max(8, list.length * 2));
+        const st = Number.isNaN(+stage) ? stage : +stage;
+        m = new THREE.InstancedMesh(geo(crop, st), mat(crop, st), Math.max(8, list.length * 2));
         m.name = 'crop ' + k; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
-        meshes.set(k, m); group.add(m);
+        meshes.set(k, m); group.add(m); style?.(m);
       }
       list.forEach((c, i) => {
         const [x, z] = farm.centre(c.i, c.j), y = heightAt(x, z);
@@ -114,10 +121,14 @@ export function createCrops(scene, { farm, heightAt = () => 0, models = null }) 
       m.count = list.length; m.instanceMatrix.needsUpdate = true;
     }
   }
+  // one hidden radish under the ground so the kit's crop program is built while loading, not at the first planting (rule 29)
+  const warm = new THREE.Mesh(kitModel('radish', 2) || standIn(2), cropMaterial());
+  warm.position.set(farm.farm.x0, -60, farm.farm.z0); warm.scale.setScalar(0.01); warm.name = 'crop warm-up'; warm.frustumCulled = false; group.add(warm); style?.(warm);
   return {
     group, ripeSpots: ripe,
     get stats() { return { meshes: [...meshes.values()].filter(m => m.count > 0).length, plants: farm.crops.size }; },
     update() { if (farm.version !== version) { version = farm.version; rebuild(); } },
+    dispose() { scene.remove(group); for (const m of meshes.values()) m.dispose(); meshes.clear(); },
     /** Throw away cached models (when A's builder arrives). */
     setModels(fn) { models = fn; for (const g of geos.values()) g.dispose(); geos.clear(); for (const m of meshes.values()) { group.remove(m); m.dispose(); } meshes.clear(); version = -1; },
   };

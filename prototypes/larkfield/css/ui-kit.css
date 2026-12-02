@@ -28,7 +28,7 @@
 .lf-win-title { flex: 1; min-width: 0; margin: 0; font: 800 22px/1.15 var(--lf-font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-win-sub { font: 600 var(--lf-text-small)/1 var(--lf-font); color: var(--lf-ink-soft); }
 .lf-win-right { flex: none; display: flex; align-items: center; gap: 8px; font-weight: 800; }
-.lf-tabs { display: flex; gap: 4px; padding: 6px 10px 0; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid var(--lf-paper-3); }
+.lf-tabs { flex: none; display: flex; gap: 4px; padding: 6px 10px 0; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid var(--lf-paper-3); }
 .lf-tabs::-webkit-scrollbar { display: none; }
 .lf-tab { flex: none; position: relative; min-height: 44px; padding: 0 14px; border: 2px solid transparent; border-bottom: 0; border-radius: var(--lf-radius) var(--lf-radius) 0 0; background: transparent; color: var(--lf-ink-2); font: 700 15px/1 var(--lf-font); cursor: pointer; }
 .lf-tab[aria-selected="true"] { background: var(--lf-paper-2); border-color: var(--lf-paper-3); color: var(--lf-ink); }

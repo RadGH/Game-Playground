@@ -15,11 +15,17 @@ import { createSimHost } from '../worker/sim-worker.js';
 export function createLink({ mode = 'worker', url = null, makeWorker = null, data = null, auto = false, now = () => 0 } = {}) {
   const fns = new Set();
   const emit = m => { for (const f of fns) f(m); };
-  let worker = null, host = null, timer = null;
+  let worker = null, host = null, timer = null, loaded = false;
+  const held = [];          // UP messages waiting for the Worker's module to run (a module Worker drops early messages)
 
   if (mode === 'worker') {
     worker = makeWorker ? makeWorker() : new Worker(url || new URL('../worker/sim-worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = e => emit(e.data);
+    worker.onmessage = e => {
+      if (e.data?.type === '__loaded') { loaded = true; for (const m of held.splice(0)) worker.postMessage(m); return; }
+      emit(e.data);
+    };
+    const post = m => { if (loaded || makeWorker) worker.postMessage(m); else held.push(m); };
+    worker.post = post;
   } else if (mode === 'socket') {
     throw new Error('The co-op server link comes in round 4');
   } else if (mode !== 'local') throw new Error(`unknown link mode ${mode}`);
@@ -27,15 +33,15 @@ export function createLink({ mode = 'worker', url = null, makeWorker = null, dat
   return {
     kind: mode,
     boot({ save = null, seed = 1, name = 'Farmer', epoch = 0 } = {}) {
-      if (worker) { worker.postMessage({ type: '__boot', save, seed, name, epoch }); return; }
+      if (worker) { worker.post({ type: '__boot', save, seed, name, epoch }); return; }
       host = createSimHost({ data, save, seed, name, now, post: emit });
       if (auto) { let last = now(); timer = setInterval(() => { const n = now(), dt = Math.min(0.25, (n - last) / 1000); last = n; host.tick(dt); }, 50); }
       emit({ type: '__ready' });
     },
-    send(msg) { if (worker) worker.postMessage(msg); else host?.receive(msg); },
+    send(msg) { if (worker) worker.post(msg); else host?.receive(msg); },
     on(fn) { fns.add(fn); return () => fns.delete(fn); },
     tick(dt) { host?.tick(dt); },
-    saveNow() { if (worker) worker.postMessage({ type: '__save_now' }); else if (host) emit({ type: '__save', kind: 'resume', save: host.save() }); },
+    saveNow() { if (worker) worker.post({ type: '__save_now' }); else if (host) emit({ type: '__save', kind: 'resume', save: host.save() }); },
     close() { if (timer) clearInterval(timer); if (worker) { worker.postMessage({ type: '__stop' }); worker.terminate?.(); } fns.clear(); },
   };
 }

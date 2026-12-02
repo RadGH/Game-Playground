@@ -112,4 +112,7 @@ if (isWorker) {
     if (!host) { queue.push(m); return; }
     host.receive(m);
   };
+  // the module is running (its imports have a top-level await, the Biome Kit data): messages posted before this line can be
+  // dropped by the browser, so link.js holds them until it hears this
+  self.postMessage({ type: '__loaded' });
 }

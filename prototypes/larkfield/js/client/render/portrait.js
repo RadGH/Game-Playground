@@ -7,7 +7,8 @@
 // on top of it, never the other way round. UI text never goes through the filter.
 //
 //   const pr = createPortrait(renderer, { px, tune, scene })
-//   pr.draw(person, rect)      after R.frame(): person = people.get(id) (its group + tabard); rect = { x, y, w, h } CSS px
+//   pr.draw(person, rect, frame?)  after R.frame(): person = people.get(id) (its group + tabard); rect = { x, y, w, h } CSS px;
+//                              frame = { height, dist, side } (default waist-up: 1.36 m, 2.6 m, 0.8 m; the creator's whole body: 0.9, 5, 1.2)
 //   pr.warm(person)            once while loading: builds the portrait's programs (rule 29)
 import * as THREE from 'three';
 
@@ -30,27 +31,28 @@ export function createPortrait(three, { px, tune = () => null, scene } = {}) {
   const blit = px.P.pass(BLIT, { uSrc: { value: new THREE.Vector2(1, 1) }, uRect: { value: new THREE.Vector4() }, uCell: { value: 2 } });
   const fwd = new THREE.Vector3(), at = new THREE.Vector3(), side = new THREE.Vector3();
 
-  function frame(person) {
+  function frame(person, F = {}) {
+    const H = F.height ?? 1.36, D = F.dist ?? 2.6, SIDE = F.side ?? 0.8;
     const g = person.group;
     g.updateMatrixWorld(true);
     const yaw = g.rotation.y;
     fwd.set(Math.sin(yaw), 0, Math.cos(yaw));                 // the way the person faces
     side.set(fwd.z, 0, -fwd.x);
-    at.copy(g.position).add(new THREE.Vector3(0, 1.36, 0));
-    camera.position.copy(at).addScaledVector(fwd, 2.6).addScaledVector(side, 0.8).add(new THREE.Vector3(0, 0.12, 0));
+    at.copy(g.position).add(new THREE.Vector3(0, H, 0));
+    camera.position.copy(at).addScaledVector(fwd, D).addScaledVector(side, SIDE).add(new THREE.Vector3(0, 0.12, 0));
     camera.lookAt(at.x, at.y + 0.04, at.z);
     key.position.copy(camera.position).addScaledVector(side, 2).add(new THREE.Vector3(0, 2, 0)); key.target.position.copy(at);
     rim.position.copy(at).addScaledVector(fwd, -3).add(new THREE.Vector3(0, 2, 0)); rim.target.position.copy(at);
     key.target.updateMatrixWorld(); rim.target.updateMatrixWorld();
   }
 
-  function render(person, rect) {
+  function render(person, rect, F) {
     const L = px.layout, dpr = L.dpr;
     const factor = tune('pixel.portraitCellFactor') ?? 0.5;
     const cell = Math.max(2, Math.round(L.pix * factor));      // device pixels per portrait cell (finer than the world)
     const dw = Math.round(rect.w * dpr), dh = Math.round(rect.h * dpr);
     const lw = Math.max(8, Math.ceil(dw / cell)), lh = Math.max(8, Math.ceil(dh / cell));
-    frame(person);
+    frame(person, F);
     camera.aspect = lw / lh; camera.updateProjectionMatrix();
     const src = px.P.target('lf-portrait', { w: lw, h: lh, depth: true, nearest: true });
     const pic = px.P.target('lf-portrait-pal', { w: lw, h: lh, nearest: true, float: false });
@@ -73,7 +75,7 @@ export function createPortrait(three, { px, tune = () => null, scene } = {}) {
 
   return {
     camera,
-    draw(person, rect) { if (person && rect && rect.w > 4 && rect.h > 4) render(person, rect); },
+    draw(person, rect, F) { if (person && rect && rect.w > 4 && rect.h > 4) render(person, rect, F); },
     warm(person) { if (person) render(person, { x: 0, y: 0, w: 64, h: 64 }); },
   };
 }

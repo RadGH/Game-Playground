@@ -95,6 +95,7 @@
 .lf-sum-row.is-shown { opacity: 1; transform: none; }
 .lf-sum-row.is-total { border-top: 2px solid var(--lf-ink); font-weight: 800; }
 .lf-sum-row.is-total > :first-child { grid-column: 2; }
+.lf-sum-row > .lf-sum-label:first-child { grid-column: 2; }   /* a line with no picture (a "tomorrow" note) keeps the label column, not the 26 px picture one */
 .lf-sum-label small { color: var(--lf-ink-soft); font-size: 13px; }
 .lf-sum-dots { align-self: end; margin-bottom: 9px; border-bottom: 2px dotted var(--lf-paper-3); }
 .lf-sum-val { font-variant-numeric: tabular-nums; white-space: nowrap; }

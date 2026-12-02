@@ -1,10 +1,6 @@
 {
  "_doc": "Tuning keys whose reader lands in a later round (PLAN §8; rule 32). Each names the module that will read it and the round. When a module starts reading a key, delete its line here (tests/tuning.test.mjs fails while a listed key is already read, and while an unlisted key has no reader). Must be empty by round 6.",
  "keys": {
-  "save.resumeEverySec": {
-   "reader": "js/client/save-local.js",
-   "round": 1
-  },
   "move.tiredFactor": {
    "reader": "js/world/walk.js",
    "round": 1

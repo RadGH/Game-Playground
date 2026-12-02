@@ -23,7 +23,7 @@
 //   world.join(player, { name, look }) / world.leave(player) / world.welcome(player)
 //   world.moveTo(player, [x, y, z])   set a player's position (load / bots / tests; never from the network)
 import { createRng, hashSeed, daySeed, forkRng, SEASONS } from './rng.js';
-import { tune, weekdayOf, advance, nextDay, isPaused, absDay as absDayOf, dayOfYear, bedRule, passOutWake, dayStartMinute, passOutMinute } from './clock.js';
+import { tune, weekdayOf, advance, nextDay, isPaused, absDay as absDayOf, dayOfYear, daysPerSeason, bedRule, passOutWake, dayStartMinute, passOutMinute } from './clock.js';
 import { nightness, timeName } from './sky.js';
 import { spend, gain, sleepRefill, nap as napEnergy, passOutEnergy, actionTimeMul, walkMul, maxEnergy } from './energy.js';
 import { STEPS, runOvernight } from './overnight.js';
@@ -411,7 +411,17 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
         return { ok: true, events: [] };
       }
       case 'close': r.ui = null; if (p.visit) p.visit.undo = []; return { ok: true, events: [] };
-      case 'quote': { const op = shopOp(msg), q = shop.quote(sctx, op); r.quotes = [...(r.quotes || []).slice(-9), { id: q.id, op }]; return { ok: q.ok, why: q.why, events: [{ type: 'ui', op: 'quote', id: q.id, quote: q }] }; }
+      case 'quote': {
+        const op = shopOp(msg), q = shop.quote(sctx, op); r.quotes = [...(r.quotes || []).slice(-9), { id: q.id, op }];
+        const events = [{ type: 'ui', op: 'quote', id: q.id, quote: q }];
+        // a basket (buy lines): the shop view comes back with that basket in it, coins per line (the UI's basket bar + Buy basket)
+        if (op.op === 'buy' && op.lines?.length && msg.shop) {
+          const v = shop.view(sctx, msg.shop, 'buy');
+          v.basket = op.lines.map(l => ({ item: l.item, n: l.n, coins: (v.rows || []).find(x => x.item === l.item)?.price * l.n || 0 }));
+          events.push({ type: 'ui', op: 'shop', id: msg.shop, view: v });
+        }
+        return { ok: q.ok, why: q.why, events };
+      }
       case 'buy': case 'sell': case 'buyback': {
         // `buy { quote }` buys exactly what that quote said (the basket)
         const quoted = msg.quote && !msg.item && !msg.lines ? r.quotes?.find(x => x.id === msg.quote)?.op : null;
@@ -656,7 +666,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       },
       save() { S.savedAt = now; },
       summary() {
-        const outl = farmOutlook(yearOf, next.year, dayOfYear(next, data), 3);
+        // 'Tomorrow' on the sheet is the day you wake into: the forecast for it as the TV gave it last night (the day before's outlook)
+        const di = dayOfYear(next, data), outl = di > 0 ? farmOutlook(yearOf, next.year, di - 1, 3) : farmOutlook(yearOf, next.year - 1, 4 * daysPerSeason(data) - 1, 3);
         for (const id of ids) {
           const t = today(id), p = P(id);
           const shipped = ship.lines.filter(l => l.by === id || (!l.by && id === ids[0])).map(({ item, q, n, coins }) => ({ item, q, n, coins }));
@@ -664,7 +675,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
           const birthdays = Object.values(data.people || {}).filter(x => x?.birthday?.season === next.season && x.birthday.day === next.day).map(x => x.id);
           summaries[id] = {
             date, shipped, shippedTotal: shipped.reduce((a, l) => a + l.coins, 0), market: t.market || 0, skills: xpUps[id] || [], people,
-            tomorrow: { weather: outl[0] ? { season: outl[0].season, day: outl[0].day, kind: outl[0].kind, sure: outl[0].sure } : null, ripen: Object.entries(grow.ripeTomorrow || {}).map(([crop, n]) => ({ crop, n })), birthdays, events: (S.intros.today || []).slice() },
+            tomorrow: { weather: outl[0] ? { season: outl[0].season, day: outl[0].day, kind: outl[0].kind, sure: outl[0].sure } : null, ripen: Object.entries(grow.ripeTomorrow || {}).map(([crop, n]) => ({ crop, n })), birthdays, events: (S.intros.today || []).map(id => ({ id, text: data.intros?.[id]?.title || id })) },
             perks: [], purse: { before: t.before ?? purseBefore, after: S.purse }, farmPoints: S.farmLevel.points, farmLevel: levelChange && levelChange.to > levelChange.from ? levelChange : null, notes: t.notes.slice(),
           };
         }

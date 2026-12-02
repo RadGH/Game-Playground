@@ -26,6 +26,9 @@ import { applyDelta } from '../net/snap.js';
 import { loadData } from '../worker/sim-worker.js';
 import { newSave } from '../sim/world.js';
 import { tune as tuneOf, secondsPerGameHour } from '../sim/clock.js';
+import { createGround, tileStore } from '../sim/ground.js';
+import { stepBody } from '../sim/body.js';
+import { walkMul } from '../sim/energy.js';
 import { createRenderer } from './render/index.js';
 import { bakedWorld } from './render/world-source.js';
 import { createInput } from './input/index.js';
@@ -55,7 +58,7 @@ export async function startApp() {
     pred: [0, 0, 0], vel: [0, 0, 0], yaw: Math.PI, pending: [], seq: 0, inAcc: 0, ack: 0, simPos: null,
     goTo: null, goAct: null, ctx: null, portrait: null, stage: null, close: false, lookKey: '', lookDrop: 0,
     clockMin: 360, weather: null, dayMsg: null, resumeT: 0, winClosedAt: -1e9, stride: 0, inside: false, home: null,
-    folk: new Map(), farmRect: null, t: 0, lastInput: null, errors: 0, sent: [], recv: [], fps: 0,
+    folk: new Map(), panels: new Map(), farmRect: null, t: 0, lastInput: null, errors: 0, sent: [], recv: [], fps: 0,
   };
 
   // ---------------------------------------------------------------- places the context button knows (besides tiles)
@@ -103,6 +106,10 @@ export async function startApp() {
     R = await createRenderer({ canvas, data: { palettes, sky: data.sky, tuning: data.tuning }, quality });
     src = await bakedWorld();
     src.patch = [];                                 // the farm's tiles come from the sim (its tiles messages), not the bake's stand-in
+    // the walk the farmer is predicted on: js/sim/ground.js over the SAME tile bytes the renderer draws (lessons rule 22) —
+    // walls, doors, water, fences, trees and barriers stop the guess exactly where the sim stops him
+    G.tiles = tileStore();
+    src.onTile((tx, tz, b, sc) => { G.tiles.put('scatter', tx, tz, sc); G.tiles.put('bytes', tx, tz, b); });
     await R.loadWorld(src);
     R.setZoom('far', true);
     G.home = nearestHouse(spot('farmhouse', 'door'));
@@ -139,7 +146,12 @@ export async function startApp() {
     if (n > 0) { I.setContext('menu'); const id = ui.current(); if (!SELF.has(id)) link?.send({ type: 'ui', op: 'open', id: String(id || 'menu') }); }
     else { I.setContext('play'); G.winClosedAt = performance.now(); link?.send({ type: 'ui', op: 'close' }); }
   });
-  ui.on('portrait', e => { if (e.where === 'talk') G.portrait = { person: e.person, rect: e.rect }; });
+  ui.on('portrait', e => {
+    if (e.where === 'talk') G.portrait = { person: e.person, rect: e.rect };
+    // the shop keeper (shop.js) and the TV presenter (talk.js: Otto Fairweather, the Valley Radio forecaster, reads the
+    // news and the weather): their bodies are kept even when they are far away (people.pin), drawn into the window's square
+    else if (e.el && e.person) { G.panels.set(e.where, { person: e.person, el: e.el }); R?.people.pin(e.person, data.people?.[e.person]?.look); }
+  });
   ui.on('talk-close', () => { G.portrait = null; });
   ui.on('talk-line', e => { if (e.g && R) R.people.gesture(e.person, e.g); });
   ui.on('blip', () => snd?.blip());
@@ -183,6 +195,9 @@ export async function startApp() {
       load.set('farm', 0.3);
       await until(() => G.welcome && G.snap?.me, 90000);
       load.done('farm');
+      // the client's own ground (no road graph: only the farmer's body steps on it), the save's open projects
+      G.ground = data.world?.map?.baked && G.tiles ? createGround({ world: { ...data.world, roads: { nodes: [], edges: [] } }, tiles: G.tiles, save: save.stateLayer || null }) : null;
+      G.ground?.syncOpen(save.stateLayer?.open || []);
       G.pred = [G.snap.me.pos[0], src.heightAt(G.snap.me.pos[0], G.snap.me.pos[2]), G.snap.me.pos[2]];
       G.simPos = G.pred.slice(); G.yaw = G.snap.me.yaw ?? Math.PI;
       R.setZoom('normal', true); R.cam.jump(G.pred);
@@ -366,14 +381,19 @@ export async function startApp() {
       if (near) { if (G.goAct) doContext(G.goAct); G.goTo = null; G.goAct = null; } else { mx = dx / d; mz = dz / d; }
     }
     // ---- predict the farmer (the sim moves the same way; its answer eases the guess back)
-    const speed = T('move.jog', 5) * (me?.tired ? 0.6 : 1);
+    // the sim's own step: move.jog × energy.tiredWalk (js/sim/energy.js walkMul) × the stick, through js/sim/body.js on
+    // the same walk (js/sim/world.js step does exactly this), so a wall stops the guess where it stops the sim
+    const speed = T('move.jog', 5) * walkMul(me || { energy: 1 }, data);
+    const move = (p, ix, iz, d) => { const l = Math.hypot(ix, iz); if (l <= 0.05) return p; const sp = speed * Math.min(1, l); return G.ground ? G.ground.step(p, ix, iz, sp, d).pos : stepBody(null, p, ix, iz, sp, d).pos; };
     const mag = Math.hypot(mx, mz);
-    const step = mag > 0.05 ? [(mx / mag) * speed * Math.min(1, mag) * dt, (mz / mag) * speed * Math.min(1, mag) * dt] : [0, 0];
-    G.pred[0] += step[0]; G.pred[2] += step[1];
+    const was = G.pred, np = move(G.pred, mx, mz, dt);
+    const step = [np[0] - was[0], np[2] - was[2]];
+    G.pred = [np[0], was[1], np[2]];
     if (mag > 0.05) G.yaw = Math.atan2(mx, mz);
     if (G.simPos) {
-      const pend = G.pending.reduce((a, p) => [a[0] + p.d[0], a[1] + p.d[1]], [0, 0]);
-      const tx = G.simPos[0] + pend[0], tz = G.simPos[2] + pend[1], k = Math.min(1, dt * 6);
+      // where the sim will have him once it has the moves it has not answered yet: replayed through the same step
+      const tp = G.pending.reduce((p, e) => move(p, e.mx, e.mz, e.dt), G.simPos);
+      const tx = tp[0], tz = tp[2], k = Math.min(1, dt * 6);
       if (Math.hypot(tx - G.pred[0], tz - G.pred[2]) > 5) { G.pred[0] = tx; G.pred[2] = tz; }
       else { G.pred[0] += (tx - G.pred[0]) * k; G.pred[2] += (tz - G.pred[2]) * k; }
     }
@@ -402,7 +422,7 @@ export async function startApp() {
       const l2 = m.mx * m.mx + m.mz * m.mz; if (l2 > 1) { const s = 1 / Math.sqrt(l2); m.mx = +(m.mx * s).toFixed(3); m.mz = +(m.mz * s).toFixed(3); }
       link?.send(m);
       const sl = Math.hypot(m.mx, m.mz);
-      G.pending.push({ seq: m.seq, d: sl > 0.05 ? [m.mx / sl * speed * Math.min(1, sl) * slot, m.mz / sl * speed * Math.min(1, sl) * slot] : [0, 0] });
+      G.pending.push({ seq: m.seq, mx: sl > 0.05 ? m.mx : 0, mz: sl > 0.05 ? m.mz : 0, dt: slot });
       if (G.pending.length > 90) G.pending.shift();
     }
     // ---- the clock runs smoothly between snapshots (paused while the sim says so)
@@ -435,6 +455,10 @@ export async function startApp() {
     const act = tile ? { centre: tile, ok: me.act.ok !== false, row: f.act.row ? [] : undefined } : null;
     R.frame(dt, { focus: { pos: G.pred, vel: G.vel }, clock: { minute: G.clockMin, season: c?.season || 'spring', day: c?.day || 1 }, act, people: [meView(Math.hypot(G.vel[0], G.vel[2])), ...folk] });
     if (G.portrait) G.portraitDrawn = R.drawPortrait(G.portrait.person, G.portrait.rect);
+    for (const [where, pn] of G.panels) {
+      if (!pn.el.isConnected) { G.panels.delete(where); if (![...G.panels.values()].some(q => q.person === pn.person)) R.people.unpin(pn.person); continue; }
+      pn.drawn = R.copyPortrait(pn.person, pn.el);
+    }
     // the desktop "E Water" label by the tile marker
     const mk = tile ? R.screenOf([tile[0], src.heightAt(tile[0], tile[1]) + 0.6, tile[1]]) : ctx ? R.screenOf([G.pred[0], G.pred[1] + 2.2, G.pred[2]]) : null;
     ui.hud.marker(mk?.[0] ?? 0, mk?.[1] ?? 0, !!mk && !ui.windowsOpen());
@@ -468,6 +492,7 @@ export async function startApp() {
         nearby: (G.snap?.people || []).map(p => ({ id: p.id, name: personName(p.id), pos: G.folk.get(p.id)?.pos?.map(v => +v.toFixed(2)) || p.pos, activity: p.activity, talkable: p.talkable, d: +dist2(G.pred, p.pos).toFixed(1) })).sort((a, b) => a.d - b.d),
         context: G.ctx ? { kind: G.ctx.kind, id: G.ctx.id || null, label: G.ctx.label } : (me?.act ? { kind: 'tile', label: me.act.label, ok: me.act.ok, why: me.act.why } : null),
         talk: G.portrait ? { person: G.portrait.person, rect: G.portrait.rect, drawn: !!G.portraitDrawn } : null,
+        panels: [...G.panels].map(([where, p]) => ({ where, person: p.person, drawn: !!p.drawn })),
         stage: G.stage?.isConnected ? { drawn: !!G.stageDrawn } : null,
         windows: ui.windowsOpen(), inside: G.inside || 0, device: G.lastInput?.device || null, fps: Math.round(G.fps), render: R ? R.stats() : null,
         screenOfMe: R && G.screen === 'play' ? R.screenOf(G.pred) : null, sent: G.sent.slice(-12), recv: G.recv.slice(-12),

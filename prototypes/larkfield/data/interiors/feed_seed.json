@@ -6,13 +6,13 @@
   "door": -1.5,
   "walls": [],
   "furniture": [
-    {"id": "counter", "kind": "counter", "at": [1.8, 4.1], "size": [4.4, 0.8], "h": 1.0},
-    {"id": "scale", "kind": "scale", "at": [4.6, 4.1], "size": [0.8, 0.8], "h": 1.2},
-    {"id": "seed_rack_1", "kind": "seed_rack", "at": [-5.6, 2.4], "size": [0.6, 3.2], "h": 1.8},
-    {"id": "seed_rack_2", "kind": "seed_rack", "at": [-3.4, 3.4], "size": [0.6, 2.6], "h": 1.6},
-    {"id": "sacks", "kind": "sacks", "at": [5.4, 1.4], "size": [1.0, 2.2], "h": 1.0},
-    {"id": "bales", "kind": "hay", "at": [4.9, 5.4], "size": [2.0, 1.0], "h": 1.1},
-    {"id": "back_shelf", "kind": "shelf", "at": [0.6, 5.7], "size": [3.6, 0.5], "h": 2.0}
+    {"id": "counter", "kind": "counter", "at": [1.8, 4.1], "size": [4.4, 0.8], "h": 1.0, "piece": "shop-counter", "facing": 0},
+    {"id": "scale", "kind": "scale", "at": [4.6, 4.1], "size": [0.8, 0.8], "h": 1.2, "piece": "feed-scale", "facing": 0},
+    {"id": "seed_rack_1", "kind": "seed_rack", "at": [-5.6, 2.4], "size": [0.6, 3.2], "h": 1.8, "piece": "seed-rack", "facing": -90},
+    {"id": "seed_rack_2", "kind": "seed_rack", "at": [-3.4, 3.4], "size": [0.6, 2.6], "h": 1.6, "piece": "seed-rack", "facing": 90},
+    {"id": "sacks", "kind": "sacks", "at": [5.4, 1.4], "size": [1.0, 2.2], "h": 1.0, "piece": "feed-sacks", "facing": 90},
+    {"id": "bales", "kind": "hay", "at": [4.9, 5.4], "size": [2.0, 1.0], "h": 1.1, "piece": "hay-bales", "facing": 0},
+    {"id": "back_shelf", "kind": "shelf", "at": [0.6, 5.7], "size": [3.6, 0.5], "h": 2.0, "piece": "shop-shelf", "facing": 0}
   ],
   "spots": {
     "counter": {"kind": "counter", "at": [1.8, 5.0], "facing": 0, "use": ["keep_shop"]},

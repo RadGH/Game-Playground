@@ -11,9 +11,11 @@
 //       driving?: bool, act?: { centre: [x, z], ok, row?: [[x, z]…] } | null (the tile marker),
 //       people?: [{ id, look, pos, yaw, clip?, speed?, me? }] (the farmer with me: true; townsfolk at their drawn spots) }
 //   R.drawPortrait(personId, rect, frame?)  while talking, right after frame(): the 3D portrait into talkLayout().portrait
+//   R.copyPortrait(personId, el)        the shop keeper's / TV presenter's square: drawn, then copied into a small canvas
+//                                       inside el (the window's own box covers the main canvas there); people.pin(id, look) first
 //   R.people.gesture(id, name)          a line's {g:…} gesture (people.js GESTURE_MAP)
 //   R.setWeather(kind, { seconds })     clear | cloudy | rain | storm | fog | snow | heatwave | drought | windy
-//   R.applyTiles(msg)                   a `tiles` DOWN message (farm + patch): ground texels + crops
+//   R.applyTiles(msg)                   a `tiles` DOWN message (farm + patch): ground texels + crops + debris (debris.js)
 //   R.fx.soil / water / pop             small effects at a tile (on `ev` messages)
 //   R.setZoom('near' | 'normal' | 'far') · R.zoomStep(±1)
 //   R.screenOf([x, y, z]) → [cssX, cssY]     HTML overlays (name tags, the "E Water" label), through the slide
@@ -33,6 +35,8 @@ import { groundMaterial, groundChunk } from './ground.js';
 import { createChunks } from './chunks.js';
 import { createFarmTiles } from './farm-tiles.js';
 import { createCrops } from './crops.js';
+import { createDebris } from './debris.js';
+import { furnitureProps } from './interiors.js';
 import { createMarker } from './marker.js';
 import { createFx } from './fx.js';
 import { buildTown, buildTrees, buildWater } from './world-build.js';
@@ -57,7 +61,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
   const fx = createFx(scene);
   const people = createPeople(scene, { tune: T, quality, style: root => px.style(root) });
   const portrait = createPortrait(three, { px, tune: T, scene });
-  let world = null, farm = null, crops = null, lamps = null, chunks = null, ground = null, hk = null, houses = [];
+  let world = null, farm = null, crops = null, debris = null, furniture = [], lamps = null, chunks = null, ground = null, hk = null, houses = [];
   let layout = null, t = 0, warmFrames = 0, programsAfterWarm = -1;
   const cost = { calls: 0, triangles: 0 }, timing = { ms: 0 };
 
@@ -108,10 +112,17 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
         kit = parts[0]?.kit || null; houses = parts[0]?.houses || [];
       }
       hk = kit;
+      // furniture in the rooms you walk into (data/interiors → House Kit pieces on the house floors; seen by cutaway)
+      if (src.furnishings && hk) {
+        try { const props = furnitureProps(await src.furnishings(), houses); if (props.length) { const f = hk.build({ props }, { chunk: 64 }); f.group.name = 'furniture'; root.add(f.group); furniture = props; } }
+        catch (e) { console.warn('[larkfield] furniture', e?.message); }
+      }
       // lit windows: the House Kit lifts glass to window warm; brighter than the pixel pass's threshold so they land on
       // the reserved colour (a uniform: the kit stays as it is)
       if (hk?.material?.userData?.hk) hk.material.userData.hk.uHkWindow.value.set('#ffd890').multiplyScalar(4.2);
       crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) });
+      debris = createDebris(root, { farm, heightAt, quality, wind, style: o => px.style(o) });
+      debris.update(); await debris.ready;
       lamps = createLamps(scene, { spots: src.lamps || [], quality });
       px.style(scene);
       weather.warm();
@@ -123,12 +134,14 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     },
     applyTiles(msg) {
       if (!farm) return;
-      if (msg.farm && (msg.farm.x0 !== farm.farm.x0 || msg.farm.w !== farm.farm.w)) { farm = createFarmTiles(msg.farm); ground.userData.setFarm(farm); crops?.dispose?.(); crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) }); }
+      if (msg.farm && (msg.farm.x0 !== farm.farm.x0 || msg.farm.w !== farm.farm.w)) { farm = createFarmTiles(msg.farm); ground.userData.setFarm(farm); crops?.dispose?.(); crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) }); debris?.setFarm(farm); }
       farm.apply(msg.patch || []);
     },
     setWeather(kind, o) { weather.set(kind, o); },
     /** Buildings (House Kit): their cut tags, doors and footprints; cutaway(tag) opens one in place (0 = none). */
     get houses() { return houses; },
+    /** The furniture drawn inside (interiors.js rows: { kind, at, facing, size, h, y, place, id }). */
+    get furniture() { return furniture; },
     cutaway(tag = 0) { hk?.cutaway(tag); },
     /** The farmhouse's windows lit whenever it is night (someone is home); 0 = none. */
     litHouse(tag = 0) { hk?.lit(tag); },
@@ -154,6 +167,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       water.update(t, S, { view: cam.basis.VIEW, weather: W.targets, fogColour: scene.fog.color, target: snap.pos });
       if (ground) ground.userData.lf.uLfFocus.value.set(pos[0], pos[1], pos[2]);
       crops?.update();
+      debris?.update();
       hk?.night(S.night, (view.clock?.minute ?? 720) / 60 % 24);
       lamps?.update(dt, { x: pos[0], z: pos[2] }, Math.max(S.lamps, W.targets.sky.gloom * 0.7, W.cond.fog * 0.6 || 0), S.windows);
       marker.set(view.act ? { ...view.act, y: heightAt(view.act.centre[0], view.act.centre[1]) } : null);
@@ -171,6 +185,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
      *  is built in play when someone walks into view or the first dialog opens (rule 29). */
     async settle(ids = []) {
       await Promise.all(ids.map(id => people.ready(id)));
+      debris?.update(); await debris?.ready;         // the farm's scrub from the sim's first tiles, built before play
       px.compile(scene, cam.camera);
       const p = ids.map(id => people.get(id)).find(Boolean);
       if (p) portrait.warm(p);
@@ -180,15 +195,31 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     drawPortrait(id, rect, frame) {
       const p = people.get(id); if (!p) return false;
       // only the speaker in the picture: the farmer standing in front of them would block the portrait camera
-      const hidden = people.group.children.filter(c => c !== p.group && c.visible);
+      const hidden = people.group.children.filter(c => c !== p.group && c.visible), shown = p.group.visible;
       for (const c of hidden) c.visible = false;
+      p.group.visible = true;                          // a portrait-only body (people.pin) is never drawn in the world
       portrait.draw(p, rect, frame);
       for (const c of hidden) c.visible = true;
+      p.group.visible = shown;
+      return true;
+    },
+    /** A portrait for a box the DOM covers (shop keeper, TV presenter): draw it at the box, then copy those pixels into
+     *  a canvas inside el (made once). The person needs a body: people.pin(id, look) when they are not near. */
+    copyPortrait(id, el) {
+      if (!el?.isConnected || !people.get(id)) return false;
+      const b = el.getBoundingClientRect(), rect = { x: b.left + el.clientLeft, y: b.top + el.clientTop, w: el.clientWidth, h: el.clientHeight };
+      if (rect.w < 8 || rect.h < 8) return false;
+      if (!R.drawPortrait(id, rect)) return false;
+      let cv = el.querySelector(':scope > canvas.lf-portrait-copy');
+      if (!cv) { cv = document.createElement('canvas'); cv.className = 'lf-portrait-copy'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'display:block;width:100%;height:100%;border-radius:3px;image-rendering:pixelated'; el.append(cv); }
+      const dpr = layout.dpr, w = Math.round(rect.w * dpr), h = Math.round(rect.h * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      cv.getContext('2d').drawImage(three.domElement, Math.round(rect.x * dpr), Math.round(rect.y * dpr), w, h, 0, 0, w, h);
       return true;
     },
     stats() {
       const p = three.info.programs?.length ?? 0;
-      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, lamps: lamps?.stats, people: people.stats, weather: weather.kind, night: sky.state?.night };
+      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, people: people.stats, weather: weather.kind, night: sky.state?.night };
     },
   };
   return R;

@@ -1,5 +1,5 @@
 {
- "_doc": "Sky and light (PLAN §2.1, §5.3; Lead L3; js/client/render/sky-light.js). Per season: sunPeak = the sun's height at 13:00 (degrees; js/sim/sky.js uses the same numbers), dusk = the hour dusk starts, sky colours for the water's reflection. light = the colour table by time of day, eased between stops; `at` is 'dawn', 'noon' or 'dusk' plus or minus hours (dawn = 06:00, noon = 13:00, dusk = the season's dusk hour). sun / hemi intensities are three.js units; night = how far the palette slides to its night twins (data/palettes.json); exposure lifts the picture; tint = the hour's colour cast laid over the picture before the palette match (dawn rose-gold, golden hour, dusk violet-pink, blue hour). moon = the moonlight at full moon (darker toward new moon, never below moonMin) and its arc (art-directed so it crosses the water's reflection band — 50° up in the north — for a few hours most nights).",
+ "_doc": "Sky and light (PLAN §2.1, §5.3; Lead L3; js/client/render/sky-light.js). Per season: sunPeak = the sun's height at 13:00 (degrees; js/sim/sky.js uses the same numbers), dusk = the hour dusk starts, sky colours for the water's reflection. light = the colour table by time of day, eased between stops; `at` is 'dawn', 'noon' or 'dusk' plus or minus hours (dawn = 06:00, noon = 13:00, dusk = the season's dusk hour). sun / hemi intensities are three.js units; night = how far the palette slides to its night twins (data/palettes.json); exposure lifts the picture; tint = the hour's colour cast laid over the picture before the palette match (dawn rose-gold (06:00–07:00 is soft and light — only before 05:30 is it night; R2 2026-12-02), golden hour, dusk violet-pink, blue hour). moon = the moonlight at full moon (darker toward new moon, never below moonMin) and its arc (art-directed so it crosses the water's reflection band — 50° up in the north — for a few hours most nights).",
  "spring": {
   "sunPeak": 55,
   "dusk": 19,
@@ -47,8 +47,9 @@
  "light": {
   "stops": [
    { "at": "dawn-1", "sun": "#ff9a7a", "sunI": 0, "hemiSky": "#4a4f82", "hemiGround": "#1e2030", "hemiI": 0.55, "night": 0.85, "exposure": 2.1, "tint": "#d4ccff" },
-   { "at": "dawn+0", "sun": "#ffae86", "sunI": 1.3, "hemiSky": "#d6a8b8", "hemiGround": "#3a3236", "hemiI": 0.85, "night": 0.18, "exposure": 1.45, "tint": "#ffc8a8" },
-   { "at": "dawn+1.2", "sun": "#ffe2b0", "sunI": 2.1, "hemiSky": "#e6e2e6", "hemiGround": "#4a4636", "hemiI": 1.1, "night": 0, "exposure": 1.1, "tint": "#fff0dc" },
+   { "at": "dawn-0.5", "sun": "#ff9a7a", "sunI": 0.5, "hemiSky": "#9c8cb4", "hemiGround": "#2c2a36", "hemiI": 0.75, "night": 0.45, "exposure": 1.9, "tint": "#e8d0e8" },
+   { "at": "dawn+0", "sun": "#ffc8a0", "sunI": 1.8, "hemiSky": "#f6e0d4", "hemiGround": "#544c3a", "hemiI": 1.32, "night": 0.02, "exposure": 1.42, "tint": "#ffead6" },
+   { "at": "dawn+1", "sun": "#ffe8c4", "sunI": 2.3, "hemiSky": "#eceaea", "hemiGround": "#4a5034", "hemiI": 1.25, "night": 0, "exposure": 1.1, "tint": "#fff4e6" },
    { "at": "noon-3", "sun": "#fff6e4", "sunI": 2.6, "hemiSky": "#e2eeff", "hemiGround": "#4a5a30", "hemiI": 1.3, "night": 0, "exposure": 1.05, "tint": "#ffffff" },
    { "at": "noon+2", "sun": "#fffaf0", "sunI": 2.7, "hemiSky": "#e6f0ff", "hemiGround": "#4a5a30", "hemiI": 1.3, "night": 0, "exposure": 1.05, "tint": "#ffffff" },
    { "at": "dusk-1.5", "sun": "#ffc070", "sunI": 2.3, "hemiSky": "#f2d4b0", "hemiGround": "#4a4028", "hemiI": 1.1, "night": 0, "exposure": 1.1, "tint": "#ffd8a0" },

@@ -81,5 +81,10 @@
   "moon": "#dfe8ff",
   "lightning": "#f8fbff",
   "threshold": 2.2
+ },
+ "people": {
+  "_doc": "People read at every zoom (R2, 2026-12-02; js/client/render/pixel.js): a 1-cell ring round every person's silhouette (drawn over whatever stands in front of them) in ring by day sliding to ringNight after dusk; their own colours are lifted ×1.25 before the palette match so dark clothes seen from above never become a dark blob.",
+  "ring": "#f2efe6",
+  "ringNight": "#aeb8d4"
  }
 }

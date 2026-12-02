@@ -9,6 +9,8 @@ import { weatherKinds } from '../../../biomekit/js/kit.js';
 import { talkLayout } from '../js/client/ui/talk.js';
 import { createInput } from '../js/client/input/index.js';
 import { createSound, BEDS } from '../js/client/audio/sound.js';
+import { loadData } from '../js/worker/sim-worker.js';
+import { createFarm, tilesPatch, farmRect } from '../js/sim/farm.js';
 
 const q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -19,6 +21,15 @@ const R = await createRenderer({ canvas: $('view'), data: { palettes, sky, tunin
 // ?world=test = the small stand-in corner; default = helper A's baked valley (data/world, A3)
 const src = q.get('world') === 'test' ? testArea() : await bakedWorld();
 const info = await R.loadWorld(src);
+// a new farm's tiles from the real sim code (js/sim/farm.js createFarm: the 9 tilled tiles + the seeded scrub), so the
+// debris, paths and yard look as they do in the game (&farm=0 = the bake's stand-in patch only)
+if (src.kind === 'baked' && q.get('farm') !== '0') {
+  const simData = await loadData(new URL('../data/', import.meta.url));
+  const f = createFarm({ seed: +(q.get('seed') ?? 7), data: simData }), all = [];
+  for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) all.push([i, j]);
+  R.applyTiles({ farm: farmRect(f), patch: tilesPatch(f, all, simData) });
+  await R.settle([]);
+}
 
 // ---- people (L4): the farmer + the six round-1 townsfolk, standing round the field. Looks from data/people.json; the
 // ones helper C has not written yet (C7) get a dev stand-in here so the budget and the portrait can be looked at.
@@ -36,7 +47,7 @@ if (withPeople) await R.settle(['me', ...FOLK.map(f => f.id)].slice(0, 1));
 
 const S = {
   hour: +(q.get('hour') ?? 13), season: q.get('season') || 'spring', day: +(q.get('day') ?? 15),
-  pos: [+(q.get('x') ?? src.spawn[0]), 0, +(q.get('z') ?? src.spawn[1])], vel: [0, 0, 0], clock: false, walk: q.get('walk') === '1',
+  pos: [+(q.get('x') ?? (src.start || src.spawn)[0]), 0, +(q.get('z') ?? (src.start || src.spawn)[1])], vel: [0, 0, 0], clock: false, walk: q.get('walk') === '1',
 };
 S.pos[1] = src.heightAt(S.pos[0], S.pos[2]);
 R.cam.jump(S.pos);

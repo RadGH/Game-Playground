@@ -26,6 +26,7 @@ const PAL_FRAG = GLSL_OKLAB + GLSL_BAYER + /* glsl */`
   uniform vec2 uLow2; uniform vec2 uDO; uniform vec3 uPal[32]; uniform vec3 uPalRgb[32]; uniform vec3 uPalNight[32]; uniform float uFull;
   uniform float uDither; uniform float uSpread; uniform float uOutline; uniform vec3 uResLab[4]; uniform vec3 uResRgb[4];
   uniform float uResThr; uniform float uFlash; uniform float uNight; uniform vec3 uTint; uniform sampler2D tMask; uniform float uMaskOn;
+  uniform sampler2D tPeople; uniform float uPeopleOn; uniform vec3 uRing; uniform float uLift;
   void main() {
     vec2 t = floor(vUv * uLow2);
     vec2 uv = (t + 0.5) / uLow2;
@@ -37,6 +38,20 @@ const PAL_FRAG = GLSL_OKLAB + GLSL_BAYER + /* glsl */`
       vec3 lab = bsOklab(hdr / max(max(hdr.r, hdr.g), max(hdr.b, 1e-4))); float bd = 1e9; vec3 o = uResRgb[0];
       for (int i = 0; i < 4; i++) { vec3 d = lab - uResLab[i]; d.x *= 0.35; float dd = dot(d, d); if (dd < bd) { bd = dd; o = uResRgb[i]; } }
       gl_FragColor = vec4(o, 1.0); return;
+    }
+    // people read at every zoom (R2): a 1-cell light ring round every person's silhouette — drawn over whatever stands in
+    // front, so the farmer under a tree or behind a roof is still found — and their own colours lifted a little, so dark
+    // clothes seen from above are never a dark blob
+    if (uPeopleOn > 0.5) {
+      vec2 o = 1.0 / uLow2;
+      float me = texture2D(tPeople, uv).r;
+      if (me < 0.5) {
+        float l = texture2D(tPeople, uv - vec2(o.x, 0.0)).r, r = texture2D(tPeople, uv + vec2(o.x, 0.0)).r;
+        float d = texture2D(tPeople, uv - vec2(0.0, o.y)).r, u = texture2D(tPeople, uv + vec2(0.0, o.y)).r;
+        // a gap between two limbs (person on both sides) is not the outside: no ring there, only round the silhouette
+        float gap = max(step(0.5, l) * step(0.5, r), step(0.5, d) * step(0.5, u));
+        if (max(max(l, r), max(d, u)) > 0.5 && gap < 0.5) { gl_FragColor = vec4(uRing, 1.0); return; }
+      } else c = c * uLift + vec3(0.035);
     }
     float e = uOutline > 0.0 ? inkEdge(uv, 1.0, 0.0, vec2(1e5, 2e5)) : 0.0;
     c = mix(c, c * vec3(0.22, 0.2, 0.3), step(0.45, e));
@@ -79,7 +94,11 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
     uFull: { value: 0 }, uDither: { value: dither }, uSpread: { value: 0.06 }, uOutline: { value: 1 },
     uResLab: { value: resHex.map(h => v3(srgbToOklab(hexRgb(h)))) }, uResRgb: { value: resHex.map(h => v3(hexRgb(h))) },
     uResThr: { value: R.threshold ?? 2.2 }, uFlash: { value: 0 },
+    tPeople: { value: null }, uPeopleOn: { value: 0 }, uRing: { value: new THREE.Color() }, uLift: { value: 1.25 },
   });
+  // the people mask: everyone on layer 1 (people.js) drawn flat white into a picture the size of the low one
+  const ringDay = new THREE.Color(...hexRgb(palettes.people?.ring || '#f2efe6')), ringNight = new THREE.Color(...hexRgb(palettes.people?.ringNight || '#aeb8d4'));
+  const maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); maskMat.name = 'people mask';
   const blit = P.pass(BLIT_FRAG, { uLow: { value: new THREE.Vector2(1, 1) }, uSub: { value: new THREE.Vector2() }, uPix: { value: 2 } });
   const patch = bandPatch('larkfield');
   let layout = null;
@@ -110,7 +129,7 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
       pal.uniforms.uDO.value.set(origin[0], origin[1]);
       P.draw(pal, dst);
     },
-    render(scene, camera, snap, { mask = null, night: n = 0, tint = null, flash = 0, litRef = 1, exposure = 1.05, cost = null } = {}) {
+    render(scene, camera, snap, { mask = null, night: n = 0, tint = null, flash = 0, litRef = 1, exposure = 1.05, cost = null, people = true } = {}) {
       if (!layout) throw new Error('pixel pass: resize() first');
       const { lowW, lowH, pix } = layout;
       // cel bands (the Biome Styles pixel look's numbers)
@@ -135,8 +154,19 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
         renderer.render(mask, camera);
         pal.uniforms.tMask.value = mt.texture; pal.uniforms.uMaskOn.value = 1;
       } else pal.uniforms.uMaskOn.value = 0;
+      if (people) {     // every frame (one draw a person), so its program exists from the start
+        const pt = P.target('lf-people', { w: lowW + 2, h: lowH + 2, nearest: true, float: false });
+        const lay = camera.layers.mask, ov = scene.overrideMaterial, bg = scene.background, fog = scene.fog;
+        camera.layers.set(1); scene.overrideMaterial = maskMat; scene.background = null; scene.fog = null;
+        renderer.setRenderTarget(pt); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, false);
+        renderer.render(scene, camera);
+        camera.layers.mask = lay; scene.overrideMaterial = ov; scene.background = bg; scene.fog = fog;
+        pal.uniforms.tPeople.value = pt.texture; pal.uniforms.uPeopleOn.value = 1;
+        pal.uniforms.uRing.value.copy(ringDay).lerp(ringNight, Math.min(1, n));
+      } else pal.uniforms.uPeopleOn.value = 0;
       P.U.uNear.value = camera.near; P.U.uFar.value = camera.far; P.U.uOrtho.value = 1;
       api.palettise(scn, pic, [((snap.sr % 4) + 4) % 4, ((snap.su % 4) + 4) % 4]);
+      pal.uniforms.uPeopleOn.value = 0;                 // the portrait's palettise() has no ring
       P.from(pic);
       blit.uniforms.uLow.value.set(lowW, lowH); blit.uniforms.uPix.value = pix;
       blit.uniforms.uSub.value.set(snap.sub[0], snap.sub[1]);

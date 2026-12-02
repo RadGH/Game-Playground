@@ -59,6 +59,10 @@ export default {
     { name: 'ui-journal-collection', open: ui('journal', { tab: 'collection' }, 'journal'), input: ['click:.lf-jr-cell', 'wait:300'], area: '.lf-win' },
     { name: 'ui-journal-farm', open: ui('journal', { tab: 'farm' }, 'journal') },
     { name: 'ui-woodpile', open: ui('woodpile') },
+    { name: 'ui-cook', open: ui('cook'), input: ['click:[data-cook]', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-fish-aim', open: ui('fish-aim', {}, 'play') },
+    { name: 'ui-fish-reel', open: ui('fish-reel', {}, 'play') },
+    { name: 'ui-fish-done', open: ui('fish-done', {}, 'play') },
     { name: 'ui-perk', open: ui('perk'), input: ['click:[data-pick]', 'wait:500'], close: esc },
   ],
 };

@@ -32,13 +32,15 @@ export function woodpileView(data, wp, clock) {
   if (!wp) return null;
   const capacity = wp.capacity ?? 400, today = absDay(clock);
   let seasoned = wp.seasoned ?? 0, drying = [];
-  if (Array.isArray(wp.batches)) {
+  if (typeof wp.drying === 'number') {        // the sim's pileView: { seasoned, drying, ready (absolute day), capacity }
+    drying = wp.drying > 0 ? [{ n: wp.drying, ready: fromAbs(wp.ready ?? today + 1) }] : [];
+  } else if (Array.isArray(wp.batches)) {     // the save's batches: { wood | species, n | count, day | splitDay, dry? }
     const days = tv(data?.tuning, 'forest.seasonDays', 7);
     const by = new Map();
     for (const b of wp.batches) {
-      const age = today - (b.splitDay ?? today), ready = (b.splitDay ?? today) + days;
-      if (age >= days || data?.trees?.[b.species]?.class === 'dry') seasoned += b.count || 0;
-      else by.set(ready, (by.get(ready) || 0) + (b.count || 0));
+      const split = b.day ?? b.splitDay ?? today, n = b.n ?? b.count ?? 0, wood = b.wood ?? b.species;
+      if (today - split >= days || b.dry || data?.trees?.[wood]?.dry || data?.trees?.[wood]?.class === 'dry') seasoned += n;
+      else by.set(split + days, (by.get(split + days) || 0) + n);
     }
     drying = [...by].sort((a, b) => a[0] - b[0]).map(([d, n]) => ({ n, ready: fromAbs(d) }));
   } else drying = (wp.drying || []).filter(x => x.n > 0).slice().sort((a, b) => absDay(a.ready) - absDay(b.ready));

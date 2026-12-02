@@ -28,7 +28,8 @@ export const WHY = Object.freeze({
 // rename, sell an animal, pick a perk, sleep (bed / nap / vote), cook, set the stall, mail take, close a window.
 export const UI_OPS = Object.freeze(['open', 'close', 'quote', 'buy', 'sell', 'undo', 'buyback', 'order', 'gift', 'ship', 'unship',
   'project_give', 'wear', 'adopt', 'rehome', 'rename', 'sell_animal', 'perk', 'sleep', 'nap', 'sleep_vote', 'cook', 'stall',
-  'mail_take', 'talk_pick', 'settings', 'tidy', 'move', 'eat', 'drop', 'track']);   // backpack + journal (helper C, round 1)
+  'mail_take', 'talk_pick', 'settings', 'tidy', 'move', 'eat', 'drop', 'track',   // backpack + journal (helper C, round 1)
+  'move_animal']);   // round 2: the Animals screen's "Move to…" — { id: animal id, building: building id } (not the backpack's 'move')
 export const USE_VERBS = Object.freeze(['auto', 'till', 'water', 'plant', 'harvest', 'scythe', 'clear', 'fertilise', 'place', 'pick_up',
   'chop', 'split', 'cast', 'reel', 'forage', 'talk', 'pet', 'brush', 'milk', 'shear', 'collect', 'feed', 'open', 'load', 'unload',
   'refill', 'read', 'sit', 'search']);
@@ -43,7 +44,7 @@ export const UP = Object.freeze({
   use: { seq: 'int?', tile: 'tile?', thing: 'str:64?', person: 'id?', verb: `enum:${USE_VERBS.join('|')}`, item: 'id?', narrow: 'bool?' },
   ui: { op: `enum:${UI_OPS.join('|')}`, shop: 'id?', tab: 'enum:buy|sell|buyback|orders?', item: 'id?', q: 'int?', n: 'int?',
         lines: 'arr?', quote: 'str:40?', person: 'id?', project: 'id?', recipe: 'id?', perk: 'id?', skill: 'id?', id: 'str:64?',
-        name: 'str:24?', choice: 'int?', value: 'any?' },
+        name: 'str:24?', choice: 'int?', value: 'any?', building: 'id?' },
   drive: { op: `enum:${DRIVE_OPS.join('|')}`, vehicle: 'str:40?', seat: 'int?', implement: 'id?' },
   say: { text: 'str:200' },
   ping: { at: 'num' },
@@ -128,7 +129,9 @@ export function validate(dir, msg) {
 const rules = {
   use: { up: m => ((m.tile ? 1 : 0) + (m.thing ? 1 : 0) + (m.person ? 1 : 0) === 1 ? null : 'target') },   // exactly one target
   in: { up: m => (m.mx * m.mx + m.mz * m.mz > 1.0001 ? 'stick' : null) },                                    // stick inside its circle
-  ui: { up: m => (m.lines && (m.lines.length > 40 || !m.lines.every(l => isObj(l) && ID.test(l.item ?? '') && isInt(l.n ?? 0))) ? 'lines' : null) },
+  ui: { up: m => (m.lines && (m.lines.length > 40 || !m.lines.every(l => isObj(l) && ID.test(l.item ?? '') && isInt(l.n ?? 0))) ? 'lines'
+    : m.op === 'move_animal' && !(ID.test(m.id ?? '') && m.building) ? 'move_animal'          // an animal id and the building it moves to
+    : m.op === 'cook' && m.n != null && (m.n < 1 || m.n > 20) ? 'n' : null) },
   s: { down: m => (isObj(m.d) ? null : 'd') },
 };
 
@@ -192,6 +195,10 @@ export function accept(raw, limiter, now) {
 // s.d           { clock?, weather?, me: { id, pos [x,y,z], yaw, energy, max, tired, buff, held, bag, hotbar, tools,
 //                 act: { verb, label, ok, why?, tile?, area? }, purse, place }, players: [], people: [], animals: [],
 //                 pets: [], vehicles: [], crates: [], gone?: [ids] }   — a delta lists only what changed; full: true all
+//                 round 2 (B): animals [{ id, kind, name, adult, born, home, mood, content 0..100, q (product tier 0..3 now),
+//                 value (Ruben's price; null = bees), ready, today, out }], friends { person: { level, pts, into, need, week,
+//                 giftToday, lastGift: { item, tier, date } | null, met, mood, reason, known: { loved, liked, disliked }, told } },
+//                 ledger [{ who, name, earned, spent }] (this season, per player; [] in solo), forest.fruit [{ key, at, item, n, q }]
 // bag slot      { item, q 0..3, n } | null
 // tiles.farm    { x0, z0, w, h }   tiles.patch: [{ i, j, n, g: [ground], w: [watered 0/1], c: [crop id | null],
 //                 s: [stage], r: [ripe 0/1], d: [debris id | null], p: [soil word | null] }]   (one run along i)

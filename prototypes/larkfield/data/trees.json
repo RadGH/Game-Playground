@@ -1,5 +1,5 @@
 {
-  "_doc": "Forest trees (PLAN §2.7), one row per wood kind; kit.species = the Tree Kit species that count as it. logs per mature tree (young: half, rounded up; sapling: none); log = the log item; firewood = pieces per log (null → tuning forest.piecesPerLog) and the green / seasoned value of one piece (a bundle of 10 is the bundle item for its class); class = hardwood | light | softwood | fruitwood | dry (which bundle it makes); regrow = days per stage when planted on the farm (seed → sapling → young → mature); seed = the item a felled tree may drop (50 %, Seedkeeper 100 %); sawmill = coins per raw log at Amos's (the bin pays 70 %); mushroomLog / tap = what a placed log or a tap can do; never = can never be cut (the farm's old oak, the square's festival tree). Woodpile state: { capacity, batches: [{ wood, n, day }] }; forest state: { felled, stumps, hits, regrow, planted, struck }.",
+  "_doc": "Forest trees (PLAN §2.7), one row per wood kind; kit.species = the Tree Kit species that count as it. logs per mature tree (young: half, rounded up; sapling: none); log = the log item; firewood = pieces per log (null → tuning forest.piecesPerLog) and the green / seasoned value of one piece (a bundle of 10 is the bundle item for its class); class = hardwood | light | softwood | fruitwood | dry (which bundle it makes); regrow = days per stage when planted on the farm (seed → sapling → young → mature); seed = the item a felled tree may drop (50 %, Seedkeeper 100 %); sawmill = coins per raw log at Amos's (the bin pays 70 %); mushroomLog / tap = what a placed log or a tap can do; never = can never be cut (the farm's old oak, the square's festival tree). Woodpile state: { capacity, batches: [{ wood, n, day }] }; forest state: { felled, stumps, hits, regrow, planted, struck }. fruit (fruit trees only): fruits = per Tree Kit species the item it bears and its season; fruitPerDay / fruitCap = fruit a day in that season and the most waiting (PLAN §2.3 Orchard: 1 a day, up to 3); a tree lightning struck this season bears nothing until the next (js/sim/forest.js fruitOn).",
   "oak": {
     "name": "Oak",
     "logs": 6,
@@ -248,7 +248,27 @@
         "cherry"
       ]
     },
-    "fruit": true
+    "fruit": true,
+    "fruits": {
+      "cherry": {
+        "item": "cherry",
+        "season": "spring"
+      },
+      "plum": {
+        "item": "plum",
+        "season": "summer"
+      },
+      "apple": {
+        "item": "apple",
+        "season": "autumn"
+      },
+      "pear": {
+        "item": "pear",
+        "season": "autumn"
+      }
+    },
+    "fruitPerDay": 1,
+    "fruitCap": 3
   },
   "dead": {
     "name": "Dead tree",

@@ -6379,5 +6379,77 @@
     "effect": {
       "building": "water_trough"
     }
+  },
+  "cherry": {
+    "name": "Cherries",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "orchard",
+      "cherry",
+      "spring"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "cherry"
+  },
+  "plum": {
+    "name": "Plums",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "orchard",
+      "plum",
+      "summer"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "plum"
+  },
+  "apple": {
+    "name": "Apples",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "orchard",
+      "apple",
+      "autumn"
+    ],
+    "base": 100,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 16
+    },
+    "icon": "apple"
+  },
+  "pear": {
+    "name": "Pears",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "orchard",
+      "pear",
+      "autumn"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 16
+    },
+    "icon": "pear"
   }
 }

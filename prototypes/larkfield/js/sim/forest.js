@@ -19,10 +19,11 @@
 //   stoveNight(pile, day, data, { perks, kindling })  step 8: the stove burns its night's wood → { warm, used }
 //   bundleSeasonMul(data, item, season)               seasoned bundles sell × forest.autumnMul / winterMul (economy reads it)
 //   lightningStrike(forest, strike, ctx)              a storm's strike on the farm → { hit, kind, key?, saved? }
+//   fruitOn(forest, tree, ctx) / pickFruit(…)         a fruit tree's waiting fruit (struck this season → none) / pick it all
 import { tune } from './clock.js';
 import { itemOf } from './items.js';
 
-export const newForest = () => ({ felled: {}, stumps: {}, hits: {}, regrow: {}, planted: [], struck: {} });
+export const newForest = () => ({ felled: {}, stumps: {}, hits: {}, regrow: {}, planted: [], struck: {}, fruit: {} });
 export const newWoodpile = () => ({ capacity: 400, batches: [] });
 export const treeKey = (x, z) => `t${Math.round(x * 10)}_${Math.round(z * 10)}`;
 const STAGES = ['sapling', 'young', 'mature'];
@@ -255,4 +256,40 @@ export function lightningStrike(forest, { at, trees = [], rods = [], on = true, 
   forest.struck ||= {};
   forest.struck[nearest.key] = { season, year, fruit };
   return { hit: true, kind: fruit ? 'fruit_tree' : 'tree', key: nearest.key, at: nearest.at, lostFruit: fruit };
+}
+
+// ------------------------------------------------------------------ fruit trees (PLAN §2.3 "Orchard", G4)
+/**
+ * The fruit a fruit tree holds today. tree = { key, species, stage?, planted? } (a ground / dressing / planted row);
+ * ctx = { data, absDay, season, day (1..28), year }. One fruit a day in its season (trees.json fruit.fruitPerDay), up to
+ * fruit.fruitCap waiting; picking empties it. A tree lightning struck this season (forest.struck, B14) holds nothing
+ * until next season. Quality: a tier a year (an old farm tree starts Fair in year 1, Prize from year 4).
+ * → { item, n, q, why? } (n 0 with a reason when there is none) | null (not a fruit tree)
+ */
+export function fruitOn(forest, tree, { data, absDay, season, day, year }) {
+  const w = woodOf(data, tree?.species);
+  if (!w?.row?.fruit) return null;
+  const f = w.row.fruits?.[tree.species] || w.row.fruits?.[w.row.kit?.species?.[0]];
+  if (!f) return null;
+  const q = Math.min(3, Math.max(0, tree.planted ? Math.floor((absDay - (tree.plantedDay ?? absDay)) / 112) : year - 1));
+  const none = why => ({ item: f.item, n: 0, q, why, season: f.season });
+  if (tree.stage && tree.stage !== 'mature') return none('Not old enough to fruit');
+  if (treeState(forest, tree.key) !== 'standing') return none('Nothing to pick');
+  if (f.season !== season) return none(`Fruits in ${f.season}`);
+  const s = forest.struck?.[tree.key];
+  if (s && s.season === season && s.year === year) return none('Lightning took its fruit this season');
+  const seasonStart = absDay - (day - 1);
+  const from = Math.max(seasonStart, (forest.fruit?.[tree.key]?.picked ?? -1) + 1);
+  const n = Math.min(w.row.fruitCap ?? 3, Math.max(0, absDay - from + 1) * (w.row.fruitPerDay ?? 1));
+  return n > 0 ? { item: f.item, n, q, season: f.season } : none('Picked today: more tomorrow');
+}
+
+/** Pick everything waiting → { ok, why?, items: [{ item, q, n }], xp } (Farming XP: max(1, base / 15) a fruit, as crops). */
+export function pickFruit(forest, tree, ctx) {
+  const r = fruitOn(forest, tree, ctx);
+  if (!r) return { ok: false, why: 'Not a fruit tree' };
+  if (!r.n) return { ok: false, why: r.why };
+  (forest.fruit ||= {})[tree.key] = { picked: ctx.absDay };
+  const base = itemOf(ctx.data, r.item)?.base || 0;
+  return { ok: true, items: [{ item: r.item, q: r.q, n: r.n }], xp: r.n * Math.max(1, Math.round(base / 15)) };
 }

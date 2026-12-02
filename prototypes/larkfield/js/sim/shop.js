@@ -11,7 +11,7 @@
 //   quote(ctx, op) / apply(ctx, op) / undo(ctx) / maxFor(ctx, op)
 //     op = { op: 'buy' | 'sell' | 'buyback', shop, item?, q?, n?, lines?: [{ item, q?, n }], id? }
 import { itemOf, room, free, count, add, take, newBag, hasTag } from './items.js';
-import { unitPrice, saleValue, recordSale, sellable, indexOf } from './economy.js';
+import { unitPrice, saleValue, recordSale, sellable, indexOf, book } from './economy.js';
 import { weekdayOf, daysPerSeason } from './clock.js';
 import { createRng, hashSeed } from './rng.js';
 import { TIERS, upgradePrice } from './tools.js';
@@ -216,8 +216,7 @@ export function apply(ctx, op) {
   if (op.op === 'sell') for (const it of w.items) v.sold.push({ id: `s${++v.n}`, item: it.item, q: it.q, n: -it.n, coins: it.coins });
   if (op.op === 'buyback') v.sold = v.sold.filter(x => !w.buyback.includes(x.id));
   v.undo.push(before);
-  save.ledger?.push({ day: ctx.absDay, player: ctx.playerId, coins: w.coins, op: op.op, shop: op.shop, items: q.items });
-  if (save.ledger && save.ledger.length > 200) save.ledger.splice(0, save.ledger.length - 200);
+  book(save, { day: ctx.absDay, player: ctx.playerId, coins: w.coins, op: op.op, shop: op.shop, items: q.items });
   return { ...q, done: true, undo: true, label: dealLabel(data, op.op, q), after: { purse: save.purse, bagFree: free(player.bag) } };
 }
 /** "Sold 12 Radish for 600" — the 10-second Undo chip's words. */

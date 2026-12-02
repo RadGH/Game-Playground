@@ -888,6 +888,26 @@
     "group": "Animals",
     "unit": "coins"
   },
+  "animals.reach": {
+    "value": 3,
+    "min": 1,
+    "max": 20,
+    "step": 0.5,
+    "label": "Animal care reach (from its building plot)",
+    "group": "Animals",
+    "unit": "m",
+    "note": "Round 2 (B): the sim refuses pet / brush / collect farther than this from the animal's building plot (map.json farm.plots); the client is not trusted."
+  },
+  "animals.yardReach": {
+    "value": 20,
+    "min": 0,
+    "max": 80,
+    "step": 1,
+    "label": "Animals roam this far from their plot when let out",
+    "group": "Animals",
+    "unit": "m",
+    "note": "Round 2 (B): while the doors are open the care reach grows by this (they graze round the yard; the Fauna Kit owns where exactly)."
+  },
   "pets.dogsPerPlayer": {
     "value": 1,
     "min": 1,

@@ -15,6 +15,7 @@
 //   stepPrices(prices, data, { rng, season, week, demand })   the night's index step (econ.indexPull / indexNoise …)
 //   sellable(data, item)                   can it be sold at all (base > 0, not a seed bag upgrade…)
 //   shipBin(ctx, bin)                      the overnight bin sale → { lines: [{ item, q, n, coins }], total }
+//   book(save, entry) / ledgerRows(save, since)   save.ledger lines (coins in / out per player) → the co-op [{ who, name, earned, spent }]
 import { tune } from './clock.js';
 import { itemOf, hasTag } from './items.js';
 import { bundleSeasonMul } from './forest.js';
@@ -116,4 +117,23 @@ export function shipBin(ctx, bin) {
     total += v.coins;
   }
   return { lines, total };
+}
+
+/** One line in save.ledger (every coin in or out: shop deals, the bin per player, orders, animals sold). The co-op Farm
+ *  tab's "who earned / spent what" reads it (ledgerRows); the newest LEDGER_MAX lines are kept. */
+export const LEDGER_MAX = 1000;
+export function book(save, entry) {
+  if (!save.ledger) return;
+  save.ledger.push(entry);
+  if (save.ledger.length > LEDGER_MAX) save.ledger.splice(0, save.ledger.length - LEDGER_MAX);
+}
+/** The co-op ledger rows for days ≥ since: [{ who, name, earned, spent }] per player (only lines a player made). */
+export function ledgerRows(save, since = 0) {
+  const by = {};
+  for (const l of save.ledger || []) {
+    if (!l.player || l.day < since) continue;
+    const r = (by[l.player] ||= { earned: 0, spent: 0 });
+    if (l.coins > 0) r.earned += l.coins; else r.spent -= l.coins;
+  }
+  return Object.entries(save.players || {}).map(([who, p]) => ({ who, name: p.name, earned: by[who]?.earned || 0, spent: by[who]?.spent || 0 }));
 }

@@ -30,7 +30,8 @@ export function loadData() {
   const D = new URL('data/', HERE);
   const out = Object.fromEntries(readdirSync(D).filter(f => f.endsWith('.json')).map(f => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(new URL(f, D), 'utf8'))]));
   out.world = {};
-  for (const f of ['brief', 'places', 'state-layer', 'town', 'nav']) { const u = new URL('world/' + f + '.json', D); if (existsSync(u)) out.world[f.replace('-', '_')] = JSON.parse(readFileSync(u, 'utf8')); }
+  // world/map.json too: the farm's build plots (the sim checks animal care reach against them)
+  for (const f of ['brief', 'places', 'state-layer', 'town', 'nav', 'map']) { const u = new URL('world/' + f + '.json', D); if (existsSync(u)) out.world[f.replace('-', '_')] = JSON.parse(readFileSync(u, 'utf8')); }
   return out;
 }
 

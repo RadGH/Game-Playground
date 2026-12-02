@@ -108,6 +108,8 @@ test('hay and the silo; babies grow up; births need "Raise young", two happy adu
   assert.equal(An.hayPrice(withTune(data, 'animals.hayPrice', 77)), 77);
 });
 
+const coopAt = () => { const o = data.world.map.farm.origin, r = data.world.map.farm.plots.coop; return [o[0] + (r[0] + r[2]) / 2, 0, o[1] + (r[1] + r[3]) / 2]; };
+
 test('in the world: order a coop at Hugo\'s, two hens at Ruben\'s, feed, water, pet — an egg next morning in the bag', () => {
   const w = createFarmWorld({ seed: 9, data, now: 0 });
   w.join('p1', { name: 'Robin' });
@@ -134,6 +136,9 @@ test('in the world: order a coop at Hugo\'s, two hens at Ruben\'s, feed, water, 
   assert.equal(w.apply('p1', { type: 'use', thing: 'building:' + bid, verb: 'feed' }).ok, true);
   assert.equal(count(me.bag, 'hay'), 2);
   assert.equal(w.apply('p1', { type: 'use', thing: 'building:' + bid, verb: 'refill' }).ok, true);
+  // the sim checks the reach itself (the client is not trusted): from the farmhouse the hens are too far
+  assert.equal(w.apply('p1', { type: 'use', thing: 'animal:' + S.animals[0].id, verb: 'pet' }).why, 'Too far away');
+  w.moveTo('p1', coopAt());
   for (const a of S.animals) assert.equal(w.apply('p1', { type: 'use', thing: 'animal:' + a.id, verb: 'pet' }).ok, true);
   assert.equal(w.apply('p1', { type: 'use', thing: 'animal:' + S.animals[0].id, verb: 'pet' }).why, 'Petted today');
   const sum = (w.apply('p1', { type: 'ui', op: 'sleep' }), w.endDay().summaries.p1);
@@ -141,8 +146,17 @@ test('in the world: order a coop at Hugo\'s, two hens at Ruben\'s, feed, water, 
   assert.ok(S.animals.every(a => a.content === 57));
   const snap = w.snapshot('p1');
   assert.equal(snap.animals.length, 2); assert.equal(snap.buildings[0].animals, 2);
+  // the Animals screen's numbers: contentment, the product tier it gives now, Ruben's price, the birth day
+  const a0 = snap.animals[0];
+  assert.equal(a0.content, 57); assert.equal(a0.q, 1); assert.equal(a0.value, An.sellValue(data, S.animals[0])); assert.equal(a0.value, 200 + 70);
+  assert.equal(typeof a0.born, 'number');
+  assert.deepEqual(snap.ledger, [], 'solo: no co-op ledger rows');
   assert.equal(validate('down', { type: 's', t: 0, ack: 0, d: snap }).ok, true);
   assert.equal(validate('down', { type: 'day', summary: sum }).ok, true);
+  w.moveTo('p1', [coopAt()[0] + 30, 0, coopAt()[2]]);
+  assert.equal(w.apply('p1', { type: 'use', thing: 'animal:' + S.animals[0].id, verb: 'auto' }).why, 'Too far away', 'doors shut: 30 m off is too far');
+  w.apply('p1', { type: 'use', thing: 'building:' + bid, verb: 'open' });
+  w.moveTo('p1', [coopAt()[0] + 18, 0, coopAt()[2]]);       // let out: they roam the yard (animals.yardReach)
   const got = w.apply('p1', { type: 'use', thing: 'animal:' + S.animals[0].id, verb: 'auto' });
   assert.equal(got.ok, true); assert.equal(count(me.bag, 'egg'), 1);
   assert.ok(S.farmLevel.milestones.first_animal && S.farmLevel.milestones.first_product);
@@ -150,4 +164,35 @@ test('in the world: order a coop at Hugo\'s, two hens at Ruben\'s, feed, water, 
   assert.equal(w.apply('p1', { type: 'ui', op: 'sell_animal', id: S.animals[1].id }).ok, true);
   assert.equal(S.purse - purse, 200 + 70);
   assert.equal(S.animals.length, 1);
+});
+
+test('move an animal: ui move_animal to another building that keeps its kind and has room (validator + sim)', () => {
+  assert.equal(validate('up', { type: 'ui', op: 'move_animal', id: 'chicken_1', building: 'coop_2' }).ok, true);
+  assert.equal(validate('up', { type: 'ui', op: 'move_animal', id: 'chicken_1' }).ok, false, 'needs the building');
+  assert.equal(validate('up', { type: 'ui', op: 'move_animal', building: 'coop_2' }).ok, false, 'needs the animal');
+  assert.equal(validate('up', { type: 'ui', op: 'move_animal', id: 'Chicken 1!', building: 'coop_2' }).ok, false, 'an animal id');
+  assert.equal(validate('up', { type: 'ui', op: 'move', id: 'chicken_1', building: 'coop_2' }).ok, true, "the backpack's move is a different op");
+  const w = createFarmWorld({ seed: 3, data, now: 0 });
+  w.join('p1', { name: 'Robin' });
+  const S = w.save;
+  // today a farm has one building of each line; a second coop / a barn are set up here to check the rule itself
+  S.buildings.push({ id: 'coop_1', kind: 'coop', plot: 'coop', built: 0, out: false, raise: false, hopper: 0, water: -1 },
+    { id: 'coop_2', kind: 'coop', plot: 'coop', built: 0, out: false, raise: false, hopper: 0, water: -1 },
+    { id: 'barn_3', kind: 'barn', plot: 'barn', built: 0, out: false, raise: false, hopper: 0, water: -1 },
+    { id: 'bee_hive_4', kind: 'bee_hive', plot: null, built: 0, out: false, raise: false, hopper: 0, water: -1 });
+  for (let k = 0; k < 4; k++) S.animals.push(An.newAnimal(data, 'chicken', 'coop_2', 0, S.animals.length));
+  S.animals.push(An.newAnimal(data, 'chicken', 'coop_1', 0, S.animals.length), An.newAnimal(data, 'bees', 'bee_hive_4', 0, S.animals.length + 1));
+  const hen = S.animals[4].id, bees = S.animals[5].id;
+  const move = (id, building) => w.apply('p1', { type: 'ui', op: 'move_animal', id, building });
+  assert.equal(move(hen, 'coop_2').why, 'No room: the building is full');
+  assert.equal(move(hen, 'barn_3').why, "The barn can't keep chickens");
+  assert.equal(move(hen, 'coop_1').why, 'Already lives there');
+  assert.equal(move(hen, 'nowhere').why, 'No building here');
+  assert.equal(move('nobody', 'coop_1').why, 'No animal here');
+  assert.equal(move(bees, 'coop_1').why, 'Bees stay with their hive');
+  S.animals.splice(0, 1);                                  // a space in coop_2
+  assert.equal(move(hen, 'coop_2').ok, true);
+  assert.equal(S.animals.find(a => a.id === hen).home, 'coop_2');
+  assert.equal(w.snapshot('p1').animals.find(a => a.id === hen).home, 'coop_2');
+  assert.equal(S.log.at(-1).key, 'moved');
 });

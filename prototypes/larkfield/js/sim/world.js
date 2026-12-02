@@ -37,7 +37,7 @@ import { growNight, soilNight, morningWater, seasonStart, isRipe, cropIdAt } fro
 import { newBag, add, take, count, room, itemOf, free } from './items.js';
 import { startTools, area as toolArea, canHolds, tierOf, toolEnergy } from './tools.js';
 import { yearWeather, weatherView, farmOutlook, forecastLines, sorryLine, waters, forecastBonus, dayRecord, dayKind, forceKind, lightningPlan } from './weather-day.js';
-import { newPrices, stepPrices, shipBin, saleValue, unitPrice } from './economy.js';
+import { newPrices, stepPrices, shipBin, saleValue, unitPrice, book, ledgerRows } from './economy.js';
 import * as shop from './shop.js';
 import { friendOf, levelOf, addPoints, firstTalkPoints, decay } from './people.js';
 import { gift as giveGift, giftCheck } from './gifts.js';
@@ -192,8 +192,28 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     for (const x of people) x.talked = (p.friends?.[x.id]?.talkedDay ?? -1) === abs();
     const players = Object.entries(S.players).filter(([k, o]) => k !== forPlayer && rt.players[k]?.here && p && Math.hypot(o.pos[0] - p.pos[0], o.pos[2] - p.pos[2]) <= NEAR)
       .map(([k, o]) => ({ id: k, name: o.name, pos: o.pos.slice(), yaw: o.yaw, look: o.look, act: R(k).held ? 'work' : null }));
-    const extras = p ? journalView(forPlayer) : {};
+    const extras = p ? { ...journalView(forPlayer), friends: friendsView(forPlayer), ledger: Object.keys(S.players).length > 1 ? ledgerRows(S, abs() - (S.clock.day - 1)) : [] } : {};
     return { clock: clockView(), weather: weatherNow(), me, players, people, pets: [], vehicles: [], crates: [], ...extras, ...(p ? A.view(forPlayer) : {}), ...(full ? {} : { gone: [] }) };
+  }
+
+  /**
+   * s.d.friends — the People screen and the journal's People notes: one row per person this player has a record with.
+   * { level 0..10, pts, into, need (points into / for the next heart), week (gifts this week, of friend.giftsPerWeek),
+   *   giftToday, lastGift: { item, tier, date: { season, day } } | null, met, mood, reason (mood.js reason id | null),
+   *   known: { loved: [items], liked, disliked }, told: [] (short facts they've told you: round 4's gossip fills it) }
+   */
+  function friendsView(id) {
+    const p = P(id), day = abs(), week = Math.floor(day / 7), out = {};
+    const seasonDay = d => ({ season: SEASONS[Math.floor((d % 112) / 28)], day: (d % 28) + 1 });
+    for (const [pid, f] of Object.entries(p.friends || {})) {
+      const lv = levelOf(f.pts || 0, data), last = f.gifts?.at(-1), st = S.people[pid] || {};
+      const known = { loved: [], liked: [], disliked: [] };
+      for (const [item, tier] of Object.entries(f.known || {})) known[tier]?.push(item);
+      out[pid] = { level: lv.level, pts: f.pts || 0, into: lv.into, need: lv.need, week: f.week?.week === week ? f.week.n : 0, giftToday: f.giftDay === day,
+        lastGift: last ? { item: last.item, tier: last.tier, date: seasonDay(last.day) } : null, met: (f.talkedDay ?? -1) >= 0 || (f.talks || 0) > 0,
+        mood: st.mood || 'fine', reason: st.reason || null, known, told: [] };
+    }
+    return out;
   }
 
   /** What the journal and the backpack read (helper C's screens): letters, requests, today so far, prices, known likes. */
@@ -375,7 +395,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       const at = pathAt(person, abs(), S.clock.minute, { data, world: townWorld, weather: kindNow(), mood: st.mood });
       const outdoors = at.place && !townWorld.places?.[at.place]?.box;
       st.needs = stepNeeds(st.needs, { activity: at.activity, outdoors, weather: kindNow(), person });
-      st.mood = moodOf(st.needs, person, { weather: kindNow() }).mood;
+      const m = moodOf(st.needs, person, { weather: kindNow() }); st.mood = m.mood; st.reason = m.reason || null;
     }
   }
 
@@ -505,7 +525,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       case 'undo': { const u = shop.undo(sctx); if (u.ok) A.unorder(p.visit?.orders?.pop() || []); return { ok: u.ok, why: u.why, events: msg.shop ? [{ type: 'ui', op: 'shop', id: msg.shop, view: shop.view(sctx, msg.shop, msg.tab || 'buy') }] : [] }; }
       case 'order': return A.deliverOp(id, msg.id);
       case 'tidy': case 'move': case 'eat': case 'drop': return bagOp(id, msg.op, msg);
-      case 'cook': return A.cookOp(id, msg.recipe || msg.id);
+      case 'cook': return msg.n > 1 ? A.cookN(id, msg.recipe || msg.id, msg.n) : A.cookOp(id, msg.recipe || msg.id);
+      case 'move_animal': return A.moveAnimal(id, msg.id, msg.building);
       case 'sell_animal': return A.sellAnimal(id, msg.id);
       case 'rename': return A.renameAnimal(id, msg.id, msg.name);
       case 'perk': {
@@ -711,7 +732,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
         S.bin = [];
         if (ship.total) {
           S.purse += ship.total; earn(S, ship.total, data); milestone(S, 'first_sale', data); tally(S, 'shipped', ship.lines.reduce((a, l) => a + l.n, 0), data);
-          S.ledger.push({ day, player: null, coins: ship.total, op: 'bin' });
+          const byWho = {}; for (const l of ship.lines) byWho[l.by || ''] = (byWho[l.by || ''] || 0) + l.coins;
+          for (const [who, coins] of Object.entries(byWho)) if (coins) book(S, { day, player: who || null, coins, op: 'bin' });
           addLog(S, { day, minute: 1500, kind: 'money', key: 'bin', data: { coins: ship.total } });
           events.push({ type: 'ev', kind: 'sold', key: 'sold:bin', data: { coins: ship.total } });
         }

@@ -16,6 +16,7 @@ export function menuRows(ui, { front = false } = {}) {
   const rows = [
     { id: 'backpack', glyph: 'bag', name: 'Backpack', line: () => bagLine(v.me), play: true },
     { id: 'journal', glyph: 'book', name: 'Journal', line: () => { const b = journalBadge(v); return b.letters ? `${fmt(b.letters)} new ${b.letters === 1 ? 'letter' : 'letters'}` : b.requests ? `${fmt(b.requests)} ${b.requests === 1 ? 'request' : 'requests'} on the board` : ''; }, play: true },
+    { id: 'people', glyph: 'people', name: 'People', line: () => { const n = Object.values(v.friends || {}).filter(f => f.met || f.pts > 0).length; return n ? `${fmt(n)} met` : ''; }, play: true },
     { id: 'skills', glyph: 'star', name: 'Skills', line: () => { const w = waitingPerks(ui.data, v.me || {}); return w.length ? (w.length === 1 ? 'A perk to choose' : `${fmt(w.length)} perks to choose`) : `Farm Level ${fmt(farmLevelView(ui.data, v.farmLevel || v.farm?.farmLevel || {}, v.clock).level)}`; }, play: true, dot: () => waitingPerks(ui.data, v.me || {}).length > 0 },
     { id: 'settings', glyph: 'gear', name: 'Settings', line: null },
     { id: 'news', glyph: 'news', name: "What's new", line: null, dot: () => (ui.news?.unread || 0) > 0 },

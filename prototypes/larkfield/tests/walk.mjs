@@ -50,6 +50,8 @@ export default {
     { name: 'ui-icons', open: ui('icons') },
     // round 2 (helper C)
     { name: 'ui-skills', open: ui('skills') },
+    { name: 'ui-people', open: ui('people'), input: ['click:.lf-ppl-row', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-people-all', open: ui('people', { tab: 'all' }, 'people') },
     { name: 'ui-perk', open: ui('perk'), input: ['click:[data-pick]', 'wait:500'], close: esc },
   ],
 };

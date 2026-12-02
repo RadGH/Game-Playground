@@ -28,6 +28,12 @@ let ui = null, mockMsgs = null;
 const PREVIEW_R2 = {
   me: { skills: { farming: { level: 3, xp: 290 }, fishing: { level: 2, xp: 140 }, forestry: { level: 4, xp: 520, perks: { 3: 'woodsman' } }, foraging: { level: 1, xp: 60 }, cooking: { level: 1, xp: 15 } } },
   farmLevel: { level: 2, points: 410, next: 400 },
+  friends: {
+    agnes: { level: 3, pts: 270, into: 30, need: 120, week: 1, met: true, mood: 'cheerful', reason: 'The council voted her way on the bandstand', lastGift: { item: 'dandelion', tier: 'liked', date: { season: 'spring', day: 4 } }, told: ['She has run the post office for thirty-one years', 'Thursday is council night'] },
+    ezra: { level: 2, pts: 150, into: 10, need: 100, week: 0, met: true, mood: 'content', reason: 'A dry morning for his knees' },
+    mabel: { level: 1, pts: 70, into: 10, need: 80, week: 0, met: true, mood: 'fine' },
+    june: { level: 0, pts: 8, into: 8, need: 60, week: 0, met: true },
+  },
 };
 // What the mock snapshot does not carry yet (letters, requests, today, price history, a few log lines) so the journal
 // screens show real content in the walk; the same shapes the sim sends in s.d (see the checklist interface).

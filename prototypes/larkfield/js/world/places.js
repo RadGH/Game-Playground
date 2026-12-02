@@ -12,6 +12,9 @@
 // The same answer for the same input (B's scheduleAt / pathAt read it on every client: no bandwidth for townsfolk).
 import { planInterior } from './interior.js';
 
+/** what a person does at an interior spot a building has not furnished yet (by its name) */
+export const SPOT_KIND = { booth_1: 'booth', booth_2: 'booth', booth: 'booth', counter: 'counter', armchair: 'armchair', bed: 'bed', upstairs: 'bed', table: 'chair', chair: 'chair', desk: 'chair', tea: 'chair', chess: 'chair', fireside: 'armchair', choir: 'stand', kitchen: 'work', stock_room: 'work', radio: 'stand' };
+
 export function createPlaces({ places, towns, interiors = {}, heightAt = () => 0 }) {
   const anchors = new Map(), planned = new Map();
   for (const [pid, p] of Object.entries(places)) if (!pid.startsWith('_') && p?.anchors) for (const [aid, a] of Object.entries(p.anchors)) if (!anchors.has(aid) || p.lot) anchors.set(aid, { ...a, place: pid });
@@ -26,13 +29,20 @@ export function createPlaces({ places, towns, interiors = {}, heightAt = () => 0
   const outdoor = (a, extra) => ({ at: [a.at[0], heightAt(a.at[0], a.at[1]), a.at[1]], facing: a.facing, kind: a.type, ...extra });
   function resolve(pid, spot = null) {
     const p = places[pid]; if (!p || pid.startsWith('_')) return null;
-    const ref = spot ? p.spots?.[spot] : p.door;
+    const sv = spot ? p.spots?.[spot] : null, ref = spot ? (typeof sv === 'string' ? sv : sv?.ref) : p.door;     // a spot is an id, or { ref, at, … } as baked
     const doorA = p.door ? anchors.get(p.door) : null;
     if (!ref) return spot ? null : doorA ? outdoor(doorA, { place: pid, spot: 'door', anchor: p.door, inside: false, door: true }) : null;
     if (ref.startsWith('interior:')) {
       const I = interiorOf(pid), id = ref.slice(9), sp = I?.spots[id];
       if (sp) return { at: sp.at, facing: sp.facing, kind: sp.kind, use: sp.use, place: pid, spot, inside: true, door: false };
-      // not furnished yet (round 2-3 buildings): stand at the door, said plainly
+      // not furnished yet (round 2-3 buildings): a spot inside the footprint, the same for the same name, said plainly
+      const t = towns[p.settlement], h = t?.houses.find(q => q.id === p.lot);
+      if (h) {
+        let k = 2166136261; for (const ch of id) { k ^= ch.charCodeAt(0); k = Math.imul(k, 16777619) >>> 0; }
+        const fx = ((k % 11) / 10 - 0.5) * (h.w - 2.4), fz = (((k >>> 8) % 7) / 6 - 0.5) * (h.d - 2.4), c = Math.cos(h.facing), sn = Math.sin(h.facing);
+        const x = h.at[0] + fx * c + fz * sn, z = h.at[1] - fx * sn + fz * c;
+        return { at: [x, t.y, z], facing: h.facing + Math.PI, kind: SPOT_KIND[id] || 'stand', place: pid, spot, inside: true, door: false, exact: false };
+      }
       return doorA ? outdoor(doorA, { place: pid, spot, anchor: p.door, inside: false, door: true, exact: false }) : null;
     }
     const a = anchors.get(ref); if (!a) return null;

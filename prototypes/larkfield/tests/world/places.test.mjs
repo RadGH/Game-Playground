@@ -80,8 +80,8 @@ test('the same answer every time; an unknown place or spot is null, never a gues
   assert.deepEqual(places.resolve('post_office', 'counter'), places.resolve('post_office', 'counter'));
   assert.equal(places.resolve('nowhere'), null);
   assert.equal(places.resolve('post_office', 'no_such_spot'), null);
-  // a building not furnished yet gives its door, said so
+  // a building not furnished yet: a spot inside its footprint with the spot's kind, said so (exact: false)
   const k = places.resolve('kettle', 'booth_1');
-  assert.ok(k && k.exact === false && k.door);
+  assert.ok(k && k.exact === false && k.inside && k.kind === 'booth');
   assert.ok(MAP.shopDoors.general_store && MAP.shopDoors.feed_seed);
 });

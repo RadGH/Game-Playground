@@ -96,7 +96,8 @@ at night) needed these in the kit, usable by any game:
 - **Cutaway + doors:** `build()` gives every building a **cut tag** and returns it on `houses[]` with `w, d, floorY,
   door, doorFacing, lights`; every vertex carries `hkCut` = (tag, flags, floor y, lights seed). `town.cutaway(tag)` (or
   `setCutaway(material, tag)`) sinks that house above floor + 1.1 m (its north wall band to 2.6 m) in the vertex shader —
-  uniforms only, no rebuild, the chunk stays one mesh. `desc.tagBase` offsets the tags when a game builds many chunks.
+  uniforms only, no rebuild, the chunk stays one mesh. Tags are unique across every `build()` / `settlement()` of one kit (they share the one material and its cutaway
+  uniform); `desc.tagBase` (or `settlement(id, { tagBase })`) sets them yourself.
 - **Night windows:** window glass triangles are flagged; `town.night(n, hour)` (`setNight`) lifts lit windows to the
   reserved window warm `#ffd890` × n. Each house's seed (`lightSeed(seed, id)`) gives its lights-on time (17:30-19:00),
   bedtime (21:00-00:30) and about 12 % dark houses; `lightsSchedule(seed)` / `windowsLit(seed, h)` are the same numbers in

@@ -53,10 +53,14 @@ test('places, towns and the state layer have the shapes the sim reads', () => {
   const P = J('places.json'), T = J('towns.json'), L = J('state-layer.json');
   for (const id of ['post_office', 'kettle', 'general_store', 'feed_seed', 'square', 'market', 'council', 'chapel', 'library', 'inn', 'coldwell', 'lark_hollow', 'farmhouse']) {
     assert.ok(P[id], id);
-    for (const [spot, ref] of Object.entries(P[id].spots)) assert.ok(typeof ref === 'string' && (ref.startsWith('interior:') || P[id].anchors[ref] || Object.values(P).some(q => q?.anchors?.[ref])), `${id}:${spot} → ${ref}`);
+    for (const [spot, sv] of Object.entries(P[id].spots)) { const ref = sv.ref; assert.ok(typeof ref === 'string' && (ref.startsWith('interior:') || P[id].anchors[ref] || Object.values(P).some(q => q?.anchors?.[ref])), `${id}:${spot} → ${ref}`); assert.ok(Array.isArray(sv.at) && sv.at.length === 3 && sv.kind, `${id}:${spot} has a baked position`); }
+    assert.ok(Array.isArray(P[id].at), `${id}: its door position`);
   }
   for (const s of ['town', 'lark_hollow', 'coldwell']) { assert.ok(T[s].boxes.length > 10, s); assert.ok(T[s].houses.every(h => h.door), `${s}: doors`); }
   for (const id of ['mill_road_trees', 'bridge_east', 'upper_road_washout']) assert.ok(L.sites[id].blocks.walk && L.sites[id].boxes.length, id);
   assert.equal(L.locked.length, 4);
+  // every lamp the House Kit draws is listed (street lanterns + house-front lanterns in every settlement)
+  assert.ok(MAP.lamps.length > 40, `${MAP.lamps.length} lamps`);
+  for (const s of ['town', 'lark_hollow', 'coldwell']) assert.ok(MAP.lamps.some(l => l.settlement === s), s + ' lamps');
   assert.ok(MAP.crossings[0].bridge.y > MAP.crossings[0].surface + 1, 'the bridge clears the river');
 });

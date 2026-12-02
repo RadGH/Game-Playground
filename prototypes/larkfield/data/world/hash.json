@@ -1,7 +1,7 @@
 {
  "_doc": "Baked by tools/bake-world.mjs: a short hash per file (cache-busting: ask for file?v=<hash>).",
- "map.json": "c301ae3df5",
- "places.json": "f9dbdfbe24",
+ "map.json": "05927727c7",
+ "places.json": "09d564c83d",
  "towns.json": "8cf314aa8b",
  "state-layer.json": "6b89835faf",
  "nav/roads.json": "2e6ebcaf73",

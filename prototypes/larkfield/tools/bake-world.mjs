@@ -30,6 +30,7 @@ import { describeBridge } from '../../../housekit/js/describe.js';
 import { tradePropBoxes } from '../../../housekit/js/trades.js';
 import { surfaceFor, SURFACES } from '../../../netkit/js/surfaces.js';
 import { planRegion, planBiome } from '../../../biomekit/js/plan.js';
+import { createPlaces } from '../js/world/places.js';
 
 const t0 = performance.now();
 const args = process.argv.slice(2), quiet = args.includes('--quiet');
@@ -490,7 +491,37 @@ for (const st of Object.values(settlements)) {
     streets: P.layout.roads.streets.map(s => ({ id: s.id, width: s.width, pts: s.pts.map(p => W2(st, p)), surface: surfaceFor(s.tier === 'main' || s.tier === 'market' ? 'road' : s.tier === 'street' ? 'road' : 'track', { inTown: st.id === 'town' }) })),
   };
 }
+// ---- positions baked in (B's schedule resolver reads them as they are): place.at = its door, place.box = its building,
+// spots.<spot> = { ref, at: [x, y, z], kind, facing, inside } (js/world/places.js resolves the same refs)
+{
+  const INTERIORS = Object.fromEntries(['farmhouse', 'general_store', 'feed_seed'].map(id => [id, J('data/interiors/' + id + '.json')]));
+  const PL = createPlaces({ places, towns, interiors: INTERIORS, heightAt: groundAt });
+  for (const [pid, p] of Object.entries(places)) {
+    if (pid.startsWith('_')) continue;
+    const door = PL.resolve(pid); if (door) p.at = door.at.map(r2);
+    else { const a0 = Object.values(p.anchors || {})[0]; if (a0) p.at = [r2(a0.at[0]), r2(groundAt(...a0.at)), r2(a0.at[1])]; }     // an open place (the square, a farm): its first anchor
+    const h = p.lot && towns[p.settlement]?.houses.find(q => q.id === p.lot);
+    if (h) { const c = Math.abs(Math.cos(h.facing)), s2 = Math.abs(Math.sin(h.facing)), hw = (h.w * c + h.d * s2) / 2, hd = (h.w * s2 + h.d * c) / 2; p.box = [r2(h.at[0] - hw), r2(h.at[1] - hd), r2(h.at[0] + hw), r2(h.at[1] + hd)]; }
+    const out = {};
+    for (const [spot, ref] of Object.entries(p.spots)) { const q = PL.resolve(pid, spot); out[spot] = q ? { ref, at: q.at.map(r2), kind: q.kind, facing: r3(q.facing), inside: !!q.inside, ...(q.exact === false ? { exact: false } : {}) } : { ref }; }
+    p.spots = out;
+  }
+}
 const navRoads = roads.map(r => ({ id: r.id, width: r.width, pts: r.dense.filter((_, i) => i % 5 === 0 || i === r.dense.length - 1) }));
+/** every lamp the House Kit draws: street lanterns (world parts) and the lanterns on house fronts ('lantern glass'), deduped */
+function lampsOf() {
+  const out = [], seen = new Set();
+  const push = (x, y, z, kind, st) => { const k = Math.round(x * 2) + ',' + Math.round(z * 2); if (seen.has(k)) return; seen.add(k); out.push({ at: [r2(x), r2(z)], y: r2(y), kind, settlement: st.id }); };
+  for (const st of Object.values(settlements)) {
+    const [ox, oz] = st.origin;
+    for (const q of st.P.layout.world) if (q.tag === 'lantern' && q.p) push(q.p[0] + ox, st.y + q.p[1] + 2.2, q.p[2] + oz, 'street', st);
+    for (const h of st.P.layout.houses) for (const q of h.parts) if (q.tag === 'lantern glass') {
+      const H = h.house, c = Math.cos(H.facing), sn = Math.sin(H.facing), x = H.at[0] + q.p[0] * c + q.p[2] * sn, z = H.at[1] - q.p[0] * sn + q.p[2] * c;
+      push(x + ox, st.y + q.p[1], z + oz, 'door', st);
+    }
+  }
+  return out;
+}
 const map = {
   _doc: 'Baked by tools/bake-world.mjs (helper A, A3) from data/world/brief.json + town.json. World metres: x east, z SOUTH, y up. Read the ground with js/world/terrain.js (tiles/, WBT1).',
   id: BRIEF.id, name: BRIEF.name, seed, bounds: B, grid: { cell: CELL, biomeCell: 4, regionCell: 8 }, datum: DATUM,
@@ -503,7 +534,7 @@ const map = {
   islands: BRIEF.islands,
   roads: roads.map(r => ({ id: r.id, name: r.name, tier: r.tier, width: r.width, surface: r.surface, centreLine: !!SURFACES[r.surface]?.line, pts: r.dense, y: r.y, ...(r.stop ? { stop: r.stop } : {}) })),
   crossings: crossings.map(c => ({ id: c.id, name: c.name, road: c.road, river: c.river, project: c.project, bridge: c.spec, deck: c.deck, surface: c.surface })),
-  lamps: Object.values(settlements).flatMap(st => st.P.desc.props.filter(p => p.kind === 'lantern' || p.kind === 'lamp-post').map(p => ({ at: W2(st, p.at), y: st.y, kind: p.kind }))),
+  lamps: lampsOf(),
   spawn: { farm: places.lark_hollow.anchors[firstOf('lark_hollow', 'chat')]?.at, bed: 'farmhouse:bed', town: places.square.anchors[firstOf('square', 'chat')]?.at },
   shopDoors: Object.fromEntries(Object.entries(places).filter(([, p]) => p && p.door && (p.role === 'shop' || p.role === 'inn' || p.role === 'trade')).map(([k, p]) => [k, { lot: p.lot, at: p.anchors[p.door].at, facing: p.anchors[p.door].facing }])),
   locked: stateLayer.locked.map(l => ({ id: l.id, project: l.project, poly: l.poly })),

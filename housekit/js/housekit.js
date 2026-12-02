@@ -40,6 +40,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
   const kit = await loadHouseKit({ quality, styles, atlas });
   const S = kit.S;
   let PRESETS = null;                                            // data/settlements.json, fetched on the first settlement()
+  let nextTag = 0;                                               // cut tags are unique across every build() of this kit (one material, one cutaway uniform)
 
   /**
    * Build a description. opts: groundAt(x, z) → height (default flat 0), chunk = metres per mesh (0 = one mesh; a big
@@ -60,9 +61,10 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     let parts = 0;
     // every building gets a cut tag (1, 2, …: the cutaway opens one by its tag) and a lights seed (0..1, from the
     // description's seed and the house id: its own lights-on schedule at night)
-    const tagOf = new Map();
+    const tagOf = new Map(), base = desc.tagBase ?? nextTag;
+    nextTag = Math.max(nextTag, base + L.houses.length);
     L.houses.forEach((h, i) => {
-      const tag = (desc.tagBase || 0) + i + 1, seed = lightSeed(desc.seed ?? 1, h.house.id ?? i);
+      const tag = base + i + 1, seed = lightSeed(desc.seed ?? 1, h.house.id ?? i);
       tagOf.set(h, { tag, seed });
       kit.addParts(sinkAt(h.house.at[0], h.house.at[1]), h.parts, { at: h.house.at, facing: h.house.facing, y0: h.house.floorY, cut: { tag, w: h.house.w, d: h.house.d, seed } });
       parts += h.parts.length;
@@ -116,7 +118,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     async settlement(id, { seed = 1, presets = null, ...opts } = {}) {
       PRESETS = presets || PRESETS || await fetch(new URL('../data/settlements.json', import.meta.url)).then(r => r.json());
       const P = planSettlement(id, S, PRESETS, { seed, groundAt: opts.groundAt || null, quality });
-      const res = build(P.desc, opts);
+      const res = build(opts.tagBase != null ? { ...P.desc, tagBase: opts.tagBase } : P.desc, opts);
       return { ...res, settlement: { id: P.id, label: P.label, bounds: P.bounds, lots: P.lots, anchors: P.anchors, patrols: P.patrols, vehicles: P.vehicles, desc: P.desc } };
     },
     /** a round fighting arena (js/arena.js, data/arena.json): { at, facing, y, radius, height } → { group, boxes, gate, radius, stats } */

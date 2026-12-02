@@ -87,7 +87,7 @@ export function seedFacts(ctx, id) {
   const profit = harvests * c.sell * yieldAvg - seed;
   const span = c.regrow && harvests > 1 ? c.days + (harvests - 1) * c.regrow : c.days;
   return { days: c.days, regrow: c.regrow, sell: [0, 1, 2, 3].map(q => unitPrice(ctx, it.plants, q, { buyer: 'bin' })),
-    profitPerDay: harvests ? Math.round((profit / span) * 10) / 10 : 0, ripensInTime: harvests > 0,
+    profitPerDay: harvests ? Math.round((profit / span) * 10) / 10 : 0, profitSeason: harvests ? Math.round(profit) : 0, ripensInTime: harvests > 0,
     ripensOn: ripeDay <= per ? { season: clock.season, day: ripeDay } : null, seasons: c.seasons.slice(), harvests };
 }
 
@@ -106,7 +106,7 @@ export function view(ctx, shopId, tab = 'buy') {
     rows = s.stock.map(row => {
       const why = !open.open ? open.why : lockedWhy(ctx, row);
       const bp = buyPrice(ctx, shopId, row.item);
-      return { item: row.item, price: bp.price, ...(bp.was ? { was: bp.was, deal: true } : {}), ok: !why, ...(why ? { why } : {}), stock: row.perDay ?? null, facts: seedFacts(ctx, row.item), trend: 0 };
+      return { item: row.item, price: bp.price, ...(bp.was ? { was: bp.was, deal: true } : {}), ok: !why, ...(why ? { why } : {}), stock: row.perDay ?? null, facts: seedFacts(ctx, row.item), trend: 0, limit: why ? { max: 0, why: 'locked' } : maxFor(ctx, { op: 'buy', shop: shopId, item: row.item }) };
     });
   } else if (tab === 'sell') {
     const seen = new Set();
@@ -114,11 +114,13 @@ export function view(ctx, shopId, tab = 'buy') {
       if (!slot) continue;
       const key = slot.item + ':' + slot.q; if (seen.has(key)) continue; seen.add(key);
       const ok = buysIt(data, shopId, slot.item);
-      rows.push({ item: slot.item, q: slot.q, have: count(player.bag, slot.item, slot.q), price: ok ? unitPrice(ctx, slot.item, slot.q, { buyer: buyerOf(shopId) }) : 0, ok: ok && open.open,
+      const have = count(player.bag, slot.item, slot.q);
+      rows.push({ item: slot.item, q: slot.q, have, n: have, price: ok ? unitPrice(ctx, slot.item, slot.q, { buyer: buyerOf(shopId) }) : 0, ok: ok && open.open,
+        bin: sellable(data, slot.item) ? unitPrice(ctx, slot.item, slot.q, { buyer: 'bin' }) : null, best: bestBuyer(ctx, slot.item, slot.q), allCoins: ok ? saleValue(ctx, slot.item, slot.q, have, { buyer: buyerOf(shopId) }).coins : null, limit: { max: have, why: 'have' },
         ...(!ok ? { why: sellable(data, slot.item) ? `${s.name.split(' ').slice(-1)[0] === 'Store' ? 'The store' : 'They'} don't buy that` : "Can't be sold" } : !open.open ? { why: open.why } : {}), facts: {}, trend: trend(ctx, slot.item) });
     }
   } else if (tab === 'buyback') {
-    rows = (player.visit?.shop === shopId ? player.visit.sold : []).map(l => ({ id: l.id, item: l.item, q: l.q, n: l.n, price: l.coins, ok: open.open && save.purse >= l.coins, ...(save.purse < l.coins ? { why: 'Not enough coins' } : {}) }));
+    rows = (player.visit?.shop === shopId ? player.visit.sold : []).map(l => ({ id: l.id, item: l.item, q: l.q, n: l.n, price: Math.round(l.coins / Math.max(1, l.n)), allCoins: l.coins, ok: open.open && save.purse >= l.coins, ...(save.purse < l.coins ? { why: 'Not enough coins' } : {}), facts: {}, trend: 0 }));
   }
   const price14 = {};
   for (const r of rows) if (save.prices?.history?.[r.item]) price14[r.item] = save.prices.history[r.item].map(x => Math.round((itemOf(data, r.item)?.base || 0) * x));
@@ -164,7 +166,7 @@ function work(ctx, op, { bag, purse }) {
       take(bag, l.item, l.n, l.q);
       coins += v.coins; items.push({ item: l.item, q: l.q, n: -l.n, each: v.unit, coins: v.coins }); glut.push({ item: l.item, n: l.n });
     } else if (op.op === 'buyback') {
-      const sold = player.visit?.shop === shopId ? player.visit.sold.find(x => x.id === l.id) : null;
+      const sold = player.visit?.shop === shopId ? player.visit.sold.find(x => (l.id ? x.id === l.id : x.item === l.item && x.q === (l.q ?? 0))) : null;
       if (!sold) return fail('Nothing to buy back');
       if (room(bag, data, sold.item, sold.q) < sold.n) return fail('Bag is full', { why: 'bag' });
       if (purse + coins - sold.coins < 0) return fail('Not enough coins', { why: 'coins' });
@@ -202,8 +204,25 @@ export function apply(ctx, op) {
   v.undo.push(before);
   save.ledger?.push({ day: ctx.absDay, player: ctx.playerId, coins: w.coins, op: op.op, shop: op.shop, items: q.items });
   if (save.ledger && save.ledger.length > 200) save.ledger.splice(0, save.ledger.length - 200);
-  return { ...q, done: true, after: { purse: save.purse, bagFree: free(player.bag) } };
+  return { ...q, done: true, undo: true, label: dealLabel(data, op.op, q), after: { purse: save.purse, bagFree: free(player.bag) } };
 }
+/** "Sold 12 Radish for 600" — the 10-second Undo chip's words. */
+export function dealLabel(data, op, q) {
+  const its = q.items.map(i => `${Math.abs(i.n)} ${NAME(data, i.item)}`).join(', ');
+  return op === 'sell' ? `Sold ${its} for ${q.coins}` : op === 'buyback' ? `Bought back ${its} for ${-q.coins}` : `Bought ${its} for ${-q.coins}`;
+}
+
+/** Where an item fetches the most today among the counters that buy it (and the bin). */
+export function bestBuyer(ctx, id, q) {
+  let best = sellable(ctx.data, id) ? { price: unitPrice(ctx, id, q, { buyer: 'bin' }), where: 'bin' } : null;
+  for (const [sid, s] of Object.entries(ctx.data.shops || {})) {
+    if (sid.startsWith('_') || !buysIt(ctx.data, sid, id)) continue;
+    const pr = unitPrice(ctx, id, q, { buyer: buyerOf(sid) });
+    if (!best || pr > best.price) best = { price: pr, where: sid };
+  }
+  return best;
+}
+
 /** Put the purse, the bag, the week's glut and the buy-back list back exactly as before the last deal of this visit. */
 export function undo(ctx) {
   const { save, player } = ctx, v = player.visit, before = v?.undo?.pop();

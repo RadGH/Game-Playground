@@ -160,7 +160,34 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     for (const x of people) x.talked = (p.friends?.[x.id]?.talkedDay ?? -1) === abs();
     const players = Object.entries(S.players).filter(([k, o]) => k !== forPlayer && rt.players[k]?.here && p && Math.hypot(o.pos[0] - p.pos[0], o.pos[2] - p.pos[2]) <= NEAR)
       .map(([k, o]) => ({ id: k, name: o.name, pos: o.pos.slice(), yaw: o.yaw, look: o.look, act: R(k).held ? 'work' : null }));
-    return { clock: clockView(), weather: weatherNow(), me, players, people, animals: [], pets: [], vehicles: [], crates: [], ...(full ? {} : { gone: [] }) };
+    const extras = p ? journalView(forPlayer) : {};
+    return { clock: clockView(), weather: weatherNow(), me, players, people, animals: [], pets: [], vehicles: [], crates: [], ...extras, ...(full ? {} : { gone: [] }) };
+  }
+
+  /** What the journal and the backpack read (helper C's screens): letters, requests, today so far, prices, known likes. */
+  function journalView(id) {
+    const p = P(id), t = today(id), seasonDay = d => ({ season: SEASONS[Math.floor((d % 112) / 28)], day: (d % 28) + 1 });
+    const mail = (S.mail || []).filter(m => !m.player || m.player === id).map(m => {
+      const row = data.mail?.[m.key] || {};
+      const vars = m.vars?.recap ? `This week the farm earned ${m.vars.recap.coins} coins.` : null;
+      return { id: m.id, from: m.from, subject: row.subject || null, text: row.text === '{recap.lines}' ? vars : row.text || null, date: seasonDay(m.day), attach: m.attach, read: m.read, taken: m.taken };
+    }).reverse();
+    const base = it => itemOf(data, it)?.base || 0;
+    const bin = {}, history = {};
+    for (const s of p.bag) if (s && !bin[s.item] && (itemOf(data, s.item)?.base || 0) > 0) bin[s.item] = [0, 1, 2, 3].map(q => unitPrice({ data, prices: S.prices }, s.item, q, { buyer: 'bin' }));
+    const seen = new Set([...Object.keys(bin), ...(S.ledger || []).flatMap(l => (l.items || []).map(x => x.item)), ...Object.keys(S.prices.glut || {})]);
+    for (const it of seen) if (S.prices.history?.[it]) history[it] = S.prices.history[it].map(x => Math.round(base(it) * x));
+    const known = {};
+    for (const [pid, f] of Object.entries(p.friends || {})) { const k = { loved: [], liked: [], disliked: [] }; for (const [item, tier] of Object.entries(f.known || {})) k[tier]?.push(item); known[pid] = k; }
+    const intro = (S.intros.today || [])[0];
+    const iRow = intro && data.intros?.[intro];
+    return {
+      mail, requests: [],
+      today: { shipped: S.bin.filter(b => b.by === id).map(b => ({ item: b.item, q: b.q, n: b.n, coins: saleValue({ data, prices: S.prices }, b.item, b.q, b.n, { buyer: 'bin' }).coins })),
+        earned: t.market || 0, gifts: t.gifts || [], friends: Object.entries(t.people).map(([pid, delta]) => ({ id: pid, delta: Math.round(delta) })),
+        skills: Object.entries(t.xp).map(([skill, xp]) => ({ skill, xp })), intro: iRow ? { id: intro, title: iRow.title || null, text: iRow.text || null, page: iRow.page } : null },
+      prices: { bin, history }, known, tracked: p.tracked || null,
+    };
   }
 
   function welcome(id) {
@@ -313,11 +340,23 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       if (!g.ok) return { ok: false, why: g.why, events: [] };
       take(p.bag, item, 1, slot.q);
       t.people[personId] = (t.people[personId] || 0) + g.points;
+      (t.gifts ||= []).push({ id: personId, item, tier: g.tier });
       const line = pickLine(data.lines?.[personId], g.slot, { ...have, item }, mem, { day, seed: S.seed, person: personId, vars });
       remember(mem, line, day);
       ev('gift', `gift:${personId}`, { data: { person: personId, item, tier: g.tier, player: id } });
       addLog(S, { day, minute: S.clock.minute, kind: 'people', key: 'gift', data: { person: personId, item, tier: g.tier }, player: id });
-      return { ok: true, events: [{ type: 'ui', op: 'talk', id: personId, view: { person: personId, slot: g.slot, text: line?.text || null, g: line?.g || null, e: line?.e || null, tier: g.tier, hearts: rec.level, known: g.known } }] };
+      return { ok: true, events: [{ type: 'ui', op: 'talk', id: personId, view: { person: personId, slot: g.slot, text: line?.text || null, g: line?.g || null, e: line?.e || null, tier: g.tier, hearts: rec.level, known: g.known, canGift: false } }] };
+    }
+    const r = R(id);
+    const view = extra => ({ type: 'ui', op: 'talk', id: personId, view: { person: personId, hearts: rec.level, canGift: giftAllowed(person, rec, day), shop: person.shop || null, ...extra } });
+    // an answer to today's chat topic: +6 good / +2 neutral / −2 poor (PLAN §2.17, scored by their sheet)
+    if (r.chat?.person === personId && (choice != null || item == null) && (r.chat.answers.some(x => x.score === choice) || Number.isInteger(choice))) {
+      const ans = Number.isInteger(choice) ? r.chat.answers[choice] : r.chat.answers.find(x => x.score === choice);
+      r.chat = null;
+      if (!ans) return { ok: false, why: 'Pick an answer', events: [] };
+      const pts = ans.score === 'good' ? 6 : ans.score === 'neutral' ? 2 : -2;
+      addPoints(rec, pts, data, { floorAtLevel: true }); t.people[personId] = (t.people[personId] || 0) + pts; rec.chatDay = day;
+      return { ok: true, events: [view({ slot: 'chat_reply', text: ans.reply || null, lines: ans.reply ? [{ text: ans.reply, g: ans.g || null, e: ans.e || null }] : [], score: ans.score })] };
     }
     const n = rec.talkedDay === day ? rec.talks : 0;
     const slot = talkSlot(n);
@@ -328,7 +367,25 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     rec.talkedDay = day; rec.talks = n + 1; rec.lastSeen = day;
     const line = pickLine(data.lines?.[personId], slot, have, mem, { day, seed: S.seed, person: personId, vars }) || pickLine(data.lines?.[personId], 'greet', have, mem, { day, seed: S.seed, person: personId, vars });
     remember(mem, line, day);
-    return { ok: true, events: [{ type: 'ui', op: 'talk', id: personId, view: { person: personId, slot, text: line?.text || null, g: line?.g || null, e: line?.e || null, hearts: rec.level, shop: person.shop || null } }] };
+    const lines = line ? [{ text: line.text, g: line.g || null, e: line.e || null }] : [];
+    let choices = [];
+    // the first talk of the day also asks one chat topic (one a day), with 2–3 answers
+    if (n === 0 && rec.chatDay !== day) {
+      const q = pickLine(data.lines?.[personId], 'chat:*', have, mem, { day, seed: S.seed, person: personId, vars });
+      if (q?.answers?.length) {
+        remember(mem, q, day);
+        lines.push({ text: q.text, g: q.g || null, e: q.e || null });
+        r.chat = { person: personId, answers: q.answers };
+        choices = q.answers.map((x, i) => ({ id: i, text: x.text, score: x.score }));
+      }
+    }
+    return { ok: true, events: [view({ slot, text: line?.text || null, g: line?.g || null, e: line?.e || null, lines, choices })] };
+  }
+
+  function giftAllowed(person, rec, day) {
+    if (rec.giftDay === day) return false;
+    if (person.birthday && person.birthday.season === S.clock.season && person.birthday.day === S.clock.day) return true;
+    return !(rec.week.week === Math.floor(day / 7) && rec.week.n >= tune(data, 'friend.giftsPerWeek', 2));
   }
 
   // ------------------------------------------------------------------ apply (validated use / ui / drive messages)
@@ -348,15 +405,18 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     switch (msg.op) {
       case 'open': {
         if (msg.shop) { r.ui = 'shop'; const v = shop.view(sctx, msg.shop, msg.tab || 'buy'); return { ok: true, events: [{ type: 'ui', op: 'shop', id: msg.shop, view: v }] }; }
-        if (msg.id === 'tv' || msg.id === 'radio') { r.ui = 'window'; return { ok: true, events: [{ type: 'ui', op: msg.id, id: msg.id, view: forecastView(msg.id) }] }; }
-        if (msg.id === 'bin') { r.ui = 'window'; return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView() }] }; }
+        if (msg.id === 'tv' || msg.id === 'radio') { r.ui = 'window'; return { ok: true, events: [{ type: 'ui', op: msg.id, id: msg.id, view: msg.id === 'tv' ? tvView(msg.tab || msg.value || 'weather') : forecastView('radio') }] }; }
+        if (msg.id === 'bin') { r.ui = 'window'; return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView(id) }] }; }
         r.ui = msg.id === 'map' ? 'map' : 'menu';
         return { ok: true, events: [] };
       }
       case 'close': r.ui = null; if (p.visit) p.visit.undo = []; return { ok: true, events: [] };
-      case 'quote': { const q = shop.quote(sctx, shopOp(msg)); return { ok: q.ok, why: q.why, events: [{ type: 'ui', op: 'quote', id: q.id, quote: q }] }; }
+      case 'quote': { const op = shopOp(msg), q = shop.quote(sctx, op); r.quotes = [...(r.quotes || []).slice(-9), { id: q.id, op }]; return { ok: q.ok, why: q.why, events: [{ type: 'ui', op: 'quote', id: q.id, quote: q }] }; }
       case 'buy': case 'sell': case 'buyback': {
-        const res = shop.apply(sctx, shopOp(msg));
+        // `buy { quote }` buys exactly what that quote said (the basket)
+        const quoted = msg.quote && !msg.item && !msg.lines ? r.quotes?.find(x => x.id === msg.quote)?.op : null;
+        if (msg.quote && !msg.item && !msg.lines && !quoted) return { ok: false, why: 'That price has changed: look again', events: [] };
+        const res = shop.apply(sctx, quoted ? { ...quoted, op: msg.op } : shopOp(msg));
         if (res.ok) {
           const t = today(id);
           if (msg.op === 'sell') { for (const it of res.items) t.shipped.push({ item: it.item, q: it.q, n: -it.n, coins: 0, at: msg.shop }); t.market = (t.market || 0) + res.coins; earn(S, res.coins, data); milestone(S, 'first_sale', data); ev('sold', `sold:${msg.shop}`, { data: { coins: res.coins, player: id } }); }
@@ -366,14 +426,26 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
         return { ok: res.ok, why: res.why, events: [{ type: 'ui', op: 'result', id: res.id, result: res }, { type: 'ui', op: 'shop', id: msg.shop, view: shop.view(sctx, msg.shop, msg.tab || (msg.op === 'buy' ? 'buy' : msg.op)) }] };
       }
       case 'undo': { const u = shop.undo(sctx); return { ok: u.ok, why: u.why, events: msg.shop ? [{ type: 'ui', op: 'shop', id: msg.shop, view: shop.view(sctx, msg.shop, msg.tab || 'buy') }] : [] }; }
+      case 'order': return { ok: false, why: 'Orders open with the post office board', events: [] };
+      case 'tidy': case 'move': case 'eat': case 'drop': return bagOp(id, msg.op, msg);
+      case 'track': p.tracked = msg.value ?? msg.id ?? null; return { ok: true, events: [] };
       case 'ship': return ship(id, msg.item, msg.q ?? 0, msg.n ?? 1);
       case 'unship': return unship(id, msg.item, msg.q ?? 0, msg.n ?? 1);
       case 'gift': return talk(id, msg.person, { item: msg.item, choice: 0 });
-      case 'talk_pick': return talk(id, msg.person, { item: msg.item || null, choice: msg.choice ?? 1 });
+      case 'talk_pick': {
+        if (msg.item && (msg.choice ?? 0) === 0) return talk(id, msg.person, { item: msg.item, choice: 0 });
+        if (R(id).chat?.person === msg.person) return talk(id, msg.person, { choice: msg.value ?? msg.choice });
+        return talk(id, msg.person, {});                                     // 'Just chat'
+      }
       case 'sleep': case 'nap': return sleep(id, msg.op);
-      case 'mail_take': { const m = takeMail(S, id, msg.id, { data, playerRec: p }); return { ok: m.ok, why: m.why, events: [{ type: 'ui', op: 'mail', id: msg.id, result: m }] }; }
+      case 'mail_take': {
+        if (msg.value === 'read') { const m = S.mail.find(x => x.id === msg.id && (!x.player || x.player === id)); if (m) m.read = true; return { ok: !!m, why: m ? undefined : 'No such letter', events: [] }; }
+        const m = takeMail(S, id, msg.id, { data, playerRec: p }); return { ok: m.ok, why: m.why, events: [{ type: 'ui', op: 'mail', id: msg.id, result: m }] }; }
       case 'settings': {
-        const v = msg.value || {};
+        if (msg.id === 'track') { p.tracked = msg.value ?? null; return { ok: true, events: [] }; }
+        if (msg.id === 'tv') return { ok: true, events: [{ type: 'ui', op: 'tv', id: 'tv', view: tvView(msg.value || 'weather') }] };
+        if (msg.id === 'radio') return { ok: true, events: [{ type: 'ui', op: 'radio', id: 'radio', view: { ...forecastView('radio'), on: msg.value !== false && msg.value !== 'off' } }] };
+        const v = msg.value && typeof msg.value === 'object' ? msg.value : {};
         if ('dayMinutes' in v) S.options.dayMinutes = [12, 16, 20].includes(v.dayMinutes) ? v.dayMinutes : null;
         if (typeof v.hotbar === 'number') p.hotbar = Math.max(0, Math.min(p.bag.length - 1, v.hotbar | 0));
         if (typeof v.hidden === 'boolean') r.ui = v.hidden ? 'hidden' : null;
@@ -386,7 +458,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
 
   function useThing(id, thing, verb) {
     const p = P(id);
-    if (thing === 'bin') { R(id).ui = 'window'; return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView() }] }; }
+    if (thing === 'bin') { R(id).ui = 'window'; return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView(id) }] }; }
     if (thing === 'bed') return sleep(id, 'sleep');
     if (thing === 'tv' || thing === 'radio') return apply(id, { type: 'ui', op: 'open', id: thing });
     if (thing === 'well' || thing === 'pond') { const res = VERBS.refill(farm, -1, -1, { data, player: p, atWater: true }); return { ok: res.ok, why: res.why, events: [] }; }
@@ -394,9 +466,18 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     return { ok: false, why: 'Nothing here', events: [] };
   }
 
-  function binView() {
+  /** The bin window: what is in the bin (paid overnight) and, for the bag side, what each stack would fetch there. */
+  function binView(id) {
     const ctx = { data, prices: S.prices };
-    return { items: S.bin.map(s => ({ ...s, coins: saleValue(ctx, s.item, s.q, s.n, { buyer: 'bin' }).coins })), total: S.bin.reduce((a, s) => a + saleValue(ctx, s.item, s.q, s.n, { buyer: 'bin' }).coins, 0) };
+    const binned = S.bin.map(s => ({ ...s, coins: saleValue(ctx, s.item, s.q, s.n, { buyer: 'bin' }).coins }));
+    const rows = [], seen = new Set();
+    for (const s of (id ? P(id).bag : [])) {
+      if (!s || !((itemOf(data, s.item)?.base || 0) > 0) || itemOf(data, s.item)?.kind === 'seed') continue;
+      const k = s.item + ':' + s.q; if (seen.has(k)) continue; seen.add(k);
+      const n = count(P(id).bag, s.item, s.q);
+      rows.push({ item: s.item, q: s.q, n, price: unitPrice(ctx, s.item, s.q, { buyer: 'bin' }), allCoins: saleValue(ctx, s.item, s.q, n, { buyer: 'bin' }).coins });
+    }
+    return { items: binned, binned, total: binned.reduce((a, x) => a + x.coins, 0), rows };
   }
   function ship(id, item, q, n) {
     const p = P(id), it = itemOf(data, item);
@@ -405,7 +486,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     take(p.bag, item, n, q);
     const s = S.bin.find(x => x.item === item && x.q === q && x.by === id);
     if (s) s.n += n; else S.bin.push({ item, q, n, by: id });
-    return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView() }] };
+    return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView(id) }] };
   }
   function unship(id, item, q, n) {
     const p = P(id), s = S.bin.find(x => x.item === item && x.q === q && x.by === id);
@@ -413,7 +494,93 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     if (room(p.bag, data, item, q) < n) return { ok: false, why: 'Bag is full', events: [] };
     s.n -= n; add(p.bag, data, item, q, n);
     if (!s.n) S.bin.splice(S.bin.indexOf(s), 1);
-    return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView() }] };
+    return { ok: true, events: [{ type: 'ui', op: 'bin', id: 'bin', view: binView(id) }] };
+  }
+
+  /** Evening TV: channels weather · market · cooking (Wednesday's show) · news. */
+  const TV_CHANNELS = ['weather', 'market', 'cooking', 'news'];
+  function tvView(channel = 'weather') {
+    const ch = TV_CHANNELS.includes(channel) ? channel : 'weather';
+    const base = { channel: ch, channels: TV_CHANNELS.slice(), presenter: { weather: 'otto', market: 'anjali', cooking: 'june', news: 'anjali' }[ch] };
+    if (ch === 'weather') {
+      const f = forecastView('tv');
+      return { ...base, ...f, lines: f.lines.map(l => ({ text: l.text })), outlook: farmOutlook(yearOf, S.clock.year, dIdx(), 3).map(({ season, day, kind, sure }) => ({ season, day, kind, sure })) };
+    }
+    const word = it => itemOf(data, it)?.name || it;
+    if (ch === 'market') {
+      const ids = Object.keys(S.prices.history || {}).filter(it => itemOf(data, it)?.kind === 'crop' && S.prices.history[it].length >= 2);
+      const move = it => { const h = S.prices.history[it]; return h[h.length - 1] - h[h.length - 2]; };
+      ids.sort((a, b) => move(b) - move(a) || (a < b ? -1 : 1));
+      const up = ids.slice(0, 3).filter(it => move(it) > 0), down = ids.slice(-2).filter(it => move(it) < 0);
+      const deals = shop.dealsToday(shopCtx(Object.keys(S.players)[0]), 'feed_seed');
+      const lines = [
+        ...up.map(it => ({ text: `${word(it)} is up at the bin: ${unitPrice({ data, prices: S.prices }, it, 0, { buyer: 'bin' })} a piece.` })),
+        ...down.map(it => ({ text: `${word(it)} is down today.` })),
+        ...deals.map(d => ({ text: `At the Feed & Seed: ${word(d.item)} ${Math.round(d.off * 100)} % off.` })),
+      ];
+      return { ...base, lines: lines.length ? lines : [{ text: 'Prices are steady across the valley today.' }], deals };
+    }
+    if (ch === 'cooking') {
+      const wed = weekdayOf(S.clock.day) === 'wed';
+      const shows = Object.entries(data.recipes || {}).filter(([k, r]) => !k.startsWith('_') && r.source?.tv);
+      const pick = shows[Math.floor(abs() / 7) % Math.max(1, shows.length)];
+      return { ...base, lines: wed && pick ? [{ text: `Tonight on the cooking show: ${pick[1].name}.` }] : [{ text: 'The cooking show is on Wednesday evenings.' }], recipe: wed && pick ? pick[0] : null };
+    }
+    const intro = (S.intros.today || [])[0];
+    return { ...base, lines: [{ text: intro && data.intros?.[intro]?.text ? data.intros[intro].text : 'A quiet day in Larkfield.' }] };
+  }
+
+  /** The backpack's ops: tidy (merge + sort), move (to a hotbar slot / a chest / back), eat, drop. */
+  function bagOp(id, op, msg) {
+    const p = P(id), bag = p.bag;
+    const done = () => ({ ok: true, events: [] }), no = why => ({ ok: false, why, events: [] });
+    if (op === 'tidy') {
+      const all = bag.filter(Boolean).map(s => ({ ...s }));
+      const order = ['seed', 'crop', 'forage', 'fish', 'dish', 'staple', 'fertiliser', 'product', 'wood', 'placeable', 'bait', 'gift', 'junk'];
+      const kindIx = s => { const k = order.indexOf(itemOf(data, s.item)?.kind); return k < 0 ? 99 : k; };
+      all.sort((a, b) => kindIx(a) - kindIx(b) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0) || a.q - b.q);
+      bag.fill(null);
+      for (const s of all) add(bag, data, s.item, s.q, s.n);
+      return done();
+    }
+    if (op === 'eat') {
+      const it = itemOf(data, msg.item);
+      if (!it?.eat) return no("That isn't food");
+      if (!take(bag, msg.item, 1, msg.q ?? null).length) return no('Not in your bag');
+      gain(p, it.eat.energy, data);
+      return done();
+    }
+    if (op === 'drop') {
+      const got = take(bag, msg.item, Math.max(1, msg.n ?? 1), msg.q ?? null);
+      return got.length ? done() : no('Not in your bag');
+    }
+    // move: id = a bag slot (or 'chest:n'), value = a hotbar slot number | 'chest' | 'chest_all' | 'bag'
+    const chest = () => { const c = farm.placed.chests[0]; if (!c) return null; S.chests ||= {}; return (S.chests[`${c.i},${c.j}`] ||= newBag(data, itemOf(data, 'chest')?.slots || 36)); };
+    if (typeof msg.value === 'number') {
+      const a = +msg.id, b = msg.value | 0;
+      if (!(a >= 0 && a < bag.length && b >= 0 && b < bag.length)) return no('No such slot');
+      [bag[a], bag[b]] = [bag[b], bag[a]];
+      return done();
+    }
+    if (msg.value === 'chest' || msg.value === 'chest_all') {
+      const c = chest(); if (!c) return no('Place a chest first');
+      const slots = msg.value === 'chest' ? [+msg.id] : bag.map((s, i) => (s && s.item === msg.item ? i : -1)).filter(i => i >= 0);
+      for (const i of slots) {
+        const s = bag[i]; if (!s) continue;
+        const left = add(c, data, s.item, s.q, s.n);
+        if (left) { s.n = left; return no('The chest is full'); }
+        bag[i] = null;
+      }
+      return done();
+    }
+    if (msg.value === 'bag' && String(msg.id).startsWith('chest:')) {
+      const c = chest(), k = +String(msg.id).slice(6), s = c?.[k];
+      if (!s) return no('Nothing there');
+      if (room(bag, data, s.item, s.q) < s.n) return no('Bag is full');
+      add(bag, data, s.item, s.q, s.n); c[k] = null;
+      return done();
+    }
+    return no('Nothing to move');
   }
 
   function forecastView(from) {

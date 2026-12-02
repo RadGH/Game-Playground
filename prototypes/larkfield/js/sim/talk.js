@@ -49,7 +49,8 @@ export function pickLine(lines, slot, have, memory = {}, { day = 0, seed = 0, pe
   const top = cands.slice(0, 3);
   const r = createRng(hashSeed('talk', seed, person, day, slot));
   const c = top[Math.floor(r.next() * top.length)];
-  return { text: expand(c.line.text, vars, r), g: c.line.g, e: c.line.e, key: c.key, bkey: c.bkey, block: c.block, slot };
+  const answers = Array.isArray(c.line.answers) ? c.line.answers.map(a => ({ ...a, text: expand(a.text, vars, r), reply: a.reply ? expand(a.reply, vars, r) : null })) : null;
+  return { text: expand(c.line.text, vars, r), g: c.line.g, e: c.line.e, key: c.key, bkey: c.bkey, block: c.block, slot: c.bkey.split('#')[0], ...(answers ? { answers } : {}) };
 }
 
 export function remember(memory, pick, day) {

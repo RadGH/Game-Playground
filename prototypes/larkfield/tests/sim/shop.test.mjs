@@ -17,7 +17,7 @@ const mkCtx = (over = {}) => {
   return ctx;
 };
 const snap = ctx => JSON.stringify({ purse: ctx.save.purse, bag: ctx.player.bag, glut: ctx.prices.glut, sold: ctx.player.visit?.sold || [] });
-const strip = q => { const { id, limit, done, ...rest } = q; return rest; };
+const strip = q => { const { id, limit, done, undo, label, ...rest } = q; return rest; };
 
 test('every shop in the PLAN table has a row with hours, a keeper and a lot; stock items exist', () => {
   const ids = ['general', 'feed_seed', 'pens', 'pikes', 'yard', 'nursery', 'tackle', 'tailor', 'kettle', 'bakery', 'inn', 'sawmill', 'market', 'creamery', 'halt'];
@@ -87,7 +87,7 @@ test('undo restores coins, bag, the week\'s glut and the buy-back list exactly; 
   const b = mkCtx(), purse0 = b.save.purse, bag0 = JSON.stringify(b.player.bag);
   const sold = apply(b, { op: 'sell', shop: 'feed_seed', item: 'radish', q: 2, n: 5 });
   const line = view(b, 'feed_seed', 'buyback').rows[0];
-  assert.equal(line.price, sold.coins);
+  assert.equal(line.allCoins, sold.coins); assert.match(sold.label, /^Sold 5 Radish for \d+$/); assert.equal(sold.undo, true);
   const back = apply(b, { op: 'buyback', shop: 'feed_seed', id: line.id });
   assert.equal(back.ok, true); assert.equal(b.save.purse, purse0); assert.equal(JSON.stringify(b.player.bag), bag0);
   assert.deepEqual(view(b, 'feed_seed', 'buyback').rows, []);

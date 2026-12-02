@@ -13,6 +13,8 @@
 // G grey · g dark grey · R red · U blue · u dark blue · P paper · p paper shade · k ink. S / Z = sparkle (no outline).
 // '.' is empty; any empty cell touching a shape becomes the outline.
 
+import { T2, ART2, addUp, UP_GREEN } from './item-art-r2.js';
+
 export const SIZE = 12;
 const FIXED = { k: '#2b2a22', W: '#f4f1e8', Y: '#f2c641', N: '#8a5a32', n: '#6b4226', D: '#a8683c', d: '#7a4e2c', G: '#a7b0bc', g: '#646c78', R: '#c4506a', U: '#4f93c8', u: '#2d5f8a', P: '#f3ead2', p: '#d6c49a', S: '#f2c641', Z: '#fffbe8', w: '#7ab8e0', q: '#d8d4c8' };
 const NO_OUTLINE = new Set(['S', 'Z', 'w', 'q']);
@@ -1273,11 +1275,15 @@ function toolArt(toolId, tier, data) {
   return { rows: outline(T[t]), pal: palette({ M: metal, L: '#c4506a' }) };
 }
 
+// helper B's round-2 items (item-art-r2.js) join the tables
+Object.assign(T, T2);
+Object.assign(ITEM_ART, ART2);
+
 /** The picture for an item id (or a tool id, with its tier), or null when nothing is drawn for it. */
 export function artFor(id, data = null, tier = null) {
   const it = data?.items?.[id];
   if (TOOL_ART[id] && !it) return toolArt(id, tier, data);
-  if (ITEM_ART[id]) { const s = ITEM_ART[id]; return { rows: outline(T[s.t]), pal: palette(s) }; }
+  if (ITEM_ART[id]) { const s = ITEM_ART[id]; return s.up ? { rows: addUp(outline(T[s.t])), pal: { ...palette(s), V: UP_GREEN } } : { rows: outline(T[s.t]), pal: palette(s) }; }
   if (it?.kind === 'seed' || /_seed$/.test(id)) return seedArt(it?.plants || id.replace(/_seed$/, ''));
   if (/_heirloom$/.test(id)) return cropArt(id.replace(/_heirloom$/, ''), true);
   return cropArt(it?.icon || id);

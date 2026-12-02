@@ -12,7 +12,7 @@ import { itemCardHtml, binPrice, lovedByKnown } from './card.js';
 import { registerWindow } from './index.js';
 
 export const BAG_TABS = [['all', 'All'], ['tools', 'Tools'], ['seeds', 'Seeds'], ['crops', 'Crops'], ['fish', 'Fish'], ['food', 'Food'], ['goods', 'Goods']];
-const TAB_KINDS = { seeds: ['seed'], crops: ['crop', 'forage'], fish: ['fish', 'bait'], food: ['dish', 'staple'], goods: ['product', 'wood', 'placeable', 'gift', 'junk', 'key'] };
+const TAB_KINDS = { seeds: ['seed', 'tree_seed'], crops: ['crop', 'forage'], fish: ['fish', 'bait'], food: ['dish', 'staple'], goods: ['product', 'wood', 'placeable', 'gift', 'junk', 'key', 'find', 'lost', 'upgrade', 'fertiliser'] };
 export const SORTS = [['kind', 'Kind'], ['value', 'Value'], ['newest', 'Newest'], ['name', 'Name']];
 const KIND_ORDER = ['seed', 'crop', 'forage', 'fish', 'bait', 'dish', 'staple', 'product', 'wood', 'placeable', 'gift', 'junk', 'key'];
 

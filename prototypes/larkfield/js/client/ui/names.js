@@ -27,7 +27,8 @@ const VERBS = { auto: 'Use', till: 'Till', water: 'Water', plant: 'Plant', harve
 const TOOLS = { hoe: 'Hoe', watering_can: 'Watering can', axe: 'Axe', scythe: 'Scythe', fishing_rod: 'Fishing rod', maul: 'Splitting maul' };
 const TIERS = { basic: 'Basic', copper: 'Copper', steel: 'Steel', gold: 'Gold' };
 const KINDS = { crop: 'Crop', seed: 'Seeds', fish: 'Fish', forage: 'Forage', dish: 'Dish', staple: 'Pantry', product: 'Farm goods', wood: 'Wood',
-  tool: 'Tool', placeable: 'Farm supplies', gift: 'Gift', junk: 'Junk', key: 'Key', bait: 'Bait' };
+  tool: 'Tool', placeable: 'Farm supplies', gift: 'Gift', junk: 'Junk', key: 'Key', bait: 'Bait',
+  tree_seed: 'Tree seed', find: 'Dug find', lost: 'Lost thing', upgrade: 'Tool upgrade', fertiliser: 'Fertiliser' };
 const SKILLS = { farming: 'Farming', forestry: 'Forestry', ranching: 'Ranching', fishing: 'Fishing', foraging: 'Foraging', cooking: 'Cooking', trade: 'Trade' };
 const BUFFS = { steady: 'Steady', well_fed: 'Well fed', warm: 'Warm start' };
 const VEHICLES = { bicycle: 'Bicycle', hatchback: 'Hatchback', pickup: 'Pickup', jeep: 'Jeep', box_truck: 'Box truck', tractor: 'Tractor' };

@@ -7,8 +7,8 @@ import { itemName, toolName } from './names.js';
 import { allArtIds } from './item-art.js';
 import { registerWindow } from './index.js';
 
-const KIND_ORDER = ['seed', 'crop', 'fertiliser', 'product', 'forage', 'fish', 'bait', 'staple', 'dish', 'placeable', 'upgrade', 'wood', 'gift', 'junk'];
-const KIND_NAME = { seed: 'Seeds', crop: 'Crops', fertiliser: 'Fertiliser', product: 'Farm goods', forage: 'Forage', fish: 'Fish', bait: 'Bait', staple: 'Kitchen staples', dish: 'Dishes', placeable: 'Farm pieces', upgrade: 'Upgrades', wood: 'Wood', gift: 'Gifts', junk: 'Junk', tool: 'Tools' };
+const KIND_ORDER = ['seed', 'crop', 'fertiliser', 'product', 'forage', 'fish', 'bait', 'staple', 'dish', 'placeable', 'upgrade', 'wood', 'tree_seed', 'find', 'lost', 'gift', 'junk'];
+const KIND_NAME = { seed: 'Seeds', crop: 'Crops', fertiliser: 'Fertiliser', product: 'Farm goods', forage: 'Forage', fish: 'Fish', bait: 'Bait', staple: 'Kitchen staples', dish: 'Dishes', placeable: 'Farm pieces', upgrade: 'Upgrades', wood: 'Wood', gift: 'Gifts', junk: 'Junk', tool: 'Tools', tree_seed: 'Tree seeds', find: 'Dug finds', lost: 'Lost things' };
 
 /** Pure: the sheet's groups → [{ kind, name, cells: [{ html, label }] }]. */
 export function sheetGroups(data) {

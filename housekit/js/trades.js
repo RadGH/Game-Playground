@@ -521,6 +521,137 @@ export const TRADE_PROPS = {
     k.solid(0, 0.05, 1.85, 0.75, 1.3);
     return k;
   },
+
+  // ------------------------------------------------------------------ farm and village pieces (2026-12-01, settlement presets)
+  /** A grain silo: a tall plastered drum on a stone footing with iron hoops, a domed iron cap and vent, a ladder up the
+   *  front with a cage. 5 m across, 9.4 m to the top of the cap. */
+  silo() {
+    const k = pen(), R = 2.5, H = 8.0;
+    k.cyl('stone', STONE, R + 0.15, R + 0.2, 0.5, 0, 0.25, 0, 'silo footing', { n: 16 });
+    k.cyl('plaster', '#e4ded2', R, R, H - 0.5, 0, 0.5 + (H - 0.5) / 2, 0, 'silo', { n: 16 });
+    for (let i = 1; i <= 5; i++) k.cyl('iron', '#a8aeb4', R + 0.04, R + 0.04, 0.12, 0, 0.5 + i * (H - 0.5) / 6, 0, 'silo hoop', { n: 16 });
+    k.cone('iron', '#b8bec4', R + 0.15, 1.3, 0, H + 0.65, 0, 'silo cap', { n: 16 });
+    k.cyl('iron', '#9aa0a8', 0.3, 0.36, 0.5, 0, H + 1.4, 0, 'silo vent', { n: 8 });
+    // the ladder up the front (−z) and the chute at its foot
+    for (const sx of [-1, 1]) k.box('iron', '#9aa0a8', 0.06, H - 1.2, 0.06, sx * 0.25, 1.0 + (H - 1.2) / 2, -R - 0.18, 'silo ladder');
+    for (let i = 0; i < 18; i++) k.box('iron', '#9aa0a8', 0.5, 0.04, 0.04, 0, 1.2 + i * (H - 1.6) / 17, -R - 0.18, 'silo ladder');
+    k.beam([0.9, 2.2, -R + 0.1], [1.3, 0.9, -R - 0.7], 0.4, 0.3, 'iron', '#b0b6bc', 'silo chute');
+    k.solid(0, 0, 2 * R + 0.4, 2 * R + 0.4, H + 1.65);
+    k.solid(1.1, -R - 0.45, 1.2, 1.5, 2.3);
+    return k;
+  },
+  /** A walk-in chicken coop: a plank house on short legs (2.4 × 2.0 m) with a nesting box out the side, a door, a ramp
+   *  down to the yard; hens are a game's own. Bigger than the yard `coop` (a hutch) and the `hen-run`'s house. */
+  'chicken-coop'() {
+    const k = pen(), W = 2.4, D = 2.0;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', W_DARK, 0.14, 0.4, 0.14, sx * (W / 2 - 0.1), 0.2, sz * (D / 2 - 0.1), 'coop leg');
+    k.box('planks', '#f0dcc4', W, 1.6, D, 0, 1.2, 0, 'coop');
+    k.box('door', '#8a6040', 0.7, 1.2, 0.05, 0.5, 1.1, -D / 2 - 0.03, 'coop door');
+    k.box('planks', '#e0c8a8', 0.5, 0.5, 0.25, -0.6, 1.3, -D / 2 - 0.03, 'coop hatch');
+    k.box('planks', '#e8d0b0', 0.55, 0.55, D - 0.4, W / 2 + 0.27, 1.05, 0, 'nest box');
+    k.box('shingles', '#ffffff', 0.7, 0.06, D - 0.2, W / 2 + 0.3, 1.38, 0, 'nest box roof', { r: [0, 0, -0.3], under: 'planks' });
+    for (const sz of [-1, 1]) k.box('shingles', '#ffffff', W + 0.3, 0.08, D / 2 + 0.3, 0, 2.25, sz * (D / 4 + 0.05), 'coop roof', { r: [r3(sz * 0.45), 0, 0], under: 'planks' });
+    k.beam([-0.6, 1.05, -D / 2 - 0.05], [-0.6, 0.02, -D / 2 - 1.1], 0.35, 0.04, 'planks', '#e0c8a8', 'coop ramp');
+    k.solid(0.22, 0, 3.5, D + 0.5, 2.5);
+    k.solid(-0.6, -D / 2 - 0.55, 0.4, 1.1, 1.05);
+    return k;
+  },
+  /** A fuel pump island: a raised concrete kerb with two pump cabinets (hose on a hook, a price board on top), a bin
+   *  and bollards at the ends. Vehicles pull up along both long sides (its x). 4.0 × 1.3 m. */
+  'fuel-pump'() {
+    const k = pen(), L = 4.0, D = 1.3;
+    k.box('stone', '#d8d8d4', L, 0.18, D, 0, 0.09, 0, 'pump island');
+    for (const sx of [-1, 1]) {
+      const x = sx * 0.85;
+      k.box('paint', '#c84a3a', 0.8, 1.7, 0.55, x, 0.18 + 0.85, 0, 'fuel pump');
+      k.box('glass', '#e8f0f4', 0.5, 0.35, 0.03, x, 1.35, -0.29, 'pump dial');
+      k.box('glass', '#e8f0f4', 0.5, 0.35, 0.03, x, 1.35, 0.29, 'pump dial');
+      k.box('paint', '#f4e8c8', 0.84, 0.32, 0.6, x, 2.04, 0, 'pump board');
+      k.cyl('iron', '#30343a', 0.04, 0.04, 0.8, x + 0.44, 1.1, 0, 'pump hose', { n: 5 });
+      k.box('iron', '#30343a', 0.08, 0.2, 0.12, x + 0.44, 1.55, 0, 'pump nozzle');
+    }
+    for (const sx of [-1, 1]) k.cyl('paint', '#f0c840', 0.1, 0.1, 0.9, sx * (L / 2 - 0.15), 0.18 + 0.45, 0, 'bollard', { n: 8 });
+    k.cyl('iron', '#5a6a5a', 0.2, 0.18, 0.6, 0, 0.48, 0, 'pump bin', { n: 8 });
+    k.solid(0, 0, L, D, 2.2);
+    return k;
+  },
+  /** A fuel station canopy: four steel posts and a flat roof 4.6 m up (a truck drives under), lamps under it, a sign
+   *  band round the edge. 12 × 8 m; only the posts block. Put pump islands under it along its x. */
+  'fuel-canopy'() {
+    const k = pen(), W = 12, D = 8, H = 4.6;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = sx * (W / 2 - 1.5), z = sz * (D / 2 - 1.2);
+      k.box('stone', '#d8d8d4', 0.6, 0.3, 0.6, x, 0.15, z, 'canopy post');
+      k.box('iron', '#e8e8e4', 0.34, H, 0.34, x, H / 2, z, 'canopy post');
+      k.solid(x, z, 0.6, 0.6, H);
+    }
+    k.box('plaster', '#f4f2ec', W, 0.5, D, 0, H + 0.25, 0, 'canopy roof');
+    k.box('paint', '#c84a3a', W + 0.1, 0.3, D + 0.1, 0, H + 0.2, 0, 'canopy band');
+    for (const sx of [-1, 0, 1]) k.box('glass', '#fff4d0', 1.2, 0.05, 0.3, sx * 3.5, H - 0.02, 0, 'canopy lamp');
+    return k;
+  },
+  /** A roadside mailbox on a post (its door to the road, the piece's −z), a little red flag up. */
+  mailbox() {
+    const k = pen();
+    k.box('timber', W_TINT, 0.12, 1.1, 0.12, 0, 0.55, 0, 'mailbox post');
+    k.box('timber', W_DARK, 0.3, 0.06, 0.55, 0, 1.12, -0.05, 'mailbox post');
+    k.box('iron', '#8a9aa8', 0.26, 0.24, 0.5, 0, 1.27, -0.05, 'mailbox');
+    k.cyl('iron', '#8a9aa8', 0.13, 0.13, 0.5, 0, 1.39, -0.05, 'mailbox', { n: 8, r: [Math.PI / 2, 0, 0] });
+    k.box('paint', '#c83a2a', 0.03, 0.22, 0.06, 0.15, 1.5, 0.05, 'mailbox flag');
+    k.solid(0, -0.05, 0.36, 0.6, 1.53);
+    return k;
+  },
+  /** A driveway gate: two square stone pillars with caps and a pair of five-bar gates swung open (inward, +z), 4.8 m
+   *  clear between the pillars — a car, a tractor and a truck (2.6 m) pass. Its −z faces the road. */
+  'drive-gate'() {
+    const k = pen(), G = 4.8, px = G / 2 + 0.3;
+    for (const sx of [-1, 1]) {
+      k.box('stone', STONE, 0.6, 1.6, 0.6, sx * px, 0.8, 0, 'gate pillar');
+      k.box('stone', '#b8b0a4', 0.72, 0.12, 0.72, sx * px, 1.66, 0, 'gate pillar cap');
+      k.solid(sx * px, 0, 0.74, 0.74, 1.72);
+      // the leaf, swung open 90° against the inside of the pillar line
+      const L = G / 2 - 0.1, hx = sx * (G / 2 - 0.05);
+      for (let i = 0; i < 5; i++) k.box('timber', '#ecd8bc', 0.06, 0.09, L, hx, 0.25 + i * 0.22, 0.4 + L / 2, 'gate bar');
+      for (const z of [0.42, 0.4 + L / 2, 0.38 + L]) k.box('timber', '#e0c8ac', 0.07, 1.15, 0.1, hx, 0.7, z, 'gate stile');
+      k.solid(hx, 0.4 + L / 2, 0.14, L + 0.1, 1.25);
+    }
+    return k;
+  },
+  /** The farm's shipping bin: a big lidded plank crate on a pallet by the drive (a game's "sell what you put in here"
+   *  spot), a slate with chalk marks on the front. 1.6 × 1.1 m. */
+  'shipping-bin'() {
+    const k = pen(), W = 1.6, D = 1.1;
+    k.box('planks', '#c8a880', W + 0.1, 0.14, D + 0.1, 0, 0.07, 0, 'pallet');
+    k.box('planks', '#e0c4a0', W, 0.8, D, 0, 0.14 + 0.4, 0, 'shipping bin');
+    k.box('planks', '#d4b490', W + 0.08, 0.08, D + 0.08, 0, 0.98, 0.02, 'bin lid', { r: [-0.06, 0, 0] });
+    for (const sx of [-1, 1]) k.box('iron', '#8a8e94', 0.06, 0.82, D + 0.04, sx * (W / 2 - 0.12), 0.55, 0, 'bin strap');
+    k.box('slate', '#5a6068', 0.5, 0.32, 0.03, 0, 0.6, -D / 2 - 0.02, 'bin slate');
+    k.solid(0, 0, W + 0.12, D + 0.12, 1.04);
+    return k;
+  },
+  /** A loading dock: a plank platform on a stone footing at truck-bed height (1.1 m) with steps at one end and a few
+   *  sacks on it; a truck backs up to its long front (−z). 6 × 2.4 m. */
+  'loading-dock'() {
+    const k = pen(), W = 6, D = 2.4, H = 1.1;
+    k.box('stone', STONE, W, H - 0.12, D, 0, (H - 0.12) / 2, 0, 'dock footing');
+    k.box('planks', '#e0c8a8', W + 0.1, 0.12, D + 0.1, 0, H - 0.06, 0, 'dock deck');
+    k.box('timber', W_DARK, W, 0.2, 0.2, 0, H - 0.3, -D / 2 - 0.1, 'dock bumper');
+    for (let i = 0; i < 3; i++) k.box('stone', '#c8c0b4', 1.0, (i + 1) * H / 4, 0.4, W / 2 + 0.5, (i + 1) * H / 8, D / 2 - 0.2 - i * 0.4, 'dock step');
+    for (let i = 0; i < 3; i++) k.blob('cloth', '#e4d4b0', 0.32, -1.6 + i * 0.75, H + 0.25, 0.5, 'sacks', { sc: [1, 0.75, 0.8] });
+    k.solid(0, 0, W + 0.1, D + 0.3, H + 0.4);
+    k.solid(W / 2 + 0.5, D / 2 - 0.6, 1.0, 1.2, H * 0.75);
+    return k;
+  },
+  /** A town notice board: two posts, a little shingle roof, a cork board of papers. */
+  'notice-board'() {
+    const k = pen(), W = 1.8;
+    for (const sx of [-1, 1]) k.box('timber', W_TINT, 0.14, 2.3, 0.14, sx * (W / 2 + 0.05), 1.15, 0, 'board post');
+    k.box('planks', '#c8a880', W, 1.1, 0.08, 0, 1.45, 0, 'notice board');
+    for (let i = 0; i < 5; i++) k.box('paint', i % 2 ? '#f4ecd8' : '#f8f4e8', 0.32, 0.42, 0.02, -0.65 + i * 0.32, 1.45 + (i % 2 ? 0.12 : -0.1), -0.05, 'notice');
+    k.box('shingles', '#ffffff', W + 0.5, 0.06, 0.6, 0, 2.38, 0, 'board roof', { r: [-0.2, 0, 0], under: 'planks' });
+    k.solid(0, 0, W + 0.3, 0.3, 2.3);
+    return k;
+  },
 };
 
 /** The colliders of a placed trade / farm piece in the world ({ kind, at, w, d, yaw, y0, y1 }), or null when the kind is not one of these. */

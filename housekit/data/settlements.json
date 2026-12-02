@@ -1,0 +1,200 @@
+{
+  "_doc": "Settlement presets (js/settlement.js planSettlement, README 'Settlement presets'). A preset is a fixed map in metres (x east, z south; north = -z) the kit fills from a seed: roads (tier, width; the kit's road rule joins them; `vehicles` = the biggest vehicle that must drive it), drives and pads (gravel / concrete / flagstone, never built on), lots (a building + its anchors, hours and staff; recipe 'home' adds a front yard fence with a gap, a garden, a mailbox and a driveway with a parking bay), workyards, fields (farms), props, walls and patrols. Anchors are the typed, named spots a game schedules its people on (anchorTypes). A lot's anchors and props are in the lot's FRONT frame: [x along the building's front from its middle, z metres from the front wall: negative = out of the door toward the road, positive = behind the front wall], facing relative to the building (default: looking at it). Everything else is in world metres; a facing f looks along (-sin f, -cos f), like a house's. Hours are 0-24 (close < open = past midnight); days are mon..sun (none = every day).",
+  "vehicles": {
+    "_doc": "Footprints [long, wide] in metres the tests drive through every road, drive and parking bay a preset lists in its `vehicles` (turning circles are a game's own).",
+    "car": [4.4, 1.85],
+    "jeep": [4.2, 1.95],
+    "pickup": [5.4, 2.05],
+    "tractor": [4, 2.3],
+    "truck": [8.5, 2.55],
+    "cart": [3.4, 1.7]
+  },
+  "anchorTypes": {
+    "_doc": "Every anchor type a preset may use, what a person does there.",
+    "door": "the way in and out of a building (a game's interior starts here)",
+    "home": "a resident's front door: leave in the morning, come back at night",
+    "work": "where a worker stands outdoors: the forge, the pump, the counter, the gate",
+    "stall": "a market stall: the trader stands behind it while the market is open",
+    "deliver": "where a truck or cart stops to load and unload",
+    "parking": "a vehicle bay (vehicle = the biggest that fits)",
+    "fuel": "a vehicle stops here to fill up",
+    "sit": "a bench or porch seat",
+    "chat": "an open spot people meet and talk",
+    "water": "a well, pump or trough: fetch water, water animals",
+    "animals": "feed and tend animals (coop, pen, stable, trough)",
+    "field": "a field's gate; `plot` is the open field behind it",
+    "ship": "the shipping crate: put produce in for the market",
+    "mail": "a mailbox",
+    "notice": "a notice board",
+    "stable": "where a horse is tied or kept",
+    "watch": "a guard post (tower foot, gate)",
+    "patrol": "a route [pts] walked between its hours"
+  },
+  "presets": {
+    "farming-village": {
+      "label": "Farming village",
+      "_doc": "The main street (two lanes + parking, 9 m) runs east-west; the market square and town hall to the north, the fuel station, garage and feed store to the south, homes with yards and driveways down the south road (to the farms) and its side lane.",
+      "culture": "timber-village",
+      "bounds": [-90, -62, 90, 78],
+      "vehicles": ["car", "jeep", "pickup", "truck"],
+      "roads": [
+        {"id": "main-street", "tier": "main", "width": 9, "pts": [[-90, 0], [90, 0]], "vehicles": "truck"},
+        {"id": "farm-road", "tier": "street", "width": 7.5, "pts": [[0, 4.5], [0, 78]], "vehicles": "truck"},
+        {"id": "orchard-lane", "tier": "lane", "width": 6, "pts": [[-3.75, 38], [-77, 38]], "deadEnd": true, "vehicles": "pickup"}
+      ],
+      "markets": [
+        {"id": "square", "label": "Market square", "at": [0, -21], "yaw": 3.1416, "size": [30, 22], "shops": [], "stalls": 6, "centre": "well", "surface": "cobbles", "hours": {"open": 7, "close": 13, "days": ["sat", "sun"]}}
+      ],
+      "pads": [
+        {"id": "fuel-forecourt", "at": [-30, 14.5], "size": [26, 20], "surface": "concrete"},
+        {"id": "garage-apron", "at": [-58, 7], "size": [11, 5], "surface": "concrete"},
+        {"id": "feed-yard", "at": [41, 8.6], "size": [14, 8.2], "surface": "gravel"},
+        {"id": "hall-steps", "at": [0, -35], "size": [16, 6], "surface": "flagstone"}
+      ],
+      "lots": [
+        {"id": "general-store", "label": "General store", "role": "shop", "at": [-30, -11], "facing": 3.1416, "building": {"cells": [4, 2], "storeys": 2, "style": "timber", "trade": "grocer", "shopFront": true}, "hours": {"open": 8, "close": 19, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 2, "anchors": [{"type": "work", "name": "Store porch", "at": [-4.5, -1.6]}, {"type": "sit", "name": "Store porch bench", "at": [4.2, -1.9], "prop": "bench"}]},
+        {"id": "seed-shop", "label": "Seed shop", "role": "shop", "at": [-51, -11], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 1, "style": "wood", "trade": "seeds", "shopFront": true}, "hours": {"open": 9, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "anchors": [{"type": "work", "name": "Seed racks out front", "at": [3, -1.8]}]},
+        {"id": "clinic", "label": "Clinic", "role": "service", "at": [30, -11], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 2, "style": "plaster", "trade": "clinic"}, "hours": {"open": 9, "close": 16, "days": ["mon", "tue", "wed", "thu", "fri"]}, "staff": 2, "anchors": [{"type": "sit", "name": "Clinic bench", "at": [3.1, -1.9], "prop": "bench"}]},
+        {"id": "saloon", "label": "Saloon and inn", "role": "inn", "at": [52, -12.5], "facing": 3.1416, "building": {"kind": "inn", "trade": "tavern"}, "hours": {"open": 11, "close": 1}, "staff": 3, "anchors": [{"type": "chat", "name": "Saloon porch", "at": [-4.5, -1.8]}, {"type": "stable", "name": "Hitching rail", "at": [8.5, -1.5]}]},
+        {"id": "town-hall", "label": "Town hall", "role": "civic", "at": [0, -43], "facing": 3.1416, "building": {"kind": "townhall"}, "hours": {"open": 9, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri"]}, "staff": 2, "anchors": [{"type": "notice", "name": "Town notice board", "at": [-7.8, -3.6], "prop": "notice-board", "propAt": [-7.8, -2.6]}, {"type": "sit", "name": "Hall bench", "at": [7.4, -3.6], "prop": "bench"}]},
+        {"id": "fuel-station", "label": "Fuel station", "role": "shop", "at": [-30, 28.5], "facing": 0, "building": {"cells": [2, 2], "storeys": 1, "style": "plaster", "trade": "grocer"}, "hours": {"open": 6, "close": 22}, "staff": 1, "props": [["fuel-canopy", [0, -11.5]], ["fuel-pump", [0, -14]], ["fuel-pump", [0, -9]]], "anchors": [{"type": "work", "name": "Pump attendant", "at": [2.6, -14]}, {"type": "fuel", "name": "Pump 1 (road side)", "at": [0, -16.2], "facing": 1.5708, "vehicle": "truck"}, {"type": "fuel", "name": "Pump 2 (middle lane)", "at": [0, -11.5], "facing": 1.5708, "vehicle": "truck"}, {"type": "fuel", "name": "Pump 3 (back lane)", "at": [0, -6.2], "facing": 1.5708, "vehicle": "truck"}]},
+        {"id": "garage", "label": "Garage and smithy", "role": "trade", "at": [-58, 14], "facing": 0, "building": {"kind": "garage", "trade": "mechanic", "style": "stone"}, "hours": {"open": 7, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 2, "props": [["anvil", [7.4, -1.5]], ["quench-trough", [7.6, 1.6], 1.5708], ["tool-rack", [-6.1, 1.4], 1.5708]], "anchors": [{"type": "work", "name": "Anvil", "at": [7.4, -2.6], "facing": 0}, {"type": "parking", "name": "Repair bay", "at": [-0.5, -2.5], "facing": 1.5708, "vehicle": "pickup"}]},
+        {"id": "feed-store", "label": "Feed store", "role": "shop", "at": [29, 14.5], "facing": 0, "building": {"cells": [4, 2], "storeys": 1, "style": "wood", "trade": "feed", "shopFront": true}, "hours": {"open": 7, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 2, "props": [["loading-dock", [12, -2]]], "anchors": [{"type": "work", "name": "Dock hand", "at": [8.3, -2]}, {"type": "deliver", "name": "Feed truck at the dock", "at": [12, -4.9], "facing": 1.5708, "vehicle": "truck"}]},
+        {"id": "home-1", "label": "Home (Elm row 1)", "role": "home", "recipe": "home", "at": [11.75, 24], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 2}},
+        {"id": "home-2", "label": "Home (Elm row 2)", "role": "home", "recipe": "home", "at": [11.75, 41], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 1}},
+        {"id": "home-3", "label": "Home (Elm row 3)", "role": "home", "recipe": "home", "at": [11.75, 58], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 2}},
+        {"id": "home-4", "label": "Home (Elm row 4)", "role": "home", "recipe": "home", "at": [-11.75, 21], "facing": -1.5708, "building": {"cells": [3, 2], "storeys": 2}, "driveSide": -1},
+        {"id": "home-5", "label": "Home (Elm row 5)", "role": "home", "recipe": "home", "at": [-11.75, 56], "facing": -1.5708, "building": {"cells": [3, 2], "storeys": 1}},
+        {"id": "home-6", "label": "Home (Orchard lane 1)", "role": "home", "recipe": "home", "at": [-40, 27], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 2}},
+        {"id": "home-7", "label": "Home (Orchard lane 2)", "role": "home", "recipe": "home", "at": [-58, 27], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 1}},
+        {"id": "home-8", "label": "Home (Orchard lane 3)", "role": "home", "recipe": "home", "at": [-40, 49], "facing": 0, "building": {"cells": [3, 2], "storeys": 2}},
+        {"id": "home-9", "label": "Home (Orchard lane 4)", "role": "home", "recipe": "home", "at": [-58, 49], "facing": 0, "building": {"cells": [3, 2], "storeys": 1}}
+      ],
+      "props": [
+        ["lantern", [-16.5, -6]],
+        ["lantern", [16.5, -6]],
+        ["lantern", [-16.5, 6]],
+        ["lantern", [16.5, 6]],
+        ["lantern", [-60, -6]],
+        ["lantern", [60, -6]],
+        ["planter", [-19, -7.2]],
+        ["planter", [19, -7.2]]
+      ],
+      "anchors": [
+        {"type": "chat", "name": "Square corner (by the well)", "at": [-5, -16]},
+        {"type": "chat", "name": "Hall steps", "at": [0, -34.6]}
+      ],
+      "patrols": [
+        {"name": "Sheriff's round", "hours": {"open": 9, "close": 21}, "pts": [[-70, -6.2], [-16, -6.2], [-16, -9], [16, -9], [16, -6.2], [70, -6.2], [70, 6.2], [2, 6.2], [2, 60], [-2, 60], [-2, 6.2], [-70, 6.2]]}
+      ]
+    },
+    "farmstead": {
+      "label": "Farmstead",
+      "_doc": "One farm off a county road: a gated drive through the farmyard (a truck turns in the circle at its end), the farmhouse facing the drive, a barn and silo, a vehicle shed for the tractor, a coop and hen run, two open fenced fields on the track, a well, a woodpile, the shipping crate and the mailbox at the road.",
+      "culture": "timber-village",
+      "bounds": [-60, -55, 60, 62],
+      "vehicles": ["car", "pickup", "tractor", "truck"],
+      "roads": [
+        {"id": "county-road", "tier": "street", "width": 7, "pts": [[-60, -45], [60, -45]], "vehicles": "truck"},
+        {"id": "farm-drive", "tier": "lane", "width": 4.4, "pts": [[0, -41.5], [0, 48]], "deadEnd": true, "vehicles": "truck"}
+      ],
+      "pads": [
+        {"id": "farmyard", "at": [0, -1], "size": [27, 26], "surface": "gravel"},
+        {"id": "house-parking", "at": [-7, -30.5], "size": [10, 6], "surface": "gravel"}
+      ],
+      "farms": [
+        {"id": "east-field", "label": "East field", "at": [23, 36], "size": [26, 20], "store": false},
+        {"id": "west-field", "label": "West field", "at": [-23, 36], "size": [26, 20], "store": false}
+      ],
+      "lots": [
+        {"id": "farmhouse", "label": "Farmhouse", "role": "home", "at": [-20, -24], "facing": -1.5708, "building": {"cells": [4, 2], "storeys": 2, "style": "wood"}, "staff": 3, "props": [["bench", [3.6, -1.6]], ["veg-plot", [-1, 10], 1.5708], ["woodpile", [2.5, 7.5], 1.5708]], "anchors": [{"type": "sit", "name": "Porch bench", "at": [3.6, -1.6]}, {"type": "work", "name": "Chopping block (woodpile)", "at": [4.4, 7.5]}, {"type": "work", "name": "Kitchen garden", "at": [0.6, 10]}]},
+        {"id": "barn", "label": "Barn", "role": "farm", "at": [19, -6], "facing": 1.5708, "building": {"kind": "barn"}, "hours": {"open": 5, "close": 20}, "anchors": [{"type": "animals", "name": "Barn hay", "at": [-3, -2]}, {"type": "work", "name": "Barn door", "at": [3, -2]}]},
+        {"id": "shed", "label": "Tractor shed", "role": "farm", "at": [17, 8], "facing": 1.5708, "building": {"kind": "garage", "style": "wood"}, "anchors": [{"type": "parking", "name": "Tractor bay", "at": [-1.5, -3], "facing": 0, "vehicle": "tractor"}]}
+      ],
+      "props": [
+        ["silo", [28.5, -20]],
+        ["chicken-coop", [-11, 17.5]],
+        ["hen-run", [-6.5, 17.5]],
+        ["trough-water", [8.2, 5], 1.5708],
+        ["well", [-8.5, -21]],
+        ["shipping-bin", [4.6, -16], 1.5708],
+        ["mailbox", [3.8, -40.4]],
+        ["drive-gate", [0, -36]],
+        ["haycart", [8.5, -10], 1.5708],
+        ["scarecrow", [23, 36]],
+        ["scarecrow", [-23, 36]]
+      ],
+      "anchors": [
+        {"type": "work", "name": "Silo chute", "at": [29.6, -25]},
+        {"type": "animals", "name": "Coop door", "at": [-10.5, 15.4]},
+        {"type": "animals", "name": "Hen run feed", "at": [-6.5, 15.3]},
+        {"type": "animals", "name": "Water trough", "at": [6.9, 5]},
+        {"type": "water", "name": "Well", "at": [-8.5, -19]},
+        {"type": "ship", "name": "Shipping crate", "at": [3.3, -16]},
+        {"type": "mail", "name": "Mailbox", "at": [3.8, -41.4]},
+        {"type": "parking", "name": "House parking", "at": [-8, -30.5], "facing": 0, "vehicle": "pickup"},
+        {"type": "deliver", "name": "Yard (truck turns here)", "at": [-6, -4], "facing": 0, "vehicle": "truck"},
+        {"type": "chat", "name": "Farmyard", "at": [-6, 8]}
+      ],
+      "patrols": [
+        {"name": "Evening rounds (fields and coop)", "hours": {"open": 19, "close": 20}, "pts": [[-3, -12], [-3, 26], [3, 26], [3, -12]]}
+      ]
+    },
+    "market-town": {
+      "label": "Market town",
+      "_doc": "A market strip with a market square, main street both ways, side streets, workyards (forge, carpenter, stable yard) off the streets and night watch patrols. Houses are planned by the kit's street planner from the seed.",
+      "culture": "market-town",
+      "bounds": [-90, -70, 90, 70],
+      "vehicles": ["cart"],
+      "roads": [
+        {"id": "main-west", "tier": "main", "pts": [[-90, 0], [-20, 0]], "houses": true, "vehicles": "cart"},
+        {"id": "market-strip", "tier": "market", "pts": [[-20, 0], [20, 0]], "market": true, "houses": true, "vehicles": "cart"},
+        {"id": "main-east", "tier": "main", "pts": [[20, 0], [90, 0]], "houses": true, "vehicles": "cart"},
+        {"id": "north-street", "tier": "street", "pts": [[-46, -3.5], [-46, -70]], "houses": true},
+        {"id": "south-street", "tier": "street", "pts": [[46, 3.5], [46, 70]], "houses": true}
+      ],
+      "markets": [
+        {"id": "market-square", "label": "Market square", "at": [0, -20], "yaw": 3.1416, "size": [28, 20], "shops": ["back", "left", "right"], "stalls": 8, "centre": "cross", "hours": {"open": 6, "close": 14, "days": ["tue", "fri", "sat"]}}
+      ],
+      "workyards": [
+        {"id": "forge", "kind": "forge", "at": [-34, 10], "facing": 0, "hours": {"open": 6, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}},
+        {"id": "carpenter", "kind": "carpenter", "at": [30, 10], "facing": 0, "hours": {"open": 7, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}},
+        {"id": "stables", "kind": "stableyard", "at": [-54.4, -24], "facing": -1.5708, "hours": {"open": 5, "close": 22}}
+      ],
+      "anchors": [{"type": "chat", "name": "Market cross", "at": [0, -15]}],
+      "patrols": [
+        {"name": "Night watch (main street)", "hours": {"open": 20, "close": 6}, "pts": [[-80, -2.6], [80, -2.6], [80, 2.6], [-80, 2.6]]},
+        {"name": "Day watch (market)", "hours": {"open": 6, "close": 20}, "pts": [[-18, -3], [-18, -8.5], [18, -8.5], [18, -3]]}
+      ]
+    },
+    "frontier-outpost": {
+      "label": "Frontier outpost",
+      "_doc": "A timber palisade round a small post on a trail: a gate each way, a watch tower, barracks, the captain's house, a trading post on a little square, a stable yard and a forge; patrols on the trail and inside the wall.",
+      "culture": "forest-hold",
+      "bounds": [-80, -60, 80, 60],
+      "vehicles": ["cart"],
+      "roads": [
+        {"id": "trail", "tier": "street", "width": 5.5, "pts": [[-80, 0], [80, 0]], "vehicles": "cart"},
+        {"id": "yard-lane", "tier": "lane", "pts": [[0, -2.75], [0, -26]], "deadEnd": true}
+      ],
+      "markets": [
+        {"id": "trade-yard", "label": "Trading yard", "at": [22, -14], "yaw": 3.1416, "size": [16, 12], "shops": ["back"], "stalls": 2, "centre": "well", "surface": "cobbles", "hours": {"open": 8, "close": 18}}
+      ],
+      "workyards": [
+        {"id": "stables", "kind": "stableyard", "at": [-24, 11], "facing": 0, "hours": {"open": 5, "close": 22}},
+        {"id": "forge", "kind": "forge", "at": [24, 12], "facing": 0, "hours": {"open": 6, "close": 18}}
+      ],
+      "lots": [
+        {"id": "barracks", "label": "Barracks", "role": "home", "at": [-18, -16], "facing": -1.5708, "building": {"type": "longhouse", "cells": [4, 2], "storeys": 1, "style": "wood"}, "staff": 8, "anchors": [{"type": "sit", "name": "Barracks bench", "at": [3, -1.8], "prop": "bench"}]},
+        {"id": "captain", "label": "Captain's house", "role": "home", "at": [-8, -34], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 2, "style": "stonetimber"}, "staff": 1},
+        {"id": "tower", "label": "Watch tower", "role": "civic", "at": [10, -34], "facing": 3.1416, "building": {"kind": "tower", "style": "wood", "roofKind": "shingles"}, "hours": {"open": 0, "close": 24}, "staff": 2, "anchors": [{"type": "watch", "name": "Tower foot", "at": [-1.5, -1.6]}]}
+      ],
+      "walls": [{"style": "palisade"}],
+      "anchors": [{"type": "chat", "name": "Parade ground", "at": [-4, -14]}],
+      "patrols": [
+        {"name": "Trail patrol", "hours": {"open": 7, "close": 19}, "pts": [[-75, 0], [75, 0]]},
+        {"name": "Inner round", "hours": {"open": 19, "close": 7}, "pts": [[-6, -3.5], [-6, -26], [6, -26], [6, -3.5]]}
+      ]
+    }
+  }
+}

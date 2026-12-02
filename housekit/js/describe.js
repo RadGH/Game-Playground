@@ -60,7 +60,7 @@ export function houseLook(h, S, { quality = 'medium', force = null } = {}) {
   const roofId = h.roofKind || land?.roof || (cul?.roofs?.[styleId] ? pickWeighted(cul.roofs[styleId], rngFor(h.seed, 'roof')) : wrap(st.roofs, h.roof));
   const pickC = (list, key) => list[Math.floor(rngFor(h.seed, key)() * list.length)];
   const plaster = wrap(cul?.plasters?.[styleId] || st.plasters, h.plaster);
-  const tradeIds = Object.keys(S.trades).filter(k => !k.startsWith('_'));
+  const tradeIds = Object.keys(S.trades).filter(k => !k.startsWith('_') && S.trades[k].random !== false);   // (random: false = only when a house names it)
   const trade = h.shop || land?.trade ? (h.trade || land?.trade || tradeIds[Math.floor(rngFor(h.seed, 'trade')() * tradeIds.length)]) : null;
   const deco = {};
   for (const [k, odds] of Object.entries(st.deco)) deco[k] = rngFor(h.seed, 'deco:' + k)() < Math.min(1, odds * (cul?.deco?.[k] ?? 1) * (typ?.deco?.[k] ?? 1)) * Q.deco;

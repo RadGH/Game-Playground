@@ -28,6 +28,8 @@ export { connectRoads, roadIssues, roadParts, roadKeepOut, endKind } from './roa
 export { planTown } from './town.js';
 export { townDecor } from './decor.js';
 export { roofClashes, houseReach, reachBox } from './envelope.js';
+export { planSettlement, checkSettlement, settlementList, isOpen } from './settlement.js';
+import { planSettlement } from './settlement.js';
 
 /**
  * @param {object} opts  quality ('low' | 'medium' | 'high'), styles / atlas (your own copies of data/*.json, optional)
@@ -36,6 +38,7 @@ export { roofClashes, houseReach, reachBox } from './envelope.js';
 export async function createHouseKit({ quality = 'medium', styles = null, atlas = null } = {}) {
   const kit = await loadHouseKit({ quality, styles, atlas });
   const S = kit.S;
+  let PRESETS = null;                                            // data/settlements.json, fetched on the first settlement()
 
   /**
    * Build a description. opts: groundAt(x, z) → height (default flat 0), chunk = metres per mesh (0 = one mesh; a big
@@ -96,6 +99,15 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     workyard: (spec, opts) => build({ seed: spec.seed, culture: spec.culture, workyards: [spec] }, opts),
     /** walls / a keep (js/castle.js, data/castle.json): { style, seed, keep, wall, enclose, roads } — wall: true = a town wall round enclose, else a lone keep + bailey */
     castle: (spec, opts) => build({ seed: spec.seed, [spec.wall ? 'walls' : 'castles']: [spec] }, opts),
+    /** a settlement preset (js/settlement.js, data/settlements.json): id ('farming-village' | 'farmstead' | 'market-town' |
+     *  'frontier-outpost' | your own preset object), { seed, groundAt, chunk, shadows } → build() + { settlement: { lots,
+     *  anchors, patrols, vehicles } } — the typed, named spots a game schedules its people on. Async (loads the presets once). */
+    async settlement(id, { seed = 1, presets = null, ...opts } = {}) {
+      PRESETS = presets || PRESETS || await fetch(new URL('../data/settlements.json', import.meta.url)).then(r => r.json());
+      const P = planSettlement(id, S, PRESETS, { seed, groundAt: opts.groundAt || null, quality });
+      const res = build(P.desc, opts);
+      return { ...res, settlement: { id: P.id, label: P.label, bounds: P.bounds, lots: P.lots, anchors: P.anchors, patrols: P.patrols, vehicles: P.vehicles, desc: P.desc } };
+    },
     /** a round fighting arena (js/arena.js, data/arena.json): { at, facing, y, radius, height } → { group, boxes, gate, radius, stats } */
     arena(spec = {}, { shadows = true } = {}) {
       const A = describeArena(spec);

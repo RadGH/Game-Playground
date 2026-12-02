@@ -104,7 +104,9 @@ test('every landmark and one-storey type: one record, colliders that match the d
     const boxes = houseBoxes(house, S), F = S.landmarks[kind];
     assert.ok(boxes.length >= 1, kind);
     // the main box is the footprint (an open bay with a rail is one box; a mill adds its wheel and race)
-    assert.ok(boxes.some(b => b.w === house.w && b.d === house.d), `${kind}: its footprint is solid`);
+    // (a bay with no rail — a barn, a garage — is walked / driven into: its walls, posts and what stands in it instead)
+    if (F.openFront && !S.bayRails?.[F.bayRail]) assert.ok(boxes.some(b => b.kind === 'house wall') && boxes.some(b => b.kind === 'post'), `${kind}: the open bay's walls and posts are solid`);
+    else assert.ok(boxes.some(b => b.w === house.w && b.d === house.d), `${kind}: its footprint is solid`);
     if (F.wheel) assert.ok(boxes.some(b => b.kind === 'mill wheel'), `${kind}: the wheel and race are solid`);
     if (F.openFront && F.openFront < house.cells[0]) assert.ok(house.door.cell >= F.openFront, `${kind}: door in the bay`);
     const tags = new Set(dh(house, S, {}).parts.map(p => p.tag));

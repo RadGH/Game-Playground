@@ -166,7 +166,8 @@ body.ow-touch .hud-prompt i { width: 40px; margin: 0; }
    cell so no spell ever shifts when another slot empties or a shape swaps the bar (#194) */
 body.ow-touch .hud-slot.empty { visibility: hidden; pointer-events: none; }
 /* a touch screen wider than a phone (tablet): the same fixed 4 × 2 grid as a phone, never a wrapping row */
-body.ow-touch .hud-slots { display: grid; grid-template-columns: repeat(4, auto); }
+body.ow-touch .hud-slots { display: grid; grid-template-columns: repeat(4, auto); background: none; border-color: transparent; }   /* no empty panel behind unfilled cells: each spell is its own button */
+body.ow-touch .hud-slot:not(.empty) { box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
 .hud-tb.on { border-color: var(--gold); color: var(--gold); }
 .hud-place { position: absolute; left: 50%; top: calc(70px + var(--safe-t)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: rgba(26, 21, 15, .85); border: 1px solid var(--gold); border-radius: 10px; font-weight: 700; }
 body.ow-touch .hud-wins, body.ow-touch .hud-cross { display: none; }

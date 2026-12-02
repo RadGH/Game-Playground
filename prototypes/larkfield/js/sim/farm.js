@@ -32,11 +32,25 @@ const ARRAYS = { ground: Uint8Array, watered: Uint8Array, soil: Uint8Array, fert
   heat: Int8Array, untended: Uint8Array, harvests: Uint16Array };
 export const ARRAY_NAMES = Object.freeze(Object.keys(ARRAYS));
 
+/**
+ * The farm layout in tiles. Reads data/world/brief.json places.lark_hollow (helper A): at [x, z] (the farm's centre), size
+ * [w, h], and farm-local metres from that centre (rects [x0, z0, x1, z1]; points [x, z]): field, house, pond (a rect), bin,
+ * well, lane. Anything not given falls back to DEFAULT_LAYOUT (tile rects [i, j, w, h]).
+ */
 export function layoutOf(data) {
   const b = data?.world?.brief?.places?.lark_hollow;
-  const L = { ...DEFAULT_LAYOUT, ...(b?.layout || {}) };
-  if (b?.size) L.size = b.size;
-  if (b?.at && b?.size && !b?.layout?.origin) L.origin = [b.at[0] - b.size[0] / 2, b.at[2] - b.size[1] / 2];
+  const L = { ...DEFAULT_LAYOUT };
+  if (!b) return L;
+  if (b.size) L.size = b.size;
+  const [w, h] = L.size;
+  if (Array.isArray(b.at)) { const ax = b.at[0], az = b.at.length === 3 ? b.at[2] : b.at[1]; L.origin = [ax - w / 2, az - h / 2]; }
+  const F = b.farm || {};
+  const rect = r => (Array.isArray(r) && r.length === 4 ? [Math.round(r[0] + w / 2), Math.round(r[1] + h / 2), Math.round(r[2] - r[0]), Math.round(r[3] - r[1])] : null);
+  const pt = p => (Array.isArray(p) && p.length === 2 ? [Math.round(p[0] + w / 2), Math.round(p[1] + h / 2)] : null);
+  if (rect(F.field)) { L.field = rect(F.field); L.tilled = [L.field[0] + 4, L.field[1] + 4, 3, 3]; }
+  for (const k of ['house', 'pond', 'lane']) if (rect(F[k])) L[k] = rect(F[k]);
+  for (const k of ['bin', 'well']) if (pt(F[k])) L[k] = pt(F[k]);
+  if (F.tilled && rect(F.tilled)) L.tilled = rect(F.tilled);
   return L;
 }
 

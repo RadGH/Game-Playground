@@ -9,10 +9,6 @@
    "reader": "js/world/walk.js",
    "round": 1
   },
-  "move.walk": {
-   "reader": "js/world/walk.js",
-   "round": 1
-  },
   "move.tiredFactor": {
    "reader": "js/world/walk.js",
    "round": 1
@@ -272,46 +268,6 @@
   "projects.maxOpen": {
    "reader": "js/sim/projects.js",
    "round": 4
-  },
-  "friend.levelPoints": {
-   "reader": "js/sim/people.js",
-   "round": 1
-  },
-  "friend.firstTalk": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
-  },
-  "friend.giftLoved": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
-  },
-  "friend.giftLiked": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
-  },
-  "friend.giftNeutral": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
-  },
-  "friend.giftDisliked": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
-  },
-  "friend.birthdayMul": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
-  },
-  "friend.giftsPerWeek": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
-  },
-  "friend.decayAfterDays": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
-  },
-  "friend.decayPerDay": {
-   "reader": "js/sim/gifts.js",
-   "round": 1
   },
   "people.maxBodiesNear": {
    "reader": "js/client/render/people.js",

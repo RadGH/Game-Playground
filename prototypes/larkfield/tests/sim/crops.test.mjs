@@ -3,14 +3,14 @@
 // fertiliser and the delights read their tuning keys (rule 32).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createFarm, VERBS, idx, GROUND, DEFAULT_LAYOUT } from '../../js/sim/farm.js';
+import { createFarm, VERBS, idx, GROUND, DEFAULT_LAYOUT, layoutOf } from '../../js/sim/farm.js';
 import { growNight, soilNight, morningWater, seasonStart, isRipe, stageOf, qualityAt, cropList, harvestYield, STATE } from '../../js/sim/crops.js';
 import { newBag, add, count } from '../../js/sim/items.js';
 import { startTools } from '../../js/sim/tools.js';
 import { createRng } from '../../js/sim/rng.js';
 import { data, withTune } from './helpers.mjs';
 
-const T = DEFAULT_LAYOUT.tilled, F = DEFAULT_LAYOUT.field;
+const LAY = layoutOf(data), T = LAY.tilled, F = LAY.field;
 const farmer = () => { const bag = newBag(data); add(bag, data, 'radish_seed', 0, 99); return { bag, tools: startTools(), can: { water: 9999, holds: 30 }, skills: {}, energy: 100 }; };
 const ctx = (p, extra = {}) => ({ data, player: p, season: 'spring', minute: 480, day: 0, weatherKind: 'clear', farmingLevel: 1, ...extra });
 const night = (f, d = data, extra = {}) => { const c = { data: d, season: 'spring', nextSeason: 'spring', weatherKind: 'clear', rng: createRng(1), ...extra }; const g = growNight(f, c); soilNight(f, c); return g; };

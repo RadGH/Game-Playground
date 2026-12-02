@@ -9,7 +9,7 @@ import { data, withTune } from './helpers.mjs';
 
 const farmer = () => { const bag = newBag(data); add(bag, data, 'radish_seed', 0, 15); return { bag, tools: startTools(), can: { water: 30, holds: 30 }, skills: {}, energy: 100 }; };
 const ctx = (p = farmer(), extra = {}) => ({ data, player: p, season: 'spring', minute: 480, day: 0, weatherKind: 'clear', farmingLevel: 1, ...extra });
-const T = DEFAULT_LAYOUT.tilled, F = DEFAULT_LAYOUT.field;
+const LAY = layoutOf(data), T = LAY.tilled, F = LAY.field;
 
 test('a new farm: 9 tilled tiles in a cleared 40 × 30 field; scrub and debris outside; same seed → same farm', () => {
   const f = createFarm({ seed: 3, data });
@@ -74,7 +74,7 @@ test('the context button: grass → Till, tilled → Plant Radish, planted dry �
   assert.equal(contextAt(f, i + 3, j, { ...c, held: 'watering_can' }).why, 'Needs tilled soil');
   const empty = { ...farmer(), bag: newBag(data) };
   assert.equal(contextAt(f, i + 1, j, ctx(empty)).why, 'Pick seeds from your bag');
-  const L = DEFAULT_LAYOUT; assert.equal(contextAt(f, L.pond[0] + 1, L.pond[1] + 1, c).verb, 'refill');
+  const L = LAY; assert.equal(contextAt(f, L.pond[0] + 1, L.pond[1] + 1, c).verb, 'refill');
   // probing never changes the farm or the player
   const before = ARRAY_NAMES.map(n => Array.from(f[n].slice(0, 2000)).join(','));
   contextAt(f, i + 1, j, c); probeVerb(f, i + 3, j + 1, c, 'till');

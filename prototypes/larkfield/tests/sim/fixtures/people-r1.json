@@ -1,0 +1,372 @@
+{
+ "_doc": "Test fixture (helper B): stand-ins for the round-1 people helper C has not written yet. The real rows in data/people.json + data/schedules.json win.",
+ "people": {
+  "mabel": {
+   "id": "mabel",
+   "name": "Mabel Ostrander",
+   "short": "Mabel",
+   "home": "mabel_house",
+   "traits": [
+    "early_bird",
+    "green_thumb"
+   ],
+   "schedule": "mabel",
+   "gifts": {
+    "loved": [
+     "sunflower"
+    ],
+    "liked": [
+     "vegetable"
+    ],
+    "disliked": [
+     "junk"
+    ]
+   },
+   "birthday": {
+    "season": "autumn",
+    "day": 5
+   },
+   "weather": {
+    "likes": [
+     "rain"
+    ],
+    "dislikes": [
+     "drought"
+    ]
+   }
+  },
+  "teodor": {
+   "id": "teodor",
+   "name": "Teodor Vance",
+   "short": "Teodor",
+   "home": "vance_house",
+   "traits": [
+    "thrifty"
+   ],
+   "schedule": "teodor",
+   "gifts": {
+    "loved": [
+     "pancakes"
+    ],
+    "liked": [
+     "flower"
+    ],
+    "disliked": [
+     "junk"
+    ]
+   },
+   "birthday": {
+    "season": "summer",
+    "day": 7
+   },
+   "weather": {
+    "likes": [
+     "clear"
+    ],
+    "dislikes": [
+     "storm"
+    ]
+   }
+  },
+  "june": {
+   "id": "june",
+   "name": "June Pike",
+   "short": "June",
+   "home": "pike_house",
+   "traits": [
+    "gossip",
+    "foodie"
+   ],
+   "schedule": "june",
+   "gifts": {
+    "loved": [
+     "strawberry"
+    ],
+    "liked": [
+     "fruit"
+    ],
+    "disliked": [
+     "junk"
+    ]
+   },
+   "birthday": {
+    "season": "autumn",
+    "day": 17
+   },
+   "weather": {
+    "likes": [
+     "clear"
+    ],
+    "dislikes": [
+     "heatwave"
+    ]
+   }
+  },
+  "otto": {
+   "id": "otto",
+   "name": "Otto Fairweather",
+   "short": "Otto",
+   "home": "otto_hut",
+   "traits": [
+    "night_owl",
+    "bookworm"
+   ],
+   "schedule": "otto",
+   "gifts": {
+    "loved": [
+     "tea"
+    ],
+    "liked": [
+     "mushroom"
+    ],
+    "disliked": [
+     "junk"
+    ]
+   },
+   "birthday": {
+    "season": "autumn",
+    "day": 9
+   },
+   "weather": {
+    "likes": [
+     "storm",
+     "fog"
+    ],
+    "dislikes": [
+     "clear"
+    ]
+   }
+  }
+ },
+ "schedules": {
+  "mabel": {
+   "weekday": [
+    [
+     "06:00",
+     "home"
+    ],
+    [
+     "06:45",
+     "feed_seed:counter"
+    ],
+    [
+     "12:00",
+     "kettle:booth_1"
+    ],
+    [
+     "12:45",
+     "feed_seed:sacks"
+    ],
+    [
+     "17:00",
+     "home:table"
+    ],
+    [
+     "21:30",
+     "home:bed"
+    ]
+   ],
+   "sat": [
+    [
+     "07:00",
+     "feed_seed:counter"
+    ],
+    [
+     "13:00",
+     "market:browse"
+    ],
+    [
+     "17:00",
+     "home:armchair"
+    ],
+    [
+     "22:00",
+     "home:bed"
+    ]
+   ],
+   "sun": [
+    [
+     "08:00",
+     "home"
+    ],
+    [
+     "10:00",
+     "chapel:pew"
+    ],
+    [
+     "13:00",
+     "square:bench"
+    ],
+    [
+     "16:00",
+     "home:armchair"
+    ],
+    [
+     "21:30",
+     "home:bed"
+    ]
+   ],
+   "rain": {
+    "replace": {
+     "square:bench": "home:armchair"
+    }
+   }
+  },
+  "teodor": {
+   "weekday": [
+    [
+     "07:00",
+     "home"
+    ],
+    [
+     "07:40",
+     "general:counter"
+    ],
+    [
+     "13:00",
+     "general:back"
+    ],
+    [
+     "14:00",
+     "general:counter"
+    ],
+    [
+     "18:00",
+     "inn:bar"
+    ],
+    [
+     "20:00",
+     "home:armchair"
+    ],
+    [
+     "23:00",
+     "home:bed"
+    ]
+   ],
+   "wed": [
+    [
+     "07:00",
+     "home"
+    ],
+    [
+     "07:40",
+     "general:counter"
+    ],
+    [
+     "13:00",
+     "home:armchair"
+    ],
+    [
+     "23:00",
+     "home:bed"
+    ]
+   ],
+   "sun": [
+    [
+     "09:00",
+     "home"
+    ],
+    [
+     "11:00",
+     "library:tea"
+    ],
+    [
+     "15:00",
+     "home:armchair"
+    ],
+    [
+     "23:00",
+     "home:bed"
+    ]
+   ]
+  },
+  "june": {
+   "weekday": [
+    [
+     "06:00",
+     "home"
+    ],
+    [
+     "06:30",
+     "kettle:kitchen"
+    ],
+    [
+     "15:00",
+     "square:bench"
+    ],
+    [
+     "16:30",
+     "home:table"
+    ],
+    [
+     "22:00",
+     "home:bed"
+    ]
+   ],
+   "sun": [
+    [
+     "09:00",
+     "home"
+    ],
+    [
+     "11:00",
+     "inn:fireside"
+    ],
+    [
+     "14:00",
+     "home:armchair"
+    ],
+    [
+     "22:00",
+     "home:bed"
+    ]
+   ]
+  },
+  "otto": {
+   "weekday": [
+    [
+     "08:00",
+     "home"
+    ],
+    [
+     "09:00",
+     "otto_hut:radio"
+    ],
+    [
+     "13:00",
+     "kettle:booth_2"
+    ],
+    [
+     "14:00",
+     "otto_hut:radio"
+    ],
+    [
+     "19:00",
+     "otto_hut:radio"
+    ],
+    [
+     "23:30",
+     "home:bed"
+    ]
+   ],
+   "sun": [
+    [
+     "10:00",
+     "home:armchair"
+    ],
+    [
+     "14:00",
+     "library:desk"
+    ],
+    [
+     "17:00",
+     "home:armchair"
+    ],
+    [
+     "23:30",
+     "home:bed"
+    ]
+   ]
+  }
+ }
+}

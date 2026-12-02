@@ -5,6 +5,7 @@
 /* helper C: the screens' stylesheets (kept here so index.html needs no change; @import must come before any rule) */
 @import url("ui-kit.css");
 @import url("front.css");
+@import url("hud.css");
 :root {
   /* paper and ink */
   --lf-paper: #f3ead2;

@@ -26,6 +26,7 @@ import { installFrames } from './frames.js';
 import { createNotifier } from './notify.js';
 import { openWin, windowsOpen, onWindows, topWin, closeAll } from './kit.js';
 import { createPadNav } from './padnav.js';
+import { createHud } from './hud.js';
 import { showTitle, showFarms, showCreator, showNaming, showLoading, clearFront } from './front.js';
 import { installTooltips } from '../../../../../shared/tooltip.js';
 import { createWhatsNew } from '../../../../../shared/whats-new.js';
@@ -108,6 +109,7 @@ export function createUi({ data = {}, send = () => {}, root = null, hud = null, 
   if (doc) {
     installFrames(doc);
     installTooltips(doc);
+    ui.hud = createHud(ui);
     doc.documentElement.style.setProperty('--lf-text-scale', String((ui.settings.textSize || 100) / 100));
     ui.news = createWhatsNew({ url: new URL('../../../data/changelog.json', import.meta.url), key: 'larkfield', title: "What's new" });
     ui.credits = createCredits({ game: 'larkfield', made: 'Larkfield, by Radley Sustaire.' });

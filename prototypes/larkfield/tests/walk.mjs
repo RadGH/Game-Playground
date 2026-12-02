@@ -22,5 +22,7 @@ export default {
     { name: 'ui-creator', open: ui('creator'), input: ['click:.lf-cre-val', 'wait:300'], area: '.lf-cre-panel' },
     { name: 'ui-naming', open: ui('naming') },
     { name: 'ui-loading', open: ui('loading') },
+    // the HUD over the mock farm (no world drawn yet: the lead's play screen adds input/live with the renderer)
+    { name: 'ui-hud', open: ui('play'), input: async page => { await page.evaluate(() => window.larkfield.ui.feed({ type: 's', t: 1, ack: 1, d: { me: { purse: 1360, energy: 20 } } })); await page.waitForTimeout(400); } },
   ],
 };

@@ -1,39 +1,856 @@
 {
-  "_doc": "What a project opening changes (PLAN §2.16, §5.2): sites with a before / scaffold / after look and what each state blocks or opens on the walk grid. Baked by helper A (A3); a save keeps only { open: [ids], looks: { site: state } }.",
+ "_doc": "Baked by tools/bake-world.mjs (helper A, A3) from brief.json sites + locked areas. A save keeps only { open: [site ids], looks: { site: state } } (§2.23). kind barrier: `boxes` block walk + drive while before; crossing: the bridge `bridge` (House Kit description; broken while before) — `deckOpen` false until its project; look: `piece` + params change (`looks.before` / `looks.after`). `locked`: polygons nobody may enter until `project` is done (js/world/state-layer.js).",
+ "sites": {
   "mill_road_trees": {
-    "project": "mill_road",
-    "kind": "barrier",
-    "at": [
-      310,
-      0,
-      -140
-    ],
-    "blocks": {
-      "walk": true,
-      "drive": true
+   "id": "mill_road_trees",
+   "project": "mill_road",
+   "kind": "barrier",
+   "name": "fallen trees across the Mill Road",
+   "piece": "fallen-trees",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    301,
+    -190
+   ],
+   "yaw": 0,
+   "y": 10.19,
+   "boxes": [
+    {
+     "kind": "fallen-trees",
+     "at": [
+      301,
+      -190
+     ],
+     "w": 14.6,
+     "d": 7.2,
+     "yaw": 0,
+     "y0": 10.19,
+     "y1": 12.79
     },
-    "looks": [
-      "before",
-      "scaffold",
-      "after"
-    ]
+    {
+     "kind": "fallen-trees",
+     "at": [
+      308.6,
+      -191.6
+     ],
+     "w": 1.4,
+     "d": 3.8,
+     "yaw": 0,
+     "y0": 10.19,
+     "y1": 13.79
+    }
+   ],
+   "blocks": {
+    "walk": true,
+    "drive": true
+   }
   },
   "bridge_east": {
-    "project": "river_bridge",
-    "kind": "crossing",
-    "at": [
-      40,
-      0,
+   "id": "bridge_east",
+   "project": "river_bridge",
+   "kind": "crossing",
+   "name": "the broken bridge",
+   "piece": "bridge-broken",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    319.47,
+    59.98
+   ],
+   "crossing": "bridge_east",
+   "bridge": {
+    "before": {
+     "a": [
+      307.06,
       60
-    ],
-    "blocks": {
-      "walk": true,
-      "drive": true
+     ],
+     "b": [
+      331.88,
+      59.96
+     ],
+     "y": 9.7,
+     "kind": "stone",
+     "width": 6.6,
+     "base": 5.08,
+     "broken": true
     },
-    "looks": [
-      "before",
-      "scaffold",
-      "after"
+    "after": {
+     "a": [
+      307.06,
+      60
+     ],
+     "b": [
+      331.88,
+      59.96
+     ],
+     "y": 9.7,
+     "kind": "stone",
+     "width": 6.6,
+     "base": 5.08
+    }
+   },
+   "boxes": [
+    {
+     "kind": "bridge barrier",
+     "at": [
+      314.651,
+      59.988
+     ],
+     "w": 6.6,
+     "d": 0.3,
+     "yaw": 1.572,
+     "y0": 10.475,
+     "y1": 11.575
+    },
+    {
+     "kind": "bridge barrier",
+     "at": [
+      324.289,
+      59.972
+     ],
+     "w": 6.6,
+     "d": 0.3,
+     "yaw": 1.572,
+     "y0": 10.475,
+     "y1": 11.575
+    }
+   ],
+   "blocks": {
+    "walk": true,
+    "drive": true
+   },
+   "deck": [
+    [
+     307.06,
+     60,
+     9.7
+    ],
+    [
+     331.88,
+     59.96,
+     9.7
     ]
+   ]
+  },
+  "upper_road_washout": {
+   "id": "upper_road_washout",
+   "project": "upper_road",
+   "kind": "barrier",
+   "name": "the washed-out upper road",
+   "piece": "road-washout",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    -560,
+    -800
+   ],
+   "yaw": 0.33,
+   "y": 19.84,
+   "boxes": [
+    {
+     "kind": "road-washout",
+     "at": [
+      -560.016,
+      -800.047
+     ],
+     "w": 12,
+     "d": 5.7,
+     "yaw": 0.33,
+     "y0": 19.84,
+     "y1": 20.34
+    },
+    {
+     "kind": "road-washout",
+     "at": [
+      -561.264,
+      -803.69
+     ],
+     "w": 4.8,
+     "d": 0.6,
+     "yaw": 0.33,
+     "y0": 19.84,
+     "y1": 20.86
+    }
+   ],
+   "blocks": {
+    "walk": true,
+    "drive": true
+   }
+  },
+  "ferry_beached": {
+   "id": "ferry_beached",
+   "project": "lake_ferry",
+   "kind": "look",
+   "name": "the beached ferry",
+   "piece": "ferry-beached",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    60,
+    702
+   ],
+   "yaw": 0.2,
+   "y": 6.46,
+   "boxes": [
+    {
+     "kind": "ferry-beached",
+     "at": [
+      60,
+      702
+     ],
+     "w": 5.4,
+     "d": 12,
+     "yaw": 0.2,
+     "y0": 6.46,
+     "y1": 9.56
+    },
+    {
+     "kind": "ferry-beached",
+     "at": [
+      58.57,
+      694.944
+     ],
+     "w": 4.4,
+     "d": 2.6,
+     "yaw": 0.2,
+     "y0": 6.46,
+     "y1": 7.36
+    }
+   ],
+   "blocks": {
+    "walk": false,
+    "drive": false
+   }
+  },
+  "halt_boarded": {
+   "id": "halt_boarded",
+   "project": "rail_halt",
+   "kind": "look",
+   "name": "the boarded halt",
+   "piece": "boarded",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    1046,
+    525
+   ],
+   "yaw": 0,
+   "house": "halt",
+   "params": {
+    "w": 12
+   },
+   "y": 5.22,
+   "blocks": {
+    "walk": false,
+    "drive": false
+   }
+  },
+  "creamery_shut": {
+   "id": "creamery_shut",
+   "project": "creamery",
+   "kind": "look",
+   "name": "the shut creamery",
+   "piece": "boarded",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    46,
+    68
+   ],
+   "yaw": 0,
+   "house": "creamery",
+   "params": {
+    "w": 9
+   },
+   "y": 9.87,
+   "blocks": {
+    "walk": false,
+    "drive": false
+   }
+  },
+  "dance_hall_boarded": {
+   "id": "dance_hall_boarded",
+   "project": "dance_hall",
+   "kind": "look",
+   "name": "the boarded dance hall",
+   "piece": "boarded",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    228,
+    52
+   ],
+   "yaw": 3.142,
+   "house": "dance-hall",
+   "params": {
+    "w": 12
+   },
+   "y": 9.87,
+   "blocks": {
+    "walk": false,
+    "drive": false
+   }
+  },
+  "market_hall_leaky": {
+   "id": "market_hall_leaky",
+   "project": "market_hall",
+   "kind": "look",
+   "name": "the leaky market hall",
+   "piece": null,
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    130.5,
+    22
+   ],
+   "yaw": -1.571,
+   "house": "market-hall",
+   "params": {
+    "w": 12
+   },
+   "houseLook": {
+    "before": {
+     "roofKind": "barrel-worn"
+    },
+    "after": {
+     "roofKind": "barrel"
+    }
+   },
+   "y": 9.87,
+   "blocks": {
+    "walk": false,
+    "drive": false
+   }
+  },
+  "flower_clock": {
+   "id": "flower_clock",
+   "project": "flower_clock",
+   "kind": "look",
+   "name": "the flower clock",
+   "piece": "flower-clock",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    160,
+    20
+   ],
+   "yaw": 0,
+   "y": 9.87,
+   "params": {
+    "before": {
+     "look": "bare"
+    },
+    "after": {
+     "look": "planted"
+    }
+   },
+   "blocks": {
+    "walk": false,
+    "drive": false
+   },
+   "boxes": [
+    {
+     "kind": "flower-clock",
+     "at": [
+      160,
+      20
+     ],
+     "w": 6.86,
+     "d": 6.86,
+     "yaw": 0,
+     "y0": 9.87,
+     "y1": 10.34
+    },
+    {
+     "kind": "flower-clock",
+     "at": [
+      160,
+      20
+     ],
+     "w": 6.86,
+     "d": 6.86,
+     "yaw": 0.785,
+     "y0": 9.87,
+     "y1": 10.34
+    },
+    {
+     "kind": "flower-clock",
+     "at": [
+      160,
+      20
+     ],
+     "w": 5.04,
+     "d": 5.04,
+     "yaw": 0,
+     "y0": 9.87,
+     "y1": 11.08
+    }
+   ]
+  },
+  "radio_mast": {
+   "id": "radio_mast",
+   "project": "radio_mast",
+   "kind": "look",
+   "name": "the radio mast",
+   "piece": "radio-mast",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    -688,
+    -521
+   ],
+   "yaw": 0,
+   "y": 47.83,
+   "params": {
+    "before": {
+     "look": "old"
+    },
+    "after": {
+     "look": "new"
+    }
+   },
+   "blocks": {
+    "walk": false,
+    "drive": false
+   },
+   "boxes": [
+    {
+     "kind": "radio-mast",
+     "at": [
+      -684.048,
+      -515.223
+     ],
+     "w": 0.6,
+     "d": 0.6,
+     "yaw": 0,
+     "y0": 47.83,
+     "y1": 48.23
+    },
+    {
+     "kind": "radio-mast",
+     "at": [
+      -684.973,
+      -527.312
+     ],
+     "w": 0.6,
+     "d": 0.6,
+     "yaw": 0,
+     "y0": 47.83,
+     "y1": 48.23
+    },
+    {
+     "kind": "radio-mast",
+     "at": [
+      -694.98,
+      -520.466
+     ],
+     "w": 0.6,
+     "d": 0.6,
+     "yaw": 0,
+     "y0": 47.83,
+     "y1": 48.23
+    },
+    {
+     "kind": "radio-mast",
+     "at": [
+      -688,
+      -521
+     ],
+     "w": 3.6,
+     "d": 3.6,
+     "yaw": 0,
+     "y0": 47.83,
+     "y1": 63.13
+    }
+   ]
+  },
+  "glasshouse": {
+   "id": "glasshouse",
+   "project": "glasshouse",
+   "kind": "look",
+   "name": "the old glasshouse",
+   "piece": "glasshouse-ruin",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    -308,
+    104
+   ],
+   "yaw": 0,
+   "y": 10.51,
+   "blocks": {
+    "walk": false,
+    "drive": false
+   },
+   "boxes": [
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -311.3,
+      101
+     ],
+     "w": 5.4,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 11.21
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -304.7,
+      101
+     ],
+     "w": 5.4,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 11.21
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -308,
+      107
+     ],
+     "w": 12,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 11.21
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -314,
+      104
+     ],
+     "w": 0.3,
+     "d": 6,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 11.21
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -302,
+      104
+     ],
+     "w": 0.3,
+     "d": 6,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 11.21
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -314,
+      101
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -312,
+      101
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -310,
+      101
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -308,
+      101
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -302,
+      101
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -314,
+      107
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -312,
+      107
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -310,
+      107
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -308,
+      107
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    },
+    {
+     "kind": "glasshouse-ruin",
+     "at": [
+      -302,
+      107
+     ],
+     "w": 0.3,
+     "d": 0.3,
+     "yaw": 0,
+     "y0": 10.51,
+     "y1": 12.75
+    }
+   ]
+  },
+  "street_lamps": {
+   "id": "street_lamps",
+   "project": "street_lamps",
+   "kind": "look",
+   "name": "the square's lamps",
+   "piece": "lamp-posts",
+   "looks": [
+    "before",
+    "scaffold",
+    "after"
+   ],
+   "at": [
+    150,
+    39
+   ],
+   "yaw": 0,
+   "y": 9.87,
+   "blocks": {
+    "walk": false,
+    "drive": false
+   },
+   "boxes": []
   }
+ },
+ "locked": [
+  {
+   "id": "haskett",
+   "name": "Haskett Wood and the mill",
+   "project": "mill_road",
+   "site": "mill_road_trees",
+   "edge": "thicket",
+   "poly": [
+    [
+     -20,
+     -200
+    ],
+    [
+     334,
+     -200
+    ],
+    [
+     430,
+     -1280
+    ],
+    [
+     -20,
+     -1280
+    ]
+   ]
+  },
+  {
+   "id": "upper_meadows",
+   "name": "the upper meadows",
+   "project": "upper_road",
+   "site": "upper_road_washout",
+   "edge": "scarp",
+   "poly": [
+    [
+     -1280,
+     -1280
+    ],
+    [
+     -360,
+     -1280
+    ],
+    [
+     -360,
+     -900
+    ],
+    [
+     -520,
+     -820
+    ],
+    [
+     -1280,
+     -800
+    ]
+   ]
+  },
+  {
+   "id": "east_bank",
+   "name": "the east bank and Orchard Rise",
+   "project": "river_bridge",
+   "site": "bridge_east",
+   "edge": "water",
+   "poly": [
+    [
+     440,
+     -1280
+    ],
+    [
+     1280,
+     -1280
+    ],
+    [
+     1280,
+     1280
+    ],
+    [
+     620,
+     1280
+    ],
+    [
+     620,
+     760
+    ],
+    [
+     262,
+     700
+    ],
+    [
+     336,
+     300
+    ],
+    [
+     334,
+     60
+    ],
+    [
+     350,
+     -200
+    ],
+    [
+     440,
+     -1280
+    ]
+   ]
+  },
+  {
+   "id": "heron_isle",
+   "name": "Heron Isle",
+   "project": "lake_ferry",
+   "site": "ferry_beached",
+   "edge": "water",
+   "poly": [
+    [
+     60,
+     950
+    ],
+    [
+     280,
+     950
+    ],
+    [
+     280,
+     1090
+    ],
+    [
+     60,
+     1090
+    ]
+   ]
+  }
+ ]
 }

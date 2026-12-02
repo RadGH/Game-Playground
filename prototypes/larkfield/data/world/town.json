@@ -209,7 +209,7 @@
     },
     "millyard": {
       "label": "Greaves sawmill",
-      "origin": [318, -540],
+      "origin": [305, -540],
       "preset": {
         "label": "Greaves sawmill",
         "_doc": "Amos's sawmill on the west bank by the mill pond, at the end of the Mill Road (closed by fallen trees until project 1). The water wheel and mill race come with the round-2 sawmill piece.",

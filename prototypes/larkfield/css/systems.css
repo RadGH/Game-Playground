@@ -90,3 +90,49 @@
 .lf-ppl-rewards li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; color: var(--lf-ink-soft); }
 .lf-ppl-rewards li.is-got { color: var(--lf-ink); font-weight: 700; }
 @media (max-width: 420px) { .lf-ppl-row { grid-template-columns: 52px minmax(0, 1fr); } .lf-ppl-love { grid-column: 2; align-items: flex-start; text-align: left; flex-direction: row; flex-wrap: wrap; gap: 6px; } }
+
+/* ---- Animals */
+.lf-ani-bld { display: grid; gap: 8px; padding: 12px 14px; margin-bottom: 12px; border-radius: var(--lf-radius); background: #efe3c4; box-shadow: inset 0 0 0 2px var(--lf-paper-3); }
+.lf-ani-bld-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lf-ani-bld h3 { margin: 0; font: 800 20px/1.1 var(--lf-font-head); }
+.lf-ani-cap { color: var(--lf-field-dark); }
+.lf-ani-comes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.lf-ani-comes em { font-style: normal; padding: 3px 9px; border-radius: 12px; background: var(--lf-paper); font-weight: 700; font-size: 14px; }
+.lf-ani-bld .lf-set-tog { justify-self: start; }
+.lf-ani-young { margin-top: -4px; font-size: 13px; }
+.lf-ani-grid { display: grid; grid-template-columns: minmax(300px, 1.1fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.lf-ani-grid.is-narrow { grid-template-columns: 1fr; }
+.lf-ani-main { position: sticky; top: 0; }
+.lf-ani-grid.is-narrow .lf-ani-main { position: static; }
+.lf-ani-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.lf-ani-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-areas: 'face who mood' 'face care gives'; align-items: center; gap: 4px 12px; width: 100%; min-height: 68px; padding: 6px 10px; border: 2px solid transparent; border-radius: var(--lf-radius); background: var(--lf-paper-2); color: var(--lf-ink); text-align: left; cursor: pointer; }
+.lf-ani-row.is-pet { cursor: default; }
+.lf-ani-row:hover, .lf-ani-row:focus-visible { border-color: var(--lf-ink); outline: none; }
+.lf-ani-row.is-sel { border-color: var(--lf-field-dark); background: #e3efd2; }
+.lf-ani-face { grid-area: face; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 6px; background: linear-gradient(#d9e6c4, #a9c48a); box-shadow: inset 0 0 0 2px rgba(43,42,34,.25); color: rgba(43,42,34,.45); overflow: hidden; }
+.lf-ani-face canvas, .lf-ani-big canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+.lf-ani-who { grid-area: who; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lf-ani-who b { font-size: 17px; }
+.lf-ani-who small, .lf-ani-mood small, .lf-ani-gives small { color: var(--lf-ink-soft); font-size: 13px; }
+.lf-ani-mood { grid-area: mood; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.lf-ani-care { grid-area: care; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--lf-ink-soft); }
+.lf-ani-care span { display: inline-flex; align-items: center; gap: 3px; }
+.lf-ani-care span.is-ok { color: var(--lf-good); font-weight: 700; }
+.lf-ani-care i { font-style: normal; font-weight: 800; }
+.lf-ani-gives { grid-area: gives; text-align: right; }
+.lf-ani-detail { padding: 14px 16px; border: 10px solid var(--lf-paper-3); border-image: var(--lf-fr-paper) 5 fill / 10px / 0 stretch; background: #fbf4df; }
+.lf-ani-big { width: min(220px, 60%); aspect-ratio: 1; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 50% 70%, #b7cf95, #e7efd8 70%); box-shadow: inset 0 0 0 3px rgba(43,42,34,.25); color: rgba(43,42,34,.35); overflow: hidden; }
+.lf-ani-name { margin: 0; text-align: center; font: 800 24px/1.15 var(--lf-font-head); }
+.lf-ani-kind { margin: 2px 0 6px; text-align: center; color: var(--lf-ink-soft); }
+.lf-ani-band { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.lf-ani-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0 0; }
+.lf-ani-facts dt { color: var(--lf-ink-soft); }
+.lf-ani-facts dd { margin: 0; font-weight: 700; }
+.lf-ani-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.lf-ani-movepick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.lf-ani-movehead { width: 100%; margin: 0; font-weight: 800; }
+.lf-ani-shop { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.lf-ani-shop li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border-radius: var(--lf-radius); background: var(--lf-paper-2); }
+.lf-ani-shop li > span:nth-child(2) { grid-column: 1; color: var(--lf-ink-2); }
+.lf-ani-shop li > .lf-coin { grid-column: 2; grid-row: 1; }
+@media (max-width: 420px) { .lf-ani-row { grid-template-columns: 52px minmax(0, 1fr); grid-template-areas: 'face who' 'face mood' 'care care' 'gives gives'; } .lf-ani-mood { align-items: flex-start; flex-direction: row; gap: 8px; } .lf-ani-gives { text-align: left; } }

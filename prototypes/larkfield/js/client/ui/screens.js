@@ -9,5 +9,6 @@ import './report.js';
 import './shop.js';
 import './skills.js';
 import './people.js';
+import './animals.js';
 import './talk.js';
 import './icon-sheet.js';

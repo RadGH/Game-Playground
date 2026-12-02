@@ -28,6 +28,15 @@ let ui = null, mockMsgs = null;
 const PREVIEW_R2 = {
   me: { skills: { farming: { level: 3, xp: 290 }, fishing: { level: 2, xp: 140 }, forestry: { level: 4, xp: 520, perks: { 3: 'woodsman' } }, foraging: { level: 1, xp: 60 }, cooking: { level: 1, xp: 15 } } },
   farmLevel: { level: 2, points: 410, next: 400 },
+  buildings: [{ id: 'coop_1', kind: 'coop', cap: 4, young: false }, { id: 'barn_1', kind: 'barn', cap: 4, young: true, hay: 42 }],
+  silo: { hay: 42, cap: 240 },
+  animals: [
+    { id: 'a1', kind: 'chicken', name: 'Hettie', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 82, home: 'coop_1', today: { fed: true, water: true, pet: true, collected: false } },
+    { id: 'a2', kind: 'chicken', name: 'Pip', born: { season: 'spring', day: 2, year: 1 }, adult: false, content: 55, home: 'coop_1', today: { fed: true, water: true, pet: false } },
+    { id: 'a3', kind: 'cow', name: 'Clover', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 64, home: 'barn_1', today: { fed: false, water: true, pet: true, brush: false } },
+    { id: 'a4', kind: 'cow', name: 'Bramble', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 93, home: 'barn_1', out: true, today: { fed: true, water: true, pet: true, brush: true, out: true } },
+  ],
+  pets: [{ id: 'pet_1', species: 'dog', type: 'low_herder', coat: { pattern: 'bicolour', base: 'red', second: 'white' }, traits: ['brave', 'playful'], name: 'Biscuit', friend: 240, today: { pet: true } }],
   friends: {
     agnes: { level: 3, pts: 270, into: 30, need: 120, week: 1, met: true, mood: 'cheerful', reason: 'The council voted her way on the bandstand', lastGift: { item: 'dandelion', tier: 'liked', date: { season: 'spring', day: 4 } }, told: ['She has run the post office for thirty-one years', 'Thursday is council night'] },
     ezra: { level: 2, pts: 150, into: 10, need: 100, week: 0, met: true, mood: 'content', reason: 'A dry morning for his knees' },

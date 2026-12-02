@@ -52,6 +52,9 @@ export default {
     { name: 'ui-skills', open: ui('skills') },
     { name: 'ui-people', open: ui('people'), input: ['click:.lf-ppl-row', 'wait:300'], area: '.lf-win' },
     { name: 'ui-people-all', open: ui('people', { tab: 'all' }, 'people') },
+    { name: 'ui-animals', open: ui('animals'), input: ['click:.lf-ani-row', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-animals-barn', open: ui('animals', { tab: 'b:barn_1' }, 'animals'), input: ['click:[data-move]', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-animals-pets', open: ui('animals', { tab: 'pets' }, 'animals') },
     { name: 'ui-perk', open: ui('perk'), input: ['click:[data-pick]', 'wait:500'], close: esc },
   ],
 };

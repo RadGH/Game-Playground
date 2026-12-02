@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import { createTabard, loadTabardData } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { resolvePreset, PRESET_FORMAT } from '../../../../../avatar-3d/tabard/js/preset.js';
+import { PEOPLE_LAYER } from './pixel.js';
 
 export const CLIP_MAP = {
   idle: 'Idle_Loop', walk: 'Walk_Loop', jog: 'Jog_Fwd_Loop', stroll: 'Walk_Formal_Loop', talk: 'Idle_Talking_Loop',
@@ -61,7 +62,7 @@ export function createPeople(scene, { tune = () => null, quality = 'medium', sty
     try {
       const spec = await tabardSpec(p.look);
       const t = await createTabard({ ...spec, clip: 'idle', calm: 0.5 });
-      t.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.layers.enable(1); } });
+      t.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.layers.enable(1); o.layers.enable(PEOPLE_LAYER); } });
       if (style) style(t.group);
       if (!P.has(p.id) || !p.want) { t.dispose?.(); return; }
       p.body = t; p.clipNow = null; p.root.add(t.group);

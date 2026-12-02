@@ -61,6 +61,12 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
   const fx = createFx(scene);
   const people = createPeople(scene, { tune: T, quality, style: root => px.style(root) });
   const portrait = createPortrait(three, { px, tune: T, scene });
+  // every world light (sun / moon, sky, the nearest lamps' lights) also lights the people's own picture (pixel.js)
+  let lit = null, litFor = undefined;
+  const worldLights = () => {
+    if (litFor !== lamps) { litFor = lamps; lit = [sky.sun, sky.hemi]; lamps?.group?.traverse(o => { if (o.isLight) lit.push(o); }); }
+    return lit;
+  };
   let world = null, farm = null, crops = null, debris = null, furniture = [], lamps = null, chunks = null, ground = null, hk = null, houses = [];
   let layout = null, t = 0, warmFrames = 0, programsAfterWarm = -1;
   const cost = { calls: 0, triangles: 0 }, timing = { ms: 0 };
@@ -175,7 +181,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       fx.update(dt, { ripe: crops?.ripeSpots || [] });
       if (view.people) people.sync(view.people, pos);
       people.update(dt);
-      px.render(scene, cam.camera, snap, { mask: lamps?.mask, tint: S.tint, night: S.night, flash: W.flash, litRef: S.litRef, exposure, cost });
+      px.render(scene, cam.camera, snap, { mask: lamps?.mask, tint: S.tint, night: S.night, flash: W.flash, litRef: S.litRef, exposure, cost, lights: worldLights() });
       // shader builds: after ~30 warm frames the program count must not grow (rule 29; reported in stats)
       if (++warmFrames === 30) programsAfterWarm = three.info.programs.length;
       timing.ms = timing.ms * 0.9 + (performance.now() - t0) * 0.1;

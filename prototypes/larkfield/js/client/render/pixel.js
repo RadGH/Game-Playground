@@ -27,6 +27,18 @@ const PAL_FRAG = GLSL_OKLAB + GLSL_BAYER + /* glsl */`
   uniform float uDither; uniform float uSpread; uniform float uOutline; uniform vec3 uResLab[4]; uniform vec3 uResRgb[4];
   uniform float uResThr; uniform float uFlash; uniform float uNight; uniform vec3 uTint; uniform sampler2D tMask; uniform float uMaskOn;
   uniform sampler2D tPeople; uniform float uPeopleOn; uniform vec3 uRing; uniform float uLift;
+  float pm(vec2 uv, vec2 o, float x, float y) { return step(0.5, texture2D(tPeople, uv + o * vec2(x, y)).a); }
+  // inside the closed silhouette: a person cell, or between two person cells at most 3 apart along a row, column or diagonal
+  float pClosed(vec2 uv, vec2 o) {
+    float c = 0.0;
+    for (int k = 0; k < 4; k++) {
+      vec2 d = k == 0 ? vec2(1.0, 0.0) : k == 1 ? vec2(0.0, 1.0) : k == 2 ? vec2(1.0, 1.0) : vec2(1.0, -1.0);
+      float a = max(pm(uv, o, d.x, d.y), pm(uv, o, 2.0 * d.x, 2.0 * d.y));
+      float b = max(pm(uv, o, -d.x, -d.y), pm(uv, o, -2.0 * d.x, -2.0 * d.y));
+      c = max(c, a * b);
+    }
+    return c;
+  }
   void main() {
     vec2 t = floor(vUv * uLow2);
     vec2 uv = (t + 0.5) / uLow2;
@@ -39,21 +51,29 @@ const PAL_FRAG = GLSL_OKLAB + GLSL_BAYER + /* glsl */`
       for (int i = 0; i < 4; i++) { vec3 d = lab - uResLab[i]; d.x *= 0.35; float dd = dot(d, d); if (dd < bd) { bd = dd; o = uResRgb[i]; } }
       gl_FragColor = vec4(o, 1.0); return;
     }
-    // people read at every zoom (R2): a 1-cell light ring round every person's silhouette — drawn over whatever stands in
-    // front, so the farmer under a tree or behind a roof is still found — and their own colours lifted a little, so dark
-    // clothes seen from above are never a dark blob
+    // people read at every zoom: a 1-cell light ring round the OUTSIDE of every person's silhouette — drawn over whatever
+    // stands in front, so the farmer under a tree or behind a roof is still found — and inside it the body's own colours,
+    // lifted and a little richer, with no depth ink (at ~10 cells wide the ink between arm, chest and hat ate the whole
+    // body: the person read as a white ghost). Gaps between limbs (up to 2 cells, any direction) count as inside, so the
+    // ring never threads between an arm and the chest.
+    bool person = false;
     if (uPeopleOn > 0.5) {
       vec2 o = 1.0 / uLow2;
-      float me = texture2D(tPeople, uv).r;
+      float me = pm(uv, o, 0.0, 0.0);
       if (me < 0.5) {
-        float l = texture2D(tPeople, uv - vec2(o.x, 0.0)).r, r = texture2D(tPeople, uv + vec2(o.x, 0.0)).r;
-        float d = texture2D(tPeople, uv - vec2(0.0, o.y)).r, u = texture2D(tPeople, uv + vec2(0.0, o.y)).r;
-        // a gap between two limbs (person on both sides) is not the outside: no ring there, only round the silhouette
-        float gap = max(step(0.5, l) * step(0.5, r), step(0.5, d) * step(0.5, u));
-        if (max(max(l, r), max(d, u)) > 0.5 && gap < 0.5) { gl_FragColor = vec4(uRing, 1.0); return; }
-      } else c = c * uLift + vec3(0.035);
+        if (pClosed(uv, o) < 0.5 && max(max(pm(uv, o, -1.0, 0.0), pm(uv, o, 1.0, 0.0)), max(pm(uv, o, 0.0, -1.0), pm(uv, o, 0.0, 1.0))) > 0.5) {
+          gl_FragColor = vec4(uRing, 1.0); return;
+        }
+      } else {
+        // the person's OWN picture (drawn alone, lit by the same sun, sky and lamps), so a farmer under a tree or a roof
+        // shows their clothes, not the leaves over them
+        person = true;
+        c = grade(safe(texture2D(tPeople, uv).rgb) * (1.0 + uFlash * 1.6));
+        float y = dot(c, vec3(0.299, 0.587, 0.114));
+        c = max(mix(vec3(y), c, 1.25), 0.0) * uLift + vec3(0.04);
+      }
     }
-    float e = uOutline > 0.0 ? inkEdge(uv, 1.0, 0.0, vec2(1e5, 2e5)) : 0.0;
+    float e = (uOutline > 0.0 && !person) ? inkEdge(uv, 1.0, 0.0, vec2(1e5, 2e5)) : 0.0;
     c = mix(c, c * vec3(0.22, 0.2, 0.3), step(0.45, e));
     // night, per pixel: what a lamp lights (the lamp-light mask: the pools drawn alone into a small picture) keeps its
     // day colours, everything else slides to its night twin
@@ -84,6 +104,9 @@ const BLIT_FRAG = /* glsl */`
 
 const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);
 
+/** people.js puts every body's meshes on this layer too; render() turns it on for the lights it is given. */
+export const PEOPLE_LAYER = 2;
+
 export function createPixelPass(renderer, { palettes, cellsShort = 216, dither = 0.6 } = {}) {
   const P = new Post(renderer);
   const day = palettes.day.colours, night = palettes.night.colours;
@@ -96,9 +119,8 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
     uResThr: { value: R.threshold ?? 2.2 }, uFlash: { value: 0 },
     tPeople: { value: null }, uPeopleOn: { value: 0 }, uRing: { value: new THREE.Color() }, uLift: { value: 1.25 },
   });
-  // the people mask: everyone on layer 1 (people.js) drawn flat white into a picture the size of the low one
+  // the people picture: everyone on layer 2 (people.js) drawn alone with their own materials; its alpha is the silhouette
   const ringDay = new THREE.Color(...hexRgb(palettes.people?.ring || '#f2efe6')), ringNight = new THREE.Color(...hexRgb(palettes.people?.ringNight || '#aeb8d4'));
-  const maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); maskMat.name = 'people mask';
   const blit = P.pass(BLIT_FRAG, { uLow: { value: new THREE.Vector2(1, 1) }, uSub: { value: new THREE.Vector2() }, uPix: { value: 2 } });
   const patch = bandPatch('larkfield');
   let layout = null;
@@ -129,7 +151,7 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
       pal.uniforms.uDO.value.set(origin[0], origin[1]);
       P.draw(pal, dst);
     },
-    render(scene, camera, snap, { mask = null, night: n = 0, tint = null, flash = 0, litRef = 1, exposure = 1.05, cost = null, people = true } = {}) {
+    render(scene, camera, snap, { mask = null, night: n = 0, tint = null, flash = 0, litRef = 1, exposure = 1.05, cost = null, people = true, lights = [] } = {}) {
       if (!layout) throw new Error('pixel pass: resize() first');
       const { lowW, lowH, pix } = layout;
       // cel bands (the Biome Styles pixel look's numbers)
@@ -154,13 +176,14 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
         renderer.render(mask, camera);
         pal.uniforms.tMask.value = mt.texture; pal.uniforms.uMaskOn.value = 1;
       } else pal.uniforms.uMaskOn.value = 0;
-      if (people) {     // every frame (one draw a person), so its program exists from the start
-        const pt = P.target('lf-people', { w: lowW + 2, h: lowH + 2, nearest: true, float: false });
-        const lay = camera.layers.mask, ov = scene.overrideMaterial, bg = scene.background, fog = scene.fog;
-        camera.layers.set(1); scene.overrideMaterial = maskMat; scene.background = null; scene.fog = null;
-        renderer.setRenderTarget(pt); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, false);
+      if (people) {     // every frame (the people alone, own materials, on layer 2), so its program exists from the start
+        const pt = P.target('lf-people', { w: lowW + 2, h: lowH + 2, depth: true, nearest: true });
+        for (const l of lights) l.layers.enable(PEOPLE_LAYER);
+        const lay = camera.layers.mask, bg = scene.background, sh = renderer.shadowMap.autoUpdate;
+        camera.layers.set(PEOPLE_LAYER); scene.background = null; renderer.shadowMap.autoUpdate = false;
+        renderer.setRenderTarget(pt); renderer.setClearColor(0x000000, 0); renderer.clear(true, true, false);
         renderer.render(scene, camera);
-        camera.layers.mask = lay; scene.overrideMaterial = ov; scene.background = bg; scene.fog = fog;
+        camera.layers.mask = lay; scene.background = bg; renderer.shadowMap.autoUpdate = sh;
         pal.uniforms.tPeople.value = pt.texture; pal.uniforms.uPeopleOn.value = 1;
         pal.uniforms.uRing.value.copy(ringDay).lerp(ringNight, Math.min(1, n));
       } else pal.uniforms.uPeopleOn.value = 0;

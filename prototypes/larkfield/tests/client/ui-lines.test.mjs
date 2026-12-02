@@ -71,7 +71,7 @@ test('the six people rows: birthdays per PLAN §2.18, voice sheets, schedules, T
     assert.equal(p.voice.samples.length, 5, `${id} voice samples`);
     assert.ok(p.voice.uses.length && p.voice.avoids.length);
     assert.ok(hair[p.look.round1.hair], `${id} round-1 hair ${p.look.round1.hair}`);
-    assert.ok(['cloth', 'leather'].includes(p.look.round1.outfit), `${id} round-1 outfit`);
+    assert.ok(['cloth', 'leather', 'sage'].includes(p.look.round1.outfit), `${id} round-1 outfit`);
     assert.ok(p.role && p.short && p.gifts.loved.length >= 3 && p.gifts.disliked.includes('junk'));
     for (const t of p.traits) assert.match(t, /^(early_bird|night_owl|homebody|outdoorsy|gossip|green_thumb|animal_lover|foodie|thrifty|competitive|sentimental|proud|stubborn|shy|tinkerer|artistic|bookworm|storyteller|organiser|worrier|generous)$/, `${id} trait ${t}`);
   }

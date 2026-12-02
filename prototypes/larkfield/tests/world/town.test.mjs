@@ -50,11 +50,14 @@ test('the fuel station is gone (owner ruling 10): the Kettle and a bus stop stan
   assert.ok(P.anchors.some(a => /bus stop/i.test(a.name)));
 });
 
-test('every shop in data/shops.json has a lot with a door', () => {
+test('every shop in data/shops.json has a lot with a door (the market: a square with stalls)', () => {
   const lots = new Map();
   for (const id of IDS) for (const l of plans[id].lots) lots.set(l.id, { l, P: plans[id] });
   for (const [sid, shop] of Object.entries(SHOPS)) {
     if (sid.startsWith('_')) continue;
+    // the market is a square (its stalls are its counters), every other shop a lot with a door
+    const market = Object.values(plans).some(P => (P.desc.markets || []).some(m => m.id === shop.lot) && P.anchors.some(x => x.type === 'stall'));
+    if (market) continue;
     const hit = lots.get(shop.lot);
     assert.ok(hit, `${sid}: lot ${shop.lot}`);
     assert.ok(hit.P.anchors.some(a => a.lot === shop.lot && (a.type === 'door' || a.type === 'home')), `${sid}: a door on ${shop.lot}`);

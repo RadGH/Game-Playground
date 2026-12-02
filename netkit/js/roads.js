@@ -16,6 +16,7 @@
 
 import { makeHeap, smoothLine, simplify, evenPoints, segDist, clamp } from '../../worldbuild/js/core.js';
 import { riverAt } from './rivers.js';
+import { surfaceFor } from './surfaces.js';
 
 const r2 = v => Math.round(v * 100) / 100;
 export const ROAD = {
@@ -108,7 +109,7 @@ export function planRoads(T, rivers, places, exits, { blocked = null } = {}) {
       let pts = smoothLine(evenPoints(simplify(raw, 3), 22, 5), 4).map(p => [r2(p.x), r2(p.z)]);
       pts[0] = [r2(endA.at[0]), r2(endA.at[1])]; pts[pts.length - 1] = [r2(endB.at[0]), r2(endB.at[1])];
       pts = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.3);
-      const rd = { id: 'road' + (roads.length + 1), tier, width: ROAD.tiers[tier].width, pts, ends: [strip(endA), strip(endB)], name };
+      const rd = { id: 'road' + (roads.length + 1), tier, width: ROAD.tiers[tier].width, surface: surfaceFor(tier), pts, ends: [strip(endA), strip(endB)], name };
       roads.push(rd); made.push(rd);
       for (const j of cells) if (onRoad[j] < 0) onRoad[j] = roads.length - 1;
       // the road's whole width on the grid (a later road finds it even when it steps beside the centre cell)

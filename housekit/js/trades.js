@@ -652,6 +652,201 @@ export const TRADE_PROPS = {
     k.solid(0, 0, W + 0.3, 0.3, 2.3);
     return k;
   },
+  // ------------------------------------------------------------------ era town pieces (2026-12-01, Larkfield: "somewhat modern but before cell phones")
+  /** A red public telephone box: a glazed cabinet on a plinth, a sign crown (blank pictogram panels, no text), a domed
+   *  lid, the telephone inside. 1.05 × 1.05 m, 2.9 m tall; its door (−z) opens to the street. */
+  'phone-box'() {
+    const k = pen(), W = 1.05, H = 2.3, RED = '#c8302a';
+    k.box('stone', STONE, W + 0.16, 0.12, W + 0.16, 0, 0.06, 0, 'phone box plinth');
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('paint', RED, 0.12, H, 0.12, sx * (W / 2 - 0.06), 0.12 + H / 2, sz * (W / 2 - 0.06), 'phone box post');
+    for (const [x, z, alongX] of [[0, -W / 2 + 0.03, true], [0, W / 2 - 0.03, true], [-W / 2 + 0.03, 0, false], [W / 2 - 0.03, 0, false]]) {
+      const w = alongX ? W - 0.24 : 0.04, d = alongX ? 0.04 : W - 0.24, bw = alongX ? W - 0.24 : 0.07, bd = alongX ? 0.07 : W - 0.24;
+      k.box('glass', '#d8e8f0', w, 1.5, d, x, 0.67 + 0.75, z, 'phone box glass');
+      for (let i = 1; i < 4; i++) k.box('paint', RED, bw, 0.05, bd, x, 0.67 + i * 0.375, z, 'phone box glazing bar');
+      k.box('paint', RED, bw, 0.55, bd, x, 0.12 + 0.275, z, 'phone box panel');
+    }
+    k.box('paint', RED, W + 0.06, 0.28, W + 0.06, 0, 0.12 + H + 0.14, 0, 'phone box crown');
+    for (const [x, z, w, d] of [[0, -W / 2 - 0.05, 0.7, 0.02], [0, W / 2 + 0.05, 0.7, 0.02], [-W / 2 - 0.05, 0, 0.02, 0.7], [W / 2 + 0.05, 0, 0.02, 0.7]]) k.box('paint', '#f4ecd8', w, 0.16, d, x, 0.12 + H + 0.14, z, 'phone box sign');
+    k.box('paint', RED, W + 0.14, 0.08, W + 0.14, 0, 0.12 + H + 0.32, 0, 'phone box lid');
+    k.blob('paint', RED, 0.5, 0, 0.12 + H + 0.38, 0, 'phone box dome', { sc: [1.1, 0.32, 1.1] });
+    k.box('iron', '#30302e', 0.22, 0.3, 0.12, 0, 1.35, W / 2 - 0.14, 'telephone');
+    k.solid(0, 0, W + 0.2, W + 0.2, 0.12 + H + 0.5);
+    return k;
+  },
+  /** A country bus stop: a timber shelter with a shingle roof, a back wall and a bench inside, and a sign pole with a
+   *  round plate (a bus pictogram) beside it. 3.2 × 1.5 m; the open side (−z) faces the road. */
+  'bus-stop'() {
+    const k = pen(), W = 3.2, D = 1.5, H = 2.3;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', W_TINT, 0.14, H, 0.14, sx * (W / 2 - 0.07), H / 2, sz * (D / 2 - 0.07), 'shelter post');
+    k.box('planks', '#d8bc98', W - 0.28, H - 0.3, 0.08, 0, (H - 0.3) / 2 + 0.15, D / 2 - 0.14, 'shelter back');
+    for (const sx of [-1, 1]) k.box('planks', '#d0b490', 0.08, H - 0.9, D - 0.5, sx * (W / 2 - 0.16), (H - 0.9) / 2 + 0.6, 0.12, 'shelter side');
+    k.box('shingles', '#ffffff', W + 0.4, 0.12, D + 0.6, 0, H + 0.12, 0.05, 'shelter roof', { r: [0.14, 0, 0], under: 'planks' });
+    k.box('planks', '#e4cca8', W - 0.6, 0.07, 0.42, 0, 0.46, D / 2 - 0.4, 'bench');
+    for (const sx of [-1, 1]) k.box('timber', W_DARK, 0.08, 0.42, 0.36, sx * (W / 2 - 0.5), 0.21, D / 2 - 0.4, 'bench leg');
+    k.cyl('iron', '#c8c8c8', 0.04, 0.04, 2.6, W / 2 + 0.5, 1.3, -D / 2 + 0.2, 'bus stop pole', { n: 6 });
+    k.cyl('paint', '#e8d84a', 0.3, 0.3, 0.04, W / 2 + 0.5, 2.45, -D / 2 + 0.17, 'bus stop plate', { n: 14, r: [Math.PI / 2, 0, 0] });
+    k.box('paint', '#2a5a8a', 0.34, 0.16, 0.03, W / 2 + 0.5, 2.45, -D / 2 + 0.13, 'bus stop pictogram');
+    k.solid(0, 0, W, D, H + 0.04); k.solid(W / 2 + 0.5, -D / 2 + 0.2, 0.62, 0.2, 2.6);
+    return k;
+  },
+  /** A bandstand: an octagonal stone-and-plank stage 0.8 m up with steps at the front (−z), eight slim iron columns, a
+   *  rail between them (open at the steps) and an octagonal shingle roof with a gilt finial. 8.4 m across. */
+  bandstand() {
+    const k = pen(), R = 4.2, Hs = 0.8, Hc = 3.0, n = 8, IRON = '#3c4a44';
+    k.cyl('stone', STONE, R, R + 0.1, Hs - 0.1, 0, (Hs - 0.1) / 2, 0, 'bandstand base', { n });
+    k.cyl('planks', '#e0c8a8', R - 0.05, R - 0.05, 0.1, 0, Hs - 0.05, 0, 'bandstand floor', { n });
+    for (let i = 0; i < 3; i++) k.box('stone', '#c8c0b4', 2.2, (i + 1) * Hs / 4, 0.4, 0, (i + 1) * Hs / 8, -R + 0.05 - (2 - i) * 0.4 - 0.3, 'bandstand step');
+    const col = i => { const a = (i + 0.5) / n * Math.PI * 2; return [Math.sin(a) * (R - 0.25), Math.cos(a) * (R - 0.25)]; };
+    for (let i = 0; i < n; i++) {
+      const [x, z] = col(i), [x2, z2] = col(i + 1);
+      k.cyl('iron', IRON, 0.08, 0.1, Hc, x, Hs + Hc / 2, z, 'bandstand column', { n: 6 });
+      if (!((z + z2) / 2 < -R * 0.8)) k.beam([x, Hs + 0.9, z], [x2, Hs + 0.9, z2], 0.06, 0.06, 'iron', IRON, 'bandstand rail');   // open at the steps
+    }
+    k.cone('shingles', '#ffffff', R + 0.5, 1.6, 0, Hs + Hc + 0.8, 0, 'bandstand roof', { n, under: 'planks' });
+    k.cyl('iron', '#c8a030', 0.05, 0.02, 0.8, 0, Hs + Hc + 2.0, 0, 'bandstand finial', { n: 6 });
+    k.solid(0, 0, 2 * R * 0.93, 2 * R * 0.93, Hs + 0.9); k.solid(0, 0, 2 * R * 0.66, 2 * R + 0.2, Hs + 0.9); k.solid(0, 0, 2 * R + 0.2, 2 * R * 0.66, Hs + 0.9);
+    k.solid(0, -R - 0.5, 2.3, 1.7, Hs * 0.75);
+    return k;
+  },
+  /** The flower clock: a round bed with a stone kerb, twelve hour stones, two iron hands on a centre post. p.look 'bare'
+   *  (bare earth, a few weeds: before the project) or 'planted' (rings of flowers). 7 m across. */
+  'flower-clock'(r, p = {}) {
+    const k = pen(), R = 3.5, planted = p.look === 'planted';
+    k.cyl('stone', STONE, R, R + 0.05, 0.3, 0, 0.15, 0, 'clock kerb', { n: 24 });
+    k.cyl('soil', planted ? '#e8d8c8' : '#d8c4a8', R - 0.2, R - 0.2, 0.06, 0, 0.32, 0, 'flower bed soil', { n: 24 });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; k.box('stone', '#e8e0d4', 0.26, 0.12, 0.26, Math.sin(a) * (R - 0.45), 0.41, -Math.cos(a) * (R - 0.45), 'hour stone'); }
+    if (planted) for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 10 + ring * 6; i++) {
+      const a = (i + ring * 0.5) / (10 + ring * 6) * Math.PI * 2, rr = 0.8 + ring * 0.8;
+      k.blob('flowers', ['#ffffff', '#f0d0e0', '#f8e8a0'][ring], 0.2, Math.sin(a) * rr, 0.44, Math.cos(a) * rr, 'flower bed soil', { sc: [1, 0.6, 1] });
+    } else for (let i = 0; i < 7; i++) { const a = r() * Math.PI * 2, rr = 0.6 + r() * 2.2; k.blob('ivy', '#a8b878', 0.14, Math.sin(a) * rr, 0.38, Math.cos(a) * rr, 'flower bed soil', { sc: [1, 0.5, 1] }); }
+    k.cyl('iron', '#3c3c3a', 0.08, 0.1, 0.9, 0, 0.75, 0, 'clock post', { n: 8 });
+    k.box('iron', '#2e2e2c', 0.12, 0.06, 1.6, -0.36, 1.12, -0.7, 'clock hand', { r: [0, 0.5, 0] });
+    k.box('iron', '#2e2e2c', 0.12, 0.06, 2.4, 0.82, 1.18, 0.74, 'clock hand', { r: [0, 2.3, 0] });
+    k.solid(0, 0, 2 * R * 0.98, 2 * R * 0.98, 0.47); k.solid(0, 0, 2 * R * 0.98, 2 * R * 0.98, 0.47, Math.PI / 4); k.solid(0, 0, 2 * R * 0.72, 2 * R * 0.72, 1.21);
+    return k;
+  },
+  /** A pavement chalkboard: an A-frame of two framed slate boards with chalk lines (no words — pictures only). */
+  chalkboard() {
+    const k = pen(), W = 0.7, H = 1.1, a = 0.22;
+    for (const sz of [-1, 1]) {
+      const zc = sz * (H / 2 * Math.sin(a) + 0.03);
+      k.box('timber', W_TINT, W, H, 0.05, 0, H / 2 * Math.cos(a), zc, 'chalkboard frame', { r: [sz * a, 0, 0] });
+      k.box('slate', '#3a4046', W - 0.12, H - 0.16, 0.03, 0, H / 2 * Math.cos(a), zc + sz * 0.035, 'chalkboard', { r: [sz * a, 0, 0] });
+      for (let i = 0; i < 4; i++) { const y = 0.35 + i * 0.16; k.box('paint', '#f0f0e8', 0.3 + (i % 2) * 0.15, 0.025, 0.01, -0.05, y, sz * (y * Math.tan(a) + 0.075), 'chalk', { r: [sz * a, 0, 0] }); }
+    }
+    k.solid(0, 0, W + 0.04, 2 * H * Math.sin(a) + 0.2, H * Math.cos(a) + 0.02);
+    return k;
+  },
+  /** An era street lamp: a cast-iron post on a round base, a cross arm, a glass lantern (its glass is the lamp) under a cap. 4.5 m. */
+  'lamp-post'() {
+    const k = pen(), H = 3.8, IRON = '#2e3a36';
+    k.cyl('iron', IRON, 0.16, 0.2, 0.5, 0, 0.25, 0, 'lamp base', { n: 8 });
+    k.cyl('iron', IRON, 0.07, 0.09, H, 0, 0.5 + H / 2, 0, 'lamp post', { n: 8 });
+    k.box('iron', IRON, 0.5, 0.05, 0.05, 0, 0.5 + H - 0.3, 0, 'lamp arm');
+    k.cyl('glass', '#ffe6b0', 0.16, 0.12, 0.42, 0, 0.5 + H + 0.18, 0, 'lamp glass', { n: 6 });
+    k.cone('iron', IRON, 0.24, 0.22, 0, 0.5 + H + 0.5, 0, 'lamp cap', { n: 6 });
+    k.solid(0, 0, 0.42, 0.42, 0.5 + H + 0.61);
+    return k;
+  },
+  // ------------------------------------------------------------------ "before" barriers and looks (town projects)
+  /** Fallen trees across a road (the Mill Road before its project): three big trunks (0.6-0.75 m thick — trees are big,
+   *  lessons rule 74) lying across, a torn-up root plate, snapped branches and dead leaf clumps. 16 × 8 m; blocks the way. */
+  'fallen-trees'(r) {
+    const k = pen(), BARK = '#b89a78';
+    const trunks = [[-1.6, 0.75, 14, 0.06], [1.7, 0.62, 13, -0.1], [0.1, 0.68, 12, 0.02]];
+    trunks.forEach(([z, rad, len, yaw], i) => {
+      const y = i === 2 ? rad + 0.55 : rad;
+      log(k, 0, y, z, len, rad, Math.PI / 2 + yaw, BARK);
+      if (i === 0) {                                     // the root plate stood up at the east end
+        const ex = len / 2 + 0.3;
+        k.cyl('mud', '#ffffff', rad * 2.4, rad * 2.4, 0.5, ex, rad * 2.4, z, 'root plate', { n: 9, r: [0, 0, Math.PI / 2] });
+        for (let j = 0; j < 5; j++) k.rod([ex + 0.2, rad * 2.4, z], [ex + 0.8, rad * 2.4 + (r() - 0.5) * 2.4, z + (r() - 0.5) * 2.4], 0.08, 'timber', '#c8a888', 'root');
+      }
+      for (let j = 0; j < 3; j++) {
+        const t = (j / 2 - 0.5) * len * 0.7, side = (i + j) % 2 ? 1 : -1, bz = z + side * 0.4;
+        k.rod([t, y + rad * 0.6, z], [t + (r() - 0.5), y + 1.2 + r() * 0.6, bz + side * 0.8], 0.1, 'timber', BARK, 'branch');
+        k.blob('ivy', '#9a8a58', 0.7, t, y + 1.5, bz + side * 0.9, 'dead leaves', { sc: [1.3, 0.55, 1.0] });
+      }
+    });
+    k.solid(0, 0, 14.6, 7.2, 2.6); k.solid(7.6, -1.6, 1.4, 3.8, 3.6);
+    return k;
+  },
+  /** A washed-out road (the upper road before its project): the tarmac broken off in slabs into a gully of mud and
+   *  stones, a striped wooden barrier in front (−z). 12 × 8 m; blocks the way. */
+  'road-washout'(r) {
+    const k = pen();
+    k.box('mud', '#ffffff', 12, 0.08, 4.5, 0, 0.03, 0.5, 'washout');
+    for (let i = 0; i < 9; i++) k.blob('stone', ['#c8c0b4', '#b0a89c', '#d0c8bc'][i % 3], 0.35 + r() * 0.3, -5 + i * 1.25, 0.15, 0.4 + (r() - 0.5) * 2.4, 'washout stones', { sc: [1.2, 0.6, 1] });
+    for (let i = 0; i < 5; i++) k.box('slate', '#4a4c50', 1.8, 0.14, 1.3, -4.8 + i * 2.4, 0.22, -1.6, 'broken slab', { r: [0.22, (r() - 0.5) * 0.4, (r() - 0.5) * 0.2] });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', W_TINT, 0.08, 1.0, 0.08, sx * 2.2, 0.48, -3.9 + sz * 0.18, 'barrier leg', { r: [sz * 0.2, 0, 0] });
+    for (let i = 0; i < 6; i++) k.box('paint', i % 2 ? '#f0ece0' : '#c83a2a', 0.75, 0.22, 0.06, -1.875 + i * 0.75, 0.9, -3.9, 'barrier board');
+    k.solid(0, -0.05, 12, 5.7, 0.5); k.solid(0, -3.9, 4.8, 0.6, 1.02);
+    return k;
+  },
+  /** The beached ferry (before the lake ferry project): a flat plank barge with a little wheelhouse, run up the shore and
+   *  listing, its ramp (−z) down on the sand, a coil of rope. 12 × 5 m. */
+  'ferry-beached'() {
+    const k = pen(), L = 12, W = 5, list = 0.06;
+    k.box('planks', '#c8a880', W, 0.9, L, 0, 0.45, 0, 'ferry hull', { r: [0, 0, list] });
+    k.box('planks', '#e0c8a8', W + 0.1, 0.1, L - 0.4, 0, 0.95, 0, 'ferry deck', { r: [0, 0, list] });
+    for (const sx of [-1, 1]) k.box('timber', W_DARK, 0.14, 0.5, L - 1, sx * (W / 2 - 0.07), 1.25 + sx * W / 2 * list, 0, 'ferry rail');
+    k.box('planks', '#e8e0d0', 2.2, 2.0, 2.2, 0.8, 2.0, 3.0, 'wheelhouse');
+    k.box('glass', '#c8d8e0', 1.8, 0.6, 0.06, 0.8, 2.5, 1.86, 'wheelhouse window');
+    k.box('slate', '#6a7078', 2.5, 0.1, 2.5, 0.8, 3.05, 3.0, 'wheelhouse roof');
+    k.box('planks', '#c0a07c', W - 0.6, 0.12, 2.6, 0, 0.45, -L / 2 - 1.2, 'ferry ramp', { r: [-0.32, 0, 0] });
+    k.cyl('cloth', '#d8c8a0', 0.4, 0.4, 0.2, -1.4, 1.1, -2.5, 'rope coil', { n: 10 });
+    k.solid(0, 0, W + 0.4, L, 3.1); k.solid(0, -L / 2 - 1.2, W - 0.6, 2.6, 0.9);
+    return k;
+  },
+  /** Boards over a building's front (shut or boarded up before its project): planks nailed across its door and windows,
+   *  a few askew. p.w = the front's width in metres (default 9). Place it on the front wall, 6 cm proud (rule 83). */
+  boarded(r, p = {}) {
+    const k = pen(), W = p.w || 9, n = Math.max(2, Math.round(W / 3));
+    for (let i = 0; i < n; i++) {
+      const x = -W / 2 + W / n * (i + 0.5), door = i === Math.floor(n / 2), y0 = door ? 0.3 : 1.1, rows = door ? 5 : 3;
+      for (let j = 0; j < rows; j++) k.box('planks', ['#d4b48c', '#c8a880', '#dcc0a0'][j % 3], 1.4, 0.2, 0.05, x, y0 + j * 0.42, -0.06, 'boards', { r: [0, 0, (r() - 0.5) * 0.3] });
+      k.box('planks', '#c0a07c', 1.6, 0.2, 0.05, x, y0 + (rows - 1) * 0.21, -0.12, 'boards', { r: [0, 0, i % 2 ? 0.55 : -0.55] });
+    }
+    k.solid(0, -0.09, W, 0.18, 2.1);
+    return k;
+  },
+  /** The radio mast on Beacon Hill: a lattice tower of three legs with cross bracing on a concrete pad, three guy anchors.
+   *  p.look 'old' (before its project: rusty, a snapped top section hanging) or 'new' (18 m, an aerial and a red lamp). */
+  'radio-mast'(r, p = {}) {
+    const k = pen(), old = p.look !== 'new', H = old ? 15 : 18, base = 1.4, top = 0.35, STEEL = old ? '#b88a6a' : '#d8d8d4';
+    k.box('stone', '#d0ccc4', base * 2 + 0.8, 0.3, base * 2 + 0.8, 0, 0.15, 0, 'mast pad');
+    const legs = [0, 1, 2].map(i => i / 3 * Math.PI * 2);
+    const at = (a, y) => { const rr = base + (top - base) * y / H; return [Math.sin(a) * rr, y + 0.3, Math.cos(a) * rr]; };
+    for (const a of legs) k.rod(at(a, 0), at(a, H), 0.06, 'iron', STEEL, 'mast leg');
+    for (let s = 0; s < 6; s++) {
+      const y0 = s * H / 6, y1 = (s + 1) * H / 6;
+      legs.forEach((a, i) => { const b = legs[(i + 1) % 3]; k.rod(at(a, y0), at(b, y1), 0.025, 'iron', STEEL, 'mast brace'); k.rod(at(a, y1), at(b, y1), 0.025, 'iron', STEEL, 'mast brace'); });
+    }
+    if (old) { const t = at(0, H); k.rod(t, [t[0] + 0.6, t[1] - 2.4, t[2] + 0.3], 0.04, 'iron', STEEL, 'mast broken top'); }
+    else { k.cyl('iron', '#e8e8e4', 0.04, 0.04, 3, 0, H + 1.8, 0, 'mast aerial', { n: 6 }); k.blob('glass', '#ff5040', 0.14, 0, H + 3.4, 0, 'mast lamp'); }
+    for (const a of legs) { const x = Math.sin(a + 0.6) * 7, z = Math.cos(a + 0.6) * 7; k.box('stone', '#c8c4bc', 0.6, 0.4, 0.6, x, 0.2, z, 'guy anchor'); k.solid(x, z, 0.6, 0.6, 0.4); }
+    k.solid(0, 0, base * 2 + 0.8, base * 2 + 0.8, H + 0.3);
+    return k;
+  },
+  /** The old glasshouse ruin on the farm (project 7 restores it): a low stone sill wall round a 12 × 6 m floor (a doorway
+   *  in the front, −z), the iron frame half standing (ribs, a ridge bar, a few panes left), weeds inside. */
+  'glasshouse-ruin'(r) {
+    const k = pen(), W = 12, D = 6, h = 0.7, RIB = '#5a6a64';
+    for (const sx of [-1, 1]) { k.box('stone', '#c8a898', W / 2 - 0.6, h, 0.3, sx * (W / 4 + 0.3), h / 2, -D / 2, 'glasshouse sill'); k.solid(sx * (W / 4 + 0.3), -D / 2, W / 2 - 0.6, 0.3, h); }
+    k.box('stone', '#c8a898', W, h, 0.3, 0, h / 2, D / 2, 'glasshouse sill'); k.solid(0, D / 2, W, 0.3, h);
+    for (const sx of [-1, 1]) { k.box('stone', '#c8a898', 0.3, h, D, sx * W / 2, h / 2, 0, 'glasshouse sill'); k.solid(sx * W / 2, 0, 0.3, D, h); }
+    for (let i = 0; i <= 6; i++) {
+      if (i === 4 || i === 5) continue;                  // fallen ribs
+      const x = -W / 2 + W * i / 6;
+      for (const sz of [-1, 1]) k.rod([x, h, sz * D / 2], [x, 2.2, sz * D / 2], 0.04, 'iron', RIB, 'glasshouse rib');
+      k.rod([x, 2.2, -D / 2], [x, 3.4, 0], 0.04, 'iron', RIB, 'glasshouse rafter'); k.rod([x, 3.4, 0], [x, 2.2, D / 2], 0.04, 'iron', RIB, 'glasshouse rafter');
+    }
+    k.rod([-W / 2, 3.4, 0], [0, 3.4, 0], 0.05, 'iron', RIB, 'glasshouse ridge');
+    for (let i = 0; i < 4; i++) k.box('glass', '#d0e0dc', 1.9, 1.2, 0.03, -W / 2 + 1 + i * 2, 1.5, D / 2 - 0.05, 'glasshouse pane');
+    for (let i = 0; i < 8; i++) k.blob('ivy', '#90a860', 0.4 + r() * 0.3, -W / 2 + 1 + r() * (W - 2), 0.2, -D / 2 + 0.8 + r() * (D - 1.6), 'weeds', { sc: [1.2, 0.7, 1.2] });
+    for (const sz of [-1, 1]) for (let i = 0; i <= 6; i++) if (i !== 4 && i !== 5) k.solid(-W / 2 + W * i / 6, sz * D / 2, 0.3, 0.3, 2.24);
+    return k;
+  },
 };
 
 /** The colliders of a placed trade / farm piece in the world ({ kind, at, w, d, yaw, y0, y1 }), or null when the kind is not one of these. */

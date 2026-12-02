@@ -362,6 +362,7 @@ export function tuftMaterials(atlas, { cheap = false, wind = m => m } = {}) {
   wind(color, 0.45);
   tuftShader(color, cheap ? 'ow-tuft-lambert' : 'ow-tuft-std', atlas);
   softLeafShadow(color);
+  color.userData.kind = 'leaf';                  // material kind tag (pixel-art pass ink)
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas.texture, alphaTest: 0.42, side: THREE.DoubleSide });
   wind(depth, 0.45);
   tuftShader(depth, 'ow-tuft-depth', atlas);

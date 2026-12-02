@@ -1091,6 +1091,7 @@ export function describeTerraceWall(w, S) {
  * width, length }. The deck, parapets and rails are each ONE piece that follows the hump (no joints to flicker).
  */
 export function describeBridge(b, S) {
+  if (b.broken) return brokenBridge(b, S);
   if (isMoreBridge(b.kind)) return describeMoreBridge(b, S);   // js/bridges.js + js/bridge-data.js
   const K = b.kind === 'stone' ? 'stone' : 'wood', B = S.bridges[K];
   const [ax, az] = b.a, dx = b.b[0] - ax, dz = b.b[1] - az, L = Math.hypot(dx, dz);
@@ -1260,4 +1261,38 @@ export function houseInput(h, { yards = [], heightAt = null, quality = 'medium' 
     house,
     ctx: { quality, streetY: heightAt && h.door?.at ? r3(heightAt(h.door.at[0], h.door.at[1])) : r3(h.floorY - 0.12), yard: y ? { d: y.d, y: y.y } : null },
   };
+}
+
+/**
+ * A BROKEN bridge (2026-12-01, Larkfield's river bridge before its project): b.broken = true (or the gap's share of the
+ * span, default 0.34) — the same kind drawn as two stubs from each bank, the middle gone (rubble and a fallen beam in the
+ * water under the gap), a plank barrier across each stub's open end. Returns describeBridge's shape + { broken: true,
+ * open: false, gap: [[x, z], [x, z]] (the stub ends), decks: [stub deck lines] }; deck = the first stub's line. Draw the
+ * whole bridge with the same b and no broken flag once it is mended.
+ */
+function brokenBridge(b, S) {
+  const share = typeof b.broken === 'number' ? b.broken : 0.34;
+  const [ax, az] = b.a, dx = b.b[0] - ax, dz = b.b[1] - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+  const ya = b.ya ?? b.y ?? 0, yb = b.yb ?? b.y ?? ya, hump = b.arch ?? S.bridges[b.kind === 'stone' ? 'stone' : 'wood']?.arch ?? 0;
+  const yAt = u => ya + (yb - ya) * u / L + hump * Math.sin(Math.PI * u / L);
+  const u0 = L * (1 - share) / 2, u1 = L - u0, at = u => [r3(ax + ux * u), r3(az + uz * u)];
+  const { broken, arch, ...rest } = b;
+  const A = describeBridge({ ...rest, a: b.a, b: at(u0), ya, yb: r3(yAt(u0)), arch: 0, spans: 1 }, S);
+  const B2 = describeBridge({ ...rest, a: at(u1), b: b.b, ya: r3(yAt(u1)), yb, arch: 0, spans: 1 }, S);
+  const W = b.width ?? A.width ?? 5, yaw = Math.atan2(dx, dz), base = b.base ?? Math.min(ya, yb) - 2.5, parts = [...A.parts, ...B2.parts], boxes = [...A.boxes, ...B2.boxes];
+  const r = rngFor(Math.round(ax * 31 + az * 17) >>> 0, 'broken bridge');
+  for (const [u, sgn] of [[u0, 1], [u1, -1]]) {               // a plank barrier across each open end
+    const [x, z] = at(u - sgn * 0.6), y = yAt(u);
+    parts.push({ s: 'box', m: 'paint', t: '#c83a2a', w: r3(W - 0.4), h: 0.2, d: 0.08, p: [x, r3(y + 0.95), z], r: [0, r3(yaw), 0], tag: 'bridge barrier' });
+    parts.push({ s: 'box', m: 'paint', t: '#f0ece0', w: r3(W - 0.4), h: 0.2, d: 0.08, p: [x, r3(y + 0.55), z], r: [0, r3(yaw), 0], tag: 'bridge barrier' });
+    for (const sx of [-1, 1]) parts.push({ s: 'box', m: 'timber', t: '#dcc4a8', w: 0.1, h: 1.1, d: 0.1, p: [r3(x + uz * sx * (W / 2 - 0.3)), r3(y + 0.55), r3(z - ux * sx * (W / 2 - 0.3))], tag: 'bridge barrier' });
+    boxes.push({ kind: 'bridge barrier', at: [x, z], w: W, d: 0.3, yaw: r3(yaw), y0: r3(y), y1: r3(y + 1.1) });
+  }
+  for (let i = 0; i < 6; i++) {                              // rubble and a fallen beam in the water under the gap
+    const u = u0 + (u1 - u0) * (0.15 + 0.7 * r()), off = (r() - 0.5) * W, [x, z] = at(u);
+    parts.push({ s: 'blob', m: b.kind === 'stone' ? 'stone' : 'timber', t: '#c8c0b4', rad: r3(0.5 + r() * 0.4), p: [r3(x + uz * off), r3(base + 0.3), r3(z - ux * off)], tag: 'bridge rubble' });
+  }
+  const [mx, mz] = at(L / 2);
+  parts.push({ s: 'box', m: 'timber', t: '#c8a888', w: 0.4, h: 0.4, d: r3((u1 - u0) * 0.8), p: [mx, r3(base + 0.6), mz], r: [0.25, r3(yaw + 0.3), 0], tag: 'bridge rubble' });
+  return { ...A, parts, boxes, deck: A.deck, decks: [A.deck, B2.deck], length: L, broken: true, open: false, gap: [at(u0), at(u1)] };
 }

@@ -2,15 +2,16 @@
 // one field, each labelled over the 3D view (no browser tooltips): the blacksmith's forge, charcoal burner, butcher and
 // smokehouse, tannery, carpenter, cooper, potter, weaver and dyer, baker, brewer; pig sty, sheep fold, cattle byre,
 // stable yard, hen yard, kitchen garden, farmyard. Built through the public entry point: build({ workyards }).
-// ?mode=trades&tgroup=all|trade|farm&tseed=<n>
+// ?mode=trades&tgroup=all|trade|farm|era&tseed=<n>   (era = the era town pieces + project before / after looks, 2026-12-01)
 import { industryList } from './trades.js';
 
 export function tradesTab(P) {
   const { state, $, el, fmt } = P;
   const Q = new URLSearchParams(location.search);
-  state.tgroup = ['all', 'trade', 'farm'].includes(Q.get('tgroup')) ? Q.get('tgroup') : 'all';
+  state.tgroup = ['all', 'trade', 'farm', 'era'].includes(Q.get('tgroup')) ? Q.get('tgroup') : 'all';
   state.tseed = +(Q.get('tseed') || 1);
   function build() {
+    if (state.tgroup === 'era') return buildEra();
     const S = P.styles(), list = industryList(S).filter(w => state.tgroup === 'all' || w.group === state.tgroup);
     const phone = P.stageWidth() < 700, cols = phone ? 3 : 4, cw = 22, cd = 19;
     const rows = Math.ceil(list.length / cols);
@@ -26,13 +27,31 @@ export function tradesTab(P) {
     const c = P.controls(), cam = P.camera();
     c.target.set(W / 2, 0, D / 2); cam.position.set(W / 2 - 8, Math.max(W, D) * 0.75 + 18, D / 2 + Math.max(W, D) * 0.75 + 12); c.update();
   }
+  /** Era & projects (2026-12-01, Larkfield): the era town pieces and the town projects' before / after looks, a broken and a mended bridge. */
+  function buildEra() {
+    const list = ERA, phone = P.stageWidth() < 700, cols = phone ? 3 : 4, cw = 20, cd = 20, rows = Math.ceil(list.length / cols) + 1;
+    const at = i => [(i % cols) * cw, Math.floor(i / cols) * cd];
+    const desc = { seed: state.tseed, culture: state.culture, quality: state.quality, props: list.map(([kind, , extra], i) => ({ kind, at: at(i), facing: Math.PI, ...(extra || {}) })),
+      bridges: [{ a: [0, rows * cd - cd + 4], b: [24, rows * cd - cd + 4], y: 1.6, base: -1, kind: 'stone', width: 6, broken: true }, { a: [36, rows * cd - cd + 4], b: [60, rows * cd - cd + 4], y: 1.6, base: -1, kind: 'stone', width: 6 }] };
+    const res = P.hk().build(desc, {});
+    P.addBuilt(res);
+    list.forEach(([, label], i) => P.label(label, [at(i)[0], 7, at(i)[1] + 6], 'row'));
+    P.label('Broken bridge (before)', [12, 6, rows * cd - cd + 9], 'row'); P.label('Mended (after)', [48, 6, rows * cd - cd + 9], 'row');
+    const W = Math.max((cols - 1) * cw, 60), D = rows * cd;
+    P.content.add(P.groundMesh(-cw / 2 - 2, -cd / 2 - 2, W + cw / 2 + 2, D, () => -0.03, 4));
+    P.showDesc(desc, 'props: the era pieces (TRADE_PROPS); bridges: broken: true for the before look');
+    P.statRows($('tstats'), [['Pieces', fmt(list.length)], ['Collision boxes', fmt(res.stats.boxes)], ['Triangles', fmt(res.stats.triangles)]]);
+    P.frame(Math.max(W, D) * 0.6 + 12, P.v3(W / 2, 0, D / 2), true);
+    const c = P.controls(), cam = P.camera();
+    c.target.set(W / 2, 0, D / 2); cam.position.set(W / 2 - 8, Math.max(W, D) * 0.75 + 18, D / 2 + Math.max(W, D) * 0.75 + 12); c.update();
+  }
   function sync() {
     const chips = (box, items, get, set) => box.replaceChildren(...items.map(([v, text]) => {
       const b = el('button', { type: 'button', class: 'hk-chip', role: 'radio', 'aria-checked': String(get() === v), text });
       b.addEventListener('click', () => { set(v); P.syncPanel(); P.rebuild(); });
       return b;
     }));
-    chips($('tgroup'), [['all', 'All'], ['trade', 'Trades'], ['farm', 'Farm']], () => state.tgroup, v => { state.tgroup = v; });
+    chips($('tgroup'), [['all', 'All'], ['trade', 'Trades'], ['farm', 'Farm'], ['era', 'Era & projects']], () => state.tgroup, v => { state.tgroup = v; });
     $('tseed').textContent = String(state.tseed);
   }
   function wire() {
@@ -42,3 +61,8 @@ export function tradesTab(P) {
   function url(u) { if (state.mode === 'trades') { u.searchParams.set('tgroup', state.tgroup); u.searchParams.set('tseed', state.tseed); } else { u.searchParams.delete('tgroup'); u.searchParams.delete('tseed'); } }
   return { build, sync, wire, url };
 }
+
+const ERA = [['phone-box', 'Phone box'], ['bus-stop', 'Bus stop'], ['bandstand', 'Bandstand'], ['chalkboard', 'Chalkboard'], ['lamp-post', 'Street lamp'],
+  ['notice-board', 'Notice board'], ['flower-clock', 'Flower clock (bare)'], ['flower-clock', 'Flower clock (planted)', { look: 'planted' }], ['radio-mast', 'Radio mast (old)'],
+  ['radio-mast', 'Radio mast (new)', { look: 'new' }], ['fallen-trees', 'Fallen trees (road closed)'], ['road-washout', 'Washed-out road'], ['ferry-beached', 'Beached ferry'],
+  ['boarded', 'Boarded front'], ['glasshouse-ruin', 'Glasshouse ruin']];

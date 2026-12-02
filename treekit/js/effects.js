@@ -90,6 +90,7 @@ export function createFallingLeaves({ wind, sources = [], count = 300, season = 
   geo.setAttribute('aSrc', aSrc); geo.setAttribute('aSrc2', aSrc2); geo.setAttribute('aMore', aMore); geo.setAttribute('aCellR', aCellR);
   const atlas = cards();
   const mat = new THREE.MeshLambertMaterial({ map: atlas.texture, alphaTest: 0.45, side: THREE.DoubleSide });
+  mat.userData.kind = 'leaf';                    // material kind tag (pixel-art pass ink)
   const uLeafLife = { value: new THREE.Vector3(life, fall, rest) };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, wind.uniforms, { uLeafLife });

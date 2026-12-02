@@ -10,7 +10,8 @@
 // The pure half (no three.js — for a server, a test or a bot) is js/layout.js describeLayout(): the same houses, parts
 // and boxes. README "Use it in another game" has the full list of fields.
 import * as THREE from 'three';
-import { loadHouseKit } from './build.js';
+import { loadHouseKit, setCutaway, setNight, setLit } from './build.js';
+export { setCutaway, setNight, setLit, lightsSchedule, windowsLit } from './build.js';
 import { describeLayout } from './layout.js';
 import { propKinds } from './describe.js';
 import { describeArena } from './arena.js';
@@ -57,10 +58,15 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       return sinks.get(k);
     };
     let parts = 0;
-    for (const h of L.houses) {
-      kit.addParts(sinkAt(h.house.at[0], h.house.at[1]), h.parts, { at: h.house.at, facing: h.house.facing, y0: h.house.floorY });
+    // every building gets a cut tag (1, 2, …: the cutaway opens one by its tag) and a lights seed (0..1, from the
+    // description's seed and the house id: its own lights-on schedule at night)
+    const tagOf = new Map();
+    L.houses.forEach((h, i) => {
+      const tag = (desc.tagBase || 0) + i + 1, seed = lightSeed(desc.seed ?? 1, h.house.id ?? i);
+      tagOf.set(h, { tag, seed });
+      kit.addParts(sinkAt(h.house.at[0], h.house.at[1]), h.parts, { at: h.house.at, facing: h.house.facing, y0: h.house.floorY, cut: { tag, w: h.house.w, d: h.house.d, seed } });
       parts += h.parts.length;
-    }
+    });
     for (const p of L.world) { kit.addParts(sinkAt(p.p?.[0] ?? 0, p.p?.[2] ?? 0), [p]); parts++; }
     let triangles = 0;
     for (const [k, sink] of sinks) {
@@ -76,7 +82,11 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     return {
       group, boxes: L.boxes, bridges: L.bridges, smoke, markets: L.markets, roads, ...(slots ? { decor: slots } : {}), workyards: L.workyards || [],
       walls: W.map(w => ({ style: w.style, stone: w.stone, gates: w.gates, walkTop: w.walkTop, towers: w.towers, stairs: w.stairs, footprint: w.footprint, keep: w.keep, rings: w.rings, stats: w.stats })),
-      houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade })),
+      houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade,
+        // cutaway + doors (2026-12-01): the tag setCutaway / setLit take, the footprint, floor height, the door and the way it looks
+        cutTag: tagOf.get(h).tag, lights: tagOf.get(h).seed, w: h.house.w, d: h.house.d, floorY: h.house.floorY, doorFacing: h.house.facing })),
+      /** open the building with this cut tag (0 = none) / night windows (night 0..1, hour) / keep one house lit */
+      cutaway: (tag, o) => setCutaway(kit.material, tag, o), night: (n, hour) => setNight(kit.material, n, hour), lit: tag => setLit(kit.material, tag),
       stats: { houses: L.houses.length, parts, triangles, drawCalls: group.children.length, boxes: L.boxes.length },
       dispose() { for (const m of group.children) m.geometry.dispose(); group.clear(); },
     };
@@ -84,6 +94,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
 
   return {
     kit, styles: S, material: kit.material, quality,
+    cutaway: (tag, o) => setCutaway(kit.material, tag, o), night: (n, hour) => setNight(kit.material, n, hour), lit: tag => setLit(kit.material, tag),
     build,
     /** one house: { at, facing, cells, storeys, style, culture, seed, … } (see layout.js houseRecord) */
     house: (spec, opts) => build({ houses: [spec] }, opts),
@@ -133,4 +144,12 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       marketCentres: Object.keys(S.market.centres), marketSurfaces: Object.keys(S.market.surfaces), marketGoods: Object.keys(S.market.goods),
     }),
   };
+}
+
+/** A house's lights seed (0..1) from the description seed and its id — the same on every machine. */
+export function lightSeed(seed, id) {
+  let h = 2166136261 ^ (seed >>> 0);
+  for (const ch of String(id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
 }

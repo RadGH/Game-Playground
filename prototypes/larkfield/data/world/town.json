@@ -41,7 +41,7 @@
           {"id": "chapel", "label": "Chapel", "role": "civic", "at": [100, -14], "facing": 3.1416, "building": {"kind": "chapel"}, "hours": {"open": 8, "close": 18}, "staff": 1, "anchors": [{"type": "sit", "name": "Chapel bench", "at": [4.6, -2.2], "prop": "bench"}]},
           {"id": "creamery", "label": "Larkfield Creamery", "role": "trade", "at": [-104, 11], "facing": 0, "building": {"cells": [3, 2], "storeys": 2, "style": "stone"}, "hours": {"open": 5, "close": 15, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1},
           {"id": "building-yard", "label": "Brennick Building Yard", "role": "trade", "at": [-80, 15], "facing": 0, "building": {"kind": "carpenter", "trade": "carpenter"}, "hours": {"open": 7, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["lumber-stack", [7.6, 2.2], 1.5708]], "anchors": [{"type": "work", "name": "Yard counter", "at": [-3, -2.6]}]},
-          {"id": "pikes-garage", "label": "Pike's Garage & Hardware", "role": "shop", "at": [-58, 14], "facing": 0, "building": {"kind": "garage", "trade": "mechanic", "style": "stone"}, "hours": {"open": 8, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["tool-rack", [-6.1, 1.4], 1.5708]], "anchors": [{"type": "parking", "name": "Repair bay", "at": [-0.5, -2.5], "facing": 1.5708, "vehicle": "pickup"}]},
+          {"id": "garage", "label": "Pike's Garage & Hardware", "role": "shop", "at": [-58, 14], "facing": 0, "building": {"kind": "garage", "trade": "mechanic", "style": "stone"}, "hours": {"open": 8, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["tool-rack", [-6.1, 1.4], 1.5708]], "anchors": [{"type": "parking", "name": "Repair bay", "at": [-0.5, -2.5], "facing": 1.5708, "vehicle": "pickup"}]},
           {"id": "kettle", "label": "The Kettle", "role": "shop", "at": [-26, 11], "facing": 0, "building": {"cells": [4, 2], "storeys": 1, "style": "plaster", "shopFront": true}, "hours": {"open": 7, "close": 21, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "anchors": [{"type": "sit", "name": "Kettle bench", "at": [4.4, -1.9], "prop": "bench"}, {"type": "parking", "name": "Kettle parking 1", "at": [-6, 14.5], "facing": 0, "vehicle": "pickup"}, {"type": "parking", "name": "Kettle parking 2", "at": [-2.5, 14.5], "facing": 0, "vehicle": "pickup"}, {"type": "deliver", "name": "Kettle kitchen door", "at": [1.5, 14.5], "facing": 0, "vehicle": "pickup"}]},
           {"id": "feed-store", "label": "Ostrander Feed & Seed", "role": "shop", "at": [29, 14.5], "facing": 0, "building": {"cells": [4, 2], "storeys": 1, "style": "wood", "trade": "feed", "shopFront": true}, "hours": {"open": 7, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 2, "props": [["loading-dock", [12, -2]]], "anchors": [{"type": "work", "name": "Dock hand", "at": [8.3, -2]}, {"type": "deliver", "name": "Feed truck at the dock", "at": [12, -4.9], "facing": 1.5708, "vehicle": "truck"}]},
           {"id": "feed-pens", "label": "Feed & Seed pens", "role": "shop", "at": [60, 14.5], "facing": 0, "building": {"kind": "stable"}, "hours": {"open": 8, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["trough-feed", [7.2, 1.5], 1.5708]], "anchors": [{"type": "animals", "name": "Pens gate", "at": [-3, -2]}]},
@@ -68,14 +68,15 @@
           ["lantern", [100, -6]],
           ["planter", [-19, -7.2]],
           ["planter", [19, -7.2]],
-          ["bench", [-46, 6.2]]
+          ["bus-stop", [-46, 7.2], 0], ["phone-box", [22.5, -7.8], 0], ["chalkboard", [-23, -6.4], 0], ["bandstand", [21, -24], -1.5708]
         ],
         "anchors": [
           {"type": "chat", "name": "Square corner (by the well)", "at": [-5, -16]},
           {"type": "chat", "name": "Hall steps", "at": [0, -34.6]},
-          {"type": "work", "name": "Flower bed", "at": [6, -26]},
+          {"type": "work", "name": "Flower clock", "at": [10, -35.6]},
           {"type": "deliver", "name": "Bus stop", "at": [-46, 2.4], "facing": 1.5708, "vehicle": "truck"},
-          {"type": "sit", "name": "Bus stop bench", "at": [-46, 5]}
+          {"type": "sit", "name": "Bus stop shelter", "at": [-46, 5.4]},
+          {"type": "chat", "name": "Bandstand", "at": [15.8, -18]}
         ],
         "patrols": [
           {"name": "Constable's round", "hours": {"open": 9, "close": 21}, "pts": [[-110, -6.2], [-16, -6.2], [-16, -9], [16, -9], [16, -6.2], [110, -6.2], [110, 6.2], [2, 6.2], [2, 60], [-2, 60], [-2, 6.2], [-110, 6.2]]}

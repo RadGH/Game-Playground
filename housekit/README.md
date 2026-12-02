@@ -77,6 +77,35 @@ Owner, 2026-11-26: *"Can the modular building system be created and synced to an
 and extend it there? It's a good start but could use more decorations and textures."* Textures: *"Codex painted in a
 world of warcraft type of style. Big wood regions, borders, panels."*
 
+## Era pieces, cutaway and night windows (2026-12-01, for Larkfield)
+
+Larkfield (a farming life-sim "somewhat modern but before cell phones", buildings open by cutaway in place, lit windows
+at night) needed these in the kit, usable by any game:
+
+- **Era pieces** (`js/trades.js`, colliders = drawn like every trade piece): `phone-box` (red, glazed, a sign crown with
+  blank pictogram panels), `bus-stop` (timber shelter + bench + a round sign plate), `bandstand` (8.4 m octagon, 0.8 m
+  stage, steps at the front), `flower-clock` (round bed, hour stones, iron hands; `look: 'planted'` fills it with
+  flowers), `chalkboard` (A-frame, chalk lines, no words), `lamp-post` (cast iron, glass lantern). The cork notice board
+  is the existing `notice-board`.
+- **Before looks for town projects:** `fallen-trees` (three big trunks + a root plate across a road; blocks 7 m),
+  `road-washout` (broken slabs, mud gully, striped barrier), `ferry-beached`, `boarded` (planks over a front; `w` = the
+  front's width), `radio-mast` (`look: 'old'` rusty with a snapped top / `'new'` 18 m with aerial and lamp),
+  `glasshouse-ruin`. A leaky roof is the existing `roofKind: 'barrel-worn'`. **Broken bridge:** any bridge description
+  with `broken: true` (or the gap's share) draws two stubs, rubble in the water and a barrier on each open end, and
+  returns `open: false`, `gap`, `decks`; the same description without `broken` is the mended bridge.
+- **Cutaway + doors:** `build()` gives every building a **cut tag** and returns it on `houses[]` with `w, d, floorY,
+  door, doorFacing, lights`; every vertex carries `hkCut` = (tag, flags, floor y, lights seed). `town.cutaway(tag)` (or
+  `setCutaway(material, tag)`) sinks that house above floor + 1.1 m (its north wall band to 2.6 m) in the vertex shader —
+  uniforms only, no rebuild, the chunk stays one mesh. `desc.tagBase` offsets the tags when a game builds many chunks.
+- **Night windows:** window glass triangles are flagged; `town.night(n, hour)` (`setNight`) lifts lit windows to the
+  reserved window warm `#ffd890` × n. Each house's seed (`lightSeed(seed, id)`) gives its lights-on time (17:30-19:00),
+  bedtime (21:00-00:30) and about 12 % dark houses; `lightsSchedule(seed)` / `windowsLit(seed, h)` are the same numbers in
+  JS; `town.lit(tag)` keeps one house lit (someone is in). The atlas material carries `userData.kind = 'building'`.
+- **Page:** Trades & farm → **Era & projects** (`?mode=trades&tgroup=era`): every piece above, both mast and clock looks,
+  a broken and a mended stone bridge. **Tests:** `tests/era.test.mjs` (6: pieces listed and person-sized, barriers span a
+  road, broken / mended bridge, every house vertex tagged with glass and the back wall flagged, uniforms-only material,
+  the lights schedule) + `tests/trades.test.mjs` runs colliders = drawn on every new piece.
+
 ## Settlement presets (2026-12-01)
 
 Codex backlog: *"House Kit settlement presets: add reusable market-town and frontier-outpost data with activity anchors

@@ -69,6 +69,15 @@ One call plans a whole region, pure and seeded (node, a worker or a page; same s
 | wet | a place, house, wall or road point (off a deck) in water |
 | grade | a road steeper than 1.6 × its tier's grade (the even-slope fallback may run a little over) |
 
+## Era road surfaces (2026-12-01, for Larkfield)
+
+`js/surfaces.js` (pure): `SURFACES` (tarmac with a painted centre line, gravel, dirt track with a grass strip, footpath,
+cobbles), `surfaceFor(tier, { inTown, era })` (highway → tarmac; road → tarmac in town, gravel outside; track → dirt;
+path → footpath; `era: 'medieval'` → cobbles), `paintSurface(id, size)` (a seamless code-painted RGBA picture of one
+repeat, so no road is drawn untextured — lessons rule 77), `roadRibbon(pts, width, { heightAt })` (positions + uv: u
+across, v metres along / repeat) and `centreDashes(pts)`. Roads planned by `planNetwork` now carry `surface`. Test:
+`tests/surfaces.test.mjs` (4).
+
 ## Bridge kinds (House Kit) and how the kit picks one
 
 Nine new kinds in the House Kit, same painted atlas and style as its wooden and stone bridges (`housekit/js/bridges.js`

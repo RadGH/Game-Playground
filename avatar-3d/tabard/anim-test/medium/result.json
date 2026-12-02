@@ -1,0 +1,559 @@
+{
+ "test": "effort test medium — Chibi 2.6 motion ported to Tabard",
+ "date": "2026-12-02",
+ "timeTaken": {
+  "startedUnix": 1796240940,
+  "finishedUnix": 1796242704,
+  "minutes": 29
+ },
+ "clips": {
+  "twohand": {
+   "from": "Chibi twinSlam (greatsword, twoHand)",
+   "seconds": 1.1,
+   "weapon": "fal:wraith-greatsword (knight set, no shield)",
+   "notes": "handToGripCm.l counts only frames where the off hand is meant to hold (IK weight 1, u 0.1–0.7); it lets go over u 0.7–0.92 so the clip ends in Tabard's one-handed carry. r is attached on its socket (0 by construction).",
+   "male": {
+    "handToGripCm": {
+     "r": {
+      "mean": 0,
+      "max": 0,
+      "n": 67
+     },
+     "l": {
+      "mean": 0.5,
+      "max": 1.66,
+      "n": 41
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 28,
+     "armPointsInBody": 56,
+     "worstCm": 8.6,
+     "worstAtS": 0.9,
+     "where": {
+      "arm l in spine_02": 10,
+      "arm l in spine_01": 5,
+      "arm l in thigh_l": 10,
+      "arm r in thigh_r": 3
+     },
+     "frames": 67
+    },
+    "wristClampedMaxDeg": 64.8,
+    "ikReachErrMaxCm": 15,
+    "biggestOneFrameTurnDeg": {
+     "deg": 52,
+     "bone": "hand_r",
+     "clip": "twohand",
+     "frame": 33
+    },
+    "lowestBlendWeightSum": 1
+   },
+   "female": {
+    "handToGripCm": {
+     "r": {
+      "mean": 0.46,
+      "max": 0.46,
+      "n": 67
+     },
+     "l": {
+      "mean": 0.01,
+      "max": 0.28,
+      "n": 41
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 19,
+     "armPointsInBody": 51,
+     "worstCm": 10.4,
+     "worstAtS": 0.92,
+     "where": {
+      "arm l in spine_02": 1,
+      "arm l in spine_01": 5,
+      "arm l in thigh_l": 12,
+      "arm r in thigh_r": 1
+     },
+     "frames": 67
+    },
+    "wristClampedMaxDeg": 64.8,
+    "ikReachErrMaxCm": 10.8,
+    "biggestOneFrameTurnDeg": {
+     "deg": 50.8,
+     "bone": "hand_r",
+     "clip": "twohand",
+     "frame": 33
+    },
+    "lowestBlendWeightSum": 1
+   }
+  },
+  "dual": {
+   "from": "Chibi dualCross (two swords)",
+   "seconds": 0.72,
+   "weapon": "sword_arming + a mirrored copy in the left hand",
+   "notes": "both swords sit on sockets (the 1.09 cm is the gap between the palm point used for measuring and the sword socket origin, constant: attached)",
+   "male": {
+    "handToGripCm": {
+     "r": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 44
+     },
+     "l": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 44
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 0,
+     "armPointsInBody": 0,
+     "worstCm": 0,
+     "worstAtS": null,
+     "where": {},
+     "frames": 44
+    },
+    "wristClampedMaxDeg": 59,
+    "ikReachErrMaxCm": 0,
+    "biggestOneFrameTurnDeg": {
+     "deg": 29,
+     "bone": "hand_l",
+     "clip": "dual",
+     "frame": 19
+    },
+    "lowestBlendWeightSum": 1
+   },
+   "female": {
+    "handToGripCm": {
+     "r": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 44
+     },
+     "l": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 44
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 3,
+     "armPointsInBody": 6,
+     "worstCm": 3.8,
+     "worstAtS": 0.03,
+     "where": {
+      "arm l in thigh_l": 1,
+      "arm r in thigh_r": 2
+     },
+     "frames": 44
+    },
+    "wristClampedMaxDeg": 58.9,
+    "ikReachErrMaxCm": 0,
+    "biggestOneFrameTurnDeg": {
+     "deg": 28.8,
+     "bone": "hand_l",
+     "clip": "dual",
+     "frame": 19
+    },
+    "lowestBlendWeightSum": 1
+   }
+  },
+  "dualR": {
+   "from": "Chibi dualSlashR",
+   "seconds": 0.56,
+   "male": {
+    "handToGripCm": {
+     "r": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 35
+     },
+     "l": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 35
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 0,
+     "armPointsInBody": 0,
+     "worstCm": 0,
+     "worstAtS": null,
+     "where": {},
+     "frames": 35
+    },
+    "wristClampedMaxDeg": 21.8,
+    "ikReachErrMaxCm": 0,
+    "biggestOneFrameTurnDeg": {
+     "deg": 22.7,
+     "bone": "lowerarm_r",
+     "clip": "dualR",
+     "frame": 14
+    },
+    "lowestBlendWeightSum": 1
+   },
+   "female": {
+    "handToGripCm": {
+     "r": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 35
+     },
+     "l": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 35
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 2,
+     "armPointsInBody": 2,
+     "worstCm": 3.5,
+     "worstAtS": 0.53,
+     "where": {
+      "arm l in thigh_l": 2
+     },
+     "frames": 35
+    },
+    "wristClampedMaxDeg": 20.9,
+    "ikReachErrMaxCm": 0,
+    "biggestOneFrameTurnDeg": {
+     "deg": 22.8,
+     "bone": "lowerarm_r",
+     "clip": "dualR",
+     "frame": 14
+    },
+    "lowestBlendWeightSum": 1
+   }
+  },
+  "dualL": {
+   "from": "Chibi dualSlashL",
+   "seconds": 0.56,
+   "male": {
+    "handToGripCm": {
+     "r": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 35
+     },
+     "l": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 35
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 0,
+     "armPointsInBody": 0,
+     "worstCm": 0,
+     "worstAtS": null,
+     "where": {},
+     "frames": 35
+    },
+    "wristClampedMaxDeg": 36.1,
+    "ikReachErrMaxCm": 0,
+    "biggestOneFrameTurnDeg": {
+     "deg": 23.3,
+     "bone": "lowerarm_l",
+     "clip": "dualL",
+     "frame": 14
+    },
+    "lowestBlendWeightSum": 1
+   },
+   "female": {
+    "handToGripCm": {
+     "r": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 35
+     },
+     "l": {
+      "mean": 1.09,
+      "max": 1.09,
+      "n": 35
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 2,
+     "armPointsInBody": 2,
+     "worstCm": 3,
+     "worstAtS": 0.53,
+     "where": {
+      "arm r in thigh_r": 2
+     },
+     "frames": 35
+    },
+    "wristClampedMaxDeg": 35.1,
+    "ikReachErrMaxCm": 0,
+    "biggestOneFrameTurnDeg": {
+     "deg": 23.4,
+     "bone": "lowerarm_l",
+     "clip": "dualL",
+     "frame": 14
+    },
+    "lowestBlendWeightSum": 1
+   }
+  },
+  "bow": {
+   "from": "Chibi shoot (bow in left hand), retimed: draw 0–0.85 s, hold 0.85–1.3 s, release + recover 1.3–1.9 s",
+   "seconds": 1.9,
+   "weapon": "bow_horn (fal:bow) + drawn string line + arrow stand-in",
+   "notes": "handToGripCm.r = draw fingers (right palm) to the point on the string they should hold, during nock/draw/hold; l = bow hand (attached).",
+   "male": {
+    "handToGripCm": {
+     "r": {
+      "mean": 0.11,
+      "max": 2.91,
+      "n": 71
+     },
+     "l": {
+      "mean": 0,
+      "max": 0,
+      "n": 115
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 3,
+     "weaponPointsInBody": 19,
+     "armFramesInBody": 79,
+     "armPointsInBody": 96,
+     "worstCm": 9,
+     "worstAtS": 0.72,
+     "where": {
+      "arm r in upperarm_l": 19,
+      "arm r in spine_03": 60,
+      "weapon l in clavicle_l": 3
+     },
+     "frames": 115
+    },
+    "wristClampedMaxDeg": 0,
+    "ikReachErrMaxCm": 3.6,
+    "biggestOneFrameTurnDeg": {
+     "deg": 16.9,
+     "bone": "upperarm_r",
+     "clip": "bow",
+     "frame": 4
+    },
+    "lowestBlendWeightSum": 1
+   },
+   "female": {
+    "handToGripCm": {
+     "r": {
+      "mean": 2.01,
+      "max": 4,
+      "n": 71
+     },
+     "l": {
+      "mean": 0.46,
+      "max": 0.46,
+      "n": 115
+     }
+    },
+    "poke": {
+     "weaponFramesInBody": 2,
+     "weaponPointsInBody": 11,
+     "armFramesInBody": 70,
+     "armPointsInBody": 76,
+     "worstCm": 8.8,
+     "worstAtS": 0.67,
+     "where": {
+      "arm r in upperarm_l": 12,
+      "arm r in spine_03": 58,
+      "weapon l in clavicle_l": 2
+     },
+     "frames": 115
+    },
+    "wristClampedMaxDeg": 0,
+    "ikReachErrMaxCm": 0,
+    "biggestOneFrameTurnDeg": {
+     "deg": 16.7,
+     "bone": "hand_r",
+     "clip": "bow",
+     "frame": 4
+    },
+    "lowestBlendWeightSum": 1
+   }
+  },
+  "run2": {
+   "from": "new, authored for Tabard (grounded run)",
+   "seconds": 0.68,
+   "male": {
+    "handToGripCm": {
+     "r": null,
+     "l": null
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 0,
+     "armPointsInBody": 0,
+     "worstCm": 0,
+     "worstAtS": null,
+     "where": {},
+     "frames": 42
+    },
+    "wristClampedMaxDeg": 0,
+    "ikReachErrMaxCm": 0.8,
+    "biggestOneFrameTurnDeg": {
+     "deg": 18.4,
+     "bone": "lowerarm_r",
+     "clip": "run2",
+     "frame": 1
+    },
+    "lowestBlendWeightSum": 1
+   },
+   "female": {
+    "handToGripCm": {
+     "r": null,
+     "l": null
+    },
+    "poke": {
+     "weaponFramesInBody": 0,
+     "weaponPointsInBody": 0,
+     "armFramesInBody": 1,
+     "armPointsInBody": 1,
+     "worstCm": 1.2,
+     "worstAtS": 0.15,
+     "where": {
+      "arm r in spine_02": 1
+     },
+     "frames": 42
+    },
+    "wristClampedMaxDeg": 0,
+    "ikReachErrMaxCm": 0.4,
+    "biggestOneFrameTurnDeg": {
+     "deg": 18.5,
+     "bone": "lowerarm_r",
+     "clip": "run2",
+     "frame": 1
+    },
+    "lowestBlendWeightSum": 1
+   }
+  }
+ },
+ "run": {
+  "note": "slide = horizontal travel of the planted contact point (heel or ball, whichever is lower) in world space while the body moves forward at the run speed, summed per stance. Old run has no root motion: its speed is taken as the planted foot's own backward speed (best case for it).",
+  "old": [
+   {
+    "body": "male",
+    "which": "old",
+    "duration": 0.958,
+    "speed": 6.19,
+    "speedNote": "old run has no root motion: speed = mean backward speed of the planted contact point (best case for it)",
+    "stride": 5.93,
+    "feet": {
+     "l": {
+      "slideCmPerStride": 1.57,
+      "plantedShare": 0.12,
+      "ballLiftCm": 41.7,
+      "ankleRiseCm": 43
+     },
+     "r": {
+      "slideCmPerStride": 1.8,
+      "plantedShare": 0.12,
+      "ballLiftCm": 43,
+      "ankleRiseCm": 42.4
+     }
+    },
+    "hipBobCm": 22.9,
+    "flightShare": 0.76
+   },
+   {
+    "body": "female",
+    "which": "old",
+    "duration": 0.958,
+    "speed": 6.18,
+    "speedNote": "old run has no root motion: speed = mean backward speed of the planted contact point (best case for it)",
+    "stride": 5.92,
+    "feet": {
+     "l": {
+      "slideCmPerStride": 1.93,
+      "plantedShare": 0.1,
+      "ballLiftCm": 42.3,
+      "ankleRiseCm": 43.9
+     },
+     "r": {
+      "slideCmPerStride": 0.54,
+      "plantedShare": 0.1,
+      "ballLiftCm": 43.7,
+      "ankleRiseCm": 43.5
+     }
+    },
+    "hipBobCm": 22.9,
+    "flightShare": 0.79
+   }
+  ],
+  "new": [
+   {
+    "body": "male",
+    "which": "new",
+    "duration": 0.68,
+    "speed": 2.41,
+    "speedNote": "authored speed",
+    "stride": 1.64,
+    "feet": {
+     "l": {
+      "slideCmPerStride": 0.09,
+      "plantedShare": 0.45,
+      "ballLiftCm": 8.7,
+      "ankleRiseCm": 12.4
+     },
+     "r": {
+      "slideCmPerStride": 0.39,
+      "plantedShare": 0.48,
+      "ballLiftCm": 8.7,
+      "ankleRiseCm": 12.4
+     }
+    },
+    "hipBobCm": 4.2,
+    "flightShare": 0.07
+   },
+   {
+    "body": "female",
+    "which": "new",
+    "duration": 0.68,
+    "speed": 2.38,
+    "speedNote": "authored speed",
+    "stride": 1.62,
+    "feet": {
+     "l": {
+      "slideCmPerStride": 0.09,
+      "plantedShare": 0.45,
+      "ballLiftCm": 8.6,
+      "ankleRiseCm": 12.3
+     },
+     "r": {
+      "slideCmPerStride": 0.17,
+      "plantedShare": 0.48,
+      "ballLiftCm": 8.6,
+      "ankleRiseCm": 12.3
+     }
+    },
+    "hipBobCm": 4.2,
+    "flightShare": 0.07
+   }
+  ]
+ },
+ "pokeMethod": "Body as capsules fitted to each Tabard body (js/cloth.js fitCapsules: trunk, pelvis, thighs, calves, upper arms, neck, shoulders + a head sphere). Weapon mesh points (outside 13 cm of their own grip) inside a capsule by > 1 cm, and forearm/hand points (forearm radius 3.5 cm) inside by > 1.2 cm, counted per frame at 60 fps. Capsules are rounder than the body, so arm-near-chest counts are pessimistic (see notes).",
+ "pictures": [
+  "twohand.png",
+  "dual.png",
+  "bow.png",
+  "run.png",
+  "run-old-vs-new.png"
+ ]
+}

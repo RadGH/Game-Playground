@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Chibi motion bake</title>
+<script type="importmap">{ "imports": { "three": "../../../../vendor/three/three.module.js", "three/addons/": "../../../../vendor/three/addons/" } }</script>
+</head><body><pre id="out">baking…</pre>
+<script type="module">
+// Samples Chibi 2.6's procedural clips on a real Chibi 2.6 rig and keeps, per frame, every bone's turn and place in the
+// body's own frame (the character's group). tabard-anims.js retargets these onto Tabard. Run by bake.mjs.
+import * as THREE from 'three';
+import '../../../js/chibi2-motion-dual.js';
+import { createChibi26Character } from '../../../js/chibi26.js';
+import { normalizeForChibi26 } from '../../../js/chibi26-adapter.js';
+const JOBS = [
+  { key: 'twohand', held: 'greatsword', off: 'none', clips: ['twinSlam', 'idle'] },
+  { key: 'dual', held: 'sword', off: 'sword', clips: ['dualCross', 'dualSlashR', 'dualSlashL', 'idle'] },
+  { key: 'bow', held: 'bow', off: 'none', clips: ['shoot', 'idle'] },
+  { key: 'bare', held: 'none', off: 'none', clips: ['run', 'idle'] },
+];
+const out = { fps: 60, rigs: {}, clips: {} };
+const q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), inv = new THREE.Matrix4(), m = new THREE.Matrix4();
+for (const job of JOBS) {
+  const look = normalizeForChibi26({ body: { race: 'human', form: 'masc', height: 0.5, width: 0.5, headSize: 0.5 }, held: { id: job.held, color: '#999' }, offhand: { id: job.off, color: '#999' } });
+  const a = await createChibi26Character(look, { anims: job.clips });
+  const bones = a.skeleton.bones.filter(b => !/^(eye|pupil|jaw|mouth|eyelid|skirt)/.test(b.name));
+  const names = bones.map(b => b.name);
+  out.rigs[job.key] = { names, parents: bones.map(b => b.parent?.isBone ? b.parent.name : null), hold: a.hold };
+  // the rest (bind) pose
+  const rest = () => { a.group.updateMatrixWorld(true); inv.copy(a.group.matrixWorld).invert();
+    return bones.map(b => { m.copy(inv).multiply(b.matrixWorld); m.decompose(p, q, s); return [...p.toArray(), ...q.toArray()].map(v => +v.toFixed(5)); }); };
+  { const keep = bones.map(b => [b, b.quaternion.clone(), b.position.clone()]); a.skeleton.pose(); out.rigs[job.key].rest = rest(); for (const [b, qq, pp] of keep) { b.quaternion.copy(qq); b.position.copy(pp); } }
+  for (const clip of job.clips) {
+    a.setAnim(clip, 0, true);
+    const mixer = null;
+    // find the clip length from the action (setAnim plays it); sample by stepping update
+    const dur = { twinSlam: 1.1, dualCross: 0.72, dualSlashR: 0.56, dualSlashL: 0.56, shoot: 0.6, run: 0.65, idle: 3.2 }[clip];
+    const N = Math.round(dur * out.fps), frames = [];
+    a.setAnim(clip, 0, true); a.update(0);
+    for (let f = 0; f <= N; f++) {
+      if (f) a.update(dur / N);
+      frames.push(rest());
+    }
+    out.clips[job.key + ':' + clip] = { rig: job.key, duration: dur, frames };
+  }
+}
+window.__bake = out; document.getElementById('out').textContent = 'done';
+</script></body></html>

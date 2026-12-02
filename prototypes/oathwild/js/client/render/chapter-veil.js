@@ -52,7 +52,10 @@ export function createChapterVeil(view, { T, locks }) {
     const shut = new Uint8Array(nx * nz);
     for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) shut[k * nx + i] = locks.lockedAt(open, B.minX + (i + 0.5) * CELL, B.minZ + (k + 0.5) * CELL) ? 1 : 0;
     const pos = [], vv = [], idx = [];
+    // no mist hugging land that is always open (the Grand Arena, #224): its own walls are the edge there
+    const nearAlways = (x, z) => (locks.alwaysOpen || []).some(a => Math.hypot(x - a.at[0], z - a.at[1]) < a.radius + CELL * 1.5);
     const quad = (x0, z0, x1, z1) => {
+      if (nearAlways((x0 + x1) / 2, (z0 + z1) / 2)) return;
       const y0 = T.heightAt(x0, z0) - 1.5, y1 = T.heightAt(x1, z1) - 1.5, b = pos.length / 3;
       pos.push(x0, y0, z0, x1, y1, z1, x1, y1 + HEIGHT, z1, x0, y0 + HEIGHT, z0); vv.push(0, 0, 1, 1);
       idx.push(b, b + 1, b + 2, b, b + 2, b + 3);

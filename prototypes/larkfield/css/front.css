@@ -1,0 +1,95 @@
+/* Front screens (PLAN §3.1–3.5): title, My farms, Your look, Names, Loading. Each fills #ui over the live world; the
+   page is the one scroller on a phone and the main button is pinned at the bottom (rule 11). */
+.lf-front { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; color: var(--lf-ink); zoom: var(--lf-text-scale, 1); }
+.lf-front.is-bare, .lf-front-farms, .lf-front-naming { background: radial-gradient(ellipse at 50% 30%, #577a3a 0%, #34502c 55%, #1d2b1f 100%); }
+
+/* ---- title */
+.lf-front-title { justify-content: space-between; padding: calc(10px + var(--lf-safe-top)) calc(12px + var(--lf-safe-right)) calc(14px + var(--lf-safe-bottom)) calc(12px + var(--lf-safe-left)); background: linear-gradient(180deg, rgba(20, 28, 18, 0.15) 0%, rgba(20, 28, 18, 0) 40%, rgba(20, 24, 16, 0.55) 100%); }
+.lf-ttl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+.lf-ttl-menu { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: var(--lf-radius); background: rgba(36, 34, 26, 0.75); color: var(--lf-paper); cursor: pointer; }
+.lf-ttl-menu:hover, .lf-ttl-menu:focus-visible { background: rgba(36, 34, 26, 0.95); outline: none; }
+.lf-ttl-main { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 12px 0; }
+.lf-ttl-name { margin: 0; font: 800 clamp(48px, 13vw, 104px)/1 var(--lf-font-head); color: var(--lf-paper); letter-spacing: 0.03em; text-shadow: 0 3px 0 var(--lf-ink), 0 8px 24px rgba(0, 0, 0, 0.45); }
+.lf-ttl-acts { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: min(340px, 100%); }
+.lf-ttl-go { min-height: 60px; font-size: 20px; }
+.lf-ttl-farm { margin: -4px 0 4px; text-align: center; color: var(--lf-wheat); font-weight: 700; text-shadow: 0 1px 0 var(--lf-ink); }
+.lf-ttl-btn { min-height: 52px; }
+.lf-ttl-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 8px; padding: 0 6px; border-radius: 12px; background: var(--lf-paper-3); font-size: 13px; }
+.lf-ttl-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lf-ttl-link { position: relative; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: rgba(36, 34, 26, 0.75); color: var(--lf-paper); font: 700 15px/1 var(--lf-font); cursor: pointer; }
+.lf-ttl-link:hover, .lf-ttl-link:focus-visible { background: rgba(36, 34, 26, 0.95); outline: none; }
+.lf-ttl-link.wn-has-new::after { content: ''; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--lf-heart); }
+@media (orientation: landscape) and (min-width: 700px) {
+  .lf-ttl-main { flex-direction: row; justify-content: space-between; align-items: center; padding: 0 4vw; }
+  .lf-ttl-foot { justify-content: flex-start; padding-left: 4vw; }
+}
+@media (max-height: 460px) { .lf-ttl-main { gap: 10px; } .lf-ttl-name { font-size: 52px; } .lf-ttl-go { min-height: 52px; } }
+
+/* ---- shared headers for the other front screens */
+.lf-frm-head, .lf-cre-head, .lf-nam-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: calc(6px + var(--lf-safe-top)) 12px 6px; background: var(--lf-paper); border-bottom: 2px solid var(--lf-paper-3); }
+.lf-frm-head h2, .lf-cre-head h2, .lf-nam-head h2 { flex: 1; margin: 0; font: 800 22px/1.2 var(--lf-font-head); }
+.lf-frm-back, .lf-cre-back, .lf-nam-back, .lf-cre-menu { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: var(--lf-radius); background: transparent; color: var(--lf-ink); cursor: pointer; }
+.lf-frm-back:hover, .lf-cre-back:hover, .lf-nam-back:hover, .lf-cre-menu:hover { background: var(--lf-paper-2); }
+.lf-frm-foot, .lf-cre-foot, .lf-nam-foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; margin-top: auto; padding: 10px calc(14px + var(--lf-safe-right)) calc(10px + var(--lf-safe-bottom)) 14px; background: var(--lf-paper-2); border-top: 2px solid var(--lf-paper-3); }
+
+/* ---- My farms */
+.lf-frm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; padding: 16px; }
+.lf-frm-card { display: grid; grid-template-columns: 160px 1fr; gap: 12px; padding: 12px; border: 10px solid var(--lf-paper-3); border-image: var(--lf-fr-paper) 5 fill / 10px / 0 stretch; background: var(--lf-paper); }
+.lf-frm-shot { width: 160px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px; background: var(--lf-field-dark); }
+.lf-frm-shot img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.lf-frm-noshot { display: block; width: 100%; height: 100%; background: repeating-linear-gradient(90deg, #6f8f3a 0 8px, #5d7a30 8px 16px), #6f8f3a; }
+.lf-frm-txt h3 { margin: 0 0 4px; font: 800 19px/1.2 var(--lf-font-head); }
+.lf-frm-txt p { margin: 2px 0; color: var(--lf-ink-2); }
+.lf-frm-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px !important; }
+.lf-frm-badge { padding: 3px 8px; border-radius: 3px; background: var(--lf-paper-2); color: var(--lf-ink); font-size: 13px; font-weight: 700; }
+.lf-frm-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+@media (max-width: 520px) { .lf-frm-card { grid-template-columns: 1fr; } .lf-frm-shot { width: 100%; } }
+
+/* ---- Your look (creator): the stage is where app.js draws the live 3D body */
+.lf-front-creator { background: linear-gradient(180deg, #b9d3c0 0%, #e7dcc0 55%, var(--lf-paper) 100%); }
+.lf-cre-wrap { flex: 1 0 auto; display: flex; flex-direction: column; }
+.lf-cre-stage { position: relative; flex: none; height: clamp(220px, 42vh, 420px); }
+.lf-cre-stage-acts { position: absolute; right: 12px; bottom: 10px; display: flex; gap: 8px; }
+.lf-cre-panel { flex: 1 0 auto; padding: 0 14px 12px; background: var(--lf-paper); }
+.lf-cre-tabs { display: flex; gap: 4px; padding-top: 8px; border-bottom: 2px solid var(--lf-paper-3); }
+.lf-cre-tab { flex: 1; min-height: 46px; border: 2px solid transparent; border-bottom: 0; border-radius: var(--lf-radius) var(--lf-radius) 0 0; background: transparent; color: var(--lf-ink-2); font: 800 15px/1 var(--lf-font); cursor: pointer; }
+.lf-cre-tab[aria-selected="true"] { background: var(--lf-paper-2); border-color: var(--lf-paper-3); color: var(--lf-ink); }
+.lf-cre-rows { padding-top: 6px; }
+.lf-cre-row { display: grid; grid-template-columns: minmax(84px, 30%) 48px 1fr 48px; align-items: center; gap: 6px; min-height: 54px; border-bottom: 1px solid var(--lf-paper-2); }
+.lf-cre-label { font-weight: 700; color: var(--lf-ink-2); }
+.lf-cre-arrow { width: 48px; height: 48px; display: grid; place-items: center; border: 2px solid var(--lf-ink); border-radius: var(--lf-radius); background: var(--lf-paper); color: var(--lf-ink); cursor: pointer; }
+.lf-cre-val { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 2px dashed var(--lf-paper-3); border-radius: var(--lf-radius); background: transparent; color: var(--lf-ink); font: 800 16px/1.1 var(--lf-font); cursor: pointer; }
+.lf-cre-arrow:hover, .lf-cre-val:hover, .lf-cre-arrow:focus-visible, .lf-cre-val:focus-visible { background: var(--lf-paper-2); outline: none; }
+.lf-cre-sw { flex: none; display: inline-block; width: 22px; height: 22px; border: 2px solid var(--lf-ink); border-radius: 4px; background: var(--sw); }
+.lf-cre-pick { margin-top: 10px; padding: 10px; border-radius: var(--lf-radius); background: var(--lf-paper-2); }
+.lf-cre-pick-h { margin: 0 0 8px; font-weight: 800; }
+.lf-cre-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+.lf-cre-opt { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 10px; border: 2px solid var(--lf-paper-3); border-radius: var(--lf-radius); background: var(--lf-paper); color: var(--lf-ink); font: 700 14px/1.15 var(--lf-font); text-align: left; cursor: pointer; }
+.lf-cre-opt.is-on { border-color: var(--lf-field-dark); box-shadow: inset 0 0 0 2px var(--lf-field-dark); }
+.lf-cre-tools { display: flex; gap: 8px; padding-top: 12px; }
+@media (orientation: landscape) and (min-width: 700px) {
+  .lf-cre-wrap { flex-direction: row; }
+  .lf-cre-stage { flex: 1 1 45%; height: auto; min-height: 300px; }
+  .lf-cre-panel { flex: 1 1 55%; max-width: 560px; }
+}
+
+/* ---- Names */
+.lf-nam-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 18px; width: min(520px, 100%); margin: 0 auto; padding: 24px 16px; }
+.lf-nam-field { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 10px solid var(--lf-paper-3); border-image: var(--lf-fr-paper) 5 fill / 10px / 0 stretch; background: var(--lf-paper); font-weight: 800; }
+.lf-nam-farm { display: flex; gap: 8px; }
+.lf-nam-input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border: 2px solid var(--lf-ink); border-radius: var(--lf-radius); background: #fffaf0; color: var(--lf-ink); font: 700 18px/1 var(--lf-font); }
+.lf-nam-input:focus { outline: 3px solid var(--lf-coin); outline-offset: 1px; }
+.lf-nam-msg { min-height: 1.4em; margin: 0; padding: 0 4px; color: #ffd9a0; font-weight: 700; text-shadow: 0 1px 0 var(--lf-ink); }
+
+/* ---- Loading: a paper panel over the world as it fades in */
+.lf-front-loading { align-items: center; justify-content: center; padding: 16px; background: rgba(20, 24, 16, 0.55); }
+.lf-load-panel { width: min(420px, 100%); padding: 20px 22px; border: 10px solid #7a4e2c; border-image: var(--lf-fr-wood) 5 fill / 10px / 0 stretch; background: var(--lf-paper); box-shadow: var(--lf-shadow); }
+.lf-load-farm { margin: 0 0 14px; font: 800 26px/1.15 var(--lf-font-head); text-align: center; }
+.lf-load-bar { height: 16px; border: 2px solid var(--lf-ink); border-radius: 3px; background: var(--lf-paper-2); overflow: hidden; }
+.lf-load-fill { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--lf-field) 0 6px, var(--lf-field-dark) 6px 8px); transition: width 200ms linear; }
+.lf-load-stages { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.lf-load-stages li { display: flex; align-items: center; gap: 8px; color: var(--lf-ink-soft); font-weight: 700; }
+.lf-load-stages li.is-now { color: var(--lf-ink); }
+.lf-load-stages li.is-done { color: var(--lf-good); }
+.lf-load-mark { width: 18px; display: grid; place-items: center; opacity: 0; }
+.lf-load-stages li.is-done .lf-load-mark { opacity: 1; }

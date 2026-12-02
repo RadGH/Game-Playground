@@ -16,6 +16,7 @@
 .lf-shade { position: fixed; inset: 0; z-index: 40; display: flex; align-items: safe center; justify-content: center; padding: calc(12px + var(--lf-safe-top)) calc(12px + var(--lf-safe-right)) calc(12px + var(--lf-safe-bottom)) calc(12px + var(--lf-safe-left)); background: rgba(20, 18, 12, 0.45); pointer-events: auto; overflow: hidden; }
 .lf-win { position: relative; display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; background: var(--lf-paper); color: var(--lf-ink); border: 10px solid #7a4e2c; border-image: var(--lf-fr-wood) 5 fill / 10px / 0 stretch; image-rendering: pixelated; box-shadow: var(--lf-shadow); }
 .lf-win > * { image-rendering: auto; }
+.lf-win { zoom: var(--lf-text-scale, 1); }
 .lf-win-wide { width: min(980px, 100%); }
 .lf-win-narrow { width: min(440px, 100%); }
 .lf-win-side { width: min(420px, 100%); margin-left: auto; height: 100%; }

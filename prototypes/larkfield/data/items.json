@@ -39,7 +39,7 @@
       "seed",
       "spring"
     ],
-    "base": 12,
+    "base": 13,
     "stack": 99,
     "gift": false,
     "eat": null,
@@ -134,5 +134,2536 @@
     "bait": {
       "waitMul": 0.7
     }
+  },
+  "radish_heirloom": {
+    "name": "Speckled radish",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "spring",
+      "heirloom"
+    ],
+    "base": 52,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 10
+    },
+    "icon": "radish",
+    "family": "R",
+    "heirloomOf": "radish"
+  },
+  "spinach": {
+    "name": "Spinach",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "spring"
+    ],
+    "base": 55,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "spinach",
+    "family": "L"
+  },
+  "spinach_heirloom": {
+    "name": "Long spinach",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "spring",
+      "heirloom"
+    ],
+    "base": 72,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "spinach",
+    "family": "L",
+    "heirloomOf": "spinach"
+  },
+  "carrot": {
+    "name": "Carrot",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "spring",
+      "autumn"
+    ],
+    "base": 70,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 18
+    },
+    "icon": "carrot",
+    "family": "R"
+  },
+  "carrot_seed": {
+    "name": "Carrot seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring",
+      "autumn"
+    ],
+    "base": 15,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "carrot"
+  },
+  "carrot_heirloom": {
+    "name": "Golden carrot",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "spring",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 91,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 18
+    },
+    "icon": "carrot",
+    "family": "R",
+    "heirloomOf": "carrot"
+  },
+  "potato": {
+    "name": "Potato",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "spring"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "potato",
+    "family": "R"
+  },
+  "potato_seed": {
+    "name": "Potato seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "potato"
+  },
+  "potato_heirloom": {
+    "name": "Crimson potato",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "spring",
+      "heirloom"
+    ],
+    "base": 104,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "potato",
+    "family": "R",
+    "heirloomOf": "potato"
+  },
+  "tulip": {
+    "name": "Tulip",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "spring"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "tulip",
+    "family": "W"
+  },
+  "tulip_seed": {
+    "name": "Tulip seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 15,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "tulip"
+  },
+  "tulip_heirloom": {
+    "name": "Old Valley tulip",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "spring",
+      "heirloom"
+    ],
+    "base": 78,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "tulip",
+    "family": "W",
+    "heirloomOf": "tulip"
+  },
+  "sweet_pea": {
+    "name": "Sweet pea",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "spring"
+    ],
+    "base": 70,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "sweet_pea",
+    "family": "W"
+  },
+  "sweet_pea_seed": {
+    "name": "Sweet pea seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 18,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "sweet_pea"
+  },
+  "sweet_pea_heirloom": {
+    "name": "Moonlit sweet pea",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "spring",
+      "heirloom"
+    ],
+    "base": 91,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "sweet_pea",
+    "family": "W",
+    "heirloomOf": "sweet_pea"
+  },
+  "lettuce": {
+    "name": "Lettuce",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "spring"
+    ],
+    "base": 95,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 24
+    },
+    "icon": "lettuce",
+    "family": "L"
+  },
+  "lettuce_heirloom": {
+    "name": "Striped lettuce",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "spring",
+      "heirloom"
+    ],
+    "base": 124,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 24
+    },
+    "icon": "lettuce",
+    "family": "L",
+    "heirloomOf": "lettuce"
+  },
+  "garlic": {
+    "name": "Garlic",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "allium",
+      "winter",
+      "spring"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 23
+    },
+    "icon": "garlic",
+    "family": "A"
+  },
+  "garlic_seed": {
+    "name": "Garlic seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter",
+      "spring"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "garlic"
+  },
+  "garlic_heirloom": {
+    "name": "Pale garlic",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "allium",
+      "winter",
+      "spring",
+      "heirloom"
+    ],
+    "base": 117,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 23
+    },
+    "icon": "garlic",
+    "family": "A",
+    "heirloomOf": "garlic"
+  },
+  "peas": {
+    "name": "Sugar peas",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "legume",
+      "spring"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 9
+    },
+    "icon": "peas",
+    "family": "P"
+  },
+  "peas_seed": {
+    "name": "Sugar peas seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "peas"
+  },
+  "peas_heirloom": {
+    "name": "Ruby sugar peas",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "legume",
+      "spring",
+      "heirloom"
+    ],
+    "base": 46,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 9
+    },
+    "icon": "peas",
+    "family": "P",
+    "heirloomOf": "peas"
+  },
+  "onion": {
+    "name": "Onion",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "allium",
+      "spring",
+      "summer"
+    ],
+    "base": 75,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 19
+    },
+    "icon": "onion",
+    "family": "A"
+  },
+  "onion_seed": {
+    "name": "Onion seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring",
+      "summer"
+    ],
+    "base": 18,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "onion"
+  },
+  "onion_heirloom": {
+    "name": "Dusky onion",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "allium",
+      "spring",
+      "summer",
+      "heirloom"
+    ],
+    "base": 98,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 19
+    },
+    "icon": "onion",
+    "family": "A",
+    "heirloomOf": "onion"
+  },
+  "cauliflower": {
+    "name": "Cauliflower",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "spring"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 50
+    },
+    "icon": "cauliflower",
+    "family": "L"
+  },
+  "cauliflower_seed": {
+    "name": "Cauliflower seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "cauliflower"
+  },
+  "cauliflower_heirloom": {
+    "name": "Lark Hollow cauliflower",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "spring",
+      "heirloom"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 50
+    },
+    "icon": "cauliflower",
+    "family": "L",
+    "heirloomOf": "cauliflower"
+  },
+  "cabbage": {
+    "name": "Cabbage",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "spring",
+      "autumn"
+    ],
+    "base": 190,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 48
+    },
+    "icon": "cabbage",
+    "family": "L"
+  },
+  "cabbage_seed": {
+    "name": "Cabbage seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring",
+      "autumn"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "cabbage"
+  },
+  "cabbage_heirloom": {
+    "name": "Brannock cabbage",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "spring",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 247,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 48
+    },
+    "icon": "cabbage",
+    "family": "L",
+    "heirloomOf": "cabbage"
+  },
+  "strawberry": {
+    "name": "Strawberry",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "berry",
+      "spring"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "strawberry",
+    "family": "B"
+  },
+  "strawberry_seed": {
+    "name": "Strawberry seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "strawberry"
+  },
+  "strawberry_heirloom": {
+    "name": "Speckled strawberry",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "berry",
+      "spring",
+      "heirloom"
+    ],
+    "base": 104,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "strawberry",
+    "family": "B",
+    "heirloomOf": "strawberry"
+  },
+  "rhubarb": {
+    "name": "Rhubarb",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "perennial",
+      "spring"
+    ],
+    "base": 240,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "rhubarb",
+    "family": "K"
+  },
+  "rhubarb_seed": {
+    "name": "Rhubarb seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "rhubarb"
+  },
+  "rhubarb_heirloom": {
+    "name": "Long rhubarb",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "perennial",
+      "spring",
+      "heirloom"
+    ],
+    "base": 312,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "rhubarb",
+    "family": "K",
+    "heirloomOf": "rhubarb"
+  },
+  "asparagus": {
+    "name": "Asparagus",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "perennial",
+      "spring"
+    ],
+    "base": 75,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 19
+    },
+    "icon": "asparagus",
+    "family": "K"
+  },
+  "asparagus_seed": {
+    "name": "Asparagus seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "asparagus"
+  },
+  "asparagus_heirloom": {
+    "name": "Golden asparagus",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "perennial",
+      "spring",
+      "heirloom"
+    ],
+    "base": 98,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 19
+    },
+    "icon": "asparagus",
+    "family": "K",
+    "heirloomOf": "asparagus"
+  },
+  "tomato": {
+    "name": "Tomato",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "fruiting",
+      "summer"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "tomato",
+    "family": "F"
+  },
+  "tomato_seed": {
+    "name": "Tomato seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "tomato"
+  },
+  "tomato_heirloom": {
+    "name": "Crimson tomato",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "fruiting",
+      "summer",
+      "heirloom"
+    ],
+    "base": 78,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "tomato",
+    "family": "F",
+    "heirloomOf": "tomato"
+  },
+  "courgette": {
+    "name": "Courgette",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "summer"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 6
+    },
+    "icon": "courgette",
+    "family": "G"
+  },
+  "courgette_seed": {
+    "name": "Courgette seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 15,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "courgette"
+  },
+  "courgette_heirloom": {
+    "name": "Old Valley courgette",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "summer",
+      "heirloom"
+    ],
+    "base": 33,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 6
+    },
+    "icon": "courgette",
+    "family": "G",
+    "heirloomOf": "courgette"
+  },
+  "marrow": {
+    "name": "Marrow",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "summer"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 35
+    },
+    "icon": "marrow",
+    "family": "G"
+  },
+  "pepper": {
+    "name": "Bell pepper",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "fruiting",
+      "summer"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 10
+    },
+    "icon": "pepper",
+    "family": "F"
+  },
+  "pepper_seed": {
+    "name": "Bell pepper seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "pepper"
+  },
+  "pepper_heirloom": {
+    "name": "Moonlit bell pepper",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "fruiting",
+      "summer",
+      "heirloom"
+    ],
+    "base": 52,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 10
+    },
+    "icon": "pepper",
+    "family": "F",
+    "heirloomOf": "pepper"
+  },
+  "cucumber": {
+    "name": "Cucumber",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "summer"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 11
+    },
+    "icon": "cucumber",
+    "family": "G"
+  },
+  "cucumber_seed": {
+    "name": "Cucumber seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "cucumber"
+  },
+  "cucumber_heirloom": {
+    "name": "Striped cucumber",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "summer",
+      "heirloom"
+    ],
+    "base": 59,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 11
+    },
+    "icon": "cucumber",
+    "family": "G",
+    "heirloomOf": "cucumber"
+  },
+  "wheat": {
+    "name": "Wheat",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "grain",
+      "grain",
+      "summer",
+      "autumn"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 6
+    },
+    "icon": "wheat",
+    "family": "C"
+  },
+  "wheat_seed": {
+    "name": "Wheat seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer",
+      "autumn"
+    ],
+    "base": 5,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "wheat"
+  },
+  "wheat_heirloom": {
+    "name": "Pale wheat",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "grain",
+      "grain",
+      "summer",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 33,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 6
+    },
+    "icon": "wheat",
+    "family": "C",
+    "heirloomOf": "wheat"
+  },
+  "sunflower": {
+    "name": "Sunflower",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "summer",
+      "autumn"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "sunflower",
+    "family": "W"
+  },
+  "sunflower_seed": {
+    "name": "Sunflower seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer",
+      "autumn"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "sunflower"
+  },
+  "sunflower_heirloom": {
+    "name": "Ruby sunflower",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "summer",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 117,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "sunflower",
+    "family": "W",
+    "heirloomOf": "sunflower"
+  },
+  "lavender": {
+    "name": "Lavender",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "summer"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "lavender",
+    "family": "W"
+  },
+  "lavender_seed": {
+    "name": "Lavender seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "lavender"
+  },
+  "lavender_heirloom": {
+    "name": "Dusky lavender",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "summer",
+      "heirloom"
+    ],
+    "base": 143,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "lavender",
+    "family": "W",
+    "heirloomOf": "lavender"
+  },
+  "chilli": {
+    "name": "Hot chilli",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "fruiting",
+      "summer"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 9
+    },
+    "icon": "chilli",
+    "family": "F"
+  },
+  "chilli_seed": {
+    "name": "Hot chilli seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 23,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "chilli"
+  },
+  "chilli_heirloom": {
+    "name": "Lark Hollow hot chilli",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "fruiting",
+      "summer",
+      "heirloom"
+    ],
+    "base": 46,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 9
+    },
+    "icon": "chilli",
+    "family": "F",
+    "heirloomOf": "chilli"
+  },
+  "beans": {
+    "name": "Runner beans",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "legume",
+      "summer"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 10
+    },
+    "icon": "beans",
+    "family": "P"
+  },
+  "beans_seed": {
+    "name": "Runner beans seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "beans"
+  },
+  "beans_heirloom": {
+    "name": "Brannock runner beans",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "legume",
+      "summer",
+      "heirloom"
+    ],
+    "base": 52,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 10
+    },
+    "icon": "beans",
+    "family": "P",
+    "heirloomOf": "beans"
+  },
+  "melon": {
+    "name": "Melon",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "summer"
+    ],
+    "base": 250,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "melon",
+    "family": "G"
+  },
+  "melon_seed": {
+    "name": "Melon seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "melon"
+  },
+  "melon_heirloom": {
+    "name": "Speckled melon",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "summer",
+      "heirloom"
+    ],
+    "base": 325,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "melon",
+    "family": "G",
+    "heirloomOf": "melon"
+  },
+  "sweetcorn": {
+    "name": "Sweetcorn",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "grain",
+      "grain",
+      "summer",
+      "autumn"
+    ],
+    "base": 55,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "sweetcorn",
+    "family": "C"
+  },
+  "sweetcorn_seed": {
+    "name": "Sweetcorn seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer",
+      "autumn"
+    ],
+    "base": 75,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "sweetcorn"
+  },
+  "sweetcorn_heirloom": {
+    "name": "Long sweetcorn",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "grain",
+      "grain",
+      "summer",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 72,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "sweetcorn",
+    "family": "C",
+    "heirloomOf": "sweetcorn"
+  },
+  "blueberry": {
+    "name": "Blueberries",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "berry",
+      "summer"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 13
+    },
+    "icon": "blueberry",
+    "family": "B"
+  },
+  "blueberry_seed": {
+    "name": "Blueberries seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "blueberry"
+  },
+  "blueberry_heirloom": {
+    "name": "Golden blueberries",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "berry",
+      "summer",
+      "heirloom"
+    ],
+    "base": 65,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 13
+    },
+    "icon": "blueberry",
+    "family": "B",
+    "heirloomOf": "blueberry"
+  },
+  "redcabbage": {
+    "name": "Red cabbage",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "summer"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "redcabbage",
+    "family": "L"
+  },
+  "redcabbage_seed": {
+    "name": "Red cabbage seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "summer"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "redcabbage"
+  },
+  "redcabbage_heirloom": {
+    "name": "Crimson red cabbage",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "summer",
+      "heirloom"
+    ],
+    "base": 338,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "redcabbage",
+    "family": "L",
+    "heirloomOf": "redcabbage"
+  },
+  "beetroot": {
+    "name": "Beetroot",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "autumn"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "beetroot",
+    "family": "R"
+  },
+  "beetroot_seed": {
+    "name": "Beetroot seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "beetroot"
+  },
+  "beetroot_heirloom": {
+    "name": "Old Valley beetroot",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 78,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "beetroot",
+    "family": "R",
+    "heirloomOf": "beetroot"
+  },
+  "chard": {
+    "name": "Rainbow chard",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "autumn"
+    ],
+    "base": 85,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 21
+    },
+    "icon": "chard",
+    "family": "L"
+  },
+  "chard_seed": {
+    "name": "Rainbow chard seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "chard"
+  },
+  "chard_heirloom": {
+    "name": "Moonlit rainbow chard",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 111,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 21
+    },
+    "icon": "chard",
+    "family": "L",
+    "heirloomOf": "chard"
+  },
+  "kale": {
+    "name": "Kale",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "autumn",
+      "winter"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 28
+    },
+    "icon": "kale",
+    "family": "L"
+  },
+  "kale_seed": {
+    "name": "Kale seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn",
+      "winter"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "kale"
+  },
+  "kale_heirloom": {
+    "name": "Striped kale",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "autumn",
+      "winter",
+      "heirloom"
+    ],
+    "base": 143,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 28
+    },
+    "icon": "kale",
+    "family": "L",
+    "heirloomOf": "kale"
+  },
+  "leek": {
+    "name": "Leek",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "allium",
+      "autumn",
+      "winter"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 28
+    },
+    "icon": "leek",
+    "family": "A"
+  },
+  "leek_seed": {
+    "name": "Leek seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn",
+      "winter"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "leek"
+  },
+  "leek_heirloom": {
+    "name": "Pale leek",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "allium",
+      "autumn",
+      "winter",
+      "heirloom"
+    ],
+    "base": 143,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 28
+    },
+    "icon": "leek",
+    "family": "A",
+    "heirloomOf": "leek"
+  },
+  "squash": {
+    "name": "Winter squash",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "autumn"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 38
+    },
+    "icon": "squash",
+    "family": "G"
+  },
+  "squash_seed": {
+    "name": "Winter squash seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "squash"
+  },
+  "squash_heirloom": {
+    "name": "Ruby winter squash",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 195,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 38
+    },
+    "icon": "squash",
+    "family": "G",
+    "heirloomOf": "squash"
+  },
+  "dahlia": {
+    "name": "Dahlia",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "autumn"
+    ],
+    "base": 100,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "dahlia",
+    "family": "W"
+  },
+  "dahlia_seed": {
+    "name": "Dahlia seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 23,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "dahlia"
+  },
+  "dahlia_heirloom": {
+    "name": "Dusky dahlia",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 130,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "dahlia",
+    "family": "W",
+    "heirloomOf": "dahlia"
+  },
+  "aubergine": {
+    "name": "Aubergine",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "fruiting",
+      "autumn"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "aubergine",
+    "family": "F"
+  },
+  "aubergine_seed": {
+    "name": "Aubergine seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "aubergine"
+  },
+  "aubergine_heirloom": {
+    "name": "Lark Hollow aubergine",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "fruiting",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 78,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "aubergine",
+    "family": "F",
+    "heirloomOf": "aubergine"
+  },
+  "sweetpotato": {
+    "name": "Sweet potato",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "autumn"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "sweetpotato",
+    "family": "R"
+  },
+  "sweetpotato_seed": {
+    "name": "Sweet potato seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "sweetpotato"
+  },
+  "sweetpotato_heirloom": {
+    "name": "Brannock sweet potato",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 208,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "sweetpotato",
+    "family": "R",
+    "heirloomOf": "sweetpotato"
+  },
+  "pumpkin": {
+    "name": "Pumpkin",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "autumn"
+    ],
+    "base": 320,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "pumpkin",
+    "family": "G"
+  },
+  "pumpkin_seed": {
+    "name": "Pumpkin seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "pumpkin"
+  },
+  "pumpkin_heirloom": {
+    "name": "Speckled pumpkin",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "gourd",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 416,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "pumpkin",
+    "family": "G",
+    "heirloomOf": "pumpkin"
+  },
+  "artichoke": {
+    "name": "Artichoke",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "perennial",
+      "autumn"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "artichoke",
+    "family": "K"
+  },
+  "artichoke_seed": {
+    "name": "Artichoke seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 15,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "artichoke"
+  },
+  "artichoke_heirloom": {
+    "name": "Long artichoke",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "perennial",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 208,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "artichoke",
+    "family": "K",
+    "heirloomOf": "artichoke"
+  },
+  "grape": {
+    "name": "Grapes",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "berry",
+      "autumn"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "grape",
+    "family": "B"
+  },
+  "grape_seed": {
+    "name": "Grapes seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "grape"
+  },
+  "grape_heirloom": {
+    "name": "Golden grapes",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "berry",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 104,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "grape",
+    "family": "B",
+    "heirloomOf": "grape"
+  },
+  "cranberry": {
+    "name": "Cranberries",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "berry",
+      "autumn"
+    ],
+    "base": 75,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 19
+    },
+    "icon": "cranberry",
+    "family": "B"
+  },
+  "cranberry_seed": {
+    "name": "Cranberries seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "autumn"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "cranberry"
+  },
+  "cranberry_heirloom": {
+    "name": "Crimson cranberries",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "berry",
+      "autumn",
+      "heirloom"
+    ],
+    "base": 98,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 19
+    },
+    "icon": "cranberry",
+    "family": "B",
+    "heirloomOf": "cranberry"
+  },
+  "parsnip": {
+    "name": "Parsnip",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "winter"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "parsnip",
+    "family": "R"
+  },
+  "parsnip_seed": {
+    "name": "Parsnip seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter"
+    ],
+    "base": 15,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "parsnip"
+  },
+  "parsnip_heirloom": {
+    "name": "Old Valley parsnip",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "winter",
+      "heirloom"
+    ],
+    "base": 104,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "parsnip",
+    "family": "R",
+    "heirloomOf": "parsnip"
+  },
+  "swede": {
+    "name": "Swede",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "winter"
+    ],
+    "base": 65,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 16
+    },
+    "icon": "swede",
+    "family": "R"
+  },
+  "swede_seed": {
+    "name": "Swede seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter"
+    ],
+    "base": 13,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "swede"
+  },
+  "swede_heirloom": {
+    "name": "Moonlit swede",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "root",
+      "winter",
+      "heirloom"
+    ],
+    "base": 85,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 16
+    },
+    "icon": "swede",
+    "family": "R",
+    "heirloomOf": "swede"
+  },
+  "winterlettuce": {
+    "name": "Winter lettuce",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "winter"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "winterlettuce",
+    "family": "L"
+  },
+  "winterlettuce_seed": {
+    "name": "Winter lettuce seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter"
+    ],
+    "base": 18,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "winterlettuce"
+  },
+  "winterlettuce_heirloom": {
+    "name": "Striped winter lettuce",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "winter",
+      "heirloom"
+    ],
+    "base": 104,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "winterlettuce",
+    "family": "L",
+    "heirloomOf": "winterlettuce"
+  },
+  "savoy": {
+    "name": "Savoy cabbage",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "winter"
+    ],
+    "base": 190,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 48
+    },
+    "icon": "savoy",
+    "family": "L"
+  },
+  "savoy_seed": {
+    "name": "Savoy cabbage seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "savoy"
+  },
+  "savoy_heirloom": {
+    "name": "Pale savoy cabbage",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "winter",
+      "heirloom"
+    ],
+    "base": 247,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 48
+    },
+    "icon": "savoy",
+    "family": "L",
+    "heirloomOf": "savoy"
+  },
+  "sprouts": {
+    "name": "Sprouts",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "winter"
+    ],
+    "base": 55,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "sprouts",
+    "family": "L"
+  },
+  "sprouts_seed": {
+    "name": "Sprouts seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "sprouts"
+  },
+  "sprouts_heirloom": {
+    "name": "Ruby sprouts",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "leafy",
+      "winter",
+      "heirloom"
+    ],
+    "base": 72,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "sprouts",
+    "family": "L",
+    "heirloomOf": "sprouts"
+  },
+  "snowpeas": {
+    "name": "Snow peas",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "legume",
+      "winter"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 9
+    },
+    "icon": "snowpeas",
+    "family": "P"
+  },
+  "snowpeas_seed": {
+    "name": "Snow peas seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "snowpeas"
+  },
+  "snowpeas_heirloom": {
+    "name": "Dusky snow peas",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "legume",
+      "winter",
+      "heirloom"
+    ],
+    "base": 46,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 9
+    },
+    "icon": "snowpeas",
+    "family": "P",
+    "heirloomOf": "snowpeas"
+  },
+  "snowrose": {
+    "name": "Snow rose",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "winter"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "snowrose",
+    "family": "W"
+  },
+  "snowrose_seed": {
+    "name": "Snow rose seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "snowrose"
+  },
+  "snowrose_heirloom": {
+    "name": "Lark Hollow snow rose",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "flower",
+      "flower",
+      "winter",
+      "heirloom"
+    ],
+    "base": 117,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "snowrose",
+    "family": "W",
+    "heirloomOf": "snowrose"
+  },
+  "forcedrhubarb": {
+    "name": "Forced rhubarb",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "perennial",
+      "winter"
+    ],
+    "base": 300,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "forcedrhubarb",
+    "family": "K"
+  },
+  "forcedrhubarb_seed": {
+    "name": "Forced rhubarb seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "winter"
+    ],
+    "base": 75,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "forcedrhubarb"
+  },
+  "forcedrhubarb_heirloom": {
+    "name": "Brannock forced rhubarb",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "vegetable",
+      "perennial",
+      "winter",
+      "heirloom"
+    ],
+    "base": 390,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "forcedrhubarb",
+    "family": "K",
+    "heirloomOf": "forcedrhubarb"
+  },
+  "logmushroom": {
+    "name": "Log mushrooms",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "mushroom",
+      "mushroom",
+      "spring",
+      "autumn",
+      "winter"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 11
+    },
+    "icon": "logmushroom",
+    "family": "M"
+  },
+  "logmushroom_seed": {
+    "name": "Log mushrooms seeds",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring",
+      "autumn",
+      "winter"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "logmushroom"
+  },
+  "logmushroom_heirloom": {
+    "name": "Speckled log mushrooms",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "mushroom",
+      "mushroom",
+      "spring",
+      "autumn",
+      "winter",
+      "heirloom"
+    ],
+    "base": 59,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 11
+    },
+    "icon": "logmushroom",
+    "family": "M",
+    "heirloomOf": "logmushroom"
+  },
+  "clover_seed": {
+    "name": "Clover seed",
+    "kind": "seed",
+    "tags": [
+      "seed",
+      "spring",
+      "summer",
+      "autumn"
+    ],
+    "base": 5,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "seed_packet",
+    "plants": "clover"
   }
 }

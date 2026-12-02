@@ -5,30 +5,6 @@
    "reader": "js/client/save-local.js",
    "round": 1
   },
-  "energy.hoe": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "energy.water": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "energy.axe": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "energy.maul": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "energy.cast": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "energy.scythe": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
   "move.jog": {
    "reader": "js/world/walk.js",
    "round": 1
@@ -39,106 +15,6 @@
   },
   "move.tiredFactor": {
    "reader": "js/world/walk.js",
-   "round": 1
-  },
-  "crops.graceDays": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "crops.giantChance": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "crops.doubleChance": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "crops.heirloomChance": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "crops.volunteerChance": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "crops.untendedRevertDays": {
-   "reader": "js/sim/farm.js",
-   "round": 1
-  },
-  "crops.droughtRevertDays": {
-   "reader": "js/sim/farm.js",
-   "round": 1
-  },
-  "quality.waterWeight": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "quality.soilWeight": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "quality.levelWeight": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "quality.random": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "quality.good": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "quality.fine": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "quality.prize": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "soil.start": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "soil.startNew": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "soil.fallowPerDay": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "soil.rotationBonus": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "soil.sameFamilyPenalty": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "soil.clover": {
-   "reader": "js/sim/crops.js",
-   "round": 1
-  },
-  "tools.sturdyPrice": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "tools.masterPrice": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "tools.canSize.basic": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "tools.canSize.sturdy": {
-   "reader": "js/sim/tools.js",
-   "round": 1
-  },
-  "tools.canSize.master": {
-   "reader": "js/sim/tools.js",
    "round": 1
   },
   "tools.axeSwings.basic": {
@@ -164,10 +40,6 @@
   "tools.maulSwings.master": {
    "reader": "js/sim/forest.js",
    "round": 2
-  },
-  "bag.stack": {
-   "reader": "js/sim/items.js",
-   "round": 1
   },
   "vehicles.crateSize": {
    "reader": "js/sim/crates.js",

@@ -1,5 +1,5 @@
 {
-  "_doc": "Every crop (PLAN §2.3). Helper B writes all 45 rows in round 1 (B3); these two are the real shape. family: R roots, L leafy, P legumes, F fruiting, G gourds, C grains, W flowers, B berries, A alliums, K perennials. days = to first harvest; regrow = days between later harvests (null = single harvest); yield = [min, max] per harvest; sell = Fair base price; xp = max(1, round(sell / 15)) Farming XP per item; soil = soil health change on harvest / regrow; look.art = the Biome Kit crop id (biomekit/js/crops.js, helper A).",
+  "_doc": "Every crop (PLAN §2.3; written from its tables by helper B in round 1). family: R roots, L leafy, P legumes, F fruiting, G gourds, C grains, W flowers, B berries, A alliums, K perennials, M log mushrooms (no soil). seasons = when it grows outdoors (out of season it stops; it keeps tuning crops.graceDays, then goes spent). seed.unlock: null = from the start · { farmLevel } · { season } (that season's first day) · { project } · { shelf: 'halt' } (the rare seed shelf). days = growth days to the first harvest; regrow = days between later harvests (null = single); yield [min, max]; extraChance = chance of +1; sell = Fair base; xp = max(1, round(sell / 15)) Farming XP per item; soil = soil health on harvest / regrow; giant = can grow a 3×3 giant; trellis = blocks walking; perennial = comes back each year (firstDays the first year); needs: 'cloche' | 'log'; cover = a cover crop (cannot be sold; till it in for tuning soil.clover); rare / bonus / demand / frostQuality as named. look.art = the Biome Kit crop id (helper A).",
   "radish": {
     "name": "Radish",
     "family": "R",
@@ -25,11 +25,11 @@
     "perennial": false,
     "soil": {
       "harvest": -10,
-      "regrow": 0
+      "regrow": -2
     },
     "heirloom": {
-      "id": "radish_breakfast",
-      "name": "Long breakfast radish",
+      "id": "radish_heirloom",
+      "name": "Speckled radish",
       "sellMul": 1.3
     },
     "xp": 3,
@@ -37,6 +37,561 @@
       "stages": 5,
       "art": "radish"
     }
+  },
+  "spinach": {
+    "name": "Spinach",
+    "family": "L",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "spinach_seed",
+      "price": 25,
+      "shop": "feed_seed",
+      "unlock": null
+    },
+    "days": 5,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 55,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "spinach_heirloom",
+      "name": "Long spinach",
+      "sellMul": 1.3
+    },
+    "xp": 4,
+    "look": {
+      "stages": 5,
+      "art": "spinach"
+    }
+  },
+  "carrot": {
+    "name": "Carrot",
+    "family": "R",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "seed": {
+      "id": "carrot_seed",
+      "price": 30,
+      "shop": "feed_seed",
+      "unlock": null
+    },
+    "days": 6,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 70,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "carrot_heirloom",
+      "name": "Golden carrot",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "carrot"
+    }
+  },
+  "potato": {
+    "name": "Potato",
+    "family": "R",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "potato_seed",
+      "price": 50,
+      "shop": "feed_seed",
+      "unlock": null
+    },
+    "days": 6,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0.25,
+    "sell": 80,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "potato_heirloom",
+      "name": "Crimson potato",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "potato"
+    }
+  },
+  "tulip": {
+    "name": "Tulip",
+    "family": "W",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "tulip_seed",
+      "price": 30,
+      "shop": "feed_seed",
+      "unlock": null
+    },
+    "days": 6,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 60,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "tulip_heirloom",
+      "name": "Old Valley tulip",
+      "sellMul": 1.3
+    },
+    "xp": 4,
+    "look": {
+      "stages": 5,
+      "art": "tulip"
+    }
+  },
+  "sweet_pea": {
+    "name": "Sweet pea",
+    "family": "W",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "sweet_pea_seed",
+      "price": 35,
+      "shop": "feed_seed",
+      "unlock": null
+    },
+    "days": 7,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 70,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "sweet_pea_heirloom",
+      "name": "Moonlit sweet pea",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "sweet_pea"
+    }
+  },
+  "lettuce": {
+    "name": "Lettuce",
+    "family": "L",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "lettuce_seed",
+      "price": 40,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 2
+      }
+    },
+    "days": 7,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 95,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "lettuce_heirloom",
+      "name": "Striped lettuce",
+      "sellMul": 1.3
+    },
+    "xp": 6,
+    "look": {
+      "stages": 5,
+      "art": "lettuce"
+    }
+  },
+  "garlic": {
+    "name": "Garlic",
+    "family": "A",
+    "seasons": [
+      "winter",
+      "spring"
+    ],
+    "seed": {
+      "id": "garlic_seed",
+      "price": 40,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 2
+      }
+    },
+    "days": 8,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 90,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "garlic_heirloom",
+      "name": "Pale garlic",
+      "sellMul": 1.3
+    },
+    "xp": 6,
+    "look": {
+      "stages": 5,
+      "art": "garlic"
+    }
+  },
+  "peas": {
+    "name": "Sugar peas",
+    "family": "P",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "peas_seed",
+      "price": 60,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 2
+      }
+    },
+    "days": 9,
+    "regrow": 3,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 35,
+    "giant": false,
+    "trellis": true,
+    "perennial": false,
+    "soil": {
+      "harvest": 10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "peas_heirloom",
+      "name": "Ruby sugar peas",
+      "sellMul": 1.3
+    },
+    "xp": 2,
+    "look": {
+      "stages": 5,
+      "art": "peas"
+    }
+  },
+  "onion": {
+    "name": "Onion",
+    "family": "A",
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "seed": {
+      "id": "onion_seed",
+      "price": 35,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 3
+      }
+    },
+    "days": 8,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 75,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "onion_heirloom",
+      "name": "Dusky onion",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "onion"
+    }
+  },
+  "cauliflower": {
+    "name": "Cauliflower",
+    "family": "L",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "cauliflower_seed",
+      "price": 80,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 3
+      }
+    },
+    "days": 12,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 200,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "cauliflower_heirloom",
+      "name": "Lark Hollow cauliflower",
+      "sellMul": 1.3
+    },
+    "xp": 13,
+    "look": {
+      "stages": 5,
+      "art": "cauliflower"
+    }
+  },
+  "cabbage": {
+    "name": "Cabbage",
+    "family": "L",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "seed": {
+      "id": "cabbage_seed",
+      "price": 70,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 3
+      }
+    },
+    "days": 10,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 190,
+    "giant": true,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "cabbage_heirloom",
+      "name": "Brannock cabbage",
+      "sellMul": 1.3
+    },
+    "xp": 13,
+    "look": {
+      "stages": 5,
+      "art": "cabbage"
+    }
+  },
+  "strawberry": {
+    "name": "Strawberry",
+    "family": "B",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "strawberry_seed",
+      "price": 100,
+      "shop": "feed_seed",
+      "unlock": {
+        "project": "flower_clock"
+      }
+    },
+    "days": 8,
+    "regrow": 4,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0.2,
+    "sell": 80,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "strawberry_heirloom",
+      "name": "Speckled strawberry",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "strawberry"
+    }
+  },
+  "rhubarb": {
+    "name": "Rhubarb",
+    "family": "K",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "rhubarb_seed",
+      "price": 100,
+      "shop": "feed_seed",
+      "unlock": {
+        "shelf": "halt"
+      }
+    },
+    "days": 13,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 240,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "rhubarb_heirloom",
+      "name": "Long rhubarb",
+      "sellMul": 1.3
+    },
+    "xp": 16,
+    "look": {
+      "stages": 5,
+      "art": "rhubarb"
+    }
+  },
+  "asparagus": {
+    "name": "Asparagus",
+    "family": "K",
+    "seasons": [
+      "spring"
+    ],
+    "seed": {
+      "id": "asparagus_seed",
+      "price": 300,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 6
+      }
+    },
+    "days": 20,
+    "regrow": 3,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 75,
+    "giant": false,
+    "trellis": false,
+    "perennial": true,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "asparagus_heirloom",
+      "name": "Golden asparagus",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "asparagus"
+    },
+    "firstDays": 20
   },
   "tomato": {
     "name": "Tomato",
@@ -64,12 +619,12 @@
     "trellis": false,
     "perennial": false,
     "soil": {
-      "harvest": -6,
+      "harvest": -8,
       "regrow": -2
     },
     "heirloom": {
-      "id": "tomato_striped",
-      "name": "Striped tomato",
+      "id": "tomato_heirloom",
+      "name": "Crimson tomato",
       "sellMul": 1.3
     },
     "xp": 4,
@@ -77,5 +632,1384 @@
       "stages": 5,
       "art": "tomato"
     }
+  },
+  "courgette": {
+    "name": "Courgette",
+    "family": "G",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "courgette_seed",
+      "price": 30,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "summer"
+      }
+    },
+    "days": 7,
+    "regrow": 2,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 25,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "courgette_heirloom",
+      "name": "Old Valley courgette",
+      "sellMul": 1.3
+    },
+    "xp": 2,
+    "look": {
+      "stages": 5,
+      "art": "courgette"
+    },
+    "rare": {
+      "id": "marrow",
+      "chance": 0.02,
+      "sell": 150
+    }
+  },
+  "pepper": {
+    "name": "Bell pepper",
+    "family": "F",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "pepper_seed",
+      "price": 40,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "summer"
+      }
+    },
+    "days": 8,
+    "regrow": 3,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 40,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "pepper_heirloom",
+      "name": "Moonlit bell pepper",
+      "sellMul": 1.3
+    },
+    "xp": 3,
+    "look": {
+      "stages": 5,
+      "art": "pepper"
+    }
+  },
+  "cucumber": {
+    "name": "Cucumber",
+    "family": "G",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "cucumber_seed",
+      "price": 40,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "summer"
+      }
+    },
+    "days": 9,
+    "regrow": 3,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 45,
+    "giant": false,
+    "trellis": true,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "cucumber_heirloom",
+      "name": "Striped cucumber",
+      "sellMul": 1.3
+    },
+    "xp": 3,
+    "look": {
+      "stages": 5,
+      "art": "cucumber"
+    }
+  },
+  "wheat": {
+    "name": "Wheat",
+    "family": "C",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "seed": {
+      "id": "wheat_seed",
+      "price": 10,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "summer"
+      }
+    },
+    "days": 4,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 25,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "wheat_heirloom",
+      "name": "Pale wheat",
+      "sellMul": 1.3
+    },
+    "xp": 2,
+    "look": {
+      "stages": 5,
+      "art": "wheat"
+    }
+  },
+  "sunflower": {
+    "name": "Sunflower",
+    "family": "W",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "seed": {
+      "id": "sunflower_seed",
+      "price": 40,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "summer"
+      }
+    },
+    "days": 8,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 90,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "sunflower_heirloom",
+      "name": "Ruby sunflower",
+      "sellMul": 1.3
+    },
+    "xp": 6,
+    "look": {
+      "stages": 5,
+      "art": "sunflower"
+    },
+    "bonus": {
+      "item": "sunflower_seed",
+      "n": 1
+    }
+  },
+  "lavender": {
+    "name": "Lavender",
+    "family": "W",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "lavender_seed",
+      "price": 50,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "summer"
+      }
+    },
+    "days": 9,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 110,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "lavender_heirloom",
+      "name": "Dusky lavender",
+      "sellMul": 1.3
+    },
+    "xp": 7,
+    "look": {
+      "stages": 5,
+      "art": "lavender"
+    }
+  },
+  "chilli": {
+    "name": "Hot chilli",
+    "family": "F",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "chilli_seed",
+      "price": 45,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 4
+      }
+    },
+    "days": 7,
+    "regrow": 3,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 35,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "chilli_heirloom",
+      "name": "Lark Hollow hot chilli",
+      "sellMul": 1.3
+    },
+    "xp": 2,
+    "look": {
+      "stages": 5,
+      "art": "chilli"
+    }
+  },
+  "beans": {
+    "name": "Runner beans",
+    "family": "P",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "beans_seed",
+      "price": 60,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 4
+      }
+    },
+    "days": 10,
+    "regrow": 3,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 40,
+    "giant": false,
+    "trellis": true,
+    "perennial": false,
+    "soil": {
+      "harvest": 10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "beans_heirloom",
+      "name": "Brannock runner beans",
+      "sellMul": 1.3
+    },
+    "xp": 3,
+    "look": {
+      "stages": 5,
+      "art": "beans"
+    }
+  },
+  "melon": {
+    "name": "Melon",
+    "family": "G",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "melon_seed",
+      "price": 80,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 5
+      }
+    },
+    "days": 12,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 250,
+    "giant": true,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "melon_heirloom",
+      "name": "Speckled melon",
+      "sellMul": 1.3
+    },
+    "xp": 17,
+    "look": {
+      "stages": 5,
+      "art": "melon"
+    }
+  },
+  "sweetcorn": {
+    "name": "Sweetcorn",
+    "family": "C",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "seed": {
+      "id": "sweetcorn_seed",
+      "price": 150,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 5
+      }
+    },
+    "days": 14,
+    "regrow": 4,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 55,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "sweetcorn_heirloom",
+      "name": "Long sweetcorn",
+      "sellMul": 1.3
+    },
+    "xp": 4,
+    "look": {
+      "stages": 5,
+      "art": "sweetcorn"
+    }
+  },
+  "blueberry": {
+    "name": "Blueberries",
+    "family": "B",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "blueberry_seed",
+      "price": 80,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 6
+      }
+    },
+    "days": 13,
+    "regrow": 4,
+    "yield": [
+      3,
+      3
+    ],
+    "extraChance": 0,
+    "sell": 50,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "blueberry_heirloom",
+      "name": "Golden blueberries",
+      "sellMul": 1.3
+    },
+    "xp": 3,
+    "look": {
+      "stages": 5,
+      "art": "blueberry"
+    }
+  },
+  "redcabbage": {
+    "name": "Red cabbage",
+    "family": "L",
+    "seasons": [
+      "summer"
+    ],
+    "seed": {
+      "id": "redcabbage_seed",
+      "price": 100,
+      "shop": "feed_seed",
+      "unlock": {
+        "project": "market_hall"
+      }
+    },
+    "days": 9,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 260,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "redcabbage_heirloom",
+      "name": "Crimson red cabbage",
+      "sellMul": 1.3
+    },
+    "xp": 17,
+    "look": {
+      "stages": 5,
+      "art": "redcabbage"
+    }
+  },
+  "beetroot": {
+    "name": "Beetroot",
+    "family": "R",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "beetroot_seed",
+      "price": 20,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "autumn"
+      }
+    },
+    "days": 6,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 60,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "beetroot_heirloom",
+      "name": "Old Valley beetroot",
+      "sellMul": 1.3
+    },
+    "xp": 4,
+    "look": {
+      "stages": 5,
+      "art": "beetroot"
+    }
+  },
+  "chard": {
+    "name": "Rainbow chard",
+    "family": "L",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "chard_seed",
+      "price": 50,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "autumn"
+      }
+    },
+    "days": 4,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 85,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "chard_heirloom",
+      "name": "Moonlit rainbow chard",
+      "sellMul": 1.3
+    },
+    "xp": 6,
+    "look": {
+      "stages": 5,
+      "art": "chard"
+    }
+  },
+  "kale": {
+    "name": "Kale",
+    "family": "L",
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "seed": {
+      "id": "kale_seed",
+      "price": 70,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "autumn"
+      }
+    },
+    "days": 6,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 110,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "kale_heirloom",
+      "name": "Striped kale",
+      "sellMul": 1.3
+    },
+    "xp": 7,
+    "look": {
+      "stages": 5,
+      "art": "kale"
+    }
+  },
+  "leek": {
+    "name": "Leek",
+    "family": "A",
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "seed": {
+      "id": "leek_seed",
+      "price": 50,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "autumn"
+      }
+    },
+    "days": 8,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 110,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "leek_heirloom",
+      "name": "Pale leek",
+      "sellMul": 1.3
+    },
+    "xp": 7,
+    "look": {
+      "stages": 5,
+      "art": "leek"
+    }
+  },
+  "squash": {
+    "name": "Winter squash",
+    "family": "G",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "squash_seed",
+      "price": 60,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "autumn"
+      }
+    },
+    "days": 10,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 150,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "squash_heirloom",
+      "name": "Ruby winter squash",
+      "sellMul": 1.3
+    },
+    "xp": 10,
+    "look": {
+      "stages": 5,
+      "art": "squash"
+    },
+    "demand": {
+      "winter": 0.1
+    }
+  },
+  "dahlia": {
+    "name": "Dahlia",
+    "family": "W",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "dahlia_seed",
+      "price": 45,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "autumn"
+      }
+    },
+    "days": 8,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 100,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "dahlia_heirloom",
+      "name": "Dusky dahlia",
+      "sellMul": 1.3
+    },
+    "xp": 7,
+    "look": {
+      "stages": 5,
+      "art": "dahlia"
+    }
+  },
+  "aubergine": {
+    "name": "Aubergine",
+    "family": "F",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "aubergine_seed",
+      "price": 20,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 7
+      }
+    },
+    "days": 5,
+    "regrow": 5,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 60,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "aubergine_heirloom",
+      "name": "Lark Hollow aubergine",
+      "sellMul": 1.3
+    },
+    "xp": 4,
+    "look": {
+      "stages": 5,
+      "art": "aubergine"
+    }
+  },
+  "sweetpotato": {
+    "name": "Sweet potato",
+    "family": "R",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "sweetpotato_seed",
+      "price": 60,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 7
+      }
+    },
+    "days": 10,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 160,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "sweetpotato_heirloom",
+      "name": "Brannock sweet potato",
+      "sellMul": 1.3
+    },
+    "xp": 11,
+    "look": {
+      "stages": 5,
+      "art": "sweetpotato"
+    }
+  },
+  "pumpkin": {
+    "name": "Pumpkin",
+    "family": "G",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "pumpkin_seed",
+      "price": 100,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 7
+      }
+    },
+    "days": 13,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 320,
+    "giant": true,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "pumpkin_heirloom",
+      "name": "Speckled pumpkin",
+      "sellMul": 1.3
+    },
+    "xp": 21,
+    "look": {
+      "stages": 5,
+      "art": "pumpkin"
+    }
+  },
+  "artichoke": {
+    "name": "Artichoke",
+    "family": "K",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "artichoke_seed",
+      "price": 30,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 8
+      }
+    },
+    "days": 8,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 160,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "artichoke_heirloom",
+      "name": "Long artichoke",
+      "sellMul": 1.3
+    },
+    "xp": 11,
+    "look": {
+      "stages": 5,
+      "art": "artichoke"
+    }
+  },
+  "grape": {
+    "name": "Grapes",
+    "family": "B",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "grape_seed",
+      "price": 60,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 8
+      }
+    },
+    "days": 10,
+    "regrow": 3,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 80,
+    "giant": false,
+    "trellis": true,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "grape_heirloom",
+      "name": "Golden grapes",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "grape"
+    }
+  },
+  "cranberry": {
+    "name": "Cranberries",
+    "family": "B",
+    "seasons": [
+      "autumn"
+    ],
+    "seed": {
+      "id": "cranberry_seed",
+      "price": 240,
+      "shop": "feed_seed",
+      "unlock": {
+        "project": "lake_ferry"
+      }
+    },
+    "days": 7,
+    "regrow": 5,
+    "yield": [
+      2,
+      2
+    ],
+    "extraChance": 0,
+    "sell": 75,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "cranberry_heirloom",
+      "name": "Crimson cranberries",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "cranberry"
+    }
+  },
+  "parsnip": {
+    "name": "Parsnip",
+    "family": "R",
+    "seasons": [
+      "winter"
+    ],
+    "seed": {
+      "id": "parsnip_seed",
+      "price": 30,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "winter"
+      }
+    },
+    "days": 7,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 80,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "parsnip_heirloom",
+      "name": "Old Valley parsnip",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "parsnip"
+    },
+    "frostQuality": 5
+  },
+  "swede": {
+    "name": "Swede",
+    "family": "R",
+    "seasons": [
+      "winter"
+    ],
+    "seed": {
+      "id": "swede_seed",
+      "price": 25,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "winter"
+      }
+    },
+    "days": 6,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 65,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "swede_heirloom",
+      "name": "Moonlit swede",
+      "sellMul": 1.3
+    },
+    "xp": 4,
+    "look": {
+      "stages": 5,
+      "art": "swede"
+    }
+  },
+  "winterlettuce": {
+    "name": "Winter lettuce",
+    "family": "L",
+    "seasons": [
+      "winter"
+    ],
+    "seed": {
+      "id": "winterlettuce_seed",
+      "price": 35,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "winter"
+      }
+    },
+    "days": 6,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 80,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "winterlettuce_heirloom",
+      "name": "Striped winter lettuce",
+      "sellMul": 1.3
+    },
+    "xp": 5,
+    "look": {
+      "stages": 5,
+      "art": "winterlettuce"
+    }
+  },
+  "savoy": {
+    "name": "Savoy cabbage",
+    "family": "L",
+    "seasons": [
+      "winter"
+    ],
+    "seed": {
+      "id": "savoy_seed",
+      "price": 70,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "winter"
+      }
+    },
+    "days": 11,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 190,
+    "giant": true,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "savoy_heirloom",
+      "name": "Pale savoy cabbage",
+      "sellMul": 1.3
+    },
+    "xp": 13,
+    "look": {
+      "stages": 5,
+      "art": "savoy"
+    }
+  },
+  "sprouts": {
+    "name": "Sprouts",
+    "family": "L",
+    "seasons": [
+      "winter"
+    ],
+    "seed": {
+      "id": "sprouts_seed",
+      "price": 80,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "winter"
+      }
+    },
+    "days": 12,
+    "regrow": 4,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 55,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -6,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "sprouts_heirloom",
+      "name": "Ruby sprouts",
+      "sellMul": 1.3
+    },
+    "xp": 4,
+    "look": {
+      "stages": 5,
+      "art": "sprouts"
+    }
+  },
+  "snowpeas": {
+    "name": "Snow peas",
+    "family": "P",
+    "seasons": [
+      "winter"
+    ],
+    "seed": {
+      "id": "snowpeas_seed",
+      "price": 50,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "winter"
+      }
+    },
+    "days": 8,
+    "regrow": 3,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 35,
+    "giant": false,
+    "trellis": true,
+    "perennial": false,
+    "soil": {
+      "harvest": 10,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "snowpeas_heirloom",
+      "name": "Dusky snow peas",
+      "sellMul": 1.3
+    },
+    "xp": 2,
+    "look": {
+      "stages": 5,
+      "art": "snowpeas"
+    }
+  },
+  "snowrose": {
+    "name": "Snow rose",
+    "family": "W",
+    "seasons": [
+      "winter"
+    ],
+    "seed": {
+      "id": "snowrose_seed",
+      "price": 40,
+      "shop": "feed_seed",
+      "unlock": {
+        "season": "winter"
+      }
+    },
+    "days": 7,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 90,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "snowrose_heirloom",
+      "name": "Lark Hollow snow rose",
+      "sellMul": 1.3
+    },
+    "xp": 6,
+    "look": {
+      "stages": 5,
+      "art": "snowrose"
+    }
+  },
+  "forcedrhubarb": {
+    "name": "Forced rhubarb",
+    "family": "K",
+    "seasons": [
+      "winter"
+    ],
+    "seed": {
+      "id": "forcedrhubarb_seed",
+      "price": 150,
+      "shop": "feed_seed",
+      "unlock": {
+        "shelf": "halt"
+      }
+    },
+    "days": 10,
+    "regrow": null,
+    "yield": [
+      1,
+      1
+    ],
+    "extraChance": 0,
+    "sell": 300,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": -8,
+      "regrow": -2
+    },
+    "heirloom": {
+      "id": "forcedrhubarb_heirloom",
+      "name": "Brannock forced rhubarb",
+      "sellMul": 1.3
+    },
+    "xp": 20,
+    "look": {
+      "stages": 5,
+      "art": "forcedrhubarb"
+    },
+    "needs": "cloche"
+  },
+  "logmushroom": {
+    "name": "Log mushrooms",
+    "family": "M",
+    "seasons": [
+      "spring",
+      "autumn",
+      "winter"
+    ],
+    "seed": {
+      "id": "logmushroom_seed",
+      "price": 100,
+      "shop": "feed_seed",
+      "unlock": {
+        "farmLevel": 5
+      }
+    },
+    "days": 7,
+    "regrow": 4,
+    "yield": [
+      2,
+      4
+    ],
+    "extraChance": 0,
+    "sell": 45,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": 0,
+      "regrow": 0
+    },
+    "heirloom": {
+      "id": "logmushroom_heirloom",
+      "name": "Speckled log mushrooms",
+      "sellMul": 1.3
+    },
+    "xp": 3,
+    "look": {
+      "stages": 5,
+      "art": "logmushroom"
+    },
+    "needs": "log"
+  },
+  "clover": {
+    "name": "Clover",
+    "family": "P",
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+    ],
+    "seed": {
+      "id": "clover_seed",
+      "price": 10,
+      "shop": "feed_seed",
+      "unlock": null
+    },
+    "days": 7,
+    "regrow": null,
+    "yield": [
+      0,
+      0
+    ],
+    "extraChance": 0,
+    "sell": 0,
+    "giant": false,
+    "trellis": false,
+    "perennial": false,
+    "soil": {
+      "harvest": 0,
+      "regrow": 0
+    },
+    "heirloom": null,
+    "xp": 0,
+    "look": {
+      "stages": 5,
+      "art": "clover"
+    },
+    "cover": true
   }
 }

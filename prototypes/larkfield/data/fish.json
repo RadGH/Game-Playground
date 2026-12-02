@@ -1,5 +1,11 @@
 {
-  "_doc": "Fish (PLAN §2.10). where = water kinds (pond, river, stream, lake, deep_lake, mill_pond, tarn, river_edge, isle_shallows); hours [from, to] on a 24 h clock (to above 24 = after midnight: 26 is 02:00); weather = kinds it needs (null = any); zone near | mid | far (cast distance); diff 0..100; sell = Fair base; size = [min, max] cm for the journal record.",
+  "_doc": "Fish (PLAN §2.10). where = water kinds where the bobber lands (pond = the farm pond, river = the Brannock, stream = Haskett stream (the Brannock in the wood), lake = Stillwater shore and pier, deep_lake = Stillwater out by Heron Isle (the ferry), isle = Heron Isle shallows, mill_pond, tarn (winter: only through the ice, after 3 snow days in a row), confluence = where the river meets the lake); hours [from, to] on a 24 h clock (to above 24 = after midnight: 26 is 02:00); weather = kinds it needs (null = any); zone near | mid | far (how far the cast landed); diff 0..100; sell = Fair price; size = [min, max] cm for the journal record; rare = Angler's luck / the spinner / fish pie raise it; needs = { lure, moon: full, ice }. Junk (fish.junkChance) is junk_ids.",
+  "junk_ids": [
+    "junk",
+    "tin_can",
+    "soggy_newspaper",
+    "driftwood"
+  ],
   "perch": {
     "name": "Perch",
     "where": [
@@ -23,7 +29,103 @@
     "size": [
       15,
       35
-    ]
+    ],
+    "rare": false
+  },
+  "roach": {
+    "name": "Roach",
+    "where": [
+      "river",
+      "pond"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+    ],
+    "hours": [
+      6,
+      20
+    ],
+    "weather": null,
+    "zone": "near",
+    "diff": 10,
+    "sell": 30,
+    "size": [
+      12,
+      30
+    ],
+    "rare": false
+  },
+  "bream": {
+    "name": "Bream",
+    "where": [
+      "lake",
+      "mill_pond"
+    ],
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "hours": [
+      6,
+      14
+    ],
+    "weather": null,
+    "zone": "mid",
+    "diff": 25,
+    "sell": 60,
+    "size": [
+      25,
+      55
+    ],
+    "rare": false
+  },
+  "carp": {
+    "name": "Carp",
+    "where": [
+      "pond",
+      "mill_pond"
+    ],
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "hours": [
+      0,
+      24
+    ],
+    "weather": null,
+    "zone": "mid",
+    "diff": 35,
+    "sell": 80,
+    "size": [
+      30,
+      80
+    ],
+    "rare": false
+  },
+  "tench": {
+    "name": "Tench",
+    "where": [
+      "pond"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "hours": [
+      18,
+      26
+    ],
+    "weather": null,
+    "zone": "near",
+    "diff": 30,
+    "sell": 75,
+    "size": [
+      25,
+      55
+    ],
+    "rare": false
   },
   "pike": {
     "name": "Pike",
@@ -46,6 +148,595 @@
     "size": [
       50,
       110
+    ],
+    "rare": true
+  },
+  "trout": {
+    "name": "Brown trout",
+    "where": [
+      "stream",
+      "river"
+    ],
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "hours": [
+      6,
+      12
+    ],
+    "weather": [
+      "rain",
+      "cloudy"
+    ],
+    "zone": "mid",
+    "diff": 45,
+    "sell": 120,
+    "size": [
+      25,
+      60
+    ],
+    "rare": false,
+    "tags": [
+      "trout"
     ]
+  },
+  "brooktrout": {
+    "name": "Brook trout",
+    "where": [
+      "stream"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "hours": [
+      6,
+      10
+    ],
+    "weather": null,
+    "zone": "mid",
+    "diff": 50,
+    "sell": 140,
+    "size": [
+      20,
+      40
+    ],
+    "rare": false,
+    "tags": [
+      "trout"
+    ]
+  },
+  "grayling": {
+    "name": "Grayling",
+    "where": [
+      "stream"
+    ],
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "hours": [
+      8,
+      16
+    ],
+    "weather": [
+      "fog"
+    ],
+    "zone": "mid",
+    "diff": 55,
+    "sell": 160,
+    "size": [
+      25,
+      45
+    ],
+    "rare": false
+  },
+  "eel": {
+    "name": "Eel",
+    "where": [
+      "river",
+      "pond"
+    ],
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "hours": [
+      20,
+      26
+    ],
+    "weather": [
+      "rain",
+      "storm"
+    ],
+    "zone": "near",
+    "diff": 55,
+    "sell": 150,
+    "size": [
+      40,
+      90
+    ],
+    "rare": false
+  },
+  "catfish": {
+    "name": "Catfish",
+    "where": [
+      "river"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "hours": [
+      18,
+      26
+    ],
+    "weather": [
+      "storm"
+    ],
+    "zone": "far",
+    "diff": 70,
+    "sell": 260,
+    "size": [
+      50,
+      120
+    ],
+    "rare": true
+  },
+  "sunfish": {
+    "name": "Sunfish",
+    "where": [
+      "pond"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "hours": [
+      10,
+      18
+    ],
+    "weather": [
+      "clear",
+      "heatwave"
+    ],
+    "zone": "near",
+    "diff": 10,
+    "sell": 35,
+    "size": [
+      8,
+      18
+    ],
+    "rare": false
+  },
+  "crayfish": {
+    "name": "Crayfish",
+    "where": [
+      "river"
+    ],
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "hours": [
+      18,
+      24
+    ],
+    "weather": null,
+    "zone": "near",
+    "diff": 5,
+    "sell": 45,
+    "size": [
+      8,
+      15
+    ],
+    "rare": false,
+    "tags": [
+      "shellfish"
+    ]
+  },
+  "salmon": {
+    "name": "River salmon",
+    "where": [
+      "river"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "hours": [
+      6,
+      18
+    ],
+    "weather": null,
+    "zone": "far",
+    "diff": 65,
+    "sell": 220,
+    "size": [
+      50,
+      100
+    ],
+    "rare": true
+  },
+  "chub": {
+    "name": "Chub",
+    "where": [
+      "river"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn",
+      "winter"
+    ],
+    "hours": [
+      8,
+      18
+    ],
+    "weather": null,
+    "zone": "mid",
+    "diff": 20,
+    "sell": 50,
+    "size": [
+      25,
+      50
+    ],
+    "rare": false
+  },
+  "zander": {
+    "name": "Zander",
+    "where": [
+      "lake"
+    ],
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "hours": [
+      18,
+      24
+    ],
+    "weather": [
+      "windy"
+    ],
+    "zone": "far",
+    "diff": 55,
+    "sell": 190,
+    "size": [
+      40,
+      80
+    ],
+    "rare": false
+  },
+  "laketrout": {
+    "name": "Lake trout",
+    "where": [
+      "deep_lake"
+    ],
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "hours": [
+      6,
+      12
+    ],
+    "weather": null,
+    "zone": "far",
+    "diff": 50,
+    "sell": 160,
+    "size": [
+      40,
+      90
+    ],
+    "rare": false,
+    "tags": [
+      "trout"
+    ]
+  },
+  "char": {
+    "name": "Lake char",
+    "where": [
+      "tarn",
+      "deep_lake"
+    ],
+    "seasons": [
+      "winter",
+      "spring"
+    ],
+    "hours": [
+      6,
+      12
+    ],
+    "weather": [
+      "snow",
+      "fog"
+    ],
+    "zone": "far",
+    "diff": 60,
+    "sell": 200,
+    "size": [
+      30,
+      60
+    ],
+    "rare": true
+  },
+  "whitefish": {
+    "name": "Whitefish",
+    "where": [
+      "tarn",
+      "deep_lake"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "hours": [
+      8,
+      16
+    ],
+    "weather": [
+      "snow"
+    ],
+    "zone": "mid",
+    "diff": 40,
+    "sell": 130,
+    "size": [
+      30,
+      55
+    ],
+    "rare": false
+  },
+  "burbot": {
+    "name": "Burbot",
+    "where": [
+      "lake"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "hours": [
+      18,
+      26
+    ],
+    "weather": null,
+    "zone": "far",
+    "diff": 55,
+    "sell": 170,
+    "size": [
+      35,
+      70
+    ],
+    "rare": false
+  },
+  "sturgeon": {
+    "name": "Old sturgeon",
+    "where": [
+      "deep_lake"
+    ],
+    "seasons": [
+      "summer",
+      "winter"
+    ],
+    "hours": [
+      6,
+      10
+    ],
+    "weather": [
+      "fog"
+    ],
+    "zone": "far",
+    "diff": 85,
+    "sell": 600,
+    "size": [
+      100,
+      220
+    ],
+    "rare": true
+  },
+  "bleak": {
+    "name": "Bleak",
+    "where": [
+      "lake"
+    ],
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "hours": [
+      8,
+      18
+    ],
+    "weather": [
+      "clear"
+    ],
+    "zone": "near",
+    "diff": 8,
+    "sell": 25,
+    "size": [
+      8,
+      15
+    ],
+    "rare": false
+  },
+  "rudd": {
+    "name": "Rudd",
+    "where": [
+      "mill_pond"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "hours": [
+      10,
+      18
+    ],
+    "weather": [
+      "clear"
+    ],
+    "zone": "near",
+    "diff": 15,
+    "sell": 45,
+    "size": [
+      15,
+      30
+    ],
+    "rare": false
+  },
+  "stormfish": {
+    "name": "Storm runner",
+    "where": [
+      "confluence"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+    ],
+    "hours": [
+      0,
+      24
+    ],
+    "weather": [
+      "storm"
+    ],
+    "zone": "far",
+    "diff": 80,
+    "sell": 500,
+    "size": [
+      50,
+      90
+    ],
+    "rare": true
+  },
+  "fogcarp": {
+    "name": "Ghost carp",
+    "where": [
+      "mill_pond"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "hours": [
+      20,
+      26
+    ],
+    "weather": [
+      "fog"
+    ],
+    "zone": "mid",
+    "diff": 70,
+    "sell": 450,
+    "size": [
+      50,
+      90
+    ],
+    "rare": true
+  },
+  "icepike": {
+    "name": "Ice pike",
+    "where": [
+      "tarn"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "hours": [
+      6,
+      10
+    ],
+    "weather": [
+      "snow"
+    ],
+    "zone": "far",
+    "diff": 85,
+    "sell": 650,
+    "size": [
+      60,
+      120
+    ],
+    "rare": true,
+    "needs": {
+      "ice": true
+    }
+  },
+  "mussel": {
+    "name": "Lake mussel",
+    "where": [
+      "isle"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+    ],
+    "hours": [
+      0,
+      24
+    ],
+    "weather": null,
+    "zone": "near",
+    "diff": 10,
+    "sell": 60,
+    "size": [
+      6,
+      12
+    ],
+    "rare": false,
+    "tags": [
+      "shellfish"
+    ]
+  },
+  "goldtench": {
+    "name": "Golden tench",
+    "where": [
+      "pond"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "hours": [
+      20,
+      24
+    ],
+    "weather": [
+      "clear"
+    ],
+    "zone": "near",
+    "diff": 75,
+    "sell": 800,
+    "size": [
+      30,
+      60
+    ],
+    "rare": true,
+    "needs": {
+      "moon": "full",
+      "farm": true
+    }
+  },
+  "oldbrass": {
+    "name": "Old Brass",
+    "where": [
+      "deep_lake"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "hours": [
+      5,
+      7
+    ],
+    "weather": [
+      "fog"
+    ],
+    "zone": "far",
+    "diff": 95,
+    "sell": 2000,
+    "size": [
+      120,
+      180
+    ],
+    "rare": true,
+    "needs": {
+      "lure": "lucky_lure",
+      "legend": true
+    }
   }
 }

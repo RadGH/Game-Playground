@@ -114,15 +114,12 @@
     "name": "Perch",
     "kind": "fish",
     "tags": [
-      "fish",
-      "lake_fish"
+      "fish"
     ],
     "base": 40,
     "stack": 99,
     "gift": true,
-    "eat": {
-      "energy": 12
-    },
+    "eat": null,
     "icon": "perch"
   },
   "worms": {
@@ -3812,5 +3809,656 @@
       "energy": 15
     },
     "icon": "maple_syrup"
+  },
+  "roach": {
+    "name": "Roach",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "roach"
+  },
+  "bream": {
+    "name": "Bream",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "bream"
+  },
+  "carp": {
+    "name": "Carp",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "carp"
+  },
+  "tench": {
+    "name": "Tench",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 75,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "tench"
+  },
+  "pike": {
+    "name": "Pike",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 180,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "pike"
+  },
+  "trout": {
+    "name": "Brown trout",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "trout"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "trout"
+  },
+  "brooktrout": {
+    "name": "Brook trout",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "trout"
+    ],
+    "base": 140,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "brooktrout"
+  },
+  "grayling": {
+    "name": "Grayling",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "grayling"
+  },
+  "eel": {
+    "name": "Eel",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "eel"
+  },
+  "catfish": {
+    "name": "Catfish",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "catfish"
+  },
+  "sunfish": {
+    "name": "Sunfish",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "sunfish"
+  },
+  "crayfish": {
+    "name": "Crayfish",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "shellfish"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "crayfish"
+  },
+  "salmon": {
+    "name": "River salmon",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 220,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "salmon"
+  },
+  "chub": {
+    "name": "Chub",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "chub"
+  },
+  "zander": {
+    "name": "Zander",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 190,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "zander"
+  },
+  "laketrout": {
+    "name": "Lake trout",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "trout"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "laketrout"
+  },
+  "char": {
+    "name": "Lake char",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "char"
+  },
+  "whitefish": {
+    "name": "Whitefish",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 130,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "whitefish"
+  },
+  "burbot": {
+    "name": "Burbot",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 170,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "burbot"
+  },
+  "sturgeon": {
+    "name": "Old sturgeon",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 600,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "sturgeon"
+  },
+  "bleak": {
+    "name": "Bleak",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "bleak"
+  },
+  "rudd": {
+    "name": "Rudd",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "rudd"
+  },
+  "stormfish": {
+    "name": "Storm runner",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 500,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "stormfish"
+  },
+  "fogcarp": {
+    "name": "Ghost carp",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 450,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "fogcarp"
+  },
+  "icepike": {
+    "name": "Ice pike",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 650,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "icepike"
+  },
+  "mussel": {
+    "name": "Lake mussel",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "shellfish"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "mussel"
+  },
+  "goldtench": {
+    "name": "Golden tench",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 800,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "goldtench"
+  },
+  "oldbrass": {
+    "name": "Old Brass",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 2000,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "oldbrass"
+  },
+  "tin_can": {
+    "name": "Tin can",
+    "kind": "junk",
+    "tags": [
+      "junk"
+    ],
+    "base": 5,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "tin_can"
+  },
+  "soggy_newspaper": {
+    "name": "Soggy newspaper",
+    "kind": "junk",
+    "tags": [
+      "junk"
+    ],
+    "base": 0,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "soggy_newspaper"
+  },
+  "driftwood": {
+    "name": "Driftwood",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "kindling"
+    ],
+    "base": 4,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "driftwood"
+  },
+  "spinner": {
+    "name": "Spinner",
+    "kind": "bait",
+    "tags": [
+      "bait",
+      "tackle"
+    ],
+    "base": 100,
+    "price": 500,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "spinner",
+    "bait": {
+      "rareMul": 1.3,
+      "reused": true
+    }
+  },
+  "fly": {
+    "name": "Fly",
+    "kind": "bait",
+    "tags": [
+      "bait",
+      "tackle"
+    ],
+    "base": 150,
+    "price": 800,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "fly",
+    "bait": {
+      "diff": -15,
+      "waters": [
+        "river",
+        "stream"
+      ],
+      "reused": true
+    }
+  },
+  "lucky_lure": {
+    "name": "Lucky lure",
+    "kind": "bait",
+    "tags": [
+      "bait",
+      "tackle",
+      "lure"
+    ],
+    "base": 0,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "lucky_lure",
+    "bait": {
+      "lure": "lucky_lure",
+      "rareMul": 1.2,
+      "reused": true
+    }
+  },
+  "upgrade_rod_sturdy": {
+    "name": "Sturdy rod",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_rod_sturdy",
+    "effect": {
+      "tool": "fishing_rod",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_rod_master": {
+    "name": "Master rod",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_rod_master",
+    "effect": {
+      "tool": "fishing_rod",
+      "tier": "master"
+    }
+  },
+  "upgrade_hoe_sturdy": {
+    "name": "Sturdy hoe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_hoe_sturdy",
+    "effect": {
+      "tool": "hoe",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_hoe_master": {
+    "name": "Master hoe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_hoe_master",
+    "effect": {
+      "tool": "hoe",
+      "tier": "master"
+    }
+  },
+  "upgrade_can_sturdy": {
+    "name": "Sturdy watering can",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_can_sturdy",
+    "effect": {
+      "tool": "watering_can",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_can_master": {
+    "name": "Master watering can",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_can_master",
+    "effect": {
+      "tool": "watering_can",
+      "tier": "master"
+    }
+  },
+  "upgrade_axe_sturdy": {
+    "name": "Sturdy axe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_axe_sturdy",
+    "effect": {
+      "tool": "axe",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_axe_master": {
+    "name": "Master axe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_axe_master",
+    "effect": {
+      "tool": "axe",
+      "tier": "master"
+    }
+  },
+  "upgrade_scythe_sturdy": {
+    "name": "Sturdy scythe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_scythe_sturdy",
+    "effect": {
+      "tool": "scythe",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_scythe_master": {
+    "name": "Master scythe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_scythe_master",
+    "effect": {
+      "tool": "scythe",
+      "tier": "master"
+    }
+  },
+  "upgrade_maul_sturdy": {
+    "name": "Sturdy splitting maul",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_maul_sturdy",
+    "effect": {
+      "tool": "maul",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_maul_master": {
+    "name": "Master splitting maul",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_maul_master",
+    "effect": {
+      "tool": "maul",
+      "tier": "master"
+    }
   }
 }

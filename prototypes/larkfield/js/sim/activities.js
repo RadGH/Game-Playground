@@ -16,6 +16,9 @@ import { toolEnergy, tierOf } from './tools.js';
 import { chop, clearStump, splitLog, pileView, takeBundle, stoveNight, forestNight, forestView, plantTree, treeState, newForest, newWoodpile } from './forest.js';
 import { warmStart } from './energy.js';
 import { addLog } from './log.js';
+import { newSession, stepSession, sessionView, isJunk } from './fishing.js';
+import { createRng, hashSeed } from './rng.js';
+import { moonPhase } from './sky.js';
 
 export function createActivities(env) {
   const { S, data, P, today, ev } = env;
@@ -115,8 +118,59 @@ export function createActivities(env) {
     return { ok: true, events: [], item: r.item, woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()) };
   }
 
+  // ------------------------------------------------------------------ fishing (§2.10)
+  const fishRt = {};                                       // per player: { s: session, done: view, at: seconds, n: casts today }
+  function startCast(id) {
+    const p = P(id), r = env.R(id);
+    const tier = tierOf(p, 'fishing_rod');
+    if (!tier) return no('Needs a fishing rod');
+    if (fishRt[id]?.s) return no('Already fishing');
+    spend(p, toolEnergy(data, 'fishing_rod', tier), data);
+    const bait = p.bait && count(p.bag, p.bait) ? p.bait : null;
+    if (bait && !itemOf(data, bait)?.bait?.reused) take(p.bag, bait, 1);
+    if (p.bait && !bait) p.bait = null;
+    const f = (fishRt[id] ||= { n: 0 }); f.n++;
+    f.rng = createRng(hashSeed(S.seed, env.abs(), id, f.n, 'cast'));
+    f.s = newSession({ from: [p.pos[0], p.pos[2]], yaw: p.yaw, tier, perks: perksOf(p), level: p.skills?.fishing?.level ?? 1, bait, buff: p.buff?.id || null,
+      season: S.clock.season, hour: S.clock.minute / 60, weather: env.kindNow(), moon: moonPhase(env.abs(), data, S.clock.season), ice: !!env.iceOn?.(), wind: 0, open: S.stateLayer?.open || [] });
+    f.done = null;
+    r.fishing = true;
+    return { ok: true, events: [], fishing: sessionView(f.s) };
+  }
+  /** step a player's cast with the action button (world.step); moving away while aiming or waiting reels in */
+  function stepFishing(id, act, moving, dt) {
+    const f = fishRt[id]; if (!f?.s) return false;
+    if (moving && (f.s.phase === 'aim' || f.s.phase === 'wait')) { endCast(id, { ...f.s, phase: 'done', result: 'reeled_in' }); return true; }
+    f.s = stepSession(f.s, dt, !!act, f.rng, data);
+    if (f.s.phase === 'done') endCast(id, f.s);
+    return true;
+  }
+  function endCast(id, s) {
+    const p = P(id), f = fishRt[id];
+    f.s = null; env.R(id).fishing = false;
+    f.done = { ...sessionView(s), t: env.time?.() ?? 0 };
+    if (s.result !== 'caught') return;
+    const item = s.fish, n = s.n || 1;
+    if (room(p.bag, data, item, s.q) < n) { f.done.result = 'bag_full'; ev('refused', 'refused:bag', { text: 'Your bag is full: it swam off', toast: true, data: { player: id } }); return; }
+    add(p.bag, data, item, s.q, n);
+    gainXp(id, 'fishing', s.xp);
+    if (!isJunk(data, item)) {
+      const col = ((p.collection ||= {}).fish ||= {});
+      const rec = (col[item] ||= { n: 0, best: null, first: env.abs() });
+      rec.n += n;
+      if (s.size && (!rec.best || s.size.cm > rec.best.cm)) rec.best = s.size;
+      env.milestone?.('first_fish');
+      env.count?.('fish', n);
+      env.count?.('fish_kinds', Object.keys(col).length, { set: true });
+      addLog(S, { day: env.abs(), minute: S.clock.minute, kind: 'farm', key: 'caught', data: { fish: item, q: s.q, size: s.size }, player: id });
+    }
+    ev('harvested', 'fish:' + item, { data: { item, q: s.q, n, size: s.size, player: id, fish: true } });
+  }
+  const fishingView = id => { const f = fishRt[id]; if (f?.s) return sessionView(f.s); if (f?.done && (env.time?.() ?? 0) - f.done.t < 3) return f.done; return null; };
+
   function useThing(id, thing, verb, item) {
     const [kind, key] = String(thing).split(':');
+    if (kind === 'water' || verb === 'cast') return startCast(id);
     if (kind === 'tree') return verb === 'clear' ? clearTreeStump(id, key) : chopTree(id, key);
     if (kind === 'stump') return clearTreeStump(id, key);
     if (thing === 'woodpile' || thing === 'chopping_block') {
@@ -164,9 +218,25 @@ export function createActivities(env) {
   function view(id) {
     const p = P(id);
     const at = p ? [p.pos[0], p.pos[2]] : null;
-    return { forest: forestView(S.forest, at, 80), woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()), stove: { lit: !!S.stove.lit, warm: !!S.stove.warm } };
+    return { fishing: p ? fishingView(id) : null, forest: forestView(S.forest, at, 80), woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()), stove: { lit: !!S.stove.lit, warm: !!S.stove.warm } };
   }
 
   syncFelled();
-  return { useThing, plantSeed, night, morning, view, farmPerks, treeOf };
+  // ------------------------------------------------------------------ orders from the shops (tool upgrades; animals and buildings in B13)
+  S.toolOrders ||= [];
+  function ordered(id, item, e, n = 1) {
+    if (e.tool) { const o = { player: id, tool: e.tool, tier: e.tier, day: env.abs(), item }; S.toolOrders.push(o); return [o]; }
+    return env.orderedMore ? env.orderedMore(id, item, e, n) : [];
+  }
+  function unorder(list) { for (const o of list) { const i = S.toolOrders.indexOf(o); if (i >= 0) S.toolOrders.splice(i, 1); env.unorderMore?.(o); } }
+  /** the night: upgraded tools are handed over (the loaner goes back) */
+  function deliverTools() {
+    const done = [];
+    for (const o of S.toolOrders) { const p = P(o.player); if (!p) continue; p.tools[o.tool] = o.tier; if (o.tool === 'watering_can') { p.can.holds = env.canHolds(o.tier); p.can.water = p.can.holds; } done.push(o); }
+    S.toolOrders = [];
+    return done;
+  }
+  const lockedWhy = (id, row, it) => env.lockedMore?.(id, row, it) || null;
+
+  return { ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
 }

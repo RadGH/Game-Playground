@@ -117,38 +117,6 @@
    "reader": "js/sim/pets.js",
    "round": 4
   },
-  "fish.waitMin": {
-   "reader": "js/sim/fishing.js",
-   "round": 2
-  },
-  "fish.waitMax": {
-   "reader": "js/sim/fishing.js",
-   "round": 2
-  },
-  "fish.hookWindow": {
-   "reader": "js/sim/fishing.js",
-   "round": 2
-  },
-  "fish.redSlipSeconds": {
-   "reader": "js/sim/fishing.js",
-   "round": 2
-  },
-  "fish.junkChance": {
-   "reader": "js/sim/fishing.js",
-   "round": 2
-  },
-  "fish.range.basic": {
-   "reader": "js/sim/fishing.js",
-   "round": 2
-  },
-  "fish.range.sturdy": {
-   "reader": "js/sim/fishing.js",
-   "round": 2
-  },
-  "fish.range.master": {
-   "reader": "js/sim/fishing.js",
-   "round": 2
-  },
   "forage.perArea.meadow": {
    "reader": "js/sim/forage.js",
    "round": 2

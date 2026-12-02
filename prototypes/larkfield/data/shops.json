@@ -496,9 +496,89 @@
       },
       {
         "item": "fence_gate"
+      },
+      {
+        "item": "upgrade_hoe_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_hoe_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      },
+      {
+        "item": "upgrade_can_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_can_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      },
+      {
+        "item": "upgrade_axe_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_axe_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "forestry",
+            5
+          ]
+        }
+      },
+      {
+        "item": "upgrade_scythe_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_scythe_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      },
+      {
+        "item": "upgrade_maul_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_maul_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "forestry",
+            5
+          ]
+        }
       }
     ],
-    "stockNote": "tool upgrades (overnight), vehicles, attachments, the trailer, the car fix and paint — rounds 2 / 3",
+    "stockNote": "Tool upgrades (Sturdy at Farm Level 3, Master at 7 + the skill at 5; ready the next morning, a loaner Basic meanwhile), sprinklers, fences. Vehicles, attachments, the trailer, the car fix and paint: round 3.",
     "buys": null,
     "deals": {
       "perDay": [
@@ -638,9 +718,37 @@
     "stock": [
       {
         "item": "worms"
+      },
+      {
+        "item": "spinner",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "fly",
+        "unlock": {
+          "farmLevel": 4
+        }
+      },
+      {
+        "item": "upgrade_rod_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_rod_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "fishing",
+            5
+          ]
+        }
       }
     ],
-    "stockNote": "rod upgrades, bait and lures — round 2",
+    "stockNote": "Worms, the spinner and the fly (reused, one each), rod upgrades (ready the next morning; you keep a loaner). Buys fish at 1.10.",
     "buys": {
       "tags": [
         "fish"

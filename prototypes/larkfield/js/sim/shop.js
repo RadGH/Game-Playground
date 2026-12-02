@@ -14,6 +14,7 @@ import { itemOf, room, free, count, add, take, newBag, hasTag } from './items.js
 import { unitPrice, saleValue, recordSale, sellable, indexOf } from './economy.js';
 import { weekdayOf, daysPerSeason } from './clock.js';
 import { createRng, hashSeed } from './rng.js';
+import { TIERS, upgradePrice } from './tools.js';
 
 const hhmm = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const NAME = (data, id) => itemOf(data, id)?.name || id;
@@ -37,7 +38,17 @@ export function lockedWhy(ctx, row) {
   const plants = it.plants && data.crops[it.plants];
   if (u?.farmLevel && (save.farmLevel?.level ?? 1) < u.farmLevel) return `Farm Level ${u.farmLevel}`;
   if (u?.day && ctx.absDay + 1 < u.day) return `From spring ${u.day}`;
-  if (u?.project && !save.projects?.[u.project]?.done) return 'After a town project';
+  if (u?.project && !save.projects?.[u.project]?.done && !save.stateLayer?.open?.includes(u.project)) return 'After a town project';
+  if (u?.skill && (player?.skills?.[u.skill[0]]?.level ?? 1) < u.skill[1]) return `${cap(u.skill[0])} ${u.skill[1]}`;
+  if (u?.date) { const d = SEASON_ORDER.indexOf(u.date.season) * daysPerSeason(data) + u.date.day; if ((ctx.absDay % (4 * daysPerSeason(data))) + 1 < d && ctx.absDay < 4 * daysPerSeason(data)) return `From ${u.date.season} ${u.date.day}`; }
+  if (it.effect?.tool) {
+    // a tool upgrade: the tier above the one you have; one order at a time; ready the next morning
+    const have = TIERS.indexOf(player?.tools?.[it.effect.tool] || ''), want = TIERS.indexOf(it.effect.tier);
+    if ((save.toolOrders || []).some(o => o.player === ctx.playerId && o.tool === it.effect.tool)) return 'Ready tomorrow';
+    if (have >= want) return 'You have it';
+    if (have < want - 1) return have < 0 ? 'Needs the tool first' : `Needs the ${TIERS[want - 1]} one first`;
+  }
+  if (ctx.lockedExtra) { const why = ctx.lockedExtra(row, it); if (why) return why; }
   if (plants && !plants.seasons.includes(clock.season)) {
     const next = SEASON_ORDER.find(s => plants.seasons.includes(s));
     return u?.season && SEASON_ORDER.indexOf(u.season) > SEASON_ORDER.indexOf(clock.season) ? `From ${u.season}` : `Sold in ${next}`;
@@ -61,6 +72,7 @@ export function dealsToday(ctx, shopId) {
 export function listPrice(data, id) {
   const it = itemOf(data, id); if (!it) return 0;
   if (it.plants) return data.crops[it.plants]?.seed?.price ?? it.price ?? it.base * 2;
+  if (it.effect?.tool) return upgradePrice(data, it.effect.tool, it.effect.tier);
   return it.price ?? it.base * 2;
 }
 export function buyPrice(ctx, shopId, id) {

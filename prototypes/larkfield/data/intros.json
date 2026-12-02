@@ -1,5 +1,5 @@
 {
-  "_doc": "Introductions (PLAN §2.15): at most tuning intro.perDay a day, in the morning, as one short line from a person or a letter + a journal page. day = earliest date; after = intro ids that must come first; needs = an extra condition ({ farmLevel } · { harvested: true }); through = how it arrives ({ person, scene } · { letter: mail id } · { note }); teaches = what it opens (shop / tv_forecast / fishing … the journal and HUD read these); page = the journal page it opens; title / text = what the journal Today page and the TV news say (player words). Unlocks that land together queue up (js/sim/intro.js). Round 1 = week 1 + the level weeks of spring; later rows (summer on) land with their systems.",
+  "_doc": "Introductions (PLAN §2.15): at most tuning intro.perDay a day, in the morning, as one short line from a person or a letter + a journal page. day = earliest date; after = intro ids that must come first; needs = an extra condition ({ farmLevel } · { harvested: true }); through = how it arrives ({ person, scene } · { letter: mail id } · { note }); teaches = what it opens (shop / tv_forecast / fishing … the journal and HUD read these); page = the journal page it opens; title / text = what the journal Today page and the TV news say (player words). Unlocks that land together queue up (js/sim/intro.js). Round 1 = week 1 + the level weeks of spring; later rows (summer on) land with their systems. tools = hand tools given ({ tool: tier }); gives = items posted with the intro.",
   "arrival": {
     "day": {
       "season": "spring",
@@ -64,7 +64,10 @@
     ],
     "page": "fishing",
     "title": "A rod and a bicycle",
-    "text": "Fergus left a rod and worms by the farm pond. Calvin says the old bicycle is yours."
+    "text": "Fergus left a rod and worms by the farm pond. Calvin says the old bicycle is yours.",
+    "tools": {
+      "fishing_rod": "basic"
+    }
   },
   "project_board": {
     "day": {
@@ -151,7 +154,10 @@
     ],
     "page": "forage",
     "title": "The woods and the woodpile",
-    "text": "Hollis knows what grows wild. Split logs dry on the woodpile for winter."
+    "text": "Hollis knows what grows wild. Split logs dry on the woodpile for winter.",
+    "tools": {
+      "maul": "basic"
+    }
   },
   "fl3_stall": {
     "day": {

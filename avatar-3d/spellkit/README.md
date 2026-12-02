@@ -1,9 +1,9 @@
 # Spell Kit + Spell Lab
 
-**Status:** playable — engine, 51 visuals + the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
-**Play:** Spell Lab at `avatar-3d/spellkit/` on the playground server (8400 stable / 8401 dev). `?spell=<visual id>`, `?quality=low`. Click a spell = it casts; Space / Enter / the "Cast again" pill on the stage recast; ground and area spells land where you click on the stage.
+**Status:** playable — engine, 51 visuals; 2026-12-01: **presentation recipes** (`data/recipes.json`, `js/recipes.js`, `js/recipe-player.js`) and the **Recipe Range** page that plays them with its own rules (below); the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
+**Play:** Spell Lab at `avatar-3d/spellkit/` on the playground server (8400 stable / 8401 dev); Recipe Range at `avatar-3d/spellkit/range/` (keys 1 / 2, tap the ground to aim). `?spell=<visual id>`, `?quality=low`. Click a spell = it casts; Space / Enter / the "Cast again" pill on the stage recast; ground and area spells land where you click on the stage.
 **Next:** give Oathwild spells the new looks (Blizzard → `hailstorm`, a fire strike → `fire_pillar`, Meteor → `meteor_shower`… needs `spell-look.js` to call `kit.area` / `kit.emitter` for those rows); tune each visual in the live game camera; Wyrmroad and others can adopt it.
-**Parked:** server-driven bolts (`missile(…, { track })`, every Oathwild bolt) fly the server's path, so a volley's own curves show in the Lab and `kit.cast` only; soft particles (fading where a particle meets the ground — needs the depth texture); per-spell sounds (Sound Lab ids in the visual data).
+**Next (recipes):** a recipe per Oathwild / Wyrmroad starter spell so a game swaps its hand-wired cast code for `playRecipe`; line and cone deliveries. **Parked:** server-driven bolts (`missile(…, { track })`, every Oathwild bolt) fly the server's path, so a volley's own curves show in the Lab and `kit.cast` only; soft particles (fading where a particle meets the ground — needs the depth texture); per-spell sounds (Sound Lab ids in the visual data).
 
 Layered, phased spell visuals for three.js games, after the owner's brief (2026-11-23, "more elaborate spell effects
 like in WoW"):
@@ -19,6 +19,47 @@ like in WoW"):
 Builds on `avatar-3d/js/spellfx.js`: its element palettes (`ELEMENT_PALETTE`, `elementName`) are the kit's colours.
 spellfx.js is unchanged (Thousandvale and Farhold keep using it).
 
+## Presentation recipes + Recipe Range (2026-12-01)
+
+Codex backlog: *"Add presentation recipes that pair Icon Kit glyphs, wind-up, projectile or ground markers, impact, and
+Sound Lab cues. One projectile and one ground spell work in a separate consumer with its own combat rules."*
+
+A **recipe** is how a spell looks and sounds, kept apart from what it does. `data/recipes.json` (`spell-recipe/1`):
+
+```json
+"frost_field": { "name": "Frost Field", "delivery": "ground", "school": "frost",
+  "icon":    { "glyph": "frost-area", "element": "frost" },                        // an Icon Kit glyph for the button
+  "windup":  { "visual": "blizzard", "seconds": 0.7, "sound": "cast.start" },      // at the hands
+  "release": { "sound": "spell.ice.launch" },
+  "marker":  { "shape": "circle", "radius": 4.5, "seconds": 0.8, "kind": "hostile", "sound": "ice.form" },   // or "projectile": { visual, speed, sound }
+  "impact":  { "visual": "blizzard", "radius": 4.5, "shape": "disc", "sound": "spell.ice.impact", "shake": 0.35 },
+  "linger":  { "visual": "blizzard", "seconds": 5, "radius": 4.5, "sound": "ice.crack" } }
+```
+
+Each piece names a Spell Kit visual, so one recipe can mix them (Fireball flies the `fireball` visual and leaves the
+`meteor` scorch). Sounds are Sound Lab ids.
+
+- `js/recipes.js` (pure): `validateRecipes(doc, { visuals, glyphs, sounds })` names every problem in plain words — the
+  spell look standard as checks: wind-up ≥ 0.25 s, impact radius = marker radius for a ground spell (the TRUE size),
+  linger ≥ 1.3 s (and the same radius), a sound on the wind-up, release and impact, shake ≤ 0.6, every glyph / visual /
+  sound id exists and each visual has the phase it is used for. `loadRecipes`, `recipeTimeline(recipe, { distance })`
+  (when each piece plays: windup, release, travel | marker, impact, linger, end), `recipeIconSpec(iconKit, recipe)`.
+- `js/recipe-player.js`: `playRecipe(kit, recipe, { caster, hands, target, at, sfx, onStep, onImpact })` — wind-up at
+  the hands, release flash, a missile from the hand or a circle that fills on the ground, the impact + the visual's
+  point bursts spread over the true disc + its area layer, shake, the linger, each step's sound. `onImpact(point)` is
+  where a game applies its own rules; `onStep` drives the body move. Runs on the kit clock (slow motion works).
+- **Recipe Range** (`range/`): a separate small consumer with its own rules (`range/rules.json`: mana, cooldowns,
+  damage, a splash, a slow): three straw golems walk down a lane; Fireball (projectile) hits the nearest to your aim,
+  Frost Field (ground) hits everything in its circle and slows what stands in the frost. A plain robed caster leans
+  back with raised hands on the wind-up and pushes forward on the release; hit golems are pushed back 0.3 m and puff
+  up; damage numbers, HP bars, a cooldown sweep on Icon Kit buttons, Sound / Camera shake / Slow motion toggles (the
+  shake toggle really sets `kit.shakeOn`). The side panel shows the last cast step by step with times and ids.
+  `window.__range` = { ready, cast(id), state() } for checks.
+- Tests: `node --test avatar-3d/spellkit/tests/recipes.test.js` — the shipped file passes against the real visuals,
+  Icon Kit glyphs and Sound Lab ids; 15 broken copies each caught; the timeline; the button icon. Browser look
+  (2026-12-01, real GPU, desktop 1366×860 + phone 390×844): both spells cast, 2 impacts, golems damaged (36 fireball,
+  24 frost each), no console errors, no sideways scroll, peak ~550 particles.
+
 ## Files
 
 | Path | What |
@@ -31,6 +72,9 @@ spellfx.js is unchanged (Thousandvale and Farhold keep using it).
 | `js/schema.js` | the data rules (`validateVisuals`, `layerLists`), three-free so Node tests use it too |
 | `js/patterns.js` | pure logic, three-free: `seeded` randomness, `emitAngles` (emitter patterns), `pulseTimes`, `areaStage` (warn → storm → end), `dropPlan` (where an area's pieces land), `missileBend` + `bentPoint` (a volley's curves), `particleEstimate` |
 | `js/lab.js`, `index.html`, `lab.css` | the Spell Lab review page |
+| `data/recipes.json`, `js/recipes.js`, `js/recipe-player.js` | presentation recipes, their checks + timeline, and the player (2026-12-01) |
+| `range/` | Recipe Range: a small consumer that plays the recipes with its own rules (`rules.json`) |
+| `tests/recipes.test.js` | recipe checks, timeline, button icon |
 | `textures/` | 43 white-on-black webp textures (all from Codex paintings) + `manifest.json` |
 | `data/oathwild-spells.json` | Oathwild spell names for the Lab's picker (written by `tools/map-spells.mjs`) |
 | `shots/` | phase strips per visual (`<id>.png`), best frames (`best/`), `contact.png` |

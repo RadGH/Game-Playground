@@ -1,6 +1,6 @@
 # Icon Kit
 
-**Status:** prototype, round 3 (2026-11-27); 2026-11-28: the old icon sets retrofitted (below). Round 3: the one passive look (no frame, soft faded edge, like a buff), items (square silver frame tinted by rarity — rings and necklaces too, owner 2026-11-27, dark plate, item glyph, quality gem, states, stack count, `itemIconFor`, Items tab), and the round-3 batch importer. **Oathwild uses the kit** (hairline frame in the class colour; passives; bag / loot / shop items). Codex's round-3 art (matrix glyphs, one glyph per named spell, item pictures, item frames) is imported as batches land. **Play:** `iconkit/` on the playground (8401 dev / 8400 stable). **Next:** re-run the import as the remaining r3 batches finish, look at each batch on the Items and Glyph matrix tabs. **Parked:** a second frame style (iron / silver), animated cooldown in the canvas renderer.
+**Status:** prototype, round 3 (2026-11-27); 2026-11-28: the old icon sets retrofitted; 2026-12-01: the **Coverage** tab (below) — per game, which icons are authored art, legacy glyphs or generic fallbacks, and which pictures repeat on a hotbar (Oathwild, Wyrmroad). Round 3: the one passive look (no frame, soft faded edge, like a buff), items (square silver frame tinted by rarity — rings and necklaces too, owner 2026-11-27, dark plate, item glyph, quality gem, states, stack count, `itemIconFor`, Items tab), and the round-3 batch importer. **Oathwild uses the kit** (hairline frame in the class colour; passives; bag / loot / shop items). Codex's round-3 art (matrix glyphs, one glyph per named spell, item pictures, item frames) is imported as batches land. **Play:** `iconkit/` on the playground (8401 dev / 8400 stable). **Next:** paint the Coverage tab's generic list (Oathwild's 59 generic item bases first, then the Necromancer bar where 9 spells share one bone glyph); add a Larkfield adapter once that game has data files; re-run the import as the remaining r3 batches finish, look at each batch on the Items and Glyph matrix tabs. **Parked:** a second frame style (iron / silver), animated cooldown in the canvas renderer.
 
 Layered spell and ability icons, in the style of early-2000s RTS spell buttons, that any game can use. The owner asked for this on 2026-11-27: "spell icons like warcraft 3 style, but with customizable icon backgrounds … a subtle color and background change based on the class … a consistent border overlay, square or circular options, with glow, glyph, background layers", plus a tool to review every icon in the games.
 
@@ -20,6 +20,40 @@ every picture is a kit glyph now:
   `old:<spell>`, `old-ui:<id>`, `item-old:<key>` — usable in any spec. The spell matcher (`iconFor`) never picks them.
 - Review: the **Old library** tab shows each old icon beside its retrofit (Look: old + new / new / old; Border: any
   frame). Test: `tests/iconkit.test.js` "legacy". Shots: `shots/legacy-*.png`.
+
+## Coverage: one game's icons, from its own data (2026-12-01)
+
+Codex backlog: *"Extend the review page with game coverage for authored art, legacy glyphs, and generic fallbacks. A game
+can identify missing art and repeated generic hotbar icons from its own data."* The **Coverage** tab: pick a game, and
+every spell, passive, item, move and button it draws is listed with the picture the game really shows, sorted into:
+
+| Source | Means |
+|---|---|
+| Authored art | made for this one thing in the game's look: a Codex painting picked for it (by name, or element + kind), an item picture drawn from the worn 3D model |
+| Legacy glyph | made for it, but from an older or simpler set: the old icon library, a game's own line glyph, a drawn stand-in waiting for its painting (or a painting in the wrong colour, drawn tinted) |
+| Generic fallback | a shared picture standing in because nothing was made for it: the kit's "some fire spell" glyph, a slot outline, an info mark |
+| Missing | nothing drawn |
+
+It also lists **repeats**: two things on the same hotbar (a class's action bar, a window-button row) showing the same
+picture. A repeat with a generic picture in it is the one to fix first. Filters: game, hotbar, kind, source, search.
+Read-only: the adapters import / fetch the games' files and write nothing.
+
+- `js/coverage.js` — pure: `SOURCES`, `kitSpellSource` / `kitItemSource` (the rules above for a game that uses the kit),
+  `coverage(entries)` (totals by source and kind, the authored share, repeats), `findRepeats`, `validateEntries`,
+  `arrayLiteral(text, name)` (reads a simple button list like Oathwild's `const WINS = [...]` from source text without
+  importing a DOM file), `collectGame(gameRow, env)`.
+- `data/coverage-games.json` — the game list. `js/coverage/oathwild.js` (class-tree spells per class bar, passives /
+  training / modifiers, Emberveil weapon + armour + potion bases, HUD window buttons and the draught) and
+  `js/coverage/wyrmroad.js` (its own line icon set: spells, dash / block moves, touch-bar buttons; gear authored when
+  the base has a `look` part, since the game draws it from the model).
+- **Adding a game** (e.g. Larkfield): write `js/coverage/<game>.js` exporting `collect({ kit, root, readJson, readText,
+  importModule })` → `{ entries, bars, notes, sources }` (copy `wyrmroad.js` for a game with its own icons, `oathwild.js`
+  for one that uses the kit), one row in `coverage-games.json`. The test runs every listed adapter on its real data.
+  Larkfield is listed with `adapter: null` (shown as "not built yet") until it has data files.
+- First numbers (2026-12-01): Oathwild 796 things, 85% authored, 5% legacy, 9% generic (59 of 111 item bases are
+  generic: no painting for that base), 1 generic repeat (Witch Hunter: Holy Arrow / Silver Slash) and 26 same-picture
+  repeats (Necromancer: 9 spells on the bone glyph). Wyrmroad 318 things: every gear base drawn from its model, every
+  spell, move and button has its own line glyph (legacy — no kit art), no repeats.
 
 ## The layer model
 
@@ -121,6 +155,8 @@ The swirl glow (painted) reads as a white smoke squiggle, so it is optional and 
 - **Class sheet**: every glyph in each of the 27 Oathwild classes' colours.
 - **In game: Oathwild**: every spell on every class tree, its current icon (`spellIcon` from Oathwild's own `icons.js`) beside the kit icon, with match counts, a class filter, search, and "only fallbacks". Read-only: it imports Oathwild's `rules/data.js`, `rules/spells.js` and `client/ui/icons.js`. Those files plus `data/spells.json` and `data/classes.json` are in Thousandvale's `ALLOW` list for the public copy.
 - **Old library**: the 192-icon SVG spell catalogue (`icons/`), Oathwild's class motifs, the Codex button icons and the item pictures, searchable.
+- **Coverage**: per game (Oathwild, Wyrmroad), every icon it draws: authored / legacy / generic / missing tiles that
+  filter the list, a bar per kind, and the pictures repeated on one hotbar (section above).
 - **Glyph matrix**: elements × kinds, showing painted / tinted-only / missing, how many Oathwild spells need each pair, and the painting to-do list.
 
 The "Painted / Drawn" switch in the top bar flips every tab between the Codex art and the SVG stand-ins.
@@ -128,8 +164,8 @@ The "Painted / Drawn" switch in the top bar flips every tab between the Codex ar
 ## Checks
 
 ```sh
-node --test iconkit/tests/*.test.js                                   # also in npm run test:unit
+node --test iconkit/tests/iconkit.test.js iconkit/tests/coverage.test.js   # also in npm run test:unit (on Windows name the files; the folder form fails)
 flock /tmp/oathwild-browser.lock node iconkit/tools/shots.mjs         # every tab, desktop + 360x740 phone → iconkit/shots/
 ```
 
-The unit tests cover theme lookups and aliases, `mechanicOf`, the `iconFor` choices and fallbacks, stable spec keys (the key format is frozen), `normalize`, that every file named in the data exists, small/large/placeholder source picking, the matrix, and the HTML layer order. `shots.mjs` fails on a console error or a page wider than the phone.
+`coverage.test.js` covers the counting, the hotbar repeats (one bar only, generic marked, missing never a repeat), entry checks, reading a button list from source text, the source rules, and every listed game's adapter on its real data. The other unit tests cover theme lookups and aliases, `mechanicOf`, the `iconFor` choices and fallbacks, stable spec keys (the key format is frozen), `normalize`, that every file named in the data exists, small/large/placeholder source picking, the matrix, and the HTML layer order. `shots.mjs` fails on a console error or a page wider than the phone.

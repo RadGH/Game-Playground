@@ -14,6 +14,7 @@
 // '.' is empty; any empty cell touching a shape becomes the outline.
 
 import { T2, ART2, addUp, UP_GREEN } from './item-art-r2.js';
+import { T3, ART3 } from './item-art-r2b.js';
 
 export const SIZE = 12;
 const FIXED = { k: '#2b2a22', W: '#f4f1e8', Y: '#f2c641', N: '#8a5a32', n: '#6b4226', D: '#a8683c', d: '#7a4e2c', G: '#a7b0bc', g: '#646c78', R: '#c4506a', U: '#4f93c8', u: '#2d5f8a', P: '#f3ead2', p: '#d6c49a', S: '#f2c641', Z: '#fffbe8', w: '#7ab8e0', q: '#d8d4c8' };
@@ -1275,9 +1276,11 @@ function toolArt(toolId, tier, data) {
   return { rows: outline(T[t]), pal: palette({ M: metal, L: '#c4506a' }) };
 }
 
-// helper B's round-2 items (item-art-r2.js) join the tables
+// helper B's round-2 items (item-art-r2.js, item-art-r2b.js) join the tables
 Object.assign(T, T2);
 Object.assign(ITEM_ART, ART2);
+Object.assign(T, T3);
+Object.assign(ITEM_ART, ART3);
 
 /** The picture for an item id (or a tool id, with its tier), or null when nothing is drawn for it. */
 export function artFor(id, data = null, tier = null) {

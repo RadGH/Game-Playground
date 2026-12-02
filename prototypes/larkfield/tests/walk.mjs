@@ -53,7 +53,7 @@ export default {
     { name: 'ui-people', open: ui('people'), input: ['click:.lf-ppl-row', 'wait:300'], area: '.lf-win' },
     { name: 'ui-people-all', open: ui('people', { tab: 'all' }, 'people') },
     { name: 'ui-animals', open: ui('animals'), input: ['click:.lf-ani-row', 'wait:300'], area: '.lf-win' },
-    { name: 'ui-animals-barn', open: ui('animals', { tab: 'b:barn_1' }, 'animals'), input: ['click:[data-move]', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-animals-barn', open: ui('animals', { tab: 'b:barn_1' }, 'animals'), input: ['click:[data-doors]', 'wait:300'], area: '.lf-win' },
     { name: 'ui-animals-pets', open: ui('animals', { tab: 'pets' }, 'animals') },
     { name: 'ui-journal-notes', open: ui('journal', { tab: 'notes' }, 'journal') },
     { name: 'ui-journal-collection', open: ui('journal', { tab: 'collection' }, 'journal'), input: ['click:.lf-jr-cell', 'wait:300'], area: '.lf-win' },

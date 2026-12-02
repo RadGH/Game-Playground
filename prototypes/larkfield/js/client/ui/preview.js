@@ -30,8 +30,8 @@ const PREVIEW_R2 = {
   farmLevel: { level: 2, points: 410, next: 400 },
   woodpile: { capacity: 400, seasoned: 120, drying: [{ n: 48, ready: { season: 'spring', day: 8, year: 1 } }, { n: 20, ready: { season: 'spring', day: 11, year: 1 } }], logs: 3 },
   collection: { radish: { n: 41, first: { season: 'spring', day: 5, year: 1 }, best: 2 }, perch: { n: 3, first: { season: 'spring', day: 3, year: 1 }, best: 1, biggest: { cm: 31, kg: 0.42 } }, dandelion: { n: 6, first: { season: 'spring', day: 2, year: 1 }, best: 0 } },
-  buildings: [{ id: 'coop_1', kind: 'coop', cap: 4, young: false }, { id: 'barn_1', kind: 'barn', cap: 4, young: true, hay: 42 }],
-  silo: { hay: 42, cap: 240 },
+  buildings: [{ id: 'coop_1', kind: 'coop', spaces: 4, raise: false, hopper: 6, water: true, out: false }, { id: 'barn_1', kind: 'barn', spaces: 4, raise: true, hopper: 0, water: false, out: true }],
+  ranch: { hay: 42, cap: 240 },
   animals: [
     { id: 'a1', kind: 'chicken', name: 'Hettie', born: { season: 'spring', day: 1, year: 1 }, adult: true, content: 82, home: 'coop_1', today: { fed: true, water: true, pet: true, collected: false } },
     { id: 'a2', kind: 'chicken', name: 'Pip', born: { season: 'spring', day: 2, year: 1 }, adult: false, content: 55, home: 'coop_1', today: { fed: true, water: true, pet: false } },

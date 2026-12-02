@@ -76,3 +76,20 @@ test('the stove: the UI and the sim agree on what the bag can cook', () => {
     assert.equal(m.ok, r.ok, `${r.id}: UI ${m.ok} (${m.why}) vs sim ${r.ok} (${r.why || ''})`);
   }
 });
+
+test('animals (B13): the sim view — mood word, ready items, doors per building, spaces — prints sensibly', async () => {
+  const { animalView, buildingTabs } = await import('../../js/client/ui/animals.js');
+  const { st, ui } = fed((p, save) => {
+    save.buildings.push({ id: 'b1', kind: 'coop', plot: 'coop', built: 0, out: true, raise: false, hopper: 4 });
+    save.animals.push({ id: 'a1', kind: 'chicken', name: 'Hettie', adult: true, home: 'b1', content: 82, ready: [{ item: 'egg_large', q: 2 }], today: { fed: true, pet: true } });
+  });
+  assert.ok(Array.isArray(st.v.animals) && st.v.animals.length === 1, JSON.stringify(st.v.animals));
+  const tabs = buildingTabs(ui);
+  assert.ok(tabs.some(t => t.id === 'b:b1') && tabs.some(t => t.id === 'pasture'));
+  const d = animalView(ui, st.v.animals[0]);
+  assert.equal(d.word, 'Happy');
+  assert.match(d.gives, /ready to collect/);
+  assert.ok(d.out, 'the coop doors are open: out on the pasture');
+  for (const v of [d.name, d.kind, d.gives, d.word]) assert.ok(!RAW.test(v), v);
+  assert.ok(st.v.ranch && 'hay' in st.v.ranch);
+});

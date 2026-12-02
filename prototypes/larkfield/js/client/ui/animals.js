@@ -20,12 +20,15 @@ const tv = (t, k, d) => { const v = t?.[k]; return v && typeof v === 'object' &&
 const absDay = c => ((c?.year || 1) - 1) * 112 + SEASONS.indexOf(c?.season || 'spring') * 28 + (c?.day || 1) - 1;
 const dayOf = d => (typeof d === 'number' ? d : d && typeof d === 'object' ? ((d.year || 1) - 1) * 112 + SEASONS.indexOf(d.season) * 28 + d.day - 1 : null);
 
-export function contentWord(n) { return n >= 90 ? 'Overjoyed' : n >= 70 ? 'Very happy' : n >= 50 ? 'Happy' : n >= 40 ? 'Content' : n >= 20 ? 'Restless' : 'Unhappy'; }
+export function contentWord(n) { return n >= 90 ? 'Overjoyed' : n >= 70 ? 'Happy' : n >= 50 ? 'Content' : n >= 30 ? 'Restless' : 'Grumpy'; }
+// the sim sends the mood word (B13 animalsView: no number) — hearts from the word's band
+const MOOD_HEARTS = { overjoyed: 10, happy: 8, content: 6, restless: 4, grumpy: 2 };
 /** Product tier from contentment (§2.8): Fair below 40 ≤ Good < 70 ≤ Fine < 90 ≤ Prize. */
 export function tierOf(n) { return n >= 90 ? 3 : n >= 70 ? 2 : n >= 40 ? 1 : 0; }
 export function sellValue(data, a) {
   const row = data?.animals?.[a.kind] || {};
   if (a.value != null) return a.value;
+  if (a.content == null) return null;            // the sim has not said: no guessed price (rule 64)
   return Math.round((row.price || 0) * 0.5 + 10 * Math.max(0, Math.round((a.content ?? 50) - 50)));
 }
 const kindName = (data, k) => data?.animals?.[k]?.name || plain(k);
@@ -35,7 +38,7 @@ export function animalView(ui, a) {
   const data = ui.data || {}, row = data.animals?.[a.kind] || {}, c = ui.state.v.clock;
   const today = absDay(c), born = dayOf(a.born), age = born != null ? Math.max(0, today - born) : null;
   const adult = a.adult ?? (age != null && age >= (row.adultDays || 0));
-  const content = Math.round(a.content ?? 50);
+  const content = a.content != null ? Math.round(a.content) : null;
   const t = a.today || {};
   const care = [['fed', 'Fed', t.fed], ['water', 'Water', t.water], ['pet', 'Petted', t.pet]];
   if (row.brush) care.push(['brush', 'Brushed', t.brush]);
@@ -43,11 +46,11 @@ export function animalView(ui, a) {
   let gives = '', tomorrow = '';
   if (!adult) gives = `Grows up in ${fmt(Math.max(1, (row.adultDays || 0) - (age || 0)))} ${(row.adultDays || 0) - (age || 0) === 1 ? 'day' : 'days'}`;
   else if (prod) {
-    const big = prod.big && content >= prod.big.min;
+    const big = prod.big && content != null && content >= prod.big.min;
     const item = a.produce?.today?.item || (big ? prod.big.id : prod.id);
-    const q = a.produce?.today?.q ?? tierOf(content);
-    if (a.produce?.today === null || t.collected) gives = t.collected ? `${itemName(item)} collected` : 'Nothing today';
-    else gives = `${itemName(item)} (${qualityWord(q)})`;
+    if (Array.isArray(a.ready)) gives = a.ready.length ? `${a.ready.map(itemName).join(', ')} ready to collect` : t.collected ? 'Collected today' : 'Nothing ready yet';   // B13: ready = [item ids]
+    else if (a.produce?.today === null || t.collected) gives = t.collected ? `${itemName(item)} collected` : 'Nothing today';
+    else gives = `${itemName(item)}${content != null ? ` (${qualityWord(a.produce?.today?.q ?? tierOf(content))})` : ''}`;
     const every = prod.every || 1;
     tomorrow = a.produce?.tomorrow != null ? (a.produce.tomorrow ? `${itemName(a.produce.tomorrow.item || item)} tomorrow` : `Next in ${fmt(a.produce.next || every)} days`)
       : every === 1 ? `${itemName(prod.id)} every day` : `${itemName(prod.id)} every ${fmt(every)} days`;
@@ -55,8 +58,8 @@ export function animalView(ui, a) {
   return {
     id: a.id, name: a.name || kindName(data, a.kind), kind: kindName(data, a.kind), kindId: a.kind, adult,
     age: age == null ? '' : adult ? (age >= 112 ? `${fmt(Math.floor(age / 112))} ${Math.floor(age / 112) === 1 ? 'year' : 'years'} old` : `${fmt(age)} ${age === 1 ? 'day' : 'days'} old`) : `Young, ${fmt(age)} ${age === 1 ? 'day' : 'days'} old`,
-    content, word: contentWord(content), hearts: Math.round(content / 10), care, gives, tomorrow, value: sellValue(data, a),
-    out: !!(a.out ?? t.out), home: a.home, productItem: adult && prod ? (content >= (prod.big?.min ?? 999) ? prod.big.id : prod.id) : null,
+    content, word: a.mood ? plain(a.mood) : contentWord(content ?? 50), hearts: content != null ? Math.round(content / 10) : MOOD_HEARTS[a.mood] ?? 6, care, gives, tomorrow, value: sellValue(data, a),
+    out: !!(a.out ?? t.out), home: a.home, productItem: adult && prod ? (a.ready?.[0] || (content != null && content >= (prod.big?.min ?? 999) ? prod.big.id : prod.id)) : null,
   };
 }
 
@@ -89,15 +92,17 @@ function rowHtml(ui, a, sel) {
 
 function buildingCard(ui, b) {
   const data = ui.data || {}, row = data.buildings?.[b.kind] || {};
-  const used = (ui.state.v.animals || []).filter(a => a.home === b.id).length, cap = b.cap ?? row.spaces ?? 0;
+  const used = b.animals ?? (ui.state.v.animals || []).filter(a => a.home === b.id).length, cap = b.cap ?? b.spaces ?? row.spaces ?? 0;
   const comes = [...(row.comes || []), ...(b.upgrades || [])].map(id => itemName(id));
-  const silo = ui.state.v.silo;
+  const silo = ui.state.v.silo || ui.state.v.ranch;
   const next = row.upgrade && data.buildings?.[row.upgrade];
   return `<section class="lf-ani-bld"><div class="lf-ani-bld-top"><h3>${esc(buildingName(data, b))}</h3><b class="lf-ani-cap">${fmt(used)} / ${fmt(cap)} spaces</b></div>
     ${comes.length ? `<p class="lf-ani-comes">${comes.map(c => `<em>${esc(c)}</em>`).join('')}${b.stove ? '<em>Stove</em>' : ''}</p>` : ''}
     <dl class="lf-ani-facts">${b.hay != null || silo ? `<dt>Hay stored</dt><dd>${fmt(b.hay ?? silo?.hay ?? 0)}${silo?.cap ? ` / ${fmt(silo.cap)} in the silo` : ''}</dd>` : ''}
       ${next ? `<dt>Upgrade</dt><dd>${esc(next.name)}: ${fmt(next.spaces || 0)} spaces, ${fmt(next.price || 0)} ◉ at the building yard</dd>` : ''}</dl>
-    <button type="button" class="lf-set-tog" role="switch" aria-checked="${!!b.young}" data-young="${esc(b.id)}"><i></i><span>Raise young</span></button>
+    ${b.hopper != null || b.water != null ? `<p class="lf-ani-comes"><em>${b.hopper ? `Feeder: ${fmt(b.hopper)} hay` : 'Feeder empty'}</em><em>${b.water ? 'Water filled today' : 'Water not filled'}</em></p>` : ''}
+    <div class="lf-ani-acts"><button type="button" class="lf-b is-small" data-doors="${esc(b.id)}">${glyph('door', 16)}<span>${b.out ? 'Close the doors' : 'Open the doors'}</span></button>
+    <button type="button" class="lf-set-tog" role="switch" aria-checked="${!!(b.raise ?? b.young)}" data-young="${esc(b.id)}"><i></i><span>Raise young</span></button></div>
     <small class="lf-dim lf-ani-young">Two happy adults and a free space: a baby some nights.</small></section>`;
 }
 
@@ -109,13 +114,11 @@ function detailHtml(ui, a) {
     <div class="lf-ani-band">${hearts(d.hearts, 16)}<b>${esc(d.word)}</b></div>
     <dl class="lf-ani-facts"><dt>Today</dt><dd>${careHtml(d)}</dd>
       ${d.gives ? `<dt>Gives</dt><dd>${esc(d.gives)}</dd>` : ''}${d.tomorrow ? `<dt>Next</dt><dd>${esc(d.tomorrow)}</dd>` : ''}
-      <dt>Ruben pays</dt><dd>${fmt(d.value)} ◉</dd><dt>Where</dt><dd>${d.out ? 'Out on the pasture' : esc(buildingName(ui.data, (ui.state.v.buildings || []).find(b => b.id === a.home) || { kind: a.home }))}</dd></dl>
+      ${d.value != null ? `<dt>Ruben pays</dt><dd>${fmt(d.value)} ◉</dd>` : ''}<dt>Where</dt><dd>${d.out ? 'Out on the pasture' : esc(buildingName(ui.data, (ui.state.v.buildings || []).find(b => b.id === a.home) || { kind: a.home }))}</dd></dl>
     <div class="lf-ani-acts">
       <button type="button" class="lf-b is-small" data-rename="${esc(a.id)}">${glyph('scroll', 16)}<span>Rename</span></button>
-      <button type="button" class="lf-b is-small" data-out="${esc(a.id)}">${glyph(d.out ? 'door' : 'sprout', 16)}<span>${d.out ? 'Bring in' : 'Let out'}</span></button>
-      <button type="button" class="lf-b is-small" data-move="${esc(a.id)}">${glyph('next', 16)}<span>Move to…</span></button>
       <button type="button" class="lf-b is-small is-danger" data-sell="${esc(a.id)}">${glyph('coins', 16)}<span>Sell</span></button>
-    </div><div class="lf-ani-movepick" data-movepick></div></article>`;
+    </div></article>`;
 }
 
 /** Pets (§2.9): name, type and coat in plain words, two traits, friendship, petted today; Rehome with Ruben. */
@@ -160,33 +163,24 @@ function openAnimals(ui, opts = {}) {
           <section><ul class="lf-ani-list">${list.map(a => rowHtml(ui, a, a.id === d.sel)).join('')}</ul>${!list.length ? `<p class="lf-empty">${cur.id === 'pasture' ? 'Nobody is out. Let animals out on a fair day.' : 'Empty. Ruben sells animals at the Feed & Seed pens.'}</p>` : ''}</section>
           ${list.length ? `<section class="lf-ani-main">${detailHtml(ui, list.find(a => a.id === d.sel))}</section>` : ''}</div>`;
       body.querySelectorAll('[data-animal]').forEach(b => { b.onclick = () => { d.sel = b.dataset.animal; win.render(); if (narrow) win.body.querySelector('.lf-ani-main')?.scrollIntoView({ block: 'start' }); }; });
-      body.querySelectorAll('[data-young]').forEach(b => { b.onclick = () => { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(on)); ui.send({ type: 'ui', op: 'settings', id: 'young', value: { building: b.dataset.young, on } }); }; });
+      body.querySelectorAll('[data-young]').forEach(b => { b.onclick = () => { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(on)); ui.send({ type: 'ui', op: 'settings', id: 'raise', value: { building: b.dataset.young, on } }); }; });
+      body.querySelectorAll('[data-doors]').forEach(b => { b.onclick = () => ui.send({ type: 'use', thing: `building:${b.dataset.doors}`, verb: 'open' }); });
       wireAnimal(body, win);
       body.querySelectorAll('[data-face]').forEach(el => ui.emit('portrait', { el, animal: el.dataset.face, where: el.dataset.live ? 'animal' : 'animal-row' }));
     },
   });
   function find(id) { return (ui.state.v.animals || []).find(a => a.id === id); }
-  function wireAnimal(body, win) {
+  function wireAnimal(body) {
     body.querySelectorAll('[data-rename]').forEach(b => { b.onclick = async () => {
       const a = find(b.dataset.rename); if (!a) return;
       const name = await askText({ title: `Rename ${a.name || kindName(ui.data, a.kind)}`, value: a.name || '', ok: 'Rename', maxLength: 24 });
       if (name && name.trim()) ui.send({ type: 'ui', op: 'rename', id: a.id, name: name.trim().slice(0, 24) });
     }; });
-    body.querySelectorAll('[data-out]').forEach(b => { b.onclick = () => { const a = find(b.dataset.out); if (a) ui.send({ type: 'ui', op: 'settings', id: 'let_out', value: { animal: a.id, out: !(a.out ?? a.today?.out) } }); }; });
     body.querySelectorAll('[data-sell]').forEach(b => { b.onclick = async () => {
       const a = find(b.dataset.sell); if (!a) return;
       const d = animalView(ui, a);
-      if (await ask({ title: `Sell ${d.name}?`, text: `Ruben pays ${fmt(d.value)} coins for ${d.name}. This can't be undone.`, ok: `Sell for ${fmt(d.value)} ◉`, danger: true })) ui.send({ type: 'ui', op: 'sell_animal', id: a.id });
-    }; });
-    body.querySelectorAll('[data-move]').forEach(b => { b.onclick = () => {
-      const a = find(b.dataset.move), pick = win.body.querySelector('[data-movepick]'); if (!a || !pick) return;
-      const opts = (ui.state.v.buildings || []).filter(x => x.id !== a.home && (ui.data.buildings?.[x.kind]?.holds || []).includes(a.kind)).map(x => {
-        const used = (ui.state.v.animals || []).filter(y => y.home === x.id).length, cap = x.cap ?? ui.data.buildings?.[x.kind]?.spaces ?? 0;
-        return { x, free: cap - used };
-      });
-      pick.innerHTML = opts.length ? `<p class="lf-ani-movehead">Move ${esc(animalView(ui, a).name)} to</p>${opts.map(o => `<button type="button" class="lf-b is-small" data-to="${esc(o.x.id)}" ${o.free > 0 ? '' : 'disabled'}>${esc(buildingName(ui.data, o.x))} · ${o.free > 0 ? `${fmt(o.free)} ${o.free === 1 ? 'space' : 'spaces'} left` : 'full'}</button>`).join('')}`
-        : `<p class="lf-dim">No other building takes a ${esc(kindName(ui.data, a.kind).toLowerCase())}.</p>`;
-      pick.querySelectorAll('[data-to]').forEach(t => { t.onclick = () => { ui.send({ type: 'ui', op: 'move', id: a.id, value: t.dataset.to }); pick.innerHTML = ''; }; });
+      const price = d.value != null ? `${fmt(d.value)} coins` : 'half the price you paid and more for a happy animal';
+      if (await ask({ title: `Sell ${d.name}?`, text: `Ruben pays ${price} for ${d.name}. This can't be undone.`, ok: d.value != null ? `Sell for ${fmt(d.value)} ◉` : 'Sell', danger: true })) ui.send({ type: 'ui', op: 'sell_animal', id: a.id });
     }; });
   }
   function wirePets(body) {

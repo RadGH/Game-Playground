@@ -63,7 +63,7 @@ export function createUiState() {
           if (d.friends) v.friends = msg.full ? { ...d.friends } : mergeMap(v.friends, d.friends);
           if (d.collection) v.collection = msg.full ? { ...d.collection } : { ...v.collection, ...d.collection };
           if (d.me?.collection) v.collection = { ...v.collection, ...d.me.collection };
-          for (const k of ['woodpile', 'silo']) if (d[k] !== undefined) v[k] = d[k];
+          for (const k of ['woodpile', 'silo', 'ranch']) if (d[k] !== undefined) v[k] = d[k];
           for (const k of ['buildings', 'ledger']) if (d[k]) v[k] = d[k];
           if (d.tracked !== undefined) v.tracked = d.tracked;
           emit('s', msg); return 's';

@@ -35,7 +35,6 @@ function riverDist(r, x, z) {
 export function waterAt(data, x, z, { open = [] } = {}) {
   const b = data.world?.brief;
   if (!b) return null;
-  const isle = b.places?.heron_isle?.at;
   for (const l of b.lakes || []) {
     if (!inEllipse(l, x, z)) continue;
     if (l.id === 'farm_pond') return { id: l.id, kind: 'pond', kinds: ['pond'] };
@@ -43,7 +42,10 @@ export function waterAt(data, x, z, { open = [] } = {}) {
     if (l.id === 'tarn') return { id: l.id, kind: 'tarn', kinds: ['tarn'] };
     const river = (b.rivers || [])[0];
     if (river && Math.hypot(x - river.pts.at(-1)[0], z - river.pts.at(-1)[1]) < 60) return { id: l.id, kind: 'confluence', kinds: ['confluence', 'river', 'lake'] };
-    if (isle && Math.hypot(x - isle[0], z - isle[1]) < 160) return open.includes('lake_ferry') ? { id: l.id, kind: 'deep_lake', kinds: Math.hypot(x - isle[0], z - isle[1]) < 70 ? ['isle', 'deep_lake'] : ['deep_lake'] } : { id: l.id, kind: 'lake', kinds: ['lake'] };
+    const island = (b.islands || []).find(i => i.in === l.id);
+    if (island && inEllipse(island, x, z, -2)) return null;                       // the island itself is dry land
+    // out by Heron Isle: the deep lake (and its shallows round the island), reached by the ferry
+    if (island && inEllipse(island, x, z, 160)) return open.includes('lake_ferry') ? { id: l.id, kind: 'deep_lake', kinds: inEllipse(island, x, z, 25) ? ['isle', 'deep_lake'] : ['deep_lake'] } : { id: l.id, kind: 'lake', kinds: ['lake'] };
     return { id: l.id, kind: 'lake', kinds: ['lake'] };
   }
   for (const r of b.rivers || []) {

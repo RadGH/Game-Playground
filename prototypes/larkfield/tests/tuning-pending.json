@@ -117,30 +117,6 @@
    "reader": "js/sim/pets.js",
    "round": 4
   },
-  "forage.perArea.meadow": {
-   "reader": "js/sim/forage.js",
-   "round": 2
-  },
-  "forage.perArea.wood": {
-   "reader": "js/sim/forage.js",
-   "round": 2
-  },
-  "forage.perArea.river": {
-   "reader": "js/sim/forage.js",
-   "round": 2
-  },
-  "forage.perArea.isle": {
-   "reader": "js/sim/forage.js",
-   "round": 2
-  },
-  "forage.perArea.upper": {
-   "reader": "js/sim/forage.js",
-   "round": 2
-  },
-  "forage.glintRange": {
-   "reader": "js/sim/forage.js",
-   "round": 2
-  },
   "cook.minutes": {
    "reader": "js/sim/cooking.js",
    "round": 2

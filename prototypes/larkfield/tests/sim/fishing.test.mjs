@@ -24,8 +24,10 @@ test('30 fish to collect, each an item; the water under the bobber is named righ
   assert.equal(Fi.waterAt(data, 374, -540).kind, 'mill_pond');
   assert.equal(Fi.waterAt(data, -760, -1060).kind, 'tarn');
   assert.equal(Fi.waterAt(data, 60, 960).kind, 'lake');
-  assert.equal(Fi.waterAt(data, 170, 980).kind, 'lake', 'no ferry: the deep lake is out of reach');
-  assert.equal(Fi.waterAt(data, 170, 980, { open: ['lake_ferry'] }).kind, 'deep_lake');
+  assert.equal(Fi.waterAt(data, 170, 900).kind, 'lake', 'no ferry: the deep lake is out of reach');
+  assert.equal(Fi.waterAt(data, 170, 900, { open: ['lake_ferry'] }).kind, 'deep_lake');
+  assert.deepEqual(Fi.waterAt(data, 170, 950, { open: ['lake_ferry'] }).kinds, ['isle', 'deep_lake']);
+  assert.equal(Fi.waterAt(data, 170, 1020), null, 'Heron Isle is dry land');
   assert.equal(Fi.waterAt(data, 250, 770).kind, 'confluence');
   assert.equal(Fi.waterAt(data, -400, 0), null, 'dry land');
 });

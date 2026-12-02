@@ -19,6 +19,8 @@ import { addLog } from './log.js';
 import { newSession, stepSession, sessionView, isJunk } from './fishing.js';
 import { createRng, hashSeed } from './rng.js';
 import { moonPhase } from './sky.js';
+import { spawnDay, glintRange, visible, pick as pickForage, dugFind, lostOwner } from './forage.js';
+import { friendOf, addPoints } from './people.js';
 
 export function createActivities(env) {
   const { S, data, P, today, ev } = env;
@@ -168,8 +170,62 @@ export function createActivities(env) {
   }
   const fishingView = id => { const f = fishRt[id]; if (f?.s) return sessionView(f.s); if (f?.done && (env.time?.() ?? 0) - f.done.t < 3) return f.done; return null; };
 
+  // ------------------------------------------------------------------ foraging (§2.11)
+  S.requests ||= [];
+  /** today's finds (spawned the first time anyone looks each day) */
+  function forageToday() {
+    if (S.forage?.day !== env.abs()) S.forage = spawnDay(data, { farmSeed: S.seed, absDay: env.abs(), season: S.clock.season, weather: env.kindNow(), perks: farmPerks() });
+    return S.forage;
+  }
+  const glint = id => { const p = P(id); return glintRange(data, { weather: env.kindNow(), level: p.skills?.foraging?.level ?? 1, perks: perksOf(p) }); };
+  function forage(id, spotId) {
+    const p = P(id), st = forageToday();
+    const s = st.spots.find(x => x.id === spotId);
+    if (!s || st.picked.includes(spotId)) return no('Nothing here');
+    if (Math.hypot(s.at[0] - p.pos[0], s.at[1] - p.pos[2]) > 2.5) return no('Too far away');
+    const probe = structuredClone(st);
+    const r = pickForage(probe, spotId, { data, rng: env.rng('forage:' + spotId), level: p.skills?.foraging?.level ?? 1, perks: perksOf(p), season: S.clock.season, from: [p.pos[0], p.pos[2]], lostHad: S.requests.filter(q => q.kind === 'lost').map(q => q.item) });
+    if (!r.ok) return no(r.why);
+    if (!give(id, r.items)) return no('Your bag is full');
+    S.forage = probe;
+    gainXp(id, 'foraging', r.xp);
+    const col = ((p.collection ||= {}).forage ||= {});
+    const rec = (col[s.item] ||= { n: 0, first: env.abs() }); rec.n += r.items[0].n;
+    env.milestone?.('first_forage');
+    env.count?.('forage', r.items[0].n);
+    env.count?.('forage_kinds', Object.keys(col).length, { set: true });
+    const events = [ev('harvested', 'forage:' + s.item, { data: { item: s.item, q: r.items[0].q, n: r.items[0].n, spot: spotId, player: id } })];
+    if (r.lost) {
+      S.requests.push({ id: 'lost_' + r.lost.item, from: r.lost.owner, kind: 'lost', item: r.lost.item, n: 1, reward: { coins: 0, friendship: 40, item: null }, daysLeft: null, fresh: true, player: id, day: env.abs() });
+      events.push(ev('first', 'lost:' + r.lost.item, { text: `This looks like it belongs to someone in town.`, toast: true, data: { item: r.lost.item, owner: r.lost.owner, player: id } }));
+    }
+    return { ok: true, events, items: r.items };
+  }
+  /** a dug find under the hoe (1 % a tilled tile, seeded per tile per day) */
+  function afterTill(id, tile) {
+    const it = dugFind(env.rng(`dig:${tile[0]},${tile[1]}`), data);
+    if (!it || !give(id, [{ item: it, q: 0, n: 1 }])) return null;
+    const col = ((P(id).collection ||= {}).finds ||= {}); col[it] = (col[it] || 0) + 1;
+    return ev('harvested', 'find:' + it, { text: 'The hoe turned something up.', toast: true, data: { item: it, find: true, player: id } });
+  }
+  /** a lost thing handed back to its owner: friendship, a thank-you, the request done */
+  function returnLost(id, personId, item) {
+    if (lostOwner(data, item) !== personId) return null;
+    const p = P(id);
+    if (!count(p.bag, item)) return no('Not in your bag');
+    take(p.bag, item, 1);
+    const q = S.requests.find(r => r.kind === 'lost' && r.item === item);
+    const pts = q?.reward?.friendship ?? 40;
+    addPoints(friendOf(p, personId), pts, data);
+    const t = today(id); t.people[personId] = (t.people[personId] || 0) + pts;
+    if (q) S.requests.splice(S.requests.indexOf(q), 1);
+    env.count?.('returned', 1);
+    return { ok: true, events: [{ type: 'ui', op: 'talk', id: personId, view: { person: personId, slot: 'lost_returned', item, lines: [], hearts: friendOf(p, personId).level, canGift: false } }, ev('gift', 'returned:' + item, { data: { person: personId, item, player: id, returned: true } })] };
+  }
+
   function useThing(id, thing, verb, item) {
     const [kind, key] = String(thing).split(':');
+    if (kind === 'forage') return forage(id, key);
     if (kind === 'water' || verb === 'cast') return startCast(id);
     if (kind === 'tree') return verb === 'clear' ? clearTreeStump(id, key) : chopTree(id, key);
     if (kind === 'stump') return clearTreeStump(id, key);
@@ -218,7 +274,7 @@ export function createActivities(env) {
   function view(id) {
     const p = P(id);
     const at = p ? [p.pos[0], p.pos[2]] : null;
-    return { fishing: p ? fishingView(id) : null, forest: forestView(S.forest, at, 80), woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()), stove: { lit: !!S.stove.lit, warm: !!S.stove.warm } };
+    return { fishing: p ? fishingView(id) : null, forage: p ? visible(forageToday(), at, glint(id)).map(s => ({ id: s.id, at: s.at, item: s.item, area: s.area })) : [], forest: forestView(S.forest, at, 80), woodpile: pileView(S.woodpile, env.abs(), data, farmPerks()), stove: { lit: !!S.stove.lit, warm: !!S.stove.warm } };
   }
 
   syncFelled();
@@ -238,5 +294,5 @@ export function createActivities(env) {
   }
   const lockedWhy = (id, row, it) => env.lockedMore?.(id, row, it) || null;
 
-  return { ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
+  return { afterTill, returnLost, forageToday, ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
 }

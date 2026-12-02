@@ -211,7 +211,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const intro = (S.intros.today || [])[0];
     const iRow = intro && data.intros?.[intro];
     return {
-      mail, requests: [],
+      mail, requests: (S.requests || []).filter(q => !q.player || q.player === id).map(({ player, day, ...q }) => q),
       today: { shipped: S.bin.filter(b => b.by === id).map(b => ({ item: b.item, q: b.q, n: b.n, coins: saleValue({ data, prices: S.prices }, b.item, b.q, b.n, { buyer: 'bin' }).coins })),
         earned: t.market || 0, gifts: t.gifts || [], friends: Object.entries(t.people).map(([pid, delta]) => ({ id: pid, delta: Math.round(delta) })),
         skills: Object.entries(t.xp).map(([skill, xp]) => ({ skill, xp })), intro: iRow ? { id: intro, title: iRow.title || null, text: iRow.text || null, page: iRow.page } : null },
@@ -270,6 +270,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     markTiles(r.results ? r.results.filter(x => x.ok).map(x => x.tile) : [tile]);
     const rs = r.results ? r.results.filter(x => x.ok) : [r];
     const events = [];
+    if (verb === 'till') for (const x of rs) { const e = A.afterTill(id, x.tile || tile); if (e) events.push(e); }
     for (const x of rs) {
       if (x.xp) for (const [skill, n] of Object.entries(x.xp)) { const t = today(id); t.xp[skill] = (t.xp[skill] || 0) + n; addXp(p, skill, n, data); }
       if (x.items?.length && (verb === 'harvest' || (verb === 'scythe' && x.crop))) {
@@ -373,6 +374,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const mem = (S.talkMemory[personId] ||= {});
     const vars = { player: { short: p.name.split(' ')[0], name: p.name }, farm: { name: S.name } };
     const t = today(id);
+    if (item && choice == null) { const back = A.returnLost(id, personId, item); if (back) return back; }
     if (item && choice == null) {
       const chk = giftCheck(person, rec, item, { data, day, week: Math.floor(day / 7), clock: S.clock });
       return { ok: true, events: [{ type: 'ui', op: 'talk', id: personId, view: { person: personId, mode: 'gift_or_chat', item, choices: [{ id: 0, label: `Give the ${(itemOf(data, item)?.name || item).toLowerCase()}`, ok: chk.ok, why: chk.why }, { id: 1, label: 'Just chat', ok: true }] } }] };

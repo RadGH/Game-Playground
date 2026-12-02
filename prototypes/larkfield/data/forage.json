@@ -1,5 +1,87 @@
 {
-  "_doc": "Forage finds (PLAN §2.11). areas = meadow | wood | river | isle | upper; seasons; sell = Fair base; tags for recipes (mushroom, wild_herb, berry…); weather = spawn-weight multipliers by weather kind (null = none).",
+  "_doc": "Forage finds (PLAN §2.11). areas = meadow (the meadows + the farm's edges) | wood (Haskett Wood) | river (the Brannock's banks) | isle (Heron Isle) | upper (the upper meadows); seasons; sell = Fair price; tags for recipes (mushroom, wild_herb, berry, nut, fruit, vegetable…) and buyers; weather = spawn-weight multipliers by weather kind (null = none); weight = how common (1 = normal; rare finds 0.08). _areas = where each area's spawn spots lie (boxes [x0, z0, x1, z1], a circle [x, z, r], or a river's banks [from, to] m off its middle); _spotsPerArea = the fixed spots per area (seeded per farm; the day's finds fill tuning forage.perArea.* of them); _finds = dug finds (the hoe 1 % a tilled tile; the dog daily) for Elsie's valley shelf; _lost = lost things (0.5 % a pick) and whose they are.",
+  "_areas": {
+    "meadow": {
+      "boxes": [
+        [
+          -900,
+          200,
+          -240,
+          640
+        ]
+      ],
+      "farmEdge": true
+    },
+    "wood": {
+      "boxes": [
+        [
+          -20,
+          -1280,
+          1280,
+          -200
+        ]
+      ]
+    },
+    "river": {
+      "river": "brannock",
+      "bank": [
+        9,
+        22
+      ],
+      "zMin": -760
+    },
+    "isle": {
+      "circle": [
+        170,
+        1020,
+        55
+      ]
+    },
+    "upper": {
+      "boxes": [
+        [
+          -1280,
+          -1280,
+          -360,
+          -820
+        ]
+      ]
+    }
+  },
+  "_spotsPerArea": 28,
+  "_finds": [
+    "old_coin",
+    "clay_pipe",
+    "horseshoe",
+    "glass_bottle",
+    "arrowhead"
+  ],
+  "_lost": [
+    {
+      "item": "pocket_watch",
+      "owner": "ezra"
+    },
+    {
+      "item": "old_postcard",
+      "owner": "agnes"
+    },
+    {
+      "item": "silver_thimble",
+      "owner": "mabel"
+    },
+    {
+      "item": "brass_key",
+      "owner": "teodor"
+    },
+    {
+      "item": "reading_glasses",
+      "owner": "otto"
+    },
+    {
+      "item": "recipe_card",
+      "owner": "june"
+    }
+  ],
   "dandelion": {
     "name": "Dandelion",
     "areas": [
@@ -13,6 +95,54 @@
       "forage",
       "wild_herb",
       "flower"
+    ],
+    "weather": null
+  },
+  "wild_garlic": {
+    "name": "Wild garlic",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 40,
+    "tags": [
+      "forage",
+      "wild_herb",
+      "vegetable"
+    ],
+    "weather": null
+  },
+  "spring_onion": {
+    "name": "Spring onion",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 30,
+    "tags": [
+      "forage",
+      "vegetable",
+      "onion"
+    ],
+    "weather": null
+  },
+  "nettles": {
+    "name": "Nettles",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 20,
+    "tags": [
+      "forage",
+      "wild_herb",
+      "nettles"
     ],
     "weather": null
   },
@@ -32,5 +162,664 @@
     "weather": {
       "rain": 1.5
     }
+  },
+  "fiddleheads": {
+    "name": "Fiddleheads",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 60,
+    "tags": [
+      "forage",
+      "vegetable"
+    ],
+    "weather": null
+  },
+  "elderflower": {
+    "name": "Elderflower",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 50,
+    "tags": [
+      "forage",
+      "flower"
+    ],
+    "weather": null
+  },
+  "watercress": {
+    "name": "Watercress",
+    "areas": [
+      "river"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 45,
+    "tags": [
+      "forage",
+      "wild_herb",
+      "vegetable"
+    ],
+    "weather": null
+  },
+  "marsh_marigold": {
+    "name": "Marsh marigold",
+    "areas": [
+      "river"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 35,
+    "tags": [
+      "forage",
+      "flower"
+    ],
+    "weather": null
+  },
+  "reed_cuttings": {
+    "name": "Reed cuttings",
+    "areas": [
+      "isle"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 15,
+    "tags": [
+      "forage",
+      "decor"
+    ],
+    "weather": null
+  },
+  "gull_feather": {
+    "name": "Gull feather",
+    "areas": [
+      "isle"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 30,
+    "tags": [
+      "forage",
+      "feather"
+    ],
+    "weather": null
+  },
+  "wild_thyme": {
+    "name": "Wild thyme",
+    "areas": [
+      "upper"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 40,
+    "tags": [
+      "forage",
+      "wild_herb"
+    ],
+    "weather": null
+  },
+  "alpine_flowers": {
+    "name": "Alpine flowers",
+    "areas": [
+      "upper"
+    ],
+    "seasons": [
+      "spring"
+    ],
+    "sell": 70,
+    "tags": [
+      "forage",
+      "flower"
+    ],
+    "weather": null
+  },
+  "wild_berries": {
+    "name": "Wild berries",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 25,
+    "tags": [
+      "forage",
+      "berry",
+      "fruit"
+    ],
+    "weather": null
+  },
+  "chamomile": {
+    "name": "Chamomile",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 35,
+    "tags": [
+      "forage",
+      "wild_herb",
+      "flower"
+    ],
+    "weather": null
+  },
+  "poppy": {
+    "name": "Poppy",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 40,
+    "tags": [
+      "forage",
+      "flower"
+    ],
+    "weather": null
+  },
+  "chanterelles": {
+    "name": "Chanterelles",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 110,
+    "tags": [
+      "forage",
+      "mushroom"
+    ],
+    "weather": {
+      "rain": 1.4
+    }
+  },
+  "wild_strawberries": {
+    "name": "Wild strawberries",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 50,
+    "tags": [
+      "forage",
+      "berry",
+      "fruit"
+    ],
+    "weather": null
+  },
+  "water_mint": {
+    "name": "Water mint",
+    "areas": [
+      "river"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 40,
+    "tags": [
+      "forage",
+      "wild_herb"
+    ],
+    "weather": null
+  },
+  "river_pearl": {
+    "name": "River pearl",
+    "areas": [
+      "river"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 400,
+    "tags": [
+      "forage",
+      "gem"
+    ],
+    "weather": null,
+    "weight": 0.08
+  },
+  "water_lily": {
+    "name": "Water lily",
+    "areas": [
+      "isle"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 20,
+    "tags": [
+      "forage",
+      "flower",
+      "decor"
+    ],
+    "weather": null
+  },
+  "wild_plums": {
+    "name": "Wild plums",
+    "areas": [
+      "isle"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 45,
+    "tags": [
+      "forage",
+      "fruit",
+      "plum"
+    ],
+    "weather": null
+  },
+  "bilberries": {
+    "name": "Bilberries",
+    "areas": [
+      "upper"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 55,
+    "tags": [
+      "forage",
+      "berry",
+      "fruit",
+      "blueberry"
+    ],
+    "weather": null
+  },
+  "wild_rosemary": {
+    "name": "Wild rosemary",
+    "areas": [
+      "upper"
+    ],
+    "seasons": [
+      "summer"
+    ],
+    "sell": 45,
+    "tags": [
+      "forage",
+      "wild_herb"
+    ],
+    "weather": null
+  },
+  "blackberries": {
+    "name": "Blackberries",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 30,
+    "tags": [
+      "forage",
+      "berry",
+      "fruit",
+      "blackberry"
+    ],
+    "weather": null
+  },
+  "rosehips": {
+    "name": "Rosehips",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 35,
+    "tags": [
+      "forage",
+      "berry"
+    ],
+    "weather": null
+  },
+  "hazelnuts": {
+    "name": "Hazelnuts",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 40,
+    "tags": [
+      "forage",
+      "nut"
+    ],
+    "weather": null
+  },
+  "sloes": {
+    "name": "Sloes",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 35,
+    "tags": [
+      "forage",
+      "berry"
+    ],
+    "weather": null
+  },
+  "porcini": {
+    "name": "Porcini",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 150,
+    "tags": [
+      "forage",
+      "mushroom"
+    ],
+    "weather": {
+      "rain": 1.4,
+      "fog": 1.3
+    }
+  },
+  "beech_nuts": {
+    "name": "Beech nuts",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 35,
+    "tags": [
+      "forage",
+      "nut"
+    ],
+    "weather": null
+  },
+  "chestnuts": {
+    "name": "Chestnuts",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 50,
+    "tags": [
+      "forage",
+      "nut",
+      "chestnut"
+    ],
+    "weather": null
+  },
+  "pine_cones": {
+    "name": "Pine cones",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "sell": 5,
+    "tags": [
+      "forage",
+      "kindling"
+    ],
+    "weather": null
+  },
+  "wild_apples": {
+    "name": "Wild apples",
+    "areas": [
+      "river"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 40,
+    "tags": [
+      "forage",
+      "fruit",
+      "apple"
+    ],
+    "weather": null
+  },
+  "crab_apples": {
+    "name": "Crab apples",
+    "areas": [
+      "isle"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 30,
+    "tags": [
+      "forage",
+      "fruit"
+    ],
+    "weather": null
+  },
+  "isle_cranberries": {
+    "name": "Isle cranberries",
+    "areas": [
+      "isle"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 60,
+    "tags": [
+      "forage",
+      "berry",
+      "fruit"
+    ],
+    "weather": null
+  },
+  "cloudberries": {
+    "name": "Cloudberries",
+    "areas": [
+      "upper"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 130,
+    "tags": [
+      "forage",
+      "berry",
+      "fruit"
+    ],
+    "weather": null
+  },
+  "hill_mushrooms": {
+    "name": "Hill mushrooms",
+    "areas": [
+      "upper"
+    ],
+    "seasons": [
+      "autumn"
+    ],
+    "sell": 140,
+    "tags": [
+      "forage",
+      "mushroom"
+    ],
+    "weather": {
+      "fog": 1.5
+    }
+  },
+  "holly": {
+    "name": "Holly",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 40,
+    "tags": [
+      "forage",
+      "decor"
+    ],
+    "weather": null
+  },
+  "winter_roots": {
+    "name": "Winter roots",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 50,
+    "tags": [
+      "forage",
+      "vegetable",
+      "root"
+    ],
+    "weather": null
+  },
+  "snowdrops": {
+    "name": "Snowdrops",
+    "areas": [
+      "meadow"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 45,
+    "tags": [
+      "forage",
+      "flower"
+    ],
+    "weather": null
+  },
+  "winter_mushrooms": {
+    "name": "Winter mushrooms",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 90,
+    "tags": [
+      "forage",
+      "mushroom"
+    ],
+    "weather": {
+      "snow": 1.3
+    }
+  },
+  "snow_branch": {
+    "name": "Snow-split branch",
+    "areas": [
+      "wood"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 3,
+    "tags": [
+      "forage",
+      "kindling"
+    ],
+    "weather": null
+  },
+  "frosted_reeds": {
+    "name": "Frosted reeds",
+    "areas": [
+      "river"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 20,
+    "tags": [
+      "forage",
+      "decor"
+    ],
+    "weather": null
+  },
+  "driftwood": {
+    "name": "Driftwood",
+    "areas": [
+      "isle"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 4,
+    "tags": [
+      "forage",
+      "kindling"
+    ],
+    "weather": null
+  },
+  "heron_feather": {
+    "name": "Heron feather",
+    "areas": [
+      "isle"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 60,
+    "tags": [
+      "forage",
+      "feather"
+    ],
+    "weather": null
+  },
+  "snow_truffle": {
+    "name": "Snow truffle",
+    "areas": [
+      "upper"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 500,
+    "tags": [
+      "forage",
+      "mushroom",
+      "truffle"
+    ],
+    "weather": null,
+    "weight": 0.08
+  },
+  "juniper": {
+    "name": "Juniper",
+    "areas": [
+      "upper"
+    ],
+    "seasons": [
+      "winter"
+    ],
+    "sell": 60,
+    "tags": [
+      "forage",
+      "wild_herb",
+      "berry"
+    ],
+    "weather": null
   }
 }

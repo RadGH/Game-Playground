@@ -132,6 +132,29 @@ test('forecast: usually right (≈ 84 % a day ahead), less often further out; wh
   const f = forecastFor({ seed: 1, day: 3, kind: 'rain', lead: 1 }); assert.deepEqual(f, forecastFor({ seed: 1, day: 3, kind: 'rain', lead: 1 }));
 });
 
+test('accuracyBonus: every lead more often right by the bonus; the weather itself never changes; capped; a right one stays right', () => {
+  const tally = bonus => {
+    const leads = [0, 0, 0], n = [0, 0, 0];
+    for (let seed = 1; seed <= 20; seed++) {
+      const y = forecast({ biome: 'temperate_mixed', seed, days: 112, accuracyBonus: bonus });
+      assert.equal(y.accuracyBonus, bonus);
+      for (let today = 0; today < 108; today++) outlook(y, today, 3).forEach((f, i) => { n[i]++; if (f.right) leads[i]++; });
+    }
+    return leads.map((r, i) => r / n[i]);
+  };
+  const base = tally(0), plus = tally(0.1);
+  WEATHER.forecast.accuracy.slice(0, 3).forEach((a, i) => {
+    assert.ok(Math.abs(base[i] - a) < 0.03, `lead ${i + 1}: ${base[i]} ≈ ${a}`);
+    assert.ok(Math.abs(plus[i] - (a + 0.1)) < 0.03, `lead ${i + 1} +0.10: ${plus[i]} ≈ ${a + 0.1}`);
+  });
+  const a = forecast({ biome: 'temperate_mixed', seed: 9, days: 112 }), b = forecast({ biome: 'temperate_mixed', seed: 9, days: 112, accuracyBonus: 0.1 });
+  assert.deepEqual(a.days.map(d => [d.kind, d.tempC, d.rainMm]), b.days.map(d => [d.kind, d.tempC, d.rainMm]), 'same weather');
+  a.days.forEach((d, i) => { if (d.forecast.right) assert.ok(b.days[i].forecast.right, `day ${i}: a bonus never makes a right forecast wrong`); });
+  assert.deepEqual(forecastFor({ seed: 1, day: 3, kind: 'rain', lead: 1 }), forecastFor({ seed: 1, day: 3, kind: 'rain', lead: 1, accuracyBonus: 0 }));
+  let wrong = 0; for (let d = 0; d < 2000; d++) if (!forecastFor({ seed: 4, day: d, kind: 'rain', lead: 1, accuracyBonus: 5 }).right) wrong++;
+  assert.ok(wrong > 0 && wrong < 60, `capped at 99 %: ${wrong} wrong of 2000`);
+});
+
 test('forecast follows the climate and the seasons: snow only when cold, droughts after dry spells, wet places rain more', () => {
   const count = (biome, season, kind) => { let c = 0; for (let s = 1; s <= 15; s++) c += forecast({ biome, seed: s, days: 112 }).days.filter(d => d.season === season && d.kind === kind).length; return c; };
   assert.ok(count('boreal_taiga', 'winter', 'snow') > 100, 'a taiga winter snows');

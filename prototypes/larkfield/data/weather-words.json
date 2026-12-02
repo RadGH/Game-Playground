@@ -1,5 +1,5 @@
 {
-  "_doc": "Biome Kit weather ids → the words a player sees (PLAN §2.4). glyph = the icon id; line = the plain TV / radio sentence start; sure = how the forecaster says each confidence.",
+  "_doc": "Biome Kit weather ids → the words a player sees (PLAN §2.4). glyph = the icon id; line = the plain TV / radio sentence start; sure = how the forecaster says each confidence. _sorry: the radio's one-line apology the morning after a wrong forecast, by what was SAID ({was} = what came instead).",
   "clear": {
     "word": "Sunny",
     "glyph": "sun",
@@ -49,5 +49,41 @@
     "sure": "sure",
     "fairly": "fairly sure",
     "maybe": "maybe"
+  },
+  "_sorry": {
+    "rain": [
+      "Well, that rain went north of us. Sorry, farmers.",
+      "That rain I promised? Fell on the next valley over. My apologies.",
+      "No rain after all. The clouds changed their minds at the border."
+    ],
+    "storm": [
+      "The storm I warned you about blew itself out over the hills. Better that way.",
+      "No thunder after all. I'll take being wrong on that one."
+    ],
+    "clear": [
+      "I said sunshine yesterday. The sky said {was}. The sky wins.",
+      "So much for sunshine. Bring the washing in, folks."
+    ],
+    "cloudy": [
+      "Grey skies, I said. Then {was}. The barometer and I are not speaking."
+    ],
+    "snow": [
+      "The snow went round us. The sledges will have to wait."
+    ],
+    "heatwave": [
+      "Not the scorcher I promised. Your watering cans got a rest."
+    ],
+    "drought": [
+      "I called it dry and got {was}. The fields don't mind."
+    ],
+    "fog": [
+      "The fog I promised stayed in the river bottoms."
+    ],
+    "windy": [
+      "The wind dropped before it reached us. Hats stayed on."
+    ],
+    "any": [
+      "Well, the sky had its own ideas yesterday."
+    ]
   }
 }

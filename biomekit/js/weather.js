@@ -16,8 +16,9 @@
 //                                     grass, light, sky, precipitation) — every consumer reads the SAME wet / snow / dry
 //   climateOf(biomeId)                → { temperature, moisture } 0..1 (the biome's own climate range, mid-point)
 //   seasonOfDay(day, { startSeason }) / normalTempC(climate, day)
-//   forecast({ biome | climate, seed, days, startDay, startSeason }) → { days: [{ day, season, kind, tempC, lowC, highC,
-//                                     rainMm, forecast: { kind, sure, right }, … }] } — same seed → same year
+//   forecast({ biome | climate, seed, days, startDay, startSeason, accuracyBonus }) → { days: [{ day, season, kind, tempC, lowC, highC,
+//                                     rainMm, forecast: { kind, sure, right }, … }] } — same seed → same year; accuracyBonus (0..0.3)
+//                                     adds to every lead's chance of being right (a game's radio mast, a lookout)
 //   outlook(year, today, n)           what the almanac says for the next n days (less sure further out)
 //   weatherAt(year, t)                t = day + hour / 24 → { from, to, mix } with the day's own hours (fog lifts, storms
 //                                     build in the afternoon) and an evening blend into tomorrow
@@ -191,9 +192,10 @@ function kindWeight(k, { season, moisture, tempC, dryDays }) {
  * and the forecast made the evening before (`forecast.kind`, how sure the forecaster sounded, and whether it was right).
  * Weather tends to last (each kind's `persist`), droughts only come after dry spells, snow only when it is cold.
  *   biome or climate { temperature, moisture } (0..1), seed, days, startDay (the day number of the first day — the same
- *   seed always gives the same weather for the same day number), startSeason
+ *   seed always gives the same weather for the same day number), startSeason, accuracyBonus (added to every lead's
+ *   accuracy, capped at 0.99; 0 = the kit's numbers exactly — the weather itself never changes, only what was said)
  */
-export function forecast({ biome = null, climate = null, seed = 1, days = WEATHER.year.seasonDays, startDay = 0, startSeason = 'spring' } = {}) {
+export function forecast({ biome = null, climate = null, seed = 1, days = WEATHER.year.seasonDays, startDay = 0, startSeason = 'spring', accuracyBonus = 0 } = {}) {
   const C = climate ? { ...WEATHER.climateDefault, ...climate } : climateOf(biome);
   const out = [];
   // the chain of days always starts at the same place (10 days before day 0), so the same seed gives the same weather
@@ -202,14 +204,14 @@ export function forecast({ biome = null, climate = null, seed = 1, days = WEATHE
   let prev = null, dryDays = 6;
   for (let day = from; day < startDay + days; day++) {
     const i = day - startDay;
-    const rec = dayWeather({ day, seed, C, prev, dryDays, startSeason });
+    const rec = dayWeather({ day, seed, C, prev, dryDays, startSeason, accuracyBonus });
     dryDays = rec.rainMm >= 1 ? 0 : dryDays + 1;
     prev = rec.kind;
     if (i >= 0) out.push(rec);
   }
-  return { seed, biome, climate: C, startDay, startSeason, days: out };
+  return { seed, biome, climate: C, startDay, startSeason, accuracyBonus, days: out };
 }
-function dayWeather({ day, seed, C, prev, dryDays, startSeason }) {
+function dayWeather({ day, seed, C, prev, dryDays, startSeason, accuracyBonus = 0 }) {
   const season = seasonOfDay(day, { startSeason }), normal = normalTempC(C, day, { startSeason });
   const noise = (hash(seed, day, 11) * 2 - 1) * WEATHER.year.dayNoiseC;
   const ctx = { season, moisture: C.moisture, tempC: normal + noise, dryDays };
@@ -221,12 +223,14 @@ function dayWeather({ day, seed, C, prev, dryDays, startSeason }) {
   const spread = 4 + 6 * (1 - K.cloud) + 3 * (1 - C.moisture);      // clear dry days swing more between night and noon
   const [mn, mx] = K.rainMm || [0, 0];
   const rainMm = Math.round(lerp(mn, mx, hash(seed, day, 3)) * 10) / 10;
-  const f = forecastFor({ seed, day, kind, lead: 1 });
+  const f = forecastFor({ seed, day, kind, lead: 1, accuracyBonus });
   return { day, season, kind, label: K.label, tempC, lowC: Math.round((tempC - spread / 2) * 10) / 10, highC: Math.round((tempC + spread / 2) * 10) / 10, rainMm, snowMm: kind === 'snow' ? rainMm * 10 : 0, forecast: f };
 }
-/** The forecast for `day` made `lead` days ahead: usually right; when wrong, a kind it is easily mistaken for. */
-export function forecastFor({ seed, day, kind, lead = 1 }) {
-  const acc = WEATHER.forecast.accuracy, a = acc[Math.min(acc.length - 1, Math.max(0, lead - 1))];
+/** The forecast for `day` made `lead` days ahead: usually right; when wrong, a kind it is easily mistaken for.
+ *  accuracyBonus raises the chance of being right (capped at 0.99); the same dice are rolled, so a bonus only ever turns
+ *  a wrong forecast right, never a right one wrong. */
+export function forecastFor({ seed, day, kind, lead = 1, accuracyBonus = 0 }) {
+  const acc = WEATHER.forecast.accuracy, a = Math.min(0.99, acc[Math.min(acc.length - 1, Math.max(0, lead - 1))] + Math.max(0, +accuracyBonus || 0));
   const right = hash(seed, day, 100 + lead) < a;
   let said = kind;
   if (!right) { const alt = kindOf(kind).confusedWith || ['cloudy']; said = alt[Math.floor(hash(seed, day, 200 + lead) * alt.length) % alt.length]; }
@@ -240,7 +244,7 @@ export function outlook(year, today, n = 7) {
   for (let lead = 1; lead <= n; lead++) {
     const rec = year.days.find(d => d.day === today + lead);
     if (!rec) break;
-    out.push({ day: rec.day, season: rec.season, ...forecastFor({ seed: year.seed, day: rec.day, kind: rec.kind, lead }), tempC: Math.round(rec.tempC) });
+    out.push({ day: rec.day, season: rec.season, ...forecastFor({ seed: year.seed, day: rec.day, kind: rec.kind, lead, accuracyBonus: year.accuracyBonus || 0 }), tempC: Math.round(rec.tempC) });
   }
   return out;
 }

@@ -133,38 +133,6 @@
    "reader": "js/sim/crops.js",
    "round": 1
   },
-  "weather.biome": {
-   "reader": "js/sim/weather-day.js",
-   "round": 1
-  },
-  "weather.waterMm": {
-   "reader": "js/sim/weather-day.js",
-   "round": 1
-  },
-  "weather.lightningChance": {
-   "reader": "js/sim/weather-day.js",
-   "round": 1
-  },
-  "weather.lightningTwoChance": {
-   "reader": "js/sim/weather-day.js",
-   "round": 1
-  },
-  "weather.lightningFruitTrees": {
-   "reader": "js/sim/weather-day.js",
-   "round": 1
-  },
-  "weather.rodRadius": {
-   "reader": "js/sim/weather-day.js",
-   "round": 1
-  },
-  "weather.bonusRadio": {
-   "reader": "js/sim/weather-day.js",
-   "round": 1
-  },
-  "weather.bonusLookout": {
-   "reader": "js/sim/weather-day.js",
-   "round": 1
-  },
   "tools.sturdyPrice": {
    "reader": "js/sim/tools.js",
    "round": 1

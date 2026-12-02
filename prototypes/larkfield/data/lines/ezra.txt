@@ -1,8 +1,161 @@
 # Ezra Coldwell — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: slow, dry, kind. Short sentences. Weather in his knees, three cows (Bess, Primrose, Clover), his old friend Abel
+# who farmed Lark Hollow before you. Calls the player "neighbour". Says "aye", "mind", "that'll do". Never rushes,
+# never lectures for long, never swears. Proud of you and won't say so till level 5.
 
-# greet lvl:0-2 season:spring time:morning
+# greet lvl:0-2 time:dawn,morning
 You found the hoe, then. Mind the stones by the gate, they bite.
 Radishes first. Quick, forgiving. Like me, on a good day.
+Morning, neighbour. Cows are milked. Kettle's on. That's the morning done right.
+Up early. Abel was up early too. He'd have liked you for it.
+Morning. Dew's heavy. You'll not need the can till noon.
+
+# greet lvl:0-2 time:day
+Afternoon. Just walking the fence. It's a long fence. I'm a slow walker.
+There's the new farmer. How's the soil? Don't say fine. Soil's never fine. It's dry or it's wet.
+Afternoon, neighbour. Bess was asking after you. That's a cow. She doesn't, really.
+Leaning on your fence. Hope you don't mind. Abel never minded.
+
+# greet lvl:0-2 time:evening,night
+Evening. Shadows are long. That's the valley telling you to put your tools away.
+Evening, neighbour. You'll sleep well tonight. Work does that.
+Still out? The fields keep. They kept for two years without anyone.
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}. I brought you nothing, but I thought about it. That counts.
+There you are. Looked over your rows on my way past. Straight as a church pew. Good.
+Morning, {player.short}. My knees say rain by Friday. My knees are rarely wrong.
+Ah, {player.short}. Come and lean. The fence takes two.
+
+# greet lvl:3-4 time:day
+Afternoon, {player.short}. Your field's coming on. Abel would've grumbled. That means it's good.
+{player.short}. Sit a minute. Nothing grows faster for you watching it.
+Afternoon. Saw your lamp on late last night. Don't work yourself thin, now.
+Here's my favourite neighbour. Don't tell the others. There aren't any others.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. Sun's going down pink. Fair tomorrow.
+Evening. I'll walk you to the lane end. My legs want the stretch.
+Good evening, {player.short}. Supper's a soup, if you're hungry. It's always a soup.
+
+# greet lvl:0-4 season:spring
+Spring. Everything starts at once and none of it waits.
+Plant what the ground wants, not what the catalogue wants. That's the whole secret. Don't tell Mabel I said that.
+
+# greet lvl:0-4 season:summer
+Hot. Water morning and evening, never at noon. Leaves scald.
+Summer's a long breath in. Autumn's the breath out.
+
+# greet lvl:0-4 season:autumn
+Autumn. Best season. Everything you did all year comes home.
+Woodpile. Start on your woodpile now, while your arms still like you.
+
+# greet lvl:0-4 season:winter
+Winter. Cows stay in, I stay in, and the soil has a think.
+Cold, neighbour. My knees are frozen solid. The rest of me's not much better.
+
+# greet lvl:0-4 weather:rain {e:happy}
+Rain on the gauge, kettle on the stove. Best kind of morning.
+Rain! Your field just drank its fill for free. Nothing to do but be glad.
 
 # greet lvl:5-10 weather:rain mood:cheerful {g:rub_hands} {e:happy}
 Rain on the gauge, kettle on the stove. Best kind of morning, {player.short}.
+
+# greet lvl:0-4 weather:fog
+Fog. Can't see the far fence. Don't need to. I know where it is.
+Fog on the low field. Walk careful, the ditch hides in it.
+
+# greet lvl:0-4 weather:drought {e:worried}
+Ground's cracking. Water the young ones first; the old roots will find their own.
+No rain in days. Field's thirsty and so am I.
+
+# greet lvl:0-4 place:lark_hollow
+Leaning on your fence again. It's a good fence. Abel built it in the dry summer of '41.
+Just admiring your rows from the outside. Best view of a field, from the fence.
+
+# small lvl:0-2
+That big stump by your barn. Leave it a season. It'll come out easier when it's rotted.
+Water before the sun's high. Dark soil is happy soil.
+If you're going to town, take the lane. The fields look different from the lane.
+Mabel at the Feed & Seed. Gruff as a gatepost. Best heart in the valley.
+Radishes in four days, if you water. Five if you forget. They forgive you once.
+
+# small lvl:3-4
+Abel planted pumpkins along that south row every year. Never won a ribbon. Never stopped trying.
+I'm eighty, {player.short}. I've seen this valley full and seen it empty. It's filling again. You did a bit of that.
+Primrose is in calf. Don't tell anyone, she's shy.
+Agnes thinks I put the ad in the paper. I did. Don't tell her I'm glad I did.
+My old tractor's in the barn. Runs on stubbornness. Like me.
+
+# small lvl:0-4 weather:rain
+Hear that on the roof? That's the sound of not watering.
+Rain like this, the worms come up to see what's what. Good for the soil, worms.
+
+# chat:weather_knees lvl:0-4
+My knees ache before rain. Do you hold with that, or is it old men's nonsense?
+> good: Knees know things | They do. Mine have been right for sixty years. More than Otto, some weeks. {g:chuckle} {e:laughing}
+> neutral: I listen to the radio myself | Otto's fine. Otto's knees are younger, that's all.
+> poor: Sounds like nonsense to me | Hmph. Wait till you're eighty, neighbour. Then we'll talk. {g:head_shake}
+
+# chat:best_crop lvl:0-4
+If you could only grow one thing, ever, what would you grow?
+> good: Potatoes. They feed everyone | Potatoes. Aye. A sensible answer from a sensible farmer. {g:nod} {e:proud}
+> neutral: Strawberries, for the joy of it | Joy's worth something. Not much at the market, mind.
+> poor: Whatever sells best that week | Then you'll chase prices all your life and never know your soil. {g:sigh}
+
+# chat:abel lvl:2-4
+Abel farmed your land forty years. Do you mind me talking about him?
+> good: Tell me about him | He sang to his hens. Badly. They laid anyway. That's the kind of man he was. {e:happy} {g:hand_on_chest}
+> neutral: Whatever helps | It helps. It does. Thank you.
+> poor: It's my farm now | Aye. It is. I know it is. {g:look_away} {e:sad}
+
+# chat:cows lvl:0-4
+Do you think a farm needs animals, or is a field enough?
+> good: Animals make it a home | They do. A farm without a cow is just a garden that worries. {g:nod}
+> neutral: One thing at a time | Wise. Get the field right first. The cows will wait for you.
+> poor: Animals are too much work | Work's not the point. Company's the point. {g:shrug}
+
+# gift:loved {g:hand_on_chest} {e:happy}
+Well now. Well. I don't know what to say. That's rare for me.
+You've been listening to an old man. Thank you, neighbour.
+That's the nicest thing anyone's brought up my lane in years.
+
+# gift:loved item:pumpkin {e:happy}
+A pumpkin! Abel's pumpkins were never this round. Don't tell him I said so.
+
+# gift:loved item:leek_potato_soup {e:happy}
+Leek and potato. Now that's a soup. That's a proper soup. Sit down, I'll find two spoons.
+
+# gift:loved item:honey_bread {e:happy}
+Honey bread. My Martha baked it Sundays. I haven't had it since. Thank you.
+
+# gift:liked {g:nod}
+That's grand. Thank you, neighbour.
+Good and honest, that. I'll have it with my tea.
+Kind of you. Very kind.
+
+# gift:neutral
+Thank you. I'll find a use for it.
+For me? Well. Thank you.
+That's thoughtful. My shelves are full of thoughtful.
+
+# gift:disliked {g:head_shake}
+Ah. My stomach and that thing are not on speaking terms.
+Kindly meant, I'm sure. I'll give it to the hens. They'll not want it either.
+
+# birthday when:day {e:happy}
+Eighty-one. Nobody's mentioned it but you. That's how I like it, mostly.
+My birthday. You remembered. Bess didn't. Bess never does.
+
+# birthday when:before
+My birthday's coming. I'm not saying so you'll fuss. I'm saying so you'll know.
+
+# bye
+That'll do. Off you go.
+I'll let you get on, neighbour.
+Mind how you go.
+Right then. Cows won't milk themselves. They keep asking.
+
+# bye lvl:3-4 {g:tip_hat}
+See you at the fence, {player.short}.
+Go on, then. And eat something proper tonight.

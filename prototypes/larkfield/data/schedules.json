@@ -1,5 +1,5 @@
 {
-  "_doc": "Schedules (PLAN §2.18). Blocks are [time, \"place:spot\"] (a bare place = its default spot); places and spots come from data/world/places.json. weekday / sat / sun / \"tue,thu\" overrides ({ after, blocks } replaces from that time); rain.replace swaps spots in wet weather; festival = the festival role. Pure scheduleAt / pathAt read this (helper B).",
+  "_doc": "Schedules (PLAN §2.18). Blocks are [time, \"place:spot\"] (a bare place = its default spot; \"home\" = the person's home place.spot); places and spots come from data/world/places.json. weekday / sat / sun / \"mon\" / \"tue,thu\" / \"thu,fri\" overrides ({ after, blocks } replaces from that time, or a whole list replaces the day); rain / snow / storm .replace swaps spots in that weather; winter.replace for the season; festival = the festival role. \"vance_house:van\" on Sunday afternoon = Teodor away in his van restocking in the city. Round 1 uses only places the town has so far; the sheets also want Stillwater Lake (Teodor's Wednesday fishing, June's Sunday picnic, Otto's shore reading) and the bakery (June's Monday errand) once those places exist (checklist Requests). Pure scheduleAt / pathAt read this (helper B). Helper C writes the rows (round 1: Agnes, Ezra, Mabel, Teodor, June, Otto). Times in this file are BEFORE the trait shift (early_bird −60 min except the first block of the day, night_owl +90): Ezra milks at 05:30 and is on his porch at 07:00, which this file writes as 08:00.",
   "agnes": {
     "weekday": [
       [
@@ -7,82 +7,107 @@
         "home"
       ],
       [
-        "08:00",
+        "09:00",
         "post_office:counter"
-      ],
-      [
-        "12:00",
-        "kettle:booth_2"
       ],
       [
         "13:00",
+        "kettle:booth_2"
+      ],
+      [
+        "14:00",
         "post_office:counter"
       ],
       [
-        "17:00",
+        "18:00",
         "home"
       ],
       [
-        "19:00",
+        "20:00",
         "home:armchair"
       ],
       [
-        "22:00",
+        "23:00",
         "home:bed"
       ]
     ],
     "tue,thu": {
-      "after": "17:00",
+      "after": "18:00",
       "blocks": [
         [
-          "17:30",
+          "18:30",
           "council:chair"
         ],
         [
-          "20:00",
+          "21:00",
           "home"
+        ],
+        [
+          "23:00",
+          "home:bed"
         ]
       ]
     },
     "sat": [
       [
-        "09:00",
+        "07:00",
+        "home"
+      ],
+      [
+        "10:00",
         "market:browse"
       ],
       [
-        "12:00",
-        "kettle"
+        "13:00",
+        "kettle:booth_2"
       ],
       [
-        "14:00",
+        "15:00",
         "square:flower_bed"
       ],
       [
-        "16:30",
+        "17:30",
         "home"
+      ],
+      [
+        "23:00",
+        "home:bed"
       ]
     ],
     "sun": [
       [
-        "10:00",
+        "07:00",
+        "home"
+      ],
+      [
+        "11:00",
         "chapel:choir"
       ],
       [
-        "12:30",
+        "13:30",
         "home"
       ],
       [
-        "14:00",
+        "15:00",
         "library:tea"
       ],
       [
-        "17:00",
+        "18:00",
         "home"
+      ],
+      [
+        "23:00",
+        "home:bed"
       ]
     ],
     "rain": {
       "replace": {
         "square:flower_bed": "home:armchair"
+      }
+    },
+    "snow": {
+      "replace": {
+        "square:flower_bed": "post_office:counter"
       }
     },
     "festival": "host"
@@ -91,18 +116,18 @@
     "weekday": [
       [
         "05:30",
-        "home"
+        "coldwell:barn"
       ],
       [
-        "06:00",
-        "coldwell:yard"
+        "08:00",
+        "coldwell:porch"
       ],
       [
-        "09:00",
-        "coldwell:field"
+        "10:00",
+        "coldwell:fence"
       ],
       [
-        "12:00",
+        "13:00",
         "home:table"
       ],
       [
@@ -110,58 +135,558 @@
         "lark_hollow:fence"
       ],
       [
-        "16:00",
+        "17:00",
         "coldwell:porch"
       ],
       [
-        "20:30",
+        "19:00",
+        "home"
+      ],
+      [
+        "21:30",
         "home:bed"
       ]
     ],
+    "tue,thu": {
+      "after": "13:00",
+      "blocks": [
+        [
+          "14:00",
+          "kettle:booth_1"
+        ],
+        [
+          "15:30",
+          "feed_seed:counter"
+        ],
+        [
+          "17:00",
+          "coldwell:porch"
+        ],
+        [
+          "19:00",
+          "home"
+        ],
+        [
+          "21:30",
+          "home:bed"
+        ]
+      ]
+    },
     "sat": [
       [
-        "07:00",
-        "coldwell:yard"
+        "05:30",
+        "coldwell:barn"
       ],
       [
-        "10:00",
-        "market:browse"
-      ],
-      [
-        "12:30",
-        "kettle:booth_1"
-      ],
-      [
-        "14:00",
+        "08:00",
         "coldwell:porch"
-      ],
-      [
-        "20:30",
-        "home:bed"
-      ]
-    ],
-    "sun": [
-      [
-        "07:00",
-        "coldwell:yard"
       ],
       [
         "11:00",
-        "inn:fireside"
+        "market:browse"
+      ],
+      [
+        "13:30",
+        "kettle:booth_1"
       ],
       [
         "15:00",
         "coldwell:porch"
       ],
       [
-        "20:30",
+        "19:00",
+        "home"
+      ],
+      [
+        "21:30",
+        "home:bed"
+      ]
+    ],
+    "sun": [
+      [
+        "05:30",
+        "coldwell:barn"
+      ],
+      [
+        "09:00",
+        "coldwell:porch"
+      ],
+      [
+        "13:00",
+        "home:table"
+      ],
+      [
+        "16:00",
+        "coldwell:porch"
+      ],
+      [
+        "19:00",
+        "home"
+      ],
+      [
+        "21:30",
         "home:bed"
       ]
     ],
     "rain": {
       "replace": {
-        "coldwell:field": "coldwell:barn",
+        "coldwell:fence": "coldwell:barn",
+        "lark_hollow:fence": "home:armchair",
+        "coldwell:porch": "home:armchair"
+      }
+    },
+    "winter": {
+      "replace": {
+        "coldwell:fence": "home:armchair",
         "lark_hollow:fence": "home:armchair"
+      }
+    },
+    "festival": "guest"
+  },
+  "mabel": {
+    "weekday": [
+      [
+        "06:00",
+        "feed_seed:plot"
+      ],
+      [
+        "08:00",
+        "feed_seed:counter"
+      ],
+      [
+        "13:00",
+        "kettle:counter"
+      ],
+      [
+        "14:00",
+        "feed_seed:counter"
+      ],
+      [
+        "18:00",
+        "feed_seed:plot"
+      ],
+      [
+        "20:00",
+        "home"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "sat": [
+      [
+        "06:00",
+        "feed_seed:plot"
+      ],
+      [
+        "08:00",
+        "feed_seed:counter"
+      ],
+      [
+        "13:00",
+        "kettle:counter"
+      ],
+      [
+        "14:00",
+        "feed_seed:counter"
+      ],
+      [
+        "18:00",
+        "feed_seed:plot"
+      ],
+      [
+        "20:00",
+        "home"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "sun": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "09:00",
+        "coldwell:porch"
+      ],
+      [
+        "13:00",
+        "home"
+      ],
+      [
+        "15:00",
+        "inn:fireside"
+      ],
+      [
+        "19:00",
+        "home"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "feed_seed:plot": "feed_seed:counter"
+      }
+    },
+    "festival": "judge"
+  },
+  "teodor": {
+    "weekday": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "07:30",
+        "general:counter"
+      ],
+      [
+        "12:30",
+        "general:back_room"
+      ],
+      [
+        "13:15",
+        "general:counter"
+      ],
+      [
+        "18:00",
+        "home"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "wed": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "07:30",
+        "general:counter"
+      ],
+      [
+        "13:00",
+        "home"
+      ],
+      [
+        "14:00",
+        "square:bench"
+      ],
+      [
+        "17:00",
+        "home"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "fri": {
+      "after": "18:00",
+      "blocks": [
+        [
+          "18:30",
+          "kettle:booth_1"
+        ],
+        [
+          "20:00",
+          "home"
+        ],
+        [
+          "22:30",
+          "home:bed"
+        ]
+      ]
+    },
+    "sat": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "07:30",
+        "general:counter"
+      ],
+      [
+        "12:30",
+        "general:back_room"
+      ],
+      [
+        "13:15",
+        "general:counter"
+      ],
+      [
+        "18:00",
+        "home"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "sun": [
+      [
+        "08:00",
+        "home"
+      ],
+      [
+        "10:00",
+        "home:desk"
+      ],
+      [
+        "13:00",
+        "vance_house:van"
+      ],
+      [
+        "20:00",
+        "home"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "square:bench": "general:counter"
+      }
+    },
+    "festival": "stall"
+  },
+  "june": {
+    "weekday": [
+      [
+        "06:00",
+        "kettle:kitchen"
+      ],
+      [
+        "08:00",
+        "kettle:counter"
+      ],
+      [
+        "16:00",
+        "home"
+      ],
+      [
+        "19:00",
+        "home:table"
+      ],
+      [
+        "23:00",
+        "home:bed"
+      ]
+    ],
+    "mon": {
+      "after": "16:00",
+      "blocks": [
+        [
+          "16:00",
+          "general:counter"
+        ],
+        [
+          "17:00",
+          "kettle:counter"
+        ],
+        [
+          "18:00",
+          "home"
+        ],
+        [
+          "23:00",
+          "home:bed"
+        ]
+      ]
+    },
+    "thu,fri": {
+      "after": "16:00",
+      "blocks": [
+        [
+          "16:00",
+          "home"
+        ],
+        [
+          "18:00",
+          "kettle:counter"
+        ],
+        [
+          "22:00",
+          "home"
+        ],
+        [
+          "23:30",
+          "home:bed"
+        ]
+      ]
+    },
+    "sat": [
+      [
+        "06:00",
+        "kettle:kitchen"
+      ],
+      [
+        "08:00",
+        "kettle:counter"
+      ],
+      [
+        "16:00",
+        "home"
+      ],
+      [
+        "18:00",
+        "kettle:counter"
+      ],
+      [
+        "22:00",
+        "home"
+      ],
+      [
+        "23:30",
+        "home:bed"
+      ]
+    ],
+    "sun": [
+      [
+        "07:30",
+        "home"
+      ],
+      [
+        "11:00",
+        "chapel:choir"
+      ],
+      [
+        "14:00",
+        "square:bench"
+      ],
+      [
+        "17:00",
+        "home"
+      ],
+      [
+        "23:00",
+        "home:bed"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "square:bench": "home:table"
+      }
+    },
+    "festival": "cook"
+  },
+  "otto": {
+    "weekday": [
+      [
+        "04:00",
+        "otto_hut:radio"
+      ],
+      [
+        "05:30",
+        "otto_hut:bed"
+      ],
+      [
+        "10:30",
+        "kettle:booth_1"
+      ],
+      [
+        "11:30",
+        "square:rain_gauge"
+      ],
+      [
+        "13:00",
+        "lark_hollow:gate"
+      ],
+      [
+        "15:30",
+        "otto_hut:radio"
+      ],
+      [
+        "18:30",
+        "inn:fireside"
+      ],
+      [
+        "21:30",
+        "otto_hut:radio"
+      ]
+    ],
+    "thu": {
+      "after": "18:30",
+      "blocks": [
+        [
+          "18:30",
+          "inn:chess"
+        ],
+        [
+          "21:30",
+          "otto_hut:radio"
+        ]
+      ]
+    },
+    "sat": [
+      [
+        "04:00",
+        "otto_hut:radio"
+      ],
+      [
+        "05:30",
+        "otto_hut:bed"
+      ],
+      [
+        "10:30",
+        "kettle:booth_1"
+      ],
+      [
+        "11:30",
+        "market:browse"
+      ],
+      [
+        "15:30",
+        "otto_hut:radio"
+      ],
+      [
+        "18:30",
+        "inn:fireside"
+      ],
+      [
+        "21:30",
+        "otto_hut:radio"
+      ]
+    ],
+    "sun": [
+      [
+        "04:00",
+        "otto_hut:radio"
+      ],
+      [
+        "05:30",
+        "otto_hut:bed"
+      ],
+      [
+        "11:30",
+        "otto_hut:radio"
+      ],
+      [
+        "21:30",
+        "otto_hut:radio"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "lark_hollow:gate": "otto_hut:radio"
+      }
+    },
+    "storm": {
+      "replace": {
+        "square:rain_gauge": "otto_hut:hilltop",
+        "inn:fireside": "otto_hut:hilltop"
       }
     },
     "festival": "guest"

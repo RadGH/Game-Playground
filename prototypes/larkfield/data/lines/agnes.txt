@@ -1,10 +1,164 @@
 # Agnes Thornbury — lines (PLAN §2.19). A header picks the slot and its tags; lines below it until the next header.
-# Tags: lvl:a-b · season · time:morning|day|evening|night · weather:<kit id> · mood · place · item · {g:gesture} {e:expression}
-# tools/build-lines.mjs (helper C) turns every data/lines/*.txt into data/lines.json. ≤ 140 characters a line.
+# Tags: lvl:a-b · season · time:dawn|morning|day|evening|night · weather:<kit id> · mood · place · item · {g:gesture} {e:expression}
+# Run tools/build-lines.mjs after any change (it writes data/lines.json and checks every line: 140 characters at most).
+# Voice: brisk, precise, a little formal; the council and the post are her clock. Dry, rarely unkind. Says "quite",
+# "I dare say", "in good order", "the council". Never slang, never "okay". Lets warmth show sideways, not in words.
 
-# greet lvl:0-2 season:spring time:morning
+# greet lvl:0-2 time:dawn,morning
 Morning. You're the one Ezra put the ad in for. Well. Welcome.
-Post goes out at four. If you've letters, I'll take them.
+Good morning. The post goes out at four, if you've letters.
+Up with the larks, I see. Larkfield approves of that, as a rule.
+Morning. Mind the step by the door, it has opinions.
+You're about early. Good. The valley rewards early.
+
+# greet lvl:0-2 time:day
+Good afternoon. Settling in? The council will want to know.
+Afternoon. If it's stamps, I've the new ones in. If it's gossip, I've none to spare.
+Ah. The new farmer. Agnes Thornbury, postmistress, and chair of the council, for my sins.
+Afternoon. You've a look of someone who's been digging. Quite right.
+
+# greet lvl:0-2 time:evening,night
+Evening. The counter's shut, but I'm not, quite.
+Good evening. Out late for a farmer. Mind the lane, there are no lamps past the bridge.
+Evening. Lamps on in the square. It used to be twice as bright, you know.
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}. Tea's still hot, if you're stopping.
+Good morning. I sorted your letters first today. Don't tell the others.
+Morning, {player.short}. The board has two new requests. I put the easy one at the top.
+Ah, {player.short}. Early as ever. I knew I'd like you.
+
+# greet lvl:3-4 time:day
+Afternoon, {player.short}. The council spoke of your farm on Tuesday. Kindly, for once.
+There you are. I was about to send someone up the lane to see if you'd fallen in a ditch.
+Afternoon, {player.short}. Busy? Good. Busy suits this valley better than quiet.
+{player.short}. Just the person. No, nothing official. I wanted a word with somebody sensible.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. Long day? You've soil to the elbows.
+Good evening. I'm walking home the long way, past the bandstand. Old habit.
+Evening, {player.short}. Sit a moment. The square is nicer with two on the bench.
+
+# greet lvl:0-4 season:spring
+The flower clock wants planting again. One year, perhaps.
+Spring post is the heaviest: seed catalogues, every one of them.
+They tell me your radishes are up. The whole valley knows within the hour, naturally.
+
+# greet lvl:0-4 season:summer
+Too warm for a cardigan. I'm wearing it anyway; one has standards.
+Summer letters are all postcards. Wish you were here, they say. I am here.
+
+# greet lvl:0-4 season:autumn
+Autumn. The Harvest Show committee meets in my front room. Heaven help me.
+The leaves get into the post bags. I find them in parcels till Christmas.
+
+# greet lvl:0-4 season:winter
+Winter. Wrap up. I've no time to nurse farmers back to health.
+Cold enough for the lake to think about freezing. It won't, quite. It never quite does.
+
+# greet lvl:0-4 weather:rain
+Rain. Ezra will be delighted. Ezra is always delighted by rain.
+Wipe your boots, please. The floor was polished on Monday.
+
+# greet lvl:0-4 weather:snow {e:happy}
+Snow! Now the valley looks the way it does on the old postcards.
+Snow. I do like the hush. Even the hens go quiet.
+
+# greet lvl:0-4 weather:storm {e:worried}
+Shutters, {player.short}. Have you done your shutters? Do your shutters.
+A storm. Otto will be up on his hill, waving at it. Grown man.
+
+# greet lvl:0-4 weather:heatwave {e:tired}
+This heat. I've put the stamps in the cold store so they don't curl.
+Water your field twice, and yourself three times. Council advice. Mine, anyway.
+
+# greet lvl:0-4 place:post_office
+Next, please. Oh, it's you. Well, you're next anyway.
+Post office. Letters, parcels, postal orders, and a firm opinion on all three.
+
+# small lvl:0-2
+Haven't you a field to see to?
+The notice board is outside, the requests are pinned in order. Do read them in order.
+If you're after Ezra, he's at your fence most afternoons. He calls it walking.
+The council meets Tuesdays and Thursdays. You're welcome to listen. You may not heckle.
+Mabel's at the Feed & Seed until five. She'll tell you what to plant. She'll tell you anyway.
+
+# small lvl:3-4
+I had a letter from my niece in the city. All motor cars and noise. I wrote back about your radishes.
+Between us, the council thinks you'll leave by winter. I said they're wrong. Prove me right.
+June says you're good company. June says that about everyone, but she's right this time.
+The mill road's blocked by those fallen trees. Two winters now. Somebody ought to.
+Thirty years ago this square was full on a Saturday. Full. I'd like to see that once more.
+
+# small lvl:0-4 weather:rain
+The gutter by the post office overflows in exactly this rain. I've written to myself about it.
+Rain on the window and letters to sort. There are worse afternoons.
+
+# chat:valley_quiet lvl:0-4
+Do you think a town can just go to sleep? Larkfield did, I think. Slowly, then all at once.
+> good: Then we'll wake it up, one job at a time | One job at a time. Yes. I'll write that on the board. {g:nod} {e:proud}
+> neutral: It seems peaceful to me | Peaceful is a kind word for it. Kinder than I'd have chosen.
+> poor: Maybe it's happier asleep | Hmph. You've not seen it awake, that's all. {g:arms_crossed} {e:annoyed}
+
+# chat:letters lvl:0-4
+Do you write letters, {player.short}? Proper ones, with a stamp and a bit of thought?
+> good: Every week, if I can | Good. A letter is a person you can keep in a drawer. {e:happy}
+> neutral: Now and then | Now and then is better than never. Though not by much.
+> poor: Who has the time? | Everyone has the time. They simply spend it on something else. {g:wag_finger}
+
+# chat:storms lvl:0-4
+Otto says a storm by the weekend. What do you do when the thunder starts?
+> good: Check the animals and the shutters | Sensible. You'd make a decent councillor. {g:nod}
+> neutral: Make a pot of tea and wait | Tea is never the wrong answer, I find.
+> poor: Go out and watch it | You and Otto both. Two of you now. Heaven help us. {g:hand_to_forehead}
+
+# chat:flower_clock lvl:2-4
+The flower clock in the square. Should it be planted again, or paved over and done with?
+> good: Planted. It's the heart of the square | My thinking exactly. Hearts need tending. {e:happy} {g:hand_on_chest}
+> neutral: Whatever the council decides | The council is mostly me. So that's no help at all.
+> poor: Paved. Less work | Less work and less reason to stop. No. {g:head_shake} {e:annoyed}
+
+# gift:loved {g:hand_on_chest} {e:happy}
+Oh. Oh, that is thoughtful. I shan't forget this.
+You've been asking about me, haven't you? Well. Thank you.
+I'm not easily surprised, {player.short}. Consider me surprised.
 
 # gift:loved item:plum_cake {g:hand_on_chest} {e:happy}
 Oh! You've been talking to Elsie. Don't tell her I cried.
+
+# gift:loved item:rhubarb_crumble {e:happy}
+Rhubarb crumble. My mother's was the best in the valley. Yours may be second.
+
+# gift:loved item:sweet_pea {e:shy_pleased}
+Sweet peas. We had them on every table at the old summer dances. Thank you, truly.
+
+# gift:liked {g:nod}
+That's very kind. Thank you.
+How thoughtful. I'll put it to good use.
+Well, now. That's a nice thing to bring a postmistress.
+
+# gift:neutral
+Thank you. I'm sure I'll find a place for it.
+Oh. For me? Thank you, {player.short}.
+That's kind of you to think of me.
+
+# gift:disliked {g:head_shake} {e:annoyed}
+I'll accept it in the spirit it was meant. Not in the kitchen, though.
+Ah. No. Thank you, but no. Perhaps someone with a stronger stomach.
+
+# birthday when:day {e:happy}
+You remembered my birthday. Do you know how few people remember the postmistress's birthday?
+Sixty-nine. Don't look like that, I've earned every one.
+
+# birthday when:before
+My birthday's in a few days. I'm only mentioning it so nobody makes a fuss. Nobody.
+
+# bye
+Good day, {player.short}.
+I'd best get on. The post doesn't sort itself.
+Off you go, then. Mind the step.
+Good day. Don't keep Ezra waiting at your fence, he'll take root.
+
+# bye lvl:3-4 {g:wave}
+Come by tomorrow. I'll put the kettle on.
+Good day, {player.short}. You're doing well. I don't say that often.

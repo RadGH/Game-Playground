@@ -19,7 +19,7 @@ for (const [name, viewport] of [['desktop', { width: 1366, height: 860 }], ['pho
     await page.goto(`dungeonkit/?site=${site}&seed=42`);
     {
       await built(page);
-      await expect.poll(() => page.evaluate(() => window.dungeonKit.plan.id)).toBe(site);
+      await expect.poll(() => page.evaluate(() => window.dungeonKit.plan.id), { timeout: 30_000 }).toBe(site);
       await expect.poll(() => page.evaluate(() => window.dungeonKit.stats?.triangles ?? 0), { timeout: 60_000 }).toBeGreaterThan(10_000);
       await expect(page.locator('#checks li.fail')).toHaveCount(0);
       await expect(page.locator('#checks li.pass')).toHaveCount(8);

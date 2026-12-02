@@ -394,7 +394,9 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
     const trees = [...levelGroups.values()].flatMap(g => g.userData.trees.map(a => ({ a, g })));
     if (!trees.length) return;
     const { makeTree } = await import('../../treekit/js/kit.js');
-    for (const { a, g } of trees.slice(0, 36)) {
+    // a few at a time, yielding between, so a phone stays responsive while the valley fills in
+    for (const { a, g } of trees.slice(0, quality === 'low' ? 12 : 18)) {
+      await new Promise(resolve => setTimeout(resolve, 30));
       if (plan !== expected) return;
       try {
         const tree = await makeTree(a.art, { seed: a.seed, height: (a.h ?? 10) * (a.scale ?? 1), quality: 'low', shadows: false });

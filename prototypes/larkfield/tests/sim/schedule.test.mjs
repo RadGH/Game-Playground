@@ -26,6 +26,7 @@ test('every round-1 person resolves to a real place at every block, every weekda
       assert.ok(blocks.length >= 3, `${id} day ${day}`);
       for (const [m, where] of blocks) {
         const { place, spot } = parseWhere(p, where);
+        if (place === 'away') { assert.equal(scheduleAt(p, day, m + 1, opts({ weather })).at, null); continue; }   // out of the valley
         const r = world.resolve(place, spot);
         assert.ok(r, `${id} ${where}: place "${place}" is unknown`);
         const s = scheduleAt(p, day, m + 1, opts({ weather }));

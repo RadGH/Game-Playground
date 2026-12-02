@@ -5,10 +5,6 @@
    "reader": "js/client/save-local.js",
    "round": 1
   },
-  "move.jog": {
-   "reader": "js/world/walk.js",
-   "round": 1
-  },
   "move.tiredFactor": {
    "reader": "js/world/walk.js",
    "round": 1
@@ -237,29 +233,9 @@
    "reader": "js/sim/cooking.js",
    "round": 2
   },
-  "skills.curve": {
-   "reader": "js/sim/skills.js",
-   "round": 2
-  },
   "skills.perkChangeCost": {
    "reader": "js/sim/skills.js",
    "round": 2
-  },
-  "farm.pointsPerCoins": {
-   "reader": "js/sim/farm-level.js",
-   "round": 2
-  },
-  "farm.levelPoints": {
-   "reader": "js/sim/farm-level.js",
-   "round": 2
-  },
-  "farm.levelEarliestDay": {
-   "reader": "js/sim/farm-level.js",
-   "round": 2
-  },
-  "intro.perDay": {
-   "reader": "js/sim/intro.js",
-   "round": 1
   },
   "projects.buildDays": {
    "reader": "js/sim/projects.js",

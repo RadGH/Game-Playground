@@ -60,6 +60,7 @@ export function scheduleAt(person, dayIdx, minute, opts = {}) {
   const [from, where] = before ? [blocks[0][0] - 1440, blocks.at(-1)[1]] : blocks[i];
   const to = before ? blocks[0][0] : (blocks[i + 1]?.[0] ?? 1560);
   const { place, spot } = parseWhere(person, where);
+  if (place === 'away') return { place, spot, activity: 'away', from, to, t: Math.min(1, Math.max(0, (minute - from) / Math.max(1, to - from))), at: null, exact: true };   // out of the valley (the city run)
   const r = world?.resolve?.(place, spot);
   const kind = r?.kind || (spot === 'bed' ? 'bed' : 'stand');
   return { place, spot, activity: ACTIVITY[kind] || 'idle', from, to, t: Math.min(1, Math.max(0, (minute - from) / Math.max(1, to - from))), at: r?.at || null, exact: !!r?.exact };
@@ -76,6 +77,7 @@ export function pathAt(person, dayIdx, minute, opts = {}) {
   const prev = prevMinute >= 360 ? scheduleAt(person, dayIdx, prevMinute, opts) : scheduleAt(person, dayIdx - 1, 1559, opts);
   const goal = now.at, start = prev.at;
   const base = { place: now.place, spot: now.spot, activity: now.activity, from: now.from, to: now.to };
+  if (now.activity === 'away') return { ...base, pos: null, yaw: 0, moving: false };
   if (!goal) return { ...base, pos: start ? start.slice() : null, yaw: 0, moving: false };
   if (!start || (start[0] === goal[0] && start[2] === goal[2])) return { ...base, pos: goal.slice(), yaw: 0, moving: false };
   const line = world?.route ? world.route(start, goal) : [[start[0], start[2]], [goal[0], goal[2]]];
@@ -117,13 +119,14 @@ export function createTownResolver({ places = {}, nav = { nodes: {}, edges: [] }
     const out = []; for (let n = b; n !== undefined; n = prev[n]) { out.unshift(nav.nodes[n]); if (n === a) break; }
     cache.set(key, out); return out;
   }
-  const doorOf = id => places[id]?.at;
+  const doorOf = id => (Array.isArray(places[id]?.at) ? places[id].at : null);
   function resolve(place, spot) {
     const p = places[place]; if (!p) return null;
     const s = spot && p.spots?.[spot];
-    return s ? { at: s.at, kind: s.kind, exact: true, place } : { at: p.at, kind: 'door', exact: !spot, place };
+    if (s && Array.isArray(s.at)) return { at: s.at, kind: s.kind, exact: true, place };
+    return Array.isArray(p.at) ? { at: p.at, kind: 'door', exact: !spot, place } : null;   // a place with no positions yet
   }
-  function placeOfPoint(at) { for (const [id, p] of Object.entries(places)) { if (id.startsWith('_')) continue; if (p.box && at[0] > p.box[0] && at[0] < p.box[2] && at[2] > p.box[1] && at[2] < p.box[3]) return id; } return null; }
+  function placeOfPoint(at) { for (const [id, p] of Object.entries(places)) { if (id.startsWith('_')) continue; if (p?.box && at[0] > p.box[0] && at[0] < p.box[2] && at[2] > p.box[1] && at[2] < p.box[3]) return id; } return null; }
   function route(from, to) {
     // out through the door of the building you're in, along the nav graph, in through the door of the one you go to
     const pts = [[from[0], from[2]]];

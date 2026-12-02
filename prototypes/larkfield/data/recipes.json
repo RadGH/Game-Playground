@@ -1,5 +1,5 @@
 {
-  "_doc": "Recipes (PLAN §2.11). needs = ingredients, each { item } or { tag }; slots = the fewest slots that cook it (stove 3, Cottage kitchen 5, campfire 2); energy restored; buff = one effect id for the rest of the day (null = none); source = how it is learned ({ start }, { tv: week }, { letter: person }, { heart: [person, level] }, { library }, { festival }).",
+  "_doc": "Recipes (PLAN §2.11). needs = ingredients, each { item } or { tag }; slots = the fewest slots that cook it (stove 3, Cottage kitchen 5, campfire 2); energy restored; buff = one effect id for the rest of the day (null = none); source = how it is learned ({ start }, { tv: week }, { letter: person }, { heart: [person, level] }, { library }, { festival }). Round 1: the four start recipes (fried egg, radish salad, spinach omelette, pancakes — the kitchen intro on spring 5) and the dishes people love; cooking itself lands in round 2 (B11).",
   "fried_egg": {
     "name": "Fried egg",
     "needs": [
@@ -35,8 +35,149 @@
     "buff": null,
     "sell": 240,
     "source": {
-      "tv": 4
+      "start": true
     },
     "slots": 3
+  },
+  "radish_salad": {
+    "name": "Radish salad",
+    "needs": [
+      {
+        "item": "radish"
+      },
+      {
+        "item": "oil"
+      },
+      {
+        "item": "salt"
+      }
+    ],
+    "energy": 35,
+    "buff": null,
+    "sell": 110,
+    "source": {
+      "start": true
+    },
+    "slots": 3
+  },
+  "spinach_omelette": {
+    "name": "Spinach omelette",
+    "needs": [
+      {
+        "tag": "egg"
+      },
+      {
+        "item": "spinach"
+      },
+      {
+        "item": "butter"
+      }
+    ],
+    "energy": 60,
+    "buff": null,
+    "sell": 160,
+    "source": {
+      "start": true
+    },
+    "slots": 3
+  },
+  "leek_potato_soup": {
+    "name": "Leek and potato soup",
+    "needs": [
+      {
+        "item": "leek"
+      },
+      {
+        "item": "potato"
+      },
+      {
+        "item": "butter"
+      }
+    ],
+    "energy": 80,
+    "buff": "warm",
+    "sell": 260,
+    "source": {
+      "heart": [
+        "ezra",
+        4
+      ]
+    },
+    "slots": 3
+  },
+  "rhubarb_crumble": {
+    "name": "Rhubarb crumble",
+    "needs": [
+      {
+        "item": "rhubarb"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "item": "sugar"
+      },
+      {
+        "item": "butter"
+      }
+    ],
+    "energy": 90,
+    "buff": null,
+    "sell": 420,
+    "source": {
+      "letter": "agnes"
+    },
+    "slots": 4
+  },
+  "carrot_cake": {
+    "name": "Carrot cake",
+    "needs": [
+      {
+        "item": "carrot"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "item": "sugar"
+      },
+      {
+        "tag": "egg"
+      }
+    ],
+    "energy": 85,
+    "buff": null,
+    "sell": 300,
+    "source": {
+      "tv": 2
+    },
+    "slots": 4
+  },
+  "plum_cake": {
+    "name": "Plum cake",
+    "needs": [
+      {
+        "item": "plum"
+      },
+      {
+        "item": "flour"
+      },
+      {
+        "item": "sugar"
+      },
+      {
+        "item": "butter"
+      }
+    ],
+    "energy": 90,
+    "buff": null,
+    "sell": 380,
+    "source": {
+      "heart": [
+        "elsie",
+        6
+      ]
+    },
+    "slots": 4
   }
 }

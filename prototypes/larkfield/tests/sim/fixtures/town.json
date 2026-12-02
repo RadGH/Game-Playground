@@ -1,6 +1,6 @@
 {
  "places": {
-  "_doc": "Test fixture (helper B): a small Larkfield with positions, until helper A bakes data/world/places.json with anchors + js/world/places.js. place → { at (door), box? [x0,z0,x1,z1] building footprint, spots: { spot → { at, kind } } }.",
+  "_doc": "Test fixture (helper B): a small Larkfield with positions, until helper A bakes data/world/places.json with anchors + js/world/places.js. place → { at (door), box? [x0,z0,x1,z1] building footprint, spots: { spot → { at, kind } } }. Grows with the schedules helper C writes (2026-12-01: lake, garage, bakery, radio, homes inside shops). The pseudo-place \"away\" (out of the valley) has no position by design.",
   "post_office": {
    "at": [
     130,
@@ -147,6 +147,38 @@
       81
      ],
      "kind": "work"
+    },
+    "house": {
+     "at": [
+      114,
+      0,
+      81
+     ],
+     "kind": "stand"
+    },
+    "back_room": {
+     "at": [
+      126,
+      0,
+      78
+     ],
+     "kind": "work"
+    },
+    "bed": {
+     "at": [
+      112,
+      0,
+      82
+     ],
+     "kind": "bed"
+    },
+    "desk": {
+     "at": [
+      125,
+      0,
+      73
+     ],
+     "kind": "chair"
     }
    }
   },
@@ -186,6 +218,30 @@
       76
      ],
      "kind": "stand"
+    },
+    "plot": {
+     "at": [
+      204,
+      0,
+      82
+     ],
+     "kind": "work"
+    },
+    "house": {
+     "at": [
+      184,
+      0,
+      80
+     ],
+     "kind": "stand"
+    },
+    "bed": {
+     "at": [
+      183,
+      0,
+      82
+     ],
+     "kind": "bed"
     }
    }
   },
@@ -302,6 +358,14 @@
       104
      ],
      "kind": "counter"
+    },
+    "chess": {
+     "at": [
+      200,
+      0,
+      104
+     ],
+     "kind": "chair"
     }
    }
   },
@@ -381,6 +445,14 @@
       66
      ],
      "kind": "work"
+    },
+    "fence": {
+     "at": [
+      -104,
+      0,
+      58
+     ],
+     "kind": "lean_fence"
     }
    }
   },
@@ -570,6 +642,14 @@
       32
      ],
      "kind": "stand"
+    },
+    "rain_gauge": {
+     "at": [
+      160,
+      0,
+      38
+     ],
+     "kind": "stand"
     }
    }
   },
@@ -637,6 +717,156 @@
       57
      ],
      "kind": "stand"
+    }
+   }
+  },
+  "lake": {
+   "at": [
+    60,
+    0,
+    140
+   ],
+   "spots": {
+    "pier": {
+     "at": [
+      60,
+      0,
+      150
+     ],
+     "kind": "stand"
+    },
+    "picnic": {
+     "at": [
+      70,
+      0,
+      146
+     ],
+     "kind": "bench"
+    },
+    "shore": {
+     "at": [
+      52,
+      0,
+      144
+     ],
+     "kind": "stand"
+    }
+   }
+  },
+  "garage": {
+   "at": [
+    248,
+    0,
+    66.5
+   ],
+   "box": [
+    240,
+    68,
+    256,
+    84
+   ],
+   "spots": {
+    "house": {
+     "at": [
+      244,
+      0,
+      80
+     ],
+     "kind": "stand"
+    },
+    "table": {
+     "at": [
+      252,
+      0,
+      72
+     ],
+     "kind": "chair"
+    },
+    "bed": {
+     "at": [
+      242,
+      0,
+      82
+     ],
+     "kind": "bed"
+    },
+    "work": {
+     "at": [
+      250,
+      0,
+      78
+     ],
+     "kind": "work"
+    }
+   }
+  },
+  "bakery": {
+   "at": [
+    92,
+    0,
+    53.5
+   ],
+   "box": [
+    85,
+    36,
+    100,
+    52
+   ],
+   "spots": {
+    "counter": {
+     "at": [
+      92,
+      0,
+      46
+     ],
+     "kind": "counter"
+    },
+    "oven": {
+     "at": [
+      92,
+      0,
+      40
+     ],
+     "kind": "work"
+    }
+   }
+  },
+  "radio": {
+   "at": [
+    298,
+    0,
+    -298.5
+   ],
+   "box": [
+    292,
+    -312,
+    304,
+    -300
+   ],
+   "spots": {
+    "desk": {
+     "at": [
+      298,
+      0,
+      -306
+     ],
+     "kind": "work"
+    },
+    "cot": {
+     "at": [
+      295,
+      0,
+      -309
+     ],
+     "kind": "bed"
+    },
+    "armchair": {
+     "at": [
+      301,
+      0,
+      -309
+     ],
+     "kind": "armchair"
     }
    }
   }
@@ -838,6 +1068,26 @@
    "door_bus_stop": [
     -238,
     58
+   ],
+   "door_lake": [
+    60,
+    140
+   ],
+   "door_garage": [
+    248,
+    66.5
+   ],
+   "door_bakery": [
+    92,
+    53.5
+   ],
+   "door_radio": [
+    298,
+    -298.5
+   ],
+   "lake_path": [
+    60,
+    100
    ]
   },
   "edges": [
@@ -1032,6 +1282,30 @@
    [
     "door_bus_stop",
     "r-240"
+   ],
+   [
+    "door_lake",
+    "r60"
+   ],
+   [
+    "door_garage",
+    "r240"
+   ],
+   [
+    "door_bakery",
+    "r100"
+   ],
+   [
+    "door_radio",
+    "h-298.5"
+   ],
+   [
+    "r60",
+    "lake_path"
+   ],
+   [
+    "lake_path",
+    "door_lake"
    ]
   ]
  }

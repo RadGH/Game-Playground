@@ -3263,5 +3263,89 @@
     },
     "stack": 99,
     "icon": "pancakes"
+  },
+  "radish_salad": {
+    "name": "Radish salad",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 110,
+    "gift": true,
+    "eat": {
+      "energy": 35
+    },
+    "stack": 99,
+    "icon": "radish_salad"
+  },
+  "spinach_omelette": {
+    "name": "Spinach omelette",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 160,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "stack": 99,
+    "icon": "spinach_omelette"
+  },
+  "leek_potato_soup": {
+    "name": "Leek and potato soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "gift": true,
+    "eat": {
+      "energy": 80
+    },
+    "stack": 99,
+    "icon": "leek_potato_soup"
+  },
+  "rhubarb_crumble": {
+    "name": "Rhubarb crumble",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 420,
+    "gift": true,
+    "eat": {
+      "energy": 90
+    },
+    "stack": 99,
+    "icon": "rhubarb_crumble"
+  },
+  "carrot_cake": {
+    "name": "Carrot cake",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 300,
+    "gift": true,
+    "eat": {
+      "energy": 85
+    },
+    "stack": 99,
+    "icon": "carrot_cake"
+  },
+  "plum_cake": {
+    "name": "Plum cake",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 380,
+    "gift": true,
+    "eat": {
+      "energy": 90
+    },
+    "stack": 99,
+    "icon": "plum_cake"
   }
 }

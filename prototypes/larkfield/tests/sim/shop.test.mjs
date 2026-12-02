@@ -140,9 +140,10 @@ test('prices: one function, quality × index × buyer × glut; the bin stays ste
   for (const [k, b] of [['econ.hallMul', 'hall'], ['econ.contractMul', 'contract'], ['econ.depotMul', 'depot']]) assert.equal(buyerMul(b, withTune(data, k, 2.5)), 2.5, k);
   assert.equal(buyerMul('order', withTune(withTune(data, 'econ.orderMulMin', 2), 'econ.orderMulMax', 3), { orderRoll: 0.5 }), 2.5);
   assert.equal(buyerMul('shop:tackle', data), 1.1);
-  // glut: 1 % per 10 sold this week, floor 70 %, never for the depot; Monday resets
+  // glut: econ.glutPer10 per 10 sold this week (1 % here; 3 % in the game since round 2), floor 70 %, never for the depot; Monday resets
   recordSale(ctx.prices, 'radish', 100);
-  assert.equal(unitPrice(ctx, 'radish', 0), 36); assert.equal(unitPrice(ctx, 'radish', 0, { buyer: 'depot' }), 46);
+  assert.equal(unitPrice({ ...ctx, data: withTune(data, 'econ.glutPer10', 0.01) }, 'radish', 0), 36);
+  assert.equal(glutMul(ctx.prices, data, 'radish'), 0.7); assert.equal(unitPrice(ctx, 'radish', 0, { buyer: 'depot' }), 46);
   recordSale(ctx.prices, 'radish', 900); assert.equal(glutMul(ctx.prices, data, 'radish'), 0.7);
   assert.equal(glutMul(ctx.prices, withTune(data, 'econ.glutFloor', 0.5), 'radish'), 0.5);
   assert.equal(glutMul({ glut: { radish: 50 } }, withTune(data, 'econ.glutPer10', 0.05), 'radish'), 0.75);

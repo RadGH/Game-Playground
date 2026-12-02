@@ -5,6 +5,7 @@
 //   const W = createWalk({ terrain, towns, scatterOf, state })
 //     terrain   js/world/terrain.js; towns = data/world/towns.json; scatterOf(tx, tz) → a scatter tile's JSON | null;
 //     state     js/world/state-layer.js (barriers, the bridge, locked areas); interiors = planned interiors (walked inside)
+//     extra     { boxes, circles } more colliders (js/world/dressing.js: the farm dressing the renderer draws)
 //   W.groundY(x, z)            the ground you stand on: an open bridge's deck, else the terrain
 //   W.blockedAt(x, z, r)       why a body of radius r cannot stand here: 'edge' | 'water' | 'locked' | 'thing' | null
 //   W.fits(x, z, r)            !blockedAt
@@ -19,7 +20,7 @@ import { WADE_DEPTH } from './terrain.js';
 export const PERSON_R = 0.35, STEP_PER_M = 0.6;
 const H8 = 8;
 
-export function createWalk({ terrain, towns, scatterOf = () => null, state = null, interiors = [] }) {
+export function createWalk({ terrain, towns, scatterOf = () => null, state = null, interiors = [], extra = null }) {
   const B = terrain.bounds, TILE = terrain.tileSize;
   // ---- static colliders, hashed in 8 m cells: circles [x, z, r] and boxes { at, w, d, yaw }
   const hash = new Map(), seenTile = new Set();
@@ -29,6 +30,9 @@ export function createWalk({ terrain, towns, scatterOf = () => null, state = nul
   const opened = b => b.kind === 'house' && interiors.some(I => Math.hypot(I.at[0] - b.at[0], I.at[1] - b.at[1]) < 0.01);
   for (const [id, t] of Object.entries(towns)) if (!id.startsWith('_') && t.boxes) for (const b of t.boxes) if (!opened(b)) addBox(b);
   for (const I of interiors) for (const b of [...I.walls, ...I.furniture]) addBox(b);
+  // extra colliders (js/world/dressing.js: the farm dressing's fences, props, trees and bushes)
+  for (const b of extra?.boxes || []) addBox(b);
+  for (const [x, z, r] of extra?.circles || []) put(x - r, z - r, x + r, z + r, { x, z, r });
   function loadTile(tx, tz) {
     const k = tx + ',' + tz; if (seenTile.has(k)) return; seenTile.add(k);
     const sc = scatterOf(tx, tz); if (!sc) return;

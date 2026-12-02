@@ -1,7 +1,9 @@
 // Larkfield — paths for townsfolk and the bots (PLAN §5.2: "a coarse 2 m A* inside a region + the road graph between
 // regions"). PURE: the caller hands in the baked nav grids and the road graph.
 //
-//   const N = createNav({ map, graph, navTile, state })   graph = data/world/nav/roads.json; navTile(tx, tz) → Uint8Array(128²)
+//   const N = createNav({ map, graph, navTile, state, cross })   graph = data/world/nav/roads.json; navTile(tx, tz) → Uint8Array(128²);
+//                             cross(x0, z0, x1, z1) → true where a step between two cell centres hits something the nav
+//                             grid was baked without (js/world/dressing.js: the farm's fences, props and trees)
 //   N.cellAt(x, z)            the 2 m cell's code: 0 blocked, 1 ground, 2 road, 3 shallow water, 4 deep, 5 steep
 //   N.passable(x, z)          a body can be in that cell (ground, road, shallow; not in a locked area)
 //   N.gridPath(a, b, { maxNodes })   A* over the 2 m grid (8 ways, no corner cutting, roads cheaper) → [[x, z]…] | null
@@ -11,7 +13,7 @@
 
 export const NAV = { blocked: 0, ground: 1, road: 2, shallow: 3, deep: 4, steep: 5 };
 
-export function createNav({ map, graph, navTile, state = null }) {
+export function createNav({ map, graph, navTile, state = null, cross = null }) {
   const B = map.bounds, TILE = map.baked.tile, N = TILE / 2, cache = new Map();
   const tile = (tx, tz) => { const k = tx + ',' + tz; if (!cache.has(k)) cache.set(k, navTile(tx, tz)); return cache.get(k); };
   const gi = x => Math.floor((x - B.minX) / 2), GX = (B.maxX - B.minX) / 2, GZ = (B.maxZ - B.minZ) / 2;
@@ -45,6 +47,7 @@ export function createNav({ map, graph, navTile, state = null }) {
       for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
         const ni = i + di, nk = k + dk;
         if (!ok(ni, nk) || (di && dk && (!ok(i + di, k) || !ok(i, k + dk)))) continue;
+        if (cross) { const p = cellXY(i, k), q = cellXY(ni, nk); if (cross(p[0], p[1], q[0], q[1])) continue; }
         const c = code(ni, nk), step = (di && dk ? Math.SQRT2 : 1) * (c === NAV.road ? 0.8 : c === NAV.shallow ? 2 : 1), ng = gc + step, nkey = key(ni, nk);
         if (ng < (g.get(nkey) ?? Infinity)) { g.set(nkey, ng); from.set(nkey, key(i, k)); open.push([ng + h(ni, nk), ni, nk]); }
       }

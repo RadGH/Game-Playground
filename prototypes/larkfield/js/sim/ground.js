@@ -5,7 +5,8 @@
 // the next door — never through a house).
 //
 //   const G = createGround({ world, tiles, save })
-//     world   data.world: { map, towns, places, state_layer, roads (nav/roads.json), interiors: { id → json } }
+//     world   data.world: { map, towns, places, state_layer, roads (nav/roads.json), interiors: { id → json }, dressing
+//             (data/farm-dressing.json: its fences, props and trees block walking — js/world/dressing.js) }
 //     tiles   { version, loaded(tx, tz), bytes(tx, tz), scatter(tx, tz), nav(tx, tz) } — see tileStore() below;
 //             bump `version` when tiles arrive (terrain / walk / nav are rebuilt on the next call)
 //     save    the save's stateLayer { open, looks }
@@ -23,6 +24,7 @@ import { createNav } from '../world/nav.js';
 import { createPlaces } from '../world/places.js';
 import { createStateLayer } from '../world/state-layer.js';
 import { stepBody } from './body.js';
+import { dressingColliders, colliderTest } from '../world/dressing.js';
 
 /**
  * A tile store the Worker fills as tiles arrive: put(kind, tx, tz, value) with kind 'bytes' | 'scatter' | 'nav'
@@ -102,9 +104,11 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
     const s = staticOf(world, tiles);
     if (ver !== tiles.version) {
       ver = tiles.version;
-      walk = createWalk({ terrain: s.terrain, towns: world.towns, scatterOf: (tx, tz) => tiles.scatter(tx, tz), state, interiors: s.furnished });
+      s.extra ||= dressingColliders(world.dressing, map);       // the farm dressing (data/farm-dressing.json) the renderer draws
+      walk = createWalk({ terrain: s.terrain, towns: world.towns, scatterOf: (tx, tz) => tiles.scatter(tx, tz), state, interiors: s.furnished, extra: s.extra });
       s.graph ||= joinGraph(world.roads || { nodes: [], edges: [] }, graph => createNav({ map, graph, navTile: (tx, tz) => tiles.nav(tx, tz) }));
-      nav = createNav({ map, graph: s.graph, navTile: (tx, tz) => tiles.nav(tx, tz), state });
+      s.extraTest ||= colliderTest(s.extra);
+      nav = createNav({ map, graph: s.graph, navTile: (tx, tz) => tiles.nav(tx, tz), state, cross: s.extraTest.size ? s.extraTest.cross : null });
       routes.clear();
     }
     if (stateVer !== state.version) { stateVer = state.version; routes.clear(); }

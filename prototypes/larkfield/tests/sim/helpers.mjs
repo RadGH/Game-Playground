@@ -34,6 +34,7 @@ export function loadData({ ground = true } = {}) {
     if (existsSync(u)) out.world[f.replace('-', '_')] = J(u);
   }
   if (existsSync(new URL('nav/roads.json', W))) out.world.roads = J(new URL('nav/roads.json', W));
+  out.world.dressing = out['farm-dressing'] || null;
   out.world.interiors = Object.fromEntries(readdirSync(new URL('interiors/', DATA)).filter(f => f.endsWith('.json')).map(f => [f.replace(/\.json$/, ''), J(new URL('interiors/' + f, DATA))]));
   if (ground) out.world.tiles = fsTiles();
   return out;

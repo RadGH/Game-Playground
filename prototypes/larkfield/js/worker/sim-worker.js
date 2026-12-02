@@ -32,6 +32,7 @@ export async function loadData(base, fetchJson = async u => { const r = await fe
   await Promise.all(DATA_FILES.map(async f => { try { data[f] = await fetchJson(new URL(`${f}.json`, base)); } catch { /* not written yet */ } }));
   await Promise.all(WORLD_FILES.map(async f => { try { data.world[f.replace('-', '_')] = await fetchJson(new URL(`world/${f}.json`, base)); } catch { /* not baked yet */ } }));
   try { data.world.roads = await fetchJson(new URL('world/nav/roads.json', base)); } catch { /* not baked yet */ }
+  try { data.world.dressing = await fetchJson(new URL('farm-dressing.json', base)); } catch { /* not written yet */ }
   const ids = [...new Set(Object.values(data.world.places || {}).map(p => p?.interior).filter(Boolean))];
   data.world.interiors = {};
   await Promise.all(ids.map(async id => { try { data.world.interiors[id] = await fetchJson(new URL(`interiors/${id}.json`, base)); } catch { /* not planned yet */ } }));

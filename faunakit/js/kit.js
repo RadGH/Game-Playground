@@ -21,6 +21,7 @@
 //                                      the flocking rules (swarm / V / soar / loose / chase): .scatter(p) .land() .takeOff()
 //   update(dt, camera)                 moves every live flock / group (they also flee the camera if they are skittish)
 //   createGait(group, rig, { hip, style, groundAt })   four-legged walking for any rigged model (js/gait.js); RIGS / loadAnimal in js/models.js
+//   attachRider(mount, rider, { saddle, pelvis, follow })   a rider on the saddle bone (js/rider.js): .update() after the gait
 export { FAUNA, faunaList, faunaFor, faunaKind, faunaBiomes, planFauna, perchesFromTrees, drawnBy, activeShare, STATUS_LABEL, LEVELS, BIRD_KINDS, CRITTER_KINDS } from './plan.js';
 export { BIRDS, birdSpec, birdMesh, birdCalibration, headDeform } from './birds.js';
 export { CRITTERS, critterSpec, critterMesh } from './critters.js';
@@ -28,5 +29,6 @@ export { makeBird, makeFlock, makeCritter, makeCritterOne, update, liveGroups, b
 export { createFlock, FLOCK_PRESETS, FLOCK_PRESET_OF } from './flocking.js';
 export { createFlockingSim } from './flocking-sim.js';
 export { createGait } from './gait.js';
+export { attachRider, measureSeat } from './rider.js';
 export { GAITS, gaitClock, pickGait, gaitSpeeds } from './gait-core.js';
 export { faunaMaterial } from './material.js';

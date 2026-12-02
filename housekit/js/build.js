@@ -7,7 +7,17 @@
 //   const kit = await loadHouseKit({ quality })          kit.S (styles)  kit.A (atlas)  kit.material
 //   const sink = kit.sink()                              growable triangle list
 //   kit.addParts(sink, parts, frame)                     frame = { at:[x,z], facing, y0 } (house) or null (world parts)
-//   const geo = sink.geometry()                          one BufferGeometry: position, normal, uv, tile, color
+//   const geo = sink.geometry()                          one BufferGeometry: position, normal, uv, tile, color, hkCut
+//
+// CUTAWAY + NIGHT WINDOWS (2026-12-01, for Larkfield's "buildings open by cutaway in place"): a house added with
+// frame.cut = { tag, w, d, seed } stamps every vertex with hkCut = (tag, flags, floor y, lights seed); flags: 1 = part of
+// the house, 2 = the north (back) wall band, 4 = window glass. The ONE material then, from uniforms only (no rebuild):
+//   setCutaway(material, tag)        tag's house: everything above floor + 1.1 m sinks to that line (the back wall to
+//                                    floor + 2.6 m), so you see into it from the fixed camera; 0 = none
+//   setNight(material, night, hour)  night 0..1 lifts lit windows to the reserved window warm (#ffd890); each house's
+//                                    seed gives its own lights-on time (dusk + 0-1.5 h) and bedtime (21:00-00:30)
+//   setLit(material, tag)            this house's windows lit whenever it is night (a farmhouse with someone in)
+// material.userData.kind = 'building' (the pixel-art pass reads one ink per kind).
 //
 // Texture coordinates are worked out in metres from the house's own origin, so plaster and stone courses run on
 // across neighbouring pieces and start at the floor line.
@@ -118,7 +128,7 @@ function prismTris(pts, h) {
 }
 
 // ---------------------------------------------------------------- the triangle sink (growable typed arrays)
-class Sink {
+export class Sink {
   constructor() { this.n = 0; this.cap = 0; this.grow(4096); }
   grow(min) {
     const cap = Math.max(min, this.cap * 2), v = cap * 3;
@@ -126,6 +136,7 @@ class Sink {
     this.pos = cp(this.pos, 3); this.nrm = cp(this.nrm, 3); this.uv = cp(this.uv, 2);
     const t = new Uint16Array(v * 4); if (this.tile) t.set(this.tile.subarray(0, this.n * 12)); this.tile = t;
     const c = new Uint8Array(v * 4); if (this.col) c.set(this.col.subarray(0, this.n * 12)); this.col = c;
+    const k = new Float32Array(v * 4); if (this.cut) k.set(this.cut.subarray(0, this.n * 12)); this.cut = k;
     this.cap = cap;
   }
   geometry() {
@@ -135,6 +146,7 @@ class Sink {
     g.setAttribute('uv', new THREE.BufferAttribute(this.uv.slice(0, v * 2), 2));
     g.setAttribute('tile', new THREE.BufferAttribute(this.tile.slice(0, v * 4), 4, true));
     g.setAttribute('color', new THREE.BufferAttribute(this.col.slice(0, v * 4), 4, true));
+    g.setAttribute('hkCut', new THREE.BufferAttribute(this.cut.slice(0, v * 4), 4));
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
   }
@@ -204,14 +216,20 @@ export function atlasMaterial(tex, size, A) {
   const px = Array.isArray(size) ? size : [size, size * (A.height || A.size || size) / (A.width || A.size || size)];
   const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true });
   mat.name = 'housekit atlas';
+  const U = { uHkCut: { value: 0 }, uHkCutY: { value: 1.1 }, uHkCutBack: { value: 2.6 }, uHkNight: { value: 0 }, uHkHour: { value: 12 }, uHkLit: { value: 0 }, uHkWindow: { value: new THREE.Color('#ffd890') } };
+  mat.userData.hk = U; mat.userData.kind = 'building';
   const maxLod = Math.log2(A.gutter || 32) - 0.5;
   mat.onBeforeCompile = sh => {
     sh.uniforms.atlasSize = { value: new THREE.Vector2(px[0], px[1]) };
+    Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 tile;\nvarying vec4 vTile;\nvarying vec2 vTUv;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvTile = tile; vTUv = uv;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 tile;\nvarying vec4 vTile;\nvarying vec2 vTUv;\n' + HK_VERT_HEAD)
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvTile = tile; vTUv = uv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + HK_VERT_BODY);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;\nvarying float vHkWin;\nvarying float vHkCutOff;\nuniform float uHkNight;\nuniform vec3 uHkWindow;')
+      .replace('#include <clipping_planes_fragment>', 'if (vHkCutOff > 0.999) discard;\n#include <clipping_planes_fragment>')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHkWindow * vHkWin * uHkNight;')
       .replace('#include <map_fragment>', `
         vec2 hkCell = fract(vTUv);
         vec2 hkUv = vTile.xy + hkCell * vTile.zw;
@@ -220,12 +238,41 @@ export function atlasMaterial(tex, size, A) {
         vec4 sampledDiffuseColor = textureLod(map, hkUv, hkLod);
         diffuseColor *= sampledDiffuseColor;`);
   };
-  mat.customProgramCacheKey = () => 'housekit-atlas-v2';
+  mat.customProgramCacheKey = () => 'housekit-atlas-v4';
   return mat;
 }
 
+// cutaway + window lights (vertex shader; hkCut = tag, flags, floor y, seed — see the top of this file)
+export const HK_VERT_HEAD = `attribute vec4 hkCut;
+uniform float uHkCut; uniform float uHkCutY; uniform float uHkCutBack; uniform float uHkHour; uniform float uHkLit;
+varying float vHkWin; varying float vHkCutOff;`;
+export const HK_VERT_BODY = `{
+  float hkF = hkCut.y;
+  bool hkHouse = mod(hkF, 2.0) > 0.5, hkBack = mod(floor(hkF / 2.0), 2.0) > 0.5, hkGlass = floor(hkF / 4.0) > 0.5;
+  // the open house: everything above the cut line comes down to it; a face ALL of whose corners were above (the roof,
+  // wall tops, the ceiling) is dropped in the fragment shader (vHkCutOff = 1 at all three) instead of lying there as a lid
+  vHkCutOff = 0.0;
+  if (hkHouse && uHkCut > 0.5 && abs(hkCut.x - uHkCut) < 0.5) { float hkTop = hkCut.z + (hkBack ? uHkCutBack : uHkCutY); vHkCutOff = transformed.y > hkTop + 0.01 ? 1.0 : 0.0; transformed.y = min(transformed.y, hkTop); }
+  float hkOn = 17.5 + hkCut.w * 1.5, hkOff = 21.0 + fract(hkCut.w * 7.31) * 3.5;
+  float hkH = uHkHour < 6.0 ? uHkHour + 24.0 : uHkHour;
+  float hkLit = (hkH >= hkOn && hkH < hkOff && fract(hkCut.w * 13.7) >= 0.12) ? 1.0 : 0.0;
+  if (uHkLit > 0.5 && abs(hkCut.x - uHkLit) < 0.5) hkLit = 1.0;
+  vHkWin = hkGlass ? hkLit : 0.0;
+}`;
+
+/** Cutaway: open the house with this tag (0 = none). Uniforms only: no shader is rebuilt. */
+export function setCutaway(material, tag = 0, { cutY = 1.1, backY = 2.6 } = {}) { const U = material.userData.hk; U.uHkCut.value = tag || 0; U.uHkCutY.value = cutY; U.uHkCutBack.value = backY; }
+/** Night windows: night 0..1 (0 = day), hour 0..24 (the game clock). */
+export function setNight(material, night = 0, hour = 12) { const U = material.userData.hk; U.uHkNight.value = Math.max(0, Math.min(1, night)); U.uHkHour.value = hour; }
+/** Keep this house's windows lit at night (someone is in); 0 = none. */
+export function setLit(material, tag = 0) { material.userData.hk.uHkLit.value = tag || 0; }
+/** The lights-on times a house seed (0..1) gives — the same numbers the shader uses: { on, off, dark } (hours; off may pass 24). */
+export function lightsSchedule(seed) { const f = x => x - Math.floor(x); return { on: 17.5 + seed * 1.5, off: 21 + f(seed * 7.31) * 3.5, dark: f(seed * 13.7) < 0.12 }; }
+/** Are this seed's windows lit at hour h (0..24)? (= the shader) */
+export function windowsLit(seed, h) { const L = lightsSchedule(seed), H = h < 6 ? h + 24 : h; return !L.dark && H >= L.on && H < L.off; }
+
 // ---------------------------------------------------------------- parts → painted triangles
-function addParts(kit, sink, parts, frame) {
+export function addParts(kit, sink, parts, frame) {
   // the frame: house → world (turn by facing about its centre); uv origin = the house's floor line
   if (frame) _f.compose(_v.set(frame.at[0], 0, frame.at[1]), _q.setFromAxisAngle(UP, frame.facing || 0), _s.set(1, 1, 1));
   else _f.identity();
@@ -339,6 +386,12 @@ function emit(kit, sink, tris, M, NM, part, perTri, origin, frame) {
       } else { const su = Math.floor(sink.uv[uvo]); for (let k = 0; k < 3; k++) sink.uv[uvo + k * 2] -= su; }
     }
     const to = (sink.n + i) * 12;
+    if (frame?.cut) {
+      const C = frame.cut, f = frame.facing || 0, hz = Math.abs(C.w / 2 * Math.sin(f)) + Math.abs(C.d / 2 * Math.cos(f));
+      const cz = (sink.pos[o + 2] + sink.pos[o + 5] + sink.pos[o + 8]) / 3 - frame.at[1];
+      const flags = 1 + (Math.abs(_fn.y) < 0.5 && cz < -hz + 0.9 ? 2 : 0) + (lookId === 'glass' ? 4 : 0);
+      for (let k = 0; k < 3; k++) sink.cut.set([C.tag, flags, frame.y0 ?? 0, C.seed ?? 0], to + k * 4);
+    }
     for (let k = 0; k < 3; k++) {
       sink.tile[to + k * 4] = Math.round(rect[0] * 65535); sink.tile[to + k * 4 + 1] = Math.round(rect[1] * 65535);
       sink.tile[to + k * 4 + 2] = Math.round(rect[2] * 65535); sink.tile[to + k * 4 + 3] = Math.round(rect[3] * 65535);

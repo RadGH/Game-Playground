@@ -1,0 +1,51 @@
+{
+  "_doc": "Larkfield's side of the weather (PLAN §2.4). The kit's data/weather.json stays the kit's: Larkfield uses biomekit/js/weather.js as it is (forecast / outlook / weatherAt) with these fixups. One object, not rows. climate = the kit climate Larkfield asks for instead of the biome's own middle (the 2026-12-01 check: temperate_mixed's own (0.41, 0.675) gave 0 heatwave days a summer and snow in spring on all 5 seeds; 0.52 keeps spring snow-free and summers warm); minSnowDays / minHeatDays = the fixups' floor per winter / summer (the coldest grey days turn to snow, the hottest clear days to a heatwave).",
+  "biome": "temperate_mixed",
+  "climate": {
+    "temperature": 0.52,
+    "moisture": 0.675
+  },
+  "words": "weather-words.json",
+  "waterMm": 4,
+  "fixed": [
+    {
+      "year": 1,
+      "season": "spring",
+      "day": 1,
+      "kind": "clear"
+    }
+  ],
+  "noRainFirstDays": 3,
+  "minSnowDays": 6,
+  "minHeatDays": 2,
+  "festivalNever": [
+    "storm"
+  ],
+  "iceDerby": {
+    "season": "winter",
+    "days": [
+      9,
+      12
+    ],
+    "kinds": [
+      "snow",
+      "cloudy"
+    ]
+  },
+  "lightning": {
+    "perStorm": [
+      0.6,
+      0.15
+    ],
+    "hours": [
+      12,
+      22
+    ],
+    "cell": 24,
+    "rodRadius": 10
+  },
+  "bonus": {
+    "radio_mast": 0.05,
+    "fire_lookout": 0.05
+  }
+}

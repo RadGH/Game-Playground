@@ -521,7 +521,558 @@ export const TRADE_PROPS = {
     k.solid(0, 0.05, 1.85, 0.75, 1.3);
     return k;
   },
+
+  // ------------------------------------------------------------------ farm and village pieces (2026-12-01, settlement presets)
+  /** A grain silo: a tall plastered drum on a stone footing with iron hoops, a domed iron cap and vent, a ladder up the
+   *  front with a cage. 5 m across, 9.4 m to the top of the cap. */
+  silo() {
+    const k = pen(), R = 2.5, H = 8.0;
+    k.cyl('stone', STONE, R + 0.15, R + 0.2, 0.5, 0, 0.25, 0, 'silo footing', { n: 16 });
+    k.cyl('plaster', '#e4ded2', R, R, H - 0.5, 0, 0.5 + (H - 0.5) / 2, 0, 'silo', { n: 16 });
+    for (let i = 1; i <= 5; i++) k.cyl('iron', '#a8aeb4', R + 0.04, R + 0.04, 0.12, 0, 0.5 + i * (H - 0.5) / 6, 0, 'silo hoop', { n: 16 });
+    k.cone('iron', '#b8bec4', R + 0.15, 1.3, 0, H + 0.65, 0, 'silo cap', { n: 16 });
+    k.cyl('iron', '#9aa0a8', 0.3, 0.36, 0.5, 0, H + 1.4, 0, 'silo vent', { n: 8 });
+    // the ladder up the front (−z) and the chute at its foot
+    for (const sx of [-1, 1]) k.box('iron', '#9aa0a8', 0.06, H - 1.2, 0.06, sx * 0.25, 1.0 + (H - 1.2) / 2, -R - 0.18, 'silo ladder');
+    for (let i = 0; i < 18; i++) k.box('iron', '#9aa0a8', 0.5, 0.04, 0.04, 0, 1.2 + i * (H - 1.6) / 17, -R - 0.18, 'silo ladder');
+    k.beam([0.9, 2.2, -R + 0.1], [1.3, 0.9, -R - 0.7], 0.4, 0.3, 'iron', '#b0b6bc', 'silo chute');
+    k.solid(0, 0, 2 * R + 0.4, 2 * R + 0.4, H + 1.65);
+    k.solid(1.1, -R - 0.45, 1.2, 1.5, 2.3);
+    return k;
+  },
+  /** A walk-in chicken coop: a plank house on short legs (2.4 × 2.0 m) with a nesting box out the side, a door, a ramp
+   *  down to the yard; hens are a game's own. Bigger than the yard `coop` (a hutch) and the `hen-run`'s house. */
+  'chicken-coop'() {
+    const k = pen(), W = 2.4, D = 2.0;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', W_DARK, 0.14, 0.4, 0.14, sx * (W / 2 - 0.1), 0.2, sz * (D / 2 - 0.1), 'coop leg');
+    k.box('planks', '#f0dcc4', W, 1.6, D, 0, 1.2, 0, 'coop');
+    k.box('door', '#8a6040', 0.7, 1.2, 0.05, 0.5, 1.1, -D / 2 - 0.03, 'coop door');
+    k.box('planks', '#e0c8a8', 0.5, 0.5, 0.25, -0.6, 1.3, -D / 2 - 0.03, 'coop hatch');
+    k.box('planks', '#e8d0b0', 0.55, 0.55, D - 0.4, W / 2 + 0.27, 1.05, 0, 'nest box');
+    k.box('shingles', '#ffffff', 0.7, 0.06, D - 0.2, W / 2 + 0.3, 1.38, 0, 'nest box roof', { r: [0, 0, -0.3], under: 'planks' });
+    for (const sz of [-1, 1]) k.box('shingles', '#ffffff', W + 0.3, 0.08, D / 2 + 0.3, 0, 2.25, sz * (D / 4 + 0.05), 'coop roof', { r: [r3(sz * 0.45), 0, 0], under: 'planks' });
+    k.beam([-0.6, 1.05, -D / 2 - 0.05], [-0.6, 0.02, -D / 2 - 1.1], 0.35, 0.04, 'planks', '#e0c8a8', 'coop ramp');
+    k.solid(0.22, 0, 3.5, D + 0.5, 2.5);
+    k.solid(-0.6, -D / 2 - 0.55, 0.4, 1.1, 1.05);
+    return k;
+  },
+  /** A fuel pump island: a raised concrete kerb with two pump cabinets (hose on a hook, a price board on top), a bin
+   *  and bollards at the ends. Vehicles pull up along both long sides (its x). 4.0 × 1.3 m. */
+  'fuel-pump'() {
+    const k = pen(), L = 4.0, D = 1.3;
+    k.box('stone', '#d8d8d4', L, 0.18, D, 0, 0.09, 0, 'pump island');
+    for (const sx of [-1, 1]) {
+      const x = sx * 0.85;
+      k.box('paint', '#c84a3a', 0.8, 1.7, 0.55, x, 0.18 + 0.85, 0, 'fuel pump');
+      k.box('glass', '#e8f0f4', 0.5, 0.35, 0.03, x, 1.35, -0.29, 'pump dial');
+      k.box('glass', '#e8f0f4', 0.5, 0.35, 0.03, x, 1.35, 0.29, 'pump dial');
+      k.box('paint', '#f4e8c8', 0.84, 0.32, 0.6, x, 2.04, 0, 'pump board');
+      k.cyl('iron', '#30343a', 0.04, 0.04, 0.8, x + 0.44, 1.1, 0, 'pump hose', { n: 5 });
+      k.box('iron', '#30343a', 0.08, 0.2, 0.12, x + 0.44, 1.55, 0, 'pump nozzle');
+    }
+    for (const sx of [-1, 1]) k.cyl('paint', '#f0c840', 0.1, 0.1, 0.9, sx * (L / 2 - 0.15), 0.18 + 0.45, 0, 'bollard', { n: 8 });
+    k.cyl('iron', '#5a6a5a', 0.2, 0.18, 0.6, 0, 0.48, 0, 'pump bin', { n: 8 });
+    k.solid(0, 0, L, D, 2.2);
+    return k;
+  },
+  /** A fuel station canopy: four steel posts and a flat roof 4.6 m up (a truck drives under), lamps under it, a sign
+   *  band round the edge. 12 × 8 m; only the posts block. Put pump islands under it along its x. */
+  'fuel-canopy'() {
+    const k = pen(), W = 12, D = 8, H = 4.6;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = sx * (W / 2 - 1.5), z = sz * (D / 2 - 1.2);
+      k.box('stone', '#d8d8d4', 0.6, 0.3, 0.6, x, 0.15, z, 'canopy post');
+      k.box('iron', '#e8e8e4', 0.34, H, 0.34, x, H / 2, z, 'canopy post');
+      k.solid(x, z, 0.6, 0.6, H);
+    }
+    k.box('plaster', '#f4f2ec', W, 0.5, D, 0, H + 0.25, 0, 'canopy roof');
+    k.box('paint', '#c84a3a', W + 0.1, 0.3, D + 0.1, 0, H + 0.2, 0, 'canopy band');
+    for (const sx of [-1, 0, 1]) k.box('glass', '#fff4d0', 1.2, 0.05, 0.3, sx * 3.5, H - 0.02, 0, 'canopy lamp');
+    return k;
+  },
+  /** A roadside mailbox on a post (its door to the road, the piece's −z), a little red flag up. */
+  mailbox() {
+    const k = pen();
+    k.box('timber', W_TINT, 0.12, 1.1, 0.12, 0, 0.55, 0, 'mailbox post');
+    k.box('timber', W_DARK, 0.3, 0.06, 0.55, 0, 1.12, -0.05, 'mailbox post');
+    k.box('iron', '#8a9aa8', 0.26, 0.24, 0.5, 0, 1.27, -0.05, 'mailbox');
+    k.cyl('iron', '#8a9aa8', 0.13, 0.13, 0.5, 0, 1.39, -0.05, 'mailbox', { n: 8, r: [Math.PI / 2, 0, 0] });
+    k.box('paint', '#c83a2a', 0.03, 0.22, 0.06, 0.15, 1.5, 0.05, 'mailbox flag');
+    k.solid(0, -0.05, 0.36, 0.6, 1.53);
+    return k;
+  },
+  /** A driveway gate: two square stone pillars with caps and a pair of five-bar gates swung open (inward, +z), 4.8 m
+   *  clear between the pillars — a car, a tractor and a truck (2.6 m) pass. Its −z faces the road. */
+  'drive-gate'() {
+    const k = pen(), G = 4.8, px = G / 2 + 0.3;
+    for (const sx of [-1, 1]) {
+      k.box('stone', STONE, 0.6, 1.6, 0.6, sx * px, 0.8, 0, 'gate pillar');
+      k.box('stone', '#b8b0a4', 0.72, 0.12, 0.72, sx * px, 1.66, 0, 'gate pillar cap');
+      k.solid(sx * px, 0, 0.74, 0.74, 1.72);
+      // the leaf, swung open 90° against the inside of the pillar line
+      const L = G / 2 - 0.1, hx = sx * (G / 2 - 0.05);
+      for (let i = 0; i < 5; i++) k.box('timber', '#ecd8bc', 0.06, 0.09, L, hx, 0.25 + i * 0.22, 0.4 + L / 2, 'gate bar');
+      for (const z of [0.42, 0.4 + L / 2, 0.38 + L]) k.box('timber', '#e0c8ac', 0.07, 1.15, 0.1, hx, 0.7, z, 'gate stile');
+      k.solid(hx, 0.4 + L / 2, 0.14, L + 0.1, 1.25);
+    }
+    return k;
+  },
+  /** The farm's shipping bin: a big lidded plank crate on a pallet by the drive (a game's "sell what you put in here"
+   *  spot), a slate with chalk marks on the front. 1.6 × 1.1 m. */
+  'shipping-bin'() {
+    const k = pen(), W = 1.6, D = 1.1;
+    k.box('planks', '#c8a880', W + 0.1, 0.14, D + 0.1, 0, 0.07, 0, 'pallet');
+    k.box('planks', '#e0c4a0', W, 0.8, D, 0, 0.14 + 0.4, 0, 'shipping bin');
+    k.box('planks', '#d4b490', W + 0.08, 0.08, D + 0.08, 0, 0.98, 0.02, 'bin lid', { r: [-0.06, 0, 0] });
+    for (const sx of [-1, 1]) k.box('iron', '#8a8e94', 0.06, 0.82, D + 0.04, sx * (W / 2 - 0.12), 0.55, 0, 'bin strap');
+    k.box('slate', '#5a6068', 0.5, 0.32, 0.03, 0, 0.6, -D / 2 - 0.02, 'bin slate');
+    k.solid(0, 0, W + 0.12, D + 0.12, 1.04);
+    return k;
+  },
+  /** A loading dock: a plank platform on a stone footing at truck-bed height (1.1 m) with steps at one end and a few
+   *  sacks on it; a truck backs up to its long front (−z). 6 × 2.4 m. */
+  'loading-dock'() {
+    const k = pen(), W = 6, D = 2.4, H = 1.1;
+    k.box('stone', STONE, W, H - 0.12, D, 0, (H - 0.12) / 2, 0, 'dock footing');
+    k.box('planks', '#e0c8a8', W + 0.1, 0.12, D + 0.1, 0, H - 0.06, 0, 'dock deck');
+    k.box('timber', W_DARK, W, 0.2, 0.2, 0, H - 0.3, -D / 2 - 0.1, 'dock bumper');
+    for (let i = 0; i < 3; i++) k.box('stone', '#c8c0b4', 1.0, (i + 1) * H / 4, 0.4, W / 2 + 0.5, (i + 1) * H / 8, D / 2 - 0.2 - i * 0.4, 'dock step');
+    for (let i = 0; i < 3; i++) k.blob('cloth', '#e4d4b0', 0.32, -1.6 + i * 0.75, H + 0.25, 0.5, 'sacks', { sc: [1, 0.75, 0.8] });
+    k.solid(0, 0, W + 0.1, D + 0.3, H + 0.4);
+    k.solid(W / 2 + 0.5, D / 2 - 0.6, 1.0, 1.2, H * 0.75);
+    return k;
+  },
+  /** A town notice board: two posts, a little shingle roof, a cork board of papers. */
+  'notice-board'() {
+    const k = pen(), W = 1.8;
+    for (const sx of [-1, 1]) k.box('timber', W_TINT, 0.14, 2.3, 0.14, sx * (W / 2 + 0.05), 1.15, 0, 'board post');
+    k.box('planks', '#c8a880', W, 1.1, 0.08, 0, 1.45, 0, 'notice board');
+    for (let i = 0; i < 5; i++) k.box('paint', i % 2 ? '#f4ecd8' : '#f8f4e8', 0.32, 0.42, 0.02, -0.65 + i * 0.32, 1.45 + (i % 2 ? 0.12 : -0.1), -0.05, 'notice');
+    k.box('shingles', '#ffffff', W + 0.5, 0.06, 0.6, 0, 2.38, 0, 'board roof', { r: [-0.2, 0, 0], under: 'planks' });
+    k.solid(0, 0, W + 0.3, 0.3, 2.3);
+    return k;
+  },
+  // ------------------------------------------------------------------ era town pieces (2026-12-01, Larkfield: "somewhat modern but before cell phones")
+  /** A red public telephone box: a glazed cabinet on a plinth, a sign crown (blank pictogram panels, no text), a domed
+   *  lid, the telephone inside. 1.05 × 1.05 m, 2.9 m tall; its door (−z) opens to the street. */
+  'phone-box'() {
+    const k = pen(), W = 1.05, H = 2.3, RED = '#c8302a';
+    k.box('stone', STONE, W + 0.16, 0.12, W + 0.16, 0, 0.06, 0, 'phone box plinth');
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('paint', RED, 0.12, H, 0.12, sx * (W / 2 - 0.06), 0.12 + H / 2, sz * (W / 2 - 0.06), 'phone box post');
+    for (const [x, z, alongX] of [[0, -W / 2 + 0.03, true], [0, W / 2 - 0.03, true], [-W / 2 + 0.03, 0, false], [W / 2 - 0.03, 0, false]]) {
+      const w = alongX ? W - 0.24 : 0.04, d = alongX ? 0.04 : W - 0.24, bw = alongX ? W - 0.24 : 0.07, bd = alongX ? 0.07 : W - 0.24;
+      k.box('glass', '#d8e8f0', w, 1.5, d, x, 0.67 + 0.75, z, 'phone box glass');
+      for (let i = 1; i < 4; i++) k.box('paint', RED, bw, 0.05, bd, x, 0.67 + i * 0.375, z, 'phone box glazing bar');
+      k.box('paint', RED, bw, 0.55, bd, x, 0.12 + 0.275, z, 'phone box panel');
+    }
+    k.box('paint', RED, W + 0.06, 0.28, W + 0.06, 0, 0.12 + H + 0.14, 0, 'phone box crown');
+    for (const [x, z, w, d] of [[0, -W / 2 - 0.05, 0.7, 0.02], [0, W / 2 + 0.05, 0.7, 0.02], [-W / 2 - 0.05, 0, 0.02, 0.7], [W / 2 + 0.05, 0, 0.02, 0.7]]) k.box('paint', '#f4ecd8', w, 0.16, d, x, 0.12 + H + 0.14, z, 'phone box sign');
+    k.box('paint', RED, W + 0.14, 0.08, W + 0.14, 0, 0.12 + H + 0.32, 0, 'phone box lid');
+    k.blob('paint', RED, 0.5, 0, 0.12 + H + 0.38, 0, 'phone box dome', { sc: [1.1, 0.32, 1.1] });
+    k.box('iron', '#30302e', 0.22, 0.3, 0.12, 0, 1.35, W / 2 - 0.14, 'telephone');
+    k.solid(0, 0, W + 0.2, W + 0.2, 0.12 + H + 0.5);
+    return k;
+  },
+  /** A country bus stop: a timber shelter with a shingle roof, a back wall and a bench inside, and a sign pole with a
+   *  round plate (a bus pictogram) beside it. 3.2 × 1.5 m; the open side (−z) faces the road. */
+  'bus-stop'() {
+    const k = pen(), W = 3.2, D = 1.5, H = 2.3;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', W_TINT, 0.14, H, 0.14, sx * (W / 2 - 0.07), H / 2, sz * (D / 2 - 0.07), 'shelter post');
+    k.box('planks', '#d8bc98', W - 0.28, H - 0.3, 0.08, 0, (H - 0.3) / 2 + 0.15, D / 2 - 0.14, 'shelter back');
+    for (const sx of [-1, 1]) k.box('planks', '#d0b490', 0.08, H - 0.9, D - 0.5, sx * (W / 2 - 0.16), (H - 0.9) / 2 + 0.6, 0.12, 'shelter side');
+    k.box('shingles', '#ffffff', W + 0.4, 0.12, D + 0.6, 0, H + 0.12, 0.05, 'shelter roof', { r: [0.14, 0, 0], under: 'planks' });
+    k.box('planks', '#e4cca8', W - 0.6, 0.07, 0.42, 0, 0.46, D / 2 - 0.4, 'bench');
+    for (const sx of [-1, 1]) k.box('timber', W_DARK, 0.08, 0.42, 0.36, sx * (W / 2 - 0.5), 0.21, D / 2 - 0.4, 'bench leg');
+    k.cyl('iron', '#c8c8c8', 0.04, 0.04, 2.6, W / 2 + 0.5, 1.3, -D / 2 + 0.2, 'bus stop pole', { n: 6 });
+    k.cyl('paint', '#e8d84a', 0.3, 0.3, 0.04, W / 2 + 0.5, 2.45, -D / 2 + 0.17, 'bus stop plate', { n: 14, r: [Math.PI / 2, 0, 0] });
+    k.box('paint', '#2a5a8a', 0.34, 0.16, 0.03, W / 2 + 0.5, 2.45, -D / 2 + 0.13, 'bus stop pictogram');
+    k.solid(0, 0, W, D, H + 0.04); k.solid(W / 2 + 0.5, -D / 2 + 0.2, 0.62, 0.2, 2.6);
+    return k;
+  },
+  /** A bandstand: an octagonal stone-and-plank stage 0.8 m up with steps at the front (−z), eight slim iron columns, a
+   *  rail between them (open at the steps) and an octagonal shingle roof with a gilt finial. 8.4 m across. */
+  bandstand() {
+    const k = pen(), R = 4.2, Hs = 0.8, Hc = 3.0, n = 8, IRON = '#3c4a44';
+    k.cyl('stone', STONE, R, R + 0.1, Hs - 0.1, 0, (Hs - 0.1) / 2, 0, 'bandstand base', { n });
+    k.cyl('planks', '#e0c8a8', R - 0.05, R - 0.05, 0.1, 0, Hs - 0.05, 0, 'bandstand floor', { n });
+    for (let i = 0; i < 3; i++) k.box('stone', '#c8c0b4', 2.2, (i + 1) * Hs / 4, 0.4, 0, (i + 1) * Hs / 8, -R + 0.05 - (2 - i) * 0.4 - 0.3, 'bandstand step');
+    const col = i => { const a = (i + 0.5) / n * Math.PI * 2; return [Math.sin(a) * (R - 0.25), Math.cos(a) * (R - 0.25)]; };
+    for (let i = 0; i < n; i++) {
+      const [x, z] = col(i), [x2, z2] = col(i + 1);
+      k.cyl('iron', IRON, 0.08, 0.1, Hc, x, Hs + Hc / 2, z, 'bandstand column', { n: 6 });
+      if (!((z + z2) / 2 < -R * 0.8)) k.beam([x, Hs + 0.9, z], [x2, Hs + 0.9, z2], 0.06, 0.06, 'iron', IRON, 'bandstand rail');   // open at the steps
+    }
+    k.cone('shingles', '#ffffff', R + 0.5, 1.6, 0, Hs + Hc + 0.8, 0, 'bandstand roof', { n, under: 'planks' });
+    k.cyl('iron', '#c8a030', 0.05, 0.02, 0.8, 0, Hs + Hc + 2.0, 0, 'bandstand finial', { n: 6 });
+    k.solid(0, 0, 2 * R * 0.93, 2 * R * 0.93, Hs + 0.9); k.solid(0, 0, 2 * R * 0.66, 2 * R + 0.2, Hs + 0.9); k.solid(0, 0, 2 * R + 0.2, 2 * R * 0.66, Hs + 0.9);
+    k.solid(0, -R - 0.5, 2.3, 1.7, Hs * 0.75);
+    return k;
+  },
+  /** The flower clock: a round bed with a stone kerb, twelve hour stones, two iron hands on a centre post. p.look 'bare'
+   *  (bare earth, a few weeds: before the project) or 'planted' (rings of flowers). 7 m across. */
+  'flower-clock'(r, p = {}) {
+    const k = pen(), R = 3.5, planted = p.look === 'planted';
+    k.cyl('stone', STONE, R, R + 0.05, 0.3, 0, 0.15, 0, 'clock kerb', { n: 24 });
+    k.cyl('soil', planted ? '#e8d8c8' : '#d8c4a8', R - 0.2, R - 0.2, 0.06, 0, 0.32, 0, 'flower bed soil', { n: 24 });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; k.box('stone', '#e8e0d4', 0.26, 0.12, 0.26, Math.sin(a) * (R - 0.45), 0.41, -Math.cos(a) * (R - 0.45), 'hour stone'); }
+    if (planted) for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 10 + ring * 6; i++) {
+      const a = (i + ring * 0.5) / (10 + ring * 6) * Math.PI * 2, rr = 0.8 + ring * 0.8;
+      k.blob('flowers', ['#ffffff', '#f0d0e0', '#f8e8a0'][ring], 0.2, Math.sin(a) * rr, 0.44, Math.cos(a) * rr, 'flower bed soil', { sc: [1, 0.6, 1] });
+    } else for (let i = 0; i < 7; i++) { const a = r() * Math.PI * 2, rr = 0.6 + r() * 2.2; k.blob('ivy', '#a8b878', 0.14, Math.sin(a) * rr, 0.38, Math.cos(a) * rr, 'flower bed soil', { sc: [1, 0.5, 1] }); }
+    k.cyl('iron', '#3c3c3a', 0.08, 0.1, 0.9, 0, 0.75, 0, 'clock post', { n: 8 });
+    k.box('iron', '#2e2e2c', 0.12, 0.06, 1.6, -0.36, 1.12, -0.7, 'clock hand', { r: [0, 0.5, 0] });
+    k.box('iron', '#2e2e2c', 0.12, 0.06, 2.4, 0.82, 1.18, 0.74, 'clock hand', { r: [0, 2.3, 0] });
+    k.solid(0, 0, 2 * R * 0.98, 2 * R * 0.98, 0.47); k.solid(0, 0, 2 * R * 0.98, 2 * R * 0.98, 0.47, Math.PI / 4); k.solid(0, 0, 2 * R * 0.72, 2 * R * 0.72, 1.21);
+    return k;
+  },
+  /** A pavement chalkboard: an A-frame of two framed slate boards with chalk lines (no words — pictures only). */
+  chalkboard() {
+    const k = pen(), W = 0.7, H = 1.1, a = 0.22;
+    for (const sz of [-1, 1]) {
+      const zc = sz * (H / 2 * Math.sin(a) + 0.03);
+      k.box('timber', W_TINT, W, H, 0.05, 0, H / 2 * Math.cos(a), zc, 'chalkboard frame', { r: [sz * a, 0, 0] });
+      k.box('slate', '#3a4046', W - 0.12, H - 0.16, 0.03, 0, H / 2 * Math.cos(a), zc + sz * 0.035, 'chalkboard', { r: [sz * a, 0, 0] });
+      for (let i = 0; i < 4; i++) { const y = 0.35 + i * 0.16; k.box('paint', '#f0f0e8', 0.3 + (i % 2) * 0.15, 0.025, 0.01, -0.05, y, sz * (y * Math.tan(a) + 0.075), 'chalk', { r: [sz * a, 0, 0] }); }
+    }
+    k.solid(0, 0, W + 0.04, 2 * H * Math.sin(a) + 0.2, H * Math.cos(a) + 0.02);
+    return k;
+  },
+  /** An era street lamp: a cast-iron post on a round base, a cross arm, a glass lantern (its glass is the lamp) under a cap. 4.5 m. */
+  'lamp-post'() {
+    const k = pen(), H = 3.8, IRON = '#2e3a36';
+    k.cyl('iron', IRON, 0.16, 0.2, 0.5, 0, 0.25, 0, 'lamp base', { n: 8 });
+    k.cyl('iron', IRON, 0.07, 0.09, H, 0, 0.5 + H / 2, 0, 'lamp post', { n: 8 });
+    k.box('iron', IRON, 0.5, 0.05, 0.05, 0, 0.5 + H - 0.3, 0, 'lamp arm');
+    k.cyl('glass', '#ffe6b0', 0.16, 0.12, 0.42, 0, 0.5 + H + 0.18, 0, 'lamp glass', { n: 6 });
+    k.cone('iron', IRON, 0.24, 0.22, 0, 0.5 + H + 0.5, 0, 'lamp cap', { n: 6 });
+    k.solid(0, 0, 0.42, 0.42, 0.5 + H + 0.61);
+    return k;
+  },
+  // ------------------------------------------------------------------ "before" barriers and looks (town projects)
+  /** Fallen trees across a road (the Mill Road before its project): three big trunks (0.6-0.75 m thick — trees are big,
+   *  lessons rule 74) lying across, a torn-up root plate, snapped branches and dead leaf clumps. 16 × 8 m; blocks the way. */
+  'fallen-trees'(r) {
+    const k = pen(), BARK = '#b89a78';
+    const trunks = [[-1.6, 0.75, 14, 0.06], [1.7, 0.62, 13, -0.1], [0.1, 0.68, 12, 0.02]];
+    trunks.forEach(([z, rad, len, yaw], i) => {
+      const y = i === 2 ? rad + 0.55 : rad;
+      log(k, 0, y, z, len, rad, Math.PI / 2 + yaw, BARK);
+      if (i === 0) {                                     // the root plate stood up at the east end
+        const ex = len / 2 + 0.3;
+        k.cyl('mud', '#ffffff', rad * 2.4, rad * 2.4, 0.5, ex, rad * 2.4, z, 'root plate', { n: 9, r: [0, 0, Math.PI / 2] });
+        for (let j = 0; j < 5; j++) k.rod([ex + 0.2, rad * 2.4, z], [ex + 0.8, rad * 2.4 + (r() - 0.5) * 2.4, z + (r() - 0.5) * 2.4], 0.08, 'timber', '#c8a888', 'root');
+      }
+      for (let j = 0; j < 3; j++) {
+        const t = (j / 2 - 0.5) * len * 0.7, side = (i + j) % 2 ? 1 : -1, bz = z + side * 0.4;
+        k.rod([t, y + rad * 0.6, z], [t + (r() - 0.5), y + 1.2 + r() * 0.6, bz + side * 0.8], 0.1, 'timber', BARK, 'branch');
+        k.blob('ivy', '#9a8a58', 0.7, t, y + 1.5, bz + side * 0.9, 'dead leaves', { sc: [1.3, 0.55, 1.0] });
+      }
+    });
+    k.solid(0, 0, 14.6, 7.2, 2.6); k.solid(7.6, -1.6, 1.4, 3.8, 3.6);
+    return k;
+  },
+  /** A washed-out road (the upper road before its project): the tarmac broken off in slabs into a gully of mud and
+   *  stones, a striped wooden barrier in front (−z). 12 × 8 m; blocks the way. */
+  'road-washout'(r) {
+    const k = pen();
+    k.box('mud', '#ffffff', 12, 0.08, 4.5, 0, 0.03, 0.5, 'washout');
+    for (let i = 0; i < 9; i++) k.blob('stone', ['#c8c0b4', '#b0a89c', '#d0c8bc'][i % 3], 0.35 + r() * 0.3, -5 + i * 1.25, 0.15, 0.4 + (r() - 0.5) * 2.4, 'washout stones', { sc: [1.2, 0.6, 1] });
+    for (let i = 0; i < 5; i++) k.box('slate', '#4a4c50', 1.8, 0.14, 1.3, -4.8 + i * 2.4, 0.22, -1.6, 'broken slab', { r: [0.22, (r() - 0.5) * 0.4, (r() - 0.5) * 0.2] });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', W_TINT, 0.08, 1.0, 0.08, sx * 2.2, 0.48, -3.9 + sz * 0.18, 'barrier leg', { r: [sz * 0.2, 0, 0] });
+    for (let i = 0; i < 6; i++) k.box('paint', i % 2 ? '#f0ece0' : '#c83a2a', 0.75, 0.22, 0.06, -1.875 + i * 0.75, 0.9, -3.9, 'barrier board');
+    k.solid(0, -0.05, 12, 5.7, 0.5); k.solid(0, -3.9, 4.8, 0.6, 1.02);
+    return k;
+  },
+  /** The beached ferry (before the lake ferry project): a flat plank barge with a little wheelhouse, run up the shore and
+   *  listing, its ramp (−z) down on the sand, a coil of rope. 12 × 5 m. */
+  'ferry-beached'() {
+    const k = pen(), L = 12, W = 5, list = 0.06;
+    k.box('planks', '#c8a880', W, 0.9, L, 0, 0.45, 0, 'ferry hull', { r: [0, 0, list] });
+    k.box('planks', '#e0c8a8', W + 0.1, 0.1, L - 0.4, 0, 0.95, 0, 'ferry deck', { r: [0, 0, list] });
+    for (const sx of [-1, 1]) k.box('timber', W_DARK, 0.14, 0.5, L - 1, sx * (W / 2 - 0.07), 1.25 + sx * W / 2 * list, 0, 'ferry rail');
+    k.box('planks', '#e8e0d0', 2.2, 2.0, 2.2, 0.8, 2.0, 3.0, 'wheelhouse');
+    k.box('glass', '#c8d8e0', 1.8, 0.6, 0.06, 0.8, 2.5, 1.86, 'wheelhouse window');
+    k.box('slate', '#6a7078', 2.5, 0.1, 2.5, 0.8, 3.05, 3.0, 'wheelhouse roof');
+    k.box('planks', '#c0a07c', W - 0.6, 0.12, 2.6, 0, 0.45, -L / 2 - 1.2, 'ferry ramp', { r: [-0.32, 0, 0] });
+    k.cyl('cloth', '#d8c8a0', 0.4, 0.4, 0.2, -1.4, 1.1, -2.5, 'rope coil', { n: 10 });
+    k.solid(0, 0, W + 0.4, L, 3.1); k.solid(0, -L / 2 - 1.2, W - 0.6, 2.6, 0.9);
+    return k;
+  },
+  /** Boards over a building's front (shut or boarded up before its project): planks nailed across its door and windows,
+   *  a few askew. p.w = the front's width in metres (default 9). Place it on the front wall, 6 cm proud (rule 83). */
+  boarded(r, p = {}) {
+    const k = pen(), W = p.w || 9, n = Math.max(2, Math.round(W / 3));
+    for (let i = 0; i < n; i++) {
+      const x = -W / 2 + W / n * (i + 0.5), door = i === Math.floor(n / 2), y0 = door ? 0.3 : 1.1, rows = door ? 5 : 3;
+      for (let j = 0; j < rows; j++) k.box('planks', ['#d4b48c', '#c8a880', '#dcc0a0'][j % 3], 1.4, 0.2, 0.05, x, y0 + j * 0.42, -0.06, 'boards', { r: [0, 0, (r() - 0.5) * 0.3] });
+      k.box('planks', '#c0a07c', 1.6, 0.2, 0.05, x, y0 + (rows - 1) * 0.21, -0.12, 'boards', { r: [0, 0, i % 2 ? 0.55 : -0.55] });
+    }
+    k.solid(0, -0.09, W, 0.18, 2.1);
+    return k;
+  },
+  /** The radio mast on Beacon Hill: a lattice tower of three legs with cross bracing on a concrete pad, three guy anchors.
+   *  p.look 'old' (before its project: rusty, a snapped top section hanging) or 'new' (18 m, an aerial and a red lamp). */
+  'radio-mast'(r, p = {}) {
+    const k = pen(), old = p.look !== 'new', H = old ? 15 : 18, base = 1.4, top = 0.35, STEEL = old ? '#b88a6a' : '#d8d8d4';
+    k.box('stone', '#d0ccc4', base * 2 + 0.8, 0.3, base * 2 + 0.8, 0, 0.15, 0, 'mast pad');
+    const legs = [0, 1, 2].map(i => i / 3 * Math.PI * 2);
+    const at = (a, y) => { const rr = base + (top - base) * y / H; return [Math.sin(a) * rr, y + 0.3, Math.cos(a) * rr]; };
+    for (const a of legs) k.rod(at(a, 0), at(a, H), 0.06, 'iron', STEEL, 'mast leg');
+    for (let s = 0; s < 6; s++) {
+      const y0 = s * H / 6, y1 = (s + 1) * H / 6;
+      legs.forEach((a, i) => { const b = legs[(i + 1) % 3]; k.rod(at(a, y0), at(b, y1), 0.025, 'iron', STEEL, 'mast brace'); k.rod(at(a, y1), at(b, y1), 0.025, 'iron', STEEL, 'mast brace'); });
+    }
+    if (old) { const t = at(0, H); k.rod(t, [t[0] + 0.6, t[1] - 2.4, t[2] + 0.3], 0.04, 'iron', STEEL, 'mast broken top'); }
+    else { k.cyl('iron', '#e8e8e4', 0.04, 0.04, 3, 0, H + 1.8, 0, 'mast aerial', { n: 6 }); k.blob('glass', '#ff5040', 0.14, 0, H + 3.4, 0, 'mast lamp'); }
+    for (const a of legs) { const x = Math.sin(a + 0.6) * 7, z = Math.cos(a + 0.6) * 7; k.box('stone', '#c8c4bc', 0.6, 0.4, 0.6, x, 0.2, z, 'guy anchor'); k.solid(x, z, 0.6, 0.6, 0.4); }
+    k.solid(0, 0, base * 2 + 0.8, base * 2 + 0.8, H + 0.3);
+    return k;
+  },
+  /** The old glasshouse ruin on the farm (project 7 restores it): a low stone sill wall round a 12 × 6 m floor (a doorway
+   *  in the front, −z), the iron frame half standing (ribs, a ridge bar, a few panes left), weeds inside. */
+  'glasshouse-ruin'(r) {
+    const k = pen(), W = 12, D = 6, h = 0.7, RIB = '#5a6a64';
+    for (const sx of [-1, 1]) { k.box('stone', '#c8a898', W / 2 - 0.6, h, 0.3, sx * (W / 4 + 0.3), h / 2, -D / 2, 'glasshouse sill'); k.solid(sx * (W / 4 + 0.3), -D / 2, W / 2 - 0.6, 0.3, h); }
+    k.box('stone', '#c8a898', W, h, 0.3, 0, h / 2, D / 2, 'glasshouse sill'); k.solid(0, D / 2, W, 0.3, h);
+    for (const sx of [-1, 1]) { k.box('stone', '#c8a898', 0.3, h, D, sx * W / 2, h / 2, 0, 'glasshouse sill'); k.solid(sx * W / 2, 0, 0.3, D, h); }
+    for (let i = 0; i <= 6; i++) {
+      if (i === 4 || i === 5) continue;                  // fallen ribs
+      const x = -W / 2 + W * i / 6;
+      for (const sz of [-1, 1]) k.rod([x, h, sz * D / 2], [x, 2.2, sz * D / 2], 0.04, 'iron', RIB, 'glasshouse rib');
+      k.rod([x, 2.2, -D / 2], [x, 3.4, 0], 0.04, 'iron', RIB, 'glasshouse rafter'); k.rod([x, 3.4, 0], [x, 2.2, D / 2], 0.04, 'iron', RIB, 'glasshouse rafter');
+    }
+    k.rod([-W / 2, 3.4, 0], [0, 3.4, 0], 0.05, 'iron', RIB, 'glasshouse ridge');
+    for (let i = 0; i < 4; i++) k.box('glass', '#d0e0dc', 1.9, 1.2, 0.03, -W / 2 + 1 + i * 2, 1.5, D / 2 - 0.05, 'glasshouse pane');
+    for (let i = 0; i < 8; i++) k.blob('ivy', '#90a860', 0.4 + r() * 0.3, -W / 2 + 1 + r() * (W - 2), 0.2, -D / 2 + 0.8 + r() * (D - 1.6), 'weeds', { sc: [1.2, 0.7, 1.2] });
+    for (const sz of [-1, 1]) for (let i = 0; i <= 6; i++) if (i !== 4 && i !== 5) k.solid(-W / 2 + W * i / 6, sz * D / 2, 0.3, 0.3, 2.24);
+    return k;
+  },
 };
+
+// ------------------------------------------------------------------ interior furniture (2026-12-02, for Larkfield's cutaway
+// interiors; usable by any game). Era: "somewhat modern but before cell phones" — a CRT television, a wooden valve radio, a
+// fridge, a shop till. Each piece takes its footprint from the placement: p.size = [w along its front, d deep] and p.h
+// (metres; a game's interior data gives them), with a sensible default; local −z is its front (the side you use it from).
+// One collider = the footprint at the piece's drawn height (tests/trades.test.mjs: colliders = drawn).
+const FW = '#d8bc98', FD = '#b08a68', CLOTH = ['#c8d8e8', '#e8d0c0', '#d0c8e0'];
+const fsize = (p, w, d, h) => [p?.size?.[0] ?? w, p?.size?.[1] ?? d, p?.h ?? h];
+/** Goods on a shelf board from x0 to x1 at height y: tins, boxes and bottles in shop colours. */
+function shelfGoods(k, x0, x1, y, z, depth, r) {
+  const cols = ['#c84a3a', '#e8c860', '#4a7ab0', '#e8e0d0', '#6a9a4a', '#b87a3a'];
+  let x = x0 + 0.06;
+  while (x < x1 - 0.12) {
+    const kind = Math.floor(r() * 3), c = cols[Math.floor(r() * cols.length)];
+    if (kind === 0) { const rad = 0.06 + r() * 0.03, h = 0.12 + r() * 0.08; k.cyl('paint', c, rad, rad, h, x + rad, y + h / 2, z, 'goods', { n: 8 }); x += rad * 2 + 0.03; }
+    else if (kind === 1) { const w = 0.14 + r() * 0.12, h = 0.16 + r() * 0.14; k.box('paint', c, w, h, Math.min(depth, 0.22), x + w / 2, y + h / 2, z, 'goods'); x += w + 0.03; }
+    else { const h = 0.2 + r() * 0.08; k.cyl('glass', '#d8e8e0', 0.05, 0.05, h, x + 0.05, y + h / 2, z, 'goods', { n: 6 }); x += 0.13; }
+  }
+}
+const FURNITURE = {
+  /** A double bed: a timber frame on legs, a headboard at the back (+z), a white mattress, a patchwork quilt over the
+   *  lower two thirds and two pillows. Default 1.6 × 2.1 m. */
+  bed(r, p) {
+    const k = pen(), [w, d] = fsize(p, 1.6, 2.1, 0.6), q = CLOTH[Math.floor(r() * CLOTH.length)];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', FD, 0.1, 0.3, 0.1, sx * (w / 2 - 0.05), 0.15, sz * (d / 2 - 0.05), 'bed leg');
+    k.box('timber', FW, w, 0.14, d, 0, 0.32, 0, 'bed frame');
+    k.box('timber', FD, w, 0.9, 0.08, 0, 0.45, d / 2 - 0.04, 'bed head');
+    k.box('cloth', '#f4f0e8', w - 0.1, 0.16, d - 0.16, 0, 0.47, -0.04, 'mattress');
+    k.box('cloth', q, w - 0.04, 0.06, (d - 0.2) * 0.66, 0, 0.57, -d / 2 + 0.06 + (d - 0.2) * 0.33, 'quilt');
+    for (let i = 0; i < 4; i++) k.box('cloth', ['#b86a5a', '#6a8ab8', '#d8b060', '#7aa86a'][i], (w - 0.1) / 4, 0.065, 0.3, -w / 2 + 0.05 + (w - 0.1) / 8 * (2 * i + 1), 0.575, -d / 2 + 0.25, 'quilt patch');
+    for (const sx of [-1, 1]) k.box('cloth', '#ffffff', w * 0.38, 0.12, 0.34, sx * w * 0.23, 0.6, d / 2 - 0.3, 'pillow');
+    k.solid(0, 0, w, d, 0.9);
+    return k;
+  },
+  /** A chest of drawers: three drawers with knobs, a lace runner, a lamp and a framed photo on top. 1.0 × 0.5 m. */
+  dresser(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 1.0, 0.5, 1.0), top = h - 0.3;
+    k.box('timber', FW, w, top, d, 0, top / 2, 0, 'dresser');
+    for (let i = 0; i < 3; i++) { const y = 0.12 + (i + 0.5) * (top - 0.14) / 3; k.box('planks', '#e4c8a4', w - 0.08, (top - 0.14) / 3 - 0.04, 0.02, 0, y, -d / 2 - 0.01, 'drawer'); for (const sx of [-1, 1]) k.cyl('iron', '#d8c080', 0.025, 0.025, 0.03, sx * w * 0.25, y, -d / 2 - 0.03, 'knob', { n: 6, r: [Math.PI / 2, 0, 0] }); }
+    k.box('cloth', '#f4f0e8', w * 0.8, 0.01, d * 0.7, 0, top + 0.005, 0, 'runner');
+    k.cyl('clay', '#c8886a', 0.07, 0.09, 0.16, -w * 0.3, top + 0.08, 0, 'lamp base', { n: 8 });
+    k.cone('cloth', '#f0e0b0', 0.14, 0.14, -w * 0.3, top + 0.16, 0, 'lamp shade', { n: 8 });
+    k.box('timber', FD, 0.16, 0.2, 0.03, w * 0.25, top + 0.1, d * 0.1, 'photo frame', { r: [0.2, 0, 0] });
+    k.solid(0, 0, w, d, top + 0.23);
+    return k;
+  },
+  /** A kitchen stove: an enamelled range with four hob rings, an oven door and a handle. 0.9 × 0.8 m. */
+  'kitchen-stove'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.9, 0.8, 0.95);
+    k.box('paint', '#e8e4d8', w, h - 0.03, d, 0, (h - 0.03) / 2, 0, 'stove');
+    k.box('iron', '#3a3a3a', w - 0.04, 0.03, d - 0.04, 0, h - 0.015, 0, 'hob');
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.cyl('iron', '#5a5a5a', 0.11, 0.11, 0.02, sx * w * 0.24, h + 0.01, sz * d * 0.22, 'hob ring', { n: 10 });
+    k.box('glass', '#3a3a40', w * 0.7, h * 0.42, 0.02, 0, h * 0.32, -d / 2 - 0.01, 'oven door');
+    k.box('iron', '#d0d0d0', w * 0.6, 0.03, 0.03, 0, h * 0.58, -d / 2 - 0.03, 'oven handle');
+    k.solid(0, 0, w, d, h + 0.02);
+    return k;
+  },
+  /** A rounded cream fridge with chrome handles. 0.8 × 0.7 m, 1.8 m. */
+  fridge(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.8, 0.7, 1.8);
+    k.box('paint', '#f0ece0', w, h - 0.06, d, 0, (h - 0.06) / 2, 0, 'fridge');
+    k.box('paint', '#f4f0e6', w - 0.06, 0.06, d - 0.06, 0, h - 0.03, 0, 'fridge top');
+    k.box('paint', '#d8d4c8', w - 0.04, 0.015, 0.02, 0, h * 0.66, -d / 2 - 0.005, 'fridge seam');
+    k.box('iron', '#e0e0e8', 0.04, 0.3, 0.05, w / 2 - 0.1, h * 0.8, -d / 2 - 0.03, 'fridge handle');
+    k.box('iron', '#e0e0e8', 0.04, 0.4, 0.05, w / 2 - 0.1, h * 0.42, -d / 2 - 0.03, 'fridge handle');
+    k.solid(0, -0.03, w, d + 0.06, h);
+    return k;
+  },
+  /** A kitchen worktop: cupboards with doors, a pale stone top, a sink with a tap, a bread bin and jars. 1.5 × 0.7 m. */
+  worktop(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 1.5, 0.7, 0.92);
+    k.box('timber', '#c8dcc8', w, h - 0.04, d, 0, (h - 0.04) / 2, 0, 'cupboard');
+    const n = Math.max(2, Math.round(w / 0.5));
+    for (let i = 0; i < n; i++) k.box('planks', '#d8e8d4', w / n - 0.06, h - 0.2, 0.02, -w / 2 + w / n * (i + 0.5), (h - 0.04) / 2, -d / 2 - 0.01, 'cupboard door');
+    k.box('stone', '#e8e4dc', w, 0.04, d, 0, h - 0.02, 0, 'worktop');
+    k.box('iron', '#c8ccd0', 0.5, 0.03, 0.36, -w * 0.18, h + 0.005, 0, 'sink');
+    k.cyl('iron', '#d0d4d8', 0.015, 0.015, 0.22, -w * 0.18, h + 0.11, d / 2 - 0.1, 'tap', { n: 6 });
+    k.box('paint', '#c84a3a', 0.3, 0.18, 0.22, w * 0.3, h + 0.09, d * 0.1, 'bread bin');
+    for (let i = 0; i < 3; i++) k.cyl('glass', '#e8dcc0', 0.05, 0.05, 0.14, w * 0.08 + i * 0.12, h + 0.07, d / 2 - 0.12, 'jar', { n: 6 });
+    k.solid(0, 0, w, d, h + 0.22);
+    return k;
+  },
+  /** A kitchen table with a checked cloth, a jug of flowers and a chair at each end; the footprint holds the chairs
+   *  (the table is 1 m shorter than the footprint). Default 2.4 × 0.9 m. */
+  'dining-table'(r, p) {
+    const k = pen(), [w, d] = fsize(p, 2.4, 0.9, 0.76), tw = Math.max(0.8, w - 1.0), h = 0.76;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', FD, 0.07, h - 0.04, 0.07, sx * (tw / 2 - 0.08), (h - 0.04) / 2, sz * (d / 2 - 0.08), 'table leg');
+    k.box('planks', FW, tw, 0.04, d, 0, h - 0.02, 0, 'table top');
+    k.box('cloth', '#e8d8c8', tw * 0.7, 0.01, d * 0.9, 0, h + 0.005, 0, 'tablecloth');
+    for (let i = 0; i < 4; i++) k.box('cloth', '#c85a4a', tw * 0.7 / 8, 0.012, d * 0.9, -tw * 0.35 + tw * 0.7 / 8 * (2 * i + 0.5), h + 0.006, 0, 'tablecloth check');
+    k.cyl('clay', '#e0e8f0', 0.06, 0.07, 0.18, 0, h + 0.1, 0, 'jug', { n: 8 });
+    k.blob('flowers', '#f0d060', 0.1, 0, h + 0.24, 0, 'flowers');
+    for (const sx of [-1, 1]) {
+      const cx = sx * (tw / 2 + 0.3);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) k.box('timber', FD, 0.05, 0.45, 0.05, cx + a * 0.17, 0.225, b * 0.17, 'chair leg');
+      k.box('planks', FW, 0.42, 0.04, 0.42, cx, 0.46, 0, 'chair seat');
+      k.box('timber', FD, 0.05, 0.5, 0.42, cx + sx * 0.19, 0.73, 0, 'chair back');
+    }
+    k.solid(0, 0, tw + 1.0, d, h + 0.25);
+    return k;
+  },
+  /** A deep armchair: cloth seat, back and rolled arms, a cushion and an antimacassar. 0.9 × 0.9 m, its seat faces −z. */
+  armchair(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.9, 0.9, 1.0), C = ['#8a5a4a', '#5a7a5a', '#6a6a9a'][Math.floor(r() * 3)];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', FD, 0.06, 0.1, 0.06, sx * (w / 2 - 0.08), 0.05, sz * (d / 2 - 0.08), 'chair foot');
+    k.box('cloth', C, w - 0.24, 0.32, d - 0.2, 0, 0.26, -0.06, 'armchair seat');
+    k.box('cloth', '#e8dcc0', w - 0.3, 0.1, d - 0.34, 0, 0.47, -0.1, 'cushion');
+    k.box('cloth', C, w, h - 0.1, 0.22, 0, (h - 0.1) / 2 + 0.1, d / 2 - 0.11, 'armchair back');
+    k.box('cloth', '#f4f0e8', w * 0.45, 0.22, 0.02, 0, h - 0.2, d / 2 - 0.23, 'antimacassar');
+    for (const sx of [-1, 1]) k.box('cloth', C, 0.12, 0.62, d, sx * (w / 2 - 0.06), 0.41, 0, 'armchair arm');
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** A television on a low cabinet: a boxy wood-cased set with a grey-glass screen on its front (−z), dials, and a pair
+   *  of rabbit-ear aerials. 0.9 × 0.5 m. */
+  'tv-set'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.9, 0.5, 1.0), cab = 0.45, tw = Math.min(w - 0.1, 0.7), th = h - cab - 0.1;
+    k.box('timber', FD, w, cab, d, 0, cab / 2, 0, 'tv cabinet');
+    k.box('planks', '#c8a080', w - 0.1, cab - 0.12, 0.02, 0, cab / 2, -d / 2 - 0.01, 'tv cabinet door');
+    k.box('timber', '#8a5a3a', tw, th, d - 0.06, 0, cab + th / 2, 0.02, 'television');
+    k.box('glass', '#6a7a84', tw * 0.68, th * 0.72, 0.02, -tw * 0.1, cab + th / 2, -d / 2 + 0.02, 'tv screen');
+    for (let i = 0; i < 2; i++) k.cyl('iron', '#d8d0b8', 0.025, 0.025, 0.03, tw * 0.36, cab + th * (0.35 + i * 0.3), -d / 2 + 0.02, 'tv dial', { n: 6, r: [Math.PI / 2, 0, 0] });
+    for (const sx of [-1, 1]) k.rod([sx * 0.04, cab + th, 0.05], [sx * 0.2, cab + th + 0.08, 0.1], 0.008, 'iron', '#d0d0d0', 'aerial');
+    k.solid(0, 0, w, d, cab + th + 0.08);
+    return k;
+  },
+  /** A wooden valve radio on a little side table: fabric speaker grille, a lit dial window, two knobs. 0.5 × 0.5 m. */
+  'radio-set'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.5, 0.5, 0.9), tab = h - 0.3;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', FD, 0.04, tab - 0.03, 0.04, sx * (w / 2 - 0.05), (tab - 0.03) / 2, sz * (d / 2 - 0.05), 'side table leg');
+    k.box('planks', FW, w, 0.03, d, 0, tab - 0.015, 0, 'side table');
+    const rw = Math.min(w - 0.06, 0.42), rd = Math.min(d - 0.1, 0.22);
+    k.box('timber', '#9a6a40', rw, 0.28, rd, 0, tab + 0.14, 0, 'radio');
+    k.box('cloth', '#d8c8a0', rw * 0.5, 0.18, 0.01, -rw * 0.18, tab + 0.15, -rd / 2 - 0.005, 'radio grille');
+    k.box('glass', '#f0d890', rw * 0.3, 0.06, 0.01, rw * 0.25, tab + 0.2, -rd / 2 - 0.005, 'radio dial');
+    for (let i = 0; i < 2; i++) k.cyl('iron', '#3a2a1a', 0.022, 0.022, 0.025, rw * (0.15 + i * 0.2), tab + 0.07, -rd / 2 - 0.01, 'radio knob', { n: 6, r: [Math.PI / 2, 0, 0] });
+    k.solid(0, 0, w, d, tab + 0.28);
+    return k;
+  },
+  /** A shop counter: panelled front (−z, the customers' side), a polished top, an iron till, a bell, a jar of sweets
+   *  and a ledger. Default 3 × 0.8 m. */
+  'shop-counter'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 3, 0.8, 1.0);
+    k.box('timber', FW, w, h - 0.05, d, 0, (h - 0.05) / 2, 0, 'counter');
+    const n = Math.max(2, Math.round(w / 0.8));
+    for (let i = 0; i < n; i++) k.box('planks', '#e4c8a4', w / n - 0.1, h - 0.3, 0.02, -w / 2 + w / n * (i + 0.5), (h - 0.05) / 2, -d / 2 - 0.01, 'counter panel');
+    k.box('planks', '#b08060', w, 0.05, d, 0, h - 0.025, 0, 'counter top');
+    k.box('iron', '#a0a4a8', 0.42, 0.24, 0.36, w * 0.28, h + 0.12, 0.05, 'till');
+    k.box('iron', '#d0b060', 0.38, 0.05, 0.12, w * 0.28, h + 0.27, -0.06, 'till keys', { r: [0.4, 0, 0] });
+    k.cyl('glass', '#f0e0e8', 0.1, 0.1, 0.22, -w * 0.2, h + 0.11, 0, 'sweet jar', { n: 8 });
+    for (let i = 0; i < 6; i++) k.blob('paint', ['#e84a4a', '#f0c040', '#5ab05a'][i % 3], 0.03, -w * 0.2 + (i % 3 - 1) * 0.05, h + 0.06 + Math.floor(i / 3) * 0.06, (i % 2) * 0.04 - 0.02, 'sweets');
+    k.box('paint', '#f4ecd8', 0.3, 0.03, 0.22, -w * 0.38, h + 0.015, 0.1, 'ledger');
+    k.cyl('iron', '#d8c060', 0.05, 0.06, 0.06, w * 0.05, h + 0.03, -0.15, 'bell', { n: 8 });
+    k.solid(0, 0, w, d, h + 0.3);
+    return k;
+  },
+  /** Shop shelving: uprights, a back, three or four boards and goods on every board (tins, boxes, bottles). Default 2 × 0.5 m. */
+  'shop-shelf'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 2, 0.5, 2), boards = h >= 1.7 ? 4 : 3;
+    for (const sx of [-1, 1]) k.box('timber', FD, 0.06, h, d, sx * (w / 2 - 0.03), h / 2, 0, 'shelf side');
+    k.box('planks', '#c8a880', w - 0.12, h - 0.1, 0.02, 0, h / 2, d / 2 - 0.01, 'shelf back');
+    for (let i = 0; i < boards; i++) { const y = 0.08 + i * (h - 0.2) / (boards - 1); k.box('planks', FW, w - 0.12, 0.03, d - 0.04, 0, y, 0, 'shelf board'); if (y < h - 0.35) shelfGoods(k, -w / 2 + 0.08, w / 2 - 0.08, y + 0.015, -0.02, d - 0.08, r); }
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** A rack of radios for sale: a stepped stand with three rows of wooden and cream sets. 1.6 × 0.6 m. */
+  'radio-rack'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 1.6, 0.6, 1.4);
+    for (let i = 0; i < 3; i++) {
+      const y = 0.3 + i * (h - 0.5) / 2, z = (d - 0.3) / 2 - (2 - i) * (d - 0.3) / 4;
+      k.box('planks', FW, w - 0.1, 0.04, 0.26, 0, y, z, 'rack step');
+      for (let j = 0; j < 3; j++) { const c = ['#9a6a40', '#e8e0c8', '#6a4a30'][(i + j) % 3]; k.box('timber', c, w / 3 - 0.14, 0.2, 0.18, -w / 3 + j * w / 3, y + 0.12, z, 'radio'); k.box('cloth', '#d8c8a0', 0.1, 0.12, 0.01, -w / 3 + j * w / 3 - 0.06, y + 0.12, z - 0.095, 'radio grille'); }
+    }
+    for (const sx of [-1, 1]) k.box('timber', FD, 0.05, h, d - 0.04, sx * (w / 2 - 0.025), h / 2, 0, 'rack side');
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** A seed rack: a stand of ledges with seed packets (a picture of the crop in each packet's colour), a price card at
+   *  the top. Default 2.6 × 0.6 m. */
+  'seed-rack'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 2.6, 0.6, 1.8), rows = Math.max(3, Math.round(h / 0.32)), cols = ['#d84a3a', '#e8b83a', '#5a9a3a', '#e07a2a', '#8a5aa8', '#3a7ab8', '#e8e0c8'];
+    for (const sx of [-1, 1]) k.box('timber', FD, 0.06, h, d, sx * (w / 2 - 0.03), h / 2, 0, 'rack side');
+    k.box('planks', '#c8a880', w - 0.12, h - 0.15, 0.03, 0, (h - 0.15) / 2 + 0.1, d / 2 - 0.08, 'rack back');
+    for (let i = 0; i < rows; i++) {
+      const y = 0.25 + i * (h - 0.55) / (rows - 1), z = -d / 2 + 0.12 + i * (d - 0.3) / rows;
+      k.box('planks', FW, w - 0.12, 0.03, 0.14, 0, y - 0.02, z, 'rack ledge');
+      const n = Math.max(3, Math.floor((w - 0.16) / 0.16));
+      for (let j = 0; j < n; j++) { const x = -w / 2 + 0.1 + (j + 0.5) * (w - 0.2) / n; k.box('paint', '#f4ecd8', 0.12, 0.18, 0.015, x, y + 0.08, z + 0.02, 'seed packet', { r: [-0.25, 0, 0] }); k.box('paint', cols[Math.floor(r() * cols.length)], 0.09, 0.08, 0.016, x, y + 0.06, z + 0.015, 'seed picture', { r: [-0.25, 0, 0] }); }
+    }
+    k.box('paint', '#2a3a2a', w * 0.5, 0.18, 0.02, 0, h - 0.1, d / 2 - 0.12, 'price card');
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** A platform scale for feed sacks: an iron deck, a column with a round dial and a sack on the deck. 0.8 × 0.8 m. */
+  'feed-scale'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 0.8, 0.8, 1.2);
+    k.box('iron', '#6a7078', w, 0.12, d, 0, 0.06, 0, 'scale deck');
+    k.box('iron', '#5a6068', 0.1, h - 0.3, 0.1, 0, 0.12 + (h - 0.3) / 2, d / 2 - 0.08, 'scale column');
+    k.cyl('paint', '#f4ecd8', 0.15, 0.15, 0.04, 0, h - 0.15, d / 2 - 0.08, 'scale dial', { n: 14, r: [Math.PI / 2, 0, 0] });
+    k.blob('cloth', '#e4d4b0', 0.24, 0, 0.32, -0.05, 'sack', { sc: [1.1, 0.85, 0.9] });
+    k.solid(0, 0, w, d, h);
+    return k;
+  },
+  /** Stacked hay bales: a row of straw bales with twine, one on top. Default 2 × 1 m. */
+  'hay-bales'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 2, 1, 1.1), bh = Math.min(0.45, h / 2.2), n = Math.max(1, Math.round(w / 0.9));
+    for (let i = 0; i < n; i++) { const x = -w / 2 + w / n * (i + 0.5); k.box('thatch', '#f0dca0', w / n - 0.04, bh, d - 0.04, x, bh / 2, 0, 'hay bale'); for (const o of [-0.2, 0.2]) k.box('cloth', '#c8a060', 0.02, bh + 0.01, d - 0.03, x + o * (w / n), bh / 2, 0, 'bale twine'); }
+    k.box('thatch', '#f4e0a8', w / n - 0.04, bh, d - 0.04, -w / 2 + w / n / 2 + (n > 1 ? 0.2 : 0), bh * 1.5, 0, 'hay bale');
+    k.solid(0, 0, w, d, bh * 2);
+    return k;
+  },
+  /** Feed sacks on a pallet: hessian sacks side by side and a second row on top. Default 2.2 × 1 m. */
+  'feed-sacks'(r, p) {
+    const k = pen(), [w, d, h] = fsize(p, 2.2, 1, 1);
+    k.box('timber', FD, w, 0.12, d, 0, 0.06, 0, 'pallet');
+    const nx = Math.max(1, Math.round(w / 0.7)), nz = Math.max(1, Math.round(d / 0.55)), sx = Math.min(1, w / nx / 0.62), sz = Math.min(1, d / nz / 0.62);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.blob('cloth', (i + j) % 2 ? '#e4d4b0' : '#d8c49c', 0.3, -w / 2 + w / nx * (i + 0.5), 0.3, -d / 2 + d / nz * (j + 0.5), 'sack', { sc: [sx, 0.6, sz] });
+    for (let i = 0; i < Math.max(1, nx - 1); i++) k.blob('cloth', '#e8d8b8', 0.28, nx > 1 ? -w / 2 + w / nx * (i + 1) : 0, 0.6, 0, 'sack', { sc: [sx, 0.55, Math.min(1, d / 0.6)] });
+    k.solid(0, 0, w, d, 0.7);
+    return k;
+  },
+};
+Object.assign(TRADE_PROPS, FURNITURE);
+/** The interior furniture pieces (a game's interior data names them). */
+export const FURNITURE_KINDS = Object.freeze(Object.keys(FURNITURE));
 
 /** The colliders of a placed trade / farm piece in the world ({ kind, at, w, d, yaw, y0, y1 }), or null when the kind is not one of these. */
 export function tradePropBoxes(p, y = 0) {

@@ -1,0 +1,1610 @@
+{
+  "_doc": "Larkfield feel and balance numbers (PLAN §8; game-standards §12): { value, min, max, step, label, group, unit, note }, read through loadTuning() / tune(data, key) every time they are used, never copied into a constant at load. The ` key (or ?tune) opens the panel. Text and array values carry edit: 'text' (shared/tune.js skips them; edit the file). Keys whose reader lands in a later round are listed in tests/tuning-pending.json (empty by round 6).",
+  "cal.daysPerSeason": {
+    "value": 28,
+    "min": 14,
+    "max": 28,
+    "step": 1,
+    "label": "Days in a season",
+    "group": "Calendar",
+    "unit": "days",
+    "note": "Weeks stay 7 days; the Biome Kit forecast year follows."
+  },
+  "cal.realSecondsPerGameHour": {
+    "value": 48,
+    "min": 30,
+    "max": 90,
+    "step": 1,
+    "label": "Real seconds per game hour",
+    "group": "Calendar",
+    "unit": "s",
+    "note": "48 → a 16-minute day (06:00–02:00). Settings offers 12 / 16 / 20 minutes solo."
+  },
+  "cal.dayStartHour": {
+    "value": 6,
+    "min": 5,
+    "max": 8,
+    "step": 0.01,
+    "label": "Day starts at",
+    "group": "Calendar",
+    "unit": "h"
+  },
+  "cal.passOutHour": {
+    "value": 2,
+    "min": 0,
+    "max": 4,
+    "step": 0.01,
+    "label": "Pass out at (after midnight)",
+    "group": "Calendar",
+    "unit": "h"
+  },
+  "day.passOutWakeHour": {
+    "value": 7,
+    "min": 6,
+    "max": 9,
+    "step": 0.01,
+    "label": "Wake hour after passing out",
+    "group": "Calendar",
+    "unit": "h"
+  },
+  "day.passOutEnergyPct": {
+    "value": 60,
+    "min": 30,
+    "max": 100,
+    "step": 1,
+    "label": "Energy after passing out",
+    "group": "Calendar",
+    "unit": "%"
+  },
+  "save.resumeEverySec": {
+    "value": 60,
+    "min": 15,
+    "max": 300,
+    "step": 1,
+    "label": "Resume save every",
+    "group": "Saves",
+    "unit": "s"
+  },
+  "energy.max": {
+    "value": 100,
+    "min": 60,
+    "max": 200,
+    "step": 1,
+    "label": "Max energy",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.lateBedPenaltyPerHalfHour": {
+    "value": 10,
+    "min": 0,
+    "max": 25,
+    "step": 1,
+    "label": "Late bed: less refill per half hour past midnight",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.tiredActionTime": {
+    "value": 1.6,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Tired: tool actions take",
+    "group": "Energy",
+    "unit": "×"
+  },
+  "energy.tiredWalk": {
+    "value": 0.85,
+    "min": 0.5,
+    "max": 1,
+    "step": 0.001,
+    "label": "Tired: walking speed",
+    "group": "Energy",
+    "unit": "×"
+  },
+  "energy.hoe": {
+    "value": 2,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "label": "Hoe energy (Basic tool)",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.water": {
+    "value": 1,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "label": "Watering energy (Basic tool)",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.axe": {
+    "value": 3,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "label": "Axe swing energy (Basic tool)",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.maul": {
+    "value": 2,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "label": "Maul swing energy (Basic tool)",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.cast": {
+    "value": 2,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "label": "Cast energy (Basic tool)",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.scythe": {
+    "value": 1,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "label": "Scythe energy (Basic tool)",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.benchPer10Min": {
+    "value": 1,
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "label": "Bench or lit stove: energy per 10 game minutes",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.warmStartBonus": {
+    "value": 20,
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "label": "Warm start: extra max energy",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "energy.napEnergy": {
+    "value": 20,
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "label": "Nap until 18:00 gives",
+    "group": "Energy",
+    "unit": "energy"
+  },
+  "move.jog": {
+    "value": 5,
+    "min": 1,
+    "max": 9,
+    "step": 0.01,
+    "label": "Jog speed (default)",
+    "group": "Movement",
+    "unit": "m/s"
+  },
+  "move.walk": {
+    "value": 2.2,
+    "min": 1,
+    "max": 9,
+    "step": 0.01,
+    "label": "Walk speed",
+    "group": "Movement",
+    "unit": "m/s"
+  },
+  "move.tiredFactor": {
+    "value": 0.85,
+    "min": 0.5,
+    "max": 1,
+    "step": 0.001,
+    "label": "Tired walking factor",
+    "group": "Movement",
+    "unit": "×",
+    "note": "PLAN §8 gives 1–9; a factor above 1 makes no sense, so 0.5–1."
+  },
+  "crops.graceDays": {
+    "value": 3,
+    "min": 0,
+    "max": 7,
+    "step": 0.01,
+    "label": "Season change: days to pick ripe crops",
+    "group": "Crops",
+    "unit": "days"
+  },
+  "crops.giantChance": {
+    "value": 0.01,
+    "min": 0,
+    "max": 0.2,
+    "step": 0.001,
+    "label": "Giant crop a night",
+    "group": "Crops",
+    "unit": "chance"
+  },
+  "crops.doubleChance": {
+    "value": 0.03,
+    "min": 0,
+    "max": 0.2,
+    "step": 0.001,
+    "label": "Lucky double harvest",
+    "group": "Crops",
+    "unit": "chance"
+  },
+  "crops.heirloomChance": {
+    "value": 0.005,
+    "min": 0,
+    "max": 0.2,
+    "step": 0.001,
+    "label": "Heirloom seed on harvest",
+    "group": "Crops",
+    "unit": "chance"
+  },
+  "crops.volunteerChance": {
+    "value": 0.01,
+    "min": 0,
+    "max": 0.2,
+    "step": 0.001,
+    "label": "Volunteer plant per tile at season start",
+    "group": "Crops",
+    "unit": "chance"
+  },
+  "crops.untendedRevertDays": {
+    "value": 3,
+    "min": 1,
+    "max": 10,
+    "step": 0.01,
+    "label": "Empty tilled soil turns back to grass after",
+    "group": "Crops",
+    "unit": "days"
+  },
+  "crops.droughtRevertDays": {
+    "value": 1,
+    "min": 1,
+    "max": 10,
+    "step": 0.01,
+    "label": "In a dry spell, empty tilled soil reverts after",
+    "group": "Crops",
+    "unit": "days"
+  },
+  "quality.waterWeight": {
+    "value": 40,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Quality: points for watering every day",
+    "group": "Quality",
+    "unit": "points"
+  },
+  "quality.soilWeight": {
+    "value": 25,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Quality: points for full soil health",
+    "group": "Quality",
+    "unit": "points"
+  },
+  "quality.levelWeight": {
+    "value": 1.5,
+    "min": 0,
+    "max": 60,
+    "step": 0.1,
+    "label": "Quality: points per Farming level",
+    "group": "Quality",
+    "unit": "points"
+  },
+  "quality.random": {
+    "value": 8,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Quality: random ±",
+    "group": "Quality",
+    "unit": "points"
+  },
+  "quality.good": {
+    "value": 45,
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "label": "Good from score",
+    "group": "Quality",
+    "unit": "score"
+  },
+  "quality.fine": {
+    "value": 65,
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "label": "Fine from score",
+    "group": "Quality",
+    "unit": "score"
+  },
+  "quality.prize": {
+    "value": 85,
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "label": "Prize from score",
+    "group": "Quality",
+    "unit": "score"
+  },
+  "quality.mul.good": {
+    "value": 1.25,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Good sells for",
+    "group": "Quality",
+    "unit": "×"
+  },
+  "quality.mul.fine": {
+    "value": 1.5,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Fine sells for",
+    "group": "Quality",
+    "unit": "×"
+  },
+  "quality.mul.prize": {
+    "value": 2,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Prize sells for",
+    "group": "Quality",
+    "unit": "×"
+  },
+  "soil.start": {
+    "value": 60,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "label": "Soil health of the first field",
+    "group": "Soil",
+    "unit": "soil"
+  },
+  "soil.startNew": {
+    "value": 70,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "label": "Soil health of new ground",
+    "group": "Soil",
+    "unit": "soil"
+  },
+  "soil.fallowPerDay": {
+    "value": 2,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "label": "Soil rest: health a day",
+    "group": "Soil",
+    "unit": "soil"
+  },
+  "soil.rotationBonus": {
+    "value": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "label": "Different crop family: soil +",
+    "group": "Soil",
+    "unit": "soil"
+  },
+  "soil.sameFamilyPenalty": {
+    "value": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "label": "Same crop family again: soil −",
+    "group": "Soil",
+    "unit": "soil"
+  },
+  "soil.clover": {
+    "value": 35,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "label": "Clover tilled in: soil +",
+    "group": "Soil",
+    "unit": "soil"
+  },
+  "weather.biome": {
+    "value": "temperate_mixed",
+    "label": "Weather biome (Biome Kit)",
+    "group": "Weather",
+    "unit": "id",
+    "edit": "text",
+    "note": "Text, edited as text (the panel skips it)."
+  },
+  "weather.waterMm": {
+    "value": 4,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "label": "Rain that counts as watering",
+    "group": "Weather",
+    "unit": "mm"
+  },
+  "weather.lightningChance": {
+    "value": 0.6,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Storm: chance of a strike on the farm",
+    "group": "Weather",
+    "unit": "per storm day"
+  },
+  "weather.lightningTwoChance": {
+    "value": 0.15,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Storm: chance of a second strike",
+    "group": "Weather",
+    "unit": "per storm day"
+  },
+  "weather.lightningFruitTrees": {
+    "value": 1,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Lightning may hit fruit trees",
+    "group": "Weather",
+    "unit": "on / off",
+    "note": "Also a Settings → Game toggle (G4)."
+  },
+  "weather.rodRadius": {
+    "value": 10,
+    "min": 0,
+    "max": 30,
+    "step": 1,
+    "label": "Lightning rod protects within",
+    "group": "Weather",
+    "unit": "m"
+  },
+  "weather.bonusRadio": {
+    "value": 0.05,
+    "min": 0,
+    "max": 0.2,
+    "step": 0.001,
+    "label": "Radio mast: forecast accuracy +",
+    "group": "Weather",
+    "unit": "accuracy"
+  },
+  "weather.bonusLookout": {
+    "value": 0.05,
+    "min": 0,
+    "max": 0.2,
+    "step": 0.001,
+    "label": "Fire lookout: forecast accuracy +",
+    "group": "Weather",
+    "unit": "accuracy"
+  },
+  "tools.sturdyPrice": {
+    "value": 2000,
+    "min": 500,
+    "max": 50000,
+    "step": 1,
+    "label": "Sturdy upgrade price",
+    "group": "Tools",
+    "unit": "coins"
+  },
+  "tools.masterPrice": {
+    "value": 10000,
+    "min": 500,
+    "max": 50000,
+    "step": 1,
+    "label": "Master upgrade price",
+    "group": "Tools",
+    "unit": "coins"
+  },
+  "tools.canSize.basic": {
+    "value": 30,
+    "min": 10,
+    "max": 300,
+    "step": 1,
+    "label": "Watering can holds (basic)",
+    "group": "Tools",
+    "unit": "tiles"
+  },
+  "tools.canSize.sturdy": {
+    "value": 60,
+    "min": 10,
+    "max": 300,
+    "step": 1,
+    "label": "Watering can holds (sturdy)",
+    "group": "Tools",
+    "unit": "tiles"
+  },
+  "tools.canSize.master": {
+    "value": 120,
+    "min": 10,
+    "max": 300,
+    "step": 1,
+    "label": "Watering can holds (master)",
+    "group": "Tools",
+    "unit": "tiles"
+  },
+  "tools.axeSwings.basic": {
+    "value": 8,
+    "min": 1,
+    "max": 15,
+    "step": 1,
+    "label": "Axe swings to fell a tree (basic)",
+    "group": "Tools",
+    "unit": "swings"
+  },
+  "tools.axeSwings.sturdy": {
+    "value": 5,
+    "min": 1,
+    "max": 15,
+    "step": 1,
+    "label": "Axe swings to fell a tree (sturdy)",
+    "group": "Tools",
+    "unit": "swings"
+  },
+  "tools.axeSwings.master": {
+    "value": 3,
+    "min": 1,
+    "max": 15,
+    "step": 1,
+    "label": "Axe swings to fell a tree (master)",
+    "group": "Tools",
+    "unit": "swings"
+  },
+  "tools.maulSwings.basic": {
+    "value": 4,
+    "min": 1,
+    "max": 8,
+    "step": 0.01,
+    "label": "Maul swings to split a log (basic)",
+    "group": "Tools",
+    "unit": "swings"
+  },
+  "tools.maulSwings.sturdy": {
+    "value": 2,
+    "min": 1,
+    "max": 8,
+    "step": 0.01,
+    "label": "Maul swings to split a log (sturdy)",
+    "group": "Tools",
+    "unit": "swings"
+  },
+  "tools.maulSwings.master": {
+    "value": 1,
+    "min": 1,
+    "max": 8,
+    "step": 0.01,
+    "label": "Maul swings to split a log (master)",
+    "group": "Tools",
+    "unit": "swings"
+  },
+  "bag.slots": {
+    "value": 24,
+    "min": 12,
+    "max": 96,
+    "step": 1,
+    "label": "Bag slots at the start",
+    "group": "Bag",
+    "unit": "slots"
+  },
+  "bag.stack": {
+    "value": 99,
+    "min": 20,
+    "max": 999,
+    "step": 1,
+    "label": "Stack size",
+    "group": "Bag",
+    "unit": "items"
+  },
+  "vehicles.crateSize": {
+    "value": 24,
+    "min": 10,
+    "max": 60,
+    "step": 1,
+    "label": "Items in a crate",
+    "group": "Vehicles",
+    "unit": "items"
+  },
+  "vehicles.speed.bicycle": {
+    "value": 9,
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "label": "Bicycle top speed",
+    "group": "Vehicles",
+    "unit": "m/s"
+  },
+  "vehicles.speed.hatchback": {
+    "value": 20,
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "label": "Hatchback top speed",
+    "group": "Vehicles",
+    "unit": "m/s"
+  },
+  "vehicles.speed.pickup": {
+    "value": 18,
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "label": "Pickup top speed",
+    "group": "Vehicles",
+    "unit": "m/s"
+  },
+  "vehicles.speed.jeep": {
+    "value": 17,
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "label": "Jeep top speed",
+    "group": "Vehicles",
+    "unit": "m/s"
+  },
+  "vehicles.speed.horse": {
+    "value": 12,
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "label": "Horse top speed",
+    "group": "Vehicles",
+    "unit": "m/s"
+  },
+  "vehicles.speed.boxtruck": {
+    "value": 15,
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "label": "Box truck top speed",
+    "group": "Vehicles",
+    "unit": "m/s"
+  },
+  "vehicles.speed.tractor": {
+    "value": 8,
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "label": "Tractor top speed",
+    "group": "Vehicles",
+    "unit": "m/s"
+  },
+  "vehicles.steerRate": {
+    "value": 3,
+    "min": 1,
+    "max": 6,
+    "step": 0.01,
+    "label": "Steering rate",
+    "group": "Vehicles",
+    "unit": "1/s",
+    "note": "PLAN §8 gives no range; 1–6 picked by the lead."
+  },
+  "vehicles.reverseAngle": {
+    "value": 100,
+    "min": 60,
+    "max": 170,
+    "step": 1,
+    "label": "Point-and-go: reverse beyond this angle",
+    "group": "Vehicles",
+    "unit": "°",
+    "note": "PLAN §8 gives no range; 60–170 picked by the lead."
+  },
+  "vehicles.reverseSpeed": {
+    "value": 3,
+    "min": 1,
+    "max": 6,
+    "step": 0.01,
+    "label": "Point-and-go: reverse only under",
+    "group": "Vehicles",
+    "unit": "m/s",
+    "note": "PLAN §8 gives no range; 1–6 picked by the lead."
+  },
+  "vehicles.laneAssist": {
+    "value": 0.5,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Lane assist",
+    "group": "Vehicles",
+    "unit": "strength"
+  },
+  "vehicles.bubbleMargin": {
+    "value": 0.6,
+    "min": 0,
+    "max": 3,
+    "step": 0.01,
+    "label": "Never-hurt bubble: extra width",
+    "group": "Vehicles",
+    "unit": "m"
+  },
+  "vehicles.stopGap": {
+    "value": 0.5,
+    "min": 0,
+    "max": 3,
+    "step": 0.01,
+    "label": "Never-hurt: always stop this short",
+    "group": "Vehicles",
+    "unit": "m"
+  },
+  "tractor.rowSeconds": {
+    "value": 0.5,
+    "min": 0.2,
+    "max": 2,
+    "step": 0.01,
+    "label": "Tractor: seconds per tile row",
+    "group": "Vehicles",
+    "unit": "s"
+  },
+  "trailer.jackknifeMax": {
+    "value": 80,
+    "min": 30,
+    "max": 120,
+    "step": 1,
+    "label": "Trailer jack-knife limit",
+    "group": "Vehicles",
+    "unit": "°"
+  },
+  "forest.respawnDays": {
+    "value": 14,
+    "min": 1,
+    "max": 56,
+    "step": 1,
+    "label": "Forest sapling returns after",
+    "group": "Forest",
+    "unit": "days"
+  },
+  "forest.seasonDays": {
+    "value": 7,
+    "min": 1,
+    "max": 56,
+    "step": 1,
+    "label": "Firewood seasons in",
+    "group": "Forest",
+    "unit": "days"
+  },
+  "forest.piecesPerLog": {
+    "value": 4,
+    "min": 1,
+    "max": 56,
+    "step": 1,
+    "label": "Firewood pieces a log (most trees)",
+    "group": "Forest",
+    "unit": "pieces"
+  },
+  "forest.autumnMul": {
+    "value": 1.4,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Seasoned bundles in autumn",
+    "group": "Forest",
+    "unit": "×"
+  },
+  "forest.winterMul": {
+    "value": 1.8,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Seasoned bundles in winter",
+    "group": "Forest",
+    "unit": "×"
+  },
+  "heat.seasonedPerNight": {
+    "value": 6,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "label": "Stove: seasoned pieces a night",
+    "group": "Forest",
+    "unit": "pieces"
+  },
+  "heat.greenPerNight": {
+    "value": 10,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "label": "Stove: green pieces a night",
+    "group": "Forest",
+    "unit": "pieces"
+  },
+  "animals.birthChance": {
+    "value": 0.03,
+    "min": 0,
+    "max": 0.2,
+    "step": 0.001,
+    "label": "Birth chance a night",
+    "group": "Animals",
+    "unit": "per night"
+  },
+  "animals.pet": {
+    "value": 10,
+    "min": -50,
+    "max": 30,
+    "step": 1,
+    "label": "Contentment: Petted",
+    "group": "Animals",
+    "unit": "contentment"
+  },
+  "animals.brush": {
+    "value": 5,
+    "min": -50,
+    "max": 30,
+    "step": 1,
+    "label": "Contentment: Brushed",
+    "group": "Animals",
+    "unit": "contentment"
+  },
+  "animals.outside": {
+    "value": 8,
+    "min": -50,
+    "max": 30,
+    "step": 1,
+    "label": "Contentment: Out on a fair day",
+    "group": "Animals",
+    "unit": "contentment"
+  },
+  "animals.unfed": {
+    "value": -20,
+    "min": -50,
+    "max": 30,
+    "step": 1,
+    "label": "Contentment: Not fed",
+    "group": "Animals",
+    "unit": "contentment"
+  },
+  "animals.noWater": {
+    "value": -10,
+    "min": -50,
+    "max": 30,
+    "step": 1,
+    "label": "Contentment: No water",
+    "group": "Animals",
+    "unit": "contentment"
+  },
+  "animals.drift": {
+    "value": 3,
+    "min": -50,
+    "max": 30,
+    "step": 1,
+    "label": "Contentment: Daily drift down above 50",
+    "group": "Animals",
+    "unit": "contentment"
+  },
+  "animals.hayPrice": {
+    "value": 50,
+    "min": 10,
+    "max": 200,
+    "step": 1,
+    "label": "Hay price",
+    "group": "Animals",
+    "unit": "coins"
+  },
+  "pets.dogsPerPlayer": {
+    "value": 1,
+    "min": 1,
+    "max": 4,
+    "step": 0.01,
+    "label": "Dogs a player may adopt",
+    "group": "Pets",
+    "unit": "pets"
+  },
+  "pets.catsPerPlayer": {
+    "value": 1,
+    "min": 1,
+    "max": 4,
+    "step": 0.01,
+    "label": "Cats a player may adopt",
+    "group": "Pets",
+    "unit": "pets"
+  },
+  "pets.maxPerFarm": {
+    "value": 4,
+    "min": 1,
+    "max": 4,
+    "step": 0.01,
+    "label": "Pets on a farm",
+    "group": "Pets",
+    "unit": "pets"
+  },
+  "pets.leadDistance": {
+    "value": 4.5,
+    "min": 2,
+    "max": 8,
+    "step": 0.01,
+    "label": "Dog ranges ahead by",
+    "group": "Pets",
+    "unit": "m"
+  },
+  "fish.waitMin": {
+    "value": 3,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Shortest wait for a bite",
+    "group": "Fishing",
+    "unit": "s"
+  },
+  "fish.waitMax": {
+    "value": 15,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Longest wait for a bite",
+    "group": "Fishing",
+    "unit": "s"
+  },
+  "fish.hookWindow": {
+    "value": 0.7,
+    "min": 0,
+    "max": 60,
+    "step": 0.1,
+    "label": "Time to tap when it bites",
+    "group": "Fishing",
+    "unit": "s"
+  },
+  "fish.redSlipSeconds": {
+    "value": 1,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Line slips after this long in the red",
+    "group": "Fishing",
+    "unit": "s"
+  },
+  "fish.junkChance": {
+    "value": 0.05,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Junk instead of a fish",
+    "group": "Fishing",
+    "unit": "chance",
+    "note": "PLAN §8 gives 0–60 for the row; a chance stays 0–1."
+  },
+  "fish.range.basic": {
+    "value": 12,
+    "min": 5,
+    "max": 30,
+    "step": 1,
+    "label": "Cast range (basic rod)",
+    "group": "Fishing",
+    "unit": "m"
+  },
+  "fish.range.sturdy": {
+    "value": 14,
+    "min": 5,
+    "max": 30,
+    "step": 1,
+    "label": "Cast range (sturdy rod)",
+    "group": "Fishing",
+    "unit": "m"
+  },
+  "fish.range.master": {
+    "value": 18,
+    "min": 5,
+    "max": 30,
+    "step": 1,
+    "label": "Cast range (master rod)",
+    "group": "Fishing",
+    "unit": "m"
+  },
+  "forage.perArea.meadow": {
+    "value": 6,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "label": "Forage a day: meadow & farm edges",
+    "group": "Forage",
+    "unit": "items"
+  },
+  "forage.perArea.wood": {
+    "value": 8,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "label": "Forage a day: Haskett Wood",
+    "group": "Forage",
+    "unit": "items"
+  },
+  "forage.perArea.river": {
+    "value": 5,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "label": "Forage a day: riverbank",
+    "group": "Forage",
+    "unit": "items"
+  },
+  "forage.perArea.isle": {
+    "value": 6,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "label": "Forage a day: Heron Isle",
+    "group": "Forage",
+    "unit": "items"
+  },
+  "forage.perArea.upper": {
+    "value": 7,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "label": "Forage a day: upper meadows",
+    "group": "Forage",
+    "unit": "items"
+  },
+  "forage.glintRange": {
+    "value": 16,
+    "min": 4,
+    "max": 60,
+    "step": 1,
+    "label": "Forage glint seen from",
+    "group": "Forage",
+    "unit": "m"
+  },
+  "cook.minutes": {
+    "value": 10,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Cooking takes",
+    "group": "Cooking",
+    "unit": "game min"
+  },
+  "econ.startCoins": {
+    "value": 500,
+    "min": 0,
+    "max": 10000,
+    "step": 1,
+    "label": "Coins at the start",
+    "group": "Economy",
+    "unit": "coins"
+  },
+  "econ.indexPull": {
+    "value": 0.35,
+    "min": 0,
+    "max": 3,
+    "step": 0.01,
+    "label": "Price index: pull to target a night",
+    "group": "Economy",
+    "unit": ""
+  },
+  "econ.indexNoise": {
+    "value": 0.06,
+    "min": 0,
+    "max": 3,
+    "step": 0.01,
+    "label": "Price index: noise a night ±",
+    "group": "Economy",
+    "unit": ""
+  },
+  "econ.indexMin": {
+    "value": 0.75,
+    "min": 0,
+    "max": 3,
+    "step": 0.01,
+    "label": "Price index: lowest",
+    "group": "Economy",
+    "unit": ""
+  },
+  "econ.indexMax": {
+    "value": 1.4,
+    "min": 0,
+    "max": 3,
+    "step": 0.01,
+    "label": "Price index: highest",
+    "group": "Economy",
+    "unit": ""
+  },
+  "econ.glutPer10": {
+    "value": 0.01,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Glut: price drop per 10 sold this week",
+    "group": "Economy",
+    "unit": ""
+  },
+  "econ.glutFloor": {
+    "value": 0.7,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Glut: lowest price share",
+    "group": "Economy",
+    "unit": ""
+  },
+  "econ.stallMul": {
+    "value": 1.3,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Market stall pays",
+    "group": "Economy",
+    "unit": "×"
+  },
+  "econ.stallPerHour": {
+    "value": 30,
+    "min": 1,
+    "max": 100,
+    "step": 1,
+    "label": "Market stall sells an hour",
+    "group": "Economy",
+    "unit": "items"
+  },
+  "econ.hallMul": {
+    "value": 1.2,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Market hall pays",
+    "group": "Economy",
+    "unit": "×"
+  },
+  "econ.contractMul": {
+    "value": 1.5,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Kettle contracts pay (Fine+)",
+    "group": "Economy",
+    "unit": "×"
+  },
+  "econ.depotMul": {
+    "value": 1.15,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "City Depot pays",
+    "group": "Economy",
+    "unit": "×"
+  },
+  "econ.orderMulMin": {
+    "value": 1.3,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Orders board pays from",
+    "group": "Economy",
+    "unit": "×"
+  },
+  "econ.orderMulMax": {
+    "value": 1.6,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "Orders board pays up to",
+    "group": "Economy",
+    "unit": "×"
+  },
+  "skills.curve": {
+    "value": [
+      100,
+      250,
+      450,
+      700,
+      1000,
+      1400,
+      1900,
+      2500,
+      3200
+    ],
+    "label": "XP to reach levels 2–10",
+    "group": "Skills",
+    "unit": "XP",
+    "edit": "text",
+    "note": "An array, edited as text (the panel skips it)."
+  },
+  "skills.perkChangeCost": {
+    "value": 1000,
+    "min": 0,
+    "max": 10000,
+    "step": 1,
+    "label": "Change a perk at the library",
+    "group": "Skills",
+    "unit": "coins"
+  },
+  "farm.pointsPerCoins": {
+    "value": 25,
+    "min": 5,
+    "max": 100,
+    "step": 1,
+    "label": "Farm points: coins earned per point",
+    "group": "Farm Level",
+    "unit": "coins per point"
+  },
+  "farm.levelPoints": {
+    "value": [
+      0,
+      150,
+      400,
+      800,
+      1400,
+      2200,
+      3200,
+      4400,
+      5800,
+      7500,
+      9500,
+      12000,
+      15000,
+      18500,
+      22500
+    ],
+    "label": "Farm points for levels 1–15",
+    "group": "Farm Level",
+    "unit": "points",
+    "edit": "text",
+    "note": "An array, edited as text (PLAN §2.14)."
+  },
+  "farm.levelEarliestDay": {
+    "value": [
+      1,
+      3,
+      8,
+      15,
+      22,
+      36,
+      50,
+      64,
+      78,
+      99,
+      113,
+      113,
+      113,
+      113,
+      113
+    ],
+    "label": "Earliest day for levels 1–15",
+    "group": "Farm Level",
+    "unit": "day of the year",
+    "edit": "text",
+    "note": "Day of the year (spring 1 = 1, summer 1 = 29, autumn 1 = 57, winter 1 = 85; 113 = year 2). An array, edited as text."
+  },
+  "intro.perDay": {
+    "value": 1,
+    "min": 1,
+    "max": 3,
+    "step": 0.01,
+    "label": "New things introduced a day",
+    "group": "Farm Level",
+    "unit": "intros"
+  },
+  "projects.buildDays": {
+    "value": 3,
+    "min": 0,
+    "max": 14,
+    "step": 1,
+    "label": "Builders on site for",
+    "group": "Projects",
+    "unit": "days"
+  },
+  "projects.maxOpen": {
+    "value": 4,
+    "min": 2,
+    "max": 8,
+    "step": 0.01,
+    "label": "Projects open at once",
+    "group": "Projects",
+    "unit": "projects"
+  },
+  "friend.levelPoints": {
+    "value": [
+      60,
+      80,
+      100,
+      120,
+      140,
+      160,
+      180,
+      200,
+      220,
+      240
+    ],
+    "label": "Friendship points for levels 1–10",
+    "group": "Friends",
+    "unit": "points",
+    "edit": "text",
+    "note": "An array, edited as text."
+  },
+  "friend.firstTalk": {
+    "value": 8,
+    "min": -50,
+    "max": 200,
+    "step": 1,
+    "label": "First talk of the day",
+    "group": "Friends",
+    "unit": "points"
+  },
+  "friend.giftLoved": {
+    "value": 60,
+    "min": -50,
+    "max": 200,
+    "step": 1,
+    "label": "Loved gift",
+    "group": "Friends",
+    "unit": "points"
+  },
+  "friend.giftLiked": {
+    "value": 25,
+    "min": -50,
+    "max": 200,
+    "step": 1,
+    "label": "Liked gift",
+    "group": "Friends",
+    "unit": "points"
+  },
+  "friend.giftNeutral": {
+    "value": 8,
+    "min": -50,
+    "max": 200,
+    "step": 1,
+    "label": "Neutral gift",
+    "group": "Friends",
+    "unit": "points"
+  },
+  "friend.giftDisliked": {
+    "value": -15,
+    "min": -50,
+    "max": 200,
+    "step": 1,
+    "label": "Disliked gift",
+    "group": "Friends",
+    "unit": "points"
+  },
+  "friend.birthdayMul": {
+    "value": 3,
+    "min": -50,
+    "max": 200,
+    "step": 1,
+    "label": "Birthday gift ×",
+    "group": "Friends",
+    "unit": "×"
+  },
+  "friend.giftsPerWeek": {
+    "value": 2,
+    "min": 0,
+    "max": 14,
+    "step": 1,
+    "label": "Gifts a week per person",
+    "group": "Friends",
+    "unit": "gifts"
+  },
+  "friend.decayAfterDays": {
+    "value": 7,
+    "min": 0,
+    "max": 14,
+    "step": 1,
+    "label": "Friendship fades after not talking for",
+    "group": "Friends",
+    "unit": "days"
+  },
+  "friend.decayPerDay": {
+    "value": 2,
+    "min": 0,
+    "max": 14,
+    "step": 1,
+    "label": "Fading a day (never below the current level)",
+    "group": "Friends",
+    "unit": "points"
+  },
+  "people.maxBodiesNear": {
+    "value": 16,
+    "min": 4,
+    "max": 32,
+    "step": 1,
+    "label": "Full townsfolk bodies near the camera",
+    "group": "People",
+    "unit": "bodies"
+  },
+  "people.farCopyDistance": {
+    "value": 45,
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "label": "Cheaper copies beyond",
+    "group": "People",
+    "unit": "m"
+  },
+  "cam.pitch": {
+    "value": 50,
+    "min": 45,
+    "max": 60,
+    "step": 1,
+    "label": "Camera tilt",
+    "group": "Camera",
+    "unit": "°"
+  },
+  "cam.zoomNear": {
+    "value": 14,
+    "min": 8,
+    "max": 50,
+    "step": 1,
+    "label": "Zoom: Near (height of view)",
+    "group": "Camera",
+    "unit": "m"
+  },
+  "cam.zoomNormal": {
+    "value": 18,
+    "min": 8,
+    "max": 50,
+    "step": 1,
+    "label": "Zoom: Normal (height of view)",
+    "group": "Camera",
+    "unit": "m"
+  },
+  "cam.zoomFar": {
+    "value": 26,
+    "min": 8,
+    "max": 50,
+    "step": 1,
+    "label": "Zoom: Far (height of view)",
+    "group": "Camera",
+    "unit": "m"
+  },
+  "cam.zoomDrive": {
+    "value": 32,
+    "min": 8,
+    "max": 50,
+    "step": 1,
+    "label": "Zoom: Driving (height of view)",
+    "group": "Camera",
+    "unit": "m"
+  },
+  "cam.lookAhead": {
+    "value": 2.5,
+    "min": 0,
+    "max": 20,
+    "step": 0.1,
+    "label": "Look ahead on foot",
+    "group": "Camera",
+    "unit": "m"
+  },
+  "cam.lookAheadDrive": {
+    "value": 9,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "label": "Look ahead driving",
+    "group": "Camera",
+    "unit": "m"
+  },
+  "cam.ease": {
+    "value": 4,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "label": "Camera follow ease",
+    "group": "Camera",
+    "unit": "k"
+  },
+  "pixel.cellsShort": {
+    "value": 216,
+    "min": 150,
+    "max": 320,
+    "step": 1,
+    "label": "Pixel cells across the short side",
+    "group": "Pixel art",
+    "unit": "cells"
+  },
+  "pixel.portraitCellFactor": {
+    "value": 0.5,
+    "min": 0.25,
+    "max": 1,
+    "step": 0.001,
+    "label": "Portrait pixel size vs the world",
+    "group": "Pixel art",
+    "unit": "×"
+  },
+  "pixel.dither": {
+    "value": 0.6,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Dither",
+    "group": "Pixel art",
+    "unit": "strength"
+  },
+  "talk.charsPerSecond": {
+    "value": 50,
+    "min": 20,
+    "max": 200,
+    "step": 1,
+    "label": "Dialog typing speed",
+    "group": "Screens",
+    "unit": "chars/s"
+  },
+  "notify.toastSeconds": {
+    "value": 3,
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "label": "Toast stays for",
+    "group": "Screens",
+    "unit": "s"
+  },
+  "notify.queueMax": {
+    "value": 3,
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "label": "Toasts waiting at most",
+    "group": "Screens",
+    "unit": "items"
+  },
+  "notify.dedupeSeconds": {
+    "value": 30,
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "label": "Same toast not again within",
+    "group": "Screens",
+    "unit": "s"
+  },
+  "notify.staleSeconds": {
+    "value": 10,
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "label": "A waiting toast older than this goes to the Log",
+    "group": "Screens",
+    "unit": "s"
+  },
+  "coop.pauseWhenAllInMenus": {
+    "value": 1,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Co-op: clock stops when everyone is in a menu",
+    "group": "Co-op",
+    "unit": "on / off"
+  },
+  "coop.seatKeepMinutes": {
+    "value": 5,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Co-op: keep a dropped seat for",
+    "group": "Co-op",
+    "unit": "min",
+    "note": "PLAN §8 row range 0–50000 is for the spend limit; minutes kept to 0–60."
+  },
+  "coop.emptyCloseMinutes": {
+    "value": 2,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "label": "Co-op: close an empty farm after",
+    "group": "Co-op",
+    "unit": "min",
+    "note": "As above: 0–60 minutes."
+  },
+  "coop.guestSpendLimit": {
+    "value": 2000,
+    "min": 0,
+    "max": 50000,
+    "step": 1,
+    "label": "Co-op: guests may spend without asking",
+    "group": "Co-op",
+    "unit": "coins"
+  },
+  "cam.portraitZoom": {
+    "value": 0.72,
+    "min": 0.5,
+    "max": 1,
+    "step": 0.02,
+    "label": "Zoom: closer in portrait",
+    "group": "Camera",
+    "unit": "×",
+    "note": "Owner look 2026-12-02: on phone portrait the farmer was ~13 cells tall on a big field; portrait views multiply every zoom height by this."
+  }
+}

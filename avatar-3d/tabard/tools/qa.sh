@@ -16,11 +16,13 @@
 # Head props: tb_prop.py build also prints POKE (head points through the helm, both bodies) -> build/prop_<id>_poke.json.
 # Then LOOK at shots/qa/*.png (and build/qa_poke_*.png for any poke failure) — the numbers can't judge looks.
 set -uo pipefail
-T="$(cd "$(dirname "$0")/.." && pwd)"; P="$(cd "$T/../.." && pwd)"; B=~/opt/blender/blender
+T="$(cd "$(dirname "$0")/.." && pwd)"; P="$(cd "$T/../.." && pwd)"
+command -v cygpath >/dev/null 2>&1 && T="$(cygpath -m "$T")"
+. "$T/tools/env.sh"   # $B = Blender, $PY = Python (Linux VM or Windows PC)
 BODIES="${BODIES:-male female}"
 for b in $BODIES; do
-  $B -b --python "$T/tools/blender/tb_qa.py" -- "$b" 2>&1 | grep "^QACHECK"
-  $B -b --python "$T/tools/blender/tb_measure.py" -- "$b" 2>&1 | grep "^MEASURE"
+  "$B" -b --python "$T/tools/blender/tb_qa.py" -- "$b" 2>&1 | grep "^QACHECK"
+  "$B" -b --python "$T/tools/blender/tb_measure.py" -- "$b" 2>&1 | grep "^MEASURE"
 done
 (cd "$P" && node avatar-3d/tabard/tests/qa-poke.mjs "${BODIES// /,}") ; POKE=$?
 for b in $BODIES; do (cd "$P" && node avatar-3d/tabard/tests/qa-anim.mjs "$b" --json "avatar-3d/tabard/build/qa_anim_$b.json" | tail -3); done
@@ -28,7 +30,7 @@ for b in $BODIES; do (cd "$P" && node avatar-3d/tabard/tests/qa-anim.mjs "$b" --
 # hair: every style x both bodies front/side/back -> shots/qa/hair_<body>.png, and hair under every 'under' head item
 (cd "$P" && node avatar-3d/tabard/tests/qa-hair.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" "${NO_SHOTS:+hats,physics}${NO_SHOTS:-sheet,hats,physics}" | grep -E "^hair|ERRORS")
 [ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-props.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" | tail -1 && echo "item close-ups -> shots/qa/props_*.png")
-python3 - "$T" <<'PY'
+"$PY" - "$T" <<'PY'
 import json, os, sys, hashlib, glob
 T = sys.argv[1]; B = os.path.join(T, "build")
 h = lambda p: hashlib.sha1(open(p, "rb").read()).hexdigest()[:12]

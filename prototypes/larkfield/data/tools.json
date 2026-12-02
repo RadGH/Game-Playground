@@ -1,0 +1,394 @@
+{
+  "_doc": "Hand tools and their tiers (PLAN §2.5). area = [across, ahead] in tiles; energy per use (tuning energy.<tool> wins for Basic); Master needs the matching skill at 5. Upgrades take one night; you keep a loaner Basic, so nothing is blocked. axe swings = per mature tree (stumps = what it can clear); scythe hay = share of hay a swing keeps; maul swings = per log; rod tension / cast multipliers; seed_bag: one tier, plants 1 × 3 on hold from 4 kinds.",
+  "hoe": {
+    "name": "Hoe",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 2
+      },
+      {
+        "id": "sturdy",
+        "area": [
+          1,
+          3
+        ],
+        "energy": 3,
+        "price": 2000,
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "id": "master",
+        "area": [
+          3,
+          3
+        ],
+        "energy": 4,
+        "price": 10000,
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      }
+    ],
+    "verbs": [
+      "till",
+      "clear"
+    ],
+    "shop": "pikes",
+    "look": {
+      "prop": "hoe",
+      "tiers": [
+        "wood",
+        "iron",
+        "steel"
+      ]
+    }
+  },
+  "watering_can": {
+    "name": "Watering can",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 1,
+        "holds": 30
+      },
+      {
+        "id": "sturdy",
+        "area": [
+          1,
+          3
+        ],
+        "energy": 2,
+        "holds": 60,
+        "price": 2000,
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "id": "master",
+        "area": [
+          3,
+          3
+        ],
+        "energy": 3,
+        "holds": 120,
+        "price": 10000,
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      }
+    ],
+    "verbs": [
+      "water",
+      "refill"
+    ],
+    "refill": [
+      "well",
+      "pond",
+      "river",
+      "greenhouse_pump"
+    ],
+    "shop": "pikes",
+    "look": {
+      "prop": "watering_can",
+      "tiers": [
+        "tin",
+        "copper",
+        "brass"
+      ]
+    }
+  },
+  "axe": {
+    "name": "Axe",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 3,
+        "swings": 8,
+        "stumps": [
+          "stump_small"
+        ]
+      },
+      {
+        "id": "sturdy",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 3,
+        "price": 2000,
+        "unlock": {
+          "farmLevel": 3
+        },
+        "swings": 5,
+        "stumps": [
+          "stump_small",
+          "stump_big"
+        ]
+      },
+      {
+        "id": "master",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 3,
+        "price": 10000,
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "forestry",
+            5
+          ]
+        },
+        "swings": 3,
+        "stumps": [
+          "stump_small",
+          "stump_big",
+          "stump_ancient"
+        ],
+        "giantCrop": true
+      }
+    ],
+    "verbs": [
+      "chop",
+      "clear"
+    ],
+    "shop": "pikes",
+    "look": {
+      "prop": "axe",
+      "tiers": [
+        "wood",
+        "iron",
+        "steel"
+      ]
+    }
+  },
+  "scythe": {
+    "name": "Scythe",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 1,
+        "hay": 0.5
+      },
+      {
+        "id": "sturdy",
+        "area": [
+          3,
+          1
+        ],
+        "energy": 1,
+        "price": 2000,
+        "unlock": {
+          "farmLevel": 3
+        },
+        "hay": 0.75
+      },
+      {
+        "id": "master",
+        "area": [
+          3,
+          3
+        ],
+        "energy": 2,
+        "price": 10000,
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        },
+        "hay": 1
+      }
+    ],
+    "verbs": [
+      "scythe",
+      "harvest",
+      "clear"
+    ],
+    "shop": "pikes",
+    "look": {
+      "prop": "scythe",
+      "tiers": [
+        "wood",
+        "iron",
+        "steel"
+      ]
+    }
+  },
+  "maul": {
+    "name": "Splitting maul",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 2,
+        "swings": 4
+      },
+      {
+        "id": "sturdy",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 2,
+        "price": 2000,
+        "unlock": {
+          "farmLevel": 3
+        },
+        "swings": 2,
+        "stack": true
+      },
+      {
+        "id": "master",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 2,
+        "price": 10000,
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "forestry",
+            5
+          ]
+        },
+        "swings": 1
+      }
+    ],
+    "verbs": [
+      "split"
+    ],
+    "shop": "pikes",
+    "look": {
+      "prop": "maul",
+      "tiers": [
+        "wood",
+        "iron",
+        "steel"
+      ]
+    }
+  },
+  "fishing_rod": {
+    "name": "Fishing rod",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 2,
+        "tension": 1
+      },
+      {
+        "id": "sturdy",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 2,
+        "price": 2000,
+        "unlock": {
+          "farmLevel": 3
+        },
+        "tension": 1.25,
+        "bait": true
+      },
+      {
+        "id": "master",
+        "area": [
+          1,
+          1
+        ],
+        "energy": 2,
+        "price": 10000,
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "fishing",
+            5
+          ]
+        },
+        "tension": 1.5,
+        "bait": true,
+        "lure": true,
+        "cast": 1.3
+      }
+    ],
+    "verbs": [
+      "cast",
+      "reel"
+    ],
+    "shop": "tackle",
+    "look": {
+      "prop": "rod",
+      "tiers": [
+        "cane",
+        "fibre",
+        "carbon"
+      ]
+    }
+  },
+  "seed_bag": {
+    "name": "Seed bag",
+    "tiers": [
+      {
+        "id": "basic",
+        "area": [
+          1,
+          3
+        ],
+        "energy": 0,
+        "kinds": 4,
+        "price": 1500,
+        "unlock": {
+          "farmLevel": 4
+        }
+      }
+    ],
+    "verbs": [
+      "plant"
+    ],
+    "shop": "feed_seed",
+    "look": {
+      "prop": "seed_bag",
+      "tiers": [
+        "canvas"
+      ]
+    }
+  }
+}

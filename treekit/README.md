@@ -8,12 +8,15 @@ shadows on the crowns** — a crown now shades like one soft ball (bright sunny 
 blotches on sunlit tops, shaded leaves stay green (below). **Round 5 (2026-11-30): no more long flat wedges at the foot
 of big trees, and the ONE weather** — better rain and storms for the Forest view's Storm now button and for Oathwild:
 rain that gusts with the wind, splashes, mist, wet ground, puddles with reflections, drips, wet trees (below).
+**2026-12-01: the Biome Kit drives it** — `biomekit/js/weather-scene.js` sets this wind, snow, wetness and the new dry
+leaves (`wind.setDry`, drought / heatwave) from one Biome Kit weather state; three new kinds named here too: `windy`,
+`heatwave`, `drought` (biomekit README "Weather").
 **Play:** http://localhost:8401/treekit/ (dev; on a phone http://192.168.1.111:8401/treekit/) — views One tree · Species ·
 Forest in the wind · **Matrix** · **Biomes**. The example of using it in a game: http://localhost:8401/treekit/example.html ·
 with the live channel: `node treekit/tools/live.mjs`, then http://localhost:8670/treekit/.
 **Next:** the owner looks at round 5's storm (Forest in the wind → Storm now, the Rain slider and Rain quality) and the
 ancient oaks' feet, round 4's crowns in the game and round 3 (Matrix and Biomes views); says which new trees Oathwild
-should plant (orchards by the farms? an elder grove?); the Biome Kit could draw the same weather (not wired yet).
+should plant (orchards by the farms? an elder grove?). The Biome Kit now draws the same weather (Biome Styles' Weather card).
 **Parked:** see "Parked / not done" at the bottom.
 
 Owner, 2026-11-26: *"Can our tree physics bend in the wind. Can we have a modular tree system as another experiment so
@@ -212,11 +215,15 @@ applyTreeWind(material, wind)                      // a tree material bends (nee
 // then owWindPush(xz) (0 calm … ~1 gale … more in a storm gust) or owGrassLean(xz, k) (an x/z offset for a blade tip)
 ```
 
+**Dry leaves** (2026-12-01): `uTreeSnow.z` (`wind.setDry(0..1)`) turns green leaves straw-yellow and brown in a
+drought or heatwave; only green colours change, so bark stays as it is; snow covers it. Same uniform, no new shader.
+
 **Wet trees** (round 5): `uTreeSnow.y` is the wetness — the ONE weather (`js/weather-fx.js`) writes it each frame (or
 `wind.setWet(v)`); bark and leaves darken a little and get shinier (lower roughness) while wet, drying with the ground.
 No new uniform, no new shader.
 
-Kinds the weather may name: `clear` 0.22, `cloudy` 0.38, `fog` 0.08, `rain` 0.6, `snow` 0.45, `storm` 1.35 (strength;
+Kinds the weather may name: `clear` 0.22, `cloudy` 0.38, `fog` 0.08, `rain` 0.6, `snow` 0.45, `storm` 1.35, and since
+2026-12-01 `windy` 0.95, `heatwave` 0.1, `drought` 0.3 (the Biome Kit's `data/weather.json` holds the same numbers — its test checks they agree) (strength;
 gusts 0.15-0.95). In Oathwild: `js/client/render/wind.js` exports the game's one `wind` (world.js updates it; trees,
 tufts, grass and crop sheaves read it; `window.__owWind` for tests; `?wind=storm` holds a named wind), and the weather
 view should be handed it (`createWeatherView(view, { wind })` or `weatherView.setWind(wind)`) — it then calls

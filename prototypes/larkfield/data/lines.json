@@ -1,0 +1,4618 @@
+{
+ "_doc": "Built from data/lines/*.txt by tools/build-lines.mjs (helper C) — do not edit by hand; run the tool after changing a .txt. Per person: blocks of { slot, tags, lines: [{ text, g?, e?, answers? }] }. slot = greet | small | chat:<topic> | gift:<tier> | birthday | request | event | festival | bye | shop; tags = the header's filters (lvl [a, b] or \"5+\", season, time, weather, mood, place, item, when…); g = gesture id, e = expression id; a chat line carries answers [{ score: good | neutral | poor, text, reply?, g?, e? }].",
+ "agnes": [
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning. You're the one Ezra put the ad in for. Well. Welcome."
+    },
+    {
+     "text": "Good morning. The post goes out at four, if you've letters."
+    },
+    {
+     "text": "Up with the larks, I see. Larkfield approves of that, as a rule."
+    },
+    {
+     "text": "Morning. Mind the step by the door, it has opinions."
+    },
+    {
+     "text": "You're about early. Good. The valley rewards early."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Good afternoon. Settling in? The council will want to know."
+    },
+    {
+     "text": "Afternoon. If it's stamps, I've the new ones in. If it's gossip, I've none to spare."
+    },
+    {
+     "text": "Ah. The new farmer. Agnes Thornbury, postmistress, and chair of the council, for my sins."
+    },
+    {
+     "text": "Afternoon. You've a look of someone who's been digging. Quite right."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening. The counter's shut, but I'm not, quite."
+    },
+    {
+     "text": "Good evening. Out late for a farmer. Mind the lane, there are no lamps past the bridge."
+    },
+    {
+     "text": "Evening. Lamps on in the square. It used to be twice as bright, you know."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}. Tea's still hot, if you're stopping."
+    },
+    {
+     "text": "Good morning. I sorted your letters first today. Don't tell the others."
+    },
+    {
+     "text": "Morning, {player.short}. The board has two new requests. I put the easy one at the top."
+    },
+    {
+     "text": "Ah, {player.short}. Early as ever. I knew I'd like you."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. The council spoke of your farm on Tuesday. Kindly, for once."
+    },
+    {
+     "text": "There you are. I was about to send someone up the lane to see if you'd fallen in a ditch."
+    },
+    {
+     "text": "Afternoon, {player.short}. Busy? Good. Busy suits this valley better than quiet."
+    },
+    {
+     "text": "{player.short}. Just the person. No, nothing official. I wanted a word with somebody sensible."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. Long day? You've soil to the elbows."
+    },
+    {
+     "text": "Good evening. I'm walking home the long way, past the bandstand. Old habit."
+    },
+    {
+     "text": "Evening, {player.short}. Sit a moment. The square is nicer with two on the bench."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "spring"
+   },
+   "lines": [
+    {
+     "text": "The flower clock wants planting again. One year, perhaps."
+    },
+    {
+     "text": "Spring post is the heaviest: seed catalogues, every one of them."
+    },
+    {
+     "text": "They tell me your radishes are up. The whole valley knows within the hour, naturally."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "summer"
+   },
+   "lines": [
+    {
+     "text": "Too warm for a cardigan. I'm wearing it anyway; one has standards."
+    },
+    {
+     "text": "Summer letters are all postcards. Wish you were here, they say. I am here."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "autumn"
+   },
+   "lines": [
+    {
+     "text": "Autumn. The Harvest Show committee meets in my front room. Heaven help me."
+    },
+    {
+     "text": "The leaves get into the post bags. I find them in parcels till Christmas."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "winter"
+   },
+   "lines": [
+    {
+     "text": "Winter. Wrap up. I've no time to nurse farmers back to health."
+    },
+    {
+     "text": "Cold enough for the lake to think about freezing. It won't, quite. It never quite does."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rain. Ezra will be delighted. Ezra is always delighted by rain."
+    },
+    {
+     "text": "Wipe your boots, please. The floor was polished on Monday."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "snow"
+   },
+   "lines": [
+    {
+     "text": "Snow! Now the valley looks the way it does on the old postcards.",
+     "e": "happy"
+    },
+    {
+     "text": "Snow. I do like the hush. Even the hens go quiet.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "storm"
+   },
+   "lines": [
+    {
+     "text": "Shutters, {player.short}. Have you done your shutters? Do your shutters.",
+     "e": "worried"
+    },
+    {
+     "text": "A storm. Otto will be up on his hill, waving at it. Grown man.",
+     "e": "worried"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "heatwave"
+   },
+   "lines": [
+    {
+     "text": "This heat. I've put the stamps in the cold store so they don't curl.",
+     "e": "tired"
+    },
+    {
+     "text": "Water your field twice, and yourself three times. Council advice. Mine, anyway.",
+     "e": "tired"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "place": "post_office"
+   },
+   "lines": [
+    {
+     "text": "Next, please. Oh, it's you. Well, you're next anyway."
+    },
+    {
+     "text": "Post office. Letters, parcels, postal orders, and a firm opinion on all three."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ]
+   },
+   "lines": [
+    {
+     "text": "Haven't you a field to see to?"
+    },
+    {
+     "text": "The notice board is outside, the requests are pinned in order. Do read them in order."
+    },
+    {
+     "text": "If you're after Ezra, he's at your fence most afternoons. He calls it walking."
+    },
+    {
+     "text": "The council meets Tuesdays and Thursdays. You're welcome to listen. You may not heckle."
+    },
+    {
+     "text": "Mabel's at the Feed & Seed until five. She'll tell you what to plant. She'll tell you anyway."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "I had a letter from my niece in the city. All motor cars and noise. I wrote back about your radishes."
+    },
+    {
+     "text": "Between us, the council thinks you'll leave by winter. I said they're wrong. Prove me right."
+    },
+    {
+     "text": "June says you're good company. June says that about everyone, but she's right this time."
+    },
+    {
+     "text": "The mill road's blocked by those fallen trees. Two winters now. Somebody ought to."
+    },
+    {
+     "text": "Thirty years ago this square was full on a Saturday. Full. I'd like to see that once more."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "The gutter by the post office overflows in exactly this rain. I've written to myself about it."
+    },
+    {
+     "text": "Rain on the window and letters to sort. There are worse afternoons."
+    }
+   ]
+  },
+  {
+   "slot": "chat:valley_quiet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Do you think a town can just go to sleep? Larkfield did, I think. Slowly, then all at once.",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Then we'll wake it up, one job at a time",
+       "reply": "One job at a time. Yes. I'll write that on the board.",
+       "g": "nod",
+       "e": "proud"
+      },
+      {
+       "score": "neutral",
+       "text": "It seems peaceful to me",
+       "reply": "Peaceful is a kind word for it. Kinder than I'd have chosen."
+      },
+      {
+       "score": "poor",
+       "text": "Maybe it's happier asleep",
+       "reply": "Hmph. You've not seen it awake, that's all.",
+       "g": "arms_crossed",
+       "e": "annoyed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:letters",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Do you write letters, {player.short}? Proper ones, with a stamp and a bit of thought?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Every week, if I can",
+       "reply": "Good. A letter is a person you can keep in a drawer.",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "Now and then",
+       "reply": "Now and then is better than never. Though not by much."
+      },
+      {
+       "score": "poor",
+       "text": "Who has the time?",
+       "reply": "Everyone has the time. They simply spend it on something else.",
+       "g": "wag_finger"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:storms",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Otto says a storm by the weekend. What do you do when the thunder starts?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Check the animals and the shutters",
+       "reply": "Sensible. You'd make a decent councillor.",
+       "g": "nod"
+      },
+      {
+       "score": "neutral",
+       "text": "Make a pot of tea and wait",
+       "reply": "Tea is never the wrong answer, I find."
+      },
+      {
+       "score": "poor",
+       "text": "Go out and watch it",
+       "reply": "You and Otto both. Two of you now. Heaven help us.",
+       "g": "hand_to_forehead"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:flower_clock",
+   "tags": {
+    "lvl": [
+     2,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "The flower clock in the square. Should it be planted again, or paved over and done with?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Planted. It's the heart of the square",
+       "reply": "My thinking exactly. Hearts need tending.",
+       "g": "hand_on_chest",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "Whatever the council decides",
+       "reply": "The council is mostly me. So that's no help at all."
+      },
+      {
+       "score": "poor",
+       "text": "Paved. Less work",
+       "reply": "Less work and less reason to stop. No.",
+       "g": "head_shake",
+       "e": "annoyed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh. Oh, that is thoughtful. I shan't forget this.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    },
+    {
+     "text": "You've been asking about me, haven't you? Well. Thank you.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    },
+    {
+     "text": "I'm not easily surprised, {player.short}. Consider me surprised.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "plum_cake"
+   },
+   "lines": [
+    {
+     "text": "Oh! You've been talking to Elsie. Don't tell her I cried.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "rhubarb_crumble"
+   },
+   "lines": [
+    {
+     "text": "Rhubarb crumble. My mother's was the best in the valley. Yours may be second.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "sweet_pea"
+   },
+   "lines": [
+    {
+     "text": "Sweet peas. We had them on every table at the old summer dances. Thank you, truly.",
+     "e": "shy_pleased"
+    }
+   ]
+  },
+  {
+   "slot": "gift:liked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "That's very kind. Thank you.",
+     "g": "nod"
+    },
+    {
+     "text": "How thoughtful. I'll put it to good use.",
+     "g": "nod"
+    },
+    {
+     "text": "Well, now. That's a nice thing to bring a postmistress.",
+     "g": "nod"
+    }
+   ]
+  },
+  {
+   "slot": "gift:neutral",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Thank you. I'm sure I'll find a place for it."
+    },
+    {
+     "text": "Oh. For me? Thank you, {player.short}."
+    },
+    {
+     "text": "That's kind of you to think of me."
+    }
+   ]
+  },
+  {
+   "slot": "gift:disliked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "I'll accept it in the spirit it was meant. Not in the kitchen, though.",
+     "g": "head_shake",
+     "e": "annoyed"
+    },
+    {
+     "text": "Ah. No. Thank you, but no. Perhaps someone with a stronger stomach.",
+     "g": "head_shake",
+     "e": "annoyed"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "day"
+   },
+   "lines": [
+    {
+     "text": "You remembered my birthday. Do you know how few people remember the postmistress's birthday?",
+     "e": "happy"
+    },
+    {
+     "text": "Sixty-nine. Don't look like that, I've earned every one.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "before"
+   },
+   "lines": [
+    {
+     "text": "My birthday's in a few days. I'm only mentioning it so nobody makes a fuss. Nobody."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Good day, {player.short}."
+    },
+    {
+     "text": "I'd best get on. The post doesn't sort itself."
+    },
+    {
+     "text": "Off you go, then. Mind the step."
+    },
+    {
+     "text": "Good day. Don't keep Ezra waiting at your fence, he'll take root."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Come by tomorrow. I'll put the kettle on.",
+     "g": "wave"
+    },
+    {
+     "text": "Good day, {player.short}. You're doing well. I don't say that often.",
+     "g": "wave"
+    }
+   ]
+  }
+ ],
+ "ezra": [
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "You found the hoe, then. Mind the stones by the gate, they bite."
+    },
+    {
+     "text": "Radishes first. Quick, forgiving. Like me, on a good day."
+    },
+    {
+     "text": "Morning, neighbour. Cows are milked. Kettle's on. That's the morning done right."
+    },
+    {
+     "text": "Up early. Abel was up early too. He'd have liked you for it."
+    },
+    {
+     "text": "Morning. Dew's heavy. You'll not need the can till noon."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon. Just walking the fence. It's a long fence. I'm a slow walker."
+    },
+    {
+     "text": "There's the new farmer. How's the soil? Don't say fine. Soil's never fine. It's dry or it's wet."
+    },
+    {
+     "text": "Afternoon, neighbour. Bess was asking after you. That's a cow. She doesn't, really."
+    },
+    {
+     "text": "Leaning on your fence. Hope you don't mind. Abel never minded."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening. Shadows are long. That's the valley telling you to put your tools away."
+    },
+    {
+     "text": "Evening, neighbour. You'll sleep well tonight. Work does that."
+    },
+    {
+     "text": "Still out? The fields keep. They kept for two years without anyone."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}. I brought you nothing, but I thought about it. That counts."
+    },
+    {
+     "text": "There you are. Looked over your rows on my way past. Straight as a church pew. Good."
+    },
+    {
+     "text": "Morning, {player.short}. My knees say rain by Friday. My knees are rarely wrong."
+    },
+    {
+     "text": "Ah, {player.short}. Come and lean. The fence takes two."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. Your field's coming on. Abel would've grumbled. That means it's good."
+    },
+    {
+     "text": "{player.short}. Sit a minute. Nothing grows faster for you watching it."
+    },
+    {
+     "text": "Afternoon. Saw your lamp on late last night. Don't work yourself thin, now."
+    },
+    {
+     "text": "Here's my favourite neighbour. Don't tell the others. There aren't any others."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. Sun's going down pink. Fair tomorrow."
+    },
+    {
+     "text": "Evening. I'll walk you to the lane end. My legs want the stretch."
+    },
+    {
+     "text": "Good evening, {player.short}. Supper's a soup, if you're hungry. It's always a soup."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "spring"
+   },
+   "lines": [
+    {
+     "text": "Spring. Everything starts at once and none of it waits."
+    },
+    {
+     "text": "Plant what the ground wants, not what the catalogue wants. That's the whole secret. Don't tell Mabel I said that."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "summer"
+   },
+   "lines": [
+    {
+     "text": "Hot. Water morning and evening, never at noon. Leaves scald."
+    },
+    {
+     "text": "Summer's a long breath in. Autumn's the breath out."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "autumn"
+   },
+   "lines": [
+    {
+     "text": "Autumn. Best season. Everything you did all year comes home."
+    },
+    {
+     "text": "Woodpile. Start on your woodpile now, while your arms still like you."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "winter"
+   },
+   "lines": [
+    {
+     "text": "Winter. Cows stay in, I stay in, and the soil has a think."
+    },
+    {
+     "text": "Cold, neighbour. My knees are frozen solid. The rest of me's not much better."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rain on the gauge, kettle on the stove. Best kind of morning.",
+     "e": "happy"
+    },
+    {
+     "text": "Rain! Your field just drank its fill for free. Nothing to do but be glad.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     5,
+     10
+    ],
+    "weather": "rain",
+    "mood": "cheerful"
+   },
+   "lines": [
+    {
+     "text": "Rain on the gauge, kettle on the stove. Best kind of morning, {player.short}.",
+     "g": "rub_hands",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "fog"
+   },
+   "lines": [
+    {
+     "text": "Fog. Can't see the far fence. Don't need to. I know where it is."
+    },
+    {
+     "text": "Fog on the low field. Walk careful, the ditch hides in it."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "drought"
+   },
+   "lines": [
+    {
+     "text": "Ground's cracking. Water the young ones first; the old roots will find their own.",
+     "e": "worried"
+    },
+    {
+     "text": "No rain in days. Field's thirsty and so am I.",
+     "e": "worried"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "place": "lark_hollow"
+   },
+   "lines": [
+    {
+     "text": "Leaning on your fence again. It's a good fence. Abel built it in the dry summer of '41."
+    },
+    {
+     "text": "Just admiring your rows from the outside. Best view of a field, from the fence."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ]
+   },
+   "lines": [
+    {
+     "text": "That big stump by your barn. Leave it a season. It'll come out easier when it's rotted."
+    },
+    {
+     "text": "Water before the sun's high. Dark soil is happy soil."
+    },
+    {
+     "text": "If you're going to town, take the lane. The fields look different from the lane."
+    },
+    {
+     "text": "Mabel at the Feed & Seed. Gruff as a gatepost. Best heart in the valley."
+    },
+    {
+     "text": "Radishes in four days, if you water. Five if you forget. They forgive you once."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Abel planted pumpkins along that south row every year. Never won a ribbon. Never stopped trying."
+    },
+    {
+     "text": "I'm eighty, {player.short}. I've seen this valley full and seen it empty. It's filling again. You did a bit of that."
+    },
+    {
+     "text": "Primrose is in calf. Don't tell anyone, she's shy."
+    },
+    {
+     "text": "Agnes thinks I put the ad in the paper. I did. Don't tell her I'm glad I did."
+    },
+    {
+     "text": "My old tractor's in the barn. Runs on stubbornness. Like me."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Hear that on the roof? That's the sound of not watering."
+    },
+    {
+     "text": "Rain like this, the worms come up to see what's what. Good for the soil, worms."
+    }
+   ]
+  },
+  {
+   "slot": "chat:weather_knees",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "My knees ache before rain. Do you hold with that, or is it old men's nonsense?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Knees know things",
+       "reply": "They do. Mine have been right for sixty years. More than Otto, some weeks.",
+       "g": "chuckle",
+       "e": "laughing"
+      },
+      {
+       "score": "neutral",
+       "text": "I listen to the radio myself",
+       "reply": "Otto's fine. Otto's knees are younger, that's all."
+      },
+      {
+       "score": "poor",
+       "text": "Sounds like nonsense to me",
+       "reply": "Hmph. Wait till you're eighty, neighbour. Then we'll talk.",
+       "g": "head_shake"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:best_crop",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "If you could only grow one thing, ever, what would you grow?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Potatoes. They feed everyone",
+       "reply": "Potatoes. Aye. A sensible answer from a sensible farmer.",
+       "g": "nod",
+       "e": "proud"
+      },
+      {
+       "score": "neutral",
+       "text": "Strawberries, for the joy of it",
+       "reply": "Joy's worth something. Not much at the market, mind."
+      },
+      {
+       "score": "poor",
+       "text": "Whatever sells best that week",
+       "reply": "Then you'll chase prices all your life and never know your soil.",
+       "g": "sigh"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:abel",
+   "tags": {
+    "lvl": [
+     2,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Abel farmed your land forty years. Do you mind me talking about him?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Tell me about him",
+       "reply": "He sang to his hens. Badly. They laid anyway. That's the kind of man he was.",
+       "g": "hand_on_chest",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "Whatever helps",
+       "reply": "It helps. It does. Thank you."
+      },
+      {
+       "score": "poor",
+       "text": "It's my farm now",
+       "reply": "Aye. It is. I know it is.",
+       "g": "look_away",
+       "e": "sad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:cows",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Do you think a farm needs animals, or is a field enough?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Animals make it a home",
+       "reply": "They do. A farm without a cow is just a garden that worries.",
+       "g": "nod"
+      },
+      {
+       "score": "neutral",
+       "text": "One thing at a time",
+       "reply": "Wise. Get the field right first. The cows will wait for you."
+      },
+      {
+       "score": "poor",
+       "text": "Animals are too much work",
+       "reply": "Work's not the point. Company's the point.",
+       "g": "shrug"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Well now. Well. I don't know what to say. That's rare for me.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    },
+    {
+     "text": "You've been listening to an old man. Thank you, neighbour.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    },
+    {
+     "text": "That's the nicest thing anyone's brought up my lane in years.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "pumpkin"
+   },
+   "lines": [
+    {
+     "text": "A pumpkin! Abel's pumpkins were never this round. Don't tell him I said so.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "leek_potato_soup"
+   },
+   "lines": [
+    {
+     "text": "Leek and potato. Now that's a soup. That's a proper soup. Sit down, I'll find two spoons.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "honey_bread"
+   },
+   "lines": [
+    {
+     "text": "Honey bread. My Martha baked it Sundays. I haven't had it since. Thank you.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:liked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "That's grand. Thank you, neighbour.",
+     "g": "nod"
+    },
+    {
+     "text": "Good and honest, that. I'll have it with my tea.",
+     "g": "nod"
+    },
+    {
+     "text": "Kind of you. Very kind.",
+     "g": "nod"
+    }
+   ]
+  },
+  {
+   "slot": "gift:neutral",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Thank you. I'll find a use for it."
+    },
+    {
+     "text": "For me? Well. Thank you."
+    },
+    {
+     "text": "That's thoughtful. My shelves are full of thoughtful."
+    }
+   ]
+  },
+  {
+   "slot": "gift:disliked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Ah. My stomach and that thing are not on speaking terms.",
+     "g": "head_shake"
+    },
+    {
+     "text": "Kindly meant, I'm sure. I'll give it to the hens. They'll not want it either.",
+     "g": "head_shake"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "day"
+   },
+   "lines": [
+    {
+     "text": "Eighty-one. Nobody's mentioned it but you. That's how I like it, mostly.",
+     "e": "happy"
+    },
+    {
+     "text": "My birthday. You remembered. Bess didn't. Bess never does.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "before"
+   },
+   "lines": [
+    {
+     "text": "My birthday's coming. I'm not saying so you'll fuss. I'm saying so you'll know."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {},
+   "lines": [
+    {
+     "text": "That'll do. Off you go."
+    },
+    {
+     "text": "I'll let you get on, neighbour."
+    },
+    {
+     "text": "Mind how you go."
+    },
+    {
+     "text": "Right then. Cows won't milk themselves. They keep asking."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "See you at the fence, {player.short}.",
+     "g": "tip_hat"
+    },
+    {
+     "text": "Go on, then. And eat something proper tonight.",
+     "g": "tip_hat"
+    }
+   ]
+  }
+ ],
+ "june": [
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, love! Sit anywhere. Not there, that's Ezra's. Anywhere else."
+    },
+    {
+     "text": "Oh, it's the new farmer! Coffee? Tea? Toast? All three? All three."
+    },
+    {
+     "text": "Morning! You look like you've been up since five. Have you been up since five? Sit, sit."
+    },
+    {
+     "text": "Good morning! Griddle's hot, coffee's strong, gossip's fresh. Pick two."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, love! Lunch rush is over, so you get me all to yourself. Lucky you."
+    },
+    {
+     "text": "Oh, hello! Agnes was just in. She said nice things about you. I'll tell you which ones if you buy pie."
+    },
+    {
+     "text": "Hello, hello! You've got mud on your nose. No, other side. There."
+    },
+    {
+     "text": "Afternoon! Soup of the day is leek. Soup of yesterday was also leek. Ezra brought leeks."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, love! Supper's Thursday to Saturday. Tonight it's just me and the washing up."
+    },
+    {
+     "text": "Evening! Out late? Bram's somewhere by the lake. Send him home if you see him."
+    },
+    {
+     "text": "Oh, hello! I'm closing up. Want the last slice? Go on. It'll only go to Calvin."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}! Your usual? You have a usual now. Congratulations."
+    },
+    {
+     "text": "There's my favourite farmer! Don't tell Ezra. He thinks he's my favourite farmer."
+    },
+    {
+     "text": "{player.short}! Oh, you'll never guess what happened at the post office yesterday. Sit down."
+    },
+    {
+     "text": "Morning, love. I saved you the window seat. I shooed a man out of it. A nice man."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "{player.short}! I made too much pie. On purpose. Have some."
+    },
+    {
+     "text": "Afternoon, love. Calvin says hello. Calvin didn't say hello, but he would have."
+    },
+    {
+     "text": "Oh good, it's you. I need someone to taste this. It's either brilliant or terrible."
+    },
+    {
+     "text": "There you are! Bram says your field's the best kept in the valley. Bram doesn't say things about fields."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}! Sit with me a minute. My feet have stopped working."
+    },
+    {
+     "text": "Evening, love. Long day? You look it. That's a compliment, from a cook."
+    },
+    {
+     "text": "Oh, {player.short}. Stay for a cup. The kitchen's warm and the dishes can wait."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "spring"
+   },
+   "lines": [
+    {
+     "text": "Spring! New greens on the menu. Your spinach, maybe? I pay fair. Ask anyone. Ask Agnes."
+    },
+    {
+     "text": "Spring cleaning. I found a fork from 1931 behind the stove. Still works."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "summer"
+   },
+   "lines": [
+    {
+     "text": "Summer! Iced tea's on. Lemonade's on. Me, I'm melting. Sit by the fan."
+    },
+    {
+     "text": "Picnic season. Sunday at the lake, everyone welcome. Bring something. Or just bring you."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "autumn"
+   },
+   "lines": [
+    {
+     "text": "Autumn! Pumpkin everything. Pumpkin soup, pumpkin pie. Pumpkin. Everything."
+    },
+    {
+     "text": "Harvest Show soon. Delphine and I are entering the same pie. Again. Neither of us will back down."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "winter"
+   },
+   "lines": [
+    {
+     "text": "Winter, love! Soup's on all day. Come in out of the cold."
+    },
+    {
+     "text": "Cold enough to freeze the gossip. Nearly. Not quite. I'll tell you everything."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "clear"
+   },
+   "lines": [
+    {
+     "text": "What a morning! Sun on the windows. Everybody's happier with sun on the windows.",
+     "e": "happy"
+    },
+    {
+     "text": "Lovely day! Even Ezra smiled. I think. It might have been wind.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "storm"
+   },
+   "lines": [
+    {
+     "text": "Oh, I hate storms. The lights flicker and the milk goes funny. Sit in the middle, away from the windows.",
+     "e": "worried"
+    },
+    {
+     "text": "Thunder! Calvin's checking the generator. Calvin says it's fine. Calvin always says it's fine.",
+     "e": "worried"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rain! Diner's full of wet farmers. Lovely, steamy, full. Find a corner."
+    },
+    {
+     "text": "Hang your coat by the stove, love. It'll be dry by pie."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "place": "kettle"
+   },
+   "lines": [
+    {
+     "text": "Welcome to the Kettle! Sit anywhere. Coffee's coming whether you want it or not."
+    },
+    {
+     "text": "The Kettle's open! Breakfast till eleven, lunch till three, gossip all day."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ]
+   },
+   "lines": [
+    {
+     "text": "Calvin's my husband. The garage. He fixes anything with a motor and nothing with feelings."
+    },
+    {
+     "text": "Bram's sixteen. He wants a raft. I want him to want a job. We'll meet in the middle."
+    },
+    {
+     "text": "Delphine bakes the bread. I bake the pies. We don't talk about whose pie is better. We do, constantly."
+    },
+    {
+     "text": "Agnes comes in every day at noon. Booth two. If someone's in booth two, she waits."
+    },
+    {
+     "text": "Anything fresh you grow, I'll buy. Fresh food, fresh menu, fresh customers. That's the plan."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Oh, you'll never guess. Teodor's been practising pickles for the Harvest Show since March. March!"
+    },
+    {
+     "text": "My mother's recipe cards are in a tin under the counter. I'll show you one day. Not today. One day."
+    },
+    {
+     "text": "Calvin and Hugo had a darts match at the inn. Nobody won. Nobody ever wins. That's not how darts works, love."
+    },
+    {
+     "text": "Between us, {player.short}, the diner's busier since you came. People like a new face. And your radishes."
+    },
+    {
+     "text": "I'd like a proper Saturday night here again. Music on the wireless. Full tables. Wouldn't that be something?"
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rainy days are pie days. Don't ask me why. It's a rule."
+    },
+    {
+     "text": "Fogged windows, full tables. I love a wet Tuesday."
+    }
+   ]
+  },
+  {
+   "slot": "chat:best_breakfast",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Settle something for me. The best breakfast: eggs, pancakes or porridge?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Pancakes, every time",
+       "reply": "Pancakes! I knew I liked you. Calvin says porridge. Calvin is wrong.",
+       "g": "laugh",
+       "e": "laughing"
+      },
+      {
+       "score": "neutral",
+       "text": "Whatever's going",
+       "reply": "Whatever's going. A diner's favourite customer.",
+       "g": "thumbs_up"
+      },
+      {
+       "score": "poor",
+       "text": "I skip breakfast",
+       "reply": "Skip breakfast? Sit down. Right now. Sit.",
+       "g": "hands_on_hips",
+       "e": "annoyed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:gossip",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Oh, you'll never guess what I heard. Do you want to hear it? You want to hear it.",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Tell me everything",
+       "reply": "Right. So. Margo and Teodor were seen at the same table. Arguing about flour, but still.",
+       "g": "lean_in",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "Only if it's kind",
+       "reply": "It's kind. Mostly kind. Kind-ish. I'll save it for Agnes."
+      },
+      {
+       "score": "poor",
+       "text": "I'd rather not",
+       "reply": "Oh. Well. Your loss, love. It was a good one, too.",
+       "g": "shrug"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:storms",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Otto says a storm this week. I hate storms. Do you hate storms?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "I'll check on you if it comes",
+       "reply": "Would you? Oh, love. That's sweet. Calvin will be under the van, so.",
+       "g": "hand_on_chest",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "They pass soon enough",
+       "reply": "They do pass. Not soon enough, though. Never soon enough."
+      },
+      {
+       "score": "poor",
+       "text": "I love a good storm",
+       "reply": "You and Otto. Two of you. Lord, give me strength.",
+       "g": "hand_to_forehead"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:pie_rival",
+   "tags": {
+    "lvl": [
+     2,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Delphine's apple pie or mine. Be honest. No, don't be honest. Be honest.",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Yours, without a doubt",
+       "reply": "Without a doubt! I'll tell her. No, I won't. Yes, I will.",
+       "g": "laugh",
+       "e": "laughing"
+      },
+      {
+       "score": "neutral",
+       "text": "I couldn't possibly choose",
+       "reply": "Coward. A wise coward. Have a slice of both."
+      },
+      {
+       "score": "poor",
+       "text": "Delphine's",
+       "reply": "Delphine's. Right. Right. That's fine. That's completely fine.",
+       "g": "arms_crossed",
+       "e": "annoyed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh, love! For me? You shouldn't have. You absolutely should have.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    },
+    {
+     "text": "Oh, you've been asking about me! That's the sweetest thing. Come here.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    },
+    {
+     "text": "Look at that! I'm going to tell everyone. I'm going to tell Agnes first.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "pumpkin_soup"
+   },
+   "lines": [
+    {
+     "text": "Pumpkin soup! Somebody else's pumpkin soup! Do you know how rare that is for a cook?",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "apple_pie"
+   },
+   "lines": [
+    {
+     "text": "An apple pie. For me. Oh, and it's good. Don't tell Delphine I said that.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "cranberry"
+   },
+   "lines": [
+    {
+     "text": "Cranberries! Sauce, muffins, tarts. Oh, I've got plans for these.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:liked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh, lovely! That's going straight on the menu.",
+     "g": "nod"
+    },
+    {
+     "text": "Thank you, love! I'll put it to good use.",
+     "g": "nod"
+    },
+    {
+     "text": "How kind! Calvin's going to be jealous.",
+     "g": "nod"
+    }
+   ]
+  },
+  {
+   "slot": "gift:neutral",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh, thank you! I'm sure I'll find a use for it."
+    },
+    {
+     "text": "That's sweet of you, love."
+    },
+    {
+     "text": "For me? Well, thank you!"
+    }
+   ]
+  },
+  {
+   "slot": "gift:disliked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh. Oh, no. Not in my kitchen, love. Sorry.",
+     "g": "head_shake",
+     "e": "annoyed"
+    },
+    {
+     "text": "I can't stand those. I'll give it to Bram. Bram eats anything.",
+     "g": "head_shake",
+     "e": "annoyed"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "day"
+   },
+   "lines": [
+    {
+     "text": "You remembered! Everyone remembered. Agnes told everyone. I'm going to cry into the soup.",
+     "e": "happy"
+    },
+    {
+     "text": "My birthday! Thirty-eight. Calvin made me breakfast. I had to fix it after. Still.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "before"
+   },
+   "lines": [
+    {
+     "text": "Birthday's coming up! I'm not saying for any reason. Pumpkin soup. For no reason."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Off you go, love!"
+    },
+    {
+     "text": "Come back soon! I'll have something warm on."
+    },
+    {
+     "text": "Mind the step! Everyone trips on the step."
+    },
+    {
+     "text": "Bye, love. Eat something green."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "See you tomorrow, {player.short}! Window seat's yours.",
+     "g": "wave"
+    },
+    {
+     "text": "Bye, love! Don't be a stranger. You're not a stranger. Don't become one.",
+     "g": "wave"
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Fresh in? Let's see what you've got, love. The Kettle pays fair."
+    },
+    {
+     "text": "I'm buying greens this week. And eggs. Always eggs."
+    },
+    {
+     "text": "Bring me anything fresh and I'll make something lovely out of it."
+    },
+    {
+     "text": "Today's menu needs radishes. And whatever else you're hiding in that bag."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "For you, {player.short}, a little extra. Don't tell Calvin, he does the sums."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, love! Ovens are on. What've you got for me today?"
+    },
+    {
+     "text": "Early! Sit, sit. Show me what's fresh before Delphine gets it."
+    },
+    {
+     "text": "Morning. Greens, eggs, anything with dew still on it, love."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, love. Lunch rush is done. Let's see your basket."
+    },
+    {
+     "text": "Oh, you'll never guess who was in. Later. What have you brought?"
+    },
+    {
+     "text": "Afternoon. I'm short on greens for supper. Tell me you've got greens."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, love. Kitchen's winding down but I'll still take good veg."
+    },
+    {
+     "text": "Late one! Quick, before I put the lamps out."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}! Tea's poured. On the house. Don't argue."
+    },
+    {
+     "text": "{player.short}, love! I saved you a bun. Now, what's in the bag?"
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. You always bring the good stuff. Let's see."
+    },
+    {
+     "text": "There's my favourite farmer. Don't tell the others, love."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. Sit a minute. Then sell me everything."
+    }
+   ]
+  }
+ ],
+ "mabel": [
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning. You'll be wanting seeds."
+    },
+    {
+     "text": "Hmph. Early. That's a start."
+    },
+    {
+     "text": "Morning. Ground's soft after last night. Good day to plant."
+    },
+    {
+     "text": "You're the one with the radishes. Ezra won't stop talking about them."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon. Don't touch the sacks, they're stacked how I like them."
+    },
+    {
+     "text": "Back again. Running out of seed already, or just running?"
+    },
+    {
+     "text": "Afternoon. Wipe your boots. No, the other boot."
+    },
+    {
+     "text": "Hmph. The new farmer. Ezra says you're all right. We'll see."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening. I'm shut. Tomorrow at seven."
+    },
+    {
+     "text": "Evening. Out walking? Good for the legs. Bad for the field, if you're not in it."
+    },
+    {
+     "text": "Shop's closed. I'm not. What is it?"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}. Kettle's on in the back. Don't tell the other customers."
+    },
+    {
+     "text": "There you are. Saved you a sack of the good compost. Don't argue."
+    },
+    {
+     "text": "Morning. Your rows looked straight from the lane. I noticed. I notice everything."
+    },
+    {
+     "text": "{player.short}. Good. I wanted somebody who knows a seed from a stone."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. Your cauliflowers are coming on. Don't let them bolt."
+    },
+    {
+     "text": "{player.short}. Sit on that sack a minute. Not that one. That one."
+    },
+    {
+     "text": "Afternoon. Ruben says you've a good eye for a field. Ruben's not wrong often."
+    },
+    {
+     "text": "You look tired. Eat something green. Then come back and buy more green."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. I'm in my own plot. Weeds don't take evenings off."
+    },
+    {
+     "text": "Evening. Walk with me to the gate. My knees like company."
+    },
+    {
+     "text": "Evening, {player.short}. Long day? Good. Long days grow things."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "spring"
+   },
+   "lines": [
+    {
+     "text": "Spring. Peas in early, potatoes after the frost. Don't argue with spring."
+    },
+    {
+     "text": "Spring rush. Half the valley in here wanting the same six seeds."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "summer"
+   },
+   "lines": [
+    {
+     "text": "Summer. Water deep, not often. Shallow roots, lazy plants."
+    },
+    {
+     "text": "Hot. The sunflower lot are in buying sunflowers. Can't eat a sunflower. Well. The seeds."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "autumn"
+   },
+   "lines": [
+    {
+     "text": "Autumn. Save your best seeds. Next year starts now."
+    },
+    {
+     "text": "Harvest Show soon. I judge the seedlings. I'm not soft."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "winter"
+   },
+   "lines": [
+    {
+     "text": "Winter. Nothing to plant, so I count the seed tins. Twice."
+    },
+    {
+     "text": "Cold. Kale doesn't mind. Be more like kale."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rain. Crops need it. So do I, a bit.",
+     "e": "happy"
+    },
+    {
+     "text": "Good rain, this. Soaking, not drowning. Best kind.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "drought"
+   },
+   "lines": [
+    {
+     "text": "Dry as a biscuit out there. Water the roots, not the leaves.",
+     "e": "worried"
+    },
+    {
+     "text": "No rain. I've had three people in asking for rain seeds. There's no such thing.",
+     "e": "worried"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "place": "feed_seed"
+   },
+   "lines": [
+    {
+     "text": "Feed & Seed. Seeds on the left, feed on the right, me in the middle."
+    },
+    {
+     "text": "What'll it be? I've got what you need and a fair bit you don't."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ]
+   },
+   "lines": [
+    {
+     "text": "Spinach is quick. Lettuce is fussy. Radish forgives you. Start with radish."
+    },
+    {
+     "text": "A seed that won't ripen before the season ends is money in the ground. Check the date."
+    },
+    {
+     "text": "Flowers. Hmph. Pretty. Can't make a soup out of pretty."
+    },
+    {
+     "text": "Ruben's out back with the pens. He'll talk to you about animals till your ears fall off."
+    },
+    {
+     "text": "Ezra and I were at school together. He was slow then, too."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "My Harold kept a seed tin. All empty packets now. I keep it anyway."
+    },
+    {
+     "text": "You water better than most. Don't let it go to your head. Let it go to your roots."
+    },
+    {
+     "text": "If the soil's grey and tired, give it compost and a season of clover. It'll thank you."
+    },
+    {
+     "text": "Pilar wants me to stock tulips. I said I'll stock tulips when tulips feed people."
+    },
+    {
+     "text": "You've a good hand with a hoe, {player.short}. I said it once. That's all you get."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rainy day. I knit between customers. Don't look, it's a scarf, probably."
+    },
+    {
+     "text": "Rain's done half your work for you. Spend the other half wisely."
+    }
+   ]
+  },
+  {
+   "slot": "chat:seed_saving",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Do you save your own seed, or buy fresh every season?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Save the best of each crop",
+       "reply": "Right answer. Best plant, best seed. That's how heirlooms are made.",
+       "g": "nod",
+       "e": "proud"
+      },
+      {
+       "score": "neutral",
+       "text": "Buy fresh, it's simpler",
+       "reply": "Simpler for me, too. I'm the one selling it. Hmph."
+      },
+      {
+       "score": "poor",
+       "text": "What's the difference?",
+       "reply": "The difference is forty years of good radishes. Think about it.",
+       "g": "wag_finger"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:flowers",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Pilar says every farm should grow flowers. What do you say?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "A few, for the bees",
+       "reply": "For the bees. Hmph. Fine. Bees are useful.",
+       "g": "shrug"
+      },
+      {
+       "score": "neutral",
+       "text": "Whatever sells",
+       "reply": "Practical. I'll give you that."
+      },
+      {
+       "score": "poor",
+       "text": "Flowers over vegetables any day",
+       "reply": "Then go and buy from Pilar. Go on.",
+       "g": "arms_crossed",
+       "e": "annoyed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:rain_or_shine",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Rain all week or sun all week. Which would you take, for your field?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Rain. You can't make rain",
+       "reply": "Can't make rain. Exactly. You can always carry water.",
+       "g": "nod"
+      },
+      {
+       "score": "neutral",
+       "text": "A bit of both",
+       "reply": "Everyone says a bit of both. The sky doesn't listen."
+      },
+      {
+       "score": "poor",
+       "text": "Sun, every time",
+       "reply": "Sun, and then you're out with a can at midnight. Hmph."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:soil",
+   "tags": {
+    "lvl": [
+     2,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "When your soil goes tired, what do you do about it?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Compost and let it rest",
+       "reply": "Rest. Yes. Even ground needs a Sunday.",
+       "e": "proud"
+      },
+      {
+       "score": "neutral",
+       "text": "Plant something different",
+       "reply": "Rotation. Good. Not enough on its own."
+      },
+      {
+       "score": "poor",
+       "text": "Keep planting, it'll be fine",
+       "reply": "It won't be fine. It'll be tired and so will you."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Hmph. Well. That's very good, that is. Thank you.",
+     "g": "nod",
+     "e": "happy"
+    },
+    {
+     "text": "You've been asking Ezra what I like. Haven't you. Thank you.",
+     "g": "nod",
+     "e": "happy"
+    },
+    {
+     "text": "Don't make a habit of it. Do make a habit of it.",
+     "g": "nod",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "cauliflower"
+   },
+   "lines": [
+    {
+     "text": "Now that's a cauliflower. Tight head, no brown. Did you grow this? Hmph. Good.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "nettle_soup"
+   },
+   "lines": [
+    {
+     "text": "Nettle soup. Most people don't bother. You bothered. Thank you.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "leek_potato_soup"
+   },
+   "lines": [
+    {
+     "text": "Leek and potato. Harold's favourite. I'll have it tonight, by the window.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:liked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "That'll do nicely. Thank you.",
+     "g": "nod"
+    },
+    {
+     "text": "Useful. I like useful.",
+     "g": "nod"
+    },
+    {
+     "text": "Thank you, {player.short}. That's a proper gift.",
+     "g": "nod"
+    }
+   ]
+  },
+  {
+   "slot": "gift:neutral",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Hmph. Thank you, I suppose."
+    },
+    {
+     "text": "I'll find a shelf for it."
+    },
+    {
+     "text": "For me? Well. Thank you."
+    }
+   ]
+  },
+  {
+   "slot": "gift:disliked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Flowers. You brought me flowers. Have you met me?",
+     "g": "arms_crossed",
+     "e": "annoyed"
+    },
+    {
+     "text": "No. Thank you, but no. Take that back home with you.",
+     "g": "arms_crossed",
+     "e": "annoyed"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "day"
+   },
+   "lines": [
+    {
+     "text": "Who told you? Ezra. It was Ezra. Hmph. Thank you.",
+     "e": "happy"
+    },
+    {
+     "text": "Sixty-two today. Don't sing.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "before"
+   },
+   "lines": [
+    {
+     "text": "My birthday's coming. Ezra will tell you. Ignore Ezra."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Right. Off you go."
+    },
+    {
+     "text": "That's that, then."
+    },
+    {
+     "text": "Mind the step."
+    },
+    {
+     "text": "Go on. Your field's waiting."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Come by tomorrow, {player.short}. I'll have the kettle on.",
+     "g": "nod"
+    },
+    {
+     "text": "Look after those rows.",
+     "g": "nod"
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Seeds on the left. Feed on the right. Ask before you open anything."
+    },
+    {
+     "text": "Peas are cheap today: the rain did them good."
+    },
+    {
+     "text": "If it won't ripen before the season ends, I'll tell you. Don't buy it anyway."
+    },
+    {
+     "text": "Compost's fresh in. Your soil will thank you. I won't, I'm a shopkeeper."
+    },
+    {
+     "text": "Spinach is good value this week. Quick, too."
+    },
+    {
+     "text": "What'll it be? And don't say \"just looking\". Nobody just looks."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Friends' price for you. Don't spread it about."
+    },
+    {
+     "text": "For you, the good sack from the back. The top one's for strangers."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning. Seed's just in off the cart. Mind the sacks, they're not stacked yet."
+    },
+    {
+     "text": "Early. Good. The best packets go before nine."
+    },
+    {
+     "text": "Morning. Rain's coming, or it isn't. Either way you'll want seed."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon. Most of the morning crowd's been and gone. Plenty left."
+    },
+    {
+     "text": "Back for more? Good. Seed's no use sitting in my drawers."
+    },
+    {
+     "text": "Afternoon. Have a look. Ask if a packet's past its season. I'll tell you straight."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Quick, I'm closing. Seeds don't need you to dawdle."
+    },
+    {
+     "text": "Evening. I'll keep the lamp on a minute. Only a minute."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}. I put the good packets at the front for you. Don't tell anyone."
+    },
+    {
+     "text": "{player.short}. Kettle's on in the back. Shop first, tea after."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. Your rows need feeding. Compost's by the door."
+    },
+    {
+     "text": "There you are. I was saving this sack for somebody sensible."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. I'll stay open for you. Hmph. Just this once. Again."
+    }
+   ]
+  }
+ ],
+ "otto": [
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Mmf. Morning. Forecast's done. Now I sleep. Speak softly.",
+     "e": "tired"
+    },
+    {
+     "text": "Ah. Morning. I've been up since five. Well, since last night. It's all one long morning to me.",
+     "e": "tired"
+    },
+    {
+     "text": "Good morning! Grey sky from the west. Splendid. Coffee. I need coffee.",
+     "e": "tired"
+    },
+    {
+     "text": "You're the farmer! Do you keep a rain gauge? You should keep a rain gauge.",
+     "e": "tired"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon! I'm on my instrument walk. Rain gauge, barometer, the weathervane on the chapel. Busy, busy."
+    },
+    {
+     "text": "Hello! Do you feel that? Pressure's dropping. No? Oh. It's very subtle."
+    },
+    {
+     "text": "Afternoon! Otto Fairweather. Valley Radio. Forecasts at six, noon and six again. I'm usually right."
+    },
+    {
+     "text": "Ah, the new farmer. Your field faces south. Lucky. Very lucky. More sun than you deserve."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening! Wind's backing to the south-west. Rain by morning, I'd say. Fairly sure."
+    },
+    {
+     "text": "Good evening! The night is when the far stations come in. Ships, other valleys, a man who reads poetry."
+    },
+    {
+     "text": "Out late? Good. Look up. No clouds. The stars are doing their best work tonight."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}. Your gauge said four millimetres. Mine said five. We'll call it four and a half."
+    },
+    {
+     "text": "{player.short}! Did you hear the forecast? Was it clear? Was I clear? Lottie says I mumble."
+    },
+    {
+     "text": "Morning. I dreamt of a perfect cold front. Then I woke up. Coffee, please."
+    },
+    {
+     "text": "Ah, {player.short}. Come up the hill some time. The view of the weather is better from the top."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "{player.short}! Look at those clouds. Cumulus. Fair-weather cumulus. Like sheep with ambitions."
+    },
+    {
+     "text": "Afternoon, {player.short}. I've been arguing with Fergus. He says the lake tells him the weather. Nonsense."
+    },
+    {
+     "text": "Hello, hello! Lottie's doing the noon reading today. She's better at it than me. Don't tell her."
+    },
+    {
+     "text": "There you are! I want to show you a cloud. That one. No. It's gone. It was a good one."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}! Wind's in the right place. Beautiful evening. Meteorologically speaking."
+    },
+    {
+     "text": "Good evening! Iris beat me at chess again. I blame the humidity."
+    },
+    {
+     "text": "{player.short}! I was just listening to a ship forecast from the coast. Gale warnings. Lovely."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "time": "night",
+    "season": "spring"
+   },
+   "lines": [
+    {
+     "text": "Spring night. Listen. Frogs. Frogs know the weather too. Don't tell Fergus."
+    },
+    {
+     "text": "Late out! Good. Clear spring nights mean frost by dawn. Cover your seedlings."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "spring"
+   },
+   "lines": [
+    {
+     "text": "Spring! Showers and sun, sun and showers. Splendid variety. A forecaster's playground."
+    },
+    {
+     "text": "Showery weather. Bring a coat. Then take it off. Then put it on."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "summer"
+   },
+   "lines": [
+    {
+     "text": "Summer. Long dull spells of sunshine. I'll cope. Somehow."
+    },
+    {
+     "text": "Thunderstorms in the hills this time of year. Wonderful. Absolutely wonderful."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "autumn"
+   },
+   "lines": [
+    {
+     "text": "Autumn! Gales, fog, first frost. My favourite chapter of the year."
+    },
+    {
+     "text": "The leaves turn when the nights cool. Not when the calendar says. Trust the nights."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "winter"
+   },
+   "lines": [
+    {
+     "text": "Winter! The air's so clear the radio reaches three valleys over. Glorious."
+    },
+    {
+     "text": "Snow coming. I can smell it. That's not science. It's experience."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "storm"
+   },
+   "lines": [
+    {
+     "text": "A storm! A proper one! Isn't it marvellous? Don't stand under trees.",
+     "g": "rub_hands",
+     "e": "happy"
+    },
+    {
+     "text": "Did you see that lightning? Forked! Over Haskett Wood! I counted to six. Two kilometres. Splendid!",
+     "g": "rub_hands",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "heatwave"
+   },
+   "lines": [
+    {
+     "text": "Heatwave. No wind, no cloud, nothing to report. I've read the same sentence on air four times.",
+     "e": "tired"
+    },
+    {
+     "text": "Still air. Dull air. I'm wilting, {player.short}. Not from the heat. From boredom.",
+     "e": "tired"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "fog"
+   },
+   "lines": [
+    {
+     "text": "Fog! Radiation fog, from the clear night. It'll burn off by eleven. Probably. Fairly sure.",
+     "e": "happy"
+    },
+    {
+     "text": "Ah, fog. The valley's wearing a blanket. Mind the ditches.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rain! As forecast. You heard me say it. Agnes heard me say it. Write it down, someone."
+    },
+    {
+     "text": "Lovely steady rain. Four millimetres an hour. Your field's drinking well."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "place": "radio"
+   },
+   "lines": [
+    {
+     "text": "Valley Radio, Beacon Hill! Mind the cables. And the other cables. And that cable."
+    },
+    {
+     "text": "Welcome to the shack! Everything here is either a radio or a barometer. Or tea."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ]
+   },
+   "lines": [
+    {
+     "text": "The forecast is on the radio at seven, noon and six. And the TV at seven in the evening, when it works."
+    },
+    {
+     "text": "Three days ahead is as far as I go. Four if I'm feeling brave. Never five."
+    },
+    {
+     "text": "\"Fairly sure\" means I'd bet my hat. \"Sure\" means I'd bet my good hat. \"Maybe\" means bring a coat."
+    },
+    {
+     "text": "The radio mast coughs static in a north wind. It needs work. Everything up here needs work."
+    },
+    {
+     "text": "Lottie Vance helps me at the desk. She has a voice for radio. I have a face for it."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "I've kept a weather diary every day for thirty-one years. Rain, wind, cloud. And what I had for lunch."
+    },
+    {
+     "text": "Between us, {player.short}, I was wrong about last Tuesday. Don't tell Agnes. She'll frame it."
+    },
+    {
+     "text": "If the mast is ever fixed, Lottie could do a proper show. Music, news, the market. I'd love that for her."
+    },
+    {
+     "text": "Fergus says a still lake means rain. I've checked. Sixty per cent of the time. Annoyingly decent."
+    },
+    {
+     "text": "Iris and I have played chess every Thursday for twelve years. She's won every one. I keep score anyway."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Hear that? That's a front coming through. I could listen all day. I often do."
+    },
+    {
+     "text": "Rain drums differently on every roof. Yours is a tin-roof alto. The shack's a tenor."
+    }
+   ]
+  },
+  {
+   "slot": "chat:forecast_trust",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Be honest. When I say \"fairly sure\", do you believe me?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "I water by your forecast",
+       "reply": "You water by my forecast! That's the nicest thing anyone's said all year.",
+       "g": "hand_on_chest",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "Mostly, yes",
+       "reply": "Mostly. I'll take mostly. Mostly is a fine forecast."
+      },
+      {
+       "score": "poor",
+       "text": "I look out the window instead",
+       "reply": "The window! The window only knows about now. I know about Thursday.",
+       "g": "wag_finger",
+       "e": "annoyed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:storms",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "A storm's coming Thursday! What do you do when the thunder starts?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Watch it from the porch",
+       "reply": "A kindred spirit! Come up the hill next time. Bring a coat. Bring two.",
+       "g": "laugh",
+       "e": "laughing"
+      },
+      {
+       "score": "neutral",
+       "text": "Close the shutters and wait",
+       "reply": "Sensible. Boring, but sensible."
+      },
+      {
+       "score": "poor",
+       "text": "Hide under the bed",
+       "reply": "Under the bed! You'll miss the whole show.",
+       "g": "head_shake"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:lake_tells",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Fergus swears the lake tells him the weather. Do you believe a lake can do that?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "The lake and the radio both",
+       "reply": "Both! Diplomatic. Fergus would like you. So do I.",
+       "g": "chuckle"
+      },
+      {
+       "score": "neutral",
+       "text": "I've never asked it",
+       "reply": "Ha! Nobody has. Except Fergus. Every morning."
+      },
+      {
+       "score": "poor",
+       "text": "The lake's never wrong",
+       "reply": "Never wrong? It was wrong last Tuesday! So was I. That's not the point.",
+       "g": "arms_crossed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:stars",
+   "tags": {
+    "lvl": [
+     2,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "On a clear night I can name every star over the valley. Well, the ones we've named. Do you look up?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Every clear night",
+       "reply": "Every clear night! Then you know the Plough-Handle and the Shepherd's Lamp.",
+       "g": "point",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "Now and then",
+       "reply": "Now and then. That's a start. They'll still be there."
+      },
+      {
+       "score": "poor",
+       "text": "I'm asleep by then",
+       "reply": "Asleep! With all that up there? Well. Farmers.",
+       "g": "shrug"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Splendid! Absolutely splendid. You've made an old forecaster very happy.",
+     "g": "rub_hands",
+     "e": "happy"
+    },
+    {
+     "text": "For me? Oh, that's marvellous. Better than a cold front. Nearly.",
+     "g": "rub_hands",
+     "e": "happy"
+    },
+    {
+     "text": "I'll be up all night anyway. Now I'll be up all night and happy.",
+     "g": "rub_hands",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "hot_cocoa"
+   },
+   "lines": [
+    {
+     "text": "Hot cocoa! For the night shift! Oh, you understand me completely.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "blueberry_pancakes"
+   },
+   "lines": [
+    {
+     "text": "Blueberry pancakes. I'll have them at three in the morning, with the far stations. Bliss.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "honey"
+   },
+   "lines": [
+    {
+     "text": "Honey! In my tea, in my porridge, on my toast. Thank you, thank you.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:liked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "How kind! I'll have it during the noon forecast. Quietly.",
+     "g": "nod"
+    },
+    {
+     "text": "Thank you! That's very good of you.",
+     "g": "nod"
+    },
+    {
+     "text": "Lovely. I'll write it in the weather diary. Under \"nice things\".",
+     "g": "nod"
+    }
+   ]
+  },
+  {
+   "slot": "gift:neutral",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh! Thank you. Very kind."
+    },
+    {
+     "text": "For me? How unexpected. Thank you."
+    },
+    {
+     "text": "Thank you, {player.short}. I'll find a shelf. Between the barometers."
+    }
+   ]
+  },
+  {
+   "slot": "gift:disliked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Ah. No. Rhubarb and I have a long history, and none of it good.",
+     "g": "head_shake",
+     "e": "annoyed"
+    },
+    {
+     "text": "Radish. I'm sorry. My tongue goes numb just looking at it.",
+     "g": "head_shake",
+     "e": "annoyed"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "day"
+   },
+   "lines": [
+    {
+     "text": "My birthday! I forecast it would be a good one. For once, I was entirely right.",
+     "e": "happy"
+    },
+    {
+     "text": "Fifty-nine today. Clear skies, light winds and a present. Perfect conditions.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "before"
+   },
+   "lines": [
+    {
+     "text": "My birthday's in a few days. The outlook: cheerful, with a chance of cake."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Right! Back to the instruments."
+    },
+    {
+     "text": "Mind the weather! I mean that kindly."
+    },
+    {
+     "text": "Off I go. The barometer won't read itself."
+    },
+    {
+     "text": "Cheerio! Listen at six."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Come up the hill some evening, {player.short}. I'll show you a storm. If one comes.",
+     "g": "wave"
+    },
+    {
+     "text": "Goodbye! I'll mention your farm on the radio. Just in passing. Very professionally.",
+     "g": "wave"
+    }
+   ]
+  }
+ ],
+ "teodor": [
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Now then! A customer before eight. That's a good sign. I think. Is it a good sign?"
+    },
+    {
+     "text": "Morning! Flour's in, oil's in, the bread man's late. Can't complain. Well, I could."
+    },
+    {
+     "text": "Good morning. Vance General Store, est. a long time ago. Teodor Vance, at your service."
+    },
+    {
+     "text": "Morning! Is it going to rain? Otto says rain. I've put the umbrellas by the door just in case."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon! Mind the tins, I've stacked them in a pyramid. It's taken me all morning."
+    },
+    {
+     "text": "Ah, the new farmer. Do you need sugar? Everyone needs sugar. Most people don't know it yet."
+    },
+    {
+     "text": "Afternoon. Quiet day. Quiet days worry me. Busy days worry me too, but differently."
+    },
+    {
+     "text": "Hello, hello. Lottie's on the radio counter if you're after music. I'm on everything else."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening! I'm just counting the till. Twice. Three times if it doesn't add up."
+    },
+    {
+     "text": "Evening. Shop's shut, but I'm still here. I'm always still here."
+    },
+    {
+     "text": "Good evening. Lights are on in the back. Lottie's listening to something loud."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}! I've put a tin of the good tea aside for you. Don't tell Margo."
+    },
+    {
+     "text": "Ah, {player.short}! Just the person. Do you think it'll rain? Everyone says something different."
+    },
+    {
+     "text": "Now then, {player.short}. Your radishes sold well at the Kettle. June told me. June tells me everything."
+    },
+    {
+     "text": "Morning! I counted. You've been in eleven times this season. A record, for a newcomer."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "{player.short}! Come in, come in. Mind the pyramid."
+    },
+    {
+     "text": "Afternoon, {player.short}. Lottie asked about you. Well, she asked who the new farmer was. Close enough."
+    },
+    {
+     "text": "There you are. I was just telling the cat about you. The store cat. He wasn't interested."
+    },
+    {
+     "text": "Afternoon. Prices are steady, the van's running, nobody's complaining. I'm worried. It's too good."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. Stay for a cup? I've a chair that nobody sits in."
+    },
+    {
+     "text": "Evening! Lottie's gone up to Otto's hill again. Radio this, radio that. She's happy, I suppose."
+    },
+    {
+     "text": "Good evening. I'm doing the books. Help me count, would you? No, I'm joking. Mostly."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "spring"
+   },
+   "lines": [
+    {
+     "text": "Spring! Seed catalogues in, mud on the floor. The two always arrive together."
+    },
+    {
+     "text": "Spring stock's in. Flour, oil, salt, and enough string to tie up the whole valley."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "summer"
+   },
+   "lines": [
+    {
+     "text": "Summer. Ice is selling. I don't sell ice. I should sell ice."
+    },
+    {
+     "text": "Hot! Mind you don't melt. The chocolate already has."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "autumn"
+   },
+   "lines": [
+    {
+     "text": "Autumn. Everyone wants flour for pies. I've ordered double. I'll worry about it anyway."
+    },
+    {
+     "text": "Harvest Show soon. I enter a jar of pickles every year. Every year, second place."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "season": "winter"
+   },
+   "lines": [
+    {
+     "text": "Winter. Snow on the van roof. I drive slowly. Very slowly. Ask anyone."
+    },
+    {
+     "text": "Cold! Candles are selling. Lamp oil's selling. I'm selling, everything's selling. Wonderful."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "cloudy"
+   },
+   "lines": [
+    {
+     "text": "Grey skies. I like grey. Nobody's in a hurry under grey.",
+     "e": "happy"
+    },
+    {
+     "text": "Nice and cloudy. Not too hot, not too wet. A shopkeeper's sky.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "heatwave"
+   },
+   "lines": [
+    {
+     "text": "This heat. The butter's sweating. I'm sweating. The cat's under the counter.",
+     "e": "tired"
+    },
+    {
+     "text": "Too hot, too hot. Doors open, fan on, and still too hot.",
+     "e": "tired"
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rain! Umbrellas by the door. I knew it. Well, Otto knew it. I believed him."
+    },
+    {
+     "text": "Wet out? Stand by the stove. Drip on the mat, not the flour."
+    }
+   ]
+  },
+  {
+   "slot": "greet",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "place": "general"
+   },
+   "lines": [
+    {
+     "text": "Vance General Store. If we haven't got it, you don't need it. Probably."
+    },
+    {
+     "text": "Welcome in! Flour, oil, sugar, salt, and a man who worries about all four."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ]
+   },
+   "lines": [
+    {
+     "text": "Wednesday I shut at one and go fishing. Never catch anything. That's not the point."
+    },
+    {
+     "text": "Margo at the market sets her prices by mine. Then claims I set mine by hers. Ha!"
+    },
+    {
+     "text": "Sunday I drive to the city for stock. Long road. The old bridge would've saved an hour."
+    },
+    {
+     "text": "Lottie runs the radio counter. Records, wireless sets, valves. I don't understand any of it."
+    },
+    {
+     "text": "I've sold flour to this valley for thirty years. Flour's never changed. Everything else has."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Between you and me, {player.short}, I worry Lottie will go to the city and not come back."
+    },
+    {
+     "text": "My wife painted the shop sign the year Lottie was born. I keep meaning to touch it up. I'm afraid to."
+    },
+    {
+     "text": "You know, the store was packed on Saturdays once. Packed. I'd like a queue again. A short one."
+    },
+    {
+     "text": "Calvin and I were at school together. He fixed my van with a hairpin once. Still runs."
+    },
+    {
+     "text": "You're good for this valley, {player.short}. I've done the sums. The sums don't lie."
+    }
+   ]
+  },
+  {
+   "slot": "small",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ],
+    "weather": "rain"
+   },
+   "lines": [
+    {
+     "text": "Rain means pies. Pies mean flour. Flour means me. I like rain."
+    },
+    {
+     "text": "I'd go fishing, but the fish are wetter than I'd like to be."
+    }
+   ]
+  },
+  {
+   "slot": "chat:city",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Do you miss the city, {player.short}? Everyone who comes here misses something.",
+     "answers": [
+      {
+       "score": "good",
+       "text": "Not one bit",
+       "reply": "Not one bit! I'll tell Lottie that. She won't listen, but I'll tell her.",
+       "g": "laugh",
+       "e": "laughing"
+      },
+      {
+       "score": "neutral",
+       "text": "Some days, the noise",
+       "reply": "The noise. Yes. Lottie likes noise. I like the cat."
+      },
+      {
+       "score": "poor",
+       "text": "All the time, honestly",
+       "reply": "Oh dear. Oh dear. Please don't tell Lottie.",
+       "g": "hand_to_forehead",
+       "e": "worried"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:prices",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Margo says my flour's too dear. Is my flour too dear?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "It's fair for what it is",
+       "reply": "Fair! Thank you. I'll write that on a card and put it in the window.",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "About the same as anywhere",
+       "reply": "About the same. That's not a compliment, but it's not a complaint either."
+      },
+      {
+       "score": "poor",
+       "text": "It's a bit steep",
+       "reply": "A bit steep. A bit steep! I'll have to think about that. All night, probably.",
+       "g": "scratch_head",
+       "e": "worried"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:fishing",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "I go fishing on Wednesdays and catch nothing. Is it the rod or is it me?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "It's about the quiet, not the fish",
+       "reply": "The quiet. Yes! That's exactly it. You understand.",
+       "g": "nod",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "Try worms from the store",
+       "reply": "From my own store. Of course. Why didn't I think of that?",
+       "g": "scratch_head"
+      },
+      {
+       "score": "poor",
+       "text": "It's probably you",
+       "reply": "Well. Yes. Probably.",
+       "g": "sigh",
+       "e": "sad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "chat:lottie",
+   "tags": {
+    "lvl": [
+     2,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Lottie wants to do a show on Otto's radio. Is that a sensible thing for a young woman to do?",
+     "answers": [
+      {
+       "score": "good",
+       "text": "It sounds wonderful",
+       "reply": "Wonderful. You think so? I suppose it is. I'll listen. I'll listen every time.",
+       "g": "hand_on_chest",
+       "e": "happy"
+      },
+      {
+       "score": "neutral",
+       "text": "It's her choice to make",
+       "reply": "Her choice. Yes. That's what her mother would have said."
+      },
+      {
+       "score": "poor",
+       "text": "Shop work is steadier",
+       "reply": "Steadier. That's what I said. She didn't like it.",
+       "g": "sigh",
+       "e": "worried"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh! For me? I don't know what to say. I'll say thank you. Thank you!",
+     "g": "hand_on_chest",
+     "e": "happy"
+    },
+    {
+     "text": "You shouldn't have. You absolutely should have. Thank you!",
+     "g": "hand_on_chest",
+     "e": "happy"
+    },
+    {
+     "text": "Now that's what I call a gift. I'll put it right by the till where I can see it.",
+     "g": "hand_on_chest",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "corn_chowder"
+   },
+   "lines": [
+    {
+     "text": "Corn chowder! My mother made it every Friday. You've made my whole week.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:loved",
+   "tags": {
+    "item": "potato_bake"
+   },
+   "lines": [
+    {
+     "text": "Potato bake. Cheese on top? Cheese on top. Oh, {player.short}. Thank you.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "gift:liked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Very kind, very kind. Thank you.",
+     "g": "nod"
+    },
+    {
+     "text": "How thoughtful! I'll have it with my tea.",
+     "g": "nod"
+    },
+    {
+     "text": "That's lovely. I'll tell Lottie a customer brought me a present.",
+     "g": "nod"
+    }
+   ]
+  },
+  {
+   "slot": "gift:neutral",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh! Thank you. I'm sure it's very nice."
+    },
+    {
+     "text": "For me? Thank you. I'll find somewhere to put it. Somewhere."
+    },
+    {
+     "text": "That's kind. Shall I put it on the shelf? I might sell it by mistake."
+    }
+   ]
+  },
+  {
+   "slot": "gift:disliked",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Oh. Oh dear. That's not for me, I'm afraid. Sorry. So sorry.",
+     "g": "head_shake",
+     "e": "worried"
+    },
+    {
+     "text": "I can't, I really can't. It does terrible things to me. Thank you, though.",
+     "g": "head_shake",
+     "e": "worried"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "day"
+   },
+   "lines": [
+    {
+     "text": "My birthday! You remembered. Lottie remembered too, eventually. At lunch.",
+     "e": "happy"
+    },
+    {
+     "text": "Fifty-three. Don't tell the customers, they'll want a discount.",
+     "e": "happy"
+    }
+   ]
+  },
+  {
+   "slot": "birthday",
+   "tags": {
+    "when": "before"
+   },
+   "lines": [
+    {
+     "text": "It's my birthday soon. I'm not saying it for presents. I'm a little bit saying it for presents."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {},
+   "lines": [
+    {
+     "text": "Off you go! Mind the pyramid."
+    },
+    {
+     "text": "Thank you, come again! Please come again."
+    },
+    {
+     "text": "Right, back to counting."
+    },
+    {
+     "text": "Good day! Tell your friends. Tell everyone."
+    }
+   ]
+  },
+  {
+   "slot": "bye",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "See you soon, {player.short}. I'll keep the good tea aside.",
+     "g": "wave"
+    },
+    {
+     "text": "Bye now! Don't work too hard. Work a normal amount.",
+     "g": "wave"
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "Flour, sugar, oil, salt, everything a kitchen needs. And string. So much string."
+    },
+    {
+     "text": "Prices are fair today. I checked Margo's. Then I checked mine. Fair."
+    },
+    {
+     "text": "Worms are by the door, for the fishing folk. I don't sell them by the pound. Nobody's asked."
+    },
+    {
+     "text": "Need a bigger bag? Backpacks on the hook. Sturdy. I tested one myself. On a walk. To the corner."
+    },
+    {
+     "text": "Take your time. I'll worry while you look."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ]
+   },
+   "lines": [
+    {
+     "text": "A little off for you, {player.short}. Don't tell Margo."
+    },
+    {
+     "text": "For a friend, the price a friend pays. Which is less. That's the point."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning! Now then, the bread's warm and the shelves are full. Well, nearly full."
+    },
+    {
+     "text": "Early bird! I counted the tins twice this morning. They're all here. Probably."
+    },
+    {
+     "text": "Morning. Flour on the left, sugar on the right, string everywhere."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon! Can't complain. Well, I could. The van's making a noise again."
+    },
+    {
+     "text": "Afternoon. Take your time, I've nothing to do but worry about the restock."
+    },
+    {
+     "text": "Now then. What'll it be? I've counted everything, so I'll know."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     0,
+     2
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening. Nearly closing, but I'll not turn anyone away. Not with prices like Margo's."
+    },
+    {
+     "text": "Late shopper! Between you and me, that's when I do my best counting."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "dawn",
+     "morning"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Morning, {player.short}! Lottie put the kettle on. Pick what you need, it can wait."
+    },
+    {
+     "text": "{player.short}! First customer of the day. I'll remember that."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": "day"
+   },
+   "lines": [
+    {
+     "text": "Afternoon, {player.short}. I've put a little something aside for you. Don't tell Margo."
+    },
+    {
+     "text": "Now then, {player.short}. Busy day? Mine too. Mostly worrying."
+    }
+   ]
+  },
+  {
+   "slot": "shop",
+   "tags": {
+    "lvl": [
+     3,
+     4
+    ],
+    "time": [
+     "evening",
+     "night"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Evening, {player.short}. I'll lock up after you. No rush. Well. A little rush."
+    }
+   ]
+  }
+ ]
+}

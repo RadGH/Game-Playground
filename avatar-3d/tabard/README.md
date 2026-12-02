@@ -1,6 +1,18 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** round 3 (2026-11-23) gear variety: 16 new painted props from a variant table (winged / horned greathelms,
+> **Status:** 2026-12-01 (helper G): **saved looks** — one appearance preset (`js/preset.js`, WORKFLOW §2e) for body,
+> face, hair, colours and any gear slot, with each game's own item mapping; the dressing room keeps your look between
+> visits ("Saved look" card, `?look=<JSON>`), Oathwild and Wyrmroad have adapters (not wired into their saves yet),
+> old looks load, missing gear shows a plain stand-in. **Kettle helm hair fixed in hair.js** (was 19 style × body
+> pairs through the back brim; now none for any head item): tails, buns and curtains start below a brim that rests on
+> the nape, or stay tucked inside when there is no room (the woman's kettle helm hides long hair and tails).
+> **Shorter neck on the woman** (2026-12-02, owner: "shrink the Tabard Woman's neck slightly, it is too tall"): the
+> head sits 3.5 cm lower (`shapes.json female.fit.shift Head [0, 0, -0.035]`; the neck squeezes, head, shoulders and
+> body unchanged; about a third less visible neck). `tb_face.py` now applies a head shift to the eyes too. Before /
+> after: `shots/neck/before-after.png` (`tests/qa-neck-shots.mjs`: 3/4 + side of 7 looks with hats, hood, coif).
+> Round 5 (2026-12-01, rebuilt on the Windows PC from the owner's cloud session): robe back follows the knee
+> harder (running poke-through down), pale background streaks keyed out of the bakes, the woman's shoulders 1.6 cm
+> wider each side, trouser seams cleaned off the Wanderer's Robe — see "Round 5" below. Earlier: round 3 (2026-11-23) gear variety: 16 new painted props from a variant table (winged / horned greathelms,
 > visored helm, nasal + kettle helms, leather cap, hood, mail coif, circlet, wizard hat; round / kite / tower shields;
 > spiked + leather pauldrons; a crimson cape), two new outfit paintings (Ironlink mail, Mossgrove robe), 10 more
 > outfit sets, and **every fal.ai weapon wearable** (`equip('mainhand', 'fal:axe')`). Wyrmroad's high-detail mode maps
@@ -125,6 +137,7 @@ neutral, opens the hands, and brings the upper arms in.
 | `ref/` | clay sheets and Codex paintings (`job-*` folders are ignored by git) |
 | `tools/` | the pipeline (below) |
 | `assets/quaternius/` | the CC0 Universal Base Characters (free Standard pack: Superhero male + female) |
+| `js/preset.js`, `tests/preset.test.js` | the shared appearance preset (WORKFLOW §2e): `migratePreset`, `resolvePreset`, `presetFromTabard`, `tabardLook`, `chibiLook` |
 | `js/hair.js`, `data/hair.json` | the hair layer: `createHair(ctx)` → `{ set({id, color} \| null), setHead(headItemId \| null), update(dt), settle(), stats(), dispose(), id, styles, ready }`; the 25 styles (+ aliases for the other Chibi ids) |
 | `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie) |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
@@ -134,6 +147,11 @@ neutral, opens the hands, and brings the upper arms in.
 
 ## Rebuild
 
+**Blender:** 5.2.2 LTS — the `build/*.blend` files are 5.2 files (Blender 2.93, still in Program Files on the PC,
+cannot open them). Windows PC: `D:\blender\blender-5.2.2-windows-x64\blender.exe` (official zip, SHA-256 checked,
+2026-12-01), with Pillow + scipy pip-installed into its own Python (`5.2\python\bin\python.exe`; the PC has no other
+Python). `tools/env.sh` finds both on the PC and on the old Linux VM (`BLENDER=` / `PYTHON=` override); the `.sh` tools
+run in Git Bash. In the manual steps below read `$B` as that Blender and `python3` as that Python.
 ```
 B=~/opt/blender/blender; cd avatar-3d/tabard/tools/blender
 for b in male female; do $B -b --python tb_body.py -- $b; $B -b --python tb_uv.py -- $b; $B -b --python tb_geo.py -- $b; $B -b --python tb_sheet.py -- $b; (cd ../.. && python3 tools/sheet.py $b); done
@@ -145,7 +163,7 @@ for p in $(python3 -c "import json; print(' '.join(json.load(open('../../data/pr
 $B -b --python tb_prop.py -- sockets
 ```
 Day to day after the paintings exist: `tools/rebuild-body.sh male female` (`UV=1` after a texture layout change)
-does geo → fit → face layer → align + bake every painting (+ `head`, `clay`) → head_clean → export → sockets → publish.
+does geo → fit → face layer → align + bake every painting (+ `head`, `clay`) → head_clean → robe_paint → export → sockets → publish.
 Check renders: `tb_regions_look.py <body>` (boxes coloured on the body), `tb_look.py <body> <outfit>` (TB_GEO=robe,…),
 `python3 tools/uv_picture.py <body>` (texture layout). Page shots: `node tests/shoot.mjs "<query>" out.png [w h wait]`.
 

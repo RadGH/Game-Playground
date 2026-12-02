@@ -1,0 +1,190 @@
+# Teodor Vance — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: chatty, a worrier, kind, counts everything (prices, tins, days till restock). Says "now then", "can't
+# complain — well, I could", "between you and me". Widower; daughter Lottie (he worries she'll leave for the city).
+# Price rival with Margo, school friend of Calvin. Drives his own van to the city on Sundays to restock.
+
+# greet lvl:0-2 time:dawn,morning
+Now then! A customer before eight. That's a good sign. I think. Is it a good sign?
+Morning! Flour's in, oil's in, the bread man's late. Can't complain. Well, I could.
+Good morning. Vance General Store, est. a long time ago. Teodor Vance, at your service.
+Morning! Is it going to rain? Otto says rain. I've put the umbrellas by the door just in case.
+
+# greet lvl:0-2 time:day
+Afternoon! Mind the tins, I've stacked them in a pyramid. It's taken me all morning.
+Ah, the new farmer. Do you need sugar? Everyone needs sugar. Most people don't know it yet.
+Afternoon. Quiet day. Quiet days worry me. Busy days worry me too, but differently.
+Hello, hello. Lottie's on the radio counter if you're after music. I'm on everything else.
+
+# greet lvl:0-2 time:evening,night
+Evening! I'm just counting the till. Twice. Three times if it doesn't add up.
+Evening. Shop's shut, but I'm still here. I'm always still here.
+Good evening. Lights are on in the back. Lottie's listening to something loud.
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}! I've put a tin of the good tea aside for you. Don't tell Margo.
+Ah, {player.short}! Just the person. Do you think it'll rain? Everyone says something different.
+Now then, {player.short}. Your radishes sold well at the Kettle. June told me. June tells me everything.
+Morning! I counted. You've been in eleven times this season. A record, for a newcomer.
+
+# greet lvl:3-4 time:day
+{player.short}! Come in, come in. Mind the pyramid.
+Afternoon, {player.short}. Lottie asked about you. Well, she asked who the new farmer was. Close enough.
+There you are. I was just telling the cat about you. The store cat. He wasn't interested.
+Afternoon. Prices are steady, the van's running, nobody's complaining. I'm worried. It's too good.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. Stay for a cup? I've a chair that nobody sits in.
+Evening! Lottie's gone up to Otto's hill again. Radio this, radio that. She's happy, I suppose.
+Good evening. I'm doing the books. Help me count, would you? No, I'm joking. Mostly.
+
+# greet lvl:0-4 season:spring
+Spring! Seed catalogues in, mud on the floor. The two always arrive together.
+Spring stock's in. Flour, oil, salt, and enough string to tie up the whole valley.
+
+# greet lvl:0-4 season:summer
+Summer. Ice is selling. I don't sell ice. I should sell ice.
+Hot! Mind you don't melt. The chocolate already has.
+
+# greet lvl:0-4 season:autumn
+Autumn. Everyone wants flour for pies. I've ordered double. I'll worry about it anyway.
+Harvest Show soon. I enter a jar of pickles every year. Every year, second place.
+
+# greet lvl:0-4 season:winter
+Winter. Snow on the van roof. I drive slowly. Very slowly. Ask anyone.
+Cold! Candles are selling. Lamp oil's selling. I'm selling, everything's selling. Wonderful.
+
+# greet lvl:0-4 weather:cloudy {e:happy}
+Grey skies. I like grey. Nobody's in a hurry under grey.
+Nice and cloudy. Not too hot, not too wet. A shopkeeper's sky.
+
+# greet lvl:0-4 weather:heatwave {e:tired}
+This heat. The butter's sweating. I'm sweating. The cat's under the counter.
+Too hot, too hot. Doors open, fan on, and still too hot.
+
+# greet lvl:0-4 weather:rain
+Rain! Umbrellas by the door. I knew it. Well, Otto knew it. I believed him.
+Wet out? Stand by the stove. Drip on the mat, not the flour.
+
+# greet lvl:0-4 place:general
+Vance General Store. If we haven't got it, you don't need it. Probably.
+Welcome in! Flour, oil, sugar, salt, and a man who worries about all four.
+
+# small lvl:0-2
+Wednesday I shut at one and go fishing. Never catch anything. That's not the point.
+Margo at the market sets her prices by mine. Then claims I set mine by hers. Ha!
+Sunday I drive to the city for stock. Long road. The old bridge would've saved an hour.
+Lottie runs the radio counter. Records, wireless sets, valves. I don't understand any of it.
+I've sold flour to this valley for thirty years. Flour's never changed. Everything else has.
+
+# small lvl:3-4
+Between you and me, {player.short}, I worry Lottie will go to the city and not come back.
+My wife painted the shop sign the year Lottie was born. I keep meaning to touch it up. I'm afraid to.
+You know, the store was packed on Saturdays once. Packed. I'd like a queue again. A short one.
+Calvin and I were at school together. He fixed my van with a hairpin once. Still runs.
+You're good for this valley, {player.short}. I've done the sums. The sums don't lie.
+
+# small lvl:0-4 weather:rain
+Rain means pies. Pies mean flour. Flour means me. I like rain.
+I'd go fishing, but the fish are wetter than I'd like to be.
+
+# chat:city lvl:0-4
+Do you miss the city, {player.short}? Everyone who comes here misses something.
+> good: Not one bit | Not one bit! I'll tell Lottie that. She won't listen, but I'll tell her. {g:laugh} {e:laughing}
+> neutral: Some days, the noise | The noise. Yes. Lottie likes noise. I like the cat.
+> poor: All the time, honestly | Oh dear. Oh dear. Please don't tell Lottie. {g:hand_to_forehead} {e:worried}
+
+# chat:prices lvl:0-4
+Margo says my flour's too dear. Is my flour too dear?
+> good: It's fair for what it is | Fair! Thank you. I'll write that on a card and put it in the window. {e:happy}
+> neutral: About the same as anywhere | About the same. That's not a compliment, but it's not a complaint either.
+> poor: It's a bit steep | A bit steep. A bit steep! I'll have to think about that. All night, probably. {g:scratch_head} {e:worried}
+
+# chat:fishing lvl:0-4
+I go fishing on Wednesdays and catch nothing. Is it the rod or is it me?
+> good: It's about the quiet, not the fish | The quiet. Yes! That's exactly it. You understand. {g:nod} {e:happy}
+> neutral: Try worms from the store | From my own store. Of course. Why didn't I think of that? {g:scratch_head}
+> poor: It's probably you | Well. Yes. Probably. {g:sigh} {e:sad}
+
+# chat:lottie lvl:2-4
+Lottie wants to do a show on Otto's radio. Is that a sensible thing for a young woman to do?
+> good: It sounds wonderful | Wonderful. You think so? I suppose it is. I'll listen. I'll listen every time. {e:happy} {g:hand_on_chest}
+> neutral: It's her choice to make | Her choice. Yes. That's what her mother would have said.
+> poor: Shop work is steadier | Steadier. That's what I said. She didn't like it. {g:sigh} {e:worried}
+
+# gift:loved {g:hand_on_chest} {e:happy}
+Oh! For me? I don't know what to say. I'll say thank you. Thank you!
+You shouldn't have. You absolutely should have. Thank you!
+Now that's what I call a gift. I'll put it right by the till where I can see it.
+
+# gift:loved item:corn_chowder {e:happy}
+Corn chowder! My mother made it every Friday. You've made my whole week.
+
+# gift:loved item:potato_bake {e:happy}
+Potato bake. Cheese on top? Cheese on top. Oh, {player.short}. Thank you.
+
+# gift:liked {g:nod}
+Very kind, very kind. Thank you.
+How thoughtful! I'll have it with my tea.
+That's lovely. I'll tell Lottie a customer brought me a present.
+
+# gift:neutral
+Oh! Thank you. I'm sure it's very nice.
+For me? Thank you. I'll find somewhere to put it. Somewhere.
+That's kind. Shall I put it on the shelf? I might sell it by mistake.
+
+# gift:disliked {g:head_shake} {e:worried}
+Oh. Oh dear. That's not for me, I'm afraid. Sorry. So sorry.
+I can't, I really can't. It does terrible things to me. Thank you, though.
+
+# birthday when:day {e:happy}
+My birthday! You remembered. Lottie remembered too, eventually. At lunch.
+Fifty-three. Don't tell the customers, they'll want a discount.
+
+# birthday when:before
+It's my birthday soon. I'm not saying it for presents. I'm a little bit saying it for presents.
+
+# bye
+Off you go! Mind the pyramid.
+Thank you, come again! Please come again.
+Right, back to counting.
+Good day! Tell your friends. Tell everyone.
+
+# bye lvl:3-4 {g:wave}
+See you soon, {player.short}. I'll keep the good tea aside.
+Bye now! Don't work too hard. Work a normal amount.
+
+# shop lvl:0-4
+Flour, sugar, oil, salt, everything a kitchen needs. And string. So much string.
+Prices are fair today. I checked Margo's. Then I checked mine. Fair.
+Worms are by the door, for the fishing folk. I don't sell them by the pound. Nobody's asked.
+Need a bigger bag? Backpacks on the hook. Sturdy. I tested one myself. On a walk. To the corner.
+Take your time. I'll worry while you look.
+
+# shop lvl:3-4
+A little off for you, {player.short}. Don't tell Margo.
+For a friend, the price a friend pays. Which is less. That's the point.
+
+# shop lvl:0-2 time:dawn,morning
+Morning! Now then, the bread's warm and the shelves are full. Well, nearly full.
+Early bird! I counted the tins twice this morning. They're all here. Probably.
+Morning. Flour on the left, sugar on the right, string everywhere.
+
+# shop lvl:0-2 time:day
+Afternoon! Can't complain. Well, I could. The van's making a noise again.
+Afternoon. Take your time, I've nothing to do but worry about the restock.
+Now then. What'll it be? I've counted everything, so I'll know.
+
+# shop lvl:0-2 time:evening,night
+Evening. Nearly closing, but I'll not turn anyone away. Not with prices like Margo's.
+Late shopper! Between you and me, that's when I do my best counting.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}! Lottie put the kettle on. Pick what you need, it can wait.
+{player.short}! First customer of the day. I'll remember that.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. I've put a little something aside for you. Don't tell Margo.
+Now then, {player.short}. Busy day? Mine too. Mostly worrying.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. I'll lock up after you. No rush. Well. A little rush.

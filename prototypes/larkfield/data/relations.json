@@ -1,0 +1,195 @@
+{
+  "_doc": "Directional feelings between townsfolk (PLAN §2.17; the Lingo relations.js factors): from → to → { warmth, trust, familiarity } each −1..1, plus an optional plain-word tag for lines. Directional on purpose: Agnes may trust Ezra more than he trusts her. Round 1: the six of the first playable; pairs with people who come in later rounds are added with them.",
+  "agnes": {
+    "ezra": {
+      "warmth": 0.5,
+      "trust": 0.7,
+      "familiarity": 0.9,
+      "tag": "old_friend"
+    },
+    "mabel": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "council"
+    },
+    "otto": {
+      "warmth": 0.4,
+      "trust": 0.5,
+      "familiarity": 0.8,
+      "tag": "teases"
+    },
+    "june": {
+      "warmth": 0.7,
+      "trust": 0.6,
+      "familiarity": 0.9,
+      "tag": "gossip_partner"
+    },
+    "teodor": {
+      "warmth": 0.4,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "neighbour"
+    }
+  },
+  "ezra": {
+    "agnes": {
+      "warmth": 0.6,
+      "trust": 0.5,
+      "familiarity": 0.9,
+      "tag": "old_friend"
+    },
+    "mabel": {
+      "warmth": 0.9,
+      "trust": 0.9,
+      "familiarity": 0.95,
+      "tag": "best_friend"
+    },
+    "otto": {
+      "warmth": 0.5,
+      "trust": 0.4,
+      "familiarity": 0.7,
+      "tag": "rain_gauge"
+    },
+    "june": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "regular"
+    },
+    "teodor": {
+      "warmth": 0.4,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "customer"
+    }
+  },
+  "mabel": {
+    "agnes": {
+      "warmth": 0.5,
+      "trust": 0.7,
+      "familiarity": 0.8,
+      "tag": "council"
+    },
+    "ezra": {
+      "warmth": 0.9,
+      "trust": 0.9,
+      "familiarity": 0.95,
+      "tag": "best_friend"
+    },
+    "june": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "respects"
+    },
+    "teodor": {
+      "warmth": 0.3,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "trade"
+    },
+    "otto": {
+      "warmth": 0.3,
+      "trust": 0.4,
+      "familiarity": 0.6,
+      "tag": "weather"
+    }
+  },
+  "otto": {
+    "agnes": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "teased_by"
+    },
+    "ezra": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "rain_gauge"
+    },
+    "mabel": {
+      "warmth": 0.4,
+      "trust": 0.5,
+      "familiarity": 0.6,
+      "tag": "weather"
+    },
+    "teodor": {
+      "warmth": 0.5,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "lottie_father"
+    },
+    "june": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "regular"
+    }
+  },
+  "june": {
+    "agnes": {
+      "warmth": 0.8,
+      "trust": 0.7,
+      "familiarity": 0.9,
+      "tag": "gossip_partner"
+    },
+    "ezra": {
+      "warmth": 0.7,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "regular"
+    },
+    "mabel": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "respects"
+    },
+    "teodor": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "supplier"
+    },
+    "otto": {
+      "warmth": 0.5,
+      "trust": 0.4,
+      "familiarity": 0.7,
+      "tag": "regular"
+    }
+  },
+  "teodor": {
+    "agnes": {
+      "warmth": 0.5,
+      "trust": 0.7,
+      "familiarity": 0.8,
+      "tag": "neighbour"
+    },
+    "ezra": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "customer"
+    },
+    "mabel": {
+      "warmth": 0.4,
+      "trust": 0.5,
+      "familiarity": 0.7,
+      "tag": "trade"
+    },
+    "june": {
+      "warmth": 0.6,
+      "trust": 0.6,
+      "familiarity": 0.8,
+      "tag": "supplier"
+    },
+    "otto": {
+      "warmth": 0.5,
+      "trust": 0.6,
+      "familiarity": 0.7,
+      "tag": "lottie_mentor"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d540/0w_cAoMeZRA1_l6-vJttC_VpNkbBOE.png",
+   "content_type": "image/png",
+   "file_name": "0w_cAoMeZRA1_l6-vJttC_VpNkbBOE.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d540/eDLw3P8xAdNO7PpxE7hIs_qRWW3JeT.png",
+   "content_type": "image/png",
+   "file_name": "eDLw3P8xAdNO7PpxE7hIs_qRWW3JeT.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 1584658579,
+ "prompt": "seamless fabric texture, blue and black buffalo check flannel, large even squares, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+ "timings": {
+  "texture_generation": 7.369159077000404,
+  "pbr_prediction": 4.15941051900063
+ }
+}

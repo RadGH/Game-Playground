@@ -1,0 +1,48 @@
+{
+  "_doc": "Tractor attachments and the trailer (PLAN §2.6). width = tiles across; verbs = the SAME tile verbs the hand tools call (one code path for crop rules); crates / logs = what a trailer carries; hitches = vehicles it fits. Helper V owns this file from round 3.",
+  "tiller": {
+    "name": "Tiller",
+    "price": 6000,
+    "width": 3,
+    "verbs": [
+      "till",
+      "clear"
+    ],
+    "turnsIn": [
+      "spent",
+      "clover"
+    ],
+    "hitches": [
+      "tractor"
+    ],
+    "unlock": {
+      "farmLevel": 6
+    },
+    "shop": "pikes",
+    "look": {
+      "kit": "vehiclekit",
+      "art": "tiller"
+    }
+  },
+  "trailer": {
+    "name": "Trailer",
+    "price": 4000,
+    "width": 0,
+    "verbs": [],
+    "crates": 12,
+    "logs": 8,
+    "hitches": [
+      "tractor",
+      "pickup",
+      "jeep"
+    ],
+    "unlock": {
+      "farmLevel": 5
+    },
+    "shop": "pikes",
+    "look": {
+      "kit": "vehiclekit",
+      "art": "trailer"
+    }
+  }
+}

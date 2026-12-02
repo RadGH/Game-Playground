@@ -101,6 +101,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `prototypes/grimring/` | Arena with the Model Library Meshy fighters (1-2 foes at a time) | live |
 | `prototypes/wyrmroad/` | Side-scrolling 3D beat 'em up, Chibi 2.6, story + gear, co-op 1–4 local/online, own server 8640/8641 | live |
 | `prototypes/oathwild/` | Third-person co-op open-world RPG, own server 8660/8661; tools: `editor/` (map editor), with `housekit/`, `treekit/`, `worldbuild/` (README "Tools") | live |
+| `prototypes/larkfield/` | Farming life-sim in one valley, Tabard people in the Biome Styles pixel-art look, 1–4 co-op later (plan in docs/PLAN.md) | round 0 (scaffold + contracts) |
 | `prototypes/tinyrts/` | Symlink to its own repo `~/claude/tinyrts` — commit THERE; keep its `master` green (stable serves it) | playable |
 | `prototypes/lanternfall/` | Side-scrolling pixel action RPG (`docs/HANDOFF.md` = remaining work) | playable |
 | `prototypes/bannerline/` | Lockstep RTS of game modes (lane wars, hunters vs farmers) | abandoned (owner 2026-11-30) |

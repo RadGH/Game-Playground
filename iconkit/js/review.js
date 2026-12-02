@@ -1,7 +1,8 @@
-// Icon Kit review page: Builder, Compare, Status, Items, Class sheet, In game (Oathwild), Old library, Glyph matrix.
+// Icon Kit review page: Builder, Compare, Status, Items, Class sheet, In game (Oathwild), Coverage (per game), Old library, Glyph matrix.
 // Reads Oathwild's spell and class data read-only (its own rules/spells.js builds the catalogue) and its current icon
 // code, and the old SVG icon library — nothing here writes to a game.
 import { loadKit, SHAPES, STATES, SIZES, DISPELS, ITEM_STATES } from './iconkit.js';
+import { collectGame, SOURCES, GROUPS, pct } from './coverage.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,7 +13,7 @@ const store = {
 };
 
 const kit = await loadKit();
-const TABS = ['builder', 'compare', 'status', 'items', 'classes', 'oathwild', 'library', 'matrix'];
+const TABS = ['builder', 'compare', 'status', 'items', 'classes', 'oathwild', 'coverage', 'library', 'matrix'];
 const B_DEFAULT = { glyph: 'fireball', plate: 'stone', cls: 'mage', glowFrom: 'fire', custom: false, tint: '#38469a', glowColor: '#ff9a3a', glyphTint: '#ff8a30', strength: 0.65,
   glow: 'soft', frame: 'gold', frameColor: 'gold', frameHex: '#e2b85a', size: 64, state: 'ready', dispel: '',
   cd: 0, secs: 0, cast: -1, castStyle: 'bottom', stacks: 0, maxStacks: 5, dur: 0, animate: true };
@@ -26,6 +27,7 @@ const state = {
   cs: Object.assign({ look: 'game', show: 'spells' }, store.get('classSheet', {})),   // Class sheet: look game|builder, show spells|glyphs
   lib: { q: '', set: 'all', look: 'both', frame: 'gold' },
   it: Object.assign({ size: 48 }, store.get('items', {})),
+  cov: Object.assign({ game: 'oathwild', group: '', show: '', bar: '' }, store.get('coverage', {}), { q: '' }),
 };
 const MATCH = {
   named: { label: 'Named', note: 'a word in its name picked the glyph' },
@@ -98,7 +100,7 @@ function setTab(t) {
 }
 function render() {
   stopLoop();
-  ({ builder: renderBuilder, compare: renderCompare, status: renderStatus, items: renderItems, classes: renderClasses, oathwild: renderOathwild, library: renderLibrary, matrix: renderMatrix })[state.tab]();
+  ({ builder: renderBuilder, compare: renderCompare, status: renderStatus, items: renderItems, classes: renderClasses, oathwild: renderOathwild, coverage: renderCoverage, library: renderLibrary, matrix: renderMatrix })[state.tab]();
 }
 document.querySelector('.ikr-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 document.querySelector('.ikr-art').addEventListener('click', e => {
@@ -474,6 +476,104 @@ async function renderOathwild() {
   f.addEventListener('change', e => { if (e.target.name === 'cls') { o.cls = e.target.value; renderOathwild(); } });
   f.addEventListener('input', e => { if (e.target.name === 'q') { o.q = e.target.value; clearTimeout(renderOathwild.t); renderOathwild.t = setTimeout(() => { renderOathwild().then(() => { const s = $('input[name=q]', view); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }); }, 200); } });
   onSeg(f, 'only', v => { o.only = v === 'true'; renderOathwild(); });
+}
+
+// ---- Coverage (Codex backlog row "Icon Kit", 2026-12-01) -----------------------------------------------------------
+// For one game: every spell, passive, item, move and button it draws, read from its OWN data by an adapter
+// (js/coverage/<game>.js, listed in data/coverage-games.json), sorted into authored art / legacy glyph / generic
+// fallback / missing, and the pictures that repeat on one hotbar. Read-only: nothing here writes to a game.
+const COV_ORDER = ['authored', 'legacy', 'generic', 'missing'];
+const COV_SHOW = [['', 'Everything'], ['generic', 'Generic'], ['legacy', 'Legacy'], ['missing', 'Missing'], ['authored', 'Authored'], ['repeat', 'Repeats']];
+const COV_LIMIT = 240;
+const covCache = new Map();
+let gamesP = null;
+const loadGames = () => gamesP ??= fetch(new URL('../data/coverage-games.json', import.meta.url)).then(r => r.json()).then(d => d.games);
+const fetchOk = (u, how) => fetch(u).then(r => { if (!r.ok) throw new Error(`${u} ${r.status}`); return r[how](); });
+function loadCoverage(game) {
+  if (!covCache.has(game.id)) {
+    covCache.set(game.id, collectGame(game, {
+      kit, root: new URL('../../', import.meta.url), base: new URL('../', import.meta.url),
+      readJson: u => fetchOk(u, 'json'), readText: u => fetchOk(u, 'text'), importModule: u => import(u),
+    }).catch(err => { covCache.delete(game.id); throw err; }));
+  }
+  return covCache.get(game.id);
+}
+const covPic = (e, size) => { try { return e.draw ? e.draw(size) : '<span class="ikr-hole"></span>'; } catch { return '<span class="ikr-hole"></span>'; } };
+/** one stacked bar per kind of thing: authored / legacy / generic / missing, with the numbers written out */
+function covStack(row) {
+  const t = COV_ORDER.reduce((a, s) => a + (row[s] || 0), 0);
+  const words = COV_ORDER.filter(s => row[s]).map(s => `${row[s]} ${SOURCES[s].label.split(' ')[0].toLowerCase()}`).join(' · ');
+  return `<span class="ikr-stack" role="img" aria-label="${esc(words)} of ${t}">${COV_ORDER.map(s => row[s] ? `<i class="c-${s}" style="flex:${row[s]}"></i>` : '').join('')}</span><small>${esc(words)} of ${t}</small>`;
+}
+async function renderCoverage() {
+  const c = state.cov;
+  view.innerHTML = '<p class="ikr-loading">Reading the game\'s data…</p>';
+  let games, res;
+  try {
+    games = await loadGames();
+    const game = games.find(g => g.id === c.game && g.adapter) || games.find(g => g.adapter);
+    c.game = game.id;
+    res = await loadCoverage(game);
+  } catch (err) { if (state.tab === 'coverage') view.innerHTML = `<p class="ikr-err">Could not read this game's icons (${esc(err.message)}).</p>`; return; }
+  if (state.tab !== 'coverage') return;
+  const { entries, bars, stats, notes, problems, game } = res;
+  const barName = b => bars[b]?.name || b;
+  const flagged = e => (e.bars || []).some(b => stats.flagged.has(`${b}|${e.id}`) && (!c.bar || b === c.bar));
+  const groupsHere = Object.keys(GROUPS).filter(g => stats.byGroup[g]);
+  if (c.group && !groupsHere.includes(c.group)) c.group = '';
+  if (c.bar && !bars[c.bar]) c.bar = '';
+  const q = c.q.trim().toLowerCase();
+  const seen = new Set();
+  const list = entries.filter(e => {
+    if (c.group && e.group !== c.group) return false;
+    if (c.bar && !(e.bars || []).includes(c.bar)) return false;
+    if (c.show === 'repeat' ? !flagged(e) : c.show && e.source !== c.show) return false;
+    if (q && !`${e.name} ${e.id} ${e.sub || ''} ${e.why || ''}`.toLowerCase().includes(q)) return false;
+    const k = `${e.group}|${e.id}`; if (seen.has(k)) return false; seen.add(k);
+    return true;
+  });
+  const byId = new Map(entries.map(e => [e.id, e]));
+  const reps = stats.repeats.filter(r => !c.bar || r.bar === c.bar);
+  const groups = new Map(); for (const e of list) { if (!groups.has(e.group)) groups.set(e.group, []); groups.get(e.group).push(e); }
+  let shown = 0;
+  const filtered = c.show || c.group || c.bar || q;
+  view.innerHTML = `<section class="ikr-cov">
+    <div class="ikr-filters ikr-covf">
+      <label class="ikr-field"><span>Game</span><select name="game">${games.map(g => `<option value="${esc(g.id)}" ${g.id === game.id ? 'selected' : ''} ${g.adapter ? '' : 'disabled'}>${esc(g.name)}${g.adapter ? '' : ' (not built yet)'}</option>`).join('')}</select></label>
+      <label class="ikr-field"><span>Hotbar</span><select name="bar"><option value="">Every bar and screen</option>${Object.entries(bars).map(([k, b]) => `<option value="${esc(k)}" ${k === c.bar ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
+      <label class="ikr-field ikr-grow"><span>Search</span><input type="search" name="q" value="${esc(c.q)}" placeholder="Name, class or glyph" autocomplete="off"></label>
+      <div class="ikr-field"><span>Kind</span>${seg('group', [['', 'All'], ...groupsHere.map(g => [g, GROUPS[g]])], c.group)}</div>
+      <div class="ikr-field ikr-covshow"><span>Show</span>${seg('show', COV_SHOW, c.show)}</div>
+    </div>
+    <p class="ikr-lead ikr-covnote">${esc(game.note || '')} Read from ${esc(game.name)}'s own files: ${res.sources.map(s => `<code>${esc(s)}</code>`).join(', ')}.${notes.map(n => ` ${esc(n)}`).join('')}</p>
+    ${problems.length ? `<p class="ikr-err">The adapter returned ${problems.length} bad row(s): ${esc(problems.slice(0, 3).join('; '))}</p>` : ''}
+    <div class="ikr-covtiles">${COV_ORDER.map(s => `<button type="button" class="ikr-covtile c-${s}${c.show === s ? ' is-on' : ''}" data-show="${s}"><b>${stats.bySource[s] || 0}</b><span>${SOURCES[s].label}</span><small>${pct(stats.bySource[s] || 0, stats.total)} · ${SOURCES[s].note}</small></button>`).join('')}
+      <button type="button" class="ikr-covtile c-repeat${c.show === 'repeat' ? ' is-on' : ''}" data-show="repeat"><b>${stats.genericRepeats.length}</b><span>Generic repeats</span><small>${stats.repeats.length} pictures shown twice on one bar in all</small></button></div>
+    <div class="ikr-covgroups">${groupsHere.map(g => `<div class="ikr-covgroup"><b>${GROUPS[g]}</b>${covStack(stats.byGroup[g])}</div>`).join('')}</div>
+    <h2>Repeated on a hotbar <small>${reps.length ? `${reps.filter(r => r.generic).length} with a generic picture (fix these first), ${reps.filter(r => !r.generic).length} sharing a made-for-it picture` : 'none: every button on each bar has its own picture'}</small></h2>
+    ${reps.length ? `<div class="ikr-reps">${reps.slice(0, 60).map(r => { const first = byId.get(r.ids[0]); return `<div class="ikr-rep${r.generic ? ' is-generic' : ''}"><span class="ikr-reppic">${first ? covPic(first, 40) : ''}</span><span class="ikr-owtxt"><b>${esc(r.names.join(' · '))}</b><small>${esc(barName(r.bar))} · ${r.generic ? 'generic picture' : 'same picture'}</small></span></div>`; }).join('')}</div>${reps.length > 60 ? `<p class="ikr-note">… and ${reps.length - 60} more (pick a bar to see them).</p>` : ''}` : ''}
+    <h2>${list.length} ${list.length === 1 ? 'thing' : 'things'} <small>${filtered ? 'matching the filters' : 'everything the game draws'}${list.length > COV_LIMIT ? ` · the first ${COV_LIMIT} shown, narrow the filters for the rest` : ''}</small></h2>
+    ${list.length ? '' : '<p class="ikr-empty">Nothing matches.</p>'}
+    ${[...groups].map(([g, rows]) => {
+      if (shown >= COV_LIMIT) return '';
+      const part = rows.slice(0, COV_LIMIT - shown); shown += part.length;
+      return `<article class="ikr-covlist"><h3>${GROUPS[g]} <small>${rows.length}</small></h3>${part.map(e => `<div class="ikr-covrow c-${e.source}${flagged(e) ? ' is-rep' : ''}"><span class="ikr-covpic">${covPic(e, 44)}</span><span class="ikr-owtxt"><b>${esc(e.name)}</b>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}<small class="ikr-why"><i class="ikr-chip c-${e.source}">${SOURCES[e.source].label}</i>${flagged(e) ? '<i class="ikr-chip c-repeat">Repeated on a bar</i>' : ''} ${esc(e.why || '')}</small></span></div>`).join('')}</article>`;
+    }).join('')}
+  </section>`;
+  const f = $('.ikr-covf', view);
+  const save = () => store.set('coverage', { game: c.game, group: c.group, show: c.show, bar: c.bar });
+  f.addEventListener('change', e => {
+    if (e.target.name === 'game') { c.game = e.target.value; c.bar = ''; } else if (e.target.name === 'bar') c.bar = e.target.value; else return;
+    save(); renderCoverage();
+  });
+  f.addEventListener('input', e => {
+    if (e.target.name !== 'q') return;
+    c.q = e.target.value; clearTimeout(renderCoverage.t);
+    renderCoverage.t = setTimeout(() => renderCoverage().then(() => { const s = $('input[name=q]', view); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }), 200);
+  });
+  onSeg(f, 'group', v => { c.group = v; save(); renderCoverage(); });
+  onSeg(f, 'show', v => { c.show = v; save(); renderCoverage(); });
+  view.querySelector('.ikr-covtiles').addEventListener('click', e => { const b = e.target.closest('[data-show]'); if (!b) return; c.show = c.show === b.dataset.show ? '' : b.dataset.show; save(); renderCoverage(); });
 }
 
 // ---- Old library ---------------------------------------------------------------------------------------------------

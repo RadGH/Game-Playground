@@ -241,26 +241,26 @@
    ],
    "statusNote": "new kit"
   },
- {
-  "id": "netkit",
-  "group": "world",
-  "title": "Net Kit",
-  "href": "netkit/",
-  "folder": "netkit",
-  "summary": "The network layer for the coming map generator: rivers that only run downhill, meander where the land is flat and widen as streams join; towns on river bends with their walls along the bank; a castle with a moat dug round it and fed from the river; roads between them in four tiers (highway, road, track, path) that keep to their steepest grade with slants and switchbacks. Wherever a road meets water the kit picks the crossing itself — stepping stones, a ford, a plank footbridge, a timber or covered bridge, a trestle, a humpback or arched stone bridge, a viaduct, a culvert or a drawbridge — by the water, the road and the nearest town's way of building, with the deck on its banks and the road ramped up to it; every road through a wall gets a gate. A map, a 3D fly view with Biome Kit dressing, every bridge kind side by side, and why each crossing was chosen.",
-  "status": "prototype",
-  "date": "2026-11-30",
-  "isNew": true,
-  "tags": [
-   "worldgen",
-   "roads",
-   "rivers",
-   "bridges",
-   "3d",
-   "map"
-  ],
-  "statusNote": "new kit"
- },
+  {
+   "id": "netkit",
+   "group": "world",
+   "title": "Net Kit",
+   "href": "netkit/",
+   "folder": "netkit",
+   "summary": "The network layer for the coming map generator: rivers that only run downhill, meander where the land is flat and widen as streams join; towns on river bends with their walls along the bank; a castle with a moat dug round it and fed from the river; roads between them in four tiers (highway, road, track, path) that keep to their steepest grade with slants and switchbacks. Wherever a road meets water the kit picks the crossing itself — stepping stones, a ford, a plank footbridge, a timber or covered bridge, a trestle, a humpback or arched stone bridge, a viaduct, a culvert or a drawbridge — by the water, the road and the nearest town's way of building, with the deck on its banks and the road ramped up to it; every road through a wall gets a gate. A map, a 3D fly view with Biome Kit dressing, every bridge kind side by side, and why each crossing was chosen.",
+   "status": "prototype",
+   "date": "2026-11-30",
+   "isNew": true,
+   "tags": [
+    "worldgen",
+    "roads",
+    "rivers",
+    "bridges",
+    "3d",
+    "map"
+   ],
+   "statusNote": "new kit"
+  },
   {
    "id": "worldbuild",
    "group": "world",
@@ -482,7 +482,12 @@
    "status": "playable",
    "date": "2026-12-01",
    "isNew": true,
-   "tags": ["dungeons", "world", "procedural", "review"]
+   "tags": [
+    "dungeons",
+    "world",
+    "procedural",
+    "review"
+   ]
   },
   {
    "id": "spellkit",
@@ -633,6 +638,24 @@
    "tags": [
     "names",
     "languages"
+   ]
+  },
+  {
+   "id": "larkfield",
+   "group": "prototypes",
+   "title": "Larkfield",
+   "href": "prototypes/larkfield/",
+   "folder": "prototypes/larkfield",
+   "summary": "A calm farming game in a pixel-art valley before mobile phones: till, plant, water and harvest 49 seasonal crops, ship them overnight, shop for seeds in town, and get to know six neighbours who talk face to face with 3D portraits. TV and radio forecasts, rain that waters your field, day and night with moonlight on the pond. Built from the House, Tree, Biome and Net kits and Tabard people through the Biome Styles pixel-art look.",
+   "status": "prototype",
+   "statusNote": "Round 1: first spring",
+   "date": "2026-12-02",
+   "isNew": true,
+   "tags": [
+    "farming",
+    "life sim",
+    "pixel",
+    "phone"
    ]
   },
   {

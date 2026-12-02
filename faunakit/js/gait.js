@@ -71,8 +71,12 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
   const H = hip || hipH || 1;                      // in the group's units (the caller's `hip` is too)
   const clock = gaitClock({ hipHeight: H, style });
   const len = (legs.lf && legs.lh) ? Math.abs(legs.lf.home.z - legs.lh.home.z) || H : H;
+  // the body tips on a slope about its MIDDLE (between the fore and hind feet), not about the hip bone — tipping about
+  // the hips lifted the hind end off an uphill slope (hind feet 0.15 m in the air on a 25 % slope, 2026-12-01)
+  const zMid = (legs.lf && legs.lh) ? (legs.lf.home.z + legs.lh.home.z) / 2 : 0;
+  const hipsZ = hips ? toLocal(wp(hips)).z : zMid;
   let pose = 'auto', still = 0, graze = 0, grazeTarget = 0, clockT = 0, lastStep = null;
-  let lastPos = null, lastYaw = null, turn = 0, smooth = 0;
+  let lastPos = null, lastYaw = null, turn = 0, smooth = 0, crouch = 0;
   const tailSpring = { a: 0, v: 0 };
   const lookSeed = Math.random() * 10;
 
@@ -176,7 +180,11 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
       // fallback (body heights a second): a clip that asks to walk while the group stands still walks on the spot
       const sp = speed != null ? Math.max(0, speed) / sc : smooth < 0.05 * sc && fallback ? fallback * H : Math.max(0, smooth) / sc;
       turn += (Math.max(-2, Math.min(2, yawRate)) - turn) * Math.min(1, dt * 5);
-      const st = clock.step(dt, sp); lastStep = st;
+      // turning steps too (on the spot it is the only stepping): quick enough that the body turns at most ~0.45 rad
+      // over one planted foot (a slow walk on the spot while spinning had each foot down for 2.5 s = 3 rad of turn)
+      const turnF = Math.abs(turn) > 0.05 ? 0.66 * Math.abs(turn) / 0.45 : 0;
+      const st = clock.step(dt, sp, turnF); lastStep = st;
+      const stanceT = st.f > 0 ? st.duty / st.f : 0;   // seconds a foot stays down
       for (const [b, r] of rest) { b.quaternion.copy(r.q); b.position.copy(r.p); }
       root.updateMatrixWorld(true);
       // standing: breathe, look about, graze now and then
@@ -187,17 +195,20 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
       const breath = Math.sin(clockT * 2.2) * (1 - st.move);
       const look = Math.sin(clockT * 0.5 + lookSeed) * 0.35 * (1 - st.move) * (1 - graze) + turn * 0.12 * st.move;
       // slope: tip the body to the ground under the fore and hind feet
-      let slope = 0, ground0 = 0;
+      let slope = 0, ground0 = 0, gF = 0, gH = 0;
       if (groundAt) {
         const p0 = root.localToWorld(_a.set(0, 0, 0)); ground0 = groundAt(p0.x, p0.z);
         const zf = (legs.lf?.home.z ?? 0.5), zh = (legs.lh?.home.z ?? -0.5);
         const pf = root.localToWorld(_b.set(0, 0, zf)), ph = root.localToWorld(_c.set(0, 0, zh));
-        slope = Math.atan2((groundAt(pf.x, pf.z) - groundAt(ph.x, ph.z)) / sc, zf - zh || 1);
+        gF = (groundAt(pf.x, pf.z) - ground0) / sc; gH = (groundAt(ph.x, ph.z) - ground0) / sc;
+        slope = Math.atan2(gF - gH, zf - zh || 1);
       }
+      // tip about the middle: the hips go down (uphill) / up (downhill) by their distance behind it
+      const tipY = (hipsZ - zMid) * Math.sin(slope * 0.8);
       // body: the hips and withers ride on their legs (pitch = the difference), lean over the weight-bearing side,
       // bank into turns, gait rock (canter / gallop), breathing
       const b = st.body, rise = (b.front + b.back) / 2, rock = Math.atan2(b.front - b.back, len);
-      shiftBy(hips, _t.set(b.sway * H * 0.25, rise + breath * 0.006 * H, 0));
+      shiftBy(hips, _t.set(b.sway * H * 0.25, rise + breath * 0.006 * H + tipY, 0));
       turnBy(hips, X, -(slope * 0.8) - b.pitch - rock);
       turnBy(hips, Z, b.roll - b.sway * 0.6 + turn * 0.05 * st.move);
       spine.forEach((s, i) => { turnBy(s, Y, turn * 0.06 * st.move + look * 0.08 + b.sway * 0.3 * (i % 2 ? -1 : 1)); turnBy(s, X, breath * 0.01 + rock / Math.max(1, spine.length) * 0.5); });
@@ -213,18 +224,37 @@ export function createGait(root, rig, { hip = null, style = {}, groundAt = null,
         turnBy(t, Y, (tailSpring.a * 0.6 + Math.sin(st.cycle * Math.PI * 2 - i * 0.6) * 0.08 * st.move + Math.sin(clockT * 1.7 - i * 0.8) * 0.15 * (1 - st.move)) * (0.5 + w));
         turnBy(t, X, (-0.06 * st.move + tailSpring.a * 0.2) * w);
       });
-      // legs: every foot to its spot
+      // legs: every foot to its spot. First the spots, then the body crouches by whatever a leg could not reach (a
+      // foot far forward / back at the end of a long stride, or down a slope — before, such a foot hung in the air),
+      // coming back up gently; then each leg reaches its spot.
       root.updateMatrixWorld(true);
+      let need = 0;
       for (const k of Object.keys(legs)) {
-        const L = legs[k], f = st.feet[k];
-        const reach = st.reach * st.move;
+        const L = legs[k], f = st.feet[k], tgt = L.tgt || (L.tgt = new THREE.Vector3());
+        // where the body is, tau seconds from this foot's mid-stance, moving at its real speed (not the clock's) round
+        // its real turn: a planted foot stays where it was put while the body walks and turns over it — so on a bend it
+        // sweeps sideways under the body, not just backwards (before: feet skated on every bend and spun with the body
+        // on the spot, 2026-12-01)
+        const v = sp * st.move, w = turn * st.move, tau = -f.along * stanceT;
+        const bx = Math.abs(w) < 1e-4 ? 0 : v / w * (1 - Math.cos(w * tau)), bz = Math.abs(w) < 1e-4 ? v * tau : v / w * Math.sin(w * tau);
+        const a = -w * tau, ca = Math.cos(a), sa = Math.sin(a), dx = L.home.x - bx, dz = L.home.z - bz;
         const lift = f.lift * st.lift * H * Math.min(1, st.move * 1.5);
-        tgt.set(L.home.x, L.ankleH + lift, L.home.z + f.along * reach);
+        tgt.set(dx * ca + dz * sa, L.ankleH + lift, -dx * sa + dz * ca);
         if (groundAt) {
           const fw = root.localToWorld(_a.copy(tgt).setY(0));
           tgt.y += (groundAt(fw.x, fw.z) - ground0) / sc;
         }
-        solveLeg(L, tgt);
+        if (!L.single) {
+          toLocal(wp(L.upper, Hl));
+          const max = (L.l1 + L.l2) * 0.985, hx = tgt.x - Hl.x, hz = tgt.z - Hl.z, h2 = hx * hx + hz * hz;
+          if (Hl.distanceTo(tgt) > max) need = Math.max(need, Hl.y - tgt.y - Math.sqrt(Math.max(0, max * max - h2)));
+        }
+      }
+      crouch = Math.min(H * 0.25, Math.max(need, crouch - dt * H * 0.4));
+      if (crouch > 1e-4) { shiftBy(hips, _t.set(0, -crouch, 0)); root.updateMatrixWorld(true); }
+      for (const k of Object.keys(legs)) {
+        const L = legs[k], f = st.feet[k];
+        solveLeg(L, L.tgt);
         setFoot(L, (f.pitch || 0) * Math.min(1, st.move * 1.5) * (L.fore ? 1 : 0.8));
       }
       return st;

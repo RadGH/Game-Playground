@@ -16,3 +16,5 @@ export const TRUNKS = await load(new URL('../data/trunks.json', import.meta.url)
 export const TRUNK_AGES = await load(new URL('../data/trunk-ages.json', import.meta.url));
 /** How many looks (seeds) each prop kind has. A placed copy picks one; its colliders were measured from it. */
 export const LOOKS = 3;
+/** Weather kinds, seasons, forecast accuracy and farm rules (js/weather.js). */
+export const WEATHER = await load(new URL('../data/weather.json', import.meta.url));

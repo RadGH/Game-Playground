@@ -19,7 +19,7 @@ import tb_lib as L, tb_pose as P
 body, outfit = sys.argv[sys.argv.index("--") + 1:][:2]
 BUILD = os.path.join(L.TABARD, "build")
 meta = json.load(open(os.path.join(BUILD, f"{body}_views.json")))
-bpy.ops.wm.open_mainfile(filepath=L.final_blend(body))
+bpy.ops.wm.open_mainfile(filepath=L.paint_blend(body))
 mesh = bpy.data.objects["Body"]; arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 P.a_pose(arm, 62)
 

@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d541/8L-nj0ZdwDddQtC_vmbD9_PQZUX2dY.png",
+   "content_type": "image/png",
+   "file_name": "8L-nj0ZdwDddQtC_vmbD9_PQZUX2dY.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d542/TVMIv-3scvIDDbSy2p4bO_jrE9IHWR.png",
+   "content_type": "image/png",
+   "file_name": "TVMIv-3scvIDDbSy2p4bO_jrE9IHWR.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 2105037353,
+ "prompt": "seamless fabric texture, blue and white ticking stripe cotton, wide vertical stripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+ "timings": {
+  "texture_generation": 11.592419759999757,
+  "pbr_prediction": 14.649341164999896
+ }
+}

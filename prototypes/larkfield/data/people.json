@@ -1,0 +1,705 @@
+{
+  "_doc": "Townsfolk (PLAN §2.17; full sheets in docs/brainstorm-people.md §2.6–2.7 with the PLAN's fixes). traits are behaviour ids; sliders 0..1; gifts by tier (item ids or item tags such as \"vegetable\" / \"dish\"); birthday per PLAN §2.18; schedule = a key in schedules.json; home = place.spot; role = the words a player sees under the name; household = who shares the home; look = the Tabard look (round 2 clothing ids), look.round1 = the stand-in from today's Tabard parts (outfit set + hair id from avatar-3d/tabard/data); voice = the writer's sheet (5 sample lines, words they would and wouldn't use) for data/lines/<id>.txt. Helper C owns this file (round 1: Agnes, Ezra, Mabel, Teodor, June, Otto; rounds 2 and 4 add the rest).",
+  "agnes": {
+    "id": "agnes",
+    "name": "Agnes Thornbury",
+    "short": "Agnes",
+    "pronouns": "she",
+    "age": 68,
+    "job": "postmistress",
+    "role": "Postmistress and council chair",
+    "shop": "post_office",
+    "home": "post_office.flat",
+    "arrives": null,
+    "household": [],
+    "traits": [
+      "organiser",
+      "proud",
+      "early_bird",
+      "gossip"
+    ],
+    "sliders": {
+      "warmth": 0.6,
+      "energy": 0.7,
+      "tidiness": 0.95,
+      "curiosity": 0.6,
+      "humour": 0.4,
+      "patience": 0.5
+    },
+    "weather": {
+      "likes": [
+        "clear",
+        "snow"
+      ],
+      "dislikes": [
+        "heatwave",
+        "storm"
+      ]
+    },
+    "gifts": {
+      "loved": [
+        "rhubarb_crumble",
+        "sweet_pea",
+        "plum_cake"
+      ],
+      "liked": [
+        "strawberry",
+        "honey",
+        "apple_pie",
+        "lavender"
+      ],
+      "disliked": [
+        "carp",
+        "wild_garlic",
+        "junk"
+      ]
+    },
+    "birthday": {
+      "season": "spring",
+      "day": 4
+    },
+    "schedule": "agnes",
+    "arc": "agnes",
+    "look": {
+      "body": "female",
+      "fit": "elder",
+      "skin": "#f0c9a8",
+      "eyes": {
+        "id": "hooded",
+        "color": "#6a6a7a"
+      },
+      "brows": "thin",
+      "extras": [
+        "age_lines"
+      ],
+      "facialHair": "none",
+      "hair": {
+        "id": "set_curls",
+        "color": "#c9c6c2"
+      },
+      "items": [
+        "cardigan_twinset@lavender",
+        "skirt_tweed",
+        "shoes_court",
+        "glasses_halfmoon"
+      ],
+      "round1": {
+        "outfit": "cloth",
+        "hair": "bun",
+        "hairColor": "#c9c6c2",
+        "eyes": "hooded",
+        "brows": "thin"
+      }
+    },
+    "voice": {
+      "samples": [
+        "Morning. You're the one Ezra put the ad in for. Well. Welcome.",
+        "The post goes out at four, if you've letters.",
+        "Between us, the council thinks you'll leave by winter. I said they're wrong. Prove me right.",
+        "Shutters. Have you done your shutters? Do your shutters.",
+        "Oh! You've been talking to Elsie. Don't tell her I cried."
+      ],
+      "uses": [
+        "quite",
+        "I dare say",
+        "in good order",
+        "the council",
+        "the post",
+        "mind the step"
+      ],
+      "avoids": [
+        "okay",
+        "slang",
+        "gushing thanks",
+        "swearing"
+      ]
+    }
+  },
+  "ezra": {
+    "id": "ezra",
+    "name": "Ezra Coldwell",
+    "short": "Ezra",
+    "pronouns": "he",
+    "age": 80,
+    "job": "farmer",
+    "role": "Farmer next door",
+    "shop": null,
+    "home": "coldwell.house",
+    "arrives": null,
+    "household": [],
+    "traits": [
+      "storyteller",
+      "stubborn",
+      "early_bird",
+      "green_thumb",
+      "generous"
+    ],
+    "sliders": {
+      "warmth": 0.75,
+      "energy": 0.35,
+      "tidiness": 0.4,
+      "curiosity": 0.5,
+      "humour": 0.7,
+      "patience": 0.8
+    },
+    "weather": {
+      "likes": [
+        "rain",
+        "fog"
+      ],
+      "dislikes": [
+        "drought",
+        "snow"
+      ]
+    },
+    "gifts": {
+      "loved": [
+        "pumpkin",
+        "honey_bread",
+        "leek_potato_soup"
+      ],
+      "liked": [
+        "vegetable",
+        "egg",
+        "milk",
+        "apple"
+      ],
+      "disliked": [
+        "melon",
+        "pepper",
+        "junk"
+      ]
+    },
+    "birthday": {
+      "season": "autumn",
+      "day": 27
+    },
+    "schedule": "ezra",
+    "arc": "ezra",
+    "look": {
+      "body": "male",
+      "fit": "elder",
+      "skin": "#e7b48f",
+      "eyes": {
+        "id": "hooded",
+        "color": "#5a3a22"
+      },
+      "brows": "bushy",
+      "extras": [
+        "age_lines"
+      ],
+      "facialHair": "stubble",
+      "hair": {
+        "id": "balding_fringe",
+        "color": "#d8d4cc"
+      },
+      "items": [
+        "overalls_denim_faded",
+        "shirt_grandad",
+        "jacket_tweed_patched",
+        "cap_flat",
+        "boots_worn",
+        "cane"
+      ],
+      "round1": {
+        "outfit": "leather",
+        "hair": "buzz",
+        "hairColor": "#d8d4cc",
+        "eyes": "hooded",
+        "brows": "bushy",
+        "beard": "stubble"
+      }
+    },
+    "voice": {
+      "samples": [
+        "You found the hoe, then. Mind the stones by the gate, they bite.",
+        "Radishes first. Quick, forgiving. Like me, on a good day.",
+        "My knees say rain by Friday. My knees are rarely wrong.",
+        "A farm without a cow is just a garden that worries.",
+        "Abel sang to his hens. Badly. They laid anyway."
+      ],
+      "uses": [
+        "neighbour",
+        "aye",
+        "mind",
+        "that'll do",
+        "Abel",
+        "the cows"
+      ],
+      "avoids": [
+        "long speeches",
+        "hurry",
+        "swearing",
+        "city words"
+      ]
+    }
+  },
+  "mabel": {
+    "id": "mabel",
+    "name": "Mabel Ostrander",
+    "short": "Mabel",
+    "pronouns": "she",
+    "age": 61,
+    "job": "seed merchant",
+    "role": "Feed & Seed",
+    "shop": "feed_seed",
+    "home": "mabel_house.house",
+    "arrives": null,
+    "household": [
+      "ruben"
+    ],
+    "traits": [
+      "proud",
+      "generous",
+      "early_bird",
+      "green_thumb"
+    ],
+    "sliders": {
+      "warmth": 0.45,
+      "energy": 0.75,
+      "tidiness": 0.8,
+      "curiosity": 0.4,
+      "humour": 0.35,
+      "patience": 0.4
+    },
+    "weather": {
+      "likes": [
+        "rain"
+      ],
+      "dislikes": [
+        "drought"
+      ]
+    },
+    "gifts": {
+      "loved": [
+        "nettle_soup",
+        "cauliflower",
+        "leek_potato_soup"
+      ],
+      "liked": [
+        "potato",
+        "peas",
+        "parsnip",
+        "pumpkin"
+      ],
+      "disliked": [
+        "tulip",
+        "dahlia",
+        "strawberry_shortcake",
+        "junk"
+      ]
+    },
+    "birthday": {
+      "season": "autumn",
+      "day": 5
+    },
+    "schedule": "mabel",
+    "arc": "mabel",
+    "look": {
+      "body": "female",
+      "fit": "stout",
+      "skin": "#e7b48f",
+      "eyes": {
+        "id": "narrow",
+        "color": "#5a3a22"
+      },
+      "brows": "straight",
+      "extras": [
+        "age_lines"
+      ],
+      "facialHair": "none",
+      "hair": {
+        "id": "bun_low",
+        "color": "#7a6a5a"
+      },
+      "items": [
+        "headscarf@faded_red",
+        "gilet_quilted",
+        "shirt_plaid",
+        "trousers_canvas",
+        "boots_rubber@green",
+        "gloves_garden_belt"
+      ],
+      "round1": {
+        "outfit": "leather",
+        "hair": "bun",
+        "hairColor": "#7a6a5a",
+        "eyes": "narrow",
+        "brows": "straight"
+      }
+    },
+    "voice": {
+      "samples": [
+        "Morning. You'll be wanting seeds.",
+        "Flowers. Hmph. Pretty. Can't make a soup out of pretty.",
+        "A seed that won't ripen before the season ends is money in the ground. Check the date.",
+        "You've a good hand with a hoe. I said it once. That's all you get.",
+        "Rest. Yes. Even ground needs a Sunday."
+      ],
+      "uses": [
+        "Hmph",
+        "mind you",
+        "right",
+        "won't do",
+        "soil",
+        "seed"
+      ],
+      "avoids": [
+        "gushing",
+        "exclamation marks",
+        "flowery words",
+        "long sentences"
+      ]
+    }
+  },
+  "teodor": {
+    "id": "teodor",
+    "name": "Teodor Vance",
+    "short": "Teodor",
+    "pronouns": "he",
+    "age": 52,
+    "job": "shopkeeper",
+    "role": "General Store",
+    "shop": "general",
+    "home": "vance_house.house",
+    "arrives": null,
+    "household": [
+      "lottie"
+    ],
+    "traits": [
+      "thrifty",
+      "worrier",
+      "tinkerer",
+      "sentimental"
+    ],
+    "sliders": {
+      "warmth": 0.7,
+      "energy": 0.6,
+      "tidiness": 0.85,
+      "curiosity": 0.55,
+      "humour": 0.6,
+      "patience": 0.6
+    },
+    "weather": {
+      "likes": [
+        "cloudy"
+      ],
+      "dislikes": [
+        "heatwave"
+      ]
+    },
+    "gifts": {
+      "loved": [
+        "corn_chowder",
+        "potato_bake",
+        "hazelnuts"
+      ],
+      "liked": [
+        "potato",
+        "carrot",
+        "egg",
+        "cheese"
+      ],
+      "disliked": [
+        "nettles",
+        "eel",
+        "junk"
+      ]
+    },
+    "birthday": {
+      "season": "summer",
+      "day": 7
+    },
+    "schedule": "teodor",
+    "arc": "teodor",
+    "vehicle": "box_truck",
+    "look": {
+      "body": "male",
+      "fit": "stout",
+      "skin": "#c98e66",
+      "eyes": {
+        "id": "round",
+        "color": "#5a3a22"
+      },
+      "brows": "thick",
+      "extras": [],
+      "facialHair": "mustache",
+      "hair": {
+        "id": "combover_crown",
+        "color": "#4a4440"
+      },
+      "items": [
+        "apron_canvas@brown",
+        "shirt_white_rolled",
+        "sleeve_garters",
+        "trousers_brown",
+        "shoes_black",
+        "pencil_ear"
+      ],
+      "round1": {
+        "outfit": "cloth",
+        "hair": "side_part",
+        "hairColor": "#4a4440",
+        "eyes": "round",
+        "brows": "thick",
+        "beard": "mustache"
+      }
+    },
+    "voice": {
+      "samples": [
+        "Now then! A customer before eight. That's a good sign. I think. Is it a good sign?",
+        "Can't complain. Well, I could.",
+        "Between you and me, I worry Lottie will go to the city and not come back.",
+        "Take your time. I'll worry while you look.",
+        "I've done the sums. The sums don't lie."
+      ],
+      "uses": [
+        "now then",
+        "can't complain",
+        "between you and me",
+        "counting",
+        "Lottie",
+        "Margo"
+      ],
+      "avoids": [
+        "anger",
+        "swearing",
+        "brevity"
+      ]
+    }
+  },
+  "june": {
+    "id": "june",
+    "name": "June Pike",
+    "short": "June",
+    "pronouns": "she",
+    "age": 37,
+    "job": "diner owner",
+    "role": "The Kettle",
+    "shop": "kettle",
+    "home": "pike_house.house",
+    "arrives": null,
+    "household": [
+      "calvin",
+      "bram"
+    ],
+    "traits": [
+      "foodie",
+      "gossip",
+      "early_bird",
+      "outdoorsy"
+    ],
+    "sliders": {
+      "warmth": 0.95,
+      "energy": 0.9,
+      "tidiness": 0.6,
+      "curiosity": 0.85,
+      "humour": 0.75,
+      "patience": 0.55
+    },
+    "weather": {
+      "likes": [
+        "clear"
+      ],
+      "dislikes": [
+        "storm"
+      ]
+    },
+    "gifts": {
+      "loved": [
+        "pumpkin_soup",
+        "apple_pie",
+        "cranberry"
+      ],
+      "liked": [
+        "dish",
+        "tomato",
+        "egg",
+        "milk"
+      ],
+      "disliked": [
+        "carp",
+        "crayfish",
+        "nettles",
+        "junk"
+      ]
+    },
+    "birthday": {
+      "season": "autumn",
+      "day": 17
+    },
+    "schedule": "june",
+    "arc": "june",
+    "look": {
+      "body": "female",
+      "fit": "standard",
+      "skin": "#d59c74",
+      "eyes": {
+        "id": "storybook",
+        "color": "#8a6a3a"
+      },
+      "brows": "soft",
+      "extras": [
+        "blush_soft"
+      ],
+      "facialHair": "none",
+      "hair": {
+        "id": "high_ponytail",
+        "color": "#7a3a22"
+      },
+      "items": [
+        "dress_diner@mint",
+        "apron_half@white",
+        "hair_scarf_polka",
+        "sneakers_white",
+        "order_pad"
+      ],
+      "round1": {
+        "outfit": "sage",
+        "hair": "high_ponytail",
+        "hairColor": "#7a3a22",
+        "eyes": "storybook",
+        "brows": "soft",
+        "marks": "blush_soft"
+      }
+    },
+    "voice": {
+      "samples": [
+        "Morning, love! Sit anywhere. Not there, that's Ezra's. Anywhere else.",
+        "Oh, you'll never guess what happened at the post office yesterday. Sit down.",
+        "Skip breakfast? Sit down. Right now. Sit.",
+        "Bring me anything fresh and I'll make something lovely out of it.",
+        "Delphine bakes the bread. I bake the pies. We don't talk about whose pie is better. We do, constantly."
+      ],
+      "uses": [
+        "love",
+        "sit, sit",
+        "you'll never guess",
+        "pie",
+        "Calvin",
+        "Bram"
+      ],
+      "avoids": [
+        "cruel gossip",
+        "silence",
+        "swearing"
+      ]
+    }
+  },
+  "otto": {
+    "id": "otto",
+    "name": "Otto Fairweather",
+    "short": "Otto",
+    "pronouns": "he",
+    "age": 58,
+    "job": "forecaster",
+    "role": "Valley Radio forecaster",
+    "shop": null,
+    "home": "otto_hut.bed",
+    "arrives": null,
+    "household": [],
+    "traits": [
+      "night_owl",
+      "storyteller",
+      "tinkerer",
+      "bookworm"
+    ],
+    "sliders": {
+      "warmth": 0.8,
+      "energy": 0.65,
+      "tidiness": 0.25,
+      "curiosity": 0.95,
+      "humour": 0.8,
+      "patience": 0.7
+    },
+    "weather": {
+      "likes": [
+        "storm",
+        "rain",
+        "fog"
+      ],
+      "dislikes": [
+        "heatwave",
+        "drought"
+      ]
+    },
+    "gifts": {
+      "loved": [
+        "hot_cocoa",
+        "blueberry_pancakes",
+        "honey"
+      ],
+      "liked": [
+        "tomato",
+        "egg",
+        "brooktrout",
+        "chestnuts"
+      ],
+      "disliked": [
+        "rhubarb",
+        "radish",
+        "junk"
+      ]
+    },
+    "birthday": {
+      "season": "autumn",
+      "day": 9
+    },
+    "schedule": "otto",
+    "arc": "otto",
+    "look": {
+      "body": "male",
+      "fit": "slim",
+      "skin": "#f6d7bd",
+      "eyes": {
+        "id": "storybook",
+        "color": "#3a6a9a"
+      },
+      "brows": "bushy",
+      "extras": [],
+      "facialHair": "mutton_chops",
+      "hair": {
+        "id": "balding_fringe",
+        "color": "#eeeae4"
+      },
+      "items": [
+        "sweater_knit_oatmeal",
+        "trousers_cord@brown",
+        "boots_desert",
+        "headphones_neck",
+        "weather_notebook"
+      ],
+      "round1": {
+        "outfit": "cloth",
+        "hair": "messy",
+        "hairColor": "#eeeae4",
+        "eyes": "storybook",
+        "eyeColor": "#3a6a9a",
+        "brows": "bushy",
+        "beard": "mutton_chops"
+      }
+    },
+    "voice": {
+      "samples": [
+        "A storm! A proper one! Isn't it marvellous? Don't stand under trees.",
+        "\"Fairly sure\" means I'd bet my hat. \"Sure\" means I'd bet my good hat.",
+        "Heatwave. No wind, no cloud, nothing to report.",
+        "Your gauge said four millimetres. Mine said five. We'll call it four and a half.",
+        "Iris beat me at chess again. I blame the humidity."
+      ],
+      "uses": [
+        "splendid",
+        "the glass is falling",
+        "a front",
+        "millimetres",
+        "fairly sure",
+        "Lottie"
+      ],
+      "avoids": [
+        "gloom about weather",
+        "mornings",
+        "swearing"
+      ]
+    }
+  }
+}

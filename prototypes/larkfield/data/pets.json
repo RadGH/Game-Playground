@@ -1,0 +1,63 @@
+{
+  "_doc": "Pet types the rescue corner can roll (PLAN §2.9; plain words, no breed brand names). size = shoulder height range in metres; coats = patterns; colours = base colours; traitsLean = traits it rolls more often; model = which pet model draws it (decided in round 3, F5: CC0 if usable and rigged, else the code-built pet kit). A pet in the save: { id, species, type, coat: { pattern, base, second }, size, eyes, traits, name, collar: { color, tag }, friend, owner, model: { src, id } }.",
+  "low_herder": {
+    "name": "Low herder",
+    "species": "dog",
+    "size": [
+      0.26,
+      0.32
+    ],
+    "coats": [
+      "solid",
+      "bicolour",
+      "tricolour",
+      "sable"
+    ],
+    "colours": [
+      "red",
+      "sable",
+      "black",
+      "fawn",
+      "white"
+    ],
+    "traitsLean": [
+      "brave",
+      "playful"
+    ],
+    "model": {
+      "src": "pending",
+      "id": "dog_low"
+    }
+  },
+  "shorthair": {
+    "name": "Shorthair",
+    "species": "cat",
+    "size": [
+      0.23,
+      0.28
+    ],
+    "coats": [
+      "solid",
+      "tabby",
+      "tuxedo",
+      "calico",
+      "tortoiseshell"
+    ],
+    "colours": [
+      "black",
+      "grey",
+      "ginger",
+      "cream",
+      "white",
+      "brown"
+    ],
+    "traitsLean": [
+      "independent",
+      "curious"
+    ],
+    "model": {
+      "src": "pending",
+      "id": "cat_short"
+    }
+  }
+}

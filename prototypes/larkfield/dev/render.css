@@ -1,0 +1,13 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #14121a; color: #f3ead6; font: 14px/1.4 system-ui, sans-serif; }
+#stage { position: fixed; inset: 0; overflow: hidden; }
+#view { display: block; image-rendering: pixelated; touch-action: none; }
+#tags { position: fixed; inset: 0; pointer-events: none; }
+#tags span { position: absolute; transform: translate(0, -50%); background: rgba(47, 38, 24, 0.85); color: #f3ead6; padding: 2px 6px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
+#panel { position: fixed; top: 8px; right: 8px; width: min(300px, calc(100vw - 32px)); max-height: calc(100vh - 70px); overflow: auto; background: rgba(20, 18, 26, 0.88); padding: 10px 12px; border-radius: 8px; }
+#panel h1 { font-size: 15px; margin: 0 0 6px; }
+#panel label { display: block; margin: 6px 0; }
+#panel input[type=range] { width: 100%; }
+#panel pre { font-size: 12px; white-space: pre-wrap; margin: 8px 0 0; }
+#toggle { position: fixed; bottom: 12px; right: 12px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: #5d8a4a; color: #fff; font-weight: 700; }
+#actbtn { position: fixed; right: 16px; bottom: 76px; width: 72px; height: 72px; border-radius: 50%; border: 3px solid #2f2618; background: #f3ead6; color: #2f2618; font-weight: 800; touch-action: none; }
+#stick { position: fixed; left: 0; top: 0; width: 56px; height: 56px; border-radius: 50%; background: rgba(243, 234, 214, 0.5); border: 2px solid #2f2618; display: none; pointer-events: none; }

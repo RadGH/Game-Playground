@@ -1,0 +1,51 @@
+/* The play HUD (PLAN §3.6). Every box is placed in px by js/client/ui/hud.js hudLayout(); this file only draws them.
+   #hud has pointer-events: none; only the HUD's own controls take taps (lessons rule 15). */
+.lf-hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--lf-font); }
+.lf-hud > * { position: absolute; box-sizing: border-box; }
+.lf-hud-clock, .lf-hud-menu, .lf-hud-chip, .lf-hud-act, .lf-hud-strip, .lf-hud-outlook, .lf-hud-toast > * { pointer-events: auto; }
+
+.lf-hud-clock { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 0 14px; border: 0 solid var(--lf-ink); border-image: var(--lf-fr-pill) 5 fill / 10px / 0 stretch; border-radius: 24px; background: rgba(36, 34, 26, 0.86); color: var(--lf-paper); font: 800 17px/1 var(--lf-font); letter-spacing: 0.01em; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lf-hud-clock-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-hud-menu { display: grid; place-items: center; border: 0; border-radius: 12px; background: rgba(36, 34, 26, 0.86); color: var(--lf-paper); cursor: pointer; }
+.lf-hud-clock:focus-visible, .lf-hud-menu:focus-visible, .lf-hud-chip:focus-visible { outline: 3px solid var(--lf-coin); outline-offset: 2px; }
+
+.lf-hud-money { display: flex; align-items: center; padding: 0 12px; border-radius: 15px; background: rgba(36, 34, 26, 0.86); color: #ffe08a; font: 800 16px/1 var(--lf-font); opacity: 0; transform: translateX(-12px); transition: opacity 200ms, transform 200ms; width: auto !important; }
+.lf-hud-money.is-on { opacity: 1; transform: none; }
+.lf-hud-money.is-down { color: #ffc0b0; }
+.lf-hud-toast { display: flex; align-items: flex-start; height: auto !important; }
+
+.lf-hud-outlook { padding: 10px 12px; border-radius: 10px; background: rgba(36, 34, 26, 0.92); color: var(--lf-paper); height: auto !important; z-index: 2; }
+.lf-hud-outlook-h { margin: 0 0 6px; font: 800 13px/1 var(--lf-font); color: var(--lf-wheat); letter-spacing: 0.04em; text-transform: uppercase; }
+.lf-hud-outlook-d { display: grid; grid-template-columns: 26px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 3px 0; }
+.lf-hud-outlook-d .lf-ico { grid-row: span 2; }
+.lf-hud-outlook-d small { grid-column: 2 / 4; color: #cfc6ad; font-size: 12px; }
+
+.lf-hud-energy { overflow: hidden; border: 2px solid var(--lf-ink); border-radius: 4px; background: rgba(36, 34, 26, 0.8); opacity: 0; transition: opacity 250ms; }
+.lf-hud-energy.is-on { opacity: 1; }
+.lf-hud-energy i { position: absolute; left: 0; right: 0; bottom: 0; background: #8fc35a; }
+.lf-hud-energy.is-low i { background: #e0874a; }
+
+.lf-hud-chip { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 0 solid var(--lf-ink); border-image: var(--lf-fr-pill) 5 fill / 10px / 0 stretch; border-radius: 12px; background: rgba(36, 34, 26, 0.86); color: var(--lf-paper); cursor: pointer; touch-action: none; }
+.lf-hud-chip-n { font: 800 16px/1 var(--lf-font); min-width: 0; }
+.lf-hud-chip-t { font: 800 14px/1.1 var(--lf-font); }
+.lf-hud-bar { display: flex; gap: 4px; }
+
+.lf-hud-strip { display: grid; grid-template-columns: repeat(5, 52px); gap: 4px; padding: 8px; border-radius: 12px; background: rgba(36, 34, 26, 0.92); }
+.lf-hud-slot { position: relative; width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 2px solid #5c5644; border-radius: 6px; background: rgba(243, 234, 210, 0.12); color: var(--lf-paper); cursor: pointer; }
+.lf-hud-slot.is-on { border-color: var(--lf-coin); background: rgba(217, 165, 32, 0.25); }
+.lf-hud-slot b { position: absolute; right: 3px; bottom: 1px; font: 800 12px/1 var(--lf-font); text-shadow: 0 1px 0 #000; }
+.lf-hud-slot i { position: absolute; left: 4px; top: 2px; font: 700 12px/1 var(--lf-font); font-style: normal; color: #cfc6ad; }
+.lf-hud.is-touch .lf-hud-slot i { display: none; }
+
+.lf-hud-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border: 0 solid var(--lf-ink); border-image: var(--lf-fr-main) 5 / 10px / 0 stretch; border-radius: 50%; background: var(--lf-field-dark); color: #fffaf0; font: 800 15px/1.05 var(--lf-font); text-align: center; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.3); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lf-hud-act.is-down { transform: translateY(2px) scale(0.96); }
+.lf-hud-act.is-off { background: #5c5644; color: #d8cfb6; }
+.lf-hud-act small { font: 700 12px/1.05 var(--lf-font); color: #ffd9a0; }
+.lf-hud-act-t { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+.lf-hud-label { padding: 4px 8px; border-radius: 4px; background: rgba(36, 34, 26, 0.86); color: var(--lf-paper); font: 800 13px/1 var(--lf-font); transform: translate(-50%, -140%); white-space: nowrap; }
+.lf-hud-stick { width: 0; height: 0; }
+.lf-hud-stick::before { content: ''; position: absolute; left: -48px; top: -48px; width: 96px; height: 96px; border: 3px solid rgba(243, 234, 210, 0.55); border-radius: 50%; background: rgba(36, 34, 26, 0.2); }
+.lf-hud-stick i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(243, 234, 210, 0.8); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+@media (prefers-reduced-motion: reduce) { .lf-hud-money, .lf-hud-energy { transition: none; } }
+.lf-hud [hidden] { display: none !important; }   /* hidden HUD parts stay hidden whatever their display (the desktop has no context button) */

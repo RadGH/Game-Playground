@@ -22,7 +22,9 @@ const sh = (cmd, args, opts = {}) => new Promise((res, rej) => {
   p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d);
   p.on('close', c => (c === 0 ? res(o) : rej(new Error(`${args.slice(0, 3).join(' ')} → ${c}\n${o.slice(-800)}`))));
 });
-const blender = (script, ...a) => sh(BL, ['-b', '-Y', '-P', T + 'run_compat.py', '--', script, ...a]);
+// one heavy job at a time on the PC (tools/browser-guard.cjs lock), at most 4 CPU threads (owner 2026-12-01)
+const GUARD = fileURLToPath(new URL('../../tools/browser-guard.cjs', import.meta.url));
+const blender = (script, ...a) => sh(process.execPath, [GUARD, 'run', '--', BL, '-t', '4', '-b', '-Y', '-P', T + 'run_compat.py', '--', script, ...a]);
 const ids = process.argv.slice(2);
 mkdirSync(FAL + 'models/upright', { recursive: true }); mkdirSync(FAL + 'shots/check', { recursive: true });
 

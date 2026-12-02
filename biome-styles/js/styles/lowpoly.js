@@ -2,7 +2,7 @@
 // flat (one normal per triangle), the painted textures flattened to their average colour (leaves keep their cut-out
 // shape), and colours posterised into a few steps per channel inside the material — so the sky gradient never bands.
 import { drawScene, sceneTarget } from './common.js';
-import { inject } from '../patch.js';
+import { inject } from '../shared-style/patch.js';
 
 const U = { uSteps: { value: 6 }, uTexKeep: { value: 0 }, uRefL: { value: 1 } };
 const FRAG = /* glsl */`

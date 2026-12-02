@@ -4,11 +4,16 @@
 from our other generators, 14 new fantasy), 62 prop kinds (28 rocks, 13 plants and fungi, 13 ruins and remains, 8
 ground patches), a pure planner, a drawing half, and the region door for the world generator. Round 2 (lead's quality
 list): a dense grass field per biome, chiselled chunky rocks, smooth painted mushrooms with gills, crystals with a
-glow gradient, a gallery in a real grid with one label at a time. No game uses it yet.
+glow gradient, a gallery in a real grid with one label at a time. **Weather (2026-12-01):** nine kinds (clear, cloudy, rain,
+storm, fog, snow, heatwave, drought, windy) as data, smooth changes, one conditions object that drives the Tree Kit's wind
+and weather and this kit's ground, rocks and grass together, and a seeded day-by-day forecast per biome and season with
+farm rules (section "Weather"). No game uses it yet; Biome Styles shows it (Weather card).
 **Play:** http://localhost:8401/biomekit/ (dev; on a phone http://192.168.1.111:8401/biomekit/) — views Biomes ·
 Rocks & props · Region.
 **Next:** the owner looks at the three views and says which biomes and props look right; then the World Forge / World
-Build hookup (below), and Oathwild's scatter swapping its flat-colour rocks for these (the aliases are ready).
+Build hookup (below), and Oathwild's scatter swapping its flat-colour rocks for these (the aliases are ready). The
+farming game: take `forecast` / `weatherAt` / `farmDay` as they are (pure, server-safe) and draw its own 2D weather
+from `sceneTargets`.
 **Parked:** see "Parked / not done" at the bottom.
 
 Owner, 2026-11-30: *"I would like to create a new Biome Kit with different biomes, random objects that you might find in
@@ -175,6 +180,83 @@ A new kind: a builder in `js/props/rocks.js` / `plants.js` / `remains.js` (or a 
 4. Oathwild: its scatter decor ids map to our kinds (`aliases.oathwildDecor`) — swapping its flat-colour rocks
    (`kit-props.js`, grandfathered under rule 77) for these is a drop-in once the owner says so.
 
+## Weather (2026-12-01)
+
+For the coming top-down pixel-art farming game (weather and forecasts) and any 3D scene the kits draw. Two halves:
+
+- **`js/weather.js` — pure** (node, a game server, tests). Numbers in **`data/weather.json`**.
+- **`js/weather-scene.js` — three.js**: `createSceneWeather` reads ONE conditions object each frame and drives every part
+  of a 3D scene from it.
+
+Why here: weather is per biome and season, and the Biome Kit already knows each biome's climate (`climate` ranges in
+`biomes.json`). The Tree Kit keeps its ONE wind (`js/wind.js`) and ONE weather drawing (`js/weather-fx.js`: rain,
+splashes, puddles, snowfall) — this kit drives them, it does not copy them. The Tree Kit names the same nine kinds with
+the same wind numbers (a test checks they agree).
+
+| Kind | What a player sees | Scene | Farm |
+|---|---|---|---|
+| Clear | sun, light breeze | full light, sharp shadows | soil dries a little |
+| Cloudy | grey sky | light ×0.72, soft shadows, grey sky | — |
+| Rain | steady rain | rain leaning with the wind, wet dark ground, puddles, wet trees | **waters every field** (≥ 4 mm) |
+| Storm | heavy rain, gusts, lightning | wind 1.35 gusting, light ×0.38, fog closes in, lightning flashes | waters; 15 % chance tall crops are flattened |
+| Fog | morning fog, lifts by 11:00 | fog near, far land gone | grows a little slower |
+| Snow | snow falls and settles (≤ 2 °C) | white on ground, rocks and tree tops, grass buried | nothing grows; frost |
+| Heatwave | scorching, haze | warm gold light, heat haze in the fog, ground parches | soil dries fast — water twice |
+| Drought | days without rain (only after ≥ 4 dry days) | yellowed grass and leaves, browned ground, dust blowing | crops wilt unless watered |
+| Windy | strong wind, broken cloud | trees and grass bend hard, leaves or dust blow | dries the soil a little |
+
+**The live state** — `createWeatherState({ kind, seconds, rates, baseTempC })`: `.set('storm', { seconds: 8 })` starts a
+smooth change from wherever the sky is now (mid-change too — no snap back); `.update(dt)` → conditions. The sky numbers
+blend (eased); lightning only once the storm has arrived. The ground changes slowly on its own: **wet** soaks in from the
+rain and dries over minutes (the Tree Kit's `easeWetness`), **snowCover** settles in steady snow at ≤ 2 °C and melts
+above it (faster in heat), **dryness** builds in a drought or heatwave and heals with rain, **puddles** follow the wetness.
+`rates` sets those times in seconds of the scene's clock (a game passes its own, e.g. game minutes).
+
+**One conditions object → every part** — `sceneTargets(conditions)` says what each part does: the wind (strength,
+gusts), the trees (`uTreeSnow`: snow, wet, and new `z` = dry leaves), the ground / rocks / props (`BK_WEATHER`: wet,
+snow, dry — one uniform shared by every kit material, numbers only, no shader rebuilt), the grass (colours, and how much
+shows above the snow), the light (sun and sky-light multipliers on the clear day, fog near / far, how grey the fog goes,
+warm or cool sun, shadow strength), the sky (clouds, gloom, sun glow, haze) and the falling things (rain, snow, mist,
+dust, lightning). Trees, ground and grass read the SAME wet / snow / dry number, so they always agree.
+
+```js
+import { createSceneWeather } from '<playground>/biomekit/js/kit.js';
+const wx = createSceneWeather(scene, { wind, sun, hemi, heightAt: groundAt, quality: 'medium' });   // 'low' on phones
+wx.setGroup(biomeGroup);          // the built biome: its grass follows the weather
+wx.captureBase();                 // after your clear-day light and fog are set (again after a mood change)
+wx.set('storm');                  // smooth; wx.set('clear', { seconds: 0 }) = now
+// every frame, after the camera moved, before drawing:
+const { cond, targets, sky } = wx.update(dt, { camera, viewHeight });   // sky: for your own sky dome
+```
+
+**The forecast** — `forecast({ biome, seed, days, startDay, startSeason })` → a year of days, each `{ day, season, kind,
+tempC, lowC, highC, rainMm, snowMm, forecast: { kind, sure, right } }`. How it decides:
+
+- each day's chance of each kind = its base × the season's weight (`seasons`) × wet- or dry-liking against the biome's
+  moisture × its temperature window against the day's normal temperature (a smooth year from the biome's
+  `climate.temperature`, warmest mid-summer) — so a taiga winter snows, the tropics never do, deserts get heatwaves and
+  droughts, wet places rain more;
+- weather lasts: each kind's `persist` is the chance tomorrow is the same (droughts and heatwaves last, storms pass);
+- droughts only start after `needs.dryDays` (4) days without rain;
+- **the forecast is usually right**: `forecast.accuracy` per lead day (84 % a day ahead … 55 % a week out). When wrong it
+  names a look-alike from the kind's `confusedWith` (rain → cloudy or storm). `sure` is how sure the forecaster
+  sounds (a little surer when right, but not a giveaway). `outlook(year, today, 7)` = the week-ahead almanac.
+- **Same seed → same weather for the same day number**, whatever `startDay` a call asks for (the chain of days always
+  starts at the same place). Neighbouring biomes with the same seed draw the same dice, so their weather lines up.
+
+`weatherAt(year, day + hour / 24)` → `{ from, to, mix }`: a day follows its own `hours` (fog lifts at 11:00, a storm
+day is cloudy, then storms from noon, then rains in the evening) and the evening (21:00-03:00) blends into tomorrow.
+
+**Farm rules** — `farmDay(day, { soil, watered })` and `runFarm(year, { soil, wateredOn })`: soil moisture 0..1 carried
+day to day (rain adds mm ÷ 20, each day dries it by 0.08 + the kind's parch × 0.22), **rain ≥ 4 mm waters every field**
+(snow does not), crops wilt below 0.2 unless watered (growth × 0.4), growth by kind (snow 0, drought 0.5, heatwave 0.7…)
+and slower below 4 °C, frost when the night drops below 0 °C, storm / wind damage chances. Each day also gets plain player
+notes ("The rain watered the crops.", "A scorching day: water twice…"). All the numbers are in `data/weather.json farm`.
+
+**Pixel art:** Biome Styles' Pixel Art look shows it (Weather card): the flat camera's rain, splashes and puddles are
+centred on what it looks at, and drops are at least one picture pixel wide and five long, so rain reads at 340 × 254. A 2D
+farming game would draw its own rain sprites and tint from the same `sceneTargets` numbers.
+
 ## Files
 
 | File | What it does |
@@ -188,7 +270,9 @@ A new kind: a builder in `js/props/rocks.js` / `plants.js` / `remains.js` (or a 
 | `js/data.js` | loads the data (fetch in a browser, the file system in node) |
 | `js/props/*.js` | the models: `hd.js` (highdef-3d's kit), `rocks.js`, `plants.js`, `remains.js`, `util.js`, `index.js` (one call for every kind + the collider measure) |
 | `js/page.js`, `index.html`, `css/biomekit.css` | the review page (`?mode=biome\|gallery\|region`, `&biome=…`, `&group=…`, `&focus=<kind>`, `&lod=0\|1\|2`, `&cam=ground\|above`, `&cover=bare\|moss\|snow`, `&fantasy=0\|1`) |
-| `tests/plan.test.mjs`, `tests/props.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
+| `data/weather.json`, `js/weather.js` | weather kinds, seasons, forecast accuracy, farm rules; the pure weather (section "Weather") |
+| `js/weather-scene.js` | three.js: `createSceneWeather` — one conditions object drives trees, ground, grass, rocks, light, fog, rain and snow |
+| `tests/plan.test.mjs`, `tests/props.test.mjs`, `tests/weather.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
 | `tests/shots.mjs` | screenshots desktop + phone → `shots/` (not committed); `--jobs "name~query;…"` for any view |
 
 ## Round 2 (2026-11-30, the lead's quality list)
@@ -227,7 +311,8 @@ Before / after pictures of each fix: `shots/before-r2/` (round 1) and `shots/` (
 - **Our own tree mixes are lent to the Tree Kit's planner** (`plan.js treesFor`: a row added to its biome table and
   removed right after the one call). Cleaner: the Tree Kit's `planBiome` could accept a mix object (a Tree Kit change).
 - **Floating sky islands** (the sky meadow is on the ground for now), **water** (lakes, rivers, tide pools as real water)
-  and **weather per biome** (rain, ash fall, snow fall) — the next round.
+  — the next round. Weather per biome is in (2026-12-01); **ash fall** (volcanic) and a **heat shimmer** distortion
+  (heatwave is warm light + haze only) are not.
 - **Fantasy leaf colours** (blighted purple leaves, frost-blue needles): the Tree Kit's `makeForest(species)` override
   could do it; not wired.
 - **Big-world streaming**: blocks per tile (like `makeForest`'s `cell`) and draw distances — with the world generator round.

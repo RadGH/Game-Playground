@@ -10,7 +10,8 @@
 // The pure half (no three.js — for a server, a test or a bot) is js/layout.js describeLayout(): the same houses, parts
 // and boxes. README "Use it in another game" has the full list of fields.
 import * as THREE from 'three';
-import { loadHouseKit } from './build.js';
+import { loadHouseKit, setCutaway, setNight, setLit } from './build.js';
+export { setCutaway, setNight, setLit, lightsSchedule, windowsLit } from './build.js';
 import { describeLayout } from './layout.js';
 import { propKinds } from './describe.js';
 import { describeArena } from './arena.js';
@@ -28,6 +29,8 @@ export { connectRoads, roadIssues, roadParts, roadKeepOut, endKind } from './roa
 export { planTown } from './town.js';
 export { townDecor } from './decor.js';
 export { roofClashes, houseReach, reachBox } from './envelope.js';
+export { planSettlement, checkSettlement, settlementList, isOpen } from './settlement.js';
+import { planSettlement } from './settlement.js';
 
 /**
  * @param {object} opts  quality ('low' | 'medium' | 'high'), styles / atlas (your own copies of data/*.json, optional)
@@ -36,6 +39,8 @@ export { roofClashes, houseReach, reachBox } from './envelope.js';
 export async function createHouseKit({ quality = 'medium', styles = null, atlas = null } = {}) {
   const kit = await loadHouseKit({ quality, styles, atlas });
   const S = kit.S;
+  let PRESETS = null;                                            // data/settlements.json, fetched on the first settlement()
+  let nextTag = 0;                                               // cut tags are unique across every build() of this kit (one material, one cutaway uniform)
 
   /**
    * Build a description. opts: groundAt(x, z) → height (default flat 0), chunk = metres per mesh (0 = one mesh; a big
@@ -54,10 +59,16 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       return sinks.get(k);
     };
     let parts = 0;
-    for (const h of L.houses) {
-      kit.addParts(sinkAt(h.house.at[0], h.house.at[1]), h.parts, { at: h.house.at, facing: h.house.facing, y0: h.house.floorY });
+    // every building gets a cut tag (1, 2, …: the cutaway opens one by its tag) and a lights seed (0..1, from the
+    // description's seed and the house id: its own lights-on schedule at night)
+    const tagOf = new Map(), base = desc.tagBase ?? nextTag;
+    nextTag = Math.max(nextTag, base + L.houses.length);
+    L.houses.forEach((h, i) => {
+      const tag = base + i + 1, seed = lightSeed(desc.seed ?? 1, h.house.id ?? i);
+      tagOf.set(h, { tag, seed });
+      kit.addParts(sinkAt(h.house.at[0], h.house.at[1]), h.parts, { at: h.house.at, facing: h.house.facing, y0: h.house.floorY, cut: { tag, w: h.house.w, d: h.house.d, seed } });
       parts += h.parts.length;
-    }
+    });
     for (const p of L.world) { kit.addParts(sinkAt(p.p?.[0] ?? 0, p.p?.[2] ?? 0), [p]); parts++; }
     let triangles = 0;
     for (const [k, sink] of sinks) {
@@ -73,7 +84,11 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     return {
       group, boxes: L.boxes, bridges: L.bridges, smoke, markets: L.markets, roads, ...(slots ? { decor: slots } : {}), workyards: L.workyards || [],
       walls: W.map(w => ({ style: w.style, stone: w.stone, gates: w.gates, walkTop: w.walkTop, towers: w.towers, stairs: w.stairs, footprint: w.footprint, keep: w.keep, rings: w.rings, stats: w.stats })),
-      houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade })),
+      houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade,
+        // cutaway + doors (2026-12-01): the tag setCutaway / setLit take, the footprint, floor height, the door and the way it looks
+        cutTag: tagOf.get(h).tag, lights: tagOf.get(h).seed, w: h.house.w, d: h.house.d, floorY: h.house.floorY, doorFacing: h.house.facing })),
+      /** open the building with this cut tag (0 = none) / night windows (night 0..1, hour) / keep one house lit */
+      cutaway: (tag, o) => setCutaway(kit.material, tag, o), night: (n, hour) => setNight(kit.material, n, hour), lit: tag => setLit(kit.material, tag),
       stats: { houses: L.houses.length, parts, triangles, drawCalls: group.children.length, boxes: L.boxes.length },
       dispose() { for (const m of group.children) m.geometry.dispose(); group.clear(); },
     };
@@ -81,6 +96,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
 
   return {
     kit, styles: S, material: kit.material, quality,
+    cutaway: (tag, o) => setCutaway(kit.material, tag, o), night: (n, hour) => setNight(kit.material, n, hour), lit: tag => setLit(kit.material, tag),
     build,
     /** one house: { at, facing, cells, storeys, style, culture, seed, … } (see layout.js houseRecord) */
     house: (spec, opts) => build({ houses: [spec] }, opts),
@@ -96,6 +112,15 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     workyard: (spec, opts) => build({ seed: spec.seed, culture: spec.culture, workyards: [spec] }, opts),
     /** walls / a keep (js/castle.js, data/castle.json): { style, seed, keep, wall, enclose, roads } — wall: true = a town wall round enclose, else a lone keep + bailey */
     castle: (spec, opts) => build({ seed: spec.seed, [spec.wall ? 'walls' : 'castles']: [spec] }, opts),
+    /** a settlement preset (js/settlement.js, data/settlements.json): id ('farming-village' | 'farmstead' | 'market-town' |
+     *  'frontier-outpost' | your own preset object), { seed, groundAt, chunk, shadows } → build() + { settlement: { lots,
+     *  anchors, patrols, vehicles } } — the typed, named spots a game schedules its people on. Async (loads the presets once). */
+    async settlement(id, { seed = 1, presets = null, ...opts } = {}) {
+      PRESETS = presets || PRESETS || await fetch(new URL('../data/settlements.json', import.meta.url)).then(r => r.json());
+      const P = planSettlement(id, S, PRESETS, { seed, groundAt: opts.groundAt || null, quality });
+      const res = build(opts.tagBase != null ? { ...P.desc, tagBase: opts.tagBase } : P.desc, opts);
+      return { ...res, settlement: { id: P.id, label: P.label, bounds: P.bounds, lots: P.lots, anchors: P.anchors, patrols: P.patrols, vehicles: P.vehicles, desc: P.desc } };
+    },
     /** a round fighting arena (js/arena.js, data/arena.json): { at, facing, y, radius, height } → { group, boxes, gate, radius, stats } */
     arena(spec = {}, { shadows = true } = {}) {
       const A = describeArena(spec);
@@ -121,4 +146,12 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
       marketCentres: Object.keys(S.market.centres), marketSurfaces: Object.keys(S.market.surfaces), marketGoods: Object.keys(S.market.goods),
     }),
   };
+}
+
+/** A house's lights seed (0..1) from the description seed and its id — the same on every machine. */
+export function lightSeed(seed, id) {
+  let h = 2166136261 ^ (seed >>> 0);
+  for (const ch of String(id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
 }

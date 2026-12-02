@@ -1,0 +1,6092 @@
+{
+ "_doc": "Baked by tools/bake-world.mjs (helper A, A3) from the House Kit settlements (data/world/town.json): Larkfield place id → { name, settlement, lot, door (anchor id), interior? (data/interiors/<id>.json), spots: { spot → anchor id | \"interior:<spot>\" }, anchors: { anchor id → { at: [x, z] world, facing, type, name, hours? } } }. Schedules name \"place:spot\" (a bare place = its door); js/world/places.js resolves a spot to a world point.",
+ "square": {
+  "name": "Larkfield",
+  "settlement": "town",
+  "lot": null,
+  "door": null,
+  "spots": {
+   "market_square_stall_1": {
+    "ref": "market-square-stall-1",
+    "at": [
+     161.4,
+     9.87,
+     29.9
+    ],
+    "kind": "stall",
+    "facing": -3.142,
+    "inside": false
+   },
+   "market_square_stall_2": {
+    "ref": "market-square-stall-2",
+    "at": [
+     157.6,
+     9.87,
+     29.9
+    ],
+    "kind": "stall",
+    "facing": -3.142,
+    "inside": false
+   },
+   "market_square_stall_3": {
+    "ref": "market-square-stall-3",
+    "at": [
+     153.8,
+     9.87,
+     29.9
+    ],
+    "kind": "stall",
+    "facing": -3.142,
+    "inside": false
+   },
+   "market_square_stall_4": {
+    "ref": "market-square-stall-4",
+    "at": [
+     150,
+     9.87,
+     29.9
+    ],
+    "kind": "stall",
+    "facing": -3.142,
+    "inside": false
+   },
+   "market_square_stall_5": {
+    "ref": "market-square-stall-5",
+    "at": [
+     146.2,
+     9.87,
+     29.9
+    ],
+    "kind": "stall",
+    "facing": -3.142,
+    "inside": false
+   },
+   "market_square_stall_6": {
+    "ref": "market-square-stall-6",
+    "at": [
+     142.4,
+     9.87,
+     29.9
+    ],
+    "kind": "stall",
+    "facing": -3.142,
+    "inside": false
+   },
+   "market_square_well": {
+    "ref": "market-square-well",
+    "at": [
+     150,
+     9.87,
+     40.9
+    ],
+    "kind": "water",
+    "facing": 0,
+    "inside": false
+   },
+   "square_corner_by_the_well": {
+    "ref": "square-corner-by-the-well",
+    "at": [
+     145,
+     9.87,
+     44
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "hall_steps": {
+    "ref": "hall-steps",
+    "at": [
+     150,
+     9.87,
+     25.4
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "flower_clock": {
+    "ref": "flower-clock",
+    "at": [
+     160,
+     9.87,
+     25.3
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   },
+   "rain_gauge": {
+    "ref": "rain-gauge",
+    "at": [
+     165,
+     9.87,
+     25
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   },
+   "bus_stop": {
+    "ref": "bus-stop",
+    "at": [
+     104,
+     9.87,
+     62.4
+    ],
+    "kind": "deliver",
+    "facing": 1.571,
+    "inside": false
+   },
+   "bus_stop_shelter": {
+    "ref": "bus-stop-shelter",
+    "at": [
+     104,
+     9.87,
+     65.4
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "bandstand": {
+    "ref": "bandstand",
+    "at": [
+     165.8,
+     9.87,
+     42
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "constable_s_round": {
+    "ref": "constable-s-round",
+    "at": [
+     40,
+     9.87,
+     53.8
+    ],
+    "kind": "patrol",
+    "facing": -1.571,
+    "inside": false
+   },
+   "flower_bed": {
+    "ref": "flower-clock",
+    "at": [
+     160,
+     9.87,
+     25.3
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   },
+   "bench": {
+    "ref": "council-hall.hall-bench",
+    "at": [
+     142.6,
+     9.87,
+     25.1
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "market-square-stall-1": {
+    "at": [
+     161.4,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 1",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-2": {
+    "at": [
+     157.6,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 2",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-3": {
+    "at": [
+     153.8,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 3",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-4": {
+    "at": [
+     150,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 4",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-5": {
+    "at": [
+     146.2,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 5",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-6": {
+    "at": [
+     142.4,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 6",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-well": {
+    "at": [
+     150.001,
+     40.9
+    ],
+    "facing": 0,
+    "type": "water",
+    "name": "Market square well"
+   },
+   "square-corner-by-the-well": {
+    "at": [
+     145,
+     44
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Square corner (by the well)"
+   },
+   "hall-steps": {
+    "at": [
+     150,
+     25.4
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Hall steps"
+   },
+   "flower-clock": {
+    "at": [
+     160,
+     25.3
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Flower clock"
+   },
+   "rain-gauge": {
+    "at": [
+     165,
+     25
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Rain gauge"
+   },
+   "bus-stop": {
+    "at": [
+     104,
+     62.4
+    ],
+    "facing": 1.571,
+    "type": "deliver",
+    "name": "Bus stop",
+    "vehicle": "truck"
+   },
+   "bus-stop-shelter": {
+    "at": [
+     104,
+     65.4
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Bus stop shelter"
+   },
+   "bandstand": {
+    "at": [
+     165.8,
+     42
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Bandstand"
+   },
+   "constable-s-round": {
+    "at": [
+     40,
+     53.8
+    ],
+    "facing": -1.571,
+    "type": "patrol",
+    "name": "Constable's round",
+    "hours": {
+     "open": 9,
+     "close": 21
+    },
+    "route": [
+     [
+      40,
+      53.8
+     ],
+     [
+      134,
+      53.8
+     ],
+     [
+      134,
+      51
+     ],
+     [
+      166,
+      51
+     ],
+     [
+      166,
+      53.8
+     ],
+     [
+      260,
+      53.8
+     ],
+     [
+      260,
+      66.2
+     ],
+     [
+      152,
+      66.2
+     ],
+     [
+      152,
+      120
+     ],
+     [
+      148,
+      120
+     ],
+     [
+      148,
+      66.2
+     ],
+     [
+      40,
+      66.2
+     ]
+    ]
+   }
+  },
+  "at": [
+   161.4,
+   9.87,
+   29.9
+  ]
+ },
+ "library": {
+  "name": "Library",
+  "settlement": "town",
+  "lot": "library",
+  "role": "civic",
+  "door": "library.library-door",
+  "hours": {
+   "open": 10,
+   "close": 17,
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "library.library-door",
+    "at": [
+     36,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "library_bench": {
+    "ref": "library.library-bench",
+    "at": [
+     32.8,
+     9.87,
+     53.9
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "tea": {
+    "ref": "interior:tea",
+    "at": [
+     38.64,
+     9.87,
+     47.2
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "library.library-door": {
+    "at": [
+     36,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Library door",
+    "hours": {
+     "open": 10,
+     "close": 17,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    }
+   },
+   "library.library-bench": {
+    "at": [
+     32.8,
+     53.9
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Library bench",
+    "hours": {
+     "open": 10,
+     "close": 17,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    }
+   }
+  },
+  "at": [
+   36,
+   9.87,
+   53.1
+  ],
+  "box": [
+   31.5,
+   46,
+   40.5,
+   52
+  ]
+ },
+ "tailor": {
+  "name": "Quill's Tailoring",
+  "settlement": "town",
+  "lot": "tailor",
+  "role": "shop",
+  "door": "tailor.quill-s-tailoring-door",
+  "hours": {
+   "open": 10,
+   "close": 18,
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "tailor.quill-s-tailoring-door",
+    "at": [
+     57,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "tailor.quill-s-tailoring-door": {
+    "at": [
+     57,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Quill's Tailoring door",
+    "hours": {
+     "open": 10,
+     "close": 18,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "at": [
+   57,
+   9.87,
+   53.1
+  ],
+  "box": [
+   52.5,
+   46,
+   61.5,
+   52
+  ]
+ },
+ "bakery": {
+  "name": "Holloway Bakery",
+  "settlement": "town",
+  "lot": "bakery",
+  "role": "shop",
+  "door": "bakery.holloway-bakery-door",
+  "hours": {
+   "open": 7,
+   "close": 13,
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "bakery.holloway-bakery-door",
+    "at": [
+     78,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "bakery_step": {
+    "ref": "bakery.bakery-step",
+    "at": [
+     81.2,
+     9.87,
+     53.7
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     78.66,
+     9.87,
+     48.4
+    ],
+    "kind": "counter",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "bakery.holloway-bakery-door": {
+    "at": [
+     78,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Holloway Bakery door",
+    "hours": {
+     "open": 7,
+     "close": 13,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    }
+   },
+   "bakery.bakery-step": {
+    "at": [
+     81.2,
+     53.7
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Bakery step",
+    "hours": {
+     "open": 7,
+     "close": 13,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    }
+   }
+  },
+  "at": [
+   78,
+   9.87,
+   53.1
+  ],
+  "box": [
+   73.5,
+   46,
+   82.5,
+   52
+  ]
+ },
+ "general_store": {
+  "name": "Vance General Store",
+  "settlement": "town",
+  "lot": "general-store",
+  "role": "shop",
+  "door": "general-store.vance-general-store-door",
+  "hours": {
+   "open": 8,
+   "close": 18,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "general-store.vance-general-store-door",
+    "at": [
+     121.5,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "store_porch": {
+    "ref": "general-store.store-porch",
+    "at": [
+     124.5,
+     9.87,
+     53.6
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   },
+   "store_porch_bench": {
+    "ref": "general-store.store-porch-bench",
+    "at": [
+     115.8,
+     9.87,
+     53.9
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     117.8,
+     9.87,
+     47
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "back_room": {
+    "ref": "interior:stock_room",
+    "at": [
+     115,
+     9.87,
+     47
+    ],
+    "kind": "work",
+    "facing": 6.284,
+    "inside": true
+   }
+  },
+  "anchors": {
+   "general-store.vance-general-store-door": {
+    "at": [
+     121.5,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Vance General Store door",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "general-store.store-porch": {
+    "at": [
+     124.5,
+     53.6
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Store porch",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "general-store.store-porch-bench": {
+    "at": [
+     115.8,
+     53.9
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Store porch bench",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "interior": "general_store",
+  "at": [
+   121.5,
+   9.87,
+   53.1
+  ],
+  "box": [
+   114,
+   46,
+   126,
+   52
+  ]
+ },
+ "market_hall": {
+  "name": "Market hall",
+  "settlement": "town",
+  "lot": "market-hall",
+  "role": "civic",
+  "door": "market-hall.market-hall-door",
+  "hours": {
+   "open": 9,
+   "close": 15,
+   "days": [
+    "tue",
+    "thu",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "market-hall.market-hall-door",
+    "at": [
+     131.6,
+     9.87,
+     20.5
+    ],
+    "kind": "door",
+    "facing": 1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "market-hall.market-hall-door": {
+    "at": [
+     131.6,
+     20.5
+    ],
+    "facing": 1.571,
+    "type": "door",
+    "name": "Market hall door",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "tue",
+      "thu",
+      "sat"
+     ]
+    }
+   }
+  },
+  "at": [
+   131.6,
+   9.87,
+   20.5
+  ],
+  "box": [
+   121.5,
+   16,
+   130.5,
+   28
+  ]
+ },
+ "council": {
+  "name": "Council hall",
+  "settlement": "town",
+  "lot": "council-hall",
+  "role": "civic",
+  "door": "council-hall.council-hall-door",
+  "hours": {
+   "open": 9,
+   "close": 17,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "council-hall.council-hall-door",
+    "at": [
+     151.5,
+     9.87,
+     22.6
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "projects_board": {
+    "ref": "council-hall.projects-board",
+    "at": [
+     157.8,
+     9.87,
+     25.1
+    ],
+    "kind": "notice",
+    "facing": 0,
+    "inside": false
+   },
+   "hall_bench": {
+    "ref": "council-hall.hall-bench",
+    "at": [
+     142.6,
+     9.87,
+     25.1
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "chair": {
+    "ref": "interior:chair",
+    "at": [
+     150,
+     9.87,
+     15.9
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "council-hall.council-hall-door": {
+    "at": [
+     151.5,
+     22.6
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Council hall door",
+    "hours": {
+     "open": 9,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+     ]
+    }
+   },
+   "council-hall.projects-board": {
+    "at": [
+     157.8,
+     25.1
+    ],
+    "facing": 0,
+    "type": "notice",
+    "name": "Projects board",
+    "hours": {
+     "open": 9,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+     ]
+    }
+   },
+   "council-hall.hall-bench": {
+    "at": [
+     142.6,
+     25.1
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Hall bench",
+    "hours": {
+     "open": 9,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+     ]
+    }
+   }
+  },
+  "at": [
+   151.5,
+   9.87,
+   22.6
+  ],
+  "box": [
+   144,
+   12.5,
+   156,
+   21.5
+  ]
+ },
+ "clinic": {
+  "name": "Animal clinic",
+  "settlement": "town",
+  "lot": "clinic",
+  "role": "service",
+  "door": "clinic.animal-clinic-door",
+  "hours": {
+   "open": 9,
+   "close": 16,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "clinic.animal-clinic-door",
+    "at": [
+     171.9,
+     9.87,
+     22
+    ],
+    "kind": "door",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "clinic.animal-clinic-door": {
+    "at": [
+     171.9,
+     22
+    ],
+    "facing": -1.571,
+    "type": "door",
+    "name": "Animal clinic door",
+    "hours": {
+     "open": 9,
+     "close": 16,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+     ]
+    }
+   }
+  },
+  "at": [
+   171.9,
+   9.87,
+   22
+  ],
+  "box": [
+   173,
+   17.5,
+   179,
+   26.5
+  ]
+ },
+ "post_office": {
+  "name": "Post office",
+  "settlement": "town",
+  "lot": "post-office",
+  "role": "service",
+  "door": "post-office.post-office-door",
+  "hours": {
+   "open": 8,
+   "close": 17,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "post-office.post-office-door",
+    "at": [
+     180,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "orders_board": {
+    "ref": "post-office.orders-board",
+    "at": [
+     176.6,
+     9.87,
+     54.6
+    ],
+    "kind": "notice",
+    "facing": 0,
+    "inside": false
+   },
+   "post_box": {
+    "ref": "post-office.post-box",
+    "at": [
+     183.2,
+     9.87,
+     53.8
+    ],
+    "kind": "mail",
+    "facing": 0,
+    "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     180.66,
+     9.87,
+     48.4
+    ],
+    "kind": "counter",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "flat": {
+    "ref": "interior:upstairs",
+    "at": [
+     179.34,
+     9.87,
+     47.8
+    ],
+    "kind": "bed",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     177.36,
+     9.87,
+     49
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     181.32,
+     9.87,
+     49.6
+    ],
+    "kind": "bed",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     178.68,
+     9.87,
+     50.2
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     179.34,
+     9.87,
+     49
+    ],
+    "kind": "armchair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "house": {
+    "ref": "post-office.post-office-door",
+    "at": [
+     180,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "post-office.post-office-door": {
+    "at": [
+     180,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Post office door",
+    "hours": {
+     "open": 8,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "post-office.orders-board": {
+    "at": [
+     176.6,
+     54.6
+    ],
+    "facing": 0,
+    "type": "notice",
+    "name": "Orders board",
+    "hours": {
+     "open": 8,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "post-office.post-box": {
+    "at": [
+     183.2,
+     53.8
+    ],
+    "facing": 0,
+    "type": "mail",
+    "name": "Post box",
+    "hours": {
+     "open": 8,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "at": [
+   180,
+   9.87,
+   53.1
+  ],
+  "box": [
+   175.5,
+   46,
+   184.5,
+   52
+  ]
+ },
+ "inn": {
+  "name": "Sheaf & Lantern",
+  "settlement": "town",
+  "lot": "inn",
+  "role": "inn",
+  "door": "inn.sheaf-lantern-door",
+  "hours": {
+   "open": 11,
+   "close": 24
+  },
+  "spots": {
+   "door": {
+    "ref": "inn.sheaf-lantern-door",
+    "at": [
+     203.5,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "inn_porch": {
+    "ref": "inn.inn-porch",
+    "at": [
+     206.5,
+     9.87,
+     53.8
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "hitching_rail": {
+    "ref": "inn.hitching-rail",
+    "at": [
+     193.5,
+     9.87,
+     53.5
+    ],
+    "kind": "stable",
+    "facing": 0,
+    "inside": false
+   },
+   "fireside": {
+    "ref": "interior:fireside",
+    "at": [
+     201.04,
+     9.87,
+     49.7
+    ],
+    "kind": "armchair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "chess": {
+    "ref": "interior:chess",
+    "at": [
+     200.08,
+     9.87,
+     47.5
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "inn.sheaf-lantern-door": {
+    "at": [
+     203.5,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Sheaf & Lantern door",
+    "hours": {
+     "open": 11,
+     "close": 24
+    }
+   },
+   "inn.inn-porch": {
+    "at": [
+     206.5,
+     53.8
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Inn porch",
+    "hours": {
+     "open": 11,
+     "close": 24
+    }
+   },
+   "inn.hitching-rail": {
+    "at": [
+     193.5,
+     53.5
+    ],
+    "facing": 0,
+    "type": "stable",
+    "name": "Hitching rail",
+    "hours": {
+     "open": 11,
+     "close": 24
+    }
+   }
+  },
+  "at": [
+   203.5,
+   9.87,
+   53.1
+  ],
+  "box": [
+   196,
+   43,
+   208,
+   52
+  ]
+ },
+ "dance_hall": {
+  "name": "Dance hall",
+  "settlement": "town",
+  "lot": "dance-hall",
+  "role": "civic",
+  "door": "dance-hall.dance-hall-door",
+  "spots": {
+   "door": {
+    "ref": "dance-hall.dance-hall-door",
+    "at": [
+     229.5,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "dance-hall.dance-hall-door": {
+    "at": [
+     229.5,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Dance hall door"
+   }
+  },
+  "at": [
+   229.5,
+   9.87,
+   53.1
+  ],
+  "box": [
+   222,
+   46,
+   234,
+   52
+  ]
+ },
+ "chapel": {
+  "name": "Chapel",
+  "settlement": "town",
+  "lot": "chapel",
+  "role": "civic",
+  "door": "chapel.chapel-door",
+  "hours": {
+   "open": 8,
+   "close": 18
+  },
+  "spots": {
+   "door": {
+    "ref": "chapel.chapel-door",
+    "at": [
+     251.5,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "chapel_bench": {
+    "ref": "chapel.chapel-bench",
+    "at": [
+     245.4,
+     9.87,
+     54.2
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "choir": {
+    "ref": "interior:choir",
+    "at": [
+     251.8,
+     9.87,
+     47.6
+    ],
+    "kind": "stand",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "chapel.chapel-door": {
+    "at": [
+     251.5,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Chapel door",
+    "hours": {
+     "open": 8,
+     "close": 18
+    }
+   },
+   "chapel.chapel-bench": {
+    "at": [
+     245.4,
+     54.2
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Chapel bench",
+    "hours": {
+     "open": 8,
+     "close": 18
+    }
+   }
+  },
+  "at": [
+   251.5,
+   9.87,
+   53.1
+  ],
+  "box": [
+   247,
+   40,
+   253,
+   52
+  ]
+ },
+ "creamery": {
+  "name": "Larkfield Creamery",
+  "settlement": "town",
+  "lot": "creamery",
+  "role": "trade",
+  "door": "creamery.larkfield-creamery-door",
+  "hours": {
+   "open": 5,
+   "close": 15,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "creamery.larkfield-creamery-door",
+    "at": [
+     46,
+     9.87,
+     66.9
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "creamery.larkfield-creamery-door": {
+    "at": [
+     46,
+     66.9
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "Larkfield Creamery door",
+    "hours": {
+     "open": 5,
+     "close": 15,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "at": [
+   46,
+   9.87,
+   66.9
+  ],
+  "box": [
+   41.5,
+   68,
+   50.5,
+   74
+  ]
+ },
+ "building_yard": {
+  "name": "Brennick Building Yard",
+  "settlement": "town",
+  "lot": "building-yard",
+  "role": "trade",
+  "door": "building-yard.brennick-building-yard-door",
+  "hours": {
+   "open": 7,
+   "close": 17,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "building-yard.brennick-building-yard-door",
+    "at": [
+     73,
+     9.87,
+     70.9
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   },
+   "yard_counter": {
+    "ref": "building-yard.yard-counter",
+    "at": [
+     67,
+     9.87,
+     69.4
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "building-yard.brennick-building-yard-door": {
+    "at": [
+     73,
+     70.9
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "Brennick Building Yard door",
+    "hours": {
+     "open": 7,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "building-yard.yard-counter": {
+    "at": [
+     67,
+     69.4
+    ],
+    "facing": 3.142,
+    "type": "work",
+    "name": "Yard counter",
+    "hours": {
+     "open": 7,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "at": [
+   73,
+   9.87,
+   70.9
+  ],
+  "box": [
+   65.5,
+   72,
+   74.5,
+   78
+  ]
+ },
+ "pikes": {
+  "name": "Pike's Garage & Hardware",
+  "settlement": "town",
+  "lot": "garage",
+  "role": "shop",
+  "door": "garage.pike-s-garage-hardware-door",
+  "hours": {
+   "open": 8,
+   "close": 18,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "garage.pike-s-garage-hardware-door",
+    "at": [
+     95,
+     9.87,
+     68.4
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   },
+   "repair_bay": {
+    "ref": "garage.repair-bay",
+    "at": [
+     91.5,
+     9.87,
+     67
+    ],
+    "kind": "parking",
+    "facing": 1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "garage.pike-s-garage-hardware-door": {
+    "at": [
+     95,
+     68.4
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "Pike's Garage & Hardware door",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "garage.repair-bay": {
+    "at": [
+     91.5,
+     67
+    ],
+    "facing": 1.571,
+    "type": "parking",
+    "name": "Repair bay",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    },
+    "vehicle": "pickup"
+   }
+  },
+  "at": [
+   95,
+   9.87,
+   68.4
+  ],
+  "box": [
+   87.5,
+   69.5,
+   96.5,
+   78.5
+  ]
+ },
+ "kettle": {
+  "name": "The Kettle",
+  "settlement": "town",
+  "lot": "kettle",
+  "role": "shop",
+  "door": "kettle.the-kettle-door",
+  "hours": {
+   "open": 7,
+   "close": 21,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "kettle.the-kettle-door",
+    "at": [
+     122.5,
+     9.87,
+     66.9
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   },
+   "kettle_bench": {
+    "ref": "kettle.kettle-bench",
+    "at": [
+     128.4,
+     9.87,
+     66.1
+    ],
+    "kind": "sit",
+    "facing": 3.142,
+    "inside": false
+   },
+   "kettle_parking_1": {
+    "ref": "kettle.kettle-parking-1",
+    "at": [
+     118,
+     9.87,
+     82.5
+    ],
+    "kind": "parking",
+    "facing": 0,
+    "inside": false
+   },
+   "kettle_parking_2": {
+    "ref": "kettle.kettle-parking-2",
+    "at": [
+     121.5,
+     9.87,
+     82.5
+    ],
+    "kind": "parking",
+    "facing": 0,
+    "inside": false
+   },
+   "kettle_kitchen_door": {
+    "ref": "kettle.kettle-kitchen-door",
+    "at": [
+     125.5,
+     9.87,
+     82.5
+    ],
+    "kind": "deliver",
+    "facing": 0,
+    "inside": false
+   },
+   "booth_1": {
+    "ref": "interior:booth_1",
+    "at": [
+     122.08,
+     9.87,
+     72.8
+    ],
+    "kind": "booth",
+    "facing": 3.142,
+    "inside": true,
+    "exact": false
+   },
+   "booth_2": {
+    "ref": "interior:booth_2",
+    "at": [
+     123.04,
+     9.87,
+     71
+    ],
+    "kind": "booth",
+    "facing": 3.142,
+    "inside": true,
+    "exact": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     123.04,
+     9.87,
+     71.6
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true,
+    "exact": false
+   },
+   "kitchen": {
+    "ref": "interior:kitchen",
+    "at": [
+     123.04,
+     9.87,
+     71
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": true,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "kettle.the-kettle-door": {
+    "at": [
+     122.5,
+     66.9
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "The Kettle door",
+    "hours": {
+     "open": 7,
+     "close": 21,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "kettle.kettle-bench": {
+    "at": [
+     128.4,
+     66.1
+    ],
+    "facing": 3.142,
+    "type": "sit",
+    "name": "Kettle bench",
+    "hours": {
+     "open": 7,
+     "close": 21,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "kettle.kettle-parking-1": {
+    "at": [
+     118,
+     82.5
+    ],
+    "facing": 0,
+    "type": "parking",
+    "name": "Kettle parking 1",
+    "hours": {
+     "open": 7,
+     "close": 21,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    },
+    "vehicle": "pickup"
+   },
+   "kettle.kettle-parking-2": {
+    "at": [
+     121.5,
+     82.5
+    ],
+    "facing": 0,
+    "type": "parking",
+    "name": "Kettle parking 2",
+    "hours": {
+     "open": 7,
+     "close": 21,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    },
+    "vehicle": "pickup"
+   },
+   "kettle.kettle-kitchen-door": {
+    "at": [
+     125.5,
+     82.5
+    ],
+    "facing": 0,
+    "type": "deliver",
+    "name": "Kettle kitchen door",
+    "hours": {
+     "open": 7,
+     "close": 21,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    },
+    "vehicle": "pickup"
+   }
+  },
+  "at": [
+   122.5,
+   9.87,
+   66.9
+  ],
+  "box": [
+   118,
+   68,
+   130,
+   74
+  ]
+ },
+ "feed_seed": {
+  "name": "Ostrander Feed & Seed",
+  "settlement": "town",
+  "lot": "feed-store",
+  "role": "shop",
+  "door": "feed-store.ostrander-feed-seed-door",
+  "hours": {
+   "open": 7,
+   "close": 17,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "feed-store.ostrander-feed-seed-door",
+    "at": [
+     177.5,
+     9.87,
+     70.4
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   },
+   "dock_hand": {
+    "ref": "feed-store.dock-hand",
+    "at": [
+     187.3,
+     9.87,
+     69.5
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   },
+   "feed_truck_at_the_dock": {
+    "ref": "feed-store.feed-truck-at-the-dock",
+    "at": [
+     191,
+     9.87,
+     66.6
+    ],
+    "kind": "deliver",
+    "facing": 1.571,
+    "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     180.8,
+     9.87,
+     76.5
+    ],
+    "kind": "counter",
+    "facing": 0,
+    "inside": true
+   },
+   "plot": {
+    "ref": "nursery.nursery-beds",
+    "at": [
+     226.8,
+     9.87,
+     67.4
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "feed-store.ostrander-feed-seed-door": {
+    "at": [
+     177.5,
+     70.4
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "Ostrander Feed & Seed door",
+    "hours": {
+     "open": 7,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "feed-store.dock-hand": {
+    "at": [
+     187.3,
+     69.5
+    ],
+    "facing": 3.142,
+    "type": "work",
+    "name": "Dock hand",
+    "hours": {
+     "open": 7,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "feed-store.feed-truck-at-the-dock": {
+    "at": [
+     191,
+     66.6
+    ],
+    "facing": 1.571,
+    "type": "deliver",
+    "name": "Feed truck at the dock",
+    "hours": {
+     "open": 7,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    },
+    "vehicle": "truck"
+   }
+  },
+  "interior": "feed_seed",
+  "at": [
+   177.5,
+   9.87,
+   70.4
+  ],
+  "box": [
+   173,
+   71.5,
+   185,
+   77.5
+  ]
+ },
+ "pens": {
+  "name": "Feed & Seed pens",
+  "settlement": "town",
+  "lot": "feed-pens",
+  "role": "shop",
+  "door": "feed-pens.feed-seed-pens-door",
+  "hours": {
+   "open": 8,
+   "close": 17,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "feed-pens.feed-seed-pens-door",
+    "at": [
+     213,
+     9.87,
+     70.4
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   },
+   "pens_gate": {
+    "ref": "feed-pens.pens-gate",
+    "at": [
+     207,
+     9.87,
+     69.5
+    ],
+    "kind": "animals",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "feed-pens.feed-seed-pens-door": {
+    "at": [
+     213,
+     70.4
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "Feed & Seed pens door",
+    "hours": {
+     "open": 8,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "feed-pens.pens-gate": {
+    "at": [
+     207,
+     69.5
+    ],
+    "facing": 3.142,
+    "type": "animals",
+    "name": "Pens gate",
+    "hours": {
+     "open": 8,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "at": [
+   213,
+   9.87,
+   70.4
+  ],
+  "box": [
+   205.5,
+   71.5,
+   214.5,
+   77.5
+  ]
+ },
+ "nursery": {
+  "name": "Brennick Nursery",
+  "settlement": "town",
+  "lot": "nursery",
+  "role": "shop",
+  "door": "nursery.brennick-nursery-door",
+  "hours": {
+   "open": 8,
+   "close": 17,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "nursery.brennick-nursery-door",
+    "at": [
+     234,
+     9.87,
+     67.9
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   },
+   "nursery_beds": {
+    "ref": "nursery.nursery-beds",
+    "at": [
+     226.8,
+     9.87,
+     67.4
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "nursery.brennick-nursery-door": {
+    "at": [
+     234,
+     67.9
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "Brennick Nursery door",
+    "hours": {
+     "open": 8,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "nursery.nursery-beds": {
+    "at": [
+     226.8,
+     67.4
+    ],
+    "facing": 3.142,
+    "type": "work",
+    "name": "Nursery beds",
+    "hours": {
+     "open": 8,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "at": [
+   234,
+   9.87,
+   67.9
+  ],
+  "box": [
+   229.5,
+   69,
+   238.5,
+   75
+  ]
+ },
+ "school": {
+  "name": "School",
+  "settlement": "town",
+  "lot": "school",
+  "role": "civic",
+  "door": "school.school-door",
+  "hours": {
+   "open": 8,
+   "close": 16,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "school.school-door",
+    "at": [
+     256.5,
+     9.87,
+     67.9
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "school.school-door": {
+    "at": [
+     256.5,
+     67.9
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "School door",
+    "hours": {
+     "open": 8,
+     "close": 16,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+     ]
+    }
+   }
+  },
+  "at": [
+   256.5,
+   9.87,
+   67.9
+  ],
+  "box": [
+   252,
+   69,
+   264,
+   75
+  ]
+ },
+ "home_1": {
+  "name": "Home (Church road 1)",
+  "settlement": "town",
+  "lot": "home-1",
+  "role": "home",
+  "door": "home-1.home-church-road-1-door",
+  "spots": {
+   "door": {
+    "ref": "home-1.home-church-road-1-door",
+    "at": [
+     157.65,
+     9.87,
+     84
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-1.driveway",
+    "at": [
+     161.55,
+     9.87,
+     77.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-1.mailbox",
+    "at": [
+     153.25,
+     9.87,
+     75.1
+    ],
+    "kind": "mail",
+    "facing": -1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-1.front-garden",
+    "at": [
+     154.95,
+     9.87,
+     86.85
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-1.home-church-road-1-door": {
+    "at": [
+     157.65,
+     84
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 1) door"
+   },
+   "home-1.driveway": {
+    "at": [
+     161.55,
+     77.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-1.mailbox": {
+    "at": [
+     153.25,
+     75.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-1.front-garden": {
+    "at": [
+     154.95,
+     86.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   157.65,
+   9.87,
+   84
+  ],
+  "box": [
+   158.75,
+   79.5,
+   164.75,
+   88.5
+  ]
+ },
+ "home_2": {
+  "name": "Home (Church road 2)",
+  "settlement": "town",
+  "lot": "home-2",
+  "role": "home",
+  "door": "home-2.home-church-road-2-door",
+  "spots": {
+   "door": {
+    "ref": "home-2.home-church-road-2-door",
+    "at": [
+     157.65,
+     9.87,
+     101
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-2.driveway",
+    "at": [
+     161.55,
+     9.87,
+     94.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-2.mailbox",
+    "at": [
+     153.25,
+     9.87,
+     92.1
+    ],
+    "kind": "mail",
+    "facing": -1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-2.front-garden",
+    "at": [
+     154.95,
+     9.87,
+     103.85
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-2.home-church-road-2-door": {
+    "at": [
+     157.65,
+     101
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 2) door"
+   },
+   "home-2.driveway": {
+    "at": [
+     161.55,
+     94.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-2.mailbox": {
+    "at": [
+     153.25,
+     92.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-2.front-garden": {
+    "at": [
+     154.95,
+     103.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   157.65,
+   9.87,
+   101
+  ],
+  "box": [
+   158.75,
+   96.5,
+   164.75,
+   105.5
+  ]
+ },
+ "home_3": {
+  "name": "Home (Church road 3)",
+  "settlement": "town",
+  "lot": "home-3",
+  "role": "home",
+  "door": "home-3.home-church-road-3-door",
+  "spots": {
+   "door": {
+    "ref": "home-3.home-church-road-3-door",
+    "at": [
+     157.65,
+     9.87,
+     118
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-3.driveway",
+    "at": [
+     161.55,
+     9.87,
+     111.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-3.mailbox",
+    "at": [
+     153.25,
+     9.87,
+     109.1
+    ],
+    "kind": "mail",
+    "facing": -1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-3.front-garden",
+    "at": [
+     154.95,
+     9.87,
+     120.85
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-3.home-church-road-3-door": {
+    "at": [
+     157.65,
+     118
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 3) door"
+   },
+   "home-3.driveway": {
+    "at": [
+     161.55,
+     111.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-3.mailbox": {
+    "at": [
+     153.25,
+     109.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-3.front-garden": {
+    "at": [
+     154.95,
+     120.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   157.65,
+   9.87,
+   118
+  ],
+  "box": [
+   158.75,
+   113.5,
+   164.75,
+   122.5
+  ]
+ },
+ "home_4": {
+  "name": "Home (Church road 4)",
+  "settlement": "town",
+  "lot": "home-4",
+  "role": "home",
+  "door": "home-4.home-church-road-4-door",
+  "spots": {
+   "door": {
+    "ref": "home-4.home-church-road-4-door",
+    "at": [
+     157.65,
+     9.87,
+     135
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-4.driveway",
+    "at": [
+     161.55,
+     9.87,
+     128.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-4.mailbox",
+    "at": [
+     153.25,
+     9.87,
+     126.1
+    ],
+    "kind": "mail",
+    "facing": -1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-4.front-garden",
+    "at": [
+     154.95,
+     9.87,
+     137.85
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-4.home-church-road-4-door": {
+    "at": [
+     157.65,
+     135
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 4) door"
+   },
+   "home-4.driveway": {
+    "at": [
+     161.55,
+     128.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-4.mailbox": {
+    "at": [
+     153.25,
+     126.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-4.front-garden": {
+    "at": [
+     154.95,
+     137.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   157.65,
+   9.87,
+   135
+  ],
+  "box": [
+   158.75,
+   130.5,
+   164.75,
+   139.5
+  ]
+ },
+ "home_5": {
+  "name": "Home (Church road 5)",
+  "settlement": "town",
+  "lot": "home-5",
+  "role": "home",
+  "door": "home-5.home-church-road-5-door",
+  "spots": {
+   "door": {
+    "ref": "home-5.home-church-road-5-door",
+    "at": [
+     142.35,
+     9.87,
+     116
+    ],
+    "kind": "home",
+    "facing": 1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-5.driveway",
+    "at": [
+     138.45,
+     9.87,
+     122.7
+    ],
+    "kind": "parking",
+    "facing": 1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-5.mailbox",
+    "at": [
+     146.75,
+     9.87,
+     124.9
+    ],
+    "kind": "mail",
+    "facing": 1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-5.front-garden",
+    "at": [
+     145.05,
+     9.87,
+     113.15
+    ],
+    "kind": "work",
+    "facing": 1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-5.home-church-road-5-door": {
+    "at": [
+     142.35,
+     116
+    ],
+    "facing": 1.571,
+    "type": "home",
+    "name": "Home (Church road 5) door"
+   },
+   "home-5.driveway": {
+    "at": [
+     138.45,
+     122.7
+    ],
+    "facing": 1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-5.mailbox": {
+    "at": [
+     146.75,
+     124.9
+    ],
+    "facing": 1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-5.front-garden": {
+    "at": [
+     145.05,
+     113.15
+    ],
+    "facing": 1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   142.35,
+   9.87,
+   116
+  ],
+  "box": [
+   135.25,
+   111.5,
+   141.25,
+   120.5
+  ]
+ },
+ "home_6": {
+  "name": "Home (Church road 6)",
+  "settlement": "town",
+  "lot": "home-6",
+  "role": "home",
+  "door": "home-6.home-church-road-6-door",
+  "spots": {
+   "door": {
+    "ref": "home-6.home-church-road-6-door",
+    "at": [
+     142.35,
+     9.87,
+     133
+    ],
+    "kind": "home",
+    "facing": 1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-6.driveway",
+    "at": [
+     138.45,
+     9.87,
+     139.7
+    ],
+    "kind": "parking",
+    "facing": 1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-6.mailbox",
+    "at": [
+     146.75,
+     9.87,
+     141.9
+    ],
+    "kind": "mail",
+    "facing": 1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-6.front-garden",
+    "at": [
+     145.05,
+     9.87,
+     130.15
+    ],
+    "kind": "work",
+    "facing": 1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-6.home-church-road-6-door": {
+    "at": [
+     142.35,
+     133
+    ],
+    "facing": 1.571,
+    "type": "home",
+    "name": "Home (Church road 6) door"
+   },
+   "home-6.driveway": {
+    "at": [
+     138.45,
+     139.7
+    ],
+    "facing": 1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-6.mailbox": {
+    "at": [
+     146.75,
+     141.9
+    ],
+    "facing": 1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-6.front-garden": {
+    "at": [
+     145.05,
+     130.15
+    ],
+    "facing": 1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   142.35,
+   9.87,
+   133
+  ],
+  "box": [
+   135.25,
+   128.5,
+   141.25,
+   137.5
+  ]
+ },
+ "home_7": {
+  "name": "Home (Orchard lane 1)",
+  "settlement": "town",
+  "lot": "home-7",
+  "role": "home",
+  "door": "home-7.home-orchard-lane-1-door",
+  "spots": {
+   "door": {
+    "ref": "home-7.home-orchard-lane-1-door",
+    "at": [
+     108,
+     9.87,
+     104.9
+    ],
+    "kind": "home",
+    "facing": 3.142,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-7.driveway",
+    "at": [
+     114.7,
+     9.87,
+     108.8
+    ],
+    "kind": "parking",
+    "facing": 3.142,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-7.mailbox",
+    "at": [
+     116.9,
+     9.87,
+     100.5
+    ],
+    "kind": "mail",
+    "facing": 3.142,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-7.front-garden",
+    "at": [
+     105.15,
+     9.87,
+     102.2
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-7.home-orchard-lane-1-door": {
+    "at": [
+     108,
+     104.9
+    ],
+    "facing": 3.142,
+    "type": "home",
+    "name": "Home (Orchard lane 1) door"
+   },
+   "home-7.driveway": {
+    "at": [
+     114.7,
+     108.8
+    ],
+    "facing": 3.142,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-7.mailbox": {
+    "at": [
+     116.9,
+     100.5
+    ],
+    "facing": 3.142,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-7.front-garden": {
+    "at": [
+     105.15,
+     102.2
+    ],
+    "facing": 3.142,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   108,
+   9.87,
+   104.9
+  ],
+  "box": [
+   103.5,
+   106,
+   112.5,
+   112
+  ]
+ },
+ "home_8": {
+  "name": "Home (Orchard lane 2)",
+  "settlement": "town",
+  "lot": "home-8",
+  "role": "home",
+  "door": "home-8.home-orchard-lane-2-door",
+  "spots": {
+   "door": {
+    "ref": "home-8.home-orchard-lane-2-door",
+    "at": [
+     90,
+     9.87,
+     104.9
+    ],
+    "kind": "home",
+    "facing": 3.142,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-8.driveway",
+    "at": [
+     96.7,
+     9.87,
+     108.8
+    ],
+    "kind": "parking",
+    "facing": 3.142,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-8.mailbox",
+    "at": [
+     98.9,
+     9.87,
+     100.5
+    ],
+    "kind": "mail",
+    "facing": 3.142,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-8.front-garden",
+    "at": [
+     87.15,
+     9.87,
+     102.2
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-8.home-orchard-lane-2-door": {
+    "at": [
+     90,
+     104.9
+    ],
+    "facing": 3.142,
+    "type": "home",
+    "name": "Home (Orchard lane 2) door"
+   },
+   "home-8.driveway": {
+    "at": [
+     96.7,
+     108.8
+    ],
+    "facing": 3.142,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-8.mailbox": {
+    "at": [
+     98.9,
+     100.5
+    ],
+    "facing": 3.142,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-8.front-garden": {
+    "at": [
+     87.15,
+     102.2
+    ],
+    "facing": 3.142,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   90,
+   9.87,
+   104.9
+  ],
+  "box": [
+   85.5,
+   106,
+   94.5,
+   112
+  ]
+ },
+ "home_9": {
+  "name": "Home (Orchard lane 3)",
+  "settlement": "town",
+  "lot": "home-9",
+  "role": "home",
+  "door": "home-9.home-orchard-lane-3-door",
+  "spots": {
+   "door": {
+    "ref": "home-9.home-orchard-lane-3-door",
+    "at": [
+     126,
+     9.87,
+     104.9
+    ],
+    "kind": "home",
+    "facing": 3.142,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-9.driveway",
+    "at": [
+     119.3,
+     9.87,
+     108.8
+    ],
+    "kind": "parking",
+    "facing": 3.142,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-9.mailbox",
+    "at": [
+     117.1,
+     9.87,
+     100.5
+    ],
+    "kind": "mail",
+    "facing": 3.142,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-9.front-garden",
+    "at": [
+     128.85,
+     9.87,
+     102.2
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-9.home-orchard-lane-3-door": {
+    "at": [
+     126,
+     104.9
+    ],
+    "facing": 3.142,
+    "type": "home",
+    "name": "Home (Orchard lane 3) door"
+   },
+   "home-9.driveway": {
+    "at": [
+     119.3,
+     108.8
+    ],
+    "facing": 3.142,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-9.mailbox": {
+    "at": [
+     117.1,
+     100.5
+    ],
+    "facing": 3.142,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-9.front-garden": {
+    "at": [
+     128.85,
+     102.2
+    ],
+    "facing": 3.142,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "at": [
+   126,
+   9.87,
+   104.9
+  ],
+  "box": [
+   121.5,
+   106,
+   130.5,
+   112
+  ]
+ },
+ "coldwell": {
+  "name": "Coldwell farm",
+  "settlement": "coldwell",
+  "lot": null,
+  "door": "farmhouse.farmhouse-door",
+  "spots": {
+   "east_field_gate": {
+    "ref": "east-field-gate",
+    "at": [
+     -102.2,
+     10.99,
+     -21.4
+    ],
+    "kind": "field",
+    "facing": -1.571,
+    "inside": false
+   },
+   "west_field_gate": {
+    "ref": "west-field-gate",
+    "at": [
+     -117.8,
+     10.99,
+     -20.6
+    ],
+    "kind": "field",
+    "facing": 1.571,
+    "inside": false
+   },
+   "silo_chute": {
+    "ref": "silo-chute",
+    "at": [
+     -80.4,
+     10.99,
+     40
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   },
+   "coop_door": {
+    "ref": "coop-door",
+    "at": [
+     -121.5,
+     10.99,
+     -0.4
+    ],
+    "kind": "animals",
+    "facing": 0,
+    "inside": false
+   },
+   "hen_run_feed": {
+    "ref": "hen-run-feed",
+    "at": [
+     -116.5,
+     10.99,
+     -0.3
+    ],
+    "kind": "animals",
+    "facing": 0,
+    "inside": false
+   },
+   "water_trough": {
+    "ref": "water-trough",
+    "at": [
+     -103.1,
+     10.99,
+     10
+    ],
+    "kind": "animals",
+    "facing": 0,
+    "inside": false
+   },
+   "well": {
+    "ref": "well",
+    "at": [
+     -118.5,
+     10.99,
+     34
+    ],
+    "kind": "water",
+    "facing": 0,
+    "inside": false
+   },
+   "shipping_crate": {
+    "ref": "shipping-crate",
+    "at": [
+     -106.7,
+     10.99,
+     31
+    ],
+    "kind": "ship",
+    "facing": 0,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "mailbox",
+    "at": [
+     -106.2,
+     10.99,
+     56.4
+    ],
+    "kind": "mail",
+    "facing": 0,
+    "inside": false
+   },
+   "house_parking": {
+    "ref": "house-parking",
+    "at": [
+     -118,
+     10.99,
+     45.5
+    ],
+    "kind": "parking",
+    "facing": 3.142,
+    "inside": false
+   },
+   "yard_truck_turns_here": {
+    "ref": "yard-truck-turns-here",
+    "at": [
+     -116,
+     10.99,
+     19
+    ],
+    "kind": "deliver",
+    "facing": 3.142,
+    "inside": false
+   },
+   "farmyard": {
+    "ref": "farmyard",
+    "at": [
+     -116,
+     10.99,
+     7
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "evening_rounds_fields_and_coop": {
+    "ref": "evening-rounds-fields-and-coop",
+    "at": [
+     -113,
+     10.99,
+     27
+    ],
+    "kind": "patrol",
+    "facing": 0,
+    "inside": false
+   },
+   "yard": {
+    "ref": "farmyard",
+    "at": [
+     -116,
+     10.99,
+     7
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "field": {
+    "ref": "east-field-gate",
+    "at": [
+     -102.2,
+     10.99,
+     -21.4
+    ],
+    "kind": "field",
+    "facing": -1.571,
+    "inside": false
+   },
+   "porch": {
+    "ref": "farmhouse.porch-bench",
+    "at": [
+     -369,
+     10.51,
+     42.6
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "barn": {
+    "ref": "barn.barn-door-2",
+    "at": [
+     -97.5,
+     10.99,
+     24
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   },
+   "house": {
+    "ref": "farmhouse.farmhouse-door",
+    "at": [
+     -366,
+     10.51,
+     42.1
+    ],
+    "kind": "home",
+    "facing": 0,
+    "inside": false
+   },
+   "fence": {
+    "ref": "west-field-gate",
+    "at": [
+     -117.8,
+     10.99,
+     -20.6
+    ],
+    "kind": "field",
+    "facing": 1.571,
+    "inside": false
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     -366,
+     10.51,
+     42.1
+    ],
+    "kind": "home",
+    "facing": 0,
+    "inside": false,
+    "exact": false
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     -366,
+     10.51,
+     42.1
+    ],
+    "kind": "home",
+    "facing": 0,
+    "inside": false,
+    "exact": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     -366,
+     10.51,
+     42.1
+    ],
+    "kind": "home",
+    "facing": 0,
+    "inside": false,
+    "exact": false
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     -366,
+     10.51,
+     42.1
+    ],
+    "kind": "home",
+    "facing": 0,
+    "inside": false,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "east-field-gate": {
+    "at": [
+     -102.2,
+     -21.4
+    ],
+    "facing": -1.571,
+    "type": "field",
+    "name": "East field gate",
+    "plot": {
+     "at": [
+      -87,
+      -21
+     ],
+     "size": [
+      26,
+      20
+     ],
+     "yaw": 3.142
+    }
+   },
+   "west-field-gate": {
+    "at": [
+     -117.8,
+     -20.6
+    ],
+    "facing": 1.571,
+    "type": "field",
+    "name": "West field gate",
+    "plot": {
+     "at": [
+      -133,
+      -21
+     ],
+     "size": [
+      26,
+      20
+     ],
+     "yaw": 3.142
+    }
+   },
+   "silo-chute": {
+    "at": [
+     -80.4,
+     40
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Silo chute"
+   },
+   "coop-door": {
+    "at": [
+     -121.5,
+     -0.4
+    ],
+    "facing": 0,
+    "type": "animals",
+    "name": "Coop door"
+   },
+   "hen-run-feed": {
+    "at": [
+     -116.5,
+     -0.3
+    ],
+    "facing": 0,
+    "type": "animals",
+    "name": "Hen run feed"
+   },
+   "water-trough": {
+    "at": [
+     -103.1,
+     10
+    ],
+    "facing": 0,
+    "type": "animals",
+    "name": "Water trough"
+   },
+   "well": {
+    "at": [
+     -118.5,
+     34
+    ],
+    "facing": 0,
+    "type": "water",
+    "name": "Well"
+   },
+   "shipping-crate": {
+    "at": [
+     -106.7,
+     31
+    ],
+    "facing": 0,
+    "type": "ship",
+    "name": "Shipping crate"
+   },
+   "mailbox": {
+    "at": [
+     -106.2,
+     56.4
+    ],
+    "facing": 0,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "house-parking": {
+    "at": [
+     -118,
+     45.5
+    ],
+    "facing": 3.142,
+    "type": "parking",
+    "name": "House parking",
+    "vehicle": "pickup"
+   },
+   "yard-truck-turns-here": {
+    "at": [
+     -116,
+     19
+    ],
+    "facing": 3.142,
+    "type": "deliver",
+    "name": "Yard (truck turns here)",
+    "vehicle": "truck"
+   },
+   "farmyard": {
+    "at": [
+     -116,
+     7
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Farmyard"
+   },
+   "evening-rounds-fields-and-coop": {
+    "at": [
+     -113,
+     27
+    ],
+    "facing": 0,
+    "type": "patrol",
+    "name": "Evening rounds (fields and coop)",
+    "hours": {
+     "open": 19,
+     "close": 20
+    },
+    "route": [
+     [
+      -113,
+      27
+     ],
+     [
+      -113,
+      -11
+     ],
+     [
+      -107,
+      -11
+     ],
+     [
+      -107,
+      27
+     ]
+    ]
+   }
+  },
+  "interior": null,
+  "at": [
+   -366,
+   10.51,
+   42.1
+  ]
+ },
+ "coldwell_farmhouse": {
+  "name": "Farmhouse",
+  "settlement": "coldwell",
+  "lot": "farmhouse",
+  "role": "home",
+  "door": "farmhouse.farmhouse-door",
+  "spots": {
+   "door": {
+    "ref": "farmhouse.farmhouse-door",
+    "at": [
+     -366,
+     10.51,
+     42.1
+    ],
+    "kind": "home",
+    "facing": 0,
+    "inside": false
+   },
+   "porch_bench": {
+    "ref": "farmhouse.porch-bench",
+    "at": [
+     -369,
+     10.51,
+     42.6
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "chopping_block_woodpile": {
+    "ref": "farmhouse.chopping-block-woodpile",
+    "at": [
+     -134.5,
+     10.99,
+     34.6
+    ],
+    "kind": "work",
+    "facing": 1.57,
+    "inside": false
+   },
+   "kitchen_garden": {
+    "ref": "farmhouse.kitchen-garden",
+    "at": [
+     -137,
+     10.99,
+     38.4
+    ],
+    "kind": "work",
+    "facing": 1.57,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "farmhouse.farmhouse-door": {
+    "at": [
+     -125.899,
+     37.502
+    ],
+    "facing": 1.57,
+    "type": "home",
+    "name": "Farmhouse door"
+   },
+   "farmhouse.porch-bench": {
+    "at": [
+     -125.399,
+     35.402
+    ],
+    "facing": 1.57,
+    "type": "sit",
+    "name": "Porch bench"
+   },
+   "farmhouse.chopping-block-woodpile": {
+    "at": [
+     -134.498,
+     34.598
+    ],
+    "facing": 1.57,
+    "type": "work",
+    "name": "Chopping block (woodpile)"
+   },
+   "farmhouse.kitchen-garden": {
+    "at": [
+     -137,
+     38.397
+    ],
+    "facing": 1.57,
+    "type": "work",
+    "name": "Kitchen garden"
+   }
+  },
+  "interior": "farmhouse",
+  "at": [
+   -366,
+   10.51,
+   42.1
+  ],
+  "box": [
+   -133,
+   33,
+   -127,
+   45
+  ]
+ },
+ "coldwell_barn": {
+  "name": "Barn",
+  "settlement": "coldwell",
+  "lot": "barn",
+  "role": "farm",
+  "door": "barn.barn-door",
+  "hours": {
+   "open": 5,
+   "close": 20
+  },
+  "spots": {
+   "door": {
+    "ref": "barn.barn-door",
+    "at": [
+     -96.6,
+     10.99,
+     19.5
+    ],
+    "kind": "door",
+    "facing": -1.571,
+    "inside": false
+   },
+   "barn_hay": {
+    "ref": "barn.barn-hay",
+    "at": [
+     -97.5,
+     10.99,
+     18
+    ],
+    "kind": "animals",
+    "facing": -1.571,
+    "inside": false
+   },
+   "barn_door": {
+    "ref": "barn.barn-door-2",
+    "at": [
+     -97.5,
+     10.99,
+     24
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "barn.barn-door": {
+    "at": [
+     -96.6,
+     19.501
+    ],
+    "facing": -1.571,
+    "type": "door",
+    "name": "Barn door",
+    "hours": {
+     "open": 5,
+     "close": 20
+    }
+   },
+   "barn.barn-hay": {
+    "at": [
+     -97.501,
+     18.001
+    ],
+    "facing": -1.571,
+    "type": "animals",
+    "name": "Barn hay",
+    "hours": {
+     "open": 5,
+     "close": 20
+    }
+   },
+   "barn.barn-door-2": {
+    "at": [
+     -97.499,
+     24.001
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Barn door",
+    "hours": {
+     "open": 5,
+     "close": 20
+    }
+   }
+  },
+  "at": [
+   -96.6,
+   10.99,
+   19.5
+  ],
+  "box": [
+   -95.5,
+   15,
+   -86.5,
+   27
+  ]
+ },
+ "coldwell_shed": {
+  "name": "Tractor shed",
+  "settlement": "coldwell",
+  "lot": "shed",
+  "role": "farm",
+  "door": "shed.tractor-shed-door",
+  "spots": {
+   "door": {
+    "ref": "shed.tractor-shed-door",
+    "at": [
+     -98.6,
+     10.99,
+     4
+    ],
+    "kind": "door",
+    "facing": -1.571,
+    "inside": false
+   },
+   "tractor_bay": {
+    "ref": "shed.tractor-bay",
+    "at": [
+     -100.5,
+     10.99,
+     5.5
+    ],
+    "kind": "parking",
+    "facing": 1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "shed.tractor-shed-door": {
+    "at": [
+     -98.601,
+     4.001
+    ],
+    "facing": -1.571,
+    "type": "door",
+    "name": "Tractor shed door"
+   },
+   "shed.tractor-bay": {
+    "at": [
+     -100.5,
+     5.502
+    ],
+    "facing": 1.571,
+    "type": "parking",
+    "name": "Tractor bay",
+    "vehicle": "tractor"
+   }
+  },
+  "at": [
+   -98.6,
+   10.99,
+   4
+  ],
+  "box": [
+   -97.5,
+   2.5,
+   -88.5,
+   11.5
+  ]
+ },
+ "lark_hollow": {
+  "name": "Lark Hollow",
+  "settlement": "lark_hollow",
+  "lot": null,
+  "door": null,
+  "spots": {
+   "shipping_bin": {
+    "ref": "shipping-bin",
+    "at": [
+     -356,
+     10.51,
+     49.4
+    ],
+    "kind": "ship",
+    "facing": 0,
+    "inside": false
+   },
+   "well": {
+    "ref": "well",
+    "at": [
+     -118.5,
+     10.99,
+     34
+    ],
+    "kind": "water",
+    "facing": 0,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "mailbox",
+    "at": [
+     -106.2,
+     10.99,
+     56.4
+    ],
+    "kind": "mail",
+    "facing": 0,
+    "inside": false
+   },
+   "farmyard": {
+    "ref": "farmyard",
+    "at": [
+     -116,
+     10.99,
+     7
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "east_fence": {
+    "ref": "east-fence",
+    "at": [
+     -260,
+     10.51,
+     48
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "by_the_farmhouse": {
+    "ref": "by-the-farmhouse",
+    "at": [
+     -378,
+     10.51,
+     54
+    ],
+    "kind": "parking",
+    "facing": 0,
+    "inside": false
+   },
+   "yard_a_truck_turns_here": {
+    "ref": "yard-a-truck-turns-here",
+    "at": [
+     -346,
+     10.51,
+     52
+    ],
+    "kind": "deliver",
+    "facing": 1.571,
+    "inside": false
+   },
+   "home_field_gate": {
+    "ref": "home-field-gate",
+    "at": [
+     -370,
+     10.51,
+     82
+    ],
+    "kind": "field",
+    "facing": 0,
+    "inside": false
+   },
+   "fence": {
+    "ref": "east-fence",
+    "at": [
+     -260,
+     10.51,
+     48
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "gate": {
+    "ref": "mailbox",
+    "at": [
+     -106.2,
+     10.99,
+     56.4
+    ],
+    "kind": "mail",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "shipping-bin": {
+    "at": [
+     -356,
+     49.4
+    ],
+    "facing": 0,
+    "type": "ship",
+    "name": "Shipping bin"
+   },
+   "well": {
+    "at": [
+     -380,
+     68.2
+    ],
+    "facing": 0,
+    "type": "water",
+    "name": "Well"
+   },
+   "mailbox": {
+    "at": [
+     -236,
+     55.2
+    ],
+    "facing": 0,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "farmyard": {
+    "at": [
+     -350,
+     58
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Farmyard"
+   },
+   "east-fence": {
+    "at": [
+     -260,
+     48
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "East fence"
+   },
+   "by-the-farmhouse": {
+    "at": [
+     -378,
+     54
+    ],
+    "facing": 0,
+    "type": "parking",
+    "name": "By the farmhouse",
+    "vehicle": "pickup"
+   },
+   "yard-a-truck-turns-here": {
+    "at": [
+     -346,
+     52
+    ],
+    "facing": 1.571,
+    "type": "deliver",
+    "name": "Yard (a truck turns here)",
+    "vehicle": "truck"
+   },
+   "home-field-gate": {
+    "at": [
+     -370,
+     82
+    ],
+    "facing": 0,
+    "type": "field",
+    "name": "Home field gate",
+    "plot": {
+     "at": [
+      -370,
+      100
+     ],
+     "size": [
+      40,
+      30
+     ],
+     "yaw": 0
+    }
+   }
+  },
+  "at": [
+   -356,
+   10.51,
+   49.4
+  ]
+ },
+ "farmhouse": {
+  "name": "Farmhouse",
+  "settlement": "lark_hollow",
+  "lot": "farmhouse",
+  "role": "home",
+  "door": "farmhouse.farmhouse-door",
+  "spots": {
+   "door": {
+    "ref": "farmhouse.farmhouse-door",
+    "at": [
+     -366,
+     10.51,
+     42.1
+    ],
+    "kind": "home",
+    "facing": 0,
+    "inside": false
+   },
+   "porch_bench": {
+    "ref": "farmhouse.porch-bench",
+    "at": [
+     -369,
+     10.51,
+     42.6
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "chopping_block": {
+    "ref": "farmhouse.chopping-block",
+    "at": [
+     -373.2,
+     10.51,
+     43.8
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     -369.2,
+     10.51,
+     37.7
+    ],
+    "kind": "bed",
+    "facing": 6.284,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     -362.1,
+     10.51,
+     36.5
+    ],
+    "kind": "stove",
+    "facing": 6.284,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     -362.8,
+     10.51,
+     39.4
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     -367.32,
+     10.51,
+     39.2
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     -364.4,
+     10.51,
+     38.25
+    ],
+    "kind": "armchair",
+    "facing": 6.284,
+    "inside": true
+   }
+  },
+  "anchors": {
+   "farmhouse.farmhouse-door": {
+    "at": [
+     -366,
+     42.1
+    ],
+    "facing": 0,
+    "type": "home",
+    "name": "Farmhouse door"
+   },
+   "farmhouse.porch-bench": {
+    "at": [
+     -369,
+     42.6
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Porch bench"
+   },
+   "farmhouse.chopping-block": {
+    "at": [
+     -373.2,
+     43.8
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Chopping block"
+   }
+  },
+  "interior": "farmhouse",
+  "at": [
+   -366,
+   10.51,
+   42.1
+  ],
+  "box": [
+   -370.5,
+   35,
+   -361.5,
+   41
+  ]
+ },
+ "old_barn": {
+  "name": "Abel's old barn",
+  "settlement": "lark_hollow",
+  "lot": "old-barn",
+  "role": "farm",
+  "door": "old-barn.abel-s-old-barn-door",
+  "spots": {
+   "door": {
+    "ref": "old-barn.abel-s-old-barn-door",
+    "at": [
+     -337.5,
+     10.51,
+     41.6
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "barn_door": {
+    "ref": "old-barn.barn-door",
+    "at": [
+     -339,
+     10.51,
+     42.5
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "old-barn.abel-s-old-barn-door": {
+    "at": [
+     -337.5,
+     41.6
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Abel's old barn door"
+   },
+   "old-barn.barn-door": {
+    "at": [
+     -339,
+     42.5
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Barn door"
+   }
+  },
+  "at": [
+   -337.5,
+   10.51,
+   41.6
+  ],
+  "box": [
+   -342,
+   31.5,
+   -330,
+   40.5
+  ]
+ },
+ "lake_shore": {
+  "name": "Stillwater shore",
+  "settlement": "lakeshore",
+  "lot": null,
+  "door": null,
+  "spots": {
+   "lake_shore": {
+    "ref": "lake-shore",
+    "at": [
+     99,
+     7.8,
+     684
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "picnic_spot": {
+    "ref": "picnic-spot",
+    "at": [
+     67,
+     7.8,
+     684
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "shore_parking": {
+    "ref": "shore-parking",
+    "at": [
+     86,
+     7.8,
+     674
+    ],
+    "kind": "parking",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "lake-shore": {
+    "at": [
+     99,
+     684
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Lake shore"
+   },
+   "picnic-spot": {
+    "at": [
+     67,
+     684
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Picnic spot"
+   },
+   "shore-parking": {
+    "at": [
+     86,
+     674
+    ],
+    "facing": 0,
+    "type": "parking",
+    "name": "Shore parking",
+    "vehicle": "pickup"
+   }
+  },
+  "at": [
+   99,
+   7.8,
+   684
+  ]
+ },
+ "tackle": {
+  "name": "Dunmore Tackle & Boat Shed",
+  "settlement": "lakeshore",
+  "lot": "tackle-shop",
+  "role": "shop",
+  "door": "tackle-shop.dunmore-tackle-boat-shed-door",
+  "hours": {
+   "open": 9,
+   "close": 17,
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "tackle-shop.dunmore-tackle-boat-shed-door",
+    "at": [
+     104.9,
+     7.8,
+     664
+    ],
+    "kind": "door",
+    "facing": -1.571,
+    "inside": false
+   },
+   "tackle_shop_bench": {
+    "ref": "tackle-shop.tackle-shop-bench",
+    "at": [
+     104.2,
+     7.8,
+     661
+    ],
+    "kind": "sit",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "tackle-shop.dunmore-tackle-boat-shed-door": {
+    "at": [
+     104.9,
+     664
+    ],
+    "facing": -1.571,
+    "type": "door",
+    "name": "Dunmore Tackle & Boat Shed door",
+    "hours": {
+     "open": 9,
+     "close": 17,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    }
+   },
+   "tackle-shop.tackle-shop-bench": {
+    "at": [
+     104.2,
+     661
+    ],
+    "facing": -1.571,
+    "type": "sit",
+    "name": "Tackle shop bench",
+    "hours": {
+     "open": 9,
+     "close": 17,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    }
+   }
+  },
+  "at": [
+   104.9,
+   7.8,
+   664
+  ],
+  "box": [
+   106,
+   659.5,
+   112,
+   668.5
+  ]
+ },
+ "boat_shed": {
+  "name": "Boat shed",
+  "settlement": "lakeshore",
+  "lot": "boat-shed",
+  "role": "trade",
+  "door": "boat-shed.boat-shed-door",
+  "spots": {
+   "door": {
+    "ref": "boat-shed.boat-shed-door",
+    "at": [
+     83.1,
+     7.8,
+     663.5
+    ],
+    "kind": "door",
+    "facing": 1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "boat-shed.boat-shed-door": {
+    "at": [
+     83.1,
+     663.5
+    ],
+    "facing": 1.571,
+    "type": "door",
+    "name": "Boat shed door"
+   }
+  },
+  "at": [
+   83.1,
+   7.8,
+   663.5
+  ],
+  "box": [
+   76,
+   659,
+   82,
+   665
+  ]
+ },
+ "millyard": {
+  "name": "Greaves sawmill",
+  "settlement": "millyard",
+  "lot": null,
+  "door": null,
+  "spots": {
+   "log_yard": {
+    "ref": "log-yard",
+    "at": [
+     300,
+     11.24,
+     -530
+    ],
+    "kind": "deliver",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "log-yard": {
+    "at": [
+     300,
+     -530
+    ],
+    "facing": 0,
+    "type": "deliver",
+    "name": "Log yard",
+    "vehicle": "truck"
+   }
+  },
+  "at": [
+   300,
+   11.24,
+   -530
+  ]
+ },
+ "sawmill": {
+  "name": "Greaves Sawmill",
+  "settlement": "millyard",
+  "lot": "sawmill",
+  "role": "trade",
+  "door": "sawmill.greaves-sawmill-door",
+  "hours": {
+   "open": 6,
+   "close": 17,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "sawmill.greaves-sawmill-door",
+    "at": [
+     294.9,
+     11.24,
+     -551
+    ],
+    "kind": "door",
+    "facing": -1.571,
+    "inside": false
+   },
+   "saw_bench": {
+    "ref": "sawmill.saw-bench",
+    "at": [
+     293.6,
+     11.24,
+     -551
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "sawmill.greaves-sawmill-door": {
+    "at": [
+     294.9,
+     -551
+    ],
+    "facing": -1.571,
+    "type": "door",
+    "name": "Greaves Sawmill door",
+    "hours": {
+     "open": 6,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "sawmill.saw-bench": {
+    "at": [
+     293.6,
+     -551
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Saw bench",
+    "hours": {
+     "open": 6,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "at": [
+   294.9,
+   11.24,
+   -551
+  ],
+  "box": [
+   296,
+   -552.5,
+   302,
+   -543.5
+  ]
+ },
+ "halt_yard": {
+  "name": "Larkfield Halt",
+  "settlement": "halt",
+  "lot": null,
+  "door": null,
+  "spots": {
+   "depot_dock": {
+    "ref": "depot-dock",
+    "at": [
+     1072,
+     5.22,
+     516
+    ],
+    "kind": "deliver",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "depot-dock": {
+    "at": [
+     1072,
+     516
+    ],
+    "facing": 0,
+    "type": "deliver",
+    "name": "Depot dock",
+    "vehicle": "truck"
+   }
+  },
+  "at": [
+   1072,
+   5.22,
+   516
+  ]
+ },
+ "halt": {
+  "name": "Larkfield Halt",
+  "settlement": "halt",
+  "lot": "halt",
+  "role": "civic",
+  "door": "halt.larkfield-halt-door",
+  "hours": {
+   "open": 6.5,
+   "close": 19
+  },
+  "spots": {
+   "door": {
+    "ref": "halt.larkfield-halt-door",
+    "at": [
+     1044.5,
+     5.22,
+     523.9
+    ],
+    "kind": "door",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "halt.larkfield-halt-door": {
+    "at": [
+     1044.5,
+     523.9
+    ],
+    "facing": 3.142,
+    "type": "door",
+    "name": "Larkfield Halt door",
+    "hours": {
+     "open": 6.5,
+     "close": 19
+    }
+   }
+  },
+  "at": [
+   1044.5,
+   5.22,
+   523.9
+  ],
+  "box": [
+   1040,
+   525,
+   1052,
+   531
+  ]
+ },
+ "beacon_hill": {
+  "name": "Beacon Hill",
+  "settlement": "beacon",
+  "lot": null,
+  "door": null,
+  "spots": {
+   "hilltop_view": {
+    "ref": "hilltop-view",
+    "at": [
+     -690,
+     47.83,
+     -495
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "hilltop-view": {
+    "at": [
+     -690,
+     -495
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Hilltop view"
+   }
+  },
+  "at": [
+   -690,
+   47.83,
+   -495
+  ]
+ },
+ "radio_shack": {
+  "name": "Radio shack",
+  "settlement": "beacon",
+  "lot": "radio-shack",
+  "role": "civic",
+  "door": "radio-shack.radio-shack-door",
+  "spots": {
+   "door": {
+    "ref": "radio-shack.radio-shack-door",
+    "at": [
+     -707.5,
+     47.83,
+     -514.9
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "radio-shack.radio-shack-door": {
+    "at": [
+     -707.5,
+     -514.9
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Radio shack door"
+   }
+  },
+  "at": [
+   -707.5,
+   47.83,
+   -514.9
+  ],
+  "box": [
+   -709,
+   -522,
+   -703,
+   -516
+  ]
+ },
+ "market": {
+  "name": "Saturday market",
+  "settlement": "town",
+  "lot": "square",
+  "door": null,
+  "spots": {
+   "browse": {
+    "ref": "market-square-stall-1",
+    "at": [
+     161.4,
+     9.87,
+     29.9
+    ],
+    "kind": "stall",
+    "facing": -3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "market-square-stall-1": {
+    "at": [
+     161.4,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 1",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-2": {
+    "at": [
+     157.6,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 2",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-3": {
+    "at": [
+     153.8,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 3",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-4": {
+    "at": [
+     150,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 4",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-5": {
+    "at": [
+     146.2,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 5",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-stall-6": {
+    "at": [
+     142.4,
+     29.9
+    ],
+    "facing": -3.142,
+    "type": "stall",
+    "name": "Market square stall 6",
+    "hours": {
+     "open": 9,
+     "close": 15,
+     "days": [
+      "sat"
+     ]
+    }
+   },
+   "market-square-well": {
+    "at": [
+     150.001,
+     40.9
+    ],
+    "facing": 0,
+    "type": "water",
+    "name": "Market square well"
+   }
+  },
+  "at": [
+   161.4,
+   9.87,
+   29.9
+  ]
+ },
+ "general": {
+  "name": "Vance General Store",
+  "settlement": "town",
+  "lot": "general-store",
+  "role": "shop",
+  "door": "general-store.vance-general-store-door",
+  "hours": {
+   "open": 8,
+   "close": 18,
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "general-store.vance-general-store-door",
+    "at": [
+     121.5,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "store_porch": {
+    "ref": "general-store.store-porch",
+    "at": [
+     124.5,
+     9.87,
+     53.6
+    ],
+    "kind": "work",
+    "facing": 0,
+    "inside": false
+   },
+   "store_porch_bench": {
+    "ref": "general-store.store-porch-bench",
+    "at": [
+     115.8,
+     9.87,
+     53.9
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     117.8,
+     9.87,
+     47
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "back_room": {
+    "ref": "interior:stock_room",
+    "at": [
+     115,
+     9.87,
+     47
+    ],
+    "kind": "work",
+    "facing": 6.284,
+    "inside": true
+   }
+  },
+  "anchors": {
+   "general-store.vance-general-store-door": {
+    "at": [
+     121.5,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Vance General Store door",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "general-store.store-porch": {
+    "at": [
+     124.5,
+     53.6
+    ],
+    "facing": 0,
+    "type": "work",
+    "name": "Store porch",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   },
+   "general-store.store-porch-bench": {
+    "at": [
+     115.8,
+     53.9
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Store porch bench",
+    "hours": {
+     "open": 8,
+     "close": 18,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
+   }
+  },
+  "interior": "general_store",
+  "aliasOf": "general_store",
+  "at": [
+   121.5,
+   9.87,
+   53.1
+  ],
+  "box": [
+   114,
+   46,
+   126,
+   52
+  ]
+ },
+ "mabel_house": {
+  "name": "Home (Church road 1)",
+  "settlement": "town",
+  "lot": "home-1",
+  "role": "home",
+  "door": "home-1.home-church-road-1-door",
+  "spots": {
+   "door": {
+    "ref": "home-1.home-church-road-1-door",
+    "at": [
+     157.65,
+     9.87,
+     84
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-1.driveway",
+    "at": [
+     161.55,
+     9.87,
+     77.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-1.mailbox",
+    "at": [
+     153.25,
+     9.87,
+     75.1
+    ],
+    "kind": "mail",
+    "facing": -1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-1.front-garden",
+    "at": [
+     154.95,
+     9.87,
+     86.85
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   },
+   "house": {
+    "ref": "home-1.home-church-road-1-door",
+    "at": [
+     157.65,
+     9.87,
+     84
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     161.75,
+     9.87,
+     81.36
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     161.15,
+     9.87,
+     85.32
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     160.55,
+     9.87,
+     82.68
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     161.75,
+     9.87,
+     83.34
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "home-1.home-church-road-1-door": {
+    "at": [
+     157.65,
+     84
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 1) door"
+   },
+   "home-1.driveway": {
+    "at": [
+     161.55,
+     77.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-1.mailbox": {
+    "at": [
+     153.25,
+     75.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-1.front-garden": {
+    "at": [
+     154.95,
+     86.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "aliasOf": "home_1",
+  "at": [
+   157.65,
+   9.87,
+   84
+  ],
+  "box": [
+   158.75,
+   79.5,
+   164.75,
+   88.5
+  ]
+ },
+ "vance_house": {
+  "name": "Home (Church road 2)",
+  "settlement": "town",
+  "lot": "home-2",
+  "role": "home",
+  "door": "home-2.home-church-road-2-door",
+  "spots": {
+   "door": {
+    "ref": "home-2.home-church-road-2-door",
+    "at": [
+     157.65,
+     9.87,
+     101
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-2.driveway",
+    "at": [
+     161.55,
+     9.87,
+     94.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-2.mailbox",
+    "at": [
+     153.25,
+     9.87,
+     92.1
+    ],
+    "kind": "mail",
+    "facing": -1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-2.front-garden",
+    "at": [
+     154.95,
+     9.87,
+     103.85
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   },
+   "house": {
+    "ref": "home-2.home-church-road-2-door",
+    "at": [
+     157.65,
+     9.87,
+     101
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     161.75,
+     9.87,
+     98.36
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     161.15,
+     9.87,
+     102.32
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     160.55,
+     9.87,
+     99.68
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     161.75,
+     9.87,
+     100.34
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "van": {
+    "ref": "home-2.driveway",
+    "at": [
+     161.55,
+     9.87,
+     94.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-2.home-church-road-2-door": {
+    "at": [
+     157.65,
+     101
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 2) door"
+   },
+   "home-2.driveway": {
+    "at": [
+     161.55,
+     94.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-2.mailbox": {
+    "at": [
+     153.25,
+     92.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-2.front-garden": {
+    "at": [
+     154.95,
+     103.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "aliasOf": "home_2",
+  "at": [
+   157.65,
+   9.87,
+   101
+  ],
+  "box": [
+   158.75,
+   96.5,
+   164.75,
+   105.5
+  ]
+ },
+ "pike_house": {
+  "name": "Home (Church road 3)",
+  "settlement": "town",
+  "lot": "home-3",
+  "role": "home",
+  "door": "home-3.home-church-road-3-door",
+  "spots": {
+   "door": {
+    "ref": "home-3.home-church-road-3-door",
+    "at": [
+     157.65,
+     9.87,
+     118
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-3.driveway",
+    "at": [
+     161.55,
+     9.87,
+     111.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-3.mailbox",
+    "at": [
+     153.25,
+     9.87,
+     109.1
+    ],
+    "kind": "mail",
+    "facing": -1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-3.front-garden",
+    "at": [
+     154.95,
+     9.87,
+     120.85
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   },
+   "house": {
+    "ref": "home-3.home-church-road-3-door",
+    "at": [
+     157.65,
+     9.87,
+     118
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     161.75,
+     9.87,
+     115.36
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     161.15,
+     9.87,
+     119.32
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     160.55,
+     9.87,
+     116.68
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     161.75,
+     9.87,
+     117.34
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true,
+    "exact": false
+   }
+  },
+  "anchors": {
+   "home-3.home-church-road-3-door": {
+    "at": [
+     157.65,
+     118
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 3) door"
+   },
+   "home-3.driveway": {
+    "at": [
+     161.55,
+     111.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-3.mailbox": {
+    "at": [
+     153.25,
+     109.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-3.front-garden": {
+    "at": [
+     154.95,
+     120.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "aliasOf": "home_3",
+  "at": [
+   157.65,
+   9.87,
+   118
+  ],
+  "box": [
+   158.75,
+   113.5,
+   164.75,
+   122.5
+  ]
+ },
+ "otto_hut": {
+  "name": "Radio shack",
+  "settlement": "beacon",
+  "lot": "radio-shack",
+  "role": "civic",
+  "door": "radio-shack.radio-shack-door",
+  "spots": {
+   "door": {
+    "ref": "radio-shack.radio-shack-door",
+    "at": [
+     -707.5,
+     47.83,
+     -514.9
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "house": {
+    "ref": "radio-shack.radio-shack-door",
+    "at": [
+     -707.5,
+     47.83,
+     -514.9
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     -707.44,
+     47.83,
+     -519
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     -705.28,
+     47.83,
+     -518.4
+    ],
+    "kind": "bed",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     -706.72,
+     47.83,
+     -517.8
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     -706.36,
+     47.83,
+     -519
+    ],
+    "kind": "armchair",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     -704.2,
+     47.83,
+     -519.6
+    ],
+    "kind": "stand",
+    "facing": 6.284,
+    "inside": true,
+    "exact": false
+   },
+   "hilltop": {
+    "ref": "hilltop-view",
+    "at": [
+     -690,
+     47.83,
+     -495
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "radio-shack.radio-shack-door": {
+    "at": [
+     -707.5,
+     -514.9
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Radio shack door"
+   }
+  },
+  "aliasOf": "radio_shack",
+  "at": [
+   -707.5,
+   47.83,
+   -514.9
+  ],
+  "box": [
+   -709,
+   -522,
+   -703,
+   -516
+  ]
+ },
+ "lake": {
+  "name": "Stillwater shore",
+  "settlement": "lakeshore",
+  "lot": null,
+  "door": "tackle-shop.dunmore-tackle-boat-shed-door",
+  "spots": {
+   "lake_shore": {
+    "ref": "lake-shore",
+    "at": [
+     99,
+     7.8,
+     684
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "picnic_spot": {
+    "ref": "picnic-spot",
+    "at": [
+     67,
+     7.8,
+     684
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   },
+   "shore_parking": {
+    "ref": "shore-parking",
+    "at": [
+     86,
+     7.8,
+     674
+    ],
+    "kind": "parking",
+    "facing": 0,
+    "inside": false
+   },
+   "shore": {
+    "ref": "lake-shore",
+    "at": [
+     99,
+     7.8,
+     684
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "pier": {
+    "ref": "lake-shore",
+    "at": [
+     99,
+     7.8,
+     684
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "picnic": {
+    "ref": "picnic-spot",
+    "at": [
+     67,
+     7.8,
+     684
+    ],
+    "kind": "sit",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "lake-shore": {
+    "at": [
+     99,
+     684
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Lake shore"
+   },
+   "picnic-spot": {
+    "at": [
+     67,
+     684
+    ],
+    "facing": 0,
+    "type": "sit",
+    "name": "Picnic spot"
+   },
+   "shore-parking": {
+    "at": [
+     86,
+     674
+    ],
+    "facing": 0,
+    "type": "parking",
+    "name": "Shore parking",
+    "vehicle": "pickup"
+   }
+  },
+  "aliasOf": "lake_shore",
+  "at": [
+   104.9,
+   7.8,
+   664
+  ]
+ }
+}

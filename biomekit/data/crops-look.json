@@ -1,0 +1,35 @@
+{
+  "_doc": "Crop looks for js/crops.js (2026-12-01, for Larkfield: farm crops as code-built textured plants on a code-painted crop atlas; a Codex paint-over of the atlas can come later — never untextured, lessons rule 77). One row per crop id (the same ids as a game's crop data). habit = the builder: rosette (leaves round a centre), root (rosette + a root shoulder showing at the soil), bulb (upright blades + a bulb top), head (rosette + a round head), bush (stems with leaves + flowers / fruit), vine (climbs canes: stems, leaves, flowers or pods), flower (blades + a stalk + a cup flower), spears (upright spears), berry (low rosette + berries), clover (a low mat of trefoils + flower heads). height = metres at stage 4 (ripe) — sized against a person (rule 21): a radish top reaches your ankle, rhubarb your knee, sweet peas your shoulder on their canes. spread = metres across at stage 4. leaves = how many at stage 4; leaf = the atlas leaf cell (broad, frilly, blade, frond, trefoil, round); colours are vertex tints over the atlas (sRGB). fruit = the ripe part { shape: ball | pod | berry | spear | curd | cup, colour, size (m), n }. Stages 0..4: 0 a seed mound + sprout, 1 seedling, 2 young, 3 grown (flowers where the crop flowers), 4 ripe. 'spent' is the stage-3 plant withered brown (a crop left after its season).",
+  "stageScale": [0.14, 0.34, 0.6, 0.85, 1.0],
+  "stageLeaves": [0.2, 0.35, 0.6, 1.0, 1.0],
+  "spent": {"leaf": "#9a7a48", "dark": "#6e5634", "droop": 0.55},
+  "budget": {"stage4": 300},
+  "crops": {
+    "radish": {"habit": "root", "height": 0.25, "spread": 0.3, "leaves": 7, "leaf": "broad", "colour": "#5f9a3c", "dark": "#3f7428", "fruit": {"shape": "ball", "colour": "#d8384a", "size": 0.06, "n": 1, "show": 0.5}},
+    "spinach": {"habit": "rosette", "height": 0.25, "spread": 0.4, "leaves": 11, "leaf": "broad", "colour": "#3e7d32", "dark": "#2a5c22"},
+    "carrot": {"habit": "root", "height": 0.35, "spread": 0.3, "leaves": 8, "leaf": "frond", "colour": "#4f9a38", "dark": "#33702a", "fruit": {"shape": "ball", "colour": "#ec8a2c", "size": 0.045, "n": 1, "show": 0.35}},
+    "potato": {"habit": "bush", "height": 0.6, "spread": 0.6, "leaves": 14, "leaf": "broad", "colour": "#4e8a36", "dark": "#36662a", "flower": {"colour": "#f2eef8", "n": 4}, "fruit": {"shape": "ball", "colour": "#c8a06a", "size": 0.06, "n": 2, "show": 0.5}},
+    "tulip": {"habit": "flower", "height": 0.5, "spread": 0.22, "leaves": 3, "leaf": "blade", "colour": "#6a9a58", "dark": "#4a7a3e", "fruit": {"shape": "cup", "colour": "#e0303a", "size": 0.08, "n": 1}},
+    "sweet_pea": {"habit": "vine", "height": 1.25, "spread": 0.45, "leaves": 12, "leaf": "round", "colour": "#6aa048", "dark": "#4a7a34", "flower": {"colour": "#e89ac8", "n": 6}, "canes": true},
+    "lettuce": {"habit": "rosette", "height": 0.25, "spread": 0.42, "leaves": 13, "leaf": "frilly", "colour": "#8cc85a", "dark": "#5e9a3a", "cup": 0.75},
+    "garlic": {"habit": "bulb", "height": 0.45, "spread": 0.2, "leaves": 6, "leaf": "blade", "colour": "#7aa060", "dark": "#557a42", "fruit": {"shape": "ball", "colour": "#f0e8dc", "size": 0.045, "n": 1, "show": 0.6}},
+    "peas": {"habit": "vine", "height": 1.1, "spread": 0.45, "leaves": 12, "leaf": "round", "colour": "#5e9a40", "dark": "#40762e", "flower": {"colour": "#f4f2ea", "n": 3}, "fruit": {"shape": "pod", "colour": "#6cb83e", "size": 0.09, "n": 5}, "canes": true},
+    "onion": {"habit": "bulb", "height": 0.45, "spread": 0.2, "leaves": 5, "leaf": "blade", "colour": "#5e9a50", "dark": "#40763a", "fruit": {"shape": "ball", "colour": "#d8a04a", "size": 0.06, "n": 1, "show": 0.65}},
+    "cauliflower": {"habit": "head", "height": 0.45, "spread": 0.55, "leaves": 9, "leaf": "broad", "colour": "#6a9a7a", "dark": "#4a7a5c", "fruit": {"shape": "curd", "colour": "#f4eedc", "size": 0.12, "n": 1}},
+    "cabbage": {"habit": "head", "height": 0.4, "spread": 0.55, "leaves": 9, "leaf": "frilly", "colour": "#7aac6a", "dark": "#4e8448", "fruit": {"shape": "ball", "colour": "#9ccc78", "size": 0.14, "n": 1}},
+    "strawberry": {"habit": "berry", "height": 0.2, "spread": 0.4, "leaves": 9, "leaf": "trefoil", "colour": "#4a8a34", "dark": "#326a26", "flower": {"colour": "#fbfaf2", "n": 2}, "fruit": {"shape": "berry", "colour": "#e0283a", "size": 0.035, "n": 5}},
+    "rhubarb": {"habit": "rosette", "height": 0.8, "spread": 0.75, "leaves": 6, "leaf": "round", "colour": "#5a8e36", "dark": "#3c6a26", "stalk": "#c8384a", "upright": 0.6},
+    "asparagus": {"habit": "spears", "height": 0.35, "spread": 0.3, "leaves": 6, "leaf": "blade", "colour": "#6a9a48", "dark": "#4a7a34", "fruit": {"shape": "spear", "colour": "#7aaa4a", "tip": "#7a4a7a", "size": 0.02, "n": 6}},
+    "clover": {"habit": "clover", "height": 0.12, "spread": 0.8, "leaves": 16, "leaf": "trefoil", "colour": "#4e9a3c", "dark": "#367a2c", "flower": {"colour": "#f0e6ee", "n": 4}}
+  },
+  "debris": {
+    "_doc": "Farm debris (a new farm's scrub, stones, sticks and stumps — the per-farm seed scatters them; the sim clears them with tools). from = who draws it: biomekit (makeProp kind), treekit (a species in a deadwood state), crops (js/crops.js: the stick). size = metres across.",
+    "weeds": {"from": "biomekit", "kind": "grass_tuft", "size": 0.6},
+    "tall_weeds": {"from": "biomekit", "kind": "thorn_bramble", "size": 1.1},
+    "stone": {"from": "biomekit", "kind": "stone", "size": 0.5},
+    "big_stone": {"from": "biomekit", "kind": "boulder", "size": 1.1},
+    "stick": {"from": "crops", "builder": "stick", "size": 0.9},
+    "stump": {"from": "treekit", "id": "oak", "state": "stump", "size": 0.9},
+    "big_stump": {"from": "treekit", "id": "oak", "state": "stump_broken", "size": 1.6}
+  }
+}

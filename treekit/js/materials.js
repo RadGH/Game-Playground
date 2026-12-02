@@ -71,5 +71,8 @@ async function make(cheap, wind) {
   const cardDepth = W(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: cards.texture, alphaTest: 0.4, side: THREE.DoubleSide }));
   const foliageFor = t => (t?.foliageAtlas === 'card' ? cardMat : leafMat);
   const foliageDepthFor = t => (t?.foliageAtlas === 'card' ? cardDepth : leafDepth);
-  return { bark: barkMat, barkFor, barks, leaf: leafMat, card: cardMat, tuft, barkDepth, leafDepth, cardDepth, foliageFor, foliageDepthFor };
+  // material kind tags (2026-12-01, Larkfield's pixel-art pass: one outline ink per kind — leaf 0.4, bark like props)
+  for (const b of [barkMat, ...Object.values(barks)]) b.userData.kind = 'bark';
+  leafMat.userData.kind = cardMat.userData.kind = 'leaf';
+  return { bark: barkMat, barkFor: pic => { const m2 = barkFor(pic); m2.userData.kind = 'bark'; return m2; }, barks, leaf: leafMat, card: cardMat, tuft, barkDepth, leafDepth, cardDepth, foliageFor, foliageDepthFor };
 }

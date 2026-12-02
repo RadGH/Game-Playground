@@ -18,6 +18,11 @@
 //   makeGrass({ size, center, groundAt, biome | biomeAt, avoid, quality })  a dense grass field (highdef-3d's), round the camera:
 //                                                                           grass.update(cameraTarget); tickGrass(wind, seconds) every frame
 //   QUALITY_LOD = { high: 0, medium: 1, low: 2 }
+//   weather (README "Weather"): forecast / createWeatherState / sceneTargets (js/weather.js, pure — a server imports it
+//   directly), createSceneWeather (js/weather-scene.js: ONE conditions object drives trees, ground, grass, rocks, light,
+//   fog, rain and snow), setBiomeWeather (just the ground / rocks / grass)
 export { biomeList, getBiome, propKinds, fromAlias, grassOf, grassAt, planBiome, pickBiome, rankBiomes, planRegion, groundBlend, ditherBiome, seat, propFootprint, trunkOf, trunkHit, SURFACES, LOOKS } from './plan.js';
-export { buildBiome, buildProps, makeProp, makeGround, makeGrass, tickGrass, GRASS_QUALITY, kitMaterials, QUALITY_LOD } from './build.js';
+export { buildBiome, buildProps, makeProp, makeGround, makeGrass, tickGrass, GRASS_QUALITY, kitMaterials, QUALITY_LOD, BK_WEATHER, setBiomeWeather } from './build.js';
+export { KINDS as WEATHER_KINDS, weatherKinds, conditionsOf, blendConditions, createWeatherState, sceneTargets, climateOf, seasonOfDay, normalTempC, forecast, forecastFor, outlook, weatherAt, farmDay, runFarm } from './weather.js';
+export { createSceneWeather } from './weather-scene.js';
 export { propGeometry, measureModel } from './props/index.js';

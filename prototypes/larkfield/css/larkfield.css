@@ -1,0 +1,60 @@
+/* Larkfield — tokens and frames (Lead owns the tokens; helper C builds the screens on them, PLAN §3.0).
+   The almanac look: warm paper, ink, field greens and wheat, drawn crisp to sit with the pixel-art world.
+   Screens use lf- classes in their own stylesheets (hud.css, windows.css, shop.css, map.css, creator.css, talk.css);
+   a class is styled in one stylesheet only (lessons rule 52). */
+:root {
+  /* paper and ink */
+  --lf-paper: #f3ead2;
+  --lf-paper-2: #e6d9b6;
+  --lf-paper-3: #d4c296;
+  --lf-ink: #2b2a22;
+  --lf-ink-2: #4a4636;
+  --lf-ink-soft: #6b6450;
+  /* the valley */
+  --lf-field: #6f8f3a;
+  --lf-field-dark: #3f5a2e;
+  --lf-wheat: #e3c08a;
+  --lf-clay: #a8683c;
+  --lf-sky: #7cc1c4;
+  --lf-lake: #245a6b;
+  --lf-dusk: #4b3f8a;
+  /* meaning */
+  --lf-good: #3f7a3a;
+  --lf-bad: #9a3434;
+  --lf-warn: #b8741f;
+  --lf-coin: #d9a520;
+  --lf-heart: #c4506a;
+  /* quality ribbons (Fair / Good / Fine / Prize) */
+  --lf-q0: #8c93a8;
+  --lf-q1: #4a8a3a;
+  --lf-q2: #3d6fb0;
+  --lf-q3: #c08a1a;
+  /* type */
+  --lf-font: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --lf-font-head: 'Fraunces', Georgia, serif;
+  --lf-text: 16px;
+  --lf-text-small: 13px;
+  --lf-text-big: 20px;
+  /* shape */
+  --lf-gap: 12px;
+  --lf-pad: 16px;
+  --lf-radius: 6px;
+  --lf-touch: 48px;
+  --lf-act: 72px;
+  --lf-shadow: 0 2px 0 rgba(43, 42, 34, 0.35), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --lf-safe-top: env(safe-area-inset-top, 0px);
+  --lf-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lf-safe-left: env(safe-area-inset-left, 0px);
+  --lf-safe-right: env(safe-area-inset-right, 0px);
+}
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1c16; color: var(--lf-ink); font: var(--lf-text)/1.4 var(--lf-font); }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; -webkit-user-select: none; user-select: none; }   /* the stick and taps own every touch on the world (a pan would cancel them) */
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+
+/* a plain button on paper (screens may add their own looks in their own files) */
+.lf-btn { min-height: var(--lf-touch); padding: 0 18px; border: 2px solid var(--lf-ink); border-radius: var(--lf-radius); background: var(--lf-paper); color: var(--lf-ink); font: 800 var(--lf-text)/1 var(--lf-font); cursor: pointer; box-shadow: var(--lf-shadow); }
+.lf-btn:hover, .lf-btn:focus-visible { background: var(--lf-paper-2); outline: none; }
+

@@ -1,0 +1,14 @@
+{
+ "_doc": "PATINA test (2026-12-02): one fal-ai/patina/material job each, made once (no redos). style is appended to every prompt.",
+ "style": "hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+ "swatches": [
+  { "id": "plaid-flannel", "group": "cloth", "label": "Red plaid flannel", "prompt": "red and dark red plaid flannel shirt fabric with black and thin cream check lines" },
+  { "id": "denim", "group": "cloth", "label": "Blue denim", "prompt": "blue denim fabric with a soft diagonal twill weave and gentle faded highlights" },
+  { "id": "tweed", "group": "cloth", "label": "Brown tweed", "prompt": "brown tweed wool fabric with a small herringbone weave and flecks of rust and oatmeal" },
+  { "id": "cable-knit", "group": "cloth", "label": "Cream cable knit", "prompt": "cream wool cable knit sweater fabric with rows of chunky twisted cables" },
+  { "id": "green-wool", "group": "cloth", "label": "Green wool", "prompt": "plain mossy green woven wool cloth with a soft fuzzy texture" },
+  { "id": "calico", "group": "cloth", "label": "Faded calico print", "prompt": "faded calico cotton print fabric, small scattered flowers in muted rose and blue on a warm off-white ground" },
+  { "id": "wood-planks", "group": "house", "label": "Weathered wood planks", "prompt": "weathered vertical wooden wall boards, grey-brown planks with dark gaps, painted wood grain and a few knots" },
+  { "id": "plaster", "group": "house", "label": "Whitewashed plaster", "prompt": "whitewashed lime plaster wall, warm white with soft uneven patches and a few thin hairline cracks" }
+ ]
+}

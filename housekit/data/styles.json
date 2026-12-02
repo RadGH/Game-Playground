@@ -179,7 +179,7 @@
     "floorBeam": 0.26
   },
   "trades": {
-    "_doc": "Shop trades: the sign emblem (atlas `signs` cell) each shows, the board's shape (square / round / shield / arch) and paint, and the goods (market.goods) laid out on a shop-front counter. A plan house with `shop` but no `trade` gets one from its seed.",
+    "_doc": "Shop trades: the sign emblem (atlas `signs` cell) each shows, the board's shape (square / round / shield / arch) and paint, and the goods (market.goods) laid out on a shop-front counter. A plan house with `shop` but no `trade` gets one from its seed — never one marked `random: false` (the settlement trades: general store, seed shop, feed store, clinic, garage; only when a house names it).",
     "smith": { "label": "Smith", "sign": "anvil", "board": "square", "paint": "#5a6a7a", "goods": "tools" },
     "alchemist": { "label": "Alchemist", "sign": "bottle", "board": "round", "paint": "#5a3f7a", "goods": "bottles" },
     "baker": { "label": "Baker", "sign": "loaf", "board": "arch", "paint": "#b8823a", "goods": "bread" },
@@ -195,7 +195,12 @@
     "potter": { "label": "Potter", "sign": "jug", "board": "round", "paint": "#9a5a3a", "goods": "pots" },
     "weaver": { "label": "Weaver and dyer", "sign": "spool", "board": "arch", "paint": "#3f5f8a", "goods": "cloth" },
     "brewer": { "label": "Brewer", "sign": "sheaf", "board": "square", "paint": "#8a6a2a", "goods": "mugs" },
-    "charcoal": { "label": "Charcoal burner", "sign": "flame", "board": "shield", "paint": "#3a3a3a", "goods": "tools" }
+    "charcoal": { "label": "Charcoal burner", "sign": "flame", "board": "shield", "paint": "#3a3a3a", "goods": "tools" },
+    "grocer": { "random": false, "label": "General store", "sign": "barrel", "board": "square", "paint": "#4a7a5a", "goods": "produce" },
+    "seeds": { "random": false, "label": "Seed shop", "sign": "sheaf", "board": "arch", "paint": "#6a8a3a", "goods": "produce" },
+    "feed": { "random": false, "label": "Feed store", "sign": "sheaf", "board": "square", "paint": "#9a6a3a", "goods": "produce" },
+    "clinic": { "random": false, "label": "Clinic", "sign": "bottle", "board": "shield", "paint": "#3a6a9a", "goods": "bottles" },
+    "mechanic": { "random": false, "label": "Garage", "sign": "anvil", "board": "square", "paint": "#5a5a6a", "goods": "tools" }
   },
   "signCells": { "_doc": "the emblems painted on the atlas square `signs`, in order, and its grid [columns, rows] (must match tools/textures.json)", "items": ["anvil", "bottle", "loaf", "bed", "bow", "sword", "boot", "mug"], "grid": [4, 2], "more": { "_doc": "the trades sheet (atlas square signs2, 2026-11-30): butcher, cooper, potter, tanner, carpenter, weaver / dyer, brewer, charcoal burner", "look": "sign2", "items": ["cleaver", "barrel", "jug", "hide", "saw", "spool", "sheaf", "flame"], "grid": [4, 2] } },
   "quality": {
@@ -319,7 +324,10 @@
     "weaver": { "label": "Weaver's house", "cells": [3, 2], "storeys": 2, "style": "timber", "roof": "thatch", "ridge": "long", "trade": "weaver", "lanterns": 1 },
     "bakery": { "label": "Bakery", "cells": [3, 2], "storeys": 1, "style": "stone", "roof": "clay", "ridge": "long", "trade": "baker", "lanterns": 1 },
     "brewery": { "label": "Brewery", "cells": [4, 3], "storeys": 2, "style": "stonetimber", "roof": "clay", "ridge": "long", "trade": "brewer", "doorPiece": "wide", "doorFill": [0.2, 0.03, 0.74], "lanterns": 2 },
-    "byre": { "label": "Cattle byre", "chimney": false, "cells": [4, 2], "storeys": 1, "style": "wood", "roof": "shingles", "ridge": "long", "pitch": 0.7, "openFront": 3, "bayRail": "wood", "hay": true, "stalls": true }
+    "byre": { "label": "Cattle byre", "chimney": false, "cells": [4, 2], "storeys": 1, "style": "wood", "roof": "shingles", "ridge": "long", "pitch": 0.7, "openFront": 3, "bayRail": "wood", "hay": true, "stalls": true },
+    "barn": { "label": "Barn", "chimney": false, "cells": [4, 3], "storeys": 2, "style": "wood", "roof": "shingles", "ridge": "front", "pitch": 1.1, "openFront": 2, "hay": true, "lanterns": 1 },
+    "garage": { "label": "Garage / vehicle shed", "chimney": false, "cells": [3, 3], "storeys": 1, "style": "wood", "roof": "shingles", "ridge": "long", "pitch": 0.55, "openFront": 2, "lanterns": 1 },
+    "townhall": { "label": "Town hall", "cells": [4, 3], "storeys": 2, "style": "stone", "roof": "slate", "ridge": "long", "pitch": 1.0, "bellCote": true, "doorPiece": "wall-doorway-round", "doorFill": [0.2, 0.03, 0.74], "balcony": true, "lanterns": 2 }
   },
   "industry": {
     "_doc": "Workyards (js/trades.js planWorkyard, 2026-11-30): a trade's or a farm's plot. size [w, d] m (its front, local -z, meets the road), building = a house spec for the plot's building (a landmark kind) standing at buildingAt [x, z], props = [kind, [x, z], yaw] yard pieces in the plot's frame. A town planner reads industryList(S) for the ids, sizes and groups and passes build({ workyards: [{ kind, at, facing }] }).",

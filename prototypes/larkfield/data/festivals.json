@@ -1,0 +1,78 @@
+{
+  "_doc": "Festivals (PLAN §2.20): two a season, both Fridays (day 12 and 26). hours [from, to] (to above 24 = after midnight); contests with their judge or minigame (a pure rules function each, round 4); spots = person → place:spot for the day; never = weather kinds that are moved off this day.",
+  "seed_swap_fair": {
+    "name": "Seed Swap Fair",
+    "season": "spring",
+    "day": 12,
+    "hours": [
+      9,
+      26
+    ],
+    "site": "square",
+    "contests": [
+      {
+        "id": "seedling_tray",
+        "entry": {
+          "tag": "seedling"
+        },
+        "judge": "mabel"
+      },
+      {
+        "id": "ribbon_dance",
+        "minigame": "rhythm_3"
+      }
+    ],
+    "activities": [
+      "seed_swap",
+      "lamb_naming"
+    ],
+    "spots": {
+      "agnes": "square:stage",
+      "mabel": "square:judging_table"
+    },
+    "outfit": "spring_best",
+    "never": [
+      "storm"
+    ]
+  },
+  "harvest_show": {
+    "name": "Harvest Show",
+    "season": "autumn",
+    "day": 12,
+    "hours": [
+      9,
+      26
+    ],
+    "site": "square",
+    "contests": [
+      {
+        "id": "weigh_in",
+        "entry": {
+          "giant": true
+        },
+        "judge": "mabel"
+      },
+      {
+        "id": "tractor_pull",
+        "minigame": "throttle_balance",
+        "rivals": [
+          "calvin",
+          "hugo"
+        ]
+      }
+    ],
+    "activities": [
+      "best_in_show",
+      "cooking_table",
+      "animal_show"
+    ],
+    "spots": {
+      "agnes": "stage:podium",
+      "june": "square:cook_table"
+    },
+    "outfit": "harvest_best",
+    "never": [
+      "storm"
+    ]
+  }
+}

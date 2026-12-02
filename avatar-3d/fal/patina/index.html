@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PATINA texture test</title>
+<link rel="stylesheet" href="patina.css">
+<script type="importmap">{ "imports": { "three": "../../../vendor/three/three.module.js", "three/addons/": "../../../vendor/three/addons/" } }</script>
+</head>
+<body>
+<header>
+  <h1>PATINA texture test</h1>
+  <p id="cost">8 seamless textures from fal.ai PATINA (text to material), base colour only, 1024 × 1024, each made once.</p>
+</header>
+
+<section>
+  <h2>1 · The eight swatches (each tiled 2 × 2 to show the seams)</h2>
+  <div id="swatches" class="grid"></div>
+</section>
+
+<section>
+  <h2>2 · Cloth on Tabard (offline mock-up, no Tabard file changed)</h2>
+  <p class="note">Each fabric replaces only the <b>cloth colour</b> of an existing outfit painting and keeps the painting's own light and shade
+  (fabric × painting brightness). <b>Rough mask:</b> there is no cloth mask in Tabard, so cloth is picked by colour — the blue of the
+  wanderer outfit, the green of the mossgrove robe. Gold trim, the sash, rope, leather and skin keep their paint. Pattern scale is
+  matched per body part (arms get a smaller tile than the torso) by eye, not measured.</p>
+  <div id="bodies"></div>
+  <h3>The painting itself (texture sheet), before | after</h3>
+  <div id="atlases" class="pair"></div>
+</section>
+
+<section>
+  <h2>3 · House walls next to the House Kit's own atlas squares (same scale: a 4 m × 4 m patch of wall)</h2>
+  <div id="walls" class="grid walls"></div>
+</section>
+<section id="round2">
+  <h2>Round 2 · bold cloth patterns (16 swatches)</h2>
+  <p id="cost2">Owner 2026-12-02: PATINA only for <b>bold</b> cloth patterns on Tabard clothing. Plain fabric-only prompts (no fantasy / game / MMO words),
+  base colour only, 1024 × 1024, each made once.</p>
+  <p class="note">Each card: the swatch tiled 2 × 2 (seams show at the cross), then the woman's wanderer outfit and the man's mossgrove robe with that fabric,
+  using the same offline method as above (<b>rough colour mask</b>, fabric × painting light, one swatch = 28 cm of cloth). The verdict line is my look at character size.</p>
+  <div id="r2before" class="r2grid"></div>
+  <div id="r2" class="r2grid"></div>
+</section>
+<script type="module" src="patina.js"></script>
+</body>
+</html>

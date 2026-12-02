@@ -1,0 +1,232 @@
+// Larkfield — the renderer's ONE door (Lead; PLAN §5.3). app.js (L6) makes one, loads a world into it, and calls frame()
+// once per animation frame AFTER it has moved everything (rule 51: the camera follows the DRAWN farmer).
+//
+//   import { createRenderer } from './render/index.js';
+//   const R = await createRenderer({ canvas, data: { palettes, sky, tuning }, quality: 'medium' | 'low' | 'high' });
+//   await R.loadWorld(source)          testArea() today (render/test-area.js); helper A's baked world when A3 lands
+//   R.resize()                          on window resize / orientation (also done automatically on 'resize')
+//   R.frame(dt, view) → stats           view = {
+//       focus: { pos: [x, y, z], vel: [x, y, z] },                 the farmer's DRAWN position (or the vehicle's)
+//       clock: { minute, season, day },  sky?: sim sky { sunDir, moonDir } (js/sim/sky.js, when B lands)
+//       driving?: bool, act?: { centre: [x, z], ok, row?: [[x, z]…] } | null (the tile marker),
+//       people?: [{ id, look, pos, yaw, clip?, speed?, me? }] (the farmer with me: true; townsfolk at their drawn spots) }
+//   R.drawPortrait(personId, rect, frame?)  while talking, right after frame(): the 3D portrait into talkLayout().portrait
+//   R.copyPortrait(personId, el)        the shop keeper's / TV presenter's square: drawn, then copied into a small canvas
+//                                       inside el (the window's own box covers the main canvas there); people.pin(id, look) first
+//   R.people.gesture(id, name)          a line's {g:…} gesture (people.js GESTURE_MAP)
+//   R.setWeather(kind, { seconds })     clear | cloudy | rain | storm | fog | snow | heatwave | drought | windy
+//   R.applyTiles(msg)                   a `tiles` DOWN message (farm + patch): ground texels + crops + debris (debris.js)
+//   R.fx.soil / water / pop             small effects at a tile (on `ev` messages)
+//   R.setZoom('near' | 'normal' | 'far') · R.zoomStep(±1)
+//   R.screenOf([x, y, z]) → [cssX, cssY]     HTML overlays (name tags, the "E Water" label), through the slide
+//   R.groundAt(cssX, cssY) → [x, y, z]       tap / click to walk there (picking through the same slide)
+//   R.stats() → { calls, triangles, ms, programs, low: [w, h], pix, cell }
+//   R.scene · R.camera · R.three (the WebGLRenderer) · R.people (Tabard people, people.js) · R.portrait (portrait.js)
+import * as THREE from 'three';
+import { createWind } from '../../../../../treekit/js/kit.js';
+import { createPixelPass } from './pixel.js';
+import { createCamera } from './camera.js';
+import { createSkyLight } from './sky-light.js';
+import { installAtmos, ATMOS } from './atmos.js';
+import { createWeather } from './weather.js';
+import { createWater } from './water.js';
+import { createLamps } from './lamps.js';
+import { groundMaterial, groundChunk } from './ground.js';
+import { createChunks } from './chunks.js';
+import { createFarmTiles } from './farm-tiles.js';
+import { createCrops } from './crops.js';
+import { createDebris } from './debris.js';
+import { furnitureProps } from './interiors.js';
+import { createMarker } from './marker.js';
+import { createFx } from './fx.js';
+import { buildTown, buildTrees, buildWater } from './world-build.js';
+import { createPeople } from './people.js';
+import { createPortrait } from './portrait.js';
+
+export async function createRenderer({ canvas, data, quality = 'medium', tune = null } = {}) {
+  installAtmos();                                              // before ANY material compiles
+  const T = k => (tune ? tune(k) : data.tuning?.[k]?.value);
+  const three = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false });
+  three.autoClear = false; three.info.autoReset = false;
+  three.shadowMap.enabled = quality !== 'low'; three.shadowMap.type = THREE.PCFShadowMap;
+  const scene = new THREE.Scene(); scene.name = 'valley';
+  const cam = createCamera({ tune: T });
+  const px = createPixelPass(three, { palettes: data.palettes, cellsShort: T('pixel.cellsShort') ?? 216, dither: T('pixel.dither') ?? 0.6 });
+  const sky = createSkyLight(scene, data.sky, { shadows: quality !== 'low', mapSize: quality === 'high' ? 2048 : 1024 });
+  const wind = createWind({ seed: 3, strength: 0.25 });
+  let heightAt = () => 0;
+  const weather = createWeather(scene, { wind, quality: quality === 'high' ? 'medium' : 'low', heightAt: (x, z) => heightAt(x, z) });
+  const water = createWater();
+  const marker = createMarker(scene);
+  const fx = createFx(scene);
+  const people = createPeople(scene, { tune: T, quality, style: root => px.style(root) });
+  const portrait = createPortrait(three, { px, tune: T, scene });
+  // every world light (sun / moon, sky, the nearest lamps' lights) also lights the people's own picture (pixel.js)
+  let lit = null, litFor = undefined;
+  const worldLights = () => {
+    if (litFor !== lamps) { litFor = lamps; lit = [sky.sun, sky.hemi]; lamps?.group?.traverse(o => { if (o.isLight) lit.push(o); }); }
+    return lit;
+  };
+  let world = null, farm = null, crops = null, debris = null, furniture = [], lamps = null, chunks = null, ground = null, hk = null, houses = [];
+  let layout = null, t = 0, warmFrames = 0, programsAfterWarm = -1;
+  const cost = { calls: 0, triangles: 0 }, timing = { ms: 0 };
+
+  function resize() {
+    const w = canvas.parentElement?.clientWidth || innerWidth, h = canvas.parentElement?.clientHeight || innerHeight;
+    layout = px.resize(w, h, Math.min(devicePixelRatio || 1, 3));
+    return layout;
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  const R = {
+    three, scene, get camera() { return cam.camera; }, cam, px, sky, weather, water, fx, marker, wind, people, portrait,
+    get layout() { return layout; }, get world() { return world; }, get farm() { return farm; },
+    resize,
+    /** Load a world source (test-area.js today; A's bake later — same shape). */
+    async loadWorld(src) {
+      world = src; heightAt = src.heightAt;
+      farm = createFarmTiles(src.farm);
+      farm.apply(src.patch || []);
+      ground = groundMaterial({ farm });
+      const root = new THREE.Group(); root.name = 'world'; scene.add(root);
+      // a chunk = its ground + (a baked world) its trees, shrubs, rocks and water; one built per frame round the camera
+      chunks = createChunks(root, { size: 64, bounds: src.bounds, build: async (cx, cz) => {
+        if (src.chunk) await src.prepare(cx * 64 + 32, cz * 64 + 32, 40);
+        const g = new THREE.Group(); g.name = `chunk ${cx},${cz}`;
+        const m = groundChunk({ x0: cx * 64, z0: cz * 64, size: 64, res: 1, heightAt: src.heightAt, surfaceAt: src.surfaceAt }, ground);
+        g.add(m);
+        const extra = src.chunk ? await src.chunk(cx, cz, { quality, wind, water }) : null;
+        if (extra) g.add(extra);
+        px.style(g);
+        g.userData.dispose = () => { g.traverse(o => { if (o.geometry && o.material !== undefined && !o.isInstancedMesh) o.geometry.dispose?.(); }); extra?.userData.trees?.dispose?.(); };
+        return g;
+      } });
+      if (src.prepare) await src.prepare(src.spawn[0], src.spawn[1], 260);
+      const at = src.spawn ? [src.spawn[0], heightAt(...src.spawn), src.spawn[1]] : [0, 0, 0];
+      await chunks.fill(at);
+      let parts, kit = null;
+      if (src.settlements) {
+        const towns = await src.settlements({ quality });
+        for (const t of towns) root.add(t.group);
+        kit = towns[0]?.kit || null; houses = towns.flatMap(t => t.houses);
+        parts = [];
+      } else {
+        parts = await Promise.all([buildTown(src, { quality }), buildTrees(src, { quality, wind })]);
+        for (const p of parts) if (p) root.add(p.group);
+        root.add(buildWater(src, water));
+        kit = parts[0]?.kit || null; houses = parts[0]?.houses || [];
+      }
+      hk = kit;
+      // furniture in the rooms you walk into (data/interiors → House Kit pieces on the house floors; seen by cutaway)
+      if (src.furnishings && hk) {
+        try { const props = furnitureProps(await src.furnishings(), houses); if (props.length) { const f = hk.build({ props }, { chunk: 64 }); f.group.name = 'furniture'; root.add(f.group); furniture = props; } }
+        catch (e) { console.warn('[larkfield] furniture', e?.message); }
+      }
+      // lit windows: the House Kit lifts glass to window warm; brighter than the pixel pass's threshold so they land on
+      // the reserved colour (a uniform: the kit stays as it is)
+      if (hk?.material?.userData?.hk) hk.material.userData.hk.uHkWindow.value.set('#ffd890').multiplyScalar(4.2);
+      crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) });
+      debris = createDebris(root, { farm, heightAt, quality, wind, style: o => px.style(o) });
+      debris.update(); await debris.ready;
+      lamps = createLamps(scene, { spots: src.lamps || [], quality });
+      px.style(scene);
+      weather.warm();
+      cam.jump(at);
+      // build every program now, seen or not (trees out of view, the night mask): none at the first dusk (rule 29)
+      px.compile(scene, cam.camera); if (lamps.mask) px.compile(lamps.mask, cam.camera);
+      warmFrames = 0; programsAfterWarm = -1;
+      return { town: parts[0]?.stats, trees: parts[1]?.stats, houses: houses.length, chunks: chunks.stats };
+    },
+    applyTiles(msg) {
+      if (!farm) return;
+      if (msg.farm && (msg.farm.x0 !== farm.farm.x0 || msg.farm.w !== farm.farm.w)) { farm = createFarmTiles(msg.farm); ground.userData.setFarm(farm); crops?.dispose?.(); crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) }); debris?.setFarm(farm); }
+      farm.apply(msg.patch || []);
+    },
+    setWeather(kind, o) { weather.set(kind, o); },
+    /** Buildings (House Kit): their cut tags, doors and footprints; cutaway(tag) opens one in place (0 = none). */
+    get houses() { return houses; },
+    /** The furniture drawn inside (interiors.js rows: { kind, at, facing, size, h, y, place, id }). */
+    get furniture() { return furniture; },
+    cutaway(tag = 0) { hk?.cutaway(tag); },
+    /** The farmhouse's windows lit whenever it is night (someone is home); 0 = none. */
+    litHouse(tag = 0) { hk?.lit(tag); },
+    setZoom: id => cam.setZoom(id), zoomStep: d => cam.zoomStep(d),
+    screenOf: p => cam.screenOf(p),
+    groundAt: (x, y) => cam.groundAt(x, y, heightAt),
+    frame(dt, view = {}) {
+      const t0 = performance.now();
+      t += dt;
+      three.info.reset();
+      cost.calls = 0; cost.triangles = 0;
+      const pos = view.focus?.pos || [0, 0, 0], vel = view.focus?.vel || [0, 0, 0];
+      cam.driving = !!view.driving;
+      const snap = cam.update(dt, pos, vel, layout);
+      const viewR = Math.max(layout.lowW, layout.lowH / Math.sin(cam.basis.pitch * Math.PI / 180)) * snap.cell * 0.6;
+      chunks?.update(snap.pos, vel);
+      wind.update(dt);
+      const W = weather.update(dt, { camera: cam.camera, snap, layout });
+      const S = sky.update(view.clock || { minute: 720, season: 'spring', day: 1 }, { weather: W.targets.light, flash: W.flash, snap, viewRadius: viewR, sim: view.sky });
+      ATMOS.set({ fogLight: 0.95 * Math.min(1.2, S.sunI / 2.7 * 0.9 + S.hemiI * 0.35) });   // fog scatters light: pale by day, dim at night
+      // overcast: a gloomy day is darker, but the picture keeps its range (bright snow stays white, not grey)
+      const exposure = S.exposure * (1 + 0.55 * Math.max(0, 1 - W.targets.light.sun) * (1 - S.night));
+      water.update(t, S, { view: cam.basis.VIEW, weather: W.targets, fogColour: scene.fog.color, target: snap.pos });
+      if (ground) ground.userData.lf.uLfFocus.value.set(pos[0], pos[1], pos[2]);
+      crops?.update();
+      debris?.update();
+      hk?.night(S.night, (view.clock?.minute ?? 720) / 60 % 24);
+      lamps?.update(dt, { x: pos[0], z: pos[2] }, Math.max(S.lamps, W.targets.sky.gloom * 0.7, W.cond.fog * 0.6 || 0), S.windows);
+      marker.set(view.act ? { ...view.act, y: heightAt(view.act.centre[0], view.act.centre[1]) } : null);
+      marker.update(t);
+      fx.update(dt, { ripe: crops?.ripeSpots || [] });
+      if (view.people) people.sync(view.people, pos);
+      people.update(dt);
+      px.render(scene, cam.camera, snap, { mask: lamps?.mask, tint: S.tint, night: S.night, flash: W.flash, litRef: S.litRef, exposure, cost, lights: worldLights() });
+      // shader builds: after ~30 warm frames the program count must not grow (rule 29; reported in stats)
+      if (++warmFrames === 30) programsAfterWarm = three.info.programs.length;
+      timing.ms = timing.ms * 0.9 + (performance.now() - t0) * 0.1;
+      return R.stats();
+    },
+    /** Loading: wait for these people's bodies, then build every program they need (world + portrait) — no shader
+     *  is built in play when someone walks into view or the first dialog opens (rule 29). */
+    async settle(ids = []) {
+      await Promise.all(ids.map(id => people.ready(id)));
+      debris?.update(); await debris?.ready;         // the farm's scrub from the sim's first tiles, built before play
+      px.compile(scene, cam.camera);
+      const p = ids.map(id => people.get(id)).find(Boolean);
+      if (p) portrait.warm(p);
+      warmFrames = 0; programsAfterWarm = -1;
+    },
+    /** The talk portrait: after frame(), while a dialog is open. rect = talkLayout(w, h).portrait (CSS px). */
+    drawPortrait(id, rect, frame) {
+      const p = people.get(id); if (!p) return false;
+      // only the speaker in the picture: the farmer standing in front of them would block the portrait camera
+      const hidden = people.group.children.filter(c => c !== p.group && c.visible), shown = p.group.visible;
+      for (const c of hidden) c.visible = false;
+      p.group.visible = true;                          // a portrait-only body (people.pin) is never drawn in the world
+      portrait.draw(p, rect, frame);
+      for (const c of hidden) c.visible = true;
+      p.group.visible = shown;
+      return true;
+    },
+    /** A portrait for a box the DOM covers (shop keeper, TV presenter): draw it at the box, then copy those pixels into
+     *  a canvas inside el (made once). The person needs a body: people.pin(id, look) when they are not near. */
+    copyPortrait(id, el) {
+      if (!el?.isConnected || !people.get(id)) return false;
+      const b = el.getBoundingClientRect(), rect = { x: b.left + el.clientLeft, y: b.top + el.clientTop, w: el.clientWidth, h: el.clientHeight };
+      if (rect.w < 8 || rect.h < 8) return false;
+      if (!R.drawPortrait(id, rect)) return false;
+      let cv = el.querySelector(':scope > canvas.lf-portrait-copy');
+      if (!cv) { cv = document.createElement('canvas'); cv.className = 'lf-portrait-copy'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'display:block;width:100%;height:100%;border-radius:3px;image-rendering:pixelated'; el.append(cv); }
+      const dpr = layout.dpr, w = Math.round(rect.w * dpr), h = Math.round(rect.h * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      cv.getContext('2d').drawImage(three.domElement, Math.round(rect.x * dpr), Math.round(rect.y * dpr), w, h, 0, 0, w, h);
+      return true;
+    },
+    stats() {
+      const p = three.info.programs?.length ?? 0;
+      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, people: people.stats, weather: weather.kind, night: sky.state?.night };
+    },
+  };
+  return R;
+}

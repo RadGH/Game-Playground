@@ -1,0 +1,34 @@
+{
+ "endpoint": "fal-ai/patina/material",
+ "name": "patina-ticking",
+ "price": 0.0415,
+ "input": {
+  "prompt": "seamless fabric texture, blue and white ticking stripe cotton, wide vertical stripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "resolved": {
+  "prompt": "seamless fabric texture, blue and white ticking stripe cotton, wide vertical stripes, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+  "image_size": "square_hd",
+  "maps": [
+   "basecolor"
+  ],
+  "enable_prompt_expansion": false,
+  "tiling_mode": "both",
+  "output_format": "png",
+  "num_images": 1
+ },
+ "note": "PATINA round 2 (bold cloth): Blue-white ticking stripe (base colour only, 1024², made once)",
+ "tag": "patina-bold-2",
+ "request_id": "01a237ca-1ed5-71a3-b57e-8eb897f44240",
+ "status_url": "https://queue.fal.run/fal-ai/patina/requests/01a237ca-1ed5-71a3-b57e-8eb897f44240/status",
+ "response_url": "https://queue.fal.run/fal-ai/patina/requests/01a237ca-1ed5-71a3-b57e-8eb897f44240",
+ "submitted": "2026-12-02T17:25:22.899Z",
+ "logged": true
+}

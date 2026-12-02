@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recipe Range · Spell Lab</title>
+<link rel="stylesheet" href="../../../shared/style.css">
+<link rel="stylesheet" href="../../../iconkit/css/iconkit.css">
+<link rel="stylesheet" href="range.css">
+<script type="importmap">{ "imports": { "three": "../../../vendor/three/three.module.js", "three/addons/": "../../../vendor/three/addons/" } }</script>
+</head>
+<body class="rr">
+<!-- Recipe Range: a small consumer of the Spell Kit's presentation recipes (../data/recipes.json) with its own trivial
+     combat rules (rules.json). window.__range = { ready, cast(id), state(), errors } for tests. -->
+<header class="rr-top">
+  <a class="rr-back" href="../">← Spell Lab</a>
+  <h1>Recipe Range</h1>
+  <div class="rr-toggles" role="group" aria-label="Settings">
+    <button type="button" class="rr-tog" id="t-sound" aria-pressed="true">Sound</button>
+    <button type="button" class="rr-tog" id="t-shake" aria-pressed="true">Camera shake</button>
+    <button type="button" class="rr-tog" id="t-slow" aria-pressed="false">Slow motion</button>
+  </div>
+</header>
+<main class="rr-main">
+  <section class="rr-stage-wrap">
+    <div id="stage" class="rr-stage" aria-label="Practice range. Tap the ground to aim."></div>
+    <div id="labels" class="rr-labels" aria-hidden="true"></div>
+    <div id="loading" class="rr-loading">Loading the spell textures…</div>
+    <div class="rr-hud">
+      <div class="rr-mana" aria-label="Mana"><i id="mana-fill"></i><span id="mana-text"></span></div>
+      <div class="rr-bar" id="bar" role="toolbar" aria-label="Spells"></div>
+    </div>
+  </section>
+  <aside class="rr-side">
+    <section class="rr-card">
+      <h2>How to play</h2>
+      <p class="rr-hint">Straw golems walk down the lane. Tap or click the ground to aim, then cast with the buttons or keys <kbd>1</kbd> <kbd>2</kbd>. The range keeps score with its own simple rules; the looks and sounds all come from the recipes.</p>
+      <p class="rr-score" id="score"></p>
+    </section>
+    <section class="rr-card">
+      <h2>Last cast, piece by piece</h2>
+      <ol class="rr-steps" id="steps"><li class="rr-dim">Cast a spell to see its recipe play.</li></ol>
+    </section>
+    <section class="rr-card">
+      <h2>The recipes</h2>
+      <div id="recipes"></div>
+    </section>
+  </aside>
+</main>
+<script type="module" src="range.js"></script>
+</body>
+</html>

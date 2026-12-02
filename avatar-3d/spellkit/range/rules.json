@@ -1,0 +1,9 @@
+{
+  "_doc": "Recipe Range's own tiny combat rules (NOT a game's): the page proves a spell presentation recipe can be played by any consumer that brings its own rules. Damage, mana and cooldowns live here; how each spell looks and sounds lives in ../data/recipes.json.",
+  "caster": { "mana": 100, "manaPerSecond": 10 },
+  "targets": { "count": 3, "hp": 120, "speed": 1.1, "startZ": 17, "stopZ": 3.2, "lanes": [-2.6, 0, 2.6], "respawnSeconds": 1.6, "pushBack": 0.3 },
+  "spells": [
+    { "recipe": "fireball", "key": "1", "mana": 18, "cooldown": 1.2, "damage": 36, "splash": 14, "note": "Flies at the nearest straw golem to your aim; burns everything within the blast." },
+    { "recipe": "frost_field", "key": "2", "mana": 34, "cooldown": 6, "damage": 24, "slow": 0.4, "note": "Lands where you aim; hits everything in the circle and slows anything standing in the frost." }
+  ]
+}

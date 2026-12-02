@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4ad/M_Rqeei3UgYx3vLmkyQlE_U0KUJ05s.png",
+   "content_type": "image/png",
+   "file_name": "M_Rqeei3UgYx3vLmkyQlE_U0KUJ05s.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4ae/Wl0yoUlq3nfy9b2uteCX1_9cK0jSpI.png",
+   "content_type": "image/png",
+   "file_name": "Wl0yoUlq3nfy9b2uteCX1_9cK0jSpI.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 915147429,
+ "prompt": "whitewashed lime plaster wall, warm white with soft uneven patches and a few thin hairline cracks, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+ "timings": {
+  "texture_generation": 7.990525164000246,
+  "pbr_prediction": 13.68535931400038
+ }
+}

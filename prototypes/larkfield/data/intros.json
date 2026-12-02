@@ -1,0 +1,302 @@
+{
+  "_doc": "Introductions (PLAN §2.15): at most tuning intro.perDay a day, in the morning, as one short line from a person or a letter + a journal page. day = earliest date; after = intro ids that must come first; needs = an extra condition ({ farmLevel } · { harvested: true }); through = how it arrives ({ person, scene } · { letter: mail id } · { note }); teaches = what it opens (shop / tv_forecast / fishing … the journal and HUD read these); page = the journal page it opens; title / text = what the journal Today page and the TV news say (player words). Unlocks that land together queue up (js/sim/intro.js). Round 1 = week 1 + the level weeks of spring; later rows (summer on) land with their systems.",
+  "arrival": {
+    "day": {
+      "season": "spring",
+      "day": 1
+    },
+    "after": [],
+    "through": {
+      "person": "agnes",
+      "scene": "walk_up_lane"
+    },
+    "teaches": [
+      "till",
+      "plant",
+      "water",
+      "bin",
+      "bed"
+    ],
+    "page": "farm_basics",
+    "title": "Lark Hollow",
+    "text": "Till the soil, plant the radishes, water them, and put what you pick in the shipping bin. The bin pays overnight."
+  },
+  "feed_seed": {
+    "day": {
+      "season": "spring",
+      "day": 2
+    },
+    "after": [
+      "arrival"
+    ],
+    "through": {
+      "letter": "mabel_welcome"
+    },
+    "teaches": [
+      "shop",
+      "tv_forecast"
+    ],
+    "page": "town_shops",
+    "title": "Mabel's Feed & Seed",
+    "text": "Seeds for every season are sold in town. The evening TV says what the weather will do."
+  },
+  "fishing_bicycle": {
+    "day": {
+      "season": "spring",
+      "day": 3
+    },
+    "after": [
+      "feed_seed"
+    ],
+    "through": {
+      "person": "fergus",
+      "scene": "farm_pond"
+    },
+    "teaches": [
+      "fishing",
+      "bicycle"
+    ],
+    "gives": [
+      {
+        "item": "worms",
+        "n": 10
+      }
+    ],
+    "page": "fishing",
+    "title": "A rod and a bicycle",
+    "text": "Fergus left a rod and worms by the farm pond. Calvin says the old bicycle is yours."
+  },
+  "project_board": {
+    "day": {
+      "season": "spring",
+      "day": 4
+    },
+    "after": [
+      "fishing_bicycle"
+    ],
+    "through": {
+      "letter": "agnes_board"
+    },
+    "teaches": [
+      "projects"
+    ],
+    "page": "projects",
+    "title": "The council board",
+    "text": "The valley needs a hand. The board in the post office lists the town projects."
+  },
+  "first_harvest": {
+    "day": {
+      "season": "spring",
+      "day": 5
+    },
+    "after": [
+      "project_board"
+    ],
+    "needs": {
+      "harvested": true
+    },
+    "through": {
+      "note": "fridge"
+    },
+    "teaches": [
+      "quality",
+      "kitchen"
+    ],
+    "recipes": [
+      "fried_egg",
+      "radish_salad",
+      "spinach_omelette",
+      "pancakes"
+    ],
+    "page": "quality",
+    "title": "Quality ribbons",
+    "text": "Well-watered crops in good soil sell for more. The kitchen has four recipes to start."
+  },
+  "market_car": {
+    "day": {
+      "season": "spring",
+      "day": 6
+    },
+    "after": [
+      "first_harvest"
+    ],
+    "through": {
+      "person": "calvin",
+      "scene": "wave_over"
+    },
+    "teaches": [
+      "market",
+      "car_fix"
+    ],
+    "page": "market",
+    "title": "Saturday market",
+    "text": "The square fills on Saturdays. Calvin can fix the old car in the barn."
+  },
+  "forage_woodpile": {
+    "day": {
+      "season": "spring",
+      "day": 7
+    },
+    "after": [
+      "market_car"
+    ],
+    "through": {
+      "person": "hollis",
+      "scene": "forage_walk"
+    },
+    "teaches": [
+      "forage",
+      "woodpile",
+      "maul"
+    ],
+    "page": "forage",
+    "title": "The woods and the woodpile",
+    "text": "Hollis knows what grows wild. Split logs dry on the woodpile for winter."
+  },
+  "fl3_stall": {
+    "day": {
+      "season": "spring",
+      "day": 8
+    },
+    "after": [
+      "forage_woodpile"
+    ],
+    "needs": {
+      "farmLevel": 3
+    },
+    "through": {
+      "letter": "margo_stall"
+    },
+    "teaches": [
+      "stall",
+      "sturdy_tools",
+      "sprinkler"
+    ],
+    "page": "level_3",
+    "title": "Farm Level 3",
+    "text": "Your own market stall, sturdier tools and the first sprinkler are ready."
+  },
+  "orders_board": {
+    "day": {
+      "season": "spring",
+      "day": 9
+    },
+    "after": [
+      "forage_woodpile"
+    ],
+    "through": {
+      "person": "agnes",
+      "scene": "cork_board"
+    },
+    "teaches": [
+      "orders"
+    ],
+    "page": "orders",
+    "title": "The orders board",
+    "text": "Townsfolk pin orders on the post office board. They pay well and remember it."
+  },
+  "rescue_corner": {
+    "day": {
+      "season": "spring",
+      "day": 10
+    },
+    "after": [
+      "forage_woodpile"
+    ],
+    "through": {
+      "person": "ruben",
+      "scene": "rescue_corner"
+    },
+    "teaches": [
+      "pets"
+    ],
+    "page": "pets",
+    "title": "The rescue corner",
+    "text": "Ruben looks after dogs and cats that need a home. Visit the pens."
+  },
+  "fl4_pickup": {
+    "day": {
+      "season": "spring",
+      "day": 15
+    },
+    "after": [
+      "fl3_stall"
+    ],
+    "needs": {
+      "farmLevel": 4
+    },
+    "through": {
+      "person": "calvin",
+      "scene": "pickup"
+    },
+    "teaches": [
+      "pickup",
+      "cottage",
+      "seed_bag",
+      "soil_words"
+    ],
+    "page": "level_4",
+    "title": "Farm Level 4",
+    "text": "A pickup, the cottage, a seed bag, and your hoe can now tell good soil."
+  },
+  "seed_swap": {
+    "day": {
+      "season": "spring",
+      "day": 11
+    },
+    "after": [
+      "forage_woodpile"
+    ],
+    "through": {
+      "letter": "seed_swap_notice"
+    },
+    "teaches": [
+      "festival"
+    ],
+    "page": "festivals",
+    "title": "Seed Swap Fair",
+    "text": "Friday the 12th: bring seeds to swap in the square."
+  },
+  "fl5_ring": {
+    "day": {
+      "season": "spring",
+      "day": 22
+    },
+    "after": [
+      "fl4_pickup"
+    ],
+    "needs": {
+      "farmLevel": 5
+    },
+    "through": {
+      "letter": "fl5_letter"
+    },
+    "teaches": [
+      "ring_sprinkler",
+      "jeep",
+      "trailer",
+      "bees"
+    ],
+    "page": "level_5",
+    "title": "Farm Level 5",
+    "text": "Ring sprinklers, the jeep, a trailer and bee hives."
+  },
+  "blossom_walk": {
+    "day": {
+      "season": "spring",
+      "day": 25
+    },
+    "after": [
+      "seed_swap"
+    ],
+    "through": {
+      "letter": "blossom_notice"
+    },
+    "teaches": [
+      "festival"
+    ],
+    "page": "festivals",
+    "title": "Blossom Walk",
+    "text": "Friday the 26th, in the evening: a walk through the orchard to the flower clock."
+  }
+}

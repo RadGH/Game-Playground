@@ -72,7 +72,8 @@ def build(name, rings, n, rect, weights, uv_seam=0.0):
     o.matrix_world = mesh.matrix_world.copy(); o.parent = arm; o.matrix_parent_inverse = arm.matrix_world.inverted() @ mesh.matrix_world
     for g in mesh.vertex_groups: o.vertex_groups.new(name=g.name)
     for v in me.vertices:
-        for g, w in weights(v.co).items():
+        ww = weights(v.co, v.index % (n + 1), n) if weights.__code__.co_argcount == 3 else weights(v.co)
+        for g, w in ww.items():
             if w > 0: o.vertex_groups[g].add([v.index], w, "REPLACE")
     md = o.modifiers.new("Armature", "ARMATURE"); md.object = arm
     for p in me.polygons: p.use_smooth = True
@@ -92,8 +93,16 @@ ROBE_BLEND = 0.12      # width (m) over which the skirt hands over from the left
 ROBE_LEG_RISE = 2.2    # how fast the legs take over from the pelvis going down (1 = only at the hem)
 ROBE_LEG_MAX = 1.0
 ROBE_CALF = 0.35       # share of the lowest skirt FRONT that bends with the knee
-ROBE_CALF_BACK = 0.9   # … and of the BACK, where a running heel kicks up into it
+ROBE_CALF_BACK = 1.0   # … and of the BACK, where a running heel kicks up into it
+ROBE_CALF_START = 0.45 # how far down the skirt (0 waist … 1 hem) the knee starts to take over, front …
+ROBE_CALF_START_BACK = 0.25  # … and back
+ROBE_SLIT = 1.0        # the back slit starts this far down the skirt (0 waist … 1 hem; 1 = no slit). OFF since the PC
+                       # rebuild 2026-12-01: at 0.5 the kicked shin showed bare through the open slit and qa-poke ran
+                       # 15.5 → 33.9% (man) / 17.5 → 29.1% (woman); the knee follow below alone brought them DOWN
+ROBE_SLIT_SPAN = 1.2   # radians either side of the back that are pulled onto their own leg below the slit
 BOOT_GROW = (0.016, 0.006)   # boot cuff clearance at its top (knee end) and bottom (m)
+# TB_GEO_KNOBS='{"ROBE_CALF_BACK": 1.0}' overrides any knob above for one run (tuning with tb_poke.py)
+for _k, _v in json.loads(os.environ.get("TB_GEO_KNOBS", "{}")).items(): globals()[_k] = tuple(_v) if isinstance(_v, list) else _v
 # --- robe: from just below the waist to just above the ankles; cross-section of BOTH legs (and hips) together
 zt = B["spine_01"][0].z - 0.02; zb = B["foot_l"][0].z + 0.06
 N = 24; body_r = []
@@ -143,24 +152,34 @@ def body_w(co):
     return {k: v / tot for k, v in acc.items()}
 
 
-def robe_w(co):
+def robe_w(co, col=None, n=None):
     b = max(0.0, min(1.0, (co.z - (zt - ROBE_BODY_W)) / ROBE_BODY_W)); b = b * b * (3 - 2 * b)
-    own = robe_w_skirt(co)
+    own = robe_w_skirt(co, col, n)
     if b <= 0: return own
     bw = body_w(co); out = {}
     for k in set(own) | set(bw): out[k] = own.get(k, 0.0) * (1 - b) + bw.get(k, 0.0) * b
     return out
 
 
-def robe_w_skirt(co):
+def robe_w_skirt(co, col=None, n=None):
     """Robe skinning (checked by tests/qa-poke.mjs). Each side of the skirt follows its own leg firmly (a narrow
     blend in the middle, not a 50/50 split across the whole width), the lower half also bends a little with the knee,
     so a running stride or a lunge carries the cloth with the leg instead of the leg pushing through it."""
     t = max(0.0, min(1.0, (zt - co.z) / (zt - zb)))
     u = max(0.0, min(1.0, 0.5 + co.x / ROBE_BLEND)); side = u * u * (3 - 2 * u)
+    if col is not None and ROBE_SLIT < 1 and t > ROBE_SLIT:
+        # back slit (round 5): the skirt's back seam column is two points (one per half, tb_geo.build); below
+        # ROBE_SLIT each half of the back follows ITS leg outright, so a heel kicking up carries its half with it and
+        # the slit opens instead of the shin coming through the cloth. Columns within ROBE_SLIT_SPAN of the back.
+        a = 2 * math.pi * col / n; off = min(a, 2 * math.pi - a)           # 0 at the back, pi at the front
+        if off < ROBE_SLIT_SPAN:
+            k = min(1.0, (t - ROBE_SLIT) / 0.12) * (1 - off / ROBE_SLIT_SPAN) ** 0.5
+            hard = 1.0 if a < math.pi else 0.0
+            side = side * (1 - k) + hard * k
     leg = min(1.0, t * ROBE_LEG_RISE) * ROBE_LEG_MAX
     back_k = max(0.0, min(1.0, 0.5 + (co.y - B["calf_l"][0].y) / 0.16))      # 0 front of the shins … 1 behind the calves
-    c = max(0.0, min(1.0, (t - 0.45) / 0.55)) * (ROBE_CALF + (ROBE_CALF_BACK - ROBE_CALF) * back_k)
+    st = ROBE_CALF_START + (ROBE_CALF_START_BACK - ROBE_CALF_START) * back_k
+    c = max(0.0, min(1.0, (t - st) / (1 - st))) * (ROBE_CALF + (ROBE_CALF_BACK - ROBE_CALF) * back_k)
     return {"pelvis": 1 - leg, "thigh_l": leg * side * (1 - c), "thigh_r": leg * (1 - side) * (1 - c),
             "calf_l": leg * side * c, "calf_r": leg * (1 - side) * c}
 

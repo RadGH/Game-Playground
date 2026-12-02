@@ -1,0 +1,64 @@
+/* Recipe Range — phone first: the stage on top, the panels below; side by side from 960 px. */
+:root { --gold: #e6c14a; --card: #1c2029; --line: #333a48; --soft: #b8beca; }
+html, body { background: var(--bg); }
+body.rr { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+.rr-top { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px max(16px, env(safe-area-inset-left)); background: #14171ef0; border-bottom: 1px solid var(--line); }
+.rr-top h1 { margin: 0; flex: 1; font-size: 18px; color: var(--gold); }
+.rr-back { color: var(--soft); text-decoration: none; font-size: 13px; }
+.rr-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.rr-tog { min-height: 36px; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--soft); background: #10131a; }
+.rr-tog[aria-pressed="true"] { color: #1a1406; background: var(--gold); border-color: var(--gold); }
+
+.rr-main { display: grid; grid-template-columns: 1fr; }
+.rr-stage-wrap { position: relative; height: min(68dvh, 640px); min-height: 380px; overflow: hidden; background: #182030; }
+.rr-stage { position: absolute; inset: 0; touch-action: none; }
+.rr-stage canvas { display: block; width: 100%; height: 100%; }
+.rr-loading { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--soft); background: #182030; }
+.rr-loading[hidden] { display: none; }
+.rr-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.rr-hp { position: absolute; left: 0; top: 0; width: 64px; height: 7px; margin: -4px 0 0 -32px; border-radius: 4px; background: #0b0d12cc; box-shadow: 0 0 0 1px #000a; overflow: hidden; }
+.rr-hp i { display: block; height: 100%; background: linear-gradient(#ff8a7a, #c8382a); transition: width .15s; }
+.rr-hp.slow { box-shadow: 0 0 0 2px #8ad8ff; }
+.rr-hp[hidden] { display: none; }
+.rr-float { position: absolute; left: 0; top: 0; translate: -50% -50%; font: 800 20px/1 var(--font); color: #ffe08a; text-shadow: 0 2px 0 #000, 0 0 6px #000; white-space: nowrap; }
+.rr-float.down { color: #ffffff; font-size: 16px; }
+
+.rr-hud { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 8px; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, #0b0e15d0 40%); }
+.rr-mana { position: relative; width: min(300px, 100%); height: 16px; border-radius: 8px; background: #0b0d14; border: 1px solid #2c3550; overflow: hidden; }
+.rr-mana i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#6ab0ff, #2a5ad0); }
+.rr-mana span { position: relative; display: block; text-align: center; font-size: 11px; line-height: 14px; color: #eef4ff; text-shadow: 0 1px 2px #000; }
+.rr-bar { display: flex; gap: 12px; }
+.rr-slot { position: relative; display: grid; place-items: center; padding: 4px; min-width: 0; border-radius: 50%; background: #0b0d14cc; border: 1px solid #3a4258; line-height: 0; }
+.rr-slot:hover { border-color: var(--gold); }
+.rr-slot .rr-cd { position: absolute; inset: 4px; border-radius: 50%; background: conic-gradient(#000b var(--cd, 0deg), transparent 0); pointer-events: none; }
+.rr-slot .rr-cdt { position: absolute; inset: 0; display: grid; place-items: center; font: 800 18px/1 var(--font); color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.rr-slot kbd { position: absolute; left: 2px; top: 2px; font: 700 11px/1 var(--font); color: #fff; background: #000a; border: 0; border-radius: 4px; padding: 2px 4px; }
+.rr-slot .rr-cost { position: absolute; right: -2px; bottom: 0; font: 700 11px/1 var(--font); color: #cfe2ff; background: #1a3a8acc; border-radius: 6px; padding: 2px 5px; }
+.rr-slot.is-low .ik { filter: saturate(.3) brightness(.7); }
+.rr-slot.is-nudge { animation: rr-shake .3s; }
+.rr-slot.is-nudge::after { content: attr(data-why); position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; font: 600 12px/1 var(--font); color: #ffd0c8; background: #2a1010ee; border: 1px solid #6a2a2a; border-radius: 6px; padding: 5px 8px; }
+@keyframes rr-shake { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+@media (prefers-reduced-motion: reduce) { .rr-slot.is-nudge { animation: none; } }
+
+.rr-side { display: grid; gap: 12px; align-content: start; padding: 14px 16px 32px; }
+.rr-card { padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.rr-card h2 { margin: 0 0 8px; font-size: 15px; color: #ece4cc; }
+.rr-hint, .rr-score { margin: 0; color: var(--soft); font-size: 13px; }
+.rr-score { margin-top: 8px; } .rr-score b { color: var(--fg); }
+.rr-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13px; }
+.rr-steps small { display: block; color: var(--fg2); font-size: 12px; overflow-wrap: anywhere; }
+.rr-t { color: var(--gold); font-variant-numeric: tabular-nums; font-size: 12px; }
+.rr-dim { color: var(--fg2); list-style: none; margin-left: -20px; }
+.rr-recipe + .rr-recipe { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rr-recipe header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.rr-recipe h3 { margin: 0; font-size: 14px; color: var(--fg); text-transform: none; letter-spacing: 0; }
+.rr-recipe small { color: var(--fg2); font-size: 12px; }
+.rr-recipe dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 10px; margin: 0; font-size: 12.5px; }
+.rr-recipe dt { color: var(--soft); }
+.rr-recipe dd { margin: 0; color: var(--fg); overflow-wrap: anywhere; }
+
+@media (min-width: 960px) {
+  .rr-main { grid-template-columns: minmax(0, 1fr) 380px; }
+  .rr-stage-wrap { height: calc(100dvh - 53px); position: sticky; top: 53px; }
+  .rr-side { max-height: calc(100dvh - 53px); overflow: auto; }
+}

@@ -6,10 +6,13 @@
 //   await W.build({ biome, seed, quality })   → { group, plan, stats }   (biome 'region' = four biomes side by side)
 //   W.mood(name, over)                        sky, fog and light for a biome's mood, with a style's changes on top
 //   W.view(name) / W.fly(t)                   the preset views and the slow fly-through
-//   W.tick(dt, t, camera)                     wind, grass round the camera, the sky dome following the camera
+//   W.tick(dt, t, camera)                     wind, weather, grass round the camera, the sky dome following the camera
+//   W.weather                                 the Biome Kit's scene weather (biomekit/js/weather-scene.js): W.weather.set('storm')
+//                                             — one conditions object drives the trees, ground, grass, rocks, light, fog, sky,
+//                                             rain and snow; it sits on top of the mood, so every style keeps the weather
 import * as THREE from 'three';
 import { createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
-import { getBiome, planBiome, planRegion, buildBiome, tickGrass } from '../../biomekit/js/kit.js';
+import { getBiome, planBiome, planRegion, buildBiome, tickGrass, createSceneWeather } from '../../biomekit/js/kit.js';
 
 // the mood of a biome (the same six the Biome Kit page uses), as sky top / horizon, fog and light
 export const MOODS = {
@@ -84,6 +87,11 @@ export function createWorld(renderer) {
   sky.material.userData.bsSkip = true; sky.frustumCulled = false; skyScene.add(sky);
 
   const W = { scene, skyScene, sky, skyU, hemi, sun, wind, group: null, plan: null, groundAt: () => 0, center: new THREE.Vector3(), info: null, built: null };
+  // the weather (2026-12-01): phones get the Tree Kit weather's Low tier (no reflections, fewer drops)
+  const phoneish = typeof innerWidth !== 'undefined' && innerWidth <= 820;
+  W.weather = createSceneWeather(scene, { wind, sun, hemi, heightAt: (x, z) => W.groundAt(x, z), quality: phoneish ? 'low' : 'medium', seconds: 6 });
+  const skyBase = { top: new THREE.Color(), horizon: new THREE.Color(), clouds: 0.6, sunGlow: 1, cloudC: new THREE.Color() };
+  const _c = new THREE.Color();
 
   /** Sky, fog and light for a mood; `over` (a style) may change any of them. */
   W.mood = (name, over = {}) => {
@@ -98,6 +106,8 @@ export function createWorld(renderer) {
     sun.shadow.intensity = s.shadow ?? 1;
     W.sunDir = skyU.uSunDir.value;
     frameSun();
+    skyBase.top.copy(skyU.uTop.value); skyBase.horizon.copy(skyU.uHorizon.value); skyBase.clouds = skyU.uClouds.value; skyBase.sunGlow = skyU.uSunGlow.value; skyBase.cloudC.copy(skyU.uCloudCol.value);
+    W.weather.captureBase();
     return s;
   };
   function frameSun() {
@@ -125,6 +135,7 @@ export function createWorld(renderer) {
       mood = plan.mood;
     }
     wind.setSnow(plan.snow || 0, { now: true });
+    W.weather.setBaseSnow(plan.snow || 0); W.weather.setGroup(group);
     scene.add(group);
     W.group = group; W.plan = plan; W.groundAt = groundAt; W.moodName = mood;
     W.built = { biome, seed, quality, region: biome === 'region', relief: biome === 'region' ? 1 : getBiome(biome).relief ?? 1 };
@@ -152,14 +163,24 @@ export function createWorld(renderer) {
     return out;
   };
 
-  W.tick = (dt, t, camera, gcam = camera) => {
+  W.tick = (dt, t, camera, gcam = camera, viewHeight, wxCam = camera) => {
     wind.update(dt);
+    // the weather: one conditions object for trees, ground, grass, light, fog, rain; then the sky dome follows it
+    const wx = W.weather.update(dt, { camera: wxCam, viewHeight }), S = wx.sky;
+    skyU.uClouds.value = Math.max(skyBase.clouds * (1 - S.haze * 0.5), S.clouds);
+    skyU.uTop.value.copy(skyBase.top).lerp(_c.copy(S.grey).multiplyScalar(0.8), S.gloom * 0.85);
+    skyU.uHorizon.value.copy(skyBase.horizon).lerp(S.grey, Math.max(S.gloom * 0.8, S.haze * 0.6));
+    skyU.uCloudCol.value.copy(skyBase.cloudC).lerp(_c.copy(S.grey).multiplyScalar(0.75), S.gloom);
+    skyU.uSunGlow.value = skyBase.sunGlow * S.sunGlow;
+    if (S.flash > 0) { skyU.uTop.value.lerp(_c.set('#e8eeff'), S.flash * 0.6); skyU.uHorizon.value.lerp(_c.set('#e8eeff'), S.flash * 0.5); }
     tickGrass(wind, t);
     W.group?.userData?.grass?.update(gcam.position);
     sky.position.copy(camera.position);
     skyU.uTime.value = t;
   };
   /** What the lights add up to on a surface facing the sun in full light (three.js's 1/π Lambert): the cel bands' "full". */
-  W.litRef = () => (sun.intensity + hemi.intensity * 0.9) / Math.PI;
+  // the CLEAR day's light (the mood's), so an overcast sky really looks darker in the banded styles instead of the bands
+  // stretching to fit the dimmer light
+  W.litRef = () => (W.weather.base.sun + W.weather.base.hemi * 0.9) / Math.PI;
   return W;
 }

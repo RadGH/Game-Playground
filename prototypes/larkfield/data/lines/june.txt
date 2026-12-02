@@ -1,0 +1,191 @@
+# June Pike — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: warm, quick, busy; talks while she works and while you do. Food first, news second, both at once. Calls the
+# player "love". Says "oh, you'll never guess", "sit, sit", "on the house — don't argue". Husband Calvin (garage),
+# son Bram (16), best friend and pie rival Delphine, gossip partner Agnes. Hates storms (the power flickers).
+
+# greet lvl:0-2 time:dawn,morning
+Morning, love! Sit anywhere. Not there, that's Ezra's. Anywhere else.
+Oh, it's the new farmer! Coffee? Tea? Toast? All three? All three.
+Morning! You look like you've been up since five. Have you been up since five? Sit, sit.
+Good morning! Griddle's hot, coffee's strong, gossip's fresh. Pick two.
+
+# greet lvl:0-2 time:day
+Afternoon, love! Lunch rush is over, so you get me all to yourself. Lucky you.
+Oh, hello! Agnes was just in. She said nice things about you. I'll tell you which ones if you buy pie.
+Hello, hello! You've got mud on your nose. No, other side. There.
+Afternoon! Soup of the day is leek. Soup of yesterday was also leek. Ezra brought leeks.
+
+# greet lvl:0-2 time:evening,night
+Evening, love! Supper's Thursday to Saturday. Tonight it's just me and the washing up.
+Evening! Out late? Bram's somewhere by the lake. Send him home if you see him.
+Oh, hello! I'm closing up. Want the last slice? Go on. It'll only go to Calvin.
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}! Your usual? You have a usual now. Congratulations.
+There's my favourite farmer! Don't tell Ezra. He thinks he's my favourite farmer.
+{player.short}! Oh, you'll never guess what happened at the post office yesterday. Sit down.
+Morning, love. I saved you the window seat. I shooed a man out of it. A nice man.
+
+# greet lvl:3-4 time:day
+{player.short}! I made too much pie. On purpose. Have some.
+Afternoon, love. Calvin says hello. Calvin didn't say hello, but he would have.
+Oh good, it's you. I need someone to taste this. It's either brilliant or terrible.
+There you are! Bram says your field's the best kept in the valley. Bram doesn't say things about fields.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}! Sit with me a minute. My feet have stopped working.
+Evening, love. Long day? You look it. That's a compliment, from a cook.
+Oh, {player.short}. Stay for a cup. The kitchen's warm and the dishes can wait.
+
+# greet lvl:0-4 season:spring
+Spring! New greens on the menu. Your spinach, maybe? I pay fair. Ask anyone. Ask Agnes.
+Spring cleaning. I found a fork from 1931 behind the stove. Still works.
+
+# greet lvl:0-4 season:summer
+Summer! Iced tea's on. Lemonade's on. Me, I'm melting. Sit by the fan.
+Picnic season. Sunday at the lake, everyone welcome. Bring something. Or just bring you.
+
+# greet lvl:0-4 season:autumn
+Autumn! Pumpkin everything. Pumpkin soup, pumpkin pie. Pumpkin. Everything.
+Harvest Show soon. Delphine and I are entering the same pie. Again. Neither of us will back down.
+
+# greet lvl:0-4 season:winter
+Winter, love! Soup's on all day. Come in out of the cold.
+Cold enough to freeze the gossip. Nearly. Not quite. I'll tell you everything.
+
+# greet lvl:0-4 weather:clear {e:happy}
+What a morning! Sun on the windows. Everybody's happier with sun on the windows.
+Lovely day! Even Ezra smiled. I think. It might have been wind.
+
+# greet lvl:0-4 weather:storm {e:worried}
+Oh, I hate storms. The lights flicker and the milk goes funny. Sit in the middle, away from the windows.
+Thunder! Calvin's checking the generator. Calvin says it's fine. Calvin always says it's fine.
+
+# greet lvl:0-4 weather:rain
+Rain! Diner's full of wet farmers. Lovely, steamy, full. Find a corner.
+Hang your coat by the stove, love. It'll be dry by pie.
+
+# greet lvl:0-4 place:kettle
+Welcome to the Kettle! Sit anywhere. Coffee's coming whether you want it or not.
+The Kettle's open! Breakfast till eleven, lunch till three, gossip all day.
+
+# small lvl:0-2
+Calvin's my husband. The garage. He fixes anything with a motor and nothing with feelings.
+Bram's sixteen. He wants a raft. I want him to want a job. We'll meet in the middle.
+Delphine bakes the bread. I bake the pies. We don't talk about whose pie is better. We do, constantly.
+Agnes comes in every day at noon. Booth two. If someone's in booth two, she waits.
+Anything fresh you grow, I'll buy. Fresh food, fresh menu, fresh customers. That's the plan.
+
+# small lvl:3-4
+Oh, you'll never guess. Teodor's been practising pickles for the Harvest Show since March. March!
+My mother's recipe cards are in a tin under the counter. I'll show you one day. Not today. One day.
+Calvin and Hugo had a darts match at the inn. Nobody won. Nobody ever wins. That's not how darts works, love.
+Between us, {player.short}, the diner's busier since you came. People like a new face. And your radishes.
+I'd like a proper Saturday night here again. Music on the wireless. Full tables. Wouldn't that be something?
+
+# small lvl:0-4 weather:rain
+Rainy days are pie days. Don't ask me why. It's a rule.
+Fogged windows, full tables. I love a wet Tuesday.
+
+# chat:best_breakfast lvl:0-4
+Settle something for me. The best breakfast: eggs, pancakes or porridge?
+> good: Pancakes, every time | Pancakes! I knew I liked you. Calvin says porridge. Calvin is wrong. {g:laugh} {e:laughing}
+> neutral: Whatever's going | Whatever's going. A diner's favourite customer. {g:thumbs_up}
+> poor: I skip breakfast | Skip breakfast? Sit down. Right now. Sit. {g:hands_on_hips} {e:annoyed}
+
+# chat:gossip lvl:0-4
+Oh, you'll never guess what I heard. Do you want to hear it? You want to hear it.
+> good: Tell me everything | Right. So. Margo and Teodor were seen at the same table. Arguing about flour, but still. {g:lean_in} {e:happy}
+> neutral: Only if it's kind | It's kind. Mostly kind. Kind-ish. I'll save it for Agnes.
+> poor: I'd rather not | Oh. Well. Your loss, love. It was a good one, too. {g:shrug}
+
+# chat:storms lvl:0-4
+Otto says a storm this week. I hate storms. Do you hate storms?
+> good: I'll check on you if it comes | Would you? Oh, love. That's sweet. Calvin will be under the van, so. {g:hand_on_chest} {e:happy}
+> neutral: They pass soon enough | They do pass. Not soon enough, though. Never soon enough.
+> poor: I love a good storm | You and Otto. Two of you. Lord, give me strength. {g:hand_to_forehead}
+
+# chat:pie_rival lvl:2-4
+Delphine's apple pie or mine. Be honest. No, don't be honest. Be honest.
+> good: Yours, without a doubt | Without a doubt! I'll tell her. No, I won't. Yes, I will. {g:laugh} {e:laughing}
+> neutral: I couldn't possibly choose | Coward. A wise coward. Have a slice of both.
+> poor: Delphine's | Delphine's. Right. Right. That's fine. That's completely fine. {g:arms_crossed} {e:annoyed}
+
+# gift:loved {g:hand_on_chest} {e:happy}
+Oh, love! For me? You shouldn't have. You absolutely should have.
+Oh, you've been asking about me! That's the sweetest thing. Come here.
+Look at that! I'm going to tell everyone. I'm going to tell Agnes first.
+
+# gift:loved item:pumpkin_soup {e:happy}
+Pumpkin soup! Somebody else's pumpkin soup! Do you know how rare that is for a cook?
+
+# gift:loved item:apple_pie {e:happy}
+An apple pie. For me. Oh, and it's good. Don't tell Delphine I said that.
+
+# gift:loved item:cranberry {e:happy}
+Cranberries! Sauce, muffins, tarts. Oh, I've got plans for these.
+
+# gift:liked {g:nod}
+Oh, lovely! That's going straight on the menu.
+Thank you, love! I'll put it to good use.
+How kind! Calvin's going to be jealous.
+
+# gift:neutral
+Oh, thank you! I'm sure I'll find a use for it.
+That's sweet of you, love.
+For me? Well, thank you!
+
+# gift:disliked {g:head_shake} {e:annoyed}
+Oh. Oh, no. Not in my kitchen, love. Sorry.
+I can't stand those. I'll give it to Bram. Bram eats anything.
+
+# birthday when:day {e:happy}
+You remembered! Everyone remembered. Agnes told everyone. I'm going to cry into the soup.
+My birthday! Thirty-eight. Calvin made me breakfast. I had to fix it after. Still.
+
+# birthday when:before
+Birthday's coming up! I'm not saying for any reason. Pumpkin soup. For no reason.
+
+# bye
+Off you go, love!
+Come back soon! I'll have something warm on.
+Mind the step! Everyone trips on the step.
+Bye, love. Eat something green.
+
+# bye lvl:3-4 {g:wave}
+See you tomorrow, {player.short}! Window seat's yours.
+Bye, love! Don't be a stranger. You're not a stranger. Don't become one.
+
+# shop lvl:0-4
+Fresh in? Let's see what you've got, love. The Kettle pays fair.
+I'm buying greens this week. And eggs. Always eggs.
+Bring me anything fresh and I'll make something lovely out of it.
+Today's menu needs radishes. And whatever else you're hiding in that bag.
+
+# shop lvl:3-4
+For you, {player.short}, a little extra. Don't tell Calvin, he does the sums.
+
+# shop lvl:0-2 time:dawn,morning
+Morning, love! Ovens are on. What've you got for me today?
+Early! Sit, sit. Show me what's fresh before Delphine gets it.
+Morning. Greens, eggs, anything with dew still on it, love.
+
+# shop lvl:0-2 time:day
+Afternoon, love. Lunch rush is done. Let's see your basket.
+Oh, you'll never guess who was in. Later. What have you brought?
+Afternoon. I'm short on greens for supper. Tell me you've got greens.
+
+# shop lvl:0-2 time:evening,night
+Evening, love. Kitchen's winding down but I'll still take good veg.
+Late one! Quick, before I put the lamps out.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}! Tea's poured. On the house. Don't argue.
+{player.short}, love! I saved you a bun. Now, what's in the bag?
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. You always bring the good stuff. Let's see.
+There's my favourite farmer. Don't tell the others, love.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. Sit a minute. Then sell me everything.

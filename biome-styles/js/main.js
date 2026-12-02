@@ -1,5 +1,7 @@
 // Biome Styles — the page: one Biome Kit biome (or a small region), drawn in a style you switch live, same camera.
 //   ?style=<id>&biome=<id|region>&seed=<n>&view=walk|overlook|close&fly=1&cam=third|first&creatures=0&bob=0&k.<knob>=<value>
+//   &weather=clear|cloudy|rain|storm|fog|snow|heatwave|drought|windy&season=spring|summer|autumn|winter
+//   window.__bs.weather() → the scene weather's numbers (biomekit/js/weather-scene.js); __bs.set({ weather, weatherNow })
 //   window.__bs = { ready, state, set(o), stats(), play(), place(), creatures() } for tests (tests/shots.mjs).
 // The ranger (js/hero.js, a Tabard man) stands in every place; Third / First person (js/play-cam.js) walk him round;
 // the biome's animals (js/creatures.js, the Fauna Kit) live there unless Creatures is Off.
@@ -8,11 +10,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWhatsNew } from '../../shared/whats-new.js';
-import { biomeList } from '../../biomekit/js/kit.js';
+import { biomeList, weatherKinds, forecast, outlook, runFarm } from '../../biomekit/js/kit.js';
 import { createWorld } from './world.js';
-import { Post } from './post.js';
-import { applyStyle } from './patch.js';
-import { snapAxis } from './maths.js';
+import { Post } from './shared-style/post.js';
+import { applyStyle } from './shared-style/patch.js';
+import { snapAxis } from './shared-style/maths.js';
 import { STYLES, styleById, COST_WORDS } from './styles/index.js';
 import { createHero } from './hero.js';
 import { createCreatures } from './creatures.js';
@@ -41,7 +43,13 @@ const state = {
   cam: ['third', 'first'].includes(q.get('cam')) ? q.get('cam') : null,     // the hero cameras (null = orbit / fly)
   creatures: q.get('creatures') !== '0',
   bob: q.get('bob') !== '0',
+  weather: weatherKinds().some(k => k.id === q.get('weather')) ? q.get('weather') : 'clear',
+  season: ['spring', 'summer', 'autumn', 'winter'].includes(q.get('season')) ? q.get('season') : 'summer',
+  wxNow: false,        // Change: Smooth (a few seconds) / Now
+  fcDay: null,         // the forecast day picked
 };
+const WX = weatherKinds(), WX_LABEL = Object.fromEntries(WX.map(k => [k.id, k.label]));
+const SEASON_LABEL = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
 if (state.cam) state.fly = false;
 
 // ---------------------------------------------------------------- renderer, world, cameras
@@ -51,6 +59,9 @@ renderer.autoClear = false; renderer.info.autoReset = false;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // three r186 folded the soft variant into this one
 stage.appendChild(renderer.domElement);
 const W = createWorld(renderer);
+W.weather.set(state.weather, { seconds: 0 });
+/** Change the weather (smoothly unless Change: Now). */
+function setWeather(kind, now = state.wxNow) { state.weather = kind; W.weather.set(kind, { seconds: now ? 0 : 6 }); url(); panel(); }
 const P = new Post(renderer);
 const pcam = new THREE.PerspectiveCamera(50, 1, 0.3, 2400);
 const ocam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.3, 2400);
@@ -83,6 +94,18 @@ ctx.useOrtho = (lh, lw = Math.ceil(lh * pcam.aspect)) => {
   ocam.position.copy(_B).addScaledVector(_F, -dist); ocam.lookAt(_B); ocam.updateProjectionMatrix(); ocam.updateMatrixWorld();
   ctx.cam = ocam; ctx.cell = cell;
 };
+
+const rainCam = new THREE.PerspectiveCamera(50, 1, 0.3, 2400), _rf = new THREE.Vector3();
+/** The camera the weather is drawn round: the perspective one, or in the flat view a stand-in 18 m in front of what it looks at. */
+function weatherCam() {
+  if (ctx.cam !== ocam || state.cam) return pcam;
+  rainCam.fov = pcam.fov; rainCam.aspect = pcam.aspect; rainCam.updateProjectionMatrix();
+  rainCam.quaternion.copy(ocam.quaternion);
+  _rf.set(0, 0, -1).applyQuaternion(ocam.quaternion);
+  rainCam.position.copy(ocam.position).addScaledVector(_rf, Math.max(0, pcam.position.distanceTo(controls.target) - 18));
+  rainCam.updateMatrixWorld();
+  return rainCam;
+}
 
 // ---------------------------------------------------------------- sizing
 function resize() {
@@ -148,6 +171,7 @@ function enterStyle(fresh = false) {
   P.U.uExposure.value = s.exposure ?? 1.05;
   if (cur !== s || fresh) s.enter?.(ctx);
   cur = s;
+  W.weather.warm();      // the rain / snow / puddle shaders for this style's picture, built now (settle() waits for them)
   resize();
 }
 async function switchStyle(id) {
@@ -245,6 +269,51 @@ function panel() {
   seg($('bob'), [[1, 'On'], [0, 'Off']], state.bob ? 1 : 0, v => { state.bob = !!+v; PLAY.bob = state.bob; url(); panel(); });
   seg($('creatures'), [[1, 'On'], [0, 'Off']], state.creatures ? 1 : 0, v => setCreatures(!!+v));
   $('seed-v').textContent = `Planting ${n0(state.seed)}`;
+  weatherPanel();
+}
+// ---------------------------------------------------------------- the weather card: kinds, speed, season, the week ahead
+let fcKey = '', year = null, farm = null;
+const pct = v => n0(v * 100) + '%';
+function weatherPanel() {
+  const wc = $('weather'); wc.textContent = '';
+  for (const k of WX) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bs-chip'; b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(k.id === state.weather)); b.textContent = k.label; b.dataset.weather = k.id;
+    b.onclick = () => { state.fcDay = null; setWeather(k.id); };
+    wc.appendChild(b);
+  }
+  seg($('wx-speed'), [[0, 'Smooth'], [1, 'Now']], state.wxNow ? 1 : 0, v => { state.wxNow = !!+v; panel(); });
+  seg($('wx-season'), Object.entries(SEASON_LABEL), state.season, v => { state.season = v; state.fcDay = null; url(); panel(); });
+  // the forecast: this place's year from its own climate (the region uses the meadow's), a week into the season
+  const place = state.biome === 'region' ? 'meadow' : state.biome, key = place + '|' + state.seed;
+  if (key !== fcKey) { fcKey = key; year = forecast({ biome: place, seed: state.seed, days: 112, startSeason: 'spring' }); farm = runFarm(year); }
+  const s0 = ['spring', 'summer', 'autumn', 'winter'].indexOf(state.season) * 28, today = s0 + 6;
+  const list = $('forecast'); list.textContent = '';
+  for (const f of outlook(year, today, 7)) {
+    const rec = year.days.find(d => d.day === f.day);
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-pressed', String(state.fcDay === f.day)); b.dataset.day = f.day;
+    const d = document.createElement('span'); d.className = 'fc-day'; d.textContent = 'Day ' + n0(f.day - s0 + 1);
+    const k = document.createElement('span'); k.className = 'fc-kind'; k.textContent = f.label;
+    const s = document.createElement('span'); s.className = 'fc-day'; s.textContent = pct(f.sure) + ' · ' + n0(rec.tempC) + '°';
+    const r = document.createElement('span'); r.className = 'fc-real' + (f.right ? '' : ' fc-wrong');
+    r.textContent = state.fcDay === f.day || !f.right ? 'Real: ' + rec.label : 'Right';
+    b.append(d, k, s, r);
+    b.setAttribute('aria-label', `Day ${f.day - s0 + 1}: forecast ${f.label}, ${pct(f.sure)} sure; it was ${rec.label}`);
+    b.onclick = () => { state.fcDay = f.day; setWeather(rec.kind); };
+    li.appendChild(b); list.appendChild(li);
+  }
+  const fd = state.fcDay != null ? farm.find(x => x.day === state.fcDay) : null;
+  $('wx-farm').textContent = fd ? `On the farm: ${fd.notes.length ? fd.notes.join(' ') : 'A normal growing day.'} Soil moisture ${pct(fd.soil)}, growth ${pct(fd.growth)}.` : '';
+}
+function weatherNow() {
+  const st = W.weather.stats();
+  const bits = [WX_LABEL[st.kind] + (st.changing ? ' (changing)' : '')];
+  if (st.wet > 0.05) bits.push('wet ' + pct(st.wet));
+  if (st.snowCover > 0.05) bits.push('snow cover ' + pct(st.snowCover));
+  if (st.dryness > 0.05) bits.push('dry ' + pct(st.dryness));
+  bits.push('wind ' + n0(st.wind * 100) + '%');
+  return bits;
 }
 function setKnob(id, v) {
   const s = styleById(state.style);
@@ -264,6 +333,8 @@ function url() {
   if (state.cam) u.searchParams.set('cam', state.cam); else u.searchParams.delete('cam');
   if (!state.creatures) u.searchParams.set('creatures', '0'); else u.searchParams.delete('creatures');
   if (!state.bob) u.searchParams.set('bob', '0'); else u.searchParams.delete('bob');
+  if (state.weather !== 'clear') u.searchParams.set('weather', state.weather); else u.searchParams.delete('weather');
+  if (state.season !== 'summer') u.searchParams.set('season', state.season); else u.searchParams.delete('season');
   for (const k of s.knobs) if (knobsFor[s.id][k.id] !== k.def) u.searchParams.set('k.' + k.id, knobsFor[s.id][k.id]);
   history.replaceState(null, '', u);
 }
@@ -284,7 +355,10 @@ renderer.setAnimationLoop(() => {
     _g.copy(pcam.position).lerp(controls.target, 0.5);
   }
   C.update(dt, state.cam ? { position: H.pos } : pcam, H.ready ? H.pos : null);
-  W.tick(dt, ctx.time, pcam, { position: _g });
+  // the weather is drawn round the camera; the flat (pixel art) view looks from far off, so the rain, splashes and
+  // puddles are centred on what it looks at instead, with drops at least a picture pixel wide (last frame's camera)
+  { const sz = P.size(); W.weather.setPixelScale(ctx.lowSize ? sz.y / Math.max(1, ctx.lowSize[1]) : 1 / Math.max(0.3, ctx.scale), ctx.cam === ocam ? ctx.cell : 0); }
+  W.tick(dt, ctx.time, pcam, { position: _g }, P.size().y, weatherCam());
   P.U.uTime.value = ctx.time;
   ctx.cam = pcam; ctx.cost.calls = 0; ctx.cost.triangles = 0; P.passes = 0; ctx.lowSize = null;
   cur?.frame(ctx);
@@ -296,7 +370,8 @@ function hud() {
   const sz = P.size(), pic = ctx.lowSize ? `${n0(ctx.lowSize[0])} × ${n0(ctx.lowSize[1])}` : `${n0(sz.x * ctx.scale)} × ${n0(sz.y * ctx.scale)}`;
   const cs = C.stats();
   const rows = [['Frames a second', n0(fps)], ['Draw calls', n0(ctx.cost.calls)], ['Triangles', n0(ctx.cost.triangles)], ['After-passes', n0(P.passes)], ['Picture', pic],
-    ['Animals', state.creatures ? n0(cs.animals) + (cs.large ? ' (' + n0(cs.large) + ' large)' : '') : 'off']];
+    ['Animals', state.creatures ? n0(cs.animals) + (cs.large ? ' (' + n0(cs.large) + ' large)' : '') : 'off'], ['Weather', WX_LABEL[W.weather.kind] + (W.weather.state.changing ? ' …' : '')]];
+  const wn = weatherNow().join(' · '); if ($('wx-now').textContent !== wn) $('wx-now').textContent = wn;
   const dl = $('hud'); dl.textContent = '';
   for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); }
   window.__bs.last = { fps, calls: ctx.cost.calls, triangles: ctx.cost.triangles, passes: P.passes, picture: pic, animals: cs.animals, large: cs.large, groups: cs.groups };
@@ -312,11 +387,16 @@ window.__bs = {
     if (o.view) state.view = o.view; if ('fly' in o) setFly(!!o.fly);
     if ('cam' in o) setCam(o.cam);
     if ('creatures' in o && !!o.creatures !== state.creatures) await setCreatures(!!o.creatures);
+    if (o.season) state.season = o.season;
+    if (o.weather) { state.weather = o.weather; W.weather.set(o.weather, { seconds: o.weatherNow ? 0 : 6 }); }
+    if (o.weatherNow && o.ground) W.weather.state.setGround(o.ground);
     if (o.style) state.style = styleById(o.style).id;
     if (needBuild || (W.built && W.built.quality !== qualityWanted())) { panel(); url(); return rebuild(); }
     window.__bs.ready = false; enterStyle(); if (o.view && !state.cam) setView(o.view); panel(); url();
     await settle(); window.__bs.ready = true;
   },
+  programs: () => renderer.info.programs?.length ?? 0,
+  weather: () => ({ ...W.weather.stats(), sun: +W.sun.intensity.toFixed(3), hemi: +W.hemi.intensity.toFixed(3), fogFar: Math.round(W.scene.fog.far), treeSnow: +W.wind.snow.toFixed(2), treeWet: +W.wind.wet.toFixed(2), treeDry: +W.wind.dry.toFixed(2), windTarget: +W.wind.target.strength.toFixed(2) }),
   stats: () => ({ ...window.__bs.last, build: W.group?.userData?.stats, creatures: C.stats(), hero: H.stats }),
   /** The hero camera's state: camera vs ground / colliders, the ranger's feet vs the ground. */
   play: () => PLAY.info(),

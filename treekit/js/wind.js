@@ -52,6 +52,9 @@ export const WEATHER_WIND = Object.freeze({
   rain: { strength: 0.6, gust: 0.6 },
   snow: { strength: 0.45, gust: 0.4 },
   storm: { strength: 1.35, gust: 0.95 },
+  windy: { strength: 0.95, gust: 0.8 },
+  heatwave: { strength: 0.1, gust: 0.2 },
+  drought: { strength: 0.3, gust: 0.45 },
 });
 /** Named winds for the Tree Kit page's buttons (and tests). */
 export const WIND_PRESETS = Object.freeze({
@@ -130,6 +133,9 @@ export function createWind({ seed = 1, strength = 0.3, gust = 0.4, angle = null,
     /** Wet bark and leaves 0..1 (darker, shinier; js/weather-fx.js eases it as the rain soaks in and dries). */
     setWet(v) { uniforms.uTreeSnow.value.y = clamp(+v || 0, 0, 1); return W; },
     get wet() { return uniforms.uTreeSnow.value.y; },
+    /** Dry leaves 0..1 (green turns straw-yellow: a drought or heatwave — Biome Kit weather). */
+    setDry(v) { uniforms.uTreeSnow.value.z = clamp(+v || 0, 0, 1); return W; },
+    get dry() { return uniforms.uTreeSnow.value.z; },
     hold(v) { held = v ? { ...v } : null; if (v) W.now(v); return W; },
     get held() { return held; },
     get dirX() { return state.dirX; }, get dirZ() { return state.dirZ; }, get angle() { return state.angle; },
@@ -158,7 +164,7 @@ function gustAt(x, z, s, t) {
 export const WIND_GLSL = /* glsl */`
 uniform vec4 uWind;      // dirX, dirZ, strength, gustiness
 uniform vec4 uWindWave;  // wave length m, wave speed m/s, clock s, 1
-uniform vec4 uTreeSnow;  // snow cover 0..1, wetness 0..1 (js/weather-fx.js), -, -
+uniform vec4 uTreeSnow;  // snow cover 0..1, wetness 0..1 (js/weather-fx.js), dry leaves 0..1 (drought), -
 #define TK_WIND
 float owGustAt(vec2 xz) {
   vec2 d = uWind.xy;
@@ -241,6 +247,11 @@ const SNOW_FRAGMENT = /* glsl */`
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.97) * (0.72 + tkLum * 0.9), tkSnow);
     // wet bark and leaves (2026-11-30, the ONE weather): a little darker while it rains, drying after it stops
     diffuseColor.rgb *= 1.0 - 0.26 * uTreeSnow.y * (1.0 - tkSnow);
+    // dry leaves (2026-12-01, Biome Kit weather: drought / heatwave): green turns straw-yellow and brown; bark is not
+    // green, so it hardly changes
+    float tkGreen = clamp((diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) * 5.0, 0.0, 1.0);
+    vec3 tkStraw = vec3(dot(diffuseColor.rgb, vec3(0.4, 0.5, 0.1))) * vec3(1.3, 1.02, 0.5);
+    diffuseColor.rgb = mix(diffuseColor.rgb, tkStraw, uTreeSnow.z * tkGreen * 0.8 * (1.0 - tkSnow));
   }`;
 /** Wet leaves and bark shine (smoother surface) — only the Standard materials have a roughness to lower. */
 const WET_ROUGH = /* glsl */`

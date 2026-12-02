@@ -1,0 +1,70 @@
+{
+  "_doc": "The seven skills (PLAN §2.13; G2). perks = the two choices at levels 3, 6 and 9 (ids into perks); perLevel = small automatic gains each level; energyAt = +max energy at those levels; xp = how it is earned (text for the journal; the sim computes it). Level curve: tuning skills.curve.",
+  "farming": {
+    "name": "Farming",
+    "perks": {
+      "3": [
+        "market_eye",
+        "quick_hands"
+      ],
+      "6": [
+        "green_thumb",
+        "swift_growth"
+      ],
+      "9": [
+        "big_harvest",
+        "giant_grower"
+      ]
+    },
+    "perLevel": {
+      "qualityScore": 1.5
+    },
+    "energyAt": {
+      "5": 2,
+      "10": 2
+    },
+    "trophy": "straw_hat",
+    "perkText": {
+      "market_eye": {
+        "name": "Market eye",
+        "text": "Crops sell +10%"
+      },
+      "quick_hands": {
+        "name": "Quick hands",
+        "text": "Hoe and watering energy −25%"
+      }
+    }
+  },
+  "fishing": {
+    "name": "Fishing",
+    "perks": {
+      "3": [
+        "steady_hands",
+        "patient"
+      ],
+      "6": [
+        "anglers_luck",
+        "fishmonger"
+      ],
+      "9": [
+        "double_hook",
+        "master_caster"
+      ]
+    },
+    "perLevel": {
+      "reelSpeed": 0.02
+    },
+    "energyAt": {},
+    "trophy": "fishing_vest",
+    "perkText": {
+      "steady_hands": {
+        "name": "Steady hands",
+        "text": "Tension bar 15% wider"
+      },
+      "patient": {
+        "name": "Patient",
+        "text": "Bites 25% sooner"
+      }
+    }
+  }
+}

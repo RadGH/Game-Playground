@@ -8,8 +8,8 @@
 //   • 15-bit colour (32 steps per channel) with the console's 4×4 ordered dither, and close fog hiding the draw distance.
 import * as THREE from 'three';
 import { drawScene, sceneTarget } from './common.js';
-import { inject, setNearest } from '../patch.js';
-import { GLSL_SNAP, GLSL_BAYER } from '../maths.js';
+import { inject, setNearest } from '../shared-style/patch.js';
+import { GLSL_SNAP, GLSL_BAYER } from '../shared-style/maths.js';
 
 const U = { uSnapRes: { value: new THREE.Vector2(320, 240) }, uSnapOn: { value: 1 } };
 const FRAG = GLSL_BAYER + /* glsl */`

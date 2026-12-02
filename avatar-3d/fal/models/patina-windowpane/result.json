@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d542/6Aam-IyizjeXg2JHwPwQb_bCo3fHZV.png",
+   "content_type": "image/png",
+   "file_name": "6Aam-IyizjeXg2JHwPwQb_bCo3fHZV.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d544/HLLpgcAqVJ1oHSb9cpsxq_dCoH3BSv.png",
+   "content_type": "image/png",
+   "file_name": "HLLpgcAqVJ1oHSb9cpsxq_dCoH3BSv.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 2068853405,
+ "prompt": "seamless fabric texture, mustard yellow wool with a large brown windowpane check, bold large pattern, flat even lighting, simple painted look, no animals, no figures, no pictures, pattern only",
+ "timings": {
+  "texture_generation": 7.419899104000251,
+  "pbr_prediction": 12.986391083999479
+ }
+}

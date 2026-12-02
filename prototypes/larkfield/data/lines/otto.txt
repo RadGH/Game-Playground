@@ -1,0 +1,166 @@
+# Otto Fairweather — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: delighted, scholarly, a little scattered; lives for weather. Says "splendid!", "the glass is falling", "a
+# front, you see", numbers in millimetres and hours. Night owl: up at the radio desk till all hours, groggy before nine.
+# Loves storms (umbrella turned inside out); bored by still heat. Protégée Lottie, chess with Dr Iris, argues with
+# Fergus over whether the lake "tells" the weather. Agnes teases him about wrong forecasts.
+
+# greet lvl:0-2 time:dawn,morning {e:tired}
+Mmf. Morning. Forecast's done. Now I sleep. Speak softly.
+Ah. Morning. I've been up since five. Well, since last night. It's all one long morning to me.
+Good morning! Grey sky from the west. Splendid. Coffee. I need coffee.
+You're the farmer! Do you keep a rain gauge? You should keep a rain gauge.
+
+# greet lvl:0-2 time:day
+Afternoon! I'm on my instrument walk. Rain gauge, barometer, the weathervane on the chapel. Busy, busy.
+Hello! Do you feel that? Pressure's dropping. No? Oh. It's very subtle.
+Afternoon! Otto Fairweather. Valley Radio. Forecasts at six, noon and six again. I'm usually right.
+Ah, the new farmer. Your field faces south. Lucky. Very lucky. More sun than you deserve.
+
+# greet lvl:0-2 time:evening,night
+Evening! Wind's backing to the south-west. Rain by morning, I'd say. Fairly sure.
+Good evening! The night is when the far stations come in. Ships, other valleys, a man who reads poetry.
+Out late? Good. Look up. No clouds. The stars are doing their best work tonight.
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}. Your gauge said four millimetres. Mine said five. We'll call it four and a half.
+{player.short}! Did you hear the forecast? Was it clear? Was I clear? Lottie says I mumble.
+Morning. I dreamt of a perfect cold front. Then I woke up. Coffee, please.
+Ah, {player.short}. Come up the hill some time. The view of the weather is better from the top.
+
+# greet lvl:3-4 time:day
+{player.short}! Look at those clouds. Cumulus. Fair-weather cumulus. Like sheep with ambitions.
+Afternoon, {player.short}. I've been arguing with Fergus. He says the lake tells him the weather. Nonsense.
+Hello, hello! Lottie's doing the noon reading today. She's better at it than me. Don't tell her.
+There you are! I want to show you a cloud. That one. No. It's gone. It was a good one.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}! Wind's in the right place. Beautiful evening. Meteorologically speaking.
+Good evening! Iris beat me at chess again. I blame the humidity.
+{player.short}! I was just listening to a ship forecast from the coast. Gale warnings. Lovely.
+
+# greet lvl:0-4 time:night season:spring
+Spring night. Listen. Frogs. Frogs know the weather too. Don't tell Fergus.
+Late out! Good. Clear spring nights mean frost by dawn. Cover your seedlings.
+
+# greet lvl:0-4 season:spring
+Spring! Showers and sun, sun and showers. Splendid variety. A forecaster's playground.
+Showery weather. Bring a coat. Then take it off. Then put it on.
+
+# greet lvl:0-4 season:summer
+Summer. Long dull spells of sunshine. I'll cope. Somehow.
+Thunderstorms in the hills this time of year. Wonderful. Absolutely wonderful.
+
+# greet lvl:0-4 season:autumn
+Autumn! Gales, fog, first frost. My favourite chapter of the year.
+The leaves turn when the nights cool. Not when the calendar says. Trust the nights.
+
+# greet lvl:0-4 season:winter
+Winter! The air's so clear the radio reaches three valleys over. Glorious.
+Snow coming. I can smell it. That's not science. It's experience.
+
+# greet lvl:0-4 weather:storm {e:happy} {g:rub_hands}
+A storm! A proper one! Isn't it marvellous? Don't stand under trees.
+Did you see that lightning? Forked! Over Haskett Wood! I counted to six. Two kilometres. Splendid!
+
+# greet lvl:0-4 weather:heatwave {e:tired}
+Heatwave. No wind, no cloud, nothing to report. I've read the same sentence on air four times.
+Still air. Dull air. I'm wilting, {player.short}. Not from the heat. From boredom.
+
+# greet lvl:0-4 weather:fog {e:happy}
+Fog! Radiation fog, from the clear night. It'll burn off by eleven. Probably. Fairly sure.
+Ah, fog. The valley's wearing a blanket. Mind the ditches.
+
+# greet lvl:0-4 weather:rain
+Rain! As forecast. You heard me say it. Agnes heard me say it. Write it down, someone.
+Lovely steady rain. Four millimetres an hour. Your field's drinking well.
+
+# greet lvl:0-4 place:radio
+Valley Radio, Beacon Hill! Mind the cables. And the other cables. And that cable.
+Welcome to the shack! Everything here is either a radio or a barometer. Or tea.
+
+# small lvl:0-2
+The forecast is on the radio at seven, noon and six. And the TV at seven in the evening, when it works.
+Three days ahead is as far as I go. Four if I'm feeling brave. Never five.
+"Fairly sure" means I'd bet my hat. "Sure" means I'd bet my good hat. "Maybe" means bring a coat.
+The radio mast coughs static in a north wind. It needs work. Everything up here needs work.
+Lottie Vance helps me at the desk. She has a voice for radio. I have a face for it.
+
+# small lvl:3-4
+I've kept a weather diary every day for thirty-one years. Rain, wind, cloud. And what I had for lunch.
+Between us, {player.short}, I was wrong about last Tuesday. Don't tell Agnes. She'll frame it.
+If the mast is ever fixed, Lottie could do a proper show. Music, news, the market. I'd love that for her.
+Fergus says a still lake means rain. I've checked. Sixty per cent of the time. Annoyingly decent.
+Iris and I have played chess every Thursday for twelve years. She's won every one. I keep score anyway.
+
+# small lvl:0-4 weather:rain
+Hear that? That's a front coming through. I could listen all day. I often do.
+Rain drums differently on every roof. Yours is a tin-roof alto. The shack's a tenor.
+
+# chat:forecast_trust lvl:0-4
+Be honest. When I say "fairly sure", do you believe me?
+> good: I water by your forecast | You water by my forecast! That's the nicest thing anyone's said all year. {g:hand_on_chest} {e:happy}
+> neutral: Mostly, yes | Mostly. I'll take mostly. Mostly is a fine forecast.
+> poor: I look out the window instead | The window! The window only knows about now. I know about Thursday. {g:wag_finger} {e:annoyed}
+
+# chat:storms lvl:0-4
+A storm's coming Thursday! What do you do when the thunder starts?
+> good: Watch it from the porch | A kindred spirit! Come up the hill next time. Bring a coat. Bring two. {g:laugh} {e:laughing}
+> neutral: Close the shutters and wait | Sensible. Boring, but sensible.
+> poor: Hide under the bed | Under the bed! You'll miss the whole show. {g:head_shake}
+
+# chat:lake_tells lvl:0-4
+Fergus swears the lake tells him the weather. Do you believe a lake can do that?
+> good: The lake and the radio both | Both! Diplomatic. Fergus would like you. So do I. {g:chuckle}
+> neutral: I've never asked it | Ha! Nobody has. Except Fergus. Every morning.
+> poor: The lake's never wrong | Never wrong? It was wrong last Tuesday! So was I. That's not the point. {g:arms_crossed}
+
+# chat:stars lvl:2-4
+On a clear night I can name every star over the valley. Well, the ones we've named. Do you look up?
+> good: Every clear night | Every clear night! Then you know the Plough-Handle and the Shepherd's Lamp. {g:point} {e:happy}
+> neutral: Now and then | Now and then. That's a start. They'll still be there.
+> poor: I'm asleep by then | Asleep! With all that up there? Well. Farmers. {g:shrug}
+
+# gift:loved {g:rub_hands} {e:happy}
+Splendid! Absolutely splendid. You've made an old forecaster very happy.
+For me? Oh, that's marvellous. Better than a cold front. Nearly.
+I'll be up all night anyway. Now I'll be up all night and happy.
+
+# gift:loved item:hot_cocoa {e:happy}
+Hot cocoa! For the night shift! Oh, you understand me completely.
+
+# gift:loved item:blueberry_pancakes {e:happy}
+Blueberry pancakes. I'll have them at three in the morning, with the far stations. Bliss.
+
+# gift:loved item:honey {e:happy}
+Honey! In my tea, in my porridge, on my toast. Thank you, thank you.
+
+# gift:liked {g:nod}
+How kind! I'll have it during the noon forecast. Quietly.
+Thank you! That's very good of you.
+Lovely. I'll write it in the weather diary. Under "nice things".
+
+# gift:neutral
+Oh! Thank you. Very kind.
+For me? How unexpected. Thank you.
+Thank you, {player.short}. I'll find a shelf. Between the barometers.
+
+# gift:disliked {g:head_shake} {e:annoyed}
+Ah. No. Rhubarb and I have a long history, and none of it good.
+Radish. I'm sorry. My tongue goes numb just looking at it.
+
+# birthday when:day {e:happy}
+My birthday! I forecast it would be a good one. For once, I was entirely right.
+Fifty-nine today. Clear skies, light winds and a present. Perfect conditions.
+
+# birthday when:before
+My birthday's in a few days. The outlook: cheerful, with a chance of cake.
+
+# bye
+Right! Back to the instruments.
+Mind the weather! I mean that kindly.
+Off I go. The barometer won't read itself.
+Cheerio! Listen at six.
+
+# bye lvl:3-4 {g:wave}
+Come up the hill some evening, {player.short}. I'll show you a storm. If one comes.
+Goodbye! I'll mention your farm on the radio. Just in passing. Very professionally.

@@ -1,0 +1,190 @@
+# Mabel Ostrander — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: gruff, practical, few words, kind under it. Seeds, soil, weather for crops. Says "Hmph", "mind you", "right",
+# "won't do". Thinks flowers are a waste of good soil (says so; doesn't mean all of it). Son Ruben, best friend Ezra,
+# her late husband's seed tin. Never gushes; a nod from Mabel is a medal.
+
+# greet lvl:0-2 time:dawn,morning
+Morning. You'll be wanting seeds.
+Hmph. Early. That's a start.
+Morning. Ground's soft after last night. Good day to plant.
+You're the one with the radishes. Ezra won't stop talking about them.
+
+# greet lvl:0-2 time:day
+Afternoon. Don't touch the sacks, they're stacked how I like them.
+Back again. Running out of seed already, or just running?
+Afternoon. Wipe your boots. No, the other boot.
+Hmph. The new farmer. Ezra says you're all right. We'll see.
+
+# greet lvl:0-2 time:evening,night
+Evening. I'm shut. Tomorrow at seven.
+Evening. Out walking? Good for the legs. Bad for the field, if you're not in it.
+Shop's closed. I'm not. What is it?
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}. Kettle's on in the back. Don't tell the other customers.
+There you are. Saved you a sack of the good compost. Don't argue.
+Morning. Your rows looked straight from the lane. I noticed. I notice everything.
+{player.short}. Good. I wanted somebody who knows a seed from a stone.
+
+# greet lvl:3-4 time:day
+Afternoon, {player.short}. Your cauliflowers are coming on. Don't let them bolt.
+{player.short}. Sit on that sack a minute. Not that one. That one.
+Afternoon. Ruben says you've a good eye for a field. Ruben's not wrong often.
+You look tired. Eat something green. Then come back and buy more green.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. I'm in my own plot. Weeds don't take evenings off.
+Evening. Walk with me to the gate. My knees like company.
+Evening, {player.short}. Long day? Good. Long days grow things.
+
+# greet lvl:0-4 season:spring
+Spring. Peas in early, potatoes after the frost. Don't argue with spring.
+Spring rush. Half the valley in here wanting the same six seeds.
+
+# greet lvl:0-4 season:summer
+Summer. Water deep, not often. Shallow roots, lazy plants.
+Hot. The sunflower lot are in buying sunflowers. Can't eat a sunflower. Well. The seeds.
+
+# greet lvl:0-4 season:autumn
+Autumn. Save your best seeds. Next year starts now.
+Harvest Show soon. I judge the seedlings. I'm not soft.
+
+# greet lvl:0-4 season:winter
+Winter. Nothing to plant, so I count the seed tins. Twice.
+Cold. Kale doesn't mind. Be more like kale.
+
+# greet lvl:0-4 weather:rain {e:happy}
+Rain. Crops need it. So do I, a bit.
+Good rain, this. Soaking, not drowning. Best kind.
+
+# greet lvl:0-4 weather:drought {e:worried}
+Dry as a biscuit out there. Water the roots, not the leaves.
+No rain. I've had three people in asking for rain seeds. There's no such thing.
+
+# greet lvl:0-4 place:feed_seed
+Feed & Seed. Seeds on the left, feed on the right, me in the middle.
+What'll it be? I've got what you need and a fair bit you don't.
+
+# small lvl:0-2
+Spinach is quick. Lettuce is fussy. Radish forgives you. Start with radish.
+A seed that won't ripen before the season ends is money in the ground. Check the date.
+Flowers. Hmph. Pretty. Can't make a soup out of pretty.
+Ruben's out back with the pens. He'll talk to you about animals till your ears fall off.
+Ezra and I were at school together. He was slow then, too.
+
+# small lvl:3-4
+My Harold kept a seed tin. All empty packets now. I keep it anyway.
+You water better than most. Don't let it go to your head. Let it go to your roots.
+If the soil's grey and tired, give it compost and a season of clover. It'll thank you.
+Pilar wants me to stock tulips. I said I'll stock tulips when tulips feed people.
+You've a good hand with a hoe, {player.short}. I said it once. That's all you get.
+
+# small lvl:0-4 weather:rain
+Rainy day. I knit between customers. Don't look, it's a scarf, probably.
+Rain's done half your work for you. Spend the other half wisely.
+
+# chat:seed_saving lvl:0-4
+Do you save your own seed, or buy fresh every season?
+> good: Save the best of each crop | Right answer. Best plant, best seed. That's how heirlooms are made. {g:nod} {e:proud}
+> neutral: Buy fresh, it's simpler | Simpler for me, too. I'm the one selling it. Hmph.
+> poor: What's the difference? | The difference is forty years of good radishes. Think about it. {g:wag_finger}
+
+# chat:flowers lvl:0-4
+Pilar says every farm should grow flowers. What do you say?
+> good: A few, for the bees | For the bees. Hmph. Fine. Bees are useful. {g:shrug}
+> neutral: Whatever sells | Practical. I'll give you that.
+> poor: Flowers over vegetables any day | Then go and buy from Pilar. Go on. {g:arms_crossed} {e:annoyed}
+
+# chat:rain_or_shine lvl:0-4
+Rain all week or sun all week. Which would you take, for your field?
+> good: Rain. You can't make rain | Can't make rain. Exactly. You can always carry water. {g:nod}
+> neutral: A bit of both | Everyone says a bit of both. The sky doesn't listen.
+> poor: Sun, every time | Sun, and then you're out with a can at midnight. Hmph.
+
+# chat:soil lvl:2-4
+When your soil goes tired, what do you do about it?
+> good: Compost and let it rest | Rest. Yes. Even ground needs a Sunday. {e:proud}
+> neutral: Plant something different | Rotation. Good. Not enough on its own.
+> poor: Keep planting, it'll be fine | It won't be fine. It'll be tired and so will you.
+
+# gift:loved {g:nod} {e:happy}
+Hmph. Well. That's very good, that is. Thank you.
+You've been asking Ezra what I like. Haven't you. Thank you.
+Don't make a habit of it. Do make a habit of it.
+
+# gift:loved item:cauliflower {e:happy}
+Now that's a cauliflower. Tight head, no brown. Did you grow this? Hmph. Good.
+
+# gift:loved item:nettle_soup {e:happy}
+Nettle soup. Most people don't bother. You bothered. Thank you.
+
+# gift:loved item:leek_potato_soup {e:happy}
+Leek and potato. Harold's favourite. I'll have it tonight, by the window.
+
+# gift:liked {g:nod}
+That'll do nicely. Thank you.
+Useful. I like useful.
+Thank you, {player.short}. That's a proper gift.
+
+# gift:neutral
+Hmph. Thank you, I suppose.
+I'll find a shelf for it.
+For me? Well. Thank you.
+
+# gift:disliked {g:arms_crossed} {e:annoyed}
+Flowers. You brought me flowers. Have you met me?
+No. Thank you, but no. Take that back home with you.
+
+# birthday when:day {e:happy}
+Who told you? Ezra. It was Ezra. Hmph. Thank you.
+Sixty-two today. Don't sing.
+
+# birthday when:before
+My birthday's coming. Ezra will tell you. Ignore Ezra.
+
+# bye
+Right. Off you go.
+That's that, then.
+Mind the step.
+Go on. Your field's waiting.
+
+# bye lvl:3-4 {g:nod}
+Come by tomorrow, {player.short}. I'll have the kettle on.
+Look after those rows.
+
+# shop lvl:0-4
+Seeds on the left. Feed on the right. Ask before you open anything.
+Peas are cheap today: the rain did them good.
+If it won't ripen before the season ends, I'll tell you. Don't buy it anyway.
+Compost's fresh in. Your soil will thank you. I won't, I'm a shopkeeper.
+Spinach is good value this week. Quick, too.
+What'll it be? And don't say "just looking". Nobody just looks.
+
+# shop lvl:3-4
+Friends' price for you. Don't spread it about.
+For you, the good sack from the back. The top one's for strangers.
+
+# shop lvl:0-2 time:dawn,morning
+Morning. Seed's just in off the cart. Mind the sacks, they're not stacked yet.
+Early. Good. The best packets go before nine.
+Morning. Rain's coming, or it isn't. Either way you'll want seed.
+
+# shop lvl:0-2 time:day
+Afternoon. Most of the morning crowd's been and gone. Plenty left.
+Back for more? Good. Seed's no use sitting in my drawers.
+Afternoon. Have a look. Ask if a packet's past its season. I'll tell you straight.
+
+# shop lvl:0-2 time:evening,night
+Quick, I'm closing. Seeds don't need you to dawdle.
+Evening. I'll keep the lamp on a minute. Only a minute.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}. I put the good packets at the front for you. Don't tell anyone.
+{player.short}. Kettle's on in the back. Shop first, tea after.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. Your rows need feeding. Compost's by the door.
+There you are. I was saving this sack for somebody sensible.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. I'll stay open for you. Hmph. Just this once. Again.

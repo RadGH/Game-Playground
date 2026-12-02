@@ -1,0 +1,128 @@
+{
+  "_doc": "The pinned valley (PLAN §5.1, G9, G13; helper A, A1). World metres: origin at the valley centre, +x east, +z SOUTH (north = −z), y up. tools/bake-world.mjs reads this file and data/world/town.json and writes the rest of data/world/. Everything here is placed by hand (pinned): the ground's shape (relief + hills + the upper meadows' plateau), the Brannock from the north edge into Stillwater Lake, ponds, the valley roads with their era surfaces (Net Kit tiers), crossings, the settlements (town.json origins), places (what schedules, the map and forage name), locked areas (their edge is a drawn thicket / scarp / water; only the barrier site on the road opens) and the state-layer sites every town project changes. Heights are metres above the lake's surface (lake level = 0 → the bake adds `ground.datum`).",
+  "id": "larkfield_valley",
+  "name": "Larkfield valley",
+  "seed": 1,
+  "biome": "temperate_mixed",
+  "size": [2560, 2560],
+  "bounds": {"minX": -1280, "maxX": 1280, "minZ": -1280, "maxZ": 1280},
+  "cell": 2,
+  "ground": {
+    "_doc": "base = valley floor height; tilt = metres risen per 100 m toward `tiltTo` (the valley rises to the north-west); roll / detail = noise amplitudes (m) at 240 m / 40 m wavelengths; edge = hills that rise at the world edge (height, width m) so nobody walks off the map; datum = the lake surface's absolute height.",
+    "datum": 4,
+    "base": 6,
+    "tilt": 0.5,
+    "tiltTo": [-0.6, -0.8],
+    "roll": 4.5,
+    "detail": 0.6,
+    "edge": {"height": 26, "width": 120}
+  },
+  "hills": [
+    {"id": "beacon_hill", "name": "Beacon Hill", "at": [-720, -520], "height": 36, "radius": 240},
+    {"id": "lookout_ridge", "name": "the lookout ridge", "at": [780, -880], "height": 42, "radius": 300, "stretch": [1.6, 0.8]},
+    {"id": "orchard_rise", "name": "Orchard Rise", "at": [760, 40], "height": 12, "radius": 260},
+    {"id": "south_downs", "name": "the south downs", "at": [-860, 900], "height": 16, "radius": 320}
+  ],
+  "plateaus": [
+    {"id": "upper_meadows", "name": "the upper meadows", "height": 30, "scarp": 14, "poly": [[-1280, -1280], [-360, -1280], [-360, -900], [-520, -820], [-1280, -800]]}
+  ],
+  "rivers": [
+    {"id": "brannock", "name": "the Brannock", "width": 16, "depth": 2.2, "bank": 1.4, "from": 9.5, "to": 0,
+     "pts": [[430, -1280], [412, -1000], [388, -760], [372, -560], [356, -380], [336, -200], [322, -20], [318, 120], [328, 300], [312, 480], [276, 640], [246, 760]]}
+  ],
+  "lakes": [
+    {"id": "stillwater", "name": "Stillwater Lake", "at": [60, 960], "radius": [520, 250], "depth": 8, "level": 0, "shore": 18},
+    {"id": "mill_pond", "name": "the mill pond", "at": [374, -540], "radius": [30, 42], "depth": 2.5, "level": "river", "shore": 6},
+    {"id": "farm_pond", "name": "the farm pond", "at": [-440, 118], "radius": [16, 12], "depth": 1.6, "level": "ground", "shore": 3},
+    {"id": "tarn", "name": "the tarn", "at": [-760, -1060], "radius": [60, 44], "depth": 4, "level": "ground", "shore": 8}
+  ],
+  "islands": [
+    {"id": "heron_isle", "name": "Heron Isle", "in": "stillwater", "at": [170, 1020], "radius": [100, 62], "height": 3.2}
+  ],
+  "flats": [
+    {"_doc": "ground levelled under each settlement (the House Kit draws on flat ground; the farm is one flat terrace so every farm tile is flat). blend = metres over which the ground eases back to its own shape."},
+    {"id": "lark_hollow", "settlement": "lark_hollow", "pad": [-130, -110, 130, 110], "blend": 40, "exact": true},
+    {"id": "coldwell", "settlement": "coldwell", "pad": [-60, -62, 60, 55], "blend": 30},
+    {"id": "town", "settlement": "town", "pad": [-128, -75, 128, 92], "blend": 30},
+    {"id": "lakeshore", "settlement": "lakeshore", "pad": [-45, -30, 45, 18], "blend": 20},
+    {"id": "millyard", "settlement": "millyard", "pad": [-40, -30, 30, 50], "blend": 20},
+    {"id": "halt", "settlement": "halt", "pad": [-40, -40, 40, 30], "blend": 25},
+    {"id": "beacon", "settlement": "beacon", "pad": [-30, -30, 30, 30], "blend": 25}
+  ],
+  "roads": [
+    {"_doc": "Valley roads (Net Kit era surfaces, netkit/js/roads.js ROAD.surfaces): tier highway (7 m tarmac, painted centre line), road (5 m: tarmac near town, gravel outside), track (3.5 m dirt with a grass strip), path (2 m footpath). A road's ends meet a settlement road (town.json `world`) or another valley road (rule 65). grade = the steepest it may climb."},
+    {"id": "county_road", "name": "the county road", "tier": "highway", "surface": "tarmac", "pts": [[-1280, 330], [-900, 338], [-500, 344], [-100, 350], [146, 350]]},
+    {"id": "town_south_road", "name": "Church Road", "tier": "road", "surface": "tarmac", "pts": [[150, 152], [150, 250], [146, 350], [126, 480], [100, 600], [95, 642]]},
+    {"id": "farm_lane", "name": "the farm lane", "tier": "road", "surface": "gravel", "pts": [[-230, 60], [-170, 60], [-50, 60], [22, 60]]},
+    {"id": "mill_road", "name": "the Mill Road", "tier": "road", "surface": "gravel", "pts": [[278, 60], [292, 20], [300, -120], [306, -300], [292, -440], [285, -490]]},
+    {"id": "bridge_road", "name": "the east road", "tier": "road", "surface": "tarmac", "pts": [[278, 60], [300, 60], [345, 60], [420, 58], [600, 46], [760, 40]]},
+    {"id": "halt_road", "name": "the halt road", "tier": "road", "surface": "tarmac", "pts": [[760, 40], [880, 200], [1000, 400], [1060, 480]]},
+    {"id": "beacon_track", "name": "the Beacon Hill track", "tier": "track", "surface": "dirt", "pts": [[-200, 60], [-204, -100], [-300, -300], [-470, -420], [-600, -500], [-670, -507]]},
+    {"id": "upper_road", "name": "the upper road", "tier": "track", "surface": "dirt", "pts": [[-470, -420], [-500, -600], [-540, -760], [-600, -880], [-680, -960]], "stop": "upper_meadows"},
+    {"id": "lake_path", "name": "the meadow path", "tier": "path", "surface": "footpath", "pts": [[-360, 170], [-400, 330], [-420, 480], [-390, 640], [-350, 700]]},
+    {"id": "shore_path", "name": "the shore path", "tier": "path", "surface": "footpath", "pts": [[-350, 700], [-200, 680], [-40, 676], [95, 642]]}
+  ],
+  "crossings": [
+    {"id": "bridge_east", "name": "the river bridge", "road": "bridge_road", "river": "brannock", "kind": "stone", "state": "broken", "project": "river_bridge"}
+  ],
+  "places": {
+    "_doc": "Named places (map labels, schedules' outdoor spots, forage areas). kind: farm / town / building / area / water / hill. settlement = its town.json entry. at = [x, z] world metres; area = a polygon or [x0, z0, x1, z1].",
+    "lark_hollow": {"name": "Lark Hollow", "kind": "farm", "settlement": "lark_hollow", "at": [-360, 60], "size": [260, 220], "flat": true,
+      "layout": {"_doc": "For the sim (js/sim/farm.js, helper B): the farm as 1 m tiles, 260 × 220, tile [i, j] = world [origin[0] + i, origin[1] + j] (the farm's north-west corner). Rects [i, j, w, h]; points [i, j]. Same places as farm below and the House Kit farmstead in town.json.", "origin": [-490, -50], "size": [260, 220], "field": [100, 135, 40, 30], "tilled": [118, 148, 3, 3], "house": [119, 85, 9, 6], "barn": [148, 81, 12, 9], "pond": [34, 156, 32, 24], "lane": [136, 108, 124, 4], "yard": [121, 93, 30, 22], "woodlot": [216, 130, 40, 86], "ruin": [176, 151, 12, 6], "bin": [134, 98], "well": [110, 116], "oak": [60, 48], "gate": [242, 110]},
+      "farm": {
+        "_doc": "Farm-local metres (from the settlement origin; world = origin + [x, z]). house / barn / pondRect / field / plots / woodlot = rects [x0, z0, x1, z1]; bin, well, oak, ruin = points. field = the 40 × 30 m home field (the sim tills 9 tiles there on day 1); plots = build plots kept clear for the coop, barn, silo and stable; pond, oak, woodlot and ruin are drawn by the bake; debris = where the per-farm seed scatters scrub, stones, sticks and stumps.",
+        "field": [-30, 25, 10, 55],
+        "plots": {"coop": [-60, -28, -40, -12], "barn": [-62, 4, -34, 26], "silo": [44, -40, 54, -30], "stable": [40, 6, 64, 24]},
+        "pond": "farm_pond",
+        "pondRect": [-96, 46, -64, 70],
+        "house": [-10.5, -25, -1.5, -19],
+        "barn": [18, -28.5, 30, -19.5],
+        "bin": [4, -12],
+        "well": [-20, 6],
+        "oak": [-70, -62],
+        "woodlot": [86, 20, 126, 106],
+        "ruin": [52, 44],
+        "debris": [-126, -106, 126, 106]
+      }},
+    "coldwell": {"name": "Coldwell farm", "kind": "farm", "settlement": "coldwell", "at": [-110, 15]},
+    "larkfield": {"name": "Larkfield", "kind": "town", "settlement": "town", "at": [150, 60]},
+    "square": {"name": "the square", "kind": "area", "settlement": "town", "at": [150, 39]},
+    "lake_shore": {"name": "Stillwater shore", "kind": "area", "settlement": "lakeshore", "at": [95, 680]},
+    "sawmill": {"name": "Greaves sawmill", "kind": "building", "settlement": "millyard", "at": [305, -540]},
+    "halt": {"name": "Larkfield Halt", "kind": "building", "settlement": "halt", "at": [1060, 520]},
+    "beacon_hill": {"name": "Beacon Hill", "kind": "hill", "settlement": "beacon", "at": [-700, -515]},
+    "meadows": {"name": "the meadows", "kind": "area", "at": [-560, 470], "area": [-900, 200, -240, 640]},
+    "haskett_wood": {"name": "Haskett Wood", "kind": "area", "at": [150, -700], "area": [-20, -1280, 1280, -200]},
+    "orchard_rise": {"name": "Orchard Rise", "kind": "area", "at": [760, 40], "area": [440, -200, 1280, 320]},
+    "upper_meadows": {"name": "the upper meadows", "kind": "area", "at": [-820, -1000], "area": [-1280, -1280, -360, -820]},
+    "hot_spring": {"name": "the hot spring", "kind": "water", "at": [-940, -960]},
+    "heron_isle": {"name": "Heron Isle", "kind": "area", "at": [170, 1020]},
+    "stillwater": {"name": "Stillwater Lake", "kind": "water", "at": [60, 960]}
+  },
+  "locked": [
+    {"_doc": "Locked areas (PLAN §5.1): you cannot walk or drive into `poly` until its project opens; its edge is drawn (`edge`: thicket = a dense line of trees, brambles and boulders; scarp = the plateau's cliff; water = the river or lake) except where the barrier site stands on the road."},
+    {"id": "haskett", "name": "Haskett Wood and the mill", "project": "mill_road", "site": "mill_road_trees", "edge": "thicket",
+     "poly": [[-20, -200], [334, -200], [430, -1280], [-20, -1280]]},
+    {"id": "upper_meadows", "name": "the upper meadows", "project": "upper_road", "site": "upper_road_washout", "edge": "scarp",
+     "poly": [[-1280, -1280], [-360, -1280], [-360, -900], [-520, -820], [-1280, -800]]},
+    {"id": "east_bank", "name": "the east bank and Orchard Rise", "project": "river_bridge", "site": "bridge_east", "edge": "water",
+     "poly": [[440, -1280], [1280, -1280], [1280, 1280], [620, 1280], [620, 760], [262, 700], [336, 300], [334, 60], [350, -200], [440, -1280]]},
+    {"id": "heron_isle", "name": "Heron Isle", "project": "lake_ferry", "site": "ferry_beached", "edge": "water",
+     "poly": [[60, 950], [280, 950], [280, 1090], [60, 1090]]}
+  ],
+  "sites": {
+    "_doc": "State-layer sites (PLAN §2.16, §5.2): what a project's opening changes. kind barrier = blocks walk / drive while `before`; crossing = a bridge whose deck is closed while `before`; look = a building or piece that changes look only. at = world [x, z] (or a settlement + lot); size = the blocked footprint [along, across] metres, turned by yaw (radians, house-style).",
+    "mill_road_trees": {"project": "mill_road", "kind": "barrier", "name": "fallen trees across the Mill Road", "at": [301, -190], "size": [16, 12], "yaw": 0, "piece": "fallen-trees"},
+    "bridge_east": {"project": "river_bridge", "kind": "crossing", "name": "the broken bridge", "crossing": "bridge_east", "piece": "bridge-broken"},
+    "upper_road_washout": {"project": "upper_road", "kind": "barrier", "name": "the washed-out upper road", "at": [-560, -800], "size": [14, 10], "yaw": 0.33, "piece": "road-washout"},
+    "ferry_beached": {"project": "lake_ferry", "kind": "look", "name": "the beached ferry", "at": [60, 702], "yaw": 0.2, "piece": "ferry-beached"},
+    "halt_boarded": {"project": "rail_halt", "kind": "look", "name": "the boarded halt", "settlement": "halt", "lot": "halt", "piece": "boarded"},
+    "creamery_shut": {"project": "creamery", "kind": "look", "name": "the shut creamery", "settlement": "town", "lot": "creamery", "piece": "boarded"},
+    "dance_hall_boarded": {"project": "dance_hall", "kind": "look", "name": "the boarded dance hall", "settlement": "town", "lot": "dance-hall", "piece": "boarded"},
+    "market_hall_leaky": {"project": "market_hall", "kind": "look", "name": "the leaky market hall", "settlement": "town", "lot": "market-hall", "piece": "leaky-roof"},
+    "flower_clock": {"project": "flower_clock", "kind": "look", "name": "the flower clock", "settlement": "town", "at": [10, -40], "piece": "flower-clock"},
+    "radio_mast": {"project": "radio_mast", "kind": "look", "name": "the radio mast", "settlement": "beacon", "at": [12, -6], "piece": "radio-mast"},
+    "glasshouse": {"project": "glasshouse", "kind": "look", "name": "the old glasshouse", "settlement": "lark_hollow", "at": [52, 44], "piece": "glasshouse-ruin"},
+    "street_lamps": {"project": "street_lamps", "kind": "look", "name": "the square's lamps", "settlement": "town", "at": [0, -21], "piece": "lamp-posts"}
+  }
+}

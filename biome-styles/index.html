@@ -53,6 +53,16 @@
       <p class="bs-muted bs-keys">Third and First person walk the ranger: WASD or arrows, Shift to run, drag to look (click the picture in First person to look with the mouse; Esc lets go), scroll or pinch to zoom, V swaps the view. Gamepad: left stick walks (click it to run), right stick looks, Y swaps. On a phone: the stick in the corner (push to the edge to run), drag the picture to look.</p>
       <div class="bs-actions"><button type="button" class="bs-btn" id="seed">Plant again</button><span class="bs-muted" id="seed-v"></span></div>
     </section>
+    <section class="bs-card">
+      <h2>Weather</h2>
+      <div class="bs-chips" id="weather" role="radiogroup" aria-label="Weather"></div>
+      <p class="bs-muted bs-wx-now" id="wx-now"></p>
+      <div class="bs-row"><span class="bs-lbl">Change</span><div class="bs-seg" id="wx-speed" role="radiogroup" aria-label="How fast the weather changes"></div></div>
+      <div class="bs-row"><span class="bs-lbl">Season</span><div class="bs-seg" id="wx-season" role="radiogroup" aria-label="Season for the forecast"></div></div>
+      <p class="bs-muted">The week ahead here (this place, this planting). Tap a day to see its real weather. A forecast is usually right, but not always.</p>
+      <ol class="bs-forecast" id="forecast" aria-label="Forecast"></ol>
+      <p class="bs-muted bs-farm" id="wx-farm"></p>
+    </section>
   </aside>
 </main>
 <script type="module" src="js/main.js"></script>

@@ -12,7 +12,7 @@
 //  1. A whole crowd the kit moves (review page, Fauna Kit biome):
 //       const crowd = createCrowd({ seed: 1, obstacles: plan.colliders, blocked: (x, z) => false, bounds: { x: 0, z: 0, r: 60 } });
 //       const boar = crowd.add({ x, z, r: 0.6, speed: 3.2 });            boar.seek(x, z) / wander() / flee(x, z) / follow(path)
-//       const herd = crowd.herd([boar, …], { home: [x, z], radius: 14 }); herd.flee(x, z) — they run together
+//       const herd = crowd.herd([boar, …], { home: [x, z], radius: 14 }); herd.flee(x, z) — they run together; herd.moveTo(x, z) / herd.follow([[x, z], …]) — through a gate: the cut-off ones walk its trail
 //       const f = crowd.formation(hero, [a, b, c], { shape: 'wedge', mode: 'front' });   f.setMode('flank')
 //       crowd.update(dt)   (fixed steps inside; a.rx / a.rz / a.heading are the smoothed draw position and facing)
 //  2. A game with its own brains (Oathwild, Splat Town): move as usual, then one call keeps bodies apart and makes
@@ -580,6 +580,12 @@ export function createCrowd(opts = {}) {
     blocked: opts.blocked || null,
     bounds: opts.bounds || null,
     isFree(x, z, r = 0.4) { return inBounds(x, z, r, crowd.bounds) && !(obstacles && obstacles.hit(x, z, r)) && !(crowd.blocked && crowd.blocked(x, z)); },
+    /** Can a body of radius r walk straight from (x0, z0) to (x1, z1)? (samples every 0.7 r along the line) */
+    canWalk(x0, z0, x1, z1, r = 0.4) {
+      const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), n = Math.ceil(L / Math.max(0.15, r * 0.7));
+      for (let i = 1; i <= n; i++) { const t = i / n; if (!crowd.isFree(x0 + dx * t, z0 + dz * t, r)) return false; }
+      return true;
+    },
     add(spec = {}) { const a = makeAgent(spec, nextId++, rng, crowd); agents.push(a); return a; },
     remove(a) { const i = agents.indexOf(a); if (i >= 0) agents.splice(i, 1); for (const g of groups) { const k = g.members.indexOf(a); if (k >= 0) g.members.splice(k, 1); } for (const f of formations) { const k = f.members.indexOf(a); if (k >= 0) f.members.splice(k, 1); } },
     herd(members, o = {}) { const g = makeHerd(crowd, members, { kind: 'herd', ...o }); groups.push(g); return g; },
@@ -746,6 +752,7 @@ function makeHerd(crowd, members, o) {
     kind: o.kind, members: [...members], home: o.home ? [o.home[0], o.home[1]] : null, radius: o.radius ?? 14, spread: o.spread ?? 2.2,
     pace: o.pace ?? 0.5, graze: o.graze ?? [5, 12], scare: o.scare ?? 9, roam: o.roam ?? 0.45,
     state: 'graze', timer: 2 + rng() * 4, ax: 0, az: 0, tx: 0, tz: 0, hx: 0, hz: 1, fx: 0, fz: 0, calm: 0, cx: 0, cz: 0, cvx: 0, cvz: 0,
+    route: [], ri: 0, trail: [],   // waypoints the centre walks (moveTo / follow); where it has been (members cut off by a fence or a gate follow it)
   };
   let sx = 0, sz = 0; for (const m of G.members) { sx += m.x; sz += m.z; }
   G.ax = sx / Math.max(1, G.members.length); G.az = sz / Math.max(1, G.members.length);
@@ -753,7 +760,12 @@ function makeHerd(crowd, members, o) {
   G.members.forEach((m, i) => { m.mode = 'herd'; m.group = G; m.slotI = i; m.spotT = 0; m.gx = m.x; m.gz = m.z; });
   /** Run from (x, z) together. */
   G.flee = (x, z, range = G.scare * 2) => { G.state = 'flee'; G.fx = x; G.fz = z; G.fleeR = range; G.calm = 0; face(G.cx - x, G.cz - z); };
-  G.moveTo = (x, z) => { G.state = 'move'; G.tx = x; G.tz = z; face(x - G.ax, z - G.az); };
+  G.moveTo = (x, z) => G.follow([[x, z]]);
+  /** Walk the centre along waypoints ([[x, z], …] or [{ x, z }, …] — any A* result: through a gate, round a pond). */
+  G.follow = pts => {
+    G.route = pts.map(p => (Array.isArray(p) ? [p[0], p[1]] : [p.x, p.z])); G.ri = 0; if (!G.route.length) return G;
+    G.state = 'move'; G.tx = G.route[0][0]; G.tz = G.route[0][1]; face(G.tx - G.ax, G.tz - G.az); return G;
+  };
   // places round the centre turn with the heading: set it at once when the group sets off, so nobody runs backwards
   const face = (dx, dz) => { const l = Math.hypot(dx, dz); if (l > 1e-6) { G.hx = dx / l; G.hz = dz / l; } };
   G.add = m => { G.members.push(m); m.mode = 'herd'; m.group = G; m.slotI = G.members.length - 1; m.gx = m.x; m.gz = m.z; };
@@ -784,6 +796,7 @@ function makeHerd(crowd, members, o) {
         if (d > G.fleeR) { G.calm += h; if (G.calm > 1.5) { G.state = 'graze'; G.timer = 2 + rng() * 3; } } else G.calm = 0;
       } else {
         dx = G.tx - G.ax; dz = G.tz - G.az; sp = slow * G.pace;
+        if (Math.hypot(dx, dz) < 0.6 && G.ri < G.route.length - 1) { G.ri++; G.tx = G.route[G.ri][0]; G.tz = G.route[G.ri][1]; dx = G.tx - G.ax; dz = G.tz - G.az; }
         if (Math.hypot(dx, dz) < 0.6) { G.state = 'graze'; G.timer = G.graze[0] + rng() * (G.graze[1] - G.graze[0]); dx = dz = 0; }
       }
       const L = Math.hypot(dx, dz);
@@ -796,6 +809,9 @@ function makeHerd(crowd, members, o) {
         }
         G.hx += (dx - G.hx) * Math.min(1, h * 2); G.hz += (dz - G.hz) * Math.min(1, h * 2);
         G.ax = nx; G.az = nz;
+        // the trail: where the centre went (it slid round still things and found the gap) — anyone cut off follows it
+        const T = G.trail, last = T[T.length - 1];
+        if (!last || Math.hypot(nx - last[0], nz - last[1]) > 0.8) { T.push([nx, nz]); if (T.length > 64) T.shift(); }
       }
     }
   };
@@ -815,12 +831,14 @@ function makeHerd(crowd, members, o) {
       if (m.spotT <= 0) { m.spotT = 3 + crowd.rng() * 7; const a = crowd.rng() * TAU, r = crowd.rng() * G.spread * 0.6; m.gx = G.ax + ox + Math.cos(a) * r; m.gz = G.az + oz + Math.sin(a) * r; }
       const d = Math.hypot(m.gx - m.x, m.gz - m.z);
       if (d < 0.5) { out.x = 0; out.z = 0; return; }
+      if (via(m, m.gx, m.gz)) { arriveInto(m, m.viaX, m.viaZ, m.speed * G.pace * 1.2, 0.5, out); return; }
       arriveInto(m, m.gx, m.gz, m.speed * 0.3, 1, out);
       return;
     }
     const tx = G.ax + ox, tz = G.az + oz;
     const run = G.state === 'flee';
     const top = m.speed * (run ? 1.2 : G.pace * 1.5);
+    if (via(m, tx, tz)) { m.run = run; arriveInto(m, m.viaX, m.viaZ, top, 0.3, out); return; }
     // feed-forward: the centre's own pace and heading (alignment) plus an arrive to the place (cohesion)
     const hl = Math.hypot(G.hx, G.hz) || 1, pace = run ? m.speed : m.speed * G.pace;
     let vx = G.hx / hl * pace + (tx - m.x) * 1.4, vz = G.hz / hl * pace + (tz - m.z) * 1.4;
@@ -829,5 +847,24 @@ function makeHerd(crowd, members, o) {
     m.run = run;
     out.x = vx; out.z = vz;
   };
+  /**
+   * A member whose place is behind a fence, a wall or a tree from where it stands (the gap the centre took is to one
+   * side) walks the centre's trail instead: to the newest trail point it can walk to in a straight line, re-checked a
+   * few times a second. True (and m.viaX / m.viaZ set) while it is on the trail.
+   */
+  function via(m, tx, tz) {
+    if (!crowd.obstacles && !crowd.blocked) return false;
+    if ((m.viaT = (m.viaT || 0) - 1) > 0) return !!m.via;
+    m.viaT = 6 + (m.slotI % 3);   // spread the checks over steps
+    const r = m.r * 0.9;
+    m.via = false;
+    if (crowd.canWalk(m.x, m.z, tx, tz, r)) return false;
+    const T = G.trail;
+    for (let k = T.length - 1; k >= 0; k--) {
+      if (Math.hypot(T[k][0] - m.x, T[k][1] - m.z) < m.r) break;   // standing on it: the ones after it were not visible
+      if (crowd.canWalk(m.x, m.z, T[k][0], T[k][1], r)) { m.via = true; m.viaX = T[k][0]; m.viaZ = T[k][1]; break; }
+    }
+    return m.via;
+  }
   return G;
 }

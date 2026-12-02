@@ -149,10 +149,33 @@ the hang version showed none — so the flaps stay on hang. Without `oneSided` t
 To retry: set `place.cloth` on `tabard_flaps_*` with those options and run the flap probe (front flap, run / attack /
 walk / sprint, both bodies) before switching.
 
+### 2e. Saved looks — the appearance preset (2026-12-01) — `js/preset.js`
+One JSON look per traveller that the dressing room, Oathwild and Wyrmroad (and the coming farming game) all read:
+`{ format: 'tabard-look', v: 1, name?, body, skin, face: { eyes, eyeColor, brows, marks, beard }, hair: { id, color },
+colors: { primary?, secondary?, accent? }, slots: { <slot>: { item?, ref?: { game, id }, color? } } }`.
+- **Slots are open**: Tabard draws head, shoulders, back, chest, tabard, hands, legs, feet, mainhand, offhand; any other
+  slot name (a farm `tool`, `neck`, `waist`…) is kept in the preset and reported as `kept`, not drawn.
+- **Each game keeps its own mapping.** A slot holds the Tabard item (`item`), the game's own item id (`ref`), or both.
+  `resolvePreset(p, { data, maps: { <game>: mapping }, game })`: this game's own ref first (through its mapping: a
+  function `(slot, id) → id | [ids]`, a per-slot table or a flat table), else the Tabard item, else another game's
+  ref. Oathwild's adapter is `prototypes/oathwild/js/game/tabard-look.js` (gear.js tables), Wyrmroad's is
+  `prototypes/wyrmroad/js/render/tabard-look.js` (hd-models.json `heroes`, refs in the `chibi26` namespace). Neither
+  game saves presets yet — the adapters are ready for when they do.
+- **Missing gear is visible**: an unknown item or an unmapped ref wears the slot's plain stand-in (`SLOT_FALLBACK`:
+  leather cap, tunic, leggings, shoes, wraps, cape, oak staff, buckler) and is listed in `missing`; the dressing room
+  says so ("Saved look" card) and keeps the wanted gear in the saved look, not the stand-in.
+- **Old looks load**: `migratePreset` reads Oathwild's saved look (`cloth` → `colors.primary`), a Chibi 2.6 /
+  Wyrmroad look (`body.form`, worn parts → `chibi26` refs), Tabard's `{ body, items | worn | set, look }`, a JSON
+  string, nothing (a default traveller in plain clothes), and a newer version (what it knows, flagged `newer`).
+  A future v2 steps up from v1 inside `migratePreset`; bump `PRESET_VERSION`.
+- Tests: `tests/preset.test.js` (round trip, every migration, missing gear, per-game maps, one traveller through
+  Oathwild → Wyrmroad → the dressing room).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in
-every painting + `models/<body>/face.webp`) → export → prop places → publish textures (≈5 min for both bodies;
+every painting + `models/<body>/face.webp`) → `tools/robe_paint.py` (round 5: trouser seams off a robe painted from a
+trousers outfit) → export → prop places → publish textures (≈4–8 min for both bodies on the Windows PC;
 `SKIP_BAKE=1` for a mesh-only try; `UV=1` re-runs the texture layout first). Props: `tb_prop.py bake <id>`, then
 `tb_prop.py sockets`. The bake treats the pre-fit hands as blockers (the painter drew them bigger).
 
@@ -178,13 +201,35 @@ Write each finding into the round's checklist, fix, rebuild, re-run. Send the ow
 - With a hint: whether proportions/posture *look* right — needs the owner's reference turned into numbers.
 - Only the owner: taste ("too muscular", "WoW enough"). That is what the page's feedback button is for.
 
-## Known limits (round 2, 2026-11-22)
+## Known limits (round 2, 2026-11-22; round 5 status 2026-12-01)
 - One-piece robe: a running heel kick / deep lunge still shows the ankle through the back (ceilings in qa-poke.mjs).
-  Fix if wanted: a split skirt (front + back flaps).
-- Pale streaks on leg sides and the woman's robe picking up the trouser seams: from the round-1 paintings; needs a
-  repaint (robe as its own painting).
-- Woman's shoulder joints are narrower than the reference (1.21 vs ~1.35 head-heights); widening means moving the
-  skeleton — owner to decide.
+  Round 5: the back now bends fully with the knee from a quarter of the way down (`ROBE_CALF_BACK 1.0`,
+  `ROBE_CALF_START_BACK 0.25`): qa-poke run 15.5 → 13.8% (man), 17.5 → 13.9% (woman). The back SLIT
+  (`ROBE_SLIT < 1`) was tried and is OFF: the shin came out bare through the opening and qa-poke doubled.
+- Pale streaks on leg sides / under arms: round 5 keys painting background out of the bake (`align.py` BGKEY, below).
+  The woman's robe trouser seams: removed in code (`tools/robe_paint.py`); a robe painted as its own outfit (Codex)
+  would still be better.
+- Woman's shoulders: round 5 `shapes.json female.fit.shift` moves each arm 1.6 cm out (shoulders 1.21 → 1.33
+  head-heights by tb_measure, reference ~1.35); the paintings line up with the unshifted shape (`_fitpaint.blend`).
+
+## Round 5 knobs (2026-12-01)
+- `tb_geo.py`: `ROBE_CALF_START(_BACK)`, `ROBE_SLIT`, `ROBE_SLIT_SPAN`; `TB_GEO_KNOBS='{"ROBE_SLIT":0.5}'` overrides
+  any knob for one run (try it with `SKIP_BAKE=1 tools/rebuild-body.sh`, then `tests/qa-poke.mjs`).
+- `shapes.json <body>.fit.shift`: `{bone: [x, y, z] m}` moves that bone and everything below it (x = the character's
+  left); the parent stretches (or squeezes: the woman's `Head [0, 0, -0.035]`, 2026-12-02, shortens her neck;
+  `tb_face.py` adds a shift on Head or any bone above it to the eyes it measures). `tb_fit.py` saves the unshifted shape as `build/<body>_fitpaint.blend`, which
+  `tb_sheet.py` and `tb_bake.py` use (`tb_lib.paint_blend`); export and sockets use the shifted one.
+- `tools/align.py` BGKEY (default 14, `TB_BGKEY=` env, `--no-bgkey`): painting pixels within that summed RGB distance
+  of the background inside the clay outline (+2 px rim) get alpha 0, so the bake takes another view there.
+  `build/<body>_<outfit>_align.json` reports `bgkey_pct` per view; above 4% it warns — that means real paint (grey
+  mail) is being keyed: lower BGKEY. The cloud default 34 took 5–9% of the mail; at 14 every view is ≤ 1.5%.
+- `tools/robe_paint.py <body> [--debug]`: `TROUSERS` outfits, `SEAM_PX`, `FRONT_KEEP` (the front pendant under the
+  belt is kept as painted). rebuild-body.sh deletes its `_robe_raw.png` copy after each bake so it starts fresh.
+- `tools/blender/tb_poke.py <body> [clip…]` (`TB_POKE_BACK=1`): quick poke count in Blender, no browser. Rough —
+  `tests/qa-poke.mjs` is the reference (they disagreed on the slit). `tests/qa-pose-shots.mjs <out> [bodies] [sets]`:
+  frozen sprint / jog / walk frames, front / side / back / legs-back, for before/after pictures.
+- `tb_sheet.py` renders the bare body only (robe, cuffs, face layer hidden). Do NOT re-run it for existing bodies
+  unless new masks are needed, and never commit a re-rendered `ref/<body>/base.png` (Codex painted over the old one).
 
 ## 6. Lessons — what went wrong and the rule that stops it (round 4, 2026-11-23, owner: "note our fixes in the workflow")
 Each entry: the symptom the owner saw → the cause → the rule → the check that now catches it.
@@ -276,6 +321,20 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
     brim is also "behind" it. Rule: a tail / curtain / bun under a hat STARTS below the last angle where the hat is
     within 3 cm of the scalp, by its own half-width more (never below the base of the skull, 140°); tucking then
     only has to catch swinging points that wander back up. Check: `qa-hair` hats + LOOK at tails under the kettle.
+  - *Under the kettle helm, tails / buns / curtains poked 10–38 mm through the back brim (19 style × body pairs)*
+    → re-seating the helm did not help (2026-12-01). Three causes in hair.js: (1) the start was capped at the base of
+    the skull (140°), still under a brim that rests on the nape, so the tie and the tail's top sat in the brim;
+    (2) a thin brim edge slipped between two 5° grid rays at the very back; (3) swinging points pressed "inside" the
+    hat's widened grid where that cover is not real were crushed into the neck and head and came out through the
+    brim. Rules: at the back a start may go down onto the neck (floor 140° at the sides → 156° at the back) and walks
+    down until the piece's footprint (root, out, up and to each side by its half-width) is inside the hat or past it;
+    a root takes the lowest answer of its bearing and 5° either side; no room at all (the woman's kettle) → a tail or
+    bun stays tucked inside the hat and a curtain splits into the runs that do have room; a swinging point is
+    pressed only where there is room under the hat — never into the scalp (`pressHanging`). Check: `qa-hair` hats at
+    several moments of the idle clip (`QA_T=0`, `1.3`, `2.2`) + LOOK at a kettle close-up from the side and back.
+  - *The hats check passed one run and failed the next* → the page played the idle clip for however long loading
+    took, so each run caught the tails at a different moment of the clip. Rule: qa-hair puts the idle clip at a fixed
+    time (`QA_T`, default 0) before each check; run a few times when changing hair/hat code.
   - *Tucked tails flew metres away* → `rest.map(press)`: Array.map passes the index as press's second argument (the
     extra room), so point 3 was pressed "3 m inside" the hat and came out on the other side. Rule: never hand a
     function with optional arguments straight to map/forEach; wrap it (`p => press(p)`).

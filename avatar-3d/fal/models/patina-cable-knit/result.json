@@ -1,0 +1,27 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4ad/QTh-puofH8oX5E--KTmp1_6aXj9w0S.png",
+   "content_type": "image/png",
+   "file_name": "QTh-puofH8oX5E--KTmp1_6aXj9w0S.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4d4b0/pOXjdPB0qA3XYqo_XWyBm_Cv9WFNk4.png",
+   "content_type": "image/png",
+   "file_name": "pOXjdPB0qA3XYqo_XWyBm_Cv9WFNk4.png",
+   "file_size": null,
+   "width": 1024,
+   "height": 1024,
+   "map_type": "basecolor"
+  }
+ ],
+ "seed": 2064580710,
+ "prompt": "cream wool cable knit sweater fabric with rows of chunky twisted cables, hand-painted stylised game texture, soft painted shading, low detail, broad brush strokes, clean readable shapes, classic fantasy MMO painted look, no photo realism, no noise, even lighting, seamless tiling",
+ "timings": {
+  "texture_generation": 8.93883088199982,
+  "pbr_prediction": 25.043804531000205
+ }
+}

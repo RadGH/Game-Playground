@@ -16,6 +16,7 @@ import { makeForest, makeLeafPiles, WIND_GLSL } from '../../treekit/js/kit.js';
 import { propGeometry } from './props/index.js';
 import { PROPS, BIOMES } from './data.js';
 import { BIOMES as TK_BIOMES } from '../../treekit/js/species.js';
+import { PUDDLE_GLSL } from '../../treekit/js/weather.js';
 import { SURFACES, groundBlend, grassAt } from './plan.js';
 
 export const QUALITY_LOD = { high: 0, medium: 1, low: 2 };
@@ -76,7 +77,7 @@ const SWAY = /* glsl */`
   #endif
 `;
 const FRAG_PARS = /* glsl */`
-  varying vec3 vBkW; varying vec3 vBkN; varying vec3 vBkGlow; varying vec2 vBkSM;
+  varying vec3 vBkW; varying vec3 vBkN; varying vec3 vBkGlow; varying vec2 vBkSM; uniform vec4 uBkWx;
   uniform sampler2D tBk; uniform float uBkScale; uniform float uBkMean; uniform float uBkGrain; uniform float uBkGlow; uniform float uBkTint;
   vec3 bkTri(sampler2D t, vec3 p, vec3 n, float k) {
     vec3 b = pow(abs(n), vec3(4.0)); b /= (b.x + b.y + b.z);
@@ -96,8 +97,27 @@ const FRAG_MAP = /* glsl */`
       float snow = smoothstep(0.82 - vBkSM.x * 0.3, 0.95 - vBkSM.x * 0.25, up) * step(0.01, vBkSM.x);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98) * (0.85 + 0.15 * t.r / uBkMean), snow);
     #endif
+    // the weather (js/weather-scene.js → BK_WEATHER): wet darkens, snow settles on what faces up, drought yellows green
+    {
+      diffuseColor.rgb *= 1.0 - 0.3 * uBkWx.x;
+      float wxUp = smoothstep(0.3, 0.75, n.y + (t.r - uBkMean) * 0.4);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98) * (0.88 + 0.12 * t.r / uBkMean), uBkWx.y * wxUp * 0.92);
+      float wxG = clamp((diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) * 5.0, 0.0, 1.0);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.4, 0.5, 0.1))) * vec3(1.3, 1.02, 0.5), uBkWx.z * wxG * 0.75);
+    }
   }
 `;
+/** Wet things shine (only Standard materials have a roughness). */
+const FRAG_ROUGH = /* glsl */`
+  #include <roughnessmap_fragment>
+  roughnessFactor = mix(roughnessFactor, 0.3, uBkWx.x * 0.75 * (1.0 - uBkWx.y));
+`;
+/**
+ * The weather on the Biome Kit's own surfaces, one uniform shared by the ground and every kit material (rocks, props,
+ * plants): x wet 0..1, y snow cover 0..1, z dry (drought) 0..1. Numbers only — changing it never rebuilds a shader
+ * (lessons rule 29). js/weather-scene.js writes it through setBiomeWeather; a game may call that itself.
+ */
+export const BK_WEATHER = { value: new THREE.Vector4(0, 0, 0, 0) };
 const FRAG_EMIT = /* glsl */`
   #include <emissivemap_fragment>
   totalEmissiveRadiance += vBkGlow * uBkGlow;
@@ -110,7 +130,7 @@ export function kitMaterials({ wind = null } = {}) {
   const T = textures();
   const make = (name, { tex = T.rock, mean = T.rockMean, scale = 0.45, tint = false, grain = 0.4, glow = 0, snow = false, sway = false, rough = 0.9, color = 0xffffff } = {}) => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0, color });
-    const uniforms = { tBk: { value: tex }, uBkScale: { value: scale }, uBkMean: { value: mean }, uBkGrain: { value: grain }, uBkGlow: { value: glow }, uBkTint: { value: tint ? 1 : 0 }, uSway: { value: 1 } };
+    const uniforms = { tBk: { value: tex }, uBkScale: { value: scale }, uBkMean: { value: mean }, uBkGrain: { value: grain }, uBkGlow: { value: glow }, uBkTint: { value: tint ? 1 : 0 }, uSway: { value: 1 }, uBkWx: BK_WEATHER };
     m.userData.bk = uniforms;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, uniforms);
@@ -123,6 +143,7 @@ export function kitMaterials({ wind = null } = {}) {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\n' + FRAG_PARS)
         .replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_MAP)
+        .replace('#include <roughnessmap_fragment>', FRAG_ROUGH)
         .replace('#include <emissivemap_fragment>', FRAG_EMIT);
     };
     m.customProgramCacheKey = () => `biomekit-${name}-${sway && wind ? 'w' : ''}`;
@@ -208,7 +229,7 @@ function groundMaterial() {
   if (GROUND_MAT) return GROUND_MAT;
   const maps = SURFACES.map((s, i) => { const t = makeSurface(s, { size: 512, seed: 5 + i }).map; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; });
   const cliff = makeSurface('cliff', { size: 512, seed: 9 }).map; cliff.wrapS = cliff.wrapT = THREE.RepeatWrapping;
-  const uniforms = { uScale: { value: 0.22 }, tCliff: { value: cliff }, uMean0: { value: new THREE.Vector4(...maps.slice(0, 4).map(meanLum)) }, uMean1: { value: new THREE.Vector4(...maps.slice(4, 8).map(meanLum)) } };
+  const uniforms = { uScale: { value: 0.22 }, tCliff: { value: cliff }, uMean0: { value: new THREE.Vector4(...maps.slice(0, 4).map(meanLum)) }, uMean1: { value: new THREE.Vector4(...maps.slice(4, 8).map(meanLum)) }, uBkWx: BK_WEATHER };
   maps.forEach((t, i) => { uniforms['tS' + i] = { value: t }; });
   const m = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
   m.onBeforeCompile = sh => {
@@ -217,7 +238,7 @@ function groundMaterial() {
       .replace('#include <common>', '#include <common>\nattribute vec4 aW0; attribute vec4 aW1; attribute vec3 aTint; varying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN;')
       .replace('#include <project_vertex>', 'vW0 = aW0; vW1 = aW1; vTint = aTint; vGW = (modelMatrix * vec4(transformed, 1.0)).xyz; vGN = normalize(mat3(modelMatrix) * objectNormal);\n#include <project_vertex>');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN; uniform float uScale; uniform sampler2D tCliff; uniform vec4 uMean0; uniform vec4 uMean1;\n' + SURFACES.map((_, i) => `uniform sampler2D tS${i};`).join('\n'))
+      .replace('#include <common>', '#include <common>\nvarying vec4 vW0; varying vec4 vW1; varying vec3 vTint; varying vec3 vGW; varying vec3 vGN; uniform float uScale; uniform sampler2D tCliff; uniform vec4 uMean0; uniform vec4 uMean1; uniform vec4 uBkWx;\n' + PUDDLE_GLSL + SURFACES.map((_, i) => `uniform sampler2D tS${i};`).join('\n'))
       .replace('#include <map_fragment>', `
         {
           vec2 uv = vGW.xz * uScale;
@@ -235,8 +256,19 @@ function groundMaterial() {
           vec3 b = pow(abs(n), vec3(4.0)); b /= (b.x + b.y + b.z);
           vec3 rk = texture2D(tCliff, vGW.zy * uScale).rgb * b.x + texture2D(tCliff, vGW.xz * uScale).rgb * b.y + texture2D(tCliff, vGW.xy * uScale).rgb * b.z;
           c = mix(c, rk * 1.1, 1.0 - smoothstep(0.62, 0.8, n.y));
+          // the weather (BK_WEATHER): drought browns green ground, wet darkens it, snow lies on the level parts first
+          float wxG = clamp((c.g - max(c.r, c.b)) * 6.0, 0.0, 1.0);
+          c = mix(c, vec3(dot(c, vec3(0.4, 0.5, 0.1))) * vec3(1.32, 1.05, 0.55), uBkWx.z * wxG * 0.8);
+          c *= 1.0 - 0.36 * uBkWx.x * (1.0 - uBkWx.y);
+          // puddles in the level spots (the Tree Kit's puddle field — the same one its wet sheet uses): dark still water
+          float wxPd = tkPuddleMask(vGW.xz, uBkWx.x, smoothstep(0.9, 0.985, n.y), 0.0) * (1.0 - uBkWx.y);
+          c = mix(c, c * 0.3 + vec3(0.025, 0.03, 0.04), wxPd * 0.85);
+          float wxN = dot(texture2D(tS2, vGW.xz * uScale * 0.5).rgb, vec3(0.333)) / uMean0.z;
+          float wxSnow = uBkWx.y * smoothstep(0.55, 0.85, n.y) * smoothstep(0.0, 0.25, uBkWx.y * 1.25 - (1.0 - wxN) * 0.35);
+          c = mix(c, vec3(0.86, 0.9, 0.96) * (0.9 + 0.1 * wxN), clamp(wxSnow, 0.0, 1.0));
           diffuseColor.rgb = c;
-        }`);
+        }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.28, uBkWx.x * 0.8 * (1.0 - uBkWx.y));\n  roughnessFactor = mix(roughnessFactor, 0.08, tkPuddleMask(vGW.xz, uBkWx.x, 1.0, 0.0) * (1.0 - uBkWx.y));');
   };
   m.customProgramCacheKey = () => 'biomekit-ground';
   m.name = 'biomekit ground';
@@ -300,7 +332,25 @@ export function makeGrass({ size = 180, center = [0, 0], groundAt = () => 0, bio
   g.uniforms.uBlade.value.set(0.03, n ? tall / n : 0.45);
   g.uniforms.uTipColor.value.set('#a6c865'); g.uniforms.uBaseColor.value.set('#66843f'); g.uniforms.uDryColor.value.set('#d4bb76');
   const group = new THREE.Group(); group.name = 'grass field'; group.position.set(cx, 0, cz); group.add(g.mesh);
-  return { mesh: group, count: g.count, update(c) { g.update({ x: c.x - cx, z: c.z - cz }); }, dispose() { g.dispose(); group.removeFromParent(); } };
+  const base = { tip: g.uniforms.uTipColor.value.clone(), root: g.uniforms.uBaseColor.value.clone(), blade: g.uniforms.uBlade.value.y };
+  return { mesh: group, count: g.count, uniforms: g.uniforms, base, update(c) { g.update({ x: c.x - cx, z: c.z - cz }); }, dispose() { g.dispose(); group.removeFromParent(); } };
+}
+const DRY_TIP = new THREE.Color('#d8c27c'), DRY_ROOT = new THREE.Color('#9a8448'), SNOW_TIP = new THREE.Color('#e9eff7'), SNOW_ROOT = new THREE.Color('#aab6c4');
+/**
+ * The weather on a built biome (buildBiome's group; null = only the shared uniform): { wet, snow, dry } 0..1 on the
+ * ground, rocks and props (BK_WEATHER), and the grass field's colours and height (snow buries it: height 0..1).
+ * Numbers only — nothing is rebuilt.
+ */
+export function setBiomeWeather(group, { wet = 0, snow = 0, dry = 0, height = 1 - 0.75 * snow } = {}) {
+  BK_WEATHER.value.set(wet, snow, dry, 0);
+  const f = group?.userData?.grass;
+  if (f?.uniforms && f.base) {
+    const U = f.uniforms;
+    U.uTipColor.value.copy(f.base.tip).lerp(DRY_TIP, dry * 0.85).lerp(SNOW_TIP, snow * 0.8).multiplyScalar(1 - 0.22 * wet);
+    U.uBaseColor.value.copy(f.base.root).lerp(DRY_ROOT, dry * 0.8).lerp(SNOW_ROOT, snow * 0.6).multiplyScalar(1 - 0.25 * wet);
+    U.uBlade.value.y = f.base.blade * Math.max(0.05, height);
+    f.mesh.visible = height > 0.08;
+  }
 }
 /** Drive the grass with the Tree Kit's ONE wind (direction and strength) and the frame clock. */
 export function tickGrass(wind, t) {

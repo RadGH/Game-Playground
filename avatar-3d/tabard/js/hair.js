@@ -406,7 +406,7 @@ function rootsOf(P) {   // `at`: [[θ, φ], …] or `row`: { from, to, count, th
 function buildLocks(B, K, P) {
   const roots = rootsOf(P), segs = P.segs || 5;
   roots.forEach(([th0, ph], i) => {
-    const th = K.below ? Math.max(th0, K.below(th0, ph, P.lift ?? 0.007)) : th0;   // under a hat: from under the rim
+    const th = K.below ? K.clamp(Math.max(th0, K.below(th0, ph, P.lift ?? 0.007)), ph) : th0;   // under a hat: from under the rim
     const j = P.jitter ? (hash(i, 7) - 0.5) * P.jitter : 0;
     const swing = (Array.isArray(P.swing) ? P.swing[0] + (P.swing[1] - P.swing[0]) * (roots.length > 1 ? i / (roots.length - 1) : 0.5) : P.swing || 0) + j * 20;
     const root = K.S(th, ph, P.lift ?? 0.007, !!P.outer);
@@ -444,7 +444,9 @@ function buildSpikes(B, K, P) {
 }
 
 function buildKnot(B, K, P) {
-  const [th0, ph] = P.at, th = K.below ? Math.max(th0, K.below(th0, ph, 0.03, (P.size || [0.05])[0] * K.k)) : th0, size = (P.size || [0.05, 0.045, 0.05]).map(x => x * K.k);
+  const [th0, ph] = P.at, th = K.below ? Math.max(th0, K.below(th0, ph, 0.03, (P.size || [0.05])[0] * K.k)) : th0;
+  if (th === Infinity) return;                                     // no room below the brim: tucked inside the hat
+  const size = (P.size || [0.05, 0.045, 0.05]).map(x => x * K.k);
   const root = K.S(th, ph, 0), out = V3.norm(root), east = K.eastT(ph), up = V3.norm(V3.cross(out, east));
   const c = V3.add(root, V3.mul(out, size[1] * 0.75 + (P.lift || 0) * K.k));
   const b = B.st, base = b.pos.length / 3, NU = 10, NV = 7;
@@ -504,7 +506,7 @@ function buildFringe(B, K, P) {
   const cols3 = [];
   for (let c = 0; c < cols; c++) {
     const u = c / (cols - 1), ph = pa + (pb - pa) * u, top0 = Array.isArray(P.top) ? P.top[0] + (P.top[1] - P.top[0]) * Math.sin(u * Math.PI) : (P.top || 45);
-    const top = K.below ? Math.max(top0, K.below(top0, ph, P.lift ?? 0.01)) : top0;   // bangs peek out under a brim
+    const top = K.below ? K.clamp(Math.max(top0, K.below(top0, ph, P.lift ?? 0.01)), ph) : top0;   // bangs peek out under a brim
     const len = (P.length || 0.07) * (1 + (P.jag || 0.15) * (hash(c, 11) - 0.5) * 2);
     const sw = (P.swing || 0) * DEG, dir = V3.add(V3.mul(K.downT(top, ph), Math.cos(sw)), V3.mul(K.eastT(ph), Math.sin(sw)));
     cols3.push(march(K, K.S(top, ph, P.lift ?? 0.01, !!P.outer), dir, len, rows, { lift: (P.lift ?? 0.01) + 0.002, hang: P.hang ?? 0.2, outer: !!P.outer, curl: P.curl || 0 }));
@@ -524,7 +526,9 @@ function buildFringe(B, K, P) {
 // (chain, f along it, a along the chain's side, b along its normal, normal mix) — rewritten each frame.
 function addChain(Ph, rest, { pinned = 2, pull = [0.3, 0.01], rad = 0.012, kind = 'tail', side0 = [1, 0, 0], bend = 0.4 }) {
   const first = Ph.rest.length, ids = [];
+  const rth = Math.acos(Math.max(-1, Math.min(1, rest[0][1] / (Math.hypot(...rest[0]) || 1)))) / DEG;   // the root's θ
   rest.forEach((p, i) => {
+    (Ph.rth ||= []).push(rth);
     ids.push(Ph.rest.length); Ph.rest.push(p);
     const t = Math.max(0, (i - pinned + 1) / Math.max(1, rest.length - pinned));
     Ph.pin.push(i < pinned ? 1 : 0); Ph.pull.push(pull[0] + (pull[1] - pull[0]) * Math.pow(t, 0.6)); Ph.rad.push(rad);
@@ -542,6 +546,7 @@ function dvert(b, chain, f, a, bb, na, nb, uv, ao = 1, tint = 1) {
 function buildTail(B, K, P, Ph, shape) {
   for (const [th0, ph] of rootsOf(P)) {
     const th = K.below ? Math.max(th0, K.below(th0, ph, P.lift ?? 0.01, (P.width || 0.05) * 0.5 * K.k)) : th0;   // under a hat: out from under the rim, tie and all
+    if (th === Infinity) continue;                                   // no room below the brim: tucked inside the hat
     const segs = P.segs || 8, len = (P.length || 0.3) * K.k * (th > th0 ? Math.max(0.5, 1 - (th - th0) / 120) : 1), seg = len / segs;
     const lift = P.lift ?? 0.01, root = K.S(th, ph, lift, !!P.outer), out = V3.norm(root);
     let dir = V3.norm(P.dir ? V3.add(V3.mul(P.dir, 1), V3.mul(out, 0.2)) : V3.add(V3.mul(out, 0.55), [0, -1, 0]));
@@ -592,12 +597,31 @@ function buildTail(B, K, P, Ph, shape) {
 function buildSheet(B, K, P, Ph) {
   const [pa, pb] = P.span || [100, 260], cols = P.cols || 11, rows = P.rows || 8, top = P.top || 70;
   const len = (P.length || 0.3), lift = P.lift ?? 0.01, b = B.dy, inner = P.inner ?? 0.008;
+  if (K.below && !P._run) {
+    // under a brim that lies on the neck (the woman's kettle helm) the middle columns have no room to come out: the
+    // curtain splits into the runs that do (hair down either side, the nape's share stays tucked) (2026-12-01)
+    const phOf = c => pa + (pb - pa) * c / (cols - 1), room = [];
+    for (let c = 0; c < cols; c++) {
+      const ph = phOf(c), phN = ((ph + 180) % 360 + 360) % 360 - 180;
+      const th0 = top + (P.topSides || 0) * (1 - Math.abs(Math.cos(phN * DEG)));
+      room.push(K.below(th0, phN, lift, 0.015 * K.k) !== Infinity);
+    }
+    if (!room.every(Boolean)) {
+      for (let c = 0; c < cols;) {
+        if (!room[c]) { c++; continue; }
+        let e = c; while (e + 1 < cols && room[e + 1]) e++;
+        if (e > c) buildSheet(B, K, { ...P, _run: true, span: [phOf(c), phOf(e)], cols: e - c + 1, top: P.top, taper: P.taper }, Ph);
+        c = e + 1;
+      }
+      return;
+    }
+  }
   const first = Ph.chains.length;
   for (let c = 0; c < cols; c++) {
     const ph = pa + (pb - pa) * c / (cols - 1), phN = ((ph + 180) % 360 + 360) % 360 - 180;
     const edge = Math.min(1, Math.min(c, cols - 1 - c) / 1.5);
     const th0 = top + (P.topSides || 0) * (1 - Math.abs(Math.cos(phN * DEG)));
-    const th = K.below ? Math.max(th0, K.below(th0, phN, lift, 0.015 * K.k)) : th0;   // under a hat: hangs from below the rim
+    const th = K.below ? K.clamp(Math.max(th0, K.below(th0, phN, lift, 0.015 * K.k)), phN) : th0;   // under a hat: hangs from below the rim
     const root = K.S(th, phN, lift, true);
     const pts = march(K, root, K.downT(th, phN), len * (P.taper ? 1 - P.taper * (1 - edge) : 1) * Math.max(0.45, 1 - (th - th0) / 110), rows - 1,
       { lift: lift + 0.002, hang: P.hang ?? 0.9, outer: true, curl: P.flare || 0, wave: P.wave || 0, waveDir: V3.norm([root[0], 0, root[2]]), phase: c * 1.7 });
@@ -656,6 +680,16 @@ export async function createHair(ctx) {
     const f = lim / r; return [p[0] * f, p[1] * f, p[2] * f];
   }
 
+  /** press() for a swinging point (th0: its chain's root θ; null = not a chain point): pressed only where there is
+   *  room under the hat. Where pressing would push it into the scalp it is out from under the hat (hanging below a
+   *  brim that rests on the neck, or swinging past a wide brim's edge): the widened hat grid's cover there is not
+   *  real, and pressing it crushed curtains and tails up into the neck and the head (2026-12-01: the kettle helm on
+   *  the woman, the wizard hat). */
+  function pressHanging(p, th0, extra = 0, wide = false) {
+    const q = press(p, extra, wide); if (q === p || th0 == null) return q;
+    return Math.hypot(q[0], q[1], q[2]) < lookup(shape.R, p[0], p[1], p[2]) + extra + 0.004 * shape.k ? p : q;
+  }
+
   async function build() {
     const v = ++version;
     const style = cur && S.styles[cur.id];
@@ -669,13 +703,42 @@ export async function createHair(ctx) {
     if (mesh) { mesh.parent?.remove(mesh); mesh.geometry.dispose(); mesh = null; dyn = null; }
     if (!style || r === 'hide' || !style.pieces?.length) return;
     const K = makeKit(shape), B = makeBuilder();
-    if (hat) K.below = (th, ph, lift = 0, half = 0) => {    // below the hat's edge, plus `half` (m: the piece's half-width)
-      // the LAST covered angle going down (a tipped brim can leave a gap between the crown and the brim's back edge)
-      let last = -1;
-      // (only where the hat is within 3 cm of the skin: a wide brim far out does not block hair hanging under it)
-      for (let t = th; t < 140; t += 2) { const p = K.S(t, ph, 0), r = lookupMin(hat.R, p[0], p[1], p[2]); if (r === r && r < V3.len(p) + 0.03 * K.k) last = t; }
-      return last < 0 ? th : Math.min(140, last + 5 + half / 0.12 / DEG);   // never below the base of the skull (a root under the jaw)
-    };
+    if (hat) {
+      // how far down a root may go: the base of the skull (140°) at the sides (lower is under the jaw), but at the
+      // back the neck: a brim resting close to the nape (the kettle helm, tipped back) leaves no room above it
+      const floorAt = ph => { const b = Math.max(0, -Math.cos(ph * DEG)); return 140 + 16 * b * b; };
+      K.clamp = (t, ph) => Math.min(t, floorAt(ph));
+      // is a piece rooted at θ clear of the hat? Its footprint (the root, out from it, up and to each side by its
+      // half-width: a tie, the tube, a bun) must lie inside the hat by 4 mm or where the hat does not reach
+      const FOOT = [[0, 0, 0], [1.1, 0, 0], [0.6, 0.6, 0], [0.6, 0, 0.8], [0.6, 0, -0.8], [0, 0.6, 0]];
+      const clear = (t, ph, lift, half) => {
+        const p0 = K.S(t, ph, lift), o = V3.norm(p0), up = V3.mul(K.downT(t, ph), -1), e = K.eastT(ph);
+        for (const [a, b, c] of FOOT) {
+          const p = V3.add(V3.add(V3.add(p0, V3.mul(o, a * half)), V3.mul(up, b * half)), V3.mul(e, c * half));
+          const rh = lookupMin(hat.R, p[0], p[1], p[2]);
+          if (rh === rh && V3.len(p) > rh - 0.004 * K.k) return false;
+        }
+        return true;
+      };
+      // the hat grid is 5° wide and a thin brim edge can slip between two of its rays (the kettle helm at the very
+      // back): a root takes the lowest answer of its own bearing and 5° either side
+      K.below = (th, ph, lift = 0, half = 0) => Math.max(below1(th, ph, lift, half), below1(th, ph - 5, lift, half), below1(th, ph + 5, lift, half));
+      const below1 = (th, ph, lift, half) => {    // below the hat's edge, plus `half` (m: the piece's half-width)
+        const floor = floorAt(ph);
+        // the LAST covered angle going down (a tipped brim can leave a gap between the crown and the brim's back edge)
+        // (only where the hat is within 3 cm of the skin: a wide brim far out does not block hair hanging under it)
+        let last = -1;
+        for (let t = th; t < floor; t += 2) { const p = K.S(t, ph, 0), r = lookupMin(hat.R, p[0], p[1], p[2]); if (r === r && r < V3.len(p) + 0.03 * K.k) last = t; }
+        if (last < 0) return th;
+        // below that rim by the piece's half-width; then on down (at the back, onto the neck) until it is clear of the
+        // brim: a brim within ~3 cm of the nape is the rim for tails, curtains and buns (2026-12-01, kettle helm)
+        let t = Math.min(140, last + 5 + half / 0.12 / DEG);
+        while (t < floor && !clear(t, ph, lift, half)) t += 2;
+        // no room at all (the brim lies on the neck): Infinity — a tail or bun stays tucked inside the hat (dropped);
+        // curtains and locks clamp to the floor (K.clamp)
+        return t >= floor && !clear(floor, ph, lift, half) ? Infinity : Math.min(floor, t);
+      };
+    }
     const Ph = { rest: [], pin: [], pull: [], rad: [], links: [], chains: [] };
     const covered = r === 'under';
     for (const P0 of style.pieces) {
@@ -732,7 +795,7 @@ export async function createHair(ctx) {
     mesh.name = 'hair:' + cur.id; mesh.frustumCulled = false;
     head.add(mesh);
     if (nd) {
-      if (hat) Ph.rest = Ph.rest.map(p => press(p));                       // under a hat the tails start tucked too
+      if (hat) Ph.rest = Ph.rest.map((p, i) => pressHanging(p, Ph.rth[i]));   // under a hat the tails start tucked too
       const V = new Verlet(Ph.rest.length);
       Ph.pin.forEach((x, i) => { V.pin[i] = x; V.pull[i] = Ph.pull[i]; V.rad[i] = Ph.rad[i]; });
       for (const [a, b2, s] of Ph.links) V.link(a, b2, s);
@@ -849,7 +912,7 @@ export async function createHair(ctx) {
           if (V.pin[i]) continue;
           const k = i * 3, x = V.p[k], y = V.p[k + 1], z = V.p[k + 2];
           const hp = [ie[0] * x + ie[4] * y + ie[8] * z + ie[12], ie[1] * x + ie[5] * y + ie[9] * z + ie[13], ie[2] * x + ie[6] * y + ie[10] * z + ie[14]];
-          const q = press(hp, V.rad[i] * 1.6, true); if (q === hp) continue;
+          const q = pressHanging(hp, Ph.rth?.[i], V.rad[i] * 1.6, true); if (q === hp) continue;
           const wx = e[0] * q[0] + e[4] * q[1] + e[8] * q[2] + e[12], wy = e[1] * q[0] + e[5] * q[1] + e[9] * q[2] + e[13], wz = e[2] * q[0] + e[6] * q[1] + e[10] * q[2] + e[14];
           V.q[k] += wx - x; V.q[k + 1] += wy - y; V.q[k + 2] += wz - z; V.p[k] = wx; V.p[k + 1] = wy; V.p[k + 2] = wz;
         }

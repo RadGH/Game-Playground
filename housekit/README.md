@@ -18,7 +18,8 @@ houses, town walls and castles — see "Stone styles".
 Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the kit's planner" below).
 **Roads, roofs, whole towns (2026-11-30):** no stray roads (every end meets a street, a square, a bridge, a gate or the edge; T / crossing pieces, turning circles, square ways), road tiers (market strip → main → street → lane → alley), terraces with party walls and no roof clipping, `planTown` + the **City** tab (8× the Market demo), decoration slots filled from the Biome Kit, roads under every gate — see "Roads, roofs and whole towns".
 **Roof styles, trades & farm (2026-11-30):** barrel tiles (new and old, slipping off the eaves), sod, lead-ridged slate; low gables / hips, flat roofs with patios, mansards, saltboxes, cross gables, corner turrets; a Southern coast culture; 38 trade and farm pieces (open forge, charcoal kiln, butcher's rack and smokehouse, tannery, saw pit, kilns, vats, troughs, pens, byre…) and 17 workyards a planner can place — see "Roof styles, trades and farm pieces" and the **Trades & farm** tab.
-**Next:** owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the City tab and the road / roof rules on Street, Village, Market and Walls & castles; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
+**Settlements (2026-12-01):** four ready-made places from a preset + a seed — **farming village** (general store, seed shop, garage / smithy, clinic, saloon and inn, town hall, market square with stalls, fuel station, feed store with a truck dock, nine homes with yards, driveways and mailboxes, roads for cars and a truck), **farmstead** (farmhouse, barn, silo, coop and hen run, tractor shed, two open fenced fields, well, woodpile, shipping crate, a gated drive), **market town** and **frontier outpost** — each with typed, named **activity anchors** (doors, work spots, stalls, benches, wells, pumps, docks, parking bays, field gates, patrols) and opening hours a game schedules its people on; checked: every anchor reachable from a road and outside buildings, vehicles fit — see "Settlement presets" and the **Settlements** tab. New pieces: silo, chicken coop, fuel pump, fuel canopy, mailbox, drive gate, shipping bin, loading dock, notice board; landmarks barn, garage, town hall. House Kit tests now run in `npm run test:unit` (~9 s).
+**Next:** owner look at the **Settlements** tab (farming village and farmstead first: are the lots, hours and anchors what the farming game needs?); owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the City tab and the road / roof rules on Street, Village, Market and Walls & castles; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
 Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
 **Parked:** see "Parked / not done" at the bottom.
 
@@ -75,6 +76,133 @@ Your own styles or a second atlas: `createHouseKit({ styles, atlas })` with your
 Owner, 2026-11-26: *"Can the modular building system be created and synced to an experiment page so that we can review
 and extend it there? It's a good start but could use more decorations and textures."* Textures: *"Codex painted in a
 world of warcraft type of style. Big wood regions, borders, panels."*
+
+## Era pieces, cutaway and night windows (2026-12-01, for Larkfield)
+
+Larkfield (a farming life-sim "somewhat modern but before cell phones", buildings open by cutaway in place, lit windows
+at night) needed these in the kit, usable by any game:
+
+- **Era pieces** (`js/trades.js`, colliders = drawn like every trade piece): `phone-box` (red, glazed, a sign crown with
+  blank pictogram panels), `bus-stop` (timber shelter + bench + a round sign plate), `bandstand` (8.4 m octagon, 0.8 m
+  stage, steps at the front), `flower-clock` (round bed, hour stones, iron hands; `look: 'planted'` fills it with
+  flowers), `chalkboard` (A-frame, chalk lines, no words), `lamp-post` (cast iron, glass lantern). The cork notice board
+  is the existing `notice-board`.
+- **Before looks for town projects:** `fallen-trees` (three big trunks + a root plate across a road; blocks 7 m),
+  `road-washout` (broken slabs, mud gully, striped barrier), `ferry-beached`, `boarded` (planks over a front; `w` = the
+  front's width), `radio-mast` (`look: 'old'` rusty with a snapped top / `'new'` 18 m with aerial and lamp),
+  `glasshouse-ruin`. A leaky roof is the existing `roofKind: 'barrel-worn'`. **Broken bridge:** any bridge description
+  with `broken: true` (or the gap's share) draws two stubs, rubble in the water and a barrier on each open end, and
+  returns `open: false`, `gap`, `decks`; the same description without `broken` is the mended bridge.
+- **Cutaway + doors:** `build()` gives every building a **cut tag** and returns it on `houses[]` with `w, d, floorY,
+  door, doorFacing, lights`; every vertex carries `hkCut` = (tag, flags, floor y, lights seed). `town.cutaway(tag)` (or
+  `setCutaway(material, tag)`) sinks that house above floor + 1.1 m (its north wall band to 2.6 m) in the vertex shader —
+  uniforms only, no rebuild, the chunk stays one mesh. Tags are unique across every `build()` / `settlement()` of one kit (they share the one material and its cutaway
+  uniform); `desc.tagBase` (or `settlement(id, { tagBase })`) sets them yourself.
+- **Night windows:** window glass triangles are flagged; `town.night(n, hour)` (`setNight`) lifts lit windows to the
+  reserved window warm `#ffd890` × n. Each house's seed (`lightSeed(seed, id)`) gives its lights-on time (17:30-19:00),
+  bedtime (21:00-00:30) and about 12 % dark houses; `lightsSchedule(seed)` / `windowsLit(seed, h)` are the same numbers in
+  JS; `town.lit(tag)` keeps one house lit (someone is in). The atlas material carries `userData.kind = 'building'`.
+- **Page:** Trades & farm → **Era & projects** (`?mode=trades&tgroup=era`): every piece above, both mast and clock looks,
+  a broken and a mended stone bridge. **Tests:** `tests/era.test.mjs` (6: pieces listed and person-sized, barriers span a
+  road, broken / mended bridge, every house vertex tagged with glass and the back wall flagged, uniforms-only material,
+  the lights schedule) + `tests/trades.test.mjs` runs colliders = drawn on every new piece.
+
+## Interior furniture (2026-12-02, for Larkfield's cutaway interiors)
+
+Sixteen furniture pieces in `js/trades.js` (`FURNITURE`, merged into `TRADE_PROPS`, so `describeProp`, `tradePropBoxes`,
+`hk.build({ props })` and the review page take them like any trade piece; `FURNITURE_KINDS` lists them). Era: "somewhat
+modern but before cell phones". Each takes its footprint from the placement — `{ kind, at, facing, size: [w along its
+front, d deep], h, y }` (y = the house floor) — with a default size; local −z is its front (the side you use it from);
+one collider = the footprint at the drawn height (`tests/trades.test.mjs` colliders = drawn, both turns).
+
+| Piece | What |
+|---|---|
+| `bed` | timber frame on legs, headboard at the back, mattress, patchwork quilt, two pillows |
+| `dresser` | chest of three drawers with knobs, runner, lamp, framed photo |
+| `kitchen-stove` · `fridge` · `worktop` | enamel range with hob rings and oven door · rounded cream fridge, chrome handles · cupboards, stone top, sink and tap, bread bin, jars |
+| `dining-table` | table with a checked cloth and a jug of flowers, a chair at each end (the footprint holds the chairs: table = size − 1 m) |
+| `armchair` | cloth seat, back and arms, cushion, antimacassar |
+| `tv-set` · `radio-set` | boxy wood-cased television with a grey screen, dials and rabbit-ear aerials on a cabinet · valve radio (grille, lit dial, knobs) on a side table |
+| `shop-counter` | panelled front, polished top, till, bell, sweet jar, ledger |
+| `shop-shelf` · `radio-rack` · `seed-rack` | uprights and boards filled with tins, boxes and bottles · stepped stand of radios · ledges of seed packets with crop-colour pictures, price card |
+| `feed-scale` · `hay-bales` · `feed-sacks` | platform scale with dial and a sack · stacked straw bales with twine · hessian sacks on a pallet |
+
+**Cutaway fix (same day):** an open house used to squash everything above the cut line DOWN to it, so a roof became a
+flat lid at floor + 1.1 m that hid the room. Now the vertex shader still lowers what crosses the line, and a face whose
+corners were ALL above it (roof, wall tops, ceiling) is dropped in the fragment shader (`vHkCutOff`; program key
+`housekit-atlas-v4`). Uniforms only, as before.
+
+## Settlement presets (2026-12-01)
+
+Codex backlog: *"House Kit settlement presets: add reusable market-town and frontier-outpost data with activity anchors
+for stalls, workyards, stables, and patrols."* Plus, for the owner's next game (a top-down pixel-art farming game, a big
+world, townsfolk with daily schedules, cars / jeeps / trucks): a **farming village** and a **farmstead**.
+
+```js
+// three.js page
+const town = await hk.settlement('farming-village', { seed: 3, groundAt });   // build() + settlement
+scene.add(town.group); town.boxes; town.settlement.anchors; town.settlement.lots;
+// no three.js (a server, a 2D game, a test)
+import { planSettlement, checkSettlement, isOpen } from '<path>/housekit/js/settlement.js';
+const P = planSettlement('farmstead', STYLES, PRESETS, { seed: 3 });   // STYLES = data/styles.json, PRESETS = data/settlements.json
+checkSettlement(P, STYLES).issues;    // [] = every anchor reachable, nothing in a building, vehicles fit
+isOpen(P.lots.find(l => l.id === 'saloon').hours, 23.5, 'fri');   // true (11:00–01:00)
+```
+
+**What a plan holds** (`js/settlement.js`):
+
+| Field | What |
+|---|---|
+| `desc` | an `hk.build()` description: roads (tiered, joined by the road rule), **drives** and **pads** (new `describeLayout` fields: gravel / concrete / flagstone / earth strips and rectangles nothing is built on), houses, workyards, fields (`farms`), props, fences, walls |
+| `layout` | `describeLayout(desc)` + walls: houses, parts, **boxes** (colliders), roads — what the 3D page draws; a 2D game reads footprints from `boxes` (kind `house…`) and roads from `layout.roads.streets` |
+| `lots` | `{ id, label, role (shop / service / inn / civic / trade / farm / home), house, at, facing, hours, staff, anchors: [ids] }` — plus one per street-planned house (`auto`) |
+| `anchors` | `{ id, type, name, lot?, at:[x,z], facing, hours?, vehicle?, plot?, route?, elevated? }` — `facing` like a house's (looks along −sin, −cos); `id` = `lot.slug` (`general-store.store-porch`) |
+| `patrols` | `{ id, name, pts, hours, elevated? }` (the wall walk of a walled place is one, elevated) |
+| `vehicles` | `sizes` ([long, wide]: car 4.4 × 1.85, jeep 4.2 × 1.95, pickup 5.4 × 2.05, tractor 4.0 × 2.3, truck 8.5 × 2.55, cart 3.4 × 1.7) and `ways` (each road / drive with the biggest vehicle it must take, `twoWay` when two fit side by side) |
+
+**Anchor types** (`settlements.json anchorTypes`): `door` (the way in — a game's interior starts here), `home` (a
+resident's door), `work` (a worker outdoors: porch, anvil, pump, dock, garden, woodpile), `stall` (behind a market
+stall), `deliver` (a truck / cart stop), `parking`, `fuel`, `sit`, `chat`, `water`, `animals`, `field` (a field's
+gate + its open `plot`), `ship` (the shipping crate), `mail`, `notice`, `stable`, `watch`, `patrol`. Doors come
+from every building's real door; stalls from the market's stall list; work spots beside every worked piece of a workyard
+(anvil, saw pit, trough, hay rack…), placed on the first free side; field gates from `planFarm`; watch posts inside every
+wall gate. Hours: `{ open, close, days }` (0-24, close < open = past midnight, days mon…sun, none = every day).
+
+**The presets** (`data/settlements.json` — a fixed map in metres, x east, z south; the seed picks the looks, and the
+street planner's houses in the market town):
+
+| Preset | Size | What is in it |
+|---|---|---|
+| `farming-village` | 180 × 140 m | 9 m main street (two trucks pass), 7.5 m farm road, 6 m side lane with a turning circle; market square (6 stalls, well, Sat–Sun 7-13); town hall with notice board and bench; general store, seed shop, clinic, saloon and inn (11:00–01:00, hitching rail); fuel station (canopy 4.6 m up, two pump islands, three truck lanes); garage and smithy (anvil, quench trough, repair bay); feed store with a loading dock and a truck bay; nine homes (front yard fence with a gap, path, garden, mailbox, driveway, parking bay); lamps, planters; the sheriff's round |
+| `farmstead` | 120 × 117 m | county road, a 4.4 m drive through a stone-pillared gate and the gravel farmyard to a turning circle; farmhouse facing the drive (porch bench, woodpile, kitchen garden, parking); barn (open bay, hay); silo (chute); tractor shed; chicken coop + hen run; water trough; well; haycart; shipping crate; mailbox; two 26 × 20 m fenced fields left open (gate on the track side, a scarecrow); evening rounds |
+| `market-town` | 180 × 140 m | market strip + square (8 stalls, market cross, Tue / Fri / Sat), main street both ways, two side streets — houses from the kit's street planner; forge, carpenter's yard, stable yard; day and night watch |
+| `frontier-outpost` | 160 × 120 m | a trail through a timber palisade (a gate each way, watch posts), watch tower, barracks, captain's house, trading yard (2 stalls, well), stable yard, forge; trail patrol, inner round, the wall walk |
+
+Your own preset: the same shape as one of these (roads, pads, drives, lots with `recipe: 'home'`, workyards, farms,
+props, anchors, patrols, walls) — pass the object instead of an id. Lot anchors and props are in the lot's **front frame**:
+`[x along the building's front from its middle, z metres from the front wall (negative = out toward the road)]`.
+
+**New pieces** (`js/trades.js`, colliders = drawn, `tests/trades.test.mjs`): `silo` (5 m drum, 9.6 m to the vent, hoops,
+ladder, chute), `chicken-coop` (walk-in plank coop on legs, nest box, ramp), `fuel-pump` (island, two pumps, bollards),
+`fuel-canopy` (12 × 8 m roof 4.6 m up, only the posts block), `mailbox`, `drive-gate` (stone pillars, 4.8 m clear,
+leaves swung in), `shipping-bin`, `loading-dock` (truck-bed height, steps), `notice-board`. **Landmarks:** `barn`
+(4 × 3 cells, two storeys, open hay bay, gable to the yard), `garage` (vehicle shed / mechanic, open two-cell bay — no
+rail, so a vehicle can drive in; `tests/layout.test.mjs` now accepts walk-in bays), `townhall` (stone, bell cote,
+balcony). **Trades** (sign + goods on the shop front): `grocer` (General store), `seeds`, `feed`, `clinic`,
+`mechanic` — `random: false`, so a house only gets one by name (Oathwild's Larkford keeps its trades).
+
+**Checks** (`checkSettlement`, `tests/settlement.test.mjs`, every preset × 2-3 seeds, ~2 s): a 0.5 m walk grid with
+every collider grown by a person's 0.3 m, flooded from the road centre lines — every anchor reached, none inside a building
+or a collider; patrol lines walkable; every road / drive with a vehicle wide enough (two lanes + 1 m on a two-way road)
+and that vehicle's footprint swept along it (in each lane) hits nothing; every parking / fuel / deliver bay holds its
+vehicle clear of colliders, on paving. Also: no house or yard piece on a road, no two buildings overlapping, the fields
+left empty, the owner's lists present, same seed = same place, and the checks themselves catch a crate on the main
+street, an anchor in a house, one fenced in and a drive too narrow for its truck.
+
+**Review page:** **Settlements** tab (`js/page-settle.js`, `?mode=settle&preset=farmstead&sseed=2&lot=barn`): pick a
+preset and seed; pins by anchor type (three draw calls), patrol lines, vehicle outlines on their bays, the checks, a
+legend with counts, the lots with role, hours and staff — tap one to fly to it and label its anchors. Pictures:
+`node housekit/tests/settle-shots.mjs` → `test-results/housekit/settle-*.png`.
 
 ## Roof styles, trades and farm pieces (2026-11-30)
 
@@ -818,6 +946,8 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `js/roofs.js` | pure: **roof shapes** (shallow, flat + patio, mansard, saltbox, cross, turret) and the dressings (barrel tiles, sod tufts) — describeRoofShape, roofShapeOf, pickRoofShape, roofDressing, slopeSlab |
 | `js/trades.js` | pure: **trades & farm pieces** (TRADE_PROPS, their colliders tradePropBoxes) and **workyards** (industryList, planWorkyard) with `data/styles.json industry` |
 | `js/page-trades.js` | the review page's Trades & farm tab |
+| `js/settlement.js`, `data/settlements.json` | pure: **settlement presets** — planSettlement, checkSettlement, settlementList, isOpen; the four presets, anchor types, vehicle sizes |
+| `js/page-settle.js` | the review page's Settlements tab |
 | `js/stones.js` | pure: **stone styles** — houseStone, stoneDef, restoneParts, stoneStyles, stoneIds (with `data/styles.json stones`) |
 | `js/castle.js` | pure: **describeCastle**, describeWalls (the `build({ walls, castles })` step), outlineRing, castleStyle(s), insidePoly, offsetPoly, boxCorners, boxesOverlap — with `data/castle.json` |
 | `js/build.js` | three.js: loadHouseKit, atlasMaterial, kitPiece, the triangle sink, houseMesh |
@@ -834,13 +964,17 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `tests/` | `roads-roofs.test.mjs` (no stray road, no roof clipping, city, walls' gates), `views.mjs` (the page's views as descriptions), `describe.test.mjs`, `same-house.test.mjs`, `layout.test.mjs` (node), `shots.mjs` (page pictures, desktop + phone), `coplanar.mjs` (no two faces in one plane), `round4-shots.mjs` (round 4 pictures on the GPU: street, village, market, signs), `look.mjs` (one view from chosen cameras) |
 | `shots/` | before / after pictures of the page for each round |
 
-Tests: `node --test housekit/tests/*.test.mjs` · pictures: `flock /tmp/oathwild-browser.lock node housekit/tests/shots.mjs`
+Tests: `node --test housekit/tests/*.test.mjs` (~9 s; part of the root `npm run test:unit`) — the two knob sweeps ("every knob in styles.json has a reader" ~9 min, "every number in castle.json" ~36 s) run only with `HOUSEKIT_FULL=1`: run them after adding knobs · settlements: `tests/settlement.test.mjs`, pictures `tests/settle-shots.mjs` · pictures: `flock /tmp/oathwild-browser.lock node housekit/tests/shots.mjs`
 · faces in one plane: `flock /tmp/oathwild-browser.lock node housekit/tests/coplanar.mjs larkford` (and `arena_court`, `kit`)
 · the game: `prototypes/oathwild/tests/ui/town-shots.mjs`.
 
 Credits: Kenney Fantasy Town Kit and Survival Kit (CC0, already in `shared/credits.json`). The textures are Codex's.
 
 ## Paintings wanted (Codex, later — art only)
+
+- **settlement sign emblems** (2026-12-01) — the new shops borrow emblems: general store a barrel, seed shop and feed store
+  a sheaf, clinic a bottle, garage an anvil. A third sign sheet (`signs3`) with a shopping basket, a seed packet, a feed
+  sack, a mortar and leaf (clinic), a wrench and a fuel drop would make them read at a glance.
 
 The new pieces use the existing atlas squares; these would lift them further (add to `tools/textures.json`, then
 `tools/codex-textures.mjs` + `tools/build-atlas.mjs`):
@@ -877,6 +1011,14 @@ IS the drawn top (no gap or seam), rails / parapets / kerbs end to end, collider
 on Net Kit's Bridge kinds tab (`netkit/`), which also picks the kind for every road / water crossing by itself.
 
 ## Parked / not done
+
+- **Settlements (2026-12-01):** the presets are fixed maps (the seed changes the looks, not the layout; the market town's
+  houses come from the street planner) — a generator that grows a farming village of any size is the next step. Vehicles
+  are checked driving straight along roads and drives and standing in their bays; turning at junctions and into drives
+  (swept turns) is the game's own. Anchor schedules are opening hours per lot; who goes where hour by hour (an NPC's day)
+  is the game's. The 3D buildings are the kit's medieval-styled ones (a top-down pixel game draws its own art from the
+  footprints, roads and anchors). Interior anchors (counter, bed, table) are not given: a door anchor is where a game's
+  interior starts.
 
 - **Roof styles / trades (2026-11-30):** the town planner does not place workyards on its own yet (it has the list:
   `hk.names().workyards`; the planner helper owns that). Workyard plots are flat-ground plots (the building takes the
@@ -939,3 +1081,9 @@ on Net Kit's Bridge kinds tab (`netkit/`), which also picks the kind for every r
 - 2026-11-30 — stone styles: eight stones (six new Codex paintings + trim and flagstone squares) as data (`stones`),
   picked per house / culture / style / castle; the atlas grew to 2048 × 3072; `tools/build-atlas.mjs` replaced the Python
   builder; Stone chips on the page.
+- 2026-12-01 — settlement presets (`js/settlement.js`, `data/settlements.json`, `hk.settlement()`): farming village,
+  farmstead, market town, frontier outpost with typed activity anchors, opening hours, patrols and vehicle checks; drives
+  and pads in `describeLayout`; pieces silo, chicken coop, fuel pump, fuel canopy, mailbox, drive gate, shipping bin,
+  loading dock, notice board; landmarks barn, garage, town hall; trades general store, seeds, feed, clinic, garage
+  (`random: false`); the Settlements tab; tests/settlement.test.mjs. House Kit tests joined `npm run test:unit` (the two
+  knob sweeps behind `HOUSEKIT_FULL=1`).

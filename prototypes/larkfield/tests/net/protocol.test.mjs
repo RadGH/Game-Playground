@@ -129,3 +129,28 @@ test('backpack + journal ops pass the validator (helper C round 1)', async () =>
     assert.equal(r.ok, true, `${m.op}: ${JSON.stringify(r)}`);
   }
 });
+
+// round 2 (B8–B14): the messages the new systems use are all in the protocol already — tree / stump / woodpile / stove /
+// water / forage / animal / building / silo / kitchen / campfire things, the perk / cook / order / sell_animal / rename
+// ops, bait / raise / lightning settings, and the round-2 views and events
+test('round-2 systems speak the protocol (use things, ui ops, views, events)', () => {
+  const up = [
+    { type: 'use', thing: 'tree:t-2617_881', verb: 'chop' }, { type: 'use', thing: 'stump:t-2617_881', verb: 'clear' },
+    { type: 'use', thing: 'woodpile', verb: 'split', item: 'log_oak' }, { type: 'use', thing: 'woodpile', verb: 'collect' },
+    { type: 'use', thing: 'stove', verb: 'open' }, { type: 'use', thing: 'stove', verb: 'auto' }, { type: 'use', thing: 'campfire', verb: 'auto' },
+    { type: 'use', thing: 'water', verb: 'cast' }, { type: 'use', thing: 'forage:meadow_12', verb: 'forage' },
+    { type: 'use', thing: 'animal:chicken_1', verb: 'pet' }, { type: 'use', thing: 'animal:cow_3', verb: 'milk' }, { type: 'use', thing: 'animal:sheep_4', verb: 'shear' },
+    { type: 'use', thing: 'building:coop_1', verb: 'feed' }, { type: 'use', thing: 'building:coop_1', verb: 'refill' }, { type: 'use', thing: 'silo', verb: 'load' },
+    { type: 'ui', op: 'perk', skill: 'farming', perk: 'market_eye' }, { type: 'ui', op: 'perk', skill: 'farming', perk: 'quick_hands', value: 'change' },
+    { type: 'ui', op: 'cook', recipe: 'pancakes' }, { type: 'ui', op: 'order', id: 'ord_9_0_radish' }, { type: 'ui', op: 'sell_animal', id: 'cow_3' },
+    { type: 'ui', op: 'rename', id: 'cow_3', name: 'Clover' }, { type: 'ui', op: 'settings', id: 'bait', value: 'worms' },
+    { type: 'ui', op: 'settings', id: 'raise', value: { building: 'barn_1', on: true } }, { type: 'ui', op: 'settings', value: { lightning: false } },
+    { type: 'ui', op: 'eat', item: 'veg_soup', q: 1 }, { type: 'ui', op: 'buy', shop: 'yard', item: 'build_coop', n: 1 },
+  ];
+  for (const m of up) assert.equal(validate('up', m).ok, true, JSON.stringify(m));
+  const down = [
+    { type: 'ui', op: 'cook', id: 'stove', view: { kitchen: 'stove', slots: 3, rows: [] } }, { type: 'ui', op: 'perk', id: 'farming', view: { offers: [] } },
+    { type: 'ev', kind: 'strike', key: 'strike:40:900', data: { at: [1, 2], kind: 'fruit_tree' } }, { type: 'ev', kind: 'perk_ready', key: 'perk:farming', data: { skill: 'farming', levels: [3] } },
+  ];
+  for (const m of down) assert.equal(validate('down', m).ok, true, JSON.stringify(m));
+});

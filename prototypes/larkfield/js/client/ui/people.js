@@ -180,7 +180,7 @@ function openPeople(ui, opts = {}) {
       const d = win.data;
       d.sort ||= 'hearts'; d.q ??= '';
       const rows = peopleList(ui, { tab, sort: d.sort, q: d.q });
-      if (d.sel === undefined) d.sel = opts.person || rows[0]?.id || '__you';
+      if (d.sel === undefined) { d.sel = opts.person || rows[0]?.id || '__you'; d.open = !!opts.person; }
       const narrow = (globalThis.innerWidth || 1200) < 760;
       const showList = !narrow || !d.open;
       body.innerHTML = `<div class="lf-ppl-grid${narrow ? ' is-narrow' : ''}">

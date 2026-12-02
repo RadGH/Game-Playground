@@ -55,6 +55,10 @@ export default {
     { name: 'ui-animals', open: ui('animals'), input: ['click:.lf-ani-row', 'wait:300'], area: '.lf-win' },
     { name: 'ui-animals-barn', open: ui('animals', { tab: 'b:barn_1' }, 'animals'), input: ['click:[data-move]', 'wait:300'], area: '.lf-win' },
     { name: 'ui-animals-pets', open: ui('animals', { tab: 'pets' }, 'animals') },
+    { name: 'ui-journal-notes', open: ui('journal', { tab: 'notes' }, 'journal') },
+    { name: 'ui-journal-collection', open: ui('journal', { tab: 'collection' }, 'journal'), input: ['click:.lf-jr-cell', 'wait:300'], area: '.lf-win' },
+    { name: 'ui-journal-farm', open: ui('journal', { tab: 'farm' }, 'journal') },
+    { name: 'ui-woodpile', open: ui('woodpile') },
     { name: 'ui-perk', open: ui('perk'), input: ['click:[data-pick]', 'wait:500'], close: esc },
   ],
 };

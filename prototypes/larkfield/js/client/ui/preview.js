@@ -28,6 +28,8 @@ let ui = null, mockMsgs = null;
 const PREVIEW_R2 = {
   me: { skills: { farming: { level: 3, xp: 290 }, fishing: { level: 2, xp: 140 }, forestry: { level: 4, xp: 520, perks: { 3: 'woodsman' } }, foraging: { level: 1, xp: 60 }, cooking: { level: 1, xp: 15 } } },
   farmLevel: { level: 2, points: 410, next: 400 },
+  woodpile: { capacity: 400, seasoned: 120, drying: [{ n: 48, ready: { season: 'spring', day: 8, year: 1 } }, { n: 20, ready: { season: 'spring', day: 11, year: 1 } }], logs: 3 },
+  collection: { radish: { n: 41, first: { season: 'spring', day: 5, year: 1 }, best: 2 }, perch: { n: 3, first: { season: 'spring', day: 3, year: 1 }, best: 1, biggest: { cm: 31, kg: 0.42 } }, dandelion: { n: 6, first: { season: 'spring', day: 2, year: 1 }, best: 0 } },
   buildings: [{ id: 'coop_1', kind: 'coop', cap: 4, young: false }, { id: 'barn_1', kind: 'barn', cap: 4, young: true, hay: 42 }],
   silo: { hay: 42, cap: 240 },
   animals: [

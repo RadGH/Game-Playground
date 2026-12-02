@@ -17,7 +17,7 @@ export function createUiState() {
     vehicles: [], crates: [], tiles: null, shop: null, quote: null, result: null, ui: {}, summary: null, events: [], room: null,
     prices: null, known: {}, log: [], err: null, mail: [], requests: [], today: null,
     // round 2 (helper C screens; every one optional — see the checklist 'what the new screens read')
-    farmLevel: null, friends: {}, collection: {}, woodpile: null, buildings: [], silo: null, ledger: [], tracked: null,
+    soil: {}, farmLevel: null, friends: {}, collection: {}, woodpile: null, buildings: [], silo: null, ledger: [], tracked: null,
   };
   const subs = new Map();
   const emit = (kind, msg) => { for (const k of [kind, 'any']) for (const fn of subs.get(k) || []) { try { fn(msg, kind); } catch (e) { console.error(e); } } };
@@ -65,7 +65,14 @@ export function createUiState() {
           if (d.tracked !== undefined) v.tracked = d.tracked;
           emit('s', msg); return 's';
         }
-        case 'tiles': v.tiles = { farm: msg.farm, patch: msg.patch }; emit('tiles', msg); return 'tiles';
+        case 'tiles':
+          v.tiles = { farm: msg.farm, patch: msg.patch };
+          // the journal's soil map keeps every tilled tile it has seen: 'i,j' → [ground, soil word | null, crop | null]
+          for (const run of msg.patch || []) for (let k = 0; k < (run.n || 0); k++) {
+            const key = `${run.i + k},${run.j}`;
+            if (run.g?.[k] === 1) v.soil[key] = [1, run.p?.[k] ?? null, run.c?.[k] ?? null]; else delete v.soil[key];
+          }
+          emit('tiles', msg); return 'tiles';
         case 'ui':
           if (msg.op === 'close') { delete v.ui[msg.id || 'all']; if (!msg.id) v.ui = {}; v.shop = msg.id === v.shop?.shop ? null : v.shop; emit('ui', msg); return 'ui'; }
           if (msg.op === 'shop') { v.shop = msg.view; v.ui.shop = msg.view; emit('shop', msg); return 'shop'; }

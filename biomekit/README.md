@@ -257,21 +257,6 @@ notes ("The rain watered the crops.", "A scorching day: water twice…"). All th
 centred on what it looks at, and drops are at least one picture pixel wide and five long, so rain reads at 340 × 254. A 2D
 farming game would draw its own rain sprites and tint from the same `sceneTargets` numbers.
 
-## Farm crops (2026-12-01, for Larkfield)
-
-`js/crops.js` + `data/crops-look.json`: farm crops as code-built textured plants (Larkfield PLAN G17 — a module here, not
-a new kit). 15 spring crops (radish, spinach, carrot, potato, tulip, sweet pea, lettuce, garlic, peas, onion,
-cauliflower, cabbage, strawberry, rhubarb, asparagus) + clover, each × 5 growth stages (0 seed mound + sprout … 4 ripe)
-and a withered 'spent' look. Ten habits drive the builder (rosette, root, bulb, head, bush, vine on canes, flower,
-spears, berry, clover); heights and spreads are data, sized against a 1.8 m person (rhubarb to the knee, sweet peas to
-the shoulder) and every plant fits its 1 m tile. ONE crop atlas painted in code (`paintCropAtlas`: broad / frilly / blade
-/ frond / trefoil / round leaves, petal, flower head, skin, curd, stem, soil, bark, pod — alpha-cut leaves, vertex tints)
-so nothing is untextured (rule 77); a Codex paint-over can replace the picture cell for cell. 22-208 triangles a plant
-(budget 300). `createCropField().set(list)` draws one InstancedMesh per crop × stage — one draw call each, one material
-(`userData.kind = 'leaf'`). Farm debris (`debrisSpec`): weeds / tall weeds / stones → Biome Kit props, stumps → Tree Kit
-deadwood, sticks → `makeStick()`. Summer / autumn / winter rows come in Larkfield's round 3 (same builder, new rows).
-Test: `tests/crops.test.mjs` (6).
-
 ## Files
 
 | File | What it does |

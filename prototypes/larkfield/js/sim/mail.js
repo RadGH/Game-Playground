@@ -6,6 +6,7 @@
 //   take(save, player, letterId, ctx)                           → { ok, why?, items, coins } (all-or-nothing on bag room)
 //   overnightMail(save, data, { absDay, weekday, intros, players, recap })   the night's letters (step 14)
 //   unread(save, player)
+//   hookMail(save, data, { absDay, players })                 letters a player's friendships have earned (heart levels; recipes, the lucky lure)
 import { add, room } from './items.js';
 
 export function post(save, { id, from = null, day, player = null, attach = null, vars = null }, data = null) {
@@ -32,6 +33,23 @@ export function take(save, player, letterId, { data, playerRec }) {
   save.purse += coins;
   m.taken = true; m.read = true;
   return { ok: true, items: items.map(a => ({ item: a.item, q: a.q ?? 0, n: a.n ?? 1 })), coins, recipes };
+}
+
+/** Letters with when.heart: posted to each player whose friendship with that person reached the level (once each). */
+export function hookMail(save, data, { absDay, players = {} }) {
+  const out = [], had = new Set((save.mail || []).map(x => `${x.key}@${x.player}`));     // a follow-up letter waits for a night after the one before
+  for (const [id, row] of Object.entries(data.mail || {})) {
+    if (id.startsWith('_') || !row?.when?.heart) continue;
+    const [person, level] = row.when.heart;
+    for (const [pid, p] of Object.entries(players)) {
+      if ((p.friends?.[person]?.level ?? 0) < level) continue;
+      if (row.when.after && !had.has(`${row.when.after}@${pid}`)) continue;
+      if (save.mail?.some(x => x.key === id && x.player === pid)) continue;
+      const l = post(save, { id: `${id}@${pid}`, from: row.from, day: absDay + 1, player: pid, attach: row.attach }, data);
+      if (l) { l.key = id; out.push(l); }
+    }
+  }
+  return out;
 }
 
 export const unread = (save, player) => (save.mail || []).filter(m => (!m.player || m.player === player) && !m.read).length;

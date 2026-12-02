@@ -36,7 +36,7 @@ import { createFarm, contextAt, toolTiles, useArea, rowNext, VERBS, tilesPatch, 
 import { growNight, soilNight, morningWater, seasonStart, isRipe, cropIdAt } from './crops.js';
 import { newBag, add, take, count, room, itemOf, free } from './items.js';
 import { startTools, area as toolArea, canHolds, tierOf, toolEnergy } from './tools.js';
-import { yearWeather, weatherView, farmOutlook, forecastLines, sorryLine, waters, forecastBonus, dayRecord, dayKind, forceKind } from './weather-day.js';
+import { yearWeather, weatherView, farmOutlook, forecastLines, sorryLine, waters, forecastBonus, dayRecord, dayKind, forceKind, lightningPlan } from './weather-day.js';
 import { newPrices, stepPrices, shipBin, saleValue, unitPrice } from './economy.js';
 import * as shop from './shop.js';
 import { friendOf, levelOf, addPoints, firstTalkPoints, decay } from './people.js';
@@ -51,7 +51,7 @@ import { addXp, skillLevel } from './skills.js';
 import { earn, milestone, settle, levelFor, count as tally, first as firstTime, progress as levelProgress } from './farm-level.js';
 import { perkOffers, pickPerk, changePerk } from './skills.js';
 import { addLog } from './log.js';
-import { post, take as takeMail, overnightMail, unread } from './mail.js';
+import { post, take as takeMail, overnightMail, unread, hookMail } from './mail.js';
 import { pickToday } from './intro.js';
 import { encodeFarm, decodeFarm, migrate, SAVE_VERSION } from './save.js';
 import { createActivities } from './activities.js';
@@ -202,7 +202,8 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const mail = (S.mail || []).filter(m => !m.player || m.player === id).map(m => {
       const row = data.mail?.[m.key] || {};
       const vars = m.vars?.recap ? `This week the farm earned ${m.vars.recap.coins} coins.` : null;
-      return { id: m.id, from: m.from, subject: row.subject || null, text: row.text === '{recap.lines}' ? vars : row.text || null, date: seasonDay(m.day), attach: m.attach, read: m.read, taken: m.taken };
+      const fill = s => (s ? s.replace(/\{player\.short\}/g, p.name.split(' ')[0]).replace(/\{farm\.name\}/g, S.name) : s);
+      return { id: m.id, from: m.from, subject: row.subject || null, text: row.text === '{recap.lines}' ? vars : fill(row.text) || null, date: seasonDay(m.day), attach: m.attach, read: m.read, taken: m.taken };
     }).reverse();
     const base = it => itemOf(data, it)?.base || 0;
     const bin = {}, history = {};
@@ -214,7 +215,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const intro = (S.intros.today || [])[0];
     const iRow = intro && data.intros?.[intro];
     return {
-      mail, requests: (S.requests || []).filter(q => !q.player || q.player === id).map(({ player, day, ...q }) => q),
+      mail, requests: [...(S.requests || []).filter(q => !q.player || q.player === id).map(({ player, day, ...q }) => q), ...A.requestsFor(id)],
       today: { shipped: S.bin.filter(b => b.by === id).map(b => ({ item: b.item, q: b.q, n: b.n, coins: saleValue({ data, prices: S.prices }, b.item, b.q, b.n, { buyer: 'bin' }).coins })),
         earned: t.market || 0, gifts: t.gifts || [], friends: Object.entries(t.people).map(([pid, delta]) => ({ id: pid, delta: Math.round(delta) })),
         skills: Object.entries(t.xp).map(([skill, xp]) => ({ skill, xp })), intro: iRow ? { id: intro, title: iRow.title || null, text: iRow.text || null, page: iRow.page } : null },
@@ -334,12 +335,13 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     for (const [k, r] of Object.entries(rt.players)) { if (!latest[k]) r.cool = Math.max(0, r.cool - dt); if (!r.fishStepped && A.isFishing(k)) A.stepFishing(k, r.lastAct, false, dt); r.fishStepped = false; }
     const here = Object.keys(S.players).filter(k => R(k).here);
     const paused = isPaused(here.map(R), { coop: here.length > 1, data });
-    const before = Math.floor(S.clock.minute / 60);
+    const before = Math.floor(S.clock.minute / 60), a0 = S.clock.minute;
     const a = advance(S.clock, dt, data, { paused, dayMinutes: here.length === 1 ? S.options?.dayMinutes : null });
     S.clock = a.clock;
     if (a.passOut) rt.passOut = true;
     if (!paused) S.playMs += dt * 1000;
     if (Math.floor(S.clock.minute / 60) !== before) hourly();
+    strikes(a0);
   }
 
   function act(id, held) {
@@ -354,6 +356,15 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     else r.row = null;
     // the player steps onto the row as it goes (the client predicts the same)
     if (r.row) { const t = tileCentre(farm, tile[0], tile[1]); p.pos = [t[0], G ? G.groundY(t[0], t[2]) : 0, t[2]]; }
+  }
+
+  /** storm days: the day's strikes (weather-day lightningPlan, cells of the farm) as the clock passes them */
+  function strikes(from) {
+    const plan = lightningPlan(yearOf(S.clock.year), dIdx(), S.seed, data);
+    for (const s of plan) if (s.minute > from && s.minute <= S.clock.minute) {
+      const at = [farm.x0 + (s.cell[0] + 0.5) * s.cellSize, farm.z0 + (s.cell[1] + 0.5) * s.cellSize];
+      A.strike(at);
+    }
   }
 
   function hourly() {
@@ -491,7 +502,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
         return { ok: res.ok, why: res.why, events: [{ type: 'ui', op: 'result', id: res.id, result: res }, { type: 'ui', op: 'shop', id: msg.shop, view: shop.view(sctx, msg.shop, msg.tab || (msg.op === 'buy' ? 'buy' : msg.op)) }] };
       }
       case 'undo': { const u = shop.undo(sctx); if (u.ok) A.unorder(p.visit?.orders?.pop() || []); return { ok: u.ok, why: u.why, events: msg.shop ? [{ type: 'ui', op: 'shop', id: msg.shop, view: shop.view(sctx, msg.shop, msg.tab || 'buy') }] : [] }; }
-      case 'order': return { ok: false, why: 'Orders open with the post office board', events: [] };
+      case 'order': return A.deliverOp(id, msg.id);
       case 'tidy': case 'move': case 'eat': case 'drop': return bagOp(id, msg.op, msg);
       case 'cook': return A.cookOp(id, msg.recipe || msg.id);
       case 'sell_animal': return A.sellAnimal(id, msg.id);
@@ -525,6 +536,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
         if (msg.id === 'tv') return { ok: true, events: [{ type: 'ui', op: 'tv', id: 'tv', view: tvView(msg.value || 'weather', id) }] };
         if (msg.id === 'radio') return { ok: true, events: [{ type: 'ui', op: 'radio', id: 'radio', view: { ...forecastView('radio'), on: msg.value !== false && msg.value !== 'off' } }] };
         const v = msg.value && typeof msg.value === 'object' ? msg.value : {};
+        if (typeof v.lightning === 'boolean') S.options.lightning = v.lightning;
         if ('dayMinutes' in v) S.options.dayMinutes = [12, 16, 20].includes(v.dayMinutes) ? v.dayMinutes : null;
         if (typeof v.hotbar === 'number') p.hotbar = Math.max(0, Math.min(p.bag.length - 1, v.hotbar | 0));
         if (typeof v.hidden === 'boolean') r.ui = v.hidden ? 'hidden' : null;
@@ -706,6 +718,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       trees() { A.night.trees(nightCtx); },
       animals() { const r = A.night.animals(nightCtx); nightCtx.animals = r; },
       woodpile() { A.night.woodpile(nightCtx); },
+      orders() { A.night.orders(nightCtx); },
       crops() { const fp = A.farmPerks(); grow = growNight(farm, { swift: fp.includes('swift_growth'), giantMul: fp.includes('giant_grower') ? 3 : 1, data, season: date.season, nextSeason: next.season, weatherKind: rec?.kind || 'clear', rng: forkRng(daySeed(S.seed, date.year, date.season, date.day), 'crops') }); },
       soil() { soilNight(farm, { data, season: date.season, weatherKind: rec?.kind || 'clear' }); },
       weather() { /* tomorrow becomes today: the year is cached; a project may raise the forecast bonus */ const b = forecastBonus(S.stateLayer.open, data); if (b !== S.weather.forecastBonus) S.weather.forecastBonus = b; },
@@ -737,7 +750,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
           events.push({ type: 'ev', kind: 'intro', key: `intro:${it.id}`, data: { id: it.id, through: it.through, page: it.page } });
         }
         const recap = weekdayOf(date.day) === 'sun' ? { coins: S.ledger.filter(l => l.day > day - 7 && l.coins > 0).reduce((a, l) => a + l.coins, 0), firsts: Object.keys(farm.firsts) } : null;
-        for (const m of overnightMail(S, data, { absDay: day, weekday: weekdayOf(date.day), intros, recap })) events.push({ type: 'ev', kind: 'mail', key: `mail:${m.key}`, data: { id: m.id, from: m.from } });
+        for (const m of [...overnightMail(S, data, { absDay: day, weekday: weekdayOf(date.day), intros, recap }), ...hookMail(S, data, { absDay: day, players: S.players })]) events.push({ type: 'ev', kind: 'mail', key: `mail:${m.key}`, data: { id: m.id, from: m.from } });
       },
       save() { S.savedAt = now; },
       summary() {

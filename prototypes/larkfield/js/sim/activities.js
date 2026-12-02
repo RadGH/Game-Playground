@@ -24,6 +24,9 @@ import { friendOf, addPoints } from './people.js';
 import { cookView, cook as cookDish, eat as eatDish, buffValue, tvRecipe } from './cooking.js';
 import { areaSpots } from './forage.js';
 import * as An from './animals.js';
+import { postOrders, deliver as deliverOrder, orderRows } from './orders.js';
+import { lightningStrike } from './forest.js';
+import { earn } from './farm-level.js';
 
 export function createActivities(env) {
   const { S, data, P, today, ev } = env;
@@ -412,7 +415,41 @@ export function createActivities(env) {
     env.count?.('animals', S.animals.filter(x => data.animals[x.kind]?.feeds !== false).length, { set: true });
     return r;
   }
+  // ------------------------------------------------------------------ the orders board (§2.12)
+  S.orders ||= [];
+  function ordersNight() {
+    if (!S.intros?.seen?.includes('orders_board')) return [];
+    return postOrders(S, data, { absDay: env.abs(), season: env.nextSeason?.() || S.clock.season, rng: env.rng('orders'), perks: farmPerks(), farmLevel: S.farmLevel.level, hasAnimals: S.animals.some(x => data.animals[x.kind]?.product) });
+  }
+  function deliverOp(id, orderId) {
+    const p = P(id);
+    const at = data.world?.places?.post_office?.at;
+    if (at && Math.hypot(at[0] - p.pos[0], at[2] - p.pos[2]) > 12) return no('Bring it to the board at the post office');
+    const r = deliverOrder(S, data, orderId, p, { prices: S.prices });
+    if (!r.ok) return no(r.why);
+    earn(S, r.coins, data);
+    const rec = friendOf(p, r.person); addPoints(rec, r.friendship, data);
+    const t = today(id); t.people[r.person] = (t.people[r.person] || 0) + r.friendship; t.market = (t.market || 0) + r.coins;
+    gainXp(id, 'trade', Math.floor(r.coins / 100) * 2);
+    env.count?.('orders', 1); env.count?.('shipped', r.items.reduce((s, x) => s + x.n, 0));
+    addLog(S, { day: env.abs(), minute: S.clock.minute, kind: 'money', key: 'order', data: { person: r.person, coins: r.coins, items: r.items }, player: id });
+    return { ok: true, events: [{ type: 'ui', op: 'result', id: orderId, result: { ok: true, coins: r.coins, items: r.items.map(x => ({ ...x, n: -x.n })), label: `Order filled for ${r.coins}` } }, ev('sold', 'order:' + orderId, { data: { coins: r.coins, person: r.person, player: id } })], coins: r.coins };
+  }
+  const requestsFor = id => orderRows(S, data, P(id).bag, env.abs(), S.prices);
+
+  // ------------------------------------------------------------------ lightning (B14): storm strikes on the farm
+  /** a strike at [x, z] on the farm: fruit trees lose this season's fruit unless a rod is near; Settings can turn it off */
+  function strike(at) {
+    const f = env.farm;
+    const rods = (f.placed?.rods || []).map(r => [f.x0 + r.i + 0.5, f.z0 + r.j + 0.5]);
+    const trees = env.G ? env.G.trees(at[0], at[1], 14) : (env.trees?.near?.(at) || []);
+    const r = lightningStrike(S.forest, { at, trees, rods, on: S.options?.lightning !== false, season: S.clock.season, year: S.clock.year, data });
+    addLog(S, { day: env.abs(), minute: S.clock.minute, kind: 'farm', key: 'strike', data: { kind: r.kind, key: r.key || null } });
+    return ev('strike', `strike:${env.abs()}:${Math.round(S.clock.minute)}`, { toast: r.kind === 'fruit_tree', ...(r.kind === 'fruit_tree' ? { text: 'Lightning hit a fruit tree: no fruit from it this season.' } : r.kind === 'rod' ? { text: 'The lightning rod took a strike.' } : {}), data: { at: r.at, kind: r.kind, tree: r.key || r.saved || null } });
+  }
+
   const night = {
+    orders: ordersNight,
     animals: animalsNight,
     trees() { const r = forestNight(S.forest, { data, day: env.abs(), perks: farmPerks() }); syncFelled(); return r; },
     woodpile() {
@@ -460,5 +497,5 @@ export function createActivities(env) {
     return null;
   };
 
-  return { scytheGrass, sellAnimal, renameAnimal, raiseYoung, cookOp, eatOp, watchCooking, sellMul, toolMul, qualityBonus, walkBonus, afterTill, returnLost, forageToday, ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
+  return { deliverOp, requestsFor, strike, scytheGrass, sellAnimal, renameAnimal, raiseYoung, cookOp, eatOp, watchCooking, sellMul, toolMul, qualityBonus, walkBonus, afterTill, returnLost, forageToday, ordered, unorder, deliverTools, lockedWhy, useThing, plantSeed, night, morning, view, farmPerks, treeOf, stepFishing, isFishing: id => !!fishRt[id]?.s };
 }

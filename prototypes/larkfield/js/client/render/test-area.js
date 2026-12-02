@@ -51,7 +51,7 @@ export function testArea() {
       props: [...lampAt.map(([x, z]) => ({ kind: 'lantern', at: [x, z], facing: 0 })), { kind: 'barrel', at: [-6, -21] }, { kind: 'crate', at: [-7, -20] }, { kind: 'bench', at: [15, 33], facing: 0 }],
       fences: [{ a: [-21, -13], b: [21, -13], kind: 'wood' }, { a: [-21, -13], b: [-21, 19], kind: 'wood' }, { a: [21, -13], b: [21, 19], kind: 'wood' }],
     },
-    lamps: lampAt.map(([x, z]) => ({ x, y: heightAt(x, z), z })),
+    lamps: lampAt.map(([x, z]) => ({ x, y: heightAt(x, z) + 2.6, z })),
     trees: [
       { id: 'oak', x: -32, z: -30, h: 13 }, { id: 'oak', x: 34, z: -6, h: 12 }, { id: 'willow', x: 31, z: -36, h: 11 },
       { id: 'birch', x: 2, z: -40, h: 12 }, { id: 'beech', x: -40, z: 8, h: 14 }, { id: 'apple', x: -28, z: -4, h: 7 },

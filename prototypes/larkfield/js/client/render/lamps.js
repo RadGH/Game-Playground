@@ -7,7 +7,7 @@
 //   * windows: the House Kit's night-window mask (`uHkNight`, helper A, A2) — this file only sets its number; until the
 //     kit has it, nothing happens
 //
-//   const lamps = createLamps(scene, { spots: [{ x, y, z }], quality })
+//   const lamps = createLamps(scene, { spots: [{ x, y (the glass), z }], quality })
 //   lamps.update(dt, at, dark, windows)      dark / windows 0..1 from the sky state; at = the farmer { x, z }
 import * as THREE from 'three';
 
@@ -39,7 +39,7 @@ export function createLamps(scene, { spots = [], quality = 'medium', windowUnifo
   maskPools.instanceMatrix = pools.instanceMatrix; maskPools.count = n; maskPools.frustumCulled = false;
   const mask = new THREE.Scene(); mask.add(maskPools);
   const gpos = new Float32Array(Math.max(1, n) * 3);
-  spots.forEach((p, i) => gpos.set([p.x, p.y + L.head, p.z + 0.35], i * 3));   // a little toward the camera: in front of the kit's lantern cage
+  spots.forEach((p, i) => gpos.set([p.x, p.y, p.z + 0.35], i * 3));   // spot y = the glass itself (bake-world lampsOf, farm-dressing lamps); a little toward the camera, in front of the cage
   const glowGeo = new THREE.BufferGeometry(); glowGeo.setAttribute('position', new THREE.BufferAttribute(gpos, 3)); glowGeo.setDrawRange(0, n);
   const glowMat = new THREE.PointsMaterial({ color: col.clone(), size: 4, sizeAttenuation: false, transparent: false, depthWrite: true, fog: false });
   glowMat.userData.bsSkip = true;
@@ -67,7 +67,7 @@ export function createLamps(scene, { spots = [], quality = 'medium', windowUnifo
       lights.forEach((l, i) => {
         const p = near[i];
         if (!p || d < 0.02) { l.intensity = 0; return; }
-        l.position.set(p.x, p.y + L.head - 0.1, p.z);
+        l.position.set(p.x, p.y - 0.1, p.z);
         l.intensity = L.lightIntensity * d;
       });
     },

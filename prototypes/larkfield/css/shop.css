@@ -65,4 +65,5 @@
 .lf-bin-list li { display: grid; grid-template-columns: 30px 1fr auto auto; align-items: center; gap: 8px; min-height: 54px; border-bottom: 1px solid var(--lf-paper-2); }
 .lf-bin-list li span { display: flex; flex-direction: column; }
 .lf-bin-list small { color: var(--lf-ink-soft); font-size: 13px; }
+.lf-bin-list li.lf-empty { display: block; min-height: 0; padding: 10px 0; }   /* the "nothing here" line reads as one sentence, not a column of words */
 .lf-bin-total { margin: 8px 0 0; font-size: 17px; text-align: right; }

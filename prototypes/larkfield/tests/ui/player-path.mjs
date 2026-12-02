@@ -254,7 +254,11 @@ async function run(tag) {
       // at work inside a building nobody walks into yet, they are met at its door (js/world/places.js meetPoints)
       const atDoor = p0.meet && Math.hypot(p0.meet[0] - p0.pos[0], p0.meet[1] - p0.pos[2]) > 0.5;
       let r = 'there';
-      if (atDoor) { await go(p0.meet, 0.8); s = await eye(); }
+      if (atDoor) {
+        await go(p0.meet, 0.8); s = await eye();
+        // someone else passing the door can be nearer for a moment: wait for them to walk on
+        for (let k = 0; k < 20 && s.context?.id !== pid; k++) { await nap(500); s = await eye(); }
+      }
       else {
         await go([p0.pos[0], p0.pos[2]], 3.5);
         r = await walkTo(async () => { const p = await whereIs(pid); return p?.pos ? [p.pos[0], p.pos[2]] : null; }, 1.6, 60000);
@@ -443,7 +447,7 @@ async function run(tag) {
     await closeAll();
 
     // ---------------------------------------------------------------- 12. the other five round-1 townsfolk
-    for (const pid of ['mabel', 'agnes', 'teodor', 'june', 'otto']) await talkTo(pid);
+    for (const pid of ['mabel', 'june', 'agnes', 'teodor', 'otto']) await talkTo(pid);
 
     // ---------------------------------------------------------------- 13. every ☰ menu: keyboard AND a pad (desktop), touch (phones)
     const rows = ['backpack', 'journal', 'settings', 'news', 'report', 'credits'];

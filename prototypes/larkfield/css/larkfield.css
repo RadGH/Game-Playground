@@ -8,6 +8,7 @@
 @import url("hud.css");
 @import url("windows.css");
 @import url("shop.css");
+@import url("talk.css");
 :root {
   /* paper and ink */
   --lf-paper: #f3ead2;

@@ -1,0 +1,42 @@
+/* The dialog box with the 3D portrait, the TV and the radio (PLAN §3.13, §3.25). Every box is placed in px by
+   js/client/ui/talk.js (talkLayout / tvLayout) from the canvas size; this file only draws them. The world stays
+   visible and undimmed above the sheet (the speaker is eased into the top part of the screen). */
+.lf-talk-shade, .lf-tv-shade { background: transparent; padding: 0; display: block; }
+.lf-talk-shade { pointer-events: none; }
+.lf-talk { position: absolute; box-sizing: border-box; width: auto; max-height: none; border: 0; border-image: none; border-radius: 8px; box-shadow: 0 0 0 3px #7a4e2c, 0 0 0 5px var(--lf-ink), var(--lf-shadow); pointer-events: auto; zoom: 1; }
+.lf-talk .lf-win-body { position: relative; height: 100%; padding: 0; overflow: visible; }
+.lf-talk-portrait { position: absolute; border: 3px solid var(--lf-ink); border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 250, 240, 0.35); }
+.lf-talk-name { position: absolute; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; overflow: hidden; font: 800 18px/1.2 var(--lf-font-head); }
+.lf-talk-name span { font: 600 14px/1.2 var(--lf-font); color: var(--lf-ink-2); }
+.lf-talk-hearts { display: inline-flex; align-items: center; gap: 6px; }
+.lf-talk-hearts small { color: var(--lf-ink-soft); font-size: 12px; }
+.lf-talk-text { position: absolute; margin: 0; overflow: hidden; font: 600 17px/1.4 var(--lf-font); color: var(--lf-ink); }
+.lf-talk-more { position: absolute; right: 14px; bottom: 10px; color: var(--lf-ink-soft); animation: lf-talk-bob 900ms ease-in-out infinite; }
+.lf-talk-choice { position: absolute; justify-content: flex-start; text-align: left; padding: 0 14px; font-size: 16px; }
+.lf-talk-choice.is-gift { color: #8c2f45; }
+.lf-talk-choice.is-bye { background: transparent; box-shadow: inset 0 0 0 2px var(--lf-paper-3); }
+@keyframes lf-talk-bob { 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .lf-talk-more { animation: none; } }
+
+.lf-tv { position: absolute; box-sizing: border-box; width: auto; max-height: none; border: 0; border-image: none; border-radius: 14px; background: #2a2620; color: var(--lf-paper); box-shadow: 0 0 0 6px #4a3a28, var(--lf-shadow); zoom: 1; }
+.lf-tv .lf-win-body { position: relative; height: 100%; padding: 0; overflow: hidden; }
+.lf-tv-presenter { position: absolute; border-radius: 8px; background: radial-gradient(ellipse at 50% 40%, #6d8fa6, #2e4656); box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45); }
+.lf-tv-right { position: absolute; overflow: hidden; border-radius: 8px; background: #a9c47a; }
+.lf-tv-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lf-tv-days { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; }
+.lf-tv-days span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 6px; background: rgba(36, 34, 26, 0.82); color: var(--lf-paper); text-align: center; }
+.lf-tv-days small { font-size: 12px; color: #e6dcc2; }
+.lf-tv-list { position: absolute; inset: 0; margin: 0; padding: 12px; list-style: none; background: #2e4656; overflow: auto; }
+.lf-tv-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid rgba(243, 234, 210, 0.2); font-size: 16px; }
+.lf-tv-list small { grid-column: 1 / 3; color: #cfc6ad; }
+.lf-tv-card { position: absolute; inset: 0; display: grid; place-items: center; background: #2e4656; font: 800 24px/1.2 var(--lf-font-head); }
+.lf-tv-caption { position: absolute; margin: 0; padding: 12px 16px; border-radius: 6px; background: rgba(0, 0, 0, 0.55); font: 600 18px/1.4 var(--lf-font); overflow: auto; }
+.lf-tv-bar { position: absolute; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lf-tv-ch { flex: 1; min-width: 120px; text-align: center; font: 800 17px/1 var(--lf-font); }
+
+.lf-radio-dial { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: var(--lf-radius); background: #4a3a28; color: #f3dca0; }
+.lf-radio-dial span { display: flex; flex-direction: column; }
+.lf-radio-dial small { color: #d9c690; }
+.lf-radio-caption { min-height: 3em; margin: 14px 0; font: 600 18px/1.45 var(--lf-font); }
+.lf-radio-out { display: flex; flex-wrap: wrap; gap: 10px; }
+.lf-radio-out span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; background: var(--lf-paper-2); font-weight: 700; }

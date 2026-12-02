@@ -13,6 +13,10 @@ const PREVIEW_SHOP = {
   buyback: { tab: 'buyback', rows: [sellRow('radish', 1, 4, 55, 50, null, 220)], basket: [] },
   orders: { tab: 'orders', rows: [{ item: 'lettuce_seed', price: 48, ok: true, facts: { deliver: 2, days: 7 }, trend: 0 }, { item: 'hay', price: 50, ok: false, why: 'Needs a barn or coop', facts: { deliver: 1 } }], basket: [] },
 };
+const PREVIEW_TALK = { person: 'agnes', hearts: 3, canGift: true, lines: [{ text: "Morning. You're the one Ezra put the ad in for. Well. Welcome." }, { text: 'Post goes out at four. If you have letters, I will take them.', g: 'nod' }] };
+const PREVIEW_CHAT = { person: 'ezra', hearts: 2, lines: [{ text: 'Storm coming Thursday, Otto says. What do you do when the thunder starts?' }], choices: [{ id: 'love', text: 'Watch it from the porch' }, { id: 'hide', text: 'Hide under the bed' }, { id: 'sleep', text: 'Sleep right through it' }] };
+const PREVIEW_TV = { channel: 'weather', channels: ['weather', 'market', 'cooking', 'news'], presenter: 'otto', lines: [{ text: 'Good evening, valley. Rain on Saturday, fairly sure: the gauge on my hill agrees.', g: 'point' }, { text: 'Sunday clears by noon. Monday, wind from the lake. A maybe.' }] };
+const PREVIEW_RADIO = { station: 'Valley Radio', on: true, lines: [{ text: "Seven o'clock. Rain tomorrow, fairly sure. Spinach is cheap at the Feed & Seed." }] };
 const PREVIEW_BIN = { binned: [{ item: 'radish', q: 1, n: 6, coins: 300 }], total: 300, rows: [{ item: 'radish', q: 1, n: 12, price: 50, allCoins: 600 }, { item: 'radish', q: 2, n: 3, price: 60, allCoins: 180 }, { item: 'dandelion', q: 0, n: 2, price: 25, allCoins: 50 }] };
 
 const MOCK_FARMS = [
@@ -51,6 +55,9 @@ export async function previewUi() {
   for (const m of mockMsgs) if (m.type === 'ui' || m.type === 'day') ui.state.feed(m);
   BUY = ui.state.v.shop;
   ui.state.feed({ type: 'ui', op: 'bin', view: PREVIEW_BIN });
+  ui.state.feed({ type: 'ui', op: 'tv', view: PREVIEW_TV });
+  ui.state.feed({ type: 'ui', op: 'radio', view: PREVIEW_RADIO });
+  ui.state.feed({ type: 'ui', op: 'talk', view: PREVIEW_TALK });
   ui.feed(PREVIEW_EXTRA);
   for (const [kind, text] of [['harvested', 'Picked 3 Radish (Good)'], ['gift', 'Agnes liked the Dandelion'], ['sold', 'Shipped 6 Radish: 300 coins tomorrow morning'], ['mail', 'A letter from Mabel']]) ui.feed({ type: 'ev', kind, key: `preview:${kind}`, text });
   const loop = t => { ui.frame(t); requestAnimationFrame(loop); };
@@ -71,6 +78,7 @@ export async function preview(name, opts = {}) {
     return u;
   }
   u.show('play');
+  if (name === 'talk') u.state.feed({ type: 'ui', op: 'talk', view: opts.chat ? PREVIEW_CHAT : PREVIEW_TALK });
   if (name !== 'play' && name !== 'hud') u.open(name, opts);
   return u;
 }

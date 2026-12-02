@@ -7,3 +7,4 @@ import './summary.js';
 import './settings.js';
 import './report.js';
 import './shop.js';
+import './talk.js';

@@ -321,10 +321,6 @@
    "reader": "js/client/render/pixel.js",
    "round": 1
   },
-  "talk.charsPerSecond": {
-   "reader": "js/client/ui/talk.js",
-   "round": 1
-  },
   "coop.seatKeepMinutes": {
    "reader": "server/hub.js",
    "round": 4

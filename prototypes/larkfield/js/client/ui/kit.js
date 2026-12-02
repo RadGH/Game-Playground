@@ -54,7 +54,7 @@ export function firstUseful(el) {
   return el.querySelector('[data-primary]:not([disabled]), .lf-win-body button:not([disabled]):not([data-close]), .lf-win-body input, .lf-win-foot .is-main:not([disabled]), .lf-win-foot button:not([disabled])');
 }
 
-export function openWin({ id, title: heading = '', sub = '', cls = '', size = '', tabs = null, tab = null, right = null, menu = null, render, foot = null, onClose = null, focus = true, back = 'Back' }) {
+export function openWin({ id, title: heading = '', sub = '', cls = '', size = '', tabs = null, tab = null, right = null, menu = null, render, foot = null, onClose = null, focus = true, back = 'Back', chrome = true, shadeCls = '' }) {
   const old = id && findWin(id);
   if (old) { if (tab) old.tab = tab; old.heading = heading || old.heading; old.render(); return old; }
   if (!escInstalled) {
@@ -66,7 +66,7 @@ export function openWin({ id, title: heading = '', sub = '', cls = '', size = ''
     }, true);
   }
   const shade = document.createElement('div');
-  shade.className = 'lf-shade';
+  shade.className = `lf-shade ${shadeCls}`.trim();
   const el = document.createElement('section');
   el.className = `lf-win ${size ? 'lf-win-' + size : ''} ${cls}`.trim();
   el.setAttribute('role', 'dialog');
@@ -81,15 +81,15 @@ export function openWin({ id, title: heading = '', sub = '', cls = '', size = ''
       const kept = sameTab && w.body ? keepView(el) : null;
       w.tabs = tabList();                    // badges worked out before the tab row is drawn (never one render behind)
       const r = typeof right === 'function' ? right(w) : right;
-      el.innerHTML = `<header class="lf-win-head"><button type="button" class="lf-win-back" data-close aria-label="${esc(back)}">${glyph('back', 20)}</button>`
+      el.innerHTML = (chrome ? `<header class="lf-win-head"><button type="button" class="lf-win-back" data-close aria-label="${esc(back)}">${glyph('back', 20)}</button>`
         + `<h2 class="lf-win-title">${esc(w.heading)}${w.sub ? ` <span class="lf-win-sub">${esc(w.sub)}</span>` : ''}</h2>`
         + (r ? `<div class="lf-win-right">${r}</div>` : '')
-        + (menu ? `<button type="button" class="lf-win-menu" data-menu aria-label="Menu">${glyph('menu', 20)}</button>` : '') + '</header>'
+        + (menu ? `<button type="button" class="lf-win-menu" data-menu aria-label="Menu">${glyph('menu', 20)}</button>` : '') + '</header>' : '')
         + (w.tabs ? `<nav class="lf-tabs" role="tablist" data-scroll-key="tabs">${w.tabs.map(t => `<button type="button" class="lf-tab" role="tab" data-tab="${esc(t.id)}" aria-selected="${t.id === w.tab}">${esc(t.label)}${t.badge ? `<span class="lf-tab-badge">${esc(t.badge)}</span>` : ''}</button>`).join('')}</nav>` : '')
         + '<div class="lf-win-body" data-scroll-key="body"></div>' + (foot ? '<footer class="lf-win-foot"></footer>' : '');
       w.body = el.querySelector('.lf-win-body');
       w.footEl = el.querySelector('.lf-win-foot');
-      el.querySelector('[data-close]').onclick = () => w.close();
+      el.querySelector('[data-close]')?.addEventListener('click', () => w.close());
       el.querySelector('[data-menu]')?.addEventListener('click', () => menu());
       el.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => w.setTab(b.dataset.tab); });
       const html = render?.(w.body, w.tab, w);
@@ -97,7 +97,7 @@ export function openWin({ id, title: heading = '', sub = '', cls = '', size = ''
       if (foot && w.footEl) { const f = typeof foot === 'function' ? foot(w.footEl, w) : foot; if (typeof f === 'string') w.footEl.innerHTML = f; }
       if (kept) restoreView(el, kept); else w.body.scrollTop = 0;
       w._lastTab = w.tab;
-      if (!shade.classList.contains('lf-full') && shade.isConnected) {
+      if (chrome && !shade.classList.contains('lf-full') && shade.isConnected) {
         const rc = el.getBoundingClientRect();
         if (rc.width >= innerWidth * 0.9 && rc.height >= innerHeight * 0.9) shade.classList.add('lf-full');
       }
@@ -117,7 +117,7 @@ export function openWin({ id, title: heading = '', sub = '', cls = '', size = ''
     },
     get open() { return stack.includes(w); },
   };
-  shade.addEventListener('pointerdown', e => { if (e.target === shade) w.close(); });
+  shade.addEventListener('pointerdown', e => { if (e.target === shade && chrome) w.close(); });
   stack.push(w);
   (document.getElementById('ui') || document.body).append(shade);
   w.render();

@@ -63,6 +63,8 @@ export default {
     { name: 'ui-fish-aim', open: ui('fish-aim', {}, 'play') },
     { name: 'ui-fish-reel', open: ui('fish-reel', {}, 'play') },
     { name: 'ui-fish-done', open: ui('fish-done', {}, 'play') },
+    { name: 'ui-map', open: ui('map', {}, 'map', 60000), input: async page => { await page.waitForSelector('.lf-map-stage', { timeout: 60000 }); await page.locator('.lf-map-pin.is-shop, .lf-map-pin.is-buyer').first().click(); await page.waitForTimeout(300); }, area: '.lf-win' },
+    { name: 'ui-map-person', open: async page => { await ui('map', { person: 'agnes' }, 'map', 60000)(page); await page.waitForSelector('.lf-map-stage', { timeout: 60000 }); } },
     { name: 'ui-perk', open: ui('perk'), input: ['click:[data-pick]', 'wait:500'], close: esc },
   ],
 };

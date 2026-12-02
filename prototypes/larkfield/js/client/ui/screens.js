@@ -12,5 +12,6 @@ import './people.js';
 import './animals.js';
 import './woodpile.js';
 import './cook.js';
+import './map.js';
 import './talk.js';
 import './icon-sheet.js';

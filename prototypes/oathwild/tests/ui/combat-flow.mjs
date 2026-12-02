@@ -57,18 +57,19 @@ const spawn = async still => { for (let k = 0; k < 5; k++) { await page.evaluate
 check(await spawn(true), 'a skeleton stands in front (dev world)');
 // face it: aim the camera at it (the game's own look-at for a target)
 await page.evaluate(() => { const p = window.app.play, me = p.meState(); const f = p.unitsState().filter(u => u.hostile && /Skeleton/.test(u.name || '')).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; if (f) { p.S.target = f.id; p.cam.setYaw(Math.atan2(f.x - me.x, f.z - me.z)); } });
-const attackDown = async () => { if (phone) { const b = await page.$('[data-tb="attack"]'); const bx = await b.boundingBox(); await page.touchscreen.tap(bx.x + bx.width / 2, bx.y + bx.height / 2); } else { await page.mouse.move(640, 110); await page.mouse.down(); } };
+const attackDown = async () => { if (phone) { const b = await page.$('[data-tb="attack"]'); const bx = await b?.boundingBox(); if (bx) await page.touchscreen.tap(bx.x + bx.width / 2, bx.y + bx.height / 2); } else { await page.mouse.move(640, 110); await page.mouse.down(); } };
 const attackUp = async () => { if (!phone) await page.mouse.up(); };
 await page.evaluate(() => { window.__ev = []; });
 await attackDown();
-await page.waitForTimeout(5000);   // (a software-drawn page steps slowly: give it time)
+if (phone) { await page.waitForTimeout(1200); check((await me()).sheathed === false, '#214 attacking draws the weapon'); }
+await page.waitForTimeout(phone ? 3800 : 5000);   // (a software-drawn page steps slowly: give it time)
 const ev1 = await page.evaluate(() => window.__ev);
 console.log('events:', ev1.length, [...new Set(ev1.map(e => e.t))].join(','), 'me', JSON.stringify(await page.evaluate(() => window.app.play.meState())), 'foes', JSON.stringify(await page.evaluate(() => window.app.play.unitsState().filter(u => u.hostile).map(u => [u.name, Math.round(u.x), Math.round(u.z), u.hp]).slice(0, 4))));
 const myId = (await me()).id;
 const sw = ev1.find(e => e.t === 'swing' && e.who === myId), hit = ev1.find(e => (e.t === 'hit' || e.t === 'miss') && (e.from === myId || e.who === myId) && e.ms >= (sw?.ms ?? 0));
 check(!!sw, `#215 a swing event (lands in ${sw?.hitIn} s)`);
 check(!!hit, `#215 its blow follows (${hit ? hit.ms - sw.ms : '?'} ms after the swing event)`);
-check((await me()).sheathed === false, '#214 attacking draws the weapon');
+if (!phone) check((await me()).sheathed === false, '#214 attacking draws the weapon');
 await shot('2-swing');
 // #192: Cleave pressed while the attack is held goes off at once
 await page.evaluate(() => { window.__ev = []; });
@@ -85,6 +86,8 @@ await page.evaluate(() => { window.__ev = []; window.__nums = []; const h = wind
 await spawn(false);
 await page.evaluate(() => { const p = window.app.play, me = p.meState(); const f = p.unitsState().filter(u => u.hostile && /Skeleton/.test(u.name || '')).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; if (f) { p.S.target = f.id; p.cam.setYaw(Math.atan2(f.x - me.x, f.z - me.z)); } });
 await attackDown();
+// (a phone's Attack button is a tap a swing: keep tapping as a player would)
+for (let k = 0; phone && k < 60 && !(await page.evaluate(() => window.__ev.some(e => e.t === 'death'))); k++) { await attackDown(); await page.waitForTimeout(700); }
 await page.waitForFunction(() => window.__ev.some(e => e.t === 'death'), null, { timeout: 90000, polling: 100 }).catch(() => {});
 await attackUp();
 await page.waitForTimeout(300);

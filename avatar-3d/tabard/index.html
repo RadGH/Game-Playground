@@ -23,12 +23,14 @@
     <button role="tab" data-tab="factions">Factions</button>
     <button role="tab" data-tab="compare">Comparison</button>
     <button role="tab" data-tab="crowd">Crowd test</button>
+    <button role="tab" data-tab="avatar">Avatar</button>
   </nav>
 </header>
 
 <main class="tb-main">
   <section class="tb-stage-wrap">
     <div id="stage" class="tb-stage"></div>
+    <div id="av-view" class="av-view" aria-live="polite"></div>
     <div id="loading" class="tb-loading">Loading characters…</div>
   </section>
 
@@ -256,6 +258,36 @@
         <div class="tb-chips" id="r-outfits"></div>
         <div class="tb-chips" id="r-share"></div>
         <dl class="tb-stats" id="r-stats"></dl>
+      </section>
+    </div>
+
+    <!-- Avatar (round G, G12): the character in a portrait frame (js/portrait.js — games use the same module).
+         ?ap=dialog|party|nameplate ?aset=<set>|look ?ahelm=<head item>|none ?abody= ?ayaw= ?atilt= ?afov= ?azoom= ?acrop= ?aframe= ?agrid=1 -->
+    <div class="tb-pane" data-pane="avatar">
+      <section class="tb-card">
+        <h2>Portrait</h2>
+        <p class="tb-note">The character as a game shows it beside what they say, in a party list or on a nameplate. A fixed light, framed so tall helmets and wide shoulder guards fit.</p>
+        <div class="tb-chips" id="av-preset" aria-label="Portrait size"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Who</h2>
+        <div class="tb-chips" id="av-body" aria-label="Body"></div>
+        <div class="av-row"><span>Outfit</span><div class="av-stepper" id="av-set"></div></div>
+        <div class="av-row"><span>Helmet</span><div class="av-stepper" id="av-helm"></div></div>
+        <div class="tb-chips"><button class="tb-chip" id="av-grid">Every set</button><button class="tb-chip" id="av-save">Save picture</button></div>
+      </section>
+      <section class="tb-card">
+        <h2>Fine-tune</h2>
+        <label class="tb-range">Turn <output id="av-yaw-out"></output><input type="range" id="av-yaw" min="-70" max="70" step="1"></label>
+        <label class="tb-range">Tilt <output id="av-tilt-out"></output><input type="range" id="av-tilt" min="-20" max="35" step="1"></label>
+        <label class="tb-range">Lens (narrow to wide) <output id="av-fov-out"></output><input type="range" id="av-fov" min="10" max="60" step="1"></label>
+        <label class="tb-range">Zoom <output id="av-zoom-out"></output><input type="range" id="av-zoom" min="0.6" max="1.8" step="0.02"></label>
+        <h3 class="tb-sub">Crop</h3>
+        <div class="tb-chips" id="av-crop"></div>
+        <h3 class="tb-sub">Frame</h3>
+        <div class="tb-chips" id="av-frame"></div>
+        <div class="tb-chips tb-gap"><button class="tb-chip" id="av-reset">Back to this size's settings</button></div>
+        <p class="tb-note">Expressions: the face has none yet (it blinks); the portrait shows the calm face.</p>
       </section>
     </div>
   </aside>

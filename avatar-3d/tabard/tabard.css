@@ -191,3 +191,27 @@
 .tb-switch:disabled { opacity: .5; cursor: default; }
 .tb-show-note:empty { display: none; }
 .tb-show-note { margin: 8px 0 0; }
+
+/* Avatar tab (round G, G12): the portrait over the stage; big picture + the other sizes; "every set" grid */
+.av-view { display: none; position: absolute; inset: 0; z-index: 2; overflow: auto; padding: 12px; gap: 16px;
+  background: radial-gradient(ellipse at 50% 30%, #252b36, #12151b); align-items: center; justify-content: center; }
+.av-on .av-view { display: flex; }
+.av-view figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.av-view figcaption { color: var(--ink2); font-size: 12.5px; text-align: center; }
+.av-main { display: block; max-width: 100%; height: auto; filter: drop-shadow(0 6px 16px #000a); }
+.av-side { display: flex; flex-direction: column; gap: 16px; align-items: center; max-width: 100%; }
+.av-small { display: block; height: auto; filter: drop-shadow(0 3px 8px #0009); }
+.av-view.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: start; align-content: start; }
+.av-on .av-view.grid { display: grid; }
+.av-tile { display: block; width: 100%; height: auto; }
+.av-row { display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--ink2); }
+.av-stepper { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; min-width: 0; }
+.av-step { min-height: 44px; font-size: 20px; padding: 0; justify-content: center; }
+.av-step-name { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.av-step-name b { color: var(--ink); font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.av-step-name small { color: var(--ink2); font-size: 11.5px; }
+@media (max-width: 899px) {
+  .av-view { flex-direction: column; justify-content: flex-start; }
+  .av-side { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .av-view.grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}

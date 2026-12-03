@@ -9,6 +9,7 @@ import { FACE_OPTIONS, defaultLook } from './face.js';
 import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY, displayOf } from './preset.js';
 import { fmt } from '../../../shared/format.js';
 import { bannerPage } from './banner-page.js';
+import { avatarPage } from './avatar-page.js';
 import { padNav } from './pad-nav.js';
 import { addAnims } from './anims-extra.js';
 import { CLOTH_STYLE, setClothWind } from './cloth.js';
@@ -455,6 +456,10 @@ const BP = bannerPage({ D, view, T, $, chip, chipsInto, clearStage, loading,
   goTab: tab => setTab(tab),
 });
 
+// ------------------------------------------------------------------ avatar portraits (js/avatar-page.js, js/portrait.js)
+const AV = avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setTick: fn => { tick = fn; },
+  getPreset: () => dress.preset || migratePreset({ body: dress.body, set: dress.set || 'plate' }, D) });
+
 // ------------------------------------------------------------------ comparison
 const loader = new GLTFLoader();
 const cmp = { set: q.get('set') || 'leather', clip: q.get('clip') || 'idle' };
@@ -582,9 +587,10 @@ function drawCrowd(fps) {
 }
 
 // ------------------------------------------------------------------ tabs
-const SHOW = { dress: showDress, sets: showSets, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd };
+const SHOW = { dress: showDress, sets: showSets, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd, avatar: AV.showAvatar };
 async function setTab(tab) {
   T.ready = false; T.tab = tab;
+  document.body.classList.toggle('av-on', tab === 'avatar');   // the portrait covers the 3D stage on the Avatar tab
   for (const b of document.querySelectorAll('.tb-tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
   for (const p of document.querySelectorAll('.tb-pane')) p.classList.toggle('on', p.dataset.pane === tab);
   const u = new URL(location.href); u.searchParams.set('tab', tab); history.replaceState(null, '', u);

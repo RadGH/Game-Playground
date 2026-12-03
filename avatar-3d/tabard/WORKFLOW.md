@@ -413,6 +413,11 @@ repaint, no bake, no new model:
 - Rules learned: the hull includes rim teeth and spikes (the Scrap Buckler needs a 10 cm inset); an old painted emblem bigger
   than the field shows round the banner (grow the field, `emblem`); blurring the light less than ~8 px lets a bright emblem
   ghost through a pale banner.
+- **Banner shapes (F5, 2026-12-03):** `banner.shape` (js/banner.js `BANNER_SHAPES`, drawn by `shapePath`) replaces a field's own
+  `shape` when the field is not a shield hull (`fieldShape(banner, F.shape, !!F.poly)` in `bannerAtlas`): capes' crest fields,
+  tabard panels and flaps, chest crests. Outside the shape the item's painting shows (the plain copy on capes with an old
+  emblem). Code suffix `.<2-letter code>` on the division; old codes decode with no shape. Check: banner.test.js "banner
+  shapes", `tests/qa-banner-shapes.mjs` (3D sheet both bodies + the editor on desktop and phone, reload keeps the shape).
 - **Raised pieces under a banner (2026-12-03, weapons-round nits):** the Studded Targe's 26 iron studs and the Ridged Pavise's
   spine stood out of every banner as bumps and a stripe (their shading, not their paint). `tools/banner_hide.py` moves those
   parts of the baked prop (connected parts picked by size and place, `JOBS`) into a child node `banner_hide`; `tabard.js

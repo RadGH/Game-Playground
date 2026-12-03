@@ -6,7 +6,7 @@
 //   equipBanner(t, 'Redmarch Company');                     // later: a banner object, its short code, or a faction name/id
 //   const s = await factionSoldier('redmarch', 'highmoor'); // a soldier of a faction in an armour set
 //   const npc = await createTabard({ body: 'male', items: s.items, banner: s.banner });
-export { normalizeBanner, encodeBanner, decodeBanner, generateBanner, paintBanner, BANNER_AI } from './banner.js';
+export { normalizeBanner, encodeBanner, decodeBanner, generateBanner, paintBanner, BANNER_AI, BANNER_SHAPES } from './banner.js';
 import { normalizeBanner, generateBanner } from './banner.js';
 
 let FACTIONS = null;

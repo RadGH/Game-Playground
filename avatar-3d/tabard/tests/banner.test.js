@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   BANNER_FORMAT, BANNER_VERSION, MAX_LAYERS, PALETTE, DIVISIONS, CHARGES, isOrdinary, normalizeBanner, encodeBanner,
-  decodeBanner, generateBanner, luma, isMetal, DEFAULT_BANNER, BANNER_AI,
+  decodeBanner, generateBanner, luma, isMetal, DEFAULT_BANNER, BANNER_AI, BANNER_SHAPES, fieldShape,
 } from '../js/banner.js';
 import { migratePreset, normalizePreset, resolvePreset, presetJSON, PRESET_VERSION, BANNER_SLOTS } from '../js/preset.js';
 
@@ -46,6 +46,32 @@ test('the short code round-trips every banner and is safe in a URL and a preset'
   assert.equal(decodeBanner('2_plain_bl_-_-'), null);                                            // an unknown version is refused
   const custom = normalizeBanner({ field: { division: 'pale', colors: ['#123abc', '#fedcba'] }, layers: [{ charge: 'lion', color: '#00ff7f', mirror: true, rot: -45 }] });
   assert.deepEqual(decodeBanner(encodeBanner(custom)), custom);
+});
+
+test('banner shapes (F5): every shape rides in the short code; older codes keep each item own outline; shields keep theirs', () => {
+  const ids = Object.keys(BANNER_SHAPES);
+  for (const want of ['heater', 'kite', 'square', 'round', 'pennant', 'swallowtail', 'gonfalon']) assert.ok(ids.includes(want), want);
+  assert.equal(new Set(ids.map(id => BANNER_SHAPES[id].code)).size, ids.length, 'codes are unique');
+  for (const id of ids) {
+    assert.ok(BANNER_SHAPES[id].name && !/[_.]/.test(BANNER_SHAPES[id].code), id);
+    for (const b0 of [DEFAULT_BANNER, generateBanner('Ashford Wardens', { name: 'Ashford Wardens' })]) {
+      const b = normalizeBanner({ ...b0, shape: id }), code = encodeBanner(b);
+      assert.equal(b.shape, id); assert.match(code, /^[A-Za-z0-9_.~%-]+$/, code);
+      assert.deepEqual(decodeBanner(code), b, code);
+      assert.equal(normalizePreset({ ...migratePreset(null), banner: code }).banner.shape, id, 'a saved look keeps the shape');
+    }
+  }
+  // an older code (no shape) decodes with no shape: every item draws its own outline as before
+  const old = '1_quarterly_re-si_fess.go~stag.si.50.45.62_go.8';
+  assert.equal(decodeBanner(old).shape, undefined);
+  assert.equal(encodeBanner(decodeBanner(old)), old);
+  assert.equal(normalizeBanner({ ...DEFAULT_BANNER, shape: 'blob' }).shape, undefined);
+  // where it is drawn: cloth fields take the banner's shape, a shield's own outline (poly) never changes
+  const sw = normalizeBanner({ ...DEFAULT_BANNER, shape: 'swallowtail' });
+  assert.equal(fieldShape(sw, 'heater'), 'swallowtail');          // a cape's crest field
+  assert.equal(fieldShape(sw, 'rect'), 'swallowtail');            // a tabard panel
+  assert.equal(fieldShape(sw, 'poly', true), 'poly');             // a shield (its hull outline): a kite shield stays a kite
+  assert.equal(fieldShape(normalizeBanner(DEFAULT_BANNER), 'pennon'), 'pennon');   // no shape: the item's own
 });
 
 test('generator: same words, same banner; another variant, another banner; words pick charges and colours', () => {

@@ -300,6 +300,11 @@ available in oathwild", and "an editor the player can create their own banner, o
 - **Where it paints** (`js/brand.js`, `data/brand-areas.json`): see WORKFLOW §2i. Shields, capes, tabards (top panels front +
   back, flaps), chest crests on `breastplate_highmoor` and `cuirass_bulwark`. `createTabard({ banner, bannerOn })`,
   `actor.setBanner(banner | code | null, [slots])`, `actor.banner`, `actor.bannerOn` (slots: offhand, back, tabard, chest).
+- **Shape** (F5, 2026-12-03): `banner.shape` = heater, kite, square, round, pennant, swallowtail or gonfalon ("Hanging
+  banner"; `BANNER_SHAPES`) — the outline the banner takes on capes, tabards and chest crests. No shape = each item's own
+  outline (every banner made before shapes). Shields always keep their own outline (a kite shield shows a kite). It rides in
+  the short code as a suffix on the division (`1_plain.sw_…`); older codes have none. Editor: card **Shape** in the Banner
+  tab; Randomise / Make one / a faction keep the picked shape. Review: `tests/qa-banner-shapes.mjs` → `shots/banner-shapes/`.
 - **Saved look**: preset v2 (`js/preset.js`) adds `banner` and `bannerOn`; v1 looks load with no banner.
 - **Generate for me**: `generateBanner(words, { variant })` — seeded by the words (same words → same banner, "Another one" =
   the next variant); words pick charges and colours ("Harbour" → a ship, "Oak" → a tree, "Night" → black…); the rule of

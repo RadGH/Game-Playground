@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { createTabard, isBrandable, BANNER_SLOTS, CLIP_NAMES } from './tabard.js';
 import {
-  PALETTE, DIVISIONS, CHARGES, CHARGE_KINDS, MAX_LAYERS, isOrdinary, normalizeBanner, encodeBanner, generateBanner,
+  PALETTE, DIVISIONS, CHARGES, BANNER_SHAPES, CHARGE_KINDS, MAX_LAYERS, isOrdinary, normalizeBanner, encodeBanner, generateBanner,
   randomBanner, paintBanner, paintCharge, DEFAULT_BANNER,
 } from './banner.js';
 import { resolvePreset, migratePreset } from './preset.js';
@@ -46,6 +46,8 @@ export function bannerPage(ctx) {
     T.banner = nb; T.bannerCode = encodeBanner(nb);
   }
   const edit = fn => { const b = clone(ed.banner); fn(b); commit(b); };
+  /** A new design (randomise, make one, a faction) keeps the shape the traveller picked. */
+  const keepShape = b => (ed.banner?.shape ? { ...normalizeBanner(b), shape: ed.banner.shape } : b);
   /** A slider handler: live while dragging (no undo step), one undo step for the whole drag when it is let go. */
   const slide = mutate => (v, live) => {
     const x = clone(ed.banner); mutate(x, v);
@@ -86,7 +88,7 @@ export function bannerPage(ctx) {
     const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     paintBanner(g, ed.banner, { x: 14, y: 12, w: 136, h: 164, shape: 'heater', shade: true });
     g.fillStyle = '#6b5a3a'; g.fillRect(170, 8, 118, 6);                                   // the pole of the hanging banner
-    paintBanner(g, ed.banner, { x: 180, y: 14, w: 98, h: 168, shape: 'pennon', shade: true });
+    paintBanner(g, ed.banner, { x: 180, y: 14, w: 98, h: 168, shape: ed.banner.shape || 'pennon', shade: true });   // the shape it takes on cloth
   }
 
   // ---- controls. Everything is redrawn after a step; the focused control (data-k) keeps focus (keyboard / controller)
@@ -126,7 +128,7 @@ export function bannerPage(ctx) {
 
   function drawEditor() {
     if (!ed.banner) return;
-    keepFocus(() => { drawTools(); drawField(); drawLayers(); drawBorder(); drawShowsOn(); drawStarts(); drawViews(); });
+    keepFocus(() => { drawTools(); drawField(); drawShape(); drawLayers(); drawBorder(); drawShowsOn(); drawStarts(); drawViews(); });
   }
   function drawTools() {
     const b = ed.banner;
@@ -134,7 +136,7 @@ export function bannerPage(ctx) {
     $('#b-tools').replaceChildren(
       btn('Undo', 'undo', () => { if (!ed.undo.length) return; ed.redo.push(encodeBanner(ed.banner)); commit(ed.undo.pop(), { push: false }); }, { aria: 'Undo' }),
       btn('Redo', 'redo', () => { if (!ed.redo.length) return; ed.undo.push(encodeBanner(ed.banner)); commit(ed.redo.pop(), { push: false }); }),
-      btn('Randomise', 'random', () => commit(randomBanner())),
+      btn('Randomise', 'random', () => commit(keepShape(randomBanner()))),
       btn('Start over', 'reset', () => commit(DEFAULT_BANNER)));
     $('#b-tools').querySelector('[data-k="undo"]').disabled = !ed.undo.length;
     $('#b-tools').querySelector('[data-k="redo"]').disabled = !ed.redo.length;
@@ -154,6 +156,15 @@ export function bannerPage(ctx) {
       const sw = el('i', 'tb-bn-dot'); sw.style.background = cols[i]; c.prepend(sw); return c;
     }) : []));
     $('#b-cols').replaceChildren(colorRow('fieldcol', cols[ed.colorFor], hex => edit(x => { x.field.colors[ed.colorFor] = hex; })));
+  }
+  /** Shape on cloth (F5): the item's own outline (no shape: older banners) or one of BANNER_SHAPES. */
+  function drawShape() {
+    const b = ed.banner, plain = { field: b.field, layers: [] };
+    const tile = (id, name, shape) => {
+      const t = btn('', `shape:${id || 'own'}`, () => edit(x => { if (id) x.shape = id; else delete x.shape; }), { cls: 'tb-bn-tile', on: (b.shape || null) === id, aria: name });
+      t.append(bannerCanvas(plain, 38, 46, shape, false), el('span', null, name)); return t;
+    };
+    $('#b-shape').replaceChildren(tile(null, "Item's own", 'heater'), ...Object.entries(BANNER_SHAPES).map(([id, sh]) => tile(id, sh.name, id)));
   }
   function layerName(l) { return CHARGES[l.charge]?.name || l.charge; }
   function drawLayers() {
@@ -238,7 +249,7 @@ export function bannerPage(ctx) {
   function drawStarts() {
     const F = FACTIONS, box = $('#b-factions'); if (!F) return;
     box.replaceChildren(...Object.entries(F.factions).map(([id, f]) => {
-      const b = btn('', `faction:${id}`, () => commit(f.banner), { cls: 'tb-bn-tile tb-bn-faction', aria: f.name });
+      const b = btn('', `faction:${id}`, () => commit(keepShape(f.banner)), { cls: 'tb-bn-tile tb-bn-faction', aria: f.name });
       b.append(bannerCanvas(f.banner, 40, 48), el('span', null, f.name)); return b;
     }));
   }
@@ -253,7 +264,7 @@ export function bannerPage(ctx) {
     x.layers.push({ charge: 'star', color: metal, x: 0.5, y: 0.46, scale: 0.35 }); ed.sel = x.layers.length - 1; ed.chargeKind = 'sky';
   }));
   let variant = 0;
-  const gen = () => { const t = $('#b-gen').value.trim() || ed.banner?.name || 'Traveller'; commit(generateBanner(t, { variant, name: t })); };
+  const gen = () => { const t = $('#b-gen').value.trim() || ed.banner?.name || 'Traveller'; commit(keepShape(generateBanner(t, { variant, name: t }))); };
   $('#b-gen-go').addEventListener('click', () => { variant = 0; gen(); });
   $('#b-gen-again').addEventListener('click', () => { variant++; gen(); });
   $('#b-gen').addEventListener('keydown', e => { if (e.key === 'Enter') { variant = 0; gen(); } });

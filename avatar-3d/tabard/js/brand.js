@@ -15,7 +15,7 @@
 // A record with `plain` (an emblem-free copy of the painting, tools/plain_emblem.py) is swapped in while a banner shows,
 // so an old painted emblem bigger than the field never ghosts round it (Wayfarer tree, Crimson Herald stag).
 import * as THREE from 'three';
-import { paintBanner, encodeBanner, normalizeBanner } from './banner.js';
+import { paintBanner, encodeBanner, normalizeBanner, fieldShape } from './banner.js';
 
 const AREAS_URL = new URL('../data/brand-areas.json', import.meta.url);
 let AREAS = null;
@@ -159,7 +159,8 @@ export function bannerAtlas(L, banner) {
   const g = cv.getContext('2d');
   for (const F of L.fields) {
     const [x, y, w, h] = F.tile;
-    paintBanner(g, banner, { x, y, w, h, shape: F.shape, poly: F.poly });
+    // the banner's own shape on cloth (capes, tabards, crests); a shield's field keeps its outline (F5 2026-12-03)
+    paintBanner(g, banner, { x, y, w, h, shape: fieldShape(banner, F.shape, !!F.poly), poly: F.poly });
     if (F.hole) {   // leave the boss as painted: a round hole in the middle of the field
       const rx = F.hole / F.box[2] * w, ry = F.hole / F.box[3] * h;
       g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.restore();

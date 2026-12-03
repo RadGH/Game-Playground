@@ -28,5 +28,10 @@
   },
   "wyrmroad": {
     "js/render/tabard-look.js": "Tabard saved-look id table (2026-12-01, helper G); Wyrmroad does not save/load Tabard presets yet — wired in when it does"
+  },
+  "larkfield": {
+    "js/sim/crates.js": "round 3 (helper V): the vehicle sim, tested by tests/sim/vehicle*.test.mjs; the lead wires createFleet into js/sim/world.js in L10",
+    "js/sim/trailer.js": "round 3 (helper V): loaded by js/sim/vehicle.js once world.js uses it (lead, L10)",
+    "js/sim/vehicle.js": "round 3 (helper V): createFleet for js/sim/world.js + the client prediction (lead, L10); remove these three lines then"
   }
 }

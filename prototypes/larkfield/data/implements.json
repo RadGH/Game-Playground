@@ -1,48 +1,272 @@
 {
-  "_doc": "Tractor attachments and the trailer (PLAN §2.6). width = tiles across; verbs = the SAME tile verbs the hand tools call (one code path for crop rules); crates / logs = what a trailer carries; hitches = vehicles it fits. Helper V owns this file from round 3.",
-  "tiller": {
-    "name": "Tiller",
-    "price": 6000,
-    "width": 3,
-    "verbs": [
-      "till",
-      "clear"
-    ],
-    "turnsIn": [
-      "spent",
-      "clover"
-    ],
-    "hitches": [
-      "tractor"
-    ],
-    "unlock": {
-      "farmLevel": 6
-    },
-    "shop": "pikes",
-    "look": {
-      "kit": "vehiclekit",
-      "art": "tiller"
-    }
+ "_doc": "Tractor attachments and trailers (PLAN §2.6). Helper V owns this file. width = tiles across the work bar (bar = its z from the mount, model metres; front: true = the front mount); verbs = the SAME tile verbs the hand tools call, once per tile the bar crosses (js/sim/vehicle.js workImplement → js/sim/farm.js VERBS); size / centre / x = the footprint from the mount point (the never-hurt boxes); trailers: tongue = metres from the bed centre to the hitch eye, axle = z of the axle, crates / logs = what it carries, animals = livestock spaces; hitches = vehicles it fits. Hoppers: seeds (kinds, total), tank, hopper (items), logs. look = Vehicle Kit art.",
+ "tiller": {
+  "name": "Tiller",
+  "price": 6000,
+  "kind": "implement",
+  "width": 3,
+  "bar": -0.75,
+  "verbs": [
+   "till",
+   "clear"
+  ],
+  "turnsIn": [
+   "spent",
+   "clover",
+   "weed"
+  ],
+  "size": [1.18, 3],
+  "centre": -0.59,
+  "x": 0,
+  "hitches": [
+   "tractor"
+  ],
+  "unlock": {
+   "farmLevel": 6
   },
-  "trailer": {
-    "name": "Trailer",
-    "price": 4000,
-    "width": 0,
-    "verbs": [],
-    "crates": 12,
-    "logs": 8,
-    "hitches": [
-      "tractor",
-      "pickup",
-      "jeep"
-    ],
-    "unlock": {
-      "farmLevel": 5
-    },
-    "shop": "pikes",
-    "look": {
-      "kit": "vehiclekit",
-      "art": "trailer"
-    }
+  "shop": "pikes",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "tiller"
   }
+ },
+ "wide_tiller": {
+  "name": "Wide tiller",
+  "price": 8000,
+  "kind": "implement",
+  "width": 5,
+  "bar": -0.75,
+  "verbs": [
+   "till",
+   "clear"
+  ],
+  "turnsIn": [
+   "spent",
+   "clover",
+   "weed"
+  ],
+  "size": [1.18, 5],
+  "centre": -0.59,
+  "x": 0,
+  "hitches": [
+   "tractor"
+  ],
+  "unlock": {
+   "farmLevel": 9
+  },
+  "shop": "pikes",
+  "note": "price on top of the tiller",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "wide_tiller"
+  }
+ },
+ "seeder": {
+  "name": "Seeder",
+  "price": 8000,
+  "kind": "implement",
+  "width": 3,
+  "bar": -1,
+  "verbs": [
+   "fertilise",
+   "plant"
+  ],
+  "seeds": {
+   "kinds": 3,
+   "total": 300
+  },
+  "size": [1.28, 3],
+  "centre": -0.64,
+  "x": 0,
+  "hitches": [
+   "tractor"
+  ],
+  "unlock": {
+   "farmLevel": 6
+  },
+  "shop": "pikes",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "seeder"
+  }
+ },
+ "waterer": {
+  "name": "Waterer",
+  "price": 9000,
+  "kind": "implement",
+  "width": 3,
+  "bar": -1.6,
+  "verbs": [
+   "water"
+  ],
+  "tank": 150,
+  "refillSeconds": 3,
+  "size": [1.64, 3],
+  "centre": -0.82,
+  "x": 0,
+  "hitches": [
+   "tractor"
+  ],
+  "unlock": {
+   "farmLevel": 7
+  },
+  "shop": "pikes",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "waterer"
+  }
+ },
+ "harvester": {
+  "name": "Harvester (pull-type)",
+  "price": 15000,
+  "kind": "implement",
+  "width": 3,
+  "bar": -0.82,
+  "verbs": [
+   "harvest"
+  ],
+  "hopper": 200,
+  "size": [3.04, 4],
+  "centre": -1.48,
+  "x": 0.5,
+  "hitches": [
+   "tractor"
+  ],
+  "unlock": {
+   "farmLevel": 8
+  },
+  "shop": "pikes",
+  "note": "regrowers stay; the hopper empties into a trailer or the bin",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "harvester"
+  }
+ },
+ "mower": {
+  "name": "Mower",
+  "price": 5000,
+  "kind": "implement",
+  "width": 3,
+  "bar": -0.95,
+  "verbs": [
+   "scythe"
+  ],
+  "mows": true,
+  "size": [1.65, 3],
+  "centre": -0.82,
+  "x": 0,
+  "hitches": [
+   "tractor"
+  ],
+  "unlock": {
+   "farmLevel": 7
+  },
+  "shop": "pikes",
+  "note": "grass to hay at 100 % into the silo",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "mower"
+  }
+ },
+ "log_grapple": {
+  "name": "Log grapple",
+  "price": 7000,
+  "kind": "implement",
+  "width": 0,
+  "bar": -0.75,
+  "verbs": [],
+  "logs": 4,
+  "size": [1.93, 1.3],
+  "centre": -0.96,
+  "x": 0,
+  "hitches": [
+   "tractor"
+  ],
+  "unlock": {
+   "farmLevel": 7,
+   "skill": {
+    "forestry": 4
+   }
+  },
+  "shop": "pikes",
+  "note": "loads logs, stumps and fallen trees (4 in its cradle), unloads at the woodpile",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "log_grapple"
+  }
+ },
+ "snow_plough": {
+  "name": "Snow plough",
+  "price": 3000,
+  "kind": "implement",
+  "width": 3,
+  "bar": 0.8,
+  "front": true,
+  "verbs": [],
+  "plough": true,
+  "size": [1.4, 2.77],
+  "centre": 0.68,
+  "x": 0.16,
+  "hitches": [
+   "tractor"
+  ],
+  "unlock": {
+   "farmLevel": 9
+  },
+  "shop": "pikes",
+  "note": "clears farm paths; the town pays 300 on snow days for the main roads before 10:00",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "snow_plough"
+  }
+ },
+ "trailer": {
+  "name": "Trailer",
+  "price": 4000,
+  "kind": "trailer",
+  "crates": 12,
+  "logs": 8,
+  "tongue": 2.65,
+  "axle": -0.15,
+  "size": [3, 2.26],
+  "centre": 0,
+  "hitches": [
+   "tractor",
+   "pickup",
+   "jeep"
+  ],
+  "unlock": {
+   "farmLevel": 5
+  },
+  "shop": "pikes",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "trailer"
+  }
+ },
+ "livestock_trailer": {
+  "name": "Livestock trailer",
+  "price": 6000,
+  "kind": "trailer",
+  "crates": 0,
+  "logs": 0,
+  "animals": 4,
+  "tongue": 2.75,
+  "axle": -0.15,
+  "size": [3.2, 2.26],
+  "centre": 0,
+  "hitches": [
+   "tractor",
+   "pickup",
+   "jeep"
+  ],
+  "unlock": {
+   "farmLevel": 6
+  },
+  "shop": "pens",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "livestock_trailer"
+  }
+ }
 }

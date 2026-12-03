@@ -80,8 +80,8 @@ def place_matrix(pr, pivot):
     """A head prop's extra seat on the head, in prop space (data/props.json place): turn = degrees it tips back about
     the side-to-side axis through the head's middle (front edge up, back edge down — a hat pushed back off the
     eyes), lift = metres up. A rigid move, so the painting still fits (no repaint). Used by the sockets AND the checks."""
-    t = math.radians(pr.get("place", {}).get("turn", 0)); lift = pr.get("place", {}).get("lift", 0)
-    return (Matrix.Translation(Vector((0, 0, lift))) @ Matrix.Translation(pivot) @ Matrix.Rotation(-t, 4, "X")   # +X turn would tip the front DOWN
+    t = math.radians(pr.get("place", {}).get("turn", 0)); lift = pr.get("place", {}).get("lift", 0); back = pr.get("place", {}).get("back", 0)   # back: metres toward the nape (old great helms, 2026-12-03)
+    return (Matrix.Translation(Vector((0, back, lift))) @ Matrix.Translation(pivot) @ Matrix.Rotation(-t, 4, "X")   # +X turn would tip the front DOWN
             @ Matrix.Translation(-pivot))
 
 
@@ -524,6 +524,104 @@ def part_spikes(bm, tips):
         d = d.normalized(); tube(bm, [base, base + d * 0.04, base + d * 0.075], [r, r * 0.55, 0.002], n=6)
 
 
+# ------------------------------------------------------------------ armour sets 2 (item 2, 2026-12-03): more head + pad parts
+def part_crown(bm, H, z0, pad, n_pts=8, h=0.045, w=0.028):
+    """A crown on a band at height z0: n_pts pointed peaks all round (taller at the front), each a flat blade on the
+    head's real outline `pad` out, with a ball on its tip."""
+    band = [hug_ring(H, z0 + dz, 32, pad) for dz in (-0.012, 0.0, 0.012)]
+    loft(bm, band, cap0=False, cap1=False)
+    for i in range(n_pts):
+        a = -math.pi / 2 + 2 * math.pi * i / n_pts; k = 1.0 if i == 0 else (0.8 if i in (1, n_pts - 1) else 0.65)
+        b0 = hug_point(H, a, z0, pad + 0.004); nrm = Vector((math.cos(a), math.sin(a), 0))
+        hh = h * k; path = [b0 + Vector((0, 0, dz)) + nrm * (0.08 * dz) for dz in (-0.01, hh * 0.35, hh * 0.75, hh)]
+        tube(bm, path, [w * 0.6, w * 0.75, w * 0.4, 0.004], n=6, flat=(Vector((0, 0, 1)).cross(nrm), 0.35), cap1=True)
+        g = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.011 * (1.2 if i == 0 else 1.0))
+        for v in g["verts"]: v.co = v.co + path[-1] + Vector((0, 0, 0.006))
+
+
+def part_rays(bm, H, z0, n_rays=12):
+    """A sun crown's rays: flat pointed blades all round the band, leaning out, long and short in turn."""
+    for i in range(n_rays):
+        a = -math.pi / 2 + 2 * math.pi * i / n_rays; ln = 0.085 if i % 2 == 0 else 0.055
+        if abs(math.sin(a) - 1) < 0.3: ln *= 0.7                                         # shorter at the back
+        b0 = hug_point(H, a, z0, 0.01); nrm = Vector((math.cos(a), math.sin(a), 0))
+        d = (Vector((0, 0, 1)) + nrm * 0.45).normalized()
+        path = [b0 + d * (ln * t) for t in (-0.1, 0.3, 0.65, 1.0)]
+        tube(bm, path, [0.016, 0.019, 0.012, 0.002], n=6, flat=(Vector((0, 0, 1)).cross(nrm), 0.3), cap1=True)
+
+
+def part_antlers(bm, H, z0):
+    """Two branching antlers from the temples: a main beam up, out and back with three tines each."""
+    for s in (1, -1):
+        st = hug_point(H, math.radians(-90 + s * 62), z0 + 0.012, 0.004)
+        beam = [st + Vector((s * 0.06 * t, 0.05 * t * t, 0.2 * t)) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+        tube(bm, beam, [0.016, 0.015, 0.013, 0.011, 0.008, 0.003], n=7, cap1=True)
+        for t, d, ln in ((0.35, Vector((s * 0.5, -0.6, 0.7)), 0.06), (0.62, Vector((s * 0.7, -0.2, 0.75)), 0.065), (0.82, Vector((-s * 0.2, 0.6, 0.8)), 0.05)):
+            b = st + Vector((s * 0.06 * t, 0.05 * t * t, 0.2 * t)); d = d.normalized()
+            tube(bm, [b, b + d * ln * 0.5, b + d * ln], [0.009, 0.007, 0.002], n=6, cap1=True)
+
+
+def part_feather(bm, H, z0):
+    """One long feather tucked into a hat band on the left side, sweeping up and back."""
+    st = hug_point(H, math.radians(-90 + 70), z0 + 0.01, 0.02)
+    path = [st + Vector((0.03 * t, 0.16 * t, 0.12 * math.sin(t * 1.4))) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+    tube(bm, path, [0.006, 0.026, 0.032, 0.03, 0.02, 0.003], n=6, flat=(Vector((1, 0, 0)), 0.18), cap1=True)
+
+
+def part_goggles(bm, H, z0, pad):
+    """Two round brass goggles pushed up on the brow (lenses facing forward and a little up)."""
+    for s in (1, -1):
+        a = math.radians(-90 + s * 24); b = hug_point(H, a, z0, pad); nrm = Vector((math.cos(a), math.sin(a), 0.35)).normalized()
+        rings_ = []
+        for dd, rr in ((-0.004, 0.026), (0.012, 0.03), (0.024, 0.029), (0.026, 0.022), (0.02, 0.02)):
+            c = b + nrm * dd; u = nrm.orthogonal().normalized(); w = nrm.cross(u)
+            rings_.append([c + (u * math.cos(2 * math.pi * j / 12) + w * math.sin(2 * math.pi * j / 12)) * rr for j in range(12)])
+        loft(bm, rings_, cap0=True, cap1=True)
+    box(bm, hug_point(H, -math.pi / 2, z0, pad + 0.012), 0.03, 0.012, 0.012)            # the bridge
+
+
+def part_turban(bm, H, zb, pad):
+    """A cloth turban wound round a helm's lower edge (zb(a): the rim's height round the head, above the brow at the
+    front): two fat rolls just above the rim, the upper one tipped toward the front."""
+    for k, (dz, tilt, r) in enumerate(((0.026, 0.0, 0.021), (0.052, 0.01, 0.019))):
+        ring_ = hug_ring(H, lambda a, dz=dz, tilt=tilt: zb(a) + dz - tilt * math.sin(a), 24, pad + r * 0.8)
+        tube(bm, ring_ + [ring_[0]], [r] * 25, n=8)
+
+
+def part_aventail(bm, H, z_top, pad, drop=0.13):
+    """A mail curtain hanging from a helm's rim round the sides and back (open at the face), flaring onto the shoulders."""
+    rows = []; n = 17
+    for k, t in enumerate((0.0, 0.33, 0.66, 1.0)):
+        z = z_top - drop * t; row = []
+        for i in range(n):
+            a = -math.pi / 2 + math.radians(58) + (2 * math.pi - 2 * math.radians(58)) * i / (n - 1)
+            row.append(hug_point(H, a, z, pad + 0.02 * t + 0.03 * t * t))
+        rows.append(row)
+    loft_open(bm, rows)
+
+
+def part_tricorne(bm, H, base, flat):
+    """A tricorne's brim: out from the band and turned UP between three points (front, back-left, back-right)."""
+    c = Vector((0, H["cy"], 0)); rows = []
+    for out, down in ((0.0, 0.0), (0.035, 0.008), (0.07, 0.012), (0.095, 0.014), (0.098, 0.022), (0.06, 0.016), (0.0, 0.01)):
+        row = []
+        for p in base:
+            q = Vector((p.x, p.y - c.y, 0)); a = math.atan2(q.y, q.x)
+            k = math.sin(1.5 * (a + math.pi / 2)) ** 2                                   # 0 at the three points, 1 between
+            o = out * (1 - 0.3 * k); up = 1.5 * k * o                                  # turned up steeply between the points
+            row.append(p + q.normalized() * o + Vector((0, 0, up - down * (1 - k))))
+        rows.append(row)
+    loft(bm, rows, cap0=False, cap1=False)
+
+
+def part_crest_spikes(bm, H, top, n=5):
+    """A row of spikes along the top of a helm from the brow to the back."""
+    for i in range(n):
+        t = i / (n - 1); y = H["y0"] + 0.03 + (H["y1"] - H["y0"] - 0.06) * t
+        z = top + 0.03 - 0.06 * (2 * t - 1) ** 2
+        part_spikes(bm, [(Vector((0, y, z)), Vector((0, 0.25 * (t - 0.5), 1)), 0.022 if 0 < i < n - 1 else 0.016)])
+
+
 # ------------------------------------------------------------------ held items (fal rebuild, 2026-12-03)
 # The fal.ai held items (avatar-3d/fal/data/catalog.json, kind "held") rebuilt as Tabard props: shape "held" builds a
 # weapon from build.pieces, a list of simple pieces in the fal weapon convention (long axis +Z, front -Y, origin = the
@@ -774,6 +872,81 @@ def cape_shape(bm, shape, spec, rigid):
             mark(lambda: loft(bm, rings_))
 
 
+def lame_skirt(bm, pid, k_lames, sc, rot, rim_r=0.135, rim_h=-0.06, rim_c=0.02):
+    """Pauldron lames (rebuilt 2026-12-03, lead's look: the old lames were flat strips 4 cm inside the dome's rim that the
+    seat's roll swung into the upper arm — dark boxes floating beside the arm). Now a skirt of k_lames overlapping
+    plates HANGING from the dome's lower rim down onto the upper arm: for every rim point on the outer side, a path from
+    the rim (just inside it) to the arm's surface (data/arm-fit.json: the arm under the pad in idle, both bodies,
+    in the pad's frame with its seat) and on 6–8 cm down the arm. Each lame is a thick plate along a stretch of those
+    paths; a higher lame sits outside the one below (shingles), the last one lies on the arm. Built in the worn frame
+    (the measured arm), then divided by the pad's scale (sc) so the final scale puts it back."""
+    fit = json.load(open(os.path.join(L.TABARD, "data", "arm-fit.json")))
+    # the arm was measured under a pad with fit["seat"]; this pad's own seat may differ: arm in this pad's frame
+    ref = seat_matrix({"place": {"seat": fit["seat"]}}); own = seat_matrix(PROPS[pid])
+    M = own.inverted() @ ref
+    p0 = M @ Vector(fit["p0"]); p1 = M @ Vector(fit["p1"]); d = (p1 - p0).normalized(); Lb = (p1 - p0).length
+    qs = {float(t): q for t, q in fit["q"].items()}; ts = sorted(qs)
+    def arm_r(t):   # the arm's radius at fraction t down the bone (90% of its points; smoothed, never under 6.2 cm)
+        vals = [qs[x][1] for x in ts if abs(x - t) <= 0.15]
+        return max(0.062, sum(vals) / len(vals)) if vals else 0.075
+    pad = 0.016; K = k_lames
+    n = 11; phis = [math.radians(-78 + 156 * i / (n - 1)) for i in range(n)]
+    paths = []
+    for ph in phis:
+        q = rot @ Vector((rim_c + rim_r * 0.96 * math.cos(ph), rim_r * 0.92 * 0.96 * math.sin(ph), rim_h + 0.004)) * sc
+        t = max(0.05, min(0.8, (q - p0).dot(d) / Lb)); c = p0 + d * (t * Lb)
+        out = q - c; out = out - d * out.dot(d)
+        if out.length < 1e-4: out = Vector((0, 0, 1))
+        out.normalize()
+        a = c + out * (arm_r(t) + pad)
+        if (q - c).length < (a - c).length: a = q + out * 0.004          # the rim is already on the arm
+        a2 = a + d * (0.03 + 0.017 * K)                                   # on down the arm: 6.4 cm (2 lames), 8.1 cm (3)
+        pts = [q, a, a2]; segs = [(pts[i + 1] - pts[i]).length for i in range(2)]; tot = sum(segs) or 1e-4
+        paths.append((pts, segs, tot, out))
+    def at(path, u):
+        pts, segs, tot, out = path; s = u * tot
+        if u < 0:   # above the rim, up inside the dome (the top lame's hidden top: no gap when the arm swings away)
+            up = pts[0] - pts[1]; up = up.normalized() if up.length > 1e-4 else out
+            return pts[0] + up * (-u * 0.1)
+        if s <= segs[0]: return pts[0].lerp(pts[1], s / max(segs[0], 1e-6))
+        return pts[1].lerp(pts[2], min(1.0, (s - segs[0]) / max(segs[1], 1e-6)))
+    def nrm(path, u):
+        p = at(path, u); t = max(0.0, min(0.9, (p - p0).dot(d) / Lb)); c = p0 + d * (t * Lb)
+        o = p - c; o = o - d * o.dot(d)
+        return o.normalized() if o.length > 1e-5 else path[3]
+    th = 0.007
+    lay = bm.faces.layers.int.get("lames") or bm.faces.layers.int.new("lames"); f0 = len(bm.faces)
+    for k in range(K):
+        u0 = max(0.0, k / K - (0.0 if k == 0 else 0.06)); u1 = min(1.0, (k + 1) / K + 0.05)
+        lift = 0.0045 * (K - 1 - k) + 0.002                                   # higher lames outside the lower ones
+        rows_o, rows_i = [], []
+        us = [u0 + (u1 - u0) * r / 3 for r in range(4)]
+        if k == 0: us = [-0.3] + us                                          # 3 cm on up under the dome
+        for r, u in enumerate(us):
+            ro, ri = [], []
+            for j, P_ in enumerate(paths):
+                nn = nrm(P_, u); p = at(P_, u)
+                # the lower edge rolls out a little (a lip), the plate is a little narrower at its sides
+                lip = 0.003 if r == len(us) - 1 else 0.0
+                ro.append((p + nn * (lift + th + lip)) / sc); ri.append((p + nn * lift) / sc)
+            rows_o.append(ro); rows_i.append(ri)
+        vo = [[bm.verts.new(p) for p in row] for row in rows_o]
+        vi = [[bm.verts.new(p) for p in row] for row in rows_i]
+        R = len(vo); C = len(vo[0])
+        for r in range(R - 1):
+            for j in range(C - 1):
+                bm.faces.new((vo[r][j], vo[r][j + 1], vo[r + 1][j + 1], vo[r + 1][j]))
+                bm.faces.new((vi[r][j], vi[r + 1][j], vi[r + 1][j + 1], vi[r][j + 1]))
+        for j in range(C - 1):                                             # top and bottom edges
+            bm.faces.new((vo[0][j], vi[0][j], vi[0][j + 1], vo[0][j + 1]))
+            bm.faces.new((vo[R - 1][j], vo[R - 1][j + 1], vi[R - 1][j + 1], vi[R - 1][j]))
+        for r in range(R - 1):                                             # the two ends
+            bm.faces.new((vo[r][0], vo[r + 1][0], vi[r + 1][0], vi[r][0]))
+            bm.faces.new((vo[r][C - 1], vi[r][C - 1], vi[r + 1][C - 1], vo[r + 1][C - 1]))
+    bm.faces.ensure_lookup_table()
+    for i in range(f0, len(bm.faces)): bm.faces[i][lay] = 1                # the bake puts them in their own node "lames"
+
+
 def build_mesh(pid):
     """The variant table: data/props.json build = {shape, parts}. shape picks the base model below (default: the prop's
     own id); parts adds pieces to it (wings, horns, plume, spikes, nasal, brim, earflaps, peak, lames, boss…). A new
@@ -901,7 +1074,8 @@ def build_mesh(pid):
         H = head_fit(); hx, y0, y1, cy, top = H["hx"], H["y0"], H["y1"], H["cy"], H["top"]
         n = 16; rings = []
         for z, k in ((-0.06, 1.06), (0.0, 1.08), (0.08, 1.12), (0.16, 1.12), (top - 0.03, 1.08), (top + 0.025, 0.86), (top + 0.045, 0.45)):
-            rings.append(ring(Vector((0, cy, z)), hx * k + 0.012, (y1 - y0) / 2 * k + 0.012, n, phase=-math.pi / 2))
+            pd = spec.get("pad", 0.012)   # armour sets 2: a roomier helm (Stormvane: the old 1.2 cm let the man's nape through by 6 mm)
+            rings.append(ring(Vector((0, cy + (pd - 0.012) * 0.5, z)), hx * k + pd, (y1 - y0) / 2 * k + pd, n, phase=-math.pi / 2))
         # flatten the face plate a little — but never behind the nose: the plate's flat sits 1.5 cm in front of the
         # face's most forward point (round 1 flattened at a fixed depth and the nose came through the eye slit)
         flat = y0 - 0.015
@@ -914,6 +1088,10 @@ def build_mesh(pid):
         if "plume" in parts: part_plume(bm, H, top + 0.045)
         if "wings" in parts: part_wings(bm, H, hx * 1.12 + 0.012)
         if "horns" in parts: part_horns(bm, H, hx * 1.12 + 0.012)
+        if "crown" in parts: part_crown(bm, H, top - 0.02, 0.026, h=0.05)
+        if "fin" in parts:   # armour sets 2: a tall flat crest along the top from brow to nape, highest in the middle
+            path = [Vector((0, y0 + 0.02 + (y1 - y0 + 0.02) * t, top + 0.03 + 0.055 * math.sin(math.pi * t) - 0.03 * t)) for t in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0)]
+            tube(bm, path, [0.02, 0.04, 0.055, 0.062, 0.058, 0.048, 0.032, 0.012], n=8, flat=(Vector((0, 0, 1)), 0.16), cap1=True)
     elif shape == "helm_open":
         # a rounded bascinet with a pointed crown and a hinged snouted visor, shut over the face
         H = head_fit(); hx, y0, y1, cy, top = H["hx"], H["y0"], H["y1"], H["cy"], H["top"]
@@ -932,6 +1110,7 @@ def build_mesh(pid):
                 row.append(pt)
             rows.append(row)
         loft_open(bm, rows)
+        if "crest" in parts: part_crest_spikes(bm, H, top + 0.01)
         for sgn in (1, -1):                                                              # hinge bosses
             h_ = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.022)
             for v in h_["verts"]: v.co = Vector((v.co.x * 0.6 + sgn * (hx * 1.12 + 0.03), v.co.y + cy - 0.01, v.co.z + 0.125))
@@ -959,11 +1138,22 @@ def build_mesh(pid):
                 return min(near) if near else H["y0"]
             path = [Vector((0, face_y(z) - 0.012, z)) for z in (brow + 0.01, brow - 0.02, 0.06, 0.035)]
             tube(bm, path, [0.014, 0.013, 0.012, 0.011], n=6, flat=(Vector((1, 0, 0)), 0.4), cap1=True)
+        if spec.get("tall"):   # armour sets 2: a taller crown (ranger hat, kettle hat): the top lifted, the band kept
+            zlo = brow + 0.02
+            for v in bm.verts:
+                if v.co.z > zlo: v.co.z += spec["tall"] * min(1.0, (v.co.z - zlo) / max(0.01, top - zlo))
         if "brim" in parts:
-            c = Vector((0, H["cy"], 0)); rows = []
-            for out, down in ((0.0, 0.0), (0.04, 0.016), (0.08, 0.04), (0.084, 0.05), (0.04, 0.026), (0.0, 0.01)):
+            c = Vector((0, H["cy"], 0)); rows = []; bw = spec.get("brim", 1.0)   # brim: width factor (armour sets 2)
+            for out, down in ((0.0, 0.0), (0.04 * bw, 0.016), (0.08 * bw, 0.04), (0.084 * bw, 0.05), (0.04 * bw, 0.026), (0.0, 0.01)):
                 rows.append([p + (Vector((p.x, p.y - c.y, 0)).normalized() * out) - Vector((0, 0, down)) for p in base])
             loft(bm, rows, cap0=False, cap1=False)
+        if "horns" in parts: part_horns(bm, H, H["hx"] + 0.03)
+        if "feather" in parts: part_feather(bm, H, zb(0.0))
+        if "tricorne" in parts: part_tricorne(bm, H, base, 0)
+        if "goggles" in parts: part_goggles(bm, H, brow + 0.04, pad + 0.012)
+        if "turban" in parts: part_turban(bm, H, zb, pad)
+        if "aventail" in parts: part_aventail(bm, H, zb(math.pi / 2) + 0.004, pad + 0.004)
+        if "crown" in parts: part_crown(bm, H, brow + 0.022, pad + 0.012, h=0.05)
         if "earflaps" in parts:
             for side in (0.0, math.pi):
                 rows = []
@@ -1032,6 +1222,8 @@ def build_mesh(pid):
         fy = rings[1][0].y
         path = [Vector((0, fy - 0.004 + 0.3 * (z - z0), z)) for z in (z0 - 0.012, z0 + 0.004, z0 + 0.022, z0 + 0.04, z0 + 0.058)]
         tube(bm, path, [0.013, 0.024, 0.026, 0.015, 0.003], n=6, flat=(Vector((1, 0, 0)), 0.3), cap1=True)
+        if "rays" in parts: part_rays(bm, H, z0)
+        if "antlers" in parts: part_antlers(bm, H, z0)
         if "tiara" in parts:   # armour pilot: a tiara — four more pointed leaf peaks rising off the band across the brow
             for da, hgt, w in ((-26, 0.042, 0.018), (26, 0.042, 0.018), (-50, 0.028, 0.015), (50, 0.028, 0.015)):
                 a = -math.pi / 2 + math.radians(da)
@@ -1066,9 +1258,25 @@ def build_mesh(pid):
     elif shape == "pauldron_bulwark":
         # left shoulder: a dome over the joint, its axis tipped outward, plus two lames below on the outer side
         n = 12; rings = []
-        for k, (h, r) in enumerate(((-0.06, 0.135), (-0.02, 0.14), (0.03, 0.13), (0.07, 0.1), (0.095, 0.055), (0.105, 0.01))):
+        fl = 0.02 if "flare" in parts else 0.0         # armour sets 2: the rim flares out like a bell
+        for k, (h, r) in enumerate(((-0.06, 0.135 + fl), (-0.02, 0.14 + fl * 0.4), (0.03, 0.13), (0.07, 0.1), (0.095, 0.055), (0.105, 0.01))):
             rings.append(ring(Vector((0.02, 0, h)), r, r * 0.92, n))
         vs = loft(bm, rings, cap0=False)
+        if "fur" in parts:      # a big fur roll round the lower edge, lumpy
+            path = [Vector((0.02 + (0.15 + fl) * math.cos(a), (0.15 + fl) * 0.92 * math.sin(a), -0.05)) for a in [2 * math.pi * i / 20 for i in range(21)]]
+            tube(bm, path, [0.036 + 0.006 * math.sin(i * 2.3) for i in range(21)], n=8)
+        if "topcap" in parts:     # a second, smaller dome layered on top (a two-tier mantle)
+            r2 = [ring(Vector((0.02, 0, h)), r, r * 0.92, n) for h, r in ((0.02, 0.105), (0.06, 0.1), (0.1, 0.075), (0.125, 0.04), (0.132, 0.008))]
+            loft(bm, r2, cap0=False)
+        if "ridge" in parts:    # a raised crest from front to back over the top
+            rows = []
+            for hgt in (0.0, 0.02, 0.034):
+                rows.append([Vector((0.02, 0.13 * math.sin(a) * (1 - hgt), 0.1 * math.cos(a) * 0.98 + 0.008 + hgt)) for a in [math.radians(-70 + 17.5 * i) for i in range(9)]])
+            loft_open(bm, rows)
+        if "horn" in parts:     # one big horn curving up and out from the dome's outer side
+            st = Vector((0.1, 0.0, 0.05))
+            path = [st + Vector((0.09 * t, -0.02 * t, 0.2 * t ** 1.6)) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+            tube(bm, path, [0.035, 0.03, 0.024, 0.017, 0.009, 0.002], n=8, cap1=True)
         if "roll" in parts:     # armour pilot: a padded roll round the dome's lower edge (cloth / leather mantles)
             path = [Vector((0.02 + 0.146 * math.cos(a), 0.146 * 0.92 * math.sin(a), -0.052)) for a in [2 * math.pi * i / 16 for i in range(17)]]
             tube(bm, path, [0.022] * 17, n=8)
@@ -1082,11 +1290,9 @@ def build_mesh(pid):
                              (Vector((0.06, -0.115, 0.045)), Vector((0.35, -1, 0.5)), 0.022), (Vector((0.06, 0.115, 0.045)), Vector((0.35, 1, 0.5)), 0.022)])
         for v in bm.verts:                                                     # tip outward (+X) by 25°
             v.co = Matrix.Rotation(math.radians(-25), 3, "Y") @ v.co
-        lames = ((-0.085, 0.13), (-0.12, 0.115), (-0.155, 0.1)) if "tiers" in parts else ((-0.085, 0.13), (-0.12, 0.115)) if "lames" in parts else ()
-        for k, (z, r) in enumerate(lames):
-            arc = [Vector((0.03 + r * math.cos(a), r * 0.95 * math.sin(a), z)) for a in [(-70 + 140 * i / 8) * math.pi / 180 for i in range(9)]]
-            top = [bm.verts.new(p + Vector((0.008, 0, 0.035))) for p in arc]; bot = [bm.verts.new(p) for p in arc]
-            for i in range(8): bm.faces.new((bot[i], bot[i + 1], top[i + 1], top[i]))
+        # lames: overlapping plates hanging from the dome's rim onto the upper arm (lame_skirt; rebuilt 2026-12-03)
+        k_l = 3 if "tiers" in parts else 2 if "lames" in parts else 0
+        if k_l: lame_skirt(bm, pid, k_l, spec.get("scale", 1.0), Matrix.Rotation(math.radians(-25), 3, "Y"), rim_r=0.135 + fl)
         if "tassels" in parts:  # armour pilot: cloth tabs hanging from the outer edge (a mantle's fringe)
             for i in range(6):
                 a = math.radians(-62 + 124 * i / 5); r = 0.145
@@ -1473,10 +1679,12 @@ def head_checks(pid, o):
     return pk, ey
 
 
-def split_rigid(o):
+def split_rigid(o, name="rigid"):
     """Capes with rigid pieces (fur collar, cowl, lowered hood): their own node "rigid", which js/cloth.js leaves on
-    the holder; the sheet keeps the prop's name and moves as cloth. Leaves every part selected for export."""
-    ra = o.data.attributes.get("rigid")
+    the holder; the sheet keeps the prop's name and moves as cloth. Leaves every part selected for export.
+    Pauldrons: the same with name="lames" (lame_skirt's faces: their own node, socketed on the upper arm)."""
+    if name == "rigid" and o.data.attributes.get("lames") is not None: split_rigid(o, "lames")
+    ra = o.data.attributes.get(name)
     if ra is not None:
         sel = [bool(d.value) for d in ra.data]
         if any(sel):
@@ -1488,9 +1696,9 @@ def split_rigid(o):
                     for vi in p.vertices: o.data.vertices[vi].select = True
             bpy.context.view_layer.objects.active = o
             bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.separate(type="SELECTED"); bpy.ops.object.mode_set(mode="OBJECT")
-            for ob in [x for x in bpy.data.objects if x.type == "MESH" and x is not o]: ob.name = "rigid"; ob.select_set(True)
+            for ob in [x for x in bpy.data.objects if x.type == "MESH" and x is not o and x.name not in ("rigid", "lames")]: ob.name = name; ob.data.name = name; ob.select_set(True)
         for ob in [x for x in bpy.data.objects if x.type == "MESH"]:
-            if ob.data.attributes.get("rigid") is not None: ob.data.attributes.remove(ob.data.attributes["rigid"])
+            if ob.data.attributes.get(name) is not None: ob.data.attributes.remove(ob.data.attributes[name])
 
 
 if cmd == "build":
@@ -1678,6 +1886,20 @@ elif cmd == "sockets":
                     s = 1.0 if body == "male" else 0.88
                     m = M(loc, (sg, 0, 0), (0, 1, 0), (0, 0, 1), s)       # the right one is the left one mirrored
                     socks.append(("clavicle" + sd, m @ seat_matrix(pr)))
+                    # the lames (node "lames", lame_skirt) ride the upper arm bone: they swing with the arm and slide under
+                    # the dome instead of the arm coming through them (2026-12-03); same place at rest
+                    if {"lames", "tiers"} & set(pr.get("build", {}).get("parts", DEFAULT_PARTS.get(pr.get("build", {}).get("shape", pid), []))):
+                        # where: the pad's holder in the upper arm's frame measured in the idle clip (tests/arm-fit.mjs
+                        # sockets), so at idle the lames hang exactly as built over the measured arm; this pad's own seat
+                        # instead of the one measured with
+                        AF = json.load(open(os.path.join(L.TABARD, "data", "arm-fit.json")))
+                        Dm = Matrix([[AF["sockets"][body][sd[1]][c * 4 + r] for c in range(4)] for r in range(4)])
+                        Dm = Dm @ seat_matrix({"place": {"seat": AF["seat"]}}).inverted() @ seat_matrix(pr)
+                        # follow: js/tabard.js rideAll puts them part way between this place on the upper arm and the
+                        # same place fixed to the shoulder (from) — fixed to the arm they left the dome in a swing, fixed
+                        # to the shoulder the arm came through them (place.lamesFollow, default 0.75: at 0.5 the raised arm in the attack still came through them, 23% vs 8%)
+                        socks.append(("upperarm" + sd, Dm, "lames", True, {"follow": pr["place"].get("lamesFollow", 0.75),
+                                      "from": {"bone": "clavicle" + sd, "matrix": [round(x, 5) for x in mlist(bone_space("clavicle" + sd, m @ seat_matrix(pr)))]}}))
             elif a in ("waist", "forearm", "shin"):
                 # a band round the hips / a forearm / a shin: the frame limb_fit measured in (limb_frame), scaled per body
                 # sideways by its radius scale and along the bone by its length ratio; the right side is mirrored
@@ -1692,7 +1914,7 @@ elif cmd == "sockets":
             elif a == "upper_back":
                 loc = Vector((0, chest_back + 0.025, hw("neck_01").z - 0.01))
                 socks.append(("spine_03", M(loc, (1, 0, 0), (0, 1, 0), (0, 0, 1), 1.0 if body == "male" else 0.93)))
-            res[body][pid] = [{"bone": b, "matrix": [round(x, 5) for x in mlist(bone_space(b, m))]} for b, m in socks]
+            res[body][pid] = [{"bone": sk[0], "matrix": [round(x, 5) for x in mlist(sk[1] if len(sk) > 3 else bone_space(sk[0], sk[1]))], **({"node": sk[2]} if len(sk) > 2 else {}), **(sk[4] if len(sk) > 4 else {})} for sk in socks]
         # grips for the fal.ai weapons (avatar-3d/fal, models/final/props/*.glb, their catalog's `grip`): the SAME rule
         # as avatar-3d/fal/tools/blender/sockets.py (read, not imported — Helper A owns it): palm a little down the hand
         # toward the middle finger, prop +Z out of the fist forward, tilted back up the arm (18° right / 40° left); shield on the back of

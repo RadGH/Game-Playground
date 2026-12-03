@@ -1,6 +1,23 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-helmet-cape-switches",
+   "date": "2026-12-03",
+   "title": "Show or hide your helmet and cape",
+   "items": [
+    "Settings has three new switches for your hero: Show helmet, Show cape and, while the helmet shows, Face cover open. They show on the detailed models.",
+    "Face cover open raises a visor or pulls a mask down to the neck; closed great helms stay shut. Your hero keeps the choice, it changes at once in the middle of a chapter, and in online play the others see it too."
+   ]
+  },
+  {
+   "id": "2026-12-03-weapon-idles",
+   "date": "2026-12-03",
+   "title": "Standing ready with your weapon",
+   "items": [
+    "With detailed models on, heroes stand the way their weapon is held between fights: the Vanguard holds the great sword low across the body in both hands, and the Arcanist plants the staff upright at the side."
+   ]
+  },
+  {
    "id": "2026-12-03-hero-moves",
    "date": "2026-12-03",
    "title": "New moves for detailed heroes",

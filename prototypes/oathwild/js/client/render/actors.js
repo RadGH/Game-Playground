@@ -18,7 +18,9 @@ import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js
 import { createCritter } from './critters.js';
 import { libraryMob, createLibraryBody } from './library-mobs.js';
 import { tabardItems } from '../../game/gear.js';
-import { bannerOf } from '../../game/tabard-look.js';
+import { bannerOf, displayOfLook } from '../../game/tabard-look.js';
+/** A look's key for a repaint: everything but the display toggles (those switch live: setDisplay). */
+const lookKeyOf = look => { if (!look) return 'null'; const { showHelm, showCape, faceOpen, ...rest } = look; return JSON.stringify(rest); };
 import { attachRider } from '../../../../../faunakit/js/rider.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 import { EXTRA } from '../../../../../avatar-3d/tabard/js/anims-catalog.js';
@@ -239,11 +241,11 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     a.tabardPending = true;
     const look = a.npc ? npcLook(a.npc) : (info.look || { body: 'male' });
     const items = a.npc ? (OUTFIT[a.npc.body?.outfit] || OUTFIT.cloth) : tabardItems(rules, { gear: pseudoGear(info.gear) });
-    a.lookKey = JSON.stringify(look); a.gearKey = JSON.stringify(items);
+    a.lookKey = lookKeyOf(look); a.dispKey = JSON.stringify(displayOfLook(look)); a.gearKey = JSON.stringify(items);
     later(async () => {
       try {
         // my own cape on the fine cloth grid; everyone else's on the crowd grid (Tabard cloth v2)
-        const t = await createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', ...(a.npc ? {} : bannerOf(look)) });   // a hero's banner (saved look preset)
+        const t = await createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', ...(a.npc ? {} : { ...bannerOf(look), ...displayOfLook(look) }) });   // a hero's banner + helmet / cape / face cover (saved look preset)
         t.isTabard = true;
         if (!a.npc) { await giveExtras(t).catch(e => console.warn('hero clips', e?.message || e)); setDual(t, dualOf(info)); }   // heroes: Tabard's extra clips (render/hero-anims.js)
         if (!a.isMe) await warmed(t.group);                  // (see warmed(): townsfolk and other heroes never freeze a frame)
@@ -295,7 +297,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     const old = a.info; a.info = info;
     if (info.k !== 'player') return;
     const items = tabardItems(rules, { gear: pseudoGear(info.gear) });
-    const gk = JSON.stringify(items), lk = JSON.stringify(info.look || null);
+    const gk = JSON.stringify(items), lk = lookKeyOf(info.look || null), dk = JSON.stringify(displayOfLook(info.look));
     if (a.body?.isTabard && gk !== a.gearKey) {
       a.gearKey = gk;
       const want = new Set(items);
@@ -305,6 +307,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       import('../../../../../avatar-3d/tabard/js/tabard.js').then(async T => { const data = await T.loadTabardData(); const jobs = []; for (const id of items) { const it = data.items.items[id]; if (it && a.body.worn[it.slot] !== id) jobs.push(a.body.equip(it.slot, id)); } await Promise.all(jobs); setDual(a.body, dualOf(a.info)); rewarm(a.body); });   // the new weapon's attack clips built ahead
     }
     if (a.body?.isTabard && lk !== a.lookKey && info.look) { a.lookKey = lk; a.body.setLook(info.look); const b = bannerOf(info.look); a.body.setBanner?.(b.banner, b.bannerOn || undefined); }
+    if (a.body?.isTabard && dk !== a.dispKey) { a.dispKey = dk; a.body.setDisplay?.(displayOfLook(info.look)); }   // F12: no repaint, the helmet / cape / visor only
     // druid shape: the animal's own body
     const fk = info.body || null;
     if (fk !== a.formKey) {

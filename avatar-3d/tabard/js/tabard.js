@@ -24,6 +24,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { blendTo } from '../../js/anim-blend.js';
 import { loadBrandAreas, prepareProp, prepareBody, crestLayout, brandMaterial, brandItem, applyBanner, fieldLight } from './brand.js';
 import { normalizeBanner } from './banner.js';
+import { applyTraits, faceCoverOf } from './traits.js';
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -39,8 +40,10 @@ const GRIP_SLOT = { palm_r: 'mainhand', palm_l: 'mainhand', forearm_l: 'offhand'
 
 export async function loadTabardData() {
   if (!DATA) DATA = (async () => {
-    const [regions, items, props, sockets, brands] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
-      .map(p => fetch(at(p)).then(r => r.json())).concat(loadBrandAreas().catch(() => ({ props: {}, chest: {} }))));
+    const [regions, items, props, sockets, brands, traits] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
+      .map(p => fetch(at(p)).then(r => r.json())).concat(loadBrandAreas().catch(() => ({ props: {}, chest: {} })),
+        fetch(at('data/item-traits.json')).then(r => r.json()).catch(() => ({}))));
+    applyTraits(items, props.props, traits);
     // every held fal item becomes a Tabard item 'fal:<id>' (new fal weapons show up with no change here); an item in
     // data/items.json with `fal: '<id>'` names one explicitly (its own name / slot win). A missing catalog is fine.
     let fal = { items: {} };
@@ -55,6 +58,77 @@ export async function loadTabardData() {
     return { regions, items, props: props.props, sockets, fal, brands };
   })();
   return DATA;
+}
+
+// item traits (materials, face covers): js/traits.js (no three.js, node tests read it)
+export { MATERIALS, ARMOUR_SLOTS, applyTraits, setMaterials, faceCoverOf } from './traits.js';
+
+// The moving part of a face cover: its triangles split off the prop's mesh once per geometry (shared by every wearer),
+// hung under a hinge group so opening is a turn / move of that group, no rebuild. Welded by position (UV seams split
+// vertices) to find separate pieces.
+const _coverSplit = new Map();
+function splitCover(geo, part, hole = null) {
+  const key = geo.uuid + JSON.stringify([part, hole]);
+  if (_coverSplit.has(key)) return _coverSplit.get(key);
+  const pos = geo.attributes.position, idx = geo.index ? geo.index.array : [...Array(pos.count).keys()];
+  const nt = idx.length / 3, take = new Uint8Array(nt);
+  if (part.all) take.fill(1);
+  else if (part.front) {
+    const weld = new Map(), id = new Int32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) { const k = `${Math.round(pos.getX(i) * 2000)},${Math.round(pos.getY(i) * 2000)},${Math.round(pos.getZ(i) * 2000)}`; if (!weld.has(k)) weld.set(k, i); id[i] = weld.get(k); }
+    const par = Int32Array.from({ length: pos.count }, (_, i) => i), find = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; };
+    for (let t = 0; t < nt; t++) { const a = find(id[idx[3 * t]]); par[find(id[idx[3 * t + 1]])] = a; par[find(id[idx[3 * t + 2]])] = a; }
+    const front = new Map();
+    for (let t = 0; t < nt; t++) { const r = find(id[idx[3 * t]]); for (let k = 0; k < 3; k++) front.set(r, Math.max(front.get(r) ?? -9, pos.getZ(idx[3 * t + k]))); }
+    let best = null, bz = -9; for (const [r, z] of front) if (z > bz) { bz = z; best = r; }
+    for (let t = 0; t < nt; t++) take[t] = find(id[idx[3 * t]]) === best ? 1 : 0;
+  }
+  // { below, within }: every triangle with all corners at or below y and within that many degrees of straight ahead
+  const inCut = (c, t) => { const lim = (c.within ?? 90) * DEG; for (let k = 0; k < 3; k++) { const v = idx[3 * t + k]; if (pos.getY(v) > c.below + 1e-4 || Math.abs(Math.atan2(pos.getX(v), pos.getZ(v))) > lim + 1e-3) return false; } return true; };
+  if (part.below != null) for (let t = 0; t < nt; t++) take[t] = inCut(part, t) ? 1 : 0;
+  // hole: the part of what stays that is left off while the cover is open (a bascinet's shell over the face, 2 = hole)
+  if (hole) for (let t = 0; t < nt; t++) if (!take[t] && inCut(hole, t)) take[t] = 2;
+  const pick = want => { const out = []; for (let t = 0; t < nt; t++) if (take[t] === want) out.push(idx[3 * t], idx[3 * t + 1], idx[3 * t + 2]); return out; };
+  const made = n => { const g = geo.clone(); g.setIndex(n); g.computeBoundingSphere(); return g; };
+  const r = take.some(x => x === 1) ? { rest: made(pick(0)), cover: made(pick(1)), hole: take.some(x => x === 2) ? made(pick(2)) : null } : null;
+  _coverSplit.set(key, r);
+  return r;
+}
+/** Split the cover off a freshly cloned head prop; returns { set(open) } or null. */
+function makeCover(inner, spec) {
+  if (!spec || spec.kind === 'fixed' || !spec.part || !spec.open) return null;
+  const meshes = []; inner.traverse(m => { if (m.isMesh) meshes.push(m); });
+  const parts = [];
+  for (const m of meshes) {
+    const s = splitCover(m.geometry, spec.part, spec.hole || null); if (!s) continue;
+    m.geometry = s.rest;
+    let hm = null;
+    if (s.hole) { hm = new THREE.Mesh(s.hole, m.material); hm.frustumCulled = false; hm.name = 'face_cover_hole'; m.add(hm); }
+    const hinge = new THREE.Vector3(...(spec.open.hinge || [0, 0, 0]));
+    const pivot = new THREE.Group(); pivot.name = 'face_cover';
+    const cm = new THREE.Mesh(s.cover, m.material); cm.frustumCulled = false; cm.name = 'face_cover_mesh';
+    pivot.add(cm); m.add(pivot);
+    parts.push({ pivot, cm, hinge, hm });
+  }
+  if (!parts.length) return null;
+  const o = spec.open;
+  return {
+    kind: spec.kind,
+    set(open) {
+      for (const { pivot, cm, hinge, hm } of parts) {
+        cm.visible = !(open && o.hide);
+        if (hm) hm.visible = !open;
+        pivot.position.set(0, 0, 0); pivot.rotation.set(0, 0, 0); pivot.scale.set(1, 1, 1); cm.position.set(0, 0, 0);
+        if (!open || o.hide) continue;
+        cm.position.copy(hinge).negate();
+        pivot.position.copy(hinge);
+        if (o.move) pivot.position.add(new THREE.Vector3(...o.move));
+        if (o.turn) pivot.rotation.x = o.turn * DEG;
+        const g = o.grow ?? 1, sc = o.scale || [1, 1, 1];
+        pivot.scale.set(sc[0] * g, sc[1] * g, sc[2] * g);
+      }
+    },
+  };
 }
 
 /** The banner slots (js/brand.js): pieces that can carry a banner, in the order a page lists them. */
@@ -285,7 +359,7 @@ function sharedPaint(D, body, S, OUT, list, want, pkey) {
 /** The face fields face.js paints from (the same look → the same face picture). */
 const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair'].map(k => L?.[k] ?? null));
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low' } = {}) {
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low', showHelm = true, showCape = true, faceOpen = false } = {}) {
   const D = await loadTabardData();
   const [g, A] = await Promise.all([glb(`models/${body}.glb`), anims()]);
   const root = SkeletonUtils.clone(g.scene);
@@ -358,6 +432,24 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     crest();
   }
 
+  // ---- display (F12 2026-12-03): the helmet and the cape can be hidden, and a face cover opened (a visor tipped up, a
+  // mask pulled down to the neck), live, without a rebuild — like setBanner. A hidden helmet or cape stays worn (worn,
+  // presets and games keep it); only its model is left off: the hair draws as with no hat, a hidden cape runs no cloth.
+  const display = { showHelm: showHelm !== false, showCape: showCape !== false, faceOpen: !!faceOpen };
+  const shown = slot => !((slot === 'head' && !display.showHelm) || (slot === 'back' && !display.showCape));
+  const covers = [];   // { holder, cover } for the worn head prop's face cover (makeCover)
+  function applyCovers() { for (let i = covers.length - 1; i >= 0; i--) { if (!covers[i].holder.parent) { covers.splice(i, 1); continue; } covers[i].cover.set(display.faceOpen); } }
+  async function setDisplay(d = {}) {
+    const was = { ...display };
+    for (const k of ['showHelm', 'showCape', 'faceOpen']) if (typeof d[k] === 'boolean') display[k] = d[k];
+    const jobs = [];
+    const paints = slot => { const it = D.items.items[worn[slot]]; return !!(it && (it.paint || it.geosets || it.hides)); };
+    if (was.showHelm !== display.showHelm) { jobs.push(attach('head', worn.head || null)); if (paints('head')) jobs.push(paint()); }
+    if (was.showCape !== display.showCape) { jobs.push(attach('back', worn.back || null)); if (paints('back')) jobs.push(paint()); }
+    await Promise.all(jobs);
+    hairRule(); applyCovers();
+  }
+
   // ---- animation
   const fingers = Object.values(bones).filter(b => /^(index|middle|ring|pinky|thumb)_0[123]_/.test(b.name));
   const mixer = new THREE.AnimationMixer(root);
@@ -392,6 +484,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   const attached = {};                              // slot -> [Object3D]
   const hangers = [];   // props with place.hang (capes): kept hanging toward the ground
   const cloths = [];    // props with place.cloth: { holder, cloth } (js/cloth.js)
+  const riders = [];   // pauldron lames (socket follow): part way between the shoulder and the upper arm (rideAll)
   const flaps = [];     // tabard flaps (place.hang.clear): each swings about its top edge, out of the legs' way (flapAll)
   let holdPole = false; // the main hand holds a staff / spear / two-hander: the holding pose in update()
   let version = 0;
@@ -399,10 +492,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   async function paint() {
     const v = ++version;
     const want = (curLook || null)?.skin?.color;
-    const list = Object.entries(worn).filter(([, id]) => D.items.items[id]?.paint);
+    const list = Object.entries(worn).filter(([sl, id]) => D.items.items[id]?.paint && shown(sl));
     const pkey = `${body}|${S}|${want || ''}|${list.map(([sl, id]) => sl + ':' + id).sort().join(',')}`;
     const on = new Set(), off = new Set();
-    for (const id of Object.values(worn)) { const it = D.items.items[id]; if (it) { (it.geosets || []).forEach(x => on.add(x)); (it.hides || []).forEach(x => off.add(x)); } }
+    for (const [sl, id] of Object.entries(worn)) { const it = shown(sl) && D.items.items[id]; if (it) { (it.geosets || []).forEach(x => on.add(x)); (it.hides || []).forEach(x => off.add(x)); } }
     const finish = img => {
       if (bodyBrand) {   // the crest's mean light, read from the finished paint
         const rec = D.brands.chest[worn.chest];
@@ -426,7 +519,9 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     finish(e.tex.image);
   }
 
+  const attachTurn = {};   // the latest attach per slot wins (a quick hide / show while a model loads)
   async function attach(slot, id) {
+    const turn = attachTurn[slot] = (attachTurn[slot] || 0) + 1;
     for (const o of attached[slot] || []) {
       o.parent?.remove(o); for (let i = hangers.length - 1; i >= 0; i--) if (hangers[i].holder === o) hangers.splice(i, 1);
       for (let i = cloths.length - 1; i >= 0; i--) if (cloths[i].holder === o) { cloths[i].cloth.dispose(); cloths.splice(i, 1); }
@@ -434,15 +529,15 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     delete attached[slot]; delete brandBy[slot];
     if (slot === 'mainhand') holdPole = false;
     for (let i = flaps.length - 1; i >= 0; i--) if (!flaps[i].holder.parent) flaps.splice(i, 1);
-    const it = id && D.items.items[id];
-    if (!it?.attach && !it?.fal) return;
+    const it = id && shown(slot) && D.items.items[id];   // a hidden helmet / cape: nothing attached (and no cloth)
+    if (!it?.attach && !it?.fal) { if (slot === 'head') hairRule(); return; }
     const fi = it.fal && D.fal.items[it.fal];
     if (it.fal && !fi) { console.warn('Tabard: no fal item', it.fal); return; }
     // one item may wear several props (the full tabard: chest panels + belt flaps): each is loaded and seated the same way
     const pids = fi ? [null] : [].concat(it.attach);
     const models = await Promise.all(pids.map(pid => glb(fi ? new URL(fi.file, FAL).href : `models/props/${pid}.glb`)
       .catch(() => { console.warn('Tabard: no model for', pid || it.fal); return null; })));
-    if (worn[slot] !== id) return;                       // changed again while loading
+    if (worn[slot] !== id || !shown(slot) || attachTurn[slot] !== turn) return;   // changed again (or hidden) while loading
     const list = [];
     for (const [pi, pid] of pids.entries()) {
       const pg = models[pi]; if (!pg) continue;
@@ -472,6 +567,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         const holder = new THREE.Group(); holder.name = `${pid || 'fal:' + it.fal}@${s.bone}`;
         holder.matrixAutoUpdate = false; holder.matrix.fromArray(s.matrix);
         const inner = pg.scene.clone(true); inner.position.z = shift;   // up the weapon: its pommel end comes to the fist
+        // a socket may carry one named node of the model (pauldron lames ride the upper arm: s.node = 'lames', 2026-12-03);
+        // the sockets without one keep the rest
+        const own = s.node, theirs = socks.filter(x => x.node).map(x => x.node);
+        if (own || theirs.length) for (const c of [...inner.children]) if (own ? c.name !== own : theirs.includes(c.name)) inner.remove(c);
         // turn: about the item's own long axis first (the bow: string toward the archer), then the file's Y-up undone
         // fal bows (left-hand grip) come with the string on the file's +X: unturned, the string faced away from the
         // archer and the wood curved back at him (owner 2026-11-23 "the bow is held backwards") — half a turn by default
@@ -492,6 +591,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           if (it.shrinkAbove) m.geometry = shrinkAbove(m.geometry, -shift + it.shrinkAbove.from, it.shrinkAbove.k);
         } });
         brandProp(slot, pid || itemPropKeys(D, id)[0], inner);   // before cloth / flaps reseat the meshes (brand.js)
+        if (slot === 'head') { const cv = makeCover(inner, it.face?.part ? it.face : pr?.face); if (cv) { covers.push({ holder, cover: cv }); cv.set(display.faceOpen); } }
         const hang = pr?.place?.hang, clothOpts = pr?.place?.cloth;
         if (clothOpts) {   // real cloth (js/cloth.js): a coarse grid over the sheet, top edge sewn to the holder
           const { createCloth } = await import('./cloth.js');
@@ -511,6 +611,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           }
           continue;
         }
+        if (s.follow != null && s.from && bones[s.from.bone]) riders.push({ holder, bone, from: bones[s.from.bone], Mc: new THREE.Matrix4().fromArray(s.from.matrix), Du: holder.matrix.clone(), k: s.follow });
         if (hang?.clear) flapHang(holder, inner, hang);   // tabard flaps: each swings out of the legs' way (flapAll)
         else if (hang) {   // hangs from its top edge: a swing group turns it about its own side-to-side axis each frame (update)
           const swing = new THREE.Group(); swing.add(inner); holder.add(swing);
@@ -531,6 +632,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   function shoulderSpheres() {
     const out = [];
     for (const h of attached.shoulders || []) {
+      if (h.name.includes('@upperarm')) continue;      // pauldron lames on the arm: the dome's sphere covers them
       let sp = pSphere.get(h);
       if (!sp) {
         h.updateWorldMatrix(true, true); const inv = h.matrixWorld.clone().invert(), box = new THREE.Box3();
@@ -542,6 +644,22 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       out.push({ a: [_ps.x, _ps.y, _ps.z], r: sp.r * h.matrixWorld.getMaxScaleOnAxis() });
     }
     return out;
+  }
+
+  // Pauldron lames (2026-12-03): built hanging from the dome's rim over the arm as it hangs in idle. Fixed to the
+  // shoulder, the arm came through them in a swing; fixed to the arm, they left the dome. Each frame they sit part way
+  // (socket follow, 0..1) between the two places — the same place in idle.
+  const _ra = new THREE.Matrix4(), _rb = new THREE.Matrix4(), _rpa = new THREE.Vector3(), _rpb = new THREE.Vector3(), _rs = new THREE.Vector3(), _rqa = new THREE.Quaternion(), _rqb = new THREE.Quaternion();
+  function rideAll() {
+    for (let i = riders.length - 1; i >= 0; i--) {
+      const r = riders[i]; if (!r.holder.parent) { riders.splice(i, 1); continue; }
+      _ra.multiplyMatrices(r.from.matrixWorld, r.Mc).decompose(_rpa, _rqa, _rs);
+      _rb.multiplyMatrices(r.bone.matrixWorld, r.Du).decompose(_rpb, _rqb, _rs);
+      _ra.compose(_rpa.lerp(_rpb, r.k), _rqa.slerp(_rqb, r.k), _rs);
+      r.holder.matrix.copy(r.bone.matrixWorld).invert().multiply(_ra);
+      r.holder.matrixWorldNeedsUpdate = true;
+    }
+    group.updateMatrixWorld(true);
   }
 
   // A cape is stiff (one piece on the upper back), so leaning forward would lift it out behind like a board. Each frame
@@ -692,10 +810,11 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     }
   }
   function hairRule() {   // a head item's `hair` rule: 'hide' | 'under' | 'keep' (old data: hidesHair = 'hide')
-    const h = D.items.items[worn.head], rule = h?.hair && typeof h.hair === 'object' ? h.hair[body] : h?.hair;   // may be per body
+    const head = display.showHelm ? worn.head : null;   // a hidden helmet: the hair as with no hat (F12)
+    const h = D.items.items[head], rule = h?.hair && typeof h.hair === 'object' ? h.hair[body] : h?.hair;   // may be per body
     const hide = h ? (rule ? rule === 'hide' : !!h.hidesHair) : false;
     for (const o of attached.hair || []) o.visible = !hide;
-    layers.hair?.setHead(worn.head || null);        // the hair layer picks its own version under that headwear (hair.js)
+    layers.hair?.setHead(head || null);       // the hair layer picks its own version under that headwear (hair.js)
   }
   /** The hair the layer shows: the look's, unless the Hair slot wears a style item (items.json `hairStyle`). */
   function hairLook() {
@@ -782,6 +901,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     setBanner, get banner() { return banner; }, get bannerOn() { return BANNER_SLOTS.filter(s => bannerOn[s]); },
     /** Oathwild #214: weapons to the hip / back (true) or in the hands (false); see sheathe() above */
     sheathe, get sheathed() { return sheathed; },
+    /** Display (F12): setDisplay({ showHelm, showCape, faceOpen }) — any of them; live, no rebuild. */
+    setDisplay, get display() { return { ...display }; },
+    /** The worn helmet's face cover: { kind: 'visor' | 'mask' | 'fixed', canOpen } or null (an open face). */
+    get faceCover() { return faceCoverOf(D, worn.head); },
     get look() { return curLook; },
     /** A Chibi 2.6 look (see above); null = the body's default look. */
     async setLook(look) { curLook = look; await applyLook(); },
@@ -816,6 +939,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         if (w > 0.001) poseHold(Math.min(1, w));
       }
       if (hangers.length) hangAll(dt); else group.updateMatrixWorld(true);   // bones placed once for cloth + hair
+      if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);
       if (cloths.length) { const ex = shoulderSpheres(); for (const c of cloths) c.cloth.update(dt, ex); }
       layers.hair?.update(dt); layers.face?.update?.(dt);

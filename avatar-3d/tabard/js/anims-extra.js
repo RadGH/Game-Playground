@@ -31,9 +31,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { blendTo } from '../../js/anim-blend.js';
 import { fitCapsules } from './cloth.js';
 import { loadTabardData, itemPropKeys } from './tabard.js';
-import { EXTRA, TONES } from './anims-catalog.js';
+import { EXTRA, TONES, stanceFor } from './anims-catalog.js';
 import { buildRun, RUN } from './anims-run.js';
 import { bowPlan, BOW } from './anims-bow.js';
+import { buildStance, STANCES } from './anims-stance.js';
 export { EXTRA, RUN, BOW };
 
 const TABARD = new URL('../', import.meta.url);
@@ -177,6 +178,30 @@ export async function addAnims(t, opts = {}) {
     }
     for (const n of S.order) { idleLoc[n] ||= { q: S.bind[n].q.clone(), p: S.bind[n].p.clone() }; idleLoc[n].q ||= S.bind[n].q.clone(); }
   }
+  // the library idle at any moment, softened as tabard.js calm softens it (spine + head eased up): the weapon idles
+  // (js/anims-stance.js) keep its breathing, weight shift and planted feet and re-pose only the arms
+  let idleS = null;
+  const idleSampler = () => idleS ??= (() => {
+    let libPelvis = null; lib.scene.traverse(o => { if (o.isBone && o.name === 'pelvis') libPelvis = o.position.clone(); });
+    const clip = lib.animations.find(c => c.name === 'Idle_Loop');
+    const ips = [];
+    for (const tr of clip.tracks) { const [bn, prop] = tr.name.split('.'); if (S.bind[bn] && (prop === 'quaternion' || (prop === 'position' && bn === 'pelvis'))) ips.push([bn, prop, tr.createInterpolant()]); }
+    const calm = 0.6, soft = { spine_01: 0.35, spine_02: 0.35, spine_03: 0.35, neck_01: 0.35, Head: 0.5 };
+    return {
+      duration: clip.duration,
+      at(tt) {
+        const loc = {};
+        for (const n of S.order) loc[n] = { q: S.bind[n].q.clone(), p: S.bind[n].p.clone() };
+        for (const [bn, prop, ip] of ips) {
+          const r = ip.evaluate(tt);
+          if (prop === 'quaternion') loc[bn].q.fromArray(r).normalize();
+          else loc[bn].p = V().fromArray(r).sub(libPelvis).add(S.bind.pelvis.p);
+        }
+        for (const [n, k] of Object.entries(soft)) if (loc[n]) loc[n].q.slerp(Q(), k * calm);
+        return { loc0: loc, W: S.fk(loc) };
+      },
+    };
+  })();
 
   // ---- what is in the hands right now: holder (socket) frames and the item's own axes
   const heldPrefixes = () => {
@@ -436,13 +461,38 @@ export async function addAnims(t, opts = {}) {
     return clip;
   }
   /** ease the last `secs` of a pose list back to the library idle's first frame (so the fade to idle has nothing to do) */
-  function easeToIdle(poses, duration, secs, inSecs = 0) {
-    const n = poses.length;
+  // world: blend each bone's turn in the body's frame, not against its parent — a weapon idle's forearm can be twisted
+  // the other way round from the clip's, and blending the forearm and hand each on their own short path flipped the bow
+  // hand 130° in one frame (qa-anim 2026-12-03); in the body's frame each bone takes its own shortest path
+  // (and each bone keeps ONE way round for the whole ease: picked where the blend is half way, so a bone whose clip turn
+  // passes the far side of the target does not swap to the other way round mid-ease)
+  const slerpFixed = (a, b, t) => {
+    const c = THREE.MathUtils.clamp(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w, -1, 1), th = Math.acos(c), sn = Math.sin(th);
+    if (sn < 1e-4) return (t < 0.5 ? a : b).clone();
+    const wa = Math.sin((1 - t) * th) / sn, wb = Math.sin(t * th) / sn;
+    return new THREE.Quaternion(a.x * wa + b.x * wb, a.y * wa + b.y * wb, a.z * wa + b.z * wb, a.w * wa + b.w * wb).normalize();
+  };
+  function easeToIdle(poses, duration, secs, inSecs = 0, to = idleLoc, world = false) {
+    const n = poses.length, Wto = world ? S.fk(to) : null;
+    const ks = poses.map((_, i) => { const tt = i / (n - 1) * duration; return Math.max(ss(tt, duration - secs, duration), inSecs ? 1 - ss(tt, 0, inSecs) : 0); });
+    const sides = {};
+    if (world) for (const seg of ['in', 'out']) {
+      const idx = ks.map((k, i) => [k, i]).filter(([k, i]) => k > 0 && (seg === 'in' ? i < n / 2 : i >= n / 2));
+      if (!idx.length) continue;
+      const mid = idx.reduce((m, x) => (Math.abs(x[0] - 0.5) < Math.abs(m[0] - 0.5) ? x : m))[1], Wm = S.fk(poses[mid].loc);
+      sides[seg] = {}; for (const b of S.order) sides[seg][b] = Wm[b].q.dot(Wto[b].q) < 0 ? -1 : 1;
+    }
     for (let i = 0; i < n; i++) {
-      const tt = i / (n - 1) * duration, k = Math.max(ss(tt, duration - secs, duration), inSecs ? 1 - ss(tt, 0, inSecs) : 0);
+      const k = ks[i];
       if (k <= 0) continue;
       const e = k * k * (3 - 2 * k);                      // smoother at both ends
-      for (const b of S.order) { const L = poses[i].loc[b]; L.q = L.q.clone().slerp(idleLoc[b].q, e); if (b === 'pelvis') L.p = L.p.clone().lerp(idleLoc.pelvis.p, e); }
+      if (world) {
+        const Wp = S.fk(poses[i].loc), Wq = {}, sd = sides[i < n / 2 ? 'in' : 'out'];
+        for (const b of S.order) { const B = Wto[b].q.clone(); if (sd[b] < 0) B.set(-B.x, -B.y, -B.z, -B.w); Wq[b] = slerpFixed(Wp[b].q, B, e); }
+        for (const b of S.order) { const pa = S.parent[b], L = poses[i].loc[b]; L.q = (pa ? Wq[pa] : S.topQ).clone().invert().multiply(Wq[b]); if (b === 'pelvis') L.p = L.p.clone().lerp(to.pelvis.p, e); }
+        continue;
+      }
+      for (const b of S.order) { const L = poses[i].loc[b]; L.q = L.q.clone().slerp(to[b].q, e); if (b === 'pelvis') L.p = L.p.clone().lerp(to.pelvis.p, e); }
     }
   }
 
@@ -620,7 +670,10 @@ export async function addAnims(t, opts = {}) {
       handPose(loc, 'l', 0.85); handPose(loc, 'r', B.hook > 0.5 ? 0.55 : 0.3);
       poses.push({ loc: fillLoc(loc), m });
     }
-    easeToIdle(poses, duration, BOW.ease, 0.3);         // starts from the idle too: no snap into the archer's stance
+    // starts from the idle too (no snap into the archer's stance) — the bow idle when there is one, so a shot from the
+    // bow idle and back into it never passes through the plain idle's arms
+    const stand = clipFor('bowIdle')?.userData.first;
+    easeToIdle(poses, duration, BOW.ease, 0.3, stand ? fillLoc(Object.fromEntries(Object.entries(stand).map(([k, v]) => [k, { q: v.q.clone(), p: v.p.clone() }]))) : idleLoc, !!stand);
     const clip = toClip('bow', poses, duration); clip.userData.once = true;
     return clip;
   }
@@ -662,6 +715,7 @@ export async function addAnims(t, opts = {}) {
   const bodyKey = t.group.name;   // 'tabard-male' / 'tabard-female': one skeleton per body
   const kitOf = name => name === 'bow' ? 'bow' : EXTRA[name]?.kit;
   const ctx = { S, R, cal, hinge, ik2, solveLocals, relocal, handPose, fillLoc, clearArm, forearmPts, toClip, V, Q, ss, DEG };
+  const stanceCtx = { ...ctx, THREE, aimOnce, weaponInfo, holderWorld, offHandOnHandle, depth, weaponPts, idleSampler, prevHand, gripOffset, swingTwist };
   function clipFor(name) {
     if (!EXTRA[name]) return null;
     const k = keyFor(name);
@@ -674,7 +728,8 @@ export async function addAnims(t, opts = {}) {
       let c = SHARED.get(sk);
       if (!c) {
         const t0 = performance.now();
-        c = name === 'run' ? buildRun(ctx) : name === 'bow' ? buildBow() : buildPorted(name);
+        c = name === 'run' ? buildRun(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : buildPorted(name);
+        if (!c) return null;                       // a stance with nothing in the hand to hold
         BUILD_STATS.built++; BUILD_STATS.ms += performance.now() - t0;
         SHARED.set(sk, c); if (SHARED.size > 400) SHARED.delete(SHARED.keys().next().value);
       } else BUILD_STATS.shared++;
@@ -698,8 +753,16 @@ export async function addAnims(t, opts = {}) {
   function play(name, fade = 0.2) {
     wanted = name;
     if (name === 'runOld') { current = null; return basePlay('run', fade); }
+    if (name === 'idleOld') { current = null; return basePlay('idle', fade); }
+    // standing with a bow, a crossbow, a two-hander, a staff or a spear: that weapon's idle (js/anims-stance.js)
+    if (name === 'idle' || name === 'ready') {
+      const st = stanceNow(), c = st && clipFor(st);
+      if (c) { const action = mixer.clipAction(c); action.timeScale = rate; blendTo(mixer, action, fade, false); current = { name: st, asked: name, action, clip: c }; stanceKey = gearKey(); return true; }
+      current = null; stanceKey = gearKey(); return basePlay(name, fade);
+    }
     if (!EXTRA[name]) { current = null; return basePlay(name, fade); }
     let c = clipFor(name);
+    if (!c && !kitOf(name)) { current = null; return basePlay('idle', fade); }   // a weapon idle with nothing in the hand to hold
     if (!c) { preload([name]).then(() => { if (wanted === name) play(name, fade); }).catch(e => console.warn('Tabard anims:', e.message)); return true; }
     const action = mixer.clipAction(c);
     action.timeScale = rate;
@@ -710,7 +773,16 @@ export async function addAnims(t, opts = {}) {
   let rate = 1;
   t.play = play;
   t.duration = () => current ? current.clip.duration : baseDuration();
-  Object.defineProperty(t, 'clip', { configurable: true, enumerable: true, get: () => current ? current.name : (wanted === 'runOld' ? 'runOld' : clipDesc.get.call(t)) });
+  Object.defineProperty(t, 'clip', { configurable: true, enumerable: true, get: () => current ? (current.asked || current.name) : (wanted === 'runOld' || wanted === 'idleOld' ? wanted : clipDesc.get.call(t)) });
+  // which stance the hands call for now (null: the plain idle); re-checked each frame while standing, so a weapon put
+  // in the hand, sheathed or drawn changes the idle without the game asking again
+  let stanceKey = '', stanceMemo = ['', null];
+  const gearKey = () => `${t.worn.mainhand || ''}|${t.worn.offhand || ''}|${t.sheathed ? 1 : 0}|${offOn}`;
+  const stanceNow = () => {
+    const k = gearKey();
+    if (stanceMemo[0] !== k) stanceMemo = [k, t.sheathed || offOn ? null : stanceFor(t.worn.mainhand, t.worn.offhand, D.items.items)];
+    return stanceMemo[1];
+  };
   // calm (the library's posture softener) must not touch these clips; empty-hand clips hide what is held
   const baseUpdate = t.update.bind(t);
   t.update = dt => {
@@ -720,6 +792,7 @@ export async function addAnims(t, opts = {}) {
       const ew = a.getEffectiveWeight(); w += ew;
       const nm = c.name.slice(4); if (EXTRA[nm]?.hands === 'free') free += ew;
     }
+    if ((wanted === 'idle' || wanted === 'ready') && stanceKey !== gearKey()) play(wanted, 0.3);
     const k = t.calm; t.calm = k * (1 - Math.min(1, w));
     baseUpdate(dt);
     t.calm = k;

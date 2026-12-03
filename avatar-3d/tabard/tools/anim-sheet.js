@@ -16,7 +16,8 @@ const GROUP_GEAR = {
 };
 const CLIP_GEAR = { bow: ['wpn_bow_yew', 'wpn_quiver_hunt'], castBook: ['wpn_wand_hoop', 'wpn_tome_codex'], poleGuard: ['wpn_spear_ashleaf'], castPoint: ['wpn_wand_hoop'], wandCast: ['wpn_wand_forked'],
   dualStabR: ['wpn_dagger_fang'], dualStabL: ['wpn_dagger_fang'], dualFlurry: ['wpn_dagger_fang'], smash: ['wpn_mace_sixfold'], uppercut: ['wpn_mace_studball'], pickSwing: ['wpn_ghammer_crowbeak'],
-  slam: ['wpn_ghammer_ironbound'], smash2h: ['wpn_gaxe_bardiche'], sweep: ['wpn_gaxe_twinmoon'], run: [], runOld: [] };
+  slam: ['wpn_ghammer_ironbound'], smash2h: ['wpn_gaxe_bardiche'], sweep: ['wpn_gaxe_twinmoon'], run: [], runOld: [],
+  bowIdle: ['wpn_bow_yew', 'wpn_quiver_hunt'], crossbowIdle: ['wpn_xbow_stirrup'], twohandIdle: ['wpn_gsword_ridgeback'], poleIdle: ['wpn_staff_halo'], idleOld: [] };
 export const gearFor = name => [...BASE, ...(CLIP_GEAR[name] ?? GROUP_GEAR[EXTRA[name]?.group] ?? [])];
 const offCopy = name => EXTRA[name]?.group === 'Dual wield';
 
@@ -42,7 +43,7 @@ const grid = new THREE.GridHelper(8, 40, 0x55607a, 0x47505f); grid.position.y = 
 const cam = new THREE.PerspectiveCamera(30, 0.75, 0.05, 50);
 function shoot(view, w, h, target = V(0, 0.95, 0), dist = 4.6) {
   renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-  const dirs = { front: V(0.3, 0.12, 1), side: V(-1, 0.1, 0.05), back34: V(-0.7, 0.2, -0.7), front34: V(0.75, 0.15, 0.8), low: V(0.6, -0.05, 1) };
+  const dirs = { front: V(0.05, 0.08, 1), side: V(-1, 0.1, 0.05), back34: V(-0.7, 0.2, -0.7), front34: V(0.75, 0.15, 0.8), low: V(0.6, -0.05, 1) };
   cam.position.copy(target).addScaledVector(dirs[view].clone().normalize(), dist); cam.lookAt(target);
   renderer.render(scene, cam);
   return renderer.domElement;
@@ -78,13 +79,13 @@ async function sheet({ clips, body = 'male', n = 6, views = ['front34'], cell = 
   return cv.toDataURL('image/png');
 }
 /** a frame strip: one clip, many moments, man + woman, several views (to judge motion) */
-async function strip({ clip, n = 12, views = ['side', 'front34'], bodies = ['male', 'female'], cell = [150, 220], title = '', times = null }) {
+async function strip({ clip, n = 12, views = ['side', 'front34'], bodies = ['male', 'female'], cell = [150, 220], title = '', times = null, items = null }) {
   const rows = bodies.flatMap(b => views.map(v => [b, v]));
   const cv = document.createElement('canvas'); cv.width = cell[0] * n + 90; cv.height = cell[1] * rows.length + 34;
   const g = cv.getContext('2d'); g.fillStyle = '#16181d'; g.fillRect(0, 0, cv.width, cv.height);
   g.fillStyle = '#ddd'; g.font = 'bold 17px sans-serif'; g.fillText(title, 10, 23);
   for (const [ri, [body, view]] of rows.entries()) {
-    const a = await make(body, clip); scene.add(a.t.group);
+    const a = await make(body, clip, items || undefined); scene.add(a.t.group);
     const D = durOf(a, clip), once = a.t._extra.clipFor(clip)?.userData.once ?? !/run/i.test(clip);
     for (let i = 0; i < n; i++) {
       const time = times ? times[i] : once ? D * i / (n - 1) : D * i / n;
@@ -95,6 +96,28 @@ async function strip({ clip, n = 12, views = ['side', 'front34'], bodies = ['mal
     g.fillStyle = '#ddd'; g.font = '13px sans-serif'; g.fillText(body, 6, 34 + ri * cell[1] + cell[1] / 2); g.fillText(view, 6, 34 + ri * cell[1] + cell[1] / 2 + 16);
     scene.remove(a.t.group);
   }
+  return cv.toDataURL('image/png');
+}
+
+/**
+ * Weapon idles, old vs new (owner 2026-12-03): rows = body × [old idle, new idle] (or any clip list), columns = views.
+ * items: the outfit + weapon worn. Returns a PNG data URL.
+ */
+async function compare({ items, clips = ['idleOld', 'idle'], bodies = ['male', 'female'], views = ['front', 'side', 'front34'], time = 0.8, cell = [230, 330], title = '', labels = {}, target = [0, 0.98, 0], dist = 3.6 }) {
+  const rows = bodies.flatMap(b => clips.map(c => [b, c]));
+  const cv = document.createElement('canvas'); cv.width = cell[0] * views.length + 120; cv.height = cell[1] * rows.length + 34;
+  const g = cv.getContext('2d'); g.fillStyle = '#16181d'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#ddd'; g.font = 'bold 16px sans-serif'; g.fillText(title, 10, 23);
+  for (const [ri, [body, clip]] of rows.entries()) {
+    const a = await make(body, 'idle', items); scene.add(a.t.group);
+    poseAt(a, clip, time);
+    for (const [vi, view] of views.entries()) g.drawImage(shoot(view, cell[0], cell[1], V(...target), dist), 120 + vi * cell[0], 34 + ri * cell[1]);
+    g.fillStyle = '#eee'; g.font = 'bold 13px sans-serif'; g.fillText(body, 6, 34 + ri * cell[1] + cell[1] / 2 - 10);
+    g.fillStyle = '#aaa'; g.font = '12px sans-serif'; g.fillText(labels[clip] || clip, 6, 34 + ri * cell[1] + cell[1] / 2 + 8);
+    g.fillText('(' + (a.t._extra.current || 'library idle') + ')', 6, 34 + ri * cell[1] + cell[1] / 2 + 24);
+    scene.remove(a.t.group);
+  }
+  views.forEach((v, i) => { g.fillStyle = '#9aa'; g.font = '11px sans-serif'; g.fillText(v, 120 + i * cell[0] + 6, 34 + 13); });
   return cv.toDataURL('image/png');
 }
 
@@ -166,5 +189,5 @@ async function slide(body, clip) {
   return out;
 }
 
-window.H = { make, sheet, strip, buildAll, slide, gearFor, RUN, ready: true };
+window.H = { make, sheet, strip, compare, buildAll, slide, gearFor, RUN, ready: true };
 document.getElementById('out').textContent = 'ready';

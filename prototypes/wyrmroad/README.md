@@ -13,6 +13,8 @@ Tabard bodies (high detail) get Tabard's extra clips (`avatar-3d/tabard/js/anims
 
 Every hero keeps a Tabard look preset (`hero.preset` in the save, so the account copy carries it; `js/save.js heroPreset`, `js/render/tabard-look.js`). The creator's **My saved look** loads the traveller the Tabard dressing room or Oathwild left (localStorage `tabard.look`): body, face, hair, name and banner over the class's clothes; a new hero hands its looks back. The banner rides in the Chibi look as its short code (`look.banner`, `look.bannerOn`; `net/protocol.js cleanLook` lets it through) and shows on high-detail heroes (`hd-map.js` → `hd.js`). The legacy Chibi models do not draw banners. Old heroes get a preset made from their look. Tests `tests/ui/preset-save.test.mjs`.
 
+**Helmet / cape / face cover (Tabard F12, 2026-12-03)**: ☰ → Settings has *<hero>: show helmet / show cape / face cover open* for the current hero. They live in the hero's look (`showHelm`, `showCape`, `faceOpen`, only non-defaults; `tabard-look.js setDisplay`) and preset (v3), so the save and the account copy keep them. `hd-map.js` puts them in the high-detail spec (a different key: the body rebuilds or comes from the pool). Mid-chapter: this device's heroes change at once; online the client message `display` sets the hero's look on the server and every snapshot carries it. Legacy Chibi models ignore them. Tests `tests/net/display.test.mjs`.
+
 A side-scrolling 3D beat 'em up. Four Chibi 2.6 heroes — Vanguard, Duelist, Arcanist, Warden — fight down the
 Wyrmroad, an old road that runs along the back of a sleeping stone wyrm, chasing the gang that stole Millbrook's
 bell-stone. Act I: six chapters and three twists; then the hero's choices pick one of four roads through Acts II and III

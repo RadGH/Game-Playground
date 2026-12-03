@@ -1,0 +1,57 @@
+{
+ "male": {
+  "Calm": 7.7,
+  "Breeze": 10.4,
+  "Windy": 33.7,
+  "Gale": 44.7
+ },
+ "female": {
+  "Calm": 6.7,
+  "Breeze": 8.2,
+  "Windy": 29.1,
+  "Gale": 45.3
+ },
+ "shapes": {
+  "male": {
+   "cape_wanderer/bare": 7.7,
+   "cape_mantle_frostpine/bare": 3.6,
+   "cape_split_kestrel/bare": 6.5,
+   "cape_hooded_greywatch/bare": 8,
+   "cape_wanderer/leather": 7.7,
+   "cape_mantle_frostpine/leather": 4.9,
+   "cape_split_kestrel/leather": 6.6,
+   "cape_hooded_greywatch/leather": 8,
+   "cape_wanderer/plate": 7.7,
+   "cape_mantle_frostpine/plate": 5.5,
+   "cape_split_kestrel/plate": 6.9,
+   "cape_hooded_greywatch/plate": 8.1
+  },
+  "female": {
+   "cape_wanderer/bare": 6.6,
+   "cape_mantle_frostpine/bare": 3.8,
+   "cape_split_kestrel/bare": 5.3,
+   "cape_hooded_greywatch/bare": 7,
+   "cape_wanderer/leather": 6.7,
+   "cape_mantle_frostpine/leather": 6.4,
+   "cape_split_kestrel/leather": 5.9,
+   "cape_hooded_greywatch/leather": 7.1,
+   "cape_wanderer/plate": 7,
+   "cape_mantle_frostpine/plate": 7.2,
+   "cape_split_kestrel/plate": 6.3,
+   "cape_hooded_greywatch/plate": 7.5
+  }
+ },
+ "paintings": {
+  "cape_wayfarer.glb": 51.8,
+  "cape_crimson.glb": 52.6,
+  "cape_harrowfield.glb": 0,
+  "cape_stormcrest.glb": 0,
+  "cape_mantle_frostpine.glb": 0,
+  "cape_split_kestrel.glb": 0,
+  "cape_hooded_greywatch.glb": 0,
+  "tabard_flaps_tower.glb": 0,
+  "tabard_top_tower.glb": 0,
+  "cape_wayfarer_plain.webp": 51.8,
+  "cape_crimson_plain.webp": 52.6
+ }
+}

@@ -82,6 +82,8 @@ function createOnline(ctx0) {
     result: null, listTimer: 0, pingTimer: 0, offs: [], wantRoom: false, pending: null, busy: false, sceneTimer: 0,
   };
   const C = () => S.ctx;
+  // Settings' helmet / cape / face cover toggles reach the room this way (also mid-chapter: the server puts it in the look)
+  if (ctx0.app) ctx0.app.sendOnline = m => { if (!S.net) return false; S.net.send(m); return true; };
   const click = () => C().sfx('ui.click');
   const chapters = () => C().data.chapters.chapters;
   const chapterOf = id => chapters().find(c => c.id === id) || null;

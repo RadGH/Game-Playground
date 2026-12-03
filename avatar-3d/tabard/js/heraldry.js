@@ -5,6 +5,7 @@
 //   const t = await createTabard({ body, items, look, banner: preset.banner, bannerOn: preset.bannerOn });   // a player
 //   equipBanner(t, 'Redmarch Company');                     // later: a banner object, its short code, or a faction name/id
 //   const s = await factionSoldier('redmarch', 'highmoor'); // a soldier of a faction in an armour set
+//   const g = await factionSoldier('redmarch', 'faction:plate'); // ... in the faction's own coloured armour (plate / mail / leather / cloth)
 //   const npc = await createTabard({ body: 'male', items: s.items, banner: s.banner });
 export { normalizeBanner, encodeBanner, decodeBanner, generateBanner, paintBanner, BANNER_AI, BANNER_SHAPES } from './banner.js';
 import { normalizeBanner, generateBanner } from './banner.js';
@@ -38,13 +39,18 @@ export async function equipBanner(actor, banner, slots) {
 }
 
 /** A faction soldier: the armour set's pieces + the set's shield (factions.json soldierSets) + the faction's cape and
- *  tabard, and its banner. `data` = loadTabardData() (optional: only used to drop pieces the set's slot list replaces). */
+ *  tabard, and its banner. `data` = loadTabardData() (optional: only used to drop pieces the set's slot list replaces).
+ *  setId 'faction:<plate|mail|leather|cloth>' = the faction's OWN armour (F6 2026-12-03: a guard set recoloured in the
+ *  faction's colours, factions.json armour.<type>; data/faction-armour.json): worn with the cape but no tabard, so the
+ *  coloured armour and the banner on the chest crest show. */
 export async function factionSoldier(factionId, setId, data = null) {
   const F = await loadFactions(), f = F.factions[factionId]; if (!f) throw new Error(`no faction ${factionId}`);
   const D = data || await import('./tabard.js').then(m => m.loadTabardData());
+  const own = typeof setId === 'string' && setId.startsWith('faction:');
+  if (own) setId = f.armour?.[setId.slice(8)];
   const set = D.items.sets[setId]; if (!set) throw new Error(`no armour set ${setId}`);
-  const kit = F.soldierSets[setId] || {};
+  const kit = F.soldierSets[setId] || F.soldierSets[set.reskinOf] || {};
   const items = set.items.filter(id => !['offhand', 'back', 'tabard'].includes(D.items.items[id]?.slot));
-  for (const id of [kit.shield, f.cape, f.tabard]) if (id && D.items.items[id]) items.push(id);
+  for (const id of [kit.shield, f.cape, own ? null : f.tabard]) if (id && D.items.items[id]) items.push(id);
   return { items, banner: normalizeBanner(f.banner), colors: f.colors, name: f.name };
 }

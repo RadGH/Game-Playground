@@ -281,7 +281,7 @@ export function bannerPage(ctx) {
   }
   async function showFactions() {
     clearStage(); loading(true, 'Lining up the soldiers…');
-    const F = await loadFactions(); if (!D.items.sets[fac.set]) fac.set = Object.keys(F.soldierSets)[0];
+    const F = await loadFactions(); if (!facSets(F).some(([id]) => id === fac.set)) fac.set = Object.keys(F.soldierSets)[0];
     const ids = Object.keys(F.factions);
     const wide = view.renderer.domElement.clientWidth >= view.renderer.domElement.clientHeight * 0.9;
     const spots = wide ? ids.map((_, i) => [(i - (ids.length - 1) / 2) * 0.98, 0])
@@ -303,9 +303,16 @@ export function bannerPage(ctx) {
     if (wide) view.camera.position.set(0, 1.7, 8.4); else view.camera.position.set(0, 2.6, 7.4);
     view.controls.update();
   }
+  // the sets on offer: every faction's own coloured armour (F6: 'faction:<type>', once every faction has it and it is
+  // finished), then the plain sets of soldierSets worn by every faction
+  const TYPE_NAMES = { plate: 'Plate', mail: 'Mail', leather: 'Leather', cloth: 'Cloth' };
+  function facSets(F) {
+    const own = Object.keys(TYPE_NAMES).filter(t => Object.values(F.factions).every(f => D.items.sets[f.armour?.[t]]))
+      .map(t => [`faction:${t}`, `${TYPE_NAMES[t]} guard — faction colours`]);
+    return [...own, ...Object.keys(F.soldierSets).filter(id => D.items.sets[id]).map(id => [id, D.items.sets[id].name])];
+  }
   function drawFactions(F) {
-    const setIds = Object.keys(F.soldierSets).filter(id => D.items.sets[id]);
-    chipsInto($('#f-sets'), setIds.map(id => [id, D.items.sets[id].name]), id => id === fac.set, id => { fac.set = id; url(); showFactions(); });
+    chipsInto($('#f-sets'), facSets(F), id => id === fac.set, id => { fac.set = id; url(); showFactions(); });
     const wide = view.renderer.domElement.clientWidth >= view.renderer.domElement.clientHeight * 0.9;
     chipsInto($('#f-view'), [['turn', 'Turn'], ['front', 'Front'], ['back', 'Back'], ['shield', 'Shield side']], id => id === fac.view, id => { fac.view = id; url(); aimFactions(wide); });
     chipsInto($('#f-clips'), ['idle', 'walk', 'run', 'attack'].map(c => [c, CLIP_NAMES[c]]), id => id === fac.clip, id => { fac.clip = id; url(); for (const a of T.actors) a.play(id); });

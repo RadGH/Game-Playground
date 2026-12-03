@@ -72,8 +72,16 @@ export function tabardFromLook(H, look = {}) {
     res.banner = look.banner;
     if (typeof look.bannerOn === 'string') res.bannerOn = look.bannerOn.split(/\s+/).filter(Boolean);
   }
+  // helmet / cape shown, face cover open (Tabard preset v3, owner F12): only what differs from the default, so an
+  // ordinary hero's key does not change; a change rebuilds (or takes from the pool) a body drawn that way
+  const disp = {};
+  for (const [k, d] of Object.entries(DISPLAY_DEFAULT)) if (typeof look[k] === 'boolean' && look[k] !== d) disp[k] = look[k];
+  if (Object.keys(disp).length) res.display = disp;
   return res;
 }
+
+/** Tabard's display defaults (avatar-3d/tabard preset.js DISPLAY_DEFAULT): helmet + cape shown, face covered. */
+export const DISPLAY_DEFAULT = Object.freeze({ showHelm: true, showCape: true, faceOpen: false });
 
 /** The look fields Tabard's face and hair layers read (Chibi 2.6 shape), nothing else — so gear changes don't touch it. */
 export function faceLook(look = {}) {

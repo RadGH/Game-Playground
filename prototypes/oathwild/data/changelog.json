@@ -1,6 +1,24 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-helmet-cape-switches",
+   "date": "2026-12-03",
+   "title": "Show or hide your helmet and cape",
+   "items": [
+    "Settings → Game now has your hero's look: Show helmet, Show cape and, while the helmet shows, Face cover open. A hidden helmet or cape still counts for your armour; only your hair shows instead.",
+    "Face cover open raises a visor (the Highmoor sallet, the Ironjaw and Blackthorn helms) or pulls a bandit's mask down to the neck. Closed great helms stay shut.",
+    "Everyone near you sees the change at once, and your hero keeps it next time."
+   ]
+  },
+  {
+   "id": "2026-12-03-weapon-idles",
+   "date": "2026-12-03",
+   "title": "Standing ready with your weapon",
+   "items": [
+    "With a weapon out, your hero now stands the way that weapon is held: a bow angled across the body with the other hand by the string, ready to draw; a crossbow in both hands, pointing down; a great sword, axe or hammer held low across the body in both hands; a staff or spear planted upright at the side. The bow no longer pokes through your shoulder guards while you stand."
+   ]
+  },
+  {
    "id": "2026-12-03-hero-moves",
    "date": "2026-12-03",
    "title": "New attack moves, a new run, emotes",

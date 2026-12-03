@@ -66,7 +66,10 @@ export const ACTS = {
   horse: [['npc', S, 64]], respec: [['kind', S, 16]], enchant: [['item', S, 64], ['affix', S, 64]], disenchant: [['item', S, 64]],
   travel: [['shrine', S, 64]], goto: [['id', S, 64]], grave: [['id', S, 64]], home: [['shrine', S, 64]], respawn: [], train: [['npc', S, 64], ['cls', S, 32]],
   chat: [['text', S, 200]],
-  emote: [['e', S, 16]],                     // js/game/emotes.js id: the server relays it to everyone as { t: 'emote', who, e }
+  emote: [['e', S, 16]],
+  // Tabard display (owner F12 2026-12-03): show the helmet / the cape, the face cover (visor, mask) open — part of the look
+  // everyone sees (server: char.look + char.preset; unitInfo resends the look)
+  display: [['helm', B], ['cape', B], ['face', B]],                     // js/game/emotes.js id: the server relays it to everyone as { t: 'emote', who, e }
   'notice-seen': [['key', S, 16]],   // D8: the one-time class-points message was read (classes.js seeRespecNotice)
   // the arena (server/arena.js): the bracket board, the champions' ladder, start a match / bout, wear a title
   'arena-board': [], 'arena-ladder': [], 'arena-start': [['bracket', S, 16], ['champion', S, 32]], 'arena-title': [['title', S, 40]],
@@ -156,8 +159,12 @@ export function cleanLook(look) {
   // the traveller's banner (avatar-3d/tabard js/banner.js short code, ≤ ~200 characters) and the pieces that show it
   if (typeof look.banner === 'string' && BANNER.test(look.banner)) out.banner = look.banner;
   if (out.banner && Array.isArray(look.bannerOn)) out.bannerOn = BANNER_ON.filter(s => look.bannerOn.includes(s));
+  // display toggles (Tabard preset v3): kept only when they differ from the default (helmet + cape shown, face covered)
+  for (const [k, d] of Object.entries(DISPLAY_DEFAULT)) if (typeof look[k] === 'boolean' && look[k] !== d) out[k] = look[k];
   return out;
 }
+/** The display defaults (avatar-3d/tabard preset.js DISPLAY_DEFAULT; repeated here: the server release has no avatar-3d). */
+export const DISPLAY_DEFAULT = Object.freeze({ showHelm: true, showCape: true, faceOpen: false });
 const BANNER = /^[\x21-\x7e]{1,240}$/, BANNER_ON = ['offhand', 'back', 'tabard', 'chest'];
 
 /**

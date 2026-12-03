@@ -147,6 +147,7 @@ export const CLIENT_MSGS = Object.freeze({
   host:   { fields: { pid: 'str:12' }, rate: 1, burst: 3 },                     // host: pass host to someone
   end:    { fields: {}, rate: 1, burst: 3 },                                    // host: stop the chapter, everyone back to the room
   ping:   { fields: { at: 'num' }, rate: 2, burst: 6 },
+  display: { fields: { helm: '?bool', cape: '?bool', face: '?bool' }, rate: 3, burst: 8 },   // your hero's helmet / cape / face cover (F12): in play too
 });
 
 function typeOk(v, type) {

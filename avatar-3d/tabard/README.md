@@ -1,6 +1,16 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 (owner F4) — **capes move like cloth**: a much looser pull toward the modelled shape, air that
+> **Status:** 2026-12-03 (checklist item 2 + F6 + F11) — **16 armour sets** (12 new: Moonquill, Sunmantle, Thornbloom,
+> Redfern, Saltwind, Copperwick, Ironhorn, Seawarden, Duneguard, Crownwall, Blackthorn, Stormvane — table in "Armour
+> sets"), **faction armour** (Highmoor / Stonereach / Redfern / Moonquill recoloured for all six factions: Factions tab),
+> **pauldron lames** rebuilt to hang from the pad onto the arm (shots/pauldron-lames/), Halo Staff crystals white,
+> Nightjar head in red / black / mask only (shots/nightjar-heads/). WORKFLOW §2l.
+> Also 2026-12-03 (owner F14) — **capes hang flat and torn hems are see-through again**: an idle cape now drapes on
+> the back and legs (only the collar keeps its modelled line; mean gap 19 → 8 cm on the man), the wind is gentle (Breeze sways
+> the hem, Windy / Gale lift it; the dressing room opens on Calm), and the Tattered Wayfarer / Crimson Herald paintings carry
+> their alpha (the bake had dropped it: black hem since round 3). Shots `shots/cape-hang/before|after/`; WORKFLOW §2d, §2i.
+>
+> Earlier 2026-12-03 (owner F4) — **capes move like cloth**: a much looser pull toward the modelled shape, air that
 > makes a cape trail and lift when running and swing out on turns, a light wind (Biome Kit weather can drive it:
 > `setClothWind` / `followWind` in js/cloth.js), cloth that gathers against the legs, and a finer grid for the player's
 > own character (12×16 instead of 7×9; crowds keep the coarse one). Robes unchanged. Look: dressing room → Motion card →
@@ -13,6 +23,11 @@
 > shots/banner-shapes/); **lanterns and tomes held out from the thigh** (place.seat on held items; shots/lantern-hang/); **Halo Staff**
 > gets the Chibi gold studs + white crystals back and the Cresset Lantern its iron band (repainted; shots/halo-staff/). Oathwild wears
 > the four pilot sets from level 5 (its README).
+> Also 2026-12-03 — **weapon idles (checklist F10)**: standing with a bow, a crossbow, a two-hander, a staff or a spear
+> plays that weapon's own idle (bow angled across the body, draw hand by the string; crossbow in both hands at the waist;
+> great weapon low across the body; staff / spear planted) — by itself, for `idle` and `ready`, once `addAnims` is on
+> (README "Weapon idles", WORKFLOW §2m). The bow no longer runs through the helm and shoulder guards (old idle 6–30 % of
+> the bow inside the armour, new 0–2 %). Look: `shots/weapon-idles/` (old vs new, both bodies, chunky armour).
 > Also 2026-12-03 — **animation round (checklist F1)**: 96 extra clips (Chibi 2.6's attacks per weapon kind,
 > emotes, sitting, riding, swimming, work, fishing), a new whole-body run and the side-on bow with a long hold and a
 > smooth ease back (README "Extra clips", WORKFLOW §2k). Look: dressing room Motion card, `anim-test/compare/live.html`
@@ -256,6 +271,39 @@ half / quarter); one-shots repeat. Old vs new: `anim-test/compare/live.html` →
 "Bow: test A vs NEW", "Bow: test B vs NEW". Pictures: `shots/anim-round/` (a sheet per kind, `strip_run.png`,
 `strip_run_old.png`, `strip_bow.png`).
 
+### Weapon idles (2026-12-03, checklist F10)
+
+Owner: "Idle animation with a bow clips with his shoulders, and also isn't how someone would stand." The plain idle
+lets the weapon hang from the hand as it was socketed; a bow then runs up through the helm and shoulder guards. Now
+`addAnims` plays a **weapon idle** in place of `idle` or `ready` whenever the hands hold one of these (nothing to
+change in a game; `t.clip` still says `idle`, `x.current` says which idle plays):
+
+| Held (`weaponKind`) | Idle | How it stands |
+|---|---|---|
+| bow | `bowIdle` | bow hand in front of the hip, the bow diagonal: upper limb up and out past the left shoulder, lower limb forward to the right; the draw hand on the string by the nocking point. Both arms bent, shoulders down |
+| crossbow | `crossbowIdle` | both hands on it at the waist (forearm level across the belly, off hand under the fore-stock), pointing forward and down, prod level |
+| great sword / axe / hammer | `twohandIdle` | both hands, held low across the body, head down and forward to the left; a long haft is held flatter so its butt end stays below the chest (away from the shoulder guards) |
+| staff, spear | `poleIdle` | planted upright at the right side, butt on the ground (the hand lifted for a long shaft), the other arm loose |
+
+Not for a crossbow or two-hander with something in the off hand (a quiver on the back is fine), nor while the weapons
+are put away (`t.sheathe(true)`: Oathwild out of combat) — then the plain idle. Gear put in the hand, drawn or put away
+while standing changes the idle by itself. `idleOld` plays the plain library idle for comparison.
+
+**How** (`js/anims-stance.js`, built at play time like the other extras, 40–130 ms once per body and weapon): every
+frame of the library `Idle_Loop` (its breathing, weight shift and planted feet, so no foot sliding and the same blend
+to walk / run as before), softened as `calm` softens it, then the arms re-posed by IK onto targets measured from the
+hips — the weapon's direction set outright, the elbow swung to whichever side leaves the wrist straightest, the weapon
+and forearms pushed out of the trunk and thighs, the forearm's twist shared with the hand so neither is turned far from
+the walk's (a forearm ~180° from the walk's flipped the hand over in one frame when walking off). The bow shot now
+starts from and eases back into the bow idle (blended in the body's frame: a local blend flipped the bow hand 130°).
+
+Checks: `tests/qa-stance-poke.mjs` (each weapon in Highmoor plate + Herald cape and Bulwark plate + hooded cloak, both
+bodies, old idle vs new: share of the weapon inside the body / the armour — bow old 6–30 % in the helm, new 0–2.4 %),
+qa-poke cases with a weapon held (robe, belts, the glove cuff vs the bent wrist), qa-anim chains with each weapon
+(idle → walk → run → idle, idle → its attack → idle, weapon taken away), page test "weapon idles". Pictures:
+`node avatar-3d/tabard/tests/anim-round.mjs idles` → `shots/weapon-idles/<weapon>_old_vs_new.png` (front, side,
+three-quarter; both bodies) and `strip_<idle>.png` (one loop).
+
 ## Files
 
 | Path | What |
@@ -275,7 +323,9 @@ half / quarter); one-shots repeat. Old vs new: `anim-test/compare/live.html` →
 | `ref/` | clay sheets and Codex paintings (`job-*` folders are ignored by git) |
 | `tools/` | the pipeline (below) |
 | `assets/quaternius/` | the CC0 Universal Base Characters (free Standard pack: Superhero male + female) |
-| `js/preset.js`, `tests/preset.test.js` | the shared appearance preset (WORKFLOW §2e): `migratePreset`, `resolvePreset`, `presetFromTabard`, `tabardLook`, `chibiLook` |
+| `js/preset.js`, `tests/preset.test.js` | the shared appearance preset (WORKFLOW §2e): `migratePreset`, `resolvePreset`, `presetFromTabard`, `tabardLook`, `chibiLook`; v3 display toggles `displayOf` / `displayDiff` |
+| `js/traits.js`, `data/item-traits.json` | each armour piece's material (cloth / leather / mail / plate) and each head prop's face cover (visor, mask, fixed), merged into the items at load (see "Show helmet, cape, face cover") |
+| `tests/qa-face-covers.mjs`, `tests/qa-dress-panel.mjs` | face covers closed / open on both bodies (front, side, low, attack) → `shots/face-covers/`; the dressing panel on desktop + phone → `shots/dress-panel/` |
 | `js/hair.js`, `data/hair.json` | the hair layer: `createHair(ctx)` → `{ set({id, color} \| null), setHead(headItemId \| null), update(dt), settle(), stats(), dispose(), id, styles, ready }`; the 25 styles (+ aliases for the other Chibi ids) |
 | `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie) |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
@@ -299,6 +349,48 @@ half / quarter); one-shots repeat. Old vs new: `anim-test/compare/live.html` →
 | `js/banner-page.js`, `js/pad-nav.js` | the Banner and Factions tabs; controller navigation for the side panel (D-pad / stick, A, LB / RB tabs) |
 | `tests/banner.test.js`, `tests/banner.spec.js`, `tests/qa-banner-shots.mjs` | format / code / generator / factions / areas / preset v2; the editor + factions on desktop and phone; the review sheets → `shots/banners/` |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
+
+## Armour sets — 16 sets, faction armour (2026-12-03, checklist items 1 + 2, F6)
+
+Four sets per armour type in the levelling-gear style (big cuffed boots and gauntlets, shoulder pads, belt and bracers
+as 3D pieces, a different kind of headpiece in every set, a chest area left plain for a banner crest). Look: page tab
+**Armour sets** (`?tab=sets&pilot=<set>`), pictures in `shots/armour-pilot/` and `shots/armour-sets-2/`.
+
+| Type | Set | Colours · motif | Headpiece |
+|---|---|---|---|
+| cloth | Bellflower (pilot) | plum, cream, gold · bells | tiara |
+| cloth | Moonquill | midnight blue, silver, lilac · moons + stars | pointed star-scholar's hat |
+| cloth | Sunmantle | saffron, white, gold · sunbursts | sun-ray crown |
+| cloth | Thornbloom | moss, rose, bark · briar roses | antler circlet |
+| leather | Nightjar (pilot) | charcoal, oxblood, brass · feathers | bandana + face mask (also red, black and mask-only) |
+| leather | Redfern | rust, cream, dark brown · fox + fern | feathered ranger hat |
+| leather | Saltwind | sea teal, sand, brass · rope + waves | tricorne |
+| leather | Copperwick | copper, mustard, brown · cogs | leather cap with goggles |
+| mail | Stonereach (pilot) | steel, forest green, bronze | coif + nasal helm |
+| mail | Ironhorn | dark iron, crimson, bronze · bulls | horned helm |
+| mail | Seawarden | bright steel, sea teal, white · gulls | kettle hat |
+| mail | Duneguard | steel, sand, turquoise · sun scales | turban helm with mail curtain |
+| plate | Highmoor (pilot) | blued steel, ivory, brass | sallet |
+| plate | Crownwall | white steel, royal blue, gold · lions | crowned open helm |
+| plate | Blackthorn | blackened steel, blood red, silver · thorns | visored bascinet with thorn crest |
+| plate | Stormvane | gunmetal, storm teal, silver · lightning | great helm with a crest fin |
+
+Face covers that could open (for a later visor toggle): Blackthorn's visor and Highmoor's sallet visor (hinged in the
+look), Stormvane's great helm (closed, no hinge), Nightjar's kerchief mask (a face cover, could drop to the neck).
+
+**Faction armour (F6).** One guard set per type — **Highmoor** (plate), **Stonereach** (mail), **Redfern** (leather),
+**Moonquill** (cloth) — recoloured for each of the six factions (24 sets, `<set>_<faction>`): steel enamelled in the
+faction colour, cloth and quilting in its main colour, brass in its second colour, the banner on the chest crest, the
+faction's cape (no tabard, so the armour shows). Page tab **Factions** → "Plate / Mail / Leather / Cloth guard —
+faction colours". In code: `factionSoldier('redmarch', 'faction:plate')` (js/heraldry.js). Pictures:
+`shots/faction-armour/`. How: WORKFLOW §2l.
+
+**Oathwild mapping (not done in Oathwild — the owner wires it).** Oathwild's `data/armour-sets.json` maps its gear to
+Tabard sets (F9). To add the new sets: one entry per set id above (item ids `<slot>_<set>` from data/items.json:
+`<set>_head`, `shoulders_<set>`, `chest_<set>` or `robe_<set>`, `belt_<set>`, `bracers_<set>`, `hands_<set>`,
+`legs_<set>`, `feet_<set>`), level 5+ like the pilot. Faction guards: give an NPC `factionSoldier(fid, 'faction:<type>')`
+(items + banner) or map faction gear to `<item>_<faction>` (e.g. `breastplate_highmoor_redmarch`). Nightjar head
+variants: `mask_nightjar_red`, `mask_nightjar_black`, `mask_nightjar_face` (hair stays out with the mask only).
 
 ## Banners (2026-12-03, checklist item 6)
 
@@ -345,6 +437,44 @@ available in oathwild", and "an editor the player can create their own banner, o
    and banner (cached, at most 96), no extra draw calls.
 6. **Test** in Oathwild: a saved look with a banner round-trips its save; a guard spawned by `factionSoldier` wears the
    banner (`actor.banner`); one browser look on desktop and phone.
+
+## Show helmet, cape, face cover (2026-12-03, checklist F12)
+
+Three display switches, part of the look (preset **v3**: `showHelm`, `showCape` default true, `faceOpen` default false;
+v1 / v2 looks load with everything shown and covers closed). The gear stays worn when hidden — only its model is left off.
+
+- `createTabard({ …, showHelm, showCape, faceOpen })`, and live: `t.setDisplay({ showHelm, showCape, faceOpen })` (any of
+  them; no rebuild, like `setBanner`). `t.display` reads them; `t.faceCover` says what the worn headpiece has.
+- **Helmet hidden**: nothing is attached on the head and the hair layer draws as with no hat (`hair.js` under-hat rules
+  skipped). **Cape hidden**: the cape is not attached at all, so its cloth sheet is not run either.
+- **Face covers** (`data/item-traits.json` `faceCovers`, keyed by prop; a faction reskin uses its source's entry): at load
+  the moving part is split off the prop's own mesh (same painting, no new model) and hung on a hinge, so opening is a turn
+  or a move of that piece. `part` picks the triangles (`front`: the separate piece reaching furthest forward; `below` +
+  `within`: a cut of one shell; `all`); `open` turns it about the side-to-side axis through `hinge` (visors) or moves and
+  narrows it (masks); `hole` hides the part of the shell under a visor while it is up.
+
+| Headpiece | Cover | Open |
+|---|---|---|
+| Highmoor Sallet (+ 6 faction sallets) | visor | the front of the bowl below the brow ridge tips up 54° over the forehead |
+| Ironjaw Visored Helm, Blackthorn Bascinet | visor | the snouted visor swings up 78° on its side bolts; the shell over the face is left off |
+| Nightjar Mask, Crimson, Black (bandana + mask), Nightjar Face Mask | mask | the kerchief slides down 9 cm onto the neck, narrowed to fit it |
+| Bulwark, Gullwing, Ramhorn Greathelms, Stormvane Great Helm | fixed | stays shut (the switch is shown but off) |
+| every other headpiece | none | the face is already open |
+
+Check: `node avatar-3d/tabard/tests/qa-face-covers.mjs [ids…]` → `shots/face-covers/sheet_<body>.png`.
+Games: Oathwild and Wyrmroad have the three switches in Settings, saved with the hero's look (see their READMEs).
+
+## Dressing panel (2026-12-03, checklist F13)
+
+Every long list folds into a section: its name, the current pick (with a material tag on armour), how many there are.
+Tap to open it; on a phone one section is open at a time. **Gear** has a material filter (All / Cloth / Leather / Mail /
+Plate — over the outfits and the armour slots; weapons, capes and hair are not filtered; what you wear now always stays in
+its list) and **Find by name** (sections without a match hide, the ones with one open). The two hands have a weapon-kind
+row (Swords, Axes and maces, Bows…, from `anims-catalog.js weaponKind`). The Armour sets, Banner and Factions tabs fold
+their long lists the same way (open on a wide screen, folded on a phone). A controller reaches section headers too.
+Links: `?mat=plate`, `?q=sallet`, `?open=outfit,head,motion`, `?helm=0&cape=0&face=1` (with every older parameter).
+Materials: an item's own `material`, else `data/item-traits.json` (rules in its `_doc`); every armour piece has one
+(`tests/preset.test.js`).
 
 ## Rebuild
 

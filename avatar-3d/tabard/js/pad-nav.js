@@ -3,7 +3,7 @@
 // switch tabs. Keyboards already work (Tab, Enter, Space, arrows on sliders). No-op without a gamepad.
 export function padNav({ root, tabs }) {
   const vis = e => e.offsetParent !== null && !e.disabled;
-  const list = () => [...root.querySelectorAll('button, input, select')].filter(vis);
+  const list = () => [...root.querySelectorAll('button, input, select, summary')].filter(vis);   // summary: a section header (opens / closes it)
   function move(dx, dy) {
     const cur = document.activeElement, all = list();
     if (!all.includes(cur)) { all[0]?.focus(); return; }

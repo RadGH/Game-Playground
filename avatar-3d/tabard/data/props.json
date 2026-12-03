@@ -37,7 +37,8 @@
    "look": "a heavy knight's great helm of polished steel: a flat-fronted face plate with a dark horizontal eye slit and small breathing holes, gold-trimmed edges, a raised ridge running front to back over the crown with a short red plume crest, rivets around the base",
    "place": {
     "anchor": "head",
-    "coversFace": true
+    "coversFace": true,
+    "back": 0.008
    },
    "fitWidth": true
   },
@@ -110,7 +111,8 @@
    "look": "a heavy knight's great helm of polished steel: a flat-fronted face plate with a dark horizontal eye slit and small breathing holes, gold-trimmed edges and rivets around the base, and on each side a swept-back wing of white feathers with pale grey tips and a gold quill edge, rising up and back from the temples",
    "place": {
     "anchor": "head",
-    "coversFace": true
+    "coversFace": true,
+    "back": 0.008
    },
    "fitWidth": true
   },
@@ -127,7 +129,8 @@
    "look": "a brutal great helm of dark blackened iron with bronze-trimmed edges: a flat face plate with a narrow glowing-dark eye slit and rows of breathing holes, heavy rivets, scratched worn metal, and two thick curving horns of ridged ivory bone with darker tips growing out of the sides and curling upward",
    "place": {
     "anchor": "head",
-    "coversFace": true
+    "coversFace": true,
+    "back": 0.008
    },
    "fitWidth": true
   },
@@ -7896,7 +7899,7 @@
     "anchor": "grip",
     "grip": "pole_r"
    },
-   "look": "a mage's halo staff: a polished dark wood staff whose top holds a big golden ring standing upright like a halo, with a glowing warm-white crystal floating in its middle, two golden arms holding the ring, three small round polished gold studs on the outside of the ring (at the top and at both sides), four small pointed milky-white crystals sticking out of the ring on its diagonals, white cloth wrapped at the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "look": "a mage's halo staff: a polished dark wood staff whose top holds a big golden ring standing upright like a halo, with a big glowing bright white crystal floating in its middle, two golden arms holding the ring, three small round polished gold studs on the outside of the ring (at the top and at both sides), four small pointed crystals sticking out of the ring on its diagonals, painted BRIGHT clear white like polished ice or quartz: pure white with pale icy-blue highlights and crisp white glints, clearly lighter than anything else on the staff (not grey, not milky, not dull), white cloth wrapped at the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
    "type": "staff",
    "chibi": "g5_staff_halo"
@@ -12688,6 +12691,4650 @@
    "look": "a pierced tin lantern: a bright silver-tin cylinder punched all over with little star and moon shaped holes glowing warm orange from the candle inside, a pointed tin roof with a ring on top, a short wooden handle below — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
    "type": "lantern"
+  },
+  "moonquill_head": {
+   "name": "Moonquill Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "hat_wizard",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 18,
+    "lift": 0.02
+   },
+   "look": "a tall pointed star-scholar's hat of midnight-blue felt with a bent drooping tip and a wide soft brim, a broad silver band round its base with a big silver crescent-moon buckle at the front, small silver stars embroidered over the cone, pale lilac lining under the brim",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "moonquill"
+  },
+  "pauldrons_moonquill": {
+   "name": "Moonquill Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a two-tier cloth shoulder mantle: a small upper cap of midnight-blue velvet with a silver crescent moon embroidered on it, over a wider lower cap of pale lilac velvet scattered with small silver stars, silver-corded edges, a fringe of six midnight-blue cloth tabs with silver tips hanging from the outer edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "moonquill"
+  },
+  "belt_moonquill": {
+   "name": "Moonquill Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad pale lilac silk sash wound round the hips with silver-embroidered edges and a row of tiny silver stars, a round silver clasp shaped like a crescent moon at the front, two lilac sash tails hanging at the side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "moonquill",
+   "fitWidth": true
+  },
+  "bracers_moonquill": {
+   "name": "Moonquill Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of midnight-blue velvet embroidered with silver stars and a crescent moon, lilac silk lacing up the outer side, silver-corded edges",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "moonquill",
+   "fitWidth": true
+  },
+  "glovecuff_moonquill": {
+   "name": "Moonquill Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark midnight-blue cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, small silver stars stitched on it, a pale lilac lining showing at the rolled wide edge with silver piping",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_moonquill": {
+   "name": "Moonquill Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft midnight-blue suede boot: the shaft is plain midnight-blue suede fitted to the leg with silver lacing, the turned-down cuff above it grows wider to its top edge, pale lilac lining showing at the rolled top with a thin silver trim",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "sunmantle_head": {
+   "name": "Sunmantle Crown",
+   "kind": "crown",
+   "texture": 512,
+   "build": {
+    "shape": "circlet",
+    "parts": [
+     "rays"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a golden sun crown: a broad polished gold band worn round the forehead with a round orange gem at the front, twelve flat golden sun rays rising all round it, long and short in turn, each ray with a bright highlight on its edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "sunmantle",
+   "fitWidth": true
+  },
+  "pauldrons_sunmantle": {
+   "name": "Sunmantle Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "flare",
+     "roll"
+    ],
+    "scale": 0.96
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 12,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a cloth shoulder mantle shaped like a bell: a rounded cap of saffron-orange velvet with a big gold sunburst embroidered on its outer face, its rim flaring out, a thick white quilted roll round its lower edge with a gold cord",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "sunmantle"
+  },
+  "belt_sunmantle": {
+   "name": "Sunmantle Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "plates"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad white linen sash wound round the hips with gold-embroidered edges, a big round polished gold sun disc at the front and two small gold plaques with sunbursts either side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "sunmantle",
+   "fitWidth": true
+  },
+  "bracers_sunmantle": {
+   "name": "Sunmantle Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of saffron-orange velvet with a white border, a row of round polished gold studs shaped like little suns down the outer side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "sunmantle",
+   "fitWidth": true
+  },
+  "glovecuff_sunmantle": {
+   "name": "Sunmantle Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: white linen fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, gold sunburst embroidery on it, a saffron-orange lining showing at the rolled wide edge with gold piping",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "sunmantle",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_sunmantle": {
+   "name": "Sunmantle Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft saffron suede boot: the shaft is plain saffron suede fitted to the leg with gold lacing, the turned-down cuff above it grows wider to its top edge, white lining showing at the rolled top with a gold trim",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "sunmantle",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "thornbloom_head": {
+   "name": "Thornbloom Antlers",
+   "kind": "antler circlet",
+   "texture": 512,
+   "build": {
+    "shape": "circlet",
+    "parts": [
+     "antlers"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a druid's antler circlet: a band of twisted dark bark worn round the forehead with a small pink rose at the front, two big branching pale bone-white antlers rising from the temples, green ivy leaves and small pink roses wound round their bases",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "thornbloom",
+   "fitWidth": true
+  },
+  "pauldrons_thornbloom": {
+   "name": "Thornbloom Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a druid's shoulder mantle: a rounded cap of bark-brown leather tooled with a thorny vine, a thick lumpy roll of green moss round its lower edge dotted with small pink roses, a fringe of six moss-green leaf-shaped cloth tabs hanging from the outer edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "thornbloom"
+  },
+  "belt_thornbloom": {
+   "name": "Thornbloom Cord",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "pouches"
+    ],
+    "height": 0.055,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad moss-green cloth sash wound round the hips, tied with a twisted brown rope, a small pink rose pinned at the front, and two bark-brown leather herb pouches with green flaps",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "thornbloom",
+   "fitWidth": true
+  },
+  "bracers_thornbloom": {
+   "name": "Thornbloom Bindings",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide arm guard of bark-brown leather tooled with thorny vines, laced up the outer side with green cord, a small pink rose stitched near the top",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "thornbloom",
+   "fitWidth": true,
+   "tintOf": "bracers_moonquill"
+  },
+  "glovecuff_thornbloom": {
+   "name": "Thornbloom Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a druid's glove: bark-brown cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, a green stitched vine on it, a rose-pink lining showing at the rolled wide edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "thornbloom",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_thornbloom": {
+   "name": "Thornbloom Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft bark-brown suede boot: the shaft is plain brown suede fitted to the leg with green lacing, the turned-down cuff above it grows wider to its top edge, moss-green lining showing at the rolled top with a small pink rose stitched on the front",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "thornbloom",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "redfern_head": {
+   "name": "Redfern Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.035,
+    "brim": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a wide-brimmed ranger's hat of soft rust-orange leather: a tall rounded crown with a dark brown leather band and a small brass fox-head buckle, a broad slightly drooping brim with a stitched edge, one long cream-and-rust feather tucked into the band sweeping back",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "redfern"
+  },
+  "pauldrons_redfern": {
+   "name": "Redfern Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 28,
+     "dx": 0.01,
+     "dz": 0.03
+    }
+   },
+   "look": "a ranger's shoulder guard: a domed rust-orange boiled leather cap tooled with a fern leaf and edged with cream stitching, a thick lumpy roll of russet fox fur with cream tips round its lower edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "redfern"
+  },
+  "belt_redfern": {
+   "name": "Redfern Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide dark brown leather belt with cream edge stitching, a heavy brass buckle with a fox head at the front, two rust-orange leather pouches with brown flaps and brass snaps",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "redfern",
+   "fitWidth": true
+  },
+  "bracers_redfern": {
+   "name": "Redfern Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: rust-orange boiled leather tooled with a fern leaf, cream stitched edges, laced up the outer side with dark brown cord",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "redfern",
+   "fitWidth": true
+  },
+  "glovecuff_redfern": {
+   "name": "Redfern Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a ranger's glove: dark brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, cream stitched seams running up it, rust-orange lining showing at the rolled wide edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_redfern": {
+   "name": "Redfern Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall rust-orange leather boot: the plain rust leather shaft is fitted close round the leg with one dark brown strap and a small brass buckle; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with cream lining showing at the rolled top edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "saltwind_head": {
+   "name": "Saltwind Tricorne",
+   "kind": "tricorne hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "tricorne"
+    ],
+    "tall": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 10,
+    "lift": 0.01
+   },
+   "look": "a three-cornered sea captain's hat of dark sea-teal felt: the broad brim turned up on three sides into three corners, a sand-coloured braided edge along the brim, a small brass anchor badge pinned at the front corner",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "saltwind"
+  },
+  "pauldrons_saltwind": {
+   "name": "Saltwind Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "roll",
+     "lames"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a corsair's shoulder guard: a domed sea-teal boiled leather cap with a sand-coloured stitched wave pattern, a thick twisted sand-coloured rope roll round its lower edge, two overlapping teal leather lames below it edged with brass rivets",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "saltwind"
+  },
+  "belt_saltwind": {
+   "name": "Saltwind Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "sash"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide sand-coloured cloth sash wrapped round the hips under a dark teal leather belt, a big square brass buckle with an anchor at the front, sash tails hanging at the side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "saltwind",
+   "fitWidth": true
+  },
+  "bracers_saltwind": {
+   "name": "Saltwind Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a leather bracer of dark sea-teal leather wrapped with a sand-coloured rope band, brass rivets along the edges",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "saltwind",
+   "fitWidth": true
+  },
+  "glovecuff_saltwind": {
+   "name": "Saltwind Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a corsair's glove: sand-coloured leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, teal stitched waves on it, a teal lining showing at the rolled wide edge, small brass rivets",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "saltwind",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_saltwind": {
+   "name": "Saltwind Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall dark teal leather boot: the plain teal shaft is fitted round the leg with a twisted sand-coloured rope band; above, the same leather turns down in a wide flared cuff that is widest at its top, with sand-coloured lining showing at the rolled top edge and a small brass buckle",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "saltwind",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "copperwick_head": {
+   "name": "Copperwick Goggle Cap",
+   "kind": "leather cap with goggles",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "earflaps",
+     "goggles"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a tinker's leather cap of chocolate-brown leather with stitched panels and long ear flaps, a pair of big round copper goggles with amber glass lenses pushed up on the brow, a mustard-yellow strap round the cap holding them, copper rivets",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "copperwick"
+  },
+  "pauldrons_copperwick": {
+   "name": "Copperwick Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "lames"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a tinker's two-tier shoulder guard: a small upper cap of polished copper with a cog engraved on it, over a larger chocolate-brown leather cap with mustard stitching, two overlapping brown leather lames below it trimmed with copper rivets",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "copperwick"
+  },
+  "belt_copperwick": {
+   "name": "Copperwick Tool Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide chocolate-brown leather tool belt with copper rivets all along it, a round copper buckle shaped like a cog at the front, two mustard canvas tool pouches with brown flaps",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "copperwick",
+   "fitWidth": true
+  },
+  "bracers_copperwick": {
+   "name": "Copperwick Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "studs",
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a leather bracer of chocolate-brown leather with a mustard-yellow strap and a copper buckle, rows of copper rivets, a small copper cog plate on the outer side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "copperwick",
+   "fitWidth": true
+  },
+  "glovecuff_copperwick": {
+   "name": "Copperwick Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a tinker's glove: chocolate-brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, copper rivets on it, a mustard-yellow lining showing at the rolled wide edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "copperwick",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_copperwick": {
+   "name": "Copperwick Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall chocolate-brown leather boot: the plain brown shaft is fitted round the leg with one mustard strap and a copper buckle; above, the same leather turns down in a wide flared cuff that is widest at its top, with mustard-yellow lining showing at the rolled top edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "copperwick",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "ironhorn_head": {
+   "name": "Ironhorn Helm",
+   "kind": "horned helm",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "point",
+     "nasal",
+     "horns"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a horned war helm of dark iron: a pointed segmented skull cap with bronze-riveted bands, a bronze brow band, a nose guard, and two big curved bone-white horns with dark tips rising from its sides",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "ironhorn"
+  },
+  "pauldrons_ironhorn": {
+   "name": "Ironhorn Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "horn",
+     "lames"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a war shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, a bull's head embossed on it, one big curved bone-white horn rising from its outer side, two overlapping dark iron lames below it edged with crimson leather",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "ironhorn"
+  },
+  "belt_ironhorn": {
+   "name": "Ironhorn Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.058
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide crimson-dyed leather war belt with bronze studs along both edges, a big bronze buckle shaped like a bull's head at the front, two small dark iron plates with bronze rims either side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "ironhorn",
+   "fitWidth": true
+  },
+  "bracers_ironhorn": {
+   "name": "Ironhorn Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.011
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a dark iron bracer with a raised ridge down the back, bronze rivets, crimson leather lining showing at the ends",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "ironhorn",
+   "fitWidth": true
+  },
+  "glovecuff_ironhorn": {
+   "name": "Ironhorn Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.036
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a war glove: dark leather fitted round the wrist, flaring into a wide cuff of dark iron plates toward the elbow, widest at its top edge, a thick bronze trim on the wide end, crimson lining",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "ironhorn",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_ironhorn": {
+   "name": "Ironhorn Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy dark leather boot: the plain dark leather shaft is fitted close round the leg; above, it turns down in a wide flared cuff widest at its top with a crimson cloth lining at the rolled top edge and bronze rivets",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "ironhorn",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "seawarden_head": {
+   "name": "Seawarden Kettle Hat",
+   "kind": "kettle hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim"
+    ],
+    "tall": 0.02,
+    "brim": 1.2
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a harbour guard's kettle hat of bright polished steel: a rounded skull with a raised ridge over the top, a broad steel brim all round with a rolled edge, a sea-teal padded lining showing under the brim, a small white-and-teal enamel gull badge on the front",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "seawarden",
+   "fitWidth": true
+  },
+  "pauldrons_seawarden": {
+   "name": "Seawarden Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "flare"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a harbour guard's shoulder guard: a bell-shaped dome of bright polished steel with a flared rim, a white enamel gull on its outer face, three overlapping steel lames below it edged with sea-teal leather, steel rivets",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "seawarden"
+  },
+  "belt_seawarden": {
+   "name": "Seawarden Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide white leather sword belt with round steel bosses spaced all round it, sea-teal stitching, a polished steel buckle shaped like a wave at the front",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "seawarden",
+   "fitWidth": true
+  },
+  "bracers_seawarden": {
+   "name": "Seawarden Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel-banded white leather bracer: white leather with polished steel bands across it, a sea-teal strap with a steel buckle",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "seawarden",
+   "fitWidth": true
+  },
+  "glovecuff_seawarden": {
+   "name": "Seawarden Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a soldier's glove: white leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, a polished steel band round it, sea-teal lining showing at the rolled wide edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "seawarden",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_seawarden": {
+   "name": "Seawarden Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy white leather boot: the plain white leather shaft is fitted close round the leg; above, it turns down in a wide flared cuff widest at its top with a sea-teal lining at the rolled top edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "seawarden",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "duneguard_head": {
+   "name": "Duneguard Turban Helm",
+   "kind": "turban helm",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "point",
+     "turban",
+     "aventail"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a desert turban helm: a pointed steel helm wrapped round its lower half with a fat sand-coloured cloth turban with a turquoise stone pinned at the front, a curtain of grey chainmail hanging from its rim round the sides and back of the neck down onto the shoulders, the face left open",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "duneguard"
+  },
+  "pauldrons_duneguard": {
+   "name": "Duneguard Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "roll",
+     "tiers"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a desert rider's shoulder guard: a domed steel cap engraved with overlapping sun scales, a thick sand-coloured cloth roll round its lower edge, three overlapping steel lames below it edged with bronze, small turquoise stones set in the rim",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "duneguard"
+  },
+  "belt_duneguard": {
+   "name": "Duneguard Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad turquoise cloth sash wound round the hips with sand-coloured fringed tails, a round bronze buckle set with a turquoise stone at the front",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "duneguard",
+   "fitWidth": true
+  },
+  "bracers_duneguard": {
+   "name": "Duneguard Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a bracer of bronze-studded sand-coloured leather engraved with sun scales, laced with turquoise cord up the outer side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "duneguard",
+   "fitWidth": true
+  },
+  "glovecuff_duneguard": {
+   "name": "Duneguard Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a rider's glove: sand-coloured leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, bronze studs on it, a turquoise lining showing at the rolled wide edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "duneguard",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_duneguard": {
+   "name": "Duneguard Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sand-coloured suede boot: the plain sand shaft is fitted round the leg with a turquoise cloth wrap; above, it turns down in a wide flared cuff widest at its top with a turquoise lining at the rolled top edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "duneguard",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "crownwall_head": {
+   "name": "Crownwall Helm",
+   "kind": "crowned helm",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "earflaps",
+     "crown"
+    ],
+    "tall": 0.01
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a royal knight's open helm of polished white steel: a rounded skull with a gold brow band, two hinged steel cheek plates down the sides of the face, and a golden crown with pointed peaks and small blue gems set round the band, the face left open",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "crownwall"
+  },
+  "pauldrons_crownwall": {
+   "name": "Crownwall Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard",
+     "ridge"
+    ],
+    "scale": 1.1
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large royal shoulder guard of polished white steel: a domed top plate with a raised ridge over it and an upright guard plate on its neck side, a gold lion embossed on the dome, three overlapping white steel lames below, thick gold-trimmed rolled edges, big gold rivets, royal-blue lining at the inner edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "crownwall"
+  },
+  "belt_crownwall": {
+   "name": "Crownwall War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide royal-blue leather war belt with gold studs along both edges, a big polished gold buckle shaped like a crown at the front, two small white steel plates with gold rims either side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "crownwall",
+   "fitWidth": true
+  },
+  "bracers_crownwall": {
+   "name": "Crownwall Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace of polished white steel with a raised ridge down the back, thick gold-trimmed rolled edges, gold rivets, royal-blue lining showing at the ends",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "crownwall",
+   "fitWidth": true
+  },
+  "glovecuff_crownwall": {
+   "name": "Crownwall Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: polished white steel fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled gold trim on the wide end",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "crownwall",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_crownwall": {
+   "name": "Crownwall Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a polished white steel shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled gold trim and a row of gold rivets just below it",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "crownwall",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "blackthorn_head": {
+   "name": "Blackthorn Bascinet",
+   "kind": "visored helm",
+   "texture": 512,
+   "build": {
+    "shape": "helm_open",
+    "parts": [
+     "crest"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "look": "a grim visored bascinet of blackened steel: a pointed rounded skull, a shut snouted visor across the face with narrow dark eye slits and breathing holes, a row of five sharp silver thorn spikes along the top from front to back, silver trims and rivets, a blood-red padded lining showing at the lower edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "blackthorn"
+  },
+  "pauldrons_blackthorn": {
+   "name": "Blackthorn Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "spikes",
+     "tiers",
+     "guard"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a grim shoulder guard of blackened steel: a domed top plate with an upright guard plate on its neck side and four sharp silver thorn spikes, etched thorny briars, three overlapping black steel lames below, silver-trimmed edges, blood-red lining at the inner edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "blackthorn"
+  },
+  "belt_blackthorn": {
+   "name": "Blackthorn War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ],
+    "height": 0.058
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide blood-red leather war belt with silver spiked studs all round, a big blackened steel buckle wrapped in a silver thorn briar at the front",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "blackthorn",
+   "fitWidth": true
+  },
+  "bracers_blackthorn": {
+   "name": "Blackthorn Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "studs"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace of blackened steel with a raised ridge down the back, short silver thorn studs, silver-trimmed edges, blood-red lining at the ends",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "blackthorn",
+   "fitWidth": true
+  },
+  "glovecuff_blackthorn": {
+   "name": "Blackthorn Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: blackened near-black steel fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled silver trim on the wide end, a blood-red lining",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "blackthorn",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_blackthorn": {
+   "name": "Blackthorn Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a blackened near-black steel shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled silver trim and a row of silver thorn rivets just below it",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "blackthorn",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "stormvane_head": {
+   "name": "Stormvane Great Helm",
+   "kind": "great helm with a crest",
+   "texture": 512,
+   "build": {
+    "shape": "helm_bulwark",
+    "parts": [
+     "fin"
+    ],
+    "pad": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "look": "a storm knight's great helm of gunmetal steel: a tall rounded helm closed over the face with a narrow dark eye slit and breathing holes, silver trims, and a tall flat silver crest fin along the top from brow to nape shaped like a stylised lightning bolt with storm-teal enamel inlay",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "stormvane"
+  },
+  "pauldrons_stormvane": {
+   "name": "Stormvane Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "ridge",
+     "flare"
+    ],
+    "scale": 1.1
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large storm shoulder guard of gunmetal steel: a bell-shaped dome with a flared rim and a raised silver ridge over the top, a silver lightning bolt inlaid on its outer face, three overlapping gunmetal lames below, silver-trimmed edges, storm-teal lining at the inner edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "stormvane"
+  },
+  "belt_stormvane": {
+   "name": "Stormvane War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide storm-teal leather war belt with silver studs along both edges, a big silver buckle shaped like a lightning bolt at the front, two small gunmetal plates with silver rims either side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "stormvane",
+   "fitWidth": true
+  },
+  "bracers_stormvane": {
+   "name": "Stormvane Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace of gunmetal steel with a raised ridge down the back, silver-trimmed edges, a silver lightning bolt inlaid on the outer side, storm-teal lining at the ends",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "stormvane",
+   "fitWidth": true,
+   "tintOf": "bracers_crownwall"
+  },
+  "glovecuff_stormvane": {
+   "name": "Stormvane Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark gunmetal steel fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled silver trim on the wide end, storm-teal lining",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "stormvane",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tintOf": "glovecuff_crownwall"
+  },
+  "bootcuff_stormvane": {
+   "name": "Stormvane Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark gunmetal steel shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled silver trim and a row of silver rivets just below it",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "stormvane",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tintOf": "bootcuff_crownwall"
+  },
+  "sallet_highmoor_redmarch": {
+   "name": "Redmarch Sallet",
+   "kind": "helm",
+   "texture": 512,
+   "build": {
+    "shape": "sallet",
+    "parts": [
+     "slit"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "fitWidth": true,
+   "look": "a knight's sallet helm of dark blued steel: a smooth rounded skull with a low comb ridge along the top, a long tail sweeping out over the back of the neck, a visor across the face down to the cheekbones with a narrow dark eye slit under a raised brow ridge, polished brass rivets and a brass trim along every edge, an ivory padded lining showing at the lower edge",
+   "reskinOf": "sallet_highmoor",
+   "faction": "redmarch"
+  },
+  "pauldrons_highmoor_redmarch": {
+   "name": "Redmarch Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large shoulder guard of dark blued steel: a domed top plate with an upright guard plate standing on its neck side, three overlapping steel lames below, rolled edges trimmed in brass, big brass rivets, an ivory quilted lining showing at the inner edge",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "redmarch"
+  },
+  "belt_highmoor_redmarch": {
+   "name": "Redmarch War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide ivory-white leather war belt with brass studs along both edges, a big polished brass buckle at the front, and two small blued-steel plates with brass rims on the front either side of the buckle",
+   "fitWidth": true,
+   "reskinOf": "belt_highmoor",
+   "faction": "redmarch"
+  },
+  "vambraces_highmoor_redmarch": {
+   "name": "Redmarch Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace: a forearm guard of dark blued steel with a raised ridge down the back, rolled brass-trimmed edges, brass rivets and an ivory padded lining showing at the ends",
+   "fitWidth": true,
+   "reskinOf": "vambraces_highmoor",
+   "faction": "redmarch"
+  },
+  "glovecuff_highmoor_redmarch": {
+   "name": "Redmarch Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark gunmetal steel (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled brass trim on the wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_highmoor",
+   "faction": "redmarch"
+  },
+  "bootcuff_highmoor_redmarch": {
+   "name": "Redmarch Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark gunmetal steel shaft (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted close round the leg, flaring out at the top into a wide bell-shaped rim that is widest at its top edge, the rim finished with a thick rolled brass trim and a row of brass rivets just below it; no coloured bands",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "leg_lower_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_highmoor",
+   "faction": "redmarch"
+  },
+  "sallet_highmoor_ashford": {
+   "name": "Ashford Sallet",
+   "kind": "helm",
+   "texture": 512,
+   "build": {
+    "shape": "sallet",
+    "parts": [
+     "slit"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "fitWidth": true,
+   "look": "a knight's sallet helm of dark blued steel: a smooth rounded skull with a low comb ridge along the top, a long tail sweeping out over the back of the neck, a visor across the face down to the cheekbones with a narrow dark eye slit under a raised brow ridge, polished brass rivets and a brass trim along every edge, an ivory padded lining showing at the lower edge",
+   "reskinOf": "sallet_highmoor",
+   "faction": "ashford"
+  },
+  "pauldrons_highmoor_ashford": {
+   "name": "Ashford Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large shoulder guard of dark blued steel: a domed top plate with an upright guard plate standing on its neck side, three overlapping steel lames below, rolled edges trimmed in brass, big brass rivets, an ivory quilted lining showing at the inner edge",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "ashford"
+  },
+  "belt_highmoor_ashford": {
+   "name": "Ashford War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide ivory-white leather war belt with brass studs along both edges, a big polished brass buckle at the front, and two small blued-steel plates with brass rims on the front either side of the buckle",
+   "fitWidth": true,
+   "reskinOf": "belt_highmoor",
+   "faction": "ashford"
+  },
+  "vambraces_highmoor_ashford": {
+   "name": "Ashford Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace: a forearm guard of dark blued steel with a raised ridge down the back, rolled brass-trimmed edges, brass rivets and an ivory padded lining showing at the ends",
+   "fitWidth": true,
+   "reskinOf": "vambraces_highmoor",
+   "faction": "ashford"
+  },
+  "glovecuff_highmoor_ashford": {
+   "name": "Ashford Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark gunmetal steel (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled brass trim on the wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_highmoor",
+   "faction": "ashford"
+  },
+  "bootcuff_highmoor_ashford": {
+   "name": "Ashford Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark gunmetal steel shaft (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted close round the leg, flaring out at the top into a wide bell-shaped rim that is widest at its top edge, the rim finished with a thick rolled brass trim and a row of brass rivets just below it; no coloured bands",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "leg_lower_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_highmoor",
+   "faction": "ashford"
+  },
+  "sallet_highmoor_brightwater": {
+   "name": "Brightwater Sallet",
+   "kind": "helm",
+   "texture": 512,
+   "build": {
+    "shape": "sallet",
+    "parts": [
+     "slit"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "fitWidth": true,
+   "look": "a knight's sallet helm of dark blued steel: a smooth rounded skull with a low comb ridge along the top, a long tail sweeping out over the back of the neck, a visor across the face down to the cheekbones with a narrow dark eye slit under a raised brow ridge, polished brass rivets and a brass trim along every edge, an ivory padded lining showing at the lower edge",
+   "reskinOf": "sallet_highmoor",
+   "faction": "brightwater"
+  },
+  "pauldrons_highmoor_brightwater": {
+   "name": "Brightwater Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large shoulder guard of dark blued steel: a domed top plate with an upright guard plate standing on its neck side, three overlapping steel lames below, rolled edges trimmed in brass, big brass rivets, an ivory quilted lining showing at the inner edge",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "brightwater"
+  },
+  "belt_highmoor_brightwater": {
+   "name": "Brightwater War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide ivory-white leather war belt with brass studs along both edges, a big polished brass buckle at the front, and two small blued-steel plates with brass rims on the front either side of the buckle",
+   "fitWidth": true,
+   "reskinOf": "belt_highmoor",
+   "faction": "brightwater"
+  },
+  "vambraces_highmoor_brightwater": {
+   "name": "Brightwater Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace: a forearm guard of dark blued steel with a raised ridge down the back, rolled brass-trimmed edges, brass rivets and an ivory padded lining showing at the ends",
+   "fitWidth": true,
+   "reskinOf": "vambraces_highmoor",
+   "faction": "brightwater"
+  },
+  "glovecuff_highmoor_brightwater": {
+   "name": "Brightwater Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark gunmetal steel (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled brass trim on the wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_highmoor",
+   "faction": "brightwater"
+  },
+  "bootcuff_highmoor_brightwater": {
+   "name": "Brightwater Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark gunmetal steel shaft (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted close round the leg, flaring out at the top into a wide bell-shaped rim that is widest at its top edge, the rim finished with a thick rolled brass trim and a row of brass rivets just below it; no coloured bands",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "leg_lower_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_highmoor",
+   "faction": "brightwater"
+  },
+  "sallet_highmoor_calder": {
+   "name": "Calder Sallet",
+   "kind": "helm",
+   "texture": 512,
+   "build": {
+    "shape": "sallet",
+    "parts": [
+     "slit"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "fitWidth": true,
+   "look": "a knight's sallet helm of dark blued steel: a smooth rounded skull with a low comb ridge along the top, a long tail sweeping out over the back of the neck, a visor across the face down to the cheekbones with a narrow dark eye slit under a raised brow ridge, polished brass rivets and a brass trim along every edge, an ivory padded lining showing at the lower edge",
+   "reskinOf": "sallet_highmoor",
+   "faction": "calder"
+  },
+  "pauldrons_highmoor_calder": {
+   "name": "Calder Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large shoulder guard of dark blued steel: a domed top plate with an upright guard plate standing on its neck side, three overlapping steel lames below, rolled edges trimmed in brass, big brass rivets, an ivory quilted lining showing at the inner edge",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "calder"
+  },
+  "belt_highmoor_calder": {
+   "name": "Calder War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide ivory-white leather war belt with brass studs along both edges, a big polished brass buckle at the front, and two small blued-steel plates with brass rims on the front either side of the buckle",
+   "fitWidth": true,
+   "reskinOf": "belt_highmoor",
+   "faction": "calder"
+  },
+  "vambraces_highmoor_calder": {
+   "name": "Calder Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace: a forearm guard of dark blued steel with a raised ridge down the back, rolled brass-trimmed edges, brass rivets and an ivory padded lining showing at the ends",
+   "fitWidth": true,
+   "reskinOf": "vambraces_highmoor",
+   "faction": "calder"
+  },
+  "glovecuff_highmoor_calder": {
+   "name": "Calder Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark gunmetal steel (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled brass trim on the wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_highmoor",
+   "faction": "calder"
+  },
+  "bootcuff_highmoor_calder": {
+   "name": "Calder Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark gunmetal steel shaft (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted close round the leg, flaring out at the top into a wide bell-shaped rim that is widest at its top edge, the rim finished with a thick rolled brass trim and a row of brass rivets just below it; no coloured bands",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "leg_lower_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_highmoor",
+   "faction": "calder"
+  },
+  "sallet_highmoor_stonehollow": {
+   "name": "Stonehollow Sallet",
+   "kind": "helm",
+   "texture": 512,
+   "build": {
+    "shape": "sallet",
+    "parts": [
+     "slit"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "fitWidth": true,
+   "look": "a knight's sallet helm of dark blued steel: a smooth rounded skull with a low comb ridge along the top, a long tail sweeping out over the back of the neck, a visor across the face down to the cheekbones with a narrow dark eye slit under a raised brow ridge, polished brass rivets and a brass trim along every edge, an ivory padded lining showing at the lower edge",
+   "reskinOf": "sallet_highmoor",
+   "faction": "stonehollow"
+  },
+  "pauldrons_highmoor_stonehollow": {
+   "name": "Stonehollow Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large shoulder guard of dark blued steel: a domed top plate with an upright guard plate standing on its neck side, three overlapping steel lames below, rolled edges trimmed in brass, big brass rivets, an ivory quilted lining showing at the inner edge",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "stonehollow"
+  },
+  "belt_highmoor_stonehollow": {
+   "name": "Stonehollow War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide ivory-white leather war belt with brass studs along both edges, a big polished brass buckle at the front, and two small blued-steel plates with brass rims on the front either side of the buckle",
+   "fitWidth": true,
+   "reskinOf": "belt_highmoor",
+   "faction": "stonehollow"
+  },
+  "vambraces_highmoor_stonehollow": {
+   "name": "Stonehollow Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace: a forearm guard of dark blued steel with a raised ridge down the back, rolled brass-trimmed edges, brass rivets and an ivory padded lining showing at the ends",
+   "fitWidth": true,
+   "reskinOf": "vambraces_highmoor",
+   "faction": "stonehollow"
+  },
+  "glovecuff_highmoor_stonehollow": {
+   "name": "Stonehollow Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark gunmetal steel (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled brass trim on the wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_highmoor",
+   "faction": "stonehollow"
+  },
+  "bootcuff_highmoor_stonehollow": {
+   "name": "Stonehollow Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark gunmetal steel shaft (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted close round the leg, flaring out at the top into a wide bell-shaped rim that is widest at its top edge, the rim finished with a thick rolled brass trim and a row of brass rivets just below it; no coloured bands",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "leg_lower_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_highmoor",
+   "faction": "stonehollow"
+  },
+  "sallet_highmoor_frostpine": {
+   "name": "Frostpine Sallet",
+   "kind": "helm",
+   "texture": 512,
+   "build": {
+    "shape": "sallet",
+    "parts": [
+     "slit"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "fitWidth": true,
+   "look": "a knight's sallet helm of dark blued steel: a smooth rounded skull with a low comb ridge along the top, a long tail sweeping out over the back of the neck, a visor across the face down to the cheekbones with a narrow dark eye slit under a raised brow ridge, polished brass rivets and a brass trim along every edge, an ivory padded lining showing at the lower edge",
+   "reskinOf": "sallet_highmoor",
+   "faction": "frostpine"
+  },
+  "pauldrons_highmoor_frostpine": {
+   "name": "Frostpine Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large shoulder guard of dark blued steel: a domed top plate with an upright guard plate standing on its neck side, three overlapping steel lames below, rolled edges trimmed in brass, big brass rivets, an ivory quilted lining showing at the inner edge",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "frostpine"
+  },
+  "belt_highmoor_frostpine": {
+   "name": "Frostpine War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide ivory-white leather war belt with brass studs along both edges, a big polished brass buckle at the front, and two small blued-steel plates with brass rims on the front either side of the buckle",
+   "fitWidth": true,
+   "reskinOf": "belt_highmoor",
+   "faction": "frostpine"
+  },
+  "vambraces_highmoor_frostpine": {
+   "name": "Frostpine Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace: a forearm guard of dark blued steel with a raised ridge down the back, rolled brass-trimmed edges, brass rivets and an ivory padded lining showing at the ends",
+   "fitWidth": true,
+   "reskinOf": "vambraces_highmoor",
+   "faction": "frostpine"
+  },
+  "glovecuff_highmoor_frostpine": {
+   "name": "Frostpine Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark gunmetal steel (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled brass trim on the wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_highmoor",
+   "faction": "frostpine"
+  },
+  "bootcuff_highmoor_frostpine": {
+   "name": "Frostpine Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark gunmetal steel shaft (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted close round the leg, flaring out at the top into a wide bell-shaped rim that is widest at its top edge, the rim finished with a thick rolled brass trim and a row of brass rivets just below it; no coloured bands",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "leg_lower_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_highmoor",
+   "faction": "frostpine"
+  },
+  "coifhelm_stonereach_redmarch": {
+   "name": "Redmarch Coif and Helm",
+   "kind": "mail coif with a nasal helm",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "helm"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a grey steel chainmail coif of small interlocking rings covering the head, neck and shoulders, open around the face with a forest-green padded cloth edge round the face opening; worn over it a rounded iron nasal helm made of riveted plates joined by bronze bands running up to the top, a thick bronze brow band with rivets and a straight iron nose guard. The face opening is empty (no face)",
+   "reskinOf": "coifhelm_stonereach",
+   "faction": "redmarch"
+  },
+  "pauldrons_stonereach_redmarch": {
+   "name": "Redmarch Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "roll"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a soldier's shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, two overlapping iron lames below it, over a thick forest-green quilted padded roll at the lower edge",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "redmarch"
+  },
+  "belt_stonereach_redmarch": {
+   "name": "Redmarch Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad brown leather sword belt with round bronze bosses spaced all around it, darker stitched edges, and a big square bronze buckle at the front",
+   "fitWidth": true,
+   "reskinOf": "belt_stonereach",
+   "faction": "redmarch"
+  },
+  "bracers_stonereach_redmarch": {
+   "name": "Redmarch Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "an iron-banded leather bracer: brown leather with grey iron bands across it, a forest-green quilted edge at both ends, a brown strap with an iron buckle around the middle, bronze rivets",
+   "fitWidth": true,
+   "reskinOf": "bracers_stonereach",
+   "faction": "redmarch"
+  },
+  "glovecuff_stonereach_redmarch": {
+   "name": "Redmarch Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a soldier's glove: brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, faced with small overlapping riveted iron plates, a bronze edge band on the rolled wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_stonereach",
+   "faction": "redmarch"
+  },
+  "bootcuff_stonereach_redmarch": {
+   "name": "Redmarch Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy brown leather boot: the plain brown leather shaft is fitted close round the leg; at the top the same brown leather turns down in a broad flared cuff that grows out of the shaft and is widest at its top edge, a forest-green wool lining showing ONLY along the rolled top rim, a row of small bronze rivets along the cuff's lower edge; no bands, no straps",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "foot_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_stonereach",
+   "faction": "redmarch"
+  },
+  "coifhelm_stonereach_ashford": {
+   "name": "Ashford Coif and Helm",
+   "kind": "mail coif with a nasal helm",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "helm"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a grey steel chainmail coif of small interlocking rings covering the head, neck and shoulders, open around the face with a forest-green padded cloth edge round the face opening; worn over it a rounded iron nasal helm made of riveted plates joined by bronze bands running up to the top, a thick bronze brow band with rivets and a straight iron nose guard. The face opening is empty (no face)",
+   "reskinOf": "coifhelm_stonereach",
+   "faction": "ashford"
+  },
+  "pauldrons_stonereach_ashford": {
+   "name": "Ashford Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "roll"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a soldier's shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, two overlapping iron lames below it, over a thick forest-green quilted padded roll at the lower edge",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "ashford"
+  },
+  "belt_stonereach_ashford": {
+   "name": "Ashford Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad brown leather sword belt with round bronze bosses spaced all around it, darker stitched edges, and a big square bronze buckle at the front",
+   "fitWidth": true,
+   "reskinOf": "belt_stonereach",
+   "faction": "ashford"
+  },
+  "bracers_stonereach_ashford": {
+   "name": "Ashford Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "an iron-banded leather bracer: brown leather with grey iron bands across it, a forest-green quilted edge at both ends, a brown strap with an iron buckle around the middle, bronze rivets",
+   "fitWidth": true,
+   "reskinOf": "bracers_stonereach",
+   "faction": "ashford"
+  },
+  "glovecuff_stonereach_ashford": {
+   "name": "Ashford Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a soldier's glove: brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, faced with small overlapping riveted iron plates, a bronze edge band on the rolled wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_stonereach",
+   "faction": "ashford"
+  },
+  "bootcuff_stonereach_ashford": {
+   "name": "Ashford Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy brown leather boot: the plain brown leather shaft is fitted close round the leg; at the top the same brown leather turns down in a broad flared cuff that grows out of the shaft and is widest at its top edge, a forest-green wool lining showing ONLY along the rolled top rim, a row of small bronze rivets along the cuff's lower edge; no bands, no straps",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "foot_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_stonereach",
+   "faction": "ashford"
+  },
+  "coifhelm_stonereach_brightwater": {
+   "name": "Brightwater Coif and Helm",
+   "kind": "mail coif with a nasal helm",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "helm"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a grey steel chainmail coif of small interlocking rings covering the head, neck and shoulders, open around the face with a forest-green padded cloth edge round the face opening; worn over it a rounded iron nasal helm made of riveted plates joined by bronze bands running up to the top, a thick bronze brow band with rivets and a straight iron nose guard. The face opening is empty (no face)",
+   "reskinOf": "coifhelm_stonereach",
+   "faction": "brightwater"
+  },
+  "pauldrons_stonereach_brightwater": {
+   "name": "Brightwater Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "roll"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a soldier's shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, two overlapping iron lames below it, over a thick forest-green quilted padded roll at the lower edge",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "brightwater"
+  },
+  "belt_stonereach_brightwater": {
+   "name": "Brightwater Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad brown leather sword belt with round bronze bosses spaced all around it, darker stitched edges, and a big square bronze buckle at the front",
+   "fitWidth": true,
+   "reskinOf": "belt_stonereach",
+   "faction": "brightwater"
+  },
+  "bracers_stonereach_brightwater": {
+   "name": "Brightwater Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "an iron-banded leather bracer: brown leather with grey iron bands across it, a forest-green quilted edge at both ends, a brown strap with an iron buckle around the middle, bronze rivets",
+   "fitWidth": true,
+   "reskinOf": "bracers_stonereach",
+   "faction": "brightwater"
+  },
+  "glovecuff_stonereach_brightwater": {
+   "name": "Brightwater Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a soldier's glove: brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, faced with small overlapping riveted iron plates, a bronze edge band on the rolled wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_stonereach",
+   "faction": "brightwater"
+  },
+  "bootcuff_stonereach_brightwater": {
+   "name": "Brightwater Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy brown leather boot: the plain brown leather shaft is fitted close round the leg; at the top the same brown leather turns down in a broad flared cuff that grows out of the shaft and is widest at its top edge, a forest-green wool lining showing ONLY along the rolled top rim, a row of small bronze rivets along the cuff's lower edge; no bands, no straps",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "foot_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_stonereach",
+   "faction": "brightwater"
+  },
+  "coifhelm_stonereach_calder": {
+   "name": "Calder Coif and Helm",
+   "kind": "mail coif with a nasal helm",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "helm"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a grey steel chainmail coif of small interlocking rings covering the head, neck and shoulders, open around the face with a forest-green padded cloth edge round the face opening; worn over it a rounded iron nasal helm made of riveted plates joined by bronze bands running up to the top, a thick bronze brow band with rivets and a straight iron nose guard. The face opening is empty (no face)",
+   "reskinOf": "coifhelm_stonereach",
+   "faction": "calder"
+  },
+  "pauldrons_stonereach_calder": {
+   "name": "Calder Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "roll"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a soldier's shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, two overlapping iron lames below it, over a thick forest-green quilted padded roll at the lower edge",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "calder"
+  },
+  "belt_stonereach_calder": {
+   "name": "Calder Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad brown leather sword belt with round bronze bosses spaced all around it, darker stitched edges, and a big square bronze buckle at the front",
+   "fitWidth": true,
+   "reskinOf": "belt_stonereach",
+   "faction": "calder"
+  },
+  "bracers_stonereach_calder": {
+   "name": "Calder Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "an iron-banded leather bracer: brown leather with grey iron bands across it, a forest-green quilted edge at both ends, a brown strap with an iron buckle around the middle, bronze rivets",
+   "fitWidth": true,
+   "reskinOf": "bracers_stonereach",
+   "faction": "calder"
+  },
+  "glovecuff_stonereach_calder": {
+   "name": "Calder Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a soldier's glove: brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, faced with small overlapping riveted iron plates, a bronze edge band on the rolled wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_stonereach",
+   "faction": "calder"
+  },
+  "bootcuff_stonereach_calder": {
+   "name": "Calder Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy brown leather boot: the plain brown leather shaft is fitted close round the leg; at the top the same brown leather turns down in a broad flared cuff that grows out of the shaft and is widest at its top edge, a forest-green wool lining showing ONLY along the rolled top rim, a row of small bronze rivets along the cuff's lower edge; no bands, no straps",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "foot_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_stonereach",
+   "faction": "calder"
+  },
+  "coifhelm_stonereach_stonehollow": {
+   "name": "Stonehollow Coif and Helm",
+   "kind": "mail coif with a nasal helm",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "helm"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a grey steel chainmail coif of small interlocking rings covering the head, neck and shoulders, open around the face with a forest-green padded cloth edge round the face opening; worn over it a rounded iron nasal helm made of riveted plates joined by bronze bands running up to the top, a thick bronze brow band with rivets and a straight iron nose guard. The face opening is empty (no face)",
+   "reskinOf": "coifhelm_stonereach",
+   "faction": "stonehollow"
+  },
+  "pauldrons_stonereach_stonehollow": {
+   "name": "Stonehollow Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "roll"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a soldier's shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, two overlapping iron lames below it, over a thick forest-green quilted padded roll at the lower edge",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "stonehollow"
+  },
+  "belt_stonereach_stonehollow": {
+   "name": "Stonehollow Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad brown leather sword belt with round bronze bosses spaced all around it, darker stitched edges, and a big square bronze buckle at the front",
+   "fitWidth": true,
+   "reskinOf": "belt_stonereach",
+   "faction": "stonehollow"
+  },
+  "bracers_stonereach_stonehollow": {
+   "name": "Stonehollow Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "an iron-banded leather bracer: brown leather with grey iron bands across it, a forest-green quilted edge at both ends, a brown strap with an iron buckle around the middle, bronze rivets",
+   "fitWidth": true,
+   "reskinOf": "bracers_stonereach",
+   "faction": "stonehollow"
+  },
+  "glovecuff_stonereach_stonehollow": {
+   "name": "Stonehollow Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a soldier's glove: brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, faced with small overlapping riveted iron plates, a bronze edge band on the rolled wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_stonereach",
+   "faction": "stonehollow"
+  },
+  "bootcuff_stonereach_stonehollow": {
+   "name": "Stonehollow Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy brown leather boot: the plain brown leather shaft is fitted close round the leg; at the top the same brown leather turns down in a broad flared cuff that grows out of the shaft and is widest at its top edge, a forest-green wool lining showing ONLY along the rolled top rim, a row of small bronze rivets along the cuff's lower edge; no bands, no straps",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "foot_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_stonereach",
+   "faction": "stonehollow"
+  },
+  "coifhelm_stonereach_frostpine": {
+   "name": "Frostpine Coif and Helm",
+   "kind": "mail coif with a nasal helm",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "helm"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a grey steel chainmail coif of small interlocking rings covering the head, neck and shoulders, open around the face with a forest-green padded cloth edge round the face opening; worn over it a rounded iron nasal helm made of riveted plates joined by bronze bands running up to the top, a thick bronze brow band with rivets and a straight iron nose guard. The face opening is empty (no face)",
+   "reskinOf": "coifhelm_stonereach",
+   "faction": "frostpine"
+  },
+  "pauldrons_stonereach_frostpine": {
+   "name": "Frostpine Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "roll"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a soldier's shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, two overlapping iron lames below it, over a thick forest-green quilted padded roll at the lower edge",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "frostpine"
+  },
+  "belt_stonereach_frostpine": {
+   "name": "Frostpine Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad brown leather sword belt with round bronze bosses spaced all around it, darker stitched edges, and a big square bronze buckle at the front",
+   "fitWidth": true,
+   "reskinOf": "belt_stonereach",
+   "faction": "frostpine"
+  },
+  "bracers_stonereach_frostpine": {
+   "name": "Frostpine Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "an iron-banded leather bracer: brown leather with grey iron bands across it, a forest-green quilted edge at both ends, a brown strap with an iron buckle around the middle, bronze rivets",
+   "fitWidth": true,
+   "reskinOf": "bracers_stonereach",
+   "faction": "frostpine"
+  },
+  "glovecuff_stonereach_frostpine": {
+   "name": "Frostpine Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a soldier's glove: brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, faced with small overlapping riveted iron plates, a bronze edge band on the rolled wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "hand_l",
+    "k": 0.8
+   },
+   "reskinOf": "glovecuff_stonereach",
+   "faction": "frostpine"
+  },
+  "bootcuff_stonereach_frostpine": {
+   "name": "Frostpine Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy brown leather boot: the plain brown leather shaft is fitted close round the leg; at the top the same brown leather turns down in a broad flared cuff that grows out of the shaft and is widest at its top edge, a forest-green wool lining showing ONLY along the rolled top rim, a row of small bronze rivets along the cuff's lower edge; no bands, no straps",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "foot_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_stonereach",
+   "faction": "frostpine"
+  },
+  "mask_nightjar_red": {
+   "name": "Nightjar Crimson Mask",
+   "kind": "bandana and face mask",
+   "texture": 512,
+   "build": {
+    "shape": "mask",
+    "parts": [
+     "bandana",
+     "kerchief"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "an outlaw's disguise in two cloth pieces: a dark oxblood-red cloth bandana tied tight over the top of the head, with soft folds, a thin black stitched hem and a knot with two short tails at the back of the head; and a separate dark oxblood-red cloth kerchief (the same red as the bandana) tied over the nose, mouth and chin, ending in a point at the throat, with a thin oxblood stitched border. The eyes and face between them are an empty gap (no face drawn)",
+   "reskinOf": "mask_nightjar"
+  },
+  "mask_nightjar_black": {
+   "name": "Nightjar Black Mask",
+   "kind": "bandana and face mask",
+   "texture": 512,
+   "build": {
+    "shape": "mask",
+    "parts": [
+     "bandana",
+     "kerchief"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "an outlaw's disguise in two cloth pieces: a charcoal-black cloth bandana (the same black as the kerchief) tied tight over the top of the head, with soft folds, a thin black stitched hem and a knot with two short tails at the back of the head; and a separate charcoal-black cloth kerchief tied over the nose, mouth and chin, ending in a point at the throat, with a thin oxblood stitched border. The eyes and face between them are an empty gap (no face drawn)",
+   "reskinOf": "mask_nightjar"
+  },
+  "mask_nightjar_face": {
+   "name": "Nightjar Face Mask",
+   "kind": "face mask",
+   "texture": 512,
+   "build": {
+    "shape": "mask",
+    "parts": [
+     "kerchief"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "an outlaw's face mask: a charcoal-black cloth kerchief tied over the nose, mouth and chin, ending in a point at the throat, with soft folds, a thin oxblood-red stitched border and a knot with two short tails at the back of the neck. Nothing on top of the head (no hat, no hood): the scalp, hair and eyes are an empty gap (no face or hair drawn)"
+  },
+  "redfern_head_redmarch": {
+   "name": "Redmarch Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.035,
+    "brim": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a wide-brimmed ranger's hat of soft rust-orange leather: a tall rounded crown with a dark brown leather band and a small brass fox-head buckle, a broad slightly drooping brim with a stitched edge, one long cream-and-rust feather tucked into the band sweeping back",
+   "set": "redfern",
+   "reskinOf": "redfern_head",
+   "faction": "redmarch"
+  },
+  "pauldrons_redfern_redmarch": {
+   "name": "Redmarch Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 28,
+     "dx": 0.01,
+     "dz": 0.03
+    }
+   },
+   "look": "a ranger's shoulder guard: a domed rust-orange boiled leather cap tooled with a fern leaf and edged with cream stitching, a thick lumpy roll of russet fox fur with cream tips round its lower edge",
+   "set": "redfern",
+   "reskinOf": "pauldrons_redfern",
+   "faction": "redmarch"
+  },
+  "belt_redfern_redmarch": {
+   "name": "Redmarch Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide dark brown leather belt with cream edge stitching, a heavy brass buckle with a fox head at the front, two rust-orange leather pouches with brown flaps and brass snaps",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "belt_redfern",
+   "faction": "redmarch"
+  },
+  "bracers_redfern_redmarch": {
+   "name": "Redmarch Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: rust-orange boiled leather tooled with a fern leaf, cream stitched edges, laced up the outer side with dark brown cord",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "bracers_redfern",
+   "faction": "redmarch"
+  },
+  "glovecuff_redfern_redmarch": {
+   "name": "Redmarch Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a ranger's glove: dark brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, cream stitched seams running up it, rust-orange lining showing at the rolled wide edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_redfern",
+   "faction": "redmarch"
+  },
+  "bootcuff_redfern_redmarch": {
+   "name": "Redmarch Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall rust-orange leather boot: the plain rust leather shaft is fitted close round the leg with one dark brown strap and a small brass buckle; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with cream lining showing at the rolled top edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_redfern",
+   "faction": "redmarch"
+  },
+  "redfern_head_ashford": {
+   "name": "Ashford Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.035,
+    "brim": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a wide-brimmed ranger's hat of soft rust-orange leather: a tall rounded crown with a dark brown leather band and a small brass fox-head buckle, a broad slightly drooping brim with a stitched edge, one long cream-and-rust feather tucked into the band sweeping back",
+   "set": "redfern",
+   "reskinOf": "redfern_head",
+   "faction": "ashford"
+  },
+  "pauldrons_redfern_ashford": {
+   "name": "Ashford Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 28,
+     "dx": 0.01,
+     "dz": 0.03
+    }
+   },
+   "look": "a ranger's shoulder guard: a domed rust-orange boiled leather cap tooled with a fern leaf and edged with cream stitching, a thick lumpy roll of russet fox fur with cream tips round its lower edge",
+   "set": "redfern",
+   "reskinOf": "pauldrons_redfern",
+   "faction": "ashford"
+  },
+  "belt_redfern_ashford": {
+   "name": "Ashford Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide dark brown leather belt with cream edge stitching, a heavy brass buckle with a fox head at the front, two rust-orange leather pouches with brown flaps and brass snaps",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "belt_redfern",
+   "faction": "ashford"
+  },
+  "bracers_redfern_ashford": {
+   "name": "Ashford Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: rust-orange boiled leather tooled with a fern leaf, cream stitched edges, laced up the outer side with dark brown cord",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "bracers_redfern",
+   "faction": "ashford"
+  },
+  "glovecuff_redfern_ashford": {
+   "name": "Ashford Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a ranger's glove: dark brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, cream stitched seams running up it, rust-orange lining showing at the rolled wide edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_redfern",
+   "faction": "ashford"
+  },
+  "bootcuff_redfern_ashford": {
+   "name": "Ashford Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall rust-orange leather boot: the plain rust leather shaft is fitted close round the leg with one dark brown strap and a small brass buckle; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with cream lining showing at the rolled top edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_redfern",
+   "faction": "ashford"
+  },
+  "redfern_head_brightwater": {
+   "name": "Brightwater Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.035,
+    "brim": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a wide-brimmed ranger's hat of soft rust-orange leather: a tall rounded crown with a dark brown leather band and a small brass fox-head buckle, a broad slightly drooping brim with a stitched edge, one long cream-and-rust feather tucked into the band sweeping back",
+   "set": "redfern",
+   "reskinOf": "redfern_head",
+   "faction": "brightwater"
+  },
+  "pauldrons_redfern_brightwater": {
+   "name": "Brightwater Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 28,
+     "dx": 0.01,
+     "dz": 0.03
+    }
+   },
+   "look": "a ranger's shoulder guard: a domed rust-orange boiled leather cap tooled with a fern leaf and edged with cream stitching, a thick lumpy roll of russet fox fur with cream tips round its lower edge",
+   "set": "redfern",
+   "reskinOf": "pauldrons_redfern",
+   "faction": "brightwater"
+  },
+  "belt_redfern_brightwater": {
+   "name": "Brightwater Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide dark brown leather belt with cream edge stitching, a heavy brass buckle with a fox head at the front, two rust-orange leather pouches with brown flaps and brass snaps",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "belt_redfern",
+   "faction": "brightwater"
+  },
+  "bracers_redfern_brightwater": {
+   "name": "Brightwater Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: rust-orange boiled leather tooled with a fern leaf, cream stitched edges, laced up the outer side with dark brown cord",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "bracers_redfern",
+   "faction": "brightwater"
+  },
+  "glovecuff_redfern_brightwater": {
+   "name": "Brightwater Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a ranger's glove: dark brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, cream stitched seams running up it, rust-orange lining showing at the rolled wide edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_redfern",
+   "faction": "brightwater"
+  },
+  "bootcuff_redfern_brightwater": {
+   "name": "Brightwater Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall rust-orange leather boot: the plain rust leather shaft is fitted close round the leg with one dark brown strap and a small brass buckle; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with cream lining showing at the rolled top edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_redfern",
+   "faction": "brightwater"
+  },
+  "redfern_head_calder": {
+   "name": "Calder Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.035,
+    "brim": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a wide-brimmed ranger's hat of soft rust-orange leather: a tall rounded crown with a dark brown leather band and a small brass fox-head buckle, a broad slightly drooping brim with a stitched edge, one long cream-and-rust feather tucked into the band sweeping back",
+   "set": "redfern",
+   "reskinOf": "redfern_head",
+   "faction": "calder"
+  },
+  "pauldrons_redfern_calder": {
+   "name": "Calder Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 28,
+     "dx": 0.01,
+     "dz": 0.03
+    }
+   },
+   "look": "a ranger's shoulder guard: a domed rust-orange boiled leather cap tooled with a fern leaf and edged with cream stitching, a thick lumpy roll of russet fox fur with cream tips round its lower edge",
+   "set": "redfern",
+   "reskinOf": "pauldrons_redfern",
+   "faction": "calder"
+  },
+  "belt_redfern_calder": {
+   "name": "Calder Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide dark brown leather belt with cream edge stitching, a heavy brass buckle with a fox head at the front, two rust-orange leather pouches with brown flaps and brass snaps",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "belt_redfern",
+   "faction": "calder"
+  },
+  "bracers_redfern_calder": {
+   "name": "Calder Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: rust-orange boiled leather tooled with a fern leaf, cream stitched edges, laced up the outer side with dark brown cord",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "bracers_redfern",
+   "faction": "calder"
+  },
+  "glovecuff_redfern_calder": {
+   "name": "Calder Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a ranger's glove: dark brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, cream stitched seams running up it, rust-orange lining showing at the rolled wide edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_redfern",
+   "faction": "calder"
+  },
+  "bootcuff_redfern_calder": {
+   "name": "Calder Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall rust-orange leather boot: the plain rust leather shaft is fitted close round the leg with one dark brown strap and a small brass buckle; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with cream lining showing at the rolled top edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_redfern",
+   "faction": "calder"
+  },
+  "redfern_head_stonehollow": {
+   "name": "Stonehollow Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.035,
+    "brim": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a wide-brimmed ranger's hat of soft rust-orange leather: a tall rounded crown with a dark brown leather band and a small brass fox-head buckle, a broad slightly drooping brim with a stitched edge, one long cream-and-rust feather tucked into the band sweeping back",
+   "set": "redfern",
+   "reskinOf": "redfern_head",
+   "faction": "stonehollow"
+  },
+  "pauldrons_redfern_stonehollow": {
+   "name": "Stonehollow Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 28,
+     "dx": 0.01,
+     "dz": 0.03
+    }
+   },
+   "look": "a ranger's shoulder guard: a domed rust-orange boiled leather cap tooled with a fern leaf and edged with cream stitching, a thick lumpy roll of russet fox fur with cream tips round its lower edge",
+   "set": "redfern",
+   "reskinOf": "pauldrons_redfern",
+   "faction": "stonehollow"
+  },
+  "belt_redfern_stonehollow": {
+   "name": "Stonehollow Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide dark brown leather belt with cream edge stitching, a heavy brass buckle with a fox head at the front, two rust-orange leather pouches with brown flaps and brass snaps",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "belt_redfern",
+   "faction": "stonehollow"
+  },
+  "bracers_redfern_stonehollow": {
+   "name": "Stonehollow Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: rust-orange boiled leather tooled with a fern leaf, cream stitched edges, laced up the outer side with dark brown cord",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "bracers_redfern",
+   "faction": "stonehollow"
+  },
+  "glovecuff_redfern_stonehollow": {
+   "name": "Stonehollow Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a ranger's glove: dark brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, cream stitched seams running up it, rust-orange lining showing at the rolled wide edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_redfern",
+   "faction": "stonehollow"
+  },
+  "bootcuff_redfern_stonehollow": {
+   "name": "Stonehollow Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall rust-orange leather boot: the plain rust leather shaft is fitted close round the leg with one dark brown strap and a small brass buckle; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with cream lining showing at the rolled top edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_redfern",
+   "faction": "stonehollow"
+  },
+  "redfern_head_frostpine": {
+   "name": "Frostpine Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.035,
+    "brim": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a wide-brimmed ranger's hat of soft rust-orange leather: a tall rounded crown with a dark brown leather band and a small brass fox-head buckle, a broad slightly drooping brim with a stitched edge, one long cream-and-rust feather tucked into the band sweeping back",
+   "set": "redfern",
+   "reskinOf": "redfern_head",
+   "faction": "frostpine"
+  },
+  "pauldrons_redfern_frostpine": {
+   "name": "Frostpine Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 28,
+     "dx": 0.01,
+     "dz": 0.03
+    }
+   },
+   "look": "a ranger's shoulder guard: a domed rust-orange boiled leather cap tooled with a fern leaf and edged with cream stitching, a thick lumpy roll of russet fox fur with cream tips round its lower edge",
+   "set": "redfern",
+   "reskinOf": "pauldrons_redfern",
+   "faction": "frostpine"
+  },
+  "belt_redfern_frostpine": {
+   "name": "Frostpine Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide dark brown leather belt with cream edge stitching, a heavy brass buckle with a fox head at the front, two rust-orange leather pouches with brown flaps and brass snaps",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "belt_redfern",
+   "faction": "frostpine"
+  },
+  "bracers_redfern_frostpine": {
+   "name": "Frostpine Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: rust-orange boiled leather tooled with a fern leaf, cream stitched edges, laced up the outer side with dark brown cord",
+   "set": "redfern",
+   "fitWidth": true,
+   "reskinOf": "bracers_redfern",
+   "faction": "frostpine"
+  },
+  "glovecuff_redfern_frostpine": {
+   "name": "Frostpine Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a ranger's glove: dark brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, cream stitched seams running up it, rust-orange lining showing at the rolled wide edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_redfern",
+   "faction": "frostpine"
+  },
+  "bootcuff_redfern_frostpine": {
+   "name": "Frostpine Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall rust-orange leather boot: the plain rust leather shaft is fitted close round the leg with one dark brown strap and a small brass buckle; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with cream lining showing at the rolled top edge",
+   "set": "redfern",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_redfern",
+   "faction": "frostpine"
+  },
+  "moonquill_head_redmarch": {
+   "name": "Redmarch Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "hat_wizard",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 18,
+    "lift": 0.02
+   },
+   "look": "a tall pointed star-scholar's hat of midnight-blue felt with a bent drooping tip and a wide soft brim, a broad silver band round its base with a big silver crescent-moon buckle at the front, small silver stars embroidered over the cone, pale lilac lining under the brim",
+   "set": "moonquill",
+   "reskinOf": "moonquill_head",
+   "faction": "redmarch"
+  },
+  "pauldrons_moonquill_redmarch": {
+   "name": "Redmarch Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a two-tier cloth shoulder mantle: a small upper cap of midnight-blue velvet with a silver crescent moon embroidered on it, over a wider lower cap of pale lilac velvet scattered with small silver stars, silver-corded edges, a fringe of six midnight-blue cloth tabs with silver tips hanging from the outer edge",
+   "set": "moonquill",
+   "reskinOf": "pauldrons_moonquill",
+   "faction": "redmarch"
+  },
+  "belt_moonquill_redmarch": {
+   "name": "Redmarch Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad pale lilac silk sash wound round the hips with silver-embroidered edges and a row of tiny silver stars, a round silver clasp shaped like a crescent moon at the front, two lilac sash tails hanging at the side",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "belt_moonquill",
+   "faction": "redmarch"
+  },
+  "bracers_moonquill_redmarch": {
+   "name": "Redmarch Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of midnight-blue velvet embroidered with silver stars and a crescent moon, lilac silk lacing up the outer side, silver-corded edges",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "bracers_moonquill",
+   "faction": "redmarch"
+  },
+  "glovecuff_moonquill_redmarch": {
+   "name": "Redmarch Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark midnight-blue cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, small silver stars stitched on it, a pale lilac lining showing at the rolled wide edge with silver piping",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_moonquill",
+   "faction": "redmarch"
+  },
+  "bootcuff_moonquill_redmarch": {
+   "name": "Redmarch Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft midnight-blue suede boot: the shaft is plain midnight-blue suede fitted to the leg with silver lacing, the turned-down cuff above it grows wider to its top edge, pale lilac lining showing at the rolled top with a thin silver trim",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_moonquill",
+   "faction": "redmarch"
+  },
+  "moonquill_head_ashford": {
+   "name": "Ashford Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "hat_wizard",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 18,
+    "lift": 0.02
+   },
+   "look": "a tall pointed star-scholar's hat of midnight-blue felt with a bent drooping tip and a wide soft brim, a broad silver band round its base with a big silver crescent-moon buckle at the front, small silver stars embroidered over the cone, pale lilac lining under the brim",
+   "set": "moonquill",
+   "reskinOf": "moonquill_head",
+   "faction": "ashford"
+  },
+  "pauldrons_moonquill_ashford": {
+   "name": "Ashford Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a two-tier cloth shoulder mantle: a small upper cap of midnight-blue velvet with a silver crescent moon embroidered on it, over a wider lower cap of pale lilac velvet scattered with small silver stars, silver-corded edges, a fringe of six midnight-blue cloth tabs with silver tips hanging from the outer edge",
+   "set": "moonquill",
+   "reskinOf": "pauldrons_moonquill",
+   "faction": "ashford"
+  },
+  "belt_moonquill_ashford": {
+   "name": "Ashford Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad pale lilac silk sash wound round the hips with silver-embroidered edges and a row of tiny silver stars, a round silver clasp shaped like a crescent moon at the front, two lilac sash tails hanging at the side",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "belt_moonquill",
+   "faction": "ashford"
+  },
+  "bracers_moonquill_ashford": {
+   "name": "Ashford Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of midnight-blue velvet embroidered with silver stars and a crescent moon, lilac silk lacing up the outer side, silver-corded edges",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "bracers_moonquill",
+   "faction": "ashford"
+  },
+  "glovecuff_moonquill_ashford": {
+   "name": "Ashford Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark midnight-blue cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, small silver stars stitched on it, a pale lilac lining showing at the rolled wide edge with silver piping",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_moonquill",
+   "faction": "ashford"
+  },
+  "bootcuff_moonquill_ashford": {
+   "name": "Ashford Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft midnight-blue suede boot: the shaft is plain midnight-blue suede fitted to the leg with silver lacing, the turned-down cuff above it grows wider to its top edge, pale lilac lining showing at the rolled top with a thin silver trim",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_moonquill",
+   "faction": "ashford"
+  },
+  "moonquill_head_brightwater": {
+   "name": "Brightwater Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "hat_wizard",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 18,
+    "lift": 0.02
+   },
+   "look": "a tall pointed star-scholar's hat of midnight-blue felt with a bent drooping tip and a wide soft brim, a broad silver band round its base with a big silver crescent-moon buckle at the front, small silver stars embroidered over the cone, pale lilac lining under the brim",
+   "set": "moonquill",
+   "reskinOf": "moonquill_head",
+   "faction": "brightwater"
+  },
+  "pauldrons_moonquill_brightwater": {
+   "name": "Brightwater Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a two-tier cloth shoulder mantle: a small upper cap of midnight-blue velvet with a silver crescent moon embroidered on it, over a wider lower cap of pale lilac velvet scattered with small silver stars, silver-corded edges, a fringe of six midnight-blue cloth tabs with silver tips hanging from the outer edge",
+   "set": "moonquill",
+   "reskinOf": "pauldrons_moonquill",
+   "faction": "brightwater"
+  },
+  "belt_moonquill_brightwater": {
+   "name": "Brightwater Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad pale lilac silk sash wound round the hips with silver-embroidered edges and a row of tiny silver stars, a round silver clasp shaped like a crescent moon at the front, two lilac sash tails hanging at the side",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "belt_moonquill",
+   "faction": "brightwater"
+  },
+  "bracers_moonquill_brightwater": {
+   "name": "Brightwater Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of midnight-blue velvet embroidered with silver stars and a crescent moon, lilac silk lacing up the outer side, silver-corded edges",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "bracers_moonquill",
+   "faction": "brightwater"
+  },
+  "glovecuff_moonquill_brightwater": {
+   "name": "Brightwater Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark midnight-blue cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, small silver stars stitched on it, a pale lilac lining showing at the rolled wide edge with silver piping",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_moonquill",
+   "faction": "brightwater"
+  },
+  "bootcuff_moonquill_brightwater": {
+   "name": "Brightwater Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft midnight-blue suede boot: the shaft is plain midnight-blue suede fitted to the leg with silver lacing, the turned-down cuff above it grows wider to its top edge, pale lilac lining showing at the rolled top with a thin silver trim",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_moonquill",
+   "faction": "brightwater"
+  },
+  "moonquill_head_calder": {
+   "name": "Calder Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "hat_wizard",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 18,
+    "lift": 0.02
+   },
+   "look": "a tall pointed star-scholar's hat of midnight-blue felt with a bent drooping tip and a wide soft brim, a broad silver band round its base with a big silver crescent-moon buckle at the front, small silver stars embroidered over the cone, pale lilac lining under the brim",
+   "set": "moonquill",
+   "reskinOf": "moonquill_head",
+   "faction": "calder"
+  },
+  "pauldrons_moonquill_calder": {
+   "name": "Calder Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a two-tier cloth shoulder mantle: a small upper cap of midnight-blue velvet with a silver crescent moon embroidered on it, over a wider lower cap of pale lilac velvet scattered with small silver stars, silver-corded edges, a fringe of six midnight-blue cloth tabs with silver tips hanging from the outer edge",
+   "set": "moonquill",
+   "reskinOf": "pauldrons_moonquill",
+   "faction": "calder"
+  },
+  "belt_moonquill_calder": {
+   "name": "Calder Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad pale lilac silk sash wound round the hips with silver-embroidered edges and a row of tiny silver stars, a round silver clasp shaped like a crescent moon at the front, two lilac sash tails hanging at the side",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "belt_moonquill",
+   "faction": "calder"
+  },
+  "bracers_moonquill_calder": {
+   "name": "Calder Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of midnight-blue velvet embroidered with silver stars and a crescent moon, lilac silk lacing up the outer side, silver-corded edges",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "bracers_moonquill",
+   "faction": "calder"
+  },
+  "glovecuff_moonquill_calder": {
+   "name": "Calder Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark midnight-blue cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, small silver stars stitched on it, a pale lilac lining showing at the rolled wide edge with silver piping",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_moonquill",
+   "faction": "calder"
+  },
+  "bootcuff_moonquill_calder": {
+   "name": "Calder Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft midnight-blue suede boot: the shaft is plain midnight-blue suede fitted to the leg with silver lacing, the turned-down cuff above it grows wider to its top edge, pale lilac lining showing at the rolled top with a thin silver trim",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_moonquill",
+   "faction": "calder"
+  },
+  "moonquill_head_stonehollow": {
+   "name": "Stonehollow Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "hat_wizard",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 18,
+    "lift": 0.02
+   },
+   "look": "a tall pointed star-scholar's hat of midnight-blue felt with a bent drooping tip and a wide soft brim, a broad silver band round its base with a big silver crescent-moon buckle at the front, small silver stars embroidered over the cone, pale lilac lining under the brim",
+   "set": "moonquill",
+   "reskinOf": "moonquill_head",
+   "faction": "stonehollow"
+  },
+  "pauldrons_moonquill_stonehollow": {
+   "name": "Stonehollow Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a two-tier cloth shoulder mantle: a small upper cap of midnight-blue velvet with a silver crescent moon embroidered on it, over a wider lower cap of pale lilac velvet scattered with small silver stars, silver-corded edges, a fringe of six midnight-blue cloth tabs with silver tips hanging from the outer edge",
+   "set": "moonquill",
+   "reskinOf": "pauldrons_moonquill",
+   "faction": "stonehollow"
+  },
+  "belt_moonquill_stonehollow": {
+   "name": "Stonehollow Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad pale lilac silk sash wound round the hips with silver-embroidered edges and a row of tiny silver stars, a round silver clasp shaped like a crescent moon at the front, two lilac sash tails hanging at the side",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "belt_moonquill",
+   "faction": "stonehollow"
+  },
+  "bracers_moonquill_stonehollow": {
+   "name": "Stonehollow Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of midnight-blue velvet embroidered with silver stars and a crescent moon, lilac silk lacing up the outer side, silver-corded edges",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "bracers_moonquill",
+   "faction": "stonehollow"
+  },
+  "glovecuff_moonquill_stonehollow": {
+   "name": "Stonehollow Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark midnight-blue cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, small silver stars stitched on it, a pale lilac lining showing at the rolled wide edge with silver piping",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_moonquill",
+   "faction": "stonehollow"
+  },
+  "bootcuff_moonquill_stonehollow": {
+   "name": "Stonehollow Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft midnight-blue suede boot: the shaft is plain midnight-blue suede fitted to the leg with silver lacing, the turned-down cuff above it grows wider to its top edge, pale lilac lining showing at the rolled top with a thin silver trim",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_moonquill",
+   "faction": "stonehollow"
+  },
+  "moonquill_head_frostpine": {
+   "name": "Frostpine Hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "hat_wizard",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 18,
+    "lift": 0.02
+   },
+   "look": "a tall pointed star-scholar's hat of midnight-blue felt with a bent drooping tip and a wide soft brim, a broad silver band round its base with a big silver crescent-moon buckle at the front, small silver stars embroidered over the cone, pale lilac lining under the brim",
+   "set": "moonquill",
+   "reskinOf": "moonquill_head",
+   "faction": "frostpine"
+  },
+  "pauldrons_moonquill_frostpine": {
+   "name": "Frostpine Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a two-tier cloth shoulder mantle: a small upper cap of midnight-blue velvet with a silver crescent moon embroidered on it, over a wider lower cap of pale lilac velvet scattered with small silver stars, silver-corded edges, a fringe of six midnight-blue cloth tabs with silver tips hanging from the outer edge",
+   "set": "moonquill",
+   "reskinOf": "pauldrons_moonquill",
+   "faction": "frostpine"
+  },
+  "belt_moonquill_frostpine": {
+   "name": "Frostpine Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad pale lilac silk sash wound round the hips with silver-embroidered edges and a row of tiny silver stars, a round silver clasp shaped like a crescent moon at the front, two lilac sash tails hanging at the side",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "belt_moonquill",
+   "faction": "frostpine"
+  },
+  "bracers_moonquill_frostpine": {
+   "name": "Frostpine Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of midnight-blue velvet embroidered with silver stars and a crescent moon, lilac silk lacing up the outer side, silver-corded edges",
+   "set": "moonquill",
+   "fitWidth": true,
+   "reskinOf": "bracers_moonquill",
+   "faction": "frostpine"
+  },
+  "glovecuff_moonquill_frostpine": {
+   "name": "Frostpine Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark midnight-blue cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, small silver stars stitched on it, a pale lilac lining showing at the rolled wide edge with silver piping",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_moonquill",
+   "faction": "frostpine"
+  },
+  "bootcuff_moonquill_frostpine": {
+   "name": "Frostpine Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft midnight-blue suede boot: the shaft is plain midnight-blue suede fitted to the leg with silver lacing, the turned-down cuff above it grows wider to its top edge, pale lilac lining showing at the rolled top with a thin silver trim",
+   "set": "moonquill",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_moonquill",
+   "faction": "frostpine"
   }
  }
 }

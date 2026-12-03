@@ -9,8 +9,11 @@
 //   presetFromLook(H, look, tabardData)         -> preset of a (dressed) Chibi look (H may be null: refs only)
 //   lookFromPreset(preset, base)                -> a Chibi 2.6 look for the creator (base: the class look's extras)
 //   bannerOfLook(look)                          -> { banner, bannerOn } for createTabard
+//   displayOfLook(look)                         -> { showHelm, showCape, faceOpen } (F12; the look keeps only what differs
+//                                                  from the default: Settings writes it, hd-map.js draws it)
+//   setDisplay(hero, key, on)                   -> change one toggle on a saved hero (its look and its preset)
 import { tabardFromLook } from './hd-map.js';
-import { migratePreset, normalizePreset, chibiLook, BANNER_SLOTS } from '../../../../avatar-3d/tabard/js/preset.js';
+import { migratePreset, normalizePreset, chibiLook, BANNER_SLOTS, displayOf, displayDiff, DISPLAY_DEFAULT } from '../../../../avatar-3d/tabard/js/preset.js';
 import { encodeBanner, normalizeBanner } from '../../../../avatar-3d/tabard/js/banner.js';
 
 export const GAME = 'chibi26';
@@ -51,5 +54,18 @@ export function lookFromPreset(preset, base = {}) {
   const L = chibiLook(p, base);
   delete L.banner; delete L.bannerOn;
   if (p.banner) { L.banner = encodeBanner(p.banner); L.bannerOn = p.bannerOn.join(' '); }
-  return L;
+  for (const k of Object.keys(DISPLAY_DEFAULT)) delete L[k];
+  return Object.assign(L, displayDiff(p));
+}
+
+/** The display toggles a Chibi look carries (missing = default). */
+export const displayOfLook = look => displayOf(look);
+
+/** One display toggle on a saved hero: its look (only non-defaults kept) and its preset. Returns the new display. */
+export function setDisplay(hero, key, on) {
+  if (!hero || !(key in DISPLAY_DEFAULT)) return null;
+  hero.look = hero.look || {};
+  if (on === DISPLAY_DEFAULT[key]) delete hero.look[key]; else hero.look[key] = !!on;
+  if (hero.preset && typeof hero.preset === 'object') hero.preset[key] = !!on;
+  return displayOf(hero.look);
 }

@@ -122,6 +122,14 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
         if (phase === 'play' && !heroOf(seat)) { seat.dropIn = true; sendStart(seat); }
         return announce();
       }
+      case 'display': {   // F12: helmet / cape shown, face cover open — in the hero's look, which every snapshot carries
+        if (!seat.hero) return;
+        const DEF = { showHelm: true, showCape: true, faceOpen: false };
+        const put = L => { if (!L || typeof L !== 'object') return; for (const [k, f] of [['showHelm', 'helm'], ['showCape', 'cape'], ['faceOpen', 'face']]) if (typeof msg[f] === 'boolean') { if (msg[f] === DEF[k]) delete L[k]; else L[k] = msg[f]; } };
+        seat.hero.look = seat.hero.look || {}; put(seat.hero.look);
+        const h = heroOf(seat); if (h && h.look !== seat.hero.look) put(h.look = h.look || {});
+        return announce();
+      }
       case 'opt': if (isHost && msg.key === 'public') { opts.public = msg.value; announce(); } return;
       case 'pick': {
         if (!isHost || phase !== 'lobby') return;

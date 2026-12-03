@@ -7,6 +7,7 @@ import { icon } from './icons.js';
 import { esc } from './text.js';
 import { fmt, pct } from '../../../../shared/format.js';
 import { openSheet } from './kit.js';
+import { displayOfLook, setDisplay } from '../render/tabard-look.js';
 import { SCHEMES, ACTION_NAMES, ACTION_HELP, keyName, padName, KEYBOARD_LAYOUTS, MOUSE_LABELS } from '../input/bindings.js';
 
 export function openMenu(app, { onClose = null } = {}) {
@@ -74,12 +75,15 @@ export function openSettings(app) {
     ${layoutRow(S)}
     ${sw('shake', 'Screen shake', 'Big hits and the waking road shake the view')}
     ${sw('damageNumbers', 'Damage numbers', 'Numbers float up from every hit')}
+    <div data-hero-look>${heroLookRows(app)}</div>
     <button type="button" class="wr-btn" data-act="controls">${icon('keyboard')}<span>Controls</span></button>
     ${backupRow(app)}` });
   const range = sh.body.querySelector('input[type=range]'), out = sh.body.querySelector('output');
   range.addEventListener('input', () => { app.setSetting('volume', +range.value); out.textContent = `${fmt(Math.round(+range.value * 100))}%`; });
   range.addEventListener('change', () => app.audio.play('ui.click'));
   sh.body.addEventListener('click', e => {
+    const hl = e.target.closest('[data-hero-flag]');
+    if (hl) { heroLookFlip(app, hl.dataset.heroFlag); sh.body.querySelector('[data-hero-look]').innerHTML = heroLookRows(app); app.audio.play('ui.click'); return; }
     const f = e.target.closest('[data-flag]');
     if (f) { const k = f.dataset.flag; app.setSetting(k, !S[k]); f.classList.toggle('on', S[k]); f.setAttribute('aria-pressed', S[k]); f.querySelector('span').textContent = S[k] ? 'On' : 'Off'; app.audio.play('ui.click'); return; }
     const L = e.target.closest('[data-layout]');
@@ -92,6 +96,34 @@ export function openSettings(app) {
     if (e.target.closest('[data-act="restore"]')) restore(app);
   });
   return sh;
+}
+
+/**
+ * Your hero's look (owner F12 2026-12-03): show the helmet, show the cape and — while the helmet shows — open the face
+ * cover (a visor tips up, a mask is pulled down; a closed great helm stays shut). Kept with the hero (its look and its
+ * Tabard preset, so the account copy carries it); in a chapter the hero changes at once, online everyone sees it.
+ * Drawn on the hand-painted characters (Characters: High detail).
+ */
+const HERO_FLAGS = { helm: 'showHelm', cape: 'showCape', face: 'faceOpen' };
+function heroLookRows(app) {
+  const h = currentHero(app); if (!h) return '';
+  const d = displayOfLook(h.look);
+  const row = (k, label, sub, on) => `<div class="wr-set-row"><div><b>${esc(label)}</b><small>${esc(sub)}</small></div><button type="button" class="wr-btn wr-toggle-btn${on ? ' on' : ''}" data-hero-flag="${k}" aria-pressed="${on}"><span>${on ? 'On' : 'Off'}</span><i class="wr-switch"></i></button></div>`;
+  return row('helm', `${h.name}: show helmet`, 'Off: the helmet still counts, only the hair shows', d.showHelm)
+    + row('cape', `${h.name}: show cape`, 'Off: the cape still counts, it is just not drawn', d.showCape)
+    + (d.showHelm ? row('face', `${h.name}: face cover open`, 'A visor tips up and a mask comes down to the neck. Closed great helms stay shut', d.faceOpen) : '');
+}
+function heroLookFlip(app, k) {
+  const h = currentHero(app), key = HERO_FLAGS[k]; if (!h || !key) return;
+  const on = !displayOfLook(h.look)[key];
+  setDisplay(h, key, on);
+  app.saveNow?.();
+  const s = app.session;
+  if (s?.online) app.sendOnline?.({ t: 'display', [k]: on });          // the room puts it in the look every snapshot carries
+  else if (s?.G) {                                                       // this device's chapter: the hero changes at once
+    const slot = (app.party || []).find(p => !p.bot && p.heroId === h.id);
+    for (const e of s.G.heroes) if (slot && e.pid === slot.pid && e.look) { if (on === { showHelm: true, showCape: true, faceOpen: false }[key]) delete e.look[key]; else e.look[key] = on; }
+  }
 }
 
 /** Character models (js/ui/models.js asks on the first start): switched live, everyone on screen rebuilds. */

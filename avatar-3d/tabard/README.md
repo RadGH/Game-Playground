@@ -1,6 +1,11 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 (owner F4) — **capes move like cloth**: a much looser pull toward the modelled shape, air that
+> **Status:** 2026-12-03 (owner F14) — **capes hang flat and torn hems are see-through again**: an idle cape now drapes on
+> the back and legs (only the collar keeps its modelled line; mean gap 19 → 8 cm on the man), the wind is gentle (Breeze sways
+> the hem, Windy / Gale lift it; the dressing room opens on Calm), and the Tattered Wayfarer / Crimson Herald paintings carry
+> their alpha (the bake had dropped it: black hem since round 3). Shots `shots/cape-hang/before|after/`; WORKFLOW §2d, §2i.
+>
+> Earlier 2026-12-03 (owner F4) — **capes move like cloth**: a much looser pull toward the modelled shape, air that
 > makes a cape trail and lift when running and swing out on turns, a light wind (Biome Kit weather can drive it:
 > `setClothWind` / `followWind` in js/cloth.js), cloth that gathers against the legs, and a finer grid for the player's
 > own character (12×16 instead of 7×9; crowds keep the coarse one). Robes unchanged. Look: dressing room → Motion card →

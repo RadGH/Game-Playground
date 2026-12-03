@@ -161,17 +161,26 @@ walk / sprint, both bodies) before switching.
 (default; `1` = the old cloth, the dressing room's "Old" chip). What changed and the knob for each:
 | Change | Where | Value |
 |---|---|---|
-| looser pull toward the modelled shape | `V2_PULL`, `V2_TOP` (× the prop's `stiffness` / `topStiffness`), `pullCurve` | 0.12, 0.15, falls off within the first rows (0.35) |
+| looser pull toward the modelled shape | `V2_PULL`, `V2_TOP` (× the prop's `stiffness` / `topStiffness`), `V2.yoke` | 0.12, 0.15; since F14 only the top fifth of the sheet (the collar) is pulled, the rest hangs free — a prop with its own `stiffness` (the mantles) keeps that much everywhere |
 | swing kept (the old damping stopped it in a fifth of a second) | `V2.damping` | 0.01 a step |
 | folds instead of a board | `V2.bend` (the every-second-row links) | 0.12 (was 0.3) |
 | air: trails and lifts when running, swings on turns | `V2.drag` — the move through the air, square to the sheet, pushed back | 6 |
-| wind | `CLOTH_WIND` / `setClothWind({ strength, gust, angle })` / `followWind(treeKitWind)`; strength 1 ≈ 14 m/s | breeze 0.12 |
+| wind | `CLOTH_WIND` / `setClothWind({ strength, gust, angle })` / `followWind(treeKitWind)`; air speed = strength² × 14 m/s (max 20) | games 0.1 (very light air); dressing room opens on Calm; Breeze 0.12 sways the hem, Windy 0.5 lifts the cape, Gale 1 = 14 m/s |
 | bunches on the legs | `V2.friction`: a point pushed out of a collider loses that share of its speed | 0.35 |
 | player's own cape: fine grid | `createTabard({ clothDetail: 'high' })` / `t.setClothDetail('high')`: cols × 1.7, rows × 1.75 (`hiCols` / `hiRows` per prop), 4 link passes, 1/240 s steps | 7×9 → 12×16 |
 | crowds: coarse grid | default `'low'`; v2 keeps it 4.5 cm off the body (`margin`) so the loose sheet between points stays out | — |
 | spins | while the pinned edge turns fast (> 1.2 m/s about its middle: a whirl, a spin sweep) the frame takes twice the steps (speed kept) | — |
 | per-prop v2 overrides | `place.cloth.v2: { … }` (used only by v2) | — |
 Biome Kit weather → capes: `setClothWind(sceneTargets(cond).wind)` each frame, or `followWind(wind)` with the Tree Kit wind.
+**Capes hang flat (owner F14, 2026-12-03: "the cape sticks out from the back like a board, ~30°").** Two causes: (1) the capes
+are modelled leaning out (the hem ~55 cm behind the collar) and v2's falling-off pull still held the middle rows on that
+shape, so even in calm air an idle cape stood off the back; (2) the wind pushed in proportion to its strength, so "Breeze"
+(the dressing room's default then) pushed about as hard as gravity. Fix: `V2.yoke` (pull only near the collar) and air
+speed ∝ strength². Mean gap cape → body at idle (Trailwarden scout, calm): man 18.9 → 7.7 cm, woman 15.6 → 6.7 cm; Breeze
+27.4 → 10.4 / 22.9 → 8.2 cm (the ~4.5 cm floor is the cloth's own margin + the cape's thickness). Check:
+`node avatar-3d/tabard/tests/qa-cape-hang.mjs <out> wind,shapes,hem` → `wind_<body>.png` (each wind step, side view),
+`shapes_<body>.png` (each cape shape over bare / leather / plate, idle side view), `hem_<body>.png`, `report.json` (gaps);
+before / after in `shots/cape-hang/`.
 Checks: `tests/qa-cape-cloth.mjs numbers` (a qa.sh step, report key `capes`: 4 cape shapes × both bodies × old / new
 crowd grid / new fine grid × run (body moving at the run's ground speed), turn, stop, gale, 7 attacks incl. spins and the
 bow: cape points inside the body, wild points, ms per cape; pass = no wild point and new ≤ max(2 %, old + 0.5 %)),
@@ -431,6 +440,14 @@ repaint, no bake, no new model:
   comes from a 128² **light map** per prop (`lightMap` in brand.js): the painting's light blurred only over the field's
   own faces in texture space, so the black background and other parts next to the field's island (shield tops sit on
   the texture's edge) never darken it; same blur strength as the old mip lookup (sigma = 128 / 2^blur / 2).
+- **Torn hems black (owner F14, 2026-12-03):** the Tattered Wayfarer / Crimson Herald hem and holes showed solid black. The
+  bake (`tools/blender/tb_project.py project_bake`) made its colour image without an alpha channel, so the alpha pass was
+  thrown away on save and every `seeThrough` prop (both capes, the unused `hair_ponytail`) shipped an RGB painting —
+  `alphaTest 0.5` had nothing to cut. Fixed in the bake (the image now has alpha when the prop is see-through), the three
+  re-baked (same colours, alpha added), `_plain` copies re-made with alpha (`tools/plain_emblem.py` keeps the source alpha);
+  the banner shader changes only the colour, never the alpha, so the cut-outs stay cut under a banner. Check:
+  `tests/cape-hem.test.js` (every `seeThrough` painting and its plain copy carry an alpha). The other capes and the tabards
+  have no cut-outs (no black inside their drawn cloth beyond painted dark cloth).
 - Rules learned: the hull includes rim teeth and spikes (the Scrap Buckler needs a 10 cm inset); an old painted emblem bigger
   than the field shows round the banner (grow the field, `emblem`); blurring the light less than ~8 px lets a bright emblem
   ghost through a pale banner.

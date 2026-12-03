@@ -32,7 +32,7 @@ def glb_image(path):
     jl = struct.unpack_from("<I", b, 12)[0]
     J = json.loads(b[20:20 + jl]); off = 20 + jl + 8
     bv = J["bufferViews"][J["images"][0]["bufferView"]]
-    return Image.open(io.BytesIO(b[off + bv.get("byteOffset", 0): off + bv.get("byteOffset", 0) + bv["byteLength"]])).convert("RGB")
+    return Image.open(io.BytesIO(b[off + bv.get("byteOffset", 0): off + bv.get("byteOffset", 0) + bv["byteLength"]])).convert("RGBA")   # keep the alpha: torn hems / cut-outs must stay see-through
 
 
 def marks(img, job):
@@ -94,9 +94,11 @@ def plain(img, job):
 
 
 for pid in (sys.argv[1:] or JOBS):
-    out, mask = plain(glb_image(os.path.join(T, "models", "props", f"{pid}.glb")), JOBS[pid])
+    src = glb_image(os.path.join(T, "models", "props", f"{pid}.glb"))
+    out, mask = plain(src.convert("RGB"), JOBS[pid])
+    out.putalpha(src.getchannel("A"))                # the plain copy keeps the painting's cut-outs (else they go black)
     dst = os.path.join(T, "models", "props", f"{pid}_plain.webp")
-    out.save(dst, quality=88, method=6)
+    out.save(dst, quality=88, method=6, exact=True)   # RGBA -> WebP with alpha
     os.makedirs(os.path.join(T, "build"), exist_ok=True)
     mask.save(os.path.join(T, "build", f"{pid}_plain_mask.png"))
     print("RES", dst, int(np.asarray(mask).astype(bool).sum()), "px filled")

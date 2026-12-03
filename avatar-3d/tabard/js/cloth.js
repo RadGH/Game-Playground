@@ -44,7 +44,7 @@
 //                         edge-on to the air slips through it, face-on it catches): running, the cape trails and lifts
 //   wind                  the air moves too: one shared wind for every cape (CLOTH_WIND; setClothWind({ strength, gust,
 //                         angle }) or followWind(treeKitWind) — the Tree Kit / Biome Kit weather drives it; strength 1 ≈ a
-//                         gale, the default a light breeze)
+//                         gale, the push grows with strength², the default very light air 0.1)
 //   friction: 0.35        a point pushed out of a leg or the back loses that share of its speed, so the cloth gathers and
 //                         bunches against a moving thigh instead of sliding off it like a board
 //   v2: { … }             per-prop overrides used only by v2 (the mantles keep a firmer pull)
@@ -58,10 +58,13 @@ const MAX_STEPS = 8;
 export const CLOTH_STYLE = { v: 2 };
 /**
  * One wind for every cape: dir (world x / z, unit), strength 0 calm … 1 gale … 1.5 storm (the Tree Kit's scale), gust 0
- * steady … 1 gusty. METRES_PER_STRENGTH turns strength into air speed. Default: a light breeze.
+ * steady … 1 gusty. Air speed = strength² × METRES_PER_STRENGTH. Default: very light air (0.1).
  */
-export const CLOTH_WIND = { dirX: 0.8, dirZ: -0.6, strength: 0.12, gust: 0.4, source: null, time: 0 };
-const METRES_PER_STRENGTH = 14;
+export const CLOTH_WIND = { dirX: 0.8, dirZ: -0.6, strength: 0.1, gust: 0.4, source: null, time: 0 };
+// The air speed grows with the SQUARE of strength (owner 2026-12-03: "Breeze" held the cape out from the back like a board,
+// ~30°): a breeze (0.12) is ~0.2 m/s of air — the hem sways and flutters, the cape stays on the back; windy (0.5) ~3.5 m/s
+// lifts it; a gale (1) is the 14 m/s it always was. Capped at MAX_AIR so a storm never throws the sheet about.
+const METRES_PER_STRENGTH = 14, MAX_AIR = 20;
 /** Set the capes' wind: { strength, gust, angle (radians, 0 = toward +x) | dirX, dirZ } — Biome Kit sceneTargets(cond).wind fits. */
 export function setClothWind(w = {}) {
   if (w.strength != null) CLOTH_WIND.strength = Math.max(0, Math.min(2, +w.strength));
@@ -79,7 +82,7 @@ function windNow(now) {
   const W = CLOTH_WIND, s = W.source;
   const dx = s ? s.dirX : W.dirX, dz = s ? s.dirZ : W.dirZ, st = s ? s.strength : W.strength, g = s ? s.gust : W.gust;
   const puff = 1 + g * (0.55 * Math.sin(now * 0.9) + 0.35 * Math.sin(now * 2.3 + 1.7));
-  const v = Math.max(0, st * METRES_PER_STRENGTH * Math.max(0.33, puff));
+  const v = Math.min(MAX_AIR, Math.max(0, st * st * METRES_PER_STRENGTH * Math.max(0.33, puff)));
   _wind[0] = dx * v; _wind[1] = 0; _wind[2] = dz * v;
   return _wind;
 }
@@ -290,7 +293,12 @@ const _q = new THREE.Quaternion();
 // ------------------------------------------------------------------------------------------------ cloth props
 // v2 numbers (owner F4): the prop's own pull scaled down (about an eighth at the hem and under the collar, falling off within
 // the first rows), little damping (the old 0.04 a step stopped all swing in a fifth of a second), soft bend links, air drag, leg friction.
-const V2 = { damping: 0.01, bend: 0.12, drag: 6, friction: 0.35, pullCurve: 0.35 }, V2_PULL = 0.12, V2_TOP = 0.15;
+// yoke (owner F14, 2026-12-03: "capes stick out from the back like a board, ~30°" — standing still, in calm air too): the pull
+// toward the modelled shape now acts only in the top `yoke` share of the sheet (the collar keeps its line) and is gone
+// below it, so the rest of the cape hangs from it under gravity and drapes on the back and legs. The capes are modelled
+// leaning out (their hem ~55 cm behind the collar), and the old falling-off pull (pullCurve) still held the middle rows
+// there: the idle cape stood ~30° off the back.
+const V2 = { damping: 0.01, bend: 0.12, drag: 6, friction: 0.35, pullCurve: 0.35, yoke: 0.2 }, V2_PULL = 0.12, V2_TOP = 0.15;
 let phaseN = 0;
 /**
  * Make a prop's sheet move as cloth. holder = the socket group on the bone (its frame: x side, -z down, +y away from
@@ -302,7 +310,7 @@ export function createCloth({ holder, bodyMesh, bones, opts = {}, detail = 'low'
   const o = { pin: 'top', pinRows: 1, cols: 7, rows: 9, down: [0, 0, -1], out: [0, 1, 0], stiffness: 0.002, topStiffness: 0.06,
     damping: 0.04, gravity: 9.8, colliders: ['torso', 'pelvis', 'thighs', 'calves', 'arms'], margin: 0.025, oneSided: false, substeps: 1,
     bend: 0.3, drag: 0, friction: 0, wind: false, iters: 3, ...own };
-  if (v2) Object.assign(o, { stiffness: o.stiffness * V2_PULL, topStiffness: o.topStiffness * V2_TOP, damping: V2.damping, pullCurve: V2.pullCurve, bend: V2.bend, drag: V2.drag,
+  if (v2) Object.assign(o, { stiffness: o.stiffness * V2_PULL, topStiffness: o.topStiffness * V2_TOP, damping: V2.damping, pullCurve: V2.pullCurve, yoke: V2.yoke, bend: V2.bend, drag: V2.drag,
     friction: V2.friction, wind: true }, o2 || {});
   if (v2 && detail === 'high') {   // the player's own cape: a denser grid (split tails need an even number of columns)
     o.cols = o.hiCols || Math.round(o.cols * 1.7); if (o.split && o.cols % 2) o.cols++;
@@ -352,6 +360,7 @@ export function createCloth({ holder, bodyMesh, bones, opts = {}, detail = 'low'
     const k = v.r * C + v.c, dd = depth[k] * (1 - v.u) * (1 - v.w) + depth[k + 1] * v.u * (1 - v.w) + depth[k + C] * (1 - v.u) * v.w + depth[k + C + 1] * v.u * v.w;
     v.off = v.d - dd;
   }
+  const yokeFloor = own.stiffness != null ? o.stiffness : 0;   // v2 yoke: a prop that sets its own stiffness (the short mantles) keeps that much pull everywhere
   const V = new Verlet(C * R);
   V.damping = o.damping; V.gravity = -o.gravity; V.sub = Math.max(1, o.substeps | 0); V.iters = o.iters;
   V.drag = o.drag; V.friction = o.friction; V.wind = o.wind ? new Float32Array(3) : null; V.baseSub = V.sub; V.adapt = v2;
@@ -359,7 +368,9 @@ export function createCloth({ holder, bodyMesh, bones, opts = {}, detail = 'low'
     const i = r * C + c;
     if (r < o.pinRows) V.pin[i] = 1;
     const f = (r - o.pinRows + 1) / Math.max(1, R - o.pinRows);
-    V.pull[i] = o.topStiffness + (o.stiffness - o.topStiffness) * Math.min(1, Math.max(0, f)) ** (o.pullCurve ?? 0.7);   // v2: falls off within the first rows
+    const ff = Math.min(1, Math.max(0, f));
+    V.pull[i] = o.yoke ? (r < o.pinRows ? o.topStiffness : Math.max(yokeFloor, o.topStiffness * Math.max(0, 1 - ff / o.yoke) ** 2))   // v2: only the yoke keeps its shape
+      : o.topStiffness + (o.stiffness - o.topStiffness) * ff ** (o.pullCurve ?? 0.7);
     V.rad[i] = o.margin;
     const gap = c === half - 1 && split;     // the cell between the two tails' columns
     if (c + 1 < C && !(gap && r >= rCut)) V.link(i, i + 1, 1);

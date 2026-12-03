@@ -72,7 +72,7 @@ view.addTicker(dt => { if (T.__freeze) return; for (const a of T.actors) a.updat
 const HAIR_COLORS = [['Black', '#1d1714'], ['Dark brown', '#3b2618'], ['Brown', '#5a3a22'], ['Chestnut', '#7a4a2a'], ['Auburn', '#8a3a20'],
   ['Ginger', '#b4602c'], ['Honey', '#b8894a'], ['Blonde', '#d8b878'], ['Ash', '#9a8f80'], ['Grey', '#8a8a8a'], ['White', '#e8e4dc'],
   ['Teal', '#2f7f7a'], ['Violet', '#6a3f8f'], ['Rose', '#b04a6a']];
-const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', group: q.get('group') || null, speed: 1, cloth: q.get('cloth') || 'high', roam: q.get('roam') || 'stand', wind: q.get('wind') || 'breeze', calm: 60, spin: false, actor: null, preset: null, missing: [] };
+const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', group: q.get('group') || null, speed: 1, cloth: q.get('cloth') || 'high', roam: q.get('roam') || 'stand', wind: q.get('wind') || 'calm', calm: 60, spin: false, actor: null, preset: null, missing: [] };
 // The traveller's look is kept as a shared appearance preset (js/preset.js) — the same JSON Oathwild and Wyrmroad read.
 // ?look=<preset JSON> loads one; with no ?set / ?hair / ?look the last look made here comes back (this browser only).
 const LOOK_KEY = TRAVELLER_KEY;   // 'tabard.look': the traveller Oathwild's and Wyrmroad's creators offer
@@ -84,7 +84,7 @@ const storeSet = v => { try { if (v == null) localStorage.removeItem(LOOK_KEY); 
 }
 async function showDress() {
   clearStage(); loading(true);
-  CLOTH_STYLE.v = dress.cloth === 'old' ? 1 : 2; setClothWind({ strength: (WINDS.find(w => w[0] === dress.wind) || WINDS[1])[2] });
+  CLOTH_STYLE.v = dress.cloth === 'old' ? 1 : 2; setClothWind({ strength: (WINDS.find(w => w[0] === dress.wind) || WINDS[0])[2] });
   const set = D.items.sets[dress.set];
   const r = dress.preset ? resolvePreset({ ...dress.preset, body: dress.body }, { data: D }) : null;
   dress.missing = r ? r.missing : [];

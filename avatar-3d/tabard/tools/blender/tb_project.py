@@ -179,7 +179,9 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
             s2 = nt.nodes.new("ShaderNodeVectorMath"); s2.operation = "SCALE"; Lk(d_.outputs[0], s2.inputs[0]); Lk(fac, s2.inputs["Scale"])
             a2 = nt.nodes.new("ShaderNodeVectorMath"); a2.operation = "ADD"; Lk(acc, a2.inputs[0]); Lk(s2.outputs[0], a2.inputs[1]); acc = a2.outputs[0]
         em = nt.nodes.new("ShaderNodeEmission"); Lk(acc, em.inputs[0]); Lk(em.outputs[0], out.inputs[0])
-        img = bpy.data.images.new("bake_a" if alpha_pass else "bake_c", size, size)
+        # the colour image carries the alpha pass when the prop has see-through parts: made without an alpha channel, Blender
+        # saved it as RGB and every torn hem came out black (cape_wayfarer / cape_crimson until 2026-12-03)
+        img = bpy.data.images.new("bake_a" if alpha_pass else "bake_c", size, size, alpha=bool(alpha) and not alpha_pass)
         if alpha_pass: img.colorspace_settings.name = "Non-Color"
         tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img; nt.nodes.active = tn
         return mat, img

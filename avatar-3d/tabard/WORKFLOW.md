@@ -157,6 +157,27 @@ the hang version showed none — so the flaps stay on hang. Without `oneSided` t
 To retry: set `place.cloth` on `tabard_flaps_*` with those options and run the flap probe (front flap, run / attack /
 walk / sprint, both bodies) before switching.
 
+**Cape cloth v2 (owner F4, 2026-12-03: "capes look stiff"; CPU only, capes only — robes untouched).** `CLOTH_STYLE.v = 2`
+(default; `1` = the old cloth, the dressing room's "Old" chip). What changed and the knob for each:
+| Change | Where | Value |
+|---|---|---|
+| looser pull toward the modelled shape | `V2_PULL`, `V2_TOP` (× the prop's `stiffness` / `topStiffness`), `pullCurve` | 0.12, 0.15, falls off within the first rows (0.35) |
+| swing kept (the old damping stopped it in a fifth of a second) | `V2.damping` | 0.01 a step |
+| folds instead of a board | `V2.bend` (the every-second-row links) | 0.12 (was 0.3) |
+| air: trails and lifts when running, swings on turns | `V2.drag` — the move through the air, square to the sheet, pushed back | 6 |
+| wind | `CLOTH_WIND` / `setClothWind({ strength, gust, angle })` / `followWind(treeKitWind)`; strength 1 ≈ 14 m/s | breeze 0.12 |
+| bunches on the legs | `V2.friction`: a point pushed out of a collider loses that share of its speed | 0.35 |
+| player's own cape: fine grid | `createTabard({ clothDetail: 'high' })` / `t.setClothDetail('high')`: cols × 1.7, rows × 1.75 (`hiCols` / `hiRows` per prop), 4 link passes, 1/240 s steps | 7×9 → 12×16 |
+| crowds: coarse grid | default `'low'`; v2 keeps it 4.5 cm off the body (`margin`) so the loose sheet between points stays out | — |
+| spins | while the pinned edge turns fast (> 1.2 m/s about its middle: a whirl, a spin sweep) the frame takes twice the steps (speed kept) | — |
+| per-prop v2 overrides | `place.cloth.v2: { … }` (used only by v2) | — |
+Biome Kit weather → capes: `setClothWind(sceneTargets(cond).wind)` each frame, or `followWind(wind)` with the Tree Kit wind.
+Checks: `tests/qa-cape-cloth.mjs numbers` (a qa.sh step, report key `capes`: 4 cape shapes × both bodies × old / new
+crowd grid / new fine grid × run (body moving at the run's ground speed), turn, stop, gale, 7 attacks incl. spins and the
+bow: cape points inside the body, wild points, ms per cape; pass = no wild point and new ≤ max(2 %, old + 0.5 %)),
+`… strips` (shots/cape-cloth/strip_<run|turn|stop>_<cape>_<body>.png, old above new), `… crowd` (48 caped characters,
+cost), `tests/qa-cape-room.mjs` (the dressing room's Cape cloth card, desktop + phone).
+
 ### 2e. Saved looks — the appearance preset (2026-12-01) — `js/preset.js`
 One JSON look per traveller that the dressing room, Oathwild and Wyrmroad (and the coming farming game) all read:
 `{ format: 'tabard-look', v: 1, name?, body, skin, face: { eyes, eyeColor, brows, marks, beard }, hair: { id, color },
@@ -463,6 +484,11 @@ into the body (not Blender files), so they were **recreated** with the `held` pi
   thigh by 16–33 % of its points at size 1 as well (17–32 % now); the Cresset Lantern also touches the thigh at idle / walk
   (9–14 % at size 1, 11 % now). Open Codex in the run: 8 % → 21 % (man), 2 % → 4 % (woman); Sealed Folio at a walk 5 % → 8 %.
   The fix is a hand offset for lanterns (hang them further out) or a calmer off hand in the run, not size.
+- **Halo Staff decorations (F3, 2026-12-03, owner):** the Chibi 2.6 g5_staff_halo ring carries 8 studs (gold at the top / sides /
+  bottom, crystals on the diagonals); the Tabard copy had none. Now in tools/weapons-round.mjs: three gold balls (r 3.4 cm) at the
+  top and both sides (the bottom is where the arms hold the ring) and four pointed crystals on the diagonals (gem, tilted to point out).
+  Repainted by Codex, baked. Before / after: shots/halo-staff/before.png / after.png (Chibi | Tabard). The crystals came out a pale
+  grey-white and the ring a darker bronze than the old painting.
 - **Held out from the thigh (2026-12-03, lantern hang):** `place.seat` also works on a held item (`tb_prop.py sockets` multiplies
   the grip by `seat_matrix`): `dy` moves it away from the body with the arm hanging (the grip's y), `pitch` tips its top
   away from the thigh. Lanterns: Storm + Tinwork `{dy 0.05, pitch -30}`, Cresset `{dx 0.04, dy 0.03, dz 0.04, pitch -30}`;
@@ -485,6 +511,10 @@ Files: `js/anims-catalog.js` (data only: KITS, EXTRA, TONES, weapon kinds, `atta
    it is sampled, because Chibi carries a weapon by what the hands hold), then one EXTRA row: Tabard name, kit, source,
    plain label, group, `hands` (one / two / dual / shield / focus / free / keep), optional `tone`, `gap`, `reach`.
    Run `node avatar-3d/tabard/tools/anim-bake.mjs <kit>` (browser lock; writes `data/anims/chibi-<kit>.json`).
+   The bare-hands kit (1.3 MB: emotes, work, fishing) is also kept clip by clip for games (`data/anims/chibi-bare/<clip>.json`,
+   `node avatar-3d/tabard/tools/anim-split.mjs bare` after a re-bake; anims-extra `SPLIT` fetches only the clips asked for).
+   Then `node avatar-3d/tabard/tools/anim-strokes.mjs` (browser lock): every attack clip's striking hand, blow moment
+   (`contact`) and stroke path in `data/anims/strokes.json` — games time hits and draw trails from it (Oathwild).
 2. **Check**: `node avatar-3d/tabard/tests/anim-round.mjs build` (every clip on both bodies: build time, leg / off-hand
    IK misses, wrist overflow, weapon-in-body left over), `… one <clip>` (a quick strip in `build/`), `… sheets [group]`,
    `… strips`, `… slide` (foot sliding for run / walk / old run). Then `qa.sh` — qa-anim plays every extra clip alone

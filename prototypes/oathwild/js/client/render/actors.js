@@ -21,6 +21,8 @@ import { tabardItems } from '../../game/gear.js';
 import { bannerOf } from '../../game/tabard-look.js';
 import { attachRider } from '../../../../../faunakit/js/rider.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
+import { EXTRA } from '../../../../../avatar-3d/tabard/js/anims-catalog.js';
+import { giveExtras, rewarm, setDual, hitClip, blockClip, rideClip, runRate, strokeOf, BOW_FROM } from './hero-anims.js';
 
 const HAIRS = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'ponytail', 'bun', 'braids', 'spiky', 'curly', 'afro', 'mohawk', 'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
 const HAIR_COLOURS = ['#2a1d14', '#3b2618', '#5a3a22', '#7a4f2a', '#a8733c', '#d2a35c', '#e8d29a', '#9a3a22', '#c8c3ba', '#6a6a72'];
@@ -152,16 +154,41 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         let clip = map[kind] || kind, speed = 1;
         // a basic attack (not a spell's swing): render/swings.js picks the weapon kind's clip + speed and draws its trail
         if (kind === 'attack' && !spell && !a.dead && A.swingHook) { const s = A.swingHook(a); if (s?.clip) clip = s.clip; if (s?.speed) speed = s.speed; }
-        if (kind === 'death') { a.dead = true; a.once = 'death'; b.play('death', 0.15); a.clip = 'death'; a.motion = null; return; }
+        // a downed hero falls (Tabard 'fall') and gets back up when revived (revive: 'standUp'); others die as before
+        if (kind === 'death') { const fall = b.isTabard && a.info?.k === 'player' && b._extra?.clipFor('fall') ? 'fall' : 'death'; a.dead = true; a.once = 'death'; b.play(fall, 0.15); a.clip = fall; a.motion = null; return; }
         if (a.dead) return;
         if (kind === 'dodge') { startRoll(a, a.rollSeconds || 0.3); return; }   // the roll: its clip sped up to the real roll time
         if (a.motion?.knock && kind === 'hit') return;                           // thrown / lying: no flinch clip over it
-        if ((kind === 'hit' || kind === 'block') && a.once && performance.now() < a.onceUntil) return;   // a hit never cuts off a swing
-        b.play(clip, 0.12); a.clip = clip; a.once = clip; a.onceUntil = performance.now() + (kind === 'hit' || kind === 'block' ? 350 : 650 / Math.min(1, speed));   // a slow heavy swing keeps its clip to the end of its stroke
+        if ((kind === 'hit' || kind === 'block') && a.once && a.once !== 'emote' && performance.now() < a.onceUntil) return;   // a hit never cuts off a swing
+        // a hero's extra clips (render/hero-anims.js): two staggers taking turns, a shield block; a spell's clip by what
+        // is held arrives here by name (moves.js) and is sped so its blow comes by 0.3 s, as the library cast's does
+        const x = b.isTabard ? b._extra : null;
+        if (x && kind === 'hit') clip = hitClip(b);
+        if (x && kind === 'block') clip = blockClip(b);
+        if (x && EXTRA[kind] && kind !== 'attack') { const s = strokeOf(clip); speed = s ? Math.max(1, Math.min(2.5, s.contact / 0.3)) : 1.3; }
+        b.play(clip, 0.12); a.clip = clip; a.once = clip; a.onceKind = spell ? 'cast' : kind; a.emoting = null;
+        const ext = x && x.current === clip;
+        // an extra clip holds for its own length at its speed (a long two-hander finishes its stroke), at most 1.2 s
+        a.onceUntil = performance.now() + (kind === 'hit' || kind === 'block' ? 350 : ext ? Math.min(1200, 1000 * (clip === 'bow' ? 0.5 : (x.duration(clip) || 0.65) / Math.max(0.3, speed))) : 650 / Math.min(1, speed));   // a slow heavy swing keeps its clip to the end of its stroke
         // a clip's speed sticks to its action: every swing sets it (a dagger's fast swing must not speed up Cleave)
-        if (kind === 'attack' && b.isTabard) speedClip(b, CLIPS[clip] || clip, speed);
+        if (ext) { x.setCurrentRate(speed); if (clip === 'bow') x.seek(BOW_FROM); }
+        else if (kind === 'attack' && b.isTabard) speedClip(b, CLIPS[clip] || clip, speed);
       },
-      revive() { a.dead = false; a.once = null; a.clip = null; },
+      /** An emote (js/game/emotes.js): plays once, or holds until the hero moves; a fight or a hit ends it. */
+      emote(e) {
+        const b = a.body;
+        if (!b?.isTabard || a.formBody || a.dead || a.mounted || !e) return;
+        b._extra?.preload([e.clip]).then(() => {
+          if (a.dead || a.body !== b) return;
+          b.play(e.clip, 0.25); a.clip = e.clip; a.once = 'emote'; a.emoting = e;
+          a.onceUntil = performance.now() + (e.hold ? 3600e3 : 1000 * (b._extra?.duration(e.clip) || 2));
+        }).catch(err => console.warn('emote', e.id, err?.message || err));
+      },
+      revive() {
+        a.dead = false; a.once = null; a.clip = null;
+        const b = a.body, x = b?.isTabard && !a.formBody ? b._extra : null;
+        if (x?.clipFor('standUp') && b.clip === 'fall') { b.play('standUp', 0.12); x.setCurrentRate(1.4); a.clip = 'standUp'; a.once = 'standUp'; a.onceUntil = performance.now() + 1000 * x.duration('standUp') / 1.4; }
+      },
       dispose() { scene.remove(root); if (a.body?.isTabard) { tabardsLive--; a.body.dispose?.(); } },
     };
     a.isMe = me; a.bornAt = performance.now();
@@ -215,8 +242,10 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     a.lookKey = JSON.stringify(look); a.gearKey = JSON.stringify(items);
     later(async () => {
       try {
-        const t = await createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', ...(a.npc ? {} : bannerOf(look)) });   // a hero's banner (saved look preset)
+        // my own cape on the fine cloth grid; everyone else's on the crowd grid (Tabard cloth v2)
+        const t = await createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', ...(a.npc ? {} : bannerOf(look)) });   // a hero's banner (saved look preset)
         t.isTabard = true;
+        if (!a.npc) { await giveExtras(t).catch(e => console.warn('hero clips', e?.message || e)); setDual(t, dualOf(info)); }   // heroes: Tabard's extra clips (render/hero-anims.js)
         if (!a.isMe) await warmed(t.group);                  // (see warmed(): townsfolk and other heroes never freeze a frame)
         if (!actors.has(a.id) || !a.tabardPending) { t.dispose?.(); return; }   // gone, or handed back while it loaded
         tabardsLive++;
@@ -252,6 +281,8 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     });
   }
 
+  /** A weapon (not a shield, not magic) in the off hand: two blades (hero-anims setDual mirrors the main one). */
+  const dualOf = info => { const o = info?.gear?.offhand; return !!(o && !o.sh && o.c && o.c !== 'magic'); };
   /** The server sends gear as { slot: { b, s, c, sh, two } } — enough for the worn look. */
   function pseudoGear(g = {}) {
     const out = {};
@@ -271,7 +302,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       const D = a.body.worn;
       for (const [slot, id] of Object.entries(D)) if (!want.has(id) && slot !== 'hair') a.body.equip(slot, null);
       // equip by the Tabard slot each item names
-      import('../../../../../avatar-3d/tabard/js/tabard.js').then(async T => { const data = await T.loadTabardData(); for (const id of items) { const it = data.items.items[id]; if (it && a.body.worn[it.slot] !== id) a.body.equip(it.slot, id); } });
+      import('../../../../../avatar-3d/tabard/js/tabard.js').then(async T => { const data = await T.loadTabardData(); const jobs = []; for (const id of items) { const it = data.items.items[id]; if (it && a.body.worn[it.slot] !== id) jobs.push(a.body.equip(it.slot, id)); } await Promise.all(jobs); setDual(a.body, dualOf(a.info)); rewarm(a.body); });   // the new weapon's attack clips built ahead
     }
     if (a.body?.isTabard && lk !== a.lookKey && info.look) { a.lookKey = lk; a.body.setLook(info.look); const b = bannerOf(info.look); a.body.setBanner?.(b.banner, b.bannerOn || undefined); }
     // druid shape: the animal's own body
@@ -306,7 +337,8 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       if (!a.seat || a.seat.rider !== rider || a.seat.mount !== a.mountBody.group) {
         a.seat?.detach();
         rider.position.set(0, 0, 0); rider.quaternion.identity();
-        if (a.body?.isTabard) { a.body.play('sit', 0); a.clip = 'sit'; a.body.update(0); }
+        // the seat is measured in the riding pose the rider will hold (hero clip 'ride' once built, else the chair pose)
+        if (a.body?.isTabard) { const c = rideClip(a.body, 0); a.body.play(c, 0); a.clip = c; a.body.update(0); }
         try { a.seat = attachRider(a.mountBody.group, rider, { saddle: { bone: a.mountBone || 'spine_2' } }); a.seat.rider = rider; a.seat.mount = a.mountBody.group; }
         catch (e) { console.warn('rider seat', e); a.seat = null; }
       }
@@ -322,18 +354,23 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     if (!b) return;
     // a swing or a cast while walking gives the legs back after 0.3 s (no gliding with the legs still: owner 2026-11-26
     // "attack while moving, no sticking in place")
-    if (a.once && performance.now() < a.onceUntil && !(speed > 1.5 && (a.once === 'attack' || a.once === 'cast') && performance.now() > a.onceUntil - 350)) return;
+    // (an extra clip's once is its own name: onceKind says it was a swing / cast; an emote ends when the hero moves)
+    const swingish = a.once === 'attack' || a.once === 'cast' || a.onceKind === 'attack' || a.onceKind === 'cast';
+    if (a.once && performance.now() < a.onceUntil && !(speed > 1.5 && swingish && performance.now() > a.onceUntil - 350) && !(a.once === 'emote' && speed >= 0.35)) return;
     if (a.motion?.knock || a.motion?.leap) return;                  // thrown, lying, getting up or in the air: no walk clip
-    a.once = null;
+    if (a.once === 'emote' && a.emoting && speed < 0.35 && performance.now() < a.onceUntil) return;   // an emote holds while standing still
+    a.once = null; a.emoting = null;
     let want = speed < 0.35 ? 'idle' : speed < 3.6 ? 'walk' : speed < 7.2 ? 'run' : 'sprint';
     if (a.channeling) want = 'channel';
     if (a.mounted && a.body?.isTabard && !a.formBody) {
-      want = 'sit';
+      want = rideClip(a.body, speed);   // ride / rideGallop (hero clips), the chair pose until they are built
       const h = a.mountBody; if (h) { const hw = speed < 0.35 ? 'idle' : speed < 5 ? 'walk' : 'run'; if (h.clip !== hw) h.play(hw, 0.2); }
     }
     if (want === 'sprint' && !b.isTabard) want = 'run';
     if (a.swimming && b.isTabard && !a.formBody) want = speed < 0.35 ? 'Swim_Idle_Loop' : 'Swim_Fwd_Loop';   // the animation library's own swim clips
     if (a.clip !== want) { b.play(want, 0.22); a.clip = want; }
+    // the new run at the ground speed it is drawn moving (feet planted: Tabard plans it at x.runSpeed)
+    if (want === 'run' && b._extra?.current === 'run') b._extra.setCurrentRate(runRate(b, speed));
   }
 
   /** Hold a looping clip (a townsperson's work routine, a villager chatting at a stall); one-shot reactions still win. */

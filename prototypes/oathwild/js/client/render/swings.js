@@ -20,6 +20,7 @@
 //   actors.swingHook = sw.hook       sw.event(e) (every server event, before the play screen's own handling)
 //   sw.kindOf(gear) → kind id        sw.handles(id) → does a basic attack of this actor go through here
 import * as THREE from 'three';
+import { nextAttack, strokeOf, BOW_FROM } from './hero-anims.js';
 
 /** The swing kind of a weapon as the server sends gear ({ weapon: { b, s, c, two } }), or a tabardItems-style item. */
 export function weaponKind(data, gear) {
@@ -67,6 +68,31 @@ export function createSwings({ fx, actors, moves, data, unitOf, meId }) {
     let K = data.kinds[id];
     if (!K || id === 'caster') return null;
     if (K.alt) { const L = last.get(a.id); if (L && now() - L.at < 1.6 && (L.kind === id)) { id = K.alt; K = data.kinds[id]; } }
+    // a hero with Tabard's extra clips (render/hero-anims.js): the held weapon's own chain (slash -> backhand -> overhead,
+    // chop -> hack -> smash, …), timed and trailed from each clip's measured stroke (Tabard data/anims/strokes.json)
+    const ex = nextAttack(a.body), S = ex ? strokeOf(ex) : null;
+    if (ex && S) {
+      const bow = ex === 'bow', contact = bow ? Math.max(0.05, S.contact - BOW_FROM) : S.contact;
+      const want = a.swingContact > 0 ? contact / a.swingContact : 0;
+      const speed = bow ? 1 : Math.min(3, Math.max(1, want));
+      a.swingContact = null;
+      last.set(a.id, { kind: id, clip: ex, at: now(), contact: contact / speed });
+      if (kit && K.visual && S.path?.length && !bow) {
+        const [back, tip] = S.blade || [-0.06, 0.12];
+        safe(() => kit.pathSwing(a.body.group, K.visual, {
+          path: S.path, speed, b0: Math.max(0.1, tip * 0.3), b1: tip, back: back < -0.3 ? back : 0,
+          delay: S.path[0][0] / speed, tail: K.tail ?? 0.16,
+        }));
+      }
+      if (kit && K.release) {
+        kit.wait(contact / speed).then(() => safe(() => {
+          if (!a.root.parent) return;
+          const dir = new THREE.Vector3(Math.sin(a.root.rotation.y), 0, Math.cos(a.root.rotation.y));
+          kit.impact(handPos(a, _p).clone().addScaledVector(dir, 0.25), K.release, { dir });
+        }));
+      }
+      return { clip: ex, speed };
+    }
     // report #215: the server lands the blow `a.swingContact` s after the swing starts (its 'swing' event): a faster
     // weapon's clip is played faster so the blade meets the body on that moment, never slower than its own speed
     const own = K.speed || 1, want = a.swingContact > 0 ? (K.contact ?? 0.45) / a.swingContact : 0;

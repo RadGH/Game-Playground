@@ -44,6 +44,20 @@ let LIB = null;
 export const srcKit = kit => { if (!SRC.has(kit)) SRC.set(kit, fetch(new URL(`data/anims/chibi-${kit}.json`, TABARD)).then(r => { if (!r.ok) throw new Error('no ' + kit); return r.json(); })); return SRC.get(kit); };
 const libData = () => LIB ??= new GLTFLoader().loadAsync(new URL('models/anims.glb', TABARD).href);
 const loadedKits = new Map();          // kit -> parsed file (sync access once fetched)
+// kits fetched one clip at a time (data/anims/chibi-<kit>/<clip>.json, tools/anim-split.mjs): the bare-hands kit is 1.3 MB
+// of emotes, work and fishing — a game that only wants a stagger, a fall and riding fetches those three (~70 kB)
+const SPLIT = new Set(['bare']);
+const CLIP_SRC = new Map();
+function srcClip(kit, src) {
+  const key = kit + '/' + src;
+  if (!CLIP_SRC.has(key)) CLIP_SRC.set(key, fetch(new URL(`data/anims/chibi-${kit}/${src}.json`, TABARD)).then(r => { if (!r.ok) throw new Error('no ' + key); return r.json(); }).then(f => {
+    const into = loadedKits.get(kit) || { ...f, clips: {} }; loadedKits.set(kit, into); Object.assign(into.clips, f.clips); return into;
+  }));
+  return CLIP_SRC.get(key);
+}
+const SHARED = new Map();              // body|clip|held -> built clip, shared by every character of that body (newest 400)
+/** How many clips were built (and their ms) vs taken from another character's build — games measure with this. */
+export const BUILD_STATS = { built: 0, shared: 0, ms: 0 };
 
 // ------------------------------------------------------------------------------------------------ small math helpers
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -645,6 +659,7 @@ export async function addAnims(t, opts = {}) {
   const mixer = t._mixer, cache = new Map(), extras = { string: null, arrow: null };
   let offOn = false, current = null, wanted = null;
   const keyFor = name => `${name}|${t.worn.mainhand || ''}|${t.worn.offhand || ''}|${offOn}`;
+  const bodyKey = t.group.name;   // 'tabard-male' / 'tabard-female': one skeleton per body
   const kitOf = name => name === 'bow' ? 'bow' : EXTRA[name]?.kit;
   const ctx = { S, R, cal, hinge, ik2, solveLocals, relocal, handPose, fillLoc, clearArm, forearmPts, toClip, V, Q, ss, DEG };
   function clipFor(name) {
@@ -652,16 +667,31 @@ export async function addAnims(t, opts = {}) {
     const k = keyFor(name);
     if (!cache.has(k)) {
       const kit = kitOf(name);
-      if (kit && !loadedKits.has(kit)) return null;
-      cache.set(k, name === 'run' ? buildRun(ctx) : name === 'bow' ? buildBow() : buildPorted(name));
+      if (kit && !hasSrc(name)) return null;
+      // characters of the same body holding the same things share one built clip (games: a crowd of heroes builds each
+      // clip once, not once each; the build is 5-40 ms)
+      const sk = bodyKey + '|' + k;
+      let c = SHARED.get(sk);
+      if (!c) {
+        const t0 = performance.now();
+        c = name === 'run' ? buildRun(ctx) : name === 'bow' ? buildBow() : buildPorted(name);
+        BUILD_STATS.built++; BUILD_STATS.ms += performance.now() - t0;
+        SHARED.set(sk, c); if (SHARED.size > 400) SHARED.delete(SHARED.keys().next().value);
+      } else BUILD_STATS.shared++;
+      cache.set(k, c);
     }
     return cache.get(k);
   }
   /** fetch the Chibi source files the named clips need (all extras when no list) */
   async function preload(names = Object.keys(EXTRA)) {
-    const kits = [...new Set(names.map(kitOf).filter(Boolean))];
-    await Promise.all(kits.map(async k => { if (!loadedKits.has(k)) loadedKits.set(k, await srcKit(k)); }));
+    const kits = [...new Set(names.filter(n => !SPLIT.has(kitOf(n))).map(kitOf).filter(Boolean))];
+    const split = [...new Set(names.filter(n => SPLIT.has(kitOf(n))))];
+    await Promise.all([
+      ...kits.map(async k => { if (!loadedKits.has(k)) loadedKits.set(k, await srcKit(k)); }),
+      ...split.map(async n => { if (!hasSrc(n)) await srcClip(kitOf(n), EXTRA[n].src); }),
+    ]);
   }
+  const hasSrc = name => { const kit = kitOf(name); if (name === 'bow') return loadedKits.has('bow'); return !!loadedKits.get(kit)?.clips?.[EXTRA[name].src]; };
   const basePlay = t.play.bind(t), baseDuration = t.duration.bind(t);
   const clipDesc = Object.getOwnPropertyDescriptor(t, 'clip');
   /** play a clip by name: an extra one (EXTRA), `runOld` (the library run) or any library clip */
@@ -747,6 +777,17 @@ export async function addAnims(t, opts = {}) {
     /** forget built clips (after a body or gear change the cache key changes anyway; this frees the old ones) */
     clear() { for (const c of cache.values()) mixer.uncacheClip(c); cache.clear(); },
     weaponInfo, skeleton: S, duration: name => clipFor(name)?.duration ?? 0,
+    /** the ground speed (m/s) the new run is planned for on THIS body: play it at speed / runSpeed and the feet don't slide */
+    runSpeed: RUN.speed * (S.len('thigh_r', 'calf_r') + S.len('calf_r', 'foot_r')) / 0.885,
+    /** playback speed of the extra clip playing now (games: the run scaled to the ground speed, a swing to its blow) */
+    setCurrentRate(k) { if (current) current.action.timeScale = rate * k; },
+    /** jump the extra clip playing now to `sec` (a game starts the long bow clip near its draw) */
+    seek(sec) { if (current) current.action.time = Math.max(0, Math.min(current.clip.duration - 1e-3, sec)); },
+    /** build these clips ahead, one per animation frame, so the first swing never stalls a frame */
+    async warm(names) {
+      await preload(names);
+      for (const n of names) { if (!EXTRA[n] || cache.has(keyFor(n))) continue; clipFor(n); await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout)(r)); }
+    },
   };
   t._extra = api;
   if (opts.preload) await preload(opts.preload === true ? undefined : opts.preload);

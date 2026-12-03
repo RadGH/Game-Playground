@@ -17,6 +17,7 @@
 //     (render/swings.js leaves it alone — no basic-attack trail on a Cleave).
 //   M.react(id, [fromX, fromZ], { strong })     M.update(dt)   (after actors.update)
 import { CLIPS } from '../../../../../avatar-3d/tabard/js/tabard.js';
+import { styleClip } from './hero-anims.js';
 
 /** The clip each style starts with (Tabard library names, or the actor's own act() kinds). */
 export const STYLE_CLIP = {
@@ -116,12 +117,15 @@ export function createMoves(actors) {
     play(id, style, { reps = 1, every = 0.3, speed = 1, clip: withClip = true, spell = false } = {}) {
       const a = actors.get(id); if (!a || a.dead) return;
       if (style === 'leap' || style === 'rush') return;        // the jump / the run: actors.js leap() / lunge()
-      if (withClip) clip(a, STYLE_CLIP[style] || 'cast', spell);
-      const f = FOLLOW[style];
+      // a hero with Tabard's extra clips: the move's clip by what is held (render/hero-anims.js styleClip: a wand flick, a
+      // staff / orb / tome cast, the weapon's heavy blow, a spin); its own follow-through, so no second clip
+      const own = !a.formBody && a.body?.isTabard ? styleClip(a.body, style) : null;
+      if (withClip) clip(a, own || STYLE_CLIP[style] || 'cast', spell);
+      const f = own ? null : FOLLOW[style];
       if (f && withClip) setTimeout(() => { if (!a.dead) clip(a, f[0], spell); }, f[1] * 1000);
       const len = (LENGTH[style] ?? 0.35) / Math.max(0.25, speed);
       if (len > 0 && !a.mounted) st(id).move = { style, t: 0, len, reps: Math.max(1, reps), every: Math.max(len, every), rep: 0 };
-      if (style === 'spin' && reps > 1 && withClip) for (let i = 1; i < reps; i++) setTimeout(() => { if (!a.dead) clip(a, 'attack', spell); }, i * every * 1000);
+      if (style === 'spin' && reps > 1 && withClip) for (let i = 1; i < reps; i++) setTimeout(() => { if (!a.dead) clip(a, own || 'attack', spell); }, i * every * 1000);
     },
     /** A body that was hit: pushed away from the attacker for a moment, puffed up a little. */
     react(id, from, { strong = false } = {}) {

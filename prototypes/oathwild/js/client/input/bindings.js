@@ -38,6 +38,7 @@ export const ACTIONS = [
   ['Windows', 'quests', 'Quests', ['KeyJ'], [], 'press'],
   ['Windows', 'trade', 'Trade skills (enchanting)', ['KeyK'], [], 'press'],
   ['Windows', 'map', 'Map', ['KeyM'], [14], 'press'],
+  ['Windows', 'emotes', 'Emotes (wave, sit, dance…)', ['KeyG'], [], 'press'],
   ['Windows', 'menu', 'Menu', ['Escape'], [9], 'press'],
   ['Camera', 'freeMouse', 'Free the mouse (hold)', ['AltLeft'], [], 'hold'],
 ];

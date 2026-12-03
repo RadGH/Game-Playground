@@ -34,10 +34,55 @@
 // A node named 'rigid' in the prop (the mantle's fur collar, the hooded cloak's cowl and lowered hood) is not cloth: it
 // stays on the holder. update(dt, extra) takes extra spheres { a: [x, y, z], r } for this frame (worn pauldrons, so a cape
 // slides over them — tabard.js).
+//
+// CAPE CLOTH v2 (owner F4, 2026-12-03: "capes look stiff"; CPU only). Capes now move like cloth instead of a board:
+//   detail: 'low' | 'high'  the grid: 'low' = the prop's cols × rows (crowds), 'high' ≈ 1.7× across, 1.75× down (≈ 12×16
+//                         for a cape: the player's own character and the dressing room). tabard.js createTabard({ clothDetail })
+//   v2 numbers            a much looser pull toward the modelled shape (stiffness / topStiffness), little damping, softer
+//                         bend links (`bend`), so the hem folds and swings on turns and stops
+//   drag: 3               AIR: each point is pushed by the air it moves through, along the sheet's own normal (a sheet
+//                         edge-on to the air slips through it, face-on it catches): running, the cape trails and lifts
+//   wind                  the air moves too: one shared wind for every cape (CLOTH_WIND; setClothWind({ strength, gust,
+//                         angle }) or followWind(treeKitWind) — the Tree Kit / Biome Kit weather drives it; strength 1 ≈ a
+//                         gale, the default a light breeze)
+//   friction: 0.35        a point pushed out of a leg or the back loses that share of its speed, so the cloth gathers and
+//                         bunches against a moving thigh instead of sliding off it like a board
+//   v2: { … }             per-prop overrides used only by v2 (the mantles keep a firmer pull)
+// CLOTH_STYLE.v = 1 brings back the old cloth everywhere (the dressing room's before / after switch).
 import * as THREE from 'three';
 
 export const STEP = 1 / 120;
 const MAX_STEPS = 8;
+
+/** Which cloth: 2 = loose cape cloth with air and wind (2026-12-03), 1 = the old stiff sheet (before / after). */
+export const CLOTH_STYLE = { v: 2 };
+/**
+ * One wind for every cape: dir (world x / z, unit), strength 0 calm … 1 gale … 1.5 storm (the Tree Kit's scale), gust 0
+ * steady … 1 gusty. METRES_PER_STRENGTH turns strength into air speed. Default: a light breeze.
+ */
+export const CLOTH_WIND = { dirX: 0.8, dirZ: -0.6, strength: 0.12, gust: 0.4, source: null, time: 0 };
+const METRES_PER_STRENGTH = 14;
+/** Set the capes' wind: { strength, gust, angle (radians, 0 = toward +x) | dirX, dirZ } — Biome Kit sceneTargets(cond).wind fits. */
+export function setClothWind(w = {}) {
+  if (w.strength != null) CLOTH_WIND.strength = Math.max(0, Math.min(2, +w.strength));
+  else if (w.wind != null) CLOTH_WIND.strength = Math.max(0, Math.min(2, +w.wind));
+  if (w.gust != null) CLOTH_WIND.gust = Math.max(0, Math.min(1, +w.gust));
+  if (w.angle != null) { CLOTH_WIND.dirX = Math.cos(w.angle); CLOTH_WIND.dirZ = Math.sin(w.angle); }
+  if (w.dirX != null && w.dirZ != null) { const l = Math.hypot(w.dirX, w.dirZ) || 1; CLOTH_WIND.dirX = w.dirX / l; CLOTH_WIND.dirZ = w.dirZ / l; }
+  return CLOTH_WIND;
+}
+/** Follow a Tree Kit wind object (its dirX / dirZ / strength / gust as drawn, read every frame); null = stop following. */
+export function followWind(wind) { CLOTH_WIND.source = wind || null; return CLOTH_WIND; }
+const _wind = new Float32Array(3);
+/** The wind's air speed (m/s, world) right now: the set wind plus slow gusts (two long sines, never below a third). */
+function windNow(now) {
+  const W = CLOTH_WIND, s = W.source;
+  const dx = s ? s.dirX : W.dirX, dz = s ? s.dirZ : W.dirZ, st = s ? s.strength : W.strength, g = s ? s.gust : W.gust;
+  const puff = 1 + g * (0.55 * Math.sin(now * 0.9) + 0.35 * Math.sin(now * 2.3 + 1.7));
+  const v = Math.max(0, st * METRES_PER_STRENGTH * Math.max(0.33, puff));
+  _wind[0] = dx * v; _wind[1] = 0; _wind[2] = dz * v;
+  return _wind;
+}
 
 /** Points + sticks. Positions are world space. `t1` = where each point's rest shape is this frame, `t0` last frame. */
 export class Verlet {
@@ -48,6 +93,9 @@ export class Verlet {
     this.pin = new Uint8Array(n); this.pull = new Float32Array(n); this.rad = new Float32Array(n).fill(0.01);
     this.links = []; this.lens = null; this.stiff = null;
     this.damping = 0.04; this.gravity = -9.8; this.iters = 3; this.jump = 0.6; this.acc = 0; this.ready = false;
+    // cape cloth v2 (all off for hair): drag = air push along the sheet normal (nrm: one normal per point, last frame's);
+    // wind = the air's speed (m/s, world); friction = speed lost by a point pushed out of a collider
+    this.drag = 0; this.nrm = null; this.wind = null; this.friction = 0;
   }
   link(a, b, stiff = 1) { this.links.push(a, b); (this._s ||= []).push(stiff); }
   /** Rest lengths come from the rest targets (called on reset, so a scaled character gets scaled sticks). */
@@ -71,6 +119,18 @@ export class Verlet {
       const k = i * 3; jump = Math.max(jump, Math.hypot(this.t1[k] - this.t0[k], this.t1[k + 1] - this.t0[k + 1], this.t1[k + 2] - this.t0[k + 2]));
     }
     if (jump > this.jump || !(dt >= 0)) { this.reset(colliders, 60); return; }      // teleported: start hanging again
+    if (this.adapt) {   // capes v2: while the body spins (a whirl, a spin sweep) the pinned edge turns fast: twice the steps this frame
+      let mx = 0, my = 0, mz = 0, np = 0, spin = 0;
+      for (let i = 0; i < this.n; i++) if (this.pin[i]) { const k = i * 3; mx += this.t1[k] - this.t0[k]; my += this.t1[k + 1] - this.t0[k + 1]; mz += this.t1[k + 2] - this.t0[k + 2]; np++; }
+      if (np) { mx /= np; my /= np; mz /= np; }
+      for (let i = 0; i < this.n; i++) if (this.pin[i]) { const k = i * 3; spin = Math.max(spin, Math.hypot(this.t1[k] - this.t0[k] - mx, this.t1[k + 1] - this.t0[k + 1] - my, this.t1[k + 2] - this.t0[k + 2] - mz)); }
+      const want = this.baseSub * (dt > 0 && spin / dt > 1.2 ? 2 : 1);
+      if (want !== this.sub) {   // the step length changes: rescale each point's move per step so its speed is kept
+        const k = this.sub / want, p = this.p, q = this.q;
+        for (let i = 0; i < p.length; i++) q[i] = p[i] - (p[i] - q[i]) * k;
+        this.sub = want;
+      }
+    }
     this.acc += Math.min(dt, 0.25);
     const h = STEP / (this.sub || 1);
     let steps = Math.floor(this.acc / h);
@@ -89,13 +149,20 @@ export class Verlet {
   _sub(still, colliders, tgt = this.t1) {
     const hs = STEP / (this.sub || 1), d = 1 - this.damping / (this.sub || 1), g = this.gravity * hs * hs;
     const { p, q, pin, n } = this, pull = this.pull;
+    const N = this.drag > 0 ? this.nrm : null, ad = Math.min(0.9, this.drag * hs), W = this.wind;
+    const wx = W ? W[0] * hs : 0, wy = W ? W[1] * hs : 0, wz = W ? W[2] * hs : 0;   // the air's move per step
     for (let i = 0; i < n; i++) {
       const k = i * 3;
       if (pin[i]) { p[k] = q[k] = tgt[k]; p[k + 1] = q[k + 1] = tgt[k + 1]; p[k + 2] = q[k + 2] = tgt[k + 2]; continue; }
-      for (let c = 0; c < 3; c++) {
-        const v = (p[k + c] - q[k + c]) * d; q[k + c] = p[k + c]; p[k + c] += v + (c === 1 ? g : 0);
-        p[k + c] += (tgt[k + c] - p[k + c]) * pull[i] / (this.sub || 1);
+      let vx = (p[k] - q[k]) * d, vy = (p[k + 1] - q[k + 1]) * d, vz = (p[k + 2] - q[k + 2]) * d;
+      if (N) {   // air: the part of the move through the air that is square to the sheet is pushed back (lift + trail)
+        const nx = N[k], ny = N[k + 1], nz = N[k + 2], dn = ((vx - wx) * nx + (vy - wy) * ny + (vz - wz) * nz) * ad;
+        vx -= dn * nx; vy -= dn * ny; vz -= dn * nz;
       }
+      q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2];
+      p[k] += vx; p[k + 1] += vy + g; p[k + 2] += vz;
+      const pl = pull[i] / (this.sub || 1);
+      p[k] += (tgt[k] - p[k]) * pl; p[k + 1] += (tgt[k + 1] - p[k + 1]) * pl; p[k + 2] += (tgt[k + 2] - p[k + 2]) * pl;
     }
     const L = this.links, lens = this.lens, st = this.stiff;
     for (let it = 0; it < this.iters; it++) {
@@ -115,7 +182,7 @@ export class Verlet {
 
 /** Push every free point out of every sphere / capsule (world space, from colliders.world()). */
 function collide(v, C) {
-  const { p, pin, rad, n } = v, list = C.list, sd = v.side;   // sd: one-sided (a sheet that must stay on that side)
+  const { p, q, pin, rad, n } = v, list = C.list, sd = v.side, fr = v.friction;   // sd: one-sided (a sheet that must stay on that side); fr: friction (v2)
   for (let i = 0; i < n; i++) {
     if (pin[i]) continue;
     const k = i * 3;
@@ -139,6 +206,7 @@ function collide(v, C) {
       if (d2 < r * r) {
         const d = Math.sqrt(d2) || 1e-6, f = r / d;
         p[k] = cx + dx * f; p[k + 1] = cy + dy * f; p[k + 2] = cz + dz * f;
+        if (fr) { const kk = 1 - fr; q[k] = p[k] - (p[k] - q[k]) * kk; q[k + 1] = p[k + 1] - (p[k + 1] - q[k + 1]) * kk; q[k + 2] = p[k + 2] - (p[k + 2] - q[k + 2]) * kk; }   // bunches on the leg
       }
     }
   }
@@ -220,13 +288,27 @@ export function bodyColliders(bodyMesh, bones, groups = ['torso', 'pelvis', 'thi
 const _q = new THREE.Quaternion();
 
 // ------------------------------------------------------------------------------------------------ cloth props
+// v2 numbers (owner F4): the prop's own pull scaled down (about an eighth at the hem and under the collar, falling off within
+// the first rows), little damping (the old 0.04 a step stopped all swing in a fifth of a second), soft bend links, air drag, leg friction.
+const V2 = { damping: 0.01, bend: 0.12, drag: 6, friction: 0.35, pullCurve: 0.35 }, V2_PULL = 0.12, V2_TOP = 0.15;
+let phaseN = 0;
 /**
  * Make a prop's sheet move as cloth. holder = the socket group on the bone (its frame: x side, -z down, +y away from
  * the body for the capes). Returns { update(dt), reset(), dispose(), points } — tabard.js calls update after posing.
  */
-export function createCloth({ holder, bodyMesh, bones, opts = {} }) {
+export function createCloth({ holder, bodyMesh, bones, opts = {}, detail = 'low' }) {
+  const v2 = CLOTH_STYLE.v >= 2;
+  const { v2: o2 = null, ...own } = opts;
   const o = { pin: 'top', pinRows: 1, cols: 7, rows: 9, down: [0, 0, -1], out: [0, 1, 0], stiffness: 0.002, topStiffness: 0.06,
-    damping: 0.04, gravity: 9.8, colliders: ['torso', 'pelvis', 'thighs', 'calves', 'arms'], margin: 0.025, oneSided: false, substeps: 1, ...opts };
+    damping: 0.04, gravity: 9.8, colliders: ['torso', 'pelvis', 'thighs', 'calves', 'arms'], margin: 0.025, oneSided: false, substeps: 1,
+    bend: 0.3, drag: 0, friction: 0, wind: false, iters: 3, ...own };
+  if (v2) Object.assign(o, { stiffness: o.stiffness * V2_PULL, topStiffness: o.topStiffness * V2_TOP, damping: V2.damping, pullCurve: V2.pullCurve, bend: V2.bend, drag: V2.drag,
+    friction: V2.friction, wind: true }, o2 || {});
+  if (v2 && detail === 'high') {   // the player's own cape: a denser grid (split tails need an even number of columns)
+    o.cols = o.hiCols || Math.round(o.cols * 1.7); if (o.split && o.cols % 2) o.cols++;
+    o.rows = o.hiRows || Math.round(o.rows * 1.75); o.iters = Math.max(o.iters, 4); o.substeps = Math.max(o.substeps, 2);   // 1/240 s: a spin attack never carries the fine sheet through the body
+  } else if (v2) o.margin = Math.max(o.margin, 0.045);   // the coarse grid: a wider margin, so the loose sheet between points stays out of a spinning body
+  const phase = (phaseN++ % 7) * 1.37;   // each cape meets the gusts a little apart
   const meshes = []; holder.traverse(m => { if (m.isMesh && m.name !== 'rigid' && m.parent?.name !== 'rigid') meshes.push(m); });
   holder.updateWorldMatrix(true, true);
   const hInv = holder.matrixWorld.clone().invert();
@@ -235,7 +317,8 @@ export function createCloth({ holder, bodyMesh, bones, opts = {} }) {
   // every vertex of the sheet in holder space -> (s: across, h: down from the top, d: off the sheet's middle surface)
   const verts = [];
   for (const m of meshes) {
-    m.geometry = m.geometry.clone();                    // our own copy: we move its points
+    const src = m.userData.clothSrc || m.geometry; m.userData.clothSrc = src;   // the modelled sheet (a rebuild at another detail starts from it)
+    m.geometry = src.clone();                           // our own copy: we move its points
     m.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage); m.geometry.attributes.normal?.setUsage(THREE.DynamicDrawUsage);
     const rel = hInv.clone().multiply(m.matrixWorld), pos = m.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -270,23 +353,24 @@ export function createCloth({ holder, bodyMesh, bones, opts = {} }) {
     v.off = v.d - dd;
   }
   const V = new Verlet(C * R);
-  V.damping = o.damping; V.gravity = -o.gravity; V.sub = Math.max(1, o.substeps | 0);
+  V.damping = o.damping; V.gravity = -o.gravity; V.sub = Math.max(1, o.substeps | 0); V.iters = o.iters;
+  V.drag = o.drag; V.friction = o.friction; V.wind = o.wind ? new Float32Array(3) : null; V.baseSub = V.sub; V.adapt = v2;
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
     const i = r * C + c;
     if (r < o.pinRows) V.pin[i] = 1;
     const f = (r - o.pinRows + 1) / Math.max(1, R - o.pinRows);
-    V.pull[i] = o.topStiffness + (o.stiffness - o.topStiffness) * Math.min(1, Math.max(0, f)) ** 0.7;
+    V.pull[i] = o.topStiffness + (o.stiffness - o.topStiffness) * Math.min(1, Math.max(0, f)) ** (o.pullCurve ?? 0.7);   // v2: falls off within the first rows
     V.rad[i] = o.margin;
     const gap = c === half - 1 && split;     // the cell between the two tails' columns
     if (c + 1 < C && !(gap && r >= rCut)) V.link(i, i + 1, 1);
     if (r + 1 < R) V.link(i, i + C, 1);
     if (c + 1 < C && r + 1 < R && !(gap && r + 1 >= rCut)) { V.link(i, i + C + 1, 0.5); V.link(i + 1, i + C, 0.5); }
-    if (r + 2 < R) V.link(i, i + 2 * C, 0.3);           // bend: keeps it from folding like paper
+    if (r + 2 < R) V.link(i, i + 2 * C, o.bend);        // bend: keeps it from folding like paper (v2: softer, so it folds)
   }
   const cols = bodyColliders(bodyMesh, bones, o.colliders);
   const tgt = () => { for (let i = 0; i < rest.length; i++) { _a.copy(rest[i]).applyMatrix4(holder.matrixWorld); V.t1[i * 3] = _a.x; V.t1[i * 3 + 1] = _a.y; V.t1[i * 3 + 2] = _a.z; } };
   const P = (i, t) => t.set(V.p[i * 3], V.p[i * 3 + 1], V.p[i * 3 + 2]);
-  const nrm = new Float32Array(C * R * 3);
+  const nrm = new Float32Array(C * R * 3); V.nrm = nrm;   // v2 air push reads last frame's normals
   const _n = new THREE.Vector3(), _e1 = new THREE.Vector3(), _e2 = new THREE.Vector3(), _p = new THREE.Vector3(), _o = new THREE.Vector3();
   const invs = new Map();
   function write() {
@@ -321,9 +405,11 @@ export function createCloth({ holder, bodyMesh, bones, opts = {} }) {
       if (o.oneSided) { _o.copy(out).transformDirection(holder.matrixWorld); V.side = [_o.x, _o.y, _o.z]; }
       let C_ = cols;
       if (extra?.length) { all.list.length = 0; for (const c of cols.list) all.list.push(c); for (const c of extra) all.list.push(c); C_ = all; }
+      if (V.wind) { CLOTH_WIND.time = performance.now() / 1000; V.wind.set(windNow(CLOTH_WIND.time + phase)); }
       V.step(dt, C_); write();
     },
     reset() { V.ready = false; },
-    dispose() { for (const m of meshes) m.geometry.dispose(); },
+    dispose() { for (const m of meshes) { m.geometry.dispose(); if (m.userData.clothSrc) m.geometry = m.userData.clothSrc; } },
+    detail, grid: [C, R], style: v2 ? 2 : 1,
   };
 }

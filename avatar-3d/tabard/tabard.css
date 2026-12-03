@@ -134,3 +134,7 @@
 .tb-clip-list { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .tb-speed { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--ink2); font-size: 13px; }
 #d-clip-now { font-weight: normal; margin-left: 6px; }
+/* cape cloth (F4): new / old cloth, running a circle, wind */
+.tb-sub { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink); }
+.tb-speed > span { min-width: 52px; }
+.tb-speed .tb-chips { flex-wrap: wrap; }

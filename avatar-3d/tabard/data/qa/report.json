@@ -153,7 +153,7 @@
   "models\\props\\wpn_gsword_highland.glb": "0e1c67d41faa",
   "models\\props\\wpn_gsword_ridgeback.glb": "912e4a980b29",
   "models\\props\\wpn_gsword_rippled.glb": "dcbc6c2ba2aa",
-  "models\\props\\wpn_lantern_cresset.glb": "93373dd681b5",
+  "models\\props\\wpn_lantern_cresset.glb": "7c0763962920",
   "models\\props\\wpn_lantern_storm.glb": "d5273d5488c4",
   "models\\props\\wpn_lantern_tinwork.glb": "0f4341902119",
   "models\\props\\wpn_mace_crownhead.glb": "cb25a129831d",
@@ -173,7 +173,7 @@
   "models\\props\\wpn_spear_ashleaf.glb": "efecda00471e",
   "models\\props\\wpn_spear_harpoon.glb": "0498799a49f6",
   "models\\props\\wpn_spear_partisan.glb": "d5c5fdfc7eb0",
-  "models\\props\\wpn_staff_halo.glb": "89eb975548fc",
+  "models\\props\\wpn_staff_halo.glb": "c06224213dae",
   "models\\props\\wpn_staff_horncall.glb": "4cd38a32729f",
   "models\\props\\wpn_staff_spire.glb": "9b06cc26dc42",
   "models\\props\\wpn_staff_vinecrook.glb": "0208ff70594c",
@@ -2826,5 +2826,6 @@
   "female": true
  },
  "hairHats": true,
- "hairPhysics": true
+ "hairPhysics": true,
+ "pauldrons": true
 }

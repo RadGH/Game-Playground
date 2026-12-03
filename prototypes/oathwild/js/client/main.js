@@ -169,7 +169,7 @@ async function boot() {
   app.news.onUnread?.(n => { app.news.unread = n; app.emit('news', n); });
   // the server line: signed in players hand over a one-time ticket, so their characters follow their account
   app.net = createNet({ getTicket: async () => { try { const u = await account.user(); return u ? await account.ticket('oathwild') : null; } catch { return null; } } });
-  for (const t of ['worldEdit', 'me', 'wstate', 'win', 'say', 'err', 'enter', 'leveled', 'chars', 'worlds', 's', 'left', 'state', 'open', 'outdated', 'arena']) app.net.on(t, m => app.emit(t, m));
+  for (const t of ['worldEdit', 'me', 'wstate', 'win', 'say', 'err', 'enter', 'leveled', 'chars', 'worlds', 's', 'left', 'state', 'open', 'outdated', 'arena', 'emote']) app.net.on(t, m => app.emit(t, m));
   app.on('me', m => { app.me = m; });
   // snapshots carry each unit's description once: keep every one from 'enter' until the play screen takes them
   app.snapBuf = [];

@@ -1,9 +1,22 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 — **animation round (checklist F1)**: 96 extra clips (Chibi 2.6's attacks per weapon kind,
+> **Status:** 2026-12-03 (owner F4) — **capes move like cloth**: a much looser pull toward the modelled shape, air that
+> makes a cape trail and lift when running and swing out on turns, a light wind (Biome Kit weather can drive it:
+> `setClothWind` / `followWind` in js/cloth.js), cloth that gathers against the legs, and a finer grid for the player's
+> own character (12×16 instead of 7×9; crowds keep the coarse one). Robes unchanged. Look: dressing room → Motion card →
+> **Cape cloth** (New / New, crowd grid / Old; Standing / Run a circle / Run, stop, turn; wind), strips
+> `shots/cape-cloth/strip_*.png` (old above new). Cost: 0.1 ms a cape on the crowd grid (48 capes 4.8 ms vs 4.5 before),
+> 0.5–0.7 ms for the player's fine one. WORKFLOW §2d "Cape cloth v2".
+> Earlier 2026-12-03 (owner feedback F2 / F3 / F5 + lantern hang) — **shoulder guards sit on the shoulder** (each pad rolled
+> down on the outside, props.json place.seat; tests/qa-pauldron-gap.mjs in qa.sh; shots/pauldron-tilt/); **banner shapes** (kite, heater,
+> square, round, pennant, swallowtail, hanging banner on capes / tabards / crests, shields keep their outline; editor Shape card;
+> shots/banner-shapes/); **lanterns and tomes held out from the thigh** (place.seat on held items; shots/lantern-hang/); **Halo Staff**
+> gets the Chibi gold studs + white crystals back and the Cresset Lantern its iron band (repainted; shots/halo-staff/). Oathwild wears
+> the four pilot sets from level 5 (its README).
+> Also 2026-12-03 — **animation round (checklist F1)**: 96 extra clips (Chibi 2.6's attacks per weapon kind,
 > emotes, sitting, riding, swimming, work, fishing), a new whole-body run and the side-on bow with a long hold and a
 > smooth ease back (README "Extra clips", WORKFLOW §2k). Look: dressing room Motion card, `anim-test/compare/live.html`
-> (old vs new run / bow), `shots/anim-round/`. Games opt in with `addAnims(t)`; Oathwild / Wyrmroad not switched yet.
+> (old vs new run / bow), `shots/anim-round/`. Games opt in with `addAnims(t)`; Oathwild and Wyrmroad use them (2026-12-03: attacks by weapon kind from `data/anims/strokes.json`, the new run, riding, emotes — their READMEs).
 > Earlier 2026-12-03 (late night) — **refining (checklist item 9) + weapon nits**: Oathwild and Wyrmroad save the
 > look preset with each hero and offer the saved traveller in their creators (WORKFLOW §2e "The games save it");
 > Oathwild riders sit on the saddle (Fauna Kit attachRider); **shared textures** for characters dressed alike (README

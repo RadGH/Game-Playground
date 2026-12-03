@@ -9,6 +9,10 @@
 import { chromium } from 'playwright';
 const [idsArg = 'wpn_lantern_storm,wpn_lantern_cresset,wpn_lantern_tinwork,wpn_tome_codex,wpn_tome_folio,wpn_tome_chained,fal:ow-tome', port = '8401'] = process.argv.slice(2);
 const ids = idsArg.split(',');
+// TRY='[[x, y, z, rx, ry], …]': score candidate hand offsets (metres in the grip's own frame, then degrees about its x and
+// y axes, on top of the socket) instead — how
+// the lanterns' place.offset was picked (2026-12-03)
+const TRY = process.env.TRY ? JSON.parse(process.env.TRY) : null;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message));
@@ -17,7 +21,7 @@ for (const body of ['male', 'female']) {
   await page.goto(`http://localhost:${port}/avatar-3d/tabard/index.html?tab=dress&body=${body}&set=ranger`);
   await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });
   for (const id of ids) {
-    const r = await page.evaluate(async id => {
+    const r = await page.evaluate(async ([id, TRY]) => {
       const THREE = await import('three');
       const a = window.__tabard.actors[0];
       if (!a._upd) { a._upd = a.update.bind(a); a.update = () => {}; }
@@ -56,6 +60,20 @@ for (const body of ['male', 'female']) {
         return pts.length ? k / pts.length : 0;
       };
       const out = {};
+      if (TRY) {
+        const holder = held.parent, base = holder.matrix.clone(); out.tries = [];
+        for (const c of TRY) {
+          holder.matrix.copy(base).multiply(new THREE.Matrix4().makeTranslation(c[0], c[1], c[2])).multiply(new THREE.Matrix4().makeRotationX((c[3] || 0) * Math.PI / 180)).multiply(new THREE.Matrix4().makeRotationY((c[4] || 0) * Math.PI / 180));
+          let worst = 0, at = '';
+          for (const clip of ['idle', 'walk', 'run', 'attack']) {
+            a.play(clip, 0); a._upd(0.001); const dur = a.duration();
+            for (let s = 0; s < 8; s++) { a._upd(dur / 8); pose(); const f = inside(); if (f > worst) { worst = f; at = clip; } }
+          }
+          out.tries.push({ c, worst, at });
+        }
+        holder.matrix.copy(base);
+        return { id, size: own, ...out };
+      }
       for (const [name, scale] of [['mine', own], ['one', 1]]) {
         held.scale.setScalar(scale);
         let worst = 0, at = '', calm = 0;   // calm: the worst outside the run (idle, walk, attack)
@@ -67,12 +85,14 @@ for (const body of ['male', 'female']) {
       }
       held.scale.setScalar(own);
       return { id, size: own, ...out };
-    }, id);
+    }, [id, TRY]);
     rows.push({ body, ...r });
+    if (TRY) { for (const t of r.tries) console.log(`${body.padEnd(6)} ${id.padEnd(20)} ${JSON.stringify(t.c).padEnd(22)} worst ${(t.worst * 100).toFixed(1)}% (${t.at})`); continue; }
     console.log(`${body.padEnd(6)} ${id.padEnd(20)} size ${r.size.toFixed(2)}: worst ${(r.mine.worst * 100).toFixed(1)}% inside (${r.mine.at}), ${(r.mine.calm * 100).toFixed(1)}% outside the run  |  size 1: ${(r.one.worst * 100).toFixed(1)}% (${r.one.at}), ${(r.one.calm * 100).toFixed(1)}%`);
   }
 }
 await browser.close();
+if (TRY) process.exit(0);
 const bad = rows.filter(r => r.mine.worst > 0.02 && r.mine.worst > r.one.worst + 0.01);
 console.log(bad.length ? `OVER: ${bad.map(r => r.body + ' ' + r.id).join(', ')}` : 'all held items clear of the body (or no worse than at size 1)');
 if (errs.length) console.log('page errors:', errs.slice(0, 5));

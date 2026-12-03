@@ -463,6 +463,16 @@ into the body (not Blender files), so they were **recreated** with the `held` pi
   thigh by 16–33 % of its points at size 1 as well (17–32 % now); the Cresset Lantern also touches the thigh at idle / walk
   (9–14 % at size 1, 11 % now). Open Codex in the run: 8 % → 21 % (man), 2 % → 4 % (woman); Sealed Folio at a walk 5 % → 8 %.
   The fix is a hand offset for lanterns (hang them further out) or a calmer off hand in the run, not size.
+- **Held out from the thigh (2026-12-03, lantern hang):** `place.seat` also works on a held item (`tb_prop.py sockets` multiplies
+  the grip by `seat_matrix`): `dy` moves it away from the body with the arm hanging (the grip's y), `pitch` tips its top
+  away from the thigh. Lanterns: Storm + Tinwork `{dy 0.05, pitch -30}`, Cresset `{dx 0.04, dy 0.03, dz 0.04, pitch -30}`;
+  tomes: Open Codex `{dy 0.05, pitch -60}`, Sealed Folio `{dy 0.05, pitch -30}`, Chained Grimoire `{dy 0.07, pitch -45}`.
+  Picked with `TRY='[[x, y, z, rx, ry], …]' node tests/qa-held-poke.mjs <ids>`. Worst share inside the body (with the new
+  run clip of the animation round): Storm 26.5 → 2.8 %, Cresset 18 → 4.8 % (and 11 → 4–5 % at idle / walk), Tinwork 17 →
+  4.1 %, Open Codex 40 → 6.7 % (man), Sealed Folio 22 → 6.8 %, Chained Grimoire 28 → 4.8 %; qa-held-poke passes. The Cresset's iron band floated ~33 cm off the
+  basket (an `arc` with `roll` turned about the item's origin, not its own middle): now `at: [0, 0, 0.33]` (repaint).
+  Shots: `shots/lantern-hang/before.png` / `after.png`. Not changed: the fal Tome (`fal:ow-tome`, a fal grip, no seat):
+  16–23 % in the run.
 
 ### 2k. Extra clips — the animation round (2026-12-03, checklist F1) — `js/anims-*.js`, no Blender
 

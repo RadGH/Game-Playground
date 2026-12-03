@@ -33,6 +33,7 @@ export function cleanLook(look) {
   const out = {};
   for (const [k, v] of Object.entries(look).slice(0, 32)) {
     if (!/^[A-Za-z0-9_]{1,24}$/.test(k)) continue;
+    if (k === 'banner') { if (typeof v === 'string' && /^[\x21-\x7e]{1,240}$/.test(v)) out.banner = v; continue; }   // the hero's banner short code (Tabard js/banner.js)
     if (LOOK_VAL(v)) { out[k] = v; continue; }
     if (v && typeof v === 'object' && !Array.isArray(v)) {
       const o = {}; for (const [kk, vv] of Object.entries(v).slice(0, 10)) if (/^[A-Za-z0-9_]{1,24}$/.test(kk) && LOOK_VAL(vv)) o[kk] = vv;

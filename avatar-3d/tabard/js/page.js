@@ -6,7 +6,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { createScene } from '../../js/scene.js';
 import { createTabard, loadTabardData, CLIPS, CLIP_NAMES } from './tabard.js';
 import { FACE_OPTIONS, defaultLook } from './face.js';
-import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON } from './preset.js';
+import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY } from './preset.js';
 import { fmt } from '../../../shared/format.js';
 import { bannerPage } from './banner-page.js';
 import { padNav } from './pad-nav.js';
@@ -57,7 +57,7 @@ const HAIR_COLORS = [['Black', '#1d1714'], ['Dark brown', '#3b2618'], ['Brown', 
 const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', calm: 60, spin: false, actor: null, preset: null, missing: [] };
 // The traveller's look is kept as a shared appearance preset (js/preset.js) — the same JSON Oathwild and Wyrmroad read.
 // ?look=<preset JSON> loads one; with no ?set / ?hair / ?look the last look made here comes back (this browser only).
-const LOOK_KEY = 'tabard.look';
+const LOOK_KEY = TRAVELLER_KEY;   // 'tabard.look': the traveller Oathwild's and Wyrmroad's creators offer
 const storeGet = () => { try { return localStorage.getItem(LOOK_KEY); } catch { return null; } };
 const storeSet = v => { try { if (v == null) localStorage.removeItem(LOOK_KEY); else localStorage.setItem(LOOK_KEY, v); } catch { /* private window: not kept */ } };
 {

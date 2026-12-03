@@ -5,6 +5,10 @@
 **Next:** owner tries Saltmere Docks again (hounds + Vessa, #122); if the owner still finds the Arcanist too weak there, the bot now wins without any class change, so look at how a player is told to kite (Rift Step has no cooldown). owner looks at the high-detail models (choice screen, a chapter, the bag) and the play-test of round 2 (feel, difficulty, phone frame rate on a real device); read in-game reports first.
 **Parked:** high-detail leftovers (below: giants and flame ghosts stay legacy, the creator and item icons are legacy, no off-hand blade on Tabard); enemy groups that work together beyond healers, a cart-ride bonus stage, New Game+, more heroes (genre sheet "grow it" list — docs/PLAN.md Rounds). Model Library Meshy enemies not used (owner decides).
 
+## Saved look (2026-12-03, Tabard helper)
+
+Every hero keeps a Tabard look preset (`hero.preset` in the save, so the account copy carries it; `js/save.js heroPreset`, `js/render/tabard-look.js`). The creator's **My saved look** loads the traveller the Tabard dressing room or Oathwild left (localStorage `tabard.look`): body, face, hair, name and banner over the class's clothes; a new hero hands its looks back. The banner rides in the Chibi look as its short code (`look.banner`, `look.bannerOn`; `net/protocol.js cleanLook` lets it through) and shows on high-detail heroes (`hd-map.js` → `hd.js`). The legacy Chibi models do not draw banners. Old heroes get a preset made from their look. Tests `tests/ui/preset-save.test.mjs`.
+
 A side-scrolling 3D beat 'em up. Four Chibi 2.6 heroes — Vanguard, Duelist, Arcanist, Warden — fight down the
 Wyrmroad, an old road that runs along the back of a sleeping stone wyrm, chasing the gang that stole Millbrook's
 bell-stone. Act I: six chapters and three twists; then the hero's choices pick one of four roads through Acts II and III

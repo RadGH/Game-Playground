@@ -241,8 +241,8 @@ available in oathwild", and "an editor the player can create their own banner, o
   Crown (crown), Stonehollow Clans (anvil), Frostpine Watch (pine) — banner, colours, cape and (for three) a tabard each.
   `soldierSets`: Highmoor, Stonereach, Bulwark, Ironlink, Nightjar + the shield each carries.
 
-### Banners → Oathwild (not wired yet; Oathwild was not edited)
-1. **Save it**: Oathwild's saved look becomes a Tabard preset v2 through its adapter (`prototypes/oathwild/js/game/tabard-look.js`,
+### Banners → Oathwild (step 1 DONE 2026-12-03: saved with the hero, drawn on heroes in the world; steps 2-6 open)
+1. **Save it** (done — WORKFLOW §2e "The games save it"; the banner travels as its short code in the look): Oathwild's saved look becomes a Tabard preset v2 through its adapter (`prototypes/oathwild/js/game/tabard-look.js`,
    `migratePreset` / `resolvePreset`); `resolvePreset` already returns `banner` and `bannerOn` — pass them to
    `createTabard({ …, banner: r.banner, bannerOn: r.bannerOn })` for the player and for other players (the banner travels in the
    look JSON; its short code `encodeBanner(b)` is ~40–120 characters if the netcode wants it smaller).

@@ -4,7 +4,7 @@
 // away (saved) when it has been empty for a while, checks every frame against the protocol and its rate limits, and
 // passes the rest to the world (server/world.js). Pure apart from what it is handed: server/main.mjs wires it,
 // tests/net drive it with fake sockets and a memory store.
-import { PROTOCOL, MAX_PLAYERS, EMPTY_WORLD_MS, AWAY_MS, parseFrame, createBuckets, cleanCode, newCode, cleanName, cleanLook } from '../js/net/protocol.js';
+import { PROTOCOL, MAX_PLAYERS, EMPTY_WORLD_MS, AWAY_MS, parseFrame, createBuckets, cleanCode, newCode, cleanName, cleanLook, cleanPreset } from '../js/net/protocol.js';
 import { createWorldRoom } from './world.js';
 import { createCharacter, blankCharacter, CHARACTER_VERSION } from '../js/rules/levels.js';
 import { makeRng, hashStr } from '../js/rules/farhold.js';
@@ -81,7 +81,7 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
     };
   }
   function summary(c) {
-    return { id: c.id, name: c.name, level: c.level, classes: Object.entries(c.classLevels || {}).map(([k, v]) => ({ cls: k, name: rules.data.classes.classes[k]?.name || k, level: v })), look: c.look, gear: Object.fromEntries(Object.entries(c.gear || {}).filter(([, v]) => v).map(([s, it]) => [s, { b: it.baseKey, s: it.subtype || null, two: !!it.twoHanded }])), background: c.background, gold: c.gold || 0, inWorld: whereIs(c.id) };
+    return { id: c.id, name: c.name, level: c.level, classes: Object.entries(c.classLevels || {}).map(([k, v]) => ({ cls: k, name: rules.data.classes.classes[k]?.name || k, level: v })), look: c.look, preset: c.preset || null, gear: Object.fromEntries(Object.entries(c.gear || {}).filter(([, v]) => v).map(([s, it]) => [s, { b: it.baseKey, s: it.subtype || null, two: !!it.twoHanded }])), background: c.background, gold: c.gold || 0, inWorld: whereIs(c.id) };
   }
   function whereIs(charId) { for (const [code, R] of rooms) for (const P of R.players.values()) if (P.char.id === charId) return parentOf(code); return null; }
   function worldRow(code, key = null) {
@@ -209,6 +209,8 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
           const made = createCharacter(rules, { id, name, look, background: msg.background, attributes: msg.attributes || {}, cls: msg.cls }, makeRng(hashStr(id)));
           if (!made.ok) return fail('char', made.why);
           made.char.created = new Date(now()).toISOString();
+          const preset = cleanPreset(msg.preset);           // the Tabard look preset the creator saved (old clients send none: pages rebuild it from the look)
+          if (preset) made.char.preset = preset;
           p.chars.push(made.char);
           store.savePlayer(S.key, p);
           log('char.new', { key: S.key, cls: msg.cls });

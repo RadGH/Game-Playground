@@ -30,6 +30,8 @@
 //                                                 { body, items, look } or { body, set }, null → a default traveller)
 //   resolvePreset(preset, { data, maps, game }) → { body, look, items, missing, slots }   (createTabard's inputs)
 //   presetFromTabard(actor, extra?)             → v1 preset of a live createTabard() character
+//   readTraveller() / writeTraveller(p) / withLook(base, from) → the traveller the dressing room and the games share
+//                                                 (localStorage 'tabard.look'); a hero's looks onto the traveller's gear
 //   tabardLook(preset) / chibiLook(preset)      → the face + hair look Tabard reads / a Chibi 2.6 look
 import { normalizeBanner } from './banner.js';
 
@@ -208,3 +210,27 @@ export function presetFromTabard(actor, extra = {}) {
 
 /** Same preset, as the string a game stores (stable key order, so two saves of one look compare equal). */
 export function presetJSON(preset) { return JSON.stringify(normalizePreset(preset)); }
+
+// ---- the shared traveller (2026-12-03): one look the player carries between the dressing room and the games.
+// Every page on the same site reads the same browser key, so a look made in the dressing room shows up in Oathwild's and
+// Wyrmroad's creators ("Use my traveller") and a hero made in a game hands its face, hair and banner back. Each game
+// still keeps its own copy per hero (its own save); this key is only the hand-over between them.
+export const TRAVELLER_KEY = 'tabard.look';
+/** The saved traveller (a clean preset) or null: nothing saved, a private window, or a broken value. */
+export function readTraveller(data = null, store = globalThis.localStorage) {
+  let raw = null; try { raw = store?.getItem(TRAVELLER_KEY) ?? null; } catch { return null; }
+  if (!raw) return null;
+  let j = null; try { j = JSON.parse(raw); } catch { return null; }
+  return j && typeof j === 'object' && j.format === PRESET_FORMAT ? migratePreset(j, data) : null;
+}
+/** Keep a preset as the traveller (false when the browser will not store it). */
+export function writeTraveller(preset, store = globalThis.localStorage) {
+  try { if (!store) return false; store.setItem(TRAVELLER_KEY, presetJSON(preset)); return true; } catch { return false; }
+}
+/** `base` (its gear) wearing `from`'s looks: body, skin, face, hair, colours, banner and name. A game hands a new hero
+ *  back to the traveller this way, so the dressing room keeps its outfit and only the looks change. */
+export function withLook(base, from) {
+  const b = normalizePreset(base || migratePreset(null)), f = normalizePreset(from);
+  return normalizePreset({ ...b, body: f.body, skin: f.skin, face: f.face, hair: f.hair, colors: { ...b.colors, ...f.colors },
+    banner: f.banner, bannerOn: f.bannerOn, ...(f.name ? { name: f.name } : {}) });
+}

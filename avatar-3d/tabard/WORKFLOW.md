@@ -167,8 +167,18 @@ colors: { primary?, secondary?, accent? }, slots: { <slot>: { item?, ref?: { gam
   `resolvePreset(p, { data, maps: { <game>: mapping }, game })`: this game's own ref first (through its mapping: a
   function `(slot, id) → id | [ids]`, a per-slot table or a flat table), else the Tabard item, else another game's
   ref. Oathwild's adapter is `prototypes/oathwild/js/game/tabard-look.js` (gear.js tables), Wyrmroad's is
-  `prototypes/wyrmroad/js/render/tabard-look.js` (hd-models.json `heroes`, refs in the `chibi26` namespace). Neither
-  game saves presets yet — the adapters are ready for when they do.
+  `prototypes/wyrmroad/js/render/tabard-look.js` (hd-models.json `heroes`, refs in the `chibi26` namespace).
+- **The games save it (2026-12-03).** Oathwild: the creator sends the hero's preset with `charNew`; the world server
+  keeps it as `char.preset` (protocol.js `cleanPreset`: shape + 4 KB cap only — the server release does not carry
+  avatar-3d) and returns it in the character list; heroes from before rebuild one from their look (`charPreset`).
+  Wyrmroad: `hero.preset` in `wyrmroad.save.v1` (the account copy carries it; `save.js heroPreset` rebuilds old
+  heroes' from their Chibi look). In both, the banner also rides in the look as its short code (`look.banner`,
+  `look.bannerOn`) so the world / online co-op draw it. Tests: `oathwild/tests/net/look-preset.test.mjs`,
+  `wyrmroad/tests/ui/preset-save.test.mjs`.
+- **The traveller** (`readTraveller` / `writeTraveller` / `withLook`, localStorage `tabard.look`): the one look the
+  dressing room keeps is offered by both games' creators ("My saved look": body, face, hair, name, banner over the
+  class's own clothes); a new hero hands its looks back with `withLook(traveller, hero)` — the dressing room keeps its
+  outfit, only the looks change. Same site = same key (games.radgh.com serves all three).
 - **Missing gear is visible**: an unknown item or an unmapped ref wears the slot's plain stand-in (`SLOT_FALLBACK`:
   leather cap, tunic, leggings, shoes, wraps, cape, oak staff, buckler) and is listed in `missing`; the dressing room
   says so ("Saved look" card) and keeps the wanted gear in the saved look, not the stand-in.

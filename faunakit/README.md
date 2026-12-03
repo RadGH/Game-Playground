@@ -13,8 +13,8 @@ pasture gates, the dog's dusk round), chicks, ducklings and bees, farm pose clip
 **Play:** http://localhost:8401/faunakit/ (dev; on a phone http://192.168.1.111:8401/faunakit/) — views Birds (line-up · living flocks · flocking) · Small
 animals · Animals · Farm (farm day · poses · young · valley birds · pet test) · In a biome · Herd + rider · Who lives where · Camel test · Four-leg walking.
 **Next:** Larkfield draws its farm with `createFarmAnimals` + the poses / young / valley birds (lead, L10); a polish pass on
-the code-built pets before round 4 shows them; the owner looks at the geese V, the pet test and the young (fal list in
-"Young farm animals"); Oathwild seats its rider with `attachRider`; the owner picks a camel.
+the code-built pets before round 4 shows them; the owner looks at the geese V, the pet test and the young (calf, kid and foal now have their own
+models: "Young farm animals"); Oathwild seats its rider with `attachRider`; the owner picks a camel.
 **Parked:** see "Not done" at the bottom.
 
 Owner, 2026-11-30: *"I noted in feedback on oathwild about animals having blocky look like minecraft characters and think
@@ -416,17 +416,28 @@ crowd bodies grow with them (`readable: true`). Valley birds: `VALLEY_LOOK` (son
 
 ## Young farm animals (`js/young.js`, Larkfield round 3, F3)
 
-`loadYoung('calf' | 'lamb' | 'piglet' | 'kid' | 'foal', { groundAt })` = the adult's own fal model with the body shrunk and
-the head and legs grown back by bone scale (`YOUNG[kind].scale`, PLAN: head × 1.3, legs × 1.15, body × 0.55; tuned per
-kind), stood back on its feet and walked on the same gait. No new model, no cost.
+`loadYoung('calf' | 'lamb' | 'piglet' | 'kid' | 'foal', { groundAt })` walks a young one on the same four-leg gait. Two ways:
 
-**Verdict (looked at close up and from the Larkfield camera, `shots/young-close-*.png`, `desktop-farm-young-lark.png`):**
-from the game's camera every one reads as the young of its kind (smaller, bigger head). Close up: **piglet and lamb read
-right**; **calf, kid and foal read as small adults** — the calf and the kid keep the adult's full horns, the foal the
-pony's heavy mane and feathered hooves. Bone scale can't remove horns or hair (they are in the mesh, not on bones).
-**The fal fix for the owner (NOT bought):** three new fal models from the set's template — calf (no horns, big ears, long
-legs), kid (no horns, floppy ears), foal (short fuzzy mane, long thin legs): FLUX edit of each adult's drawing US$0.04 +
-Tripo P1 US$0.50 = **US$1.62**, ~US$2.10 with the usual 30 % margin. Until then the bone-scaled ones are used.
+- **Calf, kid and foal have their own models** (2026-12-03, the fal fix the owner approved): each adult's drawing redrawn
+  as its young by a FLUX Kontext edit — calf without horns (and without the udder the first edit kept: a second edit),
+  kid without horns and with long floppy ears, foal with a short fuzzy mane and slimmer legs — then Tripo P1 (4,000
+  faces, textured) and our four-leg rig (`quad_rig.py --straighten`), exactly like the adults. Rows `fa_calf`, `fa_kid`,
+  `fa_foal` in `data/rigs.json` (`young` = which young they are; `tools/set-tracking.mjs` skips them). Made with
+  `node faunakit/tools/young-models.mjs edit|model|rig calf kid foal` (Blender steps one at a time through the
+  machine-wide lock). Cost: **US$1.66** (4 edits × US$0.04 + 3 Tripo × US$0.50, ledger tag `faunakit-young`).
+- **Lamb and piglet** (and the other three as the fallback) are the adult's own model with the body shrunk and the head
+  and legs grown back by bone scale (`YOUNG[kind].scale`, PLAN: head × 1.3, legs × 1.15, body × 0.55; tuned per kind).
+  `loadYoung(name, { bones: true })` (or a `scale` override) forces it; it is also used when a young model is missing or
+  fails to load. `.how` on the result says which: `'model'` or `'bones'`.
+
+Review: Farm tab → Young (`?view=farm&mode=young&cam=free&size=true`; add `&young=bones` for the old ones). Close-ups,
+young beside adult: `shots/young-model-calf.png`, `-kid.png`, `-foal.png`, `-walking.png`; the bone-scaled calf for
+comparison `shots/young-bones-calf.png`; the earlier bone-scale looks `shots/young-close-*.png`.
+
+**Weak spots:** the kid keeps a small beard and the foal a little hair on its lower legs (the edit softened, did not
+remove, them); the foal's legs are not much longer than the pony's for its size; the kid's rig had 112 points the heat
+pass left without weight (filled from the nearest bones — fine standing and walking). Sizes are guesses (calf 0.95 m,
+kid 0.62 m, foal 0.9 m to the top) — tune `height` / `hip` in rigs.json after a look in Larkfield.
 
 ## Valley birds (`js/valley.js`, `js/valley-draw.js`, Larkfield round 3, F4)
 

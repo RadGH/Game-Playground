@@ -1,0 +1,22 @@
+{
+ "endpoint": "fal-ai/flux-pro/kontext",
+ "name": "fa-foal-edit",
+ "price": 0.04,
+ "input": {
+  "image_url": "@ref/fa-pony.png",
+  "prompt": "Turn this adult pony into a young foal only a few weeks old. Replace the long heavy mane and forelock with a short upright fuzzy mane along the top of the neck, remove all the long hair from the lower legs so the legs are slim and bare down to small hooves, and make the tail short and fluffy. Give it a foal's proportions: very long thin legs, a short small body, a slim neck and a big head for its body with big eyes. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+  "output_format": "png"
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4f556/E4ffz9gMy9eMjZcXX9cMY_fa-pony.png",
+  "prompt": "Turn this adult pony into a young foal only a few weeks old. Replace the long heavy mane and forelock with a short upright fuzzy mane along the top of the neck, remove all the long hair from the lower legs so the legs are slim and bare down to small hooves, and make the tail short and fluffy. Give it a foal's proportions: very long thin legs, a short small body, a slim neck and a big head for its body with big eyes. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+  "output_format": "png"
+ },
+ "note": "fa-foal: the fa-pony reference turned into its young (FLUX Kontext edit, Larkfield F3)",
+ "tag": "faunakit-young",
+ "request_id": "01a23caf-9b76-7de3-b0ad-24b29c752562",
+ "status_url": "https://queue.fal.run/fal-ai/flux-pro/requests/01a23caf-9b76-7de3-b0ad-24b29c752562/status",
+ "response_url": "https://queue.fal.run/fal-ai/flux-pro/requests/01a23caf-9b76-7de3-b0ad-24b29c752562",
+ "submitted": "2026-12-03T16:14:31.414Z",
+ "logged": true
+}

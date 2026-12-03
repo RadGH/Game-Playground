@@ -1,0 +1,22 @@
+{
+ "endpoint": "fal-ai/flux-pro/kontext",
+ "name": "fa-calf-edit2",
+ "price": 0.04,
+ "input": {
+  "image_url": "@ref/fa-calf-front.png",
+  "prompt": "Remove the pink udder and teats from under the belly of this young calf, so the belly is smooth and flat with the same cream fur, like a young calf has. Also make its four legs a little longer and thinner. Keep everything else exactly the same: the same calf, the same hornless head with the cream tuft, the same pose and three-quarter view facing left, the same black and cream patches, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+  "output_format": "png"
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4f559/Kd0HGGw-a0x76j_mAyF-O_fa-calf-front.png",
+  "prompt": "Remove the pink udder and teats from under the belly of this young calf, so the belly is smooth and flat with the same cream fur, like a young calf has. Also make its four legs a little longer and thinner. Keep everything else exactly the same: the same calf, the same hornless head with the cream tuft, the same pose and three-quarter view facing left, the same black and cream patches, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+  "output_format": "png"
+ },
+ "note": "fa-calf: second edit of the calf picture — udder removed, legs a little longer (Larkfield F3)",
+ "tag": "faunakit-young",
+ "request_id": "01a23caf-f475-7e91-b08e-bf89cbc71bc3",
+ "status_url": "https://queue.fal.run/fal-ai/flux-pro/requests/01a23caf-f475-7e91-b08e-bf89cbc71bc3/status",
+ "response_url": "https://queue.fal.run/fal-ai/flux-pro/requests/01a23caf-f475-7e91-b08e-bf89cbc71bc3",
+ "submitted": "2026-12-03T16:14:54.211Z",
+ "logged": true
+}

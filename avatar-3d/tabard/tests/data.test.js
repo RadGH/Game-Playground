@@ -237,3 +237,28 @@ test('cloth props: place.cloth options are known', () => {
     if (c.pin) assert.ok(/^top(-front|-back)?$/.test(c.pin), `${id}: pin must be top, top-front or top-back`);
   }
 });
+
+// ---- armour pilot (2026-12-02): belt + bracers slots, the four new sets
+test('armour pilot: belt and bracers are their own slots, every new set is complete, before sets exist', () => {
+  for (const s of ['belt', 'bracers']) assert.ok(I.slots[s], `no ${s} slot`);
+  const page = readFileSync(join(T, 'js', 'page.js'), 'utf8');
+  assert.ok(/SLOT_ORDER = \[[^\]]*'belt'[^\]]*'bracers'/.test(page), 'the dressing room does not list belt + bracers');
+  const preset = readFileSync(join(T, 'js', 'preset.js'), 'utf8');
+  assert.ok(/TABARD_SLOTS = \[[^\]]*'belt'[^\]]*'bracers'/.test(preset), 'preset.js TABARD_SLOTS lacks belt / bracers');
+  const pilots = Object.entries(I.sets).filter(([, s]) => s.pilot);
+  assert.equal(pilots.length, 4, 'four pilot sets');
+  const kinds = new Set();
+  for (const [id, s] of pilots) {
+    kinds.add(s.pilot);
+    assert.ok(I.sets[s.pilot], `${id}: no before set ${s.pilot}`);
+    const slots = new Set(s.items.map(x => I.items[x].slot));
+    for (const need of ['head', 'shoulders', 'chest', 'belt', 'bracers', 'hands', 'legs', 'feet']) assert.ok(slots.has(need), `${id}: no ${need} piece`);
+    for (const x of s.items) if (['belt', 'bracers'].includes(I.items[x].slot)) assert.ok(I.items[x].attach, `${x}: belts and bracers are 3D pieces`);
+  }
+  assert.deepEqual([...kinds].sort(), ['cloth', 'leather', 'mail', 'plate']);
+  // every pilot helm is a different kind of headpiece (owner: "Don't generate 4 different hoods")
+  const heads = pilots.map(([, s]) => P[I.items[s.items.find(x => I.items[x].slot === 'head')].attach]);
+  assert.equal(new Set(heads.map(h => `${h.build?.shape}/${(h.build?.parts || []).join('+')}`)).size, 4, 'two pilot heads share a shape');
+  for (const [id, it] of Object.entries(I.items)) for (const g of it.hideWith || []) assert.ok(R.geosets[g], `${id}: hideWith names unknown piece ${g}`);
+  for (const [id, p] of Object.entries(P)) assert.ok(['palm_r', 'forearm_l', 'head', 'head_back', 'shoulder', 'upper_back', 'belt', 'chest', 'waist', 'forearm', 'shin'].includes(p.place.anchor), `${id}: unknown anchor ${p.place.anchor}`);
+});

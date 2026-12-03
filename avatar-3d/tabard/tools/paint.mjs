@@ -84,11 +84,18 @@ function runCodex() {
   }
   return false;
 }
+// Python for align.py: $PYTHON, else python3 (Linux VM), else Blender's own Python on the Windows PC (tools/env.sh's rule;
+// the PC has no other Python — 2026-12-02, the first paintings made on Windows)
+const PY = process.env.PYTHON || (process.platform === 'win32'
+  ? (readdirSync('D:/blender', { withFileTypes: true }).filter(d => /^blender-5\./.test(d.name)).map(d => d.name).sort().reverse()
+      .map(n => `D:/blender/${n}/${n.match(/blender-(5\.\d+)/)[1]}/python/bin/python.exe`).find(p => existsSync(p)) || 'python')
+  : 'python3');
+process.env.PYTHONUTF8 = '1';
 // alignment gate: the painted figures must be within 3% of the clay size, else try again (twice at most)
 for (let attempt = 1; attempt <= 3; attempt++) {
   if (!runCodex()) { console.error(`${body}/${outfit}: Codex made no picture (try ${attempt}, see ${job}/codex.log)`); continue; }
   copyFileSync(join(job, 'painted.png'), out);
-  const a = spawnSync('python3', [join(ROOT, 'tools', 'align.py'), body, outfit, ...(o.prop?.seeThrough ? ['--see-through'] : []), ...(o.prop?.fitWidth ? ['--fit-width'] : [])], { encoding: 'utf8' });
+  const a = spawnSync(PY, [join(ROOT, 'tools', 'align.py'), body, outfit, ...(o.prop?.seeThrough ? ['--see-through'] : []), ...(o.prop?.fitWidth ? ['--fit-width'] : [])], { encoding: 'utf8' });
   const rep = JSON.parse(readFileSync(join(ROOT, 'build', `${body}_${outfit}_align.json`), 'utf8'));
   const worst = Math.max(...Object.values(rep).map(v => Math.abs(v.scale - 1)));
   if (worst <= 0.03) { console.log(`${body}/${outfit}: ref/${body}/${outfit}.png (try ${attempt}, worst scale off ${(worst * 100).toFixed(1)}%)`); process.exit(0); }

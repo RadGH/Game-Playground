@@ -1,6 +1,17 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-01 (helper G): **saved looks** — one appearance preset (`js/preset.js`, WORKFLOW §2e) for body,
+> **Status:** 2026-12-02 (armour pilot, waiting for the owner's look before the other 12 sets): **four new armour
+> sets, levelling-gear style** — Bellflower (cloth: plum, cream and gold; a tiara), Nightjar (leather: charcoal and
+> oxblood; a bandana and bandit mask), Stonereach (mail: steel, forest green and bronze; a mail coif under a nasal
+> helm), Highmoor (plate: blued steel, ivory and brass; a sallet). Each: headpiece, shoulder guards, chest, **belt**
+> and **bracers** (two NEW slots — 3D bands on the hips and forearms), gloves with big flared 3D cuffs, legs, boots
+> with big 3D fold-down cuffs (hidden under a robe). Both bodies, painted by Codex like the older gear; bands measured
+> on both bodies and checked through idle / walk / run / attack (qa-poke). Review: tab **Armour sets**
+> (`?tab=sets`: both bodies, front / side / back / turntable, "Before and after" beside the old set of the same type);
+> the four sets are also in the dressing room's Outfit list. How it is built: `WORKFLOW.md` §2f. Also: thin bands
+> (tiara, Moonsilver Circlet) now keep the hair as it is (no more bald patches), and under any hat the short style's
+> front locks no longer hang over the eyes. Shots: `shots/armour-pilot/`.
+> Earlier 2026-12-01 (helper G): **saved looks** — one appearance preset (`js/preset.js`, WORKFLOW §2e) for body,
 > face, hair, colours and any gear slot, with each game's own item mapping; the dressing room keeps your look between
 > visits ("Saved look" card, `?look=<JSON>`), Oathwild and Wyrmroad have adapters (not wired into their saves yet),
 > old looks load, missing gear shows a plain stand-in. **Kettle helm hair fixed in hair.js** (was 19 style × body
@@ -20,8 +31,9 @@
 > poke-through while animating, 9-angle turntables — `tools/qa.sh`) and their findings fixed: hands shrunk, robe follows
 > the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
-> **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Comparison / Crowd test
-> **Next:** owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
+> **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Comparison / Crowd test
+> **Next:** owner look at the armour pilot (tab Armour sets), then the other 12 sets (3 more per type, checklist
+> `agent/tabard-content-checklist.md`); earlier: owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
 > knight, footman, pilgrim, raider, Tower banneret, Stag herald); Wyrmroad high-detail mode wires items to these; then: feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
 > `WORKFLOW.md`; then a fal.ai version is being tried in parallel (`avatar-3d/fal/`); then more outfits,
 > the goblin and other races, and a Chibi 2.6 drop-in adapter for the games — only if the owner picks this path.
@@ -123,7 +135,7 @@ neutral, opens the hands, and brings the upper arms in.
 
 | Path | What |
 |---|---|
-| `index.html`, `tabard.css`, `js/page.js` | review page (`?tab=dress|compare|crowd&body=&set=&clip=`; `window.__tabard` for tests) |
+| `index.html`, `tabard.css`, `js/page.js` | review page (`?tab=dress|sets|compare|crowd&body=&set=&clip=`, sets: `&pilot=&mode=&view=`; `window.__tabard` for tests) |
 | `js/tabard.js` | the runtime: `createTabard({ body, items, clip, calm })` → `{ group, equip, wearSet, play, update, stats }`; `falItems()` lists the `fal:<id>` items |
 | `data/regions.json` | texture boxes, slots, swap-in pieces |
 | `data/items.json` | slots, items (paint / geosets / hides / attach), outfit sets |
@@ -143,6 +155,8 @@ neutral, opens the hands, and brings the upper arms in.
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
 | `tests/qa-hair.mjs` | hair sheets (`shots/qa/hair_<body>.png`), hair through headwear (`build/qa_hair_hats.json`), hair + cloth stability (`build/qa_hair_physics.json`) — part of `tools/qa.sh` |
 | `tests/qa-props.mjs` | close-ups of every attached item per slot per body (part of `tools/qa.sh`) |
+| `tools/build-props.sh`, `tools/bake-props.sh` | build props (model, clay views, head checks, paint-over sheet; `CLAY=1` a grey stand-in to look at first) / bake painted props + sockets, one locked Blender run each (armour pilot) |
+| `tests/qa-armour-shots.mjs` | the armour pilot pictures: per set views / turntable / motion / before-after, page desktop + phone → `shots/armour-pilot/` |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
 
 ## Rebuild

@@ -415,6 +415,411 @@
    "place": {
     "anchor": "chest"
    }
+  },
+  "tiara_bellflower": {
+   "name": "Bellflower Tiara",
+   "kind": "tiara",
+   "texture": 512,
+   "build": {
+    "shape": "circlet",
+    "parts": [
+     "tiara"
+    ]
+   },
+   "fitWidth": true,
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a gilded court tiara: a slim band of polished gold worn round the forehead with five leaf-shaped gold peaks rising across the brow, the tallest in the middle holding a glowing violet amethyst teardrop, tiny engraved bell flowers along the band, warm gold highlights"
+  },
+  "mantle_bellflower": {
+   "name": "Bellflower Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "roll",
+     "tassels"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true
+   },
+   "look": "a soft padded cloth shoulder mantle: a rounded cap of deep plum velvet embroidered with a gold bellflower and vine pattern, a thick cream quilted roll around its lower edge, and a fringe of six plum cloth tabs with gold-embroidered edges, each tipped with a small gold bell"
+  },
+  "sash_bellflower": {
+   "name": "Bellflower Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad cream silk sash wound round the hips with gold-embroidered edges and a thin plum stripe, a round gold clasp with a violet gem at the front, knotted on the left hip with two hanging cream tails ending in gold tassels",
+   "fitWidth": true
+  },
+  "cuffs_bellflower": {
+   "name": "Bellflower Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of deep plum velvet embroidered with curling gold vines and small bell flowers, a cream silk trim along both edges, laced shut on one side with cream cord",
+   "fitWidth": true
+  },
+  "glovecuff_bellflower": {
+   "name": "Bellflower Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the flared cuff of a fine cloth glove: cream linen widening from the wrist, a broad plum band around its wide edge embroidered with gold leaves, a thin gold piping on the rim",
+   "fitWidth": true
+  },
+  "bootcuff_bellflower": {
+   "name": "Bellflower Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ]
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the wide fold-down top of a soft boot: plum suede turned down in a big cuff, a cream lining showing at the rolled top edge, a gold-embroidered border along the bottom edge of the cuff",
+   "fitWidth": true
+  },
+  "mask_nightjar": {
+   "name": "Nightjar Mask",
+   "kind": "bandana and face mask",
+   "texture": 512,
+   "build": {
+    "shape": "mask",
+    "parts": [
+     "bandana",
+     "kerchief"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "an outlaw's disguise in two cloth pieces: a dark oxblood-red cloth bandana tied tight over the top of the head, with soft folds, a thin black stitched hem and a knot with two short tails at the back of the head; and a separate charcoal-black cloth kerchief tied over the nose, mouth and chin, ending in a point at the throat, with a thin oxblood stitched border. The eyes and face between them are an empty gap (no face drawn)"
+  },
+  "pauldrons_nightjar": {
+   "name": "Nightjar Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true
+   },
+   "look": "a shoulder guard of overlapping hardened black leather plates: a domed charcoal-black boiled leather cap with oxblood-red stitched edges and a tooled feather pattern, three overlapping black leather lames below it each edged in oxblood stitching, round brass rivets"
+  },
+  "belt_nightjar": {
+   "name": "Nightjar Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide charcoal-black leather belt with oxblood-red edge stitching and a row of small brass rivets, a heavy square brass buckle at the front, and two small black leather pouches with oxblood flaps and brass snaps",
+   "fitWidth": true
+  },
+  "bracers_nightjar": {
+   "name": "Nightjar Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: charcoal-black boiled leather with oxblood-red stitched edges, a tooled feather pattern, and rows of round brass studs on the outer side",
+   "fitWidth": true
+  },
+  "glovecuff_nightjar": {
+   "name": "Nightjar Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the flared leather cuff of a rogue's glove: black leather widening from the wrist with oxblood-red stitched seams, an oxblood lining showing at the wide edge, small brass rivets",
+   "fitWidth": true
+  },
+  "bootcuff_nightjar": {
+   "name": "Nightjar Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the big fold-down top of a tall black leather boot: charcoal leather turned down in a wide cuff with oxblood-red lining showing at the rolled top edge, a thin black strap with a brass buckle around its middle",
+   "fitWidth": true
+  },
+  "coifhelm_stonereach": {
+   "name": "Stonereach Coif and Helm",
+   "kind": "mail coif with a nasal helm",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "helm"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a grey steel chainmail coif of small interlocking rings covering the head, neck and shoulders, open around the face with a forest-green padded cloth edge round the face opening; worn over it a rounded iron nasal helm made of riveted plates joined by bronze bands running up to the top, a thick bronze brow band with rivets and a straight iron nose guard. The face opening is empty (no face)"
+  },
+  "pauldrons_stonereach": {
+   "name": "Stonereach Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "roll"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true
+   },
+   "look": "a soldier's shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, two overlapping iron lames below it, over a thick forest-green quilted padded roll at the lower edge"
+  },
+  "belt_stonereach": {
+   "name": "Stonereach Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad brown leather sword belt with round bronze bosses spaced all around it, darker stitched edges, and a big square bronze buckle at the front",
+   "fitWidth": true
+  },
+  "bracers_stonereach": {
+   "name": "Stonereach Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "an iron-banded leather bracer: brown leather with grey iron bands across it, a forest-green quilted edge at both ends, a brown strap with an iron buckle around the middle, bronze rivets",
+   "fitWidth": true
+  },
+  "glovecuff_stonereach": {
+   "name": "Stonereach Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the flared cuff of a soldier's glove: brown leather faced with small overlapping riveted iron plates, a bronze edge band at the wide end",
+   "fitWidth": true
+  },
+  "bootcuff_stonereach": {
+   "name": "Stonereach Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "strap"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the wide top of a sturdy brown leather boot: a brown leather cuff wrapped with a forest-green cloth band, and a brown strap with an iron buckle around it",
+   "fitWidth": true
+  },
+  "sallet_highmoor": {
+   "name": "Highmoor Sallet",
+   "kind": "helm",
+   "texture": 512,
+   "build": {
+    "shape": "sallet",
+    "parts": [
+     "slit"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "fitWidth": true,
+   "look": "a knight's sallet helm of dark blued steel: a smooth rounded skull with a low comb ridge along the top, a long tail sweeping out over the back of the neck, a visor across the face down to the cheekbones with a narrow dark eye slit under a raised brow ridge, polished brass rivets and a brass trim along every edge, an ivory padded lining showing at the lower edge"
+  },
+  "pauldrons_highmoor": {
+   "name": "Highmoor Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true
+   },
+   "look": "a large shoulder guard of dark blued steel: a domed top plate with an upright guard plate standing on its neck side, three overlapping steel lames below, rolled edges trimmed in brass, big brass rivets, an ivory quilted lining showing at the inner edge"
+  },
+  "belt_highmoor": {
+   "name": "Highmoor War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide ivory-white leather war belt with brass studs along both edges, a big polished brass buckle at the front, and two small blued-steel plates with brass rims on the front either side of the buckle",
+   "fitWidth": true
+  },
+  "vambraces_highmoor": {
+   "name": "Highmoor Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace: a forearm guard of dark blued steel with a raised ridge down the back, rolled brass-trimmed edges, brass rivets and an ivory padded lining showing at the ends",
+   "fitWidth": true
+  },
+  "glovecuff_highmoor": {
+   "name": "Highmoor Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the flared cuff of a plate gauntlet: dark blued steel widening from the wrist in two riveted lames, a rolled brass-trimmed edge on the wide end",
+   "fitWidth": true
+  },
+  "bootcuff_highmoor": {
+   "name": "Highmoor Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the flared top of a steel greave: a band of dark blued steel around the top of the shin, flaring out with a thick rolled brass-trimmed edge and brass rivets",
+   "fitWidth": true
   }
  }
 }

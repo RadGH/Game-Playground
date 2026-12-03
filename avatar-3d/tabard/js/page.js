@@ -26,7 +26,7 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshLamb
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; view.scene.add(floor);
 const BODY_NAMES = { male: 'Man', female: 'Woman' };
 const DRESS_CLIPS = ['idle', 'walk', 'run', 'ready', 'attack', 'cast', 'channel', 'talk', 'dance', 'hit', 'death', 'sit'];
-const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
 
 function chip(label, on, onClick) {
   const b = document.createElement('button'); b.className = 'tb-chip' + (on ? ' on' : ''); b.textContent = label;
@@ -176,6 +176,62 @@ $('#d-look-copy')?.addEventListener('click', async () => {
 });
 $('#d-look-reset')?.addEventListener('click', () => { storeSet(null); dress.preset = null; dress.missing = []; dress.set = 'plate'; dress.hair = null; showDress(); });
 
+// ------------------------------------------------------------------ armour sets (armour pilot 2026-12-02)
+// Each new set (items.json sets with `pilot`: the armour type, whose old set of the same id is the "before") on both
+// bodies, from the front, side, back or turning; "Before and after" adds the old set beside each body.
+const PILOT = Object.entries(D.items.sets).filter(([, s]) => s.pilot);
+const sets = { id: PILOT.some(([id]) => id === q.get('pilot')) ? q.get('pilot') : PILOT[0]?.[0], mode: q.get('mode') === 'both' ? 'both' : 'after',
+  view: ['front', 'side', 'back', 'turn'].includes(q.get('view')) ? q.get('view') : 'turn', clip: q.get('clip') || 'idle' };
+const VIEW_NAMES = { front: 'Front', side: 'Side', back: 'Back', turn: 'Turntable' };
+function floorLabel(text, x, z, wide = 0.9) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d');
+  g.fillStyle = '#1b1710e6'; g.strokeStyle = '#e2b45a'; g.lineWidth = 5; g.beginPath(); g.roundRect(4, 4, 504, 88, 30); g.fill(); g.stroke();
+  g.fillStyle = '#f3d38c'; g.font = 'bold 44px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 50);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(wide, wide * 96 / 512), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  m.position.set(x, 0.09, z); m.userData.tbExtra = true; view.scene.add(m);   // standing, facing the camera (it stays in front)
+}
+async function showSets() {
+  clearStage(); loading(true, 'Dressing the armour sets…');
+  const set = D.items.sets[sets.id], old = D.items.sets[set.pilot];
+  const cols = sets.mode === 'both'
+    ? [['male', old, 'Before'], ['male', set, 'After'], ['female', set, 'After'], ['female', old, 'Before']]
+    : [['male', set, 'Man'], ['female', set, 'Woman']];
+  const wide = view.renderer.domElement.clientWidth >= view.renderer.domElement.clientHeight * 0.9;
+  const gap = wide ? 1.05 : 0.82, spots = cols.map((c, i) => [(i - (cols.length - 1) / 2) * gap, 0]);   // one row (a phone too)
+  const actors = await Promise.all(cols.map(([body, s]) => createTabard({ body, items: s.items, clip: sets.clip, calm: 0.6 })));
+  actors.forEach((a, i) => {
+    a.group.position.set(spots[i][0], 0, spots[i][1]); view.scene.add(a.group); T.actors.push(a);
+    floorLabel(cols[i][2], spots[i][0], spots[i][1] + 0.42, wide ? 0.62 : 0.56);
+  });
+  T.setsActors = actors.map((a, i) => ({ body: cols[i][0], set: cols[i][1] === set ? sets.id : set.pilot }));
+  aimSets(actors.length, wide); loading(false); drawSets();
+  tick = dt => { if (sets.view === 'turn') for (const a of T.actors) a.group.rotation.y += dt * 0.55; };
+}
+function aimSets(n, wide) {
+  const yaw = { front: 0, side: Math.PI / 2, back: Math.PI, turn: null }[sets.view];
+  for (const a of T.actors) if (yaw !== null) a.group.rotation.y = -yaw;
+  const far = n > 2 ? (wide ? 5.6 : 8.2) : (wide ? 3.6 : 4.6);
+  view.controls.target.set(0, 0.9, 0); view.camera.position.set(0, 1.3, far); view.controls.update();
+}
+function drawSets() {
+  const set = D.items.sets[sets.id], old = D.items.sets[set.pilot];
+  chipsInto($('#s-sets'), PILOT.map(([id, s]) => [id, s.name]), id => id === sets.id, id => { sets.id = id; setsURL(); showSets(); });
+  chipsInto($('#s-mode'), [['after', 'New set'], ['both', 'Before and after']], id => id === sets.mode, id => { sets.mode = id; setsURL(); showSets(); });
+  chipsInto($('#s-view'), Object.entries(VIEW_NAMES), id => id === sets.view, id => { sets.view = id; setsURL(); aimSets(T.actors.length, view.renderer.domElement.clientWidth >= view.renderer.domElement.clientHeight * 0.9); });
+  chipsInto($('#s-clips'), ['idle', 'walk', 'run', 'attack'].map(c => [c, CLIP_NAMES[c]]), id => id === sets.clip, id => { sets.clip = id; setsURL(); for (const a of T.actors) a.play(id); });
+  const leg = sets.mode === 'both'
+    ? [['Before', `${old.name}: the old set of this armour type`], ['After', set.name]]
+    : [['Man', set.name], ['Woman', set.name]];
+  $('#s-legend').replaceChildren(...leg.map(([k, v], i) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = i + 1; const sp = document.createElement('span'); sp.textContent = k; const sm = document.createElement('small'); sm.textContent = v; sp.append(sm); li.append(b, sp); return li; }));
+  const order = ['head', 'shoulders', 'chest', 'belt', 'bracers', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+  const rows = set.items.map(id => [D.items.items[id].slot, D.items.items[id].name]).sort((x, y) => order.indexOf(x[0]) - order.indexOf(y[0]));
+  statsInto($('#s-pieces'), rows.map(([slot, name]) => [D.items.slots[slot].name, name]));
+}
+function setsURL() {
+  const u = new URL(location.href); for (const [k, v] of Object.entries({ pilot: sets.id, mode: sets.mode, view: sets.view, clip: sets.clip })) u.searchParams.set(k, v);
+  history.replaceState(null, '', u);
+}
+
 // ------------------------------------------------------------------ comparison
 const loader = new GLTFLoader();
 const cmp = { set: q.get('set') || 'leather', clip: q.get('clip') || 'idle' };
@@ -283,7 +339,7 @@ function drawCrowd(fps) {
 }
 
 // ------------------------------------------------------------------ tabs
-const SHOW = { dress: showDress, compare: showCompare, crowd: showCrowd };
+const SHOW = { dress: showDress, sets: showSets, compare: showCompare, crowd: showCrowd };
 async function setTab(tab) {
   T.ready = false; T.tab = tab;
   for (const b of document.querySelectorAll('.tb-tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));

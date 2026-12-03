@@ -11,7 +11,7 @@
 //     "colors": { "primary": "#8c5a2a" },                     // cloth colours a game may tint with (primary, secondary,
 //                                                             // accent); Tabard paints are fixed today, so it is kept, not drawn
 //     "slots": {                                              // any slot name; Tabard knows head, shoulders, back, chest,
-//       "chest": { "item": "hauberk_ironlink" },             // tabard, hands, legs, feet, mainhand, offhand (+ hair)
+//       "chest": { "item": "hauberk_ironlink" },             // tabard, belt, hands, bracers, legs, feet, mainhand, offhand (+ hair)
 //       "mainhand": { "item": "sword_arming", "ref": { "game": "oathwild", "id": "sword" } },
 //       "tool": { "ref": { "game": "farm", "id": "hoe_iron" } }   // a slot Tabard does not draw (yet): kept as is
 //     }
@@ -32,11 +32,14 @@ export const PRESET_FORMAT = 'tabard-look';
 export const PRESET_VERSION = 1;
 /** Slots every game should understand (Tabard's own plus room to grow: `tool`, `neck`, `waist`, `ring`… are kept). */
 export const CORE_SLOTS = ['head', 'chest', 'legs', 'feet', 'hands', 'back', 'mainhand', 'offhand'];
-export const TABARD_SLOTS = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+export const TABARD_SLOTS = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
+/** Where a game without Tabard's belt / bracers slots folds them (armour pilot 2026-12-02; Oathwild: belt shows with the
+ *  chest armour, bracers with the gloves — they show, but are not slots of their own). Other games may keep them. */
+export const SLOT_FOLD = { belt: 'chest', bracers: 'hands' };
 /** The plain stand-in drawn when a slot's gear can't be found (null = leave the slot empty: nothing plain to show). */
 export const SLOT_FALLBACK = {
   head: 'cap_trail', chest: 'tunic_wanderer', legs: 'leggings_wanderer', feet: 'shoes_wanderer', hands: 'wraps_wanderer',
-  back: 'cape_wanderer', mainhand: 'staff_oak', offhand: 'shield_oakring', shoulders: null, tabard: null, hair: null,
+  back: 'cape_wanderer', mainhand: 'staff_oak', offhand: 'shield_oakring', shoulders: null, tabard: null, hair: null, belt: null, bracers: null,
 };
 const DEFAULT = {
   male: { skin: '#e7b48f', face: { eyes: 'round', eyeColor: '#5a3a22', brows: 'straight', marks: 'none', beard: 'short_beard' }, hair: { id: 'short', color: '#3b2618' } },

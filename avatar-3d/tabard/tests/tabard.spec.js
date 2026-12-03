@@ -91,3 +91,21 @@ test('fits a 360 px phone without sideways scrolling', async ({ page }) => {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(over).toBeLessThanOrEqual(0);
 });
+
+test('armour sets tab: every new set on both bodies, before and after, a belt and bracers worn, fits a phone', async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(URL + '?tab=sets&mode=both&view=front');
+  await ready(page);
+  expect(await page.evaluate(() => window.__tabard.actors.length)).toBe(4);
+  const sets = await page.evaluate(() => Object.entries(window.__tabard.data.items.sets).filter(([, s]) => s.pilot).map(([id]) => id));
+  for (const id of sets) {
+    const name = await page.evaluate(i => window.__tabard.data.items.sets[i].name, id);
+    await page.locator('#s-sets').getByRole('button', { name, exact: true }).click();
+    await page.waitForFunction(i => window.__tabard.ready && window.__tabard.setsActors?.[1]?.set === i, id, { timeout: 90_000 });
+    const worn = await page.evaluate(() => window.__tabard.actors[1].worn);
+    expect(worn.belt && worn.bracers && worn.head && worn.shoulders).toBeTruthy();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});

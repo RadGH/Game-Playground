@@ -1,5 +1,5 @@
 {
- "_doc": "Tabard equipment. Every item says which LAYERS it uses: paint = the outfit painting whose boxes it paints for its slot (data/outfits.json id; the boxes come from data/regions.json slots); geosets = swap-in mesh pieces it turns on; hides = pieces it forces off (a robe hides boot cuffs); attach = a separate model on a bone (data/props.json id). js/tabard.js reads this file only. Names are what a player sees. hair: a head item's rule for the hair layer (js/hair.js) — 'hide' (no hair shows: closed helms, hoods), 'under' (the hair's tucked version: crown pressed under the hat, buns/spikes dropped, hair below the rim kept), 'keep' (untouched), or one per body { male, female }; the old hidesHair: true still means 'hide'. hairStyle: a Hair-slot item that just picks a hair style (data/hair.json id) in the look's colour. fal: a fal.ai weapon or shield (avatar-3d/fal/data/catalog.json id) held on the Tabard grips; every held fal item is also offered automatically as 'fal:<id>' (js/tabard.js loadTabardData), so new fal weapons need no entry here. attach may be a list of props (the full tabard: chest panels + belt flaps). only: the named parts of a prop to wear (tabard flaps: 'front', 'back'). hold: 'pole' = a staff, spear or two-hander: held on the pole grip (shaft through the fist at a right angle to the forearm) with the elbow bent forward in idle/walk so it stands up; long fal weapons get it by themselves. shrinkAbove: {k, from} = the part of a weapon more than `from` metres above the fist is shrunk by k (shaft + head), the handle in the fist keeps its size. turn: degrees a held item is turned about its own long axis (the bow: string toward the archer). An entry keyed 'fal:<id>' keeps the automatic id (games map to it) while adding options (shrinkAbove on the oversized clubs).",
+ "_doc": "Tabard equipment. Every item says which LAYERS it uses: paint = the outfit painting whose boxes it paints for its slot (data/outfits.json id; the boxes come from data/regions.json slots); geosets = swap-in mesh pieces it turns on; hides = pieces it forces off (a robe hides boot cuffs); attach = a separate model on a bone (data/props.json id). js/tabard.js reads this file only. Names are what a player sees. hair: a head item's rule for the hair layer (js/hair.js) — 'hide' (no hair shows: closed helms, hoods), 'under' (the hair's tucked version: crown pressed under the hat, buns/spikes dropped, hair below the rim kept), 'keep' (untouched), or one per body { male, female }; the old hidesHair: true still means 'hide'. hairStyle: a Hair-slot item that just picks a hair style (data/hair.json id) in the look's colour. fal: a fal.ai weapon or shield (avatar-3d/fal/data/catalog.json id) held on the Tabard grips; every held fal item is also offered automatically as 'fal:<id>' (js/tabard.js loadTabardData), so new fal weapons need no entry here. attach may be a list of props (the full tabard: chest panels + belt flaps). only: the named parts of a prop to wear (tabard flaps: 'front', 'back'). hold: 'pole' = a staff, spear or two-hander: held on the pole grip (shaft through the fist at a right angle to the forearm) with the elbow bent forward in idle/walk so it stands up; long fal weapons get it by themselves. shrinkAbove: {k, from} = the part of a weapon more than `from` metres above the fist is shrunk by k (shaft + head), the handle in the fist keeps its size. turn: degrees a held item is turned about its own long axis (the bow: string toward the archer). An entry keyed 'fal:<id>' keeps the automatic id (games map to it) while adding options (shrinkAbove on the oversized clubs). belt / bracers (armour pilot 2026-12-02): their own slots, 3D bands (props on the pelvis and both forearms); a game without those slots folds them in (Oathwild: belt -> chest, bracers -> hands). hideWith: [geoset…] = the item's props are hidden while one of those swap-in pieces shows (cloth boot cuffs under a robe).",
  "slots": {
   "head": {
    "name": "Head"
@@ -19,8 +19,14 @@
   "tabard": {
    "name": "Tabard"
   },
+  "belt": {
+   "name": "Belt"
+  },
   "hands": {
    "name": "Hands"
+  },
+  "bracers": {
+   "name": "Bracers"
   },
   "legs": {
    "name": "Legs"
@@ -206,7 +212,7 @@
    "slot": "head",
    "name": "Moonsilver Circlet",
    "attach": "circlet_moon",
-   "hair": "under"
+   "hair": "keep"
   },
   "hat_starweaver": {
    "slot": "head",
@@ -384,6 +390,202 @@
     "k": 0.8,
     "from": 0.05
    }
+  },
+  "tiara_bellflower": {
+   "slot": "head",
+   "name": "Bellflower Tiara",
+   "attach": "tiara_bellflower",
+   "hair": "keep"
+  },
+  "mantle_bellflower": {
+   "slot": "shoulders",
+   "name": "Bellflower Mantle",
+   "attach": "mantle_bellflower"
+  },
+  "robe_bellflower": {
+   "slot": "chest",
+   "name": "Bellflower Robe",
+   "paint": "bellflower_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ]
+  },
+  "tunic_bellflower": {
+   "slot": "chest",
+   "name": "Bellflower Tunic",
+   "paint": "bellflower"
+  },
+  "sash_bellflower": {
+   "slot": "belt",
+   "name": "Bellflower Sash",
+   "attach": "sash_bellflower"
+  },
+  "cuffs_bellflower": {
+   "slot": "bracers",
+   "name": "Bellflower Cuffs",
+   "attach": "cuffs_bellflower"
+  },
+  "gloves_bellflower": {
+   "slot": "hands",
+   "name": "Bellflower Gloves",
+   "paint": "bellflower",
+   "attach": "glovecuff_bellflower"
+  },
+  "leggings_bellflower": {
+   "slot": "legs",
+   "name": "Bellflower Leggings",
+   "paint": "bellflower"
+  },
+  "boots_bellflower": {
+   "slot": "feet",
+   "name": "Bellflower Boots",
+   "paint": "bellflower",
+   "attach": "bootcuff_bellflower",
+   "hideWith": [
+    "robe"
+   ]
+  },
+  "mask_nightjar": {
+   "slot": "head",
+   "name": "Nightjar Mask",
+   "attach": "mask_nightjar",
+   "hair": "under"
+  },
+  "pauldrons_nightjar": {
+   "slot": "shoulders",
+   "name": "Nightjar Shoulderguards",
+   "attach": "pauldrons_nightjar"
+  },
+  "jerkin_nightjar": {
+   "slot": "chest",
+   "name": "Nightjar Jerkin",
+   "paint": "nightjar"
+  },
+  "belt_nightjar": {
+   "slot": "belt",
+   "name": "Nightjar Belt",
+   "attach": "belt_nightjar"
+  },
+  "bracers_nightjar": {
+   "slot": "bracers",
+   "name": "Nightjar Bracers",
+   "attach": "bracers_nightjar"
+  },
+  "gloves_nightjar": {
+   "slot": "hands",
+   "name": "Nightjar Gloves",
+   "paint": "nightjar",
+   "attach": "glovecuff_nightjar"
+  },
+  "trousers_nightjar": {
+   "slot": "legs",
+   "name": "Nightjar Trousers",
+   "paint": "nightjar"
+  },
+  "boots_nightjar": {
+   "slot": "feet",
+   "name": "Nightjar Boots",
+   "paint": "nightjar",
+   "attach": "bootcuff_nightjar",
+   "hideWith": [
+    "robe"
+   ]
+  },
+  "helm_stonereach": {
+   "slot": "head",
+   "name": "Stonereach Coif and Helm",
+   "attach": "coifhelm_stonereach",
+   "hair": "hide"
+  },
+  "pauldrons_stonereach": {
+   "slot": "shoulders",
+   "name": "Stonereach Pauldrons",
+   "attach": "pauldrons_stonereach"
+  },
+  "hauberk_stonereach": {
+   "slot": "chest",
+   "name": "Stonereach Hauberk",
+   "paint": "stonereach"
+  },
+  "belt_stonereach": {
+   "slot": "belt",
+   "name": "Stonereach Belt",
+   "attach": "belt_stonereach"
+  },
+  "bracers_stonereach": {
+   "slot": "bracers",
+   "name": "Stonereach Bracers",
+   "attach": "bracers_stonereach"
+  },
+  "gloves_stonereach": {
+   "slot": "hands",
+   "name": "Stonereach Gloves",
+   "paint": "stonereach",
+   "attach": "glovecuff_stonereach"
+  },
+  "chausses_stonereach": {
+   "slot": "legs",
+   "name": "Stonereach Chausses",
+   "paint": "stonereach"
+  },
+  "boots_stonereach": {
+   "slot": "feet",
+   "name": "Stonereach Boots",
+   "paint": "stonereach",
+   "attach": "bootcuff_stonereach",
+   "hideWith": [
+    "robe"
+   ]
+  },
+  "sallet_highmoor": {
+   "slot": "head",
+   "name": "Highmoor Sallet",
+   "attach": "sallet_highmoor",
+   "hair": "hide"
+  },
+  "pauldrons_highmoor": {
+   "slot": "shoulders",
+   "name": "Highmoor Pauldrons",
+   "attach": "pauldrons_highmoor"
+  },
+  "breastplate_highmoor": {
+   "slot": "chest",
+   "name": "Highmoor Breastplate",
+   "paint": "highmoor"
+  },
+  "belt_highmoor": {
+   "slot": "belt",
+   "name": "Highmoor War Belt",
+   "attach": "belt_highmoor"
+  },
+  "vambraces_highmoor": {
+   "slot": "bracers",
+   "name": "Highmoor Vambraces",
+   "attach": "vambraces_highmoor"
+  },
+  "gauntlets_highmoor": {
+   "slot": "hands",
+   "name": "Highmoor Gauntlets",
+   "paint": "highmoor",
+   "attach": "glovecuff_highmoor"
+  },
+  "legplates_highmoor": {
+   "slot": "legs",
+   "name": "Highmoor Legplates",
+   "paint": "highmoor"
+  },
+  "sabatons_highmoor": {
+   "slot": "feet",
+   "name": "Highmoor Sabatons",
+   "paint": "highmoor",
+   "attach": "bootcuff_highmoor",
+   "hideWith": [
+    "robe"
+   ]
   }
  },
  "sets": {
@@ -574,6 +776,68 @@
     "tabard_stag",
     "cape_herald",
     "sword_arming"
+   ]
+  },
+  "bellflower": {
+   "name": "Bellflower (cloth)",
+   "pilot": "cloth",
+   "items": [
+    "tiara_bellflower",
+    "mantle_bellflower",
+    "robe_bellflower",
+    "sash_bellflower",
+    "cuffs_bellflower",
+    "gloves_bellflower",
+    "leggings_bellflower",
+    "boots_bellflower",
+    "staff_oak"
+   ]
+  },
+  "nightjar": {
+   "name": "Nightjar (leather)",
+   "pilot": "leather",
+   "items": [
+    "mask_nightjar",
+    "pauldrons_nightjar",
+    "jerkin_nightjar",
+    "belt_nightjar",
+    "bracers_nightjar",
+    "gloves_nightjar",
+    "trousers_nightjar",
+    "boots_nightjar",
+    "sword_arming"
+   ]
+  },
+  "stonereach": {
+   "name": "Stonereach (mail)",
+   "pilot": "mail",
+   "items": [
+    "helm_stonereach",
+    "pauldrons_stonereach",
+    "hauberk_stonereach",
+    "belt_stonereach",
+    "bracers_stonereach",
+    "gloves_stonereach",
+    "chausses_stonereach",
+    "boots_stonereach",
+    "mace_thornhead",
+    "shield_oakring"
+   ]
+  },
+  "highmoor": {
+   "name": "Highmoor (plate)",
+   "pilot": "plate",
+   "items": [
+    "sallet_highmoor",
+    "pauldrons_highmoor",
+    "breastplate_highmoor",
+    "belt_highmoor",
+    "vambraces_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor",
+    "sword_arming",
+    "shield_heater"
    ]
   }
  }

@@ -16,7 +16,26 @@ const CASES = [
   ['cloth', 'geo_robe', { idle: 0.01, walk: 0.07, run: 0.18, attack: 0.19, cast: 0.01, talk: 0.01, hit: 0.01 }],
   ['leather', 'geo_bootcuff_l', { idle: 0.01, walk: 0.01, run: 0.01 }],
   ['plate', 'geo_glovecuff_r', { idle: 0.01, walk: 0.01, attack: 0.01 }],
+// armour pilot (2026-12-02): the 3D bands — belts on the pelvis, bracers + glove cuffs on the right forearm, boot cuffs on
+// the left shin. 'prop:<id>' = that prop's model on the body. A body point counts as through only where it is outside
+// the band's OUTER wall (an even number of the band's surfaces between the bone line and the point): inside the wall
+// it is hidden. Cloth boot cuffs are checked although the robe hides them (worn with other legs they show).
+  ...['bellflower', 'nightjar', 'stonereach', 'highmoor'].flatMap(set => {
+    const P = { bellflower: ['sash_bellflower', 'cuffs_bellflower', 'glovecuff_bellflower', 'bootcuff_bellflower'],
+      nightjar: ['belt_nightjar', 'bracers_nightjar', 'glovecuff_nightjar', 'bootcuff_nightjar'],
+      stonereach: ['belt_stonereach', 'bracers_stonereach', 'glovecuff_stonereach', 'bootcuff_stonereach'],
+      highmoor: ['belt_highmoor', 'vambraces_highmoor', 'glovecuff_highmoor', 'bootcuff_highmoor'] }[set];
+    // ceilings: a belt is rigid on the pelvis, and the sword lunge (attack) / the run lift a thigh up to the belt's front
+    // edge — the leg itself passes the belt there (4-15 body points, at the edge, 2026-12-02: belts given 1.8 cm more
+    // room at the lower edge and 1 cm at the top front first); a glove cuff hides the woman's bent wrist in the lunge
+    // (inside the hand, not visible). Held at today's numbers so they never get worse.
+    const lim = id => /belt|sash/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.15 }
+      : /glovecuff/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.05 } : { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.01 };
+    return P.map(id => [set, 'prop:' + id, lim(id)]);
+  }),
 ];
+// QA_POKE_ONLY=<text>: only the cases whose set or piece contains it (a quick re-check after a fix)
+if (process.env.QA_POKE_ONLY) CASES.splice(0, CASES.length, ...CASES.filter(c => (c[0] + ' ' + c[1]).includes(process.env.QA_POKE_ONLY)));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 400, height: 400 } });
 await page.addInitScript(() => { const css = '.tb-side,header,nav,#loading,.tb-tabs{display:none!important} #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}'; document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = css; document.head.append(st); }); });
@@ -29,9 +48,15 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
       const THREE = await import('three');
       const a = window.__tabard.actors[0]; a.play(clip, 0);
       let geo = null, body = null;
+      const isProp = piece.startsWith('prop:'), pid = piece.slice(5);
+      const kind = !isProp ? null : /belt|sash/.test(pid) ? 'belt' : /bootcuff/.test(pid) ? 'shin' : 'arm';
+      const holderName = isProp ? `${pid}@${kind === 'belt' ? 'pelvis' : kind === 'shin' ? 'calf_l' : 'lowerarm_r'}` : null;
       a.root.traverse(o => { if (o.name === piece) geo = o; if (o.isSkinnedMesh && o.name === 'Body') body = o; });
+      if (isProp) a.group.traverse(o => { if (o.name === holderName) o.traverse(m => { if (m.isMesh && !geo) geo = m; }); });
+      if (!geo) return { worst: 1, worst_i: 0, worstT: 0, mean: 1, missing: true };
       // only the body points the piece is meant to cover: limbs under a cuff, legs under the robe
-      const want = piece === 'geo_robe' ? /^(thigh|calf)_/ : piece.startsWith('geo_boot') ? /^calf_l/ : /^lowerarm_r/;
+      const want = piece === 'geo_robe' ? /^(thigh|calf)_/ : piece.startsWith('geo_boot') || kind === 'shin' ? /^calf_l/
+        : kind === 'belt' ? /^(pelvis|spine_01|spine_02|thigh_)/ : /^(lowerarm_r|hand_r)/;
       const bn = body.skeleton.bones.map(b => b.name);
       const sw = body.geometry.attributes.skinWeight, si = body.geometry.attributes.skinIndex;
       const pts = [];
@@ -42,13 +67,15 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
       const posed = (m, i, v) => { m.getVertexPosition(i, v); return v.applyMatrix4(m.matrixWorld); };   // SkinnedMesh.getVertexPosition already applies the bones
       const ray = new THREE.Raycaster(); const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
       const dur = a.duration?.() || 1.2; const N = 16; let worst = 0, worstT = 0, total = 0;
-      const pel = a.bones.pelvis, fore = a.bones[piece.includes('glove') ? 'lowerarm_r' : 'calf_l'];
+      const pel = a.bones.pelvis, fore = a.bones[kind === 'arm' || (!isProp && piece.includes('glove')) ? 'lowerarm_r' : 'calf_l'];
+      const vertical = piece === 'geo_robe' || kind === 'belt';
       const marks = [];
       for (let s = 0; s < (stopAt >= 0 ? stopAt + 1 : N); s++) {
         a.update(s === 0 ? 0.001 : dur / N); a.group.updateMatrixWorld(true);
         const gpos = new Float32Array(geo.geometry.attributes.position.count * 3); const v = new THREE.Vector3();
         // the robe's top ring is tucked INSIDE the waist on purpose (tb_geo.py ROBE_TUCK, 2026-11-23): the shell is the
         // robe from its waist ring down (rest height under its top - 3 cm), else the tucked band counted hips as covered
+        geo.updateMatrixWorld(true);
         const rp = geo.geometry.attributes.position; let rtop = -1e9;
         for (let i = 0; i < rp.count; i++) rtop = Math.max(rtop, rp.getY(i));
         const keepV = i => piece !== 'geo_robe' || rp.getY(i) < rtop - 0.03;
@@ -60,11 +87,17 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
         const shell = new THREE.Mesh(g, mat);
         // the axis the rays start from: pelvis vertical line (robe) or the limb bone's line (cuffs)
         const A = new THREE.Vector3(), Bv = new THREE.Vector3();
-        if (piece === 'geo_robe') { pel.getWorldPosition(A); } else { fore.getWorldPosition(A); fore.children[0]?.getWorldPosition(Bv); }
+        if (vertical) { pel.getWorldPosition(A); } else { fore.getWorldPosition(A); fore.children[0]?.getWorldPosition(Bv); }
+        // limb bands: only the body points along the stretch of bone the band covers (by their place along the bone)
+        const axv = Bv.clone().sub(A), along = q => q.clone().sub(A).dot(axv) / axv.lengthSq();
+        let tmin = 1e9, tmax = -1e9;
+        if (isProp && !vertical) for (let i = 0; i < gpos.length / 3; i++) { const t = along(v.fromArray(gpos, i * 3)); tmin = Math.min(tmin, t); tmax = Math.max(tmax, t); }
         let out = 0, n = 0; const p = new THREE.Vector3(), o = new THREE.Vector3(), d = new THREE.Vector3();
         for (const i of pts) {
-          posed(body, i, p); if (p.y > ymax || p.y < ymin) continue;
-          if (piece === 'geo_robe') o.set(A.x, p.y, A.z);
+          posed(body, i, p);
+          if (isProp && !vertical) { const t = along(p); if (t > tmax || t < tmin) continue; }
+          else if (p.y > ymax || p.y < ymin) continue;
+          if (vertical) o.set(A.x, p.y, A.z);
           else { const ax = Bv.clone().sub(A); const t = Math.max(0, Math.min(1, p.clone().sub(A).dot(ax) / ax.lengthSq())); o.copy(A).addScaledVector(ax, t); }
           d.copy(p).sub(o); const len = d.length(); if (len < 1e-4) continue; d.divideScalar(len);
           // a point is judged only where the piece is around it: the ray outward must meet the piece somewhere
@@ -74,7 +107,11 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
           // and the ray's start must be inside the piece (the piece is behind it too): a lifted hem leaves the shin
           // below it in the open, which is fine
           ray.set(o, d.clone().negate()); ray.far = 1; if (!ray.intersectObject(shell, false).length) continue;
-          n++; if (hit.distance < len - 0.004) { out++; if (s === stopAt) marks.push(p.clone()); }
+          let through;
+          if (isProp) {   // a band has an inner and an outer wall: through = past an even number of its surfaces
+            ray.set(o, d); ray.far = len - 0.004; const k = ray.intersectObject(shell, false).length; through = k > 0 && k % 2 === 0;
+          } else through = hit.distance < len - 0.004;
+          n++; if (through) { out++; if (s === stopAt) marks.push(p.clone()); }
         }
         const share = n ? out / n : 0; total += share; if (share > worst) { worst = share; worstT = s / N; }
         g.dispose();
@@ -99,7 +136,7 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
       }
       await page.setViewportSize({ width: 800, height: 400 });
       await page.setContent(`<body style="margin:0;display:flex">${shots.map(b => `<img src="data:image/jpeg;base64,${b}" width=400>`).join('')}</body>`);
-      await page.screenshot({ path: fileURLToPath(new URL(`../build/qa_poke_${body}_${piece}_${clip}.png`, import.meta.url)) });
+      await page.screenshot({ path: fileURLToPath(new URL(`../build/qa_poke_${body}_${piece.replace(":", "_")}_${clip}.png`, import.meta.url)) });
       await page.setViewportSize({ width: 400, height: 400 });
       await page.goto(`http://localhost:${port}/avatar-3d/tabard/index.html?tab=dress&body=${body}&set=${set}`);
       await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });
@@ -108,6 +145,6 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
     console.log(`${ok ? 'PASS' : 'FAIL'} ${body} ${piece} ${clip}: worst ${(r.worst * 100).toFixed(1)}% at ${(r.worstT * 100) | 0}% of the clip, mean ${(r.mean * 100).toFixed(1)}%`);
   }
 }
-writeFileSync(new URL('../build/qa_poke.json', import.meta.url), JSON.stringify(out, null, 1));
+if (!process.env.QA_POKE_ONLY) writeFileSync(new URL('../build/qa_poke.json', import.meta.url), JSON.stringify(out, null, 1));   // a partial run never replaces the report
 await browser.close();
 process.exit(bad ? 1 : 0);

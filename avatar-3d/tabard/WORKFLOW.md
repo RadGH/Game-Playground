@@ -41,6 +41,13 @@ existing shape is **one props.json entry + one items.json entry, no code**:
 | `cape_wayfarer` | — | cape_wayfarer, cape_crimson (same cloth, new painting) |
 | `tabard_flap` (anchor `belt` = pelvis) | `front`, `back` (one cloth sheet each; options `top`, `length`, `width`) | tabard_flaps_tower, tabard_flaps_stag |
 | `tabard_top` (anchor `chest` = spine_03) | — (front + back panel, collar to belt; options `top`, `width`) | tabard_top_tower, tabard_top_stag |
+| `circlet` + `tiara` | leaf peaks across the brow | tiara_bellflower |
+| `mask` | `bandana`, `kerchief` (options `below_eyes`) | mask_nightjar |
+| `hood` + `helm` | a nasal helm over the coif (option `helm_pad`) | coifhelm_stonereach |
+| `sallet` | `slit` (brow ridge; options `below_eyes`, `tail_z`, `pad`) | sallet_highmoor |
+| `pauldron_bulwark` (more parts) | `roll`, `tassels`, `tiers`, `guard`; option `scale` | mantle_bellflower, pauldrons_nightjar / _stonereach / _highmoor |
+| `belt` (anchor `waist`) | `buckle`, `pouches`, `sash`, `studs`, `plates`; options `z`, `height`, `thick` | belt_*, sash_bellflower |
+| `bracer`, `gauntlet_cuff`, `boot_cuff` (anchors `forearm` / `shin`, both sides) | `studs`, `ridge`, `laces`, `strap`, `fold`; options `t`, `flare`, `pad`, `thick` | bracers_*, glovecuff_*, bootcuff_* (§2f) |
 
 **Tabards (round 4, 2026-11-23).** Slot `tabard` (between chest and hands in the dressing room). Three kinds of item:
 front flap only (`only: ["front"]` — the footman's "bottom tabard", a reverse cloak), front + back flaps, and the
@@ -171,6 +178,54 @@ colors: { primary?, secondary?, accent? }, slots: { <slot>: { item?, ref?: { gam
 - Tests: `tests/preset.test.js` (round trip, every migration, missing gear, per-game maps, one traveller through
   Oathwild → Wyrmroad → the dressing room).
 
+### 2f. Armour sets — levelling-gear style (armour pilot, 2026-12-02)
+Owner: proper sets that read as armour, not skin-tight clothing — big boots with cuffs, big gauntlets with cuffs,
+shoulder pads, layered chests, a belt and bracers, a helmet that is a different KIND of headpiece in every set
+("don't generate 4 different hoods… think crowns, tiara, bandit masks"). The pilot is one set per armour type:
+Bellflower (cloth), Nightjar (leather), Stonereach (mail), Highmoor (plate). A set =
+| Piece | Slot | Made of |
+|---|---|---|
+| headpiece | `head` | a prop (tb_prop.py shapes: `circlet` + `tiara`, `mask` = bandana + kerchief, `hood` + `helm` = coif under a nasal helm, `sallet`) |
+| shoulder guards | `shoulders` | `pauldron_bulwark` + parts `roll` (padded roll), `tassels` (cloth tabs), `tiers` (three lames), `guard` (upright neck plate), `build.scale` |
+| chest | `chest` | the set's body painting (cloth: a robe from its own painting, `bellflower_robe`, + the robe swap-in piece) |
+| belt | `belt` (NEW slot) | a 3D band on the pelvis: shape `belt` (anchor `waist`), parts `buckle`, `pouches`, `sash`, `studs`, `plates`; `build.z/height/thick` |
+| bracers | `bracers` (NEW slot) | a 3D band on each forearm: shape `bracer` (anchor `forearm`, `place.both`), parts `studs`, `ridge`, `laces`, `strap` |
+| gloves | `hands` | the painting's forearms + hands AND a flared 3D cuff on each forearm: shape `gauntlet_cuff` (`build.flare`) |
+| legs | `legs` | the painting |
+| boots | `feet` | the painting's shins + feet AND a big 3D fold-down cuff on each shin: shape `boot_cuff` (parts `fold`, `strap`); `hideWith: ["robe"]` hides it under a robe |
+The forearm painting under a bracer is a sleeve / padding / mail sleeve (painted with the gloves): bracers are only the
+3D band, so they never fight the gloves over the same texture boxes. Belts are never painted (outfit text: "no belt,
+only a plain narrow waistband").
+
+**Bands (belt, bracers, cuffs) — how they fit both bodies.** `limb_fit(kind)` in tb_prop.py measures the skin with
+rays from the bone line outward (32 directions × steps along the bone; the waist: horizontal rays round the pelvis
+bone's vertical line) on BOTH bodies and BOTH sides; each body's radii are divided by its own radius scale (woman:
+forearm 0.775, shin 0.904, waist 0.962 of the man) and the widest wins. `band_rings` + `thick_band` loft a closed band
+(inner wall = skin + pad, outer wall = + thick, rolled `lip` edges). The socket (`sockets` command, anchors `waist`,
+`forearm`, `shin`) scales the band back per body: sideways by the radius scale, along the bone by the length ratio;
+the right side is the left one mirrored (x flipped). Frame: z down the bone (elbow → wrist, knee → ankle; up for the
+waist), y = the body's back, x = y × z. Bracer default t 0.28–0.74 of the forearm, glove cuff 0.70–0.96 (wide at the
+elbow end), boot cuff 0.10–0.40 of the shin (wide at the top).
+**Check:** `tests/qa-poke.mjs` cases `prop:<id>` — idle / walk / run / attack, both bodies, ≤ 1% of the covered body
+points past the band's OUTER wall (an even number of band surfaces between the bone line and the point).
+**Clay first:** `CLAY=1 tools/build-props.sh <id…>` builds each prop, its sheet and a grey stand-in model, so the fit can
+be seen in the dressing room before paying for paint; then `node tools/paint.mjs prop <id>`, `tb_prop.py -- bake <id>`,
+`tb_prop.py -- sockets`.
+**Hair:** thin bands (tiara, circlet) use `hair: 'keep'` — the band rides on the hair; with `under` the hat grid
+(coverage grown 10°) pressed the crown under a band that is not there (bald patches, 2026-12-02). Under any `under`
+hat, a front lock (|φ| < 60°) that would start below the style's own hairline is dropped (hair.js buildLocks): the
+short style's fringe hung as dark slashes over the eyes under the kettle helm.
+**Games without belt / bracers slots** fold them (`js/preset.js SLOT_FOLD`): Oathwild shows the belt with the chest
+armour and the bracers with the gloves (not slots of their own; Oathwild unchanged so far). Other games may keep them.
+**Robes:** the robe's painting is its own outfit (`bellflower_robe`) and is PLAIN below the waist (only the ankle hem
+band): the first one had a cream centre panel down the front, and a panel painted between the legs smeared into gold
+streaks on the robe skirt (the same lesson as the mail legs' strip, §6). `robe_paint.py` TROUSERS lists it, so the
+painted trouser seam between the legs is removed from the skirt.
+**Codex alignment for bands:** wide, short props (belts, cuffs) are aligned by width (`fitWidth: true`): by height the
+3% gate failed 3 times running on a belt only 60 px tall in the sheet.
+**Review:** page tab "Armour sets" (`?tab=sets&pilot=<set>&mode=after|both&view=front|side|back|turn&clip=`): both bodies,
+the turntable, and "Before and after" = the old set of the same type (`sets.<id>.pilot`) beside each body.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in
@@ -184,7 +239,7 @@ trousers outfit) → export → prop places → publish textures (≈4–8 min f
 |---|---|---|
 | Mesh health | `tb_qa.py` | holes, inside-out faces, loose bits, stray objects |
 | Proportions | `tb_measure.py` vs `data/proportions.json` | oversized hands, wrong head count, shoulders |
-| Poke-through | `tests/qa-poke.mjs` | body through robe/cuffs in every clip; saves `build/qa_poke_*.png` at the worst moment, poking points in red |
+| Poke-through | `tests/qa-poke.mjs` | body through robe/cuffs in every clip, and through the armour bands (belts, bracers, glove + boot cuffs: cases `prop:<id>`, §2f); saves `build/qa_poke_*.png` at the worst moment, poking points in red; `QA_POKE_ONLY=<text>` re-runs only matching cases (and keeps the report) |
 | Turntables | `tests/qa-shots.mjs` | 9 angles × idle/walk per body × outfit → `shots/qa/` |
 | Item close-ups | `tests/qa-props.mjs` | every helm/hat/pauldron/cape/shield/weapon (fal too), 4 angles → `shots/qa/props_<slot>_<body>.png` |
 | Head clearance | `tb_prop.py build` / `check` POKE | head points through a helm/hat on either body (`build/prop_<id>_poke.json`) |

@@ -9,7 +9,7 @@
 <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
 </head>
 <body class="tb">
-<!-- Tabard review page. ?tab=dress|compare|crowd  ?body=male|female  ?set=bare|cloth|leather|plate  ?clip=walk
+<!-- Tabard review page. ?tab=dress|sets|compare|crowd  (sets: ?pilot=<set id>&mode=after|both&view=front|side|back|turn)  ?body=male|female  ?set=bare|cloth|leather|plate  ?clip=walk
      window.__tabard = { ready, tab, actors, stats(), errors } for tests (tests/tabard.spec.js). -->
 <header class="tb-top">
   <div class="tb-title">
@@ -18,6 +18,7 @@
   </div>
   <nav class="tb-tabs" role="tablist">
     <button role="tab" data-tab="dress">Dressing room</button>
+    <button role="tab" data-tab="sets">Armour sets</button>
     <button role="tab" data-tab="compare">Comparison</button>
     <button role="tab" data-tab="crowd">Crowd test</button>
   </nav>
@@ -75,6 +76,29 @@
         <h2>Painted texture</h2>
         <p class="tb-note">The whole body is one 1024 × 1024 picture. Each piece of armour repaints only its own boxes.</p>
         <div class="tb-atlas" id="d-atlas"></div>
+      </section>
+    </div>
+
+    <!-- Armour sets (armour pilot 2026-12-02): each new set on both bodies, front / side / back / turntable, before vs after -->
+    <div class="tb-pane" data-pane="sets">
+      <section class="tb-card">
+        <h2>Armour set</h2>
+        <p class="tb-note">The first new set of each armour type, levelling-gear style: big cuffed boots and gloves, shoulder guards, belt and bracers as their own pieces.</p>
+        <div class="tb-chips" id="s-sets"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Show</h2>
+        <div class="tb-chips" id="s-mode"></div>
+        <ol class="tb-legend" id="s-legend"></ol>
+      </section>
+      <section class="tb-card">
+        <h2>View</h2>
+        <div class="tb-chips" id="s-view"></div>
+        <div class="tb-chips tb-gap" id="s-clips"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Pieces</h2>
+        <dl class="tb-stats tb-pieces" id="s-pieces"></dl>
       </section>
     </div>
 

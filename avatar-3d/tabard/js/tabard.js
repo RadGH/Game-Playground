@@ -10,7 +10,8 @@
 //                painting (models/<body>/<outfit>.webp). Swapping a chest piece = re-copying three boxes. No new mesh.
 //   2. geosets — swap-in mesh pieces inside the body file (robe skirt, boot cuffs, gauntlet cuffs), turned on by items
 //                (`geosets`) and forced off by others (`hides`). They share the body's painted texture.
-//   3. attach  — separate small models (helm, pauldrons, cape, weapons, shield) on bones (data/props.json sockets).
+//   3. attach  — separate small models (helm, pauldrons, cape, weapons, shield, belt, bracers, glove + boot cuffs) on
+//                bones (data/props.json sockets).
 //                Also every fal.ai weapon: equip('mainhand', 'fal:sword') (see loadTabardData / falItems).
 // Body + geosets = one material, one texture; each prop is one more draw call.
 //
@@ -290,7 +291,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     for (const id of Object.values(worn)) { const it = D.items.items[id]; if (it) { (it.geosets || []).forEach(x => on.add(x)); (it.hides || []).forEach(x => off.add(x)); } }
     const done = () => {
       if (keepCanvas) { if (tex.image !== canvas) tex.image = canvas; tex.needsUpdate = true; }
-      for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule();
+      for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule(); hideRule();
       return keepCanvas ? null : settle(canvas, tex, OUT, () => v === version);   // (createTabard resolves once settled)
     };
     const hit = paintCache.get(pkey);
@@ -404,7 +405,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       }
     }
     if (slot === 'mainhand' && !list.length) holdPole = false;
-    attached[slot] = list; hairRule();
+    attached[slot] = list; hairRule(); hideRule();
     if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
   }
 
@@ -546,6 +547,15 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     }
   }
 
+  // items.json hideWith: [geoset…] — an item's props are hidden while one of those swap-in pieces shows (armour pilot
+  // 2026-12-02: a boot's 3D cuff under a robe, which covers the shins)
+  function hideRule() {
+    const showing = new Set(Object.entries(geosets).filter(([, m]) => m.visible).map(([k]) => k));
+    for (const [slot, list] of Object.entries(attached)) {
+      const hw = D.items.items[worn[slot]]?.hideWith; const hide = !!hw && hw.some(g => showing.has(g));
+      for (const h of list) h.visible = !hide;
+    }
+  }
   function hairRule() {   // a head item's `hair` rule: 'hide' | 'under' | 'keep' (old data: hidesHair = 'hide')
     const h = D.items.items[worn.head], rule = h?.hair && typeof h.hair === 'object' ? h.hair[body] : h?.hair;   // may be per body
     const hide = h ? (rule ? rule === 'hide' : !!h.hidesHair) : false;

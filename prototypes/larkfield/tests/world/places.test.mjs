@@ -85,3 +85,11 @@ test('the same answer every time; an unknown place or spot is null, never a gues
   assert.ok(k && k.exact === false && k.inside && k.kind === 'booth');
   assert.ok(MAP.shopDoors.general_store && MAP.shopDoors.feed_seed);
 });
+
+test('Coldwell farmhouse has its own 12 m plan (round 1 borrowed the 9 m one and stayed solid): Ezra\'s bed, table and armchair inside', async () => {
+  const { checkInterior } = await import('../../js/world/interior.js');
+  const I = places.interiorOf('coldwell_farmhouse');
+  assert.ok(I, 'planned'); assert.equal(I.w, 12);
+  assert.ok(checkInterior(I).ok, JSON.stringify(checkInterior(I).issues));
+  for (const s of ['bed', 'table', 'armchair']) { const r = places.resolve('coldwell', s); assert.ok(r.inside && r.exact !== false, s); }
+});

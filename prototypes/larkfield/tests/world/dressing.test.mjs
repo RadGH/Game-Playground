@@ -38,3 +38,26 @@ test('the sim walks into a fence, a tree and the haycart, and through the field 
   // clutter (the crate by the barn) is walk-through, like the House Kit says
   assert.equal(G.fits(...at([19.4, -17.4])), true, 'a crate is walk-through');
 });
+
+test('the woodpile stands in the open: no dressing tree\'s crown over the stack by the chopping block (round-1 note)', () => {
+  const P = J('../../data/world/places.json'), TK = J('../../../../treekit/data/species.json'), sp = TK.species || TK;
+  const cb = P.farmhouse.spots.chopping_block.at, pile = [cb[0] - 0.1, cb[2] - 3.4], o = map.farm.origin;   // app.js setPlaces
+  for (const t of D.trees) {
+    const s = sp[t.id]; if (!s?.crown?.radius || !t.h) continue;
+    const crown = s.crown.radius * t.h / s.size.height, d = Math.hypot(o[0] + t.at[0] - pile[0], o[1] + t.at[1] - pile[1]);
+    assert.ok(d > crown + 1.5, `${t.id} at ${t.at}: crown ${crown.toFixed(1)} m reaches the woodpile ${d.toFixed(1)} m away`);
+  }
+});
+
+test('the build plots stay bare: no dressing tree, prop, plant or fence on a coop / barn / silo / stable plot, and the sim layout carries them', () => {
+  const B = J('../../data/world/brief.json').places.lark_hollow, P = B.farm.plots;
+  const inn = (p, r, g = 1) => p[0] > r[0] - g && p[0] < r[2] + g && p[1] > r[1] - g && p[1] < r[3] + g;
+  for (const [k, r] of Object.entries(P)) {
+    for (const t of D.trees) assert.ok(!inn(t.at, r), `${t.id} on the ${k} plot`);
+    for (const p of D.props) assert.ok(!inn(p[1], r), `${p[0]} on the ${k} plot`);
+    for (const p of D.plants) assert.ok(!inn(p.at, r, (p.r || 0) + 0.5), `${p.kind} on the ${k} plot`);
+    for (const f of D.fences) assert.ok(!inn(f.a, r, 0) && !inn(f.b, r, 0), `a fence on the ${k} plot`);
+    // the same plot in the sim's 1 m tiles (layout.plots: [i, j, w, h], tile = local + [130, 110])
+    assert.deepEqual(B.layout.plots[k], [r[0] + 130, r[1] + 110, r[2] - r[0], r[3] - r[1]], k);
+  }
+});

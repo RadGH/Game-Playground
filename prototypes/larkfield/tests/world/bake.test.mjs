@@ -64,3 +64,12 @@ test('places, towns and the state layer have the shapes the sim reads', () => {
   for (const s of ['town', 'lark_hollow', 'coldwell']) assert.ok(MAP.lamps.some(l => l.settlement === s), s + ' lamps');
   assert.ok(MAP.crossings[0].bridge.y > MAP.crossings[0].surface + 1, 'the bridge clears the river');
 });
+
+test('the road graph is ONE piece: the farm lane, the town streets, the lake path and every settlement join (round-1 note: it came in 3)', () => {
+  const g = J('nav/roads.json'), adj = g.nodes.map(() => []);
+  for (const [a, b] of g.edges) { adj[a].push(b); adj[b].push(a); }
+  const seen = new Uint8Array(g.nodes.length), st = [0]; seen[0] = 1;
+  while (st.length) { const u = st.pop(); for (const v of adj[u]) if (!seen[v]) { seen[v] = 1; st.push(v); } }
+  assert.equal(seen.reduce((a, b) => a + b, 0), g.nodes.length, 'every node reached from the first');
+  assert.equal(g.edges.filter(e => e[3] === 'join').length, 0, 'joined by real streets, not by stitched-in paths');
+});

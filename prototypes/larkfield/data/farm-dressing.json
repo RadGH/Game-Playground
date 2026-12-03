@@ -11,7 +11,7 @@
   { "id": "oak", "at": [13, -44], "h": 22 },
   { "id": "maple", "at": [24, -40], "h": 19 },
   { "id": "beech", "at": [36, -45], "h": 24 },
-  { "id": "ancient_oak", "at": [-25, -25], "h": 26 },
+  { "id": "ancient_oak", "at": [-30, -34], "h": 26 },
   { "id": "apple", "at": [-28, -10] },
   { "id": "apple", "at": [-33, -2] },
   { "id": "silver_birch", "at": [16, 12], "h": 18 },
@@ -31,11 +31,11 @@
   { "id": "shrub_berry", "at": [14, -31] },
   { "id": "shrub", "at": [-16, 18] },
   { "id": "shrub_tall", "at": [12, 30] },
-  { "id": "elderflower", "at": [-36, 16] },
+  { "id": "elderflower", "at": [-32, 30] },
   { "id": "berry_bush", "at": [30, 6] },
   { "id": "oak", "at": [-19, 1], "h": 22 },
   { "id": "oak", "at": [13, 3], "h": 21 },
-  { "id": "beech", "at": [-34, 20], "h": 22 },
+  { "id": "beech", "at": [-74, 14], "h": 22 },
   { "id": "pear", "at": [-36, -4] }
  ],
  "fences": [

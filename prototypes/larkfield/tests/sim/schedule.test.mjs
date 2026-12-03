@@ -38,7 +38,8 @@ test('every round-1 person resolves to a real place at every block, every weekda
 });
 
 test('nobody stands inside a wall: every spot is ≥ 0.5 m from a building\'s walls', () => {
-  const walls = Object.values(town.places).filter(p => p?.box).map(p => p.box);
+  // a baked place's own box wins over the fixture's stand-in box (helper A, round 3: Coldwell's farmhouse is furnished now)
+  const walls = Object.entries(town.places).filter(([, p]) => p?.box).map(([k, p]) => realWithPos[k]?.box || p.box);
   const distToBox = ([x, , z], [x0, z0, x1, z1]) => {
     const inside = x > x0 && x < x1 && z > z0 && z < z1;
     const d = inside ? Math.min(x - x0, x1 - x, z - z0, z1 - z) : Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));

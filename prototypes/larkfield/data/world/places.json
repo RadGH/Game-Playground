@@ -3448,11 +3448,11 @@
  "coldwell": {
   "name": "Coldwell farm",
   "settlement": "coldwell",
-  "lot": null,
-  "door": "farmhouse.farmhouse-door",
+  "lot": "farmhouse",
+  "door": "coldwell.farmhouse.farmhouse-door",
   "spots": {
    "east_field_gate": {
-    "ref": "east-field-gate",
+    "ref": "coldwell.east-field-gate",
     "at": [
      -102.2,
      10.99,
@@ -3463,7 +3463,7 @@
     "inside": false
    },
    "west_field_gate": {
-    "ref": "west-field-gate",
+    "ref": "coldwell.west-field-gate",
     "at": [
      -117.8,
      10.99,
@@ -3474,7 +3474,7 @@
     "inside": false
    },
    "silo_chute": {
-    "ref": "silo-chute",
+    "ref": "coldwell.silo-chute",
     "at": [
      -80.4,
      10.99,
@@ -3485,7 +3485,7 @@
     "inside": false
    },
    "coop_door": {
-    "ref": "coop-door",
+    "ref": "coldwell.coop-door",
     "at": [
      -121.5,
      10.99,
@@ -3496,7 +3496,7 @@
     "inside": false
    },
    "hen_run_feed": {
-    "ref": "hen-run-feed",
+    "ref": "coldwell.hen-run-feed",
     "at": [
      -116.5,
      10.99,
@@ -3507,7 +3507,7 @@
     "inside": false
    },
    "water_trough": {
-    "ref": "water-trough",
+    "ref": "coldwell.water-trough",
     "at": [
      -103.1,
      10.99,
@@ -3518,7 +3518,7 @@
     "inside": false
    },
    "well": {
-    "ref": "well",
+    "ref": "coldwell.well",
     "at": [
      -118.5,
      10.99,
@@ -3529,7 +3529,7 @@
     "inside": false
    },
    "shipping_crate": {
-    "ref": "shipping-crate",
+    "ref": "coldwell.shipping-crate",
     "at": [
      -106.7,
      10.99,
@@ -3540,7 +3540,7 @@
     "inside": false
    },
    "mailbox": {
-    "ref": "mailbox",
+    "ref": "coldwell.mailbox",
     "at": [
      -106.2,
      10.99,
@@ -3551,7 +3551,7 @@
     "inside": false
    },
    "house_parking": {
-    "ref": "house-parking",
+    "ref": "coldwell.house-parking",
     "at": [
      -118,
      10.99,
@@ -3562,7 +3562,7 @@
     "inside": false
    },
    "yard_truck_turns_here": {
-    "ref": "yard-truck-turns-here",
+    "ref": "coldwell.yard-truck-turns-here",
     "at": [
      -116,
      10.99,
@@ -3573,7 +3573,7 @@
     "inside": false
    },
    "farmyard": {
-    "ref": "farmyard",
+    "ref": "coldwell.farmyard",
     "at": [
      -116,
      10.99,
@@ -3584,7 +3584,7 @@
     "inside": false
    },
    "evening_rounds_fields_and_coop": {
-    "ref": "evening-rounds-fields-and-coop",
+    "ref": "coldwell.evening-rounds-fields-and-coop",
     "at": [
      -113,
      10.99,
@@ -3595,7 +3595,7 @@
     "inside": false
    },
    "yard": {
-    "ref": "farmyard",
+    "ref": "coldwell.farmyard",
     "at": [
      -116,
      10.99,
@@ -3606,7 +3606,7 @@
     "inside": false
    },
    "field": {
-    "ref": "east-field-gate",
+    "ref": "coldwell.east-field-gate",
     "at": [
      -102.2,
      10.99,
@@ -3617,18 +3617,18 @@
     "inside": false
    },
    "porch": {
-    "ref": "farmhouse.porch-bench",
+    "ref": "coldwell.farmhouse.porch-bench",
     "at": [
-     -369,
-     10.51,
-     42.6
+     -125.4,
+     10.99,
+     35.4
     ],
     "kind": "sit",
-    "facing": 0,
+    "facing": 1.57,
     "inside": false
    },
    "barn": {
-    "ref": "barn.barn-door-2",
+    "ref": "coldwell.barn.barn-door-2",
     "at": [
      -97.5,
      10.99,
@@ -3639,18 +3639,18 @@
     "inside": false
    },
    "house": {
-    "ref": "farmhouse.farmhouse-door",
+    "ref": "coldwell.farmhouse.farmhouse-door",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -125.9,
+     10.99,
+     37.5
     ],
     "kind": "home",
-    "facing": 0,
+    "facing": 1.57,
     "inside": false
    },
    "fence": {
-    "ref": "west-field-gate",
+    "ref": "coldwell.west-field-gate",
     "at": [
      -117.8,
      10.99,
@@ -3663,54 +3663,51 @@
    "table": {
     "ref": "interior:table",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -128.6,
+     10.99,
+     34.6
     ],
-    "kind": "home",
-    "facing": 0,
-    "inside": false,
-    "exact": false
+    "kind": "chair",
+    "facing": 7.854,
+    "inside": true
    },
    "armchair": {
     "ref": "interior:armchair",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -129.75,
+     10.99,
+     39.6
     ],
-    "kind": "home",
-    "facing": 0,
-    "inside": false,
-    "exact": false
+    "kind": "armchair",
+    "facing": 7.854,
+    "inside": true
    },
    "bed": {
     "ref": "interior:bed",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -130.3,
+     10.99,
+     43.4
     ],
-    "kind": "home",
-    "facing": 0,
-    "inside": false,
-    "exact": false
+    "kind": "bed",
+    "facing": 7.854,
+    "inside": true
    },
    "desk": {
     "ref": "interior:desk",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -128.8,
+     10.99,
+     40.92
     ],
-    "kind": "home",
-    "facing": 0,
-    "inside": false,
+    "kind": "chair",
+    "facing": 7.854,
+    "inside": true,
     "exact": false
    }
   },
   "anchors": {
-   "east-field-gate": {
+   "coldwell.east-field-gate": {
     "at": [
      -102.2,
      -21.4
@@ -3730,7 +3727,7 @@
      "yaw": 3.142
     }
    },
-   "west-field-gate": {
+   "coldwell.west-field-gate": {
     "at": [
      -117.8,
      -20.6
@@ -3750,7 +3747,7 @@
      "yaw": 3.142
     }
    },
-   "silo-chute": {
+   "coldwell.silo-chute": {
     "at": [
      -80.4,
      40
@@ -3759,7 +3756,7 @@
     "type": "work",
     "name": "Silo chute"
    },
-   "coop-door": {
+   "coldwell.coop-door": {
     "at": [
      -121.5,
      -0.4
@@ -3768,7 +3765,7 @@
     "type": "animals",
     "name": "Coop door"
    },
-   "hen-run-feed": {
+   "coldwell.hen-run-feed": {
     "at": [
      -116.5,
      -0.3
@@ -3777,7 +3774,7 @@
     "type": "animals",
     "name": "Hen run feed"
    },
-   "water-trough": {
+   "coldwell.water-trough": {
     "at": [
      -103.1,
      10
@@ -3786,7 +3783,7 @@
     "type": "animals",
     "name": "Water trough"
    },
-   "well": {
+   "coldwell.well": {
     "at": [
      -118.5,
      34
@@ -3795,7 +3792,7 @@
     "type": "water",
     "name": "Well"
    },
-   "shipping-crate": {
+   "coldwell.shipping-crate": {
     "at": [
      -106.7,
      31
@@ -3804,7 +3801,7 @@
     "type": "ship",
     "name": "Shipping crate"
    },
-   "mailbox": {
+   "coldwell.mailbox": {
     "at": [
      -106.2,
      56.4
@@ -3813,7 +3810,7 @@
     "type": "mail",
     "name": "Mailbox"
    },
-   "house-parking": {
+   "coldwell.house-parking": {
     "at": [
      -118,
      45.5
@@ -3823,7 +3820,7 @@
     "name": "House parking",
     "vehicle": "pickup"
    },
-   "yard-truck-turns-here": {
+   "coldwell.yard-truck-turns-here": {
     "at": [
      -116,
      19
@@ -3833,7 +3830,7 @@
     "name": "Yard (truck turns here)",
     "vehicle": "truck"
    },
-   "farmyard": {
+   "coldwell.farmyard": {
     "at": [
      -116,
      7
@@ -3842,7 +3839,7 @@
     "type": "chat",
     "name": "Farmyard"
    },
-   "evening-rounds-fields-and-coop": {
+   "coldwell.evening-rounds-fields-and-coop": {
     "at": [
      -113,
      27
@@ -3874,11 +3871,17 @@
     ]
    }
   },
-  "interior": null,
+  "interior": "coldwell_farmhouse",
   "at": [
-   -366,
-   10.51,
-   42.1
+   -125.9,
+   10.99,
+   37.5
+  ],
+  "box": [
+   -133,
+   33,
+   -127,
+   45
   ]
  },
  "coldwell_farmhouse": {
@@ -3886,32 +3889,32 @@
   "settlement": "coldwell",
   "lot": "farmhouse",
   "role": "home",
-  "door": "farmhouse.farmhouse-door",
+  "door": "coldwell.farmhouse.farmhouse-door",
   "spots": {
    "door": {
-    "ref": "farmhouse.farmhouse-door",
+    "ref": "coldwell.farmhouse.farmhouse-door",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -125.9,
+     10.99,
+     37.5
     ],
     "kind": "home",
-    "facing": 0,
+    "facing": 1.57,
     "inside": false
    },
    "porch_bench": {
-    "ref": "farmhouse.porch-bench",
+    "ref": "coldwell.farmhouse.porch-bench",
     "at": [
-     -369,
-     10.51,
-     42.6
+     -125.4,
+     10.99,
+     35.4
     ],
     "kind": "sit",
-    "facing": 0,
+    "facing": 1.57,
     "inside": false
    },
    "chopping_block_woodpile": {
-    "ref": "farmhouse.chopping-block-woodpile",
+    "ref": "coldwell.farmhouse.chopping-block-woodpile",
     "at": [
      -134.5,
      10.99,
@@ -3922,7 +3925,7 @@
     "inside": false
    },
    "kitchen_garden": {
-    "ref": "farmhouse.kitchen-garden",
+    "ref": "coldwell.farmhouse.kitchen-garden",
     "at": [
      -137,
      10.99,
@@ -3934,7 +3937,7 @@
    }
   },
   "anchors": {
-   "farmhouse.farmhouse-door": {
+   "coldwell.farmhouse.farmhouse-door": {
     "at": [
      -125.899,
      37.502
@@ -3943,7 +3946,7 @@
     "type": "home",
     "name": "Farmhouse door"
    },
-   "farmhouse.porch-bench": {
+   "coldwell.farmhouse.porch-bench": {
     "at": [
      -125.399,
      35.402
@@ -3952,7 +3955,7 @@
     "type": "sit",
     "name": "Porch bench"
    },
-   "farmhouse.chopping-block-woodpile": {
+   "coldwell.farmhouse.chopping-block-woodpile": {
     "at": [
      -134.498,
      34.598
@@ -3961,7 +3964,7 @@
     "type": "work",
     "name": "Chopping block (woodpile)"
    },
-   "farmhouse.kitchen-garden": {
+   "coldwell.farmhouse.kitchen-garden": {
     "at": [
      -137,
      38.397
@@ -3971,11 +3974,11 @@
     "name": "Kitchen garden"
    }
   },
-  "interior": "farmhouse",
+  "interior": "coldwell_farmhouse",
   "at": [
-   -366,
-   10.51,
-   42.1
+   -125.9,
+   10.99,
+   37.5
   ],
   "box": [
    -133,
@@ -3989,14 +3992,14 @@
   "settlement": "coldwell",
   "lot": "barn",
   "role": "farm",
-  "door": "barn.barn-door",
+  "door": "coldwell.barn.barn-door",
   "hours": {
    "open": 5,
    "close": 20
   },
   "spots": {
    "door": {
-    "ref": "barn.barn-door",
+    "ref": "coldwell.barn.barn-door",
     "at": [
      -96.6,
      10.99,
@@ -4007,7 +4010,7 @@
     "inside": false
    },
    "barn_hay": {
-    "ref": "barn.barn-hay",
+    "ref": "coldwell.barn.barn-hay",
     "at": [
      -97.5,
      10.99,
@@ -4018,7 +4021,7 @@
     "inside": false
    },
    "barn_door": {
-    "ref": "barn.barn-door-2",
+    "ref": "coldwell.barn.barn-door-2",
     "at": [
      -97.5,
      10.99,
@@ -4030,7 +4033,7 @@
    }
   },
   "anchors": {
-   "barn.barn-door": {
+   "coldwell.barn.barn-door": {
     "at": [
      -96.6,
      19.501
@@ -4043,7 +4046,7 @@
      "close": 20
     }
    },
-   "barn.barn-hay": {
+   "coldwell.barn.barn-hay": {
     "at": [
      -97.501,
      18.001
@@ -4056,7 +4059,7 @@
      "close": 20
     }
    },
-   "barn.barn-door-2": {
+   "coldwell.barn.barn-door-2": {
     "at": [
      -97.499,
      24.001
@@ -4087,10 +4090,10 @@
   "settlement": "coldwell",
   "lot": "shed",
   "role": "farm",
-  "door": "shed.tractor-shed-door",
+  "door": "coldwell.shed.tractor-shed-door",
   "spots": {
    "door": {
-    "ref": "shed.tractor-shed-door",
+    "ref": "coldwell.shed.tractor-shed-door",
     "at": [
      -98.6,
      10.99,
@@ -4101,7 +4104,7 @@
     "inside": false
    },
    "tractor_bay": {
-    "ref": "shed.tractor-bay",
+    "ref": "coldwell.shed.tractor-bay",
     "at": [
      -100.5,
      10.99,
@@ -4113,7 +4116,7 @@
    }
   },
   "anchors": {
-   "shed.tractor-shed-door": {
+   "coldwell.shed.tractor-shed-door": {
     "at": [
      -98.601,
      4.001
@@ -4122,7 +4125,7 @@
     "type": "door",
     "name": "Tractor shed door"
    },
-   "shed.tractor-bay": {
+   "coldwell.shed.tractor-bay": {
     "at": [
      -100.5,
      5.502
@@ -4165,9 +4168,9 @@
    "well": {
     "ref": "well",
     "at": [
-     -118.5,
-     10.99,
-     34
+     -380,
+     10.51,
+     68.2
     ],
     "kind": "water",
     "facing": 0,
@@ -4176,9 +4179,9 @@
    "mailbox": {
     "ref": "mailbox",
     "at": [
-     -106.2,
-     10.99,
-     56.4
+     -236,
+     10.51,
+     55.2
     ],
     "kind": "mail",
     "facing": 0,
@@ -4187,9 +4190,9 @@
    "farmyard": {
     "ref": "farmyard",
     "at": [
-     -116,
-     10.99,
-     7
+     -350,
+     10.51,
+     58
     ],
     "kind": "chat",
     "facing": 0,
@@ -4253,9 +4256,9 @@
    "gate": {
     "ref": "mailbox",
     "at": [
-     -106.2,
-     10.99,
-     56.4
+     -236,
+     10.51,
+     55.2
     ],
     "kind": "mail",
     "facing": 0,

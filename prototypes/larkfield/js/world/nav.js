@@ -79,3 +79,33 @@ export function createNav({ map, graph, navTile, state = null, cross = null }) {
   }
   return { cellAt, passable, gridPath, roadPath, path, nearestNode };
 }
+
+/**
+ * Join a road graph into ONE piece (the bake runs it, round 3; js/sim/ground.js does the same at load for older bakes):
+ * while there is more than one connected piece, the closest node pair between a smaller piece and the biggest is linked
+ * by a walked 2 m grid path (new nodes along it, edges named 'join'), or a straight 'join' edge if no path is found.
+ * makeNav(graph) → a createNav over the same grids. Returns { nodes, edges, joins }.
+ */
+export function joinGraph(graph, makeNav) {
+  const g = { nodes: graph.nodes.map(p => p.slice()), edges: graph.edges.map(e => e.slice()) };
+  const nav = makeNav(g), joins = [];
+  for (let guard = 0; guard < 40; guard++) {
+    const adj = g.nodes.map(() => []); for (const [a, b] of g.edges) { adj[a].push(b); adj[b].push(a); }
+    const comp = new Int32Array(g.nodes.length).fill(-1), size = []; let c = 0;
+    for (let i = 0; i < g.nodes.length; i++) if (comp[i] < 0) { const st = [i]; comp[i] = c; size[c] = 0; while (st.length) { const u = st.pop(); size[c]++; for (const v of adj[u]) if (comp[v] < 0) { comp[v] = c; st.push(v); } } c++; }
+    if (c < 2) break;
+    const main = size.indexOf(Math.max(...size));
+    let best = null;
+    for (let i = 0; i < g.nodes.length; i++) if (comp[i] !== main) for (let j = 0; j < g.nodes.length; j++) if (comp[j] === main) {
+      const d = Math.hypot(g.nodes[i][0] - g.nodes[j][0], g.nodes[i][1] - g.nodes[j][1]); if (!best || d < best.d) best = { d, i, j };
+    }
+    const p = nav.gridPath(g.nodes[best.i], g.nodes[best.j], { maxNodes: 200000 });
+    if (!p) { g.edges.push([best.i, best.j, best.d, 'join']); joins.push({ ...best, straight: true }); continue; }
+    let prev = best.i;
+    for (const q of p.slice(1, -1)) { g.nodes.push([q[0], q[1]]); const k = g.nodes.length - 1; g.edges.push([prev, k, Math.hypot(q[0] - g.nodes[prev][0], q[1] - g.nodes[prev][1]), 'join']); prev = k; }
+    g.edges.push([prev, best.j, Math.hypot(g.nodes[best.j][0] - g.nodes[prev][0], g.nodes[best.j][1] - g.nodes[prev][1]), 'join']);
+    joins.push({ ...best, steps: p.length });
+  }
+  g.joins = joins;
+  return g;
+}

@@ -8,7 +8,7 @@
 //            behind its switch (off until the owner has looked).
 // "Larkfield camera": the game's own view — looking north, pitched 50°, ~18 m across the short side, drawn on a coarse
 // pixel grid (216 cells across the short side) — so we see what a player sees. "Free camera" orbits.
-import { loadAnimal } from '../models.js';
+import { loadAnimal, loadPet, RIGS } from '../models.js';
 import { loadYoung, YOUNG } from '../young.js';
 import { createPoser, POSE_CLIPS } from '../poses.js';
 import { createFarmAnimals, FARM_KINDS, FARM_LOOK } from '../farm.js';
@@ -19,7 +19,7 @@ import { QUAD_RIG } from '../gait.js';
 import { createHouseKit } from '../../../housekit/js/housekit.js';
 import { makeTree } from '../../../treekit/js/kit.js';
 
-const MODES = ['day', 'poses', 'young', 'birds'];
+const MODES = ['day', 'poses', 'young', 'birds', 'pets'];
 let HK = null;
 const houseKit = () => (HK ||= createHouseKit({ quality: 'medium' }));
 
@@ -60,7 +60,7 @@ export async function mount(ctx) {
   }
 
   const side = ui.card('Farm animals', 'Larkfield round 3: how the farm animals live and look from the game\'s top-down camera.');
-  ui.seg(side, 'Show', [['day', 'Farm day'], ['poses', 'Poses'], ['young', 'Young'], ['birds', 'Valley birds']], st.mode, v => go({ mode: v }));
+  ui.seg(side, 'Show', [['day', 'Farm day'], ['poses', 'Poses'], ['young', 'Young'], ['birds', 'Valley birds'], ['pets', 'Pet test']], st.mode, v => go({ mode: v }));
   ui.seg(side, 'Camera', [['lark', 'Larkfield camera'], ['free', 'Free camera']], st.cam, v => { st.cam = v; url(); applyCamera(); });
   const more = ui.card(null, null);
   function url() { const u = new URL(location.href); for (const [k, v] of Object.entries({ mode: st.mode, cam: st.cam, size: st.size, time: st.time, clip: st.clip, season: st.season, bt: st.bt, geese: st.geese ? 1 : 0 })) u.searchParams.set(k, v); history.replaceState(null, '', u); }
@@ -279,9 +279,52 @@ export async function mount(ctx) {
     window.__fk.valley = { plan, roofs: roofs.length, fences: fences.length };
   }
 
+  // ================================================================= PET TEST (F5: CC0 finds vs the fal village dog and cat vs the code-built pet kit)
+  if (st.mode === 'pets') {
+    const rows = [
+      ['Free CC0 (Quaternius)', -4, ['shiba_cc0', 'husky_cc0', 'dog_cc0', 'pug_cc0', 'cat_cc0'].map(id => ({ id }))],
+      ['fal.ai (paid, have)', 0, ['fa_dog', 'fa_cat'].map(id => ({ id }))],
+      ['Code-built pet kit (js/pets.js)', 4, [
+        { pet: { species: 'dog', type: 'collie', coat: { pattern: 'tricolour', base: 'black', second: 'white', third: 'tan' } } },
+        { pet: { species: 'dog', type: 'retriever', coat: { pattern: 'solid', base: 'gold' } } },
+        { pet: { species: 'dog', type: 'terrier', coat: { pattern: 'black-and-tan', base: 'black', third: 'tan' } } },
+        { pet: { species: 'dog', type: 'low_herder', coat: { pattern: 'bicolour', base: 'red', second: 'white' } } },
+        { pet: { species: 'dog', type: 'sled', coat: { pattern: 'sable', base: 'grey', second: 'white', third: 'black' }, eyes: 'blue' } },
+        { pet: { species: 'dog', type: 'long_hound', coat: { pattern: 'solid', base: 'chocolate' } } },
+        { pet: { species: 'dog', type: 'mastiff', coat: { pattern: 'brindle', base: 'fawn', third: 'brown' } } },
+        { pet: { species: 'cat', type: 'shorthair', coat: { pattern: 'tabby', base: 'ginger', second: 'cream', third: 'red' }, eyes: 'green' } },
+        { pet: { species: 'cat', type: 'shorthair', coat: { pattern: 'tuxedo', base: 'black', second: 'white' } } },
+        { pet: { species: 'cat', type: 'longhair', coat: { pattern: 'calico', base: 'white', second: 'white', third: 'ginger' } } },
+        { pet: { species: 'cat', type: 'point', coat: { pattern: 'points', base: 'cream', third: 'brown' }, eyes: 'blue' } },
+      ]],
+    ];
+    const all = [];
+    for (const [name, z, list] of rows) {
+      let x = -((list.length - 1) * 1.35) / 2;
+      for (const it of list) {
+        try {
+          const a = it.pet ? loadPet({ ...it.pet, seed: all.length }) : await loadAnimal(it.id);
+          a.group.position.set(x, 0, z); a.group.scale.multiplyScalar(readScale(a.pet ? a.pet.species : RIGS.models[it.id].kind)); root.add(a.group); all.push(a);
+          const def = it.pet ? null : RIGS.models[it.id];
+          label(it.pet ? a.pet.label : def.label.replace(/ \(.*$/, ''), `${a.stats.triangles} triangles`, new THREE.Vector3(x, (a.def.height || 0.5) + 0.35, z));
+        } catch (e) { console.warn('pet', it, e.message); }
+        x += 1.35;
+      }
+      label(name, null, new THREE.Vector3(-((list.length + 1) * 1.35) / 2 - 1.2, 0.4, z));
+    }
+    const c2 = ui.card('Pet test', 'The owner\'s pets (ruling 14): free CC0 dog and cat models, the fal.ai village dog and cat we already have, and the code-built pet kit — same light, same gait.');
+    st.walk = q.get('walk') === '1';
+    ui.seg(c2, 'Move', [['stand', 'Standing'], ['walk', 'Walking']], st.walk ? 'walk' : 'stand', v => { st.walk = v === 'walk'; });
+    ui.seg(c2, 'Size', [['farm', 'Farm-camera size'], ['true', 'True size']], st.size, v => go({ size: v }));
+    focus.set(0, 0.3, 0);
+    ticks.push(dt => { for (const a of all) a.update(dt, st.walk ? { fallback: 1.2 } : { speed: 0 }); });
+    hudRows = () => [['Pets', String(all.length)]];
+  }
+
   frameSun(new THREE.Vector3(focus.x, 0, focus.z), 40);
   applyCamera();
   if (st.cam === 'free') {
+    if (st.mode === 'pets') { camera.position.set(0, 7, 13); controls.target.copy(focus); controls.update(); }
     if (st.mode === 'poses' || st.mode === 'young') { const span = st.mode === 'young' ? 27 : 21; camera.position.set(focus.x, 4.5, span * 0.95); controls.target.copy(focus); controls.update(); }
   }
   ctx.setHint(st.cam === 'lark' ? 'Larkfield camera: the game\'s own view and pixel grid. Switch to Free camera to orbit.' : 'Drag to orbit, scroll to zoom.');

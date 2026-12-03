@@ -120,6 +120,47 @@
      "BackLeg.R_end"
     ]
    }
+  },
+  "quaternius_pug": {
+   "about": "Quaternius Pug (CC0, poly.pizza) — Hips / Back / Shoulders / Neck / Head; legs shoulder → upper → lower, the four feet hang off the root (IK targets the gait carries, like the stag's hooves). Only Idle and Jump clips: the gait walks it.",
+   "hips": "Hips",
+   "spine": [
+    "Back",
+    "Shoulders"
+   ],
+   "neck": [
+    "Neck"
+   ],
+   "head": "Head",
+   "tail": [],
+   "legs": {
+    "lf": [
+     "FrontLeg.L",
+     "FrontUpLeg.L",
+     "FrontLowLeg.L"
+    ],
+    "rf": [
+     "FrontLeg.R",
+     "FrontUpLeg.R",
+     "FrontLowLeg.R"
+    ],
+    "lh": [
+     "BackLeg.L",
+     "BackUpLeg.L",
+     "BackLowLeg.L"
+    ],
+    "rh": [
+     "BackLeg.R",
+     "BackUpLeg.R",
+     "BackLowLeg.R"
+    ]
+   },
+   "hoofs": {
+    "lf": "FrontFoot.L",
+    "rf": "FrontFoot.R",
+    "lh": "BackFoot.L",
+    "rh": "BackFoot.R"
+   }
   }
  },
  "models": {
@@ -897,6 +938,76 @@
    "cost": 0.5,
    "role": "scenery",
    "set": "fauna"
+  },
+  "shiba_cc0": {
+   "label": "Shiba Inu (free CC0, Quaternius — pet test)",
+   "kind": "dog",
+   "file": "faunakit/assets/pets-cc0/polypizza-quaternius-shiba/shiba.glb",
+   "rig": "quaternius_animal",
+   "height": 0.62,
+   "hip": 0.36,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius, poly.pizza \"Public Domain (CC0)\")",
+   "cost": 0,
+   "treat": "cc0",
+   "role": "pet",
+   "source": "https://poly.pizza/m/y4wdQpg767"
+  },
+  "husky_cc0": {
+   "label": "Husky (free CC0, Quaternius — pet test)",
+   "kind": "dog",
+   "file": "faunakit/assets/pets-cc0/polypizza-quaternius-husky/husky.glb",
+   "rig": "quaternius_animal",
+   "height": 0.78,
+   "hip": 0.46,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius, poly.pizza \"Public Domain (CC0)\")",
+   "cost": 0,
+   "treat": "cc0",
+   "role": "pet",
+   "source": "https://poly.pizza/m/wcWiuEqwzq"
+  },
+  "dog_cc0": {
+   "label": "Dog (free CC0, Quaternius — pet test)",
+   "kind": "dog",
+   "file": "faunakit/assets/pets-cc0/polypizza-quaternius-dog/dog.glb",
+   "rig": "quaternius_farm",
+   "height": 0.62,
+   "hip": 0.36,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius, poly.pizza \"Public Domain (CC0)\")",
+   "cost": 0,
+   "treat": "cc0",
+   "role": "pet",
+   "source": "https://poly.pizza/m/2kUk0QqpCg"
+  },
+  "cat_cc0": {
+   "label": "Cat (free CC0, Quaternius — pet test)",
+   "kind": "cat",
+   "file": "faunakit/assets/pets-cc0/polypizza-quaternius-cat/cat.glb",
+   "rig": "quaternius_farm",
+   "height": 0.34,
+   "hip": 0.2,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius, poly.pizza \"Public Domain (CC0)\")",
+   "cost": 0,
+   "treat": "cc0",
+   "role": "pet",
+   "source": "https://poly.pizza/m/qKICY6xla2"
+  },
+  "pug_cc0": {
+   "label": "Pug (free CC0, Quaternius — pet test)",
+   "kind": "dog",
+   "file": "faunakit/assets/pets-cc0/polypizza-quaternius-pug/pug.glb",
+   "rig": "quaternius_pug",
+   "height": 0.36,
+   "hip": 0.22,
+   "style": {},
+   "licence": "CC0 1.0 (Quaternius, poly.pizza \"Public Domain (CC0)\")",
+   "cost": 0,
+   "treat": "cc0",
+   "role": "pet",
+   "source": "https://poly.pizza/m/1gXKv15ik8"
   }
  }
 }

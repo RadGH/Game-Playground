@@ -45,7 +45,7 @@ export const FARM_KINDS = Object.freeze({
  * true. The crowd bodies grow with them (createFarmAnimals({ readable: true }), the default), so nobody overlaps.
  * Picked from the Farm view's 'Farm-camera size' / 'True size' screenshots (faunakit/shots/farm-*.png).
  */
-export const FARM_LOOK = Object.freeze({ chicken: 2, hen: 2, chick: 2.4, duck: 1.8, duckling: 2.2, goose: 1.5, rabbit: 1.9, bee: 5, cow: 1, sheep: 1.05, goat: 1.1, pig: 1.05, horse: 1, pony: 1, donkey: 1, llama: 1 });
+export const FARM_LOOK = Object.freeze({ chicken: 2, hen: 2, chick: 2.4, duck: 1.8, duckling: 2.2, goose: 1.5, rabbit: 1.9, bee: 5, dog: 1.4, cat: 1.6, cow: 1, sheep: 1.05, goat: 1.1, pig: 1.05, horse: 1, pony: 1, donkey: 1, llama: 1 });
 
 /** The farm day (game minutes from midnight): out from, dusk (everyone walks in), and the weather that sends them in. */
 export const FARM_DAY = Object.freeze({ outFrom: 6 * 60, dusk: 19 * 60 + 30, badWeather: ['rain', 'storm', 'snow'] });

@@ -848,6 +848,7 @@ export async function startApp() {
   const DEV = new URLSearchParams(location.search).get('dev') === '1';
   const seat0 = () => { const q = mySeat(); return q ? { vehicle: q.v.id, kind: q.v.kind, seat: q.seat, driver: q.driver, speed: +(q.v.speed || 0).toFixed(2), trailer: q.v.trailer || null, implement: q.v.implement || null, drawn: G.drive ? G.drive.cur.pos.map(v => +v.toFixed(2)) : null } : null; };
   window.gameEye = {
+    drawsBy: () => (R ? R.drawsBy() : null),
     state() {
       const me = G.snap?.me, c = G.snap?.clock;
       return {

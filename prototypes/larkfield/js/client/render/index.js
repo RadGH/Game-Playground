@@ -318,6 +318,21 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
         return true;
       });
     },
+    /** testers: what the main view draws now, by the scene's top groups (visible meshes in the frustum × their materials) */
+    drawsBy() {
+      const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.camera.projectionMatrix, cam.camera.matrixWorldInverse));
+      const out = {};
+      const walk = (o, key, depth) => {
+        if (!o.visible) return;
+        if ((o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine) && o.layers.test(cam.camera.layers) && (!o.frustumCulled || fr.intersectsObject(o))) {
+          const n = Array.isArray(o.material) ? Math.max(1, o.geometry?.groups?.length || o.material.length) : 1;
+          out[key] = (out[key] || 0) + n;
+        }
+        for (const c of o.children) walk(c, depth < 3 || (key.includes('farm debris') && depth < 5) ? key + '/' + (c.name || c.type) : key, depth + 1);
+      };
+      for (const c of scene.children) walk(c, c.name || c.type, 1);
+      return Object.fromEntries(Object.entries(out).sort((x, y) => y[1] - x[1]));
+    },
     stats() {
       const p = three.info.programs?.length ?? 0;
       return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, zoomM: +cam.zoomMetres.toFixed(1), chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, life: life?.stats, vehicles: vehicles?.stats, projects: projects ? { pieces: projects.stats.pieces, version: projects.stats.version } : null, birds: birds?.stats, falling: felling.length, people: people.stats, weather: weather.kind, night: sky.state?.night };

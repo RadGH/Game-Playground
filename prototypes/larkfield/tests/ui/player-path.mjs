@@ -682,8 +682,9 @@ async function run(tag) {
     if (coopDoor) { await go([coopDoor[0] + 2, coopDoor[1] + 3], 1.2); await nap(5000); await r3shot('01-hens-out'); }
     // the draw-call budget in the farmyard (PLAN §5.3: ≤ 90 on a mid phone at Low, 140 the ceiling); phones run Low
     await go([-360, 42], 1.5); await nap(3000);
-    { const R0 = (await eye()).render || {}; console.log(`  (${tag} farmyard: ${R0.calls} draw calls (frame ${R0.frameCalls}), ${R0.triangles} triangles, quality ${V.touch ? 'low' : 'medium'})`);
-      check(V.touch ? R0.calls <= 140 : R0.calls <= 300, `farmyard draw calls ${R0.calls} (frame ${R0.frameCalls}; budget ${V.touch ? '90, ceiling 140 at Low' : 'desktop Medium'}), ${Math.round((R0.triangles || 0) / 1000)}k triangles`); }
+    { const R0 = (await eye()).render || {}; console.log(`  (${tag} farmyard: ${R0.calls} draw calls (frame ${R0.frameCalls}), ${R0.triangles} triangles, quality ${V.touch ? 'low' : 'medium'}; by group ${JSON.stringify(await page.evaluate(() => window.gameEye.drawsBy?.()))})`);
+      check(V.touch ? R0.calls <= 90 && R0.triangles <= 300000 : R0.calls <= 300, `farmyard draw calls ${R0.calls} (frame ${R0.frameCalls}; budget ${V.touch ? '90 at Low; triangles ceiling 300k' : 'desktop Medium'}), ${Math.round((R0.triangles || 0) / 1000)}k triangles`); }
+    if (process.env.LF_MEASURE) return;                    // LF_MEASURE=1: stop after the farmyard draw-call count
     const gate = s.life?.pastures?.[0]?.gate;
     if (gate) { await go([gate[0] + 5, gate[1] - 5], 1.5); await nap(15000); await r3shot('02-pasture'); }
     await go([-366, 52], 1.2);                            // out of the herd's way: a farmer in the gate lane holds them up

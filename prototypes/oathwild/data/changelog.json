@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-smoother-swings",
+   "date": "2026-12-03",
+   "title": "Smoother swings and a steadier run",
+   "items": [
+    "Sword slashes now wind up over the shoulder, step in and follow through with the whole body, then settle back into your stance instead of freezing.",
+    "Great swords, axes and hammers: the two-handed swing now comes from over your left shoulder down past your right leg, the overhead cleave lifts in front before it comes down, and both hands stay on the grip through sweeps and spins, with the blade held further out.",
+    "Wand and orb casts are made with your weapon hand, so a shield stays where it is.",
+    "Running is calmer: longer, slower strides at the same speed, arms carried out from the body and knees over the feet.",
+    "A cape worn over a tabard no longer has the tabard’s back flap poking through it, and an open bandit mask is taken off instead of hanging at the neck."
+   ]
+  },
+  {
    "id": "2026-12-03-no-attack-marks",
    "date": "2026-12-03",
    "title": "No ground marks on plain attacks",
@@ -15,7 +27,7 @@
    "title": "Show or hide your helmet and cape",
    "items": [
     "Settings → Game now has your hero's look: Show helmet, Show cape and, while the helmet shows, Face cover open. A hidden helmet or cape still counts for your armour; only your hair shows instead.",
-    "Face cover open raises a visor (the Highmoor sallet, the Ironjaw and Blackthorn helms) or pulls a bandit's mask down to the neck. Closed great helms stay shut.",
+    "Face cover open raises a visor (the Highmoor sallet, the Ironjaw and Blackthorn helms) or takes a bandit's mask off. Closed great helms stay shut.",
     "Everyone near you sees the change at once, and your hero keeps it next time."
    ]
   },

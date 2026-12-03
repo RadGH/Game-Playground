@@ -12,6 +12,8 @@ const { createGait, QUAD_RIG } = await import('../js/gait.js');
 const { createPoser, POSE_CLIPS } = await import('../js/poses.js');
 const { birdPose } = await import('../js/draw.js');
 const { buildQuad } = await import('./quad-fixture.mjs');
+// the gait's idle look-about starts from Math.random(): seed it so every run poses the same
+let seedR = 7; Math.random = () => (seedR = seedR * 16807 % 2147483647) / 2147483647;
 
 test('chick and duckling: true size, a big head and a stub of a tail next to the adult', () => {
   for (const [baby, adult] of [['chick', 'hen'], ['duckling', 'duck']]) {

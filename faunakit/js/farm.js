@@ -8,7 +8,8 @@
 //
 //   import { createFarmAnimals } from '<playground>/faunakit/js/farm.js';
 //   const farm = createFarmAnimals({
-//     buildings: [{ id: 'b1', kind: 'barn', at: [x, z], r: 3.5, door: [x, z] }, …],       // r: the building's footprint
+//     buildings: [{ id: 'b1', kind: 'barn', at: [x, z], r: 3.5, door: [x, z] }, …],       // r: a round footprint, or
+//                footprint: [x0, z0, x1, z1] (a box — a long barn); door = where they come out, just outside it
 //     pastures:  [{ id: 'p1', building: 'b1', rect: [x0, z0, x1, z1], gate: { at: [x, z], side: 's', width: 2.4 } }],
 //     ponds:     [{ x, z, r, y }],   obstacles: [...trees / rocks (Crowd Kit shapes)],   seed: 7 });
 //   farm.sync([{ id, kind: 'cow', home: 'b1', adult: true, mother?: id }, …])      // the sim's animal list (any time)
@@ -37,6 +38,14 @@ export const FARM_KINDS = Object.freeze({
   donkey:  { out: 'pasture', r: 0.6, speed: 1.1, herd: true, yard: 7, pose: 'graze', lies: true },
   llama:   { out: 'pasture', r: 0.55, speed: 1.2, herd: true, yard: 7, pose: 'graze', lies: true },
 });
+
+/**
+ * How much bigger to DRAW each kind for a top-down farm camera (Larkfield: ortho, pitched 50°, ~18 m across the short side
+ * on a 216-cell pixel grid — a true-size hen is ~5 cells of brown back, a speck). Small ones grow most; the big grazers stay
+ * true. The crowd bodies grow with them (createFarmAnimals({ readable: true }), the default), so nobody overlaps.
+ * Picked from the Farm view's 'Farm-camera size' / 'True size' screenshots (faunakit/shots/farm-*.png).
+ */
+export const FARM_LOOK = Object.freeze({ chicken: 2, hen: 2, chick: 2.4, duck: 1.8, duckling: 2.2, goose: 1.5, rabbit: 1.9, bee: 5, cow: 1, sheep: 1.05, goat: 1.1, pig: 1.05, horse: 1, pony: 1, donkey: 1, llama: 1 });
 
 /** The farm day (game minutes from midnight): out from, dusk (everyone walks in), and the weather that sends them in. */
 export const FARM_DAY = Object.freeze({ outFrom: 6 * 60, dusk: 19 * 60 + 30, badWeather: ['rain', 'storm', 'snow'] });
@@ -79,25 +88,36 @@ export function gatePoints(rect, gate, off = 2.2) {
 const inRect = ([x0, z0, x1, z1], x, z, m = 0) => x > x0 + m && x < x1 - m && z > z0 + m && z < z1 - m;
 
 export function createFarmAnimals(opts = {}) {
-  const { buildings = [], pastures = [], ponds = [], obstacles = [], seed = 1, day = FARM_DAY } = opts;
+  const { buildings = [], pastures = [], ponds = [], obstacles = [], seed = 1, day = FARM_DAY, readable = true } = opts;
   const rng = makeRng(seed * 7919 + 13);
   const B = new Map(buildings.map(b => [b.id, { ...b, open: b.open ?? false }]));
   const P = new Map();
   for (const p of pastures) P.set(p.building, { ...p, fence: pastureFence(p.rect, p.gate), gp: gatePoints(p.rect, p.gate) });
   const solid = [
     ...obstacles,
-    ...buildings.map(b => ({ x: b.at[0], z: b.at[1], r: b.r ?? 1.5 })),
+    ...buildings.map(b => (b.footprint ? { minX: b.footprint[0], minZ: b.footprint[1], maxX: b.footprint[2], maxZ: b.footprint[3] } : { x: b.at[0], z: b.at[1], r: b.r ?? 1.5 })),
     ...[...P.values()].flatMap(p => p.fence),
   ];
   const crowd = opts.crowd || createCrowd({ seed, obstacles: solid, bounds: null });
   if (opts.crowd) crowd.setObstacles(solid);
+  // pasture gates: shut (a box across the gap) while the herd grazes, open while anyone walks through
+  const gateBox = p => { const [o, i] = p.gp, w = p.gate.width ?? 2.4, t = 0.12, along = Math.abs(o[0] - i[0]) < 1e-6; const [x, z] = p.gate.at; return along ? { minX: x - w / 2, maxX: x + w / 2, minZ: z - t / 2, maxZ: z + t / 2 } : { minX: x - t / 2, maxX: x + t / 2, minZ: z - w / 2, maxZ: z + w / 2 }; };
+  const gateOpen = new Map([...P.keys()].map(k => [k, true]));
+  let gateKey = '';
+  function setGates() {
+    const key = [...gateOpen].map(([k, v]) => k + (v ? 1 : 0)).join();
+    if (key === gateKey) return; gateKey = key;
+    crowd.setObstacles([...solid, ...[...P.values()].filter(p => !gateOpen.get(p.building)).map(gateBox)]);
+  }
   const people = [];                         // fixed bodies (the farmer, co-op friends)
   const A = new Map();                       // id → animal record
   const herds = new Map();                   // building id → { g, members:Set, phase: 'out'|'going_out'|'going_in' }
   let dog = null, dogJob = 'idle';
   let clock = 0;
 
-  const K = kind => FARM_KINDS[kind] || FARM_KINDS.sheep;
+  const K0 = kind => FARM_KINDS[kind] || FARM_KINDS.sheep;
+  // drawn bigger for a top-down camera (FARM_LOOK): the body radius grows with it
+  const K = kind => { const k = K0(kind); return readable && FARM_LOOK[kind] && FARM_LOOK[kind] !== 1 ? { ...k, r: k.r * FARM_LOOK[kind] } : k; };
   const pondFor = b => { let best = null, bd = Infinity; for (const p of ponds) { const d = Math.hypot(p.x - b.door[0], p.z - b.door[1]); if (d < bd) { bd = d; best = p; } } return best; };
   const yardOf = (b, k) => {
     // the yard: a ring in front of the door, away from the building
@@ -112,7 +132,7 @@ export function createFarmAnimals(opts = {}) {
     rec.agent = crowd.add({ x: b.door[0] + j(), z: b.door[1] + j(), r: k.r * s, speed: k.speed * (rec.adult === false ? 1.15 : 1), heading: Math.atan2(b.door[0] - b.at[0], b.door[1] - b.at[1]) });
     rec.agent.data = rec.id;
   }
-  function despawn(rec) { if (rec.agent) { crowd.remove(rec.agent); rec.agent = null; } rec.progD = null; rec.progT = 0; rec.solo = false; rec.lie = 0; rec.speed0 = 0; }
+  function despawn(rec) { if (rec.agent) { crowd.remove(rec.agent); rec.agent = null; } rec.progD = null; rec.progT = 0; rec.solo = false; rec.lie = 0; rec.speed0 = 0; rec.toDoor = null; }
 
   /** The sim's list: [{ id, kind, home, adult, mother? }]. Animals not in the list go; new ones start inside. */
   function sync(list = []) {
@@ -144,9 +164,32 @@ export function createFarmAnimals(opts = {}) {
     const ms = [...h.members].map(r => r.agent).filter(Boolean);
     if (!ms.length) return;
     if (h.g) { for (const m of ms) if (m.group !== h.g) h.g.add(m); }
-    else h.g = crowd.herd(ms, { home, radius, scare: 0, pace: 0.55, graze: [6, 14], roam: 0.35 });
+    else h.g = crowd.herd(ms, { home, radius, scare: 0, pace: 0.55, graze: [8, 18], roam: 0.3, spread: Math.max(2.2, Math.max(...ms.map(m => m.r)) * 4.2) });
     h.g.home = home; h.g.radius = radius; h.g.pace = 0.55;
+    // the herd's anchor starts where its members are now (they grazed apart since it last moved)
+    const gm = h.g.members; if (gm.length) { h.g.ax = gm.reduce((s, m) => s + m.x, 0) / gm.length; h.g.az = gm.reduce((s, m) => s + m.z, 0) / gm.length; h.g.trail.length = 0; }
     h.g.follow(pts);
+  }
+  /**
+   * Walk to (x, z) round the buildings and fences: straight when nothing is in the way, else by the corner (or two) of
+   * the still things that gives the shortest clear way — enough for a farmyard (a few buildings, a pasture fence).
+   */
+  const corners = (() => {
+    const pts = [];
+    for (const o of solid) {
+      if (o.minX != null) { const m = 0.9; pts.push([o.minX - m, o.minZ - m], [o.maxX + m, o.minZ - m], [o.minX - m, o.maxZ + m], [o.maxX + m, o.maxZ + m]); }
+      else if (o.r != null) { const m = o.r + 0.9; pts.push([o.x - m, o.z], [o.x + m, o.z], [o.x, o.z - m], [o.x, o.z + m]); }
+    }
+    return pts;
+  })();
+  function routeTo(a, x, z, arrive = 0.6) {
+    const r = a.r * 0.95, ok = (x0, z0, x1, z1) => crowd.canWalk(x0, z0, x1, z1, r);
+    if (ok(a.x, a.z, x, z)) { a.seek(x, z, { arrive }); return; }
+    const free = corners.filter(c => crowd.isFree(c[0], c[1], r));
+    let best = null, bd = Infinity;
+    for (const c of free) if (ok(a.x, a.z, c[0], c[1]) && ok(c[0], c[1], x, z)) { const d = Math.hypot(c[0] - a.x, c[1] - a.z) + Math.hypot(x - c[0], z - c[1]); if (d < bd) { bd = d; best = [c]; } }
+    if (!best) for (const c of free) { if (!ok(a.x, a.z, c[0], c[1])) continue; for (const e of free) { if (e === c || !ok(c[0], c[1], e[0], e[1]) || !ok(e[0], e[1], x, z)) continue; const d = Math.hypot(c[0] - a.x, c[1] - a.z) + Math.hypot(e[0] - c[0], e[1] - c[1]) + Math.hypot(x - e[0], z - e[1]); if (d < bd) { bd = d; best = [c, e]; } } }
+    if (best) a.follow([...best, [x, z]], { arrive }); else a.seek(x, z, { arrive });
   }
   /** Take one agent out of its Crowd Kit herd (it walks on its own orders after this). */
   function dropFromGroup(a) {
@@ -171,6 +214,7 @@ export function createFarmAnimals(opts = {}) {
       const pond = pondFor(b);
       // ---- out: release one at a time and send each on its way
       if (out) {
+        if (herd.phase === 'dawdle') herd.phase = 'out';
         let t = (releaseT.get(b.id) ?? 0) - dt;
         for (const r of A.values()) {
           if (r.home !== b.id || r.state !== 'inside' || t > 0) continue;
@@ -180,11 +224,12 @@ export function createFarmAnimals(opts = {}) {
           const k = K(r.kind);
           if (k.herd && pasture) {
             herd.members.add(r);
-            if ((herd.phase === 'going_out' || herd.phase === 'out') && herd.g) herd.g.add(r.agent);   // late ones walk the herd's trail
+            if (herd.phase === 'going_out' && herd.g) herd.g.add(r.agent);   // late ones walk the herd's trail
+            else if (herd.phase === 'out') { r.solo = true; const c = center(pasture.rect); r.agent.follow([pasture.gp[0], pasture.gp[1], [c[0] + (rng() - 0.5) * 4, c[1] + (rng() - 0.5) * 4]], { arrive: 1 }); }   // the herd is grazing: walk through on its own
             else { herdRoute(herd, [pasture.gp[0], pasture.gp[1], center(pasture.rect)], center(pasture.rect), halfMin(pasture.rect) - 2); herd.phase = 'going_out'; }
           }
           else if (!r.adult && r.mother && A.get(r.mother)?.agent) r.agent.pursue(A.get(r.mother).agent, { arrive: K(r.kind).r * 2.6 + 0.4 });
-          else if (k.out === 'pond' && pond) r.agent.seek(pond.x + (rng() - 0.5) * pond.r, pond.z + (rng() - 0.5) * pond.r, { arrive: 1 });
+          else if (k.out === 'pond' && pond) routeTo(r.agent, pond.x + (rng() - 0.5) * pond.r, pond.z + (rng() - 0.5) * pond.r, 1);
           else { const y = yardOf(b, r.kind); r.agent.wander({ home: y.home, radius: y.radius, pause: k.herd ? 7 : 3 }); r.state = 'out'; }
         }
         releaseT.set(b.id, t);
@@ -193,18 +238,25 @@ export function createFarmAnimals(opts = {}) {
       if (!out) {
         const hm = [...herd.members].filter(r => r.agent && r.state !== 'inside');
         if (!hm.length && herd.phase !== 'idle') herd.phase = 'idle';
-        if (hm.length && herd.phase !== 'going_in') {
+        // at dusk a herd on its own dawdles a while before it heads in (grazing on); rain sends it at once; with the dog
+        // on the farm it sets off straight away at a steady pace (the dog's round)
+        const rain = day.badWeather.includes(weather);
+        if (hm.length && herd.phase !== 'going_in' && herd.phase !== 'dawdle') { herd.phase = 'dawdle'; herd.wait = rain || wantDog ? 0 : 10 + rng() * 12; }
+        if (herd.phase === 'dawdle' && (herd.wait -= dt) <= 0) {
           const inPasture = pasture && hm.some(r => inRect(pasture.rect, r.agent.x, r.agent.z));
           herdRoute(herd, inPasture ? [pasture.gp[1], pasture.gp[0], b.door] : [b.door], b.door, 2);
+          herd.g.pace = rain ? 0.7 : wantDog ? 0.62 : 0.5;
           herd.phase = 'going_in';
         }
         for (const r of A.values()) {
           if (r.home !== b.id || !r.agent || r.state === 'inside') continue;
           r.state = 'going_in';
-          if (!herd.members.has(r) && r.agent.mode !== 'seek') r.agent.seek(b.door[0], b.door[1], { arrive: 0.6 });
+          if (!herd.members.has(r) && r.toDoor !== b.id) { r.toDoor = b.id; routeTo(r.agent, b.door[0], b.door[1], 0.6); }
+          if (herd.members.has(r) && herd.phase === 'dawdle') r.state = 'out';   // still grazing
         }
       } else if (herd.phase === 'going_out' && herd.g && herd.g.state === 'graze') {
         herd.phase = 'out';
+        herd.g.trail.length = 0;   // the way in is not a way to wander back out: grazing members never walk the old trail through the gate
       }
     }
 
@@ -217,7 +269,7 @@ export function createFarmAnimals(opts = {}) {
         const b = B.get(bid), pasture = P.get(bid), cx = h.g.cx, cz = h.g.cz;
         const far = Math.hypot(cx - b.door[0], cz - b.door[1]);
         let x, z;
-        if (pasture && ms.some(r => inRect(pasture.rect, r.agent.x, r.agent.z))) {
+        if (pasture && (ms.some(r => inRect(pasture.rect, r.agent.x, r.agent.z)) || Math.hypot(cx - pasture.gp[0][0], cz - pasture.gp[0][1]) < 5)) {
           // still in the pasture: the dog never blocks the gate — it waits outside it, off to one side of the lane,
           // and barks them along (they hurry)
           const [o, i] = pasture.gp, nx = o[0] - i[0], nz = o[1] - i[1], l = Math.hypot(nx, nz) || 1;
@@ -232,13 +284,25 @@ export function createFarmAnimals(opts = {}) {
       if (job) {
         dogJob = 'round';
         dog.seek(job.x, job.z, { arrive: 0.8, run: true });
-        job.h.g.pace = 0.95;            // the dog "brings them in": the herd hurries while it is on its round
+        // (the dog's effect is that the herd set off at once and at a steady pace — see the dusk code above)
       } else if (dogJob === 'round') {
         dogJob = 'idle';
         dog.wander({ home: [dog.x, dog.z], radius: 6, pause: 3 });
       }
     }
 
+    // a gate stays open while any of its herd is on the way out or in (or outside the pasture), else it shuts
+    for (const [bid, p] of P) {
+      let open = false;
+      const [gx, gz] = p.gate.at, gw = (p.gate.width ?? 2.4) / 2;
+      for (const r of A.values()) {
+        if (r.home !== bid || !r.agent || !K(r.kind).herd) continue;
+        const a = r.agent, inGap = Math.abs(a.x - gx) < gw + a.r + 0.3 && Math.abs(a.z - gz) < a.r + 0.4 || Math.abs(a.z - gz) < gw + a.r + 0.3 && Math.abs(a.x - gx) < a.r + 0.4;
+        if (r.state === 'going_out' || r.state === 'going_in' || inGap || !inRect(p.rect, a.x, a.z)) { open = true; break; }
+      }
+      gateOpen.set(bid, open);
+    }
+    setGates();
     crowd.update(dt);
 
     // ---- after the step: who arrived where
@@ -249,7 +313,7 @@ export function createFarmAnimals(opts = {}) {
       const dDoor = Math.hypot(a.x - b.door[0], a.z - b.door[1]);
       if (r.state === 'going_in' && dDoor < Math.max(1.2, k.r * 2.2)) { dropFromGroup(a); leaveHerd(r); despawn(r); r.state = 'inside'; continue; }
       // past the gate and near the door: each one walks in by itself (the herd's places round the door are too wide)
-      if (r.state === 'going_in' && a.group && dDoor < 7 && !(pasture && inRect(pasture.rect, a.x, a.z))) { dropFromGroup(a); a.seek(b.door[0], b.door[1], { arrive: 0.5 }); }
+      if (r.state === 'going_in' && a.group && dDoor < 7 && !(pasture && inRect(pasture.rect, a.x, a.z))) { dropFromGroup(a); r.toDoor = b.id; routeTo(a, b.door[0], b.door[1], 0.5); }
       // a herd member that stops getting anywhere (wedged on a gate post by the others) walks the gate on its own:
       // inside point → outside point → door (or the reverse going out), queueing in the Crowd Kit's lane rule
       if ((r.state === 'going_in' || r.state === 'going_out') && pasture && k.herd) {
@@ -257,15 +321,27 @@ export function createFarmAnimals(opts = {}) {
         r.progT = (r.progT ?? 0) + dt;
         if (r.progT > 3) { if (r.progD != null && r.progD - d < 0.5 && a.group) { dropFromGroup(a); const inP = inRect(pasture.rect, a.x, a.z); a.follow(r.state === 'going_in' ? (inP ? [pasture.gp[1], pasture.gp[0], b.door] : [b.door]) : (inP ? [goal] : [pasture.gp[0], pasture.gp[1], goal]), { arrive: 1 }); r.solo = true; } r.progT = 0; r.progD = d; }
       }
+      // a grazer that has ended up outside its pasture (pushed through the gate) walks back in on its own
+      if (r.state === 'out' && k.herd && pasture && !inRect(pasture.rect, a.x, a.z) && herds.get(b.id)?.phase === 'out') {
+        dropFromGroup(a); r.state = 'going_out'; r.solo = true; const c = center(pasture.rect); a.follow([pasture.gp[0], pasture.gp[1], [c[0] + (rng() - 0.5) * 4, c[1] + (rng() - 0.5) * 4]], { arrive: 1 });
+      }
       if (r.state === 'going_out') {
-        if (k.herd && pasture) { if (inRect(pasture.rect, a.x, a.z, 0.5)) { r.state = 'out'; if (r.solo) { r.solo = false; const h = herds.get(b.id); if (h?.g && a.group !== h.g) h.g.add(a); } } }
-        else if (k.out === 'pond' && pond && a.arrived) { a.wander({ home: [pond.x, pond.z], radius: Math.max(1, pond.r * 0.7), pause: 4 }); r.state = 'out'; }
+        // through the gate: each one grazes on its own inside the fence (wander spots are inside the pasture); the herd
+        // gathers them again for the walk in at dusk
+        if (k.herd && pasture) { if (inRect(pasture.rect, a.x, a.z, Math.max(0.5, a.r + 0.4))) { r.state = 'out'; r.solo = false; dropFromGroup(a); { const c = center(pasture.rect); a.wander({ home: c, radius: halfMin(pasture.rect) - Math.max(1.2, a.r * 1.8), pause: 12 }); } } }
+        else if (k.out === 'pond' && pond && (a.arrived || Math.hypot(a.x - pond.x, a.z - pond.z) < pond.r * 0.7)) { a.wander({ home: [pond.x, pond.z], radius: Math.max(1, pond.r * 0.7), pause: 4 }); r.state = 'out'; }
         else if (!r.adult) r.state = 'out';
+      }
+      // the young: once both are out in the pasture, keep close to the mother (never wait for her in the gateway)
+      if (!r.adult && r.mother && r.state === 'out' && k.herd && pasture) {
+        const m = A.get(r.mother), mom = m?.agent;
+        if (mom && m.state === 'out' && a.mode !== 'pursue') a.pursue(mom, { arrive: a.r + mom.r + 0.9 });
+        else if ((!mom || m.state !== 'out') && a.mode === 'pursue') { const c = center(pasture.rect); a.wander({ home: c, radius: halfMin(pasture.rect) - 2, pause: 6 }); }
       }
       // the young: stay with the mother; inside when she is
       if (!r.adult && r.mother) {
         const m = A.get(r.mother);
-        if (m && m.state === 'inside' && r.state !== 'going_in') { r.state = 'going_in'; dropFromGroup(a); leaveHerd(r); a.seek(b.door[0], b.door[1], { arrive: 0.6 }); }
+        if (m && m.state === 'inside' && r.state !== 'going_in') { r.state = 'going_in'; dropFromGroup(a); leaveHerd(r); r.toDoor = b.id; routeTo(a, b.door[0], b.door[1], 0.6); }
       }
       // pose hints: grazers lie down after standing a while (they get up when the herd moves on)
       const moving = (a.moving || 0) > 0.12;
@@ -275,7 +351,11 @@ export function createFarmAnimals(opts = {}) {
       const getUp = () => { r.lie = 0; if (r.speed0) { a.speed = r.speed0; r.speed0 = 0; } };
       if (r.lie && !calm) getUp();
       r.lieT -= dt;
-      if (k.lies && calm && r.lieT < 0 && (r.lie || r.still > 2)) {
+      if (!r.adult && r.mother) {
+        // the young lie down when their mother does (never on their own — a calf asleep in the gateway blocks the herd)
+        const m = A.get(r.mother), want = !!(m && m.lie && calm && Math.hypot(a.x - m.x, a.z - m.z) < 4);
+        if (want && !r.lie && r.still > 0.5) { r.lie = 1; r.speed0 = a.speed; a.speed = 1e-3; } else if (!want && r.lie) getUp();
+      } else if (k.lies && calm && r.lieT < 0 && (r.lie || r.still > 2)) {
         if (r.lie) getUp(); else { r.lie = 1; r.speed0 = a.speed; a.speed = 1e-3; }
         r.lieT = r.lie ? 20 + rng() * 25 : 15 + rng() * 40;
       }
@@ -298,7 +378,7 @@ export function createFarmAnimals(opts = {}) {
     get dog() { return dog ? { x: dog.rx ?? dog.x, z: dog.rz ?? dog.z, heading: dog.heading, moving: dog.moving || 0, job: dogJob } : null; },
     /** Crowd Kit boxes of every pasture fence (the drawing / a test can use them). */
     get fences() { return [...P.values()].flatMap(p => p.fence); },
-    get pastures() { return [...P.values()].map(p => ({ building: p.building, rect: p.rect, gate: p.gate, gatePoints: p.gp })); },
+    get pastures() { return [...P.values()].map(p => ({ building: p.building, rect: p.rect, gate: p.gate, gatePoints: p.gp, open: gateOpen.get(p.building) })); },
     stats() { const all = [...A.values()]; return { animals: all.length, inside: all.filter(r => r.state === 'inside').length, out: all.filter(r => r.state === 'out').length, moving: all.filter(r => r.state.startsWith('going')).length, time: clock, crowd: crowd.stats() }; },
   };
 }

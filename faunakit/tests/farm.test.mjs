@@ -51,7 +51,8 @@ test('the herd-through-gate day: out on a fair morning into the pasture, back in
     assert.ok(allOut > 0 && allOut < 90, `${cows} cows / ${gateW} m gate: all in the pasture after ${allOut.toFixed(1)} s`);
     // they graze there for a while (stay inside the fence)
     run(farm, 60, { minute: 12 * 60, weather: 'clear' }, watch);
-    assert.ok(farm.animals.filter(a => a.kind === 'cow').every(inPasture), 'a cow left the pasture while grazing');
+    const strays = farm.animals.filter(a => a.kind === 'cow' && !inPasture(a)); if (strays.length) console.log('STRAY', cows, gateW, strays.map(a => a.id + ' ' + a.state + ' ' + a.x.toFixed(1) + ',' + a.z.toFixed(1)).join(' | '));
+    assert.ok(!strays.length, 'a cow left the pasture while grazing');
     // dusk: everyone walks back through the gate and in
     run(farm, 150, { minute: 19 * 60 + 40, weather: 'clear' }, t => { watch(t); if (allIn < 0 && farm.animals.every(a => a.inside)) allIn = t; });
     if (allIn < 0) console.log(farm.animals.filter(a => !a.inside).map(a => a.id + ':' + a.state + ' ' + a.x.toFixed(1) + ',' + a.z.toFixed(1)).join(' | '));
@@ -106,6 +107,7 @@ test('the young go out after their mother, stay near her and come in with her', 
   run(farm, 100, { minute: 9 * 60, weather: 'clear' });
   for (const i of [0, 1]) {
     const c = farm.animal('calf' + i), m = farm.animal('cow' + i);
+    if (!(!c.inside && inPasture(c))) console.log('CALF', JSON.stringify(c), JSON.stringify(m));
     assert.ok(!c.inside && inPasture(c), `calf${i} not out in the pasture`);
     assert.ok(Math.hypot(c.x - m.x, c.z - m.z) < 9, `calf${i} far from its mother`);
   }
@@ -124,13 +126,14 @@ test('the dog\'s dusk round: it gets behind the herd and they come in sooner', (
       if (inT < 0 && farm.animals.every(a => a.inside)) inT = t;
       const d = farm.dog;
       if (dog && d && d.job === 'round') {
-        if (Math.abs(d.x - 3) < 1.5 && Math.abs(d.z - 14) < 1.5) inGate++;
+        // in the gateway while cows still have to come through it (after they are through it may follow them)
+        if (Math.abs(d.x - 3) < 1.5 && Math.abs(d.z - 14) < 1.5 && farm.animals.some(a => !a.inside && a.kind === 'cow' && a.z > 13.4)) { if (!inGate) console.log('GATE', d.x.toFixed(1), d.z.toFixed(1), d.job, farm.animals.filter(a => !a.inside && a.kind === 'cow').map(a => a.state + ' ' + a.x.toFixed(1) + ',' + a.z.toFixed(1)).join(' | ')); inGate++; }
         // once the herd is through the gate: the dog is further from the barn door than the herd's middle
         const out = farm.animals.filter(a => !a.inside);
         if (out.length && !out.some(inPasture)) { n++; const mx = out.reduce((s, a) => s + a.x, 0) / out.length, mz = out.reduce((s, a) => s + a.z, 0) / out.length; if (Math.hypot(d.x, d.z - 4.6) > Math.hypot(mx, mz - 4.6)) behind++; }
       }
     });
-    assert.equal(inGate, 0, 'the dog stood in the gate');
+    assert.equal(inGate, 0, 'the dog stood in the gate while cows still had to come through');
     return { inT, behind: n ? behind / n : 1 };
   };
   const without = time(false), withDog = time(true);

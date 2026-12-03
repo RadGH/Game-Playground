@@ -4,7 +4,8 @@
 //   import { makeValleyBirds, perchesFromRoofs, valleyLookNames } from '<playground>/faunakit/js/valley-draw.js';
 //   const roofs = perchesFromRoofs(builtTown);                  // a House Kit build() result: points along every ridge
 //   const plan = planValleyBirds({ area, ponds, roofs, fences: perchesFromFences(lines, { groundAt }), trees, season, time, seed, lookNames: valleyLookNames() });
-//   const birds = makeValleyBirds(plan, { groundAt, quality });  scene.add(birds.group);
+//   const birds = makeValleyBirds(plan, { groundAt, quality, readable: true });  scene.add(birds.group)   (readable: drawn at VALLEY_LOOK
+//                                      size for a top-down camera; false = true size)
 //   every frame: update(dt, camera) (js/draw.js — moves every live flock)          birds.dispose() when the place unloads
 import * as THREE from 'three';
 import { BIRDS } from './birds.js';
@@ -40,11 +41,14 @@ export function perchesFromRoofs(built, { every = 1.4, max = 400 } = {}) {
 }
 
 /** Draw a planValleyBirds() plan: one living flock per entry (makeFlock), the geese V (createFlock) only if the plan has one. */
-export function makeValleyBirds(plan, { groundAt = () => 0, quality = 'medium', wind = null } = {}) {
+/** How much bigger to draw each kind for a top-down farm camera (a true-size sparrow is ~2 cells of Larkfield's pixel grid). */
+export const VALLEY_LOOK = Object.freeze({ songbird: 2.2, crow: 1.6, duck: 1.8, goose: 1.4, heron: 1.25, hawk: 1.3, owl: 1.6, bat: 2.2 });
+
+export function makeValleyBirds(plan, { groundAt = () => 0, quality = 'medium', wind = null, readable = true } = {}) {
   const group = new THREE.Group(); group.name = 'valley birds';
   const flocks = [];
   for (const f of plan.flocks) {
-    const fl = makeFlock({ kind: f.kind, count: f.count, area: f.area, perches: f.perches, waters: f.waters, water: f.water, groundAt, seed: f.seed, quality, style: f.style, look: f.look, looks: 1, wind });
+    const fl = makeFlock({ kind: f.kind, count: f.count, area: f.area, perches: f.perches, waters: f.waters, water: f.water, groundAt, seed: f.seed, quality, style: f.style, look: f.look, looks: 1, wind, scale: readable ? VALLEY_LOOK[f.kind] ?? 1 : 1 });
     fl.id = f.id; group.add(fl.group); flocks.push(fl);
   }
   let vee = null;

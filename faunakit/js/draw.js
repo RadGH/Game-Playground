@@ -81,11 +81,11 @@ export const SIT_SINK = 0.36;
  * A flock of one bird kind.
  *   kind, count, area { x, z, r }, perches [{ x, y, z }], groundAt(x, z), water { y }, seed, quality, style (override),
  *   looks: how many plumage looks to mix (1 = one look, e.g. a starling murmuration), look: the first look's index (BIRDS[kind].looks),
- *   wind { x, z } m/s (flyers drift with it), style 'roam' + waters [{ x, z, r, y }] (the valley idle, js/flock.js)
+ *   scale (draw bigger — a top-down camera), wind { x, z } m/s (flyers drift with it), style 'roam' + waters [{ x, z, r, y }] (the valley idle, js/flock.js)
  * → { group, sim, birds, update(dt, camera), dispose(), stats }
  */
 export function makeFlock(opts = {}) {
-  const { kind = 'songbird', count = 20, quality = 'medium', seed = 1, looks = 1, wind = null, look = null } = opts;
+  const { kind = 'songbird', count = 20, quality = 'medium', seed = 1, looks = 1, wind = null, look = null, scale = 1 } = opts;
   const K = BIRDS[kind]; if (!K) throw new Error('faunakit: unknown bird ' + kind);
   const n = Math.max(1, Math.round(count * (COUNT_Q[quality] ?? 0.8)));
   const sim = createFlockSim({ ...opts, kind, count: n, fly: K.fly, water: opts.water || (K.swims ? { y: opts.groundAt ? opts.groundAt(opts.area?.x || 0, opts.area?.z || 0) : 0 } : null) });
@@ -99,7 +99,7 @@ export function makeFlock(opts = {}) {
   sim.birds.forEach((b, i) => {
     const v = variants[i % variants.length];
     const spec = birdSpec(kind, { seed: seed * 977 + i, look: v.base.look });
-    b.size = spec.size / v.base.size; v.members.push(b);
+    b.size = spec.size / v.base.size * scale; v.members.push(b);
     v.inst.colors(v.members.length - 1, spec.colors);
   });
   const obj = {
@@ -209,11 +209,11 @@ const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
  * A group of small animals of one kind.
- *   makeCritter(kind, { count, area { x, z, r }, groundAt, water { y }, seed, quality, looks })
+ *   makeCritter(kind, { count, area { x, z, r }, groundAt, water { y }, seed, quality, looks, scale (draw bigger: a top-down camera), home, flowers (bees) })
  * → { group, sim, update(dt, camera), dispose(), stats }
  */
 export function makeCritter(kind, opts = {}) {
-  const { count = 8, quality = 'medium', seed = 1, looks = 1 } = opts;
+  const { count = 8, quality = 'medium', seed = 1, looks = 1, scale = 1 } = opts;
   const K = CRITTERS[kind]; if (!K) throw new Error('faunakit: unknown critter ' + kind);
   const tiny = K.len < 0.03;
   const q = tiny ? 'low' : quality;
@@ -230,7 +230,7 @@ export function makeCritter(kind, opts = {}) {
   sim.all.forEach((c, i) => {
     const v = variants[i % variants.length];
     const spec = critterSpec(kind, { seed: seed * 131 + i, look: v.base.look });
-    c.size = spec.size / v.base.size; v.members.push(c);
+    c.size = spec.size / v.base.size * scale; v.members.push(c);
     v.inst.colors(v.members.length - 1, spec.colors);
   });
   const obj = {

@@ -1,0 +1,42 @@
+{
+ "_doc": "Faction armour (F6, 2026-12-03): one guard set per armour type, reskinned for every faction in data/factions.json by recolouring its finished paintings (tools/faction_tint.py; no new shapes or paintings). picks.<type>: set = the set it reskins; outfits = its body paintings; props = its props (each gets models/props/<prop>_<faction>.glb); anchors = colours of the painting (sampled with faction_tint.py palette) and what each becomes: keep, a faction colour (primary / secondary / accent), a #hex, or {mix: [colour, share]} (part way: steel tinted with the faction colour). The FIRST anchor of each target is the reference (lands exactly on the target), the others of that target keep their light / dark offset from it. Items, sets and props are written by tools/faction-armour.mjs.",
+ "picks": {
+  "plate": {
+   "set": "highmoor",
+   "outfits": ["highmoor"],
+   "props": ["sallet_highmoor", "pauldrons_highmoor", "belt_highmoor", "vambraces_highmoor", "glovecuff_highmoor", "bootcuff_highmoor"],
+   "anchors": [
+    { "rgb": [102, 95, 100], "to": { "mix": ["primary", 0.55] } },
+    { "rgb": [57, 50, 51], "to": { "mix": ["primary", 0.55] } },
+    { "rgb": [133, 143, 162], "to": { "mix": ["primary", 0.55] } },
+    { "rgb": [44, 47, 52], "to": { "mix": ["primary", 0.55] } },
+    { "rgb": [6, 3, 3], "to": "keep" },
+    { "rgb": [196, 140, 105], "to": "keep" },
+    { "rgb": [215, 187, 147], "to": "primary" },
+    { "rgb": [151, 118, 80], "to": "primary" },
+    { "rgb": [202, 149, 62], "to": "secondary" },
+    { "rgb": [121, 78, 29], "to": "secondary" },
+    { "rgb": [224, 181, 111], "to": "secondary" },
+    { "rgb": [70, 48, 29], "to": "keep" }
+   ]
+  },
+  "mail": {
+   "set": "stonereach",
+   "outfits": ["stonereach"],
+   "props": ["coifhelm_stonereach", "pauldrons_stonereach", "belt_stonereach", "bracers_stonereach", "glovecuff_stonereach", "bootcuff_stonereach"],
+   "anchors": [
+    { "rgb": [77, 77, 35], "to": "primary" },
+    { "rgb": [59, 61, 32], "to": "primary" },
+    { "rgb": [181, 129, 68], "to": "secondary" },
+    { "rgb": [117, 69, 36], "to": "secondary" },
+    { "rgb": [200, 140, 79], "to": "secondary" },
+    { "rgb": [96, 85, 75], "to": "keep" },
+    { "rgb": [152, 140, 130], "to": "keep" },
+    { "rgb": [57, 46, 33], "to": "keep" },
+    { "rgb": [78, 43, 22], "to": "keep" },
+    { "rgb": [3, 1, 1], "to": "keep" },
+    { "rgb": [196, 140, 105], "to": "keep" }
+   ]
+  }
+ }
+}

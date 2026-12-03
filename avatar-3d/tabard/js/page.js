@@ -21,6 +21,11 @@ window.addEventListener('error', e => T.errors.push(String(e.message)));
 window.addEventListener('unhandledrejection', e => T.errors.push(String(e.reason?.message || e.reason)));
 
 const D = await loadTabardData();
+// unfinished work (items.json / outfits.json "wip": true — sets still being painted or baked) stays out of every list
+// until it is done; ?wip=1 shows it (review shots while building)
+if (new URLSearchParams(location.search).get('wip') !== '1') {
+  for (const k of ['items', 'sets']) for (const [id, x] of Object.entries(D.items[k])) if (x.wip) delete D.items[k][id];
+}
 T.data = D;   // tests/qa-props.mjs lists items from it
 const view = createScene($('#stage'), { background: 0x1c2029, ground: false });
 T.view = view;   // tests/qa-shots.mjs drives the camera

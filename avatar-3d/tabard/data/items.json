@@ -904,6 +904,1650 @@
    "slot": "offhand",
    "name": "Tinwork Lantern",
    "attach": "wpn_lantern_tinwork"
+  },
+  "moonquill_head": {
+   "slot": "head",
+   "name": "Moonquill Hat",
+   "attach": "moonquill_head",
+   "hair": "under",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_moonquill": {
+   "slot": "shoulders",
+   "name": "Moonquill Mantle",
+   "attach": "pauldrons_moonquill",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "robe_moonquill": {
+   "slot": "chest",
+   "name": "Moonquill Robe",
+   "paint": "moonquill_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "tunic_moonquill": {
+   "slot": "chest",
+   "name": "Moonquill Tunic",
+   "paint": "moonquill",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_moonquill": {
+   "slot": "belt",
+   "name": "Moonquill Sash",
+   "attach": "belt_moonquill",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_moonquill": {
+   "slot": "bracers",
+   "name": "Moonquill Cuffs",
+   "attach": "bracers_moonquill",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_moonquill": {
+   "slot": "hands",
+   "name": "Moonquill Gloves",
+   "paint": "moonquill",
+   "attach": "glovecuff_moonquill",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_moonquill": {
+   "slot": "legs",
+   "name": "Moonquill Leggings",
+   "paint": "moonquill",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_moonquill": {
+   "slot": "feet",
+   "name": "Moonquill Boots",
+   "paint": "moonquill",
+   "attach": "bootcuff_moonquill",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "sunmantle_head": {
+   "slot": "head",
+   "name": "Sunmantle Crown",
+   "attach": "sunmantle_head",
+   "hair": "keep",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_sunmantle": {
+   "slot": "shoulders",
+   "name": "Sunmantle Mantle",
+   "attach": "pauldrons_sunmantle",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "robe_sunmantle": {
+   "slot": "chest",
+   "name": "Sunmantle Robe",
+   "paint": "sunmantle_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "tunic_sunmantle": {
+   "slot": "chest",
+   "name": "Sunmantle Tunic",
+   "paint": "sunmantle",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_sunmantle": {
+   "slot": "belt",
+   "name": "Sunmantle Sash",
+   "attach": "belt_sunmantle",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_sunmantle": {
+   "slot": "bracers",
+   "name": "Sunmantle Cuffs",
+   "attach": "bracers_sunmantle",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_sunmantle": {
+   "slot": "hands",
+   "name": "Sunmantle Gloves",
+   "paint": "sunmantle",
+   "attach": "glovecuff_sunmantle",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_sunmantle": {
+   "slot": "legs",
+   "name": "Sunmantle Leggings",
+   "paint": "sunmantle",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_sunmantle": {
+   "slot": "feet",
+   "name": "Sunmantle Boots",
+   "paint": "sunmantle",
+   "attach": "bootcuff_sunmantle",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "thornbloom_head": {
+   "slot": "head",
+   "name": "Thornbloom Antlers",
+   "attach": "thornbloom_head",
+   "hair": "keep",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_thornbloom": {
+   "slot": "shoulders",
+   "name": "Thornbloom Mantle",
+   "attach": "pauldrons_thornbloom",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "robe_thornbloom": {
+   "slot": "chest",
+   "name": "Thornbloom Robe",
+   "paint": "thornbloom_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "tunic_thornbloom": {
+   "slot": "chest",
+   "name": "Thornbloom Tunic",
+   "paint": "thornbloom",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_thornbloom": {
+   "slot": "belt",
+   "name": "Thornbloom Cord",
+   "attach": "belt_thornbloom",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_thornbloom": {
+   "slot": "bracers",
+   "name": "Thornbloom Bindings",
+   "attach": "bracers_thornbloom",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_thornbloom": {
+   "slot": "hands",
+   "name": "Thornbloom Gloves",
+   "paint": "thornbloom",
+   "attach": "glovecuff_thornbloom",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_thornbloom": {
+   "slot": "legs",
+   "name": "Thornbloom Leggings",
+   "paint": "thornbloom",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_thornbloom": {
+   "slot": "feet",
+   "name": "Thornbloom Boots",
+   "paint": "thornbloom",
+   "attach": "bootcuff_thornbloom",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "redfern_head": {
+   "slot": "head",
+   "name": "Redfern Hat",
+   "attach": "redfern_head",
+   "hair": "under",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_redfern": {
+   "slot": "shoulders",
+   "name": "Redfern Shoulderguards",
+   "attach": "pauldrons_redfern",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_redfern": {
+   "slot": "chest",
+   "name": "Redfern Jerkin",
+   "paint": "redfern",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_redfern": {
+   "slot": "belt",
+   "name": "Redfern Belt",
+   "attach": "belt_redfern",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_redfern": {
+   "slot": "bracers",
+   "name": "Redfern Bracers",
+   "attach": "bracers_redfern",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_redfern": {
+   "slot": "hands",
+   "name": "Redfern Gloves",
+   "paint": "redfern",
+   "attach": "glovecuff_redfern",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_redfern": {
+   "slot": "legs",
+   "name": "Redfern Trousers",
+   "paint": "redfern",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_redfern": {
+   "slot": "feet",
+   "name": "Redfern Boots",
+   "paint": "redfern",
+   "attach": "bootcuff_redfern",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "saltwind_head": {
+   "slot": "head",
+   "name": "Saltwind Tricorne",
+   "attach": "saltwind_head",
+   "hair": "under",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_saltwind": {
+   "slot": "shoulders",
+   "name": "Saltwind Shoulderguards",
+   "attach": "pauldrons_saltwind",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_saltwind": {
+   "slot": "chest",
+   "name": "Saltwind Jerkin",
+   "paint": "saltwind",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_saltwind": {
+   "slot": "belt",
+   "name": "Saltwind Belt",
+   "attach": "belt_saltwind",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_saltwind": {
+   "slot": "bracers",
+   "name": "Saltwind Bracers",
+   "attach": "bracers_saltwind",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_saltwind": {
+   "slot": "hands",
+   "name": "Saltwind Gloves",
+   "paint": "saltwind",
+   "attach": "glovecuff_saltwind",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_saltwind": {
+   "slot": "legs",
+   "name": "Saltwind Trousers",
+   "paint": "saltwind",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_saltwind": {
+   "slot": "feet",
+   "name": "Saltwind Boots",
+   "paint": "saltwind",
+   "attach": "bootcuff_saltwind",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "copperwick_head": {
+   "slot": "head",
+   "name": "Copperwick Goggle Cap",
+   "attach": "copperwick_head",
+   "hair": "under",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_copperwick": {
+   "slot": "shoulders",
+   "name": "Copperwick Shoulderguards",
+   "attach": "pauldrons_copperwick",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_copperwick": {
+   "slot": "chest",
+   "name": "Copperwick Jerkin",
+   "paint": "copperwick",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_copperwick": {
+   "slot": "belt",
+   "name": "Copperwick Tool Belt",
+   "attach": "belt_copperwick",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_copperwick": {
+   "slot": "bracers",
+   "name": "Copperwick Bracers",
+   "attach": "bracers_copperwick",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_copperwick": {
+   "slot": "hands",
+   "name": "Copperwick Gloves",
+   "paint": "copperwick",
+   "attach": "glovecuff_copperwick",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_copperwick": {
+   "slot": "legs",
+   "name": "Copperwick Trousers",
+   "paint": "copperwick",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_copperwick": {
+   "slot": "feet",
+   "name": "Copperwick Boots",
+   "paint": "copperwick",
+   "attach": "bootcuff_copperwick",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "ironhorn_head": {
+   "slot": "head",
+   "name": "Ironhorn Helm",
+   "attach": "ironhorn_head",
+   "hair": "under",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_ironhorn": {
+   "slot": "shoulders",
+   "name": "Ironhorn Pauldrons",
+   "attach": "pauldrons_ironhorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_ironhorn": {
+   "slot": "chest",
+   "name": "Ironhorn Hauberk",
+   "paint": "ironhorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_ironhorn": {
+   "slot": "belt",
+   "name": "Ironhorn Belt",
+   "attach": "belt_ironhorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_ironhorn": {
+   "slot": "bracers",
+   "name": "Ironhorn Bracers",
+   "attach": "bracers_ironhorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_ironhorn": {
+   "slot": "hands",
+   "name": "Ironhorn Gloves",
+   "paint": "ironhorn",
+   "attach": "glovecuff_ironhorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_ironhorn": {
+   "slot": "legs",
+   "name": "Ironhorn Chausses",
+   "paint": "ironhorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_ironhorn": {
+   "slot": "feet",
+   "name": "Ironhorn Boots",
+   "paint": "ironhorn",
+   "attach": "bootcuff_ironhorn",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "seawarden_head": {
+   "slot": "head",
+   "name": "Seawarden Kettle Hat",
+   "attach": "seawarden_head",
+   "hair": "under",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_seawarden": {
+   "slot": "shoulders",
+   "name": "Seawarden Pauldrons",
+   "attach": "pauldrons_seawarden",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_seawarden": {
+   "slot": "chest",
+   "name": "Seawarden Hauberk",
+   "paint": "seawarden",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_seawarden": {
+   "slot": "belt",
+   "name": "Seawarden Belt",
+   "attach": "belt_seawarden",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_seawarden": {
+   "slot": "bracers",
+   "name": "Seawarden Bracers",
+   "attach": "bracers_seawarden",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_seawarden": {
+   "slot": "hands",
+   "name": "Seawarden Gloves",
+   "paint": "seawarden",
+   "attach": "glovecuff_seawarden",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_seawarden": {
+   "slot": "legs",
+   "name": "Seawarden Chausses",
+   "paint": "seawarden",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_seawarden": {
+   "slot": "feet",
+   "name": "Seawarden Boots",
+   "paint": "seawarden",
+   "attach": "bootcuff_seawarden",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "duneguard_head": {
+   "slot": "head",
+   "name": "Duneguard Turban Helm",
+   "attach": "duneguard_head",
+   "hair": "hide",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_duneguard": {
+   "slot": "shoulders",
+   "name": "Duneguard Pauldrons",
+   "attach": "pauldrons_duneguard",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_duneguard": {
+   "slot": "chest",
+   "name": "Duneguard Hauberk",
+   "paint": "duneguard",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_duneguard": {
+   "slot": "belt",
+   "name": "Duneguard Sash",
+   "attach": "belt_duneguard",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_duneguard": {
+   "slot": "bracers",
+   "name": "Duneguard Bracers",
+   "attach": "bracers_duneguard",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_duneguard": {
+   "slot": "hands",
+   "name": "Duneguard Gloves",
+   "paint": "duneguard",
+   "attach": "glovecuff_duneguard",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_duneguard": {
+   "slot": "legs",
+   "name": "Duneguard Chausses",
+   "paint": "duneguard",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_duneguard": {
+   "slot": "feet",
+   "name": "Duneguard Boots",
+   "paint": "duneguard",
+   "attach": "bootcuff_duneguard",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "crownwall_head": {
+   "slot": "head",
+   "name": "Crownwall Helm",
+   "attach": "crownwall_head",
+   "hair": "under",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_crownwall": {
+   "slot": "shoulders",
+   "name": "Crownwall Pauldrons",
+   "attach": "pauldrons_crownwall",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_crownwall": {
+   "slot": "chest",
+   "name": "Crownwall Breastplate",
+   "paint": "crownwall",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_crownwall": {
+   "slot": "belt",
+   "name": "Crownwall War Belt",
+   "attach": "belt_crownwall",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_crownwall": {
+   "slot": "bracers",
+   "name": "Crownwall Vambraces",
+   "attach": "bracers_crownwall",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_crownwall": {
+   "slot": "hands",
+   "name": "Crownwall Gauntlets",
+   "paint": "crownwall",
+   "attach": "glovecuff_crownwall",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_crownwall": {
+   "slot": "legs",
+   "name": "Crownwall Legplates",
+   "paint": "crownwall",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_crownwall": {
+   "slot": "feet",
+   "name": "Crownwall Sabatons",
+   "paint": "crownwall",
+   "attach": "bootcuff_crownwall",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "blackthorn_head": {
+   "slot": "head",
+   "name": "Blackthorn Bascinet",
+   "attach": "blackthorn_head",
+   "hair": "hide",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_blackthorn": {
+   "slot": "shoulders",
+   "name": "Blackthorn Pauldrons",
+   "attach": "pauldrons_blackthorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_blackthorn": {
+   "slot": "chest",
+   "name": "Blackthorn Breastplate",
+   "paint": "blackthorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_blackthorn": {
+   "slot": "belt",
+   "name": "Blackthorn War Belt",
+   "attach": "belt_blackthorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_blackthorn": {
+   "slot": "bracers",
+   "name": "Blackthorn Vambraces",
+   "attach": "bracers_blackthorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_blackthorn": {
+   "slot": "hands",
+   "name": "Blackthorn Gauntlets",
+   "paint": "blackthorn",
+   "attach": "glovecuff_blackthorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_blackthorn": {
+   "slot": "legs",
+   "name": "Blackthorn Legplates",
+   "paint": "blackthorn",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_blackthorn": {
+   "slot": "feet",
+   "name": "Blackthorn Sabatons",
+   "paint": "blackthorn",
+   "attach": "bootcuff_blackthorn",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "stormvane_head": {
+   "slot": "head",
+   "name": "Stormvane Great Helm",
+   "attach": "stormvane_head",
+   "hair": "hide",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "shoulders_stormvane": {
+   "slot": "shoulders",
+   "name": "Stormvane Pauldrons",
+   "attach": "pauldrons_stormvane",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "chest_stormvane": {
+   "slot": "chest",
+   "name": "Stormvane Breastplate",
+   "paint": "stormvane",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_stormvane": {
+   "slot": "belt",
+   "name": "Stormvane War Belt",
+   "attach": "belt_stormvane",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_stormvane": {
+   "slot": "bracers",
+   "name": "Stormvane Vambraces",
+   "attach": "bracers_stormvane",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_stormvane": {
+   "slot": "hands",
+   "name": "Stormvane Gauntlets",
+   "paint": "stormvane",
+   "attach": "glovecuff_stormvane",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_stormvane": {
+   "slot": "legs",
+   "name": "Stormvane Legplates",
+   "paint": "stormvane",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_stormvane": {
+   "slot": "feet",
+   "name": "Stormvane Sabatons",
+   "paint": "stormvane",
+   "attach": "bootcuff_stormvane",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "sallet_highmoor_redmarch": {
+   "slot": "head",
+   "name": "Redmarch Sallet",
+   "attach": "sallet_highmoor_redmarch",
+   "hair": "hide",
+   "reskinOf": "sallet_highmoor",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "pauldrons_highmoor_redmarch": {
+   "slot": "shoulders",
+   "name": "Redmarch Pauldrons",
+   "attach": "pauldrons_highmoor_redmarch",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "breastplate_highmoor_redmarch": {
+   "slot": "chest",
+   "name": "Redmarch Breastplate",
+   "paint": "highmoor_redmarch",
+   "reskinOf": "breastplate_highmoor",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "belt_highmoor_redmarch": {
+   "slot": "belt",
+   "name": "Redmarch War Belt",
+   "attach": "belt_highmoor_redmarch",
+   "reskinOf": "belt_highmoor",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "vambraces_highmoor_redmarch": {
+   "slot": "bracers",
+   "name": "Redmarch Vambraces",
+   "attach": "vambraces_highmoor_redmarch",
+   "reskinOf": "vambraces_highmoor",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "gauntlets_highmoor_redmarch": {
+   "slot": "hands",
+   "name": "Redmarch Gauntlets",
+   "paint": "highmoor_redmarch",
+   "attach": "glovecuff_highmoor_redmarch",
+   "reskinOf": "gauntlets_highmoor",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "legplates_highmoor_redmarch": {
+   "slot": "legs",
+   "name": "Redmarch Legplates",
+   "paint": "highmoor_redmarch",
+   "reskinOf": "legplates_highmoor",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "sabatons_highmoor_redmarch": {
+   "slot": "feet",
+   "name": "Redmarch Sabatons",
+   "paint": "highmoor_redmarch",
+   "attach": "bootcuff_highmoor_redmarch",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "sabatons_highmoor",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "sallet_highmoor_ashford": {
+   "slot": "head",
+   "name": "Ashford Sallet",
+   "attach": "sallet_highmoor_ashford",
+   "hair": "hide",
+   "reskinOf": "sallet_highmoor",
+   "faction": "ashford",
+   "wip": true
+  },
+  "pauldrons_highmoor_ashford": {
+   "slot": "shoulders",
+   "name": "Ashford Pauldrons",
+   "attach": "pauldrons_highmoor_ashford",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "ashford",
+   "wip": true
+  },
+  "breastplate_highmoor_ashford": {
+   "slot": "chest",
+   "name": "Ashford Breastplate",
+   "paint": "highmoor_ashford",
+   "reskinOf": "breastplate_highmoor",
+   "faction": "ashford",
+   "wip": true
+  },
+  "belt_highmoor_ashford": {
+   "slot": "belt",
+   "name": "Ashford War Belt",
+   "attach": "belt_highmoor_ashford",
+   "reskinOf": "belt_highmoor",
+   "faction": "ashford",
+   "wip": true
+  },
+  "vambraces_highmoor_ashford": {
+   "slot": "bracers",
+   "name": "Ashford Vambraces",
+   "attach": "vambraces_highmoor_ashford",
+   "reskinOf": "vambraces_highmoor",
+   "faction": "ashford",
+   "wip": true
+  },
+  "gauntlets_highmoor_ashford": {
+   "slot": "hands",
+   "name": "Ashford Gauntlets",
+   "paint": "highmoor_ashford",
+   "attach": "glovecuff_highmoor_ashford",
+   "reskinOf": "gauntlets_highmoor",
+   "faction": "ashford",
+   "wip": true
+  },
+  "legplates_highmoor_ashford": {
+   "slot": "legs",
+   "name": "Ashford Legplates",
+   "paint": "highmoor_ashford",
+   "reskinOf": "legplates_highmoor",
+   "faction": "ashford",
+   "wip": true
+  },
+  "sabatons_highmoor_ashford": {
+   "slot": "feet",
+   "name": "Ashford Sabatons",
+   "paint": "highmoor_ashford",
+   "attach": "bootcuff_highmoor_ashford",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "sabatons_highmoor",
+   "faction": "ashford",
+   "wip": true
+  },
+  "sallet_highmoor_brightwater": {
+   "slot": "head",
+   "name": "Brightwater Sallet",
+   "attach": "sallet_highmoor_brightwater",
+   "hair": "hide",
+   "reskinOf": "sallet_highmoor",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "pauldrons_highmoor_brightwater": {
+   "slot": "shoulders",
+   "name": "Brightwater Pauldrons",
+   "attach": "pauldrons_highmoor_brightwater",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "breastplate_highmoor_brightwater": {
+   "slot": "chest",
+   "name": "Brightwater Breastplate",
+   "paint": "highmoor_brightwater",
+   "reskinOf": "breastplate_highmoor",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "belt_highmoor_brightwater": {
+   "slot": "belt",
+   "name": "Brightwater War Belt",
+   "attach": "belt_highmoor_brightwater",
+   "reskinOf": "belt_highmoor",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "vambraces_highmoor_brightwater": {
+   "slot": "bracers",
+   "name": "Brightwater Vambraces",
+   "attach": "vambraces_highmoor_brightwater",
+   "reskinOf": "vambraces_highmoor",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "gauntlets_highmoor_brightwater": {
+   "slot": "hands",
+   "name": "Brightwater Gauntlets",
+   "paint": "highmoor_brightwater",
+   "attach": "glovecuff_highmoor_brightwater",
+   "reskinOf": "gauntlets_highmoor",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "legplates_highmoor_brightwater": {
+   "slot": "legs",
+   "name": "Brightwater Legplates",
+   "paint": "highmoor_brightwater",
+   "reskinOf": "legplates_highmoor",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "sabatons_highmoor_brightwater": {
+   "slot": "feet",
+   "name": "Brightwater Sabatons",
+   "paint": "highmoor_brightwater",
+   "attach": "bootcuff_highmoor_brightwater",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "sabatons_highmoor",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "sallet_highmoor_calder": {
+   "slot": "head",
+   "name": "Calder Sallet",
+   "attach": "sallet_highmoor_calder",
+   "hair": "hide",
+   "reskinOf": "sallet_highmoor",
+   "faction": "calder",
+   "wip": true
+  },
+  "pauldrons_highmoor_calder": {
+   "slot": "shoulders",
+   "name": "Calder Pauldrons",
+   "attach": "pauldrons_highmoor_calder",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "calder",
+   "wip": true
+  },
+  "breastplate_highmoor_calder": {
+   "slot": "chest",
+   "name": "Calder Breastplate",
+   "paint": "highmoor_calder",
+   "reskinOf": "breastplate_highmoor",
+   "faction": "calder",
+   "wip": true
+  },
+  "belt_highmoor_calder": {
+   "slot": "belt",
+   "name": "Calder War Belt",
+   "attach": "belt_highmoor_calder",
+   "reskinOf": "belt_highmoor",
+   "faction": "calder",
+   "wip": true
+  },
+  "vambraces_highmoor_calder": {
+   "slot": "bracers",
+   "name": "Calder Vambraces",
+   "attach": "vambraces_highmoor_calder",
+   "reskinOf": "vambraces_highmoor",
+   "faction": "calder",
+   "wip": true
+  },
+  "gauntlets_highmoor_calder": {
+   "slot": "hands",
+   "name": "Calder Gauntlets",
+   "paint": "highmoor_calder",
+   "attach": "glovecuff_highmoor_calder",
+   "reskinOf": "gauntlets_highmoor",
+   "faction": "calder",
+   "wip": true
+  },
+  "legplates_highmoor_calder": {
+   "slot": "legs",
+   "name": "Calder Legplates",
+   "paint": "highmoor_calder",
+   "reskinOf": "legplates_highmoor",
+   "faction": "calder",
+   "wip": true
+  },
+  "sabatons_highmoor_calder": {
+   "slot": "feet",
+   "name": "Calder Sabatons",
+   "paint": "highmoor_calder",
+   "attach": "bootcuff_highmoor_calder",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "sabatons_highmoor",
+   "faction": "calder",
+   "wip": true
+  },
+  "sallet_highmoor_stonehollow": {
+   "slot": "head",
+   "name": "Stonehollow Sallet",
+   "attach": "sallet_highmoor_stonehollow",
+   "hair": "hide",
+   "reskinOf": "sallet_highmoor",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "pauldrons_highmoor_stonehollow": {
+   "slot": "shoulders",
+   "name": "Stonehollow Pauldrons",
+   "attach": "pauldrons_highmoor_stonehollow",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "breastplate_highmoor_stonehollow": {
+   "slot": "chest",
+   "name": "Stonehollow Breastplate",
+   "paint": "highmoor_stonehollow",
+   "reskinOf": "breastplate_highmoor",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "belt_highmoor_stonehollow": {
+   "slot": "belt",
+   "name": "Stonehollow War Belt",
+   "attach": "belt_highmoor_stonehollow",
+   "reskinOf": "belt_highmoor",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "vambraces_highmoor_stonehollow": {
+   "slot": "bracers",
+   "name": "Stonehollow Vambraces",
+   "attach": "vambraces_highmoor_stonehollow",
+   "reskinOf": "vambraces_highmoor",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "gauntlets_highmoor_stonehollow": {
+   "slot": "hands",
+   "name": "Stonehollow Gauntlets",
+   "paint": "highmoor_stonehollow",
+   "attach": "glovecuff_highmoor_stonehollow",
+   "reskinOf": "gauntlets_highmoor",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "legplates_highmoor_stonehollow": {
+   "slot": "legs",
+   "name": "Stonehollow Legplates",
+   "paint": "highmoor_stonehollow",
+   "reskinOf": "legplates_highmoor",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "sabatons_highmoor_stonehollow": {
+   "slot": "feet",
+   "name": "Stonehollow Sabatons",
+   "paint": "highmoor_stonehollow",
+   "attach": "bootcuff_highmoor_stonehollow",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "sabatons_highmoor",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "sallet_highmoor_frostpine": {
+   "slot": "head",
+   "name": "Frostpine Sallet",
+   "attach": "sallet_highmoor_frostpine",
+   "hair": "hide",
+   "reskinOf": "sallet_highmoor",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "pauldrons_highmoor_frostpine": {
+   "slot": "shoulders",
+   "name": "Frostpine Pauldrons",
+   "attach": "pauldrons_highmoor_frostpine",
+   "reskinOf": "pauldrons_highmoor",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "breastplate_highmoor_frostpine": {
+   "slot": "chest",
+   "name": "Frostpine Breastplate",
+   "paint": "highmoor_frostpine",
+   "reskinOf": "breastplate_highmoor",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "belt_highmoor_frostpine": {
+   "slot": "belt",
+   "name": "Frostpine War Belt",
+   "attach": "belt_highmoor_frostpine",
+   "reskinOf": "belt_highmoor",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "vambraces_highmoor_frostpine": {
+   "slot": "bracers",
+   "name": "Frostpine Vambraces",
+   "attach": "vambraces_highmoor_frostpine",
+   "reskinOf": "vambraces_highmoor",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "gauntlets_highmoor_frostpine": {
+   "slot": "hands",
+   "name": "Frostpine Gauntlets",
+   "paint": "highmoor_frostpine",
+   "attach": "glovecuff_highmoor_frostpine",
+   "reskinOf": "gauntlets_highmoor",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "legplates_highmoor_frostpine": {
+   "slot": "legs",
+   "name": "Frostpine Legplates",
+   "paint": "highmoor_frostpine",
+   "reskinOf": "legplates_highmoor",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "sabatons_highmoor_frostpine": {
+   "slot": "feet",
+   "name": "Frostpine Sabatons",
+   "paint": "highmoor_frostpine",
+   "attach": "bootcuff_highmoor_frostpine",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "sabatons_highmoor",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "helm_stonereach_redmarch": {
+   "slot": "head",
+   "name": "Redmarch Coif and Helm",
+   "attach": "coifhelm_stonereach_redmarch",
+   "hair": "hide",
+   "reskinOf": "helm_stonereach",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "pauldrons_stonereach_redmarch": {
+   "slot": "shoulders",
+   "name": "Redmarch Pauldrons",
+   "attach": "pauldrons_stonereach_redmarch",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "hauberk_stonereach_redmarch": {
+   "slot": "chest",
+   "name": "Redmarch Hauberk",
+   "paint": "stonereach_redmarch",
+   "reskinOf": "hauberk_stonereach",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "belt_stonereach_redmarch": {
+   "slot": "belt",
+   "name": "Redmarch Belt",
+   "attach": "belt_stonereach_redmarch",
+   "reskinOf": "belt_stonereach",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "bracers_stonereach_redmarch": {
+   "slot": "bracers",
+   "name": "Redmarch Bracers",
+   "attach": "bracers_stonereach_redmarch",
+   "reskinOf": "bracers_stonereach",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "gloves_stonereach_redmarch": {
+   "slot": "hands",
+   "name": "Redmarch Gloves",
+   "paint": "stonereach_redmarch",
+   "attach": "glovecuff_stonereach_redmarch",
+   "reskinOf": "gloves_stonereach",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "chausses_stonereach_redmarch": {
+   "slot": "legs",
+   "name": "Redmarch Chausses",
+   "paint": "stonereach_redmarch",
+   "reskinOf": "chausses_stonereach",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "boots_stonereach_redmarch": {
+   "slot": "feet",
+   "name": "Redmarch Boots",
+   "paint": "stonereach_redmarch",
+   "attach": "bootcuff_stonereach_redmarch",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "boots_stonereach",
+   "faction": "redmarch",
+   "wip": true
+  },
+  "helm_stonereach_ashford": {
+   "slot": "head",
+   "name": "Ashford Coif and Helm",
+   "attach": "coifhelm_stonereach_ashford",
+   "hair": "hide",
+   "reskinOf": "helm_stonereach",
+   "faction": "ashford",
+   "wip": true
+  },
+  "pauldrons_stonereach_ashford": {
+   "slot": "shoulders",
+   "name": "Ashford Pauldrons",
+   "attach": "pauldrons_stonereach_ashford",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "ashford",
+   "wip": true
+  },
+  "hauberk_stonereach_ashford": {
+   "slot": "chest",
+   "name": "Ashford Hauberk",
+   "paint": "stonereach_ashford",
+   "reskinOf": "hauberk_stonereach",
+   "faction": "ashford",
+   "wip": true
+  },
+  "belt_stonereach_ashford": {
+   "slot": "belt",
+   "name": "Ashford Belt",
+   "attach": "belt_stonereach_ashford",
+   "reskinOf": "belt_stonereach",
+   "faction": "ashford",
+   "wip": true
+  },
+  "bracers_stonereach_ashford": {
+   "slot": "bracers",
+   "name": "Ashford Bracers",
+   "attach": "bracers_stonereach_ashford",
+   "reskinOf": "bracers_stonereach",
+   "faction": "ashford",
+   "wip": true
+  },
+  "gloves_stonereach_ashford": {
+   "slot": "hands",
+   "name": "Ashford Gloves",
+   "paint": "stonereach_ashford",
+   "attach": "glovecuff_stonereach_ashford",
+   "reskinOf": "gloves_stonereach",
+   "faction": "ashford",
+   "wip": true
+  },
+  "chausses_stonereach_ashford": {
+   "slot": "legs",
+   "name": "Ashford Chausses",
+   "paint": "stonereach_ashford",
+   "reskinOf": "chausses_stonereach",
+   "faction": "ashford",
+   "wip": true
+  },
+  "boots_stonereach_ashford": {
+   "slot": "feet",
+   "name": "Ashford Boots",
+   "paint": "stonereach_ashford",
+   "attach": "bootcuff_stonereach_ashford",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "boots_stonereach",
+   "faction": "ashford",
+   "wip": true
+  },
+  "helm_stonereach_brightwater": {
+   "slot": "head",
+   "name": "Brightwater Coif and Helm",
+   "attach": "coifhelm_stonereach_brightwater",
+   "hair": "hide",
+   "reskinOf": "helm_stonereach",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "pauldrons_stonereach_brightwater": {
+   "slot": "shoulders",
+   "name": "Brightwater Pauldrons",
+   "attach": "pauldrons_stonereach_brightwater",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "hauberk_stonereach_brightwater": {
+   "slot": "chest",
+   "name": "Brightwater Hauberk",
+   "paint": "stonereach_brightwater",
+   "reskinOf": "hauberk_stonereach",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "belt_stonereach_brightwater": {
+   "slot": "belt",
+   "name": "Brightwater Belt",
+   "attach": "belt_stonereach_brightwater",
+   "reskinOf": "belt_stonereach",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "bracers_stonereach_brightwater": {
+   "slot": "bracers",
+   "name": "Brightwater Bracers",
+   "attach": "bracers_stonereach_brightwater",
+   "reskinOf": "bracers_stonereach",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "gloves_stonereach_brightwater": {
+   "slot": "hands",
+   "name": "Brightwater Gloves",
+   "paint": "stonereach_brightwater",
+   "attach": "glovecuff_stonereach_brightwater",
+   "reskinOf": "gloves_stonereach",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "chausses_stonereach_brightwater": {
+   "slot": "legs",
+   "name": "Brightwater Chausses",
+   "paint": "stonereach_brightwater",
+   "reskinOf": "chausses_stonereach",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "boots_stonereach_brightwater": {
+   "slot": "feet",
+   "name": "Brightwater Boots",
+   "paint": "stonereach_brightwater",
+   "attach": "bootcuff_stonereach_brightwater",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "boots_stonereach",
+   "faction": "brightwater",
+   "wip": true
+  },
+  "helm_stonereach_calder": {
+   "slot": "head",
+   "name": "Calder Coif and Helm",
+   "attach": "coifhelm_stonereach_calder",
+   "hair": "hide",
+   "reskinOf": "helm_stonereach",
+   "faction": "calder",
+   "wip": true
+  },
+  "pauldrons_stonereach_calder": {
+   "slot": "shoulders",
+   "name": "Calder Pauldrons",
+   "attach": "pauldrons_stonereach_calder",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "calder",
+   "wip": true
+  },
+  "hauberk_stonereach_calder": {
+   "slot": "chest",
+   "name": "Calder Hauberk",
+   "paint": "stonereach_calder",
+   "reskinOf": "hauberk_stonereach",
+   "faction": "calder",
+   "wip": true
+  },
+  "belt_stonereach_calder": {
+   "slot": "belt",
+   "name": "Calder Belt",
+   "attach": "belt_stonereach_calder",
+   "reskinOf": "belt_stonereach",
+   "faction": "calder",
+   "wip": true
+  },
+  "bracers_stonereach_calder": {
+   "slot": "bracers",
+   "name": "Calder Bracers",
+   "attach": "bracers_stonereach_calder",
+   "reskinOf": "bracers_stonereach",
+   "faction": "calder",
+   "wip": true
+  },
+  "gloves_stonereach_calder": {
+   "slot": "hands",
+   "name": "Calder Gloves",
+   "paint": "stonereach_calder",
+   "attach": "glovecuff_stonereach_calder",
+   "reskinOf": "gloves_stonereach",
+   "faction": "calder",
+   "wip": true
+  },
+  "chausses_stonereach_calder": {
+   "slot": "legs",
+   "name": "Calder Chausses",
+   "paint": "stonereach_calder",
+   "reskinOf": "chausses_stonereach",
+   "faction": "calder",
+   "wip": true
+  },
+  "boots_stonereach_calder": {
+   "slot": "feet",
+   "name": "Calder Boots",
+   "paint": "stonereach_calder",
+   "attach": "bootcuff_stonereach_calder",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "boots_stonereach",
+   "faction": "calder",
+   "wip": true
+  },
+  "helm_stonereach_stonehollow": {
+   "slot": "head",
+   "name": "Stonehollow Coif and Helm",
+   "attach": "coifhelm_stonereach_stonehollow",
+   "hair": "hide",
+   "reskinOf": "helm_stonereach",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "pauldrons_stonereach_stonehollow": {
+   "slot": "shoulders",
+   "name": "Stonehollow Pauldrons",
+   "attach": "pauldrons_stonereach_stonehollow",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "hauberk_stonereach_stonehollow": {
+   "slot": "chest",
+   "name": "Stonehollow Hauberk",
+   "paint": "stonereach_stonehollow",
+   "reskinOf": "hauberk_stonereach",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "belt_stonereach_stonehollow": {
+   "slot": "belt",
+   "name": "Stonehollow Belt",
+   "attach": "belt_stonereach_stonehollow",
+   "reskinOf": "belt_stonereach",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "bracers_stonereach_stonehollow": {
+   "slot": "bracers",
+   "name": "Stonehollow Bracers",
+   "attach": "bracers_stonereach_stonehollow",
+   "reskinOf": "bracers_stonereach",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "gloves_stonereach_stonehollow": {
+   "slot": "hands",
+   "name": "Stonehollow Gloves",
+   "paint": "stonereach_stonehollow",
+   "attach": "glovecuff_stonereach_stonehollow",
+   "reskinOf": "gloves_stonereach",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "chausses_stonereach_stonehollow": {
+   "slot": "legs",
+   "name": "Stonehollow Chausses",
+   "paint": "stonereach_stonehollow",
+   "reskinOf": "chausses_stonereach",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "boots_stonereach_stonehollow": {
+   "slot": "feet",
+   "name": "Stonehollow Boots",
+   "paint": "stonereach_stonehollow",
+   "attach": "bootcuff_stonereach_stonehollow",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "boots_stonereach",
+   "faction": "stonehollow",
+   "wip": true
+  },
+  "helm_stonereach_frostpine": {
+   "slot": "head",
+   "name": "Frostpine Coif and Helm",
+   "attach": "coifhelm_stonereach_frostpine",
+   "hair": "hide",
+   "reskinOf": "helm_stonereach",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "pauldrons_stonereach_frostpine": {
+   "slot": "shoulders",
+   "name": "Frostpine Pauldrons",
+   "attach": "pauldrons_stonereach_frostpine",
+   "reskinOf": "pauldrons_stonereach",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "hauberk_stonereach_frostpine": {
+   "slot": "chest",
+   "name": "Frostpine Hauberk",
+   "paint": "stonereach_frostpine",
+   "reskinOf": "hauberk_stonereach",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "belt_stonereach_frostpine": {
+   "slot": "belt",
+   "name": "Frostpine Belt",
+   "attach": "belt_stonereach_frostpine",
+   "reskinOf": "belt_stonereach",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "bracers_stonereach_frostpine": {
+   "slot": "bracers",
+   "name": "Frostpine Bracers",
+   "attach": "bracers_stonereach_frostpine",
+   "reskinOf": "bracers_stonereach",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "gloves_stonereach_frostpine": {
+   "slot": "hands",
+   "name": "Frostpine Gloves",
+   "paint": "stonereach_frostpine",
+   "attach": "glovecuff_stonereach_frostpine",
+   "reskinOf": "gloves_stonereach",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "chausses_stonereach_frostpine": {
+   "slot": "legs",
+   "name": "Frostpine Chausses",
+   "paint": "stonereach_frostpine",
+   "reskinOf": "chausses_stonereach",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "boots_stonereach_frostpine": {
+   "slot": "feet",
+   "name": "Frostpine Boots",
+   "paint": "stonereach_frostpine",
+   "attach": "bootcuff_stonereach_frostpine",
+   "hideWith": [
+    "robe"
+   ],
+   "reskinOf": "boots_stonereach",
+   "faction": "frostpine",
+   "wip": true
+  },
+  "mask_nightjar_red": {
+   "slot": "head",
+   "name": "Nightjar Crimson Bandana and Mask",
+   "attach": "mask_nightjar_red",
+   "hair": "under"
+  },
+  "mask_nightjar_black": {
+   "slot": "head",
+   "name": "Nightjar Black Bandana and Mask",
+   "attach": "mask_nightjar_black",
+   "hair": "under"
+  },
+  "mask_nightjar_face": {
+   "slot": "head",
+   "name": "Nightjar Face Mask",
+   "attach": "mask_nightjar_face",
+   "hair": "keep"
   }
  },
  "sets": {
@@ -1156,6 +2800,477 @@
     "sabatons_highmoor",
     "sword_arming",
     "shield_heater"
+   ]
+  },
+  "moonquill": {
+   "wip": true,
+   "name": "Moonquill (cloth)",
+   "pilot": "cloth",
+   "type": "cloth",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "midnight blue, silver, pale lilac",
+   "motif": "crescent moons and small stars",
+   "items": [
+    "moonquill_head",
+    "shoulders_moonquill",
+    "robe_moonquill",
+    "belt_moonquill",
+    "bracers_moonquill",
+    "hands_moonquill",
+    "legs_moonquill",
+    "feet_moonquill",
+    "staff_oak"
+   ]
+  },
+  "sunmantle": {
+   "wip": true,
+   "name": "Sunmantle (cloth)",
+   "pilot": "cloth",
+   "type": "cloth",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "saffron orange, white, gold",
+   "motif": "sunbursts",
+   "items": [
+    "sunmantle_head",
+    "shoulders_sunmantle",
+    "robe_sunmantle",
+    "belt_sunmantle",
+    "bracers_sunmantle",
+    "hands_sunmantle",
+    "legs_sunmantle",
+    "feet_sunmantle",
+    "staff_oak"
+   ]
+  },
+  "thornbloom": {
+   "wip": true,
+   "name": "Thornbloom (cloth)",
+   "pilot": "cloth",
+   "type": "cloth",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "moss green, rose pink, bark brown",
+   "motif": "briar roses and thorny vines",
+   "items": [
+    "thornbloom_head",
+    "shoulders_thornbloom",
+    "robe_thornbloom",
+    "belt_thornbloom",
+    "bracers_thornbloom",
+    "hands_thornbloom",
+    "legs_thornbloom",
+    "feet_thornbloom",
+    "staff_oak"
+   ]
+  },
+  "redfern": {
+   "wip": true,
+   "name": "Redfern (leather)",
+   "pilot": "leather",
+   "type": "leather",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "rust orange, cream, dark brown",
+   "motif": "fox heads and fern leaves",
+   "items": [
+    "redfern_head",
+    "shoulders_redfern",
+    "chest_redfern",
+    "belt_redfern",
+    "bracers_redfern",
+    "hands_redfern",
+    "legs_redfern",
+    "feet_redfern",
+    "sword_arming"
+   ]
+  },
+  "saltwind": {
+   "wip": true,
+   "name": "Saltwind (leather)",
+   "pilot": "leather",
+   "type": "leather",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "sea teal, sand, brass",
+   "motif": "rope knots and waves",
+   "items": [
+    "saltwind_head",
+    "shoulders_saltwind",
+    "chest_saltwind",
+    "belt_saltwind",
+    "bracers_saltwind",
+    "hands_saltwind",
+    "legs_saltwind",
+    "feet_saltwind",
+    "sword_arming"
+   ]
+  },
+  "copperwick": {
+   "wip": true,
+   "name": "Copperwick (leather)",
+   "pilot": "leather",
+   "type": "leather",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "copper, mustard yellow, chocolate brown",
+   "motif": "little cogs and rivets",
+   "items": [
+    "copperwick_head",
+    "shoulders_copperwick",
+    "chest_copperwick",
+    "belt_copperwick",
+    "bracers_copperwick",
+    "hands_copperwick",
+    "legs_copperwick",
+    "feet_copperwick",
+    "sword_arming"
+   ]
+  },
+  "ironhorn": {
+   "wip": true,
+   "name": "Ironhorn (mail)",
+   "pilot": "mail",
+   "type": "mail",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "dark iron, crimson, bronze",
+   "motif": "bull heads",
+   "items": [
+    "ironhorn_head",
+    "shoulders_ironhorn",
+    "chest_ironhorn",
+    "belt_ironhorn",
+    "bracers_ironhorn",
+    "hands_ironhorn",
+    "legs_ironhorn",
+    "feet_ironhorn",
+    "sword_arming"
+   ]
+  },
+  "seawarden": {
+   "wip": true,
+   "name": "Seawarden (mail)",
+   "pilot": "mail",
+   "type": "mail",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "bright steel, sea teal, white",
+   "motif": "gulls and waves",
+   "items": [
+    "seawarden_head",
+    "shoulders_seawarden",
+    "chest_seawarden",
+    "belt_seawarden",
+    "bracers_seawarden",
+    "hands_seawarden",
+    "legs_seawarden",
+    "feet_seawarden",
+    "sword_arming"
+   ]
+  },
+  "duneguard": {
+   "wip": true,
+   "name": "Duneguard (mail)",
+   "pilot": "mail",
+   "type": "mail",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "steel, desert sand, turquoise",
+   "motif": "sun scales and turquoise stones",
+   "items": [
+    "duneguard_head",
+    "shoulders_duneguard",
+    "chest_duneguard",
+    "belt_duneguard",
+    "bracers_duneguard",
+    "hands_duneguard",
+    "legs_duneguard",
+    "feet_duneguard",
+    "sword_arming"
+   ]
+  },
+  "crownwall": {
+   "wip": true,
+   "name": "Crownwall (plate)",
+   "pilot": "plate",
+   "type": "plate",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "polished white steel, royal blue, gold",
+   "motif": "lions and crowns",
+   "items": [
+    "crownwall_head",
+    "shoulders_crownwall",
+    "chest_crownwall",
+    "belt_crownwall",
+    "bracers_crownwall",
+    "hands_crownwall",
+    "legs_crownwall",
+    "feet_crownwall",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "blackthorn": {
+   "wip": true,
+   "name": "Blackthorn (plate)",
+   "pilot": "plate",
+   "type": "plate",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "blackened steel, blood red, silver",
+   "motif": "thorny briars",
+   "items": [
+    "blackthorn_head",
+    "shoulders_blackthorn",
+    "chest_blackthorn",
+    "belt_blackthorn",
+    "bracers_blackthorn",
+    "hands_blackthorn",
+    "legs_blackthorn",
+    "feet_blackthorn",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "stormvane": {
+   "wip": true,
+   "name": "Stormvane (plate)",
+   "pilot": "plate",
+   "type": "plate",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "gunmetal, storm teal, silver",
+   "motif": "lightning bolts",
+   "items": [
+    "stormvane_head",
+    "shoulders_stormvane",
+    "chest_stormvane",
+    "belt_stormvane",
+    "bracers_stormvane",
+    "hands_stormvane",
+    "legs_stormvane",
+    "feet_stormvane",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "highmoor_redmarch": {
+   "wip": true,
+   "name": "Redmarch plate guard",
+   "faction": "redmarch",
+   "reskinOf": "highmoor",
+   "type": "plate",
+   "items": [
+    "sallet_highmoor_redmarch",
+    "pauldrons_highmoor_redmarch",
+    "breastplate_highmoor_redmarch",
+    "belt_highmoor_redmarch",
+    "vambraces_highmoor_redmarch",
+    "gauntlets_highmoor_redmarch",
+    "legplates_highmoor_redmarch",
+    "sabatons_highmoor_redmarch",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "highmoor_ashford": {
+   "wip": true,
+   "name": "Ashford plate guard",
+   "faction": "ashford",
+   "reskinOf": "highmoor",
+   "type": "plate",
+   "items": [
+    "sallet_highmoor_ashford",
+    "pauldrons_highmoor_ashford",
+    "breastplate_highmoor_ashford",
+    "belt_highmoor_ashford",
+    "vambraces_highmoor_ashford",
+    "gauntlets_highmoor_ashford",
+    "legplates_highmoor_ashford",
+    "sabatons_highmoor_ashford",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "highmoor_brightwater": {
+   "wip": true,
+   "name": "Brightwater plate guard",
+   "faction": "brightwater",
+   "reskinOf": "highmoor",
+   "type": "plate",
+   "items": [
+    "sallet_highmoor_brightwater",
+    "pauldrons_highmoor_brightwater",
+    "breastplate_highmoor_brightwater",
+    "belt_highmoor_brightwater",
+    "vambraces_highmoor_brightwater",
+    "gauntlets_highmoor_brightwater",
+    "legplates_highmoor_brightwater",
+    "sabatons_highmoor_brightwater",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "highmoor_calder": {
+   "wip": true,
+   "name": "Calder plate guard",
+   "faction": "calder",
+   "reskinOf": "highmoor",
+   "type": "plate",
+   "items": [
+    "sallet_highmoor_calder",
+    "pauldrons_highmoor_calder",
+    "breastplate_highmoor_calder",
+    "belt_highmoor_calder",
+    "vambraces_highmoor_calder",
+    "gauntlets_highmoor_calder",
+    "legplates_highmoor_calder",
+    "sabatons_highmoor_calder",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "highmoor_stonehollow": {
+   "wip": true,
+   "name": "Stonehollow plate guard",
+   "faction": "stonehollow",
+   "reskinOf": "highmoor",
+   "type": "plate",
+   "items": [
+    "sallet_highmoor_stonehollow",
+    "pauldrons_highmoor_stonehollow",
+    "breastplate_highmoor_stonehollow",
+    "belt_highmoor_stonehollow",
+    "vambraces_highmoor_stonehollow",
+    "gauntlets_highmoor_stonehollow",
+    "legplates_highmoor_stonehollow",
+    "sabatons_highmoor_stonehollow",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "highmoor_frostpine": {
+   "wip": true,
+   "name": "Frostpine plate guard",
+   "faction": "frostpine",
+   "reskinOf": "highmoor",
+   "type": "plate",
+   "items": [
+    "sallet_highmoor_frostpine",
+    "pauldrons_highmoor_frostpine",
+    "breastplate_highmoor_frostpine",
+    "belt_highmoor_frostpine",
+    "vambraces_highmoor_frostpine",
+    "gauntlets_highmoor_frostpine",
+    "legplates_highmoor_frostpine",
+    "sabatons_highmoor_frostpine",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "stonereach_redmarch": {
+   "wip": true,
+   "name": "Redmarch mail guard",
+   "faction": "redmarch",
+   "reskinOf": "stonereach",
+   "type": "mail",
+   "items": [
+    "helm_stonereach_redmarch",
+    "pauldrons_stonereach_redmarch",
+    "hauberk_stonereach_redmarch",
+    "belt_stonereach_redmarch",
+    "bracers_stonereach_redmarch",
+    "gloves_stonereach_redmarch",
+    "chausses_stonereach_redmarch",
+    "boots_stonereach_redmarch",
+    "mace_thornhead",
+    "shield_oakring"
+   ]
+  },
+  "stonereach_ashford": {
+   "wip": true,
+   "name": "Ashford mail guard",
+   "faction": "ashford",
+   "reskinOf": "stonereach",
+   "type": "mail",
+   "items": [
+    "helm_stonereach_ashford",
+    "pauldrons_stonereach_ashford",
+    "hauberk_stonereach_ashford",
+    "belt_stonereach_ashford",
+    "bracers_stonereach_ashford",
+    "gloves_stonereach_ashford",
+    "chausses_stonereach_ashford",
+    "boots_stonereach_ashford",
+    "mace_thornhead",
+    "shield_oakring"
+   ]
+  },
+  "stonereach_brightwater": {
+   "wip": true,
+   "name": "Brightwater mail guard",
+   "faction": "brightwater",
+   "reskinOf": "stonereach",
+   "type": "mail",
+   "items": [
+    "helm_stonereach_brightwater",
+    "pauldrons_stonereach_brightwater",
+    "hauberk_stonereach_brightwater",
+    "belt_stonereach_brightwater",
+    "bracers_stonereach_brightwater",
+    "gloves_stonereach_brightwater",
+    "chausses_stonereach_brightwater",
+    "boots_stonereach_brightwater",
+    "mace_thornhead",
+    "shield_oakring"
+   ]
+  },
+  "stonereach_calder": {
+   "wip": true,
+   "name": "Calder mail guard",
+   "faction": "calder",
+   "reskinOf": "stonereach",
+   "type": "mail",
+   "items": [
+    "helm_stonereach_calder",
+    "pauldrons_stonereach_calder",
+    "hauberk_stonereach_calder",
+    "belt_stonereach_calder",
+    "bracers_stonereach_calder",
+    "gloves_stonereach_calder",
+    "chausses_stonereach_calder",
+    "boots_stonereach_calder",
+    "mace_thornhead",
+    "shield_oakring"
+   ]
+  },
+  "stonereach_stonehollow": {
+   "wip": true,
+   "name": "Stonehollow mail guard",
+   "faction": "stonehollow",
+   "reskinOf": "stonereach",
+   "type": "mail",
+   "items": [
+    "helm_stonereach_stonehollow",
+    "pauldrons_stonereach_stonehollow",
+    "hauberk_stonereach_stonehollow",
+    "belt_stonereach_stonehollow",
+    "bracers_stonereach_stonehollow",
+    "gloves_stonereach_stonehollow",
+    "chausses_stonereach_stonehollow",
+    "boots_stonereach_stonehollow",
+    "mace_thornhead",
+    "shield_oakring"
+   ]
+  },
+  "stonereach_frostpine": {
+   "wip": true,
+   "name": "Frostpine mail guard",
+   "faction": "frostpine",
+   "reskinOf": "stonereach",
+   "type": "mail",
+   "items": [
+    "helm_stonereach_frostpine",
+    "pauldrons_stonereach_frostpine",
+    "hauberk_stonereach_frostpine",
+    "belt_stonereach_frostpine",
+    "bracers_stonereach_frostpine",
+    "gloves_stonereach_frostpine",
+    "chausses_stonereach_frostpine",
+    "boots_stonereach_frostpine",
+    "mace_thornhead",
+    "shield_oakring"
    ]
   }
  }

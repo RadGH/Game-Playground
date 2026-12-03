@@ -392,6 +392,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   const attached = {};                              // slot -> [Object3D]
   const hangers = [];   // props with place.hang (capes): kept hanging toward the ground
   const cloths = [];    // props with place.cloth: { holder, cloth } (js/cloth.js)
+  const riders = [];   // pauldron lames (socket follow): part way between the shoulder and the upper arm (rideAll)
   const flaps = [];     // tabard flaps (place.hang.clear): each swings about its top edge, out of the legs' way (flapAll)
   let holdPole = false; // the main hand holds a staff / spear / two-hander: the holding pose in update()
   let version = 0;
@@ -472,6 +473,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         const holder = new THREE.Group(); holder.name = `${pid || 'fal:' + it.fal}@${s.bone}`;
         holder.matrixAutoUpdate = false; holder.matrix.fromArray(s.matrix);
         const inner = pg.scene.clone(true); inner.position.z = shift;   // up the weapon: its pommel end comes to the fist
+        // a socket may carry one named node of the model (pauldron lames ride the upper arm: s.node = 'lames', 2026-12-03);
+        // the sockets without one keep the rest
+        const own = s.node, theirs = socks.filter(x => x.node).map(x => x.node);
+        if (own || theirs.length) for (const c of [...inner.children]) if (own ? c.name !== own : theirs.includes(c.name)) inner.remove(c);
         // turn: about the item's own long axis first (the bow: string toward the archer), then the file's Y-up undone
         // fal bows (left-hand grip) come with the string on the file's +X: unturned, the string faced away from the
         // archer and the wood curved back at him (owner 2026-11-23 "the bow is held backwards") — half a turn by default
@@ -511,6 +516,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           }
           continue;
         }
+        if (s.follow != null && s.from && bones[s.from.bone]) riders.push({ holder, bone, from: bones[s.from.bone], Mc: new THREE.Matrix4().fromArray(s.from.matrix), Du: holder.matrix.clone(), k: s.follow });
         if (hang?.clear) flapHang(holder, inner, hang);   // tabard flaps: each swings out of the legs' way (flapAll)
         else if (hang) {   // hangs from its top edge: a swing group turns it about its own side-to-side axis each frame (update)
           const swing = new THREE.Group(); swing.add(inner); holder.add(swing);
@@ -531,6 +537,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   function shoulderSpheres() {
     const out = [];
     for (const h of attached.shoulders || []) {
+      if (h.name.includes('@upperarm')) continue;      // pauldron lames on the arm: the dome's sphere covers them
       let sp = pSphere.get(h);
       if (!sp) {
         h.updateWorldMatrix(true, true); const inv = h.matrixWorld.clone().invert(), box = new THREE.Box3();
@@ -542,6 +549,22 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       out.push({ a: [_ps.x, _ps.y, _ps.z], r: sp.r * h.matrixWorld.getMaxScaleOnAxis() });
     }
     return out;
+  }
+
+  // Pauldron lames (2026-12-03): built hanging from the dome's rim over the arm as it hangs in idle. Fixed to the
+  // shoulder, the arm came through them in a swing; fixed to the arm, they left the dome. Each frame they sit part way
+  // (socket follow, 0..1) between the two places — the same place in idle.
+  const _ra = new THREE.Matrix4(), _rb = new THREE.Matrix4(), _rpa = new THREE.Vector3(), _rpb = new THREE.Vector3(), _rs = new THREE.Vector3(), _rqa = new THREE.Quaternion(), _rqb = new THREE.Quaternion();
+  function rideAll() {
+    for (let i = riders.length - 1; i >= 0; i--) {
+      const r = riders[i]; if (!r.holder.parent) { riders.splice(i, 1); continue; }
+      _ra.multiplyMatrices(r.from.matrixWorld, r.Mc).decompose(_rpa, _rqa, _rs);
+      _rb.multiplyMatrices(r.bone.matrixWorld, r.Du).decompose(_rpb, _rqb, _rs);
+      _ra.compose(_rpa.lerp(_rpb, r.k), _rqa.slerp(_rqb, r.k), _rs);
+      r.holder.matrix.copy(r.bone.matrixWorld).invert().multiply(_ra);
+      r.holder.matrixWorldNeedsUpdate = true;
+    }
+    group.updateMatrixWorld(true);
   }
 
   // A cape is stiff (one piece on the upper back), so leaning forward would lift it out behind like a board. Each frame
@@ -816,6 +839,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         if (w > 0.001) poseHold(Math.min(1, w));
       }
       if (hangers.length) hangAll(dt); else group.updateMatrixWorld(true);   // bones placed once for cloth + hair
+      if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);
       if (cloths.length) { const ex = shoulderSpheres(); for (const c of cloths) c.cloth.update(dt, ex); }
       layers.hair?.update(dt); layers.face?.update?.(dt);

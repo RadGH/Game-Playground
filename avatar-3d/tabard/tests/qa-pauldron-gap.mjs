@@ -36,7 +36,7 @@ for (const body of ['male', 'female']) {
       await a.equip('shoulders', item);
       let bodyM = null; a.group.traverse(o => { if (o.isSkinnedMesh && o.name === 'Body') bodyM = o; });
       if (!bodyM) a.group.traverse(o => { if (o.isSkinnedMesh && !o.name.startsWith('geo_') && o.name !== 'face_layer' && !bodyM) bodyM = o; });
-      const holders = []; a.group.traverse(o => { if (o.name && o.name.includes('@clavicle')) holders.push(o); });
+      const holders = []; a.group.traverse(o => { if (o.name && /@(clavicle|upperarm)/.test(o.name)) holders.push(o); });   // the lames ride the upper arm (2026-12-03)
       if (!holders.length) return { item, err: 'no pad' };
       // the pad's points in its holder's frame (= the prop's modelled frame: x out, y back, z up), welded; edge = points on
       // an edge used by one triangle only
@@ -58,11 +58,14 @@ for (const body of ['male', 'female']) {
         });
         const edge = new Set(); for (const [k, c] of cnt) if (c === 1) for (const s of k.split('_')) edge.add(+s);
         const eArr = [...edge].map(i => pts[i]);
-        const xs = eArr.map(p => p.x).sort((x, y) => x - y), xm = xs[Math.floor(xs.length / 2)];
+        const lames = h.name.includes('@upperarm');
+        // the dome's lower rim: its edge points below the socket; inner half = nearer the neck than the rim's middle (the
+        // old lames' open edges counted here until 2026-12-03 — the lames are closed plates on their own holder now)
+        const xs = eArr.filter(p => p.z < 0).map(p => p.x), xm = (Math.min(...xs) + Math.max(...xs)) / 2;
         // inner edge: the lower rim points nearer the neck than the median (lames / tassels hang on the outer side)
-        const inner = eArr.filter(p => p.x < xm && p.z < 0);   // (z < 0: not a neck guard's or a spike's top edge)
+        const inner = lames ? [] : eArr.filter(p => p.x < xm && p.z < 0);   // (z < 0: not a neck guard's or a spike's top edge)
         // low: the lames / tiers / tabs hanging below the dome over the upper arm (their poke is the arm coming through them)
-        const low = new Set(pts.map((p, i) => p.z < -0.075 ? i : -1).filter(i => i >= 0));
+        const low = new Set(pts.map((p, i) => lames || p.z < -0.075 ? i : -1).filter(i => i >= 0));
         return { h, base: h.matrix.clone(), pts, inner, low };
       });
       const G = bodyM.geometry, N = G.attributes.position.count;
@@ -113,7 +116,7 @@ for (const body of ['male', 'female']) {
           return best;
         });
         gaps.sort((x, y) => x - y);
-        return { poke: poke / wpts.length, low: pad.low.size ? lowPoke / pad.low.size : 0, gap: gaps.reduce((s, x) => s + x, 0) / gaps.length, gap90: gaps[Math.floor(gaps.length * 0.9)] };
+        return { pokeN: poke, n: wpts.length, poke: poke / wpts.length, low: pad.low.size ? lowPoke / pad.low.size : 0, gap: gaps.length ? gaps.reduce((s, x) => s + x, 0) / gaps.length : null, gap90: gaps.length ? gaps[Math.floor(gaps.length * 0.9)] : 0 };
       };
       const res = cands.map(() => ({}));
       for (const clip of ['idle', 'run', 'attack']) {
@@ -123,11 +126,16 @@ for (const body of ['male', 'female']) {
           a._upd(dur / 8); pose();
           for (let ci = 0; ci < cands.length; ci++) {
             const T = seatM(cands[ci]);
+            // poke: the share of ALL of one side's pad points (dome + its lames, which ride their own holder since
+            // 2026-12-03) — per holder, moving the lames out made the dome's own share look bigger
+            const side = {};
             for (const pad of pads) {
-              const M = pad.h.parent.matrixWorld.clone().multiply(pad.base).multiply(T);
+              const M = pad.h.parent.matrixWorld.clone().multiply(pad.h.matrix).multiply(T);   // h.matrix: the lames move each frame (rideAll)
               const m = measure(pad, M); const A = acc[ci];
-              A.gap += m.gap; A.gap90 = Math.max(A.gap90, m.gap90); A.poke = Math.max(A.poke, m.poke); A.low = Math.max(A.low, m.low); A.k++;
+              const sd = side[pad.h.name.slice(-2)] ||= { p: 0, n: 0 }; sd.p += m.pokeN; sd.n += m.n;
+              if (m.gap != null) { A.gap += m.gap; A.k++; } A.gap90 = Math.max(A.gap90, m.gap90); A.low = Math.max(A.low, m.low);
             }
+            for (const sd of Object.values(side)) acc[ci].poke = Math.max(acc[ci].poke, sd.p / sd.n);
           }
         }
         acc.forEach((A, ci) => { res[ci][clip] = { gap: +(100 * A.gap / A.k).toFixed(2), gap90: +(100 * A.gap90).toFixed(2), poke: +(100 * A.poke).toFixed(1), low: +(100 * A.low).toFixed(1) }; });

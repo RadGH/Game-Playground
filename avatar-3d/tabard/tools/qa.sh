@@ -70,6 +70,7 @@ bad = [f"mesh {b}/{k}" for b, d in rep["mesh"].items() for k, ok in d.items() if
       [f"animation {b}" for b, ok in rep["anim"].items() if not ok] + \
       (["hair through headwear (build/qa_hair_hats.json)"] if rep.get("hairHats") is False else []) + \
       (["hair/cloth physics (build/qa_hair_physics.json)"] if rep.get("hairPhysics") is False else []) + \
-      (["shoulder guards (build/qa_pauldron.json)"] if rep.get("pauldrons") is False else []) + \n      (["capes (build/qa_capes.json)"] if rep.get("capes") is False else [])
+      (["shoulder guards (build/qa_pauldron.json)"] if rep.get("pauldrons") is False else []) + \
+      (["capes (build/qa_capes.json)"] if rep.get("capes") is False else [])
 print("QA report: data/qa/report.json —", "ALL PASS" if not bad else "FAILURES: " + ", ".join(bad))
 PY

@@ -1,0 +1,10 @@
+{
+ "_doc": "Recoloured copies of a painted prop (tools/faction_tint.py tints): <new prop id>: { from: <prop>, anchors: [{rgb, to}] } — the same recolour as the faction armour (anchors: faction_tint.py palette prop:<id>; the first anchor of a target lands on it, the rest keep their light / dark offset). The new prop's data/props.json entry is a copy with reskinOf; the model is models/props/<new id>.glb. F11 2026-12-03 (owner): Nightjar head variants.",
+ "mask_nightjar_red": { "from": "mask_nightjar", "anchors": [
+  { "rgb": [113, 28, 27], "to": "keep" }, { "rgb": [85, 20, 21], "to": "keep" }, { "rgb": [144, 40, 33], "to": "keep" }, { "rgb": [175, 70, 46], "to": "keep" },
+  { "rgb": [39, 34, 31], "to": [96, 22, 22] }, { "rgb": [6, 2, 2], "to": "keep" } ] },
+ "mask_nightjar_black": { "from": "mask_nightjar", "anchors": [
+  { "rgb": [113, 28, 27], "to": [44, 38, 35] }, { "rgb": [85, 20, 21], "to": [44, 38, 35] }, { "rgb": [58, 15, 16], "to": [44, 38, 35] }, { "rgb": [144, 40, 33], "to": [44, 38, 35] },
+  { "rgb": [175, 70, 46], "to": [44, 38, 35] }, { "rgb": [208, 112, 65], "to": [44, 38, 35] },
+  { "rgb": [39, 34, 31], "to": "keep" }, { "rgb": [6, 2, 2], "to": "keep" } ] }
+}

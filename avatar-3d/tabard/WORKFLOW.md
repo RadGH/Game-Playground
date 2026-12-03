@@ -540,6 +540,42 @@ Lessons (each one cost a round of pictures):
 - **Foot sliding at touchdown**: the swing path ended on the ball while the foot landed on the heel (1.3 cm skid in the
   last 1/100 s). The swing path now moves from ball (toe-off) to heel (landing), both at ground speed: 0.4–0.5 cm per step.
 
+### 2l. Armour sets 2, pauldron lames, faction armour (2026-12-03, checklist item 2 + F6 + lead's lames note)
+**Pauldron lames (rebuilt).** The lead's look at the F2 tilt: the hanging plates under the pads read as dark boxes
+floating beside the upper arm — flat strips 4 cm inside the dome's rim, swung into the arm by the seat's roll. Now:
+- `tests/arm-fit.mjs` measures where the upper arm hangs under the pad in idle (both bodies, the pad's own frame with its
+  seat) → `data/arm-fit.json` (bone line, radii, and each pad holder in the upper arm's frame). Re-run it after a body or
+  shoulder-socket change, then rebuild the pads.
+- `lame_skirt` (tb_prop.py, parts `lames` = 2, `tiers` = 3): for each point of the dome's outer rim, a path from just
+  inside the rim down onto the arm's surface (1.6 cm off) and on 6–8 cm down the arm; each lame is a 7 mm thick plate
+  along a stretch of those paths, higher lames outside lower ones (shingles), the top one reaching 3 cm up under the dome.
+- The lames are their own node `lames` (split at the bake like a cape's `rigid`), socketed on the **upper arm** with
+  `follow` (sockets.json; props.json `place.lamesFollow`, default 0.75): js/tabard.js `rideAll` puts them each frame
+  part way between that place on the arm and the same place fixed to the shoulder. Fixed to the shoulder the raised arm
+  in the attack came through them (24 %); fixed to the arm they left the dome in the run; 0.75: 8 % in the attack,
+  still under the dome in the run. qa-pauldron-gap measures them on their own holder (`low` = their share in the arm).
+- Shots: `shots/pauldron-lames/before*.png` (= the F2 after) / `after*.png`, low camera and front.
+
+**Armour sets 2 (item 2).** `tools/armour-sets-2.mjs` is the data for the 12 sets (outfit paintings, 6 props each,
+items, sets, chest crests); re-running overwrites only its ids. New parts in tb_prop.py: heads — `rays` (sun crown),
+`antlers`, `feather`, `tricorne`, `goggles`, `turban`, `aventail`, `crown` (cap / great helm), `horns` on a cap, `fin`
+(a great helm's crest), `crest` (spikes on the visored helm), cap options `tall` / `brim` (width), great helm `pad`;
+pads — `flare` (bell rim), `fur` (lumpy roll), `topcap` (second dome on top), `ridge`, `horn`. Steps per set as §2f:
+`CLAY=1 tools/build-props.sh <ids>` → `tests/qa-set-clay.mjs` (the props on both bodies before paint) → `paint.mjs`
+(bodies + props, two at a time) → `rebuild-body.sh` → `bake-props.sh` → `node tools/armour-sets-2.mjs --done=<set>`.
+**Unfinished sets stay hidden:** new items and sets carry `"wip": true` and the dressing room drops them (js/page.js;
+`?wip=1` shows them for review shots) — the dev server serves the working tree, so half-built sets showed up broken.
+Hat seats: tilting a brimmed hat back clears the eyes but pushes its back into the woman's head — `turn 16, lift 0.022`.
+
+**Faction armour (F6).** One guard set per type is RECOLOURED per faction (no new shapes or paintings):
+`data/faction-armour.json` (picks, the painting's colour anchors and what each becomes) → `$PY tools/faction_tint.py
+build` (body paintings `<outfit>_<faction>.webp`, only the armour boxes; props `<prop>_<faction>.glb` with the texture
+swapped inside the GLB) → `node tools/faction-armour.mjs` (outfits / props / items / sets / crests, factions.json
+`armour.<type>`) → `tb_prop.py -- sockets`. Anchors: `faction_tint.py palette <outfit|prop:<id>>` prints k-means colours;
+the first anchor of a target lands exactly on it, the rest keep their light / dark offset (shading survives). Steel is
+`{mix: [primary, 0.55]}` (enamelled in the faction colour), cloth / quilting → primary, brass / bronze → secondary.
+In games: `factionSoldier(fid, 'faction:plate')` (js/heraldry.js) — the cape, no tabard, the banner on the chest crest.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

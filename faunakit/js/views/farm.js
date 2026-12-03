@@ -62,7 +62,6 @@ export async function mount(ctx) {
   const side = ui.card('Farm animals', 'Larkfield round 3: how the farm animals live and look from the game\'s top-down camera.');
   ui.seg(side, 'Show', [['day', 'Farm day'], ['poses', 'Poses'], ['young', 'Young'], ['birds', 'Valley birds'], ['pets', 'Pet test']], st.mode, v => go({ mode: v }));
   ui.seg(side, 'Camera', [['lark', 'Larkfield camera'], ['free', 'Free camera']], st.cam, v => { st.cam = v; url(); applyCamera(); });
-  const more = ui.card(null, null);
   function url() { const u = new URL(location.href); for (const [k, v] of Object.entries({ mode: st.mode, cam: st.cam, size: st.size, time: st.time, clip: st.clip, season: st.season, bt: st.bt, geese: st.geese ? 1 : 0 })) u.searchParams.set(k, v); history.replaceState(null, '', u); }
   function go(o) { const u = new URL(location.href); Object.assign(st, o); url(); location.reload(); }
 

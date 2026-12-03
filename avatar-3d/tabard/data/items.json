@@ -1,5 +1,5 @@
 {
- "_doc": "Tabard equipment. Every item says which LAYERS it uses: paint = the outfit painting whose boxes it paints for its slot (data/outfits.json id; the boxes come from data/regions.json slots); geosets = swap-in mesh pieces it turns on; hides = pieces it forces off (a robe hides boot cuffs); attach = a separate model on a bone (data/props.json id). js/tabard.js reads this file only. Names are what a player sees. hair: a head item's rule for the hair layer (js/hair.js) — 'hide' (no hair shows: closed helms, hoods), 'under' (the hair's tucked version: crown pressed under the hat, buns/spikes dropped, hair below the rim kept), 'keep' (untouched), or one per body { male, female }; the old hidesHair: true still means 'hide'. hairStyle: a Hair-slot item that just picks a hair style (data/hair.json id) in the look's colour. fal: a fal.ai weapon or shield (avatar-3d/fal/data/catalog.json id) held on the Tabard grips; every held fal item is also offered automatically as 'fal:<id>' (js/tabard.js loadTabardData), so new fal weapons need no entry here. attach may be a list of props (the full tabard: chest panels + belt flaps). only: the named parts of a prop to wear (tabard flaps: 'front', 'back'). hold: 'pole' = a staff, spear or two-hander: held on the pole grip (shaft through the fist at a right angle to the forearm) with the elbow bent forward in idle/walk so it stands up; long fal weapons get it by themselves. shrinkAbove: {k, from} = the part of a weapon more than `from` metres above the fist is shrunk by k (shaft + head), the handle in the fist keeps its size. turn: degrees a held item is turned about its own long axis (the bow: string toward the archer). An entry keyed 'fal:<id>' keeps the automatic id (games map to it) while adding options (shrinkAbove on the oversized clubs). belt / bracers (armour pilot 2026-12-02): their own slots, 3D bands (props on the pelvis and both forearms); a game without those slots folds them in (Oathwild: belt -> chest, bracers -> hands). hideWith: [geoset…] = the item's props are hidden while one of those swap-in pieces shows (cloth boot cuffs under a robe).",
+ "_doc": "Tabard equipment. Every item says which LAYERS it uses: paint = the outfit painting whose boxes it paints for its slot (data/outfits.json id; the boxes come from data/regions.json slots); geosets = swap-in mesh pieces it turns on; hides = pieces it forces off (a robe hides boot cuffs); attach = a separate model on a bone (data/props.json id). js/tabard.js reads this file only. Names are what a player sees. hair: a head item's rule for the hair layer (js/hair.js) — 'hide' (no hair shows: closed helms, hoods), 'under' (the hair's tucked version: crown pressed under the hat, buns/spikes dropped, hair below the rim kept), 'keep' (untouched), or one per body { male, female }; the old hidesHair: true still means 'hide'. hairStyle: a Hair-slot item that just picks a hair style (data/hair.json id) in the look's colour. fal: a fal.ai weapon or shield (avatar-3d/fal/data/catalog.json id) held on the Tabard grips; every held fal item is also offered automatically as 'fal:<id>' (js/tabard.js loadTabardData), so new fal weapons need no entry here. attach may be a list of props (the full tabard: chest panels + belt flaps). only: the named parts of a prop to wear (tabard flaps: 'front', 'back'). hold: 'pole' = a staff, spear or two-hander: held on the pole grip (shaft through the fist at a right angle to the forearm) with the elbow bent forward in idle/walk so it stands up; long fal weapons get it by themselves. shrinkAbove: {k, from} = the part of a weapon more than `from` metres above the fist is shrunk by k (shaft + head), the handle in the fist keeps its size. turn: degrees a held item is turned about its own long axis (the bow: string toward the archer). An entry keyed 'fal:<id>' keeps the automatic id (games map to it) while adding options (shrinkAbove on the oversized clubs). belt / bracers (armour pilot 2026-12-02): their own slots, 3D bands (props on the pelvis and both forearms); a game without those slots folds them in (Oathwild: belt -> chest, bracers -> hands). hideWith: [geoset…] = the item's props are hidden while one of those swap-in pieces shows (cloth boot cuffs under a robe). massive (owner G11 2026-12-03): a Massive weapon — the big-headed two-handers; animates exactly like a two-hander. noDualWield: never held in the off hand, not even with a feat that lets someone hold a two-hander in each hand. minBodySize: the smallest body size that may wield it ('large'; every Tabard body today is a human of normal size, so a game should not let anyone wield one until a large race exists — the dressing room shows them to everyone). Each Massive weapon has a regular two-handed copy <id>_2h with a sensible head (tools/blender/tb_trim.py).",
  "slots": {
   "head": {
    "name": "Head"
@@ -778,57 +778,84 @@
   },
   "wpn_gsword_rippled": {
    "slot": "mainhand",
-   "name": "Rippled Greatblade",
+   "name": "Massive Rippled Greatblade",
    "attach": "wpn_gsword_rippled",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_gsword_ridgeback": {
    "slot": "mainhand",
-   "name": "Ridgeback Greatsword",
+   "name": "Massive Ridgeback Greatsword",
    "attach": "wpn_gsword_ridgeback",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_gsword_highland": {
    "slot": "mainhand",
-   "name": "Highland Claymore",
+   "name": "Massive Highland Claymore",
    "attach": "wpn_gsword_highland",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_gaxe_headsman": {
    "slot": "mainhand",
-   "name": "Headsman's Longaxe",
+   "name": "Massive Headsman's Longaxe",
    "attach": "wpn_gaxe_headsman",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_gaxe_twinmoon": {
    "slot": "mainhand",
-   "name": "Twinmoon Greataxe",
+   "name": "Massive Twinmoon Greataxe",
    "attach": "wpn_gaxe_twinmoon",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_gaxe_bardiche": {
    "slot": "mainhand",
-   "name": "Reaper's Bardiche",
+   "name": "Massive Reaper's Bardiche",
    "attach": "wpn_gaxe_bardiche",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_ghammer_quarry": {
    "slot": "mainhand",
-   "name": "Quarrybound Sledge",
+   "name": "Massive Quarrybound Sledge",
    "attach": "wpn_ghammer_quarry",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_ghammer_ironbound": {
    "slot": "mainhand",
-   "name": "Ironbound Maul",
+   "name": "Massive Ironbound Maul",
    "attach": "wpn_ghammer_ironbound",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_ghammer_crowbeak": {
    "slot": "mainhand",
-   "name": "Crowbeak War Pick",
+   "name": "Massive Crowbeak War Pick",
    "attach": "wpn_ghammer_crowbeak",
-   "hold": "pole"
+   "hold": "pole",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
   },
   "wpn_shield_targe": {
    "slot": "offhand",
@@ -2354,6 +2381,12 @@
    "attach": "mask_nightjar_face",
    "hair": "keep"
   },
+  "mask_nightjar_face_red": {
+   "slot": "head",
+   "name": "Nightjar Crimson Face Mask",
+   "attach": "mask_nightjar_face_red",
+   "hair": "keep"
+  },
   "redfern_head_redmarch": {
    "slot": "head",
    "name": "Redmarch Hat",
@@ -3139,6 +3172,224 @@
    ],
    "reskinOf": "feet_moonquill",
    "faction": "frostpine"
+  },
+  "wpn_gsword_rippled_2h": {
+   "slot": "mainhand",
+   "name": "Rippled Greatblade",
+   "attach": "wpn_gsword_rippled_2h",
+   "hold": "pole"
+  },
+  "wpn_gsword_ridgeback_2h": {
+   "slot": "mainhand",
+   "name": "Ridgeback Greatsword",
+   "attach": "wpn_gsword_ridgeback_2h",
+   "hold": "pole"
+  },
+  "wpn_gsword_highland_2h": {
+   "slot": "mainhand",
+   "name": "Highland Claymore",
+   "attach": "wpn_gsword_highland_2h",
+   "hold": "pole"
+  },
+  "wpn_gaxe_headsman_2h": {
+   "slot": "mainhand",
+   "name": "Headsman's Longaxe",
+   "attach": "wpn_gaxe_headsman_2h",
+   "hold": "pole"
+  },
+  "wpn_gaxe_twinmoon_2h": {
+   "slot": "mainhand",
+   "name": "Twinmoon Greataxe",
+   "attach": "wpn_gaxe_twinmoon_2h",
+   "hold": "pole"
+  },
+  "wpn_gaxe_bardiche_2h": {
+   "slot": "mainhand",
+   "name": "Reaper's Bardiche",
+   "attach": "wpn_gaxe_bardiche_2h",
+   "hold": "pole"
+  },
+  "wpn_ghammer_quarry_2h": {
+   "slot": "mainhand",
+   "name": "Quarrybound Sledge",
+   "attach": "wpn_ghammer_quarry_2h",
+   "hold": "pole"
+  },
+  "wpn_ghammer_ironbound_2h": {
+   "slot": "mainhand",
+   "name": "Ironbound Maul",
+   "attach": "wpn_ghammer_ironbound_2h",
+   "hold": "pole"
+  },
+  "wpn_ghammer_crowbeak_2h": {
+   "slot": "mainhand",
+   "name": "Crowbeak War Pick",
+   "attach": "wpn_ghammer_crowbeak_2h",
+   "hold": "pole"
+  },
+  "held_bell-maul_2h": {
+   "slot": "mainhand",
+   "name": "Bell maul",
+   "attach": "held_bell-maul_2h",
+   "hold": "pole"
+  },
+  "fal:bell-maul": {
+   "slot": "mainhand",
+   "name": "Massive bell maul",
+   "fal": "bell-maul",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
+  },
+  "held_wraith-greatsword_2h": {
+   "slot": "mainhand",
+   "name": "Wraith greatsword",
+   "attach": "held_wraith-greatsword_2h",
+   "hold": "pole"
+  },
+  "fal:wraith-greatsword": {
+   "slot": "mainhand",
+   "name": "Massive wraith greatsword",
+   "fal": "wraith-greatsword",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
+  },
+  "held_minotaur-greataxe_2h": {
+   "slot": "mainhand",
+   "name": "Minotaur greataxe",
+   "attach": "held_minotaur-greataxe_2h",
+   "hold": "pole"
+  },
+  "fal:minotaur-greataxe": {
+   "slot": "mainhand",
+   "name": "Massive minotaur greataxe",
+   "fal": "minotaur-greataxe",
+   "massive": true,
+   "noDualWield": true,
+   "minBodySize": "large"
+  },
+  "robe_starweaver": {
+   "slot": "chest",
+   "name": "Starweaver Robe",
+   "paint": "starweaver_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "tunic_starweaver": {
+   "slot": "chest",
+   "name": "Starweaver Tunic",
+   "paint": "starweaver",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_starweaver": {
+   "slot": "belt",
+   "name": "Starweaver Sash",
+   "attach": "belt_starweaver",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_starweaver": {
+   "slot": "bracers",
+   "name": "Starweaver Cuffs",
+   "attach": "bracers_starweaver",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_starweaver": {
+   "slot": "hands",
+   "name": "Starweaver Gloves",
+   "paint": "starweaver",
+   "attach": "glovecuff_starweaver",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_starweaver": {
+   "slot": "legs",
+   "name": "Starweaver Leggings",
+   "paint": "starweaver",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_starweaver": {
+   "slot": "feet",
+   "name": "Starweaver Boots",
+   "paint": "starweaver",
+   "attach": "bootcuff_starweaver",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "robe_pilgrim": {
+   "slot": "chest",
+   "name": "Pilgrim Robe",
+   "paint": "pilgrim_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "tunic_pilgrim": {
+   "slot": "chest",
+   "name": "Pilgrim Tunic",
+   "paint": "pilgrim",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "belt_pilgrim": {
+   "slot": "belt",
+   "name": "Pilgrim Rope Belt",
+   "attach": "belt_pilgrim",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "bracers_pilgrim": {
+   "slot": "bracers",
+   "name": "Pilgrim Bindings",
+   "attach": "bracers_pilgrim",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "hands_pilgrim": {
+   "slot": "hands",
+   "name": "Pilgrim Gloves",
+   "paint": "pilgrim",
+   "attach": "glovecuff_pilgrim",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "legs_pilgrim": {
+   "slot": "legs",
+   "name": "Pilgrim Leggings",
+   "paint": "pilgrim",
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
+  },
+  "feet_pilgrim": {
+   "slot": "feet",
+   "name": "Pilgrim Boots",
+   "paint": "pilgrim",
+   "attach": "bootcuff_pilgrim",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-2-2026-12-03",
+   "wip": true
   }
  },
  "sets": {

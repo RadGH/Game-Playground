@@ -41,7 +41,9 @@ const CASES = [
 // above; a split or cloth-simulated skirt would fix it — F4 cloth). Held at the 2026-12-03 numbers so they never get worse.
 // The new run measures robe 7.6–10.5 % (the old run 15.5–17.5 %).
   ['cloth', 'geo_robe', { slash: 0.01, overhead: 0.01, lunge: 0.10, castStaff: 0.01, staffSwing: 0.01, bowGreet: 0.01, kick: 0.33, kneel: 0.34, sitGround: 0.51, seated: 0.54, fall: 0.11, ride: 0.10, guard: 0.01 }],
-  ['nightjar', 'prop:belt_nightjar', { slash: 0.01, lunge: 0.01, overhead: 0.01, kick: 0.44, kneel: 0.30, seated: 0.47, twohand: 0.01, bow: 0.01 }],
+  // belts G6 (owner 2026-12-03: belts hug the waist now): the thigh raised to level counts more of its top inside the snug
+  // band (the red points sit on the thigh in front of the belt, not through the belt itself): kick 43 -> 52 %, kneel 29 -> 35 %, seated 46 -> 64 % (man)
+  ['nightjar', 'prop:belt_nightjar', { slash: 0.01, lunge: 0.01, overhead: 0.01, kick: 0.55, kneel: 0.37, seated: 0.66, twohand: 0.01, bow: 0.01 }],
   ['highmoor', 'prop:glovecuff_highmoor', { slash: 0.01, thrust: 0.01, bash: 0.01, block: 0.01, wave: 0.01, clap: 0.01 }],
 // weapon idles (js/anims-stance.js, 2026-12-03): a 4th entry = the main-hand weapon put in the hand first (the idles need
 // one). The legs are the library idle's, so the robe and belts stay clean; the glove cuff checks the bent wrists.

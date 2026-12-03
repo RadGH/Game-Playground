@@ -48,10 +48,10 @@
   ],
   "shape": "shield",
   "uv": [
-   0.1018,
-   0.308,
-   0.3437,
-   0.625
+   0.0113,
+   0.3064,
+   0.4421,
+   0.631
   ],
   "faces": 20,
   "_doc": "uv: [u0, v0, u1, v1] of the field's faces in this prop's texture (v up, Blender); centre/size: metres on the prop (x across, z up)"
@@ -67,10 +67,10 @@
   ],
   "shape": "shield",
   "uv": [
-   0.1018,
-   0.308,
-   0.3437,
-   0.625
+   0.0113,
+   0.3064,
+   0.4421,
+   0.631
   ],
   "faces": 20,
   "_doc": "uv: [u0, v0, u1, v1] of the field's faces in this prop's texture (v up, Blender); centre/size: metres on the prop (x across, z up)"
@@ -86,10 +86,10 @@
   ],
   "shape": "shield",
   "uv": [
-   0.1018,
-   0.308,
-   0.3437,
-   0.625
+   0.0113,
+   0.3064,
+   0.4421,
+   0.631
   ],
   "faces": 20,
   "_doc": "uv: [u0, v0, u1, v1] of the field's faces in this prop's texture (v up, Blender); centre/size: metres on the prop (x across, z up)"

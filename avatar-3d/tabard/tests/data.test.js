@@ -62,6 +62,7 @@ test('variant table: every built prop names a real shape and only parts that sha
   const shapes = new Set([...py.matchAll(/shape == "([a-z_]+)"/g)].map(m => m[1]));
   const parts = new Set([...py.matchAll(/"([a-z]+)" in parts/g)].map(m => m[1]));
   for (const [id, p] of Object.entries(P)) {
+    if (p.trimOf) continue;   // a smaller-headed copy of a baked model (tools/blender/tb_trim.py), not built
     const b = p.build || {};
     assert.ok(shapes.has(b.shape || id), `${id}: no shape ${b.shape || id} in tb_prop.py`);
     for (const x of b.parts || []) assert.ok(parts.has(x), `${id}: unknown part ${x}`);
@@ -287,4 +288,18 @@ test('armour sets (pilot + item 2): belt and bracers are their own slots, every 
   assert.ok(heads.filter(h => h.build?.shape === 'hood').length <= 1, 'more than one hood');
   for (const [id, it] of Object.entries(I.items)) for (const g of it.hideWith || []) assert.ok(R.geosets[g], `${id}: hideWith names unknown piece ${g}`);
   for (const [id, p] of Object.entries(P)) assert.ok(['palm_r', 'forearm_l', 'head', 'head_back', 'shoulder', 'upper_back', 'belt', 'chest', 'waist', 'forearm', 'shin', 'grip'].includes(p.place.anchor), `${id}: unknown anchor ${p.place.anchor}`);
+});
+
+test('Massive weapons (owner G11): flagged, never dual-wielded, need a large body, each with a regular two-handed copy', () => {
+  const massive = Object.entries(I.items).filter(([, it]) => it.massive);
+  assert.ok(massive.length >= 12, 'the big-headed two-handers are Massive');
+  for (const [id, it] of massive) {
+    assert.equal(it.slot, 'mainhand', `${id}: main hand only`);
+    assert.equal(it.noDualWield, true, `${id}: noDualWield`);
+    assert.equal(it.minBodySize, 'large', `${id}: minBodySize`);
+    const src = it.attach || 'held_' + it.fal, reg = I.items[src + '_2h'];
+    assert.ok(reg && !reg.massive && reg.hold === 'pole', `${id}: no regular two-handed copy ${src}_2h`);
+    assert.equal(P[src + '_2h'].trimOf.from, src, `${src}_2h: trimOf.from`);
+    assert.ok(existsSync(join(T, 'models', 'props', src + '_2h.glb')), `${src}_2h: no model (tools/blender/tb_trim.py)`);
+  }
 });

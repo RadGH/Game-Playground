@@ -171,7 +171,7 @@ def cmd_build(picks=None):
         if picks and pick not in picks and P["set"] not in picks: continue
         for fid, fac in F.items():
             # the body paintings
-            for outfit in P["outfits"]:
+            for outfit in ([] if os.environ.get("FT_PROPS_ONLY") else P["outfits"]):   # FT_PROPS_ONLY=1: only the props (a prop was re-baked)
                 for body in ("male", "female"):
                     src = os.path.join(T, "models", body, outfit + ".webp")
                     im = np.asarray(Image.open(src).convert("RGB")).copy(); m = armour_mask(im.shape[0])

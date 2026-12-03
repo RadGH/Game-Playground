@@ -174,26 +174,41 @@ add('wpn_bow_sunbow', 'Gilded Sunbow', 'bow', 'decorative parade ornament shaped
   'a festival parade ornament shaped like an elegant curved bow (no arrows): white-lacquered wood with gold inlay, curling gold tips, a round golden sun disc set on the middle handle, a white leather handle wrap, a thin gold cord joining the two tips', { turn: 180 });
 
 // ---------------------------------------------------------------- crossbows
-add('wpn_xbow_stirrup', 'Stirrup Arbalest', 'crossbow', 'heavy crossbow', 'g5_arbalest', PR, held([
-  box([0, 0, 0.18], [0.09, 0.105, 0.66], { cuts: 3 }), box([0, 0.055, -0.06], [0.06, 0.06, 0.14]),
-  sweep([[-0.4, 0, 0.42], [-0.24, 0, 0.49], [0, 0, 0.52], [0.24, 0, 0.49], [0.4, 0, 0.42]], [0.016, 0.028, 0.04, 0.028, 0.016], { flat: 1.6 }),
-  sweep([[-0.4, 0, 0.42], [0, 0, 0.27], [0.4, 0, 0.42]], [0.003, 0.003, 0.003], { n: 4 }),
-  box([0, 0, 0.53], [0.11, 0.085, 0.07]), arc([0, 0, 0.6], 0.065, [0, 180], [0.013, 0.013], { steps: 10 }),
-  blade([0.27, 0.56], [[0, 0.01], [1, 0.007]], 0.009, { tip: 'flat', at: [0, -0.058, 0] })]),
-  'a heavy siege crossbow: a thick dark oak stock with iron bands and rivets, a heavy steel bow-arm across the front, an iron stirrup loop at the nose for a foot, a thick pale string, a steel-tipped bolt in the groove');
-add('wpn_xbow_wrenwing', 'Wrenwing Hand Crossbow', 'crossbow', 'small hand crossbow', 'crossbow', PR, held([
-  box([0, 0, 0.12], [0.075, 0.09, 0.4], { cuts: 2 }), box([0, 0.06, -0.04], [0.055, 0.09, 0.09]),
-  sweep([[-0.25, 0, 0.27], [-0.15, 0, 0.32], [0, 0, 0.34], [0.15, 0, 0.32], [0.25, 0, 0.27]], [0.012, 0.022, 0.03, 0.022, 0.012], { flat: 1.6 }),
-  sweep([[-0.25, 0, 0.27], [0, 0, 0.17], [0.25, 0, 0.27]], [0.003, 0.003, 0.003], { n: 4 }),
-  box([0, 0, 0.33], [0.08, 0.07, 0.05]), blade([0.17, 0.37], [[0, 0.008], [1, 0.006]], 0.008, { tip: 'flat', at: [0, -0.05, 0] })]),
-  'a small one-handed crossbow: a red-brown wooden stock with a curved pistol grip, a short curved steel bow-arm with brown wing-shaped leather guards, brass fittings, a pale string and a short bolt');
+// G10 (owner 2026-12-03: "way too thick and boxy, like Roblox items"): rebuilt as traditional crossbows — a slim wooden
+// tiller (stock) the fist closes round at the origin with a deeper butt behind it, a thin curved prod (bow arms) with a
+// string drawn back to a round nut, a long trigger lever (tickler) under the stock, a bridle binding the prod on, a
+// bolt in the groove on top (-Y), a foot stirrup at the nose of the bigger ones. xbowParts(o) is shared.
+const xbowParts = o => {
+  let { t0, t1, w = 0.038, h = 0.048, bz, bw = 0.046, bh = 0.075, bl = 0.17, span, pz, pr, nut, bolt = true, stirrup = false, bands = [] } = o;
+  w *= 1.15; h *= 1.15; bw *= 1.15; bh *= 1.15; pr *= 1.3;   // the first clay read as sticks at game zoom: a little chunkier (still slim)
+  const p = [
+    box([0, 0, (t0 + t1) / 2], [w, h, t1 - t0], { cuts: 3 }),                                   // the tiller
+    box([0, 0.016, bz], [bw, bh, bl], { cuts: 2, taper: [0.85, 0.7] }),                         // the butt, deeper than the tiller
+    sweep([[-span, 0, pz - 0.035], [-span * 0.62, 0, pz - 0.006], [0, 0, pz], [span * 0.62, 0, pz - 0.006], [span, 0, pz - 0.035]],
+      [pr * 0.45, pr * 0.75, pr, pr * 0.75, pr * 0.45], { flat: 1.5 }),                        // the prod: thin, curved back at the tips
+    sweep([[-span, 0, pz - 0.035], [0, -0.004, nut], [span, 0, pz - 0.035]], [0.0025, 0.0025, 0.0025], { n: 4 }),   // the string, drawn to the nut
+    box([0, 0, pz], [w * 1.35, h * 1.15, 0.045]),                                               // the bridle binding the prod on
+    ball([0, -h / 2 - 0.004, nut], 0.012),                                                      // the nut that holds the string
+    sweep([[0, h / 2, nut - 0.02], [0, h / 2 + 0.022, nut - 0.08], [0, h / 2 + 0.035, Math.max(t0 + 0.08, nut - 0.15)]], [0.006, 0.006, 0.005]),  // the trigger lever
+    ...bands.map(z => ring(z, Math.max(w, h) * 0.62, 0.014)),
+  ];
+  if (bolt) p.push(rod([nut, pz + 0.07], 0.0055, { n: 6, at: [0, -h / 2 - 0.006, 0] }),
+    blade([pz + 0.065, pz + 0.115], [[0, 0.013], [1, 0.002]], 0.007, { at: [0, -h / 2 - 0.006, 0] }),
+    sweep([[0.004, -h / 2 - 0.006, nut + 0.01], [0.016, -h / 2 - 0.012, nut + 0.05]], [0.007, 0.002], { flat: 0.4, mirror: 'x' }));
+  if (stirrup) p.push(arc([0, 0, t1 + 0.005], 0.055, [0, 180], [0.0075, 0.0075], { steps: 10 }));
+  return p;
+};
+add('wpn_xbow_stirrup', 'Stirrup Arbalest', 'crossbow', 'heavy crossbow', 'g5_arbalest', PR, held(xbowParts({
+  t0: -0.1, t1: 0.52, w: 0.042, h: 0.054, bz: -0.17, bw: 0.05, bh: 0.08, bl: 0.17, span: 0.36, pz: 0.5, pr: 0.019, nut: 0.25, stirrup: true, bands: [0.12, 0.38] })),
+  'a heavy crossbow: a slim dark oak stock with a deeper shoulder butt, iron bands and rivets, a thick curved steel prod across the front bound on with cord, a round iron stirrup loop at the nose for a foot, a thin pale string drawn back to a round brass nut, a long iron trigger lever under the stock, a steel-tipped bolt in the groove');
+add('wpn_xbow_wrenwing', 'Wrenwing Hand Crossbow', 'crossbow', 'small hand crossbow', 'crossbow', PR, held(xbowParts({
+  t0: -0.03, t1: 0.3, w: 0.032, h: 0.04, bz: -0.07, bw: 0.036, bh: 0.056, bl: 0.09, span: 0.2, pz: 0.29, pr: 0.012, nut: 0.15 })),
+  'a small one-handed crossbow: a slender red-brown wooden stock with a short curved grip behind, a short curved steel prod with brown leather wing-shaped guards near its middle, brass fittings, a pale string drawn to a brass nut, a short bolt');
 add('wpn_xbow_repeater', 'Boxfed Repeater', 'crossbow', 'repeating crossbow', null, PR, held([
-  box([0, 0, 0.16], [0.085, 0.1, 0.6], { cuts: 3 }), box([0, 0.055, -0.06], [0.055, 0.05, 0.12]),
-  box([0, -0.1, 0.26], [0.075, 0.1, 0.24], { cuts: 2 }),
-  sweep([[-0.32, 0, 0.38], [-0.19, 0, 0.44], [0, 0, 0.46], [0.19, 0, 0.44], [0.32, 0, 0.38]], [0.014, 0.025, 0.035, 0.025, 0.014], { flat: 1.6 }),
-  sweep([[-0.32, 0, 0.38], [0, 0, 0.3], [0.32, 0, 0.38]], [0.003, 0.003, 0.003], { n: 4 }),
-  sweep([[0.05, 0, 0.12], [0.08, -0.08, 0.2], [0.05, -0.16, 0.3]], [0.012, 0.012, 0.012])]),
-  'a repeating crossbow: a dark walnut stock with a tall wooden bolt box on top holding a stack of bolts, a brass cocking lever along the side, a steel bow-arm, brass rivets and a pale string');
+  ...xbowParts({ t0: -0.08, t1: 0.46, w: 0.04, h: 0.05, bz: -0.14, bw: 0.046, bh: 0.075, bl: 0.15, span: 0.3, pz: 0.44, pr: 0.015, nut: 0.3, bolt: false, bands: [0.4] }),
+  box([0, -0.065, 0.27], [0.04, 0.075, 0.2], { cuts: 2 }),                                      // the bolt box on top
+  sweep([[0.028, 0, 0.12], [0.05, -0.07, 0.2], [0.035, -0.13, 0.29]], [0.008, 0.008, 0.007])]),  // the cocking lever
+  'a repeating crossbow: a slim dark walnut stock, a narrow wooden bolt box on top holding a stack of bolts, a brass cocking lever along the side, a thin curved steel prod, brass rivets and a pale string');
 
 // ---------------------------------------------------------------- two-handed swords
 add('wpn_gsword_rippled', 'Rippled Greatblade', 'sword2h', 'two-handed greatsword', 'g5_flamberge', PO, held([
@@ -323,6 +338,31 @@ add('wpn_lantern_tinwork', 'Tinwork Lantern', 'lantern', 'pierced tin hand lante
   arc([0, 0, 0.41], 0.03, [0, 180], [0.007, 0.007], { steps: 8 })]),
   'a pierced tin lantern: a bright silver-tin cylinder punched all over with little star and moon shaped holes glowing warm orange from the candle inside, a pointed tin roof with a ring on top, a short wooden handle below');
 
+// ---------------------------------------------------------------- Massive weapons + regular two-handers (owner G11, 2026-12-03)
+// "The two-handers are mostly the right length but have too-big heads … I like them though": the big-headed two-handers
+// become the group MASSIVE, unchanged (same ids and models; item name "Massive …"), and each gets a regular two-handed
+// copy with a sensible head (`<id>_2h`): the baked model with its head shrunk (tools/blender/tb_trim.py, props.json
+// trimOf — same painting, no repaint). Massive items animate exactly like two-handers (same weapon kind). Item flags the
+// games read: massive: true; noDualWield: true (never in the off hand, even with a feat that allows two-handers in each
+// hand); minBodySize: 'large' (only large races may wield one; today every body is a human, so in a game nobody can
+// until a large race exists — the dressing room shows them for everyone).
+const MASSIVE_FLAGS = { massive: true, noDualWield: true, minBodySize: 'large' };
+// trim: above = metres up the weapon where the head starts; head = k (axes / hammers), blade = { kx, ky, guard } (swords)
+const TRIMS = {
+  wpn_gsword_rippled: { above: 0.115, blade: { kx: 0.7, ky: 0.85, guard: 0.8 } },
+  wpn_gsword_ridgeback: { above: 0.125, blade: { kx: 0.62, ky: 0.85, guard: 0.8 } },
+  wpn_gsword_highland: { above: 0.125, blade: { kx: 0.75, ky: 0.85 } },
+  wpn_gaxe_headsman: { above: 0.43, head: 0.65 },
+  wpn_gaxe_twinmoon: { above: 0.49, head: 0.62 },
+  wpn_gaxe_bardiche: { above: 0.41, head: 0.72 },
+  wpn_ghammer_quarry: { above: 0.87, head: 0.66 },
+  wpn_ghammer_ironbound: { above: 0.84, head: 0.68 },
+  wpn_ghammer_crowbeak: { above: 0.78, head: 0.72 },
+  'held_bell-maul': { above: 0.63, head: 0.68, fal: 'bell-maul', name: 'Bell maul' },
+  'held_wraith-greatsword': { above: 0.115, blade: { kx: 0.65, ky: 0.85, guard: 0.8 }, fal: 'wraith-greatsword', name: 'Wraith greatsword' },
+  'held_minotaur-greataxe': { above: 0.47, head: 0.62, fal: 'minotaur-greataxe', name: 'Minotaur greataxe' },
+};
+
 // ---------------------------------------------------------------- write
 const props = JSON.parse(readFileSync(T + 'data/props.json', 'utf8'));
 const items = JSON.parse(readFileSync(T + 'data/items.json', 'utf8'));
@@ -332,7 +372,19 @@ for (const w of W) {
   const old = props.props[w.id] || {}, oldItem = items.items[w.id] || {};
   props.props[w.id] = { ...old, name: w.name, kind: w.kind, texture: 512, build: w.build, place: { ...(old.place || {}), ...w.place }, look: w.look + ' — ' + STYLE, round: 'weapons-2026-12-03', type: w.type, ...(w.chibi ? { chibi: w.chibi } : {}) };
   items.items[w.id] = { ...oldItem, slot: OFF.has(w.type) ? 'offhand' : 'mainhand', name: w.name, attach: w.id, ...w.item };
+  if (TRIMS[w.id]) Object.assign(items.items[w.id], { name: 'Massive ' + w.name, ...MASSIVE_FLAGS });
 }
+for (const [src, t] of Object.entries(TRIMS)) {
+  const sp = props.props[src], id = src + '_2h', { fal, name, above, ...how } = t;
+  const label = name || W.find(w => w.id === src).name;
+  props.props[id] = { name: label, kind: sp.kind, texture: sp.texture || 512, place: { anchor: 'grip', grip: 'pole_r' },
+    trimOf: { from: src, above, ...how }, look: sp.look, round: 'g11-2026-12-03', ...(sp.type ? { type: sp.type } : {}) };
+  items.items[id] = { slot: 'mainhand', name: label, attach: id, hold: 'pole' };
+  if (fal) items.items['fal:' + fal] = { slot: 'mainhand', name: 'Massive ' + label.toLowerCase(), fal, ...MASSIVE_FLAGS };
+}
+// the fal-rebuilt Crossbow (held_crossbow, §2g) gets the same traditional build (G10)
+props.props.held_crossbow.build = held(xbowParts({ t0: -0.09, t1: 0.46, bz: -0.14, bl: 0.16, span: 0.31, pz: 0.44, pr: 0.015, nut: 0.23, bands: [0.34] }));
+props.props.held_crossbow.look = 'a hunting crossbow: a slim dark walnut stock with a deeper shoulder butt and brass fittings, a thin curved steel prod across the front bound on with dark leather, a thin taut pale string drawn back to a round brass nut, a long brass trigger lever under the stock, a bolt with a steel tip lying in the groove on top — ' + STYLE;
 if (!process.argv.includes('--dry')) {
   writeFileSync(T + 'data/props.json', JSON.stringify(props, null, 1) + '\n');
   writeFileSync(T + 'data/items.json', JSON.stringify(items, null, 1) + '\n');

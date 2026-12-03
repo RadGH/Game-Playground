@@ -7,6 +7,7 @@
 // worse than at size 1.
 //   node avatar-3d/tabard/tests/qa-held-poke.mjs [ids] [port]     (dev server 8401)
 import { chromium } from 'playwright';
+import { writeFileSync } from 'node:fs';
 const [idsArg = 'wpn_lantern_storm,wpn_lantern_cresset,wpn_lantern_tinwork,wpn_tome_codex,wpn_tome_folio,wpn_tome_chained,fal:ow-tome', port = '8401'] = process.argv.slice(2);
 const ids = idsArg.split(',');
 // TRY='[[x, y, z, rx, ry], …]': score candidate hand offsets (metres in the grip's own frame, then degrees about its x and
@@ -96,4 +97,5 @@ if (TRY) process.exit(0);
 const bad = rows.filter(r => r.mine.worst > 0.02 && r.mine.worst > r.one.worst + 0.01);
 console.log(bad.length ? `OVER: ${bad.map(r => r.body + ' ' + r.id).join(', ')}` : 'all held items clear of the body (or no worse than at size 1)');
 if (errs.length) console.log('page errors:', errs.slice(0, 5));
+if (process.env.HELD_JSON) writeFileSync(process.env.HELD_JSON, JSON.stringify({ ok: !bad.length && !errs.length, rows }, null, 1));   // qa.sh report key heldPoke
 process.exit(bad.length || errs.length ? 1 : 0);

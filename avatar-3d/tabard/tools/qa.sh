@@ -13,6 +13,9 @@
 #                                                  gale, old vs new cloth, both grids -> report key capes
 #   8. shoulder guards (tests/qa-pauldron-gap.mjs) every pad's inner edge on the shoulder, pads not sunk in the body
 #                                                  (idle / run / attack, both bodies) -> report key pauldrons
+#  10. held items (tests/qa-grip.mjs, tests/qa-held-poke.mjs) every held item's handle through the closed fist (both bodies,
+#                                                  idle + attack, ≤ 1.2 cm -> report key grip); lanterns + tomes clear of the body
+#                                                  (report key heldPoke)
 #   5. item close-ups (tests/qa-props.mjs)         every helm/hat/pauldron/cape/shield/weapon (fal ones too), 4 angles,
 #                                                  one sheet per slot per body -> shots/qa/props_<slot>_<body>.png
 # Writes data/qa/report.json with each model file's hash; tests/data.test.js fails when the report is missing, has a
@@ -36,6 +39,8 @@ for b in $BODIES; do (cd "$P" && node avatar-3d/tabard/tests/qa-anim.mjs "$b" --
 (cd "$P" && PAULDRON_JSON=avatar-3d/tabard/build/qa_pauldron.json node avatar-3d/tabard/tests/qa-pauldron-gap.mjs | tail -1)
 # capes (F4 cloth v2): cape points inside the body through the new run, a turn, a stop, spin / two-hand / bow attacks and a gale
 (cd "$P" && node avatar-3d/tabard/tests/qa-cape-cloth.mjs numbers | grep -E "^capes|ERRORS")
+(cd "$P" && GRIP_JSON=avatar-3d/tabard/build/qa_grip.json node avatar-3d/tabard/tests/qa-grip.mjs all | tail -1)
+(cd "$P" && HELD_JSON=avatar-3d/tabard/build/qa_held_poke.json node avatar-3d/tabard/tests/qa-held-poke.mjs | tail -1)
 [ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-props.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" | tail -1 && echo "item close-ups -> shots/qa/props_*.png")
 "$PY" - "$T" <<'PY'
 import json, os, sys, hashlib, glob
@@ -58,6 +63,9 @@ hp = os.path.join(B, "qa_hair_physics.json")
 if os.path.exists(hp): rep["hairPhysics"] = json.load(open(hp)).get("ok", False)
 cc = os.path.join(B, "qa_capes.json")
 if os.path.exists(cc): rep["capes"] = json.load(open(cc)).get("ok", False)
+for key, fn in (("grip", "qa_grip.json"), ("heldPoke", "qa_held_poke.json")):
+    f_ = os.path.join(B, fn)
+    if os.path.exists(f_): rep[key] = json.load(open(f_)).get("ok", False)
 pp = os.path.join(B, "qa_pauldron.json")
 if os.path.exists(pp): rep["pauldrons"] = json.load(open(pp)).get("ok", False)
 pk = os.path.join(B, "qa_poke.json")
@@ -71,6 +79,8 @@ bad = [f"mesh {b}/{k}" for b, d in rep["mesh"].items() for k, ok in d.items() if
       (["hair through headwear (build/qa_hair_hats.json)"] if rep.get("hairHats") is False else []) + \
       (["hair/cloth physics (build/qa_hair_physics.json)"] if rep.get("hairPhysics") is False else []) + \
       (["shoulder guards (build/qa_pauldron.json)"] if rep.get("pauldrons") is False else []) + \
-      (["capes (build/qa_capes.json)"] if rep.get("capes") is False else [])
+      (["capes (build/qa_capes.json)"] if rep.get("capes") is False else []) + \
+      (["held items: handle off the fist (build/qa_grip.json)"] if rep.get("grip") is False else []) + \
+      (["held items in the body (build/qa_held_poke.json)"] if rep.get("heldPoke") is False else [])
 print("QA report: data/qa/report.json —", "ALL PASS" if not bad else "FAILURES: " + ", ".join(bad))
 PY

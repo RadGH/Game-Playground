@@ -171,7 +171,10 @@ function wireSections(root, openSet, changed) {
 const MAT_NAMES = { cloth: 'Cloth', leather: 'Leather', mail: 'Mail', plate: 'Plate' };
 // weapon kinds for the hands' filter (anims-catalog.js weaponKind), in the order they are offered
 const KIND_NAMES = { sword: 'Swords', haft: 'Axes and maces', dagger: 'Daggers', spear: 'Spears', staff: 'Staffs', wand: 'Wands', bow: 'Bows',
-  crossbow: 'Crossbows', twohander: 'Two-handed', shield: 'Shields', orb: 'Orbs', tome: 'Books', lantern: 'Lanterns', quiver: 'Quivers' };
+  crossbow: 'Crossbows', twohander: 'Two-handed', massive: 'Massive', shield: 'Shields', orb: 'Orbs', tome: 'Books', lantern: 'Lanterns', quiver: 'Quivers' };
+// Massive weapons (owner G11 2026-12-03: the big-headed two-handers, items.json `massive`) have their own chip; they still
+// animate as two-handers (weaponKind)
+const kindOf = (id, it) => it?.massive ? 'massive' : weaponKind(id, it?.name);
 /** Show: helmet, cape, face cover (F12). Live on the character (setDisplay), kept in the look. */
 function drawShow(a) {
   const d = dress.display, cover = faceCoverOf(D, a.worn.head);
@@ -202,7 +205,7 @@ function drawShow(a) {
 function passes(id, slot) {
   const it = D.items.items[id];
   if (dress.mat !== 'all' && ARMOUR_SLOTS.includes(slot) && it.material !== dress.mat) return false;
-  const k = dress.kinds[slot]; if (k && k !== 'all' && weaponKind(id, it.name) !== k) return false;
+  const k = dress.kinds[slot]; if (k && k !== 'all' && kindOf(id, it) !== k) return false;
   return words(it.name);
 }
 const words = name => !dress.find.trim() || dress.find.toLowerCase().split(/\s+/).filter(Boolean).every(w => name.toLowerCase().includes(w));
@@ -236,7 +239,7 @@ function drawGear(a) {
     sum.append(nm, pk, n); det.append(sum);
     const body = document.createElement('div'); body.className = 'tb-acc-body';
     if (slot === 'mainhand' || slot === 'offhand') {   // weapon kinds present in this hand
-      const kinds = [...new Set(all.map(([id, it]) => weaponKind(id, it.name)).filter(Boolean))].sort((x, y) => Object.keys(KIND_NAMES).indexOf(x) - Object.keys(KIND_NAMES).indexOf(y));
+      const kinds = [...new Set(all.map(([id, it]) => kindOf(id, it)).filter(Boolean))].sort((x, y) => Object.keys(KIND_NAMES).indexOf(x) - Object.keys(KIND_NAMES).indexOf(y));
       if (kinds.length > 1) {
         const row = document.createElement('div'); row.className = 'tb-chips tb-kinds'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', `${D.items.slots[slot].name}: kind`);
         chipsInto(row, [['all', 'All'], ...kinds.map(k => [k, KIND_NAMES[k] || k])], k => k === dress.kinds[slot], k => { dress.kinds[slot] = k; drawGear(a); });

@@ -452,6 +452,24 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
 
   // ---- animation
   const fingers = Object.values(bones).filter(b => /^(index|middle|ring|pinky|thumb)_0[123]_/.test(b.name));
+  // A hand that holds something closes round it (owner G5 2026-12-03, ref g-6 / g-7: the calm posture opened every hand,
+  // so a mace handle ran past open fingers instead of through a fist): the library Sword_Idle fist (fingers only; the
+  // left hand mirrored, as in anims-extra.js), put on after calm in update() for each hand holding an item (gripHands).
+  const FIST = {};
+  {
+    const c = A.clips.find(x => x.name === 'Sword_Idle');
+    for (const tr of c?.tracks || []) {
+      const [bn, pr] = tr.name.split('.'); if (pr !== 'quaternion' || !/^(index|middle|ring|pinky|thumb)_0[123]_r$/.test(bn)) continue;
+      const q = new THREE.Quaternion().fromArray(tr.values, 0); FIST[bn] = q; FIST[bn.slice(0, -1) + 'l'] = new THREE.Quaternion(q.x, -q.y, -q.z, q.w);
+    }
+  }
+  function gripHands() {   // which hands hold an item now: a held prop's holder hangs on hand_r / hand_l (a shield on lowerarm_l)
+    const h = { r: false, l: false };
+    for (const slot of ['mainhand', 'offhand']) for (const o of attached[slot] || []) {
+      const b = o.parent?.name || ''; if (/^hand_r$/.test(b)) h.r = true; else if (/^(hand_l|lowerarm_l)$/.test(b)) h.l = true;
+    }
+    return h;
+  }
   const mixer = new THREE.AnimationMixer(root);
   const pelvisRest = bones.pelvis.position.clone();
   const clips = new Map();
@@ -946,6 +964,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         for (const c of clips.values()) { const a = mixer.existingAction(c); if (a?.isRunning() && HOLD_CLIPS.test(c.name)) w += a.getEffectiveWeight(); }
         if (w > 0.001) poseHold(Math.min(1, w));
       }
+      { const gh = gripHands(); for (const n in FIST) if (gh[n.at(-1)] && bones[n]) bones[n].quaternion.copy(FIST[n]); }   // G5: fists round held items
       if (hangers.length) hangAll(dt); else group.updateMatrixWorld(true);   // bones placed once for cloth + hair
       if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);

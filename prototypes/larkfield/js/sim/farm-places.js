@@ -10,6 +10,8 @@
 //   buildingPlace(data, farm, b, i)     → { at [x, z], facing (House Kit workyard facing: 0 = its front to −z), front [dx, dz],
 //                                         footprint [x0, z0, x1, z1], door [x, z] } — a building on its plot, front to the farm lane
 //   pastureOf(data, farm, b)            → { id, building, rect, gate: { at, side, width } } | null   (world metres)
+//   buildingBoxes(data, farm, buildings) → [{ kind, at, w, d, yaw, building }] every standing building's walk colliders (world):
+//                                         data/building-boxes.json (the House Kit's own boxes) turned to buildingPlace
 //   tileRect(farm, rect)                a world rect → a farm tile rect [i, j, w, h]
 //   clearRects(farm, tileRects)         scrub, stones, sticks, stumps and logs off those tiles → [[i, j]…] changed
 import { GROUND, inFarm, idx } from './farm.js';
@@ -41,6 +43,21 @@ export function buildingPlace(data, farm, b, i = 0) {
   const footprint = [at[0] - w / 2, at[1] - d / 2, at[0] + w / 2, at[1] + d / 2].map(r2);
   const door = [r2(at[0] + front[0] * (d / 2 + 1)), r2(at[1] + front[1] * (d / 2 + 1))];
   return { at: at.map(r2), facing, front, footprint, door };
+}
+
+export function buildingBoxes(data, farm, buildings = []) {
+  const out = [], BB = data?.['building-boxes'] || {};
+  buildings.forEach((b, i) => {
+    const list = BB[b.kind]; if (!list?.length) return;
+    out.push(...placeBoxes(list, buildingPlace(data, farm, b, i), b.id));
+  });
+  return out;
+}
+/** a building's piece boxes (data/building-boxes.json rows) turned to its place { at, facing } (the client uses the
+ *  snapshot's s.d.buildings[].place, the same numbers) */
+export function placeBoxes(list = [], pl, id = null) {
+  const c = Math.cos(pl.facing), s = Math.sin(pl.facing);
+  return list.map(x => ({ kind: x.kind, building: id, at: [r2(pl.at[0] + x.at[0] * c + x.at[1] * s), r2(pl.at[1] - x.at[0] * s + x.at[1] * c)], w: x.w, d: x.d, yaw: r2(pl.facing + x.yaw) }));
 }
 
 export function pastureOf(data, farm, b) {

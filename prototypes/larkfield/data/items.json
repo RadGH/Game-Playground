@@ -1,5 +1,5 @@
 {
-  "_doc": "Every item a player can hold (PLAN §2.12). kind: crop | seed | fish | forage | dish | staple | product | wood | tool | placeable | fertiliser | bait | upgrade | gift | junk | key. base = Fair price at the bin before the daily index (0 = cannot be sold); price = what a shop asks (seeds: the crop's seed price); stack ≤ tuning bag.stack. tags drive recipes (needs.tag), buyers (shops.buys.tags) and gifts. eat = energy when eaten (null = not food). fert = fertiliser slot effects; effect = what an upgrade does when bought (bagSlots); needs = what must exist before a shop sells it. Players only ever see `name` (js/client/ui/names.js).",
+  "_doc": "Every item a player can hold (PLAN §2.12). kind: crop | seed | fish | forage | dish | staple | product | wood | tool | placeable | fertiliser | bait | upgrade | vehicle | attachment | animal | building | gift | junk | key. base = Fair price at the bin before the daily index (0 = cannot be sold); price = what a shop asks (seeds: the crop's seed price); stack ≤ tuning bag.stack. tags drive recipes (needs.tag), buyers (shops.buys.tags) and gifts. eat = energy when eaten (null = not food). fert = fertiliser slot effects; effect = what an upgrade does when bought (bagSlots); needs = what must exist before a shop sells it. Players only ever see `name` (js/client/ui/names.js).",
   "radish": {
     "name": "Radish",
     "kind": "crop",
@@ -6451,5 +6451,248 @@
       "energy": 16
     },
     "icon": "pear"
+  },
+  "vehicle_pickup": {
+    "name": "Pickup truck",
+    "kind": "vehicle",
+    "tags": [
+      "vehicle"
+    ],
+    "base": 0,
+    "price": 12000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "vehicle": "pickup"
+    },
+    "icon": "vehicle_pickup"
+  },
+  "vehicle_jeep": {
+    "name": "Jeep",
+    "kind": "vehicle",
+    "tags": [
+      "vehicle"
+    ],
+    "base": 0,
+    "price": 9000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "vehicle": "jeep"
+    },
+    "icon": "vehicle_jeep"
+  },
+  "vehicle_boxtruck": {
+    "name": "Box truck",
+    "kind": "vehicle",
+    "tags": [
+      "vehicle"
+    ],
+    "base": 0,
+    "price": 30000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "vehicle": "boxtruck"
+    },
+    "icon": "vehicle_boxtruck"
+  },
+  "vehicle_tractor": {
+    "name": "Tractor",
+    "kind": "vehicle",
+    "tags": [
+      "vehicle"
+    ],
+    "base": 0,
+    "price": 25000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "vehicle": "tractor"
+    },
+    "icon": "vehicle_tractor"
+  },
+  "car_fix": {
+    "name": "Hatchback repair",
+    "kind": "vehicle",
+    "tags": [
+      "vehicle"
+    ],
+    "base": 0,
+    "price": 800,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "vehicleFix": "hatchback"
+    },
+    "icon": "car_fix"
+  },
+  "att_tiller": {
+    "name": "Tiller",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 6000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "implement": "tiller"
+    },
+    "icon": "att_tiller"
+  },
+  "att_wide_tiller": {
+    "name": "Wide tiller",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 8000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "needs": {
+      "implement": "tiller"
+    },
+    "effect": {
+      "implement": "wide_tiller"
+    },
+    "icon": "att_wide_tiller"
+  },
+  "att_seeder": {
+    "name": "Seeder",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 8000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "implement": "seeder"
+    },
+    "icon": "att_seeder"
+  },
+  "att_waterer": {
+    "name": "Waterer",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 9000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "implement": "waterer"
+    },
+    "icon": "att_waterer"
+  },
+  "att_harvester": {
+    "name": "Harvester",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 15000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "implement": "harvester"
+    },
+    "icon": "att_harvester"
+  },
+  "att_mower": {
+    "name": "Mower",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 5000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "implement": "mower"
+    },
+    "icon": "att_mower"
+  },
+  "att_log_grapple": {
+    "name": "Log grapple",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 7000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "implement": "log_grapple"
+    },
+    "icon": "att_log_grapple"
+  },
+  "att_snow_plough": {
+    "name": "Snow plough",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 3000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "implement": "snow_plough"
+    },
+    "icon": "att_snow_plough"
+  },
+  "att_trailer": {
+    "name": "Trailer",
+    "kind": "attachment",
+    "tags": [
+      "attachment"
+    ],
+    "base": 0,
+    "price": 4000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "implement": "trailer"
+    },
+    "icon": "att_trailer"
+  },
+  "garage_extension": {
+    "name": "Garage extension",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 6000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "effect": {
+      "garage": "extension"
+    },
+    "icon": "garage_extension"
   }
 }

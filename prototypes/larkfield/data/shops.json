@@ -662,9 +662,24 @@
             5
           ]
         }
-      }
+      },
+      { "item": "car_fix", "section": "vehicles", "unlock": {"day": 6} },
+      { "item": "vehicle_pickup", "section": "vehicles", "unlock": {"farmLevel": 4} },
+      { "item": "vehicle_jeep", "section": "vehicles", "unlock": {"farmLevel": 5} },
+      { "item": "vehicle_tractor", "section": "vehicles", "unlock": {"farmLevel": 6} },
+      { "item": "vehicle_boxtruck", "section": "vehicles", "unlock": {"farmLevel": 9, "project": "rail_halt"} },
+      { "item": "garage_extension", "section": "vehicles", "unlock": {"farmLevel": 5} },
+      { "item": "att_trailer", "section": "attachments", "unlock": {"farmLevel": 5} },
+      { "item": "att_tiller", "section": "attachments", "unlock": {"farmLevel": 6} },
+      { "item": "att_seeder", "section": "attachments", "unlock": {"farmLevel": 6} },
+      { "item": "att_waterer", "section": "attachments", "unlock": {"farmLevel": 7} },
+      { "item": "att_mower", "section": "attachments", "unlock": {"farmLevel": 7} },
+      { "item": "att_log_grapple", "section": "attachments", "unlock": {"farmLevel": 7, "skill": ["forestry", 4]} },
+      { "item": "att_harvester", "section": "attachments", "unlock": {"farmLevel": 8} },
+      { "item": "att_wide_tiller", "section": "attachments", "unlock": {"farmLevel": 9} },
+      { "item": "att_snow_plough", "section": "attachments", "unlock": {"farmLevel": 9} }
     ],
-    "stockNote": "Tool upgrades (Sturdy at Farm Level 3, Master at 7 + the skill at 5; ready the next morning, a loaner Basic meanwhile), sprinklers, fences. Vehicles, attachments, the trailer, the car fix and paint: round 3.",
+    "stockNote": "Tool upgrades (Sturdy at Farm Level 3, Master at 7 + the skill at 5; ready the next morning, a loaner Basic meanwhile), sprinklers, fences; vehicles, the car repair, attachments, the trailer and the garage extension (round 3: rows with a section are listed under Vehicles / Attachments; a vehicle or an attachment is driven over to the farm at once, the repair and the extension are done overnight). Paint: the Garage screen, round 4.",
     "buys": null,
     "deals": {
       "perDay": [

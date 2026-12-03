@@ -16,7 +16,7 @@ import { tileStore } from '../sim/ground.js';
 
 export const DATA_FILES = Object.freeze(['tuning', 'weather', 'weather-words', 'items', 'crops', 'tools', 'trees', 'animals', 'buildings', 'pets', 'fish', 'forage',
   'recipes', 'shops', 'vehicles', 'implements', 'skills', 'farm-level', 'milestones', 'intros', 'projects', 'people', 'relations', 'schedules', 'festivals', 'mail',
-  'lines', 'topics', 'sky']);
+  'lines', 'topics', 'sky', 'building-boxes']);
 export const WORLD_FILES = Object.freeze(['brief', 'places', 'state-layer', 'town', 'map', 'towns']);
 /** metres around each player whose baked tiles the Worker keeps loaded (a tile is 256 m: at a jog that is ~40 s ahead) */
 export const TILE_RADIUS = 300;

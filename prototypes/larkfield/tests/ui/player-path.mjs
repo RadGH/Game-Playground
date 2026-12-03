@@ -25,8 +25,9 @@
 // doors: the animals walk out (hens in the yard, the herd through the pasture gate) and back in at dusk; the Animals coop
 // tab lists the hens while out → the glasshouse ruin by the farm, its scaffold and its after look through a dev hook →
 // a pickup at the garage spot (dev hook): Get in, drive to town and back without touching anyone (closest pass), the
-// headlights at dusk → a trailer behind it: Hitch, a short pull → a tractor at the field with the tiller: lower it while
-// rolling, it works a strip. LF_LEG=all runs rounds 1, 2 and 3.
+// headlights at dusk, straight back into the bay → a trailer behind it: Hitch, a short pull → a tractor at the field with the tiller: lower it while
+// rolling, it works a strip → a giant melon on the field. Vehicles, the trailer, the attachment, the project looks and the
+// giant come from the Worker's dev ops (?dev=1). LF_LEG=all runs rounds 1, 2 and 3.
 // Prints PASS / FAIL lines; exits 1 on any FAIL.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
@@ -634,7 +635,6 @@ async function run(tag) {
     await nap(2500);
     return eye();
   }
-  const unknown = r => !r || r.ok === false && /unknown dev op/.test(r.why || '');
   async function round3() {
     // ---- a resume point moved to summer 3 at 09:00 (a fair day): Farm Level 7, coins, a coop with hens and a chick, a barn
     // with two cows and a calf (doors shut), the pickup in the second garage bay, a tractor by the home field with the
@@ -651,13 +651,17 @@ async function run(tag) {
       sv.buildings = [{ id: 'coop_1', kind: 'coop', plot: 'coop', built: 1, out: false, raise: false, hopper: 4, water: 1 }, { id: 'barn_1', kind: 'barn', plot: 'barn', built: 1, out: false, raise: false, hopper: 4, water: 1 }];
       const an = (id, kind, home, adult) => ({ id, kind, name: null, born: adult ? 1 : 30, adult, content: 60, home, today: { fed: true, water: true, pet: false, brush: false, out: false, collected: false }, ready: [], last: null });
       sv.animals = [an('chicken_1', 'chicken', 'coop_1', true), an('chicken_2', 'chicken', 'coop_1', true), an('chicken_3', 'chicken', 'coop_1', false), an('cow_1', 'cow', 'barn_1', true), an('cow_2', 'cow', 'barn_1', true), an('cow_3', 'cow', 'barn_1', false)];
-      sv.vehicles = [...(sv.vehicles || []).filter(v => v.kind !== 'pickup' && v.kind !== 'tractor'), { id: 'pickup1', kind: 'pickup', pos: [a.bay.at[0], 10.5, a.bay.at[1]], yaw: a.bay.yaw, paint: 'sage', mud: 0, trailer: null, implement: null, lowered: false },
-        { id: 'tractor1', kind: 'tractor', pos: [a.strip[0] - 4, 10.5, a.strip[1]], yaw: Math.PI / 2, paint: 'tractor_red', mud: 0, trailer: null, implement: null, lowered: false }];
-      sv.implements = [...new Set([...(sv.implements || []), 'tiller'])];
+      sv.vehicles = (sv.vehicles || []).filter(v => v.kind !== 'pickup' && v.kind !== 'tractor');
+      sv.trailers = [];
       p.energy = p.max || 100; p.pos = [-366, p.pos?.[1] ?? 10.5, 45]; p.yaw = Math.PI;
       p.place = 'lark_hollow';
     }, { bay, strip });
     await dev({ op: 'weather', kind: 'clear', when: 'today' });
+    // the vehicles through the Worker's dev ops (round 3): the pickup into the free garage bay, the tractor by the home
+    // field, the tiller owned
+    const dv = [await dev({ op: 'vehicle', kind: 'pickup', bay: true }), await dev({ op: 'vehicle', kind: 'tractor', at: [strip[0] - 4, strip[1]], yaw: Math.PI / 2 }), await dev({ op: 'implement', kind: 'tiller' })];
+    check(dv.every(r => r?.ok), `dev ops: the pickup in a bay, the tractor by the field, the tiller owned (${dv.map(r => r?.ok ? r.id || 'ok' : r?.why).join(', ')})`);
+    await nap(1500); s = await eye();
     check(s.clock.season === 'summer' && s.clock.day === 3, `round 3 starts on summer 3 at ${Math.floor(s.clock.minute / 60)}:${String(s.clock.minute % 60).padStart(2, '0')}`);
     things = await page.evaluate(() => window.gameEye.things());
 
@@ -676,6 +680,10 @@ async function run(tag) {
     check((s.life?.out || 0) >= 5, `out on a fair morning: ${s.life?.out} of ${s.life?.animals} animals out (bodies ${s.life?.bodies})`);
     const coopDoor = (await life()).buildings.find(b => b.id === 'coop_1')?.door;
     if (coopDoor) { await go([coopDoor[0] + 2, coopDoor[1] + 3], 1.2); await nap(5000); await r3shot('01-hens-out'); }
+    // the draw-call budget in the farmyard (PLAN §5.3: ≤ 90 on a mid phone at Low, 140 the ceiling); phones run Low
+    await go([-360, 42], 1.5); await nap(3000);
+    { const R0 = (await eye()).render || {}; console.log(`  (${tag} farmyard: ${R0.calls} draw calls (frame ${R0.frameCalls}), ${R0.triangles} triangles, quality ${V.touch ? 'low' : 'medium'})`);
+      check(V.touch ? R0.calls <= 140 : R0.calls <= 300, `farmyard draw calls ${R0.calls} (frame ${R0.frameCalls}; budget ${V.touch ? '90, ceiling 140 at Low' : 'desktop Medium'}), ${Math.round((R0.triangles || 0) / 1000)}k triangles`); }
     const gate = s.life?.pastures?.[0]?.gate;
     if (gate) { await go([gate[0] + 5, gate[1] - 5], 1.5); await nap(15000); await r3shot('02-pasture'); }
     await go([-366, 52], 1.2);                            // out of the herd's way: a farmer in the gate lane holds them up
@@ -704,12 +712,11 @@ async function run(tag) {
     await r3shot('05-project-before');
     for (const look of ['scaffold', 'after']) {
       const v0 = s.projects?.version || 0;
-      let r = await dev({ op: 'look', site: 'glasshouse', look });
-      if (unknown(r)) s = await editSave((sv, a) => { sv.stateLayer = { open: sv.stateLayer?.open || [], looks: { ...(sv.stateLayer?.looks || {}), glasshouse: a.look } }; const p = sv.players.p1; p.pos = [a.at[0], p.pos[1], a.at[1]]; }, { look, at: gh });
+      const r = await dev({ op: 'look', site: 'glasshouse', look });
       await nap(2500);
       s = await eye();
       await r3shot(look === 'scaffold' ? '06-project-scaffold' : '07-project-after');
-      check(s.projects?.sites?.glasshouse === look || (s.projects?.version || 0) > v0, `the glasshouse ${look === 'scaffold' ? 'under scaffolding' : 'built'} (${unknown(r) ? 'resume point' : 'dev op'}; look ${s.projects?.sites?.glasshouse})`);
+      check(r?.ok && s.projects?.sites?.glasshouse === look && (s.projects?.version || 0) > v0, `the glasshouse ${look === 'scaffold' ? 'under scaffolding' : 'built'}, live from the snapshot (dev op ${r?.ok ? 'ok' : r?.why}; look ${s.projects?.sites?.glasshouse})`);
     }
 
     // ---- 3. the pickup in the garage bay: Get in, drive to town and back without touching anyone
@@ -742,26 +749,21 @@ async function run(tag) {
       check((s.render?.vehicles?.lights || 0) > 0.2, `headlights at dusk (lights ${s.render?.vehicles?.lights})`);
       await r3shot('10-headlights');
       await dev({ op: 'minute', minute: 10 * 60 });
-      d1 = await driveTo([bay.at[0] + 4, bay.at[1] + 12], 4);        // the yard in front of the garage bays (the oak beside them is in the way of a straight run in)
+      d1 = await driveTo([bay.at[0], bay.at[1] + 12], 4);              // the yard in front of the garage bays
+      const d2 = d1.out === 'there' ? await driveTo(bay.at, 1.8, { straight: true, ms: 30000 }) : d1;   // and straight into the bay
       s = await eye();
-      check(d1.out === 'there' && d1.closest > 0.8, `drove home to the garage (${d1.out}; closest pass ${d1.closest.toFixed(2)} m)`);
+      const pkNow = s.vehicles.find(v => v.kind === 'pickup');
+      check(d2.out === 'there' && d1.closest > 0.8, `drove home and straight into the garage bay (${d2.out}; ${pkNow ? Math.hypot(pkNow.pos[0] - bay.at[0], pkNow.pos[2] - bay.at[1]).toFixed(1) : '?'} m from it; closest pass ${d1.closest.toFixed(2)} m)`);
       await r3shot('11-home');
 
       // ---- 4. hitch the trailer: parked behind the pickup by a dev hook (the Worker's `trailer` op, else the resume point)
-      let r = await dev({ op: 'trailer', kind: 'trailer' });
-      if (unknown(r)) {
-        const pv = (await eye()).vehicles.find(v => v.kind === 'pickup');
-        s = await editSave((sv, a) => {
-          const f = [Math.sin(a.yaw), Math.cos(a.yaw)], h = [a.at[0] - f[0] * 2.78, a.at[2] - f[1] * 2.78], d = 2.65 + 0.4;
-          sv.trailers = [{ id: 'trailer1', kind: 'trailer', pos: [h[0] - f[0] * d, a.at[1], h[1] - f[1] * d], yaw: a.yaw, hitchedTo: null, logs: 0 }];
-          const p = sv.players.p1, sd = [Math.cos(a.yaw), -Math.sin(a.yaw)]; p.pos = [a.at[0] + sd[0] * 2, p.pos[1], a.at[2] + sd[1] * 2];
-        }, { at: pv.pos, yaw: pv.yaw });
-        const pv2 = s.vehicles.find(v => v.kind === 'pickup');
-        if (pv2) { await walkTo([pv2.pos[0] + Math.cos(pv2.yaw) * 1.9, pv2.pos[2] - Math.sin(pv2.yaw) * 1.9], 0.3); await act(); await nap(1500); }
-      }
+      // (out of the bay first: the trailer goes straight behind it, and the barn is behind a car in a bay)
+      const pb = (await eye()).vehicles.find(v => v.kind === 'pickup');
+      if (pb) await driveTo([pb.pos[0], pb.pos[2] + 11], 2.5, { straight: true, ms: 25000 });
+      const r = await dev({ op: 'trailer', kind: 'trailer' });
       await nap(1200);
       s = await eye();
-      check(/Hitch/.test(s.context?.label || ''), `a trailer behind the pickup: the button says "${s.context?.label}" (${unknown(r) ? 'resume point' : 'dev op'})`);
+      check(r?.ok && /Hitch/.test(s.context?.label || ''), `a trailer behind the pickup (dev op ${r?.ok ? r.id : r?.why}): the button says "${s.context?.label}"`);
       await act(); await nap(1200);
       s = await eye();
       check(!!s.seat?.trailer, `hitched (${s.seat?.trailer})`);
@@ -806,6 +808,15 @@ async function run(tag) {
       for (let k = 0; k < 4 && s.seat; k++) { if (/Get out/.test(s.context?.label || '')) { await act(); await nap(1200); } else await nap(800); s = await eye(); }
       check(!s.seat, 'off the tractor');
     }
+
+    // ---- 6. a giant crop (dev op) drawn from the snapshot's giants, on the home field
+    const gi = Math.floor(strip[0] - lay0.x0) + 6, gj = Math.floor(strip[1] - lay0.z0) - 8;
+    const gr = await dev({ op: 'giant', i: gi, j: gj, crop: 'melon' });
+    await go([lay0.x0 + gi + 1.5, lay0.z0 + gj + 6], 2);
+    await nap(2000);
+    s = await eye();
+    await r3shot('14-giant');
+    check(gr?.ok && (s.render?.crops?.giants || 0) >= 1, `a giant melon drawn from the snapshot (dev op ${gr?.ok ? 'ok' : gr?.why}; drawn ${s.render?.crops?.giants})`);
   }
 
   try {

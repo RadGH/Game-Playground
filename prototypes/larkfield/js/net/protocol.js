@@ -200,6 +200,8 @@ export function accept(raw, limiter, now) {
 //                 value (Ruben's price; null = bees), ready, today, out }], friends { person: { level, pts, into, need, week,
 //                 giftToday, lastGift: { item, tier, date } | null, met, mood, reason, known: { loved, liked, disliked }, told } },
 //                 ledger [{ who, name, earned, spent }] (this season, per player; [] in solo), forest.fruit [{ key, at, item, n, q }]
+//                 round 3: stateLayer { open, looks } (each town project's look now: the client redraws it live), giants
+//                 [{ i, j, crop }] (top-left of the 3 × 3), placed [{ id, kind, i, j, at }] (sprinklers, scarecrows, chests…)
 // bag slot      { item, q 0..3, n } | null
 // tiles.farm    { x0, z0, w, h }   tiles.patch: [{ i, j, n, g: [ground], w: [watered 0/1], c: [crop id | null],
 //                 s: [stage], r: [ripe 0/1], d: [debris id | null], p: [soil word | null] }]   (one run along i)

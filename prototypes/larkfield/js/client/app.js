@@ -38,6 +38,7 @@ import { defaultFarmLook } from './ui/front.js';
 import { createLink } from '../net/link.js';
 import { applyDelta } from '../net/snap.js';
 import { loadData } from '../worker/sim-worker.js';
+import { placeBoxes } from '../sim/farm-places.js';
 import { newSave } from '../sim/world.js';
 import { tune as tuneOf, secondsPerGameHour } from '../sim/clock.js';
 import { createGround, tileStore } from '../sim/ground.js';
@@ -208,12 +209,16 @@ export async function startApp() {
   });
   const lookOf = id => (id === 'me' ? G.look : data.people?.[id]?.look);
   const pinPerson = id => { if (id !== 'me') R?.people.pin(id, lookOf(id)); };
-  /** one still portrait a frame: its body pinned (loaded one at a time), drawn once into its box, then let go */
+  /** one still portrait a frame: its body pinned (loaded one at a time), drawn once into its box, then let go. A row
+   *  scrolled out of sight, or an animal whose body is still loading, is passed over (never holds up the rows after it:
+   *  on a short landscape screen the first rows can sit below the fold — the round-2 "0 of 2" report) */
+  const inView = el => { const b = el.getBoundingClientRect(); return b.width >= 8 && b.height >= 8 && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth; };
   function stillPortraits() {
     for (const [el, st] of G.stills) {
       if (!el.isConnected) { G.stills.delete(el); if (st.person && st.pinned && ![...G.panels.values()].some(q => q.person === st.person)) R.people.unpin(st.person); continue; }
       if (st.done) continue;
-      if (st.animal) { if (R.copyAnimal(st.animal, el)) st.done = true; return; }
+      if (!inView(el)) continue;
+      if (st.animal) { if (!R.life?.animalAt(st.animal)?.group) continue; if (R.copyAnimal(st.animal, el)) { st.done = true; return; } continue; }
       if (!st.pinned) { pinPerson(st.person); st.pinned = true; }
       if (R.people.get(st.person)) {
         st.t++;
@@ -340,6 +345,8 @@ export async function startApp() {
       if (sig !== G.forestSig) { G.forestSig = sig; R.forest(s.forest, [me.pos[0], me.pos[2]]).then(() => G.ground?.setFelled?.(src.forest.felled())).catch(e => console.warn('[larkfield] forest', e?.message)); }
     }
     if (s.stateLayer) setStateLayer(s.stateLayer);
+    // the farm buildings on their plots block my walk guess too (the sim's own boxes: data/building-boxes.json at each place)
+    if (s.buildings && G.ground?.setBuildings) G.ground.setBuildings(s.buildings.filter(b => b.place).flatMap(b => placeBoxes(data['building-boxes']?.[b.kind], b.place, b.id)));
     if (s.garage?.bays?.length) R?.life?.setGarage(s.garage.bays);
     // my own vehicle: a new snapshot of it re-bases the prediction (replayed through the moves not answered yet)
     const seat = mySeat();

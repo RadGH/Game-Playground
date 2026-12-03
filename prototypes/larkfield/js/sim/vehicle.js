@@ -44,7 +44,8 @@ export const YIELD = Object.freeze({ person: { speed: 1.6, hop: true }, pet: { s
 export const YIELD_CLEAR = 1.2;          // bodies step aside until this far from the rig's path
 const CREEP = 1.2;                        // m/s: passing someone inside the bubble
 const CROP_SPEED = 1.4;                   // walking pace over planted tiles
-const ALAT = 6;                           // m/s² sideways at full grip: no twitchy steering at speed
+const ALAT = 6;
+export const UNWEDGE_S = 1.5;            // s of pushing without moving before a wedged rig is nudged clear                           // m/s² sideways at full grip: no twitchy steering at speed
 
 const fwd = yaw => [Math.sin(yaw), Math.cos(yaw)];
 const toWorld = (pos, yaw, lx, lz) => [pos[0] + lx * Math.cos(yaw) + lz * Math.sin(yaw), pos[2] - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
@@ -157,13 +158,17 @@ function gather(v, sp, env, reach) {
   }
   return out;
 }
-function wallHit(boxes, walk) {
-  if (!walk) return false;
+function wallHit(boxes, walk) { return wallDepth(boxes, walk, 1) > 0; }
+/** how many of the rig's sample circles stand in a wall (0 = clear). A rig already overlapping something (an old save, a
+ *  tree it was parked against) may make any move that does not make this worse: it can always back out (round 3 fix). */
+export function wallDepth(boxes, walk, stopAt = Infinity) {
+  if (!walk) return 0;
+  let n = 0;
   for (const b of boxes) {
-    const n = Math.max(1, Math.ceil(b.hl / b.hw));
-    for (let i = 0; i < n; i++) { const t = -b.hl + b.hl / n * (2 * i + 1); if (walk.blockedAt(b.cx + b.fx * t, b.cz + b.fz * t, Math.min(b.hw, b.hl / n) * 0.95)) return true; }
+    const k = Math.max(1, Math.ceil(b.hl / b.hw));
+    for (let i = 0; i < k; i++) { const t = -b.hl + b.hl / k * (2 * i + 1); if (walk.blockedAt(b.cx + b.fx * t, b.cz + b.fz * t, Math.min(b.hw, b.hl / k) * 0.95) && ++n >= stopAt) return n; }
   }
-  return false;
+  return n;
 }
 function ghostTrailer(v, sp, env, pose, prev) {
   if (!v.trailer) return null;
@@ -180,12 +185,12 @@ function lookAhead(v, sp, env, obs, steer, dir, dist, K) {
   let pose = { pos: v.pos, yaw: v.yaw }, tp = v.trailer ? env.trailers?.[v.trailer] : null;
   let hard = Infinity, soft = Infinity, wall = Infinity;
   const close = new Map();       // body id → { o, s, side, heading }
-  const step = 0.25, now = rigBoxes(v, sp, env.data, pose, tp);
+  const step = 0.25, now = rigBoxes(v, sp, env.data, pose, tp), d0 = wallDepth(now, env.walk);
   const start = obs.map(o => clearance(now, o.x, o.z, o.r));
   for (let s = step; s <= dist + 1e-9; s += step) {
     pose = advance(pose, sp, steer, dir * step); tp = ghostTrailer(v, sp, env, pose, tp);
     const bx = rigBoxes(v, sp, env.data, pose, tp);
-    if (wall === Infinity && wallHit(bx, env.walk)) wall = s - step;
+    if (wall === Infinity && (d0 ? wallDepth(bx, env.walk) > d0 : wallHit(bx, env.walk))) wall = s - step;
     for (let i = 0; i < obs.length; i++) {
       const o = obs[i], c = clearance(bx, o.x, o.z, o.r);
       if (c < start[i] - 1e-6) {             // only what we are coming closer to counts (moving away is always allowed)
@@ -287,14 +292,14 @@ export function stepVehicle(v, input = {}, env = {}, dt = DT) {
   // move, with the last check on the real step: never closer than stopGap to anyone we are approaching
   const before = { pos: v.pos.slice(), yaw: v.yaw }, tpBefore = v.trailer ? env.trailers?.[v.trailer] : null;
   const tpSave = tpBefore ? { pos: tpBefore.pos.slice(), yaw: tpBefore.yaw } : null;
-  const nowBoxes = rigBoxes(v, sp, data, before, tpBefore);
+  const nowBoxes = rigBoxes(v, sp, data, before, tpBefore), depth0 = wallDepth(nowBoxes, env.walk);
   const startC = obs.map(o => clearance(nowBoxes, o.x, o.z, o.r));
   const tryMove = frac => {
     const p = advance(before, sp, v.steer, speed * dt * frac);
     let tp = null; if (tpSave) { tp = { kind: tpBefore.kind, pos: tpSave.pos.slice(), yaw: tpSave.yaw }; followTrailer(tp, trailerSpec(data, tp.kind), toWorld(p.pos, p.yaw, sp.hitch[0], sp.hitch[2]), p.yaw, jackknifeMax(data)); }
     const bx = rigBoxes(v, sp, data, p, tp);
     for (let i = 0; i < obs.length; i++) { const c = clearance(bx, obs[i].x, obs[i].z, obs[i].r); if (c < startC[i] - 1e-6 && c < K.stopGap) return null; }
-    if (wallHit(bx, env.walk) && !wallHit(nowBoxes, env.walk)) return null;
+    if (depth0 ? wallDepth(bx, env.walk) > depth0 : wallHit(bx, env.walk)) return null;
     return p;
   };
   let moved = speed ? tryMove(1) : before;
@@ -332,6 +337,45 @@ export function stepVehicle(v, input = {}, env = {}, dt = DT) {
   return out;
 }
 const hashSide = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return h & 1 ? 1 : -1; };
+
+/**
+ * Wedged: no short move gets it anywhere — forward and back, wheels straight or at full lock, 0.5 m each, every move either
+ * runs into a wall or makes an overlap worse. (Bodies are not counted: people step aside.)
+ */
+export function wedged(v, env) {
+  const sp = vehicleSpec(env.data, v.kind), tp = v.trailer ? env.trailers?.[v.trailer] : null;
+  const d0 = wallDepth(rigBoxes(v, sp, env.data, v, tp), env.walk);
+  for (const dir of [1, -1]) for (const steer of [0, sp.steerMax, -sp.steerMax]) {
+    let pose = { pos: v.pos, yaw: v.yaw }, ok = true;
+    for (let s = 0.25; s <= 0.5 + 1e-9 && ok; s += 0.25) { pose = advance(pose, sp, steer, dir * 0.25); const d = wallDepth(rigBoxes(v, sp, env.data, pose, null), env.walk); if (d0 ? d > d0 : d > 0) ok = false; }
+    if (ok) return false;
+  }
+  return true;
+}
+/** The nearest spot (same heading, else turned) where the whole rig stands clear of walls and other vehicles and can drive off → { at, yaw } | null */
+export function clearSpot(v, env, maxR = 12) {
+  const sp = vehicleSpec(env.data, v.kind);
+  const free = (x, z, yaw) => {
+    const g = { ...v, pos: [x, v.pos[1], z], yaw, trailer: null }, bx = rigBoxes(g, sp, env.data, g, null);
+    if (wallHit(bx, env.walk)) return false;
+    if (wedged(g, env)) return false;                                     // clear, and able to drive away from there
+    for (const o of env.vehicles || []) if (o !== v && o.id !== v.id) for (const ob of boxesOf(o, env)) if (clearance(bx, ob.cx, ob.cz, Math.hypot(ob.hw, ob.hl)) < 0.2) return false;
+    return true;
+  };
+  for (let d = 0; d <= maxR; d += 0.5) for (let a = 0; a < (d ? 16 : 1); a++) for (const dy of [0, Math.PI / 2, -Math.PI / 2, Math.PI]) {
+    const x = v.pos[0] + Math.cos(a / 8 * Math.PI) * d, z = v.pos[2] + Math.sin(a / 8 * Math.PI) * d;
+    if (free(x, z, v.yaw + dy)) return { at: [x, z], yaw: wrap(v.yaw + dy) };
+  }
+  return null;
+}
+/** Put a wedged rig on its nearest clear spot (its trailer straight behind). → true when it moved */
+export function unwedge(v, env) {
+  const s = clearSpot(v, env); if (!s) return false;
+  v.pos = [s.at[0], env.walk ? env.walk.groundY(s.at[0], s.at[1]) : v.pos[1], s.at[1]]; v.yaw = s.yaw; v.speed = 0; v.steer = 0; v.stuck = 0;
+  const t = v.trailer ? env.trailers?.[v.trailer] : null;
+  if (t) { const sp = vehicleSpec(env.data, v.kind); t.yaw = v.yaw; placeOnHitch(t, trailerSpec(env.data, t.kind), hitchWorld(v, sp)); if (env.walk) t.pos[1] = env.walk.groundY(t.pos[0], t.pos[2]); }
+  return true;
+}
 
 /** reversing with a trailer, assisted: pick the steer that turns the trailer's back toward the stick (the friendly
  *  opposite of a real trailer), never folding it past 60°. */
@@ -574,7 +618,13 @@ export function createFleet(data, saved = {}) {
         const driver = v.seats[0];
         const inp = driver != null ? { ...(inputs[driver] || {}), mode: modes[driver] || 'point' } : { mx: 0, mz: 0, act: false, mode: 'point' };
         if (driver == null && Math.abs(v.speed) < 0.01) continue;      // parked: nothing to do
+        const p0 = [v.pos[0], v.pos[2]];
         const r = stepVehicle(v, inp, { ...E, bodies: (E.bodies || []).filter(b => !v.seats.includes(b.id)) }, DT);
+        // never left wedged: a driver pushing the stick for 1.5 s while it cannot move at all (stuck front and back
+        // against trees or walls) → it is nudged to the nearest clear spot
+        const pushing = driver != null && Math.hypot(inp.mx || 0, inp.mz || 0) > 0.3;
+        if (pushing && Math.hypot(v.pos[0] - p0[0], v.pos[2] - p0[1]) < 0.002) v.stuck = (v.stuck || 0) + DT; else v.stuck = 0;
+        if (v.stuck >= UNWEDGE_S) { v.stuck = 0; if (wedged(v, E) && unwedge(v, E)) r.events.push({ kind: 'nudged', vehicle: v.id }); }
         out.yields.push(...r.yields); out.events.push(...r.events); if (r.worked?.tiles.length) out.worked.push({ vehicle: v.id, ...r.worked });
       }
     }

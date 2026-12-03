@@ -237,26 +237,84 @@ test('crates: pack by the bin, carry one (walk 70 %), load the pickup, sell the 
   assert.deepEqual(w2.save.implements, ['tiller']);
 });
 
-test('Pike\'s delivers overnight: a vehicle bought ({ vehicle }), the hatchback fixed ({ vehicleFix }) — the shop greys an order until it comes', () => {
-  const d = { ...data, items: { ...data.items }, shops: { ...data.shops, pikes: { ...data.shops.pikes, stock: [...data.shops.pikes.stock] } } };
-  d.items.test_pickup = { name: 'Pickup truck', kind: 'upgrade', tags: ['upgrade'], base: 0, price: 12000, stack: 1, gift: false, eat: null, effect: { vehicle: 'pickup' } };
-  d.items.test_fix = { name: 'Car fix', kind: 'upgrade', tags: ['upgrade'], base: 0, price: 800, stack: 1, gift: false, eat: null, effect: { vehicleFix: 'hatchback' } };
-  d.shops.pikes.stock.push({ item: 'test_pickup' }, { item: 'test_fix' });
-  const w = world(9, d);
-  w.save.purse = 50000;
+test('Pike\'s sells vehicles and attachments (items.json + shops.json): a vehicle is driven over at once into a free garage bay, an attachment is owned at once, the repair and the extension take the night; Undo takes it back', () => {
+  const w = world(9);
+  w.save.purse = 200000; w.save.farmLevel = { ...w.save.farmLevel, level: 9 };
   w.dev({ op: 'minute', minute: 600 });
   const door = data.world.map.shopDoors.pikes.at; w.moveTo('p1', [door[0], 0, door[1] + 2]);
   assert.ok(w.apply('p1', { type: 'ui', op: 'open', shop: 'pikes' }).ok);
-  const b1 = w.apply('p1', { type: 'ui', op: 'buy', shop: 'pikes', item: 'test_pickup', n: 1 });
-  const b2 = w.apply('p1', { type: 'ui', op: 'buy', shop: 'pikes', item: 'test_fix', n: 1 });
-  assert.ok(b1.ok && b2.ok, `${b1.why} ${b2.why}`);
-  const again = w.apply('p1', { type: 'ui', op: 'buy', shop: 'pikes', item: 'test_pickup', n: 1 });
-  assert.equal(again.ok, false); assert.match(again.why, /tomorrow/);
+  const view = w.apply('p1', { type: 'ui', op: 'open', shop: 'pikes', tab: 'buy' });
+  const rows = view.events?.find(e => e.op === 'shop')?.view?.rows || [];
+  const pk = rows.find(r => r.item === 'vehicle_pickup');
+  assert.ok(rows.length, 'the shop view'); {
+    assert.equal(pk.section, 'vehicles'); assert.equal(pk.price, 12000);
+    assert.deepEqual([pk.facts.seats, pk.facts.crates, pk.facts.speed], [2, 8, 65], 'seats, crates, km/h in numbers');
+    assert.equal(rows.find(r => r.item === 'att_tiller').facts.width, 3);
+  }
+  const buy = item => w.apply('p1', { type: 'ui', op: 'buy', shop: 'pikes', item, n: 1 });
+  const b1 = buy('vehicle_pickup');
+  assert.ok(b1.ok, b1.why);
+  const pickup = w.fleet.vehicles.find(v => v.kind === 'pickup');
+  assert.ok(pickup, 'the pickup is on the farm at once');
+  assert.equal(Gar.bayOf(Gar.garageBays(data, w.farm), pickup), 1, 'in the free garage bay (the hatchback has the first)');
+  const again = buy('vehicle_pickup'); assert.equal(again.ok, false); assert.match(again.why, /have one/);
+  const ti = buy('att_tiller'); assert.equal(ti.ok, false); assert.match(ti.why, /tractor/);
+  assert.ok(buy('vehicle_tractor').ok);
+  const tr = w.fleet.vehicles.find(v => v.kind === 'tractor');
+  assert.ok(tr, 'the tractor arrives: no bay left, so the yard behind them');
+  assert.ok(buy('att_tiller').ok); assert.ok(w.save.implements.includes('tiller'));
+  const wide = buy('att_wide_tiller'); assert.ok(wide.ok, wide.why);
+  assert.ok(buy('att_trailer').ok); assert.ok(Object.values(w.fleet.trailers).some(t => t.kind === 'trailer'));
+  // Undo takes the trailer back (nobody moved it)
+  assert.ok(w.apply('p1', { type: 'ui', op: 'undo', shop: 'pikes' }).ok);
+  assert.ok(!Object.values(w.fleet.trailers).some(t => t.kind === 'trailer'), 'Undo took the trailer back');
+  w.save.clock = { ...w.save.clock, day: 8 };                       // the repair is on offer from spring 6 (a Monday: Pike's is shut on Sundays)
+  const b2 = buy('car_fix'), b3 = buy('garage_extension');
+  assert.ok(b2.ok && b3.ok, `${b2.why} ${b3.why}`);
+  assert.match(buy('car_fix').why, /tomorrow/);
   w.apply('p1', { type: 'ui', op: 'close' });
   const r = sleep(w);
-  assert.ok(w.fleet.vehicles.some(v => v.kind === 'pickup'));
   assert.ok(!w.fleet.vehicles.find(v => v.kind === 'hatchback').broken, 'fixed');
+  assert.equal(Gar.garageBays(data, w.farm, w.save.garageExtension).length, 4, 'four bays');
   assert.ok(r.summaries.p1.notes.some(n => n.key === 'vehicle_fixed'));
-  assert.ok(r.summaries.p1.notes.some(n => n.key === 'vehicle_arrived'));
+});
+
+test('the garage bays: a pickup drives straight in from the farm lane to each bay (no tree in the way), and a rig wedged against trees front and back is nudged clear', () => {
+  const w = world(12);
+  const pk = w.giveVehicle('pickup');
+  const h = w.fleet.vehicles.find(v => v.kind === 'hatchback'); h.pos = [h.pos[0] + 300, h.pos[1], h.pos[2]];        // out of the way
+  w.save.vehicleOrders = [];
+  for (const bay of Gar.garageBays(data, w.farm, true)) {
+    for (const v of w.fleet.vehicles) v.seats = v.seats.map(() => null);
+    place(w, pk, bay.at[0], bay.at[1] + 14, Math.PI);                  // on the lane, nose to the barn
+    beside(w, pk); assert.ok(drive(w, 'enter').ok);
+    for (let t = 0; t < 30 && Math.hypot(pk.pos[0] - bay.at[0], pk.pos[2] - bay.at[1]) > 1; t += 0.05) { const d = Math.hypot(pk.pos[0] - bay.at[0], pk.pos[2] - bay.at[1]), k = Math.max(0.12, Math.min(1, d / 10)); w.step(0.05, [{ player: 'p1', seq: 1, mx: (bay.at[0] - pk.pos[0]) * 0.3 * k, mz: -k, act: false, held: false }]); }
+    stick(w, 0, 0, 2);
+    assert.ok(Math.hypot(pk.pos[0] - bay.at[0], pk.pos[2] - bay.at[1]) < 1.2, `into bay at ${bay.at.map(Math.round)}: stopped at ${pk.pos.map(Math.round)}`);
+    drive(w, 'exit');
+  }
+  // wedged: a walk that blocks everything but where it stands (trees nose and tail) → after 1.5 s of pushing it is put clear
+  const W = w.ground.walk(), at = [pk.pos[0], pk.pos[2]];
+  const fakeWalk = { ...W, blockedAt: (x, z, r) => { const d = Math.hypot(x - at[0], z - at[1]); return d > 2.2 && d < 5 ? 'thing' : W.blockedAt(x, z, r); } };
+  const was = w.ground.walk; w.ground.walk = () => fakeWalk;
+  try {
+    for (const v of w.fleet.vehicles) v.seats = v.seats.map(() => null);
+    beside(w, pk, 0.5); const e = drive(w, 'enter'); assert.ok(e.ok, JSON.stringify(e));
+    const p0 = pk.pos.slice();
+    stick(w, 0, -1, 3);
+    assert.ok(Math.hypot(pk.pos[0] - p0[0], pk.pos[2] - p0[2]) > 0.3, `nudged clear (moved ${Math.hypot(pk.pos[0] - p0[0], pk.pos[2] - p0[2]).toFixed(2)} m)`);
+  } finally { w.ground.walk = was; }
+});
+
+test('a pickup parked overlapping a tree (an old save) can always back out: moves that do not make the overlap worse are allowed', () => {
+  const w = world(13);
+  const pk = w.giveVehicle('pickup');
+  const o = data.world.map.farm.origin, tree = data['farm-dressing'].trees.find(t => t.id === 'oak' && t.h === 22);
+  const tx = o[0] + tree.at[0], tz = o[1] + tree.at[1];
+  place(w, pk, tx - 2.2, tz, Math.PI / 2);                           // facing east, its nose over the trunk
+  beside(w, pk); assert.ok(drive(w, 'enter').ok);
+  const p0 = pk.pos.slice();
+  stick(w, -1, 0, 1.2);                                                // west: back out
+  assert.ok(Math.hypot(pk.pos[0] - p0[0], pk.pos[2] - p0[2]) > 0.8, `it backs out (${Math.hypot(pk.pos[0] - p0[0], pk.pos[2] - p0[2]).toFixed(2)} m)`);
 });
 void newBag;

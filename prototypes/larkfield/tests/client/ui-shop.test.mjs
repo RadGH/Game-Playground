@@ -3,7 +3,7 @@
 // filters (Ripens in time…), sort and compare work from the view's facts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shopRows, rowHtml, detailHtml, basketHtml, compareHtml, rowReason, COMPARE_MAX } from '../../js/client/ui/shop.js';
+import { shopRows, rowHtml, detailHtml, basketHtml, compareHtml, rowReason, COMPARE_MAX, sectionGroups, machineRows, rowFacts } from '../../js/client/ui/shop.js';
 import { loadData, mockState } from './ui-fixture.mjs';
 
 const data = loadData();
@@ -83,4 +83,16 @@ test('the keeper always says something: the sim\'s line, else their own shop lin
   // friends hear their name
   const friend = keeperLine({ shop: 'feed_seed', keeper: 'mabel', friend: { hearts: 4 } }, { lines, clock: { season: 'spring', day: 3, minute: 600 }, name: 'Robin Hale' });
   assert.ok(friend.length > 3 && !/\{/.test(friend));
+});
+
+test('round 3: Pike\'s vehicles and attachments are listed in their own sections with their numbers (seats, crates, km/h, strip)', () => {
+  const rows = [{ item: 'fence', price: 10, facts: {} }, { item: 'att_tiller', section: 'attachments', price: 6000, facts: { width: 3, hitches: ['Tractor'], arrives: 'now' } },
+    { item: 'vehicle_pickup', section: 'vehicles', price: 12000, facts: { seats: 2, crates: 8, speed: 65, offroad: 'farm tracks and dry grass', arrives: 'now' } }];
+  const g = sectionGroups(rows);
+  assert.deepEqual(g.map(x => x.title), [null, 'Vehicles', 'Tractor attachments']);
+  assert.deepEqual(g[1].rows.map(r => r.item), ['vehicle_pickup']);
+  const m = Object.fromEntries(machineRows(rows[2].facts));
+  assert.equal(m.Seats, '2'); assert.equal(m['Crate spaces'], '8'); assert.equal(m['Top speed'], '65 km/h');
+  assert.match(rowFacts(rows[1]).join(' · '), /works 3 tiles wide/);
+  assert.match(detailHtml(ui, { ...view, tab: 'buy' }, rows[2], { n: 1 }, null), /Top speed/);
 });

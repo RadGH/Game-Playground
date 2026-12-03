@@ -27,7 +27,7 @@ checklist: `D:\playground\agent\larkfield-checklist.md`.
 
 `node --test "prototypes/larkfield/tests/**/*.test.mjs"` (also in the playground's `npm run test:unit`). Round 0:
 protocol (unknown / oversize / flood dropped, the mock validates), contract (rng repeats, world stub shapes validate),
-data (every file parses, ids match), tuning (format, pending ⊆ keys). Screens: `tests/walk.mjs` (strict).
+data (every file parses, ids match), tuning (format, pending ⊆ keys). Screens: `tests/walk.mjs` (strict). Farm buildings block walking and driving with the House Kit's own boxes: `data/building-boxes.json` is written by `node prototypes/larkfield/tools/building-boxes.mjs` (re-run it after a House Kit farm-yard change; tests/sim/round3-feeds.test.mjs fails when it is out of date).
 
 **The round-1 player path** (PLAN §7 L8) in a real browser: `node prototypes/larkfield/tests/ui/player-path.mjs`
 (`LF_SIZES=desktop|phone|landscape`, comma-separated; the dev server on 8401). Porch start → TV + radio → hold along a
@@ -42,7 +42,7 @@ With `?dev=1` in the address, `window.gameEye.dev(msg)` reaches the solo Worker'
 co-op server; nothing is saved by them): `{ op: 'weather', kind: 'rain', when: 'today' | 'tomorrow' }` forces a day's
 weather (gone after a reload), `{ op: 'minute', minute }` sets the clock (the bed only takes you from 18:00),
 `{ op: 'people' }` lists where all the townsfolk are, `{ op: 'route', from, to }` gives walking waypoints round walls,
-fences and trees and through doorways (`js/sim/ground.js` walkRoute — the player path walks these).
+fences and trees and through doorways (`js/sim/ground.js` walkRoute — the player path walks these). Round 3: `{ op: 'vehicle', kind, bay?: true, at?: [x, z] | 'me', yaw? }` a vehicle the farm owns (a free garage bay by default), `{ op: 'trailer', kind: 'trailer' }` parked behind the farmer's nearest vehicle, `{ op: 'implement', kind }` an attachment owned, `{ op: 'look', site, look: 'before' | 'scaffold' | 'after' }` a town project's look (drawn live from the snapshot), `{ op: 'vehicles' }` every vehicle and trailer, `{ op: 'giant', i, j, crop }` a ripe giant on the 3 × 3 farm tiles from [i, j]. These change the farm like play does (a later save keeps them); nothing extra is saved for them.
 
 ## Rounds
 

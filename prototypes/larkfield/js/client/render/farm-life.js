@@ -340,6 +340,19 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
     if (!want.length) return;
     try { goodsBuilt = hk.build({ seed: 6, props: want }, { groundAt: heightAt, chunk: 0 }); goodsBuilt.group.name = 'goods waiting'; styled(goodsBuilt.group); root.add(goodsBuilt.group); } catch (e) { console.warn('[larkfield] goods', e?.message); }
   }
+  // round 3: what stands on farm tiles (s.d.placed: sprinklers, scarecrows, chests, lightning rods, cloches) — the House
+  // Kit's own farm pieces (data/world/pieces.json placeables), all of them ONE built group (one rebuild when the list changes)
+  let placedKey = '', placedBuilt = null, placedN = 0;
+  function syncPlaced(list = []) {
+    if (!hk || !pieces?.placeables) return;
+    const k = list.map(p => p.kind + '@' + p.id).join();
+    if (k === placedKey) return; placedKey = k;
+    if (placedBuilt) { root.remove(placedBuilt.group); placedBuilt.dispose?.(); placedBuilt = null; }
+    const want = list.map(p => { const g = pieces.placeables[p.kind]; return g?.prop ? { kind: g.prop, at: p.at.slice(), facing: 0, ...(g.look ? { look: g.look } : {}) } : null; }).filter(Boolean);
+    placedN = want.length;
+    if (!want.length) return;
+    try { placedBuilt = hk.build({ seed: 8, props: want }, { groundAt: heightAt, chunk: 0 }); placedBuilt.group.name = 'placed farm pieces'; styled(placedBuilt.group); root.add(placedBuilt.group); } catch (e) { console.warn('[larkfield] placed pieces', e?.message); }
+  }
   let syncKey = '';
   function syncAnimals(list = [], buildings = []) {
     lastList = list.filter(a => builtB.has(a.home) && a.kind !== 'bees').map(a => ({ id: a.id, kind: a.kind, home: a.home, adult: a.adult !== false, mother: a.mother || null }));
@@ -406,6 +419,7 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
       syncBuildings(snap?.buildings || []);
       syncAnimals(snap?.animals || [], snap?.buildings || []);
       syncGoods(snap?.animals || []);
+      if (snap?.placed) syncPlaced(snap.placed);
       if (FARM) {
         FARM.update(Math.min(dt, 0.1), { dog: !!pets.dog, minute: snap?.farmDay?.minute != null ? minute : minute, weather: snap?.farmDay?.weather || weather || 'clear', people: me ? [[me[0], me[2]], ...(others || [])] : others || [] });
         for (const p of FARM.pastures) { const b = builtB.get(p.building); if (b) setGate(b, !!p.open); }
@@ -548,7 +562,7 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
     animalsNear(p, rad) { const out = []; for (const r of A.values()) { if (!r.out) continue; const d = Math.hypot(r.group.position.x - p[0], r.group.position.z - p[1]); if (d <= rad) out.push({ id: r.id, kind: r.kind, d, pos: [r.group.position.x, r.group.position.z] }); } return out.sort((a, b) => a.d - b.d); },
     buildingsNear(p, rad) { const out = []; for (const [id, b] of builtB) { const d = Math.hypot(b.door[0] - p[0], b.door[1] - p[1]); if (d <= rad) out.push({ id, kind: b.kind, d, door: b.door }); } return out.sort((a, b) => a.d - b.d); },
     get buildings() { return [...builtB].map(([id, b]) => ({ id, kind: b.kind, at: b.at, door: b.door })); },
-    get stats() { return { animals: A.size, bodies: [...A.values()].filter(r => r.body).length, out: [...A.values()].filter(r => r.out).length, outIds: [...A.values()].filter(r => r.out).map(r => `${r.id}:${r.state?.state}:${r.state ? Math.round(r.state.x) + ',' + Math.round(r.state.z) : ''}`), bees: !!bees, pets: Object.keys(pets).filter(k => pets[k]?.body), pastures: [...builtB.values()].filter(b => b.pasture).map(b => ({ gate: b.pasture.gate.at, open: !!b.gateOpen })), buildings: builtB.size, logs: logs.count, forage: tufts.count + [...forageMeshes.values()].reduce((a, m) => a + m.count, 0), forageKinds: [...forageMeshes.values()].filter(m => m.count).length, fruit: fruitMesh.count, fishing: lastPhase, fire: fireUntil }; },
+    get stats() { return { animals: A.size, bodies: [...A.values()].filter(r => r.body).length, out: [...A.values()].filter(r => r.out).length, outIds: [...A.values()].filter(r => r.out).map(r => `${r.id}:${r.state?.state}:${r.state ? Math.round(r.state.x) + ',' + Math.round(r.state.z) : ''}`), bees: !!bees, pets: Object.keys(pets).filter(k => pets[k]?.body), pastures: [...builtB.values()].filter(b => b.pasture).map(b => ({ gate: b.pasture.gate.at, open: !!b.gateOpen })), buildings: builtB.size, logs: logs.count, forage: tufts.count + [...forageMeshes.values()].reduce((a, m) => a + m.count, 0), forageKinds: [...forageMeshes.values()].filter(m => m.count).length, fruit: fruitMesh.count, placed: placedN, fishing: lastPhase, fire: fireUntil }; },
   };
   return api;
 }

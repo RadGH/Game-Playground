@@ -35,7 +35,7 @@ import { tune, weekdayOf, advance, nextDay, isPaused, absDay as absDayOf, dayOfY
 import { nightness, timeName } from './sky.js';
 import { spend, gain, sleepRefill, nap as napEnergy, passOutEnergy, actionTimeMul, walkMul, maxEnergy } from './energy.js';
 import { STEPS, runOvernight } from './overnight.js';
-import { createFarm, contextAt, toolTiles, useArea, rowNext, VERBS, tilesPatch, farmRect, tileAt, tileCentre, inFarm, idx, GROUND, layoutOf } from './farm.js';
+import { createFarm, contextAt, toolTiles, useArea, rowNext, VERBS, tilesPatch, farmRect, tileAt, tileCentre, inFarm, idx, GROUND, STATE, layoutOf } from './farm.js';
 import { growNight, soilNight, morningWater, seasonStart, isRipe, cropIdAt } from './crops.js';
 import { newBag, add, take, count, room, itemOf, free } from './items.js';
 import { startTools, area as toolArea, canHolds, tierOf, toolEnergy } from './tools.js';
@@ -59,11 +59,11 @@ import { pickToday } from './intro.js';
 import { encodeFarm, decodeFarm, migrate, SAVE_VERSION } from './save.js';
 import { createActivities } from './activities.js';
 import { tvRecipe } from './cooking.js';
-import { createFleet, pushOut, vehicleSpec, refillTank, DT as VDT } from './vehicle.js';
+import { createFleet, pushOut, vehicleSpec, refillTank, DT as VDT, boxesOf, wallDepth, unwedge } from './vehicle.js';
 import * as Cr from './crates.js';
 import * as Gar from './garage.js';
 import { addHay, siloCap } from './animals.js';
-import { farmPlaces, clearRects, tileRect, buildingPlace, pastureOf } from './farm-places.js';
+import { farmPlaces, clearRects, tileRect, buildingPlace, pastureOf, buildingBoxes } from './farm-places.js';
 
 export { tune, weekdayOf, SAVE_VERSION };
 export const DAY_START = 360;    // 06:00 in minutes
@@ -193,24 +193,37 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     markTiles(clearRects(farm, rects));
   }
   /**
-   * Shop effects for the garage (items.json effect, sold at Pike's): { vehicle: kind } a vehicle arrives in a garage bay the
-   * next morning; { implement: kind } an attachment (or a trailer) is owned the next morning; { vehicleFix: kind } Pike's
-   * fixes it overnight (Abel's hatchback); { garage: 'extension' } two more bays. { building } clears its plot at once.
+   * Shop effects for the garage (items.json effect, sold at Pike's): { vehicle: kind } Pike's drives it over at once: it
+   * stands in a free garage bay (or the yard behind them) — giveVehicle; { implement: kind } an attachment is owned at once
+   * (a trailer is parked behind the bays); { vehicleFix: kind } Pike's fixes it overnight (Abel's hatchback);
+   * { garage: 'extension' } two more bays, built overnight. { building } clears its plot at once. The shop's Undo takes a
+   * delivered vehicle / attachment back (unorder) while nobody has moved it.
    */
   function ordered(id, item, e, n = 1) {
-    if (e.vehicle || e.implement || e.vehicleFix || e.garage) { const o = { player: id, item, day: abs(), ...e }; S.vehicleOrders.push(o); return [o]; }
+    if (e.vehicle) { const v = giveVehicle(e.vehicle); return v ? [{ player: id, item, now: true, vehicle: e.vehicle, vid: v.id, at: v.pos.slice() }] : []; }
+    if (e.implement) { const got = giveImplement(e.implement); return [{ player: id, item, now: true, implement: e.implement, tid: data.implements?.[e.implement]?.kind === 'trailer' ? got : null }]; }
+    if (e.vehicleFix || e.garage) { const o = { player: id, item, day: abs(), ...e }; S.vehicleOrders.push(o); return [o]; }
     if (e.building) clearBuildingPlot(e.building);
     return A.ordered(id, item, e, n);
   }
-  function unorder(list) { for (const o of list) { const i = S.vehicleOrders.indexOf(o); if (i >= 0) S.vehicleOrders.splice(i, 1); } A.unorder(list); }
+  function unorder(list) {
+    for (const o of list) {
+      if (o.now && o.vid) { const v = fleet.byId(o.vid); if (v && !v.seats.some(s => s != null) && Math.hypot(v.pos[0] - o.at[0], v.pos[2] - o.at[2]) < 0.5) fleet.vehicles.splice(fleet.vehicles.indexOf(v), 1); continue; }
+      if (o.now && o.tid) { const t = fleet.trailers[o.tid]; if (t && !t.hitchedTo) delete fleet.trailers[o.tid]; continue; }
+      if (o.now && o.implement) { if (!fleet.vehicles.some(v => v.implement?.kind === o.implement)) S.implements = S.implements.filter(k => k !== o.implement); continue; }
+      const i = S.vehicleOrders.indexOf(o); if (i >= 0) S.vehicleOrders.splice(i, 1);
+    }
+    A.unorder(list.filter(o => !o.now));
+  }
   function vehicleLocked(it) {
     const e = it?.effect; if (!e) return null;
-    if (S.vehicleOrders.some(o => o.item === it.id || (e.vehicle && o.vehicle === e.vehicle) || (e.implement && o.implement === e.implement))) return 'Ready tomorrow';
+    if (S.vehicleOrders.some(o => o.item === it.id || (e.vehicle && o.vehicle === e.vehicle) || (e.implement && o.implement === e.implement) || (e.vehicleFix && o.vehicleFix === e.vehicleFix) || (e.garage && o.garage))) return 'Ready tomorrow';
     if (e.vehicle && fleet.vehicles.some(v => v.kind === e.vehicle)) return 'You have one';
     if (e.vehicleFix && !fleet.vehicles.some(v => v.kind === e.vehicleFix && v.broken)) return 'Nothing to fix';
     if (e.implement && (S.implements.includes(e.implement) || (data.implements?.[e.implement]?.kind === 'trailer' && Object.values(fleet.trailers).some(t => t.kind === e.implement)))) return 'You have one';
     const ip = data.implements?.[e.implement];
     if (ip && ip.kind === 'implement' && !fleet.vehicles.some(v => v.kind === 'tractor')) return 'Needs the tractor';
+    if (it.needs?.implement && !S.implements.includes(it.needs.implement)) return `Needs the ${(data.implements?.[it.needs.implement]?.name || it.needs.implement).toLowerCase()} first`;
     if (e.garage && S.garageExtension) return 'You have one';
     return null;
   }
@@ -228,6 +241,22 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   }
   fleetGifts();
   for (const b of S.buildings || []) clearBuildingPlot(b.kind);
+  /** the farm buildings standing on their plots block walking, driving and routes (data/building-boxes.json, House Kit boxes) */
+  let buildSig = null;
+  function syncBuildings() {
+    if (!G) return;
+    const sig = (S.buildings || []).map(b => b.kind + ':' + (b.plot || '')).join();
+    if (sig === buildSig) return; buildSig = sig;
+    G.setBuildings(buildingBoxes(data, farm, S.buildings || []));
+  }
+  syncBuildings();
+  /** a parked vehicle standing in a wall (an old save, a building put up round it) is moved to the nearest clear spot */
+  function unwedgeParked() {
+    const walk = G?.walk(); if (!walk) return;
+    const env = { data, walk, vehicles: fleet.vehicles, trailers: fleet.trailers };
+    for (const v of fleet.vehicles) if (!v.seats.some(s => s != null) && G.loadedAt(v.pos[0], v.pos[2], 6) && wallDepth(boxesOf(v, env), walk, 1)) unwedge(v, env);
+  }
+  unwedgeParked();
 
   /** snow days in a row up to today (the tarn freezes after 3) */
   function snowRun() { let n = 0; const yw = yearOf(S.clock.year); for (let d = dIdx(); d >= 0 && n < 10; d--) { if (dayRecord(yw, d)?.kind === 'snow') n++; else break; } return n; }
@@ -298,7 +327,18 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     const extras = p ? { ...journalView(forPlayer), friends: friendsView(forPlayer), ledger: Object.keys(S.players).length > 1 ? ledgerRows(S, abs() - (S.clock.day - 1)) : [] } : {};
     if (me) { const st = fleet.seatOf(forPlayer); me.vehicle = st ? { id: st.vehicle.id, seat: st.seat, driver: st.seat === 0 } : null; me.carrying = Cr.held(fleet.crates, forPlayer)?.id || null; me.driving = p.driving === 'classic' ? 'classic' : 'point'; }
     const fv = p ? fleet.view(p.pos, NEAR) : { vehicles: [], trailers: [], crates: [] };
-    return { clock: clockView(), weather: weatherNow(), me, players, people, pets: [], vehicles: fv.vehicles, trailers: fv.trailers, crates: fv.crates, ...extras, ...(p ? (av => ({ ...av, ...farmAnimalsView(av), garage: garageView() }))(A.view(forPlayer)) : {}), ...(full ? {} : { gone: [] }) };
+    return { clock: clockView(), weather: weatherNow(), me, players, people, pets: [], vehicles: fv.vehicles, trailers: fv.trailers, crates: fv.crates, ...extras,
+      stateLayer: { open: (S.stateLayer?.open || []).slice(), looks: { ...(S.stateLayer?.looks || {}) } }, giants: farm.giants.map(g => ({ i: g.i, j: g.j, crop: g.crop })), placed: placedView(), ...(p ? (av => ({ ...av, ...farmAnimalsView(av), garage: garageView() }))(A.view(forPlayer)) : {}), ...(full ? {} : { gone: [] }) };
+  }
+
+  /**
+   * s.d.placed — what stands on farm tiles (sprinklers, scarecrows, chests, lightning rods, cloches; farm.placed):
+   *   [{ id: 'i,j', kind (items.json placeable id), i, j, at: [x, z] (the tile's middle) }]
+   */
+  function placedView() {
+    const out = [];
+    for (const list of Object.values(farm.placed || {})) for (const p of list || []) if (p.kind) out.push({ id: p.i + ',' + p.j, kind: p.kind, i: p.i, j: p.j, at: [farm.x0 + p.i + 0.5, farm.z0 + p.j + 0.5] });
+    return out;
   }
 
   /**
@@ -464,6 +504,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
   function step(dt, inputs = []) {
     rt.tick++; rt.t += dt;
     G?.syncOpen(S.stateLayer?.open);
+    syncBuildings();
     const latest = {}, drive = {};
     for (const i of inputs) if (S.players[i.player]) latest[i.player] = i;
     for (const [id, inp] of Object.entries(latest)) {
@@ -1049,6 +1090,7 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
       lock() {
         for (const id of ids) { R(id).row = null; R(id).ui = null; const c = Cr.held(fleet.crates, id); if (c) Cr.putDown(fleet.crates, id, P(id).pos); }
         nightCtx.vehicles = Gar.overnightVehicles(fleet, { data, farm, G, walk: G?.walk() || null, wet: ['rain', 'storm', 'snow'].includes(rec?.kind), mudOn: S.options?.mud !== false, extended: garageExt() });
+        unwedgeParked();
         for (const n of nightCtx.vehicles) addLog(S, { day, minute: DAY_END, kind: 'farm', key: n.what === 'home' ? 'vehicle_home' : 'vehicle_verge', data: { vehicle: n.vehicle, kind: n.kind } });
       },
       ship() {
@@ -1181,6 +1223,14 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
    *   { op: 'minute', minute }                              set the clock (e.g. to the evening, so the bed takes you)
    *   { op: 'people' }                                      where everyone is now [{ id, pos, activity }]
    *   { op: 'route', from, to }                             walking waypoints round walls / fences / trees (ground.js walkRoute)
+   * Round 3 (they change the farm like play does; nothing extra is saved for them):
+   *   { op: 'vehicle', kind, at?: [x, z], yaw?, bay? }      a vehicle the farm owns: in a free garage bay (bay: true or no
+   *                                                         at), else parked at at (beside the farmer when at is 'me')
+   *   { op: 'trailer', kind: 'trailer' }                    a trailer parked straight behind the farmer's nearest vehicle
+   *   { op: 'implement', kind }                             an attachment owned (fit it from the tractor seat)
+   *   { op: 'look', site, look: 'before'|'scaffold'|'after' }  a town project's look (state layer, walk blockers, snapshot)
+   *   { op: 'vehicles' }                                    every vehicle and trailer: [{ id, kind, pos, yaw, seats, broken }]
+   *   { op: 'giant', i, j, crop }                           a ripe giant crop on the 3 × 3 tiles from farm tile [i, j]
    */
   function dev(m = {}) {
     if (m.op === 'weather') {
@@ -1193,6 +1243,50 @@ export function createFarmWorld({ seed = 1, save = null, data = {}, now = 0, tow
     // past midnight is 1440+ (you pass out at 26:00)
     if (m.op === 'minute') { S.clock = { ...S.clock, minute: Math.max(0, Math.min(1559, m.minute | 0)) }; return { ok: true, minute: S.clock.minute }; }
     if (m.op === 'people') return { ok: true, people: peopleNear(S.players[Object.keys(S.players)[0]]?.pos || [0, 0, 0], Infinity).map(p => ({ id: p.id, pos: p.pos, activity: p.activity, meet: meetPoints(data.world?.places, p.pos).at(-1) })) };
+    if (m.op === 'vehicle') {
+      if (!vehicleSpec(data, m.kind)) return { ok: false, why: 'no such vehicle' };
+      const v = fleet.add(m.kind, { at: [farm.x0 - 500, 0, farm.z0 - 500] });
+      const p = P(Object.keys(S.players)[0]);
+      if (m.at && !m.bay) {
+        const at = m.at === 'me' && p ? [p.pos[0] + Math.sin(p.yaw) * 4, p.pos[2] + Math.cos(p.yaw) * 4] : m.at;
+        Gar.parkAt(fleet, data, v, { at, yaw: m.yaw ?? 0 }, G?.walk());
+      } else if (!Gar.bringHome(fleet, data, farm, v, { walk: G?.walk(), extended: garageExt() }).ok) Gar.parkAt(fleet, data, v, bays()[0], G?.walk());
+      return { ok: true, id: v.id, pos: v.pos.slice(), yaw: v.yaw };
+    }
+    if (m.op === 'trailer') {
+      if (data.implements?.[m.kind || 'trailer']?.kind !== 'trailer') return { ok: false, why: 'no such trailer' };
+      const p = P(Object.keys(S.players)[0]);
+      const v = p ? fleet.vehicles.filter(x => vehicleSpec(data, x.kind)?.hitch).sort((a, b) => Math.hypot(a.pos[0] - p.pos[0], a.pos[2] - p.pos[2]) - Math.hypot(b.pos[0] - p.pos[0], b.pos[2] - p.pos[2]))[0] : null;
+      if (!v) { const id = giveImplement(m.kind || 'trailer'); return { ok: true, id }; }
+      const sp = vehicleSpec(data, v.kind), ts = data.implements[m.kind || 'trailer'], f = [Math.sin(v.yaw), Math.cos(v.yaw)];
+      const h = [v.pos[0] + f[0] * sp.hitch[2], v.pos[2] + f[1] * sp.hitch[2]], d = (ts.tongue || 2.6) + 0.4;
+      const tr = fleet.addTrailer(m.kind || 'trailer', { at: [h[0] - f[0] * d, v.pos[1], h[1] - f[1] * d], yaw: v.yaw });
+      return { ok: true, id: tr.id, behind: v.id };
+    }
+    if (m.op === 'implement') { if (!data.implements?.[m.kind]) return { ok: false, why: 'no such attachment' }; return { ok: true, id: giveImplement(m.kind) }; }
+    if (m.op === 'look') {
+      if (!G?.state?.sites?.[m.site] || !['before', 'scaffold', 'after'].includes(m.look)) return { ok: false, why: 'no such site or look' };
+      S.stateLayer ||= { open: [], looks: {} };
+      S.stateLayer.looks = { ...S.stateLayer.looks, [m.site]: m.look };
+      if (m.look === 'after' && !S.stateLayer.open.includes(m.site)) S.stateLayer.open = [...S.stateLayer.open, m.site].sort();
+      G.state.setLook(m.site, m.look);
+      return { ok: true, site: m.site, look: G.state.lookOf(m.site) };
+    }
+    if (m.op === 'vehicles') return { ok: true, vehicles: fleet.vehicles.map(v => ({ id: v.id, kind: v.kind, pos: v.pos.slice(), yaw: v.yaw, seats: v.seats.slice(), trailer: v.trailer || null, ...(v.broken ? { broken: true } : {}) })), trailers: Object.values(fleet.trailers).map(x => ({ id: x.id, kind: x.kind, pos: x.pos.slice(), yaw: x.yaw, hitchedTo: x.hitchedTo || null })) };
+    if (m.op === 'giant') {
+      const c = data.crops?.[m.crop]; if (!c?.giant) return { ok: false, why: 'that crop has no giant' };
+      const ci = farm.cropIds.indexOf(m.crop); if (ci < 0) return { ok: false, why: 'no such crop' };
+      const tiles = [];
+      for (let dj = 0; dj < 3; dj++) for (let di = 0; di < 3; di++) {
+        const i = m.i + di, j = m.j + dj; if (!inFarm(farm, i, j)) return { ok: false, why: 'off the farm' };
+        const k = idx(farm, i, j);
+        farm.debris[k] = 0; farm.ground[k] = GROUND.tilled; farm.crop[k] = ci + 1; farm.growth[k] = c.days; farm.state[k] = STATE.giant; farm.care[k] = c.days; farm.nights[k] = c.days; tiles.push([i, j]);
+      }
+      farm.giants = farm.giants.filter(g => Math.abs(g.i - m.i) >= 3 || Math.abs(g.j - m.j) >= 3);
+      farm.giants.push({ i: m.i, j: m.j, crop: m.crop });
+      markTiles(tiles);
+      return { ok: true, giants: farm.giants.length };
+    }
     return { ok: false, why: 'unknown dev op' };
   }
 

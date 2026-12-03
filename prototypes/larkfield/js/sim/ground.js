@@ -23,6 +23,9 @@
 //   G.trees(x, z, r)            standing-tree rows near a point: [{ key, species, stage, at: [x, z], farm }] (the bake's
 //                               scatter + the farm dressing's trees) — js/sim/forest.js chops them by key
 //   G.setFelled(keys)           trees cut down (forest.felled without a regrowing sapling) stop blocking the walk
+//   G.setBuildings(boxes)       round 3: the farm buildings standing on their plots ([{ kind, at: [x, z], w, d, yaw }] world
+//                               boxes — js/sim/world.js from data/building-boxes.json): they block walking, driving and the
+//                               townsfolk's routes (cheap when nothing changed)
 import { createTerrain } from '../world/terrain.js';
 import { createWalk, PERSON_R } from '../world/walk.js';
 import { createNav } from '../world/nav.js';
@@ -104,25 +107,29 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
   const map = world.map, TILE = map.baked.tile, B = map.bounds;
   const state = createStateLayer(world.state_layer || { sites: {}, locked: [] }, save || {});
   let ver = -1, stateVer = -1, walk = null, nav = null, felled = new Set(), felledVer = 0, builtFelled = -1;
+  let buildings = [], buildKey = '', buildVer = 0, builtBuild = -1, navBuild = -1, navTest = null;
   const routes = new Map();
   const G = { state, routeMisses: 0 };
   function sync() {
     const s = staticOf(world, tiles);
-    if (ver !== tiles.version || builtFelled !== felledVer) {
-      const tilesChanged = ver !== tiles.version;
-      ver = tiles.version; builtFelled = felledVer;
+    if (ver !== tiles.version || builtFelled !== felledVer || builtBuild !== buildVer) {
+      const tilesChanged = ver !== tiles.version || navBuild !== buildVer;
+      ver = tiles.version; builtFelled = felledVer; builtBuild = buildVer;
       s.extra ||= dressingColliders(world.dressing, map);       // the farm dressing (data/farm-dressing.json) the renderer draws
       // trees cut down stop blocking (their trunk collider is dropped by position; stumps are walked over)
       const scatterOf = !felled.size ? (tx, tz) => tiles.scatter(tx, tz) : (tx, tz) => {
         const sc = tiles.scatter(tx, tz); if (!sc) return sc;
         return { ...sc, colliders: sc.colliders.filter(c => c[4] !== 't' || !felled.has(treeKey(c[0], c[1]))) };
       };
-      const extra = !felled.size ? s.extra : { ...s.extra, circles: s.extra.circles.filter(c => !felled.has(treeKey(c[0], c[1]))) };
+      let extra = !felled.size ? s.extra : { ...s.extra, circles: s.extra.circles.filter(c => !felled.has(treeKey(c[0], c[1]))) };
+      if (buildings.length) extra = { ...extra, boxes: [...extra.boxes, ...buildings] };
       walk = createWalk({ terrain: s.terrain, towns: world.towns, scatterOf, state, interiors: s.furnished, extra });
       if (!tilesChanged && nav) return s;
       s.graph ||= joinGraph(world.roads || { nodes: [], edges: [] }, graph => createNav({ map, graph, navTile: (tx, tz) => tiles.nav(tx, tz) }));
       s.extraTest ||= colliderTest(s.extra);
-      nav = createNav({ map, graph: s.graph, navTile: (tx, tz) => tiles.nav(tx, tz), state, cross: s.extraTest.size ? s.extraTest.cross : null });
+      navBuild = buildVer;
+      navTest = buildings.length ? colliderTest({ boxes: [...s.extra.boxes, ...buildings], circles: s.extra.circles }) : s.extraTest;
+      nav = createNav({ map, graph: s.graph, navTile: (tx, tz) => tiles.nav(tx, tz), state, cross: navTest.size ? navTest.cross : null });
       routes.clear();
     }
     if (stateVer !== state.version) { stateVer = state.version; routes.clear(); }
@@ -266,6 +273,7 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
     for (const t of dressed) if (Math.hypot(t.at[0] - x, t.at[1] - z) <= r) out.push(t);
     return out.sort((a, b) => Math.hypot(a.at[0] - x, a.at[1] - z) - Math.hypot(b.at[0] - x, b.at[1] - z));
   };
+  G.setBuildings = (boxes = []) => { const k = JSON.stringify(boxes); if (k === buildKey) return false; buildKey = k; buildings = boxes.map(b => ({ ...b })); buildVer++; return true; };
   G.setFelled = keys => { const k = [...keys].sort().join(); if (k === [...felled].sort().join()) return; felled = new Set(keys); felledVer++; };
   return G;
 }

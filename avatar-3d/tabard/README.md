@@ -1,6 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 (late) — **banner nits fixed**: no ghost of the old emblem round a banner on the Tattered
+> **Status:** 2026-12-03 (night) — **weapons round** (checklist items 4 + 7, WORKFLOW §2j): **53 new weapons and held
+> items**, at least 3 new of every type — swords, axes, maces, daggers, spears, staffs (4), wands (4), bows, crossbows,
+> two-handed swords / axes / hammers, shields (banner-ready), orbs, tomes, quivers (worn on the back) and lanterns —
+> 41 of them the best Chibi 2.6 weapons recreated as Tabard props (modelled in code, Codex-painted, chunky), 12 new
+> designs. All in the dressing room's Main hand / Off hand lists. Review: `shots/chibi-weapons/chibi_before_after_*.png`
+> (Chibi original | Tabard), `shots/weapons-round/in_hand_*.png` (both bodies, idle + attack, from the front).
+> Earlier 2026-12-03 (late) — **banner nits fixed**: no ghost of the old emblem round a banner on the Tattered
 > Wayfarer and Crimson Herald capes (an emblem-free copy of their painting shows while a banner is on —
 > `tools/plain_emblem.py`), and the dark band across the top of the long shields is gone (it was the big Highmoor
 > shoulder guard coming through the shield: shields now sit a little further out and lower on the forearm). Re-shot:
@@ -67,7 +73,7 @@
 > the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
 > **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Banner (`?tab=banner`) / Factions (`?tab=factions&fset=highmoor`) / Comparison / Crowd test
-> **Next:** owner look at the banners (`shots/banners/`, tabs Banner + Factions); ASK the owner about a paid AI-picture banner
+> **Next:** owner look at the new weapons (`shots/chibi-weapons/`, `shots/weapons-round/`, dressing room Main hand / Off hand); then the banners (`shots/banners/`, tabs Banner + Factions); ASK the owner about a paid AI-picture banner
 > option (hook `BANNER_AI` in js/banner.js, off); wire banners into Oathwild (steps in "Banners → Oathwild"). Before that: owner look at the chunky weapons and the new capes (`shots/fal-rebuild/`, `shots/capes/`), the polished pilot (tab Armour sets) and the rebuilt held items (`shots/fal-rebuild/`; any items
 > not rebuilt yet are listed in the checklist), then the other 12 sets (3 more per type, checklist
 > `agent/tabard-content-checklist.md`); earlier: owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
@@ -204,6 +210,8 @@ neutral, opens the hands, and brings the upper arms in.
 | `js/banner.js` | banners as data: `normalizeBanner`, `encodeBanner` / `decodeBanner` (short code), `generateBanner(words, { variant })`, `paintBanner(ctx, b, { w, h, shape })`, `PALETTE`, `DIVISIONS`, `CHARGES` (original path art), `BANNER_AI` (hook, off) |
 | `js/brand.js`, `data/brand-areas.json` | the branded areas and the shader that paints a banner only there (WORKFLOW §2i) |
 | `tools/plain_emblem.py`, `models/props/<id>_plain.webp` | emblem-free copies of old capes' paintings, shown while a banner is on (no ghost emblem; WORKFLOW §2i "Banner nits") |
+| `data/props.json` `wpn_*`, `tests/qa-weapons-shots.mjs` | the weapons round (WORKFLOW §2j): 53 weapons / held items (`chibi` = the Chibi 2.6 part recreated); in-hand sheets → `shots/weapons-round/` |
+| `tests/qa-chibi-thumbs.mjs`, `tools/blender/tb_chibi_sheet.py` | Chibi 2.6 originals from the Armory (piece alone) and the before / after sheets → `shots/chibi-weapons/` |
 | `js/heraldry.js`, `data/factions.json` | the game API (`equipBanner`, `resolveBanner`, `factionSoldier`, `loadFactions`); six example factions + the armour sets their soldiers wear |
 | `js/banner-page.js`, `js/pad-nav.js` | the Banner and Factions tabs; controller navigation for the side panel (D-pad / stick, A, LB / RB tabs) |
 | `tests/banner.test.js`, `tests/banner.spec.js`, `tests/qa-banner-shots.mjs` | format / code / generator / factions / areas / preset v2; the editor + factions on desktop and phone; the review sheets → `shots/banners/` |

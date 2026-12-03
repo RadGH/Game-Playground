@@ -54,7 +54,7 @@ for pid in ids:
     H = max(310, max(im.height for im in ims)) + 52
     th = os.path.join(THUMBS, f"{pr.get('chibi', '')}.png")
     before = None
-    if pr.get("chibi") and os.path.exists(th):   # the Armory's stage, framed on the piece ("This piece")
+    if pr.get("chibi") and os.path.exists(th):   # the Chibi piece alone (tests/qa-chibi-thumbs.mjs): crop to it
         im = Image.open(th).convert("RGB")
         px = im.load(); W0, H0 = im.size; xs, ys = [], []
         for yy in range(0, H0, 2):                       # the piece: warm or bright pixels (the stage is dark blue-grey)

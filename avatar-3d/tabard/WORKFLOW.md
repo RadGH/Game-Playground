@@ -388,6 +388,37 @@ repaint, no bake, no new model:
   than the field shows round the banner (grow the field, `emblem`); blurring the light less than ~8 px lets a bright emblem
   ghost through a pale banner.
 
+### 2j. Weapons round — Chibi 2.6 picks + new designs (2026-12-03, checklist items 4 + 7)
+Owner: "generate about 3 more of each type of weapon and held accessory" and "look at the accessories and weapons
+generated for chibi 2.6 and recreate the best ones for tabard". Chibi 2.6 weapons are code-built three.js meshes skinned
+into the body (not Blender files), so they were **recreated** with the `held` pieces (§2g), not converted.
+- **53 new props / items**, ids `wpn_<type>_<name>`, props.json `round: "weapons-2026-12-03"`, `type`, and `chibi: <Chibi
+  part id>` when recreated from Chibi 2.6 (41 of them; 12 original designs fill the gaps). Per type: sword, axe, mace,
+  dagger, spear, bow, crossbow, two-handed sword / axe / hammer, shield, orb, tome, quiver, lantern 3 each; staff 4,
+  wand 4. Items: same id, `slot` mainhand or offhand, `attach` the prop. The entries are written by `tools/weapons-round.mjs` (the piece lists live there; edit there and re-run).
+- **Holding:** one-handers `place: {anchor: "grip", grip: "palm_r"}` (the Tabard 18° grip); spears, staffs and every
+  two-hander `grip: "pole_r"` + item `hold: "pole"` (the shaft square to the forearm, elbow bent while carrying — what fal
+  items get by length, §2c, given explicitly here because `attach` props are not measured); bows `palm_l` + item
+  `turn: 180` (built string on +X like the fal bows); orbs, tomes, lanterns `palm_l` in the **off hand**; shields
+  `anchor: "forearm_l"` (the moved shield socket, §2i "Banner nits"); quivers `anchor: "upper_back"` (the cape socket:
+  the tube across the back, arrows over the right shoulder), off hand slot, so a bow (main hand, left fist) and its
+  quiver go together.
+- **New build parts:** shield outline `notched` (a heater with a lance notch), `tower` takes `W` / `Z0` / `Z1`, parts
+  `ridge` (a raised spine down a pavise) and `studs` (two rings of round studs on a targe). The three shields have brand
+  areas (banners) in data/brand-areas.json.
+- **Bug fixed in `held_piece`** (found on the quivers): the piece's own points were found as "not in a set of the old
+  BMVert objects", which missed after `subdivide_edges` (boxes) — so a later turned / moved / mirrored piece turned
+  earlier pieces again (the quiver's arrows sprayed round the back; mirrored guards duplicated the whole sword). Now the
+  new points are the ones appended after the piece started. The 43 fal-rebuild props were built before the fix: some may
+  carry hidden duplicate geometry (extra triangles, same look); rebuilding one changes its shape and needs a repaint.
+- **Review:** `shots/chibi-weapons/chibi_before_after_*.png` (`tests/qa-chibi-thumbs.mjs` takes each Chibi original from
+  the Armory, piece alone, "This piece" camera → `build/chibi_thumbs/`; then `blender -b --python
+  tools/blender/tb_chibi_sheet.py` lays Chibi | Tabard front + side), `shots/weapons-round/in_hand_*.png`
+  (`tests/qa-weapons-shots.mjs`: both bodies, idle + attack, from the front; off-hand items with an Arming Sword, quivers
+  from the back with a Yew Longbow).
+- **Codex:** ~1 min a prop, two painters at a time. Bows still trip the violence filter now and then: say "decorative …
+  bow for target shooting" in `kind` and keep words like "hunting" / "war" out of `look`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

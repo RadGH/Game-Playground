@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-hero-moves",
+   "date": "2026-12-03",
+   "title": "New moves for detailed heroes",
+   "items": [
+    "With detailed models on, each hero now fights the way their weapon asks: the Vanguard swings a real great sword with both hands, the Duelist strikes with a blade in each hand, the Arcanist sweeps and casts with the staff, and the Warden chops with the mace and bashes with the shield.",
+    "Heroes carry the weapons from their gear more closely: great swords, great axes, war hammers, daggers, spears and staffs each look like what they are.",
+    "A new run when you dash, two different flinches when hit, and a proper fall and get-up when knocked down.",
+    "People in the story scenes cheer, kneel, pray, point and shake their heads with their own moves.",
+    "Capes swing and trail behind as you move."
+   ]
+  },
+  {
    "id": "2026-12-03-saved-look",
    "date": "2026-12-03",
    "title": "Bring your saved look",

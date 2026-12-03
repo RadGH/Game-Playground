@@ -18,6 +18,13 @@ import { createFalCharacter, loadCatalog, CLIPS as FAL_CLIPS, glb as falGlb } fr
 import { BEAST_CLIPS } from '../../../../avatar-3d/fal/js/beast.js';
 import { createTabard, loadTabardData, CLIPS as TABARD_CLIPS } from '../../../../avatar-3d/tabard/js/tabard.js';
 import { hdIndex, hdSpecFor, pickClip } from './hd-map.js';
+import { addAnims } from '../../../../avatar-3d/tabard/js/anims-extra.js';
+import { EXTRA } from '../../../../avatar-3d/tabard/js/anims-catalog.js';
+import { kindsOf, extraFor, clipsFor } from './hd-clips.js';
+
+let STROKES = {}, strokesP = null;
+/** Tabard's measured strokes: where each attack clip lands its blow (s) — the one-shot is sped so it meets the wind-up. */
+const loadStrokes = () => strokesP ??= fetch(new URL('../../../../avatar-3d/tabard/data/anims/strokes.json', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => { STROKES = j.clips || {}; }).catch(() => {});
 
 let KIT = null;
 export function loadHdKit() {
@@ -95,19 +102,21 @@ function driver(H, impl, strike) {
   return {
     get anim() { return cur; },
     play(name, { dur = 0, fade = 0.08, wind = 0 } = {}) {
-      const k = pickClip(H, name, impl.has, { once: true }); cur = name;
+      const k = impl.direct?.(name, true) || pickClip(H, name, impl.has, { once: true }); cur = name;
       if (!k) return;
       impl.play(k, fade); key = k;
-      const len = impl.len(k) || 0.6, s = strike?.[k];
+      const len = impl.len(k) || 0.6, s = impl.strike?.(k) ?? strike?.[k];
       if (name === 'dead') rate = dur > 0 ? Math.min(2.5, Math.max(1, len / dur)) : 1;
       else if (wind > 0.05 && s) rate = Math.min(4, Math.max(0.6, s / wind));
       else rate = dur > 0 ? Math.min(4, Math.max(0.5, len / dur)) : 1;
     },
     loop(name, r = 1, fade = 0.15) {
-      const k = pickClip(H, name, impl.has);
+      const k = impl.direct?.(name, false) || pickClip(H, name, impl.has);
       if (k && k !== key) { impl.play(k, fade); key = k; }
-      cur = name; rate = r;
+      cur = name; rate = impl.loopRate ? impl.loopRate(k, r) : r;
     },
+    /** a one-shot by its model clip key (the get-up), fitted to `dur` seconds */
+    playKey(k, dur = 0, fade = 0.12) { impl.play(k, fade); key = k; cur = k; const len = impl.len(k) || 0.6; rate = dur > 0 ? Math.min(4, Math.max(0.5, len / dur)) : 1; },
     update(dt) { impl.update(dt * rate); },
   };
 }
@@ -142,8 +151,8 @@ async function buildFal(kit, spec, { hull = null } = {}) {
 }
 
 // ------------------------------------------------------------------------------------------------ Tabard people
-async function buildTabard(kit, spec, { hull = null } = {}) {
-  const t = await createTabard({ body: spec.body, items: spec.items, clip: 'idle', calm: 0.35, look: spec.look || null, banner: spec.banner || null, bannerOn: spec.bannerOn || null });   // a hero's banner (its saved look)
+async function buildTabard(kit, spec, { hull = null, clothDetail = 'low' } = {}) {
+  const t = await createTabard({ body: spec.body, items: spec.items, clip: 'idle', calm: 0.35, look: spec.look || null, banner: spec.banner || null, bannerOn: spec.bannerOn || null, clothDetail });   // a hero's banner (its saved look)
   const m0 = measure('tabard:' + spec.body, t.group);
   const obj = new THREE.Group(); obj.name = 'hd:tabard-' + spec.body; obj.add(t.group);
   t.group.position.y = -m0.minY;
@@ -151,8 +160,30 @@ async function buildTabard(kit, spec, { hull = null } = {}) {
   const mats = prepMats(obj);
   let body = null; t.group.traverse(o => { if (o.isSkinnedMesh && o.visible && !body) body = o; });
   if (hull && body) { const om = hull(body); if (om) mats.push(om); }
+  // Tabard's extra clips (2026-12-03, js/render/hd-clips.js): moves by what is held, the new run, two staggers, a fall and
+  // a get-up; strike moments from Tabard's measured strokes. Clip data is fetched per kind held, built ahead.
+  let x = null, hits = 0;
+  try {
+    x = await addAnims(t);
+    if (spec.dual && t.worn.mainhand && !t.worn.offhand) x.offhandCopy(true);   // a blade in the off hand: the main one mirrored
+    loadStrokes();
+    const k0 = kindsOf(t.worn.mainhand, t.worn.offhand, kit.H.items, !!spec.dual);
+    await x.warm(['run', 'hit2', 'fall']);
+    x.warm(clipsFor(Object.keys(kit.H.map.clips || {}), k0)).catch(() => {});
+  } catch (e) { console.warn('[wyrmroad] Tabard extra clips:', e?.message || e); x = null; }
+  const kinds = () => kindsOf(t.worn.mainhand, t.worn.offhand, kit.H.items, !!spec.dual);
   const d = driver(kit.H, {
     has: k => k in TABARD_CLIPS,
+    direct: (name, once) => {
+      if (!x) return null;
+      if (name === 'hit' && once) return x.clipFor('hit2') && hits++ % 2 ? 'hit2' : null;
+      if (name === 'dead') return x.clipFor('fall') ? 'fall' : null;
+      const c = extraFor(name, kinds());
+      return c && x.clipFor(c) ? c : null;
+    },
+    strike: k => (x && EXTRA[k] ? STROKES[k]?.contact ?? null : null),
+    // the new run is planned at x.runSpeed m/s: the game's run rate (speed / 6) becomes speed / that, so the feet keep pace
+    loopRate: (k, r) => (x && k === 'run' ? Math.min(3, r * 6 / x.runSpeed) : r),
     len: () => t.duration(),
     play: (k, fade) => t.play(k, fade),
     update: dt => t.update(dt),
@@ -162,6 +193,8 @@ async function buildTabard(kit, spec, { hull = null } = {}) {
     /** Restyle face + hair in place (same body and gear). New layer materials are made fade-able like the rest. */
     async setLook(look) { await t.setLook(look); for (const m of prepMats(obj)) if (!mats.includes(m)) mats.push(m); },
     get anim() { return d.anim; }, play: d.play, loop: d.loop, update: d.update,
+    /** getting up from the ground (Tabard standUp, fitted to `dur`); false = no clip, the old blend to standing */
+    standUp(dur = 0.6) { if (!x?.clipFor('standUp')) return false; d.playKey('standUp', dur); return true; },
     dispose() { for (const m of mats) m.dispose(); t.dispose(); },
   };
 }

@@ -420,7 +420,7 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     return {
       key: spec.key, height: old?.height, hd: true,
       make: async () => {
-        try { return await hd.build(spec, { hull }); }
+        try { return await hd.build(spec, { hull, clothDetail: e.side === 'hero' ? 'high' : 'low' }); }   // heroes' capes on Tabard's fine cloth grid (at most 4)
         catch (err) { console.warn('[wyrmroad] high-detail model failed, drawing the old one:', spec.body, err?.message); return old ? old.make() : standIn('#6a7050', 1.7); }
       },
     };
@@ -660,7 +660,7 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
   }
 
   function onState(a, e, from, to) {
-    if (from === 'down' && to !== 'down' && to !== 'out' && to !== 'dead') { a.getupFade = 0.45; a.shotT = 0; }
+    if (from === 'down' && to !== 'down' && to !== 'out' && to !== 'dead') { a.getupFade = 0.45; if (a.shotAnim !== 'getup') a.shotT = 0; }   // (a Tabard get-up clip keeps playing)
     if (from === 'out' && to === 'idle') { a.getupFade = 0.45; a.shotT = 0; }
     if (to === 'dead' || to === 'out') { a.windT = 0; }
     if (to !== 'move') { a.windT = 0; }
@@ -710,7 +710,8 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
           const a = actors.get(ev.id); if (!a) continue;
           const anim = ev.anim === 'getup' ? 'ready' : ev.anim;
           if (ev.anim === 'block' || ev.anim === 'run') continue;          // held states: their loop comes from the state
-          if (ev.anim === 'getup') { a.getupFade = 0.45; a.shotT = 0; continue; }   // lying → standing blend (no clip of its own)
+          // lying → standing: a Tabard body gets up with its own clip (standUp, through the get-up grace); others blend
+          if (ev.anim === 'getup') { if (a.body?.standUp?.(0.6)) { a.shotT = 0.6; a.shotAnim = 'getup'; a.shotKind = 'getup'; } else { a.getupFade = 0.45; a.shotT = 0; } continue; }
           if (ev.anim === 'jump' && !ev.dur) { if (a.body) a.body.play('jump', { dur: 0.8 }); a.shotT = 0.8; a.shotAnim = 'jump'; a.shotKind = 'jump'; continue; }
           const dur = ev.dur || 0.5;
           a.shotT = dur; a.shotAnim = anim; a.shotKind = ev.kind;

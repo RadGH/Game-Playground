@@ -150,11 +150,11 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
   function strike(at) {
     const [x, z] = at, y = heightAt(x, z);
     for (const c of [...bolt.children]) { bolt.remove(c); c.geometry.dispose(); }
-    const main = jag([x + 8, y + 46, z - 5], [x, y, z], 12, 3.2, x + z);
+    const main = jag([x + 8, y + 46, z - 5], [x, y, z], 12, 5.5, x + z);
     const fork = jag([main.pts[5].x, main.pts[5].y, main.pts[5].z], [main.pts[5].x + 4, main.pts[5].y - 14, main.pts[5].z + 2], 5, 2, x * 3);
-    for (const [p, r, segs] of [[main.path, 0.55, 48], [fork.path, 0.32, 20]]) {
+    for (const [p, r, segs] of [[main.path, 0.38, 48], [fork.path, 0.24, 20]]) {
       bolt.add(new THREE.Mesh(new THREE.TubeGeometry(p, segs, r, 4, false), boltMat));
-      bolt.add(new THREE.Mesh(new THREE.TubeGeometry(p, segs, r * 2.6, 5, false), glowMat));
+      bolt.add(new THREE.Mesh(new THREE.TubeGeometry(p, segs, r * 2, 5, false), glowMat));
     }
     bolt.traverse(o => { o.frustumCulled = false; o.renderOrder = 9; });
     boltT = 0.55; flash = 1;
@@ -418,7 +418,8 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
           const r = A.get(a.id); if (!r) continue;
           r.state = a; r.out = !a.inside;
           r.group.visible = !a.inside && !!r.body;
-          if (a.inside) continue;
+          // inside (doors shut, rain, night): it is cared for at its building's door — that is where the drawing says it is
+          if (a.inside) { const b = builtB.get(r.data?.home); if (b) r.group.position.set(b.door[0], heightAt(b.door[0], b.door[1]), b.door[1]); continue; }
           r.group.position.set(a.x, a.y ?? heightAt(a.x, a.z), a.z);
           r.group.rotation.y = a.heading ?? 0;
           // the bodies are drawn at FARM_LOOK size (the kit's crowd bodies are grown to match); the young are bone-scaled

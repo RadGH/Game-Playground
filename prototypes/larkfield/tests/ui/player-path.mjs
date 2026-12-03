@@ -84,7 +84,16 @@ async function run(tag) {
     await touch('touchStart', [c]); await nap(holdMs); await touch('touchEnd', []);
   }
   // walk: keys on a desktop (8 ways), the floating stick on a phone (any angle)
-  let held = new Set(), lastDir = null;
+  let held = new Set(), lastDir = null, stickAt = null;
+  /** the button pressed while the stick is held (driving): on a phone a second finger, the stick finger stays down */
+  async function actRolling() {
+    if (!V.touch || !held.size || !stickAt) return act();
+    const b = await page.locator('.lf-hud-act').boundingBox(), c = [b.x + b.width / 2, b.y + b.height / 2];
+    await touch('touchStart', [stickAt, c]); await nap(90); await touch('touchEnd', [stickAt]);
+    // CDP marks that second touch primary, which (rule 30) clears the stick — a real thumb stays on it: put it back
+    const o = [V.width * 0.22, V.height * 0.8];
+    await touch('touchEnd', []); await touch('touchStart', [o]); await touch('touchMove', [stickAt]);
+  }
   // walking on a desktop goes on the simulated pad's left stick (any angle: a doorway is met square); the keys are
   // checked on their own (W walks up the screen) and drive every menu below
   async function steer(dir, { keys = false } = {}) {
@@ -103,7 +112,8 @@ async function run(tag) {
     const o = [V.width * 0.22, V.height * 0.8];
     if (!dir) { if (held.size) { await touch('touchEnd', []); held = new Set(); } return; }
     if (!held.size) { await touch('touchStart', [o]); held = new Set(['stick']); }
-    await touch('touchMove', [[o[0] + dir[0] * 48, o[1] + dir[1] * 48]]);
+    stickAt = [o[0] + dir[0] * 48, o[1] + dir[1] * 48];
+    await touch('touchMove', [stickAt]);
   }
   // keys give 8 ways only: pick the one that keeps him on the line from where this leg began to the target (a door gap
   // is passed square, not clipped at an angle); the stick goes straight at it
@@ -482,6 +492,10 @@ async function run(tag) {
     if (ready) {
       const eggs = st => bagN(st, 'egg') + bagN(st, 'egg_large');
       const eggs0 = eggs(await eye());
+      // round 3: the hens spend the night in the coop; by its door in the morning (open the doors if they are shut: they come
+      // out to you), else the egg is collected at the door
+      const cd = (await life()).buildings.find(b => /coop/.test(b.kind))?.door;
+      if (cd) { s = await go(cd, 0.9); if (/Open the doors/.test(s.context?.label || '')) { await act(); await nap(6000); } }
       await walkTo(() => animalAt(ready.id), 1.3, 30000);
       s = await eye();
       check(s.context?.kind === 'animal' && /Collect/.test(s.context.label), `by the hen the button says "${s.context?.label}"`);
@@ -567,9 +581,9 @@ async function run(tag) {
   const r3shot = name => page.screenshot({ path: `${OUT}/${tag}-r3-${name}.png` });
   const seatOf = async () => (await eye()).seat;
   /** drive (point-and-go: the stick / pad toward the target) along the sim's waypoints; the closest pass to anyone is kept */
-  async function driveTo(to, reach = 3, { ms = 150000 } = {}) {
+  async function driveTo(to, reach = 3, { ms = 150000, straight = false } = {}) {
     const s0 = await eye();
-    const r = await dev({ op: 'route', from: s0.me.sim || s0.me.pos, to: [to[0], 0, to[1]] });
+    const r = straight ? { pts: [null, to] } : await dev({ op: 'route', from: s0.me.sim || s0.me.pos, to: [to[0], 0, to[1]] });
     // the sim's waypoints (round walls, fences and trees), thinned to one every 3.5 m so the car does not weave
     const pts = [];
     for (const p of [...(r.pts || [to]).slice(1, -1), to]) if (!pts.length || Math.hypot(p[0] - pts.at(-1)[0], p[1] - pts.at(-1)[1]) > 3.5 || p === to) pts.push(p);
@@ -586,9 +600,12 @@ async function run(tag) {
         if (d < best - 0.3) { best = d; bestAt = Date.now(); }
         else if (Date.now() - bestAt > 5000) {
           // against a tree or a wall: back up a little the way it came, then on again (a driver would)
+          console.log(`  (${tag}: driving held up at ${p.map(Math.round)} → ${at.map(Math.round)}, speed ${v.speed}, stick ${JSON.stringify((await page.evaluate(() => window.gameEye.G.lastInput?.move)))}, ctx ${(await eye()).windows ? 'menu' : 'play'}, last sent ${JSON.stringify(s.sent.slice(-2))})`);
           if (++backs > 4) { out = 'stuck'; break; }
           const v0 = s.vehicles.find(x => x.id === v.vehicle);
-          await steer([-Math.sin(v0?.yaw || 0) * 0.8, -Math.cos(v0?.yaw || 0) * 0.8]); await nap(1600); await steer(null); await nap(500);
+          const yw = v0?.yaw || 0, side = backs % 2 ? 1 : -1;
+          await steer([-Math.sin(yw) * 0.8, -Math.cos(yw) * 0.8]); await nap(1600);
+          await steer([Math.cos(yw) * side, -Math.sin(yw) * side]); await nap(1300); await steer(null); await nap(400);   // then off to one side
           bestAt = Date.now(); best = Infinity; continue;
         }
         if (Date.now() - t0 > ms) { out = 'timeout'; break; }
@@ -660,7 +677,8 @@ async function run(tag) {
     const coopDoor = (await life()).buildings.find(b => b.id === 'coop_1')?.door;
     if (coopDoor) { await go([coopDoor[0] + 2, coopDoor[1] + 3], 1.2); await nap(5000); await r3shot('01-hens-out'); }
     const gate = s.life?.pastures?.[0]?.gate;
-    if (gate) { await go([gate[0] + 3, gate[1] + 1], 1.5); await nap(15000); await r3shot('02-pasture'); }
+    if (gate) { await go([gate[0] + 5, gate[1] - 5], 1.5); await nap(15000); await r3shot('02-pasture'); }
+    await go([-366, 52], 1.2);                            // out of the herd's way: a farmer in the gate lane holds them up
     // the Animals screen lists the hens under their coop while they are out (never "Empty")
     await closeAll();
     await page.evaluate(() => window.gameEye.ui.open('animals')); await nap(1500);
@@ -710,6 +728,8 @@ async function run(tag) {
       const pk = things.find(t => t.kind === 'shop' && t.id === 'pikes');
       const town = pk ? [pk.at[0], pk.at[1] - 9] : [95, 59];          // main street in front of Pike's
       const t0 = Date.now();
+      const sv0 = (await eye()).vehicles.find(v => v.kind === 'pickup');
+      if (sv0) await driveTo([sv0.pos[0] + Math.sin(sv0.yaw) * 9, sv0.pos[2] + Math.cos(sv0.yaw) * 9], 2.5, { straight: true });   // out of the bay, forward into the yard
       let d1 = await driveTo(town, 7);
       await r3shot('09-driving-town');
       s = await eye();
@@ -774,11 +794,11 @@ async function run(tag) {
       const before = await count();
       await steer([1, 0]); await nap(1000);
       s = await eye();
-      if (/Lower/.test(s.context?.label || '')) await act();
+      if (/Lower/.test(s.context?.label || '')) await actRolling();
       await nap(4500);
       await r3shot('13-tiller');
       s = await eye();
-      if (/Raise/.test(s.context?.label || '')) await act();
+      if (/Raise/.test(s.context?.label || '')) await actRolling();
       await steer(null); await nap(2500);
       const after = await count();
       check(after > before + 4, `the tiller works a strip (${before} → ${after} tilled tiles)`);

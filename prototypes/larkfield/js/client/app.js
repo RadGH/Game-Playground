@@ -525,8 +525,20 @@ export async function startApp() {
       if (b.kind === 'silo') return { kind: 'silo', id: b.id, label: 'Load hay', at: b.door, d: b.d };
       const v = (G.snap.buildings || []).find(x => x.id === b.id);
       if (v && v.spaces) {
-        const label = (v.hopper || 0) < (v.animals || 0) ? 'Feed' : !v.water && v.animals ? 'Fill the water' : v.out ? 'Shut the doors' : 'Open the doors';
-        return { kind: 'building', id: b.id, label, at: b.door, d: b.d, verb: 'auto' };
+        if ((v.hopper || 0) < (v.animals || 0)) return { kind: 'building', id: b.id, label: 'Feed', at: b.door, d: b.d, verb: 'auto' };
+        if (!v.water && v.animals) return { kind: 'building', id: b.id, label: 'Fill the water', at: b.door, d: b.d, verb: 'auto' };
+        // in the day with the doors shut, opening them comes first (they walk out when the weather lets them)
+        const fd = G.snap.farmDay, day = fd ? G.clockMin >= fd.outFrom && G.clockMin < fd.dusk : G.clockMin >= 360 && G.clockMin < 1170;
+        if (!v.out && day) return { kind: 'building', id: b.id, label: 'Open the doors', at: b.door, d: b.d, verb: 'auto' };
+        // animals kept in (a rain day, the night, doors shut after dusk) are cared for at the door: an egg to collect, a pat
+        const inside = (G.snap.animals || []).filter(a => a.home === b.id && (a.inside || !L.animalAt(a.id)?.out));
+        const ia = inside.find(a => a.ready?.length) || inside.find(a => !a.today?.pet);
+        if (ia) {
+          const row = data.animals?.[ia.kind] || {}, nm = ia.name || row.name || '';
+          const label = ia.ready?.length ? `${row.product?.verb === 'milk' || ia.kind === 'cow' || ia.kind === 'goat' ? 'Milk' : ia.kind === 'sheep' ? 'Shear' : 'Collect'} ${nm}`.trim() : `Pet ${nm}`.trim();
+          return { kind: 'animal', id: ia.id, label, at: b.door, d: b.d };
+        }
+        return { kind: 'building', id: b.id, label: v.out ? 'Shut the doors' : 'Open the doors', at: b.door, d: b.d, verb: 'auto' };
       }
     }
     // a tree in front (the bake's scatter and the farm's own trees: js/sim/ground.js G.trees, the sim's rows)

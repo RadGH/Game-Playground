@@ -1,5 +1,84 @@
 {
-  "_doc": "Farm animals (PLAN §2.8). home = building kind; adultDays; product every N days, a Large version at contentment ≥ big.min; tool = what collects it (null = picked up). Sold by Ruben at the Feed & Seed pens. Never die, never sick. Per animal in the save: { id, kind, name, born, adult, content, today: { fed, water, pet, brush, out, collected }, home, pos }.",
+  "_doc": "Farm animals (PLAN §2.8). home = the building kind it lives in (a bigger building of the same line takes it too); price at Ruben's pens; adultDays from birth (bought animals arrive grown); brush = can be brushed; grazes = eats outside on fair days; product = what it gives every N days (tool: null = picked up, pail, shears; big = the Large version at contentment ≥ min; extra = a second item now and then; dry = only when let out on a dry day, 1–3 of it; flowers = honey's flower bonus); unlock = Farm Level + earliest date. Never die, never sick. Per animal in the save: { id, kind, name, born, adult, content, home, today: { fed, water, pet, brush, out, collected }, ready, last }.",
+  "chicken": {
+    "name": "Chicken",
+    "home": "coop",
+    "price": 400,
+    "adultDays": 7,
+    "brush": false,
+    "grazes": true,
+    "product": {
+      "id": "egg",
+      "every": 1,
+      "tool": null,
+      "big": {
+        "id": "egg_large",
+        "min": 70
+      }
+    },
+    "unlock": {
+      "farmLevel": 5,
+      "date": {
+        "season": "summer",
+        "day": 1
+      }
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_chicken",
+      "baby": "chick"
+    }
+  },
+  "duck": {
+    "name": "Duck",
+    "home": "coop",
+    "price": 600,
+    "adultDays": 7,
+    "brush": false,
+    "grazes": true,
+    "product": {
+      "id": "duck_egg",
+      "every": 2,
+      "tool": null,
+      "extra": {
+        "id": "feather",
+        "chance": 0.05
+      }
+    },
+    "unlock": {
+      "farmLevel": 5,
+      "date": {
+        "season": "summer",
+        "day": 1
+      }
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_duck",
+      "baby": "duckling"
+    }
+  },
+  "rabbit": {
+    "name": "Rabbit",
+    "home": "big_coop",
+    "price": 2500,
+    "adultDays": 10,
+    "brush": true,
+    "grazes": false,
+    "product": {
+      "id": "soft_wool",
+      "every": 4,
+      "tool": "shears"
+    },
+    "unlock": {
+      "farmLevel": 8
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_rabbit",
+      "baby": "kit"
+    }
+  },
   "cow": {
     "name": "Cow",
     "home": "barn",
@@ -11,13 +90,11 @@
     "product": {
       "id": "milk",
       "every": 1,
-      "sell": 60,
+      "tool": "pail",
       "big": {
         "id": "milk_large",
-        "sell": 90,
         "min": 70
-      },
-      "tool": "pail"
+      }
     },
     "unlock": {
       "farmLevel": 6,
@@ -32,36 +109,126 @@
       "baby": "calf"
     }
   },
-  "chicken": {
-    "name": "Chicken",
-    "home": "coop",
-    "price": 400,
-    "adultDays": 7,
-    "brush": false,
+  "goat": {
+    "name": "Goat",
+    "home": "barn",
+    "price": 2000,
+    "adultDays": 12,
+    "brush": true,
     "grazes": true,
-    "manure": 0,
     "product": {
-      "id": "egg",
-      "every": 1,
-      "sell": 25,
+      "id": "goat_milk",
+      "every": 2,
+      "tool": "pail",
       "big": {
-        "id": "egg_large",
-        "sell": 40,
+        "id": "goat_milk_large",
         "min": 70
-      },
-      "tool": null
+      }
     },
     "unlock": {
-      "farmLevel": 5,
+      "farmLevel": 6,
       "date": {
         "season": "summer",
-        "day": 1
+        "day": 15
       }
     },
     "look": {
       "kit": "faunakit",
-      "art": "fa_chicken",
-      "baby": "chick"
+      "art": "fa_goat",
+      "baby": "kid"
+    }
+  },
+  "sheep": {
+    "name": "Sheep",
+    "home": "barn",
+    "price": 3000,
+    "adultDays": 14,
+    "brush": true,
+    "grazes": true,
+    "product": {
+      "id": "wool",
+      "every": 3,
+      "tool": "shears"
+    },
+    "unlock": {
+      "farmLevel": 7
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_sheep",
+      "baby": "lamb"
+    }
+  },
+  "pig": {
+    "name": "Pig",
+    "home": "big_barn",
+    "price": 6000,
+    "adultDays": 14,
+    "brush": true,
+    "grazes": true,
+    "product": {
+      "id": "truffle",
+      "every": 1,
+      "tool": null,
+      "dry": [
+        1,
+        3
+      ]
+    },
+    "unlock": {
+      "farmLevel": 8
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_pig",
+      "baby": "piglet"
+    }
+  },
+  "horse": {
+    "name": "Horse",
+    "home": "stable",
+    "price": 5000,
+    "adultDays": 0,
+    "brush": true,
+    "grazes": true,
+    "product": null,
+    "ride": true,
+    "unlock": {
+      "farmLevel": 7
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_horse",
+      "baby": "foal"
+    }
+  },
+  "bees": {
+    "name": "Bee colony",
+    "home": "bee_hive",
+    "price": 0,
+    "adultDays": 0,
+    "brush": false,
+    "grazes": false,
+    "feeds": false,
+    "product": {
+      "id": "honey",
+      "every": 4,
+      "tool": null,
+      "flowers": {
+        "tulip": 1.3,
+        "sunflower": 1.5,
+        "lavender": 1.5,
+        "snowrose": 1.5,
+        "blossom": 2
+      }
+    },
+    "comesWith": "bee_hive",
+    "unlock": {
+      "farmLevel": 5
+    },
+    "look": {
+      "kit": "faunakit",
+      "art": "fa_bee"
     }
   }
 }

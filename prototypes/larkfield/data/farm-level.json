@@ -7,12 +7,12 @@
     },
     "opens": [
       "field",
-      "bin",
+      "shipping_bin",
       "start_tools"
     ]
   },
   "2": {
-    "points": 150,
+    "points": 100,
     "earliest": {
       "season": "spring",
       "day": 3
@@ -24,5 +24,196 @@
       "forage_map"
     ]
   },
-  "_doc": "Farm Level (PLAN §2.14): a level arrives when it has its points AND its earliest day has come. opens = ids the level unlocks (shown in the summary and journal). Points: tuning farm.pointsPerCoins + data/milestones.json."
+  "3": {
+    "points": 250,
+    "earliest": {
+      "season": "spring",
+      "day": 8
+    },
+    "opens": [
+      "market_stall",
+      "sturdy_tools",
+      "sprinkler",
+      "onion_seed",
+      "cauliflower_seed",
+      "cabbage_seed",
+      "spinner"
+    ]
+  },
+  "4": {
+    "points": 600,
+    "earliest": {
+      "season": "spring",
+      "day": 15
+    },
+    "opens": [
+      "pickup",
+      "chilli_seed",
+      "beans_seed",
+      "cottage",
+      "seed_bag",
+      "grow_feed",
+      "soil_words",
+      "fly"
+    ]
+  },
+  "5": {
+    "points": 820,
+    "earliest": {
+      "season": "spring",
+      "day": 22
+    },
+    "opens": [
+      "ring_sprinkler",
+      "jeep",
+      "trailer",
+      "bee_hive",
+      "coop",
+      "log_mushrooms",
+      "melon_seed",
+      "sweetcorn_seed",
+      "garage_extension",
+      "chicken",
+      "duck"
+    ]
+  },
+  "6": {
+    "points": 1750,
+    "earliest": {
+      "season": "summer",
+      "day": 8
+    },
+    "opens": [
+      "tractor",
+      "tiller",
+      "seeder",
+      "barn",
+      "asparagus_seed",
+      "blueberry_seed",
+      "soil_map",
+      "cow",
+      "goat",
+      "silo"
+    ]
+  },
+  "7": {
+    "points": 3000,
+    "earliest": {
+      "season": "summer",
+      "day": 22
+    },
+    "opens": [
+      "waterer",
+      "mower",
+      "log_grapple",
+      "stable",
+      "horse",
+      "sheep",
+      "master_tools",
+      "aubergine_seed",
+      "sweetpotato_seed",
+      "pumpkin_seed"
+    ]
+  },
+  "8": {
+    "points": 4300,
+    "earliest": {
+      "season": "autumn",
+      "day": 8
+    },
+    "opens": [
+      "harvester",
+      "big_sprinkler",
+      "rabbit",
+      "pig",
+      "prize_feed",
+      "quick_grow",
+      "artichoke_seed",
+      "grape_seed",
+      "porch_house",
+      "big_coop",
+      "big_barn"
+    ]
+  },
+  "9": {
+    "points": 5800,
+    "earliest": {
+      "season": "autumn",
+      "day": 22
+    },
+    "opens": [
+      "box_truck",
+      "wide_tiller",
+      "drip_line",
+      "snow_plough"
+    ]
+  },
+  "10": {
+    "points": 7500,
+    "earliest": {
+      "season": "winter",
+      "day": 15
+    },
+    "opens": [
+      "glasshouse_bay2",
+      "farm_sign",
+      "year2_seeds"
+    ]
+  },
+  "11": {
+    "points": 9500,
+    "earliest": {
+      "season": "spring",
+      "day": 1,
+      "year": 2
+    },
+    "opens": [
+      "big_projects"
+    ]
+  },
+  "12": {
+    "points": 12000,
+    "earliest": {
+      "season": "spring",
+      "day": 1,
+      "year": 2
+    },
+    "opens": [
+      "heirloom_catalogue"
+    ]
+  },
+  "13": {
+    "points": 15000,
+    "earliest": {
+      "season": "spring",
+      "day": 1,
+      "year": 2
+    },
+    "opens": [
+      "deluxe_buildings"
+    ]
+  },
+  "14": {
+    "points": 18500,
+    "earliest": {
+      "season": "spring",
+      "day": 1,
+      "year": 2
+    },
+    "opens": [
+      "coldwell_orchard"
+    ]
+  },
+  "15": {
+    "points": 22500,
+    "earliest": {
+      "season": "spring",
+      "day": 1,
+      "year": 2
+    },
+    "opens": [
+      "valley_fair"
+    ]
+  },
+  "_doc": "Farm Level (PLAN §2.14): a level arrives when it has its points (tuning farm.levelPoints) AND its earliest day has come (tuning farm.levelEarliestDay); the rows below say what each level opens (the summary, the journal and the shops read `opens`; shop rows carry their own unlock). points / earliest repeat the tuning values for the journal's words."
 }

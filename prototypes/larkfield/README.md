@@ -1,15 +1,9 @@
 # Larkfield
 
-**Status:** round 0 (2026-12-01) — scaffold and contracts only, nothing playable yet: the page shows a title card. The
-sim contract (`js/sim/world.js`), the protocol (`js/net/protocol.js` + validator + rate limits), seeded random
-(`js/sim/rng.js`), example rows in every data file, the tuning file and a full mock snapshot
-(`tests/fixtures/mock-state.json`) are in place for round 1's three helpers. The Biome Styles pixel-art pass is now a
-shared module (`biome-styles/js/shared-style/`) for this game to import.
-**Play:** not yet — dev page http://localhost:8401/prototypes/larkfield/ (LAN http://192.168.1.111:8401/prototypes/larkfield/) shows only the title card.
-**Next:** round 1, the first playable game (PLAN §7): helpers A (world + spring crops), B (the sim), C (screens + six
-people) and the lead (renderer, input, sound, app) — then live on games.radgh.com.
-**Parked:** co-op server (round 4), the wardrobe (round 2, after the Tabard helper), animals / pets / vehicles (round 3),
-festivals (round 4) — every round's list is in `docs/PLAN.md` §7; nothing is dropped.
+**Status:** round 2 live (2026-12-02). Round 1: farm, crops, shipping, shop, six townsfolk with 3D portraits, TV/radio forecast, day/night. Round 2: forestry and firewood (chop, stumps, woodpile, stove), fishing (30 fish), foraging, cooking (51 recipes), 7 skills with perks, 15 Farm Levels and 97 milestones, animals (coop/barn/stable, Fauna Kit bodies), orders board, lightning, 42 letters, the painted map, People / Animals / Skills screens, six more townsfolk (12 in all); fog drawn by distance (owner's phone report). Tests: 339 node, round-1 path 241/241 on 3 sizes, round-2 path on desktop clean.
+**Play:** https://games.radgh.com/larkfield/ · dev http://localhost:8401/prototypes/larkfield/ (LAN http://192.168.1.111:8401/prototypes/larkfield/; `?dev=1` = testers' shortcuts, README "Dev hooks").
+**Next:** the Tabard animation round (after the owner picks the Medium vs X-High test), then round 2's wardrobe (farm clothes, tool props, tool swings, dye test, Patina bold patterns) and round 3 (valley art, animals' look, pets, vehicles).
+**Parked:** co-op server and town projects (round 4), festivals (round 4), the rest of the wardrobe and vehicles (round 5), every line and polish (round 6) — PLAN §7. Known: hens small from above, faint lightning bolt, woodpile under a canopy, Animals Coop tab says Empty while hens are out, phone map ferry seal over a shop pin, summer optimiser ~130% (melon), coop plots keep scrub.
 
 A farming life-sim in one inland valley: grow, sell, fish, forage, cook, cut firewood, keep animals and a pet, drive the
 valley's old cars and tractor, and help 31 townsfolk wake the town back up one project at a time. Tabard people, our kits

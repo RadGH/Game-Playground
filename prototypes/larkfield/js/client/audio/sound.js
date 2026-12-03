@@ -4,7 +4,8 @@
 //
 //   const snd = await createSound({ data: soundsJson, volume, muted })
 //   snd.wake()                     on the first tap / key (browsers start audio only after a gesture)
-//   snd.play(name, { pan, gain })  one-shot: hoe, water, harvest_pop, splash, coin_count, door, mailbox
+//   snd.play(name, { pan, gain })  one-shot: hoe, water, harvest_pop, splash, coin_count, door, mailbox; round 2: chop, split,
+//                                  tree_fall, splash_big, reel, sizzle, fire, thunder, call_hen / call_cow / call_sheep / call_pig
 //   snd.step(surface)              footstep on grass | dirt | gravel | wood (the caller calls it on each footfall)
 //   snd.blip()                     the dialog text blip (Settings: on by default; snd.blipOn = false turns it off)
 //   snd.beds({ day, night, rain, storm, wind, indoors }, dt)   once a frame: the ambience beds fade to these levels

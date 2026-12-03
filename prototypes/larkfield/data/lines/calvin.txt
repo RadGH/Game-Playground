@@ -1,0 +1,189 @@
+# Calvin Pike — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: jolly, quick, a bit messy, always mid-repair. Says "ha", "give it a go", "right as rain". Married to June (the
+# Kettle), dad to Bram, school friend of Teodor, cheerful rival of Hugo (tractor pull, darts). Fixes anything with a bolt
+# in it. No fuel in the valley, so the garage is a workshop with a lift. Pays and gets paid in sweetcorn when he can.
+
+# greet lvl:0-2 time:dawn,morning
+Morning! You're the new farmer. Calvin. Don't shake, I'm all grease.
+Ha, morning. Kettle's on at June's, if you're after breakfast. Tell her I sent you.
+Morning. Something rattling on you? Bicycle, barrow, knee? I fix all three. Not the knee.
+Morning! Hold the door, I've got a gearbox under each arm.
+
+# greet lvl:0-2 time:day
+Afternoon. Pike's Garage. If it's got wheels, I've had my hands in it.
+Ha! Afternoon. Mind the oil patch, it's got a mind of its own.
+Afternoon. Sit on the tyre, it's the comfy one.
+Hello! Bram says you've got a good fishing face. High praise from Bram.
+
+# greet lvl:0-2 time:evening,night
+Evening! I'm off the clock. Mostly. What's broken?
+Evening. June's got stew on. I can smell it from here, can you?
+Evening. Long day under a tractor. My back thinks I'm eighty.
+
+# greet lvl:3-4 time:dawn,morning
+{player.short}! Morning. I tuned your bicycle chain while you weren't looking. You're welcome.
+Morning, {player.short}. Bram wants to know if you'll take him fishing. I said ask yourself.
+There you are. Come here, hold this spanner. Perfect. Don't move.
+Morning! Teodor and I had a bet on you. I won. Don't ask what about.
+
+# greet lvl:3-4 time:day
+Afternoon, {player.short}. Want a cocoa? June gave me a flask and I hate to drink alone.
+{player.short}! Look at this. Original bolts. From before either of us was born.
+Afternoon. Hugo's been bragging about his coop roof again. Was it straight? Be honest.
+Ha, there you are. I've got a joke, but it needs a spanner to tell properly.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. Fancy a game of darts at the inn? Hugo's buying. He doesn't know yet.
+Evening. Sit a minute. The workshop's warm and the radio's on.
+{player.short}. Good. Tell June I was home on time. I'm nearly home on time.
+
+# greet lvl:0-4 season:spring
+Spring! Bicycles out, tractors out, everyone's suddenly in a hurry.
+Spring mud. Every wheel in the valley comes in wearing half the field.
+
+# greet lvl:0-4 season:summer {e:happy}
+Summer! Garage doors open, radio on, sweetcorn soon. Lovely.
+Hot one. Bram's at the lake and I'm under a tractor. Life's not fair.
+
+# greet lvl:0-4 season:autumn
+Autumn. Harvest Show soon. I've been training for the tractor pull. Sort of.
+Autumn. Everyone wants their trailer fixed before the harvest. All at once.
+
+# greet lvl:0-4 season:winter
+Winter. Snow plough season. Somebody has to keep the lanes open.
+Cold! Metal bites your fingers in this. Gloves, always.
+
+# greet lvl:0-4 weather:rain {e:annoyed}
+Rain. Every tractor that comes in brings a field with it.
+Rain. Mud in the bay up to my boots. Lovely. No. Not lovely.
+
+# greet lvl:0-4 weather:clear {e:happy}
+Sun's out! Doors open, radio on. Best kind of working day.
+Clear sky. Good drying weather for paint. Good for everything, really.
+
+# greet lvl:0-4 place:pikes
+Pike's Garage and Hardware. Tools sharpened, wheels trued, jokes free.
+Welcome in! Mind the jack. And the other jack.
+
+# small lvl:0-2
+No fuel in this valley, so I don't sell any. I sell legs. Bicycles, mostly.
+Old Abel's car is sitting in your barn, you know. It'd run again with a bit of love.
+June runs the Kettle. Best food in the valley. I'm not biased. I'm very biased.
+Bram's sixteen. Spends every hour at the lake. Gets that from Fergus, not me.
+Hugo thinks he can out-pull me at the Harvest Show. Hugo is mistaken.
+
+# small lvl:3-4
+My dad had an old red tractor. It's in bits in the back. One day it'll run again.
+You're good with your hands, {player.short}. I can tell by how you hold a hoe.
+June and I met at the regatta. I fell in the lake. She laughed for a week.
+Teodor and I were terrors at school. Don't ask him. He'll tell you the true version.
+If anything on your farm ever breaks, you come here first. Not Hugo. Here.
+
+# small lvl:0-4 weather:rain
+Rain. I'll be fixing umbrellas for half the town by noon.
+Rainy day jobs: sorting bolts. Thousands of bolts. Want to help? No? Fair.
+
+# chat:fix_it lvl:0-4
+Something breaks on the farm. What do you do first?
+> good: Have a go at fixing it myself | That's the spirit! And if it goes wrong, you bring me the bits. {g:thumbs_up} {e:happy}
+> neutral: Bring it straight here | Good customer. Bad mechanic. Ha! I'll teach you.
+> poor: Buy a new one | New one? Old ones have stories in them. {g:head_shake}
+
+# chat:tractor_pull lvl:0-4
+Tractor pull at the Harvest Show. Me or Hugo?
+> good: You, easily | Ha! I like you. Don't tell Hugo I said that. {g:laugh} {e:laughing}
+> neutral: Whoever eats more breakfast | Then it's me. June makes a big breakfast.
+> poor: Hugo, surely | Hugo! Have you seen his tractor? It's held together with pride. {e:annoyed}
+
+# chat:wheels lvl:0-4
+Bicycle or walking boots? For getting about the valley.
+> good: Bicycle, every time | That's it! Faster, quieter, and nobody needs fuel. {g:nod} {e:happy}
+> neutral: Boots. I like to look about | Fair enough. You see more on foot. You get there later, mind.
+> poor: Neither, I'd rather stay home | Stay home? There's a whole valley out there!
+
+# chat:radio lvl:2-4
+Radio in the workshop. Music, or Otto's weather?
+> good: Otto's weather, always | Ha! Me too. He's wrong half the time, and it's the best half. {g:laugh}
+> neutral: Music while I work | Can't argue. I sing along. Badly.
+> poor: Silence, please | Silence? In a garage? It'd be like a church with spanners.
+
+# gift:loved {g:thumbs_up} {e:happy}
+Ha! You beauty. Thank you!
+That's the best thing I've had all week. And I had June's pie on Tuesday.
+For me? You've been asking June. I can tell. Thank you!
+
+# gift:loved item:sweetcorn {e:happy}
+Sweetcorn! Proper payment, that is. I'll call it even on the bicycle.
+
+# gift:loved item:corn_chowder {e:happy}
+Chowder! Oh, I won't share this. Not even with Bram. Maybe with Bram.
+
+# gift:loved item:cheese_toastie {e:happy}
+A cheese toastie. You know the way to a mechanic's heart. Thank you!
+
+# gift:liked {g:nod}
+Ha, thanks! I'll have that at break.
+Very nice. Thank you.
+Cheers, {player.short}!
+
+# gift:neutral
+Oh. Well. Thanks!
+I'll find a home for it. Thanks.
+That's... different. Thanks!
+
+# gift:disliked {g:scratch_head} {e:annoyed}
+Lavender? In a garage? Everything'll smell like Pilar's shop. Ha. No, thanks.
+That's a salad. I'm a mechanic. We have an understanding, salads and me. No.
+
+# birthday when:day {e:happy}
+You remembered! June must have told you. Thank you!
+Forty! No, wait. Thirty-nine. Forty next year. Thanks, friend.
+
+# birthday when:before
+My birthday's in a few days. June bakes a cake shaped like a spanner. Every year.
+
+# bye
+Right as rain. See you!
+Off you go, then.
+Mind the oil patch.
+Give it a go, whatever it is!
+
+# bye lvl:3-4 {g:wave}
+See you, {player.short}. Come for darts on Friday!
+Bye! Tell June I said something nice.
+
+# shop lvl:0-4
+Tools sharpened and upgraded, sprinklers, wheels. Have a look.
+A sharper hoe saves your back. Trust me on that.
+Sprinklers are the best money you'll spend. Your mornings will thank you.
+Every tool here, I've tried myself. Twice. Once to test it, once to show off.
+If it squeaks, I've got oil. If it's broken, I've got patience.
+
+# shop lvl:3-4
+Mates' rates for you. Don't tell Teodor, he'll want them too.
+I'll do the upgrade overnight. Ready by breakfast.
+
+# shop lvl:0-2 time:dawn,morning
+Morning! Doors are open. Grease is fresh.
+Early! Good. The bench is clear and I've had my cocoa.
+Morning. What needs sharpening? I'll have it back to you tomorrow.
+
+# shop lvl:0-2 time:day
+Afternoon! Have a look round. Mind the jack.
+Back again? Something else rattling?
+Afternoon. Want your can upgraded? Holds more, waters wider.
+
+# shop lvl:0-2 time:evening,night
+Evening. Quick one, June's got supper on.
+Last job of the day. Make it a good one.
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}! I've been waiting for you. Look at this new sprinkler head.
+{player.short}! Cocoa in the flask. Help yourself, then let's talk tools.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. Your axe could do with a sharpen. I can tell from here.
+There you are! I've got something you'll want. Over here.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. For you I'll stay late. June won't mind. June will mind.

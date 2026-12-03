@@ -14,6 +14,7 @@
 //   ui.input({ device: 'touch'|'keys'|'pad', stick: { x, y, active, cx, cy } })   // the lead's input state for the HUD
 //   ui.talkLayout(canvasW, canvasH)                           // portrait + text box rectangles in canvas pixels (C6)
 //   ui.windowsOpen() / ui.on('windows', n => pause the solo clock while n > 0)
+//   ui.fish.place(screenX, screenY)                          // the fishing meter's spot (the bobber; the farmer while aiming)
 //
 // Events (ui.on(name, fn)): 'continue' {id} · 'play' {id} · 'create' {look, name, farm, open} · 'look' preset (creator
 // preview) · 'creator-stage' {el} (where to draw the 3D body) · 'creator-zoom' {close} · 'rename-farm' {id, name} ·
@@ -27,13 +28,15 @@ import { createNotifier } from './notify.js';
 import { openWin, windowsOpen, onWindows, topWin, closeAll } from './kit.js';
 import { createPadNav } from './padnav.js';
 import { createHud } from './hud.js';
+import { createFishMeter } from './fishing.js';
 import { showTitle, showFarms, showCreator, showNaming, showLoading, clearFront } from './front.js';
 import { installTooltips } from '../../../../../shared/tooltip.js';
 import { createWhatsNew } from '../../../../../shared/whats-new.js';
 import { createCredits } from '../../../../../shared/credits.js';
 import { makeStore } from '../../../../../shared/store.js';
 
-export const UI_DATA = ['items', 'crops', 'people', 'skills', 'shops', 'weather-words', 'tuning', 'tools', 'festivals', 'schedules', 'recipes', 'mail'];
+export const UI_DATA = ['items', 'crops', 'people', 'skills', 'shops', 'weather-words', 'tuning', 'tools', 'festivals', 'schedules', 'recipes', 'mail',
+  'farm-level', 'milestones', 'animals', 'buildings', 'pets', 'fish', 'forage', 'trees', 'projects', 'relations'];
 
 /** Fetch the data files the screens read (missing ones come back empty, never throw). */
 export async function loadUiData(base = new URL('../../../data/', import.meta.url)) {
@@ -78,7 +81,7 @@ export function createUi({ data = {}, send = () => {}, root = null, hud = null, 
       if (kind === 'ev') ui.notifier?.push(msg, now());
       if (kind === 'shop' && WINDOWS.has('shop')) ui.open('shop');
       if (kind === 'day' && WINDOWS.has('summary')) ui.open('summary');
-      if (kind === 'ui' && (msg.op === 'talk' || msg.op === 'tv' || msg.op === 'radio' || msg.op === 'bin') && WINDOWS.has(msg.op)) ui.open(msg.op);
+      if (kind === 'ui' && (msg.op === 'talk' || msg.op === 'tv' || msg.op === 'radio' || msg.op === 'bin' || msg.op === 'cook') && WINDOWS.has(msg.op)) ui.open(msg.op);
       return kind;
     },
     show(screen, opts = {}) {
@@ -100,7 +103,7 @@ export function createUi({ data = {}, send = () => {}, root = null, hud = null, 
       ui.notifier?.clear();
       return fn(ui, opts);
     },
-    frame(t = now()) { ui.notifier?.tick(t); for (const f of ui.frames) f(t); },
+    frame(t = now()) { ui.notifier?.tick(t); ui.fish?.frame(t); for (const f of ui.frames) f(t); },
     frames: new Set(),
     input(s) { ui.inputState = s; ui.hud?.input?.(s); },
     inputState: { device: 'keys', stick: null },
@@ -110,6 +113,7 @@ export function createUi({ data = {}, send = () => {}, root = null, hud = null, 
     installFrames(doc);
     installTooltips(doc);
     ui.hud = createHud(ui);
+    ui.fish = createFishMeter(ui);
     doc.documentElement.style.setProperty('--lf-text-scale', String((ui.settings.textSize || 100) / 100));
     ui.news = createWhatsNew({ url: new URL('../../../data/changelog.json', import.meta.url), key: 'larkfield', title: "What's new" });
     ui.credits = createCredits({ game: 'larkfield', made: 'Larkfield, by Radley Sustaire.' });

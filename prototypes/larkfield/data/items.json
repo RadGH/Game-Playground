@@ -105,24 +105,19 @@
     "base": 25,
     "stack": 99,
     "gift": true,
-    "eat": {
-      "energy": 8
-    },
+    "eat": null,
     "icon": "dandelion"
   },
   "perch": {
     "name": "Perch",
     "kind": "fish",
     "tags": [
-      "fish",
-      "lake_fish"
+      "fish"
     ],
     "base": 40,
     "stack": 99,
     "gift": true,
-    "eat": {
-      "energy": 12
-    },
+    "eat": null,
     "icon": "perch"
   },
   "worms": {
@@ -555,7 +550,8 @@
       "vegetable",
       "allium",
       "spring",
-      "summer"
+      "summer",
+      "onion"
     ],
     "base": 75,
     "stack": 99,
@@ -590,7 +586,8 @@
       "allium",
       "spring",
       "summer",
-      "heirloom"
+      "heirloom",
+      "onion"
     ],
     "base": 98,
     "stack": 99,
@@ -1463,7 +1460,8 @@
       "crop",
       "fruit",
       "berry",
-      "summer"
+      "summer",
+      "blueberry"
     ],
     "base": 50,
     "stack": 99,
@@ -1496,7 +1494,8 @@
       "fruit",
       "berry",
       "summer",
-      "heirloom"
+      "heirloom",
+      "blueberry"
     ],
     "base": 65,
     "stack": 99,
@@ -3114,7 +3113,8 @@
     "stack": 99,
     "gift": false,
     "eat": null,
-    "icon": "log"
+    "icon": "log",
+    "wood": "dead"
   },
   "chicken_feed": {
     "name": "Chicken feed",
@@ -3140,7 +3140,7 @@
       "egg",
       "animal"
     ],
-    "base": 50,
+    "base": 25,
     "gift": true,
     "eat": {
       "energy": 12
@@ -3156,7 +3156,7 @@
       "milk",
       "animal"
     ],
-    "base": 90,
+    "base": 60,
     "gift": true,
     "eat": {
       "energy": 20
@@ -3301,10 +3301,11 @@
     "base": 260,
     "gift": true,
     "eat": {
-      "energy": 80
+      "energy": 70
     },
     "stack": 99,
-    "icon": "leek_potato_soup"
+    "icon": "leek_potato_soup",
+    "buff": "warm"
   },
   "rhubarb_crumble": {
     "name": "Rhubarb crumble",
@@ -3312,10 +3313,10 @@
     "tags": [
       "dish"
     ],
-    "base": 420,
+    "base": 380,
     "gift": true,
     "eat": {
-      "energy": 90
+      "energy": 80
     },
     "stack": 99,
     "icon": "rhubarb_crumble"
@@ -3340,12 +3341,3115 @@
     "tags": [
       "dish"
     ],
-    "base": 380,
+    "base": 400,
+    "gift": true,
+    "eat": {
+      "energy": 85
+    },
+    "stack": 99,
+    "icon": "plum_cake"
+  },
+  "log_oak": {
+    "name": "Oak log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "hardwood"
+    ],
+    "base": 42,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "oak"
+  },
+  "acorn": {
+    "name": "Acorn",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "acorn",
+    "grows": "oak",
+    "price": 80
+  },
+  "log_beech": {
+    "name": "Beech log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "hardwood"
+    ],
+    "base": 39,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "beech"
+  },
+  "beech_seed": {
+    "name": "Beech mast",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "beech_seed",
+    "grows": "beech",
+    "price": 80
+  },
+  "log_maple": {
+    "name": "Maple log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "hardwood"
+    ],
+    "base": 39,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "maple"
+  },
+  "maple_key": {
+    "name": "Maple key",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "maple_key",
+    "grows": "maple",
+    "price": 80
+  },
+  "log_birch": {
+    "name": "Birch log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "light"
+    ],
+    "base": 21,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "birch"
+  },
+  "birch_seed": {
+    "name": "Birch catkin",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "birch_seed",
+    "grows": "birch",
+    "price": 80
+  },
+  "log_aspen": {
+    "name": "Aspen log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "light"
+    ],
+    "base": 21,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "aspen"
+  },
+  "aspen_seed": {
+    "name": "Aspen seed",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "aspen_seed",
+    "grows": "aspen",
+    "price": 80
+  },
+  "log_willow": {
+    "name": "Willow log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "light"
+    ],
+    "base": 21,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "willow"
+  },
+  "willow_whip": {
+    "name": "Willow whip",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "willow_whip",
+    "grows": "willow",
+    "price": 80
+  },
+  "log_pine": {
+    "name": "Pine log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "softwood"
+    ],
+    "base": 21,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "pine"
+  },
+  "pine_seed": {
+    "name": "Pine seed",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "pine_seed",
+    "grows": "pine",
+    "price": 80
+  },
+  "log_cedar": {
+    "name": "Cedar log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "softwood"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "cedar"
+  },
+  "cedar_seed": {
+    "name": "Cedar seed",
+    "kind": "tree_seed",
+    "tags": [
+      "tree_seed"
+    ],
+    "base": 10,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "cedar_seed",
+    "grows": "cedar",
+    "price": 80
+  },
+  "log_fruit": {
+    "name": "Fruitwood log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "fruitwood"
+    ],
+    "base": 49,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "fruit"
+  },
+  "log_dead": {
+    "name": "Dry log",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "log",
+      "dry"
+    ],
+    "base": 18,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "log",
+    "wood": "dead"
+  },
+  "bundle_hardwood_green": {
+    "name": "Hardwood bundle (green)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "green",
+      "hardwood"
+    ],
+    "base": 140,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "hardwood",
+      "seasoned": false,
+      "pieces": 10
+    }
+  },
+  "bundle_hardwood_seasoned": {
+    "name": "Hardwood bundle (seasoned)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "seasoned",
+      "hardwood"
+    ],
+    "base": 240,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "hardwood",
+      "seasoned": true,
+      "pieces": 10
+    },
+    "seasonal": true
+  },
+  "bundle_light_green": {
+    "name": "Light wood bundle (green)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "green",
+      "light"
+    ],
+    "base": 85,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "light",
+      "seasoned": false,
+      "pieces": 10
+    }
+  },
+  "bundle_light_seasoned": {
+    "name": "Light wood bundle (seasoned)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "seasoned",
+      "light"
+    ],
+    "base": 170,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "light",
+      "seasoned": true,
+      "pieces": 10
+    },
+    "seasonal": true
+  },
+  "bundle_softwood_green": {
+    "name": "Softwood bundle (green)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "green",
+      "softwood"
+    ],
+    "base": 85,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "softwood",
+      "seasoned": false,
+      "pieces": 10
+    }
+  },
+  "bundle_softwood_seasoned": {
+    "name": "Softwood bundle (seasoned)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "seasoned",
+      "softwood"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "softwood",
+      "seasoned": true,
+      "pieces": 10
+    },
+    "seasonal": true
+  },
+  "bundle_fruitwood_green": {
+    "name": "Fruitwood bundle (green)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "green",
+      "fruitwood"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "fruitwood",
+      "seasoned": false,
+      "pieces": 10
+    }
+  },
+  "bundle_fruitwood_seasoned": {
+    "name": "Fruitwood bundle (seasoned)",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "firewood",
+      "firewood_bundle",
+      "seasoned",
+      "fruitwood"
+    ],
+    "base": 350,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "firewood_bundle",
+    "bundle": {
+      "class": "fruitwood",
+      "seasoned": true,
+      "pieces": 10
+    },
+    "seasonal": true
+  },
+  "kindling_bundle": {
+    "name": "Birch-bark kindling",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "kindling"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "kindling_bundle",
+    "kindling": true
+  },
+  "maple_syrup": {
+    "name": "Maple syrup",
+    "kind": "product",
+    "tags": [
+      "product",
+      "sweet",
+      "maple_syrup"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "maple_syrup"
+  },
+  "roach": {
+    "name": "Roach",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "roach"
+  },
+  "bream": {
+    "name": "Bream",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "bream"
+  },
+  "carp": {
+    "name": "Carp",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "carp"
+  },
+  "tench": {
+    "name": "Tench",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 75,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "tench"
+  },
+  "pike": {
+    "name": "Pike",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 180,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "pike"
+  },
+  "trout": {
+    "name": "Brown trout",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "trout"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "trout"
+  },
+  "brooktrout": {
+    "name": "Brook trout",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "trout"
+    ],
+    "base": 140,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "brooktrout"
+  },
+  "grayling": {
+    "name": "Grayling",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "grayling"
+  },
+  "eel": {
+    "name": "Eel",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "eel"
+  },
+  "catfish": {
+    "name": "Catfish",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "catfish"
+  },
+  "sunfish": {
+    "name": "Sunfish",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "sunfish"
+  },
+  "crayfish": {
+    "name": "Crayfish",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "shellfish"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "crayfish"
+  },
+  "salmon": {
+    "name": "River salmon",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 220,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "salmon"
+  },
+  "chub": {
+    "name": "Chub",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "chub"
+  },
+  "zander": {
+    "name": "Zander",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 190,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "zander"
+  },
+  "laketrout": {
+    "name": "Lake trout",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "trout"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "laketrout"
+  },
+  "char": {
+    "name": "Lake char",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "char"
+  },
+  "whitefish": {
+    "name": "Whitefish",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 130,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "whitefish"
+  },
+  "burbot": {
+    "name": "Burbot",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 170,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "burbot"
+  },
+  "sturgeon": {
+    "name": "Old sturgeon",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 600,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "sturgeon"
+  },
+  "bleak": {
+    "name": "Bleak",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "bleak"
+  },
+  "rudd": {
+    "name": "Rudd",
+    "kind": "fish",
+    "tags": [
+      "fish"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "rudd"
+  },
+  "stormfish": {
+    "name": "Storm runner",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 500,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "stormfish"
+  },
+  "fogcarp": {
+    "name": "Ghost carp",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 450,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "fogcarp"
+  },
+  "icepike": {
+    "name": "Ice pike",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 650,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "icepike"
+  },
+  "mussel": {
+    "name": "Lake mussel",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "shellfish"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "mussel"
+  },
+  "goldtench": {
+    "name": "Golden tench",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 800,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "goldtench"
+  },
+  "oldbrass": {
+    "name": "Old Brass",
+    "kind": "fish",
+    "tags": [
+      "fish",
+      "rare_fish"
+    ],
+    "base": 2000,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "oldbrass"
+  },
+  "tin_can": {
+    "name": "Tin can",
+    "kind": "junk",
+    "tags": [
+      "junk"
+    ],
+    "base": 5,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "tin_can"
+  },
+  "soggy_newspaper": {
+    "name": "Soggy newspaper",
+    "kind": "junk",
+    "tags": [
+      "junk"
+    ],
+    "base": 0,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "soggy_newspaper"
+  },
+  "driftwood": {
+    "name": "Driftwood",
+    "kind": "wood",
+    "tags": [
+      "wood",
+      "kindling"
+    ],
+    "base": 4,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "driftwood"
+  },
+  "spinner": {
+    "name": "Spinner",
+    "kind": "bait",
+    "tags": [
+      "bait",
+      "tackle"
+    ],
+    "base": 100,
+    "price": 500,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "spinner",
+    "bait": {
+      "rareMul": 1.3,
+      "reused": true
+    }
+  },
+  "fly": {
+    "name": "Fly",
+    "kind": "bait",
+    "tags": [
+      "bait",
+      "tackle"
+    ],
+    "base": 150,
+    "price": 800,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "fly",
+    "bait": {
+      "diff": -15,
+      "waters": [
+        "river",
+        "stream"
+      ],
+      "reused": true
+    }
+  },
+  "lucky_lure": {
+    "name": "Lucky lure",
+    "kind": "bait",
+    "tags": [
+      "bait",
+      "tackle",
+      "lure"
+    ],
+    "base": 0,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "lucky_lure",
+    "bait": {
+      "lure": "lucky_lure",
+      "rareMul": 1.2,
+      "reused": true
+    }
+  },
+  "upgrade_rod_sturdy": {
+    "name": "Sturdy rod",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_rod_sturdy",
+    "effect": {
+      "tool": "fishing_rod",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_rod_master": {
+    "name": "Master rod",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_rod_master",
+    "effect": {
+      "tool": "fishing_rod",
+      "tier": "master"
+    }
+  },
+  "upgrade_hoe_sturdy": {
+    "name": "Sturdy hoe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_hoe_sturdy",
+    "effect": {
+      "tool": "hoe",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_hoe_master": {
+    "name": "Master hoe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_hoe_master",
+    "effect": {
+      "tool": "hoe",
+      "tier": "master"
+    }
+  },
+  "upgrade_can_sturdy": {
+    "name": "Sturdy watering can",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_can_sturdy",
+    "effect": {
+      "tool": "watering_can",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_can_master": {
+    "name": "Master watering can",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_can_master",
+    "effect": {
+      "tool": "watering_can",
+      "tier": "master"
+    }
+  },
+  "upgrade_axe_sturdy": {
+    "name": "Sturdy axe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_axe_sturdy",
+    "effect": {
+      "tool": "axe",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_axe_master": {
+    "name": "Master axe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_axe_master",
+    "effect": {
+      "tool": "axe",
+      "tier": "master"
+    }
+  },
+  "upgrade_scythe_sturdy": {
+    "name": "Sturdy scythe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_scythe_sturdy",
+    "effect": {
+      "tool": "scythe",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_scythe_master": {
+    "name": "Master scythe",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_scythe_master",
+    "effect": {
+      "tool": "scythe",
+      "tier": "master"
+    }
+  },
+  "upgrade_maul_sturdy": {
+    "name": "Sturdy splitting maul",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_maul_sturdy",
+    "effect": {
+      "tool": "maul",
+      "tier": "sturdy"
+    }
+  },
+  "upgrade_maul_master": {
+    "name": "Master splitting maul",
+    "kind": "upgrade",
+    "tags": [
+      "upgrade"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "upgrade_maul_master",
+    "effect": {
+      "tool": "maul",
+      "tier": "master"
+    }
+  },
+  "wild_garlic": {
+    "name": "Wild garlic",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "vegetable",
+      "spring"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "wild_garlic"
+  },
+  "spring_onion": {
+    "name": "Spring onion",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "vegetable",
+      "onion",
+      "spring"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "spring_onion"
+  },
+  "nettles": {
+    "name": "Nettles",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "nettles",
+      "spring"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "nettles"
+  },
+  "morels": {
+    "name": "Morels",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "mushroom",
+      "spring"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "morels"
+  },
+  "fiddleheads": {
+    "name": "Fiddleheads",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "vegetable",
+      "spring"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "fiddleheads"
+  },
+  "elderflower": {
+    "name": "Elderflower",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "flower",
+      "spring"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "elderflower"
+  },
+  "watercress": {
+    "name": "Watercress",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "vegetable",
+      "spring"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "watercress"
+  },
+  "marsh_marigold": {
+    "name": "Marsh marigold",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "flower",
+      "spring"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "marsh_marigold"
+  },
+  "reed_cuttings": {
+    "name": "Reed cuttings",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "decor",
+      "spring"
+    ],
+    "base": 15,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "reed_cuttings"
+  },
+  "gull_feather": {
+    "name": "Gull feather",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "feather",
+      "spring"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "gull_feather"
+  },
+  "wild_thyme": {
+    "name": "Wild thyme",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "spring"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "wild_thyme"
+  },
+  "alpine_flowers": {
+    "name": "Alpine flowers",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "flower",
+      "spring"
+    ],
+    "base": 70,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "alpine_flowers"
+  },
+  "wild_berries": {
+    "name": "Wild berries",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "berry",
+      "fruit",
+      "summer"
+    ],
+    "base": 25,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 11
+    },
+    "icon": "wild_berries"
+  },
+  "chamomile": {
+    "name": "Chamomile",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "flower",
+      "summer"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "chamomile"
+  },
+  "poppy": {
+    "name": "Poppy",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "flower",
+      "summer"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "poppy"
+  },
+  "chanterelles": {
+    "name": "Chanterelles",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "mushroom",
+      "summer"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "chanterelles"
+  },
+  "wild_strawberries": {
+    "name": "Wild strawberries",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "berry",
+      "fruit",
+      "summer"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 13
+    },
+    "icon": "wild_strawberries"
+  },
+  "water_mint": {
+    "name": "Water mint",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "summer"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "water_mint"
+  },
+  "river_pearl": {
+    "name": "River pearl",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "gem",
+      "summer"
+    ],
+    "base": 400,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "river_pearl"
+  },
+  "water_lily": {
+    "name": "Water lily",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "flower",
+      "decor",
+      "summer"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "water_lily"
+  },
+  "wild_plums": {
+    "name": "Wild plums",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "fruit",
+      "plum",
+      "summer"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 13
+    },
+    "icon": "wild_plums"
+  },
+  "bilberries": {
+    "name": "Bilberries",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "berry",
+      "fruit",
+      "blueberry",
+      "summer"
+    ],
+    "base": 55,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "bilberries"
+  },
+  "wild_rosemary": {
+    "name": "Wild rosemary",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "summer"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "wild_rosemary"
+  },
+  "blackberries": {
+    "name": "Blackberries",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "berry",
+      "fruit",
+      "blackberry",
+      "autumn"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 11
+    },
+    "icon": "blackberries"
+  },
+  "rosehips": {
+    "name": "Rosehips",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "berry",
+      "autumn"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 12
+    },
+    "icon": "rosehips"
+  },
+  "hazelnuts": {
+    "name": "Hazelnuts",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "nut",
+      "autumn"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 12
+    },
+    "icon": "hazelnuts"
+  },
+  "sloes": {
+    "name": "Sloes",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "berry",
+      "autumn"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 12
+    },
+    "icon": "sloes"
+  },
+  "porcini": {
+    "name": "Porcini",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "mushroom",
+      "autumn"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "porcini"
+  },
+  "beech_nuts": {
+    "name": "Beech nuts",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "nut",
+      "autumn"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 12
+    },
+    "icon": "beech_nuts"
+  },
+  "chestnuts": {
+    "name": "Chestnuts",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "nut",
+      "chestnut",
+      "autumn"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 13
+    },
+    "icon": "chestnuts"
+  },
+  "pine_cones": {
+    "name": "Pine cones",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "kindling",
+      "autumn",
+      "winter"
+    ],
+    "base": 5,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "pine_cones"
+  },
+  "wild_apples": {
+    "name": "Wild apples",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "fruit",
+      "apple",
+      "autumn"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 12
+    },
+    "icon": "wild_apples"
+  },
+  "crab_apples": {
+    "name": "Crab apples",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "fruit",
+      "autumn"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 11
+    },
+    "icon": "crab_apples"
+  },
+  "isle_cranberries": {
+    "name": "Isle cranberries",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "berry",
+      "fruit",
+      "autumn"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "isle_cranberries"
+  },
+  "cloudberries": {
+    "name": "Cloudberries",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "berry",
+      "fruit",
+      "autumn"
+    ],
+    "base": 130,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 21
+    },
+    "icon": "cloudberries"
+  },
+  "hill_mushrooms": {
+    "name": "Hill mushrooms",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "mushroom",
+      "autumn"
+    ],
+    "base": 140,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "hill_mushrooms"
+  },
+  "holly": {
+    "name": "Holly",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "decor",
+      "winter"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "holly"
+  },
+  "winter_roots": {
+    "name": "Winter roots",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "vegetable",
+      "root",
+      "winter"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "winter_roots"
+  },
+  "snowdrops": {
+    "name": "Snowdrops",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "flower",
+      "winter"
+    ],
+    "base": 45,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "snowdrops"
+  },
+  "winter_mushrooms": {
+    "name": "Winter mushrooms",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "mushroom",
+      "winter"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "winter_mushrooms"
+  },
+  "snow_branch": {
+    "name": "Snow-split branch",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "kindling",
+      "winter"
+    ],
+    "base": 3,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "snow_branch"
+  },
+  "frosted_reeds": {
+    "name": "Frosted reeds",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "decor",
+      "winter"
+    ],
+    "base": 20,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "frosted_reeds"
+  },
+  "heron_feather": {
+    "name": "Heron feather",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "feather",
+      "winter"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "heron_feather"
+  },
+  "snow_truffle": {
+    "name": "Snow truffle",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "mushroom",
+      "truffle",
+      "winter"
+    ],
+    "base": 500,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "snow_truffle"
+  },
+  "juniper": {
+    "name": "Juniper",
+    "kind": "forage",
+    "tags": [
+      "forage",
+      "wild_herb",
+      "berry",
+      "winter"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "juniper"
+  },
+  "old_coin": {
+    "name": "Old coin",
+    "kind": "find",
+    "tags": [
+      "find",
+      "valley_shelf"
+    ],
+    "base": 60,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "old_coin"
+  },
+  "clay_pipe": {
+    "name": "Clay pipe",
+    "kind": "find",
+    "tags": [
+      "find",
+      "valley_shelf"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "clay_pipe"
+  },
+  "horseshoe": {
+    "name": "Old horseshoe",
+    "kind": "find",
+    "tags": [
+      "find",
+      "valley_shelf"
+    ],
+    "base": 30,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "horseshoe"
+  },
+  "glass_bottle": {
+    "name": "Old glass bottle",
+    "kind": "find",
+    "tags": [
+      "find",
+      "valley_shelf"
+    ],
+    "base": 35,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "glass_bottle"
+  },
+  "arrowhead": {
+    "name": "Flint arrowhead",
+    "kind": "find",
+    "tags": [
+      "find",
+      "valley_shelf"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "arrowhead"
+  },
+  "pocket_watch": {
+    "name": "Pocket watch",
+    "kind": "lost",
+    "tags": [
+      "lost"
+    ],
+    "base": 0,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "pocket_watch",
+    "owner": "ezra"
+  },
+  "old_postcard": {
+    "name": "Old postcard",
+    "kind": "lost",
+    "tags": [
+      "lost"
+    ],
+    "base": 0,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "old_postcard",
+    "owner": "agnes"
+  },
+  "silver_thimble": {
+    "name": "Silver thimble",
+    "kind": "lost",
+    "tags": [
+      "lost"
+    ],
+    "base": 0,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "silver_thimble",
+    "owner": "mabel"
+  },
+  "brass_key": {
+    "name": "Brass key",
+    "kind": "lost",
+    "tags": [
+      "lost"
+    ],
+    "base": 0,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "brass_key",
+    "owner": "teodor"
+  },
+  "reading_glasses": {
+    "name": "Reading glasses",
+    "kind": "lost",
+    "tags": [
+      "lost"
+    ],
+    "base": 0,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "reading_glasses",
+    "owner": "otto"
+  },
+  "recipe_card": {
+    "name": "Recipe card",
+    "kind": "lost",
+    "tags": [
+      "lost"
+    ],
+    "base": 0,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "recipe_card",
+    "owner": "june"
+  },
+  "garden_salad": {
+    "name": "Garden salad",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "garden_salad"
+  },
+  "baked_potato": {
+    "name": "Baked potato",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 35
+    },
+    "icon": "baked_potato"
+  },
+  "grilled_fish": {
+    "name": "Grilled fish",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "grilled_fish"
+  },
+  "veg_soup": {
+    "name": "Vegetable soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 150,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 50
+    },
+    "icon": "veg_soup",
+    "buff": "warm"
+  },
+  "omelette": {
+    "name": "Omelette",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "omelette"
+  },
+  "porridge": {
+    "name": "Porridge",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 45
+    },
+    "icon": "porridge",
+    "buff": "steady"
+  },
+  "jam_toast": {
+    "name": "Jam toast",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 140,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 40
+    },
+    "icon": "jam_toast"
+  },
+  "fish_stew": {
+    "name": "Fish stew",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 300,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 80
+    },
+    "icon": "fish_stew",
+    "buff": "steady_hands"
+  },
+  "tomato_soup": {
+    "name": "Tomato soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 180,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 55
+    },
+    "icon": "tomato_soup"
+  },
+  "corn_chowder": {
+    "name": "Corn chowder",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 320,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 85
+    },
+    "icon": "corn_chowder",
+    "buff": "hard_worker"
+  },
+  "stuffed_pepper": {
+    "name": "Stuffed peppers",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 65
+    },
+    "icon": "stuffed_pepper"
+  },
+  "pumpkin_soup": {
+    "name": "Pumpkin soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 420,
+    "stack": 99,
     "gift": true,
     "eat": {
       "energy": 90
     },
+    "icon": "pumpkin_soup",
+    "buff": "warm"
+  },
+  "roast_roots": {
+    "name": "Roast roots",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 300,
     "stack": 99,
-    "icon": "plum_cake"
+    "gift": true,
+    "eat": {
+      "energy": 75
+    },
+    "icon": "roast_roots",
+    "buff": "steady"
+  },
+  "blackberry_jam": {
+    "name": "Blackberry jam",
+    "kind": "dish",
+    "tags": [
+      "dish",
+      "jam"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 30
+    },
+    "icon": "blackberry_jam"
+  },
+  "winter_stew": {
+    "name": "Winter stew",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 520,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 120
+    },
+    "icon": "winter_stew",
+    "buff": "warm_hearty"
+  },
+  "sprout_hash": {
+    "name": "Sprout hash",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 70
+    },
+    "icon": "sprout_hash",
+    "buff": "steady"
+  },
+  "nettle_soup": {
+    "name": "Nettle soup",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 180,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 55
+    },
+    "icon": "nettle_soup",
+    "buff": "steady"
+  },
+  "hearty_stew": {
+    "name": "Hearty stew",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 340,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 90
+    },
+    "icon": "hearty_stew",
+    "buff": "hard_worker"
+  },
+  "potato_bake": {
+    "name": "Potato bake",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 300,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 80
+    },
+    "icon": "potato_bake"
+  },
+  "mushroom_omelette": {
+    "name": "Mushroom omelette",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 240,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 65
+    },
+    "icon": "mushroom_omelette",
+    "buff": "keen_nose"
+  },
+  "mushroom_toast": {
+    "name": "Mushroom toast",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 220,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 55
+    },
+    "icon": "mushroom_toast",
+    "buff": "keen_nose"
+  },
+  "herb_omelette": {
+    "name": "Herb omelette",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 65
+    },
+    "icon": "herb_omelette",
+    "buff": "keen_nose"
+  },
+  "fish_pie": {
+    "name": "Fish pie",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 380,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 95
+    },
+    "icon": "fish_pie",
+    "buff": "angler"
+  },
+  "campfire_trout": {
+    "name": "Campfire trout",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 170,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 50
+    },
+    "icon": "campfire_trout",
+    "buff": "angler"
+  },
+  "chilli_pot": {
+    "name": "Chilli pot",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 360,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 90
+    },
+    "icon": "chilli_pot",
+    "buff": "warm_chilli"
+  },
+  "berry_tart": {
+    "name": "Berry tart",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 280,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "berry_tart",
+    "buff": "light_step"
+  },
+  "blueberry_pancakes": {
+    "name": "Blueberry pancakes",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 330,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 85
+    },
+    "icon": "blueberry_pancakes",
+    "buff": "light_step"
+  },
+  "strawberry_shortcake": {
+    "name": "Strawberry shortcake",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 360,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 75
+    },
+    "icon": "strawberry_shortcake"
+  },
+  "apple_pie": {
+    "name": "Apple pie",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 380,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 80
+    },
+    "icon": "apple_pie",
+    "buff": "light_step"
+  },
+  "mushroom_risotto": {
+    "name": "Mushroom risotto",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 450,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 100
+    },
+    "icon": "mushroom_risotto",
+    "buff": "keen_nose"
+  },
+  "smoked_fish": {
+    "name": "Cedar-smoked fish",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 70
+    },
+    "icon": "smoked_fish",
+    "buff": "angler"
+  },
+  "honey_bread": {
+    "name": "Honey bread",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 260,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 70
+    },
+    "icon": "honey_bread"
+  },
+  "honey_cake": {
+    "name": "Honey cake",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 420,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 85
+    },
+    "icon": "honey_cake",
+    "buff": "sweet"
+  },
+  "maple_pancakes": {
+    "name": "Maple pancakes",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 520,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 110
+    },
+    "icon": "maple_pancakes",
+    "buff": "hard_worker"
+  },
+  "cheese_toastie": {
+    "name": "Cheese toastie",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "cheese_toastie"
+  },
+  "scones": {
+    "name": "Scones",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 220,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 60
+    },
+    "icon": "scones"
+  },
+  "truffle_pasta": {
+    "name": "Truffle pasta",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 900,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 100
+    },
+    "icon": "truffle_pasta",
+    "buff": "lucky"
+  },
+  "roast_chestnuts": {
+    "name": "Roast chestnuts",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 120,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 35
+    },
+    "icon": "roast_chestnuts",
+    "buff": "warm"
+  },
+  "hot_cocoa": {
+    "name": "Hot cocoa",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 25
+    },
+    "icon": "hot_cocoa",
+    "buff": "warm"
+  },
+  "restoring_broth": {
+    "name": "Restoring broth",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 120
+    },
+    "icon": "restoring_broth"
+  },
+  "lake_platter": {
+    "name": "Lake platter",
+    "kind": "dish",
+    "tags": [
+      "dish"
+    ],
+    "base": 800,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 110
+    },
+    "icon": "lake_platter",
+    "buff": "angler"
+  },
+  "cheese": {
+    "name": "Cheese",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "cheese",
+      "dairy"
+    ],
+    "base": 30,
+    "price": 60,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "cheese"
+  },
+  "cream": {
+    "name": "Cream",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "cream",
+      "dairy"
+    ],
+    "base": 20,
+    "price": 40,
+    "stack": 99,
+    "gift": false,
+    "eat": null,
+    "icon": "cream"
+  },
+  "lemon": {
+    "name": "Lemon",
+    "kind": "staple",
+    "tags": [
+      "staple",
+      "fruit"
+    ],
+    "base": 12,
+    "price": 25,
+    "stack": 99,
+    "gift": false,
+    "eat": {
+      "energy": 4
+    },
+    "icon": "lemon"
+  },
+  "goat_milk": {
+    "name": "Goat milk",
+    "kind": "product",
+    "tags": [
+      "product",
+      "milk",
+      "goat_milk",
+      "animal"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "goat_milk"
+  },
+  "honey": {
+    "name": "Honey",
+    "kind": "product",
+    "tags": [
+      "product",
+      "honey",
+      "sweet"
+    ],
+    "base": 100,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 20
+    },
+    "icon": "honey"
+  },
+  "truffle": {
+    "name": "Truffle",
+    "kind": "product",
+    "tags": [
+      "product",
+      "truffle",
+      "mushroom"
+    ],
+    "base": 180,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "truffle"
+  },
+  "duck_egg": {
+    "name": "Duck egg",
+    "kind": "product",
+    "tags": [
+      "product",
+      "egg",
+      "animal"
+    ],
+    "base": 50,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "duck_egg"
+  },
+  "egg_large": {
+    "name": "Large egg",
+    "kind": "product",
+    "tags": [
+      "product",
+      "egg",
+      "animal"
+    ],
+    "base": 40,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "egg_large"
+  },
+  "milk_large": {
+    "name": "Large milk",
+    "kind": "product",
+    "tags": [
+      "product",
+      "milk",
+      "animal"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 25
+    },
+    "icon": "milk_large"
+  },
+  "goat_milk_large": {
+    "name": "Large goat milk",
+    "kind": "product",
+    "tags": [
+      "product",
+      "milk",
+      "goat_milk",
+      "animal"
+    ],
+    "base": 160,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 25
+    },
+    "icon": "goat_milk_large"
+  },
+  "wool": {
+    "name": "Wool",
+    "kind": "product",
+    "tags": [
+      "product",
+      "wool",
+      "animal"
+    ],
+    "base": 200,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "wool"
+  },
+  "soft_wool": {
+    "name": "Soft wool",
+    "kind": "product",
+    "tags": [
+      "product",
+      "wool",
+      "animal"
+    ],
+    "base": 250,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "soft_wool"
+  },
+  "feather": {
+    "name": "Duck feather",
+    "kind": "product",
+    "tags": [
+      "product",
+      "feather",
+      "animal"
+    ],
+    "base": 100,
+    "stack": 99,
+    "gift": true,
+    "eat": null,
+    "icon": "feather"
+  },
+  "animal_chicken": {
+    "name": "Chicken",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 400,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_chicken",
+    "effect": {
+      "animal": "chicken"
+    }
+  },
+  "animal_duck": {
+    "name": "Duck",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 600,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_duck",
+    "effect": {
+      "animal": "duck"
+    }
+  },
+  "animal_rabbit": {
+    "name": "Rabbit",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 2500,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_rabbit",
+    "effect": {
+      "animal": "rabbit"
+    }
+  },
+  "animal_cow": {
+    "name": "Cow",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 1500,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_cow",
+    "effect": {
+      "animal": "cow"
+    }
+  },
+  "animal_goat": {
+    "name": "Goat",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 2000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_goat",
+    "effect": {
+      "animal": "goat"
+    }
+  },
+  "animal_sheep": {
+    "name": "Sheep",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 3000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_sheep",
+    "effect": {
+      "animal": "sheep"
+    }
+  },
+  "animal_pig": {
+    "name": "Pig",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 6000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_pig",
+    "effect": {
+      "animal": "pig"
+    }
+  },
+  "animal_horse": {
+    "name": "Horse",
+    "kind": "animal",
+    "tags": [
+      "animal_order"
+    ],
+    "base": 0,
+    "price": 5000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "animal_horse",
+    "effect": {
+      "animal": "horse"
+    }
+  },
+  "build_coop": {
+    "name": "Coop",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 4000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_coop",
+    "effect": {
+      "building": "coop"
+    }
+  },
+  "build_big_coop": {
+    "name": "Big coop",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 10000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_big_coop",
+    "effect": {
+      "building": "big_coop"
+    }
+  },
+  "build_deluxe_coop": {
+    "name": "Deluxe coop",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 20000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_deluxe_coop",
+    "effect": {
+      "building": "deluxe_coop"
+    }
+  },
+  "build_barn": {
+    "name": "Barn",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 6000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_barn",
+    "effect": {
+      "building": "barn"
+    }
+  },
+  "build_big_barn": {
+    "name": "Big barn",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 12000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_big_barn",
+    "effect": {
+      "building": "big_barn"
+    }
+  },
+  "build_deluxe_barn": {
+    "name": "Deluxe barn",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 25000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_deluxe_barn",
+    "effect": {
+      "building": "deluxe_barn"
+    }
+  },
+  "build_stable": {
+    "name": "Stable",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 8000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_stable",
+    "effect": {
+      "building": "stable"
+    }
+  },
+  "build_silo": {
+    "name": "Silo",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 1500,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_silo",
+    "effect": {
+      "building": "silo"
+    }
+  },
+  "build_bee_hive": {
+    "name": "Bee hive",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 1000,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_bee_hive",
+    "effect": {
+      "building": "bee_hive"
+    }
+  },
+  "build_water_trough": {
+    "name": "Water trough",
+    "kind": "building",
+    "tags": [
+      "building_order"
+    ],
+    "base": 0,
+    "price": 300,
+    "stack": 1,
+    "gift": false,
+    "eat": null,
+    "icon": "build_water_trough",
+    "effect": {
+      "building": "water_trough"
+    }
+  },
+  "cherry": {
+    "name": "Cherries",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "orchard",
+      "cherry",
+      "spring"
+    ],
+    "base": 80,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 14
+    },
+    "icon": "cherry"
+  },
+  "plum": {
+    "name": "Plums",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "orchard",
+      "plum",
+      "summer"
+    ],
+    "base": 90,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 15
+    },
+    "icon": "plum"
+  },
+  "apple": {
+    "name": "Apples",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "orchard",
+      "apple",
+      "autumn"
+    ],
+    "base": 100,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 16
+    },
+    "icon": "apple"
+  },
+  "pear": {
+    "name": "Pears",
+    "kind": "crop",
+    "tags": [
+      "crop",
+      "fruit",
+      "orchard",
+      "pear",
+      "autumn"
+    ],
+    "base": 110,
+    "stack": 99,
+    "gift": true,
+    "eat": {
+      "energy": 16
+    },
+    "icon": "pear"
   }
 }

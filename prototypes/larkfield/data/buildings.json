@@ -1,5 +1,5 @@
 {
-  "_doc": "Farm buildings ordered at Hugo's building yard, built overnight on the farm's build plots (PLAN §2.8, §2.12). spaces = animals it holds; upgrade = the next building; plot = [w, d] tiles; look = the House Kit piece (helper A, round 3).",
+  "_doc": "Farm buildings ordered at Hugo's building yard and built overnight on the farm's build plots (PLAN §2.8, §2.12; map.json farm.plots). spaces = animals it holds; holds = animal kinds; upgrade = the next building of its line (built over it, animals stay); from = what it replaces; comes = what it brings (ranch_kit gives the pail, brush and shears); stove = a winter stove (+4 contentment a winter night, 4 firewood pieces); autoFeed / autoWater = no chores; incubator = eggs hatch in 5 days; hay = what a silo holds; max = how many a farm may have; plot = the build plot; look = the House Kit piece (round 3).",
   "coop": {
     "name": "Coop",
     "price": 4000,
@@ -22,14 +22,63 @@
         "day": 1
       }
     },
-    "plot": [
-      6,
-      5
-    ],
+    "plot": "coop",
+    "max": 1,
     "shop": "yard",
     "look": {
       "kit": "housekit",
       "piece": "farm_coop"
+    }
+  },
+  "big_coop": {
+    "name": "Big coop",
+    "price": 10000,
+    "kind": "animal",
+    "from": "coop",
+    "holds": [
+      "chicken",
+      "duck",
+      "rabbit"
+    ],
+    "spaces": 8,
+    "upgrade": "deluxe_coop",
+    "stove": true,
+    "incubator": true,
+    "unlock": {
+      "farmLevel": 8
+    },
+    "plot": "coop",
+    "max": 1,
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "farm_coop_big"
+    }
+  },
+  "deluxe_coop": {
+    "name": "Deluxe coop",
+    "price": 20000,
+    "kind": "animal",
+    "from": "big_coop",
+    "holds": [
+      "chicken",
+      "duck",
+      "rabbit"
+    ],
+    "spaces": 12,
+    "stove": true,
+    "incubator": true,
+    "autoFeed": true,
+    "crate": true,
+    "unlock": {
+      "farmLevel": 10
+    },
+    "plot": "coop",
+    "max": 1,
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "farm_coop_deluxe"
     }
   },
   "barn": {
@@ -46,7 +95,8 @@
     "comes": [
       "hay_rack",
       "trough",
-      "manure_bin"
+      "manure_bin",
+      "ranch_kit"
     ],
     "unlock": {
       "farmLevel": 6,
@@ -55,14 +105,135 @@
         "day": 15
       }
     },
-    "plot": [
-      10,
-      8
-    ],
+    "plot": "barn",
+    "max": 1,
     "shop": "yard",
     "look": {
       "kit": "housekit",
       "piece": "farm_barn"
+    }
+  },
+  "big_barn": {
+    "name": "Big barn",
+    "price": 12000,
+    "kind": "animal",
+    "from": "barn",
+    "holds": [
+      "cow",
+      "goat",
+      "sheep",
+      "pig"
+    ],
+    "spaces": 8,
+    "upgrade": "deluxe_barn",
+    "stove": true,
+    "unlock": {
+      "farmLevel": 8
+    },
+    "plot": "barn",
+    "max": 1,
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "farm_barn_big"
+    }
+  },
+  "deluxe_barn": {
+    "name": "Deluxe barn",
+    "price": 25000,
+    "kind": "animal",
+    "from": "big_barn",
+    "holds": [
+      "cow",
+      "goat",
+      "sheep",
+      "pig"
+    ],
+    "spaces": 12,
+    "stove": true,
+    "autoFeed": true,
+    "autoWater": true,
+    "crate": true,
+    "unlock": {
+      "farmLevel": 10
+    },
+    "plot": "barn",
+    "max": 1,
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "farm_barn_deluxe"
+    }
+  },
+  "stable": {
+    "name": "Stable",
+    "price": 8000,
+    "kind": "animal",
+    "holds": [
+      "horse"
+    ],
+    "spaces": 2,
+    "unlock": {
+      "farmLevel": 7
+    },
+    "plot": "stable",
+    "max": 1,
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "farm_stable"
+    }
+  },
+  "silo": {
+    "name": "Silo",
+    "price": 1500,
+    "kind": "store",
+    "hay": 240,
+    "unlock": {
+      "farmLevel": 5
+    },
+    "plot": "silo",
+    "max": 2,
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "farm_silo"
+    }
+  },
+  "bee_hive": {
+    "name": "Bee hive",
+    "price": 1000,
+    "kind": "animal",
+    "holds": [
+      "bees"
+    ],
+    "spaces": 1,
+    "comesWithAnimal": "bees",
+    "unlock": {
+      "farmLevel": 5
+    },
+    "plot": null,
+    "max": 6,
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "bee_hive"
+    }
+  },
+  "water_trough": {
+    "name": "Water trough",
+    "price": 300,
+    "kind": "fixture",
+    "autoWaterFor": "barn",
+    "unlock": {
+      "farmLevel": 6
+    },
+    "plot": null,
+    "max": 1,
+    "shop": "yard",
+    "look": {
+      "kit": "housekit",
+      "piece": "water_trough"
     }
   }
 }

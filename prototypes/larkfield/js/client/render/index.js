@@ -17,6 +17,10 @@
 //   R.setWeather(kind, { seconds })     clear | cloudy | rain | storm | fog | snow | heatwave | drought | windy
 //   R.applyTiles(msg)                   a `tiles` DOWN message (farm + patch): ground texels + crops + debris (debris.js)
 //   R.fx.soil / water / pop             small effects at a tile (on `ev` messages)
+//   R.life                              round 2 (farm-life.js): woodpile stack, fishing line + bobber, forage glints, the
+//                                       campfire, lightning (R.life.strike), animals + their buildings; view.snap feeds it
+//   R.forest(view, [x, z]) → promise    the sim's forest snapshot: felled trees go, stumps / saplings drawn (chunks rebuilt)
+//   R.fell(key, species, fall)          a felled tree topples (fall = radians, away from the farmer) while its chunk rebuilds
 //   R.setZoom('near' | 'normal' | 'far') · R.zoomStep(±1)
 //   R.screenOf([x, y, z]) → [cssX, cssY]     HTML overlays (name tags, the "E Water" label), through the slide
 //   R.groundAt(cssX, cssY) → [x, y, z]       tap / click to walk there (picking through the same slide)
@@ -42,6 +46,9 @@ import { createFx } from './fx.js';
 import { buildTown, buildTrees, buildWater } from './world-build.js';
 import { createPeople } from './people.js';
 import { createPortrait } from './portrait.js';
+import { createFarmLife } from './farm-life.js';
+import { makeForest } from '../../../../../treekit/js/kit.js';
+import { keyPos } from './forest-view.js';
 
 export async function createRenderer({ canvas, data, quality = 'medium', tune = null } = {}) {
   installAtmos();                                              // before ANY material compiles
@@ -67,6 +74,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     if (litFor !== lamps) { litFor = lamps; lit = [sky.sun, sky.hemi]; lamps?.group?.traverse(o => { if (o.isLight) lit.push(o); }); }
     return lit;
   };
+  let life = null, felling = [];
   let world = null, farm = null, crops = null, debris = null, furniture = [], lamps = null, chunks = null, ground = null, hk = null, houses = [];
   let layout = null, t = 0, warmFrames = 0, programsAfterWarm = -1;
   const cost = { calls: 0, triangles: 0 }, timing = { ms: 0 };
@@ -79,6 +87,14 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
   addEventListener('resize', resize);
   resize();
 
+  /** The fog the pixel pass draws round the focus: the weather's amount, thinning from 08:00 as the morning fog lifts
+   *  (the Biome Kit's fog day turns cloudy at 11:00, which the sim's weather view brings in), drifting with the wind. */
+  function fogNow(W, view, pos) {
+    const a = W.fogAmount || 0; if (a <= 0.001) return null;
+    const h = (view.clock?.minute ?? 720) / 60;
+    const lift = h < 8 ? 1 : h < 10.5 ? 1 - 0.55 * (h - 8) / 2.5 : 0.45;
+    return { amount: a * lift, focus: pos, drift: [t * 0.012, t * 0.008] };
+  }
   const R = {
     three, scene, get camera() { return cam.camera; }, cam, px, sky, weather, water, fx, marker, wind, people, portrait,
     get layout() { return layout; }, get world() { return world; }, get farm() { return farm; },
@@ -130,6 +146,8 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       debris = createDebris(root, { farm, heightAt, quality, wind, style: o => px.style(o) });
       debris.update(); await debris.ready;
       lamps = createLamps(scene, { spots: src.lamps || [], quality });
+      life = createFarmLife(scene, { heightAt, waterAt: (x, z) => src.terrain?.().waterAt(x, z) || null, style: o => px.style(o), hk });
+      if (src.map?.farm) life.setPlaces({ farm: { origin: src.map.farm.origin, plots: src.map.farm.plots } });
       px.style(scene);
       weather.warm();
       cam.jump(at);
@@ -146,6 +164,23 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     setWeather(kind, o) { weather.set(kind, o); },
     /** Buildings (House Kit): their cut tags, doors and footprints; cutaway(tag) opens one in place (0 = none). */
     get houses() { return houses; },
+    get life() { return life; },
+    /** Merge the sim's forest view (snapshot `forest`) and rebuild the chunks whose trees changed. */
+    async forest(view, at) {
+      if (!world?.forest || !chunks) return;
+      const changed = world.forest.merge(view, at);
+      await Promise.all([...changed].map(k => { const [cx, cz] = k.split(',').map(Number); return chunks.rebuild(cx, cz); }));
+      return changed.size;
+    },
+    /** A tree falling: a copy of it topples over ~1.4 s away from the farmer, then sinks away (its chunk drew the stump). */
+    async fell(key, species, fall = 0) {
+      const p = keyPos(key); if (!p) return;
+      try {
+        const f = await makeForest([{ id: species || 'oak', x: 0, z: 0, rot: 0 }], { quality: 'low', wind, shadows: quality !== 'low', cell: 0 });
+        const g = new THREE.Group(); g.name = 'falling tree'; g.position.set(p[0], heightAt(p[0], p[1]), p[1]); g.rotation.y = fall; g.add(f.group);
+        px.style(g); scene.add(g); felling.push({ g, f, t: 0 });
+      } catch (e) { console.warn('[larkfield] falling tree', e?.message); }
+    },
     /** The furniture drawn inside (interiors.js rows: { kind, at, facing, size, h, y, place, id }). */
     get furniture() { return furniture; },
     cutaway(tag = 0) { hk?.cutaway(tag); },
@@ -166,7 +201,8 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       chunks?.update(snap.pos, vel);
       wind.update(dt);
       const W = weather.update(dt, { camera: cam.camera, snap, layout });
-      const S = sky.update(view.clock || { minute: 720, season: 'spring', day: 1 }, { weather: W.targets.light, flash: W.flash, snap, viewRadius: viewR, sim: view.sky });
+      const boltFlash = life ? life.flashNow : 0;
+      const S = sky.update(view.clock || { minute: 720, season: 'spring', day: 1 }, { weather: W.targets.light, flash: Math.max(W.flash, boltFlash), snap, viewRadius: viewR, sim: view.sky });
       ATMOS.set({ fogLight: 0.95 * Math.min(1.2, S.sunI / 2.7 * 0.9 + S.hemiI * 0.35) });   // fog scatters light: pale by day, dim at night
       // overcast: a gloomy day is darker, but the picture keeps its range (bright snow stays white, not grey)
       const exposure = S.exposure * (1 + 0.55 * Math.max(0, 1 - W.targets.light.sun) * (1 - S.night));
@@ -178,10 +214,18 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       lamps?.update(dt, { x: pos[0], z: pos[2] }, Math.max(S.lamps, W.targets.sky.gloom * 0.7, W.cond.fog * 0.6 || 0), S.windows);
       marker.set(view.act ? { ...view.act, y: heightAt(view.act.centre[0], view.act.centre[1]) } : null);
       marker.update(t);
-      fx.update(dt, { ripe: crops?.ripeSpots || [] });
+      const L = life ? life.update(dt, { snap: view.snap, me: view.people?.find(p => p.me)?.pos || null, yaw: view.people?.find(p => p.me)?.yaw || 0, minute: view.clock?.minute ?? 720, t }) : { flash: 0, glints: [] };
+      for (const fl of felling) {
+        fl.t += dt;
+        const k = Math.min(1, fl.t / 1.4);
+        fl.g.children[0].rotation.x = (Math.PI / 2 - 0.08) * k * k;      // falls faster as it goes
+        if (fl.t > 2.6) fl.g.position.y -= dt * 1.5;
+      }
+      for (const fl of felling.filter(x => x.t > 4)) { scene.remove(fl.g); fl.f.dispose?.(); felling.splice(felling.indexOf(fl), 1); }
+      fx.update(dt, { ripe: [...(crops?.ripeSpots || []), ...L.glints] });
       if (view.people) people.sync(view.people, pos);
       people.update(dt);
-      px.render(scene, cam.camera, snap, { mask: lamps?.mask, tint: S.tint, night: S.night, flash: W.flash, litRef: S.litRef, exposure, cost, lights: worldLights() });
+      px.render(scene, cam.camera, snap, { mask: lamps?.mask, tint: S.tint, night: S.night, flash: Math.max(W.flash, boltFlash), litRef: S.litRef, exposure, cost, lights: worldLights(), fog: fogNow(W, view, pos) });
       // shader builds: after ~30 warm frames the program count must not grow (rule 29; reported in stats)
       if (++warmFrames === 30) programsAfterWarm = three.info.programs.length;
       timing.ms = timing.ms * 0.9 + (performance.now() - t0) * 0.1;
@@ -211,21 +255,43 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     },
     /** A portrait for a box the DOM covers (shop keeper, TV presenter): draw it at the box, then copy those pixels into
      *  a canvas inside el (made once). The person needs a body: people.pin(id, look) when they are not near. */
-    copyPortrait(id, el) {
-      if (!el?.isConnected || !people.get(id)) return false;
+    copyPortrait(id, el, draw = rect => R.drawPortrait(id, rect)) {
+      if (!el?.isConnected || (!id && !draw) || (id && !people.get(id))) return false;
       const b = el.getBoundingClientRect(), rect = { x: b.left + el.clientLeft, y: b.top + el.clientTop, w: el.clientWidth, h: el.clientHeight };
-      if (rect.w < 8 || rect.h < 8) return false;
-      if (!R.drawPortrait(id, rect)) return false;
+      if (rect.w < 8 || rect.h < 8 || b.bottom < 0 || b.top > innerHeight) return false;
+      if (!draw(rect)) return false;
       let cv = el.querySelector(':scope > canvas.lf-portrait-copy');
-      if (!cv) { cv = document.createElement('canvas'); cv.className = 'lf-portrait-copy'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'display:block;width:100%;height:100%;border-radius:3px;image-rendering:pixelated'; el.append(cv); }
+      if (!cv) {
+        // over whatever the box shows until then (a silhouette glyph, an item icon)
+        cv = document.createElement('canvas'); cv.className = 'lf-portrait-copy'; cv.setAttribute('aria-hidden', 'true');
+        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        cv.style.cssText = 'position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:inherit;image-rendering:pixelated';
+        el.append(cv);
+      }
       const dpr = layout.dpr, w = Math.round(rect.w * dpr), h = Math.round(rect.h * dpr);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       cv.getContext('2d').drawImage(three.domElement, Math.round(rect.x * dpr), Math.round(rect.y * dpr), w, h, 0, 0, w, h);
       return true;
     },
+    /** A farm animal's portrait (the Animals screen): its drawn body alone, framed by its size, copied into el. */
+    copyAnimal(id, el) {
+      const a = life?.animalAt(id); if (!a?.group) return false;
+      const k = a.group.children[0]?.name || '', small = /hen|duck|rabbit|chicken/.test(a.group.name + k) || (life.kindOf?.(id) && ['chicken', 'duck', 'rabbit'].includes(life.kindOf(id)));
+      const F = small ? { height: 0.22, dist: 1.5, side: 0.7 } : { height: 0.95, dist: 4.4, side: 1.6 };
+      return R.copyPortrait(null, el, rect => {
+        const hide = [...people.group.children, ...life.root.children].filter(c => c !== a.group && c.visible);
+        for (const c of hide) c.visible = false;
+        const was = a.group.visible; a.group.visible = true;          // shut in its building: still in the picture
+        // the portrait frames a person from the way they face; an animal's body faces its group's +z
+        portrait.draw({ group: a.group }, rect, F);
+        a.group.visible = was;
+        for (const c of hide) c.visible = true;
+        return true;
+      });
+    },
     stats() {
       const p = three.info.programs?.length ?? 0;
-      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, people: people.stats, weather: weather.kind, night: sky.state?.night };
+      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, life: life?.stats, falling: felling.length, people: people.stats, weather: weather.kind, night: sky.state?.night };
     },
   };
   return R;

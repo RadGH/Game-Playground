@@ -13,6 +13,8 @@ import { createTerrain } from '../../world/terrain.js';
 import { makeForest } from '../../../../../treekit/js/kit.js';
 import { buildProps } from '../../../../../biomekit/js/kit.js';
 import { houseKit } from './world-build.js';
+import { treeKey } from '../../sim/forest.js';
+import { createForestView } from './forest-view.js';
 
 const SURF = { tarmac: [0, 0, 1, 0], asphalt: [0, 0, 1, 0], gravel: [0, 1, 0, 0], dirt: [1, 0, 0, 0], track: [1, 0, 0, 0], dirt_track: [1, 0, 0, 0], footpath: [0.8, 0.3, 0, 0], path: [0.8, 0.3, 0, 0], cobbles: [0, 0.9, 0, 0], flagstone: [0, 0.9, 0, 0] };
 const FOREST = new Set(['temperate_mixed', 'temperate_deciduous', 'boreal_taiga']);
@@ -47,6 +49,8 @@ export async function bakedWorld({ base = new URL('../../../data/world/', import
 
   const src = {
     id: 'larkfield-valley', map, towns, kind: 'baked',
+    /** felled trees, stumps and saplings as the sim last said (render/forest-view.js; R.forest merges each snapshot) */
+    forest: createForestView(),
     bounds: [map.bounds.minX, map.bounds.minZ, map.bounds.maxX, map.bounds.maxZ],
     heightAt: (x, z) => T.heightAt(x, z),
     surfaceAt(x, z) {
@@ -79,12 +83,13 @@ export async function bakedWorld({ base = new URL('../../../data/world/', import
       const inside = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1;
       const trees = [], rocks = [];
       if (S) {
-        for (const t of S.trees || []) if (inside(t[1], t[2])) trees.push({ id: t[0], x: t[1], z: t[2], y: t[3], rot: t[4], state: t[5], h: t[6] });
+        // the sim's forest (felled → gone, a stump, a sapling growing back): forest-view.js remembers what it said
+        for (const t of S.trees || []) if (inside(t[1], t[2])) { const r = src.forest.tree(treeKey(t[1], t[2]), { id: t[0], x: t[1], z: t[2], y: t[3], rot: t[4], state: t[5], h: t[6] }); if (r) trees.push(r); }
         for (const t of S.shrubs || []) if (inside(t[1], t[2])) trees.push({ id: t[0], x: t[1], z: t[2], y: t[3], rot: t[4], state: t[5], h: t[6] });
         for (const r of S.rocks || []) if (inside(r[1], r[2])) rocks.push({ kind: r[0], x: r[1], z: r[2], y: r[3], rot: r[4], scale: r[5], look: r[6], tone: r[7] });
       }
       // the farmstead's own trees and plants (farm-dressing.json)
-      for (const t of D.trees) if (inside(t.x, t.z)) trees.push({ ...t, y: T.heightAt(t.x, t.z) });
+      for (const t of D.trees) if (inside(t.x, t.z)) { const r = src.forest.tree(treeKey(t.x, t.z), { ...t, y: T.heightAt(t.x, t.z) }); if (r) trees.push(r); }
       for (const p of D.plants) if (inside(p.x, p.z)) rocks.push({ ...p, y: T.heightAt(p.x, p.z) });
       if (trees.length) {
         try { const f = await makeForest(trees, { quality: quality === 'high' ? 'medium' : 'low', wind, shadows: quality !== 'low', cell: 0 }); g.add(f.group); g.userData.trees = f; }

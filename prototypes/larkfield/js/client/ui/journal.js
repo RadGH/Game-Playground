@@ -1,5 +1,5 @@
-// Journal (PLAN §3.10). Round 1 tabs: Today · Letters · Requests · Calendar · Prices · Log (People notes, Collection and
-// Farm arrive with C10). Unread counts sit on the tabs, never on the clock pill; the mailbox flag in the world is the
+// Journal (PLAN §3.10). Tabs: Today · Letters · Requests · People notes · Collection · Calendar · Prices · Farm · Log
+// (the round-2 pages — People notes, Collection, Farm — are printed by journal-more.js). Unread counts sit on the tabs, never on the clock pill; the mailbox flag in the world is the
 // signal for letters. Reads only the folded state: s.d.today, s.d.mail, s.d.requests, s.d.prices.history, the Log
 // (every `ev`), welcome/s weather.outlook and the data files (people birthdays, festivals).
 import { fmt, sign } from '../../../../../shared/format.js';
@@ -7,8 +7,9 @@ import { openWin, esc } from './kit.js';
 import { glyph, weatherIcon, itemIcon, hearts } from './icons.js';
 import { itemName, personName, seasonName, weatherWord, sureWord, clockText, skillName, dateText, weekdayName, qualityWord } from './names.js';
 import { registerWindow } from './index.js';
+import { notesHtml, collectionHtml, farmHtml, wireMore } from './journal-more.js';
 
-export const JOURNAL_TABS = [['today', 'Today'], ['letters', 'Letters'], ['requests', 'Requests'], ['calendar', 'Calendar'], ['prices', 'Prices'], ['log', 'Log']];
+export const JOURNAL_TABS = [['today', 'Today'], ['letters', 'Letters'], ['requests', 'Requests'], ['notes', 'People notes'], ['collection', 'Collection'], ['calendar', 'Calendar'], ['prices', 'Prices'], ['farm', 'Farm'], ['log', 'Log']];
 export const LOG_FILTERS = [['all', 'All'], ['farm', 'Farm'], ['money', 'Money'], ['people', 'People'], ['animals', 'Animals'], ['town', 'Town']];
 const LOG_KIND = { harvested: 'farm', first: 'farm', strike: 'farm', sold: 'money', bought: 'money', gift: 'people', thought: 'people', mail: 'people', level_up: 'farm', farm_level: 'farm', perk_ready: 'farm', project: 'town', festival: 'town', intro: 'town', passed_out: 'farm', vehicle_home: 'farm', refused: 'farm', player_join: 'people', player_leave: 'people', host: 'people', forecast_warning: 'town' };
 const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -136,8 +137,9 @@ function openJournal(ui, opts = {}) {
     id: 'journal', title: 'Journal', size: 'wide', cls: 'lf-jr', tab: opts.tab || 'today', menu: () => ui.open('menu'),
     tabs: () => { const b = journalBadge(ui.state.v); return JOURNAL_TABS.map(([id, label]) => ({ id, label, badge: id === 'letters' && b.letters ? String(b.letters) : id === 'requests' && b.requests ? String(b.requests) : '' })); },
     render(body, tab, win) {
-      const html = { today: todayHtml, letters: lettersHtml, requests: requestsHtml, calendar: calendarHtml, prices: pricesHtml, log: logHtml }[tab]?.(ui, win) || '';
+      const html = { today: todayHtml, letters: lettersHtml, requests: requestsHtml, notes: notesHtml, collection: collectionHtml, calendar: calendarHtml, prices: pricesHtml, farm: farmHtml, log: logHtml }[tab]?.(ui, win) || '';
       body.innerHTML = html;
+      wireMore(ui, body, win);
       body.querySelectorAll('[data-letter]').forEach(b => { b.onclick = () => { win.data.letter = b.dataset.letter; ui.send({ type: 'ui', op: 'mail_take', id: b.dataset.letter, value: 'read' }); const m = ui.state.v.mail.find(x => x.id === b.dataset.letter); if (m) m.read = true; win.render(); }; });
       body.querySelector('[data-letter-back]')?.addEventListener('click', () => { win.data.letter = null; win.render(); });
       body.querySelectorAll('[data-take]').forEach(b => { b.onclick = () => ui.send({ type: 'ui', op: 'mail_take', id: b.dataset.take }); });
@@ -148,7 +150,7 @@ function openJournal(ui, opts = {}) {
     },
   });
   if (opts.letter) { w.data.letter = opts.letter; w.setTab('letters'); w.render(); }
-  w.follow(fn => ui.state.on('any', fn), () => JSON.stringify([ui.state.v.mail, ui.state.v.requests, ui.state.v.today, ui.state.v.log.length, ui.state.v.weather?.outlook, ui.state.v.prices?.history, ui.state.v.clock?.day]));
+  w.follow(fn => ui.state.on('any', fn), () => JSON.stringify([ui.state.v.mail, ui.state.v.requests, ui.state.v.today, ui.state.v.log.length, ui.state.v.weather?.outlook, ui.state.v.prices?.history, ui.state.v.clock?.day, ui.state.v.friends, ui.state.v.known, ui.state.v.collection, ui.state.v.woodpile, ui.state.v.ledger, Object.keys(ui.state.v.soil || {}).length]));
   return w;
 }
 registerWindow('journal', openJournal);

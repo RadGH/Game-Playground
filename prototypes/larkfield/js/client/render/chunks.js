@@ -6,6 +6,7 @@
 //
 //   const ch = createChunks(parent, { size: 64, ring: 2, keep: 3, bounds, build })
 //   ch.update(target [x, y, z], velocity [x, y, z])   once a frame  · ch.fill(target) → promise (loading: build the ring now)
+//   ch.rebuild(cx, cz) → promise   build that chunk again (its trees changed) and swap it in when ready (no gap)
 //   ch.stats → { built, building, dropped }
 export function createChunks(parent, { size = 64, ring = 2, keep = 3, bounds = null, build }) {
   const built = new Map();
@@ -26,6 +27,16 @@ export function createChunks(parent, { size = 64, ring = 2, keep = 3, bounds = n
   }
   return {
     get stats() { return { built: built.size, building: busy, dropped }; },
+    async rebuild(cx, cz) {
+      const k = key(cx, cz);
+      if (!built.has(k)) return;
+      const o = await build(cx, cz);
+      if (!built.has(k)) { o?.userData.dispose?.(); return; }      // dropped while it was building
+      const old = built.get(k);
+      if (old) { parent.remove(old); old.userData.dispose?.(); }
+      if (o) parent.add(o);
+      built.set(k, o || null);
+    },
     async fill(t) { for (const [cx, cz] of wanted(t)) if (!built.has(key(cx, cz))) await make(cx, cz); },
     update(t, v) {
       const cx = Math.floor(t[0] / size), cz = Math.floor(t[2] / size);

@@ -1,5 +1,5 @@
 {
-  "_doc": "Introductions (PLAN §2.15): at most tuning intro.perDay a day, in the morning, as one short line from a person or a letter + a journal page. day = earliest date; after = intro ids that must come first; needs = an extra condition ({ farmLevel } · { harvested: true }); through = how it arrives ({ person, scene } · { letter: mail id } · { note }); teaches = what it opens (shop / tv_forecast / fishing … the journal and HUD read these); page = the journal page it opens; title / text = what the journal Today page and the TV news say (player words). Unlocks that land together queue up (js/sim/intro.js). Round 1 = week 1 + the level weeks of spring; later rows (summer on) land with their systems.",
+  "_doc": "Introductions (PLAN §2.15): at most tuning intro.perDay a day, in the morning, as one short line from a person or a letter + a journal page. day = earliest date; after = intro ids that must come first; needs = an extra condition ({ farmLevel } · { harvested: true }); through = how it arrives ({ person, scene } · { letter: mail id } · { note }); teaches = what it opens (shop / tv_forecast / fishing … the journal and HUD read these); page = the journal page it opens; title / text = what the journal Today page and the TV news say (player words). Unlocks that land together queue up (js/sim/intro.js). The whole first year is here (B12). tools = hand tools given ({ tool: tier }); gives = items posted with the intro.",
   "arrival": {
     "day": {
       "season": "spring",
@@ -64,7 +64,10 @@
     ],
     "page": "fishing",
     "title": "A rod and a bicycle",
-    "text": "Fergus left a rod and worms by the farm pond. Calvin says the old bicycle is yours."
+    "text": "Fergus left a rod and worms by the farm pond. Calvin says the old bicycle is yours.",
+    "tools": {
+      "fishing_rod": "basic"
+    }
   },
   "project_board": {
     "day": {
@@ -151,7 +154,10 @@
     ],
     "page": "forage",
     "title": "The woods and the woodpile",
-    "text": "Hollis knows what grows wild. Split logs dry on the woodpile for winter."
+    "text": "Hollis knows what grows wild. Split logs dry on the woodpile for winter.",
+    "tools": {
+      "maul": "basic"
+    }
   },
   "fl3_stall": {
     "day": {
@@ -298,5 +304,498 @@
     "page": "festivals",
     "title": "Blossom Walk",
     "text": "Friday the 26th, in the evening: a walk through the orchard to the flower clock."
+  },
+  "summer_seeds": {
+    "day": {
+      "season": "summer",
+      "day": 1
+    },
+    "after": [
+      "fl5_ring"
+    ],
+    "through": {
+      "letter": "mabel_summer"
+    },
+    "teaches": [
+      "summer_seeds"
+    ],
+    "page": "seasons",
+    "title": "Summer seeds",
+    "text": "Tomatoes, peppers, melons and more are in at the Feed & Seed. Spring crops finish in a few days."
+  },
+  "coop": {
+    "day": {
+      "season": "summer",
+      "day": 2
+    },
+    "after": [
+      "summer_seeds"
+    ],
+    "through": {
+      "person": "hugo",
+      "scene": "build_plot"
+    },
+    "teaches": [
+      "coop",
+      "animals"
+    ],
+    "page": "animals",
+    "title": "A coop for the yard",
+    "text": "Hugo builds coops overnight. Ruben sells chickens and ducks at the Feed & Seed pens.",
+    "needs": {
+      "farmLevel": 5
+    }
+  },
+  "heat": {
+    "day": {
+      "season": "summer",
+      "day": 3
+    },
+    "after": [
+      "summer_seeds"
+    ],
+    "through": {
+      "letter": "otto_heat"
+    },
+    "teaches": [
+      "heat"
+    ],
+    "page": "weather",
+    "title": "Heat spells",
+    "text": "On a hot day, water twice: once in the morning and again after 14:00, or lay straw mulch."
+  },
+  "fl6_tractor": {
+    "day": {
+      "season": "summer",
+      "day": 8
+    },
+    "after": [
+      "coop"
+    ],
+    "through": {
+      "person": "calvin",
+      "scene": "tractor"
+    },
+    "teaches": [
+      "tractor",
+      "tiller",
+      "seeder"
+    ],
+    "page": "level_6",
+    "title": "Farm Level 6",
+    "text": "The tractor, a tiller and a seeder are for sale at Pike's.",
+    "needs": {
+      "farmLevel": 6
+    }
+  },
+  "newspaper": {
+    "day": {
+      "season": "summer",
+      "day": 9
+    },
+    "after": [
+      "coop"
+    ],
+    "through": {
+      "letter": "crier_board"
+    },
+    "teaches": [
+      "newspaper"
+    ],
+    "page": "prices",
+    "title": "The Valley Crier",
+    "text": "The paper prints a full price board for everything you sell, twice a week."
+  },
+  "regatta": {
+    "day": {
+      "season": "summer",
+      "day": 11
+    },
+    "after": [
+      "coop"
+    ],
+    "through": {
+      "letter": "regatta_notice"
+    },
+    "teaches": [
+      "festival"
+    ],
+    "page": "festivals",
+    "title": "Lake Regatta",
+    "text": "Friday the 12th on Stillwater Lake: boats, a fishing contest and a picnic."
+  },
+  "barn": {
+    "day": {
+      "season": "summer",
+      "day": 15
+    },
+    "after": [
+      "fl6_tractor"
+    ],
+    "through": {
+      "person": "hugo",
+      "scene": "build_plot"
+    },
+    "teaches": [
+      "barn",
+      "hay"
+    ],
+    "page": "animals",
+    "title": "A barn and hay",
+    "text": "Hugo can raise a barn. Cows and goats eat hay on days they can't graze: scythe grass into the silo, or buy it.",
+    "needs": {
+      "farmLevel": 6
+    }
+  },
+  "kettle_project": {
+    "day": {
+      "season": "summer",
+      "day": 17
+    },
+    "after": [
+      "barn"
+    ],
+    "through": {
+      "letter": "june_kitchen"
+    },
+    "teaches": [
+      "projects"
+    ],
+    "page": "projects",
+    "title": "A kitchen for the Kettle",
+    "text": "June dreams of a proper kitchen. The council board has the project."
+  },
+  "fl7": {
+    "day": {
+      "season": "summer",
+      "day": 22
+    },
+    "after": [
+      "fl6_tractor"
+    ],
+    "through": {
+      "letter": "fl7_letter"
+    },
+    "teaches": [
+      "master_tools",
+      "stable",
+      "mower",
+      "waterer"
+    ],
+    "page": "level_7",
+    "title": "Farm Level 7",
+    "text": "Master tools, a stable and a horse, the mower and the waterer.",
+    "needs": {
+      "farmLevel": 7
+    }
+  },
+  "lantern_night": {
+    "day": {
+      "season": "summer",
+      "day": 25
+    },
+    "after": [
+      "regatta"
+    ],
+    "through": {
+      "letter": "lantern_notice"
+    },
+    "teaches": [
+      "festival"
+    ],
+    "page": "festivals",
+    "title": "Lantern Night",
+    "text": "Friday the 26th: lanterns on the river after dark."
+  },
+  "autumn_seeds": {
+    "day": {
+      "season": "autumn",
+      "day": 1
+    },
+    "after": [
+      "summer_seeds"
+    ],
+    "through": {
+      "letter": "mabel_autumn"
+    },
+    "teaches": [
+      "autumn_seeds"
+    ],
+    "page": "seasons",
+    "title": "Autumn seeds",
+    "text": "Pumpkins, squash, leeks and beetroot. Autumn is the money season."
+  },
+  "woodpile_goal": {
+    "day": {
+      "season": "autumn",
+      "day": 2
+    },
+    "after": [
+      "autumn_seeds"
+    ],
+    "through": {
+      "person": "ezra",
+      "scene": "fence"
+    },
+    "teaches": [
+      "firewood_demand"
+    ],
+    "page": "woodpile",
+    "title": "Fill the woodpile before the snow",
+    "text": "Seasoned firewood sells for more as it gets cold, and a warm house means a warm start."
+  },
+  "fl8": {
+    "day": {
+      "season": "autumn",
+      "day": 8
+    },
+    "after": [
+      "autumn_seeds"
+    ],
+    "through": {
+      "letter": "fl8_letter"
+    },
+    "teaches": [
+      "harvester",
+      "big_sprinkler",
+      "pigs",
+      "rabbits"
+    ],
+    "page": "level_8",
+    "title": "Farm Level 8",
+    "text": "The harvester, big sprinklers, pigs, rabbits and prize feed.",
+    "needs": {
+      "farmLevel": 8
+    }
+  },
+  "harvest_show": {
+    "day": {
+      "season": "autumn",
+      "day": 11
+    },
+    "after": [
+      "autumn_seeds"
+    ],
+    "through": {
+      "letter": "show_notice"
+    },
+    "teaches": [
+      "festival"
+    ],
+    "page": "festivals",
+    "title": "The Harvest Show",
+    "text": "Friday the 12th: bring your best to the judges in the square."
+  },
+  "kettle_contracts": {
+    "day": {
+      "season": "autumn",
+      "day": 15
+    },
+    "after": [
+      "harvest_show"
+    ],
+    "through": {
+      "person": "june",
+      "scene": "counter"
+    },
+    "teaches": [
+      "contracts"
+    ],
+    "page": "buyers",
+    "title": "Kettle contracts",
+    "text": "June posts a weekly list of what the Kettle wants, at good prices for Fine produce."
+  },
+  "school_bus": {
+    "day": {
+      "season": "autumn",
+      "day": 16
+    },
+    "after": [
+      "harvest_show"
+    ],
+    "through": {
+      "letter": "calvin_bus"
+    },
+    "teaches": [
+      "projects"
+    ],
+    "page": "projects",
+    "title": "The school bus",
+    "text": "Calvin could run the old bus again. Another project for the board."
+  },
+  "fl9": {
+    "day": {
+      "season": "autumn",
+      "day": 22
+    },
+    "after": [
+      "fl8"
+    ],
+    "through": {
+      "letter": "fl9_letter"
+    },
+    "teaches": [
+      "box_truck",
+      "drip_line",
+      "snow_plough"
+    ],
+    "page": "level_9",
+    "title": "Farm Level 9",
+    "text": "The box truck, drip lines and the snow plough.",
+    "needs": {
+      "farmLevel": 9
+    }
+  },
+  "cider_pressing": {
+    "day": {
+      "season": "autumn",
+      "day": 25
+    },
+    "after": [
+      "harvest_show"
+    ],
+    "through": {
+      "letter": "cider_notice"
+    },
+    "teaches": [
+      "festival"
+    ],
+    "page": "festivals",
+    "title": "Cider Pressing and Barn Dance",
+    "text": "Friday the 26th at Coldwell farm."
+  },
+  "winter_stove": {
+    "day": {
+      "season": "winter",
+      "day": 1
+    },
+    "after": [
+      "autumn_seeds"
+    ],
+    "through": {
+      "person": "ezra",
+      "scene": "fence"
+    },
+    "teaches": [
+      "stove",
+      "winter_crops"
+    ],
+    "page": "woodpile",
+    "title": "Winter on the farm",
+    "text": "Light the stove in the evening for a warm start. A few hardy crops grow in the cold."
+  },
+  "ice_fishing": {
+    "day": {
+      "season": "winter",
+      "day": 3
+    },
+    "after": [
+      "winter_stove"
+    ],
+    "through": {
+      "person": "fergus",
+      "scene": "tackle"
+    },
+    "teaches": [
+      "ice_fishing"
+    ],
+    "page": "fishing",
+    "title": "Ice fishing",
+    "text": "After three snowy days the tarn freezes thick enough to fish through."
+  },
+  "snow_plough": {
+    "day": {
+      "season": "winter",
+      "day": 5
+    },
+    "after": [
+      "winter_stove"
+    ],
+    "through": {
+      "person": "calvin",
+      "scene": "wave_over"
+    },
+    "teaches": [
+      "plough_jobs"
+    ],
+    "page": "buyers",
+    "title": "Snow plough jobs",
+    "text": "Calvin pays for clearing the town roads after a snowfall."
+  },
+  "ice_derby": {
+    "day": {
+      "season": "winter",
+      "day": 11
+    },
+    "after": [
+      "winter_stove"
+    ],
+    "through": {
+      "letter": "derby_notice"
+    },
+    "teaches": [
+      "festival"
+    ],
+    "page": "festivals",
+    "title": "Ice Derby",
+    "text": "Friday the 12th on the tarn: the biggest fish through the ice wins."
+  },
+  "fl10": {
+    "day": {
+      "season": "winter",
+      "day": 15
+    },
+    "after": [
+      "fl9"
+    ],
+    "through": {
+      "letter": "fl10_letter"
+    },
+    "teaches": [
+      "farm_sign",
+      "year2_seeds"
+    ],
+    "page": "level_10",
+    "title": "Farm Level 10",
+    "text": "A sign for the farm gate and a first look at next year's seeds.",
+    "needs": {
+      "farmLevel": 10
+    }
+  },
+  "long_night": {
+    "day": {
+      "season": "winter",
+      "day": 25
+    },
+    "after": [
+      "ice_derby"
+    ],
+    "through": {
+      "letter": "long_night_notice"
+    },
+    "teaches": [
+      "festival"
+    ],
+    "page": "festivals",
+    "title": "Long Night Market",
+    "text": "Friday the 26th: the square lit up all evening."
+  },
+  "year_review": {
+    "day": {
+      "season": "winter",
+      "day": 28
+    },
+    "after": [
+      "winter_stove"
+    ],
+    "through": {
+      "letter": "year_review"
+    },
+    "teaches": [
+      "year_review"
+    ],
+    "page": "farm",
+    "title": "A year in Larkfield",
+    "text": "Agnes writes with the year in numbers."
   }
 }

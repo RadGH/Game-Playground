@@ -11,9 +11,11 @@
 //   quote(ctx, op) / apply(ctx, op) / undo(ctx) / maxFor(ctx, op)
 //     op = { op: 'buy' | 'sell' | 'buyback', shop, item?, q?, n?, lines?: [{ item, q?, n }], id? }
 import { itemOf, room, free, count, add, take, newBag, hasTag } from './items.js';
-import { unitPrice, saleValue, recordSale, sellable, indexOf } from './economy.js';
+import { unitPrice, saleValue, recordSale, sellable, indexOf, book } from './economy.js';
 import { weekdayOf, daysPerSeason } from './clock.js';
 import { createRng, hashSeed } from './rng.js';
+import { TIERS, upgradePrice } from './tools.js';
+import { hayPrice } from './animals.js';
 
 const hhmm = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const NAME = (data, id) => itemOf(data, id)?.name || id;
@@ -37,13 +39,23 @@ export function lockedWhy(ctx, row) {
   const plants = it.plants && data.crops[it.plants];
   if (u?.farmLevel && (save.farmLevel?.level ?? 1) < u.farmLevel) return `Farm Level ${u.farmLevel}`;
   if (u?.day && ctx.absDay + 1 < u.day) return `From spring ${u.day}`;
-  if (u?.project && !save.projects?.[u.project]?.done) return 'After a town project';
+  if (u?.project && !save.projects?.[u.project]?.done && !save.stateLayer?.open?.includes(u.project)) return 'After a town project';
+  if (u?.skill && (player?.skills?.[u.skill[0]]?.level ?? 1) < u.skill[1]) return `${cap(u.skill[0])} ${u.skill[1]}`;
+  if (u?.date) { const d = SEASON_ORDER.indexOf(u.date.season) * daysPerSeason(data) + u.date.day; if ((ctx.absDay % (4 * daysPerSeason(data))) + 1 < d && ctx.absDay < 4 * daysPerSeason(data)) return `From ${u.date.season} ${u.date.day}`; }
+  if (it.effect?.tool) {
+    // a tool upgrade: the tier above the one you have; one order at a time; ready the next morning
+    const have = TIERS.indexOf(player?.tools?.[it.effect.tool] || ''), want = TIERS.indexOf(it.effect.tier);
+    if ((save.toolOrders || []).some(o => o.player === ctx.playerId && o.tool === it.effect.tool)) return 'Ready tomorrow';
+    if (have >= want) return 'You have it';
+    if (have < want - 1) return have < 0 ? 'Needs the tool first' : `Needs the ${TIERS[want - 1]} one first`;
+  }
+  if (ctx.lockedExtra) { const why = ctx.lockedExtra(row, it); if (why) return why; }
   if (plants && !plants.seasons.includes(clock.season)) {
     const next = SEASON_ORDER.find(s => plants.seasons.includes(s));
     return u?.season && SEASON_ORDER.indexOf(u.season) > SEASON_ORDER.indexOf(clock.season) ? `From ${u.season}` : `Sold in ${next}`;
   }
-  if (it.needs?.building === 'barn_or_coop' && !save.buildings?.some(b => b.kind === 'barn' || b.kind === 'coop')) return 'Needs a barn or coop';
-  if (it.needs?.building && it.needs.building !== 'barn_or_coop' && !save.buildings?.some(b => b.kind === it.needs.building)) return `Needs a ${it.needs.building}`;
+  if (it.needs?.building === 'barn_or_coop' && !save.buildings?.some(b => /coop|barn/.test(b.kind))) return 'Needs a barn or coop';
+  if (it.needs?.building && it.needs.building !== 'barn_or_coop' && !save.buildings?.some(b => b.kind.includes(it.needs.building))) return `Needs a ${it.needs.building}`;
   if (it.effect?.bagSlots && player && player.bag.length >= it.effect.bagSlots) return 'You have one';
   if (it.needs?.item === 'backpack' && player && player.bag.length < 36) return 'Needs the Backpack first';
   return null;
@@ -61,6 +73,8 @@ export function dealsToday(ctx, shopId) {
 export function listPrice(data, id) {
   const it = itemOf(data, id); if (!it) return 0;
   if (it.plants) return data.crops[it.plants]?.seed?.price ?? it.price ?? it.base * 2;
+  if (it.effect?.tool) return upgradePrice(data, it.effect.tool, it.effect.tier);
+  if (id === 'hay') return hayPrice(data);
   return it.price ?? it.base * 2;
 }
 export function buyPrice(ctx, shopId, id) {
@@ -202,8 +216,7 @@ export function apply(ctx, op) {
   if (op.op === 'sell') for (const it of w.items) v.sold.push({ id: `s${++v.n}`, item: it.item, q: it.q, n: -it.n, coins: it.coins });
   if (op.op === 'buyback') v.sold = v.sold.filter(x => !w.buyback.includes(x.id));
   v.undo.push(before);
-  save.ledger?.push({ day: ctx.absDay, player: ctx.playerId, coins: w.coins, op: op.op, shop: op.shop, items: q.items });
-  if (save.ledger && save.ledger.length > 200) save.ledger.splice(0, save.ledger.length - 200);
+  book(save, { day: ctx.absDay, player: ctx.playerId, coins: w.coins, op: op.op, shop: op.shop, items: q.items });
   return { ...q, done: true, undo: true, label: dealLabel(data, op.op, q), after: { purse: save.purse, bagFree: free(player.bag) } };
 }
 /** "Sold 12 Radish for 600" — the 10-second Undo chip's words. */

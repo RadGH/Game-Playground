@@ -9,7 +9,8 @@
 //   const wx = createWeather(scene, { wind, quality, heightAt })
 //   wx.set('rain', { seconds })           a smooth change (0 = now)
 //   wx.warm()                             build every weather shader during loading (rule 29)
-//   wx.update(dt, { camera, snap, layout }) → { cond, targets, flash, bump }   once a frame, after the camera moved
+//   wx.update(dt, { camera, snap, layout }) → { cond, targets, flash, bump, fogAmount }   once a frame, after the camera
+//                                         moved; fogAmount 0..1 is drawn by the pixel pass by distance (pixel.js fogAt)
 import * as THREE from 'three';
 import { createSceneWeather } from '../../../../../biomekit/js/kit.js';
 import { ATMOS } from './atmos.js';
@@ -37,8 +38,11 @@ export function createWeather(scene, { wind = null, quality = 'medium', heightAt
       rainCam.updateMatrixWorld();
       const out = wx.update(dt, { camera: rainCam, viewHeight: 18 });
       const T = out.targets, c = out.cond;
-      // the kit's fog number is also distance haze in rain and snow; from above only real fog shows (fog > 0.4)
-      ATMOS.set({ cloud: Math.min(0.32, T.sky.clouds * 0.3) * (1 - T.sky.gloom * 0.4), fog: Math.max(0, ((c.fog ?? 0) - 0.4) / 0.6) * 0.75, wet: T.ground.wet * 0.6, wind: [Math.cos(0.6), Math.sin(0.6)] });
+      // the kit's fog number is also distance haze in rain and snow; from above only real fog shows (fog > 0.4). It is
+      // drawn by the pixel pass by distance from the farmer (pixel.js fogAt, fog twins) — not mixed into every material,
+      // which washed the whole picture flat (rule 75); the materials' own fog layer stays off
+      out.fogAmount = Math.max(0, ((c.fog ?? 0) - 0.4) / 0.6);
+      ATMOS.set({ cloud: Math.min(0.32, T.sky.clouds * 0.3) * (1 - T.sky.gloom * 0.4), fog: 0, wet: T.ground.wet * 0.6, wind: [Math.cos(0.6), Math.sin(0.6)] });
       ATMOS.tick(t);
       return out;
     },

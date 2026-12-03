@@ -1,0 +1,193 @@
+# Fergus Dunmore — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: slow, gruff, patient, a storyteller. Says "aye", "patience", "the water". Fisherman, tackle shop and boat shed
+# on Stillwater Lake, keeps the beached ferry. Granddaughter Wren, old friend of Ezra, argues weather with Otto, drinks
+# with Baxter at the inn, teaches Bram. Tells the legend of Old Brass, the golden carp. Short sentences, long pauses.
+
+# greet lvl:0-2 time:dawn,morning
+Morning. Quiet. Fish are up. Keep your voice down.
+Aye. You're the new one. Ezra says you'll do.
+Morning. Fog on the water. Best hour of the day.
+Hm. Early. The lake likes early people.
+
+# greet lvl:0-2 time:day
+Afternoon. Sun's high. Fish have gone deep. So have I, in a manner of speaking.
+Aye. Come to look at rods, or at the water?
+Afternoon. Sit. You stand like a heron with a sore foot.
+Fergus. Tackle shop. If it swims, I've a hook for it.
+
+# greet lvl:0-2 time:evening,night
+Evening. The lake goes gold about now. Watch.
+Aye. Evening. Fish rise at dusk. So do old men, for supper.
+Evening. Mind the end of the pier. The boards are older than me.
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}. I saved you the good spot on the pier. Don't tell Bram.
+{player.short}. Good. Sit. Watch the water with me. No talking.
+Morning. Mist off the lake. Something big moved out there. Didn't see it. Felt it.
+Morning. Wren's out counting birds. You and I can count fish.
+
+# greet lvl:3-4 time:day
+Afternoon, {player.short}. Tea's in the shed. It's strong. It's meant to be.
+{player.short}. Your cast's getting better. Still too much wrist.
+Afternoon. Otto says wind tomorrow. Otto says a lot of things.
+Afternoon. Sit on the crate. I'll tell you a short story. It won't be short.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. The inn's warm. Baxter's pouring. Walk with me?
+Evening. Moon on the water. Your grandparents would have called that a fisherman's road.
+{player.short}. Good catch today? Tell me the size. Then tell me the true size.
+
+# greet lvl:0-4 season:spring
+Spring. Bream move into the shallows. Mind where you step.
+Spring. Everything's hungry after winter. Fish too. Good time to learn.
+
+# greet lvl:0-4 season:summer
+Summer. Fish go deep in the heat. Cast long, or wait for dusk.
+Summer. Regatta soon. I don't race any more. I watch, and I tell them they're doing it wrong.
+
+# greet lvl:0-4 season:autumn
+Autumn. Pike season. They're mean and hungry and I respect them.
+Autumn. Leaves on the water. Fish like the shade under them.
+
+# greet lvl:0-4 season:winter
+Winter. When the lake freezes, the ice talks. Listen to it before you walk on it.
+Cold. My hands don't work till ten. My mouth works fine.
+
+# greet lvl:0-4 weather:fog {e:happy}
+Fog. Fish can't see you, and neither can the wind. Good day.
+Fog on the water. This is when the big ones come up.
+
+# greet lvl:0-4 weather:rain
+Rain on the lake. Fish like it. So do I.
+Soft rain. Put your hood up and your line in.
+
+# greet lvl:0-4 weather:windy {e:annoyed}
+Wind. Bad for casting, bad for boats, bad for my temper.
+Wind off the lake. Line goes everywhere but where you want it.
+
+# greet lvl:0-4 place:tackle
+Tackle shop. Rods, hooks, bait. Advice is free. It's also right.
+Come in. Wipe your boots. The worms don't mind but I do.
+
+# small lvl:0-2
+A fish takes the bait when it's ready. Not before. Learn that and you've learned most of it.
+There's a carp in this lake bigger than a dinghy. Golden, they say. Old Brass.
+Wren's my granddaughter. Builds boats. Better than I ever did.
+The ferry's been on the bank for twelve years. She still floats. Just doesn't know it.
+Worms for beginners. Spinners when you're bored of worms.
+
+# small lvl:3-4
+I saw Old Brass once. Forty years back. Gold as a church bell. Nobody believes me.
+Ezra and I used to row across the lake for a dare. Now we can't row across a pond.
+Bram's got the patience. Not yet the hands. He'll get there. You did.
+My wife used to wait on the pier with a flask. I still bring two cups. Habit.
+You've the knack, {player.short}. Quiet hands. That's most of it.
+
+# small lvl:0-4 weather:rain
+Rain. Fish don't mind getting wet. Why should you?
+Rain on the water. Every drop looks like a bite. That's the trick of it.
+
+# chat:patience lvl:0-4
+You've had no bite for an hour. What do you do?
+> good: Keep waiting, they'll come | Aye. That's fishing. The rest is just standing about. {g:nod} {e:proud}
+> neutral: Move to a new spot | Fair. Sometimes the fish aren't where you are.
+> poor: Give up and go home | Then the lake wins. It usually does, mind. {g:shrug}
+
+# chat:old_brass lvl:0-4
+Folk say there's a great golden carp in the deep lake. Do you believe it?
+> good: Yes, I'd love to see it | Good. Keep believing. One morning, in the fog, you might. {g:lean_in} {e:happy}
+> neutral: Maybe. Stranger things | Aye. Stranger things. I've seen a few.
+> poor: Just a story | That's what they all say. Until they see it. {g:wag_finger}
+
+# chat:weather lvl:0-4
+Otto says sun tomorrow. I say rain. Who's right?
+> good: You know the water better | Aye. The water doesn't need a radio. {g:nod} {e:proud}
+> neutral: I'll wait and see | Wise. Wait and see. That's how you fish, too.
+> poor: Otto has the instruments | Instruments. Hm. The heron on the post knows more than his instruments.
+
+# chat:keep_or_return lvl:2-4
+You catch a small fish. Keep it, or put it back?
+> good: Put it back to grow | Good. Come back for it next year. It'll thank you by being bigger. {e:happy}
+> neutral: Keep it if I'm hungry | Fair enough. A fish is food, after all.
+> poor: Keep everything | Then there'll be nothing next year. Think on. {g:head_shake}
+
+# gift:loved {g:nod} {e:happy}
+Aye. That's good. Very good. Thank you.
+You didn't have to. I'm glad you did.
+That'll warm an old man. Thank you, {player.short}.
+
+# gift:loved item:fish_pie {e:happy}
+Fish pie. My wife made it on Fridays. Thank you. I'll eat it slow.
+
+# gift:loved item:campfire_trout {e:happy}
+Trout off the fire. Smells like every good morning I ever had.
+
+# gift:loved item:rhubarb_crumble {e:happy}
+Crumble! Don't tell Baxter. He'd want half.
+
+# gift:liked {g:nod}
+Aye. Thank you.
+That's good. Thanks.
+Kind of you, {player.short}.
+
+# gift:neutral
+Hm. Thank you.
+Aye. I'll put it by.
+Right. Thanks.
+
+# gift:disliked {g:head_shake} {e:annoyed}
+Salad. I'm a fisherman, not a rabbit. No, thank you.
+Melon. Tastes of nothing and water. I've got a whole lake of water.
+
+# birthday when:day {e:happy}
+Sixty-five. Who told you? Wren. Aye. Thank you.
+My birthday. I'd forgotten. The lake hadn't. Thank you.
+
+# birthday when:before
+My birthday's soon. Wren bakes. Badly. I eat it all.
+
+# bye
+Aye.
+Off you go. Quiet on the pier.
+Mind the boards.
+Tight lines.
+
+# bye lvl:3-4 {g:tip_hat}
+Tight lines, {player.short}.
+Come back at dawn. Fish are better at dawn.
+
+# shop lvl:0-4
+Rods, hooks, bait. Ask before you buy. I'll tell you what you don't need.
+Worms are cheap. Patience is free. You need both.
+A better rod casts farther. Farther is deeper. Deeper is rarer.
+I buy fish. Fair price, a bit over the bin. You'll not get rich. You'll get supper.
+Spinner's good on the river. Worms are good anywhere.
+
+# shop lvl:3-4
+For you, the good worms. Fat ones. Don't ask how I know.
+I'll give you a fair price. A friend's fair.
+
+# shop lvl:0-2 time:dawn,morning
+Morning. Bait's fresh. So am I. More or less.
+Early. Good. The fish don't sleep in, neither should you.
+Morning. Take a look. Don't touch the hooks, they bite.
+
+# shop lvl:0-2 time:day
+Afternoon. Quiet in here. Quiet on the water too.
+Afternoon. Need a rod, or a reason to sit by the lake?
+Come in out of the sun. Look at the lures. Don't buy the shiny ones. The fish think they're silly.
+
+# shop lvl:0-2 time:evening,night
+Evening. I'm shutting. Quick, the fish are waking.
+Last one in. What'll it be?
+
+# shop lvl:3-4 time:dawn,morning
+Morning, {player.short}. I tied you a fly last night. It's on the counter.
+{player.short}. Tea first. Then we'll talk bait.
+
+# shop lvl:3-4 time:day
+Afternoon, {player.short}. Your rod needs a new line. I can tell by looking.
+There you are. Come and see what Wren carved for the counter.
+
+# shop lvl:3-4 time:evening,night
+Evening, {player.short}. I'll stay open a bit. The lake's not going anywhere.

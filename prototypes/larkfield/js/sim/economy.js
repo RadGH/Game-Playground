@@ -15,8 +15,10 @@
 //   stepPrices(prices, data, { rng, season, week, demand })   the night's index step (econ.indexPull / indexNoise …)
 //   sellable(data, item)                   can it be sold at all (base > 0, not a seed bag upgrade…)
 //   shipBin(ctx, bin)                      the overnight bin sale → { lines: [{ item, q, n, coins }], total }
+//   book(save, entry) / ledgerRows(save, since)   save.ledger lines (coins in / out per player) → the co-op [{ who, name, earned, spent }]
 import { tune } from './clock.js';
-import { itemOf } from './items.js';
+import { itemOf, hasTag } from './items.js';
+import { bundleSeasonMul } from './forest.js';
 
 export const BUYERS = Object.freeze(['bin', 'counter', 'stall', 'hall', 'contract', 'depot', 'order', 'shop:<id>']);
 
@@ -25,14 +27,20 @@ export function qualityMul(q, data) {
 }
 
 /** The buyer's multiplier (PLAN §2.12 table). An order pays between econ.orderMulMin and orderMulMax (its own roll). */
-export function buyerMul(buyer, data, { orderRoll = 0 } = {}) {
+export function buyerMul(buyer, data, { orderRoll = 0, item = null } = {}) {
   switch (buyer) {
     case 'stall': return tune(data, 'econ.stallMul', 1.3);
     case 'hall': return tune(data, 'econ.hallMul', 1.2);
     case 'contract': return tune(data, 'econ.contractMul', 1.5);
     case 'depot': return tune(data, 'econ.depotMul', 1.15);
     case 'order': { const a = tune(data, 'econ.orderMulMin', 1.3), b = tune(data, 'econ.orderMulMax', 1.6); return a + (b - a) * orderRoll; }
-    default: return buyer?.startsWith('shop:') ? (data?.shops?.[buyer.slice(5)]?.buys?.mul ?? 1) : 1;
+    default: {
+      if (!buyer?.startsWith('shop:')) return 1;
+      const b = data?.shops?.[buyer.slice(5)]?.buys;
+      // a shop can pay more for some tags (the sawmill pays its full log price; the bin pays 70 % of it)
+      const byTag = item && b?.tagMul ? Object.entries(b.tagMul).find(([t]) => hasTag(data, item, t)) : null;
+      return byTag ? byTag[1] : (b?.mul ?? 1);
+    }
   }
 }
 /** Shoppers through a Saturday stall in an hour (econ.stallPerHour) — the stall sim (round 4) reads it. */
@@ -58,7 +66,7 @@ export function unitPrice(ctx, id, q = 0, { buyer = 'bin', sold = 0, orderRoll =
   const { data, prices } = ctx, it = itemOf(data, id);
   if (!it || !sellable(data, id)) return 0;
   const flat = buyer === 'depot';
-  const v = it.base * qualityMul(q, data) * (flat ? 1 : indexOf(prices, data, id)) * buyerMul(buyer, data, { orderRoll }) * (flat ? 1 : glutMul(prices, data, id, sold));
+  const v = it.base * qualityMul(q, data) * (flat ? 1 : indexOf(prices, data, id)) * buyerMul(buyer, data, { orderRoll, item: id }) * (flat ? 1 : glutMul(prices, data, id, sold)) * bundleSeasonMul(data, id, prices.season) * (ctx.sellMul ? ctx.sellMul(id) : 1);   // a seller's perks (Market eye, Fishmonger…)
   return Math.max(1, Math.round(v));
 }
 
@@ -92,6 +100,7 @@ export function stepPrices(prices, data, { rng, season, newWeek = false, demand 
   }
   if (newWeek) { prices.glut = {}; prices.week = (prices.week || 0) + 1; }
   prices.day = day;
+  if (season) prices.season = season;
   return prices;
 }
 
@@ -101,11 +110,30 @@ export function shipBin(ctx, bin) {
   let total = 0;
   for (const s of bin) {
     if (!s || !s.n) continue;
-    const v = saleValue(ctx, s.item, s.q, s.n, { buyer: 'bin' });
+    const v = saleValue(ctx.sellMulFor ? { ...ctx, sellMul: id => ctx.sellMulFor(s.by, id) } : ctx, s.item, s.q, s.n, { buyer: 'bin' });
     recordSale(ctx.prices, s.item, s.n, 'bin');
     const line = lines.find(l => l.item === s.item && l.q === s.q && l.by === s.by);
     if (line) { line.n += s.n; line.coins += v.coins; } else lines.push({ item: s.item, q: s.q, n: s.n, coins: v.coins, by: s.by || null });
     total += v.coins;
   }
   return { lines, total };
+}
+
+/** One line in save.ledger (every coin in or out: shop deals, the bin per player, orders, animals sold). The co-op Farm
+ *  tab's "who earned / spent what" reads it (ledgerRows); the newest LEDGER_MAX lines are kept. */
+export const LEDGER_MAX = 1000;
+export function book(save, entry) {
+  if (!save.ledger) return;
+  save.ledger.push(entry);
+  if (save.ledger.length > LEDGER_MAX) save.ledger.splice(0, save.ledger.length - LEDGER_MAX);
+}
+/** The co-op ledger rows for days ≥ since: [{ who, name, earned, spent }] per player (only lines a player made). */
+export function ledgerRows(save, since = 0) {
+  const by = {};
+  for (const l of save.ledger || []) {
+    if (!l.player || l.day < since) continue;
+    const r = (by[l.player] ||= { earned: 0, spent: 0 });
+    if (l.coins > 0) r.earned += l.coins; else r.spent -= l.coins;
+  }
+  return Object.entries(save.players || {}).map(([who, p]) => ({ who, name: p.name, earned: by[who]?.earned || 0, spent: by[who]?.spent || 0 }));
 }

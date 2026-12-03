@@ -1,19 +1,769 @@
 {
-  "_doc": "Farm-point milestones (PLAN §2.14), once per farm. when = the event that earns it (an ev kind + match).",
+  "_doc": "Farm-point milestones (PLAN §2.14), once per farm (shared in co-op). when = { first: key } (the first time it happens) or { count: key, at: n } (a running tally of the farm reaches n: shipped items, coins earned, crop kinds harvested, tiles tilled, fish, fish kinds, forage kinds, dishes cooked, trees felled, firewood split, the best skill level, the best friendship, animals owned, town projects, festivals). The tallies live in save.farmLevel.counts (js/sim/farm-level.js count). Tuned so an average farmer reaches Farm Level 5 by spring 22 and 7 by summer 22 (round-2 bots), with coins giving 1 point a farm.pointsPerCoins.",
   "first_harvest": {
     "name": "First harvest",
     "points": 50,
     "when": {
-      "ev": "harvested",
-      "first": true
+      "first": "harvest"
     }
   },
   "first_sale": {
     "name": "First sale",
     "points": 25,
     "when": {
-      "ev": "sold",
-      "first": true
+      "first": "sale"
+    }
+  },
+  "first_sow": {
+    "name": "First seeds sown",
+    "points": 25,
+    "when": {
+      "first": "sow"
+    }
+  },
+  "tiles_20": {
+    "name": "20 tiles tilled",
+    "points": 25,
+    "when": {
+      "count": "tiles",
+      "at": 20
+    }
+  },
+  "first_fish": {
+    "name": "First fish",
+    "points": 25,
+    "when": {
+      "first": "fish"
+    }
+  },
+  "first_forage": {
+    "name": "First wild find",
+    "points": 20,
+    "when": {
+      "first": "forage"
+    }
+  },
+  "first_dish": {
+    "name": "First home-cooked dish",
+    "points": 25,
+    "when": {
+      "first": "dish"
+    }
+  },
+  "first_tree": {
+    "name": "First tree felled",
+    "points": 20,
+    "when": {
+      "first": "tree"
+    }
+  },
+  "first_animal": {
+    "name": "First animal",
+    "points": 50,
+    "when": {
+      "first": "animal"
+    }
+  },
+  "first_giant": {
+    "name": "First giant crop",
+    "points": 100,
+    "when": {
+      "first": "giant"
+    }
+  },
+  "first_product": {
+    "name": "First egg or pail of milk",
+    "points": 25,
+    "when": {
+      "first": "product"
+    }
+  },
+  "shipped_100": {
+    "name": "100 things sold",
+    "points": 50,
+    "when": {
+      "count": "shipped",
+      "at": 100
+    }
+  },
+  "shipped_250": {
+    "name": "250 things sold",
+    "points": 75,
+    "when": {
+      "count": "shipped",
+      "at": 250
+    }
+  },
+  "shipped_500": {
+    "name": "500 things sold",
+    "points": 100,
+    "when": {
+      "count": "shipped",
+      "at": 500
+    }
+  },
+  "shipped_1000": {
+    "name": "1,000 things sold",
+    "points": 150,
+    "when": {
+      "count": "shipped",
+      "at": 1000
+    }
+  },
+  "shipped_2500": {
+    "name": "2,500 things sold",
+    "points": 200,
+    "when": {
+      "count": "shipped",
+      "at": 2500
+    }
+  },
+  "shipped_5000": {
+    "name": "5,000 things sold",
+    "points": 250,
+    "when": {
+      "count": "shipped",
+      "at": 5000
+    }
+  },
+  "shipped_10000": {
+    "name": "10,000 things sold",
+    "points": 300,
+    "when": {
+      "count": "shipped",
+      "at": 10000
+    }
+  },
+  "earned_1000": {
+    "name": "1,000 coins earned",
+    "points": 50,
+    "when": {
+      "count": "earned",
+      "at": 1000
+    }
+  },
+  "earned_5000": {
+    "name": "5,000 coins earned",
+    "points": 100,
+    "when": {
+      "count": "earned",
+      "at": 5000
+    }
+  },
+  "earned_10000": {
+    "name": "10,000 coins earned",
+    "points": 150,
+    "when": {
+      "count": "earned",
+      "at": 10000
+    }
+  },
+  "earned_25000": {
+    "name": "25,000 coins earned",
+    "points": 200,
+    "when": {
+      "count": "earned",
+      "at": 25000
+    }
+  },
+  "earned_50000": {
+    "name": "50,000 coins earned",
+    "points": 250,
+    "when": {
+      "count": "earned",
+      "at": 50000
+    }
+  },
+  "earned_100000": {
+    "name": "100,000 coins earned",
+    "points": 300,
+    "when": {
+      "count": "earned",
+      "at": 100000
+    }
+  },
+  "earned_180000": {
+    "name": "180,000 coins earned",
+    "points": 400,
+    "when": {
+      "count": "earned",
+      "at": 180000
+    }
+  },
+  "crop_kinds_3": {
+    "name": "3 kinds of crop grown",
+    "points": 50,
+    "when": {
+      "count": "crop_kinds",
+      "at": 3
+    }
+  },
+  "crop_kinds_6": {
+    "name": "6 kinds of crop grown",
+    "points": 75,
+    "when": {
+      "count": "crop_kinds",
+      "at": 6
+    }
+  },
+  "crop_kinds_10": {
+    "name": "10 kinds of crop grown",
+    "points": 100,
+    "when": {
+      "count": "crop_kinds",
+      "at": 10
+    }
+  },
+  "crop_kinds_15": {
+    "name": "15 kinds of crop grown",
+    "points": 150,
+    "when": {
+      "count": "crop_kinds",
+      "at": 15
+    }
+  },
+  "crop_kinds_25": {
+    "name": "25 kinds of crop grown",
+    "points": 200,
+    "when": {
+      "count": "crop_kinds",
+      "at": 25
+    }
+  },
+  "crop_kinds_40": {
+    "name": "40 kinds of crop grown",
+    "points": 300,
+    "when": {
+      "count": "crop_kinds",
+      "at": 40
+    }
+  },
+  "tiles_50": {
+    "name": "50 tiles tilled",
+    "points": 50,
+    "when": {
+      "count": "tiles",
+      "at": 50
+    }
+  },
+  "tiles_100": {
+    "name": "100 tiles tilled",
+    "points": 75,
+    "when": {
+      "count": "tiles",
+      "at": 100
+    }
+  },
+  "tiles_200": {
+    "name": "200 tiles tilled",
+    "points": 100,
+    "when": {
+      "count": "tiles",
+      "at": 200
+    }
+  },
+  "tiles_400": {
+    "name": "400 tiles tilled",
+    "points": 150,
+    "when": {
+      "count": "tiles",
+      "at": 400
+    }
+  },
+  "skill_3": {
+    "name": "A skill at level 3",
+    "points": 50,
+    "when": {
+      "count": "skill_level",
+      "at": 3
+    }
+  },
+  "skill_5": {
+    "name": "A skill at level 5",
+    "points": 100,
+    "when": {
+      "count": "skill_level",
+      "at": 5
+    }
+  },
+  "skill_8": {
+    "name": "A skill at level 8",
+    "points": 150,
+    "when": {
+      "count": "skill_level",
+      "at": 8
+    }
+  },
+  "skill_10": {
+    "name": "A skill at level 10",
+    "points": 200,
+    "when": {
+      "count": "skill_level",
+      "at": 10
+    }
+  },
+  "friend_2": {
+    "name": "A friend at 2 hearts",
+    "points": 25,
+    "when": {
+      "count": "friend_level",
+      "at": 2
+    }
+  },
+  "friend_4": {
+    "name": "A friend at 4 hearts",
+    "points": 50,
+    "when": {
+      "count": "friend_level",
+      "at": 4
+    }
+  },
+  "friend_6": {
+    "name": "A friend at 6 hearts",
+    "points": 75,
+    "when": {
+      "count": "friend_level",
+      "at": 6
+    }
+  },
+  "friend_8": {
+    "name": "A friend at 8 hearts",
+    "points": 100,
+    "when": {
+      "count": "friend_level",
+      "at": 8
+    }
+  },
+  "friend_10": {
+    "name": "A friend at 10 hearts",
+    "points": 150,
+    "when": {
+      "count": "friend_level",
+      "at": 10
+    }
+  },
+  "met_6": {
+    "name": "6 people met",
+    "points": 50,
+    "when": {
+      "count": "met",
+      "at": 6
+    }
+  },
+  "met_12": {
+    "name": "12 people met",
+    "points": 75,
+    "when": {
+      "count": "met",
+      "at": 12
+    }
+  },
+  "met_20": {
+    "name": "20 people met",
+    "points": 100,
+    "when": {
+      "count": "met",
+      "at": 20
+    }
+  },
+  "fish_kinds_10": {
+    "name": "10 kinds of fish",
+    "points": 50,
+    "when": {
+      "count": "fish_kinds",
+      "at": 10
+    }
+  },
+  "fish_kinds_20": {
+    "name": "20 kinds of fish",
+    "points": 50,
+    "when": {
+      "count": "fish_kinds",
+      "at": 20
+    }
+  },
+  "fish_kinds_30": {
+    "name": "30 kinds of fish",
+    "points": 50,
+    "when": {
+      "count": "fish_kinds",
+      "at": 30
+    }
+  },
+  "fish_25": {
+    "name": "25 fish caught",
+    "points": 50,
+    "when": {
+      "count": "fish",
+      "at": 25
+    }
+  },
+  "fish_100": {
+    "name": "100 fish caught",
+    "points": 75,
+    "when": {
+      "count": "fish",
+      "at": 100
+    }
+  },
+  "forage_kinds_10": {
+    "name": "10 kinds of wild find",
+    "points": 50,
+    "when": {
+      "count": "forage_kinds",
+      "at": 10
+    }
+  },
+  "forage_kinds_25": {
+    "name": "25 kinds of wild find",
+    "points": 75,
+    "when": {
+      "count": "forage_kinds",
+      "at": 25
+    }
+  },
+  "forage_kinds_40": {
+    "name": "40 kinds of wild find",
+    "points": 100,
+    "when": {
+      "count": "forage_kinds",
+      "at": 40
+    }
+  },
+  "dishes_5": {
+    "name": "5 dishes cooked",
+    "points": 50,
+    "when": {
+      "count": "dishes",
+      "at": 5
+    }
+  },
+  "dishes_15": {
+    "name": "15 dishes cooked",
+    "points": 75,
+    "when": {
+      "count": "dishes",
+      "at": 15
+    }
+  },
+  "dishes_30": {
+    "name": "30 dishes cooked",
+    "points": 100,
+    "when": {
+      "count": "dishes",
+      "at": 30
+    }
+  },
+  "trees_10": {
+    "name": "10 trees felled",
+    "points": 50,
+    "when": {
+      "count": "trees",
+      "at": 10
+    }
+  },
+  "trees_50": {
+    "name": "50 trees felled",
+    "points": 75,
+    "when": {
+      "count": "trees",
+      "at": 50
+    }
+  },
+  "split_100": {
+    "name": "100 logs split",
+    "points": 50,
+    "when": {
+      "count": "split",
+      "at": 100
+    }
+  },
+  "split_400": {
+    "name": "400 logs split",
+    "points": 75,
+    "when": {
+      "count": "split",
+      "at": 400
+    }
+  },
+  "animals_4": {
+    "name": "4 animals on the farm",
+    "points": 50,
+    "when": {
+      "count": "animals",
+      "at": 4
+    }
+  },
+  "animals_12": {
+    "name": "12 animals on the farm",
+    "points": 75,
+    "when": {
+      "count": "animals",
+      "at": 12
+    }
+  },
+  "animals_24": {
+    "name": "24 animals on the farm",
+    "points": 100,
+    "when": {
+      "count": "animals",
+      "at": 24
+    }
+  },
+  "projects_1": {
+    "name": "A town project finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 1
+    }
+  },
+  "projects_2": {
+    "name": "2 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 2
+    }
+  },
+  "projects_3": {
+    "name": "3 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 3
+    }
+  },
+  "projects_4": {
+    "name": "4 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 4
+    }
+  },
+  "projects_5": {
+    "name": "5 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 5
+    }
+  },
+  "projects_6": {
+    "name": "6 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 6
+    }
+  },
+  "projects_7": {
+    "name": "7 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 7
+    }
+  },
+  "projects_8": {
+    "name": "8 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 8
+    }
+  },
+  "projects_9": {
+    "name": "9 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 9
+    }
+  },
+  "projects_10": {
+    "name": "10 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 10
+    }
+  },
+  "projects_11": {
+    "name": "11 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 11
+    }
+  },
+  "projects_12": {
+    "name": "12 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 12
+    }
+  },
+  "projects_13": {
+    "name": "13 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 13
+    }
+  },
+  "projects_14": {
+    "name": "14 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 14
+    }
+  },
+  "projects_15": {
+    "name": "15 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 15
+    }
+  },
+  "projects_16": {
+    "name": "16 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 16
+    }
+  },
+  "projects_17": {
+    "name": "17 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 17
+    }
+  },
+  "projects_18": {
+    "name": "18 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 18
+    }
+  },
+  "projects_19": {
+    "name": "19 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 19
+    }
+  },
+  "projects_20": {
+    "name": "20 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 20
+    }
+  },
+  "projects_21": {
+    "name": "21 town projects finished",
+    "points": 200,
+    "when": {
+      "count": "projects",
+      "at": 21
+    }
+  },
+  "festivals_1": {
+    "name": "A festival",
+    "points": 50,
+    "when": {
+      "count": "festivals",
+      "at": 1
+    }
+  },
+  "festivals_2": {
+    "name": "2 festivals",
+    "points": 50,
+    "when": {
+      "count": "festivals",
+      "at": 2
+    }
+  },
+  "festivals_3": {
+    "name": "3 festivals",
+    "points": 50,
+    "when": {
+      "count": "festivals",
+      "at": 3
+    }
+  },
+  "festivals_4": {
+    "name": "4 festivals",
+    "points": 50,
+    "when": {
+      "count": "festivals",
+      "at": 4
+    }
+  },
+  "festivals_5": {
+    "name": "5 festivals",
+    "points": 50,
+    "when": {
+      "count": "festivals",
+      "at": 5
+    }
+  },
+  "festivals_6": {
+    "name": "6 festivals",
+    "points": 50,
+    "when": {
+      "count": "festivals",
+      "at": 6
+    }
+  },
+  "festivals_7": {
+    "name": "7 festivals",
+    "points": 50,
+    "when": {
+      "count": "festivals",
+      "at": 7
+    }
+  },
+  "festivals_8": {
+    "name": "8 festivals",
+    "points": 50,
+    "when": {
+      "count": "festivals",
+      "at": 8
+    }
+  },
+  "orders_5": {
+    "name": "5 orders filled",
+    "points": 50,
+    "when": {
+      "count": "orders",
+      "at": 5
+    }
+  },
+  "orders_15": {
+    "name": "15 orders filled",
+    "points": 75,
+    "when": {
+      "count": "orders",
+      "at": 15
+    }
+  },
+  "returned_1": {
+    "name": "Something lost, given back",
+    "points": 50,
+    "when": {
+      "count": "returned",
+      "at": 1
     }
   }
 }

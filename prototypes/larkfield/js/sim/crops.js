@@ -55,6 +55,7 @@ export function qualityScore(farm, k, ctx) {
     + tune(data, 'quality.soilWeight', 25) * farm.soil[k] / 100
     + fertLow(farm, k) * 10
     + tune(data, 'quality.levelWeight', 1.5) * (ctx.farmingLevel ?? 1)
+    + (ctx.qualityBonus || 0)                                        // Green thumb, a Lucky dish
     + farm.heat[k]
     + (ctx.bees ? 5 : 0)
     + (c?.frostQuality && farm.frosted?.[k] ? c.frostQuality : 0)
@@ -76,6 +77,7 @@ export function harvestYield(farm, k, ctx) {
   const giant = farm.state[k] === STATE.giant;
   let n = giant ? 12 : r.int(c.yield[0], c.yield[1]);
   if (c.extraChance && r.chance(c.extraChance)) n++;
+  if (ctx.extraCrop && !giant && r.chance(ctx.extraCrop)) n++;                         // Big harvest
   if (!giant && r.chance(tune(data, 'crops.doubleChance', 0.03))) n *= 2;
   const items = [];
   if (c.cover) return { items, xp: 0, q, n: 0, giant: false, regrow: false };
@@ -110,7 +112,7 @@ export function growNight(farm, ctx) {
     if (inSeason(c, season)) {
       if (watered) {
         const n = need(farm, k, data);
-        if (farm.growth[k] < n) { farm.growth[k]++; out.grew++; }
+        if (farm.growth[k] < n) { farm.growth[k]++; out.grew++; if (ctx.swift && farm.growth[k] === 1 && farm.growth[k] < n) { const cut = c.days >= 7 ? Math.max(1, Math.round(n * 0.1)) : Math.round(n * 0.1); farm.growth[k] = Math.min(n, farm.growth[k] + cut); } }   // Swift growth: 10 % fewer days (≥ 7-day crops at least one)
         farm.care[k] = Math.min(65535, farm.care[k] + 1);
       } else out.waited++;
       if (heat && !c.cover) {
@@ -126,7 +128,7 @@ export function growNight(farm, ctx) {
     if (isRipe(farm, k, data)) { const id = cropIdAt(farm, k); out.ripeTomorrow[id] = (out.ripeTomorrow[id] || 0) + 1; }
   }
   // giants: a ripe, watered 3 × 3 block (top-left tile rolls)
-  const chance = tune(data, 'crops.giantChance', 0.01);
+  const chance = tune(data, 'crops.giantChance', 0.01) * (ctx.giantMul || 1);       // Giant grower ×3
   if (chance > 0) for (let j = 0; j + 2 < farm.h; j++) for (let i = 0; i + 2 < farm.w; i++) {
     const k0 = j * farm.w + i, c = cropAt(farm, k0, data);
     if (!c?.giant || farm.state[k0] !== STATE.growing || !isRipe(farm, k0, data)) continue;

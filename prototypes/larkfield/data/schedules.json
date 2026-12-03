@@ -1,5 +1,5 @@
 {
-  "_doc": "Schedules (PLAN §2.18). Blocks are [time, \"place:spot\"] (a bare place = its default spot; \"home\" = the person's home place.spot); places and spots come from data/world/places.json. weekday / sat / sun / \"mon\" / \"tue,thu\" / \"thu,fri\" overrides ({ after, blocks } replaces from that time, or a whole list replaces the day); rain / snow / storm .replace swaps spots in that weather; winter.replace for the season; festival = the festival role. \"vance_house:van\" on Sunday afternoon = Teodor away in his van restocking in the city. Round 1 uses only places the town has so far; the sheets also want Stillwater Lake (Teodor's Wednesday fishing, June's Sunday picnic, Otto's shore reading) and the bakery (June's Monday errand) once those places exist (checklist Requests). Pure scheduleAt / pathAt read this (helper B). Helper C writes the rows (round 1: Agnes, Ezra, Mabel, Teodor, June, Otto). Times in this file are BEFORE the trait shift (early_bird −60 min except the first block of the day, night_owl +90): Ezra milks at 05:30 and is on his porch at 07:00, which this file writes as 08:00.",
+  "_doc": "Schedules (PLAN §2.18). Blocks are [time, \"place:spot\"] (a bare place = its default spot; \"home\" = the person's home place.spot); places and spots come from data/world/places.json. weekday / sat / sun / \"mon\" / \"tue,thu\" / \"thu,fri\" overrides ({ after, blocks } replaces from that time, or a whole list replaces the day); rain / snow / storm .replace swaps spots in that weather; winter.replace for the season; festival = the festival role. \"vance_house:van\" on Sunday afternoon = Teodor away in his van restocking in the city. Round 1 uses only places the town has so far; the sheets also want Stillwater Lake (Teodor's Wednesday fishing, June's Sunday picnic, Otto's shore reading) and the bakery (June's Monday errand) once those places exist (checklist Requests). Pure scheduleAt / pathAt read this (helper B). Helper C writes the rows (round 1: Agnes, Ezra, Mabel, Teodor, June, Otto; round 2: Pilar, Hugo, Calvin, Fergus, Hollis, Delphine). Round-2 stand-ins until their places exist (checklist Requests from C): the Brennicks live at home_4 (Church road 4) and Hollis at home_9 (no furnished rooms yet: home = the door); Delphine lives in the Holloway rooms over the inn (home = inn.fireside); Fergus at the tackle shop door (the rooms above it); Hollis keeps to places a player reaches before the Mill Road opens — the Beacon Hill lookout (fire watch), the farm's east fence by the woodlot, the lake shore, the library — and takes the radio log at Otto's desk in rain; Hugo checks the council projects board at 17:00 instead of the locked sawmill; Calvin and Hugo play darts at the inn on Fridays (inn:chess until a darts spot exists). Times in this file are BEFORE the trait shift (early_bird −60 min except the first block of the day, night_owl +90): Ezra milks at 05:30 and is on his porch at 07:00, which this file writes as 08:00.",
   "agnes": {
     "weekday": [
       [
@@ -690,5 +690,495 @@
       }
     },
     "festival": "guest"
+  },
+  "pilar": {
+    "weekday": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "08:00",
+        "nursery:nursery_beds"
+      ],
+      [
+        "12:00",
+        "home:front_garden"
+      ],
+      [
+        "13:00",
+        "nursery:nursery_beds"
+      ],
+      [
+        "17:00",
+        "nursery:door"
+      ],
+      [
+        "19:00",
+        "home"
+      ],
+      [
+        "20:30",
+        "home:front_garden"
+      ],
+      [
+        "22:00",
+        "home"
+      ]
+    ],
+    "wed": {
+      "after": "13:00",
+      "blocks": [
+        [
+          "13:00",
+          "kettle:counter"
+        ],
+        [
+          "14:00",
+          "post_office:counter"
+        ],
+        [
+          "15:00",
+          "inn:inn_porch"
+        ],
+        [
+          "16:00",
+          "nursery:nursery_beds"
+        ],
+        [
+          "19:00",
+          "home"
+        ],
+        [
+          "22:00",
+          "home"
+        ]
+      ]
+    },
+    "sun": [
+      [
+        "08:00",
+        "home"
+      ],
+      [
+        "09:00",
+        "square:flower_bed"
+      ],
+      [
+        "12:00",
+        "home:front_garden"
+      ],
+      [
+        "14:00",
+        "lake:picnic"
+      ],
+      [
+        "17:00",
+        "home"
+      ],
+      [
+        "22:00",
+        "home"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "nursery:nursery_beds": "nursery:door",
+        "square:flower_bed": "home",
+        "lake:picnic": "library:tea",
+        "home:front_garden": "home"
+      }
+    },
+    "festival": "flowers"
+  },
+  "hugo": {
+    "weekday": [
+      [
+        "06:00",
+        "home"
+      ],
+      [
+        "07:30",
+        "building_yard:yard_counter"
+      ],
+      [
+        "13:00",
+        "bakery:bakery_step"
+      ],
+      [
+        "14:00",
+        "building_yard:yard_counter"
+      ],
+      [
+        "18:00",
+        "council:projects_board"
+      ],
+      [
+        "19:00",
+        "home"
+      ],
+      [
+        "20:00",
+        "home:front_garden"
+      ],
+      [
+        "23:00",
+        "home"
+      ]
+    ],
+    "fri": {
+      "after": "19:00",
+      "blocks": [
+        [
+          "19:00",
+          "home"
+        ],
+        [
+          "20:00",
+          "inn:chess"
+        ],
+        [
+          "23:00",
+          "home"
+        ]
+      ]
+    },
+    "sun": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "09:00",
+        "square:bench"
+      ],
+      [
+        "11:00",
+        "chapel:chapel_bench"
+      ],
+      [
+        "13:00",
+        "home"
+      ],
+      [
+        "15:00",
+        "home:front_garden"
+      ],
+      [
+        "21:00",
+        "home"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "building_yard:yard_counter": "building_yard:door",
+        "square:bench": "inn:fireside",
+        "chapel:chapel_bench": "chapel:choir",
+        "home:front_garden": "home"
+      }
+    },
+    "festival": "builder"
+  },
+  "calvin": {
+    "weekday": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "08:00",
+        "pikes:repair_bay"
+      ],
+      [
+        "12:00",
+        "kettle:booth_1"
+      ],
+      [
+        "13:00",
+        "pikes:repair_bay"
+      ],
+      [
+        "18:00",
+        "home"
+      ],
+      [
+        "19:00",
+        "home:armchair"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "fri": {
+      "after": "18:00",
+      "blocks": [
+        [
+          "18:00",
+          "home:table"
+        ],
+        [
+          "20:00",
+          "inn:chess"
+        ],
+        [
+          "23:00",
+          "home:bed"
+        ]
+      ]
+    },
+    "sun": [
+      [
+        "08:00",
+        "home"
+      ],
+      [
+        "09:00",
+        "home:driveway"
+      ],
+      [
+        "13:00",
+        "lake:shore"
+      ],
+      [
+        "17:00",
+        "home"
+      ],
+      [
+        "19:00",
+        "home:armchair"
+      ],
+      [
+        "22:30",
+        "home:bed"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "lake:shore": "pikes:repair_bay",
+        "home:driveway": "pikes:repair_bay"
+      }
+    },
+    "festival": "contest"
+  },
+  "fergus": {
+    "weekday": [
+      [
+        "05:00",
+        "lake:pier"
+      ],
+      [
+        "10:00",
+        "tackle:tackle_shop_bench"
+      ],
+      [
+        "18:00",
+        "lake:pier"
+      ],
+      [
+        "20:00",
+        "inn:fireside"
+      ],
+      [
+        "23:00",
+        "home"
+      ]
+    ],
+    "mon": [
+      [
+        "05:00",
+        "lake:pier"
+      ],
+      [
+        "10:00",
+        "boat_shed:door"
+      ],
+      [
+        "14:00",
+        "lake:shore"
+      ],
+      [
+        "18:00",
+        "lake:pier"
+      ],
+      [
+        "20:00",
+        "inn:fireside"
+      ],
+      [
+        "23:00",
+        "home"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "lake:pier": "boat_shed:door",
+        "lake:shore": "boat_shed:door"
+      }
+    },
+    "festival": "storyteller"
+  },
+  "hollis": {
+    "weekday": [
+      [
+        "06:00",
+        "beacon_hill:hilltop_view"
+      ],
+      [
+        "10:00",
+        "lark_hollow:east_fence"
+      ],
+      [
+        "13:00",
+        "lake:shore"
+      ],
+      [
+        "16:00",
+        "library:library_bench"
+      ],
+      [
+        "19:00",
+        "inn:chess"
+      ],
+      [
+        "21:00",
+        "home"
+      ],
+      [
+        "23:00",
+        "home"
+      ]
+    ],
+    "thu,fri": {
+      "after": "19:00",
+      "blocks": [
+        [
+          "19:00",
+          "kettle:booth_2"
+        ],
+        [
+          "21:00",
+          "home"
+        ],
+        [
+          "23:00",
+          "home"
+        ]
+      ]
+    },
+    "sun": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "09:00",
+        "lake:shore"
+      ],
+      [
+        "13:00",
+        "beacon_hill:hilltop_view"
+      ],
+      [
+        "17:00",
+        "home"
+      ],
+      [
+        "23:00",
+        "home"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "beacon_hill:hilltop_view": "otto_hut:desk",
+        "lark_hollow:east_fence": "library:library_bench",
+        "lake:shore": "library:tea"
+      }
+    },
+    "festival": "crowd"
+  },
+  "delphine": {
+    "weekday": [
+      [
+        "05:00",
+        "bakery:counter"
+      ],
+      [
+        "14:00",
+        "home"
+      ],
+      [
+        "16:00",
+        "kettle:counter"
+      ],
+      [
+        "17:00",
+        "inn:inn_porch"
+      ],
+      [
+        "19:00",
+        "home"
+      ],
+      [
+        "23:00",
+        "home"
+      ]
+    ],
+    "mon": [
+      [
+        "07:00",
+        "home"
+      ],
+      [
+        "10:00",
+        "lake:shore"
+      ],
+      [
+        "13:00",
+        "square:bench"
+      ],
+      [
+        "15:00",
+        "home"
+      ],
+      [
+        "23:00",
+        "home"
+      ]
+    ],
+    "sat": [
+      [
+        "05:00",
+        "bakery:counter"
+      ],
+      [
+        "10:00",
+        "square:market_square_stall_3"
+      ],
+      [
+        "16:00",
+        "home"
+      ],
+      [
+        "18:00",
+        "inn:inn_porch"
+      ],
+      [
+        "20:00",
+        "home"
+      ],
+      [
+        "23:00",
+        "home"
+      ]
+    ],
+    "rain": {
+      "replace": {
+        "lake:shore": "library:tea",
+        "square:bench": "kettle:booth_2",
+        "square:market_square_stall_3": "bakery:counter"
+      }
+    },
+    "festival": "stall"
   }
 }

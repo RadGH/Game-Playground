@@ -1,0 +1,154 @@
+# Hollis Reyes — lines (PLAN §2.19). Format: see data/lines/agnes.txt.
+# Voice: calm, quiet, observant; a ranger who listens more than he talks. Says "quiet", "one in three", "the wood",
+# "probably nothing". Haskett Wood is closed behind the fallen trees on the Mill Road, so for now he walks the Beacon Hill
+# lookout, the farm edges, the lake shore and the library's maps. Worries about dry weeks (fire). Friends: Nell, Ruben,
+# Wren; tense with Amos (timber) until the arc warms it. Teaches forage rules gently, never scolds.
+
+# greet lvl:0-2 time:dawn,morning
+Morning. Quiet out. That usually means the deer are close.
+Morning. Hollis. I look after Haskett Wood. Well. I will, when we can get back into it.
+Morning. Mist on the hill. Good. Damp ground doesn't burn.
+Hello. Walk softly here, there's a wren nesting in that hedge.
+
+# greet lvl:0-2 time:day
+Afternoon. Saw a fox cross your lane. Keep the hens shut in, when you have hens.
+Afternoon. Don't mind me. Just counting trees. Somebody has to.
+Hello. Your woodlot's healthy. A few dead limbs. I'd take those first.
+Afternoon. If you're foraging, take one in three. The wood gives it back next year.
+
+# greet lvl:0-2 time:evening,night
+Evening. Owls are out. Listen. There. Hear that?
+Evening. Heading home. Long walk, good legs.
+Evening. Stars are clear tonight. No smoke on the hill. Good.
+
+# greet lvl:3-4 time:dawn,morning
+Morning, {player.short}. Found you a patch of wild garlic by the stream. I'll show you where.
+{player.short}. Good. Walk with me as far as the stile. Quiet, though.
+Morning. You're up early. The wood likes early people. So do I.
+Morning, {player.short}. I left the gate the way you like it. Shut.
+
+# greet lvl:3-4 time:day
+Afternoon, {player.short}. Sit on the wall a minute. Watch the buzzard. It's hunting.
+{player.short}. You've mud to the knee. Good. That means you went somewhere.
+Afternoon. Nell and I walked the ridge on Sunday. You should come next time.
+Afternoon. I marked a few saplings on your edge for you. They'll be fine trees in ten years.
+
+# greet lvl:3-4 time:evening,night
+Evening, {player.short}. The bats are out over your pond. Means the insects are good.
+Evening. Long day? Mine too. Quiet kind of long.
+Evening, {player.short}. I saw your lamp on from the hill. Felt like company.
+
+# greet lvl:0-4 season:spring
+Spring. Everything's waking up. Tread careful near the nests.
+Spring. Morels after the rain, if you know where to look. I'm not telling. Yet.
+
+# greet lvl:0-4 season:summer
+Summer. Dry grass on the hill. I keep a close eye on it.
+Summer. Long light. I walk till nine and I'm still not done.
+
+# greet lvl:0-4 season:autumn {e:happy}
+Autumn. Best time in the wood. Mushrooms, nuts, and the colours.
+Autumn. Leaves coming down. Hazelnuts too, if the squirrels leave you any.
+
+# greet lvl:0-4 season:winter
+Winter. Snow shows you every track. Who's been where. I like that.
+Cold. The wood's asleep. I just check it's breathing.
+
+# greet lvl:0-4 weather:fog {e:happy}
+Fog. Everything goes quiet. The wood feels like it's thinking.
+Fog this morning. Deer walk right past you in fog.
+
+# greet lvl:0-4 weather:rain
+Rain. Good. The ground drinks it up. No fire watch today.
+Rain. I'll be at the radio with Otto, logging the gauges.
+
+# greet lvl:0-4 weather:drought {e:worried}
+Dry week. I'm watching the hill for smoke. Probably nothing.
+No rain again. Please, no campfires near the trees. Not this week.
+
+# small lvl:0-2
+The old oaks in Haskett were here before the road. Before the valley had a name.
+The Mill Road's blocked with fallen trees. Until it's cleared, the wood's shut to all of us.
+Forage spots come back if you leave some behind. Take one in three.
+A dead tree isn't wasted. Beetles, birds, mushrooms. Half the wood lives in the dead half.
+Ruben and I check the fences by the pens on Saturdays. Animals and trees, same job really.
+
+# small lvl:3-4
+I grew up in the city. First time I saw this valley I sat down in a field and stayed an hour.
+Amos and I don't always agree. He sees boards. I see trees. We're both right, some days.
+There's a grove deep in Haskett. The oldest trees in the valley. I'll take you, one day.
+You leave your field edges wild. The birds have noticed. So have I.
+Nell says I talk to trees. I don't. I listen to them. It's different.
+
+# small lvl:0-4 weather:rain
+Rain on the leaves. Best sound there is.
+Wet day. Good for the woods, bad for my boots.
+
+# chat:forage lvl:0-4
+You find a patch of mushrooms. How many do you take?
+> good: One in three, leave the rest | That's it. They'll be back next year, and the year after. {g:nod} {e:happy}
+> neutral: About half | Half. Not bad. A bit less, and they'll last for ever.
+> poor: All of them, while I can | Then there'll be none next season. For anybody. {g:head_shake} {e:worried}
+
+# chat:trees lvl:0-4
+Your woodlot. Cut it all for firewood, or keep some standing?
+> good: Keep the best ones standing | Good. Cut the weak, keep the strong. That's how a wood stays a wood. {g:thumbs_up} {e:proud}
+> neutral: Cut what I need, replant | Fair. Plant two for every one, if you can.
+> poor: Cut the lot, it's just wood | It's never just wood. Wait till you've seen an old one fall. {e:sad}
+
+# chat:fire lvl:0-4
+A dry week, and you want a campfire by the river. What do you do?
+> good: Wait for rain | Thank you. Really. That's the right answer. {g:hand_on_chest} {e:happy}
+> neutral: Keep it small, on the stones | Small and on the stones. All right. Bucket of water beside it.
+> poor: It'll be fine | That's what everyone says. Right before. {g:wag_finger} {e:worried}
+
+# chat:quiet lvl:2-4
+Best sound in the valley. What is it?
+> good: Rain on leaves | Yes. Exactly that. You've been listening. {g:nod} {e:happy}
+> neutral: The radio in the evening | Hm. Otto would be pleased. I can see it.
+> poor: Nothing. Too quiet out here | It's never quiet. You just haven't learned to hear it yet.
+
+# gift:loved {g:hand_on_chest} {e:happy}
+That's... thank you. Really.
+You found these yourself? Good. Thank you.
+I'll remember this, {player.short}. Thank you.
+
+# gift:loved item:chanterelle {e:happy}
+Chanterelles. You found the patch. Did you leave some? Good. Thank you.
+
+# gift:loved item:hazelnut {e:happy}
+Hazelnuts! Before the squirrels got them. You're quick. Thank you.
+
+# gift:loved item:mushroom_omelette {e:happy}
+A mushroom omelette. That's my whole supper sorted. Thank you.
+
+# gift:liked {g:nod}
+Thank you. That's kind.
+Good find. Thank you.
+Thanks, {player.short}.
+
+# gift:neutral
+Oh. Thank you.
+I'll find a use for it.
+That's kind. Thanks.
+
+# gift:disliked {g:look_away} {e:sad}
+I'm sorry. I can't eat that. You weren't to know.
+Hm. Not for me, thanks. Too sweet. Far too sweet.
+
+# birthday when:day {e:happy}
+My birthday. I'd half forgotten. Thank you.
+Thirty-seven. The trees don't count, so I try not to. Thank you, though.
+
+# birthday when:before
+Nell says my birthday's coming. I'd rather spend it on the hill.
+
+# bye
+Walk softly.
+See you on the trail.
+Mind the nettles.
+Take care.
+
+# bye lvl:3-4 {g:wave}
+See you, {player.short}. Keep an eye on the sky for me.
+Bye. Leave some for the birds.

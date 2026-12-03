@@ -1,0 +1,470 @@
+{
+ "measured": "2026-12-02T20:41:01.412Z",
+ "runtime": "Tabard createTabard + addAnimTestClips (this folder), 120 samples/s, calm 0.6 faded out under the test clips",
+ "clips": {
+  "xh_twohand": {
+   "from": "Chibi 2.6 twinSlam (its two-hander attack: one great weapon in both hands)",
+   "weapon": "fal:wraith-greatsword on Tabard pole_r + the left hand on the handle",
+   "bodies": {
+    "male": {
+     "duration_s": 1.1,
+     "hand_to_grip_cm": {
+      "right": {
+       "mean": 1.4,
+       "max": 1.5
+      },
+      "left": {
+       "mean": 1.4,
+       "max": 1.5
+      }
+     },
+     "on_handle_share": {
+      "right": 1,
+      "left": 1
+     },
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {
+       "spine_01": 42
+      },
+      "weapon_frames": 21,
+      "weapon_points_max": 2,
+      "arm_frames": 3,
+      "frames": 133,
+      "glove_cuff_worst_share": 0
+     }
+    },
+    "female": {
+     "duration_s": 1.1,
+     "hand_to_grip_cm": {
+      "right": {
+       "mean": 2.6,
+       "max": 2.6
+      },
+      "left": {
+       "mean": 2.6,
+       "max": 2.6
+      }
+     },
+     "on_handle_share": {
+      "right": 1,
+      "left": 1
+     },
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {
+       "pelvis": 52
+      },
+      "weapon_frames": 25,
+      "weapon_points_max": 3,
+      "arm_frames": 4,
+      "frames": 133,
+      "glove_cuff_worst_share": 0
+     }
+    }
+   }
+  },
+  "xh_dual": {
+   "from": "Chibi 2.6 dualCross",
+   "weapon": "sword_arming in each hand (right: its own socket; left: the same socket mirrored)",
+   "bodies": {
+    "male": {
+     "duration_s": 0.72,
+     "hand_to_grip_cm": {
+      "right": {
+       "mean": 0.9,
+       "max": 0.9
+      },
+      "left": {
+       "mean": 0.9,
+       "max": 0.9
+      }
+     },
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {
+       "Head": 23,
+       "upperarm_l": 15,
+       "upperarm_r": 12
+      },
+      "weapon_frames": 4,
+      "weapon_points_max": 31,
+      "arm_frames": 0,
+      "frames": 87,
+      "glove_cuff_worst_share": 0
+     }
+    },
+    "female": {
+     "duration_s": 0.72,
+     "hand_to_grip_cm": {
+      "right": {
+       "mean": 2.4,
+       "max": 2.4
+      },
+      "left": {
+       "mean": 2.4,
+       "max": 2.4
+      }
+     },
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {
+       "Head": 12,
+       "upperarm_l": 6,
+       "spine_03": 3,
+       "upperarm_r": 2
+      },
+      "weapon_frames": 4,
+      "weapon_points_max": 6,
+      "arm_frames": 1,
+      "frames": 87,
+      "glove_cuff_worst_share": 0
+     }
+    }
+   }
+  },
+  "xh_dual_r": {
+   "from": "Chibi 2.6 dualSlashR",
+   "weapon": "sword_arming in each hand (right: its own socket; left: the same socket mirrored)",
+   "bodies": {
+    "male": {
+     "duration_s": 0.56,
+     "hand_to_grip_cm": {
+      "right": {
+       "mean": 0.9,
+       "max": 0.9
+      },
+      "left": {
+       "mean": 0.9,
+       "max": 0.9
+      }
+     },
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {},
+      "weapon_frames": 0,
+      "weapon_points_max": 0,
+      "arm_frames": 0,
+      "frames": 68
+     }
+    },
+    "female": {
+     "duration_s": 0.56,
+     "hand_to_grip_cm": {
+      "right": {
+       "mean": 2.4,
+       "max": 2.4
+      },
+      "left": {
+       "mean": 2.4,
+       "max": 2.4
+      }
+     },
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {
+       "thigh_l": 14
+      },
+      "weapon_frames": 3,
+      "weapon_points_max": 6,
+      "arm_frames": 0,
+      "frames": 68
+     }
+    }
+   }
+  },
+  "xh_dual_l": {
+   "from": "Chibi 2.6 dualSlashL",
+   "weapon": "sword_arming in each hand (right: its own socket; left: the same socket mirrored)",
+   "bodies": {
+    "male": {
+     "duration_s": 0.56,
+     "hand_to_grip_cm": {
+      "right": {
+       "mean": 0.9,
+       "max": 0.9
+      },
+      "left": {
+       "mean": 0.9,
+       "max": 0.9
+      }
+     },
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {},
+      "weapon_frames": 0,
+      "weapon_points_max": 0,
+      "arm_frames": 0,
+      "frames": 68
+     }
+    },
+    "female": {
+     "duration_s": 0.56,
+     "hand_to_grip_cm": {
+      "right": {
+       "mean": 2.4,
+       "max": 2.4
+      },
+      "left": {
+       "mean": 2.4,
+       "max": 2.4
+      }
+     },
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {
+       "thigh_r": 40
+      },
+      "weapon_frames": 5,
+      "weapon_points_max": 12,
+      "arm_frames": 0,
+      "frames": 68
+     }
+    }
+   }
+  },
+  "xh_bow": {
+   "from": "Chibi 2.6 shoot (timing, stance, draw/loose phases) — re-timed to 1.7 s with a real hold; trunk turned side-on and arms by IK (see README)",
+   "weapon": "bow_horn (fal Horn Recurve on Tabard palm_l), painted string replaced by a drawn one + an arrow",
+   "bodies": {
+    "male": {
+     "duration_s": 1.7,
+     "bow_hand_to_bow_grip_cm": {
+      "mean": 5.3,
+      "max": 5.3
+     },
+     "draw_hand_to_string_at_nock_cm": 2.5,
+     "draw_hand_to_anchor_during_hold_cm": {
+      "mean": 0,
+      "max": 0
+     },
+     "draw_length_cm": {
+      "mean": 52.1,
+      "max": 52.1
+     },
+     "arrow_off_aim_during_hold_deg": {
+      "mean": 0.1,
+      "max": 0.1
+     },
+     "drawn_from_s": 0.3,
+     "released_at_s": 1.367,
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {
+       "thigh_r": 4,
+       "spine_03": 31,
+       "Head": 17,
+       "upperarm_r": 6,
+       "spine_02": 10
+      },
+      "weapon_frames": 13,
+      "weapon_points_max": 9,
+      "arm_frames": 14,
+      "frames": 205
+     }
+    },
+    "female": {
+     "duration_s": 1.7,
+     "bow_hand_to_bow_grip_cm": {
+      "mean": 6.2,
+      "max": 6.2
+     },
+     "draw_hand_to_string_at_nock_cm": 1,
+     "draw_hand_to_anchor_during_hold_cm": {
+      "mean": 0,
+      "max": 0
+     },
+     "draw_length_cm": {
+      "mean": 49.6,
+      "max": 49.6
+     },
+     "arrow_off_aim_during_hold_deg": {
+      "mean": 0.1,
+      "max": 0.1
+     },
+     "drawn_from_s": 0.3,
+     "released_at_s": 1.367,
+     "foot_drift_cm": {
+      "l": 0,
+      "r": 0
+     },
+     "poke": {
+      "weapon_hits_by_part": {
+       "upperarm_r": 8
+      },
+      "weapon_frames": 4,
+      "weapon_points_max": 2,
+      "arm_frames": 0,
+      "frames": 205
+     }
+    }
+   }
+  },
+  "xh_run": {
+   "from": "new — made for Tabard (the library run is unchanged)",
+   "bodies": {
+    "male": {
+     "new": {
+      "cycle_s": 0.62,
+      "ground_speed_m_s": 3.2299999999999995,
+      "best_fit_speed_m_s": 3.2299999999999995,
+      "foot_slide_while_planted": {
+       "l": {
+        "slide_cm_per_stride": 1,
+        "contact_share": 0.392
+       },
+       "r": {
+        "slide_cm_per_stride": 1,
+        "contact_share": 0.392
+       }
+      },
+      "foot_slide_cm_per_stride": 1,
+      "flight_share": 0.18899999999999997,
+      "hip_bob_cm": 3.4,
+      "ankle_lift_max_cm": 28.9,
+      "step_length_m": 1,
+      "steps_per_minute": 194,
+      "robe_poke_worst_share": 0.2602,
+      "robe_poke_mean_share": 0.07479999999999999,
+      "arm_poke_frames": 0
+     },
+     "old_library_jog": {
+      "cycle_s": 0.958,
+      "ground_speed_m_s": 6.14,
+      "best_fit_speed_m_s": 6.14,
+      "foot_slide_while_planted": {
+       "l": {
+        "slide_cm_per_stride": 0.4,
+        "contact_share": 0.07
+       },
+       "r": {
+        "slide_cm_per_stride": 0.3,
+        "contact_share": 0.052000000000000005
+       }
+      },
+      "foot_slide_cm_per_stride": 0.4,
+      "flight_share": 0.826,
+      "hip_bob_cm": 23.1,
+      "ankle_lift_max_cm": 43.9,
+      "step_length_m": 2.9410000000000003,
+      "steps_per_minute": 125,
+      "robe_poke_worst_share": 0.1336,
+      "robe_poke_mean_share": 0.07479999999999999,
+      "arm_poke_frames": 0
+     }
+    },
+    "female": {
+     "new": {
+      "cycle_s": 0.62,
+      "ground_speed_m_s": 3.2299999999999995,
+      "best_fit_speed_m_s": 3.2299999999999995,
+      "foot_slide_while_planted": {
+       "l": {
+        "slide_cm_per_stride": 0.9,
+        "contact_share": 0.392
+       },
+       "r": {
+        "slide_cm_per_stride": 0.9,
+        "contact_share": 0.392
+       }
+      },
+      "foot_slide_cm_per_stride": 0.9,
+      "flight_share": 0.18899999999999997,
+      "hip_bob_cm": 3.4,
+      "ankle_lift_max_cm": 29,
+      "step_length_m": 1,
+      "steps_per_minute": 194,
+      "robe_poke_worst_share": 0.2374,
+      "robe_poke_mean_share": 0.0828,
+      "arm_poke_frames": 0
+     },
+     "old_library_jog": {
+      "cycle_s": 0.958,
+      "ground_speed_m_s": 6.04,
+      "best_fit_speed_m_s": 6.04,
+      "foot_slide_while_planted": {
+       "l": {
+        "slide_cm_per_stride": 0.8,
+        "contact_share": 0.087
+       },
+       "r": {
+        "slide_cm_per_stride": 0.9,
+        "contact_share": 0.096
+       }
+      },
+      "foot_slide_cm_per_stride": 0.9,
+      "flight_share": 0.7829999999999999,
+      "hip_bob_cm": 23.1,
+      "ankle_lift_max_cm": 44.9,
+      "step_length_m": 2.8939999999999997,
+      "steps_per_minute": 125,
+      "robe_poke_worst_share": 0.17,
+      "robe_poke_mean_share": 0.0979,
+      "arm_poke_frames": 0
+     }
+    }
+   }
+  }
+ },
+ "measure_seconds": 8,
+ "time_taken": {
+  "started": "2026-12-02T11:49:07-08:00",
+  "finished": "2026-12-02T12:44:00-08:00",
+  "minutes": 55,
+  "note": "one helper, reading + building + 10 rounds of pictures/fixes; heavy jobs (headless browser) only through the machine-wide lock"
+ },
+ "definitions": {
+  "hand_to_grip_cm": "distance from the middle of each palm (between the wrist and the middle knuckle, 2.5 cm toward the palm — from the hand bones, not from any socket) to the weapon handle segment; a fist round a handle reads ~1-3 cm, the socket-held hand is constant by construction",
+  "on_handle_share": "share of samples with that distance under 3 cm and the palm inside the handle length",
+  "foot_slide_cm_per_stride": "ball joint while within 1.2 cm of its lowest height, in a frame moving forward at the ground speed: how far it moves during one contact (old jog judged at its own best-fit speed)",
+  "poke": "weapon_frames / weapon_points_max: weapon vertices (every 2nd) inside the body capsules of js/cloth.js bodyColliders (torso, pelvis, legs, upper arms, neck) + a skull capsule; arm_frames: forearm / hand bone points inside the trunk or head capsules; glove_cuff / robe: tests/qa-poke.mjs method (worst share of covered body points through the swap-in piece over the clip)"
+ },
+ "notes": [
+  "Two-hander: both fists on the handle in every sample (1.4-2.6 cm palm-to-handle, both bodies). Tabard's own pole grip puts the right fist at the pommel end of the greatsword handle, so the left fist goes ABOVE it (toward the guard) — the only spot left on the handle.",
+  "Two-hander: to keep the left hand on, the weapon is slid by up to ~45 cm (mean ~20) from where Chibi's right arm alone would put it — mostly raising the low guard to belt height and centring it. The swing keeps Chibi's shape (raise, cock behind the head, over the top, down to a guard) but the blade direction differs from Chibi's by 30-70° in places: Chibi holds its blade straight on from the forearm, which a 90° pole grip cannot.",
+  "Two-hander: one fast elbow swing remains at the very fastest instant of the strike (~60° of forearm turn in one 1/120 s key) — a blink-fast pop during the blur of the slam.",
+  "Dual cross: blade directions match Chibi exactly; the forearms bend away (up to 75°) to make that holdable. The start pose holds both swords hanging straight down from fists at the hips, which looks a little stiff. The strike opens wide (arms near horizontal) — Chibi's shape, toned to 85%.",
+  "Dual cross: blades still graze the head / the other upper arm in ~4 of 87 samples while crossing in front of the face (was 11 before the clearance pass).",
+  "Bow: re-authored more than ported — Chibi gives timing (draw 0.08-0.6, loose 0.66-0.78, recover), stance and head; trunk and arms are mine. Draw length 50-52 cm (a real archer of this height ~70 cm): the bow arm reaches as far as it can along the arrow line, the shoulders are ~80° side-on, not fully in line. The draw hand touches the face at the anchor (the arm-in-head count is mostly that contact).",
+  "Run: 1.0 cm slide per stride while planted (old 0.4-0.9 cm but with feet down only 5-10% of the time and 78-83% of the cycle in the air); 3.4 cm hip bob (old 23 cm); ankle up to 29 cm (old 44-45 cm); 1.0 m steps at 194 a minute (old 2.9 m at 125). Made for 3.2 m/s: a game moving at Oathwild run speeds (3.6-7.2 m/s) should play it at speed / 3.2 (RUN.speed) or the feet slide.",
+  "Run under the robe: mean poke-through the same as the old jog (7.5-8.3% vs 7.5-9.8%) but the worst moment is worse (24-26% vs 13-17%; qa-poke's run ceiling is 18%) — the heel folding up behind the body pushes the calf out of the robe's back. Not fixed.",
+  "Grips the measurement reads as constant (right fists, bow hand) are held by Tabard's sockets, so they cannot drift; the IK-placed hands (two-hander left, bow draw hand) are the meaningful numbers."
+ ],
+ "pictures": [
+  "twohand.png",
+  "twohandgrip.png",
+  "dual.png",
+  "dualgrip.png",
+  "dualcuts.png",
+  "bow.png",
+  "run.png",
+  "run-compare.png"
+ ]
+}

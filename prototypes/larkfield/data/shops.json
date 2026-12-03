@@ -94,6 +94,21 @@
       },
       {
         "item": "gift_wrap"
+      },
+      {
+        "item": "lemon"
+      },
+      {
+        "item": "cheese",
+        "unlock": {
+          "project": "creamery"
+        }
+      },
+      {
+        "item": "cream",
+        "unlock": {
+          "project": "creamery"
+        }
       }
     ],
     "buys": {
@@ -439,8 +454,79 @@
         "sat"
       ]
     },
-    "stock": [],
-    "stockNote": "animals, ranch kit, troughs and pets — round 2 / 4",
+    "stock": [
+      {
+        "item": "animal_chicken",
+        "unlock": {
+          "farmLevel": 5,
+          "date": {
+            "season": "summer",
+            "day": 1
+          }
+        }
+      },
+      {
+        "item": "animal_duck",
+        "unlock": {
+          "farmLevel": 5,
+          "date": {
+            "season": "summer",
+            "day": 1
+          }
+        }
+      },
+      {
+        "item": "animal_rabbit",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "animal_cow",
+        "unlock": {
+          "farmLevel": 6,
+          "date": {
+            "season": "summer",
+            "day": 15
+          }
+        }
+      },
+      {
+        "item": "animal_goat",
+        "unlock": {
+          "farmLevel": 6,
+          "date": {
+            "season": "summer",
+            "day": 15
+          }
+        }
+      },
+      {
+        "item": "animal_sheep",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "animal_pig",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "animal_horse",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "hay"
+      },
+      {
+        "item": "chicken_feed"
+      }
+    ],
+    "stockNote": "Animals (they arrive the next morning in a building with room), hay and chicken feed; pets at the rescue corner (round 4). Buys animals back (sell_animal: half the price + 10 a point of contentment above 50).",
     "buys": {
       "tags": [
         "animal"
@@ -496,9 +582,89 @@
       },
       {
         "item": "fence_gate"
+      },
+      {
+        "item": "upgrade_hoe_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_hoe_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      },
+      {
+        "item": "upgrade_can_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_can_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      },
+      {
+        "item": "upgrade_axe_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_axe_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "forestry",
+            5
+          ]
+        }
+      },
+      {
+        "item": "upgrade_scythe_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_scythe_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "farming",
+            5
+          ]
+        }
+      },
+      {
+        "item": "upgrade_maul_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_maul_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "forestry",
+            5
+          ]
+        }
       }
     ],
-    "stockNote": "tool upgrades (overnight), vehicles, attachments, the trailer, the car fix and paint — rounds 2 / 3",
+    "stockNote": "Tool upgrades (Sturdy at Farm Level 3, Master at 7 + the skill at 5; ready the next morning, a loaner Basic meanwhile), sprinklers, fences. Vehicles, attachments, the trailer, the car fix and paint: round 3.",
     "buys": null,
     "deals": {
       "perDay": [
@@ -528,8 +694,77 @@
         "sat"
       ]
     },
-    "stock": [],
-    "stockNote": "coop, barn, stable, silo, hives, lean-to, house upgrades — round 2",
+    "stock": [
+      {
+        "item": "build_coop",
+        "unlock": {
+          "farmLevel": 5,
+          "date": {
+            "season": "summer",
+            "day": 1
+          }
+        }
+      },
+      {
+        "item": "build_big_coop",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "build_deluxe_coop",
+        "unlock": {
+          "farmLevel": 10
+        }
+      },
+      {
+        "item": "build_barn",
+        "unlock": {
+          "farmLevel": 6,
+          "date": {
+            "season": "summer",
+            "day": 15
+          }
+        }
+      },
+      {
+        "item": "build_big_barn",
+        "unlock": {
+          "farmLevel": 8
+        }
+      },
+      {
+        "item": "build_deluxe_barn",
+        "unlock": {
+          "farmLevel": 10
+        }
+      },
+      {
+        "item": "build_stable",
+        "unlock": {
+          "farmLevel": 7
+        }
+      },
+      {
+        "item": "build_silo",
+        "unlock": {
+          "farmLevel": 5
+        }
+      },
+      {
+        "item": "build_bee_hive",
+        "unlock": {
+          "farmLevel": 5
+        }
+      },
+      {
+        "item": "build_water_trough",
+        "unlock": {
+          "farmLevel": 6
+        }
+      }
+    ],
+    "stockNote": "Farm buildings, built overnight on their plot (upgrades are built over the old one; the animals stay). House upgrades, lean-to and fences: round 3 / 4.",
     "buys": null,
     "deals": null,
     "orders": false
@@ -638,9 +873,37 @@
     "stock": [
       {
         "item": "worms"
+      },
+      {
+        "item": "spinner",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "fly",
+        "unlock": {
+          "farmLevel": 4
+        }
+      },
+      {
+        "item": "upgrade_rod_sturdy",
+        "unlock": {
+          "farmLevel": 3
+        }
+      },
+      {
+        "item": "upgrade_rod_master",
+        "unlock": {
+          "farmLevel": 7,
+          "skill": [
+            "fishing",
+            5
+          ]
+        }
       }
     ],
-    "stockNote": "rod upgrades, bait and lures — round 2",
+    "stockNote": "Worms, the spinner and the fly (reused, one each), rod upgrades (ready the next morning; you keep a loaner). Buys fish at 1.10.",
     "buys": {
       "tags": [
         "fish"
@@ -793,13 +1056,66 @@
         "sat"
       ]
     },
-    "stock": [],
-    "stockNote": "forest saplings — round 2",
+    "stock": [
+      {
+        "item": "acorn",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "beech_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "maple_key",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "birch_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "aspen_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "willow_whip",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "pine_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      },
+      {
+        "item": "cedar_seed",
+        "unlock": {
+          "project": "mill_road"
+        }
+      }
+    ],
+    "stockNote": "Tree seeds of every forest species (after the Mill Road opens); buys raw logs at the sawmill price (tagMul: the bin pays 70 %) and firewood bundles.",
     "buys": {
       "tags": [
-        "wood"
+        "log",
+        "firewood"
       ],
-      "mul": 1
+      "mul": 1,
+      "tagMul": {
+        "log": 1.43
+      }
     },
     "deals": null,
     "orders": false,

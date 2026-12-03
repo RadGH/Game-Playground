@@ -12,6 +12,12 @@
 // Things the context button can do besides farm tiles (the sim's own act view): talk to a person within reach, open a
 // shop at its door or counter, sleep in the bed, the TV (by the armchair) and the radio (on the table), the shipping
 // bin, the well. The label on the button IS the action (PLAN §3.6).
+// Round 2 (helper B's systems, drawn by render/farm-life.js + the Tree Kit's own stump / sapling states): a tree in front
+// (Chop / Clear the stump), the woodpile by the chopping block (Split a log, else the woodpile card), the kitchen stove
+// (Cook; in the evening Light the stove for a warm start), the campfire ring by the pond (Campfire), water in front with
+// a rod (Fish: the same button then holds for power, taps the bite, holds to reel — the sim's `in.act`), a forage
+// glint (Pick …), a farm animal within reach (Collect / Pet / Brush), an animal building's door (Feed / Water / Open the
+// doors) and the silo (Load hay). Map M / pad Y, People P / pad down, Skills K; portraits for People and Animals.
 //
 // window.gameEye.state() → { screen, me, clock, money, nearby, context, talk, … } (game-standards §7); gameEye also
 // has small helpers the browser checks use (saveNow, save(id) / putSave(save) for a resume point edited by a test).
@@ -19,7 +25,7 @@ import { createUi } from './ui/index.js';
 import './ui/screens.js';
 import { endOfDay } from './ui/summary.js';
 import { hudLayout } from './ui/hud.js';
-import { personName } from './ui/names.js';
+import { personName, itemName } from './ui/names.js';
 import { defaultFarmLook } from './ui/front.js';
 import { createLink } from '../net/link.js';
 import { applyDelta } from '../net/snap.js';
@@ -30,6 +36,7 @@ import { createGround, tileStore } from '../sim/ground.js';
 import { stepBody } from '../sim/body.js';
 import { meetPoints } from '../world/places.js';
 import { walkMul } from '../sim/energy.js';
+import { woodOf } from '../sim/forest.js';
 import { createRenderer } from './render/index.js';
 import { bakedWorld } from './render/world-source.js';
 import { createInput } from './input/index.js';
@@ -40,6 +47,9 @@ const DATA = new URL('../../data/', import.meta.url);
 const getJson = p => fetch(new URL(p, DATA)).then(r => (r.ok ? r.json() : Promise.reject(new Error(`${p}: ${r.status}`))));
 const REACH_PERSON = 3.2;        // metres: the sim talks within 4 m of its own position
 const REACH_THING = 2.4;
+const REACH_TREE = 2.6, REACH_ANIMAL = 2.2, REACH_DOOR = 2.6, REACH_FORAGE = 2.2;
+/** the shop → its place when the ids differ (shops.json yard = Hugo's Brennick Building Yard) */
+const SHOP_PLACE = { yard: 'building_yard', general: 'general_store' };
 const IN_HZ = 30;
 const CREATOR_WHOLE = { height: 0.92, dist: 5.4, side: 1.1 };
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[a.length === 3 ? 2 : 1] - b[b.length === 3 ? 2 : 1]);
@@ -59,7 +69,7 @@ export async function startApp() {
     pred: [0, 0, 0], vel: [0, 0, 0], yaw: Math.PI, pending: [], seq: 0, inAcc: 0, ack: 0, simPos: null,
     goTo: null, goAct: null, ctx: null, portrait: null, stage: null, close: false, lookKey: '', lookDrop: 0,
     clockMin: 360, weather: null, dayMsg: null, resumeT: 0, winClosedAt: -1e9, stride: 0, inside: false, home: null,
-    folk: new Map(), panels: new Map(), farmRect: null, t: 0, lastInput: null, errors: 0, sent: [], recv: [], fps: 0,
+    folk: new Map(), panels: new Map(), stills: new Map(), treeSpecies: new Map(), castAt: 0, forestSig: '', callT: 8, farmRect: null, t: 0, lastInput: null, errors: 0, sent: [], recv: [], fps: 0,
   };
 
   // ---------------------------------------------------------------- places the context button knows (besides tiles)
@@ -74,10 +84,17 @@ export async function startApp() {
   addThing('bin', spot('lark_hollow', 'shipping_bin'), 'Ship');
   if (layout?.well) addThing('well', [layout.origin[0] + layout.well[0] + 0.5, layout.origin[1] + layout.well[1] + 0.5], 'Fill the can');
   for (const [id, row] of Object.entries(data.shops || {})) {
-    if (id.startsWith('_') || !P[id]) continue;
-    addThing('shop', spot(id, 'door'), 'Shop', { id, r: 2.6 });
-    addThing('shop', spot(id, 'counter'), 'Shop', { id, r: 2.2 });
+    const pid = P[id] ? id : SHOP_PLACE[id];
+    if (id.startsWith('_') || !P[pid]) continue;
+    addThing('shop', spot(pid, 'door'), 'Shop', { id, r: 2.6 });
+    addThing('shop', spot(pid, 'counter'), 'Shop', { id, r: 2.2 });
   }
+  // round 2: the woodpile by the chopping block, the kitchen stove, the campfire ring on the farm pond's north shore
+  addThing('woodpile', spot('farmhouse', 'chopping_block'), 'Woodpile', { r: 2.2 });
+  addThing('stove', spot('farmhouse', 'stove'), 'Cook', { r: 1.5 });
+  const FARM = data.world?.map?.farm || null;
+  const FIRE = FARM?.pondRect ? [FARM.origin[0] + (FARM.pondRect[0] + FARM.pondRect[2]) / 2 + 4, FARM.origin[1] + FARM.pondRect[1] - 3.2] : null;
+  addThing('campfire', FIRE, 'Campfire', { r: 1.8 });
   // the farmhouse footprint (cutaway while you are inside)
   const house = layout?.house ? { x0: layout.origin[0] + layout.house[0], z0: layout.origin[1] + layout.house[1], x1: layout.origin[0] + layout.house[0] + layout.house[2], z1: layout.origin[1] + layout.house[1] + layout.house[3] } : null;
   const insideHouse = p => !!house && p[0] > house.x0 && p[0] < house.x1 && p[2] > house.z0 - 0.3 && p[2] < house.z1;
@@ -114,6 +131,8 @@ export async function startApp() {
     await R.loadWorld(src);
     R.setZoom('far', true);
     G.home = nearestHouse(spot('farmhouse', 'door'));
+    const cb = spot('farmhouse', 'chopping_block');
+    R.life?.setPlaces({ woodpile: cb ? [cb[0] - 0.1, cb[2] - 3.4] : null, fire: FIRE });
     document.querySelector('.lf-front-title')?.classList.remove('is-bare');
     G.titleWorld = true;
     requestAnimationFrame(loop);
@@ -141,7 +160,7 @@ export async function startApp() {
   ui.on('creator-zoom', ({ close }) => { G.close = !!close; });
 
   // ---------------------------------------------------------------- windows pause the solo clock (PLAN §3.0)
-  const SELF = new Set(['shop', 'bin', 'tv', 'radio']);   // the sim opened these itself (they pause it already)
+  const SELF = new Set(['shop', 'bin', 'tv', 'radio', 'cook']);   // the sim opened these itself (they pause it already)
   ui.on('windows', n => {
     if (G.screen !== 'play') return;
     if (n > 0) { I.setContext('menu'); const id = ui.current(); if (!SELF.has(id)) link?.send({ type: 'ui', op: 'open', id: String(id || 'menu') }); }
@@ -151,8 +170,30 @@ export async function startApp() {
     if (e.where === 'talk') G.portrait = { person: e.person, rect: e.rect };
     // the shop keeper (shop.js) and the TV presenter (talk.js: Otto Fairweather, the Valley Radio forecaster, reads the
     // news and the weather): their bodies are kept even when they are far away (people.pin), drawn into the window's square
-    else if (e.el && e.person) { G.panels.set(e.where, { person: e.person, el: e.el }); R?.people.pin(e.person, data.people?.[e.person]?.look); }
+    // People / Animals: the big live one is drawn every frame; the rows and the still card once each (stillPortraits)
+    else if (e.where === 'people-row' || e.where === 'people-still' || e.where === 'animal-row') G.stills.set(e.el, { person: e.person || null, animal: e.animal || null, done: false, t: 0 });
+    else if (e.el && e.animal) G.panels.set(e.where, { animal: e.animal, el: e.el });
+    else if (e.el && e.person) { G.panels.set(e.where, { person: e.person, el: e.el }); pinPerson(e.person); }
   });
+  const lookOf = id => (id === 'me' ? G.look : data.people?.[id]?.look);
+  const pinPerson = id => { if (id !== 'me') R?.people.pin(id, lookOf(id)); };
+  /** one still portrait a frame: its body pinned (loaded one at a time), drawn once into its box, then let go */
+  function stillPortraits() {
+    for (const [el, st] of G.stills) {
+      if (!el.isConnected) { G.stills.delete(el); if (st.person && st.pinned && ![...G.panels.values()].some(q => q.person === st.person)) R.people.unpin(st.person); continue; }
+      if (st.done) continue;
+      if (st.animal) { if (R.copyAnimal(st.animal, el)) st.done = true; return; }
+      if (!st.pinned) { pinPerson(st.person); st.pinned = true; }
+      if (R.people.get(st.person)) {
+        st.t++;
+        if (st.t > 3 && R.copyPortrait(st.person, el)) {          // a few frames posed first (not the bind pose)
+          st.done = true;
+          if (st.person !== 'me' && ![...G.panels.values()].some(q => q.person === st.person) && ![...G.stills.values()].some(q => q !== st && !q.done && q.person === st.person)) R.people.unpin(st.person);
+        }
+      }
+      return;
+    }
+  }
   ui.on('talk-close', () => { G.portrait = null; });
   ui.on('talk-line', e => { if (e.g && R) R.people.gesture(e.person, e.g); });
   ui.on('blip', () => snd?.blip());
@@ -247,7 +288,9 @@ export async function startApp() {
       case 'tiles': G.farmRect = m.farm; R?.applyTiles(m); ui.feed(m); return;
       case 'ev': ui.feed(m); onEv(m); return;
       case 'err': console.warn('[larkfield]', m.why, m.msg); ui.feed(m); return;
-      default: ui.feed(m);
+      default:
+        if (m.type === 'ui' && m.op === 'cook' && m.id === 'campfire' && (G.fireUntil ?? -1) < G.clockMin) { G.fireUntil = G.clockMin + 120; R?.life?.campfire(null, G.fireUntil); snd?.play('fire'); }
+        ui.feed(m);
     }
   }
   function onSnap() {
@@ -260,13 +303,47 @@ export async function startApp() {
     // a big jump (bed → morning, a loaded resume point): no easing, the camera jumps too
     if (!before || dist2(before, G.simPos) > 6) { G.pred = G.simPos.slice(); G.pending = []; R?.cam.jump(G.pred); G.yaw = me.yaw ?? G.yaw; }
     if (s.clock && Math.abs(s.clock.minute - G.clockMin) > 3) G.clockMin = s.clock.minute;
+    // the forest the sim says (felled / stumps / saplings within 80 m): the drawn trees and the guessed walk follow it
+    if (s.forest && R && src) {
+      const sig = JSON.stringify(s.forest);
+      if (sig !== G.forestSig) { G.forestSig = sig; R.forest(s.forest, [me.pos[0], me.pos[2]]).then(() => G.ground?.setFelled?.(src.forest.felled())).catch(e => console.warn('[larkfield] forest', e?.message)); }
+    }
     const kind = s.weather?.kind || 'clear';
     if (kind !== G.weather) { R?.setWeather(kind, { seconds: G.weather ? 6 : 0 }); G.weather = kind; }
+  }
+  const keyAt = k => { const m = /^t(-?d+)_(-?d+)$/.exec(k || ''); return m ? [+m[1] / 10, +m[2] / 10] : null; };
+  /** a farm animal's call (Sound Lab: hen cluck, cow moo, sheep bleat, pig oink), panned by where it stands */
+  const CALL = { chicken: 'call_hen', duck: 'call_hen', cow: 'call_cow', goat: 'call_sheep', sheep: 'call_sheep', pig: 'call_pig' };
+  function animalCall(id) {
+    const a = (G.snap?.animals || []).find(x => x.id === id); if (!a || !CALL[a.kind]) return;
+    const p = R?.life?.animalAt(id)?.pos;
+    const d = p ? Math.hypot(p[0] - G.pred[0], p[2] - G.pred[2]) : 4;
+    snd?.play(CALL[a.kind], { gain: Math.max(0.15, 1 - d / 30), pan: p ? Math.max(-0.8, Math.min(0.8, (p[0] - G.pred[0]) / 15)) : 0 });
+  }
+  /** now and then one of the nearby animals calls; the fishing line's splash / bite / reel */
+  function lifeSounds(dt) {
+    const L = R?.life; if (!L || !snd) return;
+    for (const e of L.events.splice(0)) snd.play({ splash: 'splash', bite: 'splash', run: 'reel', reel: 'reel', caught: 'splash_big' }[e] || e);
+    G.callT -= dt;
+    if (G.callT <= 0) {
+      G.callT = 9 + Math.random() * 16;                    // lint-ok: sound variety, not the sim
+      const near = L.animalsNear([G.pred[0], G.pred[2]], 25);
+      if (near.length) animalCall(near[Math.floor(Math.random() * near.length)].id);   // lint-ok: sound variety
+    }
   }
   function tileCentre(t) { const f = G.farmRect; return f && t ? [f.x0 + t[0] + 0.5, f.z0 + t[1] + 0.5] : null; }
   function onEv(m) {
     const d = m.data || {};
-    if (m.kind === 'harvested') { snd?.play('harvest_pop'); const c = tileCentre(d.tile); if (c && R) R.fx.pop(c[0], src.heightAt(c[0], c[1]) + 0.3, c[1]); }
+    const key = String(m.key || '');
+    if (m.kind === 'harvested' && key.startsWith('felled:')) { snd?.play('tree_fall'); R?.fell(d.tree, G.treeSpecies.get(d.tree) || G.ground?.trees?.(...(keyAt(d.tree) || [0, 0]), 1)?.find(t => t.key === d.tree)?.species || 'oak', d.fall || 0); }
+    else if (m.kind === 'harvested' && key.startsWith('stump:')) snd?.play('split');
+    else if (m.kind === 'harvested' && key.startsWith('dish:')) snd?.play('sizzle');
+    else if (m.kind === 'harvested' && key.startsWith('fruit:')) { snd?.play('harvest_pop'); const p = keyAt(d.tree); if (p && R) R.fx.pop(p[0], src.heightAt(p[0], p[1]) + 3.5, p[1], '#d8342a'); }
+    else if (m.kind === 'harvested' && key.startsWith('fish:')) snd?.play('splash_big');
+    else if (m.kind === 'harvested' && key.startsWith('product:')) { snd?.play('harvest_pop'); animalCall(d.animal); }
+    else if (m.kind === 'harvested' && (key.startsWith('forage:') || key.startsWith('find:'))) { snd?.play('harvest_pop'); const f = (G.snap?.forage || []).find(x => x.id === d.spot); if (f && R) R.fx.pop(f.at[0], src.heightAt(f.at[0], f.at[1]) + 0.3, f.at[1], '#d8a050'); }
+    else if (m.kind === 'strike') { R?.life?.strike(d.at); const dd = d.at ? Math.hypot(d.at[0] - G.pred[0], d.at[1] - G.pred[2]) : 200; setTimeout(() => snd?.play('thunder', { gain: Math.max(0.35, 1 - dd / 600) }), Math.min(2500, dd * 3)); }
+    else if (m.kind === 'harvested') { snd?.play('harvest_pop'); const c = tileCentre(d.tile); if (c && R) R.fx.pop(c[0], src.heightAt(c[0], c[1]) + 0.3, c[1]); }
     else if (m.kind === 'sold' || m.kind === 'bought') snd?.play('coin_count');
     else if (m.kind === 'mail') snd?.play('mailbox');
   }
@@ -282,14 +359,108 @@ export async function startApp() {
       const d = Math.min(...meetPoints(P, at).map(q => Math.hypot(q[0] - pos[0], q[1] - pos[2])));
       consider({ kind: 'person', id: p.id, label: `Talk to ${personName(p.id).split(' ')[0]}`, at: xz(at) }, d, REACH_PERSON);
     }
-    for (const t of THINGS) consider(t, dist2(pos, t.at), t.r || REACH_THING);
-    return best;
+    // a shop keeper standing at their own door (Hugo at the yard gate) does not hide the shop: the shop window greets you
+    // with them anyway, so the door wins over talking to its keeper
+    const keeper = best?.kind === 'person' ? best.id : null;
+    for (const t of THINGS) { const d = dist2(pos, t.at), r = t.r || REACH_THING; if (keeper && best?.kind === 'person' && t.kind === 'shop' && d <= r && data.shops?.[t.id]?.keeper === keeper) best = null; consider(thingLabel(t), d, r); }
+    if (best) return best;
+    return lifeContext(pos);
+  }
+  /** the fixed things whose label depends on the day: the woodpile (logs in the bag?), the stove (evening: light it) */
+  function thingLabel(t) {
+    const me = G.snap?.me;
+    if (t.kind === 'woodpile') {
+      const log = (me?.bag || []).find(b => b && data.items?.[b.item]?.tags?.includes('log'));
+      return log && me?.tools?.maul ? { ...t, label: 'Split a log', verb: 'split', item: log.item } : { ...t, label: 'Woodpile', verb: 'look' };
+    }
+    if (t.kind === 'stove') {
+      const st = G.snap?.stove, wp = G.snap?.woodpile;
+      if (G.clockMin >= 18 * 60 && !st?.lit && (wp?.seasoned || 0) > 0) return { ...t, label: 'Light the stove', verb: 'open' };
+      return { ...t, label: 'Cook', verb: 'auto' };
+    }
+    return t;
+  }
+  const ahead = (pos, at, cone = 1.25) => { const a = Math.atan2(at[0] - pos[0], at[1] - pos[2]); let d = Math.abs(a - G.yaw) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; return d < cone; };
+  /** round 2 in the open: an animal, a forage glint, a building's door, a tree in front, water in front (with a rod) */
+  function lifeContext(pos) {
+    const me = G.snap?.me, L = R?.life, at = [pos[0], pos[2]];
+    if (!me) return null;
+    // an animal within reach (care is offered only near: the sim lets you care for any animal from anywhere)
+    // of the animals within reach, one that still wants something today (an egg to collect, a pat) before the nearest
+    const near = L?.animalsNear(at, REACH_ANIMAL) || [];
+    const wants = x => { const a = (G.snap.animals || []).find(q => q.id === x.id); return a && (a.ready?.length || !a.today?.pet || (data.animals?.[a.kind]?.brush && !a.today?.brush)); };
+    const an = near.find(wants) || near[0];
+    if (an) {
+      const a = (G.snap.animals || []).find(x => x.id === an.id);
+      if (a) {
+        const row = data.animals?.[a.kind] || {};
+        const ready = a.ready?.length ? (row.product?.verb === 'milk' || a.kind === 'cow' || a.kind === 'goat' ? 'Milk' : a.kind === 'sheep' ? 'Shear' : 'Collect') : null;
+        const label = ready ? `${ready} ${a.name || ''}`.trim() : !a.today?.pet ? `Pet ${a.name || ''}`.trim() : row.brush && !a.today?.brush ? `Brush ${a.name || ''}`.trim() : `Pet ${a.name || ''}`.trim();
+        return { kind: 'animal', id: a.id, label, at: an.pos, d: an.d };
+      }
+    }
+    // a forage glint
+    let fbest = null;
+    for (const f of G.snap.forage || []) { const d = Math.hypot(f.at[0] - pos[0], f.at[1] - pos[2]); if (d <= REACH_FORAGE && (!fbest || d < fbest.d)) fbest = { kind: 'forage', id: f.id, label: itemName(f.item).length <= 8 ? `Pick ${itemName(f.item).toLowerCase()}` : 'Forage', at: f.at, d }; }
+    if (fbest) return fbest;
+    // an animal building's door (or the silo)
+    const b = L?.buildingsNear(at, REACH_DOOR)[0];
+    if (b) {
+      if (b.kind === 'silo') return { kind: 'silo', id: b.id, label: 'Load hay', at: b.door, d: b.d };
+      const v = (G.snap.buildings || []).find(x => x.id === b.id);
+      if (v && v.spaces) {
+        const label = (v.hopper || 0) < (v.animals || 0) ? 'Feed' : !v.water && v.animals ? 'Fill the water' : v.out ? 'Shut the doors' : 'Open the doors';
+        return { kind: 'building', id: b.id, label, at: b.door, d: b.d, verb: 'auto' };
+      }
+    }
+    // a tree in front (the bake's scatter and the farm's own trees: js/sim/ground.js G.trees, the sim's rows)
+    if (me.tools?.axe && G.ground?.trees) {
+      let tb = null;
+      for (const t of G.ground.trees(pos[0], pos[2], REACH_TREE + 0.6)) {
+        const d = Math.hypot(t.at[0] - pos[0], t.at[1] - pos[2]);
+        if (d > REACH_TREE + 0.6 || !ahead(pos, t.at, 1.0) || (tb && d >= tb.d)) continue;
+        const gone = src?.forest?.tree(t.key, {}) === null;
+        if (gone) continue;
+        const stump = (G.snap.forest?.stumps || []).some(x => x.key === t.key);
+        const young = t.stage === 'sapling' || t.stage === 'seed';
+        const wood = woodOf(data, t.species);
+        if (young || !wood) continue;                               // a shrub (hydrangea, hazel…) is not timber
+        // a fruit tree with fruit waiting: Pick first (B: use tree:<key> verb 'harvest'); chopping it is the next press after
+        const fruit = (G.snap.forest?.fruit || []).find(x => x.key === t.key && x.n > 0);
+        tb = fruit ? { kind: 'tree', id: t.key, species: t.species, label: `Pick ${itemName(fruit.item).toLowerCase()}${fruit.n > 1 && !/s$/.test(itemName(fruit.item)) ? 's' : ''}`, verb: 'harvest', at: t.at, d, fruit: true }
+          : wood.row.never ? { kind: 'tree', id: t.key, label: wood.row.why || "Can't be cut", ok: false, at: t.at, d }
+          : !stump && (t.stage === 'ancient' || t.species === 'ancient_oak') && me.tools.axe !== 'master' ? { kind: 'tree', id: t.key, label: 'Needs a Master axe', ok: false, at: t.at, d }
+          : { kind: 'tree', id: t.key, species: t.species, label: stump ? 'Clear the stump' : 'Chop', verb: stump ? 'clear' : 'chop', at: t.at, d };
+      }
+      if (tb) return tb;
+    }
+    // water in front, with a rod: Fish
+    if (me.tools?.fishing_rod && src?.terrain) {
+      const T = src.terrain();
+      // the sim casts along ITS facing (me.yaw), so the button offers Fish only when that way is water — past the shore,
+      // where a middling cast lands (a short one onto the beach says "No water there")
+      const yaw = me.yaw ?? G.yaw;
+      for (const r of [3, 5, 7]) {
+        const x = pos[0] + Math.sin(yaw) * r, z = pos[2] + Math.cos(yaw) * r;
+        if (T.waterAt(x, z)) return { kind: 'water', label: 'Fish', at: [x, z], d: r, r: 4 };
+      }
+    }
+    return null;
   }
   function doContext(c) {
-    if (!link || !c) return;
+    if (!link || !c || c.ok === false) return;
     if (c.kind === 'person') { send({ type: 'use', person: c.id, verb: 'talk' }); G.yaw = Math.atan2(c.at[0] - G.pred[0], c.at[1] - G.pred[2]); }
     else if (c.kind === 'shop') { send({ type: 'ui', op: 'open', shop: c.id, tab: 'buy' }); snd?.play('door'); }
     else if (c.kind === 'well') send({ type: 'use', thing: 'well', verb: 'refill' });
+    else if (c.kind === 'woodpile') { if (c.verb === 'split') { send({ type: 'use', thing: 'woodpile', verb: 'split', item: c.item }); snd?.play('split'); } else ui.open('woodpile'); }
+    else if (c.kind === 'stove') send({ type: 'use', thing: 'stove', verb: c.verb || 'auto' });
+    else if (c.kind === 'campfire') send({ type: 'use', thing: 'campfire', verb: 'auto' });
+    else if (c.kind === 'tree') { send({ type: 'use', thing: 'tree:' + c.id, verb: c.verb }); G.yaw = Math.atan2(c.at[0] - G.pred[0], c.at[1] - G.pred[2]); if (!c.fruit) snd?.play('chop'); G.treeSpecies.set(c.id, c.species); }
+    else if (c.kind === 'water') { send({ type: 'use', thing: 'water', verb: 'cast' }); G.castAt = performance.now(); }
+    else if (c.kind === 'forage') send({ type: 'use', thing: 'forage:' + c.id, verb: 'forage' });
+    else if (c.kind === 'animal') { send({ type: 'use', thing: 'animal:' + c.id, verb: 'auto' }); G.yaw = Math.atan2(c.at[0] - G.pred[0], c.at[1] - G.pred[2]); animalCall(c.id); }
+    else if (c.kind === 'building') send({ type: 'use', thing: 'building:' + c.id, verb: c.verb || 'auto' });
+    else if (c.kind === 'silo') send({ type: 'use', thing: 'silo', verb: 'load' });
     else send({ type: 'use', thing: c.kind, verb: 'open' });
   }
   const send = m => { G.sent.push(m.type === 'use' ? `${m.type}:${m.person || m.thing || 'tile'}` : `${m.type}:${m.op}`); if (G.sent.length > 40) G.sent.shift(); link?.send(m); };
@@ -363,6 +534,7 @@ export async function startApp() {
       else if (id === 'zoom_out') R.zoomStep(1);
       else if (id === 'backpack') ui.open('backpack');
       else if (id === 'journal') ui.open('journal', { tab: 'today' });
+      else if (id === 'map' || id === 'people' || id === 'skills') { if (!ui.windowsOpen()) ui.open(id); }
       else if (id === 'menu') { if (!ui.windowsOpen() && now - G.winClosedAt > 250) ui.open('menu'); }
       else if (id === 'tool_prev' || id === 'tool_next' || id.startsWith('slot_')) {
         const cur = me?.held?.slot ?? me?.hotbar ?? 0;
@@ -411,11 +583,14 @@ export async function startApp() {
     G.pred[1] = src.heightAt(G.pred[0], G.pred[2]);
     G.vel = [step[0] / Math.max(dt, 1e-3), 0, step[1] / Math.max(dt, 1e-3)];
     // ---- the context: a person / shop / thing in reach wins over the farm tile
-    const ctx = ui.windowsOpen() ? null : contextAt(G.pred);
+    const fishing = ['aim', 'wait', 'bite', 'reel'].includes(G.snap?.fishing?.phase) || performance.now() - G.castAt < 400;
+    const ctx = ui.windowsOpen() || fishing ? null : contextAt(G.pred);
     G.ctx = ctx;
-    if (ctx && ui.state.v.me) ui.state.v.me = { ...ui.state.v.me, act: { verb: ctx.kind, label: ctx.label, ok: true } };
+    if (ctx && ui.state.v.me) ui.state.v.me = { ...ui.state.v.me, act: { verb: ctx.kind, label: ctx.label, ok: ctx.ok !== false } };
+    else if (fishing && ui.state.v.me) { const ph = G.snap?.fishing?.phase; ui.state.v.me = { ...ui.state.v.me, act: { verb: 'fish', label: { aim: 'Cast', wait: 'Wait for a bite', bite: 'Hook it', reel: 'Reel' }[ph] || 'Fish', ok: true } }; }
     let actDown = f.act.down;
     if (ctx) { if (f.act.pressed) doContext(ctx); actDown = false; }
+    else if (fishing) { /* the held button is the cast's power, the bite's tap and the reel (the sim's in.act) */ }
     else if (f.act.pressed && me?.act?.ok) {
       const c = tileCentre(me.act.tile);
       if (c) {
@@ -463,16 +638,24 @@ export async function startApp() {
     }
     for (const id of [...G.folk.keys()]) if (!seen.has(id)) G.folk.delete(id);
     // ---- draw (after everything moved)
-    const tile = !ctx && me?.act && me.act.verb !== 'none' ? tileCentre(me.act.tile) : null;
+    const tile = !ctx && !fishing && me?.act && me.act.verb !== 'none' ? tileCentre(me.act.tile) : null;
     const act = tile ? { centre: tile, ok: me.act.ok !== false, row: f.act.row ? [] : undefined } : null;
-    R.frame(dt, { focus: { pos: G.pred, vel: G.vel }, clock: { minute: G.clockMin, season: c?.season || 'spring', day: c?.day || 1 }, act, people: [meView(Math.hypot(G.vel[0], G.vel[2])), ...folk] });
+    R.frame(dt, { focus: { pos: G.pred, vel: G.vel }, clock: { minute: G.clockMin, season: c?.season || 'spring', day: c?.day || 1 }, act, snap: G.snap, people: [meView(Math.hypot(G.vel[0], G.vel[2])), ...folk] });
+    // the fishing meter by the bobber (the farmer's head while aiming), every frame
+    if (G.snap?.fishing?.phase) {
+      const b = R.life?.bobber();
+      const p = b && G.snap.fishing.phase !== 'aim' ? R.screenOf(b) : R.screenOf([G.pred[0], G.pred[1] + 2.3, G.pred[2]]);
+      ui.fish?.place(p[0], p[1] - (b && G.snap.fishing.phase !== 'aim' ? 46 : 0));   // just above the bobber, which stays in sight
+    }
+    lifeSounds(dt);
     if (G.portrait) G.portraitDrawn = R.drawPortrait(G.portrait.person, G.portrait.rect);
     for (const [where, pn] of G.panels) {
-      if (!pn.el.isConnected) { G.panels.delete(where); if (![...G.panels.values()].some(q => q.person === pn.person)) R.people.unpin(pn.person); continue; }
-      pn.drawn = R.copyPortrait(pn.person, pn.el);
+      if (!pn.el.isConnected) { G.panels.delete(where); if (pn.person && ![...G.panels.values()].some(q => q.person === pn.person)) R.people.unpin(pn.person); continue; }
+      pn.drawn = pn.animal ? R.copyAnimal(pn.animal, pn.el) : R.copyPortrait(pn.person, pn.el);
     }
+    stillPortraits();
     // the desktop "E Water" label by the tile marker
-    const mk = tile ? R.screenOf([tile[0], src.heightAt(tile[0], tile[1]) + 0.6, tile[1]]) : ctx ? R.screenOf([G.pred[0], G.pred[1] + 2.2, G.pred[2]]) : null;
+    const mk = fishing ? null : tile ? R.screenOf([tile[0], src.heightAt(tile[0], tile[1]) + 0.6, tile[1]]) : ctx ? R.screenOf([G.pred[0], G.pred[1] + 2.2, G.pred[2]]) : null;
     ui.hud.marker(mk?.[0] ?? 0, mk?.[1] ?? 0, !!mk && !ui.windowsOpen());
     ui.frame(now);
     // ---- sound: footfalls by the ground underfoot, beds by the hour and the weather
@@ -509,9 +692,15 @@ export async function startApp() {
         stage: G.stage?.isConnected ? { drawn: !!G.stageDrawn } : null,
         windows: ui.windowsOpen(), inside: G.inside || 0, device: G.lastInput?.device || null, fps: Math.round(G.fps), render: R ? R.stats() : null,
         screenOfMe: R && G.screen === 'play' ? R.screenOf(G.pred) : null, sent: G.sent.slice(-12), recv: G.recv.slice(-12),
+        fishing: G.snap?.fishing ? { phase: G.snap.fishing.phase, result: G.snap.fishing.result || null, fish: G.snap.fishing.fish || null } : null,
+        life: R?.life ? R.life.stats : null, stills: [...G.stills.values()].map(x => ({ person: x.person, animal: x.animal, done: x.done })),
       };
     },
     things: () => THINGS.map(t => ({ kind: t.kind, id: t.id || null, at: t.at })),
+    /** round 2 for the browser checks: the drawn buildings (doors), animals, forage, woodpile, the forest view, trees near */
+    life: () => ({ buildings: R?.life?.buildings || [], animals: (G.snap?.animals || []).map(a => ({ ...a, at: R?.life?.animalAt(a.id)?.pos || null })), forage: G.snap?.forage || [], woodpile: G.snap?.woodpile || null, stove: G.snap?.stove || null, forest: G.snap?.forest || null, fire: FIRE }),
+    trees: (x, z, r = 6) => G.ground?.trees?.(x, z, r) || [],
+    waterAt: (x, z) => src?.terrain?.().waterAt(x, z) || null,
     tiles: () => ui.state.v.tiles,
     tileAt: (x, z) => R?.farm?.at?.(x, z) || null,
     saveNow: () => new Promise(ok => { const prev = G.onResume; G.onResume = () => { G.onResume = prev || null; ok(true); }; resumeNow(); }),

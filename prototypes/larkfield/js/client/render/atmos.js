@@ -38,7 +38,8 @@ const VERT_PARS = '#ifdef USE_FOG\n  varying vec3 vLfWorld;\n#endif';
 const VERT = '#ifdef USE_FOG\n  vLfWorld = cameraPosition + ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;\n#endif';
 export const ATMOS_GLSL = /* glsl */`
   uniform float uLfTime, uLfWet, uLfFogLight; uniform vec3 uLfFogCol; uniform vec4 uLfCloud; uniform vec2 uLfWind; uniform vec4 uLfFog;
-  float lfHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  // no sin(): sin of a big world coordinate is imprecise on phone GPUs (the noise went flat — one even shade everywhere)
+  float lfHash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   float lfNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(lfHash(i), lfHash(i + vec2(1, 0)), f.x), mix(lfHash(i + vec2(0, 1)), lfHash(i + vec2(1, 1)), f.x), f.y); }
   float lfClouds(vec2 p){ p = p * uLfCloud.y - uLfWind * uLfTime * uLfCloud.z * uLfCloud.y;

@@ -16,7 +16,9 @@ const BONUS_SKILLS = ['farming', 'forestry', 'ranching', 'foraging', 'cooking'];
 export function maxEnergy(p, data) {
   let m = tune(data, 'energy.max', 100);
   for (const s of BONUS_SKILLS) { const lv = p?.skills?.[s]?.level ?? 0; if (lv >= 5) m += 2; if (lv >= 10) m += 2; }
-  if (p?.buff?.id === 'warm') m += tune(data, 'energy.warmStartBonus', 20);
+  const bf = p?.buff?.id ? data?.recipes?._buffs?.[p.buff.id] : null;   // a dish's buff (Hard worker +20 …)
+  if (bf?.maxEnergy) m += bf.maxEnergy * (p.buff.double ? 2 : 1);
+  if (p?.warm || p?.buff?.id === 'warm_start') m += tune(data, 'energy.warmStartBonus', 20) + (p.warm?.extra || 0);   // Warm start (a dish's buff may replace the shown buff; the bigger bar stays)
   return m;
 }
 
@@ -50,4 +52,4 @@ export function passOutEnergy(p, data) { return Math.round(maxEnergy(p, data) * 
 
 export function rest(p, minutes, data) { return gain(p, Math.floor(minutes / 10) * tune(data, 'energy.benchPer10Min', 1), data); }
 
-export function warmStart(p, data) { p.buff = { id: 'warm', until: 'day' }; p.max = maxEnergy(p, data); return p.max; }
+export function warmStart(p, data, extra = 0) { p.warm = { extra }; if (!p.buff) p.buff = { id: 'warm_start', until: 'day' }; p.max = maxEnergy(p, data); return p.max; }

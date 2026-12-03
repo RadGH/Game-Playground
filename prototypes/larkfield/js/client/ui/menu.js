@@ -8,6 +8,7 @@ import { glyph } from './icons.js';
 import { registerWindow } from './index.js';
 import { bagLine } from './backpack.js';
 import { journalBadge } from './journal.js';
+import { waitingPerks, farmLevelView } from './skills.js';
 
 /** The rows: [id, glyph, name, live line fn | null, in play only]. `open` = a window name or a function. */
 export function menuRows(ui, { front = false } = {}) {
@@ -15,14 +16,18 @@ export function menuRows(ui, { front = false } = {}) {
   const rows = [
     { id: 'backpack', glyph: 'bag', name: 'Backpack', line: () => bagLine(v.me), play: true },
     { id: 'journal', glyph: 'book', name: 'Journal', line: () => { const b = journalBadge(v); return b.letters ? `${fmt(b.letters)} new ${b.letters === 1 ? 'letter' : 'letters'}` : b.requests ? `${fmt(b.requests)} ${b.requests === 1 ? 'request' : 'requests'} on the board` : ''; }, play: true },
+    { id: 'map', glyph: 'map', name: 'Map', line: () => (v.tracked ? 'Something tracked' : ''), play: true },
+    { id: 'people', glyph: 'people', name: 'People', line: () => { const n = Object.values(v.friends || {}).filter(f => f.met || f.pts > 0).length; return n ? `${fmt(n)} met` : ''; }, play: true },
+    { id: 'animals', glyph: 'sprout', name: 'Animals', line: () => { const a = v.animals || []; if (!a.length) return (v.pets || []).length ? `${fmt(v.pets.length)} ${v.pets.length === 1 ? 'pet' : 'pets'}` : ''; const hungry = a.filter(x => !x.today?.fed).length; return hungry ? `${fmt(hungry)} not fed yet` : `${fmt(a.length)} ${a.length === 1 ? 'animal' : 'animals'}, all fed`; }, play: true, show: () => (v.animals || []).length + (v.pets || []).length + (v.buildings || []).length > 0 },
+    { id: 'skills', glyph: 'star', name: 'Skills', line: () => { const w = waitingPerks(ui.data, v.me || {}); return w.length ? (w.length === 1 ? 'A perk to choose' : `${fmt(w.length)} perks to choose`) : `Farm Level ${fmt(farmLevelView(ui.data, v.farmLevel || v.farm?.farmLevel || {}, v.clock).level)}`; }, play: true, dot: () => waitingPerks(ui.data, v.me || {}).length > 0 },
     { id: 'settings', glyph: 'gear', name: 'Settings', line: null },
     { id: 'news', glyph: 'news', name: "What's new", line: null, dot: () => (ui.news?.unread || 0) > 0 },
     { id: 'report', glyph: 'bug', name: 'Report a bug', line: null },
     { id: 'credits', glyph: 'scroll', name: 'Credits', line: null },
     { id: 'quit', glyph: 'door', name: 'Save and quit', line: () => (v.room?.players?.length > 1 ? 'Leaves the farm; your friends play on' : 'Saves where you are'), play: true },
   ];
-  // later rounds add: Map (C12), People (C13), Skills (C8), Animals (C9), Town projects (C18), Garage (C19), Invite friends (C16)
-  return rows.filter(r => !(front && r.play));
+  // later rounds add: Town projects (C18), Garage (C19), Invite friends (C16)
+  return rows.filter(r => !(front && r.play) && (!r.show || r.show()));
 }
 
 function openMenu(ui, opts = {}) {

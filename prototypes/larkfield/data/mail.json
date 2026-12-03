@@ -1,5 +1,5 @@
 {
-  "_doc": "Letters (PLAN §2.21). from = a person (or council); when = the trigger (a date, an intro, a heart level, a project, weekly); text = the letter (plain, warm, era: no phones); attach = items / recipes / coins taken with \"Take\". {player.short} etc. are Lingo templates.",
+  "_doc": "Letters (PLAN §2.21). from = a person (or council); when = the trigger: { intro } (the introduction that sends it, through.letter), { heart: [person, level] } (a player's friendship reaches it; one letter per player), { after: letter id } (only once that letter came), { weekly }; subject + text = the letter (plain, warm, era: no phones; {player.short} and {farm.name} are filled in); attach = items / recipes / coins taken with \"Take\". Recipe letters come from data/recipes.json sources: { letter: person } at 2 hearts, { heart: [person, n] } at n.",
   "mabel_welcome": {
     "from": "mabel",
     "when": {
@@ -22,5 +22,494 @@
     "subject": "The week in Larkfield",
     "text": "{recap.lines}",
     "attach": []
+  },
+  "agnes_board": {
+    "from": "agnes",
+    "when": {
+      "intro": "project_board"
+    },
+    "subject": "The council board",
+    "text": "Dear {player.short}, the valley has a list of jobs that want doing, and the first is the Mill Road: trees came down across it in the flood. The board is in the post office. Anything you can spare helps. Agnes",
+    "attach": []
+  },
+  "margo_stall": {
+    "from": "margo",
+    "when": {
+      "intro": "fl3_stall"
+    },
+    "subject": "A stall of your own",
+    "text": "Word is your farm is coming on. There is a stall spot in the square with your name on it for Saturdays, once the market is running again. Bring crates. Margo",
+    "attach": []
+  },
+  "seed_swap_notice": {
+    "from": "council",
+    "when": {
+      "intro": "seed_swap"
+    },
+    "subject": "Seed Swap Fair",
+    "text": "Friday the 12th, in the square from noon. Bring five of anything you grew and go home with something you didn't.",
+    "attach": []
+  },
+  "fl5_letter": {
+    "from": "council",
+    "when": {
+      "intro": "fl5_ring"
+    },
+    "subject": "Farm Level 5",
+    "text": "The council notes Lark Hollow is a working farm again. Ring sprinklers are in at Pike's, the jeep and a trailer are for sale, and Hugo can build a coop from the first of summer.",
+    "attach": []
+  },
+  "blossom_notice": {
+    "from": "council",
+    "when": {
+      "intro": "blossom_walk"
+    },
+    "subject": "The Blossom Walk",
+    "text": "Friday the 26th, after supper: a slow walk through the orchard blossom to the flower clock. Everyone welcome.",
+    "attach": []
+  },
+  "mabel_summer": {
+    "from": "mabel",
+    "when": {
+      "intro": "summer_seeds"
+    },
+    "subject": "Summer seed is in",
+    "text": "Tomatoes, peppers, melons, sweetcorn, the lot. Your spring crops have a few days left in them, so pick what you can. Mabel",
+    "attach": []
+  },
+  "otto_heat": {
+    "from": "otto",
+    "when": {
+      "intro": "heat"
+    },
+    "subject": "Heat on the way",
+    "text": "From the radio shack: when it turns hot, water early and again after two. Straw mulch does the second watering for you. Otto",
+    "attach": []
+  },
+  "crier_board": {
+    "from": "council",
+    "when": {
+      "intro": "newspaper"
+    },
+    "subject": "The Valley Crier",
+    "text": "The Crier now prints a full price board every Monday and Thursday: everything you sell, up or down.",
+    "attach": []
+  },
+  "regatta_notice": {
+    "from": "council",
+    "when": {
+      "intro": "regatta"
+    },
+    "subject": "Lake Regatta",
+    "text": "Friday the 12th on Stillwater: rowing, a fishing contest from the pier, and a picnic on the shore.",
+    "attach": []
+  },
+  "june_kitchen": {
+    "from": "june",
+    "when": {
+      "intro": "kettle_project"
+    },
+    "subject": "A proper kitchen",
+    "text": "I cook for half the valley on two rings and a prayer. If the Kettle had a real kitchen I'd buy your produce every week. It's on the board now. June",
+    "attach": []
+  },
+  "fl7_letter": {
+    "from": "council",
+    "when": {
+      "intro": "fl7"
+    },
+    "subject": "Farm Level 7",
+    "text": "Master tools at Pike's, a stable and a horse, the mower and the waterer. The valley has noticed.",
+    "attach": []
+  },
+  "lantern_notice": {
+    "from": "council",
+    "when": {
+      "intro": "lantern_night"
+    },
+    "subject": "Lantern Night",
+    "text": "Friday the 26th: paper lanterns on the river after dark. Bring one, or make one at the hall.",
+    "attach": []
+  },
+  "mabel_autumn": {
+    "from": "mabel",
+    "when": {
+      "intro": "autumn_seeds"
+    },
+    "subject": "Autumn seed",
+    "text": "Pumpkins, squash, leeks, beetroot. Autumn pays best of all if you've kept your soil good. Mabel",
+    "attach": []
+  },
+  "fl8_letter": {
+    "from": "council",
+    "when": {
+      "intro": "fl8"
+    },
+    "subject": "Farm Level 8",
+    "text": "The harvester, big sprinklers, pigs and rabbits, and Pilar's prize feed.",
+    "attach": []
+  },
+  "show_notice": {
+    "from": "council",
+    "when": {
+      "intro": "harvest_show"
+    },
+    "subject": "The Harvest Show",
+    "text": "Friday the 12th in the square. One entry a class; the judges are strict but fair.",
+    "attach": []
+  },
+  "calvin_bus": {
+    "from": "calvin",
+    "when": {
+      "intro": "school_bus"
+    },
+    "subject": "The old bus",
+    "text": "The school bus has sat in my yard since the bridge went. With a bit of help from the council fund I could have it running four times a day. Calvin",
+    "attach": []
+  },
+  "fl9_letter": {
+    "from": "council",
+    "when": {
+      "intro": "fl9"
+    },
+    "subject": "Farm Level 9",
+    "text": "The box truck, drip lines and the snow plough are yours to buy.",
+    "attach": []
+  },
+  "cider_notice": {
+    "from": "council",
+    "when": {
+      "intro": "cider_pressing"
+    },
+    "subject": "Cider Pressing and Barn Dance",
+    "text": "Friday the 26th at Coldwell farm: bring apples if you have them, and your dancing shoes.",
+    "attach": []
+  },
+  "derby_notice": {
+    "from": "council",
+    "when": {
+      "intro": "ice_derby"
+    },
+    "subject": "Ice Derby",
+    "text": "Friday the 12th on the tarn, if the ice holds: the biggest fish through the ice wins.",
+    "attach": []
+  },
+  "fl10_letter": {
+    "from": "council",
+    "when": {
+      "intro": "fl10"
+    },
+    "subject": "Farm Level 10",
+    "text": "A sign for the farm gate, and a first look at next year's seed catalogue.",
+    "attach": []
+  },
+  "long_night_notice": {
+    "from": "council",
+    "when": {
+      "intro": "long_night"
+    },
+    "subject": "Long Night Market",
+    "text": "Friday the 26th: the square lit up all evening, stalls, cocoa and music.",
+    "attach": []
+  },
+  "year_review": {
+    "from": "agnes",
+    "when": {
+      "intro": "year_review"
+    },
+    "subject": "A year at Lark Hollow",
+    "text": "Dear {player.short}, a year ago the farm was nettles and a broken gate. Look at it now. Thank you, from all of us. Agnes",
+    "attach": []
+  },
+  "recipe_nettle_soup": {
+    "from": "mabel",
+    "when": {
+      "heart": [
+        "mabel",
+        4
+      ]
+    },
+    "subject": "A recipe: Nettle soup",
+    "text": "Don't laugh, but nettles make the best soup in spring. Nettle soup, from Mabel.",
+    "attach": [
+      {
+        "recipe": "nettle_soup"
+      }
+    ]
+  },
+  "recipe_leek_potato_soup": {
+    "from": "ezra",
+    "when": {
+      "heart": [
+        "ezra",
+        2
+      ]
+    },
+    "subject": "A recipe: Leek and potato soup",
+    "text": "My late wife made this every Sunday. I've written it out as best I remember. Leek and potato soup, from Ezra.",
+    "attach": [
+      {
+        "recipe": "leek_potato_soup"
+      }
+    ]
+  },
+  "recipe_hearty_stew": {
+    "from": "hugo",
+    "when": {
+      "heart": [
+        "hugo",
+        2
+      ]
+    },
+    "subject": "A recipe: Hearty stew",
+    "text": "Builders eat like horses. This keeps me going till dark. Hearty stew, from Hugo.",
+    "attach": [
+      {
+        "recipe": "hearty_stew"
+      }
+    ]
+  },
+  "recipe_potato_bake": {
+    "from": "teodor",
+    "when": {
+      "heart": [
+        "teodor",
+        4
+      ]
+    },
+    "subject": "A recipe: Potato bake",
+    "text": "A good, plain dish. My mother's. Potato bake, from Teodor.",
+    "attach": [
+      {
+        "recipe": "potato_bake"
+      }
+    ]
+  },
+  "recipe_mushroom_omelette": {
+    "from": "hollis",
+    "when": {
+      "heart": [
+        "hollis",
+        2
+      ]
+    },
+    "subject": "A recipe: Mushroom omelette",
+    "text": "What the wood gives, the pan finishes. Try this one. Mushroom omelette, from Hollis.",
+    "attach": [
+      {
+        "recipe": "mushroom_omelette"
+      }
+    ]
+  },
+  "recipe_mushroom_toast": {
+    "from": "hollis",
+    "when": {
+      "heart": [
+        "hollis",
+        2
+      ],
+      "after": "recipe_mushroom_omelette"
+    },
+    "subject": "A recipe: Mushroom toast",
+    "text": "What the wood gives, the pan finishes. Try this one. Mushroom toast, from Hollis.",
+    "attach": [
+      {
+        "recipe": "mushroom_toast"
+      }
+    ]
+  },
+  "recipe_herb_omelette": {
+    "from": "hollis",
+    "when": {
+      "heart": [
+        "hollis",
+        2
+      ],
+      "after": "recipe_mushroom_toast"
+    },
+    "subject": "A recipe: Herb omelette",
+    "text": "What the wood gives, the pan finishes. Try this one. Herb omelette, from Hollis.",
+    "attach": [
+      {
+        "recipe": "herb_omelette"
+      }
+    ]
+  },
+  "recipe_fish_pie": {
+    "from": "fergus",
+    "when": {
+      "heart": [
+        "fergus",
+        2
+      ]
+    },
+    "subject": "A recipe: Fish pie",
+    "text": "A fish is only half caught till it's in a pie. Fish pie, from Fergus.",
+    "attach": [
+      {
+        "recipe": "fish_pie"
+      }
+    ]
+  },
+  "recipe_campfire_trout": {
+    "from": "bram",
+    "when": {
+      "heart": [
+        "bram",
+        4
+      ]
+    },
+    "subject": "A recipe: Campfire trout",
+    "text": "Over a campfire is the only way. Campfire trout, from Bram.",
+    "attach": [
+      {
+        "recipe": "campfire_trout"
+      }
+    ]
+  },
+  "recipe_blueberry_pancakes": {
+    "from": "otto",
+    "when": {
+      "heart": [
+        "otto",
+        4
+      ]
+    },
+    "subject": "A recipe: Blueberry pancakes",
+    "text": "Breakfast for a forecaster: up early, eat well. Blueberry pancakes, from Otto.",
+    "attach": [
+      {
+        "recipe": "blueberry_pancakes"
+      }
+    ]
+  },
+  "recipe_strawberry_shortcake": {
+    "from": "delphine",
+    "when": {
+      "heart": [
+        "delphine",
+        4
+      ]
+    },
+    "subject": "A recipe: Strawberry shortcake",
+    "text": "From my bakery book, the page with the most flour on it. Strawberry shortcake, from Delphine.",
+    "attach": [
+      {
+        "recipe": "strawberry_shortcake"
+      }
+    ]
+  },
+  "recipe_rhubarb_crumble": {
+    "from": "agnes",
+    "when": {
+      "heart": [
+        "agnes",
+        4
+      ]
+    },
+    "subject": "A recipe: Rhubarb crumble",
+    "text": "The council's favourite, and mine. Rhubarb crumble, from Agnes.",
+    "attach": [
+      {
+        "recipe": "rhubarb_crumble"
+      }
+    ]
+  },
+  "recipe_plum_cake": {
+    "from": "elsie",
+    "when": {
+      "heart": [
+        "elsie",
+        4
+      ]
+    },
+    "subject": "A recipe: Plum cake",
+    "text": "From an old cookery book in the library stacks. Plum cake, from Elsie.",
+    "attach": [
+      {
+        "recipe": "plum_cake"
+      }
+    ]
+  },
+  "recipe_honey_bread": {
+    "from": "delphine",
+    "when": {
+      "heart": [
+        "delphine",
+        6
+      ]
+    },
+    "subject": "A recipe: Honey bread",
+    "text": "From my bakery book, the page with the most flour on it. Honey bread, from Delphine.",
+    "attach": [
+      {
+        "recipe": "honey_bread"
+      }
+    ]
+  },
+  "recipe_scones": {
+    "from": "delphine",
+    "when": {
+      "heart": [
+        "delphine",
+        2
+      ]
+    },
+    "subject": "A recipe: Scones",
+    "text": "From my bakery book, the page with the most flour on it. Scones, from Delphine.",
+    "attach": [
+      {
+        "recipe": "scones"
+      }
+    ]
+  },
+  "recipe_restoring_broth": {
+    "from": "iris",
+    "when": {
+      "heart": [
+        "iris",
+        8
+      ]
+    },
+    "subject": "A recipe: Restoring broth",
+    "text": "For anyone who has been working too hard. Restoring broth, from Iris.",
+    "attach": [
+      {
+        "recipe": "restoring_broth"
+      }
+    ]
+  },
+  "recipe_lake_platter": {
+    "from": "tamsin",
+    "when": {
+      "heart": [
+        "tamsin",
+        2
+      ]
+    },
+    "subject": "A recipe: Lake platter",
+    "text": "Out on the isle we eat what the lake brings. Lake platter, from Tamsin.",
+    "attach": [
+      {
+        "recipe": "lake_platter"
+      }
+    ]
+  },
+  "fergus_lure": {
+    "from": "fergus",
+    "when": {
+      "heart": [
+        "fergus",
+        10
+      ]
+    },
+    "subject": "My lucky lure",
+    "text": "Forty years on the lake and this lure never let me down. Old Brass only looks at this one, they say. It's yours now. Fergus",
+    "attach": [
+      {
+        "item": "lucky_lure",
+        "n": 1
+      }
+    ]
   }
 }

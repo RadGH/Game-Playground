@@ -443,6 +443,42 @@ into the body (not Blender files), so they were **recreated** with the `held` pi
   (9–14 % at size 1, 11 % now). Open Codex in the run: 8 % → 21 % (man), 2 % → 4 % (woman); Sealed Folio at a walk 5 % → 8 %.
   The fix is a hand offset for lanterns (hang them further out) or a calmer off hand in the run, not size.
 
+### 2k. Extra clips — the animation round (2026-12-03, checklist F1) — `js/anims-*.js`, no Blender
+
+Files: `js/anims-catalog.js` (data only: KITS, EXTRA, TONES, weapon kinds, `attacksFor`), `js/anims-extra.js`
+(`addAnims(t)`: the retarget, the bow, playing), `js/anims-run.js` (the run), `js/anims-bow.js` (bow timing + trunk),
+`data/anims/chibi-<kit>.json` (sampled Chibi clips). Tools: `tools/anim-bake.mjs` (sampler), `tools/anim-sheet.*` +
+`tests/anim-round.mjs` (pictures and numbers), `tests/anims.test.js` (unit).
+
+1. **Add a Chibi clip**: put its Chibi name in the right kit's `clips` (KITS — the kit is what the Chibi rig holds while
+   it is sampled, because Chibi carries a weapon by what the hands hold), then one EXTRA row: Tabard name, kit, source,
+   plain label, group, `hands` (one / two / dual / shield / focus / free / keep), optional `tone`, `gap`, `reach`.
+   Run `node avatar-3d/tabard/tools/anim-bake.mjs <kit>` (browser lock; writes `data/anims/chibi-<kit>.json`).
+2. **Check**: `node avatar-3d/tabard/tests/anim-round.mjs build` (every clip on both bodies: build time, leg / off-hand
+   IK misses, wrist overflow, weapon-in-body left over), `… one <clip>` (a quick strip in `build/`), `… sheets [group]`,
+   `… strips`, `… slide` (foot sliding for run / walk / old run). Then `qa.sh` — qa-anim plays every extra clip alone
+   and from idle and back; qa-poke has robe / belt / glove-cuff cases for a sample of them.
+3. **Knobs**: `TONES` (how much of Chibi's cartoon hip / chest turn, lean, stance a clip keeps: combat, soft for emotes,
+   full for lying / sitting / swimming / riding, spin for spins); `gap` = where the off hand takes the handle, metres
+   from the main fist along the weapon (negative = toward the pommel: great weapons -0.1; spears 0.42, staffs 0.4,
+   crossbow 0.2 — the widest the arm can reach is picked per clip); `reach` = hands placed by IK from the chest / head.
+   The run: `RUN` in `anims-run.js`. The bow: `BOW` + `bowPlan` in `anims-bow.js`.
+
+Lessons (each one cost a round of pictures):
+- **The sampler's first frame was the previous clip.** Chibi's actor shows a newly set clip one update late; two tiny
+  updates before sampling (backpedal started lying down, the boat started swimming).
+- **Wrist twist split in the wrong frame** (test A): half the twist went to the forearm and the leftover was applied
+  in the hand's bind frame — harmless for swords, but it pointed a crossbow at the ground. The hand now takes exactly
+  what is left after the forearm's share.
+- **Chibi's hands can't be copied for grips**: its ball hands hold a blade along the forearm (no wrist can) and its off
+  hand only hovers 20–35 cm beside a haft at Tabard's size. So: wrist ≤ 55° (a glove cuff hides that; 80° poked through
+  it), the rest turned at the shoulder; off hands go to a fixed `gap` on the handle, the weapon slides toward the off
+  shoulder when out of reach, and the hand lets go where it still can't reach.
+- **Spins must keep the whole turn**: a toned-down turn past 180° flips the other way (an 80° one-frame pop).
+- **Loops must meet themselves**: Chibi's guard starts from rest — the last 25 % blends into the first frame.
+- **Foot sliding at touchdown**: the swing path ended on the ball while the foot landed on the heel (1.3 cm skid in the
+  last 1/100 s). The swing path now moves from ball (toe-off) to heel (landing), both at ground speed: 0.4–0.5 cm per step.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

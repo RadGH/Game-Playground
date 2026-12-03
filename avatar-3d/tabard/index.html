@@ -59,8 +59,10 @@
         <div id="d-slots" class="tb-slots"></div>
       </section>
       <section class="tb-card">
-        <h2>Motion</h2>
-        <div class="tb-chips" id="d-clips"></div>
+        <h2>Motion <small class="tb-note" id="d-clip-now"></small></h2>
+        <div class="tb-chips tb-clip-groups" id="d-clip-groups" aria-label="Kinds of motion"></div>
+        <div class="tb-chips tb-clip-list" id="d-clips" aria-label="Clips"></div>
+        <div class="tb-speed"><span>Speed</span><div class="tb-chips" id="d-speed"></div></div>
         <label class="tb-range">Calmer posture <output id="d-calm-out"></output>
           <input type="range" id="d-calm" min="0" max="100" step="5"></label>
         <label class="tb-check"><input type="checkbox" id="d-spin"> Turn slowly</label>

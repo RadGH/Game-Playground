@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Chibi motion bake</title>
+<script type="importmap">{ "imports": { "three": "../../../vendor/three/three.module.js", "three/addons/": "../../../vendor/three/addons/" } }</script>
+</head><body><pre id="out">baking…</pre>
+<script type="module">
+// Samples Chibi 2.6's own clips on a real Chibi 2.6 rig, one rig per weapon kit (what the hands hold decides how a Chibi
+// clip carries it), and keeps per frame every bone's turn and place in the body's own frame. js/anims-extra.js retargets
+// these onto Tabard. Run by tools/anim-bake.mjs -> data/anims/chibi-<kit>.json. Same input, same output (no randomness
+// is used by the sampled clips; the eyes are not sampled).
+import * as THREE from 'three';
+import '../../js/chibi2-motion-dual.js';
+import '../../js/chibi2-motion-rest.js';
+import '../../js/chibi2-motion-prof.js';
+import '../../js/chibi25-motion.js';
+import { CHIBI2_CLIP_SECONDS, ONE_SHOTS, HANDS_FREE } from '../../js/chibi2-motion.js';
+import { CHIBI2_DUAL_SECONDS } from '../../js/chibi2-motion-dual.js';
+import { CHIBI2_REST_SECONDS } from '../../js/chibi2-motion-rest.js';
+import { CHIBI2_PROF_SECONDS } from '../../js/chibi2-motion-prof.js';
+import { CHIBI25_MOVE_SECONDS } from '../../js/chibi25-motion.js';
+import { createChibi26Character } from '../../js/chibi26.js';
+import { normalizeForChibi26 } from '../../js/chibi26-adapter.js';
+import { KITS } from '../js/anims-catalog.js';
+const SECONDS = { ...CHIBI2_CLIP_SECONDS, ...CHIBI2_DUAL_SECONDS, ...CHIBI2_REST_SECONDS, ...CHIBI2_PROF_SECONDS, ...CHIBI25_MOVE_SECONDS, seated: 1, drive: 1.2 };
+// clips registered from other files say oneShot / handsFree themselves; read what the actor does with them instead
+const LOOPED = new Set(['fishWait', 'fishReel', 'swimCrawl', 'swimTread', 'sitHold', 'profMine', 'profChop', 'profGather', 'profSkin', 'profHammer', 'profStitch', 'profStir', 'sprint', 'backpedal', 'strafeL', 'strafeR', 'seated', 'drive']);
+const ONCE_EXTRA = new Set(['dualSlashR', 'dualSlashL', 'dualCross', 'dualStabR', 'dualStabL', 'dualFlurry', 'twinChopR', 'twinChopL', 'twinCrash', 'fishCast', 'fishShow', 'standUp']);
+const FREE_EXTRA = new Set(['fishCast', 'fishWait', 'fishReel', 'fishShow', 'swimCrawl', 'swimTread', 'sitHold', 'profMine', 'profChop', 'profGather', 'profSkin', 'profHammer', 'profStitch', 'profStir']);
+const r4 = v => Math.round(v * 1e4) / 1e4;
+const only = new URL(location.href).searchParams.get('kits');
+const out = {};
+const q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), inv = new THREE.Matrix4(), m = new THREE.Matrix4();
+for (const [key, kit] of Object.entries(KITS)) {
+  if (only && !only.split(',').includes(key)) continue;
+  const look = normalizeForChibi26({ body: { race: 'human', form: 'masc', height: 0.5, width: 0.5, headSize: 0.5 }, held: { id: kit.held, color: '#999' }, offhand: { id: kit.off, color: '#999' } });
+  const clips = [...new Set([...kit.clips, 'idle'])];
+  const a = await createChibi26Character(look, { anims: clips });
+  const bones = a.skeleton.bones.filter(b => !/^(eye|pupil|jaw|mouth|eyelid|skirt)/.test(b.name));
+  const rec = () => { a.group.updateMatrixWorld(true); inv.copy(a.group.matrixWorld).invert();
+    return bones.flatMap(b => { m.copy(inv).multiply(b.matrixWorld); m.decompose(p, q, s); return [...p.toArray(), ...q.toArray()].map(r4); }); };
+  const rig = { names: bones.map(b => b.name), parents: bones.map(b => b.parent?.isBone ? b.parent.name : null), hold: a.hold || null };
+  { const keep = bones.map(b => [b, b.quaternion.clone(), b.position.clone()]); a.skeleton.pose(); rig.rest = rec(); for (const [b, qq, pp] of keep) { b.quaternion.copy(qq); b.position.copy(pp); } }
+  const file = { format: 'tabard-chibi-src-1', kit: key, held: kit.held, off: kit.off, rig, clips: {} };
+  for (const clip of kit.clips) {
+    const seconds = SECONDS[clip] || 1, fps = seconds <= 1.25 ? 30 : 20;
+    const once = ONE_SHOTS.has(clip) || ONCE_EXTRA.has(clip), handsFree = HANDS_FREE.has(clip) || FREE_EXTRA.has(clip);
+    const N = Math.round(seconds * fps), frames = [];
+    a.setAnim(clip, 0, true); a.update(1e-6); a.update(1e-6);   // the actor shows a new clip one update late: without this the first frame was the previous clip's
+    for (let f = 0; f <= N; f++) { if (f) a.update(seconds / N); frames.push(rec()); }
+    file.clips[clip] = { seconds, fps: N / seconds, once: once && !LOOPED.has(clip), handsFree, frames };
+  }
+  out[key] = file;
+  a.dispose?.();
+}
+window.__bake = out; document.getElementById('out').textContent = 'done ' + Object.keys(out).join(' ');
+</script></body></html>

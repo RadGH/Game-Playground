@@ -1,0 +1,53 @@
+// Tabard extra clips (js/anims-catalog.js + data/anims/): every clip has its Chibi source baked, every held item in
+// data/items.json is a known kind with fitting attacks, and the attacks named exist. node --test avatar-3d/tabard/tests/anims.test.js
+// (The clips themselves are built in a browser: tests/anim-round.mjs build / slide.)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { KITS, EXTRA, TONES, GROUP_ORDER, LIBRARY_GROUPS, WEAPON_ATTACKS, OFFHAND_ATTACKS, weaponKind, attacksFor } from '../js/anims-catalog.js';
+
+const T = join(dirname(fileURLToPath(import.meta.url)), '..');
+const items = JSON.parse(readFileSync(join(T, 'data', 'items.json'), 'utf8')).items;
+const LIBRARY = ['idle', 'walk', 'run', 'runOld', 'sprint', 'attack', 'ready', 'cast', 'channel', 'punch', 'hit', 'death', 'talk', 'sit', 'dance', 'jump', 'roll', 'interact', 'formal', 'crouch'];
+
+test('every extra clip has its Chibi source sampled in data/anims/', () => {
+  const files = {};
+  for (const [name, c] of Object.entries(EXTRA)) {
+    assert.ok(GROUP_ORDER.includes(c.group), `${name}: group ${c.group}`);
+    assert.ok(c.label && !/chibi/i.test(c.label), `${name}: plain label`);
+    if (!c.kit) continue;
+    assert.ok(KITS[c.kit]?.clips.includes(c.src), `${name}: ${c.kit}:${c.src} is in KITS`);
+    const f = join(T, 'data', 'anims', `chibi-${c.kit}.json`);
+    assert.ok(existsSync(f), `${f} baked (tools/anim-bake.mjs)`);
+    files[c.kit] ??= JSON.parse(readFileSync(f, 'utf8'));
+    const src = files[c.kit].clips[c.src];
+    assert.ok(src && src.frames.length >= 8, `${name}: frames`);
+    assert.equal(src.frames[0].length, files[c.kit].rig.names.length * 7, `${name}: 7 numbers per bone`);
+    if (c.tone) assert.ok(TONES[c.tone], `${name}: tone`);
+  }
+});
+
+test('every held item is a known kind and has fitting attacks', () => {
+  const kinds = {};
+  for (const [id, it] of Object.entries(items)) {
+    if (!['mainhand', 'offhand'].includes(it.slot)) continue;
+    const k = weaponKind(id, it.name); assert.ok(k, id);
+    (kinds[k] ||= []).push(id);
+    if (it.slot === 'mainhand') assert.ok(WEAPON_ATTACKS[k], `${id} (${k}) has main-hand attacks`);
+    const list = it.slot === 'mainhand' ? attacksFor(id, null, items) : attacksFor('sword_arming', id, items);
+    assert.ok(list.length > 0, id);
+  }
+  // the kinds the round promised (owner F1): each present in items.json
+  for (const k of ['sword', 'haft', 'dagger', 'spear', 'staff', 'wand', 'bow', 'crossbow', 'twohander', 'shield', 'orb', 'tome', 'quiver']) assert.ok(kinds[k]?.length, `items.json has ${k}`);
+  assert.equal(weaponKind('wpn_quiver_hunt', "Huntsman's Quiver"), 'quiver');
+  assert.equal(weaponKind('wpn_gaxe_bardiche', "Reaper's Bardiche"), 'twohander');
+  assert.equal(weaponKind('wpn_mace_crownhead', 'Crownhead Sceptre'), 'haft');
+  assert.equal(weaponKind('wpn_xbow_wrenwing', 'Wrenwing Hand Crossbow'), 'crossbow');
+});
+
+test('every attack named in the tables is a clip', () => {
+  const all = new Set([...Object.keys(EXTRA), ...LIBRARY]);
+  for (const list of [...Object.values(WEAPON_ATTACKS), ...Object.values(OFFHAND_ATTACKS), ...Object.values(LIBRARY_GROUPS)]) for (const n of list) assert.ok(all.has(n), n);
+});

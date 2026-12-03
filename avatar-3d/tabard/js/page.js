@@ -10,6 +10,8 @@ import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, preset
 import { fmt } from '../../../shared/format.js';
 import { bannerPage } from './banner-page.js';
 import { padNav } from './pad-nav.js';
+import { addAnims } from './anims-extra.js';
+import { EXTRA, GROUP_ORDER, LIBRARY_GROUPS, attacksFor } from './anims-catalog.js';
 
 const q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
@@ -27,7 +29,12 @@ view.scene.add(new THREE.AmbientLight(0xfff4e6, 1.1));
 const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshLambertMaterial({ color: 0x2b3039 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; view.scene.add(floor);
 const BODY_NAMES = { male: 'Man', female: 'Woman' };
-const DRESS_CLIPS = ['idle', 'walk', 'run', 'ready', 'attack', 'cast', 'channel', 'talk', 'dance', 'hit', 'death', 'sit'];
+// Motion picker (animation round 2026-12-03): every clip, grouped by kind; 'Fits what you hold' first. Library names
+// (js/tabard.js CLIP_NAMES) and the extras (js/anims-catalog.js EXTRA) side by side; one-shots repeat after a short pause.
+const LIB_LABEL = { ...CLIP_NAMES, run: 'Run', runOld: 'Old run (library)' };
+const clipLabel = id => EXTRA[id]?.label || LIB_LABEL[id] || id;
+const groupClips = g => [...(LIBRARY_GROUPS[g] || []), ...Object.keys(EXTRA).filter(k => EXTRA[k].group === g)];
+const SPEEDS = [[1, 'Normal'], [0.5, 'Half'], [0.25, 'Quarter']];
 const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
 
 function chip(label, on, onClick) {
@@ -54,7 +61,7 @@ view.addTicker(dt => { if (T.__freeze) return; for (const a of T.actors) a.updat
 const HAIR_COLORS = [['Black', '#1d1714'], ['Dark brown', '#3b2618'], ['Brown', '#5a3a22'], ['Chestnut', '#7a4a2a'], ['Auburn', '#8a3a20'],
   ['Ginger', '#b4602c'], ['Honey', '#b8894a'], ['Blonde', '#d8b878'], ['Ash', '#9a8f80'], ['Grey', '#8a8a8a'], ['White', '#e8e4dc'],
   ['Teal', '#2f7f7a'], ['Violet', '#6a3f8f'], ['Rose', '#b04a6a']];
-const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', calm: 60, spin: false, actor: null, preset: null, missing: [] };
+const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', group: q.get('group') || null, speed: 1, calm: 60, spin: false, actor: null, preset: null, missing: [] };
 // The traveller's look is kept as a shared appearance preset (js/preset.js) — the same JSON Oathwild and Wyrmroad read.
 // ?look=<preset JSON> loads one; with no ?set / ?hair / ?look the last look made here comes back (this browser only).
 const LOOK_KEY = TRAVELLER_KEY;   // 'tabard.look': the traveller Oathwild's and Wyrmroad's creators offer
@@ -69,12 +76,21 @@ async function showDress() {
   const set = D.items.sets[dress.set];
   const r = dress.preset ? resolvePreset({ ...dress.preset, body: dress.body }, { data: D }) : null;
   dress.missing = r ? r.missing : [];
-  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: dress.clip, calm: dress.calm / 100, keepCanvas: true,
+  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: 'idle', calm: dress.calm / 100, keepCanvas: true,
     banner: r ? r.banner : dress.preset?.banner ?? null, bannerOn: r ? r.bannerOn : null });   // the atlas preview shows its live canvas; the look's banner
   if (dress.hair && !r) await a.setLook({ ...(a.look || defaultLook(a.body)), hair: dress.hair });
+  await addAnims(a);                                  // the extra clips (js/anims-extra.js): t.play knows them now
+  a._mixer.timeScale = dress.speed;
+  a.play(dress.clip, 0);
   view.scene.add(a.group); T.actors = [a]; dress.actor = a;
   view.controls.target.set(0, 1.0, 0); view.camera.position.set(0.9, 1.5, 3.6); view.controls.update();
-  tick = dt => { if (dress.spin) a.group.rotation.y += dt * 0.5; };
+  let waitAgain = 0;
+  tick = dt => {
+    if (dress.spin) a.group.rotation.y += dt * 0.5;
+    // a one-shot that has finished plays again after a short pause, so a picked attack keeps showing
+    const act = a._mixer._actions.find(x => x.isRunning() || (x.enabled && x.getEffectiveWeight() > 0.99));
+    if (act && act.loop === THREE.LoopOnce && act.time >= act.getClip().duration - 1e-3) { waitAgain += dt; if (waitAgain > 0.8) { waitAgain = 0; a.play(dress.clip, 0.2); } } else waitAgain = 0;
+  };
   const atlas = $('#d-atlas'); atlas.replaceChildren(a.canvas);
   loading(false); drawDress(); if (!r) keepLook(); else drawLookNote();
 }
@@ -111,11 +127,23 @@ function drawDress() {
     row.append(name, chips); return row;
   }));
   drawHair(a); drawFace(a);
-  chipsInto($('#d-clips'), DRESS_CLIPS.map(c => [c, CLIP_NAMES[c]]), id => id === dress.clip, id => { dress.clip = id; a.play(id); });
+  drawMotion(a);
   $('#d-calm').value = dress.calm; $('#d-calm-out').textContent = `${fmt(dress.calm, { decimals: 0 })}%`;
   const s = a.stats();
   statsInto($('#d-stats'), [['Triangles', fmt(s.triangles, { decimals: 0 })], ['Draw calls', fmt(s.draws, { decimals: 0 })],
     ['Bones', fmt(s.bones, { decimals: 0 })], ['Body texture', s.texture + ' px']]);
+}
+/** Motion: group chips, the group's clips, speed. */
+function drawMotion(a) {
+  const fits = attacksFor(a.worn.mainhand, a.worn.offhand, D.items.items);
+  const groups = [['fits', 'Fits what you hold'], ...GROUP_ORDER.map(g => [g, g])];
+  if (!dress.group) dress.group = Object.keys(EXTRA).includes(dress.clip) ? EXTRA[dress.clip].group : 'Move';
+  const pickClip = id => { dress.clip = id; a.play(id); const u = new URL(location.href); u.searchParams.set('clip', id); u.searchParams.set('group', dress.group); history.replaceState(null, '', u); };
+  chipsInto($('#d-clip-groups'), groups, id => id === dress.group, id => { dress.group = id; drawMotion(a); });
+  const list = dress.group === 'fits' ? fits : groupClips(dress.group);
+  chipsInto($('#d-clips'), list.map(c => [c, clipLabel(c)]), id => id === dress.clip, pickClip);
+  chipsInto($('#d-speed'), SPEEDS, k => k === dress.speed, k => { dress.speed = k; a._mixer.timeScale = k; });
+  $('#d-clip-now').textContent = clipLabel(dress.clip);
 }
 /** Hair: 25 style chips + colour swatches, driving the look's hair (api.setLook keeps the rest of the look). */
 function drawHair(a) {

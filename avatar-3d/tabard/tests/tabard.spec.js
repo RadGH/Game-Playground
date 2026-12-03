@@ -154,3 +154,40 @@ test('capes: the split cape swings as two tails, the hooded cloak keeps its hood
   expect(r.cloths).toBe(1);
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
+
+test('motion picker: kinds of motion, an extra clip plays (weapon aimed, empty hands hide it), speed, phone fit', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=knight');
+  await ready(page);
+  await page.getByRole('button', { name: 'Fits what you hold' }).click();
+  await page.getByRole('button', { name: 'Shield bash' }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].clip === 'bash', null, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Emotes', exact: true }).click();
+  await page.getByRole('button', { name: 'Wave', exact: true }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].clip === 'wave', null, { timeout: 30_000 });
+  await page.waitForTimeout(800);
+  // empty-hand clip: the sword and shield are hidden while it plays
+  const hidden = await page.evaluate(() => { let h = 0; window.__tabard.actors[0].group.traverse(o => { if (o.userData.tbHidden) h++; }); return h; });
+  expect(hidden).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Half', exact: true }).click();
+  expect(await page.evaluate(() => window.__tabard.actors[0]._mixer.timeScale)).toBe(0.5);
+  await page.getByRole('button', { name: 'Move', exact: true }).click();
+  await page.getByRole('button', { name: 'Run (new)' }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].clip === 'run', null, { timeout: 30_000 });
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('animation compare page: old vs new run and test A vs new bow load and play', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('avatar-3d/tabard/anim-test/compare/live.html');
+  await page.waitForFunction(() => window.__ab?.ready(), null, { timeout: 90_000 });
+  for (const label of ['Run: old vs NEW', 'Bow: test A vs NEW']) {
+    await page.getByRole('button', { name: label }).click();
+    await page.waitForFunction(() => window.__ab.ready() && !document.querySelector('#status').textContent, null, { timeout: 90_000 });
+    await page.waitForTimeout(500);
+  }
+  const names = await page.evaluate(() => [...document.querySelectorAll('.side-label')].map(e => e.textContent));
+  expect(names).toEqual(['Test A bow', 'New bow']);
+  expect(errors).toEqual([]);
+});

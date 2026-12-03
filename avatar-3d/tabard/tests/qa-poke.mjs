@@ -13,7 +13,7 @@ const CASES = [
 // Re-based 2026-11-23 (round 4): points are now counted once (not once per texture-seam copy), which by itself moved
 // the old robe to walk 4.6% / run 19.7% / attack 16.9% (man); the tucked-waist robe measures walk 3.7–6.5%, run
 // 15.5–17.5%, attack 11.0–17.9% (man–woman), so the ceilings are those numbers rounded up.
-  ['cloth', 'geo_robe', { idle: 0.01, walk: 0.07, run: 0.18, attack: 0.19, cast: 0.01, talk: 0.01, hit: 0.01 }],
+  ['cloth', 'geo_robe', { idle: 0.01, walk: 0.07, run: 0.11, attack: 0.19, cast: 0.01, talk: 0.01, hit: 0.01 }],
   ['leather', 'geo_bootcuff_l', { idle: 0.01, walk: 0.01, run: 0.01 }],
   ['plate', 'geo_glovecuff_r', { idle: 0.01, walk: 0.01, attack: 0.01 }],
 // armour pilot (2026-12-02): the 3D bands — belts on the pelvis, bracers + glove cuffs on the right forearm, boot cuffs on
@@ -33,6 +33,16 @@ const CASES = [
       : /glovecuff/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.05 } : { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.01 };
     return P.map(id => [set, 'prop:' + id, lim(id)]);
   }),
+// animation round (2026-12-03): the extra clips (js/anims-extra.js; the dressing room adds them, so a.play knows them).
+// 'run' above is now the NEW run. A sample per kind of motion: robe (long skirt) and a rigid belt, through strikes, a
+// kick, kneeling / sitting / falling, a two-handed staff and an emote. MEASURE=1 prints numbers with no ceiling.
+// Standing clips are clean. A one-piece robe and a rigid belt cannot follow a thigh raised to level (kick, kneel, sit,
+// ride): the leg passes the robe's front / the belt's lower edge there (the same limit as the run and the library attack
+// above; a split or cloth-simulated skirt would fix it — F4 cloth). Held at the 2026-12-03 numbers so they never get worse.
+// The new run measures robe 7.6–10.5 % (the old run 15.5–17.5 %).
+  ['cloth', 'geo_robe', { slash: 0.01, overhead: 0.01, lunge: 0.10, castStaff: 0.01, staffSwing: 0.01, bowGreet: 0.01, kick: 0.33, kneel: 0.34, sitGround: 0.51, seated: 0.54, fall: 0.11, ride: 0.10, guard: 0.01 }],
+  ['nightjar', 'prop:belt_nightjar', { slash: 0.01, lunge: 0.01, overhead: 0.01, kick: 0.44, kneel: 0.30, seated: 0.47, twohand: 0.01, bow: 0.01 }],
+  ['highmoor', 'prop:glovecuff_highmoor', { slash: 0.01, thrust: 0.01, bash: 0.01, block: 0.01, wave: 0.01, clap: 0.01 }],
 ];
 // QA_POKE_ONLY=<text>: only the cases whose set or piece contains it (a quick re-check after a fix)
 if (process.env.QA_POKE_ONLY) CASES.splice(0, CASES.length, ...CASES.filter(c => (c[0] + ' ' + c[1]).includes(process.env.QA_POKE_ONLY)));
@@ -46,7 +56,7 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
   for (const [clip, limit] of Object.entries(limits)) {
     const run = (stopAt) => page.evaluate(async ([piece, clip, stopAt]) => {
       const THREE = await import('three');
-      const a = window.__tabard.actors[0]; a.play(clip, 0);
+      const a = window.__tabard.actors[0]; await a._extra?.preload?.([clip]).catch(() => {}); a.play(clip, 0);
       let geo = null, body = null;
       const isProp = piece.startsWith('prop:'), pid = piece.slice(5);
       const kind = !isProp ? null : /belt|sash/.test(pid) ? 'belt' : /bootcuff/.test(pid) ? 'shin' : 'arm';
@@ -124,7 +134,7 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
       return { worst, worst_i: Math.round(worstT * N), worstT, mean: total / N };
     }, [piece, clip, stopAt]);
     const r = await run(-1);
-    const ok = r.worst <= limit; if (!ok) bad++;
+    const ok = process.env.MEASURE ? true : r.worst <= limit; if (!ok) bad++;
     if (!ok) {   // picture of the worst moment, from the front-side and the back-side
       await page.goto(`http://localhost:${port}/avatar-3d/tabard/index.html?tab=dress&body=${body}&set=${set}`);
       await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });

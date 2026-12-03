@@ -47,6 +47,15 @@ const res = await page.evaluate(async body => {
   for (const chain of [[['idle', 1], ['attack', 1.2], ['idle', 1]], [['idle', 0.5], ['death', 2.5], ['ready', 1]], [['walk', 1], ['hit', 0.5], ['walk', 1]], [['ready', 0.5], ['punch', 0.8], ['ready', 0.5]],
     [['idle', 0.6], ['attack', 0.07], ['hit', 0.07], ['punch', 0.07], ['idle', 0.07], ['hit', 0.05], ['walk', 0.8]]])   // clip changes inside a fade
     worsts.push(await run(chain.map(c => c[0]).join('>'), chain));
+  // the extra clips (js/anims-extra.js, animation round 2026-12-03): each one alone, then from idle into it and back —
+  // the way a game plays a strike or an emote. A pop on the clip change fails, as above.
+  const { addAnims } = await import('./js/anims-extra.js');
+  const x = await addAnims(t); await x.preload();
+  for (const k of x.names) {
+    t.play(k, 0); const d = t.duration();
+    worsts.push(await run(k, [[k, Math.max(1.2, d * 1.6)]]));
+    worsts.push(await run('idle>' + k + '>idle', [['idle', 0.4], [k, d + 0.1], ['idle', 0.6]]));
+  }
   // lying down: once a held clip (death) has ended nothing may keep moving (2026-11-23: arms spun while knocked down)
   t.play('death', 0.06); for (let f = 0; f < 160; f++) t.update(1 / 60);
   const held0 = snap(); for (let f = 0; f < 240; f++) t.update(1 / 60);

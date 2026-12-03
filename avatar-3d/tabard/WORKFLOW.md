@@ -270,6 +270,22 @@ the ridge was painted right on the torso box's wrap seam and the two halves show
 body; the woman's single ridge line was left as painted); Nightjar's bandana sits lower (its crown tip 2 cm → 1.3 cm
 over the scalp, one more ring at the crown so the woman's head still clears it: POKE 2.5 mm).
 
+**Shoulder guards sit ON the shoulder (F2, 2026-12-03, owner screenshot from a low angle: the Nightjar pad floated with
+a gap under its inner edge).** Every pad is the same dome, built tipped so its outer side stood UP (the old "tip outward
+by 25°" in `pauldron_bulwark` turned the outer rim up, not down), so with the arms down the dome sat on the side of the
+shoulder and its inner edge stood 3–6 cm off the chest and shoulder top. Fix, a rigid move in the socket (no rebuild, no
+repaint): props.json `place.seat` `{ roll, pitch, dx, dy, dz }` (`tb_prop.py seat_matrix`, applied by `sockets`): roll =
+degrees the outer side goes DOWN about the front-back axis, metres in the pad's own frame (x out, y back, z up; the right
+pad mirrors it). Values: roll 24 + 1 cm out + 2 cm up on every pad with lames, tiers or spikes (Bulwark, Ironspike,
+Nightjar, Stonereach, Highmoor), roll 30 + 2 cm up on the plain Trailwarden leather pad, roll 20 + 1 cm out + 2 cm up on
+the Bellflower mantle (its tabs). Picked with `tests/qa-pauldron-gap.mjs` (`TRY='[{…}, …]'` scores candidate seats on top
+of the current one; without it it is the gate in qa.sh, report key `pauldrons`): inner-edge gap in idle 3.0–6.2 cm →
+2.1–4.8 cm, poke ≤ 16 %. Rule: more roll closes the gap further but pushes the rigid lames hanging below the dome into
+the upper arm (the "low" column) — 24° keeps them about where they were. A real fix for the lames is a rebuild with
+the lames hinged on the dome's new angle (then a repaint). Review: `tests/qa-pauldron-shots.mjs` (`CAM=front`, `SEAT=`
+to try a seat) → `shots/pauldron-tilt/before*.png` / `after*.png` (low camera and front; every shoulder item × both
+bodies × idle / run / attack). Capes still slide over them (their colliders come from the pad's box, tabard.spec).
+
 ### 2g. Held items — the fal.ai rebuild (2026-12-03)
 Owner: "fal.ai cannot do static models" — every fal.ai held item (`avatar-3d/fal/data/catalog.json`, kind `held`: 43 —
 3 shields, orb, tome, 2 bows, 36 weapons) is rebuilt as a Tabard prop: modelled in code, painted by Codex over its clay

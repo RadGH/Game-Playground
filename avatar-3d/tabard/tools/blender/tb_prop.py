@@ -85,6 +85,17 @@ def place_matrix(pr, pivot):
             @ Matrix.Translation(-pivot))
 
 
+def seat_matrix(pr):
+    """A shoulder guard's seat on the shoulder (data/props.json place.seat, F2 2026-12-03), in the pad's own frame (x out,
+    y back, z up; the right pad is the left one mirrored, so the same numbers work on both): roll = degrees the OUTER side
+    goes down about the front-back axis through the socket (the pads sat level and their inner edge floated off the
+    shoulder with a gap underneath), pitch = degrees about the side axis, dx / dy / dz = metres. A rigid move, so the
+    painting still fits. Picked with tests/qa-pauldron-gap.mjs TRY=…"""
+    st = pr.get("place", {}).get("seat") or {}
+    return (Matrix.Translation(Vector((st.get("dx", 0), st.get("dy", 0), st.get("dz", 0))))
+            @ Matrix.Rotation(math.radians(st.get("roll", 0)), 4, "Y") @ Matrix.Rotation(math.radians(st.get("pitch", 0)), 4, "X"))
+
+
 # ------------------------------------------------------------------ eyes (the eye-clearance check)
 _EYES = {}
 def find_eyes(body, o, hb):
@@ -1666,7 +1677,7 @@ elif cmd == "sockets":
                     loc = hw("upperarm" + sd) + Vector((0.0, 0.0, 0.035))
                     s = 1.0 if body == "male" else 0.88
                     m = M(loc, (sg, 0, 0), (0, 1, 0), (0, 0, 1), s)       # the right one is the left one mirrored
-                    socks.append(("clavicle" + sd, m))
+                    socks.append(("clavicle" + sd, m @ seat_matrix(pr)))
             elif a in ("waist", "forearm", "shin"):
                 # a band round the hips / a forearm / a shin: the frame limb_fit measured in (limb_frame), scaled per body
                 # sideways by its radius scale and along the bone by its length ratio; the right side is mirrored

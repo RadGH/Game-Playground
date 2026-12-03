@@ -12,7 +12,8 @@
 // the side axis; dx / dy / dz metres (x out, y back, z up)) — how the place.seat values in props.json were picked.
 //   node avatar-3d/tabard/tests/qa-pauldron-gap.mjs [items] [port]      (dev server 8401; PAULDRON_JSON=<file> writes the rows — tools/qa.sh)
 import { chromium } from 'playwright';
-const ALL = 'pauldrons_nightjar,pauldrons_stonereach,pauldrons_highmoor,mantle_bellflower,pauldrons_trail,pauldrons_bulwark,pauldrons_ironspike';
+const ALL = 'pauldrons_nightjar,pauldrons_stonereach,pauldrons_highmoor,mantle_bellflower,pauldrons_trail,pauldrons_bulwark,pauldrons_ironspike,' +
+  'shoulders_moonquill,shoulders_sunmantle,shoulders_thornbloom,shoulders_redfern,shoulders_saltwind,shoulders_copperwick,shoulders_ironhorn,shoulders_seawarden,shoulders_duneguard,shoulders_crownwall,shoulders_blackthorn,shoulders_stormvane';   // + armour sets 2 (seats: Sunmantle roll 12, Redfern 1 cm out + 3 cm up)
 const [itemList = ALL, port = '8401'] = process.argv.slice(2);
 const TRY = process.env.TRY ? JSON.parse(process.env.TRY) : null;
 // Before the seat (2026-12-03), idle: inner edge 3.0–6.2 cm off the skin on average (Stonereach worst), attack poke up to 19 %.

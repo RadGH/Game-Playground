@@ -616,6 +616,22 @@ Lessons:
   one frame mid-blend, even when each clip is smooth. Share the twist between forearm and hand (closest to the walk's),
   and blend one-shot eases in the body's frame, each bone keeping one way round for the whole ease.
 
+### 2n. Display switches + face covers, dressing panel (2026-12-03, checklist F12 + F13) — code + data, no Blender
+
+- Preset **v3** adds `showHelm`, `showCape`, `faceOpen`. `createTabard` takes them; `setDisplay()` switches them live. A
+  hidden helmet / cape is still worn: attach() simply skips the slot (no model, no cloth sheet) and the hair rule sees no hat.
+- **A new visored or masked headpiece**: add its PROP to `data/item-traits.json` `faceCovers` (reskins inherit through
+  `reskinOf`). No Blender: the cover is split off the prop's mesh at load. Find the numbers with a quick look at the prop's
+  vertices (file frame: +Y up, +Z forward): a separate loft → `part: { front: true }`; one shell → `part: { below, within }`
+  just under the brow ridge; a shell that also closes over the face → `hole`. Hinge visors at the side bolts / temples,
+  `grow` 1.02–1.07 so the raised visor sits just outside the skull. A closed face with no hinge → `kind: 'fixed'`.
+- Then `node avatar-3d/tabard/tests/qa-face-covers.mjs <item ids>` and look at `shots/face-covers/sheet_<body>.png`
+  (front, side, low camera, an attack frame; closed and open). `tests/preset.test.js` checks every entry names a real prop.
+- **Materials**: a new armour piece gets its material from its set name (`sets` in item-traits.json), so a new set adds one
+  line there; odd pieces go in `items`. `tests/preset.test.js` fails on an armour piece with no material.
+- The dressing panel's sections are `<details class="tb-acc" data-acc>`; page tests open one with `?open=<key>` or a
+  click on its `summary` (a chip inside a closed section is not visible to Playwright).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

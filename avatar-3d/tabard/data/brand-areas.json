@@ -52,6 +52,18 @@
   "breastplate_highmoor_brightwater": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.15,0.17]},"female":{"centre":[0,1.32],"size":[0.13,0.15]},"detail":0.3},
   "breastplate_highmoor_calder": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.15,0.17]},"female":{"centre":[0,1.32],"size":[0.13,0.15]},"detail":0.3},
   "breastplate_highmoor_stonehollow": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.15,0.17]},"female":{"centre":[0,1.32],"size":[0.13,0.15]},"detail":0.3},
-  "breastplate_highmoor_frostpine": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.15,0.17]},"female":{"centre":[0,1.32],"size":[0.13,0.15]},"detail":0.3}
+  "breastplate_highmoor_frostpine": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.15,0.17]},"female":{"centre":[0,1.32],"size":[0.13,0.15]},"detail":0.3},
+  "chest_redfern_redmarch": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_redfern_ashford": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_redfern_brightwater": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_redfern_calder": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_redfern_stonehollow": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_redfern_frostpine": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "robe_moonquill_redmarch": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "robe_moonquill_ashford": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "robe_moonquill_brightwater": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "robe_moonquill_calder": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "robe_moonquill_stonehollow": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "robe_moonquill_frostpine": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45}
  }
 }

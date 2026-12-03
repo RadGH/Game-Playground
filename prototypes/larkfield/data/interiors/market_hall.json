@@ -1,0 +1,29 @@
+{
+  "_doc": "The market hall (round 3): an open floor of stalls and benches (the market_hall project mends the roof; inside stays the same).",
+  "id": "market_hall",
+  "name": "Market hall",
+  "size": [12,
+    9],
+  "door": -1.5,
+  "walls": [],
+  "furniture": [{ "id": "stall_1", "kind": "display_case", "at": [-3.8, 3.2], "size": [2, 0.7], "h": 1, "piece": "display-case", "facing": 0
+    },
+    { "id": "stall_2", "kind": "display_case", "at": [2.4, 3.2], "size": [2, 0.7], "h": 1, "piece": "display-case", "facing": 0
+    },
+    { "id": "stall_3", "kind": "plant_bench", "at": [-3.8, 6.4], "size": [2, 0.8], "h": 1, "piece": "plant-bench", "facing": 0
+    },
+    { "id": "stall_4", "kind": "plant_bench", "at": [2.4, 6.4], "size": [2, 0.8], "h": 1, "piece": "plant-bench", "facing": 0
+    },
+    { "id": "bench", "kind": "waiting_bench", "at": [5.6, 4.8], "size": [0.6, 2], "h": 0.86, "piece": "waiting-bench", "facing": 90
+    }],
+  "spots": {
+    "browse": { "kind": "browse", "at": [-1, 4.8], "facing": 180, "use": ["browse"]
+    },
+    "stall_1": { "kind": "counter", "at": [-3.8, 4], "facing": 0, "use": ["keep_stall"]
+    },
+    "stall_2": { "kind": "counter", "at": [2.4, 4], "facing": 0, "use": ["keep_stall"]
+    },
+    "bench": { "kind": "bench", "at": [4.8, 4.8], "facing": -90, "use": ["sit"]
+    }
+  }
+}

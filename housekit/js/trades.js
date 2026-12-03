@@ -13,8 +13,10 @@
 // troughs 2.2 m, a sty pen 5 × 4, a sheep fold 7 × 6, byre stalls 1.6 m wide.
 
 import { r3, W_TINT, W_DARK, STONE, pen, railRun, hurdleRun, barrel, log, FW, FD, CLOTH, fsize, shelfGoods } from './pen.js';
-import { FARM_PIECES, WALK_ON } from './farm-pieces.js';
-export { WALK_ON };
+import { FARM_PIECES, WALK_ON as FARM_WALK } from './farm-pieces.js';
+import { TOWN_PIECES, OVERHEAD } from './town-pieces.js';
+/** pieces with no collider: walked over (path tiles, a drip hose) or hung overhead (shop signs, awnings) */
+export const WALK_ON = Object.freeze([...FARM_WALK, ...OVERHEAD]);
 
 export const TRADE_PROPS = {
   // ------------------------------------------------------------------ the blacksmith's open forge
@@ -1013,7 +1015,7 @@ const FURNITURE = {
     return k;
   },
 };
-Object.assign(TRADE_PROPS, FURNITURE, FARM_PIECES);
+Object.assign(TRADE_PROPS, FURNITURE, FARM_PIECES, TOWN_PIECES);
 /** The interior furniture pieces (a game's interior data names them). */
 export const FURNITURE_KINDS = Object.freeze(Object.keys(FURNITURE));
 

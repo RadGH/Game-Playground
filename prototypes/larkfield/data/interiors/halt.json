@@ -1,0 +1,27 @@
+{
+  "_doc": "Larkfield Halt (round 3): the ticket counter, waiting benches, a stove and the timetable cabinet; boarded until the rail_halt project.",
+  "id": "halt",
+  "name": "Larkfield Halt",
+  "size": [12,
+    6],
+  "door": -1.5,
+  "walls": [],
+  "furniture": [{ "id": "counter", "kind": "counter", "at": [3.6, 4.4], "size": [3, 0.8], "h": 1, "piece": "shop-counter", "facing": 0
+    },
+    { "id": "bench_1", "kind": "waiting_bench", "at": [-4, 5.4], "size": [2, 0.6], "h": 0.86, "piece": "waiting-bench", "facing": 180
+    },
+    { "id": "bench_2", "kind": "waiting_bench", "at": [-5.65, 2.6], "size": [0.6, 2], "h": 0.86, "piece": "waiting-bench", "facing": -90
+    },
+    { "id": "stove", "kind": "stove", "at": [0.6, 5.4], "size": [0.9, 0.8], "h": 0.95, "piece": "kitchen-stove", "facing": 0
+    },
+    { "id": "files", "kind": "filing_cabinet", "at": [5.5, 5.6], "size": [0.5, 0.65], "h": 1.3, "piece": "filing-cabinet", "facing": 0
+    }],
+  "spots": {
+    "counter": { "kind": "counter", "at": [3.6, 5.25], "facing": 0, "use": ["keep_shop"]
+    },
+    "window": { "kind": "counter", "at": [3.6, 3.55], "facing": 180, "use": ["ticket"]
+    },
+    "bench": { "kind": "bench", "at": [-4, 4.6], "facing": 0, "use": ["sit", "wait"]
+    }
+  }
+}

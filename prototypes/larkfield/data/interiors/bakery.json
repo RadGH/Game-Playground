@@ -1,0 +1,29 @@
+{
+  "_doc": "Holloway bakery (round 3): a glass display counter of cakes and bread, the brick oven and cooling rack at the back.",
+  "id": "bakery",
+  "name": "Holloway Bakery",
+  "size": [9,
+    6],
+  "door": 0,
+  "walls": [],
+  "furniture": [{ "id": "case", "kind": "display_case", "at": [1.6, 2.8], "size": [3, 0.7], "h": 1, "piece": "display-case", "facing": 0
+    },
+    { "id": "oven", "kind": "baker_oven", "at": [2, 5.2], "size": [2, 1.2], "h": 1.5, "piece": "baker-oven", "facing": 0
+    },
+    { "id": "shelf", "kind": "shelf", "at": [-3.6, 5.6], "size": [1.6, 0.5], "h": 2, "piece": "shop-shelf", "facing": 0
+    },
+    { "id": "worktop", "kind": "worktop", "at": [-2.6, 3.2], "size": [1.5, 0.7], "h": 0.92, "piece": "worktop", "facing": 180
+    },
+    { "id": "table", "kind": "round_table", "at": [-2.6, 1.2], "size": [1.6, 1], "h": 0.96, "piece": "round-table", "facing": 0
+    }],
+  "spots": {
+    "counter": { "kind": "counter", "at": [1.6, 3.6], "facing": 0, "use": ["keep_shop"]
+    },
+    "ovens": { "kind": "work", "at": [0.2, 4.4], "facing": 180, "use": ["bake"]
+    },
+    "till": { "kind": "counter", "at": [1.6, 2], "facing": 180, "use": ["shop"]
+    },
+    "table": { "kind": "chair", "at": [-2.6, 2.2], "facing": 180, "use": ["eat"]
+    }
+  }
+}

@@ -16,7 +16,7 @@ const partSolid = p => { const t = partTriangles([p])[0]; const pts = []; if (t)
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const S = J('../data/styles.json'), ATLAS = J('../data/atlas.json');
 // parts you walk on or that hang above head height are not colliders
-const WALK = /^(forge floor|sty mud|saw pit|sawdust|forge roof|forge beam|forge glow|kiln smoke|vegetables|meat|meat hook|dyed cloth|cloth line|washing|hen run wire|vine|awning|weeds|flower bed soil|drip hose|path gravel|path stone)$/;
+const WALK = /^(forge floor|sty mud|saw pit|sawdust|forge roof|forge beam|forge glow|kiln smoke|vegetables|meat|meat hook|dyed cloth|cloth line|washing|hen run wire|vine|awning|weeds|flower bed soil|drip hose|path gravel|path stone|tower floor|tower cab|tower window|tower roof|tower rail|pier deck|pier pile|glasshouse roof pane|glasshouse rafter|glasshouse ridge|curtain)$/;
 const KINDS = Object.keys(TRADE_PROPS);
 
 test('every trade and farm piece is drawn and listed among the kit\'s props', () => {

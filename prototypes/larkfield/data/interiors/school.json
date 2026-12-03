@@ -1,0 +1,35 @@
+{
+  "_doc": "The school room (round 3): the blackboard and teacher's desk at the back, pupils' desks in rows.",
+  "id": "school",
+  "name": "School",
+  "size": [12,
+    6],
+  "door": -1.5,
+  "walls": [],
+  "furniture": [{ "id": "board", "kind": "blackboard", "at": [0.8, 5.5], "size": [1.6, 0.6], "h": 1.9, "piece": "blackboard", "facing": 0
+    },
+    { "id": "desk", "kind": "desk", "at": [3.6, 4.6], "size": [1.3, 1.2], "h": 0.96, "piece": "desk", "facing": 0
+    },
+    { "id": "pupil_0", "kind": "school_desk", "at": [-3.6, 2.2], "size": [1.1, 0.9], "h": 0.76, "piece": "school-desk", "facing": 0
+    },
+    { "id": "pupil_1", "kind": "school_desk", "at": [-1.6, 2.2], "size": [1.1, 0.9], "h": 0.76, "piece": "school-desk", "facing": 0
+    },
+    { "id": "pupil_2", "kind": "school_desk", "at": [1.6, 2.2], "size": [1.1, 0.9], "h": 0.76, "piece": "school-desk", "facing": 0
+    },
+    { "id": "pupil_3", "kind": "school_desk", "at": [3.6, 2.2], "size": [1.1, 0.9], "h": 0.76, "piece": "school-desk", "facing": 0
+    },
+    { "id": "pupil_4", "kind": "school_desk", "at": [-3.6, 3.6], "size": [1.1, 0.9], "h": 0.76, "piece": "school-desk", "facing": 0
+    },
+    { "id": "pupil_5", "kind": "school_desk", "at": [-1.6, 3.6], "size": [1.1, 0.9], "h": 0.76, "piece": "school-desk", "facing": 0
+    },
+    { "id": "shelf", "kind": "bookshelf", "at": [-5.6, 4.6], "size": [0.4, 1.6], "h": 2.1, "piece": "bookshelf", "facing": -90
+    }],
+  "spots": {
+    "board": { "kind": "stand", "at": [0.8, 4.7], "facing": 0, "use": ["teach"]
+    },
+    "desk": { "kind": "chair", "at": [3.6, 3.5], "facing": 0, "use": ["teach"]
+    },
+    "pupil": { "kind": "chair", "at": [1.6, 3.15], "facing": 180, "use": ["learn"]
+    }
+  }
+}

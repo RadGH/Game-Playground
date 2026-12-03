@@ -328,6 +328,8 @@
     "barn": { "label": "Barn", "chimney": false, "cells": [4, 3], "storeys": 2, "style": "wood", "roof": "shingles", "ridge": "front", "pitch": 1.1, "openFront": 2, "hay": true, "lanterns": 1 },
     "garage": { "label": "Garage / vehicle shed", "chimney": false, "cells": [3, 3], "storeys": 1, "style": "wood", "roof": "shingles", "ridge": "long", "pitch": 0.55, "openFront": 2, "lanterns": 1 },
     "barn-deluxe": { "label": "Deluxe barn", "chimney": false, "cells": [5, 3], "storeys": 2, "style": "stonetimber", "roof": "slate", "ridge": "front", "pitch": 1.0, "openFront": 2, "hay": true, "lanterns": 2 },
+    "sawmill": { "label": "Sawmill", "chimney": false, "cells": [3, 2], "storeys": 1, "style": "timber", "roof": "shingles", "ridge": "front", "pitch": 1, "trade": "carpenter", "openFront": 2, "bayRail": "wood", "bench": true, "bayKit": [["lumber-stack", 0.4, 0.25, 0]], "wheel": { "side": "left", "r": 2.3, "w": 0.9, "paddles": 10, "race": 1.6 } },
+    "ranger-hut": { "label": "Ranger hut", "cells": [2, 2], "storeys": 1, "style": "wood", "roof": "shingles", "ridge": "long", "pitch": 0.9, "lanterns": 1 },
     "townhall": { "label": "Town hall", "cells": [4, 3], "storeys": 2, "style": "stone", "roof": "slate", "ridge": "long", "pitch": 1.0, "bellCote": true, "doorPiece": "wall-doorway-round", "doorFill": [0.2, 0.03, 0.74], "balcony": true, "lanterns": 2 }
   },
   "industry": {

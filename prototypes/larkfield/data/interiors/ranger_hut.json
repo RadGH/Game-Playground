@@ -1,0 +1,29 @@
+{
+  "_doc": "Hollis's ranger hut at the millyard (round 3; open after the Mill Road): cot, stove, desk with maps, a table.",
+  "id": "ranger_hut",
+  "name": "Ranger hut",
+  "size": [6,
+    6],
+  "door": 0,
+  "walls": [],
+  "furniture": [{ "id": "bed", "kind": "bed", "at": [1.95, 4.9], "size": [1.2, 2], "h": 0.6, "piece": "bed", "facing": 0
+    },
+    { "id": "desk", "kind": "desk", "at": [-1.6, 5], "size": [1.3, 1.2], "h": 0.96, "piece": "desk", "facing": 180
+    },
+    { "id": "stove", "kind": "stove", "at": [-2.4, 1], "size": [0.9, 0.8], "h": 0.95, "piece": "kitchen-stove", "facing": -90
+    },
+    { "id": "table", "kind": "table", "at": [1.4, 1.2], "size": [2, 0.8], "h": 0.76, "piece": "dining-table", "facing": 0
+    }],
+  "spots": {
+    "bed": { "kind": "bed", "at": [1.95, 3.45], "facing": 180, "use": ["sleep"]
+    },
+    "desk": { "kind": "chair", "at": [-1.6, 3.95], "facing": 180, "use": ["write"]
+    },
+    "stove": { "kind": "stove", "at": [-1.55, 1], "facing": 90, "use": ["cook"]
+    },
+    "table": { "kind": "chair", "at": [1.4, 2.2], "facing": 180, "use": ["eat"]
+    },
+    "armchair": { "kind": "chair", "at": [-1.6, 3.95], "facing": 180, "use": ["sit"]
+    }
+  }
+}

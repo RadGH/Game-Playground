@@ -6,7 +6,7 @@
 //     terrain   js/world/terrain.js; towns = data/world/towns.json; scatterOf(tx, tz) → a scatter tile's JSON | null;
 //     state     js/world/state-layer.js (barriers, the bridge, locked areas); interiors = planned interiors (walked inside)
 //     extra     { boxes, circles } more colliders (js/world/dressing.js: the farm dressing the renderer draws)
-//   W.groundY(x, z)            the ground you stand on: an open bridge's deck, else the terrain
+//   W.groundY(x, z)            the ground you stand on: an open bridge's deck or a pier (map.json piers), else the terrain
 //   W.blockedAt(x, z, r)       why a body of radius r cannot stand here: 'edge' | 'water' | 'locked' | 'thing' | null
 //   W.fits(x, z, r)            !blockedAt
 //   W.move(p, dx, dz, opts)    → { x, z, y, wade, blocked }  one step with sliding along walls; opts.r (0.35 a person,
@@ -63,7 +63,9 @@ export function createWalk({ terrain, towns, scatterOf = () => null, state = nul
     return null;
   }
   // ---- bridge decks: the rectangle between the deck's ends (never rounded caps: lessons rule 22a)
-  const decks = (terrain.map.crossings || []).map(c => { const [a, b] = c.deck, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); return { id: c.id, a, b, L, ux: dx / L, uz: dz / L, half: c.bridge.width / 2 }; });
+  const deckOf = (id, [a, b], width, pier = false) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); return { id, a, b, L, ux: dx / L, uz: dz / L, half: width / 2, pier }; };
+  // bridges (open when their project is done) and piers (round 3: always open, walked out over deep water)
+  const decks = [...(terrain.map.crossings || []).map(c => deckOf(c.id, c.deck, c.bridge.width)), ...(terrain.map.piers || []).map(p => deckOf(p.id, p.deck, p.width, true))];
   function deckAt(x, z) {
     for (const d of decks) {
       const ox = x - d.a[0], oz = z - d.a[1], u = ox * d.ux + oz * d.uz, v = -ox * d.uz + oz * d.ux;
@@ -71,7 +73,7 @@ export function createWalk({ terrain, towns, scatterOf = () => null, state = nul
     }
     return null;
   }
-  const deckOpen = d => !state || state.deckOpen(d.id);
+  const deckOpen = d => d.pier || !state || state.deckOpen(d.id);
   function groundY(x, z) {
     const g = terrain.heightAt(x, z), dk = deckAt(x, z);
     if (dk && deckOpen(dk.deck) && dk.y >= g - 0.05) return dk.y;       // where the ground is higher than the deck, the ground is walked

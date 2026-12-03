@@ -114,3 +114,14 @@ test('buildings are solid, furnished ones are walked inside through their door',
   assert.ok(Math.hypot(p.x - farm.at[0], p.z - farm.at[1]) < 1.2, `walked in to ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
   assert.ok(terrain.heightAt(p.x, p.z) > 0);
 });
+
+test('round 3: Fergus\'s pier — walk from the shore to its end over deep water, never off its side; the lake:pier spot stands on the deck', async () => {
+  const { places } = await import('./load.mjs');
+  const W = world().walk, P = MAP.piers[0], [[ax, az, y], [bx, bz]] = P.deck;
+  let p = { x: ax, z: az + 0.5 };
+  for (let i = 0; i < 320; i++) { const m = W.move(p, 0, 0.2); p = { x: m.x, z: m.z }; }
+  assert.ok(p.z > bz - 2.6, `walked to ${p.z.toFixed(1)} of ${bz}`);
+  assert.ok(Math.abs(W.groundY(p.x, p.z) - y) < 0.01, 'on the deck');
+  assert.ok(W.blockedAt(ax - P.width / 2 - 0.4, bz - 3), 'deep water beside the pier end');
+  const s = places.resolve('lake', 'pier'); assert.ok(Math.abs(s.at[1] - y) < 0.05 && W.fits(s.at[0], s.at[2], 0.35), 'the pier spot');
+});

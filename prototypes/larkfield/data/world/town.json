@@ -28,25 +28,25 @@
           {"id": "kettle-drive", "pts": [[-41.5, 4.6], [-41.5, 25.5]], "width": 3.6, "surface": "gravel", "vehicle": "pickup"}
         ],
         "lots": [
-          {"id": "library", "label": "Library", "role": "civic", "at": [-114, -11], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 2, "style": "plaster"}, "hours": {"open": 10, "close": 17, "days": ["tue", "wed", "thu", "fri", "sat", "sun"]}, "staff": 1, "anchors": [{"type": "sit", "name": "Library bench", "at": [3.2, -1.9], "prop": "bench"}]},
+          {"id": "library", "label": "Library", "role": "civic", "at": [-114, -11], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 2, "style": "plaster"}, "hours": {"open": 10, "close": 17, "days": ["tue", "wed", "thu", "fri", "sat", "sun"]}, "staff": 1, "anchors": [{"type": "sit", "name": "Library bench", "at": [3.2, -1.9], "prop": "bench"}], "props": [["shop-sign", [2.4, -0.05], 0, {"icon": "book", "colour": "#2e4a6a"}], ["window-display", [-2.6, -0.28], 0, {"goods": "books", "colour": "#2e4a6a"}], ["awning", [-2.6, 0], 0, {"colour": "#3f6f9a", "w": 2.4}]]},
           {"id": "tailor", "label": "Quill's Tailoring", "role": "shop", "at": [-93, -11], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 2, "style": "timber", "trade": "weaver", "shopFront": true}, "hours": {"open": 10, "close": 18, "days": ["tue", "wed", "thu", "fri", "sat"]}, "staff": 1},
           {"id": "bakery", "label": "Holloway Bakery", "role": "shop", "at": [-72, -11], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 1, "style": "plaster", "trade": "baker", "shopFront": true}, "hours": {"open": 7, "close": 13, "days": ["tue", "wed", "thu", "fri", "sat", "sun"]}, "staff": 1, "anchors": [{"type": "work", "name": "Bakery step", "at": [-3.2, -1.7]}]},
           {"id": "general-store", "label": "Vance General Store", "role": "shop", "at": [-30, -11], "facing": 3.1416, "building": {"cells": [4, 2], "storeys": 2, "style": "timber", "trade": "grocer", "shopFront": true}, "hours": {"open": 8, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 2, "anchors": [{"type": "work", "name": "Store porch", "at": [-4.5, -1.6]}, {"type": "sit", "name": "Store porch bench", "at": [4.2, -1.9], "prop": "bench"}]},
-          {"id": "market-hall", "label": "Market hall", "role": "civic", "at": [-24, -38], "facing": -1.5708, "building": {"cells": [4, 3], "storeys": 1, "style": "stone"}, "hours": {"open": 9, "close": 15, "days": ["tue", "thu", "sat"]}, "staff": 1},
+          {"id": "market-hall", "label": "Market hall", "role": "civic", "at": [-24, -38], "facing": -1.5708, "building": {"cells": [4, 3], "storeys": 1, "style": "stone"}, "hours": {"open": 9, "close": 15, "days": ["tue", "thu", "sat"]}, "staff": 1, "props": [["shop-sign", [0.4, -0.05], 0, {"icon": "basket", "colour": "#8a5a2a"}]]},
           {"id": "council-hall", "label": "Council hall", "role": "civic", "at": [0, -43], "facing": 3.1416, "building": {"kind": "townhall"}, "hours": {"open": 9, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri"]}, "staff": 2, "anchors": [{"type": "notice", "name": "Projects board", "at": [-7.8, -3.6], "prop": "notice-board", "propAt": [-7.8, -2.6]}, {"type": "sit", "name": "Hall bench", "at": [7.4, -3.6], "prop": "bench"}]},
-          {"id": "clinic", "label": "Animal clinic", "role": "service", "at": [26, -38], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 1, "style": "plaster", "trade": "clinic"}, "hours": {"open": 9, "close": 16, "days": ["mon", "tue", "wed", "thu", "fri"]}, "staff": 1},
-          {"id": "post-office", "label": "Post office", "role": "service", "at": [30, -11], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 2, "style": "plaster"}, "hours": {"open": 8, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "anchors": [{"type": "notice", "name": "Orders board", "at": [3.4, -2.6], "prop": "notice-board", "propAt": [3.4, -1.6]}, {"type": "mail", "name": "Post box", "at": [-3.2, -1.8]}]},
+          {"id": "clinic", "label": "Animal clinic", "role": "service", "at": [26, -38], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 1, "style": "plaster", "trade": "clinic"}, "hours": {"open": 9, "close": 16, "days": ["mon", "tue", "wed", "thu", "fri"]}, "staff": 1, "props": [["shop-sign", [2.4, -0.05], 0, {"icon": "cross", "colour": "#f0ece0"}]]},
+          {"id": "post-office", "label": "Post office", "role": "service", "at": [30, -11], "facing": 3.1416, "building": {"cells": [3, 2], "storeys": 2, "style": "plaster"}, "hours": {"open": 8, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "anchors": [{"type": "notice", "name": "Orders board", "at": [3.4, -2.6], "prop": "notice-board", "propAt": [3.4, -1.6]}, {"type": "mail", "name": "Post box", "at": [-3.2, -1.8]}], "props": [["shop-sign", [2.4, -0.05], 0, {"icon": "envelope", "colour": "#a83a2e"}], ["window-display", [-2.6, -0.28], 0, {"goods": "parcels", "colour": "#a83a2e"}], ["awning", [-2.6, 0], 0, {"colour": "#a83a2e", "w": 2.4}]]},
           {"id": "inn", "label": "Sheaf & Lantern", "role": "inn", "at": [52, -12.5], "facing": 3.1416, "building": {"kind": "inn", "trade": "tavern"}, "hours": {"open": 11, "close": 24}, "staff": 2, "anchors": [{"type": "chat", "name": "Inn porch", "at": [-4.5, -1.8]}, {"type": "stable", "name": "Hitching rail", "at": [8.5, -1.5]}]},
-          {"id": "dance-hall", "label": "Dance hall", "role": "civic", "at": [78, -11], "facing": 3.1416, "building": {"cells": [4, 2], "storeys": 2, "style": "wood"}, "staff": 1},
+          {"id": "dance-hall", "label": "Dance hall", "role": "civic", "at": [78, -11], "facing": 3.1416, "building": {"cells": [4, 2], "storeys": 2, "style": "wood"}, "staff": 1, "props": [["shop-sign", [0.4, -0.05], 0, {"icon": "note", "colour": "#6a3a6a"}]]},
           {"id": "chapel", "label": "Chapel", "role": "civic", "at": [100, -14], "facing": 3.1416, "building": {"kind": "chapel"}, "hours": {"open": 8, "close": 18}, "staff": 1, "anchors": [{"type": "sit", "name": "Chapel bench", "at": [4.6, -2.2], "prop": "bench"}]},
-          {"id": "creamery", "label": "Larkfield Creamery", "role": "trade", "at": [-104, 11], "facing": 0, "building": {"cells": [3, 2], "storeys": 2, "style": "stone"}, "hours": {"open": 5, "close": 15, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1},
+          {"id": "creamery", "label": "Larkfield Creamery", "role": "trade", "at": [-104, 11], "facing": 0, "building": {"cells": [3, 2], "storeys": 2, "style": "stone"}, "hours": {"open": 5, "close": 15, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["shop-sign", [2.4, -0.05], 0, {"icon": "churn", "colour": "#4f7a5a"}], ["window-display", [-2.6, -0.28], 0, {"goods": "cheese", "colour": "#4f7a5a"}], ["awning", [-2.6, 0], 0, {"colour": "#4f8a5a", "w": 2.4}]]},
           {"id": "building-yard", "label": "Brennick Building Yard", "role": "trade", "at": [-80, 15], "facing": 0, "building": {"kind": "carpenter", "trade": "carpenter"}, "hours": {"open": 7, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["lumber-stack", [7.6, 2.2], 1.5708]], "anchors": [{"type": "work", "name": "Yard counter", "at": [-3, -2.6]}]},
           {"id": "garage", "label": "Pike's Garage & Hardware", "role": "shop", "at": [-58, 14], "facing": 0, "building": {"kind": "garage", "trade": "mechanic", "style": "stone"}, "hours": {"open": 8, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["tool-rack", [-6.1, 1.4], 1.5708]], "anchors": [{"type": "parking", "name": "Repair bay", "at": [-0.5, -2.5], "facing": 1.5708, "vehicle": "pickup"}]},
-          {"id": "kettle", "label": "The Kettle", "role": "shop", "at": [-26, 11], "facing": 0, "building": {"cells": [4, 2], "storeys": 1, "style": "plaster", "shopFront": true}, "hours": {"open": 7, "close": 21, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "anchors": [{"type": "sit", "name": "Kettle bench", "at": [4.4, -1.9], "prop": "bench"}, {"type": "parking", "name": "Kettle parking 1", "at": [-6, 14.5], "facing": 0, "vehicle": "pickup"}, {"type": "parking", "name": "Kettle parking 2", "at": [-2.5, 14.5], "facing": 0, "vehicle": "pickup"}, {"type": "deliver", "name": "Kettle kitchen door", "at": [1.5, 14.5], "facing": 0, "vehicle": "pickup"}]},
+          {"id": "kettle", "label": "The Kettle", "role": "shop", "at": [-26, 11], "facing": 0, "building": {"cells": [4, 2], "storeys": 1, "style": "plaster", "shopFront": true, "trade": "tavern"}, "hours": {"open": 7, "close": 21, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "anchors": [{"type": "sit", "name": "Kettle bench", "at": [4.4, -1.9], "prop": "bench"}, {"type": "parking", "name": "Kettle parking 1", "at": [-6, 14.5], "facing": 0, "vehicle": "pickup"}, {"type": "parking", "name": "Kettle parking 2", "at": [-2.5, 14.5], "facing": 0, "vehicle": "pickup"}, {"type": "deliver", "name": "Kettle kitchen door", "at": [1.5, 14.5], "facing": 0, "vehicle": "pickup"}], "props": [["shop-sign", [4.4, -0.05], 0, {"icon": "cup", "colour": "#3a6a8a"}]]},
           {"id": "feed-store", "label": "Ostrander Feed & Seed", "role": "shop", "at": [29, 14.5], "facing": 0, "building": {"cells": [4, 2], "storeys": 1, "style": "wood", "trade": "feed", "shopFront": true}, "hours": {"open": 7, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 2, "props": [["loading-dock", [12, -2]]], "anchors": [{"type": "work", "name": "Dock hand", "at": [8.3, -2]}, {"type": "deliver", "name": "Feed truck at the dock", "at": [12, -4.9], "facing": 1.5708, "vehicle": "truck"}]},
           {"id": "feed-pens", "label": "Feed & Seed pens", "role": "shop", "at": [60, 14.5], "facing": 0, "building": {"kind": "stable"}, "hours": {"open": 8, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["trough-feed", [7.2, 1.5], 1.5708]], "anchors": [{"type": "animals", "name": "Pens gate", "at": [-3, -2]}]},
-          {"id": "nursery", "label": "Brennick Nursery", "role": "shop", "at": [84, 12], "facing": 0, "building": {"cells": [3, 2], "storeys": 1, "style": "plaster", "trade": "seeds", "shopFront": true}, "hours": {"open": 8, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["veg-plot", [-7.2, 1], 1.5708]], "anchors": [{"type": "work", "name": "Nursery beds", "at": [-7.2, -1.6]}]},
-          {"id": "school", "label": "School", "role": "civic", "at": [108, 12], "facing": 0, "building": {"cells": [4, 2], "storeys": 2, "style": "stone"}, "hours": {"open": 8, "close": 16, "days": ["mon", "tue", "wed", "thu", "fri"]}, "staff": 1},
+          {"id": "nursery", "label": "Brennick Nursery", "role": "shop", "at": [84, 12], "facing": 0, "building": {"cells": [3, 2], "storeys": 1, "style": "plaster", "trade": "seeds", "shopFront": true}, "hours": {"open": 8, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 1, "props": [["veg-plot", [-7.2, 1], 1.5708], ["shop-sign", [-3.6, -0.05], 0, {"icon": "flower", "colour": "#4f7a3a"}]], "anchors": [{"type": "work", "name": "Nursery beds", "at": [-7.2, -1.6]}]},
+          {"id": "school", "label": "School", "role": "civic", "at": [108, 12], "facing": 0, "building": {"cells": [4, 2], "storeys": 2, "style": "stone"}, "hours": {"open": 8, "close": 16, "days": ["mon", "tue", "wed", "thu", "fri"]}, "staff": 1, "props": [["shop-sign", [0.4, -0.05], 0, {"icon": "bell", "colour": "#2e5a3a"}]]},
           {"id": "home-1", "label": "Home (Church road 1)", "role": "home", "recipe": "home", "at": [11.75, 24], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 2}},
           {"id": "home-2", "label": "Home (Church road 2)", "role": "home", "recipe": "home", "at": [11.75, 41], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 1}},
           {"id": "home-3", "label": "Home (Church road 3)", "role": "home", "recipe": "home", "at": [11.75, 58], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 2}},
@@ -184,7 +184,7 @@
       "origin": [95, 672],
       "preset": {
         "label": "Stillwater shore",
-        "_doc": "Fergus's tackle shop and boat shed at the end of the town road, on the lake's north shore (the pier and the beached ferry are state-layer sites in brief.json).",
+        "_doc": "Fergus's tackle shop and boat shed at the end of the town road, on the lake's north shore (the beached ferry is a state-layer site in brief.json; Fergus's pier runs 50 m out into the lake from the shore south of the shop, its deck level with the shore — the bake lists it in map.json piers and walk.js walks it).",
         "culture": "fishing-hamlet",
         "bounds": [-45, -30, 45, 22],
         "vehicles": ["car", "pickup"],
@@ -195,11 +195,12 @@
           {"id": "shore-parking", "at": [-9, 2], "size": [8, 6], "surface": "gravel"}
         ],
         "lots": [
-          {"id": "tackle-shop", "label": "Dunmore Tackle & Boat Shed", "role": "shop", "at": [14, -8], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 1, "style": "wood"}, "hours": {"open": 9, "close": 17, "days": ["tue", "wed", "thu", "fri", "sat", "sun"]}, "staff": 2, "anchors": [{"type": "sit", "name": "Tackle shop bench", "at": [3, -1.8], "prop": "bench"}]},
+          {"id": "tackle-shop", "label": "Dunmore Tackle & Boat Shed", "role": "shop", "at": [14, -8], "facing": 1.5708, "building": {"cells": [3, 2], "storeys": 1, "style": "wood"}, "hours": {"open": 9, "close": 17, "days": ["tue", "wed", "thu", "fri", "sat", "sun"]}, "staff": 2, "anchors": [{"type": "sit", "name": "Tackle shop bench", "at": [3, -1.8], "prop": "bench"}], "props": [["shop-sign", [2.4, -0.05], 0, {"icon": "fish", "colour": "#2e4a6a"}], ["window-display", [-2.6, -0.28], 0, {"goods": "tackle", "colour": "#3f6f9a"}], ["awning", [-2.6, 0], 0, {"colour": "#3f6f9a", "w": 2.4}]]},
           {"id": "boat-shed", "label": "Boat shed", "role": "trade", "at": [-16, -10], "facing": -1.5708, "building": {"kind": "shed", "style": "wood"}, "staff": 1}
         ],
         "props": [
-          ["barrel-stack", [24, 8]]
+          ["barrel-stack", [24, 8]],
+          ["pier", [15, 37], 3.1416, {"len": 50, "deck": 0.05}]
         ],
         "anchors": [
           {"type": "chat", "name": "Lake shore", "at": [4, 12]},
@@ -214,7 +215,7 @@
       "origin": [305, -540],
       "preset": {
         "label": "Greaves sawmill",
-        "_doc": "Amos's sawmill on the west bank by the mill pond, at the end of the Mill Road (closed by fallen trees until project 1). The water wheel and mill race come with the round-2 sawmill piece.",
+        "_doc": "Amos's sawmill on the west bank by the mill pond, at the end of the Mill Road (closed by fallen trees until project 1). The sawmill is the House Kit `sawmill` landmark (open bay + water wheel); Hollis's ranger hut stands across the lane (round 3).",
         "culture": "timber-village",
         "bounds": [-40, -30, 30, 50],
         "vehicles": ["pickup", "truck"],
@@ -225,7 +226,8 @@
           {"id": "log-yard", "at": [-5, 12], "size": [14, 12], "surface": "earth"}
         ],
         "lots": [
-          {"id": "sawmill", "label": "Greaves Sawmill", "role": "trade", "at": [-6, -8], "facing": 1.5708, "building": {"kind": "carpenter", "trade": "carpenter"}, "hours": {"open": 6, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 2, "props": [["sawpit", [0, 12]]], "anchors": [{"type": "work", "name": "Saw bench", "at": [3, -2.4]}]}
+          {"id": "sawmill", "label": "Greaves Sawmill", "role": "trade", "at": [-6, -8], "facing": 1.5708, "building": {"kind": "sawmill", "trade": "carpenter"}, "hours": {"open": 6, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri", "sat"]}, "staff": 2, "props": [["sawpit", [0, 12]]], "anchors": [{"type": "work", "name": "Saw bench", "at": [3, -2.4]}, {"type": "work", "name": "Timber marking", "at": [-4, -3]}]},
+          {"id": "ranger-hut", "label": "Ranger hut", "role": "home", "at": [-32, 20], "facing": -1.5708, "building": {"kind": "ranger-hut"}, "staff": 1, "anchors": [{"type": "work", "name": "Haskett trail head", "at": [2, -3.5]}]}
         ],
         "props": [
           ["lumber-stack", [-6, 22], 0],
@@ -253,7 +255,7 @@
           {"id": "station-yard", "at": [12, -4], "size": [12, 10], "surface": "gravel"}
         ],
         "lots": [
-          {"id": "halt", "label": "Larkfield Halt", "role": "civic", "at": [-14, 8], "facing": 0, "building": {"cells": [4, 2], "storeys": 1, "style": "plaster"}, "hours": {"open": 6.5, "close": 19}, "staff": 2}
+          {"id": "halt", "label": "Larkfield Halt", "role": "civic", "at": [-14, 8], "facing": 0, "building": {"cells": [4, 2], "storeys": 1, "style": "plaster"}, "hours": {"open": 6.5, "close": 19}, "staff": 2, "props": [["shop-sign", [1, -0.05], 0, {"icon": "train", "colour": "#2a4a3a"}]]}
         ],
         "props": [],
         "anchors": [
@@ -276,7 +278,7 @@
         ],
         "pads": [],
         "lots": [
-          {"id": "radio-shack", "label": "Radio shack", "role": "civic", "at": [-6, -4], "facing": 3.1416, "building": {"kind": "shed", "style": "wood"}, "staff": 1}
+          {"id": "radio-shack", "label": "Radio shack", "role": "civic", "at": [-6, -4], "facing": 3.1416, "building": {"cells": [2, 2], "storeys": 1, "style": "wood"}, "staff": 1}
         ],
         "props": [],
         "anchors": [

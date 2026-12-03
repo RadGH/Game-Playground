@@ -1,0 +1,50 @@
+{
+  "_doc": "Church road 2 — the Vances' house (round 3, see farmhouse.json for the format): a kitchen-parlour west of the door, the bedroom east behind an inner wall, a writing desk by the bedroom window.",
+  "id": "home_2",
+  "name": "Church road 2 — the Vances' house",
+  "size": [9,
+    6],
+  "door": 0,
+  "walls": [{ "a": [1.6, 0], "b": [1.6, 6], "gaps": [[1.15, 2.85]]
+    }],
+  "furniture": [{ "id": "bed", "kind": "bed", "at": [3.2, 4.75], "size": [2, 2.1], "h": 0.6, "piece": "bed", "facing": 0
+    },
+    { "id": "dresser", "kind": "dresser", "at": [4.05, 2.2], "size": [0.6, 1.2], "h": 1.3, "piece": "dresser", "facing": 90
+    },
+    { "id": "desk", "kind": "desk", "at": [2.7, 0.75], "size": [1.3, 1.2], "h": 0.96, "piece": "desk", "facing": 180
+    },
+    { "id": "stove", "kind": "stove", "at": [-3.9, 5.4], "size": [0.9, 0.8], "h": 0.95, "piece": "kitchen-stove", "facing": 0
+    },
+    { "id": "fridge", "kind": "fridge", "at": [-2.8, 5.45], "size": [0.8, 0.7], "h": 1.8, "piece": "fridge", "facing": 0
+    },
+    { "id": "worktop", "kind": "worktop", "at": [-1.6, 5.45], "size": [1.5, 0.7], "h": 0.92, "piece": "worktop", "facing": 0
+    },
+    { "id": "table", "kind": "table", "at": [-3.2, 2.6], "size": [2.3, 0.9], "h": 0.76, "piece": "dining-table", "facing": 0
+    },
+    { "id": "armchair", "kind": "armchair", "at": [-1, 3.7], "size": [0.9, 0.9], "h": 1, "piece": "armchair", "facing": 0
+    },
+    { "id": "tv", "kind": "tv", "at": [-1, 0.45], "size": [0.9, 0.5], "h": 1, "piece": "tv-set", "facing": 180
+    },
+    { "id": "radio", "kind": "radio", "at": [-4.15, 1], "size": [0.4, 0.6], "h": 0.9, "piece": "radio-set", "facing": -90
+    }],
+  "spots": {
+    "bed": { "kind": "bed", "at": [3.2, 3.3], "facing": 180, "use": ["sleep", "nap"]
+    },
+    "dresser": { "kind": "dresser", "at": [3.3, 2.2], "facing": -90, "use": ["change_clothes"]
+    },
+    "desk": { "kind": "chair", "at": [2.7, 1.8], "facing": 0, "use": ["write"]
+    },
+    "stove": { "kind": "stove", "at": [-3.9, 4.5], "facing": 180, "use": ["cook", "warm"]
+    },
+    "fridge": { "kind": "fridge", "at": [-2.8, 4.5], "facing": 180, "use": ["open_fridge"]
+    },
+    "table": { "kind": "chair", "at": [-3.2, 1.6], "facing": 180, "use": ["eat"]
+    },
+    "armchair": { "kind": "armchair", "at": [-1, 2.75], "facing": 180, "use": ["sit", "watch_tv"]
+    },
+    "tv": { "kind": "tv", "at": [-1, 1.4], "facing": 0, "use": ["watch_tv"]
+    },
+    "radio": { "kind": "radio", "at": [-3.3, 1], "facing": 90, "use": ["listen_radio"]
+    }
+  }
+}

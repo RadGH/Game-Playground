@@ -419,11 +419,24 @@ for (const sc of scatter.values()) {
   for (const k of ['trees', 'shrubs', 'deadwood', 'rocks', 'props', 'colliders']) sc[k] = sc[k].filter(off);
 }
 
+// piers (round 3): a settlement prop of kind 'pier' is a deck you walk out over the water (walk.js decks, like a bridge)
+const piers = [];
+for (const [sid, sp] of Object.entries(TOWN.settlements)) for (const [kind, at, facing = 0, extra = {}] of sp.preset.props || []) if (kind === 'pier') {
+  const st = settlements[sid], a = [st.origin[0] + at[0], st.origin[1] + at[1]], L = extra.len || 24, dir = [-Math.sin(facing), -Math.cos(facing)];
+  const y = r2(groundAt(...a) + (extra.deck ?? 0.9)), b = [a[0] + dir[0] * L, a[1] + dir[1] * L];
+  piers.push({ id: sid + '_pier', settlement: sid, deck: [[r2(a[0]), r2(a[1]), y], [r2(b[0]), r2(b[1]), y]], width: 2.6, end: [r2(a[0] + dir[0] * (L - 2.4)), r2(a[1] + dir[1] * (L - 2.4))] });
+}
+const onPier = (x, z) => piers.find(p => { const [[ax, az], [bx, bz]] = p.deck, L = Math.hypot(bx - ax, bz - az), u = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L, v = Math.abs(-(x - ax) * (bz - az) + (z - az) * (bx - ax)) / L; return u >= 0 && u <= L && v <= p.width / 2; });
 // ------------------------------------------------------------------ 8. places.json, towns.json, map.json
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const places = { _doc: 'Baked by tools/bake-world.mjs (helper A, A3) from the House Kit settlements (data/world/town.json): Larkfield place id → { name, settlement, lot, door (anchor id), interior? (data/interiors/<id>.json), spots: { spot → anchor id | "interior:<spot>" }, anchors: { anchor id → { at: [x, z] world, facing, type, name, hours? } } }. Schedules name "place:spot" (a bare place = its door); js/world/places.js resolves a spot to a world point.' };
 // the furnished buildings: settlement:lot (or lot) → data/interiors/<id>.json (its size must equal the House Kit building's)
-const INTERIOR = { 'lark_hollow:farmhouse': 'farmhouse', 'coldwell:farmhouse': 'coldwell_farmhouse', 'general-store': 'general_store', 'feed-store': 'feed_seed' };
+const INTERIOR = { 'lark_hollow:farmhouse': 'farmhouse', 'coldwell:farmhouse': 'coldwell_farmhouse', 'general-store': 'general_store', 'feed-store': 'feed_seed',
+  // round 3 (A9): every closed town building (open-fronted workshops, barns and sheds stay solid: their keepers meet you at the bay)
+  'post-office': 'post_office', kettle: 'kettle', bakery: 'bakery', library: 'library', tailor: 'tailor', clinic: 'clinic', 'market-hall': 'market_hall',
+  'council-hall': 'council', inn: 'inn', 'dance-hall': 'dance_hall', chapel: 'chapel', creamery: 'creamery', nursery: 'nursery', school: 'school',
+  'tackle-shop': 'tackle', 'halt:halt': 'halt', 'radio-shack': 'radio_shack', 'ranger-hut': 'ranger_hut',
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ['town:home-' + n, 'home_' + n])) };
 const PLACE_ALIAS = { 'post-office': 'post_office', 'council-hall': 'council', 'general-store': 'general_store', 'feed-store': 'feed_seed', 'feed-pens': 'pens', 'market-hall': 'market_hall', 'dance-hall': 'dance_hall', 'building-yard': 'building_yard', 'tackle-shop': 'tackle', 'old-barn': 'old_barn', 'radio-shack': 'radio_shack', garage: 'pikes' };
 const SETTLEMENT_PLACE = { lark_hollow: 'lark_hollow', coldwell: 'coldwell', town: 'square', lakeshore: 'lake_shore', millyard: 'millyard', halt: 'halt_yard', beacon: 'beacon_hill' };
 const anchorOut = (st, a) => ({ at: W2(st, a.at), facing: r3(a.facing), type: a.type, name: a.name, ...(a.hours ? { hours: a.hours } : {}), ...(a.vehicle ? { vehicle: a.vehicle } : {}), ...(a.plot ? { plot: { ...a.plot, at: W2(st, a.plot.at) } } : {}), ...(a.route ? { route: a.route.map(p => W2(st, p)) } : {}) });
@@ -477,11 +490,22 @@ for (const [k, v] of [['fence', anchorBy('coldwell', /west field gate/i)], ['tab
 const home = (id, from, extra = {}) => { alias(id, from, { house: places[from].door, table: 'interior:table', bed: 'interior:bed', desk: 'interior:desk', armchair: 'interior:armchair', ...extra }); };
 home('mabel_house', 'home_1'); home('vance_house', 'home_2', { van: anchorBy('home_2', /driveway/i) }); home('pike_house', 'home_3');
 home('otto_hut', 'radio_shack', { radio: 'interior:radio', hilltop: anchorBy('beacon_hill', /hilltop/i) });
+// round 3 (A9): every furnished building's interior spots are its place's spots (the kettle's booths, the inn's darts…)
+for (const [pid, p] of Object.entries(places)) if (p?.interior && existsSync(new URL('data/interiors/' + p.interior + '.json', HERE))) for (const sp of Object.keys(J('data/interiors/' + p.interior + '.json').spots || {})) addSpot(pid, sp, 'interior:' + sp);
+// the homes C's people sheets asked for (C15): the Brennicks (Church road 4), Hollis's town cottage (Orchard lane 9) and
+// his ranger hut at the millyard, the Holloways' rooms behind the inn's east wall, Fergus's rooms behind the tackle shop
+home('brennick_house', 'home_4'); home('ranger_cottage', 'home_9');
+alias('holloway_rooms', 'inn', { bed: 'interior:hol_bed', table: 'interior:hol_table', armchair: 'interior:hol_armchair', house: places.inn.door });
+alias('fergus_rooms', 'tackle', { bed: 'interior:fergus_bed', table: 'interior:fergus_table', armchair: 'interior:fergus_armchair', house: places.tackle.door });
+addSpot('ranger_hut', 'house', places.ranger_hut?.door); addSpot('ranger_hut', 'trail', anchorBy('ranger_hut', /trail head/i)); addSpot('sawmill', 'marking', anchorBy('sawmill', /timber marking/i));
+// open-fronted workshops: the keeper stands at the bay
+addSpot('pikes', 'counter', places.pikes?.door); addSpot('building_yard', 'workshop', places.building_yard?.door);
 // a "home:<spot>" block lands in whoever's home place: every home has the same room spots
 for (const id of ['post_office', 'coldwell', 'farmhouse']) for (const k of ['table', 'bed', 'desk', 'armchair']) addSpot(id, k, 'interior:' + k);
 addSpot('post_office', 'house', places.post_office.door); addSpot('coldwell', 'house', places.coldwell.door);
 // the lake (C's later schedules: pier, shore, picnic) — the pier comes with the lake shore's round-2 pieces
-alias('lake', 'lake_shore', { shore: anchorBy('lake_shore', /lake shore/i), pier: anchorBy('lake_shore', /lake shore/i), picnic: anchorBy('lake_shore', /picnic/i) });
+for (const pr of piers) { const pl = SETTLEMENT_PLACE[pr.settlement]; if (places[pl]) { places[pl].anchors['pier-end'] = { at: pr.end, y: pr.deck[0][2], facing: r3(Math.atan2(-(pr.deck[1][0] - pr.deck[0][0]), -(pr.deck[1][1] - pr.deck[0][1]))), type: 'fish', name: 'Pier end' }; places[pl].spots.pier_end = 'pier-end'; } }
+alias('lake', 'lake_shore', { shore: anchorBy('lake_shore', /lake shore/i), pier: places.lake_shore.anchors['pier-end'] ? 'pier-end' : anchorBy('lake_shore', /lake shore/i), picnic: anchorBy('lake_shore', /picnic/i) });
 places.lake.door = places.tackle.door;
 for (const p of Object.values(places)) if (p && typeof p === 'object') for (const [k, v] of Object.entries(p.spots || {})) if (v == null) delete p.spots[k];
 
@@ -500,11 +524,12 @@ for (const st of Object.values(settlements)) {
 // spots.<spot> = { ref, at: [x, y, z], kind, facing, inside } (js/world/places.js resolves the same refs)
 {
   const INTERIORS = Object.fromEntries([...new Set(Object.values(places).map(p => p?.interior).filter(Boolean))].map(id => [id, J('data/interiors/' + id + '.json')]));
-  const PL = createPlaces({ places, towns, interiors: INTERIORS, heightAt: groundAt });
+  // a spot on a pier stands on its deck, not on the lake bed (onPier)
+  const PL = createPlaces({ places, towns, interiors: INTERIORS, heightAt: (x, z) => onPier(x, z)?.deck[0][2] ?? groundAt(x, z) });
   for (const [pid, p] of Object.entries(places)) {
     if (pid.startsWith('_')) continue;
     const door = PL.resolve(pid); if (door) p.at = door.at.map(r2);
-    else { const a0 = Object.values(p.anchors || {})[0]; if (a0) p.at = [r2(a0.at[0]), r2(groundAt(...a0.at)), r2(a0.at[1])]; }     // an open place (the square, a farm): its first anchor
+    else { const a0 = Object.values(p.anchors || {})[0]; if (a0) p.at = [r2(a0.at[0]), r2(onPier(...a0.at)?.deck[0][2] ?? groundAt(...a0.at)), r2(a0.at[1])]; }     // an open place (the square, a farm): its first anchor
     const h = p.lot && towns[p.settlement]?.houses.find(q => q.id === p.lot);
     if (h) { const c = Math.abs(Math.cos(h.facing)), s2 = Math.abs(Math.sin(h.facing)), hw = (h.w * c + h.d * s2) / 2, hd = (h.w * s2 + h.d * c) / 2; p.box = [r2(h.at[0] - hw), r2(h.at[1] - hd), r2(h.at[0] + hw), r2(h.at[1] + hd)]; }
     const out = {};
@@ -540,6 +565,7 @@ const map = {
   roads: roads.map(r => ({ id: r.id, name: r.name, tier: r.tier, width: r.width, surface: r.surface, centreLine: !!SURFACES[r.surface]?.line, pts: r.dense, y: r.y, ...(r.stop ? { stop: r.stop } : {}) })),
   crossings: crossings.map(c => ({ id: c.id, name: c.name, road: c.road, river: c.river, project: c.project, bridge: c.spec, deck: c.deck, surface: c.surface })),
   lamps: lampsOf(),
+  piers: piers.map(({ id, settlement, deck, width }) => ({ id, settlement, deck, width })),
   spawn: { farm: places.lark_hollow.anchors[firstOf('lark_hollow', 'chat')]?.at, bed: 'farmhouse:bed', town: places.square.anchors[firstOf('square', 'chat')]?.at },
   shopDoors: Object.fromEntries(Object.entries(places).filter(([, p]) => p && p.door && (p.role === 'shop' || p.role === 'inn' || p.role === 'trade')).map(([k, p]) => [k, { lot: p.lot, at: p.anchors[p.door].at, facing: p.anchors[p.door].facing }])),
   locked: stateLayer.locked.map(l => ({ id: l.id, project: l.project, poly: l.poly })),
@@ -554,7 +580,8 @@ for (const [tx, tz] of TILES) {
   for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) {
     const x = x0 + i * 2 + 1, z = z0 + k * 2 + 1, j = idx(x, z), w = WATER[j];
     let v = NAV.ground;
-    if (!Number.isNaN(w)) v = w - H[j] < 0.5 ? NAV.shallow : NAV.deep;
+    if (onPier(x, z)) v = NAV.ground;                      // a pier's deck (its rail and posts are colliders below)
+    else if (!Number.isNaN(w)) v = w - H[j] < 0.5 ? NAV.shallow : NAV.deep;
     else {
       const hs = [groundAt(x - 1, z), groundAt(x + 1, z), groundAt(x, z - 1), groundAt(x, z + 1)];
       if (Math.max(...hs) - Math.min(...hs) > 0.6) v = NAV.steep;

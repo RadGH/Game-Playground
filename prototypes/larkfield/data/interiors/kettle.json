@@ -1,0 +1,38 @@
+{
+  "_doc": "The Kettle diner (round 3): two booths along the west wall, a bar counter with stools, the kitchen behind a half wall at the back east.",
+  "id": "kettle",
+  "name": "The Kettle",
+  "size": [12,
+    6],
+  "door": -1.5,
+  "walls": [{ "a": [2.4, 3.6], "b": [6, 3.6], "gaps": [[1.6, 3]]
+    }],
+  "furniture": [{ "id": "booth_1", "kind": "diner_booth", "at": [-5.2, 1.4], "size": [1.2, 1.8], "h": 1.25, "piece": "diner-booth", "facing": 90
+    },
+    { "id": "booth_2", "kind": "diner_booth", "at": [-5.2, 4.2], "size": [1.2, 1.8], "h": 1.25, "piece": "diner-booth", "facing": 90
+    },
+    { "id": "bar", "kind": "bar_counter", "at": [0.4, 3], "size": [3, 1.4], "h": 1.1, "piece": "bar-counter", "facing": 0
+    },
+    { "id": "stove", "kind": "stove", "at": [4.9, 5.4], "size": [0.9, 0.8], "h": 0.95, "piece": "kitchen-stove", "facing": 0
+    },
+    { "id": "fridge", "kind": "fridge", "at": [3.8, 5.45], "size": [0.8, 0.7], "h": 1.8, "piece": "fridge", "facing": 0
+    },
+    { "id": "worktop", "kind": "worktop", "at": [2.9, 4.9], "size": [0.7, 1.5], "h": 0.92, "piece": "worktop", "facing": -90
+    },
+    { "id": "table", "kind": "round_table", "at": [3.6, 1.3], "size": [1.6, 1], "h": 0.96, "piece": "round-table", "facing": 0
+    }],
+  "spots": {
+    "booth_1": { "kind": "booth", "at": [-3.95, 1.4], "facing": -90, "use": ["eat", "sit"]
+    },
+    "booth_2": { "kind": "booth", "at": [-3.95, 4.2], "facing": -90, "use": ["eat", "sit"]
+    },
+    "counter": { "kind": "counter", "at": [0.4, 4.35], "facing": 0, "use": ["keep_shop"]
+    },
+    "stool": { "kind": "chair", "at": [0.4, 1.7], "facing": 180, "use": ["eat"]
+    },
+    "kitchen": { "kind": "stove", "at": [4.6, 4.6], "facing": 180, "use": ["cook"]
+    },
+    "table": { "kind": "chair", "at": [3.6, 2.35], "facing": 180, "use": ["eat"]
+    }
+  }
+}

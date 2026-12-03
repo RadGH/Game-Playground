@@ -26,7 +26,8 @@ export function createPlaces({ places, towns, interiors = {}, heightAt = () => 0
     }
     return planned.get(pid);
   }
-  const outdoor = (a, extra) => ({ at: [a.at[0], heightAt(a.at[0], a.at[1]), a.at[1]], facing: a.facing, kind: a.type, ...extra });
+  // an anchor may carry its own floor height (a pier's deck, baked): else the ground under it
+  const outdoor = (a, extra) => ({ at: [a.at[0], a.y ?? heightAt(a.at[0], a.at[1]), a.at[1]], facing: a.facing, kind: a.type, ...extra });
   function resolve(pid, spot = null) {
     const p = places[pid]; if (!p || pid.startsWith('_')) return null;
     const sv = spot ? p.spots?.[spot] : null, ref = spot ? (typeof sv === 'string' ? sv : sv?.ref) : p.door;     // a spot is an id, or { ref, at, … } as baked

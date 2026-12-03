@@ -1,0 +1,50 @@
+{
+  "_doc": "The inn (round 3): the bar, the fireside armchairs, a chess table, the dart board; the Holloways' rooms behind the east wall (Delphine's bed, table and armchair).",
+  "id": "inn",
+  "name": "Inn",
+  "size": [12,
+    9],
+  "door": -1.5,
+  "walls": [{ "a": [2.2, 0], "b": [2.2, 9], "gaps": [[5.6, 7.2]]
+    }],
+  "furniture": [{ "id": "bar", "kind": "bar_counter", "at": [-2.2, 7.2], "size": [3, 1.4], "h": 1.1, "piece": "bar-counter", "facing": 180
+    },
+    { "id": "fire", "kind": "fireplace", "at": [-5.35, 4], "size": [1.8, 0.8], "h": 1.33, "piece": "fireplace", "facing": -90
+    },
+    { "id": "arm_1", "kind": "armchair", "at": [-3.9, 2.8], "size": [0.9, 0.9], "h": 1, "piece": "armchair", "facing": -90
+    },
+    { "id": "arm_2", "kind": "armchair", "at": [-3.9, 5.2], "size": [0.9, 0.9], "h": 1, "piece": "armchair", "facing": -90
+    },
+    { "id": "chess", "kind": "chess_table", "at": [0, 4], "size": [1.5, 0.8], "h": 0.96, "piece": "chess-table", "facing": 0
+    },
+    { "id": "darts", "kind": "dart_board", "at": [1.8, 1.6], "size": [0.8, 0.4], "h": 1.98, "piece": "dart-board", "facing": -90
+    },
+    { "id": "hol_bed", "kind": "bed", "at": [4.6, 7.8], "size": [1.6, 2.1], "h": 0.6, "piece": "bed", "facing": 0
+    },
+    { "id": "hol_table", "kind": "table", "at": [4.4, 3.2], "size": [2.2, 0.9], "h": 0.76, "piece": "dining-table", "facing": 0
+    },
+    { "id": "hol_arm", "kind": "armchair", "at": [5.4, 5.4], "size": [0.9, 0.9], "h": 1, "piece": "armchair", "facing": 90
+    },
+    { "id": "hol_dresser", "kind": "dresser", "at": [3, 8.4], "size": [1, 0.5], "h": 1.3, "piece": "dresser", "facing": 0
+    }],
+  "spots": {
+    "counter": { "kind": "counter", "at": [-2.2, 8.4], "facing": 0, "use": ["keep_shop"]
+    },
+    "bar": { "kind": "chair", "at": [-2.2, 5.9], "facing": 180, "use": ["drink"]
+    },
+    "fireside": { "kind": "armchair", "at": [-3, 2.8], "facing": 90, "use": ["sit"]
+    },
+    "fireside_2": { "kind": "armchair", "at": [-3, 5.2], "facing": 90, "use": ["sit"]
+    },
+    "chess": { "kind": "chair", "at": [0, 3], "facing": 180, "use": ["play"]
+    },
+    "darts": { "kind": "stand", "at": [-0.6, 1.6], "facing": -90, "use": ["play"]
+    },
+    "hol_bed": { "kind": "bed", "at": [4.6, 6.3], "facing": 180, "use": ["sleep"]
+    },
+    "hol_table": { "kind": "chair", "at": [4.4, 2.2], "facing": 180, "use": ["eat"]
+    },
+    "hol_armchair": { "kind": "armchair", "at": [4.45, 5.4], "facing": -90, "use": ["sit"]
+    }
+  }
+}

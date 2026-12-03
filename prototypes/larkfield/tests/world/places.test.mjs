@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { places, PLACES, INTERIORS, TOWNS, world, MAP } from './load.mjs';
 import { planInterior, checkInterior } from '../../js/world/interior.js';
+import { createPlaces } from '../../js/world/places.js';
 
 const J = u => JSON.parse(readFileSync(new URL(u, import.meta.url), 'utf8'));
 const SCHED = J('../../data/schedules.json'), PEOPLE = J('../../data/people.json');
@@ -80,9 +81,13 @@ test('the same answer every time; an unknown place or spot is null, never a gues
   assert.deepEqual(places.resolve('post_office', 'counter'), places.resolve('post_office', 'counter'));
   assert.equal(places.resolve('nowhere'), null);
   assert.equal(places.resolve('post_office', 'no_such_spot'), null);
-  // a building not furnished yet: a spot inside its footprint with the spot's kind, said so (exact: false)
+  // round 3: the Kettle is furnished — booth 1 is its own booth
   const k = places.resolve('kettle', 'booth_1');
-  assert.ok(k && k.exact === false && k.inside && k.kind === 'booth');
+  assert.ok(k && k.exact !== false && k.inside && k.kind === 'booth');
+  // a building not furnished: a spot inside its footprint with the spot's kind, said so (exact: false)
+  const bare = createPlaces({ places: { ...PLACES, kettle: { ...PLACES.kettle, interior: null } }, towns: TOWNS, interiors: INTERIORS });
+  const kb = bare.resolve('kettle', 'booth_1');
+  assert.ok(kb && kb.exact === false && kb.inside && kb.kind === 'booth');
   assert.ok(MAP.shopDoors.general_store && MAP.shopDoors.feed_seed);
 });
 
@@ -92,4 +97,14 @@ test('Coldwell farmhouse has its own 12 m plan (round 1 borrowed the 9 m one and
   assert.ok(I, 'planned'); assert.equal(I.w, 12);
   assert.ok(checkInterior(I).ok, JSON.stringify(checkInterior(I).issues));
   for (const s of ['bed', 'table', 'armchair']) { const r = places.resolve('coldwell', s); assert.ok(r.inside && r.exact !== false, s); }
+});
+
+test('round 3: every closed town building is furnished, every interior is reachable, and the places C asked for resolve inside', () => {
+  const furnishedPlaces = Object.entries(PLACES).filter(([k, p]) => !k.startsWith('_') && p?.interior);
+  assert.ok(furnishedPlaces.length >= 30, `${furnishedPlaces.length} furnished places`);
+  for (const [id] of furnishedPlaces) { const I = places.interiorOf(id); assert.ok(I, id); const r = checkInterior(I); assert.ok(r.ok, `${id}: ${JSON.stringify(r.issues)}`); }
+  for (const [pl, spot] of [['brennick_house', 'bed'], ['ranger_cottage', 'bed'], ['ranger_hut', 'bed'], ['holloway_rooms', 'bed'], ['holloway_rooms', 'armchair'], ['fergus_rooms', 'bed'], ['tackle', 'counter'], ['nursery', 'counter'], ['nursery', 'glasshouse'], ['bakery', 'ovens'], ['inn', 'darts'], ['otto_hut', 'radio'], ['otto_hut', 'bed'], ['post_office', 'flat'], ['kettle', 'kitchen'], ['council', 'chair'], ['chapel', 'choir'], ['library', 'tea']]) {
+    const r = places.resolve(pl, spot); assert.ok(r && r.inside && r.exact !== false, `${pl}:${spot}`);
+  }
+  for (const [pl, spot] of [['pikes', 'counter'], ['building_yard', 'workshop'], ['ranger_hut', 'trail'], ['sawmill', 'marking']]) assert.ok(places.resolve(pl, spot), `${pl}:${spot}`);
 });

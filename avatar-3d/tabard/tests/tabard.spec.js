@@ -247,9 +247,9 @@ test('show switches (F12): hide the helmet and cape, open a visor and a mask; ke
   await sw('Show cape').click(); await sw('Show helmet').click();
   await page.waitForFunction(() => window.__tabard.actors[0].display.showHelm && window.__tabard.actors[0].display.showCape);
   expect(await page.evaluate(() => window.__tabard.actors[0].debugCloths().length)).toBe(1);
-  // a mask pulls down; the Bulwark great helm cannot open (its switch is off and disabled)
+  // a Nightjar mask, open, is taken off (round G2: hidden, not slid to the neck); the Bulwark great helm cannot open
   await page.evaluate(async () => { await window.__tabard.actors[0].equip('head', 'mask_nightjar'); });
-  await page.waitForFunction(() => { let y = null; window.__tabard.actors[0].root.traverse(o => { if (o.name === 'face_cover') y = o.position.y; }); return y !== null && y < 0.05; });
+  await page.waitForFunction(() => { let v = null; window.__tabard.actors[0].root.traverse(o => { if (o.name === 'face_cover_mesh') v = o.visible; }); return v === false; });
   await page.locator('#d-slots details[data-acc="head"] summary').click();
   await page.locator('#d-slots').getByRole('button', { name: 'Bulwark Greathelm' }).click();
   await page.waitForFunction(() => window.__tabard.actors[0].worn.head === 'helm_bulwark');
@@ -297,5 +297,39 @@ test('gear panel (F13): sections show the pick, material and weapon filters, fin
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   const tap = await page.locator('#d-slots details[data-acc="feet"] summary').boundingBox();
   expect(tap.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});
+
+test('round G: a one-shot settles back into the idle and plays again; a cape hides the tabard back flap; casts use the main hand', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=knight&clip=slash');
+  await ready(page);
+  // Slash (sword + shield) ends in the idle, breathing — not frozen in its last pose — and the dressing room plays it again
+  const seen = await page.evaluate(async () => {
+    const a = window.__tabard.actors[0], out = new Set();
+    for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 60)); out.add(a.clip + '|' + (a._extra.settled || '')); }
+    return [...out];
+  });
+  expect(seen).toContain('slash|');
+  expect(seen).toContain('idle|slash');
+  // cape + tabard: the back flap is left off while the cape shows
+  const flaps = await page.evaluate(async () => {
+    const a = window.__tabard.actors[0];
+    await a.equip('tabard', 'tabard_stag'); await a.equip('back', 'cape_herald');
+    const count = () => { const o = { front: 0, back: 0 }; a.group.traverse(m => { if (m.isMesh && m.userData.flapPart) { let v = true; for (let p = m; p; p = p.parent) if (p.visible === false) v = false; if (v) o[m.userData.flapPart]++; } }); return o; };
+    const on = count(); await a.equip('back', null); const off = count();
+    return { on, off };
+  });
+  expect(flaps.on).toEqual({ front: 1, back: 0 });
+  expect(flaps.off).toEqual({ front: 1, back: 1 });
+  // the library cast is played mirrored: the right (main) hand goes up, the shield arm stays down
+  const hands = await page.evaluate(async () => {
+    const a = window.__tabard.actors[0];
+    await a.equip('mainhand', 'wpn_wand_hoop'); await a.equip('offhand', 'shield_heater');
+    a.play('cast', 0); for (let i = 0; i < 12; i++) a.update(1 / 60);
+    a.group.updateMatrixWorld(true);
+    const y = n => a.bones[n].getWorldPosition(a.bones[n].position.clone()).y;
+    return { r: y('hand_r'), l: y('hand_l') };
+  });
+  expect(hands.r).toBeGreaterThan(hands.l + 0.2);
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STRIKES } from '../js/anims-strike.js';
 import { KITS, EXTRA, TONES, GROUP_ORDER, LIBRARY_GROUPS, WEAPON_ATTACKS, OFFHAND_ATTACKS, weaponKind, attacksFor } from '../js/anims-catalog.js';
 
 const T = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,4 +74,15 @@ test('every attack clip has a measured stroke for games (data/anims/strokes.json
     assert.ok(['r', 'l'].includes(S[c].hand) && S[c].path.length >= 3, `${c}: hand + path`);
   }
   assert.equal(weaponKind('fal:spiked-club', 'Spiked Club'), 'haft', "the 'pike' in 'spiked' is not a spear");
+});
+
+test('authored strikes (round G): each is listed, starts at 0, keys in time order, fist and point given', () => {
+  for (const [name, P] of Object.entries(STRIKES)) {
+    assert.ok(EXTRA[name]?.strike, name + ': EXTRA row marked strike');
+    assert.equal(P.keys[0].t, 0, name);
+    assert.ok(Math.abs(P.keys.at(-1).t - P.seconds) < 1e-6, name + ': last key at the end');
+    P.keys.forEach((k, i) => { assert.ok(k.grip?.length === 3 && k.point?.length === 3, name + ' key ' + i); if (i) assert.ok(k.t > P.keys[i - 1].t, name + ' key order'); });
+  }
+  for (const [name, c] of Object.entries(EXTRA)) if (c.strike) assert.ok(STRIKES[name], name + ': marked strike but not authored');
+  for (const n of ['wandCast', 'orbCast', 'orbChannel']) assert.equal(EXTRA[n].main, true, n + ': cast with the main hand');
 });

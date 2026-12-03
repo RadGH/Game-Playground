@@ -225,6 +225,7 @@ test('item traits: every armour piece has a material, face covers are known, out
   assert.deepEqual(kind('mask_nightjar'), { kind: 'mask', canOpen: true });
   for (const m of ['mask_nightjar_red', 'mask_nightjar_black', 'mask_nightjar_face']) assert.equal(kind(m)?.canOpen, true, m);   // reskins share the cut
   assert.deepEqual(kind('helm_bulwark'), { kind: 'fixed', canOpen: false });
+  for (const m of ['mask_nightjar', 'mask_nightjar_face']) assert.equal(traits.faceCovers[m].open.hide, true, m + ': open = taken off (round G2)');
   assert.equal(kind('helm_kettle'), null);                                    // an open face
   assert.equal(kind('sallet_highmoor_redmarch')?.kind, 'visor');               // faction reskin
   assert.deepEqual(setMaterials(D, 'plate'), ['plate']);

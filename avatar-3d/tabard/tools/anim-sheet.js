@@ -43,7 +43,7 @@ const grid = new THREE.GridHelper(8, 40, 0x55607a, 0x47505f); grid.position.y = 
 const cam = new THREE.PerspectiveCamera(30, 0.75, 0.05, 50);
 function shoot(view, w, h, target = V(0, 0.95, 0), dist = 4.6) {
   renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-  const dirs = { front: V(0.05, 0.08, 1), side: V(-1, 0.1, 0.05), back34: V(-0.7, 0.2, -0.7), front34: V(0.75, 0.15, 0.8), low: V(0.6, -0.05, 1) };
+  const dirs = { front: V(0.05, 0.08, 1), side: V(-1, 0.1, 0.05), back34: V(-0.7, 0.2, -0.7), front34: V(0.75, 0.15, 0.8), low: V(0.6, -0.05, 1), back: V(0, 0.18, -1) };
   cam.position.copy(target).addScaledVector(dirs[view].clone().normalize(), dist); cam.lookAt(target);
   renderer.render(scene, cam);
   return renderer.domElement;
@@ -79,7 +79,7 @@ async function sheet({ clips, body = 'male', n = 6, views = ['front34'], cell = 
   return cv.toDataURL('image/png');
 }
 /** a frame strip: one clip, many moments, man + woman, several views (to judge motion) */
-async function strip({ clip, n = 12, views = ['side', 'front34'], bodies = ['male', 'female'], cell = [150, 220], title = '', times = null, items = null }) {
+async function strip({ clip, n = 12, views = ['side', 'front34'], bodies = ['male', 'female'], cell = [150, 220], title = '', times = null, items = null, camera = null }) {
   const rows = bodies.flatMap(b => views.map(v => [b, v]));
   const cv = document.createElement('canvas'); cv.width = cell[0] * n + 90; cv.height = cell[1] * rows.length + 34;
   const g = cv.getContext('2d'); g.fillStyle = '#16181d'; g.fillRect(0, 0, cv.width, cv.height);
@@ -90,7 +90,7 @@ async function strip({ clip, n = 12, views = ['side', 'front34'], bodies = ['mal
     for (let i = 0; i < n; i++) {
       const time = times ? times[i] : once ? D * i / (n - 1) : D * i / n;
       poseAt(a, clip, time);
-      g.drawImage(shoot(view, cell[0], cell[1], V(0, 0.95, 0), 4.4), 90 + i * cell[0], 34 + ri * cell[1]);
+      g.drawImage(shoot(view, cell[0], cell[1], camera ? V(...camera.target) : V(0, 0.95, 0), camera?.dist ?? 4.4), 90 + i * cell[0], 34 + ri * cell[1]);
       g.fillStyle = '#9aa'; g.font = '11px sans-serif'; g.fillText(`${time.toFixed(2)}s`, 90 + i * cell[0] + 5, 34 + ri * cell[1] + 14);
     }
     g.fillStyle = '#ddd'; g.font = '13px sans-serif'; g.fillText(body, 6, 34 + ri * cell[1] + cell[1] / 2); g.fillText(view, 6, 34 + ri * cell[1] + cell[1] / 2 + 16);

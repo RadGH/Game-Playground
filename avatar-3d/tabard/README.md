@@ -304,6 +304,30 @@ qa-poke cases with a weapon held (robe, belts, the glove cuff vs the bent wrist)
 `node avatar-3d/tabard/tests/anim-round.mjs idles` → `shots/weapon-idles/<weapon>_old_vs_new.png` (front, side,
 three-quarter; both bodies) and `strip_<idle>.png` (one loop).
 
+### Round G animation fixes (2026-12-03, checklist G9 + G15) and cape / mask rules (G1, G2)
+
+Owner round G: the sword + shield Slash ended in an A-pose and froze; Slash and Backhand were too quick; the 2h Overhead
+Cleave started with the arm bent fully backwards; the 2h Crushing Blow flipped the weapon mid-swing; 2h Swing and Slam looked
+the same; the 2h Sweep's off hand let go; the spins held the blade close in; one frame of exploding triangles at a 2h swing's
+start; the orb channel turned the right hand inside out; casts used the off (shield) hand; the new run (seen from Oathwild's
+camera) hugged the arms to the body, was too fast and bow-legged.
+
+| What | Now |
+|---|---|
+| One-shots | Every one-shot (extra clips and the library's attack / cast / punch / hit / use) **settles back into the idle the hands call for** when it ends — the weapon idle when there is one — and keeps breathing. `x.settled` says which one just did; the dressing room plays it again after 0.8 s. A fall / death stays down. `addAnims(t, { settle: false })` opts out. |
+| Authored strikes | `slash`, `slashBack`, `twohand` (Swing: from above the LEFT shoulder down past the RIGHT leg), `overhead2h` (lifted in front, over the head, straight down), `smash2h` (cocked over the right shoulder, into the ground in front, deep in the knees), `sweep`, `spinSweep`, `whirl` are built from key poses in `js/anims-strike.js` (Chibi's were too quick or flipped). Wind-up, a step, hips and chest twisting, follow-through, 1.3–1.7 s; both hands on the grip for two-handers; spins keep the blade far out. `slam` stays Chibi's (straight down, as the owner liked). |
+| Exploding triangles | A hand bone's turn grew past unit length inside the clip builder (three.js inverts a turn by its conjugate, so 0.1 % too long compounded over hundreds of steps): finger tips 500 000× too long for a frame. Every turn is now kept unit length (`setBone`, `toClip`), and **qa-anim fails on any vertex moving more than 0.6 m (body) / 1.5 m (held item) in 1/60 s**. |
+| Casts with the main hand | `wandCast`, `orbCast`, `orbChannel` copy Chibi's casting (left) arm onto the right arm without mirroring; the off arm (a shield, an orb) keeps the idle's pose. The library's `cast` / `channel` cast with the left hand: with the extras on they play a mirrored copy. `castPoint` and `castBook` already used the right hand. |
+| Inside-out hand | The forearm's half of the wrist twist is read the way round nearest the last frame's (a twist just past 180° read as −179° flipped it). |
+| Run (G15) | Planned at 4.8 m/s with a 3.9 m stride (cycle 0.82 s): Oathwild at 6.2 m/s plays it at 1.3× (~190 steps a minute) instead of 2× (~340). Arms carried out from the trunk (their sideways angle had the wrong sign; the body clearance had pushed them back against the side), knees over the feet (the knee aim pointed out). Foot slide still 0.3–0.5 cm per step. |
+| Cape + tabard (G1) | With a cape showing, the tabard's hanging back flap is left off (`capeRule` in js/tabard.js); the front flap and chest panels stay. |
+| Nightjar masks (G2) | Face cover open takes the mask off (`open.hide` in data/item-traits.json); visors still tip up. |
+
+Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1.2 s after it ends), `swing_vs_slam_*_after.png`
+(front + side, both bodies), `gait_run_*.png` / `gait_walk_*.png` (from behind at Oathwild's camera), `shots/cape-tabard/`,
+`shots/face-covers/`. Checks: `node avatar-3d/tabard/tests/anim-fixes-g.mjs before|after|swingslam|gait|zoom`,
+`tests/qa-cape-tabard.mjs`, qa-anim (vertex jumps + the round-G chains), page test "round G". WORKFLOW §2o.
+
 ## Files
 
 | Path | What |

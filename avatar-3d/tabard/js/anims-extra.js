@@ -35,6 +35,7 @@ import { EXTRA, TONES, stanceFor } from './anims-catalog.js';
 import { buildRun, RUN } from './anims-run.js';
 import { bowPlan, BOW } from './anims-bow.js';
 import { buildStance, STANCES } from './anims-stance.js';
+import { buildStrike, STRIKES } from './anims-strike.js';
 export { EXTRA, RUN, BOW };
 
 const TABARD = new URL('../', import.meta.url);
@@ -56,6 +57,7 @@ function srcClip(kit, src) {
   }));
   return CLIP_SRC.get(key);
 }
+const MIRROR_LIB = { cast: 'Spell_Simple_Shoot', channel: 'Spell_Simple_Idle_Loop' };
 const SHARED = new Map();              // body|clip|held -> built clip, shared by every character of that body (newest 400)
 /** How many clips were built (and their ms) vs taken from another character's build — games measure with this. */
 export const BUILD_STATS = { built: 0, shared: 0, ms: 0 };
@@ -103,11 +105,14 @@ function skeletonInfo(t) {
   const kids = {}; for (const n of order) if (parent[n]) (kids[parent[n]] ||= []).push(n);
   const subs = {}; for (const n of order) { const sub = []; (function g(m) { for (const c of kids[m] || []) { sub.push(c); g(c); } })(n); subs[n] = sub; }
   /** set bone n's body-frame turn (and place); everything under it keeps its local turn and rides along */
+  // (every turn is kept at unit length: three.js inverts a quaternion by its conjugate, so a turn 0.1 % too long grew
+  // with every setBone below it — after a few hundred calls in one frame the finger tips' turns were 500 000 long and the
+  // skinned hand blew up across the screen for a frame at the start of the 2h sweep, owner round G 2026-12-03)
   function setBone(W, n, q, p = null) {
     const sub = subs[n];
-    const locs = sub.map(c => W[parent[c]].q.clone().invert().multiply(W[c].q));
-    W[n].q.copy(q); if (p) W[n].p.copy(p);
-    sub.forEach((c, i) => { const P = W[parent[c]]; W[c].q = P.q.clone().multiply(locs[i]); W[c].p = bind[c].p.clone().applyQuaternion(P.q).add(P.p); });
+    const locs = sub.map(c => W[parent[c]].q.clone().invert().multiply(W[c].q).normalize());
+    W[n].q.copy(q).normalize(); if (p) W[n].p.copy(p);
+    sub.forEach((c, i) => { const P = W[parent[c]]; W[c].q = P.q.clone().multiply(locs[i]).normalize(); W[c].p = bind[c].p.clone().applyQuaternion(P.q).add(P.p); });
   }
   const len = (a, b) => rest[a].p.distanceTo(rest[b].p);
   return { body, bind, order, parent, fk, rest, topQ, topP, len, setBone };
@@ -215,8 +220,13 @@ export async function addAnims(t, opts = {}) {
   function weaponInfo(side) {
     const hb = t.bones['hand_' + side]; let holder = null;
     for (const c of hb.children) if (!c.isBone && (c.visible !== false || c.userData.tbHidden) && !c.userData.tbExtra) { holder = c; break; }
+    // a weapon put away (t.sheathe: Oathwild out of combat) hangs at the hip / on the back: its place in the hand is kept
+    // in userData.held — a strike built then still knows the weapon (round G: Oathwild's great sword fell back to the
+    // library swing because its strikes were asked for while it was put away)
+    let M = holder?.matrix;
+    if (!holder) t.group.traverse(o => { if (!holder && o.userData?.held?.parent === hb && !o.userData.tbExtra) { holder = o; M = o.userData.held.matrix; } });
     if (!holder) return null;
-    const pos = V(), q = Q(), sc = V(); holder.matrix.decompose(pos, q, sc);
+    const pos = V(), q = Q(), sc = V(); M.decompose(pos, q, sc);
     holder.updateWorldMatrix(true, true);
     const inv = holder.matrixWorld.clone().invert(), box = new THREE.Box3(), v = V();
     holder.traverse(m => { if (!m.isMesh) return; const p = m.geometry.attributes.position, mm = inv.clone().multiply(m.matrixWorld);
@@ -245,7 +255,7 @@ export async function addAnims(t, opts = {}) {
     const w = weaponInfo('r'); if (!w) return null;
     const M = new THREE.Matrix4().makeScale(-1, 1, 1);
     const hr = new THREE.Matrix4().compose(R.hand_r.p, R.hand_r.q, V(1, 1, 1)), hl = new THREE.Matrix4().compose(R.hand_l.p, R.hand_l.q, V(1, 1, 1));
-    const Wl = M.clone().multiply(hr.clone().multiply(w.holder.matrix)).multiply(M);
+    const Wl = M.clone().multiply(hr.clone().multiply(new THREE.Matrix4().compose(w.pos, w.q, V(w.scale, w.scale, w.scale)))).multiply(M);
     const copy = w.holder.clone(true); copy.userData.tbExtra = 'offcopy'; copy.name = w.holder.name.replace('@hand_r', '@hand_l');
     copy.matrixAutoUpdate = false; copy.matrix.copy(hl.invert().multiply(Wl));
     t.bones.hand_l.add(copy); return copy;
@@ -262,10 +272,14 @@ export async function addAnims(t, opts = {}) {
    * One Chibi frame on Tabard (test A's chibiPose). `trunk`: body-frame turns that replace the toned hips / chest / head
    * (the bow's side-on archer), blended in by trunk.k.
    */
-  function chibiPose(file, clip, fi, TONE, trunk = null) {
+  // swap: the clip is NOT mirrored, so Chibi's left arm (the casting hand of its orb / wand clips) becomes Tabard's main
+  // (right) arm — owner round G: "all wand / orb / tome casts with the MAIN hand, the off hand may hold a shield"
+  const swapLR = n => n.replace(/([LR])$/, (_, c) => (c === 'L' ? 'R' : 'L'));
+  function chibiPose(file, clip, fi, TONE, trunk = null, swap = false) {
     const c = file.clips[clip], fr = c.frames[Math.min(fi, c.frames.length - 1)], rest = file.rig.rest;
-    const g = n => rec(file, fr, n), gr = n => rec(file, rest, n);
-    const Dw = n => mirrorQ(g(n));
+    const g = swap ? n => rec(file, fr, swapLR(n)) : n => rec(file, fr, n), gr = swap ? n => rec(file, rest, swapLR(n)) : n => rec(file, rest, n);
+    const mQ = swap ? rawQ : mirrorQ, mP = swap ? a => V(a[0], a[1], a[2]) : mirrorP, mV = swap ? v => v : mirrorV;
+    const Dw = n => mQ(g(n));
     const loc = n => (CPAR[n] ? Dw(CPAR[n]).invert() : Q()).multiply(Dw(n));
     let Dh = tone(Dw('hips'), TONE.hipsTurn, TONE.lean);
     let Dc = Dh.clone().multiply(tone(loc('chest'), TONE.chestTurn, TONE.lean));
@@ -285,23 +299,23 @@ export async function addAnims(t, opts = {}) {
       tw['hand_' + ts] = C.clone().multiply(Dw('hand' + cs)).multiply(cal['hand_' + ts]);
     }
     const legScale = S.len('thigh_r', 'foot_r') / (gr('hips')[1] - gr('footR')[1]);
-    const dP = mirrorP(g('hips')).sub(mirrorP(gr('hips')));
+    const dP = mP(g('hips')).sub(mP(gr('hips')));
     dP.y *= TONE.stanceDrop; dP.x *= TONE.bob; dP.z *= TONE.bob;
     const pelvisP = R.pelvis.p.clone().add(dP.multiplyScalar(legScale));
     const feet = {};
     for (const [cs, ts] of [['R', 'r'], ['L', 'l']]) {
-      const d = mirrorP(g('foot' + cs)).sub(mirrorP(gr('foot' + cs))).multiplyScalar(legScale);
+      const d = mP(g('foot' + cs)).sub(mP(gr('foot' + cs))).multiplyScalar(legScale);
       d.x *= TONE.legs; d.z *= TONE.legs;
       feet[ts] = { ank: R['foot_' + ts].p.clone().add(d), rot: tone(Dw('foot' + cs), TONE.legs, TONE.legs), knee: Dw('leg' + cs) };
     }
     const grip = {}, hand = {};
     for (const [cs, ts] of [['R', 'r'], ['L', 'l']]) {
-      const q = rawQ(g('grip' + cs)), ax = v => mirrorV(v.applyQuaternion(q)).applyQuaternion(C);
+      const q = rawQ(g('grip' + cs)), ax = v => mV(v.applyQuaternion(q)).applyQuaternion(C);
       grip[ts] = { down: ax(V(0, -1, 0)), x: ax(V(1, 0, 0)), y: ax(V(0, 1, 0)), z: ax(V(0, 0, 1)) };
-      hand[ts] = mirrorP(g('grip' + cs));
+      hand[ts] = mP(g('grip' + cs));
     }
     // Chibi points kept for the reach IK and the two-handed grip: hands, chest and head places (body frame, Chibi size)
-    const pts = { chest: mirrorP(g('chest')), head: mirrorP(g('head')), gripR: hand.r, gripL: hand.l, legScale, C };
+    const pts = { chest: mP(g('chest')), head: mP(g('head')), gripR: hand.r, gripL: hand.l, legScale, C };
     return { tw, pelvisP, grip, feet, pts };
   }
   function plantFeet(W, feet) {
@@ -331,7 +345,7 @@ export async function addAnims(t, opts = {}) {
   const fillLoc = loc => { for (const n of S.order) { if (!loc[n]) loc[n] = { q: S.bind[n].q.clone(), p: S.bind[n].p.clone() }; if (!loc[n].p) loc[n].p = S.bind[n].p.clone(); } return loc; };
 
   /** turn hand `side` so its weapon points along `dir` with its edge along `edgeDir`; wrist twist shared with the forearm */
-  const prevHand = {};
+  const prevHand = {}, prevTw = {};
   function aimWeapon(W, side, w, dir, edgeDir, maxWrist = 55 * DEG, shoulder = true) {   // 55°: a glove cuff hides a bend that size (80° poked through it, qa-poke 2026-12-03)
     const left = aimOnce(W, side, w, dir, edgeDir, maxWrist);
     if (!shoulder || left.limited < 4 * DEG) return left.limited;
@@ -344,16 +358,18 @@ export async function addAnims(t, opts = {}) {
   function aimOnce(W, side, w, dir, edgeDir, maxWrist) {
     const hb = 'hand_' + side, lb = 'lowerarm_' + side;
     const A = dir.clone().normalize(), Cn = edgeDir.clone().addScaledVector(A, -edgeDir.dot(A)).normalize();
-    const rolls = []; for (let k = -6; k <= 6; k++) rolls.push(k * 15 * DEG);
+    const rolls = []; if (w.fullRoll) for (let k = -12; k < 12; k++) rolls.push(k * 15 * DEG); else for (let k = -6; k <= 6; k++) rolls.push(k * 15 * DEG);
     let best = null;
-    const signs = w.fixedEdge ? [1] : [1, -1], rollCost = w.rollCost ?? (w.fixedEdge ? 1.2 : 0.35);
+    const signs = w.fixedEdge || w.fullRoll ? [1] : [1, -1], rollCost = w.rollCost ?? (w.fixedEdge ? 1.2 : 0.35);
     for (const sg of signs) for (const r of rolls) {
       const Cv = Cn.clone().multiplyScalar(sg).applyAxisAngle(A, r), B = A.clone().cross(Cv);
       const a = w.long, c = w.edge, b = a.clone().cross(c);
       const Mt = new THREE.Matrix4().makeBasis(Cv, B, A), Ms = new THREE.Matrix4().makeBasis(c, b, a);
       const hand = Q().setFromRotationMatrix(Mt.multiply(Ms.invert())).multiply(w.q.clone().invert());
-      const wrist = W[lb].q.clone().invert().multiply(hand).angleTo(S.bind[hb].q);
-      const ang = wrist + Math.abs(r) * rollCost + (prevHand[side] ? 1.5 * hand.angleTo(prevHand[side]) : 0);
+      let wrist = W[lb].q.clone().invert().multiply(hand).angleTo(S.bind[hb].q);
+      // w.twistCost (authored strikes): the turn about the forearm's own line is cheap (the forearm shares it), the bend is not
+      if (w.twistCost != null) { const st = swingTwist(S.bind[hb].q.clone().invert().multiply(W[lb].q.clone().invert().multiply(hand)), V(0, 1, 0)); wrist = qAngle(st.swing) + w.twistCost * qAngle(st.twist); }
+      const ang = wrist + Math.abs(r) * rollCost + (prevHand[side] ? (w.keep ?? 1.5) * hand.angleTo(prevHand[side]) : 0);
       if (!best || ang < best.ang) best = { hand, ang };
     }
     // half the wrist's twist goes into the forearm (a turn about its own long axis), then the hand takes exactly what
@@ -361,7 +377,13 @@ export async function addAnims(t, opts = {}) {
     // crossbow (a large twist) to point at the ground
     let local = W[lb].q.clone().invert().multiply(best.hand);
     const { twist } = swingTwist(S.bind[hb].q.clone().invert().multiply(local), V(0, 1, 0));
-    const tAng = 2 * Math.atan2(twist.y, twist.w);
+    // (the twist's angle is taken the way round nearest the last frame's: a twist just past 180° read as -179° flipped the
+    // forearm's half share 180° in one frame — owner round G: "the right hand turns inside out" in the orb channel)
+    let tAng = 2 * Math.atan2(twist.y, twist.w);
+    tAng = Math.atan2(Math.sin(tAng), Math.cos(tAng));
+    if (!prevHand[side]) delete prevTw[side];
+    if (prevTw[side] != null) { while (tAng - prevTw[side] > Math.PI) tAng -= 2 * Math.PI; while (tAng - prevTw[side] < -Math.PI) tAng += 2 * Math.PI; }
+    tAng = THREE.MathUtils.clamp(tAng, -1.4 * Math.PI, 1.4 * Math.PI); prevTw[side] = tAng;
     S.setBone(W, lb, W[lb].q.clone().multiply(Q().setFromAxisAngle(V(0, 1, 0), tAng / 2)));
     local = W[lb].q.clone().invert().multiply(best.hand);
     const rel = S.bind[hb].q.clone().invert().multiply(local);
@@ -451,7 +473,7 @@ export async function addAnims(t, opts = {}) {
     const times = poses.map((_, i) => i / (poses.length - 1) * duration);
     const tracks = [];
     for (const n of S.order.filter(n => n !== 'root')) {
-      const vals = []; for (const p of poses) { const q = p.loc[n].q; vals.push(q.x, q.y, q.z, q.w); }
+      const vals = []; for (const p of poses) { const q = p.loc[n].q.clone().normalize(); if (!(Math.abs(q.w) <= 1)) q.identity(); vals.push(q.x, q.y, q.z, q.w); }   // unit length, never NaN
       for (let i = 4; i < vals.length; i += 4) if (vals[i] * vals[i - 4] + vals[i + 1] * vals[i - 3] + vals[i + 2] * vals[i - 2] + vals[i + 3] * vals[i - 1] < 0) for (let k = 0; k < 4; k++) vals[i + k] *= -1;
       tracks.push(new THREE.QuaternionKeyframeTrack(n + '.quaternion', times, vals));
     }
@@ -475,23 +497,29 @@ export async function addAnims(t, opts = {}) {
   function easeToIdle(poses, duration, secs, inSecs = 0, to = idleLoc, world = false) {
     const n = poses.length, Wto = world ? S.fk(to) : null;
     const ks = poses.map((_, i) => { const tt = i / (n - 1) * duration; return Math.max(ss(tt, duration - secs, duration), inSecs ? 1 - ss(tt, 0, inSecs) : 0); });
-    const sides = {};
-    if (world) for (const seg of ['in', 'out']) {
-      const idx = ks.map((k, i) => [k, i]).filter(([k, i]) => k > 0 && (seg === 'in' ? i < n / 2 : i >= n / 2));
-      if (!idx.length) continue;
-      const mid = idx.reduce((m, x) => (Math.abs(x[0] - 0.5) < Math.abs(m[0] - 0.5) ? x : m))[1], Wm = S.fk(poses[mid].loc);
-      sides[seg] = {}; for (const b of S.order) sides[seg][b] = Wm[b].q.dot(Wto[b].q) < 0 ? -1 : 1;
+    if (world) {
+      // each bone's body-frame turn, its sign kept the same from frame to frame (a quaternion and its negative are the same
+      // turn, but slerp takes the long way round from the other one: a 140° one-frame swing of the upper arm, round G)
+      const Wq = poses.map((p, i) => (ks[i] > 0 ? S.fk(p.loc) : null));
+      for (const seg of ['in', 'out']) {
+        const idx = ks.map((k, i) => [k, i]).filter(([k, i]) => k > 0 && (seg === 'in' ? i < n / 2 : i >= n / 2)).map(x => x[1]);
+        if (!idx.length) continue;
+        for (let j = 1; j < idx.length; j++) for (const bn of S.order) { const A = Wq[idx[j - 1]][bn].q, B = Wq[idx[j]][bn].q; if (A.dot(B) < 0) B.set(-B.x, -B.y, -B.z, -B.w); }
+        // each bone keeps ONE way round for the whole ease: picked where the blend is half way
+        const mid = idx.reduce((m, i) => (Math.abs(ks[i] - 0.5) < Math.abs(ks[m] - 0.5) ? i : m), idx[0]);
+        const side = {}; for (const bn of S.order) side[bn] = Wq[mid][bn].q.dot(Wto[bn].q) < 0 ? -1 : 1;
+        for (const i of idx) {
+          const e = ks[i] * ks[i] * (3 - 2 * ks[i]), out = {};
+          for (const bn of S.order) { const T = Wto[bn].q.clone(); if (side[bn] < 0) T.set(-T.x, -T.y, -T.z, -T.w); out[bn] = slerpFixed(Wq[i][bn].q, T, e); }
+          for (const bn of S.order) { const pa = S.parent[bn], L = poses[i].loc[bn]; L.q = (pa ? out[pa] : S.topQ).clone().invert().multiply(out[bn]); if (bn === 'pelvis') L.p = L.p.clone().lerp(to.pelvis.p, e); }
+        }
+      }
+      return;
     }
     for (let i = 0; i < n; i++) {
       const k = ks[i];
       if (k <= 0) continue;
       const e = k * k * (3 - 2 * k);                      // smoother at both ends
-      if (world) {
-        const Wp = S.fk(poses[i].loc), Wq = {}, sd = sides[i < n / 2 ? 'in' : 'out'];
-        for (const b of S.order) { const B = Wto[b].q.clone(); if (sd[b] < 0) B.set(-B.x, -B.y, -B.z, -B.w); Wq[b] = slerpFixed(Wp[b].q, B, e); }
-        for (const b of S.order) { const pa = S.parent[b], L = poses[i].loc[b]; L.q = (pa ? Wq[pa] : S.topQ).clone().invert().multiply(Wq[b]); if (b === 'pelvis') L.p = L.p.clone().lerp(to.pelvis.p, e); }
-        continue;
-      }
       for (const b of S.order) { const L = poses[i].loc[b]; L.q = L.q.clone().slerp(to[b].q, e); if (b === 'pelvis') L.p = L.p.clone().lerp(to.pelvis.p, e); }
     }
   }
@@ -526,7 +554,7 @@ export async function addAnims(t, opts = {}) {
     const frame = (f, probe) => {
       const u = f / N, fi = u * (c.frames.length - 1);
       const f0 = Math.floor(fi), f1 = Math.min(c.frames.length - 1, f0 + 1), a = fi - f0;
-      const A = chibiPose(file, spec.src, f0, TONE), B = chibiPose(file, spec.src, f1, TONE);
+      const A = chibiPose(file, spec.src, f0, TONE, null, !!spec.main), B = chibiPose(file, spec.src, f1, TONE, null, !!spec.main);
       const tw = {}; for (const n in A.tw) tw[n] = A.tw[n].clone().slerp(B.tw[n], a);
       const pelvisP = A.pelvisP.clone().lerp(B.pelvisP, a);
       const grip = {}; for (const s of ['l', 'r']) { grip[s] = {}; for (const k in A.grip[s]) grip[s][k] = A.grip[s][k].clone().lerp(B.grip[s][k], a); }
@@ -552,7 +580,12 @@ export async function addAnims(t, opts = {}) {
       }
       if (wr) {
         // a crossbow points along its grip's +z (its muzzle, chibi2-weapon-ids.js), with the limbs across (x)
-        m.wristR = hold.right === 'crossbow' ? aimWeapon(W, 'r', wr, grip.r.z, grip.r.x) : aimWeapon(W, 'r', wr, grip.r.down, edgeOf(grip.r, hold.edgeR));
+        if (spec.main) {
+          // the casting hand is Chibi's empty off hand: the wand points on along the forearm (a straight wrist), never
+          // back through the palm (owner round G: "the right hand turns inside out and backwards")
+          const fore = W.hand_r.p.clone().sub(W.lowerarm_r.p).normalize(), up = V(0, 1, 0).addScaledVector(fore, -fore.y);
+          m.wristR = aimWeapon(W, 'r', { ...wr, rollCost: 0.2 }, fore.clone().add(V(0, 0.15, 0.1)).normalize(), up.lengthSq() > 1e-6 ? up : V(0, 0, 1), 45 * DEG, false);
+        } else m.wristR = hold.right === 'crossbow' ? aimWeapon(W, 'r', wr, grip.r.z, grip.r.x) : aimWeapon(W, 'r', wr, grip.r.down, edgeOf(grip.r, hold.edgeR));
         m.clearR = clearArm(W, 'r', forearmPts('r'), 0.035); m.clearR = Math.max(m.clearR, clearArm(W, 'r', weaponPts('r', wr), 0));
       }
       if (twoHanded && probe) {
@@ -590,6 +623,8 @@ export async function addAnims(t, opts = {}) {
       if (!wr) m.clearR = clearArm(W, 'r', forearmPts('r'), 0.03, 18);
       const loc = relocal(W);
       loc.pelvis.p = solveLocals(tw, pelvisP).loc.pelvis.p;
+      // a main-hand cast: the off arm (a shield, an orb) stays as the idle holds it, riding the chest
+      if (spec.main) { const I = idleSampler().at(u * duration % idleSampler().duration).loc0; for (const n of ['clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l']) loc[n] = { q: I[n].q.clone(), p: null }; }
       const holding = { r: !!wr, l: !!wl || twoHanded || (hands !== 'free' && !!leftItem()) };
       for (const s of ['l', 'r']) handPose(loc, s, holding[s] ? 0.85 : spec.reach?.meet ? 0.05 : 0.3);
       if (twoHanded && (m.wL ?? 1) < 0.5) handPose(loc, 'l', 0.3);
@@ -715,20 +750,53 @@ export async function addAnims(t, opts = {}) {
   const bodyKey = t.group.name;   // 'tabard-male' / 'tabard-female': one skeleton per body
   const kitOf = name => name === 'bow' ? 'bow' : EXTRA[name]?.kit;
   const ctx = { S, R, cal, hinge, ik2, solveLocals, relocal, handPose, fillLoc, clearArm, forearmPts, toClip, V, Q, ss, DEG };
-  const stanceCtx = { ...ctx, THREE, aimOnce, weaponInfo, holderWorld, offHandOnHandle, depth, weaponPts, idleSampler, prevHand, gripOffset, swingTwist };
+  const stanceCtx = { ...ctx, THREE, aimOnce, weaponInfo, holderWorld, offHandOnHandle, depth, weaponPts, idleSampler, prevHand, prevTw, gripOffset, swingTwist };
+  // the pose a strike starts from and settles into: the first frame of the weapon idle the hands call for, else the
+  // library idle's (js/anims-strike.js)
+  const settleTarget = () => {
+    const st = stanceFor(t.worn.mainhand, t.worn.offhand, D.items.items), first = st && clipFor(st)?.userData.first;
+    return first ? fillLoc(Object.fromEntries(Object.entries(first).map(([k, v]) => [k, { q: v.q.clone(), p: v.p.clone() }]))) : idleLoc;
+  };
+  const strikeCtx = { ...stanceCtx, easeToIdle, settleTarget };
+  // the library's spell clips cast with the LEFT hand (the shield arm): with the extras on, 'cast' and 'channel' play a
+  // mirrored copy so the main hand casts (owner round G). Mirrored in the body's frame: each bone's change from rest is
+  // reflected across the body's middle and given to its partner on the other side.
+  function buildMirrorLib(name) {
+    const src = lib.animations.find(c => c.name === MIRROR_LIB[name]); if (!src) return null;
+    let libPelvis = null; lib.scene.traverse(o => { if (o.isBone && o.name === 'pelvis') libPelvis = o.position.clone(); });
+    const ips = [];
+    for (const tr of src.tracks) { const [bn, prop] = tr.name.split('.'); if (S.bind[bn] && (prop === 'quaternion' || (prop === 'position' && bn === 'pelvis'))) ips.push([bn, prop, tr.createInterpolant()]); }
+    const partner = n => n.endsWith('_l') ? n.slice(0, -2) + '_r' : n.endsWith('_r') ? n.slice(0, -2) + '_l' : n;
+    const N = Math.max(12, Math.round(src.duration * 30)), poses = [];
+    for (let f = 0; f <= N; f++) {
+      const loc = {}; for (const n of S.order) loc[n] = { q: S.bind[n].q.clone(), p: S.bind[n].p.clone() };
+      for (const [bn, prop, ip] of ips) { const r = ip.evaluate(f / N * src.duration); if (prop === 'quaternion') loc[bn].q.fromArray(r).normalize(); else loc[bn].p = V().fromArray(r).sub(libPelvis).add(S.bind.pelvis.p); }
+      const W = S.fk(loc), W2 = {};
+      for (const n of S.order) {
+        const p = partner(n); if (!W[p]) { W2[n] = W[n]; continue; }
+        const d = W[p].q.clone().multiply(R[p].q.clone().invert());
+        W2[n] = { q: new THREE.Quaternion(d.x, -d.y, -d.z, d.w).multiply(R[n].q), p: V(-W[p].p.x, W[p].p.y, W[p].p.z) };
+      }
+      const l2 = relocal(W2); l2.pelvis.p = loc.pelvis.p.clone(); l2.pelvis.p.x = -l2.pelvis.p.x;
+      poses.push({ loc: fillLoc(l2) });
+    }
+    const c = toClip(name, poses, src.duration); c.userData.once = name === 'cast'; return c;
+  }
   function clipFor(name) {
+    if (MIRROR_LIB[name]) { const k = keyFor(name); if (!cache.has(k)) { const sk = bodyKey + '|' + k; let c = SHARED.get(sk); if (!c) { c = buildMirrorLib(name); SHARED.set(sk, c); } cache.set(k, c); } return cache.get(k); }
     if (!EXTRA[name]) return null;
     const k = keyFor(name);
     if (!cache.has(k)) {
       const kit = kitOf(name);
       if (kit && !hasSrc(name)) return null;
+      if (EXTRA[name].hands === 'library') return null;   // (idleOld: the library idle itself, played by play())
       // characters of the same body holding the same things share one built clip (games: a crowd of heroes builds each
       // clip once, not once each; the build is 5-40 ms)
       const sk = bodyKey + '|' + k;
       let c = SHARED.get(sk);
       if (!c) {
         const t0 = performance.now();
-        c = name === 'run' ? buildRun(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : buildPorted(name);
+        c = name === 'run' ? buildRun(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : STRIKES[name] ? buildStrike(name, strikeCtx) : buildPorted(name);
         if (!c) return null;                       // a stance with nothing in the hand to hold
         BUILD_STATS.built++; BUILD_STATS.ms += performance.now() - t0;
         SHARED.set(sk, c); if (SHARED.size > 400) SHARED.delete(SHARED.keys().next().value);
@@ -748,10 +816,12 @@ export async function addAnims(t, opts = {}) {
   }
   const hasSrc = name => { const kit = kitOf(name); if (name === 'bow') return loadedKits.has('bow'); return !!loadedKits.get(kit)?.clips?.[EXTRA[name].src]; };
   const basePlay = t.play.bind(t), baseDuration = t.duration.bind(t);
+  // one-shots that settle back into the idle by themselves when they end (the rest — a fall, a death — stay down)
+  const HOLD_END = new Set(['fall']), LIB_RETURN = new Set(['attack', 'cast', 'punch', 'hit', 'interact']);
   const clipDesc = Object.getOwnPropertyDescriptor(t, 'clip');
   /** play a clip by name: an extra one (EXTRA), `runOld` (the library run) or any library clip */
   function play(name, fade = 0.2) {
-    wanted = name;
+    wanted = name; settled = null;
     if (name === 'runOld') { current = null; return basePlay('run', fade); }
     if (name === 'idleOld') { current = null; return basePlay('idle', fade); }
     // standing with a bow, a crossbow, a two-hander, a staff or a spear: that weapon's idle (js/anims-stance.js)
@@ -759,6 +829,10 @@ export async function addAnims(t, opts = {}) {
       const st = stanceNow(), c = st && clipFor(st);
       if (c) { const action = mixer.clipAction(c); action.timeScale = rate; blendTo(mixer, action, fade, false); current = { name: st, asked: name, action, clip: c }; stanceKey = gearKey(); return true; }
       current = null; stanceKey = gearKey(); return basePlay(name, fade);
+    }
+    if (MIRROR_LIB[name] && opts.mirrorCasts !== false) {
+      const c = clipFor(name);
+      if (c) { const action = mixer.clipAction(c); action.timeScale = rate; blendTo(mixer, action, fade, !!c.userData.once); current = { name, action, clip: c }; return true; }
     }
     if (!EXTRA[name]) { current = null; return basePlay(name, fade); }
     let c = clipFor(name);
@@ -770,7 +844,7 @@ export async function addAnims(t, opts = {}) {
     current = { name, action, clip: c };
     return true;
   }
-  let rate = 1;
+  let rate = 1, settled = null;
   t.play = play;
   t.duration = () => current ? current.clip.duration : baseDuration();
   Object.defineProperty(t, 'clip', { configurable: true, enumerable: true, get: () => current ? (current.asked || current.name) : (wanted === 'runOld' || wanted === 'idleOld' ? wanted : clipDesc.get.call(t)) });
@@ -789,10 +863,18 @@ export async function addAnims(t, opts = {}) {
     let w = 0, free = 0;
     for (const c of cache.values()) {
       const a = mixer.existingAction(c); if (!a || !a.enabled || !a.isScheduled()) continue;
-      const ew = a.getEffectiveWeight(); w += ew;
-      const nm = c.name.slice(4); if (EXTRA[nm]?.hands === 'free') free += ew;
+      const ew = a.getEffectiveWeight(); const nm = c.name.slice(4);
+      if (!MIRROR_LIB[nm]) w += ew;                   // (the mirrored library casts are softened by calm like the library's own)
+      if (EXTRA[nm]?.hands === 'free') free += ew;
     }
     if ((wanted === 'idle' || wanted === 'ready') && stanceKey !== gearKey()) play(wanted, 0.3);
+    // a finished one-shot eases back into the idle the hands call for (the weapon idle when there is one) and keeps
+    // breathing (owner round G: "after Slash it goes to an A-pose and freezes"); addAnims(t, { settle: false }) opts out
+    if (opts.settle !== false && wanted && wanted !== 'idle' && wanted !== 'ready') {
+      const a = current ? current.action : mixer._actions.find(x => x.enabled && x.loop === THREE.LoopOnce && x.getEffectiveWeight() > 0.99);
+      const once = current ? !!current.clip.userData.once && !HOLD_END.has(current.name) : LIB_RETURN.has(wanted);
+      if (once && a && a.loop === THREE.LoopOnce && a.time >= a.getClip().duration - 1e-3) { const back = wanted; play('idle', 0.3); settled = back; }
+    }
     const k = t.calm; t.calm = k * (1 - Math.min(1, w));
     baseUpdate(dt);
     t.calm = k;
@@ -843,6 +925,8 @@ export async function addAnims(t, opts = {}) {
   }
   const api = {
     play, preload, clipFor, names: Object.keys(EXTRA), get current() { return current?.name || null; },
+    /** the one-shot that last ended and settled back into the idle by itself (null after the next play) */
+    get settled() { return settled; },
     /** playback speed for the extra clips (1 = their own pace); library clips keep the mixer's */
     setRate(k) { rate = k; for (const c of cache.values()) { const a = mixer.existingAction(c); if (a) a.timeScale = k; } },
     /** dual wield: a mirrored copy of the main-hand weapon in the left hand (on) or not */

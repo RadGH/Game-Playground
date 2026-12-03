@@ -108,7 +108,8 @@ async function showDress() {
     if (dress.roam !== 'stand' && roamStep(a, roam, dt)) return;
     // a one-shot that has finished plays again after a short pause, so a picked attack keeps showing
     const act = a._mixer._actions.find(x => x.isRunning() || (x.enabled && x.getEffectiveWeight() > 0.99));
-    if (act && act.loop === THREE.LoopOnce && act.time >= act.getClip().duration - 1e-3) { waitAgain += dt; if (waitAgain > 0.8) { waitAgain = 0; a.play(dress.clip, 0.2); } } else waitAgain = 0;
+    // (a one-shot that settled back into the idle by itself — js/anims-extra.js — counts as finished)
+    if (a._extra?.settled === dress.clip || (act && act.loop === THREE.LoopOnce && act.time >= act.getClip().duration - 1e-3)) { waitAgain += dt; if (waitAgain > 0.8) { waitAgain = 0; a.play(dress.clip, 0.2); } } else waitAgain = 0;
   };
   const atlas = $('#d-atlas'); atlas.replaceChildren(a.canvas);
   loading(false); drawDress(); if (!r) keepLook(); else drawLookNote();

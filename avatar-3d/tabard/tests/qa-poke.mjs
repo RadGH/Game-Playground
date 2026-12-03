@@ -13,7 +13,8 @@ const CASES = [
 // Re-based 2026-11-23 (round 4): points are now counted once (not once per texture-seam copy), which by itself moved
 // the old robe to walk 4.6% / run 19.7% / attack 16.9% (man); the tucked-waist robe measures walk 3.7–6.5%, run
 // 15.5–17.5%, attack 11.0–17.9% (man–woman), so the ceilings are those numbers rounded up.
-  ['cloth', 'geo_robe', { idle: 0.01, walk: 0.07, run: 0.11, attack: 0.19, cast: 0.01, talk: 0.01, hit: 0.01 }],
+  // (run 0.13: round G15 made the run's stride 3.9 m, longer and slower, as asked; the woman's robe front 10.5 -> 12 %)
+  ['cloth', 'geo_robe', { idle: 0.01, walk: 0.07, run: 0.13, attack: 0.19, cast: 0.01, talk: 0.01, hit: 0.01 }],
   ['leather', 'geo_bootcuff_l', { idle: 0.01, walk: 0.01, run: 0.01 }],
   ['plate', 'geo_glovecuff_r', { idle: 0.01, walk: 0.01, attack: 0.01 }],
 // armour pilot (2026-12-02): the 3D bands — belts on the pelvis, bracers + glove cuffs on the right forearm, boot cuffs on
@@ -40,7 +41,8 @@ const CASES = [
 // ride): the leg passes the robe's front / the belt's lower edge there (the same limit as the run and the library attack
 // above; a split or cloth-simulated skirt would fix it — F4 cloth). Held at the 2026-12-03 numbers so they never get worse.
 // The new run measures robe 7.6–10.5 % (the old run 15.5–17.5 %).
-  ['cloth', 'geo_robe', { slash: 0.01, overhead: 0.01, lunge: 0.10, castStaff: 0.01, staffSwing: 0.01, bowGreet: 0.01, kick: 0.33, kneel: 0.34, sitGround: 0.51, seated: 0.54, fall: 0.11, ride: 0.10, guard: 0.01 }],
+  // (slash 0.06: round G9's slash steps in, sinks and turns the hips — a one-piece robe cannot follow the thigh: 3.8 / 5.1 %)
+  ['cloth', 'geo_robe', { slash: 0.06, overhead: 0.01, lunge: 0.10, castStaff: 0.01, staffSwing: 0.01, bowGreet: 0.01, kick: 0.33, kneel: 0.34, sitGround: 0.51, seated: 0.54, fall: 0.11, ride: 0.10, guard: 0.01 }],
   // belts G6 (owner 2026-12-03: belts hug the waist now): the thigh raised to level counts more of its top inside the snug
   // band (the red points sit on the thigh in front of the belt, not through the belt itself): kick 43 -> 52 %, kneel 29 -> 35 %, seated 46 -> 64 % (man)
   ['nightjar', 'prop:belt_nightjar', { slash: 0.01, lunge: 0.01, overhead: 0.01, kick: 0.55, kneel: 0.37, seated: 0.66, twohand: 0.01, bow: 0.01 }],

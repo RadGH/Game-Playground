@@ -845,3 +845,39 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
 - **A partial look wipes the rest**: setting only `{ hair }` dropped the face back to nothing. Rule: start any
   partial change from `api.look || defaultLook(body)`.
 
+### 2o. Authored strikes, settling one-shots, main-hand casts (2026-12-03, round G9 + G15) — `js/anims-strike.js`, no Blender
+
+A strike is `STRIKES[name]`: `seconds`, `hands` ('one' | 'two'), `loop`, and KEYS, each at a time `t`: `grip` (the main fist,
+metres from the middle between the shoulders, in the CHEST's frame — it turns with the twist), `point` (where the business end
+points, same frame), `hips` / `chest` (twist, degrees, + = to the body's left), `lean`, `drop` (knees), `stepL` / `stepR`
+([x, z] m), `spin` (whole body, degrees), `ease` into the key ('io' settle, 'in' the blow, 'out' follow-through, 'lin').
+Add the name to EXTRA with `{ strike: true }` and no kit / source.
+1. Change keys, then `node avatar-3d/tabard/tests/anim-fixes-g.mjs after <clip>` (12 frames + the settle) or `zoom <clip> <from> <to> [views]`
+   (build/_zoom_<clip>.png). Numbers per key (wrist bend, misses, weapon in the body, the worst one-frame bone turn):
+   `node avatar-3d/tabard/tests/strike-keys.mjs <clip>:<item>:<item>` (`+<clip>…` = every 3rd frame too); the metrics are in
+   `clip.userData.metrics` (`wristR`, `missR`, `missL`, `pulled`, `weaponIn`, `swing`).
+2. `node avatar-3d/tabard/tests/qa-anim.mjs male|female`, `QA_POKE_ONLY=highmoor node avatar-3d/tabard/tests/qa-poke.mjs male,female`
+   (glove cuff over the bent wrist), `node avatar-3d/tabard/tools/anim-strokes.mjs` (games time hits from it).
+How a frame is made: the softened library idle (breathing, feet) → spin → hips (twist, tilt, sink, toward the stepping foot)
+→ spine shares the chest twist and lean → neck and head turn back to the target → legs by IK onto the planted / stepping
+feet → the fist place is pulled into reach → the arm by IK, the elbow swung round the shoulder–fist line a few degrees from
+the last frame's (never jumping round) → **the hand's turn about the weapon chosen over the whole strike at once** (24 turns
+a frame; least wrist bend plus smallest frame-to-frame change: frame-by-frame picking either stuck with a folded-back wrist
+or flipped the hand over) → the weapon never nearer the forearm's line than 50° from the fist's own way (a glove cuff shows a
+bigger bend) → a two-hander's off hand on the grip (the weapon pulled toward the off shoulder when out of reach) → the
+forearm's roll shared with the hand, kept near the last frame's → eased in and out (0.28 s / 0.4 s) to the weapon idle's first
+frame in the body's frame.
+Lessons:
+- **Unit-length turns.** `setBone` re-derives the children from the parent's inverse; three.js inverts by conjugate, so a
+  turn 0.15 % too long (from a swing-twist split) compounded to 500 000× on the finger tips: the exploding triangles.
+- **A quaternion's sign in an ease.** Body-frame turns from `fk` can swap sign frame to frame; slerp from the other sign
+  goes the long way (a 140° one-frame swing). easeToIdle keeps each bone's sign continuous before blending.
+- **One-shots that end in a pose.** Chibi's slash ends in its rest pose (an A-pose); the clamp held it. Now every one-shot
+  settles into the idle (t.update in anims-extra) and authored strikes end on the idle's own first frame.
+- **Mirroring casts.** Chibi's wand / orb casting hand is its LEFT (on −x, Tabard's right side): no mirror + swapped names
+  = the main hand casts. The off arm takes the idle's pose.
+- **Sheathed weapons.** Oathwild asks for strikes while the weapon is put away: weaponInfo reads the hand place kept in
+  `userData.held`, so the strike still knows the weapon.
+- **Run arms.** The run's arm "abduction" had the wrong sign (inward); clearArm then pushed the arm back to the trunk's
+  edge, so the arms always hugged the sides from behind.
+

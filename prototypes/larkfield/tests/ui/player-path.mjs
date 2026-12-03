@@ -742,7 +742,7 @@ async function run(tag) {
       check((s.render?.vehicles?.lights || 0) > 0.2, `headlights at dusk (lights ${s.render?.vehicles?.lights})`);
       await r3shot('10-headlights');
       await dev({ op: 'minute', minute: 10 * 60 });
-      d1 = await driveTo([bay.at[0], bay.at[1] - 3], 3);
+      d1 = await driveTo([bay.at[0] + 4, bay.at[1] + 12], 4);        // the yard in front of the garage bays (the oak beside them is in the way of a straight run in)
       s = await eye();
       check(d1.out === 'there' && d1.closest > 0.8, `drove home to the garage (${d1.out}; closest pass ${d1.closest.toFixed(2)} m)`);
       await r3shot('11-home');
@@ -766,7 +766,7 @@ async function run(tag) {
       s = await eye();
       check(!!s.seat?.trailer, `hitched (${s.seat?.trailer})`);
       const here = s.vehicles.find(v => v.kind === 'pickup');
-      if (here) await driveTo([here.pos[0] + Math.sin(here.yaw) * 14, here.pos[2] + Math.cos(here.yaw) * 14], 3);
+      if (here) await driveTo([here.pos[0] + Math.sin(here.yaw) * 10, here.pos[2] + Math.cos(here.yaw) * 10], 3, { straight: true, ms: 25000 });
       await r3shot('12-trailer');
       s = await eye();
       check(s.render?.vehicles?.trailers >= 1, `the trailer is drawn behind (${JSON.stringify(s.render?.vehicles)})`);

@@ -10,7 +10,7 @@ import { openWin, esc } from './kit.js';
 import { glyph, weatherIcon, itemIcon, hearts } from './icons.js';
 import { itemName, personName, skillName, perkName, perkText, qualityWord, dateText, weatherWord, sureWord, bandName } from './names.js';
 import { registerWindow } from './index.js';
-import { openPerk } from './skills.js';
+import { openPerk, waitingPerks } from './skills.js';
 
 export const STEP_MS = 320;          // between lines
 export const COUNT_MS = 520;         // one number counting up
@@ -67,7 +67,9 @@ function openSummary(ui, opts = {}) {
       body.innerHTML = h;
     },
     foot(f, win) {
-      const perk = (s.perks || [])[0];
+      // the sim's offer carries option OBJECTS ({ id, name, text }); the perk window takes ids, like waitingPerks gives
+      const raw = (s.perks || [])[0];
+      const perk = raw ? { skill: raw.skill, level: raw.level, options: (raw.options || []).map(o => (typeof o === 'string' ? o : o.id)) } : waitingPerks(ui.data, ui.state.v.me || {})[0];
       f.innerHTML = `${perk ? `<button type="button" class="lf-b" data-perk>${glyph('star', 18)}<span>Choose a perk (${esc(skillName(perk.skill))} ${fmt(perk.level)})</span></button>` : ''}<button type="button" class="lf-b is-main" data-continue data-primary>Continue</button>`;
       f.querySelector('[data-continue]').onclick = () => { if (!done) { finish(); return; } win.close(); };
       f.querySelector('[data-perk]')?.addEventListener('click', () => openPerk(ui, perk));

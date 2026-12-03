@@ -84,7 +84,7 @@ export async function startApp() {
     pred: [0, 0, 0], vel: [0, 0, 0], yaw: Math.PI, pending: [], seq: 0, inAcc: 0, ack: 0, simPos: null,
     goTo: null, goAct: null, ctx: null, portrait: null, stage: null, close: false, lookKey: '', lookDrop: 0,
     clockMin: 360, weather: null, dayMsg: null, resumeT: 0, winClosedAt: -1e9, stride: 0, inside: false, home: null,
-    folk: new Map(), panels: new Map(), stills: new Map(), treeSpecies: new Map(), castAt: 0, forestSig: '', callT: 8, farmRect: null, t: 0, lastInput: null, errors: 0, sent: [], recv: [], fps: 0,
+    folk: new Map(), panels: new Map(), stills: new Map(), faces: new Map(), treeSpecies: new Map(), castAt: 0, forestSig: '', callT: 8, farmRect: null, t: 0, lastInput: null, errors: 0, sent: [], recv: [], fps: 0,
   };
 
   // ---------------------------------------------------------------- places the context button knows (besides tiles)
@@ -213,12 +213,29 @@ export async function startApp() {
    *  scrolled out of sight, or an animal whose body is still loading, is passed over (never holds up the rows after it:
    *  on a short landscape screen the first rows can sit below the fold — the round-2 "0 of 2" report) */
   const inView = el => { const b = el.getBoundingClientRect(); return b.width >= 8 && b.height >= 8 && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth; };
+  /** a cached face canvas copied into a new row's box (the same size) → true */
+  function pasteFace(el, src) {
+    if (!src.width) return false;
+    const cv = document.createElement('canvas'); cv.className = 'lf-portrait-copy'; cv.setAttribute('aria-hidden', 'true');
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    cv.style.cssText = src.style.cssText; cv.width = src.width; cv.height = src.height;
+    cv.getContext('2d').drawImage(src, 0, 0); el.append(cv);
+    return true;
+  }
   function stillPortraits() {
     for (const [el, st] of G.stills) {
       if (!el.isConnected) { G.stills.delete(el); if (st.person && st.pinned && ![...G.panels.values()].some(q => q.person === st.person)) R.people.unpin(st.person); continue; }
       if (st.done) continue;
       if (!inView(el)) continue;
-      if (st.animal) { if (!R.life?.animalAt(st.animal)?.group) continue; if (R.copyAnimal(st.animal, el)) { st.done = true; return; } continue; }
+      if (st.animal) {
+        // the Animals window redraws its rows whenever the farm changes (a hen walks nearer): a face drawn a moment ago is
+        // put straight back from the cache, so a row never flickers back to its icon (and never waits behind the others)
+        const key = st.animal + ':' + el.clientWidth + 'x' + el.clientHeight, hit = G.faces.get(key);
+        if (hit && pasteFace(el, hit)) { st.done = true; continue; }
+        if (!R.life?.animalAt(st.animal)?.group) continue;
+        if (R.copyAnimal(st.animal, el)) { st.done = true; const cv = el.querySelector(':scope > canvas.lf-portrait-copy'); if (cv) { if (G.faces.size > 60) G.faces.clear(); G.faces.set(key, cv); } return; }
+        continue;
+      }
       if (!st.pinned) { pinPerson(st.person); st.pinned = true; }
       if (R.people.get(st.person)) {
         st.t++;
@@ -318,7 +335,7 @@ export async function startApp() {
         } else store.write(m.save, 'resume', { look: G.look }).then(() => G.onResume?.()).catch(e => console.warn('[larkfield] resume save', e?.message));
         return;
       }
-      case 'day': G.dayMsg = m; return;
+      case 'day': G.dayMsg = m; G.faces.clear(); return;          // (the young grow up: faces are drawn afresh)
       case 's': G.snap = applyDelta(G.snap, m.d, m.full); G.ack = m.ack ?? G.ack; ui.feed(m); onSnap(); return;
       case 'welcome': G.welcome = m; ui.feed(m); if (m.stateLayer) setStateLayer(m.stateLayer); return;
       case 'tiles': G.farmRect = m.farm; R?.applyTiles(m); ui.feed(m); return;

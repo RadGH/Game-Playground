@@ -476,9 +476,13 @@ async function run(tag) {
       await nap(4000);
       await r2shot('13-coop');
       for (const a of (await life()).animals) {
+        // round the coop and its troughs (they are solid since round 3) along the sim's route, then the last steps straight
+        const at0 = await animalAt(a.id); if (at0) await go(at0, 1.8);
         await walkTo(() => animalAt(a.id), 1.3, 20000);
         s = await eye();
-        if (s.context?.kind === 'animal') { await act(); await nap(800); }
+        // a hen by the coop wall: try her other sides (the coop is solid) until the button offers her
+        for (let k = 0; k < 4 && !(s.context?.kind === 'animal' && s.context.id === a.id); k++) { const h = await animalAt(a.id); if (!h) break; await go([h[0] + [1.6, 0, -1.6, 0][k], h[1] + [0, 1.6, 0, -1.6][k]], 0.5); s = await eye(); }
+        if (s.context?.kind === 'animal') { await act(); await nap(800); } else console.log(`  (${tag}: no pet for ${a.id} at ${JSON.stringify(await animalAt(a.id))}: me ${JSON.stringify(s.me.sim)}, button ${JSON.stringify(s.context)})`);
       }
       const petted = (await life()).animals.filter(a => a.today?.pet).length;
       check(petted >= 2, `petted ${petted} hens`);
@@ -499,6 +503,8 @@ async function run(tag) {
       if (cd) { s = await go(cd, 0.9); if (/Open the doors/.test(s.context?.label || '')) { await act(); await nap(6000); } }
       await walkTo(() => animalAt(ready.id), 1.3, 30000);
       s = await eye();
+      // a new morning: the coop's chores come first at its door (Feed, Fill the water, Open the doors), then the egg
+      for (let k = 0; k < 4 && s.context?.kind === 'building' && /Feed|Fill the water|Open the doors/.test(s.context.label || ''); k++) { await act(); await nap(1500); await walkTo(() => animalAt(ready.id), 1.3, 15000); s = await eye(); }
       check(s.context?.kind === 'animal' && /Collect/.test(s.context.label), `by the hen the button says "${s.context?.label}"`);
       await act(); await nap(1000);
       const eggs1 = eggs(await eye());
@@ -513,6 +519,8 @@ async function run(tag) {
       if (id !== 'people' && id !== 'animals') return;
       // the hens are out: their rows are on the Pasture tab
       if (id === 'animals' && !(await eye()).stills.length) { await tapEl('.lf-tab[data-tab="pasture"]').catch(() => {}); await nap(3000); await r2shot(`16-${V.touch ? 'touch' : 'key'}-animals-pasture`); }
+      // a short landscape window may hold the rows below the fold: bring the first one into view (faces are drawn on screen)
+      await page.evaluate(() => document.querySelector('.lf-ani-list [data-face], .lf-ppl-face')?.scrollIntoView?.({ block: 'center' })).catch(() => {}); await nap(1500);
       const st = (await eye()).stills; check(st.some(x => x.done), `${id}: portraits drawn into the rows (${st.filter(x => x.done).length} / ${st.length})`); };
     if (!V.touch) {
       await page.evaluate(() => { window.__pad.on = false; });

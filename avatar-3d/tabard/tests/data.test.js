@@ -201,7 +201,12 @@ const CHIBI26_HAIR = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'pon
   'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
 
 test('hair: every Chibi 2.6 style id has a Tabard style, with a player-facing name and known pieces', () => {
-  const kinds = new Set(['cap', 'locks', 'spikes', 'knot', 'fins', 'fringe', 'tail', 'sheet']);
+  const kinds = new Set(['cap', 'locks', 'spikes', 'knot', 'fins', 'fringe', 'tail', 'sheet', 'strip']);
+  // round G (G14): every style is listed under Masculine, Feminine or Neutral, and there are the new fantasy styles
+  for (const [id, st] of Object.entries(HAIR.styles)) assert.ok(['masculine', 'feminine', 'neutral'].includes(st.group), `${id}: group must be masculine | feminine | neutral`);
+  for (const id of ['war_braid', 'side_shave_braid', 'wild_mane', 'elven_long', 'twin_braids', 'crown_braid', 'ridge_mohawk', 'flowing_waves', 'short_spiky', 'warrior_topknot'])
+    assert.ok(HAIR.styles[id], `round G style ${id} missing`);
+  for (const st of Object.values(HAIR.styles)) for (const p of st.pieces) if (p.kind === 'strip') assert.ok(Array.isArray(p.path) && p.path.length >= 2 && p.path.every(q => q.length === 2), 'a strip needs a path of [theta, phi]');
   const regions = new Set(['cap', 'lock', 'wave', 'braid', 'tuft', 'loc', 'curl', 'buzz', 'fin', 'tie']);
   for (const id of CHIBI26_HAIR) assert.ok(HAIR.styles[id], `hair style ${id} missing from data/hair.json`);
   for (const [id, st] of Object.entries(HAIR.styles)) {

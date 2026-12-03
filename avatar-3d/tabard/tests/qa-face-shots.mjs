@@ -2,7 +2,7 @@
 // view (front, three-quarter, side), bare body, no helmet.
 //   node avatar-3d/tabard/tests/qa-face-shots.mjs <out.png> '<json>'            (dev server 8401; takes the browser lock)
 //   json: { rows: [{ body, label, look }], views: [yaw…], dist, ty, tz, lift, size,
-//           swap: { male: <png/webp path>, female: … } }   swap = draw with another face picture (checks: stripes, lines)
+//           swap: { male: <png/webp path>, female: … } }   a row may also carry equip: { head: <item id>, … }   swap = draw with another face picture (checks: stripes, lines)
 // Default rows: every beard on the man in several skin tones + the woman in three.
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ for (const row of rows) {
     await page.waitForFunction(() => window.__tabard?.ready && window.__tabard.actors?.[0], null, { timeout: 120000 }).catch(e => { console.log('page errors', errs); throw e; });
     await page.addStyleTag({ content: HIDE }); await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   }
-  await page.evaluate(async look => { const a = window.__tabard.actors[0]; for (const s of ['head', 'back', 'mainhand', 'offhand']) await a.equip(s, null).catch(() => {}); if (look) await a.setLook(look); }, row.look || null);
+  await page.evaluate(async ([look, eq]) => { const a = window.__tabard.actors[0]; for (const s of ['head', 'back', 'mainhand', 'offhand']) await a.equip(s, eq[s] || null).catch(() => {}); if (look) await a.setLook(look); await a.layers.hair?.ready; a.layers.hair?.settle(); }, [row.look || null, row.equip || {}]);
   for (const yaw of views) {
     await page.evaluate(([yaw, O]) => {
       const a = window.__tabard.actors[0]; if (!a._upd) { a._upd = a.update.bind(a); a.update = () => {}; }

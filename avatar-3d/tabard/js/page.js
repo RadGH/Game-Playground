@@ -308,7 +308,8 @@ function drawMotion(a) {
   chipsInto($('#d-speed'), SPEEDS, k => k === dress.speed, k => { dress.speed = k; a._mixer.timeScale = k; });
   $('#d-clip-now').textContent = clipLabel(dress.clip);
 }
-/** Hair: 25 style chips + colour swatches, driving the look's hair (api.setLook keeps the rest of the look). */
+/** Hair: the style chips in three groups + colour swatches, driving the look's hair (api.setLook keeps the rest of the look). */
+const HAIR_GROUPS = [['masculine', 'Masculine'], ['feminine', 'Feminine'], ['neutral', 'Neutral']];
 function drawHair(a) {
   const H = a.layers.hair; if (!H) return;
   const cur = () => dress.hair || a.look?.hair || { id: H.id || 'bald', color: '#3b2618' };
@@ -317,7 +318,18 @@ function drawHair(a) {
     const u = new URL(location.href); u.searchParams.set('hair', h.id); u.searchParams.set('hairColor', h.color); history.replaceState(null, '', u);
     drawHair(a); drawDressStats(a); keepLook();
   };
-  chipsInto($('#d-hair'), Object.entries(H.styles).map(([id, st]) => [id, st.name]), id => id === (H.id || 'bald'), id => pick({ ...cur(), id }));
+  // round G (G14): the styles in three lists — Masculine / Feminine / Neutral (data/hair.json `group`); any style fits
+  // either body, the groups only help finding one
+  const on = id => id === (H.id || 'bald');
+  $('#d-hair').replaceChildren(...HAIR_GROUPS.flatMap(([g, title]) => {
+    const list = Object.entries(H.styles).filter(([, st]) => (st.group || 'neutral') === g).map(([id, st]) => [id, st.name]);
+    if (!list.length) return [];
+    const h = document.createElement('h3'); h.className = 'tb-hair-h'; h.textContent = title;
+    const chips = document.createElement('div'); chips.className = 'tb-chips tb-hair'; chips.dataset.group = g;
+    chipsInto(chips, list, on, id => pick({ ...cur(), id }));
+    return [h, chips];
+  }));
+  $('#d-hair-note').textContent = `Its own layer: ${Object.keys(H.styles).length} styles, any colour, on either body. Tails and long hair swing; under a hat the hair tucks in.`;
   pickLabel($('#d-hair-pick'), H.styles[H.id || 'bald']?.name || 'None', cur().color);
   $('#d-hair-color').replaceChildren(...HAIR_COLORS.map(([name, hex]) => {
     const b = document.createElement('button'); b.className = 'tb-swatch' + (cur().color === hex ? ' on' : '');

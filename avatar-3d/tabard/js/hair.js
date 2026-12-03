@@ -652,7 +652,40 @@ function buildSheet(B, K, P, Ph) {
   }
 }
 
-const BUILD = { fringe: buildFringe, cap: buildCap, locks: buildLocks, spikes: buildSpikes, knot: buildKnot, fins: buildFins };
+/** A braid (or any strand) lying ON the scalp along a path of [θ, φ] points (round G, 2026-12-03: crown braids, a braid
+ *  along the top of the head). `closed`: back to the first point (a crown). `mirror`: also the same path with φ
+ *  turned round (left and right). Static: it moves with the head. */
+function buildStrip(B, K, P) {
+  const paths = [P.path]; if (P.mirror) paths.push(P.path.map(([t, f]) => [t, -f]));
+  for (const path0 of paths) {
+    const path = path0.map(q => [...q]);
+    for (let i = 1; i < path.length; i++) { while (path[i][1] - path[i - 1][1] > 180) path[i][1] -= 360; while (path[i][1] - path[i - 1][1] < -180) path[i][1] += 360; }
+    const n = path.length, closed = !!P.closed, spans = closed ? n : n - 1, per = P.segs || 4, pts = [];
+    const at = i => closed ? path[((i % n) + n) % n] : path[Math.max(0, Math.min(n - 1, i))];
+    for (let s = 0; s < spans; s++) for (let k = 0; k < per || (s === spans - 1 && k === per); k++) {
+      const t = k / per, p0 = at(s - 1), p1 = at(s), p2 = at(s + 1), p3 = at(s + 2);
+      // the wrap: a closed path's last span runs into the first point, a full turn round
+      const fix = (a, ref) => [a[0], a[1] + Math.round((ref[1] - a[1]) / 360) * 360];
+      const q1 = p1, q0 = fix(p0, q1), q2 = fix(p2, q1), q3 = fix(p3, q2);
+      const cr = j => 0.5 * ((2 * q1[j]) + (-q0[j] + q2[j]) * t + (2 * q0[j] - 5 * q1[j] + 4 * q2[j] - q3[j]) * t * t + (-q0[j] + 3 * q1[j] - 3 * q2[j] + q3[j]) * t * t * t);
+      pts.push(K.S(cr(0), cr(1), P.lift ?? 0.01, !!P.outer));
+    }
+    // the picture repeats every `rep` metres along the strip (one card per repeat, sharing their end points), so a long
+    // braid is not one stretched plait
+    const rep = (P.rep || 0.09) * K.k;
+    let from = 0, run = 0;
+    for (let i = 1; i < pts.length; i++) {
+      run += V3.len(V3.sub(pts[i], pts[i - 1]));
+      if (run >= rep || i === pts.length - 1) {
+        if (pts.length - 1 - i < 2 && i !== pts.length - 1) continue;   // never leave a stub of one span at the end
+        card(B.st, pts.slice(from, i + 1), (P.width || 0.04) * K.k, P.tex || 'braid', { taper: P.taper ?? 1, bow: P.bow ?? 0.45, ao: P.ao ?? 1 });
+        from = i; run = 0;
+      }
+    }
+  }
+}
+
+const BUILD = { fringe: buildFringe, cap: buildCap, locks: buildLocks, spikes: buildSpikes, knot: buildKnot, fins: buildFins, strip: buildStrip };
 
 // ------------------------------------------------------------------------------------------------ the layer
 export async function createHair(ctx) {

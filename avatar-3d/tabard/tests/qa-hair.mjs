@@ -25,7 +25,8 @@ for (const body of bodies.split(',')) {
   await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });
   await page.addStyleTag({ content: '.tb-side,header,nav,#loading,.tb-tabs{display:none!important} #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}' });
   await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-  const styles = await page.evaluate(() => Object.entries(window.__tabard.actors[0].layers.hair.styles).map(([id, s]) => [id, s.name]));
+  const styles = (await page.evaluate(() => Object.entries(window.__tabard.actors[0].layers.hair.styles).map(([id, s]) => [id, s.name])))
+    .filter(([id]) => !process.env.QA_STYLES || process.env.QA_STYLES.split(',').includes(id));   // QA_STYLES=a,b: only these (a quick look)
   const pose = async (style, head) => page.evaluate(async ([style, head, color, QA_T]) => {   // QA_T: idle clip time (s) to check at
     const T = window.__tabard, a = T.actors[0]; T.__freeze = true;
     await a.equip('head', head);

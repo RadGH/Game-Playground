@@ -110,19 +110,30 @@
     {"id": "heron_isle", "name": "Heron Isle", "project": "lake_ferry", "site": "ferry_beached", "edge": "water",
      "poly": [[60, 950], [280, 950], [280, 1090], [60, 1090]]}
   ],
+  "orchards": [
+    {"_doc": "orchard rows planted by the Tree Kit (treekit/js/orchard.js planOrchard) instead of scatter: at = the block's centre (world), rows run along x; round 3", "id": "orchard_rise", "name": "the Orchard Rise rows", "at": [700, -80], "yaw": 0, "rows": ["apple", "apple", "pear", "cherry", "plum", "peach", "walnut"], "length": 90, "rowGap": 8, "hedge": "berry_bush", "seed": 3}
+  ],
   "sites": {
-    "_doc": "State-layer sites (PLAN §2.16, §5.2): what a project's opening changes. kind barrier = blocks walk / drive while `before`; crossing = a bridge whose deck is closed while `before`; look = a building or piece that changes look only. at = world [x, z] (or a settlement + lot); size = the blocked footprint [along, across] metres, turned by yaw (radians, house-style).",
-    "mill_road_trees": {"project": "mill_road", "kind": "barrier", "name": "fallen trees across the Mill Road", "at": [301, -190], "size": [16, 12], "yaw": 0, "piece": "fallen-trees"},
+    "_doc": "State-layer sites (PLAN §2.16, §5.2): what a project's opening changes. kind barrier = blocks walk / drive while `before`; crossing = a bridge whose deck is closed while `before`; look = a building or piece that changes look only. at = world [x, z] (or a settlement + lot); size = the blocked footprint [along, across] metres, turned by yaw (radians, house-style). Round 3 (A10): every project's three looks — `piece` (+ params.before) is the before look (null = nothing), `looks.after` { piece, at?, yaw?, params? } what stands after (null = nothing; at / yaw default to the site's), and the scaffold the bake sizes to the building or piece for the 3 build days; the bake writes pieces { before, scaffold, after } and boxesBy { before, scaffold, after } per site (js/world/state-layer.js pieces() / blockers()).",
+    "mill_road_trees": {"project": "mill_road", "kind": "barrier", "name": "fallen trees across the Mill Road", "at": [301, -190], "size": [16, 12], "yaw": 0, "piece": "fallen-trees", "looks": {"after": {"piece": "log-pile", "at": [312, -190], "yaw": 1.5708}}},
     "bridge_east": {"project": "river_bridge", "kind": "crossing", "name": "the broken bridge", "crossing": "bridge_east", "piece": "bridge-broken"},
-    "upper_road_washout": {"project": "upper_road", "kind": "barrier", "name": "the washed-out upper road", "at": [-560, -800], "size": [14, 10], "yaw": 0.33, "piece": "road-washout"},
-    "ferry_beached": {"project": "lake_ferry", "kind": "look", "name": "the beached ferry", "at": [60, 702], "yaw": 0.2, "piece": "ferry-beached"},
-    "halt_boarded": {"project": "rail_halt", "kind": "look", "name": "the boarded halt", "settlement": "halt", "lot": "halt", "piece": "boarded"},
-    "creamery_shut": {"project": "creamery", "kind": "look", "name": "the shut creamery", "settlement": "town", "lot": "creamery", "piece": "boarded"},
-    "dance_hall_boarded": {"project": "dance_hall", "kind": "look", "name": "the boarded dance hall", "settlement": "town", "lot": "dance-hall", "piece": "boarded"},
-    "market_hall_leaky": {"project": "market_hall", "kind": "look", "name": "the leaky market hall", "settlement": "town", "lot": "market-hall", "piece": "leaky-roof"},
+    "upper_road_washout": {"project": "upper_road", "kind": "barrier", "name": "the washed-out upper road", "at": [-560, -800], "size": [14, 10], "yaw": 0.33, "piece": "road-washout", "looks": {"after": {"piece": "road-mended", "params": {"w": 3.5}}}},
+    "ferry_beached": {"project": "lake_ferry", "kind": "look", "name": "the beached ferry", "at": [60, 702], "yaw": 0.2, "piece": "ferry-beached", "looks": {"after": {"piece": "ferry-moored", "at": [60, 708], "yaw": 3.3416}}},
+    "halt_boarded": {"project": "rail_halt", "kind": "look", "name": "the boarded halt", "settlement": "halt", "lot": "halt", "piece": "boarded", "looks": {"after": {"piece": "halt-platform", "at": [-14, 17], "yaw": 0}}},
+    "creamery_shut": {"project": "creamery", "kind": "look", "name": "the shut creamery", "settlement": "town", "lot": "creamery", "piece": "boarded", "looks": {"after": null}},
+    "dance_hall_boarded": {"project": "dance_hall", "kind": "look", "name": "the boarded dance hall", "settlement": "town", "lot": "dance-hall", "piece": "boarded", "looks": {"after": {"piece": "bunting", "params": {"w": 9}}}},
+    "market_hall_leaky": {"project": "market_hall", "kind": "look", "name": "the leaky market hall", "settlement": "town", "lot": "market-hall", "piece": "leaky-roof", "looks": {"after": null}},
     "flower_clock": {"project": "flower_clock", "kind": "look", "name": "the flower clock", "settlement": "town", "at": [10, -40], "piece": "flower-clock"},
     "radio_mast": {"project": "radio_mast", "kind": "look", "name": "the radio mast", "settlement": "beacon", "at": [12, -6], "piece": "radio-mast"},
-    "glasshouse": {"project": "glasshouse", "kind": "look", "name": "the old glasshouse", "settlement": "lark_hollow", "at": [52, 44], "piece": "glasshouse-ruin"},
-    "street_lamps": {"project": "street_lamps", "kind": "look", "name": "the square's lamps", "settlement": "town", "at": [0, -21], "piece": "lamp-posts"}
+    "glasshouse": {"project": "glasshouse", "kind": "look", "name": "the old glasshouse", "settlement": "lark_hollow", "at": [52, 44], "piece": "glasshouse-ruin", "looks": {"after": {"piece": "glasshouse", "params": {"bays": 1}}}},
+    "street_lamps": {"project": "street_lamps", "kind": "look", "name": "the square's lamps", "settlement": "town", "at": [0, -21], "piece": "square-lamps", "looks": {"before": {"piece": "square-lamps", "params": {"look": "bare", "w": 30, "d": 22}}, "after": {"piece": "square-lamps", "params": {"look": "lit", "w": 30, "d": 22}}, "scaffold": false}},
+    "saturday_market": {"project": "saturday_market", "kind": "look", "name": "the stacked market tables", "settlement": "town", "at": [-14, -30], "yaw": 0, "piece": "market-tables", "params": {"before": {"look": "stacked"}}, "looks": {"after": null, "scaffold": false}},
+    "kettle_kitchen": {"project": "kettle_kitchen", "kind": "look", "name": "the Kettle's new kitchen", "settlement": "town", "at": [-26, 14.05], "yaw": 3.1416, "piece": null, "looks": {"after": {"piece": "kitchen-annex"}}},
+    "library_shelf": {"project": "library_shelf", "kind": "look", "name": "the cooking shelf at the library", "settlement": "town", "lot": "library", "piece": null, "interior": "library", "looks": {"after": null}},
+    "crier_press": {"project": "crier_press", "kind": "look", "name": "the Crier's press", "settlement": "town", "lot": "post-office", "piece": null, "interior": "post_office", "looks": {"after": null}},
+    "fire_lookout": {"project": "fire_lookout", "kind": "look", "name": "the fire lookout", "at": [780, -880], "yaw": 0.4, "piece": "timber-pile", "looks": {"after": {"piece": "lookout-tower"}}},
+    "animal_clinic": {"project": "animal_clinic", "kind": "look", "name": "Ruben's animal clinic", "settlement": "town", "at": [26, -27], "yaw": 1.5708, "piece": null, "looks": {"after": {"piece": "animal-annex"}}},
+    "glasshouse_bay2": {"project": "glasshouse_bay2", "kind": "look", "name": "the second glasshouse bay", "settlement": "lark_hollow", "at": [64.3, 44], "yaw": 0, "piece": null, "looks": {"after": {"piece": "glasshouse", "params": {"bays": 1}}}},
+    "valley_sign": {"project": "valley_fair", "kind": "look", "name": "the Valley Fair sign", "at": [-1150, 322], "yaw": 3.1416, "piece": null, "looks": {"after": {"piece": "valley-sign"}}}
   }
 }

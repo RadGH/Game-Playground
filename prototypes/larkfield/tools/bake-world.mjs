@@ -27,9 +27,10 @@ import { makeNoise2D, fbm, hashStr, makeRng } from '../../../worldgen/js/noise.j
 import { writeTile } from '../../../worldbuild/js/export.js';
 import { planSettlement } from '../../../housekit/js/settlement.js';
 import { describeBridge } from '../../../housekit/js/describe.js';
-import { tradePropBoxes } from '../../../housekit/js/trades.js';
+import { tradePropBoxes, TRADE_PROPS } from '../../../housekit/js/trades.js';
 import { surfaceFor, SURFACES } from '../../../netkit/js/surfaces.js';
 import { planRegion, planBiome } from '../../../biomekit/js/plan.js';
+import { planOrchard } from '../../../treekit/js/orchard.js';
 import { createPlaces } from '../js/world/places.js';
 import { createNav, joinGraph } from '../js/world/nav.js';
 
@@ -312,11 +313,15 @@ log(`biomes ${(performance.now() - t0).toFixed(0)} ms`);
 const roadNear = (x, z, pad) => { const m = ROADMASK[idx(x, z)]; return pad > 0 ? m > 0 : m === 1; };
 const bridgeNear = (x, z, pad) => crossings.some(c => segClosest([x, z], c.spec.a, c.spec.b).d < c.spec.width / 2 + pad);
 const siteBoxes = [];                       // world colliders of every state-layer site piece (no scatter on them)
+// orchard rows (round 3, Tree Kit planOrchard): planted instead of scatter inside their block
+const orchards = (BRIEF.orchards || []).map(o => ({ ...o, plan: planOrchard({ at: o.at, yaw: o.yaw || 0, rows: o.rows, length: o.length, rowGap: o.rowGap, seed: o.seed ?? 1, hedge: o.hedge || null }) }));
+const inOrchard = (x, z, pad = 4) => orchards.some(o => { const b = o.plan.box, c = Math.cos(b.yaw), sn = Math.sin(b.yaw), dx = x - b.at[0], dz = z - b.at[1]; return Math.abs(dx * c - dz * sn) < b.w / 2 + pad && Math.abs(dx * sn + dz * c) < b.d / 2 + pad; });
 function avoid(x, z) {
   if (wetAt(x, z) || wetAt(x + 2, z) || wetAt(x - 2, z) || wetAt(x, z + 2) || wetAt(x, z - 2)) return true;
   const [fx, fz] = lhAt(x, z);
   if (inRect([-131, -111, 131, 111], fx, fz)) return !inRect([LHF.woodlot[0] + 2, LHF.woodlot[1] + 2, LHF.woodlot[2] - 2, LHF.woodlot[3] - 2], fx, fz);   // the farm stays open, but its woodlot
   if (inPad(x, z, 3)) return true;
+  if (inOrchard(x, z)) return true;
   if (roadNear(x, z, 2.5) || bridgeNear(x, z, 3)) return true;
   if (siteBoxes.some(b => Math.hypot(x - b.at[0], z - b.at[1]) < Math.hypot(b.w, b.d) / 2 + 2)) return true;
   return false;
@@ -355,6 +360,10 @@ addTree(lh.origin[0] + LHF.oak[0], lh.origin[1] + LHF.oak[1], { h: 30, scale: 1.
     const c0 = P.colliders.find(c => c.x === t0.x && c.z === t0.z), t = bigTree(t0, rng);
     sc.trees.push(t); if (c0) sc.colliders.push({ ...c0, r: c0.r * (t.h / c0.h), h: t.h });
   }
+}
+for (const o of orchards) {
+  for (const t of o.plan.trees) { const sc = scatter.get(`${Math.floor(t.x / TILE)}_${Math.floor(t.z / TILE)}`); if (!sc) continue; (t.hedge ? sc.shrubs : sc.trees).push({ id: t.id, x: t.x, z: t.z, y: r2(groundAt(t.x, t.z) - 0.04), rot: t.rot, state: t.state, h: t.h, scale: t.scale, b: 'orchard' }); }
+  for (const c of o.plan.colliders) { const sc = scatter.get(`${Math.floor(c.x / TILE)}_${Math.floor(c.z / TILE)}`); if (sc) sc.colliders.push(c); }
 }
 // thickets: every dry stretch of a locked area's edge (but the road through it, where its barrier stands)
 for (const L of LOCKED) {
@@ -398,7 +407,7 @@ for (const [id, s] of Object.entries(BRIEF.sites)) {
       const front = [h.at[0] - Math.sin(h.facing) * (h.d / 2), h.at[1] - Math.cos(h.facing) * (h.d / 2)];
       site.at = W2(st, front); site.yaw = r3(h.facing); site.house = s.lot; site.params = { w: h.w };
       if (s.piece === 'leaky-roof') { site.piece = null; site.houseLook = { before: { roofKind: 'barrel-worn' }, after: { roofKind: 'barrel' } }; }
-    } else { site.at = W2(st, s.at); site.yaw = 0; }
+    } else { site.at = W2(st, s.at); site.yaw = s.yaw || 0; }
     site.y = st.y;
     if (s.piece === 'flower-clock') site.params = { before: { look: 'bare' }, after: { look: 'planted' } };
     if (s.piece === 'radio-mast') site.params = { before: { look: 'old' }, after: { look: 'new' } };
@@ -409,7 +418,36 @@ for (const [id, s] of Object.entries(BRIEF.sites)) {
     site.boxes = (tradePropBoxes({ kind: s.piece, at: s.at, facing: site.yaw }, site.y) || []).map(b => ({ ...b, at: b.at.map(r3) }));
     site.blocks = { walk: s.kind === 'barrier', drive: s.kind === 'barrier' };
   }
+  // round 3 (A10): the three looks — what stands before, the scaffold of the build days, what stands after — and the
+  // colliders of each (js/world/state-layer.js blocks with the current look's boxes and lists its pieces to draw)
+  {
+    const LK = s.looks || {}, st = s.settlement ? settlements[s.settlement] : null, frame = p => (st ? W2(st, p) : p);
+    const spec = (q, fallback) => q === null ? null : q ? { piece: q.piece, at: q.at ? frame(q.at) : site.at, yaw: r3(q.yaw ?? site.yaw ?? 0), params: q.params || {} } : fallback;
+    const before = spec(LK.before, site.piece && s.kind !== 'crossing' ? { piece: site.piece, at: site.at, yaw: site.yaw || 0, params: site.params?.before ?? (site.params?.after ? {} : site.params || {}) } : null);
+    const after = spec(LK.after, site.piece && site.params?.after ? { piece: site.piece, at: site.at, yaw: site.yaw || 0, params: site.params.after } : null);
+    const pbox = q => q ? (tradePropBoxes({ kind: q.piece, at: q.at, facing: q.yaw, ...q.params }, site.y) || []).map(b => ({ ...b, at: b.at.map(r3) })) : [];
+    // the scaffold: round the building (lot sites), else round the piece it builds (its colliders' extent in its own frame)
+    let scaffold = null;
+    const lotH = s.lot && st ? st.P.layout.houses.find(q => q.house.id === s.lot)?.house : null;
+    if (s.interior || LK.scaffold === false) scaffold = null;          // an inside job, or pieces set out without one (lamps, tables)
+    else if (lotH) scaffold = { piece: 'scaffold', at: W2(st, lotH.at), yaw: r3(lotH.facing), params: { w: lotH.w, d: lotH.d, h: Math.min(9, (lotH.storeys || 1) * 3 + 1.5) } };
+    else {
+      const q = after || before;
+      if (q && s.kind !== 'barrier' && TRADE_PROPS[q.piece]) {
+        const k = TRADE_PROPS[q.piece](() => 0.5, q.params);
+        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, top = 0;
+        for (const b of k.boxes) { const c = Math.abs(Math.cos(b.yaw)), sn = Math.abs(Math.sin(b.yaw)), hw = (b.w * c + b.d * sn) / 2, hd = (b.w * sn + b.d * c) / 2; x0 = Math.min(x0, b.x - hw); x1 = Math.max(x1, b.x + hw); z0 = Math.min(z0, b.z - hd); z1 = Math.max(z1, b.z + hd); top = Math.max(top, b.h); }
+        if (Number.isFinite(x0)) { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, cs = Math.cos(q.yaw), sn = Math.sin(q.yaw); scaffold = { piece: 'scaffold', at: [r3(q.at[0] + cx * cs + cz * sn), r3(q.at[1] - cx * sn + cz * cs)], yaw: q.yaw, params: { w: r2(Math.max(1.5, x1 - x0)), d: r2(Math.max(1.5, z1 - z0)), h: r2(Math.min(8, Math.max(3, top + 1))) } }; }
+      }
+    }
+    site.pieces = { before, scaffold, after };
+    const bb = s.kind === 'crossing' ? (site.boxes || []) : pbox(before);
+    site.boxesBy = { before: bb, scaffold: s.kind === 'look' ? pbox(scaffold) : [...bb, ...pbox(scaffold)], after: s.kind === 'crossing' ? [] : pbox(after) };
+    if (s.interior) site.interior = s.interior;
+    if (s.settlement) site.settlement = s.settlement;
+  }
   stateLayer.sites[id] = site;
+  for (const k of ['before', 'scaffold', 'after']) siteBoxes.push(...site.boxesBy[k]);
   if (site.boxes) siteBoxes.push(...site.boxes);
 }
 for (const L of LOCKED) stateLayer.locked.push({ id: L.id, name: L.name, project: L.project, site: L.site, edge: L.edge, poly: L.poly });

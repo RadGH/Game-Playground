@@ -32,7 +32,7 @@ export function tradesTab(P) {
   }
   /** Era & projects (2026-12-01, Larkfield): the era town pieces and the town projects' before / after looks, a broken and a mended bridge. */
   function buildEra(list = ERA, cell = 20) {
-    const town = list === TOWN, phone = P.stageWidth() < 700, cols = phone ? 3 : town ? 8 : 4, cw = town ? (phone ? 14 : cell) : 20, cd = town ? 14 : 20, rows = Math.ceil(list.length / cols) + (town ? 0 : 1);
+    const town = list === TOWN, phone = P.stageWidth() < 700, cols = phone ? 3 : town ? 8 : 4, cw = town ? (phone ? 14 : cell) : 30, cd = town ? 14 : 30, rows = Math.ceil(list.length / cols) + (town ? 0 : 1);
     const at = i => [(i % cols) * cw, Math.floor(i / cols) * cd];
     const desc = { seed: state.tseed, culture: state.culture, quality: state.quality, props: list.map(([kind, , extra], i) => ({ kind, at: at(i), facing: Math.PI, ...(extra || {}) })),
       bridges: town ? [] : [{ a: [0, rows * cd - cd + 4], b: [24, rows * cd - cd + 4], y: 1.6, base: -1, kind: 'stone', width: 6, broken: true }, { a: [36, rows * cd - cd + 4], b: [60, rows * cd - cd + 4], y: 1.6, base: -1, kind: 'stone', width: 6 }] };
@@ -65,10 +65,20 @@ export function tradesTab(P) {
   return { build, sync, wire, url };
 }
 
-const ERA = [['phone-box', 'Phone box'], ['bus-stop', 'Bus stop'], ['bandstand', 'Bandstand'], ['chalkboard', 'Chalkboard'], ['lamp-post', 'Street lamp'],
-  ['notice-board', 'Notice board'], ['flower-clock', 'Flower clock (bare)'], ['flower-clock', 'Flower clock (planted)', { look: 'planted' }], ['radio-mast', 'Radio mast (old)'],
-  ['radio-mast', 'Radio mast (new)', { look: 'new' }], ['fallen-trees', 'Fallen trees (road closed)'], ['road-washout', 'Washed-out road'], ['ferry-beached', 'Beached ferry'],
-  ['boarded', 'Boarded front'], ['glasshouse-ruin', 'Glasshouse ruin']];
+const ERA = [['phone-box', 'Phone box'], ['bus-stop', 'Bus stop'], ['bandstand', 'Bandstand'], ['chalkboard', 'Chalkboard'], ['lamp-post', 'Street lamp'], ['notice-board', 'Notice board'],
+  // the town projects, before → after (scaffold = the 3 build days) — round 3, Larkfield A10
+  ['fallen-trees', 'Mill Road: fallen trees (before)'], ['log-pile', 'Mill Road: cleared (after)'],
+  ['road-washout', 'Upper road: washed out (before)'], ['road-mended', 'Upper road: mended (after)'],
+  ['ferry-beached', 'Ferry: beached (before)'], ['ferry-moored', 'Ferry: mended at its jetty (after)'],
+  ['boarded', 'Halt: boarded (before)'], ['halt-platform', 'Halt: platform + water tower (after)'],
+  ['flower-clock', 'Flower clock (before)'], ['flower-clock', 'Flower clock (after)', { look: 'planted' }],
+  ['radio-mast', 'Radio mast (before)'], ['radio-mast', 'Radio mast (after)', { look: 'new' }],
+  ['glasshouse-ruin', 'Glasshouse ruin (before)'], ['glasshouse', 'Glasshouse (after)'],
+  ['square-lamps', 'Square lamps: bare (before)', { look: 'bare', w: 16, d: 12 }], ['square-lamps', 'Square lamps: lit (after)', { look: 'lit', w: 16, d: 12 }],
+  ['market-tables', 'Market tables: stacked (before)', { look: 'stacked' }], ['market-tables', 'Market: set out (after)', { look: 'set' }],
+  ['timber-pile', 'Fire lookout: timber (before)'], ['lookout-tower', 'Fire lookout (after)'],
+  ['kitchen-annex', "The Kettle's new kitchen (after)"], ['animal-annex', "Ruben's animal clinic (after)"], ['valley-sign', 'Valley Fair sign (after)'], ['bunting', 'Bunting (reopened halls)'],
+  ['scaffold', 'Scaffold (the build days)', { w: 9, d: 6, h: 7.5 }], ['scaffold', 'Scaffold round a piece', { w: 6, d: 4, h: 4 }]];
 
 /** Town & rooms (2026-12-02): every round-3 town piece — furniture, a shop sign per pictogram, a window display per goods kind, awnings, the extras. */
 const TOWN = [

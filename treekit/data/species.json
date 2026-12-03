@@ -454,6 +454,20 @@
       "leaves": { "picture": "apple", "tint": [1.04, 1.05, 0.95], "tuftSize": 1, "tuftCount": 1, "vary": 0.35, "blossom": "blossom" },
       "fruit": { "kind": "fruit2", "look": 3, "count": 28, "size": 0.17 }
     },
+    "walnut": {
+      "label": "Walnut",
+      "form": "round",
+      "size": { "height": 15, "age": 1 },
+      "trunk": { "radius": 0.5, "topRadius": 0.32, "flare": 0.75, "twist": 0.5, "flutes": 0.1, "lean": 0.05, "bend": 0.06, "crownStart": 0.38 },
+      "roots": { "count": 3, "reach": 2.4, "thickness": 0.4, "rise": 0.55 },
+      "bark": { "picture": "oak", "tint": [1.2, 1.12, 1.05], "bands": false },
+      "wind": { "stiffness": 0.65, "sway": 0.42, "flutter": 0.95 },
+      "branches": { "count": 4, "from": 0.78, "to": 0.95, "rise": 0.22, "thickness": 0.6, "tip": 0.28, "forks": 4 },
+      "crown": { "radius": 7, "clumps": 7, "clumpSize": 1, "squash": 0.7, "spread": 0.68 },
+      "leaves": { "picture": "beech", "tint": [0.92, 1.04, 0.9], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 },
+      "fruit": { "kind": "fruit", "look": 1, "count": 24, "size": 0.12 },
+      "seasons": { "winter": { "picture": "autumn_brown", "leafiness": 0.06, "bare": true } }
+    },
     "orange": {
       "label": "Orange tree",
       "form": "round",

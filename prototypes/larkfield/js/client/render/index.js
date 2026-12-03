@@ -47,10 +47,13 @@ import { buildTown, buildTrees, buildWater } from './world-build.js';
 import { createPeople } from './people.js';
 import { createPortrait } from './portrait.js';
 import { createFarmLife } from './farm-life.js';
+import { createVehicles } from './vehicles.js';
+import { createProjects } from './projects.js';
+import { createBirds } from './birds.js';
 import { makeForest } from '../../../../../treekit/js/kit.js';
 import { keyPos } from './forest-view.js';
 
-export async function createRenderer({ canvas, data, quality = 'medium', tune = null } = {}) {
+export async function createRenderer({ canvas, data, quality = 'medium', tune = null, game = {} } = {}) {
   installAtmos();                                              // before ANY material compiles
   const T = k => (tune ? tune(k) : data.tuning?.[k]?.value);
   const three = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false });
@@ -74,7 +77,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     if (litFor !== lamps) { litFor = lamps; lit = [sky.sun, sky.hemi]; lamps?.group?.traverse(o => { if (o.isLight) lit.push(o); }); }
     return lit;
   };
-  let life = null, felling = [];
+  let life = null, felling = [], vehicles = null, projects = null, birds = null, furnished = null, furnitureBuilt = null, worldRoot = null;
   let world = null, farm = null, crops = null, debris = null, furniture = [], lamps = null, chunks = null, ground = null, hk = null, houses = [];
   let layout = null, t = 0, warmFrames = 0, programsAfterWarm = -1;
   const cost = { calls: 0, triangles: 0 }, timing = { ms: 0 };
@@ -95,6 +98,14 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     const lift = h < 8 ? 1 : h < 10.5 ? 1 - 0.55 * (h - 8) / 2.5 : 0.45;
     return { amount: a * lift, focus: pos, drift: [t * 0.012, t * 0.008] };
   }
+  /** furniture in every room (rebuilt when an interior look changes: the Crier press, the library's east shelf) */
+  function buildFurniture(looks) {
+    if (!furnished || !hk || !worldRoot) return;
+    if (furnitureBuilt) { worldRoot.remove(furnitureBuilt.group); furnitureBuilt.dispose?.(); furnitureBuilt = null; }
+    const props = furnitureProps(furnished, houses, looks);
+    if (!props.length) return;
+    const f = hk.build({ props }, { chunk: 64 }); f.group.name = 'furniture'; px.style(f.group); worldRoot.add(f.group); furnitureBuilt = f; furniture = props;
+  }
   const R = {
     three, scene, get camera() { return cam.camera; }, cam, px, sky, weather, water, fx, marker, wind, people, portrait,
     get layout() { return layout; }, get world() { return world; }, get farm() { return farm; },
@@ -105,7 +116,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       farm = createFarmTiles(src.farm);
       farm.apply(src.patch || []);
       ground = groundMaterial({ farm });
-      const root = new THREE.Group(); root.name = 'world'; scene.add(root);
+      const root = new THREE.Group(); root.name = 'world'; scene.add(root); worldRoot = root;
       // a chunk = its ground + (a baked world) its trees, shrubs, rocks and water; one built per frame round the camera
       chunks = createChunks(root, { size: 64, bounds: src.bounds, build: async (cx, cz) => {
         if (src.chunk) await src.prepare(cx * 64 + 32, cz * 64 + 32, 40);
@@ -121,10 +132,11 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       if (src.prepare) await src.prepare(src.spawn[0], src.spawn[1], 260);
       const at = src.spawn ? [src.spawn[0], heightAt(...src.spawn), src.spawn[1]] : [0, 0, 0];
       await chunks.fill(at);
-      let parts, kit = null;
+      let parts, kit = null, townBuilt = [];
       if (src.settlements) {
         const towns = await src.settlements({ quality });
         for (const t of towns) root.add(t.group);
+        townBuilt = towns;
         kit = towns[0]?.kit || null; houses = towns.flatMap(t => t.houses);
         parts = [];
       } else {
@@ -132,21 +144,29 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
         for (const p of parts) if (p) root.add(p.group);
         root.add(buildWater(src, water));
         kit = parts[0]?.kit || null; houses = parts[0]?.houses || [];
+        if (parts[0]?.group) townBuilt = [{ group: parts[0].group, houses }];
       }
       hk = kit;
       // furniture in the rooms you walk into (data/interiors → House Kit pieces on the house floors; seen by cutaway)
       if (src.furnishings && hk) {
-        try { const props = furnitureProps(await src.furnishings(), houses); if (props.length) { const f = hk.build({ props }, { chunk: 64 }); f.group.name = 'furniture'; root.add(f.group); furniture = props; } }
+        try { furnished = await src.furnishings(); buildFurniture({}); }
         catch (e) { console.warn('[larkfield] furniture', e?.message); }
       }
+      // the town projects' looks (state layer pieces: barriers, ruins, scaffolds, after pieces) — the save's state comes in
+      // through R.setStateLayer (welcome / snapshot); until then every site shows its "before"
+      projects = createProjects(root, { layer: game.stateLayer || null, hk, heightAt: src.heightAt, style: o => px.style(o), onInteriors: looks => buildFurniture(looks) });
+      projects.set({ open: [], looks: {} });
       // lit windows: the House Kit lifts glass to window warm; brighter than the pixel pass's threshold so they land on
       // the reserved colour (a uniform: the kit stays as it is)
       if (hk?.material?.userData?.hk) hk.material.userData.hk.uHkWindow.value.set('#ffd890').multiplyScalar(4.2);
-      crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) });
+      crops = createCrops(scene, { farm, heightAt, style: o => px.style(o), hk });
       debris = createDebris(root, { farm, heightAt, quality, wind, style: o => px.style(o) });
       debris.update(); await debris.ready;
       lamps = createLamps(scene, { spots: src.lamps || [], quality });
-      life = createFarmLife(scene, { heightAt, waterAt: (x, z) => src.terrain?.().waterAt(x, z) || null, style: o => px.style(o), hk });
+      life = createFarmLife(scene, { heightAt, waterAt: (x, z) => src.terrain?.().waterAt(x, z) || null, style: o => px.style(o), hk, pieces: game.pieces || null });
+      vehicles = createVehicles(scene, { data: game.data || {}, heightAt, style: o => px.style(o), mask: lamps.mask });
+      vehicles.warm();
+      birds = createBirds(scene, { heightAt, towns: townBuilt, quality, ponds: game.ponds || [], areas: game.birdAreas || [], style: o => px.style(o) });
       if (src.map?.farm) life.setPlaces({ farm: { origin: src.map.farm.origin, plots: src.map.farm.plots } });
       px.style(scene);
       weather.warm();
@@ -158,13 +178,18 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     },
     applyTiles(msg) {
       if (!farm) return;
-      if (msg.farm && (msg.farm.x0 !== farm.farm.x0 || msg.farm.w !== farm.farm.w)) { farm = createFarmTiles(msg.farm); ground.userData.setFarm(farm); crops?.dispose?.(); crops = createCrops(scene, { farm, heightAt, style: o => px.style(o) }); debris?.setFarm(farm); }
+      if (msg.farm && (msg.farm.x0 !== farm.farm.x0 || msg.farm.w !== farm.farm.w)) { farm = createFarmTiles(msg.farm); ground.userData.setFarm(farm); crops?.dispose?.(); crops = createCrops(scene, { farm, heightAt, style: o => px.style(o), hk }); debris?.setFarm(farm); }
       farm.apply(msg.patch || []);
     },
     setWeather(kind, o) { weather.set(kind, o); },
     /** Buildings (House Kit): their cut tags, doors and footprints; cutaway(tag) opens one in place (0 = none). */
     get houses() { return houses; },
     get life() { return life; },
+    get vehicles() { return vehicles; },
+    get projects() { return projects; },
+    get birds() { return birds; },
+    /** The save's / snapshot's state layer { open, looks }: project pieces + the interior looks follow it. */
+    setStateLayer(state) { return projects?.set(state) || false; },
     /** Merge the sim's forest view (snapshot `forest`) and rebuild the chunks whose trees changed. */
     async forest(view, at) {
       if (!world?.forest || !chunks) return;
@@ -195,6 +220,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       three.info.reset();
       cost.calls = 0; cost.triangles = 0;
       const pos = view.focus?.pos || [0, 0, 0], vel = view.focus?.vel || [0, 0, 0];
+      cam.driveSpeed = view.driving ? Math.hypot(vel[0], vel[2]) : 0;
       cam.driving = !!view.driving;
       const snap = cam.update(dt, pos, vel, layout);
       const viewR = Math.max(layout.lowW, layout.lowH / Math.sin(cam.basis.pitch * Math.PI / 180)) * snap.cell * 0.6;
@@ -208,13 +234,14 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       const exposure = S.exposure * (1 + 0.55 * Math.max(0, 1 - W.targets.light.sun) * (1 - S.night));
       water.update(t, S, { view: cam.basis.VIEW, weather: W.targets, fogColour: scene.fog.color, target: snap.pos });
       if (ground) ground.userData.lf.uLfFocus.value.set(pos[0], pos[1], pos[2]);
-      crops?.update();
+      crops?.update(dt);
+      if (view.snap?.giants) crops?.setGiants(view.snap.giants);
       debris?.update();
       hk?.night(S.night, (view.clock?.minute ?? 720) / 60 % 24);
       lamps?.update(dt, { x: pos[0], z: pos[2] }, Math.max(S.lamps, W.targets.sky.gloom * 0.7, W.cond.fog * 0.6 || 0), S.windows);
       marker.set(view.act ? { ...view.act, y: heightAt(view.act.centre[0], view.act.centre[1]) } : null);
       marker.update(t);
-      const L = life ? life.update(dt, { snap: view.snap, me: view.people?.find(p => p.me)?.pos || null, yaw: view.people?.find(p => p.me)?.yaw || 0, minute: view.clock?.minute ?? 720, t }) : { flash: 0, glints: [] };
+      const L = life ? life.update(dt, { snap: view.snap, me: view.people?.find(p => p.me)?.pos || null, yaw: view.people?.find(p => p.me)?.yaw || 0, minute: view.clock?.minute ?? 720, t, weather: view.snap?.weather?.kind || 'clear', others: (view.people || []).filter(p => !p.me && p.pos).map(p => [p.pos[0], p.pos[2]]) }) : { flash: 0, glints: [] };
       for (const fl of felling) {
         fl.t += dt;
         const k = Math.min(1, fl.t / 1.4);
@@ -223,6 +250,8 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       }
       for (const fl of felling.filter(x => x.t > 4)) { scene.remove(fl.g); fl.f.dispose?.(); felling.splice(felling.indexOf(fl), 1); }
       fx.update(dt, { ripe: [...(crops?.ripeSpots || []), ...L.glints] });
+      if (vehicles) { vehicles.sync(view.snap, view.drawnVehicles || {}); vehicles.update(dt, { lights: Math.max(S.lamps, W.targets.sky.gloom * 0.8, W.cond.fog || 0, (W.cond.rain || 0) > 0.3 ? 0.6 : 0), t }); }
+      birds?.update(dt, { camera: cam.camera, clock: view.clock, focus: pos });
       if (view.people) people.sync(view.people, pos);
       people.update(dt);
       px.render(scene, cam.camera, snap, { mask: lamps?.mask, tint: S.tint, night: S.night, flash: Math.max(W.flash, boltFlash), litRef: S.litRef, exposure, cost, lights: worldLights(), fog: fogNow(W, view, pos) });
@@ -291,7 +320,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     },
     stats() {
       const p = three.info.programs?.length ?? 0;
-      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, life: life?.stats, falling: felling.length, people: people.stats, weather: weather.kind, night: sky.state?.night };
+      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, life: life?.stats, vehicles: vehicles?.stats, projects: projects ? { pieces: projects.stats.pieces, version: projects.stats.version } : null, birds: birds?.stats, falling: felling.length, people: people.stats, weather: weather.kind, night: sky.state?.night };
     },
   };
   return R;

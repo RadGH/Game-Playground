@@ -76,13 +76,14 @@ export const TOWN_PIECES = {
     k.solid(0, 0, w, d, h + 0.2);
     return k;
   },
-  /** A tall bookshelf of five shelves full of books (spines in many colours). Default 1.6 × 0.4 m, 2.1 m. */
+  /** A tall bookshelf of five shelves full of books (spines in many colours). Default 1.6 × 0.4 m, 2.1 m. p.fill 0..1
+   *  (default 1 = full): a sparse shelf leaves gaps (Larkfield's library before its shelf project). */
   bookshelf(r, p) {
-    const k = pen(), [w, d, h] = fsize(p, 1.6, 0.4, 2.1), cols = ['#8a2a2a', '#2a4a7a', '#3a6a3a', '#c8a040', '#6a3a6a', '#b85a2a', '#e8dcc0'];
+    const k = pen(), [w, d, h] = fsize(p, 1.6, 0.4, 2.1), fill = p?.fill ?? 1, cols = ['#8a2a2a', '#2a4a7a', '#3a6a3a', '#c8a040', '#6a3a6a', '#b85a2a', '#e8dcc0'];
     k.box('timber', FD, w, h, 0.04, 0, h / 2, d / 2 - 0.02, 'bookshelf back');
     for (const sx of [-1, 1]) k.box('timber', FW, 0.05, h, d, sx * (w / 2 - 0.025), h / 2, 0, 'bookshelf side');
     for (let i = 0; i < 6; i++) k.box('timber', FW, w - 0.1, 0.03, d - 0.04, 0, 0.05 + i * (h - 0.1) / 5, 0, 'bookshelf board');
-    for (let i = 0; i < 5; i++) { let x = -w / 2 + 0.08; const y = 0.065 + i * (h - 0.1) / 5; while (x < w / 2 - 0.12) { const bw = 0.03 + r() * 0.04, bh = 0.2 + r() * 0.12; k.box('paint', cols[Math.floor(r() * cols.length)], bw, bh, d * 0.7, x + bw / 2, y + bh / 2, 0.02, 'book'); x += bw + 0.005; } }
+    for (let i = 0; i < 5; i++) { let x = -w / 2 + 0.08; const y = 0.065 + i * (h - 0.1) / 5; while (x < w / 2 - 0.12) { const bw = 0.03 + r() * 0.04, bh = 0.2 + r() * 0.12; if (fill < 1 && r() > fill) { x += bw + 0.005; continue; } k.box('paint', cols[Math.floor(r() * cols.length)], bw, bh, d * 0.7, x + bw / 2, y + bh / 2, 0.02, 'book'); x += bw + 0.005; } }
     k.solid(0, 0, w, d, h);
     return k;
   },

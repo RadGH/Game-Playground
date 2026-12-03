@@ -121,7 +121,7 @@ now take a 4th element — the piece's own knobs: `["shop-sign", [2.4, -0.05], 0
   `bee-hive`, `feed-hopper`, `water-tank`, `manure-bin`, `incubator`, `pet-bed`), goods (`produce-crate` with goods
   empty / roots / greens / fruit / eggs / fish / flowers and `n` stacked, `milk-churn`, `egg-basket`, `grain-sack`,
   `hay-bale`, `log-bundle` green / seasoned). `WALK_ON` lists the pieces with no collider.
-- **`js/town-pieces.js`** — 31 furniture pieces (desk, bookshelf, pew, lectern, school desk, blackboard, diner booth, bar,
+- **`js/town-pieces.js`** — 31 furniture pieces (desk, bookshelf (`fill` 0..1: a sparse shelf), pew, lectern, school desk, blackboard, diner booth, bar,
   round and chess tables, piano, fireplace, dart board, work bench, clinic cot, medicine cabinet, mail sorter, display
   case, baker's oven, dress form, sewing table, rod rack, radio desk, filing cabinet, chair row, stage, cream vat,
   printing press old / new, plant bench, sofa, waiting bench); era shop fronts — `shop-sign` (a hanging board with a

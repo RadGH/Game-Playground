@@ -23,7 +23,7 @@ export function createCamera({ tune = {} } = {}) {
   const follow = createFollow({ lookAhead: T('cam.lookAhead') ?? 2.5, k: T('cam.ease') ?? 4 });
   let zoomId = 'normal';
   const zoom = createZoom(zoomMetres(T, zoomId));
-  let snap = null, layout = null, lastCell = 0, drivingNow = false;
+  let snap = null, layout = null, lastCell = 0, drivingNow = false, driveExtra = -2;
   const look = new THREE.Vector3();
 
   const api = {
@@ -31,7 +31,9 @@ export function createCamera({ tune = {} } = {}) {
     get snap() { return snap; }, get zoomId() { return zoomId; }, get zoomMetres() { return zoom.value; },
     get follow() { return follow; },
     get driving() { return drivingNow; },
-    set driving(v) { drivingNow = !!v; zoom.set(zoomMetres(T, drivingNow ? 'drive' : zoomId)); },
+    set driving(v) { drivingNow = !!v; zoom.set(zoomMetres(T, drivingNow ? 'drive' : zoomId) + (drivingNow ? driveExtra : 0)); },
+    /** Drive zoom eases out with speed (PLAN §5.3: 30–34 m): `cam.zoomDrive` at a standstill, +4 m at 15 m/s and over */
+    set driveSpeed(sp) { driveExtra = Math.min(1, Math.abs(sp || 0) / 15) * 4 - 2; },
     setZoom(id, now = false) { if (!ZOOMS.includes(id)) return; zoomId = id; if (!drivingNow) zoom.set(zoomMetres(T, id), now); },
     zoomStep(d) { api.setZoom(ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoomId) + Math.sign(d)))]); return zoomId; },
     /** Jump straight to a spot (loading, a teleport to bed): no easing. */

@@ -19,6 +19,14 @@
 // glint (Pick …), a farm animal within reach (Collect / Pet / Brush), an animal building's door (Feed / Water / Open the
 // doors) and the silo (Load hay). Map M / pad Y, People P / pad down, Skills K; portraits for People and Animals.
 //
+// Round 3: vehicles (render/vehicles.js from the snapshot; helper V's sim): Get in by a vehicle (the context button), Get
+// out when it has stopped, Hitch the trailer when a free one is behind you, Lower / Raise an attachment while rolling,
+// the horn (H / pad B). Your own vehicle is predicted here at 1/30 s with the sim's own stepVehicle (the same env) and
+// drawn between its last two steps, corrections faded out (rule 51: the driving camera — Drive zoom, look-ahead —
+// follows the DRAWN vehicle). The farmer sits in the seat (Tabard's existing sit clip: real driving / pedalling poses
+// come with the Tabard animation round). Engine voices per vehicle (sound.js), headlights at dusk / rain / fog, mud
+// from the sim. The garage spot: a gravel pad in front of the farm's machine shed, where a new vehicle is parked.
+// The town projects' looks (render/projects.js) follow the state layer from the welcome and the snapshot.
 // window.gameEye.state() → { screen, me, clock, money, nearby, context, talk, … } (game-standards §7); gameEye also
 // has small helpers the browser checks use (saveNow, save(id) / putSave(save) for a resume point edited by a test).
 import { createUi } from './ui/index.js';
@@ -37,6 +45,7 @@ import { stepBody } from '../sim/body.js';
 import { meetPoints } from '../world/places.js';
 import { walkMul } from '../sim/energy.js';
 import { woodOf } from '../sim/forest.js';
+import { stepVehicle, DT as VDT } from '../sim/vehicle.js';
 import { createRenderer } from './render/index.js';
 import { bakedWorld } from './render/world-source.js';
 import { createInput } from './input/index.js';
@@ -47,7 +56,12 @@ const DATA = new URL('../../data/', import.meta.url);
 const getJson = p => fetch(new URL(p, DATA)).then(r => (r.ok ? r.json() : Promise.reject(new Error(`${p}: ${r.status}`))));
 const REACH_PERSON = 3.2;        // metres: the sim talks within 4 m of its own position
 const REACH_THING = 2.4;
-const REACH_TREE = 2.6, REACH_ANIMAL = 2.2, REACH_DOOR = 2.6, REACH_FORAGE = 2.2;
+const REACH_TREE = 2.6, REACH_ANIMAL = 2.2, REACH_DOOR = 2.6, REACH_FORAGE = 2.2, REACH_VEHICLE = 1.4;
+/** the Tabard sit clip's hips stand this far above the body's feet: the seated farmer's feet go this far under the seat's hip point */
+const SIT_HIP = 0.5;
+const VOICE_OF = { bicycle: 'bike', tractor: 'tractor', boxtruck: 'truck' };
+/** closed cabs: seen from above, the roof covers whoever sits inside (the body is kept, not drawn) */
+const CLOSED = new Set(['hatchback', 'pickup', 'boxtruck']);
 /** the shop → its place when the ids differ (shops.json yard = Hugo's Brennick Building Yard) */
 const SHOP_PLACE = { yard: 'building_yard', general: 'general_store' };
 const IN_HZ = 30;
@@ -93,6 +107,14 @@ export async function startApp() {
   addThing('woodpile', spot('farmhouse', 'chopping_block'), 'Woodpile', { r: 2.2 });
   addThing('stove', spot('farmhouse', 'stove'), 'Cook', { r: 1.5 });
   const FARM = data.world?.map?.farm || null;
+  // round 3: the garage spot — the sim's first bay (data/vehicles.json _garage: in front of the barn, facing the yard); a
+  // gravel pad is drawn under each bay (farm-life.js setGarage from s.d.garage.bays)
+  const GB = data.vehicles?._garage?.bays?.[0];
+  const GARAGE = FARM && GB ? { at: [FARM.origin[0] + GB[0], FARM.origin[1] + GB[1]], yaw: GB[2] || 0 } : null;
+  // the birds' areas (the farm, the town round its shops) and the ponds they and the ducks use (filled once the valley loads)
+  const shopDoors = Object.keys(data.shops || {}).map(id => spot(P[id] ? id : SHOP_PLACE[id], 'door')).filter(Boolean);
+  const BIRD_AREAS = [...(FARM ? [{ x: FARM.origin[0], z: FARM.origin[1], r: 95 }] : []), ...(shopDoors.length ? [{ x: shopDoors.reduce((a, p) => a + p[0], 0) / shopDoors.length, z: shopDoors.reduce((a, p) => a + p[2], 0) / shopDoors.length, r: 120 }] : [])];
+  let PONDS = [];
   const FIRE = FARM?.pondRect ? [FARM.origin[0] + (FARM.pondRect[0] + FARM.pondRect[2]) / 2 + 4, FARM.origin[1] + FARM.pondRect[1] - 3.2] : null;
   addThing('campfire', FIRE, 'Campfire', { r: 1.8 });
   // the farmhouse footprint (cutaway while you are inside)
@@ -121,7 +143,8 @@ export async function startApp() {
   // ---------------------------------------------------------------- the renderer: the valley behind the title from the start
   const quality = new URLSearchParams(location.search).get('q') || (matchMedia('(pointer: coarse)').matches ? 'low' : 'medium');
   const worldReady = (async () => {
-    R = await createRenderer({ canvas, data: { palettes, sky: data.sky, tuning: data.tuning }, quality });
+    const pieces = await getJson('world/pieces.json').catch(() => null);
+    R = await createRenderer({ canvas, data: { palettes, sky: data.sky, tuning: data.tuning }, quality, game: { stateLayer: data.world?.state_layer || null, pieces, data, ponds: () => PONDS, birdAreas: BIRD_AREAS } });
     src = await bakedWorld();
     src.patch = [];                                 // the farm's tiles come from the sim (its tiles messages), not the bake's stand-in
     // the walk the farmer is predicted on: js/sim/ground.js over the SAME tile bytes the renderer draws (lessons rule 22) —
@@ -132,7 +155,14 @@ export async function startApp() {
     R.setZoom('far', true);
     G.home = nearestHouse(spot('farmhouse', 'door'));
     const cb = spot('farmhouse', 'chopping_block');
-    R.life?.setPlaces({ woodpile: cb ? [cb[0] - 0.1, cb[2] - 3.4] : null, fire: FIRE });
+    if (FARM?.pondRect) {
+      const pr = FARM.pondRect, x = FARM.origin[0] + (pr[0] + pr[2]) / 2, z = FARM.origin[1] + (pr[1] + pr[3]) / 2;
+      const w = src.terrain?.().waterAt(x, z);
+      PONDS = [{ x, z, r: Math.min(pr[2] - pr[0], pr[3] - pr[1]) / 2 - 1.5, y: w?.surface ?? src.heightAt(x, z) }];
+    }
+    const pier = spot('lake', 'pier');
+    if (pier) { const w = src.terrain?.().waterAt(pier[0], pier[2]); if (w) PONDS.push({ x: pier[0], z: pier[2] - 6, r: 14, y: w.surface }); }
+    R.life?.setPlaces({ woodpile: cb ? [cb[0] - 0.1, cb[2] - 3.4] : null, fire: FIRE, pond: PONDS[0] || null, garage: GARAGE });
     document.querySelector('.lf-front-title')?.classList.remove('is-bare');
     G.titleWorld = true;
     requestAnimationFrame(loop);
@@ -284,7 +314,7 @@ export async function startApp() {
       }
       case 'day': G.dayMsg = m; return;
       case 's': G.snap = applyDelta(G.snap, m.d, m.full); G.ack = m.ack ?? G.ack; ui.feed(m); onSnap(); return;
-      case 'welcome': G.welcome = m; ui.feed(m); return;
+      case 'welcome': G.welcome = m; ui.feed(m); if (m.stateLayer) setStateLayer(m.stateLayer); return;
       case 'tiles': G.farmRect = m.farm; R?.applyTiles(m); ui.feed(m); return;
       case 'ev': ui.feed(m); onEv(m); return;
       case 'err': console.warn('[larkfield]', m.why, m.msg); ui.feed(m); return;
@@ -308,6 +338,11 @@ export async function startApp() {
       const sig = JSON.stringify(s.forest);
       if (sig !== G.forestSig) { G.forestSig = sig; R.forest(s.forest, [me.pos[0], me.pos[2]]).then(() => G.ground?.setFelled?.(src.forest.felled())).catch(e => console.warn('[larkfield] forest', e?.message)); }
     }
+    if (s.stateLayer) setStateLayer(s.stateLayer);
+    if (s.garage?.bays?.length) R?.life?.setGarage(s.garage.bays);
+    // my own vehicle: a new snapshot of it re-bases the prediction (replayed through the moves not answered yet)
+    const seat = mySeat();
+    if (seat?.driver) rebaseDrive(seat.v); else G.drive = null;
     const kind = s.weather?.kind || 'clear';
     if (kind !== G.weather) { R?.setWeather(kind, { seconds: G.weather ? 6 : 0 }); G.weather = kind; }
   }
@@ -332,6 +367,62 @@ export async function startApp() {
     }
   }
   function tileCentre(t) { const f = G.farmRect; return f && t ? [f.x0 + t[0] + 0.5, f.z0 + t[1] + 0.5] : null; }
+
+  // ---------------------------------------------------------------- round 3: the state layer, vehicles
+  /** the town projects' looks: the renderer's pieces + interiors, and the client's own walk (barriers, scaffolds) */
+  function setStateLayer(st) {
+    R?.setStateLayer(st);
+    if (G.ground?.state) { G.ground.syncOpen(st.open || []); for (const [site, look] of Object.entries(st.looks || {})) if (G.ground.state.lookOf(site) !== look) G.ground.state.setLook(site, look); }
+  }
+  /** the seat I am in (from the snapshot's vehicles: a seat holds my player id) */
+  function mySeat() {
+    const id = G.welcome?.you; if (!id) return null;
+    for (const v of G.snap?.vehicles || []) { const i = (v.seats || []).indexOf(id); if (i >= 0) return { v, seat: i, driver: i === 0 }; }
+    return null;
+  }
+  const drivingMode = () => ((G.snap?.me?.driving || ui.settings.driving) === 'classic' ? 'classic' : 'point');
+  /** the env the sim's stepVehicle reads, from what this client knows (the same walk, roads, other vehicles, people) */
+  function driveEnv(mine) {
+    const T = src?.terrain?.(), rain = ['rain', 'storm'].includes(G.snap?.weather?.kind);
+    const bodies = [];
+    for (const [id, d] of G.folk) bodies.push({ id, kind: 'person', pos: [d.pos[0], d.pos[2]], r: 0.35 });
+    for (const a of R?.life?.animalsNear([G.pred[0], G.pred[2]], 40) || []) bodies.push({ id: a.id, kind: a.kind || 'animal', pos: a.pos, r: 0.6 });
+    return {
+      data, walk: G.ground?.walk?.() || null,
+      surfaceAt: (x, z) => { const r = T?.roadAt(x, z); if (r) return r.surface || 'tarmac'; const t = R?.farm?.at?.(x, z); if (t?.g === 1) return rain ? 'mud' : 'dirt'; return rain ? 'mud' : 'grass'; },
+      roadAt: T ? (x, z) => T.roadAt(x, z) : null,
+      vehicles: (G.snap?.vehicles || []).filter(v => v.id !== mine).map(v => ({ ...v, pos: v.pos.slice() })),
+      trailers: Object.fromEntries((G.snap?.trailers || []).map(t => [t.id, { ...t, pos: t.pos.slice() }])),
+      bodies,
+    };
+  }
+  const copyVeh = v => ({ ...v, pos: v.pos.slice(), seats: (v.seats || []).slice(), implement: v.implement ? { ...v.implement } : null, lowered: !!v.implement?.lowered, horned: { ...(v.horned || {}) }, reversing: !!(v.reversing ?? v.rev), braking: !!(v.braking ?? v.brake) });
+  function stepOwn(v, mx, mz, dt) {
+    try { stepVehicle(v, { mx, mz, act: false, mode: drivingMode() }, driveEnv(v.id), dt); } catch (e) { if (G.errors++ < 3) console.warn('[larkfield] drive predict', e?.message); }
+    return v;
+  }
+  /** a new snapshot of my vehicle: replay the unanswered moves from it; the drawn pose keeps going (the difference fades) */
+  function rebaseDrive(sv) {
+    const D = G.drive && G.drive.id === sv.id ? G.drive : (G.drive = { id: sv.id, prev: copyVeh(sv), cur: copyVeh(sv), off: [0, 0], offYaw: 0, acked: -1 });
+    if (D.acked === G.ack && D.snapT === sv) return;
+    D.acked = G.ack; D.snapT = sv;
+    let r = copyVeh(sv);
+    for (const e of G.pending) r = stepOwn(r, e.mx, e.mz, e.dt);
+    D.off = [D.off[0] + D.cur.pos[0] - r.pos[0], D.off[1] + D.cur.pos[2] - r.pos[2]];
+    D.offYaw += wrapA(D.cur.yaw - r.yaw);
+    if (Math.hypot(D.off[0], D.off[1]) > 6) { D.off = [0, 0]; D.offYaw = 0; }      // a big jump (a reload): no easing
+    D.prev = copyVeh(r); D.cur = r;
+  }
+  const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  /** the drawn pose of my vehicle: between its last two predicted steps, plus the fading correction */
+  function drawnDrive(dt) {
+    const D = G.drive; if (!D) return null;
+    const k = Math.exp(-dt * 14); D.off[0] *= k; D.off[1] *= k; D.offYaw *= k;
+    const a = Math.min(1, G.inAcc / (1 / IN_HZ));
+    const pos = [D.prev.pos[0] + (D.cur.pos[0] - D.prev.pos[0]) * a + D.off[0], 0, D.prev.pos[2] + (D.cur.pos[2] - D.prev.pos[2]) * a + D.off[1]];
+    pos[1] = src.heightAt(pos[0], pos[2]);
+    return { pos, yaw: D.prev.yaw + wrapA(D.cur.yaw - D.prev.yaw) * a + D.offYaw, steer: D.cur.steer, speed: D.cur.speed };
+  }
   function onEv(m) {
     const d = m.data || {};
     const key = String(m.key || '');
@@ -346,12 +437,36 @@ export async function startApp() {
     else if (m.kind === 'harvested') { snd?.play('harvest_pop'); const c = tileCentre(d.tile); if (c && R) R.fx.pop(c[0], src.heightAt(c[0], c[1]) + 0.3, c[1]); }
     else if (m.kind === 'sold' || m.kind === 'bought') snd?.play('coin_count');
     else if (m.kind === 'mail') snd?.play('mailbox');
+    // round 3: a vehicle's horn / bell (another driver's, or a townsfolk-warning one) and the thunk of a bump
+    else if (m.kind === 'sound' && /^horn:/.test(key) && d.player !== G.welcome?.you) snd?.horn(/bell/.test(d.sound || '') ? 'bike' : /truck/.test(d.sound || '') ? 'truck' : 'car');
+    else if (m.kind === 'sound' && /^bump:/.test(key)) snd?.play('door', { gain: 0.6 });
   }
 
   // ---------------------------------------------------------------- the context: a person, a shop, a thing, else the tile
+  /** in a seat: what the button does (Lower / Raise an attachment while rolling, Hitch a free trailer behind you, Get out
+   *  once stopped; the horn while driving with nothing else to do) */
+  function vehicleContext(seat) {
+    const v = seat.v, sp = Math.abs(v.speed || 0), impl = v.implement, at = [v.pos[0], v.pos[2]];
+    const iname = impl ? (data.implements?.[impl.kind]?.name || 'attachment').replace(/^(the|a) /i, '').toLowerCase() : '';
+    if (seat.driver && impl && (sp > 0.3 || impl.lowered)) return { kind: 'drive', op: impl.lowered ? 'raise' : 'lower', label: `${impl.lowered ? 'Raise' : 'Lower'} the ${iname}`, at, d: 0 };
+    if (seat.driver && sp < 0.5 && !v.trailer && data.vehicles?.[v.kind]?.hitch) {
+      const h = data.vehicles[v.kind].hitch, c = Math.cos(v.yaw), sn = Math.sin(v.yaw), hp = [v.pos[0] + h[0] * c + h[2] * sn, v.pos[2] - h[0] * sn + h[2] * c];
+      const t = R?.vehicles?.trailersNear(hp, 4)[0];
+      if (t) return { kind: 'drive', op: 'hitch', label: 'Hitch the trailer', at, d: 0 };
+    }
+    if (sp < 0.5 || !seat.driver) return { kind: 'drive', op: 'exit', label: 'Get out', ok: sp < (seat.driver ? 0.5 : 2), at, d: 0 };
+    return { kind: 'drive', op: 'horn', label: 'Horn', at, d: 0 };
+  }
   function contextAt(pos) {
+    const seat = mySeat();
+    if (seat) return vehicleContext(seat);
     let best = null;
     const consider = (o, d, r) => { if (d <= r && (!best || d < best.d)) best = { ...o, d }; };
+    // a vehicle within reach of its body: Get in (the driver's seat first, else the nearest free one)
+    for (const v of R?.vehicles?.near([pos[0], pos[2]], REACH_VEHICLE) || []) {
+      const free = (v.seats || []).some(x => x == null);
+      consider({ kind: 'vehicle', id: v.id, label: free ? (v.kind === 'bicycle' ? 'Get on' : 'Get in') : 'Every seat is taken', ok: free, at: [v.pos[0], v.pos[2]] }, v.d, REACH_VEHICLE);
+    }
     for (const p of G.snap?.people || []) {
       if (p.talkable === false) continue;
       const at = G.folk.get(p.id)?.pos || p.pos;
@@ -461,6 +576,8 @@ export async function startApp() {
     else if (c.kind === 'animal') { send({ type: 'use', thing: 'animal:' + c.id, verb: 'auto' }); G.yaw = Math.atan2(c.at[0] - G.pred[0], c.at[1] - G.pred[2]); animalCall(c.id); }
     else if (c.kind === 'building') send({ type: 'use', thing: 'building:' + c.id, verb: c.verb || 'auto' });
     else if (c.kind === 'silo') send({ type: 'use', thing: 'silo', verb: 'load' });
+    else if (c.kind === 'vehicle') { send({ type: 'drive', op: 'enter', vehicle: c.id }); snd?.play('door'); G.goTo = null; G.goAct = null; }
+    else if (c.kind === 'drive') { send({ type: 'drive', op: c.op }); if (c.op === 'horn') snd?.horn(VOICE_OF[mySeat()?.v.kind] === 'bike' ? 'bike' : VOICE_OF[mySeat()?.v.kind] === 'truck' ? 'truck' : 'car'); else if (c.op === 'exit') snd?.play('door'); }
     else send({ type: 'use', thing: c.kind, verb: 'open' });
   }
   const send = m => { G.sent.push(m.type === 'use' ? `${m.type}:${m.person || m.thing || 'tile'}` : `${m.type}:${m.op}`); if (G.sent.length > 40) G.sent.shift(); link?.send(m); };
@@ -528,8 +645,10 @@ export async function startApp() {
     G.lastInput = f;
     ui.input({ device: deviceOf(f), stick: f.stick });
     const me = G.snap?.me;
+    const seat = mySeat(); G.seat = seat;
     // ---- actions fired this frame
     for (const id of f.actions) {
+      if ((id === 'horn' || (id === 'cancel' && f.device === 'pad')) && seat?.driver && !ui.windowsOpen()) { send({ type: 'drive', op: 'horn' }); snd?.horn(VOICE_OF[seat.v.kind] || 'car'); continue; }
       if (id === 'zoom_in') R.zoomStep(-1);
       else if (id === 'zoom_out') R.zoomStep(1);
       else if (id === 'backpack') ui.open('backpack');
@@ -545,7 +664,7 @@ export async function startApp() {
     // ---- where to go: keys / stick, else a tap's target
     let [mx, mz] = f.move;
     if (f.walk && (mx || mz)) { const k = Math.min(1, T('move.walk', 2.2) / T('move.jog', 5)) / Math.max(0.01, Math.hypot(mx, mz)); mx *= Math.min(1, k); mz *= Math.min(1, k); }
-    if (f.tap && f.tap.button === 'left') {
+    if (f.tap && f.tap.button === 'left' && !seat) {
       const g = R.groundAt(f.tap.x, f.tap.y);
       if (g) { G.goTo = g; const c = contextAt(g); G.goAct = c && dist2(g, c.at) < 2 ? c : null; }
     }
@@ -559,6 +678,19 @@ export async function startApp() {
     // the sim's own step: move.jog × energy.tiredWalk (js/sim/energy.js walkMul) × the stick, through js/sim/body.js on
     // the same walk (js/sim/world.js step does exactly this), so a wall stops the guess where it stops the sim
     const speed = T('move.jog', 5) * walkMul(me || { energy: 1 }, data);
+    let drawnV = null;
+    if (seat) {
+      // ---- in a seat: the farmer rides; the driver's vehicle is predicted (stepped when each `in` is sent, below)
+      G.goTo = null; G.goAct = null;
+      if (seat.driver && !G.drive) rebaseDrive(seat.v);
+      drawnV = seat.driver ? drawnDrive(dt) : R.vehicles?.drawnOf(seat.v.id) || { pos: [seat.v.pos[0], src.heightAt(seat.v.pos[0], seat.v.pos[2]), seat.v.pos[2]], yaw: seat.v.yaw };
+      const sp = data.vehicles?.[seat.v.kind]?.seatPoints?.[seat.seat] || [0, 1, 0], c = Math.cos(drawnV.yaw), sn = Math.sin(drawnV.yaw);
+      const was = G.pred;
+      G.pred = [drawnV.pos[0] + sp[0] * c + sp[2] * sn, drawnV.pos[1] + sp[1] - SIT_HIP, drawnV.pos[2] - sp[0] * sn + sp[2] * c];
+      G.yaw = drawnV.yaw; G.vel = [(G.pred[0] - was[0]) / Math.max(dt, 1e-3), 0, (G.pred[2] - was[2]) / Math.max(dt, 1e-3)];
+      G.focusV = { pos: drawnV.pos, vel: [Math.sin(drawnV.yaw) * (drawnV.speed ?? seat.v.speed ?? 0), 0, Math.cos(drawnV.yaw) * (drawnV.speed ?? seat.v.speed ?? 0)] };
+    } else { G.drive = null; G.focusV = null; }
+    if (!seat) {
     const move = (p, ix, iz, d) => (Math.hypot(ix, iz) <= 0.05 ? p : G.ground ? G.ground.step(p, ix, iz, speed, d).pos : stepBody(null, p, ix, iz, speed, d).pos);   // stepBody applies the stick once
     const mag = Math.hypot(mx, mz);
     // a guess standing inside a wall would walk free (stepBody lets a body stuck inside something out) and drift through
@@ -582,6 +714,7 @@ export async function startApp() {
     }
     G.pred[1] = src.heightAt(G.pred[0], G.pred[2]);
     G.vel = [step[0] / Math.max(dt, 1e-3), 0, step[1] / Math.max(dt, 1e-3)];
+    }
     // ---- the context: a person / shop / thing in reach wins over the farm tile
     const fishing = ['aim', 'wait', 'bite', 'reel'].includes(G.snap?.fishing?.phase) || performance.now() - G.castAt < 400;
     const ctx = ui.windowsOpen() || fishing ? null : contextAt(G.pred);
@@ -610,13 +743,14 @@ export async function startApp() {
       link?.send(m);
       const sl = Math.hypot(m.mx, m.mz);
       G.pending.push({ seq: m.seq, mx: sl > 0.05 ? m.mx : 0, mz: sl > 0.05 ? m.mz : 0, dt: slot });
+      if (seat?.driver && G.drive) { G.drive.prev = copyVeh(G.drive.cur); G.drive.cur = stepOwn(G.drive.cur, sl > 0.05 ? m.mx : 0, sl > 0.05 ? m.mz : 0, slot); }
       if (G.pending.length > 90) G.pending.shift();
     }
     // ---- the clock runs smoothly between snapshots (paused while the sim says so)
     const c = G.snap?.clock;
     if (c && !c.paused) G.clockMin = Math.min(c.minute + 1, G.clockMin + dt * 60 / secondsPerGameHour(data, ui.settings.dayLength));
     // ---- the building you are in opens by cutaway (the farmhouse, a shop); the farmhouse windows are lit at night
-    const inHouse = houseAt(G.pred);
+    const inHouse = seat ? null : houseAt(G.pred);
     const inside = !!inHouse;
     if ((inHouse?.cutTag ?? 0) !== (G.inside || 0)) { G.inside = inHouse?.cutTag ?? 0; R.cutaway(G.inside); snd?.play('door'); }
     if (G.home && !G.litDone) { R.litHouse(G.home.cutTag); G.litDone = true; }
@@ -640,7 +774,9 @@ export async function startApp() {
     // ---- draw (after everything moved)
     const tile = !ctx && !fishing && me?.act && me.act.verb !== 'none' ? tileCentre(me.act.tile) : null;
     const act = tile ? { centre: tile, ok: me.act.ok !== false, row: f.act.row ? [] : undefined } : null;
-    R.frame(dt, { focus: { pos: G.pred, vel: G.vel }, clock: { minute: G.clockMin, season: c?.season || 'spring', day: c?.day || 1 }, act, snap: G.snap, people: [meView(Math.hypot(G.vel[0], G.vel[2])), ...folk] });
+    const meNow = seat ? { ...meView(0), clip: 'sit', hidden: CLOSED.has(seat.v.kind) || (seat.v.kind === 'tractor' && seat.v.cab) } : meView(Math.hypot(G.vel[0], G.vel[2]));
+    R.frame(dt, { focus: G.focusV || { pos: G.pred, vel: G.vel }, driving: !!seat, drawnVehicles: seat?.driver && drawnV ? { [seat.v.id]: drawnV } : {}, clock: { minute: G.clockMin, season: c?.season || 'spring', day: c?.day || 1 }, act, snap: G.snap, people: [meNow, ...folk] });
+    engineSounds(seat);
     // the fishing meter by the bobber (the farmer's head while aiming), every frame
     if (G.snap?.fishing?.phase) {
       const b = R.life?.bobber();
@@ -661,13 +797,25 @@ export async function startApp() {
     // ---- sound: footfalls by the ground underfoot, beds by the hour and the weather
     if (snd) {
       G.stride += Math.hypot(G.vel[0], G.vel[2]) * dt;
-      if (G.stride > (f.walk ? 0.62 : 0.9)) { G.stride = 0; snd.step(inside ? 'wood' : surfaceUnder(G.pred)); }
+      if (G.stride > (f.walk ? 0.62 : 0.9)) { G.stride = 0; if (!seat) snd.step(inside ? 'wood' : surfaceUnder(G.pred)); }
       const sk = R.sky.state, cond = R.weather.wx?.state?.conditions || {};
       snd.beds({ day: 1 - (sk?.night ?? 0), night: sk?.night ?? 0, rain: cond.rain || 0, storm: (cond.lightning || 0) > 0.3 ? cond.rain || 0 : 0, wind: cond.wind || 0, indoors: inside }, dt);
     }
     // ---- a resume point every save.resumeEverySec of play
     G.resumeT += dt;
     if (G.resumeT >= store.resumeEvery()) { G.resumeT = 0; resumeNow(); }
+  }
+  /** every driven vehicle near: an engine voice whose pitch follows its speed (yours always, the 3 nearest) */
+  function engineSounds(seat) {
+    if (!snd?.engines) return;
+    const list = [];
+    for (const v of G.snap?.vehicles || []) {
+      if (v.seats?.[0] == null || v.kind === 'bicycle' || v.kind === 'horse') continue;
+      const top = data.vehicles?.[v.kind]?.speed || 15, mine = seat?.v.id === v.id;
+      const sp = Math.abs(mine && G.drive ? G.drive.cur.speed : v.speed || 0), stick = mine ? Math.min(1, Math.hypot(G.lastInput?.move?.[0] || 0, G.lastInput?.move?.[1] || 0)) : Math.min(1, sp / top * 1.4);
+      list.push({ id: v.id, voice: VOICE_OF[v.kind] || 'car', rpm: Math.min(1, sp / top), load: Math.max(0.15, stick), d: Math.hypot(v.pos[0] - G.pred[0], v.pos[2] - G.pred[2]), mine });
+    }
+    snd.engines(list);
   }
   function surfaceUnder(p) {
     const s = src.surfaceAt(p[0], p[2]) || [0, 0, 0, 0];   // null = plain grass
@@ -678,6 +826,7 @@ export async function startApp() {
 
   // ---------------------------------------------------------------- gameEye (game-standards §7) + test helpers
   const DEV = new URLSearchParams(location.search).get('dev') === '1';
+  const seat0 = () => { const q = mySeat(); return q ? { vehicle: q.v.id, kind: q.v.kind, seat: q.seat, driver: q.driver, speed: +(q.v.speed || 0).toFixed(2), trailer: q.v.trailer || null, implement: q.v.implement || null, drawn: G.drive ? G.drive.cur.pos.map(v => +v.toFixed(2)) : null } : null; };
   window.gameEye = {
     state() {
       const me = G.snap?.me, c = G.snap?.clock;
@@ -693,10 +842,11 @@ export async function startApp() {
         windows: ui.windowsOpen(), inside: G.inside || 0, device: G.lastInput?.device || null, fps: Math.round(G.fps), render: R ? R.stats() : null,
         screenOfMe: R && G.screen === 'play' ? R.screenOf(G.pred) : null, sent: G.sent.slice(-12), recv: G.recv.slice(-12),
         fishing: G.snap?.fishing ? { phase: G.snap.fishing.phase, result: G.snap.fishing.result || null, fish: G.snap.fishing.fish || null } : null,
-        life: R?.life ? R.life.stats : null, stills: [...G.stills.values()].map(x => ({ person: x.person, animal: x.animal, done: x.done })),
+        life: R?.life ? R.life.stats : null, seat: seat0() , vehicles: R?.vehicles?.list || [], projects: R?.projects?.stats || null, birds: R?.birds?.stats || null, stills: [...G.stills.values()].map(x => ({ person: x.person, animal: x.animal, done: x.done })),
       };
     },
     things: () => THINGS.map(t => ({ kind: t.kind, id: t.id || null, at: t.at })),
+    garage: () => { const b = G.snap?.garage?.bays?.[0]; return b ? { at: b.at, yaw: b.yaw } : GARAGE; },
     /** round 2 for the browser checks: the drawn buildings (doors), animals, forage, woodpile, the forest view, trees near */
     life: () => ({ buildings: R?.life?.buildings || [], animals: (G.snap?.animals || []).map(a => ({ ...a, at: R?.life?.animalAt(a.id)?.pos || null })), forage: G.snap?.forage || [], woodpile: G.snap?.woodpile || null, stove: G.snap?.stove || null, forest: G.snap?.forest || null, fire: FIRE }),
     trees: (x, z, r = 6) => G.ground?.trees?.(x, z, r) || [],
@@ -711,6 +861,8 @@ export async function startApp() {
     /** testers' hooks, only with ?dev=1 in the address (README "Dev hooks"): js/sim/world.js dev — force a day's weather,
      *  set the clock, where everyone is, walking waypoints round walls / fences / trees → a promise of the answer */
     dev: msg => (DEV && link ? link.dev(msg) : Promise.resolve({ ok: false, why: 'add ?dev=1 to the address' })),
+    /** dev only: send one message up as the game would (a `drive` op the screens will offer in round 4: fit an attachment) */
+    send: m => (DEV && link ? (send(m), true) : false),
     ui, get R() { return R; }, G,
   };
   window.larkfield = { ...(window.larkfield || {}), screen: () => window.gameEye.state().screen, ui };

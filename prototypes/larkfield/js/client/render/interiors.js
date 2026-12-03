@@ -6,7 +6,9 @@
 // built through the kit's own door (hk.build props) on its ONE atlas material, standing on the house's floor, so a
 // cutaway shows the room furnished and nothing new is modelled here.
 //
-//   const props = furnitureProps(list, houses)   list = src.furnishings() rows { place, interior, house }; houses = R.houses
+//   const props = furnitureProps(list, houses, looks)   looks = { site → before | after } (state layer interiorLooks: the
+//                                                  Crier press old / new, the library's east shelf sparse / full)
+//   list = src.furnishings() rows { place, interior, house }; houses = R.houses
 //   const built = hk.build({ props }, { chunk: 64 })   → one merged mesh per chunk (R.loadWorld does this)
 export const PIECE = {   // an interior row's kind → its House Kit piece when the row names none
   bed: 'bed', dresser: 'dresser', stove: 'kitchen-stove', fridge: 'fridge', worktop: 'worktop', table: 'dining-table', armchair: 'armchair',
@@ -15,7 +17,7 @@ export const PIECE = {   // an interior row's kind → its House Kit piece when 
 };
 
 /** Interior rows → House Kit prop placements (world metres, on the house's floor). */
-export function furnitureProps(list = [], houses = []) {
+export function furnitureProps(list = [], houses = [], looks = {}) {
   const out = [];
   for (const { interior: I, house: h } of list) {
     // the floor: the drawn building's own floor height (its plinth), else its settlement's pad
@@ -26,7 +28,9 @@ export function furnitureProps(list = [], houses = []) {
     for (const f of I.furniture || []) {
       const kind = f.piece || PIECE[f.kind]; if (!kind) continue;
       const turn = (f.facing || 0) * Math.PI / 180, side = Math.abs(Math.sin(turn)) > 0.7;
-      out.push({ kind, at: F(f.at[0], f.at[1]), facing: h.facing + turn, size: side ? [f.size[1], f.size[0]] : f.size.slice(), h: f.h, y: floor, place: I.id, id: f.id });
+      const stage = f.site ? (looks[f.site] || 'before') : null;
+      const extra = !stage ? {} : f.looks ? { look: f.looks[stage] || f.looks.before } : kind === 'bookshelf' ? { fill: stage === 'after' ? 1 : 0.3 } : {};
+      out.push({ kind, at: F(f.at[0], f.at[1]), facing: h.facing + turn, size: side ? [f.size[1], f.size[0]] : f.size.slice(), h: f.h, y: floor, place: I.id, id: f.id, ...extra, ...(f.site ? { site: f.site } : {}) });
     }
   }
   return out;

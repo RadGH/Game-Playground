@@ -7,8 +7,15 @@
 //   const crops = createCrops(scene, { farm, heightAt, models })
 //   crops.update(dt) → rebuilds instances when farm.version changed · crops.ripeSpots → [[x, y, z]] · crops.stats
 //   crops.pop(i, j) → the instance's world position (the harvest pop starts there)
+//   crops.setGiants([{ i, j, crop }])   round 3: a giant fills a 3 × 3 block (giantGeometry at the centre tile, the 9 plants
+//                                       under it hidden); a giant that goes splits open for a moment (the harvest swing)
+//   trellis crops (peas, beans, cucumber, grape, snowpeas) stand on a House Kit trellis piece (hk.build props, rebuilt
+//   when the set of trellis tiles changes)
 import * as THREE from 'three';
-import { cropGeometry, cropMaterial, cropList } from '../../../../../biomekit/js/crops.js';
+import { cropGeometry, cropMaterial, cropList, giantGeometry } from '../../../../../biomekit/js/crops.js';
+
+/** round 3 (A6): crops that climb a House Kit trellis on their tile (data/world/pieces.json trellis.crops) */
+export const TRELLIS = new Set(['peas', 'beans', 'cucumber', 'grape', 'snowpeas']);
 
 /** Helper A's Biome Kit crop builder (A5): the textured plant for a crop at a stage; null = draw the stand-in. */
 const KIT = new Set(cropList());
@@ -63,7 +70,7 @@ function merge(list) {
   return out;
 }
 
-export function createCrops(scene, { farm, heightAt = () => 0, models = kitModel, style = null }) {
+export function createCrops(scene, { farm, heightAt = () => 0, models = kitModel, style = null, hk = null }) {
   const group = new THREE.Group(); group.name = 'crops'; scene.add(group);
   const tex = leafTexture();
   const geos = new Map(), mats = new Map(), meshes = new Map();
@@ -92,10 +99,26 @@ export function createCrops(scene, { farm, heightAt = () => 0, models = kitModel
   let version = -1;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
   const ripe = [];
+  let giants = [], giantKey = '', giantMeshes = [], splitting = [], trellisKey = '', trellis = null;
+  const underGiant = (i, j) => giants.some(g => i >= g.i && i < g.i + 3 && j >= g.j && j < g.j + 3);
+  function buildTrellis() {
+    if (!hk) return;
+    const list = [...farm.crops.values()].filter(c => TRELLIS.has(c.crop) && c.stage !== 'spent');
+    const k = list.map(c => c.i + ',' + c.j).join(';');
+    if (k === trellisKey) return; trellisKey = k;
+    if (trellis) { group.remove(trellis.group); trellis.dispose?.(); trellis = null; }
+    if (!list.length) return;
+    try {
+      trellis = hk.build({ seed: 5, props: list.map(c => { const [x, z] = farm.centre(c.i, c.j); return { kind: 'trellis', at: [x, z], facing: 0 }; }) }, { groundAt: heightAt, chunk: 0 });
+      trellis.group.name = 'trellis'; style?.(trellis.group); group.add(trellis.group);
+    } catch (e) { console.warn('[larkfield] trellis', e?.message); }
+  }
   function rebuild() {
     const groups = new Map();
     ripe.length = 0;
+    buildTrellis();
     for (const c of farm.crops.values()) {
+      if (giants.length && underGiant(c.i, c.j)) continue;
       const k = c.crop + ':' + c.stage;
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(c);
@@ -126,8 +149,35 @@ export function createCrops(scene, { farm, heightAt = () => 0, models = kitModel
   warm.position.set(farm.farm.x0, -60, farm.farm.z0); warm.scale.setScalar(0.01); warm.name = 'crop warm-up'; warm.frustumCulled = false; group.add(warm); style?.(warm);
   return {
     group, ripeSpots: ripe,
-    get stats() { return { meshes: [...meshes.values()].filter(m => m.count > 0).length, plants: farm.crops.size }; },
-    update() { if (farm.version !== version) { version = farm.version; rebuild(); } },
+    get stats() { return { meshes: [...meshes.values()].filter(m => m.count > 0).length, plants: farm.crops.size, giants: giantMeshes.length, trellis: trellisKey ? trellisKey.split(';').length : 0 }; },
+    update(dt = 0) {
+      if (farm.version !== version) { version = farm.version; rebuild(); }
+      for (const sp of splitting) { sp.t += dt; sp.mesh.position.y -= dt * 0.8; if (sp.t > 1.2) { group.remove(sp.mesh); sp.mesh.geometry.dispose(); } }
+      splitting = splitting.filter(sp => sp.t <= 1.2);
+    },
+    /** round 3: the farm's giants ({ i, j, crop }, top-left of the 3 × 3) */
+    setGiants(list = []) {
+      const k = list.map(g => g.i + ',' + g.j + ',' + g.crop).join(';');
+      if (k === giantKey) return; giantKey = k;
+      const before = new Map(giantMeshes.map(m => [m.userData.key, m]));
+      giants = list.slice(); giantMeshes = [];
+      for (const g of list) {
+        const key = g.i + ',' + g.j + ',' + g.crop;
+        if (before.has(key)) { giantMeshes.push(before.get(key)); before.delete(key); continue; }
+        try {
+          const [x, z] = farm.centre(g.i + 1, g.j + 1);
+          const m = new THREE.Mesh(giantGeometry(g.crop), cropMaterial()); m.name = 'giant ' + g.crop; m.userData.key = key; m.userData.crop = g.crop;
+          m.position.set(x, heightAt(x, z), z); m.castShadow = true; m.receiveShadow = true; style?.(m); group.add(m); giantMeshes.push(m);
+        } catch (e) { console.warn('[larkfield] giant', g.crop, e?.message); }
+      }
+      // gone (harvested): the split look for a moment, sinking away
+      for (const m of before.values()) {
+        group.remove(m);
+        try { const sm = new THREE.Mesh(giantGeometry(m.userData.crop, { split: true }), cropMaterial()); sm.position.copy(m.position); style?.(sm); group.add(sm); splitting.push({ mesh: sm, t: 0 }); } catch { /* no split look */ }
+      }
+      version = -1;
+    },
+    get giants() { return giantMeshes.length; },
     dispose() { scene.remove(group); for (const m of meshes.values()) m.dispose(); meshes.clear(); },
     /** Throw away cached models (when A's builder arrives). */
     setModels(fn) { models = fn; for (const g of geos.values()) g.dispose(); geos.clear(); for (const m of meshes.values()) { group.remove(m); m.dispose(); } meshes.clear(); version = -1; },

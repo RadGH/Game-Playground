@@ -21,6 +21,12 @@
 // shore (hold, tap the bite, reel) → split the logs at the woodpile (the stack grows) → cook the catch at the stove and
 // eat it → Hugo's yard: buy a coop → the night (passing out) → the summary's perk pick (else ☰ Skills) → Ruben's pens: two hens + hay → the night → feed, water, open the doors, pet the hens → the
 // night → collect an egg → map / people / animals / skills by keyboard and pad (desktop) or touch (phones) → a storm.
+// Round 3 leg (LF_LEG=r3): a resume point on summer 3 (a coop with hens and a chick, a barn with cows and a calf) → open the
+// doors: the animals walk out (hens in the yard, the herd through the pasture gate) and back in at dusk; the Animals coop
+// tab lists the hens while out → the glasshouse ruin by the farm, its scaffold and its after look through a dev hook →
+// a pickup at the garage spot (dev hook): Get in, drive to town and back without touching anyone (closest pass), the
+// headlights at dusk → a trailer behind it: Hitch, a short pull → a tractor at the field with the tiller: lower it while
+// rolling, it works a strip. LF_LEG=all runs rounds 1, 2 and 3.
 // Prints PASS / FAIL lines; exits 1 on any FAIL.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
@@ -34,7 +40,8 @@ const ALL = {
   landscape: { width: 844, height: 390, touch: true },
 };
 const sizes = (process.env.LF_SIZES || 'desktop,phone,landscape').split(',').filter(k => ALL[k]);
-const LEG = process.env.LF_LEG || 'all';          // r1 | r2 | all
+const LEG = process.env.LF_LEG || 'all';          // r1 | r2 | r3 | all (comma-separated works too: r1,r3)
+const legOn = k => LEG === 'all' || LEG.split(',').includes(k);
 let fails = 0;
 const results = [];
 
@@ -556,6 +563,208 @@ async function run(tag) {
     check((await eye()).render?.life != null, 'a lightning strike: the bolt and the flash (look at the screenshot)');
   }
 
+  // ================================================================ round 3: vehicles, animals out and in, a project's looks
+  const r3shot = name => page.screenshot({ path: `${OUT}/${tag}-r3-${name}.png` });
+  const seatOf = async () => (await eye()).seat;
+  /** drive (point-and-go: the stick / pad toward the target) along the sim's waypoints; the closest pass to anyone is kept */
+  async function driveTo(to, reach = 3, { ms = 150000 } = {}) {
+    const s0 = await eye();
+    const r = await dev({ op: 'route', from: s0.me.sim || s0.me.pos, to: [to[0], 0, to[1]] });
+    const pts = [...(r.pts || [to]).slice(1, -1).filter((p, i, a) => i === a.length - 1 || i % 3 === 2), to];
+    let closest = Infinity, t0 = Date.now(), out = 'there';
+    for (let i = 0; i < pts.length; i++) {
+      const last = i === pts.length - 1, at = pts[i];
+      let best = Infinity, bestAt = Date.now();
+      while (true) {
+        const s = await eye(), v = s.seat; if (!v) { out = 'not in a vehicle'; break; }
+        const p = s.vehicles.find(x => x.id === v.vehicle)?.pos || s.me.pos;
+        for (const q of s.nearby || []) if (q.pos) closest = Math.min(closest, Math.hypot(q.pos[0] - p[0], q.pos[2] - p[2]));
+        const dx = at[0] - p[0], dz = at[1] - p[2], d = Math.hypot(dx, dz);
+        if (d <= (last ? reach : 4)) break;
+        if (d < best - 0.3) { best = d; bestAt = Date.now(); } else if (Date.now() - bestAt > 6000) { out = 'stuck'; break; }
+        if (Date.now() - t0 > ms) { out = 'timeout'; break; }
+        // slow down near the end (the stick part-way)
+        const k = last && d < 10 ? 0.45 : 1;
+        await steer([dx / d * k, dz / d * k]);
+        await nap(90);
+      }
+      if (out !== 'there') break;
+    }
+    await steer(null);
+    for (let k = 0; k < 30 && Math.abs((await seatOf())?.speed || 0) > 0.3; k++) await nap(200);    // rolls to a stop
+    return { out, closest };
+  }
+  async function round3() {
+    // ---- a resume point moved to summer 3 at 09:00 (a fair day): Farm Level 7, coins, a coop with hens and a chick, a barn
+    // with two cows and a calf (doors shut), the farmer on the porch
+    await page.evaluate(() => window.gameEye.saveNow());
+    const fid = (await page.evaluate(() => window.gameEye.farms()))[0]?.id;
+    await page.evaluate(async id => {
+      const sv = (await window.gameEye.load(id)).save, p = sv.players.p1;
+      sv.clock = { ...sv.clock, season: 'summer', day: 3, minute: 9 * 60 };
+      sv.farmLevel = { ...(sv.farmLevel || {}), level: Math.max(7, sv.farmLevel?.level || 0) };
+      sv.purse = 60000;
+      const day = 28 + 2;
+      sv.buildings = [{ id: 'coop_1', kind: 'coop', plot: 'coop', built: 1, out: false, raise: false, hopper: 4, water: 1 }, { id: 'barn_1', kind: 'barn', plot: 'barn', built: 1, out: false, raise: false, hopper: 4, water: 1 }];
+      const an = (id, kind, home, adult) => ({ id, kind, name: null, born: adult ? 1 : day, adult, content: 60, home, today: { fed: true, water: true, pet: false, brush: false, out: false, collected: false }, ready: [], last: null });
+      sv.animals = [an('chicken_1', 'chicken', 'coop_1', true), an('chicken_2', 'chicken', 'coop_1', true), an('chicken_3', 'chicken', 'coop_1', false), an('cow_1', 'cow', 'barn_1', true), an('cow_2', 'cow', 'barn_1', true), an('cow_3', 'cow', 'barn_1', false)];
+      p.energy = p.max || 100; p.pos = [-366, p.pos?.[1] ?? 10.5, 45]; p.yaw = Math.PI;
+      p.place = 'lark_hollow';
+      await window.gameEye.putSave(sv);
+    }, fid);
+    await page.reload();
+    await waitEye(s => s.screen === 'title', 120000);
+    await page.waitForFunction(() => !document.querySelector('.lf-front-title.is-bare'), null, { timeout: 120000 });
+    await tapEl('.lf-front-title [data-act="continue"]');
+    await waitEye(s => s.play && s.me, 180000);
+    await dev({ op: 'weather', kind: 'clear', when: 'today' });
+    await nap(2500);
+    let s = await eye();
+    check(s.clock.season === 'summer' && s.clock.day === 3, `round 3 starts on summer 3 at ${Math.floor(s.clock.minute / 60)}:${String(s.clock.minute % 60).padStart(2, '0')}`);
+    things = await page.evaluate(() => window.gameEye.things());
+
+    // ---- 1. the animals go out (doors open) and come back in at dusk; the House Kit farm yards; the pasture gate
+    let L = await life();
+    check(L.buildings.length === 2, `the coop and the barn stand as House Kit farm yards (${L.buildings.map(b => b.kind).join(', ')})`);
+    for (const bid of ['coop_1', 'barn_1']) {
+      const b = L.buildings.find(x => x.id === bid); if (!b) continue;
+      s = await go(b.door, 1.2);
+      const isOut = () => page.evaluate(id => !!window.gameEye.G.snap?.buildings?.find(x => x.id === id)?.out, bid);
+      for (let k = 0; k < 4 && !(await isOut()) && s.context?.kind === 'building'; k++) { await act(); await nap(900); s = await eye(); }
+      check(await isOut(), `${bid}: the doors open (the button said "${s.context?.label}")`);
+    }
+    await go([-366, 52], 1.0);
+    await page.waitForFunction(() => (window.gameEye.state().life?.out || 0) >= 5, null, { timeout: 60000, polling: 500 }).catch(() => {});
+    await nap(4000);
+    s = await eye();
+    check((s.life?.out || 0) >= 5, `out on a fair morning: ${s.life?.out} of ${s.life?.animals} animals out (bodies ${s.life?.bodies})`);
+    await r3shot('01-animals-out');
+    const barnDoor = (await life()).buildings.find(b => b.id === 'barn_1')?.door;
+    if (barnDoor) { await go([barnDoor[0] + 6, barnDoor[1] + 10], 1.5); await nap(6000); await r3shot('02-pasture'); }
+    // the Animals screen lists the hens under their coop while they are out (never "Empty")
+    await page.keyboard.press('Escape').catch(() => {}); await nap(200); await closeAll();
+    await page.evaluate(() => window.gameEye.ui.open('animals')); await nap(1500);
+    const coopRows = await page.locator('.lf-ani-list .lf-ani-row').count();
+    const emptyText = await page.locator('.lf-empty').count();
+    check(coopRows >= 3 && !emptyText, `Animals → the coop tab lists its hens while they are out (${coopRows} rows, no "Empty")`);
+    await r3shot('03-animals-window');
+    await closeAll();
+    await dev({ op: 'minute', minute: 19 * 60 + 40 });
+    await page.waitForFunction(() => (window.gameEye.state().life?.out ?? 9) === 0, null, { timeout: 90000, polling: 500 }).catch(() => {});
+    s = await eye();
+    check((s.life?.out ?? 9) === 0, `at dusk they walk back in by themselves (${s.life?.out} still out)`);
+    await r3shot('04-animals-in');
+    await dev({ op: 'minute', minute: 9 * 60 + 30 });
+
+    // ---- 2. a project's looks: the glasshouse ruin by the farm → scaffold → the glasshouse (state layer via a dev hook)
+    const gh = [-308, 98];
+    await go(gh, 2.5);
+    await nap(1500);
+    s = await eye();
+    check(s.projects?.pieces > 0, `the town projects' pieces are drawn (${s.projects?.pieces} pieces, round 1 drew none)`);
+    await r3shot('05-project-before');
+    let r = await dev({ op: 'look', site: 'glasshouse', look: 'scaffold' });
+    await nap(2500);
+    await r3shot('06-project-scaffold');
+    s = await eye();
+    check(r?.ok !== false && s.projects?.version >= 2, `dev hook: the glasshouse under scaffolding (${r?.why || 'ok'}; version ${s.projects?.version})`);
+    r = await dev({ op: 'look', site: 'glasshouse', look: 'after' });
+    await nap(2500);
+    await r3shot('07-project-after');
+    s = await eye();
+    check(r?.ok !== false && s.projects?.version >= 3, `dev hook: the glasshouse built (version ${s.projects?.version})`);
+
+    // ---- 3. the pickup at the garage spot: Get in, drive to town and back without touching anyone
+    const G0 = await page.evaluate(() => window.gameEye.garage());
+    r = await dev({ op: 'vehicle', kind: 'pickup', at: G0?.at, yaw: G0?.yaw });
+    check(r?.ok !== false, `dev hook: a pickup parked at the garage spot (${r?.why || r?.vehicle || 'ok'})`);
+    await nap(1500);
+    s = await eye();
+    const truck = s.vehicles.find(v => v.kind === 'pickup');
+    check(!!truck, `the pickup is drawn (${JSON.stringify(truck?.pos)})`);
+    if (truck) {
+      await go([truck.pos[0] + 2.2, truck.pos[2]], 0.5);
+      s = await eye();
+      check(/Get in/.test(s.context?.label || ''), `beside the pickup the button says "${s.context?.label}"`);
+      await r3shot('08-garage');
+      await act(); await nap(1500);
+      s = await eye();
+      check(s.seat?.driver && s.seat.kind === 'pickup', `in the driver's seat (${JSON.stringify(s.seat)})`);
+      check(s.render?.zoom != null, `driving camera on (zoom ${s.render?.zoom})`);
+      const pk = things.find(t => t.kind === 'shop' && t.id === 'pikes');
+      const town = pk ? [pk.at[0] - 4, pk.at[1] + 10] : [95, 78];
+      const t0 = Date.now();
+      let d1 = await driveTo(town, 5);
+      await r3shot('09-driving-town');
+      s = await eye();
+      check(d1.out === 'there', `drove to town (${d1.out}, ${Math.round((Date.now() - t0) / 1000)} s; at ${s.me.pos.map(Math.round)})`);
+      check(d1.closest > 0.8, `never touched anyone on the way (closest pass ${d1.closest.toFixed(2)} m)`);
+      // headlights at dusk
+      await dev({ op: 'minute', minute: 20 * 60 + 40 });
+      await nap(2500);
+      s = await eye();
+      check((s.render?.vehicles?.lights || 0) > 0.2, `headlights at dusk (lights ${s.render?.vehicles?.lights})`);
+      await r3shot('10-headlights');
+      await dev({ op: 'minute', minute: 10 * 60 });
+      d1 = await driveTo([G0.at[0], G0.at[1] - 1], 3);
+      s = await eye();
+      check(d1.out === 'there' && d1.closest > 0.8, `drove home to the garage spot (${d1.out}; closest pass ${d1.closest.toFixed(2)} m)`);
+      await r3shot('11-home');
+
+      // ---- 4. hitch the trailer (a dev hook parks it behind the pickup)
+      r = await dev({ op: 'trailer', kind: 'trailer' });
+      await nap(1200);
+      s = await eye();
+      check(r?.ok !== false && /Hitch/.test(s.context?.label || ''), `a trailer behind the pickup: the button says "${s.context?.label}" (${r?.why || 'ok'})`);
+      await act(); await nap(1200);
+      s = await eye();
+      check(!!s.seat?.trailer, `hitched (${s.seat?.trailer})`);
+      // a short pull: the trailer follows the drawn hitch
+      const here = s.vehicles.find(v => v.kind === 'pickup')?.pos || s.me.pos;
+      await driveTo([here[0] - 14, here[2] + 3], 3);
+      await r3shot('12-trailer');
+      s = await eye();
+      check(s.render?.vehicles?.trailers >= 1, `the trailer is drawn behind (${JSON.stringify(s.render?.vehicles)})`);
+      for (let k = 0; k < 3 && s.seat; k++) { if (/Get out/.test(s.context?.label || '')) { await act(); await nap(1200); } else await nap(800); s = await eye(); }
+      check(!s.seat, 'got out once stopped');
+    }
+
+    // ---- 5. the tractor with the tiller works a strip of the field
+    s = await eye();
+    const lay = await page.evaluate(() => window.gameEye.G.farmRect);
+    const strip = [lay.x0 + 110.5, lay.z0 + 160];
+    r = await dev({ op: 'vehicle', kind: 'tractor', at: [strip[0] - 4, strip[1]], yaw: Math.PI / 2 });
+    await dev({ op: 'implement', kind: 'tiller' });
+    await nap(1200);
+    s = await eye();
+    const tr = s.vehicles.find(v => v.kind === 'tractor');
+    check(!!tr, `dev hook: a tractor at the field (${r?.why || 'ok'})`);
+    if (tr) {
+      await go([tr.pos[0], tr.pos[2] - 2], 0.6);
+      await act(); await nap(1200);
+      s = await eye();
+      check(s.seat?.kind === 'tractor', `on the tractor (${JSON.stringify(s.seat)})`);
+      await page.evaluate(() => window.gameEye.send({ type: 'drive', op: 'implement', implement: 'tiller' }));
+      await nap(1200);
+      s = await eye();
+      check(s.seat?.implement?.kind === 'tiller', `the tiller fitted (${JSON.stringify(s.seat?.implement)})`);
+      const before = await page.evaluate(([x, z]) => { let n = 0; for (let i = 0; i < 14; i++) for (let j = -2; j <= 2; j++) { const t = window.gameEye.tileAt(x + i, z + j); if (t?.g === 1) n++; } return n; }, [strip[0], strip[1]]);
+      await steer([1, 0]); await nap(900);
+      s = await eye();
+      if (/Lower/.test(s.context?.label || '')) { await act(); await nap(300); }
+      await nap(4200);
+      s = await eye();
+      if (/Raise/.test(s.context?.label || '')) { await act(); await nap(300); }
+      await steer(null); await nap(2500);
+      await r3shot('13-tiller');
+      const after = await page.evaluate(([x, z]) => { let n = 0; for (let i = 0; i < 14; i++) for (let j = -2; j <= 2; j++) { const t = window.gameEye.tileAt(x + i, z + j); if (t?.g === 1) n++; } return n; }, [strip[0], strip[1]]);
+      check(after > before + 4, `the tiller works a strip (${before} → ${after} tilled tiles)`);
+      s = await eye();
+      for (let k = 0; k < 3 && s.seat; k++) { if (/Get out/.test(s.context?.label || '')) { await act(); await nap(1200); } else await nap(800); s = await eye(); }
+      check(!s.seat, 'off the tractor');
+    }
+  }
+
   try {
     // ---------------------------------------------------------------- 1. title → creator → names → loading → farm
     await page.goto(BASE);
@@ -596,7 +805,7 @@ async function run(tag) {
       check(hit, 'elementFromPoint at the context button = the button');
     }
 
-    if (LEG !== 'r2') {
+    if (legOn('r1')) {
     // ---------------------------------------------------------------- 2. W / the stick moves the farmer UP the screen
     s = await go([-358, 54], 0.6);
     const p0 = s.me.pos;
@@ -875,7 +1084,8 @@ async function run(tag) {
     await shot('23-night-pond');
     check(true, 'night by the pond (look at the screenshot: moon glints)');
     }
-    if (LEG !== 'r1') await round2();
+    if (legOn('r2')) await round2();
+    if (legOn('r3')) await round3();
     check(!errors.length, `zero console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
   } catch (e) {
     check(false, `stopped: ${e.message.split('\n')[0]}`);

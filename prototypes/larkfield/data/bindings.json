@@ -23,6 +23,7 @@
  "skills": { "label": "Skills", "group": "Windows", "keys": ["KeyK"], "pad": [], "padNote": "☰ → Skills", "touch": "☰ → Skills" },
  "menu": { "label": "Close the top window; with none open, the ☰ menu", "group": "Windows", "keys": ["Escape"], "pad": ["start"], "touch": "☰ (top corner)", "ctx": ["play", "menu"] },
  "cancel": { "label": "Back / cancel", "group": "Windows", "keys": [], "keyNote": "Esc (it closes the top window)", "pad": ["b"], "padNote": "in a vehicle: the horn (round 3)", "touch": "The window's ✕", "ctx": ["play", "menu"] },
+ "horn": { "label": "Horn (in a vehicle)", "group": "Moving", "keys": ["KeyH"], "pad": [], "padNote": "B in a vehicle", "touch": "The big button says Horn while you drive" },
  "zoom_in": { "label": "Zoom in one step", "group": "View", "keys": ["KeyZ"], "pad": ["lt"], "touch": "Pinch out" },
  "zoom_out": { "label": "Zoom out one step", "group": "View", "keys": ["KeyX"], "pad": ["rt"], "touch": "Pinch in" },
  "recentre": { "label": "Recentre the view", "group": "View", "keys": [], "pad": ["rs"], "touch": "—" },

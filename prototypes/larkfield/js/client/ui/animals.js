@@ -102,14 +102,15 @@ export function animalView(ui, a) {
   };
 }
 
-/** The tabs: each building the farm has (by kind order), a Pasture tab when animals are out, Pets; never empty. */
+/** The tabs: each building the farm has (by kind order) with EVERY animal that lives there (out or in — a coop whose hens
+ *  are out in the yard is not "Empty": its rows say where they are), an Outside tab listing who is out now, Pets; never empty. */
 export function buildingTabs(ui) {
   const v = ui.state.v, data = ui.data || {};
   const bs = v.buildings || [], animals = v.animals || [];
   const tabs = bs.filter(b => (data.buildings?.[b.kind]?.kind || 'animal') === 'animal' || ['coop', 'barn', 'stable'].some(k => String(b.kind).includes(k)))
-    .map(b => ({ id: `b:${b.id}`, label: buildingName(data, b), building: b, animals: animals.filter(a => a.home === b.id && !(a.out ?? a.today?.out)) }));
+    .map(b => ({ id: `b:${b.id}`, label: buildingName(data, b), building: b, animals: animals.filter(a => a.home === b.id) }));
   const out = animals.filter(a => a.out ?? a.today?.out);
-  if (out.length || tabs.length) tabs.push({ id: 'pasture', label: 'Pasture', animals: out });
+  if (out.length || tabs.length) tabs.push({ id: 'pasture', label: 'Outside', animals: out });
   if (!tabs.length) tabs.push({ id: 'none', label: 'Farm animals', animals: [] });
   tabs.push({ id: 'pets', label: 'Pets', animals: [] });
   return tabs;
@@ -123,7 +124,7 @@ function rowHtml(ui, a, sel) {
   const d = animalView(ui, a);
   return `<li><button type="button" class="lf-ani-row${sel ? ' is-sel' : ''}" data-animal="${esc(a.id)}" aria-pressed="${sel}">
     <span class="lf-ani-face" data-face="${esc(a.id)}">${d.productItem ? itemIcon(d.productItem, 24, ui.data) : glyph('paw', 24)}</span>
-    <span class="lf-ani-who"><b>${esc(d.name)}</b><small>${esc(d.kind)} · ${esc(d.age)}</small></span>
+    <span class="lf-ani-who"><b>${esc(d.name)}</b><small>${esc(d.kind)} · ${esc(d.age)}${d.out ? ' · out' : ''}</small></span>
     <span class="lf-ani-mood">${hearts(d.hearts, 11)}<small>${esc(d.word)}</small></span>
     ${careHtml(d)}
     <span class="lf-ani-gives"><small>${esc(d.gives)}</small></span></button></li>`;
@@ -173,7 +174,7 @@ function detailHtml(ui, a, moving = false) {
     <dl class="lf-ani-facts"><dt>Today</dt><dd>${careHtml(d)}</dd>
       ${d.gives ? `<dt>Gives</dt><dd>${esc(d.gives)}</dd>` : ''}${d.tomorrow ? `<dt>Next</dt><dd>${esc(d.tomorrow)}</dd>` : ''}
       ${d.hasProduct && d.q != null ? `<dt>Quality now</dt><dd>${esc(qualityWord(d.q))}${d.content != null ? ` · contentment ${fmt(d.content)} / 100` : ''}</dd>` : d.content != null ? `<dt>Contentment</dt><dd>${fmt(d.content)} / 100</dd>` : ''}
-      ${d.value != null ? `<dt>Ruben pays</dt><dd>${fmt(d.value)} ◉ today</dd>` : ''}<dt>Where</dt><dd>${d.out ? 'Out on the pasture' : esc(buildingName(ui.data, (ui.state.v.buildings || []).find(b => b.id === a.home) || { kind: a.home }))}</dd></dl>
+      ${d.value != null ? `<dt>Ruben pays</dt><dd>${fmt(d.value)} ◉ today</dd>` : ''}<dt>Where</dt><dd>${d.out ? (/hen|chicken|duck|rabbit/i.test(d.kind) ? 'Out in the yard' : 'Out on the pasture') : esc(buildingName(ui.data, (ui.state.v.buildings || []).find(b => b.id === a.home) || { kind: a.home }))}</dd></dl>
     ${careActs(ui, a, d)}
     ${moveHtml(ui, a, moving)}
     <div class="lf-ani-acts">

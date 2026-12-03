@@ -43,11 +43,11 @@ test('a row: name or kind, age, care, what it gives — a young one says when it
   for (const d of [hen, chick, cow]) for (const v of [d.name, d.kind, d.age, d.gives, d.tomorrow, d.word]) assert.ok(!RAW.test(v || ''), v);
 });
 
-test('tabs: each building with the animals inside it, a Pasture tab for those out, Pets last', () => {
+test('tabs: each building with every animal living there (out or in), an Outside tab for those out, Pets last', () => {
   const tabs = buildingTabs(ui());
   assert.deepEqual(tabs.map(t => t.id), ['b:coop_1', 'b:barn_1', 'pasture', 'pets']);
   assert.deepEqual(tabs[0].animals.map(a => a.id), ['a1', 'a2']);
-  assert.deepEqual(tabs[1].animals.map(a => a.id), [], 'the cow is out');
+  assert.deepEqual(tabs[1].animals.map(a => a.id), ['a3'], 'the cow is out, still listed under its barn (never "Empty")');
   assert.deepEqual(tabs[2].animals.map(a => a.id), ['a3']);
   const empty = buildingTabs({ data, state: createUiState() });
   assert.deepEqual(empty.map(t => t.id), ['none', 'pets']);

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TRADE_PROPS, tradePropBoxes, industryList, planWorkyard } from '../js/trades.js';
+import { TRADE_PROPS, tradePropBoxes, industryList, planWorkyard, WALK_ON } from '../js/trades.js';
 import { describeHouse, houseFromKnobs, describeProp, propKinds } from '../js/describe.js';
 import { describeLayout, houseBoxes, boxesOverlap, insideBox } from '../js/layout.js';
 import { register } from 'node:module';
@@ -16,7 +16,7 @@ const partSolid = p => { const t = partTriangles([p])[0]; const pts = []; if (t)
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const S = J('../data/styles.json'), ATLAS = J('../data/atlas.json');
 // parts you walk on or that hang above head height are not colliders
-const WALK = /^(forge floor|sty mud|saw pit|sawdust|forge roof|forge beam|forge glow|kiln smoke|vegetables|meat|meat hook|dyed cloth|cloth line|washing|hen run wire|vine|awning|weeds|flower bed soil)$/;
+const WALK = /^(forge floor|sty mud|saw pit|sawdust|forge roof|forge beam|forge glow|kiln smoke|vegetables|meat|meat hook|dyed cloth|cloth line|washing|hen run wire|vine|awning|weeds|flower bed soil|drip hose|path gravel|path stone)$/;
 const KINDS = Object.keys(TRADE_PROPS);
 
 test('every trade and farm piece is drawn and listed among the kit\'s props', () => {
@@ -33,6 +33,7 @@ test('colliders = drawn: every solid part of a piece stands inside its colliders
   const bad = [];
   for (const kind of KINDS) for (const facing of [0, 0.9]) {
     const at = [5, -2], y = 0.5, parts = describeProp({ kind, at, facing, y }, S), boxes = tradePropBoxes({ kind, at, facing }, y);
+    if (WALK_ON.includes(kind)) { assert.equal(boxes.length, 0, `${kind}: walk-on pieces have no collider`); continue; }
     assert.ok(boxes.length >= 1, kind);
     for (const p of parts) {
       if (WALK.test(p.tag)) continue;
@@ -68,7 +69,7 @@ test('every workyard: its building and pieces stay on the plot and never stand i
     for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
       const a = solid[i], b = solid[j];
       if (owner(a) === owner(b) && !/^house/.test(a.kind)) continue;
-      if (/^house|post|sign post/.test(a.kind) && /^house|post|sign post/.test(b.kind) && a.id && a.id === b.id) continue;
+      if (a.id && a.id === b.id) continue;          // one building's own parts (walls, posts, its hay bales and manger)
       assert.ok(!boxesOverlap(a, b, 0.02), `${w.id} @${facing}: ${a.kind} and ${b.kind} stand in each other`);
     }
     if (w.building) assert.ok(L.houses.length === 1 && L.houses[0].house.kind === w.building.kind, w.id);

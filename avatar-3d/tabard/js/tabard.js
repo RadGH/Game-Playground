@@ -22,7 +22,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { blendTo } from '../../js/anim-blend.js';
-import { loadBrandAreas, prepareProp, prepareBody, crestLayout, brandMaterial, applyBanner, fieldLight } from './brand.js';
+import { loadBrandAreas, prepareProp, prepareBody, crestLayout, brandMaterial, brandItem, applyBanner, fieldLight } from './brand.js';
 import { normalizeBanner } from './banner.js';
 const DEG = Math.PI / 180;
 
@@ -259,7 +259,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   // on some chest armour. setBanner(b) repaints nothing; it swaps a small banner picture and a few shader numbers.
   let banner = normalizeBanner(banner0);
   const bannerOn = Object.fromEntries(BANNER_SLOTS.map(s => [s, bannerOn0 ? [].concat(bannerOn0).includes(s) : true]));
-  const brandBy = {};                       // slot -> [{ U, L, light }] for the props worn there
+  const brandBy = {};                       // slot -> [brandItem] for the props worn there
   let bodyBrand = null, crestLight = null;  // the chest crest (body material)
   if (bodyMesh && D.brands && Object.keys(D.brands.chest || {}).length) { prepareBody(bodyMesh.geometry, D.regions); bodyBrand = brandMaterial(mat); }
   function crest() {
@@ -267,22 +267,20 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     const id = worn.chest, rec = id && D.brands.chest[id];
     applyBanner(bodyBrand, rec ? crestLayout(id, body, rec) : null, banner, { on: !!rec && bannerOn.chest, light: crestLight });
   }
-  const propLight = new Map();
   function brandProp(slot, key, inner) {
     const rec = D.brands?.props?.[key]; if (!rec) return;
     const L = prepareProp(key, inner, rec);
     inner.traverse(m => {
       if (!m.isMesh || !m.geometry.attributes.brandP || !m.material.map) return;
-      if (!propLight.has(key)) propLight.set(key, fieldLight(m.material.map.image, L, L.parts));
-      const U = brandMaterial(m.material);
-      (brandBy[slot] ||= []).push({ U, L, light: propLight.get(key) });
-      applyBanner(U, L, banner, { on: bannerOn[slot] !== false, light: propLight.get(key) });
+      const e = brandItem(m.material, L, rec);
+      (brandBy[slot] ||= []).push(e);
+      e.set(banner, bannerOn[slot] !== false);
     });
   }
   function setBanner(b, on) {
     banner = normalizeBanner(b);
     if (on) for (const s of BANNER_SLOTS) bannerOn[s] = [].concat(on).includes(s);
-    for (const [slot, list] of Object.entries(brandBy)) for (const e of list) applyBanner(e.U, e.L, banner, { on: bannerOn[slot] !== false, light: e.light });
+    for (const [slot, list] of Object.entries(brandBy)) for (const e of list) e.set(banner, bannerOn[slot] !== false);
     crest();
   }
 

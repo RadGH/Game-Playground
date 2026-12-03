@@ -369,6 +369,21 @@ repaint, no bake, no new model:
   a cape: its props.json `brand`), then `node avatar-3d/tabard/tests/qa-banner-shots.mjs` and look at `shots/banners/items_*.png`
   (rim untouched? field covers the old emblem? no ghost?). `tests/banner.test.js` fails when a shield / cape / tabard prop has
   no record.
+- **Banner nits (2026-12-03, after 232f4bce):** (1) *Ghost emblems* — the Tattered Wayfarer's tree and the Crimson Herald's
+  stag showed round a pale banner (the antlers and leaves reach past the field, and the painting's light under the field
+  still held the emblem). Fix: an emblem-free copy of the painting, `models/props/<id>_plain.webp`, made by
+  `tools/plain_emblem.py` (the gold emblem found by colour inside a box, grown over its outline and shadow, filled from
+  the cloth round it, soft cloth streaks added; boxes per prop in `JOBS`; it writes `build/<id>_plain_mask.png` to look
+  at); brand-areas.json `props.<id>.plain` names it and `brandItem` (js/brand.js) swaps it in as the map while a banner
+  shows, the old painting with no banner. A new prop with a big painted emblem: add a `JOBS` box, run it, add `plain`.
+  (2) *Dark band at the top of the long shields* (Almond Kite, Kite shield, a little Bluefield and Bastion) — NOT a
+  texture seam: ray picks showed it was the Highmoor pauldron coming through the top of the shield with the arm hanging.
+  The shield sockets now sit 10.5 cm out from the forearm's middle (was 6.5) and 5 cm toward the hand
+  (`SHIELD_OUT` / `SHIELD_SLIDE` in tb_prop.py, both the own `forearm_l` anchor and the fal `forearm_l` grip; then
+  `tb_prop.py -- sockets`). Checked: every shield clean over Highmoor in the banner sheet. Also the banner's light now
+  comes from a 128² **light map** per prop (`lightMap` in brand.js): the painting's light blurred only over the field's
+  own faces in texture space, so the black background and other parts next to the field's island (shield tops sit on
+  the texture's edge) never darken it; same blur strength as the old mip lookup (sigma = 128 / 2^blur / 2).
 - Rules learned: the hull includes rim teeth and spikes (the Scrap Buckler needs a 10 cm inset); an old painted emblem bigger
   than the field shows round the banner (grow the field, `emblem`); blurring the light less than ~8 px lets a bright emblem
   ghost through a pale banner.

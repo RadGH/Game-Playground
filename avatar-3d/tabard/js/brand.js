@@ -9,6 +9,11 @@
 // The material's map step (onBeforeCompile, one shader for all of them, no rebuild when a banner changes) maps (a, b)
 // into the field box (uniform brandBox), looks the banner up in a small canvas atlas (one tile per field), and blends:
 //   colour = banner × (blurred painting light / the field's mean light) × (fine painting texture)^detail
+// The blurred light comes from a small light map per prop (lightMap): the painting's light blurred ONLY over the
+// field's own faces in texture space, so the dark background and other parts next to the field's texture island never
+// bleed in (2026-12-03: the shields whose top edge sits on the texture's border showed a dark band across the banner).
+// A record with `plain` (an emblem-free copy of the painting, tools/plain_emblem.py) is swapped in while a banner shows,
+// so an old painted emblem bigger than the field never ghosts round it (Wayfarer tree, Crimson Herald stag).
 import * as THREE from 'three';
 import { paintBanner, encodeBanner, normalizeBanner } from './banner.js';
 
@@ -192,12 +197,96 @@ export function fieldLight(image, L, geos) {
   return sum.map(([s, n]) => (n ? Math.max(0.02, s / n) : 0.5));
 }
 
+// ------------------------------------------------------------------ the light map: the painting's light, blurred inside the field
+const LIGHT_N = 128;
+const lightMaps = new Map();
+/** A LIGHT_N² texture: sqrt(linear luminance) of `image`, blurred by a normalised blur over the field faces' texture
+ *  area only (so it never mixes in the background or other parts), spread a little past that area. Cached per key. */
+export function lightMap(key, image, L, geos) {
+  if (lightMaps.has(key)) return lightMaps.get(key);
+  const N = LIGHT_N, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  try { g.drawImage(image, 0, 0, N, N); } catch { return null; }
+  const px = g.getImageData(0, 0, N, N).data;
+  // the field faces' texture area (every triangle whose corners are all in a field)
+  g.clearRect(0, 0, N, N); g.fillStyle = '#fff';
+  for (const geo of geos) {
+    const bp = geo.attributes.brandP, uv = geo.attributes.uv; if (!bp || !uv) continue;
+    const idx = geo.index ? geo.index.array : null, n = idx ? idx.length : bp.count;
+    for (let t = 0; t < n; t += 3) {
+      const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
+      if (bp.getZ(a) < 0.5 || bp.getZ(b) < 0.5 || bp.getZ(c) < 0.5) continue;
+      g.beginPath(); g.moveTo(uv.getX(a) * N, uv.getY(a) * N); g.lineTo(uv.getX(b) * N, uv.getY(b) * N); g.lineTo(uv.getX(c) * N, uv.getY(c) * N); g.closePath(); g.fill();
+    }
+  }
+  const mk = g.getImageData(0, 0, N, N).data;
+  const lum = new Float32Array(N * N), w = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) {
+    const k = i * 4; w[i] = mk[k + 3] > 127 ? 1 : 0;
+    lum[i] = w[i] * (0.2126 * toLin(px[k]) + 0.7152 * toLin(px[k + 1]) + 0.0722 * toLin(px[k + 2]));
+  }
+  // the same blur strength as the old mip lookup: a 2^blur-texel-wide picture ≈ a gaussian of N / 2^blur / 2
+  const sig = Math.max(1, N / 2 ** (L.fields[0]?.blur ?? 5) / 2);
+  const blur = a => gauss2(a, N, sig), bl = blur(lum), bw = blur(w);
+  const out = new Uint8Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) {
+    const v = bw[i] > 1e-3 ? bl[i] / bw[i] : 0.5;
+    out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, v)))); out[i * 4 + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(out, N, N); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  lightMaps.set(key, tex); return tex;
+}
+function gauss2(a, N, sig) {   // separable gaussian, edges clamped
+  const r = Math.ceil(sig * 2.5), k = []; let s = 0;
+  for (let i = -r; i <= r; i++) { const v = Math.exp(-i * i / (2 * sig * sig)); k.push(v); s += v; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  const t = new Float32Array(N * N), o = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = 0; for (let i = -r; i <= r; i++) v += k[i + r] * a[y * N + Math.min(N - 1, Math.max(0, x + i))]; t[y * N + x] = v; }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = 0; for (let i = -r; i <= r; i++) v += k[i + r] * t[Math.min(N - 1, Math.max(0, y + i)) * N + x]; o[y * N + x] = v; }
+  return o;
+}
+
+const plains = new Map();
+/** The emblem-free copy of a prop's painting (brand-areas.json `plain`, a file next to the prop models). */
+function plainTexture(file) {
+  if (!plains.has(file)) plains.set(file, new THREE.TextureLoader().loadAsync(new URL('../models/props/' + file, import.meta.url).href).then(t => {
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  }).catch(() => null));
+  return plains.get(file);
+}
+
+/**
+ * One brandable prop material: patches it (brandMaterial) and returns { set(banner, on) }. While a banner shows, a
+ * record's `plain` painting replaces the map (no old emblem round the field); the light comes from the light map of
+ * whichever painting is showing.
+ */
+export function brandItem(mat, L, rec) {
+  const U = brandMaterial(mat), map = mat.map; let plain = null, want = null;
+  const light = new Map();
+  const lightOf = (tag, tex) => {
+    if (!light.has(tag)) light.set(tag, { ref: fieldLight(tex.image, L, L.parts), tex: lightMap(L.key + '|' + tag, tex.image, L, L.parts) });
+    return light.get(tag);
+  };
+  const st = {
+    U, L,
+    set(banner, on = true) {
+      want = [banner, on];
+      const showing = on && normalizeBanner(banner), usePlain = !!(showing && plain);
+      if (mat.map !== (usePlain ? plain : map)) { mat.map = usePlain ? plain : map; }
+      const lt = lightOf(usePlain ? 'plain' : 'map', mat.map);
+      applyBanner(U, L, banner, { on, light: lt.ref, lightTex: lt.tex });
+    },
+  };
+  if (rec?.plain) plainTexture(rec.plain).then(t => { plain = t; if (want) st.set(...want); });
+  return st;
+}
+
 // ------------------------------------------------------------------ the material
 const EMPTY = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); EMPTY.needsUpdate = true;
 /** Patch a MeshLambertMaterial (with a map) so it can show a banner. Returns its brand state; set it with applyBanner. */
 export function brandMaterial(mat) {
   const U = {
-    brandMap: { value: EMPTY }, brandOn: { value: 0 },
+    brandMap: { value: EMPTY }, brandOn: { value: 0 }, brandLight: { value: EMPTY }, brandLightOn: { value: 0 },
     brandBox: { value: [new THREE.Vector4(0, 0, 1, 1), new THREE.Vector4(0, 0, 1, 1)] },
     brandTile: { value: [new THREE.Vector4(0, 0, 1, 1), new THREE.Vector4(0, 0, 1, 1)] },
     brandRef: { value: [0.5, 0.5] }, brandBlur: { value: [5, 5] }, brandDetail: { value: [0.3, 0.3] },
@@ -209,7 +298,7 @@ export function brandMaterial(mat) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBrandP = brandP;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform sampler2D brandMap; uniform float brandOn; uniform vec4 brandBox[2]; uniform vec4 brandTile[2];
+uniform sampler2D brandMap; uniform float brandOn; uniform sampler2D brandLight; uniform float brandLightOn; uniform vec4 brandBox[2]; uniform vec4 brandTile[2];
 uniform float brandRef[2]; uniform float brandBlur[2]; uniform float brandDetail[2];
 varying vec4 vBrandP;`)
       .replace('#include <map_fragment>', `#ifdef USE_MAP
@@ -222,9 +311,9 @@ varying vec4 vBrandP;`)
     vec4 tl = f1 ? brandTile[1] : brandTile[0];
     vec4 bc = texture2D( brandMap, tl.xy + clamp( fuv, 0.0, 1.0 ) * tl.zw );
     float lod = max( 0.0, log2( float( textureSize( map, 0 ).x ) ) - ( f1 ? brandBlur[1] : brandBlur[0] ) );
-    vec3 soft = textureLod( map, vMapUv, lod ).rgb;
     const vec3 LW = vec3( 0.2126, 0.7152, 0.0722 );
-    float lb = dot( soft, LW ), ls = dot( sampledDiffuseColor.rgb, LW );
+    float lm = texture2D( brandLight, vMapUv ).r;
+    float lb = brandLightOn > 0.5 ? lm * lm : dot( textureLod( map, vMapUv, lod ).rgb, LW ), ls = dot( sampledDiffuseColor.rgb, LW );
     float light = clamp( lb / max( f1 ? brandRef[1] : brandRef[0], 0.01 ), 0.45, 1.45 );
     float grain = mix( 1.0, clamp( ls / max( lb, 0.004 ), 0.6, 1.5 ), f1 ? brandDetail[1] : brandDetail[0] );
     sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, bc.rgb * light * grain, bc.a * inside );
@@ -232,7 +321,7 @@ varying vec4 vBrandP;`)
   diffuseColor *= sampledDiffuseColor;
 #endif`);
   };
-  mat.customProgramCacheKey = () => 'tabard-brand-1';
+  mat.customProgramCacheKey = () => 'tabard-brand-2';
   mat.userData.brand = U;
   return U;
 }
@@ -240,8 +329,9 @@ varying vec4 vBrandP;`)
 /**
  * Show `banner` (or nothing: null / on false) on a brand material with layout L. `light` = fieldLight() per field.
  */
-export function applyBanner(U, L, banner, { on = true, light = null } = {}) {
+export function applyBanner(U, L, banner, { on = true, light = null, lightTex = null } = {}) {
   const b = on ? normalizeBanner(banner) : null;
+  U.brandLight.value = lightTex || EMPTY; U.brandLightOn.value = lightTex ? 1 : 0;
   if (!b || !L) { U.brandOn.value = 0; U.brandMap.value = EMPTY; return; }
   U.brandMap.value = bannerAtlas(L, b);
   L.fields.slice(0, 2).forEach((F, i) => {

@@ -1,6 +1,11 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 (evening) — **banners** (checklist item 6; section "Banners" below, WORKFLOW §2i). A banner is a small
+> **Status:** 2026-12-03 (late) — **banner nits fixed**: no ghost of the old emblem round a banner on the Tattered
+> Wayfarer and Crimson Herald capes (an emblem-free copy of their painting shows while a banner is on —
+> `tools/plain_emblem.py`), and the dark band across the top of the long shields is gone (it was the big Highmoor
+> shoulder guard coming through the shield: shields now sit a little further out and lower on the forearm). Re-shot:
+> `shots/banners/items_*.png`. WORKFLOW §2i "Banner nits".
+> Earlier 2026-12-03 (evening) — **banners** (checklist item 6; section "Banners" below, WORKFLOW §2i). A banner is a small
 > versioned JSON (field colours + 14 divisions, up to 4 layered charges from 33 original pictures and 9 bands, colour /
 > place / size / turn / mirror, a border) with a short URL-safe code. It is painted ONLY over each item's branded area —
 > every shield's face inside its rim (the 7 shields incl. the rebuilt fal ones), every cape's crest field, the tabard
@@ -198,6 +203,7 @@ neutral, opens the hands, and brings the upper arms in.
 | `models/props/brands.json` | per cape: the branded field's box in its texture (written by `tb_prop.py bake`), for the coming banner painter |
 | `js/banner.js` | banners as data: `normalizeBanner`, `encodeBanner` / `decodeBanner` (short code), `generateBanner(words, { variant })`, `paintBanner(ctx, b, { w, h, shape })`, `PALETTE`, `DIVISIONS`, `CHARGES` (original path art), `BANNER_AI` (hook, off) |
 | `js/brand.js`, `data/brand-areas.json` | the branded areas and the shader that paints a banner only there (WORKFLOW §2i) |
+| `tools/plain_emblem.py`, `models/props/<id>_plain.webp` | emblem-free copies of old capes' paintings, shown while a banner is on (no ghost emblem; WORKFLOW §2i "Banner nits") |
 | `js/heraldry.js`, `data/factions.json` | the game API (`equipBanner`, `resolveBanner`, `factionSoldier`, `loadFactions`); six example factions + the armour sets their soldiers wear |
 | `js/banner-page.js`, `js/pad-nav.js` | the Banner and Factions tabs; controller navigation for the side panel (D-pad / stick, A, LB / RB tabs) |
 | `tests/banner.test.js`, `tests/banner.spec.js`, `tests/qa-banner-shots.mjs` | format / code / generator / factions / areas / preset v2; the editor + factions on desktop and phone; the review sheets → `shots/banners/` |

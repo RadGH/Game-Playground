@@ -16,6 +16,8 @@ import tb_lib as L, tb_pose as P
 args = sys.argv[sys.argv.index("--") + 1:]
 cmd = args[0]
 PROPS = json.load(open(os.path.join(L.TABARD, "data", "props.json")))["props"]
+SHIELD_OUT = 0.105    # shield sockets: metres out from the middle of the left forearm (was 0.065; see sockets)
+SHIELD_SLIDE = 0.05   # ... and slid this far toward the hand (was 0), so the top clears big pauldrons
 BUILD = os.path.join(L.TABARD, "build"); OUT = os.path.join(L.TABARD, "models", "props")
 os.makedirs(OUT, exist_ok=True)
 
@@ -828,16 +830,43 @@ def build_mesh(pid):
             pts = [pts[0]] + [p for p in pts[1:] if p[0] > 0] + [pts[-1]] + [p for p in pts[1:] if p[0] < 0]
             def bulge(x, z): return -0.055 * max(0.0, 1 - (x / (W + 0.02)) ** 2) * max(0.0, 1 - ((z - 0.0) / 0.5) ** 2)
             plate_shield(bm, pts, bulge, centre=(0, 0.0), drop=0.0, rings_in=(0.35, 0.7))
+        elif ol == "notched":
+            # weapons round 2026-12-03 (Notched Scutcheon, after Chibi 2.6 g5_scutcheon): a heater with a lance notch cut
+            # into its upper right corner and a gently arched top
+            W, ZT, ZM, ZB = 0.27, 0.34, 0.1, -0.46
+            nx = -W + 2 * W * 0.72
+            pts = [(-W + (nx + W) * i / 10, ZT + 0.02 * math.sin(math.pi * i / 10)) for i in range(11)]
+            pts += [(nx + 0.02, ZT - 0.05), (nx + 0.06, ZT - 0.1), (W, ZT - 0.1)]                      # the notch
+            pts += [(W, ZT - 0.1 - (ZT - 0.1 - ZM) * i / 3) for i in range(1, 3)]
+            pts += [(W * math.cos(a) ** 1.4, ZM - (ZM - ZB) * math.sin(a)) for a in [math.pi / 2 * i / 10 for i in range(10)]]
+            pts += [(-W * math.cos(a) ** 1.4, ZM - (ZM - ZB) * math.sin(a)) for a in [math.pi / 2 * (10 - i) / 10 for i in range(10)]]
+            pts += [(-W, ZM + (ZT - ZM) * i / 3) for i in range(3)]
+            def bulge(x, z): return -0.05 * max(0.0, 1 - (x / (W + 0.02)) ** 2)
+            plate_shield(bm, pts, bulge, centre=(0, 0.0), drop=0.0, rings_in=(0.35, 0.7))
         elif ol == "tower":
-            W, Z0, Z1 = 0.27, -0.55, 0.45
+            W, Z0, Z1 = spec.get("W", 0.27), spec.get("Z0", -0.55), spec.get("Z1", 0.45)
             pts = [(-W + 2 * W * i / 10, Z1 + 0.04 * math.sin(math.pi * i / 10)) for i in range(10)]
             pts += [(W, Z1 - (Z1 - Z0) * i / 8) for i in range(8)]
             pts += [(W - 2 * W * i / 10, Z0) for i in range(10)]
             pts += [(-W, Z0 + (Z1 - Z0) * i / 8) for i in range(8)]
             def bulge(x, z): return -0.08 * (1 - (x / W) ** 2)
             plate_shield(bm, pts, bulge, centre=(0, -0.05), drop=0.0, rings_in=(0.35, 0.7))
+        if "ridge" in parts:   # weapons round 2026-12-03 (Ridged Pavise): a raised spine down the middle of the face
+            Z0r, Z1r = spec.get("Z0", -0.55) + 0.06, spec.get("Z1", 0.45) - 0.04
+            rows = []
+            for i in range(9):
+                z = Z0r + (Z1r - Z0r) * i / 8; y = bulge(0, z) - 0.012
+                rows.append([Vector((-0.035, y + 0.004, z)), Vector((-0.012, y - 0.03, z)), Vector((0.012, y - 0.03, z)), Vector((0.035, y + 0.004, z))])
+            loft_open(bm, rows)
+        if "studs" in parts:   # weapons round 2026-12-03 (Studded Targe): rings of round iron studs on the face
+            R_ = spec.get("R", 0.3)
+            for rr, cnt in ((0.78, 16), (0.5, 10)):
+                for j in range(cnt):
+                    a = 2 * math.pi * (j + 0.5 * (cnt == 10)) / cnt; x, z = rr * R_ * math.cos(a), rr * R_ * math.sin(a)
+                    b = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.016)
+                    for v in b["verts"]: v.co = Vector((v.co.x, v.co.y * 0.6 + bulge(x, z) - 0.012, v.co.z)) + Vector((x, 0, z))
         if "boss" in parts:   # a round iron boss in the middle of the front
-            cz = {"round": 0.0, "kite": 0.0, "tower": -0.05, "almond": 0.04}[ol]
+            cz = {"round": 0.0, "kite": 0.0, "tower": -0.05, "almond": 0.04, "notched": 0.0}[ol]
             b = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=0.075)
             bmesh.ops.delete(bm, geom=[v for v in b["verts"] if v.co.y > 0.001], context="VERTS")
             for v in b["verts"]:
@@ -1350,7 +1379,7 @@ def unwrap(o):
     # a cape is one sheet: its painted outside must face away from the back (+Y). Facing the body, the bake used the
     # inside painting everywhere and cut its strap notch out as a hole (both capes until 2026-11-23)
     shp = PROPS[o.name].get("build", {}).get("shape", o.name)
-    if shp not in ("cape_mantle", "cape_split", "cape_hooded") and PROPS[o.name]["place"]["anchor"] == "upper_back" and sum(p.normal.y * p.area for p in me.polygons) < 0:
+    if shp not in ("cape_mantle", "cape_split", "cape_hooded", "held") and PROPS[o.name]["place"]["anchor"] == "upper_back" and sum(p.normal.y * p.area for p in me.polygons) < 0:
         me.flip_normals()
     if shp in ("cape_mantle", "cape_split", "cape_hooded"):
         # the 2026-12-03 capes: every cloth face faces away from the neck's line (they wrap round the sides, so +Y alone
@@ -1606,7 +1635,9 @@ elif cmd == "sockets":
         hand_dir = (tw("hand_r") - hw("hand_r")).normalized()
         palm = hw("hand_r") + hand_dir * 0.075 + Vector((0, 0, -0.03))
         fa_dir = (tw("lowerarm_l") - hw("lowerarm_l")).normalized()
-        fore = hw("lowerarm_l").lerp(tw("lowerarm_l"), 0.5) + Vector((0, 0, 0.065))
+        # 0.105 m out + 0.05 toward the hand (was 0.065 / 0 until 2026-12-03): the top of every shield went through big pauldrons
+        # (Highmoor) with the arm hanging — a dark crescent across the shield face and its banner
+        fore = hw("lowerarm_l").lerp(tw("lowerarm_l"), 0.5) + Vector((0, 0, SHIELD_OUT)) + fa_dir * SHIELD_SLIDE
         # the back's farthest point over the whole upper back (shoulder blades included): measuring one band at the
         # chest let the shoulder blades come through both capes while walking (2026-11-23 QA close-ups)
         chest_back = max(v.y for v in (bodyo.matrix_world @ v.co for v in bodyo.data.vertices) if hw("spine_02").z < v.z < hw("neck_01").z and abs(v.x) < 0.16) + 0.02   # + room for the shoulder blades moving with the arms
@@ -1670,7 +1701,7 @@ elif cmd == "sockets":
                 z = Vector((0, -1, 0)); y = (Vector((0, 0, 1)) - z * z.z).normalized(); x = y.cross(z)
                 grips["pole_r"] = [{"bone": "hand_r", "matrix": [round(v_, 5) for v_ in mlist(bone_space("hand_r", M(pp, tuple(x), tuple(y), tuple(z), k)))]}]
         la, ha = hw("lowerarm_l"), hw("hand_l"); fd = (ha - la).normalized()
-        fo = la.lerp(ha, 0.5) + Vector((0, 0, 0.065 * k))
+        fo = la.lerp(ha, 0.5) + Vector((0, 0, SHIELD_OUT * k)) + fd * SHIELD_SLIDE * k
         grips["forearm_l"] = [{"bone": "lowerarm_l", "matrix": [round(v_, 5) for v_ in mlist(bone_space("lowerarm_l", M(fo, (0, 1, 0), (0, 0, -1), tuple(-fd), k)))]}]
         res[body]["_grips"] = grips
         # held items (fal rebuild 2026-12-03): exactly the fal grip they replace (place.grip; palm_r / palm_l / forearm_l, or

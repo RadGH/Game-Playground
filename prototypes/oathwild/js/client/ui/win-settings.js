@@ -6,6 +6,7 @@ import { glyph } from './icons.js';
 import { fmt } from '../../../../../shared/format.js';
 import { ACTIONS, keyName, padName, rebind, saveBindings, resetBindings } from '../input/bindings.js';
 import { lookPanelHtml, bindLookPanel } from './look-panel.js';
+import { displayOfLook } from '../../game/tabard-look.js';
 
 const TABS = [{ id: 'game', label: 'Game' }, { id: 'graphics', label: 'Graphics' }, { id: 'sound', label: 'Sound' }, { id: 'controls', label: 'Controls' }];
 // Developer (owner #221, 2026-12-01: "Move the Tune Camera feature to a developer mode panel that only shows if dev mode
@@ -41,7 +42,7 @@ export function open(app, opts = {}) {
           ${slider('cameraDist', 'Camera distance', 2.5, 9, 0.1, SHOW.cameraDist)}
           ${toggle('quickCast', 'Quick-cast ground spells', 'Ground spells land at the crosshair as soon as you press them, without showing where first')}
           ${toggle('shake', 'Camera shake on big hits', '')}
-        </section><section class="ow-section"><h3>Over the world</h3>
+        </section>${heroHtml(app)}<section class="ow-section"><h3>Over the world</h3>
           ${toggle('names', 'Name tags', 'Names and health bars over people and monsters near you')}
           ${toggle('numbers', 'Damage numbers', 'The numbers that rise from every hit and heal')}
         </section><section class="ow-section"><h3>Cards</h3>
@@ -64,6 +65,7 @@ export function open(app, opts = {}) {
       }
       body.querySelectorAll('[data-bool]').forEach(i => { i.onchange = () => { set(i.dataset.bool, i.checked); if (i.dataset.bool === 'devMode') { if (!i.checked && win.tab === 'dev') win.tab = 'game'; win.render(); } }; });
       body.querySelectorAll('[data-dev]').forEach(b => { b.onclick = () => devAction(app, win, b.dataset.dev); });
+      body.querySelectorAll('[data-hero]').forEach(i => { i.onchange = () => heroDisplay(app, win, i.dataset.hero, i.checked); });
       body.querySelectorAll('[data-num]').forEach(i => { i.oninput = () => { const k = i.dataset.num; set(k, +i.value); const o = body.querySelector(`[data-out="${k}"]`); if (o) o.textContent = SHOW[k](+i.value); }; });
       body.querySelectorAll('[data-foliage]').forEach(b => { b.onclick = () => { set('foliage', b.dataset.foliage); win.render(); }; });
       body.querySelectorAll('[data-quality]').forEach(b => { b.onclick = () => { app.settings.qualityAuto = false; set('quality', b.dataset.quality); win.render(); }; });   // the player's own pick: never changed for them again
@@ -77,6 +79,29 @@ export function open(app, opts = {}) {
     },
   });
   return w;
+}
+
+/**
+ * Your hero's look (owner F12 2026-12-03): show the helmet, show the cape and — while the helmet shows — open the face
+ * cover (a visor tips up, a mask comes down; a closed great helm stays shut). Saved with the hero on the server (its look
+ * and its Tabard preset), so everyone near sees it; only while you are in a world.
+ */
+function heroHtml(app) {
+  const char = app.world && app.me?.char; if (!char) return '';
+  const d = displayOfLook(char.look);
+  const row = (k, label, help, on) => `<label class="ow-check ow-set-row"><input type="checkbox" data-hero="${k}" ${on ? 'checked' : ''}><span><b>${esc(label)}</b><small>${esc(help)}</small></span></label>`;
+  return `<section class="ow-section"><h3>${esc(char.name || 'Your hero')}'s look</h3>
+    ${row('helm', 'Show helmet', 'Off: the helmet still counts, only your hair shows', d.showHelm)}
+    ${row('cape', 'Show cape', 'Off: the cape still counts, it is just not drawn', d.showCape)}
+    ${d.showHelm ? row('face', 'Face cover open', 'A visor tips up and a mask is pulled down to the neck. Closed great helms stay shut', d.faceOpen) : ''}
+  </section>`;
+}
+function heroDisplay(app, win, k, on) {
+  const char = app.me?.char; if (!char) return;
+  const key = { helm: 'showHelm', cape: 'showCape', face: 'faceOpen' }[k];
+  char.look = { ...(char.look || {}), [key]: on };      // shown at once here; the server's copy comes back with the next update
+  app.act('display', { [k]: on });
+  if (k === 'helm') win.render();                        // the face cover row shows only with a helmet
 }
 
 /** A settings row with a button on the right (a tool, not a value). */

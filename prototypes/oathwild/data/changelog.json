@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-helmet-cape-switches",
+   "date": "2026-12-03",
+   "title": "Show or hide your helmet and cape",
+   "items": [
+    "Settings → Game now has your hero's look: Show helmet, Show cape and, while the helmet shows, Face cover open. A hidden helmet or cape still counts for your armour; only your hair shows instead.",
+    "Face cover open raises a visor (the Highmoor sallet, the Ironjaw and Blackthorn helms) or pulls a bandit's mask down to the neck. Closed great helms stay shut.",
+    "Everyone near you sees the change at once, and your hero keeps it next time."
+   ]
+  },
+  {
    "id": "2026-12-03-weapon-idles",
    "date": "2026-12-03",
    "title": "Standing ready with your weapon",

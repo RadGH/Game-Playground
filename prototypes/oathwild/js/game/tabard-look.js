@@ -11,8 +11,10 @@
 //   charPreset(char, tabardData)            -> the hero's saved preset (or one rebuilt from an old hero's look)
 //   lookFromPreset(preset)                  -> the look Oathwild stores and sends (cleanLook shape + banner code)
 //   bannerOf(look)                          -> { banner, bannerOn } for createTabard / setBanner (null banner = none)
+//   displayOfLook(look)                     -> { showHelm, showCape, faceOpen } for createTabard / setDisplay (F12: the
+//                                              look carries only what differs from the default; settings send act 'display')
 import { tabardItems } from './gear.js';
-import { migratePreset, normalizePreset, tabardLook } from '../../../../avatar-3d/tabard/js/preset.js';
+import { migratePreset, normalizePreset, tabardLook, displayOf, displayDiff } from '../../../../avatar-3d/tabard/js/preset.js';
 import { encodeBanner, normalizeBanner } from '../../../../avatar-3d/tabard/js/banner.js';
 
 export const GAME = 'oathwild';
@@ -24,6 +26,7 @@ export function charPreset(char, tabardData = null) {
   const p = migratePreset({ ...(char?.look || {}), body: char?.look?.body }, tabardData);
   const b = bannerOf(char?.look);
   if (b.banner) { p.banner = b.banner; p.bannerOn = b.bannerOn; }
+  Object.assign(p, displayOf(char?.look));
   if (char?.name) p.name = char.name;
   return normalizePreset(p);
 }
@@ -33,6 +36,7 @@ export function presetFromChar(rules, char, tabardData) {
   const base = charPreset(char, tabardData);
   const p = migratePreset({ body: char?.look?.body ?? base.body, look: char?.look || {}, items: tabardItems(rules, char) }, tabardData);
   p.banner = base.banner; p.bannerOn = base.bannerOn;
+  Object.assign(p, displayOf(char?.look ?? base));   // the look is what the world shows (act 'display' keeps both)
   for (const [gs, slot] of Object.entries(SLOT)) {
     const it = char?.gear?.[gs];
     const gid = it && String(it.baseKey || it.subtype || it.id || '');
@@ -49,8 +53,11 @@ export function lookFromPreset(preset) {
   const p = normalizePreset(preset);
   const out = { body: p.body, ...tabardLook(p), cloth: p.colors.primary || null };
   if (p.banner) { out.banner = encodeBanner(p.banner); out.bannerOn = p.bannerOn.slice(); }
-  return out;
+  return { ...out, ...displayDiff(p) };
 }
+
+/** The display toggles a look carries (missing = the default: helmet and cape shown, face covered). */
+export function displayOfLook(look) { return displayOf(look); }
 
 /** The banner a look carries (short code or object) for createTabard({ banner, bannerOn }). */
 export function bannerOf(look) {

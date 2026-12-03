@@ -30,7 +30,7 @@ import { makeRng, hashStr } from '../js/rules/farhold.js';
 import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts, storyStep, handInWords } from '../js/world/quests.js';
 import { spawnCampFor, spawnZone } from '../js/world/encounters.js';
 import { equip, unequip, buyPrice, sellPrice, shopStock, dropUnwearable } from '../js/game/gear.js';
-import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons } from '../js/net/protocol.js';
+import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons, cleanLook, DISPLAY_DEFAULT } from '../js/net/protocol.js';
 import { normWeather, stepWeather, forceWeather, releaseWeather, weatherWire, WEATHER_CHOICES } from '../js/world/weather.js';
 import { createArenaMode } from './arena.js';
 import { titleOf } from '../js/rules/arena.js';
@@ -619,6 +619,14 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       case 'emote': {   // a wave, a bow, sitting down… (js/game/emotes.js): everyone sees it; one a second, not while down or riding
         if (!u || !EMOTE[m.e] || u.downed || !u.alive || u.mounted || world.t - (P.emoteAt ?? -9) < 1) return;
         P.emoteAt = world.t; broadcast({ t: 'emote', who: u.id, e: m.e }); return;
+      }
+      case 'display': {   // F12: helmet / cape shown, face cover open. In the look (everyone near redraws) and the saved preset
+        const L = { ...(c.look || {}) };
+        for (const [k, f] of [['showHelm', 'helm'], ['showCape', 'cape'], ['faceOpen', 'face']]) if (typeof m[f] === 'boolean') L[k] = m[f];
+        const clean = cleanLook(L); if (!clean) return;
+        c.look = clean;
+        if (c.preset && typeof c.preset === 'object') for (const k of Object.keys(DISPLAY_DEFAULT)) c.preset[k] = typeof clean[k] === 'boolean' ? clean[k] : DISPLAY_DEFAULT[k];
+        P.meDirty = true; return;
       }
       case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 200); if (text) broadcast({ t: 'say', text: `${c.name}: ${text}`, kind: 'chat' }); return; }
       default: return;

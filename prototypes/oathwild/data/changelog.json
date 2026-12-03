@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-no-attack-marks",
+   "date": "2026-12-03",
+   "title": "No ground marks on plain attacks",
+   "items": [
+    "Hitting a shield bearer no longer draws a pale cone on the ground in front of it; the shield still sparks and says Blocked.",
+    "Wand blasts and beams no longer flash a shape on the ground either; the spell itself shows where it goes."
+   ]
+  },
+  {
    "id": "2026-12-03-helmet-cape-switches",
    "date": "2026-12-03",
    "title": "Show or hide your helmet and cape",

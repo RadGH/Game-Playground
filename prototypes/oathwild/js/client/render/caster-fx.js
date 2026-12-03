@@ -38,7 +38,6 @@ export function createCasterFx(fx, { heightAt, looks = {}, handOf, bodyOf }) {
     const dir = e.dir ? new THREE.Vector3(e.dir[0], 0, e.dir[1]).normalize() : new THREE.Vector3(0, 0, 1);
     switch (e.shape) {
       case 'cone':
-        fx.flash('cone', { at: { x: hand[0], z: hand[2] }, dir, length: e.len, angle: e.arc }, col(el), 0.4);
         muzzle(e, hand, 1.1);
         if (kit) safe(() => kit.impact(v3(hand), L.visual || 'breath_cone', { dir, radius: e.len, school: el, scale: sc }));
         else for (let i = 1; i <= 3; i++) fx.burst([hand[0] + dir.x * e.len * i / 3, hand[1], hand[2] + dir.z * e.len * i / 3], col(el), 1 + i * 0.6, 0.3);
@@ -46,7 +45,6 @@ export function createCasterFx(fx, { heightAt, looks = {}, handOf, bodyOf }) {
         break;
       case 'beam': {
         const end = ground(hand[0] + dir.x * e.len, hand[2] + dir.z * e.len, 1.1);
-        fx.flash('line', { at: { x: hand[0], z: hand[2] }, dir, length: e.len, width: e.w || 1.2 }, col(el), 0.35);
         muzzle(e, hand, 1);
         if (kit) safe(() => kit.beam(v3(hand), [v3(end)], L.visual || 'beam_generic', { seconds: 0.4, school: el, scale: sc }));
         else for (let i = 1; i <= 6; i++) fx.burst([hand[0] + dir.x * e.len * i / 6, hand[1], hand[2] + dir.z * e.len * i / 6], col(el), 0.6 + (e.w || 1), 0.25);

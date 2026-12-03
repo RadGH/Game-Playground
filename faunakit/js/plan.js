@@ -15,8 +15,8 @@ async function load(file) {
 export const FAUNA = await load(new URL('../data/fauna.json', import.meta.url));
 
 /** Which drawing a kind uses: 'bird' (js/birds.js), 'critter' (js/critters.js) or 'model' (a GLB: fal / Quaternius / not made yet). */
-export const BIRD_KINDS = Object.freeze(['songbird', 'crow', 'gull', 'hawk', 'owl', 'duck', 'goose', 'heron', 'parrot', 'hen', 'bat', 'spirit_bird']);
-export const CRITTER_KINDS = Object.freeze(['rabbit', 'hare', 'moon_hare', 'squirrel', 'rat', 'frog', 'spore_toad', 'fish', 'butterfly', 'moth', 'glow_moth', 'firefly', 'dragonfly', 'midges', 'snake', 'lizard', 'ember_salamander', 'crab', 'beetle', 'crystal_beetle', 'scorpion', 'sky_ray']);
+export const BIRD_KINDS = Object.freeze(['songbird', 'crow', 'gull', 'hawk', 'owl', 'duck', 'goose', 'heron', 'parrot', 'hen', 'chick', 'duckling', 'bat', 'spirit_bird']);
+export const CRITTER_KINDS = Object.freeze(['rabbit', 'hare', 'moon_hare', 'squirrel', 'rat', 'frog', 'spore_toad', 'fish', 'butterfly', 'moth', 'glow_moth', 'firefly', 'dragonfly', 'midges', 'snake', 'lizard', 'ember_salamander', 'crab', 'beetle', 'crystal_beetle', 'scorpion', 'sky_ray', 'bee']);
 export function drawnBy(id) { return BIRD_KINDS.includes(id) ? 'bird' : CRITTER_KINDS.includes(id) ? 'critter' : 'model'; }
 
 export const STATUS_LABEL = Object.freeze({ ready: 'Ready', 'free-model': 'Free model (blocky)', 'needs-paid': 'Needs a paid model' });
@@ -76,19 +76,19 @@ const WATER_BIOMES = new Set(['swamp_wetland', 'mangrove_coast', 'riparian', 'fe
  * A Biome Kit plan → a spawn list of animal groups.
  *   plan     planBiome(...) output ({ id, size, center, trees, rocks, props }) or planRegion(...) ({ bounds, biomes:[{ id, share }], … })
  *   opts     seed, time ('day' | 'night' | 'dusk' | 'any'), density (1 = the matrix's numbers), groundAt(x, z), avoid(x, z) → true to keep clear,
- *            water: [{ x, z, r, y }] extra pools / rivers the game knows about, roofs: [{ x, y, z }] extra perches, classes: ['bird', …] to keep,
+ *            water: [{ x, z, r, y }] extra pools / rivers the game knows about, roofs: [{ x, y, z }] extra perches (valley-draw.js perchesFromRoofs: House Kit ridges), fences: [{ x, y, z }] (valley.js perchesFromFences), classes: ['bird', …] to keep,
  *            maxGroups (default 120)
  * → { spawns: [{ id, kind, label, drawn, class, biome, count, x, y, z, radius, habitat, move, active, temper, status, seed, perches?, water? }], counts }
  */
 export function planFauna(plan, opts = {}) {
-  const { seed = 1, time = 'day', density = 1, groundAt = null, avoid = null, water = [], roofs = [], classes = null, maxGroups = 120 } = opts;
+  const { seed = 1, time = 'day', density = 1, groundAt = null, avoid = null, water = [], roofs = [], fences = [], classes = null, maxGroups = 120 } = opts;
   let x0, z0, x1, z1;
   if (plan.bounds) [x0, z0, x1, z1] = plan.bounds;
   else { const s = plan.size || 100, c = plan.center || [0, 0]; x0 = c[0] - s / 2; z0 = c[1] - s / 2; x1 = c[0] + s / 2; z1 = c[1] + s / 2; }
   const areaHa = ((x1 - x0) * (z1 - z0)) / 10000;
   const biomes = plan.biomes?.length ? plan.biomes : [{ id: plan.id, share: 1 }];
   const items = k => (plan[k] || []);
-  const allPerches = perchesFromTrees(items('trees'), { seed, max: 400 }).concat(roofs.map(r => ({ ...r, roof: true })));
+  const allPerches = perchesFromTrees(items('trees'), { seed, max: 400 }).concat(roofs.map(r => ({ ...r, roof: true })), fences.map(r => ({ ...r, fence: true })));
   const spawns = [];
   const inside = (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
   const yAt = (x, z, fallback = 0) => (groundAt ? groundAt(x, z) : fallback);

@@ -1,0 +1,33 @@
+{
+  "_doc": "The library (round 3): bookshelves on three walls, the librarian's desk, a reading table and the tea corner (the library_shelf project's cooking shelf is the east shelf).",
+  "id": "library",
+  "name": "Library",
+  "size": [9,
+    6],
+  "door": 0,
+  "walls": [],
+  "furniture": [{ "id": "shelf_w", "kind": "bookshelf", "at": [-4.2, 3.2], "size": [0.4, 3.2], "h": 2.1, "piece": "bookshelf", "facing": -90
+    },
+    { "id": "shelf_back", "kind": "bookshelf", "at": [-1.2, 5.6], "size": [3.2, 0.4], "h": 2.1, "piece": "bookshelf", "facing": 0
+    },
+    { "id": "shelf_e", "kind": "bookshelf", "at": [4.2, 4.2], "size": [0.4, 2.4], "h": 2.1, "piece": "bookshelf", "facing": 90, "site": "library_shelf"
+    },
+    { "id": "desk", "kind": "desk", "at": [2.6, 1], "size": [1.3, 1.2], "h": 0.96, "piece": "desk", "facing": 180
+    },
+    { "id": "table", "kind": "table", "at": [-1.2, 3], "size": [2.4, 0.9], "h": 0.76, "piece": "dining-table", "facing": 0
+    },
+    { "id": "armchair", "kind": "armchair", "at": [2.4, 4.6], "size": [0.9, 0.9], "h": 1, "piece": "armchair", "facing": 0
+    }],
+  "spots": {
+    "desk": { "kind": "chair", "at": [2.6, 2.05], "facing": 0, "use": ["keep_shop"]
+    },
+    "tea": { "kind": "chair", "at": [2.4, 3.6], "facing": 180, "use": ["sit", "read"]
+    },
+    "table": { "kind": "chair", "at": [-1.2, 2], "facing": 180, "use": ["read"]
+    },
+    "shelves": { "kind": "browse", "at": [-3.3, 3.2], "facing": 90, "use": ["browse"]
+    },
+    "cooking_shelf": { "kind": "browse", "at": [3.3, 4.2], "facing": -90, "use": ["browse"]
+    }
+  }
+}

@@ -544,6 +544,99 @@
     ]
    }
   },
+  "chick": {
+   "label": "Chick",
+   "class": "bird",
+   "size": 0.12,
+   "height": 0.1,
+   "group": [
+    3,
+    10
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "farm",
+    "ground"
+   ],
+   "move": "ground",
+   "perHa": 0.6,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done, 2026-12-02) — round downy body, big head, stub tail; follows its mother.",
+   "variations": [
+    "yellow",
+    "striped",
+    "black",
+    "cream"
+   ],
+   "anims": [
+    "walk",
+    "peck",
+    "huddle under the hen"
+   ],
+   "role": "farm",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
+  },
+  "duckling": {
+   "label": "Duckling",
+   "class": "bird",
+   "size": 0.15,
+   "height": 0.1,
+   "group": [
+    3,
+    10
+   ],
+   "active": "day",
+   "temper": "tame",
+   "habitat": [
+    "farm",
+    "water edge"
+   ],
+   "move": "swim",
+   "perHa": 0.6,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/birds.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done, 2026-12-02) — swims behind its mother.",
+   "variations": [
+    "yellow",
+    "wild (mallard)",
+    "white"
+   ],
+   "anims": [
+    "swim",
+    "waddle",
+    "dabble"
+   ],
+   "role": "farm",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/birds.js"
+     }
+    ]
+   }
+  },
   "bat": {
    "label": "Bat",
    "class": "bird",
@@ -3548,6 +3641,52 @@
     ],
     "cc0": [],
     "procedural": []
+   }
+  },
+  "bee": {
+   "label": "Bee",
+   "class": "insect",
+   "size": 0.014,
+   "height": 0.008,
+   "group": [
+    6,
+    30
+   ],
+   "active": "day",
+   "temper": "harmless",
+   "habitat": [
+    "flowers",
+    "farm"
+   ],
+   "move": "forage",
+   "perHa": 1,
+   "source": {
+    "kind": "procedural",
+    "file": "faunakit/js/critters.js"
+   },
+   "status": "ready",
+   "recommend": "Procedural (done, 2026-12-02) — striped body, clear wings, a forage loop from the hive to flowers and home.",
+   "variations": [
+    "honey bee",
+    "bumblebee",
+    "dark honey bee"
+   ],
+   "anims": [
+    "fly",
+    "hover and sip",
+    "into the hive"
+   ],
+   "role": "farm",
+   "set": {
+    "today": "procedural",
+    "longTerm": "procedural",
+    "fal": [],
+    "cc0": [],
+    "procedural": [
+     {
+      "file": "faunakit/js/critters.js"
+     }
+    ]
    }
   }
  },

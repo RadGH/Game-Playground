@@ -1,0 +1,31 @@
+{
+  "_doc": "The chapel hall (round 3): pews in a row, the lectern and the choir bench at the far end (the bell hangs in its bell cote).",
+  "id": "chapel",
+  "name": "Chapel",
+  "size": [6,
+    12],
+  "door": -1.5,
+  "walls": [],
+  "furniture": [{ "id": "pew_0", "kind": "pew", "at": [1.2, 3], "size": [2.6, 0.6], "h": 0.95, "piece": "pew", "facing": 180
+    },
+    { "id": "pew_1", "kind": "pew", "at": [1.2, 4.6], "size": [2.6, 0.6], "h": 0.95, "piece": "pew", "facing": 180
+    },
+    { "id": "pew_2", "kind": "pew", "at": [1.2, 6.2], "size": [2.6, 0.6], "h": 0.95, "piece": "pew", "facing": 180
+    },
+    { "id": "pew_3", "kind": "pew", "at": [1.2, 7.8], "size": [2.6, 0.6], "h": 0.95, "piece": "pew", "facing": 180
+    },
+    { "id": "lectern", "kind": "lectern", "at": [-1.2, 10.4], "size": [0.6, 0.6], "h": 1.2, "piece": "lectern", "facing": 0
+    },
+    { "id": "choir", "kind": "pew", "at": [1.2, 11.2], "size": [2.6, 0.6], "h": 0.95, "piece": "pew", "facing": 0
+    }],
+  "spots": {
+    "choir": { "kind": "stand", "at": [1.2, 10.5], "facing": 0, "use": ["sing"]
+    },
+    "lectern": { "kind": "stand", "at": [-1.2, 11.2], "facing": 0, "use": ["speak"]
+    },
+    "pew": { "kind": "chair", "at": [1.2, 2.2], "facing": 180, "use": ["sit"]
+    },
+    "aisle": { "kind": "stand", "at": [-1.6, 6], "facing": 180, "use": ["stand"]
+    }
+  }
+}

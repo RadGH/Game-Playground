@@ -38,6 +38,7 @@ export { cardAtlas } from './cards.js';
 export { configureTufts } from './tufts.js';
 export { createFallingLeaves, makeLeafPile, makeLeafPiles } from './effects.js';
 export { planBiome, biomeList } from './biome.js';
+export { planOrchard, ORCHARD_SPECIES } from './orchard.js';
 
 export { createWind, WIND_PRESETS, WEATHER_WIND, applyTreeWind, WIND_GLSL } from './wind.js';
 export { createWeather, createPrecipitation, wetGroundMaterial, DEBRIS } from './weather-fx.js';

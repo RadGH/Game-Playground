@@ -9,10 +9,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paintTexture } from './paint.js';
-import { createGait } from './gait.js';
+import { createGait, findBone } from './gait.js';
 import { tidyLegWeights } from './tidy.js';
 export { tidyLegWeights };
 import { buildCamel } from './camel.js';
+import { buildPet } from './pets.js';
 import { faunaMaterial, skinnedFrom, linColor } from './material.js';
 import { hex } from './rng.js';
 
@@ -24,7 +25,22 @@ const cache = new Map();
 /** Paint colours for an untextured model (the CC0 base mesh): back / belly / accent. */
 const MODEL_PAINT = { camel: { a: '#c98f52', b: '#e6bd86', c: '#94582e' } };
 
-export async function loadAnimal(id, { groundAt = null, quality = 'high', look } = {}) {
+/**
+ * A code-built pet (js/pets.js: species, type, coat, size, eyes, seed) on our four-leg rig, walking on the gait.
+ *   const p = loadPet({ species: 'dog', type: 'collie', coat: { pattern: 'tricolour', base: 'black' } }, { groundAt });
+ */
+export function loadPet(spec = {}, { groundAt = null, quality = 'high' } = {}) {
+  const p = buildPet({ ...spec, quality });
+  const mat = faunaMaterial({ instanced: false, kind: 'fur', seed: 7 + (spec.seed || 0) });
+  const u = mat.userData.fk; u.uColA.value.copy(linColor(p.colors.a)); u.uColB.value.copy(linColor(p.colors.b)); u.uColC.value.copy(linColor(p.colors.c));
+  const group = new THREE.Group(); group.name = 'pet ' + p.type;
+  group.add(skinnedFrom(p.arrays, p.bones, mat));
+  const gait = createGait(group, RIGS.rigs.quad_rig, { hip: p.hip, groundAt });
+  return { id: 'pet_' + p.type, def: { label: p.label, height: p.h, hip: p.hip }, group, gait, pet: p, stats: { triangles: p.triangles, texture: 'painted in code (coat pattern + fur picture)', licence: 'ours (code)', cost: 0 }, update: (dt, o) => gait.update(dt, o) };
+}
+
+/** young: { head, legs, body, neck } — a young one by bone scale (js/young.js); the adult's model shrunk, head and legs grown back. */
+export async function loadAnimal(id, { groundAt = null, quality = 'high', look, young = null } = {}) {
   const def = RIGS.models[id];
   if (!def) throw new Error('faunakit: unknown model ' + id);
   const rig = RIGS.rigs[def.rig];
@@ -67,9 +83,39 @@ export async function loadAnimal(id, { groundAt = null, quality = 'high', look }
     group.add(model);
     stats = { triangles: Math.round(tris), texture: texSize || (def.paint ? 'none in the file — painted here' : 'none'), licence: def.licence, cost: def.cost };
   }
-  const gait = createGait(group, rig, { hip: def.hip, style: def.style || {}, groundAt });
+  let hip = def.hip;
+  if (young) {
+    const model = group.children[0];
+    hip = def.hip * youngBones(model, rig, young);
+    reground(model);
+    stats.young = { ...young };
+  }
+  const gait = createGait(group, rig, { hip, style: def.style || {}, groundAt });
   stats.tidied = tidied;
   return { id, def, group, gait, stats, update: (dt, o) => gait.update(dt, o) };
+}
+
+/**
+ * Scale a rigged four-legged model into a young one, in place. model = the object holding the skeleton (its own scale is
+ * the adult's size); the body shrinks by `body`, then the head bone grows by `head` and each leg chain's top bone by
+ * `legs` (its children follow), the neck by `neck`. Returns the new hip height share (legs make it taller than `body`).
+ */
+export function youngBones(model, rig, { head = 1.3, legs = 1.15, body = 0.55, neck = 1 } = {}) {
+  model.scale.multiplyScalar(body);
+  model.position.multiplyScalar(body);
+  const hb = findBone(model, rig.head); if (hb) hb.scale.multiplyScalar(head);
+  if (neck !== 1) for (const n of rig.neck || []) { const b = findBone(model, n); if (b) b.scale.multiplyScalar(neck); }
+  for (const k of ['lf', 'rf', 'lh', 'rh']) { const top = findBone(model, rig.legs?.[k]?.[0]); if (top) top.scale.multiplyScalar(legs); }
+  model.updateMatrixWorld(true);
+  return body * (1 + (legs - 1) * 0.85);
+}
+
+/** Stand a (skinned) model back on y = 0 after its bones changed: the lowest skinned point touches the ground. */
+export function reground(model) {
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model, true);
+  if (Number.isFinite(box.min.y)) { model.position.y -= box.min.y; model.updateMatrixWorld(true); }
+  return box;
 }
 
 /**

@@ -1,0 +1,28 @@
+{
+  "_doc": "Which House Kit piece draws each Larkfield thing (helper A, round 3; read by the renderer). buildings: data/buildings.json id → a House Kit workyard (build({ workyards: [{ kind, at, facing }] }) at the plot's centre, front (−z) to the farm lane) or a single prop; placeables: data/items.json placeable id → prop kind (+ look) or a fence kind (S.fences); trellis: crops that climb a trellis piece on their row; goods: what a carried / crated / stacked item looks like (produce-crate goods kinds or a goods prop); farm: the farm's own fixed pieces (woodpile lean-to fill = the sim's woodpile steps 0..10, stone pile fill = hauled stones / 10).",
+  "buildings": {
+    "coop": {"workyard": "farm-coop"}, "big_coop": {"workyard": "farm-coop-big"}, "deluxe_coop": {"workyard": "farm-coop-deluxe"},
+    "barn": {"workyard": "farm-barn"}, "big_barn": {"workyard": "farm-barn-big"}, "deluxe_barn": {"workyard": "farm-barn-deluxe"},
+    "stable": {"workyard": "farm-stable"}, "silo": {"workyard": "farm-silo"},
+    "bee_hive": {"prop": "bee-hive"}, "water_trough": {"prop": "trough-water"}
+  },
+  "placeables": {
+    "sprinkler": {"prop": "sprinkler"}, "ring_sprinkler": {"prop": "sprinkler-ring"}, "big_sprinkler": {"prop": "sprinkler-big"}, "drip_line": {"prop": "drip-line"},
+    "scarecrow": {"prop": "scarecrow"}, "chest": {"prop": "chest"}, "lightning_rod": {"prop": "lightning-rod"}, "cloche": {"prop": "cloche"},
+    "gravel_path": {"prop": "path-gravel"}, "flagstone_path": {"prop": "path-flagstone"},
+    "fence": {"fence": "wood"}, "fence_gate": {"prop": "gate-rail", "openLook": "open"}, "radio": {"prop": "radio-set"},
+    "mushroom_log": {"prop": "mushroom-log", "looks": ["bare", "growing", "ripe"]}, "maple_tap": {"prop": "maple-tap"}
+  },
+  "fences": {"post_and_rail": "wood", "picket": "picket", "wire": "wire", "gates": {"wood": "gate-rail", "picket": "gate-picket", "wire": "gate-wire"}},
+  "trellis": {"prop": "trellis", "crops": ["peas", "beans", "cucumber", "grape", "snowpeas"]},
+  "goods": {
+    "egg": {"prop": "egg-basket"}, "duck_egg": {"prop": "egg-basket"}, "egg_large": {"prop": "egg-basket"},
+    "milk": {"prop": "milk-churn"}, "goat_milk": {"prop": "milk-churn"}, "milk_large": {"prop": "milk-churn"}, "goat_milk_large": {"prop": "milk-churn"},
+    "hay": {"prop": "hay-bale"}, "chicken_feed": {"prop": "grain-sack"}, "wool": {"crate": "empty", "prop": "grain-sack"}, "soft_wool": {"prop": "grain-sack"},
+    "bundle_hardwood_green": {"prop": "log-bundle", "look": "green"}, "bundle_light_green": {"prop": "log-bundle", "look": "green"}, "bundle_softwood_green": {"prop": "log-bundle", "look": "green"}, "bundle_fruitwood_green": {"prop": "log-bundle", "look": "green"},
+    "bundle_hardwood_seasoned": {"prop": "log-bundle", "look": "seasoned"}, "bundle_light_seasoned": {"prop": "log-bundle", "look": "seasoned"}, "bundle_softwood_seasoned": {"prop": "log-bundle", "look": "seasoned"}, "bundle_fruitwood_seasoned": {"prop": "log-bundle", "look": "seasoned"},
+    "_crop": {"crate": "by crop: roots (radish carrot potato garlic onion beetroot parsnip swede sweetpotato leek), fruit (strawberry tomato pepper chilli melon blueberry pumpkin squash grape cranberry aubergine courgette cucumber sweetcorn), flowers (tulip sweet_pea sunflower lavender dahlia snowrose), greens (the rest)"},
+    "_fish": {"crate": "fish"}
+  },
+  "farm": {"woodpile": {"prop": "woodpile-shed", "fill": "woodpile.steps"}, "chopping_block": {"prop": "chopping-block"}, "stone_pile": {"prop": "stone-pile"}, "packing_shed": {"prop": "packing-shed"}, "dog_house": {"prop": "dog-house"}, "pet_bed": {"furniture": "pet-bed"}, "incubator": {"furniture": "incubator"}, "rabbit_hutch": {"prop": "rabbit-hutch"}}
+}

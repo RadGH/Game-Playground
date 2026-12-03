@@ -76,7 +76,7 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
     // the lot's FRONT frame: x along the front from the middle, z from the front wall (negative = out of the door)
     const F = (x, z) => toWorld(lot.at, f, x, -D / 2 + z);
     desc.houses.push({ ...b, at: lot.at, facing: f, id: lot.id, seed: (seed * 7919 + i * 104729) >>> 0 });
-    for (const [kind, at, yaw = 0] of lot.props || []) desc.props.push({ kind, at: F(...at), facing: r3(f + yaw) });
+    for (const [kind, at, yaw = 0, extra] of lot.props || []) desc.props.push({ ...(extra || {}), kind, at: F(...at), facing: r3(f + yaw) });   // extra: a piece's own knobs (icon, goods, look…)
     for (const a of lot.anchors || []) {
       if (a.prop) desc.props.push({ kind: a.prop, at: F(...(a.propAt || a.at)), facing: r3(f + (a.propFacing || 0)) });
       lotAnchors.push([lot, { ...a, at: F(...a.at), facing: a.facing != null ? wrapA(f + a.facing) : wrapA(f + Math.PI) }]);
@@ -84,7 +84,7 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
     if (lot.recipe === 'home') homeRecipe(lot, W, D, F, f, desc, lotAnchors, pre);
     lots.push({ id: lot.id, label: lot.label || lot.id, role: lot.role || 'home', house: lot.id, at: lot.at, facing: f, hours: lot.hours || null, staff: lot.staff ?? (lot.role === 'home' ? 2 : 1), anchors: [] });
   });
-  for (const [kind, at, facing = 0] of pre.props || []) desc.props.push({ kind, at, facing });
+  for (const [kind, at, facing = 0, extra] of pre.props || []) desc.props.push({ ...(extra || {}), kind, at, facing });
 
   // ---- lay it out (the same call hk.build makes), walls on top
   const L = describeLayout(desc, S, { groundAt, quality });

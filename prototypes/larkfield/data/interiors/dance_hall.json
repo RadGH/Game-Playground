@@ -1,0 +1,25 @@
+{
+  "_doc": "The dance hall (round 3): a stage at the back, a piano, benches down the sides; boarded until the dance_hall project.",
+  "id": "dance_hall",
+  "name": "Dance hall",
+  "size": [12,
+    6],
+  "door": -1.5,
+  "walls": [],
+  "furniture": [{ "id": "stage", "kind": "stage", "at": [1.5, 4.85], "size": [5, 2.3], "h": 0.5, "piece": "stage", "facing": 0
+    },
+    { "id": "piano", "kind": "piano", "at": [-4.6, 5], "size": [1.5, 1], "h": 1.3, "piece": "piano", "facing": 0
+    },
+    { "id": "bench_w", "kind": "waiting_bench", "at": [-5.65, 2.2], "size": [0.6, 2], "h": 0.86, "piece": "waiting-bench", "facing": -90
+    },
+    { "id": "bench_e", "kind": "waiting_bench", "at": [5.65, 2.2], "size": [0.6, 2], "h": 0.86, "piece": "waiting-bench", "facing": 90
+    }],
+  "spots": {
+    "stage": { "kind": "stand", "at": [1.5, 3.3], "facing": 180, "use": ["dance"]
+    },
+    "floor": { "kind": "stand", "at": [0.5, 2], "facing": 180, "use": ["dance"]
+    },
+    "piano": { "kind": "chair", "at": [-4.6, 4.05], "facing": 180, "use": ["play"]
+    }
+  }
+}

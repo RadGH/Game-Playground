@@ -25,6 +25,10 @@ import { timeName } from '../../sim/sky.js';
 export const SHOP_TABS = [['buy', 'Buy'], ['sell', 'Sell'], ['buyback', 'Buy back'], ['orders', 'Orders']];
 export const SORTS = [['profit', 'Profit a day'], ['price', 'Price'], ['name', 'Name'], ['days', 'Days to grow'], ['season', 'In season first']];
 export const FILTERS = [['season', 'In season'], ['ripens', 'Ripens in time'], ['regrows', 'Regrows'], ['afford', 'Can afford']];
+/** where a garage buy goes (row.facts.arrives from the sim's machineFacts) */
+const ARRIVES = { now: 'waits in your garage today', tomorrow: 'ready tomorrow morning' };
+/** shop sections (shops.json stock row `section`), in order; rows with none come first, unheaded */
+export const SECTIONS = [['vehicles', 'Vehicles'], ['attachments', 'Tractor attachments']];
 const LIMIT_WORDS = { coins: 'what you can pay', bag: 'bag space', stock: 'in stock', have: 'what you have' };
 export const COMPARE_MAX = 3;
 
@@ -85,8 +89,15 @@ export function rowFacts(r) {
   if (f.seats != null) out.push(`${fmt(f.seats)} seats`);
   if (f.crates != null) out.push(`${fmt(f.crates)} crates`);
   if (f.speed != null) out.push(`${fmt(f.speed)} km/h`);
+  if (f.width != null) out.push(`works ${fmt(f.width)} tiles wide`);
+  if (f.logs != null) out.push(`${fmt(f.logs)} logs`);
+  if (f.tank != null) out.push(`waters ${fmt(f.tank)} tiles a tank`);
+  if (f.hopper != null) out.push(`holds ${fmt(f.hopper)}`);
+  if (f.seeds != null) out.push(`${fmt(f.seeds)} seeds`);
+  if (f.bays != null) out.push(`+${fmt(f.bays)} garage bays`);
   if (f.quality) out.push(`quality +${fmt(f.quality)}`);
   if (f.soil) out.push(`soil +${fmt(f.soil)}`);
+  if (f.arrives) out.push(ARRIVES[f.arrives] || '');
   if (f.deliver != null) out.push(`delivered in ${fmt(f.deliver)} ${f.deliver === 1 ? 'day' : 'days'}`);
   if (r.bin != null) out.push(`bin ${fmt(r.bin)}`);
   if (r.best) out.push(`${esc(r.best.where)} ${fmt(r.best.price)}`);
@@ -124,12 +135,15 @@ export function detailHtml(ui, view, r, st, quote) {
   if (f.ripensOn) rows.push(['Ripens in time', f.ripensInTime ? `yes, ${seasonName(f.ripensOn.season)} ${fmt(f.ripensOn.day)}` : `no: ${seasonName(f.ripensOn.season)} ${fmt(f.ripensOn.day)}, after the season`]);
   if (f.water) rows.push(['Watering', f.water]);
   if (f.trellis) rows.push(['Needs', 'a trellis']);
+  const machine = f.seats != null || f.width != null || f.hitches || f.bays != null || f.logs != null;
+  const mrows = machineRows(f);
   const hist = view.price14?.[r.item];
   const seed = ui.data?.items?.[r.item]?.kind === 'seed';
   const loved = lovedByKnown(ui, ui.data?.items?.[r.item]?.plants || r.item);
   const limit = quote?.limit;
   return `${itemCardHtml(ui, { item: r.item, q: r.q || 0, n: 1 }, { price: tab === 'buy' || tab === 'orders' ? r.price : null, sellHere: tab === 'sell' ? r.price : null, lovedBy: loved, noBin: true })}
     ${seed || f.days != null ? `<dl class="lf-shop-facts">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
+    ${machine ? `<dl class="lf-shop-facts">${mrows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     ${hist ? `<div class="lf-shop-hist"><span>Price, last 14 days</span>${sparkline(hist)}<small>low ${fmt(Math.min(...hist))} · high ${fmt(Math.max(...hist))} · today ${fmt(hist[hist.length - 1])}</small></div>` : ''}
     ${r.ok === false ? '' : `<div class="lf-shop-qty" role="group" aria-label="How many">
       <button type="button" class="lf-shop-qbtn" data-q="-1" aria-label="One fewer">${glyph('minus', 16)}</button>
@@ -142,6 +156,32 @@ export function detailHtml(ui, view, r, st, quote) {
       : tab === 'sell' ? `<button type="button" class="lf-b is-main" data-sell>Sell ${fmt(st.n)}</button>${r.n > 1 && r.allCoins != null ? `<button type="button" class="lf-b" data-sell-all>All ${fmt(r.n)} for ${fmt(r.allCoins)} ◉</button>` : ''}`
       : tab === 'buyback' ? `<button type="button" class="lf-b is-main" data-buyback>Buy back ${fmt(st.n)}</button>`
       : `<button type="button" class="lf-b is-main" data-order>Order ${fmt(st.n)}</button>`}</div>`}`;
+}
+
+/** A vehicle's / attachment's numbers for the detail pane (all from row.facts, rounded by the sim). */
+export function machineRows(f = {}) {
+  const out = [];
+  if (f.seats != null) out.push(['Seats', fmt(f.seats)]);
+  if (f.crates != null) out.push(['Crate spaces', fmt(f.crates)]);
+  if (f.speed != null) out.push(['Top speed', `${fmt(f.speed)} km/h`]);
+  if (f.offroad) out.push(['Goes', f.offroad]);
+  if (f.width != null) out.push(['Works a strip', `${fmt(f.width)} tiles wide`]);
+  if (f.logs != null) out.push(['Carries', `${fmt(f.logs)} logs`]);
+  if (f.tank != null) out.push(['Tank', `${fmt(f.tank)} tiles of water`]);
+  if (f.hopper != null) out.push(['Hopper', `${fmt(f.hopper)} crops`]);
+  if (f.seeds != null) out.push(['Seed hopper', `${fmt(f.seeds)} seeds`]);
+  if (f.hitches?.length) out.push(['Hitches to', f.hitches.join(', ')]);
+  if (f.bays != null) out.push(['Garage bays', `+${fmt(f.bays)}`]);
+  if (f.arrives) out.push(['Delivery', f.arrives === 'now' ? 'driven to your garage at once' : 'done overnight']);
+  return out;
+}
+
+/** Pure: list rows grouped by section (rows without one first, then Vehicles, then Tractor attachments), each group
+ *  keeping the given order → [{ section: id | null, title: string | null, rows }] */
+export function sectionGroups(rows) {
+  const out = [{ section: null, title: null, rows: rows.filter(r => !r.section || !SECTIONS.some(([id]) => id === r.section)) }];
+  for (const [id, title] of SECTIONS) out.push({ section: id, title, rows: rows.filter(r => r.section === id) });
+  return out.filter(g => g.rows.length);
 }
 
 /** The basket bar: lines from view.basket (the sim's coins per line), total + coins after from the quote. */
@@ -161,6 +201,7 @@ export function compareHtml(rows) {
     ['Price', r => r.price, 'low'], ['Days to grow', r => r.facts?.days, 'low'], ['Regrows every', r => r.facts?.regrow, 'low'],
     ['Sells, Good', r => r.facts?.sell?.[1], 'high'], ['Sells, Prize', r => r.facts?.sell?.[3], 'high'],
     ['Profit a day a tile', r => r.facts?.profitPerDay, 'high'], ['Profit, rest of season', r => r.facts?.profitSeason, 'high'],
+    ['Seats', r => r.facts?.seats, 'high'], ['Crate spaces', r => r.facts?.crates, 'high'], ['Top speed, km/h', r => r.facts?.speed, 'high'], ['Strip, tiles', r => r.facts?.width, 'high'],
   ].filter(([, get]) => rows.some(r => get(r) != null));
   return `<table class="lf-shop-cmpt"><thead><tr><th></th>${rows.map(r => `<th>${esc(itemName(r.item))}</th>`).join('')}</tr></thead><tbody>${lines.map(([label, get, better]) => {
     const vals = rows.map(get), nums = vals.filter(v => typeof v === 'number');
@@ -199,7 +240,7 @@ function openShop(ui, opts = {}) {
           ${tab === 'buy' ? `<div class="lf-shop-chips" role="group" aria-label="Show">${FILTERS.map(([id, l]) => `<button type="button" class="lf-chip" data-filter="${id}" aria-pressed="${st.filters.includes(id)}">${l}</button>`).join('')}</div>` : ''}
         </div>
         <div class="lf-shop-cols">
-          <ul class="lf-shop-list" data-scroll-key="list">${rows.length ? rows.map(r => rowHtml(r, { sel: st.sel === `${r.item}:${r.q ?? 0}`, cmp: st.cmp.includes(`${r.item}:${r.q ?? 0}`), tab }, ui.data)).join('') : `<li class="lf-empty">${tab === 'buyback' ? 'Nothing sold here this visit.' : tab === 'sell' ? 'Nothing this counter buys.' : 'Nothing matches.'}</li>`}</ul>
+          <ul class="lf-shop-list" data-scroll-key="list">${rows.length ? sectionGroups(rows).map(g => (g.title ? `<li class="lf-shop-section" role="presentation"><h3 class="lf-h3">${esc(g.title)}</h3></li>` : '') + g.rows.map(r => rowHtml(r, { sel: st.sel === `${r.item}:${r.q ?? 0}`, cmp: st.cmp.includes(`${r.item}:${r.q ?? 0}`), tab }, ui.data)).join('')).join('') : `<li class="lf-empty">${tab === 'buyback' ? 'Nothing sold here this visit.' : tab === 'sell' ? 'Nothing this counter buys.' : 'Nothing matches.'}</li>`}</ul>
           <div class="lf-shop-detail" data-scroll-key="detail">${st.showCmp ? `<h3 class="lf-h3">Compare</h3>${compareHtml(st.cmp.map(rowOf).filter(Boolean))}<button type="button" class="lf-b is-small" data-cmp-close>Back to the item</button>` : detailHtml(ui, view, sel, st, q)}</div>
         </div>`;
       wire(body, win);

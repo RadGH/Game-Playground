@@ -10,7 +10,7 @@ import { update as faunaUpdate } from './draw.js';
 stopPageZoom();
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const VIEWS = ['birds', 'critters', 'animals', 'biome', 'riding', 'matrix', 'camels', 'gaits'];
+const VIEWS = ['birds', 'critters', 'animals', 'farm', 'biome', 'riding', 'matrix', 'camels', 'gaits'];
 const SHEET = new Set(['matrix']);
 window.__fk = { ready: false, view: null, stats: () => ({}) };
 
@@ -130,7 +130,7 @@ async function show(name) {
   $('sheet').hidden = !sheet; $('main').hidden = sheet;
   $('loading').classList.remove('gone'); window.__fk.ready = false; window.__fk.view = name; current = name;
   setDay('day');
-  const u = new URL(location.href); u.searchParams.set('view', name); if (name !== q.get('view')) { for (const k of ['kind', 'mode', 'biome']) u.searchParams.delete(k); } history.replaceState(null, '', u);
+  const u = new URL(location.href); u.searchParams.set('view', name); if (name !== q.get('view')) { for (const k of ['kind', 'mode', 'biome', 'cam', 'size', 'time', 'clip', 'season', 'bt', 'geese']) u.searchParams.delete(k); } history.replaceState(null, '', u);
   try {
     const mod = await import(`./views/${name}.js`);
     if (my !== token) return;

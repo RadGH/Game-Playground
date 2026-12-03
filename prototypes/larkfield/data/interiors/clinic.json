@@ -1,0 +1,28 @@
+{
+  "_doc": "The clinic (round 3): two cots behind a partition, the medicine cabinet, a desk and the waiting bench by the door.",
+  "id": "clinic",
+  "name": "Clinic",
+  "size": [9,
+    6],
+  "door": 0,
+  "walls": [{ "a": [1.8, 2.2], "b": [1.8, 6], "gaps": [[0.2, 1.6]]
+    }],
+  "furniture": [{ "id": "cot_1", "kind": "clinic_cot", "at": [3.8, 4.8], "size": [1, 2], "h": 1.05, "piece": "clinic-cot", "facing": 0
+    },
+    { "id": "cot_2", "kind": "clinic_cot", "at": [2.7, 4.8], "size": [1, 2], "h": 1.05, "piece": "clinic-cot", "facing": 0
+    },
+    { "id": "cabinet", "kind": "medicine_cabinet", "at": [-2.4, 5.6], "size": [1, 0.45], "h": 1.8, "piece": "medicine-cabinet", "facing": 0
+    },
+    { "id": "desk", "kind": "desk", "at": [-1, 3.6], "size": [1.3, 1.2], "h": 0.96, "piece": "desk", "facing": 0
+    },
+    { "id": "bench", "kind": "waiting_bench", "at": [-3.95, 2.2], "size": [0.6, 2], "h": 0.86, "piece": "waiting-bench", "facing": -90
+    }],
+  "spots": {
+    "desk": { "kind": "chair", "at": [-1, 2.55], "facing": 180, "use": ["keep_shop"]
+    },
+    "cot": { "kind": "bed", "at": [3.25, 2.9], "facing": 180, "use": ["rest"]
+    },
+    "bench": { "kind": "bench", "at": [-3.15, 2.2], "facing": 90, "use": ["sit", "wait"]
+    }
+  }
+}

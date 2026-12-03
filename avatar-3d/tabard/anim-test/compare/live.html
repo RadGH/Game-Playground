@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation test: A vs B, live</title>
+<link rel="stylesheet" href="live.css">
+<script type="importmap">{ "imports": { "three": "../../../../vendor/three/three.module.js", "three/addons/": "../../../../vendor/three/addons/" } }</script>
+</head>
+<body>
+<header>
+  <h1>Animation test — A vs B, live</h1>
+  <p>Same clip, same body, played side by side at the same moment. Drag to turn the camera (both sides turn together), scroll or pinch to zoom.</p>
+</header>
+<main>
+  <div id="stage"><span class="side-label">A</span><span class="side-label">B</span><span id="status"></span></div>
+  <aside>
+    <section><h2>Clip</h2><div class="chips" id="tests"></div></section>
+    <section><h2>Body</h2><div class="chips" id="bodies"></div></section>
+    <section><h2>Speed</h2><div class="chips" id="speeds"></div>
+      <div class="chips"><button id="pause">Pause</button><button id="again">From the start</button></div></section>
+    <section><p class="note"><a href="index.html">Still pictures</a></p></section>
+  </aside>
+</main>
+<script type="module" src="live.js"></script>
+</body>
+</html>

@@ -209,6 +209,7 @@ export function animalNight(save, data, { day = 0, weather = 'clear', season = '
       if (parents.length < 2 || inside.length >= (B(data, b.kind).spaces || 0)) continue;
       if (!rng?.chance(chance)) continue;
       const baby = newAnimal(data, kind, b.id, day + 1, save.animals.length, null, false);
+      baby.mother = parents.slice().sort((x, y) => y.content - x.content || (x.id < y.id ? -1 : 1))[0].id;   // follows her (Fauna Kit: the young keep to their mother)
       save.animals.push(baby); out.born.push({ id: baby.id, kind, home: b.id });
       break;
     }

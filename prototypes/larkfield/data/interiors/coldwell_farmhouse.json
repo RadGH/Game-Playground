@@ -1,0 +1,31 @@
+{
+  "_doc": "Coldwell farmhouse — Ezra's house (see farmhouse.json for the format). 12 × 6 m (the Coldwell House Kit farmhouse; round 1 borrowed Lark Hollow's 9 m plan and stayed solid). A long kitchen-parlour from the door westward, Ezra's bedroom behind an inner wall on the east.",
+  "id": "coldwell_farmhouse",
+  "name": "Coldwell farmhouse",
+  "size": [12, 6],
+  "door": -1.5,
+  "walls": [
+    {"a": [2.4, 0], "b": [2.4, 6], "gaps": [[2.2, 3.9]]}
+  ],
+  "furniture": [
+    {"id": "bed", "kind": "bed", "at": [4.4, 4.75], "size": [2.0, 2.1], "h": 0.6, "piece": "bed", "facing": 0},
+    {"id": "dresser", "kind": "dresser", "at": [5.55, 1.6], "size": [0.6, 1.4], "h": 1.3, "piece": "dresser", "facing": 90},
+    {"id": "stove", "kind": "stove", "at": [-5.4, 5.4], "size": [0.9, 0.8], "h": 0.95, "piece": "kitchen-stove", "facing": 0},
+    {"id": "fridge", "kind": "fridge", "at": [-4.3, 5.45], "size": [0.8, 0.7], "h": 1.8, "piece": "fridge", "facing": 0},
+    {"id": "worktop", "kind": "worktop", "at": [-3.1, 5.45], "size": [1.5, 0.7], "h": 0.92, "piece": "worktop", "facing": 0},
+    {"id": "table", "kind": "table", "at": [-4.4, 2.6], "size": [2.3, 0.9], "h": 0.76, "piece": "dining-table", "facing": 0},
+    {"id": "armchair", "kind": "armchair", "at": [0.6, 3.7], "size": [0.9, 0.9], "h": 1.0, "piece": "armchair", "facing": 0},
+    {"id": "tv", "kind": "tv", "at": [0.6, 0.45], "size": [0.9, 0.5], "h": 1.0, "piece": "tv-set", "facing": 180},
+    {"id": "radio", "kind": "radio", "at": [-5.65, 1.0], "size": [0.4, 0.6], "h": 0.9, "piece": "radio-set", "facing": -90}
+  ],
+  "spots": {
+    "bed": {"kind": "bed", "at": [4.4, 3.3], "facing": 180, "use": ["sleep", "nap"]},
+    "dresser": {"kind": "dresser", "at": [4.75, 1.6], "facing": -90, "use": ["change_clothes"]},
+    "stove": {"kind": "stove", "at": [-5.4, 4.5], "facing": 180, "use": ["cook", "warm"]},
+    "fridge": {"kind": "fridge", "at": [-4.3, 4.5], "facing": 180, "use": ["open_fridge"]},
+    "table": {"kind": "chair", "at": [-4.4, 1.6], "facing": 180, "use": ["eat"]},
+    "armchair": {"kind": "armchair", "at": [0.6, 2.75], "facing": 180, "use": ["sit", "watch_tv"]},
+    "tv": {"kind": "tv", "at": [0.6, 1.4], "facing": 0, "use": ["watch_tv"]},
+    "radio": {"kind": "radio", "at": [-4.8, 1.0], "facing": 90, "use": ["listen_radio"]}
+  }
+}

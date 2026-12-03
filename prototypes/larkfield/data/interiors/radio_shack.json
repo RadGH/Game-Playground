@@ -1,0 +1,31 @@
+{
+  "_doc": "The radio shack on Beacon Hill (round 3; now a closed 6 m hut): Otto's radio desk, his cot and stove.",
+  "id": "radio_shack",
+  "name": "Radio shack",
+  "size": [6,
+    6],
+  "door": 0,
+  "walls": [],
+  "furniture": [{ "id": "radio", "kind": "radio_desk", "at": [-1.6, 5], "size": [1.4, 1.2], "h": 1.27, "piece": "radio-desk", "facing": 180
+    },
+    { "id": "bed", "kind": "bed", "at": [2, 4.9], "size": [1.2, 2], "h": 0.6, "piece": "bed", "facing": 0
+    },
+    { "id": "stove", "kind": "stove", "at": [-2.4, 1], "size": [0.9, 0.8], "h": 0.95, "piece": "kitchen-stove", "facing": -90
+    },
+    { "id": "files", "kind": "filing_cabinet", "at": [2.6, 0.6], "size": [0.5, 0.65], "h": 1.3, "piece": "filing-cabinet", "facing": 0
+    }],
+  "spots": {
+    "radio": { "kind": "chair", "at": [-1.6, 3.95], "facing": 180, "use": ["broadcast"]
+    },
+    "bed": { "kind": "bed", "at": [2, 3.45], "facing": 180, "use": ["sleep"]
+    },
+    "stove": { "kind": "stove", "at": [-1.55, 1], "facing": 90, "use": ["cook"]
+    },
+    "table": { "kind": "chair", "at": [-1.6, 3.95], "facing": 180, "use": ["eat"]
+    },
+    "armchair": { "kind": "chair", "at": [-1.6, 3.95], "facing": 180, "use": ["sit"]
+    },
+    "desk": { "kind": "chair", "at": [-1.6, 3.95], "facing": 180, "use": ["write"]
+    }
+  }
+}

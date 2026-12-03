@@ -1,0 +1,27 @@
+{
+  "_doc": "Quill's tailoring (round 3): dress forms, the sewing table, a counter and shelves of cloth.",
+  "id": "tailor",
+  "name": "Quill's Tailoring",
+  "size": [9,
+    6],
+  "door": 0,
+  "walls": [],
+  "furniture": [{ "id": "counter", "kind": "counter", "at": [2.2, 3.4], "size": [3, 0.8], "h": 1, "piece": "shop-counter", "facing": 0
+    },
+    { "id": "sewing", "kind": "sewing_table", "at": [-2.8, 4.8], "size": [1.2, 0.6], "h": 1, "piece": "sewing-table", "facing": 0
+    },
+    { "id": "form_1", "kind": "dress_form", "at": [-3.6, 2], "size": [0.5, 0.46], "h": 1.45, "piece": "dress-form", "facing": 0
+    },
+    { "id": "form_2", "kind": "dress_form", "at": [-2.6, 2], "size": [0.5, 0.46], "h": 1.45, "piece": "dress-form", "facing": 0
+    },
+    { "id": "shelf", "kind": "shelf", "at": [2.2, 5.6], "size": [3, 0.5], "h": 2, "piece": "shop-shelf", "facing": 0
+    }],
+  "spots": {
+    "counter": { "kind": "counter", "at": [2.2, 4.3], "facing": 0, "use": ["keep_shop"]
+    },
+    "till": { "kind": "counter", "at": [2.2, 2.5], "facing": 180, "use": ["shop"]
+    },
+    "sewing": { "kind": "chair", "at": [-2.8, 4.05], "facing": 180, "use": ["sew"]
+    }
+  }
+}

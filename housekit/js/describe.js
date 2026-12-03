@@ -882,6 +882,11 @@ export function describeFence(f, S, ctx) {
         parts.push({ s: 'box', m: 'paint', t: P.tint, w: 0.03, h: r3(ph), d: P.paling, p: [r3(px), r3(y + ph / 2), r3(pz)], r: [0, r3(yaw), 0], tag: 'picket' });
         parts.push({ s: 'cone', m: 'paint', t: P.tint, rb: r3(P.paling * 0.62), h: 0.12, n: 4, p: [r3(px), r3(y + ph + 0.055), r3(pz)], r: [0, r3(yaw + Math.PI / 4), 0], tag: 'picket' });
       }
+    } else if (f.kind === 'wire' && F.wire) {
+      // a stock fence (2026-12-02): round timber posts every bay end, plain wire strands, a barbed top strand
+      const P = F.wire, sx = Math.sin(yaw), sz = Math.cos(yaw);
+      for (const t of i === 0 ? [-0.5, 0.5] : [0.5]) parts.push({ s: 'cyl', m: 'timber', t: P.postTint, rt: r3(P.post / 2), rb: r3(P.post / 2 + 0.01), h: P.h, n: 6, p: [r3(mx + sx * t * seg), r3(y + P.h / 2), r3(mz + sz * t * seg)], tag: 'wire post' });
+      for (let k = 0; k < P.strands; k++) parts.push({ s: 'box', m: 'iron', t: k === P.strands - 1 ? '#8a8e92' : P.tint, w: 0.02, h: 0.02, d: r3(seg), p: [r3(mx), r3(y + P.h * (0.25 + 0.7 * k / (P.strands - 1))), r3(mz)], r: [0, r3(yaw), 0], tag: 'fence wire' });
     } else {
       const W_ = F.wood, ny = Math.max(1, Math.round(seg / 1.3));
       for (let j = 0; j <= ny; j++) { const t = -0.5 + j / ny; parts.push({ s: 'box', m: 'timber', t: '#e8d4bc', w: W_.post, h: W_.h, d: W_.post, p: [r3(mx + Math.sin(yaw) * t * seg), r3(y + W_.h / 2), r3(mz + Math.cos(yaw) * t * seg)], r: [0, r3(yaw), 0], tag: 'fence' }); }

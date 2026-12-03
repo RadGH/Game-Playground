@@ -89,7 +89,7 @@ const buysIt = (data, shopId, id) => { const b = data.shops[shopId]?.buys; retur
 /** Seed facts the shop screen shows: profit per tile per day, whether it ripens before the season ends. */
 export function seedFacts(ctx, id) {
   const { data, clock } = ctx, it = itemOf(data, id), c = it?.plants && data.crops[it.plants];
-  if (!c) return it?.fert ? { ...it.fert } : {};
+  if (!c) return it?.fert ? { ...it.fert } : machineFacts(data, it) || {};
   const per = daysPerSeason(data), left = per - clock.day;              // nights left in the season after today
   const ripeDay = clock.day + c.days;
   const inSeason = c.seasons.includes(clock.season);
@@ -103,6 +103,23 @@ export function seedFacts(ctx, id) {
   return { days: c.days, regrow: c.regrow, sell: [0, 1, 2, 3].map(q => unitPrice(ctx, it.plants, q, { buyer: 'bin' })),
     profitPerDay: harvests ? Math.round((profit / span) * 10) / 10 : 0, profitSeason: harvests ? Math.round(profit) : 0, ripensInTime: harvests > 0,
     ripensOn: ripeDay <= per ? { season: clock.season, day: ripeDay } : null, seasons: c.seasons.slice(), harvests };
+}
+
+/**
+ * A vehicle's or an attachment's numbers for the shop (data/vehicles.json, data/implements.json): seats, crate spaces,
+ * top speed in km/h (rounded), how far off the road it goes, the strip it works (tiles), what it hitches to; where it
+ * arrives (a vehicle or an attachment is driven over to the farm at once; the repair and the extension take the night).
+ */
+export function machineFacts(data, it) {
+  const e = it?.effect; if (!e) return null;
+  const OFF = { no: 'roads only', light: 'farm tracks and dry grass', yes: 'anywhere', tracks: 'farm tracks', trails: 'narrow trails' };
+  const v = data.vehicles?.[e.vehicle || e.vehicleFix];
+  if (v) return { seats: v.seats, crates: v.crates, speed: Math.round(v.speed * 3.6), offroad: OFF[v.offroad] || null, ...(e.vehicleFix ? { arrives: 'tomorrow' } : { arrives: 'now' }) };
+  const m = data.implements?.[e.implement];
+  if (m) return { ...(m.width ? { width: m.width } : {}), ...(m.crates ? { crates: m.crates } : {}), ...(m.logs ? { logs: m.logs } : {}), ...(m.tank ? { tank: m.tank } : {}), ...(m.hopper ? { hopper: m.hopper } : {}),
+    ...(m.seeds ? { seeds: m.seeds.total } : {}), hitches: (m.hitches || []).map(k => data.vehicles?.[k]?.name || k), arrives: 'now' };
+  if (e.garage) return { bays: 2, arrives: 'tomorrow' };
+  return null;
 }
 
 function trend(ctx, id) {
@@ -120,7 +137,7 @@ export function view(ctx, shopId, tab = 'buy') {
     rows = s.stock.map(row => {
       const why = !open.open ? open.why : lockedWhy(ctx, row);
       const bp = buyPrice(ctx, shopId, row.item);
-      return { item: row.item, price: bp.price, ...(bp.was ? { was: bp.was, deal: true } : {}), ok: !why, ...(why ? { why } : {}), stock: row.perDay ?? null, facts: seedFacts(ctx, row.item), trend: 0, limit: why ? { max: 0, why: 'locked' } : maxFor(ctx, { op: 'buy', shop: shopId, item: row.item }) };
+      return { item: row.item, ...(row.section ? { section: row.section } : {}), price: bp.price, ...(bp.was ? { was: bp.was, deal: true } : {}), ok: !why, ...(why ? { why } : {}), stock: row.perDay ?? null, facts: seedFacts(ctx, row.item), trend: 0, limit: why ? { max: 0, why: 'locked' } : maxFor(ctx, { op: 'buy', shop: shopId, item: row.item }) };
     });
   } else if (tab === 'sell') {
     const seen = new Set();

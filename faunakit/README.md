@@ -6,10 +6,15 @@ animals' front legs), the camel test (ours / fal.ai / free CC0) and the costed p
 flight that flexes and banks, and a reusable flocking system (Birds → Flocking). Oathwild draws its hunted animals with it (fal set + the kit hen, rat and bat, 2026-12-01).
 **Herd + mount check (2026-12-01):** feet now stay planted on bends, turning on the spot and on slopes (they skated / hung in
 the air before), a reusable rider-on-the-saddle (`js/rider.js`), herds go through narrow gates (Crowd Kit), a **Herd + rider** view.
+**Larkfield round 3 (2026-12-02):** farm animals' days (`js/farm.js`: out on fair days, in at rain / dusk, herds through
+pasture gates, the dog's dusk round), chicks, ducklings and bees, farm pose clips (`js/poses.js`), young ones by bone scale
+(`js/young.js`), valley birds without the swarm (`js/valley.js`), the CC0 pet search + pet test + code-built pet kit
+(`js/pets.js`), read sizes for a top-down camera, and a **Farm** tab that shows it all through Larkfield's own camera.
 **Play:** http://localhost:8401/faunakit/ (dev; on a phone http://192.168.1.111:8401/faunakit/) — views Birds (line-up · living flocks · flocking) · Small
-animals · Animals · In a biome · Herd + rider · Who lives where · Camel test · Four-leg walking.
-**Next:** Oathwild seats its rider with `attachRider` (section "Herd + mount check"); farm animals for the top-down pixel farming
-game need sprite sheets baked from these models and the gaps in "Farm animals" filled; the owner picks a camel.
+animals · Animals · Farm (farm day · poses · young · valley birds · pet test) · In a biome · Herd + rider · Who lives where · Camel test · Four-leg walking.
+**Next:** Larkfield draws its farm with `createFarmAnimals` + the poses / young / valley birds (lead, L10); a polish pass on
+the code-built pets before round 4 shows them; the owner looks at the geese V, the pet test and the young (fal list in
+"Young farm animals"); Oathwild seats its rider with `attachRider`; the owner picks a camel.
 **Parked:** see "Not done" at the bottom.
 
 Owner, 2026-11-30: *"I noted in feedback on oathwild about animals having blocky look like minecraft characters and think
@@ -348,10 +353,146 @@ eating from a trough, being milked or sheared (no sheared-sheep look), laying an
 grooms: none; (4) the rider's sitting clip (above). Seen from straight above, leg detail matters less and body shape and
 colour matter more — the fal set's clear outlines suit that.
 
+## Farm animals' days (`js/farm.js`, 2026-12-02 — Larkfield round 3, F1)
+
+The behaviour door for a farming game (pure, on the Crowd Kit): every animal lives in a building; on a fair day with the
+doors open it walks out — hens and rabbits round the yard in front of the coop, ducks and geese to the nearest pond (they
+swim there: `y` = the pond's level), grazers through the pasture gate as one herd — and it walks back in by itself when
+rain / storm / snow starts or at dusk (19:30). One animal leaves the door every 0.8 s, so nobody piles up in the doorway.
+The young go out just after their mother and stay with her (in her herd on a pasture). A herd member that stops getting
+anywhere (wedged on a gate post) walks the gate on its own — inside point, outside point, door — and rejoins the herd.
+Grazers lie down now and then while the herd grazes (they stay still and get up the moment it moves). With a dog, the
+kit walks it on the **dusk round**: while the herd is still in the pasture it waits outside the gate, off the lane, and the
+herd hurries; once they are through it falls in behind them and walks them to the door.
+
+```js
+import { createFarmAnimals } from '<playground>/faunakit/js/farm.js';
+const farm = createFarmAnimals({ buildings: [{ id, kind, at, r, door }], pastures: [{ building, rect: [x0, z0, x1, z1], gate: { at, side, width } }], ponds: [{ x, z, r, y }], obstacles, seed });
+farm.sync(snap.animals);  farm.setDoors(b.id, b.out);                       // the sim's list and doors
+farm.update(dt, { minute, weather, people: [[x, z]], dog: hasDog });        // once a frame
+for (const a of farm.animals) if (!a.inside) draw(a.id, a.x, a.y ?? groundAt(a.x, a.z), a.z, a.heading, a.pose);   // pose: walk | idle | graze | peck | lie | swim
+```
+`FARM_KINDS` (where each kind goes, body radius, speed, herd or not, lies down or not), `FARM_DAY` (out from 06:00, dusk
+19:30, the weather that sends them in), `pastureFence(rect, gate)` (Crowd Kit boxes with the gate gap — draw your fence
+from the same rect), `gatePoints(rect, gate)`. Same seed → the same day.
+
+Tests (`tests/farm.test.mjs`, 8): the herd-through-gate day for 6 cows / 2.4 m gate, 8 cows / 1.8 m, 4 cows / 2.0 m (all
+out in the pasture, grazing inside the fence, all back in the barn at dusk; never in the fence, never overlapping);
+rain sends everyone in and a fair spell lets them out again, shut doors keep them in; hens stay round the coop, ducks swim
+on the pond; cows lie down and never slide while lying; calves out after and in with their mothers; the dog never stands
+in the gate, is behind the herd once it is through, and they are in sooner than without it.
+
+**Later the same day (with the Farm view):** box footprints for long barns, walkers routed round buildings by their
+corners, the pasture **gate shuts** while the herd grazes and opens while anyone walks through (`farm.pastures[].open` —
+draw the gate from it), grazers wander on their own inside the fence once through (the herd only gathers them for the
+gate), the young keep to their mother and lie down only when she does, and at dusk a herd without a dog dawdles 10–22 s
+before heading in (with the dog it sets off at once — the dog's round; rain sends everyone in at once).
+
+**Read sizes for a top-down camera** (`FARM_LOOK`): Larkfield's camera (ortho, pitched 50°, ~18 m across the short side on
+a 216-cell pixel grid) makes a true-size hen ~5 cells of brown back. Drawn sizes: hen 2×, chick 2.4×, duck 1.8×, duckling
+2.2×, rabbit 1.9×, bee 5× (a 1–2 cell glint), dog 1.4×, cat 1.6×; cattle, sheep, goats, pigs and horses stay true. The
+crowd bodies grow with them (`readable: true`). Valley birds: `VALLEY_LOOK` (songbird 2.2×, crow 1.6×, duck 1.8×…).
+
+## Farm bodies and poses (2026-12-02 — Larkfield round 3, F2)
+
+- **Chick and duckling** are their own bird kinds (`makeBird('chick' | 'duckling')`, 4 + 3 looks): a round downy body, a
+  big head on a short neck, a stub of a tail, little wings, true size (12 / 15 cm). Chicks walk and peck with the hens
+  (flock style `ground`), ducklings swim (`swim`).
+- **Bee** (`makeCritter('bee', { home: hiveEntrance, flowers: [{ x, y, z }] })`, honey bee / bumblebee / dark bee): striped
+  abdomen, clear wings flat over the back at rest; the **forage loop** — out of the hive to a flower, hover and sip 1.5–4.5 s,
+  2–5 flowers, home and inside a few seconds (hidden), out again.
+- **Pose clips** (`js/poses.js`, `createPoser(group, rig)`), layered after the gait in the animal's own frame so they work
+  on our quad rig and the Quaternius rigs: loops **lie, sleep, eat (ground), eat_trough, drink, stand** (milking /
+  brushing: weight shifts, tail swish, a look back), **lean** (into petting: head turned and tipped, tail wagging); one-shots
+  **shake, startle, hop_up** (`poser.lift` = metres to add to y). Loops cross-fade; a one-shot eases in and out over a
+  quarter of its length. **Hen sit** (laying / brooding): `makeBird('hen').pose({ mode: 'sit' })`.
+- Tests: `tests/farm-bodies.test.mjs` (5) — baby proportions and true size, the bee loop (≥ 9 of 10 sip on a flower, ≥ 7 come
+  home in 2 min), every clip moves the right bones (lie lowers the hips below 55 %, eat puts the head 0.4 m down…), no
+  jump over 0.12 m in a frame through eat → lie → shake → startle, play(null) gives the gait back, hop-up lifts.
+- Looked at: `shots/desktop-farm-poses*.png`, `farm-young*.png`, `young-close-*.png` (shots are not committed).
+
+## Young farm animals (`js/young.js`, Larkfield round 3, F3)
+
+`loadYoung('calf' | 'lamb' | 'piglet' | 'kid' | 'foal', { groundAt })` = the adult's own fal model with the body shrunk and
+the head and legs grown back by bone scale (`YOUNG[kind].scale`, PLAN: head × 1.3, legs × 1.15, body × 0.55; tuned per
+kind), stood back on its feet and walked on the same gait. No new model, no cost.
+
+**Verdict (looked at close up and from the Larkfield camera, `shots/young-close-*.png`, `desktop-farm-young-lark.png`):**
+from the game's camera every one reads as the young of its kind (smaller, bigger head). Close up: **piglet and lamb read
+right**; **calf, kid and foal read as small adults** — the calf and the kid keep the adult's full horns, the foal the
+pony's heavy mane and feathered hooves. Bone scale can't remove horns or hair (they are in the mesh, not on bones).
+**The fal fix for the owner (NOT bought):** three new fal models from the set's template — calf (no horns, big ears, long
+legs), kid (no horns, floppy ears), foal (short fuzzy mane, long thin legs): FLUX edit of each adult's drawing US$0.04 +
+Tripo P1 US$0.50 = **US$1.62**, ~US$2.10 with the usual 30 % margin. Until then the bone-scaled ones are used.
+
+## Valley birds (`js/valley.js`, `js/valley-draw.js`, Larkfield round 3, F4)
+
+Owner ruling 12: *"include our bird behaviors although the flocking system looked more like bugs so maybe just their idle
+animation to fly around and land in ponds and stuff without the bug-like flocking system."* So the valley uses a new
+living-flock style, **`roam`**: each bird on its own — sits on a perch, pecks on the ground or swims, then flies ONE arc to
+a new perch, a spot on the ground or a pond (a swimmer mostly stays on its pond, now and then flies to another) and lands
+exactly on it; now and then a mate follows it to the same place. No neighbour rules, no swarm. Herons wade (`wade`), a
+buzzard / kite circles (`circle`), bats flit at dusk.
+
+```js
+const roofs = perchesFromRoofs(hk.build(desc));                         // rays down onto every House Kit ridge
+const fences = perchesFromFences([{ a: [x, z], b: [x, z] }], { groundAt });  // fence tops every 2 m
+const plan = planValleyBirds({ area, ponds, roofs, fences, trees, season, time, seed, geeseV: false, lookNames: valleyLookNames() });
+scene.add(makeValleyBirds(plan, { groundAt, readable: true }).group);   // every frame: update(dt, camera)
+```
+Cast by time and season: sparrows, finches, robins, starlings, wrens (and swallows in spring / summer) in groups of 3–6 on
+roofs, fences and trees; crows, jackdaws, magpies; mallards and teal on the ponds; a grey heron; a buzzard or kite; swans in
+winter; owls at night; bats at dusk. **The geese V** (`createFlock` preset `v`) is in the plan only with `geeseV: true` —
+**off until the owner has looked** (Farm → Valley birds → "Geese V (owner to look)"). `planFauna({ roofs, fences })` takes
+the same perch lists (roofs were accepted before but nothing made them; fences are new).
+
+Tests: `tests/valley.test.mjs` (5) — no swarm / V style anywhere in the plan, ducks + heron at ponds, V only when on,
+night and winter casts; roam songbirds land exactly on perches or the ground, ≥ 12 landings in 3 min, < 35 % of the time
+in the air; ducks swim > 70 % of the time and fly between ponds; planFauna uses roof / fence perches.
+Looked at: `shots/desktop-birds-*.png`, `birds-roofs-wide.png` (starlings on the farmhouse ridge).
+
+## Pets: the CC0 search and the decision (Larkfield round 3, F5)
+
+Owner ruling 14: *"No combat. Instead, add pet, browse many options. Add dog/cat models cc0."* Searched Quaternius,
+Kenney, poly.pizza (CC0 only) and OpenGameArt (CC0 only). Downloaded (each in its own folder under `assets/pets-cc0/`,
+licence checked on its page — "Public Domain (CC0)" — and written in `LICENCE.txt`; nothing in a download is run; rig
+report by `tools/glb-report.mjs`, which reads the glTF header as data):
+
+| Model (folder) | Rig | Clips | Triangles | Look | Verdict |
+|---|---|---|---|---|---|
+| Shiba Inu (`polypizza-quaternius-shiba`) | 46 bones (Quaternius animal rig: spine ×4, neck ×3, ears, tail ×3, IK feet) | Walk, Gallop, Idle ×3, Eating, Attack, Death, Jump… (12) | 1,950 | smooth low-poly, flat colour regions | **Use** — reads as a spitz-type dog; walks on our gait (rig tests pass) |
+| Husky (`polypizza-quaternius-husky`) | 49 bones, same rig | same 12 | 1,920 | same | **Use** — the sled dog |
+| Pug (`polypizza-quaternius-pug`) | 24 bones (own rig map `quaternius_pug`, feet on IK) | Idle, Jump only | 644 | flat low-poly | **Use** — the snub-nosed type; our gait walks it |
+| Dog (`polypizza-quaternius-dog`) | 16 bones, one per leg | Walk, Run, Idle, Idle_Eating… (8) | 3,604 | **cube / voxel style** | **No** — the blocky look the owner rejected (Oathwild #195) |
+| Cat (`polypizza-quaternius-cat`) | 16 bones, one per leg | same 8 | 2,448 | **cube / voxel style** | **No** — same |
+| Not downloaded | Kenney Cube Pets (CC0, blocky), poly.pizza Quaternius German Shepherd (CC-BY — not CC0), every Google Poly dog / cat (CC-BY), OpenGameArt Jack Russell (.blend only, rig unclear), OGA cats (unrigged or test-grade) | | | | |
+
+Side by side: **Farm → Pet test** (`?view=farm&mode=pets`, `shots/desktop-pets*.png`, `pets-cc0.png`, `pets-fal.png`,
+`pets-code-*.png`): the CC0 finds, the fal.ai village dog and cat we already own, and the **code-built pet kit** (`js/pets.js`
++ `loadPet`: 17 dog and 7 cat types from PLAN §2.9, 9 dog / 7 cat coat patterns, true shoulder heights, our quad-rig bones
+so the gait and the pose clips work).
+
+**Decision (G6):** CC0 where a usable rigged CC0 model exists — **Shiba (spitz), Husky (sled dog), Pug (snub-nosed)**, coat
+variety by recolouring their colour regions (Main / Main_Light / Black) and size by scale. **No usable rigged CC0 cat
+exists** in the four sources (the only rigged CC0 cat is the cube one), and no CC0 model for the other 14 dog types — so those
+come from the **code-built pet kit** (`js/pets.js`, the G6 fallback). **But it is not ready to show:** in the test the
+code-built heads read wrong (cat faces are round blanks with odd ears, the retriever's head is crude) — it needs a polish
+pass (skull / muzzle shapes, cat ears and eyes, tails) before round 4 puts pets in the game (C17 adoption browser, L11). Until
+then the stand-ins are the fal village dog and cat (ours, painted, the best-looking of all, one look each). If the owner
+would rather pay for variety than wait for the code kit, the fal set takes ~US$0.50 a type (owner's call, not spent).
+
 ## Files
 
 | File | What it does |
 |---|---|
+| `js/farm.js` | pure: farm animals' days — buildings, yards, pasture gates, ponds, rain / dusk return, the young, the dog's round; `FARM_LOOK` read sizes |
+| `js/poses.js` | three.js: farm pose clips layered over the gait (`createPoser`) |
+| `js/young.js` | three.js: young farm animals by bone scale (`loadYoung`; `youngBones` / `reground` in `js/models.js`) |
+| `js/valley.js` / `js/valley-draw.js` | pure valley-bird plan + fence perches / drawing + House Kit roof perches |
+| `js/pets.js` | pure: the code-built pet kit (`buildPet`; `loadPet` in `js/models.js`) |
+| `js/views/farm.js` | the Farm tab: farm day, poses, young, valley birds, pet test; Larkfield camera |
+| `assets/pets-cc0/<source>-<model>/` | the CC0 pet downloads, one folder each with `LICENCE.txt` |
+| `tools/glb-report.mjs` | bones / clips / triangles of a downloaded GLB, read as data |
 | `data/fauna.json` | the matrix: kinds, biomes, levels, sources, proposal |
 | `data/rigs.json` | bone maps for the gait + the rigged models the kit shows |
 | `js/kit.js` | the door |
@@ -382,7 +523,7 @@ colour matter more — the fal set's clear outlines suit that.
   and hens stand a little low). Length and wingspan are within 6 %.
 - **Flocking landings** come in from above and drop onto the spot; there is no flare-and-grab animation on the perch yet,
   and a perched flock does not hop along its branch.
-- **Birds on roofs:** `planFauna({ roofs })` takes roof points, but no House Kit roof list is wired (no town in the page).
+- **Birds on roofs:** done 2026-12-02 — `perchesFromRoofs(hk.build(…))` (js/valley-draw.js) feeds `planFauna({ roofs })` and `planValleyBirds`; see "Valley birds".
 - The biome view frames one group at a time (pick a row in "Living here"); a free-walking camera would show more.
 
 ## Round 2 — four-legged animals (2026-11-30, owner feedback)

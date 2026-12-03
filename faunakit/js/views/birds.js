@@ -10,9 +10,9 @@ import { makeTree, createWind, WIND_PRESETS } from '../../../treekit/js/kit.js';
 
 const POSES = [['perch', 'Perched'], ['flap', 'Flapping'], ['glide', 'Gliding'], ['soar', 'Soaring'], ['takeoff', 'Taking off']];
 // how many birds each kind's living flock has, and its area radius
-const FLOCK = { songbird: [140, 26], crow: [14, 24], gull: [16, 30], hawk: [3, 30], owl: [4, 18], duck: [12, 9], goose: [13, 40], heron: [3, 9], parrot: [14, 22], hen: [12, 8], bat: [40, 18], spirit_bird: [4, 20] };
+const FLOCK = { songbird: [140, 26], crow: [14, 24], gull: [16, 30], hawk: [3, 30], owl: [4, 18], duck: [12, 9], goose: [13, 40], heron: [3, 9], parrot: [14, 22], hen: [12, 8], chick: [8, 4], duckling: [6, 5], bat: [40, 18], spirit_bird: [4, 20] };
 // the Flocking view: how many by default
-const FLOCKING_N = { songbird: 160, bat: 90, crow: 24, parrot: 22, owl: 6, hen: 8, duck: 15, goose: 15, heron: 7, gull: 22, hawk: 5, spirit_bird: 6 };
+const FLOCKING_N = { songbird: 160, bat: 90, crow: 24, parrot: 22, owl: 6, hen: 8, chick: 8, duckling: 6, duck: 15, goose: 15, heron: 7, gull: 22, hawk: 5, spirit_bird: 6 };
 const STYLE_TEXT = { songbird: 'murmuration', goose: 'V formation', gull: 'circles, lands', hawk: 'soars in circles', owl: 'perches, flies at dusk', crow: 'perches, hops to peck', duck: 'swims, dabbles', heron: 'wades, strikes', parrot: 'canopy flocks', hen: 'walks and pecks', bat: 'flits at night', spirit_bird: 'drifts in loops' };
 const cm = m => (m < 1 ? `${Math.round(m * 100)} cm` : `${(Math.round(m * 100) / 100).toFixed(2)} m`);
 // the rolling hills of the Flocking view (a game passes its own terrain height the same way)

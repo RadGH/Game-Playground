@@ -1,0 +1,27 @@
+{
+  "_doc": "The nursery shop (round 3): plant benches, a seed rack, the counter (the glasshouse stands in its yard).",
+  "id": "nursery",
+  "name": "Nursery",
+  "size": [9,
+    6],
+  "door": 0,
+  "walls": [],
+  "furniture": [{ "id": "bench_1", "kind": "plant_bench", "at": [-2.8, 2.4], "size": [2, 0.8], "h": 1, "piece": "plant-bench", "facing": 0
+    },
+    { "id": "bench_2", "kind": "plant_bench", "at": [-2.8, 4.6], "size": [2, 0.8], "h": 1, "piece": "plant-bench", "facing": 0
+    },
+    { "id": "seeds", "kind": "seed_rack", "at": [4.1, 1.8], "size": [0.6, 2.4], "h": 1.8, "piece": "seed-rack", "facing": 90
+    },
+    { "id": "counter", "kind": "counter", "at": [1.6, 4.4], "size": [3, 0.8], "h": 1, "piece": "shop-counter", "facing": 0
+    }],
+  "spots": {
+    "counter": { "kind": "counter", "at": [1.6, 5.25], "facing": 0, "use": ["keep_shop"]
+    },
+    "till": { "kind": "counter", "at": [1.6, 3.55], "facing": 180, "use": ["shop"]
+    },
+    "benches": { "kind": "browse", "at": [-2.8, 3.5], "facing": 180, "use": ["browse"]
+    },
+    "glasshouse": { "kind": "work", "at": [-1, 5.4], "facing": 180, "use": ["work"]
+    }
+  }
+}

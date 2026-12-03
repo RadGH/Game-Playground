@@ -33,7 +33,8 @@ export const UI_OPS = Object.freeze(['open', 'close', 'quote', 'buy', 'sell', 'u
 export const USE_VERBS = Object.freeze(['auto', 'till', 'water', 'plant', 'harvest', 'scythe', 'clear', 'fertilise', 'place', 'pick_up',
   'chop', 'split', 'cast', 'reel', 'forage', 'talk', 'pet', 'brush', 'milk', 'shear', 'collect', 'feed', 'open', 'load', 'unload',
   'refill', 'read', 'sit', 'search']);
-export const DRIVE_OPS = Object.freeze(['enter', 'exit', 'seat', 'hitch', 'unhitch', 'implement', 'lower', 'raise', 'load', 'sell_load', 'horn']);
+export const DRIVE_OPS = Object.freeze(['enter', 'exit', 'seat', 'hitch', 'unhitch', 'implement', 'lower', 'raise', 'load', 'sell_load', 'horn',
+  'grab', 'drop', 'empty', 'fill', 'wash', 'home']);   // round 3 (B): log grapple pick up / drop, empty the harvester's hopper, fill the waterer, the garage hose, Garage → Bring it home
 
 export const UP = Object.freeze({
   hello: { token: 'str:200', name: 'str:24', ticket: 'str:400?', v: 'int?' },
@@ -199,6 +200,8 @@ export function accept(raw, limiter, now) {
 //                 value (Ruben's price; null = bees), ready, today, out }], friends { person: { level, pts, into, need, week,
 //                 giftToday, lastGift: { item, tier, date } | null, met, mood, reason, known: { loved, liked, disliked }, told } },
 //                 ledger [{ who, name, earned, spent }] (this season, per player; [] in solo), forest.fruit [{ key, at, item, n, q }]
+//                 round 3: stateLayer { open, looks } (each town project's look now: the client redraws it live), giants
+//                 [{ i, j, crop }] (top-left of the 3 × 3), placed [{ id, kind, i, j, at }] (sprinklers, scarecrows, chests…)
 // bag slot      { item, q 0..3, n } | null
 // tiles.farm    { x0, z0, w, h }   tiles.patch: [{ i, j, n, g: [ground], w: [watered 0/1], c: [crop id | null],
 //                 s: [stage], r: [ripe 0/1], d: [debris id | null], p: [soil word | null] }]   (one run along i)

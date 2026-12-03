@@ -1,0 +1,25 @@
+{
+  "_doc": "The creamery (round 3): two cream vats, a counter, a cheese shelf; shut until the creamery project.",
+  "id": "creamery",
+  "name": "Creamery",
+  "size": [9,
+    6],
+  "door": 0,
+  "walls": [],
+  "furniture": [{ "id": "vat_1", "kind": "cream_vat", "at": [-2.6, 4.9], "size": [1.6, 1], "h": 1, "piece": "cream-vat", "facing": 0
+    },
+    { "id": "vat_2", "kind": "cream_vat", "at": [2.6, 4.9], "size": [1.6, 1], "h": 1, "piece": "cream-vat", "facing": 0
+    },
+    { "id": "counter", "kind": "counter", "at": [2.4, 2.4], "size": [3, 0.8], "h": 1, "piece": "shop-counter", "facing": 0
+    },
+    { "id": "shelf", "kind": "shelf", "at": [-3.9, 2.2], "size": [0.5, 2], "h": 2, "piece": "shop-shelf", "facing": -90
+    }],
+  "spots": {
+    "counter": { "kind": "counter", "at": [2.4, 3.25], "facing": 0, "use": ["keep_shop"]
+    },
+    "vats": { "kind": "work", "at": [-2.6, 3.95], "facing": 180, "use": ["work"]
+    },
+    "till": { "kind": "counter", "at": [2.4, 1.55], "facing": 180, "use": ["shop"]
+    }
+  }
+}

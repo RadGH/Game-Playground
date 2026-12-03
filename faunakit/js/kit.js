@@ -22,6 +22,13 @@
 //   update(dt, camera)                 moves every live flock / group (they also flee the camera if they are skittish)
 //   createGait(group, rig, { hip, style, groundAt })   four-legged walking for any rigged model (js/gait.js); RIGS / loadAnimal in js/models.js
 //   attachRider(mount, rider, { saddle, pelvis, follow })   a rider on the saddle bone (js/rider.js): .update() after the gait
+//   planValleyBirds({ area, ponds, roofs, fences, trees, season, time, geeseV }) → makeValleyBirds(plan, { groundAt })   a farm
+//                                      valley's birds: the idle (perch, peck, swim, one arc to a roof / fence / tree / pond), no swarm
+//   createPoser(group, rig).play('lie' | 'sleep' | 'eat' | 'drink' | 'stand' | 'lean' | 'shake' | 'startle' | 'hop_up')   farm pose clips
+//   loadYoung('calf' | 'lamb' | 'piglet' | 'kid' | 'foal', { groundAt })   young ones by bone scale — import js/young.js itself (it
+//                                      loads data/rigs.json like js/models.js); chicks / ducklings: makeBird('chick' | 'duckling')
+//   createFarmAnimals({ buildings, pastures, ponds, obstacles, seed })   farm animals' days (js/farm.js, pure): out on fair days, in at
+//                                      rain / dusk, herds through pasture gates, the young with their mother, the dog's dusk round
 export { FAUNA, faunaList, faunaFor, faunaKind, faunaBiomes, planFauna, perchesFromTrees, drawnBy, activeShare, STATUS_LABEL, LEVELS, BIRD_KINDS, CRITTER_KINDS } from './plan.js';
 export { BIRDS, birdSpec, birdMesh, birdCalibration, headDeform } from './birds.js';
 export { CRITTERS, critterSpec, critterMesh } from './critters.js';
@@ -30,5 +37,9 @@ export { createFlock, FLOCK_PRESETS, FLOCK_PRESET_OF } from './flocking.js';
 export { createFlockingSim } from './flocking-sim.js';
 export { createGait } from './gait.js';
 export { attachRider, measureSeat } from './rider.js';
+export { planValleyBirds, perchesFromFences } from './valley.js';
+export { makeValleyBirds, perchesFromRoofs, valleyLookNames, VALLEY_LOOK } from './valley-draw.js';
+export { createPoser, POSE_CLIPS } from './poses.js';
+export { createFarmAnimals, FARM_KINDS, FARM_LOOK, FARM_DAY, YOUNG_SCALE, pastureFence, gatePoints } from './farm.js';
 export { GAITS, gaitClock, pickGait, gaitSpeeds } from './gait-core.js';
 export { faunaMaterial } from './material.js';

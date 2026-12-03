@@ -262,6 +262,25 @@
    "statusNote": "new kit"
   },
   {
+   "id": "vehiclekit",
+   "group": "world",
+   "title": "Vehicle Kit",
+   "href": "vehiclekit/",
+   "folder": "vehiclekit",
+   "summary": "Painted country vehicles from the years before mobile phones, built in code from part lists on one painted picture: a bicycle with a front basket, a round-lamp hatchback, a pickup truck with a wooden bed, a jeep with a canvas top and a spare wheel, a box truck, an old open tractor and one with a cab, a farm trailer and a livestock trailer, and eight tractor attachments (tiller, wide tiller, seeder, water tank, pull-type harvester, mower, log grapple, snow plough). Curated colour swaps, mud after rain, wheels that roll and steer, and seats with hand and foot points for drivers, passengers and riders, tow hitches, pet spots and crate spaces. A turntable, a line-up beside a person-height post, a top-down view and the farm game's pixel-art look.",
+   "status": "prototype",
+   "date": "2026-12-02",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "vehicles",
+    "procedural",
+    "textured",
+    "review"
+   ],
+   "statusNote": "new kit"
+  },
+  {
    "id": "worldbuild",
    "group": "world",
    "title": "World Build",

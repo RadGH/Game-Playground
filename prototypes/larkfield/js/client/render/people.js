@@ -12,7 +12,8 @@
 // water = Interact, plant = Crouch, harvest = PickUp_Table; round 2 adds the pose clips).
 //
 //   const people = createPeople(scene, { tune, quality, style })      style(root) = the pixel pass's material patch
-//   people.sync([{ id, look, pos: [x, y, z], yaw, clip?, speed? }], focus [x, y, z])   once a frame, after moving
+//   people.sync([{ id, look, pos: [x, y, z], yaw, clip?, speed?, hidden? }], focus [x, y, z])   once a frame, after moving
+//                                             (hidden: keep the body, don't draw it — the farmer inside a closed cab)
 //   people.update(dt) · people.get(id) → { tabard, group } | null · people.gesture(id, name) · people.ready(id) → promise
 //   people.pin(id, look) / people.unpin(id)   keep a body for someone who is NOT near (the TV presenter, a shop keeper's
 //                                             portrait): loaded and posed like everyone, never drawn in the world (R2)
@@ -81,7 +82,7 @@ export function createPeople(scene, { tune = () => null, quality = 'medium', sty
       for (const s of list) {
         let p = P.get(s.id);
         if (!p) { p = { id: s.id, root: new THREE.Group(), body: null, pending: false }; p.root.name = 'person ' + s.id; group.add(p.root); P.set(s.id, p); }
-        p.look = s.look; p.pos = s.pos; p.yaw = s.yaw ?? 0; p.clip = s.clip; p.speed = s.speed ?? 0; p.me = !!s.me;
+        p.look = s.look; p.pos = s.pos; p.yaw = s.yaw ?? 0; p.clip = s.clip; p.speed = s.speed ?? 0; p.me = !!s.me; p.hidden = !!s.hidden;
         p.root.position.set(s.pos[0], s.pos[1], s.pos[2]); p.root.rotation.y = p.yaw;
         seen.add(s.id);
       }
@@ -94,7 +95,7 @@ export function createPeople(scene, { tune = () => null, quality = 'medium', sty
       for (const [id, p] of P) if (!seen.has(id)) { release(p); group.remove(p.root); P.delete(id); }
       // the budget: the farmer, then the nearest within reach
       const ranked = [...P.values()].map(p => [p, p.me ? -1 : p.only ? 0 : Math.hypot(p.pos[0] - focus[0], p.pos[2] - focus[2])]).sort((a, b) => a[1] - b[1]);
-      ranked.forEach(([p, d], i) => { p.want = p.me || p.only || (i < max() && d < far()); p.root.visible = p.want && !p.only; });
+      ranked.forEach(([p, d], i) => { p.want = p.me || p.only || (i < max() && d < far()); p.root.visible = p.want && !p.only && !p.hidden; });
       for (const [p] of ranked) if (!p.want && p.body) release(p);
       if (!loading) { const next = ranked.find(([p]) => p.want && !p.body && !p.pending); if (next) give(next[0]); }
     },

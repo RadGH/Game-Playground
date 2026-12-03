@@ -1,97 +1,344 @@
 {
-  "_doc": "Vehicles (PLAN §2.6; no fuel, no wear, no crash damage). speed = top m/s (tuning vehicles.speed.<id> wins); accel / brake m/s²; wheelbase m; steerMax rad; hitch and seatPoints in model metres; bed.slots = crates; size = [length, width] m (the never-hurt bubble); look = Vehicle Kit art. Helper V owns this file from round 3.",
-  "bicycle": {
-    "name": "Bicycle",
-    "price": 0,
-    "seats": 1,
-    "crates": 1,
-    "offroad": "tracks",
-    "speed": 9,
-    "accel": 3,
-    "brake": 6,
-    "wheelbase": 1.05,
-    "steerMax": 0.7,
-    "hitch": null,
-    "bed": {
-      "slots": 1,
-      "kind": "basket"
-    },
-    "seatPoints": [
-      [
-        0,
-        1,
-        -0.1
-      ]
-    ],
-    "petSeat": null,
-    "size": [
-      1.8,
-      0.6
-    ],
-    "unlock": {
-      "gift": "calvin",
-      "day": 3
-    },
-    "shop": null,
-    "look": {
-      "kit": "vehiclekit",
-      "art": "bicycle",
-      "paints": [
-        "green",
-        "red",
-        "cream"
-      ]
-    }
+ "_doc": "Vehicles (PLAN §2.6; no fuel, no wear, no crash damage). Helper V owns this file. speed = top m/s (tuning vehicles.speed.<id> wins); reverse = top m/s backwards; accel / brake m/s²; wheelbase m; rearAxle = z of the back axle (the vehicle turns about it); steerMax rad (front wheels); offroad: tracks | no | light | yes | trails (grip per surface: js/sim/vehicle.js GRIP); size = [length, width] m of the footprint, centre = its z (the never-hurt boxes); seatPoints / hitch / mount / front in model metres (+z the front, +x the vehicle's left; seat 0 = the driver) = the Vehicle Kit's sockets (tests/sim/vehicle-data.test.mjs checks them against vehiclekit/js/models.js); poses = the Tabard pose per seat; bed.slots = crate spaces; petSeat = seat | bed | fender; look = Vehicle Kit art + its paints.",
+ "_garage": {
+  "_doc": "The farm garage (PLAN §2.6: 2 bays at the start, 4 with the Garage extension). Farm-local metres from the farm middle (map.json farm.origin; x east, z south), [x, z, yaw]: in front of Abel's barn, facing the yard. New vehicles arrive here; Garage → Bring it home and the overnight rule (a vehicle left off the farm) park here; the hose by the bays washes the mud off. Read by js/sim/garage.js.",
+  "bays": [[22, -12, 0], [27.5, -12, 0]],
+  "extension": [[33, -12, 0], [38.5, -12, 0]],
+  "hose": [25, -16]
+ },
+ "bicycle": {
+  "name": "Bicycle",
+  "price": 0,
+  "seats": 1,
+  "crates": 1,
+  "offroad": "tracks",
+  "speed": 9,
+  "reverse": 1.5,
+  "accel": 3,
+  "brake": 6,
+  "wheelbase": 1.05,
+  "rearAxle": -0.525,
+  "steerMax": 0.7,
+  "size": [1.8, 0.62],
+  "centre": 0,
+  "hitch": null,
+  "mount": null,
+  "front": null,
+  "bed": {
+   "slots": 1,
+   "kind": "basket"
   },
-  "pickup": {
-    "name": "Pickup truck",
-    "price": 12000,
-    "seats": 2,
-    "crates": 8,
-    "offroad": "light",
-    "speed": 18,
-    "accel": 6,
-    "brake": 9,
-    "wheelbase": 3.2,
-    "steerMax": 0.6,
-    "hitch": [
-      0,
-      0.5,
-      -2.9
-    ],
-    "bed": {
-      "slots": 8
-    },
-    "seatPoints": [
-      [
-        -0.4,
-        1,
-        0.3
-      ],
-      [
-        0.4,
-        1,
-        0.3
-      ]
-    ],
-    "petSeat": "bed",
-    "size": [
-      5.4,
-      2.05
-    ],
-    "unlock": {
-      "farmLevel": 4
-    },
-    "shop": "pikes",
-    "look": {
-      "kit": "vehiclekit",
-      "art": "pickup",
-      "paints": [
-        "sage",
-        "cream",
-        "red",
-        "navy"
-      ]
-    }
+  "seatPoints": [
+   [0, 0.99, -0.24]
+  ],
+  "poses": [
+   "pedal"
+  ],
+  "petSeat": null,
+  "unlock": {
+   "gift": "calvin",
+   "day": 3
+  },
+  "shop": null,
+  "look": {
+   "kit": "vehiclekit",
+   "art": "bicycle",
+   "paints": [
+    "green",
+    "red",
+    "cream",
+    "navy",
+    "sky"
+   ]
   }
+ },
+ "hatchback": {
+  "name": "Abel's old hatchback",
+  "price": 800,
+  "seats": 4,
+  "crates": 4,
+  "offroad": "no",
+  "speed": 20,
+  "reverse": 4,
+  "accel": 5,
+  "brake": 9,
+  "wheelbase": 2.4,
+  "rearAxle": -1.18,
+  "steerMax": 0.6,
+  "size": [3.98, 1.8],
+  "centre": 0,
+  "hitch": [0, 0.45, -2],
+  "mount": null,
+  "front": null,
+  "bed": {
+   "slots": 4,
+   "kind": "boot"
+  },
+  "seatPoints": [
+   [0.36, 0.62, -0.25],
+   [-0.36, 0.62, -0.25],
+   [0.36, 0.62, -1.1],
+   [-0.36, 0.62, -1.1]
+  ],
+  "poses": [
+   "drive",
+   "sit",
+   "sit",
+   "sit"
+  ],
+  "petSeat": "seat",
+  "unlock": {
+   "day": 6,
+   "fix": "pikes"
+  },
+  "shop": "pikes",
+  "note": "Found dusty in the barn; Pike fixes it for 800.",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "hatchback",
+   "paints": [
+    "mustard",
+    "sky",
+    "sage",
+    "red",
+    "cream",
+    "brown"
+   ]
+  }
+ },
+ "pickup": {
+  "name": "Pickup truck",
+  "price": 12000,
+  "seats": 2,
+  "crates": 8,
+  "offroad": "light",
+  "speed": 18,
+  "reverse": 4,
+  "accel": 6,
+  "brake": 9,
+  "wheelbase": 3.2,
+  "rearAxle": -1.6,
+  "steerMax": 0.6,
+  "size": [5.56, 2.2],
+  "centre": -0.05,
+  "hitch": [0, 0.5, -2.78],
+  "mount": null,
+  "front": null,
+  "bed": {
+   "slots": 8,
+   "kind": "bed"
+  },
+  "seatPoints": [
+   [0.42, 0.95, -0.05],
+   [-0.42, 0.95, -0.05]
+  ],
+  "poses": [
+   "drive",
+   "sit"
+  ],
+  "petSeat": "bed",
+  "unlock": {
+   "farmLevel": 4
+  },
+  "shop": "pikes",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "pickup",
+   "paints": [
+    "sage",
+    "cream",
+    "red",
+    "navy",
+    "sky",
+    "orange"
+   ]
+  }
+ },
+ "jeep": {
+  "name": "Jeep",
+  "price": 9000,
+  "seats": 4,
+  "crates": 3,
+  "offroad": "yes",
+  "speed": 17,
+  "reverse": 4,
+  "accel": 6,
+  "brake": 9,
+  "wheelbase": 2.3,
+  "rearAxle": -1.15,
+  "steerMax": 0.62,
+  "size": [4.04, 1.76],
+  "centre": -0.05,
+  "hitch": [0, 0.52, -1.98],
+  "mount": null,
+  "front": null,
+  "bed": {
+   "slots": 3,
+   "kind": "tub"
+  },
+  "seatPoints": [
+   [0.4, 0.86, -0.18],
+   [-0.4, 0.86, -0.18],
+   [0.3, 0.86, -0.98],
+   [-0.3, 0.86, -0.98]
+  ],
+  "poses": [
+   "drive",
+   "sit",
+   "sit",
+   "sit"
+  ],
+  "petSeat": "seat",
+  "unlock": {
+   "farmLevel": 5
+  },
+  "shop": "pikes",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "jeep",
+   "paints": [
+    "olive",
+    "sand",
+    "green",
+    "navy",
+    "red"
+   ]
+  }
+ },
+ "horse": {
+  "name": "Horse",
+  "price": 5000,
+  "seats": 1,
+  "crates": 2,
+  "offroad": "trails",
+  "speed": 12,
+  "reverse": 1.5,
+  "accel": 4,
+  "brake": 8,
+  "wheelbase": 1.4,
+  "rearAxle": -0.7,
+  "steerMax": 0.9,
+  "size": [2.4, 0.8],
+  "centre": 0,
+  "hitch": null,
+  "mount": null,
+  "front": null,
+  "bed": {
+   "slots": 2,
+   "kind": "saddlebags"
+  },
+  "seatPoints": [
+   [0, 1.55, -0.1]
+  ],
+  "poses": [
+   "ride"
+  ],
+  "petSeat": null,
+  "unlock": {
+   "farmLevel": 7,
+   "building": "stable"
+  },
+  "shop": "pens",
+  "look": {
+   "kit": "faunakit",
+   "art": "horse",
+   "note": "helper F: the fal riding horse with attachRider"
+  }
+ },
+ "boxtruck": {
+  "name": "Box truck",
+  "price": 30000,
+  "seats": 2,
+  "crates": 30,
+  "offroad": "no",
+  "speed": 15,
+  "reverse": 3.5,
+  "accel": 4,
+  "brake": 7,
+  "wheelbase": 4.45,
+  "rearAxle": -2.2,
+  "steerMax": 0.55,
+  "size": [7.55, 2.74],
+  "centre": 0,
+  "hitch": null,
+  "mount": null,
+  "front": null,
+  "bed": {
+   "slots": 30,
+   "kind": "box"
+  },
+  "seatPoints": [
+   [0.55, 1.35, 2.3],
+   [-0.55, 1.35, 2.3]
+  ],
+  "poses": [
+   "drive",
+   "sit"
+  ],
+  "petSeat": "seat",
+  "unlock": {
+   "farmLevel": 9,
+   "project": "halt"
+  },
+  "shop": "pikes",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "boxtruck",
+   "paints": [
+    "navy",
+    "red",
+    "green",
+    "brown",
+    "sky"
+   ]
+  }
+ },
+ "tractor": {
+  "name": "Tractor",
+  "price": 25000,
+  "seats": 2,
+  "crates": 0,
+  "offroad": "yes",
+  "speed": 8,
+  "reverse": 3,
+  "accel": 3,
+  "brake": 6,
+  "wheelbase": 2.05,
+  "rearAxle": -0.6,
+  "steerMax": 0.7,
+  "size": [3.47, 2],
+  "centre": 0.29,
+  "hitch": [0, 0.48, -1.38],
+  "mount": [0, 0.5, -1.38],
+  "front": [0, 0.5, 2.05],
+  "bed": {
+   "slots": 0,
+   "kind": null
+  },
+  "seatPoints": [
+   [0, 1.27, -0.82],
+   [0.78, 1.53, -0.6]
+  ],
+  "poses": [
+   "drive",
+   "stand"
+  ],
+  "petSeat": "fender",
+  "unlock": {
+   "farmLevel": 6
+  },
+  "shop": "pikes",
+  "note": "Calvin's heart-10 plans take 30 % off. The cab version (look.cab) is an upgrade at Pike's.",
+  "look": {
+   "kit": "vehiclekit",
+   "art": "tractor_red",
+   "cab": "tractor_cab",
+   "paints": [
+    "tractor_red",
+    "tractor_green",
+    "orange",
+    "steel_grey"
+   ]
+  }
+ }
 }

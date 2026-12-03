@@ -1,0 +1,36 @@
+{
+  "_doc": "Dunmore Tackle (round 3): the counter, a rod rack and the bait barrel; Fergus's rooms at the back behind a wall (bed, armchair, table, stove).",
+  "id": "tackle",
+  "name": "Dunmore Tackle",
+  "size": [9,
+    6],
+  "door": 0,
+  "walls": [{ "a": [-4.5, 3.4], "b": [4.5, 3.4], "gaps": [[6.3, 7.7]]
+    }],
+  "furniture": [{ "id": "counter", "kind": "counter", "at": [-1.6, 1.9], "size": [3, 0.8], "h": 1, "piece": "shop-counter", "facing": 0
+    },
+    { "id": "rods", "kind": "rod_rack", "at": [3.9, 1.6], "size": [0.5, 1.6], "h": 2.2, "piece": "rod-rack", "facing": 90
+    },
+    { "id": "bait", "kind": "barrel", "at": [-4, 0.7], "size": [0.7, 0.7], "h": 0.9, "piece": "barrel", "facing": 0
+    },
+    { "id": "fergus_bed", "kind": "bed", "at": [-3.4, 5.1], "size": [2, 1.4], "h": 0.6, "piece": "bed", "facing": 90
+    },
+    { "id": "fergus_arm", "kind": "armchair", "at": [0.4, 5.35], "size": [0.9, 0.9], "h": 1, "piece": "armchair", "facing": 0
+    },
+    { "id": "fergus_table", "kind": "table", "at": [2.6, 5.4], "size": [1.8, 0.8], "h": 0.76, "piece": "dining-table", "facing": 0
+    }],
+  "spots": {
+    "counter": { "kind": "counter", "at": [-1.6, 2.7], "facing": 0, "use": ["keep_shop"]
+    },
+    "till": { "kind": "counter", "at": [-1.6, 1.05], "facing": 180, "use": ["shop"]
+    },
+    "rods": { "kind": "browse", "at": [3.1, 1.6], "facing": -90, "use": ["browse"]
+    },
+    "fergus_bed": { "kind": "bed", "at": [-1.8, 4.6], "facing": 90, "use": ["sleep"]
+    },
+    "fergus_armchair": { "kind": "armchair", "at": [0.4, 4.3], "facing": 180, "use": ["sit"]
+    },
+    "fergus_table": { "kind": "chair", "at": [2.6, 4.4], "facing": 180, "use": ["eat"]
+    }
+  }
+}

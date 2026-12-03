@@ -478,14 +478,57 @@
    "tea": {
     "ref": "interior:tea",
     "at": [
-     38.64,
+     33.6,
      9.87,
-     47.2
+     48.4
     ],
     "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     33.4,
+     9.87,
+     49.95
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     37.2,
+     9.87,
+     50
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "shelves": {
+    "ref": "interior:shelves",
+    "at": [
+     39.3,
+     9.87,
+     48.8
+    ],
+    "kind": "browse",
+    "facing": 4.713,
+    "inside": true
+   },
+   "cooking_shelf": {
+    "ref": "interior:cooking_shelf",
+    "at": [
+     32.7,
+     9.87,
+     47.8
+    ],
+    "kind": "browse",
+    "facing": 1.571,
+    "inside": true
    }
   },
   "anchors": {
@@ -532,6 +575,7 @@
     }
    }
   },
+  "interior": "library",
   "at": [
    36,
    9.87,
@@ -572,6 +616,39 @@
     "kind": "door",
     "facing": 0,
     "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     54.8,
+     9.87,
+     47.7
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     54.8,
+     9.87,
+     49.5
+    ],
+    "kind": "counter",
+    "facing": 6.284,
+    "inside": true
+   },
+   "sewing": {
+    "ref": "interior:sewing",
+    "at": [
+     59.8,
+     9.87,
+     47.95
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
    }
   },
   "anchors": {
@@ -596,6 +673,7 @@
     }
    }
   },
+  "interior": "tailor",
   "at": [
    57,
    9.87,
@@ -652,14 +730,46 @@
    "counter": {
     "ref": "interior:counter",
     "at": [
-     78.66,
+     76.4,
      9.87,
      48.4
     ],
     "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "ovens": {
+    "ref": "interior:ovens",
+    "at": [
+     77.8,
+     9.87,
+     47.6
+    ],
+    "kind": "work",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     76.4,
+     9.87,
+     50
+    ],
+    "kind": "counter",
+    "facing": 6.284,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     80.6,
+     9.87,
+     49.8
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
    }
   },
   "anchors": {
@@ -706,6 +816,7 @@
     }
    }
   },
+  "interior": "bakery",
   "at": [
    78,
    9.87,
@@ -782,6 +893,50 @@
     "inside": true
    },
    "back_room": {
+    "ref": "interior:stock_room",
+    "at": [
+     115,
+     9.87,
+     47
+    ],
+    "kind": "work",
+    "facing": 6.284,
+    "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     117.8,
+     9.87,
+     48.9
+    ],
+    "kind": "counter",
+    "facing": 6.284,
+    "inside": true
+   },
+   "shelves": {
+    "ref": "interior:shelves",
+    "at": [
+     124.6,
+     9.87,
+     48.4
+    ],
+    "kind": "browse",
+    "facing": 4.713,
+    "inside": true
+   },
+   "radios": {
+    "ref": "interior:radios",
+    "at": [
+     123.4,
+     9.87,
+     47.4
+    ],
+    "kind": "browse",
+    "facing": 6.284,
+    "inside": true
+   },
+   "stock_room": {
     "ref": "interior:stock_room",
     "at": [
      115,
@@ -897,6 +1052,50 @@
     "kind": "door",
     "facing": 1.571,
     "inside": false
+   },
+   "browse": {
+    "ref": "interior:browse",
+    "at": [
+     125.7,
+     9.87,
+     21
+    ],
+    "kind": "browse",
+    "facing": 1.571,
+    "inside": true
+   },
+   "stall_1": {
+    "ref": "interior:stall_1",
+    "at": [
+     126.5,
+     9.87,
+     18.2
+    ],
+    "kind": "counter",
+    "facing": -1.571,
+    "inside": true
+   },
+   "stall_2": {
+    "ref": "interior:stall_2",
+    "at": [
+     126.5,
+     9.87,
+     24.4
+    ],
+    "kind": "counter",
+    "facing": -1.571,
+    "inside": true
+   },
+   "bench": {
+    "ref": "interior:bench",
+    "at": [
+     125.7,
+     9.87,
+     26.8
+    ],
+    "kind": "bench",
+    "facing": -3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -919,6 +1118,7 @@
     }
    }
   },
+  "interior": "market_hall",
   "at": [
    131.6,
    9.87,
@@ -985,14 +1185,46 @@
    "chair": {
     "ref": "interior:chair",
     "at": [
-     150,
+     149,
      9.87,
-     15.9
+     13.3
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "lectern": {
+    "ref": "interior:lectern",
+    "at": [
+     152.2,
+     9.87,
+     13.5
+    ],
+    "kind": "stand",
+    "facing": 3.142,
+    "inside": true
+   },
+   "seats": {
+    "ref": "interior:seats",
+    "at": [
+     149.2,
+     9.87,
+     16.05
     ],
     "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
+   },
+   "ledger": {
+    "ref": "interior:ledger",
+    "at": [
+     145.4,
+     9.87,
+     13.9
+    ],
+    "kind": "browse",
+    "facing": 1.571,
+    "inside": true
    }
   },
   "anchors": {
@@ -1057,6 +1289,7 @@
     }
    }
   },
+  "interior": "council",
   "at": [
    151.5,
    9.87,
@@ -1097,6 +1330,39 @@
     "kind": "door",
     "facing": -1.571,
     "inside": false
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     175.55,
+     9.87,
+     23
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "cot": {
+    "ref": "interior:cot",
+    "at": [
+     175.9,
+     9.87,
+     18.75
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true
+   },
+   "bench": {
+    "ref": "interior:bench",
+    "at": [
+     175.2,
+     9.87,
+     25.15
+    ],
+    "kind": "bench",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -1121,6 +1387,7 @@
     }
    }
   },
+  "interior": "clinic",
   "at": [
    171.9,
    9.87,
@@ -1188,74 +1455,112 @@
    "counter": {
     "ref": "interior:counter",
     "at": [
-     180.66,
+     178.6,
      9.87,
-     48.4
+     47.75
     ],
     "kind": "counter",
-    "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "facing": 3.142,
+    "inside": true
    },
    "flat": {
     "ref": "interior:upstairs",
     "at": [
-     179.34,
+     184,
      9.87,
-     47.8
+     48.7
     ],
     "kind": "bed",
+    "facing": 4.713,
+    "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     178.6,
+     9.87,
+     49.5
+    ],
+    "kind": "counter",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
+   },
+   "upstairs": {
+    "ref": "interior:upstairs",
+    "at": [
+     184,
+     9.87,
+     48.7
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true
+   },
+   "press": {
+    "ref": "interior:press",
+    "at": [
+     182.4,
+     9.87,
+     48.4
+    ],
+    "kind": "work",
+    "facing": 6.284,
+    "inside": true
+   },
+   "bench": {
+    "ref": "interior:bench",
+    "at": [
+     183.15,
+     9.87,
+     50.2
+    ],
+    "kind": "bench",
+    "facing": 4.713,
+    "inside": true
    },
    "table": {
     "ref": "interior:table",
     "at": [
-     177.36,
+     180.6,
      9.87,
-     49
+     47.4
     ],
     "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "bed": {
     "ref": "interior:bed",
     "at": [
-     181.32,
+     184,
      9.87,
-     49.6
+     48.7
     ],
     "kind": "bed",
-    "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "facing": 4.713,
+    "inside": true
    },
    "desk": {
     "ref": "interior:desk",
     "at": [
-     178.68,
+     176.3,
      9.87,
-     50.2
+     47.6
     ],
     "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "armchair": {
     "ref": "interior:armchair",
     "at": [
-     179.34,
+     183.15,
      9.87,
-     49
+     50.2
     ],
     "kind": "armchair",
-    "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "facing": 4.713,
+    "inside": true
    },
    "house": {
     "ref": "post-office.post-office-door",
@@ -1334,6 +1639,7 @@
     }
    }
   },
+  "interior": "post_office",
   "at": [
    180,
    9.87,
@@ -1393,26 +1699,101 @@
    "fireside": {
     "ref": "interior:fireside",
     "at": [
-     201.04,
+     205,
      9.87,
-     49.7
+     49.2
     ],
     "kind": "armchair",
-    "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "facing": 4.713,
+    "inside": true
    },
    "chess": {
     "ref": "interior:chess",
     "at": [
-     200.08,
+     202,
      9.87,
-     47.5
+     49
     ],
     "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     204.2,
+     9.87,
+     43.6
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "bar": {
+    "ref": "interior:bar",
+    "at": [
+     204.2,
+     9.87,
+     46.1
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "fireside_2": {
+    "ref": "interior:fireside_2",
+    "at": [
+     205,
+     9.87,
+     46.8
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "darts": {
+    "ref": "interior:darts",
+    "at": [
+     202.6,
+     9.87,
+     50.4
+    ],
+    "kind": "stand",
+    "facing": 1.571,
+    "inside": true
+   },
+   "hol_bed": {
+    "ref": "interior:hol_bed",
+    "at": [
+     197.4,
+     9.87,
+     45.7
+    ],
+    "kind": "bed",
+    "facing": 6.284,
+    "inside": true
+   },
+   "hol_table": {
+    "ref": "interior:hol_table",
+    "at": [
+     197.6,
+     9.87,
+     49.8
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "hol_armchair": {
+    "ref": "interior:hol_armchair",
+    "at": [
+     197.55,
+     9.87,
+     46.6
+    ],
+    "kind": "armchair",
+    "facing": 1.571,
+    "inside": true
    }
   },
   "anchors": {
@@ -1456,6 +1837,7 @@
     }
    }
   },
+  "interior": "inn",
   "at": [
    203.5,
    9.87,
@@ -1485,6 +1867,39 @@
     "kind": "door",
     "facing": 0,
     "inside": false
+   },
+   "stage": {
+    "ref": "interior:stage",
+    "at": [
+     226.5,
+     9.87,
+     48.7
+    ],
+    "kind": "stand",
+    "facing": 6.284,
+    "inside": true
+   },
+   "floor": {
+    "ref": "interior:floor",
+    "at": [
+     227.5,
+     9.87,
+     50
+    ],
+    "kind": "stand",
+    "facing": 6.284,
+    "inside": true
+   },
+   "piano": {
+    "ref": "interior:piano",
+    "at": [
+     232.6,
+     9.87,
+     47.95
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
    }
   },
   "anchors": {
@@ -1498,6 +1913,7 @@
     "name": "Dance hall door"
    }
   },
+  "interior": "dance_hall",
   "at": [
    229.5,
    9.87,
@@ -1546,14 +1962,46 @@
    "choir": {
     "ref": "interior:choir",
     "at": [
-     251.8,
+     248.8,
      9.87,
-     47.6
+     41.5
+    ],
+    "kind": "stand",
+    "facing": 3.142,
+    "inside": true
+   },
+   "lectern": {
+    "ref": "interior:lectern",
+    "at": [
+     251.2,
+     9.87,
+     40.8
+    ],
+    "kind": "stand",
+    "facing": 3.142,
+    "inside": true
+   },
+   "pew": {
+    "ref": "interior:pew",
+    "at": [
+     248.8,
+     9.87,
+     49.8
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "aisle": {
+    "ref": "interior:aisle",
+    "at": [
+     251.6,
+     9.87,
+     46
     ],
     "kind": "stand",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
    }
   },
   "anchors": {
@@ -1584,6 +2032,7 @@
     }
    }
   },
+  "interior": "chapel",
   "at": [
    251.5,
    9.87,
@@ -1625,6 +2074,39 @@
     "kind": "door",
     "facing": 3.142,
     "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     48.4,
+     9.87,
+     71.25
+    ],
+    "kind": "counter",
+    "facing": 0,
+    "inside": true
+   },
+   "vats": {
+    "ref": "interior:vats",
+    "at": [
+     43.4,
+     9.87,
+     71.95
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     48.4,
+     9.87,
+     69.55
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -1650,6 +2132,7 @@
     }
    }
   },
+  "interior": "creamery",
   "at": [
    46,
    9.87,
@@ -1700,6 +2183,17 @@
      69.4
     ],
     "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   },
+   "workshop": {
+    "ref": "building-yard.brennick-building-yard-door",
+    "at": [
+     73,
+     9.87,
+     70.9
+    ],
+    "kind": "door",
     "facing": 3.142,
     "inside": false
    }
@@ -1799,6 +2293,17 @@
     ],
     "kind": "parking",
     "facing": 1.571,
+    "inside": false
+   },
+   "counter": {
+    "ref": "garage.pike-s-garage-hardware-door",
+    "at": [
+     95,
+     9.87,
+     68.4
+    ],
+    "kind": "door",
+    "facing": 3.142,
     "inside": false
    }
   },
@@ -1936,50 +2441,68 @@
    "booth_1": {
     "ref": "interior:booth_1",
     "at": [
-     122.08,
+     120.05,
      9.87,
-     72.8
+     69.4
     ],
     "kind": "booth",
-    "facing": 3.142,
-    "inside": true,
-    "exact": false
+    "facing": -1.571,
+    "inside": true
    },
    "booth_2": {
     "ref": "interior:booth_2",
     "at": [
-     123.04,
+     120.05,
      9.87,
-     71
+     72.2
     ],
     "kind": "booth",
-    "facing": 3.142,
-    "inside": true,
-    "exact": false
+    "facing": -1.571,
+    "inside": true
    },
    "counter": {
     "ref": "interior:counter",
     "at": [
-     123.04,
+     124.4,
      9.87,
-     71.6
+     72.35
     ],
     "kind": "counter",
-    "facing": 3.142,
-    "inside": true,
-    "exact": false
+    "facing": 0,
+    "inside": true
    },
    "kitchen": {
     "ref": "interior:kitchen",
     "at": [
-     123.04,
+     128.6,
      9.87,
-     71
+     72.6
     ],
-    "kind": "work",
+    "kind": "stove",
     "facing": 3.142,
-    "inside": true,
-    "exact": false
+    "inside": true
+   },
+   "stool": {
+    "ref": "interior:stool",
+    "at": [
+     124.4,
+     9.87,
+     69.7
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     127.6,
+     9.87,
+     70.35
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -2092,6 +2615,7 @@
     "vehicle": "pickup"
    }
   },
+  "interior": "kettle",
   "at": [
    122.5,
    9.87,
@@ -2177,6 +2701,39 @@
     "kind": "work",
     "facing": 3.142,
     "inside": false
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     180.8,
+     9.87,
+     74.6
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "seeds": {
+    "ref": "interior:seeds",
+    "at": [
+     174.4,
+     9.87,
+     73.9
+    ],
+    "kind": "browse",
+    "facing": 1.571,
+    "inside": true
+   },
+   "sacks": {
+    "ref": "interior:sacks",
+    "at": [
+     183.1,
+     9.87,
+     72.9
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": true
    }
   },
   "anchors": {
@@ -2396,6 +2953,50 @@
     "kind": "work",
     "facing": 3.142,
     "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     235.6,
+     9.87,
+     74.25
+    ],
+    "kind": "counter",
+    "facing": 0,
+    "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     235.6,
+     9.87,
+     72.55
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "benches": {
+    "ref": "interior:benches",
+    "at": [
+     231.2,
+     9.87,
+     72.5
+    ],
+    "kind": "browse",
+    "facing": 3.142,
+    "inside": true
+   },
+   "glasshouse": {
+    "ref": "interior:glasshouse",
+    "at": [
+     233,
+     9.87,
+     74.4
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -2442,6 +3043,7 @@
     }
    }
   },
+  "interior": "nursery",
   "at": [
    234,
    9.87,
@@ -2482,6 +3084,39 @@
     "kind": "door",
     "facing": 3.142,
     "inside": false
+   },
+   "board": {
+    "ref": "interior:board",
+    "at": [
+     258.8,
+     9.87,
+     73.7
+    ],
+    "kind": "stand",
+    "facing": 0,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     261.6,
+     9.87,
+     72.5
+    ],
+    "kind": "chair",
+    "facing": 0,
+    "inside": true
+   },
+   "pupil": {
+    "ref": "interior:pupil",
+    "at": [
+     259.6,
+     9.87,
+     72.15
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -2506,6 +3141,7 @@
     }
    }
   },
+  "interior": "school",
   "at": [
    256.5,
    9.87,
@@ -2568,6 +3204,105 @@
     "kind": "work",
     "facing": -1.571,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     162.05,
+     9.87,
+     80.8
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     160.95,
+     9.87,
+     80.7
+    ],
+    "kind": "dresser",
+    "facing": 0,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     160.55,
+     9.87,
+     81.3
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     163.25,
+     9.87,
+     87.9
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     163.25,
+     9.87,
+     86.8
+    ],
+    "kind": "fridge",
+    "facing": 4.713,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     160.35,
+     9.87,
+     87.2
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     161.5,
+     9.87,
+     85
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     160.15,
+     9.87,
+     85
+    ],
+    "kind": "tv",
+    "facing": 1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     159.75,
+     9.87,
+     87.3
+    ],
+    "kind": "radio",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -2609,6 +3344,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_1",
   "at": [
    157.65,
    9.87,
@@ -2671,6 +3407,105 @@
     "kind": "work",
     "facing": -1.571,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     162.05,
+     9.87,
+     97.8
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     160.95,
+     9.87,
+     97.7
+    ],
+    "kind": "dresser",
+    "facing": 0,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     160.55,
+     9.87,
+     98.3
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     163.25,
+     9.87,
+     104.9
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     163.25,
+     9.87,
+     103.8
+    ],
+    "kind": "fridge",
+    "facing": 4.713,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     160.35,
+     9.87,
+     104.2
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     161.5,
+     9.87,
+     102
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     160.15,
+     9.87,
+     102
+    ],
+    "kind": "tv",
+    "facing": 1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     159.75,
+     9.87,
+     104.3
+    ],
+    "kind": "radio",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -2712,6 +3547,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_2",
   "at": [
    157.65,
    9.87,
@@ -2774,6 +3610,105 @@
     "kind": "work",
     "facing": -1.571,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     162.05,
+     9.87,
+     114.8
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     160.95,
+     9.87,
+     114.7
+    ],
+    "kind": "dresser",
+    "facing": 0,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     160.55,
+     9.87,
+     115.3
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     163.25,
+     9.87,
+     121.9
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     163.25,
+     9.87,
+     120.8
+    ],
+    "kind": "fridge",
+    "facing": 4.713,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     160.35,
+     9.87,
+     121.2
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     161.5,
+     9.87,
+     119
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     160.15,
+     9.87,
+     119
+    ],
+    "kind": "tv",
+    "facing": 1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     159.75,
+     9.87,
+     121.3
+    ],
+    "kind": "radio",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -2815,6 +3750,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_3",
   "at": [
    157.65,
    9.87,
@@ -2877,6 +3813,105 @@
     "kind": "work",
     "facing": -1.571,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     162.05,
+     9.87,
+     131.8
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     160.95,
+     9.87,
+     131.7
+    ],
+    "kind": "dresser",
+    "facing": 0,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     160.55,
+     9.87,
+     132.3
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     163.25,
+     9.87,
+     138.9
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     163.25,
+     9.87,
+     137.8
+    ],
+    "kind": "fridge",
+    "facing": 4.713,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     160.35,
+     9.87,
+     138.2
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     161.5,
+     9.87,
+     136
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     160.15,
+     9.87,
+     136
+    ],
+    "kind": "tv",
+    "facing": 1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     159.75,
+     9.87,
+     138.3
+    ],
+    "kind": "radio",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -2918,6 +3953,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_4",
   "at": [
    157.65,
    9.87,
@@ -2980,6 +4016,105 @@
     "kind": "work",
     "facing": 1.571,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     137.95,
+     9.87,
+     119.2
+    ],
+    "kind": "bed",
+    "facing": 1.571,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     139.05,
+     9.87,
+     119.3
+    ],
+    "kind": "dresser",
+    "facing": -3.142,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     139.45,
+     9.87,
+     118.7
+    ],
+    "kind": "chair",
+    "facing": -1.571,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     136.75,
+     9.87,
+     112.1
+    ],
+    "kind": "stove",
+    "facing": 1.571,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     136.75,
+     9.87,
+     113.2
+    ],
+    "kind": "fridge",
+    "facing": 1.571,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     139.65,
+     9.87,
+     112.8
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     138.5,
+     9.87,
+     115
+    ],
+    "kind": "armchair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     139.85,
+     9.87,
+     115
+    ],
+    "kind": "tv",
+    "facing": -1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     140.25,
+     9.87,
+     112.7
+    ],
+    "kind": "radio",
+    "facing": 0,
+    "inside": true
    }
   },
   "anchors": {
@@ -3021,6 +4156,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_5",
   "at": [
    142.35,
    9.87,
@@ -3083,6 +4219,105 @@
     "kind": "work",
     "facing": 1.571,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     137.95,
+     9.87,
+     136.2
+    ],
+    "kind": "bed",
+    "facing": 1.571,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     139.05,
+     9.87,
+     136.3
+    ],
+    "kind": "dresser",
+    "facing": -3.142,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     139.45,
+     9.87,
+     135.7
+    ],
+    "kind": "chair",
+    "facing": -1.571,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     136.75,
+     9.87,
+     129.1
+    ],
+    "kind": "stove",
+    "facing": 1.571,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     136.75,
+     9.87,
+     130.2
+    ],
+    "kind": "fridge",
+    "facing": 1.571,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     139.65,
+     9.87,
+     129.8
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     138.5,
+     9.87,
+     132
+    ],
+    "kind": "armchair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     139.85,
+     9.87,
+     132
+    ],
+    "kind": "tv",
+    "facing": -1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     140.25,
+     9.87,
+     129.7
+    ],
+    "kind": "radio",
+    "facing": 0,
+    "inside": true
    }
   },
   "anchors": {
@@ -3124,6 +4359,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_6",
   "at": [
    142.35,
    9.87,
@@ -3186,6 +4422,105 @@
     "kind": "work",
     "facing": 3.142,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     111.2,
+     9.87,
+     109.3
+    ],
+    "kind": "bed",
+    "facing": 3.142,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     111.3,
+     9.87,
+     108.2
+    ],
+    "kind": "dresser",
+    "facing": -1.571,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     110.7,
+     9.87,
+     107.8
+    ],
+    "kind": "chair",
+    "facing": 0,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     104.1,
+     9.87,
+     110.5
+    ],
+    "kind": "stove",
+    "facing": 3.142,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     105.2,
+     9.87,
+     110.5
+    ],
+    "kind": "fridge",
+    "facing": 3.142,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     104.8,
+     9.87,
+     107.6
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     107,
+     9.87,
+     108.75
+    ],
+    "kind": "armchair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     107,
+     9.87,
+     107.4
+    ],
+    "kind": "tv",
+    "facing": 0,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     104.7,
+     9.87,
+     107
+    ],
+    "kind": "radio",
+    "facing": 1.571,
+    "inside": true
    }
   },
   "anchors": {
@@ -3227,6 +4562,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_7",
   "at": [
    108,
    9.87,
@@ -3289,6 +4625,105 @@
     "kind": "work",
     "facing": 3.142,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     93.2,
+     9.87,
+     109.3
+    ],
+    "kind": "bed",
+    "facing": 3.142,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     93.3,
+     9.87,
+     108.2
+    ],
+    "kind": "dresser",
+    "facing": -1.571,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     92.7,
+     9.87,
+     107.8
+    ],
+    "kind": "chair",
+    "facing": 0,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     86.1,
+     9.87,
+     110.5
+    ],
+    "kind": "stove",
+    "facing": 3.142,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     87.2,
+     9.87,
+     110.5
+    ],
+    "kind": "fridge",
+    "facing": 3.142,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     86.8,
+     9.87,
+     107.6
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     89,
+     9.87,
+     108.75
+    ],
+    "kind": "armchair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     89,
+     9.87,
+     107.4
+    ],
+    "kind": "tv",
+    "facing": 0,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     86.7,
+     9.87,
+     107
+    ],
+    "kind": "radio",
+    "facing": 1.571,
+    "inside": true
    }
   },
   "anchors": {
@@ -3330,6 +4765,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_8",
   "at": [
    90,
    9.87,
@@ -3392,6 +4828,105 @@
     "kind": "work",
     "facing": 3.142,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     129.2,
+     9.87,
+     109.3
+    ],
+    "kind": "bed",
+    "facing": 3.142,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     129.3,
+     9.87,
+     108.2
+    ],
+    "kind": "dresser",
+    "facing": -1.571,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     128.7,
+     9.87,
+     107.8
+    ],
+    "kind": "chair",
+    "facing": 0,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     122.1,
+     9.87,
+     110.5
+    ],
+    "kind": "stove",
+    "facing": 3.142,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     123.2,
+     9.87,
+     110.5
+    ],
+    "kind": "fridge",
+    "facing": 3.142,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     122.8,
+     9.87,
+     107.6
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     125,
+     9.87,
+     108.75
+    ],
+    "kind": "armchair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     125,
+     9.87,
+     107.4
+    ],
+    "kind": "tv",
+    "facing": 0,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     122.7,
+     9.87,
+     107
+    ],
+    "kind": "radio",
+    "facing": 1.571,
+    "inside": true
    }
   },
   "anchors": {
@@ -3433,6 +4968,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_9",
   "at": [
    126,
    9.87,
@@ -3448,11 +4984,11 @@
  "coldwell": {
   "name": "Coldwell farm",
   "settlement": "coldwell",
-  "lot": null,
-  "door": "farmhouse.farmhouse-door",
+  "lot": "farmhouse",
+  "door": "coldwell.farmhouse.farmhouse-door",
   "spots": {
    "east_field_gate": {
-    "ref": "east-field-gate",
+    "ref": "coldwell.east-field-gate",
     "at": [
      -102.2,
      10.99,
@@ -3463,7 +4999,7 @@
     "inside": false
    },
    "west_field_gate": {
-    "ref": "west-field-gate",
+    "ref": "coldwell.west-field-gate",
     "at": [
      -117.8,
      10.99,
@@ -3474,7 +5010,7 @@
     "inside": false
    },
    "silo_chute": {
-    "ref": "silo-chute",
+    "ref": "coldwell.silo-chute",
     "at": [
      -80.4,
      10.99,
@@ -3485,7 +5021,7 @@
     "inside": false
    },
    "coop_door": {
-    "ref": "coop-door",
+    "ref": "coldwell.coop-door",
     "at": [
      -121.5,
      10.99,
@@ -3496,7 +5032,7 @@
     "inside": false
    },
    "hen_run_feed": {
-    "ref": "hen-run-feed",
+    "ref": "coldwell.hen-run-feed",
     "at": [
      -116.5,
      10.99,
@@ -3507,7 +5043,7 @@
     "inside": false
    },
    "water_trough": {
-    "ref": "water-trough",
+    "ref": "coldwell.water-trough",
     "at": [
      -103.1,
      10.99,
@@ -3518,7 +5054,7 @@
     "inside": false
    },
    "well": {
-    "ref": "well",
+    "ref": "coldwell.well",
     "at": [
      -118.5,
      10.99,
@@ -3529,7 +5065,7 @@
     "inside": false
    },
    "shipping_crate": {
-    "ref": "shipping-crate",
+    "ref": "coldwell.shipping-crate",
     "at": [
      -106.7,
      10.99,
@@ -3540,7 +5076,7 @@
     "inside": false
    },
    "mailbox": {
-    "ref": "mailbox",
+    "ref": "coldwell.mailbox",
     "at": [
      -106.2,
      10.99,
@@ -3551,7 +5087,7 @@
     "inside": false
    },
    "house_parking": {
-    "ref": "house-parking",
+    "ref": "coldwell.house-parking",
     "at": [
      -118,
      10.99,
@@ -3562,7 +5098,7 @@
     "inside": false
    },
    "yard_truck_turns_here": {
-    "ref": "yard-truck-turns-here",
+    "ref": "coldwell.yard-truck-turns-here",
     "at": [
      -116,
      10.99,
@@ -3573,7 +5109,7 @@
     "inside": false
    },
    "farmyard": {
-    "ref": "farmyard",
+    "ref": "coldwell.farmyard",
     "at": [
      -116,
      10.99,
@@ -3584,7 +5120,7 @@
     "inside": false
    },
    "evening_rounds_fields_and_coop": {
-    "ref": "evening-rounds-fields-and-coop",
+    "ref": "coldwell.evening-rounds-fields-and-coop",
     "at": [
      -113,
      10.99,
@@ -3595,7 +5131,7 @@
     "inside": false
    },
    "yard": {
-    "ref": "farmyard",
+    "ref": "coldwell.farmyard",
     "at": [
      -116,
      10.99,
@@ -3606,7 +5142,7 @@
     "inside": false
    },
    "field": {
-    "ref": "east-field-gate",
+    "ref": "coldwell.east-field-gate",
     "at": [
      -102.2,
      10.99,
@@ -3617,18 +5153,18 @@
     "inside": false
    },
    "porch": {
-    "ref": "farmhouse.porch-bench",
+    "ref": "coldwell.farmhouse.porch-bench",
     "at": [
-     -369,
-     10.51,
-     42.6
+     -125.4,
+     10.99,
+     35.4
     ],
     "kind": "sit",
-    "facing": 0,
+    "facing": 1.57,
     "inside": false
    },
    "barn": {
-    "ref": "barn.barn-door-2",
+    "ref": "coldwell.barn.barn-door-2",
     "at": [
      -97.5,
      10.99,
@@ -3639,18 +5175,18 @@
     "inside": false
    },
    "house": {
-    "ref": "farmhouse.farmhouse-door",
+    "ref": "coldwell.farmhouse.farmhouse-door",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -125.9,
+     10.99,
+     37.5
     ],
     "kind": "home",
-    "facing": 0,
+    "facing": 1.57,
     "inside": false
    },
    "fence": {
-    "ref": "west-field-gate",
+    "ref": "coldwell.west-field-gate",
     "at": [
      -117.8,
      10.99,
@@ -3663,54 +5199,106 @@
    "table": {
     "ref": "interior:table",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -128.6,
+     10.99,
+     34.6
     ],
-    "kind": "home",
-    "facing": 0,
-    "inside": false,
-    "exact": false
+    "kind": "chair",
+    "facing": 7.854,
+    "inside": true
    },
    "armchair": {
     "ref": "interior:armchair",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -129.75,
+     10.99,
+     39.6
     ],
-    "kind": "home",
-    "facing": 0,
-    "inside": false,
-    "exact": false
+    "kind": "armchair",
+    "facing": 7.854,
+    "inside": true
    },
    "bed": {
     "ref": "interior:bed",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -130.3,
+     10.99,
+     43.4
     ],
-    "kind": "home",
-    "facing": 0,
-    "inside": false,
-    "exact": false
+    "kind": "bed",
+    "facing": 7.854,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     -128.6,
+     10.99,
+     43.75
+    ],
+    "kind": "dresser",
+    "facing": 3.141,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     -131.5,
+     10.99,
+     33.6
+    ],
+    "kind": "stove",
+    "facing": 7.854,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     -131.5,
+     10.99,
+     34.7
+    ],
+    "kind": "fridge",
+    "facing": 7.854,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     -128.4,
+     10.99,
+     39.6
+    ],
+    "kind": "tv",
+    "facing": 4.712,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     -128,
+     10.99,
+     34.2
+    ],
+    "kind": "radio",
+    "facing": 6.283,
+    "inside": true
    },
    "desk": {
     "ref": "interior:desk",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -128.8,
+     10.99,
+     40.92
     ],
-    "kind": "home",
-    "facing": 0,
-    "inside": false,
+    "kind": "chair",
+    "facing": 7.854,
+    "inside": true,
     "exact": false
    }
   },
   "anchors": {
-   "east-field-gate": {
+   "coldwell.east-field-gate": {
     "at": [
      -102.2,
      -21.4
@@ -3730,7 +5318,7 @@
      "yaw": 3.142
     }
    },
-   "west-field-gate": {
+   "coldwell.west-field-gate": {
     "at": [
      -117.8,
      -20.6
@@ -3750,7 +5338,7 @@
      "yaw": 3.142
     }
    },
-   "silo-chute": {
+   "coldwell.silo-chute": {
     "at": [
      -80.4,
      40
@@ -3759,7 +5347,7 @@
     "type": "work",
     "name": "Silo chute"
    },
-   "coop-door": {
+   "coldwell.coop-door": {
     "at": [
      -121.5,
      -0.4
@@ -3768,7 +5356,7 @@
     "type": "animals",
     "name": "Coop door"
    },
-   "hen-run-feed": {
+   "coldwell.hen-run-feed": {
     "at": [
      -116.5,
      -0.3
@@ -3777,7 +5365,7 @@
     "type": "animals",
     "name": "Hen run feed"
    },
-   "water-trough": {
+   "coldwell.water-trough": {
     "at": [
      -103.1,
      10
@@ -3786,7 +5374,7 @@
     "type": "animals",
     "name": "Water trough"
    },
-   "well": {
+   "coldwell.well": {
     "at": [
      -118.5,
      34
@@ -3795,7 +5383,7 @@
     "type": "water",
     "name": "Well"
    },
-   "shipping-crate": {
+   "coldwell.shipping-crate": {
     "at": [
      -106.7,
      31
@@ -3804,7 +5392,7 @@
     "type": "ship",
     "name": "Shipping crate"
    },
-   "mailbox": {
+   "coldwell.mailbox": {
     "at": [
      -106.2,
      56.4
@@ -3813,7 +5401,7 @@
     "type": "mail",
     "name": "Mailbox"
    },
-   "house-parking": {
+   "coldwell.house-parking": {
     "at": [
      -118,
      45.5
@@ -3823,7 +5411,7 @@
     "name": "House parking",
     "vehicle": "pickup"
    },
-   "yard-truck-turns-here": {
+   "coldwell.yard-truck-turns-here": {
     "at": [
      -116,
      19
@@ -3833,7 +5421,7 @@
     "name": "Yard (truck turns here)",
     "vehicle": "truck"
    },
-   "farmyard": {
+   "coldwell.farmyard": {
     "at": [
      -116,
      7
@@ -3842,7 +5430,7 @@
     "type": "chat",
     "name": "Farmyard"
    },
-   "evening-rounds-fields-and-coop": {
+   "coldwell.evening-rounds-fields-and-coop": {
     "at": [
      -113,
      27
@@ -3874,11 +5462,17 @@
     ]
    }
   },
-  "interior": null,
+  "interior": "coldwell_farmhouse",
   "at": [
-   -366,
-   10.51,
-   42.1
+   -125.9,
+   10.99,
+   37.5
+  ],
+  "box": [
+   -133,
+   33,
+   -127,
+   45
   ]
  },
  "coldwell_farmhouse": {
@@ -3886,32 +5480,32 @@
   "settlement": "coldwell",
   "lot": "farmhouse",
   "role": "home",
-  "door": "farmhouse.farmhouse-door",
+  "door": "coldwell.farmhouse.farmhouse-door",
   "spots": {
    "door": {
-    "ref": "farmhouse.farmhouse-door",
+    "ref": "coldwell.farmhouse.farmhouse-door",
     "at": [
-     -366,
-     10.51,
-     42.1
+     -125.9,
+     10.99,
+     37.5
     ],
     "kind": "home",
-    "facing": 0,
+    "facing": 1.57,
     "inside": false
    },
    "porch_bench": {
-    "ref": "farmhouse.porch-bench",
+    "ref": "coldwell.farmhouse.porch-bench",
     "at": [
-     -369,
-     10.51,
-     42.6
+     -125.4,
+     10.99,
+     35.4
     ],
     "kind": "sit",
-    "facing": 0,
+    "facing": 1.57,
     "inside": false
    },
    "chopping_block_woodpile": {
-    "ref": "farmhouse.chopping-block-woodpile",
+    "ref": "coldwell.farmhouse.chopping-block-woodpile",
     "at": [
      -134.5,
      10.99,
@@ -3922,7 +5516,7 @@
     "inside": false
    },
    "kitchen_garden": {
-    "ref": "farmhouse.kitchen-garden",
+    "ref": "coldwell.farmhouse.kitchen-garden",
     "at": [
      -137,
      10.99,
@@ -3931,10 +5525,98 @@
     "kind": "work",
     "facing": 1.57,
     "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     -130.3,
+     10.99,
+     43.4
+    ],
+    "kind": "bed",
+    "facing": 7.854,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     -128.6,
+     10.99,
+     43.75
+    ],
+    "kind": "dresser",
+    "facing": 3.141,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     -131.5,
+     10.99,
+     33.6
+    ],
+    "kind": "stove",
+    "facing": 7.854,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     -131.5,
+     10.99,
+     34.7
+    ],
+    "kind": "fridge",
+    "facing": 7.854,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     -128.6,
+     10.99,
+     34.6
+    ],
+    "kind": "chair",
+    "facing": 7.854,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     -129.75,
+     10.99,
+     39.6
+    ],
+    "kind": "armchair",
+    "facing": 7.854,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     -128.4,
+     10.99,
+     39.6
+    ],
+    "kind": "tv",
+    "facing": 4.712,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     -128,
+     10.99,
+     34.2
+    ],
+    "kind": "radio",
+    "facing": 6.283,
+    "inside": true
    }
   },
   "anchors": {
-   "farmhouse.farmhouse-door": {
+   "coldwell.farmhouse.farmhouse-door": {
     "at": [
      -125.899,
      37.502
@@ -3943,7 +5625,7 @@
     "type": "home",
     "name": "Farmhouse door"
    },
-   "farmhouse.porch-bench": {
+   "coldwell.farmhouse.porch-bench": {
     "at": [
      -125.399,
      35.402
@@ -3952,7 +5634,7 @@
     "type": "sit",
     "name": "Porch bench"
    },
-   "farmhouse.chopping-block-woodpile": {
+   "coldwell.farmhouse.chopping-block-woodpile": {
     "at": [
      -134.498,
      34.598
@@ -3961,7 +5643,7 @@
     "type": "work",
     "name": "Chopping block (woodpile)"
    },
-   "farmhouse.kitchen-garden": {
+   "coldwell.farmhouse.kitchen-garden": {
     "at": [
      -137,
      38.397
@@ -3971,11 +5653,11 @@
     "name": "Kitchen garden"
    }
   },
-  "interior": "farmhouse",
+  "interior": "coldwell_farmhouse",
   "at": [
-   -366,
-   10.51,
-   42.1
+   -125.9,
+   10.99,
+   37.5
   ],
   "box": [
    -133,
@@ -3989,14 +5671,14 @@
   "settlement": "coldwell",
   "lot": "barn",
   "role": "farm",
-  "door": "barn.barn-door",
+  "door": "coldwell.barn.barn-door",
   "hours": {
    "open": 5,
    "close": 20
   },
   "spots": {
    "door": {
-    "ref": "barn.barn-door",
+    "ref": "coldwell.barn.barn-door",
     "at": [
      -96.6,
      10.99,
@@ -4007,7 +5689,7 @@
     "inside": false
    },
    "barn_hay": {
-    "ref": "barn.barn-hay",
+    "ref": "coldwell.barn.barn-hay",
     "at": [
      -97.5,
      10.99,
@@ -4018,7 +5700,7 @@
     "inside": false
    },
    "barn_door": {
-    "ref": "barn.barn-door-2",
+    "ref": "coldwell.barn.barn-door-2",
     "at": [
      -97.5,
      10.99,
@@ -4030,7 +5712,7 @@
    }
   },
   "anchors": {
-   "barn.barn-door": {
+   "coldwell.barn.barn-door": {
     "at": [
      -96.6,
      19.501
@@ -4043,7 +5725,7 @@
      "close": 20
     }
    },
-   "barn.barn-hay": {
+   "coldwell.barn.barn-hay": {
     "at": [
      -97.501,
      18.001
@@ -4056,7 +5738,7 @@
      "close": 20
     }
    },
-   "barn.barn-door-2": {
+   "coldwell.barn.barn-door-2": {
     "at": [
      -97.499,
      24.001
@@ -4087,10 +5769,10 @@
   "settlement": "coldwell",
   "lot": "shed",
   "role": "farm",
-  "door": "shed.tractor-shed-door",
+  "door": "coldwell.shed.tractor-shed-door",
   "spots": {
    "door": {
-    "ref": "shed.tractor-shed-door",
+    "ref": "coldwell.shed.tractor-shed-door",
     "at": [
      -98.6,
      10.99,
@@ -4101,7 +5783,7 @@
     "inside": false
    },
    "tractor_bay": {
-    "ref": "shed.tractor-bay",
+    "ref": "coldwell.shed.tractor-bay",
     "at": [
      -100.5,
      10.99,
@@ -4113,7 +5795,7 @@
    }
   },
   "anchors": {
-   "shed.tractor-shed-door": {
+   "coldwell.shed.tractor-shed-door": {
     "at": [
      -98.601,
      4.001
@@ -4122,7 +5804,7 @@
     "type": "door",
     "name": "Tractor shed door"
    },
-   "shed.tractor-bay": {
+   "coldwell.shed.tractor-bay": {
     "at": [
      -100.5,
      5.502
@@ -4165,9 +5847,9 @@
    "well": {
     "ref": "well",
     "at": [
-     -118.5,
-     10.99,
-     34
+     -380,
+     10.51,
+     68.2
     ],
     "kind": "water",
     "facing": 0,
@@ -4176,9 +5858,9 @@
    "mailbox": {
     "ref": "mailbox",
     "at": [
-     -106.2,
-     10.99,
-     56.4
+     -236,
+     10.51,
+     55.2
     ],
     "kind": "mail",
     "facing": 0,
@@ -4187,9 +5869,9 @@
    "farmyard": {
     "ref": "farmyard",
     "at": [
-     -116,
-     10.99,
-     7
+     -350,
+     10.51,
+     58
     ],
     "kind": "chat",
     "facing": 0,
@@ -4253,9 +5935,9 @@
    "gate": {
     "ref": "mailbox",
     "at": [
-     -106.2,
-     10.99,
-     56.4
+     -236,
+     10.51,
+     55.2
     ],
     "kind": "mail",
     "facing": 0,
@@ -4417,6 +6099,28 @@
     "facing": 6.284,
     "inside": true
    },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     -369.2,
+     10.51,
+     39.4
+    ],
+    "kind": "dresser",
+    "facing": 1.571,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     -363.2,
+     10.51,
+     36.5
+    ],
+    "kind": "fridge",
+    "facing": 6.284,
+    "inside": true
+   },
    "table": {
     "ref": "interior:table",
     "at": [
@@ -4426,6 +6130,39 @@
     ],
     "kind": "chair",
     "facing": 6.284,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     -364.4,
+     10.51,
+     38.25
+    ],
+    "kind": "armchair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     -364.4,
+     10.51,
+     39.6
+    ],
+    "kind": "tv",
+    "facing": 3.142,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     -362.7,
+     10.51,
+     40
+    ],
+    "kind": "radio",
+    "facing": 4.713,
     "inside": true
    },
    "desk": {
@@ -4439,17 +6176,6 @@
     "facing": 6.284,
     "inside": true,
     "exact": false
-   },
-   "armchair": {
-    "ref": "interior:armchair",
-    "at": [
-     -364.4,
-     10.51,
-     38.25
-    ],
-    "kind": "armchair",
-    "facing": 6.284,
-    "inside": true
    }
   },
   "anchors": {
@@ -4594,6 +6320,17 @@
     "kind": "parking",
     "facing": 0,
     "inside": false
+   },
+   "pier_end": {
+    "ref": "pier-end",
+    "at": [
+     110,
+     4.6,
+     756.6
+    ],
+    "kind": "fish",
+    "facing": -3.142,
+    "inside": false
    }
   },
   "anchors": {
@@ -4624,6 +6361,16 @@
     "type": "parking",
     "name": "Shore parking",
     "vehicle": "pickup"
+   },
+   "pier-end": {
+    "at": [
+     110,
+     756.6
+    ],
+    "y": 4.6,
+    "facing": -3.142,
+    "type": "fish",
+    "name": "Pier end"
    }
   },
   "at": [
@@ -4672,6 +6419,72 @@
     "kind": "sit",
     "facing": -1.571,
     "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     108.7,
+     7.8,
+     665.6
+    ],
+    "kind": "counter",
+    "facing": 1.571,
+    "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     107.05,
+     7.8,
+     665.6
+    ],
+    "kind": "counter",
+    "facing": 4.713,
+    "inside": true
+   },
+   "rods": {
+    "ref": "interior:rods",
+    "at": [
+     107.6,
+     7.8,
+     660.9
+    ],
+    "kind": "browse",
+    "facing": 0,
+    "inside": true
+   },
+   "fergus_bed": {
+    "ref": "interior:fergus_bed",
+    "at": [
+     110.6,
+     7.8,
+     665.8
+    ],
+    "kind": "bed",
+    "facing": 3.142,
+    "inside": true
+   },
+   "fergus_armchair": {
+    "ref": "interior:fergus_armchair",
+    "at": [
+     110.3,
+     7.8,
+     663.6
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fergus_table": {
+    "ref": "interior:fergus_table",
+    "at": [
+     110.4,
+     7.8,
+     661.4
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
    }
   },
   "anchors": {
@@ -4718,6 +6531,7 @@
     }
    }
   },
+  "interior": "tackle",
   "at": [
    104.9,
    7.8,
@@ -4848,6 +6662,28 @@
     "kind": "work",
     "facing": -1.571,
     "inside": false
+   },
+   "timber_marking": {
+    "ref": "sawmill.timber-marking",
+    "at": [
+     293,
+     11.24,
+     -544
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   },
+   "marking": {
+    "ref": "sawmill.timber-marking",
+    "at": [
+     293,
+     11.24,
+     -544
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
    }
   },
   "anchors": {
@@ -4892,6 +6728,27 @@
       "sat"
      ]
     }
+   },
+   "sawmill.timber-marking": {
+    "at": [
+     293,
+     -544
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Timber marking",
+    "hours": {
+     "open": 6,
+     "close": 17,
+     "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+     ]
+    }
    }
   },
   "at": [
@@ -4904,6 +6761,146 @@
    -552.5,
    302,
    -543.5
+  ]
+ },
+ "ranger_hut": {
+  "name": "Ranger hut",
+  "settlement": "millyard",
+  "lot": "ranger-hut",
+  "role": "home",
+  "door": "ranger-hut.ranger-hut-door",
+  "spots": {
+   "door": {
+    "ref": "ranger-hut.ranger-hut-door",
+    "at": [
+     277.1,
+     11.24,
+     -521.5
+    ],
+    "kind": "home",
+    "facing": 1.571,
+    "inside": false
+   },
+   "haskett_trail_head": {
+    "ref": "ranger-hut.haskett-trail-head",
+    "at": [
+     279.5,
+     11.24,
+     -518
+    ],
+    "kind": "work",
+    "facing": 1.571,
+    "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     272.55,
+     11.24,
+     -518.05
+    ],
+    "kind": "bed",
+    "facing": 1.571,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     272.05,
+     11.24,
+     -521.6
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     275,
+     11.24,
+     -521.55
+    ],
+    "kind": "stove",
+    "facing": 0,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     273.8,
+     11.24,
+     -518.6
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     272.05,
+     11.24,
+     -521.6
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "house": {
+    "ref": "ranger-hut.ranger-hut-door",
+    "at": [
+     277.1,
+     11.24,
+     -521.5
+    ],
+    "kind": "home",
+    "facing": 1.571,
+    "inside": false
+   },
+   "trail": {
+    "ref": "ranger-hut.haskett-trail-head",
+    "at": [
+     279.5,
+     11.24,
+     -518
+    ],
+    "kind": "work",
+    "facing": 1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "ranger-hut.ranger-hut-door": {
+    "at": [
+     277.1,
+     -521.5
+    ],
+    "facing": 1.571,
+    "type": "home",
+    "name": "Ranger hut door"
+   },
+   "ranger-hut.haskett-trail-head": {
+    "at": [
+     279.5,
+     -518
+    ],
+    "facing": 1.571,
+    "type": "work",
+    "name": "Haskett trail head"
+   }
+  },
+  "interior": "ranger_hut",
+  "at": [
+   277.1,
+   11.24,
+   -521.5
+  ],
+  "box": [
+   270,
+   -523,
+   276,
+   -517
   ]
  },
  "halt_yard": {
@@ -4963,6 +6960,39 @@
     "kind": "door",
     "facing": 3.142,
     "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     1049.6,
+     5.22,
+     530.25
+    ],
+    "kind": "counter",
+    "facing": 0,
+    "inside": true
+   },
+   "window": {
+    "ref": "interior:window",
+    "at": [
+     1049.6,
+     5.22,
+     528.55
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "bench": {
+    "ref": "interior:bench",
+    "at": [
+     1042,
+     5.22,
+     529.6
+    ],
+    "kind": "bench",
+    "facing": 0,
+    "inside": true
    }
   },
   "anchors": {
@@ -4980,6 +7010,7 @@
     }
    }
   },
+  "interior": "halt",
   "at": [
    1044.5,
    5.22,
@@ -5037,19 +7068,85 @@
    "door": {
     "ref": "radio-shack.radio-shack-door",
     "at": [
-     -707.5,
+     -704.5,
      47.83,
      -514.9
     ],
     "kind": "door",
     "facing": 0,
     "inside": false
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     -704.4,
+     47.83,
+     -519.95
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     -708,
+     47.83,
+     -519.45
+    ],
+    "kind": "bed",
+    "facing": 6.284,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     -704.45,
+     47.83,
+     -517
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     -704.4,
+     47.83,
+     -519.95
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     -704.4,
+     47.83,
+     -519.95
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     -704.4,
+     47.83,
+     -519.95
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
    }
   },
   "anchors": {
    "radio-shack.radio-shack-door": {
     "at": [
-     -707.5,
+     -704.5,
      -514.9
     ],
     "facing": 0,
@@ -5057,8 +7154,9 @@
     "name": "Radio shack door"
    }
   },
+  "interior": "radio_shack",
   "at": [
-   -707.5,
+   -704.5,
    47.83,
    -514.9
   ],
@@ -5273,6 +7371,50 @@
     "kind": "work",
     "facing": 6.284,
     "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     117.8,
+     9.87,
+     48.9
+    ],
+    "kind": "counter",
+    "facing": 6.284,
+    "inside": true
+   },
+   "shelves": {
+    "ref": "interior:shelves",
+    "at": [
+     124.6,
+     9.87,
+     48.4
+    ],
+    "kind": "browse",
+    "facing": 4.713,
+    "inside": true
+   },
+   "radios": {
+    "ref": "interior:radios",
+    "at": [
+     123.4,
+     9.87,
+     47.4
+    ],
+    "kind": "browse",
+    "facing": 6.284,
+    "inside": true
+   },
+   "stock_room": {
+    "ref": "interior:stock_room",
+    "at": [
+     115,
+     9.87,
+     47
+    ],
+    "kind": "work",
+    "facing": 6.284,
+    "inside": true
    }
   },
   "anchors": {
@@ -5419,50 +7561,101 @@
    "table": {
     "ref": "interior:table",
     "at": [
-     161.75,
+     160.35,
      9.87,
-     81.36
+     87.2
     ],
     "kind": "chair",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "bed": {
     "ref": "interior:bed",
     "at": [
-     161.15,
+     162.05,
      9.87,
-     85.32
+     80.8
     ],
     "kind": "bed",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "desk": {
     "ref": "interior:desk",
     "at": [
      160.55,
      9.87,
-     82.68
+     81.3
     ],
     "kind": "chair",
-    "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "facing": 1.571,
+    "inside": true
    },
    "armchair": {
     "ref": "interior:armchair",
     "at": [
-     161.75,
+     161.5,
      9.87,
-     83.34
+     85
     ],
     "kind": "armchair",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     160.95,
+     9.87,
+     80.7
+    ],
+    "kind": "dresser",
+    "facing": 0,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     163.25,
+     9.87,
+     87.9
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     163.25,
+     9.87,
+     86.8
+    ],
+    "kind": "fridge",
+    "facing": 4.713,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     160.15,
+     9.87,
+     85
+    ],
+    "kind": "tv",
+    "facing": 1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     159.75,
+     9.87,
+     87.3
+    ],
+    "kind": "radio",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -5504,6 +7697,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_1",
   "aliasOf": "home_1",
   "at": [
    157.65,
@@ -5582,50 +7776,46 @@
    "table": {
     "ref": "interior:table",
     "at": [
-     161.75,
+     160.35,
      9.87,
-     98.36
+     104.2
     ],
     "kind": "chair",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "bed": {
     "ref": "interior:bed",
     "at": [
-     161.15,
+     162.05,
      9.87,
-     102.32
+     97.8
     ],
     "kind": "bed",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "desk": {
     "ref": "interior:desk",
     "at": [
      160.55,
      9.87,
-     99.68
+     98.3
     ],
     "kind": "chair",
-    "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "facing": 1.571,
+    "inside": true
    },
    "armchair": {
     "ref": "interior:armchair",
     "at": [
-     161.75,
+     161.5,
      9.87,
-     100.34
+     102
     ],
     "kind": "armchair",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "van": {
     "ref": "home-2.driveway",
@@ -5637,6 +7827,61 @@
     "kind": "parking",
     "facing": -1.571,
     "inside": false
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     160.95,
+     9.87,
+     97.7
+    ],
+    "kind": "dresser",
+    "facing": 0,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     163.25,
+     9.87,
+     104.9
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     163.25,
+     9.87,
+     103.8
+    ],
+    "kind": "fridge",
+    "facing": 4.713,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     160.15,
+     9.87,
+     102
+    ],
+    "kind": "tv",
+    "facing": 1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     159.75,
+     9.87,
+     104.3
+    ],
+    "kind": "radio",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -5678,6 +7923,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_2",
   "aliasOf": "home_2",
   "at": [
    157.65,
@@ -5756,50 +8002,101 @@
    "table": {
     "ref": "interior:table",
     "at": [
-     161.75,
+     160.35,
      9.87,
-     115.36
+     121.2
     ],
     "kind": "chair",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "bed": {
     "ref": "interior:bed",
     "at": [
-     161.15,
+     162.05,
      9.87,
-     119.32
+     114.8
     ],
     "kind": "bed",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "desk": {
     "ref": "interior:desk",
     "at": [
      160.55,
      9.87,
-     116.68
+     115.3
     ],
     "kind": "chair",
-    "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "facing": 1.571,
+    "inside": true
    },
    "armchair": {
     "ref": "interior:armchair",
     "at": [
-     161.75,
+     161.5,
      9.87,
-     117.34
+     119
     ],
     "kind": "armchair",
     "facing": 4.713,
-    "inside": true,
-    "exact": false
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     160.95,
+     9.87,
+     114.7
+    ],
+    "kind": "dresser",
+    "facing": 0,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     163.25,
+     9.87,
+     121.9
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     163.25,
+     9.87,
+     120.8
+    ],
+    "kind": "fridge",
+    "facing": 4.713,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     160.15,
+     9.87,
+     119
+    ],
+    "kind": "tv",
+    "facing": 1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     159.75,
+     9.87,
+     121.3
+    ],
+    "kind": "radio",
+    "facing": 3.142,
+    "inside": true
    }
   },
   "anchors": {
@@ -5841,6 +8138,7 @@
     "name": "Front garden"
    }
   },
+  "interior": "home_3",
   "aliasOf": "home_3",
   "at": [
    157.65,
@@ -5864,7 +8162,7 @@
    "door": {
     "ref": "radio-shack.radio-shack-door",
     "at": [
-     -707.5,
+     -704.5,
      47.83,
      -514.9
     ],
@@ -5875,7 +8173,7 @@
    "house": {
     "ref": "radio-shack.radio-shack-door",
     "at": [
-     -707.5,
+     -704.5,
      47.83,
      -514.9
     ],
@@ -5886,62 +8184,57 @@
    "table": {
     "ref": "interior:table",
     "at": [
-     -707.44,
+     -704.4,
      47.83,
-     -519
+     -519.95
     ],
     "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "bed": {
     "ref": "interior:bed",
     "at": [
-     -705.28,
+     -708,
      47.83,
-     -518.4
+     -519.45
     ],
     "kind": "bed",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "desk": {
     "ref": "interior:desk",
     "at": [
-     -706.72,
+     -704.4,
      47.83,
-     -517.8
+     -519.95
     ],
     "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "armchair": {
     "ref": "interior:armchair",
     "at": [
-     -706.36,
+     -704.4,
      47.83,
-     -519
+     -519.95
     ],
-    "kind": "armchair",
+    "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "radio": {
     "ref": "interior:radio",
     "at": [
-     -704.2,
+     -704.4,
      47.83,
-     -519.6
+     -519.95
     ],
-    "kind": "stand",
+    "kind": "chair",
     "facing": 6.284,
-    "inside": true,
-    "exact": false
+    "inside": true
    },
    "hilltop": {
     "ref": "hilltop-view",
@@ -5953,12 +8246,23 @@
     "kind": "chat",
     "facing": 0,
     "inside": false
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     -704.45,
+     47.83,
+     -517
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
    }
   },
   "anchors": {
    "radio-shack.radio-shack-door": {
     "at": [
-     -707.5,
+     -704.5,
      -514.9
     ],
     "facing": 0,
@@ -5966,9 +8270,10 @@
     "name": "Radio shack door"
    }
   },
+  "interior": "radio_shack",
   "aliasOf": "radio_shack",
   "at": [
-   -707.5,
+   -704.5,
    47.83,
    -514.9
   ],
@@ -5977,6 +8282,889 @@
    -522,
    -703,
    -516
+  ]
+ },
+ "brennick_house": {
+  "name": "Home (Church road 4)",
+  "settlement": "town",
+  "lot": "home-4",
+  "role": "home",
+  "door": "home-4.home-church-road-4-door",
+  "spots": {
+   "door": {
+    "ref": "home-4.home-church-road-4-door",
+    "at": [
+     157.65,
+     9.87,
+     135
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-4.driveway",
+    "at": [
+     161.55,
+     9.87,
+     128.3
+    ],
+    "kind": "parking",
+    "facing": -1.571,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-4.mailbox",
+    "at": [
+     153.25,
+     9.87,
+     126.1
+    ],
+    "kind": "mail",
+    "facing": -1.571,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-4.front-garden",
+    "at": [
+     154.95,
+     9.87,
+     137.85
+    ],
+    "kind": "work",
+    "facing": -1.571,
+    "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     162.05,
+     9.87,
+     131.8
+    ],
+    "kind": "bed",
+    "facing": 4.713,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     160.95,
+     9.87,
+     131.7
+    ],
+    "kind": "dresser",
+    "facing": 0,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     160.55,
+     9.87,
+     132.3
+    ],
+    "kind": "chair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     163.25,
+     9.87,
+     138.9
+    ],
+    "kind": "stove",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     163.25,
+     9.87,
+     137.8
+    ],
+    "kind": "fridge",
+    "facing": 4.713,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     160.35,
+     9.87,
+     138.2
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     161.5,
+     9.87,
+     136
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     160.15,
+     9.87,
+     136
+    ],
+    "kind": "tv",
+    "facing": 1.571,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     159.75,
+     9.87,
+     138.3
+    ],
+    "kind": "radio",
+    "facing": 3.142,
+    "inside": true
+   },
+   "house": {
+    "ref": "home-4.home-church-road-4-door",
+    "at": [
+     157.65,
+     9.87,
+     135
+    ],
+    "kind": "home",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-4.home-church-road-4-door": {
+    "at": [
+     157.65,
+     135
+    ],
+    "facing": -1.571,
+    "type": "home",
+    "name": "Home (Church road 4) door"
+   },
+   "home-4.driveway": {
+    "at": [
+     161.55,
+     128.3
+    ],
+    "facing": -1.571,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-4.mailbox": {
+    "at": [
+     153.25,
+     126.1
+    ],
+    "facing": -1.571,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-4.front-garden": {
+    "at": [
+     154.95,
+     137.85
+    ],
+    "facing": -1.571,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "interior": "home_4",
+  "aliasOf": "home_4",
+  "at": [
+   157.65,
+   9.87,
+   135
+  ],
+  "box": [
+   158.75,
+   130.5,
+   164.75,
+   139.5
+  ]
+ },
+ "ranger_cottage": {
+  "name": "Home (Orchard lane 3)",
+  "settlement": "town",
+  "lot": "home-9",
+  "role": "home",
+  "door": "home-9.home-orchard-lane-3-door",
+  "spots": {
+   "door": {
+    "ref": "home-9.home-orchard-lane-3-door",
+    "at": [
+     126,
+     9.87,
+     104.9
+    ],
+    "kind": "home",
+    "facing": 3.142,
+    "inside": false
+   },
+   "driveway": {
+    "ref": "home-9.driveway",
+    "at": [
+     119.3,
+     9.87,
+     108.8
+    ],
+    "kind": "parking",
+    "facing": 3.142,
+    "inside": false
+   },
+   "mailbox": {
+    "ref": "home-9.mailbox",
+    "at": [
+     117.1,
+     9.87,
+     100.5
+    ],
+    "kind": "mail",
+    "facing": 3.142,
+    "inside": false
+   },
+   "front_garden": {
+    "ref": "home-9.front-garden",
+    "at": [
+     128.85,
+     9.87,
+     102.2
+    ],
+    "kind": "work",
+    "facing": 3.142,
+    "inside": false
+   },
+   "bed": {
+    "ref": "interior:bed",
+    "at": [
+     129.2,
+     9.87,
+     109.3
+    ],
+    "kind": "bed",
+    "facing": 3.142,
+    "inside": true
+   },
+   "dresser": {
+    "ref": "interior:dresser",
+    "at": [
+     129.3,
+     9.87,
+     108.2
+    ],
+    "kind": "dresser",
+    "facing": -1.571,
+    "inside": true
+   },
+   "desk": {
+    "ref": "interior:desk",
+    "at": [
+     128.7,
+     9.87,
+     107.8
+    ],
+    "kind": "chair",
+    "facing": 0,
+    "inside": true
+   },
+   "stove": {
+    "ref": "interior:stove",
+    "at": [
+     122.1,
+     9.87,
+     110.5
+    ],
+    "kind": "stove",
+    "facing": 3.142,
+    "inside": true
+   },
+   "fridge": {
+    "ref": "interior:fridge",
+    "at": [
+     123.2,
+     9.87,
+     110.5
+    ],
+    "kind": "fridge",
+    "facing": 3.142,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:table",
+    "at": [
+     122.8,
+     9.87,
+     107.6
+    ],
+    "kind": "chair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:armchair",
+    "at": [
+     125,
+     9.87,
+     108.75
+    ],
+    "kind": "armchair",
+    "facing": 3.142,
+    "inside": true
+   },
+   "tv": {
+    "ref": "interior:tv",
+    "at": [
+     125,
+     9.87,
+     107.4
+    ],
+    "kind": "tv",
+    "facing": 0,
+    "inside": true
+   },
+   "radio": {
+    "ref": "interior:radio",
+    "at": [
+     122.7,
+     9.87,
+     107
+    ],
+    "kind": "radio",
+    "facing": 1.571,
+    "inside": true
+   },
+   "house": {
+    "ref": "home-9.home-orchard-lane-3-door",
+    "at": [
+     126,
+     9.87,
+     104.9
+    ],
+    "kind": "home",
+    "facing": 3.142,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "home-9.home-orchard-lane-3-door": {
+    "at": [
+     126,
+     104.9
+    ],
+    "facing": 3.142,
+    "type": "home",
+    "name": "Home (Orchard lane 3) door"
+   },
+   "home-9.driveway": {
+    "at": [
+     119.3,
+     108.8
+    ],
+    "facing": 3.142,
+    "type": "parking",
+    "name": "Driveway",
+    "vehicle": "pickup"
+   },
+   "home-9.mailbox": {
+    "at": [
+     117.1,
+     100.5
+    ],
+    "facing": 3.142,
+    "type": "mail",
+    "name": "Mailbox"
+   },
+   "home-9.front-garden": {
+    "at": [
+     128.85,
+     102.2
+    ],
+    "facing": 3.142,
+    "type": "work",
+    "name": "Front garden"
+   }
+  },
+  "interior": "home_9",
+  "aliasOf": "home_9",
+  "at": [
+   126,
+   9.87,
+   104.9
+  ],
+  "box": [
+   121.5,
+   106,
+   130.5,
+   112
+  ]
+ },
+ "holloway_rooms": {
+  "name": "Sheaf & Lantern",
+  "settlement": "town",
+  "lot": "inn",
+  "role": "inn",
+  "door": "inn.sheaf-lantern-door",
+  "hours": {
+   "open": 11,
+   "close": 24
+  },
+  "spots": {
+   "door": {
+    "ref": "inn.sheaf-lantern-door",
+    "at": [
+     203.5,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   },
+   "inn_porch": {
+    "ref": "inn.inn-porch",
+    "at": [
+     206.5,
+     9.87,
+     53.8
+    ],
+    "kind": "chat",
+    "facing": 0,
+    "inside": false
+   },
+   "hitching_rail": {
+    "ref": "inn.hitching-rail",
+    "at": [
+     193.5,
+     9.87,
+     53.5
+    ],
+    "kind": "stable",
+    "facing": 0,
+    "inside": false
+   },
+   "fireside": {
+    "ref": "interior:fireside",
+    "at": [
+     205,
+     9.87,
+     49.2
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "chess": {
+    "ref": "interior:chess",
+    "at": [
+     202,
+     9.87,
+     49
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     204.2,
+     9.87,
+     43.6
+    ],
+    "kind": "counter",
+    "facing": 3.142,
+    "inside": true
+   },
+   "bar": {
+    "ref": "interior:bar",
+    "at": [
+     204.2,
+     9.87,
+     46.1
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "fireside_2": {
+    "ref": "interior:fireside_2",
+    "at": [
+     205,
+     9.87,
+     46.8
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "darts": {
+    "ref": "interior:darts",
+    "at": [
+     202.6,
+     9.87,
+     50.4
+    ],
+    "kind": "stand",
+    "facing": 1.571,
+    "inside": true
+   },
+   "hol_bed": {
+    "ref": "interior:hol_bed",
+    "at": [
+     197.4,
+     9.87,
+     45.7
+    ],
+    "kind": "bed",
+    "facing": 6.284,
+    "inside": true
+   },
+   "hol_table": {
+    "ref": "interior:hol_table",
+    "at": [
+     197.6,
+     9.87,
+     49.8
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "hol_armchair": {
+    "ref": "interior:hol_armchair",
+    "at": [
+     197.55,
+     9.87,
+     46.6
+    ],
+    "kind": "armchair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "bed": {
+    "ref": "interior:hol_bed",
+    "at": [
+     197.4,
+     9.87,
+     45.7
+    ],
+    "kind": "bed",
+    "facing": 6.284,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:hol_table",
+    "at": [
+     197.6,
+     9.87,
+     49.8
+    ],
+    "kind": "chair",
+    "facing": 6.284,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:hol_armchair",
+    "at": [
+     197.55,
+     9.87,
+     46.6
+    ],
+    "kind": "armchair",
+    "facing": 1.571,
+    "inside": true
+   },
+   "house": {
+    "ref": "inn.sheaf-lantern-door",
+    "at": [
+     203.5,
+     9.87,
+     53.1
+    ],
+    "kind": "door",
+    "facing": 0,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "inn.sheaf-lantern-door": {
+    "at": [
+     203.5,
+     53.1
+    ],
+    "facing": 0,
+    "type": "door",
+    "name": "Sheaf & Lantern door",
+    "hours": {
+     "open": 11,
+     "close": 24
+    }
+   },
+   "inn.inn-porch": {
+    "at": [
+     206.5,
+     53.8
+    ],
+    "facing": 0,
+    "type": "chat",
+    "name": "Inn porch",
+    "hours": {
+     "open": 11,
+     "close": 24
+    }
+   },
+   "inn.hitching-rail": {
+    "at": [
+     193.5,
+     53.5
+    ],
+    "facing": 0,
+    "type": "stable",
+    "name": "Hitching rail",
+    "hours": {
+     "open": 11,
+     "close": 24
+    }
+   }
+  },
+  "interior": "inn",
+  "aliasOf": "inn",
+  "at": [
+   203.5,
+   9.87,
+   53.1
+  ],
+  "box": [
+   196,
+   43,
+   208,
+   52
+  ]
+ },
+ "fergus_rooms": {
+  "name": "Dunmore Tackle & Boat Shed",
+  "settlement": "lakeshore",
+  "lot": "tackle-shop",
+  "role": "shop",
+  "door": "tackle-shop.dunmore-tackle-boat-shed-door",
+  "hours": {
+   "open": 9,
+   "close": 17,
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ]
+  },
+  "spots": {
+   "door": {
+    "ref": "tackle-shop.dunmore-tackle-boat-shed-door",
+    "at": [
+     104.9,
+     7.8,
+     664
+    ],
+    "kind": "door",
+    "facing": -1.571,
+    "inside": false
+   },
+   "tackle_shop_bench": {
+    "ref": "tackle-shop.tackle-shop-bench",
+    "at": [
+     104.2,
+     7.8,
+     661
+    ],
+    "kind": "sit",
+    "facing": -1.571,
+    "inside": false
+   },
+   "counter": {
+    "ref": "interior:counter",
+    "at": [
+     108.7,
+     7.8,
+     665.6
+    ],
+    "kind": "counter",
+    "facing": 1.571,
+    "inside": true
+   },
+   "till": {
+    "ref": "interior:till",
+    "at": [
+     107.05,
+     7.8,
+     665.6
+    ],
+    "kind": "counter",
+    "facing": 4.713,
+    "inside": true
+   },
+   "rods": {
+    "ref": "interior:rods",
+    "at": [
+     107.6,
+     7.8,
+     660.9
+    ],
+    "kind": "browse",
+    "facing": 0,
+    "inside": true
+   },
+   "fergus_bed": {
+    "ref": "interior:fergus_bed",
+    "at": [
+     110.6,
+     7.8,
+     665.8
+    ],
+    "kind": "bed",
+    "facing": 3.142,
+    "inside": true
+   },
+   "fergus_armchair": {
+    "ref": "interior:fergus_armchair",
+    "at": [
+     110.3,
+     7.8,
+     663.6
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "fergus_table": {
+    "ref": "interior:fergus_table",
+    "at": [
+     110.4,
+     7.8,
+     661.4
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "bed": {
+    "ref": "interior:fergus_bed",
+    "at": [
+     110.6,
+     7.8,
+     665.8
+    ],
+    "kind": "bed",
+    "facing": 3.142,
+    "inside": true
+   },
+   "table": {
+    "ref": "interior:fergus_table",
+    "at": [
+     110.4,
+     7.8,
+     661.4
+    ],
+    "kind": "chair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "armchair": {
+    "ref": "interior:fergus_armchair",
+    "at": [
+     110.3,
+     7.8,
+     663.6
+    ],
+    "kind": "armchair",
+    "facing": 4.713,
+    "inside": true
+   },
+   "house": {
+    "ref": "tackle-shop.dunmore-tackle-boat-shed-door",
+    "at": [
+     104.9,
+     7.8,
+     664
+    ],
+    "kind": "door",
+    "facing": -1.571,
+    "inside": false
+   }
+  },
+  "anchors": {
+   "tackle-shop.dunmore-tackle-boat-shed-door": {
+    "at": [
+     104.9,
+     664
+    ],
+    "facing": -1.571,
+    "type": "door",
+    "name": "Dunmore Tackle & Boat Shed door",
+    "hours": {
+     "open": 9,
+     "close": 17,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    }
+   },
+   "tackle-shop.tackle-shop-bench": {
+    "at": [
+     104.2,
+     661
+    ],
+    "facing": -1.571,
+    "type": "sit",
+    "name": "Tackle shop bench",
+    "hours": {
+     "open": 9,
+     "close": 17,
+     "days": [
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+     ]
+    }
+   }
+  },
+  "interior": "tackle",
+  "aliasOf": "tackle",
+  "at": [
+   104.9,
+   7.8,
+   664
+  ],
+  "box": [
+   106,
+   659.5,
+   112,
+   668.5
   ]
  },
  "lake": {
@@ -6018,6 +9206,17 @@
     "facing": 0,
     "inside": false
    },
+   "pier_end": {
+    "ref": "pier-end",
+    "at": [
+     110,
+     4.6,
+     756.6
+    ],
+    "kind": "fish",
+    "facing": -3.142,
+    "inside": false
+   },
    "shore": {
     "ref": "lake-shore",
     "at": [
@@ -6030,14 +9229,14 @@
     "inside": false
    },
    "pier": {
-    "ref": "lake-shore",
+    "ref": "pier-end",
     "at": [
-     99,
-     7.8,
-     684
+     110,
+     4.6,
+     756.6
     ],
-    "kind": "chat",
-    "facing": 0,
+    "kind": "fish",
+    "facing": -3.142,
     "inside": false
    },
    "picnic": {
@@ -6080,6 +9279,16 @@
     "type": "parking",
     "name": "Shore parking",
     "vehicle": "pickup"
+   },
+   "pier-end": {
+    "at": [
+     110,
+     756.6
+    ],
+    "y": 4.6,
+    "facing": -3.142,
+    "type": "fish",
+    "name": "Pier end"
    }
   },
   "aliasOf": "lake_shore",

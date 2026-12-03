@@ -1,0 +1,21 @@
+{
+  "_doc": "Vehicle Kit paint swatches (a paint is a vertex tint over the painted atlas's near-white body cells, so a swap never needs a new picture). hex = the colour; era = a word for the review page. Curated: the 1960s–70s countryside (sage, cream, mustard, sky, navy, oxblood, tractor red).",
+  "sage": { "name": "Sage", "hex": "#8fa58a" },
+  "cream": { "name": "Cream", "hex": "#efe4c8" },
+  "red": { "name": "Pillar red", "hex": "#b8403a" },
+  "navy": { "name": "Navy", "hex": "#34466b" },
+  "green": { "name": "Bottle green", "hex": "#3f6b4a" },
+  "mustard": { "name": "Mustard", "hex": "#d3a53a" },
+  "sky": { "name": "Sky blue", "hex": "#8fb7cf" },
+  "oxblood": { "name": "Oxblood", "hex": "#7a2f2c" },
+  "olive": { "name": "Olive", "hex": "#6f7448" },
+  "sand": { "name": "Sand", "hex": "#cdb487" },
+  "white": { "name": "Off-white", "hex": "#ece9e1" },
+  "brown": { "name": "Chestnut", "hex": "#7d5538" },
+  "orange": { "name": "Marigold", "hex": "#d67a32" },
+  "tractor_red": { "name": "Tractor red", "hex": "#c23a2c" },
+  "tractor_green": { "name": "Tractor green", "hex": "#3c7a3a" },
+  "wheel_cream": { "name": "Wheel cream", "hex": "#e9dcb4" },
+  "wheel_yellow": { "name": "Wheel yellow", "hex": "#e2b43a" },
+  "steel_grey": { "name": "Steel grey", "hex": "#8a8d90" }
+}

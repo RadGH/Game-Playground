@@ -1,12 +1,12 @@
 // Larkfield — delta snapshots (PLAN §6.3, Wyrmroad's snap.js idea). Pure. The sim builds a whole snapshot `d` per
 // player (world.snapshot); this turns a run of them into small `s` messages: only the top-level parts that changed, and
-// in the entity lists (players, people, animals, pets, vehicles, crates) only the entities that changed plus `gone` ids.
+// in the entity lists (players, people, animals, pets, vehicles, trailers, crates) only the entities that changed plus `gone` ids.
 // applyDelta() on the client rebuilds exactly the sim's snapshot (snap.test checks it over a scripted session).
 //
 //   createSnapper({ fullEvery })   → { next(d) → { full, d } }  (one per player; a full one first and every fullEvery)
 //   diff(prev, next)               → a delta d (null = nothing changed)
 //   applyDelta(state, d, full)     → the new state (state is not changed)
-export const LISTS = Object.freeze(['players', 'people', 'animals', 'pets', 'vehicles', 'crates']);
+export const LISTS = Object.freeze(['players', 'people', 'animals', 'pets', 'vehicles', 'trailers', 'crates']);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export function diff(prev, next) {

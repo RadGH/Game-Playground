@@ -107,6 +107,40 @@ at night) needed these in the kit, usable by any game:
   road, broken / mended bridge, every house vertex tagged with glass and the back wall flagged, uniforms-only material,
   the lights schedule) + `tests/trades.test.mjs` runs colliders = drawn on every new piece.
 
+## Farm, town and project pieces (2026-12-02, Larkfield round 3)
+
+Three new piece files, merged into `TRADE_PROPS` like the trades (so `describeProp`, `tradePropBoxes`, `hk.build({ props })`
+and the review page take them; colliders = drawn is checked on every one by `tests/trades.test.mjs`). The little drawing
+kit they share moved to `js/pen.js` (pen, rail / hurdle runs, barrel, log, furniture sizes). Lot and preset `props` rows
+now take a 4th element — the piece's own knobs: `["shop-sign", [2.4, -0.05], 0, { "icon": "envelope" }]`.
+
+- **`js/farm-pieces.js`** — watering (`sprinkler`, `sprinkler-ring`, `sprinkler-big`, `drip-line`), field (`cloche`, `trellis`,
+  `lightning-rod`, `mushroom-log` look bare / growing / ripe, `maple-tap`), path tiles (`path-gravel`, `path-flagstone`),
+  gates (`gate-rail` / `gate-picket` / `gate-wire`, look `open`), the yard (`chest`, `chopping-block`, `woodpile-shed` and
+  `stone-pile` with `fill` 0..10, `packing-shed`), animals (`coop-big`, `coop-deluxe`, `rabbit-hutch`, `dog-house`,
+  `bee-hive`, `feed-hopper`, `water-tank`, `manure-bin`, `incubator`, `pet-bed`), goods (`produce-crate` with goods
+  empty / roots / greens / fruit / eggs / fish / flowers and `n` stacked, `milk-churn`, `egg-basket`, `grain-sack`,
+  `hay-bale`, `log-bundle` green / seasoned). `WALK_ON` lists the pieces with no collider.
+- **`js/town-pieces.js`** — 31 furniture pieces (desk, bookshelf (`fill` 0..1: a sparse shelf), pew, lectern, school desk, blackboard, diner booth, bar,
+  round and chess tables, piano, fireplace, dart board, work bench, clinic cot, medicine cabinet, mail sorter, display
+  case, baker's oven, dress form, sewing table, rod rack, radio desk, filing cabinet, chair row, stage, cream vat,
+  printing press old / new, plant bench, sofa, waiting bench); era shop fronts — `shop-sign` (a hanging board with a
+  pictogram on both faces: `SIGN_ICONS`, 22 of them, never letters), `awning`, `window-display` (`WINDOW_GOODS`, 13);
+  town extras — `glasshouse` (1 or 2 bays), `dye-shed`, `pier` (`len`, `deck` height so a game can walk it level with
+  the shore), `lookout-tower`, `timber-pile`.
+- **`js/project-pieces.js`** — what town projects leave and the build days: `scaffold` (`w`, `d`, `h` of what it wraps),
+  `log-pile`, `road-mended`, `ferry-moored`, `halt-platform`, `square-lamps` (bare / lit; leaves the long sides' middles
+  open for streets), `market-tables` (stacked / set), `kitchen-annex`, `animal-annex`, `valley-sign`, `bunting`.
+- **styles.json** — fence kind `wire`; landmarks `barn-deluxe` (stone-and-timber, slate), `sawmill` (open bay + water
+  wheel), `ranger-hut`; workyards `farm-coop` / `-big` / `-deluxe`, `farm-barn` / `-big` / `-deluxe`, `farm-stable`,
+  `farm-silo` (the upgrade lines of a farm game's animal buildings, each a different look) and review rows `farm-yard`,
+  `farm-field`, `farm-goods`.
+- **Page:** Trades & farm → **Farm** (the coop / barn lines, yard, field and goods pieces), **Era & projects** (every project
+  before → after, the scaffold), **Town & rooms** (`?mode=trades&tgroup=town`: every furniture piece, a sign per pictogram,
+  a window per goods kind).
+- **Tests:** `tests/farm.test.mjs` (6: sizes against a person, fill steps, gates open / shut, the upgrade lines, the wire
+  fence); `tests/trades.test.mjs` covers every new piece (a building's own parts no longer count as standing in each other).
+
 ## Interior furniture (2026-12-02, for Larkfield's cutaway interiors)
 
 Sixteen furniture pieces in `js/trades.js` (`FURNITURE`, merged into `TRADE_PROPS`, so `describeProp`, `tradePropBoxes`,

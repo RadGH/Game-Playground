@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vehicle Kit — era vehicles, trailers and tractor attachments</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/vehiclekit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body class="vk">
+<!-- Vehicle Kit review page (js/page.js). ?mode=one|lineup ?v=<id> ?paint=<id> ?trim=<id> ?mud=0..1 ?top=1 ?sockets=1
+     ?spin=0 ?pixel=1 ?lowered=0|1. An attachment is shown on the red tractor, a trailer behind the pickup.
+     window.__vk = { ready, state, set(), stats() } for tests and screenshots (tests/shots.mjs). -->
+<header class="vk-top">
+  <a class="vk-back" href="../">← Playground</a>
+  <div class="vk-title">
+    <h1>Vehicle Kit</h1>
+    <p>Painted country vehicles from the pre-phone years: bicycle, cars, trucks, a tractor and its attachments.</p>
+  </div>
+</header>
+
+<nav class="vk-modes" id="modes" role="tablist" aria-label="View">
+  <button type="button" role="tab" data-mode="one">One vehicle</button>
+  <button type="button" role="tab" data-mode="lineup">Line-up</button>
+</nav>
+
+<main class="vk-main">
+  <section class="vk-stage-wrap" aria-label="3D view">
+    <div class="vk-stage" id="stage"></div>
+    <div class="vk-loading" id="loading">Building the garage…</div>
+    <p class="vk-scale" id="scale">The striped post is 1.8 m: a grown-up's height.</p>
+  </section>
+
+  <aside class="vk-side">
+    <section class="vk-card">
+      <h2>Vehicles</h2>
+      <div class="vk-chips" id="chips-vehicle"></div>
+      <h2>Trailers <small>shown behind the pickup</small></h2>
+      <div class="vk-chips" id="chips-trailer"></div>
+      <h2>Attachments <small>shown on the red tractor</small></h2>
+      <div class="vk-chips" id="chips-implement"></div>
+    </section>
+
+    <section class="vk-card">
+      <h2>Colour</h2>
+      <div class="vk-swatches" id="paints" aria-label="Body colour"></div>
+      <h3>Second colour</h3>
+      <div class="vk-swatches" id="trims" aria-label="Second colour"></div>
+      <h3>Mud</h3>
+      <div class="vk-seg" id="mud"></div>
+    </section>
+
+    <section class="vk-card">
+      <h2>View</h2>
+      <div class="vk-toggles" id="toggles"></div>
+    </section>
+
+    <section class="vk-card" id="facts-card">
+      <h2 id="facts-title">Facts</h2>
+      <dl class="vk-facts" id="facts"></dl>
+      <p class="vk-note" id="note"></p>
+    </section>
+
+    <section class="vk-card">
+      <h2>Seats and sockets</h2>
+      <ul class="vk-sockets" id="sockets"></ul>
+    </section>
+
+    <section class="vk-card">
+      <h2>Parts</h2>
+      <ul class="vk-parts" id="parts"></ul>
+    </section>
+  </aside>
+</main>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

@@ -2,16 +2,19 @@
 // one field, each labelled over the 3D view (no browser tooltips): the blacksmith's forge, charcoal burner, butcher and
 // smokehouse, tannery, carpenter, cooper, potter, weaver and dyer, baker, brewer; pig sty, sheep fold, cattle byre,
 // stable yard, hen yard, kitchen garden, farmyard. Built through the public entry point: build({ workyards }).
-// ?mode=trades&tgroup=all|trade|farm|era&tseed=<n>   (era = the era town pieces + project before / after looks, 2026-12-01)
+// ?mode=trades&tgroup=all|trade|farm|era|town&tseed=<n>   (era = the era town pieces + project before / after looks, 2026-12-01;
+// town = round-3 furniture, shop signs (every pictogram), window displays, awnings and the town's extra pieces, 2026-12-02)
 import { industryList } from './trades.js';
+import { TOWN_PIECES, SIGN_ICONS, WINDOW_GOODS } from './town-pieces.js';
 
 export function tradesTab(P) {
   const { state, $, el, fmt } = P;
   const Q = new URLSearchParams(location.search);
-  state.tgroup = ['all', 'trade', 'farm', 'era'].includes(Q.get('tgroup')) ? Q.get('tgroup') : 'all';
+  state.tgroup = ['all', 'trade', 'farm', 'era', 'town'].includes(Q.get('tgroup')) ? Q.get('tgroup') : 'all';
   state.tseed = +(Q.get('tseed') || 1);
   function build() {
-    if (state.tgroup === 'era') return buildEra();
+    if (state.tgroup === 'era') return buildEra(ERA);
+    if (state.tgroup === 'town') return buildEra(TOWN, 14);
     const S = P.styles(), list = industryList(S).filter(w => state.tgroup === 'all' || w.group === state.tgroup);
     const phone = P.stageWidth() < 700, cols = phone ? 3 : 4, cw = 22, cd = 19;
     const rows = Math.ceil(list.length / cols);
@@ -28,15 +31,15 @@ export function tradesTab(P) {
     c.target.set(W / 2, 0, D / 2); cam.position.set(W / 2 - 8, Math.max(W, D) * 0.75 + 18, D / 2 + Math.max(W, D) * 0.75 + 12); c.update();
   }
   /** Era & projects (2026-12-01, Larkfield): the era town pieces and the town projects' before / after looks, a broken and a mended bridge. */
-  function buildEra() {
-    const list = ERA, phone = P.stageWidth() < 700, cols = phone ? 3 : 4, cw = 20, cd = 20, rows = Math.ceil(list.length / cols) + 1;
+  function buildEra(list = ERA, cell = 20) {
+    const town = list === TOWN, phone = P.stageWidth() < 700, cols = phone ? 2 : town ? 8 : 6, cw = town ? (phone ? 14 : cell) : 26, cd = town ? 14 : 26, rows = Math.ceil(list.length / cols) + (town ? 0 : 1);
     const at = i => [(i % cols) * cw, Math.floor(i / cols) * cd];
     const desc = { seed: state.tseed, culture: state.culture, quality: state.quality, props: list.map(([kind, , extra], i) => ({ kind, at: at(i), facing: Math.PI, ...(extra || {}) })),
-      bridges: [{ a: [0, rows * cd - cd + 4], b: [24, rows * cd - cd + 4], y: 1.6, base: -1, kind: 'stone', width: 6, broken: true }, { a: [36, rows * cd - cd + 4], b: [60, rows * cd - cd + 4], y: 1.6, base: -1, kind: 'stone', width: 6 }] };
+      bridges: town ? [] : [{ a: [0, rows * cd - cd + 4], b: [24, rows * cd - cd + 4], y: 1.6, base: -1, kind: 'stone', width: 6, broken: true }, { a: [36, rows * cd - cd + 4], b: [60, rows * cd - cd + 4], y: 1.6, base: -1, kind: 'stone', width: 6 }] };
     const res = P.hk().build(desc, {});
     P.addBuilt(res);
     list.forEach(([, label], i) => P.label(label, [at(i)[0], 7, at(i)[1] + 6], 'row'));
-    P.label('Broken bridge (before)', [12, 6, rows * cd - cd + 9], 'row'); P.label('Mended (after)', [48, 6, rows * cd - cd + 9], 'row');
+    if (!town) { P.label('Broken bridge (before)', [12, 6, rows * cd - cd + 9], 'row'); P.label('Mended (after)', [48, 6, rows * cd - cd + 9], 'row'); }
     const W = Math.max((cols - 1) * cw, 60), D = rows * cd;
     P.content.add(P.groundMesh(-cw / 2 - 2, -cd / 2 - 2, W + cw / 2 + 2, D, () => -0.03, 4));
     P.showDesc(desc, 'props: the era pieces (TRADE_PROPS); bridges: broken: true for the before look');
@@ -51,7 +54,7 @@ export function tradesTab(P) {
       b.addEventListener('click', () => { set(v); P.syncPanel(); P.rebuild(); });
       return b;
     }));
-    chips($('tgroup'), [['all', 'All'], ['trade', 'Trades'], ['farm', 'Farm'], ['era', 'Era & projects']], () => state.tgroup, v => { state.tgroup = v; });
+    chips($('tgroup'), [['all', 'All'], ['trade', 'Trades'], ['farm', 'Farm'], ['era', 'Era & projects'], ['town', 'Town & rooms']], () => state.tgroup, v => { state.tgroup = v; });
     $('tseed').textContent = String(state.tseed);
   }
   function wire() {
@@ -62,7 +65,25 @@ export function tradesTab(P) {
   return { build, sync, wire, url };
 }
 
-const ERA = [['phone-box', 'Phone box'], ['bus-stop', 'Bus stop'], ['bandstand', 'Bandstand'], ['chalkboard', 'Chalkboard'], ['lamp-post', 'Street lamp'],
-  ['notice-board', 'Notice board'], ['flower-clock', 'Flower clock (bare)'], ['flower-clock', 'Flower clock (planted)', { look: 'planted' }], ['radio-mast', 'Radio mast (old)'],
-  ['radio-mast', 'Radio mast (new)', { look: 'new' }], ['fallen-trees', 'Fallen trees (road closed)'], ['road-washout', 'Washed-out road'], ['ferry-beached', 'Beached ferry'],
-  ['boarded', 'Boarded front'], ['glasshouse-ruin', 'Glasshouse ruin']];
+const ERA = [['phone-box', 'Phone box'], ['bus-stop', 'Bus stop'], ['bandstand', 'Bandstand'], ['chalkboard', 'Chalkboard'], ['lamp-post', 'Street lamp'], ['notice-board', 'Notice board'],
+  // the town projects, before → after (scaffold = the 3 build days) — round 3, Larkfield A10
+  ['fallen-trees', 'Mill Road · before'], ['log-pile', 'Mill Road · after'],
+  ['road-washout', 'Upper road · before'], ['road-mended', 'Upper road · after'],
+  ['ferry-beached', 'Ferry · before'], ['ferry-moored', 'Ferry · after'],
+  ['boarded', 'Halt · before'], ['halt-platform', 'Halt · after'],
+  ['flower-clock', 'Flower clock · before'], ['flower-clock', 'Flower clock · after', { look: 'planted' }],
+  ['radio-mast', 'Mast · before'], ['radio-mast', 'Mast · after', { look: 'new' }],
+  ['glasshouse-ruin', 'Glasshouse · before'], ['glasshouse', 'Glasshouse · after'],
+  ['square-lamps', 'Lamps · before', { look: 'bare', w: 16, d: 12 }], ['square-lamps', 'Lamps · after', { look: 'lit', w: 16, d: 12 }],
+  ['market-tables', 'Market · before', { look: 'stacked' }], ['market-tables', 'Market · after', { look: 'set' }],
+  ['timber-pile', 'Lookout · before'], ['lookout-tower', 'Lookout · after'],
+  ['kitchen-annex', 'Kettle kitchen · after'], ['animal-annex', 'Animal clinic · after'], ['valley-sign', 'Valley sign · after'], ['bunting', 'Bunting'],
+  ['scaffold', 'Scaffold', { w: 9, d: 6, h: 7.5 }], ['scaffold', 'Scaffold (small)', { w: 6, d: 4, h: 4 }]];
+
+/** Town & rooms (2026-12-02): every round-3 town piece — furniture, a shop sign per pictogram, a window display per goods kind, awnings, the extras. */
+const TOWN = [
+  ...Object.keys(TOWN_PIECES).filter(k => !['shop-sign', 'window-display', 'awning', 'glasshouse', 'pier', 'lookout-tower'].includes(k)).map(k => [k, k.replace(/-/g, ' ')]),
+  ...SIGN_ICONS.map(icon => ['shop-sign', 'sign: ' + icon, { icon }]),
+  ...WINDOW_GOODS.map(goods => ['window-display', 'window: ' + goods, { goods }]),
+  ['awning', 'awning'], ['lookout-tower', 'fire lookout'], ['glasshouse', 'glasshouse'], ['pier', 'pier', { len: 12 }],
+];

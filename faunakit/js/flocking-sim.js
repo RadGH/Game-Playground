@@ -27,7 +27,7 @@ export const PRESETS = {
   chase: { label: 'Hunting', speed: [1.1, 1.9], turn: 1.9, band: [8, 45], flight: 'glide' },
 };
 /** The preset each kind flies in when none is given. */
-export const PRESET_OF = { songbird: 'swarm', bat: 'swarm', crow: 'loose', parrot: 'loose', owl: 'loose', hen: 'loose', duck: 'v', goose: 'v', heron: 'v', gull: 'soar', hawk: 'soar', spirit_bird: 'soar' };
+export const PRESET_OF = { songbird: 'swarm', bat: 'swarm', crow: 'loose', parrot: 'loose', owl: 'loose', hen: 'loose', chick: 'loose', duckling: 'loose', duck: 'v', goose: 'v', heron: 'v', gull: 'soar', hawk: 'soar', spirit_bird: 'soar' };
 const QUALITY = { high: { hz: 30, nb: 1 }, medium: { hz: 30, nb: 0.85 }, low: { hz: 20, nb: 0.6 } };
 const G = 9.81;
 

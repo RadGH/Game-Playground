@@ -9,13 +9,15 @@
 //   crawl    beetles, scorpions: walk with stops
 //   scuttle  crabs: sideways
 //   glide    sky rays: wide slow loops high up, wings rippling
+//   forage   bees: out of the hive to a flower, a sip hovering on it, on to the next, home to the hive (hidden inside a
+//            moment) and out again. opts.home = the hive entrance { x, y, z }; opts.flowers = [{ x, y, z }] (flower tops)
 // Each animal: { p, yaw, pitch, roll, phase, amp, fold, gait, head, yawHead, glow, tail, scale } (draw.js reads them).
 import { makeRng, clamp, lerp } from './rng.js';
 import { CRITTERS } from './critters.js';
 
 const FLEE = { rabbit: 7, hare: 12, moon_hare: 10, squirrel: 5, rat: 4, frog: 2.5, spore_toad: 1.5, fish: 4, lizard: 3, ember_salamander: 2.5, crab: 3, snake: 2 };
 
-export function createCritterSim({ kind, count = 8, area = { x: 0, z: 0, r: 6 }, groundAt = () => 0, water = null, seed = 1 } = {}) {
+export function createCritterSim({ kind, count = 8, area = { x: 0, z: 0, r: 6 }, groundAt = () => 0, water = null, seed = 1, home: hive = null, flowers = null } = {}) {
   const K = CRITTERS[kind]; if (!K) throw new Error('faunakit: unknown critter ' + kind);
   const rng = makeRng(seed), move = K.move;
   const all = [];
@@ -25,6 +27,7 @@ export function createCritterSim({ kind, count = 8, area = { x: 0, z: 0, r: 6 },
     const c = { i, p: [x, 0, z], v: [0, 0, 0], yaw: rng() * 6.28, pitch: 0, roll: 0, phase: rng() * 6.28, amp: 0, fold: 0, gait: 0, head: 0, yawHead: 0, glow: 1, tail: 0, scale: 0.85 + rng() * 0.3, state: 'rest', t: rng() * 3, hop: 0, seedR: rng(), h: 0 };
     if (move === 'swim') c.p[1] = wy - 0.25 - rng() * 0.6;
     else if (move === 'flutter' || move === 'drift' || move === 'swarm') { c.h = 0.4 + rng() * 1.8; c.p[1] = groundAt(x, z) + c.h; }
+    else if (move === 'forage') { const h = hive || { x: area.x, y: groundAt(area.x, area.z) + 0.4, z: area.z }; c.p = [h.x, h.y, h.z]; c.state = 'in'; c.t = rng() * 6; c.hidden = true; }
     else if (move === 'glide') { c.h = 10 + rng() * 14; c.p[1] = groundAt(x, z) + c.h; c.ring = { a: rng() * 6.28, r: area.r * (0.4 + rng() * 0.5), w: rng() < 0.5 ? 0.12 : -0.12 }; }
     else c.p[1] = groundAt(x, z);
     all.push(c);
@@ -120,6 +123,32 @@ export function createCritterSim({ kind, count = 8, area = { x: 0, z: 0, r: 6 },
           c.pitch = 0; c.roll = Math.sin(c.phase * 0.07) * 0.2;
           break;
         }
+        case 'forage': {
+          // out to a flower, hover and sip, a few flowers, then home; a slight zig-zag on the way
+          const H = hive || { x: area.x, y: groundAt(area.x, area.z) + 0.4, z: area.z };
+          const pickFlower = () => { if (flowers && flowers.length) { const f = flowers[Math.floor(rng() * flowers.length)]; return [f.x + (rng() - 0.5) * 0.08, f.y + 0.04, f.z + (rng() - 0.5) * 0.08]; } const a = rng() * 6.283, r = (0.3 + 0.7 * Math.sqrt(rng())) * area.r, x = area.x + Math.cos(a) * r, z = area.z + Math.sin(a) * r; return [x, groundAt(x, z) + 0.35, z]; };
+          if (c.state === 'in') { c.hidden = true; c.amp = 0; if (c.t < 0) { c.state = 'out'; c.hidden = false; c.goal = pickFlower(); c.visits = 2 + Math.floor(rng() * 4); c.p = [H.x, H.y, H.z]; } }
+          else if (c.state === 'sip') {
+            c.amp = 1; const g = c.goal;
+            c.p[0] += (g[0] + Math.sin(clock * 5 + c.i) * 0.015 - c.p[0]) * Math.min(1, dt * 6); c.p[2] += (g[2] + Math.cos(clock * 4 + c.i) * 0.015 - c.p[2]) * Math.min(1, dt * 6);
+            c.p[1] += (g[1] + Math.sin(clock * 7 + c.i) * 0.01 - c.p[1]) * Math.min(1, dt * 6);
+            if (c.t < 0) { c.visits--; c.state = c.visits > 0 ? 'out' : 'home'; c.goal = c.visits > 0 ? pickFlower() : [H.x, H.y, H.z]; }
+          } else {
+            const g = c.goal, dx = g[0] - c.p[0], dy = g[1] - c.p[1], dz = g[2] - c.p[2], d = Math.hypot(dx, dy, dz);
+            const sp = Math.min(K.speed, d * 3 + 0.2), zig = Math.sin(clock * 9 + c.seedR * 20) * 0.35 * Math.min(1, d);
+            const yaw = Math.atan2(dx, dz) + zig; turnTo(c, yaw, 10, dt);
+            const hd = Math.hypot(dx, dz) || 1;
+            // cruise a little above the flowers, drop onto the goal at the end
+            const cruise = Math.max(g[1], groundAt(c.p[0], c.p[2]) + 0.9) * Math.min(1, d / 1.5) + g[1] * (1 - Math.min(1, d / 1.5));
+            c.p[0] += Math.sin(c.yaw) * sp * dt * Math.min(1, hd / 0.05); c.p[2] += Math.cos(c.yaw) * sp * dt * Math.min(1, hd / 0.05);
+            c.p[1] += (cruise - c.p[1]) * Math.min(1, dt * 4);
+            c.amp = 1;
+            if (d < 0.08) { if (c.state === 'home') { c.state = 'in'; c.t = 2 + rng() * 5; c.hidden = true; } else { c.state = 'sip'; c.t = 1.5 + rng() * 3; } }
+          }
+          c.phase += dt * Math.PI * 2 * (K.flap || 40) * (c.hidden ? 0 : 1); c.fold = 0; c.pitch = 0; c.roll = Math.sin(clock * 6 + c.i) * 0.15;
+          speed = 0;
+          break;
+        }
         case 'glide': {
           const r = c.ring; r.a += r.w * dt * (K.speed / Math.max(6, r.r)) * 8;
           const tx = area.x + Math.cos(r.a) * r.r, tz = area.z + Math.sin(r.a) * r.r;
@@ -133,11 +162,11 @@ export function createCritterSim({ kind, count = 8, area = { x: 0, z: 0, r: 6 },
       const side = move === 'scuttle';
       const dirx = side ? Math.cos(c.yaw) : Math.sin(c.yaw), dirz = side ? -Math.sin(c.yaw) : Math.cos(c.yaw);
       c.p[0] += dirx * speed * dt * (side && c.seedR > 0.5 ? -1 : 1); c.p[2] += dirz * speed * dt * (side && c.seedR > 0.5 ? -1 : 1);
-      if (move !== 'swim' && move !== 'flutter' && move !== 'drift' && move !== 'swarm' && move !== 'glide') c.p[1] = groundAt(c.p[0], c.p[2]) + (c.lift || 0);
+      if (move !== 'swim' && move !== 'flutter' && move !== 'drift' && move !== 'swarm' && move !== 'glide' && move !== 'forage') c.p[1] = groundAt(c.p[0], c.p[2]) + (c.lift || 0);
       if (move === 'hop' && c.state !== 'hop') { /* stays */ }
       c.speed = speed;
     }
     return all;
   }
-  return { kind, move, all, step, area };
+  return { kind, move, all, step, area, hive, flowers };
 }

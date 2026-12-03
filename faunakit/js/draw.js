@@ -74,29 +74,32 @@ export class Instances {
 }
 
 const COUNT_Q = { high: 1, medium: 0.8, low: 0.5 };
+/** How far a sitting bird sinks (share of its standing height): the legs fold under the body. */
+export const SIT_SINK = 0.36;
 
 /**
  * A flock of one bird kind.
  *   kind, count, area { x, z, r }, perches [{ x, y, z }], groundAt(x, z), water { y }, seed, quality, style (override),
- *   looks: how many plumage looks to mix (1 = one look, e.g. a starling murmuration), wind { x, z } m/s (flyers drift with it)
+ *   looks: how many plumage looks to mix (1 = one look, e.g. a starling murmuration), look: the first look's index (BIRDS[kind].looks),
+ *   scale (draw bigger — a top-down camera), wind { x, z } m/s (flyers drift with it), style 'roam' + waters [{ x, z, r, y }] (the valley idle, js/flock.js)
  * → { group, sim, birds, update(dt, camera), dispose(), stats }
  */
 export function makeFlock(opts = {}) {
-  const { kind = 'songbird', count = 20, quality = 'medium', seed = 1, looks = 1, wind = null } = opts;
+  const { kind = 'songbird', count = 20, quality = 'medium', seed = 1, looks = 1, wind = null, look = null, scale = 1 } = opts;
   const K = BIRDS[kind]; if (!K) throw new Error('faunakit: unknown bird ' + kind);
   const n = Math.max(1, Math.round(count * (COUNT_Q[quality] ?? 0.8)));
   const sim = createFlockSim({ ...opts, kind, count: n, fly: K.fly, water: opts.water || (K.swims ? { y: opts.groundAt ? opts.groundAt(opts.area?.x || 0, opts.area?.z || 0) : 0 } : null) });
   const group = new THREE.Group(); group.name = 'flock:' + kind;
   const variants = [];
   for (let v = 0; v < Math.max(1, looks); v++) {
-    const base = birdSpec(kind, { seed: seed + v * 101 });
+    const base = birdSpec(kind, { seed: seed + v * 101, look: look != null && v === 0 ? look : null });
     const inst = new Instances(birdGeometry(base, quality), birdMaterial(kind), n);
     group.add(inst.mesh); variants.push({ base, inst, members: [] });
   }
   sim.birds.forEach((b, i) => {
     const v = variants[i % variants.length];
     const spec = birdSpec(kind, { seed: seed * 977 + i, look: v.base.look });
-    b.size = spec.size / v.base.size; v.members.push(b);
+    b.size = spec.size / v.base.size * scale; v.members.push(b);
     v.inst.colors(v.members.length - 1, spec.colors);
   });
   const obj = {
@@ -122,8 +125,9 @@ export function makeFlock(opts = {}) {
 }
 
 /**
- * One bird on its own, posed by hand (the review page's line-up, a perched bird in a scene).
- *   makeBird(kind, { seed, look, quality }) → { object, spec, pose({ mode: 'perch' | 'flap' | 'glide' | 'soar', t, peck, look, phase }), dispose() }
+ * One bird on its own, posed by hand (the review page's line-up, a perched bird in a scene, a farm game's hen).
+ *   makeBird(kind, { seed, look, quality }) → { object, spec, pose({ mode: 'perch' | 'sit' | 'flap' | 'glide' | 'soar' | 'takeoff', t, at, yaw, pitch }), dispose() }
+ *   'sit' = a hen sitting (laying / brooding): sinks by SIT_SINK of its height, legs folded under.
  */
 export function makeBird(kind, { seed = 1, look = null, quality = 'medium' } = {}) {
   const spec = birdSpec(kind, { seed, look });
@@ -136,8 +140,8 @@ export function makeBird(kind, { seed = 1, look = null, quality = 'medium' } = {
     /** pose at time t (seconds): perch (folded, looks about, pecks), flap, glide (wings out, still), soar (raised, still), takeoff */
     pose({ mode = 'perch', t = 0, at = [0, 0, 0], yaw = 0, pitch = 0, bank = 0, scale = 1 } = {}) {
       const p = birdPose(kind, mode, t, seed, F);
-      const air = mode !== 'perch', tilt = air ? (geo.tilt || 0) * 0.85 : 0;
-      const bob = p.bob * geo.wingSpan * scale;
+      const air = mode !== 'perch' && mode !== 'sit', tilt = air ? (geo.tilt || 0) * 0.85 : 0;
+      const bob = p.bob * geo.wingSpan * scale - (mode === 'sit' ? geo.height * SIT_SINK * scale : 0);
       inst.set(0, [at[0], at[1] + bob, at[2]], yaw, pitch + tilt + p.pitch, bank + p.bank, scale, [p.phase, p.amp, p.fold, 0], [p.peck + (air ? (geo.flyNeck || 0) - (pitch + p.pitch) * 0.6 : 0), p.look, 0.8 + 0.2 * Math.sin(t * 2), p.tailLift], [t + seed, bank + p.bank, p.fan, 0]);
       inst.commit(1);
     },
@@ -158,6 +162,10 @@ export function birdPose(kind, mode, t, seed = 1, F = BIRDS[kind].fly) {
   const beat = t * Math.PI * 2 * F.flap;
   if (mode === 'perch') {
     out.fold = 1; out.peck = Math.max(0, Math.sin(t * 2.1 + seed)) ** 8 * 0.9; out.look = Math.sin(t * 0.9 + seed) * 0.6; out.fan = 0;
+    return out;
+  }
+  if (mode === 'sit') {   // a hen sitting (laying, brooding, resting): legs folded under, feathers settled, a slow look about
+    out.fold = 1; out.peck = -0.15 + 0.08 * Math.sin(t * 0.7 + seed); out.look = Math.sin(t * 0.35 + seed) * 0.5; out.fan = 0; out.tailLift = 0.1;
     return out;
   }
   if (mode === 'flap' || mode === 'takeoff') {
@@ -201,11 +209,11 @@ const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
  * A group of small animals of one kind.
- *   makeCritter(kind, { count, area { x, z, r }, groundAt, water { y }, seed, quality, looks })
+ *   makeCritter(kind, { count, area { x, z, r }, groundAt, water { y }, seed, quality, looks, scale (draw bigger: a top-down camera), home, flowers (bees) })
  * → { group, sim, update(dt, camera), dispose(), stats }
  */
 export function makeCritter(kind, opts = {}) {
-  const { count = 8, quality = 'medium', seed = 1, looks = 1 } = opts;
+  const { count = 8, quality = 'medium', seed = 1, looks = 1, scale = 1 } = opts;
   const K = CRITTERS[kind]; if (!K) throw new Error('faunakit: unknown critter ' + kind);
   const tiny = K.len < 0.03;
   const q = tiny ? 'low' : quality;
@@ -222,7 +230,7 @@ export function makeCritter(kind, opts = {}) {
   sim.all.forEach((c, i) => {
     const v = variants[i % variants.length];
     const spec = critterSpec(kind, { seed: seed * 131 + i, look: v.base.look });
-    c.size = spec.size / v.base.size; v.members.push(c);
+    c.size = spec.size / v.base.size * scale; v.members.push(c);
     v.inst.colors(v.members.length - 1, spec.colors);
   });
   const obj = {
@@ -231,7 +239,7 @@ export function makeCritter(kind, opts = {}) {
     update(dt, camera) {
       sim.step(dt, camera ? camera.position : null);
       for (const v of variants) {
-        v.members.forEach((c, i) => v.inst.set(i, c.p, c.yaw, c.pitch, c.roll, c.scale * c.size, [c.phase, c.amp, c.fold, c.gait], [c.head, c.yawHead, c.glow, c.throat ?? c.tail]));
+        v.members.forEach((c, i) => v.inst.set(i, c.p, c.yaw, c.pitch, c.roll, c.hidden ? 0 : c.scale * c.size, [c.phase, c.amp, c.fold, c.gait], [c.head, c.yawHead, c.glow, c.throat ?? c.tail]));
         v.inst.commit(v.members.length);
       }
     },

@@ -18,6 +18,8 @@ import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js
 import { createCritter } from './critters.js';
 import { libraryMob, createLibraryBody } from './library-mobs.js';
 import { tabardItems } from '../../game/gear.js';
+import { bannerOf } from '../../game/tabard-look.js';
+import { attachRider } from '../../../../../faunakit/js/rider.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 
 const HAIRS = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'ponytail', 'bun', 'braids', 'spiky', 'curly', 'afro', 'mohawk', 'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
@@ -213,7 +215,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     a.lookKey = JSON.stringify(look); a.gearKey = JSON.stringify(items);
     later(async () => {
       try {
-        const t = await createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle' });
+        const t = await createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', ...(a.npc ? {} : bannerOf(look)) });   // a hero's banner (saved look preset)
         t.isTabard = true;
         if (!a.isMe) await warmed(t.group);                  // (see warmed(): townsfolk and other heroes never freeze a frame)
         if (!actors.has(a.id) || !a.tabardPending) { t.dispose?.(); return; }   // gone, or handed back while it loaded
@@ -271,7 +273,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       // equip by the Tabard slot each item names
       import('../../../../../avatar-3d/tabard/js/tabard.js').then(async T => { const data = await T.loadTabardData(); for (const id of items) { const it = data.items.items[id]; if (it && a.body.worn[it.slot] !== id) a.body.equip(it.slot, id); } });
     }
-    if (a.body?.isTabard && lk !== a.lookKey && info.look) { a.lookKey = lk; a.body.setLook(info.look); }
+    if (a.body?.isTabard && lk !== a.lookKey && info.look) { a.lookKey = lk; a.body.setLook(info.look); const b = bannerOf(info.look); a.body.setBanner?.(b.banner, b.bannerOn || undefined); }
     // druid shape: the animal's own body
     const fk = info.body || null;
     if (fk !== a.formKey) {
@@ -291,13 +293,26 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       a.mountLoading = true;
       const m = (art.mounts || [])[0] || {};
       const spec = m.status === 'ready' ? { body: m.id, height: m.height || 1.75 } : { body: m.fallback?.body || 'wolf', height: m.fallback?.height || 1.75, tint: m.fallback?.tint || '#8a4a22' };
-      later(async () => { try { const c = await falBody(spec); a.mountLoading = false; if (!actors.has(a.id)) return; a.mountBody = c; a.mountSeat = m.mount?.seat || m.fallback?.seat || [0, 0.875, 0.5]; a.mountRider = m.mount?.rider || null; a.root.add(c.group); c.group.visible = !!a.mounted; if (a.mounted) setMounted(a, true); } catch (e) { a.mountLoading = false; console.warn('horse', e); } });
+      later(async () => { try { const c = await falBody(spec); a.mountLoading = false; if (!actors.has(a.id)) return; a.mountBody = c; a.mountSeat = m.mount?.seat || m.fallback?.seat || [0, 0.875, 0.5]; a.mountRider = m.mount?.rider || null; a.mountBone = m.mount?.bone || m.fallback?.bone || 'spine_2'; a.root.add(c.group); c.group.visible = !!a.mounted; if (a.mounted) setMounted(a, true); } catch (e) { a.mountLoading = false; console.warn('horse', e); } });
     }
     a.mounted = on;
     if (a.mountBody) a.mountBody.group.visible = on;
     const rider = a.body?.group;
-    const R = a.mountRider;   // art.json mount.rider: the measured rider spot (the stand-in horse keeps the old seat rule)
-    if (rider) { if (on && R) rider.position.set(R[0], R[1], R[2]); else rider.position.set(on ? a.mountSeat?.[0] || 0 : 0, on ? (a.mountSeat?.[1] || 0.875) * 0.98 : 0, on ? (a.mountSeat?.[2] || 0.5) * 0.4 : 0); }
+    // The rider sits ON the saddle bone (Fauna Kit attachRider, 2026-12-03): its pelvis rides the mount's spine_2 bone —
+    // bobbing with the stride, tipping on slopes. The old fixed spot (art.json seat × 0.98 / × 0.4) put the sitting
+    // rider's pelvis ~0.7 m above the saddle. The seat is the dip in the back measured from the mesh (art.json's seat was
+    // measured on the stand-in wolf); it is taken with the rider already in its sitting pose, so the pelvis is the sitting one.
+    if (rider && on && a.mountBody) {
+      if (!a.seat || a.seat.rider !== rider || a.seat.mount !== a.mountBody.group) {
+        a.seat?.detach();
+        rider.position.set(0, 0, 0); rider.quaternion.identity();
+        if (a.body?.isTabard) { a.body.play('sit', 0); a.clip = 'sit'; a.body.update(0); }
+        try { a.seat = attachRider(a.mountBody.group, rider, { saddle: { bone: a.mountBone || 'spine_2' } }); a.seat.rider = rider; a.seat.mount = a.mountBody.group; }
+        catch (e) { console.warn('rider seat', e); a.seat = null; }
+      }
+      if (a.seat) a.seat.update();
+      else { const R = a.mountRider; if (R) rider.position.set(R[0], R[1], R[2]); else rider.position.set(a.mountSeat?.[0] || 0, (a.mountSeat?.[1] || 0.875) * 0.98, (a.mountSeat?.[2] || 0.5) * 0.4); }
+    } else if (rider && !on) { a.seat?.detach(); a.seat = null; rider.position.set(0, 0, 0); rider.quaternion.identity(); }
   }
 
   /** Pick the moving clip from how fast the DRAWN body moves. */
@@ -383,7 +398,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       for (const a of actors.values()) {
         (a.formBody || null)?.update(dt);
         if (a.body?.isLibrary && cam) libraryTick(a, dt, cam); else a.body?.update(dt);
-        if (a.mounted) a.mountBody?.update(dt);
+        if (a.mounted) { a.mountBody?.update(dt); a.seat?.update(); }   // the rider after the horse's stride (Fauna Kit attachRider)
         if (a.standin && !a.standin.visible && now - a.bornAt > 2000) a.standin.visible = true;   // a slow monster model
       }
       for (let i = corpses.length - 1; i >= 0; i--) {

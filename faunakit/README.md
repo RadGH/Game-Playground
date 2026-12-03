@@ -317,7 +317,10 @@ at load: the dip in the back's top line between the hips and the neck — for th
 cantle). The rider's `pelvis` / `hips` bone is found by name; `sit` (default 0.1 m) = how far that bone rides above the
 saddle's surface; `follow` (default 0.85) = the share of the back's tilt the rider takes.
 
-**For Oathwild (not changed here — other sessions are editing it):** in `js/client/render/actors.js` `setMounted`, replace the
+**Oathwild uses it (2026-12-03):** `actors.js` `setMounted` attaches the rider to the horse's `spine_2` with the seat measured
+from the mesh (the rider is put in its sitting clip first so the sitting pelvis is measured); `a.seat.update()` runs after
+the horse's update; the old fixed spot is only the fallback if attaching fails. Browser check `prototypes/oathwild/tests/ui/ride-look.mjs`
+(desktop + phone, side views old vs new in `prototypes/oathwild/shots/ride/`). The note that led to it: in `js/client/render/actors.js` `setMounted`, replace the
 fixed `rider.position.set(…)` with `a.seat = attachRider(a.mountBody.group, a.body.group, { saddle: { bone: 'spine_2' } })`
 and call `a.seat.update()` after `a.mountBody.update(dt)` (`a.seat.detach()` on dismount). On this page, Oathwild's own
 numbers (the rider's feet at seat y × 0.98, z × 0.4) put the sitting rider's pelvis ~0.7 m above the saddle (Rider →

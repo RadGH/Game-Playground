@@ -17,9 +17,9 @@
 // out, tomorrow's weather is forced to rain, and the waypoints come from the sim. Screenshots: test-results/larkfield/path/.
 // Round 2 leg (LF_LEG=r2 runs only it; default: round 1 then round 2): a resume point moved to autumn 2 (Farm Level 5,
 // coins, the maul and a rod, Forestry level 3 so a perk waits, the grilled-fish recipe) → chop a tree on the farm until it
-// falls (stump drawn) → pick apples from the farm's apple tree (fruit drawn in the crown) → split the logs at the woodpile (the stack grows) → fish from the pond's north shore (hold, tap
-// the bite, reel) → cook the catch at the stove and eat it → Hugo's yard: buy a coop → the night (passing out) → the
-// summary's perk pick → Ruben's pens: two hens + hay → the night → feed, water, open the doors, pet the hens → the
+// falls (stump drawn) → pick apples from the farm's apple tree (fruit drawn in the crown) → fish from the pond's north
+// shore (hold, tap the bite, reel) → split the logs at the woodpile (the stack grows) → cook the catch at the stove and
+// eat it → Hugo's yard: buy a coop → the night (passing out) → the summary's perk pick (else ☰ Skills) → Ruben's pens: two hens + hay → the night → feed, water, open the doors, pet the hens → the
 // night → collect an egg → map / people / animals / skills by keyboard and pad (desktop) or touch (phones) → a storm.
 // Prints PASS / FAIL lines; exits 1 on any FAIL.
 import { chromium } from '@playwright/test';
@@ -322,38 +322,20 @@ async function run(tag) {
       check(n1 > n0, `picked ${ft.item}s (${n0} → ${n1})`);
     }
 
-    // ---- 2. split at the woodpile; the stack grows
-    const wp = things.find(t => t.kind === 'woodpile');
-    s = await go(wp.at, 0.9);
-    check(s.context?.kind === 'woodpile' && /Split/.test(s.context.label), `at the chopping block the button says "${s.context?.label}"`);
-    const pile0 = (await life()).woodpile?.total ?? 0;
-    for (let k = 0; k < 14 && (await eye()).context?.label?.startsWith('Split'); k++) { await act(); await nap(700); }
-    const W = (await life()).woodpile;
-    s = await eye();
-    check((W?.total ?? 0) > pile0 && s.render?.life?.logs > 0, `split into the woodpile: ${pile0} → ${W?.total} pieces, ${W?.steps} of 10 steps (${s.render?.life?.logs} pieces drawn on the stack)`);
-    if (s.context?.kind === 'woodpile' && !/Split/.test(s.context.label)) {
-      await act(); await nap(900);
-      check(await page.locator('.lf-win').filter({ hasText: /Seasoned|Drying/ }).count() > 0, 'no logs left: the woodpile card opens (seasoned / drying)');
-      await r2shot('04-woodpile-card');
-      await closeAll();
-    }
-    await walkTo([wp.at[0] + 2.5, wp.at[1] + 2], 0.5);
-    await r2shot('05-woodpile');
-
-    // ---- 3. fish from the farm pond's north shore
+    // ---- 2. fish from the farm pond's north shore (before the woodpile: splitting spends the energy a cast needs)
     s = await go([-440, 100.5], 0.6);
     for (let k = 0; k < 10 && s.context?.kind !== 'water'; k++) { await walkTo([-440, s.me.pos[2] + 0.6], 0.2); s = await eye(); }
     check(s.context?.kind === 'water', `on the pond's shore the button says "${s.context?.label}"`);
     let caught = null;
     for (let cast = 0; cast < 10 && !caught; cast++) {
-      await actDown(); await nap(700);
+      await actDown(); await nap(1000);              // ~0.8 power: past the beach into the pond
       if (cast === 0) await r2shot('06-cast-aim');
       await actUp();
       // the bite: tap within the hook window
       await page.waitForFunction(() => { const f = window.gameEye.state().fishing; return f && (f.phase === 'bite' || f.phase === 'done'); }, null, { timeout: 45000, polling: 30 }).catch(() => {});
       const ph = (await eye()).fishing?.phase;
       if (cast === 0) await r2shot('07-line');
-      if (ph !== 'bite') { await nap(3500); continue; }
+      if (ph !== 'bite') { const st = await eye(); console.log(`  (${tag}: cast ${cast + 1}: ${ph || 'no cast'} ${st.fishing?.result || ''} energy ${st.me.energy} ${st.recv.slice(-2).join(' ')})`); await nap(3500); continue; }
       await act(60);
       // reel: hold while the tension is low, ease off when it climbs
       const t0 = Date.now(); let down = false, shot = false;
@@ -370,10 +352,29 @@ async function run(tag) {
       if (down) await actUp();
       await nap(300);
       const done = await page.evaluate(() => window.gameEye.G.snap?.fishing);
+      if (done?.result !== 'caught') console.log(`  (${tag}: cast ${cast + 1}: ${done?.result || done?.phase || 'nothing'})`);
       if (done?.result === 'caught') { const k = await page.evaluate(id => window.gameEye.ui.data.items?.[id]?.kind, done.fish); if (k === 'fish') { caught = done.fish; await r2shot('09-caught'); } else console.log(`  (${tag}: reeled in ${done.fish}, casting again)`); }
       await nap(3200);
     }
     check(!!caught, `caught a fish: ${caught || 'none in 10 casts'}`);
+
+    // ---- 3. split at the woodpile; the stack grows
+    const wp = things.find(t => t.kind === 'woodpile');
+    s = await go(wp.at, 0.9);
+    check(s.context?.kind === 'woodpile' && /Split/.test(s.context.label), `at the chopping block the button says "${s.context?.label}"`);
+    const pile0 = (await life()).woodpile?.total ?? 0;
+    for (let k = 0; k < 14 && (await eye()).context?.label?.startsWith('Split'); k++) { await act(); await nap(700); }
+    const W = (await life()).woodpile;
+    s = await eye();
+    check((W?.total ?? 0) > pile0 && s.render?.life?.logs > 0, `split into the woodpile: ${pile0} → ${W?.total} pieces, ${W?.steps} of 10 steps (${s.render?.life?.logs} pieces drawn on the stack)`);
+    if (s.context?.kind === 'woodpile' && !/Split/.test(s.context.label)) {
+      await act(); await nap(900);
+      check(await page.locator('.lf-win').filter({ hasText: /Seasoned|Drying/ }).count() > 0, 'no logs left: the woodpile card opens (seasoned / drying)');
+      await r2shot('04-woodpile-card');
+      await closeAll();
+    }
+    await walkTo([wp.at[0] + 2.5, wp.at[1] + 2], 0.5);
+    await r2shot('05-woodpile');
 
     // ---- 4. cook it at the stove, eat it
     const stove = things.find(t => t.kind === 'stove');
@@ -420,6 +421,19 @@ async function run(tag) {
       check(picked && Object.keys(picked).length > 0, `a forestry perk chosen (${JSON.stringify(picked)})`);
     }
     s = await sumContinue();
+    // the same pick from ☰ Skills (the summary's sheet hands the perk window the sim's option rows as they are; the
+    // Skills screen reads them through waitingPerks)
+    if (!Object.keys((await page.evaluate(() => window.gameEye.G.snap?.me?.perks?.forestry)) || {}).length) {
+      if (!V.touch) await page.keyboard.press('KeyK'); else { await tapEl('.lf-hud-menu'); await nap(500); await tapEl('.lf-mnu-row[data-go="skills"]'); }
+      await nap(1200);
+      await tapEl('.lf-sk [data-pick-skill="forestry"]').catch(() => {}); await nap(900);
+      await r2shot('12b-perk-skills');
+      await tapEl('.lf-perk [data-pick]').catch(() => {}); await nap(600);
+      await tapEl('.gdlg-ok').catch(() => {}); await nap(1200);
+      const picked = await page.evaluate(() => window.gameEye.G.snap?.me?.perks?.forestry);
+      check(picked && Object.keys(picked).length > 0, `☰ Skills: a forestry perk chosen (${JSON.stringify(picked)})`);
+      await closeAll();
+    }
     // ---- 6. Ruben's pens: two hens and hay; the night
     // an animal is one to a basket (the sim: "Just the one"), so two baskets
     await buyAt('pens', [['animal_chicken', 1], ['hay', 3]], { stay: true });
@@ -473,7 +487,11 @@ async function run(tag) {
     // ---- 9. map / people / animals / skills: keyboard + pad (desktop), touch (phones)
     const opened = async () => page.evaluate(() => [...document.querySelectorAll('.lf-shade, .gdlg-modal')].filter(e => e.getBoundingClientRect().width > 2).length);
     const screens = [['map', 'KeyM', 3], ['people', 'KeyP', 13], ['skills', 'KeyK', null], ['animals', null, null]];
-    const portraitsDrawn = async id => { if (id !== 'people' && id !== 'animals') return; const st = (await eye()).stills; check(st.some(x => x.done), `${id}: portraits drawn into the rows (${st.filter(x => x.done).length} / ${st.length})`); };
+    const portraitsDrawn = async id => {
+      if (id !== 'people' && id !== 'animals') return;
+      // the hens are out: their rows are on the Pasture tab
+      if (id === 'animals' && !(await eye()).stills.length) { await tapEl('.lf-tab[data-tab="pasture"]').catch(() => {}); await nap(3000); await r2shot(`16-${V.touch ? 'touch' : 'key'}-animals-pasture`); }
+      const st = (await eye()).stills; check(st.some(x => x.done), `${id}: portraits drawn into the rows (${st.filter(x => x.done).length} / ${st.length})`); };
     if (!V.touch) {
       await page.evaluate(() => { window.__pad.on = false; });
       for (const [id, key] of screens) {
@@ -525,6 +543,7 @@ async function run(tag) {
 
     // ---- 10. a storm day (forced): rain, gloom; strikes come as the sim rolls them
     await dev({ op: 'weather', kind: 'storm', when: 'today' });
+    await dev({ op: 'minute', minute: 14 * 60 });
     await nap(8000);
     await r2shot('18-storm');
     const wx = (await eye()).weather;

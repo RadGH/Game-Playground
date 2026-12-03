@@ -359,7 +359,10 @@ export async function startApp() {
       const d = Math.min(...meetPoints(P, at).map(q => Math.hypot(q[0] - pos[0], q[1] - pos[2])));
       consider({ kind: 'person', id: p.id, label: `Talk to ${personName(p.id).split(' ')[0]}`, at: xz(at) }, d, REACH_PERSON);
     }
-    for (const t of THINGS) consider(thingLabel(t), dist2(pos, t.at), t.r || REACH_THING);
+    // a shop keeper standing at their own door (Hugo at the yard gate) does not hide the shop: the shop window greets you
+    // with them anyway, so the door wins over talking to its keeper
+    const keeper = best?.kind === 'person' ? best.id : null;
+    for (const t of THINGS) { const d = dist2(pos, t.at), r = t.r || REACH_THING; if (keeper && best?.kind === 'person' && t.kind === 'shop' && d <= r && data.shops?.[t.id]?.keeper === keeper) best = null; consider(thingLabel(t), d, r); }
     if (best) return best;
     return lifeContext(pos);
   }
@@ -383,7 +386,10 @@ export async function startApp() {
     const me = G.snap?.me, L = R?.life, at = [pos[0], pos[2]];
     if (!me) return null;
     // an animal within reach (care is offered only near: the sim lets you care for any animal from anywhere)
-    const an = L?.animalsNear(at, REACH_ANIMAL)[0];
+    // of the animals within reach, one that still wants something today (an egg to collect, a pat) before the nearest
+    const near = L?.animalsNear(at, REACH_ANIMAL) || [];
+    const wants = x => { const a = (G.snap.animals || []).find(q => q.id === x.id); return a && (a.ready?.length || !a.today?.pet || (data.animals?.[a.kind]?.brush && !a.today?.brush)); };
+    const an = near.find(wants) || near[0];
     if (an) {
       const a = (G.snap.animals || []).find(x => x.id === an.id);
       if (a) {
@@ -395,7 +401,7 @@ export async function startApp() {
     }
     // a forage glint
     let fbest = null;
-    for (const f of G.snap.forage || []) { const d = Math.hypot(f.at[0] - pos[0], f.at[1] - pos[2]); if (d <= REACH_FORAGE && (!fbest || d < fbest.d)) fbest = { kind: 'forage', id: f.id, label: `Pick ${itemName(f.item).toLowerCase()}`, at: f.at, d }; }
+    for (const f of G.snap.forage || []) { const d = Math.hypot(f.at[0] - pos[0], f.at[1] - pos[2]); if (d <= REACH_FORAGE && (!fbest || d < fbest.d)) fbest = { kind: 'forage', id: f.id, label: itemName(f.item).length <= 8 ? `Pick ${itemName(f.item).toLowerCase()}` : 'Forage', at: f.at, d }; }
     if (fbest) return fbest;
     // an animal building's door (or the silo)
     const b = L?.buildingsNear(at, REACH_DOOR)[0];
@@ -421,7 +427,7 @@ export async function startApp() {
         if (young || !wood) continue;                               // a shrub (hydrangea, hazel…) is not timber
         // a fruit tree with fruit waiting: Pick first (B: use tree:<key> verb 'harvest'); chopping it is the next press after
         const fruit = (G.snap.forest?.fruit || []).find(x => x.key === t.key && x.n > 0);
-        tb = fruit ? { kind: 'tree', id: t.key, species: t.species, label: `Pick ${itemName(fruit.item).toLowerCase()}${fruit.n > 1 ? ` (${fruit.n})` : ''}`, verb: 'harvest', at: t.at, d, fruit: true }
+        tb = fruit ? { kind: 'tree', id: t.key, species: t.species, label: `Pick ${itemName(fruit.item).toLowerCase()}${fruit.n > 1 && !/s$/.test(itemName(fruit.item)) ? 's' : ''}`, verb: 'harvest', at: t.at, d, fruit: true }
           : wood.row.never ? { kind: 'tree', id: t.key, label: wood.row.why || "Can't be cut", ok: false, at: t.at, d }
           : !stump && (t.stage === 'ancient' || t.species === 'ancient_oak') && me.tools.axe !== 'master' ? { kind: 'tree', id: t.key, label: 'Needs a Master axe', ok: false, at: t.at, d }
           : { kind: 'tree', id: t.key, species: t.species, label: stump ? 'Clear the stump' : 'Chop', verb: stump ? 'clear' : 'chop', at: t.at, d };
@@ -431,8 +437,11 @@ export async function startApp() {
     // water in front, with a rod: Fish
     if (me.tools?.fishing_rod && src?.terrain) {
       const T = src.terrain();
-      for (const r of [1.2, 2.2, 3.2]) {
-        const x = pos[0] + Math.sin(G.yaw) * r, z = pos[2] + Math.cos(G.yaw) * r;
+      // the sim casts along ITS facing (me.yaw), so the button offers Fish only when that way is water — past the shore,
+      // where a middling cast lands (a short one onto the beach says "No water there")
+      const yaw = me.yaw ?? G.yaw;
+      for (const r of [3, 5, 7]) {
+        const x = pos[0] + Math.sin(yaw) * r, z = pos[2] + Math.cos(yaw) * r;
         if (T.waterAt(x, z)) return { kind: 'water', label: 'Fish', at: [x, z], d: r, r: 4 };
       }
     }

@@ -49,6 +49,7 @@ export function probe(rules) {
   // Emberveil item bases Oathwild drops or hands out
   const bases = new Set([...Object.values(d.lootTables.kinds).filter(Array.isArray).flat()]);
   for (const c of Object.values(d.classes.classes)) for (const b of c.starter || []) bases.add(b);
+  for (const b of Object.keys(d.armourSets?.bases || {})) bases.delete(b);   // Oathwild's own named sets (data/armour-sets.json), not borrowed
   out.bases = {};
   for (const b of [...bases].sort()) {
     const r = d.items.weaponBases[b] || d.items.armorBases[b];

@@ -36,6 +36,7 @@ export const RULES_DATA_FILES = {
   uniques: '../../data/uniques.json',     // uniques, sets and their drops (js/rules/uniques.js, D7)
   specials: '../../data/specials.json',   // monster specials + their marks on the ground (js/rules/telegraphs.js, D5)
   foes: '../../data/foes.json',           // elite affixes, ranged spacing, interrupts, shield bearers (js/rules/foes.js, D9)
+  armourSets: '../../data/armour-sets.json',   // named armour sets from level 5, laid over the armour bases (engine.js, Tabard F9)
 };
 
 /** URL of one data file, resolved against this module. */

@@ -19,7 +19,10 @@
       { "from": 10, "name": "Tier 4", "words": { "metal": "Masterwork", "leather": "Studded", "cloth": "Enchanted", "arcane": "Gilded" } },
       { "from": 15, "name": "Tier 5", "words": { "metal": "Champion", "leather": "Dragonhide", "cloth": "Royal", "arcane": "Royal" } }
     ],
-    "armourFromLevel": [{ "prefix": "heavy_", "from": 4, "else": "medium_" }]
+    "armourFromLevel": [{ "prefix": "heavy_", "from": 4, "else": "medium_" },
+      { "prefix": "bellflower_gauntlets", "from": 5, "else": "light_gauntlets" }, { "prefix": "bellflower_boots", "from": 5, "else": "light_boots" }, { "prefix": "bellflower_", "from": 5, "else": "cloth_" },
+      { "prefix": "nightjar_", "from": 5, "else": "light_" }, { "prefix": "stonereach_", "from": 5, "else": "medium_" }, { "prefix": "highmoor_", "from": 5, "else": "heavy_" }],
+    "_setsDoc": "2026-12-03 (Tabard F9): the four named sets (data/armour-sets.json) drop and sell from item level 5; below it a set piece is made as the plain piece of its kind (the rows after heavy_ above; cloth has no gloves or boots, so Bellflower's fall back to leather ones)."
   },
   "shopAlways": {
     "_doc": "Report #187 (owner 2026-11-29: \"Paladins should have scepter options too - this is a classic in diablo\"): bases every shop selling that kind keeps on its rack besides its random stock (js/game/gear.js shopStock). Sceptres also come up twice as often in the weapon pool (kinds.weapon), and half of them are Hallowed (holy; data/casters.json sceptre.holyShare).",
@@ -28,7 +31,10 @@
   "kinds": {
     "_doc": "Which Emberveil base keys can drop, by kind. Bases with minAct > 2 or dragon parts are left out of round 1.",
     "weapon": ["dagger", "sword", "longsword", "rapier", "wand", "scepter", "scepter", "staff", "quarterstaff", "hammer", "warhammer", "battleaxe", "iron_mace", "sword2h", "axe2h", "halberd", "spear", "bow", "shortbow", "crossbow", "javelin", "orb", "tome"],
-    "armour": ["cloth_helm", "light_helm", "medium_helm", "heavy_helm", "cloth_chest", "light_chest", "medium_chest", "heavy_chest", "cloth_legs", "light_legs", "medium_legs", "heavy_legs", "light_gauntlets", "medium_gauntlets", "heavy_gauntlets", "light_boots", "medium_boots", "heavy_boots", "buckler", "shield", "kite_shield", "warded_focus", "quiver"],
+    "armour": ["cloth_helm", "light_helm", "medium_helm", "heavy_helm", "cloth_chest", "light_chest", "medium_chest", "heavy_chest", "cloth_legs", "light_legs", "medium_legs", "heavy_legs", "light_gauntlets", "medium_gauntlets", "heavy_gauntlets", "light_boots", "medium_boots", "heavy_boots",
+      "bellflower_helm", "bellflower_chest", "bellflower_gauntlets", "bellflower_legs", "bellflower_boots", "nightjar_helm", "nightjar_chest", "nightjar_gauntlets", "nightjar_legs", "nightjar_boots",
+      "stonereach_helm", "stonereach_chest", "stonereach_gauntlets", "stonereach_legs", "stonereach_boots", "highmoor_helm", "highmoor_chest", "highmoor_gauntlets", "highmoor_legs", "highmoor_boots",
+      "buckler", "shield", "kite_shield", "warded_focus", "quiver"],
     "jewellery": ["ring", "necklace", "silver_amulet", "gold_signet"],
     "magic": ["wand", "wand", "wand", "tome", "tome", "staff", "scepter", "orb", "orb", "warded_focus", "rune_aegis", "spellguard_orb", "arcane_bulwark"],
     "_magicDoc": "Magic weapons and off-hand foci (2026-11-24: Thousandvale's caster styles, js/rules/casters.js). A base listed twice comes up twice as often: a wand most, then a tome or an orb. The off-hand foci (Warded Focus, Rune Aegis, Spellguard Orb, Arcane Bulwark) add a rider to a wand, tome or sceptre."

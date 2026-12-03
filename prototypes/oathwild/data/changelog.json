@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-armour-sets",
+   "date": "2026-12-03",
+   "title": "Four new armour sets from level 5",
+   "items": [
+    "Four new armour sets now drop from level 5 monsters and up, and the Arena Smith sells them once you reach level 5: Bellflower (cloth), Nightjar (leather), Stonereach (mail) and Highmoor (plate). Each has a headpiece, chest, gloves, legs and boots.",
+    "Every set has its own look: Bellflower a tiara and a plum robe, Nightjar a bandit mask and black leather, Stonereach a mail coif under a nasal helm, Highmoor a sallet and blued plate.",
+    "A set chest also puts on the set's shoulder guards and belt, and set gloves add its bracers.",
+    "They are a little tougher than plain pieces of the same kind and ask for level 5. The old armour stays the look of lower-level gear.",
+    "A quiver now shows on your back beside your bow."
+   ]
+  },
+  {
    "id": "2026-12-03-saved-look-saddle",
    "date": "2026-12-03",
    "title": "Your saved look, and riders sit in the saddle",

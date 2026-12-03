@@ -16,7 +16,7 @@
 > Also 2026-12-03 — **animation round (checklist F1)**: 96 extra clips (Chibi 2.6's attacks per weapon kind,
 > emotes, sitting, riding, swimming, work, fishing), a new whole-body run and the side-on bow with a long hold and a
 > smooth ease back (README "Extra clips", WORKFLOW §2k). Look: dressing room Motion card, `anim-test/compare/live.html`
-> (old vs new run / bow), `shots/anim-round/`. Games opt in with `addAnims(t)`; Oathwild / Wyrmroad not switched yet.
+> (old vs new run / bow), `shots/anim-round/`. Games opt in with `addAnims(t)`; Oathwild and Wyrmroad use them (2026-12-03: attacks by weapon kind from `data/anims/strokes.json`, the new run, riding, emotes — their READMEs).
 > Earlier 2026-12-03 (late night) — **refining (checklist item 9) + weapon nits**: Oathwild and Wyrmroad save the
 > look preset with each hero and offer the saved traveller in their creators (WORKFLOW §2e "The games save it");
 > Oathwild riders sit on the saddle (Fauna Kit attachRider); **shared textures** for characters dressed alike (README

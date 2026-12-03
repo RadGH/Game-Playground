@@ -582,7 +582,14 @@ pads — `flare` (bell rim), `fur` (lumpy roll), `topcap` (second dome on top), 
 (bodies + props, two at a time) → `rebuild-body.sh` → `bake-props.sh` → `node tools/armour-sets-2.mjs --done=<set>`.
 **Unfinished sets stay hidden:** new items and sets carry `"wip": true` and the dressing room drops them (js/page.js;
 `?wip=1` shows them for review shots) — the dev server serves the working tree, so half-built sets showed up broken.
-Hat seats: tilting a brimmed hat back clears the eyes but pushes its back into the woman's head — `turn 16, lift 0.022`.
+Hat seats: tilting a brimmed hat back clears the eyes but pushes its back into the woman's head — `turn 16, lift 0.022`;
+the lifted brims then let 'under' hair through (qa-hair hats), so Redfern's and Seawarden's hats use `hair: 'hide'`.
+**No `tone` on two-colour cuffs:** the pilot's colour match moves each colour channel's mean and spread separately — on
+a cuff with a coloured lining it turned Ironhorn's brown-and-crimson boot tops olive green. The new sets' cuffs keep
+Codex's colours (they matched the body paintings). Codex usage limit / a painting that never lines up: a piece with the
+SAME shape in another set can be recoloured instead (`data/prop-tints.json`, `faction_tint.py tints`; props.json
+`tintOf` keeps the shape when the generator re-runs) — Stormvane's bracers and cuff tops are Crownwall's, Thornbloom's
+bracers Moonquill's.
 
 **Faction armour (F6).** One guard set per type is RECOLOURED per faction (no new shapes or paintings):
 `data/faction-armour.json` (picks, the painting's colour anchors and what each becomes) → `$PY tools/faction_tint.py

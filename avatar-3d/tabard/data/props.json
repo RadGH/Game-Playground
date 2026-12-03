@@ -12790,12 +12790,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "moonquill",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_moonquill": {
    "name": "Moonquill Boot Cuff",
@@ -12816,12 +12811,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "moonquill",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "sunmantle_head": {
    "name": "Sunmantle Crown",
@@ -12922,12 +12912,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "sunmantle",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "sunmantle",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_sunmantle": {
    "name": "Sunmantle Boot Cuff",
@@ -12948,12 +12933,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "sunmantle",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "sunmantle",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "thornbloom_head": {
    "name": "Thornbloom Antlers",
@@ -13055,12 +13035,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "thornbloom",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "thornbloom",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_thornbloom": {
    "name": "Thornbloom Boot Cuff",
@@ -13081,12 +13056,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "thornbloom",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "thornbloom",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "redfern_head": {
    "name": "Redfern Hat",
@@ -13187,12 +13157,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "redfern",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_redfern": {
    "name": "Redfern Boot Cuff",
@@ -13214,12 +13179,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "redfern",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "saltwind_head": {
    "name": "Saltwind Tricorne",
@@ -13319,12 +13279,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "saltwind",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "saltwind",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_saltwind": {
    "name": "Saltwind Boot Cuff",
@@ -13346,12 +13301,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "saltwind",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "saltwind",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "copperwick_head": {
    "name": "Copperwick Goggle Cap",
@@ -13451,12 +13401,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "copperwick",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "copperwick",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_copperwick": {
    "name": "Copperwick Boot Cuff",
@@ -13478,12 +13423,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "copperwick",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "copperwick",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "ironhorn_head": {
    "name": "Ironhorn Helm",
@@ -13585,12 +13525,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "ironhorn",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "ironhorn",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_ironhorn": {
    "name": "Ironhorn Boot Cuff",
@@ -13611,12 +13546,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "ironhorn",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "ironhorn",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "seawarden_head": {
    "name": "Seawarden Kettle Hat",
@@ -13718,12 +13648,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "seawarden",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "seawarden",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_seawarden": {
    "name": "Seawarden Boot Cuff",
@@ -13744,12 +13669,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "seawarden",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "seawarden",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "duneguard_head": {
    "name": "Duneguard Turban Helm",
@@ -13849,12 +13769,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "duneguard",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "duneguard",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_duneguard": {
    "name": "Duneguard Boot Cuff",
@@ -13875,12 +13790,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "duneguard",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "duneguard",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "crownwall_head": {
    "name": "Crownwall Helm",
@@ -13984,12 +13894,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "crownwall",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "crownwall",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_crownwall": {
    "name": "Crownwall Greave Top",
@@ -14011,12 +13916,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "crownwall",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "crownwall",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "blackthorn_head": {
    "name": "Blackthorn Bascinet",
@@ -14120,12 +14020,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "blackthorn",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "blackthorn",
-    "box": "hand_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_blackthorn": {
    "name": "Blackthorn Greave Top",
@@ -14147,12 +14042,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "blackthorn",
    "fitWidth": true,
-   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "blackthorn",
-    "box": "foot_l",
-    "k": 0.8
-   }
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "stormvane_head": {
    "name": "Stormvane Great Helm",
@@ -14258,11 +14148,6 @@
    "set": "stormvane",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "stormvane",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "tintOf": "glovecuff_crownwall"
   },
   "bootcuff_stormvane": {
@@ -14286,11 +14171,6 @@
    "set": "stormvane",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "stormvane",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "tintOf": "bootcuff_crownwall"
   },
   "sallet_highmoor_redmarch": {
@@ -16023,11 +15903,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_redfern",
    "faction": "redmarch"
   },
@@ -16051,11 +15926,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_redfern",
    "faction": "redmarch"
   },
@@ -16162,11 +16032,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_redfern",
    "faction": "ashford"
   },
@@ -16190,11 +16055,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_redfern",
    "faction": "ashford"
   },
@@ -16301,11 +16161,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_redfern",
    "faction": "brightwater"
   },
@@ -16329,11 +16184,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_redfern",
    "faction": "brightwater"
   },
@@ -16440,11 +16290,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_redfern",
    "faction": "calder"
   },
@@ -16468,11 +16313,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_redfern",
    "faction": "calder"
   },
@@ -16579,11 +16419,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_redfern",
    "faction": "stonehollow"
   },
@@ -16607,11 +16442,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_redfern",
    "faction": "stonehollow"
   },
@@ -16718,11 +16548,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_redfern",
    "faction": "frostpine"
   },
@@ -16746,11 +16571,6 @@
    "set": "redfern",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "redfern",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_redfern",
    "faction": "frostpine"
   },
@@ -16856,11 +16676,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_moonquill",
    "faction": "redmarch"
   },
@@ -16883,11 +16698,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_moonquill",
    "faction": "redmarch"
   },
@@ -16993,11 +16803,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_moonquill",
    "faction": "ashford"
   },
@@ -17020,11 +16825,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_moonquill",
    "faction": "ashford"
   },
@@ -17130,11 +16930,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_moonquill",
    "faction": "brightwater"
   },
@@ -17157,11 +16952,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_moonquill",
    "faction": "brightwater"
   },
@@ -17267,11 +17057,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_moonquill",
    "faction": "calder"
   },
@@ -17294,11 +17079,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_moonquill",
    "faction": "calder"
   },
@@ -17404,11 +17184,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_moonquill",
    "faction": "stonehollow"
   },
@@ -17431,11 +17206,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_moonquill",
    "faction": "stonehollow"
   },
@@ -17541,11 +17311,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "hand_l",
-    "k": 0.8
-   },
    "reskinOf": "glovecuff_moonquill",
    "faction": "frostpine"
   },
@@ -17568,11 +17333,6 @@
    "set": "moonquill",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tone": {
-    "match": "moonquill",
-    "box": "foot_l",
-    "k": 0.8
-   },
    "reskinOf": "bootcuff_moonquill",
    "faction": "frostpine"
   }

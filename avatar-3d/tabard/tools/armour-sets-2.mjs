@@ -178,12 +178,14 @@ for (const S of SETS) {
     if (place.both === undefined) delete place.both;
     const pr = { name, kind: x.kind || kind[slot] || 'helm', texture: 512, build, place, look, round: ROUND, set: S.id };
     if (slot !== 'head' && slot !== 'shoulders' || x.fitWidth) pr.fitWidth = true;
-    if (slot === 'gloves') { pr.viewNote = GLOVE_NOTE; pr.tone = { match: S.id, box: 'hand_l', k: 0.8 }; }
-    if (slot === 'boots') { pr.viewNote = BOOT_NOTE; pr.tone = { match: S.id, box: 'foot_l', k: 0.8 }; }
+    // no tone match here (the pilot's cuffs needed it): its per-colour-channel transfer turned these two-colour cuffs
+    // (leather + a coloured lining) olive green — Ironhorn's brown and crimson boot tops came out green (2026-12-03)
+    if (slot === 'gloves') pr.viewNote = GLOVE_NOTE;
+    if (slot === 'boots') pr.viewNote = BOOT_NOTE;
     const old = props.props[pid];
     props.props[pid] = keepOld(old, pr);
     if (old?.tintOf) props.props[pid].build = old.build;   // a recoloured copy of another set's piece (data/prop-tints.json) keeps that shape
-    if (old?.tone || old?.viewNote) { if (old.tone) props.props[pid].tone = old.tone; }
+    delete props.props[pid].tone;
     ids.push(pid);
   }
   // items + set

@@ -14,8 +14,11 @@
 //       "chest": { "item": "hauberk_ironlink" },             // tabard, belt, hands, bracers, legs, feet, mainhand, offhand (+ hair)
 //       "mainhand": { "item": "sword_arming", "ref": { "game": "oathwild", "id": "sword" } },
 //       "tool": { "ref": { "game": "farm", "id": "hoe_iron" } }   // a slot Tabard does not draw (yet): kept as is
-//     }
+//     },
+//     "banner": { "format": "tabard-banner", "v": 1, "field": {…}, "layers": […], "border": null } | null,   // v2 (js/banner.js)
+//     "bannerOn": ["offhand", "back", "tabard", "chest"]      // v2: which pieces show the banner (shield, cape, tabard, crest)
 //   }
+// v2 (2026-12-03, banners): adds banner + bannerOn. A v1 look loads as v2 with no banner.
 //
 // A slot says what is worn as a Tabard item id (`item`), as the game's OWN item id (`ref`), or both. Each game keeps
 // its own mapping from its ids to Tabard ids and hands it in when the look is drawn (resolvePreset `maps`): its own
@@ -28,8 +31,12 @@
 //   resolvePreset(preset, { data, maps, game }) → { body, look, items, missing, slots }   (createTabard's inputs)
 //   presetFromTabard(actor, extra?)             → v1 preset of a live createTabard() character
 //   tabardLook(preset) / chibiLook(preset)      → the face + hair look Tabard reads / a Chibi 2.6 look
+import { normalizeBanner } from './banner.js';
+
 export const PRESET_FORMAT = 'tabard-look';
-export const PRESET_VERSION = 1;
+export const PRESET_VERSION = 2;
+/** Pieces that can show the look's banner (Tabard slots; 'chest' = the crest on some chest armour). */
+export const BANNER_SLOTS = ['offhand', 'back', 'tabard', 'chest'];
 /** Slots every game should understand (Tabard's own plus room to grow: `tool`, `neck`, `waist`, `ring`… are kept). */
 export const CORE_SLOTS = ['head', 'chest', 'legs', 'feet', 'hands', 'back', 'mainhand', 'offhand'];
 export const TABARD_SLOTS = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
@@ -67,6 +74,8 @@ export function normalizePreset(p = {}) {
     hair: p.hair === null ? null : { id: id(p.hair?.id, D.hair.id), color: hex(p.hair?.color, D.hair.color) },
     colors: {},
     slots: {},
+    banner: normalizeBanner(p.banner ?? null),
+    bannerOn: Array.isArray(p.bannerOn) ? BANNER_SLOTS.filter(s => p.bannerOn.includes(s)) : BANNER_SLOTS.slice(),
   };
   if (typeof p.name === 'string' && p.name.trim()) out.name = p.name.trim().slice(0, 40);
   for (const k of ['primary', 'secondary', 'accent']) { const c = hex(p.colors?.[k]); if (c) out.colors[k] = c; }
@@ -91,7 +100,7 @@ export function migratePreset(raw, data = null) {
   if (typeof raw !== 'object') return migratePreset(null);
   if (raw.format === PRESET_FORMAT) {
     if ((raw.v | 0) > PRESET_VERSION) return { ...normalizePreset(raw), newer: raw.v };   // a newer game saved it: read what we know
-    return normalizePreset(raw);                                                        // v1 (future: step up v1 → v2 here)
+    return normalizePreset(raw);                                                        // v1 → v2: no banner yet (normalizePreset fills it)
   }
   const items = data?.items?.items || data?.items || null;
   const slotOf = x => (items && items[x] ? items[x].slot : null);
@@ -112,6 +121,7 @@ export function migratePreset(raw, data = null) {
     hair: L.hair === null ? null : L.hair ? { id: L.hair.id === 'none' ? 'bald' : L.hair.id, color: L.hair.color } : undefined,
     colors: { primary: L.cloth || raw.colour || L.top?.color, secondary: L.bottom?.color, accent: L.top?.color2 },
     slots,
+    banner: raw.banner ?? L.banner ?? null,
   };
   // Chibi 2.6 worn parts become refs in the 'chibi26' namespace (Wyrmroad's hd-models.json maps them to Tabard)
   const CHIBI = { hat: 'head', top: 'chest', bottom: 'legs', shoes: 'feet', cape: 'back', held: 'mainhand', offhand: 'offhand' };
@@ -137,7 +147,7 @@ function lookupOf(map, has) {
  *   data  Tabard data (loadTabardData() or { items: items.json }) — which item ids exist and their slots
  *   maps  { [game]: mapping } — each game's own mapping (see lookupOf); 'tabard' refs need none
  *   game  this game's name: its own refs are tried first
- * Returns { body, look, items: [Tabard ids], slots: { slot: id }, missing: [{ slot, wanted, standIn }], kept: [slot] }.
+ * Returns { body, look, items: [Tabard ids], slots: { slot: id }, missing: [{ slot, wanted, standIn }], kept: [slot], banner, bannerOn }.
  */
 export function resolvePreset(preset, { data = null, maps = {}, game = null } = {}) {
   const p = preset?.format === PRESET_FORMAT && preset.v === PRESET_VERSION ? preset : migratePreset(preset, data);
@@ -161,7 +171,7 @@ export function resolvePreset(preset, { data = null, maps = {}, game = null } = 
     }
     if (pick) out[items[pick]?.slot || slot] = pick;
   }
-  return { body: p.body, look: tabardLook(p), items: Object.values(out), slots: out, missing, kept };
+  return { body: p.body, look: tabardLook(p), items: Object.values(out), slots: out, missing, kept, banner: p.banner, bannerOn: p.bannerOn };
 }
 
 /** The look Tabard's face + hair layers read (js/face.js, js/hair.js; the Chibi 2.6 face field names). */
@@ -189,10 +199,11 @@ export function chibiLook(preset, base = {}) {
 /** A v1 preset of a live createTabard() character (its body, what it wears, its look). `extra` adds refs / colours /
  *  a name: { name, colors, refs: { slot: { game, id } } }. */
 export function presetFromTabard(actor, extra = {}) {
-  const p = migratePreset({ body: actor.body, worn: actor.worn, look: actor.look || null });
+  const p = migratePreset({ body: actor.body, worn: actor.worn, look: actor.look || null, banner: actor.banner ?? null });
+  if (actor.bannerOn) p.bannerOn = actor.bannerOn;
   if (!actor.look) { const d = normalizePreset({ body: actor.body }); p.skin = d.skin; p.face = d.face; p.hair = d.hair; }
   for (const [slot, ref] of Object.entries(extra.refs || {})) p.slots[slot] = { ...(p.slots[slot] || {}), ref };
-  return normalizePreset({ ...p, name: extra.name ?? p.name, colors: { ...p.colors, ...(extra.colors || {}) } });
+  return normalizePreset({ ...p, name: extra.name ?? p.name, colors: { ...p.colors, ...(extra.colors || {}) }, ...(extra.banner !== undefined ? { banner: extra.banner } : {}) });
 }
 
 /** Same preset, as the string a game stores (stable key order, so two saves of one look compare equal). */

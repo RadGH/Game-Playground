@@ -1,6 +1,15 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 (later) — **chunky weapons + capes.** All 37 rebuilt weapons are chunkier (wider, thicker
+> **Status:** 2026-12-03 (evening) — **banners** (checklist item 6; section "Banners" below, WORKFLOW §2i). A banner is a small
+> versioned JSON (field colours + 14 divisions, up to 4 layered charges from 33 original pictures and 9 bands, colour /
+> place / size / turn / mirror, a border) with a short URL-safe code. It is painted ONLY over each item's branded area —
+> every shield's face inside its rim (the 7 shields incl. the rebuilt fal ones), every cape's crest field, the tabard
+> panels and flaps, a crest on the Highmoor breastplate and the Bulwark cuirass — taking the item's own light and texture,
+> never a reskin; with no banner every item looks as painted. Tab **Banner** = the editor (live on the character + a flat
+> preview; field, colours (heraldic palette + any colour), charges, layers, border, where it shows, undo / redo,
+> randomise, "Make one for me": same words → same banner), saved in the look (preset v2). Tab **Factions** = six original
+> factions' soldiers in the same armour set (5 sets). Games: `js/heraldry.js`. Shots: `shots/banners/`.
+> Earlier 2026-12-03 (later) — **chunky weapons + capes.** All 37 rebuilt weapons are chunkier (wider, thicker
 > blades, bigger guards and pommels, bigger axe / mace / staff heads, fatter grips; the four thin ones at their recorded
 > sizes), repainted by Codex and switched (`WORKFLOW.md` §2g "Chunky pass"; review `shots/fal-rebuild/held_before_after_*.png`,
 > in-hand from the FRONT now: `held_in_hand_*.png`). **11 new capes** (checklist item 5, WORKFLOW §2h): three new shapes —
@@ -52,8 +61,9 @@
 > poke-through while animating, 9-angle turntables — `tools/qa.sh`) and their findings fixed: hands shrunk, robe follows
 > the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
-> **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Comparison / Crowd test
-> **Next:** owner look at the chunky weapons and the new capes (`shots/fal-rebuild/`, `shots/capes/`), the polished pilot (tab Armour sets) and the rebuilt held items (`shots/fal-rebuild/`; any items
+> **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Banner (`?tab=banner`) / Factions (`?tab=factions&fset=highmoor`) / Comparison / Crowd test
+> **Next:** owner look at the banners (`shots/banners/`, tabs Banner + Factions); ASK the owner about a paid AI-picture banner
+> option (hook `BANNER_AI` in js/banner.js, off); wire banners into Oathwild (steps in "Banners → Oathwild"). Before that: owner look at the chunky weapons and the new capes (`shots/fal-rebuild/`, `shots/capes/`), the polished pilot (tab Armour sets) and the rebuilt held items (`shots/fal-rebuild/`; any items
 > not rebuilt yet are listed in the checklist), then the other 12 sets (3 more per type, checklist
 > `agent/tabard-content-checklist.md`); earlier: owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
 > knight, footman, pilgrim, raider, Tower banneret, Stag herald); Wyrmroad high-detail mode wires items to these; then: feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
@@ -186,7 +196,53 @@ neutral, opens the hands, and brings the upper arms in.
 | `tools/blender/tb_held_sheet.py`, `tests/qa-held-shots.mjs` | the rebuild review: old fal vs new (front + side, same scale) and every item in both bodies' hands → `shots/fal-rebuild/` |
 | `data/props.json` `cape_*`, `tests/qa-cape-shots.mjs` | the capes (WORKFLOW §2h): shapes `cape_mantle` / `cape_split` / `cape_hooded` / `cape_wayfarer`, each with a branded field (`brand`); the review sheet on both bodies over the pilot sets → `shots/capes/` |
 | `models/props/brands.json` | per cape: the branded field's box in its texture (written by `tb_prop.py bake`), for the coming banner painter |
+| `js/banner.js` | banners as data: `normalizeBanner`, `encodeBanner` / `decodeBanner` (short code), `generateBanner(words, { variant })`, `paintBanner(ctx, b, { w, h, shape })`, `PALETTE`, `DIVISIONS`, `CHARGES` (original path art), `BANNER_AI` (hook, off) |
+| `js/brand.js`, `data/brand-areas.json` | the branded areas and the shader that paints a banner only there (WORKFLOW §2i) |
+| `js/heraldry.js`, `data/factions.json` | the game API (`equipBanner`, `resolveBanner`, `factionSoldier`, `loadFactions`); six example factions + the armour sets their soldiers wear |
+| `js/banner-page.js`, `js/pad-nav.js` | the Banner and Factions tabs; controller navigation for the side panel (D-pad / stick, A, LB / RB tabs) |
+| `tests/banner.test.js`, `tests/banner.spec.js`, `tests/qa-banner-shots.mjs` | format / code / generator / factions / areas / preset v2; the editor + factions on desktop and phone; the review sheets → `shots/banners/` |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
+
+## Banners (2026-12-03, checklist item 6)
+
+Owner: "customizable banners … painted on to specific shields, tabard, cloaks, and other clothing, only over branded
+areas but not as a full reskin … generate soldiers from different factions while wearing the same armor sets … made
+available in oathwild", and "an editor the player can create their own banner, or ai generated".
+
+- **Format** (`js/banner.js`): `{ format: 'tabard-banner', v: 1, name?, field: { division, colors }, layers: [{ charge, color, x, y, scale, mirror, rot }], border: { color, width } | null }`.
+  Up to 4 layers; bands (fess, pale, bend, chevron, cross, saltire, top band, wedge, corner square) span the field. Short
+  code for URLs, presets and chat: e.g. `1_plain_re_lion.go.50.48.70_go.6_Redmarch%20Company`. All art is original SVG
+  path data drawn in code (no third-party heraldry sets, no names from other games).
+- **Where it paints** (`js/brand.js`, `data/brand-areas.json`): see WORKFLOW §2i. Shields, capes, tabards (top panels front +
+  back, flaps), chest crests on `breastplate_highmoor` and `cuirass_bulwark`. `createTabard({ banner, bannerOn })`,
+  `actor.setBanner(banner | code | null, [slots])`, `actor.banner`, `actor.bannerOn` (slots: offhand, back, tabard, chest).
+- **Saved look**: preset v2 (`js/preset.js`) adds `banner` and `bannerOn`; v1 looks load with no banner.
+- **Generate for me**: `generateBanner(words, { variant })` — seeded by the words (same words → same banner, "Another one" =
+  the next variant); words pick charges and colours ("Harbour" → a ship, "Oak" → a tree, "Night" → black…); the rule of
+  tincture holds (a metal charge on a colour, a colour on a metal; a split field pairs a metal and a colour).
+- **AI pictures: NOT done, on purpose.** A true AI-painted banner would cost money (fal.ai is for characters only, and any
+  paid call is the owner's decision). `BANNER_AI` in js/banner.js is the marked hook (`enabled: false`); the lead should
+  ask the owner whether he wants one and which service.
+- **Factions** (`data/factions.json`): Redmarch Company (lion), Ashford Wardens (stag), Brightwater League (ship), Calder
+  Crown (crown), Stonehollow Clans (anvil), Frostpine Watch (pine) — banner, colours, cape and (for three) a tabard each.
+  `soldierSets`: Highmoor, Stonereach, Bulwark, Ironlink, Nightjar + the shield each carries.
+
+### Banners → Oathwild (not wired yet; Oathwild was not edited)
+1. **Save it**: Oathwild's saved look becomes a Tabard preset v2 through its adapter (`prototypes/oathwild/js/game/tabard-look.js`,
+   `migratePreset` / `resolvePreset`); `resolvePreset` already returns `banner` and `bannerOn` — pass them to
+   `createTabard({ …, banner: r.banner, bannerOn: r.bannerOn })` for the player and for other players (the banner travels in the
+   look JSON; its short code `encodeBanner(b)` is ~40–120 characters if the netcode wants it smaller).
+2. **Edit it**: open the editor from Oathwild's character screen as its own screen (a "Banner" button), or link to
+   `avatar-3d/tabard/index.html?tab=banner` while the game has no editor — both read and write the same saved look
+   (`localStorage 'tabard.look'` on this page; Oathwild keeps its own save and hands the preset in).
+3. **NPC soldiers**: `const s = await factionSoldier('redmarch', 'highmoor'); createTabard({ body, items: s.items, banner: s.banner })`
+   (js/heraldry.js). Map Oathwild's factions / guards to faction ids in Oathwild data, not here. A town guard: its town's banner,
+   e.g. `equipBanner(npc, 'Brightwater League')` or `equipBanner(npc, generateBanner(townName))`.
+4. **Guild / party banners**: any words → `generateBanner`, or a player-made one shared by code.
+5. **Costs**: one shader for every branded item (no rebuild when a banner changes), a 256-px-wide banner picture per item kind
+   and banner (cached, at most 96), no extra draw calls.
+6. **Test** in Oathwild: a saved look with a banner round-trips its save; a guard spawned by `factionSoldier` wears the
+   banner (`actor.banner`); one browser look on desktop and phone.
 
 ## Rebuild
 

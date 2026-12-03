@@ -8,6 +8,8 @@ import { createTabard, loadTabardData, CLIPS, CLIP_NAMES } from './tabard.js';
 import { FACE_OPTIONS, defaultLook } from './face.js';
 import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON } from './preset.js';
 import { fmt } from '../../../shared/format.js';
+import { bannerPage } from './banner-page.js';
+import { padNav } from './pad-nav.js';
 
 const q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
@@ -67,7 +69,8 @@ async function showDress() {
   const set = D.items.sets[dress.set];
   const r = dress.preset ? resolvePreset({ ...dress.preset, body: dress.body }, { data: D }) : null;
   dress.missing = r ? r.missing : [];
-  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: dress.clip, calm: dress.calm / 100, keepCanvas: true });   // the atlas preview shows its live canvas
+  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: dress.clip, calm: dress.calm / 100, keepCanvas: true,
+    banner: r ? r.banner : dress.preset?.banner ?? null, bannerOn: r ? r.bannerOn : null });   // the atlas preview shows its live canvas; the look's banner
   if (dress.hair && !r) await a.setLook({ ...(a.look || defaultLook(a.body)), hair: dress.hair });
   view.scene.add(a.group); T.actors = [a]; dress.actor = a;
   view.controls.target.set(0, 1.0, 0); view.camera.position.set(0.9, 1.5, 3.6); view.controls.update();
@@ -76,8 +79,8 @@ async function showDress() {
   loading(false); drawDress(); if (!r) keepLook(); else drawLookNote();
 }
 /** After every change: the look as a preset, kept for next time (and window.__tabard.preset for tests). */
-function keepLook() {
-  const a = dress.actor; if (!a) return;
+function keepLook(a = dress.actor) {
+  if (!a) return;
   dress.preset = presetFromTabard(a, { colors: dress.preset?.colors, name: dress.preset?.name });
   for (const [slot, e] of Object.entries(dress.preset.slots)) { const old = T.preset?.slots?.[slot]; if (old?.ref && old.item === e.item) e.ref = old.ref; }
   for (const [slot, e] of Object.entries(T.preset?.slots || {})) if (!(slot in dress.preset.slots) && !D.items.slots[slot]) dress.preset.slots[slot] = e;   // slots Tabard does not draw (a game's tool) stay
@@ -232,6 +235,15 @@ function setsURL() {
   history.replaceState(null, '', u);
 }
 
+// ------------------------------------------------------------------ banners (js/banner-page.js): editor + faction soldiers
+const BP = bannerPage({ D, view, T, $, chip, chipsInto, clearStage, loading,
+  setTick: fn => { tick = fn; },
+  getPreset: () => dress.preset || migratePreset({ body: dress.body, set: dress.set || 'plate' }, D),   // no saved look yet: the dressing room's outfit
+  keepLookFrom: a => { dress.body = a.body; keepLook(a); },
+  setBannerInLook: b => { if (!dress.preset) dress.preset = migratePreset(null, D); dress.preset = normalizePreset({ ...dress.preset, banner: b }); storeSet(presetJSON(dress.preset)); T.preset = dress.preset; },
+  goTab: tab => setTab(tab),
+});
+
 // ------------------------------------------------------------------ comparison
 const loader = new GLTFLoader();
 const cmp = { set: q.get('set') || 'leather', clip: q.get('clip') || 'idle' };
@@ -339,7 +351,7 @@ function drawCrowd(fps) {
 }
 
 // ------------------------------------------------------------------ tabs
-const SHOW = { dress: showDress, sets: showSets, compare: showCompare, crowd: showCrowd };
+const SHOW = { dress: showDress, sets: showSets, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd };
 async function setTab(tab) {
   T.ready = false; T.tab = tab;
   for (const b of document.querySelectorAll('.tb-tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
@@ -350,4 +362,5 @@ async function setTab(tab) {
 }
 for (const b of document.querySelectorAll('.tb-tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab));
 T.stats = () => T.actors.map(a => a.stats());
+padNav({ root: document.querySelector('.tb-side'), tabs: document.querySelector('.tb-tabs') });
 await setTab(SHOW[q.get('tab')] ? q.get('tab') : 'dress');

@@ -22,6 +22,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { blendTo } from '../../js/anim-blend.js';
+import { loadBrandAreas, prepareProp, prepareBody, crestLayout, brandMaterial, applyBanner, fieldLight } from './brand.js';
+import { normalizeBanner } from './banner.js';
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -37,8 +39,8 @@ const GRIP_SLOT = { palm_r: 'mainhand', palm_l: 'mainhand', forearm_l: 'offhand'
 
 export async function loadTabardData() {
   if (!DATA) DATA = (async () => {
-    const [regions, items, props, sockets] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
-      .map(p => fetch(at(p)).then(r => r.json())));
+    const [regions, items, props, sockets, brands] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
+      .map(p => fetch(at(p)).then(r => r.json())).concat(loadBrandAreas().catch(() => ({ props: {}, chest: {} }))));
     // every held fal item becomes a Tabard item 'fal:<id>' (new fal weapons show up with no change here); an item in
     // data/items.json with `fal: '<id>'` names one explicitly (its own name / slot win). A missing catalog is fine.
     let fal = { items: {} };
@@ -50,9 +52,22 @@ export async function loadTabardData() {
     for (const [id, f] of Object.entries(fal.items)) {
       if (!named.has(id)) items.items['fal:' + id] = { slot: GRIP_SLOT[f.grip], name: f.name, fal: id, auto: true };
     }
-    return { regions, items, props: props.props, sockets, fal };
+    return { regions, items, props: props.props, sockets, fal, brands };
   })();
   return DATA;
+}
+
+/** The banner slots (js/brand.js): pieces that can carry a banner, in the order a page lists them. */
+export const BANNER_SLOTS = ['offhand', 'back', 'tabard', 'chest'];
+/** The prop files an item wears (its brand-area keys): props.json ids, or held_<fal id> for a rebuilt fal item. */
+export function itemPropKeys(D, id) {
+  const it = D.items.items[id]; if (!it) return [];
+  if (it.fal) { const f = D.fal.items[it.fal]; const m = f && /([^/]+).glb$/.exec(f.file); return m ? [m[1]] : []; }
+  return [].concat(it.attach || []);
+}
+/** Can this item show a banner? (a branded area on one of its props, or a chest crest) */
+export function isBrandable(D, id) {
+  return !!(D.brands?.chest?.[id] || itemPropKeys(D, id).some(k => D.brands?.props?.[k]));
 }
 
 /** Tabard item ids for every fal weapon/shield ('fal:<id>'), for games mapping their items onto Tabard. */
@@ -207,7 +222,7 @@ async function settle(cv, tex, size, isCurrent) {
   cv.width = cv.height = 1;                                   // the drawing surface is not needed until the next paint
 }
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false } = {}) {
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null } = {}) {
   const D = await loadTabardData();
   const [g, A] = await Promise.all([glb(`models/${body}.glb`), anims()]);
   const root = SkeletonUtils.clone(g.scene);
@@ -239,6 +254,37 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       else { o.material = mat; bodyMesh = o; }
     }
   });
+
+  // ---- banners (js/banner.js + js/brand.js): heraldry painted only over branded areas — shields, capes, tabards, a crest
+  // on some chest armour. setBanner(b) repaints nothing; it swaps a small banner picture and a few shader numbers.
+  let banner = normalizeBanner(banner0);
+  const bannerOn = Object.fromEntries(BANNER_SLOTS.map(s => [s, bannerOn0 ? [].concat(bannerOn0).includes(s) : true]));
+  const brandBy = {};                       // slot -> [{ U, L, light }] for the props worn there
+  let bodyBrand = null, crestLight = null;  // the chest crest (body material)
+  if (bodyMesh && D.brands && Object.keys(D.brands.chest || {}).length) { prepareBody(bodyMesh.geometry, D.regions); bodyBrand = brandMaterial(mat); }
+  function crest() {
+    if (!bodyBrand) return;
+    const id = worn.chest, rec = id && D.brands.chest[id];
+    applyBanner(bodyBrand, rec ? crestLayout(id, body, rec) : null, banner, { on: !!rec && bannerOn.chest, light: crestLight });
+  }
+  const propLight = new Map();
+  function brandProp(slot, key, inner) {
+    const rec = D.brands?.props?.[key]; if (!rec) return;
+    const L = prepareProp(key, inner, rec);
+    inner.traverse(m => {
+      if (!m.isMesh || !m.geometry.attributes.brandP || !m.material.map) return;
+      if (!propLight.has(key)) propLight.set(key, fieldLight(m.material.map.image, L, L.parts));
+      const U = brandMaterial(m.material);
+      (brandBy[slot] ||= []).push({ U, L, light: propLight.get(key) });
+      applyBanner(U, L, banner, { on: bannerOn[slot] !== false, light: propLight.get(key) });
+    });
+  }
+  function setBanner(b, on) {
+    banner = normalizeBanner(b);
+    if (on) for (const s of BANNER_SLOTS) bannerOn[s] = [].concat(on).includes(s);
+    for (const [slot, list] of Object.entries(brandBy)) for (const e of list) applyBanner(e.U, e.L, banner, { on: bannerOn[slot] !== false, light: e.light });
+    crest();
+  }
 
   // ---- animation
   const fingers = Object.values(bones).filter(b => /^(index|middle|ring|pinky|thumb)_0[123]_/.test(b.name));
@@ -290,6 +336,11 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     const on = new Set(), off = new Set();
     for (const id of Object.values(worn)) { const it = D.items.items[id]; if (it) { (it.geosets || []).forEach(x => on.add(x)); (it.hides || []).forEach(x => off.add(x)); } }
     const done = () => {
+      if (bodyBrand) {   // the crest's mean light, read while the painted canvas is still here (settle frees it)
+        const rec = D.brands.chest[worn.chest];
+        crestLight = rec ? fieldLight(canvas, crestLayout(worn.chest, body, rec), [bodyMesh.geometry]) : null;
+        crest();
+      }
       if (keepCanvas) { if (tex.image !== canvas) tex.image = canvas; tex.needsUpdate = true; }
       for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule(); hideRule();
       return keepCanvas ? null : settle(canvas, tex, OUT, () => v === version);   // (createTabard resolves once settled)
@@ -320,7 +371,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       o.parent?.remove(o); for (let i = hangers.length - 1; i >= 0; i--) if (hangers[i].holder === o) hangers.splice(i, 1);
       for (let i = cloths.length - 1; i >= 0; i--) if (cloths[i].holder === o) { cloths[i].cloth.dispose(); cloths.splice(i, 1); }
     }
-    delete attached[slot];
+    delete attached[slot]; delete brandBy[slot];
     if (slot === 'mainhand') holdPole = false;
     for (let i = flaps.length - 1; i >= 0; i--) if (!flaps[i].holder.parent) flaps.splice(i, 1);
     const it = id && D.items.items[id];
@@ -378,6 +429,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           if (m.material.map) m.material.map.colorSpace = THREE.SRGBColorSpace;
           if (it.shrinkAbove) m.geometry = shrinkAbove(m.geometry, -shift + it.shrinkAbove.from, it.shrinkAbove.k);
         } });
+        brandProp(slot, pid || itemPropKeys(D, id)[0], inner);   // before cloth / flaps reseat the meshes (brand.js)
         const hang = pr?.place?.hang, clothOpts = pr?.place?.cloth;
         if (clothOpts) {   // real cloth (js/cloth.js): a coarse grid over the sheet, top edge sewn to the holder
           const { createCloth } = await import('./cloth.js');
@@ -646,6 +698,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     get clip() { return currentName; },
     duration() { return current ? current.getClip().duration : 0; },
     play, equip, wearSet,
+    /** Banners: setBanner(banner | code | null, [slots…]?) — the slots (BANNER_SLOTS) that show it; omitted = as before. */
+    setBanner, get banner() { return banner; }, get bannerOn() { return BANNER_SLOTS.filter(s => bannerOn[s]); },
     /** Oathwild #214: weapons to the hip / back (true) or in the hands (false); see sheathe() above */
     sheathe, get sheathed() { return sheathed; },
     get look() { return curLook; },

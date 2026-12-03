@@ -348,6 +348,31 @@ Owner: "Generate some new capes, some with new distinct models, others as reskin
   share of cape points inside the body capsules (shrunk 1 cm) → `shots/capes/capes_<n>.png` + `capes_report.json`.
   `tests/data.test.js` "capes": every cape cloth, banner-ready, the new ones not tattered, split capes with even columns.
 
+### 2i. Banners — branded areas (2026-12-03, checklist item 6)
+A banner (`js/banner.js`) is painted only over an item's **branded area** (`data/brand-areas.json`), in the shader — no
+repaint, no bake, no new model:
+- **Records**: `props.<prop id>.fields[]` — `face` (`+z` = the front of a shield / tabard in the prop file, `-z` = the outside of a
+  cape), then ONE of: `hull` (the outline of every face looking that way, pulled in by `inset` metres so the rim stays as
+  painted — shields), `box` (their bounding box, pulled in — tabard panels and flaps, with `node` front / back), or
+  `centre` + `size` (+ `shape`, `fill`) — capes, copied from props.json `brand` (the crest field); `emblem: true` grows the field
+  past it to cover an older painted emblem (Wayfarer tree, Crimson Herald stag). `hole` leaves a boss as painted. `chest.<item>`:
+  a crest per body (`centre` [x, y] / `size` in the rest pose, metres; the torso_upper texture box only).
+- **Runtime** (`js/brand.js`): `prepareProp` gives each geometry an attribute `brandP` = (across, up, facing, field) from the
+  REST shape (so the field rides cloth, flap swing and bones); `brandMaterial` patches the Lambert map step (one shader,
+  `customProgramCacheKey`); `applyBanner` swaps a banner atlas (one tile per field, drawn by `paintBanner` in the field's own
+  shape) and a few uniforms. The colour = banner × (the painting's light blurred to ~32 px ÷ the field's mean light) × (the
+  painting's fine texture)^`detail`, front faces only. A prop is brandable when it has a record; an item when one of its props
+  does (`isBrandable`, rebuilt fal items by their `held_<id>` file).
+- **Knobs**: `blur` (texture size ÷ 2^blur is the light's blur: shields 3 = 64 px → 8 px light, so the old emblem does not
+  ghost through; cloth 5) and `detail` (shields 0.12, cloth 0.45, chest 0.3).
+- **A new brandable item**: one line in brand-areas.json (a shield: `{"face":"+z","hull":true,"inset":<rim m>,"blur":3,"detail":0.12}`;
+  a cape: its props.json `brand`), then `node avatar-3d/tabard/tests/qa-banner-shots.mjs` and look at `shots/banners/items_*.png`
+  (rim untouched? field covers the old emblem? no ghost?). `tests/banner.test.js` fails when a shield / cape / tabard prop has
+  no record.
+- Rules learned: the hull includes rim teeth and spikes (the Scrap Buckler needs a 10 cm inset); an old painted emblem bigger
+  than the field shows round the banner (grow the field, `emblem`); blurring the light less than ~8 px lets a bright emblem
+  ghost through a pale banner.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

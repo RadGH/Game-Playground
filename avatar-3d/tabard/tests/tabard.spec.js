@@ -84,6 +84,25 @@ test('comparison and crowd tabs load with no errors', async ({ page }) => {
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
 
+test('crowd: characters dressed alike share one body and one face texture; switched off, each has its own', async ({ page }) => {
+  const run = async share => {
+    await page.goto(URL + `?tab=crowd&n=12&outfits=repeat&share=${share}`);
+    await page.waitForFunction(() => window.__tabard.tab === 'crowd' && window.__tabard.crowdMs > 0, null, { timeout: 90_000 });
+    await page.waitForTimeout(1500);
+    return page.evaluate(() => {
+      const T = window.__tabard, bodies = new Set(), faces = new Set();
+      for (const a of T.actors) a.group.traverse(o => { if (o.isSkinnedMesh && o.name === 'face_layer') faces.add(o.material.map); else if (o.isSkinnedMesh && !o.name.startsWith('geo_') && o.material?.map) bodies.add(o.material.map); });
+      return { n: T.actors.length, bodies: bodies.size, faces: faces.size, stats: T.crowdStats, errors: T.errors };
+    });
+  };
+  const on = await run(1), off = await run(0);
+  expect(on.n).toBe(12); expect(on.errors).toEqual([]);
+  // 12 people: 2 bodies × 4 outfits × 2 skin tones and the faces of the repeated looks → fewer pictures than people
+  expect(on.bodies).toBeLessThan(12); expect(on.faces).toBeLessThan(12);
+  expect(on.stats.shared.paints).toBe(on.bodies);
+  expect(off.bodies).toBe(12); expect(off.faces).toBe(12); expect(off.errors).toEqual([]);
+});
+
 test('fits a 360 px phone without sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto(URL + '?tab=dress');

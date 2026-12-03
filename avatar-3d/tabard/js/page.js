@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { createScene } from '../../js/scene.js';
-import { createTabard, loadTabardData, CLIPS, CLIP_NAMES } from './tabard.js';
+import { createTabard, loadTabardData, CLIPS, CLIP_NAMES, TEXTURE_SHARING, sharedTextureStats } from './tabard.js';
 import { FACE_OPTIONS, defaultLook } from './face.js';
 import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY } from './preset.js';
 import { fmt } from '../../../shared/format.js';
@@ -322,20 +322,35 @@ function drawCompare(actors) {
 }
 
 // ------------------------------------------------------------------ crowd
-const crowd = { n: 24 };
+// ?n=12|24|48  ?outfits=mixed|repeat  ?share=0 (one texture per character, as before 2026-12-03)
+const crowd = { n: [12, 24, 48].includes(+q.get('n')) ? +q.get('n') : 24, outfits: q.get('outfits') === 'repeat' ? 'repeat' : 'mixed' };
+TEXTURE_SHARING.on = q.get('share') !== '0';
+// Repeated outfits (a town's guards and villagers): four outfits, two skin tones, three faces, the same every run
+const REPEAT_SETS = ['plate', 'leather', 'cloth', 'mail'];
+const REPEAT_SKIN = ['#e7b48f', '#a9714c'];
+const REPEAT_FACE = [{ eyes: { id: 'round', color: '#5a3a22' }, brows: { id: 'straight' } }, { eyes: { id: 'almond', color: '#3a6a9a' }, brows: { id: 'arched' } }, { eyes: { id: 'sharp', color: '#4a7a4a' }, brows: { id: 'thick' } }];
 async function showCrowd() {
   clearStage(); loading(true, 'Dressing the crowd…');
-  const sets = Object.keys(D.items.sets); const pool = Object.entries(D.items.items);
+  const pool = Object.entries(D.items.items);
   const n = crowd.n, cols = Math.ceil(Math.sqrt(n * 1.5));
-  const made = [];
+  const made = [], t0 = performance.now();
+  T.crowdMs = 0;
   for (let i = 0; i < n; i++) {
     const body = i % 2 ? 'female' : 'male';
-    // a random piece per slot (mixing sets is the point of the slot system)
     const items = [];
-    for (const slot of SLOT_ORDER) { const opts = pool.filter(([, it]) => it.slot === slot); if (Math.random() < 0.8) items.push(opts[Math.floor(Math.random() * opts.length)][0]); }
-    made.push(createTabard({ body, items, clip: i % 3 ? 'walk' : 'idle', calm: 0.6 }));
+    let look = null;
+    if (crowd.outfits === 'repeat') {
+      items.push(...D.items.sets[REPEAT_SETS[Math.floor(i / 2) % REPEAT_SETS.length]].items);
+      const f = REPEAT_FACE[Math.floor(i / 8) % REPEAT_FACE.length];
+      look = { ...defaultLook(body), ...f, skin: { color: REPEAT_SKIN[Math.floor(i / 4) % 2] } };
+    } else {
+      // a random piece per slot (mixing sets is the point of the slot system)
+      for (const slot of SLOT_ORDER) { const opts = pool.filter(([, it]) => it.slot === slot); if (Math.random() < 0.8) items.push(opts[Math.floor(Math.random() * opts.length)][0]); }
+    }
+    made.push(createTabard({ body, items, look, clip: i % 3 ? 'walk' : 'idle', calm: 0.6 }));
   }
   const actors = await Promise.all(made);
+  T.crowdMs = performance.now() - t0;
   actors.forEach((a, i) => { const r = Math.floor(i / cols), c = i % cols; a.group.position.set((c - (cols - 1) / 2) * 0.9, 0, (r - n / cols / 2) * 1.1); view.scene.add(a.group); T.actors.push(a); });
   view.controls.target.set(0, 0.8, 0); view.camera.position.set(0, 4.2, 7.2); view.controls.update(); loading(false);
   let frames = 0, time = 0, fps = 0;
@@ -344,9 +359,14 @@ async function showCrowd() {
 }
 function drawCrowd(fps) {
   chipsInto($('#r-count'), [12, 24, 48].map(n => [n, `${n} characters`]), id => id === crowd.n, id => { crowd.n = id; showCrowd(); });
+  chipsInto($('#r-outfits'), [['mixed', 'Random outfits'], ['repeat', 'Repeated outfits']], id => id === crowd.outfits, id => { crowd.outfits = id; showCrowd(); });
+  chipsInto($('#r-share'), [['on', 'Shared textures'], ['off', 'One texture each']], id => id === (TEXTURE_SHARING.on ? 'on' : 'off'), id => { TEXTURE_SHARING.on = id === 'on'; showCrowd(); });
   let tris = 0, draws = 0; for (const a of T.actors) { const s = a.stats(); tris += s.triangles; draws += s.draws; }
+  const sh = sharedTextureStats(), gpuTex = view.renderer.info.memory.textures;
+  T.crowdStats = { fps, characters: T.actors.length, triangles: tris, draws, gpuTextures: gpuTex, shared: sh, dressMs: T.crowdMs, sharing: TEXTURE_SHARING.on };
   statsInto($('#r-stats'), [['Frames per second', fps ? fmt(fps, { decimals: 0 }) : 'measuring…'], ['Characters', fmt(T.actors.length, { decimals: 0 })],
-    ['Triangles drawn', fmt(tris, { decimals: 0 })], ['Draw calls', fmt(draws, { decimals: 0 })]]);
+    ['Triangles drawn', fmt(tris, { decimals: 0 })], ['Draw calls', fmt(draws, { decimals: 0 })], ['Textures on the graphics card', fmt(gpuTex, { decimals: 0 })],
+    ['Shared body / face pictures', TEXTURE_SHARING.on ? `${fmt(sh.paints, { decimals: 0 })} / ${fmt(sh.faces, { decimals: 0 })}` : 'off'], ['Time to dress', T.crowdMs ? `${fmt(T.crowdMs / 1000, { decimals: 1 })} s` : '…']]);
   T.fps = fps;
 }
 

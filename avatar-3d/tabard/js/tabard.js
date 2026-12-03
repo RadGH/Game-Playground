@@ -222,6 +222,69 @@ async function settle(cv, tex, size, isCurrent) {
   cv.width = cv.height = 1;                                   // the drawing surface is not needed until the next paint
 }
 
+// ---- shared textures (2026-12-03, "Tabard fit and memory"): characters dressed alike — same body, skin tone and painted
+// gear — show ONE body texture, and the same face look ONE face texture, instead of each composing and uploading its
+// own (a town's guards, a faction's soldiers, a crowd of villagers in a few outfits). Counted references: the last
+// character to change or leave frees it. The dressing room (keepCanvas) keeps its own live canvas.
+// TEXTURE_SHARING.on = false goes back to one texture per character (the crowd test's before / after).
+export const TEXTURE_SHARING = { on: true };
+const SHARED = new Map();                                       // key → { key, refs, tex, ready }
+function sharedTex() { const t = new THREE.Texture(); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function releaseShared(e) {
+  if (!e || --e.refs > 0) return;
+  if (SHARED.get(e.key) === e) SHARED.delete(e.key);
+  e.ready.catch(() => {}).finally(() => { if (e.refs > 0) return; const im = e.tex.image; e.tex.dispose(); im?.close?.(); });
+}
+/** How many textures are shared right now and by how many characters (tests and the crowd page read it). */
+export function sharedTextureStats() {
+  let paints = 0, faces = 0, users = 0;
+  for (const e of SHARED.values()) { if (e.key.startsWith('paint|')) paints++; else faces++; users += e.refs; }
+  return { paints, faces, users };
+}
+/** Paint skin + painted gear (+ skin tone) into `g`. isCurrent() false = stop (a newer paint wants the canvas). */
+async function composePaint(D, body, S, list, want, pkey, g, isCurrent) {
+  const pics = {};
+  await Promise.all([...new Set(['skin', ...list.map(([, id]) => D.items.items[id].paint)])].map(async p => { pics[p] = await image(`models/${body}/${p}.webp`); }));
+  if (!isCurrent()) return false;                   // a newer equip arrived while pictures loaded
+  const hit = paintCache.get(pkey);
+  if (hit) { g.putImageData(hit, 0, 0); return true; }
+  g.globalCompositeOperation = 'copy'; g.drawImage(pics.skin, 0, 0, S, S);
+  g.globalCompositeOperation = 'source-over';
+  for (const [slot, id] of list) {
+    const it = D.items.items[id];
+    const boxes = (D.regions.slots[slot] || []).map(r => D.regions.regions[r].rect)
+      .concat((it.geosets || []).map(gs => D.regions.geosets[gs].rect));
+    for (const [x, y, w, h] of boxes) g.drawImage(pics[it.paint], x, y, w, h, x, y, w, h);
+  }
+  if (want) {                                      // skin colour: recolour only the bare-skin pixels (skinTint)
+    const sk = await skinInfo(body, pics.skin);
+    if (!isCurrent()) return false;
+    const im = g.getImageData(0, 0, S, S);
+    if (tintSkin(im.data, sk.data, sk.tone, want)) g.putImageData(im, 0, 0);
+    if (paintCache.size >= PAINT_MAX) paintCache.delete(paintCache.keys().next().value);
+    paintCache.set(pkey, im);
+  }
+  return true;
+}
+/** The shared body paint for this outfit (made by the first character that wears it; counted). */
+function sharedPaint(D, body, S, OUT, list, want, pkey) {
+  const key = `paint|${pkey}|${OUT}`;
+  let e = SHARED.get(key);
+  if (!e) {
+    e = { key, refs: 0, tex: sharedTex() };
+    e.ready = (async () => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = S;
+      await composePaint(D, body, S, list, want, pkey, cv.getContext('2d', { willReadFrequently: true }), () => true);
+      await settle(cv, e.tex, OUT, () => true);
+    })();
+    SHARED.set(key, e);
+  }
+  e.refs++;
+  return e;
+}
+/** The face fields face.js paints from (the same look → the same face picture). */
+const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair'].map(k => L?.[k] ?? null));
+
 export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null } = {}) {
   const D = await loadTabardData();
   const [g, A] = await Promise.all([glb(`models/${body}.glb`), anims()]);
@@ -231,8 +294,11 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   // ---- paint layer: one canvas texture for the body and every swap-in piece
   const S = D.regions.size;
   const OUT = texSize === 'auto' ? (PHONE ? Math.min(512, S) : S) : Math.min(S, texSize);   // the size the textures go up at
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = S;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });   // the skin recolour reads it back: keep it in memory
+  // its own canvas only for the dressing room (keepCanvas) or with TEXTURE_SHARING off; otherwise it stays 1×1 and the
+  // character shows a shared paint (sharedPaint)
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = keepCanvas ? S : 1;
+  let ctx = null;
+  const ctxOf = () => ctx || (ctx = canvas.getContext('2d', { willReadFrequently: true }));   // the skin recolour reads it back: keep it in memory
   const tex = new THREE.CanvasTexture(canvas);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const mat = new THREE.MeshLambertMaterial({ map: tex });
@@ -321,47 +387,35 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   const flaps = [];     // tabard flaps (place.hang.clear): each swings about its top edge, out of the legs' way (flapAll)
   let holdPole = false; // the main hand holds a staff / spear / two-hander: the holding pose in update()
   let version = 0;
+  let paintRef = null;  // the shared body paint this character shows (TEXTURE_SHARING)
   async function paint() {
     const v = ++version;
-    const wantedPaint = new Set(['skin']);
-    for (const id of Object.values(worn)) { const it = D.items.items[id]; if (it?.paint) wantedPaint.add(it.paint); }
-    const pics = {};
-    await Promise.all([...wantedPaint].map(async p => { pics[p] = await image(`models/${body}/${p}.webp`); }));
-    if (v !== version) return;                       // a newer equip arrived while pictures loaded
-    wake(canvas, S);                                 // (freed after the last paint: settle)
     const want = (curLook || null)?.skin?.color;
-    const pkey = `${body}|${S}|${want || ''}|${Object.entries(worn).filter(([, id]) => D.items.items[id]?.paint).map(([sl, id]) => sl + ':' + id).sort().join(',')}`;
+    const list = Object.entries(worn).filter(([, id]) => D.items.items[id]?.paint);
+    const pkey = `${body}|${S}|${want || ''}|${list.map(([sl, id]) => sl + ':' + id).sort().join(',')}`;
     const on = new Set(), off = new Set();
     for (const id of Object.values(worn)) { const it = D.items.items[id]; if (it) { (it.geosets || []).forEach(x => on.add(x)); (it.hides || []).forEach(x => off.add(x)); } }
-    const done = () => {
-      if (bodyBrand) {   // the crest's mean light, read while the painted canvas is still here (settle frees it)
+    const finish = img => {
+      if (bodyBrand) {   // the crest's mean light, read from the finished paint
         const rec = D.brands.chest[worn.chest];
-        crestLight = rec ? fieldLight(canvas, crestLayout(worn.chest, body, rec), [bodyMesh.geometry]) : null;
+        crestLight = rec && img ? fieldLight(img, crestLayout(worn.chest, body, rec), [bodyMesh.geometry]) : null;
         crest();
       }
-      if (keepCanvas) { if (tex.image !== canvas) tex.image = canvas; tex.needsUpdate = true; }
       for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule(); hideRule();
-      return keepCanvas ? null : settle(canvas, tex, OUT, () => v === version);   // (createTabard resolves once settled)
     };
-    const hit = paintCache.get(pkey);
-    if (hit) { ctx.putImageData(hit, 0, 0); return done(); }
-    ctx.globalCompositeOperation = 'copy'; ctx.drawImage(pics.skin, 0, 0, S, S);
-    ctx.globalCompositeOperation = 'source-over';
-    for (const [slot, id] of Object.entries(worn)) {
-      const it = D.items.items[id]; if (!it?.paint) continue;
-      const boxes = (D.regions.slots[slot] || []).map(r => D.regions.regions[r].rect)
-        .concat((it.geosets || []).map(gs => D.regions.geosets[gs].rect));
-      for (const [x, y, w, h] of boxes) ctx.drawImage(pics[it.paint], x, y, w, h, x, y, w, h);
+    if (keepCanvas || !TEXTURE_SHARING.on) {         // its own paint: the dressing room (live canvas) or sharing switched off
+      wake(canvas, S);                               // (freed after the last paint: settle)
+      if (!await composePaint(D, body, S, list, want, pkey, ctxOf(), () => v === version)) return;
+      finish(canvas);
+      if (keepCanvas) { if (tex.image !== canvas) tex.image = canvas; tex.needsUpdate = true; return null; }
+      if (mat.map !== tex) { mat.map = matGeo.map = tex; releaseShared(paintRef); paintRef = null; }
+      return settle(canvas, tex, OUT, () => v === version);   // (createTabard resolves once settled)
     }
-    if (want) {                                      // skin colour: recolour only the bare-skin pixels (skinTint)
-      const sk = await skinInfo(body, pics.skin);
-      if (v !== version) return;
-      const im = ctx.getImageData(0, 0, S, S);
-      if (tintSkin(im.data, sk.data, sk.tone, want)) ctx.putImageData(im, 0, 0);
-      if (paintCache.size >= PAINT_MAX) paintCache.delete(paintCache.keys().next().value);
-      paintCache.set(pkey, im);
-    }
-    return done();
+    const e = sharedPaint(D, body, S, OUT, list, want, pkey);
+    try { await e.ready; } catch (err) { releaseShared(e); throw err; }
+    if (v !== version) { releaseShared(e); return; }   // a newer equip arrived meanwhile
+    const old = paintRef; paintRef = e; mat.map = matGeo.map = e.tex; releaseShared(old);
+    finish(e.tex.image);
   }
 
   async function attach(slot, id) {
@@ -671,9 +725,26 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     wake(faceCanvas, 1024);                          // face.js repaints the whole face from its shared clean picture
     await layers.face.set(L);
     if (fv !== faceVersion) return;
-    if (keepCanvas || !faceMesh) faceTex.needsUpdate = true;
-    else await settle(faceCanvas, faceTex, OUT, () => fv === faceVersion);
+    if (keepCanvas || !faceMesh) { faceTex.needsUpdate = true; return; }
+    if (!TEXTURE_SHARING.on) {
+      if (matFace.map !== faceTex) { matFace.map = faceTex; releaseShared(faceRef); faceRef = null; }
+      await settle(faceCanvas, faceTex, OUT, () => fv === faceVersion); return;
+    }
+    // the same face look shows one shared face picture: the first character with it hands over a copy at upload size
+    const key = `face|${body}|${OUT}|${faceKey(L)}`;
+    let e = SHARED.get(key);
+    if (!e) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = OUT;
+      const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(faceCanvas, 0, 0, OUT, OUT);
+      e = { key, refs: 0, tex: sharedTex() }; e.ready = settle(cv, e.tex, OUT, () => true); SHARED.set(key, e);
+    }
+    e.refs++;
+    faceCanvas.width = faceCanvas.height = 1;        // painted (eyes, lids and brows set): the drawing surface is not needed
+    try { await e.ready; } catch (err) { releaseShared(e); throw err; }
+    if (fv !== faceVersion) { releaseShared(e); return; }
+    const old = faceRef; faceRef = e; matFace.map = e.tex; releaseShared(old);
   }
+  let faceRef = null;   // the shared face picture this character shows (TEXTURE_SHARING)
   async function applyLook() {
     const L = curLook || faceMod.defaultLook(body);
     await Promise.all([paint(), setFace(L), layers.hair?.set(hairLook())]);
@@ -749,6 +820,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       return { triangles: Math.round(triangles), draws, bones: Object.keys(bones).length, texture: `${S}×${S}` };
     },
     dispose() {
+      releaseShared(paintRef); releaseShared(faceRef); paintRef = faceRef = null;
       mixer.stopAllAction(); tex.dispose(); mat.dispose(); matGeo.dispose(); faceTex.dispose(); matFace.dispose(); layers.hair?.dispose(); layers.face?.dispose();
       for (const c of cloths) c.cloth.dispose();
     },

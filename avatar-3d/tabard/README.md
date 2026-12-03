@@ -178,7 +178,8 @@ neutral, opens the hands, and brings the upper arms in.
 
 | Path | What |
 |---|---|
-| `index.html`, `tabard.css`, `js/page.js` | review page (`?tab=dress|sets|compare|crowd&body=&set=&clip=`, sets: `&pilot=&mode=&view=`; `window.__tabard` for tests) |
+| `index.html`, `tabard.css`, `js/page.js` | review page (`?tab=dress|sets|compare|crowd&body=&set=&clip=`, sets: `&pilot=&mode=&view=`, crowd: `&n=&outfits=repeat&share=0`; `window.__tabard` for tests) |
+| `tests/crowd-measure.mjs` | crowd memory + frame time, one texture each vs shared, phone-sized browser (README "Memory on phones") |
 | `js/tabard.js` | the runtime: `createTabard({ body, items, clip, calm })` → `{ group, equip, wearSet, play, update, stats }`; `falItems()` lists the `fal:<id>` items |
 | `data/regions.json` | texture boxes, slots, swap-in pieces |
 | `data/items.json` | slots, items (paint / geosets / hides / attach), outfit sets |
@@ -297,6 +298,27 @@ shrunk to 1×1 (the next paint wakes it); `js/face.js` drops its tinted copy aft
 short side < 820 px) the body and face textures go up at **512²** — a quarter of the graphics memory, no visible loss at
 phone size. `createTabard({ texSize: 1024 })` forces full size; `{ keepCanvas: true }` keeps the live canvas (the
 dressing room's atlas preview). Checked: crowd of 48 in a phone-sized browser, all textured, every canvas freed, no
-errors. Not yet: sharing one texture between villagers dressed alike (towns repeat outfits — the next saving).
+errors.
+
+**Shared textures (2026-12-03).** Characters dressed alike — same body, skin tone and painted gear — now show ONE body
+texture, and the same face look ONE face texture (`js/tabard.js` `sharedPaint`, `setFace`; counted, the last one to
+change or leave frees it; `TEXTURE_SHARING.on = false` goes back to one each; the dressing room keeps its own live
+canvas). Oathwild's townsfolk and guards and Wyrmroad's heroes get it with no change. Crowd test: **Repeated outfits**
+(four outfits, two skin tones, three faces) and **Shared textures / One texture each** chips (`?tab=crowd&n=48&outfits=repeat&share=0|1`).
+Measured by `tests/crowd-measure.mjs` — 48 characters, phone-sized browser (390 × 844, touch, 3× pixels: 512² textures),
+this PC's desktop graphics card, mean of 2 fresh browsers each:
+
+| | one texture each (before) | shared (after) |
+|---|---|---|
+| body + face pictures on the graphics card | 106 | 30 (8 bodies, 12 faces, 10 other) |
+| their size (with mipmaps) | 145 MB | 44 MB |
+| all textures the crowd uses | 149 MB | 48 MB |
+| browser memory (all its processes, private) | 991 MB | 857 MB |
+| time to dress the 48 | 7.6 s | 4.0 s |
+| frame time, no frame cap (mean / 95th percentile) | 13.3 / 14.1 ms | 13.0 / 13.9 ms |
+
+Frame time hardly moves on this PC (texture memory, not drawing, was the problem); the gain is memory and loading.
+**Still to do (owner): the same URL on the physical iPhone** — 48 repeated characters with sharing on and off
+(`?tab=crowd&n=48&outfits=repeat&share=1`, then `share=0`): does 48 still crash, and the frames per second.
 Known old test mismatch (not this change): tabard.spec.js "hair … a hat tucks it" expects the kettle helm to tuck hair
 `under`; the Oathwild gear round (9a4b160b) made it `hide`.

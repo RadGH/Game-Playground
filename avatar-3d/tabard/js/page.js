@@ -11,6 +11,7 @@ import { fmt } from '../../../shared/format.js';
 import { bannerPage } from './banner-page.js';
 import { padNav } from './pad-nav.js';
 import { addAnims } from './anims-extra.js';
+import { CLOTH_STYLE, setClothWind } from './cloth.js';
 import { EXTRA, GROUP_ORDER, LIBRARY_GROUPS, attacksFor } from './anims-catalog.js';
 
 const q = new URLSearchParams(location.search);
@@ -35,6 +36,11 @@ const LIB_LABEL = { ...CLIP_NAMES, run: 'Run', runOld: 'Old run (library)' };
 const clipLabel = id => EXTRA[id]?.label || LIB_LABEL[id] || id;
 const groupClips = g => [...(LIBRARY_GROUPS[g] || []), ...Object.keys(EXTRA).filter(k => EXTRA[k].group === g)];
 const SPEEDS = [[1, 'Normal'], [0.5, 'Half'], [0.25, 'Quarter']];
+// Cape cloth (F4 2026-12-03): the new cloth on the fine grid (the player's own character in a game), on the crowd grid,
+// or the old stiff sheet; moving about so the cape trails, swings on turns and settles when stopping; the wind.
+const CLOTHS = [['high', 'New'], ['low', 'New, crowd grid'], ['old', 'Old']];
+const ROAMS = [['stand', 'Standing'], ['circle', 'Run a circle'], ['runstop', 'Run, stop, turn']];
+const WINDS = [['calm', 'Calm', 0], ['breeze', 'Breeze', 0.12], ['windy', 'Windy', 0.5], ['gale', 'Gale', 1]];
 const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
 
 function chip(label, on, onClick) {
@@ -61,7 +67,7 @@ view.addTicker(dt => { if (T.__freeze) return; for (const a of T.actors) a.updat
 const HAIR_COLORS = [['Black', '#1d1714'], ['Dark brown', '#3b2618'], ['Brown', '#5a3a22'], ['Chestnut', '#7a4a2a'], ['Auburn', '#8a3a20'],
   ['Ginger', '#b4602c'], ['Honey', '#b8894a'], ['Blonde', '#d8b878'], ['Ash', '#9a8f80'], ['Grey', '#8a8a8a'], ['White', '#e8e4dc'],
   ['Teal', '#2f7f7a'], ['Violet', '#6a3f8f'], ['Rose', '#b04a6a']];
-const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', group: q.get('group') || null, speed: 1, calm: 60, spin: false, actor: null, preset: null, missing: [] };
+const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', group: q.get('group') || null, speed: 1, cloth: q.get('cloth') || 'high', roam: q.get('roam') || 'stand', wind: q.get('wind') || 'breeze', calm: 60, spin: false, actor: null, preset: null, missing: [] };
 // The traveller's look is kept as a shared appearance preset (js/preset.js) — the same JSON Oathwild and Wyrmroad read.
 // ?look=<preset JSON> loads one; with no ?set / ?hair / ?look the last look made here comes back (this browser only).
 const LOOK_KEY = TRAVELLER_KEY;   // 'tabard.look': the traveller Oathwild's and Wyrmroad's creators offer
@@ -73,10 +79,11 @@ const storeSet = v => { try { if (v == null) localStorage.removeItem(LOOK_KEY); 
 }
 async function showDress() {
   clearStage(); loading(true);
+  CLOTH_STYLE.v = dress.cloth === 'old' ? 1 : 2; setClothWind({ strength: (WINDS.find(w => w[0] === dress.wind) || WINDS[1])[2] });
   const set = D.items.sets[dress.set];
   const r = dress.preset ? resolvePreset({ ...dress.preset, body: dress.body }, { data: D }) : null;
   dress.missing = r ? r.missing : [];
-  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: 'idle', calm: dress.calm / 100, keepCanvas: true,
+  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: 'idle', calm: dress.calm / 100, keepCanvas: true, clothDetail: dress.cloth === 'low' ? 'low' : 'high',
     banner: r ? r.banner : dress.preset?.banner ?? null, bannerOn: r ? r.bannerOn : null });   // the atlas preview shows its live canvas; the look's banner
   if (dress.hair && !r) await a.setLook({ ...(a.look || defaultLook(a.body)), hair: dress.hair });
   await addAnims(a);                                  // the extra clips (js/anims-extra.js): t.play knows them now
@@ -85,8 +92,10 @@ async function showDress() {
   view.scene.add(a.group); T.actors = [a]; dress.actor = a;
   view.controls.target.set(0, 1.0, 0); view.camera.position.set(0.9, 1.5, 3.6); view.controls.update();
   let waitAgain = 0;
+  const roam = { t: 0, x: 0, z: 0, yaw: 0, phase: 'run', left: 2.2, clip: null };
   tick = dt => {
     if (dress.spin) a.group.rotation.y += dt * 0.5;
+    if (dress.roam !== 'stand' && roamStep(a, roam, dt)) return;
     // a one-shot that has finished plays again after a short pause, so a picked attack keeps showing
     const act = a._mixer._actions.find(x => x.isRunning() || (x.enabled && x.getEffectiveWeight() > 0.99));
     if (act && act.loop === THREE.LoopOnce && act.time >= act.getClip().duration - 1e-3) { waitAgain += dt; if (waitAgain > 0.8) { waitAgain = 0; a.play(dress.clip, 0.2); } } else waitAgain = 0;
@@ -127,11 +136,42 @@ function drawDress() {
     row.append(name, chips); return row;
   }));
   drawHair(a); drawFace(a);
-  drawMotion(a);
+  drawMotion(a); drawCloth(a);
   $('#d-calm').value = dress.calm; $('#d-calm-out').textContent = `${fmt(dress.calm, { decimals: 0 })}%`;
   const s = a.stats();
   statsInto($('#d-stats'), [['Triangles', fmt(s.triangles, { decimals: 0 })], ['Draw calls', fmt(s.draws, { decimals: 0 })],
     ['Bones', fmt(s.bones, { decimals: 0 })], ['Body texture', s.texture + ' px']]);
+}
+/** Moving about for the cape: run a 3 m circle, or run 2.2 s, stop 1.4 s, turn round; the camera follows. true = it moved. */
+function roamStep(a, R, dt) {
+  const x = a._extra, v = x?.runSpeed || 3.1;
+  let want = 'run', speed = 0;
+  if (dress.roam === 'circle') { speed = v; R.yaw += dt * v / 3; }
+  else {
+    R.left -= dt;
+    if (R.left <= 0) { R.phase = R.phase === 'run' ? 'stop' : 'run'; R.left = R.phase === 'run' ? 2.2 : 1.4; if (R.phase === 'run') R.yaw += Math.PI; }
+    if (R.phase === 'run') speed = v; else want = 'idle';
+  }
+  if (R.clip !== want) { a.play(want, 0.2); R.clip = want; }
+  R.x += Math.sin(R.yaw) * speed * dt; R.z += Math.cos(R.yaw) * speed * dt;
+  a.group.position.set(R.x, 0, R.z); a.group.rotation.y = R.yaw;
+  const c = view.controls, dx = R.x - c.target.x, dz = R.z - c.target.z;
+  c.target.x += dx; c.target.z += dz; view.camera.position.x += dx; view.camera.position.z += dz; c.update();
+  return true;
+}
+/** Cape cloth chips (new fine / new crowd grid / old), moving about, wind. */
+function drawCloth(a) {
+  const setQ = (k, v) => { const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(null, '', u); };
+  chipsInto($('#d-cloth'), CLOTHS, id => id === dress.cloth, async id => {
+    dress.cloth = id; setQ('cloth', id); CLOTH_STYLE.v = id === 'old' ? 1 : 2;
+    await a.setClothDetail(id === 'low' ? 'low' : 'high'); drawCloth(a);
+  });
+  chipsInto($('#d-roam'), ROAMS.map(([k, l]) => [k, l]), id => id === dress.roam, id => {
+    dress.roam = id; setQ('roam', id);
+    if (id === 'stand') { a.group.position.set(0, 0, 0); a.group.rotation.y = 0; view.controls.target.set(0, 1.0, 0); view.camera.position.set(0.9, 1.5, 3.6); view.controls.update(); a.play(dress.clip, 0.2); }
+    drawCloth(a);
+  });
+  chipsInto($('#d-wind'), WINDS.map(([k, l]) => [k, l]), id => id === dress.wind, id => { dress.wind = id; setQ('wind', id); setClothWind({ strength: WINDS.find(w => w[0] === id)[2] }); drawCloth(a); });
 }
 /** Motion: group chips, the group's clips, speed. */
 function drawMotion(a) {

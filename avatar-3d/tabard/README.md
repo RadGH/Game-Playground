@@ -1,6 +1,13 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 (owner feedback F2 / F3 / F5 + lantern hang) — **shoulder guards sit on the shoulder** (each pad rolled
+> **Status:** 2026-12-03 (owner F4) — **capes move like cloth**: a much looser pull toward the modelled shape, air that
+> makes a cape trail and lift when running and swing out on turns, a light wind (Biome Kit weather can drive it:
+> `setClothWind` / `followWind` in js/cloth.js), cloth that gathers against the legs, and a finer grid for the player's
+> own character (12×16 instead of 7×9; crowds keep the coarse one). Robes unchanged. Look: dressing room → Motion card →
+> **Cape cloth** (New / New, crowd grid / Old; Standing / Run a circle / Run, stop, turn; wind), strips
+> `shots/cape-cloth/strip_*.png` (old above new). Cost: 0.1 ms a cape on the crowd grid (48 capes 4.8 ms vs 4.5 before),
+> 0.5–0.7 ms for the player's fine one. WORKFLOW §2d "Cape cloth v2".
+> Earlier 2026-12-03 (owner feedback F2 / F3 / F5 + lantern hang) — **shoulder guards sit on the shoulder** (each pad rolled
 > down on the outside, props.json place.seat; tests/qa-pauldron-gap.mjs in qa.sh; shots/pauldron-tilt/); **banner shapes** (kite, heater,
 > square, round, pennant, swallowtail, hanging banner on capes / tabards / crests, shields keep their outline; editor Shape card;
 > shots/banner-shapes/); **lanterns and tomes held out from the thigh** (place.seat on held items; shots/lantern-hang/); **Halo Staff**

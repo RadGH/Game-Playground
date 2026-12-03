@@ -285,7 +285,7 @@ function sharedPaint(D, body, S, OUT, list, want, pkey) {
 /** The face fields face.js paints from (the same look → the same face picture). */
 const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair'].map(k => L?.[k] ?? null));
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null } = {}) {
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low' } = {}) {
   const D = await loadTabardData();
   const [g, A] = await Promise.all([glb(`models/${body}.glb`), anims()]);
   const root = SkeletonUtils.clone(g.scene);
@@ -501,12 +501,13 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           const parts = []; inner.traverse(o => { if (o !== inner && /^(front|back)$/.test(o.name)) parts.push(o); });
           if (!parts.length) {
             holder.add(inner); bone.add(holder); list.push(holder);
-            cloths.push({ holder, cloth: createCloth({ holder, bodyMesh, bones, opts: base }) });
+            cloths.push({ holder, opts: base, cloth: createCloth({ holder, bodyMesh, bones, opts: base, detail: clothDetail }) });
           } else for (const p of parts) {
             const h = new THREE.Group(); h.name = `${holder.name}:${p.name}`; h.matrixAutoUpdate = false; h.matrix.copy(holder.matrix);
             const w = new THREE.Group(); w.position.copy(inner.position); w.rotation.copy(inner.rotation);
             p.parent.remove(p); w.add(p); h.add(w); bone.add(h); list.push(h);
-            cloths.push({ holder: h, cloth: createCloth({ holder: h, bodyMesh, bones, opts: { ...base, out: p.name === 'front' ? [0, -1, 0] : [0, 1, 0] } }) });
+            const op = { ...base, out: p.name === 'front' ? [0, -1, 0] : [0, 1, 0] };
+            cloths.push({ holder: h, opts: op, cloth: createCloth({ holder: h, bodyMesh, bones, opts: op, detail: clothDetail }) });
           }
           continue;
         }
@@ -819,6 +820,14 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       if (cloths.length) { const ex = shoulderSpheres(); for (const c of cloths) c.cloth.update(dt, ex); }
       layers.hair?.update(dt); layers.face?.update?.(dt);
     },
+    /** Cape cloth grid (F4 2026-12-03): 'high' (≈12×16: the player's own character) or 'low' (crowds); rebuilds worn capes. */
+    async setClothDetail(d = 'low') {
+      clothDetail = d === 'high' ? 'high' : 'low';
+      if (!cloths.length) return;
+      const { createCloth } = await import('./cloth.js');
+      for (const c of cloths) { c.cloth.dispose(); c.cloth = createCloth({ holder: c.holder, bodyMesh, bones, opts: c.opts, detail: clothDetail }); }
+    },
+    get clothDetail() { return clothDetail; },
     debugCloths: () => cloths.map(c => c.cloth), debugSpheres: () => shoulderSpheres(),   // tests (qa-cape-shots): the cloth sheets and their body colliders
     stats() {
       let triangles = 0, draws = 0;

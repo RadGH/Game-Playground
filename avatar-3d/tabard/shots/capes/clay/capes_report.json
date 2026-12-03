@@ -1,0 +1,730 @@
+[
+ {
+  "cape": "cape_wanderer",
+  "body": "male",
+  "set": "highmoor",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_wanderer",
+  "body": "male",
+  "set": "highmoor",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_wanderer",
+  "body": "male",
+  "set": "highmoor",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_wanderer",
+  "body": "male",
+  "set": "highmoor",
+  "view": "attack",
+  "insidePct": 0.4
+ },
+ {
+  "cape": "cape_wanderer",
+  "body": "female",
+  "set": "highmoor",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_wanderer",
+  "body": "female",
+  "set": "highmoor",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_wanderer",
+  "body": "female",
+  "set": "highmoor",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_wanderer",
+  "body": "female",
+  "set": "highmoor",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_herald",
+  "body": "male",
+  "set": "stonereach",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_herald",
+  "body": "male",
+  "set": "stonereach",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_herald",
+  "body": "male",
+  "set": "stonereach",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_herald",
+  "body": "male",
+  "set": "stonereach",
+  "view": "attack",
+  "insidePct": 0.4
+ },
+ {
+  "cape": "cape_herald",
+  "body": "female",
+  "set": "stonereach",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_herald",
+  "body": "female",
+  "set": "stonereach",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_herald",
+  "body": "female",
+  "set": "stonereach",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_herald",
+  "body": "female",
+  "set": "stonereach",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_mantle_frostpine",
+  "body": "male",
+  "set": "nightjar",
+  "view": "idle back",
+  "insidePct": 13.1
+ },
+ {
+  "cape": "cape_mantle_frostpine",
+  "body": "male",
+  "set": "nightjar",
+  "view": "idle front",
+  "insidePct": 13.1
+ },
+ {
+  "cape": "cape_mantle_frostpine",
+  "body": "male",
+  "set": "nightjar",
+  "view": "run",
+  "insidePct": 13.6
+ },
+ {
+  "cape": "cape_mantle_frostpine",
+  "body": "male",
+  "set": "nightjar",
+  "view": "attack",
+  "insidePct": 15.2
+ },
+ {
+  "cape": "cape_mantle_frostpine",
+  "body": "female",
+  "set": "nightjar",
+  "view": "idle back",
+  "insidePct": 10.5
+ },
+ {
+  "cape": "cape_mantle_frostpine",
+  "body": "female",
+  "set": "nightjar",
+  "view": "idle front",
+  "insidePct": 10.5
+ },
+ {
+  "cape": "cape_mantle_frostpine",
+  "body": "female",
+  "set": "nightjar",
+  "view": "run",
+  "insidePct": 11.5
+ },
+ {
+  "cape": "cape_mantle_frostpine",
+  "body": "female",
+  "set": "nightjar",
+  "view": "attack",
+  "insidePct": 6.3
+ },
+ {
+  "cape": "cape_mantle_marigold",
+  "body": "male",
+  "set": "bellflower",
+  "view": "idle back",
+  "insidePct": 11
+ },
+ {
+  "cape": "cape_mantle_marigold",
+  "body": "male",
+  "set": "bellflower",
+  "view": "idle front",
+  "insidePct": 11
+ },
+ {
+  "cape": "cape_mantle_marigold",
+  "body": "male",
+  "set": "bellflower",
+  "view": "run",
+  "insidePct": 12.6
+ },
+ {
+  "cape": "cape_mantle_marigold",
+  "body": "male",
+  "set": "bellflower",
+  "view": "attack",
+  "insidePct": 14.7
+ },
+ {
+  "cape": "cape_mantle_marigold",
+  "body": "female",
+  "set": "bellflower",
+  "view": "idle back",
+  "insidePct": 6.3
+ },
+ {
+  "cape": "cape_mantle_marigold",
+  "body": "female",
+  "set": "bellflower",
+  "view": "idle front",
+  "insidePct": 6.3
+ },
+ {
+  "cape": "cape_mantle_marigold",
+  "body": "female",
+  "set": "bellflower",
+  "view": "run",
+  "insidePct": 11.5
+ },
+ {
+  "cape": "cape_mantle_marigold",
+  "body": "female",
+  "set": "bellflower",
+  "view": "attack",
+  "insidePct": 6.3
+ },
+ {
+  "cape": "cape_mantle_bramble",
+  "body": "male",
+  "set": "highmoor",
+  "view": "idle back",
+  "insidePct": 12
+ },
+ {
+  "cape": "cape_mantle_bramble",
+  "body": "male",
+  "set": "highmoor",
+  "view": "idle front",
+  "insidePct": 12
+ },
+ {
+  "cape": "cape_mantle_bramble",
+  "body": "male",
+  "set": "highmoor",
+  "view": "run",
+  "insidePct": 13.1
+ },
+ {
+  "cape": "cape_mantle_bramble",
+  "body": "male",
+  "set": "highmoor",
+  "view": "attack",
+  "insidePct": 14.7
+ },
+ {
+  "cape": "cape_mantle_bramble",
+  "body": "female",
+  "set": "highmoor",
+  "view": "idle back",
+  "insidePct": 6.3
+ },
+ {
+  "cape": "cape_mantle_bramble",
+  "body": "female",
+  "set": "highmoor",
+  "view": "idle front",
+  "insidePct": 7.3
+ },
+ {
+  "cape": "cape_mantle_bramble",
+  "body": "female",
+  "set": "highmoor",
+  "view": "run",
+  "insidePct": 11.5
+ },
+ {
+  "cape": "cape_mantle_bramble",
+  "body": "female",
+  "set": "highmoor",
+  "view": "attack",
+  "insidePct": 6.3
+ },
+ {
+  "cape": "cape_split_kestrel",
+  "body": "male",
+  "set": "stonereach",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_kestrel",
+  "body": "male",
+  "set": "stonereach",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_kestrel",
+  "body": "male",
+  "set": "stonereach",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_kestrel",
+  "body": "male",
+  "set": "stonereach",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_kestrel",
+  "body": "female",
+  "set": "stonereach",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_kestrel",
+  "body": "female",
+  "set": "stonereach",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_kestrel",
+  "body": "female",
+  "set": "stonereach",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_kestrel",
+  "body": "female",
+  "set": "stonereach",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_tidewatch",
+  "body": "male",
+  "set": "nightjar",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_tidewatch",
+  "body": "male",
+  "set": "nightjar",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_tidewatch",
+  "body": "male",
+  "set": "nightjar",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_tidewatch",
+  "body": "male",
+  "set": "nightjar",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_tidewatch",
+  "body": "female",
+  "set": "nightjar",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_tidewatch",
+  "body": "female",
+  "set": "nightjar",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_tidewatch",
+  "body": "female",
+  "set": "nightjar",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_tidewatch",
+  "body": "female",
+  "set": "nightjar",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_duskmoor",
+  "body": "male",
+  "set": "bellflower",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_duskmoor",
+  "body": "male",
+  "set": "bellflower",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_duskmoor",
+  "body": "male",
+  "set": "bellflower",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_duskmoor",
+  "body": "male",
+  "set": "bellflower",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_duskmoor",
+  "body": "female",
+  "set": "bellflower",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_duskmoor",
+  "body": "female",
+  "set": "bellflower",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_duskmoor",
+  "body": "female",
+  "set": "bellflower",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_split_duskmoor",
+  "body": "female",
+  "set": "bellflower",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_greywatch",
+  "body": "male",
+  "set": "highmoor",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_greywatch",
+  "body": "male",
+  "set": "highmoor",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_greywatch",
+  "body": "male",
+  "set": "highmoor",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_greywatch",
+  "body": "male",
+  "set": "highmoor",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_greywatch",
+  "body": "female",
+  "set": "highmoor",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_greywatch",
+  "body": "female",
+  "set": "highmoor",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_greywatch",
+  "body": "female",
+  "set": "highmoor",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_greywatch",
+  "body": "female",
+  "set": "highmoor",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_sandstride",
+  "body": "male",
+  "set": "stonereach",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_sandstride",
+  "body": "male",
+  "set": "stonereach",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_sandstride",
+  "body": "male",
+  "set": "stonereach",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_sandstride",
+  "body": "male",
+  "set": "stonereach",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_sandstride",
+  "body": "female",
+  "set": "stonereach",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_sandstride",
+  "body": "female",
+  "set": "stonereach",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_sandstride",
+  "body": "female",
+  "set": "stonereach",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_sandstride",
+  "body": "female",
+  "set": "stonereach",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_hollowlight",
+  "body": "male",
+  "set": "nightjar",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_hollowlight",
+  "body": "male",
+  "set": "nightjar",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_hollowlight",
+  "body": "male",
+  "set": "nightjar",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_hollowlight",
+  "body": "male",
+  "set": "nightjar",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_hollowlight",
+  "body": "female",
+  "set": "nightjar",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_hollowlight",
+  "body": "female",
+  "set": "nightjar",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_hollowlight",
+  "body": "female",
+  "set": "nightjar",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_hooded_hollowlight",
+  "body": "female",
+  "set": "nightjar",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_harrowfield",
+  "body": "male",
+  "set": "bellflower",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_harrowfield",
+  "body": "male",
+  "set": "bellflower",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_harrowfield",
+  "body": "male",
+  "set": "bellflower",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_harrowfield",
+  "body": "male",
+  "set": "bellflower",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_harrowfield",
+  "body": "female",
+  "set": "bellflower",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_harrowfield",
+  "body": "female",
+  "set": "bellflower",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_harrowfield",
+  "body": "female",
+  "set": "bellflower",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_harrowfield",
+  "body": "female",
+  "set": "bellflower",
+  "view": "attack",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_stormcrest",
+  "body": "male",
+  "set": "highmoor",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_stormcrest",
+  "body": "male",
+  "set": "highmoor",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_stormcrest",
+  "body": "male",
+  "set": "highmoor",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_stormcrest",
+  "body": "male",
+  "set": "highmoor",
+  "view": "attack",
+  "insidePct": 0.4
+ },
+ {
+  "cape": "cape_stormcrest",
+  "body": "female",
+  "set": "highmoor",
+  "view": "idle back",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_stormcrest",
+  "body": "female",
+  "set": "highmoor",
+  "view": "idle front",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_stormcrest",
+  "body": "female",
+  "set": "highmoor",
+  "view": "run",
+  "insidePct": 0
+ },
+ {
+  "cape": "cape_stormcrest",
+  "body": "female",
+  "set": "highmoor",
+  "view": "attack",
+  "insidePct": 0
+ }
+]

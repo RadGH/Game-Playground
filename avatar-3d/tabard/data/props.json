@@ -69,6 +69,17 @@
      "cols": 7,
      "rows": 9
     }
+   },
+   "brand": {
+    "centre": [
+     0,
+     -0.38
+    ],
+    "size": [
+     0.3,
+     0.34
+    ],
+    "shape": "shield"
    }
   },
   "hair_ponytail": {
@@ -332,7 +343,401 @@
      "cols": 7,
      "rows": 9
     }
+   },
+   "brand": {
+    "centre": [
+     0,
+     -0.38
+    ],
+    "size": [
+     0.3,
+     0.34
+    ],
+    "shape": "shield"
    }
+  },
+  "cape_mantle_frostpine": {
+   "name": "Frostpine Mantle",
+   "kind": "fur-trimmed shoulder mantle",
+   "texture": 512,
+   "build": {
+    "shape": "cape_mantle"
+   },
+   "look": "a short fur-trimmed shoulder mantle (a capelet reaching just below the shoulder blades) with a thick fur roll round the neck and a soft fur trim along the bottom edge: slate-blue felted wool with a thin silver-grey braid just above the hem, the neck roll and hem trim thick pale grey wolf fur with darker grey tips. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel a lighter slate blue.",
+   "brand": {
+    "centre": [
+     0,
+     -0.2
+    ],
+    "size": [
+     0.2,
+     0.17
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 2,
+     "cols": 9,
+     "rows": 6,
+     "stiffness": 0.02,
+     "topStiffness": 0.12,
+     "colliders": [
+      "torso",
+      "shoulders",
+      "arms"
+     ],
+     "margin": 0.02
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_mantle_marigold": {
+   "name": "Marigold Court Mantle",
+   "kind": "fur-trimmed shoulder mantle",
+   "texture": 512,
+   "build": {
+    "shape": "cape_mantle"
+   },
+   "look": "a short fur-trimmed shoulder mantle (a capelet reaching just below the shoulder blades) with a thick fur roll round the neck and a soft fur trim along the bottom edge: rich marigold-saffron velvet with a narrow cream-and-gold woven band above the hem, the neck roll and hem trim creamy white fur flecked with small black spots. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel cream, with a small simple golden sun-disc inside it.",
+   "brand": {
+    "centre": [
+     0,
+     -0.2
+    ],
+    "size": [
+     0.2,
+     0.17
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 2,
+     "cols": 9,
+     "rows": 6,
+     "stiffness": 0.02,
+     "topStiffness": 0.12,
+     "colliders": [
+      "torso",
+      "shoulders",
+      "arms"
+     ],
+     "margin": 0.02
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_mantle_bramble": {
+   "name": "Bramblewood Mantle",
+   "kind": "fur-trimmed shoulder mantle",
+   "texture": 512,
+   "build": {
+    "shape": "cape_mantle"
+   },
+   "look": "a short fur-trimmed shoulder mantle (a capelet reaching just below the shoulder blades) with a thick fur roll round the neck and a soft fur trim along the bottom edge: deep moss-green rough wool with brown leather stitching, the neck roll and hem trim shaggy dark-brown bear fur. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel a darker forest green.",
+   "brand": {
+    "centre": [
+     0,
+     -0.2
+    ],
+    "size": [
+     0.2,
+     0.17
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 2,
+     "cols": 9,
+     "rows": 6,
+     "stiffness": 0.02,
+     "topStiffness": 0.12,
+     "colliders": [
+      "torso",
+      "shoulders",
+      "arms"
+     ],
+     "margin": 0.02
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_split_kestrel": {
+   "name": "Kestrel Riding Cape",
+   "kind": "cape",
+   "texture": 512,
+   "build": {
+    "shape": "cape_split",
+    "split": 0.42
+   },
+   "look": "a long riding cape split up the middle into two long tails, each tail ending in a point: rust-orange brushed wool lined in cream, a cream-and-brown chequered band along the top edge, cream piping down both edges of each tail. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel cream.",
+   "brand": {
+    "centre": [
+     0,
+     -0.27
+    ],
+    "size": [
+     0.26,
+     0.28
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 8,
+     "rows": 10,
+     "split": 0.42,
+     "colliders": [
+      "torso",
+      "pelvis",
+      "thighs",
+      "calves",
+      "arms"
+     ]
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_split_tidewatch": {
+   "name": "Tidewatch Cape",
+   "kind": "cape",
+   "texture": 512,
+   "build": {
+    "shape": "cape_split",
+    "split": 0.42
+   },
+   "look": "a long riding cape split up the middle into two long tails, each tail ending in a point: deep navy wool with a silver-teal wave-pattern border along the top and down the outside edges, teal piping on the tails. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel silver-grey with a small simple teal wave crest inside it.",
+   "brand": {
+    "centre": [
+     0,
+     -0.27
+    ],
+    "size": [
+     0.26,
+     0.28
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 8,
+     "rows": 10,
+     "split": 0.42,
+     "colliders": [
+      "torso",
+      "pelvis",
+      "thighs",
+      "calves",
+      "arms"
+     ]
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_split_duskmoor": {
+   "name": "Duskmoor Cape",
+   "kind": "cape",
+   "texture": 512,
+   "build": {
+    "shape": "cape_split",
+    "split": 0.42
+   },
+   "look": "a long riding cape split up the middle into two long tails, each tail ending in a point: dark plum wool, almost black at the tail ends, with a bronze braided cord along the top edge and bronze piping on the tails. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel deep violet.",
+   "brand": {
+    "centre": [
+     0,
+     -0.27
+    ],
+    "size": [
+     0.26,
+     0.28
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 8,
+     "rows": 10,
+     "split": 0.42,
+     "colliders": [
+      "torso",
+      "pelvis",
+      "thighs",
+      "calves",
+      "arms"
+     ]
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_hooded_greywatch": {
+   "name": "Greywatch Hooded Cloak",
+   "kind": "hooded cloak",
+   "texture": 512,
+   "build": {
+    "shape": "cape_hooded"
+   },
+   "look": "a full hooded travelling cloak with the hood lowered: the hood lies as a soft folded bag on the upper back below a thick cowl rolled round the neck: heather grey-green heavy wool, the cowl and hood edged with brown leather binding, a band of darker green along the bottom hem. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border below the lowered hood, the panel a darker grey-green.",
+   "brand": {
+    "centre": [
+     0,
+     -0.52
+    ],
+    "size": [
+     0.28,
+     0.3
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 10
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_hooded_sandstride": {
+   "name": "Sandstride Cloak",
+   "kind": "hooded cloak",
+   "texture": 512,
+   "build": {
+    "shape": "cape_hooded"
+   },
+   "look": "a full hooded travelling cloak with the hood lowered: the hood lies as a soft folded bag on the upper back below a thick cowl rolled round the neck: warm sand-beige linen-wool with terracotta-red stripes along the hem and round the cowl, sun-faded folds. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border below the lowered hood, the panel terracotta, with a small simple sand-coloured star inside it.",
+   "brand": {
+    "centre": [
+     0,
+     -0.52
+    ],
+    "size": [
+     0.28,
+     0.3
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 10
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_hooded_hollowlight": {
+   "name": "Hollowlight Cloak",
+   "kind": "hooded cloak",
+   "texture": 512,
+   "build": {
+    "shape": "cape_hooded"
+   },
+   "look": "a full hooded travelling cloak with the hood lowered: the hood lies as a soft folded bag on the upper back below a thick cowl rolled round the neck: deep indigo wool with tiny silver star stitches scattered over it, silver binding on the cowl and hood edge. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border below the lowered hood, the panel midnight blue.",
+   "brand": {
+    "centre": [
+     0,
+     -0.52
+    ],
+    "size": [
+     0.28,
+     0.3
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 10
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_harrowfield": {
+   "name": "Harrowfield Cape",
+   "kind": "cape",
+   "texture": 512,
+   "build": {
+    "shape": "cape_wayfarer",
+    "parts": []
+   },
+   "look": "a long plain soldier's cape of wheat-gold wool with a broad chestnut-brown band along the top edge and down both sides, a clean straight bottom hem with a thin brown border (NOT torn, NOT ragged). Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel chestnut brown.",
+   "brand": {
+    "centre": [
+     0,
+     -0.38
+    ],
+    "size": [
+     0.3,
+     0.34
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 9
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
+  },
+  "cape_stormcrest": {
+   "name": "Stormcrest Cape",
+   "kind": "cape",
+   "texture": 512,
+   "build": {
+    "shape": "cape_wayfarer",
+    "parts": []
+   },
+   "look": "a long knightly cape of storm-blue wool with a white zig-zag border along the top edge and down both sides, a clean straight bottom hem with a white border (NOT torn, NOT ragged). Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border, the panel white, with a small simple blue lightning-bolt crest inside it.",
+   "brand": {
+    "centre": [
+     0,
+     -0.38
+    ],
+    "size": [
+     0.3,
+     0.34
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 9
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge."
   },
   "tabard_flaps_tower": {
    "name": "Tower Tabard Flaps",
@@ -1257,17 +1662,17 @@
        -0.12,
        0.065
       ],
-      "r": 0.018,
+      "r": 0.0216,
       "n": 8,
       "bumps": [
        [
         -0.06,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0,
-        0.002,
+        0.0028,
         0.01
        ]
       ]
@@ -1277,9 +1682,9 @@
       "c": [
        0,
        0,
-       -0.14
+       -0.1509
       ],
-      "r": 0.03,
+      "r": 0.0435,
       "s": [
        1,
        0.75,
@@ -1294,9 +1699,9 @@
        0.085
       ],
       "s": [
-       0.22,
-       0.045,
-       0.035
+       0.286,
+       0.072,
+       0.056
       ],
       "taper": [
        1.15,
@@ -1306,11 +1711,11 @@
      {
       "k": "ball",
       "c": [
-       0.12,
+       0.156,
        0,
        0.09
       ],
-      "r": 0.022,
+      "r": 0.0352,
       "mirror": "x"
      },
      {
@@ -1322,26 +1727,26 @@
       "prof": [
        [
         0,
-        0.036
+        0.0594
        ],
        [
         0.3,
-        0.06
+        0.099
        ],
        [
         0.6,
-        0.07
+        0.1155
        ],
        [
         0.82,
-        0.05
+        0.0825
        ],
        [
         1,
-        0.002
+        0.0033
        ]
       ],
-      "th": 0.01
+      "th": 0.018
      }
     ]
    },
@@ -1365,17 +1770,17 @@
        -0.065,
        0.045
       ],
-      "r": 0.014,
+      "r": 0.0168,
       "n": 8,
       "bumps": [
        [
         -0.03,
-        0.002,
+        0.0028,
         0.008
        ],
        [
         0.01,
-        0.002,
+        0.0028,
         0.008
        ]
       ]
@@ -1385,9 +1790,9 @@
       "c": [
        0,
        0,
-       -0.08
+       -0.0874
       ],
-      "r": 0.022,
+      "r": 0.0297,
       "s": [
        1,
        1,
@@ -1402,9 +1807,9 @@
        0.055
       ],
       "s": [
-       0.09,
-       0.03,
-       0.02
+       0.1215,
+       0.045,
+       0.03
       ]
      },
      {
@@ -1416,20 +1821,20 @@
       "prof": [
        [
         0,
-        0.024
+        0.036
        ],
        [
         0.6,
-        0.019
+        0.0285
        ],
        [
         1,
-        0.002
+        0.003
        ]
       ],
-      "th": 0.006,
+      "th": 0.0102,
       "wave": [
-       0.012,
+       0.018,
        2.5
       ],
       "rings": 16
@@ -1456,7 +1861,7 @@
        -0.07,
        0.05
       ],
-      "r": 0.013,
+      "r": 0.0156,
       "n": 8
      },
      {
@@ -1464,9 +1869,9 @@
       "c": [
        0,
        0,
-       -0.08
+       -0.0861
       ],
-      "r": 0.018,
+      "r": 0.0243,
       "s": [
        1,
        1,
@@ -1481,9 +1886,9 @@
        0.058
       ],
       "s": [
-       0.05,
-       0.028,
-       0.016
+       0.075,
+       0.042,
+       0.024
       ]
      },
      {
@@ -1495,22 +1900,22 @@
       "prof": [
        [
         0,
-        0.018
+        0.0306
        ],
        [
         0.5,
-        0.017
+        0.0289
        ],
        [
         0.85,
-        0.012
+        0.0204
        ],
        [
         1,
-        0.001
+        0.0017
        ]
       ],
-      "th": 0.005,
+      "th": 0.0085,
       "single": true,
       "curve": 0.03
      }
@@ -1536,18 +1941,18 @@
        -0.09,
        0.07
       ],
-      "r": 0.015,
+      "r": 0.018,
       "n": 8,
       "wob": 0.002,
       "bumps": [
        [
         -0.05,
-        0.003,
+        0.0042,
         0.01
        ],
        [
         0.02,
-        0.003,
+        0.0042,
         0.01
        ]
       ]
@@ -1557,9 +1962,9 @@
       "c": [
        0,
        0,
-       -0.1
+       -0.107
       ],
-      "r": 0.02,
+      "r": 0.028,
       "s": [
        1.2,
        1,
@@ -1575,34 +1980,34 @@
       "prof": [
        [
         0,
-        0.03
+        0.045
        ],
        [
         0.2,
-        0.036
+        0.054
        ],
        [
         0.3,
-        0.024
+        0.036
        ],
        [
         0.45,
-        0.033
+        0.0495
        ],
        [
         0.6,
-        0.022
+        0.033
        ],
        [
         0.75,
-        0.026
+        0.039
        ],
        [
         1,
-        0.002
+        0.003
        ]
       ],
-      "th": 0.006,
+      "th": 0.0108,
       "single": true,
       "rings": 14
      }
@@ -1628,22 +2033,22 @@
        -0.11,
        0.2
       ],
-      "r": 0.016,
+      "r": 0.02,
       "n": 8,
       "bumps": [
        [
         -0.05,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0.02,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0.09,
-        0.002,
+        0.0028,
         0.01
        ]
       ]
@@ -1653,9 +2058,9 @@
       "c": [
        0,
        0,
-       -0.12
+       -0.127
       ],
-      "r": 0.02,
+      "r": 0.028,
       "s": [
        1,
        1,
@@ -1664,28 +2069,28 @@
      },
      {
       "k": "ring",
-      "z": 0.2,
-      "R": 0.022,
-      "h": 0.03
+      "z": 0.196,
+      "R": 0.0264,
+      "h": 0.036
      },
      {
       "k": "arc",
       "c": [
-       0.1,
+       0.12,
        0,
        0.22
       ],
-      "R": 0.1,
+      "R": 0.12,
       "a": [
        180,
        -35
       ],
       "steps": 12,
       "r": [
-       0.026,
-       0.004
+       0.0456,
+       0.007
       ],
-      "flat": 0.22,
+      "flat": 0.3,
       "n": 8
      }
     ]
@@ -1710,22 +2115,22 @@
        -0.15,
        0.05
       ],
-      "r": 0.015,
+      "r": 0.0188,
       "n": 8,
       "bumps": [
        [
         -0.1,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         -0.05,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0,
-        0.002,
+        0.0028,
         0.01
        ]
       ]
@@ -1735,9 +2140,9 @@
       "c": [
        0,
        0,
-       -0.165
+       -0.1722
       ],
-      "r": 0.018,
+      "r": 0.0288,
       "s": [
        1,
        1,
@@ -1752,46 +2157,46 @@
        0.06
       ],
       "s": [
-       0.12,
-       0.035,
-       0.02
+       0.168,
+       0.056,
+       0.032
       ]
      },
      {
       "k": "sweep",
       "pts": [
        [
-        -0.055,
+        -0.077,
         0,
         0.06
        ],
        [
-        -0.075,
+        -0.105,
         0,
         0
        ],
        [
-        -0.07,
+        -0.098,
         0,
         -0.08
        ],
        [
-        -0.035,
+        -0.049,
         0,
         -0.15
        ],
        [
-        -0.01,
+        -0.014,
         0,
         -0.165
        ]
       ],
       "r": [
-       0.006,
-       0.006,
-       0.006,
-       0.006,
-       0.006
+       0.0163,
+       0.0163,
+       0.0163,
+       0.0163,
+       0.0163
       ],
       "n": 6
      },
@@ -1804,22 +2209,22 @@
       "prof": [
        [
         0,
-        0.019
+        0.0361
        ],
        [
         0.7,
-        0.019
+        0.0361
        ],
        [
         0.92,
-        0.012
+        0.0228
        ],
        [
         1,
-        0.001
+        0.0019
        ]
       ],
-      "th": 0.006,
+      "th": 0.0108,
       "single": true,
       "edge": -1,
       "curve": 0.15,
@@ -1847,17 +2252,17 @@
        -0.14,
        0.05
       ],
-      "r": 0.014,
+      "r": 0.0168,
       "n": 8,
       "bumps": [
        [
         -0.08,
-        0.002,
+        0.0028,
         0.008
        ],
        [
         -0.02,
-        0.002,
+        0.0028,
         0.008
        ]
       ]
@@ -1867,9 +2272,9 @@
       "c": [
        0,
        0,
-       -0.16
+       -0.1681
       ],
-      "r": 0.024,
+      "r": 0.0324,
       "s": [
        1,
        1,
@@ -1884,19 +2289,19 @@
        0.06
       ],
       "s": [
-       0.2,
-       0.022,
-       0.018
+       0.23,
+       0.0352,
+       0.0288
       ]
      },
      {
       "k": "ball",
       "c": [
-       0.1,
+       0.115,
        0,
        0.06
       ],
-      "r": 0.014,
+      "r": 0.0224,
       "mirror": "x"
      },
      {
@@ -1913,8 +2318,8 @@
       ],
       "steps": 8,
       "r": [
-       0.006,
-       0.006
+       0.0102,
+       0.0102
       ],
       "n": 6,
       "mirror": "x"
@@ -1928,18 +2333,18 @@
       "prof": [
        [
         0,
-        0.013
+        0.0208
        ],
        [
         0.8,
-        0.01
+        0.016
        ],
        [
         1,
-        0.001
+        0.0016
        ]
       ],
-      "th": 0.005,
+      "th": 0.008,
       "rings": 10
      }
     ]
@@ -1964,27 +2369,27 @@
        -0.2,
        0.1
       ],
-      "r": 0.017,
+      "r": 0.0204,
       "n": 8,
       "bumps": [
        [
         -0.13,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         -0.06,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0.01,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0.07,
-        0.002,
+        0.0028,
         0.01
        ]
       ]
@@ -1994,9 +2399,9 @@
       "c": [
        0,
        0,
-       -0.225
+       -0.2362
       ],
-      "r": 0.03,
+      "r": 0.045,
       "s": [
        1,
        0.7,
@@ -2011,9 +2416,9 @@
        0.12
       ],
       "s": [
-       0.28,
-       0.04,
-       0.032
+       0.336,
+       0.064,
+       0.0512
       ],
       "taper": [
        1.1,
@@ -2023,11 +2428,11 @@
      {
       "k": "ball",
       "c": [
-       0.145,
+       0.174,
        0,
        0.12
       ],
-      "r": 0.02,
+      "r": 0.032,
       "mirror": "x"
      },
      {
@@ -2039,22 +2444,22 @@
       "prof": [
        [
         0,
-        0.033
+        0.0611
        ],
        [
         0.75,
-        0.027
+        0.05
        ],
        [
         0.93,
-        0.016
+        0.0296
        ],
        [
         1,
-        0.002
+        0.0037
        ]
       ],
-      "th": 0.008
+      "th": 0.0144
      }
     ]
    },
@@ -2078,22 +2483,22 @@
        -0.17,
        0.11
       ],
-      "r": 0.018,
+      "r": 0.0216,
       "n": 8,
       "bumps": [
        [
         -0.1,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         -0.03,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0.04,
-        0.002,
+        0.0028,
         0.01
        ]
       ]
@@ -2103,9 +2508,9 @@
       "c": [
        0,
        0,
-       -0.195
+       -0.2062
       ],
-      "r": 0.032,
+      "r": 0.0448,
       "s": [
        1,
        1,
@@ -2120,9 +2525,9 @@
        0.13
       ],
       "s": [
-       0.17,
-       0.045,
-       0.035
+       0.255,
+       0.072,
+       0.056
       ],
       "taper": [
        0.8,
@@ -2138,26 +2543,26 @@
       "prof": [
        [
         0,
-        0.036
+        0.063
        ],
        [
         0.45,
-        0.064
+        0.112
        ],
        [
         0.7,
-        0.06
+        0.105
        ],
        [
         0.9,
-        0.032
+        0.056
        ],
        [
         1,
-        0.002
+        0.0035
        ]
       ],
-      "th": 0.011,
+      "th": 0.0198,
       "rings": 14
      }
     ]
@@ -2182,22 +2587,22 @@
        -0.25,
        0.08
       ],
-      "r": 0.018,
+      "r": 0.0225,
       "n": 8,
       "bumps": [
        [
         -0.18,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         -0.1,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         -0.02,
-        0.002,
+        0.0028,
         0.01
        ]
       ]
@@ -2207,9 +2612,9 @@
       "c": [
        0,
        0,
-       -0.27
+       -0.2816
       ],
-      "r": 0.032,
+      "r": 0.0464,
       "s": [
        1,
        0.8,
@@ -2224,34 +2629,34 @@
        0.1
       ],
       "s": [
-       0.32,
-       0.045,
-       0.035
+       0.368,
+       0.0765,
+       0.0595
       ]
      },
      {
       "k": "sweep",
       "pts": [
        [
-        0.15,
+        0.1725,
         0,
         0.1
        ],
        [
-        0.17,
+        0.1955,
         0,
         0.06
        ],
        [
-        0.175,
+        0.2012,
         0,
         0.02
        ]
       ],
       "r": [
-       0.016,
-       0.01,
-       0.002
+       0.0435,
+       0.0272,
+       0.0054
       ],
       "n": 6,
       "mirror": "x"
@@ -2265,28 +2670,28 @@
       "prof": [
        [
         0,
-        0.05
+        0.1006
        ],
        [
         0.15,
-        0.044
+        0.0885
        ],
        [
         0.55,
-        0.05
+        0.1006
        ],
        [
         0.85,
-        0.036
+        0.0725
        ],
        [
         1,
-        0.002
+        0.004
        ]
       ],
-      "th": 0.011,
+      "th": 0.0198,
       "wave": [
-       0.004,
+       0.0081,
        6
       ],
       "rings": 16
@@ -2313,17 +2718,17 @@
        -0.14,
        0.1
       ],
-      "r": 0.019,
+      "r": 0.0228,
       "n": 8,
       "bumps": [
        [
         -0.08,
-        0.003,
+        0.0042,
         0.01
        ],
        [
         0,
-        0.003,
+        0.0042,
         0.01
        ]
       ]
@@ -2333,9 +2738,9 @@
       "c": [
        0,
        0,
-       -0.155
+       -0.1655
       ],
-      "r": 0.03,
+      "r": 0.042,
       "s": [
        1,
        1,
@@ -2350,9 +2755,9 @@
        0.115
       ],
       "s": [
-       0.2,
-       0.05,
-       0.035
+       0.27,
+       0.08,
+       0.056
       ]
      },
      {
@@ -2364,30 +2769,30 @@
       "prof": [
        [
         0,
-        0.07
+        0.1015
        ],
        [
         0.2,
-        0.085
+        0.1233
        ],
        [
         0.8,
-        0.095
+        0.1377
        ],
        [
         0.93,
-        0.07
+        0.1015
        ],
        [
         1,
-        0.012
+        0.0174
        ]
       ],
-      "th": 0.012,
+      "th": 0.0216,
       "single": true,
       "serrate": [
        9,
-       0.02
+       0.03
       ],
       "tip": "flat"
      }
@@ -2413,18 +2818,18 @@
        -0.13,
        0.11
       ],
-      "r": 0.018,
+      "r": 0.0216,
       "n": 8,
       "wob": 0.002,
       "bumps": [
        [
         -0.07,
-        0.003,
+        0.0042,
         0.01
        ],
        [
         0.02,
-        0.003,
+        0.0042,
         0.01
        ]
       ]
@@ -2434,9 +2839,9 @@
       "c": [
        0,
        0,
-       -0.145
+       -0.1527
       ],
-      "r": 0.022,
+      "r": 0.0308,
       "s": [
        1,
        1,
@@ -2446,45 +2851,45 @@
      {
       "k": "plate",
       "x": [
-       -0.16,
-       0.035
+       -0.208,
+       0.0455
       ],
       "lo": [
        [
-        -0.16,
-        0.16
+        -0.208,
+        0.136
        ],
        [
-        0.035,
-        0.11
+        0.0455,
+        0.08
        ]
       ],
       "hi": [
        [
-        -0.16,
-        0.56
+        -0.208,
+        0.584
        ],
        [
-        -0.06,
-        0.58
+        -0.078,
+        0.6064
        ],
        [
-        0.035,
-        0.5
+        0.0455,
+        0.5168
        ]
       ],
       "th": [
        [
-        -0.16,
-        0.003
+        -0.208,
+        0.0051
        ],
        [
-        -0.05,
-        0.009
+        -0.065,
+        0.0153
        ],
        [
-        0.035,
-        0.011
+        0.0455,
+        0.0187
        ]
       ],
       "steps": 10
@@ -2511,17 +2916,17 @@
        -0.15,
        0.55
       ],
-      "r": 0.018,
+      "r": 0.0225,
       "n": 8,
       "bumps": [
        [
         -0.05,
-        0.002,
+        0.0028,
         0.012
        ],
        [
         0.03,
-        0.002,
+        0.0028,
         0.012
        ]
       ]
@@ -2531,9 +2936,9 @@
       "c": [
        0,
        0,
-       -0.16
+       -0.1681
       ],
-      "r": 0.024,
+      "r": 0.0324,
       "s": [
        1,
        1,
@@ -2548,9 +2953,9 @@
        0.46
       ],
       "s": [
-       0.05,
-       0.048,
-       0.12
+       0.06,
+       0.072,
+       0.156
       ]
      },
      {
@@ -2598,15 +3003,15 @@
       "th": [
        [
         -0.24,
-        0.003
+        0.0039
        ],
        [
         -0.12,
-        0.009
+        0.0117
        ],
        [
         -0.02,
-        0.016
+        0.0208
        ]
       ],
       "steps": 12,
@@ -2617,9 +3022,14 @@
       "c": [
        0,
        0,
-       0.55
+       0.577
       ],
-      "r": 0.022
+      "r": 0.022,
+      "s": [
+       1.2,
+       1.5,
+       1.3
+      ]
      }
     ]
    },
@@ -2643,12 +3053,12 @@
        -0.1,
        0.45
       ],
-      "r": 0.015,
+      "r": 0.0195,
       "n": 8,
       "bumps": [
        [
         -0.04,
-        0.002,
+        0.0028,
         0.012
        ]
       ]
@@ -2661,9 +3071,9 @@
        0.385
       ],
       "s": [
-       0.05,
-       0.04,
-       0.09
+       0.0625,
+       0.06,
+       0.1215
       ]
      },
      {
@@ -2695,11 +3105,11 @@
       "th": [
        [
         0.02,
-        0.012
+        0.0156
        ],
        [
         0.16,
-        0.003
+        0.0039
        ]
       ],
       "steps": 8,
@@ -2708,14 +3118,14 @@
      {
       "k": "box",
       "c": [
-       -0.035,
+       -0.0438,
        0,
        0.385
       ],
       "s": [
-       0.03,
-       0.035,
-       0.05
+       0.0375,
+       0.0525,
+       0.0675
       ]
      }
     ]
@@ -2740,18 +3150,18 @@
        -0.2,
        0.7
       ],
-      "r": 0.02,
+      "r": 0.025,
       "n": 8,
       "wob": 0.003,
       "bumps": [
        [
         -0.13,
-        0.003,
+        0.0042,
         0.012
        ],
        [
         -0.05,
-        0.003,
+        0.0042,
         0.012
        ]
       ]
@@ -2761,9 +3171,9 @@
       "c": [
        0,
        0,
-       -0.21
+       -0.2188
       ],
-      "r": 0.026,
+      "r": 0.0351,
       "s": [
        1,
        1,
@@ -2775,12 +3185,12 @@
       "c": [
        0,
        0,
-       0.56
+       0.5625
       ],
       "s": [
-       0.06,
-       0.05,
-       0.14
+       0.072,
+       0.075,
+       0.175
       ]
      },
      {
@@ -2828,15 +3238,15 @@
       "th": [
        [
         -0.27,
-        0.004
+        0.0052
        ],
        [
         -0.12,
-        0.01
+        0.013
        ],
        [
         -0.025,
-        0.017
+        0.0221
        ]
       ],
       "steps": 12,
@@ -2871,11 +3281,11 @@
       "th": [
        [
         0.025,
-        0.012
+        0.0156
        ],
        [
         0.1,
-        0.003
+        0.0039
        ]
       ],
       "steps": 4
@@ -2902,22 +3312,22 @@
        -0.17,
        0.74
       ],
-      "r": 0.02,
+      "r": 0.025,
       "n": 8,
       "bumps": [
        [
         -0.1,
-        0.003,
+        0.0042,
         0.012
        ],
        [
         -0.03,
-        0.003,
+        0.0042,
         0.012
        ],
        [
         0.25,
-        0.004,
+        0.0056,
         0.015
        ]
       ]
@@ -2927,9 +3337,9 @@
       "c": [
        0,
        0,
-       -0.185
+       -0.1945
       ],
-      "r": 0.028,
+      "r": 0.0378,
       "s": [
        1,
        1,
@@ -2944,9 +3354,9 @@
        0.6
       ],
       "s": [
-       0.055,
-       0.05,
-       0.13
+       0.066,
+       0.075,
+       0.1625
       ]
      },
      {
@@ -2994,15 +3404,15 @@
       "th": [
        [
         -0.29,
-        0.003
+        0.0039
        ],
        [
         -0.12,
-        0.01
+        0.013
        ],
        [
         -0.025,
-        0.016
+        0.0208
        ]
       ],
       "steps": 12,
@@ -3037,11 +3447,11 @@
       "th": [
        [
         0.025,
-        0.012
+        0.0156
        ],
        [
         0.2,
-        0.003
+        0.0039
        ]
       ],
       "steps": 8
@@ -3049,20 +3459,20 @@
      {
       "k": "blade",
       "z": [
-       0.66,
-       0.79
+       0.675,
+       0.8375
       ],
       "prof": [
        [
         0,
-        0.02
+        0.024
        ],
        [
         1,
-        0.002
+        0.0024
        ]
       ],
-      "th": 0.008
+      "th": 0.012
      }
     ]
    },
@@ -3086,27 +3496,27 @@
        -0.48,
        0.96
       ],
-      "r": 0.025,
+      "r": 0.03,
       "n": 8,
       "bumps": [
        [
         -0.4,
-        0.004,
+        0.0056,
         0.02
        ],
        [
         -0.2,
-        0.003,
+        0.0042,
         0.02
        ],
        [
         0,
-        0.003,
+        0.0042,
         0.02
        ],
        [
         0.45,
-        0.004,
+        0.0056,
         0.02
        ]
       ]
@@ -3116,9 +3526,9 @@
       "c": [
        0,
        0,
-       -0.5
+       -0.5117
       ],
-      "r": 0.036,
+      "r": 0.0468,
       "s": [
        1,
        1,
@@ -3133,9 +3543,9 @@
        0.72
       ],
       "s": [
-       0.09,
-       0.07,
-       0.2
+       0.1008,
+       0.112,
+       0.23
       ]
      },
      {
@@ -3183,15 +3593,15 @@
       "th": [
        [
         -0.46,
-        0.004
+        0.0052
        ],
        [
         -0.2,
-        0.012
+        0.0156
        ],
        [
         -0.04,
-        0.02
+        0.026
        ]
       ],
       "steps": 14,
@@ -3201,20 +3611,20 @@
      {
       "k": "blade",
       "z": [
-       0.82,
-       1.06
+       0.835,
+       1.111
       ],
       "prof": [
        [
         0,
-        0.035
+        0.0392
        ],
        [
         1,
-        0.003
+        0.0034
        ]
       ],
-      "th": 0.012
+      "th": 0.0192
      }
     ]
    },
@@ -3238,22 +3648,22 @@
        -0.12,
        0.42
       ],
-      "r": 0.016,
+      "r": 0.0208,
       "n": 8,
       "bumps": [
        [
         -0.06,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0.4,
-        0.006,
+        0.0084,
         0.02
        ]
       ]
@@ -3263,9 +3673,9 @@
       "c": [
        0,
        0,
-       -0.13
+       -0.1378
       ],
-      "r": 0.024,
+      "r": 0.0312,
       "s": [
        1,
        1,
@@ -3280,7 +3690,12 @@
        0.47
       ],
       "r": 0.065,
-      "sub": 2
+      "sub": 2,
+      "s": [
+       1.35,
+       1.35,
+       1.3
+      ]
      },
      {
       "k": "spikes",
@@ -3304,23 +3719,23 @@
        [
         0,
         0,
-        0.525
+        0.5415
        ],
        [
         0,
         0,
-        0.56
+        0.587
        ],
        [
         0,
         0,
-        0.585
+        0.6195
        ]
       ],
       "r": [
-       0.012,
-       0.007,
-       0.0015
+       0.0162,
+       0.0095,
+       0.002
       ],
       "n": 6
      }
@@ -3347,20 +3762,20 @@
        0.56
       ],
       "r": [
-       0.022,
-       0.058
+       0.027,
+       0.085
       ],
       "n": 10,
       "wob": 0.003,
       "bumps": [
        [
         -0.08,
-        0.004,
+        0.005,
         0.012
        ],
        [
         0.55,
-        -0.015,
+        -0.02,
         0.03
        ]
       ]
@@ -3370,9 +3785,9 @@
       "c": [
        0,
        0,
-       0.56
+       0.565
       ],
-      "r": 0.05,
+      "r": 0.075,
       "s": [
        1,
        1,
@@ -3382,18 +3797,18 @@
      {
       "k": "spikes",
       "zs": [
-       0.3,
-       0.38,
+       0.26,
+       0.36,
        0.46
       ],
       "rads": [
-       0.047,
-       0.052,
-       0.056
+       0.062,
+       0.072,
+       0.08
       ],
-      "count": 5,
-      "len": 0.045,
-      "r": 0.01
+      "count": 6,
+      "len": 0.06,
+      "r": 0.015
      }
     ]
    },
@@ -3418,20 +3833,20 @@
        0.52
       ],
       "r": [
-       0.026,
-       0.036
+       0.036,
+       0.05
       ],
       "n": 10,
       "wob": 0.003,
       "bumps": [
        [
         0.25,
-        -0.004,
+        -0.006,
         0.08
        ],
        [
         -0.12,
-        0.004,
+        0.006,
         0.012
        ]
       ]
@@ -3439,11 +3854,11 @@
      {
       "k": "ball",
       "c": [
-       0.025,
+       0.035,
        0,
-       0.56
+       0.565
       ],
-      "r": 0.048,
+      "r": 0.064,
       "s": [
        1,
        0.9,
@@ -3453,11 +3868,11 @@
      {
       "k": "ball",
       "c": [
-       -0.025,
+       -0.035,
        0,
-       0.555
+       0.565
       ],
-      "r": 0.045,
+      "r": 0.064,
       "s": [
        1,
        0.9,
@@ -3467,20 +3882,20 @@
      {
       "k": "ball",
       "c": [
-       0.016,
+       0.022,
        0,
-       -0.215
+       -0.225
       ],
-      "r": 0.032
+      "r": 0.045
      },
      {
       "k": "ball",
       "c": [
-       -0.016,
+       -0.022,
        0,
-       -0.215
+       -0.225
       ],
-      "r": 0.03
+      "r": 0.045
      }
     ]
    },
@@ -3504,22 +3919,22 @@
        -0.13,
        0.66
       ],
-      "r": 0.018,
+      "r": 0.0234,
       "n": 8,
       "bumps": [
        [
         -0.07,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0,
-        0.002,
+        0.0028,
         0.01
        ],
        [
         0.3,
-        0.004,
+        0.0056,
         0.015
        ]
       ]
@@ -3529,9 +3944,9 @@
       "c": [
        0,
        0,
-       -0.14
+       -0.1488
       ],
-      "r": 0.026,
+      "r": 0.0351,
       "s": [
        1,
        1,
@@ -3541,51 +3956,51 @@
      {
       "k": "box",
       "c": [
-       0.055,
+       0.07,
        0,
        0.7
       ],
       "s": [
-       0.14,
-       0.085,
-       0.095
+       0.17,
+       0.105,
+       0.115
       ],
       "cuts": 2
      },
      {
       "k": "plate",
       "x": [
-       -0.18,
-       -0.02
+       -0.225,
+       -0.025
       ],
       "lo": [
        [
-        -0.18,
-        0.69
+        -0.225,
+        0.6865
        ],
        [
-        -0.02,
-        0.665
+        -0.025,
+        0.6528
        ]
       ],
       "hi": [
        [
-        -0.18,
+        -0.225,
         0.7
        ],
        [
-        -0.02,
-        0.735
+        -0.025,
+        0.7473
        ]
       ],
       "th": [
        [
-        -0.18,
-        0.004
+        -0.225,
+        0.0064
        ],
        [
-        -0.02,
-        0.02
+        -0.025,
+        0.032
        ]
       ],
       "steps": 6
@@ -3599,14 +4014,14 @@
       "prof": [
        [
         0,
-        0.018
+        0.0288
        ],
        [
         1,
-        0.002
+        0.0032
        ]
       ],
-      "th": 0.012
+      "th": 0.0168
      }
     ]
    },
@@ -3630,22 +4045,22 @@
        -0.36,
        0.72
       ],
-      "r": 0.021,
+      "r": 0.0263,
       "n": 8,
       "bumps": [
        [
         -0.28,
-        0.003,
+        0.0042,
         0.015
        ],
        [
         -0.2,
-        0.003,
+        0.0042,
         0.015
        ],
        [
         0.4,
-        0.004,
+        0.0056,
         0.02
        ]
       ]
@@ -3655,9 +4070,9 @@
       "c": [
        0,
        0,
-       -0.37
+       -0.3801
       ],
-      "r": 0.03,
+      "r": 0.0405,
       "s": [
        1,
        1,
@@ -3667,24 +4082,24 @@
      {
       "k": "rod",
       "z": [
-       -0.13,
-       0.13
+       -0.15,
+       0.15
       ],
       "r": [
-       0.1,
-       0.06
+       0.125,
+       0.08
       ],
       "n": 12,
       "bumps": [
        [
-        -0.12,
-        0.012,
-        0.012
+        -0.14,
+        0.015,
+        0.014
        ],
        [
-        0.12,
-        0.004,
-        0.01
+        0.14,
+        0.005,
+        0.012
        ]
       ],
       "tilt": 90,
@@ -3697,17 +4112,17 @@
      {
       "k": "ball",
       "c": [
-       -0.15,
+       -0.17,
        0,
        0.79
       ],
-      "r": 0.035
+      "r": 0.052
      },
      {
       "k": "ring",
       "z": 0.72,
-      "R": 0.04,
-      "h": 0.05
+      "R": 0.055,
+      "h": 0.07
      }
     ]
    },
@@ -3732,25 +4147,25 @@
        0.82
       ],
       "r": [
-       0.026,
-       0.03
+       0.0312,
+       0.036
       ],
       "n": 8,
       "wob": 0.007,
       "bumps": [
        [
         -0.1,
-        0.004,
+        0.0048,
         0.02
        ],
        [
         0.3,
-        0.005,
+        0.006,
         0.03
        ],
        [
         0.78,
-        0.01,
+        0.012,
         0.05
        ]
       ]
@@ -3764,26 +4179,26 @@
         0.8
        ],
        [
-        0.06,
+        0.1344,
         0,
-        0.88
+        0.918
        ],
        [
-        0.11,
+        0.2464,
         0,
-        0.97
+        1.0507
        ],
        [
-        0.1,
+        0.224,
         0,
-        1.05
+        1.1688
        ]
       ],
       "r": [
-       0.026,
-       0.02,
-       0.013,
-       0.005
+       0.0582,
+       0.0448,
+       0.0291,
+       0.0112
       ],
       "n": 6
      },
@@ -3796,26 +4211,26 @@
         0.8
        ],
        [
-        -0.06,
-        0.01,
-        0.88
+        -0.1344,
+        0.0224,
+        0.918
        ],
        [
-        -0.1,
-        0.02,
-        0.96
+        -0.224,
+        0.0448,
+        1.036
        ],
        [
-        -0.085,
-        0.015,
-        1.06
+        -0.1904,
+        0.0336,
+        1.1835
        ]
       ],
       "r": [
-       0.026,
-       0.02,
-       0.013,
-       0.005
+       0.0582,
+       0.0448,
+       0.0291,
+       0.0112
       ],
       "n": 6
      },
@@ -3825,23 +4240,23 @@
        [
         0,
         0,
-        0.82
+        0.8295
        ],
        [
         0,
-        -0.065,
-        0.9
+        -0.1456,
+        0.9475
        ],
        [
-        0.005,
-        -0.09,
-        1
+        0.0112,
+        -0.2016,
+        1.095
        ]
       ],
       "r": [
-       0.02,
-       0.014,
-       0.005
+       0.0448,
+       0.0314,
+       0.0112
       ],
       "n": 6
      },
@@ -3850,13 +4265,13 @@
       "c": [
        0,
        0,
-       0.94
+       1.0065
       ],
       "r": 0.055,
       "s": [
-       0.85,
-       0.85,
-       1.5
+       1.904,
+       1.904,
+       2.2125
       ]
      }
     ]
@@ -3882,20 +4297,20 @@
        0.76
       ],
       "r": [
-       0.026,
-       0.032
+       0.0312,
+       0.0384
       ],
       "n": 8,
       "wob": 0.01,
       "bumps": [
        [
         -0.7,
-        0.01,
+        0.012,
         0.04
        ],
        [
         0,
-        0.004,
+        0.0048,
         0.03
        ]
       ]
@@ -3904,37 +4319,37 @@
       "k": "sweep",
       "pts": [
        [
-        0.018,
+        0.0377,
         0,
         0.74
        ],
        [
-        0.085,
+        0.1779,
         0,
-        0.83
+        0.8642
        ],
        [
-        0.09,
+        0.1883,
         0,
-        0.93
+        1.0022
        ],
        [
-        0.045,
+        0.0941,
         0,
-        1.02
+        1.1264
        ],
        [
         0,
         0,
-        1.05
+        1.1678
        ]
       ],
       "r": [
-       0.024,
-       0.02,
-       0.016,
-       0.011,
-       0.005
+       0.0502,
+       0.0419,
+       0.0335,
+       0.0231,
+       0.0105
       ],
       "n": 6,
       "rot": 0
@@ -3943,37 +4358,37 @@
       "k": "sweep",
       "pts": [
        [
-        0.018,
+        0.0377,
         0,
         0.74
        ],
        [
-        0.085,
+        0.1779,
         0,
-        0.83
+        0.8642
        ],
        [
-        0.09,
+        0.1883,
         0,
-        0.93
+        1.0022
        ],
        [
-        0.045,
+        0.0941,
         0,
-        1.02
+        1.1264
        ],
        [
         0,
         0,
-        1.05
+        1.1678
        ]
       ],
       "r": [
-       0.024,
-       0.02,
-       0.016,
-       0.011,
-       0.005
+       0.0502,
+       0.0419,
+       0.0335,
+       0.0231,
+       0.0105
       ],
       "n": 6,
       "rot": 120
@@ -3982,37 +4397,37 @@
       "k": "sweep",
       "pts": [
        [
-        0.018,
+        0.0377,
         0,
         0.74
        ],
        [
-        0.085,
+        0.1779,
         0,
-        0.83
+        0.8642
        ],
        [
-        0.09,
+        0.1883,
         0,
-        0.93
+        1.0022
        ],
        [
-        0.045,
+        0.0941,
         0,
-        1.02
+        1.1264
        ],
        [
         0,
         0,
-        1.05
+        1.1678
        ]
       ],
       "r": [
-       0.024,
-       0.02,
-       0.016,
-       0.011,
-       0.005
+       0.0502,
+       0.0419,
+       0.0335,
+       0.0231,
+       0.0105
       ],
       "n": 6,
       "rot": 240
@@ -4022,38 +4437,38 @@
       "c": [
        0,
        0,
-       0.9
+       0.9608
       ],
       "r": 0.055,
       "s": [
-       0.9,
-       0.9,
-       1.3
+       1.8833,
+       1.8833,
+       1.794
       ]
      },
      {
       "k": "sweep",
       "pts": [
        [
-        0.01,
+        0.015,
         0,
         -0.68
        ],
        [
-        0.04,
+        0.06,
         0,
-        -0.74
+        -0.758
        ],
        [
-        0.05,
+        0.075,
         0,
-        -0.78
+        -0.81
        ]
       ],
       "r": [
+       0.018,
        0.012,
-       0.008,
-       0.003
+       0.0045
       ],
       "n": 5,
       "rot": 30
@@ -4062,25 +4477,25 @@
       "k": "sweep",
       "pts": [
        [
-        0.01,
+        0.015,
         0,
         -0.68
        ],
        [
-        0.04,
+        0.06,
         0,
-        -0.74
+        -0.758
        ],
        [
-        0.05,
+        0.075,
         0,
-        -0.78
+        -0.81
        ]
       ],
       "r": [
+       0.018,
        0.012,
-       0.008,
-       0.003
+       0.0045
       ],
       "n": 5,
       "rot": 150
@@ -4089,25 +4504,25 @@
       "k": "sweep",
       "pts": [
        [
-        0.01,
+        0.015,
         0,
         -0.68
        ],
        [
-        0.04,
+        0.06,
         0,
-        -0.74
+        -0.758
        ],
        [
-        0.05,
+        0.075,
         0,
-        -0.78
+        -0.81
        ]
       ],
       "r": [
+       0.018,
        0.012,
-       0.008,
-       0.003
+       0.0045
       ],
       "n": 5,
       "rot": 270
@@ -4135,20 +4550,20 @@
        0.6
       ],
       "r": [
-       0.02,
-       0.022
+       0.026,
+       0.0286
       ],
       "n": 8,
       "wob": 0.012,
       "bumps": [
        [
         0.1,
-        0.005,
+        0.0065,
         0.04
        ],
        [
         -0.4,
-        0.004,
+        0.0052,
         0.05
        ]
       ]
@@ -4156,19 +4571,19 @@
      {
       "k": "arc",
       "c": [
-       0.1,
+       0.15,
        0,
        0.6
       ],
-      "R": 0.1,
+      "R": 0.1409,
       "a": [
        180,
        0
       ],
       "steps": 10,
       "r": [
-       0.022,
-       0.014
+       0.0501,
+       0.0319
       ],
       "n": 7
      },
@@ -4176,65 +4591,65 @@
       "k": "sweep",
       "pts": [
        [
-        0.2,
+        0.3,
         0,
         0.6
        ],
        [
-        0.205,
+        0.3076,
         0,
-        0.55
+        0.534
        ],
        [
-        0.2,
+        0.3,
         0,
-        0.5
+        0.468
        ]
       ],
       "r": [
-       0.004,
-       0.004,
-       0.004
+       0.0065,
+       0.0065,
+       0.0065
       ],
       "n": 4
      },
      {
       "k": "ball",
       "c": [
-       0.2,
+       0.3,
        0,
-       0.47
+       0.4284
       ],
       "r": 0.032,
       "s": [
-       0.9,
-       1,
-       1.1
+       1.35,
+       1.75,
+       1.452
       ]
      },
      {
       "k": "sweep",
       "pts": [
        [
-        0.15,
+        0.225,
         0,
-        0.68
+        0.7056
        ],
        [
-        0.16,
+        0.24,
         0,
         0.6
        ],
        [
-        0.155,
+        0.2326,
         0,
-        0.55
+        0.534
        ]
       ],
       "r": [
-       0.004,
-       0.004,
-       0.004
+       0.0065,
+       0.0065,
+       0.0065
       ],
       "n": 4
      },
@@ -4242,25 +4657,25 @@
       "k": "sweep",
       "pts": [
        [
-        0.155,
+        0.2326,
         0,
-        0.55
+        0.534
        ],
        [
-        0.15,
+        0.225,
         0,
-        0.5
+        0.468
        ],
        [
-        0.14,
+        0.21,
         0,
-        0.44
+        0.3888
        ]
       ],
       "r": [
-       0.012,
-       0.014,
-       0.004
+       0.0195,
+       0.0228,
+       0.0065
       ],
       "flat": 0.25,
       "n": 6
@@ -4270,13 +4685,13 @@
       "c": [
        0,
        0,
-       0.42
+       0.3624
       ],
       "r": 0.03,
       "s": [
-       1,
-       1,
-       0.6
+       1.5,
+       1.75,
+       0.792
       ]
      }
     ]
@@ -4302,15 +4717,15 @@
        0.88
       ],
       "r": [
-       0.02,
-       0.024
+       0.026,
+       0.0312
       ],
       "n": 8,
       "wob": 0.008,
       "bumps": [
        [
         0.6,
-        0.005,
+        0.0065,
         0.03
        ]
       ]
@@ -4324,53 +4739,53 @@
       ],
       "r": 0.075,
       "s": [
-       0.95,
-       1.05,
-       1
+       1.3272,
+       1.4669,
+       1.397
       ]
      },
      {
       "k": "box",
       "c": [
        0,
-       -0.035,
-       0.905
+       -0.0489,
+       0.8793
       ],
       "s": [
-       0.075,
-       0.05,
-       0.035
+       0.1048,
+       0.0699,
+       0.049
       ]
      },
      {
       "k": "sweep",
       "pts": [
        [
-        0.06,
+        0.0838,
         0,
-        1
+        1.0119
        ],
        [
-        0.12,
+        0.1676,
         0,
-        1.03
+        1.0538
        ],
        [
-        0.165,
+        0.2306,
         0,
-        1.08
+        1.1237
        ],
        [
-        0.18,
+        0.2515,
         0,
-        1.14
+        1.2075
        ]
       ],
       "r": [
-       0.02,
-       0.015,
-       0.009,
-       0.002
+       0.0279,
+       0.021,
+       0.0125,
+       0.0028
       ],
       "n": 6,
       "mirror": "x"
@@ -4379,25 +4794,25 @@
       "k": "sweep",
       "pts": [
        [
-        0.045,
-        -0.02,
-        0.88
+        0.0629,
+        -0.0279,
+        0.8443
        ],
        [
-        0.07,
-        -0.025,
-        0.8
+        0.0978,
+        -0.0349,
+        0.7325
        ],
        [
-        0.075,
-        -0.025,
-        0.72
+        0.1048,
+        -0.0349,
+        0.6207
        ]
       ],
       "r": [
-       0.014,
-       0.012,
-       0.004
+       0.0196,
+       0.0167,
+       0.0056
       ],
       "flat": 0.3,
       "n": 6,
@@ -4426,8 +4841,8 @@
        0.82
       ],
       "r": [
-       0.012,
-       0.014
+       0.018,
+       0.02
       ],
       "n": 8,
       "bumps": [
@@ -4459,7 +4874,7 @@
        -0.12,
        0.12
       ],
-      "r": 0.02,
+      "r": 0.027,
       "n": 8
      },
      {
@@ -4467,9 +4882,9 @@
       "c": [
        0,
        0,
-       0.885
+       0.91
       ],
-      "r": 0.07,
+      "r": 0.1,
       "s": [
        1,
        1,
@@ -4498,27 +4913,27 @@
        -0.87,
        0.86
       ],
-      "r": 0.02,
+      "r": 0.026,
       "n": 8,
       "bumps": [
        [
         -0.85,
-        0.008,
+        0.0104,
         0.015
        ],
        [
         -0.3,
-        0.004,
+        0.0052,
         0.012
        ],
        [
         0.3,
-        0.004,
+        0.0052,
         0.012
        ],
        [
         0.84,
-        0.009,
+        0.0117,
         0.015
        ]
       ]
@@ -4528,12 +4943,12 @@
       "c": [
        0,
        0,
-       0.885
+       0.8489
       ],
       "s": [
-       0.16,
-       0.16,
-       0.03
+       0.2912,
+       0.2912,
+       0.0403
       ]
      },
      {
@@ -4544,9 +4959,9 @@
        0.99
       ],
       "s": [
-       0.13,
-       0.13,
-       0.19
+       0.2366,
+       0.2366,
+       0.2554
       ],
       "cuts": 2
      },
@@ -4555,12 +4970,12 @@
       "c": [
        0,
        0,
-       1.1
+       1.1378
       ],
       "s": [
-       0.18,
-       0.18,
-       0.05
+       0.3276,
+       0.3276,
+       0.0672
       ],
       "taper": [
        0.35,
@@ -4572,63 +4987,68 @@
       "c": [
        0,
        0,
-       1.15
+       1.205
       ],
-      "r": 0.026
+      "r": 0.026,
+      "s": [
+       1.82,
+       1.82,
+       1.344
+      ]
      },
      {
       "k": "rod",
       "z": [
-       0.89,
-       1.09
+       0.8556,
+       1.1244
       ],
-      "r": 0.008,
+      "r": 0.0146,
       "n": 5,
       "at": [
-       0.07,
-       0.07,
+       0.1274,
+       0.1274,
        0
       ]
      },
      {
       "k": "rod",
       "z": [
-       0.89,
-       1.09
+       0.8556,
+       1.1244
       ],
-      "r": 0.008,
+      "r": 0.0146,
       "n": 5,
       "at": [
-       -0.07,
-       0.07,
+       -0.1274,
+       0.1274,
        0
       ]
      },
      {
       "k": "rod",
       "z": [
-       0.89,
-       1.09
+       0.8556,
+       1.1244
       ],
-      "r": 0.008,
+      "r": 0.0146,
       "n": 5,
       "at": [
-       0.07,
-       -0.07,
+       0.1274,
+       -0.1274,
        0
       ]
      },
      {
       "k": "rod",
       "z": [
-       0.89,
-       1.09
+       0.8556,
+       1.1244
       ],
-      "r": 0.008,
+      "r": 0.0146,
       "n": 5,
       "at": [
-       -0.07,
-       -0.07,
+       -0.1274,
+       -0.1274,
        0
       ]
      }
@@ -4654,17 +5074,17 @@
        -0.82,
        0.98
       ],
-      "r": 0.022,
+      "r": 0.0286,
       "n": 8,
       "bumps": [
        [
         -0.8,
-        0.004,
+        0.0052,
         0.02
        ],
        [
         0.96,
-        0.004,
+        0.0052,
         0.02
        ]
       ]
@@ -4672,25 +5092,25 @@
      {
       "k": "ring",
       "z": -0.78,
-      "R": 0.026,
+      "R": 0.0338,
       "h": 0.06
      },
      {
       "k": "ring",
       "z": 0.94,
-      "R": 0.026,
+      "R": 0.0338,
       "h": 0.06
      },
      {
       "k": "ring",
       "z": -0.08,
-      "R": 0.025,
+      "R": 0.0325,
       "h": 0.12
      },
      {
       "k": "ring",
       "z": 0.2,
-      "R": 0.025,
+      "R": 0.0325,
       "h": 0.12
      }
     ]
@@ -4715,22 +5135,22 @@
        -0.84,
        0.98
       ],
-      "r": 0.017,
+      "r": 0.0238,
       "n": 8,
       "bumps": [
        [
         -0.82,
-        0.006,
+        0.0084,
         0.015
        ],
        [
         -0.1,
-        0.003,
+        0.0042,
         0.05
        ],
        [
         0.2,
-        0.003,
+        0.0042,
         0.05
        ]
       ]
@@ -4743,9 +5163,9 @@
        0.9
       ],
       "s": [
-       0.04,
-       0.04,
-       0.16
+       0.0598,
+       0.0768,
+       0.22
       ]
      },
      {
@@ -4836,48 +5256,48 @@
      {
       "k": "blade",
       "z": [
-       0.98,
-       1.24
+       1.01,
+       1.3675
       ],
       "prof": [
        [
         0,
-        0.025
+        0.0374
        ],
        [
         0.4,
-        0.028
+        0.0419
        ],
        [
         1,
-        0.002
+        0.003
        ]
       ],
-      "th": 0.008
+      "th": 0.0154
      },
      {
       "k": "sweep",
       "pts": [
        [
         0,
-        -0.02,
-        0.8
+        -0.0384,
+        0.7625
        ],
        [
         0,
-        -0.03,
-        0.74
-       ],
-       [
-        0,
-        -0.03,
+        -0.0576,
         0.68
+       ],
+       [
+        0,
+        -0.0576,
+        0.5975
        ]
       ],
       "r": [
-       0.012,
-       0.016,
-       0.006
+       0.0204,
+       0.0273,
+       0.0102
       ],
       "n": 6,
       "flat": 0.5
@@ -4904,71 +5324,71 @@
        -0.84,
        1
       ],
-      "r": 0.016,
+      "r": 0.0224,
       "n": 8,
       "bumps": [
        [
         -0.82,
-        0.006,
+        0.0084,
         0.015
        ]
       ]
      },
      {
       "k": "ring",
-      "z": 0.98,
-      "R": 0.022,
-      "h": 0.05
+      "z": 0.9752,
+      "R": 0.0443,
+      "h": 0.0621
      },
      {
       "k": "blade",
       "z": [
        1,
-       1.25
+       1.3105
       ],
       "prof": [
        [
         0,
-        0.02
+        0.0403
        ],
        [
         0.35,
-        0.034
+        0.0685
        ],
        [
         0.7,
-        0.024
+        0.0484
        ],
        [
         1,
-        0.002
+        0.004
        ]
       ],
-      "th": 0.008
+      "th": 0.0166
      },
      {
       "k": "sweep",
       "pts": [
        [
-        0.012,
-        -0.01,
-        0.97
+        0.0242,
+        -0.0208,
+        0.9627
        ],
        [
-        0.02,
-        -0.02,
-        0.91
+        0.0403,
+        -0.0416,
+        0.8882
        ],
        [
-        0.022,
-        -0.02,
-        0.86
+        0.0443,
+        -0.0416,
+        0.8261
        ]
       ],
       "r": [
-       0.01,
-       0.013,
-       0.004
+       0.0205,
+       0.0267,
+       0.0082
       ],
       "n": 6,
       "flat": 0.5,
@@ -4997,8 +5417,8 @@
        0.29
       ],
       "r": [
-       0.014,
-       0.007
+       0.018,
+       0.011
       ],
       "n": 8,
       "wob": 0.002,
@@ -5020,9 +5440,9 @@
       "c": [
        0,
        0,
-       0.3
+       0.305
       ],
-      "r": 0.011,
+      "r": 0.02,
       "s": [
        1,
        1,
@@ -5051,27 +5471,27 @@
        -0.13,
        0.38
       ],
-      "r": 0.019,
+      "r": 0.0228,
       "n": 8,
       "bumps": [
        [
         -0.12,
-        0.01,
+        0.014,
         0.014
        ],
        [
         0,
-        0.005,
+        0.007,
         0.012
        ],
        [
         0.2,
-        0.008,
+        0.0112,
         0.018
        ],
        [
         0.36,
-        0.011,
+        0.0154,
         0.014
        ]
       ]
@@ -5085,9 +5505,9 @@
       ],
       "r": 0.06,
       "s": [
-       1,
-       0.45,
-       1
+       1.3,
+       0.585,
+       1.3
       ]
      },
      {
@@ -5110,14 +5530,14 @@
       "k": "gem",
       "c": [
        0,
-       -0.026,
+       -0.0338,
        0.45
       ],
       "r": 0.027,
       "s": [
-       1,
-       0.6,
-       1
+       1.3,
+       0.78,
+       1.3
       ]
      }
     ]
@@ -5142,17 +5562,17 @@
        -0.08,
        0.3
       ],
-      "r": 0.014,
+      "r": 0.0182,
       "n": 8,
       "bumps": [
        [
         -0.07,
-        0.006,
+        0.0084,
         0.01
        ],
        [
         0.28,
-        0.006,
+        0.0084,
         0.01
        ]
       ]
@@ -5177,9 +5597,9 @@
        ]
       ],
       "r": [
-       0.006,
-       0.006,
-       0.006
+       0.0096,
+       0.0096,
+       0.0096
       ],
       "n": 4
      },
@@ -5191,9 +5611,9 @@
        0.58
       ],
       "s": [
-       0.12,
-       0.12,
-       0.17
+       0.156,
+       0.156,
+       0.2125
       ],
       "cuts": 2
      },
@@ -5202,12 +5622,12 @@
       "c": [
        0,
        0,
-       0.69
+       0.7175
       ],
       "s": [
-       0.15,
-       0.15,
-       0.05
+       0.195,
+       0.195,
+       0.0625
       ],
       "taper": [
        0.35,
@@ -5219,12 +5639,12 @@
       "c": [
        0,
        0,
-       0.485
+       0.4613
       ],
       "s": [
-       0.14,
-       0.14,
-       0.025
+       0.182,
+       0.182,
+       0.0313
       ]
      },
      {
@@ -5232,15 +5652,20 @@
       "c": [
        0,
        0,
-       0.73
+       0.7675
       ],
-      "r": 0.018
+      "r": 0.018,
+      "s": [
+       1.3,
+       1.3,
+       1.25
+      ]
      },
      {
       "k": "ring",
-      "z": 0.44,
-      "R": 0.016,
-      "h": 0.035
+      "z": 0.405,
+      "R": 0.0208,
+      "h": 0.0438
      }
     ]
    },
@@ -5264,17 +5689,17 @@
        -0.14,
        0.24
       ],
-      "r": 0.02,
+      "r": 0.023,
       "n": 8,
       "bumps": [
        [
         -0.08,
-        0.003,
+        0.0042,
         0.01
        ],
        [
         -0.02,
-        0.003,
+        0.0042,
         0.01
        ]
       ]
@@ -5284,9 +5709,9 @@
       "c": [
        0,
        0,
-       -0.155
+       -0.1638
       ],
-      "r": 0.027,
+      "r": 0.0351,
       "s": [
        1,
        1,
@@ -5296,8 +5721,8 @@
      {
       "k": "ring",
       "z": 0.25,
-      "R": 0.027,
-      "h": 0.035
+      "R": 0.0311,
+      "h": 0.0403
      },
      {
       "k": "sweep",
@@ -5310,31 +5735,31 @@
        [
         0,
         0,
-        0.33
+        0.342
        ]
       ],
       "r": [
-       0.022,
-       0.021
+       0.027,
+       0.0257
       ],
       "n": 8
      },
      {
       "k": "arc",
       "c": [
-       0.08,
+       0.092,
        0,
-       0.33
+       0.342
       ],
-      "R": 0.08,
+      "R": 0.092,
       "a": [
        180,
        -70
       ],
       "steps": 12,
       "r": [
-       0.024,
-       0.004
+       0.0397,
+       0.0066
       ],
       "flat": 0.55,
       "n": 8
@@ -5363,8 +5788,8 @@
        0.16
       ],
       "s": [
-       0.05,
-       0.065,
+       0.085,
+       0.1,
        0.62
       ],
       "cuts": 3
@@ -5373,13 +5798,13 @@
       "k": "box",
       "c": [
        0,
-       0.035,
+       0.05,
        -0.05
       ],
       "s": [
-       0.035,
-       0.03,
-       0.1
+       0.055,
+       0.05,
+       0.12
       ]
      },
      {
@@ -5412,11 +5837,11 @@
        ]
       ],
       "r": [
-       0.008,
-       0.014,
-       0.02,
-       0.014,
-       0.008
+       0.0136,
+       0.0238,
+       0.034,
+       0.0238,
+       0.0136
       ],
       "n": 6,
       "flat": 1.6
@@ -5455,9 +5880,9 @@
        0.47
       ],
       "s": [
-       0.06,
-       0.045,
-       0.04
+       0.1,
+       0.075,
+       0.06
       ]
      },
      {
@@ -5469,18 +5894,18 @@
       "prof": [
        [
         0,
-        0.006
+        0.009
        ],
        [
         1,
-        0.004
+        0.006
        ]
       ],
-      "th": 0.006,
+      "th": 0.008,
       "tip": "flat",
       "at": [
        0,
-       -0.035,
+       -0.053,
        0
       ]
      }
@@ -5495,7 +5920,7 @@
   },
   "held_bow": {
    "name": "Horn Recurve",
-   "kind": "bow",
+   "kind": "decorative archery bow",
    "texture": 512,
    "build": {
     "shape": "held",
@@ -5506,7 +5931,7 @@
        -0.1,
        0.1
       ],
-      "r": 0.02,
+      "r": 0.025,
       "n": 8,
       "sq": [
        1.1,
@@ -5548,12 +5973,12 @@
        ]
       ],
       "r": [
-       0.019,
-       0.017,
-       0.014,
-       0.01,
-       0.008,
-       0.005
+       0.0285,
+       0.0255,
+       0.021,
+       0.015,
+       0.012,
+       0.0075
       ],
       "n": 6,
       "flat": 1.6,
@@ -5592,7 +6017,7 @@
     "grip": "palm_l"
    },
    "fal": "bow",
-   "look": "a horn recurve bow: limbs of layered dark horn and honey-brown wood with cream bone tips curling forward, a dark red leather grip in the middle with brass bands, a thin pale string"
+   "look": "a decorative recurve archery bow, a craft piece for target shooting: limbs of layered dark horn and honey-brown wood with cream bone tips curling forward, a dark red leather handle in the middle with brass bands, a thin pale string"
   }
  }
 }

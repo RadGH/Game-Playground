@@ -235,6 +235,61 @@
    "name": "Crimson Herald Cape",
    "attach": "cape_crimson"
   },
+  "cape_mantle_frostpine": {
+   "slot": "back",
+   "name": "Frostpine Mantle",
+   "attach": "cape_mantle_frostpine"
+  },
+  "cape_mantle_marigold": {
+   "slot": "back",
+   "name": "Marigold Court Mantle",
+   "attach": "cape_mantle_marigold"
+  },
+  "cape_mantle_bramble": {
+   "slot": "back",
+   "name": "Bramblewood Mantle",
+   "attach": "cape_mantle_bramble"
+  },
+  "cape_split_kestrel": {
+   "slot": "back",
+   "name": "Kestrel Riding Cape",
+   "attach": "cape_split_kestrel"
+  },
+  "cape_split_tidewatch": {
+   "slot": "back",
+   "name": "Tidewatch Cape",
+   "attach": "cape_split_tidewatch"
+  },
+  "cape_split_duskmoor": {
+   "slot": "back",
+   "name": "Duskmoor Cape",
+   "attach": "cape_split_duskmoor"
+  },
+  "cape_hooded_greywatch": {
+   "slot": "back",
+   "name": "Greywatch Hooded Cloak",
+   "attach": "cape_hooded_greywatch"
+  },
+  "cape_hooded_sandstride": {
+   "slot": "back",
+   "name": "Sandstride Cloak",
+   "attach": "cape_hooded_sandstride"
+  },
+  "cape_hooded_hollowlight": {
+   "slot": "back",
+   "name": "Hollowlight Cloak",
+   "attach": "cape_hooded_hollowlight"
+  },
+  "cape_harrowfield": {
+   "slot": "back",
+   "name": "Harrowfield Cape",
+   "attach": "cape_harrowfield"
+  },
+  "cape_stormcrest": {
+   "slot": "back",
+   "name": "Stormcrest Cape",
+   "attach": "cape_stormcrest"
+  },
   "shield_oakring": {
    "slot": "offhand",
    "name": "Oakring Round Shield",

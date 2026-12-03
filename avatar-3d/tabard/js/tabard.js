@@ -409,6 +409,26 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
   }
 
+  // Capes slide over worn shoulder guards (capes 2026-12-03): each pauldron holder becomes a sphere collider for the
+  // cloth: a sphere at the middle of its model's box (in the holder's frame), radius 0.9 × the mean half size — the box's
+  // own bounding sphere (0.2 m) swallowed the cape's top and bunched it on the shoulders.
+  const pSphere = new WeakMap(), _ps = new THREE.Vector3(), _pk = new THREE.Vector3();
+  function shoulderSpheres() {
+    const out = [];
+    for (const h of attached.shoulders || []) {
+      let sp = pSphere.get(h);
+      if (!sp) {
+        h.updateWorldMatrix(true, true); const inv = h.matrixWorld.clone().invert(), box = new THREE.Box3();
+        h.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); } });
+        if (box.isEmpty()) continue;
+        const sz = box.getSize(_pk); sp = { c: box.getCenter(new THREE.Vector3()), r: 0.9 * (sz.x + sz.y + sz.z) / 6 }; pSphere.set(h, sp);
+      }
+      _ps.copy(sp.c).applyMatrix4(h.matrixWorld);
+      out.push({ a: [_ps.x, _ps.y, _ps.z], r: sp.r * h.matrixWorld.getMaxScaleOnAxis() });
+    }
+    return out;
+  }
+
   // A cape is stiff (one piece on the upper back), so leaning forward would lift it out behind like a board. Each frame
   // its swing angle about its own side-to-side axis is set so the bottom edge hangs back from straight down by
   // between place.hang.min and .max degrees (min keeps it off the back and seat), eased so it sways instead of snapping.
@@ -663,9 +683,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       }
       if (hangers.length) hangAll(dt); else group.updateMatrixWorld(true);   // bones placed once for cloth + hair
       if (flaps.length) flapAll(dt);
-      for (const c of cloths) c.cloth.update(dt);
+      if (cloths.length) { const ex = shoulderSpheres(); for (const c of cloths) c.cloth.update(dt, ex); }
       layers.hair?.update(dt); layers.face?.update?.(dt);
     },
+    debugCloths: () => cloths.map(c => c.cloth), debugSpheres: () => shoulderSpheres(),   // tests (qa-cape-shots): the cloth sheets and their body colliders
     stats() {
       let triangles = 0, draws = 0;
       group.traverse(o => { if ((o.isMesh || o.isSkinnedMesh) && o.visible && o.parent?.visible !== false) {

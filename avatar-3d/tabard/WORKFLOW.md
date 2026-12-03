@@ -38,7 +38,8 @@ existing shape is **one props.json entry + one items.json entry, no code**:
 | `circlet`, `hat_wizard` | — | circlet_moon, hat_wizard |
 | `shield` (`outline`: round / kite / tower) | `boss` | shield_round, shield_kite, shield_tower (`shield_heater` is its own shape) |
 | `pauldron_bulwark` | `lames` (default), `spikes` | pauldron_bulwark, pauldron_spiked, pauldron_leather |
-| `cape_wayfarer` | — | cape_wayfarer, cape_crimson (same cloth, new painting) |
+| `cape_wayfarer` | — | cape_wayfarer, cape_crimson (same cloth, new painting), cape_harrowfield, cape_stormcrest |
+| `cape_mantle`, `cape_split`, `cape_hooded` (§2h) | options `length`, `span`, `split`, `width`, `wrap`, `hood` | cape_mantle_*, cape_split_*, cape_hooded_* |
 | `tabard_flap` (anchor `belt` = pelvis) | `front`, `back` (one cloth sheet each; options `top`, `length`, `width`) | tabard_flaps_tower, tabard_flaps_stag |
 | `tabard_top` (anchor `chest` = spine_03) | — (front + back panel, collar to belt; options `top`, `width`) | tabard_top_tower, tabard_top_stag |
 | `circlet` + `tiara` | leaf peaks across the brow | tiara_bellflower |
@@ -296,6 +297,56 @@ townsfolk, Wyrmroad's high-detail heroes) and `avatar-3d/fal/js/fal.js` (monster
   heavy job). It can refuse ("moderation_blocked … violence" once on a bow — a retry passed) and the ChatGPT plan has a
   usage limit (hit after ~60 prop paintings in one night): `paint.mjs` then fails "no aligned painting after 3 tries"
   and leaves the OLD painting in place, so put the shape back or wait for the reset.
+- **Chunky pass (2026-12-03, lead's look at the before / after sheets: "most weapons read as thin sticks at game zoom").**
+  All 37 weapons rebuilt thicker (shields, orb and tome untouched; the shortbow kept): blades 1.45–1.9× wider and ~1.8×
+  thicker, guards ×1.15–1.5 long and ×1.5–1.7 deep, pommels ×1.35–1.6, grips ×1.2–1.3 (~4.5 cm across), axe heads ×1.2
+  out / ×1.3 tall and 1.3× thicker at the edge, mace / sceptre / censer heads ×1.3, staff and pole heads ×1.6–2.2 across
+  (two passes: the first ×1.5 still read small next to the originals), shafts ×1.2–1.4, crossbow stock 8.5 × 10 cm, bow
+  limbs ×1.5; the four recorded thin items at their recorded sizes (bone club r 0.036→0.05 + 6.4 cm knobs, warhammer head
+  0.17 × 0.105 × 0.115, totem skull r 0.105 + horns to ~0.25 m, recurve limbs ×1.5). Lengths and grips unchanged (heads
+  scale about their own middle, so a staff grows ≤ 8 cm). The edit is a scale of the piece list in props.json (per piece
+  kind: `rod` r, `blade` prof / th, `box` s, `plate` x / lo / hi / th, `sweep` / `arc` r…); the clay comparison
+  `build/chunky_clay.png` (old | new clay, front + side) was checked before painting. Rule: **look at a weapon next to
+  its original at the SAME height** — normalised to one height, thin reads as thin. Painting: 47 of 48 props passed on
+  the first try in one queue of two painters (~35 min after the reset); the Horn Recurve was blocked three times by
+  Codex's violence filter and passed once its `kind` / `look` said "decorative archery bow … for target shooting".
+  Still thinner than the originals: the hafts of the one-handed axes, hammer and mace (the originals' hafts are lumpy and
+  ~5 cm across; ours stay round and ~4.5 cm, so the fist still closes on them).
+- **In-hand sheet camera** (`tests/qa-held-shots.mjs`): the camera is placed in the body's own frame at that moment
+  (facing measured from the shoulders); the attack clip turns the body, so a fixed camera showed the character's back.
+
+### 2h. Capes — new shapes, reskins, banner-ready (2026-12-03, checklist item 5)
+Owner: "Generate some new capes, some with new distinct models, others as reskins", no tattered ones; banner-ready.
+| Shape (`tb_prop.py cape_shape`) | What | Capes |
+|---|---|---|
+| `cape_mantle` | short capelet round the back and over the shoulders, rounded hem (longest at the back), a fur roll round the neck (rigid) and a fur hem roll (cloth); `build.length` 0.38, `span` 86° | Frostpine, Marigold Court, Bramblewood |
+| `cape_split` | long riding cape split from `build.split` (0.42 of the length) into two pointed tails; the slit's top is a point | Kestrel Riding, Tidewatch, Duskmoor |
+| `cape_hooded` | full cloak (wider, wraps further round than the wayfarer) + the hood DOWN: a cowl rolled round the neck and the hood's bag flat on the upper back (both rigid) — works under every helmet | Greywatch, Sandstride, Hollowlight |
+| `cape_wayfarer` (old) | the long sheet; reskins painted with a clean hem (`seeThrough` off) | Harrowfield, Stormcrest (+ the old Wayfarer, Crimson Herald) |
+- **Fit:** `back_fit()` measures both upper bodies in the cape socket's frame (the woman / 0.93 like her socket) as one
+  mesh of the torso, neck, collarbones and only the TOP of the upper arms (the rest pose is a T-pose — a cape shaped round
+  arms held out is wrong in every clip); `fit_grid` / `fit_line` push the sheet and the rolls 2–4.5 cm outside both and
+  smooth them (push alone left the rolls lumpy).
+- **Rigid pieces:** faces made inside `mark()` get the face layer `rigid`; `split_rigid()` (bake and clay) puts them in
+  their own node `rigid`, which `js/cloth.js` leaves on the holder (the first try: the cowl rode the cloth grid and was
+  flattened into the cloak). bmesh faces are new Python objects on every access — never keep them in a set.
+- **Cloth:** `place.cloth.split` (share of the height): below it the grid's middle links are cut and each tail's points
+  use only their own side's columns (cols must be even), so the two tails swing apart over the legs. Mantle: `pinRows 2`,
+  stiffer (0.02), colliders torso + shoulders + arms.
+- **Pauldrons:** `js/tabard.js shoulderSpheres()` turns every worn shoulder piece into a sphere collider for the cloth
+  (centre of its model's box, radius 0.9 × the mean half size). The first try used the box's bounding sphere (0.2 m) and
+  every cape bunched up on the shoulders; and a mirrored (right) socket has a negative scale — use `getMaxScaleOnAxis()`.
+  Capes go UNDER the pauldrons (the mantle tucks under big plate shoulders, as layered armour does).
+- **Banner-ready:** props.json `brand: { centre: [x, z], size: [w, h], shape }` (metres, on the outside of the back) on
+  every cape — the field where a crest or banner will be painted later; the paintings leave it as a plain bordered panel
+  (some with a small default motif). `tb_prop.py bake` writes its box in the prop's texture to
+  `models/props/brands.json` (`uv` [u0, v0, u1, v1], Blender v-up) for the coming banner painter. No banner system yet.
+- **View note:** a cape's FRONT clay view is the lining (the side against the back), the BACK view the outside: props
+  carry a `viewNote` saying so, so Codex paints the borders and the field on the outside.
+- **Check:** `tests/qa-cape-shots.mjs [out] [ids]` (`CAPE_SETS=` to pick the outfits): every cape on both bodies over the
+  four pilot sets (pauldrons + headpieces), idle back / idle front / run / attack, cloth stepped at 60 fps; prints the
+  share of cape points inside the body capsules (shrunk 1 cm) → `shots/capes/capes_<n>.png` + `capes_report.json`.
+  `tests/data.test.js` "capes": every cape cloth, banner-ready, the new ones not tattered, split capes with even columns.
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the

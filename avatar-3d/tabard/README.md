@@ -1,6 +1,17 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 — **pilot polish + fal held-item rebuild.** Boot and glove cuffs are now one piece with the boot
+> **Status:** 2026-12-03 (later) — **chunky weapons + capes.** All 37 rebuilt weapons are chunkier (wider, thicker
+> blades, bigger guards and pommels, bigger axe / mace / staff heads, fatter grips; the four thin ones at their recorded
+> sizes), repainted by Codex and switched (`WORKFLOW.md` §2g "Chunky pass"; review `shots/fal-rebuild/held_before_after_*.png`,
+> in-hand from the FRONT now: `held_in_hand_*.png`). **11 new capes** (checklist item 5, WORKFLOW §2h): three new shapes —
+> a fur-trimmed shoulder mantle, a split-tail riding cape whose two tails swing apart, a hooded cloak with the hood down
+> (cowl + hood on the back, fine under every helmet) — and 8 reskins: Frostpine / Marigold Court / Bramblewood mantles,
+> Kestrel Riding / Tidewatch / Duskmoor split capes, Greywatch / Sandstride / Hollowlight cloaks, Harrowfield + Stormcrest
+> capes. No tattered ones. Every cape is banner-ready (a marked crest field, `brand` in props.json, its texture box in
+> `models/props/brands.json`). Capes now slide over worn shoulder guards (pauldrons are cloth colliders) and tuck under
+> them. All in the dressing room's Back list. Review: `shots/capes/capes_1-3.png` (both bodies, the four pilot sets, idle
+> back / front, run, attack; clay versions in `shots/capes/clay/`).
+> Earlier 2026-12-03 — **pilot polish + fal held-item rebuild.** Boot and glove cuffs are now one piece with the boot
 > / glove: a shaft that hugs the leg or wrist and ends flush on the painted boot / glove, the fold, then a cuff that
 > widens all the way to a rolled top (no more loose rings round the shin); Highmoor and Stonereach cuffs colour-matched to
 > their boots and gloves; Bellflower skirt flecks, Highmoor's doubled back ridge and Nightjar's tall bandana fixed
@@ -42,7 +53,7 @@
 > the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
 > **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Comparison / Crowd test
-> **Next:** owner look at the polished pilot (tab Armour sets) and the rebuilt held items (`shots/fal-rebuild/`; any items
+> **Next:** owner look at the chunky weapons and the new capes (`shots/fal-rebuild/`, `shots/capes/`), the polished pilot (tab Armour sets) and the rebuilt held items (`shots/fal-rebuild/`; any items
 > not rebuilt yet are listed in the checklist), then the other 12 sets (3 more per type, checklist
 > `agent/tabard-content-checklist.md`); earlier: owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
 > knight, footman, pilgrim, raider, Tower banneret, Stag herald); Wyrmroad high-detail mode wires items to these; then: feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
@@ -96,7 +107,7 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    (`hide` | `under` | `keep`): `under` tucks the hair 4 mm inside the hat's real inner surface, drops buns and
    spikes, moves tails and curtains to start below the rim. The old Hair-slot `ponytail` item now picks the ponytail
    style (`hairStyle`). `createTabard` shows the look's hair (`js/face.js defaultLook` until a look is given).
-5. **Cloth** (`js/cloth.js`): any prop with `place.cloth` in props.json (both capes today; the tabard flaps use
+5. **Cloth** (`js/cloth.js`): any prop with `place.cloth` in props.json (every cape — split tails, rigid collars and hoods, worn pauldrons as colliders: WORKFLOW §2h; the tabard flaps use
    `place.hang` with leg clearing — see WORKFLOW §2d) hangs as cloth —
    a coarse grid of points over the sheet, the top edge sewn to its bone, sliding over capsules fitted to the body
    (torso, hips, thighs, shins, arms) so legs never push through. Options in `WORKFLOW.md` §2d.
@@ -173,6 +184,8 @@ neutral, opens the hands, and brings the upper arms in.
 | `data/props.json` `held_<fal id>` | the fal.ai held items rebuilt as Tabard props (WORKFLOW §2g): shape `held` (pieces) or `shield`, socket = the fal grip |
 | `tools/held-switch.mjs` | points the fal catalog rows at the rebuilt models (`avatar-3d/fal/data/gear.json` `rebuilt` → build-catalog), drops their `shrinkAbove` |
 | `tools/blender/tb_held_sheet.py`, `tests/qa-held-shots.mjs` | the rebuild review: old fal vs new (front + side, same scale) and every item in both bodies' hands → `shots/fal-rebuild/` |
+| `data/props.json` `cape_*`, `tests/qa-cape-shots.mjs` | the capes (WORKFLOW §2h): shapes `cape_mantle` / `cape_split` / `cape_hooded` / `cape_wayfarer`, each with a branded field (`brand`); the review sheet on both bodies over the pilot sets → `shots/capes/` |
+| `models/props/brands.json` | per cape: the branded field's box in its texture (written by `tb_prop.py bake`), for the coming banner painter |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
 
 ## Rebuild

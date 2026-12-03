@@ -230,12 +230,28 @@ test('hair under headwear: tests/qa-hair.mjs found no hair through any head item
 });
 
 test('cloth props: place.cloth options are known', () => {
-  const known = new Set(['pin', 'pinRows', 'cols', 'rows', 'down', 'out', 'stiffness', 'topStiffness', 'damping', 'gravity', 'colliders', 'margin', 'oneSided', 'substeps']);
+  const known = new Set(['pin', 'pinRows', 'cols', 'rows', 'down', 'out', 'stiffness', 'topStiffness', 'damping', 'gravity', 'colliders', 'margin', 'oneSided', 'substeps', 'split']);
   for (const [id, p] of Object.entries(P)) {
     const c = p.place?.cloth; if (!c || c === true) continue;
     for (const k of Object.keys(c)) assert.ok(known.has(k), `${id}: unknown cloth option ${k}`);
     if (c.pin) assert.ok(/^top(-front|-back)?$/.test(c.pin), `${id}: pin must be top, top-front or top-back`);
   }
+});
+
+// ---- capes (2026-12-03, checklist item 5): new shapes + reskins, banner-ready, no tattered ones
+test('capes: every cape is worn on the back, banner-ready, and the new ones are not tattered', () => {
+  const capes = Object.entries(P).filter(([id, p]) => p.place?.anchor === 'upper_back' && /^cape_/.test(p.build?.shape || id));
+  const shapes = new Set(capes.map(([id, p]) => p.build?.shape || id));
+  for (const s of ['cape_mantle', 'cape_split', 'cape_hooded']) assert.ok(shapes.has(s), `no cape built from ${s}`);
+  assert.ok(capes.length >= 13, 'the 2 old capes + 3 new shapes + 8 reskins');
+  for (const [id, p] of capes) {
+    assert.ok(p.brand && p.brand.centre?.length === 2 && p.brand.size?.length === 2, `${id}: no branded field (brand.centre / size)`);
+    assert.ok(p.place.cloth, `${id}: not cloth`);
+    if (!['cape_wayfarer', 'cape_crimson'].includes(id)) assert.ok(!p.seeThrough && !/tatter|ragged|torn/i.test(p.name), `${id}: tattered (owner: no tattered capes)`);
+    if (p.place.cloth.split) assert.equal(p.place.cloth.cols % 2, 0, `${id}: a split cape needs an even number of grid columns`);
+    assert.ok(Object.values(I.items).some(it => it.slot === 'back' && it.attach === id), `${id}: no back-slot item wears it`);
+  }
+  const names = capes.map(([, p]) => p.name); assert.equal(new Set(names).size, names.length, 'cape names are unique');
 });
 
 // ---- armour pilot (2026-12-02): belt + bracers slots, the four new sets

@@ -109,3 +109,29 @@ test('armour sets tab: every new set on both bodies, before and after, a belt an
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
+
+test('capes: the split cape swings as two tails, the hooded cloak keeps its hood still, a cape slides over pauldrons', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=highmoor&body=male');
+  await ready(page);
+  const r = await page.evaluate(async () => {
+    const T = window.__tabard, a = T.actors[0], out = {};
+    await a.equip('back', 'cape_split_kestrel'); await new Promise(res => setTimeout(res, 800));
+    out.split = a.debugCloths()[0]?.split;
+    out.spheres = a.debugSpheres().length;                         // Highmoor's two shoulder guards
+    // after a second of running, every cape point hangs below the shoulders' height or close to it (not bunched up)
+    a.play('run', 0); await new Promise(res => setTimeout(res, 1200));
+    const V = a.debugCloths()[0].points; let low = 0;
+    for (let i = 0; i < V.n; i++) if (V.p[i * 3 + 1] < 1.3) low++;
+    out.lowShare = low / V.n;
+    await a.equip('back', 'cape_hooded_greywatch'); await new Promise(res => setTimeout(res, 500));
+    const names = []; a.group.traverse(o => { if (o.isMesh && /cape_hooded|rigid/.test(o.name)) names.push(o.name); });
+    out.names = names.sort(); out.cloths = a.debugCloths().length;
+    return out;
+  });
+  expect(r.split).toBeTruthy();
+  expect(r.spheres).toBe(2);
+  expect(r.lowShare).toBeGreaterThan(0.5);
+  expect(r.names).toEqual(['cape_hooded_greywatch', 'rigid']);
+  expect(r.cloths).toBe(1);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});

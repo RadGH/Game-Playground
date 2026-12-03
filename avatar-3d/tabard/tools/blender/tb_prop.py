@@ -195,6 +195,73 @@ def drape(fit, side, x, z_from, z_to, pad):
     return ys
 
 
+_BACK = {}
+def back_fit():
+    """Capes (2026-12-03): both upper bodies in the cape socket's frame (anchor upper_back: origin 2.5 cm behind the
+    farthest point of the back at neck height, the woman scaled 0.93 like her socket), as one BVH of the torso, neck,
+    collarbones and the TOP of the upper arms only (the rest pose is a T-pose: a cape must not be shaped round arms held
+    out sideways). Returns {"bvh": [male, female], "ay": y of the neck's line in this frame}."""
+    if _BACK: return _BACK
+    keep = {"pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r"}
+    trees = []
+    for body in ("male", "female"):
+        bpy.ops.wm.open_mainfile(filepath=L.final_blend(body))
+        a = next(x for x in bpy.data.objects if x.type == "ARMATURE"); o = bpy.data.objects["Body"]
+        hw = lambda n: a.matrix_world @ a.data.bones[n].head_local
+        vs = [o.matrix_world @ v.co for v in o.data.vertices]; nz = hw("neck_01").z
+        chest_back = max(v.y for v in vs if hw("spine_02").z < v.z < nz and abs(v.x) < 0.16) + 0.02   # as in `sockets`
+        O = Vector((0, chest_back + 0.025, nz - 0.01)); s = 1.0 if body == "male" else 0.93
+        names = {g.index: g.name for g in o.vertex_groups}; ok = []
+        for v in o.data.vertices:
+            g = max(v.groups, key=lambda g: g.weight, default=None); n = names.get(g.group) if g else None
+            w = vs[v.index]
+            if n in ("upperarm_l", "upperarm_r"):   # only the shoulder cap: near the joint, upper half
+                ua = hw(n); ok.append((w - ua).length < 0.09 and w.z > ua.z - 0.01)
+            else: ok.append(n in keep)
+        polys = [tuple(p.vertices) for p in o.data.polygons if all(ok[i] for i in p.vertices)]
+        trees.append(BVHTree.FromPolygons([(w - O) / s for w in vs], polys))
+        if body == "male": _BACK["ay"] = (hw("neck_01").y - O.y)
+    _BACK["bvh"] = trees
+    return _BACK
+
+
+def push_out(pts, pad, iters=3):
+    """Move every point (cape frame) at least `pad` outside both upper bodies (back_fit), along the surface normal."""
+    F = back_fit()
+    for _ in range(iters):
+        for p in pts:
+            for t in F["bvh"]:
+                loc, nrm, _i, _d = t.find_nearest(p, 0.4)
+                if loc is None: continue
+                if (p - loc).dot(nrm) < pad: p[:] = loc + nrm * pad
+    return pts
+
+
+def fit_line(pts, pad, passes=4):
+    """A tube's centre line pushed outside both bodies, then smoothed (push_out alone left the rolls lumpy)."""
+    for _ in range(2):
+        push_out(pts, pad)
+        for _ in range(passes):
+            q = [p.copy() for p in pts]
+            for i in range(1, len(pts) - 1): pts[i][:] = q[i] * 0.5 + (q[i - 1] + q[i + 1]) * 0.25
+    return pts
+
+
+def fit_grid(rows, pad, passes=4):
+    """A sheet (rows of points) pushed outside both bodies and smoothed across and down, twice."""
+    for _ in range(2):
+        for r in rows: push_out(r, pad)
+        for _ in range(passes):
+            q = [[p.copy() for p in r] for r in rows]
+            for i in range(1, len(rows)):
+                for j in range(len(rows[i])):
+                    nb = [q[i][j - 1] if j > 0 else None, q[i][j + 1] if j + 1 < len(q[i]) else None, q[i - 1][j], q[i + 1][j] if i + 1 < len(q) else None]
+                    nb = [n for n in nb if n is not None]
+                    rows[i][j][:] = q[i][j] * 0.5 + sum(nb, Vector()) * (0.5 / len(nb))
+    for r in rows: push_out(r, pad * 0.8, iters=1)
+    return rows
+
+
 def sheet(bm, cols, rows):
     """Quads over a grid of points rows[r][c] (a flat cloth sheet; inner points so the paint projection has them)."""
     vs = [[bm.verts.new(p) for p in r] for r in rows]
@@ -606,6 +673,92 @@ def held_piece(bm, pc):
         bmesh.ops.reverse_faces(bm, faces=[e for e in g["geom"] if isinstance(e, bmesh.types.BMFace)])
 
 
+def cape_shape(bm, shape, spec, rigid):
+    """The capes of 2026-12-03 (owner: "new capes, some with new distinct models", no tattered ones). Frame: anchor
+    upper_back (x across, +y away from the back, z up; origin = the top middle of the back). Each is a cloth sheet
+    (js/cloth.js) plus, for the mantle and the hooded cloak, rigid pieces (faces in `rigid`: the bake puts them in a node
+    "rigid" that the cloth leaves alone).
+      cape_mantle  short shoulder cape round the back and over the shoulders, a fur roll round the neck (rigid) and a fur
+                   hem (cloth). build: length (m, default 0.38), span (degrees each side, default 86)
+      cape_split   a long riding cape split up the middle into two tails from `split` (share of the length, 0.42) down,
+                   each tail ending in a point; the gap is two grid cells wide so js/cloth.js can swing each tail alone
+      cape_hooded  a full cloak, wider and wrapping further round than the wayfarer, with the hood DOWN: a cowl rolled
+                   round the neck and the hood's bag lying flat on the upper back (rigid) — clear of any helmet"""
+    F = back_fit(); ay = F["ay"]
+    lay = bm.faces.layers.int.get("rigid") or bm.faces.layers.int.new("rigid")
+    def mark(fn):   # faces made by fn are rigid (bmesh faces are new Python objects on every access: no sets)
+        n0 = len(bm.faces); fn(); bm.faces.ensure_lookup_table()
+        for i in range(n0, len(bm.faces)): bm.faces[i][lay] = 1
+    def ell(rx, ry, a, z): return Vector((rx * math.sin(a), ay + ry * math.cos(a), z))
+    if shape == "cape_mantle":
+        Ln = spec.get("length", 0.38); A = math.radians(spec.get("span", 86)); cols = 16
+        prof = [(0.085, 0.075, 0.03), (0.15, 0.105, 0.005), (0.215, 0.13, -0.03), (0.25, 0.145, -0.08)]
+        for k in range(1, 6):
+            t = k / 5; prof.append((0.25 + 0.01 * t, 0.145 + 0.03 * t, -0.08 - (Ln - 0.08) * t))
+        # a rounded hem: longest down the middle of the back, curving up toward the shoulders' fronts (a capelet, not a
+        # square board — the first clay read as one)
+        def zz(z, a): return z if z > -0.08 else -0.08 + (z + 0.08) * (1 - 0.42 * (a / A) ** 2)
+        rows = [[ell(rx, ry, -A + 2 * A * c / cols, zz(z, -A + 2 * A * c / cols)) for c in range(cols + 1)] for rx, ry, z in prof]
+        fit_grid(rows, 0.02)
+        sheet(bm, cols, rows)
+        # the fur hem: a soft roll along the bottom edge (rides the cloth)
+        hem = [p + Vector((p.x, p.y - ay, 0)).normalized() * 0.012 + Vector((0, 0, 0.004)) for p in rows[-1]]
+        sweep(bm, hem, [0.022] * len(hem), n=6)
+        # the fur collar: a thick roll round the neck, wrapping a little past the shoulders toward the front (rigid)
+        col = [ell(0.098, 0.088, math.radians(a), 0.035) for a in range(-125, 126, 10)]
+        fit_line(col, 0.032)
+        rad = [0.024 + 0.014 * math.cos(math.radians(a) / 2) ** 2 for a in range(-125, 126, 10)]
+        mark(lambda: sweep(bm, col, rad, n=8))
+    elif shape in ("cape_split", "cape_hooded"):
+        hooded = shape == "cape_hooded"
+        cols, rows = 12, 13
+        Ln = spec.get("length", 1.08 if hooded else 1.0)
+        w0, w1 = spec.get("width", [0.23, 0.34] if hooded else [0.21, 0.29]); wrap = spec.get("wrap", 1.15 if hooded else 0.95)
+        def out_at(t): return (0.025 if hooded else 0.02) + (0.12 if hooded else 0.1) * t ** 1.4
+        pts = []
+        for r in range(rows + 1):
+            t = r / rows; w = w0 + (w1 - w0) * t; z = -Ln * t; o = out_at(t); row = []
+            for c in range(cols + 1):
+                a = (-1 + 2 * c / cols) * wrap
+                row.append(Vector((w * math.sin(a) / math.sin(wrap), o - 0.05 + 0.05 * (math.cos(a) - math.cos(wrap)) / (1 - math.cos(wrap)), z)))
+            pts.append(row)
+        fit_grid(pts, 0.02, passes=2)
+        if shape == "cape_split":
+            # two tails: no faces in the middle two cells below the split; each tail's hem comes to a point
+            ra = round(spec.get("split", 0.42) * rows); mid = cols // 2
+            for r in range(rows + 1):
+                t = r / rows; k = max(0.0, (t - 0.78) / 0.22)
+                for c in range(cols + 1):
+                    if r < ra or c == mid: continue
+                    cc, half = ((mid - 1) / 2, (mid - 1) / 2) if c < mid else ((mid + 1 + cols) / 2, (cols - mid - 1) / 2)
+                    pts[r][c].z += 0.1 * k * min(1.0, abs(c - cc) / half)
+                    if c in (mid - 1, mid + 1): pts[r][c].x *= 1.0 + 0.25 * max(0.0, (t - spec.get("split", 0.42)) / 0.58)   # the slit opens a little
+            pts[ra][mid].z += 0.07                                       # the slit ends in a point, not a square notch
+            vs = [[bm.verts.new(p) for p in r] for r in pts]
+            for r in range(rows):
+                for c in range(cols):
+                    if r >= ra and c in (mid - 1, mid): continue
+                    bm.faces.new((vs[r][c], vs[r + 1][c], vs[r + 1][c + 1], vs[r][c + 1]))
+            for v in [v for v in bm.verts if not v.link_faces]: bm.verts.remove(v)
+        else:
+            sheet(bm, cols, pts)
+            # the cowl: the lowered hood rolled round the neck, open at the throat (rigid)
+            angs = list(range(-135, 136, 9))
+            cowl = [ell(0.125, 0.115, math.radians(a), 0.0) for a in angs]
+            fit_line(cowl, 0.045)
+            mark(lambda: sweep(bm, cowl, [0.03 + 0.016 * math.cos(math.radians(a) / 2) ** 3 for a in angs], n=8))
+            # the hood's bag lying flat on the upper back, outside the cloak, to a soft point (rigid)
+            HL = spec.get("hood", 0.28); rings_ = []
+            for k in range(10):
+                t = k / 9; z = 0.0 - HL * t; w = 0.19 * (1 - t ** 1.7) + 0.014
+                y0 = out_at(-z / Ln) + 0.02; bulge = 0.085 * (1 - 0.5 * t)
+                us = [-1 + 2 * j / 8 for j in range(9)]
+                outer = [Vector((w * u, y0 + 0.008 + bulge * (1 - u * u), z)) for u in us]
+                inner = [Vector((w * u * 0.97, y0, z)) for u in reversed(us[1:-1])]
+                rings_.append(outer + inner)
+            mark(lambda: loft(bm, rings_))
+
+
 def build_mesh(pid):
     """The variant table: data/props.json build = {shape, parts}. shape picks the base model below (default: the prop's
     own id); parts adds pieces to it (wings, horns, plume, spikes, nasal, brim, earflaps, peak, lames, boss…). A new
@@ -614,6 +767,7 @@ def build_mesh(pid):
     shape = spec.get("shape", pid)
     parts = set(spec.get("parts", DEFAULT_PARTS.get(shape, [])))
     bm = bmesh.new()
+    rigid = None                                  # capes: their rigid faces go in a face layer "rigid" (cape_shape)
     if shape == "held":
         for pc in spec["pieces"]: held_piece(bm, pc)
     elif shape == "sword_arming":
@@ -924,6 +1078,8 @@ def build_mesh(pid):
             vs.append(row)
         for r in range(rows):
             for c in range(cols): bm.faces.new((vs[r][c], vs[r + 1][c], vs[r + 1][c + 1], vs[r][c + 1]))
+    elif shape in ("cape_mantle", "cape_split", "cape_hooded"):
+        cape_shape(bm, shape, spec, rigid)
     elif shape == "tabard_flap":
         # WoW-style tabard flaps hanging from the belt (anchor "belt" = the pelvis bone): build.parts front / back, each
         # one flat cloth sheet (straight across, sides bent a little toward the body), hung straight down from the belt
@@ -1175,7 +1331,7 @@ def build_mesh(pid):
     me = bpy.data.meshes.new(pid); bm.normal_update(); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(pid, me); bpy.context.scene.collection.objects.link(o)
     if shape not in ("cape_wayfarer", "hair_ponytail", "held"):
-        for p in me.polygons: p.use_smooth = shape in ("helm_bulwark", "helm_open", "cap", "hood", "hat_wizard", "pauldron_bulwark", "staff_oak", "sallet", "mask", "belt", "bracer", "gauntlet_cuff", "boot_cuff")
+        for p in me.polygons: p.use_smooth = shape in ("helm_bulwark", "helm_open", "cap", "hood", "hat_wizard", "pauldron_bulwark", "staff_oak", "sallet", "mask", "belt", "bracer", "gauntlet_cuff", "boot_cuff", "cape_mantle", "cape_split", "cape_hooded")
     return o
 
 
@@ -1193,8 +1349,17 @@ def unwrap(o):
         me.flip_normals()
     # a cape is one sheet: its painted outside must face away from the back (+Y). Facing the body, the bake used the
     # inside painting everywhere and cut its strap notch out as a hole (both capes until 2026-11-23)
-    if PROPS[o.name]["place"]["anchor"] == "upper_back" and sum(p.normal.y * p.area for p in me.polygons) < 0:
+    shp = PROPS[o.name].get("build", {}).get("shape", o.name)
+    if shp not in ("cape_mantle", "cape_split", "cape_hooded") and PROPS[o.name]["place"]["anchor"] == "upper_back" and sum(p.normal.y * p.area for p in me.polygons) < 0:
         me.flip_normals()
+    if shp in ("cape_mantle", "cape_split", "cape_hooded"):
+        # the 2026-12-03 capes: every cloth face faces away from the neck's line (they wrap round the sides, so +Y alone
+        # is not enough); the rigid pieces (collar, cowl, hood) are closed and keep the outward faces made above
+        ay = back_fit()["ay"]; bm = bmesh.new(); bm.from_mesh(me); bm.normal_update()
+        lay = bm.faces.layers.int.get("rigid")
+        bad = [f for f in bm.faces if not (lay and f[lay]) and f.normal.dot(Vector((f.calc_center_median().x, f.calc_center_median().y - ay, 0))) < 0]
+        if bad: bmesh.ops.reverse_faces(bm, faces=bad)
+        bm.to_mesh(me); bm.free(); me.update()
     # tabard sheets: each panel / flap faces away from the body (front ones -Y, back ones +Y), face by face
     if PROPS[o.name]["place"]["anchor"] in ("belt", "chest"):
         bm = bmesh.new(); bm.from_mesh(me); bm.normal_update()
@@ -1266,6 +1431,26 @@ def head_checks(pid, o):
     return pk, ey
 
 
+def split_rigid(o):
+    """Capes with rigid pieces (fur collar, cowl, lowered hood): their own node "rigid", which js/cloth.js leaves on
+    the holder; the sheet keeps the prop's name and moves as cloth. Leaves every part selected for export."""
+    ra = o.data.attributes.get("rigid")
+    if ra is not None:
+        sel = [bool(d.value) for d in ra.data]
+        if any(sel):
+            for v in o.data.vertices: v.select = False
+            for e in o.data.edges: e.select = False
+            for p, v in zip(o.data.polygons, sel):
+                p.select = v
+                if v:
+                    for vi in p.vertices: o.data.vertices[vi].select = True
+            bpy.context.view_layer.objects.active = o
+            bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.separate(type="SELECTED"); bpy.ops.object.mode_set(mode="OBJECT")
+            for ob in [x for x in bpy.data.objects if x.type == "MESH" and x is not o]: ob.name = "rigid"; ob.select_set(True)
+        for ob in [x for x in bpy.data.objects if x.type == "MESH"]:
+            if ob.data.attributes.get("rigid") is not None: ob.data.attributes.remove(ob.data.attributes["rigid"])
+
+
 if cmd == "build":
     pid = args[1]
     if PROPS[pid]["place"]["anchor"] in ("head", "head_back"):
@@ -1274,6 +1459,8 @@ if cmd == "build":
         torso_fit({"belt": "pelvis", "chest": "spine_03"}[PROPS[pid]["place"]["anchor"]])
     if PROPS[pid]["place"]["anchor"] in ("waist", "forearm", "shin"):
         limb_fit(PROPS[pid]["place"]["anchor"])                         # belts, bracers, cuffs: measured on both bodies
+    if PROPS[pid]["place"]["anchor"] == "upper_back" and PROPS[pid].get("build", {}).get("shape") in ("cape_mantle", "cape_split", "cape_hooded"):
+        back_fit()                                                     # the new capes: shaped over both upper bodies
     L.reset()
     o = build_mesh(pid)
     bpy.ops.object.select_all(action="DESELECT")
@@ -1292,7 +1479,7 @@ elif cmd == "clay":
     for pid in args[1:]:
         bpy.ops.wm.open_mainfile(filepath=os.path.join(BUILD, f"prop_{pid}.blend"))
         o = bpy.data.objects[pid]; o.data.materials.clear(); o.data.materials.append(P.flat_material("clay", (0.72, 0.7, 0.68, 1), 0.85))
-        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
+        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); split_rigid(o)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f"{pid}.glb"), use_selection=True)
         print("RES clay", pid)
 
@@ -1357,6 +1544,20 @@ elif cmd == "bake":
         except Exception: pass
     o.data.materials.clear(); o.data.materials.append(m)
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
+    br = PROPS[pid].get("brand")
+    if br:
+        # banner-ready (capes 2026-12-03): the branded field (props.json brand: centre [x, z] and size [w, h] in metres on the
+        # outside of the back) as a box in the prop's texture, for the coming banner painter -> models/props/brands.json
+        cx, cz = br["centre"]; hw_, hh_ = br["size"][0] / 2, br["size"][1] / 2; uv = o.data.uv_layers.active.data; us, vs_ = [], []
+        for p in o.data.polygons:
+            c = p.center
+            if abs(c.x - cx) <= hw_ and abs(c.z - cz) <= hh_ and p.normal.y > 0.3:
+                for li in p.loop_indices: us.append(uv[li].uv.x); vs_.append(uv[li].uv.y)
+        bf = os.path.join(OUT, "brands.json"); allb = json.load(open(bf)) if os.path.exists(bf) else {}
+        allb[pid] = {**br, "uv": [round(min(us), 4), round(min(vs_), 4), round(max(us), 4), round(max(vs_), 4)] if us else None, "faces": len(us) // 4,
+                     "_doc": "uv: [u0, v0, u1, v1] of the field's faces in this prop's texture (v up, Blender); centre/size: metres on the prop (x across, z up)"}
+        json.dump(dict(sorted(allb.items())), open(bf, "w"), indent=1); print("RES brand", pid, allb[pid]["uv"], allb[pid]["faces"], "faces")
+    split_rigid(o)
     if PROPS[pid]["place"]["anchor"] == "belt":
         # tabard flaps: one node per flap ('front', 'back'), so an item can wear only the front one and js/tabard.js
         # swings each about its own top edge

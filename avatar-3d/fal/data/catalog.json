@@ -2785,7 +2785,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 684,
-   "kb": 76
+   "kb": 74
   },
   {
    "id": "axe",
@@ -2821,7 +2821,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 852,
-   "kb": 107
+   "kb": 105
   },
   {
    "id": "staff",
@@ -2839,7 +2839,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 644,
-   "kb": 62
+   "kb": 81
   },
   {
    "id": "dagger",
@@ -2857,7 +2857,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 368,
-   "kb": 54
+   "kb": 62
   },
   {
    "id": "bow",
@@ -2875,7 +2875,7 @@
    "gripShift": 0,
    "grip": "palm_l",
    "triangles": 216,
-   "kb": 29
+   "kb": 32
   },
   {
    "id": "shield",
@@ -2911,7 +2911,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 372,
-   "kb": 64
+   "kb": 51
   },
   {
    "id": "gob-shiv",
@@ -2929,7 +2929,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 296,
-   "kb": 51
+   "kb": 60
   },
   {
    "id": "gob-totem",
@@ -2947,7 +2947,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 724,
-   "kb": 63
+   "kb": 74
   },
   {
    "id": "gob-buckler",
@@ -2982,8 +2982,8 @@
    "rebuilt": "tabard",
    "gripShift": 0,
    "grip": "palm_r",
-   "triangles": 736,
-   "kb": 82
+   "triangles": 820,
+   "kb": 98
   },
   {
    "id": "cutpurse-knife",
@@ -3001,7 +3001,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 320,
-   "kb": 48
+   "kb": 54
   },
   {
    "id": "guard-spear",
@@ -3019,7 +3019,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 780,
-   "kb": 40
+   "kb": 43
   },
   {
    "id": "crossbow",
@@ -3037,7 +3037,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 516,
-   "kb": 65
+   "kb": 63
   },
   {
    "id": "censer",
@@ -3055,7 +3055,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 488,
-   "kb": 59
+   "kb": 53
   },
   {
    "id": "zealot-sickle",
@@ -3091,7 +3091,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 748,
-   "kb": 62
+   "kb": 75
   },
   {
    "id": "kite-shield",
@@ -3145,7 +3145,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 584,
-   "kb": 33
+   "kb": 40
   },
   {
    "id": "root-staff",
@@ -3163,7 +3163,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 738,
-   "kb": 75
+   "kb": 80
   },
   {
    "id": "bell-maul",
@@ -3180,8 +3180,8 @@
    "rebuilt": "tabard",
    "gripShift": 0,
    "grip": "palm_r",
-   "triangles": 652,
-   "kb": 47
+   "triangles": 676,
+   "kb": 56
   },
   {
    "id": "wraith-greatsword",
@@ -3199,7 +3199,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 480,
-   "kb": 55
+   "kb": 74
   },
   {
    "id": "gang-hook",
@@ -3217,7 +3217,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 496,
-   "kb": 67
+   "kb": 62
   },
   {
    "id": "officer-sabre",
@@ -3235,7 +3235,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 416,
-   "kb": 44
+   "kb": 54
   },
   {
    "id": "lamplord-staff",
@@ -3252,8 +3252,8 @@
    "rebuilt": "tabard",
    "gripShift": 0,
    "grip": "palm_r",
-   "triangles": 888,
-   "kb": 52
+   "triangles": 928,
+   "kb": 63
   },
   {
    "id": "silver-rapier",
@@ -3271,7 +3271,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 868,
-   "kb": 60
+   "kb": 70
   },
   {
    "id": "orc-axe",
@@ -3289,7 +3289,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 716,
-   "kb": 77
+   "kb": 87
   },
   {
    "id": "bone-club",
@@ -3307,7 +3307,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 576,
-   "kb": 49
+   "kb": 67
   },
   {
    "id": "minotaur-greataxe",
@@ -3325,7 +3325,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 1264,
-   "kb": 125
+   "kb": 133
   },
   {
    "id": "chief-axe",
@@ -3344,7 +3344,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 960,
-   "kb": 94
+   "kb": 102
   },
   {
    "id": "warchief-cleaver",
@@ -3363,7 +3363,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 428,
-   "kb": 67
+   "kb": 53
   },
   {
    "id": "hag-staff",
@@ -3382,7 +3382,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 778,
-   "kb": 49
+   "kb": 54
   },
   {
    "id": "barrow-blade",
@@ -3401,7 +3401,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 376,
-   "kb": 47
+   "kb": 58
   },
   {
    "id": "ow-wand",
@@ -3420,7 +3420,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 188,
-   "kb": 29
+   "kb": 33
   },
   {
    "id": "ow-sceptre",
@@ -3439,7 +3439,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 580,
-   "kb": 92
+   "kb": 91
   },
   {
    "id": "ow-orb",
@@ -3496,7 +3496,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 692,
-   "kb": 67
+   "kb": 70
   },
   {
    "id": "ow-halberd",
@@ -3534,7 +3534,7 @@
    "gripShift": 0,
    "grip": "palm_r",
    "triangles": 780,
-   "kb": 37
+   "kb": 35
   },
   {
    "id": "ow-shortbow",

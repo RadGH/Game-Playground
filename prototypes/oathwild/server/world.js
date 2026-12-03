@@ -37,6 +37,7 @@ import { titleOf } from '../js/rules/arena.js';
 import { arrivalAt } from '../js/world/regions/index.js';
 import { dungeonAI } from '../js/world/dungeon/place.js';
 import { chapterLocks } from '../js/world/chapters.js';
+import { EMOTE } from '../js/game/emotes.js';
 
 const R2 = v => Math.round(v * 100) / 100;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -614,6 +615,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const r = respawnPlayer(world, u.id, [p.x, p.z]);
         if (r) { u.safeUntil = world.t + 5; P.teleport = true; say(P, 'You wake at the shrine. Your gear took some wear (a smith mends it); your gold is all still there.', 'bad'); changed(P, { refresh: false }); }
         return;
+      }
+      case 'emote': {   // a wave, a bow, sitting down… (js/game/emotes.js): everyone sees it; one a second, not while down or riding
+        if (!u || !EMOTE[m.e] || u.downed || !u.alive || u.mounted || world.t - (P.emoteAt ?? -9) < 1) return;
+        P.emoteAt = world.t; broadcast({ t: 'emote', who: u.id, e: m.e }); return;
       }
       case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 200); if (text) broadcast({ t: 'say', text: `${c.name}: ${text}`, kind: 'chat' }); return; }
       default: return;

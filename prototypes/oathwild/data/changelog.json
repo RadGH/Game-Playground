@@ -1,6 +1,19 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-hero-moves",
+   "date": "2026-12-03",
+   "title": "New attack moves, a new run, emotes",
+   "items": [
+    "Heroes now swing the way their weapon asks: swords slash, cut back and come down overhead; axes and maces chop, hack and smash; spears thrust and sweep; great weapons swing with both hands; two blades strike one after the other and then together.",
+    "Bows are drawn side-on and loosed; crossbows are fired from the shoulder. Wands flick, staffs, orbs and tomes each cast in their own way.",
+    "A new run: your hero leans in and runs with the whole body, and the feet keep pace with the ground.",
+    "Riders sit the horse properly at a walk and at a gallop. A fallen hero now gets back up when revived.",
+    "Emotes: press G (or open the menu and choose Emotes) to wave, bow, cheer, clap, sit down, dance and more. Everyone nearby sees it. Sitting, kneeling and dancing last until you move.",
+    "Capes swing and trail behind you as you run, and move in the wind."
+   ]
+  },
+  {
    "id": "2026-12-03-armour-sets",
    "date": "2026-12-03",
    "title": "Four new armour sets from level 5",

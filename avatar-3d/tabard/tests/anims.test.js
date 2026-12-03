@@ -51,3 +51,26 @@ test('every attack named in the tables is a clip', () => {
   const all = new Set([...Object.keys(EXTRA), ...LIBRARY]);
   for (const list of [...Object.values(WEAPON_ATTACKS), ...Object.values(OFFHAND_ATTACKS), ...Object.values(LIBRARY_GROUPS)]) for (const n of list) assert.ok(all.has(n), n);
 });
+
+test('the bare-hands kit is split clip by clip for games (tools/anim-split.mjs), each copy the same as the kit', () => {
+  const kit = JSON.parse(readFileSync(join(T, 'data', 'anims', 'chibi-bare.json'), 'utf8'));
+  for (const [name, c] of Object.entries(EXTRA)) {
+    if (c.kit !== 'bare') continue;
+    const f = join(T, 'data', 'anims', 'chibi-bare', `${c.src}.json`);
+    assert.ok(existsSync(f), `${name}: ${f} (run tools/anim-split.mjs bare)`);
+    const one = JSON.parse(readFileSync(f, 'utf8'));
+    assert.deepEqual(one.rig, kit.rig, `${name}: rig`);
+    assert.equal(JSON.stringify(one.clips[c.src]), JSON.stringify(kit.clips[c.src]), `${name}: same frames as the kit (re-split after a re-bake)`);
+  }
+});
+
+test('every attack clip has a measured stroke for games (data/anims/strokes.json, tools/anim-strokes.mjs)', () => {
+  const S = JSON.parse(readFileSync(join(T, 'data', 'anims', 'strokes.json'), 'utf8')).clips;
+  for (const list of [...Object.values(WEAPON_ATTACKS), ...Object.values(OFFHAND_ATTACKS)]) for (const c of list) {
+    if (!EXTRA[c]) continue;
+    assert.ok(S[c], `${c}: stroke`);
+    assert.ok(S[c].contact > 0 && S[c].contact <= S[c].seconds, `${c}: contact inside the clip`);
+    assert.ok(['r', 'l'].includes(S[c].hand) && S[c].path.length >= 3, `${c}: hand + path`);
+  }
+  assert.equal(weaponKind('fal:spiked-club', 'Spiked Club'), 'haft', "the 'pike' in 'spiked' is not a spear");
+});

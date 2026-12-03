@@ -44,6 +44,17 @@ let LIB = null;
 export const srcKit = kit => { if (!SRC.has(kit)) SRC.set(kit, fetch(new URL(`data/anims/chibi-${kit}.json`, TABARD)).then(r => { if (!r.ok) throw new Error('no ' + kit); return r.json(); })); return SRC.get(kit); };
 const libData = () => LIB ??= new GLTFLoader().loadAsync(new URL('models/anims.glb', TABARD).href);
 const loadedKits = new Map();          // kit -> parsed file (sync access once fetched)
+// kits fetched one clip at a time (data/anims/chibi-<kit>/<clip>.json, tools/anim-split.mjs): the bare-hands kit is 1.3 MB
+// of emotes, work and fishing — a game that only wants a stagger, a fall and riding fetches those three (~70 kB)
+const SPLIT = new Set(['bare']);
+const CLIP_SRC = new Map();
+function srcClip(kit, src) {
+  const key = kit + '/' + src;
+  if (!CLIP_SRC.has(key)) CLIP_SRC.set(key, fetch(new URL(`data/anims/chibi-${kit}/${src}.json`, TABARD)).then(r => { if (!r.ok) throw new Error('no ' + key); return r.json(); }).then(f => {
+    const into = loadedKits.get(kit) || { ...f, clips: {} }; loadedKits.set(kit, into); Object.assign(into.clips, f.clips); return into;
+  }));
+  return CLIP_SRC.get(key);
+}
 const SHARED = new Map();              // body|clip|held -> built clip, shared by every character of that body (newest 400)
 /** How many clips were built (and their ms) vs taken from another character's build — games measure with this. */
 export const BUILD_STATS = { built: 0, shared: 0, ms: 0 };
@@ -656,7 +667,7 @@ export async function addAnims(t, opts = {}) {
     const k = keyFor(name);
     if (!cache.has(k)) {
       const kit = kitOf(name);
-      if (kit && !loadedKits.has(kit)) return null;
+      if (kit && !hasSrc(name)) return null;
       // characters of the same body holding the same things share one built clip (games: a crowd of heroes builds each
       // clip once, not once each; the build is 5-40 ms)
       const sk = bodyKey + '|' + k;
@@ -673,9 +684,14 @@ export async function addAnims(t, opts = {}) {
   }
   /** fetch the Chibi source files the named clips need (all extras when no list) */
   async function preload(names = Object.keys(EXTRA)) {
-    const kits = [...new Set(names.map(kitOf).filter(Boolean))];
-    await Promise.all(kits.map(async k => { if (!loadedKits.has(k)) loadedKits.set(k, await srcKit(k)); }));
+    const kits = [...new Set(names.filter(n => !SPLIT.has(kitOf(n))).map(kitOf).filter(Boolean))];
+    const split = [...new Set(names.filter(n => SPLIT.has(kitOf(n))))];
+    await Promise.all([
+      ...kits.map(async k => { if (!loadedKits.has(k)) loadedKits.set(k, await srcKit(k)); }),
+      ...split.map(async n => { if (!hasSrc(n)) await srcClip(kitOf(n), EXTRA[n].src); }),
+    ]);
   }
+  const hasSrc = name => { const kit = kitOf(name); if (name === 'bow') return loadedKits.has('bow'); return !!loadedKits.get(kit)?.clips?.[EXTRA[name].src]; };
   const basePlay = t.play.bind(t), baseDuration = t.duration.bind(t);
   const clipDesc = Object.getOwnPropertyDescriptor(t, 'clip');
   /** play a clip by name: an extra one (EXTRA), `runOld` (the library run) or any library clip */

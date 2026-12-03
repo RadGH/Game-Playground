@@ -33,6 +33,7 @@ export function open(app, opts = {}) {
           return `<button type="button" class="ow-menu-tile${n ? ' is-due' : ''}" data-win="${id}">${uiIcon(icon, 28)}<span>${esc(label)}</span>${k ? `<span class="ow-key">${esc(k)}</span>` : ''}${bubble(n, n ? WAIT_LABEL[id](n) : '')}</button>`;
         }).join('')}</div>` : ''}
         <div class="ow-menu-list">
+          ${where === 'play' ? row('emotes', glyph('hand', 20), 'Emotes', hintFor(app.bindings, 'emotes', dev) ? `<span class="ow-key">${esc(hintFor(app.bindings, 'emotes', dev))}</span>` : '') : ''}
           ${row('settings', glyph('gear', 20), 'Settings')}
           ${row('controls', glyph(dev === 'pad' ? 'pad' : 'keyboard', 20), 'Controls')}
           ${row('news', glyph('news', 20), "What's new", app.news?.unread ? '<span class="ow-menu-dot"></span>' : '')}
@@ -59,6 +60,7 @@ export function open(app, opts = {}) {
   }
   async function act(m) {
     if (m === 'resume') return w.close();
+    if (m === 'emotes') { w.close(); return app.openWindow('emotes'); }
     if (m === 'settings') return app.openWindow('settings');
     if (m === 'controls') return app.openWindow('controls');
     if (m === 'news') return app.news?.open();

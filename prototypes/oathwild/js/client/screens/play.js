@@ -39,6 +39,7 @@ import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
 import { fmt } from '../../../../../shared/format.js';
 import { usePlace, placeOf } from '../place.js';
 import { revivable } from '../play/revive.js';
+import { EMOTE } from '../../game/emotes.js';
 
 const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel' };
 const AIMED = new Set(['ground', 'cone', 'line']);
@@ -442,6 +443,7 @@ export async function show(app, { enter = null } = {}) {
     const name = WIN_OF[m.kind];
     if (name) { input.unlock(); app.openWindow(name, m); }
   }));
+  offs.push(app.on('emote', m => actors.get(m.who)?.emote(EMOTE[m.e])));   // a hero's wave, bow, sit… (win-emotes.js)
   offs.push(app.on('say', m => { app.play.hud.log(m.text, m.kind); if (['quest', 'found', 'level', 'good', 'gold', 'bad'].includes(m.kind) && m.kind !== 'gold') app.toast(m.text, m.kind); if (m.kind === 'quest' && /complete/i.test(m.text)) app.sfx('quest.complete'); if (m.kind === 'gold') app.sfx('coin'); }));
   offs.push(app.on('err', m => { if (m.code === 'version') return; app.toast(m.msg, 'bad', m.quiet ? 1600 : 2600); }));
   offs.push(app.on('leveled', m => { app.sfx('levelup'); app.toast(`Level ${m.level}!`, 'level'); }));
@@ -651,7 +653,7 @@ export async function show(app, { enter = null } = {}) {
 
   // ---------------------------------------------------------------- the HUD
   app.play = {
-    S, cam, slotDown, slotUp, cancelPlace, tapAt, placeAim, myForm, placing: () => placeSlot != null, ambient, villagers,
+    S, cam, moves, slotDown, slotUp, cancelPlace, tapAt, placeAim, myForm, placing: () => placeSlot != null, ambient, villagers,
     /** D9: drink the healing draught on the next step (the flask buttons; Q / L3 come through the bindings). */
     drink() { potionPress = true; },
     /** Where a world point is on screen (css px) or null — tests and game-eye aim taps with it. */
@@ -819,7 +821,7 @@ export async function show(app, { enter = null } = {}) {
     input.poll(dt);
     // one-shot presses are taken here (frame rate) and handed to the next step
     if (input.take('menu')) { if (windowsOpen()) closeAll(); else { input.unlock(); app.openWindow('menu', { where: 'play' }); } }
-    for (const w of ['bag', 'sheet', 'levelup', 'classes', 'talents', 'spellbook', 'quests', 'trade', 'map']) if (input.take(w)) { if (findWin(w)) findWin(w).close(); else { input.unlock(); app.openWindow(w); } }
+    for (const w of ['bag', 'sheet', 'levelup', 'classes', 'talents', 'spellbook', 'quests', 'trade', 'map', 'emotes']) if (input.take(w)) { if (findWin(w)) findWin(w).close(); else { input.unlock(); app.openWindow(w); } }
     if (input.take('dodge')) dodgePress = true;
     if (input.take('mount')) mountPress = true;
     if (input.take('power')) powerPress = true;

@@ -511,6 +511,10 @@ Files: `js/anims-catalog.js` (data only: KITS, EXTRA, TONES, weapon kinds, `atta
    it is sampled, because Chibi carries a weapon by what the hands hold), then one EXTRA row: Tabard name, kit, source,
    plain label, group, `hands` (one / two / dual / shield / focus / free / keep), optional `tone`, `gap`, `reach`.
    Run `node avatar-3d/tabard/tools/anim-bake.mjs <kit>` (browser lock; writes `data/anims/chibi-<kit>.json`).
+   The bare-hands kit (1.3 MB: emotes, work, fishing) is also kept clip by clip for games (`data/anims/chibi-bare/<clip>.json`,
+   `node avatar-3d/tabard/tools/anim-split.mjs bare` after a re-bake; anims-extra `SPLIT` fetches only the clips asked for).
+   Then `node avatar-3d/tabard/tools/anim-strokes.mjs` (browser lock): every attack clip's striking hand, blow moment
+   (`contact`) and stroke path in `data/anims/strokes.json` — games time hits and draw trails from it (Oathwild).
 2. **Check**: `node avatar-3d/tabard/tests/anim-round.mjs build` (every clip on both bodies: build time, leg / off-hand
    IK misses, wrist overflow, weapon-in-body left over), `… one <clip>` (a quick strip in `build/`), `… sheets [group]`,
    `… strips`, `… slide` (foot sliding for run / walk / old run). Then `qa.sh` — qa-anim plays every extra clip alone

@@ -411,8 +411,7 @@ into the body (not Blender files), so they were **recreated** with the `held` pi
   earlier pieces again (the quiver's arrows sprayed round the back; mirrored guards duplicated the whole sword). Now the
   new points are the ones appended after the piece started. The 43 fal-rebuild props were built before the fix: some may
   carry hidden duplicate geometry (extra triangles, same look); rebuilding one changes its shape and needs a repaint.
-- **Review:** `shots/chibi-weapons/chibi_before_after_*.png` (`tests/qa-chibi-thumbs.mjs` takes each Chibi original from
-  the Armory, piece alone, "This piece" camera → `build/chibi_thumbs/`; then `blender -b --python
+- **Review:** `shots/chibi-weapons/chibi_before_after_*.png` (`tests/qa-chibi-thumbs.mjs` builds each Chibi original the Armory's way — a Chibi 2.6 body with the item minus the body without it, drawn alone and lit → `build/chibi_thumbs/`; then `blender -b --python
   tools/blender/tb_chibi_sheet.py` lays Chibi | Tabard front + side), `shots/weapons-round/in_hand_*.png`
   (`tests/qa-weapons-shots.mjs`: both bodies, idle + attack, from the front; off-hand items with an Arming Sword, quivers
   from the back with a Yew Longbow).

@@ -24,7 +24,9 @@ for (const [name, size] of Object.entries(SIZES)) {
     const brandOn = () => page.evaluate(() => { let n = 0; window.__tabard.actors[0].group.traverse(o => { if (o.material?.userData?.brand?.brandOn.value) n++; }); return n; });
     expect(await brandOn()).toBeGreaterThan(0);
 
-    // field: quarters, then the second colour red
+    // field: quarters, then the second colour red (on a phone the list is folded: open it first, F13)
+    const div = page.locator('details[data-acc="b-div"]');
+    if (await div.getAttribute('open') === null) await div.locator('summary').click();
     await page.getByRole('button', { name: 'Quarters' }).click();
     await expect.poll(() => code(page)).toContain('_quarterly_');
     await page.getByRole('button', { name: 'Colour 2' }).click();

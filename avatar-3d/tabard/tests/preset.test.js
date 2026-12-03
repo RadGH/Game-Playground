@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRESET_FORMAT, PRESET_VERSION, SLOT_FALLBACK, CORE_SLOTS, normalizePreset, migratePreset, resolvePreset, tabardLook,
-  chibiLook, presetFromTabard, presetJSON } from '../js/preset.js';
+  chibiLook, presetFromTabard, presetJSON, displayOf, displayDiff, withLook, DISPLAY_DEFAULT } from '../js/preset.js';
+import { applyTraits, faceCoverOf, setMaterials, MATERIALS, ARMOUR_SLOTS } from '../js/traits.js';
 
 const T = join(dirname(fileURLToPath(import.meta.url)), '..');
 const items = JSON.parse(readFileSync(join(T, 'data', 'items.json'), 'utf8'));
@@ -91,8 +92,8 @@ test('migration: Tabard inputs ({ body, items, look }, { body, set }, a live act
   const d = migratePreset(null);
   assert.equal(d.body, 'male'); assert.deepEqual(Object.keys(d.slots).sort(), ['chest', 'feet', 'legs']);
   assert.deepEqual(migratePreset('{not json'), d);
-  const newer = migratePreset({ ...TRAVELLER, v: 3, somethingNew: 1 }, DATA);
-  assert.equal(newer.newer, 3); assert.equal(newer.slots.chest.item, 'hauberk_ironlink');   // read what we know
+  const newer = migratePreset({ ...TRAVELLER, v: 99, somethingNew: 1 }, DATA);
+  assert.equal(newer.newer, 99); assert.equal(newer.slots.chest.item, 'hauberk_ironlink');   // read what we know
 });
 
 test('resolve: the same traveller gives the same body, face and gear in the dressing room and in each game', () => {
@@ -180,4 +181,53 @@ test('a Wyrmroad hero in Chibi parts: its own mapping draws it, other games use 
   const odd = WR.presetFromLook(H, { ...look, top: { id: 'not_a_part' } }, DATA);
   const r = resolvePreset(odd, { data: DATA, maps: { chibi26: WR.wyrmroadMap(H) }, game: 'chibi26' });
   assert.deepEqual(r.missing.find(m => m.slot === 'chest'), { slot: 'chest', wanted: 'chibi26:not_a_part', standIn: 'tunic_wanderer' });
+});
+
+test('v3 display toggles: old looks load shown and closed; the toggles survive every path a look takes', () => {
+  assert.equal(PRESET_VERSION, 3);
+  for (const old of [{ ...TRAVELLER, v: 1 }, { ...TRAVELLER, v: 2, banner: null }]) {
+    const p = migratePreset(JSON.parse(JSON.stringify(old)), DATA);
+    assert.equal(p.v, 3); assert.deepEqual(displayOf(p), DISPLAY_DEFAULT);
+    assert.equal(p.slots.head.item, 'helm_kettle');                          // gear untouched
+  }
+  const hid = normalizePreset({ ...TRAVELLER, showHelm: false, showCape: false, faceOpen: true });
+  assert.deepEqual(displayOf(hid), { showHelm: false, showCape: false, faceOpen: true });
+  assert.equal(hid.slots.head.item, 'helm_kettle', 'a hidden helmet stays worn');
+  assert.deepEqual(migratePreset(presetJSON(hid), DATA), hid);               // round trip
+  const r = resolvePreset(hid, { data: DATA });
+  assert.equal(r.showHelm, false); assert.equal(r.showCape, false); assert.equal(r.faceOpen, true);
+  assert.ok(r.items.includes('helm_kettle') && r.items.includes('cape_wanderer'));
+  // junk is not a toggle
+  assert.deepEqual(displayOf(normalizePreset({ showHelm: 'no', showCape: 0, faceOpen: 'yes' })), DISPLAY_DEFAULT);
+  // a game's look carries only what differs; reading it back gives the toggles
+  assert.deepEqual(displayDiff(hid), { showHelm: false, showCape: false, faceOpen: true });
+  assert.deepEqual(displayDiff(normalizePreset(TRAVELLER)), {});
+  assert.equal(migratePreset({ body: 'male', skin: { color: '#e7b48f' }, showHelm: false }, DATA).showHelm, false);
+  // a live character's toggles become the preset's; withLook hands them to the traveller
+  const c = presetFromTabard({ body: 'male', worn: { head: 'helm_kettle' }, look: null, display: { showHelm: false, showCape: true, faceOpen: true } });
+  assert.equal(c.showHelm, false); assert.equal(c.faceOpen, true);
+  assert.equal(withLook(normalizePreset(TRAVELLER), c).showHelm, false);
+});
+
+test('item traits: every armour piece has a material, face covers are known, outfits list their materials', () => {
+  const D = { items: JSON.parse(JSON.stringify(items)), props: JSON.parse(readFileSync(join(T, 'data', 'props.json'), 'utf8')).props };
+  const traits = JSON.parse(readFileSync(join(T, 'data', 'item-traits.json'), 'utf8'));
+  applyTraits(D.items, D.props, traits);
+  for (const [id, it] of Object.entries(D.items.items)) if (ARMOUR_SLOTS.includes(it.slot)) assert.ok(MATERIALS.includes(it.material), `${id}: no material (data/item-traits.json)`);
+  for (const [pid, c] of Object.entries(traits.faceCovers)) {
+    assert.ok(D.props[pid], `face cover for a prop that does not exist: ${pid}`);
+    assert.ok(['visor', 'mask', 'fixed'].includes(c.kind), pid);
+    if (c.kind !== 'fixed') assert.ok(c.part && c.open, `${pid}: an opening cover needs part + open`);
+  }
+  const kind = id => faceCoverOf(D, id);
+  assert.deepEqual(kind('sallet_highmoor'), { kind: 'visor', canOpen: true });
+  assert.deepEqual(kind('helm_ironjaw'), { kind: 'visor', canOpen: true });
+  assert.deepEqual(kind('mask_nightjar'), { kind: 'mask', canOpen: true });
+  for (const m of ['mask_nightjar_red', 'mask_nightjar_black', 'mask_nightjar_face']) assert.equal(kind(m)?.canOpen, true, m);   // reskins share the cut
+  assert.deepEqual(kind('helm_bulwark'), { kind: 'fixed', canOpen: false });
+  assert.equal(kind('helm_kettle'), null);                                    // an open face
+  assert.equal(kind('sallet_highmoor_redmarch')?.kind, 'visor');               // faction reskin
+  assert.deepEqual(setMaterials(D, 'plate'), ['plate']);
+  assert.deepEqual(setMaterials(D, 'nightjar'), ['leather']);
+  assert.ok(setMaterials(D, 'knight').includes('mail') && setMaterials(D, 'knight').includes('plate'), 'Ironjaw knight: mail + plate');
 });

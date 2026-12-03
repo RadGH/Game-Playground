@@ -16,9 +16,12 @@
 //       "tool": { "ref": { "game": "farm", "id": "hoe_iron" } }   // a slot Tabard does not draw (yet): kept as is
 //     },
 //     "banner": { "format": "tabard-banner", "v": 1, "field": {…}, "layers": […], "border": null } | null,   // v2 (js/banner.js)
-//     "bannerOn": ["offhand", "back", "tabard", "chest"]      // v2: which pieces show the banner (shield, cape, tabard, crest)
+//     "bannerOn": ["offhand", "back", "tabard", "chest"],     // v2: which pieces show the banner (shield, cape, tabard, crest)
+//     "showHelm": true, "showCape": true, "faceOpen": false     // v3: display — helmet / cape shown, face cover open
 //   }
 // v2 (2026-12-03, banners): adds banner + bannerOn. A v1 look loads as v2 with no banner.
+// v3 (2026-12-03, F12 display toggles): adds showHelm, showCape (default true) and faceOpen (default false: visors down,
+// masks up). Hidden gear stays worn. A v1 / v2 look loads as v3 with everything shown and covers closed.
 //
 // A slot says what is worn as a Tabard item id (`item`), as the game's OWN item id (`ref`), or both. Each game keeps
 // its own mapping from its ids to Tabard ids and hands it in when the look is drawn (resolvePreset `maps`): its own
@@ -36,7 +39,19 @@
 import { normalizeBanner } from './banner.js';
 
 export const PRESET_FORMAT = 'tabard-look';
-export const PRESET_VERSION = 2;
+export const PRESET_VERSION = 3;
+/** Display defaults (v3): helmet and cape shown, face covers closed. */
+export const DISPLAY_DEFAULT = Object.freeze({ showHelm: true, showCape: true, faceOpen: false });
+/** { showHelm, showCape, faceOpen } from anything that carries them (a preset, a game's look); missing = the default. */
+export function displayOf(o) {
+  return { showHelm: o?.showHelm !== false, showCape: o?.showCape !== false, faceOpen: o?.faceOpen === true };
+}
+/** Only the display fields that differ from the default (what a game keeps in its look: nothing when all are default). */
+export function displayDiff(o) {
+  const d = displayOf(o), out = {};
+  for (const k of Object.keys(DISPLAY_DEFAULT)) if (d[k] !== DISPLAY_DEFAULT[k]) out[k] = d[k];
+  return out;
+}
 /** Pieces that can show the look's banner (Tabard slots; 'chest' = the crest on some chest armour). */
 export const BANNER_SLOTS = ['offhand', 'back', 'tabard', 'chest'];
 /** Slots every game should understand (Tabard's own plus room to grow: `tool`, `neck`, `waist`, `ring`… are kept). */
@@ -78,6 +93,7 @@ export function normalizePreset(p = {}) {
     slots: {},
     banner: normalizeBanner(p.banner ?? null),
     bannerOn: Array.isArray(p.bannerOn) ? BANNER_SLOTS.filter(s => p.bannerOn.includes(s)) : BANNER_SLOTS.slice(),
+    ...displayOf(p),
   };
   if (typeof p.name === 'string' && p.name.trim()) out.name = p.name.trim().slice(0, 40);
   for (const k of ['primary', 'secondary', 'accent']) { const c = hex(p.colors?.[k]); if (c) out.colors[k] = c; }
@@ -124,6 +140,7 @@ export function migratePreset(raw, data = null) {
     colors: { primary: L.cloth || raw.colour || L.top?.color, secondary: L.bottom?.color, accent: L.top?.color2 },
     slots,
     banner: raw.banner ?? L.banner ?? null,
+    ...displayOf({ ...L, ...raw }),   // a game look may carry the display toggles (Oathwild / Wyrmroad looks)
   };
   // Chibi 2.6 worn parts become refs in the 'chibi26' namespace (Wyrmroad's hd-models.json maps them to Tabard)
   const CHIBI = { hat: 'head', top: 'chest', bottom: 'legs', shoes: 'feet', cape: 'back', held: 'mainhand', offhand: 'offhand' };
@@ -149,7 +166,8 @@ function lookupOf(map, has) {
  *   data  Tabard data (loadTabardData() or { items: items.json }) — which item ids exist and their slots
  *   maps  { [game]: mapping } — each game's own mapping (see lookupOf); 'tabard' refs need none
  *   game  this game's name: its own refs are tried first
- * Returns { body, look, items: [Tabard ids], slots: { slot: id }, missing: [{ slot, wanted, standIn }], kept: [slot], banner, bannerOn }.
+ * Returns { body, look, items: [Tabard ids], slots: { slot: id }, missing: [{ slot, wanted, standIn }], kept: [slot], banner, bannerOn,
+ *   showHelm, showCape, faceOpen } (the last three go to createTabard as they are).
  */
 export function resolvePreset(preset, { data = null, maps = {}, game = null } = {}) {
   const p = preset?.format === PRESET_FORMAT && preset.v === PRESET_VERSION ? preset : migratePreset(preset, data);
@@ -173,7 +191,7 @@ export function resolvePreset(preset, { data = null, maps = {}, game = null } = 
     }
     if (pick) out[items[pick]?.slot || slot] = pick;
   }
-  return { body: p.body, look: tabardLook(p), items: Object.values(out), slots: out, missing, kept, banner: p.banner, bannerOn: p.bannerOn };
+  return { body: p.body, look: tabardLook(p), items: Object.values(out), slots: out, missing, kept, banner: p.banner, bannerOn: p.bannerOn, ...displayOf(p) };
 }
 
 /** The look Tabard's face + hair layers read (js/face.js, js/hair.js; the Chibi 2.6 face field names). */
@@ -201,7 +219,7 @@ export function chibiLook(preset, base = {}) {
 /** A v1 preset of a live createTabard() character (its body, what it wears, its look). `extra` adds refs / colours /
  *  a name: { name, colors, refs: { slot: { game, id } } }. */
 export function presetFromTabard(actor, extra = {}) {
-  const p = migratePreset({ body: actor.body, worn: actor.worn, look: actor.look || null, banner: actor.banner ?? null });
+  const p = migratePreset({ body: actor.body, worn: actor.worn, look: actor.look || null, banner: actor.banner ?? null, ...displayOf(actor.display) });
   if (actor.bannerOn) p.bannerOn = actor.bannerOn;
   if (!actor.look) { const d = normalizePreset({ body: actor.body }); p.skin = d.skin; p.face = d.face; p.hair = d.hair; }
   for (const [slot, ref] of Object.entries(extra.refs || {})) p.slots[slot] = { ...(p.slots[slot] || {}), ref };
@@ -227,10 +245,10 @@ export function readTraveller(data = null, store = globalThis.localStorage) {
 export function writeTraveller(preset, store = globalThis.localStorage) {
   try { if (!store) return false; store.setItem(TRAVELLER_KEY, presetJSON(preset)); return true; } catch { return false; }
 }
-/** `base` (its gear) wearing `from`'s looks: body, skin, face, hair, colours, banner and name. A game hands a new hero
+/** `base` (its gear) wearing `from`'s looks: body, skin, face, hair, colours, banner, display toggles and name. A game hands a new hero
  *  back to the traveller this way, so the dressing room keeps its outfit and only the looks change. */
 export function withLook(base, from) {
   const b = normalizePreset(base || migratePreset(null)), f = normalizePreset(from);
   return normalizePreset({ ...b, body: f.body, skin: f.skin, face: f.face, hair: f.hair, colors: { ...b.colors, ...f.colors },
-    banner: f.banner, bannerOn: f.bannerOn, ...(f.name ? { name: f.name } : {}) });
+    banner: f.banner, bannerOn: f.bannerOn, ...displayOf(f), ...(f.name ? { name: f.name } : {}) });
 }

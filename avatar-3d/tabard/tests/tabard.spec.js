@@ -6,7 +6,7 @@ const URL = 'avatar-3d/tabard/index.html';
 const ready = page => page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 90_000 });
 
 test('dressing room: a chest piece repaints the chest boxes and nothing else', async ({ page }) => {
-  await page.goto(URL + '?tab=dress&set=bare');
+  await page.goto(URL + '?tab=dress&set=bare&open=chest');   // ?open= opens a section (F13)
   await ready(page);
   const sample = () => page.evaluate(() => {
     const c = document.querySelector('#d-atlas canvas'), g = c.getContext('2d');
@@ -25,7 +25,7 @@ test('dressing room: a chest piece repaints the chest boxes and nothing else', a
 });
 
 test('dressing room: a robe turns its skirt on and hides boot cuffs; props hang on bones', async ({ page }) => {
-  await page.goto(URL + '?tab=dress&set=leather');
+  await page.goto(URL + '?tab=dress&set=leather&open=chest,offhand');
   await ready(page);
   const geo = () => page.evaluate(() => { const r = {}; window.__tabard.actors[0].root.traverse(o => { if (o.name.startsWith('geo_')) r[o.name] = o.visible; }); return r; });
   expect((await geo()).geo_bootcuff_l).toBe(true);
@@ -56,7 +56,7 @@ test('gear variants: a winged helm hides the hair, a fal.ai axe lands in the rig
 });
 
 test('hair: style chips and colour swatches change the hair layer; a hat tucks it, a closed helm hides it', async ({ page }) => {
-  await page.goto(URL + '?tab=dress&set=bare&body=male');
+  await page.goto(URL + '?tab=dress&set=bare&body=male&open=hair');
   await ready(page);
   await page.locator('#d-hair').getByRole('button', { name: 'Long', exact: true }).click();
   await page.waitForFunction(() => window.__tabard.actors[0].layers.hair.id === 'long');
@@ -118,6 +118,7 @@ test('armour sets tab: every new set on both bodies, before and after, a belt an
   await ready(page);
   expect(await page.evaluate(() => window.__tabard.actors.length)).toBe(4);
   const sets = await page.evaluate(() => Object.entries(window.__tabard.data.items.sets).filter(([, s]) => s.pilot).map(([id]) => id));
+  await page.locator('details[data-acc="s-sets"] summary').click();   // folded on a phone (F13)
   for (const id of sets) {
     const name = await page.evaluate(i => window.__tabard.data.items.sets[i].name, id);
     await page.locator('#s-sets').getByRole('button', { name, exact: true }).click();
@@ -156,7 +157,7 @@ test('capes: the split cape swings as two tails, the hooded cloak keeps its hood
 });
 
 test('motion picker: kinds of motion, an extra clip plays (weapon aimed, empty hands hide it), speed, phone fit', async ({ page }) => {
-  await page.goto(URL + '?tab=dress&set=knight');
+  await page.goto(URL + '?tab=dress&set=knight&open=motion');
   await ready(page);
   await page.getByRole('button', { name: 'Fits what you hold' }).click();
   await page.getByRole('button', { name: 'Shield bash' }).click();
@@ -215,5 +216,86 @@ test('weapon idles: standing with a bow, crossbow, great sword or staff plays it
     return { drawn, away, back: a._extra.current };
   });
   expect(auto).toEqual({ drawn: 'bowIdle', away: null, back: 'bowIdle' });
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});
+
+test('show switches (F12): hide the helmet and cape, open a visor and a mask; kept in the saved look and the link', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=highmoor');
+  await ready(page);
+  const st = () => page.evaluate(() => {
+    const a = window.__tabard.actors[0]; let head = 0, cape = 0, cover = null;
+    a.root.traverse(o => { if (/@Head$/.test(o.name)) head++; if (/^cape_/.test(o.name)) cape++; if (o.name === 'face_cover') cover = Math.round(o.rotation.x * 180 / Math.PI); });
+    return { head, cover, display: a.display, worn: a.worn.head, hair: a.layers.hair.rule ?? null, preset: window.__tabard.preset };
+  });
+  const sw = name => page.locator('#d-show').getByRole('switch', { name: new RegExp('^' + name) });
+  await page.evaluate(async () => { await window.__tabard.actors[0].equip('back', 'cape_herald'); });
+  let s0 = await st();
+  expect(s0.head).toBe(1); expect(s0.cover).toBe(0);
+  await sw('Face cover open').click();                                     // the sallet's visor tips up
+  await page.waitForFunction(() => window.__tabard.actors[0].display.faceOpen);
+  expect((await st()).cover).toBeLessThan(-30);
+  await sw('Show helmet').click();
+  await page.waitForFunction(() => !window.__tabard.actors[0].display.showHelm);
+  s0 = await st();
+  expect(s0.head).toBe(0); expect(s0.worn).toBe('sallet_highmoor');        // still worn, not shown
+  expect(s0.preset.showHelm).toBe(false); expect(s0.preset.v).toBe(3);
+  await expect(sw('Face cover open')).toHaveCount(0);                      // only while a helmet shows
+  expect(new globalThis.URL(page.url()).searchParams.get('helm')).toBe('0');
+  await sw('Show cape').click();
+  await page.waitForFunction(() => !window.__tabard.actors[0].display.showCape);
+  expect(await page.evaluate(() => window.__tabard.actors[0].debugCloths().length)).toBe(0);   // no cloth running
+  await sw('Show cape').click(); await sw('Show helmet').click();
+  await page.waitForFunction(() => window.__tabard.actors[0].display.showHelm && window.__tabard.actors[0].display.showCape);
+  expect(await page.evaluate(() => window.__tabard.actors[0].debugCloths().length)).toBe(1);
+  // a mask pulls down; the Bulwark great helm cannot open (its switch is off and disabled)
+  await page.evaluate(async () => { await window.__tabard.actors[0].equip('head', 'mask_nightjar'); });
+  await page.waitForFunction(() => { let y = null; window.__tabard.actors[0].root.traverse(o => { if (o.name === 'face_cover') y = o.position.y; }); return y !== null && y < 0.05; });
+  await page.locator('#d-slots details[data-acc="head"] summary').click();
+  await page.locator('#d-slots').getByRole('button', { name: 'Bulwark Greathelm' }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].worn.head === 'helm_bulwark');
+  await expect(sw('Face cover open')).toBeDisabled();
+  // a reload brings the look back with its switches
+  await page.goto(URL + '?tab=dress');
+  await ready(page);
+  expect((await st()).display.faceOpen).toBe(true);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});
+
+test('gear panel (F13): sections show the pick, material and weapon filters, find by name, one section at a time on a phone', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=highmoor');
+  await ready(page);
+  const head = page.locator('#d-slots details[data-acc="head"]');
+  await expect(head.locator('summary')).toContainText('Highmoor Sallet');
+  await expect(head.getByRole('button', { name: 'Bulwark Greathelm' })).toBeHidden();     // folded
+  await head.locator('summary').click();
+  await expect(head.getByRole('button', { name: 'Bulwark Greathelm' })).toBeVisible();
+  // material: leather leaves leather pieces (and the one worn now) in the armour lists; weapons are not filtered
+  await page.locator('#d-mat').getByRole('button', { name: 'Leather' }).click();
+  const names = await head.locator('.tb-acc-body .tb-chip').allTextContents();
+  const mats = await page.evaluate(n => n.filter(x => x !== 'None').map(x => Object.values(window.__tabard.data.items.items).find(it => it.name === x && it.slot === 'head')?.material), names);
+  expect(mats.filter(m => m !== 'leather')).toEqual(['plate']);            // only the sallet worn now
+  expect(new globalThis.URL(page.url()).searchParams.get('mat')).toBe('leather');
+  await page.locator('#d-mat').getByRole('button', { name: 'All' }).click();
+  // weapon kinds in the main hand
+  const main = page.locator('#d-slots details[data-acc="mainhand"]');
+  await main.locator('summary').click();
+  await main.locator('.tb-kinds').getByRole('button', { name: 'Bows', exact: true }).click();
+  const bows = await main.locator('.tb-acc-body > .tb-chips:not(.tb-kinds) .tb-chip').allTextContents();
+  expect(bows.length).toBeGreaterThan(2);
+  expect(bows.filter(b => b !== 'None' && b !== 'Arming Sword' && !/bow|recurve/i.test(b))).toEqual([]);
+  // find by name: only sections with a match stay, and they open
+  await page.locator('#d-find').fill('nightjar mask');
+  await expect(page.locator('#d-slots details[data-acc="chest"]')).toBeHidden();
+  await expect(head).toHaveAttribute('open', '');
+  await expect(head.getByRole('button', { name: 'Nightjar Mask', exact: true })).toBeVisible();
+  // the motion tab keeps working, the other tabs' lists fold too
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#d-find').fill('');
+  await page.locator('#d-slots details[data-acc="feet"] summary').click();
+  await expect(page.locator('#d-slots details[data-acc="feet"]')).toHaveAttribute('open', '');
+  await expect.poll(() => page.locator('.tb-pane[data-pane="dress"] details.tb-acc[open]').count()).toBe(1);   // phone: one at a time (the toggle event comes a moment after the tap)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  const tap = await page.locator('#d-slots details[data-acc="feet"] summary').boundingBox();
+  expect(tap.height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });

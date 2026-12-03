@@ -9,7 +9,7 @@ let bad = 0;
 for (const [name, vp] of [['desktop', { width: 1366, height: 860 }], ['phone', { width: 390, height: 844 }]]) {
   const page = await browser.newPage({ viewport: vp });
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await page.goto(`http://localhost:${port}/avatar-3d/tabard/index.html?tab=dress&body=male&set=nightjar`);
+  await page.goto(`http://localhost:${port}/avatar-3d/tabard/index.html?tab=dress&body=male&set=nightjar&open=cape`);   // the Cape cloth section opened (F13)
   await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });
   await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('back', 'cape_wanderer'); });
   const pick = async (box, label) => { await page.locator(`#${box} button`, { hasText: label }).first().click(); await page.waitForTimeout(300); };

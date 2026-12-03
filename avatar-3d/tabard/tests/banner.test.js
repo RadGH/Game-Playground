@@ -158,11 +158,11 @@ test('branded areas: every record points at a real prop; every cape and shield c
   }
 });
 
-test('preset v2 keeps the banner and where it shows; v1 looks load with no banner', () => {
-  assert.equal(PRESET_VERSION, 2);
+test('preset v2+ keeps the banner and where it shows; v1 looks load with no banner (v3: display toggles, preset.test.js)', () => {
+  assert.ok(PRESET_VERSION >= 2);
   const v1 = { format: 'tabard-look', v: 1, body: 'female', slots: { chest: { item: 'breastplate_highmoor' } } };
   const a = migratePreset(v1);
-  assert.equal(a.v, 2); assert.equal(a.banner, null); assert.deepEqual(a.bannerOn, BANNER_SLOTS);
+  assert.equal(a.v, PRESET_VERSION); assert.equal(a.banner, null); assert.deepEqual(a.bannerOn, BANNER_SLOTS);
   const b = generateBanner('Wren');
   const p = normalizePreset({ ...a, banner: encodeBanner(b), bannerOn: ['offhand', 'chest', 'bogus'] });
   assert.deepEqual(p.banner, b); assert.deepEqual(p.bannerOn, ['offhand', 'chest']);

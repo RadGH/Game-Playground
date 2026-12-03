@@ -4,15 +4,15 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { createScene } from '../../js/scene.js';
-import { createTabard, loadTabardData, CLIPS, CLIP_NAMES, TEXTURE_SHARING, sharedTextureStats } from './tabard.js';
+import { createTabard, loadTabardData, CLIPS, CLIP_NAMES, TEXTURE_SHARING, sharedTextureStats, MATERIALS, ARMOUR_SLOTS, setMaterials, faceCoverOf } from './tabard.js';
 import { FACE_OPTIONS, defaultLook } from './face.js';
-import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY } from './preset.js';
+import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY, displayOf } from './preset.js';
 import { fmt } from '../../../shared/format.js';
 import { bannerPage } from './banner-page.js';
 import { padNav } from './pad-nav.js';
 import { addAnims } from './anims-extra.js';
 import { CLOTH_STYLE, setClothWind } from './cloth.js';
-import { EXTRA, GROUP_ORDER, LIBRARY_GROUPS, attacksFor } from './anims-catalog.js';
+import { EXTRA, GROUP_ORDER, LIBRARY_GROUPS, attacksFor, weaponKind } from './anims-catalog.js';
 
 const q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
@@ -72,7 +72,11 @@ view.addTicker(dt => { if (T.__freeze) return; for (const a of T.actors) a.updat
 const HAIR_COLORS = [['Black', '#1d1714'], ['Dark brown', '#3b2618'], ['Brown', '#5a3a22'], ['Chestnut', '#7a4a2a'], ['Auburn', '#8a3a20'],
   ['Ginger', '#b4602c'], ['Honey', '#b8894a'], ['Blonde', '#d8b878'], ['Ash', '#9a8f80'], ['Grey', '#8a8a8a'], ['White', '#e8e4dc'],
   ['Teal', '#2f7f7a'], ['Violet', '#6a3f8f'], ['Rose', '#b04a6a']];
-const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', group: q.get('group') || null, speed: 1, cloth: q.get('cloth') || 'high', roam: q.get('roam') || 'stand', wind: q.get('wind') || 'calm', calm: 60, spin: false, actor: null, preset: null, missing: [] };
+const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', group: q.get('group') || null, speed: 1, cloth: q.get('cloth') || 'high', roam: q.get('roam') || 'stand', wind: q.get('wind') || 'calm', calm: 60, spin: false, actor: null, preset: null, missing: [],
+  // F12 display toggles (?helm=0 ?cape=0 ?face=1; a saved look brings its own) and F13 gear filters (?mat= ?q= ?open=)
+  display: { showHelm: q.get('helm') !== '0', showCape: q.get('cape') !== '0', faceOpen: q.get('face') === '1' },
+  mat: MATERIALS.includes(q.get('mat')) ? q.get('mat') : 'all', find: (q.get('q') || '').slice(0, 40), kinds: { mainhand: 'all', offhand: 'all' },
+  open: new Set((q.get('open') || '').split(',').filter(Boolean)) };
 // The traveller's look is kept as a shared appearance preset (js/preset.js) — the same JSON Oathwild and Wyrmroad read.
 // ?look=<preset JSON> loads one; with no ?set / ?hair / ?look the last look made here comes back (this browser only).
 const LOOK_KEY = TRAVELLER_KEY;   // 'tabard.look': the traveller Oathwild's and Wyrmroad's creators offer
@@ -80,7 +84,7 @@ const storeGet = () => { try { return localStorage.getItem(LOOK_KEY); } catch { 
 const storeSet = v => { try { if (v == null) localStorage.removeItem(LOOK_KEY); else localStorage.setItem(LOOK_KEY, v); } catch { /* private window: not kept */ } };
 {
   const saved = q.get('look') || (!q.get('set') && !q.get('hair') && !q.get('body') ? storeGet() : null);
-  if (saved) { dress.preset = migratePreset(saved, D); dress.body = dress.preset.body; dress.set = null; }
+  if (saved) { dress.preset = migratePreset(saved, D); dress.body = dress.preset.body; dress.set = null; if (!['helm', 'cape', 'face'].some(k => q.has(k))) dress.display = displayOf(dress.preset); }
 }
 async function showDress() {
   clearStage(); loading(true);
@@ -89,7 +93,7 @@ async function showDress() {
   const r = dress.preset ? resolvePreset({ ...dress.preset, body: dress.body }, { data: D }) : null;
   dress.missing = r ? r.missing : [];
   const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: 'idle', calm: dress.calm / 100, keepCanvas: true, clothDetail: dress.cloth === 'low' ? 'low' : 'high',
-    banner: r ? r.banner : dress.preset?.banner ?? null, bannerOn: r ? r.bannerOn : null });   // the atlas preview shows its live canvas; the look's banner
+    banner: r ? r.banner : dress.preset?.banner ?? null, bannerOn: r ? r.bannerOn : null, ...dress.display });   // the atlas preview shows its live canvas; the look's banner
   if (dress.hair && !r) await a.setLook({ ...(a.look || defaultLook(a.body)), hair: dress.hair });
   await addAnims(a);                                  // the extra clips (js/anims-extra.js): t.play knows them now
   a._mixer.timeScale = dress.speed;
@@ -129,23 +133,136 @@ function drawLookNote() {
 function drawDress() {
   const a = dress.actor; if (!a) return;
   chipsInto($('#d-body'), Object.entries(BODY_NAMES), id => id === dress.body, id => { dress.body = id; if (dress.actor) { dress.preset = presetFromTabard(dress.actor, { colors: dress.preset?.colors }); dress.preset.body = id; dress.preset.face = normalizePreset({ body: id }).face; } showDress(); });   // gear, skin and hair stay; the face starts from that body's own
-  chipsInto($('#d-sets'), Object.entries(D.items.sets).map(([id, s]) => [id, s.name]), id => id === dress.set,
-    async id => { dress.set = id; await a.wearSet(id); drawDress(); keepLook(); });
-  const worn = a.worn;
-  $('#d-slots').replaceChildren(...SLOT_ORDER.map(slot => {
-    const row = document.createElement('div'); row.className = 'tb-slot';
-    const name = document.createElement('span'); name.textContent = D.items.slots[slot].name;
-    const chips = document.createElement('div'); chips.className = 'tb-chips';
-    const options = [[null, 'None'], ...Object.entries(D.items.items).filter(([, it]) => it.slot === slot).map(([id, it]) => [id, it.name])];
-    for (const [id, label] of options) chips.append(chip(label, (worn[slot] || null) === id, async () => { dress.set = null; await a.equip(slot, id); drawDress(); keepLook(); }));
-    row.append(name, chips); return row;
-  }));
+  drawShow(a); drawGear(a);
   drawHair(a); drawFace(a);
   drawMotion(a); drawCloth(a);
   $('#d-calm').value = dress.calm; $('#d-calm-out').textContent = `${fmt(dress.calm, { decimals: 0 })}%`;
-  const s = a.stats();
-  statsInto($('#d-stats'), [['Triangles', fmt(s.triangles, { decimals: 0 })], ['Draw calls', fmt(s.draws, { decimals: 0 })],
-    ['Bones', fmt(s.bones, { decimals: 0 })], ['Body texture', s.texture + ' px']]);
+  drawDressStats(a);
+}
+const setDressQ = (k, v) => { const u = new URL(location.href); if (v == null || v === '') u.searchParams.delete(k); else u.searchParams.set(k, v); history.replaceState(null, '', u); };
+/** A section header's "current pick": a name, and a colour square when the pick has one (hair colour, skin). */
+function pickLabel(el, text, color = null, mat = null) {
+  if (!el) return;
+  const parts = [];
+  if (color) { const i = document.createElement('i'); i.style.background = color; parts.push(i); }   // dynamic colour: inline on purpose
+  const t = document.createElement('span'); t.textContent = text; parts.push(t);
+  if (mat) { const m = document.createElement('i'); m.className = `tb-mat-tag ${mat}`; m.textContent = MAT_NAMES[mat]; parts.push(m); }
+  el.replaceChildren(...parts);
+}
+/**
+ * Sections (<details class="tb-acc" data-acc>) in `root`: open ones are kept in `openSet` (redraws keep them open, ?open=
+ * keeps them in the link); on a phone opening one closes the others, so the list you are in stays on screen.
+ */
+const NARROW = matchMedia('(max-width: 899px)');
+function wireSections(root, openSet, changed) {
+  root.addEventListener('toggle', e => {
+    const d = e.target; if (!d.matches?.('details.tb-acc[data-acc]')) return;
+    const k = d.dataset.acc;
+    if (d.open && !openSet.has(k)) {
+      openSet.add(k);
+      if (NARROW.matches) for (const o of root.querySelectorAll('details.tb-acc[data-acc][open]')) if (o !== d) { openSet.delete(o.dataset.acc); o.open = false; }
+      changed(k);
+    } else if (!d.open && openSet.has(k)) { openSet.delete(k); changed(k); }
+  }, true);
+  for (const d of root.querySelectorAll('details.tb-acc[data-acc]')) d.open = openSet.has(d.dataset.acc);
+}
+const MAT_NAMES = { cloth: 'Cloth', leather: 'Leather', mail: 'Mail', plate: 'Plate' };
+// weapon kinds for the hands' filter (anims-catalog.js weaponKind), in the order they are offered
+const KIND_NAMES = { sword: 'Swords', haft: 'Axes and maces', dagger: 'Daggers', spear: 'Spears', staff: 'Staffs', wand: 'Wands', bow: 'Bows',
+  crossbow: 'Crossbows', twohander: 'Two-handed', shield: 'Shields', orb: 'Orbs', tome: 'Books', lantern: 'Lanterns', quiver: 'Quivers' };
+/** Show: helmet, cape, face cover (F12). Live on the character (setDisplay), kept in the look. */
+function drawShow(a) {
+  const d = dress.display, cover = faceCoverOf(D, a.worn.head);
+  const sw = (key, label, help, on, disabled, flip) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tb-switch'; b.dataset.k = key;
+    b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(on)); b.disabled = !!disabled;
+    const t = document.createElement('span'); t.textContent = label;
+    if (help) { const sm = document.createElement('small'); sm.textContent = help; t.append(sm); }
+    b.append(t); b.addEventListener('click', flip); return b;
+  };
+  const set = async patch => {
+    Object.assign(dress.display, patch);
+    setDressQ('helm', dress.display.showHelm ? null : '0'); setDressQ('cape', dress.display.showCape ? null : '0'); setDressQ('face', dress.display.faceOpen ? '1' : null);
+    await a.setDisplay(dress.display); drawShow(a); drawDressStats(a); keepLook();
+  };
+  const coverHelp = !cover ? 'This headpiece leaves the face open'
+    : !cover.canOpen ? 'This helmet is closed all round: it stays shut'
+    : cover.kind === 'mask' ? (d.faceOpen ? 'Mask pulled down to the neck' : 'Mask over the nose and mouth') : (d.faceOpen ? 'Visor raised' : 'Visor down over the face');
+  const rows = [
+    sw('helm', 'Show helmet', a.worn.head ? null : 'Nothing worn on the head', d.showHelm, false, () => set({ showHelm: !d.showHelm })),
+    sw('cape', 'Show cape', a.worn.back ? null : 'No cape worn', d.showCape, false, () => set({ showCape: !d.showCape })),
+  ];
+  if (d.showHelm) rows.push(sw('face', 'Face cover open', coverHelp, d.faceOpen, !cover?.canOpen, () => set({ faceOpen: !d.faceOpen })));
+  $('#d-show').replaceChildren(...rows);
+  $('#d-show-note').textContent = d.showHelm ? '' : 'The helmet is still worn, just not shown: the hair shows instead.';
+}
+/** Does an item pass the gear filters? (material on armour slots + outfits, weapon kind on the hands, words in the name) */
+function passes(id, slot) {
+  const it = D.items.items[id];
+  if (dress.mat !== 'all' && ARMOUR_SLOTS.includes(slot) && it.material !== dress.mat) return false;
+  const k = dress.kinds[slot]; if (k && k !== 'all' && weaponKind(id, it.name) !== k) return false;
+  return words(it.name);
+}
+const words = name => !dress.find.trim() || dress.find.toLowerCase().split(/\s+/).filter(Boolean).every(w => name.toLowerCase().includes(w));
+/** Gear: material chips, the Outfit section and one section per slot (current pick in its header). */
+function drawGear(a) {
+  if (!a) return;
+  const keepFocus = document.activeElement?.closest?.('.tb-gear') ? [document.activeElement.closest('details')?.dataset.acc, document.activeElement.dataset.k] : null;
+  chipsInto($('#d-mat'), [['all', 'All'], ...MATERIALS.map(m => [m, MAT_NAMES[m]])], id => id === dress.mat, id => { dress.mat = id; setDressQ('mat', id === 'all' ? null : id); drawGear(a); });
+  const searching = !!dress.find.trim();
+  let shownSections = 0;
+  // Outfit
+  const sets = Object.entries(D.items.sets).filter(([id, st]) => (dress.mat === 'all' || setMaterials(D, id).includes(dress.mat) || id === dress.set) && (words(st.name) || id === dress.set));
+  const outfit = $('details[data-acc="outfit"]');
+  chipsInto($('#d-sets'), sets.map(([id, st]) => [id, st.name]), id => id === dress.set, async id => { dress.set = id; await a.wearSet(id); drawDress(); keepLook(); });
+  pickLabel($('#d-sets-pick'), D.items.sets[dress.set]?.name || 'Mixed pieces', null, dress.set ? setMaterials(D, dress.set)[0] : null);
+  $('#d-sets-n').textContent = fmt(sets.length, { decimals: 0 });
+  outfit.hidden = searching && !sets.some(([, st]) => words(st.name));
+  if (!outfit.hidden) shownSections++;
+  // one section per slot
+  const worn = a.worn;
+  $('#d-slots').replaceChildren(...SLOT_ORDER.map(slot => {
+    const all = Object.entries(D.items.items).filter(([, it]) => it.slot === slot);
+    const list = all.filter(([id]) => passes(id, slot) || id === worn[slot]);
+    const det = document.createElement('details'); det.className = 'tb-acc'; det.dataset.acc = slot;
+    const sum = document.createElement('summary');
+    const nm = document.createElement('span'); nm.className = 'tb-acc-name'; nm.textContent = D.items.slots[slot].name;
+    const pk = document.createElement('span'); pk.className = 'tb-acc-pick';
+    const cur = worn[slot] && D.items.items[worn[slot]];
+    pickLabel(pk, cur ? cur.name : 'None', null, cur?.material || null);
+    const n = document.createElement('span'); n.className = 'tb-acc-n'; n.textContent = fmt(list.filter(([id]) => passes(id, slot)).length, { decimals: 0 });
+    sum.append(nm, pk, n); det.append(sum);
+    const body = document.createElement('div'); body.className = 'tb-acc-body';
+    if (slot === 'mainhand' || slot === 'offhand') {   // weapon kinds present in this hand
+      const kinds = [...new Set(all.map(([id, it]) => weaponKind(id, it.name)).filter(Boolean))].sort((x, y) => Object.keys(KIND_NAMES).indexOf(x) - Object.keys(KIND_NAMES).indexOf(y));
+      if (kinds.length > 1) {
+        const row = document.createElement('div'); row.className = 'tb-chips tb-kinds'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', `${D.items.slots[slot].name}: kind`);
+        chipsInto(row, [['all', 'All'], ...kinds.map(k => [k, KIND_NAMES[k] || k])], k => k === dress.kinds[slot], k => { dress.kinds[slot] = k; drawGear(a); });
+        body.append(row);
+      }
+    }
+    const chips = document.createElement('div'); chips.className = 'tb-chips';
+    for (const [id, label] of [[null, 'None'], ...list.map(([id, it]) => [id, it.name])]) {
+      const c = chip(label, (worn[slot] || null) === id, async () => { dress.set = null; await a.equip(slot, id); drawDress(); keepLook(); });
+      c.dataset.k = id || 'none'; chips.append(c);
+    }
+    if (!list.length) { const p = document.createElement('p'); p.className = 'tb-acc-empty'; p.textContent = 'Nothing here matches the filter.'; body.append(p); }
+    body.append(chips); det.append(body);
+    const matches = list.some(([id]) => passes(id, slot));
+    det.hidden = searching && !matches;
+    if (!det.hidden) shownSections++;
+    det.open = dress.open.has(slot);
+    return det;
+  }));
+  // a search opens what it found (on a phone, the first section only)
+  if (searching) {
+    const hits = [...$('#d-gear').querySelectorAll('details.tb-acc[data-acc]')].filter(d => !d.hidden);
+    for (const d of NARROW.matches ? hits.slice(0, 1) : hits) if (!d.open) { dress.open.add(d.dataset.acc); d.open = true; }
+  }
+  const note = $('#d-find-note');
+  note.hidden = !searching && dress.mat === 'all';
+  note.textContent = searching && !shownSections ? `No gear is called “${dress.find.trim()}”.` : dress.mat !== 'all' ? `Showing ${MAT_NAMES[dress.mat].toLowerCase()} armour: outfits and the armour pieces. Weapons, capes and hair are not filtered.` : '';
+  if (keepFocus) $(`#d-gear details[data-acc="${keepFocus[0]}"] [data-k="${keepFocus[1]}"]`)?.focus();
 }
 /** Moving about for the cape: run a 3 m circle, or run 2.2 s, stop 1.4 s, turn round; the camera follows. true = it moved. */
 function roamStep(a, R, dt) {
@@ -177,6 +294,7 @@ function drawCloth(a) {
     drawCloth(a);
   });
   chipsInto($('#d-wind'), WINDS.map(([k, l]) => [k, l]), id => id === dress.wind, id => { dress.wind = id; setQ('wind', id); setClothWind({ strength: WINDS.find(w => w[0] === id)[2] }); drawCloth(a); });
+  $('#d-cloth-pick').textContent = `${CLOTHS.find(c => c[0] === dress.cloth)?.[1] || ''} · ${WINDS.find(w => w[0] === dress.wind)?.[1] || ''}`;
 }
 /** Motion: group chips, the group's clips, speed. */
 function drawMotion(a) {
@@ -200,6 +318,7 @@ function drawHair(a) {
     drawHair(a); drawDressStats(a); keepLook();
   };
   chipsInto($('#d-hair'), Object.entries(H.styles).map(([id, st]) => [id, st.name]), id => id === (H.id || 'bald'), id => pick({ ...cur(), id }));
+  pickLabel($('#d-hair-pick'), H.styles[H.id || 'bald']?.name || 'None', cur().color);
   $('#d-hair-color').replaceChildren(...HAIR_COLORS.map(([name, hex]) => {
     const b = document.createElement('button'); b.className = 'tb-swatch' + (cur().color === hex ? ' on' : '');
     b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(cur().color === hex));
@@ -237,6 +356,8 @@ function drawFace(a) {
     }
     row.append(name, box); return row;
   }));
+  const L = look(), eyes = FACE_OPTIONS.eyes.find(([v]) => v === L.eyes?.id)?.[1];
+  pickLabel($('#d-face-pick'), [eyes && `${eyes} eyes`, FACE_OPTIONS.facialHair.find(([v]) => v === L.facialHair?.id && v !== 'none')?.[1]].filter(Boolean).join(', ') || 'Skin, eyes, brows', L.skin?.color);
 }
 function drawDressStats(a) {
   const s = a.stats();
@@ -250,7 +371,12 @@ $('#d-look-copy')?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(presetJSON(dress.preset)); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; }
   setTimeout(() => { b.textContent = 'Copy look'; }, 1600);
 });
-$('#d-look-reset')?.addEventListener('click', () => { storeSet(null); dress.preset = null; dress.missing = []; dress.set = 'plate'; dress.hair = null; showDress(); });
+$('#d-look-reset')?.addEventListener('click', () => { storeSet(null); dress.preset = null; dress.missing = []; dress.set = 'plate'; dress.hair = null; dress.display = { showHelm: true, showCape: true, faceOpen: false }; showDress(); });
+// find by name: redraw the gear lists as you type (sections with a match open)
+$('#d-find').value = dress.find;
+$('#d-find').addEventListener('input', e => { dress.find = e.target.value.slice(0, 40); setDressQ('q', dress.find || null); drawGear(dress.actor); });
+// sections: remember which are open; on a phone one at a time
+wireSections($('.tb-pane[data-pane="dress"]'), dress.open, key => setDressQ('open', [...dress.open].join(',') || null));
 
 // ------------------------------------------------------------------ armour sets (armour pilot 2026-12-02)
 // Each new set (items.json sets with `pilot`: the armour type, whose old set of the same id is the "before") on both
@@ -454,6 +580,20 @@ async function setTab(tab) {
   T.ready = true;
 }
 for (const b of document.querySelectorAll('.tb-tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab));
+// the other tabs' long lists fold the same way; a header marked data-auto shows the list's chosen tile or chip
+for (const pane of ['sets', 'banner', 'factions']) {   // open on a wide screen (few lists), folded on a phone
+  const el = document.querySelector(`.tb-pane[data-pane="${pane}"]`);
+  wireSections(el, new Set(NARROW.matches ? [] : [...el.querySelectorAll('details.tb-acc[data-acc]')].map(d => d.dataset.acc)), () => {});
+}
+function autoPicks() {
+  for (const el of document.querySelectorAll('.tb-acc-pick[data-auto]')) {
+    const on = el.closest('details').querySelector('.tb-acc-body .on, .tb-acc-body [aria-checked="true"]');
+    const t = on ? on.textContent.trim() : '';
+    if (el.textContent !== t) el.textContent = t;   // only on a change: this observer sees its own writes
+  }
+}
+let autoQueued = false;
+new MutationObserver(() => { if (!autoQueued) { autoQueued = true; requestAnimationFrame(() => { autoQueued = false; autoPicks(); }); } }).observe(document.querySelector('.tb-side'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 T.stats = () => T.actors.map(a => a.stats());
 padNav({ root: document.querySelector('.tb-side'), tabs: document.querySelector('.tb-tabs') });
 await setTab(SHOW[q.get('tab')] ? q.get('tab') : 'dress');

@@ -19,6 +19,8 @@ export function createRules(data, { seed = 1 } = {}) {
   const balance = structuredClone(data.balance);
   balance.player = { ...balance.player, ...strip(data.attributes.farholdPlayer) };
   balance.enemies = { ...balance.enemies, ...strip(data.combat.farholdEnemies) };
+  // named armour sets (data/armour-sets.json, 2026-12-03): their bases join Emberveil's armour bases, in memory only
+  for (const [k, b] of Object.entries(strip(data.armourSets?.bases))) data.items.armorBases[k] = { ...b };
   const rpg = new Rpg(data.items, balance);
 
   // statuses: Farhold's rows plus Oathwild's extra rows and display fields (auras.json)

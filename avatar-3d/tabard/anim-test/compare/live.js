@@ -7,6 +7,7 @@ import { createTabard, loadTabardData } from '../../js/tabard.js';
 import { addAnims } from '../medium/tabard-anims.js';
 import { addAnimTestClips } from '../xhigh/retarget.js';
 import { wieldOffhand, rigBow } from '../xhigh/extras.js';
+import { addAnims as addRound } from '../../js/anims-extra.js';
 
 const $ = s => document.querySelector(s);
 const D = await loadTabardData();
@@ -24,7 +25,22 @@ const TESTS = {
   bow: { label: 'Bow: draw, hold, release', items: [...LEATHER, 'bow_horn'], a: 'bow', b: 'xh_bow', once: true, bow: true },
   run: { label: 'New grounded run', items: LEATHER, a: 'run2', b: 'xh_run' },
   oldrun: { label: 'Old run (today\'s, same both sides)', items: LEATHER, a: null, b: null, lib: 'run' },
+  // animation round (2026-12-03): the finished run and bow next to what they replace (not blind: each side is named)
+  newRun: { label: 'Run: old vs NEW', items: LEATHER, sides: ['lib:run', 'round:run'], names: ['Old run (library)', 'New run'] },
+  newRunB: { label: 'Run: test B vs NEW', items: LEATHER, sides: ['b:xh_run', 'round:run'], names: ['Test B run', 'New run'] },
+  newBowA: { label: 'Bow: test A vs NEW', items: [...LEATHER, 'bow_horn'], sides: ['a:bow', 'round:bow'], names: ['Test A bow', 'New bow'], once: true, bow: true },
+  newBowB: { label: 'Bow: test B vs NEW', items: [...LEATHER, 'bow_horn'], sides: ['b:xh_bow', 'round:bow'], names: ['Test B bow', 'New bow'], once: true, bow: true },
 };
+/** one side of a named comparison: 'lib:<clip>' library, 'a:<clip>' test A, 'b:<clip>' test B, 'round:<clip>' the finished clips */
+async function makeNamed(body, test, i) {
+  const T = TESTS[test], [kind, clip] = T.sides[i].split(':');
+  if (kind === 'a') { const s = await makeA(body, test); return { ...s, dur: s.t._ax.duration(clip), play: () => s.t._ax.play(clip, 0) }; }
+  if (kind === 'b') { const s = await makeB(body, test); return { ...s, dur: s.kit.clips[clip].duration, play: () => s.t.play(clip, 0) }; }
+  const t = await createTabard({ body, items: T.items, clip: 'idle', calm: 0.6, texSize: 1024 });
+  if (kind === 'lib') return { t, dur: null, play: () => t.play(clip, 0) };
+  const x = await addRound(t); await x.preload([clip]);
+  return { t, dur: x.duration(clip), play: () => t.play(clip, 0) };
+}
 const BODIES = { male: 'Man', female: 'Woman' };
 const SPEEDS = [[1, 'Normal'], [0.5, 'Half'], [0.25, 'Quarter']];
 const state = { test: 'twohand', body: 'male', speed: 1, paused: false };
@@ -33,10 +49,10 @@ const state = { test: 'twohand', body: 'male', speed: 1, paused: false };
 async function makeA(body, test) {
   const T = TESTS[test];
   const t = await createTabard({ body, items: T.items, clip: 'idle', calm: 0.6, texSize: 1024 });
-  const x = await addAnims(t);
+  const x = await addAnims(t); t._ax = x;
   if (T.dual) x.offhandCopy(true);
   return {
-    t, dur: T.lib ? null : x.duration(T.a),
+    t, dur: T.lib || !T.a ? null : x.duration(T.a),
     play: () => (T.lib ? t.play(T.lib, 0) : x.play(T.a, 0)),
   };
 }
@@ -48,7 +64,7 @@ async function makeB(body, test) {
   if (T.dual) await wieldOffhand(t, kit.weapons.xh_dual.off);
   if (T.bow) bow = rigBow(t, kit);
   const up = t.update; t.update = dt => { up(dt); bow?.update(); };
-  return { t, dur: T.lib ? null : kit.clips[T.b].duration, play: () => t.play(T.lib || T.b, 0) };
+  return { t, kit, dur: T.lib || !T.b ? null : kit.clips[T.b].duration, play: () => t.play(T.lib || T.b, 0) };
 }
 
 // ---- drawing: one renderer, two halves, one camera
@@ -85,7 +101,9 @@ function restart() { clock = 0; wait = 0; for (const s of sides) if (s.a) { s.a.
 let loading = 0;
 async function load() {
   const my = ++loading; $('#status').textContent = 'Loading…';
-  const made = await Promise.all(sides.map(s => s.make(state.body, state.test)));
+  const T = TESTS[state.test];
+  const made = await Promise.all(sides.map((s, i) => T.sides ? makeNamed(state.body, state.test, i) : s.make(state.body, state.test)));
+  document.querySelectorAll('.side-label').forEach((el, i) => { el.textContent = T.names ? T.names[i] : 'AB'[i]; });
   if (my !== loading) { made.forEach(m => m.t.dispose?.()); return; }
   sides.forEach((s, i) => { if (s.a) { s.scene.remove(s.a.t.group); s.a.t.dispose?.(); } s.a = made[i]; s.scene.add(made[i].t.group); });
   restart(); $('#status').textContent = ''; drawUI();

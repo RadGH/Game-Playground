@@ -85,6 +85,17 @@ def place_matrix(pr, pivot):
             @ Matrix.Translation(-pivot))
 
 
+def seat_matrix(pr):
+    """A shoulder guard's seat on the shoulder (data/props.json place.seat, F2 2026-12-03; also held items on a grip), in the pad's own frame (x out,
+    y back, z up; the right pad is the left one mirrored, so the same numbers work on both): roll = degrees the OUTER side
+    goes down about the front-back axis through the socket (the pads sat level and their inner edge floated off the
+    shoulder with a gap underneath), pitch = degrees about the side axis, dx / dy / dz = metres. A rigid move, so the
+    painting still fits. Picked with tests/qa-pauldron-gap.mjs TRY=…"""
+    st = pr.get("place", {}).get("seat") or {}
+    return (Matrix.Translation(Vector((st.get("dx", 0), st.get("dy", 0), st.get("dz", 0))))
+            @ Matrix.Rotation(math.radians(st.get("roll", 0)), 4, "Y") @ Matrix.Rotation(math.radians(st.get("pitch", 0)), 4, "X"))
+
+
 # ------------------------------------------------------------------ eyes (the eye-clearance check)
 _EYES = {}
 def find_eyes(body, o, hb):
@@ -1666,7 +1677,7 @@ elif cmd == "sockets":
                     loc = hw("upperarm" + sd) + Vector((0.0, 0.0, 0.035))
                     s = 1.0 if body == "male" else 0.88
                     m = M(loc, (sg, 0, 0), (0, 1, 0), (0, 0, 1), s)       # the right one is the left one mirrored
-                    socks.append(("clavicle" + sd, m))
+                    socks.append(("clavicle" + sd, m @ seat_matrix(pr)))
             elif a in ("waist", "forearm", "shin"):
                 # a band round the hips / a forearm / a shin: the frame limb_fit measured in (limb_frame), scaled per body
                 # sideways by its radius scale and along the bone by its length ratio; the right side is mirrored
@@ -1708,7 +1719,12 @@ elif cmd == "sockets":
         res[body]["_grips"] = grips
         # held items (fal rebuild 2026-12-03): exactly the fal grip they replace (place.grip; palm_r / palm_l / forearm_l, or
         # pole_r for staffs and spears), so the catalog can point at the new model with nothing else changed
+        # place.seat on a held item (lanterns, the Open Codex — 2026-12-03): the same rigid move on top of the grip, in the
+        # item's own frame (y = away from the body with the arm hanging; pitch tips the item's top away from the thigh)
+        unlist = lambda l: Matrix([[l[c * 4 + r] for c in range(4)] for r in range(4)])
         for pid, pr in PROPS.items():
-            if pr["place"]["anchor"] == "grip": res[body][pid] = grips[pr["place"]["grip"]]
+            if pr["place"]["anchor"] != "grip": continue
+            g = grips[pr["place"]["grip"]]
+            res[body][pid] = [{"bone": x["bone"], "matrix": [round(v_, 5) for v_ in mlist(unlist(x["matrix"]) @ seat_matrix(pr))]} for x in g] if pr["place"].get("seat") else g
     json.dump(res, open(os.path.join(OUT, "sockets.json"), "w"), indent=1)
     print("RES sockets", list(res["male"]))

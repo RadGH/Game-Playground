@@ -9,12 +9,15 @@
 //       { "charge": "fess", "color": "#d9a62b" },                                     // an ordinary: spans the field
 //       { "charge": "stag", "color": "#e8e4d8", "x": 0.5, "y": 0.45, "scale": 0.62, "mirror": false, "rot": 0 }
 //     ],
-//     "border": { "color": "#d9a62b", "width": 0.08 }                                  // or null
+//     "border": { "color": "#d9a62b", "width": 0.08 },                                 // or null
+//     "shape":  "swallowtail"                                                         // optional (F5, 2026-12-03): see BANNER_SHAPES
 //   }
 //
 // x / y: the charge's centre as a share of the field's width / height (0 = left / top); scale: its size as a share of
 // the field's shorter side; mirror: faces the other way; rot: degrees clockwise. Colours are any #rrggbb; the editor
 // offers PALETTE (heraldic metals and colours).
+// shape: the banner's outline on cloth — capes, tabards and chest crests (BANNER_SHAPES). Absent = each item's own outline
+// (the look before shapes existed). Shields always keep their own outline (a kite shield shows a kite).
 //
 //   normalizeBanner(raw)            → a clean v1 banner (drops anything malformed; null stays null)
 //   encodeBanner(b) / decodeBanner(s) → a short URL- and preset-safe code ("1_quarterly_re-si_fess.go~stag.si.50.45.62_go.8")
@@ -57,6 +60,22 @@ export function luma(hex) {
   const n = parseInt(String(hex).slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
+
+// ------------------------------------------------------------------ banner shapes (F5, owner 2026-12-03)
+/** id → { name, code: its 2-letter form in banner codes }. Used on capes, tabards and chest crests; never on shields. */
+export const BANNER_SHAPES = {
+  heater:      { name: 'Heater', code: 'he' },
+  kite:        { name: 'Kite', code: 'ki' },
+  square:      { name: 'Square', code: 'sq' },
+  round:       { name: 'Round', code: 'ro' },
+  pennant:     { name: 'Pennant', code: 'pe' },
+  swallowtail: { name: 'Swallowtail', code: 'sw' },
+  gonfalon:    { name: 'Hanging banner', code: 'go' },
+};
+const SHAPE_BY_CODE = new Map(Object.entries(BANNER_SHAPES).map(([id, s]) => [s.code, id]));
+/** The outline a banner takes on an item field: the banner's own shape on cloth, the field's own (a shield's outline,
+ *  'poly') when `own` is true or the banner has none. */
+export const fieldShape = (banner, shape, own = false) => (!own && banner?.shape && BANNER_SHAPES[banner.shape] ? banner.shape : shape);
 
 // ------------------------------------------------------------------ divisions of the field
 /** id → { name, colors: how many colours it uses }. Drawn by paintField. */
@@ -262,10 +281,12 @@ export function normalizeBanner(raw) {
     out.layers.push(L);
   }
   if (raw.border && typeof raw.border === 'object') out.border = { color: hex(raw.border.color, PALETTE.gold.hex), width: r3(num(raw.border.width, 0.03, 0.16, 0.08)) };
+  if (BANNER_SHAPES[raw.shape]) out.shape = raw.shape;
   return out;
 }
 
-// compact code: "1_<division>_<c>-<c>_<layer>~<layer>_<border>[_<name>]"; colour = palette code or 6 hex digits;
+// compact code: "1_<division>[.<shape>]_<c>-<c>_<layer>~<layer>_<border>[_<name>]"; shape = BANNER_SHAPES code (none in
+// older codes: they keep the item's own outline); colour = palette code or 6 hex digits;
 // layer = charge.colour[.x.y.scale][.m][.r<deg>] (x/y/scale in percent); border = colour.width-in-percent or "-"
 const cc = h => { const id = paletteId(h); return id ? PALETTE[id].code : h.slice(1); };
 const dc = s => (BY_CODE.has(s) ? PALETTE[BY_CODE.get(s)].hex : /^[0-9a-f]{6}$/i.test(s) ? '#' + s.toLowerCase() : null);
@@ -277,7 +298,7 @@ export function encodeBanner(b0) {
     if (l.mirror) p.push('m'); if (l.rot) p.push('r' + l.rot);
     return p.join('.');
   }).join('~');
-  const parts = [BANNER_VERSION, b.field.division, b.field.colors.map(cc).join('-'), layers || '-', b.border ? `${cc(b.border.color)}.${Math.round(b.border.width * 100)}` : '-'];
+  const parts = [BANNER_VERSION, b.field.division + (b.shape ? '.' + BANNER_SHAPES[b.shape].code : ''), b.field.colors.map(cc).join('-'), layers || '-', b.border ? `${cc(b.border.color)}.${Math.round(b.border.width * 100)}` : '-'];
   if (b.name) parts.push(encodeURIComponent(b.name).replace(/_/g, '%5F'));
   return parts.join('_');
 }
@@ -292,7 +313,8 @@ export function decodeBanner(code) {
   });
   let border = null; if (p[4] !== '-') { const [c, w] = p[4].split('.'); border = { color: dc(c), width: +w / 100 }; }
   let name; try { name = p[5] ? decodeURIComponent(p[5]) : undefined; } catch { name = undefined; }
-  return normalizeBanner({ name, field: { division: p[1], colors: p[2].split('-').map(dc) }, layers, border });
+  const [division, sc] = p[1].split('.');
+  return normalizeBanner({ name, field: { division, colors: p[2].split('-').map(dc) }, layers, border, shape: SHAPE_BY_CODE.get(sc) });
 }
 
 // ------------------------------------------------------------------ "Generate for me": seeded, heraldically sensible
@@ -412,6 +434,14 @@ export function shapePath(shape, w, h, polyPts) {
   else if (shape === 'round') p.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
   else if (shape === 'kite') { p.moveTo(0, h * 0.14); p.quadraticCurveTo(w / 2, -h * 0.05, w, h * 0.14); p.lineTo(w, h * 0.32); p.quadraticCurveTo(w * 0.92, h * 0.72, w / 2, h); p.quadraticCurveTo(w * 0.08, h * 0.72, 0, h * 0.32); p.closePath(); }
   else if (shape === 'pennon') { p.moveTo(0, 0); p.lineTo(w, 0); p.lineTo(w, h); p.lineTo(w / 2, h * 0.8); p.lineTo(0, h); p.closePath(); }
+  // banner shapes (BANNER_SHAPES): hanging from the top edge, so the fly end is at the bottom
+  else if (shape === 'pennant') { p.moveTo(0, 0); p.lineTo(w, 0); p.lineTo(w * 0.62, h * 0.7); p.lineTo(w / 2, h); p.lineTo(w * 0.38, h * 0.7); p.closePath(); }
+  else if (shape === 'swallowtail') { p.moveTo(0, 0); p.lineTo(w, 0); p.lineTo(w, h); p.lineTo(w / 2, h * 0.66); p.lineTo(0, h); p.closePath(); }
+  else if (shape === 'gonfalon') {
+    p.moveTo(0, 0); p.lineTo(w, 0); p.lineTo(w, h * 0.74);
+    for (const [x, y] of [[5 / 6, 1], [2 / 3, 0.8], [1 / 2, 1], [1 / 3, 0.8], [1 / 6, 1], [0, 0.74]]) p.lineTo(w * x, h * y);
+    p.closePath();
+  }
   else p.rect(0, 0, w, h);
   return p;
 }
@@ -491,7 +521,7 @@ export function paintCharge(g, id, color, cx, cy, size, { mirror = false, rot = 
 
 /**
  * Paint banner b into the box (x, y, w, h) of 2D context g, clipped to `shape` ('heater' | 'round' | 'kite' | 'rect' |
- * 'pennon' | 'poly' with `poly` points in 0..1). Outside the shape stays untouched (transparent on a fresh canvas).
+ * 'square' | 'pennon' | 'pennant' | 'swallowtail' | 'gonfalon' | 'poly' with `poly` points in 0..1). Outside the shape stays untouched (transparent on a fresh canvas).
  * `shade` adds a soft painted light (flat previews); the 3D painter (brand.js) takes its light from the item instead.
  */
 export function paintBanner(g, b0, { x = 0, y = 0, w = 200, h = 240, shape = 'heater', poly: pts = null, shade = false, edge = true } = {}) {

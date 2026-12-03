@@ -27,8 +27,9 @@ export function levelGate(rules, item) {
   if (item?.type === 'accessory' || item?.slot === 'ring' || item?.slot === 'necklace') return 1;
   const g = P(rules).attrNeeds?.levelGate || {};
   const rarity = item?.setId ? 'set' : item?.isUnique ? 'unique' : item?.rarity || 'normal';
-  if (g[rarity] == null) return 1;
-  return Math.max(1, (item.ilvl || item.levelReq || 1) - g[rarity]);
+  const floor = baseOf(rules, item)?.minLevel || 1;            // a named set piece asks for its set's level (data/armour-sets.json)
+  if (g[rarity] == null) return floor;
+  return Math.max(floor, (item.ilvl || item.levelReq || 1) - g[rarity]);
 }
 /** The attribute an item asks for: { stat, value, name } or null. need = base + floor(item level / perLevels). */
 function attrNeed(rules, item, row) {

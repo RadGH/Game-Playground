@@ -181,13 +181,25 @@ export function tierOf(rules, item) {
   return k.startsWith('heavy') || k.startsWith('plate') || k.startsWith('runed') ? 'plate' : k.startsWith('medium') || k.startsWith('scaled') ? 'mail' : k.startsWith('light') ? 'leather' : 'cloth';
 }
 
+/** The named armour set a worn piece belongs to (data/armour-sets.json, from level 5), or null. */
+export function armourSetOf(rules, item) {
+  const S = rules?.data.armourSets;
+  const id = S?.bases?.[item?.baseKey]?.armourSet;
+  return id && S.sets[id] ? { id, ...S.sets[id] } : null;
+}
+
 /** Tabard item ids for a character's gear (always a shirt + trousers + shoes underneath, so nobody is bare). */
 export function tabardItems(rules, char) {
   const g = char?.gear || {};
   const out = [];
+  let setShoulders = false;
   for (const slot of ['chest', 'hands', 'legs', 'feet', 'head']) {
     const it = g[slot];
     if (!it) { if (slot === 'chest') out.push('tunic_wanderer'); else if (slot === 'legs') out.push('leggings_wanderer'); else if (slot === 'feet') out.push('shoes_wanderer'); continue; }
+    // a named set piece wears its own Tabard pieces; the chest brings the set's shoulder guards and belt, the gloves its
+    // bracers (Oathwild has no slots for those: Tabard preset.js SLOT_FOLD)
+    const set = armourSetOf(rules, it);
+    if (set?.tabard?.[slot]) { out.push(...set.tabard[slot]); if (slot === 'chest') setShoulders = true; continue; }
     const outfit = OUTFIT[tierOf(rules, it)] || 'wanderer';
     const id = PIECE[slot][outfit] || PIECE[slot].wanderer;
     if (id) out.push(id);
@@ -199,6 +211,7 @@ export function tabardItems(rules, char) {
   const o = g.offhand;
   if (o?.isShield) out.push(SHIELD[o.baseKey] || 'shield_heater');
   else if (casterKind(o) === 'orb' && ck !== 'tome') out.push('fal:ow-orb');   // a tome already fills the left hand
-  if (g.chest && tierOf(rules, g.chest) === 'plate') out.push('pauldrons_bulwark');
+  else if (o?.baseKey === 'quiver') out.push('wpn_quiver_fletcher');          // worn on the back, arrows over the shoulder
+  if (g.chest && !setShoulders && tierOf(rules, g.chest) === 'plate') out.push('pauldrons_bulwark');
   return out;
 }

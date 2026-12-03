@@ -1,6 +1,10 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 (late night) — **refining (checklist item 9) + weapon nits**: Oathwild and Wyrmroad save the
+> **Status:** 2026-12-03 — **animation round (checklist F1)**: 96 extra clips (Chibi 2.6's attacks per weapon kind,
+> emotes, sitting, riding, swimming, work, fishing), a new whole-body run and the side-on bow with a long hold and a
+> smooth ease back (README "Extra clips", WORKFLOW §2k). Look: dressing room Motion card, `anim-test/compare/live.html`
+> (old vs new run / bow), `shots/anim-round/`. Games opt in with `addAnims(t)`; Oathwild / Wyrmroad not switched yet.
+> Earlier 2026-12-03 (late night) — **refining (checklist item 9) + weapon nits**: Oathwild and Wyrmroad save the
 > look preset with each hero and offer the saved traveller in their creators (WORKFLOW §2e "The games save it");
 > Oathwild riders sit on the saddle (Fauna Kit attachRider); **shared textures** for characters dressed alike (README
 > "Memory on phones": 48-crowd numbers; the iPhone run is for the owner); the Studded Targe's studs and the Ridged
@@ -180,6 +184,65 @@ directly (rotations only, plus the pelvis height re-based to the body). The libr
 fists, shoulders up, arms held out); `calm` (0–1, the page's "Calmer posture" slider) eases the spine and neck toward
 neutral, opens the hands, and brings the upper arms in.
 
+### Extra clips — the animation round (2026-12-03, checklist F1)
+
+**96 more clips** on top of the library's 43: Chibi 2.6's animations moved onto Tabard (test A's method, the owner's
+pick in the blind A/B test), a **new run** and a **reworked bow**. Opt-in, so nothing changes for a game until it asks:
+
+```js
+import { addAnims } from './js/anims-extra.js';
+const x = await addAnims(t);          // t = createTabard(...): t.play / t.update / t.duration / t.clip now know them
+t.play('slash');                      // 'run' is the new run once added; the library run is 'runOld'
+import { attacksFor } from './js/anims-catalog.js';
+attacksFor(t.worn.mainhand, t.worn.offhand, D.items.items)   // the clips that fit what is held, plain attack first
+```
+
+| Kind | Clips (names in `js/anims-catalog.js` EXTRA) |
+|---|---|
+| Move | run (new), guard, poleGuard, backpedal, strafeL, strafeR |
+| Hits & falls | hit2, fall, standUp |
+| Sword | slash, slashBack, overhead, thrust, arcCut, lunge, jab, parry |
+| Axe & mace | chop, hack, smash, uppercut |
+| Dagger | stab, flurry |
+| Spear (two hands) | thrust2h, poleSweep, poleSpin |
+| Staff (two hands) | castStaff, staffChannel, staffSwing |
+| Wand, orb & tome | castPoint, wandCast, orbCast, orbChannel, castBook |
+| Bow & crossbow | bow (side-on, 3.1 s), shoot, reload (crossbow, two hands) |
+| Shield | bash, block |
+| Two-handers | twohand, slam, sweep, spinSweep, whirl, overhead2h, smash2h |
+| Dual wield | dual, dualR, dualL, crossSlash, offSlash, offThrust, dualStabR, dualStabL, dualFlurry |
+| Bare hands | kick, throw, fistUppercut |
+| Emotes | wave, cheer, bowGreet, point, shrug, nod, headShake, laugh, clap, salute, kneel, sitGround, pray, dance2, lookAround, crossArms, stretch, drink, sleep |
+| Sit, ride & swim | seated, sitHold, ride, rideGallop, boat, swimBack, swimSide |
+| Work | forage, chopSwing, pickSwing, profMine, profChop, profGather, profSkin, profHammer, profStitch, profStir |
+| Fishing | fishCast, fishWait, fishReel, fishShow (hands posed for a rod; Tabard has no rod item yet) |
+
+Left out on purpose: the lute clip (no lute item), Chibi's two-great-weapons-at-once pair (`twinCleave`, `twinCrash`:
+not a Tabard loadout), and Chibi's own idle / walk / run / sprint / jump / sit / swim / dance where the library's are
+better. **How a clip is made** (at play time, ~5–40 ms each, cached per body and per pair of things held): Chibi's
+clips are sampled per weapon kind into `data/anims/chibi-<kit>.json` (15 files, 2.3 MB, fetched only for the kinds
+used); each is mirrored (main hand stays main hand), retargeted from a matching rest pose, toned down (Chibi is a
+cartoon), the weapon **aimed** (Chibi's grip says where the business end and an axe's bit point; past 55° of wrist the
+shoulder turns instead), the off hand put **on the handle** of a spear, staff, crossbow or great weapon by IK (the
+weapon slides toward the off shoulder when it is out of reach; the hand lets go where it still cannot reach), hands
+that meet (clap, pray, drink, salute) placed by IK, weapons and forearms kept out of the trunk, legs by IK on Chibi's
+feet. Empty-hand clips (emotes, swimming, work, fishing, kick) hide what is held while they play. Loops are blended
+into their first frame so they meet themselves. Details: WORKFLOW §2k.
+
+**Run** (`js/anims-run.js`): a clear forward lean (hips 9°, chest 19°), hips that rise and fall 6 cm, twist 10°
+toward the forward leg and drop on the swing side, the chest twisting the other way so the shoulders swing against the
+hips (clavicles carried forward and back), a small head bob with the eyes level, arms bent ~80–100° and crossing a
+little in front. Planned on the ground at 3.1 m/s (scaled per body): **foot slide 0.4 cm per step (man) / 0.5 (woman)**
+vs the library walk's 2–4.7 cm; a game moving the body at another speed plays it at speed / `RUN.speed`.
+**Bow** (`js/anims-bow.js`): test B's side-on archer on test A's method — eases in from idle, turns side-on, draws to
+the jaw by 1.0 s, **holds to 1.7 s**, looses, holds the follow-through, then **eases back to the idle's first frame over
+0.9 s** (3.1 s in all); bow upright with a slight cant, string and arrow drawn while pulled.
+
+Review: dressing room **Motion** card — kinds of motion (first: "Fits what you hold"), the kind's clips, speed (normal /
+half / quarter); one-shots repeat. Old vs new: `anim-test/compare/live.html` → "Run: old vs NEW", "Run: test B vs NEW",
+"Bow: test A vs NEW", "Bow: test B vs NEW". Pictures: `shots/anim-round/` (a sheet per kind, `strip_run.png`,
+`strip_run_old.png`, `strip_bow.png`).
+
 ## Files
 
 | Path | What |
@@ -237,6 +300,11 @@ available in oathwild", and "an editor the player can create their own banner, o
 - **Where it paints** (`js/brand.js`, `data/brand-areas.json`): see WORKFLOW §2i. Shields, capes, tabards (top panels front +
   back, flaps), chest crests on `breastplate_highmoor` and `cuirass_bulwark`. `createTabard({ banner, bannerOn })`,
   `actor.setBanner(banner | code | null, [slots])`, `actor.banner`, `actor.bannerOn` (slots: offhand, back, tabard, chest).
+- **Shape** (F5, 2026-12-03): `banner.shape` = heater, kite, square, round, pennant, swallowtail or gonfalon ("Hanging
+  banner"; `BANNER_SHAPES`) — the outline the banner takes on capes, tabards and chest crests. No shape = each item's own
+  outline (every banner made before shapes). Shields always keep their own outline (a kite shield shows a kite). It rides in
+  the short code as a suffix on the division (`1_plain.sw_…`); older codes have none. Editor: card **Shape** in the Banner
+  tab; Randomise / Make one / a faction keep the picked shape. Review: `tests/qa-banner-shapes.mjs` → `shots/banner-shapes/`.
 - **Saved look**: preset v2 (`js/preset.js`) adds `banner` and `bannerOn`; v1 looks load with no banner.
 - **Generate for me**: `generateBanner(words, { variant })` — seeded by the words (same words → same banner, "Another one" =
   the next variant); words pick charges and colours ("Harbour" → a ship, "Oak" → a tree, "Night" → black…); the rule of

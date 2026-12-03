@@ -270,6 +270,22 @@ the ridge was painted right on the torso box's wrap seam and the two halves show
 body; the woman's single ridge line was left as painted); Nightjar's bandana sits lower (its crown tip 2 cm → 1.3 cm
 over the scalp, one more ring at the crown so the woman's head still clears it: POKE 2.5 mm).
 
+**Shoulder guards sit ON the shoulder (F2, 2026-12-03, owner screenshot from a low angle: the Nightjar pad floated with
+a gap under its inner edge).** Every pad is the same dome, built tipped so its outer side stood UP (the old "tip outward
+by 25°" in `pauldron_bulwark` turned the outer rim up, not down), so with the arms down the dome sat on the side of the
+shoulder and its inner edge stood 3–6 cm off the chest and shoulder top. Fix, a rigid move in the socket (no rebuild, no
+repaint): props.json `place.seat` `{ roll, pitch, dx, dy, dz }` (`tb_prop.py seat_matrix`, applied by `sockets`): roll =
+degrees the outer side goes DOWN about the front-back axis, metres in the pad's own frame (x out, y back, z up; the right
+pad mirrors it). Values: roll 24 + 1 cm out + 2 cm up on every pad with lames, tiers or spikes (Bulwark, Ironspike,
+Nightjar, Stonereach, Highmoor), roll 30 + 2 cm up on the plain Trailwarden leather pad, roll 20 + 1 cm out + 2 cm up on
+the Bellflower mantle (its tabs). Picked with `tests/qa-pauldron-gap.mjs` (`TRY='[{…}, …]'` scores candidate seats on top
+of the current one; without it it is the gate in qa.sh, report key `pauldrons`): inner-edge gap in idle 3.0–6.2 cm →
+2.1–4.8 cm, poke ≤ 16 %. Rule: more roll closes the gap further but pushes the rigid lames hanging below the dome into
+the upper arm (the "low" column) — 24° keeps them about where they were. A real fix for the lames is a rebuild with
+the lames hinged on the dome's new angle (then a repaint). Review: `tests/qa-pauldron-shots.mjs` (`CAM=front`, `SEAT=`
+to try a seat) → `shots/pauldron-tilt/before*.png` / `after*.png` (low camera and front; every shoulder item × both
+bodies × idle / run / attack). Capes still slide over them (their colliders come from the pad's box, tabard.spec).
+
 ### 2g. Held items — the fal.ai rebuild (2026-12-03)
 Owner: "fal.ai cannot do static models" — every fal.ai held item (`avatar-3d/fal/data/catalog.json`, kind `held`: 43 —
 3 shields, orb, tome, 2 bows, 36 weapons) is rebuilt as a Tabard prop: modelled in code, painted by Codex over its clay
@@ -397,6 +413,11 @@ repaint, no bake, no new model:
 - Rules learned: the hull includes rim teeth and spikes (the Scrap Buckler needs a 10 cm inset); an old painted emblem bigger
   than the field shows round the banner (grow the field, `emblem`); blurring the light less than ~8 px lets a bright emblem
   ghost through a pale banner.
+- **Banner shapes (F5, 2026-12-03):** `banner.shape` (js/banner.js `BANNER_SHAPES`, drawn by `shapePath`) replaces a field's own
+  `shape` when the field is not a shield hull (`fieldShape(banner, F.shape, !!F.poly)` in `bannerAtlas`): capes' crest fields,
+  tabard panels and flaps, chest crests. Outside the shape the item's painting shows (the plain copy on capes with an old
+  emblem). Code suffix `.<2-letter code>` on the division; old codes decode with no shape. Check: banner.test.js "banner
+  shapes", `tests/qa-banner-shapes.mjs` (3D sheet both bodies + the editor on desktop and phone, reload keeps the shape).
 - **Raised pieces under a banner (2026-12-03, weapons-round nits):** the Studded Targe's 26 iron studs and the Ridged Pavise's
   spine stood out of every banner as bumps and a stripe (their shading, not their paint). `tools/banner_hide.py` moves those
   parts of the baked prop (connected parts picked by size and place, `JOBS`) into a child node `banner_hide`; `tabard.js
@@ -442,6 +463,52 @@ into the body (not Blender files), so they were **recreated** with the `held` pi
   thigh by 16–33 % of its points at size 1 as well (17–32 % now); the Cresset Lantern also touches the thigh at idle / walk
   (9–14 % at size 1, 11 % now). Open Codex in the run: 8 % → 21 % (man), 2 % → 4 % (woman); Sealed Folio at a walk 5 % → 8 %.
   The fix is a hand offset for lanterns (hang them further out) or a calmer off hand in the run, not size.
+- **Held out from the thigh (2026-12-03, lantern hang):** `place.seat` also works on a held item (`tb_prop.py sockets` multiplies
+  the grip by `seat_matrix`): `dy` moves it away from the body with the arm hanging (the grip's y), `pitch` tips its top
+  away from the thigh. Lanterns: Storm + Tinwork `{dy 0.05, pitch -30}`, Cresset `{dx 0.04, dy 0.03, dz 0.04, pitch -30}`;
+  tomes: Open Codex `{dy 0.05, pitch -60}`, Sealed Folio `{dy 0.05, pitch -30}`, Chained Grimoire `{dy 0.07, pitch -45}`.
+  Picked with `TRY='[[x, y, z, rx, ry], …]' node tests/qa-held-poke.mjs <ids>`. Worst share inside the body (with the new
+  run clip of the animation round): Storm 26.5 → 2.8 %, Cresset 18 → 4.8 % (and 11 → 4–5 % at idle / walk), Tinwork 17 →
+  4.1 %, Open Codex 40 → 6.7 % (man), Sealed Folio 22 → 6.8 %, Chained Grimoire 28 → 4.8 %; qa-held-poke passes. The Cresset's iron band floated ~33 cm off the
+  basket (an `arc` with `roll` turned about the item's origin, not its own middle): now `at: [0, 0, 0.33]` (repaint).
+  Shots: `shots/lantern-hang/before.png` / `after.png`. Not changed: the fal Tome (`fal:ow-tome`, a fal grip, no seat):
+  16–23 % in the run.
+
+### 2k. Extra clips — the animation round (2026-12-03, checklist F1) — `js/anims-*.js`, no Blender
+
+Files: `js/anims-catalog.js` (data only: KITS, EXTRA, TONES, weapon kinds, `attacksFor`), `js/anims-extra.js`
+(`addAnims(t)`: the retarget, the bow, playing), `js/anims-run.js` (the run), `js/anims-bow.js` (bow timing + trunk),
+`data/anims/chibi-<kit>.json` (sampled Chibi clips). Tools: `tools/anim-bake.mjs` (sampler), `tools/anim-sheet.*` +
+`tests/anim-round.mjs` (pictures and numbers), `tests/anims.test.js` (unit).
+
+1. **Add a Chibi clip**: put its Chibi name in the right kit's `clips` (KITS — the kit is what the Chibi rig holds while
+   it is sampled, because Chibi carries a weapon by what the hands hold), then one EXTRA row: Tabard name, kit, source,
+   plain label, group, `hands` (one / two / dual / shield / focus / free / keep), optional `tone`, `gap`, `reach`.
+   Run `node avatar-3d/tabard/tools/anim-bake.mjs <kit>` (browser lock; writes `data/anims/chibi-<kit>.json`).
+2. **Check**: `node avatar-3d/tabard/tests/anim-round.mjs build` (every clip on both bodies: build time, leg / off-hand
+   IK misses, wrist overflow, weapon-in-body left over), `… one <clip>` (a quick strip in `build/`), `… sheets [group]`,
+   `… strips`, `… slide` (foot sliding for run / walk / old run). Then `qa.sh` — qa-anim plays every extra clip alone
+   and from idle and back; qa-poke has robe / belt / glove-cuff cases for a sample of them.
+3. **Knobs**: `TONES` (how much of Chibi's cartoon hip / chest turn, lean, stance a clip keeps: combat, soft for emotes,
+   full for lying / sitting / swimming / riding, spin for spins); `gap` = where the off hand takes the handle, metres
+   from the main fist along the weapon (negative = toward the pommel: great weapons -0.1; spears 0.42, staffs 0.4,
+   crossbow 0.2 — the widest the arm can reach is picked per clip); `reach` = hands placed by IK from the chest / head.
+   The run: `RUN` in `anims-run.js`. The bow: `BOW` + `bowPlan` in `anims-bow.js`.
+
+Lessons (each one cost a round of pictures):
+- **The sampler's first frame was the previous clip.** Chibi's actor shows a newly set clip one update late; two tiny
+  updates before sampling (backpedal started lying down, the boat started swimming).
+- **Wrist twist split in the wrong frame** (test A): half the twist went to the forearm and the leftover was applied
+  in the hand's bind frame — harmless for swords, but it pointed a crossbow at the ground. The hand now takes exactly
+  what is left after the forearm's share.
+- **Chibi's hands can't be copied for grips**: its ball hands hold a blade along the forearm (no wrist can) and its off
+  hand only hovers 20–35 cm beside a haft at Tabard's size. So: wrist ≤ 55° (a glove cuff hides that; 80° poked through
+  it), the rest turned at the shoulder; off hands go to a fixed `gap` on the handle, the weapon slides toward the off
+  shoulder when out of reach, and the hand lets go where it still can't reach.
+- **Spins must keep the whole turn**: a toned-down turn past 180° flips the other way (an 80° one-frame pop).
+- **Loops must meet themselves**: Chibi's guard starts from rest — the last 25 % blends into the first frame.
+- **Foot sliding at touchdown**: the swing path ended on the ball while the foot landed on the heel (1.3 cm skid in the
+  last 1/100 s). The swing path now moves from ball (toe-off) to heel (landing), both at ground speed: 0.4–0.5 cm per step.
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the

@@ -115,8 +115,12 @@ add('wpn_spear_ashleaf', 'Ashwood Leaf Spear', 'spear', 'spear', 'fh_spear', PO,
 const staffRod = (top = 0.86) => rod([-0.86, top], [0.027, 0.03], { wob: 0.005, bumps: [[-0.84, 0.008, 0.015], [-0.1, 0.004, 0.04], [0.1, 0.004, 0.04], [top - 0.02, 0.012, 0.02]] });
 add('wpn_staff_halo', 'Halo Staff', 'staff', 'mage staff', 'g5_staff_halo', PO, held([
   staffRod(0.88), arc([0, 0, 1.1], 0.21, [-90, 270], [0.032, 0.032], { steps: 32 }), gem([0, 0, 1.1], 0.075, [1, 1, 1.3]),
-  sweep([[0, 0, 0.88], [0.08, 0, 0.93], [0.15, 0, 1.0]], [0.03, 0.024, 0.016], { mirror: 'x' })]),
-  'a mage\'s halo staff: a polished dark wood staff whose top holds a big golden ring standing upright like a halo, with a glowing warm-white crystal floating in its middle, two golden arms holding the ring, white cloth wrapped at the grip', { hold: 'pole' });
+  sweep([[0, 0, 0.88], [0.08, 0, 0.93], [0.15, 0, 1.0]], [0.03, 0.024, 0.016], { mirror: 'x' }),
+  // F3 (owner 2026-12-03): the Chibi 2.6 ring's studs back — gold bumps at the top and both sides (N / E / W), white
+  // crystals pointing out on the four diagonals (the lower two where the arms meet the ring, as on the original)
+  ...[0, 90, -90].map(a => ball([0.245 * Math.sin(a * Math.PI / 180), 0, 1.1 + 0.245 * Math.cos(a * Math.PI / 180)], 0.034, { s: [1, 0.8, 1] })),
+  ...[45, -45, 135, -135].map(a => gem([0, 0, 0], 0.03, [0.75, 0.6, 1.55], { tilt: a, at: [0.258 * Math.sin(a * Math.PI / 180), 0, 1.1 + 0.258 * Math.cos(a * Math.PI / 180)] }))]),
+  'a mage\'s halo staff: a polished dark wood staff whose top holds a big golden ring standing upright like a halo, with a glowing warm-white crystal floating in its middle, two golden arms holding the ring, three small round polished gold studs on the outside of the ring (at the top and at both sides), four small pointed milky-white crystals sticking out of the ring on its diagonals, white cloth wrapped at the grip', { hold: 'pole' });
 add('wpn_staff_horncall', 'Horncall Staff', 'staff', 'mage staff', 'g5_staff_horn', PO, held([
   staffRod(0.86), sweep([[0, 0, 0.84], [0.03, 0, 0.98], [0.1, 0, 1.11], [0.21, 0, 1.18], [0.31, 0, 1.19]], [0.035, 0.055, 0.08, 0.12, 0.15], { n: 10 }),
   ring(0.8, 0.04, 0.05), ring(0.6, 0.035, 0.04)]),
@@ -312,7 +316,7 @@ add('wpn_lantern_storm', 'Hooded Storm Lantern', 'lantern', 'hand lantern', 'g5_
 add('wpn_lantern_cresset', 'Cresset Lantern', 'lantern', 'fire basket on a short pole', 'g5_cresset', PL, held([
   rod([-0.08, 0.24], 0.02, { bumps: [[-0.04, 0.003, 0.01], [0.02, 0.003, 0.01]] }), ring(0.24, 0.03, 0.03),
   ...[0, 60, 120, 180, 240, 300].map(rt => sweep([[0.02, 0, 0.24], [0.07, 0, 0.3], [0.09, 0, 0.37], [0.085, 0, 0.41]], [0.008, 0.008, 0.007, 0.004], { rot: rt })),
-  arc([0, 0, 0.33], 0.075, [-90, 270], [0.007, 0.007], { steps: 18, roll: 90 }), gem([0, 0, 0.36], 0.055, [1, 1, 1.6])]),
+  arc([0, 0, 0], 0.075, [-90, 270], [0.007, 0.007], { steps: 18, roll: 90, at: [0, 0, 0.33] }), gem([0, 0, 0.36], 0.055, [1, 1, 1.6])]),
   'a cresset lantern: an open black-iron fire basket of curved bars on top of a short wooden pole, full of bright orange and yellow flames rising above the bars, a glowing coal bed');
 add('wpn_lantern_tinwork', 'Tinwork Lantern', 'lantern', 'pierced tin hand lantern', null, PL, held([
   rod([-0.07, 0.08], 0.02), rod([0.1, 0.12], 0.07, { n: 10 }), rod([0.12, 0.28], 0.06, { n: 10 }), rod([0.28, 0.39], [0.075, 0.012], { n: 10 }),
@@ -324,8 +328,10 @@ const props = JSON.parse(readFileSync(T + 'data/props.json', 'utf8'));
 const items = JSON.parse(readFileSync(T + 'data/items.json', 'utf8'));
 const OFF = new Set(['shield', 'orb', 'tome', 'quiver', 'lantern']);
 for (const w of W) {
-  props.props[w.id] = { name: w.name, kind: w.kind, texture: 512, build: w.build, place: w.place, look: w.look + ' — ' + STYLE, round: 'weapons-2026-12-03', type: w.type, ...(w.chibi ? { chibi: w.chibi } : {}) };
-  items.items[w.id] = { slot: OFF.has(w.type) ? 'offhand' : 'mainhand', name: w.name, attach: w.id, ...w.item };
+  // keys added by hand after the round (place.scale on lanterns / tomes, 2026-12-03) are kept; the generated ones win
+  const old = props.props[w.id] || {}, oldItem = items.items[w.id] || {};
+  props.props[w.id] = { ...old, name: w.name, kind: w.kind, texture: 512, build: w.build, place: { ...(old.place || {}), ...w.place }, look: w.look + ' — ' + STYLE, round: 'weapons-2026-12-03', type: w.type, ...(w.chibi ? { chibi: w.chibi } : {}) };
+  items.items[w.id] = { ...oldItem, slot: OFF.has(w.type) ? 'offhand' : 'mainhand', name: w.name, attach: w.id, ...w.item };
 }
 if (!process.argv.includes('--dry')) {
   writeFileSync(T + 'data/props.json', JSON.stringify(props, null, 1) + '\n');

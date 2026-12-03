@@ -48,7 +48,12 @@
    "look": "a large layered steel shoulder guard: a rounded domed top plate with a gold-trimmed rolled edge and a red enamel sunburst on its outer face, two overlapping steel lames below it, big brass rivets, a strip of dark leather lining showing at the inner edge",
    "place": {
     "anchor": "shoulder",
-    "both": true
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
    }
   },
   "cape_wayfarer": {
@@ -304,7 +309,12 @@
    "look": "a menacing shoulder guard of blackened scratched iron: a domed top plate with a dull red rim, two overlapping iron lames below it, big iron rivets, and four sharp conical steel spikes with bright worn tips sticking out of the dome",
    "place": {
     "anchor": "shoulder",
-    "both": true
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
    }
   },
   "pauldron_leather": {
@@ -318,7 +328,11 @@
    "look": "a domed shoulder guard of dark brown boiled leather with a lighter tan stitched border, a big bronze stud in the middle and a small tooled leaf pattern",
    "place": {
     "anchor": "shoulder",
-    "both": true
+    "both": true,
+    "seat": {
+     "roll": 30,
+     "dz": 0.02
+    }
    }
   },
   "cape_crimson": {
@@ -851,7 +865,12 @@
    },
    "place": {
     "anchor": "shoulder",
-    "both": true
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
    },
    "look": "a soft padded cloth shoulder mantle: a rounded cap of deep plum velvet embroidered with a gold bellflower and vine pattern, a thick cream quilted roll around its lower edge, and a fringe of six plum cloth tabs with gold-embroidered edges, each tipped with a small gold bell"
   },
@@ -954,7 +973,12 @@
    },
    "place": {
     "anchor": "shoulder",
-    "both": true
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
    },
    "look": "a shoulder guard of overlapping hardened black leather plates: a domed charcoal-black boiled leather cap with oxblood-red stitched edges and a tooled feather pattern, three overlapping black leather lames below it each edged in oxblood stitching, round brass rivets"
   },
@@ -1056,7 +1080,12 @@
    },
    "place": {
     "anchor": "shoulder",
-    "both": true
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
    },
    "look": "a soldier's shoulder guard: a domed dark iron cap with a bronze rolled rim and bronze rivets, two overlapping iron lames below it, over a thick forest-green quilted padded roll at the lower edge"
   },
@@ -1170,7 +1199,12 @@
    },
    "place": {
     "anchor": "shoulder",
-    "both": true
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
    },
    "look": "a large shoulder guard of dark blued steel: a domed top plate with an upright guard plate standing on its neck side, three overlapping steel lames below, rolled edges trimmed in brass, big brass rivets, an ivory quilted lining showing at the inner edge"
   },
@@ -7733,6 +7767,128 @@
       ],
       "n": 6,
       "mirror": "x"
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       1.3450000000000002
+      ],
+      "r": 0.034,
+      "s": [
+       1,
+       0.8,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.245,
+       0,
+       1.1
+      ],
+      "r": 0.034,
+      "s": [
+       1,
+       0.8,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       -0.245,
+       0,
+       1.1
+      ],
+      "r": 0.034,
+      "s": [
+       1,
+       0.8,
+       1
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.03,
+      "s": [
+       0.75,
+       0.6,
+       1.55
+      ],
+      "tilt": 45,
+      "at": [
+       0.18243354954612925,
+       0,
+       1.2824335495461294
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.03,
+      "s": [
+       0.75,
+       0.6,
+       1.55
+      ],
+      "tilt": -45,
+      "at": [
+       -0.18243354954612925,
+       0,
+       1.2824335495461294
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.03,
+      "s": [
+       0.75,
+       0.6,
+       1.55
+      ],
+      "tilt": 135,
+      "at": [
+       0.18243354954612928,
+       0,
+       0.9175664504538709
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.03,
+      "s": [
+       0.75,
+       0.6,
+       1.55
+      ],
+      "tilt": -135,
+      "at": [
+       -0.18243354954612928,
+       0,
+       0.9175664504538709
+      ]
      }
     ]
    },
@@ -7740,7 +7896,7 @@
     "anchor": "grip",
     "grip": "pole_r"
    },
-   "look": "a mage's halo staff: a polished dark wood staff whose top holds a big golden ring standing upright like a halo, with a glowing warm-white crystal floating in its middle, two golden arms holding the ring, white cloth wrapped at the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "look": "a mage's halo staff: a polished dark wood staff whose top holds a big golden ring standing upright like a halo, with a glowing warm-white crystal floating in its middle, two golden arms holding the ring, three small round polished gold studs on the outside of the ring (at the top and at both sides), four small pointed milky-white crystals sticking out of the ring on its diagonals, white cloth wrapped at the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
    "type": "staff",
    "chibi": "g5_staff_halo"
@@ -10967,7 +11123,11 @@
    "place": {
     "anchor": "grip",
     "grip": "palm_l",
-    "scale": 1.1
+    "scale": 1.1,
+    "seat": {
+     "dy": 0.05,
+     "pitch": -60
+    }
    },
    "look": "an open spellbook held up to read: deep purple leather covers with gold corners, two fanned cream pages covered in glowing blue runes and diagrams, a ribbon bookmark hanging down — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -11026,7 +11186,11 @@
    "place": {
     "anchor": "grip",
     "grip": "palm_l",
-    "scale": 1.15
+    "scale": 1.15,
+    "seat": {
+     "dy": 0.05,
+     "pitch": -30
+    }
    },
    "look": "a sealed folio: a thick book in deep blue leather bound shut by a brown leather strap with a big red wax seal on the front, silver corner caps, cream page edges — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -11224,7 +11388,11 @@
    "place": {
     "anchor": "grip",
     "grip": "palm_l",
-    "scale": 1.15
+    "scale": 1.15,
+    "seat": {
+     "dy": 0.07,
+     "pitch": -45
+    }
    },
    "look": "a dark grimoire: a thick black leather book with iron corner plates, an iron chain hanging from its spine, a glowing green gem set in the middle of the front cover inside a ring of carved symbols — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -12141,7 +12309,11 @@
    "place": {
     "anchor": "grip",
     "grip": "palm_l",
-    "scale": 1.15
+    "scale": 1.15,
+    "seat": {
+     "dy": 0.05,
+     "pitch": -30
+    }
    },
    "look": "a hooded storm lantern: a six-sided dark iron frame around glowing warm-yellow glass with a bright flame inside, a wide pointed iron hood on top with a carry ring, a square iron base, a short wooden handle below — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -12385,7 +12557,7 @@
       "c": [
        0,
        0,
-       0.33
+       0
       ],
       "R": 0.075,
       "a": [
@@ -12398,7 +12570,12 @@
       ],
       "n": 6,
       "steps": 18,
-      "roll": 90
+      "roll": 90,
+      "at": [
+       0,
+       0,
+       0.33
+      ]
      },
      {
       "k": "gem",
@@ -12419,7 +12596,13 @@
    "place": {
     "anchor": "grip",
     "grip": "palm_l",
-    "scale": 1.15
+    "scale": 1.15,
+    "seat": {
+     "dx": 0.04,
+     "dy": 0.03,
+     "dz": 0.04,
+     "pitch": -30
+    }
    },
    "look": "a cresset lantern: an open black-iron fire basket of curved bars on top of a short wooden pole, full of bright orange and yellow flames rising above the bars, a glowing coal bed — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -12496,7 +12679,11 @@
    "place": {
     "anchor": "grip",
     "grip": "palm_l",
-    "scale": 1.15
+    "scale": 1.15,
+    "seat": {
+     "dy": 0.05,
+     "pitch": -30
+    }
    },
    "look": "a pierced tin lantern: a bright silver-tin cylinder punched all over with little star and moon shaped holes glowing warm orange from the candle inside, a pointed tin roof with a ring on top, a short wooden handle below — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",

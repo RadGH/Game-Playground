@@ -1,0 +1,232 @@
+// Tabard's extra clips: what each one is, where it comes from, and which clips fit which weapon. Data only (no three.js),
+// so the bake page (tools/anim-bake.html), the dressing room and the games can all read it. The clips themselves are
+// made by js/anims-extra.js.
+//
+// KITS: Chibi 2.6 clips carry a weapon by what the hands hold, so each source clip is sampled on a Chibi rig holding the
+// right kind of thing. `held` / `off` are Chibi ids (avatar-3d/js/chibi2-weapon-ids.js). tools/anim-bake.mjs writes one
+// file per kit: data/anims/chibi-<kit>.json.
+export const KITS = {
+  bare: { held: 'none', off: 'none', clips: ['hit', 'dead', 'backpedal', 'strafeL', 'strafeR', 'standUp', 'wave', 'kick', 'throw', 'uppercut',
+    'cheer', 'bowGreet', 'point', 'shrug', 'nod', 'headShake', 'laugh', 'clap', 'salute', 'kneel', 'sitGround', 'pray', 'dance',
+    'lookAround', 'crossArms', 'stretch', 'drink', 'sleep', 'swimBack', 'swimSide', 'boat', 'ride', 'rideGallop', 'sitHold', 'seated',
+    'forage', 'profMine', 'profChop', 'profGather', 'profSkin', 'profHammer', 'profStitch', 'profStir', 'fishCast', 'fishWait', 'fishReel', 'fishShow'] },
+  sword: { held: 'sword', off: 'none', clips: ['slash', 'slashBack', 'overhead', 'thrust', 'arcCut', 'lunge', 'jab', 'parry', 'guard'] },
+  shield: { held: 'sword', off: 'heater_shield', clips: ['bash', 'block'] },
+  dagger: { held: 'fh_dagger', off: 'none', clips: ['stab', 'flurry'] },
+  haft: { held: 'fh_axe', off: 'none', clips: ['chop', 'hack', 'smash', 'uppercut', 'chopSwing', 'pickSwing'] },
+  heavy: { held: 'greatsword', off: 'none', clips: ['twinSlam', 'slam', 'sweep', 'spinSweep', 'whirl', 'overhead', 'smash'] },
+  polearm: { held: 'fh_halberd', off: 'none', clips: ['thrust2h', 'sweep', 'spinSweep', 'guard'] },
+  staff: { held: 'quarterstaff', off: 'none', clips: ['castStaff', 'channel', 'sweep'] },
+  wand: { held: 'fh_wand', off: 'none', clips: ['castPoint', 'cast'] },
+  orb: { held: 'fh_wand', off: 'orb', clips: ['cast', 'channel'] },
+  book: { held: 'none', off: 'book', clips: ['castBook'] },
+  crossbow: { held: 'crossbow', off: 'none', clips: ['shoot', 'reload'] },
+  bow: { held: 'bow', off: 'none', clips: ['shoot'] },
+  dual: { held: 'sword', off: 'sword', clips: ['dualCross', 'dualSlashR', 'dualSlashL', 'crossSlash', 'offSlash', 'offThrust'] },
+  daggers: { held: 'fh_daggers', off: 'none', clips: ['dualStabR', 'dualStabL', 'dualFlurry'] },
+};
+
+// How much of Chibi's cartoon motion a tall body keeps (1 = all): hip / chest turn about the up axis, lean and bend, the
+// stance (feet), the hip bob and drop. combat = test A's numbers; soft = emotes; full = lying, sitting, swimming, riding.
+export const TONES = {
+  combat: { hipsTurn: 0.6, chestTurn: 0.7, lean: 0.8, legs: 0.75, bob: 0.7, stanceDrop: 0.7 },
+  soft: { hipsTurn: 0.8, chestTurn: 0.85, lean: 0.9, legs: 0.85, bob: 0.85, stanceDrop: 0.9 },
+  full: { hipsTurn: 1, chestTurn: 1, lean: 1, legs: 1, bob: 1, stanceDrop: 1 },
+  // spins keep the whole turn: a turn toned down past 180° flips the other way round (qa-anim: an 80° one-frame pop)
+  spin: { hipsTurn: 1, chestTurn: 1, lean: 0.8, legs: 0.75, bob: 0.7, stanceDrop: 0.7 },
+};
+
+/**
+ * Every extra clip: Tabard name -> { kit, src (Chibi clip), label (plain words, for players / the picker), group,
+ * hands, tone?, reach?, gap? }. hands: one (main weapon aimed), two (main weapon aimed + off hand on its handle), dual
+ * (both hands' weapons aimed), shield (main aimed, the shield arm as Chibi moves it), focus (the off hand's orb / book
+ * aimed too), free (empty hands: whatever is held is hidden while the clip plays), bow, run (authored here).
+ * reach: hands placed by IK where Chibi's hands are, measured from the chest or the head (hands that meet: clap, pray,
+ * a cup at the mouth, a salute) — the arms are a different length on Tabard, so copying the turns alone misses.
+ */
+const C = (kit, src, label, group, hands, extra = {}) => ({ kit, src, label, group, hands, ...extra });
+export const EXTRA = {
+  // ---- moving
+  run: C(null, null, 'Run (new)', 'Move', 'run'),
+  guard: C('sword', 'guard', 'Guard, weapon up', 'Move', 'one'),
+  poleGuard: C('polearm', 'guard', 'Guard with a spear', 'Move', 'two', { gap: 0.42 }),
+  backpedal: C('bare', 'backpedal', 'Back away', 'Move', 'keep', { tone: 'soft' }),
+  strafeL: C('bare', 'strafeL', 'Sidestep left', 'Move', 'keep', { tone: 'soft' }),
+  strafeR: C('bare', 'strafeR', 'Sidestep right', 'Move', 'keep', { tone: 'soft' }),
+  // ---- hits and falls
+  hit2: C('bare', 'hit', 'Get hit (stagger)', 'Hits & falls', 'keep', { tone: 'soft' }),
+  fall: C('bare', 'dead', 'Fall down', 'Hits & falls', 'keep', { tone: 'full' }),
+  standUp: C('bare', 'standUp', 'Get back up', 'Hits & falls', 'keep', { tone: 'full' }),
+  // ---- one-handed sword
+  slash: C('sword', 'slash', 'Slash', 'Sword', 'one'),
+  slashBack: C('sword', 'slashBack', 'Backhand slash', 'Sword', 'one'),
+  overhead: C('sword', 'overhead', 'Overhead cut', 'Sword', 'one'),
+  thrust: C('sword', 'thrust', 'Thrust', 'Sword', 'one'),
+  arcCut: C('sword', 'arcCut', 'Rising arc', 'Sword', 'one'),
+  lunge: C('sword', 'lunge', 'Lunge', 'Sword', 'one'),
+  jab: C('sword', 'jab', 'Quick jab', 'Sword', 'one'),
+  parry: C('sword', 'parry', 'Parry', 'Sword', 'one'),
+  // ---- axe, mace, club
+  chop: C('haft', 'chop', 'Chop', 'Axe & mace', 'one'),
+  hack: C('haft', 'hack', 'Hack', 'Axe & mace', 'one'),
+  smash: C('haft', 'smash', 'Smash', 'Axe & mace', 'one'),
+  uppercut: C('haft', 'uppercut', 'Rising blow', 'Axe & mace', 'one'),
+  // ---- dagger
+  stab: C('dagger', 'stab', 'Stab', 'Dagger', 'one'),
+  flurry: C('dagger', 'flurry', 'Flurry of stabs', 'Dagger', 'one'),
+  // ---- spear / polearm (two hands)
+  thrust2h: C('polearm', 'thrust2h', 'Spear thrust', 'Spear', 'two', { gap: 0.42 }),
+  poleSweep: C('polearm', 'sweep', 'Spear sweep', 'Spear', 'two', { gap: 0.42 }),
+  poleSpin: C('polearm', 'spinSweep', 'Spinning sweep', 'Spear', 'two', { gap: 0.42, tone: 'spin' }),
+  // ---- staff (two hands)
+  castStaff: C('staff', 'castStaff', 'Staff cast', 'Staff', 'two', { gap: 0.4 }),
+  staffChannel: C('staff', 'channel', 'Staff channel', 'Staff', 'two', { gap: 0.4 }),
+  staffSwing: C('staff', 'sweep', 'Staff swing', 'Staff', 'two', { gap: 0.4 }),
+  // ---- wand, orb, tome
+  castPoint: C('wand', 'castPoint', 'Wand flick', 'Wand, orb & tome', 'one'),
+  wandCast: C('wand', 'cast', 'Wand cast', 'Wand, orb & tome', 'one'),
+  orbCast: C('orb', 'cast', 'Orb cast', 'Wand, orb & tome', 'focus'),
+  orbChannel: C('orb', 'channel', 'Orb channel', 'Wand, orb & tome', 'focus'),
+  castBook: C('book', 'castBook', 'Read a spell', 'Wand, orb & tome', 'focus'),
+  // ---- bow and crossbow
+  bow: C('bow', 'shoot', 'Bow: draw, hold, loose', 'Bow & crossbow', 'bow'),
+  shoot: C('crossbow', 'shoot', 'Crossbow shot', 'Bow & crossbow', 'two', { gap: 0.2 }),
+  reload: C('crossbow', 'reload', 'Crossbow reload', 'Bow & crossbow', 'two', { gap: 0.2 }),
+  // ---- shield
+  bash: C('shield', 'bash', 'Shield bash', 'Shield', 'shield'),
+  block: C('shield', 'block', 'Shield block', 'Shield', 'shield'),
+  // ---- two-handers (great sword, great axe, maul)
+  twohand: C('heavy', 'twinSlam', 'Two-handed swing', 'Two-handers', 'two', { gap: -0.1 }),
+  slam: C('heavy', 'slam', 'Slam', 'Two-handers', 'two', { gap: -0.1 }),
+  sweep: C('heavy', 'sweep', 'Sweep', 'Two-handers', 'two', { gap: -0.1 }),
+  spinSweep: C('heavy', 'spinSweep', 'Spinning sweep', 'Two-handers', 'two', { gap: -0.1, tone: 'spin' }),
+  whirl: C('heavy', 'whirl', 'Whirl', 'Two-handers', 'two', { gap: -0.1, tone: 'spin' }),
+  overhead2h: C('heavy', 'overhead', 'Overhead cleave', 'Two-handers', 'two', { gap: -0.1 }),
+  smash2h: C('heavy', 'smash', 'Crushing blow', 'Two-handers', 'two', { gap: -0.1 }),
+  // ---- dual wield
+  dual: C('dual', 'dualCross', 'Cross cut, both blades', 'Dual wield', 'dual'),
+  dualR: C('dual', 'dualSlashR', 'Main-hand cut', 'Dual wield', 'dual'),
+  dualL: C('dual', 'dualSlashL', 'Off-hand cut', 'Dual wield', 'dual'),
+  crossSlash: C('dual', 'crossSlash', 'Scissor slash', 'Dual wield', 'dual'),
+  offSlash: C('dual', 'offSlash', 'Off-hand slash', 'Dual wield', 'dual'),
+  offThrust: C('dual', 'offThrust', 'Off-hand thrust', 'Dual wield', 'dual'),
+  dualStabR: C('daggers', 'dualStabR', 'Two daggers: right stab', 'Dual wield', 'dual'),
+  dualStabL: C('daggers', 'dualStabL', 'Two daggers: left stab', 'Dual wield', 'dual'),
+  dualFlurry: C('daggers', 'dualFlurry', 'Two daggers: flurry', 'Dual wield', 'dual'),
+  // ---- bare hands
+  kick: C('bare', 'kick', 'Kick', 'Bare hands', 'free'),
+  throw: C('bare', 'throw', 'Throw', 'Bare hands', 'free'),
+  fistUppercut: C('bare', 'uppercut', 'Uppercut', 'Bare hands', 'free'),
+  // ---- emotes
+  wave: C('bare', 'wave', 'Wave', 'Emotes', 'free', { tone: 'soft' }),
+  cheer: C('bare', 'cheer', 'Cheer', 'Emotes', 'free', { tone: 'soft' }),
+  bowGreet: C('bare', 'bowGreet', 'Bow (greeting)', 'Emotes', 'free', { tone: 'soft' }),
+  point: C('bare', 'point', 'Point', 'Emotes', 'free', { tone: 'soft' }),
+  shrug: C('bare', 'shrug', 'Shrug', 'Emotes', 'free', { tone: 'soft' }),
+  nod: C('bare', 'nod', 'Nod', 'Emotes', 'free', { tone: 'soft' }),
+  headShake: C('bare', 'headShake', 'Shake head', 'Emotes', 'free', { tone: 'soft' }),
+  laugh: C('bare', 'laugh', 'Laugh', 'Emotes', 'free', { tone: 'soft' }),
+  clap: C('bare', 'clap', 'Clap', 'Emotes', 'free', { tone: 'soft', reach: { ref: 'chest', meet: true } }),
+  salute: C('bare', 'salute', 'Salute', 'Emotes', 'free', { tone: 'soft', reach: { ref: 'head', sides: ['r'] } }),
+  kneel: C('bare', 'kneel', 'Kneel', 'Emotes', 'free', { tone: 'full' }),
+  sitGround: C('bare', 'sitGround', 'Sit on the ground', 'Emotes', 'free', { tone: 'full' }),
+  pray: C('bare', 'pray', 'Pray', 'Emotes', 'free', { tone: 'full', reach: { ref: 'chest', meet: true } }),
+  dance2: C('bare', 'dance', 'Jig', 'Emotes', 'free', { tone: 'soft' }),
+  lookAround: C('bare', 'lookAround', 'Look around', 'Emotes', 'free', { tone: 'soft' }),
+  crossArms: C('bare', 'crossArms', 'Cross arms', 'Emotes', 'free', { tone: 'soft', reach: { ref: 'chest', out: 0.07 } }),
+  stretch: C('bare', 'stretch', 'Stretch', 'Emotes', 'free', { tone: 'soft' }),
+  drink: C('bare', 'drink', 'Drink', 'Emotes', 'free', { tone: 'soft', reach: { ref: 'head', sides: ['r'] } }),
+  sleep: C('bare', 'sleep', 'Sleep', 'Emotes', 'free', { tone: 'full' }),
+  // ---- sit, ride, swim
+  seated: C('bare', 'seated', 'Sit on a bench', 'Sit, ride & swim', 'free', { tone: 'full' }),
+  sitHold: C('bare', 'sitHold', 'Sit, hugging knees', 'Sit, ride & swim', 'free', { tone: 'full' }),
+  ride: C('bare', 'ride', 'Ride', 'Sit, ride & swim', 'free', { tone: 'full' }),
+  rideGallop: C('bare', 'rideGallop', 'Ride at a gallop', 'Sit, ride & swim', 'free', { tone: 'full' }),
+  boat: C('bare', 'boat', 'Row a boat', 'Sit, ride & swim', 'free', { tone: 'full' }),
+  swimBack: C('bare', 'swimBack', 'Swim on the back', 'Sit, ride & swim', 'free', { tone: 'full' }),
+  swimSide: C('bare', 'swimSide', 'Swim on the side', 'Sit, ride & swim', 'free', { tone: 'full' }),
+  // ---- work
+  forage: C('bare', 'forage', 'Pick from the ground', 'Work', 'free', { tone: 'full' }),
+  chopSwing: C('haft', 'chopSwing', 'Chop wood', 'Work', 'one', { tone: 'soft' }),
+  pickSwing: C('haft', 'pickSwing', 'Swing a pick', 'Work', 'one', { tone: 'soft' }),
+  profMine: C('bare', 'profMine', 'Mining', 'Work', 'free', { tone: 'soft' }),
+  profChop: C('bare', 'profChop', 'Logging', 'Work', 'free', { tone: 'soft' }),
+  profGather: C('bare', 'profGather', 'Gathering', 'Work', 'free', { tone: 'full' }),
+  profSkin: C('bare', 'profSkin', 'Skinning', 'Work', 'free', { tone: 'full' }),
+  profHammer: C('bare', 'profHammer', 'Smithing', 'Work', 'free', { tone: 'soft' }),
+  profStitch: C('bare', 'profStitch', 'Stitching', 'Work', 'free', { tone: 'soft' }),
+  profStir: C('bare', 'profStir', 'Stirring a pot', 'Work', 'free', { tone: 'soft' }),
+  // ---- fishing (no rod item in Tabard yet: the hands are posed as if holding one)
+  fishCast: C('bare', 'fishCast', 'Cast a line', 'Fishing', 'free', { tone: 'soft' }),
+  fishWait: C('bare', 'fishWait', 'Wait for a bite', 'Fishing', 'free', { tone: 'soft' }),
+  fishReel: C('bare', 'fishReel', 'Reel in', 'Fishing', 'free', { tone: 'soft' }),
+  fishShow: C('bare', 'fishShow', 'Show the catch', 'Fishing', 'free', { tone: 'soft' }),
+};
+
+/** The library clips (js/tabard.js CLIPS) the picker shows beside these, by group. */
+export const LIBRARY_GROUPS = {
+  Move: ['idle', 'walk', 'runOld', 'sprint', 'jump', 'roll', 'crouch', 'formal', 'ready'],
+  'Hits & falls': ['hit', 'death'],
+  Sword: ['attack'],
+  'Wand, orb & tome': ['cast', 'channel'],
+  'Bare hands': ['punch'],
+  Emotes: ['talk', 'dance'],
+  'Sit, ride & swim': ['sit'],
+  Work: ['interact'],
+};
+export const GROUP_ORDER = ['Move', 'Hits & falls', 'Sword', 'Axe & mace', 'Dagger', 'Spear', 'Staff', 'Wand, orb & tome', 'Bow & crossbow',
+  'Shield', 'Two-handers', 'Dual wield', 'Bare hands', 'Emotes', 'Sit, ride & swim', 'Work', 'Fishing'];
+
+/**
+ * What a held item is, from its id and name (data/items.json, fal items too): sword | haft (axe, mace, club) | dagger |
+ * spear | staff | wand | bow | crossbow | twohander | shield | orb | tome | lantern | quiver (worn on the back: the off
+ * hand stays free) | null.
+ */
+export function weaponKind(id, name = '') {
+  if (!id) return null;
+  const s = `${id} ${name}`.toLowerCase();
+  if (/quiver/.test(s)) return 'quiver';
+  if (/shield|buckler|targe|pavise|scutcheon|aegis|bulwark/.test(s)) return 'shield';
+  if (/orb|starglass/.test(s)) return 'orb';
+  if (/tome|codex|folio|grimoire|book/.test(s)) return 'tome';
+  if (/xbow|crossbow|arbalest|repeater/.test(s)) return 'crossbow';
+  if (/\bbow|_bow|recurve|longbow|flatbow|sunbow/.test(s)) return 'bow';
+  if (/gsword|gaxe|ghammer|great|claymore|maul|sledge|bardiche|longaxe|war pick/.test(s)) return 'twohander';
+  if (/spear|partisan|harpoon|glaive|halberd|pike|lance/.test(s)) return 'spear';
+  if (/staff|stave/.test(s)) return 'staff';
+  if (/lantern|torch/.test(s)) return 'lantern';
+  if (/wand|sceptre|scepter/.test(s) && !/mace/.test(s)) return 'wand';
+  if (/dagger|knife|dirk|rondel|stiletto/.test(s)) return 'dagger';
+  if (/axe|mace|club|hammer|cleaver|morningstar|flail/.test(s)) return 'haft';
+  if (/sword|scimitar|falchion|sabre|saber|blade|rapier/.test(s)) return 'sword';
+  return 'sword';
+}
+
+/** The attacks that fit each kind of weapon (main hand), plus what an off-hand item adds. First = the plain attack. */
+export const WEAPON_ATTACKS = {
+  sword: ['slash', 'attack', 'slashBack', 'overhead', 'thrust', 'arcCut', 'lunge', 'jab', 'parry'],
+  haft: ['chop', 'hack', 'smash', 'uppercut'],
+  dagger: ['stab', 'flurry', 'jab'],
+  spear: ['thrust2h', 'poleSweep', 'poleSpin'],
+  staff: ['castStaff', 'staffSwing', 'staffChannel'],
+  wand: ['castPoint', 'wandCast', 'cast', 'channel'],
+  bow: ['bow'],
+  crossbow: ['shoot', 'reload'],
+  twohander: ['twohand', 'slam', 'overhead2h', 'smash2h', 'sweep', 'spinSweep', 'whirl'],
+  none: ['punch', 'fistUppercut', 'kick', 'throw'],
+};
+export const OFFHAND_ATTACKS = {
+  shield: ['bash', 'block'],
+  orb: ['orbCast', 'orbChannel'],
+  tome: ['castBook'],
+  sword: ['dual', 'dualR', 'dualL', 'crossSlash', 'offSlash', 'offThrust'],
+  dagger: ['dualStabR', 'dualStabL', 'dualFlurry'],
+};
+/** attacksFor('wpn_sword_dunewind', 'shield_heater', items) -> the clip names that fit that pair of hands. */
+export function attacksFor(mainId, offId, items = {}) {
+  const mk = mainId ? weaponKind(mainId, items[mainId]?.name) : 'none';
+  const ok = offId ? weaponKind(offId, items[offId]?.name) : null;
+  const list = [...(WEAPON_ATTACKS[mk] || WEAPON_ATTACKS.sword)];
+  if (ok && OFFHAND_ATTACKS[ok]) list.push(...OFFHAND_ATTACKS[ok]);
+  return list;
+}

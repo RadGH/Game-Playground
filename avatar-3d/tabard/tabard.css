@@ -129,3 +129,8 @@
 .tb-bn-toggle::before { content: ''; width: 30px; height: 16px; border-radius: 9px; background: #3a3f4b; box-shadow: inset -14px 0 0 2px #6b7080; transition: .15s; }
 .tb-bn-toggle.on { color: var(--gold2); border-color: #6b5630; }
 .tb-bn-toggle.on::before { background: #8a6a2a; box-shadow: inset 14px 0 0 2px var(--gold2); }
+/* motion picker (animation round): kinds, then that kind's clips, then speed */
+.tb-clip-groups .tb-chip { font-size: 12px; padding: 4px 8px; min-height: 30px; }
+.tb-clip-list { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tb-speed { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--ink2); font-size: 13px; }
+#d-clip-now { font-weight: normal; margin-left: 6px; }

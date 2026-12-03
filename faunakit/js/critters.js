@@ -34,6 +34,8 @@ export const CRITTERS = {
     looks: [{ name: 'Yellow-green', a: '#3a3020', b: '#d8a040', c: '#d8ff5a' }, { name: 'Amber', a: '#3a2a1a', b: '#d87a30', c: '#ffb040' }, { name: 'Blue', a: '#1a2030', b: '#5a7ad8', c: '#5ad0ff' }] },
   dragonfly: { label: 'Dragonfly', build: 'flutter', len: 0.07, span: 0.1, move: 'dart', speed: 4, picture: 'membrane', wing: [0, 0, 0.05], wings: 'dragon', flap: 28,
     looks: [{ name: 'Blue', a: '#3a8ae0', b: '#1a2a40', c: '#e8f4ff' }, { name: 'Red', a: '#d8302a', b: '#3a1a18', c: '#fff0e8' }, { name: 'Green', a: '#3ab85a', b: '#1a3a20', c: '#eefff0' }, { name: 'Gold', a: '#e0b030', b: '#3a2a10', c: '#fffbe8' }] },
+  bee: { label: 'Bee', build: 'flutter', len: 0.014, span: 0.024, move: 'forage', speed: 2.2, picture: 'membrane', wing: [0, 0, 0.6], wings: 'bee', flap: 45, stripes: true,
+    looks: [{ name: 'Honey bee', a: '#c8902a', b: '#e0b04a', c: '#2a1e14' }, { name: 'Bumblebee', a: '#e8c030', b: '#2a2220', c: '#2a2220', scale: 1.5, tailCol: '#f2eee2' }, { name: 'Dark honey bee', a: '#7a5a2a', b: '#a8844a', c: '#1e1610' }] },
   midges: { label: 'Midge', build: 'flutter', len: 0.006, span: 0.008, move: 'swarm', speed: 0.8, picture: 'membrane', wing: [0, 0, 0.4], wings: 'moth', flap: 40,
     looks: [{ name: 'Dark', a: '#2a2622', b: '#1a1816', c: '#c8c0b0' }, { name: 'Pale', a: '#b8b0a0', b: '#6a6458', c: '#f0ece0' }] },
   snake: { label: 'Snake', build: 'snake', len: 1.0, move: 'slither', speed: 0.6, picture: 'scale', wiggle: [0.09, 1.6, 0],
@@ -54,6 +56,12 @@ export const CRITTERS = {
     looks: [{ name: 'Dusk blue', a: '#3a4a7a', b: '#d8e0f0', c: '#8ad8ff' }, { name: 'Pearl', a: '#d8d4e0', b: '#ffffff', c: '#ffd0f0' }, { name: 'Deep violet', a: '#3a2a5a', b: '#c8b8e0', c: '#c07aff' }] },
 };
 export const CRITTER_IDS = Object.keys(CRITTERS);
+
+/** A bee's body: dark bands across the abdomen (the back end of the body loft), a fuzzy thorax, a pale tail on a bumblebee. */
+function beePaint(t, L, fixed) {
+  if (t < 0.6) { if (L.tailCol && t < 0.14) return { paint: [0, 0, 0, 1], col: fixed(L.tailCol) }; return Math.sin(t * Math.PI * 8.5) > 0.15 ? { paint: [0, 0, 1, 0] } : { paint: mix3(0, 0) }; }
+  return { paint: mix3(1, 0) };
+}
 
 export function critterSpec(kind, { seed = 1, look = null } = {}) {
   const K = CRITTERS[kind]; if (!K) throw new Error('faunakit: unknown critter ' + kind);
@@ -173,7 +181,7 @@ const BUILDERS = {
   // flying insects: body, head, wings (butterfly, moth, luna, dragon, beetle), legs tucked
   flutter({ md, K, L, S, R, fixed, eye, spec }) {
     const span = K.span * spec.size, glowTail = K.glowTail;
-    md.with({ paint: ({ t = 0 }) => ({ paint: glowTail && t < 0.45 ? [0, 0, 1, 0] : mix3(0.7, 0), glow: glowTail && t < 0.45 ? 1 : 0 }) }, () => loft(md, {
+    md.with({ paint: ({ t = 0 }) => (K.stripes ? beePaint(t, L, fixed) : { paint: glowTail && t < 0.45 ? [0, 0, 1, 0] : mix3(0.7, 0), glow: glowTail && t < 0.45 ? 1 : 0 }) }, () => loft(md, {
       rings: R(10), segs: R(8), path: t => [0, 0, -S * (K.wings === 'dragon' ? 1.6 : 0.6) + S * (K.wings === 'dragon' ? 2.0 : 1.1) * t],
       radius: t => { const r = S * (K.wings === 'dragon' ? 0.07 : 0.16) * (t > 0.7 ? 1.6 : 1) * Math.pow(Math.sin(Math.PI * (0.05 + 0.9 * t)), 0.5); return [r, r]; },
     }));
@@ -183,9 +191,10 @@ const BUILDERS = {
       if (K.wings !== 'dragon') md.with({ part: PART.feeler, k: s, pivot: [0, S * 0.1, S * 0.6], paint: () => ({ paint: [0, 1, 0, 0] }) }, () => loft(md, { rings: 3, segs: 3, path: t => [s * S * (0.05 + 0.35 * t), S * (0.1 + 0.4 * t), S * (0.62 + 0.5 * t)], radius: t => [S * 0.02 * (1 + (K.wings === 'moth' || K.wings === 'luna' ? 2 * t : 0)), S * 0.02] }));
     }
     const pivot = s => [s * S * 0.1, S * 0.08, S * 0.15];
-    const fold = s => p => { const pv = pivot(s), d = V.sub(p, pv), a = s * (K.wings === 'beetle' ? 0.2 : 1.45); const c = Math.cos(a), sn = Math.sin(a); return [pv[0] + d[0] * c - d[1] * sn, pv[1] + d[0] * sn + d[1] * c, pv[2] + d[2]]; };
+    const fold = s => p => { const pv = pivot(s), d = V.sub(p, pv), a = s * (K.wings === 'beetle' || K.wings === 'bee' ? 0.2 : 1.45); const c = Math.cos(a), sn = Math.sin(a); return [pv[0] + d[0] * c - d[1] * sn, pv[1] + d[0] * sn + d[1] * c, pv[2] + d[2]]; };
     const wingPaint = ({ s = 0, c = 0, face = 1 }) => {
       if (K.wings === 'dragon') return { paint: [0, 0, 0.85, 0.15], col: fixed(L.a) };
+      if (K.wings === 'bee') return { paint: [0, 0, 0, 1], col: fixed(s > 0.8 ? '#b8b0a0' : '#e4ecee') };
       const edge = s > 0.82 || c > 0.86;
       if (L.eyes) { const dx = s - 0.62, dy = c - 0.5; if (dx * dx + dy * dy < 0.018) return { paint: [0, 0, 1, 0], glow: K.glow ? 1 : 0 }; if (dx * dx + dy * dy < 0.034) return { paint: [0, 1, 0, 0] }; }
       if (L.veins && (Math.abs(Math.sin(s * 14)) < 0.12 || Math.abs(Math.sin(c * 10)) < 0.1)) return { paint: [0, 1, 0, 0] };

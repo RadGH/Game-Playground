@@ -141,6 +141,30 @@ export const BIRDS = {
       { name: 'Black hen', a: '#2a2c34', b: '#34363e', c: '#2a3a3a', beak: '#3a3a3a', leg: '#3a3a3a', comb: '#d82a22', sheen: '#2a4a4a' },
     ],
   },
+  // babies (Larkfield round 3, F2): a round downy body, a big head on a short neck, a stub of a tail, little wings
+  chick: {
+    label: 'Chick', real: { of: 'Farm chick, about two weeks old', length: 0.12, span: 0.13, height: 0.1, cm: [12, 12, 11, 12] },
+    len: 0.3, w: 0.56, h: 0.62, neck: 0.16, head: 0.4, beak: { len: 0.13, w: 0.14, shape: 'cone' }, neckUp: 0.9, legFit: [0.7, 1.3],
+    wing: { span: 0.42, chord: 0.5, shape: 'round', prim: 4, sec: 3 }, tail: { len: 0.1, shape: 'round', n: 4, spread: 0.2, up: 0.4 }, legs: 0.5, upright: 0.25,
+    fly: { flap: 16, amp: 0.6, speed: 1.6, glide: 0, wing: [0.3, 0.1, 0.02] }, picture: 'feather', ground: true, baby: 'chicken',
+    looks: [
+      { name: 'Yellow chick', a: '#f2d24a', b: '#f8e68a', c: '#e0b832', beak: '#e8a24a', leg: '#e8a24a' },
+      { name: 'Striped chick', a: '#a8783a', b: '#ead2a2', c: '#5a3a1a', beak: '#d8a060', leg: '#d8a060', streak: true },
+      { name: 'Black chick', a: '#2e2e34', b: '#e8e0c8', c: '#1e1e22', beak: '#d8c8a0', leg: '#8a8070' },
+      { name: 'Cream chick', a: '#f2e6c4', b: '#fbf4e0', c: '#e0cfa0', beak: '#e8a24a', leg: '#e8a24a' },
+    ],
+  },
+  duckling: {
+    label: 'Duckling', real: { of: 'Duckling, about two weeks old', length: 0.15, span: 0.14, height: 0.1, cm: [15, 14, 15] },
+    len: 0.3, w: 0.5, h: 0.46, neck: 0.18, head: 0.38, beak: { len: 0.3, w: 0.17, shape: 'bill' }, neckUp: 0.8,
+    wing: { span: 0.4, chord: 0.45, shape: 'round', prim: 4, sec: 3 }, tail: { len: 0.1, shape: 'round', n: 4, spread: 0.2, up: 0.3 }, legs: 0.26, boat: true,
+    fly: { flap: 16, amp: 0.5, speed: 1.4, glide: 0, wing: [0.3, 0.1, 0.02] }, picture: 'feather', swims: true, baby: 'duck',
+    looks: [
+      { name: 'Yellow duckling', a: '#f0d246', b: '#f8e898', c: '#d8b028', beak: '#e09a3a', leg: '#e09a3a' },
+      { name: 'Wild duckling', a: '#5e4a2e', b: '#ecd27a', c: '#3a2a18', beak: '#4a4038', leg: '#6a5a3a', head: 'cap', capCol: '#4a3820' },
+      { name: 'White duckling', a: '#f6f0dc', b: '#fffaf0', c: '#e8dcc0', beak: '#f0a24a', leg: '#f0a24a' },
+    ],
+  },
   bat: {
     label: 'Bat', real: { of: 'Big brown bat', length: 0.11, span: 0.32, height: 0.08, cm: [11, 24, 9] },
     len: 0.06, w: 0.36, h: 0.34, neck: 0.05, head: 0.42, beak: { len: 0.18, w: 0.18, shape: 'snout' },

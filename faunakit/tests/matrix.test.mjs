@@ -23,7 +23,7 @@ test('every animal named in a biome exists, with a valid level', () => {
 
 test('every animal lives somewhere and says where its model comes from', () => {
   const used = new Set(Object.values(FAUNA.biomes).flatMap(r => Object.keys(r)));
-  const farmOnly = ['cow', 'bull', 'raccoon', 'dog', 'cat'];   // farm / village animals: placed by towns, not by biome
+  const farmOnly = ['cow', 'bull', 'raccoon', 'dog', 'cat', 'chick', 'duckling', 'bee'];   // farm / village animals: placed by towns, not by biome
   for (const [id, k] of Object.entries(FAUNA.kinds)) {
     assert.ok(used.has(id) || farmOnly.includes(id), `${id} lives nowhere`);
     assert.ok(['procedural', 'fal', 'quaternius', 'needs-paid'].includes(k.source.kind), `${id}: source`);

@@ -8,18 +8,22 @@
 //   ground       hens: walk, peck, scratch, flutter a short way
 //   flit         bats: jinking, fast flaps in a loose swarm
 //   drift        spirit birds: slow, graceful loops, gliding
+//   roam         (pass style: 'roam') the farm-valley idle (owner ruling 12, 2026-12-01: birds that fly about and land on
+//                roofs, fences, trees and ponds — NOT the swarm): each bird on its own, sits / pecks / swims a while, then
+//                flies one arc to a new perch, a spot on the ground or a pond and lands; now and then a mate follows it
 // Every bird: { p, v, yaw, pitch, bank, mode, phase, amp, fold, peck, look, tail, gait, glow, scale } — the drawing half
 // turns these into instance matrices and motion numbers (draw.js).
 import { makeRng, clamp, lerp } from './rng.js';
 
-export const STYLE_OF = { songbird: 'murmuration', crow: 'perch', gull: 'circle', hawk: 'circle', owl: 'perch', duck: 'swim', goose: 'v', heron: 'wade', parrot: 'perch', hen: 'ground', bat: 'flit', spirit_bird: 'drift' };
+export const STYLE_OF = { songbird: 'murmuration', crow: 'perch', gull: 'circle', hawk: 'circle', owl: 'perch', duck: 'swim', goose: 'v', heron: 'wade', parrot: 'perch', hen: 'ground', chick: 'ground', duckling: 'swim', bat: 'flit', spirit_bird: 'drift' };
 // height band above the ground (m) and how near a person may come before they fly (skittish)
-const BAND = { murmuration: [4, 16], v: [14, 34], circle: [10, 40], perch: [5, 18], swim: [6, 18], wade: [5, 14], ground: [0.5, 2], flit: [2, 9], drift: [3, 12] };
-const FLEE = { songbird: 6, crow: 9, gull: 8, hawk: 14, owl: 7, duck: 10, goose: 12, heron: 14, parrot: 8, hen: 2.5, bat: 0, spirit_bird: 0 };
+const BAND = { roam: [2, 7], murmuration: [4, 16], v: [14, 34], circle: [10, 40], perch: [5, 18], swim: [6, 18], wade: [5, 14], ground: [0.5, 2], flit: [2, 9], drift: [3, 12] };
+const FLEE = { songbird: 6, crow: 9, gull: 8, hawk: 14, owl: 7, duck: 10, goose: 12, heron: 14, parrot: 8, hen: 2.5, chick: 2, duckling: 6, bat: 0, spirit_bird: 0 };
 
 /**
  * opts: kind, count, area { x, z, r }, perches [{ x, y, z }], groundAt(x, z), water { y } (a pond's level, swimmers
- *       sit on it), seed, style (override), fly ({ flap, amp, speed, glide, soar, bound }) from birds.js
+ *       sit on it), seed, style (override), fly ({ flap, amp, speed, glide, soar, bound }) from birds.js,
+ *       waters [{ x, z, r, y }] (roam: the ponds a swimmer may fly between), swims (roam: lands on water, not perches)
  */
 export function createFlockSim(opts) {
   const { kind, count = 10, area = { x: 0, z: 0, r: 30 }, perches = [], groundAt = () => 0, water = null, seed = 1, fly = {} } = opts;
@@ -29,6 +33,22 @@ export function createFlockSim(opts) {
   const F = { flap: 6, amp: 0.8, speed: 8, glide: 0.2, ...fly };
   const birds = [];
   const ground = (x, z) => (water && (style === 'swim' || style === 'v') ? water.y : groundAt(x, z));
+  const roam = style === 'roam', swims = opts.swims ?? (STYLE_OF[kind] === 'swim' || STYLE_OF[kind] === 'v');
+  const waters = opts.waters?.length ? opts.waters : water ? [{ x: area.x, z: area.z, r: area.r * 0.5, y: water.y }] : [];
+  const pickWater = () => waters[Math.floor(rng() * waters.length)];
+  const onWater = (w, k = 0.7) => { const a = rng() * 6.28, r = Math.sqrt(rng()) * w.r * k; return { x: w.x + Math.cos(a) * r, y: w.y, z: w.z + Math.sin(a) * r, perch: false, swim: true, pond: w }; };
+  let lastPick = null;
+  /** roam: where to go next — a perch, a spot on the ground near the area, or a pond; now and then the same place a mate just chose */
+  function roamTarget(b) {
+    if (lastPick && clock - lastPick.t < 2.5 && rng() < 0.45 && lastPick.by !== b) { const L = lastPick.at; return L.swim ? onWater(L.pond, 0.5) : L.perch ? nearPerch(L) : { x: L.x + (rng() - 0.5) * 1.6, y: groundAt(L.x, L.z), z: L.z + (rng() - 0.5) * 1.6, perch: false }; }
+    let t;
+    if (swims && waters.length) t = rng() < 0.85 ? onWater(b.pond || pickWater()) : onWater(pickWater());
+    else if (perches.length && rng() < 0.65) { const pp = perches[Math.floor(rng() * perches.length)]; t = { x: pp.x, y: pp.y, z: pp.z, perch: true }; }
+    else { const a = rng() * 6.28, r = Math.sqrt(rng()) * area.r * 0.8, x = area.x + Math.cos(a) * r, z = area.z + Math.sin(a) * r; t = { x, y: groundAt(x, z), z, perch: false }; }
+    lastPick = { at: t, t: clock, by: b };
+    return t;
+  }
+  function nearPerch(L) { let best = null, bd = Infinity; for (const p of perches) { const d = Math.hypot(p.x - L.x, p.z - L.z) + rng() * 0.8; if (d > 0.3 && d < bd) { bd = d; best = p; } } return best ? { x: best.x, y: best.y, z: best.z, perch: true } : { ...L }; }
   const startFlying = style === 'v' || style === 'circle' || style === 'murmuration' || style === 'flit' || style === 'drift';
   for (let i = 0; i < count; i++) {
     const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * area.r * 0.7;
@@ -40,7 +60,11 @@ export function createFlockSim(opts) {
       flapOn: true, flapT: rng() * 2, seedR: rng(),
     };
     if (!startFlying) {
-      if (style === 'perch' && perches.length) { const pp = perches[i % perches.length]; b.p = [pp.x + (rng() - 0.5) * 0.6, pp.y, pp.z + (rng() - 0.5) * 0.6]; b.mode = 'perch'; b.perchY = pp.y; }
+      if (roam) {
+        const t = swims && waters.length ? onWater(pickWater()) : perches.length && rng() < 0.6 ? (pp => ({ x: pp.x, y: pp.y, z: pp.z, perch: true }))(perches[i % perches.length]) : { x, y: groundAt(x, z), z, perch: false };
+        b.p = [t.x, t.y, t.z]; b.mode = t.swim ? 'swim' : t.perch ? 'perch' : 'ground'; b.perchY = t.y; b.pond = t.pond || null; b.waterY = t.swim ? t.y : null; b.timer = 2 + rng() * 14;
+      }
+      else if (style === 'perch' && perches.length) { const pp = perches[i % perches.length]; b.p = [pp.x + (rng() - 0.5) * 0.6, pp.y, pp.z + (rng() - 0.5) * 0.6]; b.mode = 'perch'; b.perchY = pp.y; }
       else { b.mode = style === 'swim' ? 'swim' : style === 'wade' ? 'wade' : 'ground'; b.p[1] = ground(x, z); }
       b.fold = 1; b.amp = 0; b.v = [0, 0, 0];
     } else b.p[1] = ground(x, z) + b.wantH;
@@ -81,7 +105,16 @@ export function createFlockSim(opts) {
       let flapping = true, targetAmp = F.amp, foldTo = 0;
       switch (b.mode) {
         case 'fly': {
-          if (style === 'v') {
+          if (roam) {
+            // one arc to the chosen spot: climb to a cruise a few metres over the higher end, glide / bound across, come down
+            if (!b.target) { b.target = roamTarget(b); b.cruise = (swims ? 3 : 1.5) + rng() * (swims ? 5 : 3.5); }
+            const t = b.target, hd = Math.hypot(t.x - b.p[0], t.z - b.p[2]);
+            const top = Math.max(t.y, gy) + b.cruise, ty = hd > 7 ? top : lerp(t.y + 0.3, top, hd / 7);
+            steerTo(b, t.x, ty, t.z, F.speed, 2.4, dt);
+            if (F.bound) { const ph = (clock * 1.3 + b.seedR * 3) % 1; if (ph > 0.6) { flapping = false; foldTo = 0.65; } }
+            else if (F.glide && hd > 6 && b.v[1] < 0.3) { flapping = (clock * 0.5 + b.seedR * 5) % 1 < 1 - F.glide; if (!flapping) targetAmp = 0.04; }
+            if (hd < Math.max(2.2, F.speed * 0.35)) b.mode = 'land';
+          } else if (style === 'v') {
             const lead = birds[0], R = area.r * 0.75;
             if (b === lead) steerTo(b, area.x + Math.cos(leaderA) * R, gy + b.wantH, area.z + Math.sin(leaderA) * R, F.speed, 1.5, dt);
             else {
@@ -142,7 +175,8 @@ export function createFlockSim(opts) {
           targetAmp = d < 3 ? F.amp * 1.1 : F.amp * 0.5;
           if (d < 0.25) {
             b.p = [t.x, t.y, t.z]; b.v = [0, 0, 0];
-            b.mode = t.perch ? 'perch' : water && (style === 'swim' || style === 'v') ? 'swim' : style === 'wade' ? 'wade' : 'ground'; b.perchY = t.y;
+            b.mode = t.swim ? 'swim' : t.perch ? 'perch' : water && (style === 'swim' || style === 'v') ? 'swim' : style === 'wade' ? 'wade' : 'ground'; b.perchY = t.y;
+            if (t.swim) { b.pond = t.pond; b.waterY = t.y; } else b.waterY = null;
             b.timer = (b.mode === 'perch' ? 6 : 8) + rng() * 10;
           }
           break;
@@ -157,18 +191,20 @@ export function createFlockSim(opts) {
           b.peck += ((pk > 0.85 ? 0.9 : 0) - b.peck) * Math.min(1, dt * 14);
           if (b.mode === 'swim') { b.tail = Math.max(0, Math.sin(clock * 0.5 + b.seedR * 7)) > 0.9 ? 1 : 0; b.peck = b.tail * 1.3; }
           if (onG && b.hop <= 0 && b.hopV === 0 && rng() < dt * (kind === 'songbird' ? 0.9 : 0.3) && b.mode !== 'swim' && b.mode !== 'wade') { b.hopV = kind === 'songbird' || kind === 'crow' ? 1.4 : 0.6; const a = rng() * 6.28; b.v[0] = Math.cos(a) * 0.9; b.v[2] = Math.sin(a) * 0.9; }
-          if (b.mode === 'swim' || b.mode === 'wade' || kind === 'hen') {
+          if (b.mode === 'swim' || b.mode === 'wade' || kind === 'hen' || kind === 'chick') {
             const a = clock * 0.2 + b.seedR * 6; const sp = b.mode === 'wade' ? 0.25 : 0.4;
             b.v[0] = Math.cos(a) * sp; b.v[2] = Math.sin(a) * sp; b.gait = 1;
-            const dx = area.x - b.p[0], dz = area.z - b.p[2], dc = Math.hypot(dx, dz);
-            if (dc > area.r * 0.6) { b.v[0] += dx / dc * 0.5; b.v[2] += dz / dc * 0.5; }
+            const A = b.pond || area, dx = A.x - b.p[0], dz = A.z - b.p[2], dc = Math.hypot(dx, dz);
+            if (dc > A.r * 0.6) { b.v[0] += dx / dc * 0.5; b.v[2] += dz / dc * 0.5; }
           } else b.gait = 0;
           if (b.hopV) { b.hop += b.hopV * dt * 6; if (b.hop >= 1) { b.hop = 0; b.hopV = 0; b.v[0] = 0; b.v[2] = 0; } }
           b.p[0] += b.v[0] * dt; b.p[2] += b.v[2] * dt;
-          if (onG) b.p[1] = (b.mode === 'swim' && water ? water.y : groundAt(b.p[0], b.p[2])) + Math.sin(Math.PI * b.hop) * 0.12 * b.scale;
+          if (onG) b.p[1] = (b.mode === 'swim' && (b.waterY != null || water) ? (b.waterY ?? water.y) : groundAt(b.p[0], b.p[2])) + Math.sin(Math.PI * b.hop) * 0.12 * b.scale;
           if (b.timer < 0 || near) {
             b.timer = 6 + rng() * 10;
-            if (style === 'perch' && perches.length > 1 && rng() < 0.5 && !near) { land(b, 0); b.v[1] = 2; }
+            if (roam && b.mode === 'swim' && !near && rng() < 0.7) { /* a swimmer mostly stays on its pond */ }
+            else if (roam) takeOff(b);
+            else if (style === 'perch' && perches.length > 1 && rng() < 0.5 && !near) { land(b, 0); b.v[1] = 2; }
             else if (style !== 'ground' || near) takeOff(b);
           }
           break;
@@ -180,7 +216,8 @@ export function createFlockSim(opts) {
         if (sp > max) { const k = max / sp; b.v[0] *= k; b.v[1] *= k; b.v[2] *= k; }
         if (sp < min && sp > 1e-6) { const k = min / sp; b.v[0] *= k; b.v[2] *= k; }
         b.p[0] += b.v[0] * dt; b.p[1] += b.v[1] * dt; b.p[2] += b.v[2] * dt;
-        b.p[1] = Math.max(b.p[1], groundAt(b.p[0], b.p[2]) + (b.mode === 'land' ? 0 : 0.4));
+        const gyNow = groundAt(b.p[0], b.p[2]);   // (a pond's surface may lie below the ground's height function: a landing may go down to it)
+        b.p[1] = Math.max(b.p[1], b.mode === 'land' ? Math.min(gyNow, b.target?.y ?? gyNow) : gyNow + 0.4);
         b.peck = 0; b.look *= 0.9; b.gait = 0;
       }
       // wings: flap phase, amplitude and fold ease toward their targets

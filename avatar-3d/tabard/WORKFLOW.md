@@ -881,3 +881,19 @@ Lessons:
 - **Run arms.** The run's arm "abduction" had the wrong sign (inward); clearArm then pushed the arm back to the trunk's
   edge, so the arms always hugged the sides from behind.
 
+
+### 2p. Mouth on the lips, new hair, portraits (2026-12-03, round G8 + G14 + G12) — no Blender for hair / portraits
+- **Where the lips really are**: never trust the painting or the groove search alone. Draw the face layer lit into its own
+  texture square (the upper lip's underside comes out dark, the lower lip light) and compare with the painting, or swap
+  `models/<body>/face.webp` for a picture with coloured stripes every 0.005 of v (`tests/qa-face-shots.mjs` `swap`) and
+  look from the side. The man's lip line was painted at v 0.698, his lips meet at 0.736 → `tools/mouth_fit.py` (run by
+  `head_clean.py`; marks the picture, safe to run again). Lip landmarks: `tb_face.py` `MOUTH_UV`.
+- **Beards** (`js/face.js` beardPath): top edge under the nostrils (`nose()`), lips cut out along their own curve.
+- **Hair**: a new style is data (`data/hair.json`) with a `group`; `strip` pieces lie on the scalp along `[θ, φ]`
+  points (θ may go below 0 to cross the crown straight to the back: one meridian). Spikes and locks need real θ ≥ 0.
+  Check: `QA_STYLES=<ids> node avatar-3d/tabard/tests/qa-hair.mjs <out> male,female sheet` then `… hats,physics`
+  (merging into build/qa_hair_hats.json is done by qa.sh's full run). A fringe should be `hat: 'drop'`: pushed under a
+  brim with cheek plates it hangs over the face.
+- **Portraits** (`js/portrait.js`): the frame is measured from the head's vertices + head / shoulder props across the
+  picture; spare height goes to the bottom (crest at the top). Round frames get 20% more room (the circle cuts corners).
+  `tests/qa-avatar-shots.mjs` = every set in each size; look at horns and wings at the edges.

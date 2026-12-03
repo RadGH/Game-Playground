@@ -463,6 +463,11 @@ into the body (not Blender files), so they were **recreated** with the `held` pi
   thigh by 16–33 % of its points at size 1 as well (17–32 % now); the Cresset Lantern also touches the thigh at idle / walk
   (9–14 % at size 1, 11 % now). Open Codex in the run: 8 % → 21 % (man), 2 % → 4 % (woman); Sealed Folio at a walk 5 % → 8 %.
   The fix is a hand offset for lanterns (hang them further out) or a calmer off hand in the run, not size.
+- **Halo Staff decorations (F3, 2026-12-03, owner):** the Chibi 2.6 g5_staff_halo ring carries 8 studs (gold at the top / sides /
+  bottom, crystals on the diagonals); the Tabard copy had none. Now in tools/weapons-round.mjs: three gold balls (r 3.4 cm) at the
+  top and both sides (the bottom is where the arms hold the ring) and four pointed crystals on the diagonals (gem, tilted to point out).
+  Repainted by Codex, baked. Before / after: shots/halo-staff/before.png / after.png (Chibi | Tabard). The crystals came out a pale
+  grey-white and the ring a darker bronze than the old painting.
 - **Held out from the thigh (2026-12-03, lantern hang):** `place.seat` also works on a held item (`tb_prop.py sockets` multiplies
   the grip by `seat_matrix`): `dy` moves it away from the body with the arm hanging (the grip's y), `pitch` tips its top
   away from the thigh. Lanterns: Storm + Tinwork `{dy 0.05, pitch -30}`, Cresset `{dx 0.04, dy 0.03, dz 0.04, pitch -30}`;

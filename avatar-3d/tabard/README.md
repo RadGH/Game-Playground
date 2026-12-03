@@ -1,6 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 — **animation round (checklist F1)**: 96 extra clips (Chibi 2.6's attacks per weapon kind,
+> **Status:** 2026-12-03 (owner feedback F2 / F3 / F5 + lantern hang) — **shoulder guards sit on the shoulder** (each pad rolled
+> down on the outside, props.json place.seat; tests/qa-pauldron-gap.mjs in qa.sh; shots/pauldron-tilt/); **banner shapes** (kite, heater,
+> square, round, pennant, swallowtail, hanging banner on capes / tabards / crests, shields keep their outline; editor Shape card;
+> shots/banner-shapes/); **lanterns and tomes held out from the thigh** (place.seat on held items; shots/lantern-hang/); **Halo Staff**
+> gets the Chibi gold studs + white crystals back and the Cresset Lantern its iron band (repainted; shots/halo-staff/). Oathwild wears
+> the four pilot sets from level 5 (its README).
+> Also 2026-12-03 — **animation round (checklist F1)**: 96 extra clips (Chibi 2.6's attacks per weapon kind,
 > emotes, sitting, riding, swimming, work, fishing), a new whole-body run and the side-on bow with a long hold and a
 > smooth ease back (README "Extra clips", WORKFLOW §2k). Look: dressing room Motion card, `anim-test/compare/live.html`
 > (old vs new run / bow), `shots/anim-round/`. Games opt in with `addAnims(t)`; Oathwild / Wyrmroad not switched yet.

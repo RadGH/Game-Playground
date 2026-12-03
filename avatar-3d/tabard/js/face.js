@@ -263,13 +263,25 @@ export async function createFace(ctx) {
     }
   }
 
-  /** Beard area outlines from the landmarks (both sides), as canvas paths. */
+  /** Beard area outlines from the landmarks (both sides), as canvas paths.
+   *  Round G (G8, 2026-12-03): every beard's upper edge runs right under the nose — under each nostril and round the
+   *  sides of the nose — so no bare band is left between the nose and the moustache (the old edge dipped toward the
+   *  mouth corners, ~1.2 cm lower at the sides). The lips themselves stay clear (facialHair cuts them out). */
   function beardPath(kind) {
     const pth = new Path2D(), J = s => list('jaw_' + s).map(P);   // jaw points chin → ear
     const chinB = P(U.chin_bottom), lipU = P(U.lip_upper), sub = P(U.subnasale);
+    const out = s => (s === 'l' ? 1 : -1) * (P(U.mouth_corner_l)[0] > P(U.mouth_corner_r)[0] ? 1 : -1);   // +x toward this side's ear
     const cheek = s => { const c = lerp2(P(U['cheekbone_' + s]), P(U['mouth_corner_' + s]), 0.62); c[1] += cm * 0.35; return c; };
     const corner = s => { const c = P(U['mouth_corner_' + s]); return c; };
     const under = (q, k = 1) => [q[0], q[1] + cm * 0.9 * k];        // a little under the jaw line
+    // the moustache's top edge, one side: under the nostril, then out and down round the side of the nose
+    const nose = s => { const n = P(U['nostril_' + s]), o = out(s); return [[n[0] + o * cm * 0.1, n[1] + cm * 0.72], [n[0] + o * cm * 0.65, n[1] + cm * 0.6]]; };
+    const top = (from, to) => {                      // right side → middle → left side (or the reverse)
+      const [r1, r2] = nose('r'), [l1, l2] = nose('l'), mid = [sub[0], sub[1] + cm * 0.12];
+      const pts = from === 'r' ? [r2, r1, mid, l1, l2] : [l2, l1, mid, r1, r2];
+      for (const q of pts) pth.lineTo(...q);
+      void to;
+    };
     const jawR = J('r'), jawL = J('l');
     if (kind === 'full' || kind === 'short_beard' || kind === 'stubble') {
       const k = kind === 'short_beard' ? 0.55 : 1;
@@ -277,23 +289,28 @@ export async function createFace(ctx) {
       const chR = kind === 'short_beard' ? lerp2(cheek('r'), P(U.sideburn_bottom_r), 0.25) : cheek('r');
       const chL = kind === 'short_beard' ? lerp2(cheek('l'), P(U.sideburn_bottom_l), 0.25) : cheek('l');
       pth.moveTo(...sbR); pth.lineTo(...chR);
-      pth.lineTo(...lerp2(corner('r'), P(U.nostril_r), 0.55)); pth.lineTo(sub[0], sub[1] + cm * 0.15);
-      pth.lineTo(...lerp2(corner('l'), P(U.nostril_l), 0.55)); pth.lineTo(...chL); pth.lineTo(...sbL);
+      top('r'); pth.lineTo(...chL); pth.lineTo(...sbL);
       for (let i = jawL.length - 1; i >= 0; i--) pth.lineTo(...under(jawL[i], k));
       pth.lineTo(chinB[0], chinB[1] + cm * 1.1 * k);
       for (const q of jawR) pth.lineTo(...under(q, k));
       pth.closePath();
     } else if (kind === 'goatee') {
-      const cR = corner('r'), cL = corner('l');
-      pth.moveTo(cR[0] - cm * 0.1, cR[1] - cm * 0.2); pth.lineTo(...lerp2(cR, P(U.nostril_r), 0.6)); pth.lineTo(sub[0], sub[1] + cm * 0.15);
-      pth.lineTo(...lerp2(cL, P(U.nostril_l), 0.6)); pth.lineTo(cL[0] + cm * 0.1, cL[1] - cm * 0.2);
-      pth.lineTo(cL[0] + cm * 0.15, cL[1] + cm * 1.0); pth.lineTo(chinB[0] - (cR[0] - cL[0]) * 0.25, chinB[1] + cm * 0.6);
-      pth.lineTo(chinB[0] + (cR[0] - cL[0]) * 0.25, chinB[1] + cm * 0.6); pth.lineTo(cR[0] - cm * 0.15, cR[1] + cm * 1.0); pth.closePath();
+      // a moustache joined round the mouth corners to a rounded chin patch (the old one was a straight-sided box)
+      const cR = corner('r'), cL = corner('l'), half = Math.abs(cL[0] - cR[0]) / 2, mx = (cR[0] + cL[0]) / 2;
+      const oR = out('r'), oL = out('l'), bot = chinB[1] + cm * 0.35, chinW = half * 0.62;
+      pth.moveTo(cR[0] + oR * cm * 0.3, cR[1] - cm * 0.15);
+      top('r');
+      pth.lineTo(cL[0] + oL * cm * 0.3, cL[1] - cm * 0.15);
+      pth.quadraticCurveTo(cL[0] + oL * cm * 0.38, cL[1] + cm * 0.9, mx + oL * chinW, bot - cm * 0.55);
+      pth.quadraticCurveTo(mx + oL * chinW * 0.7, bot, mx, bot);
+      pth.quadraticCurveTo(mx + oR * chinW * 0.7, bot, mx + oR * chinW, bot - cm * 0.55);
+      pth.quadraticCurveTo(cR[0] + oR * cm * 0.38, cR[1] + cm * 0.9, cR[0] + oR * cm * 0.3, cR[1] - cm * 0.15);
+      pth.closePath();
     }
     if (kind === 'mustache' || kind === 'mutton_chops') {
       const cR = corner('r'), cL = corner('l');
-      pth.moveTo(cR[0] + (cR[0] - cL[0]) * 0.12, cR[1] + cm * 0.45); pth.lineTo(...lerp2(cR, P(U.nostril_r), 0.8));
-      pth.lineTo(sub[0], sub[1] + cm * 0.05); pth.lineTo(...lerp2(cL, P(U.nostril_l), 0.8));
+      pth.moveTo(cR[0] + (cR[0] - cL[0]) * 0.12, cR[1] + cm * 0.45);
+      top('r');
       pth.lineTo(cL[0] - (cR[0] - cL[0]) * 0.12, cL[1] + cm * 0.45); pth.lineTo(lipU[0], lipU[1] + cm * 0.02); pth.closePath();
     }
     if (kind === 'mutton_chops') {
@@ -354,7 +371,13 @@ export async function createFace(ctx) {
     // keep the lips clear, feather the edges
     const cR = P(U.mouth_corner_r), cL = P(U.mouth_corner_l), lu = P(U.lip_upper), ll = P(U.lip_lower);
     L.globalCompositeOperation = 'destination-out';
-    L.beginPath(); L.ellipse((cR[0] + cL[0]) / 2, (lu[1] + ll[1]) / 2, Math.abs(cR[0] - cL[0]) / 2 * 0.92, Math.abs(ll[1] - lu[1]) / 2 * 0.8 + 1, 0, 0, Math.PI * 2); L.fill();
+    // the lips' own shape (round G): corner → over the upper lip's middle → corner → under the lower lip's middle (an
+    // ellipse round the middle missed the corners, which sit lower than the middle on these heads)
+    {
+      const k = 0.06, a0 = lerp2(cR, cL, k), a1 = lerp2(cL, cR, k), m = lerp2(a0, a1, 0.5);
+      const ctl = q => [2 * q[0] - m[0], 2 * q[1] - m[1]];              // a curve from a0 to a1 through q at its middle
+      L.beginPath(); L.moveTo(...a0); L.quadraticCurveTo(...ctl([lu[0], lu[1] + cm * 0.05]), ...a1); L.quadraticCurveTo(...ctl([ll[0], ll[1] - cm * 0.05]), ...a0); L.fill();
+    }
     L.globalCompositeOperation = 'source-over';
     g.save(); g.filter = `blur(${cm * 0.03}px)`; g.drawImage(layer, ox, oy); g.restore();
   }

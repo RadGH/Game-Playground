@@ -6018,6 +6018,6482 @@
    },
    "fal": "bow",
    "look": "a decorative recurve archery bow, a craft piece for target shooting: limbs of layered dark horn and honey-brown wood with cream bone tips curling forward, a dark red leather handle in the middle with brass bands, a thin pale string"
+  },
+  "wpn_sword_dunewind": {
+   "name": "Dunewind Scimitar",
+   "kind": "curved one-handed sword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.11,
+       0.07
+      ],
+      "r": 0.022,
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.003,
+        0.01
+       ],
+       [
+        0,
+        0.003,
+        0.01
+       ],
+       [
+        0.06000000000000001,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.135
+      ],
+      "r": 0.036,
+      "s": [
+       1,
+       0.8,
+       1.25
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.085
+      ],
+      "s": [
+       0.2,
+       0.065,
+       0.05
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.09,
+        0,
+        0.085
+       ],
+       [
+        0.13,
+        0,
+        0.065
+       ],
+       [
+        0.15,
+        0,
+        0.035
+       ]
+      ],
+      "r": [
+       0.03,
+       0.022,
+       0.008
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.1,
+       0.76
+      ],
+      "prof": [
+       [
+        0,
+        0.05
+       ],
+       [
+        0.4,
+        0.062
+       ],
+       [
+        0.75,
+        0.088
+       ],
+       [
+        0.92,
+        0.062
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.017,
+      "curve": 0.13,
+      "single": true,
+      "rings": 16
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a broad curved desert scimitar: a steel blade that widens toward the tip with a bright cutting edge and a darker back, a brass crossguard whose ends turn down, a sand-coloured cloth-wrapped grip with brass rings, a teardrop brass pommel with a small turquoise stone — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "sword",
+   "chibi": "tv_scimitar"
+  },
+  "wpn_sword_crossroads": {
+   "name": "Crossroads Broadsword",
+   "kind": "one-handed sword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.07
+      ],
+      "r": 0.022,
+      "n": 8,
+      "bumps": [
+       [
+        -0.09000000000000001,
+        0.003,
+        0.01
+       ],
+       [
+        -0.030000000000000013,
+        0.003,
+        0.01
+       ],
+       [
+        0.03,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.17
+      ],
+      "r": 0.046,
+      "s": [
+       1,
+       0.55,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.085
+      ],
+      "s": [
+       0.3,
+       0.07,
+       0.055
+      ],
+      "taper": [
+       1.1,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.15,
+       0,
+       0.088
+      ],
+      "r": 0.03,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.1,
+       0.86
+      ],
+      "prof": [
+       [
+        0,
+        0.07
+       ],
+       [
+        0.7,
+        0.062
+       ],
+       [
+        0.9,
+        0.045
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.019
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a knightly broadsword: a wide straight steel blade with a dark central fuller groove and bright edges, a straight iron crossguard with round knobbed ends, a dark blue leather grip, a big flat wheel-shaped iron pommel with a brass ring inlay — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "sword",
+   "chibi": "fh_longsword"
+  },
+  "wpn_sword_copperleaf": {
+   "name": "Copperleaf Falchion",
+   "kind": "single-edged chopping sword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.12,
+       0.07
+      ],
+      "r": 0.022,
+      "n": 8,
+      "bumps": [
+       [
+        -0.06999999999999999,
+        0.003,
+        0.01
+       ],
+       [
+        -0.009999999999999995,
+        0.003,
+        0.01
+       ],
+       [
+        0.05000000000000002,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.15
+      ],
+      "r": 0.04,
+      "s": [
+       1,
+       0.75,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.085
+      ],
+      "s": [
+       0.17,
+       0.07,
+       0.05
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.085,
+       0,
+       0.085
+      ],
+      "r": 0.028,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.1,
+       0.72
+      ],
+      "prof": [
+       [
+        0,
+        0.05
+       ],
+       [
+        0.5,
+        0.07
+       ],
+       [
+        0.85,
+        0.095
+       ],
+       [
+        1,
+        0.035
+       ]
+      ],
+      "th": 0.018,
+      "single": true,
+      "curve": 0.04,
+      "tip": "flat",
+      "rings": 14
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a heavy falchion with a single-edged blade that grows wider toward its clipped tip, warm copper-bronze steel etched with a vine of leaves along the back, a bright polished edge, a short bronze guard with round ends, a green leather grip, a round bronze pommel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "sword"
+  },
+  "wpn_axe_bearded": {
+   "name": "Bearded Woodaxe",
+   "kind": "one-handed axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.6
+      ],
+      "r": 0.024,
+      "n": 8,
+      "bumps": [
+       [
+        -0.08,
+        0.003,
+        0.012
+       ],
+       [
+        0,
+        0.003,
+        0.012
+       ],
+       [
+        0.25,
+        0.004,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.17
+      ],
+      "r": 0.032
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.49
+      ],
+      "s": [
+       0.065,
+       0.078,
+       0.16
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.045,
+       0,
+       0.49
+      ],
+      "s": [
+       0.05,
+       0.07,
+       0.08
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.25,
+       -0.03
+      ],
+      "lo": [
+       [
+        -0.25,
+        0.16
+       ],
+       [
+        -0.2,
+        0.19
+       ],
+       [
+        -0.13,
+        0.27
+       ],
+       [
+        -0.08,
+        0.38
+       ],
+       [
+        -0.03,
+        0.42
+       ]
+      ],
+      "hi": [
+       [
+        -0.25,
+        0.62
+       ],
+       [
+        -0.13,
+        0.58
+       ],
+       [
+        -0.03,
+        0.55
+       ]
+      ],
+      "th": [
+       [
+        -0.24,
+        0.004
+       ],
+       [
+        -0.1,
+        0.012
+       ],
+       [
+        -0.03,
+        0.022
+       ]
+      ],
+      "steps": 12,
+      "belly": 0.03
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a woodsman's bearded axe: a dark iron head whose long lower \"beard\" sweeps down along the haft, a bright sharpened edge, a squared hammer poll at the back, an ash-wood haft with a red leather wrap at the grip and a knob at the end — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "axe",
+   "chibi": "fh_axe"
+  },
+  "wpn_axe_twinbit": {
+   "name": "Twinbit Hand Axe",
+   "kind": "one-handed double-bladed axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.6
+      ],
+      "r": 0.024,
+      "n": 8,
+      "bumps": [
+       [
+        -0.08,
+        0.003,
+        0.012
+       ],
+       [
+        0,
+        0.003,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.17
+      ],
+      "r": 0.032
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.49
+      ],
+      "s": [
+       0.07,
+       0.08,
+       0.12
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.21,
+       -0.03
+      ],
+      "lo": [
+       [
+        -0.21,
+        0.35
+       ],
+       [
+        -0.1,
+        0.42
+       ],
+       [
+        -0.03,
+        0.44
+       ]
+      ],
+      "hi": [
+       [
+        -0.21,
+        0.63
+       ],
+       [
+        -0.1,
+        0.56
+       ],
+       [
+        -0.03,
+        0.54
+       ]
+      ],
+      "th": [
+       [
+        -0.21,
+        0.004
+       ],
+       [
+        -0.1,
+        0.012
+       ],
+       [
+        -0.03,
+        0.022
+       ]
+      ],
+      "steps": 10,
+      "belly": 0.035,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.55,
+       0.66
+      ],
+      "prof": [
+       [
+        0,
+        0.025
+       ],
+       [
+        1,
+        0.003
+       ]
+      ],
+      "th": 0.016
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a double-bitted hand axe: two matching crescent blades of blued steel either side of a brass-banded socket with a short spike on top, bright edges, a dark walnut haft wrapped in brown leather at the grip, an iron knob on the end — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "axe"
+  },
+  "wpn_axe_hookbeak": {
+   "name": "Hookbeak Axe",
+   "kind": "one-handed axe with a back hook",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.6
+      ],
+      "r": 0.024,
+      "n": 8,
+      "bumps": [
+       [
+        -0.08,
+        0.003,
+        0.012
+       ],
+       [
+        0,
+        0.003,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.17
+      ],
+      "r": 0.032
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.49
+      ],
+      "s": [
+       0.065,
+       0.078,
+       0.13
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.22,
+       -0.03
+      ],
+      "lo": [
+       [
+        -0.22,
+        0.34
+       ],
+       [
+        -0.12,
+        0.41
+       ],
+       [
+        -0.03,
+        0.44
+       ]
+      ],
+      "hi": [
+       [
+        -0.22,
+        0.66
+       ],
+       [
+        -0.12,
+        0.6
+       ],
+       [
+        -0.03,
+        0.55
+       ]
+      ],
+      "th": [
+       [
+        -0.22,
+        0.004
+       ],
+       [
+        -0.1,
+        0.012
+       ],
+       [
+        -0.03,
+        0.022
+       ]
+      ],
+      "steps": 12,
+      "belly": 0.05
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.03,
+        0,
+        0.5
+       ],
+       [
+        0.12,
+        0,
+        0.53
+       ],
+       [
+        0.2,
+        0,
+        0.47
+       ],
+       [
+        0.23,
+        0,
+        0.4
+       ]
+      ],
+      "r": [
+       0.032,
+       0.024,
+       0.014,
+       0.003
+      ],
+      "n": 6,
+      "flat": 0.55
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a raider's axe: a wide crescent blade of dark steel with a bright edge, a curved hooked spike like a bird's beak on the back, a socket bound with copper wire, a dark wooden haft with a grey leather grip and an iron end cap — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "axe"
+  },
+  "wpn_mace_sixfold": {
+   "name": "Sixfold Flanged Mace",
+   "kind": "one-handed flanged mace",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.52
+      ],
+      "r": 0.022,
+      "n": 8,
+      "bumps": [
+       [
+        -0.07,
+        0.003,
+        0.01
+       ],
+       [
+        0,
+        0.003,
+        0.01
+       ],
+       [
+        0.42,
+        0.006,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.16
+      ],
+      "r": 0.032
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.53
+      ],
+      "r": 0.05,
+      "s": [
+       1,
+       1,
+       1.4
+      ]
+     },
+     {
+      "k": "spikes",
+      "zs": [
+       0.53
+      ],
+      "count": 6,
+      "rad": 0.035,
+      "len": 0.07,
+      "flange": true,
+      "h": 0.17,
+      "r": 0.013
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.64
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       1,
+       1.3
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a knight's flanged mace: six tall pointed steel flanges round a steel core, a small knob on top, a brass collar below the head, a steel haft with a dark red leather grip and a round steel pommel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "mace",
+   "chibi": "fh_mace"
+  },
+  "wpn_mace_crownhead": {
+   "name": "Crownhead Sceptre",
+   "kind": "royal sceptre-mace",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.12,
+       0.44
+      ],
+      "r": 0.021,
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.003,
+        0.01
+       ],
+       [
+        0.2,
+        0.005,
+        0.015
+       ],
+       [
+        0.4,
+        0.008,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.14
+      ],
+      "r": 0.032
+     },
+     {
+      "k": "ring",
+      "z": 0.47,
+      "R": 0.065,
+      "h": 0.06
+     },
+     {
+      "k": "spikes",
+      "zs": [
+       0.5
+      ],
+      "count": 7,
+      "rad": 0.055,
+      "len": 0.075,
+      "up": 1.4,
+      "r": 0.014
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0.53
+      ],
+      "r": 0.045,
+      "s": [
+       1,
+       1,
+       1.4
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.6
+      ],
+      "r": 0.022
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a royal sceptre used as a mace: a heavy gold crown of seven points round a large faceted ruby, a gold collar, a white-and-gold banded shaft, a round gold pommel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "mace",
+   "chibi": "g5_crownsceptre"
+  },
+  "wpn_mace_studball": {
+   "name": "Studded Ball Mace",
+   "kind": "one-handed spiked mace",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.46
+      ],
+      "r": 0.023,
+      "n": 8,
+      "bumps": [
+       [
+        -0.07,
+        0.003,
+        0.01
+       ],
+       [
+        0,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.16
+      ],
+      "r": 0.032
+     },
+     {
+      "k": "ring",
+      "z": 0.44,
+      "R": 0.04,
+      "h": 0.04
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.53
+      ],
+      "r": 0.075
+     },
+     {
+      "k": "spikes",
+      "zs": [
+       0.48,
+       0.53,
+       0.58
+      ],
+      "rads": [
+       0.06,
+       0.075,
+       0.06
+      ],
+      "count": 6,
+      "len": 0.055,
+      "r": 0.016
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a brutal spiked ball mace: a round black-iron head studded with short thick conical spikes, a riveted iron collar, a dark wooden haft with a brown leather grip and an iron end knob — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "mace",
+   "chibi": "mace"
+  },
+  "wpn_dagger_rondel": {
+   "name": "Rondel Dagger",
+   "kind": "dagger",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.075,
+       0.055
+      ],
+      "r": 0.019,
+      "n": 8
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.062
+      ],
+      "r": 0.044,
+      "s": [
+       1,
+       1,
+       0.28
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.088
+      ],
+      "r": 0.044,
+      "s": [
+       1,
+       1,
+       0.32
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.07,
+       0.37
+      ],
+      "prof": [
+       [
+        0,
+        0.032
+       ],
+       [
+        0.7,
+        0.024
+       ],
+       [
+        1,
+        0.003
+       ]
+      ],
+      "th": 0.016
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a rondel dagger: a stout tapering steel blade with a bright edge, a round steel disc for a guard and another round disc for a pommel, a grip wrapped in red cord between them — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "dagger",
+   "chibi": "fh_dagger"
+  },
+  "wpn_dagger_fang": {
+   "name": "Fang Knife",
+   "kind": "curved knife",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.08,
+       0.05
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.04,
+        0.003,
+        0.008
+       ],
+       [
+        0,
+        0.003,
+        0.008
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.1
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       0.8,
+       1.2
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.055
+      ],
+      "s": [
+       0.09,
+       0.05,
+       0.03
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.06,
+       0.33
+      ],
+      "prof": [
+       [
+        0,
+        0.036
+       ],
+       [
+        0.5,
+        0.044
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.012,
+      "single": true,
+      "curve": -0.06,
+      "rings": 14
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a hunter's curved fang knife: a single-edged blade that sweeps up like a tooth with a bright edge and a dark back, a short bone-white guard, a grip of carved antler with leather bindings, a bone pommel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "dagger"
+  },
+  "wpn_dagger_thornguard": {
+   "name": "Thornguard Dirk",
+   "kind": "dagger",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.08,
+       0.05
+      ],
+      "r": 0.019,
+      "n": 8
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       -0.1
+      ],
+      "r": 0.024,
+      "s": [
+       1,
+       1,
+       1.4
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.055
+      ],
+      "s": [
+       0.13,
+       0.045,
+       0.035
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.06,
+        0,
+        0.055
+       ],
+       [
+        0.1,
+        0,
+        0.09
+       ],
+       [
+        0.09,
+        0,
+        0.125
+       ]
+      ],
+      "r": [
+       0.016,
+       0.012,
+       0.003
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.07,
+       0.39
+      ],
+      "prof": [
+       [
+        0,
+        0.033
+       ],
+       [
+        0.3,
+        0.029
+       ],
+       [
+        1,
+        0.003
+       ]
+      ],
+      "th": 0.017
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a duelist's dirk: a strong tapering steel blade, a dark iron guard whose two quillons curl up toward the blade like thorns, a black leather grip bound with silver wire, a faceted emerald pommel stone — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "dagger"
+  },
+  "wpn_spear_partisan": {
+   "name": "Winged Partisan",
+   "kind": "spear",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.84,
+       1
+      ],
+      "r": 0.024,
+      "n": 8,
+      "bumps": [
+       [
+        -0.82,
+        0.008,
+        0.015
+       ],
+       [
+        -0.1,
+        0.004,
+        0.05
+       ],
+       [
+        0.2,
+        0.004,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.97,
+      "R": 0.048,
+      "h": 0.08
+     },
+     {
+      "k": "blade",
+      "z": [
+       1,
+       1.46
+      ],
+      "prof": [
+       [
+        0,
+        0.07
+       ],
+       [
+        0.3,
+        0.085
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.02
+     },
+     {
+      "k": "plate",
+      "x": [
+       0.02,
+       0.21
+      ],
+      "lo": [
+       [
+        0.02,
+        0.95
+       ],
+       [
+        0.21,
+        0.9
+       ]
+      ],
+      "hi": [
+       [
+        0.02,
+        1.07
+       ],
+       [
+        0.21,
+        1
+       ]
+      ],
+      "th": [
+       [
+        0.02,
+        0.014
+       ],
+       [
+        0.21,
+        0.004
+       ]
+      ],
+      "steps": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       -0.98,
+       -0.85
+      ],
+      "prof": [
+       [
+        0,
+        0.004
+       ],
+       [
+        1,
+        0.022
+       ]
+      ],
+      "th": 0.014
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a guard's winged partisan: a broad leaf-shaped steel spearhead with two short pointed wings at its base, a brass socket, a long ash shaft with leather grip bands, a steel butt spike — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "spear",
+   "chibi": "g5_partisan"
+  },
+  "wpn_spear_harpoon": {
+   "name": "Barbed Harpoon",
+   "kind": "harpoon spear",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.7,
+       0.95
+      ],
+      "r": 0.024,
+      "n": 8,
+      "bumps": [
+       [
+        -0.68,
+        0.008,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.25,
+      "R": 0.03,
+      "h": 0.09
+     },
+     {
+      "k": "ring",
+      "z": 0.93,
+      "R": 0.036,
+      "h": 0.05
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.95,
+       1.28
+      ],
+      "prof": [
+       [
+        0,
+        0.055
+       ],
+       [
+        1,
+        0.003
+       ]
+      ],
+      "th": 0.02
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.025,
+        0,
+        1.06
+       ],
+       [
+        0.085,
+        0,
+        0.99
+       ],
+       [
+        0.11,
+        0,
+        0.91
+       ]
+      ],
+      "r": [
+       0.022,
+       0.015,
+       0.002
+      ],
+      "n": 6,
+      "flat": 0.5,
+      "mirror": "x"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a fisher's barbed harpoon: a dark iron point with two hooked barbs, an iron collar, a weathered grey driftwood shaft with a coil of tarred rope tied round the middle and a rope loop at the end — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "spear",
+   "chibi": "g5_harpoon"
+  },
+  "wpn_spear_ashleaf": {
+   "name": "Ashwood Leaf Spear",
+   "kind": "spear",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.84,
+       1
+      ],
+      "r": 0.023,
+      "n": 8,
+      "bumps": [
+       [
+        -0.82,
+        0.008,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.97,
+      "R": 0.04,
+      "h": 0.07
+     },
+     {
+      "k": "blade",
+      "z": [
+       1,
+       1.46
+      ],
+      "prof": [
+       [
+        0,
+        0.04
+       ],
+       [
+        0.4,
+        0.09
+       ],
+       [
+        0.8,
+        0.055
+       ],
+       [
+        1,
+        0.003
+       ]
+      ],
+      "th": 0.022
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.03,
+        0.97
+       ],
+       [
+        0.01,
+        -0.05,
+        0.9
+       ],
+       [
+        0.015,
+        -0.06,
+        0.82
+       ]
+      ],
+      "r": [
+       0.03,
+       0.035,
+       0.012
+      ],
+      "n": 6,
+      "mirror": "x"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a hunting spear: a big leaf-shaped steel head with a raised middle rib, a bronze socket with a bushy red horsehair tassel hanging below it, a pale ash shaft with dark leather bands — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "spear",
+   "chibi": "fh_spear"
+  },
+  "wpn_staff_halo": {
+   "name": "Halo Staff",
+   "kind": "mage staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.86,
+       0.88
+      ],
+      "r": [
+       0.027,
+       0.03
+      ],
+      "n": 8,
+      "wob": 0.005,
+      "bumps": [
+       [
+        -0.84,
+        0.008,
+        0.015
+       ],
+       [
+        -0.1,
+        0.004,
+        0.04
+       ],
+       [
+        0.1,
+        0.004,
+        0.04
+       ],
+       [
+        0.86,
+        0.012,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       1.1
+      ],
+      "R": 0.21,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.032,
+       0.032
+      ],
+      "n": 6,
+      "steps": 32
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       1.1
+      ],
+      "r": 0.075,
+      "s": [
+       1,
+       1,
+       1.3
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.88
+       ],
+       [
+        0.08,
+        0,
+        0.93
+       ],
+       [
+        0.15,
+        0,
+        1
+       ]
+      ],
+      "r": [
+       0.03,
+       0.024,
+       0.016
+      ],
+      "n": 6,
+      "mirror": "x"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a mage's halo staff: a polished dark wood staff whose top holds a big golden ring standing upright like a halo, with a glowing warm-white crystal floating in its middle, two golden arms holding the ring, white cloth wrapped at the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "staff",
+   "chibi": "g5_staff_halo"
+  },
+  "wpn_staff_horncall": {
+   "name": "Horncall Staff",
+   "kind": "mage staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.86,
+       0.86
+      ],
+      "r": [
+       0.027,
+       0.03
+      ],
+      "n": 8,
+      "wob": 0.005,
+      "bumps": [
+       [
+        -0.84,
+        0.008,
+        0.015
+       ],
+       [
+        -0.1,
+        0.004,
+        0.04
+       ],
+       [
+        0.1,
+        0.004,
+        0.04
+       ],
+       [
+        0.84,
+        0.012,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.84
+       ],
+       [
+        0.03,
+        0,
+        0.98
+       ],
+       [
+        0.1,
+        0,
+        1.11
+       ],
+       [
+        0.21,
+        0,
+        1.18
+       ],
+       [
+        0.31,
+        0,
+        1.19
+       ]
+      ],
+      "r": [
+       0.035,
+       0.055,
+       0.08,
+       0.12,
+       0.15
+      ],
+      "n": 10
+     },
+     {
+      "k": "ring",
+      "z": 0.8,
+      "R": 0.04,
+      "h": 0.05
+     },
+     {
+      "k": "ring",
+      "z": 0.6,
+      "R": 0.035,
+      "h": 0.04
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a druid's horn staff: a gnarled brown wooden staff topped by a great curling ivory horn whose wide mouth opens forward, gold bands on the horn, glowing pale-green light inside the mouth, green cord wrapped below — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "staff",
+   "chibi": "g5_staff_horn"
+  },
+  "wpn_staff_vinecrook": {
+   "name": "Vinecrook Staff",
+   "kind": "shepherd's crook staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.86,
+       0.98
+      ],
+      "r": [
+       0.027,
+       0.03
+      ],
+      "n": 8,
+      "wob": 0.006,
+      "bumps": [
+       [
+        -0.84,
+        0.008,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.14,
+       0,
+       0.98
+      ],
+      "R": 0.14,
+      "a": [
+       180,
+       -40
+      ],
+      "r": [
+       0.036,
+       0.026
+      ],
+      "n": 6,
+      "steps": 16
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.02,
+        0.02,
+        0.2
+       ],
+       [
+        -0.03,
+        0.01,
+        0.4
+       ],
+       [
+        0.03,
+        -0.02,
+        0.6
+       ],
+       [
+        -0.03,
+        0.01,
+        0.8
+       ],
+       [
+        0.02,
+        0.02,
+        0.98
+       ]
+      ],
+      "r": [
+       0.009,
+       0.009,
+       0.009,
+       0.009,
+       0.006
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.03,
+       -0.035,
+       0.5
+      ],
+      "r": 0.042,
+      "s": [
+       1.6,
+       0.5,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       -0.035,
+       0.03,
+       0.72
+      ],
+      "r": 0.042,
+      "s": [
+       1.6,
+       0.5,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.04,
+       -0.03,
+       0.9
+      ],
+      "r": 0.042,
+      "s": [
+       1.6,
+       0.5,
+       1
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0.24,
+       0,
+       0.87
+      ],
+      "r": 0.05,
+      "s": [
+       1,
+       1,
+       1.4
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a nature mage's crook staff: pale twisted wood curling over at the top into a shepherd's hook, a green vine with bright leaves winding up the shaft, a glowing green crystal hanging inside the curl — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "staff",
+   "chibi": "staff_crook"
+  },
+  "wpn_staff_spire": {
+   "name": "Spire Staff",
+   "kind": "mage staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.86,
+       0.86
+      ],
+      "r": [
+       0.027,
+       0.03
+      ],
+      "n": 8,
+      "wob": 0.005,
+      "bumps": [
+       [
+        -0.84,
+        0.008,
+        0.015
+       ],
+       [
+        -0.1,
+        0.004,
+        0.04
+       ],
+       [
+        0.1,
+        0.004,
+        0.04
+       ],
+       [
+        0.84,
+        0.012,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       1.1
+      ],
+      "r": 0.085,
+      "s": [
+       1,
+       1,
+       2.9
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.035,
+        0,
+        0.85
+       ],
+       [
+        0.12,
+        0,
+        0.96
+       ],
+       [
+        0.1,
+        0,
+        1.1
+       ],
+       [
+        0.05,
+        0,
+        1.2
+       ]
+      ],
+      "r": [
+       0.024,
+       0.02,
+       0.014,
+       0.004
+      ],
+      "n": 6,
+      "rot": 45
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.035,
+        0,
+        0.85
+       ],
+       [
+        0.12,
+        0,
+        0.96
+       ],
+       [
+        0.1,
+        0,
+        1.1
+       ],
+       [
+        0.05,
+        0,
+        1.2
+       ]
+      ],
+      "r": [
+       0.024,
+       0.02,
+       0.014,
+       0.004
+      ],
+      "n": 6,
+      "rot": 135
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.035,
+        0,
+        0.85
+       ],
+       [
+        0.12,
+        0,
+        0.96
+       ],
+       [
+        0.1,
+        0,
+        1.1
+       ],
+       [
+        0.05,
+        0,
+        1.2
+       ]
+      ],
+      "r": [
+       0.024,
+       0.02,
+       0.014,
+       0.004
+      ],
+      "n": 6,
+      "rot": 225
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.035,
+        0,
+        0.85
+       ],
+       [
+        0.12,
+        0,
+        0.96
+       ],
+       [
+        0.1,
+        0,
+        1.1
+       ],
+       [
+        0.05,
+        0,
+        1.2
+       ]
+      ],
+      "r": [
+       0.024,
+       0.02,
+       0.014,
+       0.004
+      ],
+      "n": 6,
+      "rot": 315
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "an arcane spire staff: a dark blue-black wooden staff with silver bands, topped by a tall pointed glowing violet crystal held by four curved silver claws — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "staff",
+   "chibi": "g5_staff_spire"
+  },
+  "wpn_wand_bellmouth": {
+   "name": "Bellmouth Wand",
+   "kind": "magic wand",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.075,
+       0.29
+      ],
+      "r": [
+       0.02,
+       0.013
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.004,
+        0.01
+       ],
+       [
+        0.04,
+        0.003,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.085
+      ],
+      "r": 0.022
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.27
+       ],
+       [
+        0,
+        0,
+        0.32
+       ],
+       [
+        0,
+        0,
+        0.37
+       ],
+       [
+        0,
+        0,
+        0.4
+       ]
+      ],
+      "r": [
+       0.016,
+       0.03,
+       0.05,
+       0.058
+      ],
+      "n": 10
+     },
+     {
+      "k": "ring",
+      "z": 0.4,
+      "R": 0.06,
+      "h": 0.016
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a magic wand of dark red wood ending in a flared golden bell mouth like a small trumpet, glowing orange light inside the bell, gold bands at the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "wand",
+   "chibi": "g5_wand_bell"
+  },
+  "wpn_wand_hoop": {
+   "name": "Hoop Wand",
+   "kind": "magic wand",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.075,
+       0.29
+      ],
+      "r": [
+       0.02,
+       0.013
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.004,
+        0.01
+       ],
+       [
+        0.04,
+        0.003,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.085
+      ],
+      "r": 0.022
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.37
+      ],
+      "R": 0.07,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.012,
+       0.012
+      ],
+      "n": 6,
+      "steps": 20
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0.37
+      ],
+      "r": 0.026,
+      "s": [
+       1,
+       1,
+       1.3
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a magic wand of pale birch wood topped by a silver hoop with a small glowing sky-blue gem floating in its middle, silver bands at the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "wand",
+   "chibi": "g5_wand_hoop"
+  },
+  "wpn_wand_forked": {
+   "name": "Forked Wand",
+   "kind": "magic wand",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.075,
+       0.29
+      ],
+      "r": [
+       0.02,
+       0.013
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.004,
+        0.01
+       ],
+       [
+        0.04,
+        0.003,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.085
+      ],
+      "r": 0.022
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.27
+       ],
+       [
+        0.04,
+        0,
+        0.35
+       ],
+       [
+        0.055,
+        0,
+        0.44
+       ]
+      ],
+      "r": [
+       0.014,
+       0.01,
+       0.005
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.055,
+       0,
+       0.45
+      ],
+      "r": 0.017,
+      "mirror": "x"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a storm wand of dark grey wood splitting at the top into two forked tines, each tipped with a small glowing pale-yellow bead crackling with light, copper wire wound round the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "wand",
+   "chibi": "g5_wand_fork"
+  },
+  "wpn_wand_warding": {
+   "name": "Warding Wand",
+   "kind": "magic wand",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.075,
+       0.29
+      ],
+      "r": [
+       0.02,
+       0.013
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.004,
+        0.01
+       ],
+       [
+        0.04,
+        0.003,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.085
+      ],
+      "r": 0.022
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.055,
+       0.055
+      ],
+      "lo": [
+       [
+        -0.055,
+        0.34
+       ],
+       [
+        0,
+        0.305
+       ],
+       [
+        0.055,
+        0.34
+       ]
+      ],
+      "hi": [
+       [
+        -0.055,
+        0.43
+       ],
+       [
+        0,
+        0.44
+       ],
+       [
+        0.055,
+        0.43
+       ]
+      ],
+      "th": [
+       [
+        -0.055,
+        0.012
+       ],
+       [
+        0.055,
+        0.012
+       ]
+      ],
+      "steps": 8
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       -0.014,
+       0.385
+      ],
+      "r": 0.018,
+      "s": [
+       1,
+       0.6,
+       1.2
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a warding wand of white wood topped by a small silver shield-shaped plate with a glowing blue gem in its middle and an engraved border, silver bands at the grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "wand",
+   "chibi": "g5_wand_ward"
+  },
+  "wpn_bow_yew": {
+   "name": "Yew Longbow",
+   "kind": "decorative archery longbow for target shooting",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.09,
+       0.09
+      ],
+      "r": 0.025,
+      "n": 8,
+      "sq": [
+       1.1,
+       1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.08
+       ],
+       [
+        0.03,
+        0,
+        0.3
+       ],
+       [
+        0.08,
+        0,
+        0.55
+       ],
+       [
+        0.12,
+        0,
+        0.74
+       ]
+      ],
+      "r": [
+       0.027,
+       0.023,
+       0.017,
+       0.01
+      ],
+      "n": 6,
+      "flat": 1.5,
+      "mirror": "z"
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.12,
+       0,
+       0.75
+      ],
+      "r": 0.017,
+      "mirror": "z"
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.12,
+        0,
+        0.74
+       ],
+       [
+        0.12,
+        0,
+        0
+       ],
+       [
+        0.12,
+        0,
+        -0.74
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a tall archery longbow of golden-brown yew with darker heartwood on the inside of the limbs, a green leather grip wrap, small pale horn tips, a thin pale string — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "bow",
+   "chibi": "bow"
+  },
+  "wpn_bow_ivyflat": {
+   "name": "Ivywood Flatbow",
+   "kind": "decorative archery flatbow for target shooting",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.09,
+       0.09
+      ],
+      "r": 0.026,
+      "n": 8,
+      "sq": [
+       1.2,
+       1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.08
+       ],
+       [
+        0.025,
+        0,
+        0.25
+       ],
+       [
+        0.06,
+        0,
+        0.45
+       ],
+       [
+        0.1,
+        0,
+        0.6
+       ],
+       [
+        0.085,
+        0,
+        0.66
+       ]
+      ],
+      "r": [
+       0.028,
+       0.03,
+       0.026,
+       0.016,
+       0.008
+      ],
+      "n": 6,
+      "flat": 2.4,
+      "mirror": "z"
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.09,
+        0,
+        0.62
+       ],
+       [
+        0.09,
+        0,
+        0
+       ],
+       [
+        0.09,
+        0,
+        -0.62
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.02,
+       -0.03,
+       0.2
+      ],
+      "r": 0.025,
+      "s": [
+       1.5,
+       0.5,
+       1
+      ],
+      "mirror": "z"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a woodland flatbow with wide flat limbs of pale green-grey wood carved with a winding ivy pattern, little painted leaves near the grip, a brown leather grip, tips that flick back, a thin pale string — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "bow"
+  },
+  "wpn_bow_sunbow": {
+   "name": "Gilded Sunbow",
+   "kind": "decorative parade ornament shaped like a curved bow, for a festival display",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.09,
+       0.09
+      ],
+      "r": 0.025,
+      "n": 8,
+      "sq": [
+       1.1,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       -0.03,
+       0,
+       0
+      ],
+      "r": 0.055,
+      "s": [
+       0.45,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.08
+       ],
+       [
+        0.035,
+        0,
+        0.28
+       ],
+       [
+        0.085,
+        0,
+        0.47
+       ],
+       [
+        0.11,
+        0,
+        0.6
+       ],
+       [
+        0.075,
+        0,
+        0.66
+       ]
+      ],
+      "r": [
+       0.026,
+       0.022,
+       0.017,
+       0.012,
+       0.006
+      ],
+      "n": 6,
+      "flat": 1.5,
+      "mirror": "z"
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.1,
+        0,
+        0.6
+       ],
+       [
+        0.1,
+        0,
+        0
+       ],
+       [
+        0.1,
+        0,
+        -0.6
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a festival parade ornament shaped like an elegant curved bow (no arrows): white-lacquered wood with gold inlay, curling gold tips, a round golden sun disc set on the middle handle, a white leather handle wrap, a thin gold cord joining the two tips — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "bow"
+  },
+  "wpn_xbow_stirrup": {
+   "name": "Stirrup Arbalest",
+   "kind": "heavy crossbow",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.18
+      ],
+      "s": [
+       0.09,
+       0.105,
+       0.66
+      ],
+      "cuts": 3
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.055,
+       -0.06
+      ],
+      "s": [
+       0.06,
+       0.06,
+       0.14
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.4,
+        0,
+        0.42
+       ],
+       [
+        -0.24,
+        0,
+        0.49
+       ],
+       [
+        0,
+        0,
+        0.52
+       ],
+       [
+        0.24,
+        0,
+        0.49
+       ],
+       [
+        0.4,
+        0,
+        0.42
+       ]
+      ],
+      "r": [
+       0.016,
+       0.028,
+       0.04,
+       0.028,
+       0.016
+      ],
+      "n": 6,
+      "flat": 1.6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.4,
+        0,
+        0.42
+       ],
+       [
+        0,
+        0,
+        0.27
+       ],
+       [
+        0.4,
+        0,
+        0.42
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.53
+      ],
+      "s": [
+       0.11,
+       0.085,
+       0.07
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.6
+      ],
+      "R": 0.065,
+      "a": [
+       0,
+       180
+      ],
+      "r": [
+       0.013,
+       0.013
+      ],
+      "n": 6,
+      "steps": 10
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.27,
+       0.56
+      ],
+      "prof": [
+       [
+        0,
+        0.01
+       ],
+       [
+        1,
+        0.007
+       ]
+      ],
+      "th": 0.009,
+      "tip": "flat",
+      "at": [
+       0,
+       -0.058,
+       0
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a heavy siege crossbow: a thick dark oak stock with iron bands and rivets, a heavy steel bow-arm across the front, an iron stirrup loop at the nose for a foot, a thick pale string, a steel-tipped bolt in the groove — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "crossbow",
+   "chibi": "g5_arbalest"
+  },
+  "wpn_xbow_wrenwing": {
+   "name": "Wrenwing Hand Crossbow",
+   "kind": "small hand crossbow",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.12
+      ],
+      "s": [
+       0.075,
+       0.09,
+       0.4
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.06,
+       -0.04
+      ],
+      "s": [
+       0.055,
+       0.09,
+       0.09
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.25,
+        0,
+        0.27
+       ],
+       [
+        -0.15,
+        0,
+        0.32
+       ],
+       [
+        0,
+        0,
+        0.34
+       ],
+       [
+        0.15,
+        0,
+        0.32
+       ],
+       [
+        0.25,
+        0,
+        0.27
+       ]
+      ],
+      "r": [
+       0.012,
+       0.022,
+       0.03,
+       0.022,
+       0.012
+      ],
+      "n": 6,
+      "flat": 1.6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.25,
+        0,
+        0.27
+       ],
+       [
+        0,
+        0,
+        0.17
+       ],
+       [
+        0.25,
+        0,
+        0.27
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.33
+      ],
+      "s": [
+       0.08,
+       0.07,
+       0.05
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.17,
+       0.37
+      ],
+      "prof": [
+       [
+        0,
+        0.008
+       ],
+       [
+        1,
+        0.006
+       ]
+      ],
+      "th": 0.008,
+      "tip": "flat",
+      "at": [
+       0,
+       -0.05,
+       0
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a small one-handed crossbow: a red-brown wooden stock with a curved pistol grip, a short curved steel bow-arm with brown wing-shaped leather guards, brass fittings, a pale string and a short bolt — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "crossbow",
+   "chibi": "crossbow"
+  },
+  "wpn_xbow_repeater": {
+   "name": "Boxfed Repeater",
+   "kind": "repeating crossbow",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.16
+      ],
+      "s": [
+       0.085,
+       0.1,
+       0.6
+      ],
+      "cuts": 3
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.055,
+       -0.06
+      ],
+      "s": [
+       0.055,
+       0.05,
+       0.12
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.1,
+       0.26
+      ],
+      "s": [
+       0.075,
+       0.1,
+       0.24
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.32,
+        0,
+        0.38
+       ],
+       [
+        -0.19,
+        0,
+        0.44
+       ],
+       [
+        0,
+        0,
+        0.46
+       ],
+       [
+        0.19,
+        0,
+        0.44
+       ],
+       [
+        0.32,
+        0,
+        0.38
+       ]
+      ],
+      "r": [
+       0.014,
+       0.025,
+       0.035,
+       0.025,
+       0.014
+      ],
+      "n": 6,
+      "flat": 1.6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.32,
+        0,
+        0.38
+       ],
+       [
+        0,
+        0,
+        0.3
+       ],
+       [
+        0.32,
+        0,
+        0.38
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.05,
+        0,
+        0.12
+       ],
+       [
+        0.08,
+        -0.08,
+        0.2
+       ],
+       [
+        0.05,
+        -0.16,
+        0.3
+       ]
+      ],
+      "r": [
+       0.012,
+       0.012,
+       0.012
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a repeating crossbow: a dark walnut stock with a tall wooden bolt box on top holding a stack of bolts, a brass cocking lever along the side, a steel bow-arm, brass rivets and a pale string — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "crossbow"
+  },
+  "wpn_gsword_rippled": {
+   "name": "Rippled Greatblade",
+   "kind": "two-handed greatsword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.27,
+       0.08
+      ],
+      "r": 0.024,
+      "n": 8,
+      "bumps": [
+       [
+        -0.2,
+        0.003,
+        0.01
+       ],
+       [
+        -0.12,
+        0.003,
+        0.01
+       ],
+       [
+        -0.04,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.3
+      ],
+      "r": 0.048,
+      "s": [
+       1,
+       0.8,
+       1.2
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.1
+      ],
+      "s": [
+       0.38,
+       0.075,
+       0.06
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.2,
+       0,
+       0.1
+      ],
+      "R": 0.03,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.01,
+       0.01
+      ],
+      "n": 6,
+      "steps": 10,
+      "mirror": "x"
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.12,
+       0.27
+      ],
+      "r": [
+       0.03,
+       0.03
+      ],
+      "n": 8,
+      "sq": [
+       1.6,
+       0.6
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.05,
+        0,
+        0.29
+       ],
+       [
+        0.1,
+        0,
+        0.27
+       ]
+      ],
+      "r": [
+       0.02,
+       0.003
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.27,
+       1.22
+      ],
+      "prof": [
+       [
+        0,
+        0.065
+       ],
+       [
+        0.85,
+        0.07
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.02,
+      "wave": [
+       0.013,
+       8
+      ],
+      "rings": 26
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a great two-handed sword with a long rippling wavy blade of bright steel with a darker centre, a leather-wrapped base above the guard with two small side spikes, a long straight steel crossguard with a ring at each end, a long black grip, a teardrop pommel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "sword2h",
+   "chibi": "g5_flamberge"
+  },
+  "wpn_gsword_ridgeback": {
+   "name": "Ridgeback Greatsword",
+   "kind": "two-handed greatsword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.27,
+       0.08
+      ],
+      "r": 0.025,
+      "n": 8,
+      "bumps": [
+       [
+        -0.2,
+        0.003,
+        0.01
+       ],
+       [
+        -0.12,
+        0.003,
+        0.01
+       ],
+       [
+        -0.04,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.31
+      ],
+      "r": 0.055,
+      "s": [
+       1,
+       0.7,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.1
+      ],
+      "s": [
+       0.44,
+       0.085,
+       0.075
+      ],
+      "taper": [
+       1.15,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.22,
+       0,
+       0.105
+      ],
+      "r": 0.035,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.13,
+       1.2
+      ],
+      "prof": [
+       [
+        0,
+        0.1
+       ],
+       [
+        0.8,
+        0.085
+       ],
+       [
+        0.95,
+        0.04
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.023,
+      "rings": 16
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a massive two-handed greatsword: a very broad straight steel blade with a raised ridge down its middle and bright edges, a heavy black-iron crossguard with round ends, a long grip in red leather, a big round black-iron pommel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "sword2h",
+   "chibi": "fh_greatsword"
+  },
+  "wpn_gsword_highland": {
+   "name": "Highland Claymore",
+   "kind": "two-handed claymore",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.28,
+       0.08
+      ],
+      "r": 0.024,
+      "n": 8,
+      "bumps": [
+       [
+        -0.2,
+        0.003,
+        0.01
+       ],
+       [
+        -0.12,
+        0.003,
+        0.01
+       ],
+       [
+        -0.04,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.31
+      ],
+      "r": 0.045
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.1
+      ],
+      "s": [
+       0.12,
+       0.08,
+       0.07
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.04,
+        0,
+        0.1
+       ],
+       [
+        0.15,
+        0,
+        0.15
+       ],
+       [
+        0.24,
+        0,
+        0.24
+       ]
+      ],
+      "r": [
+       0.03,
+       0.025,
+       0.018
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.25,
+       0,
+       0.255
+      ],
+      "r": 0.035,
+      "s": [
+       1,
+       0.6,
+       1
+      ],
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.13,
+       1.25
+      ],
+      "prof": [
+       [
+        0,
+        0.066
+       ],
+       [
+        0.85,
+        0.056
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.02,
+      "rings": 14
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a highland claymore: a long straight steel blade, a guard whose two long arms slope up toward the blade and end in four-leaf clover knobs, a grip of brown leather, a round iron pommel; tartan-green cloth tied at the guard — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "sword2h"
+  },
+  "wpn_gaxe_headsman": {
+   "name": "Headsman's Longaxe",
+   "kind": "two-handed great axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.6,
+       0.98
+      ],
+      "r": 0.03,
+      "n": 8,
+      "bumps": [
+       [
+        -0.55,
+        0.005,
+        0.02
+       ],
+       [
+        -0.2,
+        0.004,
+        0.02
+       ],
+       [
+        0.4,
+        0.005,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.63
+      ],
+      "r": 0.045
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.75
+      ],
+      "s": [
+       0.1,
+       0.11,
+       0.26
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.46,
+       -0.04
+      ],
+      "lo": [
+       [
+        -0.46,
+        0.44
+       ],
+       [
+        -0.3,
+        0.52
+       ],
+       [
+        -0.12,
+        0.62
+       ],
+       [
+        -0.04,
+        0.65
+       ]
+      ],
+      "hi": [
+       [
+        -0.46,
+        1.02
+       ],
+       [
+        -0.3,
+        0.98
+       ],
+       [
+        -0.12,
+        0.9
+       ],
+       [
+        -0.04,
+        0.86
+       ]
+      ],
+      "th": [
+       [
+        -0.46,
+        0.005
+       ],
+       [
+        -0.2,
+        0.016
+       ],
+       [
+        -0.04,
+        0.026
+       ]
+      ],
+      "steps": 14,
+      "belly": 0.04
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.88,
+       1.06
+      ],
+      "prof": [
+       [
+        0,
+        0.035
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.018
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "an executioner's long axe: one huge wide blade of dark grey steel with a bright edge and a rounded bottom corner, riveted to a black-iron socket, a long dark wooden haft bound with iron strips and a black leather grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "axe2h",
+   "chibi": "g5_headsman"
+  },
+  "wpn_gaxe_twinmoon": {
+   "name": "Twinmoon Greataxe",
+   "kind": "two-handed double-bladed great axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.55,
+       0.98
+      ],
+      "r": 0.03,
+      "n": 8,
+      "bumps": [
+       [
+        -0.5,
+        0.005,
+        0.02
+       ],
+       [
+        0.3,
+        0.005,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.58
+      ],
+      "r": 0.045
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.74
+      ],
+      "s": [
+       0.1,
+       0.11,
+       0.22
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.4,
+       -0.04
+      ],
+      "lo": [
+       [
+        -0.4,
+        0.5
+       ],
+       [
+        -0.25,
+        0.58
+       ],
+       [
+        -0.04,
+        0.66
+       ]
+      ],
+      "hi": [
+       [
+        -0.4,
+        0.98
+       ],
+       [
+        -0.25,
+        0.92
+       ],
+       [
+        -0.04,
+        0.82
+       ]
+      ],
+      "th": [
+       [
+        -0.4,
+        0.005
+       ],
+       [
+        -0.2,
+        0.015
+       ],
+       [
+        -0.04,
+        0.026
+       ]
+      ],
+      "steps": 14,
+      "belly": 0.08,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.85,
+       1.05
+      ],
+      "prof": [
+       [
+        0,
+        0.035
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.018
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a double-bladed great axe: two big crescent-moon blades of steel either side of the haft, bright curved edges, brass rivets and a brass-capped socket with a spike on top, a long oak haft with a blue leather grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "axe2h",
+   "chibi": "fh_greataxe"
+  },
+  "wpn_gaxe_bardiche": {
+   "name": "Reaper's Bardiche",
+   "kind": "two-handed long-bladed pole axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.84,
+       1.08
+      ],
+      "r": 0.026,
+      "n": 8,
+      "bumps": [
+       [
+        -0.82,
+        0.008,
+        0.015
+       ],
+       [
+        -0.1,
+        0.004,
+        0.05
+       ],
+       [
+        0.2,
+        0.004,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.62,
+      "R": 0.038,
+      "h": 0.05
+     },
+     {
+      "k": "ring",
+      "z": 1.02,
+      "R": 0.038,
+      "h": 0.05
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.3,
+       -0.03
+      ],
+      "lo": [
+       [
+        -0.3,
+        0.42
+       ],
+       [
+        -0.16,
+        0.52
+       ],
+       [
+        -0.03,
+        0.6
+       ]
+      ],
+      "hi": [
+       [
+        -0.3,
+        1.36
+       ],
+       [
+        -0.14,
+        1.22
+       ],
+       [
+        -0.03,
+        1.05
+       ]
+      ],
+      "th": [
+       [
+        -0.22,
+        0.004
+       ],
+       [
+        -0.1,
+        0.012
+       ],
+       [
+        -0.03,
+        0.02
+       ]
+      ],
+      "steps": 14,
+      "belly": 0.04
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a long-bladed pole axe: a tall narrow crescent blade of dark steel as long as a forearm, fixed to the upper shaft at two iron collars, its top coming to a point above the shaft, a long black-stained wooden shaft with leather grip bands — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "axe2h",
+   "chibi": "g5_bardiche"
+  },
+  "wpn_ghammer_quarry": {
+   "name": "Quarrybound Sledge",
+   "kind": "two-handed stone hammer",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.55,
+       0.92
+      ],
+      "r": 0.03,
+      "n": 8,
+      "bumps": [
+       [
+        -0.5,
+        0.005,
+        0.02
+       ],
+       [
+        0.3,
+        0.005,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.58
+      ],
+      "r": 0.045
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.98
+      ],
+      "s": [
+       0.38,
+       0.2,
+       0.2
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0.13,
+       0,
+       0.98
+      ],
+      "s": [
+       0.035,
+       0.215,
+       0.215
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       -0.13,
+       0,
+       0.98
+      ],
+      "s": [
+       0.035,
+       0.215,
+       0.215
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a quarryman's great sledge: a big block of rough grey granite for a head, bound with two black-iron bands, a thick oak haft with rope wrapping at the grip and an iron end cap — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "hammer2h",
+   "chibi": "g5_stonemaul"
+  },
+  "wpn_ghammer_ironbound": {
+   "name": "Ironbound Maul",
+   "kind": "two-handed war maul",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.55,
+       0.9
+      ],
+      "r": 0.029,
+      "n": 8,
+      "bumps": [
+       [
+        -0.5,
+        0.005,
+        0.02
+       ],
+       [
+        0.3,
+        0.005,
+        0.02
+       ],
+       [
+        0.8,
+        0.008,
+        0.03
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.58
+      ],
+      "r": 0.045
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.19,
+       0.19
+      ],
+      "r": 0.1,
+      "n": 8,
+      "tilt": 90,
+      "at": [
+       0,
+       0,
+       0.95
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.11,
+      "h": 0.04,
+      "tilt": 90,
+      "at": [
+       0.17,
+       0,
+       0.95
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.11,
+      "h": 0.04,
+      "tilt": 90,
+      "at": [
+       -0.17,
+       0,
+       0.95
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a heavy war maul: a big eight-sided steel drum head with bright riveted bands round both striking faces, a black-iron haft with a brown leather grip and a spiked end cap — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "hammer2h",
+   "chibi": "fh_maul"
+  },
+  "wpn_ghammer_crowbeak": {
+   "name": "Crowbeak War Pick",
+   "kind": "two-handed war hammer with a pick",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.55,
+       0.98
+      ],
+      "r": 0.028,
+      "n": 8,
+      "bumps": [
+       [
+        -0.5,
+        0.005,
+        0.02
+       ],
+       [
+        0.3,
+        0.005,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.58
+      ],
+      "r": 0.045
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.95
+      ],
+      "s": [
+       0.1,
+       0.11,
+       0.15
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.1,
+       0,
+       0.95
+      ],
+      "s": [
+       0.14,
+       0.12,
+       0.12
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.04,
+        0,
+        0.95
+       ],
+       [
+        -0.18,
+        0,
+        0.94
+       ],
+       [
+        -0.3,
+        0,
+        0.88
+       ],
+       [
+        -0.37,
+        0,
+        0.8
+       ]
+      ],
+      "r": [
+       0.045,
+       0.034,
+       0.02,
+       0.003
+      ],
+      "n": 6,
+      "flat": 0.75
+     },
+     {
+      "k": "blade",
+      "z": [
+       1.02,
+       1.12
+      ],
+      "prof": [
+       [
+        0,
+        0.03
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.018
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a war pick: a square steel hammer face on one side and a long curved black-steel spike like a crow's beak on the other, a short spike on top, a long dark haft with iron bands and a red leather grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "hammer2h",
+   "chibi": "tv_warpick"
+  },
+  "wpn_shield_targe": {
+   "name": "Studded Targe",
+   "kind": "round shield",
+   "texture": 512,
+   "build": {
+    "shape": "shield",
+    "outline": "round",
+    "R": 0.27,
+    "parts": [
+     "boss",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "forearm_l"
+   },
+   "look": "a round leather-covered wooden targe: tan-brown leather face studded with two rings of round brass studs, a dark leather rim with stitching, a round steel boss in the middle — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "shield",
+   "chibi": "g5_targe"
+  },
+  "wpn_shield_scutcheon": {
+   "name": "Notched Scutcheon",
+   "kind": "heater shield with a lance notch",
+   "texture": 512,
+   "build": {
+    "shape": "shield",
+    "outline": "notched",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm_l"
+   },
+   "look": "a knight's heater shield with a small notch cut in its upper corner for a lance: a deep green painted face, a steel rim with rivets, a single golden diagonal stripe across the face, scuffs and dents — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "shield",
+   "chibi": "g5_scutcheon"
+  },
+  "wpn_shield_pavise": {
+   "name": "Ridged Pavise",
+   "kind": "tall tower shield",
+   "texture": 512,
+   "build": {
+    "shape": "shield",
+    "outline": "tower",
+    "W": 0.25,
+    "Z0": -0.6,
+    "Z1": 0.48,
+    "parts": [
+     "ridge"
+    ]
+   },
+   "place": {
+    "anchor": "forearm_l"
+   },
+   "look": "a tall pavise shield: a long slightly curved wooden board painted dark blue-grey with a raised wooden ridge down its middle, a thick steel rim with rivets, a white painted chevron across the face — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "shield",
+   "chibi": "g5_pavise"
+  },
+  "wpn_orb_armillary": {
+   "name": "Armillary Orb",
+   "kind": "magic orb focus",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.06
+      ],
+      "r": [
+       0.026,
+       0.036
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        0,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.17
+      ],
+      "r": 0.06,
+      "sub": 2
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.17
+      ],
+      "R": 0.1,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.009,
+       0.009
+      ],
+      "n": 6,
+      "steps": 22
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.17
+      ],
+      "R": 0.1,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.009,
+       0.009
+      ],
+      "n": 6,
+      "steps": 22,
+      "rot": 60
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.17
+      ],
+      "R": 0.1,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.009,
+       0.009
+      ],
+      "n": 6,
+      "steps": 22,
+      "rot": 120
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "an armillary orb: a glowing deep-blue glass sphere with tiny stars inside, circled by three crossing golden rings engraved with marks, on a short brass handle with a blue gem collar — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "orb",
+   "chibi": "g5_armillary"
+  },
+  "wpn_orb_starglass": {
+   "name": "Caged Starglass",
+   "kind": "magic orb focus",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.06
+      ],
+      "r": [
+       0.026,
+       0.036
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        0,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.17
+      ],
+      "r": 0.078,
+      "sub": 2
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.17
+      ],
+      "R": 0.09,
+      "a": [
+       -80,
+       260
+      ],
+      "r": [
+       0.008,
+       0.008
+      ],
+      "n": 6,
+      "steps": 20,
+      "rot": 0
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.17
+      ],
+      "R": 0.09,
+      "a": [
+       -80,
+       260
+      ],
+      "r": [
+       0.008,
+       0.008
+      ],
+      "n": 6,
+      "steps": 20,
+      "rot": 60
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.17
+      ],
+      "R": 0.09,
+      "a": [
+       -80,
+       260
+      ],
+      "r": [
+       0.008,
+       0.008
+      ],
+      "n": 6,
+      "steps": 20,
+      "rot": 120
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.275
+      ],
+      "r": 0.02
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a caged starglass: a big pale crystal ball glowing sky-blue with white sparkles, held inside a cage of thin dark-silver bars that meet in a small knob on top, on a short silver handle — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "orb",
+   "chibi": "g5_starglass"
+  },
+  "wpn_orb_tidepearl": {
+   "name": "Tidepearl Orb",
+   "kind": "magic orb focus",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": [
+       0.026,
+       0.034
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        0,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.16
+      ],
+      "r": 0.07,
+      "sub": 2
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.03,
+        0,
+        0.05
+       ],
+       [
+        0.07,
+        0,
+        0.09
+       ],
+       [
+        0.095,
+        0,
+        0.15
+       ],
+       [
+        0.085,
+        0,
+        0.2
+       ]
+      ],
+      "r": [
+       0.016,
+       0.022,
+       0.016,
+       0.004
+      ],
+      "n": 6,
+      "flat": 0.45,
+      "rot": 0
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.03,
+        0,
+        0.05
+       ],
+       [
+        0.07,
+        0,
+        0.09
+       ],
+       [
+        0.095,
+        0,
+        0.15
+       ],
+       [
+        0.085,
+        0,
+        0.2
+       ]
+      ],
+      "r": [
+       0.016,
+       0.022,
+       0.016,
+       0.004
+      ],
+      "n": 6,
+      "flat": 0.45,
+      "rot": 72
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.03,
+        0,
+        0.05
+       ],
+       [
+        0.07,
+        0,
+        0.09
+       ],
+       [
+        0.095,
+        0,
+        0.15
+       ],
+       [
+        0.085,
+        0,
+        0.2
+       ]
+      ],
+      "r": [
+       0.016,
+       0.022,
+       0.016,
+       0.004
+      ],
+      "n": 6,
+      "flat": 0.45,
+      "rot": 144
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.03,
+        0,
+        0.05
+       ],
+       [
+        0.07,
+        0,
+        0.09
+       ],
+       [
+        0.095,
+        0,
+        0.15
+       ],
+       [
+        0.085,
+        0,
+        0.2
+       ]
+      ],
+      "r": [
+       0.016,
+       0.022,
+       0.016,
+       0.004
+      ],
+      "n": 6,
+      "flat": 0.45,
+      "rot": 216
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.03,
+        0,
+        0.05
+       ],
+       [
+        0.07,
+        0,
+        0.09
+       ],
+       [
+        0.095,
+        0,
+        0.15
+       ],
+       [
+        0.085,
+        0,
+        0.2
+       ]
+      ],
+      "r": [
+       0.016,
+       0.022,
+       0.016,
+       0.004
+      ],
+      "n": 6,
+      "flat": 0.45,
+      "rot": 288
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a tidepearl orb: a large shimmering white-and-pink pearl cradled in five curved coral-pink seashell ribs, on a short handle of polished driftwood with a sea-green wrap — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "orb"
+  },
+  "wpn_tome_codex": {
+   "name": "Open Codex",
+   "kind": "open spellbook",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "book",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "s": [
+       0.15,
+       0.03,
+       0.24
+      ],
+      "rot": -22,
+      "at": [
+       0.07,
+       -0.02,
+       0.15
+      ],
+      "mirror": "x"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "an open spellbook held up to read: deep purple leather covers with gold corners, two fanned cream pages covered in glowing blue runes and diagrams, a ribbon bookmark hanging down — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "tome",
+   "chibi": "g5_codex"
+  },
+  "wpn_tome_folio": {
+   "name": "Sealed Folio",
+   "kind": "sealed book",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "book",
+      "c": [
+       0,
+       0,
+       0.14
+      ],
+      "s": [
+       0.22,
+       0.08,
+       0.3
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.02,
+       0,
+       0.14
+      ],
+      "s": [
+       0.24,
+       0.095,
+       0.035
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.02,
+       -0.05,
+       0.14
+      ],
+      "r": 0.026,
+      "s": [
+       1,
+       0.45,
+       1
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a sealed folio: a thick book in deep blue leather bound shut by a brown leather strap with a big red wax seal on the front, silver corner caps, cream page edges — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "tome",
+   "chibi": "g5_folio"
+  },
+  "wpn_tome_chained": {
+   "name": "Chained Grimoire",
+   "kind": "chained spellbook",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "book",
+      "c": [
+       0,
+       0,
+       0.15
+      ],
+      "s": [
+       0.21,
+       0.1,
+       0.28
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.1,
+       0,
+       0.27
+      ],
+      "s": [
+       0.04,
+       0.11,
+       0.04
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       -0.1,
+       0,
+       0.27
+      ],
+      "s": [
+       0.04,
+       0.11,
+       0.04
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.1,
+       0,
+       0.03
+      ],
+      "s": [
+       0.04,
+       0.11,
+       0.04
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       -0.1,
+       0,
+       0.03
+      ],
+      "s": [
+       0.04,
+       0.11,
+       0.04
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.11,
+       0,
+       0
+      ],
+      "R": 0.018,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.006,
+       0.006
+      ],
+      "n": 6,
+      "steps": 8,
+      "roll": 0,
+      "at": [
+       0,
+       0,
+       0.12
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.11,
+       0,
+       0
+      ],
+      "R": 0.018,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.006,
+       0.006
+      ],
+      "n": 6,
+      "steps": 8,
+      "roll": 90,
+      "at": [
+       0,
+       0,
+       0.09
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.11,
+       0,
+       0
+      ],
+      "R": 0.018,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.006,
+       0.006
+      ],
+      "n": 6,
+      "steps": 8,
+      "roll": 0,
+      "at": [
+       0,
+       0,
+       0.06
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.11,
+       0,
+       0
+      ],
+      "R": 0.018,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.006,
+       0.006
+      ],
+      "n": 6,
+      "steps": 8,
+      "roll": 90,
+      "at": [
+       0,
+       0,
+       0.03
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       -0.055,
+       0.15
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       0.5,
+       1.2
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a dark grimoire: a thick black leather book with iron corner plates, an iron chain hanging from its spine, a glowing green gem set in the middle of the front cover inside a ring of carved symbols — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "tome",
+   "chibi": "book"
+  },
+  "wpn_quiver_fletcher": {
+   "name": "Fletcher's Quiver",
+   "kind": "arrow quiver worn on the back",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.3,
+       0.18
+      ],
+      "r": [
+       0.045,
+       0.055
+      ],
+      "n": 10,
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.1,
+       -0.27
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.16,
+      "R": 0.062,
+      "h": 0.04,
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.1,
+       -0.27
+      ]
+     },
+     {
+      "k": "ring",
+      "z": -0.28,
+      "R": 0.05,
+      "h": 0.035,
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.1,
+       -0.27
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       -0.018849694085792786,
+       0.09000000000000001,
+       -0.2906567487625792
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       -0.018849694085792786,
+       0.09000000000000001,
+       -0.2906567487625792
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.0005751529571036071,
+       0.112,
+       -0.2803283743812896
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.0005751529571036071,
+       0.112,
+       -0.2803283743812896
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.02,
+       0.09000000000000001,
+       -0.27
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.09000000000000001,
+       -0.27
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.039424847042896394,
+       0.112,
+       -0.25967162561871043
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.039424847042896394,
+       0.112,
+       -0.25967162561871043
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.058849694085792784,
+       0.09000000000000001,
+       -0.24934325123742082
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.058849694085792784,
+       0.09000000000000001,
+       -0.24934325123742082
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "upper_back"
+   },
+   "look": "a leather arrow quiver: a brown tooled-leather tube with darker leather bands at the top and bottom, full of arrows with white and red feather fletchings sticking out of the top — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "quiver",
+   "chibi": "quiver"
+  },
+  "wpn_quiver_hunt": {
+   "name": "Huntsman's Quiver",
+   "kind": "arrow quiver worn on the back",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.28,
+       0.17
+      ],
+      "r": [
+       0.05,
+       0.062
+      ],
+      "n": 10,
+      "sq": [
+       1.15,
+       0.85
+      ],
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.11,
+       -0.27
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.15,
+      "R": 0.075,
+      "h": 0.07,
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.11,
+       -0.27
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.06,
+       -0.05
+      ],
+      "s": [
+       0.07,
+       0.02,
+       0.14
+      ],
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.11,
+       -0.27
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       -0.02856211760724098,
+       0.1,
+       -0.295820935953224
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       -0.02856211760724098,
+       0.1,
+       -0.295820935953224
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       -0.009137270564344591,
+       0.122,
+       -0.2854925615719344
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       -0.009137270564344591,
+       0.122,
+       -0.2854925615719344
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.010287576478551804,
+       0.1,
+       -0.27516418719064484
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.010287576478551804,
+       0.1,
+       -0.27516418719064484
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.0297124235214482,
+       0.122,
+       -0.2648358128093552
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.0297124235214482,
+       0.122,
+       -0.2648358128093552
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.049137270564344596,
+       0.1,
+       -0.2545074384280656
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.049137270564344596,
+       0.1,
+       -0.2545074384280656
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.06856211760724099,
+       0.122,
+       -0.24417906404677603
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.06856211760724099,
+       0.122,
+       -0.24417906404677603
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "upper_back"
+   },
+   "look": "a huntsman's quiver: a wide dark-green leather quiver with a thick grey fur trim round the top, a buckled pocket on the side, brass buckles, arrows with brown and grey feather fletchings sticking out — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "quiver",
+   "chibi": "g5_hipquiver"
+  },
+  "wpn_quiver_wicker": {
+   "name": "Wicker Quiver",
+   "kind": "woven arrow quiver worn on the back",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.3,
+       0.17
+      ],
+      "r": [
+       0.035,
+       0.06
+      ],
+      "n": 10,
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.1,
+       -0.27
+      ],
+      "bumps": [
+       [
+        -0.2,
+        0.004,
+        0.02
+       ],
+       [
+        0,
+        0.004,
+        0.02
+       ],
+       [
+        0.12,
+        0.004,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.16,
+      "R": 0.066,
+      "h": 0.03,
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.1,
+       -0.27
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       -0.018849694085792786,
+       0.09000000000000001,
+       -0.2906567487625792
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       -0.018849694085792786,
+       0.09000000000000001,
+       -0.2906567487625792
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.0005751529571036071,
+       0.112,
+       -0.2803283743812896
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.0005751529571036071,
+       0.112,
+       -0.2803283743812896
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.02,
+       0.09000000000000001,
+       -0.27
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.02,
+       0.09000000000000001,
+       -0.27
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.039424847042896394,
+       0.112,
+       -0.25967162561871043
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.039424847042896394,
+       0.112,
+       -0.25967162561871043
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       0.3
+      ],
+      "r": 0.006,
+      "n": 5,
+      "at": [
+       0.058849694085792784,
+       0.09000000000000001,
+       -0.24934325123742082
+      ],
+      "tilt": -28,
+      "roll": 0
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.29
+      ],
+      "s": [
+       0.004,
+       0.05,
+       0.09
+      ],
+      "tilt": -28,
+      "at": [
+       0.058849694085792784,
+       0.09000000000000001,
+       -0.24934325123742082
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "upper_back"
+   },
+   "look": "a woven wicker quiver: a tapering basket of pale golden woven reeds with three red cord bands, full of arrows with green and white feather fletchings sticking out of the top — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "quiver"
+  },
+  "wpn_lantern_storm": {
+   "name": "Hooded Storm Lantern",
+   "kind": "hand lantern",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.07,
+       0.08
+      ],
+      "r": 0.02,
+      "n": 8
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.1
+      ],
+      "s": [
+       0.11,
+       0.11,
+       0.03
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.115,
+       0.25
+      ],
+      "r": 0.05,
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.115,
+       0.25
+      ],
+      "r": 0.008,
+      "n": 4,
+      "at": [
+       0.052,
+       0,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.115,
+       0.25
+      ],
+      "r": 0.008,
+      "n": 4,
+      "at": [
+       0.026000000000000006,
+       0.045033320996790804,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.115,
+       0.25
+      ],
+      "r": 0.008,
+      "n": 4,
+      "at": [
+       -0.02599999999999999,
+       0.04503332099679081,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.115,
+       0.25
+      ],
+      "r": 0.008,
+      "n": 4,
+      "at": [
+       -0.052,
+       6.3681633555662364e-18,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.115,
+       0.25
+      ],
+      "r": 0.008,
+      "n": 4,
+      "at": [
+       -0.026000000000000023,
+       -0.0450333209967908,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.115,
+       0.25
+      ],
+      "r": 0.008,
+      "n": 4,
+      "at": [
+       0.026000000000000006,
+       -0.045033320996790804,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.25,
+       0.34
+      ],
+      "r": [
+       0.075,
+       0.012
+      ],
+      "n": 6
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.36
+      ],
+      "R": 0.035,
+      "a": [
+       0,
+       180
+      ],
+      "r": [
+       0.007,
+       0.007
+      ],
+      "n": 6,
+      "steps": 8
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a hooded storm lantern: a six-sided dark iron frame around glowing warm-yellow glass with a bright flame inside, a wide pointed iron hood on top with a carry ring, a square iron base, a short wooden handle below — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "lantern",
+   "chibi": "g5_hexlantern"
+  },
+  "wpn_lantern_cresset": {
+   "name": "Cresset Lantern",
+   "kind": "fire basket on a short pole",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.08,
+       0.24
+      ],
+      "r": 0.02,
+      "n": 8,
+      "bumps": [
+       [
+        -0.04,
+        0.003,
+        0.01
+       ],
+       [
+        0.02,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.24,
+      "R": 0.03,
+      "h": 0.03
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.02,
+        0,
+        0.24
+       ],
+       [
+        0.07,
+        0,
+        0.3
+       ],
+       [
+        0.09,
+        0,
+        0.37
+       ],
+       [
+        0.085,
+        0,
+        0.41
+       ]
+      ],
+      "r": [
+       0.008,
+       0.008,
+       0.007,
+       0.004
+      ],
+      "n": 6,
+      "rot": 0
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.02,
+        0,
+        0.24
+       ],
+       [
+        0.07,
+        0,
+        0.3
+       ],
+       [
+        0.09,
+        0,
+        0.37
+       ],
+       [
+        0.085,
+        0,
+        0.41
+       ]
+      ],
+      "r": [
+       0.008,
+       0.008,
+       0.007,
+       0.004
+      ],
+      "n": 6,
+      "rot": 60
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.02,
+        0,
+        0.24
+       ],
+       [
+        0.07,
+        0,
+        0.3
+       ],
+       [
+        0.09,
+        0,
+        0.37
+       ],
+       [
+        0.085,
+        0,
+        0.41
+       ]
+      ],
+      "r": [
+       0.008,
+       0.008,
+       0.007,
+       0.004
+      ],
+      "n": 6,
+      "rot": 120
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.02,
+        0,
+        0.24
+       ],
+       [
+        0.07,
+        0,
+        0.3
+       ],
+       [
+        0.09,
+        0,
+        0.37
+       ],
+       [
+        0.085,
+        0,
+        0.41
+       ]
+      ],
+      "r": [
+       0.008,
+       0.008,
+       0.007,
+       0.004
+      ],
+      "n": 6,
+      "rot": 180
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.02,
+        0,
+        0.24
+       ],
+       [
+        0.07,
+        0,
+        0.3
+       ],
+       [
+        0.09,
+        0,
+        0.37
+       ],
+       [
+        0.085,
+        0,
+        0.41
+       ]
+      ],
+      "r": [
+       0.008,
+       0.008,
+       0.007,
+       0.004
+      ],
+      "n": 6,
+      "rot": 240
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.02,
+        0,
+        0.24
+       ],
+       [
+        0.07,
+        0,
+        0.3
+       ],
+       [
+        0.09,
+        0,
+        0.37
+       ],
+       [
+        0.085,
+        0,
+        0.41
+       ]
+      ],
+      "r": [
+       0.008,
+       0.008,
+       0.007,
+       0.004
+      ],
+      "n": 6,
+      "rot": 300
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.33
+      ],
+      "R": 0.075,
+      "a": [
+       -90,
+       270
+      ],
+      "r": [
+       0.007,
+       0.007
+      ],
+      "n": 6,
+      "steps": 18,
+      "roll": 90
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0.36
+      ],
+      "r": 0.055,
+      "s": [
+       1,
+       1,
+       1.6
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a cresset lantern: an open black-iron fire basket of curved bars on top of a short wooden pole, full of bright orange and yellow flames rising above the bars, a glowing coal bed — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "lantern",
+   "chibi": "g5_cresset"
+  },
+  "wpn_lantern_tinwork": {
+   "name": "Tinwork Lantern",
+   "kind": "pierced tin hand lantern",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.07,
+       0.08
+      ],
+      "r": 0.02,
+      "n": 8
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.1,
+       0.12
+      ],
+      "r": 0.07,
+      "n": 10
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.12,
+       0.28
+      ],
+      "r": 0.06,
+      "n": 10
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.28,
+       0.39
+      ],
+      "r": [
+       0.075,
+       0.012
+      ],
+      "n": 10
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.41
+      ],
+      "R": 0.03,
+      "a": [
+       0,
+       180
+      ],
+      "r": [
+       0.007,
+       0.007
+      ],
+      "n": 6,
+      "steps": 8
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "look": "a pierced tin lantern: a bright silver-tin cylinder punched all over with little star and moon shaped holes glowing warm orange from the candle inside, a pointed tin roof with a ring on top, a short wooden handle below — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "weapons-2026-12-03",
+   "type": "lantern"
   }
  }
 }

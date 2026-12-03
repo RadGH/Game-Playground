@@ -620,6 +620,290 @@
    "hideWith": [
     "robe"
    ]
+  },
+  "wpn_sword_dunewind": {
+   "slot": "mainhand",
+   "name": "Dunewind Scimitar",
+   "attach": "wpn_sword_dunewind"
+  },
+  "wpn_sword_crossroads": {
+   "slot": "mainhand",
+   "name": "Crossroads Broadsword",
+   "attach": "wpn_sword_crossroads"
+  },
+  "wpn_sword_copperleaf": {
+   "slot": "mainhand",
+   "name": "Copperleaf Falchion",
+   "attach": "wpn_sword_copperleaf"
+  },
+  "wpn_axe_bearded": {
+   "slot": "mainhand",
+   "name": "Bearded Woodaxe",
+   "attach": "wpn_axe_bearded"
+  },
+  "wpn_axe_twinbit": {
+   "slot": "mainhand",
+   "name": "Twinbit Hand Axe",
+   "attach": "wpn_axe_twinbit"
+  },
+  "wpn_axe_hookbeak": {
+   "slot": "mainhand",
+   "name": "Hookbeak Axe",
+   "attach": "wpn_axe_hookbeak"
+  },
+  "wpn_mace_sixfold": {
+   "slot": "mainhand",
+   "name": "Sixfold Flanged Mace",
+   "attach": "wpn_mace_sixfold"
+  },
+  "wpn_mace_crownhead": {
+   "slot": "mainhand",
+   "name": "Crownhead Sceptre",
+   "attach": "wpn_mace_crownhead"
+  },
+  "wpn_mace_studball": {
+   "slot": "mainhand",
+   "name": "Studded Ball Mace",
+   "attach": "wpn_mace_studball"
+  },
+  "wpn_dagger_rondel": {
+   "slot": "mainhand",
+   "name": "Rondel Dagger",
+   "attach": "wpn_dagger_rondel"
+  },
+  "wpn_dagger_fang": {
+   "slot": "mainhand",
+   "name": "Fang Knife",
+   "attach": "wpn_dagger_fang"
+  },
+  "wpn_dagger_thornguard": {
+   "slot": "mainhand",
+   "name": "Thornguard Dirk",
+   "attach": "wpn_dagger_thornguard"
+  },
+  "wpn_spear_partisan": {
+   "slot": "mainhand",
+   "name": "Winged Partisan",
+   "attach": "wpn_spear_partisan",
+   "hold": "pole"
+  },
+  "wpn_spear_harpoon": {
+   "slot": "mainhand",
+   "name": "Barbed Harpoon",
+   "attach": "wpn_spear_harpoon",
+   "hold": "pole"
+  },
+  "wpn_spear_ashleaf": {
+   "slot": "mainhand",
+   "name": "Ashwood Leaf Spear",
+   "attach": "wpn_spear_ashleaf",
+   "hold": "pole"
+  },
+  "wpn_staff_halo": {
+   "slot": "mainhand",
+   "name": "Halo Staff",
+   "attach": "wpn_staff_halo",
+   "hold": "pole"
+  },
+  "wpn_staff_horncall": {
+   "slot": "mainhand",
+   "name": "Horncall Staff",
+   "attach": "wpn_staff_horncall",
+   "hold": "pole"
+  },
+  "wpn_staff_vinecrook": {
+   "slot": "mainhand",
+   "name": "Vinecrook Staff",
+   "attach": "wpn_staff_vinecrook",
+   "hold": "pole"
+  },
+  "wpn_staff_spire": {
+   "slot": "mainhand",
+   "name": "Spire Staff",
+   "attach": "wpn_staff_spire",
+   "hold": "pole"
+  },
+  "wpn_wand_bellmouth": {
+   "slot": "mainhand",
+   "name": "Bellmouth Wand",
+   "attach": "wpn_wand_bellmouth"
+  },
+  "wpn_wand_hoop": {
+   "slot": "mainhand",
+   "name": "Hoop Wand",
+   "attach": "wpn_wand_hoop"
+  },
+  "wpn_wand_forked": {
+   "slot": "mainhand",
+   "name": "Forked Wand",
+   "attach": "wpn_wand_forked"
+  },
+  "wpn_wand_warding": {
+   "slot": "mainhand",
+   "name": "Warding Wand",
+   "attach": "wpn_wand_warding"
+  },
+  "wpn_bow_yew": {
+   "slot": "mainhand",
+   "name": "Yew Longbow",
+   "attach": "wpn_bow_yew",
+   "turn": 180
+  },
+  "wpn_bow_ivyflat": {
+   "slot": "mainhand",
+   "name": "Ivywood Flatbow",
+   "attach": "wpn_bow_ivyflat",
+   "turn": 180
+  },
+  "wpn_bow_sunbow": {
+   "slot": "mainhand",
+   "name": "Gilded Sunbow",
+   "attach": "wpn_bow_sunbow",
+   "turn": 180
+  },
+  "wpn_xbow_stirrup": {
+   "slot": "mainhand",
+   "name": "Stirrup Arbalest",
+   "attach": "wpn_xbow_stirrup"
+  },
+  "wpn_xbow_wrenwing": {
+   "slot": "mainhand",
+   "name": "Wrenwing Hand Crossbow",
+   "attach": "wpn_xbow_wrenwing"
+  },
+  "wpn_xbow_repeater": {
+   "slot": "mainhand",
+   "name": "Boxfed Repeater",
+   "attach": "wpn_xbow_repeater"
+  },
+  "wpn_gsword_rippled": {
+   "slot": "mainhand",
+   "name": "Rippled Greatblade",
+   "attach": "wpn_gsword_rippled",
+   "hold": "pole"
+  },
+  "wpn_gsword_ridgeback": {
+   "slot": "mainhand",
+   "name": "Ridgeback Greatsword",
+   "attach": "wpn_gsword_ridgeback",
+   "hold": "pole"
+  },
+  "wpn_gsword_highland": {
+   "slot": "mainhand",
+   "name": "Highland Claymore",
+   "attach": "wpn_gsword_highland",
+   "hold": "pole"
+  },
+  "wpn_gaxe_headsman": {
+   "slot": "mainhand",
+   "name": "Headsman's Longaxe",
+   "attach": "wpn_gaxe_headsman",
+   "hold": "pole"
+  },
+  "wpn_gaxe_twinmoon": {
+   "slot": "mainhand",
+   "name": "Twinmoon Greataxe",
+   "attach": "wpn_gaxe_twinmoon",
+   "hold": "pole"
+  },
+  "wpn_gaxe_bardiche": {
+   "slot": "mainhand",
+   "name": "Reaper's Bardiche",
+   "attach": "wpn_gaxe_bardiche",
+   "hold": "pole"
+  },
+  "wpn_ghammer_quarry": {
+   "slot": "mainhand",
+   "name": "Quarrybound Sledge",
+   "attach": "wpn_ghammer_quarry",
+   "hold": "pole"
+  },
+  "wpn_ghammer_ironbound": {
+   "slot": "mainhand",
+   "name": "Ironbound Maul",
+   "attach": "wpn_ghammer_ironbound",
+   "hold": "pole"
+  },
+  "wpn_ghammer_crowbeak": {
+   "slot": "mainhand",
+   "name": "Crowbeak War Pick",
+   "attach": "wpn_ghammer_crowbeak",
+   "hold": "pole"
+  },
+  "wpn_shield_targe": {
+   "slot": "offhand",
+   "name": "Studded Targe",
+   "attach": "wpn_shield_targe"
+  },
+  "wpn_shield_scutcheon": {
+   "slot": "offhand",
+   "name": "Notched Scutcheon",
+   "attach": "wpn_shield_scutcheon"
+  },
+  "wpn_shield_pavise": {
+   "slot": "offhand",
+   "name": "Ridged Pavise",
+   "attach": "wpn_shield_pavise"
+  },
+  "wpn_orb_armillary": {
+   "slot": "offhand",
+   "name": "Armillary Orb",
+   "attach": "wpn_orb_armillary"
+  },
+  "wpn_orb_starglass": {
+   "slot": "offhand",
+   "name": "Caged Starglass",
+   "attach": "wpn_orb_starglass"
+  },
+  "wpn_orb_tidepearl": {
+   "slot": "offhand",
+   "name": "Tidepearl Orb",
+   "attach": "wpn_orb_tidepearl"
+  },
+  "wpn_tome_codex": {
+   "slot": "offhand",
+   "name": "Open Codex",
+   "attach": "wpn_tome_codex"
+  },
+  "wpn_tome_folio": {
+   "slot": "offhand",
+   "name": "Sealed Folio",
+   "attach": "wpn_tome_folio"
+  },
+  "wpn_tome_chained": {
+   "slot": "offhand",
+   "name": "Chained Grimoire",
+   "attach": "wpn_tome_chained"
+  },
+  "wpn_quiver_fletcher": {
+   "slot": "offhand",
+   "name": "Fletcher's Quiver",
+   "attach": "wpn_quiver_fletcher"
+  },
+  "wpn_quiver_hunt": {
+   "slot": "offhand",
+   "name": "Huntsman's Quiver",
+   "attach": "wpn_quiver_hunt"
+  },
+  "wpn_quiver_wicker": {
+   "slot": "offhand",
+   "name": "Wicker Quiver",
+   "attach": "wpn_quiver_wicker"
+  },
+  "wpn_lantern_storm": {
+   "slot": "offhand",
+   "name": "Hooded Storm Lantern",
+   "attach": "wpn_lantern_storm"
+  },
+  "wpn_lantern_cresset": {
+   "slot": "offhand",
+   "name": "Cresset Lantern",
+   "attach": "wpn_lantern_cresset"
+  },
+  "wpn_lantern_tinwork": {
+   "slot": "offhand",
+   "name": "Tinwork Lantern",
+   "attach": "wpn_lantern_tinwork"
   }
  },
  "sets": {

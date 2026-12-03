@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4f554/jXSd6Vjo4Isih3rDNauh3_2e4ae365ee6e4a3ba24195c3967eaea6.png",
+   "content_type": "image/jpeg",
+   "file_name": null,
+   "file_size": null,
+   "width": 1248,
+   "height": 832
+  }
+ ],
+ "timings": {},
+ "seed": 1632513309,
+ "has_nsfw_concepts": [
+  false
+ ],
+ "prompt": "Turn this adult cow into a young calf only a few weeks old. Remove the horns completely so the head is smooth and hornless with a small tuft of cream fur on top, and remove the udder completely. Give it a calf's proportions: a big head for its body with large soft ears and big eyes, a short small body with a straight back, and long thin knobbly legs. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background."
+}

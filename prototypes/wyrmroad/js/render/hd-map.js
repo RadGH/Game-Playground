@@ -63,7 +63,13 @@ export function tabardFromLook(H, look = {}) {
   if (cape) out.push(cape);
   // one item per slot (the last listed wins, as Tabard would)
   const bySlot = new Map(); for (const id of out) bySlot.set(items[id].slot, id);
-  return { body, items: [...bySlot.values()], look: faceLook(look) };
+  const res = { body, items: [...bySlot.values()], look: faceLook(look) };
+  // the hero's banner (saved look preset; js/render/tabard-look.js): its short code + the pieces that show it
+  if (typeof look.banner === 'string' && look.banner) {
+    res.banner = look.banner;
+    if (typeof look.bannerOn === 'string') res.bannerOn = look.bannerOn.split(/\s+/).filter(Boolean);
+  }
+  return res;
 }
 
 /** The look fields Tabard's face and hair layers read (Chibi 2.6 shape), nothing else — so gear changes don't touch it. */

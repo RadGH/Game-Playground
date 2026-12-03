@@ -143,7 +143,7 @@ async function buildFal(kit, spec, { hull = null } = {}) {
 
 // ------------------------------------------------------------------------------------------------ Tabard people
 async function buildTabard(kit, spec, { hull = null } = {}) {
-  const t = await createTabard({ body: spec.body, items: spec.items, clip: 'idle', calm: 0.35, look: spec.look || null });
+  const t = await createTabard({ body: spec.body, items: spec.items, clip: 'idle', calm: 0.35, look: spec.look || null, banner: spec.banner || null, bannerOn: spec.bannerOn || null });   // a hero's banner (its saved look)
   const m0 = measure('tabard:' + spec.body, t.group);
   const obj = new THREE.Group(); obj.name = 'hd:tabard-' + spec.body; obj.add(t.group);
   t.group.position.y = -m0.minY;

@@ -22,11 +22,5 @@
   },
   "tumblefair": {
     "js/shared/svg-raster.js": "test helper: tests/odd-one-out-looks.test.js draws each picture at phone size"
-  },
-  "oathwild": {
-    "js/game/tabard-look.js": "Tabard saved-look id table (2026-12-01, helper G); Oathwild does not save/load Tabard presets yet — wired in when it does (agent/kits-then-farm-game-checklist.md)"
-  },
-  "wyrmroad": {
-    "js/render/tabard-look.js": "Tabard saved-look id table (2026-12-01, helper G); Wyrmroad does not save/load Tabard presets yet — wired in when it does"
   }
 }

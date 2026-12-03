@@ -10,7 +10,8 @@
 //                painting (models/<body>/<outfit>.webp). Swapping a chest piece = re-copying three boxes. No new mesh.
 //   2. geosets — swap-in mesh pieces inside the body file (robe skirt, boot cuffs, gauntlet cuffs), turned on by items
 //                (`geosets`) and forced off by others (`hides`). They share the body's painted texture.
-//   3. attach  — separate small models (helm, pauldrons, cape, weapons, shield) on bones (data/props.json sockets).
+//   3. attach  — separate small models (helm, pauldrons, cape, weapons, shield, belt, bracers, glove + boot cuffs) on
+//                bones (data/props.json sockets).
 //                Also every fal.ai weapon: equip('mainhand', 'fal:sword') (see loadTabardData / falItems).
 // Body + geosets = one material, one texture; each prop is one more draw call.
 //
@@ -21,6 +22,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { blendTo } from '../../js/anim-blend.js';
+import { loadBrandAreas, prepareProp, prepareBody, crestLayout, brandMaterial, brandItem, applyBanner, fieldLight } from './brand.js';
+import { normalizeBanner } from './banner.js';
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -36,8 +39,8 @@ const GRIP_SLOT = { palm_r: 'mainhand', palm_l: 'mainhand', forearm_l: 'offhand'
 
 export async function loadTabardData() {
   if (!DATA) DATA = (async () => {
-    const [regions, items, props, sockets] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
-      .map(p => fetch(at(p)).then(r => r.json())));
+    const [regions, items, props, sockets, brands] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
+      .map(p => fetch(at(p)).then(r => r.json())).concat(loadBrandAreas().catch(() => ({ props: {}, chest: {} }))));
     // every held fal item becomes a Tabard item 'fal:<id>' (new fal weapons show up with no change here); an item in
     // data/items.json with `fal: '<id>'` names one explicitly (its own name / slot win). A missing catalog is fine.
     let fal = { items: {} };
@@ -49,9 +52,22 @@ export async function loadTabardData() {
     for (const [id, f] of Object.entries(fal.items)) {
       if (!named.has(id)) items.items['fal:' + id] = { slot: GRIP_SLOT[f.grip], name: f.name, fal: id, auto: true };
     }
-    return { regions, items, props: props.props, sockets, fal };
+    return { regions, items, props: props.props, sockets, fal, brands };
   })();
   return DATA;
+}
+
+/** The banner slots (js/brand.js): pieces that can carry a banner, in the order a page lists them. */
+export const BANNER_SLOTS = ['offhand', 'back', 'tabard', 'chest'];
+/** The prop files an item wears (its brand-area keys): props.json ids, or held_<fal id> for a rebuilt fal item. */
+export function itemPropKeys(D, id) {
+  const it = D.items.items[id]; if (!it) return [];
+  if (it.fal) { const f = D.fal.items[it.fal]; const m = f && /([^/]+).glb$/.exec(f.file); return m ? [m[1]] : []; }
+  return [].concat(it.attach || []);
+}
+/** Can this item show a banner? (a branded area on one of its props, or a chest crest) */
+export function isBrandable(D, id) {
+  return !!(D.brands?.chest?.[id] || itemPropKeys(D, id).some(k => D.brands?.props?.[k]));
 }
 
 /** Tabard item ids for every fal weapon/shield ('fal:<id>'), for games mapping their items onto Tabard. */
@@ -206,7 +222,70 @@ async function settle(cv, tex, size, isCurrent) {
   cv.width = cv.height = 1;                                   // the drawing surface is not needed until the next paint
 }
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false } = {}) {
+// ---- shared textures (2026-12-03, "Tabard fit and memory"): characters dressed alike — same body, skin tone and painted
+// gear — show ONE body texture, and the same face look ONE face texture, instead of each composing and uploading its
+// own (a town's guards, a faction's soldiers, a crowd of villagers in a few outfits). Counted references: the last
+// character to change or leave frees it. The dressing room (keepCanvas) keeps its own live canvas.
+// TEXTURE_SHARING.on = false goes back to one texture per character (the crowd test's before / after).
+export const TEXTURE_SHARING = { on: true };
+const SHARED = new Map();                                       // key → { key, refs, tex, ready }
+function sharedTex() { const t = new THREE.Texture(); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function releaseShared(e) {
+  if (!e || --e.refs > 0) return;
+  if (SHARED.get(e.key) === e) SHARED.delete(e.key);
+  e.ready.catch(() => {}).finally(() => { if (e.refs > 0) return; const im = e.tex.image; e.tex.dispose(); im?.close?.(); });
+}
+/** How many textures are shared right now and by how many characters (tests and the crowd page read it). */
+export function sharedTextureStats() {
+  let paints = 0, faces = 0, users = 0;
+  for (const e of SHARED.values()) { if (e.key.startsWith('paint|')) paints++; else faces++; users += e.refs; }
+  return { paints, faces, users };
+}
+/** Paint skin + painted gear (+ skin tone) into `g`. isCurrent() false = stop (a newer paint wants the canvas). */
+async function composePaint(D, body, S, list, want, pkey, g, isCurrent) {
+  const pics = {};
+  await Promise.all([...new Set(['skin', ...list.map(([, id]) => D.items.items[id].paint)])].map(async p => { pics[p] = await image(`models/${body}/${p}.webp`); }));
+  if (!isCurrent()) return false;                   // a newer equip arrived while pictures loaded
+  const hit = paintCache.get(pkey);
+  if (hit) { g.putImageData(hit, 0, 0); return true; }
+  g.globalCompositeOperation = 'copy'; g.drawImage(pics.skin, 0, 0, S, S);
+  g.globalCompositeOperation = 'source-over';
+  for (const [slot, id] of list) {
+    const it = D.items.items[id];
+    const boxes = (D.regions.slots[slot] || []).map(r => D.regions.regions[r].rect)
+      .concat((it.geosets || []).map(gs => D.regions.geosets[gs].rect));
+    for (const [x, y, w, h] of boxes) g.drawImage(pics[it.paint], x, y, w, h, x, y, w, h);
+  }
+  if (want) {                                      // skin colour: recolour only the bare-skin pixels (skinTint)
+    const sk = await skinInfo(body, pics.skin);
+    if (!isCurrent()) return false;
+    const im = g.getImageData(0, 0, S, S);
+    if (tintSkin(im.data, sk.data, sk.tone, want)) g.putImageData(im, 0, 0);
+    if (paintCache.size >= PAINT_MAX) paintCache.delete(paintCache.keys().next().value);
+    paintCache.set(pkey, im);
+  }
+  return true;
+}
+/** The shared body paint for this outfit (made by the first character that wears it; counted). */
+function sharedPaint(D, body, S, OUT, list, want, pkey) {
+  const key = `paint|${pkey}|${OUT}`;
+  let e = SHARED.get(key);
+  if (!e) {
+    e = { key, refs: 0, tex: sharedTex() };
+    e.ready = (async () => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = S;
+      await composePaint(D, body, S, list, want, pkey, cv.getContext('2d', { willReadFrequently: true }), () => true);
+      await settle(cv, e.tex, OUT, () => true);
+    })();
+    SHARED.set(key, e);
+  }
+  e.refs++;
+  return e;
+}
+/** The face fields face.js paints from (the same look → the same face picture). */
+const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair'].map(k => L?.[k] ?? null));
+
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null } = {}) {
   const D = await loadTabardData();
   const [g, A] = await Promise.all([glb(`models/${body}.glb`), anims()]);
   const root = SkeletonUtils.clone(g.scene);
@@ -215,8 +294,11 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   // ---- paint layer: one canvas texture for the body and every swap-in piece
   const S = D.regions.size;
   const OUT = texSize === 'auto' ? (PHONE ? Math.min(512, S) : S) : Math.min(S, texSize);   // the size the textures go up at
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = S;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });   // the skin recolour reads it back: keep it in memory
+  // its own canvas only for the dressing room (keepCanvas) or with TEXTURE_SHARING off; otherwise it stays 1×1 and the
+  // character shows a shared paint (sharedPaint)
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = keepCanvas ? S : 1;
+  let ctx = null;
+  const ctxOf = () => ctx || (ctx = canvas.getContext('2d', { willReadFrequently: true }));   // the skin recolour reads it back: keep it in memory
   const tex = new THREE.CanvasTexture(canvas);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const mat = new THREE.MeshLambertMaterial({ map: tex });
@@ -238,6 +320,43 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       else { o.material = mat; bodyMesh = o; }
     }
   });
+
+  // ---- banners (js/banner.js + js/brand.js): heraldry painted only over branded areas — shields, capes, tabards, a crest
+  // on some chest armour. setBanner(b) repaints nothing; it swaps a small banner picture and a few shader numbers.
+  let banner = normalizeBanner(banner0);
+  const bannerOn = Object.fromEntries(BANNER_SLOTS.map(s => [s, bannerOn0 ? [].concat(bannerOn0).includes(s) : true]));
+  const brandBy = {};                       // slot -> [brandItem] for the props worn there
+  let bodyBrand = null, crestLight = null;  // the chest crest (body material)
+  if (bodyMesh && D.brands && Object.keys(D.brands.chest || {}).length) { prepareBody(bodyMesh.geometry, D.regions); bodyBrand = brandMaterial(mat); }
+  function crest() {
+    if (!bodyBrand) return;
+    const id = worn.chest, rec = id && D.brands.chest[id];
+    applyBanner(bodyBrand, rec ? crestLayout(id, body, rec) : null, banner, { on: !!rec && bannerOn.chest, light: crestLight });
+  }
+  function brandProp(slot, key, inner) {
+    const rec = D.brands?.props?.[key]; if (!rec) return;
+    const L = prepareProp(key, inner, rec);
+    const hides = [];
+    inner.traverse(m => { if (m.name === 'banner_hide') hides.push(m); });   // raised studs / a ridge (tools/banner_hide.py)
+    const hidden = m => { for (let p = m; p && p !== inner; p = p.parent) if (p.name === 'banner_hide') return true; return false; };
+    inner.traverse(m => {
+      if (!m.isMesh || !m.geometry.attributes.brandP || !m.material.map || hidden(m)) return;
+      const e = brandItem(m.material, L, rec);
+      (brandBy[slot] ||= []).push(e);
+      e.set(banner, bannerOn[slot] !== false);
+    });
+    if (hides.length) {   // they stand out of a banner: hidden while one shows, back with none
+      const e = { set(b, on) { const show = !(on && normalizeBanner(b)); for (const h of hides) h.visible = show; } };
+      (brandBy[slot] ||= []).push(e);
+      e.set(banner, bannerOn[slot] !== false);
+    }
+  }
+  function setBanner(b, on) {
+    banner = normalizeBanner(b);
+    if (on) for (const s of BANNER_SLOTS) bannerOn[s] = [].concat(on).includes(s);
+    for (const [slot, list] of Object.entries(brandBy)) for (const e of list) e.set(banner, bannerOn[slot] !== false);
+    crest();
+  }
 
   // ---- animation
   const fingers = Object.values(bones).filter(b => /^(index|middle|ring|pinky|thumb)_0[123]_/.test(b.name));
@@ -276,42 +395,35 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   const flaps = [];     // tabard flaps (place.hang.clear): each swings about its top edge, out of the legs' way (flapAll)
   let holdPole = false; // the main hand holds a staff / spear / two-hander: the holding pose in update()
   let version = 0;
+  let paintRef = null;  // the shared body paint this character shows (TEXTURE_SHARING)
   async function paint() {
     const v = ++version;
-    const wantedPaint = new Set(['skin']);
-    for (const id of Object.values(worn)) { const it = D.items.items[id]; if (it?.paint) wantedPaint.add(it.paint); }
-    const pics = {};
-    await Promise.all([...wantedPaint].map(async p => { pics[p] = await image(`models/${body}/${p}.webp`); }));
-    if (v !== version) return;                       // a newer equip arrived while pictures loaded
-    wake(canvas, S);                                 // (freed after the last paint: settle)
     const want = (curLook || null)?.skin?.color;
-    const pkey = `${body}|${S}|${want || ''}|${Object.entries(worn).filter(([, id]) => D.items.items[id]?.paint).map(([sl, id]) => sl + ':' + id).sort().join(',')}`;
+    const list = Object.entries(worn).filter(([, id]) => D.items.items[id]?.paint);
+    const pkey = `${body}|${S}|${want || ''}|${list.map(([sl, id]) => sl + ':' + id).sort().join(',')}`;
     const on = new Set(), off = new Set();
     for (const id of Object.values(worn)) { const it = D.items.items[id]; if (it) { (it.geosets || []).forEach(x => on.add(x)); (it.hides || []).forEach(x => off.add(x)); } }
-    const done = () => {
-      if (keepCanvas) { if (tex.image !== canvas) tex.image = canvas; tex.needsUpdate = true; }
-      for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule();
-      return keepCanvas ? null : settle(canvas, tex, OUT, () => v === version);   // (createTabard resolves once settled)
+    const finish = img => {
+      if (bodyBrand) {   // the crest's mean light, read from the finished paint
+        const rec = D.brands.chest[worn.chest];
+        crestLight = rec && img ? fieldLight(img, crestLayout(worn.chest, body, rec), [bodyMesh.geometry]) : null;
+        crest();
+      }
+      for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k); hairRule(); hideRule();
     };
-    const hit = paintCache.get(pkey);
-    if (hit) { ctx.putImageData(hit, 0, 0); return done(); }
-    ctx.globalCompositeOperation = 'copy'; ctx.drawImage(pics.skin, 0, 0, S, S);
-    ctx.globalCompositeOperation = 'source-over';
-    for (const [slot, id] of Object.entries(worn)) {
-      const it = D.items.items[id]; if (!it?.paint) continue;
-      const boxes = (D.regions.slots[slot] || []).map(r => D.regions.regions[r].rect)
-        .concat((it.geosets || []).map(gs => D.regions.geosets[gs].rect));
-      for (const [x, y, w, h] of boxes) ctx.drawImage(pics[it.paint], x, y, w, h, x, y, w, h);
+    if (keepCanvas || !TEXTURE_SHARING.on) {         // its own paint: the dressing room (live canvas) or sharing switched off
+      wake(canvas, S);                               // (freed after the last paint: settle)
+      if (!await composePaint(D, body, S, list, want, pkey, ctxOf(), () => v === version)) return;
+      finish(canvas);
+      if (keepCanvas) { if (tex.image !== canvas) tex.image = canvas; tex.needsUpdate = true; return null; }
+      if (mat.map !== tex) { mat.map = matGeo.map = tex; releaseShared(paintRef); paintRef = null; }
+      return settle(canvas, tex, OUT, () => v === version);   // (createTabard resolves once settled)
     }
-    if (want) {                                      // skin colour: recolour only the bare-skin pixels (skinTint)
-      const sk = await skinInfo(body, pics.skin);
-      if (v !== version) return;
-      const im = ctx.getImageData(0, 0, S, S);
-      if (tintSkin(im.data, sk.data, sk.tone, want)) ctx.putImageData(im, 0, 0);
-      if (paintCache.size >= PAINT_MAX) paintCache.delete(paintCache.keys().next().value);
-      paintCache.set(pkey, im);
-    }
-    return done();
+    const e = sharedPaint(D, body, S, OUT, list, want, pkey);
+    try { await e.ready; } catch (err) { releaseShared(e); throw err; }
+    if (v !== version) { releaseShared(e); return; }   // a newer equip arrived meanwhile
+    const old = paintRef; paintRef = e; mat.map = matGeo.map = e.tex; releaseShared(old);
+    finish(e.tex.image);
   }
 
   async function attach(slot, id) {
@@ -319,7 +431,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       o.parent?.remove(o); for (let i = hangers.length - 1; i >= 0; i--) if (hangers[i].holder === o) hangers.splice(i, 1);
       for (let i = cloths.length - 1; i >= 0; i--) if (cloths[i].holder === o) { cloths[i].cloth.dispose(); cloths.splice(i, 1); }
     }
-    delete attached[slot];
+    delete attached[slot]; delete brandBy[slot];
     if (slot === 'mainhand') holdPole = false;
     for (let i = flaps.length - 1; i >= 0; i--) if (!flaps[i].holder.parent) flaps.splice(i, 1);
     const it = id && D.items.items[id];
@@ -364,6 +476,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         // fal bows (left-hand grip) come with the string on the file's +X: unturned, the string faced away from the
         // archer and the wood curved back at him (owner 2026-11-23 "the bow is held backwards") — half a turn by default
         inner.rotation.set(Math.PI / 2, (it.turn ?? (fi?.grip === 'palm_l' ? 180 : 0)) * DEG, 0);
+        const sc = (pr || D.props[itemPropKeys(D, id)[0]])?.place?.scale;   // a held piece drawn bigger about its grip (lanterns, tomes: 2026-12-03;
+        if (sc) inner.scale.setScalar(sc);                                     // a rebuilt fal item reads its Tabard prop row)
         if (it.only) {   // wear only the named parts (a tabard's front flap without the back one)
           const drop = []; inner.traverse(o => { if (o !== inner && o.name && /^(front|back)$/.test(o.name) && !it.only.includes(o.name)) drop.push(o); });
           for (const o of drop) o.parent.remove(o);
@@ -377,6 +491,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           if (m.material.map) m.material.map.colorSpace = THREE.SRGBColorSpace;
           if (it.shrinkAbove) m.geometry = shrinkAbove(m.geometry, -shift + it.shrinkAbove.from, it.shrinkAbove.k);
         } });
+        brandProp(slot, pid || itemPropKeys(D, id)[0], inner);   // before cloth / flaps reseat the meshes (brand.js)
         const hang = pr?.place?.hang, clothOpts = pr?.place?.cloth;
         if (clothOpts) {   // real cloth (js/cloth.js): a coarse grid over the sheet, top edge sewn to the holder
           const { createCloth } = await import('./cloth.js');
@@ -404,8 +519,28 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       }
     }
     if (slot === 'mainhand' && !list.length) holdPole = false;
-    attached[slot] = list; hairRule();
+    attached[slot] = list; hairRule(); hideRule();
     if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
+  }
+
+  // Capes slide over worn shoulder guards (capes 2026-12-03): each pauldron holder becomes a sphere collider for the
+  // cloth: a sphere at the middle of its model's box (in the holder's frame), radius 0.9 × the mean half size — the box's
+  // own bounding sphere (0.2 m) swallowed the cape's top and bunched it on the shoulders.
+  const pSphere = new WeakMap(), _ps = new THREE.Vector3(), _pk = new THREE.Vector3();
+  function shoulderSpheres() {
+    const out = [];
+    for (const h of attached.shoulders || []) {
+      let sp = pSphere.get(h);
+      if (!sp) {
+        h.updateWorldMatrix(true, true); const inv = h.matrixWorld.clone().invert(), box = new THREE.Box3();
+        h.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); } });
+        if (box.isEmpty()) continue;
+        const sz = box.getSize(_pk); sp = { c: box.getCenter(new THREE.Vector3()), r: 0.9 * (sz.x + sz.y + sz.z) / 6 }; pSphere.set(h, sp);
+      }
+      _ps.copy(sp.c).applyMatrix4(h.matrixWorld);
+      out.push({ a: [_ps.x, _ps.y, _ps.z], r: sp.r * h.matrixWorld.getMaxScaleOnAxis() });
+    }
+    return out;
   }
 
   // A cape is stiff (one piece on the upper back), so leaning forward would lift it out behind like a board. Each frame
@@ -546,6 +681,15 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     }
   }
 
+  // items.json hideWith: [geoset…] — an item's props are hidden while one of those swap-in pieces shows (armour pilot
+  // 2026-12-02: a boot's 3D cuff under a robe, which covers the shins)
+  function hideRule() {
+    const showing = new Set(Object.entries(geosets).filter(([, m]) => m.visible).map(([k]) => k));
+    for (const [slot, list] of Object.entries(attached)) {
+      const hw = D.items.items[worn[slot]]?.hideWith; const hide = !!hw && hw.some(g => showing.has(g));
+      for (const h of list) h.visible = !hide;
+    }
+  }
   function hairRule() {   // a head item's `hair` rule: 'hide' | 'under' | 'keep' (old data: hidesHair = 'hide')
     const h = D.items.items[worn.head], rule = h?.hair && typeof h.hair === 'object' ? h.hair[body] : h?.hair;   // may be per body
     const hide = h ? (rule ? rule === 'hide' : !!h.hidesHair) : false;
@@ -591,9 +735,26 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     wake(faceCanvas, 1024);                          // face.js repaints the whole face from its shared clean picture
     await layers.face.set(L);
     if (fv !== faceVersion) return;
-    if (keepCanvas || !faceMesh) faceTex.needsUpdate = true;
-    else await settle(faceCanvas, faceTex, OUT, () => fv === faceVersion);
+    if (keepCanvas || !faceMesh) { faceTex.needsUpdate = true; return; }
+    if (!TEXTURE_SHARING.on) {
+      if (matFace.map !== faceTex) { matFace.map = faceTex; releaseShared(faceRef); faceRef = null; }
+      await settle(faceCanvas, faceTex, OUT, () => fv === faceVersion); return;
+    }
+    // the same face look shows one shared face picture: the first character with it hands over a copy at upload size
+    const key = `face|${body}|${OUT}|${faceKey(L)}`;
+    let e = SHARED.get(key);
+    if (!e) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = OUT;
+      const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(faceCanvas, 0, 0, OUT, OUT);
+      e = { key, refs: 0, tex: sharedTex() }; e.ready = settle(cv, e.tex, OUT, () => true); SHARED.set(key, e);
+    }
+    e.refs++;
+    faceCanvas.width = faceCanvas.height = 1;        // painted (eyes, lids and brows set): the drawing surface is not needed
+    try { await e.ready; } catch (err) { releaseShared(e); throw err; }
+    if (fv !== faceVersion) { releaseShared(e); return; }
+    const old = faceRef; faceRef = e; matFace.map = e.tex; releaseShared(old);
   }
+  let faceRef = null;   // the shared face picture this character shows (TEXTURE_SHARING)
   async function applyLook() {
     const L = curLook || faceMod.defaultLook(body);
     await Promise.all([paint(), setFace(L), layers.hair?.set(hairLook())]);
@@ -616,6 +777,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     get clip() { return currentName; },
     duration() { return current ? current.getClip().duration : 0; },
     play, equip, wearSet,
+    /** Banners: setBanner(banner | code | null, [slots…]?) — the slots (BANNER_SLOTS) that show it; omitted = as before. */
+    setBanner, get banner() { return banner; }, get bannerOn() { return BANNER_SLOTS.filter(s => bannerOn[s]); },
     /** Oathwild #214: weapons to the hip / back (true) or in the hands (false); see sheathe() above */
     sheathe, get sheathed() { return sheathed; },
     get look() { return curLook; },
@@ -653,9 +816,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       }
       if (hangers.length) hangAll(dt); else group.updateMatrixWorld(true);   // bones placed once for cloth + hair
       if (flaps.length) flapAll(dt);
-      for (const c of cloths) c.cloth.update(dt);
+      if (cloths.length) { const ex = shoulderSpheres(); for (const c of cloths) c.cloth.update(dt, ex); }
       layers.hair?.update(dt); layers.face?.update?.(dt);
     },
+    debugCloths: () => cloths.map(c => c.cloth), debugSpheres: () => shoulderSpheres(),   // tests (qa-cape-shots): the cloth sheets and their body colliders
     stats() {
       let triangles = 0, draws = 0;
       group.traverse(o => { if ((o.isMesh || o.isSkinnedMesh) && o.visible && o.parent?.visible !== false) {
@@ -666,6 +830,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       return { triangles: Math.round(triangles), draws, bones: Object.keys(bones).length, texture: `${S}×${S}` };
     },
     dispose() {
+      releaseShared(paintRef); releaseShared(faceRef); paintRef = faceRef = null;
       mixer.stopAllAction(); tex.dispose(); mat.dispose(); matGeo.dispose(); faceTex.dispose(); matFace.dispose(); layers.hair?.dispose(); layers.face?.dispose();
       for (const c of cloths) c.cloth.dispose();
     },

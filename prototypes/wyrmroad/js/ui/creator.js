@@ -8,6 +8,8 @@ import { icon } from './icons.js';
 import { esc, CLASS_NAMES, spellText, spellCost, itemName, holdLine } from './text.js';
 import { LOOK, randomLook, randomName, classLook } from './looks.js';
 import { newHero } from '../save.js';
+import { readTraveller, writeTraveller, withLook } from '../../../../avatar-3d/tabard/js/preset.js';
+import { lookFromPreset, presetFromLook } from '../render/tabard-look.js';
 import { soloParty } from './party.js';
 import { openSheet } from './kit.js';
 import { hp as n } from '../../../../shared/format.js';
@@ -21,6 +23,8 @@ export function creatorScreen(app, opts = {}) {
   const st = { cls: opts.cls || 'vanguard', tab: 'class', name: randomName(Math.random, app.save.heroes.map(h => h.name)), look: null, spin: true };
   st.look = randomLook(data.classes, st.cls);
   let preview = null, disposed = false;
+  // the traveller kept by the Tabard dressing room or another game on this site (avatar-3d/tabard/js/preset.js)
+  const traveller = readTraveller();
 
   app.ui.innerHTML = `<section class="wr-screen wr-creator">
     <header class="wr-bar"><button type="button" class="wr-icon-btn" data-back aria-label="Back">${icon('back')}</button><h2>New hero</h2><div class="wr-grow"></div>
@@ -31,6 +35,7 @@ export function creatorScreen(app, opts = {}) {
         <div class="wr-stage-tools">
           <button type="button" class="wr-btn wr-small" data-act="spin" aria-pressed="true">${icon('swap')}<span>Turn</span></button>
           <button type="button" class="wr-btn wr-small" data-act="random">${icon('dice')}<span>Random look</span></button>
+          ${traveller ? `<button type="button" class="wr-btn wr-small" data-act="traveller">${icon('check')}<span>My saved look</span></button>` : ''}
         </div>
         <p class="wr-stage-cls"></p>
       </div>
@@ -143,7 +148,12 @@ export function creatorScreen(app, opts = {}) {
     switch (b.dataset.act) {
       case 'menu': app.openMenu(); break;
       case 'spin': st.spin = !st.spin; frame(); break;
-      case 'random': st.look = randomLook(data.classes, st.cls); app.audio.play('ui.click'); draw(); refresh(); break;
+      case 'random': { const { banner, bannerOn } = st.look; st.look = randomLook(data.classes, st.cls); if (banner) Object.assign(st.look, { banner, bannerOn }); app.audio.play('ui.click'); draw(); refresh(); break; }   // a new face keeps the banner
+      case 'traveller': if (traveller) {
+        st.look = lookFromPreset(traveller, randomLook(data.classes, st.cls));   // its body, face, hair and banner over this class's clothes
+        if (traveller.name) st.name = nameIn.value = traveller.name.slice(0, 16);
+        app.audio.play('ui.click'); app.note(traveller.banner ? 'Your saved look, banner included.' : 'Your saved look.'); draw(); refresh(); sub();
+      } break;
       case 'rname': st.name = nameIn.value = randomName(Math.random, [st.name]); sub(); break;
       case 'create': create(); break;
     }
@@ -154,11 +164,16 @@ export function creatorScreen(app, opts = {}) {
     sh.body.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; setField(key, b.dataset.v); sh.close(); });
     setTimeout(() => sh.body.querySelector('.on')?.focus({ preventScroll: true }), 40);
   }
-  function create() {
+  async function create() {
     const name = (st.name || '').trim();
     if (!name) { nameIn.focus(); app.note('Give your hero a name first.'); return; }
-    const h = newHero(data, { name, cls: st.cls, look: st.look });
+    if (st.busy) return; st.busy = true;
+    // the hero's looks as a Tabard preset, with the Tabard items its Chibi parts are drawn with (when that data loads)
+    const kit = await import('../render/hd.js').then(m => m.loadHdKit()).catch(() => null);
+    const preset = presetFromLook(kit?.H || null, st.look, kit ? { items: { items: kit.H.items } } : null);
+    const h = newHero(data, { name, cls: st.cls, look: st.look, preset });
     app.save.heroes.push(h); app.save.lastHero = h.id; app.saveNow();
+    writeTraveller(withLook(readTraveller(), h.preset));   // the next game (or the dressing room) offers this hero's looks
     app.audio.play('equip');
     if (opts.onDone) return opts.onDone(h);
     app.party = soloParty(h);

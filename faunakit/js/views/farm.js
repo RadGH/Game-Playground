@@ -29,7 +29,7 @@ export async function mount(ctx) {
     mode: MODES.includes(q.get('mode')) ? q.get('mode') : 'day',
     cam: q.get('cam') === 'free' ? 'free' : 'lark', size: q.get('size') === 'true' ? 'true' : 'farm',
     time: q.get('time') || 'morning', dog: q.get('dog') !== '0', clip: POSE_CLIPS[q.get('clip')] ? q.get('clip') : 'lie',
-    season: q.get('season') || 'summer', bt: q.get('bt') || 'day', geese: q.get('geese') === '1', speed: +(q.get('speed') || 1), perches: q.get('perches') === '1',
+    season: q.get('season') || 'summer', bt: q.get('bt') || 'day', geese: q.get('geese') === '1', speed: +(q.get('speed') || 1), perches: q.get('perches') === '1', youngBones: q.get('young') === 'bones',
   };
   const keep = { fov: camera.fov, pr: renderer.getPixelRatio() };
   const root = new THREE.Group(); root.name = 'farm view'; scene.add(root);
@@ -62,7 +62,7 @@ export async function mount(ctx) {
   const side = ui.card('Farm animals', 'Larkfield round 3: how the farm animals live and look from the game\'s top-down camera.');
   ui.seg(side, 'Show', [['day', 'Farm day'], ['poses', 'Poses'], ['young', 'Young'], ['birds', 'Valley birds'], ['pets', 'Pet test']], st.mode, v => go({ mode: v }));
   ui.seg(side, 'Camera', [['lark', 'Larkfield camera'], ['free', 'Free camera']], st.cam, v => { st.cam = v; url(); applyCamera(); });
-  function url() { const u = new URL(location.href); for (const [k, v] of Object.entries({ mode: st.mode, cam: st.cam, size: st.size, time: st.time, clip: st.clip, season: st.season, bt: st.bt, geese: st.geese ? 1 : 0 })) u.searchParams.set(k, v); history.replaceState(null, '', u); }
+  function url() { const u = new URL(location.href); for (const [k, v] of Object.entries({ mode: st.mode, cam: st.cam, size: st.size, time: st.time, clip: st.clip, season: st.season, bt: st.bt, geese: st.geese ? 1 : 0, young: st.youngBones ? 'bones' : 'model' })) u.searchParams.set(k, v); history.replaceState(null, '', u); }
   function go(o) { const u = new URL(location.href); Object.assign(st, o); url(); location.reload(); }
 
   // ---------------------------------------------------------------- shared ground
@@ -210,9 +210,10 @@ export async function mount(ctx) {
     const walkers = [];
     let x = -9;
     for (const [adult, young, name] of pairs) {
-      const a = await loadAnimal(adult), y = await loadYoung(young);
+      const a = await loadAnimal(adult), y = await loadYoung(young, { bones: st.youngBones });
       a.group.position.set(x, 0, -0.9); y.group.position.set(x + 0.2, 0, 1.0); root.add(a.group, y.group);
-      walkers.push(a, y); label(name, `${YOUNG[young].label}: head × ${YOUNG[young].scale.head}, legs × ${YOUNG[young].scale.legs}, body × ${YOUNG[young].scale.body}`, new THREE.Vector3(x, 2.2, 0)); x += 3.6;
+      const how = y.how === 'model' ? `${YOUNG[young].label}: its own model` : `${YOUNG[young].label}: head × ${YOUNG[young].scale.head}, legs × ${YOUNG[young].scale.legs}, body × ${YOUNG[young].scale.body}`;
+      walkers.push(a, y); label(name, how, new THREE.Vector3(x, 2.2, 0)); x += 3.6;
     }
     for (const [adult, young, name] of [['hen', 'chick', 'Hen and chicks'], ['duck', 'duckling', 'Duck and ducklings']]) {
       const A = makeBird(adult, { seed: 3, look: adult === 'duck' ? 1 : 0, quality: 'high' }), g = new THREE.Group(); g.add(A.object); g.position.set(x, 0, -0.5); root.add(g);
@@ -220,7 +221,8 @@ export async function mount(ctx) {
       walkers.push({ bird: A, g, kids, adultKind: adult });
       label(name, null, new THREE.Vector3(x, 1.0, 0)); x += 2.2;
     }
-    const c2 = ui.card('Young animals', 'Bone scale on the adult\'s own model (no new model, no cost): the body shrinks, the head and the legs grow back. Chicks and ducklings are their own bird kinds.');
+    const c2 = ui.card('Young animals', 'Calf, kid and foal have their own models: no horns, floppy ears, a short fuzzy mane, long legs. Lamb and piglet are the adult\'s model scaled by its bones: the body shrinks, the head and the legs grow back. Chicks and ducklings are their own bird kinds.');
+    ui.seg(c2, 'Calf, kid, foal', [['model', 'Own models'], ['bones', 'Bone-scaled adults']], st.youngBones ? 'bones' : 'model', v => go({ youngBones: v === 'bones' }));
     ui.seg(c2, 'Move', [['stand', 'Standing'], ['walk', 'Walking']], q.get('walk') === '1' ? 'walk' : 'stand', v => { st.walk = v === 'walk'; });
     st.walk = q.get('walk') === '1';
     ui.seg(c2, 'Size', [['farm', 'Farm-camera size'], ['true', 'True size']], st.size, v => { st.size = v; url(); });

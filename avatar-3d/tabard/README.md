@@ -1,6 +1,64 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-01 (helper G): **saved looks** — one appearance preset (`js/preset.js`, WORKFLOW §2e) for body,
+> **Status:** 2026-12-03 (late night) — **refining (checklist item 9) + weapon nits**: Oathwild and Wyrmroad save the
+> look preset with each hero and offer the saved traveller in their creators (WORKFLOW §2e "The games save it");
+> Oathwild riders sit on the saddle (Fauna Kit attachRider); **shared textures** for characters dressed alike (README
+> "Memory on phones": 48-crowd numbers; the iPhone run is for the owner); the Studded Targe's studs and the Ridged
+> Pavise's spine hide under a banner (tools/banner_hide.py, WORKFLOW §2i); lanterns and tomes 10–20 % bigger in the hand
+> (props.json place.scale). Look: `shots/banners/items_*_4.png`, `shots/crowd/`, `shots/weapons-round/scale/`.
+> Earlier 2026-12-03 (night) — **weapons round** (checklist items 4 + 7, WORKFLOW §2j): **53 new weapons and held
+> items**, at least 3 new of every type — swords, axes, maces, daggers, spears, staffs (4), wands (4), bows, crossbows,
+> two-handed swords / axes / hammers, shields (banner-ready), orbs, tomes, quivers (worn on the back) and lanterns —
+> 41 of them the best Chibi 2.6 weapons recreated as Tabard props (modelled in code, Codex-painted, chunky), 12 new
+> designs. All in the dressing room's Main hand / Off hand lists. Review: `shots/chibi-weapons/chibi_before_after_*.png`
+> (Chibi original | Tabard), `shots/weapons-round/in_hand_*.png` (both bodies, idle + attack, from the front).
+> Earlier 2026-12-03 (late) — **banner nits fixed**: no ghost of the old emblem round a banner on the Tattered
+> Wayfarer and Crimson Herald capes (an emblem-free copy of their painting shows while a banner is on —
+> `tools/plain_emblem.py`), and the dark band across the top of the long shields is gone (it was the big Highmoor
+> shoulder guard coming through the shield: shields now sit a little further out and lower on the forearm). Re-shot:
+> `shots/banners/items_*.png`. WORKFLOW §2i "Banner nits".
+> Earlier 2026-12-03 (evening) — **banners** (checklist item 6; section "Banners" below, WORKFLOW §2i). A banner is a small
+> versioned JSON (field colours + 14 divisions, up to 4 layered charges from 33 original pictures and 9 bands, colour /
+> place / size / turn / mirror, a border) with a short URL-safe code. It is painted ONLY over each item's branded area —
+> every shield's face inside its rim (the 7 shields incl. the rebuilt fal ones), every cape's crest field, the tabard
+> panels and flaps, a crest on the Highmoor breastplate and the Bulwark cuirass — taking the item's own light and texture,
+> never a reskin; with no banner every item looks as painted. Tab **Banner** = the editor (live on the character + a flat
+> preview; field, colours (heraldic palette + any colour), charges, layers, border, where it shows, undo / redo,
+> randomise, "Make one for me": same words → same banner), saved in the look (preset v2). Tab **Factions** = six original
+> factions' soldiers in the same armour set (5 sets). Games: `js/heraldry.js`. Shots: `shots/banners/`.
+> Earlier 2026-12-03 (later) — **chunky weapons + capes.** All 37 rebuilt weapons are chunkier (wider, thicker
+> blades, bigger guards and pommels, bigger axe / mace / staff heads, fatter grips; the four thin ones at their recorded
+> sizes), repainted by Codex and switched (`WORKFLOW.md` §2g "Chunky pass"; review `shots/fal-rebuild/held_before_after_*.png`,
+> in-hand from the FRONT now: `held_in_hand_*.png`). **11 new capes** (checklist item 5, WORKFLOW §2h): three new shapes —
+> a fur-trimmed shoulder mantle, a split-tail riding cape whose two tails swing apart, a hooded cloak with the hood down
+> (cowl + hood on the back, fine under every helmet) — and 8 reskins: Frostpine / Marigold Court / Bramblewood mantles,
+> Kestrel Riding / Tidewatch / Duskmoor split capes, Greywatch / Sandstride / Hollowlight cloaks, Harrowfield + Stormcrest
+> capes. No tattered ones. Every cape is banner-ready (a marked crest field, `brand` in props.json, its texture box in
+> `models/props/brands.json`). Capes now slide over worn shoulder guards (pauldrons are cloth colliders) and tuck under
+> them. All in the dressing room's Back list. Review: `shots/capes/capes_1-3.png` (both bodies, the four pilot sets, idle
+> back / front, run, attack; clay versions in `shots/capes/clay/`).
+> Earlier 2026-12-03 — **pilot polish + fal held-item rebuild.** Boot and glove cuffs are now one piece with the boot
+> / glove: a shaft that hugs the leg or wrist and ends flush on the painted boot / glove, the fold, then a cuff that
+> widens all the way to a rolled top (no more loose rings round the shin); Highmoor and Stonereach cuffs colour-matched to
+> their boots and gloves; Bellflower skirt flecks, Highmoor's doubled back ridge and Nightjar's tall bandana fixed
+> (`WORKFLOW.md` §2f "Cuff polish"; `shots/armour-pilot/cuffs_before.png` / `cuffs_after.png`). **All 43 fal.ai held
+> items rebuilt as Tabard props** (3 shields, orb, tome, 2 bows, 36 weapons; modelled in code, Codex-painted like the
+> shields; same `fal:<id>` ids, so Oathwild / Wyrmroad / fal monsters pick them up; old fal files kept as `falFile`):
+> `WORKFLOW.md` §2g, review `shots/fal-rebuild/held_before_after_*.png` + `held_in_hand_*.png`, per item in
+> `agent/tabard-content-checklist.md` item 3 (four came out slim — bow, bone club, warhammer, totem — thicker builds wait
+> for a repaint).
+> Earlier 2026-12-02 (armour pilot, waiting for the owner's look before the other 12 sets): **four new armour
+> sets, levelling-gear style** — Bellflower (cloth: plum, cream and gold; a tiara), Nightjar (leather: charcoal and
+> oxblood; a bandana and bandit mask), Stonereach (mail: steel, forest green and bronze; a mail coif under a nasal
+> helm), Highmoor (plate: blued steel, ivory and brass; a sallet). Each: headpiece, shoulder guards, chest, **belt**
+> and **bracers** (two NEW slots — 3D bands on the hips and forearms), gloves with big flared 3D cuffs, legs, boots
+> with big 3D fold-down cuffs (hidden under a robe). Both bodies, painted by Codex like the older gear; bands measured
+> on both bodies and checked through idle / walk / run / attack (qa-poke). Review: tab **Armour sets**
+> (`?tab=sets`: both bodies, front / side / back / turntable, "Before and after" beside the old set of the same type);
+> the four sets are also in the dressing room's Outfit list. How it is built: `WORKFLOW.md` §2f. Also: thin bands
+> (tiara, Moonsilver Circlet) now keep the hair as it is (no more bald patches), and under any hat the short style's
+> front locks no longer hang over the eyes. Shots: `shots/armour-pilot/`.
+> Earlier 2026-12-01 (helper G): **saved looks** — one appearance preset (`js/preset.js`, WORKFLOW §2e) for body,
 > face, hair, colours and any gear slot, with each game's own item mapping; the dressing room keeps your look between
 > visits ("Saved look" card, `?look=<JSON>`), Oathwild and Wyrmroad have adapters (not wired into their saves yet),
 > old looks load, missing gear shows a plain stand-in. **Kettle helm hair fixed in hair.js** (was 19 style × body
@@ -20,8 +78,11 @@
 > poke-through while animating, 9-angle turntables — `tools/qa.sh`) and their findings fixed: hands shrunk, robe follows
 > the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
-> **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Comparison / Crowd test
-> **Next:** owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
+> **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Banner (`?tab=banner`) / Factions (`?tab=factions&fset=highmoor`) / Comparison / Crowd test
+> **Next:** owner look at the new weapons (`shots/chibi-weapons/`, `shots/weapons-round/`, dressing room Main hand / Off hand); then the banners (`shots/banners/`, tabs Banner + Factions); ASK the owner about a paid AI-picture banner
+> option (hook `BANNER_AI` in js/banner.js, off); wire banners into Oathwild (steps in "Banners → Oathwild"). Before that: owner look at the chunky weapons and the new capes (`shots/fal-rebuild/`, `shots/capes/`), the polished pilot (tab Armour sets) and the rebuilt held items (`shots/fal-rebuild/`; any items
+> not rebuilt yet are listed in the checklist), then the other 12 sets (3 more per type, checklist
+> `agent/tabard-content-checklist.md`); earlier: owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
 > knight, footman, pilgrim, raider, Tower banneret, Stag herald); Wyrmroad high-detail mode wires items to these; then: feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
 > `WORKFLOW.md`; then a fal.ai version is being tried in parallel (`avatar-3d/fal/`); then more outfits,
 > the goblin and other races, and a Chibi 2.6 drop-in adapter for the games — only if the owner picks this path.
@@ -73,7 +134,7 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    (`hide` | `under` | `keep`): `under` tucks the hair 4 mm inside the hat's real inner surface, drops buns and
    spikes, moves tails and curtains to start below the rim. The old Hair-slot `ponytail` item now picks the ponytail
    style (`hairStyle`). `createTabard` shows the look's hair (`js/face.js defaultLook` until a look is given).
-5. **Cloth** (`js/cloth.js`): any prop with `place.cloth` in props.json (both capes today; the tabard flaps use
+5. **Cloth** (`js/cloth.js`): any prop with `place.cloth` in props.json (every cape — split tails, rigid collars and hoods, worn pauldrons as colliders: WORKFLOW §2h; the tabard flaps use
    `place.hang` with leg clearing — see WORKFLOW §2d) hangs as cloth —
    a coarse grid of points over the sheet, the top edge sewn to its bone, sliding over capsules fitted to the body
    (torso, hips, thighs, shins, arms) so legs never push through. Options in `WORKFLOW.md` §2d.
@@ -123,7 +184,8 @@ neutral, opens the hands, and brings the upper arms in.
 
 | Path | What |
 |---|---|
-| `index.html`, `tabard.css`, `js/page.js` | review page (`?tab=dress|compare|crowd&body=&set=&clip=`; `window.__tabard` for tests) |
+| `index.html`, `tabard.css`, `js/page.js` | review page (`?tab=dress|sets|compare|crowd&body=&set=&clip=`, sets: `&pilot=&mode=&view=`, crowd: `&n=&outfits=repeat&share=0`; `window.__tabard` for tests) |
+| `tests/crowd-measure.mjs` | crowd memory + frame time, one texture each vs shared, phone-sized browser (README "Memory on phones") |
 | `js/tabard.js` | the runtime: `createTabard({ body, items, clip, calm })` → `{ group, equip, wearSet, play, update, stats }`; `falItems()` lists the `fal:<id>` items |
 | `data/regions.json` | texture boxes, slots, swap-in pieces |
 | `data/items.json` | slots, items (paint / geosets / hides / attach), outfit sets |
@@ -143,7 +205,65 @@ neutral, opens the hands, and brings the upper arms in.
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
 | `tests/qa-hair.mjs` | hair sheets (`shots/qa/hair_<body>.png`), hair through headwear (`build/qa_hair_hats.json`), hair + cloth stability (`build/qa_hair_physics.json`) — part of `tools/qa.sh` |
 | `tests/qa-props.mjs` | close-ups of every attached item per slot per body (part of `tools/qa.sh`) |
+| `tools/build-props.sh`, `tools/bake-props.sh` | build props (model, clay views, head checks, paint-over sheet; `CLAY=1` a grey stand-in to look at first) / bake painted props + sockets, one locked Blender run each (armour pilot) |
+| `tests/qa-armour-shots.mjs` | the armour pilot pictures: per set views / turntable / motion / before-after, page desktop + phone → `shots/armour-pilot/` |
+| `tests/qa-cuff-shots.mjs` | boot + glove cuff close-ups of the armour sets, both bodies, idle and run → `shots/armour-pilot/cuffs_*.png` |
+| `tools/seam_clean.py` | blends a painted feature off a texture box's wrap seam (Highmoor's back ridge), run by rebuild-body.sh |
+| `data/props.json` `held_<fal id>` | the fal.ai held items rebuilt as Tabard props (WORKFLOW §2g): shape `held` (pieces) or `shield`, socket = the fal grip |
+| `tools/held-switch.mjs` | points the fal catalog rows at the rebuilt models (`avatar-3d/fal/data/gear.json` `rebuilt` → build-catalog), drops their `shrinkAbove` |
+| `tools/blender/tb_held_sheet.py`, `tests/qa-held-shots.mjs` | the rebuild review: old fal vs new (front + side, same scale) and every item in both bodies' hands → `shots/fal-rebuild/` |
+| `data/props.json` `cape_*`, `tests/qa-cape-shots.mjs` | the capes (WORKFLOW §2h): shapes `cape_mantle` / `cape_split` / `cape_hooded` / `cape_wayfarer`, each with a branded field (`brand`); the review sheet on both bodies over the pilot sets → `shots/capes/` |
+| `models/props/brands.json` | per cape: the branded field's box in its texture (written by `tb_prop.py bake`), for the coming banner painter |
+| `js/banner.js` | banners as data: `normalizeBanner`, `encodeBanner` / `decodeBanner` (short code), `generateBanner(words, { variant })`, `paintBanner(ctx, b, { w, h, shape })`, `PALETTE`, `DIVISIONS`, `CHARGES` (original path art), `BANNER_AI` (hook, off) |
+| `js/brand.js`, `data/brand-areas.json` | the branded areas and the shader that paints a banner only there (WORKFLOW §2i) |
+| `tools/plain_emblem.py`, `models/props/<id>_plain.webp` | emblem-free copies of old capes' paintings, shown while a banner is on (no ghost emblem; WORKFLOW §2i "Banner nits") |
+| `data/props.json` `wpn_*`, `tests/qa-weapons-shots.mjs` | the weapons round (WORKFLOW §2j): 53 weapons / held items (`chibi` = the Chibi 2.6 part recreated); in-hand sheets → `shots/weapons-round/` |
+| `tests/qa-chibi-thumbs.mjs`, `tools/blender/tb_chibi_sheet.py` | Chibi 2.6 originals from the Armory (piece alone) and the before / after sheets → `shots/chibi-weapons/` |
+| `js/heraldry.js`, `data/factions.json` | the game API (`equipBanner`, `resolveBanner`, `factionSoldier`, `loadFactions`); six example factions + the armour sets their soldiers wear |
+| `js/banner-page.js`, `js/pad-nav.js` | the Banner and Factions tabs; controller navigation for the side panel (D-pad / stick, A, LB / RB tabs) |
+| `tests/banner.test.js`, `tests/banner.spec.js`, `tests/qa-banner-shots.mjs` | format / code / generator / factions / areas / preset v2; the editor + factions on desktop and phone; the review sheets → `shots/banners/` |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
+
+## Banners (2026-12-03, checklist item 6)
+
+Owner: "customizable banners … painted on to specific shields, tabard, cloaks, and other clothing, only over branded
+areas but not as a full reskin … generate soldiers from different factions while wearing the same armor sets … made
+available in oathwild", and "an editor the player can create their own banner, or ai generated".
+
+- **Format** (`js/banner.js`): `{ format: 'tabard-banner', v: 1, name?, field: { division, colors }, layers: [{ charge, color, x, y, scale, mirror, rot }], border: { color, width } | null }`.
+  Up to 4 layers; bands (fess, pale, bend, chevron, cross, saltire, top band, wedge, corner square) span the field. Short
+  code for URLs, presets and chat: e.g. `1_plain_re_lion.go.50.48.70_go.6_Redmarch%20Company`. All art is original SVG
+  path data drawn in code (no third-party heraldry sets, no names from other games).
+- **Where it paints** (`js/brand.js`, `data/brand-areas.json`): see WORKFLOW §2i. Shields, capes, tabards (top panels front +
+  back, flaps), chest crests on `breastplate_highmoor` and `cuirass_bulwark`. `createTabard({ banner, bannerOn })`,
+  `actor.setBanner(banner | code | null, [slots])`, `actor.banner`, `actor.bannerOn` (slots: offhand, back, tabard, chest).
+- **Saved look**: preset v2 (`js/preset.js`) adds `banner` and `bannerOn`; v1 looks load with no banner.
+- **Generate for me**: `generateBanner(words, { variant })` — seeded by the words (same words → same banner, "Another one" =
+  the next variant); words pick charges and colours ("Harbour" → a ship, "Oak" → a tree, "Night" → black…); the rule of
+  tincture holds (a metal charge on a colour, a colour on a metal; a split field pairs a metal and a colour).
+- **AI pictures: NOT done, on purpose.** A true AI-painted banner would cost money (fal.ai is for characters only, and any
+  paid call is the owner's decision). `BANNER_AI` in js/banner.js is the marked hook (`enabled: false`); the lead should
+  ask the owner whether he wants one and which service.
+- **Factions** (`data/factions.json`): Redmarch Company (lion), Ashford Wardens (stag), Brightwater League (ship), Calder
+  Crown (crown), Stonehollow Clans (anvil), Frostpine Watch (pine) — banner, colours, cape and (for three) a tabard each.
+  `soldierSets`: Highmoor, Stonereach, Bulwark, Ironlink, Nightjar + the shield each carries.
+
+### Banners → Oathwild (step 1 DONE 2026-12-03: saved with the hero, drawn on heroes in the world; steps 2-6 open)
+1. **Save it** (done — WORKFLOW §2e "The games save it"; the banner travels as its short code in the look): Oathwild's saved look becomes a Tabard preset v2 through its adapter (`prototypes/oathwild/js/game/tabard-look.js`,
+   `migratePreset` / `resolvePreset`); `resolvePreset` already returns `banner` and `bannerOn` — pass them to
+   `createTabard({ …, banner: r.banner, bannerOn: r.bannerOn })` for the player and for other players (the banner travels in the
+   look JSON; its short code `encodeBanner(b)` is ~40–120 characters if the netcode wants it smaller).
+2. **Edit it**: open the editor from Oathwild's character screen as its own screen (a "Banner" button), or link to
+   `avatar-3d/tabard/index.html?tab=banner` while the game has no editor — both read and write the same saved look
+   (`localStorage 'tabard.look'` on this page; Oathwild keeps its own save and hands the preset in).
+3. **NPC soldiers**: `const s = await factionSoldier('redmarch', 'highmoor'); createTabard({ body, items: s.items, banner: s.banner })`
+   (js/heraldry.js). Map Oathwild's factions / guards to faction ids in Oathwild data, not here. A town guard: its town's banner,
+   e.g. `equipBanner(npc, 'Brightwater League')` or `equipBanner(npc, generateBanner(townName))`.
+4. **Guild / party banners**: any words → `generateBanner`, or a player-made one shared by code.
+5. **Costs**: one shader for every branded item (no rebuild when a banner changes), a 256-px-wide banner picture per item kind
+   and banner (cached, at most 96), no extra draw calls.
+6. **Test** in Oathwild: a saved look with a banner round-trips its save; a guard spawned by `factionSoldier` wears the
+   banner (`actor.banner`); one browser look on desktop and phone.
 
 ## Rebuild
 
@@ -184,6 +304,27 @@ shrunk to 1×1 (the next paint wakes it); `js/face.js` drops its tinted copy aft
 short side < 820 px) the body and face textures go up at **512²** — a quarter of the graphics memory, no visible loss at
 phone size. `createTabard({ texSize: 1024 })` forces full size; `{ keepCanvas: true }` keeps the live canvas (the
 dressing room's atlas preview). Checked: crowd of 48 in a phone-sized browser, all textured, every canvas freed, no
-errors. Not yet: sharing one texture between villagers dressed alike (towns repeat outfits — the next saving).
+errors.
+
+**Shared textures (2026-12-03).** Characters dressed alike — same body, skin tone and painted gear — now show ONE body
+texture, and the same face look ONE face texture (`js/tabard.js` `sharedPaint`, `setFace`; counted, the last one to
+change or leave frees it; `TEXTURE_SHARING.on = false` goes back to one each; the dressing room keeps its own live
+canvas). Oathwild's townsfolk and guards and Wyrmroad's heroes get it with no change. Crowd test: **Repeated outfits**
+(four outfits, two skin tones, three faces) and **Shared textures / One texture each** chips (`?tab=crowd&n=48&outfits=repeat&share=0|1`).
+Measured by `tests/crowd-measure.mjs` — 48 characters, phone-sized browser (390 × 844, touch, 3× pixels: 512² textures),
+this PC's desktop graphics card, mean of 2 fresh browsers each:
+
+| | one texture each (before) | shared (after) |
+|---|---|---|
+| body + face pictures on the graphics card | 106 | 30 (8 bodies, 12 faces, 10 other) |
+| their size (with mipmaps) | 145 MB | 44 MB |
+| all textures the crowd uses | 149 MB | 48 MB |
+| browser memory (all its processes, private) | 991 MB | 857 MB |
+| time to dress the 48 | 7.6 s | 4.0 s |
+| frame time, no frame cap (mean / 95th percentile) | 13.3 / 14.1 ms | 13.0 / 13.9 ms |
+
+Frame time hardly moves on this PC (texture memory, not drawing, was the problem); the gain is memory and loading.
+**Still to do (owner): the same URL on the physical iPhone** — 48 repeated characters with sharing on and off
+(`?tab=crowd&n=48&outfits=repeat&share=1`, then `share=0`): does 48 still crash, and the frames per second.
 Known old test mismatch (not this change): tabard.spec.js "hair … a hat tucks it" expects the kettle helm to tuck hair
 `under`; the Oathwild gear round (9a4b160b) made it `hide`.

@@ -30,6 +30,7 @@ put('tundra', 'reindeer', 'c'); put('boreal_taiga', 'reindeer', 'u'); put('frost
 
 const byKind = {};
 for (const [id, m] of Object.entries(R.models)) {
+  if (m.young) continue;   // a young one (js/young.js) is not its kind's adult model
   const src = m.treat === 'cc0' || /CC0/.test(m.licence || '') ? 'cc0' : m.procedural ? 'procedural' : 'fal';
   (byKind[m.kind] ||= { fal: [], cc0: [], procedural: [] })[src].push({ id, file: m.file || m.source, role: m.role || 'scenery', dress: m.dress });
 }

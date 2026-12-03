@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 69.78,
+ "total": 71.44,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -25,6 +25,14 @@
    "cap": 1,
    "before": 69.11,
    "rule": "Owner 2026-12-02: Patina ONLY for BOLD cloth patterns (plaid, denim, big stripes/checks) on Tabard clothing — fine patterns vanish at character size; \"You can generate some more patterns\". Cap US$1.00, NO REDOS: 16 jobs, each made once, base colour only at 1024 square, plain fabric-only prompts (no fantasy/game/MMO words), shown to the owner as is."
+  },
+  {
+   "tag": "faunakit-young",
+   "name": "Fauna Kit young farm animals: calf, kid, foal (2026-12-03, Larkfield F3)",
+   "added": 1.66,
+   "cap": 2.1,
+   "before": 69.78,
+   "rule": "Owner approved the young-animal fal fix (about US$1.62, up to ~US$2.10; stop and report before passing ~US$3). One FLUX Kontext edit of each adult picture + one Tripo P1 each; the calf picture got one extra edit (US$0.04) to remove an udder the first edit kept."
   }
  ],
  "jobs": [
@@ -7257,6 +7265,196 @@
    "submitted": "2026-12-02T17:25:23.298Z",
    "done": "2026-12-02T17:26:36.804Z",
    "seconds": 74
+  },
+  {
+   "id": "fa-calf-edit",
+   "endpoint": "fal-ai/flux-pro/kontext",
+   "request_id": "01a23caf-1e2b-7263-9b7e-923db422fb4b",
+   "price": 0.04,
+   "input": {
+    "image_url": "@ref/fa-cow.png",
+    "prompt": "Turn this adult cow into a young calf only a few weeks old. Remove the horns completely so the head is smooth and hornless with a small tuft of cream fur on top, and remove the udder completely. Give it a calf's proportions: a big head for its body with large soft ears and big eyes, a short small body with a straight back, and long thin knobbly legs. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+    "output_format": "png"
+   },
+   "note": "fa-calf: the fa-cow reference turned into its young (FLUX Kontext edit, Larkfield F3)",
+   "tag": "faunakit-young",
+   "files": [
+    {
+     "file": "models/fa-calf-edit/images.0-jXSd6Vjo4Isih3rDNauh3_2e4ae365ee6e4a3ba24195c3967eaea6.png",
+     "bytes": 987052
+    }
+   ],
+   "submitted": "2026-12-03T16:13:59.346Z",
+   "done": "2026-12-03T16:14:10.976Z",
+   "seconds": 14
+  },
+  {
+   "id": "fa-kid-edit",
+   "endpoint": "fal-ai/flux-pro/kontext",
+   "request_id": "01a23caf-52f9-7581-b0d4-50dd142063df",
+   "price": 0.04,
+   "input": {
+    "image_url": "@ref/fa-goat.png",
+    "prompt": "Turn this adult goat into a young baby goat (a kid) only a few weeks old. Remove the horns completely so the head is smooth and hornless, and remove the beard. Give it long soft floppy ears that hang down beside its head, a big head for its body with big eyes, a short small body and long thin legs. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+    "output_format": "png"
+   },
+   "note": "fa-kid: the fa-goat reference turned into its young (FLUX Kontext edit, Larkfield F3)",
+   "tag": "faunakit-young",
+   "files": [
+    {
+     "file": "models/fa-kid-edit/images.0-cwR6oLVDScb8B1YI_G-C8_2ce152cfd02f47638751adfb23be4697.png",
+     "bytes": 945021
+    }
+   ],
+   "submitted": "2026-12-03T16:14:12.870Z",
+   "done": "2026-12-03T16:14:29.701Z",
+   "seconds": 19
+  },
+  {
+   "id": "fa-foal-edit",
+   "endpoint": "fal-ai/flux-pro/kontext",
+   "request_id": "01a23caf-9b76-7de3-b0ad-24b29c752562",
+   "price": 0.04,
+   "input": {
+    "image_url": "@ref/fa-pony.png",
+    "prompt": "Turn this adult pony into a young foal only a few weeks old. Replace the long heavy mane and forelock with a short upright fuzzy mane along the top of the neck, remove all the long hair from the lower legs so the legs are slim and bare down to small hooves, and make the tail short and fluffy. Give it a foal's proportions: very long thin legs, a short small body, a slim neck and a big head for its body with big eyes. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+    "output_format": "png"
+   },
+   "note": "fa-foal: the fa-pony reference turned into its young (FLUX Kontext edit, Larkfield F3)",
+   "tag": "faunakit-young",
+   "files": [
+    {
+     "file": "models/fa-foal-edit/images.0-AFYoNY8IWpkGbfazNJeP9_0415da46a13f41c881175526b48a5657.png",
+     "bytes": 958282
+    }
+   ],
+   "submitted": "2026-12-03T16:14:31.414Z",
+   "done": "2026-12-03T16:14:43.061Z",
+   "seconds": 13
+  },
+  {
+   "id": "fa-calf-edit2",
+   "endpoint": "fal-ai/flux-pro/kontext",
+   "request_id": "01a23caf-f475-7e91-b08e-bf89cbc71bc3",
+   "price": 0.04,
+   "input": {
+    "image_url": "@ref/fa-calf-front.png",
+    "prompt": "Remove the pink udder and teats from under the belly of this young calf, so the belly is smooth and flat with the same cream fur, like a young calf has. Also make its four legs a little longer and thinner. Keep everything else exactly the same: the same calf, the same hornless head with the cream tuft, the same pose and three-quarter view facing left, the same black and cream patches, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+    "output_format": "png"
+   },
+   "note": "fa-calf: second edit of the calf picture — udder removed, legs a little longer (Larkfield F3)",
+   "tag": "faunakit-young",
+   "files": [
+    {
+     "file": "models/fa-calf-edit2/images.0-O4ZkBt9epTVZK50zHObgS_2b8911ae1727427199ff383bd37483ba.png",
+     "bytes": 992456
+    }
+   ],
+   "submitted": "2026-12-03T16:14:54.211Z",
+   "done": "2026-12-03T16:15:05.946Z",
+   "seconds": 13
+  },
+  {
+   "id": "fa-calf-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a23cb0-3dc0-7d02-b7f6-99cf05e008fe",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-calf-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-calf: Tripo P1 textured, face_limit 4000 (young farm animal from the edited picture, Larkfield F3)",
+   "tag": "faunakit-young",
+   "files": [
+    {
+     "file": "models/fa-calf-tripo/model_mesh-model.glb",
+     "bytes": 3006948
+    },
+    {
+     "file": "models/fa-calf-tripo/model_urls.glb-model.glb",
+     "bytes": 3006948
+    },
+    {
+     "file": "models/fa-calf-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 3006948
+    },
+    {
+     "file": "models/fa-calf-tripo/rendered_image-preview.png",
+     "bytes": 97390
+    }
+   ],
+   "submitted": "2026-12-03T16:15:12.969Z",
+   "done": "2026-12-03T16:16:24.564Z",
+   "seconds": 74
+  },
+  {
+   "id": "fa-kid-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a23cb2-195c-79d1-a3f0-fabae0715ded",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-kid-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-kid: Tripo P1 textured, face_limit 4000 (young farm animal from the edited picture, Larkfield F3)",
+   "tag": "faunakit-young",
+   "files": [
+    {
+     "file": "models/fa-kid-tripo/model_mesh-model.glb",
+     "bytes": 2379192
+    },
+    {
+     "file": "models/fa-kid-tripo/model_urls.glb-model.glb",
+     "bytes": 2379192
+    },
+    {
+     "file": "models/fa-kid-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2379192
+    },
+    {
+     "file": "models/fa-kid-tripo/rendered_image-preview.png",
+     "bytes": 114754
+    }
+   ],
+   "submitted": "2026-12-03T16:17:14.731Z",
+   "done": "2026-12-03T16:18:25.662Z",
+   "seconds": 73
+  },
+  {
+   "id": "fa-foal-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a23cb3-5336-7bc0-be59-683c3f4d3547",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/fa-foal-front.png",
+    "face_limit": 4000,
+    "texture": true
+   },
+   "note": "fa-foal: Tripo P1 textured, face_limit 4000 (young farm animal from the edited picture, Larkfield F3)",
+   "tag": "faunakit-young",
+   "files": [
+    {
+     "file": "models/fa-foal-tripo/model_mesh-model.glb",
+     "bytes": 2636000
+    },
+    {
+     "file": "models/fa-foal-tripo/model_urls.glb-model.glb",
+     "bytes": 2636000
+    },
+    {
+     "file": "models/fa-foal-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2636000
+    },
+    {
+     "file": "models/fa-foal-tripo/rendered_image-preview.png",
+     "bytes": 115714
+    }
+   ],
+   "submitted": "2026-12-03T16:18:35.071Z",
+   "done": "2026-12-03T16:19:46.916Z",
+   "seconds": 73
   }
  ]
 }

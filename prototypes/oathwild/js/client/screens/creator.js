@@ -12,6 +12,8 @@ import * as THREE from 'three';
 import { createTabard } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 import { tabardItems } from '../../game/gear.js';
+import { bannerOf, lookFromPreset } from '../../game/tabard-look.js';
+import { readTraveller, writeTraveller, withLook, migratePreset, normalizePreset } from '../../../../../avatar-3d/tabard/js/preset.js';
 import { ATTRS, pointBuyCost, pointBuyRefusal, suggestedSpread } from '../../rules/attributes.js';
 import { classDef, classIds } from '../../rules/classes.js';
 import { createCharacter } from '../../rules/levels.js';
@@ -77,9 +79,10 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
       const v = ++st.version;
       const body = look?.body === 'female' ? 'female' : 'male';
       const key = body + '|' + items.join(',');
-      if (st.hero && st.heroKey === key) { await st.hero.setLook(look); return; }
+      const { banner, bannerOn } = bannerOf(look);          // the traveller's banner (shield, cape, tabard, crest)
+      if (st.hero && st.heroKey === key) { await st.hero.setLook(look); st.hero.setBanner?.(banner, bannerOn || undefined); return; }
       try {
-        const t = await createTabard({ body, items, look, clip: 'idle' });
+        const t = await createTabard({ body, items, look, clip: 'idle', banner, bannerOn });
         if (v !== st.version || st.disposed) return;
         if (st.hero) holder.remove(st.hero.group);
         st.hero = t; st.heroKey = key;
@@ -176,6 +179,13 @@ export async function show(app, opts = {}) {
   const st = { step: 'look', tab: 'body', cls: opts.cls && bases.includes(opts.cls) ? opts.cls : 'warrior', bg: 'farmhand', look: freshLook(Math.random() < 0.5 ? 'male' : 'female'), attrs: null, name: '', busy: false, msg: '', sel: null };
   st.attrs = suggestedSpread(rules, classDef(rules, st.cls).primary.slice(0, 3));
   st.name = pick(NAMES[st.look.body]);
+  // the traveller kept by the Tabard dressing room or another game on this site (avatar-3d/tabard/js/preset.js)
+  const traveller = readTraveller();
+  const useTraveller = () => {
+    st.look = lookFromPreset(traveller);
+    if (traveller.name) st.name = traveller.name.slice(0, 18);
+    st.msg = traveller.banner ? 'Your saved look, banner included.' : 'Your saved look.';
+  };
 
   const ui = document.getElementById('ui');
   ui.innerHTML = `<section class="scr-creator" aria-label="New hero" data-step="look">
@@ -191,6 +201,7 @@ export async function show(app, opts = {}) {
         <div class="scr-creator-tools">
           <button type="button" class="ow-btn ow-small ow-ghost" data-act="spin" aria-pressed="true">${glyph('refresh', 18)}<span>Turn</span></button>
           <button type="button" class="ow-btn ow-small ow-ghost" data-act="random">${glyph('star', 18)}<span>Random look</span></button>
+          ${traveller ? `<button type="button" class="ow-btn ow-small ow-ghost" data-act="traveller">${glyph('check', 18)}<span>My saved look</span></button>` : ''}
         </div>
         <p class="scr-creator-who"></p>
       </div>
@@ -388,7 +399,8 @@ export async function show(app, opts = {}) {
     const act = t.dataset.act;
     if (act === 'menu') return app.openWindow('menu', { where: 'creator' });
     if (act === 'spin') { preview.spin = !preview.spin; t.setAttribute('aria-pressed', String(preview.spin)); return; }
-    if (act === 'random') { st.look = freshLook(st.look.body); return changed(); }
+    if (act === 'random') { const { banner, bannerOn } = st.look; st.look = freshLook(st.look.body); if (banner) Object.assign(st.look, { banner, bannerOn }); return changed(); }   // a new face keeps the banner
+    if (act === 'traveller' && traveller) { useTraveller(); const m = st.msg; changed(true); st.msg = m; return foot(); }
     if (act === 'rname') { st.name = pick(NAMES[st.look.body].filter(n => n !== st.name)); const n = $('#scr-creator-name-in'); if (n) n.value = st.name; return foot(); }
     if (act === 'suggest') { st.attrsTouched = false; st.attrs = suggested(); return render(); }
     if (act === 'prev') return go(STEPS[Math.max(0, stepIdx() - 1)][0]);
@@ -428,8 +440,13 @@ export async function show(app, opts = {}) {
     try {
       if (app.net.state !== 'open') await app.net.connect();
       const look = { body: st.look.body, skin: { ...st.look.skin }, hair: { ...st.look.hair }, eyes: { ...st.look.eyes }, brows: { ...st.look.brows }, extras: { ...st.look.extras }, facialHair: { ...st.look.facialHair } };
-      const r = await app.net.request({ t: 'charNew', name, look, background: st.bg, attributes: st.attrs, cls: st.cls }, 'chars');
+      if (st.look.cloth) look.cloth = st.look.cloth;
+      if (st.look.banner) { look.banner = st.look.banner; look.bannerOn = st.look.bannerOn || undefined; }
+      // the hero's looks as a Tabard preset: saved with the hero, and handed back to the traveller other games offer
+      const preset = normalizePreset({ ...migratePreset(look), name, ...(look.bannerOn ? { bannerOn: look.bannerOn } : {}) });
+      const r = await app.net.request({ t: 'charNew', name, look, preset, background: st.bg, attributes: st.attrs, cls: st.cls }, 'chars');
       if (!r.made) throw new Error('The world server did not make the hero. Try again.');
+      writeTraveller(withLook(readTraveller(), preset));
       app.go('worlds', { char: r.made });
     } catch (e) {
       st.busy = false; st.msg = e.message || 'Something went wrong. Try again.'; foot();

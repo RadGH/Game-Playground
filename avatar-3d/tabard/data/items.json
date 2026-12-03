@@ -1,5 +1,5 @@
 {
- "_doc": "Tabard equipment. Every item says which LAYERS it uses: paint = the outfit painting whose boxes it paints for its slot (data/outfits.json id; the boxes come from data/regions.json slots); geosets = swap-in mesh pieces it turns on; hides = pieces it forces off (a robe hides boot cuffs); attach = a separate model on a bone (data/props.json id). js/tabard.js reads this file only. Names are what a player sees. hair: a head item's rule for the hair layer (js/hair.js) — 'hide' (no hair shows: closed helms, hoods), 'under' (the hair's tucked version: crown pressed under the hat, buns/spikes dropped, hair below the rim kept), 'keep' (untouched), or one per body { male, female }; the old hidesHair: true still means 'hide'. hairStyle: a Hair-slot item that just picks a hair style (data/hair.json id) in the look's colour. fal: a fal.ai weapon or shield (avatar-3d/fal/data/catalog.json id) held on the Tabard grips; every held fal item is also offered automatically as 'fal:<id>' (js/tabard.js loadTabardData), so new fal weapons need no entry here. attach may be a list of props (the full tabard: chest panels + belt flaps). only: the named parts of a prop to wear (tabard flaps: 'front', 'back'). hold: 'pole' = a staff, spear or two-hander: held on the pole grip (shaft through the fist at a right angle to the forearm) with the elbow bent forward in idle/walk so it stands up; long fal weapons get it by themselves. shrinkAbove: {k, from} = the part of a weapon more than `from` metres above the fist is shrunk by k (shaft + head), the handle in the fist keeps its size. turn: degrees a held item is turned about its own long axis (the bow: string toward the archer). An entry keyed 'fal:<id>' keeps the automatic id (games map to it) while adding options (shrinkAbove on the oversized clubs).",
+ "_doc": "Tabard equipment. Every item says which LAYERS it uses: paint = the outfit painting whose boxes it paints for its slot (data/outfits.json id; the boxes come from data/regions.json slots); geosets = swap-in mesh pieces it turns on; hides = pieces it forces off (a robe hides boot cuffs); attach = a separate model on a bone (data/props.json id). js/tabard.js reads this file only. Names are what a player sees. hair: a head item's rule for the hair layer (js/hair.js) — 'hide' (no hair shows: closed helms, hoods), 'under' (the hair's tucked version: crown pressed under the hat, buns/spikes dropped, hair below the rim kept), 'keep' (untouched), or one per body { male, female }; the old hidesHair: true still means 'hide'. hairStyle: a Hair-slot item that just picks a hair style (data/hair.json id) in the look's colour. fal: a fal.ai weapon or shield (avatar-3d/fal/data/catalog.json id) held on the Tabard grips; every held fal item is also offered automatically as 'fal:<id>' (js/tabard.js loadTabardData), so new fal weapons need no entry here. attach may be a list of props (the full tabard: chest panels + belt flaps). only: the named parts of a prop to wear (tabard flaps: 'front', 'back'). hold: 'pole' = a staff, spear or two-hander: held on the pole grip (shaft through the fist at a right angle to the forearm) with the elbow bent forward in idle/walk so it stands up; long fal weapons get it by themselves. shrinkAbove: {k, from} = the part of a weapon more than `from` metres above the fist is shrunk by k (shaft + head), the handle in the fist keeps its size. turn: degrees a held item is turned about its own long axis (the bow: string toward the archer). An entry keyed 'fal:<id>' keeps the automatic id (games map to it) while adding options (shrinkAbove on the oversized clubs). belt / bracers (armour pilot 2026-12-02): their own slots, 3D bands (props on the pelvis and both forearms); a game without those slots folds them in (Oathwild: belt -> chest, bracers -> hands). hideWith: [geoset…] = the item's props are hidden while one of those swap-in pieces shows (cloth boot cuffs under a robe).",
  "slots": {
   "head": {
    "name": "Head"
@@ -19,8 +19,14 @@
   "tabard": {
    "name": "Tabard"
   },
+  "belt": {
+   "name": "Belt"
+  },
   "hands": {
    "name": "Hands"
+  },
+  "bracers": {
+   "name": "Bracers"
   },
   "legs": {
    "name": "Legs"
@@ -206,7 +212,7 @@
    "slot": "head",
    "name": "Moonsilver Circlet",
    "attach": "circlet_moon",
-   "hair": "under"
+   "hair": "keep"
   },
   "hat_starweaver": {
    "slot": "head",
@@ -228,6 +234,61 @@
    "slot": "back",
    "name": "Crimson Herald Cape",
    "attach": "cape_crimson"
+  },
+  "cape_mantle_frostpine": {
+   "slot": "back",
+   "name": "Frostpine Mantle",
+   "attach": "cape_mantle_frostpine"
+  },
+  "cape_mantle_marigold": {
+   "slot": "back",
+   "name": "Marigold Court Mantle",
+   "attach": "cape_mantle_marigold"
+  },
+  "cape_mantle_bramble": {
+   "slot": "back",
+   "name": "Bramblewood Mantle",
+   "attach": "cape_mantle_bramble"
+  },
+  "cape_split_kestrel": {
+   "slot": "back",
+   "name": "Kestrel Riding Cape",
+   "attach": "cape_split_kestrel"
+  },
+  "cape_split_tidewatch": {
+   "slot": "back",
+   "name": "Tidewatch Cape",
+   "attach": "cape_split_tidewatch"
+  },
+  "cape_split_duskmoor": {
+   "slot": "back",
+   "name": "Duskmoor Cape",
+   "attach": "cape_split_duskmoor"
+  },
+  "cape_hooded_greywatch": {
+   "slot": "back",
+   "name": "Greywatch Hooded Cloak",
+   "attach": "cape_hooded_greywatch"
+  },
+  "cape_hooded_sandstride": {
+   "slot": "back",
+   "name": "Sandstride Cloak",
+   "attach": "cape_hooded_sandstride"
+  },
+  "cape_hooded_hollowlight": {
+   "slot": "back",
+   "name": "Hollowlight Cloak",
+   "attach": "cape_hooded_hollowlight"
+  },
+  "cape_harrowfield": {
+   "slot": "back",
+   "name": "Harrowfield Cape",
+   "attach": "cape_harrowfield"
+  },
+  "cape_stormcrest": {
+   "slot": "back",
+   "name": "Stormcrest Cape",
+   "attach": "cape_stormcrest"
   },
   "shield_oakring": {
    "slot": "offhand",
@@ -300,11 +361,7 @@
   "mace_thornhead": {
    "slot": "mainhand",
    "name": "Thornhead Morningstar",
-   "fal": "mace",
-   "shrinkAbove": {
-    "k": 0.65,
-    "from": 0.05
-   }
+   "fal": "mace"
   },
   "bow_horn": {
    "slot": "mainhand",
@@ -351,39 +408,502 @@
   "fal:spiked-club": {
    "slot": "mainhand",
    "name": "Spiked Club",
-   "fal": "spiked-club",
-   "shrinkAbove": {
-    "k": 0.75,
-    "from": 0.05
-   }
+   "fal": "spiked-club"
   },
   "fal:bone-club": {
    "slot": "mainhand",
    "name": "Bone Club",
-   "fal": "bone-club",
-   "shrinkAbove": {
-    "k": 0.7,
-    "from": 0.05
-   }
+   "fal": "bone-club"
   },
   "fal:guard-spear": {
    "slot": "mainhand",
    "name": "Lantern Spear",
-   "fal": "guard-spear",
-   "_shrinkDoc": "Owner 2026-11-27: the spear head was twice too big (same as the mace). The collar + blade start ~0.48 m up the file (the fist is at 0): only that part is halved, the shaft keeps its length.",
-   "shrinkAbove": {
-    "k": 0.5,
-    "from": 0.48
-   }
+   "fal": "guard-spear"
   },
   "fal:gob-cleaver": {
    "slot": "mainhand",
    "name": "Rusty Cleaver",
-   "fal": "gob-cleaver",
-   "shrinkAbove": {
-    "k": 0.8,
-    "from": 0.05
-   }
+   "fal": "gob-cleaver"
+  },
+  "tiara_bellflower": {
+   "slot": "head",
+   "name": "Bellflower Tiara",
+   "attach": "tiara_bellflower",
+   "hair": "keep"
+  },
+  "mantle_bellflower": {
+   "slot": "shoulders",
+   "name": "Bellflower Mantle",
+   "attach": "mantle_bellflower"
+  },
+  "robe_bellflower": {
+   "slot": "chest",
+   "name": "Bellflower Robe",
+   "paint": "bellflower_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ]
+  },
+  "tunic_bellflower": {
+   "slot": "chest",
+   "name": "Bellflower Tunic",
+   "paint": "bellflower"
+  },
+  "sash_bellflower": {
+   "slot": "belt",
+   "name": "Bellflower Sash",
+   "attach": "sash_bellflower"
+  },
+  "cuffs_bellflower": {
+   "slot": "bracers",
+   "name": "Bellflower Cuffs",
+   "attach": "cuffs_bellflower"
+  },
+  "gloves_bellflower": {
+   "slot": "hands",
+   "name": "Bellflower Gloves",
+   "paint": "bellflower",
+   "attach": "glovecuff_bellflower"
+  },
+  "leggings_bellflower": {
+   "slot": "legs",
+   "name": "Bellflower Leggings",
+   "paint": "bellflower"
+  },
+  "boots_bellflower": {
+   "slot": "feet",
+   "name": "Bellflower Boots",
+   "paint": "bellflower",
+   "attach": "bootcuff_bellflower",
+   "hideWith": [
+    "robe"
+   ]
+  },
+  "mask_nightjar": {
+   "slot": "head",
+   "name": "Nightjar Mask",
+   "attach": "mask_nightjar",
+   "hair": "under"
+  },
+  "pauldrons_nightjar": {
+   "slot": "shoulders",
+   "name": "Nightjar Shoulderguards",
+   "attach": "pauldrons_nightjar"
+  },
+  "jerkin_nightjar": {
+   "slot": "chest",
+   "name": "Nightjar Jerkin",
+   "paint": "nightjar"
+  },
+  "belt_nightjar": {
+   "slot": "belt",
+   "name": "Nightjar Belt",
+   "attach": "belt_nightjar"
+  },
+  "bracers_nightjar": {
+   "slot": "bracers",
+   "name": "Nightjar Bracers",
+   "attach": "bracers_nightjar"
+  },
+  "gloves_nightjar": {
+   "slot": "hands",
+   "name": "Nightjar Gloves",
+   "paint": "nightjar",
+   "attach": "glovecuff_nightjar"
+  },
+  "trousers_nightjar": {
+   "slot": "legs",
+   "name": "Nightjar Trousers",
+   "paint": "nightjar"
+  },
+  "boots_nightjar": {
+   "slot": "feet",
+   "name": "Nightjar Boots",
+   "paint": "nightjar",
+   "attach": "bootcuff_nightjar",
+   "hideWith": [
+    "robe"
+   ]
+  },
+  "helm_stonereach": {
+   "slot": "head",
+   "name": "Stonereach Coif and Helm",
+   "attach": "coifhelm_stonereach",
+   "hair": "hide"
+  },
+  "pauldrons_stonereach": {
+   "slot": "shoulders",
+   "name": "Stonereach Pauldrons",
+   "attach": "pauldrons_stonereach"
+  },
+  "hauberk_stonereach": {
+   "slot": "chest",
+   "name": "Stonereach Hauberk",
+   "paint": "stonereach"
+  },
+  "belt_stonereach": {
+   "slot": "belt",
+   "name": "Stonereach Belt",
+   "attach": "belt_stonereach"
+  },
+  "bracers_stonereach": {
+   "slot": "bracers",
+   "name": "Stonereach Bracers",
+   "attach": "bracers_stonereach"
+  },
+  "gloves_stonereach": {
+   "slot": "hands",
+   "name": "Stonereach Gloves",
+   "paint": "stonereach",
+   "attach": "glovecuff_stonereach"
+  },
+  "chausses_stonereach": {
+   "slot": "legs",
+   "name": "Stonereach Chausses",
+   "paint": "stonereach"
+  },
+  "boots_stonereach": {
+   "slot": "feet",
+   "name": "Stonereach Boots",
+   "paint": "stonereach",
+   "attach": "bootcuff_stonereach",
+   "hideWith": [
+    "robe"
+   ]
+  },
+  "sallet_highmoor": {
+   "slot": "head",
+   "name": "Highmoor Sallet",
+   "attach": "sallet_highmoor",
+   "hair": "hide"
+  },
+  "pauldrons_highmoor": {
+   "slot": "shoulders",
+   "name": "Highmoor Pauldrons",
+   "attach": "pauldrons_highmoor"
+  },
+  "breastplate_highmoor": {
+   "slot": "chest",
+   "name": "Highmoor Breastplate",
+   "paint": "highmoor"
+  },
+  "belt_highmoor": {
+   "slot": "belt",
+   "name": "Highmoor War Belt",
+   "attach": "belt_highmoor"
+  },
+  "vambraces_highmoor": {
+   "slot": "bracers",
+   "name": "Highmoor Vambraces",
+   "attach": "vambraces_highmoor"
+  },
+  "gauntlets_highmoor": {
+   "slot": "hands",
+   "name": "Highmoor Gauntlets",
+   "paint": "highmoor",
+   "attach": "glovecuff_highmoor"
+  },
+  "legplates_highmoor": {
+   "slot": "legs",
+   "name": "Highmoor Legplates",
+   "paint": "highmoor"
+  },
+  "sabatons_highmoor": {
+   "slot": "feet",
+   "name": "Highmoor Sabatons",
+   "paint": "highmoor",
+   "attach": "bootcuff_highmoor",
+   "hideWith": [
+    "robe"
+   ]
+  },
+  "wpn_sword_dunewind": {
+   "slot": "mainhand",
+   "name": "Dunewind Scimitar",
+   "attach": "wpn_sword_dunewind"
+  },
+  "wpn_sword_crossroads": {
+   "slot": "mainhand",
+   "name": "Crossroads Broadsword",
+   "attach": "wpn_sword_crossroads"
+  },
+  "wpn_sword_copperleaf": {
+   "slot": "mainhand",
+   "name": "Copperleaf Falchion",
+   "attach": "wpn_sword_copperleaf"
+  },
+  "wpn_axe_bearded": {
+   "slot": "mainhand",
+   "name": "Bearded Woodaxe",
+   "attach": "wpn_axe_bearded"
+  },
+  "wpn_axe_twinbit": {
+   "slot": "mainhand",
+   "name": "Twinbit Hand Axe",
+   "attach": "wpn_axe_twinbit"
+  },
+  "wpn_axe_hookbeak": {
+   "slot": "mainhand",
+   "name": "Hookbeak Axe",
+   "attach": "wpn_axe_hookbeak"
+  },
+  "wpn_mace_sixfold": {
+   "slot": "mainhand",
+   "name": "Sixfold Flanged Mace",
+   "attach": "wpn_mace_sixfold"
+  },
+  "wpn_mace_crownhead": {
+   "slot": "mainhand",
+   "name": "Crownhead Sceptre",
+   "attach": "wpn_mace_crownhead"
+  },
+  "wpn_mace_studball": {
+   "slot": "mainhand",
+   "name": "Studded Ball Mace",
+   "attach": "wpn_mace_studball"
+  },
+  "wpn_dagger_rondel": {
+   "slot": "mainhand",
+   "name": "Rondel Dagger",
+   "attach": "wpn_dagger_rondel"
+  },
+  "wpn_dagger_fang": {
+   "slot": "mainhand",
+   "name": "Fang Knife",
+   "attach": "wpn_dagger_fang"
+  },
+  "wpn_dagger_thornguard": {
+   "slot": "mainhand",
+   "name": "Thornguard Dirk",
+   "attach": "wpn_dagger_thornguard"
+  },
+  "wpn_spear_partisan": {
+   "slot": "mainhand",
+   "name": "Winged Partisan",
+   "attach": "wpn_spear_partisan",
+   "hold": "pole"
+  },
+  "wpn_spear_harpoon": {
+   "slot": "mainhand",
+   "name": "Barbed Harpoon",
+   "attach": "wpn_spear_harpoon",
+   "hold": "pole"
+  },
+  "wpn_spear_ashleaf": {
+   "slot": "mainhand",
+   "name": "Ashwood Leaf Spear",
+   "attach": "wpn_spear_ashleaf",
+   "hold": "pole"
+  },
+  "wpn_staff_halo": {
+   "slot": "mainhand",
+   "name": "Halo Staff",
+   "attach": "wpn_staff_halo",
+   "hold": "pole"
+  },
+  "wpn_staff_horncall": {
+   "slot": "mainhand",
+   "name": "Horncall Staff",
+   "attach": "wpn_staff_horncall",
+   "hold": "pole"
+  },
+  "wpn_staff_vinecrook": {
+   "slot": "mainhand",
+   "name": "Vinecrook Staff",
+   "attach": "wpn_staff_vinecrook",
+   "hold": "pole"
+  },
+  "wpn_staff_spire": {
+   "slot": "mainhand",
+   "name": "Spire Staff",
+   "attach": "wpn_staff_spire",
+   "hold": "pole"
+  },
+  "wpn_wand_bellmouth": {
+   "slot": "mainhand",
+   "name": "Bellmouth Wand",
+   "attach": "wpn_wand_bellmouth"
+  },
+  "wpn_wand_hoop": {
+   "slot": "mainhand",
+   "name": "Hoop Wand",
+   "attach": "wpn_wand_hoop"
+  },
+  "wpn_wand_forked": {
+   "slot": "mainhand",
+   "name": "Forked Wand",
+   "attach": "wpn_wand_forked"
+  },
+  "wpn_wand_warding": {
+   "slot": "mainhand",
+   "name": "Warding Wand",
+   "attach": "wpn_wand_warding"
+  },
+  "wpn_bow_yew": {
+   "slot": "mainhand",
+   "name": "Yew Longbow",
+   "attach": "wpn_bow_yew",
+   "turn": 180
+  },
+  "wpn_bow_ivyflat": {
+   "slot": "mainhand",
+   "name": "Ivywood Flatbow",
+   "attach": "wpn_bow_ivyflat",
+   "turn": 180
+  },
+  "wpn_bow_sunbow": {
+   "slot": "mainhand",
+   "name": "Gilded Sunbow",
+   "attach": "wpn_bow_sunbow",
+   "turn": 180
+  },
+  "wpn_xbow_stirrup": {
+   "slot": "mainhand",
+   "name": "Stirrup Arbalest",
+   "attach": "wpn_xbow_stirrup"
+  },
+  "wpn_xbow_wrenwing": {
+   "slot": "mainhand",
+   "name": "Wrenwing Hand Crossbow",
+   "attach": "wpn_xbow_wrenwing"
+  },
+  "wpn_xbow_repeater": {
+   "slot": "mainhand",
+   "name": "Boxfed Repeater",
+   "attach": "wpn_xbow_repeater"
+  },
+  "wpn_gsword_rippled": {
+   "slot": "mainhand",
+   "name": "Rippled Greatblade",
+   "attach": "wpn_gsword_rippled",
+   "hold": "pole"
+  },
+  "wpn_gsword_ridgeback": {
+   "slot": "mainhand",
+   "name": "Ridgeback Greatsword",
+   "attach": "wpn_gsword_ridgeback",
+   "hold": "pole"
+  },
+  "wpn_gsword_highland": {
+   "slot": "mainhand",
+   "name": "Highland Claymore",
+   "attach": "wpn_gsword_highland",
+   "hold": "pole"
+  },
+  "wpn_gaxe_headsman": {
+   "slot": "mainhand",
+   "name": "Headsman's Longaxe",
+   "attach": "wpn_gaxe_headsman",
+   "hold": "pole"
+  },
+  "wpn_gaxe_twinmoon": {
+   "slot": "mainhand",
+   "name": "Twinmoon Greataxe",
+   "attach": "wpn_gaxe_twinmoon",
+   "hold": "pole"
+  },
+  "wpn_gaxe_bardiche": {
+   "slot": "mainhand",
+   "name": "Reaper's Bardiche",
+   "attach": "wpn_gaxe_bardiche",
+   "hold": "pole"
+  },
+  "wpn_ghammer_quarry": {
+   "slot": "mainhand",
+   "name": "Quarrybound Sledge",
+   "attach": "wpn_ghammer_quarry",
+   "hold": "pole"
+  },
+  "wpn_ghammer_ironbound": {
+   "slot": "mainhand",
+   "name": "Ironbound Maul",
+   "attach": "wpn_ghammer_ironbound",
+   "hold": "pole"
+  },
+  "wpn_ghammer_crowbeak": {
+   "slot": "mainhand",
+   "name": "Crowbeak War Pick",
+   "attach": "wpn_ghammer_crowbeak",
+   "hold": "pole"
+  },
+  "wpn_shield_targe": {
+   "slot": "offhand",
+   "name": "Studded Targe",
+   "attach": "wpn_shield_targe"
+  },
+  "wpn_shield_scutcheon": {
+   "slot": "offhand",
+   "name": "Notched Scutcheon",
+   "attach": "wpn_shield_scutcheon"
+  },
+  "wpn_shield_pavise": {
+   "slot": "offhand",
+   "name": "Ridged Pavise",
+   "attach": "wpn_shield_pavise"
+  },
+  "wpn_orb_armillary": {
+   "slot": "offhand",
+   "name": "Armillary Orb",
+   "attach": "wpn_orb_armillary"
+  },
+  "wpn_orb_starglass": {
+   "slot": "offhand",
+   "name": "Caged Starglass",
+   "attach": "wpn_orb_starglass"
+  },
+  "wpn_orb_tidepearl": {
+   "slot": "offhand",
+   "name": "Tidepearl Orb",
+   "attach": "wpn_orb_tidepearl"
+  },
+  "wpn_tome_codex": {
+   "slot": "offhand",
+   "name": "Open Codex",
+   "attach": "wpn_tome_codex"
+  },
+  "wpn_tome_folio": {
+   "slot": "offhand",
+   "name": "Sealed Folio",
+   "attach": "wpn_tome_folio"
+  },
+  "wpn_tome_chained": {
+   "slot": "offhand",
+   "name": "Chained Grimoire",
+   "attach": "wpn_tome_chained"
+  },
+  "wpn_quiver_fletcher": {
+   "slot": "offhand",
+   "name": "Fletcher's Quiver",
+   "attach": "wpn_quiver_fletcher"
+  },
+  "wpn_quiver_hunt": {
+   "slot": "offhand",
+   "name": "Huntsman's Quiver",
+   "attach": "wpn_quiver_hunt"
+  },
+  "wpn_quiver_wicker": {
+   "slot": "offhand",
+   "name": "Wicker Quiver",
+   "attach": "wpn_quiver_wicker"
+  },
+  "wpn_lantern_storm": {
+   "slot": "offhand",
+   "name": "Hooded Storm Lantern",
+   "attach": "wpn_lantern_storm"
+  },
+  "wpn_lantern_cresset": {
+   "slot": "offhand",
+   "name": "Cresset Lantern",
+   "attach": "wpn_lantern_cresset"
+  },
+  "wpn_lantern_tinwork": {
+   "slot": "offhand",
+   "name": "Tinwork Lantern",
+   "attach": "wpn_lantern_tinwork"
   }
  },
  "sets": {
@@ -574,6 +1094,68 @@
     "tabard_stag",
     "cape_herald",
     "sword_arming"
+   ]
+  },
+  "bellflower": {
+   "name": "Bellflower (cloth)",
+   "pilot": "cloth",
+   "items": [
+    "tiara_bellflower",
+    "mantle_bellflower",
+    "robe_bellflower",
+    "sash_bellflower",
+    "cuffs_bellflower",
+    "gloves_bellflower",
+    "leggings_bellflower",
+    "boots_bellflower",
+    "staff_oak"
+   ]
+  },
+  "nightjar": {
+   "name": "Nightjar (leather)",
+   "pilot": "leather",
+   "items": [
+    "mask_nightjar",
+    "pauldrons_nightjar",
+    "jerkin_nightjar",
+    "belt_nightjar",
+    "bracers_nightjar",
+    "gloves_nightjar",
+    "trousers_nightjar",
+    "boots_nightjar",
+    "sword_arming"
+   ]
+  },
+  "stonereach": {
+   "name": "Stonereach (mail)",
+   "pilot": "mail",
+   "items": [
+    "helm_stonereach",
+    "pauldrons_stonereach",
+    "hauberk_stonereach",
+    "belt_stonereach",
+    "bracers_stonereach",
+    "gloves_stonereach",
+    "chausses_stonereach",
+    "boots_stonereach",
+    "mace_thornhead",
+    "shield_oakring"
+   ]
+  },
+  "highmoor": {
+   "name": "Highmoor (plate)",
+   "pilot": "plate",
+   "items": [
+    "sallet_highmoor",
+    "pauldrons_highmoor",
+    "breastplate_highmoor",
+    "belt_highmoor",
+    "vambraces_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor",
+    "sword_arming",
+    "shield_heater"
    ]
   }
  }

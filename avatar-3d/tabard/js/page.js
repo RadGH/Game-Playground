@@ -4,10 +4,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { createScene } from '../../js/scene.js';
-import { createTabard, loadTabardData, CLIPS, CLIP_NAMES } from './tabard.js';
+import { createTabard, loadTabardData, CLIPS, CLIP_NAMES, TEXTURE_SHARING, sharedTextureStats } from './tabard.js';
 import { FACE_OPTIONS, defaultLook } from './face.js';
-import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON } from './preset.js';
+import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY } from './preset.js';
 import { fmt } from '../../../shared/format.js';
+import { bannerPage } from './banner-page.js';
+import { padNav } from './pad-nav.js';
 
 const q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
@@ -26,7 +28,7 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshLamb
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; view.scene.add(floor);
 const BODY_NAMES = { male: 'Man', female: 'Woman' };
 const DRESS_CLIPS = ['idle', 'walk', 'run', 'ready', 'attack', 'cast', 'channel', 'talk', 'dance', 'hit', 'death', 'sit'];
-const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
 
 function chip(label, on, onClick) {
   const b = document.createElement('button'); b.className = 'tb-chip' + (on ? ' on' : ''); b.textContent = label;
@@ -55,7 +57,7 @@ const HAIR_COLORS = [['Black', '#1d1714'], ['Dark brown', '#3b2618'], ['Brown', 
 const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', calm: 60, spin: false, actor: null, preset: null, missing: [] };
 // The traveller's look is kept as a shared appearance preset (js/preset.js) — the same JSON Oathwild and Wyrmroad read.
 // ?look=<preset JSON> loads one; with no ?set / ?hair / ?look the last look made here comes back (this browser only).
-const LOOK_KEY = 'tabard.look';
+const LOOK_KEY = TRAVELLER_KEY;   // 'tabard.look': the traveller Oathwild's and Wyrmroad's creators offer
 const storeGet = () => { try { return localStorage.getItem(LOOK_KEY); } catch { return null; } };
 const storeSet = v => { try { if (v == null) localStorage.removeItem(LOOK_KEY); else localStorage.setItem(LOOK_KEY, v); } catch { /* private window: not kept */ } };
 {
@@ -67,7 +69,8 @@ async function showDress() {
   const set = D.items.sets[dress.set];
   const r = dress.preset ? resolvePreset({ ...dress.preset, body: dress.body }, { data: D }) : null;
   dress.missing = r ? r.missing : [];
-  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: dress.clip, calm: dress.calm / 100, keepCanvas: true });   // the atlas preview shows its live canvas
+  const a = await createTabard({ body: dress.body, items: r ? r.items : set ? set.items : [], look: r ? r.look : null, clip: dress.clip, calm: dress.calm / 100, keepCanvas: true,
+    banner: r ? r.banner : dress.preset?.banner ?? null, bannerOn: r ? r.bannerOn : null });   // the atlas preview shows its live canvas; the look's banner
   if (dress.hair && !r) await a.setLook({ ...(a.look || defaultLook(a.body)), hair: dress.hair });
   view.scene.add(a.group); T.actors = [a]; dress.actor = a;
   view.controls.target.set(0, 1.0, 0); view.camera.position.set(0.9, 1.5, 3.6); view.controls.update();
@@ -76,8 +79,8 @@ async function showDress() {
   loading(false); drawDress(); if (!r) keepLook(); else drawLookNote();
 }
 /** After every change: the look as a preset, kept for next time (and window.__tabard.preset for tests). */
-function keepLook() {
-  const a = dress.actor; if (!a) return;
+function keepLook(a = dress.actor) {
+  if (!a) return;
   dress.preset = presetFromTabard(a, { colors: dress.preset?.colors, name: dress.preset?.name });
   for (const [slot, e] of Object.entries(dress.preset.slots)) { const old = T.preset?.slots?.[slot]; if (old?.ref && old.item === e.item) e.ref = old.ref; }
   for (const [slot, e] of Object.entries(T.preset?.slots || {})) if (!(slot in dress.preset.slots) && !D.items.slots[slot]) dress.preset.slots[slot] = e;   // slots Tabard does not draw (a game's tool) stay
@@ -176,6 +179,71 @@ $('#d-look-copy')?.addEventListener('click', async () => {
 });
 $('#d-look-reset')?.addEventListener('click', () => { storeSet(null); dress.preset = null; dress.missing = []; dress.set = 'plate'; dress.hair = null; showDress(); });
 
+// ------------------------------------------------------------------ armour sets (armour pilot 2026-12-02)
+// Each new set (items.json sets with `pilot`: the armour type, whose old set of the same id is the "before") on both
+// bodies, from the front, side, back or turning; "Before and after" adds the old set beside each body.
+const PILOT = Object.entries(D.items.sets).filter(([, s]) => s.pilot);
+const sets = { id: PILOT.some(([id]) => id === q.get('pilot')) ? q.get('pilot') : PILOT[0]?.[0], mode: q.get('mode') === 'both' ? 'both' : 'after',
+  view: ['front', 'side', 'back', 'turn'].includes(q.get('view')) ? q.get('view') : 'turn', clip: q.get('clip') || 'idle' };
+const VIEW_NAMES = { front: 'Front', side: 'Side', back: 'Back', turn: 'Turntable' };
+function floorLabel(text, x, z, wide = 0.9) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d');
+  g.fillStyle = '#1b1710e6'; g.strokeStyle = '#e2b45a'; g.lineWidth = 5; g.beginPath(); g.roundRect(4, 4, 504, 88, 30); g.fill(); g.stroke();
+  g.fillStyle = '#f3d38c'; g.font = 'bold 44px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 50);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(wide, wide * 96 / 512), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  m.position.set(x, 0.09, z); m.userData.tbExtra = true; view.scene.add(m);   // standing, facing the camera (it stays in front)
+}
+async function showSets() {
+  clearStage(); loading(true, 'Dressing the armour sets…');
+  const set = D.items.sets[sets.id], old = D.items.sets[set.pilot];
+  const cols = sets.mode === 'both'
+    ? [['male', old, 'Before'], ['male', set, 'After'], ['female', set, 'After'], ['female', old, 'Before']]
+    : [['male', set, 'Man'], ['female', set, 'Woman']];
+  const wide = view.renderer.domElement.clientWidth >= view.renderer.domElement.clientHeight * 0.9;
+  const gap = wide ? 1.05 : 0.82, spots = cols.map((c, i) => [(i - (cols.length - 1) / 2) * gap, 0]);   // one row (a phone too)
+  const actors = await Promise.all(cols.map(([body, s]) => createTabard({ body, items: s.items, clip: sets.clip, calm: 0.6 })));
+  actors.forEach((a, i) => {
+    a.group.position.set(spots[i][0], 0, spots[i][1]); view.scene.add(a.group); T.actors.push(a);
+    floorLabel(cols[i][2], spots[i][0], spots[i][1] + 0.42, wide ? 0.62 : 0.56);
+  });
+  T.setsActors = actors.map((a, i) => ({ body: cols[i][0], set: cols[i][1] === set ? sets.id : set.pilot }));
+  aimSets(actors.length, wide); loading(false); drawSets();
+  tick = dt => { if (sets.view === 'turn') for (const a of T.actors) a.group.rotation.y += dt * 0.55; };
+}
+function aimSets(n, wide) {
+  const yaw = { front: 0, side: Math.PI / 2, back: Math.PI, turn: null }[sets.view];
+  for (const a of T.actors) if (yaw !== null) a.group.rotation.y = -yaw;
+  const far = n > 2 ? (wide ? 5.6 : 8.2) : (wide ? 3.6 : 4.6);
+  view.controls.target.set(0, 0.9, 0); view.camera.position.set(0, 1.3, far); view.controls.update();
+}
+function drawSets() {
+  const set = D.items.sets[sets.id], old = D.items.sets[set.pilot];
+  chipsInto($('#s-sets'), PILOT.map(([id, s]) => [id, s.name]), id => id === sets.id, id => { sets.id = id; setsURL(); showSets(); });
+  chipsInto($('#s-mode'), [['after', 'New set'], ['both', 'Before and after']], id => id === sets.mode, id => { sets.mode = id; setsURL(); showSets(); });
+  chipsInto($('#s-view'), Object.entries(VIEW_NAMES), id => id === sets.view, id => { sets.view = id; setsURL(); aimSets(T.actors.length, view.renderer.domElement.clientWidth >= view.renderer.domElement.clientHeight * 0.9); });
+  chipsInto($('#s-clips'), ['idle', 'walk', 'run', 'attack'].map(c => [c, CLIP_NAMES[c]]), id => id === sets.clip, id => { sets.clip = id; setsURL(); for (const a of T.actors) a.play(id); });
+  const leg = sets.mode === 'both'
+    ? [['Before', `${old.name}: the old set of this armour type`], ['After', set.name]]
+    : [['Man', set.name], ['Woman', set.name]];
+  $('#s-legend').replaceChildren(...leg.map(([k, v], i) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = i + 1; const sp = document.createElement('span'); sp.textContent = k; const sm = document.createElement('small'); sm.textContent = v; sp.append(sm); li.append(b, sp); return li; }));
+  const order = ['head', 'shoulders', 'chest', 'belt', 'bracers', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+  const rows = set.items.map(id => [D.items.items[id].slot, D.items.items[id].name]).sort((x, y) => order.indexOf(x[0]) - order.indexOf(y[0]));
+  statsInto($('#s-pieces'), rows.map(([slot, name]) => [D.items.slots[slot].name, name]));
+}
+function setsURL() {
+  const u = new URL(location.href); for (const [k, v] of Object.entries({ pilot: sets.id, mode: sets.mode, view: sets.view, clip: sets.clip })) u.searchParams.set(k, v);
+  history.replaceState(null, '', u);
+}
+
+// ------------------------------------------------------------------ banners (js/banner-page.js): editor + faction soldiers
+const BP = bannerPage({ D, view, T, $, chip, chipsInto, clearStage, loading,
+  setTick: fn => { tick = fn; },
+  getPreset: () => dress.preset || migratePreset({ body: dress.body, set: dress.set || 'plate' }, D),   // no saved look yet: the dressing room's outfit
+  keepLookFrom: a => { dress.body = a.body; keepLook(a); },
+  setBannerInLook: b => { if (!dress.preset) dress.preset = migratePreset(null, D); dress.preset = normalizePreset({ ...dress.preset, banner: b }); storeSet(presetJSON(dress.preset)); T.preset = dress.preset; },
+  goTab: tab => setTab(tab),
+});
+
 // ------------------------------------------------------------------ comparison
 const loader = new GLTFLoader();
 const cmp = { set: q.get('set') || 'leather', clip: q.get('clip') || 'idle' };
@@ -254,20 +322,35 @@ function drawCompare(actors) {
 }
 
 // ------------------------------------------------------------------ crowd
-const crowd = { n: 24 };
+// ?n=12|24|48  ?outfits=mixed|repeat  ?share=0 (one texture per character, as before 2026-12-03)
+const crowd = { n: [12, 24, 48].includes(+q.get('n')) ? +q.get('n') : 24, outfits: q.get('outfits') === 'repeat' ? 'repeat' : 'mixed' };
+TEXTURE_SHARING.on = q.get('share') !== '0';
+// Repeated outfits (a town's guards and villagers): four outfits, two skin tones, three faces, the same every run
+const REPEAT_SETS = ['plate', 'leather', 'cloth', 'mail'];
+const REPEAT_SKIN = ['#e7b48f', '#a9714c'];
+const REPEAT_FACE = [{ eyes: { id: 'round', color: '#5a3a22' }, brows: { id: 'straight' } }, { eyes: { id: 'almond', color: '#3a6a9a' }, brows: { id: 'arched' } }, { eyes: { id: 'sharp', color: '#4a7a4a' }, brows: { id: 'thick' } }];
 async function showCrowd() {
   clearStage(); loading(true, 'Dressing the crowd…');
-  const sets = Object.keys(D.items.sets); const pool = Object.entries(D.items.items);
+  const pool = Object.entries(D.items.items);
   const n = crowd.n, cols = Math.ceil(Math.sqrt(n * 1.5));
-  const made = [];
+  const made = [], t0 = performance.now();
+  T.crowdMs = 0;
   for (let i = 0; i < n; i++) {
     const body = i % 2 ? 'female' : 'male';
-    // a random piece per slot (mixing sets is the point of the slot system)
     const items = [];
-    for (const slot of SLOT_ORDER) { const opts = pool.filter(([, it]) => it.slot === slot); if (Math.random() < 0.8) items.push(opts[Math.floor(Math.random() * opts.length)][0]); }
-    made.push(createTabard({ body, items, clip: i % 3 ? 'walk' : 'idle', calm: 0.6 }));
+    let look = null;
+    if (crowd.outfits === 'repeat') {
+      items.push(...D.items.sets[REPEAT_SETS[Math.floor(i / 2) % REPEAT_SETS.length]].items);
+      const f = REPEAT_FACE[Math.floor(i / 8) % REPEAT_FACE.length];
+      look = { ...defaultLook(body), ...f, skin: { color: REPEAT_SKIN[Math.floor(i / 4) % 2] } };
+    } else {
+      // a random piece per slot (mixing sets is the point of the slot system)
+      for (const slot of SLOT_ORDER) { const opts = pool.filter(([, it]) => it.slot === slot); if (Math.random() < 0.8) items.push(opts[Math.floor(Math.random() * opts.length)][0]); }
+    }
+    made.push(createTabard({ body, items, look, clip: i % 3 ? 'walk' : 'idle', calm: 0.6 }));
   }
   const actors = await Promise.all(made);
+  T.crowdMs = performance.now() - t0;
   actors.forEach((a, i) => { const r = Math.floor(i / cols), c = i % cols; a.group.position.set((c - (cols - 1) / 2) * 0.9, 0, (r - n / cols / 2) * 1.1); view.scene.add(a.group); T.actors.push(a); });
   view.controls.target.set(0, 0.8, 0); view.camera.position.set(0, 4.2, 7.2); view.controls.update(); loading(false);
   let frames = 0, time = 0, fps = 0;
@@ -276,14 +359,19 @@ async function showCrowd() {
 }
 function drawCrowd(fps) {
   chipsInto($('#r-count'), [12, 24, 48].map(n => [n, `${n} characters`]), id => id === crowd.n, id => { crowd.n = id; showCrowd(); });
+  chipsInto($('#r-outfits'), [['mixed', 'Random outfits'], ['repeat', 'Repeated outfits']], id => id === crowd.outfits, id => { crowd.outfits = id; showCrowd(); });
+  chipsInto($('#r-share'), [['on', 'Shared textures'], ['off', 'One texture each']], id => id === (TEXTURE_SHARING.on ? 'on' : 'off'), id => { TEXTURE_SHARING.on = id === 'on'; showCrowd(); });
   let tris = 0, draws = 0; for (const a of T.actors) { const s = a.stats(); tris += s.triangles; draws += s.draws; }
+  const sh = sharedTextureStats(), gpuTex = view.renderer.info.memory.textures;
+  T.crowdStats = { fps, characters: T.actors.length, triangles: tris, draws, gpuTextures: gpuTex, shared: sh, dressMs: T.crowdMs, sharing: TEXTURE_SHARING.on };
   statsInto($('#r-stats'), [['Frames per second', fps ? fmt(fps, { decimals: 0 }) : 'measuring…'], ['Characters', fmt(T.actors.length, { decimals: 0 })],
-    ['Triangles drawn', fmt(tris, { decimals: 0 })], ['Draw calls', fmt(draws, { decimals: 0 })]]);
+    ['Triangles drawn', fmt(tris, { decimals: 0 })], ['Draw calls', fmt(draws, { decimals: 0 })], ['Textures on the graphics card', fmt(gpuTex, { decimals: 0 })],
+    ['Shared body / face pictures', TEXTURE_SHARING.on ? `${fmt(sh.paints, { decimals: 0 })} / ${fmt(sh.faces, { decimals: 0 })}` : 'off'], ['Time to dress', T.crowdMs ? `${fmt(T.crowdMs / 1000, { decimals: 1 })} s` : '…']]);
   T.fps = fps;
 }
 
 // ------------------------------------------------------------------ tabs
-const SHOW = { dress: showDress, compare: showCompare, crowd: showCrowd };
+const SHOW = { dress: showDress, sets: showSets, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd };
 async function setTab(tab) {
   T.ready = false; T.tab = tab;
   for (const b of document.querySelectorAll('.tb-tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
@@ -294,4 +382,5 @@ async function setTab(tab) {
 }
 for (const b of document.querySelectorAll('.tb-tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab));
 T.stats = () => T.actors.map(a => a.stats());
+padNav({ root: document.querySelector('.tb-side'), tabs: document.querySelector('.tb-tabs') });
 await setTab(SHOW[q.get('tab')] ? q.get('tab') : 'dress');

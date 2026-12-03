@@ -1,0 +1,36 @@
+{
+ "_doc": "Branded areas (banners, checklist item 6): where a banner (js/banner.js) may be painted on an item, read by js/brand.js. props.<prop id>.fields: face = the side it shows on in the prop file (+z front of a shield / tabard, -z the outside of a cape); hull = the outline of the faces that look that way, pulled in by inset metres (the rim stays as painted); box = their bounding box, pulled in by inset; centre/size (metres, x across, y up in the file; capes copy props.json brand) + shape; fill = share of that box the banner covers; hole = metres radius left unpainted round the middle (a shield boss); node = only that part (tabard flaps front/back); emblem = the field is grown past props.json brand to cover an older painted emblem. props.<id>.plain = an emblem-free copy of the painting (models/props/, tools/plain_emblem.py) shown while a banner is on, so the old emblem never ghosts round it; blur / detail = how the item's own light and texture show through. chest.<item id>: a crest on the painted chest armour, per body: centre [x, y] / size in the body's rest pose (metres, y up from the floor).",
+ "props": {
+  "shield_heater": {"fields":[{"face":"+z","hull":true,"inset":0.04,"blur":3,"detail":0.12}]},
+  "shield_round": {"fields":[{"face":"+z","hull":true,"inset":0.05,"hole":0.1,"blur":3,"detail":0.12}]},
+  "shield_kite": {"fields":[{"face":"+z","hull":true,"inset":0.035,"blur":3,"detail":0.12}]},
+  "shield_tower": {"fields":[{"face":"+z","hull":true,"inset":0.05,"blur":3,"detail":0.12}]},
+  "held_shield": {"fields":[{"face":"+z","hull":true,"inset":0.035,"blur":3,"detail":0.12}]},
+  "held_gob-buckler": {"fields":[{"face":"+z","hull":true,"inset":0.1,"hole":0.11,"blur":3,"detail":0.12}]},
+  "held_kite-shield": {"fields":[{"face":"+z","hull":true,"inset":0.035,"blur":3,"detail":0.12}]},
+  "wpn_shield_targe": {"plain":"wpn_shield_targe_plain.webp","fields":[{"face":"+z","hull":true,"inset":0.045,"hole":0.095,"blur":3,"detail":0.12}]},
+  "wpn_shield_scutcheon": {"fields":[{"face":"+z","hull":true,"inset":0.04,"blur":3,"detail":0.12}]},
+  "wpn_shield_pavise": {"plain":"wpn_shield_pavise_plain.webp","fields":[{"face":"+z","hull":true,"inset":0.05,"blur":3,"detail":0.12}]},
+  "cape_wayfarer": {"plain":"cape_wayfarer_plain.webp","fields":[{"face":"-z","centre":[0,-0.37],"size":[0.34,0.44],"shape":"heater","fill":1,"detail":0.2,"blur":3,"emblem":true}]},
+  "cape_crimson": {"plain":"cape_crimson_plain.webp","fields":[{"face":"-z","centre":[0,-0.4],"size":[0.4,0.56],"shape":"heater","fill":1,"detail":0.2,"blur":3,"emblem":true}]},
+  "cape_mantle_frostpine": {"fields":[{"face":"-z","centre":[0,-0.2],"size":[0.2,0.17],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_mantle_marigold": {"fields":[{"face":"-z","centre":[0,-0.2],"size":[0.2,0.17],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_mantle_bramble": {"fields":[{"face":"-z","centre":[0,-0.2],"size":[0.2,0.17],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_split_kestrel": {"fields":[{"face":"-z","centre":[0,-0.27],"size":[0.26,0.28],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_split_tidewatch": {"fields":[{"face":"-z","centre":[0,-0.27],"size":[0.26,0.28],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_split_duskmoor": {"fields":[{"face":"-z","centre":[0,-0.27],"size":[0.26,0.28],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_hooded_greywatch": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_hooded_sandstride": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_hooded_hollowlight": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_harrowfield": {"fields":[{"face":"-z","centre":[0,-0.38],"size":[0.3,0.34],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cape_stormcrest": {"fields":[{"face":"-z","centre":[0,-0.38],"size":[0.3,0.34],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "tabard_top_tower": {"fields":[{"face":"+z","box":true,"inset":0.028,"shape":"rect","detail":0.45},{"face":"-z","box":true,"inset":0.028,"shape":"rect","detail":0.45}]},
+  "tabard_top_stag": {"fields":[{"face":"+z","box":true,"inset":0.028,"shape":"rect","detail":0.45},{"face":"-z","box":true,"inset":0.028,"shape":"rect","detail":0.45}]},
+  "tabard_flaps_tower": {"fields":[{"face":"+z","node":"front","box":true,"inset":0.025,"shape":"pennon","detail":0.45},{"face":"-z","node":"back","box":true,"inset":0.025,"shape":"pennon","detail":0.45}]},
+  "tabard_flaps_stag": {"fields":[{"face":"+z","node":"front","box":true,"inset":0.025,"shape":"pennon","detail":0.45},{"face":"-z","node":"back","box":true,"inset":0.025,"shape":"pennon","detail":0.45}]}
+ },
+ "chest": {
+  "breastplate_highmoor": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.15,0.17]},"female":{"centre":[0,1.32],"size":[0.13,0.15]},"detail":0.3},
+  "cuirass_bulwark": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.19,0.21]},"female":{"centre":[0,1.32],"size":[0.16,0.18]},"detail":0.3}
+ }
+}

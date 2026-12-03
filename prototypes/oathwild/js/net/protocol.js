@@ -76,7 +76,7 @@ export const ACTS = {
 
 const MSGS = {
   hello: [['v', N], ['token', S, 64], ['device', S, 64], ['ticket', S, 256]],
-  chars: [], charNew: [['name', S, 40], ['look', O], ['background', S, 32], ['attributes', O], ['cls', S, 32], ['body', S, 16]], charDel: [['id', S, 64]],
+  chars: [], charNew: [['name', S, 40], ['look', O], ['preset', O], ['background', S, 32], ['attributes', O], ['cls', S, 32], ['body', S, 16]], charDel: [['id', S, 64]],
   worlds: [], worldNew: [['name', S, 40], ['public', B], ['kind', S, 8]], worldDel: [['code', S, 8]],
   join: [['code', S, 8], ['char', S, 64]], leave: [],
   devTp: [['x', N], ['z', N]],               // dev builds only (screenshots); the world room ignores it elsewhere
@@ -152,5 +152,24 @@ export function cleanLook(look) {
     facialHair: { id: id(look.facialHair?.id) || 'none' },
     cloth: hex(look.cloth) || null,
   };
+  // the traveller's banner (avatar-3d/tabard js/banner.js short code, ≤ ~200 characters) and the pieces that show it
+  if (typeof look.banner === 'string' && BANNER.test(look.banner)) out.banner = look.banner;
+  if (out.banner && Array.isArray(look.bannerOn)) out.bannerOn = BANNER_ON.filter(s => look.bannerOn.includes(s));
   return out;
+}
+const BANNER = /^[\x21-\x7e]{1,240}$/, BANNER_ON = ['offhand', 'back', 'tabard', 'chest'];
+
+/**
+ * The saved Tabard look preset (avatar-3d/tabard/js/preset.js, format 'tabard-look') as the server keeps it beside
+ * `char.look`: shape-checked and size-capped only (the server never draws it; every page normalises it with preset.js
+ * when it reads it). null when it is not a preset or too big. Kept out of preset.js on purpose: the world server's
+ * release does not carry avatar-3d.
+ */
+export const PRESET_MAX = 4000;   // = parseFrame's limit for one object field
+export function cleanPreset(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p) || p.format !== 'tabard-look' || !Number.isInteger(p.v) || p.v < 1 || p.v > 99) return null;
+  let s; try { s = JSON.stringify(p); } catch { return null; }
+  if (s.length > PRESET_MAX) return null;
+  if (p.slots && (typeof p.slots !== 'object' || Object.keys(p.slots).length > 24)) return null;
+  return JSON.parse(s);
 }

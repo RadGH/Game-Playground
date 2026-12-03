@@ -28,6 +28,12 @@
 //   oneSided: false       true = the sheet must stay on its `out` side of every collider: a point inside a limb or in
 //                         its shadow behind it is pushed back out to the front (a flap in front of a running thigh)
 //   substeps: 1           physics steps per 1/120 s (2 = 1/240 s: for fast limbs)
+//   split: 0              (capes 2026-12-03) share of the height (0..1) below which the sheet is two tails: the grid's
+//                         middle (cols must be even) is cut there, each tail's points use only their own side's columns
+//                         (the split-tail riding cape)
+// A node named 'rigid' in the prop (the mantle's fur collar, the hooded cloak's cowl and lowered hood) is not cloth: it
+// stays on the holder. update(dt, extra) takes extra spheres { a: [x, y, z], r } for this frame (worn pauldrons, so a cape
+// slides over them — tabard.js).
 import * as THREE from 'three';
 
 export const STEP = 1 / 120;
@@ -221,7 +227,7 @@ const _q = new THREE.Quaternion();
 export function createCloth({ holder, bodyMesh, bones, opts = {} }) {
   const o = { pin: 'top', pinRows: 1, cols: 7, rows: 9, down: [0, 0, -1], out: [0, 1, 0], stiffness: 0.002, topStiffness: 0.06,
     damping: 0.04, gravity: 9.8, colliders: ['torso', 'pelvis', 'thighs', 'calves', 'arms'], margin: 0.025, oneSided: false, substeps: 1, ...opts };
-  const meshes = []; holder.traverse(m => { if (m.isMesh) meshes.push(m); });
+  const meshes = []; holder.traverse(m => { if (m.isMesh && m.name !== 'rigid' && m.parent?.name !== 'rigid') meshes.push(m); });
   holder.updateWorldMatrix(true, true);
   const hInv = holder.matrixWorld.clone().invert();
   const down = new THREE.Vector3(...o.down).normalize(), out = new THREE.Vector3(...o.out).normalize();
@@ -253,9 +259,13 @@ export function createCloth({ holder, bodyMesh, bones, opts = {} }) {
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++)
     rest.push(new THREE.Vector3().addScaledVector(side, s0 + c * ds).addScaledVector(down, h0 + r * dh).addScaledVector(out, depth[r * C + c]));
   // each vertex: its grid cell + where in it + its offset off the bilinear middle surface
+  // split tails: rows from rCut down have no links across the middle; a tail's point uses only its own side's columns
+  const half = C >> 1, split = o.split > 0 && C % 2 === 0 && C >= 4, hCut = h0 + (o.split || 0) * (h1 - h0);
+  const rCut = split ? Math.ceil((hCut - h0) / dh - 1e-6) : R, sMid = (s0 + s1) / 2;
   for (const v of verts) {
     const fc = Math.min(C - 1.0001, Math.max(0, (v.s - s0) / ds)), fr = Math.min(R - 1.0001, Math.max(0, (v.h - h0) / dh));
     v.c = Math.floor(fc); v.r = Math.floor(fr); v.u = fc - v.c; v.w = fr - v.r;
+    if (split && v.h > hCut) { v.c = v.s < sMid ? Math.min(v.c, half - 2) : Math.max(v.c, half); v.u = fc - v.c; }
     const k = v.r * C + v.c, dd = depth[k] * (1 - v.u) * (1 - v.w) + depth[k + 1] * v.u * (1 - v.w) + depth[k + C] * (1 - v.u) * v.w + depth[k + C + 1] * v.u * v.w;
     v.off = v.d - dd;
   }
@@ -267,9 +277,10 @@ export function createCloth({ holder, bodyMesh, bones, opts = {} }) {
     const f = (r - o.pinRows + 1) / Math.max(1, R - o.pinRows);
     V.pull[i] = o.topStiffness + (o.stiffness - o.topStiffness) * Math.min(1, Math.max(0, f)) ** 0.7;
     V.rad[i] = o.margin;
-    if (c + 1 < C) V.link(i, i + 1, 1);
+    const gap = c === half - 1 && split;     // the cell between the two tails' columns
+    if (c + 1 < C && !(gap && r >= rCut)) V.link(i, i + 1, 1);
     if (r + 1 < R) V.link(i, i + C, 1);
-    if (c + 1 < C && r + 1 < R) { V.link(i, i + C + 1, 0.5); V.link(i + 1, i + C, 0.5); }
+    if (c + 1 < C && r + 1 < R && !(gap && r + 1 >= rCut)) { V.link(i, i + C + 1, 0.5); V.link(i + 1, i + C, 0.5); }
     if (r + 2 < R) V.link(i, i + 2 * C, 0.3);           // bend: keeps it from folding like paper
   }
   const cols = bodyColliders(bodyMesh, bones, o.colliders);
@@ -302,12 +313,15 @@ export function createCloth({ holder, bodyMesh, bones, opts = {} }) {
     }
     for (const m of meshes) { m.geometry.attributes.position.needsUpdate = true; if (m.geometry.attributes.normal) m.geometry.attributes.normal.needsUpdate = true; }
   }
+  const all = { list: [] };
   return {
-    points: V, colliders: cols,
-    update(dt) {
+    points: V, colliders: cols, split: split ? { rCut, half } : null,
+    update(dt, extra) {
       tgt(); cols.update();
       if (o.oneSided) { _o.copy(out).transformDirection(holder.matrixWorld); V.side = [_o.x, _o.y, _o.z]; }
-      V.step(dt, cols); write();
+      let C_ = cols;
+      if (extra?.length) { all.list.length = 0; for (const c of cols.list) all.list.push(c); for (const c of extra) all.list.push(c); C_ = all; }
+      V.step(dt, C_); write();
     },
     reset() { V.ready = false; },
     dispose() { for (const m of meshes) m.geometry.dispose(); },

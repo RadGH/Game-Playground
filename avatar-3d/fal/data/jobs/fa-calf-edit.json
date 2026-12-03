@@ -1,0 +1,22 @@
+{
+ "endpoint": "fal-ai/flux-pro/kontext",
+ "name": "fa-calf-edit",
+ "price": 0.04,
+ "input": {
+  "image_url": "@ref/fa-cow.png",
+  "prompt": "Turn this adult cow into a young calf only a few weeks old. Remove the horns completely so the head is smooth and hornless with a small tuft of cream fur on top, and remove the udder completely. Give it a calf's proportions: a big head for its body with large soft ears and big eyes, a short small body with a straight back, and long thin knobbly legs. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+  "output_format": "png"
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4f553/Giv-hOZ1bVxrJprAGQ8uQ_fa-cow.png",
+  "prompt": "Turn this adult cow into a young calf only a few weeks old. Remove the horns completely so the head is smooth and hornless with a small tuft of cream fur on top, and remove the udder completely. Give it a calf's proportions: a big head for its body with large soft ears and big eyes, a short small body with a straight back, and long thin knobbly legs. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background.",
+  "output_format": "png"
+ },
+ "note": "fa-calf: the fa-cow reference turned into its young (FLUX Kontext edit, Larkfield F3)",
+ "tag": "faunakit-young",
+ "request_id": "01a23caf-1e2b-7263-9b7e-923db422fb4b",
+ "status_url": "https://queue.fal.run/fal-ai/flux-pro/requests/01a23caf-1e2b-7263-9b7e-923db422fb4b/status",
+ "response_url": "https://queue.fal.run/fal-ai/flux-pro/requests/01a23caf-1e2b-7263-9b7e-923db422fb4b",
+ "submitted": "2026-12-03T16:13:59.346Z",
+ "logged": true
+}

@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-saved-look-saddle",
+   "date": "2026-12-03",
+   "title": "Your saved look, and riders sit in the saddle",
+   "items": [
+    "The new hero screen has a My saved look button when you have made a look in the dressing room or another game on this site: it brings back your body, face, hair, name and banner.",
+    "Your hero keeps their look with them, banner included, and your banner shows on your shield, cape and tabard in the world for everyone to see.",
+    "Making a hero hands their face, hair and banner back as your saved look, so the next game can use it.",
+    "Riders now sit down in the saddle and move with the horse, instead of floating above its back."
+   ]
+  },
+  {
    "id": "2026-12-02-arena-fixes",
    "date": "2026-12-02",
    "title": "Arena fixes and easier camera turning on phones",

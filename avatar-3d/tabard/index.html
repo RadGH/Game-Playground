@@ -9,7 +9,7 @@
 <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
 </head>
 <body class="tb">
-<!-- Tabard review page. ?tab=dress|compare|crowd  ?body=male|female  ?set=bare|cloth|leather|plate  ?clip=walk
+<!-- Tabard review page. ?tab=dress|sets|banner|factions|compare|crowd  (factions: ?fset=<armour set>&fview=turn|front|back|shield&fclip=)  (banner: ?bview=)  (sets: ?pilot=<set id>&mode=after|both&view=front|side|back|turn)  ?body=male|female  ?set=bare|cloth|leather|plate  ?clip=walk
      window.__tabard = { ready, tab, actors, stats(), errors } for tests (tests/tabard.spec.js). -->
 <header class="tb-top">
   <div class="tb-title">
@@ -18,6 +18,9 @@
   </div>
   <nav class="tb-tabs" role="tablist">
     <button role="tab" data-tab="dress">Dressing room</button>
+    <button role="tab" data-tab="sets">Armour sets</button>
+    <button role="tab" data-tab="banner">Banner</button>
+    <button role="tab" data-tab="factions">Factions</button>
     <button role="tab" data-tab="compare">Comparison</button>
     <button role="tab" data-tab="crowd">Crowd test</button>
   </nav>
@@ -78,6 +81,91 @@
       </section>
     </div>
 
+    <!-- Armour sets (armour pilot 2026-12-02): each new set on both bodies, front / side / back / turntable, before vs after -->
+    <div class="tb-pane" data-pane="sets">
+      <section class="tb-card">
+        <h2>Armour set</h2>
+        <p class="tb-note">The first new set of each armour type, levelling-gear style: big cuffed boots and gloves, shoulder guards, belt and bracers as their own pieces.</p>
+        <div class="tb-chips" id="s-sets"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Show</h2>
+        <div class="tb-chips" id="s-mode"></div>
+        <ol class="tb-legend" id="s-legend"></ol>
+      </section>
+      <section class="tb-card">
+        <h2>View</h2>
+        <div class="tb-chips" id="s-view"></div>
+        <div class="tb-chips tb-gap" id="s-clips"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Pieces</h2>
+        <dl class="tb-stats tb-pieces" id="s-pieces"></dl>
+      </section>
+    </div>
+
+    <!-- Banner editor (banners round 2026-12-03): the traveller's own banner, live on the shield / cape / tabard / chest crest -->
+    <div class="tb-pane" data-pane="banner">
+      <section class="tb-card">
+        <h2>Your banner</h2>
+        <canvas id="b-flat" class="tb-bn-flat" aria-label="Your banner, flat"></canvas>
+        <label class="tb-field">Name <input id="b-name" maxlength="40" autocomplete="off" data-k="name"></label>
+        <div class="tb-chips tb-gap" id="b-tools"></div>
+        <p class="tb-note tb-bn-code">Code <code id="b-code"></code></p>
+      </section>
+      <section class="tb-card">
+        <h2>Make one for me</h2>
+        <div class="tb-bn-gen"><input id="b-gen" maxlength="40" autocomplete="off" placeholder="A name or a few words" aria-label="Words for the banner" data-k="gen"><button class="tb-chip on" id="b-gen-go" data-k="gen-go" type="button">Make it</button></div>
+        <div class="tb-chips tb-gap"><button class="tb-chip" id="b-gen-again" data-k="gen-again" type="button">Another one</button></div>
+        <p class="tb-note">The same words always make the same banner.</p>
+      </section>
+      <section class="tb-card">
+        <h2>Field</h2>
+        <div class="tb-bn-tiles" id="b-div"></div>
+        <div class="tb-chips tb-gap" id="b-col-pick"></div>
+        <div id="b-cols"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Charges</h2>
+        <ol class="tb-bn-layers" id="b-layers"></ol>
+        <button class="tb-chip tb-bn-add" id="b-add" data-k="add" type="button">Add a charge</button>
+        <div id="b-layer-edit" class="tb-bn-edit"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Border</h2>
+        <div id="b-border"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Shows on</h2>
+        <div id="b-on" class="tb-slots"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Start from a faction</h2>
+        <div class="tb-bn-tiles" id="b-factions"></div>
+      </section>
+      <section class="tb-card">
+        <h2>View</h2>
+        <div class="tb-chips" id="b-view"></div>
+      </section>
+    </div>
+
+    <!-- Factions: six factions' soldiers in the same armour set, each with its banner on shield, cape, tabard or crest -->
+    <div class="tb-pane" data-pane="factions">
+      <section class="tb-card">
+        <h2>Armour set</h2>
+        <div class="tb-chips" id="f-sets"></div>
+      </section>
+      <section class="tb-card">
+        <h2>View</h2>
+        <div class="tb-chips" id="f-view"></div>
+        <div class="tb-chips tb-gap" id="f-clips"></div>
+      </section>
+      <section class="tb-card">
+        <h2>Factions</h2>
+        <ol class="tb-factions" id="f-list"></ol>
+      </section>
+    </div>
+
     <!-- Comparison -->
     <div class="tb-pane" data-pane="compare">
       <section class="tb-card">
@@ -102,8 +190,10 @@
     <div class="tb-pane" data-pane="crowd">
       <section class="tb-card">
         <h2>Crowd test</h2>
-        <p class="tb-note">Random outfits walking in place, both bodies mixed. Frames per second on this device.</p>
+        <p class="tb-note">Characters walking in place, both bodies mixed: random outfits, or four outfits repeated like a town's guards. Characters dressed alike share one texture (switch it off to compare). Frames per second on this device.</p>
         <div class="tb-chips" id="r-count"></div>
+        <div class="tb-chips" id="r-outfits"></div>
+        <div class="tb-chips" id="r-share"></div>
         <dl class="tb-stats" id="r-stats"></dl>
       </section>
     </div>

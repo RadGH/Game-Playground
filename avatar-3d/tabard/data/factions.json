@@ -1,0 +1,60 @@
+{
+ "_doc": "Example factions for banners (checklist item 6): each has a banner (js/banner.js format), a colour scheme a game may tint with (primary, secondary, accent), and the kit its soldiers wear over ANY armour set: a cape and, for some, a tabard (their panels take the banner). soldierSets: the armour sets the Faction soldiers view offers and the shield each carries (the shield takes the banner). Original names only.",
+ "factions": {
+  "redmarch": {
+   "name": "Redmarch Company", "motto": "Paid in full",
+   "about": "Sellswords from the red hill country; they hold a line for whoever pays.",
+   "colors": { "primary": "#b3262d", "secondary": "#d9a62b", "accent": "#1d1c22" },
+   "banner": { "format": "tabard-banner", "v": 1, "name": "Redmarch Company", "field": { "division": "plain", "colors": ["#b3262d"] },
+     "layers": [{ "charge": "lion", "color": "#d9a62b", "x": 0.5, "y": 0.48, "scale": 0.7 }], "border": { "color": "#d9a62b", "width": 0.06 } },
+   "cape": "cape_herald", "tabard": "tabard_stag"
+  },
+  "ashford": {
+   "name": "Ashford Wardens", "motto": "We keep the wood",
+   "about": "Foresters and road wardens of the old ash forests.",
+   "colors": { "primary": "#2e7a36", "secondary": "#e8e4d8", "accent": "#6b4524" },
+   "banner": { "format": "tabard-banner", "v": 1, "name": "Ashford Wardens", "field": { "division": "plain", "colors": ["#2e7a36"] },
+     "layers": [{ "charge": "chief", "color": "#e8e4d8" }, { "charge": "star", "color": "#2e7a36", "x": 0.3, "y": 0.14, "scale": 0.2 }, { "charge": "star", "color": "#2e7a36", "x": 0.7, "y": 0.14, "scale": 0.2 }, { "charge": "stag", "color": "#e8e4d8", "x": 0.5, "y": 0.6, "scale": 0.58 }], "border": null },
+   "cape": "cape_mantle_bramble", "tabard": null
+  },
+  "brightwater": {
+   "name": "Brightwater League", "motto": "The tide pays all debts",
+   "about": "Harbour towns bound by trade; their marines guard the ships.",
+   "colors": { "primary": "#1f4f9e", "secondary": "#e8e4d8", "accent": "#1f6f6a" },
+   "banner": { "format": "tabard-banner", "v": 1, "name": "Brightwater League", "field": { "division": "plain", "colors": ["#1f4f9e"] },
+     "layers": [{ "charge": "ship", "color": "#e8e4d8", "x": 0.5, "y": 0.4, "scale": 0.56 }, { "charge": "waves", "color": "#e8e4d8", "x": 0.5, "y": 0.78, "scale": 0.44 }], "border": { "color": "#e8e4d8", "width": 0.06 } },
+   "cape": "cape_split_tidewatch", "tabard": "tabard_tower"
+  },
+  "calder": {
+   "name": "Calder Crown", "motto": "Under one crown",
+   "about": "The royal house of the river lowlands and its sworn knights.",
+   "colors": { "primary": "#5b2d82", "secondary": "#d9a62b", "accent": "#e8e4d8" },
+   "banner": { "format": "tabard-banner", "v": 1, "name": "Calder Crown", "field": { "division": "plain", "colors": ["#5b2d82"] },
+     "layers": [{ "charge": "crown", "color": "#d9a62b", "x": 0.5, "y": 0.4, "scale": 0.56 }, { "charge": "star", "color": "#d9a62b", "x": 0.3, "y": 0.76, "scale": 0.2 }, { "charge": "star", "color": "#d9a62b", "x": 0.7, "y": 0.76, "scale": 0.2 }], "border": { "color": "#d9a62b", "width": 0.06 } },
+   "cape": "cape_hooded_hollowlight", "tabard": null
+  },
+  "stonehollow": {
+   "name": "Stonehollow Clans", "motto": "Struck, not broken",
+   "about": "Smiths and miners of the deep valleys, armoured in their own iron.",
+   "colors": { "primary": "#1d1c22", "secondary": "#d9a62b", "accent": "#5e6874" },
+   "banner": { "format": "tabard-banner", "v": 1, "name": "Stonehollow Clans", "field": { "division": "plain", "colors": ["#1d1c22"] },
+     "layers": [{ "charge": "chevron", "color": "#d9a62b" }, { "charge": "anvil", "color": "#d9a62b", "x": 0.5, "y": 0.22, "scale": 0.3 }, { "charge": "mountain", "color": "#d9a62b", "x": 0.5, "y": 0.8, "scale": 0.3 }], "border": null },
+   "cape": "cape_harrowfield", "tabard": "tabard_tower"
+  },
+  "frostpine": {
+   "name": "Frostpine Watch", "motto": "The north holds",
+   "about": "Wall guards of the snow passes, keeping the high road open.",
+   "colors": { "primary": "#5b9bd5", "secondary": "#e8e4d8", "accent": "#2e7a36" },
+   "banner": { "format": "tabard-banner", "v": 1, "name": "Frostpine Watch", "field": { "division": "chevron", "colors": ["#e8e4d8", "#1f4f9e"] },
+     "layers": [{ "charge": "pine", "color": "#2e7a36", "x": 0.5, "y": 0.3, "scale": 0.42 }, { "charge": "star", "color": "#e8e4d8", "x": 0.5, "y": 0.8, "scale": 0.22 }], "border": null },
+   "cape": "cape_mantle_frostpine", "tabard": null
+  }
+ },
+ "soldierSets": {
+  "highmoor": { "shield": "shield_heater" },
+  "stonereach": { "shield": "shield_oakring" },
+  "plate": { "shield": "shield_bluefield" },
+  "mail": { "shield": "shield_heater" },
+  "nightjar": { "shield": "fal:kite-shield" }
+ }
+}

@@ -569,6 +569,51 @@
     "bone": "spine_2"
    }
   },
+  "fa_calf": {
+   "label": "fal.ai calf (no horns)",
+   "kind": "cow",
+   "file": "avatar-3d/fal/models/final/fa-calf.glb",
+   "rig": "quad_rig",
+   "height": 0.95,
+   "hip": 0.56,
+   "style": {},
+   "licence": "ours (paid, fal.ai FLUX Kontext edit + Tripo P1)",
+   "cost": 0.58,
+   "role": "farm",
+   "set": "fauna",
+   "young": "calf",
+   "source": "avatar-3d/fal (fa-calf-edit + fa-calf-edit2 + fa-calf-tripo, 2026-12-03, Larkfield F3)"
+  },
+  "fa_kid": {
+   "label": "fal.ai kid (no horns, floppy ears)",
+   "kind": "goat",
+   "file": "avatar-3d/fal/models/final/fa-kid.glb",
+   "rig": "quad_rig",
+   "height": 0.62,
+   "hip": 0.33,
+   "style": {},
+   "licence": "ours (paid, fal.ai FLUX Kontext edit + Tripo P1)",
+   "cost": 0.54,
+   "role": "farm",
+   "set": "fauna",
+   "young": "kid",
+   "source": "avatar-3d/fal (fa-kid-edit + -tripo, 2026-12-03, Larkfield F3)"
+  },
+  "fa_foal": {
+   "label": "fal.ai foal (short fuzzy mane, long legs)",
+   "kind": "horse",
+   "file": "avatar-3d/fal/models/final/fa-foal.glb",
+   "rig": "quad_rig",
+   "height": 0.9,
+   "hip": 0.45,
+   "style": {},
+   "licence": "ours (paid, fal.ai FLUX Kontext edit + Tripo P1)",
+   "cost": 0.54,
+   "role": "farm",
+   "set": "fauna",
+   "young": "foal",
+   "source": "avatar-3d/fal (fa-foal-edit + -tripo, 2026-12-03, Larkfield F3)"
+  },
   "fa_dog": {
    "label": "fal.ai village dog",
    "kind": "dog",

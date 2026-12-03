@@ -1,0 +1,22 @@
+{
+ "endpoint": "tripo3d/p1/image-to-3d",
+ "name": "fa-kid-tripo",
+ "price": 0.5,
+ "input": {
+  "image_url": "@ref/fa-kid-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "resolved": {
+  "image_url": "https://v3b.fal.media/files/b/0ab4f567/UQwT8RBwKBjkjESAz-45I_fa-kid-front.png",
+  "face_limit": 4000,
+  "texture": true
+ },
+ "note": "fa-kid: Tripo P1 textured, face_limit 4000 (young farm animal from the edited picture, Larkfield F3)",
+ "tag": "faunakit-young",
+ "request_id": "01a23cb2-195c-79d1-a3f0-fabae0715ded",
+ "status_url": "https://queue.fal.run/tripo3d/p1/requests/01a23cb2-195c-79d1-a3f0-fabae0715ded/status",
+ "response_url": "https://queue.fal.run/tripo3d/p1/requests/01a23cb2-195c-79d1-a3f0-fabae0715ded",
+ "submitted": "2026-12-03T16:17:14.731Z",
+ "logged": true
+}

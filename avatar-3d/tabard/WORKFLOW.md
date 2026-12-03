@@ -38,9 +38,17 @@ existing shape is **one props.json entry + one items.json entry, no code**:
 | `circlet`, `hat_wizard` | — | circlet_moon, hat_wizard |
 | `shield` (`outline`: round / kite / tower) | `boss` | shield_round, shield_kite, shield_tower (`shield_heater` is its own shape) |
 | `pauldron_bulwark` | `lames` (default), `spikes` | pauldron_bulwark, pauldron_spiked, pauldron_leather |
-| `cape_wayfarer` | — | cape_wayfarer, cape_crimson (same cloth, new painting) |
+| `cape_wayfarer` | — | cape_wayfarer, cape_crimson (same cloth, new painting), cape_harrowfield, cape_stormcrest |
+| `cape_mantle`, `cape_split`, `cape_hooded` (§2h) | options `length`, `span`, `split`, `width`, `wrap`, `hood` | cape_mantle_*, cape_split_*, cape_hooded_* |
 | `tabard_flap` (anchor `belt` = pelvis) | `front`, `back` (one cloth sheet each; options `top`, `length`, `width`) | tabard_flaps_tower, tabard_flaps_stag |
 | `tabard_top` (anchor `chest` = spine_03) | — (front + back panel, collar to belt; options `top`, `width`) | tabard_top_tower, tabard_top_stag |
+| `circlet` + `tiara` | leaf peaks across the brow | tiara_bellflower |
+| `mask` | `bandana`, `kerchief` (options `below_eyes`) | mask_nightjar |
+| `hood` + `helm` | a nasal helm over the coif (option `helm_pad`) | coifhelm_stonereach |
+| `sallet` | `slit` (brow ridge; options `below_eyes`, `tail_z`, `pad`) | sallet_highmoor |
+| `pauldron_bulwark` (more parts) | `roll`, `tassels`, `tiers`, `guard`; option `scale` | mantle_bellflower, pauldrons_nightjar / _stonereach / _highmoor |
+| `belt` (anchor `waist`) | `buckle`, `pouches`, `sash`, `studs`, `plates`; options `z`, `height`, `thick` | belt_*, sash_bellflower |
+| `bracer`, `gauntlet_cuff`, `boot_cuff` (anchors `forearm` / `shin`, both sides) | `studs`, `ridge`, `laces`, `strap`, `fold`; options `t`, `flare`, `pad`, `thick` | bracers_*, glovecuff_*, bootcuff_* (§2f) |
 
 **Tabards (round 4, 2026-11-23).** Slot `tabard` (between chest and hands in the dressing room). Three kinds of item:
 front flap only (`only: ["front"]` — the footman's "bottom tabard", a reverse cloak), front + back flaps, and the
@@ -159,8 +167,18 @@ colors: { primary?, secondary?, accent? }, slots: { <slot>: { item?, ref?: { gam
   `resolvePreset(p, { data, maps: { <game>: mapping }, game })`: this game's own ref first (through its mapping: a
   function `(slot, id) → id | [ids]`, a per-slot table or a flat table), else the Tabard item, else another game's
   ref. Oathwild's adapter is `prototypes/oathwild/js/game/tabard-look.js` (gear.js tables), Wyrmroad's is
-  `prototypes/wyrmroad/js/render/tabard-look.js` (hd-models.json `heroes`, refs in the `chibi26` namespace). Neither
-  game saves presets yet — the adapters are ready for when they do.
+  `prototypes/wyrmroad/js/render/tabard-look.js` (hd-models.json `heroes`, refs in the `chibi26` namespace).
+- **The games save it (2026-12-03).** Oathwild: the creator sends the hero's preset with `charNew`; the world server
+  keeps it as `char.preset` (protocol.js `cleanPreset`: shape + 4 KB cap only — the server release does not carry
+  avatar-3d) and returns it in the character list; heroes from before rebuild one from their look (`charPreset`).
+  Wyrmroad: `hero.preset` in `wyrmroad.save.v1` (the account copy carries it; `save.js heroPreset` rebuilds old
+  heroes' from their Chibi look). In both, the banner also rides in the look as its short code (`look.banner`,
+  `look.bannerOn`) so the world / online co-op draw it. Tests: `oathwild/tests/net/look-preset.test.mjs`,
+  `wyrmroad/tests/ui/preset-save.test.mjs`.
+- **The traveller** (`readTraveller` / `writeTraveller` / `withLook`, localStorage `tabard.look`): the one look the
+  dressing room keeps is offered by both games' creators ("My saved look": body, face, hair, name, banner over the
+  class's own clothes); a new hero hands its looks back with `withLook(traveller, hero)` — the dressing room keeps its
+  outfit, only the looks change. Same site = same key (games.radgh.com serves all three).
 - **Missing gear is visible**: an unknown item or an unmapped ref wears the slot's plain stand-in (`SLOT_FALLBACK`:
   leather cap, tunic, leggings, shoes, wraps, cape, oak staff, buckler) and is listed in `missing`; the dressing room
   says so ("Saved look" card) and keeps the wanted gear in the saved look, not the stand-in.
@@ -170,6 +188,260 @@ colors: { primary?, secondary?, accent? }, slots: { <slot>: { item?, ref?: { gam
   A future v2 steps up from v1 inside `migratePreset`; bump `PRESET_VERSION`.
 - Tests: `tests/preset.test.js` (round trip, every migration, missing gear, per-game maps, one traveller through
   Oathwild → Wyrmroad → the dressing room).
+
+### 2f. Armour sets — levelling-gear style (armour pilot, 2026-12-02)
+Owner: proper sets that read as armour, not skin-tight clothing — big boots with cuffs, big gauntlets with cuffs,
+shoulder pads, layered chests, a belt and bracers, a helmet that is a different KIND of headpiece in every set
+("don't generate 4 different hoods… think crowns, tiara, bandit masks"). The pilot is one set per armour type:
+Bellflower (cloth), Nightjar (leather), Stonereach (mail), Highmoor (plate). A set =
+| Piece | Slot | Made of |
+|---|---|---|
+| headpiece | `head` | a prop (tb_prop.py shapes: `circlet` + `tiara`, `mask` = bandana + kerchief, `hood` + `helm` = coif under a nasal helm, `sallet`) |
+| shoulder guards | `shoulders` | `pauldron_bulwark` + parts `roll` (padded roll), `tassels` (cloth tabs), `tiers` (three lames), `guard` (upright neck plate), `build.scale` |
+| chest | `chest` | the set's body painting (cloth: a robe from its own painting, `bellflower_robe`, + the robe swap-in piece) |
+| belt | `belt` (NEW slot) | a 3D band on the pelvis: shape `belt` (anchor `waist`), parts `buckle`, `pouches`, `sash`, `studs`, `plates`; `build.z/height/thick` |
+| bracers | `bracers` (NEW slot) | a 3D band on each forearm: shape `bracer` (anchor `forearm`, `place.both`), parts `studs`, `ridge`, `laces`, `strap` |
+| gloves | `hands` | the painting's forearms + hands AND a flared 3D cuff on each forearm: shape `gauntlet_cuff` (`build.flare`) |
+| legs | `legs` | the painting |
+| boots | `feet` | the painting's shins + feet AND a big 3D fold-down cuff on each shin: shape `boot_cuff` (parts `fold`, `strap`); `hideWith: ["robe"]` hides it under a robe |
+The forearm painting under a bracer is a sleeve / padding / mail sleeve (painted with the gloves): bracers are only the
+3D band, so they never fight the gloves over the same texture boxes. Belts are never painted (outfit text: "no belt,
+only a plain narrow waistband").
+
+**Bands (belt, bracers, cuffs) — how they fit both bodies.** `limb_fit(kind)` in tb_prop.py measures the skin with
+rays from the bone line outward (32 directions × steps along the bone; the waist: horizontal rays round the pelvis
+bone's vertical line) on BOTH bodies and BOTH sides; each body's radii are divided by its own radius scale (woman:
+forearm 0.775, shin 0.904, waist 0.962 of the man) and the widest wins. `band_rings` + `thick_band` loft a closed band
+(inner wall = skin + pad, outer wall = + thick, rolled `lip` edges). The socket (`sockets` command, anchors `waist`,
+`forearm`, `shin`) scales the band back per body: sideways by the radius scale, along the bone by the length ratio;
+the right side is the left one mirrored (x flipped). Frame: z down the bone (elbow → wrist, knee → ankle; up for the
+waist), y = the body's back, x = y × z. Bracer default t 0.28–0.74 of the forearm, glove cuff 0.70–0.96 (wide at the
+elbow end), boot cuff 0.10–0.40 of the shin (wide at the top).
+**Check:** `tests/qa-poke.mjs` cases `prop:<id>` — idle / walk / run / attack, both bodies, ≤ 1% of the covered body
+points past the band's OUTER wall (an even number of band surfaces between the bone line and the point).
+**Clay first:** `CLAY=1 tools/build-props.sh <id…>` builds each prop, its sheet and a grey stand-in model, so the fit can
+be seen in the dressing room before paying for paint; then `node tools/paint.mjs prop <id>`, `tb_prop.py -- bake <id>`,
+`tb_prop.py -- sockets`.
+**Hair:** thin bands (tiara, circlet) use `hair: 'keep'` — the band rides on the hair; with `under` the hat grid
+(coverage grown 10°) pressed the crown under a band that is not there (bald patches, 2026-12-02). Under any `under`
+hat, a front lock (|φ| < 60°) that would start below the style's own hairline is dropped (hair.js buildLocks): the
+short style's fringe hung as dark slashes over the eyes under the kettle helm.
+**Games without belt / bracers slots** fold them (`js/preset.js SLOT_FOLD`): Oathwild shows the belt with the chest
+armour and the bracers with the gloves (not slots of their own; Oathwild unchanged so far). Other games may keep them.
+**Robes:** the robe's painting is its own outfit (`bellflower_robe`) and is PLAIN below the waist (only the ankle hem
+band): the first one had a cream centre panel down the front, and a panel painted between the legs smeared into gold
+streaks on the robe skirt (the same lesson as the mail legs' strip, §6). `robe_paint.py` TROUSERS lists it, so the
+painted trouser seam between the legs is removed from the skirt.
+**Codex alignment for bands:** wide, short props (belts, cuffs) are aligned by width (`fitWidth: true`): by height the
+3% gate failed 3 times running on a belt only 60 px tall in the sheet.
+**Review:** page tab "Armour sets" (`?tab=sets&pilot=<set>&mode=after|both&view=front|side|back|turn&clip=`): both bodies,
+the turntable, and "Before and after" = the old set of the same type (`sets.<id>.pilot`) beside each body.
+
+**Cuff polish (2026-12-03, lead's look: "boot cuffs read as loose rings floating around the shin, not the flared top of
+a big boot").** Boot and glove cuffs are now ONE piece with the boot / glove (`boot_cuff` / `gauntlet_cuff`, the
+"profile" build, default on): a **shaft** that hugs the limb and ends flush (4 mm) on the painted boot or glove, the
+**fold** (the cuff's free edge stands 1.6 cm proud of the shaft), then the cuff **widens all the way to its top** with a
+rolled lip, and an inside wall 8 mm in from the outside — an open funnel round the leg, never a slab ring. Knobs:
+`build.t3` [top, fold, shaft end] as fractions down the bone (boot 0.08 / 0.34 / 0.56 of the shin, glove 0.66 / 0.84 /
+0.94 of the forearm — the glove shaft stopped at 0.98 at first and the bent wrist in the lunge came through it, 9%),
+`flare` (metres added at the top), `cuff`, `shaft`, `wall`, `lip`, `curve`; `profile: false` = the old straight band.
+Rules learned:
+- **The sheet shows a cuff UPSIDE DOWN** (the band frame's z runs down the bone, the views render z up): Codex painted the
+  "lining at the top edge" on the narrow shaft end. Props may carry a `viewNote` (paint.mjs adds it to the prompt);
+  every cuff says which end is which.
+- **Codex drifts in colour on a prop painted on its own** (Highmoor's dark steel came out bright blue, Stonereach's tan
+  leather orange) — next to the body painting the piece reads as a separate thing. `tone: { match: <outfit>, box:
+  <texture box>, k }` in props.json moves the baked prop texture's colours (mean and spread per channel, k of the way)
+  toward that box of the man's painting of that outfit (`tb_prop.py bake`). Pick a box that is the same material: the
+  Stonereach shin box holds the green garter, so its boots match `foot_l`; gloves match `hand_l`.
+- Nightjar's straps sit on the shaft now (below the fold), Stonereach lost its strap and green band (green only on the
+  rolled rim: no stacked rings). Close-ups: `tests/qa-cuff-shots.mjs` → `shots/armour-pilot/cuffs_before.png` /
+  `cuffs_after.png` (boots front / side / back, the glove, run).
+**Belts and the lifted thigh (tried 2026-12-03, kept off).** `build.thighs` (metres the lower edge is cut up over each
+thigh front) and `build.hips` (the same at the sides, a share of it) on the belt shape: with 2.2 cm + 0.8 the man's run /
+lunge went to 0% except Nightjar's pouch, but the woman's stayed 4–6% / 11–19% (her hips widen sideways in the lunge, and
+cutting the band only shrinks the covered count), so the belts are unchanged and the qa-poke ceilings stay at 7% / 15%.
+A real fix needs a belt that bends with the thighs (front tassets on the thigh bones), not a rigid band.
+**Other pilot nits fixed 2026-12-03:** the Bellflower robe's cream flecks (two dabs at hip height, the sash's tails
+projected onto the skirt) — `tools/robe_paint.py` now also takes small light spots off plain skirts (`FLECKS`; on the
+Wanderer's Robe the same pass ate its gold pendant, so it is opt-in); Highmoor's doubled back-plate ridge on the man —
+the ridge was painted right on the torso box's wrap seam and the two halves showed as two pale lines a few mm apart:
+`tools/seam_clean.py` (run by rebuild-body.sh after robe_paint) blends a band across that seam (`SEAMS`, per outfit and
+body; the woman's single ridge line was left as painted); Nightjar's bandana sits lower (its crown tip 2 cm → 1.3 cm
+over the scalp, one more ring at the crown so the woman's head still clears it: POKE 2.5 mm).
+
+### 2g. Held items — the fal.ai rebuild (2026-12-03)
+Owner: "fal.ai cannot do static models" — every fal.ai held item (`avatar-3d/fal/data/catalog.json`, kind `held`: 43 —
+3 shields, orb, tome, 2 bows, 36 weapons) is rebuilt as a Tabard prop: modelled in code, painted by Codex over its clay
+views, baked like the shields. **Same item ids**: the catalog entry keeps its id and grip and its `file` now points at
+the Tabard model (`../tabard/models/props/held_<id>.glb`); the fal model stays where it was as `falFile` (reference, not
+deleted). So both readers pick the new model up with no code change: Tabard's `fal:<id>` items (Oathwild's players and
+townsfolk, Wyrmroad's high-detail heroes) and `avatar-3d/fal/js/fal.js` (monsters holding their weapons).
+- **Props:** `data/props.json` `held_<fal id>`: `build.shape: "held"` with `build.pieces` (below), or `shape: "shield"`
+  with an outline (`almond` is new; parts `spike` on the boss, `scrap` = nailed patches + rim teeth); `place: { anchor:
+  "grip", grip: <the catalog grip> }` — the socket IS the fal grip (`_grips`), so nothing moves; `fal: <id>`; `look`.
+- **The fal convention:** long axis +Z (Blender), front −Y, origin = the middle of the fist; blades wide along X, thin
+  along Y; bows with the string on +X (Tabard turns palm_l items 180°). Lengths follow the originals except the ones the
+  game shrank (`shrinkAbove` on the morningstar, spiked club, bone club, cleaver and spear): those are built at the
+  shrunk size and the item's `shrinkAbove` is gone. Catalog `gripShift: 0`: the rebuilt handles are where the fist is
+  (the fal slide-up rule would push them 10 cm up).
+- **Pieces** (`tb_prop.py held_piece`, list `HELD_PIECES`; every piece may say `mirror` (`x` / `z`), `rot`, `tilt`,
+  `roll`, `at`, `smooth`): `rod` (shaft / grip: `z`, `r` [r0, r1], `bumps` [[z, extra r, width]], `wob` gnarled wood,
+  `sq` oval), `ball` / `gem` (knob, orb, pommel / faceted crystal), `box` (`taper` on the top end), `blade` (`z`, `prof`
+  [[t, half width]], `th`, `curve` sabre sweep, `wave` kris, `single` + `edge` −1, `serrate` saw back, `tip`), `plate`
+  (axe / cleaver / halberd heads in the XZ plane: `x`, `lo`, `hi`, `th` thin at the edge, `belly` = the cutting edge bowed
+  out), `sweep` (tube along `pts`, `flat` squashes it in Y: limbs, hooks, feathers), `arc` (the same on an arc: sickles,
+  hooks, crooks), `spikes` (rings round the axis: `zs`, `rad`/`rads`, `count`, `len`), `ring` (ferrule / wrap), `book`.
+- **Make one:** props.json entry → `tools/build-props.sh held_<id>` (look at `ref/prop_held_<id>/base.png`) → `node
+  tools/paint.mjs prop held_<id>` → `tools/bake-props.sh held_<id>` → switch the catalog row (`file`, `falFile`,
+  `gripShift`, `triangles`, `kb`) → `blender -b --python tools/blender/tb_held_sheet.py -- <id>` (before / after sheet,
+  `shots/fal-rebuild/`) and a look in the dressing room (`fal:<id>` in the hand slots) → `tools/qa.sh`.
+- Review: `shots/fal-rebuild/held_before_after_*.png` (old fal | new, front + side, same scale), `held_in_hand_*.png`
+  (`tests/qa-held-shots.mjs`: both bodies, idle + attack; an item that names the fal id — `bow_horn`, `mace_thornhead` —
+  is worn by that name).
+- Rules learned (2026-12-03, first round, all 43): **build them chunky** — the code-built pieces came out slimmer than
+  the fal originals at the same length (bows, bone club, warhammer head, totem skull, crossbow stock); a WoW-style weapon
+  reads by its head and its thickness, so start heads ~1.3× and shafts 2.5–3 cm across. Check the clay sheet
+  (`ref/prop_<id>/base.png`) before painting: a reshape after painting means a repaint (the bake refuses a painting made
+  for another shape: "expected sequence size"). Codex paints one prop in ~5 min; two painters in parallel are fine (not a
+  heavy job). It can refuse ("moderation_blocked … violence" once on a bow — a retry passed) and the ChatGPT plan has a
+  usage limit (hit after ~60 prop paintings in one night): `paint.mjs` then fails "no aligned painting after 3 tries"
+  and leaves the OLD painting in place, so put the shape back or wait for the reset.
+- **Chunky pass (2026-12-03, lead's look at the before / after sheets: "most weapons read as thin sticks at game zoom").**
+  All 37 weapons rebuilt thicker (shields, orb and tome untouched; the shortbow kept): blades 1.45–1.9× wider and ~1.8×
+  thicker, guards ×1.15–1.5 long and ×1.5–1.7 deep, pommels ×1.35–1.6, grips ×1.2–1.3 (~4.5 cm across), axe heads ×1.2
+  out / ×1.3 tall and 1.3× thicker at the edge, mace / sceptre / censer heads ×1.3, staff and pole heads ×1.6–2.2 across
+  (two passes: the first ×1.5 still read small next to the originals), shafts ×1.2–1.4, crossbow stock 8.5 × 10 cm, bow
+  limbs ×1.5; the four recorded thin items at their recorded sizes (bone club r 0.036→0.05 + 6.4 cm knobs, warhammer head
+  0.17 × 0.105 × 0.115, totem skull r 0.105 + horns to ~0.25 m, recurve limbs ×1.5). Lengths and grips unchanged (heads
+  scale about their own middle, so a staff grows ≤ 8 cm). The edit is a scale of the piece list in props.json (per piece
+  kind: `rod` r, `blade` prof / th, `box` s, `plate` x / lo / hi / th, `sweep` / `arc` r…); the clay comparison
+  `build/chunky_clay.png` (old | new clay, front + side) was checked before painting. Rule: **look at a weapon next to
+  its original at the SAME height** — normalised to one height, thin reads as thin. Painting: 47 of 48 props passed on
+  the first try in one queue of two painters (~35 min after the reset); the Horn Recurve was blocked three times by
+  Codex's violence filter and passed once its `kind` / `look` said "decorative archery bow … for target shooting".
+  Still thinner than the originals: the hafts of the one-handed axes, hammer and mace (the originals' hafts are lumpy and
+  ~5 cm across; ours stay round and ~4.5 cm, so the fist still closes on them).
+- **In-hand sheet camera** (`tests/qa-held-shots.mjs`): the camera is placed in the body's own frame at that moment
+  (facing measured from the shoulders); the attack clip turns the body, so a fixed camera showed the character's back.
+
+### 2h. Capes — new shapes, reskins, banner-ready (2026-12-03, checklist item 5)
+Owner: "Generate some new capes, some with new distinct models, others as reskins", no tattered ones; banner-ready.
+| Shape (`tb_prop.py cape_shape`) | What | Capes |
+|---|---|---|
+| `cape_mantle` | short capelet round the back and over the shoulders, rounded hem (longest at the back), a fur roll round the neck (rigid) and a fur hem roll (cloth); `build.length` 0.38, `span` 86° | Frostpine, Marigold Court, Bramblewood |
+| `cape_split` | long riding cape split from `build.split` (0.42 of the length) into two pointed tails; the slit's top is a point | Kestrel Riding, Tidewatch, Duskmoor |
+| `cape_hooded` | full cloak (wider, wraps further round than the wayfarer) + the hood DOWN: a cowl rolled round the neck and the hood's bag flat on the upper back (both rigid) — works under every helmet | Greywatch, Sandstride, Hollowlight |
+| `cape_wayfarer` (old) | the long sheet; reskins painted with a clean hem (`seeThrough` off) | Harrowfield, Stormcrest (+ the old Wayfarer, Crimson Herald) |
+- **Fit:** `back_fit()` measures both upper bodies in the cape socket's frame (the woman / 0.93 like her socket) as one
+  mesh of the torso, neck, collarbones and only the TOP of the upper arms (the rest pose is a T-pose — a cape shaped round
+  arms held out is wrong in every clip); `fit_grid` / `fit_line` push the sheet and the rolls 2–4.5 cm outside both and
+  smooth them (push alone left the rolls lumpy).
+- **Rigid pieces:** faces made inside `mark()` get the face layer `rigid`; `split_rigid()` (bake and clay) puts them in
+  their own node `rigid`, which `js/cloth.js` leaves on the holder (the first try: the cowl rode the cloth grid and was
+  flattened into the cloak). bmesh faces are new Python objects on every access — never keep them in a set.
+- **Cloth:** `place.cloth.split` (share of the height): below it the grid's middle links are cut and each tail's points
+  use only their own side's columns (cols must be even), so the two tails swing apart over the legs. Mantle: `pinRows 2`,
+  stiffer (0.02), colliders torso + shoulders + arms.
+- **Pauldrons:** `js/tabard.js shoulderSpheres()` turns every worn shoulder piece into a sphere collider for the cloth
+  (centre of its model's box, radius 0.9 × the mean half size). The first try used the box's bounding sphere (0.2 m) and
+  every cape bunched up on the shoulders; and a mirrored (right) socket has a negative scale — use `getMaxScaleOnAxis()`.
+  Capes go UNDER the pauldrons (the mantle tucks under big plate shoulders, as layered armour does).
+- **Banner-ready:** props.json `brand: { centre: [x, z], size: [w, h], shape }` (metres, on the outside of the back) on
+  every cape — the field where a crest or banner will be painted later; the paintings leave it as a plain bordered panel
+  (some with a small default motif). `tb_prop.py bake` writes its box in the prop's texture to
+  `models/props/brands.json` (`uv` [u0, v0, u1, v1], Blender v-up) for the coming banner painter. No banner system yet.
+- **View note:** a cape's FRONT clay view is the lining (the side against the back), the BACK view the outside: props
+  carry a `viewNote` saying so, so Codex paints the borders and the field on the outside.
+- **Check:** `tests/qa-cape-shots.mjs [out] [ids]` (`CAPE_SETS=` to pick the outfits): every cape on both bodies over the
+  four pilot sets (pauldrons + headpieces), idle back / idle front / run / attack, cloth stepped at 60 fps; prints the
+  share of cape points inside the body capsules (shrunk 1 cm) → `shots/capes/capes_<n>.png` + `capes_report.json`.
+  `tests/data.test.js` "capes": every cape cloth, banner-ready, the new ones not tattered, split capes with even columns.
+
+### 2i. Banners — branded areas (2026-12-03, checklist item 6)
+A banner (`js/banner.js`) is painted only over an item's **branded area** (`data/brand-areas.json`), in the shader — no
+repaint, no bake, no new model:
+- **Records**: `props.<prop id>.fields[]` — `face` (`+z` = the front of a shield / tabard in the prop file, `-z` = the outside of a
+  cape), then ONE of: `hull` (the outline of every face looking that way, pulled in by `inset` metres so the rim stays as
+  painted — shields), `box` (their bounding box, pulled in — tabard panels and flaps, with `node` front / back), or
+  `centre` + `size` (+ `shape`, `fill`) — capes, copied from props.json `brand` (the crest field); `emblem: true` grows the field
+  past it to cover an older painted emblem (Wayfarer tree, Crimson Herald stag). `hole` leaves a boss as painted. `chest.<item>`:
+  a crest per body (`centre` [x, y] / `size` in the rest pose, metres; the torso_upper texture box only).
+- **Runtime** (`js/brand.js`): `prepareProp` gives each geometry an attribute `brandP` = (across, up, facing, field) from the
+  REST shape (so the field rides cloth, flap swing and bones); `brandMaterial` patches the Lambert map step (one shader,
+  `customProgramCacheKey`); `applyBanner` swaps a banner atlas (one tile per field, drawn by `paintBanner` in the field's own
+  shape) and a few uniforms. The colour = banner × (the painting's light blurred to ~32 px ÷ the field's mean light) × (the
+  painting's fine texture)^`detail`, front faces only. A prop is brandable when it has a record; an item when one of its props
+  does (`isBrandable`, rebuilt fal items by their `held_<id>` file).
+- **Knobs**: `blur` (texture size ÷ 2^blur is the light's blur: shields 3 = 64 px → 8 px light, so the old emblem does not
+  ghost through; cloth 5) and `detail` (shields 0.12, cloth 0.45, chest 0.3).
+- **A new brandable item**: one line in brand-areas.json (a shield: `{"face":"+z","hull":true,"inset":<rim m>,"blur":3,"detail":0.12}`;
+  a cape: its props.json `brand`), then `node avatar-3d/tabard/tests/qa-banner-shots.mjs` and look at `shots/banners/items_*.png`
+  (rim untouched? field covers the old emblem? no ghost?). `tests/banner.test.js` fails when a shield / cape / tabard prop has
+  no record.
+- **Banner nits (2026-12-03, after 232f4bce):** (1) *Ghost emblems* — the Tattered Wayfarer's tree and the Crimson Herald's
+  stag showed round a pale banner (the antlers and leaves reach past the field, and the painting's light under the field
+  still held the emblem). Fix: an emblem-free copy of the painting, `models/props/<id>_plain.webp`, made by
+  `tools/plain_emblem.py` (the gold emblem found by colour inside a box, grown over its outline and shadow, filled from
+  the cloth round it, soft cloth streaks added; boxes per prop in `JOBS`; it writes `build/<id>_plain_mask.png` to look
+  at); brand-areas.json `props.<id>.plain` names it and `brandItem` (js/brand.js) swaps it in as the map while a banner
+  shows, the old painting with no banner. A new prop with a big painted emblem: add a `JOBS` box, run it, add `plain`.
+  (2) *Dark band at the top of the long shields* (Almond Kite, Kite shield, a little Bluefield and Bastion) — NOT a
+  texture seam: ray picks showed it was the Highmoor pauldron coming through the top of the shield with the arm hanging.
+  The shield sockets now sit 10.5 cm out from the forearm's middle (was 6.5) and 5 cm toward the hand
+  (`SHIELD_OUT` / `SHIELD_SLIDE` in tb_prop.py, both the own `forearm_l` anchor and the fal `forearm_l` grip; then
+  `tb_prop.py -- sockets`). Checked: every shield clean over Highmoor in the banner sheet. Also the banner's light now
+  comes from a 128² **light map** per prop (`lightMap` in brand.js): the painting's light blurred only over the field's
+  own faces in texture space, so the black background and other parts next to the field's island (shield tops sit on
+  the texture's edge) never darken it; same blur strength as the old mip lookup (sigma = 128 / 2^blur / 2).
+- Rules learned: the hull includes rim teeth and spikes (the Scrap Buckler needs a 10 cm inset); an old painted emblem bigger
+  than the field shows round the banner (grow the field, `emblem`); blurring the light less than ~8 px lets a bright emblem
+  ghost through a pale banner.
+- **Raised pieces under a banner (2026-12-03, weapons-round nits):** the Studded Targe's 26 iron studs and the Ridged Pavise's
+  spine stood out of every banner as bumps and a stripe (their shading, not their paint). `tools/banner_hide.py` moves those
+  parts of the baked prop (connected parts picked by size and place, `JOBS`) into a child node `banner_hide`; `tabard.js
+  brandProp` hides it while the prop shows a banner and shows it again with none. `tools/bake-props.sh` re-splits after a
+  bake. Their painted studs / ridge / chevron also have emblem-free copies (`plain_emblem.py` kinds `studs`, `offblue`;
+  brand-areas `plain`), so nothing of them comes through the banner's light either. Re-shot: `shots/banners/items_*_4.png`.
+
+### 2j. Weapons round — Chibi 2.6 picks + new designs (2026-12-03, checklist items 4 + 7)
+Owner: "generate about 3 more of each type of weapon and held accessory" and "look at the accessories and weapons
+generated for chibi 2.6 and recreate the best ones for tabard". Chibi 2.6 weapons are code-built three.js meshes skinned
+into the body (not Blender files), so they were **recreated** with the `held` pieces (§2g), not converted.
+- **53 new props / items**, ids `wpn_<type>_<name>`, props.json `round: "weapons-2026-12-03"`, `type`, and `chibi: <Chibi
+  part id>` when recreated from Chibi 2.6 (41 of them; 12 original designs fill the gaps). Per type: sword, axe, mace,
+  dagger, spear, bow, crossbow, two-handed sword / axe / hammer, shield, orb, tome, quiver, lantern 3 each; staff 4,
+  wand 4. Items: same id, `slot` mainhand or offhand, `attach` the prop. The entries are written by `tools/weapons-round.mjs` (the piece lists live there; edit there and re-run).
+- **Holding:** one-handers `place: {anchor: "grip", grip: "palm_r"}` (the Tabard 18° grip); spears, staffs and every
+  two-hander `grip: "pole_r"` + item `hold: "pole"` (the shaft square to the forearm, elbow bent while carrying — what fal
+  items get by length, §2c, given explicitly here because `attach` props are not measured); bows `palm_l` + item
+  `turn: 180` (built string on +X like the fal bows); orbs, tomes, lanterns `palm_l` in the **off hand**; shields
+  `anchor: "forearm_l"` (the moved shield socket, §2i "Banner nits"); quivers `anchor: "upper_back"` (the cape socket:
+  the tube across the back, arrows over the right shoulder), off hand slot, so a bow (main hand, left fist) and its
+  quiver go together.
+- **New build parts:** shield outline `notched` (a heater with a lance notch), `tower` takes `W` / `Z0` / `Z1`, parts
+  `ridge` (a raised spine down a pavise) and `studs` (two rings of round studs on a targe). The three shields have brand
+  areas (banners) in data/brand-areas.json.
+- **Bug fixed in `held_piece`** (found on the quivers): the piece's own points were found as "not in a set of the old
+  BMVert objects", which missed after `subdivide_edges` (boxes) — so a later turned / moved / mirrored piece turned
+  earlier pieces again (the quiver's arrows sprayed round the back; mirrored guards duplicated the whole sword). Now the
+  new points are the ones appended after the piece started. The 43 fal-rebuild props were built before the fix: some may
+  carry hidden duplicate geometry (extra triangles, same look); rebuilding one changes its shape and needs a repaint.
+- **Review:** `shots/chibi-weapons/chibi_before_after_*.png` (`tests/qa-chibi-thumbs.mjs` builds each Chibi original the Armory's way — a Chibi 2.6 body with the item minus the body without it, drawn alone and lit → `build/chibi_thumbs/`; then `blender -b --python
+  tools/blender/tb_chibi_sheet.py` lays Chibi | Tabard front + side), `shots/weapons-round/in_hand_*.png`
+  (`tests/qa-weapons-shots.mjs`: both bodies, idle + attack, from the front; off-hand items with an Arming Sword, quivers
+  from the back with a Yew Longbow).
+- **Codex:** ~1 min a prop, two painters at a time. Bows still trip the violence filter now and then: say "decorative …
+  bow for target shooting" in `kind` and keep words like "hunting" / "war" out of `look`.
+- **Held size (2026-12-03, lead look):** lanterns and tomes read small in the hand at game zoom. `props.json place.scale`
+  (uniform, about the grip) draws a held piece bigger without a rebuild: 1.15 on the three lanterns, the Sealed Folio and the
+  Chained Grimoire, 1.1 on the Open Codex (wide open pages: at 1.2 it cut into the hip in the run), 1.2 on the Bound tome.
+  Checked with `tests/qa-held-poke.mjs` (the item's points against the posed body — hand and forearm left out — over idle /
+  walk / run / attack, at its size and at size 1) and the in-hand sheet `shots/weapons-round/scale/in_hand_1.png`.
+  **Known, mostly from before the resize:** in the RUN clip the off hand swings through the hip, so a lantern sinks into the
+  thigh by 16–33 % of its points at size 1 as well (17–32 % now); the Cresset Lantern also touches the thigh at idle / walk
+  (9–14 % at size 1, 11 % now). Open Codex in the run: 8 % → 21 % (man), 2 % → 4 % (woman); Sealed Folio at a walk 5 % → 8 %.
+  The fix is a hand offset for lanterns (hang them further out) or a calmer off hand in the run, not size.
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
@@ -184,7 +456,7 @@ trousers outfit) → export → prop places → publish textures (≈4–8 min f
 |---|---|---|
 | Mesh health | `tb_qa.py` | holes, inside-out faces, loose bits, stray objects |
 | Proportions | `tb_measure.py` vs `data/proportions.json` | oversized hands, wrong head count, shoulders |
-| Poke-through | `tests/qa-poke.mjs` | body through robe/cuffs in every clip; saves `build/qa_poke_*.png` at the worst moment, poking points in red |
+| Poke-through | `tests/qa-poke.mjs` | body through robe/cuffs in every clip, and through the armour bands (belts, bracers, glove + boot cuffs: cases `prop:<id>`, §2f); saves `build/qa_poke_*.png` at the worst moment, poking points in red; `QA_POKE_ONLY=<text>` re-runs only matching cases (and keeps the report) |
 | Turntables | `tests/qa-shots.mjs` | 9 angles × idle/walk per body × outfit → `shots/qa/` |
 | Item close-ups | `tests/qa-props.mjs` | every helm/hat/pauldron/cape/shield/weapon (fal too), 4 angles → `shots/qa/props_<slot>_<body>.png` |
 | Head clearance | `tb_prop.py build` / `check` POKE | head points through a helm/hat on either body (`build/prop_<id>_poke.json`) |

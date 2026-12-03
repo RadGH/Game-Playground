@@ -1,5 +1,6 @@
-// Wyrmroad's save on this device (docs/ARCH.md "Save"): every hero with their gear, bag, gold, level, story and play
-// time. localStorage key `wyrmroad.save.v1`, wrapped so a blocked store never breaks the game; the account copy
+// Wyrmroad's save on this device (docs/ARCH.md "Save"): every hero with their gear, bag, gold, level, story, play
+// time and saved Tabard look preset (hero.preset, js/render/tabard-look.js). The
+// localStorage key is `wyrmroad.save.v1`, wrapped so a blocked store never breaks the game; the account copy
 // (shared/rgs-cloudsave.js) carries the same key and describeSaves() tells the "which save?" choice what each side holds.
 // Settings live per device in their own key (they never travel to another device).
 //
@@ -13,6 +14,9 @@
 // `reached` is the index on THE HERO'S OWN ROAD (routeFor), always worked out again from done + choices.
 import { starterGear, levelFor, SLOTS } from './sim/items.js';
 import { normStory, progressOf } from './sim/route.js';
+import { normalizePreset, PRESET_FORMAT } from '../../../avatar-3d/tabard/js/preset.js';
+import { presetFromLook } from './render/tabard-look.js';
+import { encodeBanner } from '../../../avatar-3d/tabard/js/banner.js';
 
 export const SAVE_KEY = 'wyrmroad.save.v1';
 export const SETTINGS_KEY = 'wyrmroad.settings.v1';
@@ -28,10 +32,11 @@ let uidN = 0;
 const uid = () => `h${Date.now().toString(36)}${(++uidN).toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 
 /** A brand-new hero: level 1, the class's starter kit, its first two spells (the second unlocks at its level). */
-export function newHero(data, { name, cls, look = {} }) {
+export function newHero(data, { name, cls, look = {}, preset = null }) {
   const C = data.classes.classes[cls];
+  const nm = String(name || C.name).slice(0, 16);
   return {
-    id: uid(), name: String(name || C.name).slice(0, 16), cls, look: JSON.parse(JSON.stringify(look)), level: 1, xp: 0, gold: 0,
+    id: uid(), name: nm, cls, look: JSON.parse(JSON.stringify(look)), preset: heroPreset({ name: nm, look, preset }), level: 1, xp: 0, gold: 0,
     gear: starterGear(data.items, cls), bag: [], spells: C.spells.slice(0, 2),
     story: normStory({}), playTime: 0, best: {}, shop: { turn: 0, stock: [] }, created: Date.now(),
   };
@@ -54,8 +59,19 @@ export function fixHero(data, h) {
   for (const s of SLOTS) if (okItem(h.gear?.[s])) out.gear[s] = h.gear[s];
   // heroes made before 2026-11-20's fix kept their skin only in skin.color, which the 3D body never read
   if (out.look.skin?.color && out.look.body && !out.look.body.skin) out.look.body.skin = out.look.skin.color;
+  // the saved Tabard look preset (2026-12-03): kept as saved; heroes from before get one made from their look. The banner
+  // lives in the preset; the look carries its short code for drawing (a look that lost it gets it back from the preset)
+  out.preset = heroPreset({ name: out.name, look: out.look, preset: h.preset });
+  if (out.preset.banner && !out.look.banner) { out.look.banner = encodeBanner(out.preset.banner); out.look.bannerOn = out.preset.bannerOn.join(' '); }
   if (!out.spells[0]) out.spells[0] = C.spells[0];
   return out;
+}
+/** A hero's Tabard look preset (avatar-3d/tabard/js/preset.js): the saved one, else one made from the Chibi look
+ *  (worn Chibi parts become 'chibi26' refs; the creator adds the Tabard items when the high-detail data is loaded). */
+export function heroPreset({ name = null, look = {}, preset = null } = {}) {
+  const p = preset && typeof preset === 'object' && preset.format === PRESET_FORMAT ? normalizePreset(preset) : presetFromLook(null, look || {});
+  if (name) p.name = String(name).slice(0, 40);
+  return p;
 }
 const okItem = it => !!it && typeof it === 'object' && typeof it.base === 'string' && typeof it.uid === 'string';
 

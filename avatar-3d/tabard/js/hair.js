@@ -407,6 +407,7 @@ function buildLocks(B, K, P) {
   const roots = rootsOf(P), segs = P.segs || 5;
   roots.forEach(([th0, ph], i) => {
     const th = K.below ? K.clamp(Math.max(th0, K.below(th0, ph, P.lift ?? 0.007)), ph) : th0;   // under a hat: from under the rim
+    if (K.below && K.line && Math.abs(ph) < 60 && th > K.line(ph) + 2) return;   // would start on the bare forehead: dropped
     const j = P.jitter ? (hash(i, 7) - 0.5) * P.jitter : 0;
     const swing = (Array.isArray(P.swing) ? P.swing[0] + (P.swing[1] - P.swing[0]) * (roots.length > 1 ? i / (roots.length - 1) : 0.5) : P.swing || 0) + j * 20;
     const root = K.S(th, ph, P.lift ?? 0.007, !!P.outer);
@@ -741,6 +742,11 @@ export async function createHair(ctx) {
     }
     const Ph = { rest: [], pin: [], pull: [], rad: [], links: [], chains: [] };
     const covered = r === 'under';
+    // the style's own hairline: under a hat a front lock pushed down below it would hang over the bare forehead and eyes
+    // (armour pilot 2026-12-02: the short style's fringe locks under the kettle helm, circlet and tiara showed as dark
+    // slashes across the face) — buildLocks drops those instead
+    const capP = style.pieces.find(p => p.kind === 'cap');
+    K.line = covered && capP ? hairline(capP.line || [56, 64, 92, 76, 118, 145], capP.skew || 0) : null;
     for (const P0 of style.pieces) {
       const P = covered && P0.under ? { ...P0, ...P0.under } : P0;   // `under`: this piece's knobs under a hat
       if (covered && P.hat === 'drop') continue;

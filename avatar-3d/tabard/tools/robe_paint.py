@@ -25,7 +25,8 @@ body = sys.argv[1]
 REG = json.load(open(os.path.join(T, "data", "regions.json")))
 ITEMS = json.load(open(os.path.join(T, "data", "items.json")))["items"]
 # outfits that have trousers under the skirt (their robe must not copy the legs); a gown-like outfit is left out
-TROUSERS = {"cloth", "leather", "plate", "mail"}
+TROUSERS = {"cloth", "leather", "plate", "mail", "bellflower_robe"}   # bellflower_robe: a plain skirt below the waist (2026-12-02)
+FLECKS = {"bellflower_robe"}   # plain skirts: small light spots are flecks (2026-12-03)
 SEAM_PX = 24          # vertical features narrower than this (in the 512-wide box ≈ 360°) are seams
 FRONT_KEEP = (40, 0.45)   # kept as painted: ± this many px round the box's middle (the front), top share of the rows
 x0, y0, w, h = REG["geosets"]["robe"]["rect"]
@@ -59,6 +60,16 @@ for outfit in robe_outfits:
     prot = (np.abs(xx - iw / 2) < FRONT_KEEP[0]) & (yy < ih * FRONT_KEEP[1])
     prot = ndi.gaussian_filter(prot.astype(np.float32), 3)[..., None]
     out = out * (1 - prot) + inner * prot
+    # stray light flecks (2026-12-03, Bellflower: two cream dabs on the skirt at hip height, the sash's tails projected
+    # onto the skirt): any small spot much lighter than the cloth around it (a wide median) takes the cloth's colour —
+    # also inside the kept front panel. Only for FLECKS (a plain skirt): on the Wanderer's Robe it ate the gold pendant. Big light shapes (a hem band across, a wide panel) are wider than the median.
+    bg = ndi.median_filter(out, size=(25, 41, 1), mode="nearest") if outfit in FLECKS else out
+    light = (out.mean(axis=2) - bg.mean(axis=2)) > 20
+    lab, nl = ndi.label(light); sizes = ndi.sum(light, lab, range(1, nl + 1))
+    small = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s < 900])
+    fl = ndi.gaussian_filter(ndi.binary_dilation(small, iterations=3).astype(np.float32), 1.5)[..., None]
+    out = out * (1 - fl) + bg * fl
+    print(f"RES robe {body}/{outfit}: {int(small.sum())} px of light flecks cleaned")
     res = box.copy(); res[m:h - m, m:w - m] = out
     res[:m] = res[m]; res[h - m:] = res[h - m - 1]; res[:, :m] = res[:, m:m + 1]; res[:, w - m:] = res[:, w - m - 1:w - m]
     atlas[y0:y0 + h, x0:x0 + w] = res.astype(np.uint8)

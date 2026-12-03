@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "url": "https://v3b.fal.media/files/b/0ab4f556/cwR6oLVDScb8B1YI_G-C8_2ce152cfd02f47638751adfb23be4697.png",
+   "content_type": "image/jpeg",
+   "file_name": null,
+   "file_size": null,
+   "width": 1248,
+   "height": 832
+  }
+ ],
+ "timings": {},
+ "seed": 525505340,
+ "has_nsfw_concepts": [
+  false
+ ],
+ "prompt": "Turn this adult goat into a young baby goat (a kid) only a few weeks old. Remove the horns completely so the head is smooth and hornless, and remove the beard. Give it long soft floppy ears that hang down beside its head, a big head for its body with big eyes, a short small body and long thin legs. Keep everything else the same: the same side three-quarter view facing left with the whole animal in the picture, all four legs clearly apart and fully visible down to the hooves, the same colours and markings, the same low-poly hand-painted game-art style, the same plain light-grey background."
+}

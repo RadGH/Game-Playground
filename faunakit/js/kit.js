@@ -25,7 +25,7 @@
 //   planValleyBirds({ area, ponds, roofs, fences, trees, season, time, geeseV }) → makeValleyBirds(plan, { groundAt })   a farm
 //                                      valley's birds: the idle (perch, peck, swim, one arc to a roof / fence / tree / pond), no swarm
 //   createPoser(group, rig).play('lie' | 'sleep' | 'eat' | 'drink' | 'stand' | 'lean' | 'shake' | 'startle' | 'hop_up')   farm pose clips
-//   loadYoung('calf' | 'lamb' | 'piglet' | 'kid' | 'foal', { groundAt })   young ones by bone scale — import js/young.js itself (it
+//   loadYoung('calf' | 'lamb' | 'piglet' | 'kid' | 'foal', { groundAt })   young ones: calf / kid / foal own models, lamb / piglet by bone scale — import js/young.js itself (it
 //                                      loads data/rigs.json like js/models.js); chicks / ducklings: makeBird('chick' | 'duckling')
 //   createFarmAnimals({ buildings, pastures, ponds, obstacles, seed })   farm animals' days (js/farm.js, pure): out on fair days, in at
 //                                      rain / dusk, herds through pasture gates, the young with their mother, the dog's dusk round

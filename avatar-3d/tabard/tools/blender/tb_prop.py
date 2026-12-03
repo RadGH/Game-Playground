@@ -554,7 +554,9 @@ def arc_pts(c, R, a0, a1, steps, plane="xz", rz=None):
 
 
 def held_piece(bm, pc):
-    k = pc["k"]; before = set(bm.verts)
+    # the piece's own points are the ones added after this count (bmesh appends): a set of the old BMVert objects missed
+    # some after subdivide_edges, and every later turned piece turned earlier pieces again (weapons round 2026-12-03, quivers)
+    k = pc["k"]; bm.verts.ensure_lookup_table(); n_before = len(bm.verts)
     if k == "rod":
         # a turned shaft / grip / haft: z0..z1, radius r0 -> r1, bumps [[z, extra r, width]], wob (gnarled wood:
         # metres the centre line wanders), sq [sx, sy] (an oval section), n sides
@@ -661,7 +663,7 @@ def held_piece(bm, pc):
         r = bmesh.ops.create_cube(bm, size=1.0)                     # the rounded spine
         for v in r["verts"]: v.co = c + Vector((-w / 2 + v.co.x * 0.02, v.co.y * (d + 0.006), v.co.z * (h + 0.004)))
         subdivided(bm, r["verts"], 1)
-    new = [v for v in bm.verts if v not in before]
+    bm.verts.ensure_lookup_table(); new = [bm.verts[i] for i in range(n_before, len(bm.verts))]
     sm = pc.get("smooth", k in ("rod", "ball", "sweep", "arc", "ring", "spikes"))
     for f in {f for v in new for f in v.link_faces}: f.smooth = sm
     if pc.get("rot") or pc.get("tilt") or pc.get("roll") or pc.get("at"):

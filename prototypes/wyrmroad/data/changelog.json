@@ -1,12 +1,22 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-smoother-swings",
+   "date": "2026-12-03",
+   "title": "Smoother swings and a steadier run",
+   "items": [
+    "With detailed models on, the Vanguard’s great sword swings come from over the left shoulder down past the right leg, the overhead cleave lifts in front first, and both hands stay on the grip through sweeps and spins.",
+    "Sword slashes wind up, step in and follow through, then settle back into the stance; spells are cast with the weapon hand.",
+    "Heroes run with longer, calmer strides, arms out from the body. A cape over a tabard no longer shows the back flap through it, and an open mask comes off."
+   ]
+  },
+  {
    "id": "2026-12-03-helmet-cape-switches",
    "date": "2026-12-03",
    "title": "Show or hide your helmet and cape",
    "items": [
     "Settings has three new switches for your hero: Show helmet, Show cape and, while the helmet shows, Face cover open. They show on the detailed models.",
-    "Face cover open raises a visor or pulls a mask down to the neck; closed great helms stay shut. Your hero keeps the choice, it changes at once in the middle of a chapter, and in online play the others see it too."
+    "Face cover open raises a visor or takes a mask off; closed great helms stay shut. Your hero keeps the choice, it changes at once in the middle of a chapter, and in online play the others see it too."
    ]
   },
   {

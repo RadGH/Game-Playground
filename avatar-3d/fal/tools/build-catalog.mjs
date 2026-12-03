@@ -62,6 +62,9 @@ for (const [id, g] of Object.entries(gear.items)) {
   } else {
     it.file = `models/final/props/${id}.glb`;
     if (!existsSync(join(ROOT, it.file))) continue;
+    // rebuilt as a Tabard prop (2026-12-03, owner: "fal.ai cannot do static models"; avatar-3d/tabard WORKFLOW §2g):
+    // gear.json rebuilt = the new model's path from here. Same id and grip; the fal model stays as falFile (reference).
+    if (g.rebuilt && existsSync(join(ROOT, g.rebuilt))) { it.falFile = it.file; it.file = g.rebuilt; it.rebuilt = 'tabard'; it.gripShift = 0; }
     it.grip = g.grip; it.triangles = glbTriangles(it.file); it.kb = kb(it.file);
   }
   items.push(it);

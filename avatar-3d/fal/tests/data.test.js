@@ -60,7 +60,8 @@ test('every enemy has a role, a group, a real height and its weapons in the cata
 
 test('low poly: bodies about 3,000 triangles (big ones 4,500), new weapons 300-600', () => {
   for (const b of cat.bodies.filter(b => b.enemy && b.maker === 'Tripo P1')) assert.ok(b.triangles <= 4700, `${b.id}: ${b.triangles}`);
-  for (const it of cat.items.filter(i => i.kind === 'held')) assert.ok(it.triangles <= 650, `${it.id}: ${it.triangles}`);
+  // fal-made weapons 300-600; the Tabard rebuilds (2026-12-03, rebuilt: 'tabard') are code-built props: up to 1,400 (glTF count)
+  for (const it of cat.items.filter(i => i.kind === 'held')) assert.ok(it.triangles <= (it.rebuilt ? 1400 : 650), `${it.id}: ${it.triangles}`);
 });
 
 test('the Wyrmroad roster is all there', () => {

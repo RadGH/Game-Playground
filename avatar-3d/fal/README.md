@@ -5,6 +5,7 @@
 **Next:** the owner reviews the flagged models (`?review=1`) and decides each one: keep, redraw + remake, or leave to the game's kit model. Older: imp wings, bell maul, bounty hunter knees.
 **PATINA texture test (2026-12-02):** 8 seamless cloth / wall textures for US$0.33 — `patina/README.md`, picture `patina/comparison.png`.
 **PATINA round 2, bold cloth (2026-12-02):** 16 plaid / denim / stripe / check swatches for US$0.66 (13 keep, 3 drop, no creatures) — `patina/README.md` "Round 2", picture `patina/comparison-2.png`.
+**Held items rebuilt as Tabard props (2026-12-03, owner: "fal.ai cannot do static models"):** all 43 `kind: held` rows now load `../tabard/models/props/held_<id>.glb` (same id, grip; `gripShift: 0`; `rebuilt: 'tabard'`), set by `data/gear.json` `rebuilt` through `tools/build-catalog.mjs`; the fal model stays on disk as `falFile` (reference). How: `avatar-3d/tabard/WORKFLOW.md` §2g; review `avatar-3d/tabard/shots/fal-rebuild/`.
 **Parked:** dragon (owner: not yet); goblin-shaped armour; capes; finger bones; the remaining Chibi 2.6 catalog.
 
 ## Who uses these files

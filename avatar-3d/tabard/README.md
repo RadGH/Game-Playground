@@ -4,9 +4,12 @@
 > / glove: a shaft that hugs the leg or wrist and ends flush on the painted boot / glove, the fold, then a cuff that
 > widens all the way to a rolled top (no more loose rings round the shin); Highmoor and Stonereach cuffs colour-matched to
 > their boots and gloves; Bellflower skirt flecks, Highmoor's doubled back ridge and Nightjar's tall bandana fixed
-> (`WORKFLOW.md` §2f "Cuff polish"; `shots/armour-pilot/cuffs_before.png` / `cuffs_after.png`). **The fal.ai held items
-> are being rebuilt as Tabard props** (code + Codex paint, like the shields; same `fal:<id>` ids, old fal files kept as
-> `falFile`): `WORKFLOW.md` §2g, review `shots/fal-rebuild/`, per-item status in `agent/tabard-content-checklist.md` item 3.
+> (`WORKFLOW.md` §2f "Cuff polish"; `shots/armour-pilot/cuffs_before.png` / `cuffs_after.png`). **All 43 fal.ai held
+> items rebuilt as Tabard props** (3 shields, orb, tome, 2 bows, 36 weapons; modelled in code, Codex-painted like the
+> shields; same `fal:<id>` ids, so Oathwild / Wyrmroad / fal monsters pick them up; old fal files kept as `falFile`):
+> `WORKFLOW.md` §2g, review `shots/fal-rebuild/held_before_after_*.png` + `held_in_hand_*.png`, per item in
+> `agent/tabard-content-checklist.md` item 3 (four came out slim — bow, bone club, warhammer, totem — thicker builds wait
+> for a repaint).
 > Earlier 2026-12-02 (armour pilot, waiting for the owner's look before the other 12 sets): **four new armour
 > sets, levelling-gear style** — Bellflower (cloth: plum, cream and gold; a tiara), Nightjar (leather: charcoal and
 > oxblood; a bandana and bandit mask), Stonereach (mail: steel, forest green and bronze; a mail coif under a nasal

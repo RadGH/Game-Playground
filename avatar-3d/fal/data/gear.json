@@ -1021,21 +1021,24 @@
    "job": "sheet-weapons1",
    "grip": "palm_r",
    "length": 0.95,
-   "grip_at": 0.19
+   "grip_at": 0.19,
+   "rebuilt": "../tabard/models/props/held_sword.glb"
   },
   "axe": {
    "kind": "held",
    "job": "sheet-weapons1",
    "grip": "palm_r",
    "length": 0.75,
-   "grip_at": 0.2
+   "grip_at": 0.2,
+   "rebuilt": "../tabard/models/props/held_axe.glb"
   },
   "mace": {
    "kind": "held",
    "job": "sheet-weapons1",
    "grip": "palm_r",
    "length": 0.72,
-   "grip_at": 0.18
+   "grip_at": 0.18,
+   "rebuilt": "../tabard/models/props/held_mace.glb"
   },
   "staff": {
    "kind": "held",
@@ -1043,14 +1046,16 @@
    "grip": "palm_r",
    "tris": 600,
    "length": 1.75,
-   "grip_at": 0.45
+   "grip_at": 0.45,
+   "rebuilt": "../tabard/models/props/held_staff.glb"
   },
   "dagger": {
    "kind": "held",
    "job": "sheet-weapons2",
    "grip": "palm_r",
    "length": 0.42,
-   "grip_at": 0.2
+   "grip_at": 0.2,
+   "rebuilt": "../tabard/models/props/held_dagger.glb"
   },
   "bow": {
    "kind": "held",
@@ -1059,27 +1064,31 @@
    "tris": 600,
    "length": 1.3,
    "grip_at": 0.5,
-   "squeeze": false
+   "squeeze": false,
+   "rebuilt": "../tabard/models/props/held_bow.glb"
   },
   "shield": {
    "kind": "held",
    "job": "sheet-weapons2",
    "grip": "forearm_l",
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_shield.glb"
   },
   "gob-cleaver": {
    "kind": "held",
    "job": "sheet-goblin-weapons",
    "grip": "palm_r",
    "length": 0.85,
-   "grip_at": 0.2
+   "grip_at": 0.2,
+   "rebuilt": "../tabard/models/props/held_gob-cleaver.glb"
   },
   "gob-shiv": {
    "kind": "held",
    "job": "sheet-goblin-weapons",
    "grip": "palm_r",
    "length": 0.5,
-   "grip_at": 0.2
+   "grip_at": 0.2,
+   "rebuilt": "../tabard/models/props/held_gob-shiv.glb"
   },
   "gob-totem": {
    "kind": "held",
@@ -1087,13 +1096,15 @@
    "grip": "palm_r",
    "tris": 600,
    "length": 1.8,
-   "grip_at": 0.42
+   "grip_at": 0.42,
+   "rebuilt": "../tabard/models/props/held_gob-totem.glb"
   },
   "gob-buckler": {
    "kind": "held",
    "job": "sheet-goblin-weapons",
    "grip": "forearm_l",
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_gob-buckler.glb"
   },
   "spiked-club": {
    "kind": "held",
@@ -1101,7 +1112,8 @@
    "grip": "palm_r",
    "length": 0.85,
    "grip_at": 0.2,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_spiked-club.glb"
   },
   "cutpurse-knife": {
    "kind": "held",
@@ -1109,7 +1121,8 @@
    "grip": "palm_r",
    "length": 0.42,
    "grip_at": 0.16,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_cutpurse-knife.glb"
   },
   "guard-spear": {
    "kind": "held",
@@ -1117,7 +1130,8 @@
    "grip": "palm_r",
    "length": 2.1,
    "grip_at": 0.4,
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_guard-spear.glb"
   },
   "crossbow": {
    "kind": "held",
@@ -1126,7 +1140,8 @@
    "length": 0.75,
    "grip_at": 0.22,
    "tris": 600,
-   "squeeze": false
+   "squeeze": false,
+   "rebuilt": "../tabard/models/props/held_crossbow.glb"
   },
   "censer": {
    "kind": "held",
@@ -1134,7 +1149,8 @@
    "grip": "palm_r",
    "length": 0.8,
    "grip_at": 0.1,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_censer.glb"
   },
   "zealot-sickle": {
    "kind": "held",
@@ -1142,7 +1158,8 @@
    "grip": "palm_r",
    "length": 0.55,
    "grip_at": 0.2,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_zealot-sickle.glb"
   },
   "silver-longsword": {
    "kind": "held",
@@ -1150,7 +1167,8 @@
    "grip": "palm_r",
    "length": 1.15,
    "grip_at": 0.2,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_silver-longsword.glb"
   },
   "kite-shield": {
    "kind": "held",
@@ -1158,7 +1176,8 @@
    "grip": "forearm_l",
    "length": 0.95,
    "grip_at": null,
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_kite-shield.glb"
   },
   "hunter-hatchet": {
    "kind": "held",
@@ -1166,7 +1185,8 @@
    "grip": "palm_r",
    "length": 0.55,
    "grip_at": 0.18,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_hunter-hatchet.glb"
   },
   "glass-pipe": {
    "kind": "held",
@@ -1174,7 +1194,8 @@
    "grip": "palm_r",
    "length": 1.7,
    "grip_at": 0.45,
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_glass-pipe.glb"
   },
   "root-staff": {
    "kind": "held",
@@ -1182,7 +1203,8 @@
    "grip": "palm_r",
    "length": 1.75,
    "grip_at": 0.45,
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_root-staff.glb"
   },
   "bell-maul": {
    "kind": "held",
@@ -1190,7 +1212,8 @@
    "grip": "palm_r",
    "length": 1.25,
    "grip_at": 0.3,
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_bell-maul.glb"
   },
   "wraith-greatsword": {
    "kind": "held",
@@ -1198,7 +1221,8 @@
    "grip": "palm_r",
    "length": 1.5,
    "grip_at": 0.18,
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_wraith-greatsword.glb"
   },
   "gang-hook": {
    "kind": "held",
@@ -1206,7 +1230,8 @@
    "grip": "palm_r",
    "length": 0.6,
    "grip_at": 0.25,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_gang-hook.glb"
   },
   "officer-sabre": {
    "kind": "held",
@@ -1214,7 +1239,8 @@
    "grip": "palm_r",
    "length": 0.95,
    "grip_at": 0.18,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_officer-sabre.glb"
   },
   "lamplord-staff": {
    "kind": "held",
@@ -1222,7 +1248,8 @@
    "grip": "palm_r",
    "length": 1.95,
    "grip_at": 0.45,
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_lamplord-staff.glb"
   },
   "silver-rapier": {
    "kind": "held",
@@ -1230,7 +1257,8 @@
    "grip": "palm_r",
    "length": 1.05,
    "grip_at": 0.16,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_silver-rapier.glb"
   },
   "orc-axe": {
    "kind": "held",
@@ -1238,7 +1266,8 @@
    "grip": "palm_r",
    "length": 0.95,
    "grip_at": 0.2,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_orc-axe.glb"
   },
   "bone-club": {
    "kind": "held",
@@ -1246,7 +1275,8 @@
    "grip": "palm_r",
    "length": 1,
    "grip_at": 0.2,
-   "tris": 500
+   "tris": 500,
+   "rebuilt": "../tabard/models/props/held_bone-club.glb"
   },
   "minotaur-greataxe": {
    "kind": "held",
@@ -1254,7 +1284,8 @@
    "grip": "palm_r",
    "length": 1.6,
    "grip_at": 0.3,
-   "tris": 600
+   "tris": 600,
+   "rebuilt": "../tabard/models/props/held_minotaur-greataxe.glb"
   },
   "rusty-pitchfork": {
    "kind": "held",
@@ -1271,7 +1302,8 @@
    "length": 0.95,
    "grip_at": 0.18,
    "tris": 500,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_chief-axe.glb"
   },
   "warchief-cleaver": {
    "kind": "held",
@@ -1280,7 +1312,8 @@
    "length": 1.1,
    "grip_at": 0.13,
    "tris": 500,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_warchief-cleaver.glb"
   },
   "cultist-knife": {
    "kind": "held",
@@ -1297,7 +1330,8 @@
    "length": 1.7,
    "grip_at": 0.5,
    "tris": 600,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_hag-staff.glb"
   },
   "barrow-blade": {
    "kind": "held",
@@ -1306,7 +1340,8 @@
    "length": 1.5,
    "grip_at": 0.13,
    "tris": 600,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_barrow-blade.glb"
   },
   "ogre-club": {
    "kind": "held",
@@ -1331,7 +1366,8 @@
    "length": 0.38,
    "grip_at": 0.2,
    "tris": 500,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_ow-wand.glb"
   },
   "ow-sceptre": {
    "kind": "held",
@@ -1340,7 +1376,8 @@
    "length": 0.62,
    "grip_at": 0.22,
    "tris": 500,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_ow-sceptre.glb"
   },
   "ow-orb": {
    "kind": "held",
@@ -1349,7 +1386,8 @@
    "length": 0.3,
    "grip_at": 0.15,
    "tris": 500,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_ow-orb.glb"
   },
   "ow-tome": {
    "kind": "held",
@@ -1359,7 +1397,8 @@
    "grip_at": 0.5,
    "tris": 500,
    "round": "oathwild3",
-   "squeeze": false
+   "squeeze": false,
+   "rebuilt": "../tabard/models/props/held_ow-tome.glb"
   },
   "ow-warhammer": {
    "kind": "held",
@@ -1368,7 +1407,8 @@
    "length": 0.9,
    "grip_at": 0.15,
    "tris": 500,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_ow-warhammer.glb"
   },
   "ow-halberd": {
    "kind": "held",
@@ -1377,7 +1417,8 @@
    "length": 2.1,
    "grip_at": 0.4,
    "tris": 600,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_ow-halberd.glb"
   },
   "ow-quarterstaff": {
    "kind": "held",
@@ -1386,7 +1427,8 @@
    "length": 1.8,
    "grip_at": 0.45,
    "tris": 600,
-   "round": "oathwild3"
+   "round": "oathwild3",
+   "rebuilt": "../tabard/models/props/held_ow-quarterstaff.glb"
   },
   "ow-shortbow": {
    "kind": "held",
@@ -1398,7 +1440,8 @@
    "squeeze": false,
    "round": "oathwild3",
    "review": "problem",
-   "reviewNote": "The bowstring did not come through (thin strings vanish in Trellis); the wood is fine."
+   "reviewNote": "The bowstring did not come through (thin strings vanish in Trellis); the wood is fine.",
+   "rebuilt": "../tabard/models/props/held_ow-shortbow.glb"
   }
  },
  "bodyFit": {

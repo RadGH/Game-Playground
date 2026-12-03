@@ -306,11 +306,7 @@
   "mace_thornhead": {
    "slot": "mainhand",
    "name": "Thornhead Morningstar",
-   "fal": "mace",
-   "shrinkAbove": {
-    "k": 0.65,
-    "from": 0.05
-   }
+   "fal": "mace"
   },
   "bow_horn": {
    "slot": "mainhand",
@@ -357,39 +353,22 @@
   "fal:spiked-club": {
    "slot": "mainhand",
    "name": "Spiked Club",
-   "fal": "spiked-club",
-   "shrinkAbove": {
-    "k": 0.75,
-    "from": 0.05
-   }
+   "fal": "spiked-club"
   },
   "fal:bone-club": {
    "slot": "mainhand",
    "name": "Bone Club",
-   "fal": "bone-club",
-   "shrinkAbove": {
-    "k": 0.7,
-    "from": 0.05
-   }
+   "fal": "bone-club"
   },
   "fal:guard-spear": {
    "slot": "mainhand",
    "name": "Lantern Spear",
-   "fal": "guard-spear",
-   "_shrinkDoc": "Owner 2026-11-27: the spear head was twice too big (same as the mace). The collar + blade start ~0.48 m up the file (the fist is at 0): only that part is halved, the shaft keeps its length.",
-   "shrinkAbove": {
-    "k": 0.5,
-    "from": 0.48
-   }
+   "fal": "guard-spear"
   },
   "fal:gob-cleaver": {
    "slot": "mainhand",
    "name": "Rusty Cleaver",
-   "fal": "gob-cleaver",
-   "shrinkAbove": {
-    "k": 0.8,
-    "from": 0.05
-   }
+   "fal": "gob-cleaver"
   },
   "tiara_bellflower": {
    "slot": "head",

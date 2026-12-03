@@ -285,7 +285,17 @@ townsfolk, Wyrmroad's high-detail heroes) and `avatar-3d/fal/js/fal.js` (monster
   tools/paint.mjs prop held_<id>` → `tools/bake-props.sh held_<id>` → switch the catalog row (`file`, `falFile`,
   `gripShift`, `triangles`, `kb`) → `blender -b --python tools/blender/tb_held_sheet.py -- <id>` (before / after sheet,
   `shots/fal-rebuild/`) and a look in the dressing room (`fal:<id>` in the hand slots) → `tools/qa.sh`.
-- Review: `shots/fal-rebuild/held_before_after_*.png` (old fal | new, front + side, same scale), `held_in_hand_*.png`.
+- Review: `shots/fal-rebuild/held_before_after_*.png` (old fal | new, front + side, same scale), `held_in_hand_*.png`
+  (`tests/qa-held-shots.mjs`: both bodies, idle + attack; an item that names the fal id — `bow_horn`, `mace_thornhead` —
+  is worn by that name).
+- Rules learned (2026-12-03, first round, all 43): **build them chunky** — the code-built pieces came out slimmer than
+  the fal originals at the same length (bows, bone club, warhammer head, totem skull, crossbow stock); a WoW-style weapon
+  reads by its head and its thickness, so start heads ~1.3× and shafts 2.5–3 cm across. Check the clay sheet
+  (`ref/prop_<id>/base.png`) before painting: a reshape after painting means a repaint (the bake refuses a painting made
+  for another shape: "expected sequence size"). Codex paints one prop in ~5 min; two painters in parallel are fine (not a
+  heavy job). It can refuse ("moderation_blocked … violence" once on a bow — a retry passed) and the ChatGPT plan has a
+  usage limit (hit after ~60 prop paintings in one night): `paint.mjs` then fails "no aligned painting after 3 tries"
+  and leaves the OLD painting in place, so put the shape back or wait for the reset.
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the

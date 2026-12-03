@@ -260,5 +260,5 @@ test('armour pilot: belt and bracers are their own slots, every new set is compl
   const heads = pilots.map(([, s]) => P[I.items[s.items.find(x => I.items[x].slot === 'head')].attach]);
   assert.equal(new Set(heads.map(h => `${h.build?.shape}/${(h.build?.parts || []).join('+')}`)).size, 4, 'two pilot heads share a shape');
   for (const [id, it] of Object.entries(I.items)) for (const g of it.hideWith || []) assert.ok(R.geosets[g], `${id}: hideWith names unknown piece ${g}`);
-  for (const [id, p] of Object.entries(P)) assert.ok(['palm_r', 'forearm_l', 'head', 'head_back', 'shoulder', 'upper_back', 'belt', 'chest', 'waist', 'forearm', 'shin'].includes(p.place.anchor), `${id}: unknown anchor ${p.place.anchor}`);
+  for (const [id, p] of Object.entries(P)) assert.ok(['palm_r', 'forearm_l', 'head', 'head_back', 'shoulder', 'upper_back', 'belt', 'chest', 'waist', 'forearm', 'shin', 'grip'].includes(p.place.anchor), `${id}: unknown anchor ${p.place.anchor}`);
 });

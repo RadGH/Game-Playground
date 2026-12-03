@@ -851,6 +851,4748 @@
     "box": "leg_lower_l",
     "k": 0.8
    }
+  },
+  "held_shield": {
+   "name": "Almond Kite",
+   "kind": "shield",
+   "texture": 512,
+   "build": {
+    "shape": "shield",
+    "outline": "almond",
+    "parts": []
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "forearm_l"
+   },
+   "fal": "shield",
+   "look": "a long almond-shaped knight's shield, pointed at the top and the bottom: the FRONT painted pale sky blue with a bold white spread-winged eagle in the middle, a thick polished steel rim with rivets all round; the BACK plain dark wood planks with a leather arm strap and iron bands"
+  },
+  "held_gob-buckler": {
+   "name": "Scrap Buckler",
+   "kind": "shield",
+   "texture": 512,
+   "build": {
+    "shape": "shield",
+    "outline": "round",
+    "R": 0.27,
+    "parts": [
+     "boss",
+     "spike",
+     "scrap"
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "forearm_l"
+   },
+   "fal": "gob-buckler",
+   "look": "a crude round goblin buckler of scrap: the FRONT is dented rusty iron patched with mismatched riveted metal plates (rust-orange, dull grey, one bronze), smeared with a rough red war-paint stripe, a domed iron boss with a short spike in the middle, jagged iron teeth round the rim; the BACK rough dark planks with a frayed rope strap"
+  },
+  "held_kite-shield": {
+   "name": "Kite shield",
+   "kind": "shield",
+   "texture": 512,
+   "build": {
+    "shape": "shield",
+    "outline": "kite",
+    "parts": []
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "forearm_l"
+   },
+   "fal": "kite-shield",
+   "look": "a tall kite shield, rounded at the top and pointed at the bottom: the FRONT painted deep royal blue with a big golden lantern emblem (a glowing lantern with warm yellow light) in the upper middle, a silver steel rim with rivets; the BACK plain dark wood with a leather arm strap and iron bands"
+  },
+  "held_ow-orb": {
+   "name": "Seer's orb",
+   "kind": "orb",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.045,
+       0.05
+      ],
+      "r": [
+       0.028,
+       0.04
+      ],
+      "n": 10,
+      "bumps": [
+       [
+        0,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.15
+      ],
+      "r": 0.085,
+      "sub": 2
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.035,
+        0,
+        0.04
+       ],
+       [
+        0.075,
+        0,
+        0.09
+       ],
+       [
+        0.09,
+        0,
+        0.15
+       ],
+       [
+        0.07,
+        0,
+        0.21
+       ],
+       [
+        0.045,
+        0,
+        0.235
+       ]
+      ],
+      "r": [
+       0.012,
+       0.011,
+       0.009,
+       0.007,
+       0.003
+      ],
+      "n": 6,
+      "rot": 45
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.035,
+        0,
+        0.04
+       ],
+       [
+        0.075,
+        0,
+        0.09
+       ],
+       [
+        0.09,
+        0,
+        0.15
+       ],
+       [
+        0.07,
+        0,
+        0.21
+       ],
+       [
+        0.045,
+        0,
+        0.235
+       ]
+      ],
+      "r": [
+       0.012,
+       0.011,
+       0.009,
+       0.007,
+       0.003
+      ],
+      "n": 6,
+      "rot": 135
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.035,
+        0,
+        0.04
+       ],
+       [
+        0.075,
+        0,
+        0.09
+       ],
+       [
+        0.09,
+        0,
+        0.15
+       ],
+       [
+        0.07,
+        0,
+        0.21
+       ],
+       [
+        0.045,
+        0,
+        0.235
+       ]
+      ],
+      "r": [
+       0.012,
+       0.011,
+       0.009,
+       0.007,
+       0.003
+      ],
+      "n": 6,
+      "rot": 225
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.035,
+        0,
+        0.04
+       ],
+       [
+        0.075,
+        0,
+        0.09
+       ],
+       [
+        0.09,
+        0,
+        0.15
+       ],
+       [
+        0.07,
+        0,
+        0.21
+       ],
+       [
+        0.045,
+        0,
+        0.235
+       ]
+      ],
+      "r": [
+       0.012,
+       0.011,
+       0.009,
+       0.007,
+       0.003
+      ],
+      "n": 6,
+      "rot": 315
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "fal": "ow-orb",
+   "look": "a seer's crystal orb: a big glowing violet-blue glass sphere with swirling light-purple mist inside and a bright highlight, held up by four curled golden claws rising from a short turned brass handle with a red gem collar"
+  },
+  "held_ow-tome": {
+   "name": "Bound tome",
+   "kind": "book",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "book",
+      "c": [
+       0,
+       0,
+       0.01
+      ],
+      "s": [
+       0.2,
+       0.075,
+       0.27
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.1,
+       -0.03,
+       0.01
+      ],
+      "s": [
+       0.03,
+       0.02,
+       0.05
+      ],
+      "cuts": 1
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "fal": "ow-tome",
+   "look": "a thick spellbook bound in oxblood-red leather: a tooled golden circle-and-rune emblem on the front cover, brass corner caps on every corner, a brass clasp on the open edge, cream page edges, raised bands across the dark red spine"
+  },
+  "held_ow-shortbow": {
+   "name": "Hunter shortbow",
+   "kind": "bow",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.09,
+       0.09
+      ],
+      "r": 0.023,
+      "n": 8,
+      "sq": [
+       1.1,
+       1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.08
+       ],
+       [
+        0.03,
+        0,
+        0.2
+       ],
+       [
+        0.075,
+        0,
+        0.33
+       ],
+       [
+        0.11,
+        0,
+        0.44
+       ],
+       [
+        0.13,
+        0,
+        0.51
+       ]
+      ],
+      "r": [
+       0.024,
+       0.021,
+       0.017,
+       0.013,
+       0.008
+      ],
+      "n": 6,
+      "flat": 1.5,
+      "mirror": "z"
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.13,
+        0,
+        0.5
+       ],
+       [
+        0.13,
+        0,
+        0
+       ],
+       [
+        0.13,
+        0,
+        -0.5
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "fal": "ow-shortbow",
+   "look": "a simple hunter's shortbow of honey-gold yew wood with darker grain, a brown leather grip wrap in the middle, small horn tips at both ends, a thin pale string"
+  },
+  "held_sword": {
+   "name": "Marsh Leafblade",
+   "kind": "sword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.12,
+       0.065
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.002,
+        0.01
+       ],
+       [
+        0,
+        0.002,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.14
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       0.75,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.085
+      ],
+      "s": [
+       0.22,
+       0.045,
+       0.035
+      ],
+      "taper": [
+       1.15,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.12,
+       0,
+       0.09
+      ],
+      "r": 0.022,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.1,
+       0.78
+      ],
+      "prof": [
+       [
+        0,
+        0.036
+       ],
+       [
+        0.3,
+        0.06
+       ],
+       [
+        0.6,
+        0.07
+       ],
+       [
+        0.82,
+        0.05
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.01
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "sword",
+   "look": "a leaf-shaped one-handed sword: a broad steel blade swelling like a willow leaf with a darker fuller and bright edges with a faint green-grey marsh tint, a bronze crossguard with round ends, a brown leather-wrapped grip, a round bronze pommel"
+  },
+  "held_dagger": {
+   "name": "Tidewater Kris",
+   "kind": "dagger",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.065,
+       0.045
+      ],
+      "r": 0.014,
+      "n": 8,
+      "bumps": [
+       [
+        -0.03,
+        0.002,
+        0.008
+       ],
+       [
+        0.01,
+        0.002,
+        0.008
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.08
+      ],
+      "r": 0.022,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.055
+      ],
+      "s": [
+       0.09,
+       0.03,
+       0.02
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.065,
+       0.34
+      ],
+      "prof": [
+       [
+        0,
+        0.024
+       ],
+       [
+        0.6,
+        0.019
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.006,
+      "wave": [
+       0.012,
+       2.5
+      ],
+      "rings": 16
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "dagger",
+   "look": "a wavy-bladed kris dagger: a pale silver-violet steel blade that snakes in waves with bright edges, a small silver guard, a grip wrapped in sea-teal cord, a silver pommel with a small blue pearl"
+  },
+  "held_cutpurse-knife": {
+   "name": "Cutpurse knife",
+   "kind": "knife",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.07,
+       0.05
+      ],
+      "r": 0.013,
+      "n": 8
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.08
+      ],
+      "r": 0.018,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.058
+      ],
+      "s": [
+       0.05,
+       0.028,
+       0.016
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.066,
+       0.33
+      ],
+      "prof": [
+       [
+        0,
+        0.018
+       ],
+       [
+        0.5,
+        0.017
+       ],
+       [
+        0.85,
+        0.012
+       ],
+       [
+        1,
+        0.001
+       ]
+      ],
+      "th": 0.005,
+      "single": true,
+      "curve": 0.03
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "cutpurse-knife",
+   "look": "a narrow thief's knife: a slim slightly curved steel blade with one sharp bright edge, a small dark iron guard, a grip wrapped in black leather, a small iron pommel"
+  },
+  "held_gob-shiv": {
+   "name": "Jagged Shiv",
+   "kind": "knife",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.09,
+       0.07
+      ],
+      "r": 0.015,
+      "n": 8,
+      "wob": 0.002,
+      "bumps": [
+       [
+        -0.05,
+        0.003,
+        0.01
+       ],
+       [
+        0.02,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.1
+      ],
+      "r": 0.02,
+      "s": [
+       1.2,
+       1,
+       0.9
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.07,
+       0.38
+      ],
+      "prof": [
+       [
+        0,
+        0.03
+       ],
+       [
+        0.2,
+        0.036
+       ],
+       [
+        0.3,
+        0.024
+       ],
+       [
+        0.45,
+        0.033
+       ],
+       [
+        0.6,
+        0.022
+       ],
+       [
+        0.75,
+        0.026
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.006,
+      "single": true,
+      "rings": 14
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "gob-shiv",
+   "look": "a crude goblin shiv: a jagged chipped blade of dark rusty iron with a sickly green-stained edge, a bone handle wrapped in dirty rags and twine, a knot of rag at the end"
+  },
+  "held_zealot-sickle": {
+   "name": "Zealot sickle",
+   "kind": "sickle",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.11,
+       0.2
+      ],
+      "r": 0.016,
+      "n": 8,
+      "bumps": [
+       [
+        -0.05,
+        0.002,
+        0.01
+       ],
+       [
+        0.02,
+        0.002,
+        0.01
+       ],
+       [
+        0.09,
+        0.002,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.12
+      ],
+      "r": 0.02,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.2,
+      "R": 0.022,
+      "h": 0.03
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.1,
+       0,
+       0.22
+      ],
+      "R": 0.1,
+      "a": [
+       180,
+       -35
+      ],
+      "steps": 12,
+      "r": [
+       0.026,
+       0.004
+      ],
+      "flat": 0.22,
+      "n": 8
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "zealot-sickle",
+   "look": "a zealot's curved sickle: a crescent blade of dark blackened steel with a bright sharpened inner edge, a dark red cloth-wrapped handle, a bronze collar and a small bronze knob at the end"
+  },
+  "held_officer-sabre": {
+   "name": "Officer sabre",
+   "kind": "sabre",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.05
+      ],
+      "r": 0.015,
+      "n": 8,
+      "bumps": [
+       [
+        -0.1,
+        0.002,
+        0.01
+       ],
+       [
+        -0.05,
+        0.002,
+        0.01
+       ],
+       [
+        0,
+        0.002,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.165
+      ],
+      "r": 0.018,
+      "s": [
+       1,
+       1,
+       1.2
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.06
+      ],
+      "s": [
+       0.12,
+       0.035,
+       0.02
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.055,
+        0,
+        0.06
+       ],
+       [
+        -0.075,
+        0,
+        0
+       ],
+       [
+        -0.07,
+        0,
+        -0.08
+       ],
+       [
+        -0.035,
+        0,
+        -0.15
+       ],
+       [
+        -0.01,
+        0,
+        -0.165
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.006,
+       0.006,
+       0.006
+      ],
+      "n": 6
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.07,
+       0.78
+      ],
+      "prof": [
+       [
+        0,
+        0.019
+       ],
+       [
+        0.7,
+        0.019
+       ],
+       [
+        0.92,
+        0.012
+       ],
+       [
+        1,
+        0.001
+       ]
+      ],
+      "th": 0.006,
+      "single": true,
+      "edge": -1,
+      "curve": 0.15,
+      "rings": 14
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "officer-sabre",
+   "look": "a cavalry officer's sabre: a long gently curved polished steel blade with one bright edge, a brass knuckle-bow guard curving from the guard to the pommel, a grip of black leather bound with twisted brass wire, a small brass cap pommel"
+  },
+  "held_silver-rapier": {
+   "name": "Silver rapier",
+   "kind": "rapier",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "bumps": [
+       [
+        -0.08,
+        0.002,
+        0.008
+       ],
+       [
+        -0.02,
+        0.002,
+        0.008
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.16
+      ],
+      "r": 0.024,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.06
+      ],
+      "s": [
+       0.2,
+       0.022,
+       0.018
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.1,
+       0,
+       0.06
+      ],
+      "r": 0.014,
+      "mirror": "x"
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.06,
+      "a": [
+       90,
+       -80
+      ],
+      "steps": 8,
+      "r": [
+       0.006,
+       0.006
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.07,
+       0.87
+      ],
+      "prof": [
+       [
+        0,
+        0.013
+       ],
+       [
+        0.8,
+        0.01
+       ],
+       [
+        1,
+        0.001
+       ]
+      ],
+      "th": 0.005,
+      "rings": 10
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "silver-rapier",
+   "look": "an elegant silver rapier: a long thin bright steel blade, a swept hilt of curling polished silver bars round the hand, a straight silver crossguard with knob ends, a grip of black leather bound with silver wire, a round silver pommel"
+  },
+  "held_silver-longsword": {
+   "name": "Silver longsword",
+   "kind": "longsword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.2,
+       0.1
+      ],
+      "r": 0.017,
+      "n": 8,
+      "bumps": [
+       [
+        -0.13,
+        0.002,
+        0.01
+       ],
+       [
+        -0.06,
+        0.002,
+        0.01
+       ],
+       [
+        0.01,
+        0.002,
+        0.01
+       ],
+       [
+        0.07,
+        0.002,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.225
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       0.7,
+       1.1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.12
+      ],
+      "s": [
+       0.28,
+       0.04,
+       0.032
+      ],
+      "taper": [
+       1.1,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.145,
+       0,
+       0.12
+      ],
+      "r": 0.02,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.136,
+       0.92
+      ],
+      "prof": [
+       [
+        0,
+        0.033
+       ],
+       [
+        0.75,
+        0.027
+       ],
+       [
+        0.93,
+        0.016
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.008
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "silver-longsword",
+   "look": "a hand-and-a-half longsword: a long straight bright silver steel blade with a narrow fuller and gleaming edges, a straight silver crossguard with round ends, a long grip wrapped in pale blue-grey leather, a polished silver wheel pommel"
+  },
+  "held_barrow-blade": {
+   "name": "Barrow blade",
+   "kind": "greatsword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.17,
+       0.11
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.1,
+        0.002,
+        0.01
+       ],
+       [
+        -0.03,
+        0.002,
+        0.01
+       ],
+       [
+        0.04,
+        0.002,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.195
+      ],
+      "r": 0.032,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.13
+      ],
+      "s": [
+       0.17,
+       0.045,
+       0.035
+      ],
+      "taper": [
+       0.8,
+       1
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.145,
+       1.3
+      ],
+      "prof": [
+       [
+        0,
+        0.036
+       ],
+       [
+        0.45,
+        0.064
+       ],
+       [
+        0.7,
+        0.06
+       ],
+       [
+        0.9,
+        0.032
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.011,
+      "rings": 14
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "barrow-blade",
+   "look": "an ancient barrow greatsword of green-patinated bronze: a long leaf-shaped blade, verdigris green with worn bright bronze edges and faint carved runes down the middle, a short bronze guard, a grip wrapped in dark green leather, a round bronze pommel"
+  },
+  "held_wraith-greatsword": {
+   "name": "Wraith greatsword",
+   "kind": "greatsword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.25,
+       0.08
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.18,
+        0.002,
+        0.01
+       ],
+       [
+        -0.1,
+        0.002,
+        0.01
+       ],
+       [
+        -0.02,
+        0.002,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.27
+      ],
+      "r": 0.032,
+      "s": [
+       1,
+       0.8,
+       1.2
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.1
+      ],
+      "s": [
+       0.32,
+       0.045,
+       0.035
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.15,
+        0,
+        0.1
+       ],
+       [
+        0.17,
+        0,
+        0.06
+       ],
+       [
+        0.175,
+        0,
+        0.02
+       ]
+      ],
+      "r": [
+       0.016,
+       0.01,
+       0.002
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.118,
+       1.22
+      ],
+      "prof": [
+       [
+        0,
+        0.05
+       ],
+       [
+        0.15,
+        0.044
+       ],
+       [
+        0.55,
+        0.05
+       ],
+       [
+        0.85,
+        0.036
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.011,
+      "wave": [
+       0.004,
+       6
+      ],
+      "rings": 16
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "wraith-greatsword",
+   "look": "a cursed wraith greatsword: a long dark blackened-steel blade with ragged chipped edges and cold glowing ice-blue runes and veins down its middle, a heavy black iron crossguard with down-curved horned tips, a grip wrapped in grey-blue cloth, a spiked black pommel"
+  },
+  "held_warchief-cleaver": {
+   "name": "Warchief's cleaver",
+   "kind": "cleaver sword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.1
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.08,
+        0.003,
+        0.01
+       ],
+       [
+        0,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.155
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.115
+      ],
+      "s": [
+       0.2,
+       0.05,
+       0.035
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.13,
+       0.96
+      ],
+      "prof": [
+       [
+        0,
+        0.07
+       ],
+       [
+        0.2,
+        0.085
+       ],
+       [
+        0.8,
+        0.095
+       ],
+       [
+        0.93,
+        0.07
+       ],
+       [
+        1,
+        0.012
+       ]
+      ],
+      "th": 0.012,
+      "single": true,
+      "serrate": [
+       9,
+       0.02
+      ],
+      "tip": "flat"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "warchief-cleaver",
+   "look": "a brutal warchief's cleaver-sword: a huge broad single-edged blade of dark iron with a saw-toothed back, a bright sharpened edge, dark red rust and blood-red war paint stripes, a heavy iron guard, a handle wrapped in dark red leather, an iron pommel"
+  },
+  "held_gob-cleaver": {
+   "name": "Rusty Cleaver",
+   "kind": "cleaver",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.13,
+       0.11
+      ],
+      "r": 0.018,
+      "n": 8,
+      "wob": 0.002,
+      "bumps": [
+       [
+        -0.07,
+        0.003,
+        0.01
+       ],
+       [
+        0.02,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.145
+      ],
+      "r": 0.022,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.16,
+       0.035
+      ],
+      "lo": [
+       [
+        -0.16,
+        0.16
+       ],
+       [
+        0.035,
+        0.11
+       ]
+      ],
+      "hi": [
+       [
+        -0.16,
+        0.56
+       ],
+       [
+        -0.06,
+        0.58
+       ],
+       [
+        0.035,
+        0.5
+       ]
+      ],
+      "th": [
+       [
+        -0.16,
+        0.003
+       ],
+       [
+        -0.05,
+        0.009
+       ],
+       [
+        0.035,
+        0.011
+       ]
+      ],
+      "steps": 10
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "gob-cleaver",
+   "look": "a big rusty butcher's cleaver: a wide rectangular blade of pitted rusty iron, orange-brown rust patches and a bright notched cutting edge, a dark wooden handle wrapped in rags and twine"
+  },
+  "held_axe": {
+   "name": "Halfmoon Axe",
+   "kind": "axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.55
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.05,
+        0.002,
+        0.012
+       ],
+       [
+        0.03,
+        0.002,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.16
+      ],
+      "r": 0.024,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.46
+      ],
+      "s": [
+       0.05,
+       0.048,
+       0.12
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.24,
+       -0.02
+      ],
+      "lo": [
+       [
+        -0.24,
+        0.28
+       ],
+       [
+        -0.15,
+        0.34
+       ],
+       [
+        -0.06,
+        0.41
+       ],
+       [
+        -0.02,
+        0.42
+       ]
+      ],
+      "hi": [
+       [
+        -0.24,
+        0.63
+       ],
+       [
+        -0.15,
+        0.58
+       ],
+       [
+        -0.06,
+        0.51
+       ],
+       [
+        -0.02,
+        0.5
+       ]
+      ],
+      "th": [
+       [
+        -0.24,
+        0.003
+       ],
+       [
+        -0.12,
+        0.009
+       ],
+       [
+        -0.02,
+        0.016
+       ]
+      ],
+      "steps": 12,
+      "belly": 0.045
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.55
+      ],
+      "r": 0.022
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "axe",
+   "look": "a one-handed axe with a big half-moon crescent blade of bright steel with a darker polished face and a gleaming curved edge, a dark iron socket, a haft of dark polished wood with brown leather wraps, an iron end cap"
+  },
+  "held_hunter-hatchet": {
+   "name": "Hunter's hatchet",
+   "kind": "hatchet",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.1,
+       0.45
+      ],
+      "r": 0.015,
+      "n": 8,
+      "bumps": [
+       [
+        -0.04,
+        0.002,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.385
+      ],
+      "s": [
+       0.05,
+       0.04,
+       0.09
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       0.02,
+       0.16
+      ],
+      "lo": [
+       [
+        0.02,
+        0.35
+       ],
+       [
+        0.16,
+        0.28
+       ]
+      ],
+      "hi": [
+       [
+        0.02,
+        0.42
+       ],
+       [
+        0.16,
+        0.455
+       ]
+      ],
+      "th": [
+       [
+        0.02,
+        0.012
+       ],
+       [
+        0.16,
+        0.003
+       ]
+      ],
+      "steps": 8,
+      "belly": 0.02
+     },
+     {
+      "k": "box",
+      "c": [
+       -0.035,
+       0,
+       0.385
+      ],
+      "s": [
+       0.03,
+       0.035,
+       0.05
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "hunter-hatchet",
+   "look": "a woodsman's hatchet: a dark forged iron head with a bright sharpened edge, a short flat back, a plain ash-wood handle with a worn brown leather grip wrap near the end"
+  },
+  "held_orc-axe": {
+   "name": "Orc axe",
+   "kind": "axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.2,
+       0.7
+      ],
+      "r": 0.02,
+      "n": 8,
+      "wob": 0.003,
+      "bumps": [
+       [
+        -0.13,
+        0.003,
+        0.012
+       ],
+       [
+        -0.05,
+        0.003,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.21
+      ],
+      "r": 0.026,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.56
+      ],
+      "s": [
+       0.06,
+       0.05,
+       0.14
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.27,
+       -0.025
+      ],
+      "lo": [
+       [
+        -0.27,
+        0.33
+       ],
+       [
+        -0.18,
+        0.39
+       ],
+       [
+        -0.08,
+        0.47
+       ],
+       [
+        -0.025,
+        0.5
+       ]
+      ],
+      "hi": [
+       [
+        -0.27,
+        0.74
+       ],
+       [
+        -0.15,
+        0.68
+       ],
+       [
+        -0.06,
+        0.63
+       ],
+       [
+        -0.025,
+        0.62
+       ]
+      ],
+      "th": [
+       [
+        -0.27,
+        0.004
+       ],
+       [
+        -0.12,
+        0.01
+       ],
+       [
+        -0.025,
+        0.017
+       ]
+      ],
+      "steps": 12,
+      "belly": 0.035
+     },
+     {
+      "k": "plate",
+      "x": [
+       0.025,
+       0.1
+      ],
+      "lo": [
+       [
+        0.025,
+        0.53
+       ],
+       [
+        0.1,
+        0.565
+       ]
+      ],
+      "hi": [
+       [
+        0.025,
+        0.6
+       ],
+       [
+        0.1,
+        0.57
+       ]
+      ],
+      "th": [
+       [
+        0.025,
+        0.012
+       ],
+       [
+        0.1,
+        0.003
+       ]
+      ],
+      "steps": 4
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "orc-axe",
+   "look": "a crude heavy orc war axe: a huge chipped bearded blade of dark pitted iron with a rough bright edge, a short back spike, the head lashed on with dark leather thongs, a thick dark brown wooden haft bound with leather"
+  },
+  "held_chief-axe": {
+   "name": "Chieftain's axe",
+   "kind": "axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.17,
+       0.74
+      ],
+      "r": 0.02,
+      "n": 8,
+      "bumps": [
+       [
+        -0.1,
+        0.003,
+        0.012
+       ],
+       [
+        -0.03,
+        0.003,
+        0.012
+       ],
+       [
+        0.25,
+        0.004,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.185
+      ],
+      "r": 0.028,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.6
+      ],
+      "s": [
+       0.055,
+       0.05,
+       0.13
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.29,
+       -0.025
+      ],
+      "lo": [
+       [
+        -0.29,
+        0.43
+       ],
+       [
+        -0.2,
+        0.47
+       ],
+       [
+        -0.1,
+        0.54
+       ],
+       [
+        -0.025,
+        0.55
+       ]
+      ],
+      "hi": [
+       [
+        -0.29,
+        0.77
+       ],
+       [
+        -0.18,
+        0.72
+       ],
+       [
+        -0.08,
+        0.68
+       ],
+       [
+        -0.025,
+        0.66
+       ]
+      ],
+      "th": [
+       [
+        -0.29,
+        0.003
+       ],
+       [
+        -0.12,
+        0.01
+       ],
+       [
+        -0.025,
+        0.016
+       ]
+      ],
+      "steps": 12,
+      "belly": 0.035
+     },
+     {
+      "k": "plate",
+      "x": [
+       0.025,
+       0.2
+      ],
+      "lo": [
+       [
+        0.025,
+        0.57
+       ],
+       [
+        0.2,
+        0.5
+       ]
+      ],
+      "hi": [
+       [
+        0.025,
+        0.64
+       ],
+       [
+        0.2,
+        0.52
+       ]
+      ],
+      "th": [
+       [
+        0.025,
+        0.012
+       ],
+       [
+        0.2,
+        0.003
+       ]
+      ],
+      "steps": 8
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.66,
+       0.79
+      ],
+      "prof": [
+       [
+        0,
+        0.02
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.008
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "chief-axe",
+   "look": "a tribal chieftain's axe: a broad bearded steel blade with a bright edge and a back spike curving down, a spear point on top, the dark wooden haft wrapped in red cloth and brown leather with a bone bead and a small feather tied below the head"
+  },
+  "held_minotaur-greataxe": {
+   "name": "Minotaur greataxe",
+   "kind": "great axe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.48,
+       0.96
+      ],
+      "r": 0.025,
+      "n": 8,
+      "bumps": [
+       [
+        -0.4,
+        0.004,
+        0.02
+       ],
+       [
+        -0.2,
+        0.003,
+        0.02
+       ],
+       [
+        0,
+        0.003,
+        0.02
+       ],
+       [
+        0.45,
+        0.004,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.5
+      ],
+      "r": 0.036,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.72
+      ],
+      "s": [
+       0.09,
+       0.07,
+       0.2
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.46,
+       -0.04
+      ],
+      "lo": [
+       [
+        -0.46,
+        0.48
+       ],
+       [
+        -0.36,
+        0.55
+       ],
+       [
+        -0.2,
+        0.64
+       ],
+       [
+        -0.04,
+        0.66
+       ]
+      ],
+      "hi": [
+       [
+        -0.46,
+        0.98
+       ],
+       [
+        -0.36,
+        0.91
+       ],
+       [
+        -0.2,
+        0.83
+       ],
+       [
+        -0.04,
+        0.79
+       ]
+      ],
+      "th": [
+       [
+        -0.46,
+        0.004
+       ],
+       [
+        -0.2,
+        0.012
+       ],
+       [
+        -0.04,
+        0.02
+       ]
+      ],
+      "steps": 14,
+      "belly": 0.06,
+      "mirror": "x"
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.82,
+       1.06
+      ],
+      "prof": [
+       [
+        0,
+        0.035
+       ],
+       [
+        1,
+        0.003
+       ]
+      ],
+      "th": 0.012
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "minotaur-greataxe",
+   "look": "a giant double-bitted great axe: two huge crescent blades of dark steel with bright edges and orange-bronze rims etched with swirling patterns, a heavy bronze-banded centre with a blue enamel disc, a spike on top, a thick dark wooden haft bound with bronze rings"
+  },
+  "held_mace": {
+   "name": "Thornhead Morningstar",
+   "kind": "mace",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.12,
+       0.42
+      ],
+      "r": 0.016,
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.002,
+        0.01
+       ],
+       [
+        0,
+        0.002,
+        0.01
+       ],
+       [
+        0.4,
+        0.006,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.13
+      ],
+      "r": 0.024,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.47
+      ],
+      "r": 0.065,
+      "sub": 2
+     },
+     {
+      "k": "spikes",
+      "zs": [
+       0.43,
+       0.47,
+       0.51
+      ],
+      "rads": [
+       0.05,
+       0.06,
+       0.05
+      ],
+      "count": 6,
+      "len": 0.05,
+      "r": 0.011
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.525
+       ],
+       [
+        0,
+        0,
+        0.56
+       ],
+       [
+        0,
+        0,
+        0.585
+       ]
+      ],
+      "r": [
+       0.012,
+       0.007,
+       0.0015
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "mace",
+   "look": "a morningstar mace: a round dark iron head studded with sharp thorn-like spikes, black-grey metal with bright worn spike tips, a dark wooden handle wrapped in red-brown leather, a small iron collar under the head"
+  },
+  "held_spiked-club": {
+   "name": "Spiked club",
+   "kind": "club",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.56
+      ],
+      "r": [
+       0.022,
+       0.058
+      ],
+      "n": 10,
+      "wob": 0.003,
+      "bumps": [
+       [
+        -0.08,
+        0.004,
+        0.012
+       ],
+       [
+        0.55,
+        -0.015,
+        0.03
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.56
+      ],
+      "r": 0.05,
+      "s": [
+       1,
+       1,
+       0.7
+      ]
+     },
+     {
+      "k": "spikes",
+      "zs": [
+       0.3,
+       0.38,
+       0.46
+      ],
+      "rads": [
+       0.047,
+       0.052,
+       0.056
+      ],
+      "count": 5,
+      "len": 0.045,
+      "r": 0.01
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "spiked-club",
+   "look": "a heavy wooden war club: a thick knotted brown club of dark oak, darker toward the top, studded with rusty iron spikes, a grip wrapped in worn leather strips"
+  },
+  "held_bone-club": {
+   "name": "Bone club",
+   "kind": "club",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.2,
+       0.52
+      ],
+      "r": [
+       0.026,
+       0.036
+      ],
+      "n": 10,
+      "wob": 0.003,
+      "bumps": [
+       [
+        0.25,
+        -0.004,
+        0.08
+       ],
+       [
+        -0.12,
+        0.004,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.025,
+       0,
+       0.56
+      ],
+      "r": 0.048,
+      "s": [
+       1,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       -0.025,
+       0,
+       0.555
+      ],
+      "r": 0.045,
+      "s": [
+       1,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.016,
+       0,
+       -0.215
+      ],
+      "r": 0.032
+     },
+     {
+      "k": "ball",
+      "c": [
+       -0.016,
+       0,
+       -0.215
+      ],
+      "r": 0.03
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "bone-club",
+   "look": "a club made from a huge thigh bone: pale yellow-cream bone with brown stains and cracks, knobby rounded ends, a grip wrapped in dark brown leather strips tied with cord"
+  },
+  "held_ow-warhammer": {
+   "name": "Iron warhammer",
+   "kind": "warhammer",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.13,
+       0.66
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.07,
+        0.002,
+        0.01
+       ],
+       [
+        0,
+        0.002,
+        0.01
+       ],
+       [
+        0.3,
+        0.004,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.14
+      ],
+      "r": 0.026,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.055,
+       0,
+       0.7
+      ],
+      "s": [
+       0.14,
+       0.085,
+       0.095
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.18,
+       -0.02
+      ],
+      "lo": [
+       [
+        -0.18,
+        0.69
+       ],
+       [
+        -0.02,
+        0.665
+       ]
+      ],
+      "hi": [
+       [
+        -0.18,
+        0.7
+       ],
+       [
+        -0.02,
+        0.735
+       ]
+      ],
+      "th": [
+       [
+        -0.18,
+        0.004
+       ],
+       [
+        -0.02,
+        0.02
+       ]
+      ],
+      "steps": 6
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.74,
+       0.82
+      ],
+      "prof": [
+       [
+        0,
+        0.018
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.012
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "ow-warhammer",
+   "look": "a soldier's iron warhammer: a squared dark iron hammer head with a flat striking face and a curved back spike, riveted iron langets down the dark wooden haft, a brown leather grip wrap"
+  },
+  "held_bell-maul": {
+   "name": "Bell maul",
+   "kind": "maul",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.36,
+       0.72
+      ],
+      "r": 0.021,
+      "n": 8,
+      "bumps": [
+       [
+        -0.28,
+        0.003,
+        0.015
+       ],
+       [
+        -0.2,
+        0.003,
+        0.015
+       ],
+       [
+        0.4,
+        0.004,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.37
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.13,
+       0.13
+      ],
+      "r": [
+       0.1,
+       0.06
+      ],
+      "n": 12,
+      "bumps": [
+       [
+        -0.12,
+        0.012,
+        0.012
+       ],
+       [
+        0.12,
+        0.004,
+        0.01
+       ]
+      ],
+      "tilt": 90,
+      "at": [
+       0,
+       0,
+       0.79
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       -0.15,
+       0,
+       0.79
+      ],
+      "r": 0.035
+     },
+     {
+      "k": "ring",
+      "z": 0.72,
+      "R": 0.04,
+      "h": 0.05
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "bell-maul",
+   "look": "a heavy maul whose head is a cast church bell turned on its side: dark green-black bronze bell with a worn gold-bronze rim and raised bands, a clapper knob at the end, mounted on a long dark wooden haft bound with iron rings"
+  },
+  "held_staff": {
+   "name": "Stormbranch Staff",
+   "kind": "staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.8,
+       0.82
+      ],
+      "r": [
+       0.026,
+       0.03
+      ],
+      "n": 8,
+      "wob": 0.007,
+      "bumps": [
+       [
+        -0.1,
+        0.004,
+        0.02
+       ],
+       [
+        0.3,
+        0.005,
+        0.03
+       ],
+       [
+        0.78,
+        0.01,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.8
+       ],
+       [
+        0.06,
+        0,
+        0.88
+       ],
+       [
+        0.11,
+        0,
+        0.97
+       ],
+       [
+        0.1,
+        0,
+        1.05
+       ]
+      ],
+      "r": [
+       0.026,
+       0.02,
+       0.013,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.8
+       ],
+       [
+        -0.06,
+        0.01,
+        0.88
+       ],
+       [
+        -0.1,
+        0.02,
+        0.96
+       ],
+       [
+        -0.085,
+        0.015,
+        1.06
+       ]
+      ],
+      "r": [
+       0.026,
+       0.02,
+       0.013,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.82
+       ],
+       [
+        0,
+        -0.065,
+        0.9
+       ],
+       [
+        0.005,
+        -0.09,
+        1
+       ]
+      ],
+      "r": [
+       0.02,
+       0.014,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0.94
+      ],
+      "r": 0.055,
+      "s": [
+       0.85,
+       0.85,
+       1.5
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "staff",
+   "look": "a storm mage's staff of twisted grey-brown branch wood, forking at the top into three thin branches that cradle a glowing pale green-white crystal crackling with light, a strip of leather wrapped at the grip"
+  },
+  "held_root-staff": {
+   "name": "Root staff",
+   "kind": "staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.78,
+       0.76
+      ],
+      "r": [
+       0.026,
+       0.032
+      ],
+      "n": 8,
+      "wob": 0.01,
+      "bumps": [
+       [
+        -0.7,
+        0.01,
+        0.04
+       ],
+       [
+        0,
+        0.004,
+        0.03
+       ]
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.018,
+        0,
+        0.74
+       ],
+       [
+        0.085,
+        0,
+        0.83
+       ],
+       [
+        0.09,
+        0,
+        0.93
+       ],
+       [
+        0.045,
+        0,
+        1.02
+       ],
+       [
+        0,
+        0,
+        1.05
+       ]
+      ],
+      "r": [
+       0.024,
+       0.02,
+       0.016,
+       0.011,
+       0.005
+      ],
+      "n": 6,
+      "rot": 0
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.018,
+        0,
+        0.74
+       ],
+       [
+        0.085,
+        0,
+        0.83
+       ],
+       [
+        0.09,
+        0,
+        0.93
+       ],
+       [
+        0.045,
+        0,
+        1.02
+       ],
+       [
+        0,
+        0,
+        1.05
+       ]
+      ],
+      "r": [
+       0.024,
+       0.02,
+       0.016,
+       0.011,
+       0.005
+      ],
+      "n": 6,
+      "rot": 120
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.018,
+        0,
+        0.74
+       ],
+       [
+        0.085,
+        0,
+        0.83
+       ],
+       [
+        0.09,
+        0,
+        0.93
+       ],
+       [
+        0.045,
+        0,
+        1.02
+       ],
+       [
+        0,
+        0,
+        1.05
+       ]
+      ],
+      "r": [
+       0.024,
+       0.02,
+       0.016,
+       0.011,
+       0.005
+      ],
+      "n": 6,
+      "rot": 240
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0.9
+      ],
+      "r": 0.055,
+      "s": [
+       0.9,
+       0.9,
+       1.3
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.01,
+        0,
+        -0.68
+       ],
+       [
+        0.04,
+        0,
+        -0.74
+       ],
+       [
+        0.05,
+        0,
+        -0.78
+       ]
+      ],
+      "r": [
+       0.012,
+       0.008,
+       0.003
+      ],
+      "n": 5,
+      "rot": 30
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.01,
+        0,
+        -0.68
+       ],
+       [
+        0.04,
+        0,
+        -0.74
+       ],
+       [
+        0.05,
+        0,
+        -0.78
+       ]
+      ],
+      "r": [
+       0.012,
+       0.008,
+       0.003
+      ],
+      "n": 5,
+      "rot": 150
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.01,
+        0,
+        -0.68
+       ],
+       [
+        0.04,
+        0,
+        -0.74
+       ],
+       [
+        0.05,
+        0,
+        -0.78
+       ]
+      ],
+      "r": [
+       0.012,
+       0.008,
+       0.003
+      ],
+      "n": 5,
+      "rot": 270
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "root-staff",
+   "look": "a druid's staff of living dark brown root wood with mossy green patches, the top a tangle of twisting roots cupping a glowing leaf-green crystal, small roots splaying at the foot"
+  },
+  "held_hag-staff": {
+   "name": "Hag's driftwood staff",
+   "kind": "staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.85,
+       0.6
+      ],
+      "r": [
+       0.02,
+       0.022
+      ],
+      "n": 8,
+      "wob": 0.012,
+      "bumps": [
+       [
+        0.1,
+        0.005,
+        0.04
+       ],
+       [
+        -0.4,
+        0.004,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.1,
+       0,
+       0.6
+      ],
+      "R": 0.1,
+      "a": [
+       180,
+       0
+      ],
+      "steps": 10,
+      "r": [
+       0.022,
+       0.014
+      ],
+      "n": 7
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.2,
+        0,
+        0.6
+       ],
+       [
+        0.205,
+        0,
+        0.55
+       ],
+       [
+        0.2,
+        0,
+        0.5
+       ]
+      ],
+      "r": [
+       0.004,
+       0.004,
+       0.004
+      ],
+      "n": 4
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.2,
+       0,
+       0.47
+      ],
+      "r": 0.032,
+      "s": [
+       0.9,
+       1,
+       1.1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.15,
+        0,
+        0.68
+       ],
+       [
+        0.16,
+        0,
+        0.6
+       ],
+       [
+        0.155,
+        0,
+        0.55
+       ]
+      ],
+      "r": [
+       0.004,
+       0.004,
+       0.004
+      ],
+      "n": 4
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.155,
+        0,
+        0.55
+       ],
+       [
+        0.15,
+        0,
+        0.5
+       ],
+       [
+        0.14,
+        0,
+        0.44
+       ]
+      ],
+      "r": [
+       0.012,
+       0.014,
+       0.004
+      ],
+      "flat": 0.25,
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.42
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       1,
+       0.6
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "hag-staff",
+   "look": "a swamp hag's staff of pale bleached grey driftwood, gnarled and twisted, curling into a hook at the top; from the hook hang a small yellowed bone skull charm on twine and a dark crow feather; a bundle of dark green swamp weed tied round the shaft below the hook"
+  },
+  "held_gob-totem": {
+   "name": "Skull Totem Staff",
+   "kind": "totem staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.76,
+       0.88
+      ],
+      "r": [
+       0.02,
+       0.024
+      ],
+      "n": 8,
+      "wob": 0.008,
+      "bumps": [
+       [
+        0.6,
+        0.005,
+        0.03
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.97
+      ],
+      "r": 0.075,
+      "s": [
+       0.95,
+       1.05,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.035,
+       0.905
+      ],
+      "s": [
+       0.075,
+       0.05,
+       0.035
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.06,
+        0,
+        1
+       ],
+       [
+        0.12,
+        0,
+        1.03
+       ],
+       [
+        0.165,
+        0,
+        1.08
+       ],
+       [
+        0.18,
+        0,
+        1.14
+       ]
+      ],
+      "r": [
+       0.02,
+       0.015,
+       0.009,
+       0.002
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.045,
+        -0.02,
+        0.88
+       ],
+       [
+        0.07,
+        -0.025,
+        0.8
+       ],
+       [
+        0.075,
+        -0.025,
+        0.72
+       ]
+      ],
+      "r": [
+       0.014,
+       0.012,
+       0.004
+      ],
+      "flat": 0.3,
+      "n": 6,
+      "mirror": "x"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "gob-totem",
+   "look": "a goblin shaman's totem staff: a crooked dark wooden pole topped with a horned animal skull, pale cream bone with dark eye sockets and two curving horns, red war-paint marks on the skull, two red-and-black feathers hanging below it, rag strips tied round the pole"
+  },
+  "held_glass-pipe": {
+   "name": "Glassblower's pipe",
+   "kind": "glassblower pipe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.76,
+       0.82
+      ],
+      "r": [
+       0.012,
+       0.014
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.74,
+        0.006,
+        0.012
+       ],
+       [
+        -0.4,
+        0.004,
+        0.01
+       ],
+       [
+        0.15,
+        0.004,
+        0.01
+       ],
+       [
+        0.78,
+        0.008,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.12,
+       0.12
+      ],
+      "r": 0.02,
+      "n": 8
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.885
+      ],
+      "r": 0.07,
+      "s": [
+       1,
+       1,
+       1.15
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "glass-pipe",
+   "look": "a glassblower's long iron blowpipe: a dark iron tube with brass bands and a wooden grip sleeve in the middle, a brass mouthpiece at the bottom, and on the top end a glowing gather of molten glass, bright orange-yellow hot glass with a white-hot core"
+  },
+  "held_lamplord-staff": {
+   "name": "Lamplord staff",
+   "kind": "lantern staff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.87,
+       0.86
+      ],
+      "r": 0.02,
+      "n": 8,
+      "bumps": [
+       [
+        -0.85,
+        0.008,
+        0.015
+       ],
+       [
+        -0.3,
+        0.004,
+        0.012
+       ],
+       [
+        0.3,
+        0.004,
+        0.012
+       ],
+       [
+        0.84,
+        0.009,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.885
+      ],
+      "s": [
+       0.16,
+       0.16,
+       0.03
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.99
+      ],
+      "s": [
+       0.13,
+       0.13,
+       0.19
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       1.1
+      ],
+      "s": [
+       0.18,
+       0.18,
+       0.05
+      ],
+      "taper": [
+       0.35,
+       0.35
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       1.15
+      ],
+      "r": 0.026
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.89,
+       1.09
+      ],
+      "r": 0.008,
+      "n": 5,
+      "at": [
+       0.07,
+       0.07,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.89,
+       1.09
+      ],
+      "r": 0.008,
+      "n": 5,
+      "at": [
+       -0.07,
+       0.07,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.89,
+       1.09
+      ],
+      "r": 0.008,
+      "n": 5,
+      "at": [
+       0.07,
+       -0.07,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.89,
+       1.09
+      ],
+      "r": 0.008,
+      "n": 5,
+      "at": [
+       -0.07,
+       -0.07,
+       0
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "lamplord-staff",
+   "look": "a lamplighter lord's staff: a dark polished wooden pole with brass bands and a brass foot, topped by a square brass lantern with bright cyan-blue glowing glass panes, a peaked brass roof and a small brass finial"
+  },
+  "held_ow-quarterstaff": {
+   "name": "Ash quarterstaff",
+   "kind": "quarterstaff",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.82,
+       0.98
+      ],
+      "r": 0.022,
+      "n": 8,
+      "bumps": [
+       [
+        -0.8,
+        0.004,
+        0.02
+       ],
+       [
+        0.96,
+        0.004,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": -0.78,
+      "R": 0.026,
+      "h": 0.06
+     },
+     {
+      "k": "ring",
+      "z": 0.94,
+      "R": 0.026,
+      "h": 0.06
+     },
+     {
+      "k": "ring",
+      "z": -0.08,
+      "R": 0.025,
+      "h": 0.12
+     },
+     {
+      "k": "ring",
+      "z": 0.2,
+      "R": 0.025,
+      "h": 0.12
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "ow-quarterstaff",
+   "look": "a plain fighting quarterstaff of pale ash wood with a straight light grain, iron caps on both ends, and two brown leather grip wraps in the middle"
+  },
+  "held_ow-halberd": {
+   "name": "Watchman halberd",
+   "kind": "halberd",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.84,
+       0.98
+      ],
+      "r": 0.017,
+      "n": 8,
+      "bumps": [
+       [
+        -0.82,
+        0.006,
+        0.015
+       ],
+       [
+        -0.1,
+        0.003,
+        0.05
+       ],
+       [
+        0.2,
+        0.003,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.9
+      ],
+      "s": [
+       0.04,
+       0.04,
+       0.16
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.21,
+       -0.018
+      ],
+      "lo": [
+       [
+        -0.21,
+        0.8
+       ],
+       [
+        -0.1,
+        0.84
+       ],
+       [
+        -0.018,
+        0.85
+       ]
+      ],
+      "hi": [
+       [
+        -0.21,
+        1.03
+       ],
+       [
+        -0.1,
+        0.99
+       ],
+       [
+        -0.018,
+        0.96
+       ]
+      ],
+      "th": [
+       [
+        -0.21,
+        0.003
+       ],
+       [
+        -0.018,
+        0.012
+       ]
+      ],
+      "steps": 10,
+      "belly": 0.03
+     },
+     {
+      "k": "plate",
+      "x": [
+       0.018,
+       0.14
+      ],
+      "lo": [
+       [
+        0.018,
+        0.88
+       ],
+       [
+        0.14,
+        0.84
+       ]
+      ],
+      "hi": [
+       [
+        0.018,
+        0.93
+       ],
+       [
+        0.14,
+        0.86
+       ]
+      ],
+      "th": [
+       [
+        0.018,
+        0.01
+       ],
+       [
+        0.14,
+        0.003
+       ]
+      ],
+      "steps": 6
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.98,
+       1.24
+      ],
+      "prof": [
+       [
+        0,
+        0.025
+       ],
+       [
+        0.4,
+        0.028
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.008
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.02,
+        0.8
+       ],
+       [
+        0,
+        -0.03,
+        0.74
+       ],
+       [
+        0,
+        -0.03,
+        0.68
+       ]
+      ],
+      "r": [
+       0.012,
+       0.016,
+       0.006
+      ],
+      "n": 6,
+      "flat": 0.5
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "ow-halberd",
+   "look": "a town watchman's halberd: a bright steel axe blade and a back hook under a long spear point, a dark iron socket, a long dark wooden pole with an iron foot, and a short red cloth tassel hanging below the head"
+  },
+  "held_guard-spear": {
+   "name": "Lantern spear",
+   "kind": "spear",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.84,
+       1
+      ],
+      "r": 0.016,
+      "n": 8,
+      "bumps": [
+       [
+        -0.82,
+        0.006,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.98,
+      "R": 0.022,
+      "h": 0.05
+     },
+     {
+      "k": "blade",
+      "z": [
+       1,
+       1.25
+      ],
+      "prof": [
+       [
+        0,
+        0.02
+       ],
+       [
+        0.35,
+        0.034
+       ],
+       [
+        0.7,
+        0.024
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.008
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.012,
+        -0.01,
+        0.97
+       ],
+       [
+        0.02,
+        -0.02,
+        0.91
+       ],
+       [
+        0.022,
+        -0.02,
+        0.86
+       ]
+      ],
+      "r": [
+       0.01,
+       0.013,
+       0.004
+      ],
+      "n": 6,
+      "flat": 0.5,
+      "mirror": "x"
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "guard-spear",
+   "look": "a city guard's spear: a leaf-shaped bright steel spearhead on a brass collar, a straight dark wooden shaft with an iron butt cap, and two short golden-yellow cloth tassels like small lantern flames hanging below the head"
+  },
+  "held_ow-wand": {
+   "name": "Oak wand",
+   "kind": "wand",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.075,
+       0.29
+      ],
+      "r": [
+       0.014,
+       0.007
+      ],
+      "n": 8,
+      "wob": 0.002,
+      "bumps": [
+       [
+        -0.06,
+        0.004,
+        0.01
+       ],
+       [
+        0.05,
+        0.003,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0.3
+      ],
+      "r": 0.011,
+      "s": [
+       1,
+       1,
+       1.4
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "ow-wand",
+   "look": "a slender carved oak wand: warm light-brown wood with a darker carved spiral band and a dark red leather grip at the base, a tiny glowing amber crystal at the tip"
+  },
+  "held_ow-sceptre": {
+   "name": "Gilded sceptre",
+   "kind": "sceptre",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.13,
+       0.38
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.12,
+        0.01,
+        0.014
+       ],
+       [
+        0,
+        0.005,
+        0.012
+       ],
+       [
+        0.2,
+        0.008,
+        0.018
+       ],
+       [
+        0.36,
+        0.011,
+        0.014
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.45
+      ],
+      "r": 0.06,
+      "s": [
+       1,
+       0.45,
+       1
+      ]
+     },
+     {
+      "k": "spikes",
+      "zs": [
+       0
+      ],
+      "rad": 0.054,
+      "count": 10,
+      "len": 0.045,
+      "r": 0.013,
+      "roll": 90,
+      "at": [
+       0,
+       0,
+       0.45
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       -0.026,
+       0.45
+      ],
+      "r": 0.027,
+      "s": [
+       1,
+       0.6,
+       1
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "ow-sceptre",
+   "look": "a gilded sun sceptre: a polished gold rod with ridged bands and a red cloth grip, topped with a golden sun disc with pointed rays round it and a big red ruby in the centre"
+  },
+  "held_censer": {
+   "name": "Lantern censer",
+   "kind": "censer",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.08,
+       0.3
+      ],
+      "r": 0.014,
+      "n": 8,
+      "bumps": [
+       [
+        -0.07,
+        0.006,
+        0.01
+       ],
+       [
+        0.28,
+        0.006,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.3
+       ],
+       [
+        0.004,
+        0,
+        0.36
+       ],
+       [
+        0,
+        0,
+        0.42
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.006
+      ],
+      "n": 4
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.58
+      ],
+      "s": [
+       0.12,
+       0.12,
+       0.17
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.69
+      ],
+      "s": [
+       0.15,
+       0.15,
+       0.05
+      ],
+      "taper": [
+       0.35,
+       0.35
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.485
+      ],
+      "s": [
+       0.14,
+       0.14,
+       0.025
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.73
+      ],
+      "r": 0.018
+     },
+     {
+      "k": "ring",
+      "z": 0.44,
+      "R": 0.016,
+      "h": 0.035
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "censer",
+   "look": "a temple lantern-censer on a short handle: a brass lantern with pierced brass panels and warm glowing amber glass, faint smoke wisps painted at the top, a peaked brass roof with a ring finial, a short brass chain to a turned dark wooden handle"
+  },
+  "held_gang-hook": {
+   "name": "Gang hook",
+   "kind": "hook",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.24
+      ],
+      "r": 0.02,
+      "n": 8,
+      "bumps": [
+       [
+        -0.08,
+        0.003,
+        0.01
+       ],
+       [
+        -0.02,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.155
+      ],
+      "r": 0.027,
+      "s": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.25,
+      "R": 0.027,
+      "h": 0.035
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.25
+       ],
+       [
+        0,
+        0,
+        0.33
+       ]
+      ],
+      "r": [
+       0.022,
+       0.021
+      ],
+      "n": 8
+     },
+     {
+      "k": "arc",
+      "c": [
+       0.08,
+       0,
+       0.33
+      ],
+      "R": 0.08,
+      "a": [
+       180,
+       -70
+      ],
+      "steps": 12,
+      "r": [
+       0.024,
+       0.004
+      ],
+      "flat": 0.55,
+      "n": 8
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "gang-hook",
+   "look": "a dockside gang hook: a thick curved iron hook, dark grey steel with a bright sharpened point and rust spots, on a short handle wrapped in tarred rope and dirty orange cloth"
+  },
+  "held_crossbow": {
+   "name": "Crossbow",
+   "kind": "crossbow",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.16
+      ],
+      "s": [
+       0.05,
+       0.065,
+       0.62
+      ],
+      "cuts": 3
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.035,
+       -0.05
+      ],
+      "s": [
+       0.035,
+       0.03,
+       0.1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.33,
+        0,
+        0.36
+       ],
+       [
+        -0.2,
+        0,
+        0.43
+       ],
+       [
+        0,
+        0,
+        0.46
+       ],
+       [
+        0.2,
+        0,
+        0.43
+       ],
+       [
+        0.33,
+        0,
+        0.36
+       ]
+      ],
+      "r": [
+       0.008,
+       0.014,
+       0.02,
+       0.014,
+       0.008
+      ],
+      "n": 6,
+      "flat": 1.6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.33,
+        0,
+        0.36
+       ],
+       [
+        0,
+        0,
+        0.25
+       ],
+       [
+        0.33,
+        0,
+        0.36
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.47
+      ],
+      "s": [
+       0.06,
+       0.045,
+       0.04
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.25,
+       0.5
+      ],
+      "prof": [
+       [
+        0,
+        0.006
+       ],
+       [
+        1,
+        0.004
+       ]
+      ],
+      "th": 0.006,
+      "tip": "flat",
+      "at": [
+       0,
+       -0.035,
+       0
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "fal": "crossbow",
+   "look": "a hunting crossbow: a dark walnut wooden stock with brass fittings and a brass trigger, a steel bow-arm across the front with dark leather wrapping in the middle, a thin taut pale string, a bolt with a steel tip lying in the groove"
+  },
+  "held_bow": {
+   "name": "Horn Recurve",
+   "kind": "bow",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.1,
+       0.1
+      ],
+      "r": 0.02,
+      "n": 8,
+      "sq": [
+       1.1,
+       1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.09
+       ],
+       [
+        0.03,
+        0,
+        0.25
+       ],
+       [
+        0.09,
+        0,
+        0.42
+       ],
+       [
+        0.15,
+        0,
+        0.55
+       ],
+       [
+        0.17,
+        0,
+        0.61
+       ],
+       [
+        0.15,
+        0,
+        0.65
+       ]
+      ],
+      "r": [
+       0.019,
+       0.017,
+       0.014,
+       0.01,
+       0.008,
+       0.005
+      ],
+      "n": 6,
+      "flat": 1.6,
+      "mirror": "z"
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.168,
+        0,
+        0.6
+       ],
+       [
+        0.168,
+        0,
+        0
+       ],
+       [
+        0.168,
+        0,
+        -0.6
+       ]
+      ],
+      "r": [
+       0.003,
+       0.003,
+       0.003
+      ],
+      "n": 4
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_l"
+   },
+   "fal": "bow",
+   "look": "a horn recurve bow: limbs of layered dark horn and honey-brown wood with cream bone tips curling forward, a dark red leather grip in the middle with brass bands, a thin pale string"
   }
  }
 }

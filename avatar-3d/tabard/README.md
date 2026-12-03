@@ -1,6 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-03 (night) — **weapons round** (checklist items 4 + 7, WORKFLOW §2j): **53 new weapons and held
+> **Status:** 2026-12-03 (late night) — **refining (checklist item 9) + weapon nits**: Oathwild and Wyrmroad save the
+> look preset with each hero and offer the saved traveller in their creators (WORKFLOW §2e "The games save it");
+> Oathwild riders sit on the saddle (Fauna Kit attachRider); **shared textures** for characters dressed alike (README
+> "Memory on phones": 48-crowd numbers; the iPhone run is for the owner); the Studded Targe's studs and the Ridged
+> Pavise's spine hide under a banner (tools/banner_hide.py, WORKFLOW §2i); lanterns and tomes 10–20 % bigger in the hand
+> (props.json place.scale). Look: `shots/banners/items_*_4.png`, `shots/crowd/`, `shots/weapons-round/scale/`.
+> Earlier 2026-12-03 (night) — **weapons round** (checklist items 4 + 7, WORKFLOW §2j): **53 new weapons and held
 > items**, at least 3 new of every type — swords, axes, maces, daggers, spears, staffs (4), wands (4), bows, crossbows,
 > two-handed swords / axes / hammers, shields (banner-ready), orbs, tomes, quivers (worn on the back) and lanterns —
 > 41 of them the best Chibi 2.6 weapons recreated as Tabard props (modelled in code, Codex-painted, chunky), 12 new

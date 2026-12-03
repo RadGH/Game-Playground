@@ -336,12 +336,20 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   function brandProp(slot, key, inner) {
     const rec = D.brands?.props?.[key]; if (!rec) return;
     const L = prepareProp(key, inner, rec);
+    const hides = [];
+    inner.traverse(m => { if (m.name === 'banner_hide') hides.push(m); });   // raised studs / a ridge (tools/banner_hide.py)
+    const hidden = m => { for (let p = m; p && p !== inner; p = p.parent) if (p.name === 'banner_hide') return true; return false; };
     inner.traverse(m => {
-      if (!m.isMesh || !m.geometry.attributes.brandP || !m.material.map) return;
+      if (!m.isMesh || !m.geometry.attributes.brandP || !m.material.map || hidden(m)) return;
       const e = brandItem(m.material, L, rec);
       (brandBy[slot] ||= []).push(e);
       e.set(banner, bannerOn[slot] !== false);
     });
+    if (hides.length) {   // they stand out of a banner: hidden while one shows, back with none
+      const e = { set(b, on) { const show = !(on && normalizeBanner(b)); for (const h of hides) h.visible = show; } };
+      (brandBy[slot] ||= []).push(e);
+      e.set(banner, bannerOn[slot] !== false);
+    }
   }
   function setBanner(b, on) {
     banner = normalizeBanner(b);
@@ -468,6 +476,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         // fal bows (left-hand grip) come with the string on the file's +X: unturned, the string faced away from the
         // archer and the wood curved back at him (owner 2026-11-23 "the bow is held backwards") — half a turn by default
         inner.rotation.set(Math.PI / 2, (it.turn ?? (fi?.grip === 'palm_l' ? 180 : 0)) * DEG, 0);
+        const sc = (pr || D.props[itemPropKeys(D, id)[0]])?.place?.scale;   // a held piece drawn bigger about its grip (lanterns, tomes: 2026-12-03;
+        if (sc) inner.scale.setScalar(sc);                                     // a rebuilt fal item reads its Tabard prop row)
         if (it.only) {   // wear only the named parts (a tabard's front flap without the back one)
           const drop = []; inner.traverse(o => { if (o !== inner && o.name && /^(front|back)$/.test(o.name) && !it.only.includes(o.name)) drop.push(o); });
           for (const o of drop) o.parent.remove(o);

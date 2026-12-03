@@ -6,6 +6,7 @@
 # How: take the painting out of models/props/<id>.glb, mark the emblem by its colour (gold: hue 22-62°, saturated, not dark)
 # inside a box in texture pixels, grow the mark to swallow its outline and shadow, fill it from the cloth around it
 # (normalised blur at growing sizes), add soft vertical cloth streaks at the cloth's own grain strength, blend the edge.
+# Shields (2026-12-03): other kinds of mark (JOBS dict entries: studs, offblue) for painted detail that is not gold.
 # Writes models/props/<id>_plain.webp and build/<id>_plain_mask.png (look at both).
 import json, os, struct, sys, io
 import numpy as np
@@ -17,6 +18,12 @@ T = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JOBS = {
     "cape_wayfarer": ((55, 205, 285, 462), 12),
     "cape_crimson": ((60, 125, 272, 482), 12),
+    # weapons-round nits (2026-12-03): painted detail that showed through a banner. Other ways to find it than gold:
+    # studs = small bright brass bumps on the leather (brighter than their surroundings), inside the face disc minus the
+    # boss, plus the studs' own geometry island (filled with the face's mean leather); offblue = everything on the
+    # pavise's blue face that is not blue (the painted ridge line and the white chevron).
+    "wpn_shield_targe": {"kind": "studs", "disc": (128, 383, 118), "hole": 48, "grow": 7, "island": (252, 85, 425, 510)},
+    "wpn_shield_pavise": {"kind": "offblue", "box": (216, 100, 377, 490), "grow": 5},
 }
 
 
@@ -28,15 +35,35 @@ def glb_image(path):
     return Image.open(io.BytesIO(b[off + bv.get("byteOffset", 0): off + bv.get("byteOffset", 0) + bv["byteLength"]])).convert("RGB")
 
 
-def plain(img, box, grow):
-    im = np.asarray(img).astype(np.float32)
+def marks(img, job):
+    """(mark, inbox): the pixels to paint over and the region the fill may trust, for one JOBS entry."""
     hsv = np.asarray(img.convert("HSV")).astype(np.float32)
     H, Sa, V = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2]
-    gold = (H > 22) & (H < 62) & (Sa > 0.3) & (V > 60)
-    x0, y0, x1, y1 = box
-    inbox = np.zeros_like(gold); inbox[y0:y1, x0:x1] = True
-    m = nd.binary_closing(gold & inbox, iterations=2)
-    m = nd.binary_dilation(m, iterations=grow) & inbox
+    if isinstance(job, tuple):                       # (box, grow): a gold emblem inside a box
+        (x0, y0, x1, y1), grow = job
+        gold = (H > 22) & (H < 62) & (Sa > 0.3) & (V > 60)
+        inbox = np.zeros_like(gold); inbox[y0:y1, x0:x1] = True
+        m = nd.binary_closing(gold & inbox, iterations=2)
+        return nd.binary_dilation(m, iterations=grow) & inbox, inbox
+    yy, xx = np.mgrid[:H.shape[0], :H.shape[1]]
+    if job["kind"] == "studs":
+        cx, cy, r = job["disc"]
+        inbox = ((xx - cx) ** 2 + (yy - cy) ** 2 < r ** 2) & ~((xx - cx) ** 2 + (yy - cy) ** 2 < job["hole"] ** 2)
+        bump = (V - nd.gaussian_filter(V, 5) > 14) & (H > 22) & (H < 60) & (Sa > 0.45)
+        m = nd.binary_opening(bump & inbox, iterations=1)
+        return nd.binary_dilation(m, iterations=job["grow"]) & inbox, inbox
+    if job["kind"] == "offblue":
+        x0, y0, x1, y1 = job["box"]
+        inbox = np.zeros(H.shape, bool); inbox[y0:y1, x0:x1] = True
+        blue = (H > 185) & (H < 245) & (Sa > 0.12)
+        m = nd.binary_opening(inbox & ~blue, iterations=1)
+        return nd.binary_dilation(m, iterations=job["grow"]) & inbox, inbox
+    raise ValueError(job["kind"])
+
+
+def plain(img, job):
+    im = np.asarray(img).astype(np.float32)
+    m, inbox = marks(img, job)
     keep = (~nd.binary_dilation(m, iterations=4)) & (im.max(-1) > 12)   # cloth we trust: clear of the emblem, not background
     w = keep.astype(np.float32)
     fill = np.zeros_like(im)
@@ -54,12 +81,20 @@ def plain(img, box, grow):
     fill = fill * (1 + (nz / (nz.std() + 1e-6) * sd * 0.8)[..., None] / 128)
     a = nd.gaussian_filter(m.astype(np.float32), 1.2)[..., None]
     out = im * (1 - a) + fill * a
+    if isinstance(job, dict) and job.get("island"):    # the studs' own geometry: the face's leather instead of brass
+        x0, y0, x1, y1 = job["island"]
+        hsv = np.asarray(img.convert("HSV")).astype(np.float32)
+        isl = np.zeros(m.shape, bool); isl[y0:y1, x0:x1] = True
+        brass = isl & (hsv[..., 0] * 360 / 255 > 22) & (hsv[..., 0] * 360 / 255 < 60) & (hsv[..., 1] > 0.4 * 255) & (hsv[..., 2] > 90)
+        brass = nd.binary_dilation(brass, iterations=1) & isl & (im.max(-1) > 12)
+        mean = im[keep & inbox].mean(0)
+        out[brass] = mean * (1 + nz[brass, None] * sd * 0.8 / 128 / (nz.std() + 1e-6))
+        m = m | brass
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)), Image.fromarray((m * 255).astype(np.uint8))
 
 
 for pid in (sys.argv[1:] or JOBS):
-    box, grow = JOBS[pid]
-    out, mask = plain(glb_image(os.path.join(T, "models", "props", f"{pid}.glb")), box, grow)
+    out, mask = plain(glb_image(os.path.join(T, "models", "props", f"{pid}.glb")), JOBS[pid])
     dst = os.path.join(T, "models", "props", f"{pid}_plain.webp")
     out.save(dst, quality=88, method=6)
     os.makedirs(os.path.join(T, "build"), exist_ok=True)

@@ -1549,7 +1549,8 @@
    },
    "place": {
     "anchor": "grip",
-    "grip": "palm_l"
+    "grip": "palm_l",
+    "scale": 1.2
    },
    "fal": "ow-tome",
    "look": "a thick spellbook bound in oxblood-red leather: a tooled golden circle-and-rune emblem on the front cover, brass corner caps on every corner, a brass clasp on the open edge, cream page edges, raised bands across the dark red spine"
@@ -10965,7 +10966,8 @@
    },
    "place": {
     "anchor": "grip",
-    "grip": "palm_l"
+    "grip": "palm_l",
+    "scale": 1.1
    },
    "look": "an open spellbook held up to read: deep purple leather covers with gold corners, two fanned cream pages covered in glowing blue runes and diagrams, a ribbon bookmark hanging down — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -11023,7 +11025,8 @@
    },
    "place": {
     "anchor": "grip",
-    "grip": "palm_l"
+    "grip": "palm_l",
+    "scale": 1.15
    },
    "look": "a sealed folio: a thick book in deep blue leather bound shut by a brown leather strap with a big red wax seal on the front, silver corner caps, cream page edges — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -11220,7 +11223,8 @@
    },
    "place": {
     "anchor": "grip",
-    "grip": "palm_l"
+    "grip": "palm_l",
+    "scale": 1.15
    },
    "look": "a dark grimoire: a thick black leather book with iron corner plates, an iron chain hanging from its spine, a glowing green gem set in the middle of the front cover inside a ring of carved symbols — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -12136,7 +12140,8 @@
    },
    "place": {
     "anchor": "grip",
-    "grip": "palm_l"
+    "grip": "palm_l",
+    "scale": 1.15
    },
    "look": "a hooded storm lantern: a six-sided dark iron frame around glowing warm-yellow glass with a bright flame inside, a wide pointed iron hood on top with a carry ring, a square iron base, a short wooden handle below — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -12413,7 +12418,8 @@
    },
    "place": {
     "anchor": "grip",
-    "grip": "palm_l"
+    "grip": "palm_l",
+    "scale": 1.15
    },
    "look": "a cresset lantern: an open black-iron fire basket of curved bars on top of a short wooden pole, full of bright orange and yellow flames rising above the bars, a glowing coal bed — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
@@ -12489,7 +12495,8 @@
    },
    "place": {
     "anchor": "grip",
-    "grip": "palm_l"
+    "grip": "palm_l",
+    "scale": 1.15
    },
    "look": "a pierced tin lantern: a bright silver-tin cylinder punched all over with little star and moon shaped holes glowing warm orange from the candle inside, a pointed tin roof with a ring on top, a short wooden handle below — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",

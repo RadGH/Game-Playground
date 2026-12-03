@@ -397,6 +397,12 @@ repaint, no bake, no new model:
 - Rules learned: the hull includes rim teeth and spikes (the Scrap Buckler needs a 10 cm inset); an old painted emblem bigger
   than the field shows round the banner (grow the field, `emblem`); blurring the light less than ~8 px lets a bright emblem
   ghost through a pale banner.
+- **Raised pieces under a banner (2026-12-03, weapons-round nits):** the Studded Targe's 26 iron studs and the Ridged Pavise's
+  spine stood out of every banner as bumps and a stripe (their shading, not their paint). `tools/banner_hide.py` moves those
+  parts of the baked prop (connected parts picked by size and place, `JOBS`) into a child node `banner_hide`; `tabard.js
+  brandProp` hides it while the prop shows a banner and shows it again with none. `tools/bake-props.sh` re-splits after a
+  bake. Their painted studs / ridge / chevron also have emblem-free copies (`plain_emblem.py` kinds `studs`, `offblue`;
+  brand-areas `plain`), so nothing of them comes through the banner's light either. Re-shot: `shots/banners/items_*_4.png`.
 
 ### 2j. Weapons round — Chibi 2.6 picks + new designs (2026-12-03, checklist items 4 + 7)
 Owner: "generate about 3 more of each type of weapon and held accessory" and "look at the accessories and weapons
@@ -427,6 +433,15 @@ into the body (not Blender files), so they were **recreated** with the `held` pi
   from the back with a Yew Longbow).
 - **Codex:** ~1 min a prop, two painters at a time. Bows still trip the violence filter now and then: say "decorative …
   bow for target shooting" in `kind` and keep words like "hunting" / "war" out of `look`.
+- **Held size (2026-12-03, lead look):** lanterns and tomes read small in the hand at game zoom. `props.json place.scale`
+  (uniform, about the grip) draws a held piece bigger without a rebuild: 1.15 on the three lanterns, the Sealed Folio and the
+  Chained Grimoire, 1.1 on the Open Codex (wide open pages: at 1.2 it cut into the hip in the run), 1.2 on the Bound tome.
+  Checked with `tests/qa-held-poke.mjs` (the item's points against the posed body — hand and forearm left out — over idle /
+  walk / run / attack, at its size and at size 1) and the in-hand sheet `shots/weapons-round/scale/in_hand_1.png`.
+  **Known, mostly from before the resize:** in the RUN clip the off hand swings through the hip, so a lantern sinks into the
+  thigh by 16–33 % of its points at size 1 as well (17–32 % now); the Cresset Lantern also touches the thigh at idle / walk
+  (9–14 % at size 1, 11 % now). Open Codex in the run: 8 % → 21 % (man), 2 % → 4 % (woman); Sealed Folio at a walk 5 % → 8 %.
+  The fix is a hand offset for lanterns (hang them further out) or a calmer off hand in the run, not size.
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the

@@ -711,7 +711,7 @@
     "job": "florist",
     "role": "Brennick Nursery",
     "shop": "nursery",
-    "home": "home_4.door",
+    "home": "brennick_house.house",
     "arrives": null,
     "household": [
       "hugo"
@@ -833,7 +833,7 @@
     "job": "builder",
     "role": "Brennick Building Yard",
     "shop": "yard",
-    "home": "home_4.door",
+    "home": "brennick_house.house",
     "arrives": null,
     "household": [
       "pilar"
@@ -1069,7 +1069,7 @@
     "job": "fisherman",
     "role": "Dunmore Tackle & Boat Shed",
     "shop": "tackle",
-    "home": "tackle.door",
+    "home": "fergus_rooms.house",
     "arrives": null,
     "household": [
       "wren"
@@ -1188,7 +1188,7 @@
     "job": "forest ranger",
     "role": "Ranger, Haskett Wood",
     "shop": null,
-    "home": "home_9.door",
+    "home": "ranger_cottage.house",
     "arrives": null,
     "household": [],
     "traits": [
@@ -1303,7 +1303,7 @@
     "job": "baker",
     "role": "Holloway Bakery",
     "shop": "bakery",
-    "home": "inn.fireside",
+    "home": "holloway_rooms.house",
     "arrives": null,
     "household": [
       "baxter"

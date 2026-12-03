@@ -44,6 +44,10 @@ export function layoutOf(data) {
   // helper A's tile layout (brief.json places.lark_hollow.layout: the same farmstead the bake and the House Kit drew) wins
   if (b.layout?.origin && b.layout?.size) {
     for (const k of ['size', 'origin', 'field', 'tilled', 'house', 'barn', 'pond', 'lane', 'yard', 'woodlot', 'ruin', 'bin', 'well', 'oak', 'gate']) if (Array.isArray(b.layout[k])) L[k] = b.layout[k].slice();
+    if (b.layout.plots) L.plots = Object.fromEntries(Object.entries(b.layout.plots).map(([k, r]) => [k, r.slice()]));
+    // the pastures (farm-local metres from the farm's middle, b.farm.pastures) as tile rects: kept as grass for grazing
+    const [w, h] = L.size;
+    L.pastures = Object.values(b.farm?.pastures || {}).filter(p => p?.rect).map(({ rect: r }) => [Math.floor(r[0] + w / 2), Math.floor(r[1] + h / 2), Math.ceil(r[2] - r[0]), Math.ceil(r[3] - r[1])]);
     return L;
   }
   if (b.size) L.size = b.size;
@@ -86,6 +90,8 @@ export function createFarm({ seed = 1, data }) {
     if ((L.bin && i === L.bin[0] && j === L.bin[1]) || (L.well && i === L.well[0] && j === L.well[1])) { f.ground[k] = GROUND.building; continue; }
     if (inRect(i, j, L.tilled)) { f.ground[k] = GROUND.tilled; continue; }
     if (field) continue;
+    // build plots and pastures stay bare grass (a coop or barn goes up on clear ground; animals graze the pasture)
+    if (Object.values(L.plots || {}).some(r => inRect(i, j, r)) || (L.pastures || []).some(r => inRect(i, j, r))) continue;
     // scrub to clear over the seasons: weeds, stones, sticks, stumps, logs, branches (seeded per tile)
     const x = (s % 10000) / 10000;
     const d = x < 0.06 ? 1 : x < 0.09 ? 2 : x < 0.11 ? 3 : x < 0.12 ? 4 : x < 0.124 ? 5 : x < 0.126 ? 6 : x < 0.136 ? 7 : 0;

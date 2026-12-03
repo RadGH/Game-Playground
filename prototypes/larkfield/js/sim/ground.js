@@ -15,6 +15,7 @@
 //   G.walk()                    the current js/world/walk.js instance (what the client predicts with too)
 //   G.step(pos, mx, mz, speed, dt, r?) → stepBody's answer, refusing tiles not loaded yet
 //   G.fits(x, z, r?) / G.groundY(x, z) / G.loadedAt(x, z, r?)
+//   G.roadAt(x, z)              the road under a point { id, tier, surface, width, y, d } | null (vehicle grip, lane assist, verges)
 //   G.wants(x, z, radius)       [[tx, tz]…] tiles around a point that are not loaded yet (the Worker fetches them)
 //   G.town                      { resolve(place, spot), route(fromAt, toAt), places } for js/sim/schedule.js pathAt
 //   G.routeMisses               legs nav could not route (drawn straight; tests keep it at 0)
@@ -141,6 +142,7 @@ export function createGround({ world, tiles = world?.tiles, save = null }) {
   G.nav = () => { sync(); return nav; };
   G.fits = (x, z, r = PERSON_R) => { sync(); return loadedAt(x, z) && walk.fits(x, z, r); };
   G.groundY = (x, z) => { sync(); return walk.groundY(x, z); };
+  G.roadAt = (x, z) => { sync(); return staticOf(world, tiles).terrain.roadAt(x, z); };
   G.step = (pos, mx, mz, speed, dt, r = PERSON_R) => { sync(); return stepBody(walk, pos, mx, mz, speed, dt, { r, canEnter: (x, z) => loadedAt(x, z) }); };
   G.wants = (x, z, radius) => {
     const out = [];

@@ -9,7 +9,7 @@ const T = JSON.parse(readFileSync(new URL('../data/tuning.json', import.meta.url
 const pending = JSON.parse(readFileSync(new URL('./tuning-pending.json', import.meta.url), 'utf8')).keys;
 const keys = Object.keys(T).filter(k => !k.startsWith('_'));
 
-// PLAN §8, every row expanded (a/b/c rows are one key each); last line: keys added after the PLAN (round 2, B: animal care reach)
+// PLAN §8, every row expanded (a/b/c rows are one key each); last line: keys added after the PLAN (round 2, B: animal care reach; round 3, B: dusk, vehicle mud)
 const PLAN8 = `cal.daysPerSeason cal.realSecondsPerGameHour cal.dayStartHour cal.passOutHour day.passOutWakeHour day.passOutEnergyPct
 save.resumeEverySec energy.max energy.lateBedPenaltyPerHalfHour energy.tiredActionTime energy.tiredWalk energy.hoe energy.water
 energy.axe energy.maul energy.cast energy.scythe energy.benchPer10Min energy.warmStartBonus energy.napEnergy move.jog move.walk
@@ -36,7 +36,7 @@ friend.birthdayMul friend.giftsPerWeek friend.decayAfterDays friend.decayPerDay 
 cam.pitch cam.zoomNear cam.zoomNormal cam.zoomFar cam.zoomDrive cam.portraitZoom cam.lookAhead cam.lookAheadDrive cam.ease pixel.cellsShort
 pixel.portraitCellFactor pixel.dither talk.charsPerSecond notify.toastSeconds notify.queueMax notify.dedupeSeconds
 notify.staleSeconds coop.pauseWhenAllInMenus coop.seatKeepMinutes coop.emptyCloseMinutes coop.guestSpendLimit
-animals.reach animals.yardReach`.split(/\s+/).filter(Boolean);
+animals.reach animals.yardReach animals.dusk vehicles.mudPerMetre vehicles.mudRain`.split(/\s+/).filter(Boolean);
 
 test('tuning.json parses and every entry has the panel format', () => {
   assert.equal(typeof T._doc, 'string');

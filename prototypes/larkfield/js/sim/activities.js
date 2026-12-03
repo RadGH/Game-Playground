@@ -137,11 +137,14 @@ export function createActivities(env) {
     const p = P(id);
     const tier = tierOf(p, 'maul');
     if (!tier) return no('Needs a splitting maul');
-    const log = logItem && count(p.bag, logItem) ? logItem : p.bag.find(s => s && itemOf(data, s.item)?.tags?.includes('log'))?.item;
+    let log = logItem && count(p.bag, logItem) ? logItem : p.bag.find(s => s && itemOf(data, s.item)?.tags?.includes('log'))?.item;
+    // none in the bag: the farm's log pile by the block (logs the grapple or a trailer dropped there)
+    const fromPile = !log && (S.logPile || []).find(x => x.n > 0)?.item;
+    if (fromPile) log = fromPile;
     if (!log) return no('No logs to split');
     const r = splitLog(S.woodpile, log, { data, tier, day: env.abs(), energyPerSwing: toolEnergy(data, 'maul', tier) * (1 + levelValue(p, 'forestry', 'toolEnergy', data)), perks: perksOf(p) });
     if (!r.ok) return no(r.why);
-    take(p.bag, log, 1);
+    if (fromPile) { const x = S.logPile.find(y => y.item === log); x.n--; if (!x.n) S.logPile.splice(S.logPile.indexOf(x), 1); } else take(p.bag, log, 1);
     spend(p, r.energy, data);
     gainXp(id, 'forestry', r.xp);
     env.count?.('split', 1);

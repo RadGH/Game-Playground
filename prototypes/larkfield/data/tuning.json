@@ -735,6 +735,26 @@
     "group": "Vehicles",
     "unit": "m"
   },
+  "vehicles.mudPerMetre": {
+    "value": 0.01,
+    "min": 0,
+    "max": 0.1,
+    "step": 0.001,
+    "label": "Mud on the body per metre driven through mud",
+    "group": "Vehicles",
+    "unit": "/m",
+    "note": "Round 3 (B): looks only (0..1 on the body); dirt in the wet gives a fifth of it. The hose by the garage washes it off."
+  },
+  "vehicles.mudRain": {
+    "value": 0.35,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Mud on a vehicle left outside on a wet day",
+    "group": "Vehicles",
+    "unit": "",
+    "note": "Round 3 (B): overnight, anything not in a garage bay after rain, a storm or snow is at least this muddy."
+  },
   "tractor.rowSeconds": {
     "value": 0.5,
     "min": 0.2,
@@ -907,6 +927,16 @@
     "group": "Animals",
     "unit": "m",
     "note": "Round 2 (B): while the doors are open the care reach grows by this (they graze round the yard; the Fauna Kit owns where exactly)."
+  },
+  "animals.dusk": {
+    "value": 19.5,
+    "min": 16,
+    "max": 22,
+    "step": 0.25,
+    "label": "Animals walk back in at this hour",
+    "group": "Animals",
+    "unit": "h",
+    "note": "Round 3 (B): s.d.farmDay.dusk (minutes) for the Fauna Kit farm door; same as its FARM_DAY.dusk by default."
   },
   "pets.dogsPerPlayer": {
     "value": 1,

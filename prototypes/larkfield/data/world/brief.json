@@ -82,7 +82,8 @@
         "oak": [-70, -62],
         "woodlot": [86, 20, 126, 106],
         "ruin": [52, 44],
-        "debris": [-126, -106, 126, 106]
+        "debris": [-126, -106, 126, 106],
+        "pastures": {"_doc": "Fenced grass joined to an animal building's plot (PLAN §2.8 Pasture; added by B, round 3): rect [x0, z0, x1, z1] farm-local metres, gate = the gap in its fence (at on the fence line, side n | s | e | w, width m). Kept as bare grass by the sim; its fence runs are data/farm-dressing.json fences (drawn and walked); js/sim/farm-places.js hands rect + gate to the Fauna Kit farm door (faunakit/js/farm.js pastures).", "barn": {"rect": [-100, 18, -66, 42], "gate": {"at": [-66, 22], "side": "e", "width": 2.4}}, "stable": {"rect": [68, 4, 84, 34], "gate": {"at": [68, 10], "side": "w", "width": 2.4}}}
       }},
     "coldwell": {"name": "Coldwell farm", "kind": "farm", "settlement": "coldwell", "at": [-110, 15]},
     "larkfield": {"name": "Larkfield", "kind": "town", "settlement": "town", "at": [150, 60]},

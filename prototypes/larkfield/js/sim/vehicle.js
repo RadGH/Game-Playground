@@ -501,6 +501,7 @@ export function createFleet(data, saved = {}) {
         const cand = (msg.vehicle ? [F.byId(msg.vehicle)] : F.vehicles).filter(Boolean).map(x => ({ x, d: rigClearance(x, env, p[0], p[2], 0) })).filter(c => c.d < 1.6).sort((a, b) => a.d - b.d)[0];
         if (!cand) return no('Walk up to a vehicle');
         const t = cand.x; if (Math.abs(t.speed) > 2) return no('It is moving');
+        if (t.broken) return no("It won't start: Calvin at Pike's can fix it");
         let s = t.seats[0] == null ? 0 : -1;
         if (s < 0) { const sp = vehicleSpec(data, t.kind); let best = Infinity; t.seats.forEach((o, i) => { if (o != null) return; const w = toWorld(t.pos, t.yaw, sp.seatPoints[i][0], sp.seatPoints[i][2]); const d = Math.hypot(w[0] - p[0], w[1] - p[2]); if (d < best) { best = d; s = i; } }); }
         if (s < 0) return no('Every seat is taken');
@@ -584,15 +585,15 @@ export function createFleet(data, saved = {}) {
   F.view = (near = null, radius = 60) => ({
     vehicles: F.vehicles.filter(v => !near || Math.hypot(v.pos[0] - near[0], v.pos[2] - near[2]) <= radius).map(v => ({
       id: v.id, kind: v.kind, pos: v.pos.map(r3), yaw: r3(v.yaw), speed: r3(v.speed), steer: r3(v.steer), pitch: r3(v.pitch), roll: r3(v.roll),
-      seats: v.seats.slice(), trailer: v.trailer, implement: v.implement ? { kind: v.implement.kind, lowered: v.lowered, tank: v.implement.tank, logs: v.implement.logs } : null,
-      rev: v.reversing, brake: v.braking, mud: v.mud, paint: v.paint, crates: F.crates.list.filter(c => c.in?.vehicle === v.id).length,
+      seats: v.seats.slice(), trailer: v.trailer, implement: v.implement ? { kind: v.implement.kind, lowered: v.lowered, tank: v.implement.tank, logs: v.implement.logs, hopper: v.implement.hopper ? v.implement.hopper.reduce((n, s) => n + (s ? s.n : 0), 0) : 0 } : null,
+      rev: v.reversing, brake: v.braking, mud: v.mud, paint: v.paint, ...(v.broken ? { broken: true } : {}), crates: F.crates.list.filter(c => c.in?.vehicle === v.id).length,
     })),
     trailers: Object.values(F.trailers).filter(t => !near || Math.hypot(t.pos[0] - near[0], t.pos[2] - near[2]) <= radius).map(t => ({ id: t.id, kind: t.kind, pos: t.pos.map(r3), yaw: r3(t.yaw), hitchedTo: t.hitchedTo, logs: t.logs, crates: F.crates.list.filter(c => c.in?.vehicle === t.id).length })),
     crates: Cr.view(F.crates, near, radius),
   });
   F.export = () => ({
-    vehicles: F.vehicles.map(v => ({ id: v.id, kind: v.kind, pos: v.pos.map(r3), yaw: r3(v.yaw), paint: v.paint, mud: v.mud, trailer: v.trailer, implement: v.implement, lowered: false })),
-    trailers: Object.values(F.trailers).map(t => ({ id: t.id, kind: t.kind, pos: t.pos.map(r3), yaw: r3(t.yaw), hitchedTo: t.hitchedTo, logs: t.logs })),
+    vehicles: F.vehicles.map(v => ({ id: v.id, kind: v.kind, pos: v.pos.map(r3), yaw: r3(v.yaw), paint: v.paint, mud: v.mud, trailer: v.trailer, implement: v.implement ? structuredClone(v.implement) : null, lowered: false, ...(v.broken ? { broken: true } : {}) })),
+    trailers: Object.values(F.trailers).map(t => ({ id: t.id, kind: t.kind, pos: t.pos.map(r3), yaw: r3(t.yaw), hitchedTo: t.hitchedTo, logs: t.logs, ...(t.load?.length ? { load: t.load.map(x => ({ ...x })) } : {}) })),
     crates: { list: F.crates.list.map(c => ({ ...c })), next: F.crates.next },
   });
   return F;

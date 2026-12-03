@@ -1,5 +1,5 @@
 {
-  "_doc": "Farm buildings ordered at Hugo's building yard and built overnight on the farm's build plots (PLAN §2.8, §2.12; map.json farm.plots). spaces = animals it holds; holds = animal kinds; upgrade = the next building of its line (built over it, animals stay); from = what it replaces; comes = what it brings (ranch_kit gives the pail, brush and shears); stove = a winter stove (+4 contentment a winter night, 4 firewood pieces); autoFeed / autoWater = no chores; incubator = eggs hatch in 5 days; hay = what a silo holds; max = how many a farm may have; plot = the build plot; look = the House Kit piece (round 3).",
+  "_doc": "Farm buildings ordered at Hugo's building yard and built overnight on the farm's build plots (PLAN §2.8, §2.12; map.json farm.plots). spaces = animals it holds; holds = animal kinds; upgrade = the next building of its line (built over it, animals stay); from = what it replaces; comes = what it brings (ranch_kit gives the pail, brush and shears); stove = a winter stove (+4 contentment a winter night, 4 firewood pieces); autoFeed / autoWater = no chores; incubator = eggs hatch in 5 days; hay = what a silo holds; max = how many a farm may have; plot = the build plot; look = the House Kit piece (round 3). yard = [wide, deep] metres of the House Kit workyard that draws it (data/world/pieces.json → housekit styles.json industry size; tests/sim/farm-places.test.mjs checks it): js/sim/farm-places.js stands it on its plot, front to the farm lane.",
   "coop": {
     "name": "Coop",
     "price": 4000,
@@ -23,6 +23,10 @@
       }
     },
     "plot": "coop",
+    "yard": [
+      12,
+      9
+    ],
     "max": 1,
     "shop": "yard",
     "look": {
@@ -48,6 +52,10 @@
       "farmLevel": 8
     },
     "plot": "coop",
+    "yard": [
+      14,
+      10
+    ],
     "max": 1,
     "shop": "yard",
     "look": {
@@ -74,6 +82,10 @@
       "farmLevel": 10
     },
     "plot": "coop",
+    "yard": [
+      16,
+      11
+    ],
     "max": 1,
     "shop": "yard",
     "look": {
@@ -106,6 +118,10 @@
       }
     },
     "plot": "barn",
+    "yard": [
+      18,
+      14
+    ],
     "max": 1,
     "shop": "yard",
     "look": {
@@ -131,6 +147,10 @@
       "farmLevel": 8
     },
     "plot": "barn",
+    "yard": [
+      22,
+      16
+    ],
     "max": 1,
     "shop": "yard",
     "look": {
@@ -158,6 +178,10 @@
       "farmLevel": 10
     },
     "plot": "barn",
+    "yard": [
+      26,
+      18
+    ],
     "max": 1,
     "shop": "yard",
     "look": {
@@ -177,6 +201,10 @@
       "farmLevel": 7
     },
     "plot": "stable",
+    "yard": [
+      16,
+      12
+    ],
     "max": 1,
     "shop": "yard",
     "look": {
@@ -193,6 +221,10 @@
       "farmLevel": 5
     },
     "plot": "silo",
+    "yard": [
+      8,
+      8
+    ],
     "max": 2,
     "shop": "yard",
     "look": {
@@ -213,6 +245,10 @@
       "farmLevel": 5
     },
     "plot": null,
+    "yard": [
+      2,
+      2
+    ],
     "max": 6,
     "shop": "yard",
     "look": {
@@ -229,6 +265,10 @@
       "farmLevel": 6
     },
     "plot": null,
+    "yard": [
+      2.6,
+      1.2
+    ],
     "max": 1,
     "shop": "yard",
     "look": {

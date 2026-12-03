@@ -1,5 +1,11 @@
 {
  "_doc": "Vehicles (PLAN §2.6; no fuel, no wear, no crash damage). Helper V owns this file. speed = top m/s (tuning vehicles.speed.<id> wins); reverse = top m/s backwards; accel / brake m/s²; wheelbase m; rearAxle = z of the back axle (the vehicle turns about it); steerMax rad (front wheels); offroad: tracks | no | light | yes | trails (grip per surface: js/sim/vehicle.js GRIP); size = [length, width] m of the footprint, centre = its z (the never-hurt boxes); seatPoints / hitch / mount / front in model metres (+z the front, +x the vehicle's left; seat 0 = the driver) = the Vehicle Kit's sockets (tests/sim/vehicle-data.test.mjs checks them against vehiclekit/js/models.js); poses = the Tabard pose per seat; bed.slots = crate spaces; petSeat = seat | bed | fender; look = Vehicle Kit art + its paints.",
+ "_garage": {
+  "_doc": "The farm garage (PLAN §2.6: 2 bays at the start, 4 with the Garage extension). Farm-local metres from the farm middle (map.json farm.origin; x east, z south), [x, z, yaw]: in front of Abel's barn, facing the yard. New vehicles arrive here; Garage → Bring it home and the overnight rule (a vehicle left off the farm) park here; the hose by the bays washes the mud off. Read by js/sim/garage.js.",
+  "bays": [[22, -12, 0], [27.5, -12, 0]],
+  "extension": [[33, -12, 0], [38.5, -12, 0]],
+  "hose": [25, -16]
+ },
  "bicycle": {
   "name": "Bicycle",
   "price": 0,

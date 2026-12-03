@@ -33,7 +33,8 @@ export const UI_OPS = Object.freeze(['open', 'close', 'quote', 'buy', 'sell', 'u
 export const USE_VERBS = Object.freeze(['auto', 'till', 'water', 'plant', 'harvest', 'scythe', 'clear', 'fertilise', 'place', 'pick_up',
   'chop', 'split', 'cast', 'reel', 'forage', 'talk', 'pet', 'brush', 'milk', 'shear', 'collect', 'feed', 'open', 'load', 'unload',
   'refill', 'read', 'sit', 'search']);
-export const DRIVE_OPS = Object.freeze(['enter', 'exit', 'seat', 'hitch', 'unhitch', 'implement', 'lower', 'raise', 'load', 'sell_load', 'horn']);
+export const DRIVE_OPS = Object.freeze(['enter', 'exit', 'seat', 'hitch', 'unhitch', 'implement', 'lower', 'raise', 'load', 'sell_load', 'horn',
+  'grab', 'drop', 'empty', 'fill', 'wash', 'home']);   // round 3 (B): log grapple pick up / drop, empty the harvester's hopper, fill the waterer, the garage hose, Garage → Bring it home
 
 export const UP = Object.freeze({
   hello: { token: 'str:200', name: 'str:24', ticket: 'str:400?', v: 'int?' },

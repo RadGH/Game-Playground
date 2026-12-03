@@ -5837,12 +5837,12 @@
       "c": [
        0,
        0.016,
-       -0.14
+       -0.1
       ],
       "s": [
        0.052899999999999996,
        0.08625,
-       0.16
+       0.1
       ],
       "cuts": 2,
       "taper": [
@@ -9134,7 +9134,7 @@
   },
   "wpn_xbow_stirrup": {
    "name": "Stirrup Arbalest",
-   "kind": "heavy crossbow",
+   "kind": "large decorative crossbow-shaped ornament for a castle hall display",
    "texture": 512,
    "build": {
     "shape": "held",
@@ -9158,12 +9158,12 @@
       "c": [
        0,
        0.016,
-       -0.17
+       -0.11
       ],
       "s": [
        0.057499999999999996,
        0.092,
-       0.17
+       0.1
       ],
       "cuts": 2,
       "taper": [
@@ -9380,7 +9380,7 @@
     "anchor": "grip",
     "grip": "palm_r"
    },
-   "look": "a heavy crossbow: a slim dark oak stock with a deeper shoulder butt, iron bands and rivets, a thick curved steel prod across the front bound on with cord, a round iron stirrup loop at the nose for a foot, a thin pale string drawn back to a round brass nut, a long iron trigger lever under the stock, a steel-tipped bolt in the groove — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "look": "a large decorative crossbow-shaped ornament (a display piece): a slim dark oak stock with a deeper shoulder butt, iron bands and rivets, a thick curved steel bow-arm across the front bound on with cord, a round iron stirrup loop at the nose, a thin pale cord drawn back to a round brass catch, a long iron lever under the stock, a short wooden dowel with a dull grey tip lying in the groove — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
    "type": "crossbow",
    "chibi": "g5_arbalest"
@@ -9633,12 +9633,12 @@
       "c": [
        0,
        0.016,
-       -0.14
+       -0.1
       ],
       "s": [
        0.052899999999999996,
        0.08625,
-       0.15
+       0.1
       ],
       "cuts": 2,
       "taper": [

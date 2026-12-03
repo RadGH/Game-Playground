@@ -198,14 +198,14 @@ const xbowParts = o => {
   if (stirrup) p.push(arc([0, 0, t1 + 0.005], 0.055, [0, 180], [0.0075, 0.0075], { steps: 10 }));
   return p;
 };
-add('wpn_xbow_stirrup', 'Stirrup Arbalest', 'crossbow', 'heavy crossbow', 'g5_arbalest', PR, held(xbowParts({
-  t0: -0.1, t1: 0.52, w: 0.042, h: 0.054, bz: -0.17, bw: 0.05, bh: 0.08, bl: 0.17, span: 0.36, pz: 0.5, pr: 0.019, nut: 0.25, stirrup: true, bands: [0.12, 0.38] })),
-  'a heavy crossbow: a slim dark oak stock with a deeper shoulder butt, iron bands and rivets, a thick curved steel prod across the front bound on with cord, a round iron stirrup loop at the nose for a foot, a thin pale string drawn back to a round brass nut, a long iron trigger lever under the stock, a steel-tipped bolt in the groove');
+add('wpn_xbow_stirrup', 'Stirrup Arbalest', 'crossbow', 'large decorative crossbow-shaped ornament for a castle hall display', 'g5_arbalest', PR, held(xbowParts({
+  t0: -0.1, t1: 0.52, w: 0.042, h: 0.054, bz: -0.11, bw: 0.05, bh: 0.08, bl: 0.1, span: 0.36, pz: 0.5, pr: 0.019, nut: 0.25, stirrup: true, bands: [0.12, 0.38] })),
+  'a large decorative crossbow-shaped ornament (a display piece): a slim dark oak stock with a deeper shoulder butt, iron bands and rivets, a thick curved steel bow-arm across the front bound on with cord, a round iron stirrup loop at the nose, a thin pale cord drawn back to a round brass catch, a long iron lever under the stock, a short wooden dowel with a dull grey tip lying in the groove');
 add('wpn_xbow_wrenwing', 'Wrenwing Hand Crossbow', 'crossbow', 'small hand crossbow', 'crossbow', PR, held(xbowParts({
   t0: -0.03, t1: 0.3, w: 0.032, h: 0.04, bz: -0.07, bw: 0.036, bh: 0.056, bl: 0.09, span: 0.2, pz: 0.29, pr: 0.012, nut: 0.15 })),
   'a small one-handed crossbow: a slender red-brown wooden stock with a short curved grip behind, a short curved steel prod with brown leather wing-shaped guards near its middle, brass fittings, a pale string drawn to a brass nut, a short bolt');
 add('wpn_xbow_repeater', 'Boxfed Repeater', 'crossbow', 'repeating crossbow', null, PR, held([
-  ...xbowParts({ t0: -0.08, t1: 0.46, w: 0.04, h: 0.05, bz: -0.14, bw: 0.046, bh: 0.075, bl: 0.15, span: 0.3, pz: 0.44, pr: 0.015, nut: 0.3, bolt: false, bands: [0.4] }),
+  ...xbowParts({ t0: -0.08, t1: 0.46, w: 0.04, h: 0.05, bz: -0.1, bw: 0.046, bh: 0.075, bl: 0.1, span: 0.3, pz: 0.44, pr: 0.015, nut: 0.3, bolt: false, bands: [0.4] }),
   box([0, -0.065, 0.27], [0.04, 0.075, 0.2], { cuts: 2 }),                                      // the bolt box on top
   sweep([[0.028, 0, 0.12], [0.05, -0.07, 0.2], [0.035, -0.13, 0.29]], [0.008, 0.008, 0.007])]),  // the cocking lever
   'a repeating crossbow: a slim dark walnut stock, a narrow wooden bolt box on top holding a stack of bolts, a brass cocking lever along the side, a thin curved steel prod, brass rivets and a pale string');
@@ -383,7 +383,7 @@ for (const [src, t] of Object.entries(TRIMS)) {
   if (fal) items.items['fal:' + fal] = { slot: 'mainhand', name: 'Massive ' + label.toLowerCase(), fal, ...MASSIVE_FLAGS };
 }
 // the fal-rebuilt Crossbow (held_crossbow, §2g) gets the same traditional build (G10)
-props.props.held_crossbow.build = held(xbowParts({ t0: -0.09, t1: 0.46, bz: -0.14, bl: 0.16, span: 0.31, pz: 0.44, pr: 0.015, nut: 0.23, bands: [0.34] }));
+props.props.held_crossbow.build = held(xbowParts({ t0: -0.09, t1: 0.46, bz: -0.1, bl: 0.1, span: 0.31, pz: 0.44, pr: 0.015, nut: 0.23, bands: [0.34] }));
 props.props.held_crossbow.look = 'a hunting crossbow: a slim dark walnut stock with a deeper shoulder butt and brass fittings, a thin curved steel prod across the front bound on with dark leather, a thin taut pale string drawn back to a round brass nut, a long brass trigger lever under the stock, a bolt with a steel tip lying in the groove on top — ' + STYLE;
 if (!process.argv.includes('--dry')) {
   writeFileSync(T + 'data/props.json', JSON.stringify(props, null, 1) + '\n');

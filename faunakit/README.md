@@ -348,10 +348,40 @@ eating from a trough, being milked or sheared (no sheared-sheep look), laying an
 grooms: none; (4) the rider's sitting clip (above). Seen from straight above, leg detail matters less and body shape and
 colour matter more — the fal set's clear outlines suit that.
 
+## Farm animals' days (`js/farm.js`, 2026-12-02 — Larkfield round 3, F1)
+
+The behaviour door for a farming game (pure, on the Crowd Kit): every animal lives in a building; on a fair day with the
+doors open it walks out — hens and rabbits round the yard in front of the coop, ducks and geese to the nearest pond (they
+swim there: `y` = the pond's level), grazers through the pasture gate as one herd — and it walks back in by itself when
+rain / storm / snow starts or at dusk (19:30). One animal leaves the door every 0.8 s, so nobody piles up in the doorway.
+The young go out just after their mother and stay with her (in her herd on a pasture). A herd member that stops getting
+anywhere (wedged on a gate post) walks the gate on its own — inside point, outside point, door — and rejoins the herd.
+Grazers lie down now and then while the herd grazes (they stay still and get up the moment it moves). With a dog, the
+kit walks it on the **dusk round**: while the herd is still in the pasture it waits outside the gate, off the lane, and the
+herd hurries; once they are through it falls in behind them and walks them to the door.
+
+```js
+import { createFarmAnimals } from '<playground>/faunakit/js/farm.js';
+const farm = createFarmAnimals({ buildings: [{ id, kind, at, r, door }], pastures: [{ building, rect: [x0, z0, x1, z1], gate: { at, side, width } }], ponds: [{ x, z, r, y }], obstacles, seed });
+farm.sync(snap.animals);  farm.setDoors(b.id, b.out);                       // the sim's list and doors
+farm.update(dt, { minute, weather, people: [[x, z]], dog: hasDog });        // once a frame
+for (const a of farm.animals) if (!a.inside) draw(a.id, a.x, a.y ?? groundAt(a.x, a.z), a.z, a.heading, a.pose);   // pose: walk | idle | graze | peck | lie | swim
+```
+`FARM_KINDS` (where each kind goes, body radius, speed, herd or not, lies down or not), `FARM_DAY` (out from 06:00, dusk
+19:30, the weather that sends them in), `pastureFence(rect, gate)` (Crowd Kit boxes with the gate gap — draw your fence
+from the same rect), `gatePoints(rect, gate)`. Same seed → the same day.
+
+Tests (`tests/farm.test.mjs`, 8): the herd-through-gate day for 6 cows / 2.4 m gate, 8 cows / 1.8 m, 4 cows / 2.0 m (all
+out in the pasture, grazing inside the fence, all back in the barn at dusk; never in the fence, never overlapping);
+rain sends everyone in and a fair spell lets them out again, shut doors keep them in; hens stay round the coop, ducks swim
+on the pond; cows lie down and never slide while lying; calves out after and in with their mothers; the dog never stands
+in the gate, is behind the herd once it is through, and they are in sooner than without it.
+
 ## Files
 
 | File | What it does |
 |---|---|
+| `js/farm.js` | pure: farm animals' days — buildings, yards, pasture gates, ponds, rain / dusk return, the young, the dog's round |
 | `data/fauna.json` | the matrix: kinds, biomes, levels, sources, proposal |
 | `data/rigs.json` | bone maps for the gait + the rigged models the kit shows |
 | `js/kit.js` | the door |

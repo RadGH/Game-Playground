@@ -22,6 +22,8 @@
 //   update(dt, camera)                 moves every live flock / group (they also flee the camera if they are skittish)
 //   createGait(group, rig, { hip, style, groundAt })   four-legged walking for any rigged model (js/gait.js); RIGS / loadAnimal in js/models.js
 //   attachRider(mount, rider, { saddle, pelvis, follow })   a rider on the saddle bone (js/rider.js): .update() after the gait
+//   createFarmAnimals({ buildings, pastures, ponds, obstacles, seed })   farm animals' days (js/farm.js, pure): out on fair days, in at
+//                                      rain / dusk, herds through pasture gates, the young with their mother, the dog's dusk round
 export { FAUNA, faunaList, faunaFor, faunaKind, faunaBiomes, planFauna, perchesFromTrees, drawnBy, activeShare, STATUS_LABEL, LEVELS, BIRD_KINDS, CRITTER_KINDS } from './plan.js';
 export { BIRDS, birdSpec, birdMesh, birdCalibration, headDeform } from './birds.js';
 export { CRITTERS, critterSpec, critterMesh } from './critters.js';
@@ -30,5 +32,6 @@ export { createFlock, FLOCK_PRESETS, FLOCK_PRESET_OF } from './flocking.js';
 export { createFlockingSim } from './flocking-sim.js';
 export { createGait } from './gait.js';
 export { attachRider, measureSeat } from './rider.js';
+export { createFarmAnimals, FARM_KINDS, FARM_DAY, YOUNG_SCALE, pastureFence, gatePoints } from './farm.js';
 export { GAITS, gaitClock, pickGait, gaitSpeeds } from './gait-core.js';
 export { faunaMaterial } from './material.js';

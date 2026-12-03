@@ -78,6 +78,14 @@ for (const [tag, cls] of RUNS) {
     perf[`${tag}-${cls}`] = timing;
     if (!move.s.some(n => n === 'run' || n === 'walk')) errors.push('no walk / run clip while moving: ' + move.s.join(','));
     if (extras.length < 2) errors.push(`attacks did not use Tabard's extra clips: ${atk.s.join(',')}`);
+    // standing still afterwards: a great sword or a staff hero stands with that weapon's own idle (Tabard
+    // js/anims-stance.js, 2026-12-03: played for 'idle' / 'ready' by what is held); blades and axes keep the plain one
+    await page.waitForTimeout(1600);
+    const stand = await page.evaluate(() => { const G = window.app.session.G, t = window.app.view.actors.get(G.heroes[0].id).body.tabard; return { clip: t.clip, stance: t._extra.current }; });
+    await page.screenshot({ path: join(OUT, `${tag}-${cls}-stand.png`) });
+    const wantStance = { vanguard: 'twohandIdle', arcanist: 'poleIdle' }[cls] || null;
+    lines.push(`${tag} ${cls.padEnd(9)} standing: ${stand.clip} -> ${stand.stance || 'plain idle'}`);
+    if (wantStance && stand.stance !== wantStance) errors.push(`standing: ${JSON.stringify(stand)} instead of ${wantStance}`);
   } catch (e) { errors.push('FAILED ' + e.message); await page.screenshot({ path: join(OUT, `${tag}-${cls}-fail.png`) }).catch(() => {}); }
   lines.push(`${tag} ${cls}: ${errors.length} console errors / failures`); for (const e of errors.slice(0, 8)) lines.push('   ' + e.slice(0, 300));
   bad += errors.length; await ctx.close();

@@ -47,7 +47,7 @@ export function createVehicles(scene, { data = {}, heightAt = () => 0, style = n
   const TR = new Map();         // trailer id → { id, kind, model, pos, yaw }
   // the lamp looks: one pool texture, one material for the warm pools, one for the mask copy
   const poolTex = radial(64);
-  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, color: '#ffd9a0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: false });
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, color: '#ffbe6e', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: false });
   poolMat.userData.bsSkip = true;
   const maskMat = new THREE.MeshBasicMaterial({ map: poolTex, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: false });
   const poolGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -144,7 +144,7 @@ export function createVehicles(scene, { data = {}, heightAt = () => 0, style = n
       for (const [id, rec] of TR) if (!tseen.has(id)) { root.remove(rec.model); TR.delete(id); }
       crateList = snap?.crates || [];
     },
-    update(dt, { lights = 0, t = 0 } = {}) {
+    update(dt, { lights = 0, dark = lights, t = 0 } = {}) {
       lightsNow = lights;
       const k = Math.min(1, dt * 8);
       for (const rec of V.values()) {
@@ -164,7 +164,7 @@ export function createVehicles(scene, { data = {}, heightAt = () => 0, style = n
         if (rec.impl) animateModel(rec.impl, { lowered: rec.lowered, spin: s.implement?.lowered && Math.abs(rec.speed) > 0.05 ? dt * 6 : 0 });
         // lamps
         const L = rec.lamps; if (!L) continue;
-        const on = lights > 0.05 && rec.kind !== 'bicycle';
+        const on = lights > 0.05 && rec.kind !== 'bicycle' && s.seats?.[0] != null;     // only with someone at the wheel
         for (const m of L.head) m.visible = on;
         for (const m of L.tail) { m.visible = on || !!s.brake; m.scale.setScalar(s.brake ? 1.25 : 1); }
         for (const m of L.rev) m.visible = !!s.rev;
@@ -172,15 +172,16 @@ export function createVehicles(scene, { data = {}, heightAt = () => 0, style = n
         L.pools.forEach((p, i) => {
           const h = heads[i]; if (!h) return;
           // a long warm oval 7 m ahead of each lamp, a little outward
-          const lx = h[0] * 1.6, lz = h[2] + 6.5, c = Math.cos(rec.yaw), sn = Math.sin(rec.yaw);
+          const lx = h[0] * 1.3, lz = h[2] + 4.2, c = Math.cos(rec.yaw), sn = Math.sin(rec.yaw);
           const wx = rec.pos[0] + lx * c + lz * sn, wz = rec.pos[2] - lx * sn + lz * c;
           for (const mm of [p, L.maskPools[i]]) {
             mm.visible = on;
-            mm.position.set(wx, heightAt(wx, wz) + 0.08, wz); mm.rotation.set(0, rec.yaw, 0); mm.scale.set(3.4, 1, 9);
+            mm.position.set(wx, heightAt(wx, wz) + 0.08, wz); mm.rotation.set(0, rec.yaw, 0); mm.scale.set(2.4, 1, 6);
           }
         });
       }
-      poolMat.opacity = 0.55 * lights; maskMat.opacity = Math.min(1, lights * 1.2);
+      // the pools only show against the dark: by day in the rain the lamps glow and the pools all but vanish
+      poolMat.opacity = 0.2 * lights * dark; maskMat.opacity = Math.min(1, lights * dark * 1.2);
       headMat.color.setRGB(1, 0.95, 0.82).multiplyScalar(0.6 + 5.5 * lights);       // past the pixel pass's threshold in the dark
       tailMat.color.setRGB(1, 0.19, 0.12).multiplyScalar(0.8 + 2.4 * lights);
       // trailers: hitched ones follow the DRAWN hitch every frame; loose ones sit where the snapshot says

@@ -162,7 +162,8 @@ export async function startApp() {
     }
     const pier = spot('lake', 'pier');
     if (pier) { const w = src.terrain?.().waterAt(pier[0], pier[2]); if (w) PONDS.push({ x: pier[0], z: pier[2] - 6, r: 14, y: w.surface }); }
-    R.life?.setPlaces({ woodpile: cb ? [cb[0] - 0.1, cb[2] - 3.4] : null, fire: FIRE, pond: PONDS[0] || null, garage: GARAGE });
+    const porch = spot('farmhouse', 'door');
+    R.life?.setPlaces({ woodpile: cb ? [cb[0] - 0.1, cb[2] - 3.4] : null, fire: FIRE, pond: PONDS[0] || null, garage: GARAGE, porch: porch ? [porch[0] + 1.6, porch[2] + 1.2] : null });
     document.querySelector('.lf-front-title')?.classList.remove('is-bare');
     G.titleWorld = true;
     requestAnimationFrame(loop);
@@ -428,13 +429,13 @@ export async function startApp() {
     const key = String(m.key || '');
     if (m.kind === 'harvested' && key.startsWith('felled:')) { snd?.play('tree_fall'); R?.fell(d.tree, G.treeSpecies.get(d.tree) || G.ground?.trees?.(...(keyAt(d.tree) || [0, 0]), 1)?.find(t => t.key === d.tree)?.species || 'oak', d.fall || 0); }
     else if (m.kind === 'harvested' && key.startsWith('stump:')) snd?.play('split');
-    else if (m.kind === 'harvested' && key.startsWith('dish:')) snd?.play('sizzle');
+    else if (m.kind === 'harvested' && key.startsWith('dish:')) { snd?.play('sizzle'); const st = spot('farmhouse', 'table') || spot('farmhouse', 'stove'); const near = FIRE && dist2(G.pred, FIRE) < 4 ? [FIRE[0], src.heightAt(FIRE[0], FIRE[1]) + 0.05, FIRE[1] + 0.7] : st ? [st[0], st[1] + 0.8, st[2]] : null; R?.life?.dish(key.slice(5), near); }
     else if (m.kind === 'harvested' && key.startsWith('fruit:')) { snd?.play('harvest_pop'); const p = keyAt(d.tree); if (p && R) R.fx.pop(p[0], src.heightAt(p[0], p[1]) + 3.5, p[1], '#d8342a'); }
-    else if (m.kind === 'harvested' && key.startsWith('fish:')) snd?.play('splash_big');
+    else if (m.kind === 'harvested' && key.startsWith('fish:')) { snd?.play('splash_big'); R?.life?.caught(key.slice(5)); }
     else if (m.kind === 'harvested' && key.startsWith('product:')) { snd?.play('harvest_pop'); animalCall(d.animal); }
     else if (m.kind === 'harvested' && (key.startsWith('forage:') || key.startsWith('find:'))) { snd?.play('harvest_pop'); const f = (G.snap?.forage || []).find(x => x.id === d.spot); if (f && R) R.fx.pop(f.at[0], src.heightAt(f.at[0], f.at[1]) + 0.3, f.at[1], '#d8a050'); }
     else if (m.kind === 'strike') { R?.life?.strike(d.at); const dd = d.at ? Math.hypot(d.at[0] - G.pred[0], d.at[1] - G.pred[2]) : 200; setTimeout(() => snd?.play('thunder', { gain: Math.max(0.35, 1 - dd / 600) }), Math.min(2500, dd * 3)); }
-    else if (m.kind === 'harvested') { snd?.play('harvest_pop'); const c = tileCentre(d.tile); if (c && R) R.fx.pop(c[0], src.heightAt(c[0], c[1]) + 0.3, c[1]); }
+    else if (m.kind === 'harvested') { snd?.play('harvest_pop'); const c = tileCentre(d.tile); if (c && R) { R.fx.pop(c[0], src.heightAt(c[0], c[1]) + 0.3, c[1]); if (key.startsWith('harvest:')) R.life?.produce(d.item || key.slice(8), [c[0], src.heightAt(c[0], c[1]) + 0.2, c[1]]); } }
     else if (m.kind === 'sold' || m.kind === 'bought') snd?.play('coin_count');
     else if (m.kind === 'mail') snd?.play('mailbox');
     // round 3: a vehicle's horn / bell (another driver's, or a townsfolk-warning one) and the thunk of a bump

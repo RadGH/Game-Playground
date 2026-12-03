@@ -250,7 +250,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       }
       for (const fl of felling.filter(x => x.t > 4)) { scene.remove(fl.g); fl.f.dispose?.(); felling.splice(felling.indexOf(fl), 1); }
       fx.update(dt, { ripe: [...(crops?.ripeSpots || []), ...L.glints] });
-      if (vehicles) { vehicles.sync(view.snap, view.drawnVehicles || {}); vehicles.update(dt, { lights: Math.max(S.lamps, W.targets.sky.gloom * 0.8, W.cond.fog || 0, (W.cond.rain || 0) > 0.3 ? 0.6 : 0), t }); }
+      if (vehicles) { vehicles.sync(view.snap, view.drawnVehicles || {}); vehicles.update(dt, { lights: Math.max(S.lamps, W.targets.sky.gloom * 0.8, W.cond.fog || 0, (W.cond.rain || 0) > 0.3 ? 0.6 : 0), dark: Math.max(S.night, S.lamps * 0.8), t }); }
       birds?.update(dt, { camera: cam.camera, clock: view.clock, focus: pos });
       if (view.people) people.sync(view.people, pos);
       people.update(dt);
@@ -320,7 +320,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
     },
     stats() {
       const p = three.info.programs?.length ?? 0;
-      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, life: life?.stats, vehicles: vehicles?.stats, projects: projects ? { pieces: projects.stats.pieces, version: projects.stats.version } : null, birds: birds?.stats, falling: felling.length, people: people.stats, weather: weather.kind, night: sky.state?.night };
+      return { calls: cost.calls, triangles: cost.triangles, frameCalls: three.info.render.calls, ms: +timing.ms.toFixed(2), programs: p, newPrograms: programsAfterWarm < 0 ? null : p - programsAfterWarm, low: layout ? [layout.lowW, layout.lowH] : null, pix: layout?.pix, cell: cam.snap?.cell, zoom: cam.zoomId, zoomM: +cam.zoomMetres.toFixed(1), chunks: chunks?.stats, crops: crops?.stats, debris: debris?.stats, lamps: lamps?.stats, life: life?.stats, vehicles: vehicles?.stats, projects: projects ? { pieces: projects.stats.pieces, version: projects.stats.version } : null, birds: birds?.stats, falling: felling.length, people: people.stats, weather: weather.kind, night: sky.state?.night };
     },
   };
   return R;

@@ -26,6 +26,8 @@ import { PEOPLE_LAYER } from './pixel.js';
 import { forageGeometry, forageMaterial, forageList } from '../../../../../biomekit/js/forage.js';
 import { fishGeometry, fishMaterial } from '../../../../../biomekit/js/fish.js';
 import { produceGeometry, cropMaterial } from '../../../../../biomekit/js/crops.js';
+import { foodGeometry, foodMaterial, foodList } from '../../../../../biomekit/js/food.js';
+const FOOD_KIT = new Set(foodList());
 
 const FORAGE_KIT = new Set(forageList());
 const PROP_READ = 2.2;          // small props drawn bigger for the top-down camera (a 10 cm mushroom is one cell)
@@ -81,7 +83,7 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
   tufts.name = 'forage'; tufts.count = 0; tufts.frustumCulled = false; root.add(styled(tufts));
   let forageKey = '', glints = [];
   const forageMeshes = new Map(), pops = [];
-  let held = null;
+  let held = null, dishOut = null;
   const FORAGE_TINT = { mushroom: '#d8b48a', berry: '#c8344a', flower: '#e8d24a', herb: '#6aa84a', nut: '#8a5a32', shell: '#f0e6d4' };
   const tintOf = item => { for (const [k, c] of Object.entries(FORAGE_TINT)) if (String(item).includes(k)) return c; return /chanterelle|morel|cap|bolete/.test(item) ? '#d8a050' : /cress|leek|garlic|fern|nettle|mint/.test(item) ? '#5aa04a' : '#e0c050'; };
 
@@ -308,6 +310,36 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
       poser.update(dt);
     }, dispose() {} };
   }
+  const pets = { dog: null, cat: null };
+  function syncPets(list) {
+    for (const sp of ['dog', 'cat']) {
+      const has = list.some(p => (p.species || p.kind) === sp);
+      if (has && !pets[sp] && K) {
+        const rec = pets[sp] = { group: new THREE.Group(), body: null }; rec.group.name = 'pet ' + sp; rec.group.visible = false; root.add(rec.group);
+        K.models.loadAnimal(sp === 'dog' ? 'fa_dog' : 'fa_cat').then(m => {
+          const poser = K.poses.createPoser(m.group, K.gait.QUAD_RIG);
+          m.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.layers.enable(1); o.layers.enable(PEOPLE_LAYER); } });
+          styled(m.group); rec.group.add(m.group); rec.group.scale.setScalar(K.farm.FARM_LOOK[sp] ?? 1);
+          rec.body = { update(dt, a) { m.gait.pose = 'auto'; m.update(dt); poser.play(a.pose === 'lie' ? 'lie' : null); poser.update(dt); } };
+        }).catch(e => console.warn('[larkfield] pet', sp, e?.message));
+      } else if (!has && pets[sp]) { root.remove(pets[sp].group); pets[sp] = null; }
+    }
+  }
+  // what waits to be collected stands by the door: an egg basket by the coop, a milk churn by the barn (pieces.json goods)
+  let goodsKey = '', goodsBuilt = null;
+  function syncGoods(list) {
+    if (!hk || !pieces?.goods) return;
+    const want = [];
+    for (const [id, b] of builtB) {
+      const items = [...new Set(list.filter(a => a.home === id).flatMap(a => a.ready || []).map(r => (typeof r === 'string' ? r : r.item)))];
+      items.slice(0, 2).forEach((it, k) => { const g = pieces.goods[it]; if (g?.prop) want.push({ kind: g.prop, ...(g.look ? { look: g.look } : {}), at: [b.door[0] + (k ? 0.9 : -0.9) * Math.cos(b.facing), b.door[1] - (k ? 0.9 : -0.9) * Math.sin(b.facing)], facing: b.facing }); });
+    }
+    const k = JSON.stringify(want);
+    if (k === goodsKey) return; goodsKey = k;
+    if (goodsBuilt) { root.remove(goodsBuilt.group); goodsBuilt.dispose?.(); goodsBuilt = null; }
+    if (!want.length) return;
+    try { goodsBuilt = hk.build({ seed: 6, props: want }, { groundAt: heightAt, chunk: 0 }); goodsBuilt.group.name = 'goods waiting'; styled(goodsBuilt.group); root.add(goodsBuilt.group); } catch (e) { console.warn('[larkfield] goods', e?.message); }
+  }
   let syncKey = '';
   function syncAnimals(list = [], buildings = []) {
     lastList = list.filter(a => builtB.has(a.home) && a.kind !== 'bees').map(a => ({ id: a.id, kind: a.kind, home: a.home, adult: a.adult !== false, mother: a.mother || null }));
@@ -373,9 +405,15 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
       // buildings + animals
       syncBuildings(snap?.buildings || []);
       syncAnimals(snap?.animals || [], snap?.buildings || []);
+      syncGoods(snap?.animals || []);
       if (FARM) {
-        FARM.update(Math.min(dt, 0.1), { minute: snap?.farmDay?.minute != null ? minute : minute, weather: snap?.farmDay?.weather || weather || 'clear', people: me ? [[me[0], me[2]], ...(others || [])] : others || [], dog: false });
+        FARM.update(Math.min(dt, 0.1), { dog: !!pets.dog, minute: snap?.farmDay?.minute != null ? minute : minute, weather: snap?.farmDay?.weather || weather || 'clear', people: me ? [[me[0], me[2]], ...(others || [])] : others || [] });
         for (const p of FARM.pastures) { const b = builtB.get(p.building); if (b) setGate(b, !!p.open); }
+        // pets (placeholder until round 4's pet sim): the fal village dog does the Fauna Kit's dusk round, the cat sits by
+        // the porch — one look each (helper F's F5 decision: CC0 / code-built pets come with round 4)
+        syncPets(snap?.pets || []);
+        if (pets.dog?.body) { const d = FARM.dog; pets.dog.group.visible = !!d; if (d) { pets.dog.group.position.set(d.x, heightAt(d.x, d.z), d.z); pets.dog.group.rotation.y = d.heading; pets.dog.body.update(dt, { moving: d.moving, pose: d.moving > 0.1 ? 'walk' : 'idle' }); } }
+        if (pets.cat?.body && places.porch) { pets.cat.group.visible = true; pets.cat.group.position.set(places.porch[0], heightAt(places.porch[0], places.porch[1]), places.porch[1]); pets.cat.body.update(dt, { pose: 'lie' }); }
         for (const a of FARM.animals) {
           const r = A.get(a.id); if (!r) continue;
           r.state = a; r.out = !a.inside;
@@ -421,6 +459,7 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
       // a picked crop's produce rising and spinning (1 s); the catch held up over the farmer's head (2 s)
       for (const p of pops) { p.t += dt; p.mesh.position.y = p.y0 + Math.min(1, p.t * 2.5) * 0.9; p.mesh.rotation.y += dt * 5; p.mesh.visible = p.t < 1.1; }
       for (const p of pops.filter(p => p.t >= 1.1)) { root.remove(p.mesh); p.mesh.geometry.dispose(); pops.splice(pops.indexOf(p), 1); }
+      if (dishOut && performance.now() > dishOut.until) { root.remove(dishOut.mesh); dishOut.mesh.geometry.dispose(); dishOut = null; }
       if (held) {
         held.t += dt;
         if (me) { held.mesh.position.set(me[0] + Math.sin(yaw) * 0.3, me[1] + 2.05, me[2] + Math.cos(yaw) * 0.3); held.mesh.rotation.set(0, yaw + Math.PI / 2, Math.sin(held.t * 9) * 0.25); }
@@ -495,12 +534,20 @@ export function createFarmLife(scene, { heightAt = () => 0, waterAt = () => null
       try { const m = new THREE.Mesh(fishGeometry(fish, { scale: 1.6 }), fishMaterial()); m.name = 'catch ' + fish; root.add(styled(m)); held = { mesh: m, t: 0 }; return true; } catch { return false; }
     },
     get held() { return held ? held.mesh.name : null; },
+    /** a cooked dish set down by the stove (or the campfire) for a while — the Biome Kit's food prop */
+    dish(id, at, seconds = 40) {
+      if (!at || !FOOD_KIT.has(id)) return false;
+      if (dishOut) { root.remove(dishOut.mesh); dishOut.mesh.geometry.dispose(); dishOut = null; }
+      const m = new THREE.Mesh(foodGeometry(id), foodMaterial()); m.name = 'dish ' + id; m.scale.setScalar(1.8); m.position.set(at[0], at[1], at[2]);
+      root.add(styled(m)); dishOut = { mesh: m, until: performance.now() + seconds * 1000 }; return true;
+    },
+    get dishOut() { return dishOut ? dishOut.mesh.name : null; },
     kindOf: id => A.get(id)?.kind || null,
     animalAt(id) { const r = A.get(id); return r ? { group: r.body ? r.group : null, out: !!r.out, state: r.state?.state || 'inside', pose: r.state?.pose || null, pos: [r.group.position.x, r.group.position.y, r.group.position.z] } : null; },
     animalsNear(p, rad) { const out = []; for (const r of A.values()) { if (!r.out) continue; const d = Math.hypot(r.group.position.x - p[0], r.group.position.z - p[1]); if (d <= rad) out.push({ id: r.id, kind: r.kind, d, pos: [r.group.position.x, r.group.position.z] }); } return out.sort((a, b) => a.d - b.d); },
     buildingsNear(p, rad) { const out = []; for (const [id, b] of builtB) { const d = Math.hypot(b.door[0] - p[0], b.door[1] - p[1]); if (d <= rad) out.push({ id, kind: b.kind, d, door: b.door }); } return out.sort((a, b) => a.d - b.d); },
     get buildings() { return [...builtB].map(([id, b]) => ({ id, kind: b.kind, at: b.at, door: b.door })); },
-    get stats() { return { animals: A.size, bodies: [...A.values()].filter(r => r.body).length, out: [...A.values()].filter(r => r.out).length, bees: !!bees, pastures: [...builtB.values()].filter(b => b.pasture).map(b => ({ gate: b.pasture.gate.at, open: !!b.gateOpen })), buildings: builtB.size, logs: logs.count, forage: tufts.count + [...forageMeshes.values()].reduce((a, m) => a + m.count, 0), forageKinds: [...forageMeshes.values()].filter(m => m.count).length, fruit: fruitMesh.count, fishing: lastPhase, fire: fireUntil }; },
+    get stats() { return { animals: A.size, bodies: [...A.values()].filter(r => r.body).length, out: [...A.values()].filter(r => r.out).length, outIds: [...A.values()].filter(r => r.out).map(r => `${r.id}:${r.state?.state}:${r.state ? Math.round(r.state.x) + ',' + Math.round(r.state.z) : ''}`), bees: !!bees, pets: Object.keys(pets).filter(k => pets[k]?.body), pastures: [...builtB.values()].filter(b => b.pasture).map(b => ({ gate: b.pasture.gate.at, open: !!b.gateOpen })), buildings: builtB.size, logs: logs.count, forage: tufts.count + [...forageMeshes.values()].reduce((a, m) => a + m.count, 0), forageKinds: [...forageMeshes.values()].filter(m => m.count).length, fruit: fruitMesh.count, fishing: lastPhase, fire: fireUntil }; },
   };
   return api;
 }

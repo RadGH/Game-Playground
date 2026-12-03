@@ -1,0 +1,20 @@
+{
+  "_doc": "Vehicle Kit catalogue (what the review page lists and the default colours). Shapes, sockets and wheels are built in js/models.js from the id. kind: vehicle | trailer | implement. paints = the curated body colours (data/paints.json); trims = the second colour (roofs, rims, stripes). A game's own rows (price, speed, seats…) live in the game (Larkfield: prototypes/larkfield/data/vehicles.json + implements.json), and its tests check the sizes and sockets against this kit.",
+  "bicycle": { "name": "Bicycle with a front basket", "kind": "vehicle", "paints": ["green", "red", "cream", "navy", "sky"], "trims": ["cream", "white", "steel_grey"], "paint": "green", "trim": "cream" },
+  "hatchback": { "name": "Round-lamp hatchback", "kind": "vehicle", "paints": ["mustard", "sky", "sage", "red", "cream", "brown"], "trims": ["white", "cream"], "paint": "mustard", "trim": "white" },
+  "pickup": { "name": "Round-lamp pickup truck", "kind": "vehicle", "paints": ["sage", "cream", "red", "navy", "sky", "orange"], "trims": ["white", "cream"], "paint": "sage", "trim": "white" },
+  "jeep": { "name": "Jeep with a canvas top", "kind": "vehicle", "paints": ["olive", "sand", "green", "navy", "red"], "trims": ["olive", "sand"], "paint": "olive", "trim": "olive" },
+  "boxtruck": { "name": "Box truck", "kind": "vehicle", "paints": ["navy", "red", "green", "brown", "sky"], "trims": ["white", "cream"], "paint": "navy", "trim": "white", "note": "Teodor's van is the same truck in sky with a cream box" },
+  "tractor_red": { "name": "Old red tractor (open)", "kind": "vehicle", "paints": ["tractor_red", "tractor_green", "orange", "steel_grey"], "trims": ["wheel_cream", "wheel_yellow"], "paint": "tractor_red", "trim": "wheel_cream" },
+  "tractor_cab": { "name": "Tractor with a cab", "kind": "vehicle", "paints": ["tractor_red", "tractor_green", "orange", "steel_grey"], "trims": ["wheel_cream", "wheel_yellow", "white"], "paint": "tractor_green", "trim": "wheel_yellow" },
+  "trailer": { "name": "Farm trailer (one axle)", "kind": "trailer", "paints": ["red", "green", "navy", "steel_grey"], "trims": ["cream"], "paint": "red", "trim": "cream" },
+  "livestock_trailer": { "name": "Livestock trailer (slats + ramp)", "kind": "trailer", "paints": ["steel_grey", "green", "red", "brown"], "trims": ["cream"], "paint": "steel_grey", "trim": "cream" },
+  "tiller": { "name": "Tiller (3 wide)", "kind": "implement", "paints": ["tractor_red", "tractor_green", "orange", "mustard"], "trims": ["steel_grey"], "paint": "orange", "trim": "steel_grey" },
+  "wide_tiller": { "name": "Wide tiller (5 wide)", "kind": "implement", "paints": ["tractor_red", "tractor_green", "orange", "mustard"], "trims": ["steel_grey"], "paint": "orange", "trim": "steel_grey" },
+  "seeder": { "name": "Seeder (3 hoppers)", "kind": "implement", "paints": ["tractor_green", "tractor_red", "mustard", "navy"], "trims": ["mustard", "cream"], "paint": "tractor_green", "trim": "mustard" },
+  "waterer": { "name": "Water tank + spray bar", "kind": "implement", "paints": ["navy", "tractor_red", "tractor_green"], "trims": ["cream"], "paint": "navy", "trim": "cream" },
+  "harvester": { "name": "Pull-type harvester", "kind": "implement", "paints": ["tractor_red", "tractor_green", "mustard"], "trims": ["cream"], "paint": "tractor_red", "trim": "cream" },
+  "mower": { "name": "Mower deck", "kind": "implement", "paints": ["tractor_green", "orange", "tractor_red"], "trims": ["mustard"], "paint": "tractor_green", "trim": "mustard" },
+  "log_grapple": { "name": "Log grapple", "kind": "implement", "paints": ["mustard", "tractor_green", "orange"], "trims": ["steel_grey"], "paint": "mustard", "trim": "steel_grey" },
+  "snow_plough": { "name": "Snow plough", "kind": "implement", "paints": ["orange", "mustard", "tractor_red"], "trims": ["steel_grey"], "paint": "orange", "trim": "steel_grey" }
+}

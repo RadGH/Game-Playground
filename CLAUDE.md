@@ -81,6 +81,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `faunakit/` | Fauna Kit (2026-11-30): where creatures live now — 60 animals × 46 biomes matrix, 12 birds (57 looks, flocks, perching), 22 small animals, a four-leg gait system (walk/trot/pace/canter/gallop, planted feet) that fixes the fal beasts' bounding run; camel test (ours / fal.ai / CC0); costed fal list |
 | `crowdkit/` | Crowd Kit (2026-11-30): `shared/crowd.js` — nobody walks through anybody, herds/packs, proactive companion formations (in front by default), boids for birds; used by the Fauna Kit, Biome Styles, Oathwild, Wyrmroad |
 | `dungeonkit/` | Dungeon Kit with seeded layouts, gates, objectives, lifts and platforms. Tile-accurate dressed dungeons (Sunken Keep, Glowroot Caverns, Ashfang's Lair, Catacombs, Blackpine) in 3D and plan view. |
+| `vehiclekit/` | Vehicle Kit (2026-12-02, Larkfield round 3): era vehicles built in code on one painted atlas (bicycle, hatchback, pickup, jeep, box truck, tractor open / cab, two trailers, 8 tractor attachments), paint swaps + mud, seat / hitch / mount / pet / crate sockets, review page |
 
 ## Prototypes (games)
 

@@ -444,6 +444,168 @@ def part_spikes(bm, tips):
         d = d.normalized(); tube(bm, [base, base + d * 0.04, base + d * 0.075], [r, r * 0.55, 0.002], n=6)
 
 
+# ------------------------------------------------------------------ held items (fal rebuild, 2026-12-03)
+# The fal.ai held items (avatar-3d/fal/data/catalog.json, kind "held") rebuilt as Tabard props: shape "held" builds a
+# weapon from build.pieces, a list of simple pieces in the fal weapon convention (long axis +Z, front -Y, origin = the
+# grip; blades are wide along X and thin along Y). Every piece may also say mirror (a copy with x flipped), rot (degrees
+# about +Z), tilt (degrees about +Y, after rot), roll (degrees about +X, last) and at ([x, y, z] moved by, after the
+# turns); mirror: true / "x" copies it with x flipped, "z" with z flipped (a bow's lower limb).
+HELD_PIECES = ("rod", "ball", "gem", "box", "blade", "plate", "sweep", "arc", "spikes", "ring", "book")
+
+
+def _lerp_pts(pts, x):
+    """Piecewise-linear value at x of [[x, v], …] (held at the ends)."""
+    if x <= pts[0][0]: return pts[0][1]
+    for (x0, v0), (x1, v1) in zip(pts, pts[1:]):
+        if x <= x1: return v0 + (v1 - v0) * (x - x0) / max(1e-9, x1 - x0)
+    return pts[-1][1]
+
+
+def sweep(bm, path, radii, n=8, flat=None, caps=(True, True), up=Vector((0, 1, 0))):
+    """A tube along a path; flat = squash ratio of the cross-section toward `up` (a blade-like curve lying in the plane
+    square to `up`: a sickle or a hook in the XZ plane is flat in Y)."""
+    rings = []
+    for i, (p, r) in enumerate(zip(path, radii)):
+        t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+        b = (up - t * up.dot(t)); b = b.normalized() if b.length > 1e-6 else t.orthogonal().normalized()
+        a = b.cross(t).normalized()
+        k = 1.0 if flat is None else flat
+        rings.append([p + a * r * math.cos(2 * math.pi * j / n) + b * r * k * math.sin(2 * math.pi * j / n) for j in range(n)])
+    return loft(bm, rings, cap0=caps[0], cap1=caps[1])
+
+
+def arc_pts(c, R, a0, a1, steps, plane="xz", rz=None):
+    """Points on an arc round c (degrees; xz plane: 0 = +X, 90 = +Z). rz: [r at a0, r at a1] for a spiral."""
+    out = []
+    for i in range(steps + 1):
+        u = i / steps; a = math.radians(a0 + (a1 - a0) * u); r = R if rz is None else rz[0] + (rz[1] - rz[0]) * u
+        d = Vector((math.cos(a), 0, math.sin(a))) if plane == "xz" else Vector((0, math.cos(a), math.sin(a)))
+        out.append(Vector(c) + d * r)
+    return out
+
+
+def held_piece(bm, pc):
+    k = pc["k"]; before = set(bm.verts)
+    if k == "rod":
+        # a turned shaft / grip / haft: z0..z1, radius r0 -> r1, bumps [[z, extra r, width]], wob (gnarled wood:
+        # metres the centre line wanders), sq [sx, sy] (an oval section), n sides
+        z0, z1 = pc["z"]; r0, r1 = pc.get("r", [0.016, 0.016]) if isinstance(pc.get("r"), list) else (pc.get("r", 0.016),) * 2
+        n = pc.get("n", 8); segs = pc.get("segs", max(2, int(abs(z1 - z0) / 0.06)))
+        wob = pc.get("wob", 0.0); sx, sy = pc.get("sq", [1, 1]); rings = []
+        for i in range(segs + 1):
+            u = i / segs; z = z0 + (z1 - z0) * u; r = r0 + (r1 - r0) * u
+            for zb, rb, wb in pc.get("bumps", []): r += rb * math.exp(-((z - zb) / wb) ** 2)
+            c = Vector((wob * math.sin(z * 9.1 + 0.7), wob * math.cos(z * 7.3), z))
+            rings.append(ring(c, r * sx, r * sy, n))
+        loft(bm, rings)
+    elif k in ("ball", "gem"):
+        # ball: a round knob / orb / pommel (sub 2 = smooth); gem: a faceted crystal (an octahedron stretched by s)
+        c = Vector(pc["c"]); s = pc.get("s", [1, 1, 1]); r = pc.get("r", 0.03)
+        b = bmesh.ops.create_icosphere(bm, subdivisions=pc.get("sub", 2 if k == "ball" else 0), radius=r)
+        for v in b["verts"]: v.co = Vector((v.co.x * s[0], v.co.y * s[1], v.co.z * s[2])) + c
+        if k == "gem": subdivided(bm, b["verts"], 1)
+    elif k == "box":
+        # a block (guard, hammer head, lantern frame, cleaver back): full sizes s; taper [x, y] shrinks its top (+Z) end
+        c = Vector(pc["c"]); s = pc["s"]; tp = pc.get("taper", [1, 1])
+        r = bmesh.ops.create_cube(bm, size=1.0)
+        for v in r["verts"]:
+            q = v.co.copy(); f = (tp[0], tp[1]) if q.z > 0 else (1, 1)
+            v.co = c + Vector((q.x * s[0] * f[0], q.y * s[1] * f[1], q.z * s[2]))
+        subdivided(bm, r["verts"], pc.get("cuts", 1))
+    elif k == "blade":
+        # a sword / knife / spear blade from z0 to z1: half-width w (or prof [[t, w]…], t 0..1 up the blade), half
+        # thickness th, curve (x of the tip: a sabre's sweep), wave [amp, waves] (a kris), single (one edge on +X, a
+        # thick back on -X), tip 'point' | 'round' | 'flat', rings
+        z0, z1 = pc["z"]; th = pc.get("th", 0.008); prof = pc.get("prof", [[0, pc.get("w", 0.04)], [0.8, pc.get("w", 0.04) * 0.85], [1, 0.002]])
+        tip = pc.get("tip", "point"); single = pc.get("single", False); cv = pc.get("curve", 0.0); wave = pc.get("wave", [0, 0])
+        nr = pc.get("rings", 12); rings = []; eg = pc.get("edge", 1); ser = pc.get("serrate")   # edge -1: the single edge on -X; serrate [teeth, depth]: a saw back
+        if ser: nr = 2 * ser[0]
+        for i in range(nr + 1):
+            t = i / nr; z = z0 + (z1 - z0) * t; w = _lerp_pts(prof, t)
+            if tip == "round" and t > 0.85: w *= math.sqrt(max(0.0, 1 - ((t - 0.85) / 0.15) ** 2)) + 0.05
+            cx = cv * t * t + wave[0] * math.sin(t * math.pi * 2 * wave[1]) * (1 - t * 0.6)
+            tt = th * (1 - 0.7 * t ** 3) if tip != "flat" else th
+            if single:
+                pts = [(cx + w, 0), (cx + 0.2 * w, -tt), (cx - w, -tt * 0.9), (cx - w, tt * 0.9), (cx + 0.2 * w, tt), (cx + w, 0.0001)]
+            else:
+                pts = [(cx + w, 0), (cx + 0.35 * w, -tt), (cx - 0.35 * w, -tt), (cx - w, 0), (cx - 0.35 * w, tt), (cx + 0.35 * w, tt)]
+            if ser and i % 2 and t < 0.95: pts = [(x - ser[1], y) if x < cx - 0.5 * w else (x, y) for x, y in pts]
+            if eg < 0: pts = [(2 * cx - x, y) for x, y in pts][::-1]
+            rings.append([Vector((x, y, z)) for x, y in pts])
+        loft(bm, rings, cap1=(tip == "flat"))
+    elif k == "plate":
+        # a flat shape in the XZ plane (axe and cleaver heads, halberd blades, flanges, a hook's spike): from x0 to x1 its
+        # lower edge lo [[x, z]…], upper edge hi [[x, z]…], half thickness th [[x, t]…] (thin at a cutting edge)
+        xs = pc.get("x"); lo, hi = pc["lo"], pc["hi"]; th = pc.get("th", [[xs[0], 0.012], [xs[1], 0.003]])
+        # belly: metres the cutting edge (the thinner end) bows out in the middle, so a crescent axe's edge is curved
+        steps = pc.get("steps", 10); rings = []; m = 5; belly = pc.get("belly", 0.0)
+        e0 = _lerp_pts(th, xs[0]) <= _lerp_pts(th, xs[1])                # is the edge at xs[0]?
+        sgn = (1 if xs[0] > xs[1] else -1) if e0 else (1 if xs[1] > xs[0] else -1)
+        for i in range(steps + 1):
+            x = xs[0] + (xs[1] - xs[0]) * i / steps; zl, zu, t = _lerp_pts(lo, x), _lerp_pts(hi, x), _lerp_pts(th, x)
+            u = i / steps if e0 else 1 - i / steps                         # 0 at the edge
+            zz = [zl + (zu - zl) * j / (m - 1) for j in range(m)]
+            xo = [x + sgn * belly * (1 - u) ** 1.5 * (1 - (2 * j / (m - 1) - 1) ** 2) for j in range(m)]
+            rings.append([Vector((xo[j], -t, zz[j])) for j in range(m)] + [Vector((xo[j], t, zz[j])) for j in reversed(range(m))])
+        loft(bm, rings)
+    elif k in ("sweep", "arc"):
+        # sweep: a tube along pts [[x, y, z]…] with radii r (one per point, or [r0, r1]); arc: the same along an arc
+        # (c, R, a [a0, a1] degrees in the XZ plane, rz [r0, r1] a spiral, steps). flat: squash toward Y (a sickle, a
+        # hook's blade, a bow limb seen edge-on); n sides
+        if k == "arc": pts = arc_pts(pc["c"], pc.get("R", 0.1), pc["a"][0], pc["a"][1], pc.get("steps", 10), rz=pc.get("rz"))
+        else: pts = [Vector(p) for p in pc["pts"]]
+        r = pc.get("r", [0.015, 0.008])
+        radii = r if len(r) == len(pts) else [r[0] + (r[-1] - r[0]) * i / max(1, len(pts) - 1) for i in range(len(pts))]
+        sweep(bm, pts, radii, n=pc.get("n", 8), flat=pc.get("flat"))
+    elif k == "spikes":
+        # spikes out from the long axis: rings of `count` at each z in zs, starting `rad` out, `len` long, base radius r,
+        # every other ring turned half a step; up (0..1) tips them toward +Z; flange: flat fins instead of cones
+        for ri, z in enumerate(pc["zs"]):
+            cnt = pc.get("count", 6)
+            for j in range(cnt):
+                a = 2 * math.pi * (j + (0.5 if ri % 2 else 0) + pc.get("phase", 0)) / cnt
+                d = Vector((math.cos(a), math.sin(a), pc.get("up", 0.0))).normalized()
+                rad = pc["rads"][ri] if "rads" in pc else pc["rad"]
+                base = Vector((math.cos(a) * rad, math.sin(a) * rad, z))
+                if pc.get("flange"):
+                    L_ = pc["len"]; h = pc.get("h", 0.08)
+                    side = Vector((-math.sin(a), math.cos(a), 0)); w = pc.get("r", 0.006)
+                    rr = [[base + d * s_ * L_ + Vector((0, 0, zz)) + side * w * (1 - s_) * sg for sg in (1, -1) for zz in (-h / 2 * (1 - 0.5 * s_), h / 2 * (1 - 0.5 * s_))] for s_ in (0, 0.33, 0.66, 1)]
+                    loft(bm, [[r_[0], r_[1], r_[3], r_[2]] for r_ in rr])
+                else:
+                    tube(bm, [base, base + d * pc["len"] * 0.55, base + d * pc["len"]], [pc.get("r", 0.012), pc.get("r", 0.012) * 0.55, 0.0015], n=6)
+    elif k == "ring":
+        # a band round the long axis (ferrule, collar, wrap): z, R (outer radius), h (height), sq [sx, sy]
+        z = pc["z"]; R = pc["R"]; h = pc.get("h", 0.02); sx, sy = pc.get("sq", [1, 1])
+        loft(bm, [ring(Vector((0, 0, z - h / 2)), R * sx * 0.92, R * sy * 0.92, 10), ring(Vector((0, 0, z - h / 4)), R * sx, R * sy, 10),
+                  ring(Vector((0, 0, z + h / 4)), R * sx, R * sy, 10), ring(Vector((0, 0, z + h / 2)), R * sx * 0.92, R * sy * 0.92, 10)])
+    elif k == "book":
+        # a closed book standing on its spine edge toward -X: covers, page block, raised spine bands; s [w (x), d (y), h (z)]
+        w, d, h = pc.get("s", [0.2, 0.07, 0.27]); c = Vector(pc.get("c", [0, 0, 0])); cv = pc.get("cover", 0.012)
+        for sg in (-1, 1):
+            r = bmesh.ops.create_cube(bm, size=1.0)
+            for v in r["verts"]: v.co = c + Vector((v.co.x * w, v.co.y * cv + sg * (d / 2 - cv / 2), v.co.z * h))
+            subdivided(bm, r["verts"], 2)
+        r = bmesh.ops.create_cube(bm, size=1.0)
+        for v in r["verts"]: v.co = c + Vector((v.co.x * (w - 0.012) + 0.006, v.co.y * (d - 2 * cv), v.co.z * (h - 0.016)))
+        subdivided(bm, r["verts"], 1)
+        r = bmesh.ops.create_cube(bm, size=1.0)                     # the rounded spine
+        for v in r["verts"]: v.co = c + Vector((-w / 2 + v.co.x * 0.02, v.co.y * (d + 0.006), v.co.z * (h + 0.004)))
+        subdivided(bm, r["verts"], 1)
+    new = [v for v in bm.verts if v not in before]
+    sm = pc.get("smooth", k in ("rod", "ball", "sweep", "arc", "ring", "spikes"))
+    for f in {f for v in new for f in v.link_faces}: f.smooth = sm
+    if pc.get("rot") or pc.get("tilt") or pc.get("roll") or pc.get("at"):
+        m = Matrix.Translation(Vector(pc.get("at", [0, 0, 0]))) @ Matrix.Rotation(math.radians(pc.get("roll", 0)), 4, "X") @ Matrix.Rotation(math.radians(pc.get("tilt", 0)), 4, "Y") @ Matrix.Rotation(math.radians(pc.get("rot", 0)), 4, "Z")
+        for v in new: v.co = m @ v.co
+    if pc.get("mirror"):
+        g = bmesh.ops.duplicate(bm, geom=list({f for v in new for f in v.link_faces}) + new)
+        dv = [e for e in g["geom"] if isinstance(e, bmesh.types.BMVert)]
+        ax = 2 if pc["mirror"] == "z" else 0
+        for v in dv: v.co[ax] = -v.co[ax]
+        bmesh.ops.reverse_faces(bm, faces=[e for e in g["geom"] if isinstance(e, bmesh.types.BMFace)])
+
+
 def build_mesh(pid):
     """The variant table: data/props.json build = {shape, parts}. shape picks the base model below (default: the prop's
     own id); parts adds pieces to it (wings, horns, plume, spikes, nasal, brim, earflaps, peak, lames, boss…). A new
@@ -452,7 +614,9 @@ def build_mesh(pid):
     shape = spec.get("shape", pid)
     parts = set(spec.get("parts", DEFAULT_PARTS.get(shape, [])))
     bm = bmesh.new()
-    if shape == "sword_arming":
+    if shape == "held":
+        for pc in spec["pieces"]: held_piece(bm, pc)
+    elif shape == "sword_arming":
         n = 8
         loft(bm, [ring(Vector((0, 0, z)), 0.017, 0.017, n) for z in (-0.075, 0.075)])                       # grip
         p = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.03); [setattr(v, "co", v.co + Vector((0, 0, -0.1))) for v in p["verts"]]
@@ -487,7 +651,7 @@ def build_mesh(pid):
         # round / kite / tower (build.outline), same plate-with-rim build as the heater
         ol = spec["outline"]
         if ol == "round":
-            R = 0.3; pts = [(R * math.cos(-2 * math.pi * i / 28 + math.pi / 2), R * math.sin(-2 * math.pi * i / 28 + math.pi / 2)) for i in range(28)]
+            R = spec.get("R", 0.3); pts = [(R * math.cos(-2 * math.pi * i / 28 + math.pi / 2), R * math.sin(-2 * math.pi * i / 28 + math.pi / 2)) for i in range(28)]
             def bulge(x, z): return -0.05 * max(0.0, 1 - (x * x + z * z) / (R * R))
             plate_shield(bm, pts, bulge, centre=(0, 0), drop=0.0, rings_in=(0.35, 0.7))
         elif ol == "kite":
@@ -497,6 +661,19 @@ def build_mesh(pid):
             pts += [(-0.25 * math.cos(t * math.pi / 2) ** 0.7, 0.30 - 0.82 * t) for t in [i / 10 for i in range(9, 0, -1)]]
             def bulge(x, z): return -0.06 * (1 - (x / 0.27) ** 2)
             plate_shield(bm, pts, bulge, centre=(0, 0.1), drop=0.1, rings_in=(0.4, 0.75))
+        elif ol == "almond":
+            # fal rebuild 2026-12-03 (Almond Kite): a long pointed oval — a rounded top coming to a soft point, the widest
+            # part high up, a long taper to the bottom point
+            W, ZT, ZB, ZW = spec.get("W", 0.23), 0.36, -0.46, 0.12
+            def hw(z):
+                if z >= ZW: return W * max(0.0, 1 - ((z - ZW) / (ZT - ZW)) ** 2) ** 0.62
+                return W * max(0.0, 1 - ((ZW - z) / (ZW - ZB)) ** 1.6) ** 0.85
+            zs = [ZT - (ZT - ZB) * i / 24 for i in range(25)]
+            pts = [(hw(z), z) for z in zs[:-1]] + [(-hw(z), z) for z in zs[::-1][:-1]]
+            pts = [(0.0, ZT)] + [p for p in pts if abs(p[0]) > 1e-4] + [(0.0, ZB)]
+            pts = [pts[0]] + [p for p in pts[1:] if p[0] > 0] + [pts[-1]] + [p for p in pts[1:] if p[0] < 0]
+            def bulge(x, z): return -0.055 * max(0.0, 1 - (x / (W + 0.02)) ** 2) * max(0.0, 1 - ((z - 0.0) / 0.5) ** 2)
+            plate_shield(bm, pts, bulge, centre=(0, 0.0), drop=0.0, rings_in=(0.35, 0.7))
         elif ol == "tower":
             W, Z0, Z1 = 0.27, -0.55, 0.45
             pts = [(-W + 2 * W * i / 10, Z1 + 0.04 * math.sin(math.pi * i / 10)) for i in range(10)]
@@ -506,11 +683,23 @@ def build_mesh(pid):
             def bulge(x, z): return -0.08 * (1 - (x / W) ** 2)
             plate_shield(bm, pts, bulge, centre=(0, -0.05), drop=0.0, rings_in=(0.35, 0.7))
         if "boss" in parts:   # a round iron boss in the middle of the front
-            cz = {"round": 0.0, "kite": 0.0, "tower": -0.05}[ol]
+            cz = {"round": 0.0, "kite": 0.0, "tower": -0.05, "almond": 0.04}[ol]
             b = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=0.075)
             bmesh.ops.delete(bm, geom=[v for v in b["verts"] if v.co.y > 0.001], context="VERTS")
             for v in b["verts"]:
                 if v.is_valid: v.co = Vector((v.co.x, v.co.y * 0.55 + bulge(v.co.x, v.co.z + cz) - 0.008, v.co.z + cz))
+            if "spike" in parts:   # a short iron spike out of the boss (the scrap buckler)
+                tube(bm, [Vector((0, bulge(0, cz) - 0.045, cz)), Vector((0, bulge(0, cz) - 0.09, cz)), Vector((0, bulge(0, cz) - 0.12, cz))], [0.03, 0.016, 0.002], n=8)
+        if "scrap" in parts:   # fal rebuild 2026-12-03 (Scrap Buckler): mismatched metal patches nailed on, jagged spikes round the rim
+            R_ = spec.get("R", 0.3)
+            for (px, pz, w, h, rot) in ((-0.12, 0.11, 0.12, 0.09, 12), (0.13, -0.1, 0.13, 0.1, -18), (0.1, 0.14, 0.08, 0.07, 30), (-0.1, -0.13, 0.09, 0.08, -8)):
+                y = bulge(px, pz) - 0.008
+                up = Vector((math.sin(math.radians(rot)), 0, math.cos(math.radians(rot))))
+                plate_on(bm, Vector((px, y, pz)), Vector((0, -1, 0)), up, w, h, 0.006, 1)
+            for j in range(9):
+                a = 2 * math.pi * (j + 0.3) / 9; d = Vector((math.cos(a), 0, math.sin(a)))
+                base = d * (R_ - 0.01) + Vector((0, -0.01, 0))
+                tube(bm, [base, base + d * 0.035 + Vector((0, -0.006, 0)), base + d * 0.065 + Vector((0, -0.01, 0))], [0.016, 0.009, 0.0015], n=5)
     elif shape == "helm_bulwark":
         # the greathelm; build.parts: plume (default), wings, horns
         H = head_fit(); hx, y0, y1, cy, top = H["hx"], H["y0"], H["y1"], H["cy"], H["top"]
@@ -801,6 +990,17 @@ def build_mesh(pid):
                             + 0.018 * (0.35 + 0.65 * abs(math.cos(a))) * (1 - 0.6 * max(0.0, math.sin(a))) * max(0.0, (zc - t) / (hh / 2)) ** 1.3
                             + 0.004 * max(0.0, -math.sin(a)) + 0.01 * max(0.0, -math.sin(a)) * max(0.0, (t - zc) / (hh / 2)))   # the twisting waist above the front
         inner = band_rings(F, ts, pad, n=28, z_of=lambda t: t)
+        # cuff polish 2026-12-03: the lower edge is cut up over the front of each thigh (build.thighs metres, a shallow
+        # scallop either side of the buckle, and a split at each hip, build.hips of that) — a lifted thigh in the run and the sword lunge came through the rigid
+        # belt's lower front edge there (qa-poke ceilings run 7% / attack 15%)
+        lift = spec.get("thighs", 0.0)   # tried 0.022 on all belts (+ hips 0.8): women run 4-6%, lunge 11-19% — no real gain, kept off
+        if lift:
+            for t, rg in zip(ts, inner):
+                if t >= zc: continue
+                for p in rg:
+                    a = math.atan2(p.y, p.x)
+                    w = max([math.exp(-((math.atan2(math.sin(a - c), math.cos(a - c))) / 0.42) ** 2) * k_ for c, k_ in ((-math.pi / 2 - 0.62, 1), (-math.pi / 2 + 0.62, 1), (0.0, spec.get("hips", 0.0)), (math.pi, spec.get("hips", 0.0)))])
+                    p.z += lift * w * ((zc - t) / (hh / 2)) ** 0.8
         thick_band(bm, inner, th, lip=spec.get("lip", 0.003))
         zf = lambda t: t; po = lambda t, a: pad(t, a) + th      # a point on the outer wall
         if "buckle" in parts:
@@ -843,8 +1043,35 @@ def build_mesh(pid):
             pad = lambda t, a: base + fl * ((t1 - t) / (t1 - t0)) ** 1.3
         else:
             pad = lambda t, a: base + fl * ((t1 - t) / (t1 - t0)) ** 1.6
-        inner = band_rings(F, ts, pad, n=20)
-        thick_band(bm, inner, th, lip=0.006 if ("fold" in parts or shape == "gauntlet_cuff") else 0.002)
+        if shape != "bracer" and spec.get("profile", True):
+            # cuff polish 2026-12-03 (lead: "loose rings floating around the shin, not the flared top of a big boot"): the
+            # cuff is now ONE piece with the boot / glove — a shaft that hugs the limb (its far edge flush with the
+            # painted boot or glove: 4 mm), then the fold: the cuff's free edge stands a little proud of the shaft, and
+            # from there it widens all the way to the top (the wide end), finished with a rolled lip. Inside, a wall
+            # `wall` thick follows the outside, so from above the cuff is an open funnel round the leg, not a slab.
+            #   build.t = [t0 top (wide end), tc fold edge, t1 shaft end]; flare (metres added at the top), cuff
+            #   (offset at the fold edge), wall, lip.
+            t0, tc, t1 = spec.get("t3", {"gauntlet_cuff": [0.66, 0.84, 0.94], "boot_cuff": [0.08, 0.34, 0.56]}[shape])
+            cuff = spec.get("cuff", 0.016); shaft = spec.get("shaft", 0.006); wall = spec.get("wall", 0.008)
+            ce = spec.get("curve", 1.5)
+            def off(t, a=0.0):
+                if t <= tc: return cuff + fl * ((tc - t) / (tc - t0)) ** ce
+                if t <= tc + 0.03: u = (t - tc) / 0.03; return cuff + (shaft + 0.002 - cuff) * (u * u * (3 - 2 * u))
+                u = (t - tc - 0.03) / max(1e-6, t1 - tc - 0.03); return shaft + 0.002 - 0.004 * u
+            ts = [t0 + (tc - t0) * i / 7 for i in range(8)] + [tc + 0.01, tc + 0.02, tc + 0.03] + [tc + 0.03 + (t1 - tc - 0.03) * i / 4 for i in range(1, 5)]
+            outer = band_rings(F, ts, off, n=24)
+            inner = band_rings(F, ts, lambda t, a: max(0.0025, off(t) - wall), n=24)
+            lip = spec.get("lip", 0.007 if ("fold" in parts or shape == "gauntlet_cuff") else 0.004)
+            def push(r, k): return [Vector((p.x, p.y, 0)).normalized() * (Vector((p.x, p.y, 0)).length + k) + Vector((0, 0, p.z)) for p in r]
+            # the rolled top edge: a ring a little above the top, pushed out by the lip, then round into the inside wall
+            top_out = push(outer[0], lip); top_mid = [p + Vector((0, 0, -0.006 if shape == "boot_cuff" else -0.006)) for p in push(outer[0], lip * 0.6)]
+            rings_ = [inner[0], top_mid, top_out] + outer[1:] + inner[::-1]
+            vs = loft(bm, rings_, cap0=False, cap1=False)
+            bmesh.ops.remove_doubles(bm, verts=[v for r in vs for v in r], dist=0.0002)
+            pad = off; th = 0.0
+        else:
+            inner = band_rings(F, ts, pad, n=20)
+            thick_band(bm, inner, th, lip=0.006 if ("fold" in parts or shape == "gauntlet_cuff") else 0.002)
         # the outer side: the back of the forearm (up in the rest T-pose: -x of the band frame), the outside of the shin
         outer_ang = math.pi
         if "studs" in parts:
@@ -861,7 +1088,8 @@ def build_mesh(pid):
                 t = t0 + (t1 - t0) * (0.18 + 0.64 * i / 3)
                 p, nrm = band_point(F, t, 0.0, pad(t, 0.0) + th + 0.002); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.03, 0.008, 0.004, 1)
         if "strap" in parts:
-            tm = (t0 + t1) / 2; sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(tm, a) + th + 0.001, n=20)
+            tm = (t0 + t1) / 2 if shape == "bracer" or not spec.get("profile", True) else tc + 0.5 * (t1 - tc)
+            sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(tm, a) + th + 0.001, n=20)
             thick_band(bm, sr, 0.005)
             p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + 0.006); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)
     elif shape == "sallet":
@@ -912,9 +1140,9 @@ def build_mesh(pid):
         n = 18
         if "bandana" in parts:
             zb = lambda a: brow + 0.006 - 0.035 * (1 + math.sin(a))
-            rings_ = [hug_ring(H, lambda a, t=t: zb(a) * (1 - t) + (top + 0.008) * t, n, 0.009 + 0.005 * t) for t in (0.0, 0.3, 0.55, 0.78, 0.9)]
+            rings_ = [hug_ring(H, lambda a, t=t: zb(a) * (1 - t) + (top + 0.008) * t, n, 0.009 + 0.005 * t) for t in (0.0, 0.3, 0.55, 0.78, 0.9, 0.97)]
             loft(bm, rings_, cap0=False, cap1=False)
-            tip = bm.verts.new(Vector((0, cy + 0.006, top + 0.02)))
+            tip = bm.verts.new(Vector((0, cy + 0.012, top + 0.013)))   # 2026-12-03: was +0.02 (lead: "bandana top a bit tall")
             lastv = list(bm.verts)[-n - 1:-1]
             for i in range(n): bm.faces.new((lastv[i], lastv[(i + 1) % n], tip))
             kz = zb(math.pi / 2) + 0.025; kp = hug_point(H, math.pi / 2, kz, 0.012)
@@ -946,7 +1174,7 @@ def build_mesh(pid):
     if shape in HEAD_SHAPES or shape == "shield": bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=0.0003)
     me = bpy.data.meshes.new(pid); bm.normal_update(); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(pid, me); bpy.context.scene.collection.objects.link(o)
-    if shape not in ("cape_wayfarer", "hair_ponytail"):
+    if shape not in ("cape_wayfarer", "hair_ponytail", "held"):
         for p in me.polygons: p.use_smooth = shape in ("helm_bulwark", "helm_open", "cap", "hood", "hat_wizard", "pauldron_bulwark", "staff_oak", "sallet", "mask", "belt", "bracer", "gauntlet_cuff", "boot_cuff")
     return o
 
@@ -1093,6 +1321,28 @@ elif cmd == "bake":
     see = bool(PROPS[pid].get("seeThrough"))
     TP.project_bake(o, bvh, meta, {k: os.path.join(BUILD, f"prop_{pid}_paint_{k}.png") for k in TP.VIEWS}, png, size,
                     alpha=see, spread=0.0, label=pid)
+    tone = PROPS[pid].get("tone")
+    if tone:
+        # cuff polish 2026-12-03: a boot / glove cuff must read as part of the boot or glove painted on the body, but
+        # Codex paints the prop on its own and drifts (Highmoor's dark steel came out bright blue, Stonereach's tan
+        # leather orange). tone = {match: <outfit>, box: <texture box>, k}: the prop's colours are moved toward that box in
+        # the man's painting of that outfit (k = how far, 0..1).
+        import numpy as np
+        from PIL import Image
+        REG = json.load(open(os.path.join(L.TABARD, "data", "regions.json")))["regions"]
+        x0, y0, w, h = REG[tone["box"]]["rect"]
+        body = np.asarray(Image.open(os.path.join(L.TABARD, "models", "male", tone["match"] + ".webp")).convert("RGB")).astype(np.float32)
+        S_ = body.shape[0] / 1024; bx = body[int(y0 * S_):int((y0 + h) * S_), int(x0 * S_):int((x0 + w) * S_)].reshape(-1, 3)
+        bx = bx[bx.sum(1) > 30]
+        im = Image.open(png); has_a = im.mode == "RGBA"; a = np.asarray(im.convert("RGBA")).astype(np.float32)
+        px = a[..., :3].reshape(-1, 3); px = px[(a[..., 3].reshape(-1) > 0) & (px.sum(1) > 30)]
+        # colour transfer: each channel's mean and spread moved to the body box's (k of the way), so dark stays dark
+        k_ = tone.get("k", 0.8); m0, s0 = px.mean(0), px.std(0) + 1; m1, s1 = bx.mean(0), bx.std(0) + 1
+        moved = (a[..., :3] - m0) * (s1 / s0) + m1
+        a[..., :3] = np.clip(a[..., :3] * (1 - k_) + moved * k_, 0, 255); gain = m1 / m0
+        Image.fromarray(a.astype(np.uint8), "RGBA").convert("RGBA" if has_a else "RGB").save(png)
+        bpy.data.images.load(png, check_existing=True).reload()
+        print("RES tone", pid, "gain", [round(float(g), 2) for g in gain])
     # final material: the baked picture (alpha-cut when see-through), exported with the model
     for a_ in [a for a in o.data.attributes if a.name.startswith("w_") or a.name == "ppos"]: o.data.attributes.remove(a_)
     for c in list(o.data.color_attributes): o.data.color_attributes.remove(c)
@@ -1222,5 +1472,9 @@ elif cmd == "sockets":
         fo = la.lerp(ha, 0.5) + Vector((0, 0, 0.065 * k))
         grips["forearm_l"] = [{"bone": "lowerarm_l", "matrix": [round(v_, 5) for v_ in mlist(bone_space("lowerarm_l", M(fo, (0, 1, 0), (0, 0, -1), tuple(-fd), k)))]}]
         res[body]["_grips"] = grips
+        # held items (fal rebuild 2026-12-03): exactly the fal grip they replace (place.grip; palm_r / palm_l / forearm_l, or
+        # pole_r for staffs and spears), so the catalog can point at the new model with nothing else changed
+        for pid, pr in PROPS.items():
+            if pr["place"]["anchor"] == "grip": res[body][pid] = grips[pr["place"]["grip"]]
     json.dump(res, open(os.path.join(OUT, "sockets.json"), "w"), indent=1)
     print("RES sockets", list(res["male"]))

@@ -47,7 +47,7 @@ Task: change ONLY the head, in place on these exact figures:
 - keep the eyes, nose, mouth, lips and ears exactly as they are; keep the clothes, body, pose and every outline pixel-for-pixel where they are. This is an in-place edit of this picture, not a new drawing.`
   : isProp
   ? `base.png is a model sheet: the SAME plain clay 3D model of a ${o.prop.kind} shown four times — FRONT, LEFT SIDE, BACK, RIGHT SIDE — on a flat light-grey background.
-Task: paint this exact model as a finished game prop texture reference, as if painting directly onto the clay.${o.prop.seeThrough ? ' Where the cloth is torn away (ragged hem, holes), leave the flat light-grey background showing through: those parts become see-through.' : ''}`
+Task: paint this exact model as a finished game prop texture reference, as if painting directly onto the clay.${o.prop.seeThrough ? ' Where the cloth is torn away (ragged hem, holes), leave the flat light-grey background showing through: those parts become see-through.' : ''}${o.prop.viewNote ? '\n' + o.prop.viewNote : ''}`
   : outfit === 'skin'
   ? `base.png is a model sheet: the SAME plain clay 3D body shown four times — FRONT, LEFT SIDE, BACK, RIGHT SIDE — in an A-pose on a flat light-grey background.
 Task: paint this body as a finished game character texture reference, as if painting directly onto the clay statue.`

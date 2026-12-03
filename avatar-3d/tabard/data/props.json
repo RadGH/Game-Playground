@@ -498,8 +498,9 @@
     "anchor": "forearm",
     "both": true
    },
-   "look": "the flared cuff of a fine cloth glove: cream linen widening from the wrist, a broad plum band around its wide edge embroidered with gold leaves, a thin gold piping on the rim",
-   "fitWidth": true
+   "look": "the cuff of a fine cloth glove: cream linen fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, a broad plum band embroidered with gold leaves along the wide edge and thin gold piping on the rolled rim",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_bellflower": {
    "name": "Bellflower Boot Cuff",
@@ -509,14 +510,16 @@
     "shape": "boot_cuff",
     "parts": [
      "fold"
-    ]
+    ],
+    "flare": 0.024
    },
    "place": {
     "anchor": "shin",
     "both": true
    },
-   "look": "the wide fold-down top of a soft boot: plum suede turned down in a big cuff, a cream lining showing at the rolled top edge, a gold-embroidered border along the bottom edge of the cuff",
-   "fitWidth": true
+   "look": "the upper shaft and wide fold-down top of a soft plum suede boot: the shaft is plain plum suede fitted close round the leg; at the top the suede turns down into a big flared cuff that grows out of the shaft and is widest at its top edge, a cream lining showing at the rolled top rim and a gold-embroidered border along the cuff's lower edge",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "mask_nightjar": {
    "name": "Nightjar Mask",
@@ -596,8 +599,9 @@
     "anchor": "forearm",
     "both": true
    },
-   "look": "the flared leather cuff of a rogue's glove: black leather widening from the wrist with oxblood-red stitched seams, an oxblood lining showing at the wide edge, small brass rivets",
-   "fitWidth": true
+   "look": "the cuff of a rogue's glove: black leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, oxblood-red stitched seams running up it, oxblood lining showing at the rolled wide edge, small brass rivets",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "bootcuff_nightjar": {
    "name": "Nightjar Boot Cuff",
@@ -608,14 +612,16 @@
     "parts": [
      "fold",
      "strap"
-    ]
+    ],
+    "flare": 0.03
    },
    "place": {
     "anchor": "shin",
     "both": true
    },
-   "look": "the big fold-down top of a tall black leather boot: charcoal leather turned down in a wide cuff with oxblood-red lining showing at the rolled top edge, a thin black strap with a brass buckle around its middle",
-   "fitWidth": true
+   "look": "the upper shaft and big fold-down top of a tall charcoal-black leather boot: the plain black leather shaft is fitted close round the leg with one thin black strap and a small brass buckle around it; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with oxblood-red lining showing at the rolled top edge",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   },
   "coifhelm_stonereach": {
    "name": "Stonereach Coif and Helm",
@@ -695,8 +701,14 @@
     "anchor": "forearm",
     "both": true
    },
-   "look": "the flared cuff of a soldier's glove: brown leather faced with small overlapping riveted iron plates, a bronze edge band at the wide end",
-   "fitWidth": true
+   "look": "the cuff of a soldier's glove: brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, faced with small overlapping riveted iron plates, a bronze edge band on the rolled wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "hand_l",
+    "k": 0.8
+   }
   },
   "bootcuff_stonereach": {
    "name": "Stonereach Boot Cuff",
@@ -705,16 +717,22 @@
    "build": {
     "shape": "boot_cuff",
     "parts": [
-     "strap"
+     "fold"
     ],
-    "flare": 0.026
+    "flare": 0.028
    },
    "place": {
     "anchor": "shin",
     "both": true
    },
-   "look": "the wide top of a sturdy brown leather boot: a brown leather cuff wrapped with a forest-green cloth band, and a brown strap with an iron buckle around it",
-   "fitWidth": true
+   "look": "the upper shaft and fold-down top of a sturdy brown leather boot: the plain brown leather shaft is fitted close round the leg; at the top the same brown leather turns down in a broad flared cuff that grows out of the shaft and is widest at its top edge, a forest-green wool lining showing ONLY along the rolled top rim, a row of small bronze rivets along the cuff's lower edge; no bands, no straps",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "stonereach",
+    "box": "foot_l",
+    "k": 0.8
+   }
   },
   "sallet_highmoor": {
    "name": "Highmoor Sallet",
@@ -800,8 +818,14 @@
     "anchor": "forearm",
     "both": true
    },
-   "look": "the flared cuff of a plate gauntlet: dark blued steel widening from the wrist in two riveted lames, a rolled brass-trimmed edge on the wide end",
-   "fitWidth": true
+   "look": "the cuff of a plate gauntlet: dark gunmetal steel (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled brass trim on the wide end",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "hand_l",
+    "k": 0.8
+   }
   },
   "bootcuff_highmoor": {
    "name": "Highmoor Greave Top",
@@ -812,14 +836,21 @@
     "parts": [
      "fold"
     ],
-    "flare": 0.026
+    "flare": 0.03,
+    "cuff": 0.014
    },
    "place": {
     "anchor": "shin",
     "both": true
    },
-   "look": "the flared top of a steel greave: a band of dark blued steel around the top of the shin, flaring out with a thick rolled brass-trimmed edge and brass rivets",
-   "fitWidth": true
+   "look": "the top of a steel plate greave: a dark gunmetal steel shaft (nearly black, faint blue sheen, the same dark steel as the plate armour) fitted close round the leg, flaring out at the top into a wide bell-shaped rim that is widest at its top edge, the rim finished with a thick rolled brass trim and a row of brass rivets just below it; no coloured bands",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "highmoor",
+    "box": "leg_lower_l",
+    "k": 0.8
+   }
   }
  }
 }

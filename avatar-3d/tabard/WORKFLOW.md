@@ -226,6 +226,67 @@ painted trouser seam between the legs is removed from the skirt.
 **Review:** page tab "Armour sets" (`?tab=sets&pilot=<set>&mode=after|both&view=front|side|back|turn&clip=`): both bodies,
 the turntable, and "Before and after" = the old set of the same type (`sets.<id>.pilot`) beside each body.
 
+**Cuff polish (2026-12-03, lead's look: "boot cuffs read as loose rings floating around the shin, not the flared top of
+a big boot").** Boot and glove cuffs are now ONE piece with the boot / glove (`boot_cuff` / `gauntlet_cuff`, the
+"profile" build, default on): a **shaft** that hugs the limb and ends flush (4 mm) on the painted boot or glove, the
+**fold** (the cuff's free edge stands 1.6 cm proud of the shaft), then the cuff **widens all the way to its top** with a
+rolled lip, and an inside wall 8 mm in from the outside — an open funnel round the leg, never a slab ring. Knobs:
+`build.t3` [top, fold, shaft end] as fractions down the bone (boot 0.08 / 0.34 / 0.56 of the shin, glove 0.66 / 0.84 /
+0.94 of the forearm — the glove shaft stopped at 0.98 at first and the bent wrist in the lunge came through it, 9%),
+`flare` (metres added at the top), `cuff`, `shaft`, `wall`, `lip`, `curve`; `profile: false` = the old straight band.
+Rules learned:
+- **The sheet shows a cuff UPSIDE DOWN** (the band frame's z runs down the bone, the views render z up): Codex painted the
+  "lining at the top edge" on the narrow shaft end. Props may carry a `viewNote` (paint.mjs adds it to the prompt);
+  every cuff says which end is which.
+- **Codex drifts in colour on a prop painted on its own** (Highmoor's dark steel came out bright blue, Stonereach's tan
+  leather orange) — next to the body painting the piece reads as a separate thing. `tone: { match: <outfit>, box:
+  <texture box>, k }` in props.json moves the baked prop texture's colours (mean and spread per channel, k of the way)
+  toward that box of the man's painting of that outfit (`tb_prop.py bake`). Pick a box that is the same material: the
+  Stonereach shin box holds the green garter, so its boots match `foot_l`; gloves match `hand_l`.
+- Nightjar's straps sit on the shaft now (below the fold), Stonereach lost its strap and green band (green only on the
+  rolled rim: no stacked rings). Close-ups: `tests/qa-cuff-shots.mjs` → `shots/armour-pilot/cuffs_before.png` /
+  `cuffs_after.png` (boots front / side / back, the glove, run).
+**Belts and the lifted thigh (tried 2026-12-03, kept off).** `build.thighs` (metres the lower edge is cut up over each
+thigh front) and `build.hips` (the same at the sides, a share of it) on the belt shape: with 2.2 cm + 0.8 the man's run /
+lunge went to 0% except Nightjar's pouch, but the woman's stayed 4–6% / 11–19% (her hips widen sideways in the lunge, and
+cutting the band only shrinks the covered count), so the belts are unchanged and the qa-poke ceilings stay at 7% / 15%.
+A real fix needs a belt that bends with the thighs (front tassets on the thigh bones), not a rigid band.
+**Other pilot nits fixed 2026-12-03:** the Bellflower robe's cream flecks (two dabs at hip height, the sash's tails
+projected onto the skirt) — `tools/robe_paint.py` now also takes small light spots off plain skirts (`FLECKS`; on the
+Wanderer's Robe the same pass ate its gold pendant, so it is opt-in); Highmoor's doubled back-plate ridge on the man —
+the ridge was painted right on the torso box's wrap seam and the two halves showed as two pale lines a few mm apart:
+`tools/seam_clean.py` (run by rebuild-body.sh after robe_paint) blends a band across that seam (`SEAMS`, per outfit and
+body; the woman's single ridge line was left as painted); Nightjar's bandana sits lower (its crown tip 2 cm → 1.3 cm
+over the scalp, one more ring at the crown so the woman's head still clears it: POKE 2.5 mm).
+
+### 2g. Held items — the fal.ai rebuild (2026-12-03)
+Owner: "fal.ai cannot do static models" — every fal.ai held item (`avatar-3d/fal/data/catalog.json`, kind `held`: 43 —
+3 shields, orb, tome, 2 bows, 36 weapons) is rebuilt as a Tabard prop: modelled in code, painted by Codex over its clay
+views, baked like the shields. **Same item ids**: the catalog entry keeps its id and grip and its `file` now points at
+the Tabard model (`../tabard/models/props/held_<id>.glb`); the fal model stays where it was as `falFile` (reference, not
+deleted). So both readers pick the new model up with no code change: Tabard's `fal:<id>` items (Oathwild's players and
+townsfolk, Wyrmroad's high-detail heroes) and `avatar-3d/fal/js/fal.js` (monsters holding their weapons).
+- **Props:** `data/props.json` `held_<fal id>`: `build.shape: "held"` with `build.pieces` (below), or `shape: "shield"`
+  with an outline (`almond` is new; parts `spike` on the boss, `scrap` = nailed patches + rim teeth); `place: { anchor:
+  "grip", grip: <the catalog grip> }` — the socket IS the fal grip (`_grips`), so nothing moves; `fal: <id>`; `look`.
+- **The fal convention:** long axis +Z (Blender), front −Y, origin = the middle of the fist; blades wide along X, thin
+  along Y; bows with the string on +X (Tabard turns palm_l items 180°). Lengths follow the originals except the ones the
+  game shrank (`shrinkAbove` on the morningstar, spiked club, bone club, cleaver and spear): those are built at the
+  shrunk size and the item's `shrinkAbove` is gone. Catalog `gripShift: 0`: the rebuilt handles are where the fist is
+  (the fal slide-up rule would push them 10 cm up).
+- **Pieces** (`tb_prop.py held_piece`, list `HELD_PIECES`; every piece may say `mirror` (`x` / `z`), `rot`, `tilt`,
+  `roll`, `at`, `smooth`): `rod` (shaft / grip: `z`, `r` [r0, r1], `bumps` [[z, extra r, width]], `wob` gnarled wood,
+  `sq` oval), `ball` / `gem` (knob, orb, pommel / faceted crystal), `box` (`taper` on the top end), `blade` (`z`, `prof`
+  [[t, half width]], `th`, `curve` sabre sweep, `wave` kris, `single` + `edge` −1, `serrate` saw back, `tip`), `plate`
+  (axe / cleaver / halberd heads in the XZ plane: `x`, `lo`, `hi`, `th` thin at the edge, `belly` = the cutting edge bowed
+  out), `sweep` (tube along `pts`, `flat` squashes it in Y: limbs, hooks, feathers), `arc` (the same on an arc: sickles,
+  hooks, crooks), `spikes` (rings round the axis: `zs`, `rad`/`rads`, `count`, `len`), `ring` (ferrule / wrap), `book`.
+- **Make one:** props.json entry → `tools/build-props.sh held_<id>` (look at `ref/prop_held_<id>/base.png`) → `node
+  tools/paint.mjs prop held_<id>` → `tools/bake-props.sh held_<id>` → switch the catalog row (`file`, `falFile`,
+  `gripShift`, `triangles`, `kb`) → `blender -b --python tools/blender/tb_held_sheet.py -- <id>` (before / after sheet,
+  `shots/fal-rebuild/`) and a look in the dressing room (`fal:<id>` in the hand slots) → `tools/qa.sh`.
+- Review: `shots/fal-rebuild/held_before_after_*.png` (old fal | new, front + side, same scale), `held_in_hand_*.png`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

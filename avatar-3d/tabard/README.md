@@ -1,6 +1,13 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** 2026-12-02 (armour pilot, waiting for the owner's look before the other 12 sets): **four new armour
+> **Status:** 2026-12-03 — **pilot polish + fal held-item rebuild.** Boot and glove cuffs are now one piece with the boot
+> / glove: a shaft that hugs the leg or wrist and ends flush on the painted boot / glove, the fold, then a cuff that
+> widens all the way to a rolled top (no more loose rings round the shin); Highmoor and Stonereach cuffs colour-matched to
+> their boots and gloves; Bellflower skirt flecks, Highmoor's doubled back ridge and Nightjar's tall bandana fixed
+> (`WORKFLOW.md` §2f "Cuff polish"; `shots/armour-pilot/cuffs_before.png` / `cuffs_after.png`). **The fal.ai held items
+> are being rebuilt as Tabard props** (code + Codex paint, like the shields; same `fal:<id>` ids, old fal files kept as
+> `falFile`): `WORKFLOW.md` §2g, review `shots/fal-rebuild/`, per-item status in `agent/tabard-content-checklist.md` item 3.
+> Earlier 2026-12-02 (armour pilot, waiting for the owner's look before the other 12 sets): **four new armour
 > sets, levelling-gear style** — Bellflower (cloth: plum, cream and gold; a tiara), Nightjar (leather: charcoal and
 > oxblood; a bandana and bandit mask), Stonereach (mail: steel, forest green and bronze; a mail coif under a nasal
 > helm), Highmoor (plate: blued steel, ivory and brass; a sallet). Each: headpiece, shoulder guards, chest, **belt**
@@ -32,7 +39,8 @@
 > the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
 > **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Comparison / Crowd test
-> **Next:** owner look at the armour pilot (tab Armour sets), then the other 12 sets (3 more per type, checklist
+> **Next:** owner look at the polished pilot (tab Armour sets) and the rebuilt held items (`shots/fal-rebuild/`; any items
+> not rebuilt yet are listed in the checklist), then the other 12 sets (3 more per type, checklist
 > `agent/tabard-content-checklist.md`); earlier: owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
 > knight, footman, pilgrim, raider, Tower banneret, Stag herald); Wyrmroad high-detail mode wires items to these; then: feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
 > `WORKFLOW.md`; then a fal.ai version is being tried in parallel (`avatar-3d/fal/`); then more outfits,
@@ -157,6 +165,11 @@ neutral, opens the hands, and brings the upper arms in.
 | `tests/qa-props.mjs` | close-ups of every attached item per slot per body (part of `tools/qa.sh`) |
 | `tools/build-props.sh`, `tools/bake-props.sh` | build props (model, clay views, head checks, paint-over sheet; `CLAY=1` a grey stand-in to look at first) / bake painted props + sockets, one locked Blender run each (armour pilot) |
 | `tests/qa-armour-shots.mjs` | the armour pilot pictures: per set views / turntable / motion / before-after, page desktop + phone → `shots/armour-pilot/` |
+| `tests/qa-cuff-shots.mjs` | boot + glove cuff close-ups of the armour sets, both bodies, idle and run → `shots/armour-pilot/cuffs_*.png` |
+| `tools/seam_clean.py` | blends a painted feature off a texture box's wrap seam (Highmoor's back ridge), run by rebuild-body.sh |
+| `data/props.json` `held_<fal id>` | the fal.ai held items rebuilt as Tabard props (WORKFLOW §2g): shape `held` (pieces) or `shield`, socket = the fal grip |
+| `tools/held-switch.mjs` | points the fal catalog rows at the rebuilt models (`avatar-3d/fal/data/gear.json` `rebuilt` → build-catalog), drops their `shrinkAbove` |
+| `tools/blender/tb_held_sheet.py`, `tests/qa-held-shots.mjs` | the rebuild review: old fal vs new (front + side, same scale) and every item in both bodies' hands → `shots/fal-rebuild/` |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
 
 ## Rebuild

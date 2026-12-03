@@ -18,6 +18,11 @@
 > shots/banner-shapes/); **lanterns and tomes held out from the thigh** (place.seat on held items; shots/lantern-hang/); **Halo Staff**
 > gets the Chibi gold studs + white crystals back and the Cresset Lantern its iron band (repainted; shots/halo-staff/). Oathwild wears
 > the four pilot sets from level 5 (its README).
+> Also 2026-12-03 — **weapon idles (checklist F10)**: standing with a bow, a crossbow, a two-hander, a staff or a spear
+> plays that weapon's own idle (bow angled across the body, draw hand by the string; crossbow in both hands at the waist;
+> great weapon low across the body; staff / spear planted) — by itself, for `idle` and `ready`, once `addAnims` is on
+> (README "Weapon idles", WORKFLOW §2m). The bow no longer runs through the helm and shoulder guards (old idle 6–30 % of
+> the bow inside the armour, new 0–2 %). Look: `shots/weapon-idles/` (old vs new, both bodies, chunky armour).
 > Also 2026-12-03 — **animation round (checklist F1)**: 96 extra clips (Chibi 2.6's attacks per weapon kind,
 > emotes, sitting, riding, swimming, work, fishing), a new whole-body run and the side-on bow with a long hold and a
 > smooth ease back (README "Extra clips", WORKFLOW §2k). Look: dressing room Motion card, `anim-test/compare/live.html`
@@ -260,6 +265,39 @@ Review: dressing room **Motion** card — kinds of motion (first: "Fits what you
 half / quarter); one-shots repeat. Old vs new: `anim-test/compare/live.html` → "Run: old vs NEW", "Run: test B vs NEW",
 "Bow: test A vs NEW", "Bow: test B vs NEW". Pictures: `shots/anim-round/` (a sheet per kind, `strip_run.png`,
 `strip_run_old.png`, `strip_bow.png`).
+
+### Weapon idles (2026-12-03, checklist F10)
+
+Owner: "Idle animation with a bow clips with his shoulders, and also isn't how someone would stand." The plain idle
+lets the weapon hang from the hand as it was socketed; a bow then runs up through the helm and shoulder guards. Now
+`addAnims` plays a **weapon idle** in place of `idle` or `ready` whenever the hands hold one of these (nothing to
+change in a game; `t.clip` still says `idle`, `x.current` says which idle plays):
+
+| Held (`weaponKind`) | Idle | How it stands |
+|---|---|---|
+| bow | `bowIdle` | bow hand in front of the hip, the bow diagonal: upper limb up and out past the left shoulder, lower limb forward to the right; the draw hand on the string by the nocking point. Both arms bent, shoulders down |
+| crossbow | `crossbowIdle` | both hands on it at the waist (forearm level across the belly, off hand under the fore-stock), pointing forward and down, prod level |
+| great sword / axe / hammer | `twohandIdle` | both hands, held low across the body, head down and forward to the left; a long haft is held flatter so its butt end stays below the chest (away from the shoulder guards) |
+| staff, spear | `poleIdle` | planted upright at the right side, butt on the ground (the hand lifted for a long shaft), the other arm loose |
+
+Not for a crossbow or two-hander with something in the off hand (a quiver on the back is fine), nor while the weapons
+are put away (`t.sheathe(true)`: Oathwild out of combat) — then the plain idle. Gear put in the hand, drawn or put away
+while standing changes the idle by itself. `idleOld` plays the plain library idle for comparison.
+
+**How** (`js/anims-stance.js`, built at play time like the other extras, 40–130 ms once per body and weapon): every
+frame of the library `Idle_Loop` (its breathing, weight shift and planted feet, so no foot sliding and the same blend
+to walk / run as before), softened as `calm` softens it, then the arms re-posed by IK onto targets measured from the
+hips — the weapon's direction set outright, the elbow swung to whichever side leaves the wrist straightest, the weapon
+and forearms pushed out of the trunk and thighs, the forearm's twist shared with the hand so neither is turned far from
+the walk's (a forearm ~180° from the walk's flipped the hand over in one frame when walking off). The bow shot now
+starts from and eases back into the bow idle (blended in the body's frame: a local blend flipped the bow hand 130°).
+
+Checks: `tests/qa-stance-poke.mjs` (each weapon in Highmoor plate + Herald cape and Bulwark plate + hooded cloak, both
+bodies, old idle vs new: share of the weapon inside the body / the armour — bow old 6–30 % in the helm, new 0–2.4 %),
+qa-poke cases with a weapon held (robe, belts, the glove cuff vs the bent wrist), qa-anim chains with each weapon
+(idle → walk → run → idle, idle → its attack → idle, weapon taken away), page test "weapon idles". Pictures:
+`node avatar-3d/tabard/tests/anim-round.mjs idles` → `shots/weapon-idles/<weapon>_old_vs_new.png` (front, side,
+three-quarter; both bodies) and `strip_<idle>.png` (one loop).
 
 ## Files
 

@@ -56,6 +56,18 @@ const res = await page.evaluate(async body => {
     worsts.push(await run(k, [[k, Math.max(1.2, d * 1.6)]]));
     worsts.push(await run('idle>' + k + '>idle', [['idle', 0.4], [k, d + 0.1], ['idle', 0.6]]));
   }
+  // weapon idles (js/anims-stance.js, 2026-12-03): with each kind of weapon in the hand, idle (now the weapon's own idle)
+  // into walk, run and back, and into its attack and back — then the weapon taken away while standing (back to the plain
+  // idle by itself). A pop on any change fails, as above.
+  for (const [w, atk] of [['wpn_bow_yew', 'bow'], ['wpn_xbow_stirrup', 'shoot'], ['wpn_gsword_ridgeback', 'twohand'], ['wpn_gaxe_headsman', 'slam'], ['wpn_staff_halo', 'castStaff'], ['wpn_spear_partisan', 'thrust2h']]) {
+    await t.equip('mainhand', w);
+    worsts.push(await run(`[${w}] idle>walk>run>walk>idle`, [['idle', 1.4], ['walk', 0.8], ['run', 0.8], ['walk', 0.5], ['idle', 1.4]]));
+    const d = x.duration(atk);   // (not play(atk, 0): that left the attack at full weight under the next idle)
+    worsts.push(await run(`[${w}] idle>${atk}>idle`, [['idle', 0.8], [atk, d + 0.1], ['idle', 1.2]]));
+    worsts.push(await run(`[${w}] ready>idleOld>idle`, [['ready', 0.6], ['idleOld', 0.8], ['idle', 0.8]]));
+  }
+  await t.equip('mainhand', null);
+  worsts.push(await run('[weapon put away] idle', [['idle', 1.0]]));
   // lying down: once a held clip (death) has ended nothing may keep moving (2026-11-23: arms spun while knocked down)
   t.play('death', 0.06); for (let f = 0; f < 160; f++) t.update(1 / 60);
   const held0 = snap(); for (let f = 0; f < 240; f++) t.update(1 / 60);

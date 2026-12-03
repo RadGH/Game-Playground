@@ -593,6 +593,29 @@ the first anchor of a target lands exactly on it, the rest keep their light / da
 `{mix: [primary, 0.55]}` (enamelled in the faction colour), cloth / quilting → primary, brass / bronze → secondary.
 In games: `factionSoldier(fid, 'faction:plate')` (js/heraldry.js) — the cape, no tabard, the banner on the chest crest.
 
+### 2m. Weapon idles (2026-12-03, checklist F10) — `js/anims-stance.js`, no Blender
+Which kind uses which idle: `IDLE_STANCES` / `stanceFor` in `js/anims-catalog.js`. The poses are numbers in `STANCES`
+(`js/anims-stance.js`), metres in the body's frame (+X its left, +Y up, +Z forward) from the hips: `grip` (where the
+main fist is), the weapon's direction (`limbs` / `muzzle` / `point` / `up`), `along` (off hand on the handle, as
+`gap` in §2k), `buttRise` (two-handers: how far a long haft's butt end may rise above the fist), `ground` (staff butt).
+1. Change a number, then `node avatar-3d/tabard/tests/anim-round.mjs idles bow` (or crossbow, crossbow2, greatsword,
+   greataxe, maul, staff, spear; no name = all + loop strips) → `shots/weapon-idles/`. Close-ups: the harness's
+   `H.compare({ items, clips: ['idle'], target: [0, 0.95, 0], dist: 1.7 })` (tools/anim-sheet.js).
+2. `node avatar-3d/tabard/tests/qa-stance-poke.mjs` (weapon inside the body / the armour, old vs new; fails over 2 %
+   unless no worse than the old idle), `QA_POKE_ONLY=wpn_ node avatar-3d/tabard/tests/qa-poke.mjs` (robe, belts, glove
+   cuff with the weapon held), `node avatar-3d/tabard/tests/qa-anim.mjs <body>` (the weapon chains; frame-0 jumps over
+   45° fail).
+Lessons:
+- **Tabard holds a crossbow like a sword** (the stock across the fist, the prod along the knuckles): pointed down and
+  forward from a hand at the hip it needed a ~120° wrist (41 % of the wrist through a glove cuff). Held with the forearm
+  level across the belly the wrist is 25–37° and the prod comes out level; the first frame also tries the muzzle up to
+  30° off the asked way to keep the wrist under 40°.
+- **Arms at full stretch leave no choice**: a fist at hip height in front is at the end of the arm (IK misses, the wrist
+  takes the rest). Targets a hand higher bend the elbows, and the elbow swing can then find a straight wrist.
+- **The mixer blends each bone against its parent**: two poses whose forearms are twisted ~180° apart flip the hand in
+  one frame mid-blend, even when each clip is smooth. Share the twist between forearm and hand (closest to the walk's),
+  and blend one-shot eases in the body's frame, each bone keeping one way round for the whole ease.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

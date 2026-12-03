@@ -191,3 +191,29 @@ test('animation compare page: old vs new run and test A vs new bow load and play
   expect(names).toEqual(['Test A bow', 'New bow']);
   expect(errors).toEqual([]);
 });
+
+test('weapon idles: standing with a bow, crossbow, great sword or staff plays its own idle; a sword or a put-away weapon the plain one', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=knight');
+  await ready(page);
+  const stand = id => page.evaluate(async id => {
+    const a = window.__tabard.actors[0];
+    await a.equip('offhand', null); await a.equip('mainhand', id); a.play('idle', 0.2);
+    await new Promise(r => setTimeout(r, 700));
+    return { clip: a.clip, stance: a._extra?.current || null };
+  }, id);
+  expect(await stand('wpn_bow_yew')).toEqual({ clip: 'idle', stance: 'bowIdle' });
+  expect(await stand('wpn_xbow_stirrup')).toEqual({ clip: 'idle', stance: 'crossbowIdle' });
+  expect(await stand('wpn_gsword_ridgeback')).toEqual({ clip: 'idle', stance: 'twohandIdle' });
+  expect(await stand('wpn_staff_halo')).toEqual({ clip: 'idle', stance: 'poleIdle' });
+  expect((await stand('sword_arming')).stance).toBe(null);
+  // a weapon put in the hand while standing changes the idle by itself; put away (sheathed) = the plain idle
+  const auto = await page.evaluate(async () => {
+    const a = window.__tabard.actors[0];
+    await a.equip('mainhand', 'wpn_bow_yew'); await new Promise(r => setTimeout(r, 600));
+    const drawn = a._extra.current; a.sheathe(true); await new Promise(r => setTimeout(r, 600));
+    const away = a._extra.current; a.sheathe(false); await new Promise(r => setTimeout(r, 600));
+    return { drawn, away, back: a._extra.current };
+  });
+  expect(auto).toEqual({ drawn: 'bowIdle', away: null, back: 'bowIdle' });
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});

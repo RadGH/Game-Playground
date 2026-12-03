@@ -43,20 +43,29 @@ const CASES = [
   ['cloth', 'geo_robe', { slash: 0.01, overhead: 0.01, lunge: 0.10, castStaff: 0.01, staffSwing: 0.01, bowGreet: 0.01, kick: 0.33, kneel: 0.34, sitGround: 0.51, seated: 0.54, fall: 0.11, ride: 0.10, guard: 0.01 }],
   ['nightjar', 'prop:belt_nightjar', { slash: 0.01, lunge: 0.01, overhead: 0.01, kick: 0.44, kneel: 0.30, seated: 0.47, twohand: 0.01, bow: 0.01 }],
   ['highmoor', 'prop:glovecuff_highmoor', { slash: 0.01, thrust: 0.01, bash: 0.01, block: 0.01, wave: 0.01, clap: 0.01 }],
+// weapon idles (js/anims-stance.js, 2026-12-03): a 4th entry = the main-hand weapon put in the hand first (the idles need
+// one). The legs are the library idle's, so the robe and belts stay clean; the glove cuff checks the bent wrists.
+  ['cloth', 'geo_robe', { bowIdle: 0.01 }, 'wpn_bow_yew'], ['cloth', 'geo_robe', { crossbowIdle: 0.01 }, 'wpn_xbow_stirrup'],
+  ['cloth', 'geo_robe', { twohandIdle: 0.01 }, 'wpn_gaxe_headsman'], ['cloth', 'geo_robe', { poleIdle: 0.01 }, 'wpn_staff_halo'],
+  ['highmoor', 'prop:belt_highmoor', { twohandIdle: 0.01 }, 'wpn_gsword_ridgeback'], ['highmoor', 'prop:belt_highmoor', { crossbowIdle: 0.01 }, 'wpn_xbow_repeater'],
+  ['nightjar', 'prop:belt_nightjar', { bowIdle: 0.01 }, 'wpn_bow_sunbow'],
+  ['highmoor', 'prop:glovecuff_highmoor', { crossbowIdle: 0.01 }, 'wpn_xbow_stirrup'], ['highmoor', 'prop:glovecuff_highmoor', { twohandIdle: 0.01 }, 'wpn_ghammer_quarry'],
+  ['highmoor', 'prop:glovecuff_highmoor', { poleIdle: 0.01 }, 'wpn_spear_partisan'],
 ];
-// QA_POKE_ONLY=<text>: only the cases whose set or piece contains it (a quick re-check after a fix)
-if (process.env.QA_POKE_ONLY) CASES.splice(0, CASES.length, ...CASES.filter(c => (c[0] + ' ' + c[1]).includes(process.env.QA_POKE_ONLY)));
+// QA_POKE_ONLY=<text>: only the cases whose set, piece or held weapon contains it (a quick re-check after a fix; wpn_ = the weapon idles)
+if (process.env.QA_POKE_ONLY) CASES.splice(0, CASES.length, ...CASES.filter(c => (c[0] + ' ' + c[1] + ' ' + (c[3] || '')).includes(process.env.QA_POKE_ONLY)));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 400, height: 400 } });
 await page.addInitScript(() => { const css = '.tb-side,header,nav,#loading,.tb-tabs{display:none!important} #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}'; document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = css; document.head.append(st); }); });
 const out = []; let bad = 0;
-for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) {
+for (const body of bodies.split(',')) for (const [set, piece, limits, hold] of CASES) {
   await page.goto(`http://localhost:${port}/avatar-3d/tabard/index.html?tab=dress&body=${body}&set=${set}`);
   await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });
   for (const [clip, limit] of Object.entries(limits)) {
-    const run = (stopAt) => page.evaluate(async ([piece, clip, stopAt]) => {
+    const run = (stopAt) => page.evaluate(async ([piece, clip, stopAt, hold]) => {
       const THREE = await import('three');
-      const a = window.__tabard.actors[0]; await a._extra?.preload?.([clip]).catch(() => {}); a.play(clip, 0);
+      const a = window.__tabard.actors[0];
+      if (hold && a.worn.mainhand !== hold) { await a.equip('offhand', null); await a.equip('mainhand', hold); } await a._extra?.preload?.([clip]).catch(() => {}); a.play(clip, 0);
       let geo = null, body = null;
       const isProp = piece.startsWith('prop:'), pid = piece.slice(5);
       const kind = !isProp ? null : /belt|sash/.test(pid) ? 'belt' : /bootcuff/.test(pid) ? 'shin' : 'arm';
@@ -132,7 +141,7 @@ for (const body of bodies.split(',')) for (const [set, piece, limits] of CASES) 
         for (const m of marks) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.009), new THREE.MeshBasicMaterial({ color: 0xff2020 })); d.position.copy(m); scene.add(d); }
       }
       return { worst, worst_i: Math.round(worstT * N), worstT, mean: total / N };
-    }, [piece, clip, stopAt]);
+    }, [piece, clip, stopAt, hold]);
     const r = await run(-1);
     const ok = process.env.MEASURE ? true : r.worst <= limit; if (!ok) bad++;
     if (!ok) {   // picture of the worst moment, from the front-side and the back-side

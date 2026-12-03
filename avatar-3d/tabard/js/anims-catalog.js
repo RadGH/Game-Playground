@@ -48,6 +48,13 @@ const C = (kit, src, label, group, hands, extra = {}) => ({ kit, src, label, gro
 export const EXTRA = {
   // ---- moving
   run: C(null, null, 'Run (new)', 'Move', 'run'),
+  // weapon idles (js/anims-stance.js, owner 2026-12-03): played in place of the idle while the hands hold that kind of
+  // weapon (addAnims does it by itself); idleOld = the plain library idle, for comparison
+  bowIdle: C(null, null, 'Stand with a bow', 'Move', 'stance'),
+  crossbowIdle: C(null, null, 'Stand with a crossbow', 'Move', 'stance'),
+  twohandIdle: C(null, null, 'Stand with a two-hander', 'Move', 'stance'),
+  poleIdle: C(null, null, 'Stand with a staff or spear', 'Move', 'stance'),
+  idleOld: C(null, null, 'Old idle (library)', 'Move', 'library'),
   guard: C('sword', 'guard', 'Guard, weapon up', 'Move', 'one'),
   poleGuard: C('polearm', 'guard', 'Guard with a spear', 'Move', 'two', { gap: 0.42 }),
   backpedal: C('bare', 'backpedal', 'Back away', 'Move', 'keep', { tone: 'soft' }),
@@ -222,6 +229,17 @@ export const OFFHAND_ATTACKS = {
   sword: ['dual', 'dualR', 'dualL', 'crossSlash', 'offSlash', 'offThrust'],
   dagger: ['dualStabR', 'dualStabL', 'dualFlurry'],
 };
+/** The idle each kind of main-hand weapon stands with (js/anims-stance.js); kinds not listed use the plain idle. */
+export const IDLE_STANCES = { bow: 'bowIdle', crossbow: 'crossbowIdle', twohander: 'twohandIdle', spear: 'poleIdle', staff: 'poleIdle' };
+/** stanceFor('wpn_bow_yew', null, items) -> 'bowIdle' (null: the plain idle). A two-handed stance needs a free off hand. */
+export function stanceFor(mainId, offId, items = {}) {
+  if (!mainId) return null;
+  const k = weaponKind(mainId, items[mainId]?.name), s = IDLE_STANCES[k];
+  if (!s) return null;
+  const ok = offId ? weaponKind(offId, items[offId]?.name) : null;
+  if ((s === 'crossbowIdle' || s === 'twohandIdle') && ok && ok !== 'quiver') return null;
+  return s;
+}
 /** attacksFor('wpn_sword_dunewind', 'shield_heater', items) -> the clip names that fit that pair of hands. */
 export function attacksFor(mainId, offId, items = {}) {
   const mk = mainId ? weaponKind(mainId, items[mainId]?.name) : 'none';

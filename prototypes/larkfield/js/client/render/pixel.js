@@ -9,6 +9,12 @@
 //      (data/palettes.json; no shader rebuild, rule 29): a pixel is matched to the DAY colours and drawn as that colour
 //      slid toward its twin, so night keeps the day's shapes in night colours. Pixels brighter than the threshold (lamp glass, lit windows,
 //      moon glints, lightning) take one of four RESERVED light colours instead, which the world never gets.
+//      FOG (owner 2026-12-02, rule 75: a full-screen wash turned the phone picture flat teal-grey) is done here too, by
+//      DISTANCE from the farmer: the cell's world position comes back from the depth, the fog amount grows from a light
+//      haze inside ~fog.near metres to the cap past fog.far (drifting banks in between), and the matched palette colour
+//      slides toward its FOG TWIN (data/palettes.json fog: soft grey-whites, never teal) — the same way night slides to
+//      the night twins, so the cell keeps the shape it had in clear air. The near share keeps the farmer and his yard
+//      in their own colours (tests/ui/fog.mjs measures it).
 //   3. the screen pass blows the palette picture up with hard cells and slides it by the camera's leftover fraction
 //      (Splat Town's blit: uv' = (1 + uv·low + sub) / (low + 2)) — smooth scroll, steady pixels.
 //
@@ -27,6 +33,22 @@ const PAL_FRAG = GLSL_OKLAB + GLSL_BAYER + /* glsl */`
   uniform float uDither; uniform float uSpread; uniform float uOutline; uniform vec3 uResLab[4]; uniform vec3 uResRgb[4];
   uniform float uResThr; uniform float uFlash; uniform float uNight; uniform vec3 uTint; uniform sampler2D tMask; uniform float uMaskOn;
   uniform sampler2D tPeople; uniform float uPeopleOn; uniform vec3 uRing; uniform float uLift;
+  uniform vec3 uPalFog[32]; uniform float uFogAmt; uniform vec3 uFocus; uniform mat4 uInvVP; uniform vec4 uFogShape; uniform vec2 uFogDrift;
+  // a hash without sin() (precise on phone GPUs at any world coordinate), value noise for the drifting banks
+  float fgHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float fgNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(fgHash(i), fgHash(i + vec2(1.0, 0.0)), f.x), mix(fgHash(i + vec2(0.0, 1.0)), fgHash(i + vec2(1.0, 1.0)), f.x), f.y); }
+  // how much fog this cell gets: uFogShape = (near m, far m, near share, cap)
+  float fogAt(vec2 uv) {
+    if (uFogAmt <= 0.001) return 0.0;
+    float d = texture2D(tDepth, uv).r;
+    vec4 w = uInvVP * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); w /= w.w;
+    float far = smoothstep(uFogShape.x, uFogShape.y, length(w.xz - uFocus.xz));
+    vec2 q = mod(w.xz, 4096.0) * 0.04 - uFogDrift;
+    float bank = fgNoise(q) * 0.65 + fgNoise(q * 2.3 + 7.1) * 0.35;
+    float k = mix(uFogShape.z, 1.0, far) * (0.7 + 0.3 * smoothstep(0.3, 0.8, bank));
+    return min(uFogAmt * k, uFogShape.w);
+  }
   float pm(vec2 uv, vec2 o, float x, float y) { return step(0.5, texture2D(tPeople, uv + o * vec2(x, y)).a); }
   // inside the closed silhouette: a person cell, or between two person cells at most 3 apart along a row, column or diagonal
   float pClosed(vec2 uv, vec2 o) {
@@ -79,17 +101,27 @@ const PAL_FRAG = GLSL_OKLAB + GLSL_BAYER + /* glsl */`
     // day colours, everything else slides to its night twin
     float nl = uNight * (1.0 - (uMaskOn > 0.5 ? smoothstep(0.08, 0.5, texture2D(tMask, uv).r) : 0.0));
     float th = bsBayer4(t + uDO) * uDither;           // world-tied: texel + the camera's whole-cell position (mod 4)
+    int bi = 0;
     if (uFull > 0.5) {
       c = vec3(bsDitherQ(c.r, 32.0, th), bsDitherQ(c.g, 32.0, th), bsDitherQ(c.b, 32.0, th));
     } else {
       vec3 lab = bsOklab(clamp(c + th * uSpread, 0.0, 1.0));
-      float bd = 1e9; int bi = 0;
+      float bd = 1e9;
       for (int i = 0; i < 32; i++) { vec3 d = lab - uPal[i]; float dd = dot(d, d); if (dd < bd) { bd = dd; bi = i; } }
       vec3 o = uPalRgb[0], on = uPalNight[0];
       for (int i = 0; i < 32; i++) if (i == bi) { o = uPalRgb[i]; on = uPalNight[i]; }
       // the hour's cast (dawn rose-gold, golden hour, dusk violet-pink, blue hour) slides every entry the same way, so
       // the picture is still 32 colours — the palette itself moves with the light
       c = mix(o, on, nl) * mix(uTint, vec3(1.0), nl);
+    }
+    // fog: the matched colour slides toward its fog twin (dimmer with the night); people get half (they stay readable)
+    if (uFull < 0.5) {
+      float fg = fogAt(uv) * (person ? 0.5 : 1.0);
+      if (fg > 0.001) {
+        vec3 tw = uPalFog[0];
+        for (int i = 0; i < 32; i++) if (i == bi) tw = uPalFog[i];
+        c = mix(c, tw * mix(uTint, vec3(1.0), 0.5) * (1.0 - 0.55 * nl), fg);
+      }
     }
     gl_FragColor = vec4(c, 1.0);
   }`;
@@ -109,7 +141,8 @@ export const PEOPLE_LAYER = 2;
 
 export function createPixelPass(renderer, { palettes, cellsShort = 216, dither = 0.6 } = {}) {
   const P = new Post(renderer);
-  const day = palettes.day.colours, night = palettes.night.colours;
+  const day = palettes.day.colours, night = palettes.night.colours, fogTwins = palettes.fog?.colours || day;
+  const FS = palettes.fog?.shape || {};
   const R = palettes.reserved, resHex = [R.lamp, R.window, R.moon, R.lightning];
   const pal = P.pass(PAL_FRAG, {
     uLow2: { value: new THREE.Vector2(1, 1) }, uDO: { value: new THREE.Vector2() },
@@ -118,6 +151,8 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
     uResLab: { value: resHex.map(h => v3(srgbToOklab(hexRgb(h)))) }, uResRgb: { value: resHex.map(h => v3(hexRgb(h))) },
     uResThr: { value: R.threshold ?? 2.2 }, uFlash: { value: 0 },
     tPeople: { value: null }, uPeopleOn: { value: 0 }, uRing: { value: new THREE.Color() }, uLift: { value: 1.25 },
+    uPalFog: { value: fogTwins.map(h => v3(hexRgb(h))) }, uFogAmt: { value: 0 }, uFocus: { value: new THREE.Vector3() }, uInvVP: { value: new THREE.Matrix4() },
+    uFogShape: { value: new THREE.Vector4(FS.near ?? 6, FS.far ?? 26, FS.nearShare ?? 0.16, FS.cap ?? 0.6) }, uFogDrift: { value: new THREE.Vector2() },
   });
   // the people picture: everyone on layer 2 (people.js) drawn alone with their own materials; its alpha is the silhouette
   const ringDay = new THREE.Color(...hexRgb(palettes.people?.ring || '#f2efe6')), ringNight = new THREE.Color(...hexRgb(palettes.people?.ringNight || '#aeb8d4'));
@@ -151,7 +186,7 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
       pal.uniforms.uDO.value.set(origin[0], origin[1]);
       P.draw(pal, dst);
     },
-    render(scene, camera, snap, { mask = null, night: n = 0, tint = null, flash = 0, litRef = 1, exposure = 1.05, cost = null, people = true, lights = [] } = {}) {
+    render(scene, camera, snap, { mask = null, night: n = 0, tint = null, flash = 0, litRef = 1, exposure = 1.05, cost = null, people = true, lights = [], fog = null } = {}) {
       if (!layout) throw new Error('pixel pass: resize() first');
       const { lowW, lowH, pix } = layout;
       // cel bands (the Biome Styles pixel look's numbers)
@@ -191,8 +226,18 @@ export function createPixelPass(renderer, { palettes, cellsShort = 216, dither =
         pal.uniforms.uRing.value.copy(ringDay).lerp(ringNight, Math.min(1, n));
       } else pal.uniforms.uPeopleOn.value = 0;
       P.U.uNear.value = camera.near; P.U.uFar.value = camera.far; P.U.uOrtho.value = 1;
+      // distance fog round the focus (the farmer), from the depth: the inverse of this frame's view-projection
+      const F = pal.uniforms;
+      F.uFogAmt.value = fog?.amount || 0;
+      if (F.uFogAmt.value > 0) {
+        camera.updateMatrixWorld();
+        F.uInvVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert();
+        if (fog.focus) F.uFocus.value.set(fog.focus[0], fog.focus[1], fog.focus[2]);
+        if (fog.drift) F.uFogDrift.value.set(fog.drift[0], fog.drift[1]);
+      }
       api.palettise(scn, pic, [((snap.sr % 4) + 4) % 4, ((snap.su % 4) + 4) % 4]);
       pal.uniforms.uPeopleOn.value = 0;                 // the portrait's palettise() has no ring
+      F.uFogAmt.value = 0;                              // nor fog
       P.from(pic);
       blit.uniforms.uLow.value.set(lowW, lowH); blit.uniforms.uPix.value = pix;
       blit.uniforms.uSub.value.set(snap.sub[0], snap.sub[1]);

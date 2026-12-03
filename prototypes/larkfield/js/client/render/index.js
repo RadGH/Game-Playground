@@ -87,6 +87,14 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
   addEventListener('resize', resize);
   resize();
 
+  /** The fog the pixel pass draws round the focus: the weather's amount, thinning from 08:00 as the morning fog lifts
+   *  (the Biome Kit's fog day turns cloudy at 11:00, which the sim's weather view brings in), drifting with the wind. */
+  function fogNow(W, view, pos) {
+    const a = W.fogAmount || 0; if (a <= 0.001) return null;
+    const h = (view.clock?.minute ?? 720) / 60;
+    const lift = h < 8 ? 1 : h < 10.5 ? 1 - 0.55 * (h - 8) / 2.5 : 0.45;
+    return { amount: a * lift, focus: pos, drift: [t * 0.012, t * 0.008] };
+  }
   const R = {
     three, scene, get camera() { return cam.camera; }, cam, px, sky, weather, water, fx, marker, wind, people, portrait,
     get layout() { return layout; }, get world() { return world; }, get farm() { return farm; },
@@ -217,7 +225,7 @@ export async function createRenderer({ canvas, data, quality = 'medium', tune = 
       fx.update(dt, { ripe: [...(crops?.ripeSpots || []), ...L.glints] });
       if (view.people) people.sync(view.people, pos);
       people.update(dt);
-      px.render(scene, cam.camera, snap, { mask: lamps?.mask, tint: S.tint, night: S.night, flash: Math.max(W.flash, boltFlash), litRef: S.litRef, exposure, cost, lights: worldLights() });
+      px.render(scene, cam.camera, snap, { mask: lamps?.mask, tint: S.tint, night: S.night, flash: Math.max(W.flash, boltFlash), litRef: S.litRef, exposure, cost, lights: worldLights(), fog: fogNow(W, view, pos) });
       // shader builds: after ~30 warm frames the program count must not grow (rule 29; reported in stats)
       if (++warmFrames === 30) programsAfterWarm = three.info.programs.length;
       timing.ms = timing.ms * 0.9 + (performance.now() - t0) * 0.1;

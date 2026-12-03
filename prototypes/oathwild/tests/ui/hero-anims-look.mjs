@@ -110,6 +110,25 @@ for (const phone of [false, true]) {
     }
     results.push(`${tag} staff cast: ${kinds.caster}`);
     await shot('2-weapons');
+    // weapon idles (Tabard js/anims-stance.js, 2026-12-03): standing with the weapon out plays that weapon's own idle
+    // (Z draws the weapons when they are put away; nothing in this game asks for it — Tabard picks it from the hands)
+    for (const [label, kind, want] of [['bow', 'bow', 'bowIdle'], ['crossbow', 'crossbow', 'crossbowIdle'], ['great sword', 'twohander', 'twohandIdle'], ['staff', 'staff', 'poleIdle']]) {
+      await page.evaluate(async kind => {
+        const { weaponKind } = await import('/avatar-3d/tabard/js/anims-catalog.js');
+        const { loadTabardData } = await import('/avatar-3d/tabard/js/tabard.js');
+        const { rewarm, setDual } = await import('/prototypes/oathwild/js/client/render/hero-anims.js');
+        const items = (await loadTabardData()).items.items;
+        const b = window.app.actors.get(window.gameEye.state().me.id).body;
+        setDual(b, false); await b.equip('offhand', null);
+        await b.equip('mainhand', Object.keys(items).find(id => items[id].slot === 'mainhand' && weaponKind(id, items[id].name) === kind)); rewarm(b);
+      }, kind);
+      if (await page.evaluate(() => window.app.actors.get(window.gameEye.state().me.id).body.sheathed)) await key('KeyZ');
+      await page.waitForTimeout(1600);
+      const st = await page.evaluate(() => { const a = window.app.actors.get(window.gameEye.state().me.id); return { clip: a.clip, stance: a.body._extra.current, sheathed: a.body.sheathed, held: a.body.worn.mainhand }; });
+      await shot(`2b-stand-${label.replace(' ', '-')}`);
+      results.push(`${tag} standing with a ${label} (${st.held}): ${st.stance}${st.sheathed ? ' (put away!)' : ''}`);
+      if (st.stance !== want) errors.push(`standing with a ${label}: ${st.stance} instead of ${want} ${JSON.stringify(st)}`);
+    }
     // an emote from the Emotes window
     if (!phone) await key('KeyG');
     else { await tap('.ow-hud-menu, [data-act="menu"], button[aria-label="Menu"]'); await page.waitForSelector('[data-m="emotes"]', { timeout: 8000 }); await tap('[data-m="emotes"]'); }

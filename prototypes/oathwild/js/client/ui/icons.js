@@ -36,6 +36,7 @@ const LINE = {
   keyboard: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6.5 10h1M9.5 10h1M12.5 10h1M15.5 10h1M7 14h10"/>',
   sound: '<path d="M5 10h3l4-3.5v11L8 14H5zM15.5 9.5a3.5 3.5 0 0 1 0 5M17.5 7.5a6.5 6.5 0 0 1 0 9"/>',
   eye: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  mirror: '<ellipse cx="12" cy="10" rx="5.5" ry="6.5"/><path d="M12 16.5V20M8 20h8M9.5 7.5c.7-1 1.6-1.5 2.6-1.6"/>',   // the wardrobe (P2a)
   sword: '<path d="M14.5 4.5h5v5L10 19l-2-2zM6 15l3 3M5 20l2-2"/>',
   shield: '<path d="M12 4l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V7z"/>',
   enchant: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM18 15l.8 2.2 2.2.8-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',

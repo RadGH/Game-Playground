@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-wardrobe",
+   "date": "2026-12-04",
+   "title": "Change your look, set icons and hats over your hair",
+   "items": [
+    "Change your look any time: open the menu and pick Change your look, or ask the Innkeeper at the Fiddler's Rest to use the mirror upstairs. Change your build, skin, face, hair and its colour, your banner and whether your helmet and cape show. Your armour stays as it is, and everyone near you sees the new look straight away.",
+    "Make a banner right there: one from your name, a random design, or your own pattern, colours, emblem, border and outline, and pick whether it shows on your shield, cape, tabard and chest.",
+    "Ten more hair styles to pick from, in the new-hero screen and the mirror.",
+    "The Bellflower, Nightjar, Stonereach and Highmoor armour pieces have their own pictures in your bag, drawn from the armour itself.",
+    "Straw hats, sun hats, wide-brim hats and the Redfern and Seawarden hats no longer hide all your hair: your fringe, side locks and braids show under the brim."
+   ]
+  },
+  {
    "id": "2026-12-03-two-blades-walk",
    "date": "2026-12-03",
    "title": "Two real blades, a new walk and faces that react",

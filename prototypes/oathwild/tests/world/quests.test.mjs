@@ -228,6 +228,6 @@ test('dialogue: offer, accept and goodbye; services listed with their own words;
   for (const n of Object.values(book.npcs)) {
     const t = QS.talkTo(book, { ...ws, flags: ['grove_trial'] }, n.id, ctx(ws, a));
     if (t.npc) assert.ok(t.lines.length > 0, `${n.id} says nothing`);
-    for (const s of n.services || []) assert.ok(['shop', 'trainer', 'stable', 'respec', 'pact', 'repair', 'travel'].includes(s.kind), `${n.id}: ${s.kind}`);
+    for (const s of n.services || []) assert.ok(['shop', 'trainer', 'stable', 'respec', 'pact', 'repair', 'travel', 'mirror'].includes(s.kind), `${n.id}: ${s.kind}`);
   }
 });

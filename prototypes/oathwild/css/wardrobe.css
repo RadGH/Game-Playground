@@ -1,0 +1,34 @@
+/* The wardrobe (js/client/ui/win-wardrobe.js, Tabard P2a 2026-12-04): the hero on a stage beside (desktop) or above
+   (phone) the look rows. The rows and swatches are the creator's (css/screens.css .scr-creator-*). One scroller: the
+   window body; the stage stays in view while the rows scroll (sticky). */
+.ow-wardrobe .ow-win-body { padding: 0; }
+.ow-wd { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; gap: 0; min-height: 100%; }
+.ow-wd-stage {
+  position: sticky; top: 0; align-self: start; height: min(560px, 70vh);
+  background: radial-gradient(ellipse at 50% 70%, rgba(232, 193, 112, .14), transparent 65%), linear-gradient(#2a2219, #18130d);
+  border-right: 1px solid var(--edge-soft);
+}
+.ow-wd-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.ow-wd-spin { position: absolute; left: 12px; bottom: 12px; }
+.ow-wd-panel { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 20px; min-width: 0; }
+.ow-wd-tabs { flex-wrap: wrap; }
+.ow-wd-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ow-wd-banner { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.ow-wd-flag { width: 120px; height: 144px; flex: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
+.ow-wd-banner-empty { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 10px; border: 1px dashed var(--edge-soft); background: rgba(0, 0, 0, .18); }
+.ow-wd-banner-empty p, .ow-wd-hint { margin: 0; color: var(--ink-soft, #c9bba3); }
+.ow-wardrobe .ow-win-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ow-wd-note { margin: 0 auto 0 0; flex: 1 1 160px; color: var(--good, #8fd18a); }
+.ow-wd-note:empty { display: none; }
+.ow-wardrobe .ow-win-foot .ow-btn:first-of-type { margin-left: auto; }
+
+/* phone: the hero on top (a third of the screen, still in view while the rows scroll), the rows below */
+@media (max-width: 720px) {
+  .ow-wd { grid-template-columns: 1fr; }
+  .ow-wd-stage { height: 34vh; min-height: 200px; z-index: 1; border-right: 0; border-bottom: 1px solid var(--edge-soft); }
+  .ow-wd-panel { padding: 12px; }
+  .ow-wd-tabs .ow-tab { flex: 1 1 auto; }
+  .ow-wardrobe .ow-win-foot { flex-wrap: wrap; }
+  .ow-wd-note { flex-basis: 100%; }
+  .ow-wardrobe .ow-win-foot .ow-btn { flex: 1 1 0; min-width: 0; margin-left: 0; }
+}

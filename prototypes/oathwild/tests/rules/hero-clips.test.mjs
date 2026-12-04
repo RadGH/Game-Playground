@@ -26,6 +26,7 @@ test('every main-hand item a hero can hold gets an attack chain (or a caster cas
   let n = 0;
   for (const [id, it] of Object.entries(items)) {
     if (it.slot !== 'mainhand') continue;
+    if (it.farm) continue;   // Tabard's farm tools (Larkfield's work clips, 2026-12-03): no Oathwild item maps to them
     const k = heldKinds(id, null, items);
     const ok = CHAINS[k.chain] || CAST[k.main] || k.main === 'lantern';
     assert.ok(ok, `${id} (${it.name}) -> ${k.main}: no chain`);

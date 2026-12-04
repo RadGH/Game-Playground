@@ -66,10 +66,13 @@ export const ACTS = {
   horse: [['npc', S, 64]], respec: [['kind', S, 16]], enchant: [['item', S, 64], ['affix', S, 64]], disenchant: [['item', S, 64]],
   travel: [['shrine', S, 64]], goto: [['id', S, 64]], grave: [['id', S, 64]], home: [['shrine', S, 64]], respawn: [], train: [['npc', S, 64], ['cls', S, 32]],
   chat: [['text', S, 200]],
-  emote: [['e', S, 16]],
+  emote: [['e', S, 16]],                     // js/game/emotes.js id: the server relays it to everyone as { t: 'emote', who, e }
   // Tabard display (owner F12 2026-12-03): show the helmet / the cape, the face cover (visor, mask) open — part of the look
   // everyone sees (server: char.look + char.preset; unitInfo resends the look)
-  display: [['helm', B], ['cape', B], ['face', B]],                     // js/game/emotes.js id: the server relays it to everyone as { t: 'emote', who, e }
+  display: [['helm', B], ['cape', B], ['face', B]],
+  // the wardrobe (P2a 2026-12-04): a hero changes their looks — face, hair, colours, body, banner and the display toggles
+  // (cleanLook) — and the Tabard preset that goes with it (cleanPreset); the armour stays as equipped
+  wardrobe: [['look', O], ['preset', O]],
   'notice-seen': [['key', S, 16]],   // D8: the one-time class-points message was read (classes.js seeRespecNotice)
   // the arena (server/arena.js): the bracket board, the champions' ladder, start a match / bout, wear a title
   'arena-board': [], 'arena-ladder': [], 'arena-start': [['bracket', S, 16], ['champion', S, 32]], 'arena-title': [['title', S, 40]],

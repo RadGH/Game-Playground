@@ -30,7 +30,7 @@ import { makeRng, hashStr } from '../js/rules/farhold.js';
 import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts, storyStep, handInWords } from '../js/world/quests.js';
 import { spawnCampFor, spawnZone } from '../js/world/encounters.js';
 import { equip, unequip, buyPrice, sellPrice, shopStock, dropUnwearable } from '../js/game/gear.js';
-import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons, cleanLook, DISPLAY_DEFAULT } from '../js/net/protocol.js';
+import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons, cleanLook, cleanPreset, DISPLAY_DEFAULT } from '../js/net/protocol.js';
 import { normWeather, stepWeather, forceWeather, releaseWeather, weatherWire, WEATHER_CHOICES } from '../js/world/weather.js';
 import { createArenaMode } from './arena.js';
 import { titleOf } from '../js/rules/arena.js';
@@ -628,6 +628,16 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         if (c.preset && typeof c.preset === 'object') for (const k of Object.keys(DISPLAY_DEFAULT)) c.preset[k] = typeof clean[k] === 'boolean' ? clean[k] : DISPLAY_DEFAULT[k];
         P.meDirty = true; return;
       }
+      case 'wardrobe': {  // the wardrobe (P2a): a new look for this hero. Everyone near redraws it (the unit info carries the
+        // look); the saved Tabard preset follows. Gear is untouched: only looks travel in this act.
+        const clean = cleanLook(m.look); if (!clean) return err(P, 'That look could not be read.');
+        if (clean.body === 'female') clean.facialHair = { id: 'none' };
+        c.look = clean;
+        const pre = cleanPreset(m.preset);
+        if (pre) c.preset = pre;
+        else delete c.preset;   // no preset (an old page): pages rebuild it from the look (tabard-look.js charPreset), never a stale one
+        P.meDirty = true; return;
+      }
       case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 200); if (text) broadcast({ t: 'say', text: `${c.name}: ${text}`, kind: 'chat' }); return; }
       default: return;
     }
@@ -655,6 +665,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     }
     if (kind === 'repair') return win(P, { kind: 'repair', npc, name: book.npcs[npc]?.name, items: [...Object.values(c.gear || {}), ...(c.bag || [])].filter(Boolean).map(it => ({ id: it.id, price: repairPrice(rules, it) })).filter(x => x.price > 0) });
     if (kind === 'stable') return win(P, { kind: 'stable', npc, name: book.npcs[npc]?.name, price: Math.round(mountDef(rules).price * (open.priceMult || 1)), owned: !!c.horse, discount: open.priceMult ? 1 - open.priceMult : 0 });
+    if (kind === 'mirror') return win(P, { kind: 'wardrobe', npc, name: book.npcs[npc]?.name });   // P2a: change your look
     if (kind === 'trainer') return win(P, { kind: 'trainer', npc, name: book.npcs[npc]?.name, classes: open.classes || [] });
     if (kind === 'respec') return win(P, { kind: 'respec', npc, prices: { points: respecPrice(rules, c, 'points'), full: respecPrice(rules, c, 'full') } });
     if (kind === 'travel') return win(P, { kind: 'travel', npc, shrines: ws.shrines, far: Object.fromEntries(ws.shrines.map(id => [id, shrineInfo(id)]).filter(([, v]) => v && (v.region || null) !== (region || null))) });

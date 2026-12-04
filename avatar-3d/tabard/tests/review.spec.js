@@ -1,6 +1,6 @@
-// Tabard art review page in a real browser, desktop and phone: a returned kit with one repainted body painting and one
-// reshaped prop (tests/review-fixture.mjs) is dropped on the page; the changed list, the texture views (side by side,
-// changes, wipe), the 3D characters (the changed pieces glow on the right, "only changed pieces"), the hand-off
+// Tabard art review page in a real browser, desktop and phone: a returned kit (v2) with one repainted body texture, one
+// repainted paint sheet (the belt) and one reshaped prop (tests/review-fixture.mjs) is dropped on the page; the changed
+// list, the texture and sheet views (side by side, changes, wipe), the sheet note, the 3D characters (the changed pieces glow on the right, "only changed pieces"), the hand-off
 // buttons, no sideways scroll, no errors. Shots: avatar-3d/tabard/shots/review-tool/<desktop|phone>_*.png.
 import { test, expect } from '@playwright/test';
 import { makeFixture } from './review-fixture.mjs';
@@ -25,19 +25,39 @@ for (const [name, size] of Object.entries(SIZES)) {
     await page.waitForFunction(() => window.__review.actors?.length === 2 && document.querySelector('#loading').classList.contains('done'), null, { timeout: 120_000 });
     await page.waitForTimeout(1500);   // late pieces + their marks
 
-    // the list: the painting and the prop changed, the .psd is not used, the untouched belt picture is not listed
+    // the list: the texture, the sheet and the prop changed, the .psd is not used, the untouched belt texture is not listed
     const ch = await page.evaluate(() => window.__review.changes);
     const by = Object.fromEntries(ch.map(c => [c.path, c]));
-    expect(by['body-paintings/male/highmoor.png'].status).toBe('changed');
-    expect(by['body-paintings/male/highmoor.png'].share).toBeGreaterThan(0.01);
-    expect(by['body-paintings/male/highmoor.png'].share).toBeLessThan(0.02);   // only the stripe (430×36 px of 1024²)
+    expect(by['textures/bodies/male/highmoor.png'].status).toBe('changed');
+    expect(by['textures/bodies/male/highmoor.png'].share).toBeGreaterThan(0.01);
+    expect(by['textures/bodies/male/highmoor.png'].share).toBeLessThan(0.02);   // only the stripe (430×36 px of 1024²)
     expect(by['props/sallet_highmoor.glb'].status).toBe('changed');
-    expect(by['body-paintings/male/highmoor.psd'].status).toBe('ignored');
-    expect(by['props/belt_highmoor.png']).toBeUndefined();
-    await expect(page.locator('#summary')).toContainText('2 changed files');
+    expect(by['textures/bodies/male/highmoor.psd'].status).toBe('ignored');
+    expect(by['textures/props/belt_highmoor.png']).toBeUndefined();
+    expect(by['paint-sheets/belt_highmoor.jpg'].status).toBe('changed');
+    expect(by['paint-sheets/belt_highmoor.jpg'].kind).toBe('paint-sheet');
+    expect(by['paint-sheets/belt_highmoor.jpg'].share).toBeGreaterThan(0.002);
+    expect(by['paint-sheets/belt_highmoor.jpg'].info.join(' ')).toContain('projected onto the model after the owner approves');
+    await expect(page.locator('#summary')).toContainText('3 changed files');
+    await expect(page.locator('#sheet-note')).toBeVisible();
+    await expect(page.locator('#sheet-note')).toContainText('the 3D view shows the old texture for those pieces until then');
+
+    // the changed paint sheet: side by side, changes (only on the belt figures), wipe
+    await page.locator('#files button', { hasText: 'War Belt): paint sheet' }).click();
+    await expect(page.locator('#detail .rv-info')).toContainText('projected onto the model');
+    await page.locator('[data-mode=diff]').click();
+    const sheetRed = await page.evaluate(() => {
+      const cv = document.querySelector('canvas[data-role=diff]'); const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 60) n++; return n;
+    });
+    expect(sheetRed).toBeGreaterThan(2000);
+    await page.locator('#detail-card').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${SHOTS}/${name}_sheet.png`, fullPage: name === 'phone' });
+    await page.locator('[data-mode=wipe]').click();
+    await expect(page.locator('canvas[data-role=wipe]')).toBeVisible();
 
     // the diff view of the painting: only the stripe is red
-    await page.locator('#files button', { hasText: 'highmoor painting' }).click();
+    await page.locator('#files button', { hasText: 'Body painting: Highmoor plate, man' }).click();
     await page.locator('[data-mode=diff]').click();
     const red = await page.evaluate(() => {
       const cv = document.querySelector('canvas[data-role=diff]'); const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
@@ -91,7 +111,8 @@ for (const [name, size] of Object.entries(SIZES)) {
 
     // hand-off: the summary names both files; the changed files come as a zip
     const sum = await page.evaluate(() => window.__review.summaryText());
-    expect(sum).toContain('body-paintings/male/highmoor.png'); expect(sum).toContain('props/sallet_highmoor.glb');
+    expect(sum).toContain('textures/bodies/male/highmoor.png'); expect(sum).toContain('props/sallet_highmoor.glb');
+    expect(sum).toContain('paint-sheets/belt_highmoor.jpg');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()]);
     expect(dl.suggestedFilename()).toMatch(/-changes\.zip$/);
 

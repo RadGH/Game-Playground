@@ -4,7 +4,7 @@
 // A "source" can also come from somewhere else (the art submissions page loads one from the server): any object with
 // `files` (a Map of kit paths → { size, bytes: async () => Uint8Array }) and optionally `manifest`.
 import { readZip, stripRoot } from '../js/zip.js';
-import { parseGlb, buildGlb, glbImages, setImage, embedImages, glbStats } from '../js/glb.js';
+import { parseGlb, buildGlb, glbImages, setImage, embedImages, glbStats, sniffMime } from '../js/glb.js';
 
 const dec = new TextDecoder();
 export async function sha1(u8) {
@@ -12,7 +12,9 @@ export async function sha1(u8) {
   return [...h].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-const IGNORE = /(^|\/)(README\.(txt|md)|manifest\.json)$/i;
+const IGNORE = /(^|\/)(README\.(txt|md)|CONTENTS\.txt|manifest\.json)$/i;
+/** Shown on every changed paint sheet (kit v2) and once above the list. */
+export const SHEET_NOTE = 'Paint sheets are projected onto the model after the owner approves; the 3D view shows the old texture for those pieces until then.';
 const NOT_GAME = /\.(psd|psb|kra|xcf|blend\d*|tif?f|bak|tmp|spp|txt|md)$/i;
 
 /** A returned zip as a source. */
@@ -77,8 +79,10 @@ async function findManifest(src, at) {
 
 /**
  * Compare a source with the site. `at(path)` turns a path inside avatar-3d/tabard/ into a URL.
- * Each change: { path, kind, status: 'changed' | 'added' | 'unknown' | 'ignored', rec (manifest row), bytes, warnings: [],
+ * Each change: { path, kind, status: 'changed' | 'added' | 'unknown' | 'ignored', rec (manifest row), bytes, warnings: [], info: [],
  *   texture?: { orig, mine, diff, size, origSize }, mesh?: { orig, mine } }.
+ * Kit v2: a paint sheet (kind 'paint-sheet') is compared with the Codex sheet on the site (ref/…png) like a texture; it may
+ * come back as .jpg (its kit name) or .png (the manifest's `alt` row). Its outline ('sheet-outline') is only a guide.
  */
 export async function compareSource(src, { at }) {
   const { manifest, from } = await findManifest(src, at);
@@ -98,13 +102,24 @@ export async function compareSource(src, { at }) {
     }
     const bytes = await f.bytes();
     if (await sha1(bytes) === rec.sha1) { unchanged.push(path); continue; }
-    changes.push({ path, kind: rec.kind, status: 'changed', rec, bytes, warnings: [] });
+    changes.push({ path, kind: rec.kind, status: 'changed', rec, bytes, warnings: [], info: [] });
   }
-  for (const r of manifest.files) if (!src.files.has(r.path)) notSent.push(r.path);
+  for (const r of manifest.files) if (!r.alt && !src.files.has(r.path) && !manifest.files.some(a => a.alt === r.path && src.files.has(a.path))) notSent.push(r.path);
+  // the same piece changed as a sheet AND as a texture / model: the sheet wins on import
+  const sheetsChanged = new Map(changes.filter(c => c.kind === 'paint-sheet').map(c => [c.rec.alt || c.path, c]));
+  for (const c of changes) {
+    if (c.kind === 'paint-sheet') {
+      c.info.push(SHEET_NOTE);
+      const both = changes.filter(o => o.rec?.sheet === (c.rec.alt || c.path) && o.kind !== 'paint-sheet');
+      if (both.length) c.warnings.push(`You also changed ${both.map(o => o.path).join(', ')}. The sheet wins: that file will be made again from this sheet.`);
+      if (c.rec.alt && sheetsChanged.has(c.rec.alt) && src.files.has(c.rec.alt)) c.warnings.push(`Sent as ${c.rec.alt.split('/').pop()} too; the .png is the one used.`);
+    } else if (c.rec?.sheet && sheetsChanged.has(c.rec.sheet)) c.warnings.push(`Its paint sheet (${c.rec.sheet.split('/').pop()}) changed too. The sheet wins: this file will be made again from the sheet, so these changes are not used.`);
+    if (c.kind === 'sheet-outline') c.info.push('The outline is only a guide layer for painting the sheet; it is not used by the game.');
+  }
   // details
   for (const c of changes) {
     try {
-      if (c.kind === 'body-painting' || c.kind === 'prop-painting') await textureDetail(c, at);
+      if (c.kind === 'body-painting' || c.kind === 'prop-painting' || c.kind === 'paint-sheet') await textureDetail(c, at);
       else if (c.kind === 'prop' || c.kind === 'body') await meshDetail(c, at, src);
       else if (c.kind === 'scene') c.warnings.push('The Blender scene is only for looking; the game does not use it. Fine to send.');
     } catch (e) { c.warnings.push('Could not read this file: ' + e.message); c.broken = true; }
@@ -115,7 +130,7 @@ export async function compareSource(src, { at }) {
 async function siteImage(rec, at) {
   const [file, frag] = rec.source.split('#');
   const bytes = await fetchBytes(at(file));
-  if (!frag) return { bytes, mime: 'image/webp' };
+  if (!frag) return { bytes, mime: sniffMime(bytes) || 'image/webp' };
   const im = glbImages(parseGlb(bytes))[+frag.replace('image', '')];
   return { bytes: im.bytes, mime: im.mime };
 }
@@ -124,11 +139,11 @@ async function textureDetail(c, at) {
   const o = await siteImage(c.rec, at);
   const ob = await loadImageFrom(o.bytes, o.mime);
   let mb;
-  try { mb = await loadImageFrom(c.bytes, 'image/png'); } catch { throw new Error('it is not a picture this browser can open (save it as PNG)'); }
+  try { mb = await loadImageFrom(c.bytes, sniffMime(c.bytes) || 'image/png'); } catch { throw new Error(`it is not a picture this browser can open (save it as ${c.kind === 'paint-sheet' ? 'JPEG or PNG' : 'PNG'})`); }
   if (mb.width !== ob.width || mb.height !== ob.height) c.warnings.push(`Size changed: ${ob.width}×${ob.height} → ${mb.width}×${mb.height}. Keep the original size; it will be scaled back.`);
   const op = pixels(ob), mp = pixels(mb, ob.width, ob.height);
   c.texture = { orig: op, mine: mp, diff: diffImages(op, mp), origSize: [ob.width, ob.height], size: [mb.width, mb.height] };
-  if (!c.texture.diff.changed) c.warnings.push('The file changed but the picture looks the same (only tiny colour shifts).');
+  if (!c.texture.diff.changed) c.warnings.push(c.kind === 'paint-sheet' ? 'The file changed but the picture looks the same (a save again?). It is skipped on import.' : 'The file changed but the picture looks the same (only tiny colour shifts).');
   if (c.rec.alpha) {   // a see-through piece: did the alpha survive?
     let opaque = true; for (let i = 3; i < mp.data.length; i += 4) if (mp.data[i] < 250) { opaque = false; break; }
     if (opaque) c.warnings.push('The see-through parts are gone (no alpha in the PNG). Save it with transparency.');

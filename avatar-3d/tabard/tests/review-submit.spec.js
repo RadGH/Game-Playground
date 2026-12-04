@@ -96,7 +96,7 @@ for (const [name, size] of Object.entries({ desktop: { width: 1366, height: 860 
     await expect(page.locator('#send-msg')).toContainText('Fix the GitHub username');
     await page.locator('#credit-github').fill('bea-paints');
     await page.locator('#send-btn').click();
-    await expect(page.locator('#send-msg')).toContainText('2 changed files kept', { timeout: 30_000 });
+    await expect(page.locator('#send-msg')).toContainText('3 changed files kept', { timeout: 30_000 });   // texture, model, paint sheet (.jpg: the API takes JPEG since kit v2)
     const id = await page.evaluate(() => window.__review.submit.last.id);
     await expect(page.locator(`#my-sends [data-id="${id}"]`)).toContainText('Waiting for the owner');
     await page.locator('#send-card').scrollIntoViewIfNeeded();
@@ -109,7 +109,7 @@ for (const [name, size] of Object.entries({ desktop: { width: 1366, height: 860 
     await signedIn(page, `http://localhost:8401/avatar-3d/tabard/review/?submission=${id}`, owner);
     await page.waitForFunction(() => window.__review?.ready && window.__review.actors?.length === 2, null, { timeout: 120_000 });
     const ch = await page.evaluate(() => window.__review.changes.map(c => c.path).sort());
-    expect(ch).toEqual(['body-paintings/male/highmoor.png', 'props/sallet_highmoor.glb']);
+    expect(ch).toEqual(['paint-sheets/belt_highmoor.jpg', 'props/sallet_highmoor.glb', 'textures/bodies/male/highmoor.png']);
     await expect(page.locator('#owner-card')).toContainText('Bea Painter (GitHub bea-paints)');
     await page.locator('#review-comment').fill('Great, thanks!');
     await page.locator('#owner-card [data-status=approved]').click();

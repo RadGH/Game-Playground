@@ -34,6 +34,7 @@
 .rv-badge.warn { background: #4a2420; color: #ffb0a0; }
 .rv-badge.same { background: #262b36; color: var(--ink2); }
 .rv-warn { color: #ffb0a0; font-size: 13px; margin: 6px 0; }
+.rv-info { color: #b9c9e6; font-size: 13px; margin: 6px 0; }
 .rv-ok { color: #a8e6b8; font-size: 13px; margin: 6px 0; }
 .rv-actions { margin-top: 4px; }
 .rv-tex-modes { margin-bottom: 8px; }

@@ -25,6 +25,7 @@ import { blendTo } from '../../js/anim-blend.js';
 import { loadBrandAreas, prepareProp, prepareBody, crestLayout, brandMaterial, brandItem, applyBanner, fieldLight } from './brand.js';
 import { normalizeBanner } from './banner.js';
 import { applyTraits, faceCoverOf } from './traits.js';
+import { overrideResolver, overrideTag } from './asset-overrides.js';
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -316,9 +317,9 @@ export function sharedTextureStats() {
   return { paints, faces, users };
 }
 /** Paint skin + painted gear (+ skin tone) into `g`. isCurrent() false = stop (a newer paint wants the canvas). */
-async function composePaint(D, body, S, list, want, pkey, g, isCurrent) {
+async function composePaint(D, body, S, list, want, pkey, g, isCurrent, res = p => p) {
   const pics = {};
-  await Promise.all([...new Set(['skin', ...list.map(([, id]) => D.items.items[id].paint)])].map(async p => { pics[p] = await image(`models/${body}/${p}.webp`); }));
+  await Promise.all([...new Set(['skin', ...list.map(([, id]) => D.items.items[id].paint)])].map(async p => { pics[p] = await image(res(`models/${body}/${p}.webp`)); }));
   if (!isCurrent()) return false;                   // a newer equip arrived while pictures loaded
   const hit = paintCache.get(pkey);
   if (hit) { g.putImageData(hit, 0, 0); return true; }
@@ -341,14 +342,14 @@ async function composePaint(D, body, S, list, want, pkey, g, isCurrent) {
   return true;
 }
 /** The shared body paint for this outfit (made by the first character that wears it; counted). */
-function sharedPaint(D, body, S, OUT, list, want, pkey) {
+function sharedPaint(D, body, S, OUT, list, want, pkey, res) {
   const key = `paint|${pkey}|${OUT}`;
   let e = SHARED.get(key);
   if (!e) {
     e = { key, refs: 0, tex: sharedTex() };
     e.ready = (async () => {
       const cv = document.createElement('canvas'); cv.width = cv.height = S;
-      await composePaint(D, body, S, list, want, pkey, cv.getContext('2d', { willReadFrequently: true }), () => true);
+      await composePaint(D, body, S, list, want, pkey, cv.getContext('2d', { willReadFrequently: true }), () => true, res);
       await settle(cv, e.tex, OUT, () => true);
     })();
     SHARED.set(key, e);
@@ -359,9 +360,12 @@ function sharedPaint(D, body, S, OUT, list, want, pkey) {
 /** The face fields face.js paints from (the same look → the same face picture). */
 const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair'].map(k => L?.[k] ?? null));
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low', showHelm = true, showCape = true, faceOpen = false } = {}) {
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low', showHelm = true, showCape = true, faceOpen = false, assetOverrides = null } = {}) {
   const D = await loadTabardData();
-  const [g, A] = await Promise.all([glb(`models/${body}.glb`), anims()]);
+  // assetOverrides (art review page, js/asset-overrides.js): { 'models/props/<id>.glb' | 'models/<body>/<outfit>.webp' |
+  // 'models/<body>.glb': url } — those files load from the given URLs; shared paints are kept apart by their tag
+  const res = overrideResolver(assetOverrides), ovPaint = overrideTag(assetOverrides, k => k.startsWith(`models/${body}/`));
+  const [g, A] = await Promise.all([glb(res(`models/${body}.glb`)), anims()]);
   const root = SkeletonUtils.clone(g.scene);
   const group = new THREE.Group(); group.add(root); group.name = 'tabard-' + body;
 
@@ -511,7 +515,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     const v = ++version;
     const want = (curLook || null)?.skin?.color;
     const list = Object.entries(worn).filter(([sl, id]) => D.items.items[id]?.paint && shown(sl));
-    const pkey = `${body}|${S}|${want || ''}|${list.map(([sl, id]) => sl + ':' + id).sort().join(',')}`;
+    const pkey = `${body}|${S}|${want || ''}|${list.map(([sl, id]) => sl + ':' + id).sort().join(',')}${ovPaint}`;
     const on = new Set(), off = new Set();
     for (const [sl, id] of Object.entries(worn)) { const it = shown(sl) && D.items.items[id]; if (it) { (it.geosets || []).forEach(x => on.add(x)); (it.hides || []).forEach(x => off.add(x)); } }
     const finish = img => {
@@ -524,13 +528,13 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     };
     if (keepCanvas || !TEXTURE_SHARING.on) {         // its own paint: the dressing room (live canvas) or sharing switched off
       wake(canvas, S);                               // (freed after the last paint: settle)
-      if (!await composePaint(D, body, S, list, want, pkey, ctxOf(), () => v === version)) return;
+      if (!await composePaint(D, body, S, list, want, pkey, ctxOf(), () => v === version, res)) return;
       finish(canvas);
       if (keepCanvas) { if (tex.image !== canvas) tex.image = canvas; tex.needsUpdate = true; return null; }
       if (mat.map !== tex) { mat.map = matGeo.map = tex; releaseShared(paintRef); paintRef = null; }
       return settle(canvas, tex, OUT, () => v === version);   // (createTabard resolves once settled)
     }
-    const e = sharedPaint(D, body, S, OUT, list, want, pkey);
+    const e = sharedPaint(D, body, S, OUT, list, want, pkey, res);
     try { await e.ready; } catch (err) { releaseShared(e); throw err; }
     if (v !== version) { releaseShared(e); return; }   // a newer equip arrived meanwhile
     const old = paintRef; paintRef = e; mat.map = matGeo.map = e.tex; releaseShared(old);
@@ -553,7 +557,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (it.fal && !fi) { console.warn('Tabard: no fal item', it.fal); return; }
     // one item may wear several props (the full tabard: chest panels + belt flaps): each is loaded and seated the same way
     const pids = fi ? [null] : [].concat(it.attach);
-    const models = await Promise.all(pids.map(pid => glb(fi ? new URL(fi.file, FAL).href : `models/props/${pid}.glb`)
+    const models = await Promise.all(pids.map(pid => glb(fi ? new URL(fi.file, FAL).href : res(`models/props/${pid}.glb`))
       .catch(() => { console.warn('Tabard: no model for', pid || it.fal); return null; })));
     if (worn[slot] !== id || !shown(slot) || attachTurn[slot] !== turn) return;   // changed again (or hidden) while loading
     const list = [];

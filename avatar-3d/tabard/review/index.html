@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabard art review — compare your changes</title>
+<link rel="stylesheet" href="../../../shared/style.css">
+<link rel="stylesheet" href="../tabard.css">
+<link rel="stylesheet" href="review.css">
+<script type="importmap">{ "imports": { "three": "../../../vendor/three/three.module.js", "three/addons/": "../../../vendor/three/addons/" } }</script>
+</head>
+<body class="tb rv">
+<!-- Tabard art review (README.md here). An artist's returned review-kit zip, compared with the files on the site.
+     window.__review = { ready, kit, changes, state, highlighted(), errors } for tests (tests/review.spec.js).
+     ?zip=<url> loads a zip from a URL (tests, or a link to a zip on this site). -->
+<header class="tb-top">
+  <div class="tb-title">
+    <h1>Tabard art review</h1>
+    <p>Drop a returned review kit to see what changed, next to the characters as they are now.</p>
+  </div>
+  <nav class="rv-links">
+    <a id="kit-link" class="tb-chip" href="../review-kit/" download>Download the review kit</a>
+    <a class="tb-chip" href="../">Tabard dressing room</a>
+  </nav>
+</header>
+
+<main class="rv-main">
+  <section class="rv-drop-wrap" id="drop-wrap">
+    <label class="rv-drop" id="drop">
+      <input type="file" id="zip-input" accept=".zip,application/zip" hidden>
+      <strong>Drop the zip here</strong>
+      <span>or tap to choose it</span>
+    </label>
+    <p class="rv-private">Your zip stays in this browser. Nothing is uploaded, sent or stored.</p>
+    <p class="tb-note" id="kit-note"></p>
+    <div id="submit-slot"></div>
+  </section>
+
+  <section class="rv-result" id="result" hidden>
+    <div class="rv-stage-wrap">
+      <div id="stage" class="tb-stage"></div>
+      <div class="rv-label rv-label-a" id="label-a">As it is now</div>
+      <div class="rv-label rv-label-b" id="label-b">With your changes</div>
+      <div id="loading" class="tb-loading">Loading characters…</div>
+    </div>
+
+    <aside class="rv-side">
+      <div class="tb-card" id="summary-card">
+        <h2>What changed</h2>
+        <p class="tb-note" id="summary"></p>
+        <ul class="rv-files" id="files"></ul>
+        <div class="tb-chips rv-actions">
+          <button class="tb-chip" id="download">Download changed files</button>
+          <button class="tb-chip" id="copy">Copy a summary</button>
+          <button class="tb-chip" id="another">Open another zip</button>
+        </div>
+        <p class="tb-note" id="copy-note" aria-live="polite"></p>
+      </div>
+
+      <div class="tb-card">
+        <h2>View</h2>
+        <div class="rv-row"><span>Body</span><div class="tb-chips" id="c-body"></div></div>
+        <div class="rv-row"><span>Set</span><div class="tb-chips" id="c-set"></div></div>
+        <div class="rv-row"><span>Motion</span><div class="tb-chips" id="c-clip"></div></div>
+        <div class="rv-row"><span>Show</span><div class="tb-chips" id="c-mode"></div></div>
+        <div class="rv-row"><span>Mark</span><div class="tb-chips" id="c-mark"></div></div>
+        <div class="rv-row"><span>Turn</span><input type="range" id="c-turn" min="-180" max="180" value="0" aria-label="Turn the characters"></div>
+        <p class="tb-note">Drag to turn the view, pinch or scroll to zoom. Changed pieces glow on the right.</p>
+      </div>
+
+      <div class="tb-card" id="detail-card" hidden>
+        <h2 id="detail-title">Detail</h2>
+        <div id="detail"></div>
+      </div>
+    </aside>
+  </section>
+</main>
+<script type="module" src="review.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# the review kit zips are binary (one kit at a time is kept in git: delete the old zip with a new one)
+*.zip binary

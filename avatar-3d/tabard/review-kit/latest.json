@@ -1,0 +1,15 @@
+{
+ "file": "tabard-review-kit-2026-12-03.zip",
+ "bytes": 4990127,
+ "version": "2026-12-03",
+ "commit": "c8707eb72508e98f8c8e5d68664bf05fb4240122",
+ "sets": [
+  "Warrior: Highmoor plate + Highland Claymore"
+ ],
+ "blend": true,
+ "left": [
+  "set stonereach left out (needs 4711916 more bytes)",
+  "set nightjar left out (needs 3250408 more bytes)",
+  "set bellflower left out (needs 5598903 more bytes)"
+ ]
+}

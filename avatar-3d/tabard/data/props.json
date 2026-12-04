@@ -13144,7 +13144,8 @@
     "anchor": "shoulder",
     "both": true,
     "seat": {
-     "roll": 12,
+     "roll": 14,
+     "pitch": -6,
      "dx": 0.01,
      "dz": 0.02
     }
@@ -18875,7 +18876,8 @@
      "ridge",
      "guard"
     ],
-    "scale": 1.05
+    "scale": 1.05,
+    "lameRim": 0.98
    },
    "place": {
     "anchor": "shoulder",

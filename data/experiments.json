@@ -472,6 +472,26 @@
    "isNew": true
   },
   {
+   "id": "uikit",
+   "group": "systems",
+   "title": "UI Kit",
+   "href": "uikit/",
+   "folder": "uikit",
+   "summary": "The menus and controls every game was copying, in one place: controller and keyboard navigation through any menu (a highlight the d-pad moves, A presses, B backs out), a touch stick and named buttons inside the phone's safe area (with the iPhone stuck-finger fix), key bindings with a Controls screen that rebinds keys and controller buttons and saves them per game, the Report a bug window (words, a picture of the screen and where you are, kept on the device until it can be sent), stacking windows that keep their scroll and go full screen on a phone, short messages, and the in-game questions. Each game keeps its own look through a theme or its own class names. Oathwild and Wyrmroad run on it.",
+   "status": "done",
+   "date": "2026-12-04",
+   "isNew": true,
+   "tags": [
+    "ui",
+    "controller",
+    "touch",
+    "controls",
+    "menus",
+    "review"
+   ],
+   "statusNote": "new kit"
+  },
+  {
    "id": "crowdkit",
    "group": "systems",
    "title": "Crowd Kit",

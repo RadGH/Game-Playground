@@ -1,0 +1,37 @@
+/* The UI Kit review page (not part of the kit). Colours come from the kit's theme variables so the look picker
+   changes the whole page. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--uk-bg); color: var(--uk-ink); font: 15px/1.45 var(--uk-font); min-height: 100vh; overflow-x: hidden; }
+.rv-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: calc(10px + var(--uk-safe-t)) 16px 10px; background: var(--uk-panel); border-bottom: 1px solid var(--uk-line); }
+.rv-top h1 { flex: 1; margin: 0; font: 700 20px var(--uk-head); }
+.rv-home { color: var(--uk-dim); text-decoration: none; min-height: var(--uk-tap); display: inline-flex; align-items: center; }
+.rv-theme { display: flex; align-items: center; gap: 8px; color: var(--uk-dim); }
+.rv-theme select { min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--uk-line); background: var(--uk-bg); color: var(--uk-ink); font: 14px var(--uk-font); }
+.rv-main { max-width: 980px; margin: 0 auto; padding: 18px 16px calc(40px + var(--uk-safe-b)); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; }
+.rv-lede, .rv-pad { grid-column: 1 / -1; margin: 0; color: var(--uk-dim); }
+.rv-pad { padding: 10px 14px; border-radius: var(--uk-radius); border: 1px dashed var(--uk-line); }
+.rv-pad.on { border-style: solid; border-color: var(--uk-good); color: var(--uk-ink); }
+.rv-card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: var(--uk-radius); background: var(--uk-panel); border: 1px solid var(--uk-line); min-width: 0; }
+.rv-card h2 { margin: 0; font: 700 18px var(--uk-head); }
+.rv-card p { margin: 0; }
+.rv-out { color: var(--uk-dim); min-height: 1.4em; }
+.rv-hints { color: var(--uk-dim); font-size: 14px; }
+.rv-hints kbd { display: inline-block; min-width: 1.6em; padding: 0 6px; margin: 0 2px; border-radius: 6px; border: 1px solid var(--uk-line); background: var(--uk-bg); color: var(--uk-ink); text-align: center; font: 600 13px var(--uk-font); }
+#rv-canvas { width: 100%; max-width: 320px; height: auto; border-radius: 10px; }
+.rv-field { position: relative; height: 280px; border-radius: var(--uk-radius); overflow: hidden; background: radial-gradient(circle at 50% 40%, var(--uk-panel2), var(--uk-bg)); border: 1px solid var(--uk-line); touch-action: none; }
+.rv-field .uk-touch { position: absolute; inset: auto 0 0 0; }
+.rv-hero { position: absolute; left: 50%; top: 40%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--uk-accent); box-shadow: 0 0 0 4px rgba(255, 255, 255, .12); transition: box-shadow .1s; }
+.rv-hero.blocking { box-shadow: 0 0 0 8px var(--uk-good); }
+.rv-field-out { position: absolute; left: 12px; top: 10px; color: var(--uk-dim); font-size: 13px; }
+/* demo window contents */
+.rv-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rv-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--uk-tap); padding: 8px 12px; border-radius: 10px; border: 1px solid var(--uk-line); background: var(--uk-bg); color: var(--uk-ink); font: 15px var(--uk-font); text-align: left; cursor: pointer; }
+.rv-item b { flex: 1; font-weight: 600; }
+.rv-item small { color: var(--uk-dim); }
+.rv-swatch { flex: none; width: 28px; height: 28px; border-radius: 8px; }
+@media (max-width: 520px) {
+  .rv-top h1 { font-size: 18px; }
+  .rv-theme span { display: none; }
+  .rv-main { padding: 12px 12px calc(32px + var(--uk-safe-b)); }
+}

@@ -4,7 +4,8 @@
 import { openWin, esc, closeAll } from './kit.js';
 import { glyph } from './icons.js';
 import { fmt } from '../../../../../shared/format.js';
-import { ACTIONS, keyName, padName, rebind, saveBindings, resetBindings } from '../input/bindings.js';
+import { BINDINGS } from '../input/bindings.js';
+import { bindingTableHtml, wireBindingTable } from '../../../../../uikit/js/rebind.js';
 import { lookPanelHtml, bindLookPanel } from './look-panel.js';
 import { displayOfLook } from '../../game/tabard-look.js';
 
@@ -62,7 +63,7 @@ export function open(app, opts = {}) {
         body.innerHTML = `<section class="ow-section"><h3>Sound</h3>${toggle('sfxOn', 'Sound effects', '')}${slider('volume', 'Volume', 0, 1, 0.05, SHOW.volume)}</section>`
           + `<section class="ow-section"><h3>Music</h3>${toggle('musicOn', 'Music', 'Changes with where you are and what you are doing: towns, the wilds, dungeons, fights and bosses')}${slider('musicVolume', 'Music volume', 0, 1, 0.05, SHOW.musicVolume)}</section>`;
       } else {
-        body.innerHTML = controlsHtml(app, win.data.listen);
+        body.innerHTML = controlsHtml(app);
       }
       body.querySelectorAll('[data-bool]').forEach(i => { i.onchange = () => { set(i.dataset.bool, i.checked); if (i.dataset.bool === 'devMode') { if (!i.checked && win.tab === 'dev') win.tab = 'game'; win.render(); } }; });
       body.querySelectorAll('[data-dev]').forEach(b => { b.onclick = () => devAction(app, win, b.dataset.dev); });
@@ -70,13 +71,8 @@ export function open(app, opts = {}) {
       body.querySelectorAll('[data-num]').forEach(i => { i.oninput = () => { const k = i.dataset.num; set(k, +i.value); const o = body.querySelector(`[data-out="${k}"]`); if (o) o.textContent = SHOW[k](+i.value); }; });
       body.querySelectorAll('[data-foliage]').forEach(b => { b.onclick = () => { set('foliage', b.dataset.foliage); win.render(); }; });
       body.querySelectorAll('[data-quality]').forEach(b => { b.onclick = () => { app.settings.qualityAuto = false; set('quality', b.dataset.quality); win.render(); }; });   // the player's own pick: never changed for them again
-      body.querySelectorAll('[data-rebind]').forEach(b => { b.onclick = () => listen(app, win, b.dataset.rebind, b.dataset.pad === '1'); });
-      body.querySelector('[data-reset]')?.addEventListener('click', () => {
-        const fresh = resetBindings();
-        for (const k of Object.keys(app.bindings)) delete app.bindings[k];
-        Object.assign(app.bindings, fresh);
-        app.emit('bindings', app.bindings); win.render();
-      });
+      // Controls: the kit's rebinding screen (a key moves from any action that had it; Esc / Cancel keeps the old one)
+      wireBindingTable(body, { B: BINDINGS, bindings: app.bindings, onChange: (b, changed) => { if (changed) app.emit('bindings', app.bindings); win.render(); } });
     },
   });
   return w;
@@ -136,47 +132,8 @@ function devAction(app, win, act) {
   }
 }
 
-function controlsHtml(app, listening) {
-  const groups = [...new Set(ACTIONS.map(a => a[0]))];
-  const B = app.bindings;
-  return `<div class="ow-set-ctl">${groups.map(g => `<section class="ow-section"><h3>${esc(g)}</h3><table class="ow-set-table"><thead><tr><th>Action</th><th>${glyph('keyboard', 16)} Keyboard and mouse</th><th>${glyph('pad', 16)} Controller</th></tr></thead><tbody>
-    ${ACTIONS.filter(a => a[0] === g).map(([, id, name]) => {
-      const keys = B[id]?.keys || [], pad = B[id]?.pad || [];
-      const slot = /^slot(\d)$/.exec(id);
-      const padText = slot ? `${+slot[1] <= 4 ? 'LB' : 'RB'} + ${['A', 'B', 'X', 'Y'][(+slot[1] - 1) % 4]}` : pad.map(padName).join(', ') || 'None';
-      return `<tr><td>${esc(name)}</td>
-        <td><button type="button" class="ow-set-key${listening?.id === id && !listening.pad ? ' ow-set-wait' : ''}" data-rebind="${id}">${esc(keys.map(keyName).join(', ') || 'None')}</button></td>
-        <td>${slot ? `<span class="ow-set-fixed">${esc(padText)}</span>` : `<button type="button" class="ow-set-key${listening?.id === id && listening.pad ? ' ow-set-wait' : ''}" data-rebind="${id}" data-pad="1">${esc(padText)}</button>`}</td></tr>`;
-    }).join('')}</tbody></table></section>`).join('')}
-    <div class="ow-row"><span class="ow-spacer"></span><button type="button" class="ow-btn ow-ghost" data-reset>${glyph('refresh', 16)}<span>Reset all controls</span></button></div></div>`;
-}
-
-/** "Press a key" — a small dialog in the shared dialog's look; Esc (or the Cancel button) leaves the key as it was. */
-function listen(app, win, id, pad) {
-  const name = ACTIONS.find(a => a[1] === id)?.[2] || '';
-  const box = document.createElement('div');
-  box.className = 'modal gdlg-modal';
-  box.dataset.padCapture = '1';
-  box.innerHTML = `<div class="gdlg"><h2 class="gdlg-title">${esc(name)}</h2><p class="gdlg-text">${pad ? 'Press a controller button.' : 'Press a key or a mouse button.'}</p><div class="gdlg-btns"><button type="button" class="gdlg-btn" data-cancel>Cancel</button></div></div>`;
-  document.body.append(box);
-  let raf = 0;
-  const prev = [];
-  const done = code => {
-    removeEventListener('keydown', onKey, true); removeEventListener('mousedown', onMouse, true); cancelAnimationFrame(raf); box.remove();
-    if (code != null) { rebind(app.bindings, id, code, { pad }); saveBindings(app.bindings); app.emit('bindings', app.bindings); }
-    win.render();
-  };
-  const onKey = e => { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') return done(null); if (!pad) done(e.code); };
-  const onMouse = e => { if (pad || e.target.closest('[data-cancel]')) return; e.preventDefault(); e.stopPropagation(); done('Mouse' + e.button); };
-  box.querySelector('[data-cancel]').onclick = () => done(null);
-  addEventListener('keydown', onKey, true);
-  addEventListener('mousedown', onMouse, true);
-  if (pad) {
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
-      const p = [...(navigator.getGamepads?.() || [])].find(x => x && x.connected); if (!p) return;
-      p.buttons.forEach((b, i) => { if (b.pressed && prev[i] === false && i !== 4 && i !== 5) done(i); prev[i] = b.pressed; });
-    };
-    raf = requestAnimationFrame(loop);
-  }
+/** Every action from the one binding table, by group, in Oathwild's look (.ow-set-*); spells on the pad are LB / RB chords. */
+function controlsHtml(app) {
+  const slot = id => { const m = /^slot(\d)$/.exec(id); return m ? `${+m[1] <= 4 ? 'LB' : 'RB'} + ${['A', 'B', 'X', 'Y'][(+m[1] - 1) % 4]}` : null; };
+  return bindingTableHtml({ B: BINDINGS, bindings: app.bindings, prefix: 'ow', padText: slot, icons: { keys: glyph('keyboard', 16), pad: glyph('pad', 16), reset: glyph('refresh', 16) } });
 }

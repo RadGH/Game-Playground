@@ -7,7 +7,8 @@
 # inside a box in texture pixels, grow the mark to swallow its outline and shadow, fill it from the cloth around it
 # (normalised blur at growing sizes), add soft vertical cloth streaks at the cloth's own grain strength, blend the edge.
 # Shields (2026-12-03): other kinds of mark (JOBS dict entries: studs, offblue) for painted detail that is not gold.
-# Writes models/props/<id>_plain.webp and build/<id>_plain_mask.png (look at both).
+# Writes models/props/<id>_plain.webp and build/<id>_plain_mask.png (look at both). A prop with the G21 clean mesh: writes
+# build/prop_<id>_plain_proj.png instead — run tools/blender/tb_relayout.py <id> after it (that writes the .webp).
 import json, os, struct, sys, io
 import numpy as np
 from PIL import Image
@@ -93,12 +94,19 @@ def plain(img, job):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)), Image.fromarray((m * 255).astype(np.uint8))
 
 
+RL = json.load(open(os.path.join(T, "data", "relayout.json"), encoding="utf-8"))
 for pid in (sys.argv[1:] or JOBS):
-    src = glb_image(os.path.join(T, "models", "props", f"{pid}.glb"))
+    # G21: a prop that gets the clean mesh (tools/blender/tb_relayout.py, every prop not in relayout.json optOut) has a
+    # new texture layout, so the boxes above (texture pixels) are read on the projected painting's layout
+    # (build/prop_<id>_tex.png) and the result goes to build/prop_<id>_plain_proj.png; tb_relayout.py <id> then moves it
+    # onto the clean layout as models/props/<id>_plain.webp (run it after this)
+    proj = pid not in RL.get("optOut", {})
+    src = Image.open(os.path.join(T, "build", f"prop_{pid}_tex.png")).convert("RGBA") if proj else glb_image(os.path.join(T, "models", "props", f"{pid}.glb"))
     out, mask = plain(src.convert("RGB"), JOBS[pid])
     out.putalpha(src.getchannel("A"))                # the plain copy keeps the painting's cut-outs (else they go black)
-    dst = os.path.join(T, "models", "props", f"{pid}_plain.webp")
-    out.save(dst, quality=88, method=6, exact=True)   # RGBA -> WebP with alpha
+    dst = os.path.join(T, "build", f"prop_{pid}_plain_proj.png") if proj else os.path.join(T, "models", "props", f"{pid}_plain.webp")
+    if proj: out.save(dst)
+    else: out.save(dst, quality=88, method=6, exact=True)   # RGBA -> WebP with alpha
     os.makedirs(os.path.join(T, "build"), exist_ok=True)
     mask.save(os.path.join(T, "build", f"{pid}_plain_mask.png"))
     print("RES", dst, int(np.asarray(mask).astype(bool).sum()), "px filled")

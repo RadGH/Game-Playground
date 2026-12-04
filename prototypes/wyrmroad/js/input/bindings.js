@@ -9,6 +9,8 @@
 //   SCHEMES.kbL / kbR   left / right half (two people, one keyboard)
 //   SCHEMES.pad  a game controller (standard mapping button numbers)   SCHEMES.touch  on-screen buttons (one player)
 //
+import { keyName, padName } from '../../../../uikit/js/bindings.js';
+
 // Moves: `up` is UP the screen (into the street, mz −), `down` toward the camera (mz +). W = up (rule 26).
 export const ACTIONS = ['attack', 'heavy', 'jump', 'dash', 'block', 'grab', 'spell1', 'spell2', 'breaker'];
 export const EDGE_ACTIONS = ['attack', 'heavy', 'jump', 'dash', 'grab', 'spell1', 'spell2', 'breaker'];
@@ -79,11 +81,9 @@ export const keyboardLayout = () => layout;
 export const schemeFor = device => (device === 'kb' ? layout : device);
 export const MOUSE_LABELS = { 0: 'Left click', 2: 'Right click' };
 export const MOUSE_SHORT = { 0: 'LMB', 2: 'RMB' };
-const PAD_LABELS = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'Back', 9: 'Start', 10: 'L3', 11: 'R3' };
-const KEY_LABELS = { Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Shift', Digit1: '1', Digit2: '2', Escape: 'Esc', Enter: 'Enter', Comma: ',', Period: '.',
-  ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Slash: '/', Semicolon: ';' };
-export const keyName = code => KEY_LABELS[code] || code.replace(/^Key/, '').replace(/^Digit/, '');
-export const padName = b => PAD_LABELS[b] ?? `Button ${b}`;
+// how keys and pad buttons are written on screen: the playground UI Kit's names (uikit/js/bindings.js), one list for
+// every game ('KeyJ' → 'J', 'ShiftRight' → 'Right Shift', 12 → 'D-pad up')
+export { keyName, padName };
 
 /** The label to print on a button / hint for this action on this scheme ('' on touch: the button IS the control). */
 export function keyLabel(scheme, action) {

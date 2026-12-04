@@ -7,10 +7,9 @@ command -v cygpath >/dev/null 2>&1 && T="$(cygpath -m "$T")"
 . "$T/tools/env.sh"
 for p in "$@"; do
   "$B" -b --python "$T/tools/blender/tb_prop.py" -- bake "$p" 2>&1 | grep -E "^RES|seen|Error|Traceback" || true
-  # G21: props in data/relayout.json get the clean mesh + artist-friendly UVs, the painting moved onto them
-  if grep -q "\"$p\":" "$T/data/relayout.json"; then
-    "$B" -b --python "$T/tools/blender/tb_relayout.py" -- "$p" 2>&1 | grep -E "^RES|Error|Traceback" || true
-  fi
+  # G21 (default for every prop since 2026-12-04): the clean mesh + artist-friendly UVs, the painting moved onto them.
+  # tb_relayout.py itself skips a prop that data/relayout.json optOut names (with its reason)
+  "$B" -b --python "$T/tools/blender/tb_relayout.py" -- "$p" 2>&1 | grep -E "^RES|Error|Traceback" || true
 done
 "$B" -b --python "$T/tools/blender/tb_prop.py" -- sockets 2>&1 | grep -E "^RES sockets|Error" | cut -c1-60 || true
 # raised studs / ridges that hide under a banner (tools/banner_hide.py JOBS): split again after a fresh bake

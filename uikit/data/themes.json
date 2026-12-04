@@ -1,0 +1,7 @@
+{
+  "_doc": "UI Kit themes: each row becomes CSS variables (js/theme.js applyTheme). Keys: bg shade panel panel2 line ink dim accent accentInk good bad focus radius font head tap. A game can add its own row here or pass an object.",
+  "dusk": { "name": "Dusk (kit default)", "bg": "#0f131b", "shade": "rgba(6, 9, 14, .62)", "panel": "#1c2230", "panel2": "#242c3d", "line": "#3a4559", "ink": "#ebe5d8", "dim": "#a6adbb", "accent": "#e2aa4c", "accentInk": "#1b1408", "good": "#7fcf8a", "bad": "#e7776b", "focus": "#ffd27a", "radius": "14px" },
+  "parchment": { "name": "Parchment", "bg": "#efe4cc", "shade": "rgba(40, 28, 14, .45)", "panel": "#f4ead4", "panel2": "#fbf4e3", "line": "#c9b48c", "ink": "#3b2a17", "dim": "#7a654a", "accent": "#8c3b23", "accentInk": "#fff6e8", "good": "#3f7d3a", "bad": "#a8321f", "focus": "#c46a1c", "radius": "6px", "font": "Georgia, 'Times New Roman', serif", "head": "Georgia, 'Times New Roman', serif" },
+  "neon": { "name": "Neon", "bg": "#05070d", "shade": "rgba(0, 4, 12, .7)", "panel": "#0b1220", "panel2": "#101a2e", "line": "#1f4a6b", "ink": "#dff6ff", "dim": "#7fa3b8", "accent": "#26e0ff", "accentInk": "#031018", "good": "#45f0a0", "bad": "#ff4f7a", "focus": "#ff36d1", "radius": "4px" },
+  "meadow": { "name": "Meadow", "bg": "#1d2a1f", "shade": "rgba(10, 20, 12, .55)", "panel": "#243527", "panel2": "#2d4231", "line": "#4c6b4f", "ink": "#f0f4e6", "dim": "#b3c2a6", "accent": "#f2c94c", "accentInk": "#2a2105", "good": "#9be29b", "bad": "#f08a6b", "focus": "#fff1a8", "radius": "20px" }
+}

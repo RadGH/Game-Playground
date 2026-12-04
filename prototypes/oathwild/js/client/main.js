@@ -30,7 +30,7 @@ import { installTips } from './ui/tip.js';
 import { loadIconKit } from './ui/icons.js';
 import { openWin, toast, windowsOpen, topWin, closeAll, onWindows } from './ui/kit.js';
 import { loadBindings } from './input/bindings.js';
-import { createPadNav } from './input/padnav.js';
+import { createPadNav, SHARED_LAYERS } from '../../../../uikit/js/nav.js';
 import { stopPageZoom } from '../../../../shared/no-zoom.js';
 import { account } from '../../../../shared/rgs-account.js';
 import { createWhatsNew } from '../../../../shared/whats-new.js';
@@ -184,7 +184,7 @@ async function boot() {
   installArena(app);                                       // the arena: match panel, edge markers, the board and its windows (arena-ui.js)
   app.net.connect().catch(() => {});
   // the controller walks every menu (lessons rule 27); in the world the hero has it unless a window is open
-  app.padnav = createPadNav({ busy: () => app.screenName === 'play' && !windowsOpen(), back: () => { const w = topWin(); if (w) { w.close(); return true; } document.querySelector('#ui [data-back]')?.click(); return true; } });
+  app.padnav = createPadNav({ layers: `${SHARED_LAYERS}, .ow-win`, busy: () => app.screenName === 'play' && !windowsOpen(), back: () => { const w = topWin(); if (w) { w.close(); return true; } document.querySelector('#ui [data-back]')?.click(); return true; } });
   onWindows(() => app.emit('windows', windowsOpen()));
   // a window on top hides what is under it from screen readers (and the walk's overlap check): the page and the HUD
   // behind a shade are aria-hidden while it is open; a see-through window (loot) leaves the HUD as it is

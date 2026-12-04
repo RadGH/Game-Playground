@@ -1,12 +1,42 @@
 {
- "_doc": "Props that get the clean mesh + artist-friendly UVs (G21 pilot, 2026-12-03): after tb_prop.py bake projects the painting, tools/blender/tb_relayout.py builds the prop again with tb_prop.CLEAN = True and moves the painting onto that mesh's new UVs. tools/bake-props.sh and tools/review-rebake.sh run it for every id listed here. margin: space round each UV piece, as a share of the texture (0.016 = 8 px at 512, 16 px at 1024); source: 'transfer' (default: bake the finished texture from the projection mesh onto the clean one, same look) or 'project' (run the paint projection straight onto the clean mesh: for a piece whose shape changed, like the pauldron lames that used to be squashed flat); bakeMargin: pixels the transfer paints past each piece's edge; cage / ray: how far (m) the transfer looks out from / along the clean surface for the projection mesh.",
- "props": {
-  "sallet_highmoor": {
-   "margin": 0.016
-  },
-  "pauldrons_highmoor": {
-   "margin": 0.016,
-   "source": "project"
-  }
+ "_doc": "G21 mesh + UV cleanup, the default for EVERY prop since 2026-12-04 (owner): after tb_prop.py bake projects the painting, tools/blender/tb_relayout.py builds the prop again with tb_prop.CLEAN = True (clean mesh, UV seams where an artist would cut) and moves the painting onto its new layout. tools/bake-props.sh and tools/review-rebake.sh run it after every bake; recoloured copies (reskinOf, tools/faction_tint.py) and trimmed copies (trimOf, tools/blender/tb_trim.py) are made from the cleaned file. A prop opts OUT only with a reason in optOut. defaults / props.<id>: margin = space round each UV piece as a share of the texture (0.016 = 8 px at 512); source = 'transfer' (bake the finished texture from the projection mesh onto the clean one, same look), 'project' (run the paint projection straight onto the clean mesh) or 'lames' (transfer, plus the projection for the pauldron lames, whose old shape was squashed — the default for a pauldron with lames); bakeMargin = pixels the transfer paints past each piece's edge; cage / ray = how far (m) the transfer looks out from / along the clean surface for the projection mesh; foldMax = share of a UV piece folded over itself before it falls back to a smart project.",
+ "defaults": {
+  "margin": 0.016
+ },
+ "props": {},
+ "optOut": {
+  "cape_wayfarer": "see-through cloth sheet: already one UV piece with no mesh faults; the transfer bake would drop its see-through edge (alpha)",
+  "cape_crimson": "see-through cloth sheet: already one UV piece with no mesh faults; the transfer bake would drop its see-through edge (alpha)",
+  "hair_ponytail": "two crossed see-through hair cards (32 triangles, 2 UV pieces, no faults); the transfer bake would drop the alpha between strands"
+ },
+ "pending": {
+  "_doc": "ROLLOUT ONLY (2026-12-04): shapes the G21 rollout has not reached yet; qa-mesh and tests/relayout.test.js list them instead of failing. Emptied phase by phase, removed at the end.",
+  "shapes": [
+   "sallet",
+   "helm_bulwark",
+   "helm_open",
+   "cap",
+   "hood",
+   "circlet",
+   "hat_wizard",
+   "mask",
+   "glasses",
+   "belt",
+   "bracer",
+   "gauntlet_cuff",
+   "boot_cuff",
+   "scarf",
+   "held",
+   "shield",
+   "shield_heater",
+   "staff_oak",
+   "sword_arming",
+   "cape_mantle",
+   "cape_split",
+   "cape_hooded",
+   "cape_wayfarer",
+   "tabard_flap",
+   "tabard_top"
+  ]
  }
 }

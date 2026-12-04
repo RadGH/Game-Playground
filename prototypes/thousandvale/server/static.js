@@ -17,6 +17,7 @@ export const ALLOW = Object.freeze([
   'index.html', 'credits.html', 'GAME-GUIDE.md', 'js', 'css', 'data',
   // shared code and art
   'shared', 'vendor', 'assets',
+  'uikit',   // the shared UI + input kit (menus, controller, touch, key bindings, bug reports) that games import
   // experiments
   'armory', 'avatar-2d', 'avatar-3d', 'citykit', 'combined', 'conversations', 'highdef-3d', 'housekit', 'icons', 'iconkit', 'items', 'library', 'model-library',
   'lingo', 'mechkit', 'meters', 'namegen', 'proctown', 'sfx', 'splat-town', 'treekit', 'universe', 'voice-lab', 'worldgen', 'biomekit', 'faunakit', 'biome-styles', 'crowdkit', 'netkit', 'vehiclekit',

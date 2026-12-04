@@ -45,6 +45,7 @@ export const TONES = {
  * a cup at the mouth, a salute) — the arms are a different length on Tabard, so copying the turns alone misses.
  */
 const C = (kit, src, label, group, hands, extra = {}) => ({ kit, src, label, group, hands, ...extra });
+const FARM = 'Farm & home clips';
 export const EXTRA = {
   // ---- moving
   run: C(null, null, 'Run (new)', 'Move', 'run'),
@@ -172,6 +173,24 @@ export const EXTRA = {
   fishWait: C('bare', 'fishWait', 'Wait for a bite', 'Fishing', 'free', { tone: 'soft' }),
   fishReel: C('bare', 'fishReel', 'Reel in', 'Fishing', 'free', { tone: 'soft' }),
   fishShow: C('bare', 'fishShow', 'Show the catch', 'Fishing', 'free', { tone: 'soft' }),
+  // ---- farm & home (Larkfield wardrobe 2026-12-03): tool clips are authored strikes (js/anims-strike.js: they need the
+  // tool in the hand — data/items.json tool_*), the hands-free ones are work poses over a base clip (js/anims-work.js)
+  hoeChop: C(null, null, 'Hoe the ground', FARM, 'two', { strike: true, tool: 'hoe' }),
+  water: C(null, null, 'Water the crops', FARM, 'one', { strike: true, tool: 'can' }),
+  axeChop: C(null, null, 'Chop a tree', FARM, 'two', { strike: true, tool: 'axe' }),
+  splitMaul: C(null, null, 'Split a log', FARM, 'two', { strike: true, tool: 'maul' }),
+  scytheSweep: C(null, null, 'Mow with a scythe', FARM, 'two', { strike: true, tool: 'scythe' }),
+  rodCast: C(null, null, 'Cast the rod', FARM, 'one', { strike: true, tool: 'rod' }),
+  rodWait: C(null, null, 'Wait with the rod', FARM, 'one', { strike: true, tool: 'rod' }),
+  rodReel: C(null, null, 'Reel in', FARM, 'two', { strike: true, tool: 'rod' }),
+  carryBox: C(null, null, 'Carry a crate', FARM, 'free', { work: true }),
+  carryBoxWalk: C(null, null, 'Walk with a crate', FARM, 'free', { work: true }),
+  carrySack: C(null, null, 'Carry a sack', FARM, 'free', { work: true }),
+  carrySackWalk: C(null, null, 'Walk with a sack', FARM, 'free', { work: true }),
+  eat: C(null, null, 'Eat', FARM, 'free', { work: true }),
+  sitEat: C(null, null, 'Eat at the table', FARM, 'free', { work: true }),
+  read: C(null, null, 'Read', FARM, 'free', { work: true }),
+  sitRead: C(null, null, 'Read in a chair', FARM, 'free', { work: true }),
 };
 
 /** The library clips (js/tabard.js CLIPS) the picker shows beside these, by group. */
@@ -184,9 +203,10 @@ export const LIBRARY_GROUPS = {
   Emotes: ['talk', 'dance'],
   'Sit, ride & swim': ['sit'],
   Work: ['interact'],
+  'Farm & home clips': ['sit'],
 };
 export const GROUP_ORDER = ['Move', 'Hits & falls', 'Sword', 'Axe & mace', 'Dagger', 'Spear', 'Staff', 'Wand, orb & tome', 'Bow & crossbow',
-  'Shield', 'Two-handers', 'Dual wield', 'Bare hands', 'Emotes', 'Sit, ride & swim', 'Work', 'Fishing'];
+  'Shield', 'Two-handers', 'Dual wield', 'Bare hands', 'Emotes', 'Sit, ride & swim', 'Work', 'Fishing', 'Farm & home clips'];
 
 /**
  * What a held item is, from its id and name (data/items.json, fal items too): sword | haft (axe, mace, club) | dagger |
@@ -195,6 +215,7 @@ export const GROUP_ORDER = ['Move', 'Hits & falls', 'Sword', 'Axe & mace', 'Dagg
  */
 export function weaponKind(id, name = '') {
   if (!id) return null;
+  if (/^tool_/.test(id)) return 'tool';   // farm tools (Larkfield wardrobe): their clips by toolOf
   const s = `${id} ${name}`.toLowerCase();
   if (/quiver/.test(s)) return 'quiver';
   if (/shield|buckler|targe|pavise|scutcheon|aegis|bulwark/.test(s)) return 'shield';
@@ -234,12 +255,16 @@ export const OFFHAND_ATTACKS = {
   haft: ['dual', 'dualR', 'dualL', 'crossSlash', 'offSlash'],              // an axe or mace in the off hand (P1a)
   dagger: ['dualStabR', 'dualStabL', 'dualFlurry'],
 };
+/** Farm tools (data/items.json tool_*, tiers included): which tool, the clips that use it, the idle it stands with. */
+export const toolOf = id => /^tool_([a-z]+)/.exec(id || '')?.[1] || null;
+export const TOOL_CLIPS = { hoe: ['hoeChop'], can: ['water'], axe: ['axeChop', 'chopSwing'], maul: ['splitMaul'], scythe: ['scytheSweep'], rod: ['rodCast', 'rodWait', 'rodReel', 'fishShow'] };
+export const TOOL_STANCES = { hoe: 'poleIdle', scythe: 'poleIdle', rod: 'poleIdle', axe: 'poleIdle', maul: 'twohandIdle' };
 /** The idle each kind of main-hand weapon stands with (js/anims-stance.js); kinds not listed use the plain idle. */
 export const IDLE_STANCES = { bow: 'bowIdle', crossbow: 'crossbowIdle', twohander: 'twohandIdle', spear: 'poleIdle', staff: 'poleIdle' };
 /** stanceFor('wpn_bow_yew', null, items) -> 'bowIdle' (null: the plain idle). A two-handed stance needs a free off hand. */
 export function stanceFor(mainId, offId, items = {}) {
   if (!mainId) return null;
-  const k = weaponKind(mainId, items[mainId]?.name), s = IDLE_STANCES[k];
+  const k = weaponKind(mainId, items[mainId]?.name), s = k === 'tool' ? TOOL_STANCES[toolOf(mainId)] : IDLE_STANCES[k];
   if (!s) return null;
   const ok = offId ? weaponKind(offId, items[offId]?.name) : null;
   if ((s === 'crossbowIdle' || s === 'twohandIdle') && ok && ok !== 'quiver') return null;
@@ -249,6 +274,7 @@ export function stanceFor(mainId, offId, items = {}) {
 export function attacksFor(mainId, offId, items = {}) {
   const mk = mainId ? weaponKind(mainId, items[mainId]?.name) : 'none';
   const ok = offId ? weaponKind(offId, items[offId]?.name) : null;
+  if (mk === 'tool') return [...(TOOL_CLIPS[toolOf(mainId)] || [])];
   const list = [...(WEAPON_ATTACKS[mk] || WEAPON_ATTACKS.sword)];
   if (ok && OFFHAND_ATTACKS[ok]) list.push(...OFFHAND_ATTACKS[ok]);
   return list;

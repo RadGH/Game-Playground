@@ -241,7 +241,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     a.tabardPending = true;
     const look = a.npc ? npcLook(a.npc) : (info.look || { body: 'male' });
     const items = a.npc ? (OUTFIT[a.npc.body?.outfit] || OUTFIT.cloth) : tabardItems(rules, { gear: pseudoGear(info.gear) });
-    a.lookKey = lookKeyOf(look); a.dispKey = JSON.stringify(displayOfLook(look)); a.gearKey = JSON.stringify(items);
+    a.lookKey = lookKeyOf(look); a.dispKey = JSON.stringify(displayOfLook(look)); a.gearKey = JSON.stringify(items); a.bodyKind = look.body === 'female' ? 'female' : 'male';
     later(async () => {
       try {
         // my own cape on the fine cloth grid; everyone else's on the crowd grid (Tabard cloth v2)
@@ -298,6 +298,8 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     if (info.k !== 'player') return;
     const items = tabardItems(rules, { gear: pseudoGear(info.gear) });
     const gk = JSON.stringify(items), lk = lookKeyOf(info.look || null), dk = JSON.stringify(displayOfLook(info.look));
+    // the wardrobe (P2a) changed the body itself: a new Tabard body built with the new look and the same gear
+    if (a.body?.isTabard && info.look && (info.look.body === 'female' ? 'female' : 'male') !== a.bodyKind) { takeTabard(a); giveTabard(a); }
     if (a.body?.isTabard && gk !== a.gearKey) {
       a.gearKey = gk;
       const want = new Set(items);

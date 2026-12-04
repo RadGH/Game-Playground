@@ -584,6 +584,14 @@ pads — `flare` (bell rim), `fur` (lumpy roll), `topcap` (second dome on top), 
 `?wip=1` shows them for review shots) — the dev server serves the working tree, so half-built sets showed up broken.
 Hat seats: tilting a brimmed hat back clears the eyes but pushes its back into the woman's head — `turn 16, lift 0.022`;
 the lifted brims then let 'under' hair through (qa-hair hats), so Redfern's and Seawarden's hats use `hair: 'hide'`.
+**P2c (2026-12-04): brimmed hats tuck the hair instead of hiding it.** Straw hat, sun hat, wide-brim hat, Redfern and
+Seawarden (+ faction copies) are `hair: 'under'` again. js/hair.js now keeps the hat's real triangles (2 cm voxel grid)
+and leaves out only the hair triangles that would still cross the hat: static ones once at build, swinging ones each
+frame (blanked while they cross, back when they swing clear). Measured: at most ~4.5% of a hairdo, 0 triangles through
+any hat (qa-hair hats, both bodies, every style). Because these hats sit tipped back, their brim lies close to the nape:
+fringe, side locks and locs / tails at the sides show, the back of long hair stays mostly tucked. Sheets:
+`shots/brim-hair/<hat>.png` (before = hidden | after = tucked), numbers `shots/brim-hair/trim.json`
+(`tests/qa-brim-shots.mjs`).
 **No `tone` on two-colour cuffs:** the pilot's colour match moves each colour channel's mean and spread separately — on
 a cuff with a coloured lining it turned Ironhorn's brown-and-crimson boot tops olive green. The new sets' cuffs keep
 Codex's colours (they matched the body paintings). Codex usage limit / a painting that never lines up: a piece with the
@@ -788,6 +796,47 @@ triangle pattern). Two tools came out of it:
 - **Recolouring a set** (two sets read alike): pick anchors with `$PY tools/faction_tint.py palette <outfit|prop:<id>>`, add an
   entry to `data/set-recolours.json`, run `$PY tools/faction_tint.py recolours <set>` then `node tools/set-recolour.mjs`, look
   with `tests/qa-lookalike-shots.mjs`, then qa.sh (new model files). Only when a tint cannot do it, ask Codex to repaint.
+
+### 2u. Farm & town wardrobe (2026-12-03, checklist item 10 = Larkfield round-2 T3 / T4 / T5 / T7)
+Everything is data in **`tools/farm-wardrobe.mjs`** (outfits, props, items, sets with `category: 'farm'`, tool tiers, the
+dye-test variant items; unfinished pieces are marked `wip` by themselves until both paintings / the model exist). Edit there
+and re-run it; it never touches other entries.
+1. **Outfits** (`farm_<id>`, `style: 'farm'` → `outfits.json styleFarm`: the same painterly look, everyday 1970s country
+   clothes, no armour): `node tools/paint.mjs <body> farm_<id>` (a queue of two Codex jobs at a time: ~1.5 min each) →
+   **`tools/bake-outfits.sh farm_<id>…`** (align, bake, the clean head box, robe seams, **`tools/shin_fill.py`**, publish only
+   these atlases; `rebuild-body.sh` re-bakes every outfit and is not needed). shin_fill: the inner shin is hidden between the
+   legs in all four views, so the bake filled it from the boot top and a tan streak ran up the inside of the jeans; it now
+   takes the cloth from the outer shin of the same leg.
+2. **`boxes`** on an item (js/tabard.js composePaint): the body boxes it paints instead of its slot's (data/regions.json
+   names). Two passes: boxes borrowed from another slot first, every slot's own boxes after — so a sweater paints its own
+   sleeves to the wrist (`chest + arm_lower_*`), work gloves only `hand_*`, low shoes only `foot_*` (trousers carry the
+   shins: `legs + leg_lower_*`), and gauntlets / tall boots still win their own boxes. Shirts with rolled sleeves leave the
+   forearms bare (no hands item). Dresses use the robe swap-in piece (`geosets: ['robe']`), like the cloth robes.
+3. **Props**: hats are the `cap` shape with new parts / knobs — `bill` (a short front peak), `flat` + `pull` (a flat cap's
+   crown pressed down and forward), `fold` (a beanie's turned-up band), `bobble`, `droop` (a soft brim hanging lower);
+   **`glasses`** (new shape: frames round the man's measured eyes, no glass, a bridge and arms over the ears; `style` round /
+   square / half; slot `eyes`, worn with any hat); **`scarf`** (new shape, anchor `chest`: a knitted band round the neck from
+   the torso fit + two tails down the front; slot `neck`); belts are the armour `belt` shape (+ part `seedbag` for the seed
+   bag); the work-glove and welly tops are `gauntlet_cuff` / `boot_cuff`. Hats need the head checks to pass (≤ 5 mm head
+   through, no eye ray blocked): pick `place.turn / lift / back` by re-running `tools/build-props.sh <id>` (it prints POKE and
+   EYES) — placement needs no repaint, a mesh change does (the bake refuses: "expected sequence size").
+4. **Tools** (`tool_<hoe|can|axe|maul|scythe|rod>`, held pieces like the weapons, §2g; long ones on `pole_r` + `hold: 'pole'`):
+   the fist is the origin, the head along +Z (the hoe blade, the scythe blade at the far end of the snath, the can's spout);
+   `weaponKind` = `'tool'`, `toolOf(id)` the tool, `TOOL_CLIPS` / `TOOL_STANCES` in js/anims-catalog.js. **Tiers** (basic =
+   the painting; copper / iron / gold) are recolours of the metal: `data/prop-tints.json` rows written by the generator,
+   anchors from the painting's palette (greys → the tier colour; the rod's cane itself), `$PY tools/faction_tint.py tints
+   tool_<t>_<tier>` → `models/props/tool_<t>_<tier>.glb`; re-run after a tool is re-baked. Mesh check: `node
+   tests/qa-mesh.mjs <ids>` (keep rings proud of the shaft they sit on, shafts in short segments: no stacked faces, no slivers).
+5. **Clips** (group "Farm & home clips"): tool clips are authored strikes (js/anims-strike.js `hoeChop`, `water`, `axeChop`,
+   `splitMaul`, `scytheSweep`, `rodCast`, `rodWait`, `rodReel`; `gap` = where the off hand takes the handle); hands-free ones
+   are **work poses** (js/anims-work.js `WORK`: hand places by IK over a base clip — the idle, the new walk, the seated clip —
+   + trunk lean and head tip: `carryBox(Walk)`, `carrySack(Walk)`, `eat`, `sitEat`, `read`, `sitRead`). Look: `node
+   avatar-3d/tabard/tests/farm-shots.mjs clips [--clips=a,b]` → strips of six moments, both bodies.
+6. **Dye test (T7)**: `data/dye.json` (16 named dyes, the three test outfits, their variants), `$PY tools/dye_test.py all`
+   (masks + variants; re-run after a re-bake), js/dye.js (the same recolour in the browser + `dyeOutfit()` for dye-at-load),
+   `farm-shots.mjs dye` → `shots/farm-wardrobe/dye_test.png` + `dye_numbers.json`. Results and the decision: README
+   "Farm & town wardrobe → Dye test".
+Sheets: `node avatar-3d/tabard/tests/farm-shots.mjs [outfits|extras|tools|clips|dye|look]` → `shots/farm-wardrobe/`.
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
@@ -1048,3 +1097,14 @@ Lessons:
 - **Portraits** (`js/portrait.js`): the frame is measured from the head's vertices + head / shoulder props across the
   picture; spare height goes to the bottom (crest at the top). Round frames get 20% more room (the circle cuts corners).
   `tests/qa-avatar-shots.mjs` = every set in each size; look at horns and wings at the edges.
+
+
+## Item icons from the models (P2b, 2026-12-04)
+
+`node avatar-3d/tabard/tools/set-icons.mjs` (dev server 8401, takes the browser lock) renders an item icon for every
+Oathwild armour-set piece from the Tabard pieces that item puts on (`prototypes/oathwild/data/armour-sets.json`
+`sets.<set>.tabard.<slot>`): `tools/set-icons.html` dresses a matte mannequin (the man, grey skin, no hair) in only those
+pieces, cuts the body to the part with a box of clipping planes (a helmet shows alone, without the head), one light set,
+one camera direction per slot, then crops to what was drawn and centres it with the same margin (88%). It writes
+`iconkit/layers/tabard/item-<base>-{256,64}.webp` and the Icon Kit rows (`render: 'tabard'`), and a contact sheet
+`shots/set-icons/contact.png`. Re-run it after repainting a set or adding one to Oathwild's list.

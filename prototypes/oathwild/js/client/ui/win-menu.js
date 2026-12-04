@@ -34,6 +34,7 @@ export function open(app, opts = {}) {
         }).join('')}</div>` : ''}
         <div class="ow-menu-list">
           ${where === 'play' ? row('emotes', glyph('hand', 20), 'Emotes', hintFor(app.bindings, 'emotes', dev) ? `<span class="ow-key">${esc(hintFor(app.bindings, 'emotes', dev))}</span>` : '') : ''}
+          ${where === 'play' ? row('wardrobe', glyph('mirror', 20), 'Change your look') : ''}
           ${row('settings', glyph('gear', 20), 'Settings')}
           ${row('controls', glyph(dev === 'pad' ? 'pad' : 'keyboard', 20), 'Controls')}
           ${row('news', glyph('news', 20), "What's new", app.news?.unread ? '<span class="ow-menu-dot"></span>' : '')}
@@ -61,6 +62,7 @@ export function open(app, opts = {}) {
   async function act(m) {
     if (m === 'resume') return w.close();
     if (m === 'emotes') { w.close(); return app.openWindow('emotes'); }
+    if (m === 'wardrobe') { w.close(); return app.openWindow('wardrobe'); }   // P2a: face, hair, body, banner, helmet / cape
     if (m === 'settings') return app.openWindow('settings');
     if (m === 'controls') return app.openWindow('controls');
     if (m === 'news') return app.news?.open();

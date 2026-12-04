@@ -56,7 +56,7 @@ Task: change ONLY the clothing. Repaint the clothes on these exact figures; keep
 const prompt = `Use your image generation tool to EDIT the attached base.png and save the result in the current working directory as painted.png (1536x1024 PNG). Do nothing else (do not write code, do not edit other files).
 ${intro}
 Subject: ${subject}.
-Style: ${O.style}.
+Style: ${o.style === "farm" ? O.styleFarm : O.style}.
 Hard rules (the painting is projected back onto a 3D model, so alignment matters more than anything):
 - Keep the four figures EXACTLY where they are: same pose, same silhouette, same size, same outline, same position on the sheet, same arm angles, same feet, same head size. Do not move, resize, zoom, turn or redraw the bodies; paint on top of them.
 ${isProp ? '- Paint only on the model: nothing may stick out past its outline; add no other objects.' : '- Everything worn must be tight to the body like paint on a statue: no loose cloth sticking out past the outline, no capes, no wide skirts, no hoods, no hats, no helmets, no shoulder pads, no weapons, no shields, nothing held in the hands. Those are separate 3D pieces.'}

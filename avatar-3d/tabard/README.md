@@ -1,5 +1,14 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Farm & town wardrobe (2026-12-04, checklist item 10, for Larkfield — Larkfield itself unchanged):** tab **Farm & town**
+> (`?tab=farm`): 20 everyday outfits on both bodies (work shirts, jerkin, overalls, flannel, sweater, cardigan, dresses,
+> apron, denim, field jacket, gilet, smock, waistcoat, braces, ranch shirt, summer clothes, coveralls) + weather wear (rain
+> slicker + wellies, winter coat + mittens, knitted scarf), 5 farm hats, 3 glasses (own slot), 3 belts + a seed bag; six
+> farm tools (hoe, watering can, wood axe, splitting maul, scythe, fishing rod) in basic / copper / iron / gold; 16 farm &
+> home clips (hoe, water, chop, split, mow, cast / wait / reel, carry a crate or a sack, eat, read, standing or sitting);
+> items may paint other body areas than their slot (`boxes`); poles and staffs now stand up while walking. **Dye test**:
+> dye with masks at load wins (numbers in "Farm & town wardrobe"). Shots `shots/farm-wardrobe/`; WORKFLOW §2u.
+>
 > **Polish round P1 (2026-12-03 night):** **off-hand weapons** — every one-handed sword, dagger, axe or mace is also an
 > off-hand item `off:<id>`, the same model held in the LEFT fist (the right-hand grip mirrored between the hands, so the
 > handle runs through the fist: qa-grip ≤ 0.5 cm), and the dual-wield clips aim that blade; Oathwild's off-hand weapon and
@@ -150,8 +159,8 @@
 > poke-through while animating, 9-angle turntables — `tools/qa.sh`) and their findings fixed: hands shrunk, robe follows
 > the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
-> **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Banner (`?tab=banner`) / Factions (`?tab=factions&fset=highmoor`) / Comparison / Crowd test
-> **Next:** owner look at the new weapons (`shots/chibi-weapons/`, `shots/weapons-round/`, dressing room Main hand / Off hand); then the banners (`shots/banners/`, tabs Banner + Factions); ASK the owner about a paid AI-picture banner
+> **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Armour sets / Farm & town (`?tab=farm`) / Banner (`?tab=banner`) / Factions (`?tab=factions&fset=highmoor`) / Comparison / Crowd test
+> **Next:** owner look at the farm wardrobe (`?tab=farm`, `shots/farm-wardrobe/`); the woman's Work coveralls painting (Codex limit; the outfit is hidden until then); the dye inside the paint step + the look preset for Larkfield C14. Then: owner look at the new weapons (`shots/chibi-weapons/`, `shots/weapons-round/`, dressing room Main hand / Off hand); then the banners (`shots/banners/`, tabs Banner + Factions); ASK the owner about a paid AI-picture banner
 > option (hook `BANNER_AI` in js/banner.js, off); wire banners into Oathwild (steps in "Banners → Oathwild"). Before that: owner look at the chunky weapons and the new capes (`shots/fal-rebuild/`, `shots/capes/`), the polished pilot (tab Armour sets) and the rebuilt held items (`shots/fal-rebuild/`; any items
 > not rebuilt yet are listed in the checklist), then the other 12 sets (3 more per type, checklist
 > `agent/tabard-content-checklist.md`); earlier: owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
@@ -204,7 +213,8 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    painted in code (`js/hair-paint.js`, see-through tips, light/shade only — the material turns it into any colour).
    Cost: 0–1,420 triangles and one draw call per hairdo. Under headwear each head item's `hair` rule applies
    (`hide` | `under` | `keep`): `under` tucks the hair 4 mm inside the hat's real inner surface, drops buns and
-   spikes, moves tails and curtains to start below the rim. The old Hair-slot `ponytail` item now picks the ponytail
+   spikes, moves tails and curtains to start below the rim. Any hair triangle that would still cross the hat is left out (P2c, 2026-12-04:
+   the brimmed hats — straw, sun, wide-brim, Redfern, Seawarden — tuck hair this way instead of hiding it). The old Hair-slot `ponytail` item now picks the ponytail
    style (`hairStyle`). `createTabard` shows the look's hair (`js/face.js defaultLook` until a look is given).
 5. **Cloth** (`js/cloth.js`): any prop with `place.cloth` in props.json (every cape — split tails, rigid collars and hoods, worn pauldrons as colliders: WORKFLOW §2h; the tabard flaps use
    `place.hang` with leg clearing — see WORKFLOW §2d) hangs as cloth —
@@ -374,6 +384,8 @@ Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1
 |---|---|
 | `index.html`, `tabard.css`, `js/page.js` | review page (`?tab=dress|sets|compare|crowd&body=&set=&clip=`, sets: `&pilot=&mode=&view=`, crowd: `&n=&outfits=repeat&share=0`; `window.__tabard` for tests) |
 | `tests/crowd-measure.mjs` | crowd memory + frame time, one texture each vs shared, phone-sized browser (README "Memory on phones") |
+| `js/farm-page.js`, `js/anims-work.js`, `js/dye.js`, `data/dye.json` | Farm & town tab; hands-free work poses (carry, eat, read); the dye test's recolour + `dyeOutfit()` (README "Farm & town wardrobe") |
+| `tools/farm-wardrobe.mjs`, `tools/bake-outfits.sh`, `tools/shin_fill.py`, `tools/dye_test.py`, `tests/farm-shots.mjs`, `tests/farm.test.js` | the farm wardrobe as data, quick outfit bakes, clean inner shins, dye masks + colour variants, sheets, checks (WORKFLOW §2u) |
 | `js/tabard.js` | the runtime: `createTabard({ body, items, clip, calm })` → `{ group, equip, wearSet, play, update, stats }`; `falItems()` lists the `fal:<id>` items |
 | `data/regions.json` | texture boxes, slots, swap-in pieces |
 | `data/items.json` | slots, items (paint / geosets / hides / attach), outfit sets |
@@ -672,6 +684,75 @@ at them; an item only that set wears keeps its id with `recolouredFrom` = the ol
 pilgrim's `hood_pilgrim`, so Oathwild's blue Wanderer's Hood is unchanged). Line-ups at game distance:
 `shots/lookalike/lineup_{front34,back,side}.png` (`tests/qa-lookalike-shots.mjs`). Weak: Ironjaw's boot cuffs still catch the
 light paler than its body from the front.
+
+## Farm & town wardrobe (2026-12-03, checklist item 10 = Larkfield round-2 T3 / T4 / T5 / T7)
+
+Everyday clothes for Larkfield (the farm game; owner: "somewhat modern but before cell phones … no armor or weapons"),
+made usable by any game. Tab **Farm & town** (`?tab=farm`): both bodies side by side, outfits, hat, glasses, scarf, belt or
+seed bag, a tool and its tier, the clips, and the dye test's colours. The farm outfits stay out of the dressing room's
+armour Outfit list (`sets.<id>.category: 'farm'`); their pieces are in the slot lists like any gear. How it is made:
+WORKFLOW §2u (`tools/farm-wardrobe.mjs` holds it all).
+
+**20 outfits** (one Codex painting per body each, in a farm style: the same painterly look, 1970s country clothes):
+Linen work shirt · Canvas jerkin · Bib overalls · Plaid flannel shirt · Cable-knit sweater · Wool cardigan · Work dress ·
+Striped shirt and apron · Denim jacket · Waxed field jacket · Quilted gilet · Gardener's smock · Tweed waistcoat · Sunday
+dress · Shirt and braces · Ranch shirt · Striped tee and shorts · Work coveralls, and the weather wear **Rain slicker**
+(with green wellies) and **Winter coat** (knitted mittens). Each gives its pieces (shirt / coat, trousers, boots or shoes,
+gloves where it has them): 60 pieces. Effects for the game are noted on the pieces (`effect: 'rain' | 'mud' | 'cold'`;
+the game decides the numbers). Dresses use the robe swap-in piece.
+**Hats** Straw hat · Flat cap · Sun hat · Wool beanie · Wide-brim hat. **Glasses** Round · Square · Reading (half-moon) —
+their own slot (`eyes`), worn with any hat. **Scarf** a knitted scarf (slot `neck`). **Belts** Leather work belt · Tool belt ·
+Rancher's belt, and the **Seed bag** (a canvas bag on a waist strap). **Cuffs**: a flared cuff on the leather work gloves,
+the rim of the wellies.
+**Tools** (main hand, hand-sized): Hoe · Watering can · Wood axe · Splitting maul · Scythe · Fishing rod, each in **four
+tiers** — basic (as painted), copper, iron, gold (the metal recoloured; the rod's cane) — `tool_<t>` and `tool_<t>_<tier>`.
+Standing, the hoe, axe, scythe and rod are planted at the side, the maul held low in both hands, the can hangs from the
+hand. Carried while walking they stand up (fix: the pole hold now also runs under the new walk — it only looked for the
+library walk, so staffs and spears were carried level like lances too).
+**Clips** (Motion card → "Farm & home clips", and the tab's Clips list; a tool clip puts its tool in the hand):
+Hoe the ground · Water the crops · Chop a tree · Split a log · Mow with a scythe · Cast the rod · Wait with the rod ·
+Reel in (+ the older Show the catch, Chop wood) · Carry a crate (standing / walking) · Carry a sack (standing / walking) ·
+Eat · Eat at the table · Read · Read in a chair · Sit in a chair (the library sit). Games: `attacksFor('tool_hoe')` →
+`['hoeChop']`, `stanceFor` → the planted idle.
+**Engine (T1)**: `boxes` on an item — the body areas it paints instead of its slot's (a sweater its own sleeves to the wrist,
+gloves only the hands, low shoes only the feet under long trousers); borrowed boxes paint first, so armour gauntlets and tall
+boots still win theirs. That is the only engine item the clothes needed; see the Larkfield checklist T1 / T2 lines.
+Sheets: `shots/farm-wardrobe/` — `outfits_*.png` (both bodies, front and back), `extras_1.png`, `tools_*.png`,
+`clip_<name>.png` + `clips_all.png`, `dye_test.png`, `page_desktop.png` / `page_phone.png`.
+
+### Dye test (T7)
+Owner: "idk about dye, will it work well". Three outfits — Plaid flannel shirt (a two-colour plaid), Wool cardigan (knit
+next to a cream blouse collar and grey trousers), Rain slicker (one shiny colour with metal snaps) — tried two ways with
+ONE recolour (OKLab: the cloth's colour lands on the dye, every pixel keeps its painted light and shade; js/dye.js =
+tools/dye_test.py), 16 named dyes in data/dye.json, 3 colours each:
+(a) **dye at load** — a grey mask per painting (`models/<body>/<outfit>_dye.png`, half size) says which pixels are the
+cloth; the browser recolours the painting when the character loads (`dyeOutfit()`); (b) **colours made ahead** — the same
+recolour saved as its own painting per colour (`<outfit>_<dye>.webp`, items `<piece>_<dye>`). Plus one colour **painted by
+Codex** as a new outfit (green flannel) for the quality comparison. Sheet: `shots/farm-wardrobe/dye_test.png`; numbers:
+`dye_numbers.json`.
+
+| | (a) dye at load (mask) | (b) colours made ahead |
+|---|---|---|
+| Files | one mask per outfit per body: 46–52 KB (≈ 100 KB an outfit, every one of the 16 dyes) | 110–120 KB per colour per body (16 dyes ≈ 3.7 MB an outfit; 40 cloth outfits ≈ 150 MB) |
+| Memory | the worn painting as usual (one 1024² picture, 4 MB, while composing) + ~8 MB for ~0.25 s while dyeing (mask + work canvas), then freed | the same 4 MB, nothing extra |
+| Load time (this PC, Chrome) | 115–134 ms per body per dyed outfit (+ 106–131 ms WebP encode in the test hook only — handing the canvas straight to the paint step skips it); a phone ≈ 3–4× → ~0.4–0.5 s, once per look (shared paints reuse it) | a download + decode like any outfit, no extra work |
+| Quality | the same pixels as (b) when the mask is right | the same as (a); a colour can be checked or fixed by hand one by one |
+| Codex-painted colour | — | best-looking cloth, but the colour drifts (asked forest green, got olive) and the plaid lands differently; 2 paintings per colour |
+
+What went wrong on the way and is fixed in the mask maker (each one a rule now): the first masks stopped at the waist — a
+shirt's tail and a coat's skirt are painted in the legs' boxes, so a red band of plaid stayed at the hips (masks now cover
+the hips and thighs, trousers stay out by colour); picking colour clusters per body caught the woman's grey trousers and
+missed patches of her slicker (now per pixel: hue near the cloth's and at least ~40 % of its colourfulness; dark pixels
+— a plaid's black squares — only where the cloth surrounds them); metal snaps and an open collar's neck skin were tinted
+(grey metal and anything matching the skin painting are never dyed). After those, (a) and (b) look the same on all
+three outfits and both bodies, and a dark dye on a plaid keeps its pattern.
+
+**Decision (2026-12-04): dye at load with masks (a)** for plain-coloured cloth pieces — every one of the 16 dyes on every
+dyeable piece for ~100 KB an outfit instead of ~3.7 MB, ~0.1 s per character on a PC. Each dyeable piece gets its mask
+from `tools/dye_test.py` and ONE look at its dye sheet on both bodies before it ships; a piece whose mask fails that look
+(busy prints like the work dress, near-black cloth) is "can't be dyed" or gets 2–3 colours made ahead (b) with the same
+tool. Still to build for the game (Larkfield C14): the dye in the look preset (`dyes: { slot: dyeId }`) and the recolour
+inside the paint step (js/tabard.js composePaint, cached with the shared paint) instead of the test page's picture URL.
 
 ## Art review (2026-12-03)
 

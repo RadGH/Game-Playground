@@ -1,0 +1,164 @@
+{
+ "_doc": "T7 dye test (Larkfield round 2, 2026-12-03; tools/dye_test.py, js/dye.js). palette: the 16 named dyes (the farm game's tailor would sell them). outfits: the three test outfits \u2014 item = the dyeable piece (its boxes are where the mask is made), pick = an rgb near the cloth colour to dye (else the biggest colourful cluster), variants = the colours made ahead as paintings (way b); anchor / share are written by `dye_test.py masks` (the dye colour's OKLab mean per body, the share of the boxes it covers).",
+ "palette": [
+  {
+   "id": "red",
+   "name": "Barn red",
+   "hex": "#a8322a"
+  },
+  {
+   "id": "rust",
+   "name": "Rust",
+   "hex": "#b0562a"
+  },
+  {
+   "id": "mustard",
+   "name": "Mustard",
+   "hex": "#c9a032"
+  },
+  {
+   "id": "sunflower",
+   "name": "Sunflower",
+   "hex": "#e8c440"
+  },
+  {
+   "id": "moss",
+   "name": "Moss green",
+   "hex": "#5e7a34"
+  },
+  {
+   "id": "forest",
+   "name": "Forest green",
+   "hex": "#2f5a3a"
+  },
+  {
+   "id": "teal",
+   "name": "Teal",
+   "hex": "#2f7a76"
+  },
+  {
+   "id": "sky",
+   "name": "Sky blue",
+   "hex": "#6aa2cc"
+  },
+  {
+   "id": "denim",
+   "name": "Denim blue",
+   "hex": "#3d5f8c"
+  },
+  {
+   "id": "navy",
+   "name": "Navy",
+   "hex": "#26344f"
+  },
+  {
+   "id": "plum",
+   "name": "Plum",
+   "hex": "#6a3a62"
+  },
+  {
+   "id": "rose",
+   "name": "Rose",
+   "hex": "#c86a7c"
+  },
+  {
+   "id": "oat",
+   "name": "Oatmeal",
+   "hex": "#cbb894"
+  },
+  {
+   "id": "brown",
+   "name": "Chestnut brown",
+   "hex": "#6e4428"
+  },
+  {
+   "id": "slate",
+   "name": "Slate grey",
+   "hex": "#5c636b"
+  },
+  {
+   "id": "charcoal",
+   "name": "Charcoal",
+   "hex": "#2e2f33"
+  }
+ ],
+ "outfits": {
+  "farm_flannel": {
+   "item": "farm_flannel_shirt",
+   "pick": [
+    170,
+    40,
+    35
+   ],
+   "variants": [
+    "forest",
+    "denim",
+    "mustard"
+   ],
+   "anchor": {
+    "male": [
+     0.4707,
+     0.1469,
+     0.0799
+    ],
+    "female": [
+     0.5037,
+     0.1186,
+     0.0872
+    ]
+   },
+   "share": {
+    "male": 0.473,
+    "female": 0.508
+   }
+  },
+  "farm_cardigan": {
+   "item": "farm_cardigan",
+   "variants": [
+    "rust",
+    "navy",
+    "oat"
+   ],
+   "anchor": {
+    "male": [
+     0.421,
+     -0.0062,
+     0.0666
+    ],
+    "female": [
+     0.4362,
+     -0.009,
+     0.069
+    ]
+   },
+   "share": {
+    "male": 0.755,
+    "female": 0.649
+   }
+  },
+  "farm_slicker": {
+   "item": "farm_slicker",
+   "variants": [
+    "red",
+    "sky",
+    "forest"
+   ],
+   "anchor": {
+    "male": [
+     0.8023,
+     0.0173,
+     0.1628
+    ],
+    "female": [
+     0.7292,
+     0.0278,
+     0.1467
+    ]
+   },
+   "share": {
+    "male": 0.955,
+    "female": 0.963
+   }
+  }
+ }
+}

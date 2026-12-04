@@ -39,6 +39,12 @@
   },
   "offhand": {
    "name": "Off hand"
+  },
+  "eyes": {
+   "name": "Glasses"
+  },
+  "neck": {
+   "name": "Neck"
   }
  },
  "items": {
@@ -1140,7 +1146,7 @@
    "slot": "head",
    "name": "Redfern Hat",
    "attach": "redfern_head",
-   "hair": "hide",
+   "hair": "under",
    "round": "armour-sets-2-2026-12-03"
   },
   "shoulders_redfern": {
@@ -1356,7 +1362,7 @@
    "slot": "head",
    "name": "Seawarden Kettle Hat",
    "attach": "seawarden_head",
-   "hair": "hide",
+   "hair": "under",
    "round": "armour-sets-2-2026-12-03"
   },
   "shoulders_seawarden": {
@@ -2394,7 +2400,7 @@
    "slot": "head",
    "name": "Redmarch Hat",
    "attach": "redfern_head_redmarch",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "redmarch"
   },
@@ -2456,7 +2462,7 @@
    "slot": "head",
    "name": "Ashford Hat",
    "attach": "redfern_head_ashford",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "ashford"
   },
@@ -2518,7 +2524,7 @@
    "slot": "head",
    "name": "Brightwater Hat",
    "attach": "redfern_head_brightwater",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "brightwater"
   },
@@ -2580,7 +2586,7 @@
    "slot": "head",
    "name": "Calder Hat",
    "attach": "redfern_head_calder",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "calder"
   },
@@ -2642,7 +2648,7 @@
    "slot": "head",
    "name": "Stonehollow Hat",
    "attach": "redfern_head_stonehollow",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "stonehollow"
   },
@@ -2704,7 +2710,7 @@
    "slot": "head",
    "name": "Frostpine Hat",
    "attach": "redfern_head_frostpine",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "frostpine"
   },
@@ -4090,6 +4096,1484 @@
    "attach": "hood_wanderer_wool",
    "hair": "hide",
    "reskinOf": "hood_wanderer"
+  },
+  "farm_linen_shirt": {
+   "slot": "chest",
+   "name": "Linen work shirt",
+   "paint": "farm_linen",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_canvas_trousers": {
+   "slot": "legs",
+   "name": "Canvas work trousers",
+   "paint": "farm_linen",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_work_boots": {
+   "slot": "feet",
+   "name": "Leather work boots",
+   "paint": "farm_linen",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_canvas_jerkin": {
+   "slot": "chest",
+   "name": "Canvas jerkin",
+   "paint": "farm_jerkin",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_work_gloves": {
+   "slot": "hands",
+   "name": "Leather work gloves",
+   "paint": "farm_jerkin",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "attach": "cuff_farm_work",
+   "round": "farm-2026-12-03"
+  },
+  "farm_cord_trousers": {
+   "slot": "legs",
+   "name": "Corduroy trousers",
+   "paint": "farm_jerkin",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_ankle_boots": {
+   "slot": "feet",
+   "name": "Laced ankle boots",
+   "paint": "farm_jerkin",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_overalls_bib": {
+   "slot": "chest",
+   "name": "Bib overalls",
+   "paint": "farm_overalls",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_overalls_legs": {
+   "slot": "legs",
+   "name": "Overall trousers",
+   "paint": "farm_overalls",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_overall_boots": {
+   "slot": "feet",
+   "name": "Brown work boots",
+   "paint": "farm_overalls",
+   "material": "leather",
+   "farm": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_flannel_shirt": {
+   "slot": "chest",
+   "name": "Plaid flannel shirt",
+   "paint": "farm_flannel",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03"
+  },
+  "farm_jeans": {
+   "slot": "legs",
+   "name": "Denim jeans",
+   "paint": "farm_flannel",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_tan_boots": {
+   "slot": "feet",
+   "name": "Tan work boots",
+   "paint": "farm_flannel",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_cable_sweater": {
+   "slot": "chest",
+   "name": "Cable-knit sweater",
+   "paint": "farm_sweater",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_olive_trousers": {
+   "slot": "legs",
+   "name": "Olive canvas trousers",
+   "paint": "farm_sweater",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_pull_boots": {
+   "slot": "feet",
+   "name": "Pull-on boots",
+   "paint": "farm_sweater",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_cardigan": {
+   "slot": "chest",
+   "name": "Wool cardigan",
+   "paint": "farm_cardigan",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03"
+  },
+  "farm_wool_trousers": {
+   "slot": "legs",
+   "name": "Grey wool trousers",
+   "paint": "farm_cardigan",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_lace_shoes": {
+   "slot": "feet",
+   "name": "Lace-up shoes",
+   "paint": "farm_cardigan",
+   "material": "leather",
+   "farm": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_slicker": {
+   "slot": "chest",
+   "name": "Rain slicker",
+   "paint": "farm_slicker",
+   "material": "cloth",
+   "farm": "weather",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "effect": "rain",
+   "round": "farm-2026-12-03"
+  },
+  "farm_oilskin_trousers": {
+   "slot": "legs",
+   "name": "Oilskin trousers",
+   "paint": "farm_slicker",
+   "material": "cloth",
+   "farm": "weather",
+   "round": "farm-2026-12-03"
+  },
+  "farm_wellies": {
+   "slot": "feet",
+   "name": "Green wellies",
+   "paint": "farm_slicker",
+   "material": "leather",
+   "farm": "weather",
+   "attach": "cuff_farm_welly",
+   "effect": "mud",
+   "tall": true,
+   "round": "farm-2026-12-03"
+  },
+  "farm_duffel": {
+   "slot": "chest",
+   "name": "Winter coat",
+   "paint": "farm_wintercoat",
+   "material": "cloth",
+   "farm": "weather",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "effect": "cold",
+   "round": "farm-2026-12-03"
+  },
+  "farm_mittens": {
+   "slot": "hands",
+   "name": "Knitted mittens",
+   "paint": "farm_wintercoat",
+   "material": "cloth",
+   "farm": "weather",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_heavy_trousers": {
+   "slot": "legs",
+   "name": "Heavy wool trousers",
+   "paint": "farm_wintercoat",
+   "material": "cloth",
+   "farm": "weather",
+   "round": "farm-2026-12-03"
+  },
+  "farm_winter_boots": {
+   "slot": "feet",
+   "name": "Lined winter boots",
+   "paint": "farm_wintercoat",
+   "material": "leather",
+   "farm": "weather",
+   "round": "farm-2026-12-03"
+  },
+  "farm_work_dress": {
+   "slot": "chest",
+   "name": "Work dress",
+   "paint": "farm_workdress",
+   "material": "cloth",
+   "farm": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_dress_boots": {
+   "slot": "feet",
+   "name": "Brown ankle boots",
+   "paint": "farm_workdress",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_striped_apron": {
+   "slot": "chest",
+   "name": "Striped shirt and apron",
+   "paint": "farm_apron",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_apron_trousers": {
+   "slot": "legs",
+   "name": "Apron and grey trousers",
+   "paint": "farm_apron",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_apron_boots": {
+   "slot": "feet",
+   "name": "Dark leather boots",
+   "paint": "farm_apron",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_denim_jacket": {
+   "slot": "chest",
+   "name": "Denim jacket",
+   "paint": "farm_denim",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_khakis": {
+   "slot": "legs",
+   "name": "Khaki trousers",
+   "paint": "farm_denim",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_plimsolls": {
+   "slot": "feet",
+   "name": "Canvas plimsolls",
+   "paint": "farm_denim",
+   "material": "leather",
+   "farm": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_field_jacket": {
+   "slot": "chest",
+   "name": "Waxed field jacket",
+   "paint": "farm_fieldjacket",
+   "material": "cloth",
+   "farm": "weather",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "effect": "rain",
+   "round": "farm-2026-12-03"
+  },
+  "farm_moleskins": {
+   "slot": "legs",
+   "name": "Moleskin trousers",
+   "paint": "farm_fieldjacket",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_field_boots": {
+   "slot": "feet",
+   "name": "Field boots",
+   "paint": "farm_fieldjacket",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_gilet": {
+   "slot": "chest",
+   "name": "Quilted gilet",
+   "paint": "farm_gilet",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_dark_jeans": {
+   "slot": "legs",
+   "name": "Dark jeans",
+   "paint": "farm_gilet",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_gilet_boots": {
+   "slot": "feet",
+   "name": "Brown work boots",
+   "paint": "farm_gilet",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_smock": {
+   "slot": "chest",
+   "name": "Gardener's smock",
+   "paint": "farm_smock",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_garden_gloves": {
+   "slot": "hands",
+   "name": "Gardening gloves",
+   "paint": "farm_smock",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_kneepad_trousers": {
+   "slot": "legs",
+   "name": "Trousers with knee pads",
+   "paint": "farm_smock",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_smock_boots": {
+   "slot": "feet",
+   "name": "Ankle boots",
+   "paint": "farm_smock",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_tweed_waistcoat": {
+   "slot": "chest",
+   "name": "Tweed waistcoat",
+   "paint": "farm_waistcoat",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_tweed_trousers": {
+   "slot": "legs",
+   "name": "Tweed trousers",
+   "paint": "farm_waistcoat",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_brogues": {
+   "slot": "feet",
+   "name": "Brogue shoes",
+   "paint": "farm_waistcoat",
+   "material": "leather",
+   "farm": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_sunday_dress": {
+   "slot": "chest",
+   "name": "Sunday dress",
+   "paint": "farm_sunday",
+   "material": "cloth",
+   "farm": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_low_shoes": {
+   "slot": "feet",
+   "name": "Cream low shoes",
+   "paint": "farm_sunday",
+   "material": "leather",
+   "farm": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_braces_shirt": {
+   "slot": "chest",
+   "name": "Shirt and braces",
+   "paint": "farm_braces",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_brown_trousers": {
+   "slot": "legs",
+   "name": "Brown wool trousers",
+   "paint": "farm_braces",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_hobnail_boots": {
+   "slot": "feet",
+   "name": "Hobnail boots",
+   "paint": "farm_braces",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_ranch_shirt": {
+   "slot": "chest",
+   "name": "Ranch shirt",
+   "paint": "farm_ranch",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "farm-2026-12-03"
+  },
+  "farm_ranch_jeans": {
+   "slot": "legs",
+   "name": "Ranch jeans",
+   "paint": "farm_ranch",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_riding_boots": {
+   "slot": "feet",
+   "name": "Riding boots",
+   "paint": "farm_ranch",
+   "material": "leather",
+   "farm": "clothes",
+   "tall": true,
+   "round": "farm-2026-12-03"
+  },
+  "farm_striped_tee": {
+   "slot": "chest",
+   "name": "Striped tee",
+   "paint": "farm_summer",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_denim_shorts": {
+   "slot": "legs",
+   "name": "Denim shorts",
+   "paint": "farm_summer",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_summer_plimsolls": {
+   "slot": "feet",
+   "name": "Plimsolls and socks",
+   "paint": "farm_summer",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03"
+  },
+  "farm_coveralls": {
+   "slot": "chest",
+   "name": "Work coveralls",
+   "paint": "farm_coveralls",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "farm-2026-12-03",
+   "wip": true
+  },
+  "farm_coverall_gloves": {
+   "slot": "hands",
+   "name": "Work gloves",
+   "paint": "farm_coveralls",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "attach": "cuff_farm_work",
+   "round": "farm-2026-12-03",
+   "wip": true
+  },
+  "farm_coverall_legs": {
+   "slot": "legs",
+   "name": "Coverall trousers",
+   "paint": "farm_coveralls",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "wip": true
+  },
+  "farm_black_boots": {
+   "slot": "feet",
+   "name": "Black work boots",
+   "paint": "farm_coveralls",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "wip": true
+  },
+  "hat_farm_straw": {
+   "slot": "head",
+   "name": "Straw hat",
+   "attach": "hat_farm_straw",
+   "hair": "under",
+   "farm": "hats",
+   "material": "cloth",
+   "round": "farm-2026-12-03"
+  },
+  "hat_farm_flatcap": {
+   "slot": "head",
+   "name": "Flat cap",
+   "attach": "hat_farm_flatcap",
+   "hair": "under",
+   "farm": "hats",
+   "material": "cloth",
+   "round": "farm-2026-12-03"
+  },
+  "hat_farm_sun": {
+   "slot": "head",
+   "name": "Sun hat",
+   "attach": "hat_farm_sun",
+   "hair": "under",
+   "farm": "hats",
+   "material": "cloth",
+   "round": "farm-2026-12-03"
+  },
+  "hat_farm_beanie": {
+   "slot": "head",
+   "name": "Wool beanie",
+   "attach": "hat_farm_beanie",
+   "hair": "under",
+   "farm": "hats",
+   "material": "cloth",
+   "round": "farm-2026-12-03"
+  },
+  "hat_farm_widebrim": {
+   "slot": "head",
+   "name": "Wide-brim hat",
+   "attach": "hat_farm_widebrim",
+   "hair": "under",
+   "farm": "hats",
+   "material": "leather",
+   "round": "farm-2026-12-03"
+  },
+  "glasses_round": {
+   "slot": "eyes",
+   "name": "Round glasses",
+   "attach": "glasses_round",
+   "farm": "glasses",
+   "round": "farm-2026-12-03"
+  },
+  "glasses_square": {
+   "slot": "eyes",
+   "name": "Square glasses",
+   "attach": "glasses_square",
+   "farm": "glasses",
+   "round": "farm-2026-12-03"
+  },
+  "glasses_half": {
+   "slot": "eyes",
+   "name": "Reading glasses",
+   "attach": "glasses_half",
+   "farm": "glasses",
+   "round": "farm-2026-12-03"
+  },
+  "scarf_farm_knit": {
+   "slot": "neck",
+   "name": "Knitted scarf",
+   "attach": "scarf_farm_knit",
+   "farm": "weather",
+   "round": "farm-2026-12-03"
+  },
+  "belt_farm_leather": {
+   "slot": "belt",
+   "name": "Leather work belt",
+   "attach": "belt_farm_leather",
+   "farm": "belts",
+   "material": "leather",
+   "round": "farm-2026-12-03"
+  },
+  "belt_farm_tool": {
+   "slot": "belt",
+   "name": "Tool belt",
+   "attach": "belt_farm_tool",
+   "farm": "belts",
+   "material": "cloth",
+   "round": "farm-2026-12-03"
+  },
+  "belt_farm_ranch": {
+   "slot": "belt",
+   "name": "Rancher's belt",
+   "attach": "belt_farm_ranch",
+   "farm": "belts",
+   "material": "leather",
+   "round": "farm-2026-12-03"
+  },
+  "seedbag_farm": {
+   "slot": "belt",
+   "name": "Seed bag",
+   "attach": "seedbag_farm",
+   "farm": "tools",
+   "material": "cloth",
+   "round": "farm-2026-12-03"
+  },
+  "tool_hoe": {
+   "slot": "mainhand",
+   "name": "Hoe",
+   "attach": "tool_hoe",
+   "farm": "tools",
+   "tool": "hoe",
+   "tier": "basic",
+   "hold": "pole",
+   "round": "farm-2026-12-03"
+  },
+  "tool_can": {
+   "slot": "mainhand",
+   "name": "Watering can",
+   "attach": "tool_can",
+   "farm": "tools",
+   "tool": "can",
+   "tier": "basic",
+   "round": "farm-2026-12-03"
+  },
+  "tool_axe": {
+   "slot": "mainhand",
+   "name": "Wood axe",
+   "attach": "tool_axe",
+   "farm": "tools",
+   "tool": "axe",
+   "tier": "basic",
+   "hold": "pole",
+   "round": "farm-2026-12-03"
+  },
+  "tool_maul": {
+   "slot": "mainhand",
+   "name": "Splitting maul",
+   "attach": "tool_maul",
+   "farm": "tools",
+   "tool": "maul",
+   "tier": "basic",
+   "hold": "pole",
+   "round": "farm-2026-12-03"
+  },
+  "tool_scythe": {
+   "slot": "mainhand",
+   "name": "Scythe",
+   "attach": "tool_scythe",
+   "farm": "tools",
+   "tool": "scythe",
+   "tier": "basic",
+   "hold": "pole",
+   "round": "farm-2026-12-03"
+  },
+  "tool_rod": {
+   "slot": "mainhand",
+   "name": "Fishing rod",
+   "attach": "tool_rod",
+   "farm": "tools",
+   "tool": "rod",
+   "tier": "basic",
+   "hold": "pole",
+   "round": "farm-2026-12-03"
+  },
+  "tool_hoe_copper": {
+   "slot": "mainhand",
+   "name": "Copper hoe",
+   "attach": "tool_hoe_copper",
+   "farm": "tools",
+   "tool": "hoe",
+   "tier": "copper",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_hoe"
+  },
+  "tool_hoe_iron": {
+   "slot": "mainhand",
+   "name": "Iron hoe",
+   "attach": "tool_hoe_iron",
+   "farm": "tools",
+   "tool": "hoe",
+   "tier": "iron",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_hoe"
+  },
+  "tool_hoe_gold": {
+   "slot": "mainhand",
+   "name": "Gold hoe",
+   "attach": "tool_hoe_gold",
+   "farm": "tools",
+   "tool": "hoe",
+   "tier": "gold",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_hoe"
+  },
+  "tool_can_copper": {
+   "slot": "mainhand",
+   "name": "Copper watering can",
+   "attach": "tool_can_copper",
+   "farm": "tools",
+   "tool": "can",
+   "tier": "copper",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_can"
+  },
+  "tool_can_iron": {
+   "slot": "mainhand",
+   "name": "Iron watering can",
+   "attach": "tool_can_iron",
+   "farm": "tools",
+   "tool": "can",
+   "tier": "iron",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_can"
+  },
+  "tool_can_gold": {
+   "slot": "mainhand",
+   "name": "Gold watering can",
+   "attach": "tool_can_gold",
+   "farm": "tools",
+   "tool": "can",
+   "tier": "gold",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_can"
+  },
+  "tool_axe_copper": {
+   "slot": "mainhand",
+   "name": "Copper wood axe",
+   "attach": "tool_axe_copper",
+   "farm": "tools",
+   "tool": "axe",
+   "tier": "copper",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_axe"
+  },
+  "tool_axe_iron": {
+   "slot": "mainhand",
+   "name": "Iron wood axe",
+   "attach": "tool_axe_iron",
+   "farm": "tools",
+   "tool": "axe",
+   "tier": "iron",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_axe"
+  },
+  "tool_axe_gold": {
+   "slot": "mainhand",
+   "name": "Gold wood axe",
+   "attach": "tool_axe_gold",
+   "farm": "tools",
+   "tool": "axe",
+   "tier": "gold",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_axe"
+  },
+  "tool_maul_copper": {
+   "slot": "mainhand",
+   "name": "Copper splitting maul",
+   "attach": "tool_maul_copper",
+   "farm": "tools",
+   "tool": "maul",
+   "tier": "copper",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_maul"
+  },
+  "tool_maul_iron": {
+   "slot": "mainhand",
+   "name": "Iron splitting maul",
+   "attach": "tool_maul_iron",
+   "farm": "tools",
+   "tool": "maul",
+   "tier": "iron",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_maul"
+  },
+  "tool_maul_gold": {
+   "slot": "mainhand",
+   "name": "Gold splitting maul",
+   "attach": "tool_maul_gold",
+   "farm": "tools",
+   "tool": "maul",
+   "tier": "gold",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_maul"
+  },
+  "tool_scythe_copper": {
+   "slot": "mainhand",
+   "name": "Copper scythe",
+   "attach": "tool_scythe_copper",
+   "farm": "tools",
+   "tool": "scythe",
+   "tier": "copper",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_scythe"
+  },
+  "tool_scythe_iron": {
+   "slot": "mainhand",
+   "name": "Iron scythe",
+   "attach": "tool_scythe_iron",
+   "farm": "tools",
+   "tool": "scythe",
+   "tier": "iron",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_scythe"
+  },
+  "tool_scythe_gold": {
+   "slot": "mainhand",
+   "name": "Gold scythe",
+   "attach": "tool_scythe_gold",
+   "farm": "tools",
+   "tool": "scythe",
+   "tier": "gold",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_scythe"
+  },
+  "tool_rod_copper": {
+   "slot": "mainhand",
+   "name": "Copper fishing rod",
+   "attach": "tool_rod_copper",
+   "farm": "tools",
+   "tool": "rod",
+   "tier": "copper",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_rod"
+  },
+  "tool_rod_iron": {
+   "slot": "mainhand",
+   "name": "Iron fishing rod",
+   "attach": "tool_rod_iron",
+   "farm": "tools",
+   "tool": "rod",
+   "tier": "iron",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_rod"
+  },
+  "tool_rod_gold": {
+   "slot": "mainhand",
+   "name": "Gold fishing rod",
+   "attach": "tool_rod_gold",
+   "farm": "tools",
+   "tool": "rod",
+   "tier": "gold",
+   "hold": "pole",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_rod"
+  },
+  "farm_flannel_shirt_forest": {
+   "slot": "chest",
+   "name": "Plaid flannel shirt (forest green)",
+   "paint": "farm_flannel_forest",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_flannel_shirt",
+   "colour": "forest"
+  },
+  "farm_flannel_shirt_denim": {
+   "slot": "chest",
+   "name": "Plaid flannel shirt (denim blue)",
+   "paint": "farm_flannel_denim",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_flannel_shirt",
+   "colour": "denim"
+  },
+  "farm_flannel_shirt_mustard": {
+   "slot": "chest",
+   "name": "Plaid flannel shirt (mustard)",
+   "paint": "farm_flannel_mustard",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_flannel_shirt",
+   "colour": "mustard"
+  },
+  "farm_cardigan_rust": {
+   "slot": "chest",
+   "name": "Wool cardigan (rust)",
+   "paint": "farm_cardigan_rust",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_cardigan",
+   "colour": "rust"
+  },
+  "farm_cardigan_navy": {
+   "slot": "chest",
+   "name": "Wool cardigan (navy)",
+   "paint": "farm_cardigan_navy",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_cardigan",
+   "colour": "navy"
+  },
+  "farm_cardigan_oat": {
+   "slot": "chest",
+   "name": "Wool cardigan (oatmeal)",
+   "paint": "farm_cardigan_oat",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_cardigan",
+   "colour": "oat"
+  },
+  "farm_slicker_red": {
+   "slot": "chest",
+   "name": "Rain slicker (barn red)",
+   "paint": "farm_slicker_red",
+   "material": "cloth",
+   "farm": "weather",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "effect": "rain",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_slicker",
+   "colour": "red"
+  },
+  "farm_slicker_sky": {
+   "slot": "chest",
+   "name": "Rain slicker (sky blue)",
+   "paint": "farm_slicker_sky",
+   "material": "cloth",
+   "farm": "weather",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "effect": "rain",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_slicker",
+   "colour": "sky"
+  },
+  "farm_slicker_forest": {
+   "slot": "chest",
+   "name": "Rain slicker (forest green)",
+   "paint": "farm_slicker_forest",
+   "material": "cloth",
+   "farm": "weather",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "effect": "rain",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_slicker",
+   "colour": "forest"
+  },
+  "farm_jeans_forest": {
+   "slot": "legs",
+   "name": "Denim jeans (forest green)",
+   "paint": "farm_flannel_forest",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_jeans",
+   "colour": "forest"
+  },
+  "farm_tan_boots_forest": {
+   "slot": "feet",
+   "name": "Tan work boots (forest green)",
+   "paint": "farm_flannel_forest",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_tan_boots",
+   "colour": "forest"
+  },
+  "farm_jeans_denim": {
+   "slot": "legs",
+   "name": "Denim jeans (denim blue)",
+   "paint": "farm_flannel_denim",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_jeans",
+   "colour": "denim"
+  },
+  "farm_tan_boots_denim": {
+   "slot": "feet",
+   "name": "Tan work boots (denim blue)",
+   "paint": "farm_flannel_denim",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_tan_boots",
+   "colour": "denim"
+  },
+  "farm_jeans_mustard": {
+   "slot": "legs",
+   "name": "Denim jeans (mustard)",
+   "paint": "farm_flannel_mustard",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_jeans",
+   "colour": "mustard"
+  },
+  "farm_tan_boots_mustard": {
+   "slot": "feet",
+   "name": "Tan work boots (mustard)",
+   "paint": "farm_flannel_mustard",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_tan_boots",
+   "colour": "mustard"
+  },
+  "farm_wool_trousers_rust": {
+   "slot": "legs",
+   "name": "Grey wool trousers (rust)",
+   "paint": "farm_cardigan_rust",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_wool_trousers",
+   "colour": "rust"
+  },
+  "farm_lace_shoes_rust": {
+   "slot": "feet",
+   "name": "Lace-up shoes (rust)",
+   "paint": "farm_cardigan_rust",
+   "material": "leather",
+   "farm": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_lace_shoes",
+   "colour": "rust"
+  },
+  "farm_wool_trousers_navy": {
+   "slot": "legs",
+   "name": "Grey wool trousers (navy)",
+   "paint": "farm_cardigan_navy",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_wool_trousers",
+   "colour": "navy"
+  },
+  "farm_lace_shoes_navy": {
+   "slot": "feet",
+   "name": "Lace-up shoes (navy)",
+   "paint": "farm_cardigan_navy",
+   "material": "leather",
+   "farm": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_lace_shoes",
+   "colour": "navy"
+  },
+  "farm_wool_trousers_oat": {
+   "slot": "legs",
+   "name": "Grey wool trousers (oatmeal)",
+   "paint": "farm_cardigan_oat",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_wool_trousers",
+   "colour": "oat"
+  },
+  "farm_lace_shoes_oat": {
+   "slot": "feet",
+   "name": "Lace-up shoes (oatmeal)",
+   "paint": "farm_cardigan_oat",
+   "material": "leather",
+   "farm": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_lace_shoes",
+   "colour": "oat"
+  },
+  "farm_oilskin_trousers_red": {
+   "slot": "legs",
+   "name": "Oilskin trousers (barn red)",
+   "paint": "farm_slicker_red",
+   "material": "cloth",
+   "farm": "weather",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_oilskin_trousers",
+   "colour": "red"
+  },
+  "farm_wellies_red": {
+   "slot": "feet",
+   "name": "Green wellies (barn red)",
+   "paint": "farm_slicker_red",
+   "material": "leather",
+   "farm": "weather",
+   "attach": "cuff_farm_welly",
+   "effect": "mud",
+   "tall": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_wellies",
+   "colour": "red"
+  },
+  "farm_oilskin_trousers_sky": {
+   "slot": "legs",
+   "name": "Oilskin trousers (sky blue)",
+   "paint": "farm_slicker_sky",
+   "material": "cloth",
+   "farm": "weather",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_oilskin_trousers",
+   "colour": "sky"
+  },
+  "farm_wellies_sky": {
+   "slot": "feet",
+   "name": "Green wellies (sky blue)",
+   "paint": "farm_slicker_sky",
+   "material": "leather",
+   "farm": "weather",
+   "attach": "cuff_farm_welly",
+   "effect": "mud",
+   "tall": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_wellies",
+   "colour": "sky"
+  },
+  "farm_oilskin_trousers_forest": {
+   "slot": "legs",
+   "name": "Oilskin trousers (forest green)",
+   "paint": "farm_slicker_forest",
+   "material": "cloth",
+   "farm": "weather",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_oilskin_trousers",
+   "colour": "forest"
+  },
+  "farm_wellies_forest": {
+   "slot": "feet",
+   "name": "Green wellies (forest green)",
+   "paint": "farm_slicker_forest",
+   "material": "leather",
+   "farm": "weather",
+   "attach": "cuff_farm_welly",
+   "effect": "mud",
+   "tall": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_wellies",
+   "colour": "forest"
+  },
+  "farm_flannel_shirt_handgreen": {
+   "slot": "chest",
+   "name": "Plaid flannel shirt (green, painted)",
+   "paint": "farm_flannel_handgreen",
+   "material": "cloth",
+   "farm": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "dye": true,
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_flannel_shirt",
+   "colour": "handgreen"
+  },
+  "farm_jeans_handgreen": {
+   "slot": "legs",
+   "name": "Denim jeans (green, painted)",
+   "paint": "farm_flannel_handgreen",
+   "material": "cloth",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_jeans",
+   "colour": "handgreen"
+  },
+  "farm_tan_boots_handgreen": {
+   "slot": "feet",
+   "name": "Tan work boots (green, painted)",
+   "paint": "farm_flannel_handgreen",
+   "material": "leather",
+   "farm": "clothes",
+   "round": "farm-2026-12-03",
+   "reskinOf": "farm_tan_boots",
+   "colour": "handgreen"
   }
  },
  "sets": {
@@ -5235,6 +6719,250 @@
     "feet_moonquill_frostpine",
     "staff_oak"
    ]
+  },
+  "farm_linen": {
+   "name": "Linen work shirt",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_linen_shirt",
+    "farm_canvas_trousers",
+    "farm_work_boots",
+    "belt_farm_leather",
+    "hat_farm_straw"
+   ]
+  },
+  "farm_jerkin": {
+   "name": "Canvas jerkin",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_canvas_jerkin",
+    "farm_work_gloves",
+    "farm_cord_trousers",
+    "farm_ankle_boots",
+    "belt_farm_tool",
+    "hat_farm_flatcap"
+   ]
+  },
+  "farm_overalls": {
+   "name": "Bib overalls",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_overalls_bib",
+    "farm_overalls_legs",
+    "farm_overall_boots",
+    "hat_farm_straw"
+   ]
+  },
+  "farm_flannel": {
+   "name": "Plaid flannel shirt",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "dyeTest": true,
+   "items": [
+    "farm_flannel_shirt",
+    "farm_jeans",
+    "farm_tan_boots",
+    "belt_farm_leather"
+   ]
+  },
+  "farm_sweater": {
+   "name": "Cable-knit sweater",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_cable_sweater",
+    "farm_olive_trousers",
+    "farm_pull_boots"
+   ]
+  },
+  "farm_cardigan": {
+   "name": "Wool cardigan",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "dyeTest": true,
+   "items": [
+    "farm_cardigan",
+    "farm_wool_trousers",
+    "farm_lace_shoes"
+   ]
+  },
+  "farm_slicker": {
+   "name": "Rain slicker",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "dyeTest": true,
+   "items": [
+    "farm_slicker",
+    "farm_oilskin_trousers",
+    "farm_wellies"
+   ]
+  },
+  "farm_wintercoat": {
+   "name": "Winter coat",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_duffel",
+    "farm_mittens",
+    "farm_heavy_trousers",
+    "farm_winter_boots",
+    "hat_farm_beanie",
+    "scarf_farm_knit"
+   ]
+  },
+  "farm_workdress": {
+   "name": "Work dress",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_work_dress",
+    "farm_dress_boots",
+    "hat_farm_sun"
+   ]
+  },
+  "farm_apron": {
+   "name": "Striped shirt and apron",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_striped_apron",
+    "farm_apron_trousers",
+    "farm_apron_boots"
+   ]
+  },
+  "farm_denim": {
+   "name": "Denim jacket",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_denim_jacket",
+    "farm_khakis",
+    "farm_plimsolls",
+    "belt_farm_leather"
+   ]
+  },
+  "farm_fieldjacket": {
+   "name": "Waxed field jacket",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_field_jacket",
+    "farm_moleskins",
+    "farm_field_boots"
+   ]
+  },
+  "farm_gilet": {
+   "name": "Quilted gilet",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_gilet",
+    "farm_dark_jeans",
+    "farm_gilet_boots",
+    "belt_farm_leather"
+   ]
+  },
+  "farm_smock": {
+   "name": "Gardener's smock",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_smock",
+    "farm_garden_gloves",
+    "farm_kneepad_trousers",
+    "farm_smock_boots",
+    "hat_farm_sun"
+   ]
+  },
+  "farm_waistcoat": {
+   "name": "Tweed waistcoat",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_tweed_waistcoat",
+    "farm_tweed_trousers",
+    "farm_brogues",
+    "hat_farm_flatcap"
+   ]
+  },
+  "farm_sunday": {
+   "name": "Sunday dress",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_sunday_dress",
+    "farm_low_shoes",
+    "hat_farm_sun"
+   ]
+  },
+  "farm_braces": {
+   "name": "Shirt and braces",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_braces_shirt",
+    "farm_brown_trousers",
+    "farm_hobnail_boots",
+    "hat_farm_flatcap"
+   ]
+  },
+  "farm_ranch": {
+   "name": "Ranch shirt",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_ranch_shirt",
+    "farm_ranch_jeans",
+    "farm_riding_boots",
+    "belt_farm_ranch",
+    "hat_farm_widebrim"
+   ]
+  },
+  "farm_summer": {
+   "name": "Striped tee and shorts",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_striped_tee",
+    "farm_denim_shorts",
+    "farm_summer_plimsolls",
+    "belt_farm_leather"
+   ]
+  },
+  "farm_coveralls": {
+   "name": "Work coveralls",
+   "category": "farm",
+   "type": "cloth",
+   "round": "farm-2026-12-03",
+   "items": [
+    "farm_coveralls",
+    "farm_coverall_gloves",
+    "farm_coverall_legs",
+    "farm_black_boots"
+   ],
+   "wip": true
   }
  }
 }

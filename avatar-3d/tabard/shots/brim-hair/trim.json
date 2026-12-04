@@ -1,0 +1,965 @@
+{
+ "_doc": "qa-brim-shots.mjs: triangles left out per style under each brimmed hat (static at build, swinging at the pictured moment)",
+ "rows": [
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "short",
+   "triangles": 516,
+   "trimmed": 12,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "bangs",
+   "triangles": 883,
+   "trimmed": 13,
+   "swingTrimmed": 3
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "bob",
+   "triangles": 935,
+   "trimmed": 13,
+   "swingTrimmed": 3
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "long",
+   "triangles": 1075,
+   "trimmed": 13,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "wavy",
+   "triangles": 1075,
+   "trimmed": 13,
+   "swingTrimmed": 4
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "ponytail",
+   "triangles": 718,
+   "trimmed": 2,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "braids",
+   "triangles": 894,
+   "trimmed": 2,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "twin_tails",
+   "triangles": 478,
+   "trimmed": 2,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "locs",
+   "triangles": 1272,
+   "trimmed": 0,
+   "swingTrimmed": 14
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "long_braid",
+   "triangles": 734,
+   "trimmed": 2,
+   "swingTrimmed": 4
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "wild_mane",
+   "triangles": 1104,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_straw",
+   "style": "flowing_waves",
+   "triangles": 1379,
+   "trimmed": 13,
+   "swingTrimmed": 4
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "short",
+   "triangles": 522,
+   "trimmed": 6,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "bangs",
+   "triangles": 890,
+   "trimmed": 6,
+   "swingTrimmed": 22
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "bob",
+   "triangles": 948,
+   "trimmed": 0,
+   "swingTrimmed": 24
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "long",
+   "triangles": 1088,
+   "trimmed": 0,
+   "swingTrimmed": 4
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "wavy",
+   "triangles": 976,
+   "trimmed": 0,
+   "swingTrimmed": 19
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "ponytail",
+   "triangles": 477,
+   "trimmed": 3,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "braids",
+   "triangles": 477,
+   "trimmed": 3,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "twin_tails",
+   "triangles": 717,
+   "trimmed": 3,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "locs",
+   "triangles": 1200,
+   "trimmed": 0,
+   "swingTrimmed": 32
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "long_braid",
+   "triangles": 477,
+   "trimmed": 3,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "wild_mane",
+   "triangles": 1104,
+   "trimmed": 0,
+   "swingTrimmed": 50
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_sun",
+   "style": "flowing_waves",
+   "triangles": 1248,
+   "trimmed": 0,
+   "swingTrimmed": 8
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "short",
+   "triangles": 528,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "bangs",
+   "triangles": 896,
+   "trimmed": 0,
+   "swingTrimmed": 18
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "bob",
+   "triangles": 948,
+   "trimmed": 0,
+   "swingTrimmed": 7
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "long",
+   "triangles": 1088,
+   "trimmed": 0,
+   "swingTrimmed": 3
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "wavy",
+   "triangles": 1088,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "ponytail",
+   "triangles": 720,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "braids",
+   "triangles": 896,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "twin_tails",
+   "triangles": 960,
+   "trimmed": 0,
+   "swingTrimmed": 26
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "locs",
+   "triangles": 1272,
+   "trimmed": 0,
+   "swingTrimmed": 18
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "long_braid",
+   "triangles": 736,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "wild_mane",
+   "triangles": 1104,
+   "trimmed": 0,
+   "swingTrimmed": 13
+  },
+  {
+   "body": "male",
+   "hat": "hat_farm_widebrim",
+   "style": "flowing_waves",
+   "triangles": 1392,
+   "trimmed": 0,
+   "swingTrimmed": 4
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "short",
+   "triangles": 526,
+   "trimmed": 2,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "bangs",
+   "triangles": 892,
+   "trimmed": 4,
+   "swingTrimmed": 15
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "bob",
+   "triangles": 944,
+   "trimmed": 4,
+   "swingTrimmed": 7
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "long",
+   "triangles": 1084,
+   "trimmed": 4,
+   "swingTrimmed": 3
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "wavy",
+   "triangles": 1084,
+   "trimmed": 4,
+   "swingTrimmed": 2
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "ponytail",
+   "triangles": 718,
+   "trimmed": 2,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "braids",
+   "triangles": 894,
+   "trimmed": 2,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "twin_tails",
+   "triangles": 958,
+   "trimmed": 2,
+   "swingTrimmed": 10
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "locs",
+   "triangles": 1268,
+   "trimmed": 4,
+   "swingTrimmed": 29
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "long_braid",
+   "triangles": 734,
+   "trimmed": 2,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "wild_mane",
+   "triangles": 1098,
+   "trimmed": 6,
+   "swingTrimmed": 31
+  },
+  {
+   "body": "male",
+   "hat": "redfern_head",
+   "style": "flowing_waves",
+   "triangles": 1388,
+   "trimmed": 4,
+   "swingTrimmed": 7
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "short",
+   "triangles": 528,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "bangs",
+   "triangles": 896,
+   "trimmed": 0,
+   "swingTrimmed": 6
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "bob",
+   "triangles": 948,
+   "trimmed": 0,
+   "swingTrimmed": 4
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "long",
+   "triangles": 1088,
+   "trimmed": 0,
+   "swingTrimmed": 4
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "wavy",
+   "triangles": 1088,
+   "trimmed": 0,
+   "swingTrimmed": 2
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "ponytail",
+   "triangles": 720,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "braids",
+   "triangles": 896,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "twin_tails",
+   "triangles": 960,
+   "trimmed": 0,
+   "swingTrimmed": 6
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "locs",
+   "triangles": 1272,
+   "trimmed": 0,
+   "swingTrimmed": 36
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "long_braid",
+   "triangles": 736,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "wild_mane",
+   "triangles": 1104,
+   "trimmed": 0,
+   "swingTrimmed": 28
+  },
+  {
+   "body": "male",
+   "hat": "seawarden_head",
+   "style": "flowing_waves",
+   "triangles": 1392,
+   "trimmed": 0,
+   "swingTrimmed": 7
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "short",
+   "triangles": 528,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "bangs",
+   "triangles": 640,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "bob",
+   "triangles": 628,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "long",
+   "triangles": 528,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "wavy",
+   "triangles": 528,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "ponytail",
+   "triangles": 480,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "braids",
+   "triangles": 480,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "twin_tails",
+   "triangles": 480,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "locs",
+   "triangles": 840,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "long_braid",
+   "triangles": 480,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "wild_mane",
+   "triangles": 720,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_straw",
+   "style": "flowing_waves",
+   "triangles": 672,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "short",
+   "triangles": 518,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "bangs",
+   "triangles": 694,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "bob",
+   "triangles": 746,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "long",
+   "triangles": 742,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "wavy",
+   "triangles": 742,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "ponytail",
+   "triangles": 475,
+   "trimmed": 5,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "braids",
+   "triangles": 475,
+   "trimmed": 5,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "twin_tails",
+   "triangles": 475,
+   "trimmed": 5,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "locs",
+   "triangles": 912,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "long_braid",
+   "triangles": 475,
+   "trimmed": 5,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "wild_mane",
+   "triangles": 720,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_sun",
+   "style": "flowing_waves",
+   "triangles": 806,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "short",
+   "triangles": 514,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "bangs",
+   "triangles": 626,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "bob",
+   "triangles": 678,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "long",
+   "triangles": 626,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "wavy",
+   "triangles": 626,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "ponytail",
+   "triangles": 470,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "braids",
+   "triangles": 470,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "twin_tails",
+   "triangles": 470,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "locs",
+   "triangles": 912,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "long_braid",
+   "triangles": 470,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "wild_mane",
+   "triangles": 720,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "hat_farm_widebrim",
+   "style": "flowing_waves",
+   "triangles": 802,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "short",
+   "triangles": 511,
+   "trimmed": 17,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "bangs",
+   "triangles": 620,
+   "trimmed": 20,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "bob",
+   "triangles": 672,
+   "trimmed": 20,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "long",
+   "triangles": 620,
+   "trimmed": 20,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "wavy",
+   "triangles": 620,
+   "trimmed": 20,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "ponytail",
+   "triangles": 468,
+   "trimmed": 12,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "braids",
+   "triangles": 468,
+   "trimmed": 12,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "twin_tails",
+   "triangles": 468,
+   "trimmed": 12,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "locs",
+   "triangles": 978,
+   "trimmed": 6,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "long_braid",
+   "triangles": 468,
+   "trimmed": 12,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "wild_mane",
+   "triangles": 713,
+   "trimmed": 7,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "redfern_head",
+   "style": "flowing_waves",
+   "triangles": 796,
+   "trimmed": 20,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "short",
+   "triangles": 514,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "bangs",
+   "triangles": 626,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "bob",
+   "triangles": 678,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "long",
+   "triangles": 626,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "wavy",
+   "triangles": 626,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "ponytail",
+   "triangles": 470,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "braids",
+   "triangles": 470,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "twin_tails",
+   "triangles": 470,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "locs",
+   "triangles": 984,
+   "trimmed": 0,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "long_braid",
+   "triangles": 470,
+   "trimmed": 10,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "wild_mane",
+   "triangles": 718,
+   "trimmed": 2,
+   "swingTrimmed": 0
+  },
+  {
+   "body": "female",
+   "hat": "seawarden_head",
+   "style": "flowing_waves",
+   "triangles": 802,
+   "trimmed": 14,
+   "swingTrimmed": 0
+  }
+ ]
+}

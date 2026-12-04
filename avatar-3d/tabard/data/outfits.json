@@ -411,6 +411,188 @@
    "name": "Ironjaw mail (mail) — dark gunmetal with brass",
    "all": "a hound-knight outfit in bright steel chainmail and plate, brass, black and white: a long-sleeved shirt of bright steel chainmail over a black padded jacket that shows as a thick quilted black collar with a white edge and black quilted sleeves on the upper arms, a black leather chest harness with brass buckles, the forearms in chainmail sleeves; articulated bright steel plate gauntlets with brass knuckle ridges; bright steel chainmail leggings with black quilted padding at the hips and rounded steel knee cops with a small brass hound's head; bright steel greaves on the shins and pointed articulated steel sabatons on the feet. The front, sides and back below the waist are PURE chainmail and quilting: no cloth strip, no surcoat, no tabard, no flap; on the chest a plain round-topped leather or metal plate in the middle of the chest (no emblem painted there: a crest is added later). No belt is painted: at the waist only a plain narrow dark waistband (a separate 3D belt is added later).",
    "reskinOf": "ironjaw"
+  },
+  "farm_linen": {
+   "name": "Linen work shirt (farm)",
+   "all": "an everyday farm outfit: an undyed cream linen work shirt with a small open collar, two chest pockets with brown buttons and the sleeves rolled up above the elbow (bare forearms and hands); sturdy brown canvas work trousers with double-stitched seams and patched knees; dark brown leather work boots to the ankle with laces and thick soles. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_jerkin": {
+   "name": "Canvas jerkin (farm)",
+   "all": "a farm hand's outfit: a sleeveless tan canvas jerkin buttoned up the front with big wooden buttons, worn over a faded blue chambray shirt with long sleeves to the wrist; brown leather work gloves on the hands; dark brown corduroy trousers with wide ribs; laced brown leather ankle boots. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_overalls": {
+   "name": "Bib overalls (farm)",
+   "all": "a farmer's outfit: blue denim bib overalls — a square bib on the chest with a stitched pocket, two shoulder straps with brass buckles over the shoulders, brass side buttons at the hips — worn over a red-and-cream check cotton shirt with the sleeves rolled to the elbow (bare forearms and hands); the overall legs are the same blue denim all the way down to the ankle with turned-up hems; brown leather work boots with laces. No belt.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_flannel": {
+   "name": "Plaid flannel shirt (farm)",
+   "all": "a farm outfit: a warm red-and-black buffalo-check flannel shirt with a collar, two buttoned chest pockets and long sleeves to the wrist with buttoned cuffs; mid-blue denim jeans with stitched pockets; tan leather work boots to the ankle with laces. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_sweater": {
+   "name": "Cable-knit sweater (farm)",
+   "all": "a cosy farm outfit: a thick cream wool cable-knit sweater with a rolled crew neck, chunky cables down the front and back and ribbed cuffs at the wrists; olive-green canvas trousers; dark brown leather pull-on boots to the ankle. The sweater's ribbed hem sits at the hips. Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_cardigan": {
+   "name": "Wool cardigan (farm)",
+   "all": "a village outfit: a moss-green wool cardigan buttoned up the front with round wooden buttons, two patch pockets and long sleeves to the wrist, over a cream cotton blouse whose round collar shows at the neck; grey wool trousers with a crease; brown leather lace-up shoes. Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_slicker": {
+   "name": "Rain slicker (farm)",
+   "all": "rain wear for farm work: a bright yellow oilskin rain slicker coat with a high collar, big snap fasteners down the front, two flap pockets and long sleeves to the wrist; the coat reaches down to mid-thigh, painted tight to the legs; yellow oilskin rain trousers below it; tall dark green rubber wellington boots to just under the knee with a thick ridged sole and a plain rim at the top. No belt.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_wintercoat": {
+   "name": "Winter coat (farm)",
+   "all": "winter wear: a thick navy-blue wool duffel coat with a wide collar, four big wooden toggle fastenings on rope loops down the front, two big patch pockets and long sleeves to the wrist; chunky red knitted wool mittens on the hands; heavy brown wool trousers; brown leather winter boots with laces and cream wool lining showing at the top. The coat reaches down to mid-thigh, painted tight to the legs. No belt.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_workdress": {
+   "name": "Work dress (farm)",
+   "all": "a countrywoman's work outfit: a long faded blue cotton work dress with a small white floral print, a round white collar, buttons down the front of the bodice and short sleeves to just above the elbow (bare forearms and hands); the dress's skirt painted down both legs to the ankles as if the cloth were skin-tight, PLAIN faded blue with the same small print all the way round, no centre panel or stripe; sturdy brown leather ankle boots with laces.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_apron": {
+   "name": "Striped shirt and apron (farm)",
+   "all": "a shop and kitchen outfit: a cream shirt with thin blue stripes, a collar and the sleeves rolled to the elbow (bare forearms and hands); over it a long brown canvas work apron from the chest to the knees, with a neck strap, ties at the waist and a wide front pocket, painted tight to the body and legs; grey work trousers below; dark brown leather boots with laces.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_denim": {
+   "name": "Denim jacket (farm)",
+   "all": "a town outfit: a faded mid-blue denim jacket with a collar, two buttoned chest pockets, copper buttons and long sleeves to the wrist, over a plain white cotton tee shirt; khaki cotton trousers to the ankle; white canvas plimsolls with rubber soles and white laces. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_fieldjacket": {
+   "name": "Waxed field jacket (farm)",
+   "all": "country wear: a dark olive waxed cotton field jacket with a brown corduroy collar, brass snap fasteners, two big bellows pockets and long sleeves to the wrist; fawn moleskin trousers; dark brown leather pull-on boots to the ankle. The jacket reaches down to the hips. Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_gilet": {
+   "name": "Quilted gilet (farm)",
+   "all": "an everyday farm outfit: a navy quilted gilet (sleeveless padded vest) with diamond quilting, a zip and a corduroy collar, worn over a grey cotton henley shirt with a three-button neck and long sleeves to the wrist; dark blue denim jeans; brown leather work boots with laces. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_smock": {
+   "name": "Gardener's smock (farm)",
+   "all": "a gardener's outfit: a loose sage-green cotton smock with a round neck, a big front pocket and long sleeves to the wrist, reaching down to the hips; tan-and-green cotton gardening gloves; cream cotton trousers with soil-brown canvas knee pads; brown leather ankle boots. Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_waistcoat": {
+   "name": "Tweed waistcoat (farm)",
+   "all": "a smart village outfit: a brown herringbone tweed waistcoat with five buttons and a little watch-pocket, over a crisp white cotton shirt with a collar and the sleeves rolled to the elbow (bare forearms and hands); matching brown tweed trousers to the ankle; polished dark brown leather brogue shoes. No belt.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_sunday": {
+   "name": "Sunday dress (farm)",
+   "all": "a Sunday-best outfit: a long sky-blue cotton dress with a white lace collar, small pearl buttons down the bodice and short puffed sleeves (bare forearms and hands); the dress's skirt painted down both legs to the ankles as if the cloth were skin-tight, PLAIN sky blue all the way round with soft folds and a narrow white hem band at the ankles, no centre panel or stripe; neat cream leather low shoes.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_braces": {
+   "name": "Shirt and braces (farm)",
+   "all": "an old-fashioned farm outfit: a blue-and-white striped collarless cotton shirt with the sleeves rolled to the elbow (bare forearms and hands), two brown leather braces (suspenders) over the shoulders down the front and back to the trousers; heavy brown wool trousers; black leather hobnail work boots with laces. No belt.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_ranch": {
+   "name": "Ranch shirt (farm)",
+   "all": "a ranch hand's outfit: a tan cotton ranch shirt with a pointed yoke across the chest and back, pearl snap buttons, two flap pockets and long sleeves to the wrist; dark blue denim jeans; tall brown leather riding boots to just under the knee with stitched shafts and a low heel. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_summer": {
+   "name": "Striped tee and shorts (farm)",
+   "all": "a summer outfit: a short-sleeved cotton tee shirt with wide navy and white horizontal stripes (bare forearms and hands); faded blue denim shorts to just above the knee with frayed hems (bare shins); white canvas plimsolls with short white socks. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_coveralls": {
+   "name": "Work coveralls (farm)",
+   "all": "a mechanic's and farm hand's outfit: one-piece khaki-green cotton work coveralls from the neck to the ankles, with a collar, a zip down the front, chest pockets, knee patches and long sleeves to the wrist; brown leather work gloves on the hands; black rubber-soled work boots with laces. No belt.",
+   "style": "farm",
+   "round": "farm-2026-12-03"
+  },
+  "farm_flannel_forest": {
+   "name": "Plaid flannel shirt (farm) — forest green (dye test)",
+   "all": "a farm outfit: a warm red-and-black buffalo-check flannel shirt with a collar, two buttoned chest pockets and long sleeves to the wrist with buttoned cuffs; mid-blue denim jeans with stitched pockets; tan leather work boots to the ankle with laces. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "reskinOf": "farm_flannel",
+   "round": "farm-2026-12-03"
+  },
+  "farm_flannel_denim": {
+   "name": "Plaid flannel shirt (farm) — denim blue (dye test)",
+   "all": "a farm outfit: a warm red-and-black buffalo-check flannel shirt with a collar, two buttoned chest pockets and long sleeves to the wrist with buttoned cuffs; mid-blue denim jeans with stitched pockets; tan leather work boots to the ankle with laces. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "reskinOf": "farm_flannel",
+   "round": "farm-2026-12-03"
+  },
+  "farm_flannel_mustard": {
+   "name": "Plaid flannel shirt (farm) — mustard (dye test)",
+   "all": "a farm outfit: a warm red-and-black buffalo-check flannel shirt with a collar, two buttoned chest pockets and long sleeves to the wrist with buttoned cuffs; mid-blue denim jeans with stitched pockets; tan leather work boots to the ankle with laces. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "reskinOf": "farm_flannel",
+   "round": "farm-2026-12-03"
+  },
+  "farm_cardigan_rust": {
+   "name": "Wool cardigan (farm) — rust (dye test)",
+   "all": "a village outfit: a moss-green wool cardigan buttoned up the front with round wooden buttons, two patch pockets and long sleeves to the wrist, over a cream cotton blouse whose round collar shows at the neck; grey wool trousers with a crease; brown leather lace-up shoes. Nothing hangs below the waist that is not tight to the legs.",
+   "reskinOf": "farm_cardigan",
+   "round": "farm-2026-12-03"
+  },
+  "farm_cardigan_navy": {
+   "name": "Wool cardigan (farm) — navy (dye test)",
+   "all": "a village outfit: a moss-green wool cardigan buttoned up the front with round wooden buttons, two patch pockets and long sleeves to the wrist, over a cream cotton blouse whose round collar shows at the neck; grey wool trousers with a crease; brown leather lace-up shoes. Nothing hangs below the waist that is not tight to the legs.",
+   "reskinOf": "farm_cardigan",
+   "round": "farm-2026-12-03"
+  },
+  "farm_cardigan_oat": {
+   "name": "Wool cardigan (farm) — oatmeal (dye test)",
+   "all": "a village outfit: a moss-green wool cardigan buttoned up the front with round wooden buttons, two patch pockets and long sleeves to the wrist, over a cream cotton blouse whose round collar shows at the neck; grey wool trousers with a crease; brown leather lace-up shoes. Nothing hangs below the waist that is not tight to the legs.",
+   "reskinOf": "farm_cardigan",
+   "round": "farm-2026-12-03"
+  },
+  "farm_slicker_red": {
+   "name": "Rain slicker (farm) — barn red (dye test)",
+   "all": "rain wear for farm work: a bright yellow oilskin rain slicker coat with a high collar, big snap fasteners down the front, two flap pockets and long sleeves to the wrist; the coat reaches down to mid-thigh, painted tight to the legs; yellow oilskin rain trousers below it; tall dark green rubber wellington boots to just under the knee with a thick ridged sole and a plain rim at the top. No belt.",
+   "reskinOf": "farm_slicker",
+   "round": "farm-2026-12-03"
+  },
+  "farm_slicker_sky": {
+   "name": "Rain slicker (farm) — sky blue (dye test)",
+   "all": "rain wear for farm work: a bright yellow oilskin rain slicker coat with a high collar, big snap fasteners down the front, two flap pockets and long sleeves to the wrist; the coat reaches down to mid-thigh, painted tight to the legs; yellow oilskin rain trousers below it; tall dark green rubber wellington boots to just under the knee with a thick ridged sole and a plain rim at the top. No belt.",
+   "reskinOf": "farm_slicker",
+   "round": "farm-2026-12-03"
+  },
+  "farm_slicker_forest": {
+   "name": "Rain slicker (farm) — forest green (dye test)",
+   "all": "rain wear for farm work: a bright yellow oilskin rain slicker coat with a high collar, big snap fasteners down the front, two flap pockets and long sleeves to the wrist; the coat reaches down to mid-thigh, painted tight to the legs; yellow oilskin rain trousers below it; tall dark green rubber wellington boots to just under the knee with a thick ridged sole and a plain rim at the top. No belt.",
+   "reskinOf": "farm_slicker",
+   "round": "farm-2026-12-03"
+  },
+  "farm_flannel_handgreen": {
+   "name": "Plaid flannel shirt — forest green, painted (dye test)",
+   "all": "a farm outfit: a warm forest-green-and-black buffalo-check flannel shirt with a collar, two buttoned chest pockets and long sleeves to the wrist with buttoned cuffs; mid-blue denim jeans with stitched pockets; tan leather work boots to the ankle with laces. No belt is painted: at the waist only a plain narrow waistband (a separate 3D belt is added later). Nothing hangs below the waist that is not tight to the legs.",
+   "style": "farm",
+   "round": "farm-2026-12-03",
+   "dyeTest": "painted"
   }
- }
+ },
+ "styleFarm": "hand-painted stylized character texture style, the same painterly look as a classic hand-painted 2000s MMO: every surface painted by hand with soft lighting baked in from above, gentle dark occlusion in creases and under overlaps, warm earthy countryside colours, bold readable shapes, clear soft cloth folds, chunky stitched seams, big simple buttons, pockets and patches; everyday 1970s countryside clothes (no armour, no fantasy gear); no photographic detail, no noise, no skin pores, no thin wrinkles, no muscle definition"
 }

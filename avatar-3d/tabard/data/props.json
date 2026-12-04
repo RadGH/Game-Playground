@@ -19666,6 +19666,3041 @@
     "k": 0.8
    },
    "reskinOf": "bootcuff_ironjaw"
+  },
+  "hat_farm_straw": {
+   "name": "Straw hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim"
+    ],
+    "tall": 0.025,
+    "brim": 1.55
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 17,
+    "lift": 0.02
+   },
+   "look": "a farmer's woven straw hat: pale golden straw woven in tight rows round a rounded crown, a wide flat brim with a stitched edge, a faded red cloth band round the crown — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03"
+  },
+  "hat_farm_flatcap": {
+   "name": "Flat cap",
+   "kind": "cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "bill"
+    ],
+    "flat": 0.95,
+    "pull": 0.006,
+    "bill": 0.075
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 12,
+    "lift": 0.006
+   },
+   "look": "a tweed flat cap: brown-and-grey herringbone tweed, the soft crown pulled forward over a short stiff peak, a small cloth button on top, a stitched seam round the edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03"
+  },
+  "hat_farm_sun": {
+   "name": "Sun hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim"
+    ],
+    "tall": 0.012,
+    "brim": 1.8,
+    "droop": 1.9
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 24,
+    "lift": 0.03,
+    "back": 0.012
+   },
+   "look": "a soft cotton sun hat: pale cream cotton with a wide floppy brim that droops at the edges, a sky-blue ribbon band round the crown tied in a small bow at the side, stitched rings round the brim — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03"
+  },
+  "hat_farm_beanie": {
+   "name": "Wool beanie",
+   "kind": "knitted hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold",
+     "bobble"
+    ],
+    "tall": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a knitted wool beanie hat: thick ribbed knit in warm mustard yellow with a wide turned-up band at the bottom and two thin cream stripes, a big fluffy cream wool bobble on top — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03"
+  },
+  "hat_farm_widebrim": {
+   "name": "Wide-brim hat",
+   "kind": "hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim"
+    ],
+    "tall": 0.045,
+    "brim": 1.45
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 16,
+    "lift": 0.022
+   },
+   "look": "a rancher's wide-brim felt hat: sturdy chocolate-brown felt with a tall creased crown, a broad stiff brim curling up a little at the sides, a plaited dark leather band round the crown with a small brass buckle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03"
+  },
+  "glasses_round": {
+   "name": "Round glasses",
+   "kind": "spectacles",
+   "texture": 512,
+   "build": {
+    "shape": "glasses",
+    "style": "round"
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "round wire spectacles: thin round frames of dark brown tortoiseshell with a small bridge over the nose and thin arms back over the ears — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03",
+   "fitWidth": true
+  },
+  "glasses_square": {
+   "name": "Square glasses",
+   "kind": "spectacles",
+   "texture": 512,
+   "build": {
+    "shape": "glasses",
+    "style": "square",
+    "r": 0.0038
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "chunky square horn-rimmed spectacles: thick black frames with rounded corners, a solid bridge and thick black arms back over the ears — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03",
+   "fitWidth": true
+  },
+  "glasses_half": {
+   "name": "Reading glasses",
+   "kind": "half-moon reading spectacles",
+   "texture": 512,
+   "build": {
+    "shape": "glasses",
+    "style": "half"
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "half-moon reading spectacles: thin gold wire frames shaped like half moons sitting low on the nose, thin gold arms back over the ears — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03",
+   "fitWidth": true
+  },
+  "scarf_farm_knit": {
+   "name": "Knitted scarf",
+   "kind": "knitted scarf",
+   "texture": 512,
+   "build": {
+    "shape": "scarf"
+   },
+   "place": {
+    "anchor": "chest"
+   },
+   "look": "a thick hand-knitted wool scarf in deep red with cream stripes near the ends, wrapped once round the neck with two ends hanging down the front, chunky ribbed knit texture, short cream tassels at the ends — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "round": "farm-2026-12-03"
+  },
+  "belt_farm_leather": {
+   "name": "Leather work belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle"
+    ],
+    "height": 0.042
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a plain brown leather work belt with worn edges and stitching along both sides, a simple square brass buckle at the front — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "fitWidth": true,
+   "round": "farm-2026-12-03"
+  },
+  "belt_farm_tool": {
+   "name": "Tool belt",
+   "kind": "tool belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches"
+    ],
+    "height": 0.05
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a canvas tool belt: a wide khaki canvas belt with brown leather edging and a brass buckle, two canvas tool pouches with leather flaps holding pencils and a folding rule — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "fitWidth": true,
+   "round": "farm-2026-12-03"
+  },
+  "belt_farm_ranch": {
+   "name": "Rancher's belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs"
+    ],
+    "height": 0.04
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a tooled tan leather rancher's belt with a pattern of leaves pressed into it, small round silver studs, a big oval silver buckle at the front — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "fitWidth": true,
+   "round": "farm-2026-12-03"
+  },
+  "seedbag_farm": {
+   "name": "Seed bag",
+   "kind": "canvas seed bag on a waist strap",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "seedbag"
+    ],
+    "height": 0.03,
+    "thick": 0.008
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a sower's seed bag: a narrow brown webbing waist strap with a small brass buckle, and a big rough cream canvas bag hanging on the left front hip, its rolled mouth open showing seeds, patched and stained with soil — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "fitWidth": true,
+   "round": "farm-2026-12-03"
+  },
+  "cuff_farm_work": {
+   "name": "Work glove cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a brown leather work glove: tan-brown leather fitted round the wrist, opening into a short flared gauntlet cuff with a stitched edge and a dark brown leather binding at the rim — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft; the WIDE end at the BOTTOM of each view is the top edge (the rim).",
+   "round": "farm-2026-12-03"
+  },
+  "cuff_farm_welly": {
+   "name": "Welly rim",
+   "kind": "rubber boot top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [],
+    "flare": 0.008,
+    "cuff": 0.008
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a dark green rubber wellington boot: smooth glossy dark green rubber fitted round the leg, the top edge opening out a little into a plain rounded rim — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft; the WIDE end at the BOTTOM of each view is the top edge (the rim).",
+   "round": "farm-2026-12-03"
+  },
+  "tool_hoe": {
+   "name": "Hoe",
+   "kind": "garden hoe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.3,
+       1.05
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.27,
+        0.004,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 1.035,
+      "R": 0.025,
+      "h": 0.036
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        1.05
+       ],
+       [
+        -0.04,
+        0,
+        1.09
+       ],
+       [
+        -0.08,
+        0,
+        1.08
+       ]
+      ],
+      "r": [
+       0.014,
+       0.012,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "s": [
+       0.13,
+       0.17,
+       0.014
+      ],
+      "tilt": -40,
+      "at": [
+       -0.125,
+       0,
+       1.045
+      ],
+      "cuts": 2
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a garden hoe: a long pale ash-wood handle worn smooth, a plain grey steel ferrule, a curved steel neck and a wide flat grey steel blade with a bright sharpened lower edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "hoe",
+   "round": "farm-2026-12-03"
+  },
+  "tool_can": {
+   "name": "Watering can",
+   "kind": "garden watering can",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.1,
+        -0.09
+       ],
+       [
+        0,
+        -0.02,
+        -0.085
+       ],
+       [
+        0,
+        0.01,
+        0
+       ],
+       [
+        0,
+        -0.02,
+        0.085
+       ],
+       [
+        0,
+        -0.1,
+        0.09
+       ]
+      ],
+      "r": [
+       0.012,
+       0.013,
+       0.013,
+       0.013,
+       0.012
+      ],
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.19
+      ],
+      "r": [
+       0.088,
+       0.082
+      ],
+      "n": 12,
+      "roll": 90,
+      "at": [
+       0,
+       -0.1,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.09,
+      "h": 0.012,
+      "roll": 90,
+      "at": [
+       0,
+       -0.29,
+       0
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.26,
+        0.07
+       ],
+       [
+        0,
+        -0.19,
+        0.17
+       ],
+       [
+        0,
+        -0.13,
+        0.27
+       ]
+      ],
+      "r": [
+       0.02,
+       0.014,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.028,
+      "s": [
+       1,
+       1,
+       0.55
+      ],
+      "roll": -40,
+      "at": [
+       0,
+       -0.12,
+       0.29
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a garden watering can: a round grey galvanised steel can with a riveted seam and a rolled rim, a looped carrying handle over the top, a long thin spout rising from the bottom of the front with a round brass sprinkler rose on its end — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "can",
+   "round": "farm-2026-12-03"
+  },
+  "tool_axe": {
+   "name": "Wood axe",
+   "kind": "woodcutter's axe for chopping firewood",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.74
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.1,
+        0.006,
+        0.02
+       ],
+       [
+        0.2,
+        0.003,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.15
+      ],
+      "r": 0.026
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.67
+      ],
+      "s": [
+       0.05,
+       0.06,
+       0.12
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.035,
+       0,
+       0.67
+      ],
+      "s": [
+       0.03,
+       0.055,
+       0.07
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.17,
+       -0.02
+      ],
+      "lo": [
+       [
+        -0.17,
+        0.585
+       ],
+       [
+        -0.1,
+        0.61
+       ],
+       [
+        -0.02,
+        0.625
+       ]
+      ],
+      "hi": [
+       [
+        -0.17,
+        0.765
+       ],
+       [
+        -0.1,
+        0.735
+       ],
+       [
+        -0.02,
+        0.715
+       ]
+      ],
+      "th": [
+       [
+        -0.17,
+        0.004
+       ],
+       [
+        -0.08,
+        0.014
+       ],
+       [
+        -0.02,
+        0.026
+       ]
+      ],
+      "steps": 10,
+      "belly": 0.02
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a woodcutter's axe for chopping firewood: a long curved hickory handle, a plain grey forged steel wedge head with a bright sharpened edge and a flat back, a dark leather wrap near the end of the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "axe",
+   "round": "farm-2026-12-03"
+  },
+  "tool_maul": {
+   "name": "Splitting maul",
+   "kind": "log-splitting maul for firewood",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.8
+      ],
+      "r": 0.021,
+      "n": 8,
+      "bumps": [
+       [
+        -0.11,
+        0.006,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.16
+      ],
+      "r": 0.028
+     },
+     {
+      "k": "box",
+      "c": [
+       0.03,
+       0,
+       0.79
+      ],
+      "s": [
+       0.1,
+       0.08,
+       0.1
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.16,
+       -0.035
+      ],
+      "lo": [
+       [
+        -0.16,
+        0.755
+       ],
+       [
+        -0.035,
+        0.746
+       ]
+      ],
+      "hi": [
+       [
+        -0.16,
+        0.825
+       ],
+       [
+        -0.035,
+        0.834
+       ]
+      ],
+      "th": [
+       [
+        -0.16,
+        0.004
+       ],
+       [
+        -0.06,
+        0.02
+       ],
+       [
+        -0.035,
+        0.036
+       ]
+      ],
+      "steps": 10
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a log-splitting maul for firewood: a long straight hickory handle, a heavy plain grey steel head with a thick wedge on one side and a flat sledge face on the other, a bright edge on the wedge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "maul",
+   "round": "farm-2026-12-03"
+  },
+  "tool_scythe": {
+   "name": "Scythe",
+   "kind": "grass-mowing scythe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.85,
+       0.58
+      ],
+      "r": 0.018,
+      "n": 8,
+      "wob": 0.008
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "roll": 90,
+      "at": [
+       0,
+       -0.06,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "roll": 90,
+      "at": [
+       0,
+       -0.06,
+       -0.42
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.57,
+      "R": 0.024,
+      "h": 0.04
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.62,
+       -0.01
+      ],
+      "lo": [
+       [
+        -0.62,
+        -0.01
+       ],
+       [
+        -0.3,
+        0
+       ],
+       [
+        -0.01,
+        0
+       ]
+      ],
+      "hi": [
+       [
+        -0.62,
+        0
+       ],
+       [
+        -0.4,
+        0.045
+       ],
+       [
+        -0.15,
+        0.065
+       ],
+       [
+        -0.01,
+        0.06
+       ]
+      ],
+      "th": [
+       [
+        -0.62,
+        0.002
+       ],
+       [
+        -0.3,
+        0.004
+       ],
+       [
+        -0.01,
+        0.008
+       ]
+      ],
+      "steps": 14,
+      "roll": 58,
+      "at": [
+       0,
+       0,
+       0.6
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a grass-mowing scythe: a long gently curved pale wooden pole with two short wooden hand grips sticking out from it, a long thin curved grey steel blade fixed across its far end with a bright sharpened inner edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "scythe",
+   "round": "farm-2026-12-03"
+  },
+  "tool_rod": {
+   "name": "Fishing rod",
+   "kind": "fishing rod",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.34,
+       0.02
+      ],
+      "r": [
+       0.019,
+       0.016
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.32,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.02,
+       1.5
+      ],
+      "r": [
+       0.011,
+       0.004
+      ],
+      "n": 6,
+      "segs": 40
+     },
+     {
+      "k": "ring",
+      "z": 0.45,
+      "R": 0.014,
+      "h": 0.008
+     },
+     {
+      "k": "ring",
+      "z": 0.85,
+      "R": 0.012,
+      "h": 0.008
+     },
+     {
+      "k": "ring",
+      "z": 1.2,
+      "R": 0.01,
+      "h": 0.007
+     },
+     {
+      "k": "ring",
+      "z": 1.45,
+      "R": 0.009,
+      "h": 0.006
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.018,
+       0.018
+      ],
+      "r": 0.032,
+      "n": 12,
+      "tilt": 90,
+      "at": [
+       0,
+       -0.05,
+       -0.05
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.01,
+        -0.07
+       ],
+       [
+        0,
+        -0.035,
+        -0.05
+       ],
+       [
+        0,
+        -0.01,
+        -0.03
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.006
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a fishing rod: a cork handle with a dark wooden butt cap, a long thin bamboo rod with dark thread whippings and small wire line guides, a round brass and black fishing reel under the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "rod",
+   "round": "farm-2026-12-03"
+  },
+  "tool_hoe_copper": {
+   "name": "Copper hoe",
+   "kind": "garden hoe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.3,
+       1.05
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.27,
+        0.004,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 1.035,
+      "R": 0.025,
+      "h": 0.036
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        1.05
+       ],
+       [
+        -0.04,
+        0,
+        1.09
+       ],
+       [
+        -0.08,
+        0,
+        1.08
+       ]
+      ],
+      "r": [
+       0.014,
+       0.012,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "s": [
+       0.13,
+       0.17,
+       0.014
+      ],
+      "tilt": -40,
+      "at": [
+       -0.125,
+       0,
+       1.045
+      ],
+      "cuts": 2
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a garden hoe: a long pale ash-wood handle worn smooth, a plain grey steel ferrule, a curved steel neck and a wide flat grey steel blade with a bright sharpened lower edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "hoe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_hoe",
+   "tier": "copper"
+  },
+  "tool_hoe_iron": {
+   "name": "Iron hoe",
+   "kind": "garden hoe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.3,
+       1.05
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.27,
+        0.004,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 1.035,
+      "R": 0.025,
+      "h": 0.036
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        1.05
+       ],
+       [
+        -0.04,
+        0,
+        1.09
+       ],
+       [
+        -0.08,
+        0,
+        1.08
+       ]
+      ],
+      "r": [
+       0.014,
+       0.012,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "s": [
+       0.13,
+       0.17,
+       0.014
+      ],
+      "tilt": -40,
+      "at": [
+       -0.125,
+       0,
+       1.045
+      ],
+      "cuts": 2
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a garden hoe: a long pale ash-wood handle worn smooth, a plain grey steel ferrule, a curved steel neck and a wide flat grey steel blade with a bright sharpened lower edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "hoe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_hoe",
+   "tier": "iron"
+  },
+  "tool_hoe_gold": {
+   "name": "Gold hoe",
+   "kind": "garden hoe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.3,
+       1.05
+      ],
+      "r": 0.018,
+      "n": 8,
+      "bumps": [
+       [
+        -0.27,
+        0.004,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 1.035,
+      "R": 0.025,
+      "h": 0.036
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        1.05
+       ],
+       [
+        -0.04,
+        0,
+        1.09
+       ],
+       [
+        -0.08,
+        0,
+        1.08
+       ]
+      ],
+      "r": [
+       0.014,
+       0.012,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "s": [
+       0.13,
+       0.17,
+       0.014
+      ],
+      "tilt": -40,
+      "at": [
+       -0.125,
+       0,
+       1.045
+      ],
+      "cuts": 2
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a garden hoe: a long pale ash-wood handle worn smooth, a plain grey steel ferrule, a curved steel neck and a wide flat grey steel blade with a bright sharpened lower edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "hoe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_hoe",
+   "tier": "gold"
+  },
+  "tool_can_copper": {
+   "name": "Copper watering can",
+   "kind": "garden watering can",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.1,
+        -0.09
+       ],
+       [
+        0,
+        -0.02,
+        -0.085
+       ],
+       [
+        0,
+        0.01,
+        0
+       ],
+       [
+        0,
+        -0.02,
+        0.085
+       ],
+       [
+        0,
+        -0.1,
+        0.09
+       ]
+      ],
+      "r": [
+       0.012,
+       0.013,
+       0.013,
+       0.013,
+       0.012
+      ],
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.19
+      ],
+      "r": [
+       0.088,
+       0.082
+      ],
+      "n": 12,
+      "roll": 90,
+      "at": [
+       0,
+       -0.1,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.09,
+      "h": 0.012,
+      "roll": 90,
+      "at": [
+       0,
+       -0.29,
+       0
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.26,
+        0.07
+       ],
+       [
+        0,
+        -0.19,
+        0.17
+       ],
+       [
+        0,
+        -0.13,
+        0.27
+       ]
+      ],
+      "r": [
+       0.02,
+       0.014,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.028,
+      "s": [
+       1,
+       1,
+       0.55
+      ],
+      "roll": -40,
+      "at": [
+       0,
+       -0.12,
+       0.29
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a garden watering can: a round grey galvanised steel can with a riveted seam and a rolled rim, a looped carrying handle over the top, a long thin spout rising from the bottom of the front with a round brass sprinkler rose on its end — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "can",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_can",
+   "tier": "copper"
+  },
+  "tool_can_iron": {
+   "name": "Iron watering can",
+   "kind": "garden watering can",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.1,
+        -0.09
+       ],
+       [
+        0,
+        -0.02,
+        -0.085
+       ],
+       [
+        0,
+        0.01,
+        0
+       ],
+       [
+        0,
+        -0.02,
+        0.085
+       ],
+       [
+        0,
+        -0.1,
+        0.09
+       ]
+      ],
+      "r": [
+       0.012,
+       0.013,
+       0.013,
+       0.013,
+       0.012
+      ],
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.19
+      ],
+      "r": [
+       0.088,
+       0.082
+      ],
+      "n": 12,
+      "roll": 90,
+      "at": [
+       0,
+       -0.1,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.09,
+      "h": 0.012,
+      "roll": 90,
+      "at": [
+       0,
+       -0.29,
+       0
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.26,
+        0.07
+       ],
+       [
+        0,
+        -0.19,
+        0.17
+       ],
+       [
+        0,
+        -0.13,
+        0.27
+       ]
+      ],
+      "r": [
+       0.02,
+       0.014,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.028,
+      "s": [
+       1,
+       1,
+       0.55
+      ],
+      "roll": -40,
+      "at": [
+       0,
+       -0.12,
+       0.29
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a garden watering can: a round grey galvanised steel can with a riveted seam and a rolled rim, a looped carrying handle over the top, a long thin spout rising from the bottom of the front with a round brass sprinkler rose on its end — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "can",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_can",
+   "tier": "iron"
+  },
+  "tool_can_gold": {
+   "name": "Gold watering can",
+   "kind": "garden watering can",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.1,
+        -0.09
+       ],
+       [
+        0,
+        -0.02,
+        -0.085
+       ],
+       [
+        0,
+        0.01,
+        0
+       ],
+       [
+        0,
+        -0.02,
+        0.085
+       ],
+       [
+        0,
+        -0.1,
+        0.09
+       ]
+      ],
+      "r": [
+       0.012,
+       0.013,
+       0.013,
+       0.013,
+       0.012
+      ],
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.19
+      ],
+      "r": [
+       0.088,
+       0.082
+      ],
+      "n": 12,
+      "roll": 90,
+      "at": [
+       0,
+       -0.1,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.09,
+      "h": 0.012,
+      "roll": 90,
+      "at": [
+       0,
+       -0.29,
+       0
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.26,
+        0.07
+       ],
+       [
+        0,
+        -0.19,
+        0.17
+       ],
+       [
+        0,
+        -0.13,
+        0.27
+       ]
+      ],
+      "r": [
+       0.02,
+       0.014,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.028,
+      "s": [
+       1,
+       1,
+       0.55
+      ],
+      "roll": -40,
+      "at": [
+       0,
+       -0.12,
+       0.29
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a garden watering can: a round grey galvanised steel can with a riveted seam and a rolled rim, a looped carrying handle over the top, a long thin spout rising from the bottom of the front with a round brass sprinkler rose on its end — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "can",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_can",
+   "tier": "gold"
+  },
+  "tool_axe_copper": {
+   "name": "Copper wood axe",
+   "kind": "woodcutter's axe for chopping firewood",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.74
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.1,
+        0.006,
+        0.02
+       ],
+       [
+        0.2,
+        0.003,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.15
+      ],
+      "r": 0.026
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.67
+      ],
+      "s": [
+       0.05,
+       0.06,
+       0.12
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.035,
+       0,
+       0.67
+      ],
+      "s": [
+       0.03,
+       0.055,
+       0.07
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.17,
+       -0.02
+      ],
+      "lo": [
+       [
+        -0.17,
+        0.585
+       ],
+       [
+        -0.1,
+        0.61
+       ],
+       [
+        -0.02,
+        0.625
+       ]
+      ],
+      "hi": [
+       [
+        -0.17,
+        0.765
+       ],
+       [
+        -0.1,
+        0.735
+       ],
+       [
+        -0.02,
+        0.715
+       ]
+      ],
+      "th": [
+       [
+        -0.17,
+        0.004
+       ],
+       [
+        -0.08,
+        0.014
+       ],
+       [
+        -0.02,
+        0.026
+       ]
+      ],
+      "steps": 10,
+      "belly": 0.02
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a woodcutter's axe for chopping firewood: a long curved hickory handle, a plain grey forged steel wedge head with a bright sharpened edge and a flat back, a dark leather wrap near the end of the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "axe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_axe",
+   "tier": "copper"
+  },
+  "tool_axe_iron": {
+   "name": "Iron wood axe",
+   "kind": "woodcutter's axe for chopping firewood",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.74
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.1,
+        0.006,
+        0.02
+       ],
+       [
+        0.2,
+        0.003,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.15
+      ],
+      "r": 0.026
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.67
+      ],
+      "s": [
+       0.05,
+       0.06,
+       0.12
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.035,
+       0,
+       0.67
+      ],
+      "s": [
+       0.03,
+       0.055,
+       0.07
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.17,
+       -0.02
+      ],
+      "lo": [
+       [
+        -0.17,
+        0.585
+       ],
+       [
+        -0.1,
+        0.61
+       ],
+       [
+        -0.02,
+        0.625
+       ]
+      ],
+      "hi": [
+       [
+        -0.17,
+        0.765
+       ],
+       [
+        -0.1,
+        0.735
+       ],
+       [
+        -0.02,
+        0.715
+       ]
+      ],
+      "th": [
+       [
+        -0.17,
+        0.004
+       ],
+       [
+        -0.08,
+        0.014
+       ],
+       [
+        -0.02,
+        0.026
+       ]
+      ],
+      "steps": 10,
+      "belly": 0.02
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a woodcutter's axe for chopping firewood: a long curved hickory handle, a plain grey forged steel wedge head with a bright sharpened edge and a flat back, a dark leather wrap near the end of the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "axe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_axe",
+   "tier": "iron"
+  },
+  "tool_axe_gold": {
+   "name": "Gold wood axe",
+   "kind": "woodcutter's axe for chopping firewood",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.14,
+       0.74
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.1,
+        0.006,
+        0.02
+       ],
+       [
+        0.2,
+        0.003,
+        0.05
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.15
+      ],
+      "r": 0.026
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.67
+      ],
+      "s": [
+       0.05,
+       0.06,
+       0.12
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.035,
+       0,
+       0.67
+      ],
+      "s": [
+       0.03,
+       0.055,
+       0.07
+      ]
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.17,
+       -0.02
+      ],
+      "lo": [
+       [
+        -0.17,
+        0.585
+       ],
+       [
+        -0.1,
+        0.61
+       ],
+       [
+        -0.02,
+        0.625
+       ]
+      ],
+      "hi": [
+       [
+        -0.17,
+        0.765
+       ],
+       [
+        -0.1,
+        0.735
+       ],
+       [
+        -0.02,
+        0.715
+       ]
+      ],
+      "th": [
+       [
+        -0.17,
+        0.004
+       ],
+       [
+        -0.08,
+        0.014
+       ],
+       [
+        -0.02,
+        0.026
+       ]
+      ],
+      "steps": 10,
+      "belly": 0.02
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a woodcutter's axe for chopping firewood: a long curved hickory handle, a plain grey forged steel wedge head with a bright sharpened edge and a flat back, a dark leather wrap near the end of the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "axe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_axe",
+   "tier": "gold"
+  },
+  "tool_maul_copper": {
+   "name": "Copper splitting maul",
+   "kind": "log-splitting maul for firewood",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.8
+      ],
+      "r": 0.021,
+      "n": 8,
+      "bumps": [
+       [
+        -0.11,
+        0.006,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.16
+      ],
+      "r": 0.028
+     },
+     {
+      "k": "box",
+      "c": [
+       0.03,
+       0,
+       0.79
+      ],
+      "s": [
+       0.1,
+       0.08,
+       0.1
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.16,
+       -0.035
+      ],
+      "lo": [
+       [
+        -0.16,
+        0.755
+       ],
+       [
+        -0.035,
+        0.746
+       ]
+      ],
+      "hi": [
+       [
+        -0.16,
+        0.825
+       ],
+       [
+        -0.035,
+        0.834
+       ]
+      ],
+      "th": [
+       [
+        -0.16,
+        0.004
+       ],
+       [
+        -0.06,
+        0.02
+       ],
+       [
+        -0.035,
+        0.036
+       ]
+      ],
+      "steps": 10
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a log-splitting maul for firewood: a long straight hickory handle, a heavy plain grey steel head with a thick wedge on one side and a flat sledge face on the other, a bright edge on the wedge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "maul",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_maul",
+   "tier": "copper"
+  },
+  "tool_maul_iron": {
+   "name": "Iron splitting maul",
+   "kind": "log-splitting maul for firewood",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.8
+      ],
+      "r": 0.021,
+      "n": 8,
+      "bumps": [
+       [
+        -0.11,
+        0.006,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.16
+      ],
+      "r": 0.028
+     },
+     {
+      "k": "box",
+      "c": [
+       0.03,
+       0,
+       0.79
+      ],
+      "s": [
+       0.1,
+       0.08,
+       0.1
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.16,
+       -0.035
+      ],
+      "lo": [
+       [
+        -0.16,
+        0.755
+       ],
+       [
+        -0.035,
+        0.746
+       ]
+      ],
+      "hi": [
+       [
+        -0.16,
+        0.825
+       ],
+       [
+        -0.035,
+        0.834
+       ]
+      ],
+      "th": [
+       [
+        -0.16,
+        0.004
+       ],
+       [
+        -0.06,
+        0.02
+       ],
+       [
+        -0.035,
+        0.036
+       ]
+      ],
+      "steps": 10
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a log-splitting maul for firewood: a long straight hickory handle, a heavy plain grey steel head with a thick wedge on one side and a flat sledge face on the other, a bright edge on the wedge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "maul",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_maul",
+   "tier": "iron"
+  },
+  "tool_maul_gold": {
+   "name": "Gold splitting maul",
+   "kind": "log-splitting maul for firewood",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.8
+      ],
+      "r": 0.021,
+      "n": 8,
+      "bumps": [
+       [
+        -0.11,
+        0.006,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.16
+      ],
+      "r": 0.028
+     },
+     {
+      "k": "box",
+      "c": [
+       0.03,
+       0,
+       0.79
+      ],
+      "s": [
+       0.1,
+       0.08,
+       0.1
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.16,
+       -0.035
+      ],
+      "lo": [
+       [
+        -0.16,
+        0.755
+       ],
+       [
+        -0.035,
+        0.746
+       ]
+      ],
+      "hi": [
+       [
+        -0.16,
+        0.825
+       ],
+       [
+        -0.035,
+        0.834
+       ]
+      ],
+      "th": [
+       [
+        -0.16,
+        0.004
+       ],
+       [
+        -0.06,
+        0.02
+       ],
+       [
+        -0.035,
+        0.036
+       ]
+      ],
+      "steps": 10
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a log-splitting maul for firewood: a long straight hickory handle, a heavy plain grey steel head with a thick wedge on one side and a flat sledge face on the other, a bright edge on the wedge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "maul",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_maul",
+   "tier": "gold"
+  },
+  "tool_scythe_copper": {
+   "name": "Copper scythe",
+   "kind": "grass-mowing scythe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.85,
+       0.58
+      ],
+      "r": 0.018,
+      "n": 8,
+      "wob": 0.008
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "roll": 90,
+      "at": [
+       0,
+       -0.06,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "roll": 90,
+      "at": [
+       0,
+       -0.06,
+       -0.42
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.57,
+      "R": 0.024,
+      "h": 0.04
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.62,
+       -0.01
+      ],
+      "lo": [
+       [
+        -0.62,
+        -0.01
+       ],
+       [
+        -0.3,
+        0
+       ],
+       [
+        -0.01,
+        0
+       ]
+      ],
+      "hi": [
+       [
+        -0.62,
+        0
+       ],
+       [
+        -0.4,
+        0.045
+       ],
+       [
+        -0.15,
+        0.065
+       ],
+       [
+        -0.01,
+        0.06
+       ]
+      ],
+      "th": [
+       [
+        -0.62,
+        0.002
+       ],
+       [
+        -0.3,
+        0.004
+       ],
+       [
+        -0.01,
+        0.008
+       ]
+      ],
+      "steps": 14,
+      "roll": 58,
+      "at": [
+       0,
+       0,
+       0.6
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a grass-mowing scythe: a long gently curved pale wooden pole with two short wooden hand grips sticking out from it, a long thin curved grey steel blade fixed across its far end with a bright sharpened inner edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "scythe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_scythe",
+   "tier": "copper"
+  },
+  "tool_scythe_iron": {
+   "name": "Iron scythe",
+   "kind": "grass-mowing scythe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.85,
+       0.58
+      ],
+      "r": 0.018,
+      "n": 8,
+      "wob": 0.008
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "roll": 90,
+      "at": [
+       0,
+       -0.06,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "roll": 90,
+      "at": [
+       0,
+       -0.06,
+       -0.42
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.57,
+      "R": 0.024,
+      "h": 0.04
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.62,
+       -0.01
+      ],
+      "lo": [
+       [
+        -0.62,
+        -0.01
+       ],
+       [
+        -0.3,
+        0
+       ],
+       [
+        -0.01,
+        0
+       ]
+      ],
+      "hi": [
+       [
+        -0.62,
+        0
+       ],
+       [
+        -0.4,
+        0.045
+       ],
+       [
+        -0.15,
+        0.065
+       ],
+       [
+        -0.01,
+        0.06
+       ]
+      ],
+      "th": [
+       [
+        -0.62,
+        0.002
+       ],
+       [
+        -0.3,
+        0.004
+       ],
+       [
+        -0.01,
+        0.008
+       ]
+      ],
+      "steps": 14,
+      "roll": 58,
+      "at": [
+       0,
+       0,
+       0.6
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a grass-mowing scythe: a long gently curved pale wooden pole with two short wooden hand grips sticking out from it, a long thin curved grey steel blade fixed across its far end with a bright sharpened inner edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "scythe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_scythe",
+   "tier": "iron"
+  },
+  "tool_scythe_gold": {
+   "name": "Gold scythe",
+   "kind": "grass-mowing scythe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.85,
+       0.58
+      ],
+      "r": 0.018,
+      "n": 8,
+      "wob": 0.008
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "roll": 90,
+      "at": [
+       0,
+       -0.06,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.05
+      ],
+      "r": 0.014,
+      "n": 8,
+      "roll": 90,
+      "at": [
+       0,
+       -0.06,
+       -0.42
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.57,
+      "R": 0.024,
+      "h": 0.04
+     },
+     {
+      "k": "plate",
+      "x": [
+       -0.62,
+       -0.01
+      ],
+      "lo": [
+       [
+        -0.62,
+        -0.01
+       ],
+       [
+        -0.3,
+        0
+       ],
+       [
+        -0.01,
+        0
+       ]
+      ],
+      "hi": [
+       [
+        -0.62,
+        0
+       ],
+       [
+        -0.4,
+        0.045
+       ],
+       [
+        -0.15,
+        0.065
+       ],
+       [
+        -0.01,
+        0.06
+       ]
+      ],
+      "th": [
+       [
+        -0.62,
+        0.002
+       ],
+       [
+        -0.3,
+        0.004
+       ],
+       [
+        -0.01,
+        0.008
+       ]
+      ],
+      "steps": 14,
+      "roll": 58,
+      "at": [
+       0,
+       0,
+       0.6
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a grass-mowing scythe: a long gently curved pale wooden pole with two short wooden hand grips sticking out from it, a long thin curved grey steel blade fixed across its far end with a bright sharpened inner edge — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "scythe",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_scythe",
+   "tier": "gold"
+  },
+  "tool_rod_copper": {
+   "name": "Copper fishing rod",
+   "kind": "fishing rod",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.34,
+       0.02
+      ],
+      "r": [
+       0.019,
+       0.016
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.32,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.02,
+       1.5
+      ],
+      "r": [
+       0.011,
+       0.004
+      ],
+      "n": 6,
+      "segs": 40
+     },
+     {
+      "k": "ring",
+      "z": 0.45,
+      "R": 0.014,
+      "h": 0.008
+     },
+     {
+      "k": "ring",
+      "z": 0.85,
+      "R": 0.012,
+      "h": 0.008
+     },
+     {
+      "k": "ring",
+      "z": 1.2,
+      "R": 0.01,
+      "h": 0.007
+     },
+     {
+      "k": "ring",
+      "z": 1.45,
+      "R": 0.009,
+      "h": 0.006
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.018,
+       0.018
+      ],
+      "r": 0.032,
+      "n": 12,
+      "tilt": 90,
+      "at": [
+       0,
+       -0.05,
+       -0.05
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.01,
+        -0.07
+       ],
+       [
+        0,
+        -0.035,
+        -0.05
+       ],
+       [
+        0,
+        -0.01,
+        -0.03
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.006
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a fishing rod: a cork handle with a dark wooden butt cap, a long thin bamboo rod with dark thread whippings and small wire line guides, a round brass and black fishing reel under the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "rod",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_rod",
+   "tier": "copper"
+  },
+  "tool_rod_iron": {
+   "name": "Iron fishing rod",
+   "kind": "fishing rod",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.34,
+       0.02
+      ],
+      "r": [
+       0.019,
+       0.016
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.32,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.02,
+       1.5
+      ],
+      "r": [
+       0.011,
+       0.004
+      ],
+      "n": 6,
+      "segs": 40
+     },
+     {
+      "k": "ring",
+      "z": 0.45,
+      "R": 0.014,
+      "h": 0.008
+     },
+     {
+      "k": "ring",
+      "z": 0.85,
+      "R": 0.012,
+      "h": 0.008
+     },
+     {
+      "k": "ring",
+      "z": 1.2,
+      "R": 0.01,
+      "h": 0.007
+     },
+     {
+      "k": "ring",
+      "z": 1.45,
+      "R": 0.009,
+      "h": 0.006
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.018,
+       0.018
+      ],
+      "r": 0.032,
+      "n": 12,
+      "tilt": 90,
+      "at": [
+       0,
+       -0.05,
+       -0.05
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.01,
+        -0.07
+       ],
+       [
+        0,
+        -0.035,
+        -0.05
+       ],
+       [
+        0,
+        -0.01,
+        -0.03
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.006
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a fishing rod: a cork handle with a dark wooden butt cap, a long thin bamboo rod with dark thread whippings and small wire line guides, a round brass and black fishing reel under the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "rod",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_rod",
+   "tier": "iron"
+  },
+  "tool_rod_gold": {
+   "name": "Gold fishing rod",
+   "kind": "fishing rod",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.34,
+       0.02
+      ],
+      "r": [
+       0.019,
+       0.016
+      ],
+      "n": 8,
+      "bumps": [
+       [
+        -0.32,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.02,
+       1.5
+      ],
+      "r": [
+       0.011,
+       0.004
+      ],
+      "n": 6,
+      "segs": 40
+     },
+     {
+      "k": "ring",
+      "z": 0.45,
+      "R": 0.014,
+      "h": 0.008
+     },
+     {
+      "k": "ring",
+      "z": 0.85,
+      "R": 0.012,
+      "h": 0.008
+     },
+     {
+      "k": "ring",
+      "z": 1.2,
+      "R": 0.01,
+      "h": 0.007
+     },
+     {
+      "k": "ring",
+      "z": 1.45,
+      "R": 0.009,
+      "h": 0.006
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.018,
+       0.018
+      ],
+      "r": 0.032,
+      "n": 12,
+      "tilt": 90,
+      "at": [
+       0,
+       -0.05,
+       -0.05
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.01,
+        -0.07
+       ],
+       [
+        0,
+        -0.035,
+        -0.05
+       ],
+       [
+        0,
+        -0.01,
+        -0.03
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.006
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a fishing rod: a cork handle with a dark wooden butt cap, a long thin bamboo rod with dark thread whippings and small wire line guides, a round brass and black fishing reel under the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday 1970s countryside",
+   "type": "tool",
+   "tool": "rod",
+   "round": "farm-2026-12-03",
+   "reskinOf": "tool_rod",
+   "tier": "gold"
   }
  }
 }

@@ -85,6 +85,68 @@ export const STRIKES = {
     { t: 1.16, grip: [0.04, -0.3, 0.44], point: [0.75, -0.1, 0.5], spin: 360, hips: 10, chest: 14, drop: 0.06, ease: 'out' },
     { t: 1.7, grip: [-0.04, -0.4, 0.28], point: [0.45, -0.5, 0.75], spin: 360, ease: 'io' },
   ] },
+  // ---- farm tools (Larkfield wardrobe, 2026-12-03): the same key poses, held tools (data/props.json tool_*). `gap` = where
+  // the off hand takes the handle (metres from the main fist along the tool). Point = the way the tool's head points.
+  // Hoe: lift the blade up in front, chop it into the ground ahead, draw it back a little
+  hoeChop: { seconds: 1.4, hands: 'two', gap: 0.45, keys: [
+    { t: 0, grip: [-0.12, -0.44, 0.2], point: [0.05, -0.55, 0.84] },
+    { t: 0.45, grip: [-0.14, -0.12, 0.2], point: [0.04, 0.8, 0.6], lean: -4, drop: 0.01, ease: 'io' },
+    { t: 0.7, grip: [-0.1, -0.5, 0.2], point: [0.1, -0.62, 0.78], lean: 18, drop: 0.08, stepL: [0.02, 0.12], ease: 'in' },
+    { t: 0.98, grip: [-0.12, -0.54, 0.12], point: [0.1, -0.7, 0.7], lean: 14, drop: 0.06, stepL: [0.02, 0.12], ease: 'out' },
+    { t: 1.4, grip: [-0.12, -0.44, 0.2], point: [0.05, -0.55, 0.84], ease: 'io' },
+  ] },
+  // Watering can (a loop): the can held out in front, tipped so the rose points down, swept slowly left and right
+  water: { seconds: 2.4, hands: 'one', loop: true, keys: [
+    { t: 0, grip: [-0.1, -0.36, 0.36], point: [0.05, -0.72, 0.7], lean: 6, drop: 0.02 },
+    { t: 0.8, grip: [-0.02, -0.38, 0.38], point: [0.3, -0.75, 0.6], hips: 6, chest: 8, lean: 8, drop: 0.03, ease: 'io' },
+    { t: 1.6, grip: [-0.18, -0.36, 0.34], point: [-0.25, -0.75, 0.6], hips: -6, chest: -8, lean: 8, drop: 0.03, ease: 'io' },
+    { t: 2.4, grip: [-0.1, -0.36, 0.36], point: [0.05, -0.72, 0.7], lean: 6, drop: 0.02, ease: 'io' },
+  ] },
+  // Wood axe: cocked over the right shoulder, a slanting chop into a trunk ahead and to the left at waist height
+  axeChop: { seconds: 1.5, hands: 'two', keys: [
+    { t: 0, grip: [-0.04, -0.4, 0.28], point: [0.45, -0.5, 0.75] },
+    { t: 0.5, grip: [-0.26, 0.08, 0.04], point: [-0.45, 0.75, -0.48], hips: -18, chest: -26, drop: 0.02, ease: 'io' },
+    { t: 0.72, grip: [-0.02, -0.22, 0.46], point: [0.45, -0.12, 0.88], hips: 6, chest: 10, lean: 10, drop: 0.06, stepL: [0.02, 0.16], ease: 'in' },
+    { t: 0.92, grip: [0.0, -0.24, 0.46], point: [0.45, -0.14, 0.88], hips: 8, chest: 12, lean: 10, drop: 0.06, stepL: [0.02, 0.16], ease: 'out' },
+    { t: 1.5, grip: [-0.04, -0.4, 0.28], point: [0.45, -0.5, 0.75], ease: 'io' },
+  ] },
+  // Splitting maul: lifted up in front and over the head, brought straight down onto a log on the block, deep in the knees
+  splitMaul: { seconds: 1.7, hands: 'two', keys: [
+    { t: 0, grip: [-0.04, -0.4, 0.28], point: [0.45, -0.5, 0.75] },
+    { t: 0.3, grip: [-0.04, -0.16, 0.4], point: [0.05, 0.9, 0.42], drop: 0.01, ease: 'io' },
+    { t: 0.6, grip: [-0.03, 0.3, 0.12], point: [0.02, 0.4, -0.92], lean: -6, ease: 'io' },
+    { t: 0.8, grip: [-0.03, -0.08, 0.5], point: [0.0, 0.3, 0.95], lean: 12, drop: 0.07, ease: 'in' },
+    { t: 0.92, grip: [-0.03, -0.46, 0.46], point: [0.0, -0.45, 0.89], lean: 24, drop: 0.14, ease: 'out' },
+    { t: 1.2, grip: [-0.03, -0.46, 0.44], point: [0.0, -0.45, 0.89], lean: 22, drop: 0.13, ease: 'io' },
+    { t: 1.7, grip: [-0.04, -0.4, 0.28], point: [0.45, -0.5, 0.75], ease: 'io' },
+  ] },
+  // Scythe (a loop): the blade low by the ground, a long sweep from right to left with the whole trunk, back round again
+  scytheSweep: { seconds: 1.8, hands: 'two', gap: -0.42, loop: true, keys: [
+    { t: 0, grip: [-0.22, -0.3, 0.26], point: [-0.75, -0.55, 0.35], hips: -24, chest: -22, lean: 12, drop: 0.06 },
+    { t: 0.75, grip: [-0.02, -0.34, 0.36], point: [0.15, -0.62, 0.77], hips: 0, chest: 0, lean: 14, drop: 0.07, ease: 'in' },
+    { t: 1.15, grip: [0.1, -0.32, 0.3], point: [0.75, -0.55, 0.35], hips: 20, chest: 20, lean: 12, drop: 0.06, ease: 'out' },
+    { t: 1.8, grip: [-0.22, -0.3, 0.26], point: [-0.75, -0.55, 0.35], hips: -24, chest: -22, lean: 12, drop: 0.06, ease: 'io' },
+  ] },
+  // Fishing rod: up and back over the right shoulder, a flick forward, the rod held out at 45 degrees
+  rodCast: { seconds: 1.6, hands: 'one', keys: [
+    { t: 0, grip: [-0.12, -0.3, 0.34], point: [0.0, 0.55, 0.84] },
+    { t: 0.5, grip: [-0.2, 0.02, 0.14], point: [-0.1, 0.85, -0.5], hips: -10, chest: -14, ease: 'io' },
+    { t: 0.72, grip: [-0.1, -0.14, 0.42], point: [0.0, 0.62, 0.78], hips: 4, chest: 6, lean: 8, drop: 0.03, stepL: [0.0, 0.1], ease: 'in' },
+    { t: 1.0, grip: [-0.1, -0.24, 0.42], point: [0.0, 0.4, 0.92], lean: 6, drop: 0.03, stepL: [0.0, 0.1], ease: 'out' },
+    { t: 1.6, grip: [-0.12, -0.3, 0.34], point: [0.0, 0.55, 0.84], ease: 'io' },
+  ] },
+  // Waiting for a bite (a loop): the rod held out, the tip bobbing a little
+  rodWait: { seconds: 2.4, hands: 'one', loop: true, keys: [
+    { t: 0, grip: [-0.12, -0.3, 0.36], point: [0.0, 0.5, 0.87] },
+    { t: 1.2, grip: [-0.12, -0.31, 0.37], point: [0.03, 0.44, 0.9], ease: 'io' },
+    { t: 2.4, grip: [-0.12, -0.3, 0.36], point: [0.0, 0.5, 0.87], ease: 'io' },
+  ] },
+  // Reeling in (a loop): the rod tip up, the off hand on the reel under the grip, pulling back in little jerks
+  rodReel: { seconds: 0.9, hands: 'two', gap: -0.12, loop: true, keys: [
+    { t: 0, grip: [-0.08, -0.26, 0.34], point: [0.0, 0.7, 0.71], lean: -4 },
+    { t: 0.3, grip: [-0.08, -0.22, 0.3], point: [0.0, 0.85, 0.52], lean: -8, ease: 'out' },
+    { t: 0.9, grip: [-0.08, -0.26, 0.34], point: [0.0, 0.7, 0.71], lean: -4, ease: 'io' },
+  ] },
   // Whirl (a loop): turning on the spot, the blade held far out in front-left, both hands on
   whirl: { seconds: 0.9, hands: 'two', loop: true, keys: [
     { t: 0, grip: [0.0, -0.24, 0.5], point: [0.6, 0.02, 0.8], spin: 0, drop: 0.06, lean: -4 },
@@ -209,7 +271,9 @@ export function buildStrike(name, ctx) {
     return best.a;
   };
   let edgePrev = null, along = -0.1;
-  if (two) { const lo = w.butt * w.scale + 0.05, hi = w.tip * w.scale - 0.2; along = THREE.MathUtils.clamp(-0.1, Math.min(lo, -0.09), Math.max(hi, 0.09)); }
+  // P.gap (farm tools 2026-12-03): where the off hand takes the handle, metres from the main fist along it (a hoe 0.45 up the
+  // shaft, a scythe -0.42 down the snath); the two-handers default to just below the main fist (-0.1)
+  if (two) { const lo = w.butt * w.scale + 0.05, hi = w.tip * w.scale - 0.2; along = THREE.MathUtils.clamp(P.gap ?? -0.1, Math.min(lo, -0.09), Math.max(hi, 0.09)); }
   const idleDur = idle.duration, frames = [];
   for (let f = 0; f <= N; f++) {
     const tt = f / N * P.seconds, k = at(tt), m = { t: tt };

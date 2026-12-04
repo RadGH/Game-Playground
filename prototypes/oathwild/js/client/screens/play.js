@@ -41,7 +41,7 @@ import { usePlace, placeOf } from '../place.js';
 import { revivable } from '../play/revive.js';
 import { EMOTE } from '../../game/emotes.js';
 
-const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel' };
+const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel', wardrobe: 'wardrobe' };   // wardrobe: the inn's mirror (P2a)
 const AIMED = new Set(['ground', 'cone', 'line']);
 
 export async function show(app, { enter = null } = {}) {

@@ -38,6 +38,7 @@ import { buildWalk, WALK } from './anims-walk.js';
 import { bowPlan, BOW } from './anims-bow.js';
 import { buildStance, STANCES } from './anims-stance.js';
 import { buildStrike, STRIKES } from './anims-strike.js';
+import { buildWork, WORK } from './anims-work.js';
 export { EXTRA, RUN, WALK, BOW };
 
 const TABARD = new URL('../', import.meta.url);
@@ -774,6 +775,18 @@ export async function addAnims(t, opts = {}) {
     return first ? fillLoc(Object.fromEntries(Object.entries(first).map(([k, v]) => [k, { q: v.q.clone(), p: v.p.clone() }]))) : idleLoc;
   };
   const strikeCtx = { ...stanceCtx, easeToIdle, settleTarget };
+  // work and home poses (js/anims-work.js) run over a base clip: the library idle, the new walk or the seated clip
+  const baseSampler = name => {
+    if (name === 'idle') return idleSampler();
+    const c = clipFor(name); if (!c) return null;
+    const ips = c.tracks.map(tr => { const [bn, prop] = tr.name.split('.'); return [bn, prop, tr.createInterpolant()]; }).filter(([bn]) => S.bind[bn]);
+    return { duration: c.duration, at(tt) {
+      const loc = {}; for (const n of S.order) loc[n] = { q: S.bind[n].q.clone(), p: S.bind[n].p.clone() };
+      for (const [bn, prop, ip] of ips) { const r = ip.evaluate(tt); if (prop === 'quaternion') loc[bn].q.fromArray(r).normalize(); else loc[bn].p = V().fromArray(r); }
+      return { loc0: loc, W: S.fk(loc) };
+    } };
+  };
+  const workCtx = { ...stanceCtx, easeToIdle, baseSampler };
   // the library's spell clips cast with the LEFT hand (the shield arm): with the extras on, 'cast' and 'channel' play a
   // mirrored copy so the main hand casts (owner round G). Mirrored in the body's frame: each bone's change from rest is
   // reflected across the body's middle and given to its partner on the other side.
@@ -812,7 +825,7 @@ export async function addAnims(t, opts = {}) {
       let c = SHARED.get(sk);
       if (!c) {
         const t0 = performance.now();
-        c = name === 'run' ? buildRun(ctx) : name === 'walk' ? buildWalk(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : STRIKES[name] ? buildStrike(name, strikeCtx) : buildPorted(name);
+        c = name === 'run' ? buildRun(ctx) : name === 'walk' ? buildWalk(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : STRIKES[name] ? buildStrike(name, strikeCtx) : WORK[name] ? buildWork(name, workCtx) : buildPorted(name);
         if (!c) return null;                       // a stance with nothing in the hand to hold
         BUILD_STATS.built++; BUILD_STATS.ms += performance.now() - t0;
         SHARED.set(sk, c); if (SHARED.size > 400) SHARED.delete(SHARED.keys().next().value);
@@ -823,6 +836,7 @@ export async function addAnims(t, opts = {}) {
   }
   /** fetch the Chibi source files the named clips need (all extras when no list) */
   async function preload(names = Object.keys(EXTRA)) {
+    names = [...names, ...names.filter(n => WORK[n]?.base === 'seated').map(() => 'seated')];   // a seated work pose needs the seated clip
     const kits = [...new Set(names.filter(n => !SPLIT.has(kitOf(n))).map(kitOf).filter(Boolean))];
     const split = [...new Set(names.filter(n => SPLIT.has(kitOf(n))))];
     await Promise.all([
@@ -854,7 +868,10 @@ export async function addAnims(t, opts = {}) {
     }
     if (!EXTRA[name]) { current = null; return basePlay(name, fade); }
     let c = clipFor(name);
-    if (!c && !kitOf(name)) { current = null; return basePlay('idle', fade); }   // a weapon idle with nothing in the hand to hold
+    if (!c && WORK[name]?.base === 'seated' && !hasSrc('seated') && !play.tried?.has(name)) {   // a seated work pose: fetch the seated clip first (once)
+      (play.tried ||= new Set()).add(name); preload([name]).then(() => { if (wanted === name) play(name, fade); }).catch(e => console.warn('Tabard anims:', e.message)); return true;
+    }
+    if (!c && !kitOf(name)) { current = null; return basePlay('idle', fade); }   // a weapon idle (or a tool clip) with nothing in the hand to hold
     if (!c) { preload([name]).then(() => { if (wanted === name) play(name, fade); }).catch(e => console.warn('Tabard anims:', e.message)); return true; }
     const action = mixer.clipAction(c);
     action.timeScale = rate;

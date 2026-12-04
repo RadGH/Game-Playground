@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { createTabard } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 import { tabardItems } from '../../game/gear.js';
-import { bannerOf, lookFromPreset } from '../../game/tabard-look.js';
+import { bannerOf, lookFromPreset, displayOfLook } from '../../game/tabard-look.js';
 import { readTraveller, writeTraveller, withLook, migratePreset, normalizePreset } from '../../../../../avatar-3d/tabard/js/preset.js';
 import { ATTRS, pointBuyCost, pointBuyRefusal, suggestedSpread } from '../../rules/attributes.js';
 import { classDef, classIds } from '../../rules/classes.js';
@@ -80,9 +80,10 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
       const body = look?.body === 'female' ? 'female' : 'male';
       const key = body + '|' + items.join(',');
       const { banner, bannerOn } = bannerOf(look);          // the traveller's banner (shield, cape, tabard, crest)
-      if (st.hero && st.heroKey === key) { await st.hero.setLook(look); st.hero.setBanner?.(banner, bannerOn || undefined); return; }
+      const display = displayOfLook(look);                  // show helmet / cape, face cover open (the wardrobe edits them)
+      if (st.hero && st.heroKey === key) { await st.hero.setLook(look); st.hero.setBanner?.(banner, bannerOn || undefined); await st.hero.setDisplay?.(display); return; }
       try {
-        const t = await createTabard({ body, items, look, clip: 'idle', banner, bannerOn });
+        const t = await createTabard({ body, items, look, clip: 'idle', banner, bannerOn, ...display });
         if (v !== st.version || st.disposed) return;
         if (st.hero) holder.remove(st.hero.group);
         st.hero = t; st.heroKey = key;
@@ -120,8 +121,8 @@ export function summaryItems(rules, g = {}) {
 }
 
 // ---------------------------------------------------------------- the options
-const HAIR_STYLES = [['short', 'Short'], ['side_part', 'Side part'], ['bangs', 'Bangs'], ['bob', 'Bob'], ['long', 'Long'], ['wavy', 'Wavy'], ['ponytail', 'Ponytail'], ['bun', 'Bun'], ['braids', 'Braids'], ['spiky', 'Spiky'], ['curly', 'Curly'], ['afro', 'Afro'], ['mohawk', 'Mohawk'], ['undercut', 'Undercut'], ['topknot', 'Top knot'], ['high_ponytail', 'High ponytail'], ['twin_tails', 'Twin tails'], ['messy', 'Messy'], ['locs', 'Locs'], ['long_braid', 'Long braid'], ['wolf_cut', 'Wolf cut'], ['curly_bob', 'Curly bob'], ['warrior_braids', 'Warrior braids'], ['buzz', 'Buzz'], ['bald', 'Bald']];
-const HAIR_COLOURS = [['#1f1712', 'Black'], ['#3b2618', 'Dark brown'], ['#5a3a22', 'Brown'], ['#7a4f2a', 'Chestnut'], ['#a8733c', 'Light brown'], ['#d2a35c', 'Honey'], ['#e8d29a', 'Flaxen'], ['#9a3a22', 'Auburn'], ['#c4542a', 'Copper'], ['#c8c3ba', 'Silver'], ['#6a6a72', 'Ash grey'], ['#f2efe8', 'White']];
+export const HAIR_STYLES = [['short', 'Short'], ['side_part', 'Side part'], ['bangs', 'Bangs'], ['bob', 'Bob'], ['long', 'Long'], ['wavy', 'Wavy'], ['ponytail', 'Ponytail'], ['bun', 'Bun'], ['braids', 'Braids'], ['spiky', 'Spiky'], ['curly', 'Curly'], ['afro', 'Afro'], ['mohawk', 'Mohawk'], ['undercut', 'Undercut'], ['topknot', 'Top knot'], ['high_ponytail', 'High ponytail'], ['twin_tails', 'Twin tails'], ['messy', 'Messy'], ['locs', 'Locs'], ['long_braid', 'Long braid'], ['wolf_cut', 'Wolf cut'], ['curly_bob', 'Curly bob'], ['warrior_braids', 'Warrior braids'], ['war_braid', "Warrior's long braid"], ['side_shave_braid', 'Side-shaved braid'], ['wild_mane', 'Wild mane'], ['elven_long', 'Long and straight'], ['twin_braids', 'Twin braids'], ['crown_braid', 'Crown braid'], ['ridge_mohawk', 'Ridge mohawk'], ['flowing_waves', 'Flowing waves'], ['short_spiky', 'Short spiky'], ['warrior_topknot', "Warrior's topknot"], ['buzz', 'Buzz'], ['bald', 'Bald']];
+export const HAIR_COLOURS = [['#1f1712', 'Black'], ['#3b2618', 'Dark brown'], ['#5a3a22', 'Brown'], ['#7a4f2a', 'Chestnut'], ['#a8733c', 'Light brown'], ['#d2a35c', 'Honey'], ['#e8d29a', 'Flaxen'], ['#9a3a22', 'Auburn'], ['#c4542a', 'Copper'], ['#c8c3ba', 'Silver'], ['#6a6a72', 'Ash grey'], ['#f2efe8', 'White']];
 const BODIES = [['male', 'Broad'], ['female', 'Slender']];
 const NAMES = {
   male: ['Aldric Venn', 'Bram Holloway', 'Corin Ashdale', 'Dunstan Reeve', 'Edric Marsh', 'Fennick Larke', 'Gareth Thorne', 'Hob Whitlow', 'Ivo Brackwater', 'Jory Fellwood', 'Kestran Moor', 'Lorcan Ditch', 'Merrick Vale', 'Osric Pell', 'Rowan Tallis', 'Tamsin Cole'],
@@ -131,9 +132,8 @@ const STEPS = [['look', 'Look'], ['class', 'Class'], ['background', 'Background'
 const LOOK_TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair']];
 const BASE_ORDER = ['warrior', 'ranger', 'rogue', 'mage', 'cleric', 'druid', 'bard', 'shaman'];
 
-// a row: [key, label, list, get, set] — list = [[value, name]]
-function rows(st, tab) {
-  const L = st.look;
+// a row: [key, label, list, get, set] — list = [[value, name]]. Shared with the wardrobe (ui/win-wardrobe.js).
+export function lookRows(L, tab) {
   const r = (key, label, list, get, set, kind = 'step') => ({ key, label, list, get, set, kind });
   if (tab === 'body') return [
     r('body', 'Build', BODIES, () => L.body, v => { L.body = v; if (v === 'female' && L.facialHair.id !== 'none') L.facialHair.id = 'none'; }),
@@ -151,6 +151,21 @@ function rows(st, tab) {
     r('hairColor', 'Colour', HAIR_COLOURS, () => L.hair.color, v => { L.hair.color = v; }, 'swatch'),
   ];
   return [];
+}
+
+/** One look row: a stepper (‹ value ›, the value opens the whole list) or a row of colour swatches. */
+export function lookRowHtml(r) {
+  const cur = r.get();
+  const i = Math.max(0, r.list.findIndex(o => o[0] === cur));
+  const name = r.list[i]?.[1] || '';
+  if (r.kind === 'swatch') {
+    return `<div class="scr-creator-row" data-row="${r.key}"><span class="scr-creator-label">${esc(r.label)}<small>${esc(name)}</small></span>
+      <div class="scr-creator-swatches" role="radiogroup" aria-label="${esc(r.label)}">${r.list.map(([v, n]) => `<button type="button" class="scr-creator-swatch" data-swatch="${esc(v)}" aria-label="${esc(n)}" aria-pressed="${v === cur}" style="--sw:${esc(v)}"></button>`).join('')}</div></div>`;   // lint-ok: a swatch's colour is data
+  }
+  return `<div class="scr-creator-row" data-row="${r.key}"><span class="scr-creator-label">${esc(r.label)}</span>
+    <div class="scr-creator-step"><button type="button" class="ow-btn ow-small" data-step="-1" aria-label="Previous ${esc(r.label)}">${glyph('back', 18)}</button>
+    <button type="button" class="ow-btn ow-small scr-creator-value" data-list="${r.key}">${esc(name)}<small>${fmt(i + 1)} / ${fmt(r.list.length)}</small></button>
+    <button type="button" class="ow-btn ow-small" data-step="1" aria-label="Next ${esc(r.label)}">${glyph('next', 18)}</button></div></div>`;
 }
 
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -283,20 +298,7 @@ export async function show(app, opts = {}) {
   function lookStep() {
     return `<div class="scr-creator-name"><label for="scr-creator-name-in">Name</label><input id="scr-creator-name-in" class="ow-input" type="text" maxlength="18" autocomplete="off" spellcheck="false"><button type="button" class="ow-btn ow-small" data-act="rname" aria-label="Random name">${glyph('refresh', 18)}</button></div>
       <nav class="ow-tabs scr-creator-tabs" role="tablist">${LOOK_TABS.map(([id, label]) => `<button type="button" class="ow-tab" role="tab" data-tab="${id}" aria-selected="${id === st.tab}">${label}</button>`).join('')}</nav>
-      <div class="scr-creator-rows">${rows(st, st.tab).map(rowHtml).join('')}</div>`;
-  }
-  function rowHtml(r) {
-    const cur = r.get();
-    const i = Math.max(0, r.list.findIndex(o => o[0] === cur));
-    const name = r.list[i]?.[1] || '';
-    if (r.kind === 'swatch') {
-      return `<div class="scr-creator-row" data-row="${r.key}"><span class="scr-creator-label">${esc(r.label)}<small>${esc(name)}</small></span>
-        <div class="scr-creator-swatches" role="radiogroup" aria-label="${esc(r.label)}">${r.list.map(([v, n]) => `<button type="button" class="scr-creator-swatch" data-swatch="${esc(v)}" aria-label="${esc(n)}" aria-pressed="${v === cur}" style="--sw:${esc(v)}"></button>`).join('')}</div></div>`;   // lint-ok: a swatch's colour is data
-    }
-    return `<div class="scr-creator-row" data-row="${r.key}"><span class="scr-creator-label">${esc(r.label)}</span>
-      <div class="scr-creator-step"><button type="button" class="ow-btn ow-small" data-step="-1" aria-label="Previous ${esc(r.label)}">${glyph('back', 18)}</button>
-      <button type="button" class="ow-btn ow-small scr-creator-value" data-list="${r.key}">${esc(name)}<small>${fmt(i + 1)} / ${fmt(r.list.length)}</small></button>
-      <button type="button" class="ow-btn ow-small" data-step="1" aria-label="Next ${esc(r.label)}">${glyph('next', 18)}</button></div></div>`;
+      <div class="scr-creator-rows">${lookRows(st.look, st.tab).map(lookRowHtml).join('')}</div>`;
   }
   const freeSpells = d => d.nodes.filter(n => n.free && n.kind === 'spell').map(n => { let nm = n.spell; try { nm = spellRow(rules, n.spell)?.name || n.spell; } catch { /* unknown */ } return { id: n.spell, name: nm }; });
   function classStep() {
@@ -412,10 +414,10 @@ export async function show(app, opts = {}) {
     if (t.dataset.node) { st.sel = st.sel === t.dataset.node ? null : t.dataset.node; render(); main.querySelector('.cls-detail')?.scrollIntoView({ block: 'nearest' }); return; }
     if (t.dataset.cls && t.classList.contains('scr-creator-class')) { if (st.cls === t.dataset.cls) return; st.cls = t.dataset.cls; st.sel = null; if (!st.attrsTouched) st.attrs = suggested(); return changed(true); }
     if (t.dataset.bg) { st.bg = t.dataset.bg; return render(); }
-    if (t.dataset.swatch) { const row = rows(st, st.tab).find(r => r.key === t.closest('[data-row]').dataset.row); row?.set(t.dataset.swatch); return changed(); }
-    if (t.dataset.list) { const row = rows(st, st.tab).find(r => r.key === t.dataset.list); if (row) openList(row); return; }
+    if (t.dataset.swatch) { const row = lookRows(st.look, st.tab).find(r => r.key === t.closest('[data-row]').dataset.row); row?.set(t.dataset.swatch); return changed(); }
+    if (t.dataset.list) { const row = lookRows(st.look, st.tab).find(r => r.key === t.dataset.list); if (row) openList(row); return; }
     if (t.dataset.step) {
-      const row = rows(st, st.tab).find(r => r.key === t.closest('[data-row]').dataset.row); if (!row) return;
+      const row = lookRows(st.look, st.tab).find(r => r.key === t.closest('[data-row]').dataset.row); if (!row) return;
       const i = Math.max(0, row.list.findIndex(o => o[0] === row.get()));
       row.set(row.list[(i + +t.dataset.step + row.list.length) % row.list.length][0]);
       if (row.key === 'body') { st.look.hair.id = st.look.hair.id || 'short'; }

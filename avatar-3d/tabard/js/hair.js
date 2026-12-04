@@ -205,9 +205,61 @@ async function hatShape(ctx, shape, propId) {
         if (m < Infinity) Rw[i * NP + j] = m;
       }
     }
-    return { R, Rw };
+    return { R, Rw, vox: voxels(Float32Array.from(tri)) };
   })());
   return hatCache.get(key);
+}
+
+// ------------------------------------------------------------------------------------------------ trim (P2c, 2026-12-04)
+// Under a brimmed hat (straw, sun, wide-brim, Redfern, Seawarden) pressing hair inside the hat's 5° grid leaves a few
+// triangles that still cross the real brim (a lock past the brim's edge, the nape band under a brim that lies low, a
+// swinging loc or tail brushing it). Those triangles — and only those — are left out: static ones once when the hair is
+// built, swinging ones every frame (their index is blanked while they cross). The hat's real triangles sit in a 2 cm
+// voxel grid so one hair edge looks at a handful of them.
+const VOX = 0.02;
+function voxels(T) {
+  const n = T.length / 9; if (!n) return null;
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < T.length; i++) { const c = i % 3; if (T[i] < mn[c]) mn[c] = T[i]; if (T[i] > mx[c]) mx[c] = T[i]; }
+  const dim = [0, 1, 2].map(c => Math.max(1, Math.ceil((mx[c] - mn[c]) / VOX) + 1));
+  const cells = new Map();
+  for (let t = 0; t < n; t++) {
+    const lo = [0, 1, 2].map(c => Math.floor((Math.min(T[t * 9 + c], T[t * 9 + 3 + c], T[t * 9 + 6 + c]) - mn[c]) / VOX));
+    const hi = [0, 1, 2].map(c => Math.floor((Math.max(T[t * 9 + c], T[t * 9 + 3 + c], T[t * 9 + 6 + c]) - mn[c]) / VOX));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+      const k = (x * dim[1] + y) * dim[2] + z; let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(t);
+    }
+  }
+  return { T, n, mn, dim, cells, stamp: new Uint32Array(n), mark: 0 };
+}
+const _o = [0, 0, 0], _d = [0, 0, 0];
+/** Does the segment a→b pass through one of the hat's triangles? */
+function segCrossesHat(H, ax, ay, az, bx, by, bz) {
+  const { T, mn, dim, cells, stamp } = H;
+  const lo = [Math.min(ax, bx), Math.min(ay, by), Math.min(az, bz)], hi = [Math.max(ax, bx), Math.max(ay, by), Math.max(az, bz)];
+  const i0 = [], i1 = [];
+  for (let c = 0; c < 3; c++) {
+    i0[c] = Math.max(0, Math.floor((lo[c] - mn[c]) / VOX)); i1[c] = Math.min(dim[c] - 1, Math.floor((hi[c] - mn[c]) / VOX));
+    if (i0[c] > i1[c]) return false;
+  }
+  if (++H.mark >= 0xffffffff) { stamp.fill(0); H.mark = 1; }
+  const mark = H.mark;
+  _o[0] = ax; _o[1] = ay; _o[2] = az; _d[0] = bx - ax; _d[1] = by - ay; _d[2] = bz - az;
+  for (let x = i0[0]; x <= i1[0]; x++) for (let y = i0[1]; y <= i1[1]; y++) for (let z = i0[2]; z <= i1[2]; z++) {
+    const list = cells.get((x * dim[1] + y) * dim[2] + z); if (!list) continue;
+    for (const t of list) {
+      if (stamp[t] === mark) continue; stamp[t] = mark;
+      const s = rayTri(_o, _d, T.subarray(t * 9, t * 9 + 3), T.subarray(t * 9 + 3, t * 9 + 6), T.subarray(t * 9 + 6, t * 9 + 9));
+      if (s > 0 && s < 1) return true;
+    }
+  }
+  return false;
+}
+/** A hair triangle (three head-space points as flat arrays + offsets) crossing the hat on any of its edges. */
+function triCrossesHat(H, P, a, b, c) {
+  return segCrossesHat(H, P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2])
+    || segCrossesHat(H, P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2])
+    || segCrossesHat(H, P[c], P[c + 1], P[c + 2], P[a], P[a + 1], P[a + 2]);
 }
 
 // ------------------------------------------------------------------------------------------------ material
@@ -693,7 +745,7 @@ export async function createHair(ctx) {
   const S = await hairStyles(at);
   const shape = headShape(ctx);
   const head = bones.Head;
-  let mesh = null, cur = null, headId = null, hat = null, version = 0, dyn = null;
+  let mesh = null, cur = null, headId = null, hat = null, version = 0, dyn = null, trimmed = 0;
   const Mh = shape.M, MhInv = shape.Minv;
   const _w = new THREE.Matrix4(), _l = new THREE.Matrix4(), _v = new THREE.Vector3(), _hm = new THREE.Matrix4();
 
@@ -822,7 +874,18 @@ export async function createHair(ctx) {
       _v.set(st.nor[i * 3], st.nor[i * 3 + 1], st.nor[i * 3 + 2]).transformDirection(Mh); nor.set([_v.x, _v.y, _v.z], i * 3);
     }
     uv.set(st.uv); uv.set(dy.uv, ns * 2); col.set(st.col); col.set(dy.col, ns * 4); tint.set(st.tint); tint.set(dy.tint, ns);
-    const idx = st.idx.concat(dy.idx.map(i => i + ns));
+    // trim (P2c): static triangles that still cross the hat's real surface are left out
+    let sIdx = st.idx; trimmed = 0;
+    if (hat?.vox) {
+      const flat = new Float32Array(ns * 3); P2.forEach((p, i) => { flat[i * 3] = p[0]; flat[i * 3 + 1] = p[1]; flat[i * 3 + 2] = p[2]; });
+      sIdx = [];
+      for (let t = 0; t < st.idx.length; t += 3) {
+        const a = st.idx[t], b2 = st.idx[t + 1], c = st.idx[t + 2];
+        if (triCrossesHat(hat.vox, flat, a * 3, b2 * 3, c * 3)) { trimmed++; continue; }
+        sIdx.push(a, b2, c);
+      }
+    }
+    const idx = sIdx.concat(dy.idx.map(i => i + ns));
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(nd ? THREE.DynamicDrawUsage : THREE.StaticDrawUsage));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(nd ? THREE.DynamicDrawUsage : THREE.StaticDrawUsage));
@@ -843,6 +906,8 @@ export async function createHair(ctx) {
         _v.set(0, -0.004, -0.004).applyMatrix4(_hm); c.a[0] = _v.x; c.a[1] = _v.y; c.a[2] = _v.z; c.r = shape.rHead * _hm.getMaxScaleOnAxis();
       } }]);
       dyn = { V, Ph, cols, ns, nd, bind: Float32Array.from(dy.bind), restW: new Float32Array(Ph.rest.length * 3),
+        // trim (P2c): the swinging triangles' place in the mesh index, their own corners, their head-space points
+        dI0: sIdx.length, dIdx: Uint32Array.from(dy.idx, i => i + ns), HS: hat?.vox ? new Float32Array(nd * 3) : null, cut: 0,
         P: new Float32Array(Ph.rest.length * 3), T: new Float32Array(Ph.rest.length * 3), Sd: new Float32Array(Ph.rest.length * 3), Nn: new Float32Array(Ph.rest.length * 3) };
       writeRest();
     }
@@ -904,12 +969,30 @@ export async function createHair(ctx) {
         const hp = headSpace ? [x, y, z] : [he[0] * X + he[4] * Y + he[8] * Z + he[12], he[1] * X + he[5] * Y + he[9] * Z + he[13], he[2] * X + he[6] * Y + he[10] * Z + he[14]];
         const q = press(hp, Math.abs(a) + Math.abs(bb), true);
         if (q !== hp) { _v.set(q[0], q[1], q[2]).applyMatrix4(Mh); X = _v.x; Y = _v.y; Z = _v.z; }
+        if (dyn.HS) { const o = (vi - ns) * 3; dyn.HS[o] = q[0]; dyn.HS[o + 1] = q[1]; dyn.HS[o + 2] = q[2]; }
       }
       pos[vi * 3] = X; pos[vi * 3 + 1] = Y; pos[vi * 3 + 2] = Z;
       const NX = e[0] * nx + e[4] * ny + e[8] * nz, NY = e[1] * nx + e[5] * ny + e[9] * nz, NZ = e[2] * nx + e[6] * ny + e[10] * nz, nl = Math.hypot(NX, NY, NZ) || 1;
       nor[vi * 3] = NX / nl; nor[vi * 3 + 1] = NY / nl; nor[vi * 3 + 2] = NZ / nl;
     }
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+    if (dyn.HS && hat?.vox) trimDyn(g);   // (hat is null for a moment while a new head item is being measured)
+  }
+
+  /** Trim (P2c): a swinging triangle crossing the hat's real surface is blanked (all three corners on one vertex) for
+   *  this frame; it comes back as soon as it swings clear. */
+  function trimDyn(g) {
+    const { dI0, dIdx, HS, ns } = dyn, out = g.index.array, H = hat.vox;
+    let changed = false, cut = 0;
+    for (let t = 0; t < dIdx.length; t += 3) {
+      const a = dIdx[t], b = dIdx[t + 1], c = dIdx[t + 2];
+      const x = triCrossesHat(H, HS, (a - ns) * 3, (b - ns) * 3, (c - ns) * 3);
+      const k = dI0 + t, B = x ? a : b, C = x ? a : c;
+      if (x) cut++;
+      if (out[k] !== a || out[k + 1] !== B || out[k + 2] !== C) { out[k] = a; out[k + 1] = B; out[k + 2] = C; changed = true; }
+    }
+    dyn.cut = cut;
+    if (changed) g.index.needsUpdate = true;
   }
 
   const api = {
@@ -962,7 +1045,7 @@ export async function createHair(ctx) {
     },
     /** Settle the swinging parts at the current pose (screenshots, a character placed somewhere new). */
     settle() { if (dyn) dyn.V.ready = false; },
-    stats() { const g = mesh?.geometry; return g ? { triangles: g.index.count / 3, draws: 1, chains: dyn?.Ph.chains.length || 0, points: dyn?.Ph.rest.length || 0 } : { triangles: 0, draws: 0, chains: 0, points: 0 }; },
+    stats() { const g = mesh?.geometry; return g ? { triangles: g.index.count / 3, draws: 1, chains: dyn?.Ph.chains.length || 0, points: dyn?.Ph.rest.length || 0, trimmed, swingTrimmed: dyn?.cut || 0 } : { triangles: 0, draws: 0, chains: 0, points: 0, trimmed: 0, swingTrimmed: 0 }; },
     /** for tests: head space info */
     _shape: shape, _hat: () => hat, _dyn: () => dyn,
     dispose() { if (mesh) { mesh.parent?.remove(mesh); mesh.geometry.dispose(); mesh = null; } dyn = null; },

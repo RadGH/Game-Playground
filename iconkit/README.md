@@ -50,6 +50,11 @@ Read-only: the adapters import / fetch the games' files and write nothing.
   importModule })` → `{ entries, bars, notes, sources }` (copy `wyrmroad.js` for a game with its own icons, `oathwild.js`
   for one that uses the kit), one row in `coverage-games.json`. The test runs every listed adapter on its real data.
   Larkfield is listed with `adapter: null` (shown as "not built yet") until it has data files.
+- **Armour-set pieces (2026-12-04, P2b):** Oathwild's 20 named set pieces (`data/armour-sets.json`) each have their own
+  picture rendered from the worn Tabard model (`avatar-3d/tabard/tools/set-icons.mjs` → `layers/tabard/item-<base>-{256,64}.webp`,
+  rows with `render: 'tabard'` in `data/items.json`); the Oathwild adapter lists them, and `coverage.test.js` checks every
+  one is authored, none shares a picture, none shows a plain piece's picture. Contact sheet:
+  `avatar-3d/tabard/shots/set-icons/contact.png`.
 - First numbers (2026-12-01): Oathwild 796 things, 85% authored, 5% legacy, 9% generic (59 of 111 item bases are
   generic: no painting for that base), 1 generic repeat (Witch Hunter: Holy Arrow / Silver Slash) and 26 same-picture
   repeats (Necromancer: 9 spells on the bone glyph). Wyrmroad 318 things: every gear base drawn from its model, every

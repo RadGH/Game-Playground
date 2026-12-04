@@ -36,6 +36,7 @@ const LINE = {
   keyboard: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6.5 10h1M9.5 10h1M12.5 10h1M15.5 10h1M7 14h10"/>',
   sound: '<path d="M5 10h3l4-3.5v11L8 14H5zM15.5 9.5a3.5 3.5 0 0 1 0 5M17.5 7.5a6.5 6.5 0 0 1 0 9"/>',
   eye: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  mirror: '<ellipse cx="12" cy="10" rx="5.5" ry="6.5"/><path d="M12 16.5V20M8 20h8M9.5 7.5c.7-1 1.6-1.5 2.6-1.6"/>',   // the wardrobe (P2a)
   sword: '<path d="M14.5 4.5h5v5L10 19l-2-2zM6 15l3 3M5 20l2-2"/>',
   shield: '<path d="M12 4l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V7z"/>',
   enchant: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM18 15l.8 2.2 2.2.8-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
@@ -172,8 +173,10 @@ export function itemIcon(item, size = 40, opts = {}) {
   if (!kit || !item) return null;
   const k = `i|${item.baseKey || item.base}|${item.subtype}|${item.slot}|${kit.rarityOfItem(item)}|${item.quality}|${item.count || 0}|${size}|${opts.equipped ? 1 : 0}${opts.broken ? 1 : 0}${opts.cannotWear ? 1 : 0}${opts.isNew ? 1 : 0}`;
   if (cache.has(k)) return cache.get(k);
-  // a named set piece (data/armour-sets.json) shows its kind's plain picture until the set has painted icons of its own
-  const icon = kitRef.rules?.data?.armourSets?.bases?.[item.baseKey]?.icon;
+  // a named set piece (data/armour-sets.json) shows its own picture rendered from the Tabard model (Icon Kit row
+  // item-<base>, avatar-3d/tabard/tools/set-icons.mjs, P2b 2026-12-04); its kind's plain picture only if that is missing
+  const own = item.baseKey && kit.glyph('item-' + String(item.baseKey).replace(/_/g, '-'));
+  const icon = !own && kitRef.rules?.data?.armourSets?.bases?.[item.baseKey]?.icon;
   const html = kit.iconHtml({ ...kit.itemIconFor(icon ? { ...item, baseKey: icon } : item, opts).spec, size }, { cls: 'ow-ik' });
   cache.set(k, html);
   return html;

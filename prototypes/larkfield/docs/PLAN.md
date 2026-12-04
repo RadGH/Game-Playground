@@ -67,6 +67,10 @@ Given by the lead for this plan:
   those models. If no usable rigged CC0 model exists, we fall back to the **code-built dogs and cats** from the people
   brainstorm and say so. No fal.ai spend without the owner (§10).
 - **G7 Dye:** the 3-outfit dye test runs in the Tabard round (round 2). If it looks bad, we ship fixed colour variants.
+  **→ T7 result (Tabard helper, 2026-12-04): dye works — ship DYE WITH MASKS** (16 dyes, recoloured when the character
+  loads; ~100 KB of masks an outfit instead of ~3.7 MB of colour files; same look once each mask has had its check).
+  Busy prints and near-black cloth: "can't be dyed" or 2–3 fixed colours. Numbers + rule: `agent/larkfield-checklist.md` T7.
+  (Note added by the Tabard helper; Larkfield itself is unchanged.)
 - **G8 Vehicles:** every vehicle is textured (lessons rule 77). New painted era vehicles — car, jeep, pickup, box truck,
   tractor and attachments — not the flat-colour Roverlands ones.
 - **G9 World:** one valley, **2.56 × 2.56 km**, baked to data. Buildings open by **cutaway in place**.

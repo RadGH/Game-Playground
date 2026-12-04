@@ -14,7 +14,7 @@ const TRAIN_ITEM = { dagger: 'item-dagger', sword: 'item-sword', axe: 'item-batt
 /** weapon masteries (win-classes.js KINDS): a passive with `<kind>Pct` shows that weapon */
 const MASTERY = ['dagger', 'sword', 'axe', 'mace', 'spear', 'staff', 'twohand', 'bow', 'crossbow', 'wand', 'scepter'];
 
-export const sources = ['data/classes.json', 'data/spells.json', 'js/rules/spells.js', 'emberveil/data/items.json', 'js/client/ui/icons.js', 'js/client/play/hud.js'];
+export const sources = ['data/classes.json', 'data/spells.json', 'js/rules/spells.js', 'emberveil/data/items.json', 'data/armour-sets.json', 'js/client/ui/icons.js', 'js/client/play/hud.js'];
 
 export async function collect({ kit, root, readJson, readText, importModule }) {
   const at = p => new URL(p, root);
@@ -73,6 +73,17 @@ export async function collect({ kit, root, readJson, readText, importModule }) {
     const item = { baseKey: key, subtype: b.subtype, slot: b.slot || (b.type === 'weapon' ? 'weapon' : ''), type: b.type, name: b.name, isShield: b.slot === 'offhand' && /shield/i.test(key) };
     const s = kitItemSource(kit, item);
     entries.push({ id: key, name: b.name || key, group: 'item', source: s.source, picture: s.picture, bars: [], why: s.why, sub: [b.type, b.slot || b.subtype].filter(Boolean).join(' · '), draw: draw(s.pick.spec) });
+  }
+  // ---- named armour-set pieces (data/armour-sets.json, laid over the borrowed bases in the game): their own picture
+  // rendered from the Tabard model (P2b 2026-12-04) — or, as icons.js does when that row is missing, the plain kind's
+  let sets = null; try { sets = await readJson(at(OW + 'data/armour-sets.json').href); } catch { sets = null; }
+  for (const [key, b] of Object.entries(sets?.bases || {})) {
+    const own = kit.glyph('item-' + key.replace(/_/g, '-'));
+    const item = { baseKey: own ? key : (b.icon || key), slot: b.slot, type: b.type, name: b.name };
+    const s = kitItemSource(kit, item);
+    if (own?.render === 'tabard') s.why = `${own.name}: drawn from the worn Tabard model (${(own.tabard || []).join(' + ')})`;
+    else if (!own) s.why = `no picture of its own yet: the plain ${b.icon} — ${s.why}`;
+    entries.push({ id: key, name: b.name || key, group: 'item', source: own ? s.source : (s.source === 'authored' ? 'legacy' : s.source), picture: s.picture, bars: [], why: s.why, sub: `armour set · ${sets.sets?.[b.armourSet]?.name || b.armourSet} · ${b.slot}`, draw: draw(s.pick.spec) });
   }
   for (const [key, p] of Object.entries(it.potions || {})) {
     const s = kitItemSource(kit, { baseKey: key, type: 'potion', name: p.name });

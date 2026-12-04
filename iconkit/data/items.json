@@ -854,6 +854,398 @@
    "subtype": null,
    "shape": "square",
    "placeholder": "layers/placeholder/item-bundle.svg"
+  },
+  {
+   "id": "item-bellflower-helm",
+   "base": "bellflower_helm",
+   "name": "Bellflower Tiara",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "tiara_bellflower"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-bellflower-helm-256.webp",
+   "small": "layers/tabard/item-bellflower-helm-64.webp"
+  },
+  {
+   "id": "item-bellflower-chest",
+   "base": "bellflower_chest",
+   "name": "Bellflower Robe",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "robe_bellflower",
+    "mantle_bellflower",
+    "sash_bellflower"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-bellflower-chest-256.webp",
+   "small": "layers/tabard/item-bellflower-chest-64.webp"
+  },
+  {
+   "id": "item-bellflower-gauntlets",
+   "base": "bellflower_gauntlets",
+   "name": "Bellflower Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "gloves_bellflower",
+    "cuffs_bellflower"
+   ],
+   "placeholder": "layers/placeholder/item-light-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-bellflower-gauntlets-256.webp",
+   "small": "layers/tabard/item-bellflower-gauntlets-64.webp"
+  },
+  {
+   "id": "item-bellflower-legs",
+   "base": "bellflower_legs",
+   "name": "Bellflower Leggings",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "leggings_bellflower"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-bellflower-legs-256.webp",
+   "small": "layers/tabard/item-bellflower-legs-64.webp"
+  },
+  {
+   "id": "item-bellflower-boots",
+   "base": "bellflower_boots",
+   "name": "Bellflower Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "boots_bellflower"
+   ],
+   "placeholder": "layers/placeholder/item-light-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-bellflower-boots-256.webp",
+   "small": "layers/tabard/item-bellflower-boots-64.webp"
+  },
+  {
+   "id": "item-nightjar-helm",
+   "base": "nightjar_helm",
+   "name": "Nightjar Mask",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "mask_nightjar"
+   ],
+   "placeholder": "layers/placeholder/item-light-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-nightjar-helm-256.webp",
+   "small": "layers/tabard/item-nightjar-helm-64.webp"
+  },
+  {
+   "id": "item-nightjar-chest",
+   "base": "nightjar_chest",
+   "name": "Nightjar Jerkin",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "jerkin_nightjar",
+    "pauldrons_nightjar",
+    "belt_nightjar"
+   ],
+   "placeholder": "layers/placeholder/item-light-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-nightjar-chest-256.webp",
+   "small": "layers/tabard/item-nightjar-chest-64.webp"
+  },
+  {
+   "id": "item-nightjar-gauntlets",
+   "base": "nightjar_gauntlets",
+   "name": "Nightjar Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "gloves_nightjar",
+    "bracers_nightjar"
+   ],
+   "placeholder": "layers/placeholder/item-light-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-nightjar-gauntlets-256.webp",
+   "small": "layers/tabard/item-nightjar-gauntlets-64.webp"
+  },
+  {
+   "id": "item-nightjar-legs",
+   "base": "nightjar_legs",
+   "name": "Nightjar Trousers",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "trousers_nightjar"
+   ],
+   "placeholder": "layers/placeholder/item-light-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-nightjar-legs-256.webp",
+   "small": "layers/tabard/item-nightjar-legs-64.webp"
+  },
+  {
+   "id": "item-nightjar-boots",
+   "base": "nightjar_boots",
+   "name": "Nightjar Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "boots_nightjar"
+   ],
+   "placeholder": "layers/placeholder/item-light-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-nightjar-boots-256.webp",
+   "small": "layers/tabard/item-nightjar-boots-64.webp"
+  },
+  {
+   "id": "item-stonereach-helm",
+   "base": "stonereach_helm",
+   "name": "Stonereach Coif and Helm",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "helm_stonereach"
+   ],
+   "placeholder": "layers/placeholder/item-medium-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-stonereach-helm-256.webp",
+   "small": "layers/tabard/item-stonereach-helm-64.webp"
+  },
+  {
+   "id": "item-stonereach-chest",
+   "base": "stonereach_chest",
+   "name": "Stonereach Hauberk",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hauberk_stonereach",
+    "pauldrons_stonereach",
+    "belt_stonereach"
+   ],
+   "placeholder": "layers/placeholder/item-medium-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-stonereach-chest-256.webp",
+   "small": "layers/tabard/item-stonereach-chest-64.webp"
+  },
+  {
+   "id": "item-stonereach-gauntlets",
+   "base": "stonereach_gauntlets",
+   "name": "Stonereach Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "gloves_stonereach",
+    "bracers_stonereach"
+   ],
+   "placeholder": "layers/placeholder/item-medium-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-stonereach-gauntlets-256.webp",
+   "small": "layers/tabard/item-stonereach-gauntlets-64.webp"
+  },
+  {
+   "id": "item-stonereach-legs",
+   "base": "stonereach_legs",
+   "name": "Stonereach Chausses",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "chausses_stonereach"
+   ],
+   "placeholder": "layers/placeholder/item-medium-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-stonereach-legs-256.webp",
+   "small": "layers/tabard/item-stonereach-legs-64.webp"
+  },
+  {
+   "id": "item-stonereach-boots",
+   "base": "stonereach_boots",
+   "name": "Stonereach Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "boots_stonereach"
+   ],
+   "placeholder": "layers/placeholder/item-medium-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-stonereach-boots-256.webp",
+   "small": "layers/tabard/item-stonereach-boots-64.webp"
+  },
+  {
+   "id": "item-highmoor-helm",
+   "base": "highmoor_helm",
+   "name": "Highmoor Sallet",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "sallet_highmoor"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-highmoor-helm-256.webp",
+   "small": "layers/tabard/item-highmoor-helm-64.webp"
+  },
+  {
+   "id": "item-highmoor-chest",
+   "base": "highmoor_chest",
+   "name": "Highmoor Breastplate",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "breastplate_highmoor",
+    "pauldrons_highmoor",
+    "belt_highmoor"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-highmoor-chest-256.webp",
+   "small": "layers/tabard/item-highmoor-chest-64.webp"
+  },
+  {
+   "id": "item-highmoor-gauntlets",
+   "base": "highmoor_gauntlets",
+   "name": "Highmoor Gauntlets",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "gauntlets_highmoor",
+    "vambraces_highmoor"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-highmoor-gauntlets-256.webp",
+   "small": "layers/tabard/item-highmoor-gauntlets-64.webp"
+  },
+  {
+   "id": "item-highmoor-legs",
+   "base": "highmoor_legs",
+   "name": "Highmoor Legplates",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legplates_highmoor"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-highmoor-legs-256.webp",
+   "small": "layers/tabard/item-highmoor-legs-64.webp"
+  },
+  {
+   "id": "item-highmoor-boots",
+   "base": "highmoor_boots",
+   "name": "Highmoor Sabatons",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "sabatons_highmoor"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-highmoor-boots-256.webp",
+   "small": "layers/tabard/item-highmoor-boots-64.webp"
   }
  ]
 }

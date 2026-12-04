@@ -429,6 +429,13 @@ for side, e in EYES.items():
                       "opening": [head_local(p) for p in e["outline"][::max(1, len(e["outline"]) // 24)]]}
 lm_uv = {k: ([uvr(p) for p in v] if isinstance(v, list) else uvr(v)) for k, v in LM.items()}
 lm_head = {k: ([head_local(p) for p in v] if isinstance(v, list) else head_local(v)) for k, v in LM.items()}
+# round G (G8, 2026-12-03): the groove search above lands on the upper lip's front on these low-poly lips (the man's
+# "mouth" came out 1.6 cm above where his lips meet). The lip heights read off the face layer drawn into its own layout
+# (lit, so the upper lip's underside shows dark and the lower lip light) win; tools/mouth_fit.py moves the man's painted
+# mouth to the same place.
+MOUTH_UV = {"male": {"lip_upper": 0.727, "mouth": 0.736, "lip_lower": 0.756},
+            "female": {"lip_upper": 0.702, "mouth": 0.714, "lip_lower": 0.732}}
+for _k, _v in MOUTH_UV.get(body, {}).items(): lm_uv[_k][1] = _v
 out = {
     "_doc": ("Tabard face data (tools/blender/tb_face.py). eyes: in the Head bone's own frame (metres; the same frame as "
              "models/props/sockets.json — bone frames are identical in Blender and three.js): centre, radius, forward "

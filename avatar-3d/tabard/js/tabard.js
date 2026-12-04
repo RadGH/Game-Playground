@@ -447,11 +447,29 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (was.showHelm !== display.showHelm) { jobs.push(attach('head', worn.head || null)); if (paints('head')) jobs.push(paint()); }
     if (was.showCape !== display.showCape) { jobs.push(attach('back', worn.back || null)); if (paints('back')) jobs.push(paint()); }
     await Promise.all(jobs);
-    hairRule(); applyCovers();
+    hairRule(); applyCovers(); capeRule();
   }
 
   // ---- animation
   const fingers = Object.values(bones).filter(b => /^(index|middle|ring|pinky|thumb)_0[123]_/.test(b.name));
+  // A hand that holds something closes round it (owner G5 2026-12-03, ref g-6 / g-7: the calm posture opened every hand,
+  // so a mace handle ran past open fingers instead of through a fist): the library Sword_Idle fist (fingers only; the
+  // left hand mirrored, as in anims-extra.js), put on after calm in update() for each hand holding an item (gripHands).
+  const FIST = {};
+  {
+    const c = A.clips.find(x => x.name === 'Sword_Idle');
+    for (const tr of c?.tracks || []) {
+      const [bn, pr] = tr.name.split('.'); if (pr !== 'quaternion' || !/^(index|middle|ring|pinky|thumb)_0[123]_r$/.test(bn)) continue;
+      const q = new THREE.Quaternion().fromArray(tr.values, 0); FIST[bn] = q; FIST[bn.slice(0, -1) + 'l'] = new THREE.Quaternion(q.x, -q.y, -q.z, q.w);
+    }
+  }
+  function gripHands() {   // which hands hold an item now: a held prop's holder hangs on hand_r / hand_l (a shield on lowerarm_l)
+    const h = { r: false, l: false };
+    for (const slot of ['mainhand', 'offhand']) for (const o of attached[slot] || []) {
+      const b = o.parent?.name || ''; if (/^hand_r$/.test(b)) h.r = true; else if (/^(hand_l|lowerarm_l)$/.test(b)) h.l = true;
+    }
+    return h;
+  }
   const mixer = new THREE.AnimationMixer(root);
   const pelvisRest = bones.pelvis.position.clone();
   const clips = new Map();
@@ -530,7 +548,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (slot === 'mainhand') holdPole = false;
     for (let i = flaps.length - 1; i >= 0; i--) if (!flaps[i].holder.parent) flaps.splice(i, 1);
     const it = id && shown(slot) && D.items.items[id];   // a hidden helmet / cape: nothing attached (and no cloth)
-    if (!it?.attach && !it?.fal) { if (slot === 'head') hairRule(); return; }
+    if (!it?.attach && !it?.fal) { if (slot === 'head') hairRule(); if (slot === 'back') capeRule(); return; }
     const fi = it.fal && D.fal.items[it.fal];
     if (it.fal && !fi) { console.warn('Tabard: no fal item', it.fal); return; }
     // one item may wear several props (the full tabard: chest panels + belt flaps): each is loaded and seated the same way
@@ -621,7 +639,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       }
     }
     if (slot === 'mainhand' && !list.length) holdPole = false;
-    attached[slot] = list; hairRule(); hideRule();
+    attached[slot] = list; hairRule(); hideRule(); capeRule();
     if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
   }
 
@@ -686,6 +704,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     const meshes = []; inner.traverse(o => { if (o.isMesh) meshes.push(o); });
     const v = new THREE.Vector3();
     for (const m of meshes) {
+      for (let o = m; o && o !== inner; o = o.parent) if (/^(front|back)$/.test(o.name)) { m.userData.flapPart = o.name; break; }   // (capeRule)
       const pos = m.geometry.attributes.position, pts = [];
       for (let i = 0; i < pos.count; i++) pts.push(v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).clone());
       const top = Math.max(...pts.map(p => p.z)), bottom = Math.min(...pts.map(p => p.z)), tops = pts.filter(p => p.z > top - 0.01);
@@ -808,6 +827,13 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       const hw = D.items.items[worn[slot]]?.hideWith; const hide = !!hw && hw.some(g => showing.has(g));
       for (const h of list) h.visible = !hide;
     }
+  }
+  // A cape worn over a tabard: the tabard's hanging BACK flap is left off (owner round G 2026-12-03, ref owner-g-5: the
+  // Stag Herald cape and the back flap clipped through each other); the front flap and the chest panels stay. Works on
+  // the flap's 'back' node, whether it hangs on a hinge (flapHang) or is a cloth sheet.
+  function capeRule() {
+    const cape = display.showCape && !!worn.back && (attached.back || []).length > 0;
+    for (const h of attached.tabard || []) if (/flap/.test(h.name)) h.traverse(o => { if (o !== h && (o.name === 'back' || o.userData.flapPart === 'back')) o.visible = !cape; });
   }
   function hairRule() {   // a head item's `hair` rule: 'hide' | 'under' | 'keep' (old data: hidesHair = 'hide')
     const head = display.showHelm ? worn.head : null;   // a hidden helmet: the hair as with no hat (F12)
@@ -938,6 +964,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         for (const c of clips.values()) { const a = mixer.existingAction(c); if (a?.isRunning() && HOLD_CLIPS.test(c.name)) w += a.getEffectiveWeight(); }
         if (w > 0.001) poseHold(Math.min(1, w));
       }
+      { const gh = gripHands(); for (const n in FIST) if (gh[n.at(-1)] && bones[n]) bones[n].quaternion.copy(FIST[n]); }   // G5: fists round held items
       if (hangers.length) hangAll(dt); else group.updateMatrixWorld(true);   // bones placed once for cloth + hair
       if (riders.length) rideAll();
       if (flaps.length) flapAll(dt);

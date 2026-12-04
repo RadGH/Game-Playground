@@ -9,6 +9,7 @@ import { FACE_OPTIONS, defaultLook } from './face.js';
 import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, presetJSON, TRAVELLER_KEY, displayOf } from './preset.js';
 import { fmt } from '../../../shared/format.js';
 import { bannerPage } from './banner-page.js';
+import { avatarPage } from './avatar-page.js';
 import { padNav } from './pad-nav.js';
 import { addAnims } from './anims-extra.js';
 import { CLOTH_STYLE, setClothWind } from './cloth.js';
@@ -107,7 +108,8 @@ async function showDress() {
     if (dress.roam !== 'stand' && roamStep(a, roam, dt)) return;
     // a one-shot that has finished plays again after a short pause, so a picked attack keeps showing
     const act = a._mixer._actions.find(x => x.isRunning() || (x.enabled && x.getEffectiveWeight() > 0.99));
-    if (act && act.loop === THREE.LoopOnce && act.time >= act.getClip().duration - 1e-3) { waitAgain += dt; if (waitAgain > 0.8) { waitAgain = 0; a.play(dress.clip, 0.2); } } else waitAgain = 0;
+    // (a one-shot that settled back into the idle by itself — js/anims-extra.js — counts as finished)
+    if (a._extra?.settled === dress.clip || (act && act.loop === THREE.LoopOnce && act.time >= act.getClip().duration - 1e-3)) { waitAgain += dt; if (waitAgain > 0.8) { waitAgain = 0; a.play(dress.clip, 0.2); } } else waitAgain = 0;
   };
   const atlas = $('#d-atlas'); atlas.replaceChildren(a.canvas);
   loading(false); drawDress(); if (!r) keepLook(); else drawLookNote();
@@ -169,7 +171,10 @@ function wireSections(root, openSet, changed) {
 const MAT_NAMES = { cloth: 'Cloth', leather: 'Leather', mail: 'Mail', plate: 'Plate' };
 // weapon kinds for the hands' filter (anims-catalog.js weaponKind), in the order they are offered
 const KIND_NAMES = { sword: 'Swords', haft: 'Axes and maces', dagger: 'Daggers', spear: 'Spears', staff: 'Staffs', wand: 'Wands', bow: 'Bows',
-  crossbow: 'Crossbows', twohander: 'Two-handed', shield: 'Shields', orb: 'Orbs', tome: 'Books', lantern: 'Lanterns', quiver: 'Quivers' };
+  crossbow: 'Crossbows', twohander: 'Two-handed', massive: 'Massive', shield: 'Shields', orb: 'Orbs', tome: 'Books', lantern: 'Lanterns', quiver: 'Quivers' };
+// Massive weapons (owner G11 2026-12-03: the big-headed two-handers, items.json `massive`) have their own chip; they still
+// animate as two-handers (weaponKind)
+const kindOf = (id, it) => it?.massive ? 'massive' : weaponKind(id, it?.name);
 /** Show: helmet, cape, face cover (F12). Live on the character (setDisplay), kept in the look. */
 function drawShow(a) {
   const d = dress.display, cover = faceCoverOf(D, a.worn.head);
@@ -200,7 +205,7 @@ function drawShow(a) {
 function passes(id, slot) {
   const it = D.items.items[id];
   if (dress.mat !== 'all' && ARMOUR_SLOTS.includes(slot) && it.material !== dress.mat) return false;
-  const k = dress.kinds[slot]; if (k && k !== 'all' && weaponKind(id, it.name) !== k) return false;
+  const k = dress.kinds[slot]; if (k && k !== 'all' && kindOf(id, it) !== k) return false;
   return words(it.name);
 }
 const words = name => !dress.find.trim() || dress.find.toLowerCase().split(/\s+/).filter(Boolean).every(w => name.toLowerCase().includes(w));
@@ -234,7 +239,7 @@ function drawGear(a) {
     sum.append(nm, pk, n); det.append(sum);
     const body = document.createElement('div'); body.className = 'tb-acc-body';
     if (slot === 'mainhand' || slot === 'offhand') {   // weapon kinds present in this hand
-      const kinds = [...new Set(all.map(([id, it]) => weaponKind(id, it.name)).filter(Boolean))].sort((x, y) => Object.keys(KIND_NAMES).indexOf(x) - Object.keys(KIND_NAMES).indexOf(y));
+      const kinds = [...new Set(all.map(([id, it]) => kindOf(id, it)).filter(Boolean))].sort((x, y) => Object.keys(KIND_NAMES).indexOf(x) - Object.keys(KIND_NAMES).indexOf(y));
       if (kinds.length > 1) {
         const row = document.createElement('div'); row.className = 'tb-chips tb-kinds'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', `${D.items.slots[slot].name}: kind`);
         chipsInto(row, [['all', 'All'], ...kinds.map(k => [k, KIND_NAMES[k] || k])], k => k === dress.kinds[slot], k => { dress.kinds[slot] = k; drawGear(a); });
@@ -308,7 +313,8 @@ function drawMotion(a) {
   chipsInto($('#d-speed'), SPEEDS, k => k === dress.speed, k => { dress.speed = k; a._mixer.timeScale = k; });
   $('#d-clip-now').textContent = clipLabel(dress.clip);
 }
-/** Hair: 25 style chips + colour swatches, driving the look's hair (api.setLook keeps the rest of the look). */
+/** Hair: the style chips in three groups + colour swatches, driving the look's hair (api.setLook keeps the rest of the look). */
+const HAIR_GROUPS = [['masculine', 'Masculine'], ['feminine', 'Feminine'], ['neutral', 'Neutral']];
 function drawHair(a) {
   const H = a.layers.hair; if (!H) return;
   const cur = () => dress.hair || a.look?.hair || { id: H.id || 'bald', color: '#3b2618' };
@@ -317,7 +323,18 @@ function drawHair(a) {
     const u = new URL(location.href); u.searchParams.set('hair', h.id); u.searchParams.set('hairColor', h.color); history.replaceState(null, '', u);
     drawHair(a); drawDressStats(a); keepLook();
   };
-  chipsInto($('#d-hair'), Object.entries(H.styles).map(([id, st]) => [id, st.name]), id => id === (H.id || 'bald'), id => pick({ ...cur(), id }));
+  // round G (G14): the styles in three lists — Masculine / Feminine / Neutral (data/hair.json `group`); any style fits
+  // either body, the groups only help finding one
+  const on = id => id === (H.id || 'bald');
+  $('#d-hair').replaceChildren(...HAIR_GROUPS.flatMap(([g, title]) => {
+    const list = Object.entries(H.styles).filter(([, st]) => (st.group || 'neutral') === g).map(([id, st]) => [id, st.name]);
+    if (!list.length) return [];
+    const h = document.createElement('h3'); h.className = 'tb-hair-h'; h.textContent = title;
+    const chips = document.createElement('div'); chips.className = 'tb-chips tb-hair'; chips.dataset.group = g;
+    chipsInto(chips, list, on, id => pick({ ...cur(), id }));
+    return [h, chips];
+  }));
+  $('#d-hair-note').textContent = `Its own layer: ${Object.keys(H.styles).length} styles, any colour, on either body. Tails and long hair swing; under a hat the hair tucks in.`;
   pickLabel($('#d-hair-pick'), H.styles[H.id || 'bald']?.name || 'None', cur().color);
   $('#d-hair-color').replaceChildren(...HAIR_COLORS.map(([name, hex]) => {
     const b = document.createElement('button'); b.className = 'tb-swatch' + (cur().color === hex ? ' on' : '');
@@ -442,6 +459,10 @@ const BP = bannerPage({ D, view, T, $, chip, chipsInto, clearStage, loading,
   setBannerInLook: b => { if (!dress.preset) dress.preset = migratePreset(null, D); dress.preset = normalizePreset({ ...dress.preset, banner: b }); storeSet(presetJSON(dress.preset)); T.preset = dress.preset; },
   goTab: tab => setTab(tab),
 });
+
+// ------------------------------------------------------------------ avatar portraits (js/avatar-page.js, js/portrait.js)
+const AV = avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setTick: fn => { tick = fn; },
+  getPreset: () => dress.preset || migratePreset({ body: dress.body, set: dress.set || 'plate' }, D) });
 
 // ------------------------------------------------------------------ comparison
 const loader = new GLTFLoader();
@@ -570,9 +591,10 @@ function drawCrowd(fps) {
 }
 
 // ------------------------------------------------------------------ tabs
-const SHOW = { dress: showDress, sets: showSets, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd };
+const SHOW = { dress: showDress, sets: showSets, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd, avatar: AV.showAvatar };
 async function setTab(tab) {
   T.ready = false; T.tab = tab;
+  document.body.classList.toggle('av-on', tab === 'avatar');   // the portrait covers the 3D stage on the Avatar tab
   for (const b of document.querySelectorAll('.tb-tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
   for (const p of document.querySelectorAll('.tb-pane')) p.classList.toggle('on', p.dataset.pane === tab);
   const u = new URL(location.href); u.searchParams.set('tab', tab); history.replaceState(null, '', u);

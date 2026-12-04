@@ -218,5 +218,9 @@ for tri in FM["face_tris"]:
 idx = ndi.distance_transform_edt(~fcov, return_distances=False, return_indices=True)
 face = face[idx[0], idx[1]]
 os.makedirs(os.path.join(T, "models", body), exist_ok=True)
-Image.fromarray((np.clip(face, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(T, "models", body, "face.webp"), "WEBP", quality=90, method=6)
+# the painted mouth onto the head's real lips (round G, G8: the man's painting had it 1.2 cm high) — tools/mouth_fit.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mouth_fit
+face = mouth_fit.fit(face, body)
+Image.fromarray((np.clip(face, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(T, "models", body, "face.webp"), "WEBP", quality=90, method=6, exif=mouth_fit.exif_mark())
 print(f"RES wrote models/{body}/face.webp ({100 * fcov.mean():.0f}% of the square is face)")

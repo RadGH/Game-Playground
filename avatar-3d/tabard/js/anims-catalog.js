@@ -65,8 +65,10 @@ export const EXTRA = {
   fall: C('bare', 'dead', 'Fall down', 'Hits & falls', 'keep', { tone: 'full' }),
   standUp: C('bare', 'standUp', 'Get back up', 'Hits & falls', 'keep', { tone: 'full' }),
   // ---- one-handed sword
-  slash: C('sword', 'slash', 'Slash', 'Sword', 'one'),
-  slashBack: C('sword', 'slashBack', 'Backhand slash', 'Sword', 'one'),
+  // slash, slashBack and the two-handers marked 'strike' are authored in js/anims-strike.js (owner round G: Chibi's were too
+  // quick, ended in an A-pose, flipped or matched each other); the rest are Chibi 2.6's
+  slash: C(null, null, 'Slash', 'Sword', 'one', { strike: true }),
+  slashBack: C(null, null, 'Backhand slash', 'Sword', 'one', { strike: true }),
   overhead: C('sword', 'overhead', 'Overhead cut', 'Sword', 'one'),
   thrust: C('sword', 'thrust', 'Thrust', 'Sword', 'one'),
   arcCut: C('sword', 'arcCut', 'Rising arc', 'Sword', 'one'),
@@ -91,9 +93,10 @@ export const EXTRA = {
   staffSwing: C('staff', 'sweep', 'Staff swing', 'Staff', 'two', { gap: 0.4 }),
   // ---- wand, orb, tome
   castPoint: C('wand', 'castPoint', 'Wand flick', 'Wand, orb & tome', 'one'),
-  wandCast: C('wand', 'cast', 'Wand cast', 'Wand, orb & tome', 'one'),
-  orbCast: C('orb', 'cast', 'Orb cast', 'Wand, orb & tome', 'focus'),
-  orbChannel: C('orb', 'channel', 'Orb channel', 'Wand, orb & tome', 'focus'),
+  // main: cast with the main (right) hand — Chibi's casting hand is its left (owner round G: the off hand may hold a shield)
+  wandCast: C('wand', 'cast', 'Wand cast', 'Wand, orb & tome', 'one', { main: true }),
+  orbCast: C('orb', 'cast', 'Orb cast', 'Wand, orb & tome', 'focus', { main: true }),
+  orbChannel: C('orb', 'channel', 'Orb channel', 'Wand, orb & tome', 'focus', { main: true }),
   castBook: C('book', 'castBook', 'Read a spell', 'Wand, orb & tome', 'focus'),
   // ---- bow and crossbow
   bow: C('bow', 'shoot', 'Bow: draw, hold, loose', 'Bow & crossbow', 'bow'),
@@ -103,13 +106,13 @@ export const EXTRA = {
   bash: C('shield', 'bash', 'Shield bash', 'Shield', 'shield'),
   block: C('shield', 'block', 'Shield block', 'Shield', 'shield'),
   // ---- two-handers (great sword, great axe, maul)
-  twohand: C('heavy', 'twinSlam', 'Two-handed swing', 'Two-handers', 'two', { gap: -0.1 }),
+  twohand: C(null, null, 'Two-handed swing', 'Two-handers', 'two', { strike: true }),
   slam: C('heavy', 'slam', 'Slam', 'Two-handers', 'two', { gap: -0.1 }),
-  sweep: C('heavy', 'sweep', 'Sweep', 'Two-handers', 'two', { gap: -0.1 }),
-  spinSweep: C('heavy', 'spinSweep', 'Spinning sweep', 'Two-handers', 'two', { gap: -0.1, tone: 'spin' }),
-  whirl: C('heavy', 'whirl', 'Whirl', 'Two-handers', 'two', { gap: -0.1, tone: 'spin' }),
-  overhead2h: C('heavy', 'overhead', 'Overhead cleave', 'Two-handers', 'two', { gap: -0.1 }),
-  smash2h: C('heavy', 'smash', 'Crushing blow', 'Two-handers', 'two', { gap: -0.1 }),
+  sweep: C(null, null, 'Sweep', 'Two-handers', 'two', { strike: true }),
+  spinSweep: C(null, null, 'Spinning sweep', 'Two-handers', 'two', { strike: true }),
+  whirl: C(null, null, 'Whirl', 'Two-handers', 'two', { strike: true }),
+  overhead2h: C(null, null, 'Overhead cleave', 'Two-handers', 'two', { strike: true }),
+  smash2h: C(null, null, 'Crushing blow', 'Two-handers', 'two', { strike: true }),
   // ---- dual wield
   dual: C('dual', 'dualCross', 'Cross cut, both blades', 'Dual wield', 'dual'),
   dualR: C('dual', 'dualSlashR', 'Main-hand cut', 'Dual wield', 'dual'),
@@ -198,7 +201,7 @@ export function weaponKind(id, name = '') {
   if (/tome|codex|folio|grimoire|book/.test(s)) return 'tome';
   if (/xbow|crossbow|arbalest|repeater/.test(s)) return 'crossbow';
   if (/\bbow|_bow|recurve|longbow|flatbow|sunbow/.test(s)) return 'bow';
-  if (/gsword|gaxe|ghammer|great|claymore|maul|sledge|bardiche|longaxe|war pick/.test(s)) return 'twohander';
+  if (/(^|[^a-z])g(sword|axe|hammer)|great|claymore|maul|sledge|bardiche|longaxe|war pick/.test(s)) return 'twohander';
   if (/spear|partisan|harpoon|glaive|halberd|(^|[^a-z])pike|(^|[^a-z])lance/.test(s)) return 'spear';   // not the 'pike' in 'spiked'
   if (/staff|stave/.test(s)) return 'staff';
   if (/lantern|torch/.test(s)) return 'lantern';

@@ -9,14 +9,17 @@
 // actualSpeed / RUN.speed) sees no skating. The legs reach their planned feet by two-bone IK; the measured miss is kept
 // in clip.userData.metrics (tests/anim-round.mjs checks it).
 export const RUN = {
-  cycle: 0.7,           // s for two steps (~171 steps a minute)
-  speed: 3.1,           // m/s on the man's leg (scaled per body)
-  duty: 0.36,           // share of the cycle a foot is on the ground
-  ahead: 0.30,          // m the ball lands ahead of the hips
-  lift: 0.30,           // m the ball rises at most behind the body (heel kicks up toward the seat)
+  // owner round G15 (2026-12-03, from Oathwild's camera): "a little too fast — longer strides, slower". Planned for a
+  // faster ground speed with longer strides, so a game running at 6.2 m/s plays it at 1.3× (~190 steps a minute) instead
+  // of 2× (was cycle 0.7 s at 3.1 m/s: ~340 steps a minute in Oathwild)
+  cycle: 0.82,          // s for two steps (~146 steps a minute at 1×)
+  speed: 4.8,           // m/s on the man's leg (scaled per body): a 3.9 m stride
+  duty: 0.22,           // share of the cycle a foot is on the ground (a longer flight between steps)
+  ahead: 0.33,          // m the ball lands ahead of the hips
+  lift: 0.34,           // m the ball rises at most behind the body (heel kicks up toward the seat)
   leanHips: 9,          // deg the pelvis tips forward
   leanChest: 19,        // deg the chest leans forward (world)
-  hipsUpDown: 0.03,     // m the hips rise and fall (each way)
+  hipsUpDown: 0.036,    // m the hips rise and fall (each way)
   hipsDrop: 0.085,      // m the hips sit below standing on average (knees soft: the legs reach every planned foot)
   hipsTwist: 10,        // deg the pelvis turns toward the forward leg
   chestTwist: 9,        // deg the chest turns the other way (world): ~19° between them
@@ -101,9 +104,10 @@ export function buildRun({ S, R, cal, hinge, ik2, solveLocals, relocal, handPose
       const swing = (s === 'r' ? -1 : 1) * Math.cos(cy - 0.3);  // +1 = forward
       const fwd = 0.78 * swing + 0.06;
       const el = 1.4 + 0.3 * Math.max(0, swing) - 0.25 * Math.max(0, -swing);   // straighter going back (hand by the hip), bent coming forward
-      const abd = 0.2 + 0.05 * Math.max(0, -swing);
-      const across = 0.22 * Math.max(0, swing);
-      const Du = Q().setFromAxisAngle(V(0, 1, 0), -sg * across).multiply(Q().setFromAxisAngle(V(0, 0, 1), -sg * abd)).multiply(Q().setFromAxisAngle(V(1, 0, 0), -fwd));
+      // (G15: "the arms are way too close to the body" from behind — carried further out from the trunk, elbows out)
+      const abd = 0.3 + 0.05 * Math.max(0, -swing);   // (out from the trunk: the sign was inward before G15, the body clearance pushed it back to the side)
+      const across = 0.06 * Math.max(0, swing);
+      const Du = Q().setFromAxisAngle(V(0, 1, 0), -sg * across).multiply(Q().setFromAxisAngle(V(0, 0, 1), sg * abd)).multiply(Q().setFromAxisAngle(V(1, 0, 0), -fwd));
       const De = Du.clone().multiply(Q().setFromAxisAngle(V(1, 0, 0), -el));
       const Dh = De.clone().multiply(Q().setFromAxisAngle(V(0, 0, 1), sg * 0.2)).multiply(Q().setFromAxisAngle(V(1, 0, 0), 0.15));
       tw['upperarm_' + s] = chestQ.clone().multiply(Du).multiply(cal['upperarm_' + s]);
@@ -117,7 +121,7 @@ export function buildRun({ S, R, cal, hinge, ik2, solveLocals, relocal, handPose
     const m = { feet: {}, reach: 0 };
     for (const [s, p] of [['r', ph], ['l', (ph + 0.5) % 1]]) {
       const ft = footAt(s, p);
-      m.reach += ik2(W, S, 'thigh_' + s, 'calf_' + s, 'foot_' + s, ft.ank, V(0.25 * (s === 'l' ? 1 : -1), 0, 1), hinge['thigh_' + s]);
+      m.reach += ik2(W, S, 'thigh_' + s, 'calf_' + s, 'foot_' + s, ft.ank, V(-0.07 * (s === 'l' ? 1 : -1), 0, 1), hinge['thigh_' + s]);   // knees over the feet, a touch inward (G15: they read bow-legged)
       S.setBone(W, 'foot_' + s, ft.rot.clone().multiply(R['foot_' + s].q));
       m.feet[s] = { planted: ft.planted, ball: ft.ball.toArray(), pitch: ft.pitch };
     }

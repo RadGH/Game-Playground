@@ -1,5 +1,5 @@
 {
- "_doc": "Faction armour (F6, 2026-12-03): one guard set per armour type, reskinned for every faction in data/factions.json by recolouring its finished paintings (tools/faction_tint.py; no new shapes or paintings). picks.<type>: set = the set it reskins; outfits = its body paintings; props = its props (each gets models/props/<prop>_<faction>.glb); anchors = colours of the painting (sampled with faction_tint.py palette) and what each becomes: keep, a faction colour (primary / secondary / accent), a #hex, or {mix: [colour, share]} (part way: steel tinted with the faction colour). The FIRST anchor of each target is the reference (lands exactly on the target), the others of that target keep their light / dark offset from it. Items, sets and props are written by tools/faction-armour.mjs.",
+ "_doc": "Faction armour (F6, 2026-12-03): one guard set per armour type, reskinned for every faction in data/factions.json by recolouring its finished paintings (tools/faction_tint.py; no new shapes or paintings). picks.<type>: set = the set it reskins; outfits = its body paintings; props = its props (each gets models/props/<prop>_<faction>.glb); anchors = colours of the painting (sampled with faction_tint.py palette) and what each becomes: keep, a faction colour (primary / secondary / accent), a #hex, or {mix: [colour, share]} (part way: steel tinted with the faction colour). The FIRST anchor of each target is the reference (lands exactly on the target), the others of that target keep their light / dark offset from it. Items, sets and props are written by tools/faction-armour.mjs. propAnchors.<prop>: anchors for one prop instead of the body ones (Stonereach: the iron shoulder domes enamelled in the faction colour, else the mail guard read grey from a distance).",
  "picks": {
   "plate": {
    "set": "highmoor",
@@ -235,7 +235,85 @@
      ],
      "to": "keep"
     }
-   ]
+   ],
+   "propAnchors": {
+    "pauldrons_stonereach": [
+     {
+      "rgb": [
+       57,
+       48,
+       45
+      ],
+      "to": {
+       "mix": [
+        "primary",
+        0.6
+       ]
+      }
+     },
+     {
+      "rgb": [
+       93,
+       79,
+       63
+      ],
+      "to": {
+       "mix": [
+        "primary",
+        0.6
+       ]
+      }
+     },
+     {
+      "rgb": [
+       174,
+       105,
+       49
+      ],
+      "to": "secondary"
+     },
+     {
+      "rgb": [
+       125,
+       71,
+       32
+      ],
+      "to": "secondary"
+     },
+     {
+      "rgb": [
+       223,
+       161,
+       97
+      ],
+      "to": "secondary"
+     },
+     {
+      "rgb": [
+       156,
+       117,
+       87
+      ],
+      "to": "secondary"
+     },
+     {
+      "rgb": [
+       80,
+       45,
+       24
+      ],
+      "to": "keep"
+     },
+     {
+      "rgb": [
+       9,
+       6,
+       6
+      ],
+      "to": "keep"
+     }
+    ]
+   }
   },
   "leather": {
    "set": "redfern",

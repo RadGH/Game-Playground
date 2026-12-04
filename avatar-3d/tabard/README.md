@@ -1,5 +1,22 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Round G props (2026-12-03, owner feedback G3 / G4 / G5 / G6 / G7 / G10 / G11 / G13):** helmets no longer show their
+> **eye slits twice** (the bake now takes each spot from the painting that faces it most squarely, the front painting first
+> on head pieces — all 28 head pieces re-baked from their own paintings, none repainted); **weapons sit in a closed fist**
+> (a hand holding something closes round it, and every grip was moved to the fist's middle: 186 held items within 1.2 cm,
+> new qa.sh step); **belts hug the waist** (fitted across and front-to-back per body, room kept only over the front of the
+> thighs); the **hooded cloaks' lowered hood** has a rounded, folded top that follows the back (no flat board behind the
+> shoulders); **Massive weapons** — the big-headed two-handers, kept as they are (flags `massive`, `noDualWield`,
+> `minBodySize: 'large'`), each with a regular two-handed copy with a sensible head (`<id>_2h`, same painting); the
+> **crossbows** rebuilt as slim traditional crossbows (tiller, thin curved prod, string to a nut, trigger lever, bolt,
+> stirrup on the arbalest) and repainted; **Starweaver** and **Hooded pilgrim** wear new-style robes, belts, bracers and
+> cuffed gloves and boots (hat and hood kept); a **crimson face mask** for Nightjar. Shots `shots/round-g-props/`;
+> WORKFLOW §2q.
+>
+> **Round G (2026-12-03, owner feedback G8 / G14 / G12):** the man's **mouth sits on his lips** (it was painted 1.2 cm
+> high, so from the side it read as a moustache) and every **beard starts right under the nose** (goatee rebuilt);
+> **10 new fantasy hair styles** (35 in all) listed as Masculine / Feminine / Neutral; a new **Avatar** tab and
+> `js/portrait.js`: the character in a portrait frame (dialog, party frame, nameplate) for games. README "Round G".
 > **Status:** 2026-12-03 (checklist item 2 + F6 + F11) — **16 armour sets** (12 new: Moonquill, Sunmantle, Thornbloom,
 > Redfern, Saltwind, Copperwick, Ironhorn, Seawarden, Duneguard, Crownwall, Blackthorn, Stormvane — table in "Armour
 > sets"), **faction armour** (Highmoor / Stonereach / Redfern / Moonquill recoloured for all six factions: Factions tab),
@@ -304,6 +321,30 @@ qa-poke cases with a weapon held (robe, belts, the glove cuff vs the bent wrist)
 `node avatar-3d/tabard/tests/anim-round.mjs idles` → `shots/weapon-idles/<weapon>_old_vs_new.png` (front, side,
 three-quarter; both bodies) and `strip_<idle>.png` (one loop).
 
+### Round G animation fixes (2026-12-03, checklist G9 + G15) and cape / mask rules (G1, G2)
+
+Owner round G: the sword + shield Slash ended in an A-pose and froze; Slash and Backhand were too quick; the 2h Overhead
+Cleave started with the arm bent fully backwards; the 2h Crushing Blow flipped the weapon mid-swing; 2h Swing and Slam looked
+the same; the 2h Sweep's off hand let go; the spins held the blade close in; one frame of exploding triangles at a 2h swing's
+start; the orb channel turned the right hand inside out; casts used the off (shield) hand; the new run (seen from Oathwild's
+camera) hugged the arms to the body, was too fast and bow-legged.
+
+| What | Now |
+|---|---|
+| One-shots | Every one-shot (extra clips and the library's attack / cast / punch / hit / use) **settles back into the idle the hands call for** when it ends — the weapon idle when there is one — and keeps breathing. `x.settled` says which one just did; the dressing room plays it again after 0.8 s. A fall / death stays down. `addAnims(t, { settle: false })` opts out. |
+| Authored strikes | `slash`, `slashBack`, `twohand` (Swing: from above the LEFT shoulder down past the RIGHT leg), `overhead2h` (lifted in front, over the head, straight down), `smash2h` (cocked over the right shoulder, into the ground in front, deep in the knees), `sweep`, `spinSweep`, `whirl` are built from key poses in `js/anims-strike.js` (Chibi's were too quick or flipped). Wind-up, a step, hips and chest twisting, follow-through, 1.3–1.7 s; both hands on the grip for two-handers; spins keep the blade far out. `slam` stays Chibi's (straight down, as the owner liked). |
+| Exploding triangles | A hand bone's turn grew past unit length inside the clip builder (three.js inverts a turn by its conjugate, so 0.1 % too long compounded over hundreds of steps): finger tips 500 000× too long for a frame. Every turn is now kept unit length (`setBone`, `toClip`), and **qa-anim fails on any vertex moving more than 0.6 m (body) / 1.5 m (held item) in 1/60 s**. |
+| Casts with the main hand | `wandCast`, `orbCast`, `orbChannel` copy Chibi's casting (left) arm onto the right arm without mirroring; the off arm (a shield, an orb) keeps the idle's pose. The library's `cast` / `channel` cast with the left hand: with the extras on they play a mirrored copy. `castPoint` and `castBook` already used the right hand. |
+| Inside-out hand | The forearm's half of the wrist twist is read the way round nearest the last frame's (a twist just past 180° read as −179° flipped it). |
+| Run (G15) | Planned at 4.8 m/s with a 3.9 m stride (cycle 0.82 s): Oathwild at 6.2 m/s plays it at 1.3× (~190 steps a minute) instead of 2× (~340). Arms carried out from the trunk (their sideways angle had the wrong sign; the body clearance had pushed them back against the side), knees over the feet (the knee aim pointed out). Foot slide still 0.3–0.5 cm per step. |
+| Cape + tabard (G1) | With a cape showing, the tabard's hanging back flap is left off (`capeRule` in js/tabard.js); the front flap and chest panels stay. |
+| Nightjar masks (G2) | Face cover open takes the mask off (`open.hide` in data/item-traits.json); visors still tip up. |
+
+Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1.2 s after it ends), `swing_vs_slam_*_after.png`
+(front + side, both bodies), `gait_run_*.png` / `gait_walk_*.png` (from behind at Oathwild's camera), `shots/cape-tabard/`,
+`shots/face-covers/`. Checks: `node avatar-3d/tabard/tests/anim-fixes-g.mjs before|after|swingslam|gait|zoom`,
+`tests/qa-cape-tabard.mjs`, qa-anim (vertex jumps + the round-G chains), page test "round G". WORKFLOW §2o.
+
 ## Files
 
 | Path | What |
@@ -326,7 +367,9 @@ three-quarter; both bodies) and `strip_<idle>.png` (one loop).
 | `js/preset.js`, `tests/preset.test.js` | the shared appearance preset (WORKFLOW §2e): `migratePreset`, `resolvePreset`, `presetFromTabard`, `tabardLook`, `chibiLook`; v3 display toggles `displayOf` / `displayDiff` |
 | `js/traits.js`, `data/item-traits.json` | each armour piece's material (cloth / leather / mail / plate) and each head prop's face cover (visor, mask, fixed), merged into the items at load (see "Show helmet, cape, face cover") |
 | `tests/qa-face-covers.mjs`, `tests/qa-dress-panel.mjs` | face covers closed / open on both bodies (front, side, low, attack) → `shots/face-covers/`; the dressing panel on desktop + phone → `shots/dress-panel/` |
-| `js/hair.js`, `data/hair.json` | the hair layer: `createHair(ctx)` → `{ set({id, color} \| null), setHead(headItemId \| null), update(dt), settle(), stats(), dispose(), id, styles, ready }`; the 25 styles (+ aliases for the other Chibi ids) |
+| `js/hair.js`, `data/hair.json` | the hair layer: `createHair(ctx)` → `{ set({id, color} \| null), setHead(headItemId \| null), update(dt), settle(), stats(), dispose(), id, styles, ready }`; the 35 styles (+ aliases for the other Chibi ids), each with a `group` (masculine / feminine / neutral) |
+| `js/portrait.js`, `js/avatar-page.js` | portraits (round G): `createPortraitRig({ THREE, renderer })` → `{ render(tabard, opts) → canvas, measure(), dispose() }`, `renderPortrait(tabardOrLook, opts)`, `PORTRAIT_PRESETS` (dialog / party / nameplate); the Avatar tab |
+| `tools/mouth_fit.py`, `tests/qa-face-shots.mjs` | the man's painted mouth moved onto his lips (head_clean.py runs it); face close-ups per look, front / three-quarter / side |
 | `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie) |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
 | `tests/qa-hair.mjs` | hair sheets (`shots/qa/hair_<body>.png`), hair through headwear (`build/qa_hair_hats.json`), hair + cloth stability (`build/qa_hair_physics.json`) — part of `tools/qa.sh` |
@@ -475,6 +518,49 @@ their long lists the same way (open on a wide screen, folded on a phone). A cont
 Links: `?mat=plate`, `?q=sallet`, `?open=outfit,head,motion`, `?helm=0&cape=0&face=1` (with every older parameter).
 Materials: an item's own `material`, else `data/item-traits.json` (rules in its `_doc`); every armour piece has one
 (`tests/preset.test.js`).
+
+## Round G — face, hair, portraits (2026-12-03, owner feedback G8, G14, G12)
+
+**Mouth and beards (G8).** The owner: from the side the man's mouth looked like a moustache, and beards left a bare
+spot under the nose. Measured on the head itself (the face layer lit and drawn into its own texture square): the man's
+lips meet at v 0.736 of the face picture, but the painting had its lip line at 0.698 — 1.2 cm higher, on the front of
+the upper lip. `tools/mouth_fit.py` moves the painted mouth down onto the lips (the strip under the nose becomes bare
+skin); `tools/head_clean.py` runs it whenever the face is rebuilt. The lip landmarks in `models/<body>_face.json` were
+wrong on both bodies too (the groove search found the upper lip's front); `tb_face.py` now writes the measured ones. The
+woman's painted mouth already sat on her lips (1 mm off), so her picture is unchanged. Beards (`js/face.js`): the top
+edge runs under each nostril and round the sides of the nose, so there is no bare band; the lips are cut out by their own
+shape; the goatee is a moustache joined round the mouth corners to a rounded chin patch. Look: `shots/face-fix/before.png`
+and `after.png` (every beard, five skin tones, the woman in three; `node avatar-3d/tabard/tests/qa-face-shots.mjs`).
+
+**Hair (G14).** 10 new styles: Warrior's long braid, Side-shaved braid, Wild mane, Elven long, Twin braids, Crown braid,
+Ridge mohawk, Flowing waves, Short spiky, Warrior's topknot. Built like the others (data/hair.json pieces), plus one new
+piece, `strip`: a braid lying on the scalp along a path of head angles (`closed` = a ring, the crown braid). Every style
+has a `group` — masculine, feminine or neutral — and the dressing room lists Hair in those three groups; any style fits
+either body. Under hats: `qa-hair.mjs` hats check is all clear for every new style under every helmet and hat on both
+bodies; braids and long hair swing like the old long styles. Look: `shots/hair-g/hair_male.png`, `hair_female.png`,
+`under_hats.png`. (`QA_STYLES=a,b` makes qa-hair do only those.)
+
+**Portraits (G12).** `js/portrait.js` draws a character into a picture frame with a fixed light set (warm key from the
+upper left, cool rim from behind, soft fill — Larkfield's talk-portrait lights, without its pixel-art pass). It frames
+from the real pose: the head's own vertices, the helmet and hair, the shoulder guards — measured across the picture, so
+crests, horns, wings and wide pauldrons stay inside; spare room goes to the chest, not the sky. Presets: **dialog**
+(300 × 380, head and shoulders, gilded frame), **party** (128 × 128, head, round frame), **nameplate** (260 × 76, face,
+plate frame); every value can be overridden (`yaw`, `tilt`, `fov`, `zoom`, `crop`, `frame`, `w`, `h`, `scale`,
+`background`). A game passes its own renderer (no second WebGL context) and a Tabard character, or a saved look:
+
+```js
+import { createPortraitRig, renderPortrait } from '../../avatar-3d/tabard/js/portrait.js';
+const rig = createPortraitRig({ THREE, renderer });             // once
+const pic = rig.render(hero.tabard, { preset: 'dialog' });      // a <canvas>; drawImage it or use toDataURL()
+const tag = await renderPortrait(savedLook, { preset: 'nameplate', THREE, renderer });
+```
+
+The **Avatar** tab (`?tab=avatar`) shows the chosen size large with the other two beside it; Turn, Tilt, Lens, Zoom,
+Crop and Frame fine-tune it; the Outfit and Helmet steppers walk every set (or your saved look) and every helmet;
+**Every set** lays all sets out in the chosen size to spot a bad crop; **Save picture** downloads it. The face has no
+expressions yet (it blinks), so the portrait shows the calm face. Test: `tests/avatar.spec.js`. Shots:
+`shots/avatar-tab/` (`node avatar-3d/tabard/tests/qa-avatar-shots.mjs`: every set, dialog for both bodies and party,
+plus the tab on desktop and phone).
 
 ## Rebuild
 

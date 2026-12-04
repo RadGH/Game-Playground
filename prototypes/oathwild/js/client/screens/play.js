@@ -292,11 +292,10 @@ export async function show(app, { enter = null } = {}) {
       : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'danger', fill: 0 });
     tells.set(e.who, { h, t0, seconds: e.seconds, dir, fixed: !!e.ring });
   }
-  /** D9: a shield bearer's shield flashes bright on its front where the blow landed (fx.flash: a short disc in front of it). */
+  /** D9: a shield bearer's shield sparks on its front where the blow landed. No ground shape: auto attacks draw no ground indicator (owner 2026-12-03). */
   function shieldFlash(id) {
     const u = S.units.get(id); if (!u) return;
     const f = u.facing || 0, at = { x: u.x + Math.sin(f) * 0.7, z: u.z + Math.cos(f) * 0.7 };
-    fx.flash?.('cone', { at: { x: u.x, z: u.z }, dir: { x: Math.sin(f), z: Math.cos(f) }, length: 1.6, angle: 2.1, radius: 1.6 }, '#fff3c4', 0.3);
     fx.impact([at.x, (u.y || heightAt(u.x, u.z)) + 1.1, at.z], null, 'holy', 0.8);
   }
   /** D9: a Fire Enchanted elite's burning ring — its true radius on the ground, following it (data/foes.json affixes.fire.aura). */

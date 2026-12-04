@@ -38,7 +38,7 @@ class View:
 
 
 def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=False, spread=0.015, label="", occl=None, occl_for=None,
-                 grazing=None, smooth_normals=0):
+                 grazing=None, smooth_normals=0, sharp=0, front_bias=0.0):
     """occl (optional): extra things that hide spots from the cameras but are not baked (the painted, pre-fit hands);
     occl_for(p) says whether a spot is tested against it.
     grazing (optional, (lo, hi)): spots that NO view faces better than `hi` (cosine) are painted from their well-seen
@@ -46,7 +46,17 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
     along the camera direction (the woman's shoulder tops, 2026-11-23).
     smooth_normals (passes): judge "how squarely a view sees this spot" from normals averaged over the neighbourhood.
     A decimated body is lumpy: next-door points can face 60° apart, so the best view flipped point to point and two
-    slightly misaligned paintings interleaved in stripes (the same shoulder)."""
+    slightly misaligned paintings interleaved in stripes (the same shoulder).
+    sharp (power, 0 = off): blend the views PER PIXEL by how squarely the surface there (the interpolated normal) faces
+    each camera, to this power, instead of the per-vertex weights (facing^4, interpolated across each face). Owner G13
+    2026-12-03: on helmets the front and side paintings both drew the eye slit, each where its camera saw it, and the
+    soft per-vertex blend showed both on the front corners (doubled slits). With a sharp falloff each pixel takes the
+    view it faces best and a front-view feature never smears onto a side surface; a view still counts only where its
+    camera sees the spot (the per-vertex visibility). Props use 12 (props.json bakeSharp to change, 0 = the old blend).
+    front_bias (with sharp): added to the front view's facing before the power, so the front painting keeps the surface
+    until it turns well away (~70° at 0.35). The real cause of the doubled slits: Codex's SIDE views draw the eye slit
+    and breathing holes on the helm's front corner as seen from the side, a little further back than the front view
+    ends its own — so the corner showed a second slit. Head props use 0.35 (props.json bakeFront)."""
     views = {k: View(k, meta, p) for k, p in pics.items()}
     me = obj.data; mw = obj.matrix_world
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.normal_update()
@@ -61,7 +71,7 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
         nb0 = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
         for _ in range(smooth_normals):
             fnrm = [(fnrm[i_] + sum((fnrm[j] for j in nb0[i_]), Vector())).normalized() for i_ in range(N)]
-    Wt = {k: [0.0] * N for k in views}; col = [None] * N; seen = 0; q = [0.0] * N
+    Wt = {k: [0.0] * N for k in views}; Vis = {k: [0.0] * N for k in views}; col = [None] * N; seen = 0; q = [0.0] * N
     for v in bm.verts:
         p = ppos[v.index]; n = pnrm[v.index]; best, bw = None, 0
         for k, vw in views.items():
@@ -78,7 +88,7 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
                 continue
             c = vw.sample(p)
             if c[3] < 0.5 and not alpha: continue
-            Wt[k][v.index] = f ** 4
+            Wt[k][v.index] = f ** 4; Vis[k][v.index] = 1.0
             if c[3] >= 0.5 and f > bw: best, bw = c[:3].copy(), f
         q[v.index] = bw
         if best is not None: col[v.index] = best; seen += 1
@@ -120,6 +130,7 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
     print(f"RES {label}: {seen}/{N} vertices seen by a view ({100 * seen / max(1, N):.0f}%)")
     for k in views:
         a_ = me.attributes.new("w_" + k, "FLOAT", "POINT"); a_.data.foreach_set("value", Wt[k])
+        if sharp: a_ = me.attributes.new("w_vis_" + k, "FLOAT", "POINT"); a_.data.foreach_set("value", Vis[k])
     a_ = me.attributes.new("fillw", "FLOAT", "POINT"); a_.data.foreach_set("value", fillw)
     pp = me.attributes.new("ppos", "FLOAT_VECTOR", "POINT")
     inv = mw.inverted()
@@ -146,7 +157,9 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
         def attr(name, out_="Fac"):
             n_ = nt.nodes.new("ShaderNodeAttribute"); n_.attribute_name = name; return n_.outputs[out_]
 
-        terms = []; wsum = None
+        terms = []; wsum = None; ssum = None
+        if sharp and not alpha_pass:
+            geo = nt.nodes.new("ShaderNodeNewGeometry")
         for k, vw in views.items():
             hor = m("SUBTRACT", sep.outputs["X" if vw.axis == "x" else "Y"], vw.c)
             u = m("ADD", m("MULTIPLY", hor, vw.sign * vw.ppm / vw.w), 0.5)
@@ -163,9 +176,17 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
                 key = nt.nodes.new("ShaderNodeMapRange"); key.inputs["From Min"].default_value = 0.5; key.inputs["From Max"].default_value = 0.95
                 Lk(tex.outputs["Alpha"], key.inputs["Value"])
                 w = m("MULTIPLY", attr("w_" + k), key.outputs[0])
-                terms.append((tex.outputs["Color"], w))
+                cw = w
+                if sharp:
+                    dp = nt.nodes.new("ShaderNodeVectorMath"); dp.operation = "DOT_PRODUCT"
+                    Lk(geo.outputs["Normal"], dp.inputs[0]); dp.inputs[1].default_value = tuple(vw.dir)
+                    f_ = m("MAXIMUM", dp.outputs["Value"], 0.0)
+                    if k == "front" and front_bias: f_ = m("MINIMUM", m("ADD", f_, float(front_bias)), 1.0)
+                    cw = m("MULTIPLY", m("MULTIPLY", m("POWER", f_, float(sharp)), attr("w_vis_" + k)), key.outputs[0])
+                    ssum = cw if ssum is None else m("ADD", ssum, cw)
+                terms.append((tex.outputs["Color"], cw))
             wsum = w if wsum is None else m("ADD", wsum, w)
-        norm = m("ADD", wsum, 1e-6)
+        norm = m("ADD", ssum if ssum is not None else wsum, 1e-12 if ssum is not None else 1e-6)
         acc = None
         for c_, w in terms:
             sc = nt.nodes.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; Lk(c_, sc.inputs[0]); Lk(m("DIVIDE", w, norm), sc.inputs["Scale"])

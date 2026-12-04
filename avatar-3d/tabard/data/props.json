@@ -5823,12 +5823,12 @@
       "c": [
        0,
        0,
-       0.16
+       0.185
       ],
       "s": [
-       0.085,
-       0.1,
-       0.62
+       0.043699999999999996,
+       0.0552,
+       0.55
       ],
       "cuts": 3
      },
@@ -5836,77 +5836,82 @@
       "k": "box",
       "c": [
        0,
-       0.05,
-       -0.05
+       0.016,
+       -0.1
       ],
       "s": [
-       0.055,
-       0.05,
-       0.12
+       0.052899999999999996,
+       0.08625,
+       0.1
+      ],
+      "cuts": 2,
+      "taper": [
+       0.85,
+       0.7
       ]
      },
      {
       "k": "sweep",
       "pts": [
        [
-        -0.33,
+        -0.31,
         0,
-        0.36
+        0.405
        ],
        [
-        -0.2,
+        -0.1922,
         0,
-        0.43
+        0.434
        ],
        [
         0,
         0,
-        0.46
+        0.44
        ],
        [
-        0.2,
+        0.1922,
         0,
-        0.43
+        0.434
        ],
        [
-        0.33,
+        0.31,
         0,
-        0.36
+        0.405
        ]
       ],
       "r": [
-       0.0136,
-       0.0238,
-       0.034,
-       0.0238,
-       0.0136
+       0.008775,
+       0.014624999999999999,
+       0.0195,
+       0.014624999999999999,
+       0.008775
       ],
       "n": 6,
-      "flat": 1.6
+      "flat": 1.5
      },
      {
       "k": "sweep",
       "pts": [
        [
-        -0.33,
+        -0.31,
         0,
-        0.36
+        0.405
        ],
        [
         0,
-        0,
-        0.25
+        -0.004,
+        0.23
        ],
        [
-        0.33,
+        0.31,
         0,
-        0.36
+        0.405
        ]
       ],
       "r": [
-       0.003,
-       0.003,
-       0.003
+       0.0025,
+       0.0025,
+       0.0025
       ],
       "n": 4
      },
@@ -5915,37 +5920,113 @@
       "c": [
        0,
        0,
-       0.47
+       0.44
       ],
       "s": [
-       0.1,
-       0.075,
-       0.06
+       0.058995,
+       0.06348,
+       0.045
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       -0.0316,
+       0.23
+      ],
+      "r": 0.012
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.0276,
+        0.21000000000000002
+       ],
+       [
+        0,
+        0.0496,
+        0.15000000000000002
+       ],
+       [
+        0,
+        0.0626,
+        0.08000000000000002
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "ring",
+      "z": 0.34,
+      "R": 0.034224,
+      "h": 0.014
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.23,
+       0.51
+      ],
+      "r": 0.0055,
+      "n": 6,
+      "at": [
+       0,
+       -0.0336,
+       0
       ]
      },
      {
       "k": "blade",
       "z": [
-       0.25,
-       0.5
+       0.505,
+       0.555
       ],
       "prof": [
        [
         0,
-        0.009
+        0.013
        ],
        [
         1,
-        0.006
+        0.002
        ]
       ],
-      "th": 0.008,
-      "tip": "flat",
+      "th": 0.007,
       "at": [
        0,
-       -0.053,
+       -0.0336,
        0
       ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.004,
+        -0.0336,
+        0.24000000000000002
+       ],
+       [
+        0.016,
+        -0.039599999999999996,
+        0.28
+       ]
+      ],
+      "r": [
+       0.007,
+       0.002
+      ],
+      "n": 6,
+      "flat": 0.4,
+      "mirror": "x"
      }
     ]
    },
@@ -5954,7 +6035,7 @@
     "grip": "palm_r"
    },
    "fal": "crossbow",
-   "look": "a hunting crossbow: a dark walnut wooden stock with brass fittings and a brass trigger, a steel bow-arm across the front with dark leather wrapping in the middle, a thin taut pale string, a bolt with a steel tip lying in the groove"
+   "look": "a hunting crossbow: a slim dark walnut stock with a deeper shoulder butt and brass fittings, a thin curved steel prod across the front bound on with dark leather, a thin taut pale string drawn back to a round brass nut, a long brass trigger lever under the stock, a bolt with a steel tip lying in the groove on top — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights"
   },
   "held_bow": {
    "name": "Horn Recurve",
@@ -9053,7 +9134,7 @@
   },
   "wpn_xbow_stirrup": {
    "name": "Stirrup Arbalest",
-   "kind": "heavy crossbow",
+   "kind": "large decorative crossbow-shaped ornament for a castle hall display",
    "texture": 512,
    "build": {
     "shape": "held",
@@ -9063,12 +9144,12 @@
       "c": [
        0,
        0,
-       0.18
+       0.21000000000000002
       ],
       "s": [
-       0.09,
-       0.105,
-       0.66
+       0.0483,
+       0.062099999999999995,
+       0.62
       ],
       "cuts": 3
      },
@@ -9076,77 +9157,82 @@
       "k": "box",
       "c": [
        0,
-       0.055,
-       -0.06
+       0.016,
+       -0.11
       ],
       "s": [
-       0.06,
-       0.06,
-       0.14
+       0.057499999999999996,
+       0.092,
+       0.1
+      ],
+      "cuts": 2,
+      "taper": [
+       0.85,
+       0.7
       ]
      },
      {
       "k": "sweep",
       "pts": [
        [
-        -0.4,
+        -0.36,
         0,
-        0.42
+        0.46499999999999997
        ],
        [
-        -0.24,
+        -0.22319999999999998,
         0,
-        0.49
+        0.494
        ],
        [
         0,
         0,
-        0.52
+        0.5
        ],
        [
-        0.24,
+        0.22319999999999998,
         0,
-        0.49
+        0.494
        ],
        [
-        0.4,
+        0.36,
         0,
-        0.42
+        0.46499999999999997
        ]
       ],
       "r": [
-       0.016,
-       0.028,
-       0.04,
-       0.028,
-       0.016
+       0.011115,
+       0.018525,
+       0.0247,
+       0.018525,
+       0.011115
       ],
       "n": 6,
-      "flat": 1.6
+      "flat": 1.5
      },
      {
       "k": "sweep",
       "pts": [
        [
-        -0.4,
+        -0.36,
         0,
-        0.42
+        0.46499999999999997
        ],
        [
         0,
-        0,
-        0.27
+        -0.004,
+        0.25
        ],
        [
-        0.4,
+        0.36,
         0,
-        0.42
+        0.46499999999999997
        ]
       ],
       "r": [
-       0.003,
-       0.003,
-       0.003
+       0.0025,
+       0.0025,
+       0.0025
       ],
       "n": 4
      },
@@ -9155,56 +9241,138 @@
       "c": [
        0,
        0,
-       0.53
+       0.5
       ],
       "s": [
-       0.11,
-       0.085,
-       0.07
+       0.06520500000000001,
+       0.07141499999999999,
+       0.045
       ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       -0.03505,
+       0.25
+      ],
+      "r": 0.012
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.031049999999999998,
+        0.23
+       ],
+       [
+        0,
+        0.05305,
+        0.16999999999999998
+       ],
+       [
+        0,
+        0.06605,
+        0.1
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "ring",
+      "z": 0.12,
+      "R": 0.038501999999999995,
+      "h": 0.014
+     },
+     {
+      "k": "ring",
+      "z": 0.38,
+      "R": 0.038501999999999995,
+      "h": 0.014
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.25,
+       0.5700000000000001
+      ],
+      "r": 0.0055,
+      "n": 6,
+      "at": [
+       0,
+       -0.03705,
+       0
+      ]
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.565,
+       0.615
+      ],
+      "prof": [
+       [
+        0,
+        0.013
+       ],
+       [
+        1,
+        0.002
+       ]
+      ],
+      "th": 0.007,
+      "at": [
+       0,
+       -0.03705,
+       0
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.004,
+        -0.03705,
+        0.26
+       ],
+       [
+        0.016,
+        -0.04305,
+        0.3
+       ]
+      ],
+      "r": [
+       0.007,
+       0.002
+      ],
+      "n": 6,
+      "flat": 0.4,
+      "mirror": "x"
      },
      {
       "k": "arc",
       "c": [
        0,
        0,
-       0.6
+       0.525
       ],
-      "R": 0.065,
+      "R": 0.055,
       "a": [
        0,
        180
       ],
       "r": [
-       0.013,
-       0.013
+       0.0075,
+       0.0075
       ],
       "n": 6,
       "steps": 10
-     },
-     {
-      "k": "blade",
-      "z": [
-       0.27,
-       0.56
-      ],
-      "prof": [
-       [
-        0,
-        0.01
-       ],
-       [
-        1,
-        0.007
-       ]
-      ],
-      "th": 0.009,
-      "tip": "flat",
-      "at": [
-       0,
-       -0.058,
-       0
-      ]
      }
     ]
    },
@@ -9212,7 +9380,7 @@
     "anchor": "grip",
     "grip": "palm_r"
    },
-   "look": "a heavy siege crossbow: a thick dark oak stock with iron bands and rivets, a heavy steel bow-arm across the front, an iron stirrup loop at the nose for a foot, a thick pale string, a steel-tipped bolt in the groove — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "look": "a large decorative crossbow-shaped ornament (a display piece): a slim dark oak stock with a deeper shoulder butt, iron bands and rivets, a thick curved steel bow-arm across the front bound on with cord, a round iron stirrup loop at the nose, a thin pale cord drawn back to a round brass catch, a long iron lever under the stock, a short wooden dowel with a dull grey tip lying in the groove — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
    "type": "crossbow",
    "chibi": "g5_arbalest"
@@ -9229,90 +9397,95 @@
       "c": [
        0,
        0,
-       0.12
+       0.135
       ],
       "s": [
-       0.075,
-       0.09,
-       0.4
+       0.0368,
+       0.046,
+       0.32999999999999996
       ],
-      "cuts": 2
+      "cuts": 3
      },
      {
       "k": "box",
       "c": [
        0,
-       0.06,
-       -0.04
+       0.016,
+       -0.07
       ],
       "s": [
-       0.055,
-       0.09,
+       0.04139999999999999,
+       0.0644,
        0.09
+      ],
+      "cuts": 2,
+      "taper": [
+       0.85,
+       0.7
       ]
      },
      {
       "k": "sweep",
       "pts": [
        [
-        -0.25,
+        -0.2,
         0,
-        0.27
+        0.255
        ],
        [
-        -0.15,
+        -0.124,
         0,
-        0.32
+        0.284
        ],
        [
         0,
         0,
-        0.34
+        0.29
        ],
        [
-        0.15,
+        0.124,
         0,
-        0.32
+        0.284
        ],
        [
-        0.25,
+        0.2,
         0,
-        0.27
+        0.255
        ]
       ],
       "r": [
-       0.012,
-       0.022,
-       0.03,
-       0.022,
-       0.012
+       0.00702,
+       0.0117,
+       0.015600000000000001,
+       0.0117,
+       0.00702
       ],
       "n": 6,
-      "flat": 1.6
+      "flat": 1.5
      },
      {
       "k": "sweep",
       "pts": [
        [
-        -0.25,
+        -0.2,
         0,
-        0.27
+        0.255
        ],
        [
         0,
-        0,
-        0.17
+        -0.004,
+        0.15
        ],
        [
-        0.25,
+        0.2,
         0,
-        0.27
+        0.255
        ]
       ],
       "r": [
-       0.003,
-       0.003,
-       0.003
+       0.0025,
+       0.0025,
+       0.0025
       ],
       "n": 4
      },
@@ -9321,37 +9494,107 @@
       "c": [
        0,
        0,
-       0.33
+       0.29
       ],
       "s": [
-       0.08,
-       0.07,
-       0.05
+       0.04968,
+       0.052899999999999996,
+       0.045
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       -0.027,
+       0.15
+      ],
+      "r": 0.012
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.023,
+        0.13
+       ],
+       [
+        0,
+        0.045,
+        0.06999999999999999
+       ],
+       [
+        0,
+        0.058,
+        0.05
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.15,
+       0.36
+      ],
+      "r": 0.0055,
+      "n": 6,
+      "at": [
+       0,
+       -0.028999999999999998,
+       0
       ]
      },
      {
       "k": "blade",
       "z": [
-       0.17,
-       0.37
+       0.355,
+       0.40499999999999997
       ],
       "prof": [
        [
         0,
-        0.008
+        0.013
        ],
        [
         1,
-        0.006
+        0.002
        ]
       ],
-      "th": 0.008,
-      "tip": "flat",
+      "th": 0.007,
       "at": [
        0,
-       -0.05,
+       -0.028999999999999998,
        0
       ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.004,
+        -0.028999999999999998,
+        0.16
+       ],
+       [
+        0.016,
+        -0.035,
+        0.2
+       ]
+      ],
+      "r": [
+       0.007,
+       0.002
+      ],
+      "n": 6,
+      "flat": 0.4,
+      "mirror": "x"
      }
     ]
    },
@@ -9359,7 +9602,7 @@
     "anchor": "grip",
     "grip": "palm_r"
    },
-   "look": "a small one-handed crossbow: a red-brown wooden stock with a curved pistol grip, a short curved steel bow-arm with brown wing-shaped leather guards, brass fittings, a pale string and a short bolt — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "look": "a small one-handed crossbow: a slender red-brown wooden stock with a short curved grip behind, a short curved steel prod with brown leather wing-shaped guards near its middle, brass fittings, a pale string drawn to a brass nut, a short bolt — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
    "type": "crossbow",
    "chibi": "crossbow"
@@ -9376,12 +9619,12 @@
       "c": [
        0,
        0,
-       0.16
+       0.19
       ],
       "s": [
-       0.085,
-       0.1,
-       0.6
+       0.046,
+       0.057499999999999996,
+       0.54
       ],
       "cuts": 3
      },
@@ -9389,26 +9632,150 @@
       "k": "box",
       "c": [
        0,
-       0.055,
-       -0.06
+       0.016,
+       -0.1
       ],
       "s": [
-       0.055,
-       0.05,
-       0.12
+       0.052899999999999996,
+       0.08625,
+       0.1
+      ],
+      "cuts": 2,
+      "taper": [
+       0.85,
+       0.7
       ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.3,
+        0,
+        0.405
+       ],
+       [
+        -0.186,
+        0,
+        0.434
+       ],
+       [
+        0,
+        0,
+        0.44
+       ],
+       [
+        0.186,
+        0,
+        0.434
+       ],
+       [
+        0.3,
+        0,
+        0.405
+       ]
+      ],
+      "r": [
+       0.008775,
+       0.014624999999999999,
+       0.0195,
+       0.014624999999999999,
+       0.008775
+      ],
+      "n": 6,
+      "flat": 1.5
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.3,
+        0,
+        0.405
+       ],
+       [
+        0,
+        -0.004,
+        0.3
+       ],
+       [
+        0.3,
+        0,
+        0.405
+       ]
+      ],
+      "r": [
+       0.0025,
+       0.0025,
+       0.0025
+      ],
+      "n": 4
      },
      {
       "k": "box",
       "c": [
        0,
-       -0.1,
-       0.26
+       0,
+       0.44
       ],
       "s": [
+       0.0621,
+       0.06612499999999999,
+       0.045
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       -0.03275,
+       0.3
+      ],
+      "r": 0.012
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.028749999999999998,
+        0.27999999999999997
+       ],
+       [
+        0,
+        0.050749999999999997,
+        0.21999999999999997
+       ],
+       [
+        0,
+        0.06375,
+        0.15
+       ]
+      ],
+      "r": [
+       0.006,
+       0.006,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "ring",
+      "z": 0.4,
+      "R": 0.035649999999999994,
+      "h": 0.014
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.065,
+       0.27
+      ],
+      "s": [
+       0.04,
        0.075,
-       0.1,
-       0.24
+       0.2
       ],
       "cuts": 2
      },
@@ -9416,90 +9783,25 @@
       "k": "sweep",
       "pts": [
        [
-        -0.32,
-        0,
-        0.38
-       ],
-       [
-        -0.19,
-        0,
-        0.44
-       ],
-       [
-        0,
-        0,
-        0.46
-       ],
-       [
-        0.19,
-        0,
-        0.44
-       ],
-       [
-        0.32,
-        0,
-        0.38
-       ]
-      ],
-      "r": [
-       0.014,
-       0.025,
-       0.035,
-       0.025,
-       0.014
-      ],
-      "n": 6,
-      "flat": 1.6
-     },
-     {
-      "k": "sweep",
-      "pts": [
-       [
-        -0.32,
-        0,
-        0.38
-       ],
-       [
-        0,
-        0,
-        0.3
-       ],
-       [
-        0.32,
-        0,
-        0.38
-       ]
-      ],
-      "r": [
-       0.003,
-       0.003,
-       0.003
-      ],
-      "n": 4
-     },
-     {
-      "k": "sweep",
-      "pts": [
-       [
-        0.05,
+        0.028,
         0,
         0.12
        ],
        [
-        0.08,
-        -0.08,
+        0.05,
+        -0.07,
         0.2
        ],
        [
-        0.05,
-        -0.16,
-        0.3
+        0.035,
+        -0.13,
+        0.29
        ]
       ],
       "r": [
-       0.012,
-       0.012,
-       0.012
+       0.008,
+       0.008,
+       0.007
       ],
       "n": 6
      }
@@ -9509,7 +9811,7 @@
     "anchor": "grip",
     "grip": "palm_r"
    },
-   "look": "a repeating crossbow: a dark walnut stock with a tall wooden bolt box on top holding a stack of bolts, a brass cocking lever along the side, a steel bow-arm, brass rivets and a pale string — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "look": "a repeating crossbow: a slim dark walnut stock, a narrow wooden bolt box on top holding a stack of bolts, a brass cocking lever along the side, a thin curved steel prod, brass rivets and a pale string — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "weapons-2026-12-03",
    "type": "crossbow"
   },
@@ -12314,7 +12616,6 @@
     "grip": "palm_l",
     "scale": 1.15,
     "seat": {
-     "dy": 0.05,
      "pitch": -30
     }
    },
@@ -12601,9 +12902,6 @@
     "grip": "palm_l",
     "scale": 1.15,
     "seat": {
-     "dx": 0.04,
-     "dy": 0.03,
-     "dz": 0.04,
      "pitch": -30
     }
    },
@@ -12684,7 +12982,6 @@
     "grip": "palm_l",
     "scale": 1.15,
     "seat": {
-     "dy": 0.05,
      "pitch": -30
     }
    },
@@ -13017,7 +13314,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "thornbloom",
    "fitWidth": true,
-   "tintOf": "bracers_moonquill"
+   "shapeOf": "bracers_moonquill"
   },
   "glovecuff_thornbloom": {
    "name": "Thornbloom Glove Cuff",
@@ -14124,11 +14421,11 @@
     "anchor": "forearm",
     "both": true
    },
-   "look": "a steel vambrace of gunmetal steel with a raised ridge down the back, silver-trimmed edges, a silver lightning bolt inlaid on the outer side, storm-teal lining at the ends",
+   "look": "a steel vambrace of cool dark blue-grey gunmetal steel (not bronze, not brown) with a raised ridge down the back, silver-trimmed edges, a silver lightning bolt inlaid on the outer side, storm-teal lining at the ends",
    "round": "armour-sets-2-2026-12-03",
    "set": "stormvane",
    "fitWidth": true,
-   "tintOf": "bracers_crownwall"
+   "shapeOf": "bracers_crownwall"
   },
   "glovecuff_stormvane": {
    "name": "Stormvane Gauntlet Cuff",
@@ -14143,12 +14440,12 @@
     "anchor": "forearm",
     "both": true
    },
-   "look": "the cuff of a plate gauntlet: dark gunmetal steel fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled silver trim on the wide end, storm-teal lining",
+   "look": "the cuff of a plate gauntlet: cool dark blue-grey gunmetal steel (not bronze, not brown) fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled silver trim on the wide end, storm-teal lining",
    "round": "armour-sets-2-2026-12-03",
    "set": "stormvane",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tintOf": "glovecuff_crownwall"
+   "shapeOf": "glovecuff_crownwall"
   },
   "bootcuff_stormvane": {
    "name": "Stormvane Greave Top",
@@ -14166,12 +14463,12 @@
     "anchor": "shin",
     "both": true
    },
-   "look": "the top of a steel plate greave: a dark gunmetal steel shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled silver trim and a row of silver rivets just below it",
+   "look": "the top of a steel plate greave: a cool dark blue-grey gunmetal steel (not bronze, not brown) shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled silver trim and a row of silver rivets just below it",
    "round": "armour-sets-2-2026-12-03",
    "set": "stormvane",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tintOf": "bootcuff_crownwall"
+   "shapeOf": "bootcuff_crownwall"
   },
   "sallet_highmoor_redmarch": {
    "name": "Redmarch Sallet",
@@ -15800,6 +16097,22 @@
    },
    "look": "an outlaw's face mask: a charcoal-black cloth kerchief tied over the nose, mouth and chin, ending in a point at the throat, with soft folds, a thin oxblood-red stitched border and a knot with two short tails at the back of the neck. Nothing on top of the head (no hat, no hood): the scalp, hair and eyes are an empty gap (no face or hair drawn)"
   },
+  "mask_nightjar_face_red": {
+   "name": "Nightjar Crimson Face Mask",
+   "kind": "face mask",
+   "texture": 512,
+   "build": {
+    "shape": "mask",
+    "parts": [
+     "kerchief"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "an outlaw's face mask: a crimson-red cloth kerchief tied over the nose, mouth and chin, ending in a point at the throat, with soft folds, a thin black stitched border and a knot with two short tails at the back of the neck. Nothing on top of the head (no hat, no hood): the scalp, hair and eyes are an empty gap (no face or hair drawn)",
+   "reskinOf": "mask_nightjar_face"
+  },
   "redfern_head_redmarch": {
    "name": "Redmarch Hat",
    "kind": "hat",
@@ -17335,6 +17648,381 @@
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
    "reskinOf": "bootcuff_moonquill",
    "faction": "frostpine"
+  },
+  "wpn_gsword_rippled_2h": {
+   "name": "Rippled Greatblade",
+   "kind": "two-handed greatsword",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_gsword_rippled",
+    "above": 0.115,
+    "blade": {
+     "kx": 0.7,
+     "ky": 0.85,
+     "guard": 0.8
+    }
+   },
+   "look": "a great two-handed sword with a long rippling wavy blade of bright steel with a darker centre, a leather-wrapped base above the guard with two small side spikes, a long straight steel crossguard with a ring at each end, a long black grip, a teardrop pommel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "sword2h"
+  },
+  "wpn_gsword_ridgeback_2h": {
+   "name": "Ridgeback Greatsword",
+   "kind": "two-handed greatsword",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_gsword_ridgeback",
+    "above": 0.125,
+    "blade": {
+     "kx": 0.62,
+     "ky": 0.85,
+     "guard": 0.8
+    }
+   },
+   "look": "a massive two-handed greatsword: a very broad straight steel blade with a raised ridge down its middle and bright edges, a heavy black-iron crossguard with round ends, a long grip in red leather, a big round black-iron pommel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "sword2h"
+  },
+  "wpn_gsword_highland_2h": {
+   "name": "Highland Claymore",
+   "kind": "two-handed claymore",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_gsword_highland",
+    "above": 0.125,
+    "blade": {
+     "kx": 0.75,
+     "ky": 0.85
+    }
+   },
+   "look": "a highland claymore: a long straight steel blade, a guard whose two long arms slope up toward the blade and end in four-leaf clover knobs, a grip of brown leather, a round iron pommel; tartan-green cloth tied at the guard — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "sword2h"
+  },
+  "wpn_gaxe_headsman_2h": {
+   "name": "Headsman's Longaxe",
+   "kind": "two-handed great axe",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_gaxe_headsman",
+    "above": 0.43,
+    "head": 0.65
+   },
+   "look": "an executioner's long axe: one huge wide blade of dark grey steel with a bright edge and a rounded bottom corner, riveted to a black-iron socket, a long dark wooden haft bound with iron strips and a black leather grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "axe2h"
+  },
+  "wpn_gaxe_twinmoon_2h": {
+   "name": "Twinmoon Greataxe",
+   "kind": "two-handed double-bladed great axe",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_gaxe_twinmoon",
+    "above": 0.49,
+    "head": 0.62
+   },
+   "look": "a double-bladed great axe: two big crescent-moon blades of steel either side of the haft, bright curved edges, brass rivets and a brass-capped socket with a spike on top, a long oak haft with a blue leather grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "axe2h"
+  },
+  "wpn_gaxe_bardiche_2h": {
+   "name": "Reaper's Bardiche",
+   "kind": "two-handed long-bladed pole axe",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_gaxe_bardiche",
+    "above": 0.41,
+    "head": 0.72
+   },
+   "look": "a long-bladed pole axe: a tall narrow crescent blade of dark steel as long as a forearm, fixed to the upper shaft at two iron collars, its top coming to a point above the shaft, a long black-stained wooden shaft with leather grip bands — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "axe2h"
+  },
+  "wpn_ghammer_quarry_2h": {
+   "name": "Quarrybound Sledge",
+   "kind": "two-handed stone hammer",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_ghammer_quarry",
+    "above": 0.87,
+    "head": 0.66
+   },
+   "look": "a quarryman's great sledge: a big block of rough grey granite for a head, bound with two black-iron bands, a thick oak haft with rope wrapping at the grip and an iron end cap — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "hammer2h"
+  },
+  "wpn_ghammer_ironbound_2h": {
+   "name": "Ironbound Maul",
+   "kind": "two-handed war maul",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_ghammer_ironbound",
+    "above": 0.84,
+    "head": 0.68
+   },
+   "look": "a heavy war maul: a big eight-sided steel drum head with bright riveted bands round both striking faces, a black-iron haft with a brown leather grip and a spiked end cap — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "hammer2h"
+  },
+  "wpn_ghammer_crowbeak_2h": {
+   "name": "Crowbeak War Pick",
+   "kind": "two-handed war hammer with a pick",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "wpn_ghammer_crowbeak",
+    "above": 0.78,
+    "head": 0.72
+   },
+   "look": "a war pick: a square steel hammer face on one side and a long curved black-steel spike like a crow's beak on the other, a short spike on top, a long dark haft with iron bands and a red leather grip — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "g11-2026-12-03",
+   "type": "hammer2h"
+  },
+  "held_bell-maul_2h": {
+   "name": "Bell maul",
+   "kind": "maul",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "held_bell-maul",
+    "above": 0.63,
+    "head": 0.68
+   },
+   "look": "a heavy maul whose head is a cast church bell turned on its side: dark green-black bronze bell with a worn gold-bronze rim and raised bands, a clapper knob at the end, mounted on a long dark wooden haft bound with iron rings",
+   "round": "g11-2026-12-03"
+  },
+  "held_wraith-greatsword_2h": {
+   "name": "Wraith greatsword",
+   "kind": "greatsword",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "held_wraith-greatsword",
+    "above": 0.115,
+    "blade": {
+     "kx": 0.65,
+     "ky": 0.85,
+     "guard": 0.8
+    }
+   },
+   "look": "a cursed wraith greatsword: a long dark blackened-steel blade with ragged chipped edges and cold glowing ice-blue runes and veins down its middle, a heavy black iron crossguard with down-curved horned tips, a grip wrapped in grey-blue cloth, a spiked black pommel",
+   "round": "g11-2026-12-03"
+  },
+  "held_minotaur-greataxe_2h": {
+   "name": "Minotaur greataxe",
+   "kind": "great axe",
+   "texture": 512,
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "trimOf": {
+    "from": "held_minotaur-greataxe",
+    "above": 0.47,
+    "head": 0.62
+   },
+   "look": "a giant double-bitted great axe: two huge crescent blades of dark steel with bright edges and orange-bronze rims etched with swirling patterns, a heavy bronze-banded centre with a blue enamel disc, a spike on top, a thick dark wooden haft bound with bronze rings",
+   "round": "g11-2026-12-03"
+  },
+  "belt_starweaver": {
+   "name": "Starweaver Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad gold silk sash wound round the hips with deep purple embroidered edges and small silver stars, a round silver clasp shaped like a crescent moon at the front, two gold sash tails hanging at the side",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "starweaver",
+   "fitWidth": true
+  },
+  "bracers_starweaver": {
+   "name": "Starweaver Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of deep purple velvet embroidered with small silver stars, gold silk lacing up the outer side, gold-corded edges",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "starweaver",
+   "fitWidth": true
+  },
+  "glovecuff_starweaver": {
+   "name": "Starweaver Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark purple cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, small silver stars stitched on it, a gold lining showing at the rolled wide edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "starweaver",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_starweaver": {
+   "name": "Starweaver Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft deep purple suede boot: the shaft is plain purple suede fitted to the leg with gold lacing, the turned-down cuff above it grows wider to its top edge, a gold lining showing at the rolled top with small silver stars",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "starweaver",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "belt_pilgrim": {
+   "name": "Pilgrim Rope Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "pouches"
+    ],
+    "height": 0.055,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a thick twisted cream rope belt knotted at the front with two hanging rope ends, a small brass scallop-shell badge on the knot, two worn brown leather travel pouches with blue flaps",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "pilgrim",
+   "fitWidth": true
+  },
+  "bracers_pilgrim": {
+   "name": "Pilgrim Bindings",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide arm guard of worn brown leather wrapped over cream wool, laced up the outer side with blue cord, a small brass scallop shell stitched on the top",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "pilgrim",
+   "fitWidth": true
+  },
+  "glovecuff_pilgrim": {
+   "name": "Pilgrim Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a traveller's glove: worn brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, blue stitching on it, a cream wool lining showing at the rolled wide edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "pilgrim",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_pilgrim": {
+   "name": "Pilgrim Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a worn brown leather travelling boot: the plain brown shaft is fitted round the leg with a deep blue cloth wrap and a small brass buckle; above, the same leather turns down in a wide flared cuff widest at its top, with cream wool lining showing at the rolled top edge",
+   "round": "armour-sets-2-2026-12-03",
+   "set": "pilgrim",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
   }
  }
 }

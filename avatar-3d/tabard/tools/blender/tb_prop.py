@@ -336,9 +336,27 @@ def limb_fit(kind):
     mr = mean_r("male")
     scale = {b: (mean_r(b) / mr, 1.0 if b == "male" else lens[b] / lens["male"]) for b in ("male", "female")}
     R = {}
-    for b in ("male", "female"):
-        for k, rs in raw[b].items(): R[k] = max(R.get(k, 0.0), max(rs) / scale[b][0])
-    _LIMB[kind] = {"ts": ts, "na": na, "R": R, "L": 1.0 if kind == "waist" else lens["male"], "scale": scale}
+    if kind == "waist":
+        # G6 (owner 2026-12-03, ref g-8: belts too wide, flared at the bottom): one radius scale per body left the man's belt
+        # 3-4 cm off his hips at the sides (the woman's hips are wider at the sides, his body deeper front to back) — so
+        # the waist gets a scale per body ACROSS (x, the sides) and FRONT-TO-BACK (y): each sample is divided by the
+        # radius of that ellipse at its angle, and the socket scales the band back by (sx, sy)
+        def mean_dir(body, side):
+            v = [max(rs) for (ti, ai), rs in raw[body].items() if lo <= ts[ti] <= hi
+                 and (abs(math.cos(2 * math.pi * ai / na)) > 0.8 if side else abs(math.sin(2 * math.pi * ai / na)) > 0.8)]
+            return sum(v) / len(v)
+        mx, my = mean_dir("male", True), mean_dir("male", False)
+        scale = {b: (mean_dir(b, True) / mx, 1.0, mean_dir(b, False) / my) for b in ("male", "female")}
+        for b in ("male", "female"):
+            sx, _, sy = scale[b]
+            for (ti, ai), rs in raw[b].items():
+                a_ = 2 * math.pi * ai / na; e = 1.0 / math.sqrt((math.cos(a_) / sx) ** 2 + (math.sin(a_) / sy) ** 2)
+                R[(ti, ai)] = max(R.get((ti, ai), 0.0), max(rs) / e)
+    else:
+        for b in ("male", "female"):
+            for k, rs in raw[b].items(): R[k] = max(R.get(k, 0.0), max(rs) / scale[b][0])
+    _LIMB[kind] = {"ts": ts, "na": na, "R": R, "L": 1.0 if kind == "waist" else lens["male"], "scale": scale,
+                   "tspread": 0 if kind == "waist" else 1, "aspread": 0 if kind == "waist" else 1}   # waist: no spread (it took the wider hip a cm below and 11° round)
     print("FIT", kind, "scale", {b: [round(v, 3) for v in s] for b, s in scale.items()}, "L", round(_LIMB[kind]["L"], 3))
     return _LIMB[kind]
 
@@ -347,7 +365,8 @@ def fit_r(F, t, ang, spread=1):
     """The skin radius at (t, angle), the largest of the nearest samples (± spread steps either way: conservative)."""
     ts = F["ts"]; na = F["na"]
     ti = min(range(len(ts)), key=lambda i: abs(ts[i] - t)); ai = round(ang / (2 * math.pi) * na) % na
-    vals = [F["R"].get((tj, (ai + d) % na)) for tj in range(max(0, ti - spread), min(len(ts), ti + spread + 1)) for d in range(-spread, spread + 1)]
+    ts_ = min(spread, F.get("tspread", spread)); sp_ = min(spread, F.get("aspread", spread))
+    vals = [F["R"].get((tj, (ai + d) % na)) for tj in range(max(0, ti - ts_), min(len(ts), ti + ts_ + 1)) for d in range(-sp_, sp_ + 1)]
     vals = [v for v in vals if v]
     return max(vals) if vals else None
 
@@ -862,13 +881,30 @@ def cape_shape(bm, shape, spec, rigid):
             mark(lambda: sweep(bm, cowl, [0.03 + 0.016 * math.cos(math.radians(a) / 2) ** 3 for a in angs], n=8))
             # the hood's bag lying flat on the upper back, outside the cloak, to a soft point (rigid)
             HL = spec.get("hood", 0.28); rings_ = []
+            # G7 (owner 2026-12-03, ref g-9): the bag's open end at the top was a flat cap straight across — no painting
+            # view looks straight down, so it showed as a hard straight line. Now the edge dips in a soft arc in the
+            # middle (build.hoodDip, metres) and rolls over into a rounded fold (two rings turning in over the top)
+            dip = spec.get("hoodDip", 0.022); roll = spec.get("hoodRoll", True)
+            us = [-1 + 2 * j / 8 for j in range(9)]; uin = list(reversed(us[1:-1]))
             for k in range(10):
-                t = k / 9; z = 0.0 - HL * t; w = 0.19 * (1 - t ** 1.7) + 0.014
+                t = k / 9; z = 0.0 - HL * t; w = spec.get("hoodW", 0.165) * (1 - t ** 1.7) + 0.014   # was 0.19: its top corners stood out past the shoulders
                 y0 = out_at(-z / Ln) + 0.02; bulge = 0.085 * (1 - 0.5 * t)
-                us = [-1 + 2 * j / 8 for j in range(9)]
-                outer = [Vector((w * u, y0 + 0.008 + bulge * (1 - u * u), z)) for u in us]
-                inner = [Vector((w * u * 0.97, y0, z)) for u in reversed(us[1:-1])]
+                fade = max(0.0, 1 - t / 0.34)
+                # its sides follow the back round toward the shoulders (build.hoodWrap): a flat bag stood off the back at its
+                # corners and showed from the front as a flat board behind each shoulder
+                wf = spec.get("hoodWrap", 0.05) * (1 - t)
+                outer = [Vector((w * u, y0 + 0.008 + bulge * (1 - u * u) - wf * u * u, z - dip * (1 - u * u) * fade)) for u in us]
+                inner = [Vector((w * u * 0.97, y0 - wf * u * u, z - dip * (1 - u * u) * fade)) for u in uin]
                 rings_.append(outer + inner)
+                if k == 0 and roll:
+                    # the fold: each point turns about the middle of the wall's thickness at its own u, over the top
+                    mids = [y0 - wf * u * u + (0.008 + bulge * (1 - u * u)) / 2 for u in us] + [y0 - wf * u * u + (0.008 + bulge * (1 - u * u)) / 2 for u in uin]
+                    half = [(0.008 + bulge * (1 - u * u)) / 2 for u in us] + [(0.008 + bulge * (1 - u * u)) / 2 for u in uin]
+                    top = []
+                    for th in (70, 40):
+                        c_, s_ = math.cos(math.radians(th)), math.sin(math.radians(th))
+                        top.append([Vector((p_.x * (1 - 0.04 * s_), m_ + (p_.y - m_) * c_, p_.z + h_ * s_ * 0.85)) for p_, m_, h_ in zip(rings_[0], mids, half)])
+                    rings_ = top + rings_
             mark(lambda: loft(bm, rings_))
 
 
@@ -1390,9 +1426,18 @@ def build_mesh(pid):
         ts = [zc - hh / 2 + hh * i / 4 for i in range(5)]
         # room: 8 mm all round, more at the lower edge over the hips, where a lifted thigh (a lunge, a run) pushes out
         # (qa-poke 2026-12-02: the lunge's thigh top came through the lower edge at the sides)
-        pad = lambda t, a: (0.008 + 0.002 * (1 - abs(2 * (t - zc) / hh))
-                            + 0.018 * (0.35 + 0.65 * abs(math.cos(a))) * (1 - 0.6 * max(0.0, math.sin(a))) * max(0.0, (zc - t) / (hh / 2)) ** 1.3
-                            + 0.004 * max(0.0, -math.sin(a)) + 0.01 * max(0.0, -math.sin(a)) * max(0.0, (t - zc) / (hh / 2)))   # the twisting waist above the front
+        # G6 (owner 2026-12-03, ref g-8: "belts are a bit too wide and flare out at the bottom"): the room is now
+        # build.pad (all round, was 0.008) and build.flare (extra at the lower edge over the hips, was 0.018), and the
+        # twisting-waist room at the top front is halved — qa-poke had 0 % of the body through every belt in run and
+        # attack with the old room, so most of it was air: the belt stood off the hips like a hoop
+        pd0 = spec.get("pad", 0.004); fl0 = spec.get("flare", 0.005); tw0 = spec.get("twist", 0.5); th0 = spec.get("thighFlare", 0.018)
+        pad = lambda t, a: (pd0 + 0.002 * (1 - abs(2 * (t - zc) / hh))
+                            + fl0 * (0.35 + 0.65 * abs(math.cos(a))) * (1 - 0.6 * max(0.0, math.sin(a))) * max(0.0, (zc - t) / (hh / 2)) ** 1.3
+                            + tw0 * (0.004 * max(0.0, -math.sin(a)) + 0.01 * max(0.0, -math.sin(a)) * max(0.0, (t - zc) / (hh / 2)))   # the twisting waist above the front
+                            # room over the FRONT of each thigh at the lower edge (build.thighFlare): a raised thigh (kick, kneel,
+                            # sitting, the lunge) comes up there — the sides and back stay snug
+                            + th0 * max(math.exp(-((math.atan2(math.sin(a - c_), math.cos(a - c_))) / 0.45) ** 2) for c_ in (-math.pi / 2 - 0.6, -math.pi / 2 + 0.6))
+                            * max(0.0, (zc - t) / (hh / 2)) ** 1.3)
         inner = band_rings(F, ts, pad, n=28, z_of=lambda t: t)
         # cuff polish 2026-12-03: the lower edge is cut up over the front of each thigh (build.thighs metres, a shallow
         # scallop either side of the buckle, and a split at each hip, build.hips of that) — a lifted thigh in the run and the sword lunge came through the rigid
@@ -1757,7 +1802,8 @@ elif cmd == "bake":
     png = os.path.join(BUILD, f"prop_{pid}_tex.png")
     see = bool(PROPS[pid].get("seeThrough"))
     TP.project_bake(o, bvh, meta, {k: os.path.join(BUILD, f"prop_{pid}_paint_{k}.png") for k in TP.VIEWS}, png, size,
-                    alpha=see, spread=0.0, label=pid)
+                    alpha=see, spread=0.0, label=pid, sharp=PROPS[pid].get("bakeSharp", 12),
+                    front_bias=PROPS[pid].get("bakeFront", 0.35 if PROPS[pid]["place"]["anchor"] == "head" else 0.0))   # G13: per-pixel view blend (tb_project.py)
     tone = PROPS[pid].get("tone")
     if tone:
         # cuff polish 2026-12-03: a boot / glove cuff must read as part of the boot or glove painted on the body, but
@@ -1853,6 +1899,10 @@ elif cmd == "sockets":
 
         def mlist(m): return [m[r][c] for c in range(4) for r in range(4)]    # column-major, like three.js
 
+        # G5 (owner 2026-12-03: handles ran beside the fist): every grip moved square to its handle by data/grip-fit.json
+        # (tests/qa-grip.mjs --fit: the mean offset from the handle line to the middle of the closed fist, per body and hand)
+        GF = json.load(open(os.path.join(L.TABARD, "data", "grip-fit.json"))) if os.path.exists(os.path.join(L.TABARD, "data", "grip-fit.json")) else {}
+        gfix = lambda sd: Matrix.Translation(Vector((*GF.get(body, {}).get(sd, [0, 0]), 0)))
         hand_dir = (tw("hand_r") - hw("hand_r")).normalized()
         palm = hw("hand_r") + hand_dir * 0.075 + Vector((0, 0, -0.03))
         fa_dir = (tw("lowerarm_l") - hw("lowerarm_l")).normalized()
@@ -1871,7 +1921,7 @@ elif cmd == "sockets":
                 tl = math.radians(pr["place"].get("tilt", 40))
                 z = (Vector((0, -1, 0)) * math.cos(tl) + (-hand_dir) * math.sin(tl)).normalized()
                 y = (Vector((0, 0, 1)) - z * z.z).normalized(); x = y.cross(z)
-                socks.append(("hand_r", M(palm, tuple(x), tuple(y), tuple(z))))
+                socks.append(("hand_r", M(palm, tuple(x), tuple(y), tuple(z)) @ gfix("r")))
             elif a == "forearm_l":  # shield on the back of the left forearm, face outward (+Z at rest), top toward the elbow
                 socks.append(("lowerarm_l", M(fore, (0, 1, 0), (0, 0, -1), (-fa_dir.x, -fa_dir.y, -fa_dir.z))))
             elif a == "head":
@@ -1903,10 +1953,10 @@ elif cmd == "sockets":
             elif a in ("waist", "forearm", "shin"):
                 # a band round the hips / a forearm / a shin: the frame limb_fit measured in (limb_frame), scaled per body
                 # sideways by its radius scale and along the bone by its length ratio; the right side is mirrored
-                sr, sl = fits[a]["scale"][body]
+                sr, sl = fits[a]["scale"][body][:2]; sy_ = fits[a]["scale"][body][2] if len(fits[a]["scale"][body]) > 2 else sr   # waist: across / front-to-back (G6)
                 for side in (("c",) if a == "waist" else ("l", "r")):
                     org, x, y, z, _ = limb_frame(arm, B, a, side)
-                    m = Matrix((x * sr, y * sr, z * sl)).transposed().to_4x4(); m.translation = org
+                    m = Matrix((x * sr, y * sy_, z * sl)).transposed().to_4x4(); m.translation = org
                     socks.append(("pelvis" if a == "waist" else f"{LIMB_BONES[a][0]}_{side}", m))
             elif a == "head_back":   # ponytail tie: the back of the skull, a little above ear height
                 hb = hw("Head"); back_y = max(v.y for v in hv)
@@ -1928,13 +1978,13 @@ elif cmd == "sockets":
             pp = hw(f"hand_{side}") + hd * 0.075 * k + Vector((0, 0, -0.03 * k)); t40 = math.radians(18 if side == "r" else 40)
             z = (Vector((0, -1, 0)) * math.cos(t40) + (-hd) * math.sin(t40)).normalized()
             y = (Vector((0, 0, 1)) - z * z.z).normalized(); x = y.cross(z)
-            grips["palm_" + side] = [{"bone": f"hand_{side}", "matrix": [round(v_, 5) for v_ in mlist(bone_space(f"hand_{side}", M(pp, tuple(x), tuple(y), tuple(z), k)))]}]
+            grips["palm_" + side] = [{"bone": f"hand_{side}", "matrix": [round(v_, 5) for v_ in mlist(bone_space(f"hand_{side}", M(pp, tuple(x), tuple(y), tuple(z), k) @ gfix(side)))]}]
             if side == "r":
                 # pole_r: staffs, spears and two-handers — the shaft straight through the fist at a right angle to the
                 # forearm (tilt 0). At 18° (or the old staff's 65°) a long shaft lay along the upper arm (owner
                 # 2026-11-23). js/tabard.js bends the elbow forward while such a weapon is held, so it stands up.
                 z = Vector((0, -1, 0)); y = (Vector((0, 0, 1)) - z * z.z).normalized(); x = y.cross(z)
-                grips["pole_r"] = [{"bone": "hand_r", "matrix": [round(v_, 5) for v_ in mlist(bone_space("hand_r", M(pp, tuple(x), tuple(y), tuple(z), k)))]}]
+                grips["pole_r"] = [{"bone": "hand_r", "matrix": [round(v_, 5) for v_ in mlist(bone_space("hand_r", M(pp, tuple(x), tuple(y), tuple(z), k) @ gfix("r")))]}]
         la, ha = hw("lowerarm_l"), hw("hand_l"); fd = (ha - la).normalized()
         fo = la.lerp(ha, 0.5) + Vector((0, 0, SHIELD_OUT * k)) + fd * SHIELD_SLIDE * k
         grips["forearm_l"] = [{"bone": "lowerarm_l", "matrix": [round(v_, 5) for v_ in mlist(bone_space("lowerarm_l", M(fo, (0, 1, 0), (0, 0, -1), tuple(-fd), k)))]}]

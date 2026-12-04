@@ -4,7 +4,7 @@
     "granite": { "label": "Grey granite", "texture": "stone_granite", "tones": ["#f4f1ea", "#e8e4dc", "#fbf8f1", "#dedad2", "#efe9dd"], "grain": 0.85 },
     "sandstone": { "label": "Desert sandstone", "texture": "stone_sandstone", "tones": ["#ffffff", "#f6ece2", "#fff6ea", "#ecdccc"], "grain": 0.8 },
     "basalt": { "label": "Volcanic basalt", "texture": "stone_basalt", "tones": ["#ffffff", "#eef0f4", "#e2e4ea"], "grain": 0.8 },
-    "obsidian": { "label": "Black glass", "texture": "stone_basalt", "tones": ["#b8aec8", "#a89cbc", "#c4bad2"], "grain": 0.6 },
+    "obsidian": { "label": "Black glass", "texture": "stone_obsidian", "tones": ["#f4f0fa", "#e8e2f2", "#fbf9fd"], "grain": 0.6 },
     "slate": { "label": "Dark slate", "texture": "stone_slate", "tones": ["#ffffff", "#eef2ee", "#e4ebe6"], "grain": 0.85 },
     "limestone": { "label": "Weathered limestone", "texture": "stone_limestone", "tones": ["#ffffff", "#f7f3ea", "#efe9de", "#fbf9f4"], "grain": 0.75 },
     "frost_granite": { "label": "Frost-split granite", "texture": "stone_snowgranite", "tones": ["#ffffff", "#eef2f6", "#e4e9ef"], "grain": 0.85 }

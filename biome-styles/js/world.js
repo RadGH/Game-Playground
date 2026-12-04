@@ -163,11 +163,18 @@ export function createWorld(renderer) {
   W.views = () => {
     const g = W.groundAt, lift = Math.max(0, (W.built?.relief ?? 1) - 1) * 9, R = W.built?.region;
     const py = g(1, 58);
-    return {
+    const out = {
       walk: R ? [[-20, g(-20, 92) + 2.4, 92], [0, g(0, 40) + 2, 40]] : [[-3, py + 6.5 + lift, 82], [0, py + 6 + lift * 0.4, 20]],
       overlook: R ? [[0, 95, 128], [0, 0, 8]] : [[0, py + 70, 112], [0, 0, 8]],
       close: R ? [[30, g(30, 30) + 3, 30], [10, g(10, 10) + 1.6, 10]] : [[14, g(14, 44) + 2.6, 44], [0, g(0, 24) + 1.6, 24]],
     };
+    // the river view (a river is built): from the near bank, a little above it, looking down and along the water so
+    // the water, both banks and their decorations fill the picture (the walk-in view only shows its far edge)
+    if (W.built?.river && !R) {
+      const zc = x => 52 + 9 * Math.sin(x * 0.028 + 0.6), cx = -15, lx = 7;
+      out.river = [[cx, g(cx, zc(cx) + 15) + 5.5, zc(cx) + 15], [lx, g(lx, zc(lx)) + 0.6, zc(lx) - 1]];
+    } else out.river = out.walk;
+    return out;
   };
   /** The slow fly-through: a loop round the middle at tree-top height, looking ahead and a little inward. t in seconds. */
   W.fly = (t, out) => {

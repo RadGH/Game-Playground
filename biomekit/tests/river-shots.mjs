@@ -1,5 +1,5 @@
 // K8 river styles on the Biome Styles page (its River card): one picture per style in a biome that wears it, desktop
-// (walk-in + overlook) and phone, zero console errors, nothing wider than a phone. LOOK at them.
+// (the River view — near bank, looking down and along the water — plus the overlook) and phone (River view, every style), zero console errors, nothing wider than a phone. LOOK at them.
 //   node biomekit/tests/river-shots.mjs [--base http://localhost:8401] [--devices desktop,phone] [--styles a,b]
 //   → biomekit/shots/rivers/<device>-<style>-<view>.png
 import { fileURLToPath } from 'node:url';
@@ -17,8 +17,8 @@ for (const [dev, cfg] of [['desktop', { viewport: { width: 1400, height: 820 } }
   const page = await (await browser.newContext(cfg)).newPage();
   page.on('pageerror', e => errors.push(`${dev}: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') errors.push(`${dev}: ${m.text().slice(0, 300)}`); });
-  const mine = dev === 'phone' ? styles.filter(s => ['mountain_stream', 'swamp', 'glacial'].includes(s)) : styles;
-  for (const s of mine) for (const view of dev === 'phone' ? ['walk'] : ['walk', 'overlook']) {
+  const mine = styles;
+  for (const s of mine) for (const view of dev === 'phone' ? ['river'] : ['river', 'overlook']) {
     await page.goto(`${base}/biome-styles/?style=plain&biome=${PLACES[s]}&river=${s}&view=${view}&creatures=0`);
     await page.waitForFunction(() => window.__bs?.ready, null, { timeout: 240000 });
     await page.waitForTimeout(1500);

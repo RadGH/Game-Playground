@@ -37,9 +37,11 @@ async function sheet(tiles, cols, w, h, file, title) {
   await p.screenshot({ path: `${out}/${file}`, fullPage: true }); await p.close(); console.log('shot', file);
 }
 const data = await (async () => { await open('male', 'bare'); return page.evaluate(() => window.__tabard.data.items); })();
-const sets = (setList ? setList.split(',') : Object.keys(data.sets).filter(id => data.sets[id].pilot));
+const sets = (setList ? setList.split(',') : Object.keys(data.sets).filter(id => data.sets[id].pilot || data.sets[id].before));
 for (const set of sets) {
   const S = data.sets[set], name = S.name;
+  // the old presets made complete (G17) carry their old pieces as `before`: worn piece by piece on a bare body
+  const oldName = S.before ? S.name.replace(/ \([^)]*\)$/, '') + ' as it was' : data.sets[S.pilot].name;
   const views = [], turn = [], motion = [], ba = [];
   for (const body of ['male', 'female']) {
     const B = body === 'male' ? 'Man' : 'Woman';
@@ -52,8 +54,11 @@ for (const set of sets) {
       await pose(clip, f); motion.push(await shot(...orbit(30, 3.0), `${B} · ${clip} ${Math.round(f * 100)}%`));
       motion.push(await shot(...orbit(210, 3.0), `${B} · ${clip} back`));
     }
-    for (const [s, l] of [[S.pilot, `Before: ${data.sets[S.pilot].name}`], [set, `After: ${name}`]]) {
-      if (s !== set) await open(body, s); else await open(body, set);
+    for (const [s, l] of [[S.before ? null : S.pilot, `Before: ${oldName}`], [set, `After: ${name}`]]) {
+      if (s === null) {
+        await open(body, 'bare');
+        await page.evaluate(async list => { const T = window.__tabard, a = T.actors[0]; for (const id of list) await a.equip(T.data.items.items[id].slot, id); }, S.before);
+      } else await open(body, s);
       await pose('idle', 0.1);
       ba.push(await shot(...orbit(15), `${B} · ${l}`)); ba.push(await shot(...orbit(195), `${B} · back`));
     }
@@ -61,7 +66,7 @@ for (const set of sets) {
   await sheet(views, 7, 250, 312, `${set}_views.png`, `${name} — both bodies`);
   await sheet(turn, 8, 200, 250, `${set}_turntable.png`, `${name} — turntable`);
   await sheet(motion, 8, 200, 250, `${set}_motion.png`, `${name} — walk, run, attack`);
-  await sheet(ba, 4, 260, 325, `${set}_before_after.png`, `${name} — before (old ${data.sets[S.pilot].name}) and after`);
+  await sheet(ba, 4, 260, 325, `${set}_before_after.png`, `${name} — before (${S.before ? oldName : 'old ' + oldName}) and after`);
 }
 // the review page itself, desktop + phone
 for (const [w, h, f] of [[1366, 860, 'page_sets_desktop.png'], [390, 844, 'page_sets_phone.png']]) {

@@ -6,29 +6,8 @@
 // and keeps hand-added keys (place.seat, tone, …). Then: build (CLAY=1 tools/build-props.sh), paint (paint.mjs),
 // bake (rebuild-body.sh + bake-props.sh), as in §2f.
 //   node avatar-3d/tabard/tools/armour-sets-2.mjs [--dry] [--list]
-import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-const T = fileURLToPath(new URL('../', import.meta.url));
-const J = f => JSON.parse(readFileSync(T + f, 'utf8'));
-const props = J('data/props.json'), items = J('data/items.json'), outfits = J('data/outfits.json'), brands = J('data/brand-areas.json');
-const GLOVE_NOTE = props.props.glovecuff_nightjar.viewNote, BOOT_NOTE = props.props.bootcuff_nightjar.viewNote;
-const NO_BELT = 'No belt is painted: at the waist only a plain narrow dark waistband (a separate 3D belt is added later).';
-const PURE_BELOW = 'Nothing hangs below the waist: no cloth strip, no tabard, no flap, no emblem on the hips or legs.';
-const SEAT_LAMES = { roll: 24, dx: 0.01, dz: 0.02 }, SEAT_CLOTH = { roll: 20, dx: 0.01, dz: 0.02 }, SEAT_PLAIN = { roll: 28, dz: 0.02 };
+import { writeSets, SEAT_LAMES, SEAT_CLOTH, SEAT_PLAIN } from './armour-sets-lib.mjs';
 const ROUND = 'armour-sets-2-2026-12-03';
-const DONE = (process.argv.find(a => a.startsWith('--done=')) || '--done=').slice(7);
-// crest on the chest (banners): the pilot plate's place; mail / leather a little lower and smaller (a harness plate,
-// a jerkin's panel), cloth on the robe's front panel
-const CREST = {
-  plate: { shape: 'heater', male: { centre: [0, 1.36], size: [0.16, 0.18] }, female: { centre: [0, 1.32], size: [0.14, 0.16] }, detail: 0.3 },
-  mail: { shape: 'heater', male: { centre: [0, 1.34], size: [0.14, 0.16] }, female: { centre: [0, 1.3], size: [0.12, 0.14] }, detail: 0.35 },
-  leather: { shape: 'round', male: { centre: [0, 1.35], size: [0.12, 0.12] }, female: { centre: [0, 1.31], size: [0.11, 0.11] }, detail: 0.4 },
-  cloth: { shape: 'kite', male: { centre: [0, 1.33], size: [0.13, 0.17] }, female: { centre: [0, 1.29], size: [0.11, 0.15] }, detail: 0.45 }
-};
-const CREST_NOTE = { plate: 'a plain smooth area in the middle of the breastplate (no emblem painted there: a crest is added later)',
-  mail: 'a plain round-topped leather or metal plate in the middle of the chest (no emblem painted there: a crest is added later)',
-  leather: 'a plain round leather patch in the middle of the chest (no emblem painted there: a crest is added later)',
-  cloth: 'a plain panel in the middle of the chest (no emblem painted there: a crest is added later)' };
 
 // One set: id, type, name, colours (for docs + faction tints), motif, and per piece [name, build, look] (+ place/item extras)
 const SETS = [
@@ -170,76 +149,4 @@ const SETS = [
     boots: ['Pilgrim Boot Cuff', { shape: 'boot_cuff', parts: ['fold', 'strap'], flare: 0.028 }, 'the upper shaft and big fold-down top of a worn brown leather travelling boot: the plain brown shaft is fitted round the leg with a deep blue cloth wrap and a small brass buckle; above, the same leather turns down in a wide flared cuff widest at its top, with cream wool lining showing at the rolled top edge'] }
 ];
 
-// pieces a type wears and what they are called
-const NAMES = {
-  cloth: { chest: 'Robe', tunic: 'Tunic', hands: 'Gloves', legs: 'Leggings', feet: 'Boots' },
-  leather: { chest: 'Jerkin', hands: 'Gloves', legs: 'Trousers', feet: 'Boots' },
-  mail: { chest: 'Hauberk', hands: 'Gloves', legs: 'Chausses', feet: 'Boots' },
-  plate: { chest: 'Breastplate', hands: 'Gauntlets', legs: 'Legplates', feet: 'Sabatons' }
-};
-const ids = [];
-const keepOld = (old, nu) => ({ ...old, ...nu, place: { ...(old?.place || {}), ...nu.place } });
-for (const S of SETS) {
-  const N = NAMES[S.type], crest = CREST_NOTE[S.type];
-  const fix = t => t.replace("'CRESTNOTE'", crest).replace('CRESTNOTE', crest);
-  // outfits: the set painting (every type) + the robe painting (cloth)
-  const body = fix(S.outfit);
-  const outfitText = body + (body.includes(crest) || S.type === 'cloth' ? '. ' : `; on the chest ${crest}. `) + (S.type === 'leather' || S.type === 'plate' ? PURE_BELOW + ' ' : '') + NO_BELT;
-  outfits.outfits[S.id] = { name: `${S.name} ${S.type === 'cloth' ? 'leggings, gloves and boots' : S.type} (${S.type})`, all: outfitText, round: ROUND };
-  if (S.robe) outfits.outfits[S.id + '_robe'] = { name: `${S.name} robe (cloth)`, all: `${S.robe}; on the chest ${crest}. ${NO_BELT}`, round: ROUND };
-  const P = {
-    ...(S.keepHead ? {} : { head: [`${S.id}_head`, S.head] }), ...(S.noShoulders ? {} : { shoulders: [`pauldrons_${S.id}`, S.shoulders] }), belt: [`belt_${S.id}`, S.belt],
-    bracers: [`bracers_${S.id}`, S.bracers], gloves: [`glovecuff_${S.id}`, S.gloves], boots: [`bootcuff_${S.id}`, S.boots]
-  };
-  // props
-  const anchor = { head: 'head', shoulders: 'shoulder', belt: 'waist', bracers: 'forearm', gloves: 'forearm', boots: 'shin' };
-  const kind = { shoulders: 'pauldron', belt: 'belt', bracers: 'bracer', gloves: S.type === 'plate' ? 'gauntlet cuff' : 'glove cuff', boots: S.type === 'plate' ? 'greave top' : 'boot cuff' };
-  for (const [slot, [pid, [name, build, look, x = {}]]] of Object.entries(P)) {
-    const place = { anchor: anchor[slot], ...(slot === 'head' ? {} : { both: slot !== 'belt' ? true : undefined }), ...(x.place || {}), ...(x.seat ? { seat: x.seat } : {}) };
-    if (place.both === undefined) delete place.both;
-    const pr = { name, kind: x.kind || kind[slot] || 'helm', texture: 512, build, place, look, round: ROUND, set: S.id };
-    if (slot !== 'head' && slot !== 'shoulders' || x.fitWidth) pr.fitWidth = true;
-    // no tone match here (the pilot's cuffs needed it): its per-colour-channel transfer turned these two-colour cuffs
-    // (leather + a coloured lining) olive green — Ironhorn's brown and crimson boot tops came out green (2026-12-03)
-    if (slot === 'gloves') pr.viewNote = GLOVE_NOTE;
-    if (slot === 'boots') pr.viewNote = BOOT_NOTE;
-    const old = props.props[pid];
-    props.props[pid] = keepOld(old, pr);
-    if (old?.tintOf || old?.shapeOf) props.props[pid].build = old.build;   // a recoloured copy of another set's piece (data/prop-tints.json) keeps that shape; shapeOf: painted on its own since (round G) but built in that piece's shape
-    delete props.props[pid].tone;
-    ids.push(pid);
-  }
-  // items + set
-  const I = items.items, it = {};
-  if (!S.keepHead) it[P.head[0]] = { slot: 'head', name: S.head[0], attach: P.head[0], hair: S.head[3]?.item?.hair || 'under' };
-  if (!S.noShoulders) it[`shoulders_${S.id}`] = { slot: 'shoulders', name: S.shoulders[0] + (S.type === 'cloth' ? '' : 's'), attach: P.shoulders[0] };
-  if (S.type === 'cloth') {
-    it[`robe_${S.id}`] = { slot: 'chest', name: `${S.name} ${N.chest}`, paint: S.id + '_robe', geosets: ['robe'], hides: ['bootcuff_l', 'bootcuff_r'] };
-    it[`tunic_${S.id}`] = { slot: 'chest', name: `${S.name} ${N.tunic}`, paint: S.id };
-  } else it[`chest_${S.id}`] = { slot: 'chest', name: `${S.name} ${N.chest}`, paint: S.id };
-  it[`belt_${S.id}`] = { slot: 'belt', name: S.belt[0], attach: P.belt[0] };
-  it[`bracers_${S.id}`] = { slot: 'bracers', name: S.bracers[0], attach: P.bracers[0] };
-  it[`hands_${S.id}`] = { slot: 'hands', name: `${S.name} ${N.hands}`, paint: S.id, attach: P.gloves[0] };
-  it[`legs_${S.id}`] = { slot: 'legs', name: `${S.name} ${N.legs}`, paint: S.id };
-  it[`feet_${S.id}`] = { slot: 'feet', name: `${S.name} ${N.feet}`, paint: S.id, attach: P.boots[0], hideWith: ['robe'] };
-  // wip: the dressing room hides a set and its pieces until they are painted + baked (js/page.js); --done=<set,…|all>
-  // clears it; otherwise an entry keeps what it had (new ones start as wip)
-  const done = DONE === 'all' || DONE.split(',').includes(S.id), wipOf = old => done ? undefined : (old ? old.wip : true);
-  for (const [k, v] of Object.entries(it)) { I[k] = { ...(I[k] || {}), ...v, round: ROUND, wip: wipOf(I[k]) }; if (!I[k].wip) delete I[k].wip; }
-  const chest = S.type === 'cloth' ? `robe_${S.id}` : `chest_${S.id}`;
-  const key = S.setKey || S.id, wasWip = items.sets[key] ? items.sets[key].wip : true;
-  const setItems = [S.keepHead || P.head[0], ...(S.noShoulders ? [] : [`shoulders_${S.id}`]), chest, `belt_${S.id}`, `bracers_${S.id}`, `hands_${S.id}`, `legs_${S.id}`, `feet_${S.id}`, S.weapon, ...(S.shield ? [S.shield] : []), ...(S.extra || [])];
-  // an old preset (setKey) keeps its old items until the new pieces are done; a new set starts hidden (wip)
-  if (!S.setKey || done) items.sets[key] = { ...(done || !wasWip || S.setKey ? {} : { wip: true }), name: `${S.setName || S.name} (${S.type})`, ...(S.setKey ? {} : { pilot: S.type }), type: S.type, round: ROUND, colours: S.colours, motif: S.motif, items: setItems };
-  brands.chest[chest] = CREST[S.type];
-  if (S.type === 'cloth') brands.chest[`tunic_${S.id}`] = CREST.cloth;
-}
-if (process.argv.includes('--list')) { console.log(ids.join(' ')); process.exit(0); }
-if (process.argv.includes('--dry')) { console.log(SETS.length, 'sets,', ids.length, 'props'); process.exit(0); }
-writeFileSync(T + 'data/props.json', JSON.stringify(props, null, 1) + '\n');
-writeFileSync(T + 'data/items.json', JSON.stringify(items, null, 1) + '\n');
-writeFileSync(T + 'data/outfits.json', JSON.stringify(outfits, null, 1) + '\n');
-// brand-areas.json keeps its one-line-per-entry layout
-const block = o => '{\n' + Object.entries(o).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n }';
-writeFileSync(T + 'data/brand-areas.json', '{\n' + Object.entries(brands).map(([k, v]) => ` ${JSON.stringify(k)}: ${v && typeof v === 'object' ? block(v) : JSON.stringify(v)}`).join(',\n') + '\n}\n');
-console.log(SETS.length, 'sets,', ids.length, 'props written');
+writeSets(SETS, ROUND);

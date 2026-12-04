@@ -695,6 +695,44 @@ Shots for every item: `shots/round-g-props/<item>/` (before / after or compare s
 - **Stormvane + Thornbloom repaints** — Stormvane's plate painted again with the steel described as "a COOL dark blue-grey gunmetal, never bronze, brass, brown or gold" (Codex had drifted to bronze); its bracers, glove and boot cuffs and Thornbloom's bracers, recoloured copies until now, painted on their own (props.json `shapeOf` keeps the shape they were built in; their prop-tints entries removed). Shots `shots/round-g-props/stormvane-repaint/`.
 - **Codex refusals:** the Stirrup Arbalest was blocked as "illicit" three times; its `kind` / `look` now say "decorative crossbow-shaped ornament for a castle hall display" (a dowel with a dull tip, not a bolt) — passed first try. The crossbow idle (anims-stance) reads the weapon's shape: a butt reaching 25 cm behind the fist pushed the wrist into the glove cuff (8–20 %), so butts end ~16 cm behind it.
 
+### 2r. The old presets as complete sets (owner G17, 2026-12-03)
+Owner: "Some armor sets still seem incomplete like Ramhorn Warlord and Gullwing Herald. They have helmet and shoulders,
+but nothing else." The 13 round-2/3 presets wore their own helmet (sometimes shoulders) over one of the shared base
+outfits (Wanderer / Mossgrove cloth, Trailwarden leather, Bulwark plate, Ironlink mail). Each is now a complete set
+like the 16 new ones — `tools/armour-sets-3.mjs` (data) + `tools/armour-sets-lib.mjs` (the writer, shared with
+armour-sets-2; moving it there changed none of armour-sets-2's output, checked by hash). Steps as §2l.
+- **Identity kept:** every old helmet and the Bulwark, Ironspike and Trailwarden shoulder guards (`keepHead`,
+  `keepShoulders`), each preset's tabard / cape and weapons (`weapon`, `shield`, `extra`), its colours and motif (the
+  new pieces are written in the colours of the helm / tabard / cape it already had).
+- **A helmet two presets shared** gets a copy of its own for one of them: the Tower banneret's helm is the Northwatch
+  nasal helm recoloured (royal-blue bands, silver edges; `data/prop-tints.json` `helm_nasal_banneret`, the raider keeps
+  the original); the Stag herald's greathelm is the Gullwing helm's shape painted again with crimson-and-gold wings
+  (`stagherald_head`; a recolour would have turned the steel's white highlights red with the white feathers).
+- **Mixed presets** (Ironjaw knight and Tower banneret: mail with plate gauntlets and sabatons; Northwatch raider:
+  leather with mail mitts): `names` and `materials` per slot (the dressing room's material filter reads `material`).
+- **The old base pieces stay** (`robe_wanderer`, `jerkin_trail`, `cuirass_bulwark`, `hauberk_ironlink`, … — Oathwild's
+  low-level gear); no preset wears them now. The new ids are in the README ("Complete sets (G17)").
+- **Set ids** avoid the old items' names (`tunic_wanderer`, `robe_mossgrove` exist): Wanderer = `wayfarer`, Mossgrove =
+  `grove`, Trailwarden scout = `trailscout`; the preset keys (`cloth`, `sage`, `ranger`, `warlord`, …) are unchanged
+  (`setKey`), so saved looks and the games' preset names still work.
+- **Before and after:** an upgraded preset keeps its old pieces as `before` (items.json sets); the Armour sets tab and
+  `tests/qa-armour-shots.mjs` show them beside the new set.
+- **Check:** `tests/data.test.js` "complete sets (G17)": every set (but bare and faction recolours) has exactly one piece
+  in each of head, shoulders, chest, belt, bracers, hands, legs, feet, used by no other set and never a base piece; a set
+  meant to go without one needs `noHead` / `noShoulders` … with a reason.
+- **Plate greave tops painted cooler than the legs:** Codex painted the one-colour steel greave tops a bright cool
+  silver beside warmer painted legs (Bulwark, Gullwing, Stag herald, Ironjaw). A piece may carry `tone` in the generator
+  (`{ match: <set>, box: 'leg_lower_l', k: 0.8 }`, as Highmoor's) — only on one-colour steel; cuffs with a coloured
+  lining keep Codex's colours (§2l).
+- **Starweaver's bell mantle** poked 16.7 % in the man's attack (its tabs against the raised arm): seat 1 cm higher and
+  0.5 cm in (`roll 20, dx 0.005, dz 0.03`; picked with `TRY` in qa-pauldron-gap) → 15 % / 12.8 %.
+- **Tests that dress a preset** see the new pieces: qa-hair's physics check dressed `cloth` and the Wanderer's hat hides
+  the hair (no hair mesh) — it now takes the hat off first.
+- **Clay of a preset not written yet:** `tests/qa-set-clay.mjs <set ids>` takes the generator's set ids (items whose prop
+  has that `set`; `WITHPAINT=1` adds the painted pieces) — an old preset keeps its old items until `--done`.
+- Numbers: 30 body paintings (all first try), 67 props (5 needed a 2nd / 3rd try; the Codex usage limit stopped 24 of
+  them for ~2.5 h — the queue re-armed itself for the reset time).
+
 ### 2s. Mesh check + clean relayout (G21 pilot, artist feedback 2026-12-03)
 
 An experienced 3D artist opened the review kit in Blender and found: the texture itself is the problem (switching

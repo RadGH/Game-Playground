@@ -1,5 +1,14 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Complete sets (2026-12-03, owner G17):** the 13 older presets (Wanderer, Mossgrove, Trailwarden, Trailwarden scout,
+> Northwatch raider, Ironlink, Footman, Tower banneret, Ironjaw knight, Bulwark, Ramhorn warlord, Gullwing herald, Stag
+> herald) were a helmet (and sometimes shoulder guards) over a shared base outfit; each is now a **complete set of its
+> own** — headpiece, shoulder guards, chest, belt, bracers, cuffed gloves and boots, chest crest — in its own colours and
+> motif, keeping the helmet, shoulder guards, tabard, cape and weapons it had. Starweaver and Hooded pilgrim got shoulder
+> mantles. The old base pieces stay for Oathwild's low-level look. A unit test checks every set is complete with pieces of
+> its own. Look: tab **Armour sets** ("Before and after" = the preset as it was), `shots/armour-sets-3/`. Section
+> "Complete sets — the old presets", WORKFLOW §2r.
+>
 > **Round G props (2026-12-03, owner feedback G3 / G4 / G5 / G6 / G7 / G10 / G11 / G13):** helmets no longer show their
 > **eye slits twice** (the bake now takes each spot from the painting that faces it most squarely, the front painting first
 > on head pieces — all 28 head pieces re-baked from their own paintings, none repainted); **weapons sit in a closed fist**
@@ -434,6 +443,42 @@ Tabard sets (F9). To add the new sets: one entry per set id above (item ids `<sl
 `legs_<set>`, `feet_<set>`), level 5+ like the pilot. Faction guards: give an NPC `factionSoldier(fid, 'faction:<type>')`
 (items + banner) or map faction gear to `<item>_<faction>` (e.g. `breastplate_highmoor_redmarch`). Nightjar head
 variants: `mask_nightjar_red`, `mask_nightjar_black`, `mask_nightjar_face` (hair stays out with the mask only).
+
+### Complete sets — the old presets (2026-12-03, owner G17)
+Owner: "Some armor sets still seem incomplete like Ramhorn Warlord and Gullwing Herald. They have helmet and shoulders,
+but nothing else." The 13 older presets wore their own helmet over a shared base outfit. Now each is a complete set of
+its own — headpiece, shoulder guards, chest, belt, bracers, gloves with cuffs, legs, boots with cuffs, a chest crest —
+in its own colours, keeping the helmet, shoulder guards, tabard, cape and weapons it had. Starweaver and Hooded pilgrim
+(done in round G) got shoulder mantles, so they are complete too. Look: tab **Armour sets** (every preset is listed;
+"Before and after" shows it as it was), pictures in `shots/armour-sets-3/`. How: WORKFLOW §2r.
+
+| Preset (key) | Type | Colours · motif | Kept | New |
+|---|---|---|---|---|
+| Wanderer (`cloth`) | cloth | deep blue, gold, dark red · oak leaves | cape, oak staff | wide-brimmed hat, mantle, robe / tunic + leggings, gloves, boots, sash, cuffs |
+| Mossgrove (`sage`) | cloth | moss green, cream, silver, pale blue · leaves + moons | Moonsilver circlet, staff | mantle, robe / tunic, … |
+| Trailwarden (`leather`) | leather | dark brown, moss green, tan, bronze · pine sprigs | sword | hood, shoulder guards, jerkin, … |
+| Trailwarden scout (`ranger`) | leather | dark brown, tan, bronze, forest green · owls | leather cap, Trailwarden pads, bow, cape | jerkin, … |
+| Northwatch raider (`raider`) | leather + mail mitts | dark iron, bronze, wolf-grey fur, faded blue · wolves | Northwatch nasal helm, axe, shield | fur-rolled shoulder guards, jerkin, … |
+| Ironlink (`mail`) | mail | grey steel, dark blue, brown · rings | mail coif, mace, shield | spaulders, hauberk, … |
+| Footman (`footman`) | mail | dull steel, royal blue, white · towers | kettle helm, tower tabard flap, sword, shield | spaulders, hauberk, … |
+| Tower banneret (`banneret`) | mail + plate hands / feet | bright steel, royal blue, silver-white, gold · towers | the nasal helm's shape (its own blue-banded copy), tower tabard | pauldrons, hauberk, … |
+| Ironjaw knight (`knight`) | mail + plate hands / feet | bright steel, brass, black · hounds | Ironjaw visored helm | pauldrons, hauberk, … |
+| Bulwark (`plate`) | plate | polished steel, gold, red · sunbursts | Bulwark greathelm + pauldrons | breastplate, … |
+| Ramhorn warlord (`warlord`) | plate | blackened iron, bronze, dull red, ivory · rams' horns | Ramhorn greathelm, Ironspike pauldrons, axe, shield | breastplate, … |
+| Gullwing herald (`herald`) | plate | polished steel, white, gold, crimson · gull wings | Gullwing greathelm, crimson cape | pauldrons, breastplate, … |
+| Stag herald (`stagherald`) | plate | steel, crimson, black, gold · stags | the Gullwing helm's shape (repainted with crimson wings), stag tabard, cape | pauldrons, breastplate, … |
+
+**Oathwild's low-level gear is unchanged:** the old base pieces stay as they were (`robe_wanderer`, `tunic_wanderer`,
+`wraps_wanderer`, `leggings_wanderer`, `shoes_wanderer`, `jerkin_trail`, `gloves_trail`, `trousers_trail`, `boots_trail`,
+`cuirass_bulwark`, `gauntlets_bulwark`, `legplates_bulwark`, `sabatons_bulwark`, `hauberk_ironlink`, `mitts_ironlink`,
+`chausses_ironlink`, `boots_ironlink`, the Mossgrove robe pieces) — only the presets stopped wearing them.
+**New ids for the Oathwild mapping** (not wired in Oathwild): set id → items `<set>_head` (where new), `shoulders_<set>`,
+`robe_<set>` + `tunic_<set>` (cloth) or `chest_<set>`, `belt_<set>`, `bracers_<set>`, `hands_<set>`, `legs_<set>`,
+`feet_<set>`. Set ids: Wanderer `wayfarer`, Trailwarden `trailwarden`, Bulwark `bulwark`, Ironlink `ironlink` (the four
+base outfits' new versions, e.g. `chest_bulwark`, `robe_wayfarer`, `chest_trailwarden`, `chest_ironlink`), Mossgrove
+`grove`, scout `trailscout`, raider `northwatch`, `footman`, `banneret` (helm `helm_banneret`), knight `ironjaw`, warlord
+`ramhorn`, herald `gullwing`, `stagherald` (helm `stagherald_head`); mantles `shoulders_starweaver`, `shoulders_pilgrim`.
+Wanderer's hat `wayfarer_head`, Trailwarden hood `trailwarden_head`.
 
 ## Banners (2026-12-03, checklist item 6)
 

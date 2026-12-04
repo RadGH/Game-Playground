@@ -397,8 +397,10 @@ wireSections($('.tb-pane[data-pane="dress"]'), dress.open, key => setDressQ('ope
 
 // ------------------------------------------------------------------ armour sets (armour pilot 2026-12-02)
 // Each new set (items.json sets with `pilot`: the armour type, whose old set of the same id is the "before") on both
-// bodies, from the front, side, back or turning; "Before and after" adds the old set beside each body.
-const PILOT = Object.entries(D.items.sets).filter(([, s]) => s.pilot);
+// bodies, from the front, side, back or turning; "Before and after" adds the old set beside each body. The old presets made
+// complete (G17, tools/armour-sets-3.mjs) carry their old pieces as `before` instead of a `pilot` set.
+const PILOT = Object.entries(D.items.sets).filter(([, s]) => s.pilot || s.before);
+const oldOf = set => set.before ? { name: set.name.replace(/ \([^)]*\)$/, '') + ' before', items: set.before } : D.items.sets[set.pilot];
 const sets = { id: PILOT.some(([id]) => id === q.get('pilot')) ? q.get('pilot') : PILOT[0]?.[0], mode: q.get('mode') === 'both' ? 'both' : 'after',
   view: ['front', 'side', 'back', 'turn'].includes(q.get('view')) ? q.get('view') : 'turn', clip: q.get('clip') || 'idle' };
 const VIEW_NAMES = { front: 'Front', side: 'Side', back: 'Back', turn: 'Turntable' };
@@ -411,7 +413,7 @@ function floorLabel(text, x, z, wide = 0.9) {
 }
 async function showSets() {
   clearStage(); loading(true, 'Dressing the armour sets…');
-  const set = D.items.sets[sets.id], old = D.items.sets[set.pilot];
+  const set = D.items.sets[sets.id], old = oldOf(set);
   const cols = sets.mode === 'both'
     ? [['male', old, 'Before'], ['male', set, 'After'], ['female', set, 'After'], ['female', old, 'Before']]
     : [['male', set, 'Man'], ['female', set, 'Woman']];
@@ -422,7 +424,7 @@ async function showSets() {
     a.group.position.set(spots[i][0], 0, spots[i][1]); view.scene.add(a.group); T.actors.push(a);
     floorLabel(cols[i][2], spots[i][0], spots[i][1] + 0.42, wide ? 0.62 : 0.56);
   });
-  T.setsActors = actors.map((a, i) => ({ body: cols[i][0], set: cols[i][1] === set ? sets.id : set.pilot }));
+  T.setsActors = actors.map((a, i) => ({ body: cols[i][0], set: cols[i][1] === set ? sets.id : set.pilot || sets.id + ':before' }));
   aimSets(actors.length, wide); loading(false); drawSets();
   tick = dt => { if (sets.view === 'turn') for (const a of T.actors) a.group.rotation.y += dt * 0.55; };
 }
@@ -433,13 +435,13 @@ function aimSets(n, wide) {
   view.controls.target.set(0, 0.9, 0); view.camera.position.set(0, 1.3, far); view.controls.update();
 }
 function drawSets() {
-  const set = D.items.sets[sets.id], old = D.items.sets[set.pilot];
+  const set = D.items.sets[sets.id], old = oldOf(set);
   chipsInto($('#s-sets'), PILOT.map(([id, s]) => [id, s.name]), id => id === sets.id, id => { sets.id = id; setsURL(); showSets(); });
   chipsInto($('#s-mode'), [['after', 'New set'], ['both', 'Before and after']], id => id === sets.mode, id => { sets.mode = id; setsURL(); showSets(); });
   chipsInto($('#s-view'), Object.entries(VIEW_NAMES), id => id === sets.view, id => { sets.view = id; setsURL(); aimSets(T.actors.length, view.renderer.domElement.clientWidth >= view.renderer.domElement.clientHeight * 0.9); });
   chipsInto($('#s-clips'), ['idle', 'walk', 'run', 'attack'].map(c => [c, CLIP_NAMES[c]]), id => id === sets.clip, id => { sets.clip = id; setsURL(); for (const a of T.actors) a.play(id); });
   const leg = sets.mode === 'both'
-    ? [['Before', `${old.name}: the old set of this armour type`], ['After', set.name]]
+    ? [['Before', set.before ? `${old.name}: the preset as it was (old base outfit)` : `${old.name}: the old set of this armour type`], ['After', set.name]]
     : [['Man', set.name], ['Woman', set.name]];
   $('#s-legend').replaceChildren(...leg.map(([k, v], i) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = i + 1; const sp = document.createElement('span'); sp.textContent = k; const sm = document.createElement('small'); sm.textContent = v; sp.append(sm); li.append(b, sp); return li; }));
   const order = ['head', 'shoulders', 'chest', 'belt', 'bracers', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];

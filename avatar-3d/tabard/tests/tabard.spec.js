@@ -28,6 +28,8 @@ test('dressing room: a robe turns its skirt on and hides boot cuffs; props hang 
   await page.goto(URL + '?tab=dress&set=leather&open=chest,offhand');
   await ready(page);
   const geo = () => page.evaluate(() => { const r = {}; window.__tabard.actors[0].root.traverse(o => { if (o.name.startsWith('geo_')) r[o.name] = o.visible; }); return r; });
+  // the old Trailwarden boots (swap-in cuff pieces) — the leather preset wears its own G17 boots now; the old ones stay for Oathwild
+  await page.evaluate(() => window.__tabard.actors[0].equip('feet', 'boots_trail'));
   expect((await geo()).geo_bootcuff_l).toBe(true);
   await page.getByRole('button', { name: "Wanderer's Robe" }).click();
   await page.waitForFunction(() => window.__tabard.actors[0].worn.chest === 'robe_wanderer');
@@ -112,12 +114,12 @@ test('fits a 360 px phone without sideways scrolling', async ({ page }) => {
 });
 
 test('armour sets tab: every new set on both bodies, before and after, a belt and bracers worn, fits a phone', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(900_000);   // 31 sets (G17: the old presets too)
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(URL + '?tab=sets&mode=both&view=front');
   await ready(page);
   expect(await page.evaluate(() => window.__tabard.actors.length)).toBe(4);
-  const sets = await page.evaluate(() => Object.entries(window.__tabard.data.items.sets).filter(([, s]) => s.pilot).map(([id]) => id));
+  const sets = await page.evaluate(() => Object.entries(window.__tabard.data.items.sets).filter(([, s]) => s.pilot || s.before).map(([id]) => id));
   await page.locator('details[data-acc="s-sets"] summary').click();   // folded on a phone (F13)
   for (const id of sets) {
     const name = await page.evaluate(i => window.__tabard.data.items.sets[i].name, id);

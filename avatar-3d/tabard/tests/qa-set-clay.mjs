@@ -5,6 +5,7 @@
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 const D = JSON.parse(readFileSync(new URL('../data/items.json', import.meta.url), 'utf8'));
+const PR = JSON.parse(readFileSync(new URL('../data/props.json', import.meta.url), 'utf8')).props;
 const [out = 'avatar-3d/tabard/build/set_clay.png', setList = '', port = '8401'] = process.argv.slice(2);
 const SETS = setList ? setList.split(',') : Object.keys(D.sets).filter(s => /armour-sets-2/.test(D.sets[s].round || ''));
 const PAGE = `http://localhost:${port}/avatar-3d/tabard/index.html`;
@@ -18,7 +19,9 @@ for (const set of SETS) for (const body of ['male', 'female']) {
   await page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 120000 });
   await page.addStyleTag({ content: HIDE }); await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   // props only (the gloves / boots also need their painting; with WITHPAINT=1 they are worn too, once painted)
-  const props = D.sets[set].items.filter(id => D.items[id]?.attach && (!D.items[id].paint || process.env.WITHPAINT));
+  // a set whose preset is not written yet (G17: an old preset keeps its old items until --done): its items whose prop carries `set`
+  const own = D.sets[set]?.items || Object.keys(D.items).filter(id => PR[[].concat(D.items[id].attach || [])[0]]?.set === set || (D.items[id].paint === set && !D.items[id].attach && !/^tunic_/.test(id)));
+  const props = own.filter(id => (D.items[id]?.attach && !D.items[id].paint) || (process.env.WITHPAINT && D.items[id]?.paint));
   await page.evaluate(async pairs => { const a = window.__tabard.actors[0]; for (const [s, id] of pairs) await a.equip(s, id).catch(() => {}); }, props.map(id => [D.items[id].slot, id]));
   await page.waitForTimeout(400);
   for (const [yaw, dist, ty, lab] of [[0, 2.3, 1.0, 'front'], [Math.PI / 2, 2.3, 1.0, 'side'], [Math.PI, 2.3, 1.0, 'back'], [0.5, 0.85, 1.62, 'head']]) {

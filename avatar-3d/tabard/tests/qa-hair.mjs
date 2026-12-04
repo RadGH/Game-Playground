@@ -124,6 +124,7 @@ if (modes.includes('physics')) {
       const r = await page.evaluate(async style => {
         const THREE = await import('three');
         const T = window.__tabard, a = T.actors[0]; T.__freeze = true;
+        await a.equip('head', null);   // G17: the cloth preset's Wanderer's hat hides the hair (no hair mesh to check)
         await a.equip('back', 'cape_wanderer'); await a.setLook({ ...(a.look || {}), hair: { id: style, color: '#4a3020' } }); await a.layers.hair.ready;
         const H = a.layers.hair, head = a.bones.Head, v = new THREE.Vector3(), c = new THREE.Vector3();
         let worst = 0, cape = 0, bad = 0;

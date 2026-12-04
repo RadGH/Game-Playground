@@ -290,6 +290,37 @@ test('armour sets (pilot + item 2): belt and bracers are their own slots, every 
   for (const [id, p] of Object.entries(P)) assert.ok(['palm_r', 'forearm_l', 'head', 'head_back', 'shoulder', 'upper_back', 'belt', 'chest', 'waist', 'forearm', 'shin', 'grip'].includes(p.place.anchor), `${id}: unknown anchor ${p.place.anchor}`);
 });
 
+// ---- complete sets (owner G17 2026-12-03: "Ramhorn Warlord and Gullwing Herald have helmet and shoulders, but nothing
+// else. Can you make sure these and any others are complete, consistent sets?")
+test('complete sets (G17): every set covers the eight armour slots with pieces of its own, never a shared base piece', () => {
+  const EIGHT = ['head', 'shoulders', 'chest', 'belt', 'bracers', 'hands', 'legs', 'feet'];
+  // the round-2 base outfits: Oathwild's low-level gear, kept as items but no longer any preset's pieces
+  const BASE = ['robe_wanderer', 'tunic_wanderer', 'wraps_wanderer', 'leggings_wanderer', 'shoes_wanderer', 'jerkin_trail', 'gloves_trail',
+    'trousers_trail', 'boots_trail', 'cuirass_bulwark', 'gauntlets_bulwark', 'legplates_bulwark', 'sabatons_bulwark', 'hauberk_ironlink',
+    'mitts_ironlink', 'chausses_ironlink', 'boots_ironlink', 'robe_mossgrove', 'wraps_mossgrove', 'leggings_mossgrove', 'sandals_mossgrove'];
+  for (const id of BASE) assert.ok(I.items[id], `${id}: the old base piece must stay (Oathwild's low-level look)`);
+  // faction armour = recoloured copies of a complete set (reskinOf); bare = nothing worn
+  const own = Object.entries(I.sets).filter(([id, s]) => id !== 'bare' && !(s.faction && s.reskinOf));
+  assert.ok(own.length >= 31, 'the 16 new sets + Starweaver, Hooded pilgrim + the 13 old presets');
+  const users = {};
+  for (const [id, s] of own) for (const x of s.items) if (EIGHT.includes(I.items[x]?.slot)) (users[x] ||= []).push(id);
+  for (const [id, s] of own) {
+    for (const x of s.items) assert.ok(I.items[x], `${id}: unknown item ${x}`);
+    for (const slot of EIGHT) {
+      const pieces = s.items.filter(x => I.items[x].slot === slot);
+      const flag = s['no' + slot[0].toUpperCase() + slot.slice(1)];   // noHead: 'why this set has no helmet'
+      if (!pieces.length) { assert.ok(typeof flag === 'string' && flag.length > 10, `${id} (${s.name}): no ${slot} piece (a set without one needs no${slot[0].toUpperCase() + slot.slice(1)}: '<reason>')`); continue; }
+      assert.equal(pieces.length, 1, `${id}: two ${slot} pieces`);
+      const x = pieces[0];
+      assert.ok(!BASE.includes(x), `${id}: ${slot} is the shared base piece ${x}`);
+      assert.deepEqual(users[x], [id], `${id}: ${slot} piece ${x} is shared with ${users[x].filter(u => u !== id).join(', ')}`);
+    }
+  }
+  for (const [id, s] of Object.entries(I.sets)) if (s.faction && s.reskinOf) assert.ok(own.some(([o]) => o === s.reskinOf), `${id}: reskin of unknown set ${s.reskinOf}`);
+  // the upgraded presets keep what they had before for the Armour sets tab's "Before and after"
+  for (const [id, s] of own) for (const x of s.before || []) assert.ok(I.items[x], `${id}: before item ${x} missing`);
+});
+
 test('Massive weapons (owner G11): flagged, never dual-wielded, need a large body, each with a regular two-handed copy', () => {
   const massive = Object.entries(I.items).filter(([, it]) => it.massive);
   assert.ok(massive.length >= 12, 'the big-headed two-handers are Massive');

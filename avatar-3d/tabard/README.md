@@ -213,7 +213,8 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    painted in code (`js/hair-paint.js`, see-through tips, light/shade only — the material turns it into any colour).
    Cost: 0–1,420 triangles and one draw call per hairdo. Under headwear each head item's `hair` rule applies
    (`hide` | `under` | `keep`): `under` tucks the hair 4 mm inside the hat's real inner surface, drops buns and
-   spikes, moves tails and curtains to start below the rim. The old Hair-slot `ponytail` item now picks the ponytail
+   spikes, moves tails and curtains to start below the rim. Any hair triangle that would still cross the hat is left out (P2c, 2026-12-04:
+   the brimmed hats — straw, sun, wide-brim, Redfern, Seawarden — tuck hair this way instead of hiding it). The old Hair-slot `ponytail` item now picks the ponytail
    style (`hairStyle`). `createTabard` shows the look's hair (`js/face.js defaultLook` until a look is given).
 5. **Cloth** (`js/cloth.js`): any prop with `place.cloth` in props.json (every cape — split tails, rigid collars and hoods, worn pauldrons as colliders: WORKFLOW §2h; the tabard flaps use
    `place.hang` with leg clearing — see WORKFLOW §2d) hangs as cloth —

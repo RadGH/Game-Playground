@@ -109,19 +109,19 @@ const HEAD = (turn = 0, lift = 0) => ({ anchor: 'head', ...(turn ? { turn } : {}
 // hats (shape cap: flat, bill, fold, bobble, brim + droop — tools/blender/tb_prop.py)
 prop('hat_farm_straw', 'Straw hat', 'hat', { shape: 'cap', parts: ['brim'], tall: 0.025, brim: 1.55 }, HEAD(17, 0.02),
   'a farmer\'s woven straw hat: pale golden straw woven in tight rows round a rounded crown, a wide flat brim with a stitched edge, a faded red cloth band round the crown');
-item('hat_farm_straw', 'head', 'Straw hat', { attach: 'hat_farm_straw', hair: 'hide', farm: 'hats' });
+item('hat_farm_straw', 'head', 'Straw hat', { attach: 'hat_farm_straw', hair: 'under', farm: 'hats' });
 prop('hat_farm_flatcap', 'Flat cap', 'cap', { shape: 'cap', parts: ['bill'], flat: 0.95, pull: 0.006, bill: 0.075 }, HEAD(12, 0.006),
   'a tweed flat cap: brown-and-grey herringbone tweed, the soft crown pulled forward over a short stiff peak, a small cloth button on top, a stitched seam round the edge');
 item('hat_farm_flatcap', 'head', 'Flat cap', { attach: 'hat_farm_flatcap', hair: 'under', farm: 'hats' });
 prop('hat_farm_sun', 'Sun hat', 'hat', { shape: 'cap', parts: ['brim'], tall: 0.012, brim: 1.8, droop: 1.9 }, { ...HEAD(24, 0.03), back: 0.012 },
   'a soft cotton sun hat: pale cream cotton with a wide floppy brim that droops at the edges, a sky-blue ribbon band round the crown tied in a small bow at the side, stitched rings round the brim');
-item('hat_farm_sun', 'head', 'Sun hat', { attach: 'hat_farm_sun', hair: 'hide', farm: 'hats' });
+item('hat_farm_sun', 'head', 'Sun hat', { attach: 'hat_farm_sun', hair: 'under', farm: 'hats' });
 prop('hat_farm_beanie', 'Wool beanie', 'knitted hat', { shape: 'cap', parts: ['fold', 'bobble'], tall: 0.02 }, HEAD(6, 0.006),
   'a knitted wool beanie hat: thick ribbed knit in warm mustard yellow with a wide turned-up band at the bottom and two thin cream stripes, a big fluffy cream wool bobble on top');
 item('hat_farm_beanie', 'head', 'Wool beanie', { attach: 'hat_farm_beanie', hair: 'under', farm: 'hats' });
 prop('hat_farm_widebrim', 'Wide-brim hat', 'hat', { shape: 'cap', parts: ['brim'], tall: 0.045, brim: 1.45 }, HEAD(16, 0.022),
   'a rancher\'s wide-brim felt hat: sturdy chocolate-brown felt with a tall creased crown, a broad stiff brim curling up a little at the sides, a plaited dark leather band round the crown with a small brass buckle');
-item('hat_farm_widebrim', 'head', 'Wide-brim hat', { attach: 'hat_farm_widebrim', hair: 'hide', farm: 'hats' });
+item('hat_farm_widebrim', 'head', 'Wide-brim hat', { attach: 'hat_farm_widebrim', hair: 'under', farm: 'hats' });
 // glasses (a slot of their own: worn with any hat)
 prop('glasses_round', 'Round glasses', 'spectacles', { shape: 'glasses', style: 'round' }, HEAD(),
   'round wire spectacles: thin round frames of dark brown tortoiseshell with a small bridge over the nose and thin arms back over the ears', { fitWidth: true });

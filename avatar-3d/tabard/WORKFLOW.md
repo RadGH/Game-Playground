@@ -584,6 +584,14 @@ pads — `flare` (bell rim), `fur` (lumpy roll), `topcap` (second dome on top), 
 `?wip=1` shows them for review shots) — the dev server serves the working tree, so half-built sets showed up broken.
 Hat seats: tilting a brimmed hat back clears the eyes but pushes its back into the woman's head — `turn 16, lift 0.022`;
 the lifted brims then let 'under' hair through (qa-hair hats), so Redfern's and Seawarden's hats use `hair: 'hide'`.
+**P2c (2026-12-04): brimmed hats tuck the hair instead of hiding it.** Straw hat, sun hat, wide-brim hat, Redfern and
+Seawarden (+ faction copies) are `hair: 'under'` again. js/hair.js now keeps the hat's real triangles (2 cm voxel grid)
+and leaves out only the hair triangles that would still cross the hat: static ones once at build, swinging ones each
+frame (blanked while they cross, back when they swing clear). Measured: at most ~4.5% of a hairdo, 0 triangles through
+any hat (qa-hair hats, both bodies, every style). Because these hats sit tipped back, their brim lies close to the nape:
+fringe, side locks and locs / tails at the sides show, the back of long hair stays mostly tucked. Sheets:
+`shots/brim-hair/<hat>.png` (before = hidden | after = tucked), numbers `shots/brim-hair/trim.json`
+(`tests/qa-brim-shots.mjs`).
 **No `tone` on two-colour cuffs:** the pilot's colour match moves each colour channel's mean and spread separately — on
 a cuff with a coloured lining it turned Ironhorn's brown-and-crimson boot tops olive green. The new sets' cuffs keep
 Codex's colours (they matched the body paintings). Codex usage limit / a painting that never lines up: a piece with the

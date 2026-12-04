@@ -1146,7 +1146,7 @@
    "slot": "head",
    "name": "Redfern Hat",
    "attach": "redfern_head",
-   "hair": "hide",
+   "hair": "under",
    "round": "armour-sets-2-2026-12-03"
   },
   "shoulders_redfern": {
@@ -1362,7 +1362,7 @@
    "slot": "head",
    "name": "Seawarden Kettle Hat",
    "attach": "seawarden_head",
-   "hair": "hide",
+   "hair": "under",
    "round": "armour-sets-2-2026-12-03"
   },
   "shoulders_seawarden": {
@@ -2400,7 +2400,7 @@
    "slot": "head",
    "name": "Redmarch Hat",
    "attach": "redfern_head_redmarch",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "redmarch"
   },
@@ -2462,7 +2462,7 @@
    "slot": "head",
    "name": "Ashford Hat",
    "attach": "redfern_head_ashford",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "ashford"
   },
@@ -2524,7 +2524,7 @@
    "slot": "head",
    "name": "Brightwater Hat",
    "attach": "redfern_head_brightwater",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "brightwater"
   },
@@ -2586,7 +2586,7 @@
    "slot": "head",
    "name": "Calder Hat",
    "attach": "redfern_head_calder",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "calder"
   },
@@ -2648,7 +2648,7 @@
    "slot": "head",
    "name": "Stonehollow Hat",
    "attach": "redfern_head_stonehollow",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "stonehollow"
   },
@@ -2710,7 +2710,7 @@
    "slot": "head",
    "name": "Frostpine Hat",
    "attach": "redfern_head_frostpine",
-   "hair": "hide",
+   "hair": "under",
    "reskinOf": "redfern_head",
    "faction": "frostpine"
   },
@@ -4795,7 +4795,7 @@
    "slot": "head",
    "name": "Straw hat",
    "attach": "hat_farm_straw",
-   "hair": "hide",
+   "hair": "under",
    "farm": "hats",
    "material": "cloth",
    "round": "farm-2026-12-03"
@@ -4813,7 +4813,7 @@
    "slot": "head",
    "name": "Sun hat",
    "attach": "hat_farm_sun",
-   "hair": "hide",
+   "hair": "under",
    "farm": "hats",
    "material": "cloth",
    "round": "farm-2026-12-03"
@@ -4831,7 +4831,7 @@
    "slot": "head",
    "name": "Wide-brim hat",
    "attach": "hat_farm_widebrim",
-   "hair": "hide",
+   "hair": "under",
    "farm": "hats",
    "material": "leather",
    "round": "farm-2026-12-03"

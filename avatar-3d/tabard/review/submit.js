@@ -51,10 +51,16 @@ export function setupSubmit({ nav, listSlot, cardSlot, getZip }) {
     user = await account.user();
     S.user = user?.username || null;
     if (!user) {
-      list.replaceChildren();
+      // shown before any zip is dropped (the send card only appears with a result): how to get an account, no game needed
+      list.replaceChildren(h('p.tb-note', { id: 'account-hint' }, 'To send changes to the owner you need a free games.radgh.com account (no game needed). ',
+        h('button.tb-chip', { type: 'button', id: 'hint-signup', text: 'Create an account', onclick: () => openSignIn({ game: GAME, gameName: GAME_NAME, mode: 'signup' }) }), ' ',
+        h('button.tb-chip', { type: 'button', id: 'hint-signin', text: 'Sign in', onclick: () => openSignIn({ game: GAME, gameName: GAME_NAME }) })));
       card.replaceChildren(h('h2', { text: 'Send to the owner' }),
-        h('p.tb-note', { text: 'Sign in to send your changes to the owner for review. Comparing works without an account.' }),
-        h('button.tb-chip', { type: 'button', id: 'send-signin', text: 'Sign in', onclick: () => openSignIn({ game: GAME, gameName: GAME_NAME }) }));
+        h('p.tb-note', { text: 'Sign in to send your changes to the owner for review. No account yet? Make one here in a minute: just a username and password, no game needed (an email is optional). Comparing works without an account.' }),
+        h('div.tb-chips', {},
+          h('button.tb-chip', { type: 'button', id: 'send-signup', text: 'Create an account', onclick: () => openSignIn({ game: GAME, gameName: GAME_NAME, mode: 'signup' }) }),
+          h('button.tb-chip', { type: 'button', id: 'send-signin', text: 'Sign in', onclick: () => openSignIn({ game: GAME, gameName: GAME_NAME }) })),
+        h('p.tb-note', {}, 'Or use the account page: ', h('a', { href: 'https://games.radgh.com/account/', target: '_blank', rel: 'noopener', text: 'games.radgh.com/account' }), '.'));
       return;
     }
     if (!credit) {

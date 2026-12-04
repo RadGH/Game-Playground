@@ -109,7 +109,11 @@ Address: `?place=market-town&seed=3&n=200&day=5&hour=10.5&speed=60&wx=rain&seaso
 
 ## Browser checks (2026-12-04)
 
-See the K5 progress line in `agent/tabard-content-checklist.md` for the latest numbers; pictures in `schedulekit/shots/`.
+`node schedulekit/tests/look.mjs` (GPU Chromium, pictures in `schedulekit/shots/`), 0 page errors:
+- **Review page**, all four places on desktop (1400 × 860) and phone (390 × 844): checks pass, no sideways scroll, no tooltips; builds in 50–160 ms.
+- **Frame time on the phone-sized page** (people update + drawing the whole town, rolling average): 100 people 0.40 ms (update 0.24 ms, 35 on the Crowd Kit), 200 people 0.61 ms (update 0.40 ms, 83 on the Crowd Kit) at walking pace; 0.32 / 0.45 ms at 60× (crowd off, plan only).
+- **Splat Town** (Friday 10:40, desktop + phone): 12 townsfolk — smith and groom working outside, three traders at the stalls, the priest, the baker and an innkeeper inside, villagers at the market and walking to a chat; closest two near people ≥ 0.97 × touching; the menu's Townsfolk list.
+- **Oathwild** (Larkford, desktop): 27 townsfolk + 10 road travellers; all 14 Larkford villagers out and drawn round the square, bodies built one a frame; 0 errors from the game (the accounts server on port 8600 isn't run on this PC — its sign-in check is filtered).
 
 ## Not done / weak spots
 

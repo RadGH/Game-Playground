@@ -1,0 +1,105 @@
+{
+ "_doc": "Dungeon Kit K4 painted material atlas (tools/finish-art.py): 4 x 4 cells of 512 px, each 448 px painted + a 32 px wrapped gutter. A part names its cell in the model (glTF TEXCOORD_1 = [cx, cy]) and repeats inside it (js/art.js atlas shader).",
+ "size": 2048,
+ "cell": 512,
+ "gutter": 32,
+ "n": 4,
+ "cells": {
+  "wood": {
+   "cell": [
+    0,
+    0
+   ]
+  },
+  "timber": {
+   "cell": [
+    1,
+    0
+   ]
+  },
+  "iron": {
+   "cell": [
+    2,
+    0
+   ]
+  },
+  "gold": {
+   "cell": [
+    3,
+    0
+   ]
+  },
+  "stone": {
+   "cell": [
+    0,
+    1
+   ]
+  },
+  "bone": {
+   "cell": [
+    1,
+    1
+   ]
+  },
+  "cloth": {
+   "cell": [
+    2,
+    1
+   ]
+  },
+  "leather": {
+   "cell": [
+    3,
+    1
+   ]
+  },
+  "wax": {
+   "cell": [
+    0,
+    2
+   ]
+  },
+  "embers": {
+   "cell": [
+    1,
+    2
+   ]
+  },
+  "moss": {
+   "cell": [
+    2,
+    2
+   ]
+  },
+  "crystal": {
+   "cell": [
+    3,
+    2
+   ]
+  },
+  "rock": {
+   "cell": [
+    0,
+    3
+   ]
+  },
+  "dark-stone": {
+   "cell": [
+    1,
+    3
+   ]
+  },
+  "soil": {
+   "cell": [
+    2,
+    3
+   ]
+  },
+  "ash": {
+   "cell": [
+    3,
+    3
+   ]
+  }
+ }
+}

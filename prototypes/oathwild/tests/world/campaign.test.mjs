@@ -17,7 +17,8 @@ function checkRun(t, r, n) {
   assert.deepEqual(r.notDone, []);
   assert.equal(r.done.length, ALL.length);
   // the Vale is levels 1-5 (owner 2026-11-27); its whole story ends round level 6, ready for Ashfield (3-8)
-  assert.ok(r.levels.every(l => l >= 5 && l <= 7), `ended at ${r.levels}`);
+  // (measured before the quests that lead into a dungeon — those come last: questbot.mjs valeLevels)
+  assert.ok((r.valeLevels || r.levels).every(l => l >= 5 && l <= 7), `ended at ${r.valeLevels || r.levels}`);
   for (const q of r.quests) {
     // level-appropriate order: never taken far under its level, never so late the hero is far past it
     assert.ok(q.startLevel >= q.level - 1, `${q.id} (L${q.level}) taken at ${q.startLevel}`);

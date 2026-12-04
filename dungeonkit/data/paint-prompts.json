@@ -1,0 +1,24 @@
+{
+  "_doc": "Dungeon Kit K4 (2026-12-04): the painted material sheets the dungeon pieces and walls are textured with. tools/paint-art.mjs sends `style` with each `subject` to a cheap fal.ai IMAGE model (FLUX, text to image, about US$0.003-0.025 a picture; every call logged in avatar-3d/fal/data/spend.json, tag dungeonkit-k4-paint). tools/finish-art.py makes each picture seamless and packs the prop sheets into one atlas (art/props-atlas.webp) and the wall / floor sheets into their own files (art/surfaces/*.webp).",
+  "style": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: {subject}. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+  "sheets": {
+    "wood": "dark weathered oak planks running side by side, worn edges, a few knots and grain lines, brown",
+    "timber": "rough hewn timber beam surface with deep wood grain and axe marks, warm brown",
+    "iron": "dark hammered iron surface with scattered round rivets and spots of rust, blue grey metal",
+    "gold": "a heap of gold coins and small gems packed tightly together, bright warm gold",
+    "stone": "carved grey limestone blocks with chipped edges and thin mortar lines, cool grey",
+    "bone": "a dense jumble of old bones, ribs and knuckles packed together, pale cream ivory with brown stains",
+    "cloth": "coarse woven red wool fabric with visible weave threads and faint folds, deep red",
+    "leather": "worn brown leather hide with creases, scuffs and a few stitched seams",
+    "wax": "drips and pools of melted candle wax, creamy white and pale yellow",
+    "embers": "glowing coals and embers among black charcoal, orange and red glow",
+    "moss": "damp green moss and tiny pale mushrooms on dark soil",
+    "crystal": "many small faceted violet amethyst crystals packed together, purple with soft glints",
+    "cave-wall": "rough natural cave rock wall with layered strata, cracks and damp patches, blue grey stone",
+    "cave-floor": "uneven cave ground of packed earth with scattered flat stones and pebbles, cool brown grey",
+    "keep-wall": "old castle wall of large squared grey stone blocks with weathered mortar",
+    "keep-floor": "worn flagstone floor of irregular flat grey stones with dark gaps",
+    "lair-wall": "scorched volcanic rock wall, black and dark red basalt with soot",
+    "lair-floor": "cracked ash-covered volcanic ground with dark red cinders"
+  }
+}

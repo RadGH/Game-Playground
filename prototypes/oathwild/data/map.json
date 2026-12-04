@@ -139,6 +139,7 @@
     "redtusk_camp": { "name": "Redtusk Camp", "kind": "camp", "region": "thornmere_wilds", "at": [426, -112], "radius": 20, "flat": 20 },
     "black_stone": { "name": "the Black Stone", "kind": "landmark", "region": "thornmere_wilds", "at": [306, 290], "radius": 12, "flat": 14, "lift": 0.6 },
     "herb_hollow": { "name": "Herb Hollow", "kind": "landmark", "region": "thornmere_wilds", "at": [394, 112], "radius": 14, "flat": 14, "lift": 0.6 },
+    "glowroot_mouth": {"name":"the Glowroot cave mouth","kind":"lair","region":"thornmere_wilds","at":[509,98],"radius":10,"flat":12,"_doc":"Dungeon Kit K1 (2026-12-04): the way into the Glowroot Caverns on Ogre Hill's south flank (travel point vale-glowroot, the cave-mouth prop)."},
     "mire_shrine": { "name": "Mire Shrine", "kind": "shrine", "region": "thornmere_wilds", "at": [436, 30], "radius": 6, "flat": 10 },
     "ogre_hill": { "name": "Ogre Hill", "kind": "camp", "region": "thornmere_wilds", "at": [524, 40], "radius": 22, "flat": 22 },
     "barrow_watch": { "name": "Barrow Watch Shrine", "kind": "shrine", "region": "thornmere_wilds", "at": [400, -250], "radius": 6, "flat": 10 },

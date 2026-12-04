@@ -179,6 +179,17 @@ export async function show(app, { enter = null } = {}) {
   // the world clock for the weather (strike times, a change rolling in between world-state messages)
   let wxClock = { t: app.ws?.time ?? 0, at: performance.now() }, wxSent = app.ws?.time ?? null;
   offs.push(app.on('s', m => { if (m.wt0 != null) wxClock = { t: m.wt0, at: performance.now() }; }));
+  offs.push(app.on('wstate', m => { if (m.dg && W.dungeon?.kit) dungeonSync(m.dg); }));
+  /** The server's dungeon state into this page's copy: gates and hidden doors (walk grid + drawing), the boss room's seal. */
+  function dungeonSync(dg) {
+    const D = W.dungeon, sealed = new Set(dg.sealed || []);
+    for (const [id, v] of Object.entries(dg.open || {})) {
+      const want = !!v && !sealed.has(id);
+      if (D.state.open[id] !== want || D.sealedNow?.has(id) !== sealed.has(id)) { D.state.open[id] = want; D.walk.setOpen(id, want); }
+    }
+    D.sealedNow = sealed;
+  }
+  if (app.ws?.dg && W.dungeon?.kit) dungeonSync(app.ws.dg);
   offs.push(app.on('wstate', m => { wxSent = m.time ?? null; if (m.time != null) wxClock = { t: m.time, at: performance.now() }; chapterCheck(); }));
   const onSnap = m => {
     const now = performance.now() / 1000;
@@ -600,13 +611,33 @@ export async function show(app, { enter = null } = {}) {
     for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, rarity: b.best, text: `Search ${b.name || 'the remains'}` }, b.x, b.z);
     for (const o of app.arenaUi?.spots() || []) add(o, o.x, o.z);       // the arena's bracket board (js/client/arena-ui.js)
     for (const n of S.npcs) add({ kind: 'talk', id: n.id, name: n.name, r: NPC_R, bias: 0, h: 1.85, text: `Talk to ${npcCall(book.npcs[n.id] || n)}` }, n.x, n.z);
-    for (const c of placements.chests) if (!S.chestGone?.has(c.id)) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, rarity: S.chestBest?.get(c.id) || null, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
+    for (const c of placements.chests) if (!S.chestGone?.has(c.id) && !(c.hidden && Math.hypot(c.at[0] - me.x, c.at[1] - me.z) > 3.5)) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, rarity: S.chestBest?.get(c.id) || null, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
     for (const o of S.liveObjects || []) { const ob = book.objects[o.object]; if (ob) add({ kind: 'use', id: o.object, name: ob.name, r: OBJ_R + 0.5, bias: -0.5, h: 1.2, text: `${o.kind === 'use' ? 'Use' : 'Search'} ${ob.name}` }, ob.at[0], ob.at[1]); }
+    // a Dungeon Kit dungeon (K1): levers, the bar, the key, locked gates, cracked walls to search (server/dungeon-kit.js)
+    for (const o of dungeonUses()) add(o, o.at[0], o.at[1]);
     // open graves (Ashfield): dig in — a cache, a skeleton, or a named dead (story graves are quest objects instead)
     for (const g of W.graveyard?.openGraves || []) if (!g.object) add({ kind: 'grave', id: g.id, name: 'the open grave', r: OBJ_R, bias: 0.1, h: 0.5, text: 'Search the open grave' }, g.at[0], g.at[1]);
     // travel points: a road out, a crypt door (regions, owner 2026-11-27) — the prompt says where it goes and its levels
     for (const p of S.points || []) add({ kind: 'gate', id: p.id, name: p.label, r: (p.radius || 7) - 1, bias: 0.2, h: 2.2, toName: p.toName, toLevels: p.toLevels, text: p.toName ? `${p.label}: travel to ${p.toName}${p.toLevels ? ` (levels ${p.toLevels[0]}-${p.toLevels[1]})` : ''}` : p.label }, p.at[0], p.at[1]);
     for (const sh of placements.shrines) add({ kind: 'shrine', id: sh.id, name: sh.name, r: SHRINE_R, bias: 0.5, h: 2.6, text: `${sh.name}: travel, change your path` }, sh.at[0], sh.at[1]);
+    return out;
+  }
+  /** What can be used in a kit dungeon right now, from the plan + the server's 'wstate' dg (open gates, keys). */
+  function dungeonUses() {
+    const D = W.dungeon; if (!D?.kit) return [];
+    const dg = app.ws?.dg || {}, open = dg.open || D.state.open, keys = new Set(dg.keys || []), out = [], me = pred.state;
+    for (const f of D.plan.features) {
+      if (f.kind === 'lever') {
+        const bar = f.mechanism === 'bar';
+        if (bar && open[f.gate]) continue;
+        out.push({ kind: 'dungeon', id: f.id, at: f.at, name: bar ? 'the bar' : 'the lever', r: 3.6, bias: -0.4, h: 1.2, text: bar ? 'Lift the bar off the old door' : open[f.gate] ? 'Push the lever back' : 'Pull the lever' });
+      } else if (f.kind === 'key' && !keys.has(f.gate)) out.push({ kind: 'dungeon', id: f.id, at: f.at, name: 'the iron key', r: 3.6, bias: -0.4, h: 1.1, text: 'Take the iron key' });
+      else if (f.kind === 'gate' && f.opens === 'key' && !open[f.id] && keys.has(f.id)) out.push({ kind: 'dungeon', id: f.id, at: f.at, name: 'the gate', r: f.width / 2 + 2.5, bias: -0.2, h: 2, text: 'Unlock the gate with the iron key' });
+      else if (f.kind === 'secret' && !open[f.id]) {
+        const sa = f.searchAt || f.at;
+        if (Math.hypot(sa[0] - me.x, sa[1] - me.z) < 4) out.push({ kind: 'dungeon', id: f.id, at: sa, name: 'the cracked wall', r: 3.4, bias: -0.3, h: 1.4, text: 'Search the cracked wall' });
+      }
+    }
     return out;
   }
   function findInteract() {
@@ -662,6 +693,7 @@ export async function show(app, { enter = null } = {}) {
     else if (it.kind === 'arena') { input.unlock(); app.arenaUi.use(it); }
     else if (it.kind === 'gate') { input.unlock(); travelAsk(it); }
     else if (it.kind === 'grave') app.act('grave', { id: it.id });
+    else if (it.kind === 'dungeon') app.act('dungeon', { id: it.id });
   }
 
   /** A travel point: ask first (no accidental travel), then the server moves us; its 'enter' brings the loading screen. */

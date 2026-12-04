@@ -235,6 +235,9 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
       for (const c of camps) if (!clearCamp(c)) return false;
       const st = ws.quests[qid];
       for (const [i, t] of s.targets.entries()) if (!t.camp) {
+        // a target in another place (the Glowroot Caverns' boss, K1): that place is played by its own test
+        // (tests/net/glowroot.test.mjs); here the kill is counted as the server would count it
+        if (t.region) { for (let k = 0; k < t.count; k++) notify(book, ws, { t: 'death', def: t.monster, camp: null, by: chars.map(c => c.id) }); continue; }
         const left = t.count - (st.data[`${s.id}:${i}`] || 0);
         if (left > 0 && !hunt(t.monster, left)) return false;
       }
@@ -271,9 +274,13 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
   for (let guard = 0; guard < maxFights && rep.fights < maxFights; guard++) {
     const L = level();
     const open = book.order.filter(id => questStatus(book, ws, id, ctxOf(chars[0])) === 'available' && !refusal(book, ws, id, { playerId: chars[0].id, level: L }));
-    const fit = open.filter(id => book.quests[id].level <= L + 1)
+    // a quest that sends you into another place (the Glowroot Caverns, K1) comes last: the Vale's own levelling is
+    // measured before it (rep.valeLevels), the dungeon's XP is that place's (its kills are played by its own test)
+    const away = id => book.quests[id].steps.some(st => (st.targets || []).some(t => t.region));
+    const near = open.filter(id => !away(id));
+    const fit = (near.length || book.order.some(id => !away(id) && !ws.quests[id]?.done && questStatus(book, ws, id, ctxOf(chars[0])) !== 'locked') ? near : open).filter(id => book.quests[id].level <= L + 1)
       .sort((a, b) => book.quests[a].level - book.quests[b].level || (book.quests[a].kind === 'main' ? -1 : 1));
-    if (fit.length) { play(fit[0]); continue; }
+    if (fit.length) { if (away(fit[0]) && !rep.valeLevels) rep.valeLevels = chars.map(c => c.level); play(fit[0]); continue; }
     if (book.order.every(id => ws.quests[id]?.done)) break;
     if (!open.length && !book.order.some(id => questStatus(book, ws, id, ctxOf(chars[0])) === 'locked')) break;
     grind();

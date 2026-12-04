@@ -394,6 +394,19 @@
       "done": ["You read it, didn't you? Good. Mages who read it can learn the Necromancer's art from me."],
       "rewards": { "xp": 70, "gold": 30, "items": [{ "named": "barrow_lantern", "base": "tome", "label": "the Barrow-Lantern Tome (a shadow tome that casts a column)" }], "flags": ["barrow_tome"], "flagsText": ["The barrow tome (opens the Necromancer class for Mages)"] }
     },
+    "the_glowroot_diggers": {
+      "title": "The Glowroot Diggers", "kind": "side", "region": "thornmere_wilds", "level": 5, "giver": "herbalist_tamsin", "turnIn": "herbalist_tamsin",
+      "requires": { "quests": ["words_of_the_grove", "lost_in_the_mire"] },
+      "summary": "Goblins have dug into the glowing caves under Ogre Hill, and something big lives in the drowned deep below them.",
+      "offer": ["The glowroot I brew with grows in one place: the caves under Ogre Hill. Goblins have dug into them this spring, and they don't come out at night any more.", "My cousin went down for roots and came back pale. She says the deep caves are flooded and a troll older than the hill sleeps in them. Old Rootjaw, the diggers call him."],
+      "acceptReply": "The cave mouth is on the hill's south side, below the ogres' camp, where the Mire Way bends north. Look for the timbers and the glowing caps.",
+      "steps": [
+        { "id": "mouth", "kind": "reach", "place": "glowroot_mouth", "text": "Find the cave mouth on Ogre Hill's south side." },
+        { "id": "troll", "kind": "kill", "targets": [{ "monster": "deep_troll", "count": 1, "label": "Old Rootjaw", "region": "glowroot" }], "text": "Go down through the Glowroot Caverns and defeat Old Rootjaw in the drowned deep. A lever somewhere opens his gate." }
+      ],
+      "done": ["You came back up! And the caps — you brought caps. I could kiss you. I won't, you smell of troll.", "If the diggers come back, they'll find the deep caves empty. That's worth more than any brew."],
+      "rewards": { "xp": 95, "gold": 50, "pick": [{ "base": "warhammer", "label": "a deep-digger's hammer", "rarity": "rare" }, { "base": "staff", "label": "a glowroot staff", "rarity": "rare" }, { "base": "medium_chest", "label": "a troll-hide vest", "rarity": "rare" }] }
+    },
     "the_drowned_ruins": {
       "title": "The Drowned Ruins", "kind": "side", "region": "thornmere_wilds", "level": 5,
       "giver": "quartermaster_bree", "turnIn": "quartermaster_bree", "requires": { "quests": ["lost_in_the_mire"] },

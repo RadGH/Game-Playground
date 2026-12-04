@@ -1367,7 +1367,7 @@ function stepMonster(world, m, dt) {
   const target = m.threat?.size ? pickTarget(m, lookup, usable, dt) : null;
   if (!target) {
     if (m.threat?.size) { clearThreat(m); m.wanderTo = null; }
-    if (m.wander > 0) wanderStep(world, m, dt, ctl);
+    if (m.patrol || m.wander > 0) wanderStep(world, m, dt, ctl);
     else if (dist(m, m.home) > 1 && ctl.move) moveToward(m, m.home, m.speed * 1.4 * dt, world);
     return;
   }
@@ -1535,6 +1535,23 @@ function stepWindup(world, m, ctl, dt) {
 function wanderStep(world, m, dt, ctl) {
   if (!ctl.move) return;
   if (m.wanderWait > 0) { m.wanderWait -= dt; return; }
+  // a patrol (a Dungeon Kit corridor guard, server/dungeon-kit.js sets u.patrol): walks its route end to end and back,
+  // a short look round at each end; after a fight it picks the route up from where it stands
+  if (m.patrol?.length > 1) {
+    const p = m.patrol[m.patrolI ?? 0];
+    if (dist(m, p) < 0.6 || (m.patrolStuck || 0) > 1.5) {
+      const n = m.patrol.length; let i = (m.patrolI ?? 0) + (m.patrolDir || 1);
+      if (i >= n || i < 0) { m.patrolDir = -(m.patrolDir || 1); i = (m.patrolI ?? 0) + m.patrolDir; m.wanderWait = 1.5 + world.rng() * 1.5; }
+      m.patrolI = i; m.patrolStuck = 0;
+      return;
+    }
+    // (stuck = the server's ground check kept it where it stood last step: a wall, another body)
+    m.patrolStuck = m.patrolPrev && Math.hypot(m.x - m.patrolPrev.x, m.z - m.patrolPrev.z) < 0.005 ? (m.patrolStuck || 0) + dt : 0;
+    m.patrolPrev = { x: m.x, z: m.z };
+    m.facing = Math.atan2(p.x - m.x, p.z - m.z);
+    moveToward(m, p, Math.min(1.6, m.speed * 0.4) * dt, world);
+    return;
+  }
   if (!m.wanderTo) {
     const a = world.rng() * Math.PI * 2, r = m.wander * Math.sqrt(world.rng());
     m.wanderTo = { x: m.home.x + Math.cos(a) * r, z: m.home.z + Math.sin(a) * r };

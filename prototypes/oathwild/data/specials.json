@@ -55,6 +55,10 @@
     "crypt_zombie": { "special": "bile_pool", "every": 8 },
     "grave_robber": { "specials": ["charge", "cleave"], "every": 6, "first": 0.2 },
     "the_sexton": { "specials": ["void_pool", "dirge"], "every": 6 },
-    "deep_king": { "specials": ["quake", "shadow_cleave"], "every": 6 }
+    "deep_king": { "specials": ["quake", "shadow_cleave"], "every": 6 },
+    "deep_troll": { "specials": ["slam", "quake"], "every": 6 },
+    "drake_whelp": { "special": "pounce", "every": 7 },
+    "drowned_lord": { "specials": ["shadow_cleave", "frost_burst"], "every": 6 },
+    "ashfang": { "specials": ["cleave", "quake", "charge"], "every": 5 }
   }
 }

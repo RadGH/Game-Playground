@@ -22,6 +22,7 @@
 // Facing follows js/rules/combat.js: an angle a points along (sin a, cos a).
 import { makeRng, hashStr } from '../../rules/farhold.js';
 import { CODE, chasmStrip, sarcophagiFor, boneWallsFor, leverFor } from './features.js';
+import { createWalk } from './walk.js';
 
 export const TILE = 2;
 const MARGIN = 2;          // tiles of rock between two unrelated rooms / corridors (4 m walls)
@@ -218,7 +219,7 @@ function finish(spec, seed, attempt, { rooms, corrs }, rng) {
   for (let t = 0; t < N; t++) tiles[t] = cells[t] === CODE.FLOOR ? 1 : 0;
   for (const c of columns) forTilesInCircle(cols, rows, c.x, c.z, c.r, t => { const i = t % cols, k = (t / cols) | 0; if (Math.hypot((i + 0.5) * TILE - c.x, (k + 0.5) * TILE - c.z) < c.r) tiles[t] = 0; });
   const levels = spec.levels.map((L, li) => ({ n: li + 1, name: L.name, monsterLevel: L.monsterLevel, y: L.y ?? -li * 10, rooms: rooms.filter(r => r.levelIndex === li).map(r => r.id) }));
-  return {
+  const plan = {
     id: spec.id, name: spec.name, seed, attempt, tile: TILE, cols, rows, origin: [0, 0],
     cells: Array.from(cells), tiles, heights: Array.from(heights, r2), ceiling: Array.from(ceiling, r2),
     columns, levels,
@@ -228,6 +229,10 @@ function finish(spec, seed, attempt, { rooms, corrs }, rng) {
     corridors: corrs.map(c => ({ id: c.id, a: c.a, b: c.b, rect: rectM(c.rect), tiles: c.rect, width: c.width * TILE, dir: c.dir, level: c.level, ceiling: c.ceiling, ramp: !!c.ramp, gate: c.gate, secret: c.secret })),
     doors, entrances, exits, stairs, features,
   };
+  // arrival spots stand clear of columns with room for a party (seed 1's surface exit stood inside a throne-hall column)
+  const walk = createWalk(plan);
+  for (const e of [...entrances, ...exits]) { const p = walk.standAt(e.at[0], e.at[1], 1.2); e.at = [r2(p.x), r2(p.z)]; }
+  return plan;
 }
 
 const rectM = r => [r.x * TILE, r.z * TILE, (r.x + r.w) * TILE, (r.z + r.h) * TILE];

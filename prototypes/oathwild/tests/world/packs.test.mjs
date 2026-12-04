@@ -59,6 +59,7 @@ test('kill quests stay finishable: every kill target has at least that many aliv
   const bad = [];
   for (const q of Object.values(W.data.quests.quests)) for (const s of q.steps || []) for (const t of s.targets || []) {
     if (!t.monster) continue;
+    if (t.region) continue;               // a target in another place (a dungeon's boss): that place's own tests check it (tests/net/glowroot.test.mjs)
     const have = t.camp ? inCamp[t.camp]?.[t.monster] || 0 : everywhere[t.monster] || 0;
     if (have < t.count) bad.push(`${q.id}: ${t.count} × ${t.monster}${t.camp ? ' at ' + t.camp : ''}, only ${have}`);
   }

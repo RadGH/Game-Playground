@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 78.929,
+ "total": 79.557,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -41,6 +41,14 @@
    "cap": 10,
    "before": 71.44,
    "rule": "Owner rejected the code-drawn ability icons (\"expecting them to be generated with design\"; no UI chrome). Cheap fal IMAGE models only (FLUX schnell / dev text to image, US$0.003 / 0.025 a 1024 picture); never Patina, never fal 3D. Stop and ask before passing about US$10 for the whole batch."
+  },
+  {
+   "tag": "dungeonkit-k4-paint",
+   "name": "Dungeon Kit K4: painted material sheets for dungeon pieces, walls and floors (2026-12-04)",
+   "added": 0.628,
+   "cap": 10,
+   "before": 78.929,
+   "rule": "Owner K4: paint sheets via Codex or a cheap fal.ai IMAGE model (cents per image); NEVER Patina; ask before going over about US$10 total."
   }
  ],
  "jobs": [
@@ -14172,6 +14180,578 @@
    ],
    "submitted": "2026-12-04T16:33:52.183Z",
    "done": "2026-12-04T16:33:58.325Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-wood.test",
+   "endpoint": "fal-ai/flux/schnell",
+   "request_id": null,
+   "price": 0.003,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: dark weathered oak planks running side by side, worn edges, a few knots and grain lines, brown. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet wood",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/wood.test.png",
+     "bytes": 1534776
+    }
+   ],
+   "submitted": "2026-12-04T17:26:56.735Z",
+   "done": "2026-12-04T17:27:00.454Z",
+   "seconds": 4
+  },
+  {
+   "id": "dk-wood",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: dark weathered oak planks running side by side, worn edges, a few knots and grain lines, brown. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet wood",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/wood.png",
+     "bytes": 1472170
+    }
+   ],
+   "submitted": "2026-12-04T17:27:05.995Z",
+   "done": "2026-12-04T17:27:11.813Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-timber",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: rough hewn timber beam surface with deep wood grain and axe marks, warm brown. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet timber",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/timber.png",
+     "bytes": 1472737
+    }
+   ],
+   "submitted": "2026-12-04T17:27:06.026Z",
+   "done": "2026-12-04T17:27:11.847Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-iron",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: dark hammered iron plate with round rivets and a little rust at the edges, blue grey. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet iron",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/iron.png",
+     "bytes": 1341552
+    }
+   ],
+   "submitted": "2026-12-04T17:27:06.032Z",
+   "done": "2026-12-04T17:27:13.417Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-stone",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: carved grey limestone blocks with chipped edges and thin mortar lines, cool grey. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet stone",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/stone.png",
+     "bytes": 1502273
+    }
+   ],
+   "submitted": "2026-12-04T17:27:11.859Z",
+   "done": "2026-12-04T17:27:17.973Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-gold",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: a heap of gold coins and small gems packed tightly together, bright warm gold. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet gold",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/gold.png",
+     "bytes": 1971736
+    }
+   ],
+   "submitted": "2026-12-04T17:27:11.825Z",
+   "done": "2026-12-04T17:27:18.366Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-bone",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: old ivory bone surface with cracks and brown stains, pale cream. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet bone",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/bone.png",
+     "bytes": 1031449
+    }
+   ],
+   "submitted": "2026-12-04T17:27:13.428Z",
+   "done": "2026-12-04T17:27:19.113Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-cloth",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: coarse woven red wool cloth with a simple darker border stripe, deep red. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cloth",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cloth.png",
+     "bytes": 1048563
+    }
+   ],
+   "submitted": "2026-12-04T17:27:17.987Z",
+   "done": "2026-12-04T17:27:23.312Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-leather",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: worn brown leather hide with stitching and scuffs. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet leather",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/leather.png",
+     "bytes": 1390865
+    }
+   ],
+   "submitted": "2026-12-04T17:27:18.377Z",
+   "done": "2026-12-04T17:27:23.580Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-wax",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: melted candle wax drips and smooth tallow, creamy white. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet wax",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/wax.png",
+     "bytes": 953083
+    }
+   ],
+   "submitted": "2026-12-04T17:27:19.124Z",
+   "done": "2026-12-04T17:27:23.797Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-moss",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: damp green moss and tiny pale mushrooms on dark soil. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet moss",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/moss.png",
+     "bytes": 1585996
+    }
+   ],
+   "submitted": "2026-12-04T17:27:23.593Z",
+   "done": "2026-12-04T17:27:30.625Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-embers",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: glowing coals and embers among black charcoal, orange and red glow. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet embers",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/embers.png",
+     "bytes": 1693878
+    }
+   ],
+   "submitted": "2026-12-04T17:27:23.327Z",
+   "done": "2026-12-04T17:27:30.980Z",
+   "seconds": 8
+  },
+  {
+   "id": "dk-crystal",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: faceted violet amethyst crystal surface with light inner glow, purple. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet crystal",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/crystal.png",
+     "bytes": 1415838
+    }
+   ],
+   "submitted": "2026-12-04T17:27:23.810Z",
+   "done": "2026-12-04T17:27:35.293Z",
+   "seconds": 11
+  },
+  {
+   "id": "dk-cave-wall",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: rough natural cave rock wall with layered strata, cracks and damp patches, blue grey stone. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cave-wall",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cave-wall.png",
+     "bytes": 1522165
+    }
+   ],
+   "submitted": "2026-12-04T17:27:30.639Z",
+   "done": "2026-12-04T17:27:35.340Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-cave-floor",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: uneven cave floor of packed earth, flat stones and pebbles, cool brown grey. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cave-floor",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cave-floor.png",
+     "bytes": 1440729
+    }
+   ],
+   "submitted": "2026-12-04T17:27:30.992Z",
+   "done": "2026-12-04T17:27:36.763Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-keep-wall",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: old castle wall of large squared grey stone blocks with weathered mortar. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet keep-wall",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/keep-wall.png",
+     "bytes": 1625843
+    }
+   ],
+   "submitted": "2026-12-04T17:27:35.305Z",
+   "done": "2026-12-04T17:27:40.620Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-lair-wall",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: scorched volcanic rock wall, black and dark red basalt with soot. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet lair-wall",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/lair-wall.png",
+     "bytes": 1818592
+    }
+   ],
+   "submitted": "2026-12-04T17:27:36.774Z",
+   "done": "2026-12-04T17:27:42.543Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-keep-floor",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: worn flagstone floor of irregular flat grey stones with dark gaps. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet keep-floor",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/keep-floor.png",
+     "bytes": 1552927
+    }
+   ],
+   "submitted": "2026-12-04T17:27:35.352Z",
+   "done": "2026-12-04T17:27:42.679Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-lair-floor",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: cracked ash-covered volcanic ground with dark red cinders. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet lair-floor",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/lair-floor.png",
+     "bytes": 1769082
+    }
+   ],
+   "submitted": "2026-12-04T17:27:40.630Z",
+   "done": "2026-12-04T17:27:46.780Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-crystal.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: many small faceted violet amethyst crystals packed together, purple with soft glints. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet crystal",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/crystal.b.png",
+     "bytes": 1819634
+    }
+   ],
+   "submitted": "2026-12-04T17:34:32.193Z",
+   "done": "2026-12-04T17:34:38.358Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-cave-floor.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: uneven cave ground of packed earth with scattered flat stones and pebbles, cool brown grey. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cave-floor",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cave-floor.b.png",
+     "bytes": 1492459
+    }
+   ],
+   "submitted": "2026-12-04T17:34:32.148Z",
+   "done": "2026-12-04T17:34:38.639Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-cloth.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: coarse woven red wool fabric with visible weave threads and faint folds, deep red. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cloth",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cloth.b.png",
+     "bytes": 1324902
+    }
+   ],
+   "submitted": "2026-12-04T17:34:32.188Z",
+   "done": "2026-12-04T17:34:39.598Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-bone.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: a dense jumble of old bones, ribs and knuckles packed together, pale cream ivory with brown stains. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet bone",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/bone.b.png",
+     "bytes": 1823952
+    }
+   ],
+   "submitted": "2026-12-04T17:34:32.183Z",
+   "done": "2026-12-04T17:34:40.926Z",
+   "seconds": 9
+  },
+  {
+   "id": "dk-leather.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: worn brown leather hide with creases, scuffs and a few stitched seams. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet leather",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/leather.b.png",
+     "bytes": 1483426
+    }
+   ],
+   "submitted": "2026-12-04T17:34:38.652Z",
+   "done": "2026-12-04T17:34:43.451Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-iron.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: dark hammered iron surface with scattered round rivets and spots of rust, blue grey metal. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet iron",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/iron.b.png",
+     "bytes": 1738512
+    }
+   ],
+   "submitted": "2026-12-04T17:34:38.371Z",
+   "done": "2026-12-04T17:34:43.676Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-wax.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: drips and pools of melted candle wax, creamy white and pale yellow. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet wax",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/wax.b.png",
+     "bytes": 931746
+    }
+   ],
+   "submitted": "2026-12-04T17:34:39.611Z",
+   "done": "2026-12-04T17:34:45.551Z",
    "seconds": 6
   }
  ]

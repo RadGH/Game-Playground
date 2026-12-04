@@ -51,7 +51,11 @@
     "choir_speaker": { "name": "Hollow Choir Speaker", "base": "sky_cultist", "art": "shrine-cultist", "scale": { "hp": 0.55, "dmg": 0.45, "xp": 1.4, "gold": 2 } },
     "rook_varrow": { "name": "Rook Varrow", "base": "road_brigand", "art": "knifer", "scale": { "hp": 0.9, "dmg": 0.8, "xp": 2, "gold": 3 } },
     "scarback": { "name": "Old Scarback", "base": "thicket_boar", "art": "brown-bear", "scale": { "hp": 1.1, "dmg": 0.9, "xp": 2.5 } },
-    "redtusk": { "name": "Redtusk", "base": "cult_zealot", "art": "orc-grunt", "scale": { "hp": 0.8, "dmg": 0.6, "xp": 1.6, "gold": 2 } }
+    "redtusk": { "name": "Redtusk", "base": "cult_zealot", "art": "orc-grunt", "scale": { "hp": 0.8, "dmg": 0.6, "xp": 1.6, "gold": 2 } },
+    "deep_troll": { "name": "Deep Troll", "art": "deep-troll", "family": "giant", "kind": "giant", "role": "brute", "hp": 120, "dmg": [10, 16], "armor": 7, "speed": 3, "reach": 3.2, "aggroRange": 18, "attackEvery": 2.2, "xp": 60, "gold": 32 },
+    "drake_whelp": { "name": "Drake Whelp", "art": "drake-whelp", "family": "beast", "kind": "beast", "role": "skirmisher", "hp": 36, "dmg": [4, 7], "armor": 2, "speed": 5.4, "reach": 2.2, "aggroRange": 16, "attackEvery": 1.4, "xp": 16, "gold": 3 },
+    "drowned_lord": { "name": "The Drowned Lord", "base": "cursed_knight", "art": "drowned-lord", "scale": { "hp": 0.4, "dmg": 0.42, "xp": 0.6, "gold": 2 }, "set": { "armor": 5, "family": "undead" } },
+    "ashfang": { "name": "Ashfang the Cinder Wyrm", "art": "ashfang", "family": "beast", "kind": "beast", "role": "brute", "hp": 170, "dmg": [14, 22], "armor": 8, "speed": 3.8, "reach": 4.5, "aggroRange": 22, "attackEvery": 2.4, "xp": 110, "gold": 60 }
   },
   "companions": {
     "grove_wolf": { "name": "Grove Wolf", "base": "grove_wolf", "art": "wolf", "scale": { "hp": 0.8, "dmg": 0.8 } },

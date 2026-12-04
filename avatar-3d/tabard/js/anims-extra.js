@@ -7,7 +7,8 @@
 //   t.play('slash');                     // any name in EXTRA (js/anims-catalog.js) or a library clip (CLIPS)
 //   await x.preload(['slash', 'bow']);   // optional: fetch the Chibi source files first (otherwise play() fetches, then plays)
 //
-// `run` plays the new run once the extras are added; the library run is still there as `runOld`.
+// `run` plays the new run once the extras are added; the library run is still there as `runOld`. The same for `walk`
+// (P1b, js/anims-walk.js: a grounded walk, no sliding feet) and the library's `walkOld`.
 //
 // HOW A CLIP IS MADE (at play time, once per body and per pair of things in the hands; ~10-60 ms each; no Blender):
 //   source     data/anims/chibi-<kit>.json: Chibi's own clips, sampled on a real Chibi 2.6 rig holding that kit's kind of
@@ -33,10 +34,11 @@ import { fitCapsules } from './cloth.js';
 import { loadTabardData, itemPropKeys } from './tabard.js';
 import { EXTRA, TONES, stanceFor } from './anims-catalog.js';
 import { buildRun, RUN } from './anims-run.js';
+import { buildWalk, WALK } from './anims-walk.js';
 import { bowPlan, BOW } from './anims-bow.js';
 import { buildStance, STANCES } from './anims-stance.js';
 import { buildStrike, STRIKES } from './anims-strike.js';
-export { EXTRA, RUN, BOW };
+export { EXTRA, RUN, WALK, BOW };
 
 const TABARD = new URL('../', import.meta.url);
 const DEG = Math.PI / 180;
@@ -810,7 +812,7 @@ export async function addAnims(t, opts = {}) {
       let c = SHARED.get(sk);
       if (!c) {
         const t0 = performance.now();
-        c = name === 'run' ? buildRun(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : STRIKES[name] ? buildStrike(name, strikeCtx) : buildPorted(name);
+        c = name === 'run' ? buildRun(ctx) : name === 'walk' ? buildWalk(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : STRIKES[name] ? buildStrike(name, strikeCtx) : buildPorted(name);
         if (!c) return null;                       // a stance with nothing in the hand to hold
         BUILD_STATS.built++; BUILD_STATS.ms += performance.now() - t0;
         SHARED.set(sk, c); if (SHARED.size > 400) SHARED.delete(SHARED.keys().next().value);
@@ -838,6 +840,7 @@ export async function addAnims(t, opts = {}) {
     wanted = name; settled = null;
     { const f = EMOTE_FACE[name]; t.layers?.face?.setEmoteExpression?.(f ? f[0] : null, f ? !!f[1] : false); }
     if (name === 'runOld') { current = null; return basePlay('run', fade); }
+    if (name === 'walkOld') { current = null; return basePlay('walk', fade); }
     if (name === 'idleOld') { current = null; return basePlay('idle', fade); }
     // standing with a bow, a crossbow, a two-hander, a staff or a spear: that weapon's idle (js/anims-stance.js)
     if (name === 'idle' || name === 'ready') {
@@ -862,7 +865,7 @@ export async function addAnims(t, opts = {}) {
   let rate = 1, settled = null;
   t.play = play;
   t.duration = () => current ? current.clip.duration : baseDuration();
-  Object.defineProperty(t, 'clip', { configurable: true, enumerable: true, get: () => current ? (current.asked || current.name) : (wanted === 'runOld' || wanted === 'idleOld' ? wanted : clipDesc.get.call(t)) });
+  Object.defineProperty(t, 'clip', { configurable: true, enumerable: true, get: () => current ? (current.asked || current.name) : (wanted === 'runOld' || wanted === 'walkOld' || wanted === 'idleOld' ? wanted : clipDesc.get.call(t)) });
   // which stance the hands call for now (null: the plain idle); re-checked each frame while standing, so a weapon put
   // in the hand, sheathed or drawn changes the idle without the game asking again
   let stanceKey = '', stanceMemo = ['', null];
@@ -951,6 +954,8 @@ export async function addAnims(t, opts = {}) {
     weaponInfo, skeleton: S, duration: name => clipFor(name)?.duration ?? 0,
     /** the ground speed (m/s) the new run is planned for on THIS body: play it at speed / runSpeed and the feet don't slide */
     runSpeed: RUN.speed * (S.len('thigh_r', 'calf_r') + S.len('calf_r', 'foot_r')) / 0.885,
+    /** the ground speed (m/s) the new walk (js/anims-walk.js, P1b) is planned for on THIS body: play it at speed / walkSpeed */
+    walkSpeed: WALK.speed * (S.len('thigh_r', 'calf_r') + S.len('calf_r', 'foot_r')) / 0.885,
     /** playback speed of the extra clip playing now (games: the run scaled to the ground speed, a swing to its blow) */
     setCurrentRate(k) { if (current) current.action.timeScale = rate * k; },
     /** jump the extra clip playing now to `sec` (a game starts the long bow clip near its draw) */

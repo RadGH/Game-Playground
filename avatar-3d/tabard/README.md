@@ -1,5 +1,19 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Polish round P1 (2026-12-03 night):** **off-hand weapons** — every one-handed sword, dagger, axe or mace is also an
+> off-hand item `off:<id>`, the same model held in the LEFT fist (the right-hand grip mirrored between the hands, so the
+> handle runs through the fist: qa-grip ≤ 0.5 cm), and the dual-wield clips aim that blade; Oathwild's off-hand weapon and
+> Wyrmroad's Duelist knife show the real item, not a mirrored copy of the main weapon. **A new walk** (`js/anims-walk.js`):
+> heel strike, roll, push off the toes, hips rising over each leg and turning, chest turning against them, arms swinging out
+> from the body — feet slide 0.25–0.57 cm a step (library walk 2.05–4.71 cm); games play it at ground speed /
+> `x.walkSpeed`, and jog (the new run) above ~2.5 m/s. **Face expressions** (`js/face.js` EXPRESSIONS): smile, angry,
+> surprised, sad, eyes closed and a talking mouth, on both bodies with every beard; Avatar tab **Face** card, portrait
+> option `expression` / `mouthOpen`; cheering, waving, clapping, dancing and bowing smile, laughing talks, sleeping and
+> praying close the eyes. **Look-alike sets told apart**: Hooded pilgrim in undyed grey-brown wool with muted green (was blue
+> and gold like the Wanderer), Ironjaw knight in dark gunmetal with brass (was bright steel like the Tower banneret).
+> Shots: `shots/expressions/`, `shots/lookalike/`, `shots/walk-p1b/`, `shots/anim-round/sheet_dual-wield_*.png`. Section
+> "Polish round P1", WORKFLOW §2t.
+>
 > **Complete sets (2026-12-03, owner G17):** the 13 older presets (Wanderer, Mossgrove, Trailwarden, Trailwarden scout,
 > Northwatch raider, Ironlink, Footman, Tower banneret, Ironjaw knight, Bulwark, Ramhorn warlord, Gullwing herald, Stag
 > herald) were a helmet (and sometimes shoulder guards) over a shared base outfit; each is now a **complete set of its
@@ -379,6 +393,9 @@ Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1
 | `js/hair.js`, `data/hair.json` | the hair layer: `createHair(ctx)` → `{ set({id, color} \| null), setHead(headItemId \| null), update(dt), settle(), stats(), dispose(), id, styles, ready }`; the 35 styles (+ aliases for the other Chibi ids), each with a `group` (masculine / feminine / neutral) |
 | `js/portrait.js`, `js/avatar-page.js` | portraits (round G): `createPortraitRig({ THREE, renderer })` → `{ render(tabard, opts) → canvas, measure(), dispose() }`, `renderPortrait(tabardOrLook, opts)`, `PORTRAIT_PRESETS` (dialog / party / nameplate); the Avatar tab |
 | `tools/mouth_fit.py`, `tests/qa-face-shots.mjs` | the man's painted mouth moved onto his lips (head_clean.py runs it); face close-ups per look, front / three-quarter / side |
+| `js/anims-walk.js` | the new walk (P1b, `WALK`, `buildWalk`): feet planted, heel-toe roll, whole body |
+| `data/set-recolours.json`, `tools/set-recolour.mjs` | look-alike sets recoloured (P1d): `faction_tint.py recolours` makes the pictures, the .mjs points the sets at them |
+| `tests/qa-expression-shots.mjs`, `tests/qa-lookalike-shots.mjs`, `tests/walk-shots.mjs` | P1 pictures: faces, set line-ups, walk strips |
 | `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie) |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
 | `tests/qa-hair.mjs` | hair sheets (`shots/qa/hair_<body>.png`), hair through headwear (`build/qa_hair_hats.json`), hair + cloth stability (`build/qa_hair_physics.json`) — part of `tools/qa.sh` |
@@ -602,10 +619,59 @@ const tag = await renderPortrait(savedLook, { preset: 'nameplate', THREE, render
 
 The **Avatar** tab (`?tab=avatar`) shows the chosen size large with the other two beside it; Turn, Tilt, Lens, Zoom,
 Crop and Frame fine-tune it; the Outfit and Helmet steppers walk every set (or your saved look) and every helmet;
-**Every set** lays all sets out in the chosen size to spot a bad crop; **Save picture** downloads it. The face has no
-expressions yet (it blinks), so the portrait shows the calm face. Test: `tests/avatar.spec.js`. Shots:
+**Every set** lays all sets out in the chosen size to spot a bad crop; **Save picture** downloads it. Since P1 the
+**Face** card picks an expression and the mouth (README "Polish round P1"). Test: `tests/avatar.spec.js`. Shots:
 `shots/avatar-tab/` (`node avatar-3d/tabard/tests/qa-avatar-shots.mjs`: every set, dialog for both bodies and party,
 plus the tab on desktop and phone).
+
+## Polish round P1 (2026-12-03 night: off-hand weapons, walk, faces, look-alike sets)
+
+**Off-hand weapons (P1a).** `loadTabardData` adds an item `off:<id>` (slot `offhand`, `offOf: <id>`) for every main-hand
+sword, dagger, axe or mace that is one-handed (`canOffhand`: not Massive, not `noDualWield`, not held as a pole; fal items
+too). `attach()` seats it with `offhandSockets`: the right-hand socket S mirrored into the left hand,
+`L = Bl⁻¹ · Mx · Br · S · F · Rc` — Br / Bl the hands' rest frames (mirror images, so the handle sits in the left fist
+exactly as in the right), Mx the left-right mirror, F a flip of the item's thinnest axis (so the model is not turned
+inside out; a blade's edge and an axe's bit come out as the mirror image), Rc a turn about the grip point that makes it
+stand as the mirror image of the right hand's weapon in the library idle (the idle turns the left wrist differently; a
+plain mirror laid the blade across the chest). `data/grip-fit.json <body>.offhand` can move it further (none needed).
+The dual clips (`dual`, `dualR`, `dualL`, `crossSlash`, `offSlash`, `offThrust`, `dualStab*`, `dualFlurry`) aim it like the
+main one; with two real blades a blade pointing straight down is tipped forward and out (Chibi hangs both along the
+shins), the fists and pommels are kept off the trunk, thighs and head. An axe or mace in the off hand gets the dual cuts
+too. `x.offhandCopy()` (the old mirrored copy) stays for a game with no off-hand item. Checks: qa-grip includes the 13
+Tabard off-hand blades + the fal one-handers (idle + dual: ≤ 0.5 cm), qa-held-poke five blades (idle / walk / run /
+attack / dual: under 10 % of the blade inside the body — the cross cuts bring the off hand's hilt against the chest or
+neck for a moment, Dunewind 9.8 % at worst). Games: Oathwild `gear.js tabardItems` (OFF_WEAPON), Wyrmroad `hd-models.json
+heroes.offhand` (the Duelist's knife).
+
+**Walk (P1b).** `js/anims-walk.js` (`WALK`), built like the run: planned on the ground at 1.45 m/s (man's leg, scaled per
+body), cycle 1.08 s, the foot down 61 % of the time; heel strike 17° toes-up, flat, then over the ball to 38° heel-up;
+hips highest over the standing leg (±1.9 cm), sway over it, turn 7° toward the forward leg and drop 4° on the swing side;
+chest turns 6° the other way; arms swing ±24° from the shoulder, held 15° out from the trunk, elbows bending as they come
+forward. `walk` is the new one once `addAnims` is on (`walkOld` = the library's); `x.walkSpeed` = its planned speed on
+this body. Foot slide (tests/anim-round.mjs slide): **0.25 / 0.37 cm a step (man), 0.46 / 0.57 (woman)** vs the library
+walk's 4.71 / 4.08 and 3.34 / 2.05. Hip bob 3.8 cm. Games: rate = ground speed / `walkSpeed` (0.5–1.7×); faster than 1.7×
+(~2.5 m/s) a hero jogs with the new run instead (Wyrmroad's hero walk is 4.2 m/s, so its heroes now jog when moving at
+walking pace; Oathwild walks up to 2.5 m/s). Pictures `shots/walk-p1b/{old,new}_{back,side}.png` (back = Oathwild's camera).
+
+**Face expressions (P1c).** `EXPRESSIONS` in js/face.js: neutral, smile, angry, surprised, sad, closed. The face's own
+painting is untouched (it stays shared between characters who look alike); an expression is drawn on two small
+see-through patches over it — brows and mouth — cut from the face layer's own triangles (same bone weights, drawn just in
+front), each with its own small canvas started from a copy of the face's pixels there, so the edge fades in without a seam.
+Brows move by expression (raised, knit, inner ends up); the mouth is redrawn (smile with smile lines, frown, sad, an open
+"o"), the painted lips covered with the skin round them first, the beard and face marks redrawn over it. The eyes use
+the 3D lids (eased). Talking: `t.setTalking(true)` (or `setExpression(name, { talk: true })`) opens and closes the mouth
+in syllable-sized steps. Nothing is made until a face first shows an expression (then ~0.5 MB of small pictures and a
+repaint of the face once). Portraits: `rig.render(t, { expression, mouthOpen })` — for that picture only. Emotes:
+`EMOTE_FACE` in anims-extra. Avatar tab: **Face** card (expression + mouth: closed / half / open / talking). Close-ups
+`shots/expressions/` (`node avatar-3d/tabard/tests/qa-expression-shots.mjs`: every beard, both bodies, plus
+`portraits.png`). Weak: the open mouth is painted (no jaw drop in the mesh), so from below or the side it reads thin.
+
+**Look-alike sets (P1d).** `data/set-recolours.json` + `$PY tools/faction_tint.py recolours` (the faction recolour, new
+files `<outfit>_<suffix>` / `props/<prop>_<suffix>.glb`, socket rows copied) + `node tools/set-recolour.mjs` (points the set
+at them; an item only that set wears keeps its id with `recolouredFrom` = the old values, a shared one gets a copy — the
+pilgrim's `hood_pilgrim`, so Oathwild's blue Wanderer's Hood is unchanged). Line-ups at game distance:
+`shots/lookalike/lineup_{front34,back,side}.png` (`tests/qa-lookalike-shots.mjs`). Weak: Ironjaw's boot cuffs still catch the
+light paler than its body from the front.
 
 ## Art review (2026-12-03)
 

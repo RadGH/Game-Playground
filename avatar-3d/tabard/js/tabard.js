@@ -285,7 +285,7 @@ function shrinkAbove(geo, y0, k) {
 }
 
 // Clips where a staff / two-hander is simply carried (the holding pose applies); swings, casts, falls keep the clip's own arm.
-const HOLD_CLIPS = /^(Idle_Loop|Walk_Loop|Jog_Fwd_Loop|Sprint_Loop|Idle_Talking_Loop|Walk_Formal_Loop|Crouch_Idle_Loop|Crouch_Fwd_Loop)$/;
+const HOLD_CLIPS = /^(tbx_walk|Idle_Loop|Walk_Loop|Jog_Fwd_Loop|Sprint_Loop|Idle_Talking_Loop|Walk_Formal_Loop|Crouch_Idle_Loop|Crouch_Fwd_Loop)$/;
 // Legs a tabard flap keeps clear of: [from bone, to bone, radius there, radius at the end]
 const FLAP_LEGS = [['thigh_l', 'calf_l', 0.085, 0.06], ['calf_l', 'foot_l', 0.055, 0.04], ['thigh_r', 'calf_r', 0.085, 0.06], ['calf_r', 'foot_r', 0.055, 0.04]];
 

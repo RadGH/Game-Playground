@@ -11,7 +11,7 @@ import { KITS, EXTRA, TONES, GROUP_ORDER, LIBRARY_GROUPS, WEAPON_ATTACKS, OFFHAN
 
 const T = join(dirname(fileURLToPath(import.meta.url)), '..');
 const items = JSON.parse(readFileSync(join(T, 'data', 'items.json'), 'utf8')).items;
-const LIBRARY = ['idle', 'walk', 'run', 'runOld', 'sprint', 'attack', 'ready', 'cast', 'channel', 'punch', 'hit', 'death', 'talk', 'sit', 'dance', 'jump', 'roll', 'interact', 'formal', 'crouch'];
+const LIBRARY = ['idle', 'walk', 'run', 'runOld', 'walkOld', 'sprint', 'attack', 'ready', 'cast', 'channel', 'punch', 'hit', 'death', 'talk', 'sit', 'dance', 'jump', 'roll', 'interact', 'formal', 'crouch'];
 
 test('every extra clip has its Chibi source sampled in data/anims/', () => {
   const files = {};

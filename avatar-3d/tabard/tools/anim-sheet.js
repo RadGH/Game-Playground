@@ -162,7 +162,7 @@ async function slide(body, clip) {
     s.pelvis = V().setFromMatrixPosition(t.bones.pelvis.matrixWorld); s.head = V().setFromMatrixPosition(t.bones.Head.matrixWorld);
     samples.push(s);
   }
-  const authored = clip === 'run' ? t._extra.clipFor('run').userData.speed : null;
+  const authored = clip === 'run' || clip === 'walk' ? t._extra.clipFor(clip).userData.speed : null;   // (P1b: the new walk is authored too; walkOld = the library's)
   const sides = {}; let vSum = 0, vN = 0;
   for (const side of ['l', 'r']) {
     const low = samples.map(s => s[side].heel.y < s[side].ball.y ? 'heel' : 'ball');

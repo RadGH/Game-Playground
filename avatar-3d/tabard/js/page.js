@@ -38,7 +38,7 @@ floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; view.scene.add(floo
 const BODY_NAMES = { male: 'Man', female: 'Woman' };
 // Motion picker (animation round 2026-12-03): every clip, grouped by kind; 'Fits what you hold' first. Library names
 // (js/tabard.js CLIP_NAMES) and the extras (js/anims-catalog.js EXTRA) side by side; one-shots repeat after a short pause.
-const LIB_LABEL = { ...CLIP_NAMES, run: 'Run', runOld: 'Old run (library)' };
+const LIB_LABEL = { ...CLIP_NAMES, run: 'Run', runOld: 'Old run (library)', walk: 'Walk', walkOld: 'Old walk (library)' };
 const clipLabel = id => EXTRA[id]?.label || LIB_LABEL[id] || id;
 const groupClips = g => [...(LIBRARY_GROUPS[g] || []), ...Object.keys(EXTRA).filter(k => EXTRA[k].group === g)];
 const SPEEDS = [[1, 'Normal'], [0.5, 'Half'], [0.25, 'Quarter']];

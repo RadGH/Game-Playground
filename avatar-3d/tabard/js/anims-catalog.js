@@ -48,6 +48,7 @@ const C = (kit, src, label, group, hands, extra = {}) => ({ kit, src, label, gro
 export const EXTRA = {
   // ---- moving
   run: C(null, null, 'Run (new)', 'Move', 'run'),
+  walk: C(null, null, 'Walk (new)', 'Move', 'run'),
   // weapon idles (js/anims-stance.js, owner 2026-12-03): played in place of the idle while the hands hold that kind of
   // weapon (addAnims does it by itself); idleOld = the plain library idle, for comparison
   bowIdle: C(null, null, 'Stand with a bow', 'Move', 'stance'),
@@ -175,7 +176,7 @@ export const EXTRA = {
 
 /** The library clips (js/tabard.js CLIPS) the picker shows beside these, by group. */
 export const LIBRARY_GROUPS = {
-  Move: ['idle', 'walk', 'runOld', 'sprint', 'jump', 'roll', 'crouch', 'formal', 'ready'],
+  Move: ['idle', 'walkOld', 'runOld', 'sprint', 'jump', 'roll', 'crouch', 'formal', 'ready'],
   'Hits & falls': ['hit', 'death'],
   Sword: ['attack'],
   'Wand, orb & tome': ['cast', 'channel'],

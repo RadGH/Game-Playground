@@ -776,6 +776,19 @@ triangle pattern). Two tools came out of it:
   direction; where the lame ran from the rim in toward the arm that direction was IN the plate, so both faces met). Use
   the surface's own normal, and keep stacked plates ≥ 1.5 mm apart.
 
+### 2t. Polish round P1 (2026-12-03 night) — code + recolours, no Blender, no Codex
+
+- **Off-hand weapons:** nothing to make per weapon — `loadTabardData` offers `off:<id>` for every one-handed main-hand
+  weapon. A new one-handed weapon gets its off-hand copy by itself; check it with `node avatar-3d/tabard/tests/qa-grip.mjs
+  off:<id>` (and qa-held-poke `off:<id>`). If a body's left grips sit off, `qa-grip.mjs --fit` writes `<body>.offhand`.
+- **Walk:** `js/anims-walk.js` `WALK` (knobs as the run's). Measure with `node avatar-3d/tabard/tests/anim-round.mjs slide`
+  (target under 1 cm a step), look with `node avatar-3d/tabard/tests/walk-shots.mjs`.
+- **Expressions:** `EXPRESSIONS` / `MOUTHS` in js/face.js (degrees, cm on the face). Look with
+  `node avatar-3d/tabard/tests/qa-expression-shots.mjs` (`SHEETS=man_full,portraits` for some).
+- **Recolouring a set** (two sets read alike): pick anchors with `$PY tools/faction_tint.py palette <outfit|prop:<id>>`, add an
+  entry to `data/set-recolours.json`, run `$PY tools/faction_tint.py recolours <set>` then `node tools/set-recolour.mjs`, look
+  with `tests/qa-lookalike-shots.mjs`, then qa.sh (new model files). Only when a tint cannot do it, ask Codex to repaint.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

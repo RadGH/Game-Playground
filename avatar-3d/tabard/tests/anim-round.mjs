@@ -33,7 +33,7 @@ try {
     writeFileSync(new URL('anim_round_build.json', BUILD), JSON.stringify(all, null, 1));
   } else if (task === 'slide') {
     const all = [];
-    for (const body of ['male', 'female']) for (const clip of ['run', 'walk', 'runOld']) {
+    for (const body of ['male', 'female']) for (const clip of ['run', 'walk', 'walkOld', 'runOld']) {
       const r = await page.evaluate(([b, c]) => window.H.slide(b, c), [body, clip]); all.push(r); console.log(JSON.stringify(r));
     }
     writeFileSync(new URL('anim_round_slide.json', BUILD), JSON.stringify(all, null, 1));

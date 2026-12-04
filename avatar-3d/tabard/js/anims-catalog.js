@@ -201,7 +201,7 @@ export function weaponKind(id, name = '') {
   if (/tome|codex|folio|grimoire|book/.test(s)) return 'tome';
   if (/xbow|crossbow|arbalest|repeater/.test(s)) return 'crossbow';
   if (/\bbow|_bow|recurve|longbow|flatbow|sunbow/.test(s)) return 'bow';
-  if (/gsword|gaxe|ghammer|great|claymore|maul|sledge|bardiche|longaxe|war pick/.test(s)) return 'twohander';
+  if (/(^|[^a-z])g(sword|axe|hammer)|great|claymore|maul|sledge|bardiche|longaxe|war pick/.test(s)) return 'twohander';
   if (/spear|partisan|harpoon|glaive|halberd|(^|[^a-z])pike|(^|[^a-z])lance/.test(s)) return 'spear';   // not the 'pike' in 'spiked'
   if (/staff|stave/.test(s)) return 'staff';
   if (/lantern|torch/.test(s)) return 'lantern';

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Lab — Music</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="sfx.css">
+<link rel="stylesheet" href="music.css">
+</head>
+<body>
+<div class="topbar">
+  <a href="./" class="muted">← Sound Lab</a>
+  <h1>Music</h1>
+  <span class="muted small">Moods that cross-fade on the beat, stingers over the top, ducking under dialog. Every track is public domain (CC0).</span>
+  <span class="spacer"></span>
+  <span id="status" class="small muted">loading…</span>
+</div>
+
+<div class="mu-wrap">
+  <aside class="mu-side">
+    <div class="panel">
+      <h3>Set</h3>
+      <div class="mu-sets" id="sets"></div>
+      <p class="small muted" id="set-about"></p>
+    </div>
+    <div class="panel">
+      <h3>Now playing</h3>
+      <div class="mu-now">
+        <div class="mu-now-mood" id="now-mood">—</div>
+        <div class="mu-now-title" id="now-title">Tap a mood to start</div>
+        <div class="mu-now-by small muted" id="now-by"></div>
+        <div class="mu-bar"><i id="now-pos"></i></div>
+        <div class="mu-now-row small muted"><span id="now-time">0:00</span><span id="now-bpm"></span><span id="now-end">0:00</span></div>
+      </div>
+      <div class="mu-meter" aria-label="Output level">
+        <div class="mu-meter-track"><i id="meter-rms"></i><b id="meter-peak"></b></div>
+        <div class="mu-meter-row small muted"><span>Level</span><span id="meter-db">−∞ dB</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Mix</h3>
+      <div class="vol-row"><span>Music</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.7"><span class="v" id="vol-v">70%</span></div>
+      <label class="small mu-check"><input type="checkbox" id="mute"> Mute music</label>
+      <label class="small mu-check"><input type="checkbox" id="duck"> Duck as if a dialog were open</label>
+      <label class="small mu-check"><input type="checkbox" id="voice"> Duck as if someone were speaking</label>
+      <div class="mu-duck small muted">Bed level <b id="duck-v">100%</b></div>
+    </div>
+  </aside>
+
+  <main class="mu-main">
+    <section class="panel">
+      <h3>Moods</h3>
+      <p class="small muted mu-help">Tap a mood: the music moves to it the way a game would ask. Fights come in on the next beat with quick fades; calm changes wait for the next bar and fade slowly. A mood this set has no track for plays its stand-in (shown after the arrow).</p>
+      <div class="mu-moods" id="moods"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Game situations</h3>
+      <p class="small muted mu-help">The same requests a game sends, layered. The strongest wins (boss › fight › menu › dungeon › night › town › wilds); a fight lingers 6 seconds after it ends.</p>
+      <div class="mu-sources" id="sources"></div>
+      <div class="mu-requests small" id="requests"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Stingers</h3>
+      <p class="small muted mu-help">Short pieces over the top. The bed dips while one plays and comes back after.</p>
+      <div class="mu-stingers" id="stingers"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Cross-fade log</h3>
+      <ol class="mu-log small" id="log"></ol>
+    </section>
+
+    <section class="panel">
+      <h3>Tracks</h3>
+      <div class="mu-tracks" id="tracks"></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="js/music-page.js"></script>
+</body>
+</html>

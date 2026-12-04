@@ -309,6 +309,94 @@ formant band — no sawtooth), `hvf.bell` (the farmer's handbell), `hvf.horn` (h
    measurably on target but still feels wrong.
 
 
+## Music (K6, 2026-12-04)
+
+Game music that follows what the player is doing. Review page: `sfx/music.html` (dev: `http://localhost:8401/sfx/music.html`) —
+play each mood, layer game situations, fire stingers, duck it, watch the level meter and the cross-fade log.
+
+```js
+import { Music } from '../../sfx/js/music.js';
+const music = await Music.create({ set: 'medieval', volume: 0.6 });   // or set: 'playful'
+music.request('place', 'town');      // any number of sources; the strongest mood wins
+music.request('fight', 'combat');    // in on the next beat, quick fades
+music.release('fight');              // combat holds 6 s, then the town comes back on the next bar
+music.stinger('levelup');            // victory · victory.boss · levelup · quest · defeat — the bed dips under it
+music.duck('talk', true, 'dialog');  // under a dialog ('voice' ducks deeper); duck('talk', false) lets go
+music.setVolume(0.5); music.setMuted(false); music.state(); music.meter();
+```
+
+**Moods**, strongest first: boss › combat › menu › dungeon › night › town › explore (`js/music-core.js` PRIORITY). A set
+without a mood plays a stand-in (boss → combat, dungeon → night → explore, …). A fight switches at once; any calmer change
+must stay wanted 3 s first (no flip-flopping at a town's edge). Combat holds 6 s, boss 8 s after release.
+
+**Switching on the beat.** Every bed has a beat grid measured by the build tool (bpm + where the first beat falls). Into a
+fight: on the next beat of the playing track (at most 0.75 s), 1.5 s out / 0.9 s in (0.6 s for a boss). Back out, or calm to
+calm: on the next bar (at most 3 s), slow fades (3.5–4 s). A track with no steady beat found switches straight away.
+Coming back to a mood within 90 s picks its track up where it left off (the walk music after a fight). Near a track's end
+the next one of the same mood cross-fades in over 3 s.
+
+**Phones and CPU.** Nothing plays before the first tap or key (the engine listens for it itself); every later tap wakes
+the audio context (iOS pauses it on any interruption); the music pauses while the page is hidden. Tracks stream through
+`<audio>` elements into Web Audio — nothing is decoded whole (a 4-minute track would be ~80 MB of samples) — at most
+four loaded at once. The engine's clock runs every 100 ms and costs well under a tenth of a millisecond.
+
+### How the music was made, and why (the licence question)
+
+Three options were weighed: (a) music written in code (as Tumblefair, Arcline and Voidwright did), (b) CC0 recordings,
+(c) a local generator. **(b) won**: real lute, flute, strings and drums played by composers sound far better than our
+synth pads, the owner already preferred recordings over synthesis for sound effects (2026-10-29), and CC0 is the
+cleanest licence there is — public domain, no credit required, commercial use fine. A coherent set matters, so the
+medieval moods come mostly from ONE composer's CC0 series (RandomMind, OpenGameArt), with cynicmusic's orchestral battle
+theme for bosses and two dungeon pieces. Stingers are cut from the same series' closing bars (and RandomMind's victory
+and defeat themes). The playful set (for Tumblefair-style games) uses bobjt, controllerhead and écrivain's CC0 tracks and
+Kenney's CC0 pizzicato jingles. No paid service was used. Every file, author, page and licence is in
+`data/music-sources.json`, `data/music.json` and the **Music** group of `shared/credits.json` (so each game's
+Credits window lists them).
+
+| Set | Mood / stinger | Track | Author |
+|---|---|---|---|
+| medieval | menu | Medieval: King's Feast | RandomMind |
+| | town | Medieval: Market Day · The Old Tower Inn | RandomMind |
+| | explore | Medieval: Exploration · Harvest Season | RandomMind |
+| | night | Fantasy: Rising Moon · Medieval: The Bard's Tale | RandomMind |
+| | dungeon | Dungeon Ambience · Great Labyrinth | yd · mintodog |
+| | combat | Medieval: Battle | RandomMind |
+| | boss | Battle Theme A | cynicmusic |
+| | victory / boss victory | Victory Theme (first 6.6 s) / Victory Fanfare (short) | RandomMind / cynicmusic |
+| | level up / quest / defeat | Rejoicing, Minstrel Dance (closing bars) / Defeat Theme (first 7 s) | RandomMind |
+| playful | menu · explore · town · combat | Gem King's Gallery · Magic Town · Crowded Pub · Carnival Rides | bobjt · controllerhead · bobjt · écrivain |
+| | victory · level up · quest · defeat | Music Jingles (pizzicato 02, 10, 08, 01) | Kenney |
+
+### Building the files
+
+`node sfx/tools/build-music.mjs` downloads each source (cached in `MUSIC_CACHE`, default the temp folder), cuts it,
+levels it — beds to −22 LUFS, stingers to −19 (they sit over a ducked bed), the sparse dungeon bed to −25, true peak under
+−1.5 dB — encodes 96 kbps stereo MP3 (plays everywhere, iPhone included), measures the result (loudness, peak, leading
+silence, where the sound really ends) and finds the beat (onset envelope → tempo by autocorrelation → phase). It writes
+`assets/music/<id>.mp3`, `data/music.json` (generated) and the Music credits group. It needs ffmpeg: a portable build
+is at `D:llm	oolsfmpegin` on the PC (or set `FFMPEG`). The Kenney jingles are not downloaded by the tool:
+unzip Kenney's "Music Jingles" into `<cache>/kenney-jingles/` first. To swap a track: edit `music-sources.json`,
+`node sfx/tools/build-music.mjs --only <id>`, `node --test sfx/tests/music.test.js`, listen on the review page.
+22 MB in all (24 files); a game only downloads the tracks it actually plays.
+
+### Tests
+
+- `node --test sfx/tests/music.test.js` — priority, settle and hold, fallbacks, beat / bar grid, cross-fade timing,
+  ducking, playlists and resuming, and the engine itself driven with a fake audio context and fake `<audio>` elements
+  (fades checked to the hundredth of a second; mute / volume 0 / track end / change of mind); every file exists, is CC0,
+  on its loudness target and credited.
+- `npx playwright test sfx/tests/music.spec.js` — the review page on desktop and phone: real MP3s play after the tap,
+  the meter moves, a fight comes in on the beat, a stinger ducks the bed, the voice duck, mute, set switch, no sideways
+  scroll, no errors.
+
+### Weak spots
+
+- The music was picked and cut by measurement (loudness, waveform, onsets, pitch contour), not by ear: the stinger cuts
+  and the playful jingle choices need a listen on the review page.
+- Beat grids are estimates; three medieval beds (Market Day, Battle Theme A, Dungeon Ambience) and three playful ones have no trusted beat and switch
+  straight away. Bars are assumed to be four beats from the first beat found.
+- Track changes rely on each track's own ending (most fade out); there are no seamless loop points.
+
 ## Project history (moved from playground CLAUDE.md, 2026-11-11)
 
 This was the table row for this folder in `playground/CLAUDE.md`, kept word for word when that file was cut down to a short index. Newer notes belong in this README, not in CLAUDE.md.

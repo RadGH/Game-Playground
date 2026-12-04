@@ -31,7 +31,7 @@
       "rooms": [
         { "purpose": "pool" },
         { "id": "amethyst", "purpose": "grotto" },
-        { "id": "troll-hollow", "purpose": "cavern", "size": [44, 40], "boss": { "id": "deep_troll", "name": "Old Moss-Jaw", "level": 8 }, "gate": { "lever": "crank-cave" }, "exit": "underway" }
+        { "id": "troll-hollow", "purpose": "cavern", "size": [44, 40], "boss": { "id": "deep_troll", "name": "Old Rootjaw", "level": 8 }, "gate": { "lever": "crank-cave" }, "exit": "underway", "events": ["entry-seal", "reinforcements", "phase-two", "collapse"] }
       ],
       "branches": [
         { "id": "crank-cave", "purpose": "mine", "after": "amethyst" },

@@ -140,6 +140,7 @@
     {"art":"ruin-pillar","at":[514,267],"y":12.14,"facing":0,"r":0.82},
     {"art":"ruin-pillar","at":[502,278],"y":12.32,"facing":0,"r":0.82},
     {"art":"rubble","at":[490,250],"y":12.53,"facing":0.67,"r":1.37},
+    {"art":"cave-mouth","at":[509.5,94.5],"y":16.51,"facing":-0.25,"r":5.8},
     {"art":"bog-plant","at":[312,294],"y":13.76,"facing":0.61,"r":0.34},
     {"art":"dead-tree","at":[298,298],"y":13.99,"facing":0,"r":2.46},
     {"art":"reeds","at":[400,106],"y":12.43,"facing":-1.38,"r":0.68},

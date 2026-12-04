@@ -370,6 +370,58 @@
       "reviewNote": "His right arm was modelled against his belly: when the arm lifts it drags a long strip of side skin with it."
      },
      {
+      "id": "deep-troll",
+      "status": "placeholder",
+      "textured": true,
+      "role": "boss",
+      "drawn": true,
+      "fallback": {
+       "body": "troll",
+       "height": 3.1,
+       "tint": "#5f7a4e"
+      },
+      "note": "Dungeon Kit K1: the Glowroot Caverns boss (Old Rootjaw) — the troll model, bigger and moss-green."
+     },
+     {
+      "id": "drake-whelp",
+      "status": "placeholder",
+      "textured": true,
+      "role": "beast",
+      "drawn": true,
+      "fallback": {
+       "body": "drake",
+       "height": 1.15,
+       "tint": "#b4552c"
+      },
+      "note": "Dungeon Kit: Ashfang's Lair whelps — the drake model, small and ember-red."
+     },
+     {
+      "id": "drowned-lord",
+      "status": "placeholder",
+      "textured": true,
+      "role": "boss",
+      "drawn": true,
+      "fallback": {
+       "body": "drowned-brute",
+       "height": 2.4,
+       "tint": "#3f6f7c"
+      },
+      "note": "Dungeon Kit: the Sunken Keep boss — the drowned brute, taller and sea-dark."
+     },
+     {
+      "id": "ashfang",
+      "status": "placeholder",
+      "textured": true,
+      "role": "boss",
+      "drawn": true,
+      "fallback": {
+       "body": "drake",
+       "height": 4.4,
+       "tint": "#6a2a1e"
+      },
+      "note": "Dungeon Kit: Ashfang the Cinder Wyrm — the drake model, huge and charred."
+     },
+     {
       "id": "fen-harpy",
       "status": "placeholder",
       "role": "beast",
@@ -1228,6 +1280,23 @@
    "kit": "biomekit:ruined_wall",
    "textured": true,
    "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
+  },
+  {
+   "id": "cave-mouth",
+   "name": "Cave mouth",
+   "kind": "ruin",
+   "regions": [
+    "thornmere"
+   ],
+   "size": [
+    9,
+    6,
+    5
+   ],
+   "status": "ready",
+   "file": "dungeonkit/models/cave-mouth.glb",
+   "solid": false,
+   "note": "Dungeon Kit K1/K4 (2026-12-04): the Glowroot Caverns way in on Ogre Hill — a painted piece built clean in Blender (dungeonkit/tools/blender/dk_props.py, its own sheet art/cave-mouth.png)"
   },
   {
    "id": "ruin-arch",

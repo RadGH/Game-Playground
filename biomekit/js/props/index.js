@@ -34,12 +34,48 @@ export function propGeometry(kind, { look = 0, lod = 0, fresh = false } = {}) {
     const m = new MeshBuilder();
     const info = fn(m, rng, lod, P.ref, P.opts || {}) || {};
     geometry = m.build({ smooth: !!P.smooth }); emissive = !!info.emissive;
+    const crease = P.soften ?? (CHUNKY[P.builder || kind] ? SOFTEN : 0);
+    if (crease && !P.smooth) softenNormals(geometry, crease);
   }
   geometry.computeBoundingBox(); geometry.computeBoundingSphere();
   geometry.userData.kind = kind;
   const out = { geometry, kind, look, lod, ref: P.ref, material: P.material, emissive };
   if (!fresh) cache.set(key, out);
   return out;
+}
+
+/**
+ * Chiselled rocks (chunky.js) keep their big chiselled planes and hard edges, but the small noisy facets in between
+ * no longer read as low-poly (owner K8 follow-up, 2026-12-04): each corner's normal is the area-weighted average of the
+ * faces that meet at that point AND turn less than `crease` degrees from its own face ("auto smooth"). Same vertices
+ * and triangles (free on a phone); only the lighting across a face changes. `soften` in props.json overrides the angle
+ * per kind (0 = flat).
+ */
+export const SOFTEN = 38;
+export function softenNormals(g, crease = SOFTEN) {
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), N = p.count, cos = Math.cos(crease * Math.PI / 180);
+  const at = new Map(), key = i => `${Math.round(p.getX(i) * 1e4)},${Math.round(p.getY(i) * 1e4)},${Math.round(p.getZ(i) * 1e4)}`;
+  const F = new Float32Array(N);   // per face: area-weighted normal (x, y, z at face*3)
+  for (let f = 0; f < N; f += 3) {
+    const ax = p.getX(f), ay = p.getY(f), az = p.getZ(f);
+    const ux = p.getX(f + 1) - ax, uy = p.getY(f + 1) - ay, uz = p.getZ(f + 1) - az, vx = p.getX(f + 2) - ax, vy = p.getY(f + 2) - ay, vz = p.getZ(f + 2) - az;
+    F[f] = uy * vz - uz * vy; F[f + 1] = uz * vx - ux * vz; F[f + 2] = ux * vy - uy * vx;
+    for (let k = 0; k < 3; k++) { const id = key(f + k); (at.get(id) || at.set(id, []).get(id)).push(f); }
+  }
+  for (let f = 0; f < N; f += 3) {
+    const l = Math.hypot(F[f], F[f + 1], F[f + 2]) || 1, fx = F[f] / l, fy = F[f + 1] / l, fz = F[f + 2] / l;
+    for (let k = 0; k < 3; k++) {
+      let sx = 0, sy = 0, sz = 0;
+      for (const o of at.get(key(f + k))) {
+        const lo = Math.hypot(F[o], F[o + 1], F[o + 2]) || 1;
+        if ((F[o] * fx + F[o + 1] * fy + F[o + 2] * fz) / lo < cos) continue;   // across a hard edge: not shared
+        sx += F[o]; sy += F[o + 1]; sz += F[o + 2];
+      }
+      const ls = Math.hypot(sx, sy, sz) || 1;
+      n.setXYZ(f + k, sx / ls, sy / ls, sz / ls);
+    }
+  }
+  n.needsUpdate = true;
 }
 
 /** Forget the cached models (and free them). */

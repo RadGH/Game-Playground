@@ -1,0 +1,43 @@
+/* Sound Lab — the music review page. Same dark panels as the sound gallery (sfx.css). */
+.mu-wrap { padding: 12px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 900px) { .mu-wrap { grid-template-columns: minmax(0, 1fr); } }
+.mu-side { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 900px) { .mu-side { position: static; } }
+.mu-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mu-help { margin: 0 0 8px; }
+
+.mu-sets { display: flex; gap: 6px; flex-wrap: wrap; }
+.mu-sets button.on, .mu-moods button.on, .mu-sources button.on { border-color: var(--accent, #7aa2f7); background: #24304a; }
+
+.mu-now { display: flex; flex-direction: column; gap: 4px; }
+.mu-now-mood { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #9fb4e8; }
+.mu-now-title { font-size: 15px; font-weight: 600; }
+.mu-bar { height: 6px; background: #232833; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.mu-bar i { display: block; height: 100%; width: 0; background: #7aa2f7; }
+.mu-now-row, .mu-meter-row { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+
+.mu-meter { margin-top: 10px; }
+.mu-meter-track { position: relative; height: 12px; background: #1b1e25; border: 1px solid #2c313c; border-radius: 3px; overflow: hidden; }
+.mu-meter-track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #3f8f5a, #c9b04a 80%, #c9736b); transition: width 60ms linear; }
+.mu-meter-track b { position: absolute; top: 0; bottom: 0; width: 2px; left: 0; background: #f0f0f0; }
+
+.mu-check { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+.mu-duck { margin-top: 6px; }
+
+.mu-moods, .mu-sources, .mu-stingers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.mu-moods button, .mu-sources button, .mu-stingers button { min-height: 44px; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; }
+.mu-moods button small, .mu-sources button small, .mu-stingers button small { color: #8a94a6; font-size: 11px; }
+.mu-moods button.playing { box-shadow: inset 3px 0 0 #6fbf73; }
+.mu-requests { margin-top: 8px; color: #9aa3b5; min-height: 1.4em; }
+
+.mu-log { margin: 0; padding-left: 18px; max-height: 220px; overflow-y: auto; font-variant-numeric: tabular-nums; }
+.mu-log li { margin: 2px 0; }
+
+.mu-tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.mu-track { background: #1b1e25; border: 1px solid #2c313c; border-radius: 6px; padding: 7px 9px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mu-track.playing { border-color: #6fbf73; }
+.mu-track b { overflow-wrap: anywhere; }
+.mu-track .mu-meta { color: #8a94a6; font-size: 11px; font-variant-numeric: tabular-nums; }
+.mu-track a { color: #9fb4e8; }
+/* a phone: the top bar keeps the way back and the title only */
+@media (max-width: 600px) { .topbar > span.small { display: none; } }

@@ -1,6 +1,30 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-glowroot",
+   "date": "2026-12-04",
+   "title": "A new dungeon: the Glowroot Caverns",
+   "items": [
+    "Under Ogre Hill, goblin diggers have broken into caves lit by glowing fungus. The cave mouth is on the hill's south side, below the ogres' camp. Levels 5-7, two floors deep.",
+    "The Herbalist (once she is safe at the Mire Shrine) gives a new quest, The Glowroot Diggers, that leads you down to Old Rootjaw, the troll of the drowned deep.",
+    "Pull the lever in the ore gallery to raise the troll's gate, lift the bar off an old door for a way back, and search a cracked wall for a hidden grotto. Levers and gates move for everyone in your group.",
+    "Watch the ground: falling rock, gas vents, tripwires and snares all show themselves before you step on them, and go off as a marked circle you can dodge.",
+    "Guards walk the tunnels, bats wait in the dark, and when the boss wakes the gate drops behind you. At half health he calls in more goblins and the roof starts coming down.",
+    "Chests, urns and the troll's hoard down there are filled with loot; some caches only show when you stand right at them."
+   ]
+  },
+  {
+   "id": "2026-12-04-music",
+   "date": "2026-12-04",
+   "title": "Oathwild has music",
+   "items": [
+    "Music now plays and changes with what you are doing: a feast tune on the menus, market music in towns, lute and flute out in the wilds, a dark, quiet piece in dungeons, drums when a fight starts and a full orchestra when a boss joins it. Fights come in on the beat; when it is over the walking music picks up where it left off.",
+    "Short pieces mark the big moments: a level up, a finished quest, a beaten boss and going down.",
+    "The music dips while someone is talking to you.",
+    "Settings, Sound: turn the music on or off and set its own volume. It starts the first time you tap or press a key (phones and browsers ask for that)."
+   ]
+  },
+  {
    "id": "2026-12-04-spell-sounds",
    "date": "2026-12-04",
    "title": "Every spell sounds like itself, and more storms from the sky",

@@ -379,11 +379,12 @@ export function dressDungeon(grid, brief, purposes, seed = 1, { purposeOf = room
       for (const item of guarded) item.guardedBy = pack.id;
     }
 
-    // 6. boss-fight anchors
-    if (K.events?.length) {
+    // 6. boss-fight anchors (the purpose's list, or the brief room's own events list — a boss in a plain cavern)
+    const eventKinds = brief.levels?.flatMap(L => L.rooms ?? []).find(r => r.id === room.id)?.events ?? K.events;
+    if (eventKinds?.length) {
       const entry = myDoors.find(d => grid.corridors.find(c => c.id === d.corridor && !c.loop && (c.b === room.id))) ?? myDoors[0];
       const landingSpots = [];
-      for (const kind of K.events) {
+      for (const kind of eventKinds) {
         const id = newId(`event-${kind}`);
         if (kind === 'entry-seal') out.events.push({ id, kind, area: room.id, at: [entry.at[0], room.y, entry.at[1]], facing: entry.facing, width: entry.width, note: 'Shut behind the party when the fight starts; open again when it ends or the party wipes' });
         else if (kind === 'reinforcements') {

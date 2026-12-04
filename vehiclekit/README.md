@@ -1,52 +1,57 @@
 # Vehicle Kit
 
-**Status** — Round 3 of Larkfield (2026-12-02, helper V): 9 vehicles + 8 tractor attachments, code-built from part lists on
-ONE code-painted atlas (never untextured — lessons rule 77), curated paint swaps, mud, rolling / steering wheels, moving
-rotors, and the sockets a game needs (seats with hand and foot points for the Tabard driving poses, tow hitch, attachment
-mount, pet spot, crate spaces, lamps). Review page with a turntable, a line-up beside a 1.8 m post, a top-down view (the
-game's camera) and Larkfield's pixel-art look. 6 node tests.
+**Status** — K2 rebuild (2026-12-04): the old box-built vehicles and their code-drawn atlas are gone. All 17 models
+(9 vehicles and trailers + 8 tractor attachments) are new chunky, rounded, Tabard-style models built in Blender, with
+clean meshes and UVs, painted over a five-view clay sheet and projected back onto ONE 2048 atlas. Every seat, hand and
+foot point, hitch, mount, wheel, moving part, lamp, pet spot and crate space is exactly the old one (`data/contract.json`),
+so Larkfield needs no change. Review page with a turntable, a line-up beside a 1.8 m post, top-down, Larkfield's own
+camera (`?cam=game`) and the pixel-art look. 5 node tests. All 17 were painted by Codex (free) on 2026-12-04; no fal money
+spent (the fal key on this PC was refused, 401).
 
 **Play** — `http://localhost:8401/vehiclekit/` on this PC (`http://192.168.1.111:8401/vehiclekit/` on the LAN). Deep links:
 `?v=tractor_red&top=1`, `?v=seeder` (on the tractor), `?v=trailer` (behind the pickup), `?mode=lineup`, `?v=pickup&paint=red&mud=1`,
-`?v=pickup&sockets=1`, `?pixel=1`.
+`?v=pickup&sockets=1`, `?v=jeep&cam=game`, `?pixel=1`. Before / after: `shots/rebuild/sheet_*.png`.
 
-**Next** — Codex paint-over of the atlas (list below). Round 5 (Larkfield V4): townsfolk vehicles (sedan, station wagon
-with wood panels, mail van, Ezra's old tractor as part / colour variants), the valley school bus, a railcar + carriage,
-ferry launch, rowboat, canoe, raft, sled.
+**Next** — Round 5 (Larkfield V4): townsfolk vehicles (sedan, station wagon with wood panels, mail van, Ezra's old tractor
+as part / colour variants), the valley school bus, a railcar + carriage, ferry launch, rowboat, canoe, raft, sled — each
+one is a function in `tools/blender/vk_models.py` + a row in `data/vehicles.json`, `data/looks.json` and the contract
+(new sockets), then the pipeline below.
 
 **Parked** — Opening doors and tailgates; a steering front fork on the bicycle (the wheel steers, the bars are part of the
-body); interior detail of the closed cabs (you look at roofs from the game's camera); headlight beams (the game lights
-them from `sockets.lamps`).
+body); interiors of the closed cabs (you look at roofs from the game's camera); headlight beams (the game lights them
+from `sockets.lamps`); a per-model second texture for close-ups (one 512 tile per vehicle is plenty for Larkfield's camera).
 
 ## What is here
 
 | id | What | Seats | Crates | Notes |
 |---|---|---|---|---|
-| `bicycle` | Bicycle with a front basket, mudguards, chain guard, bell | 1 (pedal) | 1 (basket) | spoked wheels are see-through (alpha cell) |
-| `hatchback` | Round-lamp hatchback, two-tone roof, chrome bumpers | 4 | 4 (boot) | pet on the passenger seat |
-| `pickup` | 1970s-style round-lamp pickup, wooden bed, tow ball | 2 | 8 | pet in the bed (head over the side) |
-| `jeep` | Jeep: canvas top, roll bars, spare wheel, open sides | 4 | 3 | tows a trailer |
-| `boxtruck` | Box truck: short hood cab, box with roll-up door, dual rear wheels | 2 | 30 (3 × 5 × 2 high) | also Teodor's van look (sky + cream) |
-| `tractor_red` | Old open tractor: big lugged rear wheels, spoked rims, exhaust stack, pan seat | 1 + 1 standing on the left fender step | — | mount + drawbar at the back, a front mount for the plough |
+| `bicycle` | Step-through bicycle, wicker basket, mudguards, chain guard, bell, sprung saddle | 1 (pedal) | 1 (basket) | real spokes (no see-through texture) |
+| `hatchback` | Rounded round-lamp hatchback, two-tone roof | 4 | 4 (boot) | pet on the passenger seat |
+| `pickup` | Chunky 1970s pickup, wooden bed, wheel humps, tow ball | 2 | 8 | pet in the bed |
+| `jeep` | Open jeep: canvas top, rolled curtains, roll bars, spare wheel, jerry can | 4 | 3 | tows a trailer |
+| `boxtruck` | Cab-over box truck, striped box, roll-up door, twin rear wheels | 2 | 30 (3 × 5 × 2 high) | also Teodor's van look (sky + cream) |
+| `tractor_red` | Old open tractor: big lugged rear tyres, curved fenders, exhaust stack, pan seat | 1 + 1 standing on the left fender | — | mount + drawbar at the back, a front mount for the plough |
 | `tractor_cab` | The same tractor with a glazed cab and a beacon | 1 + 1 | — | |
-| `trailer` | One-axle farm trailer, wooden sides, A-frame tongue | — | 12 (or 8 logs) | hitch eye 1.25 m in front of the bed |
-| `livestock_trailer` | Slatted sides, ramp door, straw floor | — | 4 animals | |
+| `trailer` | One-axle farm trailer, plank sides, red posts, A-frame tongue | — | 12 (or 8 logs) | hitch eye 1.25 m in front of the bed |
+| `livestock_trailer` | Slatted sides (real gaps), ramp door, straw floor | — | 4 animals | |
 | `tiller` / `wide_tiller` | Rotary tiller 3 m / 5 m: hood, spinning tines, trailing board | | | work bar 3 / 5 tiles |
 | `seeder` | Three seed hoppers, disc openers, press roller | | | 3 m |
 | `waterer` | Galvanised tank, spray bar with 7 nozzles, stand wheels | | | 3 m |
-| `harvester` | Pull-type harvester: header with a turning reel, body, grain chute, own wheels | | | 3 m, 200-item hopper socket |
+| `harvester` | Pull-type harvester: header, turning reel, body, grain chute, own wheels | | | 3 m, 200-item hopper socket |
 | `mower` | Mower deck with spindle covers and a roller | | | 3 m |
 | `log_grapple` | Mast, boom, claw, a cradle for 4 logs | | | |
-| `snow_plough` | Angled blade on the FRONT mount, marker rods | | | 2.6 m |
+| `snow_plough` | Curved blade on the FRONT mount, marker rods | | | 2.6 m |
 
-Sizes are against a 1.8 m person (rules 21 / 84; the test checks length and height per vehicle). Triangles: 840–1,640 a
-vehicle with its wheels, 450–540 a trailer, 120–510 an attachment; 3–9 draw calls a model (body + wheels + moving parts).
+Sizes are against a 1.8 m person (rules 21 / 84) and the footprint is the contract's to the centimetre (tested).
+Triangles (`modelStats` / `modelSpec(id).tris`): 2,350 (bicycle) to 7,630 (tractor with cab) a vehicle with its wheels,
+3,420 / 6,610 the two trailers, 810–3,730 an attachment; 3–9 draw calls a model (body + one per wheel + moving parts),
+one material for all. Every mesh passes Tabard's qa-mesh checks (0 stacked / squashed layers, 0 slivers, 0 broken edges).
 
-## Using it
+## Using it (unchanged API)
 
 ```js
 import { buildModel, setLook, animateModel, modelStats, vehicleMaterial, CATALOG, PAINTS } from '<playground>/vehiclekit/js/kit.js';
-import { modelSpec } from '<playground>/vehiclekit/js/spec.js';   // pure: sockets, wheels, sizes, parts (no three.js)
+import { modelSpec } from '<playground>/vehiclekit/js/spec.js';   // no three.js: sockets, wheels, sizes, parts
 
 const truck = buildModel('pickup', { paint: 'sage', trim: 'white', mud: 0 });   // THREE.Group, origin = footprint centre on the ground
 scene.add(truck);
@@ -57,80 +62,76 @@ setLook(truck, { mud: 0.8 });                                          // mud ri
 const S = truck.userData.sockets;                                     // model metres; truck.localToWorld(new Vector3(...p))
 ```
 
-Implements are built from the point that sits on the tractor's mount (`tractor.sockets.mount`, or `sockets.front` for the
-plough): place them at that point in the tractor's group; `animateModel(impl, { lowered: 0..1, spin })` lifts it 0.35 m
-and spins the rotor / reel. Trailers: put the trailer's `sockets.tongue` on the tow's `sockets.hitch` and turn it about
-that point (the game's trailer sim gives the angle).
+`kit.js` and `spec.js` load the packed models with a top-level `await` (one JSON, one ~1 MB binary, one atlas picture),
+so `buildModel` stays synchronous. Implements are built from the point that sits on the tractor's mount
+(`tractor.sockets.mount`, or `sockets.front` for the plough); `animateModel(impl, { lowered: 0..1, spin })` lifts it
+0.35 m and spins the rotor / reel. Trailers: put the trailer's `sockets.tongue` on the tow's `sockets.hitch`.
 
-**Sockets** (`modelSpec(id).sockets`, all in model metres, +x = the vehicle's left, the driver sits on the left):
-`seats[]` `{ at (hip point), yaw, pose: drive | sit | pedal | stand, hands?: [l, r], feet?: [l, r] }` — seat 0 is the
-driver; `hitch` (tow ball / drawbar), `mount` + `front` (tractor attachments), `tongue` + `axle` (trailers), `pet` `{ at,
-yaw, kind: seat | bed | fender }`, `step` (where you climb on), `bed` `{ kind, at, size, slots: [[x, y, z]…], logs? }`,
-`bar` `{ z, width }` (implements: the strip they work), `lamps` `{ head, tail, reverse }`, `wheels[]` `{ name, at, r, width,
-kind, steer, side }`.
+**Sockets** (`modelSpec(id).sockets`, model metres, +x = the vehicle's left, the driver sits on the left): `seats[]`
+`{ at (hip point), yaw, pose: drive | sit | pedal | stand, hands?: [l, r], feet?: [l, r] }` — seat 0 is the driver;
+`hitch`, `mount` + `front` (tractor attachments), `tongue` + `axle` (trailers), `pet` `{ at, yaw, kind: seat | bed |
+fender }`, `step`, `bed` `{ kind, at, size, slots: [[x, y, z]…], logs? }`, `bar` `{ z, width }`, `lamps` `{ head, tail,
+reverse }`, `wheels[]` `{ name, at, r, width, kind, steer, side }`. They are `data/contract.json`, frozen from the old
+models on 2026-12-04 (the old builder is in git history before the K2 commit) — change them only together with the game.
 
-## The atlas and the Codex paint-over list
+**Colour swaps.** Faces are labelled `role` paint (the body colour), trim (the second colour) or fixed. The bake turns
+painted body and trim surfaces into an even light shade of themselves (their painted light, shade and wear kept, the hue
+taken out), and the game tints them by vertex colour from `data/paints.json`. Glass, chrome, tyres, wood and the rest
+keep their painted colours.
 
-`js/atlas.js paintAtlas(512)` paints one 512 × 512 picture in code: 8 × 8 cells of 64 px (row 0 = the bottom, v = 0). Every
-model samples it; each triangle stays inside one cell (tested). Body paint cells are near-white and are tinted per vehicle
-(vertex colours), so a paint-over keeps them light and neutral. A painted picture can replace it cell for cell at any size
-that is a multiple of 8 (`setAtlasImage(img)`).
+## How a model is made (the Tabard prop route, adapted to vehicles)
 
-| cell | name | paint over with |
-|---|---|---|
-| 0 | paint | glossy near-white body paint, a soft top highlight, faint orange-peel, 2–3 tiny chips (stays light: it is tinted) |
-| 1 | paint_worn | the same, a little faded with fine scratches and a few rust freckles, EVEN over the cell (it is stretched over panels in any direction) |
-| 2 | chrome | horizon-band chrome (sky, dark line, warm floor), one bright streak |
-| 3 | glass | dark blue-grey glass, lighter at the top, two diagonal reflections |
-| 4 | tread | car tyre tread wrapping round (u = round the tyre): blocks and grooves |
-| 5 | sidewall | a tyre sidewall disc: rubber, a raised ring |
-| 6 | rim | a painted steel wheel disc: chrome hub cap, five nuts, oval holes |
-| 7 | wood | four planks along u, grain, dark gaps, nails at the ends |
-| 8 | canvas | woven khaki canvas with a seam |
-| 9 | rust | rust |
-| 10 | mud | dried mud splatter |
-| 11 | headlamp | a round headlamp: chrome ring, ribbed lens, warm centre |
-| 12 | taillamp | a round red tail lamp with a chrome ring |
-| 13 | grille | chrome vertical-bar grille in a frame |
-| 14 | seat | oxblood vinyl bench seat, tuck-and-roll ribs |
-| 15 | dash | dark dashboard with two round dials |
-| 16 | steel | dark chassis steel, blotchy, a little rust |
-| 17 | lug | tractor tyre: big chevron lugs |
-| 18 | plate | a cream number plate with a dark border and NO letters (no text in models) |
-| 19 | galv | galvanised steel spangle |
-| 20 | slats | horizontal wooden slats with see-through gaps (alpha) |
-| 21 | wicker | woven wicker |
-| 22 | spokes | a bicycle wheel disc: thin tyre, rim, 18 spokes, see-through between (alpha) |
-| 23 | rubber | matt black rubber |
-| 24 | amber | a round amber indicator |
-| 25 | blade | worn implement steel with a bright cutting edge along the bottom |
-| 26 | tines | curved bright tines / reel bats on dark |
-| 27 | radiator | tractor radiator honeycomb |
-| 28 | engine | engine castings with bolts (stays light: it is tinted the body colour) |
-| 29 | panel | body paint with a door seam each side and a chrome handle (stays light) |
-| 30 | hopper | painted hopper with a window showing seed (stays light around the window) |
-| 31 | bars | brushed dark tube steel |
-| 32 | spoke_rim | a tractor's big spoked rim disc (stays light: tinted by the second colour) |
-| 33 | check | a bold two-tone check cloth |
-| 34 | tarp | heavy ribbed cloth (the box truck's roll-up door) |
-| 35 | reverse | a round white reversing lamp |
+All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser-guard.cjs`), never run two at once.
+
+1. **Build** — `blender -b --python vehiclekit/tools/blender/vk_build.py -- [id…]` (via `avatar-3d/tabard/tools/env.sh`'s
+   `$B`, which takes the lock). Shapes are chunky parts in `tools/blender/vk_models.py` using `tools/blender/vk_lib.py`
+   (rounded boxes, filleted side outlines extruded with rounded edges, wheel arches, lathed tyres, lamps). Clean by
+   construction: every part is a closed shell with real thickness, parts are sunk into what they sit on (never flush),
+   faces hidden inside another part are dropped (`Piece.cull`), wheels touch the ground with a corner, then one smart UV
+   unwrap + pack per model (body + one wheel of each kind + moving parts). Prints triangles and the footprint against
+   the contract. → `build/<id>.json`.
+2. **Clay sheet** — `python vehiclekit/tools/vk_views.py [id…]` (Blender's Python: numpy + Pillow): five orthographic
+   views (left, right, front, back, TOP — the game looks down, so the roof matters most) at one scale on a 1536 × 1024
+   sheet, clay coloured by material (body and second colour in the default swatches), outlines. → `ref/<id>/base.png`.
+3. **Paint** — `node vehiclekit/tools/paint.mjs <id…>` (Codex, free, usage-limited; the prompt is `data/looks.json`
+   `_style` + the model's `look`) or `node vehiclekit/tools/fal-paint.mjs <id…>` (FLUX Kontext edit, US$0.04, logged in
+   `avatar-3d/fal/data/spend.json` tag `vehiclekit-k2`, capped at US$5). Both run the alignment gate
+   (`tools/vk_align.py`: each view's painted outline against the clay's; > 4–5 % off → paint again).
+   → `ref/<id>/paint.png` (+ `paint.prompt.txt`).
+4. **Bake** — `python vehiclekit/tools/vk_bake.py <id…>`: every texel of the UV layout is a point on the model; each
+   view paints it where its camera sees that point (a depth test against the view's own depth picture) and faces it
+   squarely (facing⁵), blended; unseen points take the nearest seen colour; body / trim turned light for the swatch tint.
+   `--clay` bakes the clay sheet instead (a check before painting). → `build/<id>_tex.png`.
+5. **Pack** — `python vehiclekit/tools/vk_pack.py`: the 2048 atlas (`models/vehicles.png`, a 512 tile per vehicle /
+   trailer, 256 per attachment), `models/vehicles.bin` + `models/vehicles.json`.
+6. **Check** — `node --test vehiclekit/tests/kit.test.mjs`, Larkfield's `node --test prototypes/larkfield/tests/sim/vehicle-work.test.mjs`,
+   then pictures: `node vehiclekit/tests/rebuild-shots.mjs after` + `python vehiclekit/tools/rebuild_sheet.py`,
+   `node vehiclekit/tests/shots.mjs`. LOOK at them.
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `js/atlas.js` | The code-painted atlas (pure), `cellUV`, `cellOf`. |
-| `js/geo.js` | A tiny pure mesh builder: box, bevelled prism, cylinder / cone, tube, disc, quad, flat polygon, torus — box-projected into one cell, faces turned outward automatically, a part list. |
-| `js/models.js` | The vehicles and attachments as part lists + sockets + wheels + moving parts (pure). |
-| `js/spec.js` | `modelSpec(id)` — facts without three.js (sockets, wheels, bounds, parts, triangles). |
 | `js/kit.js` | The three.js door: `buildModel`, `setLook`, `animateModel`, `vehicleMaterial`, `atlasTexture`, `setAtlasImage`, `modelStats`. |
+| `js/spec.js` | `modelSpec(id)` — facts without three.js (contract sockets / wheels / moving parts + the real meshes' parts, triangles, bounds). |
 | `js/page.js`, `index.html`, `css/vehiclekit.css` | The review page. |
+| `data/contract.json` | The sockets / wheels / moving parts / sizes / footprints every game relies on. |
 | `data/vehicles.json`, `data/paints.json` | The catalogue (names, kinds, curated colours) and the swatches. |
-| `tests/kit.test.mjs` | Node: atlas, catalogue, one cell per triangle, budgets, sizes vs a person, wheels on the ground, sockets, three.js models textured, paint swaps, animation. |
-| `tests/shots.mjs`, `tests/contact.mjs` | Screenshots of every model (side + top-down) on desktop + phone → `test-results/vehiclekit/`, and a contact sheet of them. LOOK at them. |
+| `data/looks.json` | What the painter is told per model (and the shared style line). |
+| `models/vehicles.png`, `.bin`, `.json` | The packed painted models (tools/vk_pack.py). |
+| `ref/<id>/base.png`, `paint.png`, `paint.prompt.txt` | Each model's clay sheet, its painting and the prompt. |
+| `tools/blender/vk_lib.py`, `vk_models.py`, `vk_build.py` | Shapes, the 17 models, the Blender build + UVs. |
+| `tools/vk_scene.py`, `vk_views.py`, `vk_align.py`, `vk_bake.py`, `vk_pack.py` | The clay sheet, alignment, projection bake and packing (numpy, no Blender). |
+| `tools/paint.mjs`, `tools/fal-paint.mjs` | Painting with Codex / FLUX Kontext. |
+| `tools/rebuild_sheet.py`, `tests/rebuild-shots.mjs` | Before / after sheets (`shots/rebuild/`). |
+| `tests/kit.test.mjs` | Node: catalogue = contract = models; UVs inside their tile; clean meshes (Tabard's qa-mesh checks: no stacked / squashed layers, slivers, broken edges); budgets; the contract footprint; sizes vs a person; wheels on the ground; sockets; lamps on the model; three.js models textured, one material, swaps, animation. |
+| `tests/shots.mjs`, `tests/contact.mjs` | Screenshots of every model on desktop + phone → `test-results/vehiclekit/`. |
 
 ## History
 
-- 2026-12-02 (Larkfield round 3, helper V) — the kit, 17 models, the review page. The game's driving rules (arcade model,
-  point-and-go, trailers, implements through the farm's tile verbs, crates, never hurting anyone) are in
-  `prototypes/larkfield/js/sim/vehicle.js`, `trailer.js`, `crates.js`.
+- 2026-12-02 (Larkfield round 3, helper V) — the kit, 17 models built in code from boxes and cylinders on one
+  code-painted atlas, the review page. The game's driving rules are in `prototypes/larkfield/js/sim/vehicle.js`,
+  `trailer.js`, `crates.js`.
+- 2026-12-04 (K2, owner: "scrap old vehicles, their graphics were no good") — every model rebuilt in Tabard's style
+  (Blender shapes, five-view paint sheets, projection bake, one painted atlas); the old `js/atlas.js`, `js/geo.js`,
+  `js/models.js` deleted; the API and every socket kept (`data/contract.json`).

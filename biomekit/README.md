@@ -224,13 +224,29 @@ buildProps([{ kind, x, y, z, rot, scale, look, tone, stone, moss, snow }], { qua
 detail levels (a game uses fewer looks on Low), moss and snow per instance, one shader program for every stone. The
 painted pictures are 10 × 512 px webp (about 240 KB in all).
 
-**Where the pictures come from:** `tools/paint-textures.py` (Blender's Python with numpy + PIL) paints them in a
-stylised hand-painted way — big flat facets each with its own shade, a painted light rim on the lit edge and a dark one
-on the shadow edge, sparse dark cracks, soft brush strokes, colours stepped into a few bands — on a torus, so they repeat
-with no seam. A hand-painted picture in `ref/<id>/painted.png` replaces the kit's own on the next run (made seamless):
-`tools/codex-textures.mjs` asks Codex for one (its picture tool was out of usage on 2026-12-04), `tools/fal-textures.mjs`
-asks a cheap fal.ai picture model (needs the fal key in the environment; capped at US$1 under tag `biomekit-k8`; not used:
-US$0 spent). Review: **Rock sets** view (`?mode=rocks&set=<family>`), pictures in `shots/rocks/`.
+**Where the pictures come from (follow-up 2026-12-04):** hand-painted by a cheap fal.ai picture model — FLUX.1 [dev]
+(US$0.025 a picture), never Patina, never a 3D model — via `tools/fal-textures.mjs` (prompts and per-texture `level` in
+`tools/textures.json`; the key is read at run time, never printed; every call logged in `avatar-3d/fal/data/spend.json`,
+tag `biomekit-k8-paint`, capped at US$5). FLUX does not paint tileable pictures, so: two or more seeds per surface, the
+best one picked (`--pick <id> <variant>`), then `tools/seam-prep.py` rolls it by half (its old edges meet in a cross in
+the middle, its new edges already wrap) and `fal-textures.mjs --tile` has FLUX inpainting (US$0.035) repaint only that
+cross — so it repeats with no seam and no ghosted double image. `tools/paint-textures.py` then brings each picture to its
+`level` (the brightness K8 tuned it to: basalt dark, limestone pale), calms it where FLUX's detail was too busy at rock
+size (`contrast` / `blur`: its crack networks read as cobbles, its moss cushions as spots) and shrinks it to 512 px with
+wrapped borders; the stones also repeat every 4-4.5 m now (was 2.5-3), so their plates read as rock, not paving. 12
+pictures: the 7 stones (black glass now has its own, `stone_obsidian`), moss, and the bank / bed pictures mud, pebbles,
+gravel and `bank_sand` (the desert wash's bank). about 440 KB of webp in all. Raw sources in `ref/<id>/` (not committed);
+contact sheet `shots/textures/contact.png` (`tools/texture-sheet.py`; before = the old code-painted ones). The code painter in `paint-textures.py`
+is still the fallback for an id with no `ref/` picture. Cost: 60 calls, US$1.66 (44 FLUX dev pictures, 16 seam repaints).
+Moss took three prompts: FLUX keeps framing moss with stones or painting big round cushions; the kept one is even, small
+cushions, calmed.
+
+**Rock shapes:** the chiselled rocks (`js/props/chunky.js`) keep their big planes and hard edges, but the small noisy
+facets between them are smoothed (`softenNormals` in `js/props/index.js`: a corner shares the normals of faces within 38°
+of its own — "auto smooth"). Same vertices and triangles at every level, so the phone budget does not change; `soften` in
+props.json overrides the angle per kind (0 = flat). Crystals, ice, lava rock and scree stay faceted.
+
+Review: **Rock sets** view (`?mode=rocks&set=<family>`), pictures in `shots/rocks/`.
 
 **Oathwild** (`prototypes/oathwild/js/client/render/scatter-rocks.js`): the scatter still places every rock and keeps its
 collider; each decor id is a generic shape, region + ground pick a Biome Kit biome (`ROCK_BIOME`: vale woods → broadleaf
@@ -238,6 +254,9 @@ wood, wilds woods → mixed wood, marsh → fen, shore → beach, crags → moun
 haunted marsh), `rockFor` does the rest; sized so the drawn outline at body height is the server's collider, sat on the
 lowest ground under it, shaders compiled (`renderer.compileAsync`) before the rocks join the world. `?oldrocks=1` shows
 the old flat-colour rocks (before / after). Pictures + frame times: `tests/ui/rock-look.mjs` → `shots/rocks/oathwild-*`.
+Measured 2026-12-04 (1,587 rocks in 24 blocks, 309 draws on High / 120 on a phone, warm-up 0.5-0.6 s while loading):
+median frame desktop 22.3 ms before → 22.0 ms after; phone-sized 16.9 → 16.9 ms (60 fps); 0 shaders built after the world
+showed.
 
 ## Rivers (K8, 2026-12-04)
 
@@ -251,12 +270,12 @@ decorations."* **`data/rivers.json`** + **`js/rivers.js`** (pure) + **`js/river-
 | Muddy lowland river | brown, murky, slow | wet mud | reeds and cattails in the shallows, lily pads in slack water, driftwood, grass | a ford |
 | Swamp channel | brown-green, still, duckweed | black mud | lily pads everywhere, cattails, reeds, mossy boulders, sunk driftwood | a ford |
 | Glacial meltwater | milky ice blue, fast, foamy | grey gravel | boulders and river stones, ice blocks, scree | riffles, stepping stones |
-| Desert wash | thin green-blue on a wide pale bed | sand and gravel | stones, pebbles, bleached driftwood, dry grass | a ford |
+| Desert wash | thin green-blue on a wide pale bed | sand | stones, pebbles, bleached driftwood, dry grass | a ford |
 | Jungle river | warm green | red-brown mud | lily pads, reeds, ferns, mossy boulders, driftwood | a ford |
 
 Every biome names its style (`biomes`; anything else → muddy lowland). **The water surface is not drawn here** — K9's
 water kit reads `riverWater(style)`: `shallow` / `deep` colours (sRGB hex and linear RGB), `murk`, `milk` (glacial rock
-flour), `foam`, `flow` (m/s), `ripple`, `scum`. The bank: `texture` (painted: mud, pebbles, gravel), `surface` (the
+flour), `foam`, `flow` (m/s), `ripple`, `scum`. The bank: `texture` (painted: mud, pebbles, gravel, sand), `surface` (the
 nearest ground surface for a game's own terrain shader), `color`, `width`, `wet`. New props: **lily pads** (float on the
 water), **cattails**, **driftwood**; ferns are the Tree Kit's.
 
@@ -271,7 +290,8 @@ Zones across the river: `water` (slack water by the bank, floating), `shallows` 
 water line ±1 m), `bank` (up to the bank's width). Rocks wear the biome's painted stone. `buildRiverPreview` draws the
 bank + bed ribbon (painted, wet and dark at the water line, fading into the land), the decorations and a STAND-IN water
 surface coloured from the style (K9 replaces it). Biome Styles' **River** card (`?river=auto|<style>`) shows each one;
-pictures in `shots/rivers/` (`tests/river-shots.mjs`).
+with a river the page gets a **River** view (above the water, looking down and along it). Pictures in `shots/rivers/`
+(`tests/river-shots.mjs`: River view + overlook on desktop, River view on a phone, every style).
 
 ## Weather (2026-12-01)
 
@@ -367,7 +387,7 @@ farming game would draw its own rain sprites and tint from the same `sceneTarget
 | `js/weather-scene.js` | three.js: `createSceneWeather` — one conditions object drives trees, ground, grass, rocks, light, fog, rain and snow |
 | `data/rocks.json`, `textures/`, `tools/paint-textures.py` | painted stones, rock families, the generic shapes; the painted pictures and their painter (section "Rocks") |
 | `data/rivers.json`, `js/rivers.js`, `js/river-draw.js`, `js/props/river.js` | river styles, the bank planner + carveRiver, the preview drawer, lily pads / cattails / driftwood (section "Rivers") |
-| `tools/codex-textures.mjs`, `tools/fal-textures.mjs`, `tools/textures.json` | ask Codex / a fal.ai picture model for hand-painted versions of the pictures |
+| `tools/fal-textures.mjs`, `tools/seam-prep.py`, `tools/codex-textures.mjs`, `tools/textures.json` | hand-painted pictures from a fal.ai picture model (seams repainted) or Codex |
 | `tests/plan.test.mjs`, `tests/props.test.mjs`, `tests/weather.test.mjs`, `tests/rocks.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
 | `tests/river-shots.mjs` | river style pictures on Biome Styles → `shots/rivers/` |
 | `tests/shots.mjs` | screenshots desktop + phone → `shots/` (not committed); `--jobs "name~query;…"` for any view |
@@ -409,8 +429,7 @@ Before / after pictures of each fix: `shots/before-r2/` (round 1) and `shots/` (
   removed right after the one call). Cleaner: the Tree Kit's `planBiome` could accept a mix object (a Tree Kit change).
 - **Floating sky islands** (the sky meadow is on the ground for now), **water** (lakes, rivers, tide pools as real water)
   — the shared water kit (K9); river STYLES are in (K8).
-- **Rock pictures are kit-painted**, not hand-painted: Codex's picture tool was out of usage and no fal key was in reach
-  (K8). Run `tools/codex-textures.mjs` later and `tools/paint-textures.py` again to swap in hand-painted ones. Weather per biome is in (2026-12-01); **ash fall** (volcanic) and a **heat shimmer** distortion
+- Weather per biome is in (2026-12-01); **ash fall** (volcanic) and a **heat shimmer** distortion
   (heatwave is warm light + haze only) are not.
 - **Fantasy leaf colours** (blighted purple leaves, frost-blue needles): the Tree Kit's `makeForest(species)` override
   could do it; not wired.

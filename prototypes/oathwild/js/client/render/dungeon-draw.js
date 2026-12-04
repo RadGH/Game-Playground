@@ -61,6 +61,7 @@ const TINT = {
 };
 const TILE = 2;
 const CHUNK = 32;
+const KIT_BAKE = 0.8;    // the Dungeon Kit's baked fire (its own scale) against DUNGEON_LOOK.bake
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -191,6 +192,7 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
   const ready = build().catch(e => { console.warn('dungeon draw', e); });
 
   async function build() {
+    if (D.kit) return buildKit();
     const t0 = performance.now();
     const kit = await loadHouseKit({ quality });
     const L = id => kit.looks[id] || kit.looks.stone;
@@ -1196,8 +1198,52 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
     stats.bakeMs = Math.round(performance.now() - tb);
     stats.chunks = chunks.length;
 
-    // ------------------------------------------------------------ flames + halos: one instanced draw, flickering in the shader
-    const lit = torches.filter(t => t.flame);
+    // ------------------------------------------------------------ flames + halos, dust (shared with the kit branch)
+    makeFlames(torches.filter(t => t.flame));
+    makeDust();
+    { const sh = stairwells.find(s => s.collapsed && s.shaftAt); shaftSrc = sh ? { ...sh, reg: regs.find(r => r.id === sh.room.id) } : null; }
+    finishShaft();
+    await show(chunks.map(c => c.mesh), t0);
+  }
+  // ---------------------------------------------------------------- a Dungeon Kit dungeon (K1/K4, 2026-12-04)
+  // The kit draws its own plan (dungeonkit/js/scene3d.js — the same meshes as its review page): the painted shell with a
+  // rock roof, the painted pieces (furniture, loot, mechanisms, trap tells) instanced, Biome Kit rocks and fungus, the
+  // fire baked in. This view adds what every dungeon here has: the fixed pool of real lights, flames, dust, the air.
+  let kitScene = null;
+  const FLAME = { torch: 0.85, brazier: 1.3, campfire: 1.4, hearth: 1.3, candles: 0.35, lava: 0 };
+  async function buildKit() {
+    const t0 = performance.now();
+    const kit = await loadHouseKit({ quality });
+    const { buildDungeonScene } = await import('../../../../../dungeonkit/js/scene3d.js');
+    const S = await buildDungeonScene(D.kit, { quality, roof: true, kit });
+    if (disposed) { S.dispose(); return; }
+    kitScene = S;
+    for (const l of S.lights) {
+      const fire = FLAME[l.kind] != null;
+      // a torch's flame stands out from its wall a little (the kit's light spot is its bracket)
+      const ox = l.kind === 'torch' ? Math.sin(l.facing ?? 0) * 0.45 : 0, oz = l.kind === 'torch' ? Math.cos(l.facing ?? 0) * 0.45 : 0;
+      torches.push({ x: l.at[0] + ox, y: l.at[1] + (l.kind === 'torch' ? 0.45 : l.kind === 'brazier' || l.kind === 'campfire' || l.kind === 'hearth' ? 0.35 : 0.3), z: l.at[2] + oz, col: new THREE.Color(l.color), k: l.intensity, r0: 4.6, R: l.radius * 1.5,
+        pool: l.kind !== 'candles', kind: l.kind === 'brazier' || l.kind === 'campfire' || l.kind === 'hearth' ? 'brazier' : l.kind === 'shaft' ? 'shaft' : 'torch', flame: fire ? FLAME[l.kind] : 0 });
+    }
+    stats.torches = torches.length;
+    const meshes = [];
+    for (const rec of S.levels.values()) {
+      for (const m of [rec.lower, rec.upper, rec.roof]) if (m) { chunks.push({ mesh: m, box: m.geometry.boundingBox }); stats.triangles += m.geometry.attributes.position.count / 3; }
+      meshes.push(rec.group);
+    }
+    stats.chunks = chunks.length; stats.pieces = S.stats.pieces;
+    // the moving parts, in the shape the per-frame code moves them (kit movers are already in their level groups)
+    for (const g of S.movers.gates) { g.mesh.userData = { open: D.state.open[g.f.id] ? 1 : 0, lift: g.lift, y0: g.y0, id: g.f.id }; movers.gates.push({ f: g.f, mesh: g.mesh, kit: true }); }
+    for (const g of S.movers.secrets) { g.mesh.userData = { open: D.state.open[g.f.id] ? 1 : 0, drop: g.drop, y0: g.y0, id: g.f.id }; movers.secrets.push({ f: g.f, mesh: g.mesh, kit: true }); }
+    for (const lv of S.movers.levers) { lv.mesh.userData = { on: D.state.open[lv.gate] ? 1 : 0, gate: lv.gate }; movers.levers.push({ f: lv.f, mesh: lv.mesh, gate: lv.gate, y: lv.mesh.position.y - 1.0, kit: true }); }
+    for (const b of S.movers.bars) { b.mesh.userData = { open: D.state.open[b.f.id] ? 1 : 0, y0: b.y0, id: b.f.id }; movers.bars = movers.bars || []; movers.bars.push({ f: b.f, mesh: b.mesh }); }
+    makeFlames(torches.filter(t => t.flame));
+    makeDust();
+    S.plantTrees(() => !disposed);
+    await show(meshes, t0, true);
+  }
+  /** Flames + halos: one instanced draw, flickering in the shader. */
+  function makeFlames(lit) {
     {
       const base = new THREE.InstancedBufferGeometry();
       // two quads: the flame (kind 0) and its halo (kind 1); position.xy = the corner, position.z = the kind
@@ -1237,7 +1283,9 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
       flames = new THREE.Mesh(base, mat); flames.frustumCulled = false; flames.name = 'dungeon flames'; flames.renderOrder = 5;
       stats.flames = lit.length;
     }
-    // ------------------------------------------------------------ dust in the air round the camera (wrapped in the shader)
+  }
+  /** Dust in the air round the camera (wrapped in the shader). */
+  function makeDust() {
     {
       const n = Q.dust, BOX = 26, pos = new Float32Array(n * 3), seed = new Float32Array(n);
       const R = rng(99);
@@ -1263,10 +1311,13 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
       });
       dust = new THREE.Points(g, mat); dust.frustumCulled = false; dust.name = 'dungeon dust';
     }
-    // ------------------------------------------------------------ the fallen grave's shaft of daylight
-    const sh = stairwells.find(s => s.collapsed && s.shaftAt);
+  }
+  /** The fallen grave's shaft of daylight (the Catacombs). */
+  let shaftSrc = null;
+  function finishShaft() {
+    const sh = shaftSrc;
     if (sh) {
-      const reg = regs.find(r => r.id === sh.room.id), top = reg.y + reg.ceil + 5;
+      const reg = sh.reg, top = reg.y + reg.ceil + 5;
       const h = top - reg.y;
       const g = new THREE.CylinderGeometry(1.4, 2.6, h, 20, 1, true); g.translate(0, h / 2, 0);
       const mat = new THREE.ShaderMaterial({
@@ -1274,13 +1325,14 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
         vertexShader: 'varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }',
         fragmentShader: 'uniform float uTime; uniform vec3 uCol; varying vec2 vUv; varying vec3 vN, vV; void main(){ float edge = pow(abs(dot(vN, vV)), 1.6); float a = edge * (0.10 + 0.05 * vUv.y) * (0.85 + 0.15 * sin(uTime * 0.5 + vUv.x * 18.0)) * smoothstep(0.0, 0.12, vUv.y); gl_FragColor = vec4(uCol * a, 1.0); }',
       });
-      shaft = new THREE.Mesh(g, mat); shaft.position.set(sh.shaftAt[0], reg.y, sh.shaftAt[1]); shaft.name = 'dungeon light shaft';
+      shaft = new THREE.Mesh(g, mat); shaft.position.set(sh.shaftAt[0], sh.reg.y, sh.shaftAt[1]); shaft.name = 'dungeon light shaft';
     }
-
-    // ------------------------------------------------------------ compile off-screen, then show
+  }
+  /** Compile off-screen, then show. */
+  async function show(meshes, t0, kitMovers = false) {
     const holder = new THREE.Group(); holder.name = 'dungeon pieces';
-    for (const c of chunks) holder.add(c.mesh);
-    for (const mv of [...movers.gates, ...movers.secrets, ...movers.levers]) if (mv.mesh) holder.add(mv.mesh);
+    for (const m of meshes) holder.add(m);
+    if (!kitMovers) for (const mv of [...movers.gates, ...movers.secrets, ...movers.levers]) if (mv.mesh) holder.add(mv.mesh);
     holder.add(flames, dust); if (shaft) holder.add(shaft);
     holder.updateMatrixWorld(true);
     try { if (view.warm) await view.warm(holder); else if (renderer.compileAsync) await renderer.compileAsync(holder, view.camera, scene); } catch { /* a warm-up only */ }
@@ -1351,6 +1403,9 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
       for (const g of movers.gates) { const m = g.mesh; if (!m) continue; const u = m.userData, want = D.state.open[u.id] ? 1 : 0; u.open += (want - u.open) * Math.min(1, dt * 1.6); m.position.y = u.y0 + u.open * u.lift; }
       for (const g of movers.secrets) { const m = g.mesh; if (!m) continue; const u = m.userData, want = D.state.open[u.id] ? 1 : 0; u.open += (want - u.open) * Math.min(1, dt * 0.8); m.position.y = u.y0 - u.open * u.drop; m.visible = u.open < 0.995; }
       for (const lv of movers.levers) { const m = lv.mesh; if (!m) continue; const u = m.userData, want = D.state.open[u.gate] ? 1 : 0; u.on += (want - u.on) * Math.min(1, dt * 6); m.rotation.x = -0.6 + 1.2 * u.on; m.position.y = lv.y + 1.0; }
+      // a kit dungeon: the barred door's bar rises off its brackets with the door; the kit's baked light follows the tuning
+      for (const b of movers.bars || []) { const m = b.mesh, u = m.userData, want = D.state.open[u.id] ? 1 : 0; u.open += (want - u.open) * Math.min(1, dt * 2); m.position.y = u.y0 + u.open * 3.2; m.visible = u.open < 0.98; }
+      if (kitScene) kitScene.bake.value = U.bake.value * KIT_BAKE;
     },
     /** The dungeon's air instead of the weather's (view.afterWeather): no sun, a cold dim fill, dark fog, fire. */
     afterWeather() {
@@ -1372,6 +1427,7 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
     },
     dispose() {
       disposed = true;
+      kitScene?.dispose();
       view.sun.castShadow = saved.sunShadow; view.sky.visible = saved.sky; if (view.hills) view.hills.visible = saved.hills;
       view.hemi.color.copy(saved.hemiSky); view.hemi.groundColor.copy(saved.hemiGround);
       scene.fog.color.copy(saved.fog); scene.fog.near = saved.near; scene.fog.far = saved.far;

@@ -1,12 +1,12 @@
 # Dungeon Kit
 
-**Status** — Round 2 (2026-12-01, Claude): a real dungeon-building kit. Three themed dungeons (The Sunken Keep, Glowroot Caverns, Ashfang's Lair) are laid out on a tile grid in exactly the shape Oathwild's walk grid reads, then dressed room by room: purpose, name, monster packs with roles and levels, patrols, ambushes, a boss with fight anchors, loot with tiers, traps with visible tells, pits, lights, 150–300 props, secrets and a barred shortcut. Oathwild's own Catacombs are dressed by the same pass. Eight checks run on every build. Blackpine Camp (Codex's outdoor route) still works as before.
+**Status** — Round 3 (2026-12-04, K1 + K4): **Oathwild's first kit dungeon is the Glowroot Caverns** (levels 5-7 there, its section in prototypes/oathwild/README.md), and the kit has a **painted look**: one painted material atlas (16 cells, FLUX dev on fal.ai, US$0.63) on the stone and on 60 chunky pieces built clean in Blender (furniture, chests by tier, loot, levers, bars, portcullises, hidden-door slabs, braziers, altars, sarcophagi, bookshelves, bones, every trap's tell, the Vale's cave mouth); the review page shows **Oathwild's own monster models** in place of floor rings; one shared builder (`js/scene3d.js`) draws the review page and the game. Round 2 (2026-12-01, Claude): a real dungeon-building kit. Three themed dungeons (The Sunken Keep, Glowroot Caverns, Ashfang's Lair) are laid out on a tile grid in exactly the shape Oathwild's walk grid reads, then dressed room by room: purpose, name, monster packs with roles and levels, patrols, ambushes, a boss with fight anchors, loot with tiers, traps with visible tells, pits, lights, 150–300 props, secrets and a barred shortcut. Oathwild's own Catacombs are dressed by the same pass. Eight checks run on every build. Blackpine Camp (Codex's outdoor route) still works as before.
 
 **Play** — `http://localhost:8401/dungeonkit/` on this PC (`http://192.168.1.111:8401/dungeonkit/` on the LAN). Pick a dungeon and a seed, switch between **3D view** and **Plan**, tap a room (in either view or the Rooms list) to see what it holds. Deep links: `?site=ashfang-lair&seed=7&view=plan&room=wyrm-bed`.
 
-**Next** — Build Oathwild's first kit dungeon in a local Oathwild branch (steps below): load a kit plan as a place, spawn its encounters with the game's monster AI, award objective ids from levers / keys / bars / secrets, and draw it with a kit-aware branch of `dungeon-draw.js`. Add the new monster ids (`drake_whelp`, `drowned_lord`, `deep_troll`, `ashfang`) to `data/monsters.json`.
+**Next** — A second Oathwild kit dungeon (the Sunken Keep fits after the Catacombs: levels 7-9 once Oathwild's cap rises); paint the Biome Kit's fungus and crystals to match (they read flat and pale in the dark); a real-phone frame check inside the caverns.
 
-**Parked** — Free walking in this review page (the route walk is guided), monster models in the review (floor rings mark spawn spots), a layout editor, multiplayer sync, sky and space art sets.
+**Parked** — Free walking in this review page (the route walk is guided), a layout editor, multiplayer sync, sky and space art sets.
 
 ## What a plan holds
 
@@ -60,9 +60,24 @@ Oathwild's dungeon runtime (`prototypes/oathwild/js/world/dungeon/`) already con
 6. **Draw** — `dungeon-draw.js` draws a grid already; give it a kit branch that reads `plan.style` for looks, places `plan.assets` (House Kit parts from `dungeonkit/js/props.js`, Biome Kit `buildProps`, Tree Kit `makeTree`), bakes `plan.lights` into its existing per-vertex fire light, and leaves no ceiling over `shape: 'outdoor'` rooms (sun + sky instead). `dungeonkit/js/view3d.js` is a working reference for all of it.
 7. **Test** — in Oathwild's suite: build the place, assert `validateDungeon(plan).ok`, every spawn `walk.fits(x, z, 0.7)`, a hero can `settle` from the entrance to the boss with levers pulled; then one browser look on desktop and phone before a live entrance.
 
+## The painted look (K4, 2026-12-04)
+
+| Piece | What it is |
+|---|---|
+| `data/paint-prompts.json`, `tools/paint-art.mjs` | The 18 + 7 material sheets painted by FLUX dev (text to image, US$0.025 a picture, logged in avatar-3d/fal/data/spend.json, tag dungeonkit-k4-paint, US$0.63 in all). Raws in `_raw/art/` (not committed). |
+| `tools/finish-art.py` | Each sheet seamless (slow light flattened, edges blended), packed into `art/props-atlas.webp` (4 × 4 cells of 512 px, 32 px wrapped gutters) + `art/props-atlas.json`; `art/cave-mouth.png` for Oathwild's open world |
+| `tools/blender/dk_props.py`, `tools/build-props.sh` | The pieces from code shapes (bevelled boxes, round-edged cylinders, lumpy stones), each part a closed shell sunk into what it sits on, UVs made per part (grain along the long side), a cell per part (TEXCOORD_1), painted shading baked into vertex colour (rays against the piece). Out: `models/props.glb` + `props.json`, `models/cave-mouth.glb`. Takes the machine-wide heavy-job lock. |
+| `tests/qa-props.mjs` | Tabard's mesh rules per piece: 0 flat / stacked / sliver / degenerate / broken / flipped / repeated faces. (Tabard's relayout step is for projection-painted gear; these are painted by sheets, their UVs are clean at build.) |
+| `js/art.js` | Loads the atlas + pieces; the shell material (House Kit tile shader, looks pointing into this atlas, baked light per vertex) and the piece material (instanced, baked light per instance); `PIECE_OF` maps the plan's kinds to pieces |
+| `js/scene3d.js` | The one builder: a plan → per-level meshes (shell, roof when inside a game, instanced pieces, Biome Kit pieces, trees), the movers (portcullis, bar, slab, lever arm), the baked light |
+| `js/monsters3d.js` | A monster id → Oathwild's model the way the game finds it (Model Library, fal body + recolour, critter) |
+
+Phone budget: one draw per piece kind per level (instancing), one shell material, the light baked (no per-light cost);
+Oathwild compiles every new material behind its loading screen (`view.warm`, the shared shader warm-up).
+
 ## The review page
 
-- **3D view** — House Kit atlas stone, plank, iron and cloth for walls, floors, columns, door frames, portcullises, furniture and chests; Biome Kit rocks, bones, crystals and fungus (rough walls are lined with half-sunk rocks); Tree Kit trees outdoors; lava and water surfaces. Every light is baked into the stone per vertex with a tile line-of-sight test, and the nearest eight are real lights from a fixed pool. **Cutaway walls** stops walls and columns at 3.2 m (off = full height to the plan's ceiling), **Daylight** lifts the dark for inspection, **Whole floor** frames the chosen floor. Coloured floor rings mark monsters (by role; big red = boss), orange zones traps, violet rings and lanes boss events, gold / red / violet rings levers, gates and secret doors, mint rings entrances and exits.
+- **3D view** — the painted atlas on walls, floors, columns and door frames, the painted pieces (furniture, chests, mechanisms, trap tells — portcullises, bars and hidden slabs as their own moving pieces); Biome Kit rocks, bones, crystals and fungus (rough walls are lined with half-sunk rocks); Tree Kit trees outdoors; lava and water surfaces. Every light is baked into the stone per vertex with a tile line-of-sight test, and the nearest eight are real lights from a fixed pool. **Cutaway walls** stops walls and columns at 3.2 m (off = full height to the plan's ceiling), **Daylight** lifts the dark for inspection, **Whole floor** frames the chosen floor. Oathwild's own monster models stand where each pack waits (a ring only for an id with no model), orange zones traps, violet rings and lanes boss events, gold / red / violet rings levers, gates and secret doors, mint rings entrances and exits.
 - **Plan** — room colours by purpose, walls, ramps hatched, pits coloured by fluid, gates red, secret doors violet, the main route dashed; legend chips toggle each layer and show counts. Drag to pan, wheel or pinch to zoom, tap a room.
 - **Side panel** — totals, the difficulty curve along the main route, the eight checks, rooms by floor, the selected room (who lives there with roles and levels, loot tiers, traps with their tells, boss anchors, objectives, dressing tally), and **Walk the route** (Codex's guided session: objectives, gates, platforms, the boss duel).
 
@@ -85,14 +100,16 @@ Oathwild's dungeon runtime (`prototypes/oathwild/js/world/dungeon/`) already con
 ## Tests
 
 - `node --test dungeonkit/tests/` — 13 checks: every theme × 5 seeds builds, repeats exactly and passes every check; rooms populated (unique names, no two rooms dressed alike, roles, tiers, tells, ≈ a dozen props a room, a secret and a barred shortcut each); the lair's outdoor approach, cave, barred shortcut, lava arena and all seven event kinds; **Oathwild's `createWalk` consumes each grid** (fits, ramps, gates, props, walking to a door); the route session clears each theme on foot; the validator catches a dark room, a buried chest, a door to nowhere, a weak boss, a level dip and a jump-only boss; export round-trips; the dressed Catacombs keep the game's encounters; plus Codex's Blackpine / Catacombs route tests.
+- `node dungeonkit/tests/qa-props.mjs` — every painted piece passes Tabard's mesh rules (0 faults on all 65). `node dungeonkit/tests/k4-shots.mjs` — the painted look and the monster models on desktop + phone, close-ups in `shots/k4/`, 0 errors.
 - `npx playwright test dungeonkit/tests/review.spec.js` — every theme + the Catacombs on desktop (1366×860) and phone (390×844): builds, 8 checks pass, the boss room card, 3D and plan screenshots, no sideways scroll, zero errors; legend layers, floor picker, a tap on the plan, export; Blackpine walked end to end on a phone. Screenshots: `test-results/dungeonkit/`.
 
 ## Known
 
-- Oathwild's Catacombs at **seed 1** fail the anchors check: the `surface` exit spot stands inside a throne-hall column (1.9 m from a 1.47 m column). That is in Oathwild's `planDungeon` `farSpot` (it does not check columns), not the kit; seed 42 passes. Worth a one-line fix in Oathwild (snap the spot with `walk.standAt`).
-- Monster ids not in Oathwild's `data/monsters.json` yet: `drake_whelp`, `drowned_lord`, `deep_troll`, `ashfang` (the other roster ids exist).
+- (Fixed 2026-12-04, K1: Oathwild's `planDungeon` snaps entrances and exits with `walk.standAt` — the Catacombs pass at seed 1; the four missing monster ids are in `data/monsters.json`.)
+- A brief room may carry its own boss `events` (the Glowroot troll's hollow is a plain cavern with an entry seal, adds, phase two and collapse).
 
 ## History
 
 - **Round 1 (Codex, 2026-12-01)** — the shared `dungeonkit/1` route format, Blackpine Camp, the Catacombs adapter, the schematic reviewer with guided travel, lifts, a ferry and a turn-based duel.
+- **Round 3 (Claude, 2026-12-04, K1 + K4)** — Oathwild's Glowroot Caverns from the kit; the painted atlas and pieces; Oathwild's monster models in the review; the shared scene builder.
 - **Round 2 (Claude, 2026-12-01)** — tile-accurate themed layouts on Oathwild's grid, the dressing pass, the validator, three themes, the dressed Catacombs, the 3D and plan review page.

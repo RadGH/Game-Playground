@@ -36,6 +36,7 @@ import { createArenaMode } from './arena.js';
 import { titleOf } from '../js/rules/arena.js';
 import { arrivalAt } from '../js/world/regions/index.js';
 import { dungeonAI } from '../js/world/dungeon/place.js';
+import { createKitDungeonMode } from './dungeon-kit.js';
 import { chapterLocks } from '../js/world/chapters.js';
 import { EMOTE } from '../js/game/emotes.js';
 
@@ -92,6 +93,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     const units = spawnCampFor(world, placements, id, { heroes: region ? heroesIn(region) : 1, flags: ws.flags });
     settleSpawned(units);
     for (const u of units) unitMeta.set(u.id, { camp: id });
+    kitMode?.filled(id, units);                          // a kit dungeon's patrols get their route (server/dungeon-kit.js)
     if (units.length) activeCamps.add(id);
     return row ? units.length : 0;
   }
@@ -106,7 +108,11 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (arena) return;                                  // the arena's monsters come in waves (server/arena.js), never from camps
     for (const id of campsToRespawn(rules, ws, ws.time)) {
       if (activeCamps.has(id)) continue;
+      if (kitMode?.holds(id)) continue;                  // an ambush waits for a hero to come close
       const c = placements.camps.find(x => x.id === id);
+      // only this place's own camps (the rules' camp table holds every region's: before K1 each region room also filled
+      // the others' camps at their coordinates — Vale bandits snapped onto the Catacombs' floor)
+      if (!c && placements.camps.length) continue;
       if (!first && c && nearPlayer(c.at, CAMP_CLEAR_METRES)) continue;   // never fill a camp in someone's face
       fillCamp(id);
     }
@@ -120,6 +126,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   // the arena mode (server/arena.js), made below once the room's pieces exist: an old arena world, or the arena region of
   // a world (owner report #186 — entered through the Grand Arena's gate by Larkford)
   let arena = W.arena ? true : null;
+  // a Dungeon Kit dungeon (K1): levers, bar, hidden doors, traps, ambushes, patrols, the boss fight (server/dungeon-kit.js);
+  // made before the first populate so its ambushes wait and its patrols walk (say is wrapped: it is defined further down)
+  const kitMode = W.dungeon?.kit ? createKitDungeonMode({ world, ws, W, players, unitOf: P => unitOf(P), say: (P, t, k) => say(P, t, k), broadcast: m => broadcast(m), dirty: () => { wsDirty = true; }, fillCamp, activeCamps, unitMeta, spawnMonster, campReady: id => campsToRespawn(rules, ws, ws.time).includes(id) }) : null;
   populate(true);
 
   // ------------------------------------------------------------------ players
@@ -257,6 +266,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       return;
     }
     // dev builds only: the experience for `levels` more levels (the level-up window on a phone: tests/ui/levelup-look.mjs)
+    // dev builds only: mark a quest done (browser walk-throughs that need a later chapter's land, tests/ui/glowroot-walk.mjs)
+    if (msg.t === 'devQuest' && dev) { if (book.quests[msg.id]) { ws.quests[msg.id] = { step: book.quests[msg.id].steps.length, done: true, startedAt: ws.time, doneAt: ws.time, data: {}, rewarded: {} }; wsDirty = true; } return; }
     if (msg.t === 'devXp' && dev) {
       const c = P.char, n = Math.max(1, Math.min(5, msg.levels | 0 || 1));
       addXp(rules, c, xpToReach(rules, (c.level || 1) + pendingLevels(rules, c) + n) - (c.xp || 0));
@@ -464,6 +475,13 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         return;
       }
       case 'use': return useObject(P, m.id);
+      case 'dungeon': {
+        if (!kitMode) return err(P, 'Nothing to use there.');
+        const r = kitMode.use(P, m.id);
+        if (r.why) return err(P, r.why);
+        if (r.say) return say(P, r.say);
+        return;
+      }
       // ---- people
       case 'talk': {
         const at = npcAt(book, ws, m.npc);
@@ -808,6 +826,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     }
     handleEvents(events);
     if (arena) arena.step(events);
+    if (kitMode) kitMode.step(STEP);
     if (tick % 10 === 0) slowTick();
     sendAll(events);
     const ms = performance.now() - t0;
@@ -824,7 +843,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const by = [...players.values()].filter(P => { const u = unitOf(P); return u && Math.hypot(u.x - e.at[0], u.z - e.at[1]) < 60; }).map(P => P.char.id);
         questEvents(notify(book, ws, { t: 'death', def: e.def, camp: m.camp || null, by }));
       } else if (e.t === 'camp' && e.cleared) {
-        clearCamp(ws, e.camp, ws.time); activeCamps.delete(e.camp); wsDirty = true;
+        clearCamp(ws, e.camp, ws.time); activeCamps.delete(e.camp); wsDirty = true; kitMode?.cleared(e.camp);
         const name = placements.camps.find(c => c.id === e.camp)?.name;
         if (name) broadcast({ t: 'say', text: `${name} is cleared.`, kind: 'quest' });
       } else if (e.t === 'xp' || e.t === 'skill') {
@@ -960,6 +979,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const cb = [];
         for (const ch of placements.chests || []) {
           if (Math.hypot(ch.at[0] - me.x, ch.at[1] - me.z) > VIEW_METRES) continue;
+          if (ch.hidden && kitMode && !kitMode.peekHidden(me, ch)) continue;   // a hidden cache glows only once you stand at it
           const best = peekChest(ch.id, P.char.id);
           if (best != null) cb.push([ch.id, best]);
         }
@@ -1007,6 +1027,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       players: [...players.values()].map(Q => ({ id: Q.unitId, name: Q.char.name, level: Q.char.level, cls: Q.char.classOrder })), time: R2(ws.time),
       esc: escorts(book, ws).map(e => ({ npc: e.npc, at: e.at })),
       wx: weatherWire(ws.weather), wxs: ws.seed >>> 0,                    // the weather per region + the seed lightning is timed by
+      ...(kitMode ? { dg: kitMode.wire() } : {}),                          // a kit dungeon: gates, the boss room's seal, keys
     }));
   }
   /** Force (or, with key null, release) the weather: dev command + the map editor. → false for an unknown weather. */
@@ -1040,7 +1061,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     join, leave, away, message, step, save, listing, stats, meta, ws, world, setWeather, get arena() { return arena; },
     get size() { return players.size; }, players,
     // tests
-    _test: { unitOf, act: (key, m) => act(players.get(key), m), populate, zones, activeCamps, extra, ground },
+    _test: { unitOf, act: (key, m) => act(players.get(key), m), populate, zones, activeCamps, extra, ground, get kit() { return kitMode; } },
   };
 }
 

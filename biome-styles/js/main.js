@@ -1,5 +1,5 @@
 // Biome Styles — the page: one Biome Kit biome (or a small region), drawn in a style you switch live, same camera.
-//   ?style=<id>&biome=<id|region>&seed=<n>&view=walk|overlook|close&fly=1&cam=third|first&creatures=0&bob=0&k.<knob>=<value>
+//   ?style=<id>&biome=<id|region>&seed=<n>&view=walk|overlook|close|river&fly=1&cam=third|first&creatures=0&bob=0&k.<knob>=<value>
 //   &weather=clear|cloudy|rain|storm|fog|snow|heatwave|drought|windy&season=spring|summer|autumn|winter
 //   &river=auto|<Biome Kit river style id> (a river across the place; none by default) — __bs.set({ river })
 //   window.__bs.weather() → the scene weather's numbers (biomekit/js/weather-scene.js); __bs.set({ weather, weatherNow })
@@ -39,7 +39,7 @@ const state = {
   style: styleById(q.get('style')).id,
   biome: q.get('biome') === 'region' || BIOMES.has(q.get('biome')) ? q.get('biome') : 'temperate_deciduous',
   seed: Math.max(1, +(q.get('seed') || 1) || 1),
-  view: ['walk', 'overlook', 'close'].includes(q.get('view')) ? q.get('view') : 'walk',
+  view: ['walk', 'overlook', 'close', 'river'].includes(q.get('view')) ? q.get('view') : 'walk',
   fly: q.get('fly') === '1',
   cam: ['third', 'first'].includes(q.get('cam')) ? q.get('cam') : null,     // the hero cameras (null = orbit / fly)
   creatures: q.get('creatures') !== '0',
@@ -266,7 +266,7 @@ function panel() {
     sel.onchange = () => { if (!sel.value) return; state.biome = sel.value; url(); panel(); rebuild(); };
   }
   sel.value = FAVOURITES.includes(state.biome) ? '' : state.biome;
-  seg($('view'), [['walk', 'Walk in'], ['overlook', 'Overlook'], ['close', 'Close up']], state.fly || state.cam ? null : state.view, v => { setCam(null); setFly(false); setView(v); panel(); url(); });
+  seg($('view'), [['walk', 'Walk in'], ['overlook', 'Overlook'], ['close', 'Close up'], ...(state.river ? [['river', 'River']] : [])], state.fly || state.cam ? null : state.view, v => { setCam(null); setFly(false); setView(v); panel(); url(); });
   seg($('fly'), [['orbit', 'Orbit'], ['fly', 'Fly through'], ['third', 'Third person'], ['first', 'First person']], state.cam || (state.fly ? 'fly' : 'orbit'), v => setCam(v));
   $('bob-row').hidden = state.cam !== 'first';
   seg($('bob'), [[1, 'On'], [0, 'Off']], state.bob ? 1 : 0, v => { state.bob = !!+v; PLAY.bob = state.bob; url(); panel(); });

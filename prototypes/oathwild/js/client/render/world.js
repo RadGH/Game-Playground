@@ -28,6 +28,7 @@ import { ATMOS } from './atmos.js';
 import { UNDERSTORY_SPECIES, TREE_SPECIES } from '../../world/scatter.js';
 import { makeSurface } from '../../../../../highdef-3d/js/kit/textures.js';
 import { createLamps } from './lamps.js';
+import { createScatterRocks, ROCK_SHAPE, useKitRocks } from './scatter-rocks.js';
 
 const TILE = 128;
 const ROOT = new URL('../../../../../', import.meta.url);     // the playground folder
@@ -257,8 +258,13 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   pending.push(createTrees({ trees: [...(scattered.trees || []), ...placedTrees, ...under], tileGroup: quality === 'low' ? () => root : tileGroup, cell: TILE * (quality === 'low' ? 4 : 2), quality, root, foliage, heightAt: (x, z) => T.heightAt(x, z) }).then(v => { treeView = v; }));
   // (Low: 512 m blocks hang on the root — a far tile's hiding must not take a block whose near edge is beside you)
   // (anything solid is always drawn: a rock you bump into is never thinned away)
-  const decorList = (scattered.decor || []).filter(d => !BUSH_AS[d.art]);
+  // the scattered rocks are the Biome Kit's (K8: painted stone, moss, snow by region; scatter-rocks.js), shaders warmed first
+  const kitRocks = useKitRocks(), isRock = d => kitRocks && ROCK_SHAPE[d.art];
+  const decorList = (scattered.decor || []).filter(d => !BUSH_AS[d.art] && !isRock(d));
   instance(decorList, n => decorList[n].solid || (n % 100) / 100 < DECOR_KEEP);
+  const rockList = (scattered.decor || []).filter((d, n) => isRock(d) && (d.solid || (n % 100) / 100 < DECOR_KEEP));
+  let rockStats = null;
+  if (rockList.length) pending.push(createScatterRocks({ T, items: rockList, tileGroup, quality, view }).then(r => { rockStats = r.stats; }).catch(e => console.warn('scatter rocks', e)));
 
   // ---------------------------------------------------------------- per frame
   let wt = 0;
@@ -266,7 +272,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
     get arena() { return arenaView; },
     get graveyard() { return graveyardView; },
     lamps,
-    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, sharedStats: shared.stats, chimneys: kit.chimneys, get treeStats() { return treeView?.stats || null; }, get townStats() { return townView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
+    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, sharedStats: shared.stats, chimneys: kit.chimneys, get treeStats() { return treeView?.stats || null; }, get rockStats() { return rockStats; }, get townStats() { return townView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
     update(dt, at) {
       wt += dt;
       wind.update(dt);   // the ONE wind: trees, tufts, grass and crops all bend to it (./wind.js)

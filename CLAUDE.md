@@ -4,7 +4,7 @@ Reusable **experiments** (libraries, top-level folders; the home page groups the
 
 **This file is a short index on purpose.** Each folder's own `README.md` holds its details and its history — read it before touching that folder, and write new notes THERE, never here. Add one line to the tables below when a folder is new; nothing more.
 
-**Codex handoff.** At session start, read [codex-recommendations.md](codex-recommendations.md) for the actionable kit backlog and [Dungeon Kit](dungeonkit/README.md) before extending the kit. Round 2 (2026-12-01, Claude): tile-accurate layouts in Oathwild walk-grid shape, 32 dressed room purposes with encounters/loot/traps/lights, three new themes (Sunken Keep, Glowroot Caverns, Ashfang's Lair) plus Catacombs and Blackpine, reachability and difficulty checks, 3D + plan review page. Next: build a new Oathwild dungeon from it (README "How Oathwild builds a dungeon"). The README gives the review route, test results, and next integration step. Update this status and the README after each round.
+**Codex handoff.** At session start, read [codex-recommendations.md](codex-recommendations.md) for the actionable kit backlog and [Dungeon Kit](dungeonkit/README.md) before extending the kit. Round 2 (2026-12-01, Claude): tile-accurate layouts in Oathwild walk-grid shape, 32 dressed room purposes with encounters/loot/traps/lights, three new themes (Sunken Keep, Glowroot Caverns, Ashfang's Lair) plus Catacombs and Blackpine, reachability and difficulty checks, 3D + plan review page. Round 3 (2026-12-04, K1 + K4): Oathwild's Glowroot Caverns built from it; the painted atlas + 65 painted pieces (Blender) + Oathwild's monster models in the review; one shared scene builder (js/scene3d.js). Next: a second Oathwild kit dungeon (the Sunken Keep fits after the Catacombs). The README gives the review route, test results, and next integration step. Update this status and the README after each round.
 
 ## Do not stop while work is queued
 
@@ -82,6 +82,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `crowdkit/` | Crowd Kit (2026-11-30): `shared/crowd.js` — nobody walks through anybody, herds/packs, proactive companion formations (in front by default), boids for birds; used by the Fauna Kit, Biome Styles, Oathwild, Wyrmroad |
 | `dungeonkit/` | Dungeon Kit with seeded layouts, gates, objectives, lifts and platforms. Tile-accurate dressed dungeons (Sunken Keep, Glowroot Caverns, Ashfang's Lair, Catacombs, Blackpine) in 3D and plan view. |
 | `vehiclekit/` | Vehicle Kit (2026-12-02, Larkfield round 3): era vehicles built in code on one painted atlas (bicycle, hatchback, pickup, jeep, box truck, tractor open / cab, two trailers, 8 tractor attachments), paint swaps + mud, seat / hitch / mount / pet / crate sockets, review page |
+| `waterkit/` | Water Kit (2026-12-04, K9): lakes, ponds, flowing rivers, seas, puddles; 21 styles (Biome Kit river styles + its own) by biome; depth colour, foam, flow, rain rings, fake sky reflection; height / depth / wade / swim queries, splashes, floating things; Low/Medium/High; used by the Biome Kit rivers and Oathwild |
 
 ## Prototypes (games)
 

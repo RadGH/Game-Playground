@@ -46,7 +46,7 @@
     "hen": "critter", "barn_rat": "critter", "cave_bat": "critter", "sheep": "critter", "cow": "critter", "raccoon": "critter",
     "goblin_warrior": "goblin", "goblin_sneak": "goblin", "goblin_shaman": "goblin", "goblin_warchief": "goblin", "orc_grunt": "goblin", "redtusk": "goblin",
     "thornling": "plant", "field_scarecrow": "plant",
-    "bridge_troll": "brute", "hill_ogre": "brute"
+    "bridge_troll": "brute", "hill_ogre": "brute", "deep_troll": "brute"
   },
   "trophies": {
     "_doc": "Goods a monster leaves that are only for selling: `value` = what any shop pays for one (before Speech), `weight` kg each. They stack in the bag.",
@@ -87,7 +87,7 @@
     "orc_grunt": [["orc_tusk", 0.7]], "redtusk": [["orc_tusk", 1]],
     "field_scarecrow": [["straw", 0.9], ["seed_pod", 0.2]],
     "water_elemental": [["tide_glass", 0.8]], "earth_elemental": [["living_stone", 0.8]],
-    "bridge_troll": [["troll_hide", 0.8], ["brute_tooth", 0.5]]
+    "bridge_troll": [["troll_hide", 0.8], ["brute_tooth", 0.5]], "deep_troll": [["troll_hide", 1], ["brute_tooth", 0.8]]
   },
   "tables": {
     "critter": { "_doc": "Farm animals and small game: hardly any gold, no gear, their goods.", "gold": [0, 2], "items": { "chance": 0, "count": [0, 0] }, "kinds": {}, "rarityBoost": 1, "trophies": [["hide", 0.5]] },

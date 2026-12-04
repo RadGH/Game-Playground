@@ -4,8 +4,10 @@
 #   D:/blender/blender-5.2.2-windows-x64/5.2/python/bin/python.exe biomekit/tools/paint-textures.py [id ...]
 #
 # Two sources, best first:
-#   1. ref/<id>/painted.png — a hand-painted picture (Codex: tools/codex-textures.mjs, or tools/fal-textures.mjs). It is
-#      made seamless here (blended with a copy rolled by half, only near its own edges) and scaled to 512.
+#   1. ref/<id>/tiled.png (its seams repainted by tools/fal-textures.mjs --tile, already seamless) or
+#      ref/<id>/painted.png — a hand-painted picture (tools/fal-textures.mjs: FLUX dev, or Codex: codex-textures.mjs). It is
+#      made seamless here (a copy rolled by half swapped in near its own edges along a wobbly line), brought to the
+#      texture's `level` (mean linear brightness) and scaled to 512.
 #   2. otherwise PAINTED HERE in the same stylised way: big flat facets each with its own shade, a bright painted rim on
 #      the lit (top-left) edge and a dark one on the shadow edge, dark crack lines between, a few soft brush strokes,
 #      colours stepped into a handful of bands (the hand-painted look, no photo grain). Every layer is built on a torus
@@ -185,16 +187,44 @@ def paint(id):
     raise SystemExit('no painter for ' + id)
 
 
-def seamless(a):
-    """A picture from elsewhere: blend in a half-rolled copy near its own edges so it repeats."""
+def seamless(a, seed=1):
+    """A picture from elsewhere: near its own edges, swap in a copy rolled by half (its middle), so the left edge runs on
+    into the right and the top into the bottom; that also drops any dark frame / vignette the model painted. The swap
+    line wobbles with smooth noise and is narrow (a painted shape, not a straight cross-fade), so no ruler-straight
+    ghost band shows."""
     h, w = a.shape[:2]
+    rng = np.random.default_rng(seed)
     for axis, n in ((1, w), (0, h)):
         rolled = np.roll(a, n // 2, axis=axis)
         t = np.abs(np.arange(n) - (n - 1) / 2) / ((n - 1) / 2)        # 0 middle, 1 at the edges
-        m = np.clip((t - 0.6) / 0.4, 0, 1) ** 1.2
-        m = m[None, :, None] if axis == 1 else m[:, None, None]
+        t = t[None, :] if axis == 1 else t[:, None]
+        small = rng.random((9, 9)).astype(np.float32)
+        wob = np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255 * 2 - 1
+        m = np.clip((t - 0.62 + 0.13 * wob) / 0.2, 0, 1)            # exactly 1 at the edges whatever the wobble
+        m = (m * m * (3 - 2 * m))[..., None]
         a = a * (1 - m) + rolled * m
     return a
+
+
+def soften(a, contrast, px=18):
+    """Calm a busy painted picture: keep its broad shapes, scale the detail finer than `px` by `contrast` (0..1). Blurred
+    with wrapped borders so a seamless picture stays seamless. Used where FLUX's crack network or moss cushions read as
+    cobbles / spots at rock size."""
+    from PIL import ImageFilter
+    h = a.shape[0]; p = px * 3
+    big = np.pad(a, ((p, p), (p, p), (0, 0)), mode='wrap')
+    bl = np.asarray(Image.fromarray((np.clip(big, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(px)), np.float32)[p:p + h, p:p + h] / 255
+    return bl + (a - bl) * contrast
+
+
+def level(a, target):
+    """Scale a picture's brightness (in linear light) so its mean luminance is `target` — the stones keep the
+    brightness K8 tuned them to (basalt dark, limestone pale) whatever the model painted. Gain kept within 0.55..1.8."""
+    L = lin(a)
+    mean = float((L @ np.array([0.2126, 0.7152, 0.0722])).mean())
+    k = float(np.clip(target / max(mean, 1e-4), 0.55, 1.8))
+    L = np.clip(L * k, 0, 1)
+    return np.where(L <= 0.0031308, L * 12.92, 1.055 * np.power(L, 1 / 2.4) - 0.055)
 
 
 def lin(v):
@@ -208,15 +238,25 @@ def main():
     index = json.load(open(idx_path, encoding='utf8')) if os.path.exists(idx_path) else {}
     for id in want:
         t = SPEC['textures'][id]
+        tiled = os.path.join(ROOT, 'ref', id, 'tiled.png')            # seam cross repainted (fal-textures.mjs --tile)
         ref = os.path.join(ROOT, 'ref', id, 'painted.png')
-        if os.path.exists(ref):
-            a = np.asarray(Image.open(ref).convert('RGB').resize((1024, 1024), Image.LANCZOS), np.float32) / 255
-            a = seamless(a); src = 'painted'
+        if os.path.exists(tiled) or os.path.exists(ref):
+            a = np.asarray(Image.open(tiled if os.path.exists(tiled) else ref).convert('RGB').resize((1024, 1024), Image.LANCZOS), np.float32) / 255
+            if not os.path.exists(tiled): a = seamless(a, sum(map(ord, id)))
+            if t.get('contrast'): a = soften(a, t['contrast'], t.get('blur', 18))
+            if t.get('tint'): a = a * hexc(t['tint'])
+            if t.get('level'): a = level(a, t['level'])
+            src = 'painted'
         else:
             a = paint(id); src = 'kit-painted'
         a = np.clip(a, 0, 1)
-        img = Image.fromarray((a * 255 + 0.5).astype(np.uint8))
-        if img.size[0] != N: img = img.resize((N, N), Image.LANCZOS)
+        if a.shape[0] != N:   # shrink with wrapped borders, so the edge pixels still match the other side
+            p = 16; big = np.pad(a, ((p, p), (p, p), (0, 0)), mode='wrap')
+            f = N / a.shape[0]; q = int(p * f)
+            sm = Image.fromarray((big * 255 + 0.5).astype(np.uint8)).resize((N + 2 * q, N + 2 * q), Image.LANCZOS)
+            img = sm.crop((q, q, q + N, q + N))
+        else:
+            img = Image.fromarray((a * 255 + 0.5).astype(np.uint8))
         img.save(os.path.join(OUT, id + '.webp'), 'WEBP', quality=88, method=6)
         arr = np.asarray(img, np.float32) / 255
         mean = float((lin(arr) @ np.array([0.2126, 0.7152, 0.0722])).mean())

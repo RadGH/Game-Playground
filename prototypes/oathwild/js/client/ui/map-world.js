@@ -114,7 +114,7 @@ async function paintWorld(app) {
   // you are here
   const me = app.play?.positions?.()?.find(p => p.me);
   if (me) {
-    const here = app.W?.region === 'ashfield' ? aP(me.x, me.z) : !app.W?.region || app.W.region === 'vale' ? vP(me.x, me.z) : app.W.region === 'arena' ? ar : app.W.dungeon ? cat : null;
+    const here = app.W?.region === 'ashfield' ? aP(me.x, me.z) : !app.W?.region || app.W.region === 'vale' ? vP(me.x, me.z) : app.W.region === 'arena' ? ar : app.W.region === 'glowroot' ? vP(509, 98) : app.W.dungeon ? cat : null;
     if (here) {
       x.save(); x.translate(here[0], here[1]);
       x.fillStyle = 'rgba(255,240,180,.5)'; x.scale(1.5, 1.5); x.beginPath(); x.arc(0, 0, 16, 0, 6.283); x.fill();
@@ -139,6 +139,9 @@ function chapterRows(app, C, valeMap) {
   const valeDone = !!ws.quests?.the_barrow_king?.done;
   const R = app.regionIndex?.regions || {};
   rows.push({ n: 'VIII', title: 'Ashfield', levels: R.ashfield?.levels || [3, 8], line: 'The hamlet at the crossing and the old graveyard on the hill.', state: valeDone ? (app.W?.region === 'ashfield' ? 'now' : 'open') : 'closed', opens: 'Opens when the Barrow King is dealt with (the East Road)' });
+  // the Glowroot Caverns (Dungeon Kit, K1): a side dungeon under Ogre Hill, open with chapter VII's land
+  const ogreOpen = !!ws.quests?.words_of_the_grove?.done;
+  rows.push({ n: 'VII', title: 'Glowroot Caverns', levels: R.glowroot?.levels || [5, 7], line: "A side dungeon: the goblin diggers' caves under Ogre Hill, and the troll in the drowned deep.", state: ogreOpen ? (app.W?.region === 'glowroot' ? 'now' : 'open') : 'closed', opens: "The cave mouth on Ogre Hill's south side (the herbalist at the Mire Shrine knows it)" });
   rows.push({ n: 'IX', title: 'The Catacombs', levels: R.catacombs?.levels || [6, 8], line: 'Below the Mausoleum Hill, through the Crypt Gate.', state: valeDone ? 'open' : 'closed', opens: 'Through the Crypt Gate in Ashfield' });
   return rows;
 }

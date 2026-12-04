@@ -1,0 +1,18 @@
+{
+ "_doc": "Glowroot Caverns — Oathwild's first Dungeon Kit dungeon (K1, 2026-12-04). Built from the kit's theme brief dungeonkit/data/themes/<kit>.json with the levels below (the kit's own are 4 / 6 / boss 8; here the band follows the Vale's story, which ends round level 6, and sits under the Catacombs' 6-8). tools/bake-dungeon.mjs glowroot bakes it once into `plan` (the kit's compact plan form), so the server and every browser load the same dungeon without rebuilding it. js/world/dungeon/kit.js turns the plan into the game's dungeon (walk grid, gates, encounters); js/world/dungeon/place.js makes it a region; server/dungeon-kit.js runs its levers, bar, hidden door, traps, ambush, patrols and the boss fight. Entrance: the cave mouth on Ogre Hill's south flank in Thornmere (data/regions/index.json point vale-glowroot). Both the way in (`main`) and the underway behind the boss (`underway`) come up there.",
+ "id": "glowroot",
+ "name": "Glowroot Caverns",
+ "kit": "glowroot-caverns",
+ "seed": 4,
+ "plan": "data/dungeons/glowroot.plan.json",
+ "levels": [5, 6],
+ "bossLevel": 7,
+ "above": "vale",
+ "links": { "main": "vale-glowroot", "underway": "vale-glowroot" },
+ "labels": { "main": "The cave mouth (up to Ogre Hill)", "underway": "The underway up to Ogre Hill" },
+ "notice": 16,
+ "giveUpTiles": 40,
+ "respawnMinutes": 25,
+ "bossRespawnMinutes": 45,
+ "reinforcements": ["goblin_warrior", "goblin_sneak", "goblin_warrior"]
+}

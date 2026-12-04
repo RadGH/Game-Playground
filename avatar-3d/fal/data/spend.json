@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 78.929,
+ "total": 81.217,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -41,6 +41,22 @@
    "cap": 10,
    "before": 71.44,
    "rule": "Owner rejected the code-drawn ability icons (\"expecting them to be generated with design\"; no UI chrome). Cheap fal IMAGE models only (FLUX schnell / dev text to image, US$0.003 / 0.025 a 1024 picture); never Patina, never fal 3D. Stop and ask before passing about US$10 for the whole batch."
+  },
+  {
+   "tag": "dungeonkit-k4-paint",
+   "name": "Dungeon Kit K4: painted material sheets for dungeon pieces, walls and floors (2026-12-04)",
+   "added": 0.628,
+   "cap": 10,
+   "before": 78.929,
+   "rule": "Owner K4: paint sheets via Codex or a cheap fal.ai IMAGE model (cents per image); NEVER Patina; ask before going over about US$10 total."
+  },
+  {
+   "tag": "biomekit-k8-paint",
+   "name": "Biome Kit K8 follow-up: hand-painted seamless stone, moss and river bank textures (2026-12-04)",
+   "added": 1.66,
+   "cap": 5,
+   "before": 79.557,
+   "rule": "Owner: cheap fal.ai IMAGE models allowed for textures; NEVER Patina, never fal 3D; keep the batch under about US$5, ask before more."
   }
  ],
  "jobs": [
@@ -14173,6 +14189,1946 @@
    "submitted": "2026-12-04T16:33:52.183Z",
    "done": "2026-12-04T16:33:58.325Z",
    "seconds": 6
+  },
+  {
+   "id": "dk-wood.test",
+   "endpoint": "fal-ai/flux/schnell",
+   "request_id": null,
+   "price": 0.003,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: dark weathered oak planks running side by side, worn edges, a few knots and grain lines, brown. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet wood",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/wood.test.png",
+     "bytes": 1534776
+    }
+   ],
+   "submitted": "2026-12-04T17:26:56.735Z",
+   "done": "2026-12-04T17:27:00.454Z",
+   "seconds": 4
+  },
+  {
+   "id": "dk-wood",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: dark weathered oak planks running side by side, worn edges, a few knots and grain lines, brown. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet wood",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/wood.png",
+     "bytes": 1472170
+    }
+   ],
+   "submitted": "2026-12-04T17:27:05.995Z",
+   "done": "2026-12-04T17:27:11.813Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-timber",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: rough hewn timber beam surface with deep wood grain and axe marks, warm brown. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet timber",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/timber.png",
+     "bytes": 1472737
+    }
+   ],
+   "submitted": "2026-12-04T17:27:06.026Z",
+   "done": "2026-12-04T17:27:11.847Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-iron",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: dark hammered iron plate with round rivets and a little rust at the edges, blue grey. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet iron",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/iron.png",
+     "bytes": 1341552
+    }
+   ],
+   "submitted": "2026-12-04T17:27:06.032Z",
+   "done": "2026-12-04T17:27:13.417Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-stone",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: carved grey limestone blocks with chipped edges and thin mortar lines, cool grey. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet stone",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/stone.png",
+     "bytes": 1502273
+    }
+   ],
+   "submitted": "2026-12-04T17:27:11.859Z",
+   "done": "2026-12-04T17:27:17.973Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-gold",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: a heap of gold coins and small gems packed tightly together, bright warm gold. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet gold",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/gold.png",
+     "bytes": 1971736
+    }
+   ],
+   "submitted": "2026-12-04T17:27:11.825Z",
+   "done": "2026-12-04T17:27:18.366Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-bone",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: old ivory bone surface with cracks and brown stains, pale cream. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet bone",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/bone.png",
+     "bytes": 1031449
+    }
+   ],
+   "submitted": "2026-12-04T17:27:13.428Z",
+   "done": "2026-12-04T17:27:19.113Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-cloth",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: coarse woven red wool cloth with a simple darker border stripe, deep red. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cloth",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cloth.png",
+     "bytes": 1048563
+    }
+   ],
+   "submitted": "2026-12-04T17:27:17.987Z",
+   "done": "2026-12-04T17:27:23.312Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-leather",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: worn brown leather hide with stitching and scuffs. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet leather",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/leather.png",
+     "bytes": 1390865
+    }
+   ],
+   "submitted": "2026-12-04T17:27:18.377Z",
+   "done": "2026-12-04T17:27:23.580Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-wax",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: melted candle wax drips and smooth tallow, creamy white. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet wax",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/wax.png",
+     "bytes": 953083
+    }
+   ],
+   "submitted": "2026-12-04T17:27:19.124Z",
+   "done": "2026-12-04T17:27:23.797Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-moss",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: damp green moss and tiny pale mushrooms on dark soil. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet moss",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/moss.png",
+     "bytes": 1585996
+    }
+   ],
+   "submitted": "2026-12-04T17:27:23.593Z",
+   "done": "2026-12-04T17:27:30.625Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-embers",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: glowing coals and embers among black charcoal, orange and red glow. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet embers",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/embers.png",
+     "bytes": 1693878
+    }
+   ],
+   "submitted": "2026-12-04T17:27:23.327Z",
+   "done": "2026-12-04T17:27:30.980Z",
+   "seconds": 8
+  },
+  {
+   "id": "dk-crystal",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: faceted violet amethyst crystal surface with light inner glow, purple. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet crystal",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/crystal.png",
+     "bytes": 1415838
+    }
+   ],
+   "submitted": "2026-12-04T17:27:23.810Z",
+   "done": "2026-12-04T17:27:35.293Z",
+   "seconds": 11
+  },
+  {
+   "id": "dk-cave-wall",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: rough natural cave rock wall with layered strata, cracks and damp patches, blue grey stone. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cave-wall",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cave-wall.png",
+     "bytes": 1522165
+    }
+   ],
+   "submitted": "2026-12-04T17:27:30.639Z",
+   "done": "2026-12-04T17:27:35.340Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-cave-floor",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: uneven cave floor of packed earth, flat stones and pebbles, cool brown grey. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cave-floor",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cave-floor.png",
+     "bytes": 1440729
+    }
+   ],
+   "submitted": "2026-12-04T17:27:30.992Z",
+   "done": "2026-12-04T17:27:36.763Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-keep-wall",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: old castle wall of large squared grey stone blocks with weathered mortar. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet keep-wall",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/keep-wall.png",
+     "bytes": 1625843
+    }
+   ],
+   "submitted": "2026-12-04T17:27:35.305Z",
+   "done": "2026-12-04T17:27:40.620Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-lair-wall",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: scorched volcanic rock wall, black and dark red basalt with soot. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet lair-wall",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/lair-wall.png",
+     "bytes": 1818592
+    }
+   ],
+   "submitted": "2026-12-04T17:27:36.774Z",
+   "done": "2026-12-04T17:27:42.543Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-keep-floor",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: worn flagstone floor of irregular flat grey stones with dark gaps. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet keep-floor",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/keep-floor.png",
+     "bytes": 1552927
+    }
+   ],
+   "submitted": "2026-12-04T17:27:35.352Z",
+   "done": "2026-12-04T17:27:42.679Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-lair-floor",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game, seen straight on, perfectly flat and evenly lit, no shadows, no perspective, no objects on top, filling the whole square edge to edge: cracked ash-covered volcanic ground with dark red cinders. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights on the edges, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet lair-floor",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/lair-floor.png",
+     "bytes": 1769082
+    }
+   ],
+   "submitted": "2026-12-04T17:27:40.630Z",
+   "done": "2026-12-04T17:27:46.780Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-crystal.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: many small faceted violet amethyst crystals packed together, purple with soft glints. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet crystal",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/crystal.b.png",
+     "bytes": 1819634
+    }
+   ],
+   "submitted": "2026-12-04T17:34:32.193Z",
+   "done": "2026-12-04T17:34:38.358Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-cave-floor.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: uneven cave ground of packed earth with scattered flat stones and pebbles, cool brown grey. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cave-floor",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cave-floor.b.png",
+     "bytes": 1492459
+    }
+   ],
+   "submitted": "2026-12-04T17:34:32.148Z",
+   "done": "2026-12-04T17:34:38.639Z",
+   "seconds": 6
+  },
+  {
+   "id": "dk-cloth.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: coarse woven red wool fabric with visible weave threads and faint folds, deep red. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet cloth",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/cloth.b.png",
+     "bytes": 1324902
+    }
+   ],
+   "submitted": "2026-12-04T17:34:32.188Z",
+   "done": "2026-12-04T17:34:39.598Z",
+   "seconds": 7
+  },
+  {
+   "id": "dk-bone.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: a dense jumble of old bones, ribs and knuckles packed together, pale cream ivory with brown stains. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet bone",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/bone.b.png",
+     "bytes": 1823952
+    }
+   ],
+   "submitted": "2026-12-04T17:34:32.183Z",
+   "done": "2026-12-04T17:34:40.926Z",
+   "seconds": 9
+  },
+  {
+   "id": "dk-leather.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: worn brown leather hide with creases, scuffs and a few stitched seams. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet leather",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/leather.b.png",
+     "bytes": 1483426
+    }
+   ],
+   "submitted": "2026-12-04T17:34:38.652Z",
+   "done": "2026-12-04T17:34:43.451Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-iron.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: dark hammered iron surface with scattered round rivets and spots of rust, blue grey metal. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet iron",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/iron.b.png",
+     "bytes": 1738512
+    }
+   ],
+   "submitted": "2026-12-04T17:34:38.371Z",
+   "done": "2026-12-04T17:34:43.676Z",
+   "seconds": 5
+  },
+  {
+   "id": "dk-wax.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "dungeonkit-k4-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no shadows, no perspective, filling the whole square edge to edge: drips and pools of melted candle wax, creamy white and pale yellow. Painterly brush strokes, bold chunky shapes, soft hand-painted highlights, gentle colour variation, clean readable detail, warm muted colours.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Dungeon Kit material sheet wax",
+   "files": [
+    {
+     "file": "dungeonkit/_raw/art/wax.b.png",
+     "bytes": 931746
+    }
+   ],
+   "submitted": "2026-12-04T17:34:39.611Z",
+   "done": "2026-12-04T17:34:45.551Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_slate.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: dark wet SWAMP SLATE rock face, greenish blue-grey thin layered plates stacked like pages, slick soft highlights, dark damp shadows in the layers. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_slate",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_slate/a.png",
+     "bytes": 1676626
+    }
+   ],
+   "submitted": "2026-12-04T18:11:15.601Z",
+   "done": "2026-12-04T18:11:20.812Z",
+   "seconds": 5
+  },
+  {
+   "id": "bk-stone_sandstone.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: warm orange-tan desert SANDSTONE rock face with soft horizontal bands of cream, ochre and rust, wind-worn rounded ledges, a few dark cracks along the bands. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_sandstone",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_sandstone/a.png",
+     "bytes": 1357659
+    }
+   ],
+   "submitted": "2026-12-04T18:11:15.589Z",
+   "done": "2026-12-04T18:11:21.597Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_granite.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: plain GREY GRANITE rock face, cool mid grey with a hint of warm brown, broken into big chunky angular facets with bold light top edges and dark painted cracks between them, a few small speckles; fairly light overall (average brightness about 60%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_granite",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_granite/a.png",
+     "bytes": 1571359
+    }
+   ],
+   "submitted": "2026-12-04T18:11:15.555Z",
+   "done": "2026-12-04T18:11:21.616Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_basalt.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: dark VOLCANIC BASALT rock face, blue-black and charcoal grey, hard angular cracked plates like old lava, a few tiny glassy glints, cool highlights on the plate edges (dark overall but still readable: average brightness about 35%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_basalt",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_basalt/a.png",
+     "bytes": 1546382
+    }
+   ],
+   "submitted": "2026-12-04T18:11:15.595Z",
+   "done": "2026-12-04T18:11:22.066Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_limestone.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale sun-bleached weathered COASTAL LIMESTONE rock face, warm cream and light grey, pitted with small round holes and soft eroded grooves, gentle cracks (light overall: average brightness about 75%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_limestone",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_limestone/a.png",
+     "bytes": 1225042
+    }
+   ],
+   "submitted": "2026-12-04T18:11:20.825Z",
+   "done": "2026-12-04T18:11:26.378Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_snowgranite.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: cold blue-grey FROST-SPLIT GRANITE rock face from high mountains, angular broken facets with crisp pale lichen-white speckles and sharp cracks, cool blue shadows. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_snowgranite",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_snowgranite/a.png",
+     "bytes": 1755168
+    }
+   ],
+   "submitted": "2026-12-04T18:11:21.609Z",
+   "done": "2026-12-04T18:11:27.426Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: thick soft MOSS growing on stone, seen from above: rich green cushions of moss in rounded clumps, light yellow-green tops and deep green shadows between the clumps, a few tiny sprigs; only moss, no stone showing. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/a.png",
+     "bytes": 1768749
+    }
+   ],
+   "submitted": "2026-12-04T18:11:21.628Z",
+   "done": "2026-12-04T18:11:27.817Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_mud.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: wet RIVER-BANK MUD seen from above: dark brown glossy mud with soft wet highlights, a few shallow footprints-free puddle dips, small embedded twigs and tiny pebbles. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_mud",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_mud/a.png",
+     "bytes": 1565855
+    }
+   ],
+   "submitted": "2026-12-04T18:11:22.077Z",
+   "done": "2026-12-04T18:11:27.980Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_gravel.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: coarse grey-brown GRAVEL bank seen from above: small angular stones and grit packed together with a few bigger stones, light tops and dark gaps. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_gravel",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_gravel/a.png",
+     "bytes": 1806755
+    }
+   ],
+   "submitted": "2026-12-04T18:11:27.439Z",
+   "done": "2026-12-04T18:11:33.497Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_sand.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale dry RIVER SAND of a desert wash seen from above: warm cream and tan sand with soft wind and water ripple lines, a few scattered small pebbles and darker damp patches. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_sand",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_sand/a.png",
+     "bytes": 1085149
+    }
+   ],
+   "submitted": "2026-12-04T18:11:27.829Z",
+   "done": "2026-12-04T18:11:33.668Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_pebbles.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: a RIVER-BED of rounded smooth PEBBLES seen from above, packed closely, mixed grey, tan and slate-blue pebbles of different sizes with bold light tops and dark gaps between them. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_pebbles",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_pebbles/a.png",
+     "bytes": 1728902
+    }
+   ],
+   "submitted": "2026-12-04T18:11:26.390Z",
+   "done": "2026-12-04T18:11:33.985Z",
+   "seconds": 8
+  },
+  {
+   "id": "bk-stone_obsidian.a",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: black volcanic GLASS (obsidian) rock face: glossy jet-black and deep violet-black, big smooth curved conchoidal fracture facets like chipped flint, bold sharp pale violet-grey highlights along the curved fracture edges, a few thin pale cracks (dark overall but readable: average brightness about 25%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_obsidian",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_obsidian/a.png",
+     "bytes": 1522118
+    }
+   ],
+   "submitted": "2026-12-04T18:11:27.992Z",
+   "done": "2026-12-04T18:11:35.288Z",
+   "seconds": 7
+  },
+  {
+   "id": "bk-stone_sandstone.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: warm orange-tan desert SANDSTONE rock face with soft horizontal bands of cream, ochre and rust, wind-worn rounded ledges, a few dark cracks along the bands. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_sandstone",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_sandstone/b.png",
+     "bytes": 1428464
+    }
+   ],
+   "submitted": "2026-12-04T18:11:41.450Z",
+   "done": "2026-12-04T18:11:47.271Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_basalt.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: dark VOLCANIC BASALT rock face, blue-black and charcoal grey, hard angular cracked plates like old lava, a few tiny glassy glints, cool highlights on the plate edges (dark overall but still readable: average brightness about 35%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_basalt",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_basalt/b.png",
+     "bytes": 1378400
+    }
+   ],
+   "submitted": "2026-12-04T18:11:41.456Z",
+   "done": "2026-12-04T18:11:47.373Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_slate.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: dark wet SWAMP SLATE rock face, greenish blue-grey thin layered plates stacked like pages, slick soft highlights, dark damp shadows in the layers. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_slate",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_slate/b.png",
+     "bytes": 1542556
+    }
+   ],
+   "submitted": "2026-12-04T18:11:41.461Z",
+   "done": "2026-12-04T18:11:47.393Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_granite.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: plain GREY GRANITE rock face, cool mid grey with a hint of warm brown, broken into big chunky angular facets with bold light top edges and dark painted cracks between them, a few small speckles; fairly light overall (average brightness about 60%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_granite",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_granite/b.png",
+     "bytes": 1563964
+    }
+   ],
+   "submitted": "2026-12-04T18:11:41.415Z",
+   "done": "2026-12-04T18:11:47.450Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_snowgranite.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: cold blue-grey FROST-SPLIT GRANITE rock face from high mountains, angular broken facets with crisp pale lichen-white speckles and sharp cracks, cool blue shadows. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_snowgranite",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_snowgranite/b.png",
+     "bytes": 1862804
+    }
+   ],
+   "submitted": "2026-12-04T18:11:47.385Z",
+   "done": "2026-12-04T18:11:52.990Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_mud.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: wet RIVER-BANK MUD seen from above: dark brown glossy mud with soft wet highlights, a few shallow footprints-free puddle dips, small embedded twigs and tiny pebbles. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_mud",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_mud/b.png",
+     "bytes": 1364421
+    }
+   ],
+   "submitted": "2026-12-04T18:11:47.463Z",
+   "done": "2026-12-04T18:11:53.258Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_limestone.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale sun-bleached weathered COASTAL LIMESTONE rock face, warm cream and light grey, pitted with small round holes and soft eroded grooves, gentle cracks (light overall: average brightness about 75%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_limestone",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_limestone/b.png",
+     "bytes": 1469849
+    }
+   ],
+   "submitted": "2026-12-04T18:11:47.285Z",
+   "done": "2026-12-04T18:11:53.404Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: thick soft MOSS growing on stone, seen from above: rich green cushions of moss in rounded clumps, light yellow-green tops and deep green shadows between the clumps, a few tiny sprigs; only moss, no stone showing. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/b.png",
+     "bytes": 1753418
+    }
+   ],
+   "submitted": "2026-12-04T18:11:47.407Z",
+   "done": "2026-12-04T18:11:53.514Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_pebbles.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: a RIVER-BED of rounded smooth PEBBLES seen from above, packed closely, mixed grey, tan and slate-blue pebbles of different sizes with bold light tops and dark gaps between them. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_pebbles",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_pebbles/b.png",
+     "bytes": 1733446
+    }
+   ],
+   "submitted": "2026-12-04T18:11:53.003Z",
+   "done": "2026-12-04T18:11:57.929Z",
+   "seconds": 5
+  },
+  {
+   "id": "bk-bank_gravel.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: coarse grey-brown GRAVEL bank seen from above: small angular stones and grit packed together with a few bigger stones, light tops and dark gaps. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_gravel",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_gravel/b.png",
+     "bytes": 1805722
+    }
+   ],
+   "submitted": "2026-12-04T18:11:53.272Z",
+   "done": "2026-12-04T18:11:58.253Z",
+   "seconds": 5
+  },
+  {
+   "id": "bk-bank_sand.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale dry RIVER SAND of a desert wash seen from above: warm cream and tan sand with soft wind and water ripple lines, a few scattered small pebbles and darker damp patches. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_sand",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_sand/b.png",
+     "bytes": 1126369
+    }
+   ],
+   "submitted": "2026-12-04T18:11:53.418Z",
+   "done": "2026-12-04T18:11:59.677Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-stone_obsidian.b",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: black volcanic GLASS (obsidian) rock face: glossy jet-black and deep violet-black, big smooth curved conchoidal fracture facets like chipped flint, bold sharp pale violet-grey highlights along the curved fracture edges, a few thin pale cracks (dark overall but readable: average brightness about 25%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface stone_obsidian",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_obsidian/b.png",
+     "bytes": 1349621
+    }
+   ],
+   "submitted": "2026-12-04T18:11:53.528Z",
+   "done": "2026-12-04T18:12:01.597Z",
+   "seconds": 8
+  },
+  {
+   "id": "bk-bank_pebbles.c",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: a dry RIVER-BED completely covered with rounded smooth PEBBLES packed tightly side by side, mixed grey, tan and slate-blue pebbles of different sizes with bold light tops and dark gaps between them. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 33,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_pebbles",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_pebbles/c.png",
+     "bytes": 1724321
+    }
+   ],
+   "submitted": "2026-12-04T18:12:18.617Z",
+   "done": "2026-12-04T18:12:23.866Z",
+   "seconds": 5
+  },
+  {
+   "id": "bk-bank_gravel.c",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: coarse grey-brown GRAVEL seen from above, completely covered with small angular stones and grit packed tightly together, a few bigger stones scattered evenly, light tops and dark gaps. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 33,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_gravel",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_gravel/c.png",
+     "bytes": 1761766
+    }
+   ],
+   "submitted": "2026-12-04T18:12:18.623Z",
+   "done": "2026-12-04T18:12:24.114Z",
+   "seconds": 5
+  },
+  {
+   "id": "bk-bank_sand.c",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale dry RIVER SAND of a desert wash seen from above: warm cream and tan sand with soft wavy ripple lines running across the whole picture, a few small pebbles scattered evenly. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 33,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_sand",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_sand/c.png",
+     "bytes": 1027813
+    }
+   ],
+   "submitted": "2026-12-04T18:12:18.628Z",
+   "done": "2026-12-04T18:12:24.757Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.c",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: a carpet of thick soft green MOSS seen from above, covering 100% of the surface: many small rounded moss cushions packed tightly together side by side, light yellow-green tops and deep green hollows between them, tiny sprigs; NO stone, NO rock, NO ground visible anywhere. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 33,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/c.png",
+     "bytes": 1558724
+    }
+   ],
+   "submitted": "2026-12-04T18:12:18.585Z",
+   "done": "2026-12-04T18:12:24.882Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_mud.c",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: wet brown RIVER-BANK MUD seen from above: dark brown glossy mud with soft wet highlights and shallow puddle dips, small embedded twigs and tiny pebbles scattered evenly. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 33,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_mud",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_mud/c.png",
+     "bytes": 1362932
+    }
+   ],
+   "submitted": "2026-12-04T18:12:18.633Z",
+   "done": "2026-12-04T18:12:26.638Z",
+   "seconds": 8
+  },
+  {
+   "id": "bk-bank_mud.d",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: wet brown RIVER-BANK MUD seen from above: dark brown glossy mud with soft wet highlights and shallow puddle dips, small embedded twigs and tiny pebbles scattered evenly. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 57,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_mud",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_mud/d.png",
+     "bytes": 1508949
+    }
+   ],
+   "submitted": "2026-12-04T18:12:26.767Z",
+   "done": "2026-12-04T18:12:32.631Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.d",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: a carpet of thick soft green MOSS seen from above, covering 100% of the surface: many small rounded moss cushions packed tightly together side by side, light yellow-green tops and deep green hollows between them, tiny sprigs; NO stone, NO rock, NO ground visible anywhere. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 57,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/d.png",
+     "bytes": 1685354
+    }
+   ],
+   "submitted": "2026-12-04T18:12:26.718Z",
+   "done": "2026-12-04T18:12:32.821Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_sand.d",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale dry RIVER SAND of a desert wash seen from above: warm cream and tan sand with soft wavy ripple lines running across the whole picture, a few small pebbles scattered evenly. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 57,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_sand",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_sand/d.png",
+     "bytes": 1055390
+    }
+   ],
+   "submitted": "2026-12-04T18:12:26.762Z",
+   "done": "2026-12-04T18:12:32.833Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_gravel.d",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: coarse grey-brown GRAVEL seen from above, completely covered with small angular stones and grit packed tightly together, a few bigger stones scattered evenly, light tops and dark gaps. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 57,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_gravel",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_gravel/d.png",
+     "bytes": 1794594
+    }
+   ],
+   "submitted": "2026-12-04T18:12:26.757Z",
+   "done": "2026-12-04T18:12:33.567Z",
+   "seconds": 7
+  },
+  {
+   "id": "bk-bank_pebbles.d",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: a dry RIVER-BED completely covered with rounded smooth PEBBLES packed tightly side by side, mixed grey, tan and slate-blue pebbles of different sizes with bold light tops and dark gaps between them. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 57,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_pebbles",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_pebbles/d.png",
+     "bytes": 1785248
+    }
+   ],
+   "submitted": "2026-12-04T18:12:26.751Z",
+   "done": "2026-12-04T18:12:35.351Z",
+   "seconds": 9
+  },
+  {
+   "id": "bk-bank_mud.e",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: wet dark brown mud filling the entire frame edge to edge, glossy wet highlights, shallow puddle dips, a few tiny pebbles and twigs evenly scattered. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_mud",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_mud/e.png",
+     "bytes": 1490038
+    }
+   ],
+   "submitted": "2026-12-04T18:12:49.959Z",
+   "done": "2026-12-04T18:12:54.801Z",
+   "seconds": 5
+  },
+  {
+   "id": "bk-moss.e",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: dense green moss cushions packed tightly together filling the entire frame edge to edge, yellow-green lit tops, deep green shadows between the cushions. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/e.png",
+     "bytes": 1748668
+    }
+   ],
+   "submitted": "2026-12-04T18:12:49.921Z",
+   "done": "2026-12-04T18:12:56.161Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-bank_gravel.e",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: tightly packed small angular grey-brown gravel stones filling the entire frame edge to edge, all stones about the same small size, light tops, dark gaps. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_gravel",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_gravel/e.png",
+     "bytes": 1811822
+    }
+   ],
+   "submitted": "2026-12-04T18:12:49.953Z",
+   "done": "2026-12-04T18:12:56.825Z",
+   "seconds": 7
+  },
+  {
+   "id": "bk-bank_gravel.f",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: tightly packed small angular grey-brown gravel stones filling the entire frame edge to edge, all stones about the same small size, light tops, dark gaps. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 99,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_gravel",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_gravel/f.png",
+     "bytes": 1627562
+    }
+   ],
+   "submitted": "2026-12-04T18:12:56.958Z",
+   "done": "2026-12-04T18:13:01.901Z",
+   "seconds": 5
+  },
+  {
+   "id": "bk-moss.f",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: dense green moss cushions packed tightly together filling the entire frame edge to edge, yellow-green lit tops, deep green shadows between the cushions. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 99,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/f.png",
+     "bytes": 1602781
+    }
+   ],
+   "submitted": "2026-12-04T18:12:56.926Z",
+   "done": "2026-12-04T18:13:04.856Z",
+   "seconds": 8
+  },
+  {
+   "id": "bk-bank_mud.f",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: wet dark brown mud filling the entire frame edge to edge, glossy wet highlights, shallow puddle dips, a few tiny pebbles and twigs evenly scattered. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 99,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface bank_mud",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_mud/f.png",
+     "bytes": 1358568
+    }
+   ],
+   "submitted": "2026-12-04T18:12:56.964Z",
+   "done": "2026-12-04T18:13:08.584Z",
+   "seconds": 12
+  },
+  {
+   "id": "bk-bank_gravel.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: tightly packed small angular grey-brown gravel stones filling the entire frame edge to edge, all stones about the same small size, light tops, dark gaps. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/bank_gravel/rolled.png",
+    "mask_url": "biomekit/ref/bank_gravel/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint bank_gravel",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_gravel/tiled.png",
+     "bytes": 1829049
+    }
+   ],
+   "submitted": "2026-12-04T18:15:19.075Z",
+   "done": "2026-12-04T18:15:34.440Z",
+   "seconds": 15
+  },
+  {
+   "id": "bk-stone_granite.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: plain GREY GRANITE rock face, cool mid grey with a hint of warm brown, broken into big chunky angular facets with bold light top edges and dark painted cracks between them, a few small speckles; fairly light overall (average brightness about 60%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/stone_granite/rolled.png",
+    "mask_url": "biomekit/ref/stone_granite/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint stone_granite",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_granite/tiled.png",
+     "bytes": 1566547
+    }
+   ],
+   "submitted": "2026-12-04T18:15:41.651Z",
+   "done": "2026-12-04T18:15:51.746Z",
+   "seconds": 10
+  },
+  {
+   "id": "bk-stone_basalt.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: dark VOLCANIC BASALT rock face, blue-black and charcoal grey, hard angular cracked plates like old lava, a few tiny glassy glints, cool highlights on the plate edges (dark overall but still readable: average brightness about 35%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/stone_basalt/rolled.png",
+    "mask_url": "biomekit/ref/stone_basalt/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint stone_basalt",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_basalt/tiled.png",
+     "bytes": 1611829
+    }
+   ],
+   "submitted": "2026-12-04T18:15:57.439Z",
+   "done": "2026-12-04T18:16:19.166Z",
+   "seconds": 22
+  },
+  {
+   "id": "bk-stone_slate.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: dark wet SWAMP SLATE rock face, greenish blue-grey thin layered plates stacked like pages, slick soft highlights, dark damp shadows in the layers. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/stone_slate/rolled.png",
+    "mask_url": "biomekit/ref/stone_slate/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint stone_slate",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_slate/tiled.png",
+     "bytes": 1580925
+    }
+   ],
+   "submitted": "2026-12-04T18:15:57.467Z",
+   "done": "2026-12-04T18:16:24.322Z",
+   "seconds": 27
+  },
+  {
+   "id": "bk-stone_sandstone.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: warm orange-tan desert SANDSTONE rock face with soft horizontal bands of cream, ochre and rust, wind-worn rounded ledges, a few dark cracks along the bands. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/stone_sandstone/rolled.png",
+    "mask_url": "biomekit/ref/stone_sandstone/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint stone_sandstone",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_sandstone/tiled.png",
+     "bytes": 1377741
+    }
+   ],
+   "submitted": "2026-12-04T18:15:57.398Z",
+   "done": "2026-12-04T18:16:28.799Z",
+   "seconds": 31
+  },
+  {
+   "id": "bk-stone_obsidian.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: black volcanic GLASS (obsidian) rock face: glossy jet-black and deep violet-black, big smooth curved conchoidal fracture facets like chipped flint, bold sharp pale violet-grey highlights along the curved fracture edges, a few thin pale cracks (dark overall but readable: average brightness about 25%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/stone_obsidian/rolled.png",
+    "mask_url": "biomekit/ref/stone_obsidian/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint stone_obsidian",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_obsidian/tiled.png",
+     "bytes": 1418365
+    }
+   ],
+   "submitted": "2026-12-04T18:15:57.454Z",
+   "done": "2026-12-04T18:16:33.784Z",
+   "seconds": 36
+  },
+  {
+   "id": "bk-stone_limestone.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale sun-bleached weathered COASTAL LIMESTONE rock face, warm cream and light grey, pitted with small round holes and soft eroded grooves, gentle cracks (light overall: average brightness about 75%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/stone_limestone/rolled.png",
+    "mask_url": "biomekit/ref/stone_limestone/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint stone_limestone",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_limestone/tiled.png",
+     "bytes": 1241122
+    }
+   ],
+   "submitted": "2026-12-04T18:16:19.181Z",
+   "done": "2026-12-04T18:16:38.702Z",
+   "seconds": 20
+  },
+  {
+   "id": "bk-stone_snowgranite.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: cold blue-grey FROST-SPLIT GRANITE rock face from high mountains, angular broken facets with crisp pale lichen-white speckles and sharp cracks, cool blue shadows. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/stone_snowgranite/rolled.png",
+    "mask_url": "biomekit/ref/stone_snowgranite/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint stone_snowgranite",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_snowgranite/tiled.png",
+     "bytes": 1765125
+    }
+   ],
+   "submitted": "2026-12-04T18:16:24.338Z",
+   "done": "2026-12-04T18:16:43.734Z",
+   "seconds": 19
+  },
+  {
+   "id": "bk-moss.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: dense green moss cushions packed tightly together filling the entire frame edge to edge, yellow-green lit tops, deep green shadows between the cushions. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/moss/rolled.png",
+    "mask_url": "biomekit/ref/moss/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/tiled.png",
+     "bytes": 1663001
+    }
+   ],
+   "submitted": "2026-12-04T18:16:28.814Z",
+   "done": "2026-12-04T18:16:48.570Z",
+   "seconds": 20
+  },
+  {
+   "id": "bk-bank_pebbles.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: a dry RIVER-BED completely covered with rounded smooth PEBBLES packed tightly side by side, mixed grey, tan and slate-blue pebbles of different sizes with bold light tops and dark gaps between them. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/bank_pebbles/rolled.png",
+    "mask_url": "biomekit/ref/bank_pebbles/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint bank_pebbles",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_pebbles/tiled.png",
+     "bytes": 1726216
+    }
+   ],
+   "submitted": "2026-12-04T18:16:33.798Z",
+   "done": "2026-12-04T18:16:53.329Z",
+   "seconds": 20
+  },
+  {
+   "id": "bk-bank_sand.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale dry RIVER SAND of a desert wash seen from above: warm cream and tan sand with soft wavy ripple lines running across the whole picture, a few small pebbles scattered evenly. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/bank_sand/rolled.png",
+    "mask_url": "biomekit/ref/bank_sand/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint bank_sand",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_sand/tiled.png",
+     "bytes": 1088226
+    }
+   ],
+   "submitted": "2026-12-04T18:16:38.716Z",
+   "done": "2026-12-04T18:16:57.718Z",
+   "seconds": 19
+  },
+  {
+   "id": "bk-bank_mud.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: wet dark brown mud filling the entire frame edge to edge, glossy wet highlights, shallow puddle dips, a few tiny pebbles and twigs evenly scattered. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/bank_mud/rolled.png",
+    "mask_url": "biomekit/ref/bank_mud/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint bank_mud",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_mud/tiled.png",
+     "bytes": 1585999
+    }
+   ],
+   "submitted": "2026-12-04T18:16:43.749Z",
+   "done": "2026-12-04T18:17:03.121Z",
+   "seconds": 19
+  },
+  {
+   "id": "bk-bank_sand.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: pale dry RIVER SAND of a desert wash seen from above: warm cream and tan sand with soft wavy ripple lines running across the whole picture, a few small pebbles scattered evenly. The pattern is UNIFORM: the same density everywhere, nothing in the middle, no clearing, no ring, no water, no path, no darker edges. Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/bank_sand/rolled.png",
+    "mask_url": "biomekit/ref/bank_sand/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint bank_sand",
+   "files": [
+    {
+     "file": "biomekit/ref/bank_sand/tiled.png",
+     "bytes": 1089168
+    }
+   ],
+   "submitted": "2026-12-04T18:17:32.108Z",
+   "done": "2026-12-04T18:17:40.495Z",
+   "seconds": 8
+  },
+  {
+   "id": "bk-stone_obsidian.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "A seamless tileable hand-painted texture for a stylized fantasy game: an all-over repeating surface seen from directly above, perfectly flat and evenly lit, with no border, no frame, no vignette, no single centre point, no cast shadows, no perspective, filling the whole square edge to edge: black volcanic GLASS (obsidian) rock face: glossy jet-black and deep violet-black, big smooth curved conchoidal fracture facets like chipped flint, bold sharp pale violet-grey highlights along the curved fracture edges, a few thin pale cracks (dark overall but readable: average brightness about 25%). Style: hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away. Painterly brush strokes, bold chunky shapes, clean readable detail. No text, no objects, no people.",
+    "seed": 21,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/stone_obsidian/rolled.png",
+    "mask_url": "biomekit/ref/stone_obsidian/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint stone_obsidian",
+   "files": [
+    {
+     "file": "biomekit/ref/stone_obsidian/tiled.png",
+     "bytes": 1438395
+    }
+   ],
+   "submitted": "2026-12-04T18:17:32.069Z",
+   "done": "2026-12-04T18:17:41.269Z",
+   "seconds": 9
+  },
+  {
+   "id": "bk-moss.g",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: a continuous soft carpet of fine green moss filling the entire frame edge to edge, tiny feathery fronds and short fuzzy tufts, gentle irregular patches of lighter yellow-green and deeper green blending softly, no round cushions, no circles, no dots, no stones. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 11,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/g.png",
+     "bytes": 1691566
+    }
+   ],
+   "submitted": "2026-12-04T18:41:35.583Z",
+   "done": "2026-12-04T18:41:42.198Z",
+   "seconds": 7
+  },
+  {
+   "id": "bk-moss.h",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: a continuous soft carpet of fine green moss filling the entire frame edge to edge, tiny feathery fronds and short fuzzy tufts, gentle irregular patches of lighter yellow-green and deeper green blending softly, no round cushions, no circles, no dots, no stones. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 64,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/h.png",
+     "bytes": 1467340
+    }
+   ],
+   "submitted": "2026-12-04T18:41:42.346Z",
+   "done": "2026-12-04T18:41:48.416Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: a continuous soft carpet of fine green moss filling the entire frame edge to edge, tiny feathery fronds and short fuzzy tufts, gentle irregular patches of lighter yellow-green and deeper green blending softly, no round cushions, no circles, no dots, no stones. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/moss/rolled.png",
+    "mask_url": "biomekit/ref/moss/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/tiled.png",
+     "bytes": 1022752
+    }
+   ],
+   "submitted": "2026-12-04T18:42:00.666Z",
+   "done": "2026-12-04T18:42:07.652Z",
+   "seconds": 7
+  },
+  {
+   "id": "bk-moss.i",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, close-up top-down view of dense green moss only, the moss fills the entire frame edge to edge, uniform all-over pattern of soft fuzzy painted moss tufts in yellow-green and mid green with deeper green between them, like a painted fantasy MMO moss texture. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 5,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/i.png",
+     "bytes": 1763801
+    }
+   ],
+   "submitted": "2026-12-04T18:42:20.239Z",
+   "done": "2026-12-04T18:42:26.736Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.j",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, close-up top-down view of dense green moss only, the moss fills the entire frame edge to edge, uniform all-over pattern of soft fuzzy painted moss tufts in yellow-green and mid green with deeper green between them, like a painted fantasy MMO moss texture. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 77,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/j.png",
+     "bytes": 1802489
+    }
+   ],
+   "submitted": "2026-12-04T18:42:26.870Z",
+   "done": "2026-12-04T18:42:32.969Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, close-up top-down view of dense green moss only, the moss fills the entire frame edge to edge, uniform all-over pattern of soft fuzzy painted moss tufts in yellow-green and mid green with deeper green between them, like a painted fantasy MMO moss texture. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/moss/rolled.png",
+    "mask_url": "biomekit/ref/moss/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/tiled.png",
+     "bytes": 1826362
+    }
+   ],
+   "submitted": "2026-12-04T18:42:42.668Z",
+   "done": "2026-12-04T18:42:51.298Z",
+   "seconds": 9
   }
  ]
 }

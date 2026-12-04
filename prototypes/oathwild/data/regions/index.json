@@ -15,6 +15,11 @@
       "_doc": "Owner report #186 (2026-11-29): the arena is a building by Larkford in every world (the House Kit's arena piece, js/world/arena-gate.js) — walk into its gate and you are in the arena place (js/world/arena-place.js) as one more region of the same world. Old arena worlds still load as they were.",
       "loading": { "art": "img/loading/vale.webp", "line": "Five waves, four gates, and a crowd that wants blood.", "tip": "The Bracket Board picks your fight; the Arena Master hands out what you win." }
     },
+    "glowroot": {
+      "name": "Glowroot Caverns", "levels": [5, 7], "kind": "dungeon", "data": "data/dungeons/glowroot.json",
+      "_doc": "Oathwild's first Dungeon Kit dungeon (K1, 2026-12-04): data/dungeons/glowroot.json, baked by tools/bake-dungeon.mjs. Its cave mouth is on Ogre Hill's south flank (point vale-glowroot).",
+      "loading": { "art": "img/loading/glowroot.webp", "line": "Under Ogre Hill the goblins have dug into caves lit by glowing fungus — and something big lives in the drowned deep.", "tip": "Levers, barred doors and cracked walls: look around before you push on." }
+    },
     "catacombs": {
       "name": "The Catacombs", "levels": [6, 8], "kind": "dungeon", "data": "data/dungeons/catacombs.json",
       "loading": { "art": "img/loading/catacombs.webp", "line": "Below the Mausoleum Hill the dead are laid in halls older than the town — and something has dug in from the deep.", "tip": "Monsters only notice you when they can see you: walls and pillars hide you." }
@@ -23,6 +28,7 @@
   "points": [
     { "id": "larkford-arena-gate", "region": "vale", "at": [-265, 114.7], "radius": 5, "facing": 3.142, "arrive": 6, "label": "The Grand Arena", "to": "arena-court-road", "toRegion": "arena" },
     { "id": "arena-court-road", "region": "arena", "at": [-12, 121], "radius": 5, "facing": 3.14159, "arrive": 6, "label": "The road to Larkford", "to": "larkford-arena-gate", "toRegion": "vale" },
+    { "id": "vale-glowroot", "region": "vale", "at": [508, 101], "radius": 6, "facing": -0.25, "arrive": 7, "label": "The cave mouth under Ogre Hill", "to": "glowroot-main", "toRegion": "glowroot" },
     { "id": "vale-east-road", "region": "vale", "at": [488, 20], "radius": 7, "facing": -1.5708, "arrive": 6, "label": "The road to Ashfield", "to": "east_road", "toRegion": "ashfield" }
   ]
 }

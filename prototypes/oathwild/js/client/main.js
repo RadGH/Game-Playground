@@ -55,7 +55,7 @@ function autoQuality() {
   if (/nvidia|geforce|rtx|gtx|radeon rx|radeon pro|apple m[1-9]/i.test(gpu) && cores >= 6) return 'high';
   return 'medium';
 }
-const DEFAULTS = { quality: autoQuality(), qualityAuto: true, foliage: 'normal', volume: 0.8, sfxOn: true, sens: 1, invertY: false, quickCast: false, names: true, numbers: true, shake: true, fov: 62, cameraDist: 4.6, hand: 'right' };
+const DEFAULTS = { quality: autoQuality(), qualityAuto: true, foliage: 'normal', volume: 0.8, sfxOn: true, musicOn: true, musicVolume: 0.6, sens: 1, invertY: false, quickCast: false, names: true, numbers: true, shake: true, fov: 62, cameraDist: 4.6, hand: 'right' };
 const URL_QUALITY = new URLSearchParams(location.search).get('quality');   // ?quality=low|medium|high: this visit only (tests, comparisons)
 const loadSettings = () => {
   let s = {}; try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { s = {}; }
@@ -194,6 +194,8 @@ async function boot() {
   };
   new MutationObserver(behind).observe(document.body, { childList: true });
   import('../../../../sfx/js/sfx.js').then(({ Sfx }) => Sfx.create({ method: 'hybrid', volume: app.settings.volume })).then(s => { app.sound = s; }).catch(() => {});
+  // K6: the music (Sound Lab's medieval set) follows the screens, the place, fights and bosses (play/music.js); it starts on the first tap
+  import('./play/music.js').then(({ installMusic }) => installMusic(app)).catch(e => console.warn('[music]', e));
   progress(1, 'Ready.');
   document.getElementById('loading').classList.add('gone');
   setTimeout(() => document.getElementById('loading')?.remove(), 700);

@@ -1,52 +1,62 @@
 {
  "stone_granite": {
-  "metres": 2.5,
-  "mean": 0.3014,
-  "source": "kit-painted"
+  "metres": 4.5,
+  "mean": 0.2998,
+  "source": "painted"
  },
  "stone_sandstone": {
-  "metres": 3,
-  "mean": 0.4907,
-  "source": "kit-painted"
+  "metres": 4,
+  "mean": 0.4863,
+  "source": "painted"
  },
  "stone_basalt": {
-  "metres": 2.5,
-  "mean": 0.0523,
-  "source": "kit-painted"
+  "metres": 4,
+  "mean": 0.0519,
+  "source": "painted"
  },
  "stone_slate": {
-  "metres": 2.5,
-  "mean": 0.1097,
-  "source": "kit-painted"
+  "metres": 4,
+  "mean": 0.1098,
+  "source": "painted"
  },
  "stone_limestone": {
-  "metres": 3,
-  "mean": 0.605,
-  "source": "kit-painted"
+  "metres": 4,
+  "mean": 0.5998,
+  "source": "painted"
  },
  "stone_snowgranite": {
-  "metres": 2.5,
+  "metres": 4.5,
   "mean": 0.3148,
-  "source": "kit-painted"
+  "source": "painted"
  },
  "moss": {
-  "metres": 1.6,
-  "mean": 0.1868,
-  "source": "kit-painted"
+  "metres": 1,
+  "mean": 0.187,
+  "source": "painted"
  },
  "bank_mud": {
   "metres": 3,
-  "mean": 0.0967,
-  "source": "kit-painted"
+  "mean": 0.0968,
+  "source": "painted"
  },
  "bank_pebbles": {
   "metres": 2,
-  "mean": 0.1371,
-  "source": "kit-painted"
+  "mean": 0.1367,
+  "source": "painted"
  },
  "bank_gravel": {
   "metres": 2,
-  "mean": 0.24,
-  "source": "kit-painted"
+  "mean": 0.2374,
+  "source": "painted"
+ },
+ "bank_sand": {
+  "metres": 3,
+  "mean": 0.4502,
+  "source": "painted"
+ },
+ "stone_obsidian": {
+  "metres": 4,
+  "mean": 0.0348,
+  "source": "painted"
  }
 }

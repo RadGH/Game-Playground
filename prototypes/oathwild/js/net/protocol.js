@@ -54,7 +54,7 @@ const S = 'string', N = 'number', B = 'boolean', A = 'array', O = 'object';
 export const ACTS = {
   'loot-open': [['id', S, 64]], 'loot-take': [['id', S, 64], ['item', S, 64], ['from', S, 64]],   // from: the body of an area-loot window the item lies in (owner report #139: without it every Take was dropped as a bad frame)
   'loot-gold': [['id', S, 64]], 'loot-all': [['id', S, 64]], 'loot-close': [['id', S, 64]],
-  chest: [['id', S, 64]], use: [['id', S, 64]],
+  chest: [['id', S, 64]], use: [['id', S, 64]], dungeon: [['id', S, 96]],
   talk: [['npc', S, 64]], choose: [['npc', S, 64], ['option', S, 96], ['pick', N]],
   levelup: [['cls', S, 32], ['path', S, 32], ['spend', A, 12], ['attr', S, 4]],
   node: [['cls', S, 32], ['node', S, 48]], path: [['cls', S, 32], ['path', S, 32]], talent: [['id', S, 48]], attr: [['key', S, 4]],
@@ -91,6 +91,7 @@ const MSGS = {
   devDown: [],                              // dev builds only: fall where you stand (death / shrine checks)
   devGold: [['n', N], ['magic', N], ['loot', N], ['uniques', A, 8]],   // dev builds only: set your gold, add `magic` magic items, `loot` rolled weapon drops, the `uniques` ids (shop / trade checks, tests/ui/loot-cards.mjs)
   devXp: [['levels', N]],
+  devQuest: [['id', S, 64]],
   devSpells: [['nodes', A, 8]],             // dev builds only: learn these 'class/node' spell nodes and put them first on the bar (tests/ui/storm-shots.mjs)                   // dev builds only: the experience for 1-5 more levels (level-up window checks)
   devDummy: [['n', N], ['hp', N], ['defs', A, 16], ['r', N], ['face', N], ['clear', B]],   // dev builds only: still target dummies ahead (hp: a weak one, for a corpse; defs: these monsters instead of wolves; clear: monsters near go first — tests/ui/mob-shots.mjs)
   devKnock: [['push', N], ['down', N]],       // dev builds only: throw the monsters near you (tests/ui/knock-shot.mjs)
@@ -129,7 +130,7 @@ export function parseFrame(text) {
 }
 
 /** Per-type rate limits: tokens per second and a burst. Inputs come 20 a second (+ slack for a catch-up burst). */
-const RATES = { in: [30, 60], act: [12, 30], ping: [2, 4], hello: [1, 3], chars: [2, 5], charNew: [1, 3], charDel: [1, 3], worlds: [2, 5], worldNew: [0.2, 2], worldDel: [0.5, 2], join: [1, 4], leave: [1, 3], devTp: [2, 4], devGear: [4, 8], devDummy: [1, 3], devKnock: [1, 3], devTell: [2, 4], devFoe: [2, 4], devWeather: [2, 4], devArena: [2, 4], devDown: [1, 3], devGold: [1, 3], devXp: [1, 3], devSpells: [1, 3] };
+const RATES = { in: [30, 60], act: [12, 30], ping: [2, 4], hello: [1, 3], chars: [2, 5], charNew: [1, 3], charDel: [1, 3], worlds: [2, 5], worldNew: [0.2, 2], worldDel: [0.5, 2], join: [1, 4], leave: [1, 3], devTp: [2, 4], devGear: [4, 8], devDummy: [1, 3], devKnock: [1, 3], devTell: [2, 4], devFoe: [2, 4], devWeather: [2, 4], devArena: [2, 4], devDown: [1, 3], devGold: [1, 3], devXp: [1, 3], devSpells: [1, 3], devQuest: [4, 12] };
 export function createBuckets(now = () => Date.now()) {
   const B = new Map();
   return {

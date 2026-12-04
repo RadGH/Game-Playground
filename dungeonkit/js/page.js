@@ -33,7 +33,7 @@ const MONSTER_NAMES = {
   barrow_ghoul: 'Barrow ghoul', crypt_zombie: 'Crypt zombie', zombie: 'Shambler', hollowborn: 'Hollowborn', wraith_knight: 'Wraith knight',
   goblin_warrior: 'Goblin warrior', goblin_sneak: 'Goblin sneak', goblin_shaman: 'Goblin shaman', goblin_warchief: 'Goblin warchief',
   earth_elemental: 'Earth elemental', cave_bat: 'Cave bat', bridge_troll: 'Cave troll', choir_speaker: 'Choir speaker', drake_whelp: 'Drake whelp',
-  rook_varrow: 'Cinder priest', the_sexton: 'The Sexton', deep_king: 'The Deep King', drowned_lord: 'The Drowned Lord', deep_troll: 'Old Moss-Jaw',
+  rook_varrow: 'Cinder priest', the_sexton: 'The Sexton', deep_king: 'The Deep King', drowned_lord: 'The Drowned Lord', deep_troll: 'Old Rootjaw',
   ashfang: 'Ashfang', named_dead: 'Restless dead',
 };
 const ROLE_LABEL = { boss: 'Boss', leader: 'Leader', brute: 'Brute', melee: 'Fighter', ranged: 'Archer', caster: 'Caster', skirmisher: 'Skirmisher', minion: 'Minion' };
@@ -400,6 +400,6 @@ function frame(now = performance.now()) {
   }
   requestAnimationFrame(frame);
 }
-window.dungeonKit = { get plan() { return plan; }, get report() { return report; }, get stats() { return view3d?.stats; }, planPoint: (x, z) => planView.screenOf(x, z) };
+window.dungeonKit = { get plan() { return plan; }, get view() { return view3d; }, get report() { return report; }, get stats() { return view3d?.stats; }, planPoint: (x, z) => planView.screenOf(x, z) };
 void generate();
 requestAnimationFrame(frame);

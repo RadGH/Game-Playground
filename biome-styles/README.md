@@ -20,7 +20,7 @@ using our new biome system."*
 
 One page. Pick a place (seven favourites — broadleaf wood, meadow, mushroom forest, haunted marsh, crystal fields, autumn
 spirit wood, frostwood — a small region of four biomes, or any of the 46), pick a style, turn its knobs. The camera stays
-where it is when you switch: orbit with drag / pinch, three preset views (Walk in · Overlook · Close up) or a slow fly
+where it is when you switch: orbit with drag / pinch, three preset views (Walk in · Overlook · Close up, plus **River** when a river runs across the place: above the water, looking down and along it) or a slow fly
 through. The corner shows what the style costs right now: frames a second, draw calls, triangles, after-passes and the
 size of the picture it draws.
 

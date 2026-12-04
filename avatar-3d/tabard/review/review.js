@@ -7,6 +7,7 @@ import { addAnims } from '../js/anims-extra.js';
 import { writeZip } from '../js/zip.js';
 import { openZip, compareSource, buildOverrides, maskCanvas } from './compare.js';
 import { stopPageZoom } from '../../../shared/no-zoom.js';
+import { setupSubmit, changedZip, loadSubmission, reviewSubmission } from './submit.js';
 
 stopPageZoom();   // pinch zooms the 3D view, not the page (iPhone)
 
@@ -31,8 +32,13 @@ let D = null, src = null, report = null, view = null, actors = [], built = null,
     const a = $('#kit-link'); a.href = at('review-kit/' + latest.file); a.textContent = `Download the review kit (${(latest.bytes / 1e6).toFixed(1)} MB)`;
     $('#kit-note').textContent = `Newest kit: ${latest.version} — ${latest.sets.join('; ')}${latest.blend ? ', with a ready Blender scene' : ''}.`;
   } catch { $('#kit-link').hidden = true; }
-  const zq = new URLSearchParams(location.search).get('zip');
+  drawCredits();
+  try { R.submitUi = setupSubmit({ nav: document.querySelector('.rv-links'), listSlot: $('#submit-slot'), cardSlot: $('#send-slot'),
+    getZip: () => report && src && !src.submission ? changedZip(report, (report.manifest.root || 'tabard-review-kit') + '-changes') : null }); }
+  catch (e) { R.errors.push('accounts: ' + e.message); }
+  const qp = new URLSearchParams(location.search), zq = qp.get('zip'), sub = qp.get('submission');
   if (zq) { try { await loadBytes(new Uint8Array(await fetch(zq).then(r => r.arrayBuffer())), zq.split('/').pop()); } catch (e) { fail(e); } }
+  if (sub) { try { $('#kit-note').textContent = 'Loading the send from the server…'; await showSource(await loadSubmission(sub)); ownerCard(); } catch (e) { fail(new Error(`Could not open send #${sub}: ${e.message}`)); } }
   R.ready = true;
 })();
 
@@ -63,7 +69,7 @@ export async function showSource(source) {
   if (bodyCh) state.body = bodyCh.rec.body;
   $('#result').hidden = false; $('#drop-wrap').classList.add('compact');
   $('#kit-note').textContent = `${src.name}: compared with kit ${report.manifest.version}.`;
-  drawSummary(); drawControls();
+  drawSummary(); drawControls(); R.submitUi?.refresh();
   if (!view) setupView();
   await rebuild();
   const first = report.changes.find(c => c.status === 'changed'); if (first) select(first);
@@ -320,3 +326,30 @@ $('#download').addEventListener('click', async () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([z], { type: 'application/zip' })); a.download = root + '.zip'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
+
+// ------------------------------------------------------------------ the owner: approve / reject a send opened from the admin page
+function ownerCard() {
+  const sub = src?.submission; if (!sub) return;
+  const comment = document.createElement('textarea'); comment.rows = 2; comment.id = 'review-comment'; comment.placeholder = 'Comment for the artist (optional)'; comment.value = sub.review_comment || '';
+  const msg = document.createElement('p'); msg.className = 'tb-note'; msg.id = 'review-msg';
+  const btn = (status, label) => { const b = document.createElement('button'); b.className = 'tb-chip'; b.dataset.status = status; b.textContent = label;
+    b.addEventListener('click', async () => { msg.textContent = 'Saving…'; try { await reviewSubmission(sub.id, status, comment.value); sub.status = status; msg.textContent = `Marked ${status}. The artist sees it in his menu.`; } catch (e) { msg.textContent = e.message; } }); return b; };
+  const c = sub.credit || {};
+  const card = document.createElement('div'); card.className = 'tb-card'; card.id = 'owner-card';
+  const h2 = document.createElement('h2'); h2.textContent = `Send #${sub.id} from ${sub.who}`;
+  const info = document.createElement('p'); info.className = 'tb-note';
+  info.textContent = `${new Date(sub.created_at).toLocaleString()} · now: ${sub.status}${sub.note ? ' · "' + sub.note + '"' : ''} · credit: ${c.public === false ? 'Anonymous artist' : c.name || sub.who}${c.github ? ' (GitHub ' + c.github + ')' : ''}`;
+  const row = document.createElement('div'); row.className = 'tb-chips'; row.append(btn('approved', 'Approve'), btn('rejected', 'Reject'));
+  card.append(h2, info, comment, row, msg); $('#owner-slot').replaceChildren(card);
+}
+
+// ------------------------------------------------------------------ art credits (data/art-credits.json, written by tools/review-import.mjs)
+async function drawCredits() {
+  try {
+    const d = await fetch(at('data/art-credits.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const list = (d.credits || []).filter(c => c.public !== false);
+    if (!list.length) return;
+    $('#credit-list').replaceChildren(...list.map(c => { const li = document.createElement('li'); li.textContent = `${c.name} — ${c.what} (${c.date})`; return li; }));
+    $('#credits').hidden = false;
+  } catch { /* none yet */ }
+}

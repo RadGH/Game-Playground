@@ -4,6 +4,16 @@
 //
 //   node tools/review-import.mjs <returned.zip> [--dry] [--force] [--no-qa] [--here] [--credit '<json>']
 //   node tools/review-import.mjs --reapply [--dry]      after a body or prop rebuild: put every hand-painted file back
+//   node tools/review-import.mjs --approved [--no-qa]   every approved, not yet applied art submission from games.radgh.com
+//   node tools/review-import.mjs --submission <id>      one submission (approved or not: a look on the branch first)
+//        [--api http://127.0.0.1:8600]   a local rgs-api instead of the droplet (needs RGS_ADMIN_SECRET in the env)
+//        [--no-commit] [--no-mark]       leave the changes uncommitted / don't tell the server they are applied
+// Submissions come through the API's /internal/art/* routes ON THE DROPLET (ssh rgs + curl to 127.0.0.1:8600 with the
+// x-rgs-admin secret read there from /etc/rgs/api.env: the secret never leaves the droplet). Each one is applied and
+// committed with the artist as the commit author (name + GitHub noreply address, or a placeholder on games.radgh.com;
+// "Anonymous artist" when he asked not to be named), the committer stays as usual, the message says
+// "Art by <name> (submission #id)" and carries a Co-authored-by trailer when he gave a GitHub name. Approved + public
+// sends are added to data/art-credits.json and the Tabard README's "Art credits" list.
 //
 // What it does, per changed file (compared with the kit's manifest by sha1; unchanged files are skipped):
 //   body-paintings/<body>/<outfit>.png → models/<body>/<outfit>.webp (WebP q88, the original size — like tools/publish.py)
@@ -200,8 +210,23 @@ if (isMain) {
     console.log(`${dry ? 'Would put back' : 'Put back'} ${out.length} hand-painted file(s):\n  ` + out.join('\n  '));
     process.exit(0);
   }
+  if (flag('approved') || opt('submission')) {
+    const src = submissionSource({ api: opt('api') });
+    const ids = opt('submission') ? [opt('submission')] : (await src.json('/submissions?status=approved&applied=0')).submissions.map(x => x.id).reverse();
+    if (!ids.length) { console.log('No approved submissions waiting.'); process.exit(0); }
+    let applied = 0; const failed = [];
+    for (const id of ids) {
+      try {   // one broken send (a file missing on the server, a refused file) does not stop the others
+        const r = await applySubmission(src, id, { dry, force: flag('force'), commit: !flag('no-commit') && !dry, mark: !flag('no-mark') && !dry });
+        if (r.steps.length) applied++;
+      } catch (e) { failed.push(id); console.log(`  submission #${id} NOT applied: ${e.message}`); }
+    }
+    if (failed.length) console.log(`Not applied: #${failed.join(', #')} — nothing of them was committed.`);
+    if (!dry && applied && !flag('no-qa')) runQa();
+    process.exit(failed.length ? 1 : 0);
+  }
   const zipPath = args.find(a => !a.startsWith('--') && a !== opt('credit'));
-  if (!zipPath && !flag('approved') && !opt('submission')) { console.error('usage: node tools/review-import.mjs <returned.zip> [--dry] [--force] [--no-qa] [--here]'); process.exit(1); }
+  if (!zipPath) { console.error('usage: node tools/review-import.mjs <returned.zip> | --approved | --submission <id>  [--dry] [--force] [--no-qa] [--here]'); process.exit(1); }
   const credit = opt('credit') ? JSON.parse(opt('credit')) : null;
   const files = await zipFiles(fs.readFileSync(zipPath));
   const r = applyReturn(files, { dry, force: flag('force'), credit, source: path.basename(zipPath) });
@@ -225,3 +250,117 @@ export function runQa() {
   return r.status;
 }
 void REPO; void sniffMime; void embedImages;
+
+// ------------------------------------------------------------------ art submissions from games.radgh.com
+// (function declarations: the command-line block above runs before any const down here exists)
+/** GitHub usernames: letters, digits, single hyphens (not at either end), at most 39 characters. */
+export function validGithub(s) { return typeof s === 'string' && /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(s); }
+function cleanName(s) { return String(s || '').replace(/[<>"\r\n\t\u0000-\u001f]/g, '').trim().slice(0, 60); }
+
+/**
+ * The commit credit for a submission. credit = { name, github, public } as the artist gave it; githubId = his numeric
+ * GitHub id when known (gh api users/<name>). Only addresses he gave (a GitHub name → its noreply address) or a
+ * placeholder on games.radgh.com are ever used.
+ * → { name, email, author: 'Name <email>', line: 'Art by Name (submission #id)', trailer: 'Co-authored-by: …' | null }
+ */
+export function creditFor(credit, id, { githubId = null } = {}) {
+  const c = credit || {};
+  if (c.public === false) {
+    const email = 'anonymous-artist@games.radgh.com';
+    return { name: 'Anonymous artist', email, author: `Anonymous artist <${email}>`, line: `Art by Anonymous artist (submission #${id})`, trailer: null };
+  }
+  const gh = c.github && validGithub(String(c.github)) ? String(c.github) : null;
+  const name = cleanName(c.name) || gh || 'Artist';
+  const email = gh ? (githubId && /^\d+$/.test(String(githubId)) ? `${githubId}+${gh}@users.noreply.github.com` : `${gh}@users.noreply.github.com`)
+    : `art-submission-${String(id).replace(/\D/g, '')}@games.radgh.com`;
+  return { name, email, author: `${name} <${email}>`, line: `Art by ${name} (submission #${id})`, trailer: gh ? `Co-authored-by: ${name} <${email}>` : null };
+}
+
+/** The commit message for an applied submission. */
+export function commitMessage(sub, cr, steps) {
+  const what = [...new Set(steps.map(s => s.target))];
+  return [`Tabard: art review — ${what.length} file${what.length === 1 ? '' : 's'} from submission #${sub.id}`, '',
+    ...what.map(t => '- ' + t), '', cr.line + (sub.kit_version ? `, review kit ${sub.kit_version}` : '') + '.',
+    ...(cr.trailer ? ['', cr.trailer] : [])].join('\n');
+}
+
+/** Where submissions come from: the droplet over ssh (default) or a local API (--api, tests). */
+export function submissionSource({ api = null, ssh = 'rgs' } = {}) {
+  const ok = p => /^\/[a-z0-9/?=&._-]+$/i.test(p);
+  if (api) {
+    const H = { 'x-rgs-admin': process.env.RGS_ADMIN_SECRET || '' };
+    const get = async p => { const r = await fetch(api.replace(/\/api\/?$/, '') + '/internal/art' + p, { headers: H }); if (!r.ok) throw new Error(`${r.status} ${p}`); return r; };
+    return {
+      json: async p => (await get(p)).json(),
+      bytes: async p => new Uint8Array(await (await get(p)).arrayBuffer()),
+      post: async (p, body) => { const r = await fetch(api.replace(/\/api\/?$/, '') + '/internal/art' + p, { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`${r.status} ${p}`); return r.json(); },
+    };
+  }
+  const run = (p, extra = '') => {
+    if (!ok(p)) throw new Error('bad path ' + p);
+    const cmd = `S=$(grep -m1 '^RGS_ADMIN_SECRET=' /etc/rgs/api.env | cut -d= -f2-); curl -fsS ${extra} -H "x-rgs-admin: $S" 'http://127.0.0.1:8600/internal/art${p}'`;
+    const r = spawnSync('ssh', [ssh, cmd], { maxBuffer: 1 << 28 });
+    if (r.status !== 0) throw new Error(`ssh ${ssh}: ${String(r.stderr).trim() || 'failed'} (${p})`);
+    return r.stdout;
+  };
+  return {
+    json: async p => JSON.parse(run(p).toString('utf8')),
+    bytes: async p => new Uint8Array(run(p)),
+    post: async (p, body) => JSON.parse(run(p, `-X POST -H 'content-type: application/json' -d '${JSON.stringify(body).replace(/'/g, '')}'`).toString('utf8')),
+  };
+}
+
+/** The artist's numeric GitHub id (for the <id>+<name>@users.noreply.github.com address): `gh` when installed, else
+ *  GitHub's public user lookup (no token). null when neither answers — the plain <name>@users.noreply… form is used. */
+async function githubIdOf(user) {
+  if (!validGithub(user)) return null;
+  try { const r = spawnSync('gh', ['api', `users/${user}`, '--jq', '.id'], { encoding: 'utf8', timeout: 15000 }); if (r.status === 0 && /^\d+$/.test(r.stdout.trim())) return r.stdout.trim(); } catch { /* no gh */ }
+  try {
+    const r = await fetch(`https://api.github.com/users/${user}`, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'tabard-review-import' }, signal: AbortSignal.timeout(15000) });
+    const id = r.ok ? (await r.json()).id : null;
+    return Number.isSafeInteger(id) ? String(id) : null;
+  } catch { return null; }
+}
+
+/** Apply one submission to this tree (art-review), commit it with the artist's credit, mark it applied. */
+export async function applySubmission(src, id, { dry = false, force = false, commit = true, mark = true, root = T, githubId } = {}) {
+  const sub = await src.json(`/submissions/${encodeURIComponent(id)}`);
+  console.log(`Submission #${sub.id} from ${sub.who} (${sub.status}, ${sub.files.length} file${sub.files.length === 1 ? '' : 's'})${sub.note ? ': "' + sub.note + '"' : ''}`);
+  if (sub.applied_at && !force) { console.log(`  already applied (${sub.applied_commit || 'no commit'}); --force applies it again`); return { steps: [], refused: [] }; }
+  const files = new Map();
+  for (const f of sub.files) files.set(f.path, await src.bytes(`/blob/${f.sha1}`));
+  const cr = creditFor(sub.credit, sub.id, { githubId: githubId !== undefined ? githubId : (sub.credit?.github && sub.credit.public !== false ? await githubIdOf(sub.credit.github) : null) });
+  const r = applyReturn(files, { manifest: sub.manifest, dry, force, root, credit: { name: cr.name, submission: sub.id }, source: `submission #${sub.id}` });
+  printResult(r, dry);
+  if (dry || !r.steps.length) return r;
+  const paths = [...new Set(r.steps.map(s => s.target)), 'ref/handpainted'];
+  if (sub.status === 'approved' && sub.credit?.public !== false) { addCredit(root, sub, cr, r.steps); paths.push('data/art-credits.json', 'README.md'); }
+  if (commit) {
+    const g = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' });
+    g('add', '--', ...paths);
+    g('commit', '-q', `--author=${cr.author}`, '-m', commitMessage(sub, cr, r.steps), '--', ...paths);
+    r.commit = g('rev-parse', 'HEAD').trim();
+    console.log(`  committed ${r.commit.slice(0, 8)} as ${cr.author}`);
+    if (mark && sub.status === 'approved') { await src.post(`/submissions/${sub.id}/applied`, { commit: r.commit }); console.log('  marked applied on the server'); }
+  }
+  return r;
+}
+
+/** data/art-credits.json + the "Art credits" list in the Tabard README (between its markers). Public, approved only. */
+export function addCredit(root, sub, cr, steps) {
+  const f = path.join(root, 'data/art-credits.json');
+  const d = fs.existsSync(f) ? readJSON(f) : { _doc: 'Artists whose approved art review sends are in Tabard (tools/review-import.mjs). Public credits only.', credits: [] };
+  const what = [...new Set(steps.map(s => s.target.replace(/^models\//, '').replace(/\.(webp|glb)$/, '')))].join(', ');
+  d.credits = d.credits.filter(c => String(c.submission) !== String(sub.id));
+  d.credits.push({ name: cr.name, ...(sub.credit?.github ? { github: sub.credit.github } : {}), what, date: new Date().toISOString().slice(0, 10), submission: String(sub.id), public: true });
+  fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d, null, 1) + '\n');
+  const rm = path.join(root, 'README.md');
+  if (fs.existsSync(rm)) {
+    const txt = fs.readFileSync(rm, 'utf8'), a = '<!-- art-credits:start -->', b = '<!-- art-credits:end -->';
+    const i = txt.indexOf(a), j = txt.indexOf(b);
+    if (i >= 0 && j > i) {
+      const list = d.credits.map(c => `- **${c.name}**${c.github ? ` ([@${c.github}](https://github.com/${c.github}))` : ''} — ${c.what} (${c.date}, send #${c.submission})`).join('\n');
+      fs.writeFileSync(rm, txt.slice(0, i + a.length) + '\n' + list + '\n' + txt.slice(j));
+    }
+  }
+}

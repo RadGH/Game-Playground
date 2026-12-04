@@ -271,13 +271,17 @@ SENDING IT BACK
   Zip the folder (right-click > Send to > Compressed (zipped) folder on Windows,
   or Compress on a Mac). Only the files you changed are needed, plus manifest.json.
   The whole folder is fine too: unchanged files are spotted and skipped.
+  Easiest: sign in on the review page below (a free games.radgh.com account), drop your
+  zip, and press "Send to the owner". You can say how you'd like to be credited (a name,
+  your GitHub username if you have one, or no name at all) and see when it's approved.
+  Or just send the zip the way you got this one.
 
 SEE YOUR CHANGES FIRST
 ----------------------
   Open https://games.radgh.com/playground/avatar-3d/tabard/review/ and drop your zip
   on the page. It shows each changed texture beside the original (with the changed
   pixels marked) and both characters side by side, your version on the right.
-  Everything stays in your browser: nothing is uploaded.
+  Comparing happens in your browser: nothing is uploaded unless you press Send.
 
 Thank you!
 `;

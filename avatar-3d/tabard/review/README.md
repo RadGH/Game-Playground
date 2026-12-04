@@ -4,7 +4,9 @@
 plate warrior with the Highland Claymore, a ready Blender scene). The compare page works on desktop and phone.
 **Play** — dev: `http://100.123.222.10:8401/avatar-3d/tabard/review/` · live (after a publish):
 https://games.radgh.com/playground/avatar-3d/tabard/review/
-**Next** — send the kit to the artist; import what comes back on the `art-review` branch.
+**Next** — send the kit to the artist; import what comes back on the `art-review` branch. Sending through
+games.radgh.com accounts (below, "5.") is built and tested against a local API but NOT deployed: the API change waits
+for the owner's OK (rads-game-server branch `art-submissions`).
 **Parked** — more sets in the same zip (each set's two body paintings are ~2.3 MB as PNG, so only the warrior fits in 5 MB:
 make a second kit per set instead, see below).
 
@@ -81,6 +83,36 @@ git add -- models ref/handpainted && git commit -m "Tabard: art review from <nam
   After any such rebuild run `node tools/review-import.mjs --reapply`.
 - Look at it in the dressing room (`?set=highmoor`), then merge `art-review` into chibi26 when happy.
 
+## 5. Sending through games.radgh.com (accounts, no email)
+
+- **The artist**, signed in with a games.radgh.com account (the account button at the top of the page), drops his zip,
+  then **Send to the owner**: a note, and **Credit** — "Credit me as" (defaults to his username), an optional GitHub
+  username (used only for the GitHub noreply address, so commits show on his profile; his email is never used), and
+  "I'm happy to be credited publicly" (on by default). The credit is kept on his account for next time. Only the changed
+  files + the kit list go up (a small zip built in the page). **Your sends** lists each send: Waiting for the owner,
+  Approved or Not used, with the owner's comment. Signed out, the page compares exactly as before.
+- **The server** (rads-game-server `api/src/art.js`, docs/API.md "Art submissions") keeps only kit files that differ from
+  the kit's manifest and that this account has not sent before; each file is stored once by its sha1, whoever sends it.
+  Limits: zip ≤ 10 MB, 10 sends a day, 100 MB per account, 2 GB in all; unsafe zips are refused.
+- **The owner**: games.radgh.com/admin/ → **Art submissions** (waiting first): who, when, note, how many files, credit;
+  **Open in the compare page** loads the send from the server into this page (`?submission=<id>`, with Approve / Reject
+  and a comment right there too); or Approve / Reject with a comment on the admin page. The artist sees it in his menu.
+- **Bringing approved sends in** (this PC, the `art-review` worktree):
+  ```bash
+  cd ../playground-art-review/avatar-3d/tabard
+  node tools/review-import.mjs --approved --dry       # what would change
+  node tools/review-import.mjs --approved            # apply + commit each send, mark it applied, then qa.sh
+  node tools/review-import.mjs --submission 12       # one send (even one still waiting: a look on the branch first)
+  ```
+  It reads them over `ssh rgs` from the API's internal routes on the droplet (the admin secret stays on the droplet).
+  Each send becomes its own commit with the **artist as the author** — his name and GitHub noreply address
+  (`<id>+<name>@users.noreply.github.com`, or `<name>@users.noreply.github.com` when the id can't be looked up), or
+  `art-submission-<id>@games.radgh.com` without a GitHub name — the committer stays the usual one, the message says
+  "Art by <name> (submission #id)" and ends with `Co-authored-by:` when he gave a GitHub name. If he asked not to be
+  named: "Anonymous artist", no trailer. Approved + public sends go into `data/art-credits.json` (shown at the bottom
+  of this page) and the Tabard README's "Art credits" list. Then merge `art-review` into chibi26 when happy.
+- Local testing: `--api http://127.0.0.1:<port>` with `RGS_ADMIN_SECRET` in the environment talks to a local API instead.
+
 ## Files
 
 | Path | What |
@@ -91,7 +123,10 @@ git add -- models ref/handpainted && git commit -m "Tabard: art review from <nam
 | `js/glb.js` | .glb read / write, picture swap (webp / png), linked pictures out and in, mesh stats |
 | `js/asset-overrides.js` | the `assetOverrides` hook createTabard uses (path → URL) |
 | `tools/review-kit.mjs`, `tools/blender/tb_review_scene.py`, `tools/review_img.py`, `tools/review-lib.mjs` | the kit builder, its Blender scene, picture conversions (Pillow), shared Node helpers |
-| `tools/review-import.mjs` | the importer (`--dry`, `--force`, `--no-qa`, `--here`, `--reapply`) |
+| `tools/review-import.mjs` | the importer (`--dry`, `--force`, `--no-qa`, `--here`, `--reapply`; `--approved`, `--submission <id>`, `--api`, `--no-commit`, `--no-mark`); `creditFor` / `commitMessage` |
+| `review/submit.js` | Send to the owner (account button, note, credit, your sends), `?submission=<id>` for the owner |
+| `data/art-credits.json` | approved, public art credits (written by the importer; the page lists them) |
+| `tests/review-submit.spec.js` | the send flow against a LOCAL rgs-api (`RGS_TEST_PGPORT=<port>`; skipped without it) |
 | `tests/review.test.js`, `tests/review.spec.js`, `tests/review-fixture.mjs` | zip round trip, picture swaps, the hook, the kit, the importer; the page on desktop + phone; the test "returned" zip |
 | `shots/review-tool/` | page shots (desktop + phone) and the Blender scene render |
 

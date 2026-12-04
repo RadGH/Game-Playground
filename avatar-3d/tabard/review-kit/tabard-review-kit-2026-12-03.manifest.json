@@ -1,8 +1,8 @@
 {
  "format": "tabard-review-kit/1",
  "version": "2026-12-03",
- "created": "2026-12-04T00:28:22.787Z",
- "commit": "c8707eb72508e98f8c8e5d68664bf05fb4240122",
+ "created": "2026-12-04T00:36:37.481Z",
+ "commit": "a3693fff2dbe9a0f580cacb1ccc6303d96e03e93",
  "uncommittedSources": [],
  "root": "tabard-review-kit-2026-12-03",
  "blend": "warrior.blend",
@@ -459,8 +459,8 @@
    "path": "warrior.blend",
    "kind": "scene",
    "what": "Blender scene: the man in the Highmoor plate + Highland Claymore, idle, textures linked from the folders here",
-   "sha1": "a0fc6574d8df08c27723102d82c22239283d4f61",
-   "bytes": 654149,
+   "sha1": "9d0b4993e8f67f81840c2bd9be994dc30f679a4a",
+   "bytes": 654120,
    "sets": [
     "warrior"
    ],

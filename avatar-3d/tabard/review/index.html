@@ -31,7 +31,7 @@
       <strong>Drop the zip here</strong>
       <span>or tap to choose it</span>
     </label>
-    <p class="rv-private">Your zip stays in this browser. Nothing is uploaded, sent or stored.</p>
+    <p class="rv-private" id="private">Comparing happens in this browser: nothing is uploaded unless you sign in and press Send.</p>
     <p class="tb-note" id="kit-note"></p>
     <div id="submit-slot"></div>
   </section>
@@ -57,6 +57,9 @@
         <p class="tb-note" id="copy-note" aria-live="polite"></p>
       </div>
 
+      <div id="owner-slot"></div>
+      <div id="send-slot"></div>
+
       <div class="tb-card">
         <h2>View</h2>
         <div class="rv-row"><span>Body</span><div class="tb-chips" id="c-body"></div></div>
@@ -73,6 +76,12 @@
         <div id="detail"></div>
       </div>
     </aside>
+  </section>
+
+  <section class="rv-credits" id="credits" hidden>
+    <h2>Art credits</h2>
+    <p class="tb-note">Artists whose work is in the Tabard characters (approved sends, credited with their OK).</p>
+    <ul id="credit-list"></ul>
   </section>
 </main>
 <script type="module" src="review.js"></script>

@@ -574,6 +574,20 @@ pieces glowing). `node tools/review-import.mjs <zip>` puts his files back as Web
 `art-review` branch, keeps them in `ref/handpainted/` (`--reapply` after any rebuild, which would otherwise re-bake over
 them) and runs qa.sh. All of it: `review/README.md`.
 
+**Sending through games.radgh.com:** signed in with a games.radgh.com account, the artist presses **Send to the owner**
+on the review page (a note, how to credit him: a name, an optional GitHub name, public or not). The server keeps only
+files that changed and that he has not sent before; the owner approves or rejects on the admin page (**Art
+submissions** tab, "Open in the compare page"); `node tools/review-import.mjs --approved` on the `art-review` branch pulls
+approved sends over ssh and commits each with the artist as the author.
+
+### Art credits
+
+Approved sends whose artists agreed to be named (also on the review page, from `data/art-credits.json`):
+
+<!-- art-credits:start -->
+None yet.
+<!-- art-credits:end -->
+
 ## Rebuild
 
 **Blender:** 5.2.2 LTS — the `build/*.blend` files are 5.2 files (Blender 2.93, still in Program Files on the PC,

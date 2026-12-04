@@ -17,7 +17,7 @@ for (const [name, size] of Object.entries(SIZES)) {
     await page.setViewportSize(size);
     await page.goto(URL);
     await page.waitForFunction(() => window.__review?.ready, null, { timeout: 60_000 });
-    await expect(page.locator('.rv-private')).toContainText('Nothing is uploaded');
+    await expect(page.locator('.rv-private')).toContainText('nothing is uploaded unless you sign in');
     await expect(page.locator('#kit-link')).toHaveAttribute('href', /tabard-review-kit-.*\.zip$/);
     await page.screenshot({ path: `${SHOTS}/${name}_start.png` });
 

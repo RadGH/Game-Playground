@@ -140,3 +140,70 @@ test('importer: a returned zip lands in the right files (temp copy of the repo f
   assert.ok(r2.refused.some(x => /changed in the repo/.test(x.why)));
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+test('credit: commit author, noreply address, trailer, anonymous', async () => {
+  const { creditFor, commitMessage, validGithub } = await import('../tools/review-import.mjs');
+  for (const ok of ['a', 'pip-99', 'x'.repeat(39)]) assert.ok(validGithub(ok), ok);
+  for (const bad of ['', '-a', 'a-', 'a--b', 'x'.repeat(40), 'a b', 'a_b', 'a@b']) assert.ok(!validGithub(bad), bad);
+  const a = creditFor({ name: 'Bea Painter', github: 'bea-paints', public: true }, 12, { githubId: 4242 });
+  assert.equal(a.author, 'Bea Painter <4242+bea-paints@users.noreply.github.com>');
+  assert.equal(a.trailer, 'Co-authored-by: Bea Painter <4242+bea-paints@users.noreply.github.com>');
+  assert.equal(a.line, 'Art by Bea Painter (submission #12)');
+  const b = creditFor({ name: 'Bea', github: 'bea-paints' }, 12);
+  assert.equal(b.email, 'bea-paints@users.noreply.github.com', 'no numeric id: the plain noreply form');
+  const c = creditFor({ name: 'Bea <bea@mail.example>', github: null, public: true }, 7);
+  assert.equal(c.author, 'Bea bea@mail.example <art-submission-7@games.radgh.com>', 'a placeholder, never an address typed into the name');
+  assert.equal(c.trailer, null);
+  const bad = creditFor({ name: 'Bea', github: 'not valid!' }, 7);
+  assert.equal(bad.email, 'art-submission-7@games.radgh.com'); assert.equal(bad.trailer, null);
+  const anon = creditFor({ name: 'Bea', github: 'bea-paints', public: false }, 9, { githubId: 4242 });
+  assert.equal(anon.author, 'Anonymous artist <anonymous-artist@games.radgh.com>');
+  assert.equal(anon.trailer, null); assert.equal(anon.line, 'Art by Anonymous artist (submission #9)');
+  const msg = commitMessage({ id: 12, kit_version: '2026-12-03' }, a, [{ target: 'models/male/highmoor.webp' }]);
+  assert.match(msg, /^Tabard: art review — 1 file from submission #12\n/);
+  assert.match(msg, /\nArt by Bea Painter \(submission #12\), review kit 2026-12-03\.\n\nCo-authored-by: Bea Painter <4242\+bea-paints@users\.noreply\.github\.com>$/);
+  assert.doesNotMatch(commitMessage({ id: 9 }, anon, [{ target: 'x' }]), /Co-authored-by|bea/i);
+});
+
+test('importer: an approved submission is applied and committed with the artist as author', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { applySubmission } = await import('../tools/review-import.mjs');
+  const { makeFixture } = await import('./review-fixture.mjs');
+  const { out } = await makeFixture({ out: path.join(T, 'build/review-test/return-sub.zip') });
+  const files = await zipFiles(fs.readFileSync(out));
+  const manifest = JSON.parse(Buffer.from(files.get('manifest.json')).toString('utf8'));
+  const sent = ['body-paintings/male/highmoor.png', 'props/sallet_highmoor.glb'];
+  const sub = { id: '31', who: 'bea', status: 'approved', note: 'stripe', kit_version: manifest.version, manifest, credit: { name: 'Bea', github: 'bea-paints', public: true },
+    files: sent.map(p => ({ path: p, sha1: sha1(files.get(p)) })) };
+  const posted = [];
+  const src = { json: async p => { assert.equal(p, '/submissions/31'); return sub; }, bytes: async p => files.get(sent.find(x => p.endsWith(sha1(files.get(x))))), post: async (p, b) => { posted.push([p, b]); return { ok: true }; } };
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-sub-'));
+  const g = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' }).replace(/\n$/, '');
+  g('init', '-q'); g('config', 'user.name', 'Repo Owner'); g('config', 'user.email', 'owner@example.invalid');
+  for (const p of ['models/male/highmoor.webp', 'models/props/sallet_highmoor.glb']) { fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true }); fs.copyFileSync(path.join(T, p), path.join(root, p)); }
+  fs.writeFileSync(path.join(root, 'README.md'), '# T\n\n<!-- art-credits:start -->\nNone yet.\n<!-- art-credits:end -->\n');
+  g('add', '-A'); g('commit', '-qm', 'base');
+  const r = await applySubmission(src, '31', { root, githubId: 4242 });
+  assert.equal(r.steps.length, 2);
+  assert.equal(g('log', '-1', '--format=%an <%ae>'), 'Bea <4242+bea-paints@users.noreply.github.com>');
+  assert.equal(g('log', '-1', '--format=%cn'), 'Repo Owner', 'the committer stays the repo identity');
+  const body = g('log', '-1', '--format=%B');
+  assert.match(body, /Art by Bea \(submission #31\)/); assert.match(body, /Co-authored-by: Bea <4242\+bea-paints@users\.noreply\.github\.com>/);
+  assert.deepEqual(g('show', '--name-only', '--format=', 'HEAD').trim().split('\n').sort(),
+    ['README.md', 'data/art-credits.json', 'models/male/highmoor.webp', 'models/props/sallet_highmoor.glb', 'ref/handpainted/applied.json', 'ref/handpainted/male/highmoor.png', 'ref/handpainted/props/sallet_highmoor.glb']);
+  const credits = readJSON(path.join(root, 'data/art-credits.json')).credits;
+  assert.equal(credits[0].name, 'Bea'); assert.equal(credits[0].submission, '31');
+  assert.match(fs.readFileSync(path.join(root, 'README.md'), 'utf8'), /\*\*Bea\*\* \(\[@bea-paints\]\(https:\/\/github\.com\/bea-paints\)\) — male\/highmoor, props\/sallet_highmoor/);
+  assert.deepEqual(posted, [['/submissions/31/applied', { commit: r.commit }]]);
+  // an anonymous send: no name anywhere, no credits entry
+  sub.id = '32'; sub.credit = { name: 'Bea', github: 'bea-paints', public: false };
+  src.json = async () => sub;
+  fs.copyFileSync(path.join(T, 'models/male/highmoor.webp'), path.join(root, 'models/male/highmoor.webp'));
+  fs.copyFileSync(path.join(T, 'models/props/sallet_highmoor.glb'), path.join(root, 'models/props/sallet_highmoor.glb'));
+  g('commit', '-qam', 'reset');
+  await applySubmission(src, '32', { root, githubId: 4242 });
+  assert.equal(g('log', '-1', '--format=%an <%ae>'), 'Anonymous artist <anonymous-artist@games.radgh.com>');
+  assert.doesNotMatch(g('log', '-1', '--format=%B'), /bea|Co-authored/i);
+  assert.equal(readJSON(path.join(root, 'data/art-credits.json')).credits.length, 1, 'anonymous sends are not listed');
+  fs.rmSync(root, { recursive: true, force: true });
+});

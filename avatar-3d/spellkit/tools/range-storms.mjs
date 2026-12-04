@@ -19,20 +19,19 @@ for (const [tag, opt] of [['desktop', { viewport: { width: 1366, height: 860 } }
   await page.waitForTimeout(2500);   // the golems walk in
   const out = {};
   for (const id of ['blizzard', 'meteor_storm']) {
-    const hp0 = await page.evaluate(() => window.__range.state().golems.reduce((s, g) => s + g.hp, 0));
+    const imp0 = await page.evaluate(() => window.__range.impacts);   // (golems respawn, so a health sum can go up: count impacts)
     const ok = await page.evaluate(id => window.__range.cast(id), id);
     await page.waitForTimeout(2600);
     await page.screenshot({ path: `${OUT}${tag}-${id}.png` });
     await page.waitForTimeout(3500);
     const st = await page.evaluate(() => window.__range.state());
-    out[id] = { cast: ok, damage: hp0 - st.golems.reduce((s, g) => s + g.hp, 0), peak: st.stats.particles };
-    await page.evaluate(() => { const r = window.__range; r.state(); });
+    out[id] = { cast: ok, impacts: (await page.evaluate(() => window.__range.impacts)) - imp0, particlesAfter: st.stats.particles };
     await page.waitForTimeout(4000);   // its cooldown and the mana come back
   }
   const sideways = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   const errs = [...errors, ...(await page.evaluate(() => window.__range.errors))];
   console.log(tag, JSON.stringify(out), 'sideways scroll', sideways, 'errors', errs.length ? errs : 0);
-  if (errs.length || sideways || !out.blizzard.cast || !out.meteor_storm.cast) bad++;
+  if (errs.length || sideways || !out.blizzard.cast || !out.meteor_storm.cast || out.blizzard.impacts < 6 || out.meteor_storm.impacts < 8) bad++;
 }
 await browser.close();
 process.exitCode = bad ? 1 : 0;

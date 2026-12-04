@@ -53,6 +53,7 @@ similar meteor storm ability for another class in Oathwild."*
   `playRecipe(…, { spots(n, R, at) })` lets the consumer's rules pick the stones' spots and calls `onImpact(point, r,
   { tick | piece, radius })` for each. Recipe Range: key 3 Blizzard (7 damage a tick under the cloud, 40% slow), key 4
   Meteor Storm (10 stones, 30 damage in a 2.5 m blast).
+- Browser (2026-12-04, `node avatar-3d/spellkit/tools/range-storms.mjs`, desktop 1366×860 + phone 390×844): both storms cast in the Range, Blizzard 8 ticks, Meteor Storm 10 stones landing, 0 errors, no sideways scroll → `shots/range-storms/`. In Oathwild (its `tests/ui/storm-shots.mjs`): 4 storms at once peak ~2,170 pieces, ~55 spell draws, a phone-sized Low page held 16.7 ms a frame before and during.
 - Tests: `tests/recipes.test.js` 30 (+11: both storms ship with clouds and a rift, 9 broken copies caught — no cloud,
   no storm phase, too short, no tick, a mark too short to dodge, a stone as big as the storm, no sound, bad drops, a
   single marker — and the storm timeline); `spellkit-data` / `area-emitter` tests pass with the two new visuals.

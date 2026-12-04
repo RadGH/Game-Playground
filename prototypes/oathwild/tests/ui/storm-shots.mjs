@@ -1,7 +1,7 @@
 // Sky storms in the real game (owner 2026-12-04: "spells like blizzard to create a cloud above that rains down
 // instead of a ground effect, and a similar meteor storm ability for another class"). A new hero learns Blizzard and
 // Meteor Storm (dev-only devSpells), still dummies stand ahead (devDummy), and both are cast THROUGH THE SERVER with
-// the real keys (desktop) / the bar buttons (phone): hold to aim (the aim circle), let go to cast. Pictures from the
+// the real keys (desktop: hold to aim, let go to cast) / the bar buttons (phone: tap the button, then touch the ground). Pictures from the
 // game camera mid-storm; then the frame cost of 4 storms at once (2 Blizzards + 2 Meteor Storms drawn the way the
 // client draws them for 4 heroes: kit.area + the server-style stone drops every 0.25 s) against 3 s of the same scene
 // before. Zero page errors.
@@ -70,7 +70,7 @@ async function castSlot(slot, name) {
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);   // a tap on a ground spell's button aims it…
     await page.waitForTimeout(700);
     await shot(`${name}-0-aim`);
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);   // …a second tap places it at the crosshair
+    await page.touchscreen.tap(195, 330);   // …a touch on the ground ahead places it there (play.js placeSlot)
   } else {
     await page.keyboard.down(`Digit${slot + 1}`);
     await page.waitForTimeout(700);

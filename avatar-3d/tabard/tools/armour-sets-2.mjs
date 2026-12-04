@@ -205,7 +205,7 @@ for (const S of SETS) {
     if (slot === 'boots') pr.viewNote = BOOT_NOTE;
     const old = props.props[pid];
     props.props[pid] = keepOld(old, pr);
-    if (old?.tintOf) props.props[pid].build = old.build;   // a recoloured copy of another set's piece (data/prop-tints.json) keeps that shape
+    if (old?.tintOf || old?.shapeOf) props.props[pid].build = old.build;   // a recoloured copy of another set's piece (data/prop-tints.json) keeps that shape; shapeOf: painted on its own since (round G) but built in that piece's shape
     delete props.props[pid].tone;
     ids.push(pid);
   }

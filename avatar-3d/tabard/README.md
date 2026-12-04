@@ -1,5 +1,18 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Round G props (2026-12-03, owner feedback G3 / G4 / G5 / G6 / G7 / G10 / G11 / G13):** helmets no longer show their
+> **eye slits twice** (the bake now takes each spot from the painting that faces it most squarely, the front painting first
+> on head pieces — all 28 head pieces re-baked from their own paintings, none repainted); **weapons sit in a closed fist**
+> (a hand holding something closes round it, and every grip was moved to the fist's middle: 186 held items within 1.2 cm,
+> new qa.sh step); **belts hug the waist** (fitted across and front-to-back per body, room kept only over the front of the
+> thighs); the **hooded cloaks' lowered hood** has a rounded, folded top that follows the back (no flat board behind the
+> shoulders); **Massive weapons** — the big-headed two-handers, kept as they are (flags `massive`, `noDualWield`,
+> `minBodySize: 'large'`), each with a regular two-handed copy with a sensible head (`<id>_2h`, same painting); the
+> **crossbows** rebuilt as slim traditional crossbows (tiller, thin curved prod, string to a nut, trigger lever, bolt,
+> stirrup on the arbalest) and repainted; **Starweaver** and **Hooded pilgrim** wear new-style robes, belts, bracers and
+> cuffed gloves and boots (hat and hood kept); a **crimson face mask** for Nightjar. Shots `shots/round-g-props/`;
+> WORKFLOW §2q.
+>
 > **Round G (2026-12-03, owner feedback G8 / G14 / G12):** the man's **mouth sits on his lips** (it was painted 1.2 cm
 > high, so from the side it read as a moustache) and every **beard starts right under the nose** (goatee rebuilt);
 > **10 new fantasy hair styles** (35 in all) listed as Masculine / Feminine / Neutral; a new **Avatar** tab and

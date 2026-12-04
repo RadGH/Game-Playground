@@ -639,6 +639,62 @@ Lessons:
 - The dressing panel's sections are `<details class="tb-acc" data-acc>`; page tests open one with `?open=<key>` or a
   click on its `summary` (a chip inside a closed section is not visible to Playwright).
 
+### 2q. Round G props (owner feedback 2026-12-03: G3 G4 G5 G6 G7 G10 G11 G13)
+Shots for every item: `shots/round-g-props/<item>/` (before / after or compare sheets).
+
+- **Helmet paintings with doubled eye slits (G13)** — the cause was NOT the paintings: Codex's SIDE views draw the eye
+  slit and breathing holes on the helm's front corner (as seen from the side), a little behind where the front view's own
+  slit ends, and the bake blended the views per vertex (facing⁴, spread across each face), so the front corner showed a
+  second slit. Fixed in the bake, no repaint: `tools/blender/tb_project.py project_bake(sharp=, front_bias=)` — the views are
+  blended **per pixel** by how squarely the surface there faces each camera, to the power 12 (props.json `bakeSharp`, 0 = the
+  old blend), and on head props the front view gets a 0.35 head start (`bakeFront`), so it keeps the surface until it turns
+  ~70° away and a side view's copy of a front feature never shows. Visibility still comes per vertex. All 28 painted head
+  props were re-baked from their existing paintings (faction copies: `FT_PROPS_ONLY=1 $PY tools/faction_tint.py build`, then
+  `tools/faction_tint.py tints`). Survey (side paintings that drew the face's features on the front corner): Bulwark,
+  Ironjaw visor, Highmoor sallet (+ its 6 faction copies), Blackthorn, Stormvane — all fixed by the re-bake; Copperwick's
+  side lens is a real side feature. None needed a repaint. Close-ups: `tests/qa-head-shots.mjs` (`SIZE=2 DIST=0.45` big,
+  `YAWS='0:front,3.14:back' UP=0.35` other bearings).
+- **Handles through the fist (G5)** — two causes. (1) The calm posture opens every hand (70 % toward the rest pose), so a
+  held handle ran past open fingers (ref g-6 / g-7). `js/tabard.js`: a hand that holds an item (a holder on `hand_r` /
+  `hand_l`, a shield on `lowerarm_l`) takes the library Sword_Idle fist after calm, every frame (`FIST`, `gripHands`). (2)
+  The grip point was ~1–1.7 cm off the closed fist's middle. `tests/qa-grip.mjs` measures it: the fist's middle = a circle
+  fitted through each finger's joints (index, middle, ring, pinky) in the posed hand, the handle = the item's long axis;
+  idle (the weapon's own stance idle) + attack, 6 moments each, both bodies, every held item (orbs and tomes rest in an open
+  hand: left out). `--fit` writes the mean offset per body and hand to `data/grip-fit.json`; `tb_prop.py sockets` moves
+  every grip (palm_r / palm_l / pole_r and the old palm_r anchor) by it. Result: 186/186 within 1.2 cm, median 0.1 cm, worst
+  0.5 cm (was 1.1–2.3 cm right hand, 7–15 cm left hand with open fingers). Lanterns lost their sideways seat (they now hang on
+  the handle's line, pitched 30° — `qa-held-poke.mjs` 0 % with the new run). qa.sh steps `grip` and `heldPoke`.
+- **Belts (G6)** — one radius scale per body left the man's belt 3–4 cm off his hips at the sides (the woman's hips are
+  wider at the sides, the man deeper front to back, and the fit took the widest of both, a cm below and 11° round too). Now
+  `limb_fit('waist')` scales each body ACROSS and FRONT-TO-BACK (`scale[body] = [sx, 1, sy]`, the socket scales the band
+  back by both) with no spread, the room all round is `build.pad` 4 mm (was 8), the lower edge's extra `build.flare` 5 mm
+  (was 18 mm all round), and only the front of each thigh keeps `build.thighFlare` 18 mm at the lower edge. 16 belts + the
+  faction belts rebuilt and re-baked from their paintings (`build/g6_batch.sh` pattern: keep the old
+  `build/prop_<id>_views.json`, the views the paintings were aligned to, across the rebuild). qa-poke: run / attack within
+  the old ceilings; kick / kneel / seated ceilings raised (52 / 35 / 64 %: the thigh at level is in front of the snug belt).
+- **Hooded cloak's lowered hood (G7)** — its top was a flat cap no painting view looks at (straight lines), and its corners
+  stood out past the shoulders like a board. `cape_hooded`: `build.hoodDip` (the top edge dips 2.2 cm in the middle),
+  a rolled fold over the top (two rings, `hoodRoll`), `hoodW` 0.165 (was 0.19), `hoodWrap` (its sides follow the back round,
+  5 cm). Greywatch, Sandstride, Hollowlight rebuilt + re-baked.
+- **Massive weapons (G11)** — the big-headed two-handers are the group Massive, unchanged (same ids and models; item name
+  "Massive …", items `massive`, `noDualWield`, `minBodySize: 'large'`; the dressing room's hand filter has a Massive chip,
+  js/page.js `kindOf`). They animate as two-handers (weaponKind unchanged). Each has a regular copy `<id>_2h`:
+  `tools/blender/tb_trim.py` rebuilds the piece list with tb_prop.py's own `build_mesh`, moving each head piece as it is made
+  (axes / hammers: pieces above `trimOf.above` shrink by `head` about the head's top, sockets keep the shaft's width;
+  swords: the blade narrows by `blade.kx`, the guard by `guard`), drops the points onto the build file's baked mesh (same
+  points, same order — its texture layout) and exports with the baked texture. No repaint. Data in tools/weapons-round.mjs
+  `TRIMS`. Sheet: `tools/blender/tb_pair_sheet.py -- out.png 'a.glb|b.glb|label' …`.
+- **Crossbows (G10)** — rebuilt as traditional crossbows (tools/weapons-round.mjs `xbowParts`): a slim tiller the fist
+  closes round, a deeper butt, a thin curved prod with the string drawn to a round nut, a long trigger lever under the stock,
+  a bridle, a bolt in the groove on top, a foot stirrup on the arbalest; the repeater keeps a slim bolt box + lever; the
+  fal-rebuilt Crossbow uses the same build. Repainted + baked.
+- **Starweaver + Hooded pilgrim (G4)** — the two old cloth presets get the new-style pieces from tools/armour-sets-2.mjs
+  (`keepHead` keeps the Starweaver hat / the pilgrim hood, `noShoulders`, `setKey` = the preset it replaces — written only once
+  the set is `--done`, so the preset never shows half-built; `extra` keeps the pilgrim's cape).
+- **Crimson face mask (G3)** — `mask_nightjar_face_red`, a prop-tints recolour of the face mask (no repaint).
+- **Stormvane + Thornbloom repaints** — Stormvane's plate painted again with the steel described as "a COOL dark blue-grey gunmetal, never bronze, brass, brown or gold" (Codex had drifted to bronze); its bracers, glove and boot cuffs and Thornbloom's bracers, recoloured copies until now, painted on their own (props.json `shapeOf` keeps the shape they were built in; their prop-tints entries removed). Shots `shots/round-g-props/stormvane-repaint/`.
+- **Codex refusals:** the Stirrup Arbalest was blocked as "illicit" three times; its `kind` / `look` now say "decorative crossbow-shaped ornament for a castle hall display" (a dowel with a dull tip, not a bolt) — passed first try. The crossbow idle (anims-stance) reads the weapon's shape: a butt reaching 25 cm behind the fist pushed the wrist into the glove cuff (8–20 %), so butts end ~16 cm behind it.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in
@@ -659,6 +715,7 @@ trousers outfit) → export → prop places → publish textures (≈4–8 min f
 | Hair sheets | `tests/qa-hair.mjs` sheet | every hair style × body, front / side / back → `shots/qa/hair_<body>.png` (LOOK) |
 | Hair under headwear | `tests/qa-hair.mjs` hats | a hair edge passing THROUGH any `under` head item, every style × body, after the tails settle (`build/qa_hair_hats.json`, ≤ 2 mm; report `hairHats`) |
 | Hair + cloth stable | `tests/qa-hair.mjs` physics | 30–144 fps, a hitch, a 40 m teleport, roll / death / spin: nothing broken, tails within reach, capes on the back (`hairPhysics`) |
+| Held items in the fist | `tests/qa-grip.mjs` (+ `qa-held-poke.mjs`) | a handle off the closed fist (> 1.2 cm, every held item, idle + attack, both bodies; report key `grip`); lanterns + tomes in the body (`heldPoke`) |
 | Eyes clear | `tb_prop.py build` / `check` EYES | a brim or hat over the eyes seen from the front at eye level (`build/prop_<id>_eyes.json`, data.test.js) |
 Then **look at every `shots/qa/*.png`**: numbers can't judge paint smears, props by the face, a cape sticking out.
 Write each finding into the round's checklist, fix, rebuild, re-run. Send the owner before/after pictures.

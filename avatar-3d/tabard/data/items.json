@@ -3280,44 +3280,38 @@
     "bootcuff_l",
     "bootcuff_r"
    ],
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "tunic_starweaver": {
    "slot": "chest",
    "name": "Starweaver Tunic",
    "paint": "starweaver",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "belt_starweaver": {
    "slot": "belt",
    "name": "Starweaver Sash",
    "attach": "belt_starweaver",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "bracers_starweaver": {
    "slot": "bracers",
    "name": "Starweaver Cuffs",
    "attach": "bracers_starweaver",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "hands_starweaver": {
    "slot": "hands",
    "name": "Starweaver Gloves",
    "paint": "starweaver",
    "attach": "glovecuff_starweaver",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "legs_starweaver": {
    "slot": "legs",
    "name": "Starweaver Leggings",
    "paint": "starweaver",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "feet_starweaver": {
    "slot": "feet",
@@ -3327,8 +3321,7 @@
    "hideWith": [
     "robe"
    ],
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "robe_pilgrim": {
    "slot": "chest",
@@ -3341,44 +3334,38 @@
     "bootcuff_l",
     "bootcuff_r"
    ],
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "tunic_pilgrim": {
    "slot": "chest",
    "name": "Pilgrim Tunic",
    "paint": "pilgrim",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "belt_pilgrim": {
    "slot": "belt",
    "name": "Pilgrim Rope Belt",
    "attach": "belt_pilgrim",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "bracers_pilgrim": {
    "slot": "bracers",
    "name": "Pilgrim Bindings",
    "attach": "bracers_pilgrim",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "hands_pilgrim": {
    "slot": "hands",
    "name": "Pilgrim Gloves",
    "paint": "pilgrim",
    "attach": "glovecuff_pilgrim",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "legs_pilgrim": {
    "slot": "legs",
    "name": "Pilgrim Leggings",
    "paint": "pilgrim",
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   },
   "feet_pilgrim": {
    "slot": "feet",
@@ -3388,8 +3375,7 @@
    "hideWith": [
     "robe"
    ],
-   "round": "armour-sets-2-2026-12-03",
-   "wip": true
+   "round": "armour-sets-2-2026-12-03"
   }
  },
  "sets": {
@@ -3456,12 +3442,18 @@
   },
   "wizard": {
    "name": "Starweaver (cloth)",
+   "type": "cloth",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "deep purple, gold, silver",
+   "motif": "silver stars and crescent moons",
    "items": [
-    "robe_wanderer",
-    "wraps_wanderer",
-    "leggings_wanderer",
-    "shoes_wanderer",
     "hat_starweaver",
+    "robe_starweaver",
+    "belt_starweaver",
+    "bracers_starweaver",
+    "hands_starweaver",
+    "legs_starweaver",
+    "feet_starweaver",
     "staff_oak"
    ]
   },
@@ -3533,12 +3525,18 @@
   },
   "pilgrim": {
    "name": "Hooded pilgrim (cloth)",
+   "type": "cloth",
+   "round": "armour-sets-2-2026-12-03",
+   "colours": "deep blue, gold, undyed wool",
+   "motif": "road knots and scallop shells",
    "items": [
-    "robe_wanderer",
-    "wraps_wanderer",
-    "leggings_wanderer",
-    "shoes_wanderer",
     "hood_wanderer",
+    "robe_pilgrim",
+    "belt_pilgrim",
+    "bracers_pilgrim",
+    "hands_pilgrim",
+    "legs_pilgrim",
+    "feet_pilgrim",
     "staff_oak",
     "cape_wanderer"
    ]

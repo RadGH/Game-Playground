@@ -25,8 +25,8 @@ body = sys.argv[1]
 REG = json.load(open(os.path.join(T, "data", "regions.json")))
 ITEMS = json.load(open(os.path.join(T, "data", "items.json")))["items"]
 # outfits that have trousers under the skirt (their robe must not copy the legs); a gown-like outfit is left out
-TROUSERS = {"cloth", "leather", "plate", "mail", "bellflower_robe", "moonquill_robe", "sunmantle_robe", "thornbloom_robe"}   # *_robe: a plain skirt below the waist (2026-12-02; armour sets 2 robes 2026-12-03)
-FLECKS = {"bellflower_robe", "moonquill_robe", "sunmantle_robe", "thornbloom_robe"}   # plain skirts: small light spots are flecks (2026-12-03)
+TROUSERS = {"cloth", "leather", "plate", "mail", "bellflower_robe", "moonquill_robe", "sunmantle_robe", "thornbloom_robe", "starweaver_robe", "pilgrim_robe"}   # *_robe: a plain skirt below the waist (2026-12-02; armour sets 2 robes 2026-12-03)
+FLECKS = {"bellflower_robe", "moonquill_robe", "sunmantle_robe", "thornbloom_robe", "starweaver_robe", "pilgrim_robe"}   # plain skirts: small light spots are flecks (2026-12-03)
 SEAM_PX = 24          # vertical features narrower than this (in the 512-wide box ≈ 360°) are seams
 FRONT_KEEP = (40, 0.45)   # kept as painted: ± this many px round the box's middle (the front), top share of the rows
 x0, y0, w, h = REG["geosets"]["robe"]["rect"]

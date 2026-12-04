@@ -13314,7 +13314,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "thornbloom",
    "fitWidth": true,
-   "tintOf": "bracers_moonquill"
+   "shapeOf": "bracers_moonquill"
   },
   "glovecuff_thornbloom": {
    "name": "Thornbloom Glove Cuff",
@@ -14425,7 +14425,7 @@
    "round": "armour-sets-2-2026-12-03",
    "set": "stormvane",
    "fitWidth": true,
-   "tintOf": "bracers_crownwall"
+   "shapeOf": "bracers_crownwall"
   },
   "glovecuff_stormvane": {
    "name": "Stormvane Gauntlet Cuff",
@@ -14445,7 +14445,7 @@
    "set": "stormvane",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tintOf": "glovecuff_crownwall"
+   "shapeOf": "glovecuff_crownwall"
   },
   "bootcuff_stormvane": {
    "name": "Stormvane Greave Top",
@@ -14468,7 +14468,7 @@
    "set": "stormvane",
    "fitWidth": true,
    "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
-   "tintOf": "bootcuff_crownwall"
+   "shapeOf": "bootcuff_crownwall"
   },
   "sallet_highmoor_redmarch": {
    "name": "Redmarch Sallet",

@@ -400,6 +400,6 @@ function frame(now = performance.now()) {
   }
   requestAnimationFrame(frame);
 }
-window.dungeonKit = { get plan() { return plan; }, get report() { return report; }, get stats() { return view3d?.stats; }, planPoint: (x, z) => planView.screenOf(x, z) };
+window.dungeonKit = { get plan() { return plan; }, get view() { return view3d; }, get report() { return report; }, get stats() { return view3d?.stats; }, planPoint: (x, z) => planView.screenOf(x, z) };
 void generate();
 requestAnimationFrame(frame);

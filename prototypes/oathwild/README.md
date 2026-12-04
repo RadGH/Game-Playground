@@ -264,6 +264,37 @@ touch or mouse) on an action-bar button opens the spellbook on that spell's card
 `.sb-detail`); a tap casts on release; a ground spell still starts placing on the press, a held spell has no long press.
 Tests: `tests/rules/terms.test.mjs` (no dead links), `tests/ui/terms-shots.mjs` (desktop + phone).
 
+## The Glowroot Caverns — the first Dungeon Kit dungeon (K1 + K4, 2026-12-04)
+
+**Why this one:** of the kit's three themes, the Glowroot Caverns fit the level curve and the map best: its goblins and
+troll are the Vale's own foes (every model already exists, only the boss is new), its band sits right where the Vale's
+story ends (~6) and under the Catacombs (6-8), and a cave belongs in the hills. The Sunken Keep's crypt floor would
+repeat the Catacombs' undead; Ashfang's Lair is 8-10 with a level-12 boss, past the cap.
+
+**How players find it:** the cave mouth is on Ogre Hill's south flank (Thornmere, chapter VII's land), at [509, 95]
+(point `vale-glowroot`, map place `glowroot_mouth`, the painted cave-mouth model). The Herbalist, once she is safe at
+the Mire Shrine, gives **The Glowroot Diggers** (level 5): find the mouth, go down, defeat Old Rootjaw. The world map's
+chapter list names it too.
+
+| Part | What it is |
+|---|---|
+| `data/dungeons/glowroot.json` | The spec: kit theme `glowroot-caverns`, seed 4, levels 5 / 6 / boss 7 (the kit's own are 4 / 6 / 8), links, labels, respawn minutes, the boss's reinforcements |
+| `tools/bake-dungeon.mjs` → `data/dungeons/glowroot.plan.json` | The kit plan baked once (every kit check must pass), so server and page load the same dungeon |
+| `js/world/dungeon/kit.js` | The baked plan → the game's dungeon (walk grid, gates, pather, packs); `place.js` makes it a region: camps with per-member levels, patrols, the ambush, kit loot as chests (hidden caches show only within 3.5 m) |
+| `server/dungeon-kit.js` | Server-authoritative play (the `dungeon` act, `wstate.dg`): the lever opens the troll's gate, the bar lifts from the deep side, a cracked wall opens to a search, keys and locked gates (none in this seed), traps go off as marked circles (rockfall, gas vent, tripwire, snare…) and re-arm in 25 s, the bat ambush springs when a hero comes close, patrols walk their corridors (`combat.js` wanderStep), the boss fight: the gate seals behind the party, phase two at half health brings three goblins and falling rock every 6.5 s, the gate opens again when the boss falls, the party wipes or he walks home |
+| Monsters | `deep_troll` (Old Rootjaw: the troll model, bigger, moss-green), and for the other kit dungeons `drake_whelp`, `drowned_lord`, `ashfang` (the drake and drowned-brute models recoloured) — stats, specials, elements, loot families |
+| Drawing | `render/dungeon-draw.js` kit branch: the kit's own builder (`dungeonkit/js/scene3d.js`, the same meshes as its review page) with a rock roof, the painted pieces (K4), the fire baked in; this file adds the light pool, flames, dust and the dungeon air |
+
+Also fixed on the way: every region room filled EVERY region's camps (Vale bandits snapped onto the Catacombs' floor) —
+`server/world.js populate` fills only the place's own; the Catacombs' surface exit stood in a column at seed 1 —
+`planDungeon` snaps entrances / exits with `walk.standAt`. The release needs `dungeonkit/js` on the droplet (added to
+the RGS `update_oathwild` ALLOW list, local commit).
+
+Tests: `tests/world/glowroot.test.mjs` (the bake is current and passes every kit check, every spawn fits, a hero walks
+mouth → boss only with the lever pulled), `tests/net/glowroot.test.mjs` (the whole dungeon through the real hub),
+`tests/ui/glowroot-walk.mjs` (desktop + phone: in, a pack fought, the lever with E, the boss wakes and the gate seals,
+frame times; shots in `shots/dungeon-k1/`).
+
 ## Regions (2026-11-27 — owner: "new regions, separated by travel points and loading screens … each zone a specific level bracket … I am reminded of never winter nights 2")
 
 Plan + every call: `docs/BRAINSTORM-2026-11-27-regions.md`. A hosted world holds several **regions**, each its own map

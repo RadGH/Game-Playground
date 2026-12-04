@@ -15,19 +15,11 @@
 // zones — they mark where things are, they do not stand in for monsters.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { loadHouseKit, atlasMaterial } from '../../housekit/js/build.js';
-import { CODE, TILE, regionMap, heightAt, tileOf, noise2, hashText, rngOf } from './grid.js';
-import { propParts, place } from './props.js';
+import { TILE, regionMap, heightAt, tileOf } from './grid.js';
+import { buildDungeonScene, tickFluids } from './scene3d.js';
+import { createMonsterModels } from './monsters3d.js';
 
-const CUT = 3.2;
 const ROLE_COLOR = { boss: '#ff4d5e', leader: '#ff9a3c', brute: '#e8664a', melee: '#e65a5a', ranged: '#f2c94c', caster: '#b67cff', skirmisher: '#5fd0c0', minion: '#c9a0a0' };
-// Biome Kit pieces: the size wanted (metres, along the kind's own measure)
-const BIOME_SIZE = {
-  bone_scatter: 1, beast_skull: 0.7, ribcage: 1.6, scree_patch: 2.6, rock_cluster: 2.2, mossy_boulder: 2.4, rock_spire: 3.4,
-  crystal_cluster: 1.3, giant_crystal: 4.6, mushroom_cluster: 0.7, glow_mushroom: 0.8, giant_mushroom: 4.2, broken_column: 2.4,
-  gravestone: 1.2, rune_stone: 1.3, skull_totem: 0.9, obsidian_shard: 1.6, lava_rock: 1.6, cliff_chunk: 3.6, standing_stone: 3.2,
-};
-
 export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium' } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'low' ? 1.25 : 1.5));
@@ -47,430 +39,76 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   const sun = new THREE.DirectionalLight('#ffe6c4', 0.5);
   sun.position.set(-60, 120, 40);
   scene.add(hemi, sun, sun.target);
-  const pool = Array.from({ length: 8 }, () => { const light = new THREE.PointLight('#ffb36b', 0, 14, 1.6); scene.add(light); return light; });
-  const bakeUniform = { value: 1 };
+  const pool = Array.from({ length: 8 }, () => { const light = new THREE.PointLight('#ffb36b', 0, 14, 2); scene.add(light); return light; });
+  let bakeUniform = { value: 1 };
   const world = new THREE.Group();
   scene.add(world);
-  let kit = null, material = null, plan = null, levelGroups = new Map(), disposables = [], markers = new Map(), flames = null, glows = null;
+  let plan = null, levelGroups = new Map(), disposables = [], markers = new Map(), flames = null, glows = null;
   let lightList = [], level = 'all', cutaway = true, lighting = 'torch', layers = { monsters: true, traps: true, events: true, objectives: true };
   let anim = null, poolTimer = 0, hero = null;
   const stats = { triangles: 0, meshes: 0, props: 0, lights: 0, buildMs: 0 };
 
-  // ------------------------------------------------------------ material: the House Kit atlas + baked light
-  function makeMaterial() {
-    const size = kit.texture.image?.width ?? kit.A.size;
-    const mat = atlasMaterial(kit.texture, size, kit.A);
-    const base = mat.onBeforeCompile;
-    mat.onBeforeCompile = (shader, r) => {
-      base(shader, r);
-      shader.uniforms.uBake = bakeUniform;
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute vec3 bake;\nvarying vec3 vBake;')
-        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvBake = bake;');
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vBake;\nuniform float uBake;')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vBake * uBake * diffuseColor.rgb;');
-    };
-    mat.customProgramCacheKey = () => 'dungeonkit-atlas-bake-v1';
-    return mat;
+  // ------------------------------------------------------------ monsters: Oathwild's own models (js/monsters3d.js), a few at a time
+  const monsterLooks = createMonsterModels();
+  let monsterBodies = [], ringFor = () => {};
+  async function placeMonsters(expected) {
+    const group = markers.get('monsters');
+    for (const pack of plan.encounters ?? []) for (const m of pack.members) {
+      if (plan !== expected) return;
+      const body = await monsterLooks.make(m.monster, { boss: !!m.boss });
+      if (plan !== expected || !group) { body && disposeBody(body); return; }
+      if (!body) { ringFor(m, pack); continue; }
+      body.group.position.set(m.at[0], m.at[1], m.at[2]);
+      body.group.rotation.y = m.facing ?? 0;
+      body.group.userData.area = pack.area;
+      group.add(body.group);
+      monsterBodies.push(body);
+      stats.monsters = monsterBodies.length;
+    }
+    applyLevel();
   }
+  const disposeBody = b => b.group.traverse(o => { if (o.isMesh) { o.geometry?.dispose?.(); } });
 
-  // ------------------------------------------------------------ build
+  // ------------------------------------------------------------ build: the shared builder (js/scene3d.js — the same meshes Oathwild draws)
+  let scene3d = null;
   async function setPlan(next, purposes) {
+    void purposes;
     const t0 = performance.now();
     clear();
     plan = next;
     if (!plan?.grid) return stats;
-    kit ??= await loadHouseKit({ quality });
-    material ??= makeMaterial();
-    if (plan !== next) return stats;
-    const grid = plan.grid, { cols, rows } = grid;
-    const region = regionMap(grid);
-    const style = { wall: 'ashlar-grey', floor: 'flagstones', trim: 'dressed', column: 'limestone', wallTint: '#b3ada2', floorTint: '#a39d92',
-      outdoorFloor: 'soil', outdoorTint: '#8d8068', cliff: 'granite', fog: '#0d0f13', ...(plan.style ?? {}) };
-    const look = { trim: style.trim, trimTint: '#cfc8bb', wall: style.wall, wallTint: style.wallTint };
-    const cloth = { keep: '#7e2f2a', cavern: '#3e5a3a', lair: '#5a1f1c', catacombs: '#3d2f4a' }[plan.theme] ?? '#7e2f2a';
+    const built = await buildDungeonScene(plan, { quality });
+    if (plan !== next) { built.dispose(); return stats; }
+    scene3d = built;
+    bakeUniform = built.bake;
+    const style = { fog: '#0d0f13', ...(plan.style ?? {}) };
     scene.background = new THREE.Color(style.fog);
     hemi.color.set(style.fill ?? '#9fb0d0');
     scene.fog = new THREE.Fog(style.fog, 60, 420);
-    const roomOfTile = t => { const v = region[t]; return v < 0 ? null : v < grid.rooms.length ? grid.rooms[v] : null; };
-    const corridorOf = t => { const v = region[t]; return v >= grid.rooms.length ? grid.corridors[v - grid.rooms.length] : null; };
-    const levelOfTile = t => roomOfTile(t)?.level ?? corridorOf(t)?.level ?? 1;
-    const shapeOf = t => {
-      const room = roomOfTile(t);
-      if (room) return room.shape ?? 'rect';
-      const c = corridorOf(t);
-      if (!c) return 'rect';
-      const a = grid.rooms.find(r => r.id === c.a), b = grid.rooms.find(r => r.id === c.b);
-      if ((a.shape ?? 'rect') === 'outdoor' && (b.shape ?? 'rect') === 'outdoor') return 'outdoor';
-      return (a.shape === 'rect' || b.shape === 'rect' || !a.shape || !b.shape) && !style.cave ? 'rect' : 'cave';
-    };
-    const stairOf = new Int16Array(cols * rows).fill(-1);
-    grid.stairs.forEach((s, j) => { for (let k = s.tiles.z; k < s.tiles.z + s.tiles.h; k++) for (let i = s.tiles.x; i < s.tiles.x + s.tiles.w; i++) stairOf[k * cols + i] = j; });
-    const pitOf = new Map();
-    for (const f of grid.features.filter(f => f.kind === 'pit' || f.kind === 'chasm')) for (const t of f.cells ?? []) pitOf.set(t, f);
-    const levels = new Map();
-    const L = n => {
-      if (!levels.has(n)) levels.set(n, { lower: [], upper: [], biome: [], trees: [], lava: [], water: [] });
-      return levels.get(n);
-    };
-    const open = t => t >= 0 && grid.cells[t] !== CODE.ROCK;
-    const floorish = c => c === CODE.FLOOR || c === CODE.GATE || c === CODE.SECRET;
-    const tint = (hex, amount) => { const c = new THREE.Color(hex); c.multiplyScalar(amount); return `#${c.getHexString()}`; };
-    const roomTint = new Map(grid.rooms.map(r => [r.id, 0.9 + (hashText(r.id) % 1000) / 1000 * 0.16]));
-
-    // floors: runs along each row of the same height and look
-    for (let k = 0; k < rows; k++) {
-      let i = 0;
-      while (i < cols) {
-        const t = k * cols + i;
-        if (!floorish(grid.cells[t]) || stairOf[t] >= 0) { i++; continue; }
-        const y = grid.heights[t], shape = shapeOf(t), reg = region[t];
-        let j = i + 1;
-        void reg;
-        const room = roomOfTile(t);
-        const amount = room ? roomTint.get(room.id) : 0.86;
-        const m = shape === 'outdoor' ? style.outdoorFloor : style.floor;
-        const baseTint = shape === 'outdoor' ? style.outdoorTint : style.floorTint;
-        L(levelOfTile(t)).lower.push({ s: 'box', w: (j - i) * TILE, h: 0.4, d: TILE, p: [(i + j) / 2 * TILE, y - 0.2, (k + 0.5) * TILE], r: [0, 0, 0], m, t: tint(baseTint, amount) });
-        i = j;
-      }
+    for (const [n, rec] of built.levels) {
+      rec.group.userData.trees = rec.trees;
+      world.add(rec.group);
+      levelGroups.set(n, rec.group);
     }
-    // ramps: one tilted slab each, with a kerb down each side
-    for (const s of grid.stairs) {
-      const [x0, z0, x1, z1] = s.rect, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-      const slope = s.sign * (s.y1 - s.y0) / s.len, angle = Math.atan(slope), ym = (s.y0 + s.y1) / 2;
-      const length = Math.hypot(s.len, s.y1 - s.y0);
-      const lv = L(Math.max(s.from, s.to));
-      if (s.axis === 'x') lv.lower.push({ s: 'box', w: length, h: 0.4, d: z1 - z0, p: [cx, ym - 0.2, cz], r: [0, 0, angle], m: style.floor, t: tint(style.floorTint, 0.82) });
-      else lv.lower.push({ s: 'box', w: x1 - x0, h: 0.4, d: length, p: [cx, ym - 0.2, cz], r: [-angle, 0, 0], m: style.floor, t: tint(style.floorTint, 0.82) });
-      // steps cut across the slope every 1 m so it reads as stairs from above (proud of the slab: no shared plane)
-      for (let a = 0.5; a < s.len; a += 1) {
-        const c = (s.sign > 0 ? s.start : s.start - s.len) + a;
-        const x = s.axis === 'x' ? c : cx, z = s.axis === 'x' ? cz : c;
-        const y = ym + (c - (s.axis === 'x' ? cx : cz)) * slope;
-        lv.lower.push({ s: 'box', w: s.axis === 'x' ? 0.08 : x1 - x0 - 0.2, h: 0.06, d: s.axis === 'x' ? z1 - z0 - 0.2 : 0.08, p: [x, y + 0.01, z], r: [0, 0, 0], m: style.trim, t: '#8c857a' });
-      }
-    }
-    // pits: dark sides down, a bottom, and lava / water surfaces as their own meshes
-    for (const [t, f] of pitOf) {
-      const [x, z] = [(t % cols + 0.5) * TILE, (Math.floor(t / cols) + 0.5) * TILE];
-      const y = grid.heights[t], depth = Math.min(f.depth ?? 4, 6), lv = L(levelOfTile(t));
-      lv.lower.push({ s: 'box', w: TILE, h: 0.4, d: TILE, p: [x, y - depth - 0.2, z], r: [0, 0, 0], m: f.fluid === 'lava' ? 'charcoal' : style.wall, t: f.fluid === 'lava' ? '#5a2a1a' : '#3a3c40' });
-      if (f.fluid === 'lava') lv.lava.push([x, y - 0.9, z]);
-      else if (f.fluid === 'water') lv.water.push([x, y - 0.45, z]);
-      for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const n = t + dk * cols + di;
-        if (!floorish(grid.cells[n])) continue;
-        lv.lower.push({ s: 'box', w: di ? 0.3 : TILE, h: depth, d: dk ? 0.3 : TILE, p: [x + di * (TILE / 2 - 0.15), y - depth / 2 - 0.01, z + dk * (TILE / 2 - 0.15)], r: [0, 0, 0], m: style.wall, t: '#5e5c58' });
-      }
-    }
-    // walls: runs of edges where open floor meets rock
-    const wallRun = (t0, count, side) => {
-      const t = t0, i = t % cols, k = Math.floor(t / cols);
-      const shape = shapeOf(t), y = stairOf[t] >= 0 ? heightAt(grid, (i + 0.5) * TILE, (k + 0.5) * TILE) : grid.heights[t];
-      const pit = pitOf.get(t), bottom = pit ? y - Math.min(pit.depth ?? 4, 6) : y - 0.6;
-      const [di, dk] = side, horizontal = dk !== 0;
-      const ceil = Math.max(6, grid.ceiling[t] || 8);
-      const thick = shape === 'rect' ? 0.8 : shape === 'outdoor' ? 2.4 : 1.6;
-      const lv = L(levelOfTile(t));
-      const pieces = shape === 'rect' ? Array.from({ length: count }, (_, s) => [s, 1]) : splitRun(count, hashText(`${t0}`));
-      for (const [start, len] of pieces) {
-        const along0 = (horizontal ? i : k) + start, mid = (along0 + len / 2) * TILE;
-        const n = noise2(along0 * 0.7, (horizontal ? k : i) * 0.7 + di * 3 + dk * 5, 77);
-        const out = shape === 'rect' ? 0 : 0.15 + n * 0.55;
-        const edge = horizontal ? (k + (dk > 0 ? 1 : 0)) * TILE : (i + (di > 0 ? 1 : 0)) * TILE;
-        const centreAcross = edge + (horizontal ? dk : di) * (thick / 2 + out);
-        const lowTop = shape === 'rect' ? CUT : shape === 'outdoor' ? 1.2 + n : CUT - 0.3 + n * 0.9;
-        const fullTop = shape === 'outdoor' ? lowTop : ceil;
-        const m = shape === 'outdoor' ? style.cliff : style.wall;
-        const t1 = shape === 'outdoor' ? tint('#a39e94', 0.85 + n * 0.25) : tint(style.wallTint, shape === 'rect' ? 1 : 0.78 + n * 0.3);
-        const ry = shape === 'rect' ? 0 : (n - 0.5) * 0.1;
-        const at = (h0, h1) => horizontal ? [mid + shift, (h0 + h1) / 2, centreAcross] : [centreAcross, (h0 + h1) / 2, mid];
-        // a rect run's first and last pieces reach into the corner (horizontal runs only, so corners never overlap)
-        const first = start === 0, last = start + len === count;
-        const grow = shape !== 'rect' ? 0.6 : horizontal ? (first ? thick : 0) + (last ? thick : 0) : 0;
-        const shift = shape !== 'rect' || !horizontal ? 0 : ((last ? thick : 0) - (first ? thick : 0)) / 2;
-        const dims = h => horizontal ? { w: len * TILE + grow, h, d: thick } : { w: thick, h, d: len * TILE + grow };
-        const lowH = y + lowTop - bottom;
-        lv.lower.push({ s: 'box', ...dims(lowH), p: at(bottom, y + lowTop), r: [0, ry, 0], m, t: t1, top: [shape === 'rect' ? style.trim : m, shape === 'rect' ? '#d4cdc0' : t1] });
-        if (fullTop > lowTop) lv.upper.push({ s: 'box', ...dims(fullTop - lowTop + 0.02), p: at(y + lowTop - 0.01, y + fullTop + 0.01), r: [0, ry, 0], m, t: t1 });
-        if (shape === 'rect') {
-          // skirting: a trim band standing 6 cm proud of the wall at its foot
-          const sk = horizontal ? [mid, y + 0.18, edge + dk * -0.03] : [edge + di * -0.03, y + 0.18, mid];
-          lv.lower.push({ s: 'box', w: horizontal ? len * TILE : 0.12, h: horizontal ? 0.36 : 0.39, d: horizontal ? 0.12 : len * TILE, p: [sk[0], sk[1] + (horizontal ? 0 : 0.015), sk[2]], r: [0, 0, 0], m: style.trim, t: '#c4bdb0' });
-        } else {
-          // rocks along rough walls (half sunk into the rock side) so caves and cliffs read as stone, not masonry
-          for (let s = 0; s < len; s += shape === 'outdoor' ? 2 : 1.5) {
-            const along = (along0 + s + 0.5) * TILE, m2 = noise2(along * 0.37, edge * 0.37, 91);
-            const bx = horizontal ? along : edge + di * (0.35 + out), bz = horizontal ? edge + dk * (0.35 + out) : along;
-            const kind = shape === 'outdoor' ? (m2 > 0.5 ? 'cliff_chunk' : 'mossy_boulder') : (m2 > 0.62 ? 'mossy_boulder' : 'rock_cluster');
-            const size = shape === 'outdoor' ? 5 + m2 * 4 : 2.6 + m2 * 2.2;
-            lv.biome.push({ kind, look: Math.floor(m2 * 3) % 3, x: bx, y: y - 0.3, z: bz, rot: m2 * 9, scale: size, tone: shape === 'outdoor' ? '#b5aa98' : style.rockTone ?? '#8f8a84' });
-          }
-        }
-      }
-    };
-    for (const [di, dk] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-      const horizontal = dk !== 0;
-      const outer = horizontal ? rows : cols, inner = horizontal ? cols : rows;
-      for (let a = 0; a < outer; a++) {
-        let b = 0;
-        while (b < inner) {
-          const tileAt = q => horizontal ? a * cols + q : q * cols + a;
-          const t = tileAt(b);
-          const ni = (t % cols) + di, nk = Math.floor(t / cols) + dk;
-          const rock = ni < 0 || nk < 0 || ni >= cols || nk >= rows || grid.cells[nk * cols + ni] === CODE.ROCK;
-          if (!open(t) || !rock) { b++; continue; }
-          const y = grid.heights[t], reg = region[t], stair = stairOf[t] >= 0;
-          let c = b + 1;
-          while (!stair && c < inner) {
-            const u = tileAt(c);
-            const ui = (u % cols) + di, uk = Math.floor(u / cols) + dk;
-            const urock = ui < 0 || uk < 0 || ui >= cols || uk >= rows || grid.cells[uk * cols + ui] === CODE.ROCK;
-            if (!open(u) || !urock || grid.heights[u] !== y || region[u] !== reg || stairOf[u] >= 0 || pitOf.has(u) !== pitOf.has(t)) break;
-            c++;
-          }
-          wallRun(t, c - b, [di, dk]);
-          b = c;
-        }
-      }
-    }
-    // columns and stalagmites (cut at the cutaway line like the walls)
-    for (const c of grid.columns) {
-      const t = tileOf(grid, c.x, c.z), y = grid.heights[t], lv = L(levelOfTile(t)), h = c.h ?? 10;
-      if (c.kind === 'stalagmite') {
-        lv.lower.push({ s: 'cyl', rt: c.r * 0.55, rb: c.r * 1.15, h: CUT + 0.4, n: 9, p: [c.x, y + (CUT + 0.4) / 2 - 0.2, c.z], r: [0, c.x, 0], m: style.wall, t: tint(style.wallTint, 0.85) });
-        lv.upper.push({ s: 'cone', rb: c.r * 0.55, h: Math.max(1, h * 0.45 - CUT), n: 9, p: [c.x, y + CUT + Math.max(1, h * 0.45 - CUT) / 2, c.z], r: [0, 0, 0], m: style.wall, t: tint(style.wallTint, 0.85) });
-        lv.upper.push({ s: 'cone', rb: c.r * 0.8, h: h * 0.4, n: 9, p: [c.x + 0.3, y + h - h * 0.2, c.z], r: [Math.PI, 0, 0], m: style.wall, t: tint(style.wallTint, 0.75) });
-      } else {
-        lv.lower.push({ s: 'box', w: c.r * 2.6, h: 0.5, d: c.r * 2.6, p: [c.x, y + 0.25, c.z], r: [0, 0, 0], m: style.trim, t: '#cfc8bb' });
-        lv.lower.push({ s: 'cyl', rt: c.r, rb: c.r * 1.05, h: CUT - 0.5, n: 14, p: [c.x, y + 0.5 + (CUT - 0.5) / 2, c.z], r: [0, 0, 0], m: style.column, t: '#cfc9bd' });
-        lv.upper.push({ s: 'cyl', rt: c.r * 0.95, rb: c.r, h: h - CUT - 0.8, n: 14, p: [c.x, y + CUT + (h - CUT - 0.8) / 2, c.z], r: [0, 0, 0], m: style.column, t: '#cfc9bd' });
-        lv.upper.push({ s: 'box', w: c.r * 2.8, h: 0.8, d: c.r * 2.8, p: [c.x, y + h - 0.4, c.z], r: [0, 0, 0], m: style.trim, t: '#cfc8bb' });
-      }
-    }
-    // door frames, portcullises, secret doors, levers and keys
-    for (const door of grid.doors) {
-      const room = grid.rooms.find(r => r.id === door.room);
-      if ((room.shape ?? 'rect') !== 'rect') continue;
-      const t = tileOf(grid, door.at[0] - Math.sin(door.facing), door.at[1] - Math.cos(door.facing));
-      const y = t >= 0 ? grid.heights[t] : room.y, lv = L(room.level);
-      const ax = Math.cos(door.facing), az = -Math.sin(door.facing);
-      for (const s of [-1, 1]) {
-        const x = door.at[0] + ax * s * (door.width / 2 + 0.35), z = door.at[1] + az * s * (door.width / 2 + 0.35);
-        lv.lower.push({ s: 'box', w: 0.7, h: CUT + 0.25, d: 1.1, p: [x, y + (CUT + 0.25) / 2, z], r: [0, door.facing, 0], m: style.trim, t: '#d2cbbe' });
-        lv.upper.push({ s: 'box', w: 0.7, h: 2.2, d: 1.1, p: [x, y + CUT + 1.1 + 0.25, z], r: [0, door.facing, 0], m: style.trim, t: '#d2cbbe' });
-      }
-      lv.upper.push({ s: 'box', w: door.width + 1.6, h: 0.8, d: 1.2, p: [door.at[0], y + 5.4, door.at[1]], r: [0, door.facing, 0], m: style.trim, t: '#d2cbbe' });
-    }
-    for (const f of grid.features) {
-      if (!f.at) continue;
-      const t = tileOf(grid, f.at[0], f.at[1]);
-      const y = t >= 0 ? (stairOf[t] >= 0 ? heightAt(grid, f.at[0], f.at[1]) : grid.heights[t]) : 0, lv = L(t >= 0 ? levelOfTile(t) : 1);
-      if (f.kind === 'gate') {
-        const ax = Math.cos(f.facing), az = -Math.sin(f.facing), bars = Math.round(f.width / 0.45);
-        for (let b = 0; b <= bars; b++) {
-          const o = -f.width / 2 + b * f.width / bars, x = f.at[0] + ax * o, z = f.at[1] + az * o;
-          lv.lower.push({ s: 'cyl', rt: 0.05, rb: 0.05, h: CUT, n: 5, p: [x, y + CUT / 2, z], r: [0, 0, 0], m: 'iron', t: f.opens === 'bar' ? '#6a5a4a' : '#6a6a70' });
-          lv.upper.push({ s: 'cyl', rt: 0.05, rb: 0.05, h: 1.4, n: 5, p: [x, y + CUT + 0.7, z], r: [0, 0, 0], m: 'iron', t: '#6a6a70' });
-        }
-        for (const h of [0.6, 2.2]) lv.lower.push({ s: 'box', w: f.width, h: 0.1, d: 0.12, p: [f.at[0], y + h, f.at[1]], r: [0, f.facing + Math.PI / 2 - Math.PI / 2, 0], m: 'iron', t: '#5a5a60' });
-        if (f.opens === 'bar') lv.lower.push({ s: 'box', w: f.width + 0.6, h: 0.3, d: 0.3, p: [f.at[0], y + 1.4, f.at[1]], r: [0, f.facing, 0], m: 'planks', t: '#6a4f36' });
-      } else if (f.kind === 'secret') {
-        lv.lower.push({ s: 'box', w: f.width, h: CUT, d: 0.6, p: [f.at[0], y + CUT / 2, f.at[1]], r: [0, f.facing, 0], m: style.wall, t: tint(style.wallTint, 0.94) });
-        lv.lower.push({ s: 'box', w: 0.05, h: CUT - 0.4, d: 0.64, p: [f.at[0], y + CUT / 2, f.at[1]], r: [0, f.facing, 0], m: 'charcoal', t: '#2a2624' });
-      } else if (f.kind === 'lever' || f.kind === 'key') {
-        lv.lower.push(...place(propParts(f.kind, { look, rng: rngOf(1), S: kit.S, cloth }), [f.at[0], y, f.at[1]], f.facing ?? 0));
-      }
-    }
-    // dressing: House Kit-built pieces, Biome Kit pieces, Tree Kit trees
-    for (const a of plan.assets) {
-      const t = tileOf(grid, a.at[0], a.at[2]);
-      const lv = L(t >= 0 ? levelOfTile(t) : 1);
-      if (a.kit === 'biomekit') {
-        const size = BIOME_SIZE[a.art] ?? 1;
-        lv.biome.push({ kind: a.art, look: a.seed % 3, x: a.at[0], y: a.at[1], z: a.at[2], rot: a.facing, scale: size * (a.scale ?? 1) });
-      } else if (a.kit === 'treekit') lv.trees.push(a);
-      else {
-        const rng = rngOf(a.seed);
-        lv.lower.push(...place(propParts(a.kind, { look, rng, S: kit.S, cloth }), a.at, a.facing));
-      }
-    }
-    for (const item of plan.loot ?? []) {
-      if (item.feature) continue;
-      const t = tileOf(grid, item.at[0], item.at[2]);
-      L(t >= 0 ? levelOfTile(t) : 1).lower.push(...place(propParts(item.kind, { look, rng: rngOf(hashText(item.id)), tier: item.tier, S: kit.S, cloth }), item.at, item.facing ?? 0));
-    }
-    for (const light of (plan.lights ?? []).filter(l => l.kind === 'torch')) {
-      const t = tileOf(grid, light.at[0], light.at[2]);
-      L(t >= 0 ? levelOfTile(t) : 1).lower.push(...place(propParts('torch', { look, rng: rngOf(1), S: kit.S }), light.at, light.facing ?? 0));
-    }
-    // the review's own markers come later; now the geometry
-    lightList = (plan.lights ?? []).filter(l => l.kind !== 'sun');
-    const outdoorTiles = new Uint8Array(cols * rows);
-    for (let t = 0; t < outdoorTiles.length; t++) if (open(t) && shapeOf(t) === 'outdoor') outdoorTiles[t] = 1;
-    const baker = makeBaker(grid, lightList, outdoorTiles);
-    const [{ buildProps }, { PROPS }] = await Promise.all([import('../../biomekit/js/build.js'), import('../../biomekit/js/data.js')]);
-    // Biome Kit geometry is built at the kind's reference size: scale = wanted size ÷ reference (or the scale itself)
-    for (const lv of levels.values()) for (const item of lv.biome) {
-      const P = PROPS.kinds[item.kind];
-      item.scale = P ? (P.sizeIs === 'scale' ? item.scale : item.scale / P.ref) : item.scale;
-    }
-    if (plan !== next) return stats;
-    for (const [n, lv] of [...levels].sort((p, q) => p[0] - q[0])) {
-      const group = new THREE.Group();
-      group.name = `level ${n}`;
-      group.userData.level = n;
-      for (const [name, parts] of [['lower', lv.lower], ['upper', lv.upper]]) {
-        if (!parts.length) continue;
-        const sink = kit.sink();
-        kit.addParts(sink, parts, null);
-        const geometry = sink.geometry();
-        geometry.setAttribute('bake', new THREE.BufferAttribute(baker(geometry), 3));
-        const mesh = new THREE.Mesh(geometry, material);
-        mesh.name = `${name} ${n}`;
-        mesh.userData.kind = name;
-        mesh.matrixAutoUpdate = false;
-        group.add(mesh);
-        disposables.push(geometry);
-        stats.triangles += sink.triangles;
-      }
-      if (lv.biome.length) {
-        const built = buildProps(lv.biome, { quality });
-        built.group.userData.kind = 'biome';
-        group.add(built.group);
-        disposables.push(built);
-        stats.props += built.stats.props;
-      }
-      if (lv.lava.length) group.add(surface(lv.lava, lavaMaterial));
-      if (lv.water.length) group.add(surface(lv.water, waterMaterial));
-      group.userData.trees = lv.trees;
-      world.add(group);
-      levelGroups.set(n, group);
-    }
+    // the gates, bars and hidden doors stand as the plan starts them (shut); levers lie back
+    for (const g of built.movers.gates) if (g.f.open) g.mesh.position.y = g.y0 + g.lift;
+    lightList = built.lights;
     buildMarkers();
     buildFlames();
     hero = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1, 4, 10), new THREE.MeshStandardMaterial({ color: '#79e5c6', emissive: '#2a6a5a', roughness: 0.5 }));
     hero.visible = false;
     world.add(hero);
     disposables.push(hero.geometry, hero.material);
+    Object.assign(stats, built.stats);
     stats.meshes = 0;
     world.traverse(o => { if (o.isMesh) stats.meshes++; });
-    stats.lights = lightList.length;
     stats.buildMs = Math.round(performance.now() - t0);
     applyLevel();
     applyLighting();
     frameAll(false);
-    plantTrees(next);
+    built.plantTrees(() => plan === next);
+    placeMonsters(next);
     return stats;
-  }
-
-  function surface(points, mat) {
-    const geometry = new THREE.PlaneGeometry(TILE + 0.02, TILE + 0.02);
-    geometry.rotateX(-Math.PI / 2);
-    const mesh = new THREE.InstancedMesh(geometry, mat, points.length);
-    const m = new THREE.Matrix4();
-    points.forEach((p, i) => mesh.setMatrixAt(i, m.makeTranslation(p[0], p[1], p[2])));
-    mesh.userData.kind = 'fluid';
-    disposables.push(geometry);
-    return mesh;
-  }
-  const lavaUniform = { value: 0 };
-  const lavaMaterial = new THREE.MeshBasicMaterial({ color: '#ff6a2a' });
-  lavaMaterial.onBeforeCompile = shader => {
-    shader.uniforms.uTime = lavaUniform;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform float uTime;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float wave = sin(vW.x * 0.9 + uTime * 0.7) * sin(vW.z * 0.8 - uTime * 0.5) + sin((vW.x + vW.z) * 0.35 + uTime * 0.3);
-        diffuseColor.rgb = mix(vec3(0.55, 0.08, 0.02), vec3(1.0, 0.62, 0.18), smoothstep(-1.2, 1.6, wave));`);
-  };
-  lavaMaterial.customProgramCacheKey = () => 'dungeonkit-lava';
-  const waterMaterial = new THREE.MeshStandardMaterial({ color: '#16303a', roughness: 0.08, metalness: 0.4, transparent: true, opacity: 0.88 });
-
-  async function plantTrees(expected) {
-    const trees = [...levelGroups.values()].flatMap(g => g.userData.trees.map(a => ({ a, g })));
-    if (!trees.length) return;
-    const { makeTree } = await import('../../treekit/js/kit.js');
-    // a few at a time, yielding between, so a phone stays responsive while the valley fills in
-    for (const { a, g } of trees.slice(0, quality === 'low' ? 12 : 18)) {
-      await new Promise(resolve => setTimeout(resolve, 30));
-      if (plan !== expected) return;
-      try {
-        const tree = await makeTree(a.art, { seed: a.seed, height: (a.h ?? 10) * (a.scale ?? 1), quality: 'low', shadows: false });
-        if (plan !== expected) { tree.userData.dispose?.(); return; }
-        tree.position.set(...a.at);
-        tree.rotation.y = a.facing;
-        tree.userData.kind = 'tree';
-        g.add(tree);
-        disposables.push({ dispose: () => tree.userData.dispose?.() });
-      } catch (error) { console.warn('tree', error); }
-    }
-  }
-
-  // ------------------------------------------------------------ baked light (per vertex, tile line of sight)
-  function makeBaker(grid, lights, outdoor) {
-    const { cols, rows } = grid;
-    const cell = 12, buckets = new Map();
-    lights.forEach((light, index) => {
-      const r = light.radius;
-      for (let gz = Math.floor((light.at[2] - r) / cell); gz <= Math.floor((light.at[2] + r) / cell); gz++)
-        for (let gx = Math.floor((light.at[0] - r) / cell); gx <= Math.floor((light.at[0] + r) / cell); gx++) {
-          const key = gx * 100003 + gz;
-          if (!buckets.has(key)) buckets.set(key, []);
-          buckets.get(key).push(index);
-        }
-    });
-    const colours = lights.map(l => new THREE.Color(l.color).convertSRGBToLinear());
-    const lightTile = lights.map(l => tileOf(grid, l.at[0] - Math.sin(l.facing ?? 0) * (l.kind === 'torch' ? 0.6 : 0), l.at[2] - Math.cos(l.facing ?? 0) * (l.kind === 'torch' ? 0.6 : 0)));
-    const seen = new Map();
-    const sight = (li, t) => {
-      const key = li * 1e6 + t;
-      if (seen.has(key)) return seen.get(key);
-      const a = lightTile[li];
-      let ok = a >= 0;
-      if (ok) {
-        let x0 = a % cols, z0 = Math.floor(a / cols);
-        const x1 = t % cols, z1 = Math.floor(t / cols), dx = Math.abs(x1 - x0), dz = Math.abs(z1 - z0), sx = x0 < x1 ? 1 : -1, sz = z0 < z1 ? 1 : -1;
-        let err = dx - dz;
-        while (x0 !== x1 || z0 !== z1) {
-          if (grid.cells[z0 * cols + x0] === CODE.ROCK) { ok = false; break; }
-          const e2 = 2 * err;
-          if (e2 > -dz) { err -= dz; x0 += sx; }
-          if (e2 < dx) { err += dx; z0 += sz; }
-        }
-      }
-      seen.set(key, ok);
-      return ok;
-    };
-    const sky = new THREE.Color('#d8cdb8').convertSRGBToLinear();
-    return geometry => {
-      const pos = geometry.getAttribute('position'), nrm = geometry.getAttribute('normal');
-      const out = new Float32Array(pos.count * 3);
-      for (let v = 0; v < pos.count; v++) {
-        const nx = nrm.getX(v), ny = nrm.getY(v), nz = nrm.getZ(v);
-        const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
-        // the tile in front of the face (walls look back into the room they face)
-        const t = tileOf(grid, x + nx * 0.6, z + nz * 0.6);
-        if (t < 0 || t >= cols * rows) continue;
-        let r = 0, g = 0, b = 0;
-        if (outdoor[t]) { const up = 0.55 + 0.45 * Math.max(0, ny); r += sky.r * up * 0.8; g += sky.g * up * 0.8; b += sky.b * up * 0.8; }
-        const list = buckets.get(Math.floor(x / cell) * 100003 + Math.floor(z / cell));
-        if (list) for (const li of list) {
-          const light = lights[li];
-          const lx = light.at[0] - x, ly = light.at[1] - y, lz = light.at[2] - z, d = Math.hypot(lx, ly, lz);
-          if (d >= light.radius) continue;
-          const face = d > 0.01 ? Math.max(0, (lx * nx + ly * ny + lz * nz) / d) : 1;
-          if (face <= 0.02 || !sight(li, t)) continue;
-          const fall = (1 - d / light.radius) ** 2 * light.intensity * (0.35 + 0.65 * face) * 1.6;
-          r += colours[li].r * fall; g += colours[li].g * fall; b += colours[li].b * fall;
-        }
-        out[v * 3] = Math.min(r, 2.2); out[v * 3 + 1] = Math.min(g, 2.2); out[v * 3 + 2] = Math.min(b, 2.2);
-      }
-      return out;
-    };
   }
 
   // ------------------------------------------------------------ flames and glows: two point clouds
@@ -519,11 +157,12 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
     const groupFor = kind => { const g = new THREE.Group(); g.userData.kind = kind; world.add(g); markers.set(kind, g); return g; };
     const basic = (color, opacity = 1) => { const m = new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, fog: false }); disposables.push(m); return m; };
     const monsters = groupFor('monsters');
-    for (const pack of plan.encounters ?? []) for (const m of pack.members) {
+    // (the monsters themselves are Oathwild's models, placed by placeMonsters; a ring stands in only for an id with none)
+    ringFor = (m, pack) => {
       const color = ROLE_COLOR[m.role] ?? ROLE_COLOR.melee, size = m.boss ? 2.6 : m.lead ? 1.4 : 1;
       const r = new THREE.Mesh(ring, basic(color)); r.position.set(m.at[0], m.at[1] + 0.06, m.at[2]); r.scale.setScalar(size); r.userData.area = pack.area; monsters.add(r);
       const p = new THREE.Mesh(pin, basic(color)); p.position.set(m.at[0], m.at[1] + (m.boss ? 3.4 : 2.0), m.at[2]); p.scale.setScalar(m.boss ? 2 : 1); p.userData.area = pack.area; p.userData.bob = true; monsters.add(p);
-    }
+    };
     for (const pack of (plan.encounters ?? []).filter(p => p.route)) {
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pack.route.map(p => new THREE.Vector3(p[0], p[1] + 0.12, p[2]))), new THREE.LineDashedMaterial({ color: '#ff9a7a', dashSize: 1, gapSize: 0.6, fog: false }));
       line.computeLineDistances(); disposables.push(line.geometry, line.material); monsters.add(line);
@@ -560,6 +199,8 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
     anim = null;
     for (const d of disposables) d.dispose?.();
     disposables = [];
+    scene3d?.dispose(); scene3d = null;
+    monsterBodies = [];
     world.clear();
     levelGroups = new Map();
     markers = new Map();
@@ -655,7 +296,7 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   });
 
   // ------------------------------------------------------------ frame
-  let last = performance.now(), time = 0;
+  let last = performance.now(), time = 0, animT = 0;
   const near = new THREE.Vector3();
   function render(session = null) {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000);
@@ -672,7 +313,7 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
       if (anim.t >= 1) anim = null;
     }
     controls.update();
-    lavaUniform.value = time;
+    tickFluids(time);
     // flicker: one colour write per flame, hidden ones go black (never removed: rule 29)
     for (const points of [flames, glows]) {
       if (!points) continue;
@@ -684,6 +325,9 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
       col.needsUpdate = true;
     }
     for (const group of markers.values()) for (const child of group.children) if (child.userData.bob) child.position.y += Math.sin(time * 3 + child.position.x) * 0.004;
+    // the monsters breathe (their idle clips), at most every other frame and only the shown ones
+    animT += dt;
+    if (animT > 0.033) { for (const b of monsterBodies) if (b.group.visible && b.group.parent?.visible) b.update(animT); animT = 0; }
     // the light pool follows the camera's target
     poolTimer -= dt;
     if (poolTimer <= 0 && lightList.length) {
@@ -694,10 +338,12 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
       pool.forEach((light, i) => {
         const c = candidates[i];
         if (!c || lighting === 'day') { light.intensity = 0; return; }
-        light.position.set(c.l.at[0] + Math.sin(c.l.facing ?? 0) * 0.4, c.l.at[1] + 0.3, c.l.at[2] + Math.cos(c.l.facing ?? 0) * 0.4);
+        // (a fire's light hangs above its bowl, a torch's out from its wall: never inside the piece it stands on)
+        const lift = ['brazier', 'campfire', 'hearth'].includes(c.l.kind) ? 1.1 : 0.3;
+        light.position.set(c.l.at[0] + Math.sin(c.l.facing ?? 0) * 0.5, c.l.at[1] + lift, c.l.at[2] + Math.cos(c.l.facing ?? 0) * 0.5);
         light.color.set(c.l.color);
         light.distance = c.l.radius * 1.2;
-        light.userData.base = c.l.intensity * 14;
+        light.userData.base = c.l.intensity * 9;
         light.userData.flicker = c.l.flicker;
       });
     }
@@ -719,10 +365,3 @@ export function createDungeonView(canvas, { onPick = () => {}, quality = 'medium
   };
 }
 
-/** Rough walls: a run of edges split into pieces of 1-3 tiles (same split for the same run). */
-function splitRun(count, seed) {
-  const rng = rngOf(seed), out = [];
-  let at = 0;
-  while (at < count) { const len = Math.min(count - at, rng.int(1, 3)); out.push([at, len]); at += len; }
-  return out;
-}

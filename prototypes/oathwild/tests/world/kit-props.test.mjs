@@ -123,7 +123,8 @@ test('every placed scenery id resolves to a kit builder, a shared kit or a kept 
     const a = ROW.get(id);
     if (!a) { bad.push(`${id}: no art row`); continue; }
     if (a.status === 'deprecated') bad.push(`${id}: placed but deprecated`);
-    else if (a.status === 'ready' && !KEEP_FAL.includes(id)) bad.push(`${id}: placed on a fal GLB that is not one of the six kept`);
+    // (a ready row built by a kit — the Dungeon Kit's painted cave mouth — is not a fal file)
+    else if (a.status === 'ready' && String(a.file || '').includes('avatar-3d/fal/') && !KEEP_FAL.includes(id)) bad.push(`${id}: placed on a fal GLB that is not one of the six kept`);
     else if (a.status === 'kit' && !SHARED[id] && !KIT_IDS.includes(id)) bad.push(`${id}: no builder`);
   }
   // and nothing deprecated is still reachable: a deprecated row is placed nowhere

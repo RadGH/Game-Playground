@@ -17,8 +17,7 @@ CELLS = [
     ('wax', 'wax', 0.62), ('embers', 'embers', 1.0), ('moss', 'moss', 1.0), ('crystal', 'crystal.b', 1.0),
     ('rock', 'cave-wall', 1.0), ('dark-stone', 'keep-wall', 1.0), ('soil', 'cave-floor.b', 0.5), ('ash', 'lair-wall', 1.0),
 ]
-SURFACES = [('cave-wall', 'cave-wall', 1.0), ('cave-floor', 'cave-floor.b', 0.5), ('keep-wall', 'keep-wall', 1.0),
-            ('keep-floor', 'keep-floor', 1.0), ('lair-wall', 'lair-wall', 1.0), ('lair-floor', 'lair-floor', 1.0)]
+SURFACES = []   # (the walls and floors use the atlas cells rock, dark-stone, soil and ash: one material for the whole shell)
 CELL, GUT, N = 512, 32, 4
 
 def load(name, keep):
@@ -43,7 +42,7 @@ def seamless(im, size):
     out = a * m + b * (1 - m)
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
-os.makedirs(os.path.join(OUT, 'surfaces'), exist_ok=True)
+os.makedirs(OUT, exist_ok=True)
 atlas = Image.new('RGB', (CELL * N, CELL * N))
 table = {}
 for i, (cid, raw, keep) in enumerate(CELLS):
@@ -61,5 +60,14 @@ atlas.save(os.path.join(OUT, 'props-atlas.webp'), quality=88, method=6)
 json.dump({'_doc': 'Dungeon Kit K4 painted material atlas (tools/finish-art.py): 4 x 4 cells of 512 px, each 448 px painted + a 32 px wrapped gutter. A part names its cell in the model (glTF TEXCOORD_1 = [cx, cy]) and repeats inside it (js/art.js atlas shader).',
            'size': CELL * N, 'cell': CELL, 'gutter': GUT, 'n': N, 'cells': table}, open(os.path.join(OUT, 'props-atlas.json'), 'w'), indent=1)
 for sid, raw, keep in SURFACES:
-    seamless(load(raw, keep), 1024).save(os.path.join(OUT, 'surfaces', sid + '.webp'), quality=86, method=6)
-print('atlas', len(table), 'cells; surfaces', len(SURFACES))
+    pass
+print('atlas', len(table), 'cells')
+
+# the cave mouth's own small sheet (Oathwild's open world draws it as a plain textured model, not with the atlas shader):
+# rock, timber, ash and moss cells, 2 x 2, each with its gutter
+mini = Image.new('RGB', (1024, 1024))
+for i, cid in enumerate(['rock', 'timber', 'ash', 'moss']):
+    cx, cy = table[cid]['cell']
+    mini.paste(atlas.crop((cx * CELL, cy * CELL, (cx + 1) * CELL, (cy + 1) * CELL)), ((i % 2) * CELL, (i // 2) * CELL))
+mini.save(os.path.join(OUT, 'cave-mouth.png'))
+print('cave-mouth sheet')

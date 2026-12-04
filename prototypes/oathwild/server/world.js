@@ -266,6 +266,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       return;
     }
     // dev builds only: the experience for `levels` more levels (the level-up window on a phone: tests/ui/levelup-look.mjs)
+    // dev builds only: mark a quest done (browser walk-throughs that need a later chapter's land, tests/ui/glowroot-walk.mjs)
+    if (msg.t === 'devQuest' && dev) { if (book.quests[msg.id]) { ws.quests[msg.id] = { step: book.quests[msg.id].steps.length, done: true, startedAt: ws.time, doneAt: ws.time, data: {}, rewarded: {} }; wsDirty = true; } return; }
     if (msg.t === 'devXp' && dev) {
       const c = P.char, n = Math.max(1, Math.min(5, msg.levels | 0 || 1));
       addXp(rules, c, xpToReach(rules, (c.level || 1) + pendingLevels(rules, c) + n) - (c.xp || 0));

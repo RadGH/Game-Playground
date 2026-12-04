@@ -289,22 +289,6 @@ B['gravestone-c'] = prop('gravestone_leaning');
 B['grave-fence'] = prop('iron_fence');
 B.sarcophagus = { src: 'propkit:tomb_chest', build: (k, ctx) => { stamp(k, 'tomb_chest', ctx.seed, { yaw: PI / 2 }); k.block(0, 1.02, 0, 0.5, 0.08, 0.32, '#7a7466'); k.on('dome', -0.6, 0, 0.55, 0.5, 0.1, 0.4, C.moss); } };
 B.rubble = prop('rubble_heap', { fit: 0.96 });
-// the Glowroot Caverns' way in (Dungeon Kit K1, 2026-12-04): a dark cave mouth in a ring of big rocks, propped with
-// mine timbers, glowcaps round its lip. Built to its art size [9, 6, 5]; the hole faces +z (the path out).
-B['cave-mouth'] = { src: 'oathwild', build: (k, { size }) => {
-  const [w, h, d] = size, RK = '#77736b';
-  k.block(0, 0, -d * 0.18, w * 0.6, h * 0.72, 0.5, '#0b0907');                                   // the dark beyond
-  for (const sx of [-1, 1]) {
-    k.on('rock', sx * w * 0.36, -0.2, 0, w * 0.32, h * 0.95, d * 0.9, k.tone(RK, 0.06), { yaw: sx * 0.4 });
-    k.on('rock', sx * w * 0.46, -0.3, d * 0.25, w * 0.22, h * 0.55, d * 0.5, k.tone(RK, 0.08), { yaw: sx * 1.1 });
-    k.block(sx * w * 0.24, 0, d * 0.12, 0.34, h * 0.66, 0.34, '#6b4f33');                       // the timber posts
-  }
-  k.on('rock', 0, h * 0.68, -d * 0.05, w * 0.82, h * 0.42, d * 0.95, k.tone(RK, 0.05), { yaw: 0.05 });   // the lintel rock
-  k.block(0, h * 0.64, d * 0.12, w * 0.56, 0.32, 0.4, '#5e4530');                                    // the cap beam
-  for (let i = 0; i < 6; i++) { const a = i / 5; k.on('pebble', (a - 0.5) * w * 0.7, -0.05, d * 0.45 + k.rng() * 0.6, 0.5, 0.35, 0.45, k.tone(RK, 0.1)); }
-  for (const [x, y] of [[-0.3, 0.1], [0.33, 0.18], [-0.4, 0.5], [0.42, 0.62], [0.05, 0.84], [-0.18, 0.78]]) k.on('dome', x * w, y * h, d * 0.44, 0.34, 0.14, 0.3, '#5fd8c8', { tag: 'glow' });   // glowcaps on the rock
-  for (const sx of [-1, 1]) mushroomCap(k, sx * w * 0.3, d * 0.62, 0.32, 0.26, '#4fbfb0', { spots: true, glow: true });
-} };
 B['ruin-wall'] = prop('ruined_wall', { fit: 'w' });
 B['ruin-arch'] = prop('ruined_arch', { fit: 1 });
 B['ruin-pillar'] = { src: 'oathwild', build: k => {

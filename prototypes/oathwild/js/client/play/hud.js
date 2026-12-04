@@ -28,6 +28,7 @@ const width = (el, k) => { const v = `${Math.max(0, Math.min(1, k)) * 100}%`; if
 const LONG_PRESS = 500;   // ms a bar button is held to open its spell's card (report #174)
 const SHORT = {
   talk: () => 'Talk', loot: it => (/^Open/.test(it.text) ? 'Open' : 'Loot'), chest: () => 'Open', use: it => (/^Search/.test(it.text) ? 'Search' : 'Use'),
+  dungeon: it => (/^Pull|^Push/.test(it.text) ? 'Pull' : /^Lift/.test(it.text) ? 'Lift' : /^Search/.test(it.text) ? 'Search' : /^Take/.test(it.text) ? 'Take' : 'Unlock'),   // a kit dungeon's levers, bar, key, cracked wall
   shrine: () => 'Shrine', arena: it => (/chest/i.test(it.text) ? 'Open' : 'Board'), gate: () => 'Travel', grave: () => 'Dig', revive: () => 'Revive',
 };
 

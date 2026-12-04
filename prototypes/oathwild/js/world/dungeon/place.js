@@ -110,5 +110,6 @@ const arrival = e => [e.at[0] + Math.sin(e.facing || 0) * 7, e.at[1] + Math.cos(
 function roomName(P, id) {
   const r = P.rooms.find(x => x.id === id);
   const K = { hall: 'the Hall', pillared_hall: 'the Pillared Hall', crypt: 'a Crypt', ossuary: 'the Ossuary', chapel: 'the Chapel', goblin_den: 'the Goblin Den', troll_pit: 'the Troll Pit', boss_hall: 'the Throne Hall', entrance: 'the Crypt Gate' };
-  return r ? (K[r.kind] || 'the Catacombs') : 'the Catacombs';
+  // (a kit dungeon's rooms carry their own names from the kit's dressing pass)
+  return r ? (r.name || K[r.kind] || (P.kit ? P.name : 'the Catacombs')) : (P.kit ? P.name : 'the Catacombs');
 }

@@ -1293,10 +1293,10 @@
     6,
     5
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "dungeonkit/models/cave-mouth.glb",
    "solid": false,
-   "note": "Dungeon Kit K1 (2026-12-04): the Glowroot Caverns way in on Ogre Hill; drawn by the game scenery kit (render/kit-props.js)"
+   "note": "Dungeon Kit K1/K4 (2026-12-04): the Glowroot Caverns way in on Ogre Hill — a painted piece built clean in Blender (dungeonkit/tools/blender/dk_props.py, its own sheet art/cave-mouth.png)"
   },
   {
    "id": "ruin-arch",

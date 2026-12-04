@@ -1,30 +1,58 @@
-// Icon Kit ability library (round 4, 2026-12-04): every library row has its picture and a known family; every game map
+// Icon Kit ability library (painted round K7b, 2026-12-04): every library row has its PAINTED picture (no code-drawn
+// SVGs), a prompt and a known family; every picture passed the no-UI-chrome edge check; every game map
 // points at real icons; and for Oathwild: EVERY ability on a class tree has its own icon and NO two abilities share one,
 // and the Coverage tab shows every spell as authored with no repeated picture on any action bar.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createKit } from '../js/iconkit.js';
 import { collectGame } from '../js/coverage.js';
 
 const IK = new URL('../', import.meta.url), ROOT = new URL('../../', import.meta.url);
 const read = p => JSON.parse(readFileSync(new URL(p, IK), 'utf8'));
 const lib = read('data/abilities.json');
+const prompts = read('data/ability-prompts.json');
 const maps = Object.fromEntries(Object.entries(lib.maps).map(([g, p]) => [g, read(p).map]));
 const kit = createKit({ themes: read('data/themes.json'), glyphs: read('data/glyphs.json'), layers: read('data/layers.json'), items: read('data/items.json'), legacy: read('data/legacy.json'), abilities: lib, abilityMaps: maps });
 
-test('library: unique ids, a known family, a generic concept name, an SVG drawn in the small-size style', () => {
+test('library: unique ids, a known family, a generic concept name, a prompt, a painted square picture', () => {
   const ids = lib.icons.map(a => a.id);
   assert.equal(new Set(ids).size, ids.length, 'library ids are unique');
   for (const a of lib.icons) {
     assert.match(a.id, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${a.id}: kebab-case concept id`);
     assert.ok(lib.families[a.family], `${a.id}: family ${a.family}`);
     assert.ok(a.name && a.tags?.length, `${a.id}: name and tags`);
-    const svg = readFileSync(new URL(a.file, IK), 'utf8');
-    assert.match(svg, /viewBox="0 0 100 100"/, `${a.id}: 100-unit box`);
-    assert.ok(!/<image|<text|filter=/.test(svg), `${a.id}: no bitmaps, text or blur filters`);
-    assert.ok(svg.length < 40000, `${a.id}: ${svg.length} bytes — too much detail for a 32 px icon`);
+    assert.ok(prompts.icons[a.id], `${a.id}: a subject in data/ability-prompts.json`);
+    assert.match(a.file, /^layers\/abilities\/[a-z0-9-]+\.webp$/, `${a.id}: a painted picture, never a code-drawn SVG (owner 2026-12-04)`);
+    assert.ok(a.painted?.model?.startsWith('fal-ai/flux'), `${a.id}: painted by an image model (${a.painted?.model})`);
+    const buf = readFileSync(new URL(a.file, IK));
+    assert.equal(buf.subarray(8, 12).toString('latin1'), 'WEBP', `${a.id}: a WebP file`);
+    assert.ok(buf.length < 60000, `${a.id}: ${buf.length} bytes`);
   }
+  assert.deepEqual(readdirSync(new URL('layers/abilities/', IK)).filter(f => !f.endsWith('.webp')), [], 'no code-drawn SVGs left in layers/abilities/');
+  assert.ok(!existsSync(new URL('tools/make-abilities.mjs', IK)) && !existsSync(new URL('tools/abilities/', IK)), 'the vector generator is gone');
+});
+
+test('NO UI chrome: every picture passed the edge check (no ring, frame, border or plate round it) on the file as it is now', () => {
+  assert.ok(lib.ringLimit > 0, 'abilities.json ringLimit (tools/finish-abilities.py)');
+  for (const a of lib.icons) {
+    const sha = createHash('sha1').update(readFileSync(new URL(a.file, IK))).digest('hex');
+    assert.equal(a.check?.sha1, sha, `${a.id}: the edge check ran on an older file: re-run tools/finish-abilities.py`);
+    assert.ok(a.check.ring < lib.ringLimit, `${a.id}: looks framed (ring ${a.check.ring} at ${a.check.where}): repaint it`);
+  }
+});
+
+test('the kit draws a library picture as is: kind picture, square, no plate, frame or glow', () => {
+  const pick = kit.iconFor({ id: 'fireball', name: 'Fireball' }, 'mage', { game: 'oathwild', frame: 'hairline', frameColor: 'class', shape: 'circle' });
+  assert.equal(pick.spec.kind, 'picture');
+  assert.equal(pick.spec.shape, 'square');
+  const html = kit.iconHtml({ ...pick.spec, size: 48, mode: { cooldown: 0.5, seconds: 3 } });
+  assert.match(html, /ik-picture/);
+  assert.ok(!/ik-plate|ik-frame|ik-glow/.test(html), 'no plate, frame or glow layer');
+  assert.match(html, /ik-cd/, 'the cooldown sweep still sits on top (game UI)');
+  assert.match(html, /layers\/abilities\/fire-bolt\.webp/);
+  assert.equal(kit.abilityPicture('oathwild', 'fireball'), 'layers/abilities/fire-bolt.webp');
 });
 
 test('maps: every game map points at real library icons and never uses one icon twice', () => {

@@ -35,15 +35,16 @@ await page.evaluate(async () => {
   app.net.world = w.made; app.net.char = c.made;
   const e = await new Promise(res => { const off = app.on('enter', m => { off(); res(m); }); app.net.send({ t: 'join', code: w.made, char: c.made }); });
   app.go('play', { enter: e });
-  window.__ev = [];
+  window.__ev = []; window.__sfx = [];
+  const play = app.sfx; app.sfx = (id, ...a) => { window.__sfx.push(id); return play?.call(app, id, ...a); };   // K10: which cues the game plays
   app.on('s', m => { for (const ev of m.ev || []) if (['cast', 'meteor', 'channel', 'channelEnd', 'refused', 'hit'].includes(ev.t)) window.__ev.push({ t: ev.t, spell: ev.spell, at: ev.at, ms: Math.round(performance.now()) }); });
 });
 await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 120000 });
 // the west meadow (--at x,z, --face radians), the spells learned, dummies ahead
 await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), SPOT);
 await page.waitForTimeout(5000);
-await page.evaluate(() => window.app.net.send({ t: 'devSpells', nodes: ['warlock/meteor_storm', 'mage/blizzard'] }));
-await page.waitForFunction(() => { const b = window.app.me?.char?.bar || []; return b[0] === 'blizzard' && b[1] === 'meteor_storm'; }, null, { timeout: 30000 });
+await page.evaluate(() => window.app.net.send({ t: 'devSpells', nodes: ['stormcaller/thunderstorm', 'warlock/meteor_storm', 'mage/blizzard'] }));
+await page.waitForFunction(() => { const b = window.app.me?.char?.bar || []; return b[0] === 'blizzard' && b[1] === 'meteor_storm' && b[2] === 'thunderstorm'; }, null, { timeout: 30000 });
 await page.evaluate(FACE => { const p = window.app.play; window.app.net.send({ t: 'devDummy', n: 5, r: 11, face: FACE, clear: true }); }, FACE);
 await page.waitForFunction(() => window.app.actors?.shown?.(window.app.play?.S?.meId ?? window.gameEye.state().me?.id), null, { timeout: 180000, polling: 500 }).catch(() => errors.push('my hero never drew'));
 await page.waitForTimeout(2500);
@@ -70,7 +71,7 @@ async function castSlot(slot, name) {
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);   // a tap on a ground spell's button aims it…
     await page.waitForTimeout(700);
     await shot(`${name}-0-aim`);
-    await page.touchscreen.tap(195, 330);   // …a touch on the ground ahead places it there (play.js placeSlot)
+    await page.touchscreen.tap(195, 420);   // …a touch on the ground among the dummies places it there (play.js placeSlot)
   } else {
     await page.keyboard.down(`Digit${slot + 1}`);
     await page.waitForTimeout(700);
@@ -91,7 +92,7 @@ if (await castSlot(0, 'blizzard')) {
 }
 const bliz = await page.evaluate(() => ({ hits: window.__ev.filter(e => e.t === 'hit' && e.spell === 'blizzard').length }));
 log(`blizzard: ${bliz.hits} hits on the dummies`);
-await page.evaluate(() => window.app.net.send({ t: 'devSpells', nodes: ['warlock/meteor_storm', 'mage/blizzard'] }));   // full mana, cooldowns clear
+await page.evaluate(() => window.app.net.send({ t: 'devSpells', nodes: ['stormcaller/thunderstorm', 'warlock/meteor_storm', 'mage/blizzard'] }));   // full mana, cooldowns clear
 await page.waitForTimeout(800);
 
 // ---- Meteor Storm: the rift opens, stones fall onto marked spots
@@ -103,6 +104,17 @@ if (await castSlot(1, 'meteor_storm')) {
 }
 const met = await page.evaluate(() => ({ marks: window.__ev.filter(e => e.t === 'meteor').length, hits: window.__ev.filter(e => e.t === 'hit' && e.spell === 'meteor_storm').length }));
 log(`meteor storm: ${met.marks} marks, ${met.hits} hits`);
+await page.evaluate(() => window.app.net.send({ t: 'devSpells', nodes: ['stormcaller/thunderstorm', 'warlock/meteor_storm', 'mage/blizzard'] }));
+await page.waitForTimeout(800);
+// ---- Thunderstorm (K10: on the kit's area look — a dark cloud, lightning striking out of it)
+if (await castSlot(2, 'thunderstorm')) { await page.waitForTimeout(2600); await shot('thunderstorm-1'); await page.waitForTimeout(3500); }
+const thu = await page.evaluate(() => ({ hits: window.__ev.filter(e => e.t === 'hit' && e.spell === 'thunderstorm').length }));
+log(`thunderstorm: ${thu.hits} hits`);
+// K10: the game played each spell's own Sound Lab cues (the catalogue's), not the old generic 'cast.start' for all
+const heard = await page.evaluate(() => window.__sfx);
+const want = { 'ice.form': 'Blizzard wind-up', 'spell.ice.launch': 'Blizzard cast', 'meteor.fall': 'Meteor Storm stones', 'thunder': 'Thunderstorm impact' };
+for (const [id, what] of Object.entries(want)) if (!heard.includes(id)) errors.push(`no ${id} (${what}) heard; heard: ${[...new Set(heard)].join(', ')}`);
+log('sounds heard: ' + [...new Set(heard)].join(', '));
 
 // ---- frame cost: 3 s of the scene, then 4 storms at once (2 + 2, drawn as for 4 heroes), measured over their busiest 3 s
 const perf = await page.evaluate(async () => {
@@ -134,4 +146,4 @@ writeFileSync(`${OUT}${tag}-perf.json`, JSON.stringify({ when: new Date().toISOS
 
 await browser.close();
 if (errors.length) { console.log('ERRORS\n' + errors.join('\n')); process.exitCode = 1; }
-else console.log(`OK ${tag}: 0 errors; blizzard ${bliz.hits} hits; meteor storm ${met.marks} marks / ${met.hits} hits`);
+else console.log(`OK ${tag}: 0 errors; blizzard ${bliz.hits} hits; meteor storm ${met.marks} marks / ${met.hits} hits; thunderstorm ${thu.hits} hits`);

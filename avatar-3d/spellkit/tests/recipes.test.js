@@ -93,7 +93,7 @@ test('sky storms ship: Blizzard (even, ticks) and Meteor Storm (marked pieces), 
 });
 
 const stormBreaks = [
-  ['a storm with no cloud', d => { d.recipes.blizzard.storm.visual = 'hailstorm'; }, /has no cloud layer/],
+  ['a storm with no cloud', d => { d.recipes.blizzard.storm.visual = 'ground_fissures'; }, /has no cloud layer/],
   ['a storm visual without a storm phase', d => { d.recipes.blizzard.storm.visual = 'fireball'; }, /"fireball" has no storm layers/],
   ['a too-short storm', d => { d.recipes.blizzard.storm.seconds = 1; }, /storm lasts 1 s, under/],
   ['an even storm with no tick', d => { delete d.recipes.blizzard.storm.tick; }, /needs tick/],

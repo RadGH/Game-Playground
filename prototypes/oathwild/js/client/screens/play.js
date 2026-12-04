@@ -3,6 +3,7 @@
 // and the windows the server opens. Entered from the world list with the server's 'enter' message.
 import { createLagMeter } from '../lagmeter.js';
 import { reachAt } from '../play/reach.js';
+import { createSpellSounds } from '../play/spell-sounds.js';
 import * as THREE from 'three';
 import { createAmbient } from '../render/ambient.js';
 import { dungeonAmbient } from '../render/dungeon-draw.js';
@@ -111,7 +112,10 @@ export async function show(app, { enter = null } = {}) {
   // (view.warm, 2026-12-04: the kit's own warm() compiled the WHOLE scene for the screen — the wrong form, since the frame
   // draws into the post effects' target — in one long frame; lag reports #245 / #261)
   setTimeout(() => { try { if (alive && fx.kit?.root) view.warm(fx.kit.root); } catch { /* decoration */ } }, 3000);
-  const look = createSpellLook({ fx, actors, moves, heightAt, rowOf: rowFor, unitOf: id => S.units.get(id), handsOf, meId: () => S.meId, shakeOn: () => app.settings.shake !== false, swings });
+  const look = createSpellLook({ fx, actors, moves, heightAt, rowOf: rowFor, unitOf: id => S.units.get(id), handsOf, meId: () => S.meId, shakeOn: () => app.settings.shake !== false, swings,
+    unitsNear: (at, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - at.x, u.z - at.z) < r).map(([id]) => id) });
+  // K10: every spell's own sounds (wind-up, cast, travel, impact, linger) from the Spell Kit's Oathwild catalogue
+  const snd = createSpellSounds(); snd.load();
   app.look = look; app.swings = swings;
   /** the hand of whoever stands where a bolt starts (the bolt is drawn from it) */
   const handNear = (x, z) => {
@@ -373,7 +377,7 @@ export async function show(app, { enter = null } = {}) {
         const lk = look.hit(e) || { scale: 1 };
         if (p && e.spell) { const at = p.map((v, i) => (i === 1 ? v + 1.1 : v)); fx.impact(at, e.spell, e.element, 1.2, lk); fx.noteHit(at, e.spell); }
         else if (p && e.vis) fx.impact(p.map((v, i) => (i === 1 ? v + 1.1 : v)), fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);   // a magic weapon's hit lands in its element
-        if (e.from === me || e.to === me) app.sfx(e.crit ? 'melee.crit' : e.spell || e.vis ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit');
+        if (e.from === me || e.to === me) app.sfx(e.crit ? 'melee.crit' : e.spell ? snd.cue(e.spell, 'impact', e.element) : e.vis ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit');
         if (e.from === me && S.units.get(e.to)?.hostile) softTarget = { id: e.to, until: performance.now() + 6000 };
         break;
       }
@@ -404,11 +408,11 @@ export async function show(app, { enter = null } = {}) {
       }
       case 'cast': {
         look.cast(e);                    // body, wind-up, release and the spell at its true shape and size
-        if (e.who === me) { lastCastAt = performance.now() / 1000; app.sfx('cast.start'); }
+        if (e.who === me) { lastCastAt = performance.now() / 1000; app.sfx(snd.cue(e.spell, 'cast', rowFor(e.spell, me)?.element)); }
         break;
       }
-      case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } if (e.who === me) app.sfx(e.spell ? 'magic.missile' : 'arrow.shot'); break; }   // e.cast: a caster monster's bolt (report #180)
-      case 'zone': if (e.hostile) { pool(e); break; } { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); break; }
+      case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } if (e.who === me) app.sfx(e.spell ? snd.cue(e.spell, 'travel', rowFor(e.spell, me)?.element) : 'arrow.shot'); break; }   // e.cast: a caster monster's bolt (report #180)
+      case 'zone': if (e.hostile) { pool(e); break; } { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); const lg = snd.cue(e.spell, 'linger'); if (lg && posOf(me) && Math.hypot(posOf(me)[0] - e.at[0], posOf(me)[2] - e.at[1]) < 25) app.sfx(lg); break; }
       case 'death': { dying.add(e.who); const u = S.units.get(e.who); if (u?.info.k === 'monster') app.sfx(/wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); break; }
       case 'downed': actors.get(e.who)?.act('death'); if (e.who === me) { app.toast('You have fallen.', 'bad'); input.unlock(); } break;
       case 'revived': case 'respawned': actors.get(e.who)?.revive(); if (e.who === me) app.sfx('revive'); break;
@@ -436,7 +440,7 @@ export async function show(app, { enter = null } = {}) {
       case 'leash': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], 'Evade', 'miss'); break; }
       case 'channelEnd': if (e.who === me) channelSlot = null; look.channelEnd(e); break;
       // a Meteor Storm stone (js/rules/combat.js 'meteor'): its mark + the stone falling into it, the thud as it lands
-      case 'meteor': look.meteor(e); if (posOf(me) && Math.hypot(posOf(me)[0] - e.at[0], posOf(me)[2] - e.at[1]) < 30) later(e.land ?? 0.7, () => app.sfx('explosion.large')); break;
+      case 'meteor': look.meteor(e); if (posOf(me) && Math.hypot(posOf(me)[0] - e.at[0], posOf(me)[2] - e.at[1]) < 30) { app.sfx(snd.cue(e.spell, 'travel', 'fire')); later(e.land ?? 0.7, () => app.sfx(snd.cue(e.spell, 'impact', 'fire'))); } break;
       // D3: the server's wind-up / channel for me names the spell on the cast bar (the timing comes from the prediction)
       case 'castStart': case 'channel': if (e.who === me && !pred.state.cspell) pred.state.cspell = e.spell; break;
       default: break;
@@ -528,6 +532,7 @@ export async function show(app, { enter = null } = {}) {
     if (!readyToCast(spell, row)) return;
     lastCastAt = performance.now() / 1000;
     look.press(spell, row);
+    app.sfx(snd.cue(spell, 'windup', row.element));   // K10: the spell's own wind-up cue on the key press
   }
   /** D3/D4: my sheet (cast speed, Walking Cast), worked out again only when my character changes */
   let sheetKey = null, sheetNow = null;

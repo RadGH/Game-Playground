@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-spell-sounds",
+   "date": "2026-12-04",
+   "title": "Every spell sounds like itself, and more storms from the sky",
+   "items": [
+    "Every spell now has its own sounds: its wind-up, the moment it is cast, what flies, where it lands, and what stays on the ground. Frost forms in your hands before a Blizzard, meteors whistle down before they crash, a Thunderstorm thunders, a heal chimes and a war cry rallies.",
+    "Thunderstorm, Lightning Storm, Storm Volley and Great Storm now strike out of a dark storm cloud; Fire Storm rains burning rocks, Ice Storm hail, Plague Cloud and Curse Cloud roll as thick fog, Holy Ground glows with a ring of light, Flame Pillar slams down after its warning circle fills, and Volcano splits the ground. Static Field stands as a crackling totem that zaps the foes nearest to it."
+   ]
+  },
+  {
    "id": "2026-12-04-smooth-and-fixes",
    "date": "2026-12-04",
    "title": "Fewer freezes, a better shop and a tidier Larkford",

@@ -100,6 +100,19 @@ const meteor_storm = {
 V.blizzard_storm = blizzard_storm;
 V.meteor_storm = meteor_storm;
 
+// K10 (2026-12-04): the older sky visuals rain out of a real cloud too — their thin smoke layer was invisible from
+// Oathwild's game camera (Thunderstorm, Lightning Storm, Great Storm, Fire Storm, Ice Storm use them now). Their pieces
+// start at the cloud's belly. Safe to run again (the cloud replaces any earlier one).
+const withCloud = (id, cloud, height) => {
+  const S = V[id].storm;
+  S.layers = S.layers.filter(L => L.type !== 'cloud' && !(L.blend === 'normal' && L.offset?.[1] >= 5));   // the old high smoke goes
+  S.layers.unshift(cloud);
+  if (S.drop) S.drop.height = height;
+};
+withCloud('thunderstorm', { type: 'cloud', y: 6.2, thick: 1.6, rad: 1.05, puffs: 50, size: [3.4, 5.6], swirl: 0.35, form: 0.6, color: ['#4a5262', '#2c313c', '#14171e'], edge: '#05060a', alpha: 0.92, wisps: 12, glow: { color: ['white', 'hot', 'mid'], alpha: 0.08, count: 8, size: [3, 4.5] } }, 6.4);
+withCloud('hailstorm', { type: 'cloud', y: 5.8, thick: 1.5, rad: 1.05, puffs: 46, size: [3.2, 5.2], swirl: 0.4, form: 0.7, color: ['#6a7684', '#434c5a', '#20262f'], edge: '#0a0e14', alpha: 0.88, wisps: 12, glow: { color: ['mid', 'deep', 'deep'], alpha: 0.06, count: 6, size: [3, 4] } }, 5.4);
+withCloud('meteor_shower', { type: 'cloud', y: 7.2, thick: 1.7, rad: 1, puffs: 44, size: [3.4, 5.4], swirl: 0.3, form: 0.6, color: ['#4a3a36', '#2a201e', '#110b0a'], edge: '#050302', alpha: 0.9, wisps: 8, glow: { color: ['mid', 'deep', 'deep'], alpha: 0.12, count: 8, rad: 0.7, size: [3, 4.5] }, rift: { rad: 0.3, count: 30, size: [0.8, 1.3], sparks: 16, core: ['hot', 'mid', 'deep'], coreSize: [1.8, 2.4], coreAlpha: 0.3 } }, 7.4);
+
 writeFileSync(FILE, pretty(data) + '\n');
 console.log('wrote blizzard_storm + meteor_storm; Oathwild blizzard -> blizzard_storm, meteor_storm -> meteor_storm');
 export { blizzard_storm, meteor_storm };

@@ -8,7 +8,7 @@ import { kitSpellSource, kitItemSource, arrayLiteral } from '../coverage.js';
 
 const OW = 'prototypes/oathwild/';
 /** Oathwild's look for spells (icons.js OW_LOOK). */
-const OW_LOOK = { frame: 'hairline', frameColor: 'class', shape: 'circle' };
+const OW_LOOK = { frame: 'hairline', frameColor: 'class', shape: 'circle', game: 'oathwild' };   // game: its ability map (round 4)
 /** A training / weapon-mastery node shows that weapon's item picture (mirrors icons.js TRAIN_ITEM). */
 const TRAIN_ITEM = { dagger: 'item-dagger', sword: 'item-sword', axe: 'item-battleaxe', mace: 'item-iron-mace', spear: 'item-spear', staff: 'item-staff', twohand: 'item-sword2h', bow: 'item-bow', crossbow: 'item-crossbow', wand: 'item-wand', scepter: 'item-scepter', orb: 'item-orb', tome: 'item-tome', leather: 'item-light-chest', mail: 'item-medium-chest', plate: 'item-heavy-chest', shield: 'item-shield', dualWield: 'item-sword', cloth: 'item-cloth-chest', light: 'item-light-chest', medium: 'item-medium-chest', heavy: 'item-heavy-chest', javelin: 'item-javelin' };
 /** weapon masteries (win-classes.js KINDS): a passive with `<kind>Pct` shows that weapon */

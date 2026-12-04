@@ -13,6 +13,8 @@
 //   await kit.iconDataUrl(spec, { scale })               the same as a PNG data URL (an action bar's <img>)
 //   kit.specKey(spec)                                    stable string; same spec -> same key
 //   kit.itemIconFor(item, { equipped, broken, cannotWear, isNew })   { spec, glyph, match, fallback, why } (round 3)
+//   kit.iconFor(row, cls, { game: 'oathwild' })          round 4: the game's ability map (data/ability-maps/<game>.json)
+//                                                        picks the ability library icon for row.id first (glyph 'ability:<id>')
 //
 // A spec:
 //   { shape: 'circle'|'square', glyph, plate, tint, strength, glow (id|null), glowColor, glyphTint,
@@ -94,13 +96,19 @@ export function mechanicOf(row = {}) {
 }
 
 /** Build a kit from its three data files. `base` = the iconkit/ folder URL the layer paths are relative to. */
-export function createKit({ themes, glyphs, layers, items = null, legacy = null }, { base = '' } = {}) {
+export function createKit({ themes, glyphs, layers, items = null, legacy = null, abilities = null, abilityMaps = null }, { base = '' } = {}) {
   const glyphRows = glyphs.glyphs;
   const itemRows = items?.items || [];
   // spell glyphs and item glyphs share one id space (a spec's `glyph` may name either)
   // the old icon sets (data/legacy.json, tools/import-legacy.mjs): picked by id only, never by the spell matcher
   const legacyRows = legacy?.glyphs || [];
-  const byId = new Map([...glyphRows, ...itemRows, ...legacyRows].map(g => [g.id, g]));
+  // the ability library (round 4, data/abilities.json, tools/make-abilities.mjs): drawn vector icons, one per ability
+  // concept, picked only through a game's map (data/ability-maps/<game>.json) — never by the name matcher
+  const famEl = { frost: 'ice', blood: 'physical', bone: 'shadow', sound: 'arcane', time: 'arcane', star: 'arcane', tech: 'physical' };
+  const abilityRows = (abilities?.icons || []).map(a => ({ id: `ability:${a.id}`, library: a.id, name: a.name, family: a.family,
+    element: famEl[a.family] || a.family, tags: a.tags || [], file: a.file, placeholder: a.file, vector: true, tintable: false }));
+  const maps = abilityMaps || {};
+  const byId = new Map([...glyphRows, ...itemRows, ...legacyRows, ...abilityRows].map(g => [g.id, g]));
   // glyphs painted for ONE spell (`spells: [name]`, round 3) are picked by that name only, never for a look-alike
   const generalRows = glyphRows.filter(g => !g.spells?.length);
   const bySpell = new Map();
@@ -141,17 +149,19 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null 
    * A generic glyph whose painting has its own colour (`artElement`) that is not the spell's element is drawn from its
    * tintable stand-in instead (glyphArt: 'drawn'), so a fire spell never gets a blue nova.
    */
-  function iconFor(row = {}, classId = null, { shape, frame, frameColor } = {}) {
+  function iconFor(row = {}, classId = null, { shape, frame, frameColor, game = null } = {}) {
     const element = elementOf(row), mechanic = mechanicOf(row);
     const el = themeFor(element), cls = classId ? themeFor(classId) : null;
-    const own = bySpell.get(String(row.name || '').toLowerCase()) || bySpell.get(String(row.id || '').toLowerCase());
+    const libId = game && row.id != null ? maps[game]?.[row.id] : null;
+    const lib = libId ? byId.get(`ability:${libId}`) : null;
+    const own = lib || bySpell.get(String(row.name || '').toLowerCase()) || bySpell.get(String(row.id || '').toLowerCase());
     const ranked = own ? [] : scoreGlyphs(row, element, mechanic);
     const named = own ? { g: own, tags: ['its own painting'] } : ranked.find(c => c.tags.length && c.el !== 'other');
     const exact = ranked.find(c => c.el === 'match' && c.mech);
     const saysElement = ranked.find(c => c.elTags.length && c.el === 'match');
     const generic = ranked.find(c => c.el === 'any' && c.mech);
     let glyph, match, why;
-    if (named) { glyph = named.g; match = 'named'; why = own ? 'painted for this spell' : `name says "${named.tags[0]}"`; }
+    if (named) { glyph = named.g; match = 'named'; why = lib ? `ability library: ${lib.name} (${game} map)` : own ? 'painted for this spell' : `name says "${named.tags[0]}"`; }
     else if (exact) { glyph = exact.g; match = 'exact'; why = `${element} ${mechanic}`; }
     else if (saysElement && byId.has(el.glyph)) { glyph = byId.get(el.glyph); match = 'element'; why = `name says ${element}; no ${element} ${mechanic} glyph yet`; }
     else if (generic) { glyph = generic.g; match = 'mechanic'; why = `generic ${mechanic} for ${element}`; }
@@ -561,7 +571,10 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null 
   }
 
   return {
-    data: { themes, glyphs, layers, items, legacy }, glyphs: glyphRows, items: itemRows, legacy: legacyRows, legacyIcon, glyph: id => byId.get(id) || null,
+    data: { themes, glyphs, layers, items, legacy, abilities, abilityMaps: maps }, glyphs: glyphRows, items: itemRows, legacy: legacyRows, legacyIcon, glyph: id => byId.get(id) || null,
+    abilities: abilityRows,
+    /** the library id a game's ability maps to (null = not mapped) */
+    abilityFor: (game, abilityId) => maps[game]?.[abilityId] || null,
     themeFor, iconFor, itemIconFor, rarityOfItem, mechanicOf, normalize, specKey, layerSources, iconHtml, iconCanvas, iconDataUrl, glyphMatrix, url, timeText,
     classes: () => Object.keys(themes.classes), elements: () => [...glyphs.elements],
     frames: () => Object.entries(layers.frames).map(([id, f]) => ({ id, name: f.name, style: f.style || 'painted', cls: f.class || null })),
@@ -573,5 +586,11 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null 
 export async function loadKit({ base = new URL('../', import.meta.url), readJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(`iconkit: ${u} ${r.status}`); return r.json(); }) } = {}) {
   const [themes, glyphs, layers, items] = await Promise.all(['themes', 'glyphs', 'layers', 'items'].map(n => readJson(new URL(`data/${n}.json`, base))));
   const legacy = await readJson(new URL('data/legacy.json', base)).catch(() => null);   // the old sets (optional)
-  return createKit({ themes, glyphs, layers, items, legacy }, { base: String(base) });
+  // the ability library + every game's map (optional: a kit without them falls back to the name matcher)
+  const abilities = await readJson(new URL('data/abilities.json', base)).catch(() => null);
+  const abilityMaps = {};
+  await Promise.all(Object.entries(abilities?.maps || {}).map(async ([game, path]) => {
+    abilityMaps[game] = (await readJson(new URL(path, base)).catch(() => null))?.map || {};
+  }));
+  return createKit({ themes, glyphs, layers, items, legacy, abilities, abilityMaps }, { base: String(base) });
 }

@@ -8,7 +8,7 @@ import { coverage, findRepeats, validateEntries, arrayLiteral, collectGame, kitS
 
 const IK = new URL('../', import.meta.url), ROOT = new URL('../../', import.meta.url);
 const read = n => JSON.parse(readFileSync(new URL(`data/${n}.json`, IK), 'utf8'));
-const kit = createKit({ themes: read('themes'), glyphs: read('glyphs'), layers: read('layers'), items: read('items'), legacy: read('legacy') });
+const kit = createKit({ themes: read('themes'), glyphs: read('glyphs'), layers: read('layers'), items: read('items'), legacy: read('legacy'), abilities: read('abilities'), abilityMaps: Object.fromEntries(Object.entries(read('abilities').maps).map(([g, p]) => [g, JSON.parse(readFileSync(new URL(p, IK), 'utf8')).map])) });
 const env = {
   kit, root: ROOT, base: IK,
   readJson: u => JSON.parse(readFileSync(new URL(u), 'utf8')),

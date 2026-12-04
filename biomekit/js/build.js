@@ -3,7 +3,11 @@
 // props and plants carry their colours in the model with the same picture laid over them as grain, the ground blends
 // eight painted surfaces. Trees, bushes, deadwood and leaf piles are drawn by the Tree Kit (makeForest, makeLeafPiles).
 //
-//   kitMaterials({ wind })                  the seven shared materials (rock, glowrock, ice, prop, glow, plant, soft)
+//   kitMaterials({ wind })                  the seven shared materials (rock, glowrock, ice, prop, glow, plant, soft),
+//                                           + stoneMaterial(stone, { glow }) per painted stone (data/rocks.json; same shader)
+//   loadKitTextures() → Promise             the painted stone, moss and bank pictures (textures/*.webp); until they
+//                                           arrive the stones wear the canvas rock picture (never black). Await it
+//                                           before a shader warm-up so the first frame already has them.
 //   makeProp(kind, { look, size, quality, wind }) → THREE.Mesh of one prop, standing on its origin
 //   buildProps(items, { quality, wind, biomeOf }) → { group, stats, dispose() }   instanced: one draw per kind × look
 //   makeGround({ size, center, groundAt, biomeAt | biome, res, blend }) → THREE.Mesh, the painted, blended ground
@@ -14,7 +18,7 @@ import { createGrass } from '../../highdef-3d/js/grass.js';
 import { SHARED as HD_SHARED } from '../../highdef-3d/js/materials.js';
 import { makeForest, makeLeafPiles, WIND_GLSL } from '../../treekit/js/kit.js';
 import { propGeometry } from './props/index.js';
-import { PROPS, BIOMES } from './data.js';
+import { PROPS, BIOMES, ROCKS } from './data.js';
 import { BIOMES as TK_BIOMES } from '../../treekit/js/species.js';
 import { PUDDLE_GLSL } from '../../treekit/js/weather.js';
 import { SURFACES, groundBlend, grassAt } from './plan.js';
@@ -39,6 +43,46 @@ function meanOf(tex) {
     return Math.max(0.05, s / (d.length / 16) / 255);
   } catch { return 0.45; }
 }
+
+// ------------------------------------------------------------------ painted pictures (textures/*.webp, tools/paint-textures.py)
+// The stones (data/rocks.json), the moss laid on rock tops and the river banks. Loaded once; every material that uses
+// one holds a shared uniform, so when a picture arrives it changes a value — no shader is rebuilt (lessons rule 29).
+const PAINT = { index: null, tex: {}, uni: {}, ready: null };
+/** The shared uniform of a painted picture: { tex: { value }, mean: { value }, scale: { value } } (placeholder until loaded). */
+function paintUni(id, fallback) {
+  if (PAINT.uni[id]) return PAINT.uni[id];
+  const u = { tex: { value: fallback.tex }, mean: { value: fallback.mean }, scale: { value: fallback.scale } };
+  PAINT.uni[id] = u;
+  if (PAINT.tex[id]) setPaint(id);
+  return u;
+}
+function setPaint(id) {
+  const u = PAINT.uni[id], t = PAINT.tex[id], ix = PAINT.index?.[id]; if (!u || !t || !ix) return;
+  u.tex.value = t; u.mean.value = Math.max(0.02, ix.mean); u.scale.value = 1 / (ix.metres || 2);
+}
+/** Load every painted picture (browser only; node has no pictures and keeps the placeholders). Safe to call often. */
+export function loadKitTextures() {
+  if (PAINT.ready) return PAINT.ready;
+  if (typeof document === 'undefined') return (PAINT.ready = Promise.resolve(false));
+  const base = new URL('../textures/', import.meta.url);
+  PAINT.ready = (async () => {
+    try {
+      const r = await fetch(new URL('index.json', base)); if (!r.ok) return false;
+      PAINT.index = await r.json();
+      const loader = new THREE.TextureLoader();
+      await Promise.all(Object.keys(PAINT.index).map(async id => {
+        const t = await loader.loadAsync(new URL(id + '.webp', base).href);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
+        PAINT.tex[id] = t; setPaint(id);
+      }));
+      return true;
+    } catch (e) { console.warn('biomekit: painted textures not loaded', e); return false; }
+  })();
+  return PAINT.ready;
+}
+/** A loaded painted picture (or null): bank textures for a river drawer, the moss for a game's own shader. */
+export const paintedTexture = id => PAINT.tex[id] || null;
+export const paintedInfo = id => PAINT.index?.[id] || null;
 
 // ------------------------------------------------------------------ the shared materials
 const VERT_PARS = /* glsl */`
@@ -79,6 +123,7 @@ const SWAY = /* glsl */`
 const FRAG_PARS = /* glsl */`
   varying vec3 vBkW; varying vec3 vBkN; varying vec3 vBkGlow; varying vec2 vBkSM; uniform vec4 uBkWx;
   uniform sampler2D tBk; uniform float uBkScale; uniform float uBkMean; uniform float uBkGrain; uniform float uBkGlow; uniform float uBkTint;
+  uniform sampler2D tBkMoss; uniform float uBkMossScale; uniform float uBkMossMean;
   vec3 bkTri(sampler2D t, vec3 p, vec3 n, float k) {
     vec3 b = pow(abs(n), vec3(4.0)); b /= (b.x + b.y + b.z);
     return texture2D(t, p.zy * k).rgb * b.x + texture2D(t, p.xz * k).rgb * b.y + texture2D(t, p.xy * k).rgb * b.z;
@@ -88,12 +133,19 @@ const FRAG_MAP = /* glsl */`
   {
     vec3 n = normalize(vBkN);
     vec3 t = bkTri(tBk, vBkW, n, uBkScale);
-    if (uBkTint > 0.5) { float l = dot(t, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(l), t, 0.3) / uBkMean, 0.6) * 1.12; }   // rock: the picture's light and dark; the tone gives the hue
+    if (uBkTint > 1.5) diffuseColor.rgb *= mix(vec3(uBkMean), t, uBkGrain) * 1.4;   // a painted stone: the picture's own colour and brightness (the model's shading ~0.7 x 1.4)
+    else if (uBkTint > 0.5) { float l = dot(t, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(l), t, 0.3) / uBkMean, 0.6) * 1.12; }   // rock: the picture's light and dark; the tone gives the hue
     else diffuseColor.rgb *= mix(1.0, dot(t, vec3(0.3333)) / uBkMean, uBkGrain);             // props: the picture as grain
     #ifdef BK_SNOW
-      float up = n.y + (t.r - uBkMean) * 0.6;
-      float moss = smoothstep(0.45, 0.85, up) * vBkSM.y;
-      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.95, 0.4) + vec3(0.02, 0.05, 0.0), moss * 0.85);
+      float up = n.y + (dot(t, vec3(0.333)) / max(0.02, uBkMean) - 1.0) * 0.12;
+      // moss: the painted moss picture laid from above on the faces that look up; more moss reaches further down the
+      // sides, and its own clumps break the edge (K8: mossy rocks for the damp biomes)
+      vec3 mt = texture2D(tBkMoss, vBkW.xz * uBkMossScale).rgb;
+      float ml = dot(mt, vec3(0.2126, 0.7152, 0.0722)) / uBkMossMean;
+      // a little moss (0.2) only on the flattest tops; full moss (1) reaches well down the sides
+      float mLo = 1.0 - 0.72 * vBkSM.y;
+      float moss = smoothstep(mLo, mLo + 0.14, up + (ml - 1.0) * 0.3) * smoothstep(0.0, 0.15, vBkSM.y);
+      diffuseColor.rgb = mix(diffuseColor.rgb, mt * (0.8 + 0.35 * clamp(n.y, 0.0, 1.0)), moss);
       float snow = smoothstep(0.82 - vBkSM.x * 0.3, 0.95 - vBkSM.x * 0.25, up) * step(0.01, vBkSM.x);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98) * (0.85 + 0.15 * t.r / uBkMean), snow);
     #endif
@@ -123,14 +175,44 @@ const FRAG_EMIT = /* glsl */`
   totalEmissiveRadiance += vBkGlow * uBkGlow;
 `;
 
-let MATS = null, MATS_WIND = null;
+let MATS = null, MATS_WIND = null, MAKE = null;
+const STONE_MATS = new Map();
+// the moss picture every material shares (a flat moss green until the painted one arrives)
+let MOSS_FLAT = null;
+const MOSS = { tex: { value: null }, scale: { value: 0.6 }, mean: { value: 0.12 } };
+function mossInit() {
+  if (MOSS_FLAT) return;
+  MOSS_FLAT = new THREE.DataTexture(new Uint8Array([84, 122, 40, 255]), 1, 1); MOSS_FLAT.colorSpace = THREE.SRGBColorSpace; MOSS_FLAT.needsUpdate = true;
+  MOSS.tex.value = MOSS_FLAT;
+  PAINT.uni[ROCKS.moss.texture] = { tex: MOSS.tex, mean: MOSS.mean, scale: MOSS.scale };
+  if (PAINT.tex[ROCKS.moss.texture]) setPaint(ROCKS.moss.texture);
+}
+/**
+ * The material of one painted stone (data/rocks.json `stones`): the rock shader with that stone's picture. Every stone
+ * shares ONE shader program with the plain rock (only its uniforms differ), so a new stone costs no compile.
+ * glow: for the glowing rocks (lava rock's cracks, ore seams) worn in a stone.
+ */
+export function stoneMaterial(stone, { glow = false, wind = null } = {}) {
+  const mats = kitMaterials({ wind }), S = ROCKS.stones[stone];
+  if (!S) return glow ? mats.glowrock : mats.rock;
+  const key = stone + (glow ? '+glow' : '');
+  if (STONE_MATS.has(key)) return STONE_MATS.get(key);
+  const T = textures();
+  const paint = paintUni(S.texture, { tex: T.rock, mean: T.rockMean, scale: 0.45 });
+  const m = MAKE('rock', { tint: 2, snow: true, grain: S.grain ?? 0.85, glow: glow ? 1.6 : 0, paint });
+  m.name = 'biomekit stone ' + key;
+  STONE_MATS.set(key, m);
+  return m;
+}
 /** The six materials every prop uses (one shader program each; a game reuses them for every biome). */
 export function kitMaterials({ wind = null } = {}) {
   if (MATS && MATS_WIND === wind) return MATS;
   const T = textures();
-  const make = (name, { tex = T.rock, mean = T.rockMean, scale = 0.45, tint = false, grain = 0.4, glow = 0, snow = false, sway = false, rough = 0.9, color = 0xffffff } = {}) => {
+  const make = (name, { tex = T.rock, mean = T.rockMean, scale = 0.45, tint = false, grain = 0.4, glow = 0, snow = false, sway = false, rough = 0.9, color = 0xffffff, paint = null } = {}) => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0, color });
-    const uniforms = { tBk: { value: tex }, uBkScale: { value: scale }, uBkMean: { value: mean }, uBkGrain: { value: grain }, uBkGlow: { value: glow }, uBkTint: { value: tint ? 1 : 0 }, uSway: { value: 1 }, uBkWx: BK_WEATHER };
+    const P = paint || {};
+    const uniforms = { tBk: P.tex || { value: tex }, uBkScale: P.scale || { value: scale }, uBkMean: P.mean || { value: mean }, uBkGrain: { value: grain }, uBkGlow: { value: glow }, uBkTint: { value: tint === 2 ? 2 : tint ? 1 : 0 }, uSway: { value: 1 }, uBkWx: BK_WEATHER,
+      tBkMoss: MOSS.tex, uBkMossScale: MOSS.scale, uBkMossMean: MOSS.mean };
     m.userData.bk = uniforms;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, uniforms);
@@ -150,6 +232,8 @@ export function kitMaterials({ wind = null } = {}) {
     m.name = 'biomekit ' + name;
     return m;
   };
+  mossInit();
+  MAKE = make; STONE_MATS.clear();
   MATS = {
     rock: make('rock', { tint: true, snow: true }),
     glowrock: make('glowrock', { tint: true, snow: true, glow: 1.6 }),
@@ -167,10 +251,10 @@ export function kitMaterials({ wind = null } = {}) {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _qy = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _n = new THREE.Vector3(), _c = new THREE.Color();
 
 /** One prop as a plain mesh (a gallery, a hand-placed landmark). Origin at its foot. */
-export function makeProp(kind, { look = 0, seed = null, size = null, quality = 'high', wind = null, tone = null, snow = 0, moss = 0 } = {}) {
+export function makeProp(kind, { look = 0, seed = null, size = null, quality = 'high', wind = null, tone = null, snow = 0, moss = 0, stone = null } = {}) {
   const P = PROPS.kinds[kind]; if (!P) throw new Error(`biomekit: no prop "${kind}"`);
   const g = propGeometry(kind, { look: seed ?? look, lod: lodOf(quality) });
-  const mesh = new THREE.InstancedMesh(g.geometry, kitMaterials({ wind })[P.material], 1);
+  const mesh = new THREE.InstancedMesh(g.geometry, stone ? stoneMaterial(stone, { glow: P.material === 'glowrock', wind }) : kitMaterials({ wind })[P.material], 1);
   const s = size ? (P.sizeIs === 'scale' ? size : size / P.ref) : 1;
   mesh.setMatrixAt(0, _m.compose(_p.set(0, 0, 0), _q.identity(), _s.setScalar(s)));
   mesh.setColorAt(0, _c.set(tone || P.tone || '#ffffff'));
@@ -183,7 +267,8 @@ export function makeProp(kind, { look = 0, seed = null, size = null, quality = '
 /**
  * Many placed props, instanced: one draw per (kind, look). Quality picks the detail level; Low also halves the small
  * things nothing collides with (grass, flowers, pebbles, ground patches) — never a solid one (lessons rule 22b).
- * biomeOf(item) → the biome row (for its snow and moss); default: the item's own `b`.
+ * biomeOf(item) → the biome row (for its snow and moss); default: the item's own snow / moss (a planned rock carries its
+ * set's), else its biome `b`'s. A rock with `stone` wears that painted stone (data/rocks.json; one draw per kind × look × stone).
  */
 export function buildProps(items, { quality = 'medium', wind = null, biomeOf = null } = {}) {
   const lod = lodOf(quality), mats = kitMaterials({ wind }), group = new THREE.Group(); group.name = 'biome props';
@@ -191,24 +276,25 @@ export function buildProps(items, { quality = 'medium', wind = null, biomeOf = n
   items.forEach((it, i) => {
     const P = PROPS.kinds[it.kind]; if (!P) return;
     if (lod === 2 && !P.solid && (P.group === 'ground' || P.group === 'plants' || it.kind === 'pebble') && (i % 2)) return;
-    const k = `${it.kind}|${it.look}`; (by.get(k) || by.set(k, []).get(k)).push(it);
+    const k = `${it.kind}|${it.look}|${it.stone || ''}`; (by.get(k) || by.set(k, []).get(k)).push(it);
   });
   let triangles = 0, count = 0;
   const geos = [];
   for (const [k, list] of by) {
-    const [kind, look] = k.split('|'), P = PROPS.kinds[kind];
+    const [kind, look, stone] = k.split('|'), P = PROPS.kinds[kind];
     const g = propGeometry(kind, { look: +look, lod });
     // instanced snow/moss ride on a per-mesh copy of the attribute set (the geometry itself is shared and cached)
     const geo = g.geometry.clone(); geos.push(geo);
     const sm = new Float32Array(list.length * 2);
-    const mesh = new THREE.InstancedMesh(geo, mats[P.material], list.length);
+    const mesh = new THREE.InstancedMesh(geo, stone ? stoneMaterial(stone, { glow: P.material === 'glowrock', wind }) : mats[P.material], list.length);
     list.forEach((it, i) => {
       _qy.setFromAxisAngle(_up, it.rot || 0);
       if (it.normal && P.align !== 'upright') { _n.set(...it.normal); _q.setFromUnitVectors(_up, _n).multiply(_qy); } else _q.copy(_qy);
       mesh.setMatrixAt(i, _m.compose(_p.set(it.x, it.y, it.z), _q, _s.setScalar(it.scale)));
       mesh.setColorAt(i, _c.set(it.tone || P.tone || '#ffffff'));
-      const B = (biomeOf ? biomeOf(it) : BIOMES.biomes[it.b]) || {};
-      sm[i * 2] = B.ground?.snow || 0; sm[i * 2 + 1] = B.ground?.moss || 0;
+      // snow and moss: biomeOf (a caller's override) wins; else the rock's own (its set's, data/rocks.json); else its biome's
+      const B = biomeOf ? biomeOf(it) || {} : null, G = (B || BIOMES.biomes[it.b] || {}).ground || {};
+      sm[i * 2] = B ? G.snow || 0 : it.snow ?? G.snow ?? 0; sm[i * 2 + 1] = B ? G.moss || 0 : it.moss ?? G.moss ?? 0;
     });
     geo.setAttribute('aSM', new THREE.InstancedBufferAttribute(sm, 2));
     const big = P.solid || (P.looks?.[0]?.h ?? 0) * P.ref > 1.2;
@@ -366,6 +452,7 @@ function seasonOfBiome(id) { const B = BIOMES.biomes[id]; if (!B) return null; r
  * unless ground: false, the painted ground. → THREE.Group, userData = { stats, dispose() }.
  */
 export async function buildBiome(plan, { quality = 'medium', wind = null, groundAt = () => 0, ground = true, grass = ground, biomeAt = null, avoid = null, groundSize = null, res = null } = {}) {
+  await loadKitTextures();   // the painted stones and moss, so the first frame already wears them
   const group = new THREE.Group(); group.name = 'biome ' + (plan.id || 'region');
   const lod = lodOf(quality), parts = [];
   // one forest draw per season: a region keeps each biome's own season (a fey glade in spring beside an autumn wood)

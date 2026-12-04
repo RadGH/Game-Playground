@@ -1,6 +1,7 @@
 // Biome Styles — the page: one Biome Kit biome (or a small region), drawn in a style you switch live, same camera.
 //   ?style=<id>&biome=<id|region>&seed=<n>&view=walk|overlook|close&fly=1&cam=third|first&creatures=0&bob=0&k.<knob>=<value>
 //   &weather=clear|cloudy|rain|storm|fog|snow|heatwave|drought|windy&season=spring|summer|autumn|winter
+//   &river=auto|<Biome Kit river style id> (a river across the place; none by default) — __bs.set({ river })
 //   window.__bs.weather() → the scene weather's numbers (biomekit/js/weather-scene.js); __bs.set({ weather, weatherNow })
 //   window.__bs = { ready, state, set(o), stats(), play(), place(), creatures() } for tests (tests/shots.mjs).
 // The ranger (js/hero.js, a Tabard man) stands in every place; Third / First person (js/play-cam.js) walk him round;
@@ -10,7 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWhatsNew } from '../../shared/whats-new.js';
-import { biomeList, weatherKinds, forecast, outlook, runFarm } from '../../biomekit/js/kit.js';
+import { biomeList, weatherKinds, forecast, outlook, runFarm, riverStyles, riverStyleOf } from '../../biomekit/js/kit.js';
 import { createWorld } from './world.js';
 import { Post } from './shared-style/post.js';
 import { applyStyle } from './shared-style/patch.js';
@@ -47,7 +48,9 @@ const state = {
   season: ['spring', 'summer', 'autumn', 'winter'].includes(q.get('season')) ? q.get('season') : 'summer',
   wxNow: false,        // Change: Smooth (a few seconds) / Now
   fcDay: null,         // the forecast day picked
+  river: q.get('river') === 'auto' || riverStyles().some(r => r.id === q.get('river')) ? q.get('river') : null,
 };
+const RIVERS = riverStyles();
 const WX = weatherKinds(), WX_LABEL = Object.fromEntries(WX.map(k => [k.id, k.label]));
 const SEASON_LABEL = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
 if (state.cam) state.fly = false;
@@ -132,7 +135,7 @@ async function rebuild() {
       $('loading').hidden = false; $('loading').classList.remove('gone');
       await new Promise(r => setTimeout(r, 30));
       cur?.leave?.(ctx); cur = null;
-      try { await W.build({ biome: state.biome, seed: state.seed, quality: qualityWanted() }); }
+      try { await W.build({ biome: state.biome, seed: state.seed, quality: qualityWanted(), river: state.biome === 'region' ? null : state.river }); }
       catch (e) { console.error(e); $('loading').textContent = 'Something went wrong building this place.'; }
       await heroLoad;
       placeHero();
@@ -268,6 +271,18 @@ function panel() {
   $('bob-row').hidden = state.cam !== 'first';
   seg($('bob'), [[1, 'On'], [0, 'Off']], state.bob ? 1 : 0, v => { state.bob = !!+v; PLAY.bob = state.bob; url(); panel(); });
   seg($('creatures'), [[1, 'On'], [0, 'Off']], state.creatures ? 1 : 0, v => setCreatures(!!+v));
+  // river styles (Biome Kit data/rivers.json): none, this biome's own, or any style
+  const rc = $('rivers'); rc.textContent = '';
+  const own = state.biome === 'region' ? null : riverStyleOf(state.biome);
+  for (const [id, label] of [[null, 'No river'], ['auto', own ? `This place's (${own.label})` : "This place's"], ...RIVERS.map(r => [r.id, r.label])]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bs-chip'; b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(id === state.river)); b.textContent = label; b.dataset.river = id || 'none';
+    b.disabled = state.biome === 'region' && !!id;
+    b.onclick = () => { if (state.river === id) return; state.river = id; url(); panel(); rebuild(); };
+    rc.appendChild(b);
+  }
+  const rs = state.river && state.biome !== 'region' ? (state.river === 'auto' ? own : RIVERS.find(r => r.id === state.river)) : null;
+  $('river-about').textContent = state.biome === 'region' ? 'Pick a single place to see a river.' : rs ? rs.about : '';
   $('seed-v').textContent = `Planting ${n0(state.seed)}`;
   weatherPanel();
 }
@@ -334,6 +349,7 @@ function url() {
   if (!state.creatures) u.searchParams.set('creatures', '0'); else u.searchParams.delete('creatures');
   if (!state.bob) u.searchParams.set('bob', '0'); else u.searchParams.delete('bob');
   if (state.weather !== 'clear') u.searchParams.set('weather', state.weather); else u.searchParams.delete('weather');
+  if (state.river) u.searchParams.set('river', state.river); else u.searchParams.delete('river');
   if (state.season !== 'summer') u.searchParams.set('season', state.season); else u.searchParams.delete('season');
   for (const k of s.knobs) if (knobsFor[s.id][k.id] !== k.def) u.searchParams.set('k.' + k.id, knobsFor[s.id][k.id]);
   history.replaceState(null, '', u);
@@ -382,7 +398,8 @@ window.__bs = {
   ready: false, state, knobsFor, W, P, pcam, H, PLAY,
   async set(o = {}) {
     if (o.knobs) Object.assign(knobsFor[o.style || state.style], o.knobs);
-    const needBuild = (o.biome && o.biome !== state.biome) || (o.seed && o.seed !== state.seed);
+    const needBuild = (o.biome && o.biome !== state.biome) || (o.seed && o.seed !== state.seed) || ('river' in o && o.river !== state.river);
+    if ('river' in o) state.river = o.river || null;
     if (o.biome) state.biome = o.biome; if (o.seed) state.seed = o.seed;
     if (o.view) state.view = o.view; if ('fly' in o) setFly(!!o.fly);
     if ('cam' in o) setCam(o.cam);

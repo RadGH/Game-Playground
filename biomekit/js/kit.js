@@ -21,8 +21,10 @@
 //   weather (README "Weather"): forecast / createWeatherState / sceneTargets (js/weather.js, pure — a server imports it
 //   directly), createSceneWeather (js/weather-scene.js: ONE conditions object drives trees, ground, grass, rocks, light,
 //   fog, rain and snow), setBiomeWeather (just the ground / rocks / grass)
-export { biomeList, getBiome, propKinds, fromAlias, grassOf, grassAt, planBiome, pickBiome, rankBiomes, planRegion, groundBlend, ditherBiome, seat, propFootprint, trunkOf, trunkHit, SURFACES, LOOKS } from './plan.js';
-export { buildBiome, buildProps, makeProp, makeGround, makeGrass, tickGrass, GRASS_QUALITY, kitMaterials, QUALITY_LOD, BK_WEATHER, setBiomeWeather } from './build.js';
+export { biomeList, getBiome, propKinds, fromAlias, grassOf, grassAt, planBiome, pickBiome, rankBiomes, planRegion, groundBlend, ditherBiome, seat, propFootprint, trunkOf, trunkHit, SURFACES, LOOKS, rockSetOf, rockFor, rockLook, stoneOf, stoneable, stoneList, rockSets } from './plan.js';
+export { riverStyles, riverStyleOf, riverStyle, riverWater, planRiverBank, carveRiver } from './rivers.js';
+export { buildRiverPreview } from './river-draw.js';
+export { buildBiome, buildProps, makeProp, makeGround, makeGrass, tickGrass, GRASS_QUALITY, kitMaterials, stoneMaterial, loadKitTextures, paintedTexture, paintedInfo, QUALITY_LOD, BK_WEATHER, setBiomeWeather } from './build.js';
 export { KINDS as WEATHER_KINDS, weatherKinds, conditionsOf, blendConditions, createWeatherState, sceneTargets, climateOf, seasonOfDay, normalTempC, forecast, forecastFor, outlook, weatherAt, farmDay, runFarm } from './weather.js';
 export { createSceneWeather } from './weather-scene.js';
 export { propGeometry, measureModel } from './props/index.js';

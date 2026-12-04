@@ -1,6 +1,6 @@
 // Pictures of the Biome Kit page (desktop + phone) with zero console errors (lessons rule 37) and the phone layout
 // check (nothing wider than the screen, no title= tooltips: rules 9 and 11). LOOK at them.
-//   node biomekit/tests/shots.mjs [--base http://localhost:8401] [--only gallery,biome,region] [--biomes a,b] [--devices desktop,phone] [--lod 1]
+//   node biomekit/tests/shots.mjs [--dir rocks] [--base http://localhost:8401] [--only gallery,biome,region] [--biomes a,b] [--devices desktop,phone] [--lod 1]
 //   → biomekit/shots/<device>-<view>.png  (*.png are not committed)
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -8,7 +8,7 @@ import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), only = arg('only', 'gallery,biome,region').split(','), devs = arg('devices', 'desktop,phone').split(','), lod = arg('lod', '1');
 const biomes = arg('biomes', 'temperate_deciduous,boreal_taiga,meadow,badlands,glacier,volcanic_ashlands,fey_glade,mushroom_forest,crystal_fields,haunted_marsh,ruin_desert,bone_fields').split(',');
-const out = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(out, { recursive: true });
+const out = fileURLToPath(new URL('../shots/' + (arg('dir', '') ? arg('dir') + '/' : ''), import.meta.url)); mkdirSync(out, { recursive: true });   // --dir rocks → shots/rocks/
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const errors = [], report = {};
 const jobs = [];

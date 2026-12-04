@@ -1,0 +1,75 @@
+{
+  "_about": "Biome Kit rocks (README 'Rocks'). `stones`: the painted rock surfaces — `texture` = textures/<id>.webp (tools/paint-textures.py; a hand-painted picture in ref/<id>/painted.png wins), `tones` = the seeded colour variation laid over it (near white: the picture carries the colour), `grain` = how strongly the picture shows. `sets`: a family of rocks a biome uses. `stone` = the surface its rocks wear (`kindStone` overrides it for one kind), `moss` / `snow` = how much moss / snow settles on the tops (0..1; the painted moss picture, top-facing), `shapes` = the GENERIC shape names any game can ask for (pebbles, stone, boulder, mossy, slab, outcrop, cluster, split) mapped to this set's prop kinds (data/props.json), `features` = the kinds only this set has. A biome names its set in data/biomes.json `rockSet` (and may tint it: `rockTint`, or change its moss: `rockMoss`); its `rocks` list is the density (per hectare) of each kind. `rockFor(biome, shape)` = the drop-in a game calls ('boulder' in a desert → a sandstone rock).",
+  "stones": {
+    "granite": { "label": "Grey granite", "texture": "stone_granite", "tones": ["#f4f1ea", "#e8e4dc", "#fbf8f1", "#dedad2", "#efe9dd"], "grain": 0.85 },
+    "sandstone": { "label": "Desert sandstone", "texture": "stone_sandstone", "tones": ["#ffffff", "#f6ece2", "#fff6ea", "#ecdccc"], "grain": 0.8 },
+    "basalt": { "label": "Volcanic basalt", "texture": "stone_basalt", "tones": ["#ffffff", "#eef0f4", "#e2e4ea"], "grain": 0.8 },
+    "obsidian": { "label": "Black glass", "texture": "stone_basalt", "tones": ["#b8aec8", "#a89cbc", "#c4bad2"], "grain": 0.6 },
+    "slate": { "label": "Dark slate", "texture": "stone_slate", "tones": ["#ffffff", "#eef2ee", "#e4ebe6"], "grain": 0.85 },
+    "limestone": { "label": "Weathered limestone", "texture": "stone_limestone", "tones": ["#ffffff", "#f7f3ea", "#efe9de", "#fbf9f4"], "grain": 0.75 },
+    "frost_granite": { "label": "Frost-split granite", "texture": "stone_snowgranite", "tones": ["#ffffff", "#eef2f6", "#e4e9ef"], "grain": 0.85 }
+  },
+  "moss": { "texture": "moss" },
+  "sets": {
+    "generic": {
+      "label": "Field rocks", "about": "Plain grey granite: pebbles, stones, boulders, slabs and outcrops for open country.",
+      "stone": "granite", "moss": 0.2,
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "boulder", "mossy": "mossy_boulder", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": ["standing_stone", "cairn"]
+    },
+    "forest_moss": {
+      "label": "Mossy woodland rocks", "about": "Granite furred with moss on every top: the damp woods' boulders.",
+      "stone": "granite", "moss": 0.85,
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "mossy_boulder", "mossy": "mossy_boulder", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": ["standing_stone"]
+    },
+    "riverbank": {
+      "label": "River stones", "about": "Rounded water-worn granite, damp moss on the tops of the bigger ones.",
+      "stone": "granite", "moss": 0.5,
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "boulder", "mossy": "mossy_boulder", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": ["river_stones"]
+    },
+    "desert_sandstone": {
+      "label": "Desert sandstone", "about": "Banded orange sandstone: wind-worn rocks, pillars, arches and needles.",
+      "stone": "sandstone", "moss": 0,
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "sandstone_rock", "mossy": "sandstone_rock", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": ["hoodoo", "rock_arch", "rock_spire"]
+    },
+    "limestone": {
+      "label": "Sun-bleached limestone", "about": "Pale pitted limestone of warm dry hills and terraces.",
+      "stone": "limestone", "moss": 0,
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "boulder", "mossy": "mossy_boulder", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": []
+    },
+    "coastal": {
+      "label": "Coastal rocks", "about": "Weathered pale shore rock with a dark tide line and barnacles, shingle and slabs.",
+      "stone": "limestone", "moss": 0.1,
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "tide_rock", "mossy": "tide_rock", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": ["tide_rock", "river_stones"]
+    },
+    "frost_granite": {
+      "label": "Snow-capped granite", "about": "Cold blue-grey frost-split granite with snow settled on every top.",
+      "stone": "frost_granite", "moss": 0, "snow": 0.55,
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "boulder", "mossy": "boulder", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": ["scree_patch", "ice_chunk"]
+    },
+    "mountain_scree": {
+      "label": "Mountain rock and scree", "about": "Bare grey mountain rock: outcrops, slabs, needles and long fans of scree.",
+      "stone": "granite", "moss": 0.12,
+      "shapes": { "pebbles": "scree_patch", "stone": "stone", "boulder": "boulder", "mossy": "mossy_boulder", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": ["scree_patch", "rock_spire", "shard"]
+    },
+    "volcanic": {
+      "label": "Volcanic basalt and obsidian", "about": "Black basalt columns and boulders, lava rock glowing in its cracks, black glass shards.",
+      "stone": "basalt", "moss": 0, "kindStone": { "obsidian_shard": "obsidian" },
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "boulder", "mossy": "boulder", "slab": "slab", "outcrop": "basalt_columns", "cluster": "rock_cluster", "split": "lava_rock" },
+      "features": ["basalt_columns", "lava_rock", "obsidian_shard"]
+    },
+    "swamp_slate": {
+      "label": "Swamp slate", "about": "Dark green-grey slate in thin wet layers, moss thick on the tops.",
+      "stone": "slate", "moss": 0.7,
+      "shapes": { "pebbles": "pebble", "stone": "stone", "boulder": "mossy_boulder", "mossy": "mossy_boulder", "slab": "slab", "outcrop": "cliff_chunk", "cluster": "rock_cluster", "split": "cracked_boulder" },
+      "features": []
+    }
+  }
+}

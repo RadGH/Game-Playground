@@ -1,14 +1,9 @@
 {
  "format": "tabard-review-kit/2",
  "version": "2026-12-03c",
- "created": "2026-12-04T03:25:18.450Z",
- "commit": "5d7e922e47254447dfef6d97285ee96ee2a2c925",
- "uncommittedSources": [
-  "avatar-3d/tabard/models/female.glb",
-  "avatar-3d/tabard/models/male.glb",
-  "avatar-3d/tabard/models/props/pauldrons_highmoor.glb",
-  "avatar-3d/tabard/models/props/sallet_highmoor.glb"
- ],
+ "created": "2026-12-04T05:40:53.249Z",
+ "commit": "2a567f0a34c09abae66c4e20bc0c4ccccdb57f19",
+ "uncommittedSources": [],
  "root": "tabard-review-kit-2026-12-03c",
  "blend": "sets.blend",
  "limit": null,
@@ -3921,7 +3916,7 @@
    "kind": "scene",
    "piece": "Blender scene",
    "what": "Blender scene: Highmoor plate (man), Stonereach mail (woman), Nightjar leather (man), Bellflower cloth (woman), idle; textures linked from the folders here",
-   "sha1": "079b93d570b7b4c431b142d033335b16e48d9e70",
+   "sha1": "006491f4d90209f42df3d10bcc7deee3f3860c10",
    "bytes": 8600628,
    "sets": [
     "highmoor",

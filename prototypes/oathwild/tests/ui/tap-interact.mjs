@@ -14,7 +14,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const ctx = await browser.newContext(desktop ? { viewport: { width: 1280, height: 800 } } : { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const page = await ctx.newPage();
 const errors = [], fails = [];
-page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|:8600|games\.radgh/.test(m.text())) errors.push(m.text()); });   // (the shared accounts server is off on a dev PC: same filter as controls.mjs)
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 const tag = desktop ? 'desktop' : 'phone';
 const shot = n => page.screenshot({ path: `${OUT}${tag}-${n}.png` });
@@ -67,7 +67,11 @@ try {
   await page.evaluate(([x, z]) => { const me = window.gameEye.state().me; window.app.play.cam.setYaw(Math.atan2(x - me.x, z - me.z) + 0.3); }, chest.at);   // put it right of centre
   await page.waitForTimeout(600);
   const cp = await onScreen(chest.at[0], chest.at[1], 0.5); log(`chest ${chest.name} on screen ${JSON.stringify(cp)}`); if (cp && cp.x < 390 * 0.5) log('  (note: chest is on the left half)'); await shot('4-chest');
-  if (cp) { await tapAt(cp.x, cp.y); await page.waitForTimeout(4500); }
+  // a Barn Rat stands right beside this chest: the tap must still pick the chest (js/client/play/tap-pick.js)
+  if (cp) { const pk = await page.evaluate(([x, y]) => window.app.play.tapPick(x, y), [cp.x, cp.y]); check(pk?.kind === 'thing' && pk.id === chest.id, `the tap point picks the chest, not a monster beside it (${JSON.stringify(pk)})`); }
+  // (the chapter card may still show from arriving: the tap goes through it; a hedge stands between this spot and the
+  //  Old Mill Cellar: the hero walks round it, so allow up to 12 s)
+  if (cp) { await tapAt(cp.x, cp.y); await page.waitForFunction(() => document.querySelector('.ow-win'), null, { timeout: 12000 }).catch(() => {}); await page.waitForTimeout(500); }
   w = await wins(); check(w.includes(chest.name || '§') || /loot/.test(w), `tap a far chest walks there and opens it (windows: ${w})`); await shot('4-chest-open');
   await closeWins(); await page.waitForTimeout(600);
   // 5. a corpse: a weak still wolf, killed with the Attack button, then its remains tapped on screen

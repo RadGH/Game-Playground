@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-tap-chest",
+   "date": "2026-12-04",
+   "title": "Tapping things on a phone",
+   "items": [
+    "Tapping a chest next to a monster now opens the chest: whatever is under your finger is what you get, and a monster is only picked when you tap the monster itself.",
+    "When you tap something across a fence or round a corner, your hero now walks round it instead of stopping with \"You can't reach it from here\".",
+    "The chapter title card no longer swallows your first tap or click: it fades away and the tap still does what you meant."
+   ]
+  },
+  {
    "id": "2026-12-04-townsfolk",
    "date": "2026-12-04",
    "title": "The townsfolk live whole days",

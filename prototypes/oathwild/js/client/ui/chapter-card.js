@@ -36,8 +36,10 @@ export function showChapter(app, ch, { opened = false } = {}) {
   document.body.appendChild(el);
   live = el;
   requestAnimationFrame(() => el.classList.add('ow-chap-in'));
-  const gone = () => { if (!el.isConnected) return; el.classList.remove('ow-chap-in'); setTimeout(() => el.remove(), 900); removeEventListener('keydown', gone, true); };
-  el.addEventListener('pointerdown', gone);
+  // the card never swallows a tap or click (css: pointer-events none): a press anywhere fades it AND still reaches the
+  // world, so tapping a chest while the card shows opens the chest (2026-12-04: the first tap after arriving was eaten)
+  const gone = () => { if (!el.isConnected) return; el.classList.remove('ow-chap-in'); setTimeout(() => el.remove(), 900); removeEventListener('keydown', gone, true); removeEventListener('pointerdown', gone, true); };
+  addEventListener('pointerdown', gone, true);
   addEventListener('keydown', gone, true);
   setTimeout(gone, opened ? 7500 : 5500);
 }

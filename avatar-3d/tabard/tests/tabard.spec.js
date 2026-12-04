@@ -335,3 +335,31 @@ test('round G: a one-shot settles back into the idle and plays again; a cape hid
   expect(hands.r).toBeGreaterThan(hands.l + 0.2);
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
+
+test('P1: an off-hand blade from the Off hand list sits in the left fist, the dual cut aims it; the new walk plays', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=bare&open=offhand');
+  await ready(page);
+  await page.evaluate(() => window.__tabard.actors[0].equip('mainhand', 'sword_arming'));
+  const chip = page.locator('#d-gear details[data-acc="offhand"] [data-k="off:wpn_axe_bearded"]');
+  await expect(chip).toHaveCount(1);
+  await chip.click();
+  await page.waitForFunction(() => window.__tabard.actors[0].bones.hand_l.children.some(c => c.name === 'wpn_axe_bearded@hand_l'));
+  const r = await page.evaluate(async () => {
+    const THREE = await import('three');
+    const a = window.__tabard.actors[0];
+    const left = a.bones.hand_l.children.filter(c => !c.isBone).map(c => c.name);
+    await a._extra.preload(['dual']); a.play('dual', 0);
+    await new Promise(res => setTimeout(res, 500));
+    const kind = a._extra.current;
+    const h = a.bones.hand_l.children.find(c => c.name.endsWith('@hand_l'));
+    const d = h.getWorldPosition(new THREE.Vector3()).distanceTo(a.bones.hand_l.getWorldPosition(new THREE.Vector3()));
+    a.play('walk', 0); await new Promise(res => setTimeout(res, 200));
+    return { left, kind, d, walk: a._extra.current, walkSpeed: a._extra.walkSpeed };
+  });
+  expect(r.left).toEqual(['wpn_axe_bearded@hand_l']);
+  expect(r.kind).toBe('dual');
+  expect(r.d).toBeLessThan(0.15);                                         // the grip is at the left hand
+  expect(r.walk).toBe('walk');
+  expect(r.walkSpeed).toBeGreaterThan(1.2);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});

@@ -53,6 +53,13 @@ the game's spells as reusable recipes.
   Fire Storm (`meteor_shower`), Ice Storm (`hailstorm`), Plague / Curse Cloud (`toxic_fog`), Holy Ground
   (`sacred_circle`), Flame Pillar (`fire_pillar`, its warning circle timed to the spell's delay), Volcano
   (`ground_fissures`), plus Blizzard and Meteor Storm; Static Field = the `storm_totem` emitter for the zone's seconds.
+- **Older sky looks get a real cloud**: `thunderstorm`, `hailstorm` and `meteor_shower` now rain out of a `cloud` layer
+  (the last with a small burning rift) and their pieces start at its belly — their thin high smoke was invisible from
+  Oathwild's camera (`tools/storm-visuals.mjs` `withCloud`).
+- **In the game** (Oathwild `tests/ui/storm-shots.mjs`, desktop + phone, 2026-12-04): Blizzard, Meteor Storm and
+  Thunderstorm cast through the server, 0 errors; the game played the catalogue's cues (`ice.form`, `spell.ice.launch`,
+  `ice.crack`, `fire.crackle`, `meteor.fall`, `explosion.large`, `spell.lightning.launch`, `thunder`); phone-sized Low
+  page with 4 storms at once 16.7 ms a frame before and 16.7 ms during (unchanged from before K10).
 - Tests: `tests/catalogue.test.js` (14: the split, the merge, the catalogue passes and covers every spell with the game's
   own looks, every spell's cues, deliveries, browse by element, 9 broken copies caught). Browser
   (`tools/range-storms.mjs`, desktop + phone): 9 element tabs, one spell of each of the 12 deliveries played, 0 errors, no

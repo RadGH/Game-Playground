@@ -153,7 +153,9 @@ function describePlainHouse(h, S, ctx) {
       let id;
       if (front && k === 0 && i < openFront) continue;       // open forge front
       if (front && k === 0 && i === h.door.cell) id = doorPiece || fam.door;
-      else if (front && k >= 1 && L.deco.balcony && i === balconyCell(h, wc)) id = fk.door;
+      // the balcony's door: on the first upper floor only, where the balcony is (Oathwild #251, 2026-12-03: "a door floats" —
+      // a three-storey house had the same door on its top floor too, opening onto nothing, with no frame)
+      else if (front && k === 1 && L.deco.balcony && i === balconyCell(h, wc)) id = fk.door;
       else if (!front && party.has(sd.key === 'left' ? -1 : sd.key === 'right' ? 1 : 0)) { rnd(); id = fk.plain; }
       else if (!front && rnd() < plainOdds) id = fk.plain;
       else if (!front) id = fk.small;

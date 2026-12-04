@@ -149,6 +149,16 @@ export function boxesOverlap(a, b, slack = 0.02) {
  * A prop's collision box [wide, deep, tall] (styles.json colliders), or null for walk-through clutter. A market stall
  * and a market cross take theirs from their own sizes (styles.json market), so the box is always what is drawn.
  */
+/**
+ * A fence run's collision box (every kind is solid: wood, picket, stone, hedge, wire) — the same box layout() gives its
+ * own fences, for a game that lays its fences out itself (Oathwild's towns and farms, owner #254 2026-12-03: "fences
+ * have no collision"). f = { a: [x, z], b: [x, z], kind } → { kind: 'fence', at, w (its thickness), d (its length), yaw, y0, y1 }
+ */
+export function fenceBox(f, S, groundAt = () => 0) {
+  const dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], y = groundAt((f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2);
+  const F = S.fences[f.kind] || S.fences.wood;
+  return { kind: 'fence', at: [r3((f.a[0] + f.b[0]) / 2), r3((f.a[1] + f.b[1]) / 2)], w: F.w ?? 0.2, d: r3(Math.hypot(dx, dz)), yaw: r3(Math.atan2(dx, dz)), y0: r3(y - 0.05), y1: r3(y + (F.h ?? 1)) };
+}
 export function colliderOf(kind, S) {
   if (kind === 'marketstall') { const T = S.market.stall; return [T.w, T.d, T.roof[0]]; }
   if (kind === 'marketcross') { const X = S.market.cross; return [r3(X.steps[0] * 2), r3(X.steps[0] * 2), r3(X.step * X.steps.length + 0.3 + X.shaft + 1.3)]; }
@@ -560,9 +570,7 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
   });
   for (const f of fences) {
     world.push(...describeFence(f, S, ctxG));
-    const dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], y = ctxG.groundAt((f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2);
-    const F = S.fences[f.kind] || S.fences.wood;
-    boxes.push({ kind: 'fence', at: [r3((f.a[0] + f.b[0]) / 2), r3((f.a[1] + f.b[1]) / 2)], w: F.w ?? 0.2, d: r3(Math.hypot(dx, dz)), yaw: r3(Math.atan2(dx, dz)), y0: r3(y - 0.05), y1: r3(y + (F.h ?? 1)) });
+    boxes.push(fenceBox(f, S, ctxG.groundAt));
   }
   for (const p of props) {
     const parts = describeProp(p, S, ctxG);
@@ -630,15 +638,22 @@ export function planFarm(field, { roads = [], skip = null, fence = 'wood', store
   }
   const fences = [];
   for (const [ei, [a, b]] of edges.entries()) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), cuts = gate && gate.e === ei ? [[gate.u - G / 2, gate.u + G / 2]] : [];
-    const n = Math.max(1, Math.round(L / 3));
-    for (let q = 0; q < n; q++) {
-      let u0 = L * q / n, u1 = L * (q + 1) / n;
-      for (const [c0, c1] of cuts) { if (u1 <= c0 || u0 >= c1) continue; if (u0 < c0 && u1 > c0) u1 = c0; else if (u1 > c1 && u0 < c1) u0 = c1; else { u0 = u1; } }
-      if (u1 - u0 < 0.4) continue;
-      const p0 = W(a[0] + (b[0] - a[0]) * u0 / L, a[1] + (b[1] - a[1]) * u0 / L), p1 = W(a[0] + (b[0] - a[0]) * u1 / L, a[1] + (b[1] - a[1]) * u1 / L);
-      if (skip && skip((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)) continue;
-      fences.push({ a: p0, b: p1, kind: fence });
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    // the gate's edge is two stretches, each cut into whole ~3 m bays ending AT the gate posts (Oathwild #256,
+    // 2026-12-03: "the fence doesn't meet the crop gates" — a short bay by the gate was dropped, or skipped as near the
+    // road, leaving a hole beside the post); the bays touching the gate are never skipped
+    const spans = gate && gate.e === ei ? [[0, Math.max(0, gate.u - G / 2), 'end'], [Math.min(L, gate.u + G / 2), L, 'start']] : [[0, L, null]];
+    for (const [s0, s1, gateAt] of spans) {
+      const SL = s1 - s0;
+      if (SL < 0.3) continue;
+      const n = Math.max(1, Math.round(SL / 3));
+      for (let q = 0; q < n; q++) {
+        const u0 = s0 + SL * q / n, u1 = s0 + SL * (q + 1) / n;
+        const byGate = (gateAt === 'end' && q === n - 1) || (gateAt === 'start' && q === 0);
+        const p0 = W(a[0] + (b[0] - a[0]) * u0 / L, a[1] + (b[1] - a[1]) * u0 / L), p1 = W(a[0] + (b[0] - a[0]) * u1 / L, a[1] + (b[1] - a[1]) * u1 / L);
+        if (!byGate && skip && skip((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)) continue;
+        fences.push({ a: p0, b: p1, kind: fence, ...(byGate ? { gate: true } : {}) });
+      }
     }
   }
   if (!gate) return { fences, gate: null, track: null, store: null };

@@ -201,3 +201,20 @@ test('round 2 (2026-11-28): the new roofs and decorations are all drawn when swi
   const looks = k => new Set(st.parts.filter(p => p.s === 'kit' && Math.abs(p.p[1] - (st.parts.find(q => q.s === 'kit').p[1] + k * S.cell)) < 0.01).map(p => p.cells['3,2'][0]));
   assert.deepEqual([...looks(0)], ['stone']); assert.deepEqual([...looks(1)], ['plaster']);
 });
+
+// Oathwild #251 (2026-12-03): "a door frame is missing and the door floats" — an upper-floor door is only ever the
+// balcony's (first floor up, the balcony's planks at its sill); a door piece never stands higher, opening onto nothing
+test('#251 no door piece above the first upper floor; every upper door stands on its balcony', async () => {
+  const { snapTown } = await import('../tools/snap-town.mjs');
+  const S2 = JSON.parse(readFileSync(new URL('../data/styles.json', import.meta.url), 'utf8'));
+  let upper = 0;
+  for (const town of ['larkford', 'thornwatch']) for (const { house, ctx } of snapTown(town).houses) {
+    const d = describeHouse(house, S2, { ...ctx, quality: 'high' });
+    for (const p of d.parts.filter(q => q.s === 'kit' && /door/.test(q.id || ''))) {
+      const k = Math.round((p.p[1] - house.floorY) / 3);               // (3 m storeys)
+      assert.ok(k <= 1, `${house.id}: a door on floor ${k}`);
+      if (k === 1) { upper++; assert.ok(d.parts.some(q => q.tag === 'balcony' && Math.abs(q.p[0] - p.p[0]) < 0.6), `${house.id}: the upper door at x ${p.p[0]} has no balcony`); }
+    }
+  }
+  assert.ok(upper >= 1, 'some balcony doors were checked');
+});

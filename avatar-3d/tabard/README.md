@@ -386,7 +386,7 @@ Pictures: `shots/anim-fixes-g/<clip>_before.png` / `_after.png` (each clip and 1
 | `tests/crowd-measure.mjs` | crowd memory + frame time, one texture each vs shared, phone-sized browser (README "Memory on phones") |
 | `js/farm-page.js`, `js/anims-work.js`, `js/dye.js`, `data/dye.json` | Farm & town tab; hands-free work poses (carry, eat, read); the dye test's recolour + `dyeOutfit()` (README "Farm & town wardrobe") |
 | `tools/farm-wardrobe.mjs`, `tools/bake-outfits.sh`, `tools/shin_fill.py`, `tools/dye_test.py`, `tests/farm-shots.mjs`, `tests/farm.test.js` | the farm wardrobe as data, quick outfit bakes, clean inner shins, dye masks + colour variants, sheets, checks (WORKFLOW §2u) |
-| `js/tabard.js` | the runtime: `createTabard({ body, items, clip, calm })` → `{ group, equip, wearSet, play, update, stats }`; `falItems()` lists the `fal:<id>` items |
+| `js/tabard.js` | the runtime: `createTabard({ body, items, clip, calm, pace })` → `{ group, equip, wearSet, play, update, stats }` (`pace`: an async function awaited between the heavy build steps — a game passes "next frame" so a crowd builds in slices; Oathwild 2026-12-04); `falItems()` lists the `fal:<id>` items |
 | `data/regions.json` | texture boxes, slots, swap-in pieces |
 | `data/items.json` | slots, items (paint / geosets / hides / attach), outfit sets |
 | `data/outfits.json` | what Codex paints per outfit (original designs) |

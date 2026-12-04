@@ -2,7 +2,8 @@
 // sends the changed files with a note and credit, a repeat send is refused as "nothing new", the owner opens the send
 // from the server in the compare page and approves it with a comment, the artist sees it, the admin page lists it.
 //
-// Needs a local Postgres role that can create databases and the RGS repo next to this one (../rads-game-server):
+// Needs a local Postgres role that can create databases and an RGS checkout WITH the art routes and its npm packages
+// (RGS_REPO; default: the art-submissions worktree ../rgs-art-submissions if it exists, else ../rads-game-server):
 //   RGS_TEST_PGPORT=55432 npx playwright test avatar-3d/tabard/tests/review-submit.spec.js
 // (PGHOST / PGUSER / PGPASSWORD default to 127.0.0.1 / rgs_test / rgs_test like the API's own tests.)
 // Skipped without RGS_TEST_PGPORT. Shots: avatar-3d/tabard/shots/review-tool/send_*.png.
@@ -16,7 +17,7 @@ import path from 'node:path';
 import { makeFixture } from './review-fixture.mjs';
 
 const PGPORT = process.env.RGS_TEST_PGPORT;
-const RGS = path.resolve(process.env.RGS_REPO || 'D:/playground/rads-game-server');
+const RGS = path.resolve(process.env.RGS_REPO || ['../rgs-art-submissions', '../rads-game-server'].find(d => fs.existsSync(path.join(d, 'api/src/art.js'))) || '../rads-game-server');
 const PLAY = path.resolve('.');
 const DB = 'rgs_art_page_test', API_PORT = 8619, SITE_PORT = 8618;
 const SECRET = 'page-test-secret-0123456789abcdef';

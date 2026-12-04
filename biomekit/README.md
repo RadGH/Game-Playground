@@ -231,11 +231,15 @@ tag `biomekit-k8-paint`, capped at US$5). FLUX does not paint tileable pictures,
 best one picked (`--pick <id> <variant>`), then `tools/seam-prep.py` rolls it by half (its old edges meet in a cross in
 the middle, its new edges already wrap) and `fal-textures.mjs --tile` has FLUX inpainting (US$0.035) repaint only that
 cross — so it repeats with no seam and no ghosted double image. `tools/paint-textures.py` then brings each picture to its
-`level` (the brightness K8 tuned it to: basalt dark, limestone pale) and shrinks it to 512 px with wrapped borders. 12
+`level` (the brightness K8 tuned it to: basalt dark, limestone pale), calms it where FLUX's detail was too busy at rock
+size (`contrast` / `blur`: its crack networks read as cobbles, its moss cushions as spots) and shrinks it to 512 px with
+wrapped borders; the stones also repeat every 4-4.5 m now (was 2.5-3), so their plates read as rock, not paving. 12
 pictures: the 7 stones (black glass now has its own, `stone_obsidian`), moss, and the bank / bed pictures mud, pebbles,
-gravel and `bank_sand` (the desert wash's bank). 564 KB of webp in all. Raw sources in `ref/<id>/` (not committed);
-contact sheet `shots/textures/contact.png` (before = the old code-painted ones). The code painter in `paint-textures.py`
-is still the fallback for an id with no `ref/` picture. Batch cost: see the K8 follow-up line in the checklist.
+gravel and `bank_sand` (the desert wash's bank). about 440 KB of webp in all. Raw sources in `ref/<id>/` (not committed);
+contact sheet `shots/textures/contact.png` (`tools/texture-sheet.py`; before = the old code-painted ones). The code painter in `paint-textures.py`
+is still the fallback for an id with no `ref/` picture. Cost: 60 calls, US$1.66 (44 FLUX dev pictures, 16 seam repaints).
+Moss took three prompts: FLUX keeps framing moss with stones or painting big round cushions; the kept one is even, small
+cushions, calmed.
 
 **Rock shapes:** the chiselled rocks (`js/props/chunky.js`) keep their big planes and hard edges, but the small noisy
 facets between them are smoothed (`softenNormals` in `js/props/index.js`: a corner shares the normals of faces within 38°
@@ -286,7 +290,7 @@ Zones across the river: `water` (slack water by the bank, floating), `shallows` 
 water line ±1 m), `bank` (up to the bank's width). Rocks wear the biome's painted stone. `buildRiverPreview` draws the
 bank + bed ribbon (painted, wet and dark at the water line, fading into the land), the decorations and a STAND-IN water
 surface coloured from the style (K9 replaces it). Biome Styles' **River** card (`?river=auto|<style>`) shows each one;
-with a river the page gets a **River** view (near bank, looking down and along the water). Pictures in `shots/rivers/`
+with a river the page gets a **River** view (above the water, looking down and along it). Pictures in `shots/rivers/`
 (`tests/river-shots.mjs`: River view + overlook on desktop, River view on a phone, every style).
 
 ## Weather (2026-12-01)

@@ -206,6 +206,17 @@ def seamless(a, seed=1):
     return a
 
 
+def soften(a, contrast, px=18):
+    """Calm a busy painted picture: keep its broad shapes, scale the detail finer than `px` by `contrast` (0..1). Blurred
+    with wrapped borders so a seamless picture stays seamless. Used where FLUX's crack network or moss cushions read as
+    cobbles / spots at rock size."""
+    from PIL import ImageFilter
+    h = a.shape[0]; p = px * 3
+    big = np.pad(a, ((p, p), (p, p), (0, 0)), mode='wrap')
+    bl = np.asarray(Image.fromarray((np.clip(big, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(px)), np.float32)[p:p + h, p:p + h] / 255
+    return bl + (a - bl) * contrast
+
+
 def level(a, target):
     """Scale a picture's brightness (in linear light) so its mean luminance is `target` — the stones keep the
     brightness K8 tuned them to (basalt dark, limestone pale) whatever the model painted. Gain kept within 0.55..1.8."""
@@ -232,6 +243,8 @@ def main():
         if os.path.exists(tiled) or os.path.exists(ref):
             a = np.asarray(Image.open(tiled if os.path.exists(tiled) else ref).convert('RGB').resize((1024, 1024), Image.LANCZOS), np.float32) / 255
             if not os.path.exists(tiled): a = seamless(a, sum(map(ord, id)))
+            if t.get('contrast'): a = soften(a, t['contrast'], t.get('blur', 18))
+            if t.get('tint'): a = a * hexc(t['tint'])
             if t.get('level'): a = level(a, t['level'])
             src = 'painted'
         else:

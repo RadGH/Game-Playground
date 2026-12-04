@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 81.047,
+ "total": 81.217,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -53,7 +53,7 @@
   {
    "tag": "biomekit-k8-paint",
    "name": "Biome Kit K8 follow-up: hand-painted seamless stone, moss and river bank textures (2026-12-04)",
-   "added": 1.49,
+   "added": 1.66,
    "cap": 5,
    "before": 79.557,
    "rule": "Owner: cheap fal.ai IMAGE models allowed for textures; NEVER Patina, never fal 3D; keep the batch under about US$5, ask before more."
@@ -15990,6 +15990,144 @@
    ],
    "submitted": "2026-12-04T18:17:32.069Z",
    "done": "2026-12-04T18:17:41.269Z",
+   "seconds": 9
+  },
+  {
+   "id": "bk-moss.g",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: a continuous soft carpet of fine green moss filling the entire frame edge to edge, tiny feathery fronds and short fuzzy tufts, gentle irregular patches of lighter yellow-green and deeper green blending softly, no round cushions, no circles, no dots, no stones. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 11,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/g.png",
+     "bytes": 1691566
+    }
+   ],
+   "submitted": "2026-12-04T18:41:35.583Z",
+   "done": "2026-12-04T18:41:42.198Z",
+   "seconds": 7
+  },
+  {
+   "id": "bk-moss.h",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: a continuous soft carpet of fine green moss filling the entire frame edge to edge, tiny feathery fronds and short fuzzy tufts, gentle irregular patches of lighter yellow-green and deeper green blending softly, no round cushions, no circles, no dots, no stones. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 64,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/h.png",
+     "bytes": 1467340
+    }
+   ],
+   "submitted": "2026-12-04T18:41:42.346Z",
+   "done": "2026-12-04T18:41:48.416Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, repeating pattern, top-down: a continuous soft carpet of fine green moss filling the entire frame edge to edge, tiny feathery fronds and short fuzzy tufts, gentle irregular patches of lighter yellow-green and deeper green blending softly, no round cushions, no circles, no dots, no stones. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/moss/rolled.png",
+    "mask_url": "biomekit/ref/moss/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/tiled.png",
+     "bytes": 1022752
+    }
+   ],
+   "submitted": "2026-12-04T18:42:00.666Z",
+   "done": "2026-12-04T18:42:07.652Z",
+   "seconds": 7
+  },
+  {
+   "id": "bk-moss.i",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, close-up top-down view of dense green moss only, the moss fills the entire frame edge to edge, uniform all-over pattern of soft fuzzy painted moss tufts in yellow-green and mid green with deeper green between them, like a painted fantasy MMO moss texture. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 5,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/i.png",
+     "bytes": 1763801
+    }
+   ],
+   "submitted": "2026-12-04T18:42:20.239Z",
+   "done": "2026-12-04T18:42:26.736Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.j",
+   "endpoint": "fal-ai/flux/dev",
+   "request_id": null,
+   "price": 0.025,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, close-up top-down view of dense green moss only, the moss fills the entire frame edge to edge, uniform all-over pattern of soft fuzzy painted moss tufts in yellow-green and mid green with deeper green between them, like a painted fantasy MMO moss texture. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 77,
+    "image_size": "1024x1024"
+   },
+   "note": "Biome Kit painted surface moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/j.png",
+     "bytes": 1802489
+    }
+   ],
+   "submitted": "2026-12-04T18:42:26.870Z",
+   "done": "2026-12-04T18:42:32.969Z",
+   "seconds": 6
+  },
+  {
+   "id": "bk-moss.tiled",
+   "endpoint": "fal-ai/flux-lora/inpainting",
+   "request_id": null,
+   "price": 0.035,
+   "tag": "biomekit-k8-paint",
+   "input": {
+    "prompt": "Hand-painted stylized game texture, close-up top-down view of dense green moss only, the moss fills the entire frame edge to edge, uniform all-over pattern of soft fuzzy painted moss tufts in yellow-green and mid green with deeper green between them, like a painted fantasy MMO moss texture. hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away.",
+    "seed": 7,
+    "image_size": "1024x1024",
+    "image_url": "biomekit/ref/moss/rolled.png",
+    "mask_url": "biomekit/ref/moss/mask.png",
+    "strength": 0.95
+   },
+   "note": "Biome Kit seam repaint moss",
+   "files": [
+    {
+     "file": "biomekit/ref/moss/tiled.png",
+     "bytes": 1826362
+    }
+   ],
+   "submitted": "2026-12-04T18:42:42.668Z",
+   "done": "2026-12-04T18:42:51.298Z",
    "seconds": 9
   }
  ]

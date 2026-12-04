@@ -1,5 +1,5 @@
 // K8 river styles on the Biome Styles page (its River card): one picture per style in a biome that wears it, desktop
-// (the River view — near bank, looking down and along the water — plus the overlook) and phone (River view, every style), zero console errors, nothing wider than a phone. LOOK at them.
+// (the River view — above the water, looking down and along it — plus the overlook) and phone (River view, every style), zero console errors, nothing wider than a phone. LOOK at them.
 //   node biomekit/tests/river-shots.mjs [--base http://localhost:8401] [--devices desktop,phone] [--styles a,b]
 //   → biomekit/shots/rivers/<device>-<style>-<view>.png
 import { fileURLToPath } from 'node:url';

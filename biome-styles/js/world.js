@@ -168,11 +168,12 @@ export function createWorld(renderer) {
       overlook: R ? [[0, 95, 128], [0, 0, 8]] : [[0, py + 70, 112], [0, 0, 8]],
       close: R ? [[30, g(30, 30) + 3, 30], [10, g(10, 10) + 1.6, 10]] : [[14, g(14, 44) + 2.6, 44], [0, g(0, 24) + 1.6, 24]],
     };
-    // the river view (a river is built): from the near bank, a little above it, looking down and along the water so
-    // the water, both banks and their decorations fill the picture (the walk-in view only shows its far edge)
+    // the river view (a river is built): above the water a little off its middle, looking down and along it, so the
+    // water, both banks and their decorations fill the picture and no bank tree stands in front of the lens (the walk-in
+    // view only shows the river's far edge)
     if (W.built?.river && !R) {
-      const zc = x => 52 + 9 * Math.sin(x * 0.028 + 0.6), cx = -15, lx = 7;
-      out.river = [[cx, g(cx, zc(cx) + 15) + 5.5, zc(cx) + 15], [lx, g(lx, zc(lx)) + 0.6, zc(lx) - 1]];
+      const zc = x => 52 + 9 * Math.sin(x * 0.028 + 0.6), bank = (x, z) => g(x, z + 7), cx = -22, lx = 8;
+      out.river = [[cx, bank(cx, zc(cx)) + 3.2, zc(cx) + 2.5], [lx, bank(lx, zc(lx)) - 1.2, zc(lx) - 0.5]];
     } else out.river = out.walk;
     return out;
   };

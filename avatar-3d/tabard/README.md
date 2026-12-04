@@ -892,6 +892,7 @@ already, no faults; the transfer bake would drop their alpha).
 |---|---|---|---|---|---|---|---|---|
 | 1 Pauldrons + mantles | 31 (+26) | 20 → 0 | 3154 → 0 | 18 → 0 | 186 → 0 | 0 → 0 | 39.4 → 9.9 | 19806 → 23580 (long thin faces cut) |
 | 2 Helmets, hats, hoods, circlets, masks, glasses | 39 (+30) | 18 → 0 | 93 → 0 | 192 → 0 | 0 → 0 | 0 → 0 | 33.3 → 7.1 | 16700 → 16874 |
+| 3 Belts, bracers, glove + boot cuffs, scarf | 131 (+102) | 67 → 0 | 400 → 0 | 448 → 0 | 0 → 0 | 0 → 0 | 33.7 → 8.2 | 157264 → 149424 |
 
 Phase 1 visible changes: the flat ledge that stuck out under many pads' rims is gone (it was the old squashed lame
 tops; the lames now tuck in under the dome and hang straighter); the lame skirt is 8° narrower at each end (70° each side
@@ -911,6 +912,16 @@ wizard hats' bent tip runs on as two rings turned toward the bend (was a fan of 
 longer twist at the corners and the arms no longer flip where they turn back over the ears (needles); the coif under
 the Stonereach helm sits 1.2 cm lower at the crown (hidden by the helm; it lay on the helm's crown). Sheets:
 `shots/mesh-clean/helmets/`.
+
+Phase 3 (bands): every band unfolds as an outside strip and an inside strip. **Boot and glove cuffs:** the top edge
+used to run from the inside wall up and out past the cuff, down to a lip 7 mm proud and back in at 45° — a fold that
+turned back on itself, and from above two rings 15 mm apart (the "separate rims"); now it is one rounded roll from the
+inside wall over the middle of the wall to a 3 mm bead and smoothly down onto the cuff (the lip is a little smaller).
+The shaft's inside wall is at least ~3.5 mm from the outside at its end (1.5 mm made needles). Straps follow the band
+along their width and sit 3.5 mm into it (they lay on it), their buckle sits in the strap; buckles, plates, pouches
+and knots on belts sink into the band by 60 % of its thickness (they floated 2 mm off it); studs sit 2 mm proud (their
+backs met the band's inner wall where the hips are hollow), and studs hidden under a strap or a pouch are left out; the
+sash's two tails start 4 mm apart in height; the seed bag's mouth sits 4 mm further out. Sheets: `shots/mesh-clean/bands/`.
 
 ## Rebuild
 

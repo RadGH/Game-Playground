@@ -456,11 +456,11 @@ def stud(bm, at, nrm, r=0.009):
         c = v.co.copy(); c.z *= 0.6; v.co = at + q @ c
 
 
-def plate_on(bm, at, nrm, up, w, h, d, cuts=2):
+def plate_on(bm, at, nrm, up, w, h, d, cuts=2, sink=None):
     """A flat box (buckle, pouch, plate) at `at`, facing nrm, its height along `up`; with inner points for the bake."""
     nrm = nrm.normalized(); up = (up - nrm * up.dot(nrm)).normalized(); side = up.cross(nrm)
     r = bmesh.ops.create_cube(bm, size=1.0)
-    sink = 0.004 if CLEAN else 0.0    # G21: its back 4 mm into the surface it sits on (it floated 2 mm off a curved band: thin layers)
+    sink = (0.008 if sink is None else sink) if CLEAN else 0.0    # G21: its back 8 mm into the surface it sits on (it floated 2 mm off a curved band: thin layers)
     for v in r["verts"]:
         c = v.co.copy(); v.co = at + side * c.x * w + up * c.z * h + nrm * (c.y * (d + sink) + d / 2 - sink / 2)
     subdivided(bm, r["verts"], cuts)
@@ -1663,30 +1663,31 @@ def build_mesh(pid):
         thick_band(bm, inner, th, lip=spec.get("lip", 0.003))
         zf = lambda t: t; po = lambda t, a: pad(t, a) + th      # a point on the outer wall
         if "buckle" in parts:
-            p, nrm = band_point(F, zc, -math.pi / 2, po(zc, -math.pi / 2) + 0.002, zf); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.07, hh * 1.25, 0.012, 2)
+            p, nrm = band_point(F, zc, -math.pi / 2, po(zc, -math.pi / 2) + 0.002, zf); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.07, hh * 1.25, 0.012, 2, sink=0.6 * th)
         if "plates" in parts:
             for ang in (-math.pi / 2 - 0.55, -math.pi / 2 + 0.55):
-                p, nrm = band_point(F, zc - 0.005, ang, po(zc - 0.005, ang) + 0.002, zf); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.055, hh * 1.5, 0.008, 2)
+                p, nrm = band_point(F, zc - 0.005, ang, po(zc - 0.005, ang) + 0.002, zf); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.055, hh * 1.5, 0.008, 2, sink=0.6 * th)
         if "pouches" in parts:
             for ang, w in ((math.pi + 0.55, 0.075), (0.6 + math.pi / 2, 0.07)):     # right front hip, left back
-                p, nrm = band_point(F, zc - 0.02, ang, po(zc - 0.02, ang) + 0.003, zf); plate_on(bm, p, nrm, Vector((0, 0, 1)), w, 0.085, 0.035, 2)
+                p, nrm = band_point(F, zc - 0.02, ang, po(zc - 0.02, ang) + 0.003, zf); plate_on(bm, p, nrm, Vector((0, 0, 1)), w, 0.085, 0.035, 2, sink=0.6 * th)
         if "sash" in parts:   # a knot on the left front hip and two short tails hanging from it, out over the hip
             ang = -math.pi / 2 + 0.75; p, nrm = band_point(F, zc, ang, po(zc, ang) + 0.004, zf)
-            plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.05, 0.05, 0.022, 2)
+            plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.05, 0.05, 0.022, 2, sink=0.6 * th)
             side = Vector((0, 0, 1)).cross(nrm).normalized()
             for k, (dx, ln) in enumerate(((-0.014, 0.2), (0.016, 0.16))):
-                base = p + nrm * 0.03 + side * dx
+                base = p + nrm * 0.03 + side * dx + Vector((0, 0, -0.004 * k if CLEAN else 0))   # G21: the second tail starts 4 mm lower (their tops lay on each other)
                 path = [base + Vector((0, 0, -ln * s)) + nrm * (0.012 * s) for s in (0, 0.35, 0.7, 1.0)]
                 tube(bm, path, [0.02, 0.024, 0.023, 0.02], n=6, flat=(side, 0.22), cap1=True)   # a flat ribbon facing out
         if "seedbag" in parts:   # farm 2026-12-03: a canvas seed bag hanging on the left front hip (the right hand reaches in)
             ang = -math.pi / 2 + 0.95; p, nrm = band_point(F, zc - 0.11, ang, po(zc - 0.11, ang) + 0.012, zf)
             plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.17, 0.19, 0.075, 3)
-            p2, n2 = band_point(F, zc + 0.012, ang, po(zc, ang) + 0.01, zf); plate_on(bm, p2, n2, Vector((0, 0, 1)), 0.15, 0.05, 0.05, 2)   # the rolled mouth
+            p2, n2 = band_point(F, zc + 0.012, ang, po(zc, ang) + (0.014 if CLEAN else 0.01), zf); plate_on(bm, p2, n2, Vector((0, 0, 1)), 0.15, 0.05, 0.05, 2, sink=0.003)   # the rolled mouth
         if "studs" in parts:
             for i in range(10):
                 ang = -math.pi / 2 + (i + 0.5) * 2 * math.pi / 10
                 if abs(math.atan2(math.sin(ang + math.pi / 2), math.cos(ang + math.pi / 2))) < 0.35: continue   # not on the buckle
-                p, nrm = band_point(F, zc, ang, po(zc, ang), zf); stud(bm, p, nrm, 0.009)
+                if CLEAN and "pouches" in parts and any(abs(math.atan2(math.sin(ang - pa), math.cos(ang - pa))) < 0.32 for pa in (math.pi + 0.55, 0.6 + math.pi / 2)): continue   # G21: under a pouch (hidden, lay on it)
+                p, nrm = band_point(F, zc, ang, po(zc, ang) + (0.002 if CLEAN else 0.0), zf); stud(bm, p, nrm, 0.009)   # G21: 2 mm out (its back met the band's inner wall where the hips are hollow)
     elif shape == "bracer" or shape == "gauntlet_cuff" or shape == "boot_cuff":
         # armour pilot 2026-12-02: bands round a limb (anchor "forearm" = lowerarm_l/_r, "shin" = calf_l/_r), both sides
         # (place.both: the right one is the left one mirrored), measured on both bodies. t = fraction down the bone.
@@ -1723,7 +1724,7 @@ def build_mesh(pid):
                 u = (t - tc - 0.03) / max(1e-6, t1 - tc - 0.03); return shaft + 0.002 - 0.004 * u
             ts = [t0 + (tc - t0) * i / 7 for i in range(8)] + [tc + 0.01, tc + 0.02, tc + 0.03] + [tc + 0.03 + (t1 - tc - 0.03) * i / 4 for i in range(1, 5)]
             outer = band_rings(F, ts, off, n=24)
-            inner = band_rings(F, ts, lambda t, a: max(0.0025, off(t) - wall), n=24)
+            inner = band_rings(F, ts, lambda t, a: max(0.0005 if CLEAN else 0.0025, off(t) - wall), n=24)   # G21: a wall at least ~3.5 mm thick at the shaft's end (1.5 mm made needles)
             lip = spec.get("lip", 0.007 if ("fold" in parts or shape == "gauntlet_cuff") else 0.004)
             def push(r, k): return [Vector((p.x, p.y, 0)).normalized() * (Vector((p.x, p.y, 0)).length + k) + Vector((0, 0, p.z)) for p in r]
             # the rolled top edge: a ring a little above the top, pushed out by the lip, then round into the inside wall
@@ -1751,6 +1752,7 @@ def build_mesh(pid):
         outer_ang = math.pi
         if "studs" in parts:
             for t in (t0 + 0.25 * (t1 - t0), t0 + 0.5 * (t1 - t0), t0 + 0.75 * (t1 - t0)):
+                if CLEAN and "strap" in parts and abs(t - (t0 + t1) / 2) < 0.03: continue   # G21: under the strap (hidden, lay on it)
                 for da in (-0.7, 0.0, 0.7):
                     p, nrm = band_point(F, t, outer_ang + da, pad(t, outer_ang + da) + th); stud(bm, p, nrm, 0.008)
         if "ridge" in parts:
@@ -1764,9 +1766,12 @@ def build_mesh(pid):
                 p, nrm = band_point(F, t, 0.0, pad(t, 0.0) + th + 0.002); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.03, 0.008, 0.004, 1)
         if "strap" in parts:
             tm = (t0 + t1) / 2 if shape == "bracer" or not spec.get("profile", True) else tc + 0.5 * (t1 - tc)
-            sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(tm, a) + th + (-0.002 if CLEAN else 0.001), n=20)   # G21: sunk 2 mm (it lay 1 mm off the band)
-            thick_band(bm, sr, 0.005)
-            p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + 0.006); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)
+            if CLEAN:   # G21: the strap follows the band along its width and sinks 3 mm into it (it lay on it), the buckle sinks into the strap
+                sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(t, a) + th - 0.0035, n=20)
+            else:
+                sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(tm, a) + th + 0.001, n=20)
+            thick_band(bm, sr, 0.0095 if CLEAN else 0.005)
+            p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + (0.009 if CLEAN else 0.006)); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)   # G21: its back in the middle of the strap
     elif shape == "glasses":
         # farm 2026-12-03: spectacles — two frame rings in front of the eyes (no glass: the eyes stay clear), a bridge over
         # the nose and two arms back over the ears. build.style: round | square | half (half-moon readers, lower on the

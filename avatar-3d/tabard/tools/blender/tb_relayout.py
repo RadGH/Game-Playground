@@ -109,8 +109,10 @@ def butt_joints(bm, push=0.003):
             g = fs[j]
             if g is f or comp[g] == comp[f] or abs(f.normal.dot(g.normal)) < 0.98: continue
             if abs(g.normal.dot(c - g.calc_center_median())) > 0.0006: continue
-            # f's middle must lie on g (projected into g's plane)
-            if not bmesh.geometry.intersect_face_point(g, c - g.normal * g.normal.dot(c - g.calc_center_median())): continue
+            # f's middle must lie on g (projected into g's plane), or g's middle on f (a narrow rim strip under a plate)
+            cg = g.calc_center_median()
+            if not (bmesh.geometry.intersect_face_point(g, c - g.normal * g.normal.dot(c - cg))
+                    or bmesh.geometry.intersect_face_point(f, cg - f.normal * f.normal.dot(cg - c))): continue
             if f.calc_area() > g.calc_area() * 1.0001 and g not in moved: continue          # move the smaller one
             # facing each other: on into the neighbour; facing the same way (one end lying on the other): back into
             # its own piece by 1 mm, behind the bigger face
@@ -123,10 +125,10 @@ def butt_joints(bm, push=0.003):
     return n
 
 
-def long_quads(bm, ratio=10.0):
+def long_quads(bm, ratio=18.0):
     """A quad much longer than it is wide (a 1.2 cm book cover's 24 cm side) can only be split into needle triangles.
     Cut it across — the cut runs round the whole ring of quads it belongs to (box sides, tube walls), so no face is left
-    with a T in its edge — until no piece is over `ratio` times as long as wide."""
+    with a T in its edge — until no piece is over `ratio` times as long as wide (18: its triangles keep corners over 3°)."""
     n = 0
     for _ in range(3):
         bm.edges.ensure_lookup_table(); todo = {}

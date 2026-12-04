@@ -1,6 +1,7 @@
 // Spell Lab — review page for the Spell Kit: a Tabard caster, three training dummies on bumpy ground (so ground
-// decals visibly drape over hills), every visual in prototypes/oathwild/data/spell-visuals.json, phase by phase.
+// decals visibly drape over hills), every visual in data/visuals.json (with Oathwild's spell names from its mapping), phase by phase.
 import * as THREE from 'three';
+import { loadVisualsDoc } from './visuals-data.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSpellKit } from './spellkit.js';
 import { ELEMENT_PALETTE, elementName } from '../../js/spellfx.js';
@@ -513,7 +514,7 @@ Object.assign(lab, {
 
 // ---------------------------------------------------------------------------------------------- boot
 (async () => {
-  [data, names] = await Promise.all([fetch(VISUALS_URL).then(r => r.json()), fetch(NAMES_URL).then(r => r.json()).then(j => j.spells)]);
+  [data, names] = await Promise.all([loadVisualsDoc(VISUALS_URL), fetch(NAMES_URL).then(r => r.json()).then(j => j.spells)]);   // the kit's visuals + Oathwild's mapping (K10)
   await makeCaster();
   await makeKit();
   resize();

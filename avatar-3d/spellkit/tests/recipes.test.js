@@ -9,7 +9,7 @@ import { createKit } from '../../../iconkit/js/iconkit.js';
 const PG = new URL('../../../', import.meta.url);
 const json = p => JSON.parse(readFileSync(new URL(p, PG), 'utf8'));
 const doc = json('avatar-3d/spellkit/data/recipes.json');
-const visuals = json('prototypes/oathwild/data/spell-visuals.json').visuals;
+const visuals = json('avatar-3d/spellkit/data/visuals.json').visuals;   // the kit's own (K10)
 const glyphs = json('iconkit/data/glyphs.json').glyphs.map(g => g.id);
 const cat = json('sfx/data/catalog.json').sounds;
 const sounds = Array.isArray(cat) ? cat.map(s => s.id) : Object.keys(cat);

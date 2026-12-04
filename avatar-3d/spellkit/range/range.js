@@ -4,8 +4,8 @@
 // hands, a projectile from the hand or a marker on the ground, the impact at the true size, the linger, Sound Lab cues.
 import * as THREE from 'three';
 import { createSpellKit } from '../js/spellkit.js';
-import { loadRecipes, recipeIconSpec } from '../js/recipes.js';
-import { playRecipe } from '../js/recipe-player.js';
+import { loadRecipes, recipeIconSpec, validateCatalogue, catalogueByElement } from '../js/recipes.js';
+import { playRecipe, playCatalogue } from '../js/recipe-player.js';
 import { loadKit as loadIconKit } from '../../../iconkit/js/iconkit.js';
 import { stopPageZoom } from '../../../shared/no-zoom.js';
 
@@ -107,6 +107,7 @@ function golemMesh() {
   return g;
 }
 let rules, recipes, iconKit, kit, sfx = null, speed = 1;
+let catalogue = null, catEl = 'fire', catPick = null;   // K10: Oathwild's spells as look recipes
 const golems = [], zones = [], floaters = [];
 const labels = $('labels');
 function spawn(g, first = false) {
@@ -246,6 +247,42 @@ function cast(id) {
   run.done.finally(() => { if (caster$.busy === run) caster$.busy = null; });
   return true;
 }
+// ---------------------------------------------------------------------------------------------- the catalogue (K10)
+const EL_NAME = { fire: 'Fire', ice: 'Frost', lightning: 'Lightning', arcane: 'Arcane', shadow: 'Shadow', holy: 'Holy', nature: 'Nature', poison: 'Poison', physical: 'Weapons' };
+const DELIVERY_NAME = { projectile: 'Projectile', ground: 'Ground circle', storm: 'Sky storm', emitter: 'Totem / orb', cone: 'Cone', nova: 'Ring round you', line: 'Line', beam: 'Beam', charge: 'Charge', leap: 'Leap', self: 'On you', summon: 'Summon' };
+const catEntries = () => catalogueByElement(catalogue);
+function drawCatalogue() {
+  const by = catEntries(), els = Object.keys(EL_NAME).filter(k => by[k]);
+  if (!by[catEl]) catEl = els[0];
+  $('cat-els').innerHTML = els.map(k => `<button type="button" class="rr-el" role="tab" data-el="${k}" aria-selected="${k === catEl}">${EL_NAME[k]}<b>${by[k].length}</b></button>`).join('');
+  $('cat-list').innerHTML = by[catEl].map(r => {
+    const who = r.classes?.[0] ? `${r.classes[0].cls.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())} ${r.classes[0].level}` : 'Oathwild';
+    return `<button type="button" data-cat="${esc(r.id)}" aria-pressed="${r.id === catPick}">${iconKit.iconHtml({ ...iconKit.iconFor({ id: r.id, name: r.name, element: r.element }, r.classes?.[0]?.cls || null, { shape: 'circle', frame: 'thin' }).spec, glyph: r.icon.glyph, size: 34 })}<span>${esc(r.name)}<small>${esc(DELIVERY_NAME[r.delivery] || r.delivery)} · ${esc(who)}</small></span></button>`;
+  }).join('');
+}
+function showCatInfo(r) {
+  const S = r.shape || {}, size = [S.radius && `${S.radius} m radius`, S.reach && `${S.reach} m reach`, S.range && `${S.range} m range`, S.repeats && `${S.repeats} hits, ${S.every} s apart`, S.pieces && `each piece ${S.pieces.radius} m, marked ${S.pieces.warn} s first`].filter(Boolean).join(', ');
+  const rows = [['Spell', esc(r.name)], ['Delivery', esc(DELIVERY_NAME[r.delivery] || r.delivery)], ['True size', esc(size || 'on the caster')], ['Look', esc(r.visual) + (r.school ? ` (${esc(r.school)})` : '')], ['Wind-up', `${r.windup.seconds} s`],
+    ['Sounds', Object.entries(r.sounds).map(([k, v]) => `${k} ${esc(v)}`).join(' · ')]];
+  $('cat-info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(''); $('cat-info').hidden = false;
+}
+function castCatalogue(id) {
+  const r = catalogue?.recipes?.[id]; if (!r) return false;
+  if (caster$.busy) { caster$.busy.cancel?.(); caster$.busy = null; }
+  catPick = id; drawCatalogue(); showCatInfo({ id, ...r });
+  const t0 = kit.time, log = [];
+  const tgt = nearestTo(aim);
+  const run = playCatalogue(kit, r, { caster, hands, target: tgt?.mesh || null, at: aim.clone(), sfx, pan: p => Math.max(-1, Math.min(1, p.x / 8)),
+    onStep: (step, info) => { bodyMove(step === 'release' ? 'release' : step, info || {}); log.push({ step, at: kit.time - t0, info: info || {} }); }, onImpact: () => { R.impacts++; } });
+  caster$.busy = run; score.casts++; R.casts++; drawScore();
+  run.done.finally(() => { if (caster$.busy === run) caster$.busy = null; });
+  return true;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest?.('[data-el]'); if (el) { catEl = el.dataset.el; drawCatalogue(); return; }
+  const b = e.target.closest?.('[data-cat]'); if (b) castCatalogue(b.dataset.cat);
+});
+
 let nudgeT = 0;
 function nudge(id, why) {
   const b = document.querySelector(`[data-cast="${id}"]`); if (!b) return;
@@ -352,8 +389,9 @@ function frame() {
 
 try {
   const [rulesJson, doc, visualsDoc, ik] = await Promise.all([
-    json('./rules.json'), json('../data/recipes.json'), json('../../../prototypes/oathwild/data/spell-visuals.json'), loadIconKit(),
+    json('./rules.json'), json('../data/recipes.json'), json('../data/visuals.json')   /* the kit's own visuals (K10): the Range uses no game's mapping */, loadIconKit(),
   ]);
+  catalogue = await json('../data/oathwild-catalogue.json');
   rules = rulesJson; iconKit = ik;
   try { const { Sfx } = await import('../../../sfx/js/sfx.js'); sfx = await Sfx.create({ method: 'hybrid', volume: 0.7 }); } catch (e) { console.warn('range: no sound', e); }
   const loaded = loadRecipes(doc, { visuals: visualsDoc.visuals, glyphs: ik.data.glyphs.glyphs.map(g => g.id), sounds: sfx ? sfx.ids() : null });
@@ -362,9 +400,11 @@ try {
   kit = await createSpellKit({ THREE, scene, camera, renderer, visuals: visualsDoc, heightAt, quality: matchMedia('(pointer: coarse)').matches ? 'low' : 'high' });
   kit.warm();
   caster$.mana = rules.caster.mana;
-  makeGolems(); buildBar(); drawRecipes(); drawScore(); showAim(); resize();
+  const catErr = validateCatalogue(catalogue, { visuals: visualsDoc.visuals, glyphs: ik.data.glyphs.glyphs.map(g => g.id), sounds: sfx ? sfx.ids() : null });
+  if (catErr.length) throw new Error(`the Oathwild catalogue breaks the look rules: ${catErr.slice(0, 5).join('; ')}`);
+  makeGolems(); buildBar(); drawRecipes(); drawScore(); showAim(); resize(); drawCatalogue();
   $('loading').hidden = true;
-  Object.assign(R, { ready: true, kit, cast, state: () => ({ mana: caster$.mana, golems: golems.map(g => ({ hp: g.hp, z: +g.z.toFixed(2), down: g.down })), busy: !!caster$.busy, zones: zones.length, stats: kit.stats() }) });
+  Object.assign(R, { ready: true, kit, cast, castCatalogue, catalogue, state: () => ({ mana: caster$.mana, golems: golems.map(g => ({ hp: g.hp, z: +g.z.toFixed(2), down: g.down })), busy: !!caster$.busy, zones: zones.length, stats: kit.stats() }) });
   frame();
 } catch (err) {
   console.error(err);

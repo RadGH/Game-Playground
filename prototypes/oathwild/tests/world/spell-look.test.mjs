@@ -13,7 +13,9 @@ const { moveStyle } = await import('../../js/client/render/spell-look.js');
 const { pose } = await import('../../js/client/render/moves.js');
 const { bootRules } = await import('../../js/rules/boot.js');
 const { spellRow } = await import('../../js/rules/spells.js');
-const data = JSON.parse(readFileSync(new URL('../../data/spell-visuals.json', import.meta.url), 'utf8'));
+// Oathwild's mapping with the kit's visuals under it, as the game loads them (K10)
+const { mergeVisuals } = await import('../../../../avatar-3d/spellkit/js/visuals-data.js');
+const data = mergeVisuals(JSON.parse(readFileSync(new URL('../../../../avatar-3d/spellkit/data/visuals.json', import.meta.url), 'utf8')), JSON.parse(readFileSync(new URL('../../data/spell-visuals.json', import.meta.url), 'utf8')));
 const before = { cleave: 68, sunlance: 41, frost_bolt_impact: 33 };   // pieces per cast before the round (CASE-PALADIN §2)
 
 test('impacts spread over the true shape: an arc at the reach, a ring at the radius, a line to the end', () => {

@@ -10,8 +10,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OW = join(HERE, '..', '..', '..', 'prototypes', 'oathwild');
 const { bootRules } = await import(pathToFileURL(join(OW, 'js', 'rules', 'boot.js')).href);
 const { spellRow, targetKind } = await import(pathToFileURL(join(OW, 'js', 'rules', 'spells.js')).href);
-const FILE = join(OW, 'data', 'spell-visuals.json');
+const FILE = join(OW, 'data', 'spell-visuals.json');   // Oathwild's mapping (written here)
 const data = JSON.parse(readFileSync(FILE, 'utf8'));
+// the kit's visuals (K10): read to check every mapped visual exists; never written by this tool
+const KIT_VIS = JSON.parse(readFileSync(join(HERE, '..', 'data', 'visuals.json'), 'utf8')).visuals;
+const VIS = { ...KIT_VIS, ...(data.visuals || {}) };
 const rules = await bootRules({ seed: 1 });
 
 // spells that deserve their own look (or a specific shared one). { visual, school?, scale? }
@@ -28,6 +31,11 @@ const HAND = {
   dawnfall: { visual: 'ring_of_dawn', school: 'dawn' }, null_circle: { visual: 'ground_generic', school: 'holy' },
   judgement: { visual: 'thunder_strike', school: 'holy' }, consecrate: { visual: 'ring_of_dawn', scale: 0.7 },
   toxic_cloud: 'poison_cloud', smoke: { visual: 'poison_cloud', school: 'shadow', scale: 0.7 },
+  // K10 (2026-12-04): the storm-like spells get the kit's AREA looks (a sky storm over the circle — render/spell-look.js
+  // draws them with kit.area for the server's radius and seconds) and the zone that strikes on its own an EMITTER look
+  thunderstorm: 'thunderstorm', lightning_storm: 'thunderstorm', storm_volley: { visual: 'thunderstorm', scale: 0.8 }, great_storm: { visual: 'thunderstorm', school: 'nature' },
+  fire_storm: 'meteor_shower', ice_storm: 'hailstorm', poison_cloud: 'toxic_fog', plague_cloud: 'toxic_fog', curse_cloud: { visual: 'toxic_fog', school: 'shadow' },
+  holy_ground: 'sacred_circle', flame_pillar: 'fire_pillar', volcano: { visual: 'ground_fissures', school: 'fire' }, static_field: 'storm_totem',
   blizzard: 'blizzard_storm', meteor_storm: 'meteor_storm', stillfrost: { visual: 'ground_generic', school: 'ice' },
   meteor: 'meteor', called_star: { visual: 'meteor', school: 'arcane' }, starfall_arrow: { visual: 'meteor', school: 'arcane', scale: 0.7 },
   fire_wall: 'fire_wall', flashover: { visual: 'ground_generic', school: 'fire' }, flask_grenade: 'flask_throw',
@@ -92,9 +100,9 @@ for (const id of Object.keys(rules.spells).sort()) {
   const row = spellRow(rules, id, { rank: 1 });
   let m = HAND[id] ?? guess(id, row);
   if (typeof m === 'string') m = { visual: m };
-  if (!data.visuals[m.visual]) throw new Error(`${id}: no visual ${m.visual}`);
+  if (!VIS[m.visual]) throw new Error(`${id}: no visual ${m.visual}`);
   // keep the school only when it differs from the visual's own
-  const own = data.visuals[m.visual].school;
+  const own = VIS[m.visual].school;
   const el = m.school ?? (row.element && row.element !== 'physical' ? row.element : null);
   const out = { visual: m.visual };
   if (el && el !== own && !(own === 'ice' && el === 'ice')) out.school = el;

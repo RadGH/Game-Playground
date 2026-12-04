@@ -6,10 +6,13 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateVisuals, phaseLayers } from '../js/schema.js';
+import { mergeVisuals } from '../js/visuals-data.js';
 
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PLAY = join(KIT, '..', '..');
-const data = JSON.parse(readFileSync(join(PLAY, 'prototypes/oathwild/data/spell-visuals.json'), 'utf8'));
+// the kit's visuals with Oathwild's mapping on top, as the game loads them (K10: js/visuals-data.js)
+const game = JSON.parse(readFileSync(join(PLAY, 'prototypes/oathwild/data/spell-visuals.json'), 'utf8'));
+const data = mergeVisuals(JSON.parse(readFileSync(join(KIT, 'data/visuals.json'), 'utf8')), game);
 const man = JSON.parse(readFileSync(join(KIT, 'textures/manifest.json'), 'utf8')).textures;
 const tex = {
   sprites: Object.keys(man).filter(k => ['particle', 'flipbook', 'rune'].includes(man[k].kind)),

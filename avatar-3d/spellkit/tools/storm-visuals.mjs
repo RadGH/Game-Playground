@@ -1,4 +1,4 @@
-// Spell Kit round 2026-12-04 (owner: "I want some spells like blizzard to create a cloud above that rains down instead
+// (K10: writes the kit's data/visuals.json and Oathwild's mapping.) Spell Kit round 2026-12-04 (owner: "I want some spells like blizzard to create a cloud above that rains down instead
 // of a ground effect, and a similar meteor storm ability for another class in Oathwild"): writes the two SKY STORM
 // visuals into prototypes/oathwild/data/spell-visuals.json and points Oathwild's Blizzard and Meteor Storm at them.
 //   blizzard_storm — a dark swirling snow cloud ~5.8 m up, snow and ice shards falling out of it all over the circle,
@@ -10,11 +10,12 @@
 // the upper part of the frame; 9 m was at its edge. Both use the new `cloud` layer (js/spellkit.js Cloud). Safe to run more than once (edits the parsed file, writes the
 // kit's one-layer-per-line format).   node avatar-3d/spellkit/tools/storm-visuals.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pretty } from './_pretty.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const FILE = join(HERE, '..', '..', '..', 'prototypes', 'oathwild', 'data', 'spell-visuals.json');
+const FILE = join(HERE, '..', 'data', 'visuals.json');   // the kit's own visuals (K10, 2026-12-04; was Oathwild's data/spell-visuals.json)
 const data = JSON.parse(readFileSync(FILE, 'utf8'));
 const V = data.visuals;
 const clone = x => structuredClone(x);
@@ -98,18 +99,7 @@ const meteor_storm = {
 
 V.blizzard_storm = blizzard_storm;
 V.meteor_storm = meteor_storm;
-data.spells.blizzard = 'blizzard_storm';
-data.spells.meteor_storm = 'meteor_storm';
 
-function pretty(v, ind = '') {
-  const one = JSON.stringify(v);
-  if (v === null || typeof v !== 'object') return one;
-  const small = one.length < 110 || (!Array.isArray(v) && 'type' in v) || (Array.isArray(v) && v.every(x => typeof x !== 'object'));
-  if (small) return one.replace(/":/g, '": ').replace(/,(?=["\[{\d-])/g, ', ');
-  const next = ind + '  ';
-  if (Array.isArray(v)) return '[\n' + v.map(x => next + pretty(x, next)).join(',\n') + '\n' + ind + ']';
-  return '{\n' + Object.entries(v).map(([k, x]) => next + JSON.stringify(k) + ': ' + pretty(x, next)).join(',\n') + '\n' + ind + '}';
-}
 writeFileSync(FILE, pretty(data) + '\n');
 console.log('wrote blizzard_storm + meteor_storm; Oathwild blizzard -> blizzard_storm, meteor_storm -> meteor_storm');
 export { blizzard_storm, meteor_storm };

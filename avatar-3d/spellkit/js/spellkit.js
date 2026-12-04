@@ -20,6 +20,7 @@
 import { ELEMENT_PALETTE, elementName } from '../../js/spellfx.js';
 import { loadSpellTextures } from './textures.js';
 import { validateVisuals } from './schema.js';
+import { mergeVisuals, KIT_VISUALS_URL } from './visuals-data.js';
 import { seeded, emitAngles, areaStage, dropPlan, missileBend, bentPoint } from './patterns.js';
 import { ParticlePool, Emitter } from './particles.js';
 import {
@@ -110,7 +111,12 @@ export class SpellKit {
   async load({ visuals = null, textures = null } = {}) {
     const THREE = this.THREE, Q = this.Q;
     this.tex = await loadSpellTextures(THREE, textures ? new URL(textures, location.href) : TEXTURES);
-    if (visuals) this.setVisuals(typeof visuals === 'string' ? await fetch(visuals).then(r => r.json()) : visuals);
+    // K10: the visuals are the kit's own (data/visuals.json); a game's file holds its mapping and says kitVisuals: true
+    if (visuals) {
+      const raw = typeof visuals === 'string' || visuals instanceof URL ? await fetch(visuals).then(r => r.json()) : visuals;
+      if (raw.kitVisuals) this.kitBase = await fetch(KIT_VISUALS_URL).then(r => r.json());   // kept: a later setVisuals of a game file merges too
+      this.setVisuals(raw);
+    }
     this.root = new THREE.Group(); this.root.name = 'spellkit'; this.scene.add(this.root);
     // particles: two pools, two draw calls
     this.pools = {
@@ -133,8 +139,10 @@ export class SpellKit {
     return this;
   }
 
-  /** visuals: the spell-visuals.json object ({ visuals, spells, fallback }). */
+  /** visuals: a game's visuals object ({ visuals, spells, fallback }; with kitVisuals: true the kit's own visuals are
+   *  put under its own — known once load() has fetched them), or the kit's own file. */
   setVisuals(data) {
+    if (data?.kitVisuals && this.kitBase) data = mergeVisuals(this.kitBase, data);
     const vis = { ...(data.visuals || data) };
     // `ref`: borrow another visual's phases, then change what the entry lists (school, scale, a phase…)
     for (const [id, v] of Object.entries(vis)) {

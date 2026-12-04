@@ -215,3 +215,63 @@ export function recipeIconSpec(iconKit, r, { cls = null, shape = 'circle', frame
   const base = iconKit.iconFor({ id: r.id, name: r.name, element: el }, cls, { shape, frame }).spec;
   return { ...base, glyph: r.icon?.glyph || base.glyph, glyphArt: 'best', size };
 }
+
+// ================================================================================================ catalogues (K10)
+// A CATALOGUE is a game's whole spell list as look recipes (data/oathwild-catalogue.json, `spell-catalogue/1`): one
+// entry a spell — its delivery, true size, wind-up, visual, button glyph and Sound Lab cues — for other games to reuse.
+// Lighter than a hand-made recipe (no rules of play); written by a tool from the game's own data.
+
+export const CATALOGUE_FORMAT = 'spell-catalogue/1';
+export const CAT_DELIVERIES = Object.freeze(['projectile', 'ground', 'storm', 'emitter', 'cone', 'nova', 'line', 'beam', 'charge', 'leap', 'self', 'summon']);
+/** the phase a delivery's visual must have (any one of them) */
+const CAT_PHASE = { projectile: ['travel'], ground: ['impact', 'point', 'area', 'linger'], storm: ['storm'], emitter: ['emit'], cone: ['impact', 'point', 'sweep'], nova: ['impact', 'point', 'area'], line: ['impact', 'point'], beam: ['beam', 'impact'], charge: ['impact', 'point', 'aura'], leap: ['impact', 'point', 'area'], self: ['impact', 'aura', 'release'], summon: ['impact', 'release'] };
+/** the cues every entry needs (travel too for what flies) */
+export const CAT_CUES = Object.freeze(['windup', 'cast', 'impact']);
+
+/** How a game spell is delivered, from its shape (the rules') and its visual's kind (an area / emitter look wins). */
+export function catalogueDelivery(shape, visualKind = null) {
+  if (visualKind === 'area' && shape === 'ground') return 'storm';
+  if (visualKind === 'emitter') return 'emitter';
+  if (visualKind === 'beam' && (shape === 'beam' || shape === 'bolt')) return 'beam';
+  return { bolt: 'projectile', ground: 'ground', melee: 'cone', around: 'nova', beam: 'line', dash: 'charge', leap: 'leap', self: 'self', summon: 'summon' }[shape] || 'self';
+}
+
+/** Every problem with a catalogue, in plain words (empty = good). ctx as validateRecipes: visuals, glyphs, sounds. */
+export function validateCatalogue(doc, ctx = {}) {
+  const errs = [];
+  if (!doc || typeof doc !== 'object') return ['the catalogue is not an object'];
+  if (doc.format !== CATALOGUE_FORMAT) errs.push(`format is "${doc.format}", expected "${CATALOGUE_FORMAT}"`);
+  const list = Object.entries(doc.recipes || {});
+  if (!list.length) return [...errs, 'no recipes'];
+  const visuals = ctx.visuals || null, glyphs = asSet(ctx.glyphs), sounds = asSet(ctx.sounds);
+  for (const [id, r] of list) {
+    if (!/^[a-z][a-z0-9_]*$/.test(id)) errs.push(`${id}: id must be lower_snake_case`);
+    if (!r.name) errs.push(`${id}: no name`);
+    if (!CAT_DELIVERIES.includes(r.delivery)) errs.push(`${id}: delivery "${r.delivery}" must be one of ${CAT_DELIVERIES.join(', ')}`);
+    if (!r.element) errs.push(`${id}: no element (the Range browses by it)`);
+    if (!r.visual) errs.push(`${id}: no visual`);
+    else if (visuals) {
+      if (!visuals[r.visual]) errs.push(`${id}: visual "${r.visual}" is not in the Spell Kit visuals`);
+      else if (CAT_PHASE[r.delivery] && !CAT_PHASE[r.delivery].some(ph => hasPhase(visuals, r.visual, ph))) errs.push(`${id}: visual "${r.visual}" has none of ${CAT_PHASE[r.delivery].join(' / ')} for a ${r.delivery} spell`);
+    }
+    if (!num(r.windup?.seconds) || r.windup.seconds < MIN_WINDUP - 0.03) errs.push(`${id}: wind-up ${r.windup?.seconds ?? '?'} s is under ${MIN_WINDUP} s`);
+    const S = r.shape || {};
+    if (['ground', 'storm', 'nova', 'leap'].includes(r.delivery) && !(S.radius > 0)) errs.push(`${id}: a ${r.delivery} spell needs its true radius`);
+    if (r.delivery === 'cone' && !(S.reach > 0 || S.radius > 0)) errs.push(`${id}: a cone needs its reach`);
+    if (S.pieces && !(S.pieces.warn >= MIN_WINDUP)) errs.push(`${id}: each piece's mark shows under ${MIN_WINDUP} s`);
+    if (!r.icon?.glyph) errs.push(`${id}: no icon glyph`);
+    else if (glyphs && !glyphs.has(r.icon.glyph)) errs.push(`${id}: icon glyph "${r.icon.glyph}" is not an Icon Kit glyph`);
+    const cues = [...CAT_CUES, ...(r.delivery === 'projectile' ? ['travel'] : [])];
+    for (const k of cues) if (!r.sounds?.[k]) errs.push(`${id}: no ${k} sound`);
+    for (const [k, s] of Object.entries(r.sounds || {})) if (sounds && !sounds.has(s)) errs.push(`${id}: ${k} sound "${s}" is not a Sound Lab id`);
+  }
+  return errs;
+}
+
+/** A catalogue's entries grouped by element (the Range's tabs), each group sorted by name. */
+export function catalogueByElement(doc) {
+  const out = {};
+  for (const [id, r] of Object.entries(doc?.recipes || {})) (out[r.element] ||= []).push({ id, ...r });
+  for (const k of Object.keys(out)) out[k].sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}

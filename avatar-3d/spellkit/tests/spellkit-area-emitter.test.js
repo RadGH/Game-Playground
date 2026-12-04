@@ -7,10 +7,12 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateVisuals, layerLists, LAYER_TYPES } from '../js/schema.js';
+import { mergeVisuals } from '../js/visuals-data.js';
 import { seeded, emitAngles, wrap, pulseTimes, areaStage, dropPlan, missileBend, bentPoint, particleEstimate } from '../js/patterns.js';
 
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const data = JSON.parse(readFileSync(join(KIT, '..', '..', 'prototypes/oathwild/data/spell-visuals.json'), 'utf8'));
+// the kit's visuals with Oathwild's mapping on top, as the game loads them (K10: js/visuals-data.js)
+const data = mergeVisuals(JSON.parse(readFileSync(join(KIT, 'data/visuals.json'), 'utf8')), JSON.parse(readFileSync(join(KIT, '..', '..', 'prototypes/oathwild/data/spell-visuals.json'), 'utf8')));
 const man = JSON.parse(readFileSync(join(KIT, 'textures/manifest.json'), 'utf8')).textures;
 const V = data.visuals;
 const AREA = ['hailstorm', 'fire_pillar', 'meteor_shower', 'toxic_fog', 'sacred_circle', 'thunderstorm', 'ground_fissures'];

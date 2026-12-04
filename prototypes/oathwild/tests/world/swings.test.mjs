@@ -13,7 +13,9 @@ const { weaponKind } = await import('../../js/client/render/swings.js');
 const { pose } = await import('../../js/client/render/moves.js');
 const { bootRules } = await import('../../js/rules/boot.js');
 const data = JSON.parse(readFileSync(new URL('../../data/swing-visuals.json', import.meta.url), 'utf8'));
-const spells = JSON.parse(readFileSync(new URL('../../data/spell-visuals.json', import.meta.url), 'utf8'));
+// Oathwild's mapping with the kit's visuals under it, as the game loads them (K10)
+const { mergeVisuals } = await import('../../../../avatar-3d/spellkit/js/visuals-data.js');
+const spells = mergeVisuals(JSON.parse(readFileSync(new URL('../../../../avatar-3d/spellkit/data/visuals.json', import.meta.url), 'utf8')), JSON.parse(readFileSync(new URL('../../data/spell-visuals.json', import.meta.url), 'utf8')));
 const TEX = new URL('../../../../avatar-3d/spellkit/textures/', import.meta.url);
 const rules = await bootRules({ seed: 1 });
 

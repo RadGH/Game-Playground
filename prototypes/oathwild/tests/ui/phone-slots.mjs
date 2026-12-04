@@ -4,6 +4,7 @@
 // must react (a cast goes to the server, or a ground spell starts aiming).
 //   node prototypes/oathwild/tests/ui/phone-slots.mjs [--base http://localhost:8401] [--cls warrior,mage]
 import { chromium } from 'playwright';
+import { fileURLToPath } from 'node:url';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), classes = arg('cls', 'warrior,mage').split(',');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -44,7 +45,7 @@ for (const cls of classes) {
     if (!cast && r.aiming == null) fails.push(`${cls}: tapping slot ${s.slot} did nothing`);
     await page.evaluate(() => { const S = window.app.play?.S; if (S) S.aimingSlot = null; });
   }
-  await page.screenshot({ path: new URL(`../../../../test-results/oathwild-phone-slots-${cls}.png`, import.meta.url).pathname });
+  await page.screenshot({ path: fileURLToPath(new URL(`../../../../test-results/oathwild-phone-slots-${cls}.png`, import.meta.url)) });
   await ctx.close();
 }
 await browser.close();

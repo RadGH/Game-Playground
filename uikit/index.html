@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UI Kit — menus, controller, touch, key bindings, bug reports</title>
+  <link rel="stylesheet" href="css/uikit.css">
+  <link rel="stylesheet" href="css/review.css">
+</head>
+<body>
+  <header class="rv-top">
+    <a class="rv-home" href="../index.html" aria-label="Back to the playground">‹ Playground</a>
+    <h1>UI Kit</h1>
+    <label class="rv-theme">Look <select id="rv-theme" aria-label="Look"></select></label>
+  </header>
+  <main id="ui" class="rv-main">
+    <p class="rv-lede">The shared menus and controls every game was copying. Try each one with a mouse, a phone, the keyboard or a controller (d-pad moves the highlight, A presses, B goes back).</p>
+    <div class="rv-pad" id="rv-pad" role="status">No controller yet: press any button on one to wake it.</div>
+
+    <section class="rv-card" data-mod="windows">
+      <h2>Windows</h2>
+      <p class="uk-dim">A stack of windows: Esc, B, the × or a tap outside closes the top one. Redrawing keeps the scroll. A window that fills the screen goes full screen.</p>
+      <div class="uk-row">
+        <button type="button" class="uk-btn uk-primary" data-open="bag">Open a window with tabs</button>
+        <button type="button" class="uk-btn" data-open="stack">Open one on top of another</button>
+        <button type="button" class="uk-btn" data-open="big">Open a big one</button>
+      </div>
+    </section>
+
+    <section class="rv-card" data-mod="dialog">
+      <h2>Questions</h2>
+      <p class="uk-dim">In-game questions instead of browser popups.</p>
+      <div class="uk-row">
+        <button type="button" class="uk-btn" data-dlg="ask">Ask yes or no</button>
+        <button type="button" class="uk-btn" data-dlg="check">Ask with a tick box</button>
+        <button type="button" class="uk-btn" data-dlg="text">Ask for a name</button>
+      </div>
+      <p class="rv-out" id="rv-dlg-out" role="status"></p>
+    </section>
+
+    <section class="rv-card" data-mod="toasts">
+      <h2>Short messages</h2>
+      <p class="uk-dim">Two at most; the same message never shows twice at once.</p>
+      <div class="uk-row">
+        <button type="button" class="uk-btn" data-toast="Saved" data-kind="good">Saved</button>
+        <button type="button" class="uk-btn" data-toast="Not enough gold" data-kind="bad">Not enough gold</button>
+        <button type="button" class="uk-btn" data-toast="A friend joined" data-kind="info">A friend joined</button>
+      </div>
+    </section>
+
+    <section class="rv-card" data-mod="bindings">
+      <h2>Controls</h2>
+      <p class="uk-dim">Every action with its key and controller button. A key you give to one action leaves the action that had it. Saved on this device for this page only.</p>
+      <div class="uk-row">
+        <button type="button" class="uk-btn uk-primary" data-open="controls">Change the controls</button>
+        <span class="rv-out" id="rv-conflicts" role="status"></span>
+      </div>
+      <p class="rv-hints" id="rv-hints"></p>
+    </section>
+
+    <section class="rv-card" data-mod="report">
+      <h2>Report a bug</h2>
+      <p class="uk-dim">Words, a picture of the screen and where you are. On this page nothing leaves the device: the send is a practice run.</p>
+      <div class="uk-row"><button type="button" class="uk-btn" data-open="report">Report a bug</button><span class="rv-out" id="rv-rep-out" role="status"></span></div>
+      <canvas id="rv-canvas" width="320" height="120" aria-hidden="true"></canvas>
+    </section>
+
+    <section class="rv-card" data-mod="touch">
+      <h2>Touch controls</h2>
+      <p class="uk-dim">A stick and named buttons inside the phone's safe area. Drag the stick; hold Block.</p>
+      <div class="rv-field" id="rv-field"><i class="rv-hero" id="rv-hero"></i><span class="rv-field-out" id="rv-touch-out">Ready</span></div>
+    </section>
+  </main>
+  <script type="module" src="js/review.js"></script>
+</body>
+</html>

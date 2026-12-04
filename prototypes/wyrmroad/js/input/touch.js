@@ -1,9 +1,11 @@
 // On-screen controls for touch (one player): a stick and named buttons — Attack, Heavy, Jump, Dash, Block (hold),
 // the two spells (by name), Breaker, and Grab when a road weapon lies within reach. Phone portrait: the controls sit
 // in their own band BELOW the street (nothing over the fight); landscape: in the bottom corners. 44 px+ targets.
-// iPhone: a fresh touch (no other fingers down) clears any pointer iOS forgot to end (lessons rule 30).
+// iPhone: a fresh touch (no other fingers down) clears any pointer iOS forgot to end (lessons rule 30). The stick, the
+// buttons and that clearing are the playground UI Kit's (uikit/js/touch.js).
 import { icon } from '../ui/icons.js';
 import { esc } from '../ui/text.js';
+import { createStick, bindButtons, freshTouchReset } from '../../../../uikit/js/touch.js';
 
 const BTNS = [
   ['attack', 'Attack', 'attack', 'wr-tb-big'], ['heavy', 'Heavy', 'heavy', ''], ['jump', 'Jump', 'jump', ''], ['dash', 'Dash', 'dash', ''],
@@ -17,50 +19,19 @@ export function createTouchControls(host, reader) {
   el.innerHTML = `<div class="wr-stick" aria-label="Move"><i class="wr-stick-ring"></i><i class="wr-stick-knob"></i></div>
     <div class="wr-tbtns">${BTNS.map(([a, label, ic, cls]) => `<button type="button" class="wr-tb wr-tb-${a} ${cls}" data-a="${a}" aria-label="${label}">${icon(ic)}<span>${label}</span></button>`).join('')}</div>`;
   host.append(el);
-  const stick = el.querySelector('.wr-stick'), knob = el.querySelector('.wr-stick-knob');
   const st = reader.state;
-  let stickId = null, cx = 0, cy = 0;
-  const blockIds = new Set();
-  const spellIds = new Map();        // pointerId → 'spell1Held' | 'spell2Held' (a held spell button keeps a spin going)
-  const R = () => Math.max(36, stick.clientWidth * 0.36);
-
-  function resetAll() { stickId = null; st.mx = 0; st.mz = 0; knob.style.transform = ''; blockIds.clear(); st.block = false; spellIds.clear(); st.spell1Held = false; st.spell2Held = false; el.querySelectorAll('.wr-tb.on').forEach(b => b.classList.remove('on')); }
-  // a fresh touch (the first finger of a new gesture) clears what iOS forgot — on pointerdown in the capture phase, so it
-  // runs BEFORE the stick takes this pointer (touchstart fires after pointerdown and wiped the stick's own finger)
-  el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.isPrimary) resetAll(); }, { capture: true });
-
-  stick.addEventListener('pointerdown', e => {
-    e.preventDefault(); try { stick.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ }
-    stickId = e.pointerId; const r = stick.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; move(e);
+  // up the screen = up the street (mz −); a small dead zone so a resting thumb does not walk
+  const stick = createStick(el.querySelector('.wr-stick'), { radius: e => Math.max(36, e.clientWidth * 0.36), dead: [0.18, 0.22], onMove: (x, y) => { st.mx = x; st.mz = y; } });
+  // Block and the two spells are held (a held spell button keeps a spin going); the rest are presses
+  const held = () => buttons.held();
+  const buttons = bindButtons(el.querySelector('.wr-tbtns'), {
+    onDown: a => { if (a === 'block') st.block = true; else reader.press(a); if (a === 'spell1' || a === 'spell2') st[`${a}Held`] = true; },
+    onUp: a => { if (a === 'block') st.block = held().has('block'); if (a === 'spell1' || a === 'spell2') st[`${a}Held`] = held().has(a); },
   });
-  const move = e => {
-    if (e.pointerId !== stickId) return;
-    let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy), r = R();
-    if (d > r) { dx *= r / d; dy *= r / d; }
-    knob.style.transform = `translate(${dx}px, ${dy}px)`;
-    const mx = dx / r, mz = dy / r;
-    st.mx = Math.abs(mx) < 0.18 ? 0 : mx; st.mz = Math.abs(mz) < 0.22 ? 0 : mz;       // up the screen = up the street
-  };
-  stick.addEventListener('pointermove', move);
-  const endStick = e => { if (e.pointerId === stickId) { stickId = null; st.mx = 0; st.mz = 0; knob.style.transform = ''; } };
-  stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick); stick.addEventListener('lostpointercapture', endStick);
-
-  el.querySelector('.wr-tbtns').addEventListener('pointerdown', e => {
-    const b = e.target.closest('[data-a]'); if (!b) return;
-    e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ }
-    const a = b.dataset.a; b.classList.add('on');
-    if (a === 'block') { blockIds.add(e.pointerId); st.block = true; } else reader.press(a);
-    if (a === 'spell1' || a === 'spell2') { spellIds.set(e.pointerId, `${a}Held`); st[`${a}Held`] = true; }
-  });
-  const up = e => {
-    const b = e.target.closest?.('[data-a]');
-    if (blockIds.delete(e.pointerId)) st.block = blockIds.size > 0;
-    const k = spellIds.get(e.pointerId);
-    if (k) { spellIds.delete(e.pointerId); st[k] = [...spellIds.values()].includes(k); }
-    b?.classList.remove('on');
-    if (!blockIds.size) el.querySelector('.wr-tb-block')?.classList.remove('on');
-  };
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.querySelector('.wr-tbtns').addEventListener(ev, up);
+  function resetAll() { stick.reset(); buttons.reset(); st.mx = 0; st.mz = 0; st.block = false; st.spell1Held = false; st.spell2Held = false; }
+  // a fresh touch (the first finger of a new gesture) clears what iOS forgot — in the capture phase, BEFORE the stick
+  // takes this pointer (touchstart fires after pointerdown and wiped the stick's own finger)
+  freshTouchReset(el, resetAll);
   el.addEventListener('contextmenu', e => e.preventDefault());
 
   return {

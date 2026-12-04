@@ -81,7 +81,7 @@ def tidy(bm):
     if dup: bmesh.ops.delete(bm, geom=dup, context="FACES_ONLY")
     loose = [v for v in bm.verts if not v.link_faces]
     if loose: bmesh.ops.delete(bm, geom=loose, context="VERTS")
-    nl = long_quads(bm)
+    nl = long_quads(bm); fix_diagonals(bm)
     bm.normal_update(); nb = butt_joints(bm)
     ng = [f for f in bm.faces if len(f.verts) > 4]
     if ng: bmesh.ops.triangulate(bm, faces=ng, quad_method="BEAUTY", ngon_method="BEAUTY")
@@ -152,6 +152,30 @@ def long_quads(bm, ratio=10.0):
         for e, k in todo.items(): by_k.setdefault(k, []).append(e)
         for k, es in by_k.items():
             bmesh.ops.subdivide_edges(bm, edges=[e for e in es if e.is_valid], cuts=k, use_grid_fill=True); n += len(es)
+    return n
+
+
+def min_angle(a, b, c):
+    """Smallest corner angle (degrees) of the triangle a, b, c."""
+    out = 180.0
+    for p, q, r in ((a, b, c), (b, c, a), (c, a, b)):
+        u, v = q - p, r - p
+        if u.length < 1e-9 or v.length < 1e-9: return 0.0
+        out = min(out, math.degrees(u.angle(v)))
+    return out
+
+
+def fix_diagonals(bm, limit=3.0):
+    """A sheared quad (a cone bent to one side) split along the wrong diagonal gives a needle triangle; split it along
+    the other one ourselves (the exporter would pick one blindly)."""
+    n = 0
+    for f in [f for f in bm.faces if len(f.verts) == 4]:
+        v = [x.co for x in f.verts]
+        a_ = min(min_angle(v[0], v[1], v[2]), min_angle(v[0], v[2], v[3]))
+        b_ = min(min_angle(v[1], v[2], v[3]), min_angle(v[1], v[3], v[0]))
+        if min(a_, b_) < limit and abs(a_ - b_) > 0.5:
+            vs = list(f.verts); pair = [vs[0], vs[2]] if a_ > b_ else [vs[1], vs[3]]
+            bmesh.ops.connect_verts(bm, verts=pair); n += 1
     return n
 
 
@@ -245,6 +269,17 @@ def relayout(pid):
     part = fc.get("part") if fc.get("kind") in ("visor", "mask") else None
     bm = bmesh.new(); bm.from_mesh(me)
     nh = halves(bm); nsplit = 0
+    hole = fc.get("hole") if fc.get("kind") in ("visor", "mask") else None
+    if hole and hole.get("below") is not None:
+        # the bascinet's hole (js/tabard.js splitCover: left off while the visor is open) is cut per triangle too: split
+        # the quads on its edge the same way, so the opening has a clean edge
+        okh = cover_faces(hole)
+        for f in [f for f in bm.faces if len(f.verts) == 4]:
+            out = [v for v in f.verts if not okh(v)]
+            if len(out) == 1:
+                vs = list(f.verts); i = vs.index(out[0])
+                bmesh.ops.connect_verts(bm, verts=[vs[i], vs[(i + 2) % 4]]); nsplit += 1
+        print(f"RES {pid}: face-cover hole, {nsplit} quads split on its edge")
     if part and part.get("below") is not None:
         ok = cover_faces(part)
         # a quad with exactly 3 corners inside: split it along the diagonal through the outside corner, so neither half

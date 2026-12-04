@@ -12,15 +12,6 @@
  "pending": {
   "_doc": "ROLLOUT ONLY (2026-12-04): shapes the G21 rollout has not reached yet; qa-mesh and tests/relayout.test.js list them instead of failing. Emptied phase by phase, removed at the end.",
   "shapes": [
-   "sallet",
-   "helm_bulwark",
-   "helm_open",
-   "cap",
-   "hood",
-   "circlet",
-   "hat_wizard",
-   "mask",
-   "glasses",
    "belt",
    "bracer",
    "gauntlet_cuff",

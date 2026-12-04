@@ -95,7 +95,14 @@ export function ensureBuild(root, need) {
 }
 /** What a sheet's bake reads from build/ (see tools/review-rebake.sh). */
 export function bakeNeeds(rec, root = T) {
-  if (rec.sheetOf === 'prop') return [`prop_${rec.prop}.blend`, `prop_${rec.prop}_views.json`, `prop_${rec.prop}_mask.png`];
+  if (rec.sheetOf === 'prop') {
+    const own = [`prop_${rec.prop}.blend`, `prop_${rec.prop}_views.json`, `prop_${rec.prop}_mask.png`];
+    // G21: a prop in data/relayout.json is built again as a clean mesh after the bake; a head prop measures both heads
+    let rl = {}, pr = {};
+    try { rl = JSON.parse(fs.readFileSync(path.join(root, 'data/relayout.json'), 'utf8')).props || {}; pr = JSON.parse(fs.readFileSync(path.join(root, 'data/props.json'), 'utf8')).props || {}; } catch { /* no relayout list */ }
+    if (rl[rec.prop] && ['head', 'head_back'].includes(pr[rec.prop]?.place?.anchor)) own.push('male_fit.blend', 'male_uv.blend', 'female_fit.blend', 'female_uv.blend');
+    return own;
+  }
   const b = rec.body;
   return [`${b}_fitpaint.blend`, `${b}_fit.blend`, `${b}_uv.blend`, `${b}_views.json`, `${b}_mask.png`, `${b}_facemap.json`, `${b}_skin_bake.png`,
     `${b}_skin_atlas.png`, `${b}_clay_shade.png`, `${b}_headpaint.png`, ...['front', 'back', 'left', 'right'].map(v => `${b}_view_${v}.png`)].filter(n => n !== `${b}_${rec.outfit}_atlas.png`);

@@ -141,6 +141,18 @@ def body_material(name, base_kp, layers):
     nt.links.new(color, bsdf.inputs["Base Color"])
     return m
 
+def quads_back(objs):
+    """A .glb stores triangles only: join them back into the quads they were modelled as (never across a UV seam or a
+    sharp bend), so the artist sees the model's real edge flow in Blender, not a mesh of diagonals (G21 2026-12-03)."""
+    import bmesh
+    for o in objs:
+        if o.type != "MESH": continue
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.join_triangles(bm, faces=bm.faces, cmp_uvs=True, cmp_seam=False, cmp_sharp=False, cmp_materials=True,
+                                 angle_face_threshold=math.radians(60), angle_shape_threshold=math.radians(60))
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+
+
 def prop_material_fix(objs, pid):
     """Every picture node of a prop points at the kit's PNG (by the .glb's own image list: the importer's image can come
     back empty when two nodes share a material — the pauldrons + lames)."""
@@ -280,6 +292,7 @@ for ch in job["characters"]:
         new = [o for o in bpy.data.objects if o not in before]
         tops = [o for o in new if o.parent is None]
         prop_material_fix(new, pid)
+        quads_back(new)
         M_imp = {o: o.matrix_world.copy() for o in tops}
         it = items.get(item_of.get(pid, ""), {})
         sc = props.get(pid, {}).get("place", {}).get("scale")

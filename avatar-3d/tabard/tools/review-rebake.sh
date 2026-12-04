@@ -3,7 +3,8 @@
 # Called by tools/review-import.mjs after it has written the artist's sheet into ref/ (as PNG).
 #
 #   tools/review-rebake.sh prop <prop id> [<trimmed copy id>,…|-] [align flags…]
-#       ref/prop_<id>/paint.png → tools/align.py → tb_prop.py bake <id> (models/props/<id>.glb) → tb_trim.py for the
+#       ref/prop_<id>/paint.png → tools/align.py → tb_prop.py bake <id> (models/props/<id>.glb) → tb_relayout.py <id> when
+#       data/relayout.json lists it (clean mesh + UVs, G21) → tb_trim.py for the
 #       copies made from it (props.json trimOf, e.g. wpn_gsword_highland_2h) → banner_hide.py
 #       (as tools/bake-props.sh, with the align step paint.mjs runs first)
 #   tools/review-rebake.sh body <male|female> <outfit>
@@ -24,6 +25,10 @@ case "$what" in
     id="$1"; trims="${2:--}"; shift 2 || shift $#
     "$PY" "$T/tools/align.py" "prop_$id" paint "$@" | grep -E "^WARN" || true
     "$B" -b --python "$BL/tb_prop.py" -- bake "$id" 2>&1 | grep -E "^RES|Error|Traceback" || true
+    # G21: a prop in data/relayout.json: the clean mesh + artist-friendly UVs, the new painting moved onto them
+    if grep -q "\"$id\":" "$T/data/relayout.json" 2>/dev/null; then
+      "$B" -b --python "$BL/tb_relayout.py" -- "$id" 2>&1 | grep -E "^RES|Error|Traceback" || true
+    fi
     if [ "$trims" != "-" ]; then
       "$B" -b --python "$BL/tb_trim.py" -- ${trims//,/ } 2>&1 | grep -E "^RES|Error|Traceback" || true
     fi

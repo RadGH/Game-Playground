@@ -1,0 +1,12 @@
+{
+ "_doc": "Props that get the clean mesh + artist-friendly UVs (G21 pilot, 2026-12-03): after tb_prop.py bake projects the painting, tools/blender/tb_relayout.py builds the prop again with tb_prop.CLEAN = True and moves the painting onto that mesh's new UVs. tools/bake-props.sh and tools/review-rebake.sh run it for every id listed here. margin: space round each UV piece, as a share of the texture (0.016 = 8 px at 512, 16 px at 1024); source: 'transfer' (default: bake the finished texture from the projection mesh onto the clean one, same look) or 'project' (run the paint projection straight onto the clean mesh: for a piece whose shape changed, like the pauldron lames that used to be squashed flat); bakeMargin: pixels the transfer paints past each piece's edge; cage / ray: how far (m) the transfer looks out from / along the clean surface for the projection mesh.",
+ "props": {
+  "sallet_highmoor": {
+   "margin": 0.016
+  },
+  "pauldrons_highmoor": {
+   "margin": 0.016,
+   "source": "project"
+  }
+ }
+}

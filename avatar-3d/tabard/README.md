@@ -588,6 +588,87 @@ Approved sends whose artists agreed to be named (also on the review page, from `
 None yet.
 <!-- art-credits:end -->
 
+## Mesh and UV cleanup (pilot, 2026-12-03, checklist G21)
+
+**Why.** The artist who looked at the review kit in Blender: changing texture filtering changes nothing, so the texture
+itself is the problem; the Highmoor helmet's halves are split over several places on the texture and its triangles are
+a mishmash; the Highmoor pauldron has two layers of mesh squashed on top of each other (a triangle pattern, flicker).
+He was right on all three. The cause: every prop's UVs came from Blender's automatic "smart project" (dozens of small
+islands cut wherever the angle changes), poles were closed with fans of thin triangles, and the pauldron lames were
+thickened along the arm's outward direction, which lies inside the plate where the lame runs in from the rim — so its
+two faces landed on top of each other.
+
+**What changed (pilot: Highmoor sallet, Highmoor pauldron + its lames).** A clean build of each (`tb_prop.CLEAN`),
+UV seams where an artist would cut, the painting moved onto the new layout by a bake, no repaint
+(WORKFLOW §2s: `tests/qa-mesh.mjs`, `tools/blender/tb_relayout.py`, `data/relayout.json`). Faction copies re-tinted.
+
+| | Sallet before | after | Pauldron before | after |
+|---|---|---|---|---|
+| Triangles | 404 | 452 | 722 (lames 560) | 648 (lames 456) |
+| Quads in the clean model | — (triangles + fans) | 222 of 224 faces | — | 324 of 324 |
+| UV islands | 28 | 7 (2 halves, visor, comb, brow, 2 caps) | 33 | 8 (dome, guard, 3 lames × outside / inside) |
+| Texture used | 46 % | 59 % | 46 % | 50 % |
+| Texel density (px per m, 512 texture) | 729 | 826 | 630 | 673 |
+| Faces lying on another face (≤ 0.5 mm) | 4 | 0 | 153 (518 cm²) | 0 |
+| Thin layers (0.5–1.5 mm) | 0 | 2 (the comb's back end crossing the crown, not lying on it) | 24 | 0 |
+| Degenerate / sliver triangles | 0 / 0 | 0 / 0 | 10 / 2 | 0 / 0 |
+
+The sallet's visor still splits and opens on both bodies (0 of 75 cover points in the head); the pauldron lames now
+hang from the rim as one smooth curve onto the arm (a little less of a flared shelf than before). The painting of
+the left and right halves of the sallet is close but not identical (left vs mirrored right paint view: mean 8.8 / 255,
+7.5 % of pixels clearly differ; the front view's light is one-sided), so the halves are laid out straight, not mirrored
+onto one picture. Mirroring is a next step for an artist's repaint. The pauldron uses `source: "project"` (its lame
+texture came from the squashed lames, so it is projected afresh); the sallet uses the default transfer (same look).
+
+Pictures: `shots/mesh-clean/` — `wire_<id>.jpg` (before above, after below, front / side / low), `wire_quads_<id>.jpg`
+(after as the review kit's .blend shows it, quads), `wire_lames_highmoor.jpg`, `uv_<id>.jpg` (old | new UV layout on
+the texture), `ingame_before.png` / `ingame_after.png` (both bodies, idle, attack, helmet, z-fight close-up),
+`zfight_lames.jpg` (the close-up pair: the sawtooth on the lames is gone), `visor_after_<body>.png`.
+
+**All props (`shots/mesh-clean/report.json`, 466 files, 217 different meshes).** 65 meshes have faces lying on top of each other facing opposite ways (3033 triangles), 43 have duplicate layers (994), 68 have thin layers (1615), 76 have slivers (1662), 3 have edges shared by 3+ faces (401); 182 degenerate triangles in all. The two cleaned props have none (`tools/qa.sh` key `meshClean`). Counted over every .glb on disk on 2026-12-03, including the G17 helper's new, not yet committed props.
+
+| Worst (unique meshes) | Triangles | Flat | Stacked | Thin | Slivers | Broken edges | Islands |
+|---|---|---|---|---|---|---|---|
+| held_silver-longsword | 748 | 0 | 40 | 0 | 2 | 155 | 51 |
+| pauldrons_stormvane | 722 | 231 | 114 | 14 | 4 | 0 | 27 |
+| pauldrons_gullwing | 722 | 223 | 103 | 22 | 2 | 0 | 25 |
+| pauldrons_stagherald | 722 | 223 | 103 | 22 | 2 | 0 | 25 |
+| held_silver-rapier | 868 | 0 | 40 | 0 | 6 | 123 | 71 |
+| held_sword | 684 | 0 | 40 | 0 | 2 | 123 | 51 |
+| pauldrons_seawarden | 690 | 184 | 55 | 42 | 0 | 0 | 29 |
+| wpn_tome_codex | 624 | 104 | 40 | 0 | 208 | 0 | 48 |
+| pauldrons_crownwall | 754 | 141 | 32 | 14 | 0 | 0 | 33 |
+| pauldrons_blackthorn | 834 | 126 | 27 | 24 | 2 | 0 | 55 |
+| wpn_tome_chained | 1000 | 52 | 90 | 0 | 72 | 0 | 137 |
+| pauldrons_banneret | 722 | 125 | 8 | 8 | 0 | 0 | 31 |
+
+By kind: the **pauldron family** (25 meshes on `pauldron_bulwark`, 15 with the same squashed lames) is the worst and
+the cheapest (the lame fix is already in `lame_skirt`, CLEAN path); **held items** (90) have the most slivers and broken
+edges (pieces meeting at an edge shared by 3+ faces in `held_piece`); **boot cuffs, bracers, gauntlet cuffs** have thin
+layers (the rolled lip of `thick_band` doubles back within 1.5 mm); belts have small duplicate layers (buckles / plates
+on the band). UV islands: median 49 per prop.
+
+**Rollout plan (owner decides after the pilot).** Order and effort (helper time; machine time is one Blender job at a
+time, ~1–2 min per prop for build + relayout, then a faction re-tint and one `qa.sh` per batch):
+1. Pauldrons (25 meshes): add each to `data/relayout.json` with `source: "project"` — the clean dome, lames and seams
+   are generic. ~2 h incl. looks + qa.sh. Shapes with extra parts (fur, horn, roll, spikes, tassels, topcap, ridge)
+   need seams on those parts: +1 h.
+2. Helmets and hats (sallet done; helm_bulwark, helm_open, cap, hood, circlet, hat_wizard, mask — ~25 meshes): a CLEAN
+   path per shape (quad caps, sunk parts, seams down the middle) — ~1 h per shape, ~1 day. Face covers: check each
+   with `tests/qa-face-covers.mjs`.
+3. Bands — belts, bracers, gauntlet + boot cuffs (~42): one CLEAN `thick_band` (lip without doubling back, a seam at the
+   back and round the rims) covers most — ~½ day.
+4. Held items, weapons, shields (~108): `held_piece` per piece kind (blade, guard, grip, pommel, head, haft) — seams and
+   shared edges; ~1 day. Trimmed copies (`trimOf`) re-run `tb_trim.py`.
+5. Capes and tabards (~5 shapes): the UV layout drives the banner fields (`brands.json` uv boxes are recomputed by the
+   bake) — move them with care, re-check `tests/banner.test.js` — ~½ day.
+In all ≈ 3–4 helper days plus ~8–10 h of serial Blender time. Every rebuilt prop keeps its paint sheet; no repaint.
+
+**Weak spots.** The pilot meshes are a little different, not only cleaner: the lames are 3.5 mm plates (were 7 mm,
+squashed) and hang straighter; the pauldron dome has 16 sides (was 12). The transfer bake resamples the old texture
+once (a slight softening); a fresh paint sheet from the artist goes through the full chain and has no such loss. The
+review kit's .blend joins the triangles back into quads on import; the game file stays triangles (glTF has no quads).
+
 ## Rebuild
 
 **Blender:** 5.2.2 LTS — the `build/*.blend` files are 5.2 files (Blender 2.93, still in Program Files on the PC,

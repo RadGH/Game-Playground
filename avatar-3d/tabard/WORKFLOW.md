@@ -695,6 +695,49 @@ Shots for every item: `shots/round-g-props/<item>/` (before / after or compare s
 - **Stormvane + Thornbloom repaints** — Stormvane's plate painted again with the steel described as "a COOL dark blue-grey gunmetal, never bronze, brass, brown or gold" (Codex had drifted to bronze); its bracers, glove and boot cuffs and Thornbloom's bracers, recoloured copies until now, painted on their own (props.json `shapeOf` keeps the shape they were built in; their prop-tints entries removed). Shots `shots/round-g-props/stormvane-repaint/`.
 - **Codex refusals:** the Stirrup Arbalest was blocked as "illicit" three times; its `kind` / `look` now say "decorative crossbow-shaped ornament for a castle hall display" (a dowel with a dull tip, not a bolt) — passed first try. The crossbow idle (anims-stance) reads the weapon's shape: a butt reaching 25 cm behind the fist pushed the wrist into the glove cuff (8–20 %), so butts end ~16 cm behind it.
 
+### 2s. Mesh check + clean relayout (G21 pilot, artist feedback 2026-12-03)
+
+An experienced 3D artist opened the review kit in Blender and found: the texture itself is the problem (switching
+Blender's texture filtering changed nothing), the Highmoor helmet's halves sit in pieces all over the texture with a
+messy triangle layout, and the Highmoor pauldron has two layers of mesh squashed on top of each other (flicker and a
+triangle pattern). Two tools came out of it:
+
+- **Mesh check — `tests/qa-mesh.mjs`** (Node, reads the .glb files, no Blender or browser, ~7 s for all props). Per prop:
+  `flat` (two faces on top of each other facing opposite ways, ≤ 0.5 mm — a squashed thickness), `stacked` (the same,
+  facing the same way — a duplicate layer), `thin` (opposite faces 0.5–1.5 mm apart), `degenerate` / `sliver`
+  (no area / an angle under 3°), `nonManifold`, `flipped`, `dupFaces`, `open` (boundary edges — normal for one-sheet
+  pieces, information only), and UV numbers: `islands`, `uvUsed`, `uvOverlap`, `texelPerM`. Recoloured copies are
+  grouped (`sameMeshAs`). `node tests/qa-mesh.mjs` writes `shots/mesh-clean/report.json` + the 25 worst;
+  `node tests/qa-mesh.mjs <id…>` checks just those. `tools/qa.sh` runs it (report key `meshClean`): the props in
+  `data/relayout.json` must have no fault; the rest are listed, not failed, until the rollout reaches them.
+- **Relayout — `tools/blender/tb_relayout.py <id…>`**, a step after the bake for every prop listed in
+  `data/relayout.json` (`tools/bake-props.sh` and `tools/review-rebake.sh` call it, so a new paint sheet flows through):
+  1. builds the prop again with `tb_prop.CLEAN = True` — clean modelling for that shape (quads, a grid of quads
+     instead of a fan of thin triangles at a pole, real thickness along the plate's own normal, parts sunk into the
+     shell instead of floating on it) with UV seams marked where an artist would cut (`seam()`, `tube_seams()`,
+     `quad_cap()` in tb_prop.py);
+  2. cuts the face cover (`data/item-traits.json` `faceCovers` `part.below`) out as its own UV piece and splits any quad
+     the game's per-triangle cut would halve;
+  3. unwraps (angle based), evens the pieces' scale, packs them with `margin` (0.016 = 8 px at 512);
+  4. moves the painting onto the new UVs — `source: "transfer"` (default) bakes the finished texture from the
+     projection mesh (`build/prop_<id>.blend` + `_tex.png`) onto the clean mesh (Cycles selected-to-active: the same
+     look), `source: "project"` runs the paint projection straight onto the clean mesh (for a piece whose shape
+     changed: the old pauldron lames were squashed, so their texture was too);
+  5. exports `models/props/<id>.glb` like the bake (lames / rigid nodes split) and keeps `build/prop_<id>_clean.blend`.
+  The projection mesh (`tb_prop.py build`, CLEAN off) does not change, so paint sheets and their outlines stay valid.
+  Faction copies are recoloured from the new .glb: `FT_PROPS_ONLY=1 $PY tools/faction_tint.py build <pick>`.
+- **Adding a shape:** give its branch in `build_mesh` a `CLEAN` path (keep the old path byte for byte: other props and
+  the paint projection use it), mark seams, add the prop to `data/relayout.json`, run `tb_relayout.py`, then
+  `node tests/qa-mesh.mjs <id>` (0 faults), `tools/blender/tb_meshshot.py` (wire + UV pictures), the faction re-tint,
+  `tools/qa.sh`. Face covers: `tests/qa-face-covers.mjs <id>`.
+- **Pictures — `tools/blender/tb_meshshot.py -- <out> <label> <glb…>`**: shaded + wireframe (only the edges the camera
+  sees) front / side / low, and the UV layout over the texture; `TB_SHOT_QUADS=1` joins the triangles back into quads
+  (as the review kit's .blend shows them: `tb_review_scene.py quads_back`). In-game sheet + z-fight close-up:
+  `tests/qa-mesh-shots.mjs`.
+- **Lesson:** never thicken a plate along a direction that can lie in the plate (the lames used the arm's outward
+  direction; where the lame ran from the rim in toward the arm that direction was IN the plate, so both faces met). Use
+  the surface's own normal, and keep stacked plates ≥ 1.5 mm apart.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

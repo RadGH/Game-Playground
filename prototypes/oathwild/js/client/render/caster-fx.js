@@ -33,7 +33,7 @@ export function createCasterFx(fx, { heightAt, looks = {}, handOf, bodyOf }) {
 
   function attack(e) {
     const L = lookOf(e), el = e.el, sc = L.scale || 1;
-    const hand = handOf(e.who);
+    const hand = handOf(e.who, !!e.off);   // e.off: the off-hand wand's own shot leaves the left hand (report #238)
     if (!hand) return;
     const dir = e.dir ? new THREE.Vector3(e.dir[0], 0, e.dir[1]).normalize() : new THREE.Vector3(0, 0, 1);
     switch (e.shape) {

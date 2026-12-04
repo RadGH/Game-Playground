@@ -10,6 +10,7 @@
 
 import { milestonesReached } from './skills-use.js';
 import { requirementGaps } from './classes.js';
+import { profSources } from './proficiency.js';   // (a cycle proficiency -> talents -> proficiency: used only at call time)
 
 const T = rules => rules.data.talents;
 export const talentDef = (rules, id) => T(rules).talents[id] || null;
@@ -43,6 +44,15 @@ export function talentRefusal(rules, char, id, ctx = {}) {
   for (const p of req.prof || []) if (!ctx.profs?.[p]) gaps.push(`${rules.data.proficiency.names[p]} training first`);
   if (req.classCount && Object.keys(char.classLevels || {}).length < req.classCount) gaps.push(`levels in ${req.classCount} classes`);
   if (gaps.length) return `${def.name} needs ${gaps.join(', ')}.`;
+  // report #241 (owner 2026-12-04): a training talent is no use when every training it gives is already yours (Wand
+  // Training on a Mage) — it stays shut, saying where you have it, so a talent point is never spent for nothing
+  // (only lasting sources count — classes, other talents, everyone's — never a worn item's enchantment you may take off)
+  const gives = def.grants?.prof || [];
+  const lasting = gives.length ? profSources(rules, { ...char, gear: {} }) : {};
+  if (gives.length && gives.every(p => lasting[p]?.length)) {
+    const from = [...new Set(gives.flatMap(p => lasting[p]))].join(', ');
+    return `You can already use ${gives.map(p => rules.data.proficiency.names[p] || p).join(' and ')}${from ? ` (from ${from})` : ''}.`;
+  }
   if (talentPointsLeft(rules, char) <= 0) return 'No talent points left — you earn one at levels 3, 6 and 9, and one for every 25 in a skill.';
   return null;
 }

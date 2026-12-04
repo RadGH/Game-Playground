@@ -41,8 +41,8 @@ function landingPoint(world, u, dir, at, range, ops) {
 }
 
 /** One basic attack with the caster plan on `u.sheet.caster`. */
-export function casterAttack(world, u, { dir, at = null, power = 1, haste = 1, echo = null } = {}, ops) {
-  const plan = u.sheet.caster;
+export function casterAttack(world, u, { dir, at = null, power = 1, haste = 1, echo = null, plan: own = null } = {}, ops) {
+  const plan = own || u.sheet.caster;   // `plan`: another hand's plan (an off-hand wand, report #238)
   const step = u.swingStep || 0;
   if (!echo) {
     // held down, each attack is timed from when the last one was DUE (not when the 20 Hz tick got to it), so the rate
@@ -55,7 +55,7 @@ export function casterAttack(world, u, { dir, at = null, power = 1, haste = 1, e
   const row = { mult: plan.mult * k, element: plan.element, applies: plan.status ? [{ id: plan.status, over: {} }] : [] };
   const ctx = { powerRange: u.sheet.spell.int, basic: true, vis: `w:${plan.element}:${plan.look}`, cx: { plan, first: false, echo: !!echo } };
   const D = [r2(dir.x), r2(dir.z)];
-  const ev = extra => ops.emit(world, { t: 'attack', who: u.id, look: plan.look, el: plan.element, shape: plan.shape, dir: D, ...(echo ? { echo: 1 } : {}), ...extra });
+  const ev = extra => ops.emit(world, { t: 'attack', who: u.id, look: plan.look, el: plan.element, shape: plan.shape, dir: D, ...(echo ? { echo: 1 } : {}), ...(own ? { off: 1 } : {}), ...extra });
   switch (plan.shape) {
     case 'cone':
       ev({ len: plan.reach, arc: plan.arc });

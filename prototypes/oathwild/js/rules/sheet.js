@@ -14,7 +14,7 @@ import { ATTRS, attrBreakdown, perPointShare } from './attributes.js';
 import { classGrowth, passiveMods } from './classes.js';
 import { talentMods } from './talents.js';
 import { carriedWeight, isBroken } from './inventory.js';
-import { attackPlan } from './casters.js';
+import { attackPlan, casterKind } from './casters.js';
 import { ownTotals, weaponTrait, isRetired } from './item-affixes.js';
 import { setBonuses, activePowers } from './uniques.js';
 
@@ -292,5 +292,9 @@ export function sheetOf(rules, char, { form = null } = {}) {
   // a magic weapon's basic attack (wand / tome / staff style, a sceptre's swing, the off hand's rider): one plan
   // that js/rules/caster-attack.js fights with and describe.js writes the card from (js/rules/casters.js)
   out.caster = attackPlan(rules, { weapon: weapon ? char.gear?.weapon : null, offhand: unit.equipment.offhand ? char.gear?.offhand : null }, out);
+  // report #238 (2026-12-04: "an off-hand wand doesn't shoot"): a wand in the off hand fires its own style right after
+  // each main-hand attack (melee swing or magic weapon), for the off hand's share (combat.js OFFHAND_DAMAGE)
+  const offItem = unit.equipment.offhand ? char.gear?.offhand : null;
+  out.offCaster = offItem && casterKind(offItem) === 'wand' ? attackPlan(rules, { weapon: offItem }, out) : null;
   return out;
 }

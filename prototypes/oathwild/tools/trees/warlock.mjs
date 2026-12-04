@@ -53,6 +53,17 @@ export default {
       name: 'Dark Star', cast: 2.0, shape: 'ground', element: 'shadow', mult: 4.2, range: 30, radius: 8, delay: 1.2, cooldown: 30, mp: 30,
       knock: { push: 6, down: 3 }, statuses: [{ id: 'curse', seconds: 6 }],
     },
+    meteor_storm: {
+      // 2026-12-04 (owner: "a similar meteor storm ability for another class"): a rift tears open in the sky and 14
+      // burning stones fall over 3.5 s, each on its own spot inside the 7 m circle (the server picks them, js/rules/
+      // spells.js scatterPlan) with a mark 0.7 s before it lands. Per stone ~0.25 chance to catch a foe standing still
+      // -> ~3.5 stones each = ~6.7x spell power, a little under Fire Storm's sure 7.5x and Thunderstorm's 8.4x, paid
+      // back by a knock-down on every stone. Fire: the pact's borrowed power, so its synergies are the pact's own nodes.
+      name: 'Meteor Storm', cast: 1.5, shape: 'ground', element: 'fire', mult: 1.9, range: 28, radius: 7, delay: 0.3,
+      repeats: 14, repeatEvery: 0.25, scatter: { radius: 3, warn: 0.7 }, cooldown: 30, mp: 30,
+      knock: { push: 2, down: 0.6 }, statuses: [{ id: 'burn', seconds: 4 }],
+      synergy: { dark_power: 6, shadow_nova: 8 },
+    },
   },
   nodes: [
     // level 1
@@ -81,6 +92,6 @@ export default {
     rank('shadow_nova', 3, 9), ranked('dark_hunger', 'Dark Hunger', 9, { lifeSteal: 2 }), ranked('cruel_blows', 'Cruel Blows', 9, { critDamage: 12 }),
     mod('big_nova', 'Big Nova', 'shadow_nova', 9, { mult: 1.3, add: { radius: 2 } }),
     // level 10: pick one
-    capstone(spell('demon_gate', 10)), capstone(spell('dark_star', 10)),
+    capstone(spell('demon_gate', 10)), capstone(spell('dark_star', 10)), capstone(spell('meteor_storm', 10)),
   ],
 };

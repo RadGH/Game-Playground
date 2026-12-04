@@ -61,7 +61,10 @@ export function empower(rules, item) {
   const cfg = P(rules);
   const ilvl = Math.max(1, item.ilvl || 1);
   const q = cfg.quality[item.quality] ?? 1;
-  const enhanced = enhancedRoll(rules, item);
+  // report #240 (owner 2026-12-04): rings, amulets and anything else with no damage or armour of its own roll no
+  // "enhanced" share — there is nothing for it to raise, and the card showed a meaningless "+x% enhanced armour"
+  const raises = !!base.dmg || (base.armor || 0) > 0 || !!base.blockPower || !!base.barrier;
+  const enhanced = raises ? enhancedRoll(rules, item) : 0;
   const material = materialOf(rules, item);
   const tier = tierOfLevel(rules, ilvl, material);
   const grow = kind => 1 + (cfg.perLevel[kind] || 0) * (ilvl - 1);

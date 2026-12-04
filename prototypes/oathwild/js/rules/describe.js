@@ -29,7 +29,7 @@
 //   enchantLine(def, { ilvl, power, roll })     what a learned enchantment adds to an item ("+6% attack speed")
 //   modLine(rules, key, value)                   one stat change as a sentence piece ("+5% maximum health")
 
-import { fmt, fmtHp, fmtPctOf, fmtSign, fmtRange, fmtSecs, describeAffix, handText, cooldownPower, STATUS_POWER_SHARE, makeRng } from './farhold.js';
+import { fmt, fmtHp, fmtPctOf, fmtSign, fmtRange, fmtSecs, describeAffix, handText, cooldownPower, STATUS_POWER_SHARE, makeRng, OFFHAND_DAMAGE as OFFHAND_SHARE } from './farhold.js';
 import { sheetOf, attrTotals, shieldBlock, farholdShieldBlock } from './sheet.js';
 import { spellRow, targetKind } from './spells.js';
 import { castRow, spellSources, classDef, nodeOf, nodeKey, nodeName, nodeMaxRank, levelForRank, nodeRefusal, nodeNeeds, modsForSpell, classRefusal, classPower, rankCapAt, rankLevel, pointsLeft, classRules, requirementGaps, synergyOf, synergyReads } from './classes.js';
@@ -162,6 +162,8 @@ function spellLines(rules, char, sheet, row) {
     if (reps > 1) s += `, ${fmt(reps)} times over ${fmtSecs(reps * (row.repeatEvery || 0.5))}`;
     if (row.channel) s = `Channelled: deals ${range2(hit)} ${el} damage ${shapePhrase(row)} ${fmt(reps)} times, once every ${fmtSecs(row.repeatEvery || 0.5)}, for as long as you keep channelling`;
     if (row.delay) s += `, landing ${fmtSecs(row.delay)} after you cast`;
+    // a scattered storm (Meteor Storm): each stone has its own spot and a small blast, so the line says so
+    if (row.scatter) s = `Calls ${fmt(reps)} burning stones over ${fmtSecs(reps * (row.repeatEvery || 0.3))} onto spots within ${metres(row.radius || 6)} of a point up to ${metres(row.range || 20)} away; each deals ${range2(hit)} ${el} damage to everything within ${metres(row.scatter.radius || 2)} of where it lands, marked on the ground ${fmtSecs(row.scatter.warn || 0)} before`;
     lines.push(s + '.');
     const parts = [`${cap(pw.words)} ${range2(pw.range)}`, `${fmtPctOf((row.mult || 0) * 100)} (${row.name}${row.rank > 1 ? ` rank ${row.rank}` : ''})`];
     const cdk = cooldownPower(row.cooldown);
@@ -262,7 +264,7 @@ const avgOf = r => (r[0] + r[1]) / 2;
 export function castWords(rules, row, sheet) {
   const K = rules.data.combat.casting || {};
   const wind = castSeconds(row, sheet), chan = channelSeconds(row);
-  if (!wind && !chan) return row.delay ? `Instant, lands after ${fmtSecs(row.delay)}` : 'Instant';
+  if (!wind && !chan) return row.delay ? `Instant, lands after ${row.delay < 1 ? `${+row.delay.toFixed(2)}s` : fmtSecs(row.delay)}` : 'Instant';   // 0.25 s stays 0.25 (#242)
   const parts = [];
   if (wind) parts.push(`${fmtSecs(wind)} cast`);
   if (chan) parts.push(`channelled for ${fmtSecs(chan)}`);
@@ -417,7 +419,8 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
   // …and a rolled "+x% enhanced damage" joins it in ONE line (both multiply the same dice)
   const edRoll = item.dmg && item.weaponCategory !== 'magic' ? ownSum(item, 'enhancedDamage') : 0;
   const enh = (1 + (item.power?.enhanced || 0)) * (1 + edRoll / 100) - 1;
-  if (enh > 0.005) out.lines.push(`${fmtSign(Math.round(enh * 100))}% ${term('enhanced', `enhanced ${item.dmg ? (item.weaponCategory === 'magic' ? 'spell power' : 'damage') : 'armour'}`)}`);
+  // report #240: jewellery has no dice or armour to raise, so it never shows this line (a ring saved before the fix keeps its old roll silently)
+  if (enh > 0.005 && (item.dmg || (item.armor || 0) > 0)) out.lines.push(`${fmtSign(Math.round(enh * 100))}% ${term('enhanced', `enhanced ${item.dmg ? (item.weaponCategory === 'magic' ? 'spell power' : 'damage') : 'armour'}`)}`);
   if (need) {
     // every requirement on one short line, red while you lack it (owner 2026-11-25: gear by attributes and training,
     // hardly level; report #176: "requires [plate armor]" — no item name, the training's own card says where to get it)
@@ -485,6 +488,13 @@ function casterLines(rules, char, item, ck, out) {
       const power = avgOf(trial.spell.int) * Math.max(plan.mult, 0.3) * STATUS_POWER_SHARE;
       out.auras.push(statusSentence(rules, card.status, {}, { power }));
     }
+  }
+  // report #238: a wand held in the off hand fires its own style after each main-hand attack
+  if (ck === 'wand') {
+    const offGear = { ...char.gear, offhand: item };
+    if (offGear.weapon === item) delete offGear.weapon;
+    const offSheet = sheetOf(rules, { ...char, gear: offGear }), op = offSheet.offCaster;
+    if (op) out.lines.push(`In the off hand: fires its ${op.name} right after each of your attacks, for ${range2(trial.spell.int.map(v => v * op.mult * OFFHAND_SHARE))} ${ELEMENT_NAME[op.element] || 'Arcane'} damage (${Math.round(OFFHAND_SHARE * 100)}% of its own).`);
   }
   // what it adds held in the OFF hand (an orb, a focus, or a tome)
   const { forms, cfg } = casterForms(rules);

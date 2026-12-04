@@ -100,11 +100,11 @@ test('a wind-up: the spell goes off exactly castSteps later, paid for only then;
 
 test('cast speed shortens the wind-up in whole steps (gear "cast speed")', () => {
   const S = setup('mage', 6);
-  const row = castRow(rules, S.c, 'lightning_strike');
+  const row = castRow(rules, S.c, 'fireball');
   const slow = castSteps(row, S.u.sheet, STEP), fast = castSteps(row, { ...S.u.sheet, castSpeedPct: 25 }, STEP);
   assert.ok(fast < slow, `${fast} < ${slow}`);
   S.u.sheet = { ...S.u.sheet, castSpeedPct: 25 };
-  go(S, { cast: { spell: 'lightning_strike', at: [0, 0, 6] } });
+  go(S, { cast: { spell: 'fireball', at: [0, 0, 6] } });
   let k = 1;
   while (!go(S).some(e => e.t === 'cast')) { k++; assert.ok(k < 60); }
   assert.equal(k, fast);
@@ -113,8 +113,8 @@ test('cast speed shortens the wind-up in whole steps (gear "cast speed")', () =>
 test('getting hit pushes a cast back 0.2 s a blow, up to pushbackMaxSeconds; a friend never does', () => {
   const S = setup('mage', 6);
   const m = foe(S, [0, 3]);
-  const n = castSteps(castRow(rules, S.c, 'meteor') || castRow(rules, S.c, 'lightning_strike'), S.u.sheet, STEP);
-  const spell = castRow(rules, S.c, 'meteor') ? 'meteor' : 'lightning_strike';
+  const n = castSteps(castRow(rules, S.c, 'meteor') || castRow(rules, S.c, 'fireball'), S.u.sheet, STEP);
+  const spell = castRow(rules, S.c, 'meteor') ? 'meteor' : 'fireball';
   go(S, { cast: { spell, at: [0, 0, 6] } });
   const before = S.u.casting.steps;
   hit(S.world, m, S.u, { mult: 0.1, element: 'physical' }, {});
@@ -151,7 +151,7 @@ test('moving at full speed while casting is impossible without an unlock; Walkin
     const S = setup('mage', 9, { walk });
     const free = (() => { const x0 = S.u.x; go(S, { move: { x: 1, z: 0 } }); return S.u.x - x0; })();
     for (let i = 0; i < 12; i++) go(S);                        // let the D2 slow and everything settle
-    go(S, { cast: { spell: 'lightning_strike', at: [0, 0, 6] } });
+    go(S, { cast: { spell: 'fireball', at: [0, 0, 6] } });
     const x0 = S.u.x;
     const ev = go(S, { move: { x: 1, z: 0 } });
     const moved = S.u.x - x0;
@@ -206,12 +206,12 @@ test('Walking Cast is a passive of the caster classes, in ranks that each need t
 
 test('a wind-up hits harder: spellMultiplier and the tooltip carry × (1 + powerPerSecond × cast)', () => {
   const S = setup('mage', 6);
-  const row = castRow(rules, S.c, 'lightning_strike');
+  const row = castRow(rules, S.c, 'fireball');
   assert.ok(Math.abs(row.castPower - (1 + K.powerPerSecond * row.cast)) < 1e-3);
   const plain = spellMultiplier(S.u.sheet, { ...row, castPower: 1 }), full = spellMultiplier(S.u.sheet, row);
   assert.ok(Math.abs(full / plain - row.castPower) < 1e-9);
-  const how = describeSpell(rules, S.c, 'lightning_strike').how.join(' ');
-  assert.match(how, /\(its 1s cast\)/, how);
+  const how = describeSpell(rules, S.c, 'fireball').how.join(' ');
+  assert.match(how, /\(its 0\.8s cast\)/, how);
 });
 
 test('a channel: Chain Lightning pulses every 0.4 s while you stand; moving stops the rest; Heal heals over time', () => {
@@ -285,7 +285,7 @@ function predictAlong(S, script, { castMove = 0, late = 3, push = [] } = {}) {
 const R = { x: 1, z: 0 };
 const script = () => [
   { cast: { spell: 'fireball' } }, ...Array(20).fill({}), { move: R }, { move: R },           // stand through a wind-up, walk
-  { cast: { spell: 'lightning_strike', at: [0, 0, 6] } }, {}, {}, { move: R }, { move: R }, {},  // a wind-up stopped by walking
+  { cast: { spell: 'fireball', at: [0, 0, 6] } }, {}, {}, { move: R }, { move: R }, {},  // a wind-up stopped by walking
   { cast: { spell: 'blizzard', at: [0, 0, 8] } }, ...Array(14).fill({ attack: true }), { move: R }, ...Array(5).fill({ move: R }), // wind-up, channel, walked out of
   ...Array(20).fill({}), { cast: { spell: 'frost_nova' } }, { move: R }, { move: R }, { move: R },
 ];
@@ -301,7 +301,7 @@ test('prediction = server with Walking Cast: walking at 50% while casting and ch
 
 test('prediction = server when blows push the wind-up back (the snapshot re-bases it) and a dodge stops it', () => {
   const S = setup('mage', 6);
-  const sc = [{ cast: { spell: 'lightning_strike', at: [0, 0, 6] } }, ...Array(40).fill({}), { cast: { spell: 'fireball' } }, {}, {}, { dodge: true }, ...Array(10).fill({})];
+  const sc = [{ cast: { spell: 'fireball', at: [0, 0, 6] } }, ...Array(40).fill({}), { cast: { spell: 'ice_spikes' } }, {}, {}, { dodge: true }, ...Array(10).fill({})];
   // the predictor cannot know a blow is coming: only compare after the snapshot that carries it (3 steps late) —
   // so the blows come while it is standing still (position cannot drift) and the clocks are checked again from then
   const P = createPredictor({ ground: flat, combat: C }); P.reset(S.u.x, S.u.z);
@@ -319,7 +319,7 @@ test('prediction = server when blows push the wind-up back (the snapshot re-base
     assert.ok(Math.hypot(S.u.x - P.state.x, S.u.z - P.state.z) < 1e-6, `step ${i}: position`);
     if (i >= 10) assert.equal(P.state.cs, S.u.casting?.steps || 0, `step ${i}: wind-up steps after the pushes`);
   }
-  assert.ok(S.u.cooldowns.lightning_strike > 0, 'the pushed cast still went off');
+  assert.ok(S.u.cooldowns.fireball > 0, 'the pushed cast still went off');
 });
 
 // ---------------------------------------------------------------- bots

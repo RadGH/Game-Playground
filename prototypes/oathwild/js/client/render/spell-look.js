@@ -22,6 +22,13 @@
 //   (swings: render/swings.js — my basic-attack key swings the weapon kind's own clip with its trail)
 //   look.press(spell, row, { dir, at })   look.cast(e)   look.hit(e)   look.knock(e)   look.leap(e)   look.land(e)
 //   look.rush(e)   look.burst(e)   look.attack(e) (a wand's basic: its own clip)   look.update(dt) → dt for the world (hit-stop)
+//   look.meteor(e) (a Meteor Storm stone's mark + fall)   look.channelEnd(e) (a Blizzard stopped: its cloud breaks up)
+// SKY STORMS (owner 2026-12-04: "spells like blizzard to create a cloud above that rains down instead of a ground
+// effect, and a similar meteor storm"): a placed spell whose visual is an AREA visual (kind 'area': blizzard_storm,
+// meteor_storm) is drawn with kit.area — a storm cloud / burning rift over the circle (the kit's 'cloud' layer), the
+// pieces falling out of it, a faint rim on the ground — for the server's own radius and seconds (the cast event's r /
+// sec). Blizzard's falling shards are the look only (its damage is the whole circle each pulse); Meteor Storm's stones
+// land where the SERVER says: each 'meteor' event marks its spot for e.land s and drops the stone into it.
 import * as THREE from 'three';
 import { targetKind, powerFrom } from '../../rules/spells.js';
 
@@ -54,6 +61,9 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const ground = (x, z, dy = 0) => V(x, heightAt(x, z) + dy, z);
   const predicted = new Map();      // my spell id -> time of my key press (the server's cast then skips the body + wind-up)
+  const storms = new Map();         // 'who|spell' -> a sky storm's kit.area handle (Blizzard, Meteor Storm)
+  // reduce motion (the device's setting) turns the camera shake off too, whatever the game's Camera shake says
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const leaps = new Map();          // who -> { spell, landed }
   let stopLeft = 0, lastStop = -9;
   const now = () => performance.now() / 1000;
@@ -136,6 +146,16 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
         kit.spread(vis, { shape: 'line', at: feet, dir: d, length: len, radius: (row.width || 2) / 2, n: Math.max(6, Math.min(10, Math.round(len / 2.5))), every: 0.03, area: false });
         kit.impact(end, vis, { radius: (row.width || 2) / 2 + 1, dir: V(d.x, 0, d.z) });
       });
+    } else if (shape === 'ground' && def.kind === 'area' && def.storm) {
+      // a sky storm: the cloud / rift for the server's radius and length; a scattered one waits for the server's stones
+      const R = e.r || row.radius || 4, delay = row.delay || 0;
+      const sec = e.sec || delay + reps * every + (row.scatter?.warn || 0);
+      const at = e.at ? ground(e.at[0], e.at[1]) : ground(feet.x + d.x * Math.min(12, row.range || 12), feet.z + d.z * Math.min(12, row.range || 12));
+      const key = e.who + '|' + spell;
+      storms.get(key)?.stop();
+      const h = safe(() => kit.area(at, vis, { radius: R, seconds: Math.max(0.5, sec - delay * 0.5), warn: 0, drops: !row.scatter, mark: row.scatter?.radius, seed: Math.round(at.x * 7 + at.z * 13) }));
+      if (h) { storms.set(key, h); h.at = at; kit.wait(sec + 0.5).then(() => { if (storms.get(key) === h) storms.delete(key); }); }
+      if (near(at, 35)) shake(0.15);
     } else if (shape === 'ground') {
       const R = row.radius || 4, delay = row.delay || 0;
       const at = e.at ? ground(e.at[0], e.at[1]) : ground(feet.x + d.x * Math.min(12, row.range || 12), feet.z + d.z * Math.min(12, row.range || 12));
@@ -171,7 +191,7 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
     return ground(u.x, u.z, 1.3);
   }
   const near = (p, m) => { const me = unitOf(meId()); return !!me && Math.hypot(me.x - p.x, me.z - p.z) < m; };
-  function shake(s) { if (kit && shakeOn()) kit.shake(s); }
+  function shake(s) { if (kit && shakeOn() && !calm) kit.shake(s); }
   function hitStop(sec) { const t = now(); if (t - lastStop < 0.18) return; lastStop = t; stopLeft = Math.max(stopLeft, sec); }
 
   return {
@@ -274,6 +294,28 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
       safe(() => kit.spread(vis, { shape: 'line', at: a, dir: d, length: len, n: Math.max(5, Math.round(len / 2)), every: secs / Math.max(5, Math.round(len / 2)), area: false }));
       const body = actors.get(e.who)?.root; if (body) safe(() => kit.aura(body, vis, { seconds: secs + 0.2 }));
       kit.wait(secs).then(() => safe(() => { kit.impact(V(b.x, b.y + 0.4, b.z), vis, { radius: row?.splash || 2, dir: V(d.x, 0, d.z) }); if (near(b, 25)) shake(0.4); }));
+    },
+    /** A Meteor Storm stone: its mark fills on the server's spot for e.land s and the stone falls into it as it fills
+     *  (the hit comes with the server's own 'hit' events). No storm drawn yet (its cast was missed): one is started. */
+    meteor(e) {
+      if (!kit || !e.at) return;
+      const key = e.who + '|' + e.spell;
+      let h = storms.get(key);
+      if (!h) {
+        const row = rowOf(e.spell, e.who), vis = visualOf(e.spell, row);
+        const at = ground(e.at[0], e.at[1]);
+        h = safe(() => kit.area(at, vis, { radius: row?.radius || 6, seconds: (row?.repeats || 8) * (row?.repeatEvery || 0.3), warn: 0, drops: false }));
+        if (!h) return;
+        storms.set(key, h);
+      }
+      safe(() => h.drop([e.at[0], e.at[1]], { warn: e.land ?? 0.7, mark: e.r || 2 }));
+      const at = ground(e.at[0], e.at[1]);
+      if (near(at, 25)) kit.wait(e.land ?? 0.7).then(() => shake(e.who === meId() ? 0.22 : 0.14));
+    },
+    /** A channel ended (Blizzard stopped early, or done): its storm stops — the cloud stops billowing and thins away */
+    channelEnd(e) {
+      const key = e.who + '|' + e.spell, h = storms.get(key);
+      if (h && e.why !== 'done') { safe(() => h.stop()); storms.delete(key); }
     },
     /** An exploding ball bursts: the whole blast at the real radius. */
     burst(e) {

@@ -35,7 +35,11 @@ function ribbon(path, near, across, yAt, step = 1.2) {
   for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) { const a = r * cols + c, b = a + 1, d = a + cols, e = d + 1; idx.push(a, d, b, b, d, e); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aD', new THREE.BufferAttribute(aD, 2)); g.setIndex(idx);
-  g.computeVertexNormals(); g.computeBoundingSphere();
+  g.computeVertexNormals();
+  // face up whichever way the path runs (a river drawn from east to west would otherwise face the ground)
+  const nrm = g.getAttribute('normal'); let ny = 0; for (let i = 0; i < nrm.count; i++) ny += nrm.getY(i);
+  if (ny < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } g.setIndex(idx); g.computeVertexNormals(); }
+  g.computeBoundingSphere();
   return g;
 }
 

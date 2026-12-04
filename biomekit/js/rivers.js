@@ -119,9 +119,12 @@ export function planRiverBank({ style = null, biome = null, path, width = 8, see
 export function carveRiver(groundAt, path, { width = 8, depth = 1.2, bank = 3, blend = 12, drop = 0.8 } = {}) {
   const line = lineOf(path, width), n = Math.max(2, Math.ceil(line.length / 2));
   const surf = []; for (let i = 0; i <= n; i++) { const p = line.at(i / n * line.length); surf.push(groundAt(p.x, p.z)); }
-  const sm = surf.map((_, i) => { let s = 0, c = 0; for (let k = -4; k <= 4; k++) { const j = Math.max(0, Math.min(n, i + k)); s += surf[j]; c++; } return s / c - drop; });
-  for (let i = 1; i <= n; i++) sm[i] = Math.min(sm[i], sm[i - 1]);
-  const surfAt = s => { const u = Math.max(0, Math.min(n, s / line.length * n)), i = Math.min(n - 1, Math.floor(u)); return lerp(sm[i], sm[i + 1], u - i); };
+  const raw = surf.map((_, i) => { let s = 0, c = 0; for (let k = -4; k <= 4; k++) { const j = Math.max(0, Math.min(n, i + k)); s += surf[j]; c++; } return s / c - drop; });
+  const sm = raw.slice(); for (let i = 1; i <= n; i++) sm[i] = Math.min(sm[i], sm[i - 1]);
+  // where the water has to cut down through a rise, the valley widens with the cut (a valley, never a slot)
+  const cutK = raw.map((v, i) => Math.max(0, v - sm[i]));
+  const at = (arr, s) => { const u = Math.max(0, Math.min(n, s / line.length * n)), i = Math.min(n - 1, Math.floor(u)); return lerp(arr[i], arr[i + 1], u - i); };
+  const surfAt = s => at(sm, s);
   const segs = []; for (let i = 0; i < path.length - 1; i++) segs.push([path[i], path[i + 1]]);
   let acc = 0; const at0 = segs.map(([a, b]) => { const v = acc; acc += Math.hypot(b[0] - a[0], b[1] - a[1]); return v; });
   const W = i => (Array.isArray(width) ? width[Math.min(i, width.length - 1)] : width);
@@ -136,13 +139,13 @@ export function carveRiver(groundAt, path, { width = 8, depth = 1.2, bank = 3, b
   };
   const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const carved = (x, z) => {
-    const g = groundAt(x, z), N = near(x, z), { d, half, surf: w } = N;
-    if (d > half + bank + blend) return g;
+    const g = groundAt(x, z), N = near(x, z), { d, half, surf: w } = N, bl = Math.max(blend, at(cutK, N.s) * 7);
+    if (d > half + bank + bl) return g;
     const t = d / half;
     const bed = w - 0.12 - depth * Math.max(0, 1 - t * t);
     const bankY = lerp(w - 0.12, w + 0.4, smooth(half, half + bank, d));
     const inner = d <= half ? bed : bankY;
-    const k = smooth(half + bank, half + bank + blend, d);
+    const k = smooth(half + bank, half + bank + bl, d);
     return d <= half + bank ? inner : lerp(bankY, lerp(Math.max(g, w + 0.4), g, k), k);
   };
   return { groundAt: carved, waterAt: (x, z) => near(x, z).surf, near, length: line.length };

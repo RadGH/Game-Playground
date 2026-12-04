@@ -49,3 +49,33 @@ test('avatar tab fits a phone and the module renders a look for a game', async (
   expect(r).toEqual({ w: 260, h: 76 });
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
+
+test('avatar tab: expressions (P1c) — the face picker changes the portrait, talking animates it, emotes set a face', async ({ page }) => {
+  await page.goto(PAGE + '?tab=avatar&ap=dialog&aset=wayfarer&ahelm=none');
+  await ready(page);
+  const pix = () => page.evaluate(() => document.querySelector('#av-view canvas.av-main').toDataURL());
+  const calm = await pix();
+  await page.getByRole('button', { name: 'Smile' }).click(); await settled(page);
+  expect((await last(page)).expression).toBe('smile');
+  expect(new URL(page.url()).searchParams.get('aexpr')).toBe('smile');
+  expect(await pix()).not.toBe(calm);
+  // a portrait leaves the character's own face as it was (the picture only borrows the expression)
+  expect(await page.evaluate(() => window.__tabard.actors[0].expression)).toBe('neutral');
+  await page.getByRole('button', { name: 'Talking' }).click(); await settled(page);
+  const a = await pix(); await page.waitForTimeout(700); const b = await pix();
+  expect(a).not.toBe(b);                                                       // the mouth moved
+  // the runtime: setExpression shows the patches; an emote (cheer) smiles and settles back to the chosen face
+  const r = await page.evaluate(async () => {
+    const t = window.__tabard.actors[0];
+    const { addAnims } = await import('./js/anims-extra.js');
+    t.setExpression('angry'); const P = t.layers.face._patches();
+    const shown = [P.brow.mesh.visible, P.mouth.mesh.visible];
+    const x = t._extra || await addAnims(t); await x.preload(['cheer']);
+    t.play('cheer', 0); const during = t.expression;
+    t.play('idle', 0); const after = t.expression;
+    t.setExpression('neutral'); const hidden = [P.brow.mesh.visible, P.mouth.mesh.visible];
+    return { shown, during, after, hidden };
+  });
+  expect(r).toEqual({ shown: [true, true], during: 'smile', after: 'angry', hidden: [false, false] });
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});

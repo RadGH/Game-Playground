@@ -76,7 +76,8 @@ export async function createFace(ctx) {
   if (!DATA.has(body)) DATA.set(body, fetch(at(`models/${body}_face.json`)).then(r => r.json()));
   if (!BASES.has(body)) BASES.set(body, new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = at(`models/${body}/face.webp`); }));
   const [F, baseImg] = await Promise.all([DATA.get(body), BASES.get(body)]);
-  const S = faceCanvas.width, g = faceCanvas.getContext('2d', { willReadFrequently: true });
+  const S = faceCanvas.width, g0 = faceCanvas.getContext('2d', { willReadFrequently: true });
+  let g = g0;                                             // swapped to an expression overlay's canvas while it is redrawn (see expressions)
   const P = p => [p[0] * S, p[1] * S];                    // a landmark (uv, v down) → canvas pixels
   const U = F.uv, cm = S / (100 * F.layout.metres_per_uv);  // pixels per centimetre on the face
 
@@ -202,11 +203,16 @@ export async function createFace(ctx) {
     }
   }
 
-  function brows(id, hairC) {
+  /** `off` (expressions): { inner, peak, outer } extra lift in uv (v down = +), and `knit` (uv) pulls the inner ends in. */
+  function brows(id, hairC, off = null) {
     const B = BROW_STYLES[id] || BROW_STYLES.straight, col = mix(hairC, [0, 0, 0], 0.15);
     for (const side of ['l', 'r']) {
       const a = P(U['brow_inner_' + side]), p = P(U['brow_peak_' + side]), b = P(U['brow_outer_' + side]);
       a[1] += B.inner * S; p[1] += (B.peak) * S; b[1] += B.outer * S;
+      if (off) {
+        a[1] += (off.inner || 0) * S; p[1] += (off.peak || 0) * S; b[1] += (off.outer || 0) * S;
+        a[0] += Math.sign(P(U.nose_bridge)[0] - a[0]) * (off.knit || 0) * S;
+      }
       const pt = t => {                                    // quadratic through inner → peak → outer
         const q0 = lerp2(a, p, t), q1 = lerp2(p, b, t); return lerp2(q0, q1, t);
       };
@@ -459,6 +465,19 @@ export async function createFace(ctx) {
 
   // ------------------------------------------------------------------------------------------------ apply a look
   let shape = EYE_SHAPES.round, blinkT = 2 + Math.random() * 3, blink = 0, version = 0;
+  let lastLook = null, lastHair = null;
+  /** The painting passes after the clean face. `cap` = keep the small pictures the expressions are redrawn from
+   *  (the brow area before brows, the mouth area before the beard, the mouth area finished). */
+  function paintLayers(L, hairC, cap) {
+    eyeLines(L.eyes?.id || 'round', hairC);
+    hairline(hairC, HAIRLINE[L.hair?.id] ?? (L.hair?.id ? 1 : 0));
+    if (cap) snaps = { browBg: grab(BOX.brow) };
+    brows(L.brows?.id || 'straight', hairC);
+    if (cap) { snaps.mouthBg = grab(BOX.mouth); snaps.skinUp = pix(snaps.mouthBg, BOX.mouth, [P(U.mouth)[0], P(U.lip_upper)[1] - cm * 0.4]); snaps.skinDown = pix(snaps.mouthBg, BOX.mouth, [P(U.mouth)[0], P(U.lip_lower)[1] + cm * 0.45]); snaps.lip = pix(snaps.mouthBg, BOX.mouth, lerp2(P(U.mouth), P(U.lip_lower), 0.55)); }
+    facialHair(L.facialHair?.id, hairC);
+    marks(L.extras?.id, L);
+    if (cap) snaps.mouthFull = grab(BOX.mouth);
+  }
   async function set(look) {
     const v = ++version;
     const L = look || defaultLook(body);
@@ -479,35 +498,309 @@ export async function createFace(ctx) {
         }
         col.needsUpdate = true;
       }
-      e.roll.rotation.z = e.tiltSign * shape.tilt * Math.PI / 180;
     }
     paintIris(L.eyes?.color || '#5a3a22', shape.iris);
-    eyeLines(L.eyes?.id || 'round', hairC);
-    hairline(hairC, HAIRLINE[L.hair?.id] ?? (L.hair?.id ? 1 : 0));
-    brows(L.brows?.id || 'straight', hairC);
-    facialHair(L.facialHair?.id, hairC);
-    marks(L.extras?.id, L);
+    lastLook = L; lastHair = hairC;
+    snaps = null;
+    paintLayers(L, hairC, exprUsed);              // the expression pictures only for a face that has shown one
     faceTex.needsUpdate = true;
-    applyLids(0);
+    lids.now = null; applyLids(0);
     basePx = null; baseKey = '';      // 4 MB per character: rebuilt from the shared clean picture on the next set (memory, 2026-11-30)
+    if (exprUsed) redrawExpression();
   }
-  function applyLids(close) {
+
+  // ------------------------------------------------------------------------------------------------ expressions (P1c)
+  // The face's own painting stays as it is (shared between characters with the same look); an expression is drawn on
+  // two small see-through patches over it — the brows and the mouth — cut from the face layer's own triangles (same bone
+  // weights, a little nearer the camera), each with its own small canvas. The eyes use the 3D lids. A patch starts from
+  // a copy of the face's own pixels there, so its edge fades into the face without a seam. The talking mouth repaints
+  // only the mouth patch (≈ 270 × 120 pixels). Nothing is made until a face first shows an expression.
+  let snaps = null, exprUsed = false, expr = 'neutral', emoteExpr = null, emoteTalk = false, baseTalk = false, talking = false, talkOpen = 0, talkT = 0;
+  const BOX = (() => {
+    const bp = ['brow_inner_l', 'brow_outer_l', 'brow_peak_l', 'brow_inner_r', 'brow_outer_r', 'brow_peak_r'].map(k => P(U[k]));
+    const [bx0, by0, bx1, by1] = boxOf(bp);
+    const cR = P(U.mouth_corner_r), cL = P(U.mouth_corner_l), lu = P(U.lip_upper), ll = P(U.lip_lower);
+    const r = b => b.map(Math.round);
+    return {
+      brow: r([bx0 - cm * 1.0, by0 - cm * 1.9, bx1 + cm * 1.0, by1 + cm * 1.4]),
+      mouth: r([Math.min(cR[0], cL[0]) - cm * 1.6, lu[1] - cm * 1.5, Math.max(cR[0], cL[0]) + cm * 1.6, ll[1] + cm * 1.7]),
+    };
+  })();
+  const grab = b => g0.getImageData(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+  const pix = (im, b, q) => { const x = Math.max(0, Math.min(im.width - 1, Math.round(q[0] - b[0]))), y = Math.max(0, Math.min(im.height - 1, Math.round(q[1] - b[1]))), i = (y * im.width + x) * 4; return [im.data[i], im.data[i + 1], im.data[i + 2]]; };
+  /** The expression pictures for a face whose painting was already handed to the GPU: paint it once more on the face
+   *  canvas (woken for it, then put back to its size) and keep the small pieces. */
+  function ensureSnaps() {
+    if (snaps || !lastLook) return !!snaps;
+    const was = faceCanvas.width;
+    if (was !== S) faceCanvas.width = faceCanvas.height = S;
+    base(lastLook.skin?.color || PAINTED_SKIN);
+    paintLayers(lastLook, lastHair, true);
+    basePx = null; baseKey = '';
+    if (was !== S) faceCanvas.width = faceCanvas.height = was;
+    return true;
+  }
+  const GEO = ensureGeoCache(body);
+  const patches = {};
+  function patch(kind) {
+    if (patches[kind]) return patches[kind];
+    const b = BOX[kind], w = b[2] - b[0], h = b[3] - b[1];
+    const key = kind;
+    if (!GEO.has(key)) GEO.set(key, patchGeometry(THREE, faceMesh.geometry, b.map(x => x / S)));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    const tex = new THREE.CanvasTexture(cv); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const mesh = new THREE.SkinnedMesh(GEO.get(key), mat);
+    mesh.name = 'face-' + kind; mesh.frustumCulled = false; mesh.renderOrder = 2;
+    faceMesh.add(mesh); mesh.bind(faceMesh.skeleton, faceMesh.bindMatrix);
+    mesh.visible = false;
+    return (patches[kind] = { mesh, cv, cx, tex, mat, box: b });
+  }
+  /** Draw into a patch in face pixels: `fn` runs with the face's painting calls aimed at the patch's canvas. */
+  function onPatch(p, fn) {
+    const prev = g; g = p.cx;
+    p.cx.setTransform(1, 0, 0, 1, -p.box[0], -p.box[1]);
+    try { fn(p.cx); } finally { g = prev; p.cx.setTransform(1, 0, 0, 1, 0, 0); }
+  }
+  /** Fade a patch's outer rim to see-through (the face under it holds the same pixels there). */
+  function feather(p) {
+    const c = p.cx, w = p.cv.width, h = p.cv.height, m = Math.max(4, Math.round(cm * 0.3));
+    c.save(); c.globalCompositeOperation = 'destination-out';
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, m, 0, 0, 0, m, h], [w, 0, w - m, 0, w - m, 0, m, h], [0, 0, 0, m, 0, 0, w, m], [0, h, 0, h - m, 0, h - m, w, m]]) {
+      const gr = c.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = gr; c.fillRect(rx, ry, rw, rh);
+    }
+    c.restore();
+  }
+  let mouthBase = null;              // the mouth patch's start: own skin over the painted lips, the beard and marks redrawn
+  function makeMouthBase() {
+    const b = BOX.mouth, w = b[2] - b[0], h = b[3] - b[1];
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.putImageData(snaps.mouthBg, 0, 0);
+    // cover the painted lips with the skin above and below them (a soft lip-shaped patch)
+    const cR = P(U.mouth_corner_r), cL = P(U.mouth_corner_l), lu = P(U.lip_upper), ll = P(U.lip_lower);
+    const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d');
+    tx.translate(-b[0], -b[1]);
+    const gr = tx.createLinearGradient(0, lu[1] - cm * 0.3, 0, ll[1] + cm * 0.3);
+    gr.addColorStop(0, css(snaps.skinUp)); gr.addColorStop(1, css(snaps.skinDown));
+    tx.fillStyle = gr;
+    const dx = Math.sign(cL[0] - cR[0]) * cm * 0.35;
+    tx.beginPath(); tx.moveTo(cR[0] - dx, cR[1]);
+    tx.quadraticCurveTo(lu[0], lu[1] - cm * 0.55, cL[0] + dx, cL[1]);
+    tx.quadraticCurveTo(ll[0], ll[1] + cm * 0.75, cR[0] - dx, cR[1]); tx.fill();
+    cx.save(); cx.filter = `blur(${cm * 0.12}px)`; cx.drawImage(t, 0, 0); cx.restore();
+    const p = { cx, cv, box: b };
+    onPatch(p, () => { facialHair(lastLook.facialHair?.id, lastHair); marks(lastLook.extras?.id, lastLook); });
+    return cv;
+  }
+  /** The mouth, drawn on `c` (face pixels): `kind` = neutral | smile | frown | sad | o, `open` 0–1 (talking). */
+  function drawMouth(c, kind, open) {
+    const cR0 = P(U.mouth_corner_r), cL0 = P(U.mouth_corner_l), m = P(U.mouth), lu = P(U.lip_upper), ll = P(U.lip_lower);
+    const sx = Math.sign(cL0[0] - cR0[0]);                       // + x runs from the right corner to the left
+    const K = MOUTHS[kind] || MOUTHS.neutral;
+    const cR = [cR0[0] - sx * K.out * cm, cR0[1] - K.lift * cm], cL = [cL0[0] + sx * K.out * cm, cL0[1] - K.lift * cm];
+    const mid = [m[0], m[1] + K.mid * cm];
+    const ctl = [2 * mid[0] - (cR[0] + cL[0]) / 2, 2 * mid[1] - (cR[1] + cL[1]) / 2];
+    const line = s => [(1 - s) ** 2 * cR[0] + 2 * (1 - s) * s * ctl[0] + s * s * cL[0], (1 - s) ** 2 * cR[1] + 2 * (1 - s) * s * ctl[1] + s * s * cL[1]];
+    const env = s => Math.pow(Math.sin(Math.PI * s), 0.7);
+    const O = (K.open + open * (K.talk ?? 0.75)) * cm;           // the opening's height in the middle
+    const tU = Math.max(0.2 * cm, (m[1] - lu[1])) * K.upper, tL = Math.max(0.3 * cm, (ll[1] - m[1]) * 0.85) * K.lower;
+    const N = 24, oU = [], oL = [], lipU = [], lipL = [];
+    for (let i = 0; i <= N; i++) {
+      const s = i / N, q = line(s), e = Math.pow(Math.sin(Math.PI * s), K.round ? 0.45 : 0.6);
+      const top = q[1] - O * 0.3 * e, bot = q[1] + O * 0.7 * e;
+      oU.push([q[0], top]); oL.push([q[0], bot]);
+      lipU.push([q[0], top - tU * env(s) + tU * 0.28 * Math.exp(-(((s - 0.5) / 0.07) ** 2))]);
+      lipL.push([q[0], bot + tL * env(s)]);
+    }
+    const lip = snaps.lip, upC = mix(lip, [0, 0, 0], 0.12), loC = mix(lip, [255, 235, 225], 0.06);
+    const t = document.createElement('canvas'), b = BOX.mouth; t.width = b[2] - b[0]; t.height = b[3] - b[1];
+    const x = t.getContext('2d'); x.translate(-b[0], -b[1]);
+    const poly = (a, bb, col) => { x.fillStyle = col; x.beginPath(); a.forEach(q => x.lineTo(...q)); [...bb].reverse().forEach(q => x.lineTo(...q)); x.closePath(); x.fill(); };
+    if (K.crease) {                                                  // smile lines from beside the nose past the corners
+      for (const [cn, side] of [[cR, -sx], [cL, sx]]) {
+        const n = P(U['nostril_' + (side === sx ? 'l' : 'r')]);
+        x.strokeStyle = css(mix(snaps.skinUp, [40, 20, 15], 0.4), 0.28 * K.crease); x.lineWidth = cm * 0.14; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(n[0] + side * cm * 0.6, n[1] + cm * 0.55);
+        x.quadraticCurveTo(cn[0] + side * cm * 0.7, cn[1] - cm * 0.35, cn[0] + side * cm * 0.35, cn[1] + cm * 0.3); x.stroke();
+      }
+    }
+    poly(lipU, oU, css(upC)); poly(oL, lipL, css(loC));
+    // a soft light on the lower lip
+    { const q = line(0.5); const gl = x.createRadialGradient(q[0], q[1] + O * 0.62 + tL * 0.5, 0, q[0], q[1] + O * 0.62 + tL * 0.5, tL * 1.6);
+      gl.addColorStop(0, 'rgba(255,240,230,0.28)'); gl.addColorStop(1, 'rgba(255,240,230,0)'); x.fillStyle = gl; x.fillRect(q[0] - tL * 2, q[1], tL * 4, O + tL * 2); }
+    const lineC = mix(lip, [20, 6, 8], 0.65);
+    if (O > cm * 0.08) {
+      x.save(); x.beginPath(); oU.forEach(q => x.lineTo(...q)); [...oL].reverse().forEach(q => x.lineTo(...q)); x.closePath();
+      x.fillStyle = css([58, 18, 22]); x.fill(); x.clip();
+      // upper teeth along the top edge, the tongue low at the back
+      if (O > cm * 0.3) { x.fillStyle = css([222, 212, 196]); x.beginPath(); oU.forEach(q => x.lineTo(q[0], q[1] - 2)); [...oU].reverse().forEach(q => x.lineTo(q[0], q[1] + Math.min(O * 0.22, cm * 0.16))); x.fill(); }
+      const q = line(0.5); x.fillStyle = css([150, 64, 66], 0.85); x.beginPath(); x.ellipse(q[0], q[1] + O * 0.62, Math.abs(cL[0] - cR[0]) * 0.22, O * 0.3, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+      x.strokeStyle = css(lineC, 0.35); x.lineWidth = cm * 0.04; x.beginPath(); oU.forEach(q => x.lineTo(...q)); [...oL].reverse().forEach(q => x.lineTo(...q)); x.closePath(); x.stroke();
+    } else {
+      x.strokeStyle = css(lineC, 0.85); x.lineCap = 'round'; x.lineWidth = cm * 0.075;
+      x.beginPath(); for (let i = 0; i <= N; i++) x.lineTo(...line(i / N)); x.stroke();
+    }
+    for (const cn of [cR, cL]) { x.fillStyle = css(lineC, 0.45); x.beginPath(); x.arc(cn[0], cn[1], cm * 0.06, 0, Math.PI * 2); x.fill(); }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = `blur(${Math.max(0.5, cm * 0.02)}px)`; c.drawImage(t, 0, 0); c.restore();
+  }
+  const exprNow = () => EXPRESSIONS[emoteExpr || expr] || EXPRESSIONS.neutral;
+  let held = null;                    // freeze(): a fixed mouth opening for one picture
+  function paintMouth() {
+    const E = exprNow(), p = patch('mouth');
+    const open = held ?? (talking ? talkOpen : 0), moving = talking || held > 0;
+    const kind = E.mouth || (moving ? 'neutral' : null);
+    if (!kind) { p.mesh.visible = false; return; }
+    if (kind === 'neutral' && open === 0) {          // the face's own mouth, closed between words
+      p.cx.putImageData(snaps.mouthFull, 0, 0); feather(p); p.tex.needsUpdate = true; p.mesh.visible = true; return;
+    }
+    if (!mouthBase) mouthBase = makeMouthBase();
+    p.cx.globalCompositeOperation = 'copy'; p.cx.drawImage(mouthBase, 0, 0); p.cx.globalCompositeOperation = 'source-over';
+    onPatch(p, c => drawMouth(c, kind, open));
+    feather(p); p.tex.needsUpdate = true; p.mesh.visible = true;
+  }
+  function paintBrows() {
+    const E = exprNow(), p = patch('brow');
+    if (!E.brow) { p.mesh.visible = false; return; }
+    p.cx.putImageData(snaps.browBg, 0, 0);
+    onPatch(p, () => { brows(lastLook.brows?.id || 'straight', lastHair, E.brow); marks(lastLook.extras?.id, lastLook); });
+    feather(p); p.tex.needsUpdate = true; p.mesh.visible = true;
+  }
+  function redrawExpression() {
+    if (!faceMesh || !lastLook) return;
+    mouthBase = null;
+    if (!ensureSnaps()) return;
+    paintBrows(); paintMouth();
+  }
+  function setExpression(name, opts = {}) {
+    if (!EXPRESSIONS[name]) name = 'neutral';
+    if ('talk' in opts) { baseTalk = !!opts.talk; if (!emoteExpr) talking = baseTalk; }
+    if (name === expr && !('talk' in opts) && !opts.force) return;
+    expr = name; applyExpression();
+  }
+  function applyExpression() {
+    const E = exprNow();
+    if (!exprUsed && E === EXPRESSIONS.neutral && !talking) return;   // never shown one: nothing to make
+    exprUsed = true;
+    if (!ensureSnaps()) return;
+    paintBrows(); talkOpen = 0; talkT = 0; paintMouth();
+  }
+
+  // the lids ease toward the eye shape + the expression; a blink closes them on top
+  const lids = { now: null };
+  function lidTarget() {
+    const X = exprNow().lids || {};
+    return { up: shape.up + (X.up || 0), low: shape.low + (X.low || 0), tilt: shape.tilt + (X.tilt || 0), close: X.close || 0 };
+  }
+  function applyLids(close, dt = 0) {
+    const T = lidTarget();
+    if (!lids.now || !dt) lids.now = { ...T };
+    else { const k = 1 - Math.exp(-dt * 14); for (const n of ['up', 'low', 'tilt', 'close']) lids.now[n] += (T[n] - lids.now[n]) * k; }
+    const N = lids.now, c = Math.max(close, N.close);
     for (const e of eyes) {
-      const up = shape.up + (shape.low + 4 - shape.up) * close;          // a blink brings the upper lid down to the lower
-      setLid(e.up, up); setLid(e.low, shape.low, true);
+      const up = N.up + (N.low + 4 - N.up) * c;                          // a blink brings the upper lid down to the lower
+      setLid(e.up, up); setLid(e.low, N.low, true);
+      e.roll.rotation.z = e.tiltSign * N.tilt * Math.PI / 180;
     }
   }
   return {
     set,
+    /** P1c: setExpression('smile' | 'angry' | 'surprised' | 'sad' | 'closed' | 'neutral', { talk }) */
+    setExpression,
+    /** an emote's face over the chosen one (null = back to it): anims-extra plays cheer → smile, sleep → eyes closed */
+    setEmoteExpression(name, talk = false) {
+      const n = name && EXPRESSIONS[name] ? name : null;
+      if (n === emoteExpr && (!n || !!talk === emoteTalk)) return;
+      emoteExpr = n; emoteTalk = !!(n && talk);
+      talking = n ? emoteTalk : baseTalk;
+      applyExpression();
+    },
+    /** the talking mouth on / off (a game's dialog line, a party chat bubble) */
+    setTalking(on) { baseTalk = !!on; if (!emoteExpr) { talking = baseTalk; applyExpression(); } },
+    get expression() { return emoteExpr || expr; },
+    /** A still face for one picture (portrait.js): this expression, the mouth `open` 0–1, lids at once; returns undo(). */
+    freeze(name, open = 0) {
+      const prev = { expr, emoteExpr, talking }, ln = lids.now;
+      expr = EXPRESSIONS[name] ? name : 'neutral'; emoteExpr = null; talking = false; held = open; exprUsed = true;
+      if (!ensureSnaps()) { expr = prev.expr; emoteExpr = prev.emoteExpr; talking = prev.talking; held = null; return () => {}; }
+      paintBrows(); paintMouth();
+      lids.now = null; applyLids(0);
+      return () => {
+        expr = prev.expr; emoteExpr = prev.emoteExpr; talking = prev.talking; held = null;
+        paintBrows(); paintMouth();
+        lids.now = ln; applyLids(0, ln ? 1e-9 : 0);
+      };
+    },
+    get talking() { return talking; },
     update(dt) {
       blinkT -= dt;
       if (blinkT <= 0) { blink = 0.16; blinkT = 2.5 + Math.random() * 3.5; }
-      if (blink > 0) { blink = Math.max(0, blink - dt); const k = blink / 0.16; applyLids(Math.sin(k * Math.PI)); }
+      let close = 0;
+      if (blink > 0) { blink = Math.max(0, blink - dt); close = Math.sin(blink / 0.16 * Math.PI); }
+      applyLids(exprNow().lids?.close ? 0 : close, dt);
+      if (talking && snaps) {                                            // a talking mouth: open / closed in syllable-sized steps
+        talkT -= dt;
+        if (talkT <= 0) {
+          const levels = [0, 0.35, 0.7, 1, 0.5];
+          let n; do { n = levels[(Math.random() * levels.length) | 0]; } while (n === talkOpen);
+          talkOpen = n; talkT = 0.07 + Math.random() * 0.1;
+          paintMouth();
+        }
+      }
     },
     eyes: () => eyes.map(e => e.frame),
+    _patches: () => patches,          // tests: the expression patches' canvases
     dispose() {
       for (const e of eyes) { e.frame.removeFromParent(); for (const m of [e.up, e.low]) m.geometry.dispose(); e.frame.children[1]?.geometry?.dispose(); }
       eyeMat.dispose(); lidMat.dispose(); lowMat.dispose(); irisTex.dispose();
+      for (const p of Object.values(patches)) { p.mesh.removeFromParent(); p.tex.dispose(); p.mat.dispose(); p.cv.width = p.cv.height = 1; }
     },
   };
+}
+
+/** Expressions (P1c). brow: extra lift of inner / peak / outer ends (uv, + = down) and knit (inner ends toward the
+ *  nose); lids: degrees added to the eye shape's upper / lower edge, tilt (+ = outer corner up), close 0–1;
+ *  mouth: a MOUTHS kind (null = the painted mouth). */
+export const EXPRESSIONS = {
+  neutral:   { name: 'Calm' },
+  smile:     { name: 'Smile', brow: { inner: -0.006, peak: -0.008, outer: -0.002 }, lids: { up: -3, low: 9 }, mouth: 'smile' },
+  angry:     { name: 'Angry', brow: { inner: 0.03, peak: 0.01, outer: -0.008, knit: 0.012 }, lids: { up: -10, low: 5, tilt: 5 }, mouth: 'frown' },
+  surprised: { name: 'Surprised', brow: { inner: -0.03, peak: -0.034, outer: -0.022 }, lids: { up: 11, low: -6 }, mouth: 'o' },
+  sad:       { name: 'Sad', brow: { inner: -0.03, peak: -0.008, outer: 0.012 }, lids: { up: -8, low: 0, tilt: -8 }, mouth: 'sad' },
+  closed:    { name: 'Eyes closed', lids: { close: 1 } },
+};
+export const EXPRESSION_OPTIONS = Object.entries(EXPRESSIONS).map(([id, e]) => [id, e.name]);
+/** Mouth shapes (cm): corners lifted / pushed out, the middle of the lip line moved down (+), the opening, lip size. */
+const MOUTHS = {
+  neutral: { lift: 0, out: 0, mid: 0, open: 0, upper: 1, lower: 1 },
+  smile:   { lift: 0.95, out: 0.28, mid: 0.12, open: 0, upper: 0.75, lower: 0.85, crease: 1, talk: 0.9 },
+  frown:   { lift: -0.15, out: -0.2, mid: -0.12, open: 0, upper: 0.7, lower: 0.7, talk: 0.55 },
+  sad:     { lift: -0.4, out: -0.12, mid: -0.12, open: 0, upper: 0.95, lower: 1.15, talk: 0.6 },
+  o:       { lift: 0.2, out: -1.15, mid: 0.15, open: 1.25, upper: 0.9, lower: 0.95, round: true, talk: 0.3 },
+};
+
+// the patches' triangles: picked once per body from the face layer (every character of a body shares them)
+const PATCH_GEO = new Map();
+function ensureGeoCache(body) { if (!PATCH_GEO.has(body)) PATCH_GEO.set(body, new Map()); return PATCH_GEO.get(body); }
+/** The face layer's triangles that touch `box` (uv, v down), their uvs moved into the box's own 0–1 square. */
+function patchGeometry(THREE, src, box) {
+  const uv = src.attributes.uv, idx = src.index ? src.index.array : null, n = idx ? idx.length : uv.count;
+  const [u0, v0, u1, v1] = box, keep = [];
+  for (let i = 0; i < n; i += 3) {
+    let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    for (let k = 0; k < 3; k++) { const j = idx ? idx[i + k] : i + k, u = uv.getX(j), v = uv.getY(j); a = Math.min(a, u); b = Math.min(b, v); c = Math.max(c, u); d = Math.max(d, v); }
+    if (c < u0 || a > u1 || d < v0 || b > v1) continue;
+    for (let k = 0; k < 3; k++) keep.push(idx ? idx[i + k] : i + k);
+  }
+  const geo = new THREE.BufferGeometry();
+  for (const [name, attr] of Object.entries(src.attributes)) if (name !== 'uv') geo.setAttribute(name, attr);
+  const nu = new Float32Array(uv.count * 2);
+  for (let j = 0; j < uv.count; j++) { nu[j * 2] = (uv.getX(j) - u0) / (u1 - u0); nu[j * 2 + 1] = (uv.getY(j) - v0) / (v1 - v0); }
+  geo.setAttribute('uv', new THREE.BufferAttribute(nu, 2));
+  geo.setIndex(keep);
+  geo.boundingSphere = src.boundingSphere?.clone() || null;
+  return geo;
 }

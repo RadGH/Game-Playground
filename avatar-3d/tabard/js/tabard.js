@@ -938,6 +938,12 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     get look() { return curLook; },
     /** A Chibi 2.6 look (see above); null = the body's default look. */
     async setLook(look) { curLook = look; await applyLook(); },
+    /** Face expressions (P1c, js/face.js EXPRESSIONS): 'neutral' | 'smile' | 'angry' | 'surprised' | 'sad' | 'closed';
+     *  { talk: true } opens and closes the mouth like speech until talk: false. Emotes set their own (anims-extra). */
+    setExpression(name, opts = {}) { layers.face?.setExpression?.(name, opts); },
+    setTalking(on) { layers.face?.setTalking?.(on); },
+    get expression() { return layers.face?.expression || 'neutral'; },
+    get talking() { return !!layers.face?.talking; },
     layers,
     update(dt) {
       // three.js only writes a bone when the blended clip value CHANGED since the last frame. A clip held on its last

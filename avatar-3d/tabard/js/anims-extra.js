@@ -144,6 +144,8 @@ function ik2(W, S, a, b, c, target, pole, hingeLocal) {
 }
 
 // ------------------------------------------------------------------------------------------------ the module
+/** Emotes that show a face (P1c): clip → [expression, talking]. Any other clip puts the chosen expression back. */
+export const EMOTE_FACE = { cheer: ['smile'], laugh: ['smile', true], wave: ['smile'], clap: ['smile'], dance2: ['smile'], bowGreet: ['smile'], sleep: ['closed'], pray: ['closed'] };
 export async function addAnims(t, opts = {}) {
   if (t._extra) return t._extra;
   const [lib, D] = await Promise.all([libData(), loadTabardData()]);
@@ -822,6 +824,7 @@ export async function addAnims(t, opts = {}) {
   /** play a clip by name: an extra one (EXTRA), `runOld` (the library run) or any library clip */
   function play(name, fade = 0.2) {
     wanted = name; settled = null;
+    { const f = EMOTE_FACE[name]; t.layers?.face?.setEmoteExpression?.(f ? f[0] : null, f ? !!f[1] : false); }
     if (name === 'runOld') { current = null; return basePlay('run', fade); }
     if (name === 'idleOld') { current = null; return basePlay('idle', fade); }
     // standing with a bow, a crossbow, a two-hander, a staff or a spear: that weapon's idle (js/anims-stance.js)

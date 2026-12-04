@@ -976,7 +976,7 @@ export async function createHair(ctx) {
       nor[vi * 3] = NX / nl; nor[vi * 3 + 1] = NY / nl; nor[vi * 3 + 2] = NZ / nl;
     }
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
-    if (dyn.HS) trimDyn(g);
+    if (dyn.HS && hat?.vox) trimDyn(g);   // (hat is null for a moment while a new head item is being measured)
   }
 
   /** Trim (P2c): a swinging triangle crossing the hat's real surface is blanked (all three corners on one vertex) for

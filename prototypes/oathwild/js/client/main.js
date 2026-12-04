@@ -136,6 +136,9 @@ async function boot() {
   art.critters = critters.critters;                  // Quaternius animals (render/critters.js) beside the fal bodies
   app.rules = rules; app.art = art;
   loadIconKit(rules);   // spell / passive / item pictures (ui/icons.js); the old pictures show until it lands
+  // the kits the world draws with, fetched and read now while the title shows (lag: the Biome Kit's data used to arrive
+  // mid-play — a 1.3 s stop; render/shared-props-draw.js and the ambient birds import the same modules)
+  for (const m of ['../../../../biomekit/js/build.js', '../../../../faunakit/js/draw.js']) import(m).catch(e => console.warn('kit preload', m, e?.message || e));
   progress(0.3, 'Raising the hills…');
   await new Promise(r => setTimeout(r, 0));
   app.W = await bootWorld({ regions: rules.data.regions });

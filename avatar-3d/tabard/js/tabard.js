@@ -386,12 +386,17 @@ function sharedPaint(D, body, S, OUT, list, want, pkey, res) {
 /** The face fields face.js paints from (the same look → the same face picture). */
 const faceKey = L => JSON.stringify(['skin', 'hair', 'eyes', 'brows', 'extras', 'facialHair'].map(k => L?.[k] ?? null));
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low', showHelm = true, showCape = true, faceOpen = false, assetOverrides = null } = {}) {
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null, texSize = 'auto', keepCanvas = false, banner: banner0 = null, bannerOn: bannerOn0 = null, clothDetail = 'low', showHelm = true, showCape = true, faceOpen = false, assetOverrides = null, pace = null } = {}) {
+  // pace (optional): an async function awaited between the build's heavy steps (clone, face + hair, paint + items) — a
+  // game passes "wait for the next frame" so a crowd's bodies are built in small slices, not one long frame each
+  // (Oathwild lag reports #261: 100-230 ms per body). Without it the build runs straight through as before.
+  const step = pace ? async () => { try { await pace(); } catch { /* a pacing hiccup never breaks a build */ } } : () => null;
   const D = await loadTabardData();
   // assetOverrides (art review page, js/asset-overrides.js): { 'models/props/<id>.glb' | 'models/<body>/<outfit>.webp' |
   // 'models/<body>.glb': url } — those files load from the given URLs; shared paints are kept apart by their tag
   const res = overrideResolver(assetOverrides), ovPaint = overrideTag(assetOverrides, k => k.startsWith(`models/${body}/`));
   const [g, A] = await Promise.all([glb(res(`models/${body}.glb`)), anims()]);
+  await step();
   const root = SkeletonUtils.clone(g.scene);
   const group = new THREE.Group(); group.add(root); group.name = 'tabard-' + body;
 
@@ -944,6 +949,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   }
   const ctxLayer = { THREE, D, body, bones, root, group, bodyMesh, faceMesh, faceCanvas, faceTex, geosets, at };
   const [faceMod, hairMod] = await Promise.all([import('./face.js'), import('./hair.js')]);
+  await step();
   [layers.face, layers.hair] = await Promise.all([faceMod.createFace(ctxLayer), hairMod.createHair(ctxLayer)]);
   let faceVersion = 0;
   async function setFace(L) {
@@ -978,7 +984,17 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   }
 
   for (const id of items) { const it = D.items.items[id]; if (it) worn[it.slot] = id; }
-  await Promise.all([applyLook(), ...items.map(id => D.items.items[id] && attach(D.items.items[id].slot, id))]);
+  await step();
+  if (pace) {
+    // paced: the worn pieces, then the paint, the face and the hair, a frame apart (together they were ~150 ms in one
+    // frame — Oathwild lag work 2026-12-04, tests/ui/body-slices.mjs)
+    for (const id of items) { const it = D.items.items[id]; if (it) { await attach(it.slot, id); await step(); } }
+    const L = curLook || faceMod.defaultLook(body);
+    await paint(); await step();
+    await setFace(L); await step();
+    await layers.hair?.set(hairLook());
+  } else await Promise.all([applyLook(), ...items.map(id => D.items.items[id] && attach(D.items.items[id].slot, id))]);
+  await step();
   play(clip, 0);
   // bones the calm posture turns: their clean clip pose is kept so calm never stacks frame on frame (update)
   const calmClean = new Map(['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', 'upperarm_l', 'upperarm_r', 'lowerarm_r', 'hand_r']

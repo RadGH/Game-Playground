@@ -3,14 +3,13 @@
   "quests": {
     "silent_bell": {
       "title": "The Silent Bell", "kind": "main", "region": "brightwater_vale", "level": 1, "minLevel": 1,
-      "giver": "elder_maren", "turnIn": "brother_tobin",
-      "summary": "The shrine bell of Larkford cracked in the night, all by itself. Brother Tobin is worried.",
-      "offer": ["Last night the shrine bell rang once, loud as thunder, and then cracked from lip to crown.", "Brother Tobin has not slept since. Would you look in on him? He listens to strangers better than to me."],
-      "acceptReply": "Thank you. The shrine is just across the square, by the old oak.",
+      "giver": "elder_maren", "turnIn": "brother_tobin", "helpers": ["fisher_wynn"],
+      "_why": "owner #246 + #248 (2026-12-03): the bell quest is at the east bridge, and the quest at the edge of town is given right there — the Fisher by Lark Bridge (60 m from the River Road's closed edge) offers it and takes the hand-in, so nobody is sent back into town; the talk-to-Tobin step is gone (look at the bell, then tell Tobin or the Fisher)",
+      "summary": "The river bell at Lark Bridge, on the east side of Larkford, cracked in the night, all by itself. Brother Tobin is worried.",
+      "offer": ["Last night the river bell by Lark Bridge rang once, loud as thunder, and then cracked from lip to crown.", "Brother Tobin has not slept since. Would you look at the bell for him, and tell him what you see? He listens to strangers better than to me."],
+      "acceptReply": "Thank you. Follow the Lark Road east out of the square; the bell hangs by the bridge.",
       "steps": [
-        { "id": "see_tobin", "kind": "talk", "npc": "brother_tobin", "text": "Speak with Brother Tobin at the Brightwater Shrine.", "ask": "The elder sent me about the bell.",
-          "say": ["Ah, the elder sent you. Good. Look at the bell yourself, would you? Tell me what you see."] },
-        { "id": "look_bell", "kind": "use", "objects": ["larkford_bell"], "item": "the cracked bell", "text": "Look closely at the cracked shrine bell." }
+        { "id": "look_bell", "kind": "use", "objects": ["larkford_bell"], "item": "the cracked bell", "text": "Look closely at the cracked river bell by Lark Bridge, east of town." }
       ],
       "done": ["Ash in the crack, you say? Grey ash, from a flame that should never go out.", "Then the Old Hill Shrine has gone dark. Someone put it out. And that, friend, is a very bad sign."],
       "rewards": { "xp": 20, "gold": 8 }

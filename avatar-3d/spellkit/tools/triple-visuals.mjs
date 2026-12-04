@@ -14,11 +14,12 @@
 // Safe to run more than once: `look` in the file records the pass; the multiply step runs only below it.
 //   node avatar-3d/spellkit/tools/triple-visuals.mjs [--force]      then: node avatar-3d/spellkit/tools/map-spells.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pretty } from './_pretty.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const FILE = join(HERE, '..', '..', '..', 'prototypes', 'oathwild', 'data', 'spell-visuals.json');
+const FILE = join(HERE, '..', 'data', 'visuals.json');   // the kit's own visuals (K10, 2026-12-04; was Oathwild's data/spell-visuals.json)
 const data = JSON.parse(readFileSync(FILE, 'utf8'));
 const LOOK = 3;
 const force = process.argv.includes('--force');
@@ -436,14 +437,5 @@ data.visuals = clean(V);
 data.look = LOOK;
 data._doc = data._doc.replace(/ Look pass:.*$/, '') + ' Look pass: ' + LOOK + ' (avatar-3d/spellkit/tools/triple-visuals.mjs: ~3x every layer + point/area phases; 2026-11-26).';
 
-function pretty(v, ind = '') {
-  const one = JSON.stringify(v);
-  if (v === null || typeof v !== 'object') return one;
-  const small = one.length < 110 || (!Array.isArray(v) && 'type' in v) || (Array.isArray(v) && v.every(x => typeof x !== 'object'));
-  if (small) return one.replace(/":/g, '": ').replace(/,(?=["\[{\d-])/g, ', ');
-  const next = ind + '  ';
-  if (Array.isArray(v)) return '[\n' + v.map(x => next + pretty(x, next)).join(',\n') + '\n' + ind + ']';
-  return '{\n' + Object.entries(v).map(([k, x]) => next + JSON.stringify(k) + ': ' + pretty(x, next)).join(',\n') + '\n' + ind + '}';
-}
 writeFileSync(FILE, pretty(data) + '\n');
 console.log(`look ${was} -> ${LOOK}${was >= LOOK && !force ? ' (multiply step skipped: already done)' : ''}; ${added} new visuals; ${Object.keys(data.visuals).length} visuals in all`);

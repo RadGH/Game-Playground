@@ -3,12 +3,15 @@
 //   motes        warm dust and pollen drifting on the wind in the light
 //   leaves       a few leaves letting go of the crowns near you and fluttering down
 //   smoke        soft grey puffs rising from every chimney within sight (kit-draw.js finds the chimney tops)
-//   birds        small flocks wheeling high over the land
+//   birds        the Fauna Kit's painted birds (owner report #262: "those aren't birds, they are triangles"): crows
+//                wheeling high, a little flock of songbirds that swoops and lands near you — instanced (one draw a flock),
+//                fewer on a phone (Low: crows only, half as many); their areas follow you about
 //   butterflies  a few over the meadows near you
 //   sound        the ambience bed follows where you stand: forest, town, marsh, or wind in the open
 // Normal blending everywhere (nothing additive: no bloom bait), no lights, nothing toggled (lessons rule 29).
 //
 //   const amb = createAmbient(view, { T, trees, chimneys, quality, sound? })   amb.update(dt, at)   amb.dispose()
+//   await amb.ready              the birds are made (the Fauna Kit loads on its own): place.js builds their shaders first
 import * as THREE from 'three';
 
 const TAU = Math.PI * 2;
@@ -87,15 +90,22 @@ export function createAmbient(view, { T, trees = [], chimneys = [], quality = 'm
   if (smoke) { smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); smoke.frustumCulled = false; smoke.name = 'ambient smoke'; scene.add(smoke); parts.push(smoke); }
   let nearChim = [];
 
-  // ---- birds: three flocks of seven, wheeling 30-45 m up within ~140 m
-  const birdGeo = new THREE.BufferGeometry();
-  birdGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.25, -0.55, 0.1, -0.1, 0, 0, -0.15, 0, 0, 0.25, 0, 0, -0.15, 0.55, 0.1, -0.1], 3));
-  birdGeo.computeVertexNormals();
-  const NB = low ? 10 : 21;
-  const birds = new THREE.InstancedMesh(birdGeo, new THREE.MeshBasicMaterial({ color: '#2c2a2a', side: THREE.DoubleSide }), NB);
-  birds.instanceMatrix.setUsage(THREE.DynamicDrawUsage); birds.frustumCulled = false; birds.name = 'ambient birds';
-  scene.add(birds); parts.push(birds);
-  const flocks = [0, 1, 2].map(k => ({ cx: 0, cz: 0, set: false, r: 28 + k * 9, h: 30 + k * 6, sp: 0.18 + k * 0.05, ph: k * 2.1 }));
+  // ---- birds (#262): Fauna Kit flocks — crows circling 24-40 m up, songbirds that swoop and land near you. Each flock is
+  // ONE instanced draw; the kit thins them by quality (Low 0.5×). Their areas follow you, so they are always about.
+  const FLOCKS = low ? [{ kind: 'crow', count: 10, style: 'circle', band: [24, 40], r: 60 }]
+    : [{ kind: 'crow', count: 8, style: 'circle', band: [24, 40], r: 60 }, { kind: 'songbird', count: 14, style: 'murmuration', r: 26 }];
+  const flocks = [];
+  let birdsGone = false;
+  const birdsReady = import('../../../../../faunakit/js/draw.js').then(K => {
+    if (birdsGone) return;
+    FLOCKS.forEach((F, k) => {
+      const fl = K.makeFlock({ kind: F.kind, count: F.count, style: F.style, band: F.band, area: { x: 0, z: 0, r: F.r }, groundAt: (x, z) => T.heightAt(x, z), seed: 11 + k * 37, quality: low ? 'low' : 'medium', looks: 1 });
+      K.untrack(fl);                                      // moved here (update below), not by the kit's shared update
+      fl.group.name = 'ambient birds ' + F.kind; fl.placed = false; fl.off = [Math.cos(k * 2.1) * 30, Math.sin(k * 2.1) * 30];
+      fl.group.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+      scene.add(fl.group); flocks.push(fl);
+    });
+  }).catch(e => console.warn('ambient birds', e?.message || e));
 
   // ---- butterflies: a dozen over meadows near you
   const NF = low ? 0 : 12;
@@ -177,19 +187,14 @@ export function createAmbient(view, { T, trees = [], chimneys = [], quality = 'm
         smoke.instanceMatrix.needsUpdate = true; fade.needsUpdate = true;
       }
 
-      // birds: each flock circles a slowly wandering centre; wings beat (a scale on the wing span) and glide
-      const per = Math.ceil(NB / flocks.length);
-      for (let i = 0; i < NB; i++) {
-        const f = flocks[Math.floor(i / per)], j = i % per;
-        if (!f.set || Math.hypot(f.cx - at.x, f.cz - at.z) > 150) { f.cx = at.x + Math.cos(f.ph) * 70; f.cz = at.z + Math.sin(f.ph) * 70; f.set = true; }
-        f.cx += Math.cos(t * 0.03 + f.ph) * dt * 1.2; f.cz += Math.sin(t * 0.027 + f.ph) * dt * 1.2;
-        const a = t * f.sp + f.ph + j * 0.16, r = f.r + Math.sin(j * 1.7) * 4;
-        v.set(f.cx + Math.cos(a) * r, T.heightAt(f.cx, f.cz) + f.h + Math.sin(j * 2.3 + t * 0.5) * 1.5, f.cz + Math.sin(a) * r);
-        const flap = 0.25 + 0.75 * Math.abs(Math.sin(t * 7 + j * 1.3)) * (Math.sin(t * 0.9 + j) > -0.2 ? 1 : 0.15);
-        e.set(0, -a, 0);
-        birds.setMatrixAt(i, m4.compose(v, q.setFromEuler(e), s.set(1.4, 1.4 * flap, 1.4)));
+      // birds: each flock's area follows you (a jump when you are far off: they fly over to you); the kit flies them
+      for (const fl of flocks) {
+        const A = fl.sim.area, tx = at.x + fl.off[0], tz = at.z + fl.off[1];
+        if (!fl.placed) { A.x = tx; A.z = tz; for (const b of fl.birds) { b.p[0] += tx; b.p[2] += tz; b.p[1] = T.heightAt(b.p[0], b.p[2]) + (b.wantH || 20); } fl.placed = true; }
+        else if (Math.hypot(A.x - tx, A.z - tz) > A.r * 1.6) { A.x = tx; A.z = tz; }
+        else { A.x += (tx - A.x) * Math.min(1, dt * 0.05); A.z += (tz - A.z) * Math.min(1, dt * 0.05); }
+        fl.update(Math.min(dt, 0.1), view.camera);
       }
-      birds.instanceMatrix.needsUpdate = true;
 
       // butterflies: home on a meadow spot near you, flutter round it in loops (they shelter in the rain: amb.wet, set by render/weather.js)
       motes.material.opacity = 0.55 * (1 - Math.min(1, (amb.wet || 0) * 1.5));
@@ -216,8 +221,9 @@ export function createAmbient(view, { T, trees = [], chimneys = [], quality = 'm
     },
     bedOverride: null,          // (x, z) => an ambience id or null: the weather's rain / storm bed (render/weather.js) wins over the place's
     wet: 0,                     // 0..1 how hard it is raining: motes fade, butterflies shelter
-    stats: { motes: NM, leaves: NL, smoke: NC * PUFFS, birds: NB, butterflies: NF, chimneys: chimneys.length },
-    dispose() { for (const p of parts) { scene.remove(p); p.geometry.dispose(); p.material.dispose(); } try { if (bed) sound?.()?.stopLoop?.(bed, 0.6); } catch { /* fine */ } },
+    ready: birdsReady,
+    stats: { motes: NM, leaves: NL, smoke: NC * PUFFS, get birds() { return flocks.reduce((a, f) => a + f.birds.length, 0); }, get birdDraws() { return flocks.reduce((a, f) => a + f.stats().draws, 0); }, butterflies: NF, chimneys: chimneys.length },
+    dispose() { birdsGone = true; for (const fl of flocks) fl.dispose(); flocks.length = 0; for (const p of parts) { scene.remove(p); p.geometry.dispose(); p.material.dispose(); } try { if (bed) sound?.()?.stopLoop?.(bed, 0.6); } catch { /* fine */ } },
   };
   return amb;
 }

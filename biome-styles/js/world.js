@@ -139,6 +139,7 @@ export function createWorld(renderer) {
         // a meandering river across the place, in front of the walk-in view (flows from -x to +x)
         style = river === 'auto' ? riverStyleOf(biome) : riverStyle(river);
         path = []; for (let x = -125; x <= 125; x += 5) path.push([x, 52 + 9 * Math.sin(x * 0.028 + 0.6)]);
+        if (groundAt(...path[0]) < groundAt(...path.at(-1))) path.reverse();   // it flows from the higher end
         R = carveRiver(groundAt, path, { width: RIVER_W, bank: style.bank.width ?? 3, depth: 1.1 });
         groundAt = R.groundAt;
         avoid = (x, z) => { if (Math.abs(z - 52) > 30) return false; const n = R.near(x, z); return n.d < n.half + 1.2; };

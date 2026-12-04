@@ -44,6 +44,8 @@ const KEY_FIELDS = ['shape', 'frame', 'plate', 'tint', 'strength', 'glow', 'glow
   'kind', 'rarity', 'gem', 'itemState', 'count'];
 /** below this many device pixels a layer uses its 64 px picture */
 const SMALL_PX = 48;
+/** a painted ability picture's corner radius (share of its width): rounded corners are the only shape it gets */
+export const PICTURE_RADIUS = 0.12;
 /** how strongly the glow shows (the same number is in css/iconkit.css .ik-glow) */
 const GLOW_ALPHA = 0.6;
 /** the drawn placeholder glyphs were drawn for this frame opening */
@@ -102,11 +104,12 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
   // spell glyphs and item glyphs share one id space (a spec's `glyph` may name either)
   // the old icon sets (data/legacy.json, tools/import-legacy.mjs): picked by id only, never by the spell matcher
   const legacyRows = legacy?.glyphs || [];
-  // the ability library (round 4, data/abilities.json, tools/make-abilities.mjs): drawn vector icons, one per ability
-  // concept, picked only through a game's map (data/ability-maps/<game>.json) — never by the name matcher
+  // the ability library (data/abilities.json): one PAINTED square picture per ability concept (K7b 2026-12-04, owner:
+  // "generated with design", no UI chrome), picked only through a game's map (data/ability-maps/<game>.json) — never by
+  // the name matcher. Drawn as kind 'picture': the painting as is, rounded corners at most — no plate, frame or glow.
   const famEl = { frost: 'ice', blood: 'physical', bone: 'shadow', sound: 'arcane', time: 'arcane', star: 'arcane', tech: 'physical' };
   const abilityRows = (abilities?.icons || []).map(a => ({ id: `ability:${a.id}`, library: a.id, name: a.name, family: a.family,
-    element: famEl[a.family] || a.family, tags: a.tags || [], file: a.file, placeholder: a.file, vector: true, tintable: false }));
+    element: famEl[a.family] || a.family, tags: a.tags || [], file: a.file, placeholder: a.file, picture: true, tintable: false }));
   const maps = abilityMaps || {};
   const byId = new Map([...glyphRows, ...itemRows, ...legacyRows, ...abilityRows].map(g => [g.id, g]));
   // glyphs painted for ONE spell (`spells: [name]`, round 3) are picked by that name only, never for a look-alike
@@ -169,6 +172,10 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
     else { glyph = byId.get(cls?.glyph) || byId.get(themes.defaults.glyph); match = 'class'; why = 'nothing closer'; }
     const wrongColour = isPaintedGlyph(glyph) && glyph.artElement && glyph.artElement !== element && glyph.tintable;
     const look = cls && cls.kind === 'class' ? cls : el;
+    if (glyph.picture) {   // a painted ability picture: shown as is, whatever frame / shape the game asked for
+      const spec = normalize({ kind: 'picture', glyph: glyph.id, cls: cls?.kind === 'class' ? cls.id : null });
+      return { spec, glyph: glyph.id, element, mechanic, match, fallback: false, why };
+    }
     const spec = normalize({
       shape: shape || layers.defaults.shape, frame: frame || layers.defaults.frame, frameColor, cls: cls?.kind === 'class' ? cls.id : null,
       glyph: glyph.id, glyphArt: wrongColour ? 'drawn' : 'best',
@@ -196,7 +203,8 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
   function normalize(spec = {}) {
     const d = layers.defaults, td = themes.defaults;
     const item = spec.kind === 'item';
-    const shape = SHAPES.includes(spec.shape) ? spec.shape : item ? 'square' : d.shape;
+    const picture = !item && !!byId.get(spec.glyph)?.picture;
+    const shape = picture ? 'square' : SHAPES.includes(spec.shape) ? spec.shape : item ? 'square' : d.shape;
     const glow = spec.glow === null || spec.glow === 'none' || spec.glow === false || (item && spec.glow === undefined) ? null : (layers.glows[spec.glow] ? spec.glow : d.glow);
     const g = byId.get(spec.glyph) || byId.get(item ? items?.fallbacks?.default : td.glyph) || byId.get(td.glyph);
     const rar = item ? (themes.rarity?.[spec.rarity] ? spec.rarity : 'normal') : null;
@@ -232,7 +240,7 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
         duration: dur == null || dur === '' ? null : Number.isFinite(num(dur)) ? timeText(dur) || null : String(dur).slice(0, 8),
       },
       art: spec.art === 'placeholder' ? 'placeholder' : 'best',
-      kind: item ? 'item' : 'spell',
+      kind: item ? 'item' : picture ? 'picture' : 'spell',
       rarity: rar,
       gem: item && themes.quality?.[spec.gem] ? spec.gem : null,
       itemState: item && ITEM_STATES.includes(spec.itemState) ? spec.itemState : null,
@@ -263,6 +271,10 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
     const s = normalize(spec);
     const p = px || s.size, useArt = s.art !== 'placeholder';
     const passive = s.state === 'passive', item = s.kind === 'item';
+    if (s.kind === 'picture') {   // the painted square fills the whole box: no plate, no frame, no glow
+      const g = byId.get(s.glyph);
+      return { plate: null, plateScale: 1, glow: null, glyph: url(g.file), glyphScale: 1, glyphTint: null, frame: null, frameTint: null, frameStyle: 'picture', inner: 0.5, fade: passive };
+    }
     // a passive has no frame at all: it takes the frameless opening, and its plate fades out (the buff look)
     const fr = layers.frames[passive ? 'none' : s.frame] || layers.frames.none, fe = fr[s.shape], style = fr.style || 'painted';
     // the frame: painted art, the drawn line in any colour, or nothing
@@ -310,7 +322,7 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
     const s = normalize(spec), m = s.mode;
     const has = k => !only || only.includes(k);
     const src = layerSources(s, s.size * dpr);
-    const vars = [`--ik-size:${s.size}px`, `--ik-tint:${s.tint}`, `--ik-strength:${s.strength}`, `--ik-plate:${cssUrl(src.plate)}`,
+    const vars = [`--ik-size:${s.size}px`, `--ik-tint:${s.tint}`, `--ik-strength:${s.strength}`, ...(src.plate ? [`--ik-plate:${cssUrl(src.plate)}`] : []),
       `--ik-ps:${src.plateScale}`, `--ik-gs:${src.glyphScale}`, `--ik-in:${src.inner}`];
     if (src.glow) vars.push(`--ik-glow:${s.glowColor}`, `--ik-glow-src:${cssUrl(src.glow)}`);
     if (src.glyphTint) vars.push(`--ik-glyph-tint:${src.glyphTint}`, `--ik-glyph-src:${cssUrl(src.glyph)}`);
@@ -323,6 +335,7 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
     const full = m.maxStacks > 0 && m.stacks >= m.maxStacks;
     const classes = ['ik', `ik-${s.shape}`, `is-${s.state}`, `ik-f-${src.frameStyle}`];
     if (s.kind === 'item') classes.push('ik-item', `ik-r-${s.rarity}`);
+    if (s.kind === 'picture') classes.push('ik-picture');
     if (s.itemState) classes.push(`is-${s.itemState}`);
     if (cls) classes.push(esc(cls));
     const a11y = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
@@ -341,7 +354,7 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
     const fadeOpen = src.fade ? '<span class="ik-fade">' : '', fadeClose = src.fade ? '</span>' : '';
     return `<span class="${classes.join(' ')}" style="${esc(vars.join(';'))}" ${a11y}>`   // lint-ok: per-icon colours and picture URLs are data, set as CSS variables
       + fadeOpen
-      + (has('plate') ? `<span class="ik-plate"><img src="${esc(src.plate)}" alt="" draggable="false"><i class="ik-tint"></i></span>` : '')
+      + (src.plate && has('plate') ? `<span class="ik-plate"><img src="${esc(src.plate)}" alt="" draggable="false"><i class="ik-tint"></i></span>` : '')
       // glow + glyph sit in one box cut to the plate's shape, so nothing pokes out under the frame
       + '<span class="ik-clip">'
       + (src.glow && has('glow') ? '<i class="ik-glow"></i>' : '')
@@ -394,12 +407,13 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
   }
   async function compose(s, n) {
     const src = layerSources(s, n), m = s.mode;
-    const [plate, glow, glyph, frame] = await Promise.all([image(src.plate), src.glow ? image(src.glow) : null, image(src.glyph), src.frame ? image(src.frame) : null]);
+    const [plate, glow, glyph, frame] = await Promise.all([src.plate ? image(src.plate) : null, src.glow ? image(src.glow) : null, image(src.glyph), src.frame ? image(src.frame) : null]);
     const c = blank(n), x = c.getContext('2d');
     x.imageSmoothingQuality = 'high';
     const pw = n * src.plateScale, po = (n - pw) / 2;
-    const plateMask = blank(n); plateMask.getContext('2d').drawImage(plate, po, po, pw, pw);
-    x.drawImage(tinted(plate, n, s.tint, 'color', s.strength, src.plateScale), 0, 0);
+    const plateMask = blank(n), pm = plateMask.getContext('2d');
+    if (plate) { pm.drawImage(plate, po, po, pw, pw); x.drawImage(tinted(plate, n, s.tint, 'color', s.strength, src.plateScale), 0, 0); }
+    else { pm.beginPath(); pm.roundRect(0, 0, n, n, n * PICTURE_RADIUS); pm.fill(); }   // a painted picture: its rounded square
     // glow + glyph drawn into one layer, cut to the plate (same as the HTML .ik-clip)
     const mid = blank(n), mc = mid.getContext('2d');
     mc.imageSmoothingQuality = 'high';
@@ -575,6 +589,8 @@ export function createKit({ themes, glyphs, layers, items = null, legacy = null,
     abilities: abilityRows,
     /** the library id a game's ability maps to (null = not mapped) */
     abilityFor: (game, abilityId) => maps[game]?.[abilityId] || null,
+    /** the painted picture's URL for a game's ability (null = not mapped): for a game that draws its own <img> */
+    abilityPicture: (game, abilityId) => { const id = maps[game]?.[abilityId]; const g = id && byId.get(`ability:${id}`); return g ? url(g.file) : null; },
     themeFor, iconFor, itemIconFor, rarityOfItem, mechanicOf, normalize, specKey, layerSources, iconHtml, iconCanvas, iconDataUrl, glyphMatrix, url, timeText,
     classes: () => Object.keys(themes.classes), elements: () => [...glyphs.elements],
     frames: () => Object.entries(layers.frames).map(([id, f]) => ({ id, name: f.name, style: f.style || 'painted', cls: f.class || null })),

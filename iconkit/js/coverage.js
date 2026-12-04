@@ -34,8 +34,8 @@ export const GROUPS = Object.freeze({
   spell: 'Spells', passive: 'Passives', move: 'Moves', item: 'Items', button: 'Buttons',
 });
 
-/** painted art, or a drawn ability-library icon (round 4: made for this one ability, in the small-size style) */
-const isPainted = g => !!g?.vector || (!!g?.file && !/\.svg$/i.test(g.file));
+/** painted art (an ability-library picture is painted for this one ability: K7b 2026-12-04) */
+const isPainted = g => !!g?.picture || (!!g?.file && !/\.svg$/i.test(g.file));
 
 /**
  * A spell as the Icon Kit draws it (`kit.iconFor`): a fallback pick is generic; a painted glyph picked by name or by

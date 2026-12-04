@@ -51,7 +51,7 @@
     "strip": 13,
     "baulk": 1.6,
     "plans": {
-      "west_fields": ["wheat", "barley", "cabbage", "wheat", "oats"],
+      "west_fields": ["wheat", "barley", "cabbage", "oats"],
       "south_fields": ["corn", "pumpkin", "wheat", "turnip"],
       "tansy_field": ["wheat", "flax", "rye"],
       "north_fields": ["barley", "potato", "wheat"]

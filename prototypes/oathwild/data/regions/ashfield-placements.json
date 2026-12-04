@@ -9,7 +9,7 @@
     { "id": "ash_shop", "name": "Candles and Oil", "kit": { "type": "cottage", "cells": [2, 2], "style": "plaster", "roofKind": "thatch", "trade": "alchemist", "door": 0 }, "size": [6, 6], "role": "shop", "at": [135, 41], "facing": 0, "footprint": 8.5, "region": "ashfield" }
   ],
   "props": [
-    { "art": "lamp-post", "at": [146, 31], "facing": 0, "r": 0.4, "name": "the Lantern Post", "waypoint": "ashfield_lantern" },
+    { "art": "lamp-post", "at": [146, 31], "facing": 0, "r": 0.4, "name": "the Lantern Post", "waypoint": "ashfield_lantern", "solid": true },
     { "art": "signpost", "at": [36, -15], "facing": -1.57, "r": 0.4, "name": "Old Graveyard" },
     { "art": "signpost", "at": [164, 35], "facing": 1.57, "r": 0.4, "name": "East Road: Brightwater Vale" },
     { "art": "wheelbarrow", "at": [101, 43], "facing": 0.6, "r": 0.6, "walk": true },
@@ -18,8 +18,8 @@
     { "art": "tent-small", "at": [-90, 114], "facing": -0.5, "r": 1.6 },
     { "art": "campfire", "at": [-100, 124], "facing": 0, "r": 0.8, "walk": true },
     { "art": "stolen-goods", "at": [-95, 128], "facing": 0.3, "r": 0.8 },
-    { "art": "fence-rail", "at": [70, 104], "facing": 0.5, "r": 0.5 },
-    { "art": "fence-rail", "at": [76, 100], "facing": 0.5, "r": 0.5 },
+    { "art": "fence-rail", "at": [70, 104], "facing": 0.5, "r": 0.5, "box": [3.04, 0.3] },
+    { "art": "fence-rail", "at": [76, 100], "facing": 0.5, "r": 0.5, "box": [3.04, 0.3] },
     { "art": "haystack", "at": [90, 108], "facing": 0.2, "r": 1.2 }
   ],
   "objects": [

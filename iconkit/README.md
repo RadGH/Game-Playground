@@ -1,6 +1,6 @@
 # Icon Kit
 
-**Status:** prototype, round 4 (2026-12-04): the **ability library** (below) — 215 drawn icons, one per ability concept, Oathwild maps every ability to its own (no repeats). Round 3 (2026-11-27); 2026-11-28: the old icon sets retrofitted; 2026-12-01: the **Coverage** tab (below) — per game, which icons are authored art, legacy glyphs or generic fallbacks, and which pictures repeat on a hotbar (Oathwild, Wyrmroad). Round 3: the one passive look (no frame, soft faded edge, like a buff), items (square silver frame tinted by rarity — rings and necklaces too, owner 2026-11-27, dark plate, item glyph, quality gem, states, stack count, `itemIconFor`, Items tab), and the round-3 batch importer. **Oathwild uses the kit** (hairline frame in the class colour; passives; bag / loot / shop items). Codex's round-3 art (matrix glyphs, one glyph per named spell, item pictures, item frames) is imported as batches land. **Play:** `iconkit/` on the playground (8401 dev / 8400 stable). **Next:** a Wyrmroad map onto the ability library; passives in the same small-size style; paint the Coverage tab's generic item list (Oathwild's 59 generic item bases); add a Larkfield adapter once that game has data files; re-run the import as the remaining r3 batches finish, look at each batch on the Items and Glyph matrix tabs. **Parked:** a second frame style (iron / silver), animated cooldown in the canvas renderer.
+**Status:** prototype, round 4b (2026-12-04): the **ability library** (below) — 215 **painted** pictures (FLUX dev on fal.ai, US$7.49), one per ability concept, shown as is with no frame, ring or plate; Oathwild maps every ability to its own (no repeats). The first, code-drawn vector version of the library (K7, c65dad48) was rejected by the owner and removed. Round 3 (2026-11-27); 2026-11-28: the old icon sets retrofitted; 2026-12-01: the **Coverage** tab (below) — per game, which icons are authored art, legacy glyphs or generic fallbacks, and which pictures repeat on a hotbar (Oathwild, Wyrmroad). Round 3: the one passive look (no frame, soft faded edge, like a buff), items (square silver frame tinted by rarity — rings and necklaces too, owner 2026-11-27, dark plate, item glyph, quality gem, states, stack count, `itemIconFor`, Items tab), and the round-3 batch importer. **Oathwild uses the kit** (hairline frame in the class colour; passives; bag / loot / shop items). Codex's round-3 art (matrix glyphs, one glyph per named spell, item pictures, item frames) is imported as batches land. **Play:** `iconkit/` on the playground (8401 dev / 8400 stable). **Next:** a Wyrmroad map onto the ability library; passives in the same small-size style; paint the Coverage tab's generic item list (Oathwild's 59 generic item bases); add a Larkfield adapter once that game has data files; re-run the import as the remaining r3 batches finish, look at each batch on the Items and Glyph matrix tabs. **Parked:** a second frame style (iron / silver), animated cooldown in the canvas renderer.
 
 Layered spell and ability icons, in the style of early-2000s RTS spell buttons, that any game can use. The owner asked for this on 2026-11-27: "spell icons like warcraft 3 style, but with customizable icon backgrounds … a subtle color and background change based on the class … a consistent border overlay, square or circular options, with glow, glyph, background layers", plus a tool to review every icon in the games.
 
@@ -60,31 +60,45 @@ Read-only: the adapters import / fetch the games' files and write nothing.
   repeats (Necromancer: 9 spells on the bone glyph). Wyrmroad 318 things: every gear base drawn from its model, every
   spell, move and button has its own line glyph (legacy — no kit art), no repeats.
 
-## Ability library: one icon per ability (round 4, 2026-12-04)
+## Ability library: one painted picture per ability (round 4b, 2026-12-04)
 
-Owner: *"a distinct icon for every ability … a lot of icons are too detailed for how small they are."* The library is
-**215 icons named by concept** (`fire-bolt`, `frost-nova`, `bone-spear`, `shield-bash`…), not by any game's ids, so
-a future game reuses them by writing a map.
+Owner: *"a distinct icon for every ability … a lot of icons are too detailed for how small they are"*, then, about the
+first (code-drawn) version: *"I don't like the code drawn icons and was expecting them to be generated with design. I
+already mentioned before I don't like icons with UI interfaces in them."* The library is **215 painted pictures named
+by concept** (`fire-bolt`, `frost-nova`, `bone-spear`, `shield-bash`…), not by any game's ids, so a future game reuses
+them by writing a map.
 
-- **Style:** [docs/icon-style.md](docs/icon-style.md) — the short rule set for icons that read at 32–48 px: one bold
-  subject, thick dark outline, 2–3 colours plus the element colour, one light and one shadow band, no texture, no
-  tiny bits. Colour families per element / school (fire, frost, arcane, holy, shadow, nature, lightning, poison, bone,
-  blood, song, time, star, clockwork).
-- **Made in code**, as vector shapes: `tools/abilities/draw.js` (outline + flat 3-band shading), `motifs.js` (≈90
-  shapes: weapons, creatures, elements, effects like burst / ring / speed lines / leap arc / spin), `library.js` (the
-  215 icons). `node iconkit/tools/make-abilities.mjs` → `layers/abilities/<id>.svg` + `data/abilities.json`. No paid
-  images; at 32 px these beat the paintings (crisp, same style everywhere).
+- **Rules and prompt template:** [docs/icon-style.md](docs/icon-style.md) — painted by an image model, one bold
+  subject filling ~80% of the square, few colours, strong contrast, a soft painted backdrop in the element family's
+  colour edge to edge, and **no UI chrome** (no ring, frame, border, bevel, plate, medallion, badge). Negative prompt
+  and per-family colours there.
+- **Made with:** `tools/paint-abilities.mjs` (FLUX dev text-to-image on fal.ai, US$0.025 a 1024 picture; prompt =
+  `data/ability-prompts.json` style + subject + family colours / backdrop; logs every call in
+  `avatar-3d/fal/data/spend.json`, tag `iconkit-k7-paint`, refuses to pass US$10) → `_raw/abilities/` (1024 sources,
+  not committed) → `tools/finish-abilities.py` (256 px WebP in `layers/abilities/<id>.webp`, 2.5 MB for all 215, plus
+  the **edge check**: a uniform ring / frame / plate round the picture scores high; every row's `check` is stamped
+  with the score and the file's sha1, limit 3.0) → `tools/ability-sheets.py` (contact sheets).
+- **Cost (2026-12-04):** 305 pictures (6 FLUX schnell, 299 FLUX dev) for **US$7.49**: a model test (6 schnell at US$0.003 vs 6 dev — dev won),
+  6 prompt tests, the 215, then 72 repaints after review (look-alikes, ring-shaped subjects, the nature backdrop that
+  came out as a tree arch, one blocked by the safety filter). Picks per id in `ability-prompts.json` `picks`.
+- **How the kit draws them:** `kit.iconFor(row, cls, { game })` returns `spec.kind: 'picture'` (square) for a mapped
+  ability, whatever frame / shape the game asked for; `iconHtml` / `iconCanvas` draw the painting as is with rounded
+  corners (`.ik-picture`, `PICTURE_RADIUS` 12%) — no plate, frame or glow; cooldown, washes, cast bars and stacks
+  still sit on top. `kit.abilityPicture(game, id)` → the picture URL.
 - **Per-game maps:** `data/ability-maps/<game>.json` `{ map: { <game ability id>: <library id> } }`, listed in
-  `abilities.json` `maps` (the build script finds them). `loadKit()` reads them; `kit.iconFor(row, cls, { game })` picks
-  the mapped icon first (glyph id `ability:<id>`, `match: 'named'`). A game without a map keeps the old name matcher.
-  `kit.abilityFor(game, id)`, `kit.abilities` (rows).
-- **Oathwild:** every ability on every class tree (215, including Blizzard and Meteor Storm) has its own icon;
-  `icons.js` and the Coverage adapter pass `game: 'oathwild'`. Coverage: every spell authored, zero repeats.
-- **Contact sheets** (`node iconkit/tools/ability-sheets.mjs`, takes the browser lock) → `shots/abilities/`:
-  `library-full.png` (128 px with names), `library-48.png` and `library-32.png` (drawn at 256 and shrunk — the check
-  for mush), `oathwild-bars.png` (every class bar as the game draws it), `before-after.png`.
-- **Test:** `tests/abilities.test.js` — library rows and files, maps point at real icons and never reuse one, every
-  Oathwild class-tree ability has an icon, none shared, Coverage all authored with no bar repeats.
+  `abilities.json` `maps`. `loadKit()` reads them. `kit.abilityFor(game, id)`, `kit.abilities` (rows).
+- **Oathwild:** every ability on every class tree (215) has its own picture; the action bar, spellbook and class tree
+  show it as is; the class colour is a thin bar along the bottom of the action-bar slot (Oathwild
+  `css/ability-icons.css`). Coverage: every spell authored, zero repeats.
+- **Contact sheets** (`<blender python> -I iconkit/tools/ability-sheets.py`, no browser) → `shots/abilities-painted/`:
+  `library-128.jpg` (names), `library-64.png`, `library-48.png`, `library-32.png` (the check for mush),
+  `oathwild-bars.png` (every class bar at 48 and 32 px); in-game shots `oathwild-*.png`.
+- **Test:** `tests/abilities.test.js` — every row is a painted WebP with a prompt (no SVGs, the vector generator is
+  gone), every edge-check stamp is for the file on disk and under the limit, the kit draws a picture with no plate /
+  frame / glow, maps point at real pictures and never reuse one, every Oathwild class-tree ability has its own,
+  Coverage all authored with no bar repeats.
+- **Weak spots:** a few thin subjects still read small at 32 px (Bone Spear, Sun Lance, Storm Beam: FLUX would not
+  draw a horizontal beam); some figure scenes (Lunge, Disarm, Flurry) are busier than the rest.
 
 ## The layer model
 
@@ -135,7 +149,7 @@ Owner 2026-11-27: "support for items with their own generated glyph using their 
 
 ## Oathwild
 
-`prototypes/oathwild/js/client/ui/icons.js`: `loadIconKit(rules)` (called from `main.js` at boot) loads the kit once; `spellIcon(id, size, { cls })` returns `iconHtml({ ...iconFor(row, cls, { frame: 'hairline', frameColor: 'class', shape: 'circle' }).spec, size })`, the old SVG medallion until the kit has loaded (stays synchronous; the HUD redraws on the `ow:icons` event). `passiveIcon` draws class-tree passives, trainings and modifiers in the passive look; `itemIcon` draws bag / loot / shop / worn items. Check: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/icons-shots.mjs` (measures every icon's centring, desktop + phone).
+`prototypes/oathwild/js/client/ui/icons.js`: `loadIconKit(rules)` (called from `main.js` at boot) loads the kit once; `spellIcon(id, size, { cls })` returns `iconHtml({ ...iconFor(row, cls, { frame: 'hairline', frameColor: 'class', shape: 'circle', game: 'oathwild' }).spec, size })` — a class-tree ability gets its painted library picture as is (kind `picture`, plus a thin class-colour bar `.ow-ab-cls` shown only in the action-bar slot); a spell without one keeps the hairline look, the old SVG medallion until the kit has loaded (stays synchronous; the HUD redraws on the `ow:icons` event). `passiveIcon` draws class-tree passives, trainings and modifiers in the passive look; `itemIcon` draws bag / loot / shop / worn items. Check: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/icons-shots.mjs` (measures every icon's centring, desktop + phone).
 
 ## How a game uses it
 

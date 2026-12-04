@@ -456,7 +456,9 @@ function banner(k, cloth, emblem, trim) {
   k.on('cone', 0, 3.2, 0, 0.16, 0.22, 0.16, trim);
   k.box(0, 2.95, 0.04, 1.05, 0.07, 0.07, C.woodD);
   k.block(0, 1.35, 0.06, 0.95, 1.55, 0.03, cloth);
-  k.on('gable', 0, 1.1, 0.06, 0.95, 0.28, 0.03, cloth, { rx: PI });                // the swallow-tail point
+  // the swallow-tail point, hanging from the cloth's lower edge (owner #249, 2026-12-03: "the banner's bottom piece isn't
+  // connected" — it hung from 1.1 m, a quarter metre below the cloth)
+  k.on('gable', 0, 1.35, 0.06, 0.95, 0.28, 0.03, cloth, { rx: PI });
   for (const s of [-1, 1]) k.block(s * 0.45, 1.35, 0.07, 0.05, 1.55, 0.03, trim);
   emblem(k);
 }
@@ -595,7 +597,7 @@ B.anvil = { src: 'oathwild', build: k => {
   k.on('cyl', 0, 0.44, 0, 0.44, 0.02, 0.44, '#9a7c58');
   k.block(0, 0.46, 0, 0.18, 0.18, 0.12, IRON);
   k.block(0, 0.64, 0, 0.5, 0.14, 0.18, '#3e3e46');
-  k.on('cone', 0.33, 0.64, 0, 0.12, 0.2, 0.14, '#3e3e46', { rz: -PI / 2 });
+  k.on('cone', 0.25, 0.71, 0, 0.12, 0.2, 0.14, '#3e3e46', { rz: -PI / 2 });   // the horn, from the body's end at its middle height (#250)
   k.block(-0.08, 0.78, 0.02, 0.28, 0.04, 0.05, C.woodD, { yaw: 0.4 });            // the hammer
   k.block(0.02, 0.78, 0.02, 0.08, 0.07, 0.08, IRON, { yaw: 0.4 });
 } };

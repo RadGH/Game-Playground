@@ -1,6 +1,34 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-spell-sounds",
+   "date": "2026-12-04",
+   "title": "Every spell sounds like itself, and more storms from the sky",
+   "items": [
+    "Every spell now has its own sounds: its wind-up, the moment it is cast, what flies, where it lands, and what stays on the ground. Frost forms in your hands before a Blizzard, meteors whistle down before they crash, a Thunderstorm thunders, a heal chimes and a war cry rallies.",
+    "Thunderstorm, Lightning Storm, Storm Volley and Great Storm now strike out of a dark storm cloud; Fire Storm rains burning rocks, Ice Storm hail, Plague Cloud and Curse Cloud roll as thick fog, Holy Ground glows with a ring of light, Flame Pillar slams down after its warning circle fills, and Volcano splits the ground. Static Field stands as a crackling totem that zaps the foes nearest to it."
+   ]
+  },
+  {
+   "id": "2026-12-04-smooth-and-fixes",
+   "date": "2026-12-04",
+   "title": "Fewer freezes, a better shop and a tidier Larkford",
+   "items": [
+    "Far fewer freezes: the game now gets the look of everything in a place ready while the loading screen is up, so walking from the arena back to Larkford, standing about in town or running into a crowd no longer stops the game for seconds at a time.",
+    "Townsfolk and other heroes appear a little at a time instead of each one stopping the game for a moment.",
+    "Selling something after the \"Sell it?\" question now really sells it.",
+    "The shop sorts its goods and your bag by newest, rarity, price, kind or name, and can sell all your common, magic or rare items at once. Upgrades and rare finds always stay in your bag.",
+    "A chest you have emptied is gone until it fills again, instead of telling you how long to wait.",
+    "The farm fields round Larkford no longer run onto the roads, and their fences now meet the field gates.",
+    "Fences and street lamps are solid: you walk round them, not through them.",
+    "The village banner's tail now hangs from the banner, the anvil's horn is joined on, and tall houses no longer have a door to nowhere on their top floor.",
+    "The Weapons Master's training yard moved off the street, about fifteen steps back.",
+    "The Silent Bell: the cracked bell now hangs by Lark Bridge at the east edge of town, and the Fisher there can give you the quest and hear what you found, so you are never sent back into town to start the story.",
+    "After an arena match you come out beside the Arena Master, where you collect your reward.",
+    "Real birds at last: crows wheel high overhead and little songbirds swoop down and land near you."
+   ]
+  },
+  {
    "id": "2026-12-04-sky-storms",
    "date": "2026-12-04",
    "title": "Storms from the sky, and a handful of fixes",

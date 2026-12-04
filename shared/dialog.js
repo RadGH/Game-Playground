@@ -59,7 +59,9 @@ export function askCheck({ title, text, check, ok = 'OK', cancel = 'Cancel', dan
       buttons: [{ label: cancel, cls: 'gdlg-cancel' }, { label: ok, cls: danger ? 'gdlg-ok gdlg-danger' : 'gdlg-ok' }],
       onKey: e => { if (e.key === 'Escape') finish(false); else if (e.key === 'Enter' && e.target?.type !== 'checkbox') finish(true); } });
     const box = d.root.querySelector('.gdlg-check input');
-    const finish = v => { const checked = !!v && box.checked; d.close(); res({ ok: !!v, checked }); done(v); };
+    // (the queue hands the caller what done() gets: the whole answer, not the bare yes / no — Oathwild report #244:
+    // "Sell it" did nothing because the shop read .ok off a plain true)
+    const finish = v => { const checked = !!v && box.checked, r = { ok: !!v, checked }; d.close(); res(r); done(r); };
     d.root.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) finish(b.dataset.i === '1'); else if (e.target === d.root) finish(false); });
     d.root.querySelector('.gdlg-ok').focus();
   }));

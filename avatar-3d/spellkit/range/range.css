@@ -57,6 +57,19 @@ body.rr { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
 .rr-recipe dt { color: var(--soft); }
 .rr-recipe dd { margin: 0; color: var(--fg); overflow-wrap: anywhere; }
 
+/* K10: the Oathwild catalogue, by element */
+.rr-els { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.rr-el { font: 600 12.5px/1 var(--font); color: var(--soft); background: #ffffff0a; border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; cursor: pointer; min-height: 32px; }
+.rr-el b { color: var(--fg2); font-weight: 600; margin-left: 4px; }
+.rr-el[aria-selected="true"] { color: #1b1408; background: var(--gold); border-color: var(--gold); }
+.rr-el[aria-selected="true"] b { color: #1b1408; }
+.rr-cat { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 320px; overflow: auto; padding-right: 2px; }
+.rr-cat button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px 4px 4px; text-align: left; color: var(--fg); background: #ffffff08; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font: 500 13px/1.2 var(--font); }
+.rr-cat button small { display: block; color: var(--fg2); font-size: 11.5px; }
+.rr-cat button[aria-pressed="true"] { border-color: var(--gold); background: #f0c86a18; }
+.rr-cat-info { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 10px; margin: 10px 0 0; font-size: 12.5px; }
+.rr-cat-info dt { color: var(--soft); } .rr-cat-info dd { margin: 0; overflow-wrap: anywhere; }
+
 @media (min-width: 960px) {
   .rr-main { grid-template-columns: minmax(0, 1fr) 380px; }
   .rr-stage-wrap { height: calc(100dvh - 53px); position: sticky; top: 53px; }

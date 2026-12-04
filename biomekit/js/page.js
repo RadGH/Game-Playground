@@ -294,7 +294,7 @@ function frameSet() {
   } else {
     const need = (r.w / 2 + 1) / (Math.tan(fov / 2) * aspect), dist = Math.max(need, 8);
     camera.position.set(0, dist * 0.42, r.z + dist * 0.9); controls.target.set(0, 0.8, r.z);
-    label(r.label, r.about, new THREE.Vector3(0, 0, r.z + r.d * 0.5 + 0.5));
+    label(r.label, ROCKS.stones[ROCKS.sets[r.id].stone].label, new THREE.Vector3(0, 0, r.z + r.d * 0.5 + 0.5));   // short: it must fit a phone
   }
   controls.update(); frameSun(controls.target, Math.max(rk.bounds.w, rk.bounds.d) * 0.7 + 10);
 }

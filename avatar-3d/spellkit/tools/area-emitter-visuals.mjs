@@ -6,11 +6,12 @@
 // edits the parsed file and writes it back in the kit's one-layer-per-line format.
 //   node avatar-3d/spellkit/tools/area-emitter-visuals.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pretty } from './_pretty.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const FILE = join(HERE, '..', '..', '..', 'prototypes', 'oathwild', 'data', 'spell-visuals.json');
+const FILE = join(HERE, '..', 'data', 'visuals.json');   // the kit's own visuals (K10, 2026-12-04; was Oathwild's data/spell-visuals.json)
 const data = JSON.parse(readFileSync(FILE, 'utf8'));
 const V = data.visuals;
 const clone = x => structuredClone(x);
@@ -440,16 +441,6 @@ EMIT.arcane_pulse = {
 
 Object.assign(V, CHILD, AREA, EMIT);
 
-// readable: a layer (has "type"), a short array or a short object stays on one line (same as tools/map-spells.mjs)
-function pretty(v, ind = '') {
-  const one = JSON.stringify(v);
-  if (v === null || typeof v !== 'object') return one;
-  const small = one.length < 110 || (!Array.isArray(v) && 'type' in v) || (Array.isArray(v) && v.every(x => typeof x !== 'object'));
-  if (small) return one.replace(/":/g, '": ').replace(/,(?=["\[{\d-])/g, ', ');
-  const next = ind + '  ';
-  if (Array.isArray(v)) return '[\n' + v.map(x => next + pretty(x, next)).join(',\n') + '\n' + ind + ']';
-  return '{\n' + Object.entries(v).map(([k, x]) => next + JSON.stringify(k) + ': ' + pretty(x, next)).join(',\n') + '\n' + ind + '}';
-}
 writeFileSync(FILE, pretty(data) + '\n');
 console.log(`wrote ${Object.keys(AREA).length} area, ${Object.keys(EMIT).length} emitter and ${Object.keys(CHILD).length} child visuals; fixed breath_cone, chain_lightning, whirlwind, arcane_missile`);
 export { AREA, EMIT, CHILD };

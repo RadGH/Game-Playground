@@ -18,7 +18,7 @@
 // when an event never comes (an older server): a leap without a 'land' still lands, a ball without a 'burst' still
 // explodes where its bolt ended (fx.js).
 //
-//   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf(spell, who), unitOf(id), handsOf(id), meId(), shakeOn(), swings })
+//   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf(spell, who), unitOf(id), handsOf(id), meId(), shakeOn(), swings, unitsNear(at, r) → hostile unit ids })
 //   (swings: render/swings.js — my basic-attack key swings the weapon kind's own clip with its trail)
 //   look.press(spell, row, { dir, at })   look.cast(e)   look.hit(e)   look.knock(e)   look.leap(e)   look.land(e)
 //   look.rush(e)   look.burst(e)   look.attack(e) (a wand's basic: its own clip)   look.update(dt) → dt for the world (hit-stop)
@@ -55,7 +55,7 @@ export function moveStyle(row, id = '') {
   return 'ground';
 }
 
-export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId, shakeOn = () => true, swings = null }) {
+export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId, shakeOn = () => true, swings = null, unitsNear = null }) {
   const kit = fx.kit;
   const safe = f => { try { return f(); } catch (err) { console.info('spell look:', err.message); return null; } };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -148,14 +148,27 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
       });
     } else if (shape === 'ground' && def.kind === 'area' && def.storm) {
       // a sky storm: the cloud / rift for the server's radius and length; a scattered one waits for the server's stones
-      const R = e.r || row.radius || 4, delay = row.delay || 0;
-      const sec = e.sec || delay + reps * every + (row.scatter?.warn || 0);
+      // K10: one-blow spells with an area look (Flame Pillar, Volcano) show the look's warning circle for the spell's own
+      // delay, striking as the server does; a zone (Holy Ground) lasts the zone's seconds; a storm the server's seconds
+      const R = e.r || row.radius || row.place?.radius || 4, delay = row.delay || 0, once = reps === 1 && !row.place;
+      const sec = row.place ? row.place.seconds || 6 : e.sec || delay + reps * every + (row.scatter?.warn || 0);
       const at = e.at ? ground(e.at[0], e.at[1]) : ground(feet.x + d.x * Math.min(12, row.range || 12), feet.z + d.z * Math.min(12, row.range || 12));
       const key = e.who + '|' + spell;
       storms.get(key)?.stop();
-      const h = safe(() => kit.area(at, vis, { radius: R, seconds: Math.max(0.5, sec - delay * 0.5), warn: 0, drops: !row.scatter, mark: row.scatter?.radius, seed: Math.round(at.x * 7 + at.z * 13) }));
+      const h = safe(() => kit.area(at, vis, once
+        ? { radius: R, warn: delay >= 0.25 ? delay : 0, seed: Math.round(at.x * 7 + at.z * 13) }
+        : { radius: R, seconds: Math.max(0.5, sec - delay * 0.5), warn: 0, drops: !row.scatter, mark: row.scatter?.radius, seed: Math.round(at.x * 7 + at.z * 13) }));
       if (h) { storms.set(key, h); h.at = at; kit.wait(sec + 0.5).then(() => { if (storms.get(key) === h) storms.delete(key); }); }
       if (near(at, 35)) shake(0.15);
+    } else if (shape === 'ground' && def.kind === 'emitter') {
+      // K10: a zone that strikes on its own (Static Field) with an EMITTER look: a totem standing on the spot for the
+      // zone's seconds, zapping the nearest foes (the strikes themselves are the server's 'hit' events)
+      const at = e.at ? ground(e.at[0], e.at[1]) : ground(feet.x + d.x * Math.min(12, row.range || 12), feet.z + d.z * Math.min(12, row.range || 12));
+      const foes = () => (unitsNear?.(at, (row.place?.radius || row.radius || 6) + 3) || []).map(id => actors.get(id)?.root).filter(Boolean);
+      const key = e.who + '|' + spell;
+      storms.get(key)?.stop();
+      const h = safe(() => kit.emitter(at, vis, { at, dir: V(d.x, 0, d.z), seconds: row.place?.seconds || 6, targets: foes() }));
+      if (h) { storms.set(key, h); kit.wait((row.place?.seconds || 6) + 0.5).then(() => { if (storms.get(key) === h) storms.delete(key); }); }
     } else if (shape === 'ground') {
       const R = row.radius || 4, delay = row.delay || 0;
       const at = e.at ? ground(e.at[0], e.at[1]) : ground(feet.x + d.x * Math.min(12, row.range || 12), feet.z + d.z * Math.min(12, row.range || 12));

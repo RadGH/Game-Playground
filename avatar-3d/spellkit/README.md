@@ -1,6 +1,6 @@
 # Spell Kit + Spell Lab
 
-**Status:** playable — engine, 53 visuals; 2026-12-04: **sky storms** — a `cloud` layer (a storm cloud / burning sky rift over an area), `kit.area(…, { drops: false })` + `handle.drop(spot, { warn })` for pieces a game's server places (each with its own short mark), the `blizzard_storm` and `meteor_storm` visuals, recipe delivery `storm` (Blizzard, Meteor Storm) in the Recipe Range (keys 3 / 4); Oathwild's Blizzard and new Meteor Storm use them (below). 2026-12-01: **presentation recipes** (`data/recipes.json`, `js/recipes.js`, `js/recipe-player.js`) and the **Recipe Range** page that plays them with its own rules (below); the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
+**Status:** playable — engine, 77 visuals; 2026-12-04 **K10**: the kit OWNS the visuals (`data/visuals.json`; a game keeps only its mapping with `"kitVisuals": true`), **Oathwild's whole spell catalogue as 221 look recipes** with their own Sound Lab cues (`data/oathwild-catalogue.json`, `playCatalogue`), browsable by element in the Recipe Range; Oathwild plays each spell's own sounds and draws 13 storm-like spells with the area looks and Static Field with the totem (below). Earlier 2026-12-04: **sky storms** — a `cloud` layer (a storm cloud / burning sky rift over an area), `kit.area(…, { drops: false })` + `handle.drop(spot, { warn })` for pieces a game's server places (each with its own short mark), the `blizzard_storm` and `meteor_storm` visuals, recipe delivery `storm` (Blizzard, Meteor Storm) in the Recipe Range (keys 3 / 4); Oathwild's Blizzard and new Meteor Storm use them (below). 2026-12-01: **presentation recipes** (`data/recipes.json`, `js/recipes.js`, `js/recipe-player.js`) and the **Recipe Range** page that plays them with its own rules (below); the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
 **Play:** Spell Lab at `avatar-3d/spellkit/` on the playground server (8400 stable / 8401 dev); Recipe Range at `avatar-3d/spellkit/range/` (keys 1 / 2, tap the ground to aim). `?spell=<visual id>`, `?quality=low`. Click a spell = it casts; Space / Enter / the "Cast again" pill on the stage recast; ground and area spells land where you click on the stage.
 **Next:** give more Oathwild spells the area looks (Fire Storm → a rain from a cloud, Thunderstorm → `thunderstorm` with the new cloud, a fire strike → `fire_pillar`… needs `spell-look.js` to call `kit.area` / `kit.emitter` for those rows); tune each visual in the live game camera; Wyrmroad and others can adopt it.
 **Next (recipes):** a recipe per Oathwild / Wyrmroad starter spell so a game swaps its hand-wired cast code for `playRecipe`; line and cone deliveries. **Parked:** server-driven bolts (`missile(…, { track })`, every Oathwild bolt) fly the server's path, so a volley's own curves show in the Lab and `kit.cast` only; soft particles (fading where a particle meets the ground — needs the depth texture); per-spell sounds (Sound Lab ids in the visual data).
@@ -18,6 +18,52 @@ like in WoW"):
 
 Builds on `avatar-3d/js/spellfx.js`: its element palettes (`ELEMENT_PALETTE`, `elementName`) are the kit's colours.
 spellfx.js is unchanged (Thousandvale and Farhold keep using it).
+
+## K10: the kit owns the visuals; Oathwild's spell catalogue as recipes; spell sounds (2026-12-04)
+
+Owner: *"yes but use Oathwild spells, not Wyrmroad"*. Codex backlog K10: the visual data into the kit, spell sounds,
+the game's spells as reusable recipes.
+
+- **The visuals are the kit's** — `data/visuals.json` (`spell-visuals/1`, 77 visuals; was Oathwild's
+  `data/spell-visuals.json`). A game's file keeps only its `spells` mapping, `fallback` and `"kitVisuals": true` (+ any
+  visuals of its own, which win by id). `js/visuals-data.js`: `mergeVisuals(kitDoc, gameDoc)`, `loadVisualsDoc(doc | url)`,
+  `KIT_VISUALS_URL`; `createSpellKit({ visuals })` fetches the kit's file itself when the game's says `kitVisuals`, so a
+  game's loader does not change (Oathwild's `render/fx.js` did not). Every visuals tool writes the kit's file (one shared
+  layout, `tools/_pretty.mjs`); `tools/map-spells.mjs` writes only Oathwild's mapping. The Spell Lab reads the kit's
+  visuals + Oathwild's names; the Recipe Range reads only the kit's.
+- **Oathwild's catalogue** — `data/oathwild-catalogue.json` (`spell-catalogue/1`), written by
+  `tools/oathwild-catalogue.mjs` from the game's rules and mapping (never by hand): one entry per Oathwild spell (221):
+  name, element, the game's target kind, **delivery** (projectile · ground · storm · emitter · cone · nova · line · beam ·
+  charge · leap · self · summon — `catalogueDelivery(shape, visualKind)`), visual (+ school, scale), **shape** at the true
+  size (radius, reach, arc, range, width, delay, repeats + every, pieces, zone), wind-up, the Icon Kit glyph Oathwild
+  shows, **sounds**, and who teaches it at what level. `validateCatalogue` (in `js/recipes.js`): every visual exists
+  and has the phase its delivery needs, true radius on areas, wind-up ≥ 0.25 s, glyph and every sound id real, a wind-up,
+  cast and impact cue (+ travel for what flies). `catalogueByElement` groups it for browsing.
+- **Sounds** (Sound Lab ids): wind-up (fire crackles, ice forms, holy rallies, weapons swing…), cast (`spell.<school>.launch`,
+  a swing, an arrow, a whirl, a whoosh for charges), travel (what flies; meteors `meteor.fall`), impact (the school's,
+  then the spell's own: big fire `explosion.large`, storms `thunder`, slams `quake.rumble`, tornadoes `tornado`, heals
+  `heal`, shields `status.barrier.apply`, summons growl or howl, traps snap…), linger for what stays (fire, storm,
+  bubbling poison). 86 different sets over 221 spells.
+- **Player**: `playCatalogue(kit, entry, { caster, hands, target, at, sfx, onStep, onImpact })` (`js/recipe-player.js`)
+  plays any entry at its true size with its sounds — no rules of play.
+- **Recipe Range**: a card "Oathwild's spells, by element" (Fire 24, Frost 6, Lightning 18, Arcane 29, Shadow 28, Holy
+  24, Nature 13, Poison 5, Weapons 74): tap a tab, tap a spell — it plays where you aim (look only), with its delivery,
+  true size, look and sounds listed. `window.__range.castCatalogue(id)` for checks.
+- **Area and emitter looks in Oathwild**: Thunderstorm, Lightning Storm, Storm Volley, Great Storm (`thunderstorm`),
+  Fire Storm (`meteor_shower`), Ice Storm (`hailstorm`), Plague / Curse Cloud (`toxic_fog`), Holy Ground
+  (`sacred_circle`), Flame Pillar (`fire_pillar`, its warning circle timed to the spell's delay), Volcano
+  (`ground_fissures`), plus Blizzard and Meteor Storm; Static Field = the `storm_totem` emitter for the zone's seconds.
+- **Older sky looks get a real cloud**: `thunderstorm`, `hailstorm` and `meteor_shower` now rain out of a `cloud` layer
+  (the last with a small burning rift) and their pieces start at its belly — their thin high smoke was invisible from
+  Oathwild's camera (`tools/storm-visuals.mjs` `withCloud`).
+- **In the game** (Oathwild `tests/ui/storm-shots.mjs`, desktop + phone, 2026-12-04): Blizzard, Meteor Storm and
+  Thunderstorm cast through the server, 0 errors; the game played the catalogue's cues (`ice.form`, `spell.ice.launch`,
+  `ice.crack`, `fire.crackle`, `meteor.fall`, `explosion.large`, `spell.lightning.launch`, `thunder`); phone-sized Low
+  page with 4 storms at once 16.7 ms a frame before and 16.7 ms during (unchanged from before K10).
+- Tests: `tests/catalogue.test.js` (14: the split, the merge, the catalogue passes and covers every spell with the game's
+  own looks, every spell's cues, deliveries, browse by element, 9 broken copies caught). Browser
+  (`tools/range-storms.mjs`, desktop + phone): 9 element tabs, one spell of each of the 12 deliveries played, 0 errors, no
+  sideways scroll; the Spell Lab loads all 77 visuals with 0 errors → `shots/range-storms/`.
 
 ## Sky storms: the cloud layer, server-placed drops, storm recipes (2026-12-04)
 
@@ -111,6 +157,8 @@ Each piece names a Spell Kit visual, so one recipe can mix them (Fireball flies 
 | `js/schema.js` | the data rules (`validateVisuals`, `layerLists`), three-free so Node tests use it too |
 | `js/patterns.js` | pure logic, three-free: `seeded` randomness, `emitAngles` (emitter patterns), `pulseTimes`, `areaStage` (warn → storm → end), `dropPlan` (where an area's pieces land), `missileBend` + `bentPoint` (a volley's curves), `particleEstimate` |
 | `js/lab.js`, `index.html`, `lab.css` | the Spell Lab review page |
+| `data/visuals.json`, `js/visuals-data.js` | every visual (the kit's own, K10) and the merge with a game's mapping |
+| `data/oathwild-catalogue.json`, `tools/oathwild-catalogue.mjs`, `tests/catalogue.test.js` | Oathwild's 221 spells as look recipes with their own sounds (K10) |
 | `data/recipes.json`, `js/recipes.js`, `js/recipe-player.js` | presentation recipes, their checks + timeline, and the player (2026-12-01) |
 | `range/` | Recipe Range: a small consumer that plays the recipes with its own rules (`rules.json`) |
 | `tests/recipes.test.js` | recipe checks, timeline, button icon |
@@ -126,7 +174,7 @@ Each piece names a Spell Kit visual, so one recipe can mix them (Fireball flies 
 | `tools/count-phases.mjs` | casts spells on a hand clock and counts the effects each starts (proves drops / children happen) |
 | `../tests/spellkit.spec.js` | browser checks: storm, budget, no shader compiles, dispose, phone layout |
 
-The game's data: `prototypes/oathwild/data/spell-visuals.json`.
+The visuals: `data/visuals.json` (the kit's own since K10). Oathwild's mapping: `prototypes/oathwild/data/spell-visuals.json`.
 
 ## API
 
@@ -262,11 +310,11 @@ visual with no wind-up of its own (Oathwild's look test skips it).
 
 ### Adding a spell visual
 
-1. Copy the closest entry in `prototypes/oathwild/data/spell-visuals.json` (or add `{ "ref": "bolt_generic",
+1. Copy the closest entry in `data/visuals.json` (the kit's, K10) (or add `{ "ref": "bolt_generic",
    "school": "fel" }` for a recolour). Keep each layer on one line.
 2. Map spells to it in `HAND` in `tools/map-spells.mjs`, run `node avatar-3d/spellkit/tools/map-spells.mjs`.
 3. Look at it in the Lab (slow motion 0.25×), then `node avatar-3d/spellkit/tools/shots.mjs <id>` for its strip.
-4. `node --test avatar-3d/spellkit/tests/` (the data rules) — the kit also warns in the console on bad data.
+4. `node avatar-3d/spellkit/tools/oathwild-catalogue.mjs` (the catalogue follows the mapping), then `node --test avatar-3d/spellkit/tests/*.test.js` (the data rules) — the kit also warns in the console on bad data.
 
 New textures: add a sheet to `tools/sheets.json`, `node tools/codex-sheets.mjs <sheet>`, `python3 tools/cut-sheets.py`.
 Without Codex, `python3 tools/procedural.py` makes a fallback for every id (run it first; cut-sheets overwrites).

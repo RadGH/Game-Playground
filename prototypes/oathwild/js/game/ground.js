@@ -32,7 +32,8 @@ export function createGround(T, placements = null, scattered = null, town = null
   if (placements) {
     // (a House Kit building — `kit` set — is solid by its own boxes in the town plan, matching its walls)
     for (const b of placements.buildings || []) if (!b.kit) add(b.at[0], b.at[1], (b.footprint || 6) * 0.42);
-    for (const p of placements.props || []) if (p.r && p.r >= 0.6 && !p.walk) add(p.at[0], p.at[1], p.r * 0.8);
+    // (a thin post — a lamp post — is solid by `solid: true` under the 0.6 m size; a fence bay by its `box` below: owner #254)
+    for (const p of placements.props || []) if (p.r && (p.r >= 0.6 || p.solid) && !p.walk && !p.box) add(p.at[0], p.at[1], p.solid && p.r < 0.6 ? p.r : p.r * 0.8);
   }
   if (scattered) {
     for (const t of scattered.trees || []) add(t.x, t.z, Math.max(0.3, (t.r || 0.5) * 0.85));     // the trunk (scatter.js TREE_SPECIES)
@@ -43,7 +44,9 @@ export function createGround(T, placements = null, scattered = null, town = null
   // oriented boxes (town houses, stalls, terrace walls): pushed out of along the shallower side
   const bgrid = new Map(), boxes = [];
   // (placements.boxes: walls laid out by hand or by a place builder — the arena's stands and gate passage, js/world/arena-place.js)
-  for (const b of [...(town?.boxes || []), ...(placements?.boxes || [])]) {
+  // a placed prop with `box: [wide, deep]` (a fence bay, owner #254: "fences have no collision") is an oriented box along its facing
+  const propBoxes = (placements?.props || []).filter(p => Array.isArray(p.box) && !p.walk).map(p => ({ x: p.at[0], z: p.at[1], hw: p.box[0] / 2, hd: p.box[1] / 2, facing: p.facing || 0 }));
+  for (const b of [...(town?.boxes || []), ...(placements?.boxes || []), ...propBoxes]) {
     const c = Math.cos(b.facing), sn = Math.sin(b.facing), R = Math.hypot(b.hw, b.hd);
     const bx = { x: b.x, z: b.z, hw: b.hw, hd: b.hd, c, s: sn, R };
     boxes.push(bx);

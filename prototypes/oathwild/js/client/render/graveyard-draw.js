@@ -685,7 +685,8 @@ export async function createGraveyardView({ scene, G, T, quality = 'medium', vie
   }
 
   // compile everything now, behind the loading screen (rule 29: no shader build mid-play)
-  if (view?.renderer?.compileAsync) await view.renderer.compileAsync(view.scene, view.camera).catch(() => {});
+  if (view?.warm) await view.warm().catch(() => {});
+  else if (view?.renderer?.compileAsync) await view.renderer.compileAsync(view.scene, view.camera).catch(() => {});
 
   let t = 0, labelT = 0, lightT = 0, lodT = 0, current = null;
   const focusOf = at => (at ? { x: at.x, z: at.z } : null);

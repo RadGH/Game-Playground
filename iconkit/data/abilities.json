@@ -1,5 +1,5 @@
 {
- "_doc": "Icon Kit ability library (round 4, 2026-12-04): one icon per ability CONCEPT, named generically (fire bolt, frost nova, bone spear) so any game can use it. Drawn in code by tools/make-abilities.mjs in the small-size style of docs/icon-style.md (one bold silhouette, thick dark outline, flat 3-band colour). A game maps its own ability ids onto these in data/ability-maps/<game>.json and asks kit.iconFor(row, cls, { game }). Families give the colour family (and a background for games that do not use the kit plate). Generated: do not edit by hand.",
+ "_doc": "Icon Kit ability library (painted round K7b, 2026-12-04): one PAINTED picture per ability CONCEPT, named generically (fire bolt, frost nova, bone spear) so any game can use it. Painted by a cheap fal.ai image model (tools/paint-abilities.mjs, prompts in data/ability-prompts.json, rules in docs/icon-style.md): one bold subject on a soft painted backdrop that fills the square, NO frame / ring / plate / badge. tools/finish-abilities.py writes layers/abilities/<id>.webp (256 px) and stamps `check` (the no-ring edge check, limit 3.0). A game maps its own ability ids onto these in data/ability-maps/<game>.json and asks kit.iconFor(row, cls, { game }) or kit.abilityPicture(game, id). Rows are rewritten by the finisher.",
  "families": {
   "physical": {
    "name": "Physical",
@@ -135,7 +135,17 @@
     "sweep",
     "sword"
    ],
-   "file": "layers/abilities/cleave.svg"
+   "file": "layers/abilities/cleave.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.69,
+    "where": "square band 5px of 128",
+    "sha1": "4fe509ae3c539f7a623f2580c739edfe852435ee"
+   }
   },
   {
    "id": "shield-bash",
@@ -146,7 +156,17 @@
     "shield",
     "stun"
    ],
-   "file": "layers/abilities/shield-bash.svg"
+   "file": "layers/abilities/shield-bash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.33,
+    "where": "circle radius 49px of 128",
+    "sha1": "6ebce649ad0a5db028e7b007a214856fc6de9c0c"
+   }
   },
   {
    "id": "charge",
@@ -156,7 +176,17 @@
     "dash",
     "rush"
    ],
-   "file": "layers/abilities/charge.svg"
+   "file": "layers/abilities/charge.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.31,
+    "where": "circle radius 33px of 128",
+    "sha1": "4ecd327e71024a6d7b09c94f0279ce7becbccb62"
+   }
   },
   {
    "id": "whirlwind",
@@ -166,7 +196,17 @@
     "spin",
     "around"
    ],
-   "file": "layers/abilities/whirlwind.svg"
+   "file": "layers/abilities/whirlwind.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.61,
+    "where": "circle radius 42px of 128",
+    "sha1": "bcf6088764690664d1d6ef925da0d57520edd22b"
+   }
   },
   {
    "id": "ground-slam",
@@ -177,7 +217,17 @@
     "around",
     "stun"
    ],
-   "file": "layers/abilities/ground-slam.svg"
+   "file": "layers/abilities/ground-slam.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.33,
+    "where": "circle radius 55px of 128",
+    "sha1": "4c7277cfe8774bf94737e640fb9f91dccb4ce138"
+   }
   },
   {
    "id": "war-cry",
@@ -187,7 +237,17 @@
     "shout",
     "buff"
    ],
-   "file": "layers/abilities/war-cry.svg"
+   "file": "layers/abilities/war-cry.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.18,
+    "where": "circle radius 59px of 128",
+    "sha1": "9e8d9fd2765ad3eacd21ba2b14d907c1669c6612"
+   }
   },
   {
    "id": "leap-strike",
@@ -197,7 +257,17 @@
     "leap",
     "strike"
    ],
-   "file": "layers/abilities/leap-strike.svg"
+   "file": "layers/abilities/leap-strike.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.29,
+    "where": "square band 5px of 128",
+    "sha1": "414712d6d633c8ea33ae4c1c890e9b171ebbcb26"
+   }
   },
   {
    "id": "earthquake",
@@ -207,7 +277,17 @@
     "quake",
     "ground"
    ],
-   "file": "layers/abilities/earthquake.svg"
+   "file": "layers/abilities/earthquake.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.29,
+    "where": "circle radius 57px of 128",
+    "sha1": "b854a38374cad94d4b2ca7729bc49fa6059657c7"
+   }
   },
   {
    "id": "berserk",
@@ -217,7 +297,17 @@
     "rage",
     "buff"
    ],
-   "file": "layers/abilities/berserk.svg"
+   "file": "layers/abilities/berserk.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.19,
+    "where": "circle radius 47px of 128",
+    "sha1": "e64afb891623a8e822eeb09f9eec57fac11cf6c1"
+   }
   },
   {
    "id": "multi-shot",
@@ -227,7 +317,17 @@
     "arrow",
     "spread"
    ],
-   "file": "layers/abilities/multi-shot.svg"
+   "file": "layers/abilities/multi-shot.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.28,
+    "where": "circle radius 42px of 128",
+    "sha1": "4ff4c68e0bc53cb21b5c8f3bbe2d41296af0f9ef"
+   }
   },
   {
    "id": "piercing-shot",
@@ -238,7 +338,17 @@
     "pierce",
     "line"
    ],
-   "file": "layers/abilities/piercing-shot.svg"
+   "file": "layers/abilities/piercing-shot.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.44,
+    "where": "circle radius 60px of 128",
+    "sha1": "47ae007135a8d6b8abfa4019bd39205834d5e2fe"
+   }
   },
   {
    "id": "explosive-arrow",
@@ -248,7 +358,17 @@
     "arrow",
     "explode"
    ],
-   "file": "layers/abilities/explosive-arrow.svg"
+   "file": "layers/abilities/explosive-arrow.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.21,
+    "where": "circle radius 42px of 128",
+    "sha1": "b65e4f2be7186b6808bfda11deeb59397146921e"
+   }
   },
   {
    "id": "hunter-leap",
@@ -258,7 +378,17 @@
     "leap",
     "bow"
    ],
-   "file": "layers/abilities/hunter-leap.svg"
+   "file": "layers/abilities/hunter-leap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.6,
+    "where": "square band 6px of 128",
+    "sha1": "c956d515996a0375e76b6c6b84b078fde1fb7774"
+   }
   },
   {
    "id": "snare-trap",
@@ -268,7 +398,17 @@
     "trap",
     "root"
    ],
-   "file": "layers/abilities/snare-trap.svg"
+   "file": "layers/abilities/snare-trap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.54,
+    "where": "circle radius 47px of 128",
+    "sha1": "bc89ee4fc5b46b4d3a3ff3dd84449a534869e0f7"
+   }
   },
   {
    "id": "volley",
@@ -279,7 +419,17 @@
     "rain",
     "area"
    ],
-   "file": "layers/abilities/volley.svg"
+   "file": "layers/abilities/volley.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.24,
+    "where": "circle radius 32px of 128",
+    "sha1": "7337f0e596b4c754c066ba351290cbb132795604"
+   }
   },
   {
    "id": "eagle-eye",
@@ -290,7 +440,17 @@
     "aim",
     "buff"
    ],
-   "file": "layers/abilities/eagle-eye.svg"
+   "file": "layers/abilities/eagle-eye.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.25,
+    "where": "circle radius 58px of 128",
+    "sha1": "becb11401ff3956f18a25bf0216ca8b18991faaa"
+   }
   },
   {
    "id": "arrow-rain",
@@ -301,7 +461,17 @@
     "rain",
     "cloud"
    ],
-   "file": "layers/abilities/arrow-rain.svg"
+   "file": "layers/abilities/arrow-rain.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "circle radius 60px of 128",
+    "sha1": "3345d727cbb29dd7fd5052870a58da8c2eaecfad"
+   }
   },
   {
    "id": "siege-arrow",
@@ -312,7 +482,17 @@
     "heavy",
     "fire"
    ],
-   "file": "layers/abilities/siege-arrow.svg"
+   "file": "layers/abilities/siege-arrow.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "square band 9px of 128",
+    "sha1": "d40ec3710536d25f0d1aec745aea16ad2695cb1c"
+   }
   },
   {
    "id": "knife-fan",
@@ -322,7 +502,17 @@
     "knives",
     "around"
    ],
-   "file": "layers/abilities/knife-fan.svg"
+   "file": "layers/abilities/knife-fan.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "circle radius 56px of 128",
+    "sha1": "e2ccb99510bbb5fcafa51d51cfb9764d057ad0fb"
+   }
   },
   {
    "id": "eviscerate",
@@ -332,7 +522,17 @@
     "slash",
     "bleed"
    ],
-   "file": "layers/abilities/eviscerate.svg"
+   "file": "layers/abilities/eviscerate.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.23,
+    "where": "square band 5px of 128",
+    "sha1": "3c9cbfa4a8c6e7c3e90e9c378139843c88681902"
+   }
   },
   {
    "id": "shadow-step",
@@ -342,7 +542,17 @@
     "step",
     "teleport"
    ],
-   "file": "layers/abilities/shadow-step.svg"
+   "file": "layers/abilities/shadow-step.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.4,
+    "where": "circle radius 53px of 128",
+    "sha1": "7f389938b717c8d824967c390c146516f26ebde2"
+   }
   },
   {
    "id": "poison-cloud",
@@ -353,7 +563,17 @@
     "poison",
     "area"
    ],
-   "file": "layers/abilities/poison-cloud.svg"
+   "file": "layers/abilities/poison-cloud.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.36,
+    "where": "circle radius 55px of 128",
+    "sha1": "c233f6e92c4e8cf86c3f0bb6f3bd2121c07829db"
+   }
   },
   {
    "id": "blade-rush",
@@ -363,7 +583,17 @@
     "dash",
     "dagger"
    ],
-   "file": "layers/abilities/blade-rush.svg"
+   "file": "layers/abilities/blade-rush.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.22,
+    "where": "circle radius 31px of 128",
+    "sha1": "a8f74baca5784db87a2212ac855d140a6c01e34d"
+   }
   },
   {
    "id": "smoke-bomb",
@@ -374,7 +604,17 @@
     "bomb",
     "blind"
    ],
-   "file": "layers/abilities/smoke-bomb.svg"
+   "file": "layers/abilities/smoke-bomb.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.27,
+    "where": "square band 1px of 128",
+    "sha1": "9d5ac43499901825ae9b2cbdce75505de0f8372e"
+   }
   },
   {
    "id": "knife-storm",
@@ -385,7 +625,17 @@
     "spin",
     "around"
    ],
-   "file": "layers/abilities/knife-storm.svg"
+   "file": "layers/abilities/knife-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.56,
+    "where": "circle radius 58px of 128",
+    "sha1": "7c667fdd6e6030adf119ac87d5c49b3d540da982"
+   }
   },
   {
    "id": "assassinate",
@@ -396,7 +646,17 @@
     "dagger",
     "leap"
    ],
-   "file": "layers/abilities/assassinate.svg"
+   "file": "layers/abilities/assassinate.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.47,
+    "where": "square band 1px of 128",
+    "sha1": "68accfd6b286ae8ed4bf65d4717583cae48aa892"
+   }
   },
   {
    "id": "fire-bolt",
@@ -406,7 +666,17 @@
     "fireball",
     "bolt"
    ],
-   "file": "layers/abilities/fire-bolt.svg"
+   "file": "layers/abilities/fire-bolt.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "square band 22px of 128",
+    "sha1": "8a77dc02157a817193c96c3401b57c663d0b9a55"
+   }
   },
   {
    "id": "meteor",
@@ -417,7 +687,17 @@
     "rock",
     "area"
    ],
-   "file": "layers/abilities/meteor.svg"
+   "file": "layers/abilities/meteor.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "circle radius 60px of 128",
+    "sha1": "5b6c5104387cdaa36687481dea2ffbc6147d0fb0"
+   }
   },
   {
    "id": "meteor-storm",
@@ -428,7 +708,17 @@
     "rain",
     "area"
    ],
-   "file": "layers/abilities/meteor-storm.svg"
+   "file": "layers/abilities/meteor-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.4,
+    "where": "circle radius 59px of 128",
+    "sha1": "8b1d2f0afdebd965ae8e1dbeeaf956f94d0af045"
+   }
   },
   {
    "id": "flame-burst",
@@ -439,7 +729,17 @@
     "ground",
     "area"
    ],
-   "file": "layers/abilities/flame-burst.svg"
+   "file": "layers/abilities/flame-burst.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 23,
+    "pick": "r2"
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "circle radius 33px of 128",
+    "sha1": "881bb357223396ee2df1ce9223f84f5e5b8ea944"
+   }
   },
   {
    "id": "flame-wave",
@@ -449,7 +749,17 @@
     "wave",
     "cone"
    ],
-   "file": "layers/abilities/flame-wave.svg"
+   "file": "layers/abilities/flame-wave.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "circle radius 54px of 128",
+    "sha1": "110fdcb56d2670d1893e208db37220a2d8ff3efd"
+   }
   },
   {
    "id": "fire-wall",
@@ -459,7 +769,17 @@
     "wall",
     "line"
    ],
-   "file": "layers/abilities/fire-wall.svg"
+   "file": "layers/abilities/fire-wall.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.43,
+    "where": "square band 4px of 128",
+    "sha1": "bbd88bbc0c392e957f200508db084455693457d2"
+   }
   },
   {
    "id": "fire-nova",
@@ -470,7 +790,17 @@
     "ring",
     "around"
    ],
-   "file": "layers/abilities/fire-nova.svg"
+   "file": "layers/abilities/fire-nova.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.51,
+    "where": "circle radius 31px of 128",
+    "sha1": "e66b48e1e104a39d65f016e151e41ef3a73a2e87"
+   }
   },
   {
    "id": "fire-bomb",
@@ -480,7 +810,17 @@
     "bomb",
     "explode"
    ],
-   "file": "layers/abilities/fire-bomb.svg"
+   "file": "layers/abilities/fire-bomb.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "square band 8px of 128",
+    "sha1": "441fc02c1234783b5974928f3ba404f0c5c095b3"
+   }
   },
   {
    "id": "flame-dash",
@@ -490,7 +830,17 @@
     "dash",
     "trail"
    ],
-   "file": "layers/abilities/flame-dash.svg"
+   "file": "layers/abilities/flame-dash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.17,
+    "where": "square band 21px of 128",
+    "sha1": "853b6746653802cce46235e80ab28d5c3f4ecfd8"
+   }
   },
   {
    "id": "flame-pillar",
@@ -500,7 +850,17 @@
     "pillar",
     "column"
    ],
-   "file": "layers/abilities/flame-pillar.svg"
+   "file": "layers/abilities/flame-pillar.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "square band 6px of 128",
+    "sha1": "34aba2cb8b3f44dde471ad54e57879745fd4e408"
+   }
   },
   {
    "id": "inferno",
@@ -511,7 +871,17 @@
     "big",
     "around"
    ],
-   "file": "layers/abilities/inferno.svg"
+   "file": "layers/abilities/inferno.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "square band 5px of 128",
+    "sha1": "b5270cb7628dcc346cacfb70489429a2ef3e161a"
+   }
   },
   {
    "id": "fire-storm",
@@ -521,7 +891,17 @@
     "tornado",
     "storm"
    ],
-   "file": "layers/abilities/fire-storm.svg"
+   "file": "layers/abilities/fire-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.54,
+    "where": "circle radius 58px of 128",
+    "sha1": "8d110cfc074b6429f0ec9c14f142ab4d8b5492b2"
+   }
   },
   {
    "id": "fire-slash",
@@ -531,7 +911,17 @@
     "slash",
     "crescent"
    ],
-   "file": "layers/abilities/fire-slash.svg"
+   "file": "layers/abilities/fire-slash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "square band 5px of 128",
+    "sha1": "2854d46124ac839ae3c3f62d28a94577f4d49a6b"
+   }
   },
   {
    "id": "fire-arrow",
@@ -541,7 +931,17 @@
     "arrow",
     "burn"
    ],
-   "file": "layers/abilities/fire-arrow.svg"
+   "file": "layers/abilities/fire-arrow.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.22,
+    "where": "square band 13px of 128",
+    "sha1": "b12f17f7ffd2d904fe1ba3d8bc4692a0da656453"
+   }
   },
   {
    "id": "comet-arrow",
@@ -551,7 +951,17 @@
     "arrow",
     "comet"
    ],
-   "file": "layers/abilities/comet-arrow.svg"
+   "file": "layers/abilities/comet-arrow.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.27,
+    "where": "circle radius 32px of 128",
+    "sha1": "5ae8f7e43e09a6f0d6cb142ba0a7f95a5eb2c0d8"
+   }
   },
   {
    "id": "flask-grenade",
@@ -562,7 +972,17 @@
     "throw",
     "bomb"
    ],
-   "file": "layers/abilities/flask-grenade.svg"
+   "file": "layers/abilities/flask-grenade.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "square band 6px of 128",
+    "sha1": "c38fa7c7b5f3f09f007018560d4b65e110710c7a"
+   }
   },
   {
    "id": "lava-pool",
@@ -573,7 +993,17 @@
     "pool",
     "ground"
    ],
-   "file": "layers/abilities/lava-pool.svg"
+   "file": "layers/abilities/lava-pool.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.48,
+    "where": "square band 11px of 128",
+    "sha1": "d523a8457fd687c9ccfeea5cbcd82c9c4d3a203a"
+   }
   },
   {
    "id": "volcano",
@@ -583,7 +1013,17 @@
     "volcano",
     "erupt"
    ],
-   "file": "layers/abilities/volcano.svg"
+   "file": "layers/abilities/volcano.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "square band 7px of 128",
+    "sha1": "7029d65f2f92a96bac8a5781246c7f4d6d7ef11e"
+   }
   },
   {
    "id": "dragon-breath",
@@ -594,7 +1034,17 @@
     "cone",
     "dragon"
    ],
-   "file": "layers/abilities/dragon-breath.svg"
+   "file": "layers/abilities/dragon-breath.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.21,
+    "where": "square band 1px of 128",
+    "sha1": "cdc7b3f006717cdea2a5f828ccf1381e3cf21acd"
+   }
   },
   {
    "id": "dragon-claw",
@@ -604,7 +1054,17 @@
     "claw",
     "rend"
    ],
-   "file": "layers/abilities/dragon-claw.svg"
+   "file": "layers/abilities/dragon-claw.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.39,
+    "where": "square band 5px of 128",
+    "sha1": "9ab6006929da55c999360644a4626f137a7f507d"
+   }
   },
   {
    "id": "dragonscale",
@@ -615,7 +1075,17 @@
     "ward",
     "armour"
    ],
-   "file": "layers/abilities/dragonscale.svg"
+   "file": "layers/abilities/dragonscale.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "circle radius 33px of 128",
+    "sha1": "0014d7617a816d9255e9ea07f4bc8a3fa474285b"
+   }
   },
   {
    "id": "wyrmfall",
@@ -626,7 +1096,17 @@
     "wing",
     "dash"
    ],
-   "file": "layers/abilities/wyrmfall.svg"
+   "file": "layers/abilities/wyrmfall.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "circle radius 56px of 128",
+    "sha1": "f31886db4e6bd4623790a78dde19ccd5bd6e331e"
+   }
   },
   {
    "id": "holy-fire",
@@ -636,7 +1116,17 @@
     "fire",
     "holy"
    ],
-   "file": "layers/abilities/holy-fire.svg"
+   "file": "layers/abilities/holy-fire.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.4,
+    "where": "circle radius 39px of 128",
+    "sha1": "40b6eaf6ad3f872385c643bf2f2e079a4ff09491"
+   }
   },
   {
    "id": "ice-spikes",
@@ -646,7 +1136,17 @@
     "spikes",
     "line"
    ],
-   "file": "layers/abilities/ice-spikes.svg"
+   "file": "layers/abilities/ice-spikes.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.24,
+    "where": "square band 1px of 128",
+    "sha1": "be128023fd6098495e65aa0ade1e4ef5c26fc7ae"
+   }
   },
   {
    "id": "frost-nova",
@@ -657,7 +1157,17 @@
     "freeze",
     "around"
    ],
-   "file": "layers/abilities/frost-nova.svg"
+   "file": "layers/abilities/frost-nova.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.45,
+    "where": "circle radius 43px of 128",
+    "sha1": "06cba843491939b924efbb0af416fd900802c8c6"
+   }
   },
   {
    "id": "blizzard",
@@ -669,7 +1179,17 @@
     "storm",
     "area"
    ],
-   "file": "layers/abilities/blizzard.svg"
+   "file": "layers/abilities/blizzard.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.4,
+    "where": "circle radius 58px of 128",
+    "sha1": "ad98932df364ec6f3942d47bba89157d69f16350"
+   }
   },
   {
    "id": "deep-freeze",
@@ -680,7 +1200,17 @@
     "block",
     "stun"
    ],
-   "file": "layers/abilities/deep-freeze.svg"
+   "file": "layers/abilities/deep-freeze.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.29,
+    "where": "square band 9px of 128",
+    "sha1": "da5d110546fcb1ef0fade5e2c2e6a737ae90a361"
+   }
   },
   {
    "id": "frost-arrow",
@@ -690,7 +1220,17 @@
     "arrow",
     "slow"
    ],
-   "file": "layers/abilities/frost-arrow.svg"
+   "file": "layers/abilities/frost-arrow.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.25,
+    "where": "circle radius 48px of 128",
+    "sha1": "8f31225cd56d240d54f407f40395815da672b9cf"
+   }
   },
   {
    "id": "ice-storm",
@@ -701,7 +1241,17 @@
     "rain",
     "area"
    ],
-   "file": "layers/abilities/ice-storm.svg"
+   "file": "layers/abilities/ice-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.31,
+    "where": "square band 5px of 128",
+    "sha1": "e70532037523d8d4a1b2b016f4619aea73c578bc"
+   }
   },
   {
    "id": "blink",
@@ -711,7 +1261,17 @@
     "teleport",
     "portal"
    ],
-   "file": "layers/abilities/blink.svg"
+   "file": "layers/abilities/blink.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.74,
+    "where": "circle radius 40px of 128",
+    "sha1": "903025fb5912e3df3786ea9d727c4ca76d0ecc58"
+   }
   },
   {
    "id": "arcane-blast",
@@ -721,7 +1281,17 @@
     "blast",
     "orb"
    ],
-   "file": "layers/abilities/arcane-blast.svg"
+   "file": "layers/abilities/arcane-blast.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "circle radius 43px of 128",
+    "sha1": "48f515f03517406dc9c7d0d7bd71cbcb9361c32f"
+   }
   },
   {
    "id": "arcane-slash",
@@ -731,7 +1301,17 @@
     "slash",
     "sword"
    ],
-   "file": "layers/abilities/arcane-slash.svg"
+   "file": "layers/abilities/arcane-slash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.4,
+    "where": "circle radius 35px of 128",
+    "sha1": "f9c8c83dd6a56ba88faf839e8de2ad59a8a69db2"
+   }
   },
   {
    "id": "arcane-spin",
@@ -741,7 +1321,17 @@
     "spin",
     "around"
    ],
-   "file": "layers/abilities/arcane-spin.svg"
+   "file": "layers/abilities/arcane-spin.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 1.0,
+    "where": "circle radius 53px of 128",
+    "sha1": "2ef1213919d7bef4668eaae1890646c6033b1f1d"
+   }
   },
   {
    "id": "blade-wave",
@@ -752,7 +1342,17 @@
     "crescent",
     "line"
    ],
-   "file": "layers/abilities/blade-wave.svg"
+   "file": "layers/abilities/blade-wave.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.66,
+    "where": "circle radius 52px of 128",
+    "sha1": "ff3f07c8ba43e1bf2a353de3bbc9cb158d0ce808"
+   }
   },
   {
    "id": "rune-blast",
@@ -762,7 +1362,17 @@
     "rune",
     "area"
    ],
-   "file": "layers/abilities/rune-blast.svg"
+   "file": "layers/abilities/rune-blast.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.46,
+    "where": "square band 18px of 128",
+    "sha1": "5041e4fd8c422ebe43729b10403d43691d4b6db7"
+   }
   },
   {
    "id": "phase-strike",
@@ -773,7 +1383,17 @@
     "leap",
     "sword"
    ],
-   "file": "layers/abilities/phase-strike.svg"
+   "file": "layers/abilities/phase-strike.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.36,
+    "where": "square band 4px of 128",
+    "sha1": "7cd69ae10d6492e82344bf72c6a871401b57d824"
+   }
   },
   {
    "id": "magic-ward",
@@ -784,7 +1404,17 @@
     "shield",
     "barrier"
    ],
-   "file": "layers/abilities/magic-ward.svg"
+   "file": "layers/abilities/magic-ward.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 1.22,
+    "where": "circle radius 53px of 128",
+    "sha1": "e1e6f33a15dd1136b5d92a631fd9d97bbb007339"
+   }
   },
   {
    "id": "sword-storm",
@@ -794,7 +1424,17 @@
     "swords",
     "around"
    ],
-   "file": "layers/abilities/sword-storm.svg"
+   "file": "layers/abilities/sword-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.57,
+    "where": "square band 3px of 128",
+    "sha1": "081caaf8c889ccfd0a28a25d4797bd79e781c739"
+   }
   },
   {
    "id": "giant-blade",
@@ -805,7 +1445,17 @@
     "giant",
     "line"
    ],
-   "file": "layers/abilities/giant-blade.svg"
+   "file": "layers/abilities/giant-blade.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.47,
+    "where": "square band 0px of 128",
+    "sha1": "eeb636a49253549bf479ca77ed043b0b53aa8a38"
+   }
   },
   {
    "id": "force-shot",
@@ -815,7 +1465,17 @@
     "arrow",
     "knockback"
    ],
-   "file": "layers/abilities/force-shot.svg"
+   "file": "layers/abilities/force-shot.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "circle radius 35px of 128",
+    "sha1": "edbc204edda3db39bd3ec6409d1b8cf8c54cc8ff"
+   }
   },
   {
    "id": "sound-blast",
@@ -825,7 +1485,17 @@
     "sound",
     "cone"
    ],
-   "file": "layers/abilities/sound-blast.svg"
+   "file": "layers/abilities/sound-blast.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "circle radius 40px of 128",
+    "sha1": "afea22a3b614e131b5f9dc831e1665b74607de79"
+   }
   },
   {
    "id": "sour-note",
@@ -835,7 +1505,17 @@
     "note",
     "curse"
    ],
-   "file": "layers/abilities/sour-note.svg"
+   "file": "layers/abilities/sour-note.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.31,
+    "where": "square band 4px of 128",
+    "sha1": "8a18403132c380536977d3e42bc345a215261279"
+   }
   },
   {
    "id": "healing-song",
@@ -845,7 +1525,17 @@
     "note",
     "heal"
    ],
-   "file": "layers/abilities/healing-song.svg"
+   "file": "layers/abilities/healing-song.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.4,
+    "where": "square band 14px of 128",
+    "sha1": "d58107317b0b78e4b2b0415dffc5f236edec540f"
+   }
   },
   {
    "id": "power-chord",
@@ -855,7 +1545,17 @@
     "lute",
     "around"
    ],
-   "file": "layers/abilities/power-chord.svg"
+   "file": "layers/abilities/power-chord.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.22,
+    "where": "square band 3px of 128",
+    "sha1": "9b9d906acc0bd1782b8876562b7356e4c1461019"
+   }
   },
   {
    "id": "dancing-blade",
@@ -866,7 +1566,17 @@
     "dance",
     "dash"
    ],
-   "file": "layers/abilities/dancing-blade.svg"
+   "file": "layers/abilities/dancing-blade.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "circle radius 40px of 128",
+    "sha1": "30eab5872db43b0c34216f4b53288023247f8537"
+   }
   },
   {
    "id": "lullaby",
@@ -876,7 +1586,17 @@
     "sleep",
     "note"
    ],
-   "file": "layers/abilities/lullaby.svg"
+   "file": "layers/abilities/lullaby.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.87,
+    "where": "square band 7px of 128",
+    "sha1": "1a41b9b122f4c3965dd7ed6d4f68b24830931a85"
+   }
   },
   {
    "id": "battle-hymn",
@@ -886,7 +1606,17 @@
     "drum",
     "buff"
    ],
-   "file": "layers/abilities/battle-hymn.svg"
+   "file": "layers/abilities/battle-hymn.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.33,
+    "where": "square band 9px of 128",
+    "sha1": "e1bcd109c125ff33610e07e57acb7d9d29021e93"
+   }
   },
   {
    "id": "crescendo",
@@ -896,7 +1626,17 @@
     "rings",
     "around"
    ],
-   "file": "layers/abilities/crescendo.svg"
+   "file": "layers/abilities/crescendo.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.6,
+    "where": "square band 2px of 128",
+    "sha1": "466e46667f265118a0d06cdb921f813e5ac7689d"
+   }
   },
   {
    "id": "grand-finale",
@@ -906,7 +1646,17 @@
     "firework",
     "line"
    ],
-   "file": "layers/abilities/grand-finale.svg"
+   "file": "layers/abilities/grand-finale.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "square band 3px of 128",
+    "sha1": "5b285fd4c1e594516c5c69b21a60918a08a5bfd9"
+   }
   },
   {
    "id": "time-bolt",
@@ -916,7 +1666,17 @@
     "clock",
     "bolt"
    ],
-   "file": "layers/abilities/time-bolt.svg"
+   "file": "layers/abilities/time-bolt.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.36,
+    "where": "circle radius 32px of 128",
+    "sha1": "5f41650d1284703d39ef54c51ca3a786a8370585"
+   }
   },
   {
    "id": "haste",
@@ -926,7 +1686,17 @@
     "speed",
     "buff"
    ],
-   "file": "layers/abilities/haste.svg"
+   "file": "layers/abilities/haste.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "square band 4px of 128",
+    "sha1": "40cb70ec5f5ec0440b77721819a92acd53dd9ef1"
+   }
   },
   {
    "id": "stasis",
@@ -936,7 +1706,17 @@
     "freeze",
     "lock"
    ],
-   "file": "layers/abilities/stasis.svg"
+   "file": "layers/abilities/stasis.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.59,
+    "where": "square band 6px of 128",
+    "sha1": "3199360f4564368cb83c0b99ab8a65c748ad5df2"
+   }
   },
   {
    "id": "entropy-field",
@@ -946,7 +1726,17 @@
     "decay",
     "area"
    ],
-   "file": "layers/abilities/entropy-field.svg"
+   "file": "layers/abilities/entropy-field.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.27,
+    "where": "circle radius 41px of 128",
+    "sha1": "664dd74f31f3302a97ff8dd9cc6cb94008bb7843"
+   }
   },
   {
    "id": "omen-bolt",
@@ -956,7 +1746,17 @@
     "eye",
     "bolt"
    ],
-   "file": "layers/abilities/omen-bolt.svg"
+   "file": "layers/abilities/omen-bolt.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.25,
+    "where": "circle radius 62px of 128",
+    "sha1": "c403be4752978e01029b81637a07e96e30e8320a"
+   }
   },
   {
    "id": "kind-omen",
@@ -967,7 +1767,17 @@
     "heal",
     "buff"
    ],
-   "file": "layers/abilities/kind-omen.svg"
+   "file": "layers/abilities/kind-omen.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.44,
+    "where": "square band 4px of 128",
+    "sha1": "8a3d780a3fffafbadd35544a84275e0f7f650b27"
+   }
   },
   {
    "id": "prophecy",
@@ -977,7 +1787,17 @@
     "crystal",
     "foresee"
    ],
-   "file": "layers/abilities/prophecy.svg"
+   "file": "layers/abilities/prophecy.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.47,
+    "where": "circle radius 41px of 128",
+    "sha1": "9d59f40ae68f0f8842963de66ab4d078cc4cffce"
+   }
   },
   {
    "id": "sun-lance",
@@ -988,7 +1808,17 @@
     "light",
     "line"
    ],
-   "file": "layers/abilities/sun-lance.svg"
+   "file": "layers/abilities/sun-lance.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 23,
+    "pick": "r2"
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "circle radius 37px of 128",
+    "sha1": "5c47cb41efe7c63a6c133fafd3248e4528ef0f0d"
+   }
   },
   {
    "id": "heal",
@@ -998,7 +1828,17 @@
     "heal",
     "plus"
    ],
-   "file": "layers/abilities/heal.svg"
+   "file": "layers/abilities/heal.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "square band 0px of 128",
+    "sha1": "3b28590a177fc83634c4b88dc4e7661ec1eb080d"
+   }
   },
   {
    "id": "smite",
@@ -1009,7 +1849,17 @@
     "strike",
     "ground"
    ],
-   "file": "layers/abilities/smite.svg"
+   "file": "layers/abilities/smite.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.19,
+    "where": "circle radius 43px of 128",
+    "sha1": "9abd12363046ec62fa6037c716388b0d2c081eb1"
+   }
   },
   {
    "id": "revive",
@@ -1019,7 +1869,17 @@
     "revive",
     "life"
    ],
-   "file": "layers/abilities/revive.svg"
+   "file": "layers/abilities/revive.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.33,
+    "where": "square band 8px of 128",
+    "sha1": "a9d4e5cfc20596a82df2c46b827f893b86e1f782"
+   }
   },
   {
    "id": "holy-nova",
@@ -1030,7 +1890,17 @@
     "light",
     "around"
    ],
-   "file": "layers/abilities/holy-nova.svg"
+   "file": "layers/abilities/holy-nova.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "circle radius 60px of 128",
+    "sha1": "cec25f8730c97a79ef62f7abe69997b1253723e1"
+   }
   },
   {
    "id": "consecrate",
@@ -1041,7 +1911,17 @@
     "area",
     "light"
    ],
-   "file": "layers/abilities/consecrate.svg"
+   "file": "layers/abilities/consecrate.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "square band 5px of 128",
+    "sha1": "a9f80f1718f971cf29ccf1be9863e5c96a387a24"
+   }
   },
   {
    "id": "divine-hammer",
@@ -1052,7 +1932,17 @@
     "throw",
     "line"
    ],
-   "file": "layers/abilities/divine-hammer.svg"
+   "file": "layers/abilities/divine-hammer.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.26,
+    "where": "circle radius 50px of 128",
+    "sha1": "67a3b344cc0de9d30838c0689de336a961246e0f"
+   }
   },
   {
    "id": "judgement",
@@ -1062,7 +1952,17 @@
     "scales",
     "justice"
    ],
-   "file": "layers/abilities/judgement.svg"
+   "file": "layers/abilities/judgement.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "circle radius 33px of 128",
+    "sha1": "e26a4fb3a7d54734601dffadb65f62a40f8aa2ec"
+   }
   },
   {
    "id": "wrath-of-light",
@@ -1072,7 +1972,17 @@
     "sun",
     "wrath"
    ],
-   "file": "layers/abilities/wrath-of-light.svg"
+   "file": "layers/abilities/wrath-of-light.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 1.29,
+    "where": "circle radius 38px of 128",
+    "sha1": "1343084ee205c47453d14742eb5ccac484ced9fe"
+   }
   },
   {
    "id": "holy-strike",
@@ -1083,7 +1993,17 @@
     "light",
     "strike"
    ],
-   "file": "layers/abilities/holy-strike.svg"
+   "file": "layers/abilities/holy-strike.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "square band 0px of 128",
+    "sha1": "92de5c498eea55277ec4c69e217c24946a7493eb"
+   }
   },
   {
    "id": "holy-charge",
@@ -1093,7 +2013,17 @@
     "dash",
     "shield"
    ],
-   "file": "layers/abilities/holy-charge.svg"
+   "file": "layers/abilities/holy-charge.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.27,
+    "where": "circle radius 55px of 128",
+    "sha1": "d398976ed6dd5ccc1bcabe61e75530a0456d7c93"
+   }
   },
   {
    "id": "healing-light",
@@ -1103,7 +2033,17 @@
     "heal",
     "hand"
    ],
-   "file": "layers/abilities/healing-light.svg"
+   "file": "layers/abilities/healing-light.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.2,
+    "where": "circle radius 42px of 128",
+    "sha1": "5a533539f95339233fab26edbedd7c1246bb025b"
+   }
   },
   {
    "id": "divine-storm",
@@ -1113,7 +2053,17 @@
     "spin",
     "around"
    ],
-   "file": "layers/abilities/divine-storm.svg"
+   "file": "layers/abilities/divine-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.96,
+    "where": "circle radius 39px of 128",
+    "sha1": "cd52f7043cf80bdd1925f139f12c5b9913fe133a"
+   }
   },
   {
    "id": "light-hammer",
@@ -1124,7 +2074,17 @@
     "ground",
     "area"
    ],
-   "file": "layers/abilities/light-hammer.svg"
+   "file": "layers/abilities/light-hammer.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.33,
+    "where": "circle radius 55px of 128",
+    "sha1": "cc8d30ab9248389ebfc31fffc7c208c4cd1d5336"
+   }
   },
   {
    "id": "light-shield",
@@ -1135,7 +2095,17 @@
     "bubble",
     "shield"
    ],
-   "file": "layers/abilities/light-shield.svg"
+   "file": "layers/abilities/light-shield.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.54,
+    "where": "circle radius 31px of 128",
+    "sha1": "6be6ec78c6e876754a38b26139d46771535063c6"
+   }
   },
   {
    "id": "holy-leap",
@@ -1145,7 +2115,17 @@
     "leap",
     "wing"
    ],
-   "file": "layers/abilities/holy-leap.svg"
+   "file": "layers/abilities/holy-leap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "circle radius 61px of 128",
+    "sha1": "5d1d126013eda52fc7b4e679d1bf24df1255042f"
+   }
   },
   {
    "id": "holy-avatar",
@@ -1156,7 +2136,17 @@
     "halo",
     "form"
    ],
-   "file": "layers/abilities/holy-avatar.svg"
+   "file": "layers/abilities/holy-avatar.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.49,
+    "where": "square band 4px of 128",
+    "sha1": "286516454eaa54d4322075ca3b90f269d55ca7d3"
+   }
   },
   {
    "id": "heaven-hammer",
@@ -1167,7 +2157,17 @@
     "sky",
     "area"
    ],
-   "file": "layers/abilities/heaven-hammer.svg"
+   "file": "layers/abilities/heaven-hammer.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.31,
+    "where": "circle radius 48px of 128",
+    "sha1": "f0cdd11bb1f823f38588c7d8606413147b6c0936"
+   }
   },
   {
    "id": "holy-arrow",
@@ -1177,7 +2177,17 @@
     "arrow",
     "light"
    ],
-   "file": "layers/abilities/holy-arrow.svg"
+   "file": "layers/abilities/holy-arrow.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.23,
+    "where": "circle radius 45px of 128",
+    "sha1": "2a60ce0e5a204eb58fbfa5182a66aee6f7ed3aad"
+   }
   },
   {
    "id": "silver-slash",
@@ -1188,7 +2198,17 @@
     "silver",
     "moon"
    ],
-   "file": "layers/abilities/silver-slash.svg"
+   "file": "layers/abilities/silver-slash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.7,
+    "where": "circle radius 58px of 128",
+    "sha1": "6395c719c794cf13c529440be411092e57b2e516"
+   }
   },
   {
    "id": "holy-bomb",
@@ -1198,7 +2218,17 @@
     "bomb",
     "light"
    ],
-   "file": "layers/abilities/holy-bomb.svg"
+   "file": "layers/abilities/holy-bomb.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.36,
+    "where": "square band 7px of 128",
+    "sha1": "66d85ceb315888953a3a6517798718f39c957095"
+   }
   },
   {
    "id": "silence-bomb",
@@ -1208,7 +2238,17 @@
     "silence",
     "bell"
    ],
-   "file": "layers/abilities/silence-bomb.svg"
+   "file": "layers/abilities/silence-bomb.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.26,
+    "where": "square band 15px of 128",
+    "sha1": "74b50724684331544b2e31f236ba2d56fbb1b8a3"
+   }
   },
   {
    "id": "purge",
@@ -1219,7 +2259,17 @@
     "chain",
     "around"
    ],
-   "file": "layers/abilities/purge.svg"
+   "file": "layers/abilities/purge.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.42,
+    "where": "circle radius 39px of 128",
+    "sha1": "f6bf994fa01cd69743bcdf44b33c327304bc1316"
+   }
   },
   {
    "id": "thorn-blast",
@@ -1229,7 +2279,17 @@
     "thorns",
     "cone"
    ],
-   "file": "layers/abilities/thorn-blast.svg"
+   "file": "layers/abilities/thorn-blast.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "circle radius 34px of 128",
+    "sha1": "3abd4f0cd51127b6df3701426a796027d6f35ae6"
+   }
   },
   {
    "id": "wolf-form",
@@ -1240,7 +2300,17 @@
     "shapeshift",
     "form"
    ],
-   "file": "layers/abilities/wolf-form.svg"
+   "file": "layers/abilities/wolf-form.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "circle radius 35px of 128",
+    "sha1": "0ac96c0964c089af781ae2df44d2821b51d5db60"
+   }
   },
   {
    "id": "bear-form",
@@ -1251,7 +2321,17 @@
     "shapeshift",
     "form"
    ],
-   "file": "layers/abilities/bear-form.svg"
+   "file": "layers/abilities/bear-form.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "circle radius 38px of 128",
+    "sha1": "4270bf444306662e396fa1c442e2eadfc086dd26"
+   }
   },
   {
    "id": "cat-form",
@@ -1262,7 +2342,17 @@
     "shapeshift",
     "form"
    ],
-   "file": "layers/abilities/cat-form.svg"
+   "file": "layers/abilities/cat-form.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.34,
+    "where": "circle radius 31px of 128",
+    "sha1": "859c509e776283f69bfb4bcbbb5174dc8e981a73"
+   }
   },
   {
    "id": "entangle",
@@ -1273,7 +2363,17 @@
     "snare",
     "area"
    ],
-   "file": "layers/abilities/entangle.svg"
+   "file": "layers/abilities/entangle.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "square band 7px of 128",
+    "sha1": "358d68cbdb0fecca5dd02a5a1469798b72b517aa"
+   }
   },
   {
    "id": "pounce",
@@ -1283,7 +2383,17 @@
     "leap",
     "claw"
    ],
-   "file": "layers/abilities/pounce.svg"
+   "file": "layers/abilities/pounce.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 23,
+    "pick": "r2"
+   },
+   "check": {
+    "ring": 0.58,
+    "where": "circle radius 50px of 128",
+    "sha1": "9628e08f1e569222930758d628abfd4c2bdabb17"
+   }
   },
   {
    "id": "roar",
@@ -1294,7 +2404,17 @@
     "fear",
     "around"
    ],
-   "file": "layers/abilities/roar.svg"
+   "file": "layers/abilities/roar.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "square band 8px of 128",
+    "sha1": "4579ef0479010075a84e3f8e19614a579da886c1"
+   }
   },
   {
    "id": "call-wolves",
@@ -1305,7 +2425,17 @@
     "summon",
     "pack"
    ],
-   "file": "layers/abilities/call-wolves.svg"
+   "file": "layers/abilities/call-wolves.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "square band 6px of 128",
+    "sha1": "8ad01d88f87180ddb5e4ff566b4f0ab410f71309"
+   }
   },
   {
    "id": "tornado",
@@ -1315,7 +2445,17 @@
     "tornado",
     "wind"
    ],
-   "file": "layers/abilities/tornado.svg"
+   "file": "layers/abilities/tornado.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.62,
+    "where": "square band 7px of 128",
+    "sha1": "571a890abc775adc803a9ca554e966b234b1d898"
+   }
   },
   {
    "id": "healing-bloom",
@@ -1325,7 +2465,17 @@
     "flower",
     "heal"
    ],
-   "file": "layers/abilities/healing-bloom.svg"
+   "file": "layers/abilities/healing-bloom.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.5,
+    "where": "circle radius 33px of 128",
+    "sha1": "f09511ce9b307a8918c4a556dcc628592c2f8f59"
+   }
   },
   {
    "id": "summon-bear",
@@ -1335,7 +2485,17 @@
     "bear",
     "summon"
    ],
-   "file": "layers/abilities/summon-bear.svg"
+   "file": "layers/abilities/summon-bear.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.49,
+    "where": "square band 7px of 128",
+    "sha1": "37792a9dbc0877bbd6de273009d7f4c5f3a550bb"
+   }
   },
   {
    "id": "stampede",
@@ -1346,7 +2506,17 @@
     "dash",
     "line"
    ],
-   "file": "layers/abilities/stampede.svg"
+   "file": "layers/abilities/stampede.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.6,
+    "where": "circle radius 39px of 128",
+    "sha1": "4282704cd8f64fbca56ea95c69cd30769fad95bd"
+   }
   },
   {
    "id": "nature-storm",
@@ -1357,7 +2527,17 @@
     "leaves",
     "area"
    ],
-   "file": "layers/abilities/nature-storm.svg"
+   "file": "layers/abilities/nature-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.46,
+    "where": "circle radius 61px of 128",
+    "sha1": "4eba3555d73fcf2c90ec7926aaf9d3a4244b32d8"
+   }
   },
   {
    "id": "healing-totem",
@@ -1368,7 +2548,17 @@
     "heal",
     "ground"
    ],
-   "file": "layers/abilities/healing-totem.svg"
+   "file": "layers/abilities/healing-totem.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.43,
+    "where": "square band 2px of 128",
+    "sha1": "a1932e28fd7a0bab4f2c7506728b046b6f52f2c9"
+   }
   },
   {
    "id": "spirit-bear",
@@ -1379,7 +2569,17 @@
     "spirit",
     "summon"
    ],
-   "file": "layers/abilities/spirit-bear.svg"
+   "file": "layers/abilities/spirit-bear.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.59,
+    "where": "square band 8px of 128",
+    "sha1": "54e7eec429028645bbe8e59fa5002075a399fdef"
+   }
   },
   {
    "id": "stone-skin",
@@ -1390,7 +2590,17 @@
     "ward",
     "armour"
    ],
-   "file": "layers/abilities/stone-skin.svg"
+   "file": "layers/abilities/stone-skin.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.28,
+    "where": "circle radius 55px of 128",
+    "sha1": "0a2c537927e7135ef8780740923c2eb04501fde6"
+   }
   },
   {
    "id": "venom-slash",
@@ -1400,7 +2610,17 @@
     "slash",
     "poison"
    ],
-   "file": "layers/abilities/venom-slash.svg"
+   "file": "layers/abilities/venom-slash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "square band 1px of 128",
+    "sha1": "6c00a91f91ca8aa634d098d16b00c96b8a7d1c48"
+   }
   },
   {
    "id": "poison-bomb",
@@ -1411,7 +2631,17 @@
     "poison",
     "area"
    ],
-   "file": "layers/abilities/poison-bomb.svg"
+   "file": "layers/abilities/poison-bomb.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.33,
+    "where": "square band 2px of 128",
+    "sha1": "b24025c8d1cd8865438e100a1af49c9692640844"
+   }
   },
   {
    "id": "venom-storm",
@@ -1422,7 +2652,17 @@
     "spin",
     "around"
    ],
-   "file": "layers/abilities/venom-storm.svg"
+   "file": "layers/abilities/venom-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.94,
+    "where": "circle radius 47px of 128",
+    "sha1": "2f310b4910cb2a05d2586a3a2119ea28309b87ac"
+   }
   },
   {
    "id": "plague-cloud",
@@ -1433,7 +2673,17 @@
     "cloud",
     "area"
    ],
-   "file": "layers/abilities/plague-cloud.svg"
+   "file": "layers/abilities/plague-cloud.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.44,
+    "where": "circle radius 56px of 128",
+    "sha1": "52de5adec78944537878ff7aefb30704f488e2a8"
+   }
   },
   {
    "id": "lightning-strike",
@@ -1444,7 +2694,17 @@
     "strike",
     "ground"
    ],
-   "file": "layers/abilities/lightning-strike.svg"
+   "file": "layers/abilities/lightning-strike.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.27,
+    "where": "square band 5px of 128",
+    "sha1": "eafb366ecb09c1134b875d110bc806d8a20cc344"
+   }
   },
   {
    "id": "lightning-storm",
@@ -1455,7 +2715,17 @@
     "storm",
     "area"
    ],
-   "file": "layers/abilities/lightning-storm.svg"
+   "file": "layers/abilities/lightning-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.75,
+    "where": "square band 1px of 128",
+    "sha1": "9b34c73110105622daa330b0ef43f6ce2baf3e4e"
+   }
   },
   {
    "id": "thunderstorm",
@@ -1466,7 +2736,17 @@
     "rain",
     "bolt"
    ],
-   "file": "layers/abilities/thunderstorm.svg"
+   "file": "layers/abilities/thunderstorm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.84,
+    "where": "square band 1px of 128",
+    "sha1": "68ff1b0eb29f799729d74d186f2fbcfd61e163d5"
+   }
   },
   {
    "id": "shock-strike",
@@ -1476,7 +2756,17 @@
     "fist",
     "shock"
    ],
-   "file": "layers/abilities/shock-strike.svg"
+   "file": "layers/abilities/shock-strike.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "circle radius 42px of 128",
+    "sha1": "a0562cec56c84120d61060844f4984b4f83af0ab"
+   }
   },
   {
    "id": "thunderclap",
@@ -1487,7 +2777,17 @@
     "around",
     "stun"
    ],
-   "file": "layers/abilities/thunderclap.svg"
+   "file": "layers/abilities/thunderclap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "circle radius 40px of 128",
+    "sha1": "0acc55301c68390d4debfc0635df2941a19e7d20"
+   }
   },
   {
    "id": "rolling-thunder",
@@ -1498,7 +2798,17 @@
     "line",
     "ground"
    ],
-   "file": "layers/abilities/rolling-thunder.svg"
+   "file": "layers/abilities/rolling-thunder.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.71,
+    "where": "square band 7px of 128",
+    "sha1": "180ff154d72513f4cf4b41ff24484a4839feac9c"
+   }
   },
   {
    "id": "thunder-leap",
@@ -1508,7 +2818,17 @@
     "leap",
     "bolt"
    ],
-   "file": "layers/abilities/thunder-leap.svg"
+   "file": "layers/abilities/thunder-leap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.34,
+    "where": "circle radius 48px of 128",
+    "sha1": "b6eca21a174d204037a4f21a60fbb4a935b9fbf8"
+   }
   },
   {
    "id": "lightning-dash",
@@ -1518,7 +2838,17 @@
     "dash",
     "bolt"
    ],
-   "file": "layers/abilities/lightning-dash.svg"
+   "file": "layers/abilities/lightning-dash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.25,
+    "where": "circle radius 40px of 128",
+    "sha1": "5d3d89436fe4c7494d94c9c11c2fea7431d697e7"
+   }
   },
   {
    "id": "chain-lightning",
@@ -1528,7 +2858,17 @@
     "chain",
     "bounce"
    ],
-   "file": "layers/abilities/chain-lightning.svg"
+   "file": "layers/abilities/chain-lightning.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.65,
+    "where": "square band 8px of 128",
+    "sha1": "c7c54a72ccf6251d1409763cd50ab4880ec7166d"
+   }
   },
   {
    "id": "shock-nova",
@@ -1538,7 +2878,17 @@
     "nova",
     "around"
    ],
-   "file": "layers/abilities/shock-nova.svg"
+   "file": "layers/abilities/shock-nova.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.16,
+    "where": "circle radius 37px of 128",
+    "sha1": "c0719337095eca96f354ac8aa963efaf9a96648e"
+   }
   },
   {
    "id": "ball-lightning",
@@ -1548,7 +2898,17 @@
     "orb",
     "bolt"
    ],
-   "file": "layers/abilities/ball-lightning.svg"
+   "file": "layers/abilities/ball-lightning.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "circle radius 42px of 128",
+    "sha1": "936167f6f07547c4c8315d8e28247216930e343e"
+   }
   },
   {
    "id": "wind-blast",
@@ -1559,7 +2919,17 @@
     "gust",
     "cone"
    ],
-   "file": "layers/abilities/wind-blast.svg"
+   "file": "layers/abilities/wind-blast.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.54,
+    "where": "square band 3px of 128",
+    "sha1": "0cb593c1ee8a641a0073da2ef09dfe06797297ce"
+   }
   },
   {
    "id": "static-field",
@@ -1570,7 +2940,17 @@
     "ground",
     "area"
    ],
-   "file": "layers/abilities/static-field.svg"
+   "file": "layers/abilities/static-field.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 23,
+    "pick": "r2"
+   },
+   "check": {
+    "ring": 0.43,
+    "where": "square band 10px of 128",
+    "sha1": "e42c48bce7465db9b1c8caffeac354df392d9b98"
+   }
   },
   {
    "id": "storm-leap",
@@ -1580,7 +2960,17 @@
     "leap",
     "cloud"
    ],
-   "file": "layers/abilities/storm-leap.svg"
+   "file": "layers/abilities/storm-leap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.45,
+    "where": "circle radius 38px of 128",
+    "sha1": "36555b1114c99361680ebfabe6a38fdcf36ec969"
+   }
   },
   {
    "id": "storm-beam",
@@ -1590,7 +2980,17 @@
     "beam",
     "line"
    ],
-   "file": "layers/abilities/storm-beam.svg"
+   "file": "layers/abilities/storm-beam.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 23,
+    "pick": "r2"
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "square band 10px of 128",
+    "sha1": "539de4d2d04907cd9fb31c40fc1fa4003467b0a1"
+   }
   },
   {
    "id": "storm-eye",
@@ -1601,7 +3001,17 @@
     "cyclone",
     "around"
    ],
-   "file": "layers/abilities/storm-eye.svg"
+   "file": "layers/abilities/storm-eye.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.89,
+    "where": "circle radius 39px of 128",
+    "sha1": "ce2ba706a12067ad11872c43058bbe0526068b62"
+   }
   },
   {
    "id": "wind-palm",
@@ -1612,7 +3022,17 @@
     "wind",
     "line"
    ],
-   "file": "layers/abilities/wind-palm.svg"
+   "file": "layers/abilities/wind-palm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.2,
+    "where": "circle radius 59px of 128",
+    "sha1": "7bb818f85f3c67147f5633ff3f336dddb6ab5e99"
+   }
   },
   {
    "id": "shadow-burst",
@@ -1622,7 +3042,17 @@
     "burst",
     "area"
    ],
-   "file": "layers/abilities/shadow-burst.svg"
+   "file": "layers/abilities/shadow-burst.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "circle radius 43px of 128",
+    "sha1": "f4fe91625d927edb6529b6972121af2da4a68aca"
+   }
   },
   {
    "id": "drain-life",
@@ -1633,7 +3063,17 @@
     "heal",
     "line"
    ],
-   "file": "layers/abilities/drain-life.svg"
+   "file": "layers/abilities/drain-life.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.29,
+    "where": "square band 23px of 128",
+    "sha1": "e3713ac79c5d1e217be80882a45759a4bd5d9d02"
+   }
   },
   {
    "id": "summon-imp",
@@ -1644,7 +3084,17 @@
     "demon",
     "summon"
    ],
-   "file": "layers/abilities/summon-imp.svg"
+   "file": "layers/abilities/summon-imp.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.51,
+    "where": "square band 6px of 128",
+    "sha1": "b890f4eda434a52b94f17c5cd4eca395358db998"
+   }
   },
   {
    "id": "curse-cloud",
@@ -1655,7 +3105,17 @@
     "cloud",
     "area"
    ],
-   "file": "layers/abilities/curse-cloud.svg"
+   "file": "layers/abilities/curse-cloud.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.47,
+    "where": "circle radius 34px of 128",
+    "sha1": "41520e8c5fe01838dc911251c090101d4d03981d"
+   }
   },
   {
    "id": "dark-wave",
@@ -1665,7 +3125,17 @@
     "wave",
     "cone"
    ],
-   "file": "layers/abilities/dark-wave.svg"
+   "file": "layers/abilities/dark-wave.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.39,
+    "where": "square band 5px of 128",
+    "sha1": "de57a5fa5ff096c9478e8dd1edbd50e01207971e"
+   }
   },
   {
    "id": "shadow-nova",
@@ -1675,7 +3145,17 @@
     "nova",
     "around"
    ],
-   "file": "layers/abilities/shadow-nova.svg"
+   "file": "layers/abilities/shadow-nova.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.43,
+    "where": "square band 12px of 128",
+    "sha1": "52d2dfe85b5d05477598d3f4521327b5954fe892"
+   }
   },
   {
    "id": "terror",
@@ -1685,7 +3165,17 @@
     "fear",
     "ghost"
    ],
-   "file": "layers/abilities/terror.svg"
+   "file": "layers/abilities/terror.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.26,
+    "where": "square band 4px of 128",
+    "sha1": "b47fcc5d562fdaf06e059bcde0490a9782a4dda7"
+   }
   },
   {
    "id": "blood-pact",
@@ -1696,7 +3186,17 @@
     "pact",
     "buff"
    ],
-   "file": "layers/abilities/blood-pact.svg"
+   "file": "layers/abilities/blood-pact.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.51,
+    "where": "square band 17px of 128",
+    "sha1": "7ef167f23e5056f69f21a07f77c8da639f383049"
+   }
   },
   {
    "id": "demon-gate",
@@ -1707,7 +3207,17 @@
     "demon",
     "summon"
    ],
-   "file": "layers/abilities/demon-gate.svg"
+   "file": "layers/abilities/demon-gate.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.39,
+    "where": "circle radius 55px of 128",
+    "sha1": "f42c172ad533254f0699772381043d4524b5bdc1"
+   }
   },
   {
    "id": "dark-star",
@@ -1718,7 +3228,17 @@
     "void",
     "area"
    ],
-   "file": "layers/abilities/dark-star.svg"
+   "file": "layers/abilities/dark-star.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.52,
+    "where": "circle radius 54px of 128",
+    "sha1": "6fe6877110e68294631d113bd284a71d5503b6ac"
+   }
   },
   {
    "id": "shadow-slash",
@@ -1728,7 +3248,17 @@
     "slash",
     "claw"
    ],
-   "file": "layers/abilities/shadow-slash.svg"
+   "file": "layers/abilities/shadow-slash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.6,
+    "where": "square band 5px of 128",
+    "sha1": "3ac3b08b05e4f96acb85f60da1d9f1919b159a32"
+   }
   },
   {
    "id": "shadow-leap",
@@ -1738,7 +3268,17 @@
     "leap",
     "shadow"
    ],
-   "file": "layers/abilities/shadow-leap.svg"
+   "file": "layers/abilities/shadow-leap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.4,
+    "where": "circle radius 53px of 128",
+    "sha1": "230eaa9e737f8a0b7842aedbbdb33165d6a41098"
+   }
   },
   {
    "id": "darkness",
@@ -1749,7 +3289,17 @@
     "blind",
     "around"
    ],
-   "file": "layers/abilities/darkness.svg"
+   "file": "layers/abilities/darkness.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.45,
+    "where": "square band 7px of 128",
+    "sha1": "40d93beefc8ac4c8723852c13bd652df9a4b054e"
+   }
   },
   {
    "id": "shadow-dash",
@@ -1759,7 +3309,17 @@
     "dash",
     "shadow"
    ],
-   "file": "layers/abilities/shadow-dash.svg"
+   "file": "layers/abilities/shadow-dash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.5,
+    "where": "circle radius 33px of 128",
+    "sha1": "9a2a2a60f0dae974ded130793816f6760faba55c"
+   }
   },
   {
    "id": "shadow-clones",
@@ -1770,7 +3330,17 @@
     "copies",
     "summon"
    ],
-   "file": "layers/abilities/shadow-clones.svg"
+   "file": "layers/abilities/shadow-clones.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.19,
+    "where": "square band 8px of 128",
+    "sha1": "1d2c90d1240167f6b259fc8f5edff7e5d72a8555"
+   }
   },
   {
    "id": "shadow-army",
@@ -1781,7 +3351,17 @@
     "many",
     "summon"
    ],
-   "file": "layers/abilities/shadow-army.svg"
+   "file": "layers/abilities/shadow-army.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.52,
+    "where": "square band 7px of 128",
+    "sha1": "e47b6f981b5e54d2f43da393196b6663901f5774"
+   }
   },
   {
    "id": "night-strike",
@@ -1792,7 +3372,17 @@
     "dagger",
     "leap"
    ],
-   "file": "layers/abilities/night-strike.svg"
+   "file": "layers/abilities/night-strike.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.47,
+    "where": "square band 5px of 128",
+    "sha1": "094d47c6a7af7e576cc134f8d22d2b568e4c7858"
+   }
   },
   {
    "id": "death-mark",
@@ -1803,7 +3393,17 @@
     "target",
     "curse"
    ],
-   "file": "layers/abilities/death-mark.svg"
+   "file": "layers/abilities/death-mark.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.31,
+    "where": "square band 5px of 128",
+    "sha1": "d717ff750d443cd44ee1fb96d6015bfd92b6f1e5"
+   }
   },
   {
    "id": "death-sentence",
@@ -1813,7 +3413,17 @@
     "execute",
     "grave"
    ],
-   "file": "layers/abilities/death-sentence.svg"
+   "file": "layers/abilities/death-sentence.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.63,
+    "where": "square band 5px of 128",
+    "sha1": "3d28e06b73d0c0f95a5a8b68694cdbcdcc18f593"
+   }
   },
   {
    "id": "bone-spikes",
@@ -1824,7 +3434,17 @@
     "spikes",
     "ground"
    ],
-   "file": "layers/abilities/bone-spikes.svg"
+   "file": "layers/abilities/bone-spikes.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.36,
+    "where": "circle radius 55px of 128",
+    "sha1": "bd2edb70ec3a980f008bd4dc54cdbf5070070f92"
+   }
   },
   {
    "id": "raise-skeleton",
@@ -1835,7 +3455,17 @@
     "summon",
     "raise"
    ],
-   "file": "layers/abilities/raise-skeleton.svg"
+   "file": "layers/abilities/raise-skeleton.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.34,
+    "where": "square band 5px of 128",
+    "sha1": "90cde2f6dd55c56e2f62ffb9c466bbf13e43c6a5"
+   }
   },
   {
    "id": "bone-spear",
@@ -1846,7 +3476,17 @@
     "spear",
     "line"
    ],
-   "file": "layers/abilities/bone-spear.svg"
+   "file": "layers/abilities/bone-spear.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.42,
+    "where": "square band 1px of 128",
+    "sha1": "2212c363ea9386f55b796972f944b83549a65081"
+   }
   },
   {
    "id": "corpse-explosion",
@@ -1857,7 +3497,17 @@
     "corpse",
     "area"
    ],
-   "file": "layers/abilities/corpse-explosion.svg"
+   "file": "layers/abilities/corpse-explosion.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "circle radius 34px of 128",
+    "sha1": "8e80695c16c219d7b5baecbb4df2d9de74cc3bf5"
+   }
   },
   {
    "id": "bone-nova",
@@ -1868,7 +3518,17 @@
     "nova",
     "around"
    ],
-   "file": "layers/abilities/bone-nova.svg"
+   "file": "layers/abilities/bone-nova.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.53,
+    "where": "square band 7px of 128",
+    "sha1": "cfd68205bad9bd79a026bb896f4c233d0f255ac9"
+   }
   },
   {
    "id": "grasping-dead",
@@ -1879,7 +3539,17 @@
     "grave",
     "snare"
    ],
-   "file": "layers/abilities/grasping-dead.svg"
+   "file": "layers/abilities/grasping-dead.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "circle radius 55px of 128",
+    "sha1": "d2ef590d16b1d868ff5ac1fb28c1238f2eea0eba"
+   }
   },
   {
    "id": "bone-armour",
@@ -1890,7 +3560,17 @@
     "ward",
     "armour"
    ],
-   "file": "layers/abilities/bone-armour.svg"
+   "file": "layers/abilities/bone-armour.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "circle radius 59px of 128",
+    "sha1": "bac3689aeaedace2aca216eb6d0bd6536c44ed9a"
+   }
   },
   {
    "id": "grave-army",
@@ -1901,7 +3581,17 @@
     "summon",
     "army"
    ],
-   "file": "layers/abilities/grave-army.svg"
+   "file": "layers/abilities/grave-army.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.5,
+    "where": "square band 15px of 128",
+    "sha1": "a7367d015511a073616d605be98e1a37393da18a"
+   }
   },
   {
    "id": "death-wave",
@@ -1912,7 +3602,17 @@
     "wave",
     "around"
    ],
-   "file": "layers/abilities/death-wave.svg"
+   "file": "layers/abilities/death-wave.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.44,
+    "where": "circle radius 39px of 128",
+    "sha1": "77b3c022812a5bfe0ea75023e6abdc30c8003015"
+   }
   },
   {
    "id": "wild-swing",
@@ -1922,7 +3622,17 @@
     "axe",
     "swing"
    ],
-   "file": "layers/abilities/wild-swing.svg"
+   "file": "layers/abilities/wild-swing.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.29,
+    "where": "circle radius 55px of 128",
+    "sha1": "61061ae42a1ee77d0027651ea9604363dcec59d5"
+   }
   },
   {
    "id": "savage-leap",
@@ -1932,7 +3642,17 @@
     "leap",
     "axe"
    ],
-   "file": "layers/abilities/savage-leap.svg"
+   "file": "layers/abilities/savage-leap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "circle radius 55px of 128",
+    "sha1": "4a4b411d7d5f183dec5b2460cafaf7396e9a6c35"
+   }
   },
   {
    "id": "rampage",
@@ -1943,7 +3663,17 @@
     "fists",
     "around"
    ],
-   "file": "layers/abilities/rampage.svg"
+   "file": "layers/abilities/rampage.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.26,
+    "where": "square band 3px of 128",
+    "sha1": "43131095afdfbf26f09bbf34b1ff0a933fcbf4f2"
+   }
   },
   {
    "id": "bull-rush",
@@ -1953,7 +3683,17 @@
     "bull",
     "dash"
    ],
-   "file": "layers/abilities/bull-rush.svg"
+   "file": "layers/abilities/bull-rush.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "circle radius 43px of 128",
+    "sha1": "efc80198a8b0ff78147a9deb9f3b1582735c54ef"
+   }
   },
   {
    "id": "blood-frenzy",
@@ -1964,7 +3704,17 @@
     "frenzy",
     "buff"
    ],
-   "file": "layers/abilities/blood-frenzy.svg"
+   "file": "layers/abilities/blood-frenzy.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "square band 6px of 128",
+    "sha1": "6a56f99ff4b8df39a3fe2242e49d3787969f380e"
+   }
   },
   {
    "id": "battle-roar",
@@ -1975,7 +3725,17 @@
     "helm",
     "around"
    ],
-   "file": "layers/abilities/battle-roar.svg"
+   "file": "layers/abilities/battle-roar.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.17,
+    "where": "square band 12px of 128",
+    "sha1": "b1a6bc2389f578a90fdcd2c4d0455f7cb4838bec"
+   }
   },
   {
    "id": "earth-splitter",
@@ -1986,7 +3746,17 @@
     "crack",
     "line"
    ],
-   "file": "layers/abilities/earth-splitter.svg"
+   "file": "layers/abilities/earth-splitter.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "square band 3px of 128",
+    "sha1": "6d1430573bc0fad8bb3f888b57c766ffaeca7daf"
+   }
   },
   {
    "id": "blood-storm",
@@ -1997,7 +3767,17 @@
     "spin",
     "around"
    ],
-   "file": "layers/abilities/blood-storm.svg"
+   "file": "layers/abilities/blood-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.74,
+    "where": "circle radius 55px of 128",
+    "sha1": "e4a2975518eca9304de58363499ef30b9f2fc5f8"
+   }
   },
   {
    "id": "palm-strike",
@@ -2007,7 +3787,17 @@
     "palm",
     "strike"
    ],
-   "file": "layers/abilities/palm-strike.svg"
+   "file": "layers/abilities/palm-strike.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.27,
+    "where": "circle radius 36px of 128",
+    "sha1": "f5e95fc045e6aa64872b52435bf517d68e852bcc"
+   }
   },
   {
    "id": "spinning-kick",
@@ -2018,7 +3808,17 @@
     "spin",
     "around"
    ],
-   "file": "layers/abilities/spinning-kick.svg"
+   "file": "layers/abilities/spinning-kick.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 23,
+    "pick": "r2"
+   },
+   "check": {
+    "ring": 0.68,
+    "where": "square band 8px of 128",
+    "sha1": "5cd853fe8b7acacbd60815822ee61d96ca520fa4"
+   }
   },
   {
    "id": "flying-kick",
@@ -2028,7 +3828,17 @@
     "kick",
     "leap"
    ],
-   "file": "layers/abilities/flying-kick.svg"
+   "file": "layers/abilities/flying-kick.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.32,
+    "where": "circle radius 55px of 128",
+    "sha1": "3f5dfee19b4f1b26dbd0e8f9fd3cfb979211d44a"
+   }
   },
   {
    "id": "rushing-fist",
@@ -2038,7 +3848,17 @@
     "fist",
     "dash"
    ],
-   "file": "layers/abilities/rushing-fist.svg"
+   "file": "layers/abilities/rushing-fist.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.27,
+    "where": "circle radius 38px of 128",
+    "sha1": "8a77844900a636f5f9bfb15d7f7ac66a44c990c9"
+   }
   },
   {
    "id": "staff-sweep",
@@ -2048,7 +3868,17 @@
     "staff",
     "sweep"
    ],
-   "file": "layers/abilities/staff-sweep.svg"
+   "file": "layers/abilities/staff-sweep.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.16,
+    "where": "square band 7px of 128",
+    "sha1": "6fe4fb0de865f9569eaeb94cfb6e30b5bf2faf57"
+   }
   },
   {
    "id": "inner-speed",
@@ -2059,7 +3889,17 @@
     "buff",
     "wing"
    ],
-   "file": "layers/abilities/inner-speed.svg"
+   "file": "layers/abilities/inner-speed.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.36,
+    "where": "square band 3px of 128",
+    "sha1": "e15838f51a95c0c24b36ce82dcd4e9759c5b0bb1"
+   }
   },
   {
    "id": "earth-stomp",
@@ -2070,7 +3910,17 @@
     "ground",
     "around"
    ],
-   "file": "layers/abilities/earth-stomp.svg"
+   "file": "layers/abilities/earth-stomp.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.26,
+    "where": "circle radius 38px of 128",
+    "sha1": "9c4be00a5ce30d1961983e7d2ee36aa4ac8205d3"
+   }
   },
   {
    "id": "hundred-fists",
@@ -2080,7 +3930,17 @@
     "fists",
     "flurry"
    ],
-   "file": "layers/abilities/hundred-fists.svg"
+   "file": "layers/abilities/hundred-fists.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.21,
+    "where": "circle radius 55px of 128",
+    "sha1": "daac18703089d0c0ab6d8f2a8f875e1781cfd621"
+   }
   },
   {
    "id": "thunder-kick",
@@ -2091,7 +3951,17 @@
     "bolt",
     "leap"
    ],
-   "file": "layers/abilities/thunder-kick.svg"
+   "file": "layers/abilities/thunder-kick.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.34,
+    "where": "square band 15px of 128",
+    "sha1": "0028bc34b5cb0eb55f5aeff368531b8303a292b1"
+   }
   },
   {
    "id": "flurry",
@@ -2101,7 +3971,17 @@
     "thrusts",
     "rapier"
    ],
-   "file": "layers/abilities/flurry.svg"
+   "file": "layers/abilities/flurry.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.16,
+    "where": "circle radius 32px of 128",
+    "sha1": "213edc24698c0cb2097ce2d3ed54153eb55150cd"
+   }
   },
   {
    "id": "lunge",
@@ -2112,7 +3992,17 @@
     "dash",
     "rapier"
    ],
-   "file": "layers/abilities/lunge.svg"
+   "file": "layers/abilities/lunge.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.11,
+    "where": "square band 15px of 128",
+    "sha1": "200286c33dea9260a4ee2d5c1a3751503ff5e324"
+   }
   },
   {
    "id": "blade-dance",
@@ -2123,7 +4013,17 @@
     "spin",
     "around"
    ],
-   "file": "layers/abilities/blade-dance.svg"
+   "file": "layers/abilities/blade-dance.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.44,
+    "where": "square band 12px of 128",
+    "sha1": "df28788d816bc83732c0ce9fe0d1c1ec9bdb5c28"
+   }
   },
   {
    "id": "disarm",
@@ -2132,7 +4032,17 @@
    "tags": [
     "disarm"
    ],
-   "file": "layers/abilities/disarm.svg"
+   "file": "layers/abilities/disarm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.24,
+    "where": "circle radius 34px of 128",
+    "sha1": "a62bca1870321534397f04199378003fc1eb4b09"
+   }
   },
   {
    "id": "grand-flourish",
@@ -2142,7 +4052,17 @@
     "flourish",
     "around"
    ],
-   "file": "layers/abilities/grand-flourish.svg"
+   "file": "layers/abilities/grand-flourish.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.12,
+    "where": "circle radius 54px of 128",
+    "sha1": "10e0e6a183dbe0ae32579735c9e49bbee6f8973a"
+   }
   },
   {
    "id": "deadly-lunge",
@@ -2153,7 +4073,17 @@
     "kill",
     "dash"
    ],
-   "file": "layers/abilities/deadly-lunge.svg"
+   "file": "layers/abilities/deadly-lunge.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.24,
+    "where": "circle radius 32px of 128",
+    "sha1": "835e31ec908828d82f4d56feb56737ac0f9adb50"
+   }
   },
   {
    "id": "perfect-cut",
@@ -2163,7 +4093,17 @@
     "cut",
     "katana"
    ],
-   "file": "layers/abilities/perfect-cut.svg"
+   "file": "layers/abilities/perfect-cut.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.31,
+    "where": "circle radius 33px of 128",
+    "sha1": "bb8b41171f499eb68da6107ea0360b45b29ac6af"
+   }
   },
   {
    "id": "sweeping-blow",
@@ -2173,7 +4113,17 @@
     "sweep",
     "around"
    ],
-   "file": "layers/abilities/sweeping-blow.svg"
+   "file": "layers/abilities/sweeping-blow.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.46,
+    "where": "circle radius 33px of 128",
+    "sha1": "0bccd0fc77ad54f39061312d23f6d82dab8b8408"
+   }
   },
   {
    "id": "rising-slash",
@@ -2184,7 +4134,17 @@
     "up",
     "line"
    ],
-   "file": "layers/abilities/rising-slash.svg"
+   "file": "layers/abilities/rising-slash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "square band 6px of 128",
+    "sha1": "002321a59b27ff9a8f387b29032aa2ea394933ac"
+   }
   },
   {
    "id": "hundred-cuts",
@@ -2194,7 +4154,17 @@
     "cuts",
     "flurry"
    ],
-   "file": "layers/abilities/hundred-cuts.svg"
+   "file": "layers/abilities/hundred-cuts.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.5,
+    "where": "circle radius 37px of 128",
+    "sha1": "3e87170995d7f18d091bc966213fe8772d6b8dcf"
+   }
   },
   {
    "id": "battle-stance",
@@ -2204,7 +4174,17 @@
     "stance",
     "buff"
    ],
-   "file": "layers/abilities/battle-stance.svg"
+   "file": "layers/abilities/battle-stance.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "circle radius 34px of 128",
+    "sha1": "53ab8daa59a0bda0c6cd15d55666b05b910a1219"
+   }
   },
   {
    "id": "final-blow",
@@ -2214,7 +4194,17 @@
     "execute",
     "strike"
    ],
-   "file": "layers/abilities/final-blow.svg"
+   "file": "layers/abilities/final-blow.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.28,
+    "where": "circle radius 58px of 128",
+    "sha1": "476352f0a8088e2f5a9bf8df9a05cf16d943f766"
+   }
   },
   {
    "id": "whirling-steel",
@@ -2225,7 +4215,17 @@
     "blades",
     "around"
    ],
-   "file": "layers/abilities/whirling-steel.svg"
+   "file": "layers/abilities/whirling-steel.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.87,
+    "where": "circle radius 55px of 128",
+    "sha1": "8cb9e460887993ddc04bcb1aa366a50c2bc5f4d7"
+   }
   },
   {
    "id": "scatter-shot",
@@ -2235,7 +4235,17 @@
     "spread",
     "crossbow"
    ],
-   "file": "layers/abilities/scatter-shot.svg"
+   "file": "layers/abilities/scatter-shot.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.16,
+    "where": "circle radius 40px of 128",
+    "sha1": "05418dae81a3253ff62276e4f0656d265c5e1b5a"
+   }
   },
   {
    "id": "iron-net",
@@ -2245,7 +4255,17 @@
     "net",
     "snare"
    ],
-   "file": "layers/abilities/iron-net.svg"
+   "file": "layers/abilities/iron-net.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.36,
+    "where": "square band 4px of 128",
+    "sha1": "1d3c01229f875549028f47649726cdbdc7b33108"
+   }
   },
   {
    "id": "chain-hook",
@@ -2256,7 +4276,17 @@
     "pull",
     "line"
    ],
-   "file": "layers/abilities/chain-hook.svg"
+   "file": "layers/abilities/chain-hook.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.44,
+    "where": "circle radius 43px of 128",
+    "sha1": "90323dc9a6f5b1ee57a523baf9580a598840d82b"
+   }
   },
   {
    "id": "combat-roll",
@@ -2266,7 +4296,17 @@
     "roll",
     "dodge"
    ],
-   "file": "layers/abilities/combat-roll.svg"
+   "file": "layers/abilities/combat-roll.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "square band 6px of 128",
+    "sha1": "14ff4b66c7d7ffb3ef1a6272ef023a2106104cb0"
+   }
   },
   {
    "id": "bolt-storm",
@@ -2277,7 +4317,17 @@
     "rain",
     "area"
    ],
-   "file": "layers/abilities/bolt-storm.svg"
+   "file": "layers/abilities/bolt-storm.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.16,
+    "where": "square band 12px of 128",
+    "sha1": "5189ec18bd4a82740ed125082669e46294014c30"
+   }
   },
   {
    "id": "clockwork-bolt",
@@ -2287,7 +4337,17 @@
     "gear",
     "bolt"
    ],
-   "file": "layers/abilities/clockwork-bolt.svg"
+   "file": "layers/abilities/clockwork-bolt.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.25,
+    "where": "square band 9px of 128",
+    "sha1": "3d572ff359b0111200250051c6dd0e65086486be"
+   }
   },
   {
    "id": "sentry-turret",
@@ -2297,7 +4357,17 @@
     "turret",
     "summon"
    ],
-   "file": "layers/abilities/sentry-turret.svg"
+   "file": "layers/abilities/sentry-turret.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "circle radius 52px of 128",
+    "sha1": "e7059939e93f3f8cab9b5f613a32d51d9581f8c5"
+   }
   },
   {
    "id": "junk-toss",
@@ -2307,7 +4377,17 @@
     "scrap",
     "throw"
    ],
-   "file": "layers/abilities/junk-toss.svg"
+   "file": "layers/abilities/junk-toss.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.16,
+    "where": "circle radius 37px of 128",
+    "sha1": "4f0a5b66e12611c1af26d7c21a8694d64427366e"
+   }
   },
   {
    "id": "storm-volley",
@@ -2318,7 +4398,17 @@
     "bolt",
     "area"
    ],
-   "file": "layers/abilities/storm-volley.svg"
+   "file": "layers/abilities/storm-volley.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "circle radius 40px of 128",
+    "sha1": "9542090783a363b7a12c0fd0bbd0acf20e4d78c3"
+   }
   },
   {
    "id": "finishing-cut",
@@ -2329,7 +4419,17 @@
     "cross",
     "slash"
    ],
-   "file": "layers/abilities/finishing-cut.svg"
+   "file": "layers/abilities/finishing-cut.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.34,
+    "where": "square band 12px of 128",
+    "sha1": "6643fa99f5fc0306d9c7ba826aa0d254e2789927"
+   }
   },
   {
    "id": "silent-leap",
@@ -2339,7 +4439,17 @@
     "leap",
     "quiet"
    ],
-   "file": "layers/abilities/silent-leap.svg"
+   "file": "layers/abilities/silent-leap.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.0,
+    "where": "square band 2px of 128",
+    "sha1": "5b2986f125df1dc23216f05fb2be24dc048f019b"
+   }
   },
   {
    "id": "star-dart",
@@ -2349,7 +4459,17 @@
     "star",
     "bolt"
    ],
-   "file": "layers/abilities/star-dart.svg"
+   "file": "layers/abilities/star-dart.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.68,
+    "where": "square band 6px of 128",
+    "sha1": "67db37bada3e470c43eb8d8d158a5ab0341a19c0"
+   }
   },
   {
    "id": "falling-star",
@@ -2360,7 +4480,17 @@
     "fall",
     "area"
    ],
-   "file": "layers/abilities/falling-star.svg"
+   "file": "layers/abilities/falling-star.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 11,
+    "pick": "r1"
+   },
+   "check": {
+    "ring": 0.62,
+    "where": "square band 6px of 128",
+    "sha1": "d612de14a23deaea1ac10ed92c31eed8faf5ad11"
+   }
   },
   {
    "id": "star-slash",
@@ -2370,7 +4500,17 @@
     "slash",
     "star"
    ],
-   "file": "layers/abilities/star-slash.svg"
+   "file": "layers/abilities/star-slash.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.36,
+    "where": "circle radius 40px of 128",
+    "sha1": "eec9f1acba94495c6416864b913861a618f26957"
+   }
   },
   {
    "id": "comet-rush",
@@ -2380,7 +4520,18 @@
     "comet",
     "dash"
    ],
-   "file": "layers/abilities/comet-rush.svg"
+   "file": "layers/abilities/comet-rush.webp",
+   "painted": {
+    "model": "fal-ai/flux/dev",
+    "seed": 7,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.28,
+    "where": "square band 11px of 128",
+    "sha1": "32a436534bceaa0c2bbada96d28c391c8f813f05"
+   }
   }
- ]
+ ],
+ "ringLimit": 3.0
 }

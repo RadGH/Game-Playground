@@ -58,8 +58,8 @@
       { "npc": "elder_maren", "at": [-309.6, -15.4], "face": 0, "idle": "elder" },
       { "npc": "brother_tobin", "at": [-249.2, -19.6], "face": -0.72, "idle": "priest" },
       { "npc": "captain_edda", "at": [-232.4, -7.6], "face": 1.31, "idle": "guard" },
-      { "npc": "sergeant_holt", "at": [-228.6, 19.4], "face": 0.67, "idle": "trainer" },
-      { "npc": "ser_dario", "at": [-221.4, 25.6], "face": -2.26, "idle": "trainer" },
+      { "npc": "sergeant_holt", "at": [-216.4, 28.3], "face": 0.67, "idle": "trainer", "_why": "owner #252 (2026-12-03): the training yard moved ~15 m off Well Lane (the Weapons Master and his rack stood on the road)" },
+      { "npc": "ser_dario", "at": [-209.2, 34.5], "face": -2.26, "idle": "trainer" },
       { "npc": "magister_oriel", "at": [-323.6, -12.8], "face": 1.57, "idle": "mage" },
       { "npc": "stable_corwin", "at": [-217.6, 3.6], "face": 0.75, "idle": "groom" },
       { "npc": "wren_ashby", "at": [-280.2, -49.6], "face": 3.14, "idle": "watcher" },
@@ -69,9 +69,9 @@
       { "kind": "bench", "at": [-263.2, -10.4], "facing": 1.57 },
       { "kind": "bench", "at": [-258.6, -5.2], "facing": 0 },
       { "kind": "banner", "at": [-249.5, -11.5], "facing": -1.57 },
-      { "kind": "dummy", "at": [-226.2, 22.4], "facing": 0.75 },
-      { "kind": "dummy", "at": [-223.6, 23.8], "facing": -2.4 },
-      { "kind": "rack", "at": [-229.6, 24.2], "facing": 2.2 }
+      { "kind": "dummy", "at": [-214, 31.3], "facing": 0.75 },
+      { "kind": "dummy", "at": [-211.4, 32.7], "facing": -2.4 },
+      { "kind": "rack", "at": [-217.4, 33.1], "facing": 2.2 }
     ],
     "stops": [
       { "at": [-258.5, -6.3], "kind": "square", "face": 3.14 },

@@ -84,3 +84,10 @@
 /* stack count bottom right */
 .ik > .ik-cnt { right: 9%; bottom: 7%; color: #fff; font-size: max(9px, calc(var(--ik-size) * .27)); text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 2px #000; }
 @media (prefers-reduced-motion: reduce) { .is-channeling .ik-inner, .ik-sweep, .ik-glint { animation: none; } }
+/* a painted ability picture (kind 'picture', K7b 2026-12-04): the painting fills the box as is — rounded corners are the
+   only shape it gets (= PICTURE_RADIUS in js/iconkit.js). No plate, frame, ring or glow: the owner does not want UI
+   chrome on ability icons. Cooldown, washes and cast bars still sit on top as game UI. */
+.ik-picture { border-radius: 12%; overflow: hidden; }
+.ik-picture > .ik-clip, .ik-picture > .ik-fx, .ik-picture .ik-fade > .ik-clip, .ik-picture .ik-fade > .ik-fx { -webkit-mask: none; mask: none; border-radius: inherit; overflow: hidden; }
+.ik-picture .ik-glyph img { object-fit: cover; }
+.ik-picture.is-passive .ik-fade { filter: saturate(.75) brightness(.92); }

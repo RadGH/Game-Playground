@@ -650,7 +650,7 @@ stalls, shops }]` so a game knows where its traders go.
 | `houses[].front` | description / house record | metres of front yard before it (the kit planner sets it; a one-storey shop then hangs its sign from a post) |
 | `hk.market(spec)` | entry point | one market square |
 | `hk.names()` | entry point | + `fences`, `marketCentres`, `marketSurfaces`, `marketGoods` |
-| `colliderOf(kind, S)`, `boxesOverlap(a, b)`, `planMarket(m, S, opts)` | `js/layout.js` | a prop's collider (stalls / cross from their own sizes), box overlap, the square on its own |
+| `colliderOf(kind, S)`, `fenceBox(f, S, groundAt)`, `boxesOverlap(a, b)`, `planMarket(m, S, opts)` | `js/layout.js` | a prop's collider (stalls / cross from their own sizes; street lamps since 2026-12-04), a fence run's collision box (every kind solid — for a game that lays out its own fences), box overlap, the square on its own |
 | `goodsParts`, `signX`, `signPost` | `js/describe.js` | goods on a counter; where a sign hangs; does it hang from a post |
 
 New knobs (all read — `tests/describe.test.mjs` moves each one): `streetPlan` (lane, front, frontMin, path, pathWidth,
@@ -975,7 +975,7 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | Path | What |
 |---|---|
 | `js/housekit.js` | **the public entry point**: createHouseKit → build / house / street / bridge / names |
-| `js/layout.js` | pure: describeLayout, planStreet (+ curved streets, fit, cells, coreAt for a game's own map), **planMarket**, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, **colliderOf**, **boxesOverlap**, insideBox, toWorld |
+| `js/layout.js` | pure: describeLayout, planStreet (+ curved streets, fit, cells, coreAt for a game's own map), **planMarket**, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, **colliderOf**, **fenceBox**, **boxesOverlap**, insideBox, toWorld |
 | `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
 | `js/roofs.js` | pure: **roof shapes** (shallow, flat + patio, mansard, saltbox, cross, turret) and the dressings (barrel tiles, sod tufts) — describeRoofShape, roofShapeOf, pickRoofShape, roofDressing, slopeSlab |
 | `js/trades.js` | pure: **trades & farm pieces** (TRADE_PROPS, their colliders tradePropBoxes) and **workyards** (industryList, planWorkyard) with `data/styles.json industry` |

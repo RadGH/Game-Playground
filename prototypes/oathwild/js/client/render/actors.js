@@ -93,6 +93,12 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   const queue = [];
   const pump = () => { while (loading < 3 && queue.length) { const job = queue.shift(); loading++; job().finally(() => { loading--; pump(); }); } };
   const later = job => { queue.push(job); pump(); };
+  // Tabard bodies are built one at a time, each starting on a fresh frame and yielding a frame between its heavy steps
+  // (createTabard pace): a crowd coming into view costs a few ms a frame instead of 100-230 ms frames, up to three at
+  // once (lag report #261). My own body skips the line.
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+  let buildChain = Promise.resolve();
+  const oneAtATime = fn => { const p = buildChain.then(nextFrame).then(fn); buildChain = p.catch(() => {}); return p; };
 
   async function falBody(spec) {
     const c = spec.critter ? await createCritter(spec.critter) : await createFalCharacter(spec.body);
@@ -245,10 +251,11 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     later(async () => {
       try {
         // my own cape on the fine cloth grid; everyone else's on the crowd grid (Tabard cloth v2)
-        const t = await createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', ...(a.npc ? {} : { ...bannerOf(look), ...displayOfLook(look) }) });   // a hero's banner + helmet / cape / face cover (saved look preset)
+        const make = () => createTabard({ body: look.body === 'female' ? 'female' : 'male', items, look, clip: 'idle', clothDetail: a.isMe ? 'high' : 'low', pace: a.isMe ? null : nextFrame, ...(a.npc ? {} : { ...bannerOf(look), ...displayOfLook(look) }) });
+        const t = await (a.isMe ? make() : oneAtATime(make));   // a hero's banner + helmet / cape / face cover (saved look preset)
         t.isTabard = true;
         if (!a.npc) { await giveExtras(t).catch(e => console.warn('hero clips', e?.message || e)); setDual(t, dualOf(info)); }   // heroes: Tabard's extra clips (render/hero-anims.js)
-        if (!a.isMe) await warmed(t.group);                  // (see warmed(): townsfolk and other heroes never freeze a frame)
+        await warmed(t.group);                               // (see warmed(): townsfolk, other heroes and my own body never freeze a frame)
         if (!actors.has(a.id) || !a.tabardPending) { t.dispose?.(); return; }   // gone, or handed back while it loaded
         tabardsLive++;
         a.body = t; a.height = 1.8; a.clip = null;

@@ -15,6 +15,8 @@ import { SLOTS, PIECES, COLOURS, TAGS, POSES, RACES, dressedAvatar, worn, themeF
 const CURTAIN = { fancy: ['#8a1830', '#c8304a'], spooky: ['#3a1f5c', '#6a3a9a'], wild: ['#2f5a1f', '#4f8a2f'], cosy: ['#7a4a22', '#b0703a'],
   magic: ['#1f2f7a', '#3f5ac0'], mighty: ['#5a5f6a', '#8a96a4'], sunny: ['#c8701a', '#f2a63a'], silly: ['#b02a7a', '#e85aa8'] };
 const RULE_TEXT = { theme: 'the most pieces that fit the theme', match: 'the most pieces in one colour', rainbow: 'the most different colours' };
+/** Report #51: the phone layout of the vote / reveal cards (the same media query as style.css). */
+const COMPACT = typeof matchMedia === 'function' ? matchMedia('(max-width: 520px), (max-height: 520px)') : { matches: false };
 const WALK_T = 3.2;                                     // seconds of walking before the pose (the sim gives each model 5.5)
 // the line-up at the back, left to right by look number, leaving the middle free for whoever walks out next
 const LINE_X = { 1: [-1.35], 2: [-1.35, 1.35], 3: [-2.7, -1.35, 1.35], 4: [-2.7, -1.35, 1.35, 2.7] }, LINE_Z = -4.1, START_Z = -5.6, END_Z = 1.2;
@@ -152,8 +154,8 @@ export function createView(ctx) {
   function buildGallery(list) {
     $('.ck-cards').innerHTML = list.map((s, i) => `
       <button class="ck-card" data-vote="${i}"><i class="ck-ribbon">Judge's ribbon</i><span class="ck-no">Look ${i + 1}${byPid.get(s.pid) ? ' · ' + esc(byPid.get(s.pid).name) : ''}</span>
-        <em class="ck-flag"></em><span class="ck-pic">${doll(s.m, s.o, 120, s.pid)}</span>
-        <span class="ck-fits">${themeFit(theme, s.o)} fit · ${s.o.length} pieces</span>
+        <span class="ck-pic">${doll(s.m, s.o, 120, s.pid)}</span>
+        <span class="ck-meta"><em class="ck-flag"></em><span class="ck-fits">${themeFit(theme, s.o)} fit · ${s.o.length} piece${s.o.length === 1 ? '' : 's'}</span></span>
         <span class="ck-by"></span><span class="ck-vt"></span><strong class="ck-pts"></strong></button>`).join('');
     cards = [...ui.querySelectorAll('.ck-card')];
     $('.ck-both').hidden = !(players.length === 2 && !init.solo && !watching);
@@ -218,7 +220,7 @@ export function createView(ctx) {
       }
       if (g.phase === 'runway' && show) {
         $('.ck-runno').textContent = `Look ${walk + 1} of ${show.length}${byPid.get(show[walk].pid) ? ' · ' + byPid.get(show[walk].pid).name : ''}`;
-        $('.ck-runpose').textContent = `${show[walk].o.length} pieces · ${themeFit(theme, show[walk].o)} fit the theme`;
+        $('.ck-runpose').textContent = `${show[walk].o.length} piece${show[walk].o.length === 1 ? '' : 's'} · ${themeFit(theme, show[walk].o)} fit the theme`;
       }
       $('.ck-ghead').textContent = g.phase === 'vote' ? (watching ? `${g.voted.length} of ${players.length} have voted` : 'Which look wins?') : g.phase === 'reveal' ? (init.solo ? 'The judge has scored your look' : 'The votes are in!') : '';
       if (g.reveal) paintReveal(g.reveal, g.scores);
@@ -252,7 +254,8 @@ export function createView(ctx) {
       else if (phase === 'vote' || phase === 'reveal') aim('line', { cx: 0, cz: LINE_Z + 0.3, hw: 3.1, hd: 1.3 });
       spotG.visible = !!lit;
       if (lit) spotG.position.set(lit.group.position.x, 0, lit.group.position.z);
-      for (let i = 0; i < tags.length; i++) if (tags[i]) tags[i].el.style.visibility = phase === 'vote' || phase === 'reveal' ? '' : 'hidden';
+      const tagsOn = (phase === 'vote' || phase === 'reveal') && !COMPACT.matches;   // report #51: a phone's cards cover the stage and carry the names
+      for (let i = 0; i < tags.length; i++) if (tags[i]) tags[i].el.style.visibility = tagsOn ? '' : 'hidden';
     },
     dispose() { for (const t of tags) t?.remove(); curtainTex.dispose(); },
   };

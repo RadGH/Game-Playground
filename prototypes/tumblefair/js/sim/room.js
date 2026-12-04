@@ -111,6 +111,8 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const people = () => [...members.values()].filter(m => !m.cpu);
   const humansActive = () => active().filter(m => !m.cpu);
   const cpusIn = () => seated().some(isCpu);
+  /** People here who have no seat yet (they joined mid-match and watch until a seat frees up). */
+  const waiting = () => people().filter(m => m.seat == null && !m.display && m.connected);
   const freeSeat = () => { for (let s = 0; s < MAX_SEATS; s++) if (![...members.values()].some(m => m.seat === s)) return s; return null; };
   const pub = m => ({ pid: m.pid, name: m.name, look: m.look, costume: costumeOk(m.costume) ? m.costume : 'cos_none', seat: m.seat, ready: m.ready, on: m.connected, display: m.display, wait: m.seat == null && !m.display, ...(m.cpu ? { cpu: m.cpu.skill } : {}), ...(!m.cpu && !m.display && m.token ? profiles?.badge?.(m.token) || {} : {}) });   // M7: Fair Pass level + name plate
   const send = (m, obj) => { if (m.connected && m.send) m.send(JSON.stringify(obj)); };
@@ -118,7 +120,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   function roomMsg(m) {
     return { t: 'room', code, phase, host: hostPid, owner: ownerPid, guestHost: ownerPid != null ? guestHost : undefined, you: m.pid, opts, fresh: freshNow() || {}, season: (match?.mode ?? opts.mode) === 'golf' ? null : season(), dateSeason: seasonByDate(date()), members: [...members.values()].map(pub),
       kickVote: kickVote ? { target: kickVote.target, yes: [...kickVote.by], need: kickNeed() } : null,
-      match: match ? { mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal || 0, ribbonWorth: match.goal ? ribbonWorth() : 0, points: match.points, wins: match.wins, board: match.board ? match.board.view() : null, boardId: match.boardId || null, left: timeLeft(), quick: !!match.quick } : null,
+      match: match ? { mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal || 0, ribbonWorth: match.goal ? ribbonWorth() : 0, points: match.points, wins: match.wins, board: match.board ? match.board.view() : null, boardId: match.boardId || null, left: timeLeft(), quick: !!match.quick, solo: !!match.solo } : null,
       ...(phase === 'lobby' ? { est: estimates() } : {}), ...(phase === 'final' && again.size ? { again: [...again] } : {}) };
   }
   // Expansion 1 M2: how long things take, from the real timers (js/sim/match-time.js). Lobby: minutes for every choice.
@@ -193,6 +195,9 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (!m.cpu) syncCpus(true);
     pickHost(); syncRoom();
     if (!people().some(x => x.connected)) emptySince = emptySince ?? now();
+    // Report #52: the last seated person left a match (a solo practice, most often) while others wait to play: back to
+    // the lobby at once, so the next host can start the group game (it used to play the empty minigame out first)
+    if (match && phase !== 'lobby' && !seated().some(x => !x.cpu) && waiting().length) { log('match.empty', { code }); toLobby(); }
   }
   /**
    * Expansion 1 M1: in the lobby, seat as many CPUs as the host asked for that fit beside the people (people always come
@@ -284,7 +289,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (opts.teams && players.length === 3) return err(by, 'teams', 'Teams need 2 or 4 players (red + green against blue + pink).');
     const goal = opts.mode === 'board' && opts.goal > 0 ? opts.goal : 0;
     match = { mode: opts.mode, round: 0, rounds: opts.mode === 'endless' || opts.mode === 'custom' || goal ? null : opts.rounds, goal, points: {}, wins: {}, played: [], board: null, lastGame: null, teams: opts.teams ? {} : null,
-      startedAt: now(), quick: !!quickNext, again: !!againNext, reel: { games: [], swings: [], wheel: [] } };   // M2: what the highlight reel is built from
+      startedAt: now(), solo: players.length === 1, quick: !!quickNext, again: !!againNext, reel: { games: [], swings: [], wheel: [] } };   // M2: what the highlight reel is built from
     quickNext = false; againNext = false; again.clear();
     match.pass = createPassMatch({ profiles, member: pid => members.get(pid), send, season: () => (match?.mode === 'golf' ? null : season()), mode: match.mode });   // M7
     if (match.teams) for (const m of players) match.teams[m.pid] = m.seat % 2;
@@ -295,7 +300,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       match.boardId = data.boards[opts.board] ? opts.board : 'fairground';
       match.board = createBoardMatch({ def: data.boards[match.boardId], chance: seasonal(data.chance, season()), order: players.map(m => m.pid), rng: rng.fork(), names, moves: opts.moves, away, slow: opts.timers === 'relaxed' ? RELAXED : 1, emit: ev => { noteBoard(ev); cast({ t: 'bd', ...ev }); } });
     }
-    if (match.mode === 'story') { if (!data.story) { match = null; return err(by, 'story', 'Story Night is not available here.'); } match.story = createStoryRun({ data: data.story, arcId: opts.arc, beats: opts.rounds, rng: rng.fork(), cpuRng, now, match, seated, setPhase, cast, gamesFor: n => gamesFor(n), startGame: id => { promote(); startGame(id); }, finish, times: T(), slow: opts.timers === 'relaxed' ? RELAXED : 1, log }); }   // M8
+    if (match.mode === 'story') { if (!data.story) { match = null; return err(by, 'story', 'Story Night is not available here.'); } match.story = createStoryRun({ data: data.story, arcId: opts.arc, beats: opts.rounds, rng: rng.fork(), cpuRng, now, match, seated, setPhase, cast, gamesFor: n => gamesFor(n), startGame: id => { if (soloJoined()) return toLobby(); promote(); startGame(id); }, finish, times: T(), slow: opts.timers === 'relaxed' ? RELAXED : 1, log }); }   // M8
     log('match', { code, mode: match.mode, players: players.length });
     report('match', { mode: match.mode, players: players.length, cpus: players.filter(isCpu).length, cpuSkill: players.some(isCpu) ? opts.cpuSkill : null, teams: !!opts.teams, board: match.boardId || null, rounds: match.rounds, difficulty: opts.difficulty, pool: opts.pool.length, public: !!opts.public, quick: match.quick, again: match.again });
     nextRound();
@@ -307,7 +312,12 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const boardWorth = () => Object.fromEntries(match.board.S.order.map(pid => [pid, worthOf(pid)]));
   function noteSwings() { const was = match.reel.before || {}, now2 = boardWorth(); for (const pid of Object.keys(now2)) if (pid in was) match.reel.swings.push({ round: match.round, pid: +pid, d: now2[pid] - was[pid] }); match.reel.before = null; }
   const seasonal = (ch, s) => ({ ...ch, events: ch.events.filter(e => inSeason(e, s)), bulletins: (ch.bulletins || []).filter(e => inSeason(e, s)) });
+  /** Report #52: a solo practice match that someone has joined since (they wait for a seat). */
+  function soloJoined() { if (!match?.solo || !match.round || !waiting().length) return false; log('solo.joined', { code }); return true; }
   function nextRound() {
+    // Report #52: a solo practice ends after the minigame being played when someone has joined to play: everyone goes
+    // to the lobby together (before, the joiner watched the whole practice match, one minigame at a time)
+    if (soloJoined()) return toLobby();
     if (match.story) return match.story.resume();                                   // M8: the story decides what comes next
     if (match.mode === 'endless') {
       if (match.round >= ENDLESS.MAX) return finish();
@@ -352,6 +362,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const worthOf = pid => (match.board.S.tickets[pid] || 0) + (match.board.S.ribbons[pid] || 0) * ribbonWorth();
   const goalReached = () => match.board.S.order.some(pid => members.has(pid) && worthOf(pid) >= match.goal);
   function startVote() {
+    if (soloJoined()) return toLobby();            // the board's round is over: a joiner ends the practice here too
     promote();
     const n = active().length || 1;
     const pool = gamesFor(n);

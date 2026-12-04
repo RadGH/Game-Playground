@@ -423,9 +423,10 @@ body[data-phase=results] #game-ui > .game > * { visibility: hidden; }
 /* round 12 sweep: on a phone the ☰ and ! buttons sit in the top-right corner, and many screen games' title row
    (".xx-top": the title and the clock, centred) ran under them (Pattern Impostor, Circuit Scramble, Going Going Gone,
    Draw the Disaster…; some games had their own 36 px gap, some 96). One rule for all of them: the row keeps clear of
-   the corner and wraps rather than running under it. */
+   the corner and wraps rather than running under it. Report #51 (2026-12-04): the corner holds three buttons since the
+   chat button (report #34), ~104 px from the edge, so the row keeps 112 px clear (88 px let a clock touch the chat). */
 @media (max-width: 600px) {
-  #game-ui .game.kind-ui > [class$="-top"] { padding-right: 88px; padding-left: 8px; flex-wrap: wrap; row-gap: 4px; box-sizing: border-box; max-width: 100%; }
+  #game-ui .game.kind-ui > [class$="-top"] { padding-right: calc(var(--sr) + 112px); padding-left: 8px; flex-wrap: wrap; row-gap: 4px; box-sizing: border-box; max-width: 100%; }
 }
 /* round 12: the score bar is ONE row on every screen (it wrapped into two rows with just two players on a phone):
    it scrolls sideways if it must, and the chips shrink a little first */
@@ -509,3 +510,9 @@ body.has-clock #screen.vote, body.has-clock #screen.results { padding-top: calc(
 .final-go { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; width: 100%; }
 .final-go .btn.big { width: 100%; }
 .again-line:empty { display: none; }
+/* Report #52: someone joined while the host practises alone (top centre, clear of the thumb controls at the bottom) */
+.solobar { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 58px); transform: translateX(-50%); z-index: 60;
+  display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box;
+  background: var(--paper, #fff8ea); color: var(--ink, #2a1f14); border: 3px solid var(--ink, #2a1f14); border-radius: 14px; padding: 8px 12px; box-shadow: 0 4px 0 var(--ink, #2a1f14); font-size: 15px; text-align: center; }
+.solobar .btn { min-height: 44px; }
+.solobar .solo-x { min-width: 44px; font-size: 20px; padding: 0 10px; }

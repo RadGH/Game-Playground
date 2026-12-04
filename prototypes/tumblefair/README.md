@@ -1,6 +1,6 @@
 # Tumblefair
 
-> **Status:** live on tumblefair.games.radgh.com · 2026-11-21: two new minigames, Copycat Cha-Cha (copy the Dance Captain's routine on the beat) and Catapult Crossing (cross a staircase over a pit while a friend fires the catapult); plus the 2026-11-16 batch (live reports #47-#50 + the QA pass)
+> **Status:** live on tumblefair.games.radgh.com · 2026-12-04 (not published yet): live reports #51 (Costume Catwalk results on phones) and #52 (joining a friend's solo practice) fixed — see "Live reports #51-#52" · 2026-11-21: two new minigames, Copycat Cha-Cha (copy the Dance Captain's routine on the beat) and Catapult Crossing (cross a staircase over a pit while a friend fires the catapult); plus the 2026-11-16 batch (live reports #47-#50 + the QA pass)
 > **Play:** public https://tumblefair.games.radgh.com/ · LAN stable `http://<LAN IP>:8480/` · dev `:8483` (start it with `tools/game-servers.sh start tumblefair-dev`; local game servers are off by default)
 > **Next:** owner play-test of the two new games (pacing of Catapult Crossing with real catapult players: rounds run ~6-8 s with CPUs); then the next live reports (`tools/feedback-report.mjs` on the droplet)
 > **Parked:** the RPG one-shot mode and branching paths, more boards, tuning after real play (see "Not built yet" near the end)
@@ -1410,6 +1410,28 @@ All four from 2-person rooms (Rad + another person; no CPU fairgoers seated — 
   The class is checked for every minigame: `tests/no-cpu-entrants.test.js` plays each game with 2 and 3 people and
   fails if any reports a CPU entrant's score (`result().cpu`) or a solo `beat` — computer extras with 2+ people may be
   judges, targets to bump (Bumper Boats, Sled Bash) or a fill-in teammate (Court Clash), never rivals for the win.
+
+## Live reports #51-#52: catwalk results on phones, joining a solo practice (2026-12-04)
+
+- **#51 Costume Catwalk results didn't fit an iPhone.** The vote / reveal cards were ~290 px tall in two columns, so a
+  phone showed two of the four looks; the 3D name tags floated over the cards and your own card stayed see-through.
+  Now on a phone (max-width 520 px or max-height 520 px; `COMPACT` in `view.js` uses the same query) each look is a
+  compact row — picture, "Look N · name", fit / pieces, dresser chip, voters, points — one column upright, two columns
+  sideways. All four fit without scrolling from 360x640 to 430x932 and in landscape (the page still scrolls if needed,
+  nothing scrolls inside it); the 3D name tags are hidden there; "Best dressed!" and the judge's ribbon sit on the
+  card's top edge; your card is faded only while voting. `tests/catwalk-fit.spec.js` (a real 4-player match with 3
+  CPUs; the reveal is held still while 11 sizes are checked; screenshots `tests/shots/rep51-*`).
+- **#52 "Started a game early in solo, then couldn't join the group game; Ready did nothing."** Cause: a friend who
+  joined while the host played a solo practice had no seat ("Watching this one", no button) through every minigame of
+  that practice match; the host's menu had no way to stop a match (the server's `end` had no button), only Leave — and
+  leaving made the room play its empty minigame out for a minute with the friend unseated. Fix (`js/sim/room.js`):
+  a match started by one person with no CPUs is `match.solo`; when someone is waiting, it goes back to the lobby at the
+  next break (`soloJoined()` in `nextRound`, `startVote` and Story Night's next game), everyone seated; the last
+  seated person leaving a match with people waiting sends the room to the lobby at once; the host's ☰ menu has
+  **Stop practising / End the match** (`end`), and a bar on the host's screen names who joined with **Stop now — play
+  together**; the one waiting sees why (`watchNote()`). A match with CPU fairgoers is unchanged (the joiner takes a
+  seat at the next minigame). Tests: `tests/solo-join.test.js` (rules) and `tests/solo-join.spec.js` (host on a
+  desktop, friend on a phone: join mid-practice, stop it, both seated, the friend's Ready counts, 0 errors).
 
 ## CPU Fairgoers (Expansion 1, M1, 2026-11-07)
 

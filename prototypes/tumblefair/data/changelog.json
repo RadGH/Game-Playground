@@ -2,6 +2,17 @@
  "_doc": "Player-facing changelog for Tumblefair, newest first (shared/whats-new.js reads it). Append one entry at EVERY publish: plain language, what players will notice, no file names. `id` is stable and unique (date, plus a letter for a second publish that day).",
  "entries": [
   {
+   "id": "2026-12-04",
+   "date": "2026-12-04",
+   "title": "Joining a friend who is practising, and the catwalk results on phones",
+   "items": [
+    "👋 Join a friend who is practising alone and you no longer sit out their whole practice match: when their minigame ends you both go back to the lobby to play together, and your Ready button works.",
+    "⏹️ The host can stop a practice (or any match) for everyone from the ☰ menu, and a bar shows the host who has joined with a \"Stop now — play together\" button.",
+    "🚪 If the player practising leaves, the room goes straight back to the lobby for whoever is waiting.",
+    "👗 Costume Catwalk: the vote and the results fit a phone screen, upright or sideways. Every look is a neat row with its points, and names no longer float over the cards."
+   ]
+  },
+  {
    "id": "2026-11-21",
    "date": "2026-11-21",
    "title": "Two new minigames: a dance-off and a catapult",

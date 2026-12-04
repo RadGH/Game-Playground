@@ -5,7 +5,8 @@
 clean meshes and UVs, painted over a five-view clay sheet and projected back onto ONE 2048 atlas. Every seat, hand and
 foot point, hitch, mount, wheel, moving part, lamp, pet spot and crate space is exactly the old one (`data/contract.json`),
 so Larkfield needs no change. Review page with a turntable, a line-up beside a 1.8 m post, top-down, Larkfield's own
-camera (`?cam=game`) and the pixel-art look. 5 node tests.
+camera (`?cam=game`) and the pixel-art look. 5 node tests. All 17 were painted by Codex (free) on 2026-12-04; no fal money
+spent (the fal key on this PC was refused, 401).
 
 **Play** — `http://localhost:8401/vehiclekit/` on this PC (`http://192.168.1.111:8401/vehiclekit/` on the LAN). Deep links:
 `?v=tractor_red&top=1`, `?v=seeder` (on the tractor), `?v=trailer` (behind the pickup), `?mode=lineup`, `?v=pickup&paint=red&mud=1`,
@@ -42,8 +43,9 @@ from `sockets.lamps`); a per-model second texture for close-ups (one 512 tile pe
 | `snow_plough` | Curved blade on the FRONT mount, marker rods | | | 2.6 m |
 
 Sizes are against a 1.8 m person (rules 21 / 84) and the footprint is the contract's to the centimetre (tested).
-Triangles (`modelStats` / `modelSpec(id).tris`): about 2,500–5,100 a vehicle with its wheels, 1,650–1,950 a trailer,
-470–2,250 an attachment; 3–9 draw calls a model (body + one per wheel + moving parts), one material for all.
+Triangles (`modelStats` / `modelSpec(id).tris`): 2,350 (bicycle) to 7,630 (tractor with cab) a vehicle with its wheels,
+3,420 / 6,610 the two trailers, 810–3,730 an attachment; 3–9 draw calls a model (body + one per wheel + moving parts),
+one material for all. Every mesh passes Tabard's qa-mesh checks (0 stacked / squashed layers, 0 slivers, 0 broken edges).
 
 ## Using it (unchanged API)
 

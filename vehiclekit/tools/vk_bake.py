@@ -91,8 +91,8 @@ def bake(id_, size=512, clay=False):
     for r_ in (1, 2):
         m = rl == r_
         if not m.any(): continue
-        ref = np.quantile(lum[m], 0.9)
-        g = np.clip(lum / max(ref, 1e-3), 0, 1.08) * 0.96
+        ref = np.quantile(lum[m], 0.5)                   # the middle tone of the painted panel -> 0.9 (near white),
+        g = np.clip(lum / max(ref, 1e-3) * 0.9, 0, 1.0)  # its painted light, shade and wear kept around it
         grow = ndimage.binary_dilation(m, iterations=3) & ~(cov & (rl != r_))
         out[grow] = np.repeat(g[grow][:, None], 3, 1)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(BUILD, f"{id_}_tex.png"))

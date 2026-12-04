@@ -57,7 +57,18 @@ export function setupSubmit({ nav, listSlot, cardSlot, getZip }) {
         h('button.tb-chip', { type: 'button', id: 'send-signin', text: 'Sign in', onclick: () => openSignIn({ game: GAME, gameName: GAME_NAME }) }));
       return;
     }
-    if (!credit) { try { credit = await account.call('/art/credit'); } catch { credit = { name: user.username || '', github: null, public: true }; } }
+    if (!credit) {
+      try { credit = await account.call('/art/credit'); }
+      catch (e) {
+        if (e.status === 404) {   // a server without art submissions yet (not deployed): say so, the page still compares
+          S.off = true; list.replaceChildren();
+          card.replaceChildren(h('h2', { text: 'Send to the owner' }),
+            h('p.tb-note', { id: 'send-off', text: "Sending from this page isn't switched on yet. Please send your zip to the owner the way you got the kit." }));
+          return;
+        }
+        credit = { name: user.username || '', github: null, public: true };
+      }
+    }
     drawCard(); drawList();
   }
 

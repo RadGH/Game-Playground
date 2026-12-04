@@ -4,6 +4,8 @@
 //   W.objects   [THREE.Points]   one per house chunk / tree / grass patch (each culls on its own)
 //   W.walk      the walk map: blocked(x, z), path(from, to) (A* on a 0.5 m grid), push(x, z, r) (slide out of walls)
 //   W.spots     places villagers like to stand (doors, the square)
+//   W.built     the House Kit's houses / markets / roads / boxes (the Schedule Kit's lots + anchors come from these)
+//   W.trunks    tree trunks as circles { x, z, r }
 //   W.stats     { splats, houses, trees, grass }
 //
 // Everything is built from the kits' own data — nothing here draws a house or a tree by hand:
@@ -134,7 +136,9 @@ export async function buildTown({ cell, viewDir, quality = 'medium', grass = tru
   const walk = walkMap(boxes, trunks);
   const doors = town.houses.map(h => h.door).filter(Boolean);
   const spots = [...doors.map(d => [d[0], d[1]]), [36, -2], [44, 3], [40, -5], [34, 2], [0, 1.5], [-20, -1], [15, 1]].filter(([x, z]) => !walk.blocked(x, z));
-  return { objects, walk, spots, stats, boxes, trees, smoke: town.smoke };
+  // the houses, markets and roads as the House Kit planned them: the Schedule Kit reads its lots and anchors from these
+  const built = { houses: town.houses, markets: town.markets, roads: town.roads, boxes };
+  return { objects, walk, spots, stats, boxes, trees, trunks, built, smoke: town.smoke };
 }
 
 // ---------------------------------------------------------------- helpers

@@ -25,11 +25,24 @@ pixel grid. Only the ground is an ordinary flat surface (drawn into the same pix
 
 Controls: click or tap the ground (hold to keep walking — the hero runs, finding a way round houses), WASD / arrow
 keys, a gamepad's left stick. ☰ Menu: pixel size (3-6 screen pixels per splat), camera distance (near / middle /
-far), time of day (or let the day pass — 4 minutes a day), shadows, wind, small palette, grass blades, and live numbers
+far), time of day (or let the day pass — 24 minutes a day, the townsfolk's pace), shadows, wind, small palette, grass blades, and live numbers
 (frames a second, splat counts, the size of the pixel picture).
 
 Address options: `?draw=splats|pixel|smooth&pix=3..6&zoom=near|mid|far&hour=0..24&clock=1&shadows=0&grass=0&poster=1`.
 Settings are remembered in the browser.
+
+## Townsfolk with whole days (2026-12-04, Schedule Kit K5)
+
+The villagers are no longer eight random wanderers: twelve townsfolk live a day from the **Schedule Kit**
+(`shared/schedule.js`, `schedulekit/README.md`). The town's houses, stalls, fountain and bench become lots and anchors
+(`housekit settlementFromBuild`), so the inn, the chapel, the smithy, the stable and the baker's have staff on their hours,
+three traders work the market stalls on market days (Tue / Fri / Sat — `?day=4` is a Friday), and the rest run errands,
+shop, eat at the inn, chat round the fountain, read on the bench, go to the chapel on Sunday and go home to bed. They walk
+the town's own A* routes; near you they are Crowd Kit walkers (they step round each other and round you); inside a
+building they are hidden. Their clips are Tabard's (hammering at the smithy, eating, reading, praying, chatting — loaded
+with `addAnims`). The ☰ menu's **Townsfolk** list says who is doing what. The clock: "Let the day pass" now runs at
+24 minutes a day (it was 4) so walking looks like walking; "Hold the time" keeps them within an hour of the chosen hour.
+Address: `?day=0..6` (day of the week, Monday first).
 
 ## Draw with: splats or 3D models (owner 2026-11-30)
 

@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-townsfolk",
+   "date": "2026-12-04",
+   "title": "The townsfolk live whole days",
+   "items": [
+    "Villagers in Larkford, Thornwatch, Crossbrook and Fernstead now keep a daily routine instead of walking the same loop: they leave their own front door in the morning, run errands at the shops, browse the market, chat on the square, eat at the inn and head home in the evening.",
+    "Sundays bring people to the chapel, market days fill the stalls, and heavy rain or a storm sends everyone indoors.",
+    "When you walk through a crowd, villagers step round you and round each other."
+   ]
+  },
+  {
    "id": "2026-12-04-glowroot",
    "date": "2026-12-04",
    "title": "A new dungeon: the Glowroot Caverns",

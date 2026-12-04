@@ -1,6 +1,24 @@
 {
  "entries": [
-  {"id":"2026-11-30-crowds","date":"2026-11-30","title":"Villagers step round each other","items":["Villagers walking toward each other now step aside early instead of walking through one another, and nobody ends up standing inside someone else."]},
+  {
+   "id": "2026-12-04-townsfolk",
+   "date": "2026-12-04",
+   "title": "The townsfolk live whole days",
+   "items": [
+    "Twelve townsfolk now keep a daily routine: the innkeepers, the priest, the smith, the groom and the baker work their hours, and traders run the market stalls on market days.",
+    "Everyone else runs errands, shops, eats at the inn, chats round the fountain, reads on the bench, goes to the chapel on Sundays and heads home to bed.",
+    "The menu has a Townsfolk list showing what each person is doing right now.",
+    "Letting the day pass now takes 24 minutes, so people walk to where they are going instead of rushing."
+   ]
+  },
+  {
+   "id": "2026-11-30-crowds",
+   "date": "2026-11-30",
+   "title": "Villagers step round each other",
+   "items": [
+    "Villagers walking toward each other now step aside early instead of walking through one another, and nobody ends up standing inside someone else."
+   ]
+  },
   {
    "id": "2026-11-30-camera",
    "date": "2026-11-30",

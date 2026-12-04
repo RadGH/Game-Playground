@@ -78,7 +78,8 @@ export async function show(app, { enter = null } = {}) {
   const view = app.view, actors = app.actors, fx = app.fx;
   app.lootBags.clear();     // a new place: the last place's sacks go
   const IDLES = W.data.towns?.idles || {};                 // townspeople's work routines (data/towns.json)
-  const villagers = W.town ? createVillagers({ plan: W.town, actors: app.actors, heightAt, quality: app.settings.quality }) : null;
+  // villagers live a day on the Schedule Kit (js/world/townsfolk.js); heavy rain or a storm sends them indoors
+  const villagers = W.town ? createVillagers({ plan: W.town, actors: app.actors, heightAt, quality: app.settings.quality, weather: () => { const n = app.weather?.numbers; return !n ? 'clear' : n.lightning > 0.5 ? 'storm' : n.rain > 0.55 ? 'rain' : 'clear'; } }) : null;
   view.tuning = app.lookStyle ? app.lookStyle.tuning(app.tuning) : app.tuning;   // the Look numbers (lighting, grade, bloom, mist, clouds) live from the ?tune panel, with the player's Look preset on top
   // ambient life round the camera (motes, leaves, chimney smoke, birds, butterflies) and the ambience bed for where you stand
   // effect zones and region looks from data/edits.json (render/zones.js — the same module the map editor draws with)

@@ -223,6 +223,83 @@ function beside(p, boxes) {
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /**
+ * Lots + anchors for a town that is NOT a preset (K5 Schedule Kit, 2026-12-04): any hk.build() description — Splat
+ * Town, a game's own streets. Every building's door (its role, label, hours and staff from settlements.json fromBuild:
+ * landmark kind → trade (a shop) → a home), the market squares' stalls and well / fountain, and the props people use
+ * (a stall's trader spot behind it, a bench, a well or fountain to meet round, a notice board…).
+ *   const P = settlementFromBuild(desc, built, PRESETS, { id, label, bounds, patrols })
+ *   built = hk.build(desc) (or describeLayout(desc, S)) — plus circles: [{ x, z, r }] for round colliders (a well, a fountain); returns the same shape as planSettlement (lots, anchors,
+ *   patrols, bounds, desc, layout: { boxes, roads, houses }) so a schedule planner reads both alike.
+ */
+export function settlementFromBuild(desc, built, PRESETS, { id = 'town', label = 'Town', bounds = null, patrols = [] } = {}) {
+  const FB = PRESETS.fromBuild, anchors = [], lots = [], used = new Set();
+  const boxes = (built.boxes || []).filter(b => (b.y0 ?? 0) < 2.2);
+  const add = (a, lot = null) => {
+    let aid = (lot ? lot.id + '.' : '') + slug(a.name);
+    for (let n = 2; used.has(aid); n++) aid = (lot ? lot.id + '.' : '') + slug(a.name) + '-' + n;
+    used.add(aid);
+    const out = { id: aid, type: a.type, name: a.name, ...(lot ? { lot: lot.id } : {}), at: a.at.map(r3), facing: r3(a.facing ?? 0) };
+    const hours = a.hours || lot?.hours; if (hours) out.hours = hours;
+    anchors.push(out); if (lot) lot.anchors.push(aid);
+    return out;
+  };
+  // buildings: hk.build() gives { id, at, facing, door: [x, z], shop, kind }; describeLayout gives { house, look }
+  // (a game's own records work too when they carry id, at, facing, door ([x, z] or { at }), shop (a trade or true), kind, name)
+  const houses = (built.houses || []).map(h => (h.house ? { id: h.house.id, at: h.house.at, facing: h.house.facing, door: h.house.door?.at, shop: h.look?.trade, kind: h.house.kind || null }
+    : { ...h, door: Array.isArray(h.door) ? h.door : h.door?.at }));
+  const tradeLabel = t => typeof t === 'string' ? t[0].toUpperCase() + t.slice(1).replace(/-/g, ' ') : 'Shop';
+  for (const h of houses) {
+    if (!h.door) continue;
+    const K = h.kind && h.kind in FB.kinds ? FB.kinds[h.kind] : undefined;
+    if (K === null) continue;                                              // a shed, a hay store: nobody's place
+    const def = K || (h.shop ? FB.shop : FB.home);
+    const lab = h.name || K?.label || (h.shop ? tradeLabel(h.shop) : `House ${h.id}`);
+    const lot = { id: h.id, label: lab, role: def.role, kind: h.kind || null, trade: h.shop || null, house: h.id, at: h.at, facing: h.facing, hours: def.hours || null, staff: def.staff ?? 1, anchors: [] };
+    lots.push(lot);
+    add({ type: def.role === 'home' ? 'home' : 'door', name: `${lab} door`, at: h.door, facing: wrapA(h.facing + Math.PI) }, lot);
+  }
+  // market squares (planMarket): a trader behind each stall, the well / fountain to meet round
+  (built.markets || []).forEach(m => {
+    const hours = FB.market.hours, ml = FB.market.label;
+    (m.stallList || []).forEach((st, k) => add({ type: 'stall', name: `${ml} stall ${k + 1}`, at: st.behind, facing: lookAt(st.behind, st.at), hours }));
+    if (m.centre === 'well' || m.centre === 'fountain') {
+      const c = m.centreAt, R = m.centre === 'well' ? 1.9 : 3.8, dir = [Math.sin(m.yaw), Math.cos(m.yaw)];
+      const at = [c[0] - dir[0] * R, c[1] - dir[1] * R];
+      add({ type: 'water', name: `${ml} ${m.centre}`, at, facing: lookAt(at, c) });
+      const at2 = [c[0] + dir[0] * R, c[1] + dir[1] * R];
+      add({ type: 'chat', name: `By the ${m.centre}`, at: at2, facing: lookAt(at2, c) });
+    }
+  });
+  // props: the spot a person uses (behind a stall, in front of a bench, round a well)
+  const circles = built.circles || [];
+  const clear = (x, z) => !boxes.some(b => insideBox({ ...b, w: b.w + 0.7, d: b.d + 0.7 }, x, z)) && !circles.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 0.4);
+  const stallsAt = anchors.filter(a => a.type === 'stall').map(a => a.at);
+  for (const p of desc.props || []) {
+    const type = FB.props[p.kind]; if (!type) continue;
+    if (type === 'stall' && stallsAt.some(q => Math.hypot(q[0] - p.at[0], q[1] - p.at[1]) < 2.5)) continue;   // a market's stall: already has its trader spot
+    const f = p.facing || 0, name = type === 'stall' ? 'Stall' : type === 'sit' ? 'Bench' : type === 'water' ? (p.kind === 'fountain' ? 'Fountain' : 'Well') : p.kind.replace(/-/g, ' ');
+    // a ring of tries: the preferred side first (behind a stall, in front of anything else), further out each round
+    const prefer = type === 'stall' ? 1 : -1;
+    let spot = null;
+    for (const dist of [0.9, 1.3, 1.8, 2.4, 3.2, 4.2, 5.4]) {
+      for (const [lx, lz] of [[0, prefer * dist], [dist, 0], [-dist, 0], [0, -prefer * dist]]) { const at = toWorld(p.at, f, lx, lz); if (clear(at[0], at[1])) { spot = at; break; } }
+      if (spot) break;
+    }
+    if (!spot) continue;
+    const a = add({ type, name, at: spot, facing: type === 'stall' ? lookAt(spot, p.at) : type === 'sit' ? wrapA(f) : lookAt(spot, p.at), hours: type === 'stall' ? FB.market.hours : null });
+    if (type === 'water') { const opp = toWorld(p.at, f, 0, -(Math.hypot(spot[0] - p.at[0], spot[1] - p.at[1]) + 0.4)); if (clear(opp[0], opp[1])) add({ type: 'chat', name: `By the ${name.toLowerCase()}`, at: opp, facing: lookAt(opp, p.at) }); }
+  }
+  const pats = patrols.map(p => ({ ...p }));
+  pats.forEach(p => { const a = add({ type: 'patrol', name: p.name, at: p.pts[0], facing: lookAt(p.pts[0], p.pts[1] || p.pts[0]), hours: p.hours }); a.route = p.pts; p.id = a.id; });
+  const roads = built.roads?.streets ? built.roads : { streets: [] };
+  return {
+    id, label, seed: desc.seed ?? 1, bounds: bounds || roads.bounds || null, desc: { ...desc, drives: desc.drives || [], pads: desc.pads || [] },
+    layout: { boxes: built.boxes || [], roads, houses: built.houses || [] }, lots, anchors, patrols: pats,
+    stats: { lots: lots.length, anchors: anchors.length, types: anchors.reduce((o, a) => (o[a.type] = (o[a.type] || 0) + 1, o), {}) },
+  };
+}
+
+/**
  * The checks a game can run on a plan (tests/settlement.test.mjs runs them on every preset × seeds):
  *  - every anchor stands clear of every collider (a person's 0.3 m) and never inside a building;
  *  - every anchor is reachable on foot from the roads (a 0.5 m walk grid, colliders grown by a person's 0.3 m);

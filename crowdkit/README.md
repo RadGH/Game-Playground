@@ -60,9 +60,11 @@ followVelocity(companion, speed);                              // a velocity tow
 - **Oathwild** (server sim, `js/rules/combat.js`): `stepCrowd` after monsters and companions move (heroes never pushed; chasers walk straight at their hero, `avoidFixed: false`); idle companions hold a proactive wedge in front (`data/combat.json pets.formation`, `setCompanionFormation(world, heroId, { mode, shape })` for a future menu; `world.walkable` from the server's ground for the fall-back); `tests/rules/crowd.test.mjs`.
 - **Wyrmroad** (`js/sim/foes.js`): the story ally follows proactively (ahead, other depth lane, catch-up) instead of standing still; foes waiting for a turn take their own spots; `tests/sim/crowd.test.mjs`.
 
+- **Schedule Kit** (2026-12-04, `shared/schedule.js createTownLife`): townsfolk near the hero are crowd agents following their planned route (seek a point moving along it, the hero a fixed body); Splat Town's villagers and Oathwild's townsfolk run on it.
+
 ## Not on the kit (and why)
 
-- **Grimring** already pushes fighters apart (`separate`) and fights one or two foes — nothing to gain. **Rogueloot** (on hold) has its own good steering (it was one of the sources here). **Knockabout** bodies are physics (Rapier) — they already collide. **Splat Town** villagers: see its README (done last, minimal, while its owner edits `js/main.js`).
+- **Grimring** already pushes fighters apart (`separate`) and fights one or two foes — nothing to gain. **Rogueloot** (on hold) has its own good steering (it was one of the sources here). **Knockabout** bodies are physics (Rapier) — they already collide. **Splat Town** villagers: now on the kit through the Schedule Kit (2026-12-04).
 - The Fauna Kit's bird flocks (`faunakit/js/flocking*.js`) belong to the bird work; they can call `boids3` / `vSlot` / `circleAt` / `SpatialHash3` without changing their API.
 
 ## History

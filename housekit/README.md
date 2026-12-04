@@ -238,6 +238,21 @@ preset and seed; pins by anchor type (three draw calls), patrol lines, vehicle o
 legend with counts, the lots with role, hours and staff — tap one to fly to it and label its anchors. Pictures:
 `node housekit/tests/settle-shots.mjs` → `test-results/housekit/settle-*.png`.
 
+### Any town, not just the presets: `settlementFromBuild` (2026-12-04, K5 Schedule Kit)
+
+```js
+import { settlementFromBuild } from '<path>/housekit/js/settlement.js';
+const P = settlementFromBuild(desc, hk.build(desc), PRESETS, { id: 'splat', label: 'Splat Town', bounds, patrols });   // or describeLayout(desc, S)
+```
+Lots + anchors (the same shape as `planSettlement`) for a town that is not a preset — Splat Town, a game's own streets,
+Oathwild's towns (its house records work too: `door` as `[x, z]` or `{ at }`, `shop` a trade or `true`, `name`). Every
+building's door with a role, label, hours and staff from `settlements.json fromBuild` (landmark kind → inn / smithy /
+chapel / stable / tower / mill / town hall / garage / barn; a trade → a shop; else a home; sheds and hay stores are nobody's);
+the market squares' stalls and well / fountain; props people use (a trader behind a stall, in front of a bench, round a well
+or fountain, a notice board, a mailbox), each spot clear of every box and round collider (`built.circles`). `hk.build()`'s
+`houses` now also carry `kind`. Who goes where hour by hour: the **Schedule Kit** (`schedulekit/README.md`,
+`shared/schedule.js`) — it reads a plan from either function.
+
 ## Roof styles, trades and farm pieces (2026-11-30)
 
 Owner, 2026-11-30: *"For houses, can we add a few more roof styles? What about some cylindrical tile styles like from
@@ -980,7 +995,7 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `js/roofs.js` | pure: **roof shapes** (shallow, flat + patio, mansard, saltbox, cross, turret) and the dressings (barrel tiles, sod tufts) — describeRoofShape, roofShapeOf, pickRoofShape, roofDressing, slopeSlab |
 | `js/trades.js` | pure: **trades & farm pieces** (TRADE_PROPS, their colliders tradePropBoxes) and **workyards** (industryList, planWorkyard) with `data/styles.json industry` |
 | `js/page-trades.js` | the review page's Trades & farm tab |
-| `js/settlement.js`, `data/settlements.json` | pure: **settlement presets** — planSettlement, checkSettlement, settlementList, isOpen; the four presets, anchor types, vehicle sizes |
+| `js/settlement.js`, `data/settlements.json` | pure: **settlement presets** — planSettlement, checkSettlement, settlementList, isOpen, **settlementFromBuild** (any town's lots + anchors; `fromBuild` table); the four presets, anchor types, vehicle sizes |
 | `js/page-settle.js` | the review page's Settlements tab |
 | `js/stones.js` | pure: **stone styles** — houseStone, stoneDef, restoneParts, stoneStyles, stoneIds (with `data/styles.json stones`) |
 | `js/castle.js` | pure: **describeCastle**, describeWalls (the `build({ walls, castles })` step), outlineRing, castleStyle(s), insidePoly, offsetPoly, boxCorners, boxesOverlap — with `data/castle.json` |
@@ -1050,7 +1065,7 @@ on Net Kit's Bridge kinds tab (`netkit/`), which also picks the kind for every r
   houses come from the street planner) — a generator that grows a farming village of any size is the next step. Vehicles
   are checked driving straight along roads and drives and standing in their bays; turning at junctions and into drives
   (swept turns) is the game's own. Anchor schedules are opening hours per lot; who goes where hour by hour (an NPC's day)
-  is the game's. The 3D buildings are the kit's medieval-styled ones (a top-down pixel game draws its own art from the
+  is the Schedule Kit's (2026-12-04, `schedulekit/`). The 3D buildings are the kit's medieval-styled ones (a top-down pixel game draws its own art from the
   footprints, roads and anchors). Interior anchors (counter, bed, table) are not given: a door anchor is where a game's
   interior starts.
 

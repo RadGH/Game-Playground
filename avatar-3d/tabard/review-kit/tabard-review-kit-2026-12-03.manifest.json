@@ -1,9 +1,12 @@
 {
  "format": "tabard-review-kit/1",
  "version": "2026-12-03",
- "created": "2026-12-04T00:36:37.481Z",
- "commit": "a3693fff2dbe9a0f580cacb1ccc6303d96e03e93",
- "uncommittedSources": [],
+ "created": "2026-12-04T01:38:48.904Z",
+ "commit": "ff34e1911a1892002881ee02b70f37f9dbc5e7ee",
+ "uncommittedSources": [
+  "avatar-3d/tabard/models/female.glb",
+  "avatar-3d/tabard/models/male.glb"
+ ],
  "root": "tabard-review-kit-2026-12-03",
  "blend": "warrior.blend",
  "limit": 5000000,
@@ -73,10 +76,10 @@
    "kind": "body",
    "body": "female",
    "source": "models/female.glb",
-   "sourceSha1": "43ed1a19b072a3f18b7b91a353732c3f4af568f1",
+   "sourceSha1": "48d28f1cece6d4ff1bd220978fb6233592efd117",
    "what": "Woman body: rigged and skinned, 65 bones, 4962 triangles (all swap-in pieces included)",
-   "sha1": "43ed1a19b072a3f18b7b91a353732c3f4af568f1",
-   "bytes": 323572,
+   "sha1": "48d28f1cece6d4ff1bd220978fb6233592efd117",
+   "bytes": 323592,
    "sets": [],
    "items": []
   },
@@ -85,10 +88,10 @@
    "kind": "body",
    "body": "male",
    "source": "models/male.glb",
-   "sourceSha1": "eab734e333bab47d26438e9644479b5c8a850df2",
+   "sourceSha1": "3489d74673496c65b41416a1432be4f5de39f517",
    "what": "Man body: rigged and skinned, 65 bones, 5042 triangles (all swap-in pieces included)",
-   "sha1": "eab734e333bab47d26438e9644479b5c8a850df2",
-   "bytes": 302656,
+   "sha1": "3489d74673496c65b41416a1432be4f5de39f517",
+   "bytes": 302636,
    "sets": [],
    "items": []
   },
@@ -459,8 +462,8 @@
    "path": "warrior.blend",
    "kind": "scene",
    "what": "Blender scene: the man in the Highmoor plate + Highland Claymore, idle, textures linked from the folders here",
-   "sha1": "9d0b4993e8f67f81840c2bd9be994dc30f679a4a",
-   "bytes": 654120,
+   "sha1": "3f1199fbedd2afe6d93c4594ffe724e32104989d",
+   "bytes": 2395780,
    "sets": [
     "warrior"
    ],

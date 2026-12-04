@@ -134,7 +134,7 @@ warrior.id = 'warrior'; warrior.name = `Warrior: ${warrior.name} plate + ${items
 const included = [warrior];
 const must = [...stageBodies(), ...stageSet(warrior)];
 const docs = ['README.txt', 'manifest.json'];
-let used = zipCost(must) + 12_000;              // README + manifest
+let used = zipCost(must) + 7_000;               // README + manifest (about 5 KB deflated; the final size check below is the real guard)
 if (used > LIMIT) throw new Error(`the example warrior alone is ${used} bytes, over the ${LIMIT} limit`);
 const notes = [];
 
@@ -142,7 +142,10 @@ const notes = [];
 let blend = null;
 if (!NO_BLEND) {
   const guard = path.join(REPO, 'tools/browser-guard.cjs');
-  const exe = process.env.BLENDER || fs.readdirSync('D:/blender').filter(d => /^blender-5/.test(d)).sort().reverse().map(d => `D:/blender/${d}/blender.exe`).find(f => fs.existsSync(f));
+  // the scene is saved by the OLDEST Blender here (2.93), so it opens in every Blender from 2.93 on: a file saved by
+  // Blender 5.x has a new header that 4.x and older call 'not a blend file' (an artist hit this 2026-12-03)
+  const OLD = 'C:/Program Files/Blender Foundation/Blender 2.93/blender.exe';
+  const exe = process.env.BLENDER || (fs.existsSync(OLD) ? OLD : null) || fs.readdirSync('D:/blender').filter(d => /^blender-5/.test(d)).sort().reverse().map(d => `D:/blender/${d}/blender.exe`).find(f => fs.existsSync(f));
   const job = { stage: STAGE, body: 'male', out: path.join(STAGE, 'warrior.blend'), props: warrior.props, items: warrior.items,
     painting: `body-paintings/male/${warrior.paints[0]}.png`, sockets: path.join(T, 'models/props/sockets.json'), anims: path.join(T, 'models/anims.glb'),
     itemsJson: path.join(T, 'data/items.json'), propsJson: path.join(T, 'data/props.json'), regions: path.join(T, 'data/regions.json'), clip: 'Idle_Loop' };
@@ -233,8 +236,8 @@ ${m.blend ? `  ${m.blend}            Open this first: the man wearing the exampl
 Sets in this kit:
 ${setLines}
 ${m.left.length ? `\n(Left out to keep the zip small: ${m.left.join('; ')}.)\n` : ''}
-OPENING IT IN BLENDER (version 4.2 or newer)
---------------------------------------------
+OPENING IT IN BLENDER (any version from 2.93 on)
+-----------------------------------------------
 ${m.blend ? `  The easy way: double-click ${m.blend}.\n\n  To look at other pieces:` : '  '} File > Import > glTF 2.0 (.glb/.gltf), pick a file from bodies/ or props/.
   The props come in at the middle of the scene, not on the body; that is fine for
   looking and painting. In the game each one is fixed to a bone.

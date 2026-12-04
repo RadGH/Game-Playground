@@ -4756,8 +4756,7 @@
     "arm_lower_l",
     "arm_lower_r"
    ],
-   "round": "farm-2026-12-03",
-   "wip": true
+   "round": "farm-2026-12-03"
   },
   "farm_coverall_gloves": {
    "slot": "hands",
@@ -4770,8 +4769,7 @@
     "hand_r"
    ],
    "attach": "cuff_farm_work",
-   "round": "farm-2026-12-03",
-   "wip": true
+   "round": "farm-2026-12-03"
   },
   "farm_coverall_legs": {
    "slot": "legs",
@@ -4779,8 +4777,7 @@
    "paint": "farm_coveralls",
    "material": "cloth",
    "farm": "clothes",
-   "round": "farm-2026-12-03",
-   "wip": true
+   "round": "farm-2026-12-03"
   },
   "farm_black_boots": {
    "slot": "feet",
@@ -4788,8 +4785,7 @@
    "paint": "farm_coveralls",
    "material": "leather",
    "farm": "clothes",
-   "round": "farm-2026-12-03",
-   "wip": true
+   "round": "farm-2026-12-03"
   },
   "hat_farm_straw": {
    "slot": "head",
@@ -6961,8 +6957,7 @@
     "farm_coverall_gloves",
     "farm_coverall_legs",
     "farm_black_boots"
-   ],
-   "wip": true
+   ]
   }
  }
 }

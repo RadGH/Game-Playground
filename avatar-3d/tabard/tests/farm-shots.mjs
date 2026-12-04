@@ -2,6 +2,7 @@
 //   node avatar-3d/tabard/tests/farm-shots.mjs <what…> [--out=dir] [--port=8401]
 //   what: outfits | extras | tools | clips | dye | look   (default: all but look)
 //   outfits  every outfit on both bodies, front + back                  -> outfits_<n>.png
+//            --only=farm_a,farm_b: just those outfits                    -> outfit_<ids joined by +>.png
 //   extras   hats, glasses, scarf, belts + seed bag (close)              -> extras_<n>.png
 //   tools    each tool in hand at idle and mid-clip, the four tiers      -> tools_<n>.png
 //   clips    a frame strip of every farm & home clip, both bodies       -> clip_<name>.png (+ clips_all.png)
@@ -17,7 +18,8 @@ mkdirSync(out, { recursive: true });
 const PAGE = `http://localhost:${port}/avatar-3d/tabard/index.html`;
 const items = JSON.parse(readFileSync(new URL('../data/items.json', import.meta.url), 'utf8'));
 const dyeJ = JSON.parse(readFileSync(new URL('../data/dye.json', import.meta.url), 'utf8'));
-const OUTFITS = Object.entries(items.sets).filter(([, s]) => s.category === 'farm' && !s.wip);   // (an outfit still waiting for a painting is left out)
+const ONLY = opt('only')?.split(',');
+const OUTFITS = Object.entries(items.sets).filter(([id, s]) => s.category === 'farm' && !s.wip && (!ONLY || ONLY.includes(id)));   // (an outfit still waiting for a painting is left out)
 const browser = await chromium.launch({ args: ['--use-gl=angle'] });
 const errs = [];
 const HIDE = '.tb-side,header,nav,#loading,.tb-tabs{display:none!important} #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}';
@@ -54,7 +56,7 @@ if (what.includes('outfits')) {
   const page = await open(520, 420), tiles = [];
   for (const [id, s] of OUTFITS) for (const [yaw, side] of [[0, 'front'], [Math.PI, 'back']])
     tiles.push({ label: `${s.name} · ${side}`, b64: await pose(page, { ...base, outfit: id }, { yaw, cam: [0, 1.1, 3.1] }) });
-  for (let i = 0; i * 16 < tiles.length; i++) await sheet(tiles.slice(i * 16, i * 16 + 16), 4, 390, 315, `${out}/outfits_${i + 1}.png`, `Farm &amp; town outfits ${i + 1} — man and woman, front and back`);
+  for (let i = 0; i * 16 < tiles.length; i++) await sheet(tiles.slice(i * 16, i * 16 + 16), Math.min(4, tiles.length), 390, 315, ONLY ? `${out}/outfit_${ONLY.join('+')}${i ? '_' + (i + 1) : ''}.png` : `${out}/outfits_${i + 1}.png`, `Farm &amp; town outfits ${i + 1} — man and woman, front and back`);
   await page.close();
 }
 if (what.includes('extras')) {

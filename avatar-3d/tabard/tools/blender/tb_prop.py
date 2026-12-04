@@ -41,7 +41,7 @@ def loft(bm, rings, cap0=True, cap1=True):
         for e in (0, -1):
             c = sum(rings[e], Vector()) / n; nb = rings[1 if e == 0 else -2]; cn = sum(nb, Vector()) / n
             mr = sum((p - c).length for p in rings[e]) / n
-            if mr < 0.003 and mr < 0.5 * sum((p - cn).length for p in nb) / n:
+            if mr < 0.0045 and mr < 0.5 * sum((p - cn).length for p in nb) / n:
                 rings[e] = [c.copy() for _ in range(n)]
                 if e == 0: cap0 = False
                 else: cap1 = False
@@ -506,6 +506,15 @@ def hug_ring(H, z, n, pad, phase=-math.pi / 2, shrink=0.0):
 
 
 def plate_shield(bm, pts, bulge, centre, drop, rings_in=()):
+    if CLEAN and not rings_in: rings_in = (0.35, 0.7)   # G21: the face's middle fans from an inner ring (from the outline: 380 mm needles)
+    if CLEAN:   # G21: the outline's points spread evenly along it (they crowded at the point: needle triangles in the middle)
+        P_ = [Vector((x, 0, z)) for x, z in pts]; seg = [(P_[(i + 1) % len(P_)] - P_[i]).length for i in range(len(P_))]
+        tot = sum(seg); out_ = []; i_ = 0; acc = 0.0
+        for k_ in range(len(P_)):
+            d_ = tot * k_ / len(P_)
+            while acc + seg[i_] < d_: acc += seg[i_]; i_ += 1
+            q_ = P_[i_].lerp(P_[(i_ + 1) % len(P_)], (d_ - acc) / max(seg[i_], 1e-9)); out_.append((q_.x, q_.z))
+        pts = out_
     """A shield plate from its outline (x, z): domed front (bulge), a rim, a flat back, then moved down by `drop`.
     rings_in: inner outline copies (fractions) so the front has points inside it for the paint projection."""
     cx, cz = centre; mine = []
@@ -519,11 +528,14 @@ def plate_shield(bm, pts, bulge, centre, drop, rings_in=()):
     cf = P(cx, cz, bulge(cx, cz) - 0.012); cb = P(cx, cz, 0.01)
     for i in range(n):
         j = (i + 1) % n
-        bm.faces.new((cf, rings[-1][i], rings[-1][j]))
+        if not CLEAN: bm.faces.new((cf, rings[-1][i], rings[-1][j]))
         for a, b in zip(rings, rings[1:]): bm.faces.new((b[i], a[i], a[j], b[j]))
         bm.faces.new((rings[0][i], rimf[i], rimf[j], rings[0][j]))
         bm.faces.new((rimf[i], back[i], back[j], rimf[j]))
-        bm.faces.new((cb, back[j], back[i]))
+        if not CLEAN: bm.faces.new((cb, back[j], back[i]))
+    if CLEAN:   # G21: no fans from the middle (needles where the outline's points crowd at a point): one face each, split well
+        bm.faces.new(rings[-1]); bm.faces.new(list(reversed(back)))
+        for v in (cf, cb): mine.remove(v); bm.verts.remove(v)
     for v in mine: v.co.z -= drop
     box(bm, Vector((0, 0.035, 0.0)), 0.06, 0.03, 0.22)                                                       # strap block
 
@@ -772,6 +784,14 @@ def _lerp_pts(pts, x):
 def sweep(bm, path, radii, n=8, flat=None, caps=(True, True), up=Vector((0, 1, 0))):
     """A tube along a path; flat = squash ratio of the cross-section toward `up` (a blade-like curve lying in the plane
     square to `up`: a sickle or a hook in the XZ plane is flat in Y)."""
+    if CLEAN:   # G21: long segments for the tube's size get points in between (needle faces otherwise)
+        pp, rr = [path[0]], [radii[0]]
+        for a, b, ra, rb in zip(path, path[1:], radii, radii[1:]):
+            e = 2 * math.pi * min(ra, rb) * min(1.0, flat or 1.0) / n
+            k = min(6, int((b - a).length / (8 * max(e, 1e-4))))
+            for s_ in range(1, k + 1): pp.append(a.lerp(b, s_ / (k + 1))); rr.append(ra + (rb - ra) * s_ / (k + 1))
+            pp.append(b); rr.append(rb)
+        path, radii = pp, rr
     rings = []; prev = None
     for i, (p, r) in enumerate(zip(path, radii)):
         t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
@@ -785,6 +805,8 @@ def sweep(bm, path, radii, n=8, flat=None, caps=(True, True), up=Vector((0, 1, 0
         a = b.cross(t).normalized()
         k = 1.0 if flat is None else flat
         rings.append([p + a * r * math.cos(2 * math.pi * j / n) + b * r * k * math.sin(2 * math.pi * j / n) for j in range(n)])
+    if CLEAN and len(path) > 3 and (path[0] - path[-1]).length < 1e-5:   # G21: a closed path (a chain link): one ring of tube
+        rings[-1] = [q.copy() for q in rings[0]]
     return loft(bm, rings, cap0=caps[0], cap1=caps[1])
 
 
@@ -842,7 +864,7 @@ def held_piece(bm, pc):
             cx = cv * t * t + wave[0] * math.sin(t * math.pi * 2 * wave[1]) * (1 - t * 0.6)
             tt = th * (1 - 0.7 * t ** 3) if tip != "flat" else th
             if single:
-                pts = [(cx + w, 0), (cx + 0.2 * w, -tt), (cx - w, -tt * 0.9), (cx - w, tt * 0.9), (cx + 0.2 * w, tt), (cx + w, 0.0001)]
+                pts = [(cx + w, 0), (cx + 0.2 * w, -tt), (cx - w, -tt * 0.9), (cx - w, tt * 0.9), (cx + 0.2 * w, tt), (cx + w, 0.0 if CLEAN else 0.0001)]   # G21: one edge line (0.1 mm apart made needles)
             else:
                 pts = [(cx + w, 0), (cx + 0.35 * w, -tt), (cx - 0.35 * w, -tt), (cx - w, 0), (cx - 0.35 * w, tt), (cx + 0.35 * w, tt)]
             if ser and i % 2 and t < 0.95: pts = [(x - ser[1], y) if x < cx - 0.5 * w else (x, y) for x, y in pts]
@@ -865,7 +887,12 @@ def held_piece(bm, pc):
             zz = [zl + (zu - zl) * j / (m - 1) for j in range(m)]
             xo = [x + sgn * belly * (1 - u) ** 1.5 * (1 - (2 * j / (m - 1) - 1) ** 2) for j in range(m)]
             rings.append([Vector((xo[j], -t, zz[j])) for j in range(m)] + [Vector((xo[j], t, zz[j])) for j in reversed(range(m))])
-        loft(bm, rings)
+        if CLEAN:   # G21: its two ends as strips of quads across the thickness (one tall thin end face made needles)
+            pv = loft(bm, rings, cap0=False, cap1=False)
+            for r_ in (pv[0], pv[-1]):
+                for j in range(m - 1): bm.faces.new((r_[j], r_[j + 1], r_[2 * m - 2 - j], r_[2 * m - 1 - j]))
+        else:
+            loft(bm, rings)
     elif k in ("sweep", "arc"):
         # sweep: a tube along pts [[x, y, z]…] with radii r (one per point, or [r0, r1]); arc: the same along an arc
         # (c, R, a [a0, a1] degrees in the XZ plane, rz [r0, r1] a spiral, steps). flat: squash toward Y (a sickle, a
@@ -874,6 +901,7 @@ def held_piece(bm, pc):
         else: pts = [Vector(p) for p in pc["pts"]]
         r = pc.get("r", [0.015, 0.008])
         radii = r if len(r) == len(pts) else [r[0] + (r[-1] - r[0]) * i / max(1, len(pts) - 1) for i in range(len(pts))]
+        if CLEAN: radii = [radii[0] * 0.92] + list(radii[1:])   # G21: its start sits in what it grows from, its wall 8 % inside that one's (a bow's limbs lay on the grip's sides)
         sweep(bm, pts, radii, n=pc.get("n", 8), flat=pc.get("flat"))
     elif k == "spikes":
         # spikes out from the long axis: rings of `count` at each z in zs, starting `rad` out, `len` long, base radius r,
@@ -920,6 +948,14 @@ def held_piece(bm, pc):
         m = Matrix.Translation(Vector(pc.get("at", [0, 0, 0]))) @ Matrix.Rotation(math.radians(pc.get("roll", 0)), 4, "X") @ Matrix.Rotation(math.radians(pc.get("tilt", 0)), 4, "Y") @ Matrix.Rotation(math.radians(pc.get("rot", 0)), 4, "Z")
         for v in new: v.co = m @ v.co
     if pc.get("mirror"):
+        ax_ = 2 if pc["mirror"] == "z" else 0
+        if CLEAN and min(v.co[ax_] for v in new) < -1e-4:
+            # G21: a piece that crosses the mirror plane (a spear's lug drawn from the middle): its copy overlapped it, two
+            # layers of faces on each other. Cut it at the plane, keep its own side; the copy meets it there.
+            no_ = Vector((0, 0, 1)) if ax_ == 2 else Vector((1, 0, 0))
+            geom_ = list({f for v in new for f in v.link_faces}) + list({e for v in new for e in v.link_edges}) + new
+            bmesh.ops.bisect_plane(bm, geom=geom_, plane_co=Vector((0, 0, 0)), plane_no=no_, clear_inner=True, dist=1e-6)
+            bm.verts.ensure_lookup_table(); new = [v for v in bm.verts[n_before:] if v.is_valid]
         g = bmesh.ops.duplicate(bm, geom=list({f for v in new for f in v.link_faces}) + new)
         dv = [e for e in g["geom"] if isinstance(e, bmesh.types.BMVert)]
         ax = 2 if pc["mirror"] == "z" else 0

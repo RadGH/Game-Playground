@@ -12,11 +12,6 @@
  "pending": {
   "_doc": "ROLLOUT ONLY (2026-12-04): shapes the G21 rollout has not reached yet; qa-mesh and tests/relayout.test.js list them instead of failing. Emptied phase by phase, removed at the end.",
   "shapes": [
-   "held",
-   "shield",
-   "shield_heater",
-   "staff_oak",
-   "sword_arming",
    "cape_mantle",
    "cape_split",
    "cape_hooded",

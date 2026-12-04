@@ -79,6 +79,9 @@ const res = await page.evaluate(async body => {
   // idle by itself). A pop on any change fails, as above.
   for (const [w, atk] of [['wpn_bow_yew', 'bow'], ['wpn_xbow_stirrup', 'shoot'], ['wpn_gsword_ridgeback', 'twohand'], ['wpn_gaxe_headsman', 'slam'], ['wpn_staff_halo', 'castStaff'], ['wpn_spear_partisan', 'thrust2h']]) {
     await t.equip('mainhand', w);
+    // settle into the new weapon's idle first (G21, 2026-12-04: the instant swap from the great axe's pose to a 2 m staff
+    // swung its tip 1.53 m in one frame of the fade — the swap, not a stance change; a game swaps behind a sheathe)
+    t.play('idle', 0); for (let f = 0; f < 30; f++) t.update(1 / 60);
     worsts.push(await run(`[${w}] idle>walk>run>walk>idle`, [['idle', 1.4], ['walk', 0.8], ['run', 0.8], ['walk', 0.5], ['idle', 1.4]]));
     const d = x.duration(atk);   // (not play(atk, 0): that left the attack at full weight under the next idle)
     worsts.push(await run(`[${w}] idle>${atk}>idle`, [['idle', 0.8], [atk, d + 0.1], ['idle', 1.2]]));

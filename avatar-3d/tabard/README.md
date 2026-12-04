@@ -893,6 +893,7 @@ already, no faults; the transfer bake would drop their alpha).
 | 1 Pauldrons + mantles | 31 (+26) | 20 → 0 | 3154 → 0 | 18 → 0 | 186 → 0 | 0 → 0 | 39.4 → 9.9 | 19806 → 23580 (long thin faces cut) |
 | 2 Helmets, hats, hoods, circlets, masks, glasses | 39 (+30) | 18 → 0 | 93 → 0 | 192 → 0 | 0 → 0 | 0 → 0 | 33.3 → 7.1 | 16700 → 16874 |
 | 3 Belts, bracers, glove + boot cuffs, scarf | 131 (+102) | 67 → 0 | 400 → 0 | 448 → 0 | 0 → 0 | 0 → 0 | 33.7 → 8.2 | 157264 → 149424 |
+| 4 Weapons, shields, off-hand blades, tomes, lanterns, quivers, farm tools | 108 + 12 trimmed two-handers (+18) | 75 → 0 | 1059 → 0 | 1381 → 0 | 27 → 0 | 401 → 0 (+30 repeated faces → 0) | 41.8 → 15.7 | 77349 → 72632 |
 
 Phase 1 visible changes: the flat ledge that stuck out under many pads' rims is gone (it was the old squashed lame
 tops; the lames now tuck in under the dome and hang straighter); the lame skirt is 8° narrower at each end (70° each side
@@ -922,6 +923,20 @@ along their width and sit 3.5 mm into it (they lay on it), their buckle sits in 
 and knots on belts sink into the band by 60 % of its thickness (they floated 2 mm off it); studs sit 2 mm proud (their
 backs met the band's inner wall where the hips are hollow), and studs hidden under a strap or a pouch are left out; the
 sash's two tails start 4 mm apart in height; the seed bag's mouth sits 4 mm further out. Sheets: `shots/mesh-clean/bands/`.
+
+Phase 4 (held items): the old held swords (`held_sword`, `held_silver-longsword`, `held_silver-rapier`) had been
+painted on a build with doubled pieces (401 broken edges, 40 doubled faces) — the clean build has each piece once.
+Knife edges are one line (two edge lines 0.1 mm apart made thousands of needles: the war-chief cleaver had 5 330), blade
+and spike tips end in a point, tome page blocks sink into their covers and the covers are no longer cut into needles,
+the watering can's handle ends sit in the lid (they lay on it, facing it), chain links and other looped paths are one
+ring of tube, a piece that crosses its own mirror (a spear's lugs drawn from the middle) is cut at the middle so the
+two halves meet instead of lying on each other, a sweep's start sits 8 % inside what it grows from (a bow's limbs lay
+on the grip), shield faces are one face each split into good triangles (fans from the middle were 38 cm needles) with
+their outline points spread evenly, axe / halberd plates end in strips across the edge. A last pass in tb_relayout.py
+runs the mesh check's own test and moves any face still lying on another 2 mm apart. Trimmed two-handers are made from
+the cleaned source (each point moved by its own piece's trim); the targe's and pavise's emblem-free copies (`plain`,
+shown under a banner) are moved onto the new layout with them (`tools/plain_emblem.py` now writes the projected-layout
+copy, `tb_relayout.py` moves it). Sheets: `shots/mesh-clean/held/`.
 
 ## Rebuild
 

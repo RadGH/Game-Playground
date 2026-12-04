@@ -3,8 +3,9 @@
 // ground effect, and a similar meteor storm ability for another class"). The look is the client's (a storm cloud / a
 // sky rift, spell-look.js); the RULES are the server's and are checked here on the real world sim:
 //   Blizzard (Mage 4): 0.5 s wind-up, then 8 pulses 0.5 s apart over the whole 7 m circle, Chill on each, cd 16 s.
-//   Meteor Storm (Warlock 10, a third capstone): 14 stones 0.25 s apart, each on its own server-picked spot inside
-//   the 7 m circle, a 'meteor' mark 0.7 s before it lands, a 3 m blast on that spot only, cd 30 s, 30 mana.
+//   Meteor Storm (Warlock 7 — the top Warlock level reachable under the level cap): 14 stones 0.25 s apart, each on
+//   its own server-picked spot inside the 7 m circle, a 'meteor' mark 0.7 s before it lands, a 3 m blast on that spot
+//   only, cd 28 s, 26 mana.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rules } from './setup.mjs';
@@ -81,19 +82,24 @@ test('Blizzard rank II reaches 9 m (the cast event carries it, so every client d
 
 // ---------------------------------------------------------------- Meteor Storm
 
-test('Meteor Storm: a third Warlock level-10 capstone with numbers in line with the other storms', () => {
+test('Meteor Storm: a Warlock level-7 spell a hero can really reach, under the level-10 storms per level', () => {
   const m = SP.meteor_storm;
-  const node = classDef(rules, 'warlock').nodes.find(n => n.id === 'meteor_storm');
-  assert.equal(node.level, 10); assert.equal(node.choice, 'capstone');
+  const def = classDef(rules, 'warlock'), node = def.nodes.find(n => n.id === 'meteor_storm');
+  assert.equal(node.level, 7); assert.equal(node.choice, undefined, 'not a capstone: an ordinary level-7 pick');
+  // reachable: the Warlock's own class needs + its level 7 fit inside the character level cap
+  const needs = Object.values(def.requires?.classes || {}).reduce((a, b) => a + b, 0);
+  assert.ok(needs + node.level <= rules.data.levels.cap, `Mage ${needs} + Warlock ${node.level} within the cap ${rules.data.levels.cap}`);
+  assert.ok(PLANS.warlock.length >= needs + node.level && PLANS.warlock.filter(c => c === 'warlock').length >= 7, 'the warlock bot plan gets there');
   assert.equal(m.element, 'fire'); assert.equal(m.radius, 7); assert.equal(m.repeats, 14); assert.equal(m.repeatEvery, 0.25);
-  assert.deepEqual(m.scatter, { radius: 3, warn: 0.7 }); assert.equal(m.cooldown, 30); assert.equal(m.mp, 30);
-  // expected stones on a foe standing still somewhere in the circle x the stone's share, vs the sure hits of the other
-  // ground storms: within 25% of Fire Storm (10 x 0.75) and Thunderstorm (12 x 0.7), never above both
+  assert.deepEqual(m.scatter, { radius: 3, warn: 0.7 }); assert.equal(m.cooldown, 28); assert.equal(m.mp, 26);
+  // expected stones on a foe standing still somewhere in the circle x the stone's share, against the sure hits of the
+  // level-10 ground storms scaled to level 7: never above Fire Storm (10 x 0.75) or Thunderstorm (12 x 0.7) x 7/10,
+  // and not a toy (at least half of that)
   const hitArea = Math.PI * (m.scatter.radius + 0.5) ** 2, area = Math.PI * m.radius ** 2;
   const expected = m.repeats * Math.min(1, hitArea / area) * m.mult;
-  const others = ['fire_storm', 'thunderstorm'].map(id => SP[id].repeats * SP[id].mult);
-  assert.ok(expected <= Math.max(...others), `expected ${expected.toFixed(2)} vs ${others}`);
-  assert.ok(expected >= Math.min(...others) * 0.75, `expected ${expected.toFixed(2)} vs ${others}`);
+  const perLevel = ['fire_storm', 'thunderstorm'].map(id => SP[id].repeats * SP[id].mult * node.level / 10);
+  assert.ok(expected <= Math.min(...perLevel), `expected ${expected.toFixed(2)} vs ${perLevel.map(v => v.toFixed(2))}`);
+  assert.ok(expected >= Math.min(...perLevel) * 0.5, `expected ${expected.toFixed(2)} vs ${perLevel}`);
   assert.ok(m.mult < SP.dark_star.mult, 'one stone hits for less than the single big Dark Star');
 });
 
@@ -131,7 +137,7 @@ test('Meteor Storm on the server: 14 marks, each 0.7 s before its blast; spots i
     const m = marks.find(k => Math.abs(h.time - k.time - 0.7) < 0.06 && Math.hypot(k.at[0] - h.tx, k.at[1] - h.tz) <= 3 + 0.5 + 0.05);
     assert.ok(m, `hit at ${h.time.toFixed(2)} s comes from a stone landing next to the foe`);
   }
-  assert.ok(Math.abs(S.u.cooldowns.meteor_storm - (cast.time + 30)) < 0.2, 'a 30 s cooldown');
+  assert.ok(Math.abs(S.u.cooldowns.meteor_storm - (cast.time + 28)) < 0.2, 'a 28 s cooldown');
 });
 
 test('Meteor Storm: a different world seed puts the stones elsewhere; the caster falling stops the rest', () => {
@@ -151,6 +157,19 @@ test('Meteor Storm card: numbers for one stone, how many, how long, the mark and
   assert.match(text, /14 burning stones over 3\.5s/);
   assert.match(text, /within 3 m of where it lands/);
   assert.match(text, /marked on the ground 0\.7s before/);
-  assert.match(text, /7 m radius/); assert.match(text, /30 mana/); assert.match(text, /30s/);
+  assert.match(text, /7 m radius/); assert.match(text, /26 mana/); assert.match(text, /28s/);
   assert.doesNotMatch(text, /NaN|undefined/);
+});
+
+test('Meteor Storm is reachable in play: a level-10 hero who took Mage 3 + Warlock 7 can learn it (the tree opens it, a point buys it)', async () => {
+  const { nodeRefusal } = await import('../../js/rules/classes.js');
+  const c = buildCharacter(rules, PLANS.warlock.slice(0, 10), { seed: 4 });
+  assert.equal(c.classLevels.warlock, 7); assert.equal(c.level || 10, 10);
+  delete c.nodes['warlock/meteor_storm'];
+  c.unspent = { ...(c.unspent || {}) };
+  const why = nodeRefusal(rules, c, 'warlock', 'meteor_storm');
+  assert.ok(!why || /point/i.test(why), `only a free point can stand in the way: ${why}`);
+  const low = buildCharacter(rules, PLANS.warlock.slice(0, 9), { seed: 4 });
+  delete low.nodes['warlock/meteor_storm'];
+  assert.match(nodeRefusal(rules, low, 'warlock', 'meteor_storm') || '', /level 7|Warlock 7|level/i, 'Warlock 6 is not enough');
 });

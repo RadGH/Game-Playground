@@ -1,0 +1,430 @@
+# Vehicle Kit (K2): the 17 painted models as chunky part lists — Tabard's prop style: rounded, slightly exaggerated,
+# bold forms that read from Larkfield's top-down camera. Every socket, wheel and moving part comes from
+# data/contract.json (frozen from the old models), so a game needs no change; only the shapes are new.
+# Model space as in vk_lib.py (three.js: y up, +z front, +x = the vehicle's LEFT). Implements: origin = the mount point,
+# the ground 0.5 m below it.
+import math
+from vk_lib import Piece
+
+PI = math.pi
+
+
+def pane(p, z0, y0, z1, y1, width, x=0.0, hint="glass", out=0.012, thick=0.05, name="windscreen"):
+    """a flat slab lying on the slope from (z0, y0) to (z1, y1), `out` metres proud of it (glass, panels)"""
+    dz, dy = z1 - z0, y1 - y0; L = math.hypot(dz, dy)
+    th = math.atan2(dz, dy)               # rotation about x that turns +y onto the slope
+    nz, ny = math.cos(th), -math.sin(th)  # the slab's own +z after the turn
+    sgn = 1 if (nz * (1 if z0 + z1 > 0 else -1)) >= 0 else -1
+    zc, yc = (z0 + z1) / 2, (y0 + y1) / 2
+    # push it out along the normal that points away from the vehicle's middle
+    nzo, nyo = (nz, ny) if (nz * zc + ny * (yc - 0.9)) >= 0 else (-nz, -ny)
+    p.box((width, L, thick), (x, yc + nyo * out, zc + nzo * out), r=0.012, segs=1, rot=(th, 0, 0), hint=hint, name=name)
+
+
+def pane_on(p, a, b, t0, t1, width, sink=0.04, **kw):
+    """a window lying exactly on the cab's slope from a = (z, y) to b, from fraction t0 to t1 of it; the bottom end
+    sunk `sink` metres into what is below (never resting flush on the body)"""
+    (z0, y0), (z1, y1) = a, b; L = math.hypot(z1 - z0, y1 - y0)
+    q0 = (z0 + (z1 - z0) * (t0 - sink / L), y0 + (y1 - y0) * (t0 - sink / L)); q1 = (z0 + (z1 - z0) * t1, y0 + (y1 - y0) * t1)
+    pane(p, q0[0], q0[1], q1[0], q1[1], width, **kw)
+
+
+def sidewin(p, prof, depth, fil=0.05, hint="glass", name="side windows"):
+    """side windows on both sides at once: a thin outline a little wider than the cab (its ends hide inside the cab)"""
+    p.prism(prof, depth, fil=fil, r=0.008, segs=1, hint=hint, name=name)
+
+
+def mirror(p, s, x0, y, z, x1):
+    p.tube((s * x0, y - 0.05, z), (s * (x1 - 0.03), y + 0.03, z + 0.02), 0.018, segs=5, hint="chrome", name="mirror arm")
+    p.box((0.06, 0.15, 0.12), (s * (x1 - 0.03), y + 0.06, z + 0.02), r=0.02, segs=1, hint="chrome", name="mirror")
+
+
+def seatbox(p, cx, w, y, z, back=0.45, depth=0.46, hint="seat", lean=-0.2):
+    p.box((w, 0.14, depth), (cx, y + 0.06, z), r=0.05, segs=2, hint=hint, name="seat")
+    p.box((w, back, 0.12), (cx, y + 0.12 + back / 2, z - depth / 2 + 0.05), r=0.05, segs=2, rot=(lean, 0, 0), hint=hint, name="seat back")
+
+
+def plate(p, at, back=False):
+    p.box((0.42, 0.13, 0.04), at, r=0.012, segs=1, hint="plate", name="number plate")
+
+
+# ------------------------------------------------------------------------------------------------ the vehicles
+def bicycle(C):
+    p = Piece("body")
+    R, BB, S, H1, H2, F = (0, 0.34, -0.525), (0, 0.3, -0.06), (0, 0.86, -0.2), (0, 0.93, 0.31), (0, 0.72, 0.35), (0, 0.34, 0.525)
+    t = lambda a, b, r=0.024: p.tube(a, b, r, segs=8, role="paint", hint="body", name="frame")
+    t(BB, S); t(S, H1); t(H2, BB, 0.027); t(H2, H1, 0.03)
+    for x in (0.05, -0.05):
+        t((x, R[1], R[2]), (x * 0.4, BB[1], BB[2]), 0.016); t((x, R[1], R[2]), (x * 0.4, S[1] - 0.03, S[2]), 0.015)
+        t((x * 0.5, H2[1], H2[2]), (x, F[1], F[2]), 0.018)
+    p.tube(H1, (0, 1.02, 0.27), 0.02, segs=6, hint="chrome", name="stem")
+    p.tube((-0.26, 1.02, 0.25), (0.26, 1.02, 0.25), 0.017, segs=6, hint="chrome", name="handlebar")
+    for s in (1, -1): p.cyl(0.026, 0.11, "x", (s * 0.255, 1.02, 0.25), segs=8, bevel=0.01, hint="rubber", name="grip")
+    p.tube(S, (0, 0.96, -0.235), 0.016, segs=6, hint="chrome", name="seat post")
+    p.prism([(-0.1, -0.33), (0.1, -0.33), (0.11, -0.22), (0.03, -0.1), (-0.03, -0.1), (-0.11, -0.22)], 0.08, at=(0, 0.99, 0), plane="xz",
+            fil=0.04, r=0.025, hint="seat", name="saddle")
+    for s in (1, -1): p.cyl(0.018, 0.07, "y", (s * 0.05, 0.935, -0.3), segs=6, hint="chrome", name="saddle spring")
+    p.prism([(-0.5, 0.24), (0.06, 0.24), (0.06, 0.42), (-0.5, 0.37)], 0.03, at=(0.075, 0, 0), fil=0.05, r=0.01, segs=1, role="trim", hint="trim", name="chain guard")
+    p.cyl(0.1, 0.025, "x", (0.062, BB[1], BB[2]), segs=12, bevel=0.008, hint="chrome", name="chain ring")
+    for s in (1, -1):
+        q = (s * 0.12, BB[1] - s * 0.078, BB[2] + s * 0.104)
+        p.tube((s * 0.065, BB[1], BB[2]), q, 0.014, segs=5, hint="chrome", name="crank")
+        p.box((0.1, 0.03, 0.07), (s * 0.16, q[1], q[2]), r=0.01, segs=1, hint="rubber", name="pedal")
+    for zc, a0, a1 in ((R[2], 0.55, PI - 0.36), (F[2], 0.36, PI - 0.55)):   # mudguards: chunky bands over each wheel
+        p.arch(zc, R[1], 0.37, 0.405, 0, 0.09, a0=a0, a1=a1, role="trim", hint="trim", name="mudguard")
+    p.box((0.4, 0.27, 0.3), (0, 1.045, 0.5), r=0.04, segs=2, hint="wicker", name="basket")
+    p.tube((0, 0.94, 0.37), (0, 0.94, 0.5), 0.012, segs=5, hint="chrome", name="basket strut")
+    p.cyl(0.032, 0.035, "y", (0.17, 1.05, 0.25), r2=0.016, segs=10, hint="chrome", name="bell")
+    p.lamp((0, 0.98, 0.65), 0.04, 1, name="headlamp")
+    p.cyl(0.032, 0.02, "z", (0, 0.62, -0.82), segs=10, hint="taillamp", name="rear reflector")
+    return p, {}
+
+
+def hatchback(C):
+    p = Piece("body"); W = 1.62
+    p.prism([(-1.9, 0.27), (1.9, 0.27), (1.92, 0.8), (0.62, 0.93), (-1.9, 0.93)], W, fil=[0.12, 0.16, 0.28, 0.12, 0.16], r=0.1, role="paint", name="body")
+    p.prism([(-1.84, 0.88), (0.76, 0.88), (0.12, 1.38), (-1.52, 1.38), (-1.86, 1.02)], W - 0.18, fil=[0, 0, 0.2, 0.18, 0.1], r=0.08, role="trim", hint="trim", name="cab")
+    sidewin(p, [(-1.7, 0.99), (0.58, 0.99), (0.08, 1.29), (-1.46, 1.29), (-1.72, 1.08)], W - 0.155)
+    p.box((0.07, 0.36, 0.08), (0.73, 1.13, -0.36), r=0.02, segs=1, role="trim", hint="trim", name="pillar")
+    p.box((0.07, 0.36, 0.08), (-0.73, 1.13, -0.36), r=0.02, segs=1, role="trim", hint="trim", name="pillar")
+    pane_on(p, (0.76, 0.88), (0.12, 1.38), 0.1, 0.88, 1.24)
+    pane_on(p, (-1.86, 1.02), (-1.52, 1.38), 0.08, 0.85, 1.2, name="rear window")
+    p.box((0.74, 0.25, 0.07), (0, 0.6, 1.9), r=0.03, segs=1, hint="grille", name="grille")
+    for s in (1, -1):
+        p.lamp((s * 0.58, 0.62, 1.9), 0.105, 1, name="headlamp")
+        p.lamp((s * 0.66, 0.42, 1.89), 0.04, 1, hint="amber", ring=False, name="indicator")
+        p.lamp((s * 0.6, 0.66, -1.9), 0.075, -1, hint="taillamp", name="tail lamp")
+        p.lamp((s * 0.42, 0.66, -1.9), 0.045, -1, hint="lamp", ring=False, name="reversing lamp")
+        for zc in (1.22, -1.18): p.arch(zc, 0.29, 0.33, 0.42, s * 0.795, 0.08, name="wheel arch")
+        mirror(p, s, 0.76, 0.98, 0.42, 0.9)
+    p.box((1.7, 0.13, 0.12), (0, 0.34, 1.93), r=0.05, segs=2, hint="chrome", name="front bumper")
+    p.box((1.7, 0.13, 0.12), (0, 0.34, -1.93), r=0.05, segs=2, hint="chrome", name="rear bumper")
+    plate(p, (0, 0.49, 1.905)); plate(p, (0, 0.5, -1.905))
+    return p, {}
+
+
+def pickup(C):
+    p = Piece("body"); W = 1.95
+    p.prism([(-0.46, 0.45), (2.56, 0.45), (2.6, 0.64), (2.6, 1.0), (2.42, 1.11), (-0.46, 1.13)], W, fil=[0.06, 0.1, 0.12, 0.26, 0.1, 0.06], r=0.1, role="paint", name="cab + hood")
+    p.prism([(-0.44, 1.07), (0.82, 1.07), (0.38, 1.84), (-0.38, 1.84)], W - 0.12, fil=[0, 0, 0.16, 0.12], r=0.08, role="trim", hint="trim", name="cab roof")
+    sidewin(p, [(-0.3, 1.18), (0.66, 1.18), (0.36, 1.73), (-0.3, 1.73)], W - 0.095)
+    pane_on(p, (0.82, 1.07), (0.38, 1.84), 0.1, 0.84, 1.6)
+    p.box((1.36, 0.42, 0.03), (0, 1.5, -0.445), r=0.01, segs=1, hint="glass", name="rear window")
+    p.box((1.72, 0.12, 2.12), (0, 0.64, -1.5), r=0.03, segs=1, hint="wood", name="bed floor")
+    for s in (1, -1):
+        p.prism([(-2.58, 0.52), (-0.44, 0.52), (-0.44, 1.11), (-2.58, 1.11)], 0.12, at=(s * 0.915, 0, 0), fil=0.06, r=0.035, segs=2, role="paint", name="bed side")
+        p.box((0.17, 0.05, 2.16), (s * 0.915, 1.115, -1.51), r=0.02, segs=1, hint="chrome", name="bed rail")
+        p.box((0.32, 0.28, 0.92), (s * 0.7, 0.8, -1.6), r=0.08, segs=2, role="paint", name="wheel hump")
+        for zc in (1.6, -1.6): p.arch(zc, 0.38, 0.42, 0.53, s * 0.98, 0.07, name="wheel arch")
+        mirror(p, s, 0.94, 1.22, 0.62, 1.1)
+        p.lamp((s * 0.76, 0.8, 2.6), 0.125, 1, name="headlamp")
+        p.lamp((s * 0.76, 0.56, 2.6), 0.045, 1, hint="amber", ring=False, name="indicator")
+        p.lamp((s * 0.8, 0.88, -2.58), 0.075, -1, hint="taillamp", name="tail lamp")
+        p.lamp((s * 0.8, 0.7, -2.58), 0.048, -1, hint="lamp", ring=False, name="reversing lamp")
+    p.box((1.78, 0.54, 0.1), (0, 0.84, -2.53), r=0.035, segs=2, role="paint", name="tailgate")
+    p.box((1.26, 0.33, 0.07), (0, 0.78, 2.6), r=0.03, segs=1, hint="grille", name="grille")
+    p.box((2.05, 0.18, 0.16), (0, 0.45, 2.65), r=0.06, segs=2, hint="chrome", name="front bumper")
+    p.box((1.98, 0.15, 0.16), (0, 0.47, -2.6), r=0.05, segs=2, hint="chrome", name="rear bumper")
+    p.box((0.09, 0.09, 0.22), (0, 0.455, -2.7), r=0.02, segs=1, hint="steel", name="hitch bar")
+    p.cyl(0.05, 0.12, "y", (0, 0.5, -2.78), segs=10, bevel=0.015, hint="chrome", name="tow ball")
+    plate(p, (0, 0.58, 2.63)); plate(p, (0, 0.66, -2.59))
+    return p, {}
+
+
+def jeep(C):
+    p = Piece("body")
+    p.box((1.42, 0.2, 2.4), (0, 0.62, -0.6), r=0.05, segs=1, role="paint", name="tub floor")
+    for s in (1, -1):
+        p.prism([(-1.8, 0.55), (0.62, 0.55), (0.62, 1.06), (0.28, 1.06), (0.12, 0.9), (-0.52, 0.9), (-0.68, 1.06), (-1.8, 1.06)], 0.12,
+                at=(s * 0.69, 0, 0), fil=[0.08, 0.05, 0.05, 0.05, 0.08, 0.08, 0.05, 0.08], r=0.04, segs=2, role="paint", name="tub side")
+        p.arch(1.15, 0.38, 0.42, 0.52, s * 0.7, 0.32, a0=0.0, a1=PI, name="front fender")
+        p.arch(-1.15, 0.38, 0.42, 0.5, s * 0.735, 0.1, name="rear arch")
+        p.box((0.15, 0.06, 1.26), (s * 0.805, 0.56, -0.15), r=0.02, segs=1, hint="steel", name="running board")
+        mirror(p, s, 0.74, 1.22, 0.56, 0.88)
+        p.lamp((s * 0.38, 0.86, 1.81), 0.1, 1, name="headlamp")
+        p.lamp((s * 0.7, 0.78, -1.82), 0.06, -1, hint="taillamp", name="tail lamp")
+        p.tube((s * 0.7, 1.0, -0.62), (s * 0.7, 1.76, -0.62), 0.035, segs=6, hint="steel", name="roll bar")
+        p.tube((s * 0.7, 1.0, -1.72), (s * 0.7, 1.76, -1.72), 0.035, segs=6, hint="steel", name="roll bar")
+        p.cyl(0.075, 2.1, "z", (s * 0.775, 1.66, -0.62), segs=8, hint="canvas", name="rolled curtain")
+        p.tube((s * 0.74, 1.04, 0.6), (s * 0.74, 1.54, 0.51), 0.03, segs=6, role="paint", name="windscreen frame")
+    p.box((1.42, 0.5, 0.12), (0, 0.8, -1.76), r=0.04, segs=2, role="paint", name="tub back")
+    p.box((1.42, 0.34, 0.16), (0, 0.875, 0.55), r=0.05, segs=2, role="paint", name="cowl")
+    p.prism([(0.48, 0.62), (1.78, 0.62), (1.83, 0.7), (1.83, 1.0), (1.74, 1.07), (0.48, 1.08)], 1.14, fil=[0, 0.03, 0.04, 0.1, 0.05, 0], r=0.06, role="paint", name="hood")
+    p.box((1.02, 0.34, 0.06), (0, 0.84, 1.81), r=0.02, segs=1, hint="grille", name="grille")
+    p.box((1.76, 0.16, 0.16), (0, 0.5, 1.89), r=0.05, segs=2, hint="steel", name="front bumper")
+    p.box((1.56, 0.12, 0.1), (0, 0.52, -1.84), r=0.03, segs=1, hint="steel", name="rear bumper")
+    pane(p, 0.6, 1.08, 0.52, 1.5, 1.44)
+    p.tube((-0.74, 1.54, 0.51), (0.74, 1.54, 0.51), 0.03, segs=6, role="paint", name="windscreen frame")
+    p.prism([(-1.8, 1.7), (0.5, 1.6), (0.5, 1.66), (0.4, 1.84), (-1.66, 1.86), (-1.8, 1.8)], 1.56, fil=0.06, r=0.06, hint="canvas", name="canvas top")
+    p.box((1.48, 0.62, 0.05), (0, 1.4, -1.785), r=0.02, segs=1, hint="canvas", name="canvas back")
+    for s in (1, -1): seatbox(p, s * 0.4, 0.44, 0.72, -0.15, hint="canvas")
+    seatbox(p, 0, 1.2, 0.72, -0.95, back=0.4, hint="canvas")
+    p.box((1.3, 0.18, 0.14), (0, 0.98, 0.48), r=0.04, segs=1, hint="dash", name="dash")
+    p.box((0.3, 0.42, 0.12), (-0.5, 0.82, -1.86), r=0.03, segs=1, hint="steel", name="jerry can")
+    plate(p, (0, 0.62, 1.95))
+    return p, {}
+
+
+def boxtruck(C):
+    p = Piece("body")
+    p.prism([(1.6, 0.62), (3.5, 0.62), (3.64, 0.8), (3.64, 1.3), (3.5, 1.45), (1.6, 1.45)], 2.25, fil=[0, 0.06, 0.06, 0.16, 0, 0], r=0.1, role="paint", name="cab")
+    p.prism([(1.62, 1.4), (3.2, 1.4), (2.92, 2.5), (1.62, 2.5)], 2.2, fil=[0, 0, 0.2, 0.08], r=0.08, role="paint", name="cab top")
+    sidewin(p, [(1.9, 1.58), (3.0, 1.58), (2.8, 2.36), (1.9, 2.36)], 2.22)
+    p.box((0.07, 0.8, 0.1), (1.115, 1.97, 2.42), r=0.02, segs=1, role="paint", name="door pillar")
+    p.box((0.07, 0.8, 0.1), (-1.115, 1.97, 2.42), r=0.02, segs=1, role="paint", name="door pillar")
+    pane_on(p, (3.2, 1.4), (2.92, 2.5), 0.1, 0.88, 1.9)
+    p.prism([(-3.62, 0.98), (1.58, 0.98), (1.58, 3.22), (-3.62, 3.22)], 2.35, fil=0.1, r=0.07, role="trim", hint="trim", name="box")
+    p.box((2.37, 0.24, 5.0), (0, 1.5, -1.02), r=0.01, segs=1, role="paint", name="box stripe")
+    p.box((2.08, 2.04, 0.05), (0, 2.08, -3.63), r=0.02, segs=1, hint="canvas", name="roll-up door")
+    p.box((1.0, 0.24, 6.9), (0, 0.77, -0.1), r=0.04, segs=1, hint="steel", name="chassis")
+    for s in (1, -1):
+        p.arch(2.25, 0.48, 0.52, 0.62, s * 1.1, 0.08, name="wheel arch")
+        p.box((0.32, 0.42, 0.06), (s * 0.93, 0.5, -2.78), r=0.015, segs=1, hint="rubber", name="mud flap")
+        p.tube((s * 1.1, 1.9, 2.5), (s * 1.3, 1.95, 2.55), 0.02, segs=5, hint="chrome", name="mirror arm")
+        p.box((0.07, 0.36, 0.16), (s * 1.335, 1.85, 2.55), r=0.025, segs=1, hint="chrome", name="mirror")
+        p.box((0.22, 0.06, 0.36), (s * 1.12, 0.46, 2.1), r=0.015, segs=1, hint="steel", name="step")
+        p.lamp((s * 0.92, 1.0, 3.63), 0.13, 1, name="headlamp")
+        p.lamp((s * 1.0, 1.2, -3.63), 0.085, -1, hint="taillamp", name="tail lamp")
+        p.lamp((s * 0.8, 1.2, -3.63), 0.052, -1, hint="lamp", ring=False, name="reversing lamp")
+        p.lamp((s * 1.08, 3.1, 1.58), 0.045, 1, hint="amber", ring=False, name="marker lamp")
+    p.box((1.3, 0.42, 0.07), (0, 1.0, 3.63), r=0.03, segs=1, hint="grille", name="grille")
+    p.box((2.41, 0.2, 0.18), (0, 0.55, 3.68), r=0.06, segs=2, hint="chrome", name="front bumper")
+    p.box((2.15, 0.12, 0.32), (0, 0.55, -3.62), r=0.03, segs=1, hint="steel", name="rear step bumper")
+    plate(p, (0, 0.72, 3.65)); plate(p, (0, 0.82, -3.66))
+    return p, {}
+
+
+def tractor(C, cab):
+    p = Piece("body"); RZ = -0.6
+    p.prism([(-0.32, 0.78), (0.32, 0.78), (0.35, 1.18), (0.24, 1.33), (-0.24, 1.33), (-0.35, 1.18)], 1.7, at=(0, 0, 0.95), plane="xy", fil=0.1, r=0.06, role="paint", name="hood")
+    p.box((0.58, 0.46, 0.05), (0, 1.04, 1.8), r=0.02, segs=1, hint="grille", name="radiator")
+    p.box((0.7, 0.09, 0.08), (0, 1.3, 1.79), r=0.03, segs=1, role="trim", hint="trim", name="radiator cap")
+    p.box((0.5, 0.42, 1.5), (0, 0.6, 0.9), r=0.06, segs=1, role="paint", name="engine")
+    for s in (1, -1):
+        for k in range(3): p.cyl(0.04, 0.06, "x", (s * 0.25, 0.62, 0.5 + k * 0.32), segs=8, hint="steel", name="engine bolt")
+    p.box((1.0, 0.12, 0.14), (0, 0.36, 1.45), r=0.03, segs=1, hint="steel", name="front axle")
+    p.box((0.66, 0.32, 0.22), (0, 0.6, 1.91), r=0.04, segs=2, hint="steel", name="front weight")
+    p.prism([(-0.38, 0.7), (0.38, 0.7), (0.4, 1.3), (0.28, 1.46), (-0.28, 1.46), (-0.4, 1.3)], 0.42, at=(0, 0, -0.05), plane="xy", fil=0.08, r=0.05, role="paint", name="cowl")
+    p.box((0.62, 0.5, 1.0), (0, 0.68, -0.65), r=0.06, segs=1, role="paint", name="transmission")
+    p.cyl(0.11, 1.3, "x", (0, 0.72, RZ), segs=10, bevel=0.02, hint="steel", name="rear axle")
+    p.tube((0.2, 1.3, 1.25), (0.2, 2.03, 1.25), 0.045, segs=8, hint="steel", name="exhaust")
+    p.cyl(0.062, 0.08, "y", (0.2, 2.07, 1.25), segs=8, bevel=0.015, hint="rust", name="exhaust cap")
+    p.cyl(0.055, 0.3, "y", (-0.18, 1.45, 1.35), segs=8, bevel=0.015, role="paint", name="air intake")
+    p.tube((0, 1.32, 0.12), (0, 1.6, -0.12), 0.032, segs=6, hint="steel", name="steering column")
+    p.tube((0, 0.95, -0.7), (0, 1.18, -0.85), 0.045, segs=6, hint="steel", name="seat stalk")
+    p.box((0.5, 0.1, 0.42), (0, 1.22, -0.85), r=0.045, segs=2, hint="seat", name="seat")
+    p.box((0.5, 0.32, 0.08), (0, 1.4, -1.07), r=0.035, segs=2, rot=(-0.25, 0, 0), hint="seat", name="seat back")
+    p.box((1.0, 0.06, 0.7), (0, 0.82, -0.25), r=0.02, segs=1, hint="steel", name="platform")
+    for s in (1, -1):
+        p.arch(RZ, 0.72, 0.775, 0.835, s * 0.78, 0.44, a0=0.12, a1=PI - 0.12, name="fender")
+        p.box((0.05, 0.52, 1.24), (s * 0.565, 1.14, RZ), r=0.02, segs=1, role="paint", name="fender side")
+        p.box((0.07, 0.07, 0.82), (s * 0.36, 0.5, -1.045), r=0.02, segs=1, rot=(0.1, 0, 0), hint="steel", name="lower link")
+        p.lamp((s * 0.4, 1.22, 1.56), 0.075, 1, name="headlamp")
+    p.lamp((0.78, 1.4, -1.25), 0.05, -1, hint="taillamp", name="tail lamp")
+    p.box((0.07, 0.07, 0.5), (0, 0.95, -1.12), r=0.02, segs=1, rot=(-0.3, 0, 0), hint="steel", name="top link")
+    p.box((0.14, 0.07, 0.56), (0, 0.48, -1.1), r=0.02, segs=1, hint="steel", name="drawbar")
+    p.box((0.26, 0.17, 0.15), (0, 0.62, -1.2), r=0.03, segs=1, role="trim", hint="trim", name="pto shield")
+    p.box((0.26, 0.05, 0.26), (0.62, 0.5, 0.02), r=0.015, segs=1, hint="steel", name="step")
+    p.tube((0.6, 0.5, 0.02), (0.5, 0.78, -0.05), 0.02, segs=5, hint="steel", name="step bracket")
+    if cab:
+        for x, z in ((0.56, 0.18), (-0.56, 0.18), (0.56, -1.28), (-0.56, -1.28)):
+            p.tube((x, 1.28, z), (x, 2.42, z), 0.04, segs=6, role="trim", hint="trim", name="cab post")
+        p.box((1.44, 0.16, 1.72), (0, 2.47, -0.55), r=0.07, segs=2, role="trim", hint="trim", name="cab roof")
+        p.box((1.06, 0.9, 0.03), (0, 1.92, 0.18), r=0.01, segs=1, hint="glass", name="front glass")
+        p.box((1.06, 0.8, 0.03), (0, 1.98, -1.28), r=0.01, segs=1, hint="glass", name="back glass")
+        for s in (1, -1): p.box((0.03, 0.8, 1.38), (s * 0.56, 1.98, -0.55), r=0.01, segs=1, hint="glass", name="door glass")
+        p.cyl(0.065, 0.12, "y", (0.4, 2.59, -0.2), segs=10, bevel=0.02, hint="amber", name="roof beacon")
+    return p, {}
+
+
+def trailer_body(C, livestock):
+    p = Piece("body"); BL = 3.0 if livestock else 2.8; BW = 1.62; fl = 0.62; TZ = BL / 2 + 1.25
+    p.box((BW, 0.1, BL), (0, fl - 0.05, 0), r=0.03, segs=1, hint="wood", name="bed floor")
+    p.box((0.9, 0.14, BL + 0.2), (0, fl - 0.155, 0), r=0.03, segs=1, hint="steel", name="chassis")
+    if not livestock:
+        for s in (1, -1):
+            for y in (fl + 0.09, fl + 0.27):
+                p.box((0.06, 0.17, BL - 0.08), (s * (BW / 2 - 0.035), y, 0), r=0.02, segs=1, hint="wood", name="side plank")
+        for z in (BL / 2 - 0.035, -BL / 2 + 0.035):
+            for y in (fl + 0.09, fl + 0.27):
+                p.box((BW - 0.08, 0.17, 0.06), (0, y, z), r=0.02, segs=1, hint="wood", name="end plank")
+        for s in (1, -1):
+            for z in (-BL / 2 + 0.035, 0, BL / 2 - 0.035):
+                p.box((0.09, 0.44, 0.09), (s * (BW / 2 - 0.035), fl + 0.18, z), r=0.025, segs=1, role="paint", name="post")
+    else:
+        H = 1.55
+        for s in (1, -1):
+            for k in range(5):
+                p.box((0.05, 0.15, BL - 0.1), (s * (BW / 2 - 0.02), fl + 0.15 + k * 0.29, 0), r=0.02, segs=1, hint="wood", name="slat")
+            p.box((0.09, 0.09, BL + 0.04), (s * (BW / 2 - 0.02), fl + H, 0), r=0.03, segs=1, role="paint", name="top rail")
+            for z in (-BL / 2, -BL / 6, BL / 6, BL / 2):
+                p.box((0.08, H + 0.03, 0.08), (s * (BW / 2 - 0.02), fl + H / 2 - 0.015, z * 0.985), r=0.02, segs=1, role="paint", name="upright")
+        p.box((BW - 0.04, H, 0.07), (0, fl + H / 2 - 0.03, BL / 2 - 0.02), r=0.03, segs=1, role="paint", name="front wall")
+        p.box((BW - 0.08, H - 0.12, 0.08), (0, fl + H / 2 - 0.03, -BL / 2 - 0.04), r=0.03, segs=1, hint="wood", name="ramp")
+        p.cyl(0.04, BW - 0.2, "x", (0, fl + 0.01, -BL / 2 - 0.06), segs=8, hint="steel", name="ramp hinge")
+        p.box((BW - 0.14, 0.05, BL - 0.14), (0, fl + 0.02, 0), r=0.02, segs=1, hint="straw", name="straw")
+    for s in (1, -1):
+        p.arch(-0.15, 0.34, 0.39, 0.46, s * (BW / 2 + 0.165), 0.3, a0=0.2, a1=PI - 0.2, name="mudguard")
+        p.lamp((s * (BW / 2 - 0.12), fl + 0.02, -BL / 2 - (0.075 if livestock else 0.06)), 0.05, -1, hint="taillamp", name="tail lamp")
+        p.tube((s * 0.42, fl - 0.17, BL / 2 - 0.1), (0, 0.5, TZ - 0.1), 0.045, segs=6, role="paint", name="a-frame")
+    p.cyl(0.07, 0.07, "y", (0, 0.5, TZ), segs=10, bevel=0.015, hint="steel", name="hitch eye")
+    p.tube((0.12, 0.52, TZ - 0.5), (0.12, 0.06, TZ - 0.5), 0.028, segs=6, hint="steel", name="jack stand")
+    p.box((0.12, 0.04, 0.12), (0.12, 0.04, TZ - 0.5), r=0.012, segs=1, hint="steel", name="jack foot")
+    p.box((0.42, 0.13, 0.04), (0, fl - 0.12, -BL / 2 - 0.09), r=0.012, segs=1, hint="plate", name="number plate")
+    return p, {}
+
+
+# ------------------------------------------------------------------------------------------------ attachments
+def frame_to(p, w, z):
+    p.box((0.7, 0.5, 0.12), (0, 0.05, -0.06), r=0.04, segs=1, role="paint", name="headstock")
+    p.box((w, 0.14, 0.14), (0, 0.0, z), r=0.04, segs=1, role="paint", name="main beam")
+    for s in (1, -1): p.tube((s * 0.3, 0, -0.08), (s * w * 0.3, 0, z), 0.04, segs=6, role="paint", name="arm")
+
+
+def tiller(C, w):
+    p = Piece("body"); frame_to(p, w, -0.35)
+    p.prism([(-1.15, -0.25), (-1.02, 0.12), (-0.78, 0.25), (-0.5, 0.25), (-0.36, 0.05), (-0.36, -0.15)], w - 0.06, fil=0.06, r=0.04, role="paint", name="hood")
+    p.box((w - 0.08, 0.3, 0.05), (0, -0.3, -1.12), r=0.015, segs=1, rot=(0.3, 0, 0), hint="blade", name="trailing board")
+    for s in (1, -1): p.box((0.05, 0.42, 0.8), (s * (w / 2 - 0.025), -0.25, -0.75), r=0.015, segs=1, hint="blade", name="side skid")
+    p.box((0.3, 0.3, 0.3), (0, 0.33, -0.55), r=0.05, segs=1, role="trim", hint="trim", name="gearbox")
+    rotor = Piece("rotor"); m = C["movers"][0]; n = round(m["len"] / 0.25)
+    rotor.cyl(0.065, m["len"], "x", segs=8, hint="steel", name="rotor shaft")
+    for i in range(n):
+        x = -m["len"] / 2 + (i + 0.5) * (m["len"] / n); a = i * 1.3
+        rotor.box((0.035, 0.06, m["r"] * 2 - 0.06), (x, 0, 0), r=0.012, segs=1, rot=(a, 0, 0), hint="blade", name="tine")
+    return p, {"rotor": rotor}
+
+
+def seeder(C):
+    p = Piece("body"); w = 3.0; frame_to(p, w, -0.35)
+    for x in (-1, 0, 1):
+        p.prism([(-0.42, 0.25), (0.42, 0.25), (0.46, 0.95), (-0.46, 0.95)], 0.52, at=(x * 1.0, 0, -0.65), plane="xy", fil=0.05, r=0.035, role="paint", name="hopper")
+        p.box((0.96, 0.06, 0.58), (x * 1.0, 0.96, -0.65), r=0.025, segs=1, role="trim", hint="trim", name="hopper lid")
+        p.tube((x * 1.0, 0.27, -0.65), (x * 1.0, -0.25, -0.75), 0.045, segs=6, hint="rubber", name="chute")
+    p.box((w, 0.1, 0.1), (0, -0.25, -0.75), r=0.03, segs=1, hint="steel", name="seed bar")
+    for i in range(9): p.cyl(0.16, 0.035, "x", (-1.33 + i * 0.333, -0.32, -0.8), segs=12, bevel=0.01, hint="blade", name="disc opener")
+    p.cyl(0.15, w - 0.1, "x", (0, -0.35, -1.13), segs=12, bevel=0.03, hint="steel", name="press roller")
+    return p, {}
+
+
+def waterer(C):
+    p = Piece("body"); w = 3.0; frame_to(p, 1.2, -0.3)
+    p.cyl(0.55, 1.5, "x", (0, 0.32, -0.95), segs=16, bevel=0.1, bsegs=2, hint="galv", name="tank")
+    for x in (0.4, -0.4): p.torus(0.555, 0.035, "x", (x, 0.32, -0.95), segs=16, tsegs=5, role="paint", hint="body", name="tank band")
+    p.cyl(0.12, 0.14, "y", (0, 0.9, -0.95), segs=10, bevel=0.03, role="trim", hint="trim", name="filler")
+    p.tube((-w / 2 + 0.02, -0.25, -1.6), (w / 2 - 0.02, -0.25, -1.6), 0.045, segs=8, hint="galv", name="spray bar")
+    p.tube((0, -0.15, -1.38), (0, -0.25, -1.6), 0.04, segs=6, hint="rubber", name="feed pipe")
+    for i in range(7): p.cyl(0.032, 0.09, "y", (-1.35 + i * 0.45, -0.31, -1.6), r2=0.014, segs=8, hint="chrome", name="nozzle")
+    for s in (1, -1): p.cyl(0.2, 0.13, "x", (s * 0.82, -0.3, -1.1), segs=12, bevel=0.03, hint="rubber", name="stand wheel")
+    return p, {}
+
+
+def harvester(C):
+    p = Piece("body"); w = 3.0
+    p.tube((0, 0, 0), (0.9, -0.05, -1.1), 0.07, segs=8, role="paint", name="drawbar")
+    p.prism([(-3.0, -0.2), (-1.1, -0.2), (-1.1, 1.3), (-1.6, 1.75), (-3.0, 1.75)], 1.46, at=(0.75, 0, 0), fil=[0.1, 0.1, 0.1, 0.12, 0.12], r=0.08, role="paint", name="body")
+    p.prism([(-1.5, -0.38), (-0.85, -0.38), (-0.95, -0.15), (-1.45, 0.35), (-1.6, 0.35), (-1.6, -0.3)], w, fil=0.04, r=0.04, role="paint", name="header")
+    p.box((w, 0.05, 0.12), (0, -0.38, -0.82), r=0.015, segs=1, hint="blade", name="cutter bar")
+    for s in (1, -1): p.tube((s * 1.42, 0.4, -1.4), (s * 1.42, 0.25, -0.75), 0.035, segs=6, hint="steel", name="reel arm")
+    p.tube((1.5, 1.4, -2.0), (2.2, 1.75, -1.6), 0.13, segs=10, role="paint", name="chute")
+    p.tube((2.2, 1.75, -1.6), (2.4, 1.6, -1.2), 0.12, segs=10, role="paint", name="chute")
+    p.box((1.52, 0.07, 1.42), (0.75, 1.77, -2.3), r=0.03, segs=1, role="trim", hint="trim", name="hopper lid")
+    for s in (1, -1): p.box((0.12, 0.12, 0.12), (0.75 + s * 0.82, -0.1, -2.2), r=0.02, segs=1, hint="steel", name="axle")
+    m = C["movers"][0]; reel = Piece("reel")
+    reel.cyl(0.055, m["len"], "x", segs=8, hint="steel", name="reel shaft")
+    for i in range(6):
+        a = i / 6 * 2 * PI
+        reel.box((m["len"], 0.045, 0.11), (0, math.sin(a) * m["r"], math.cos(a) * m["r"]), r=0.015, segs=1, rot=(-a, 0, 0), hint="blade", name="reel bat")
+        for x in (0.47, -0.47): reel.box((0.035, 0.035, m["r"]), (m["len"] * x, math.sin(a) * m["r"] / 2, math.cos(a) * m["r"] / 2), r=0.01, segs=1, rot=(-a, 0, 0), hint="steel", name="reel spoke")
+    return p, {"reel": reel}
+
+
+def mower(C):
+    p = Piece("body"); w = 3.0; frame_to(p, 1.4, -0.3)
+    p.prism([(-w / 2, -0.38), (w / 2, -0.38), (w / 2, -0.12), (w / 2 - 0.15, 0.03), (-w / 2 + 0.15, 0.03), (-w / 2, -0.12)], 1.1, at=(0, 0, -0.95), plane="xy", fil=0.08, r=0.06, role="paint", name="deck")
+    p.box((w - 0.04, 0.1, 0.05), (0, -0.42, -0.4), r=0.02, segs=1, hint="rubber", name="skirt")
+    p.box((0.52, 0.12, 0.32), (0, 0.06, -0.6), r=0.03, segs=1, role="trim", hint="trim", name="guard")
+    p.cyl(0.1, w - 0.2, "x", (0, -0.4, -1.55), segs=10, bevel=0.02, hint="steel", name="roller")
+    for i in range(3): p.cyl(0.21, 0.07, "y", (-1 + i, 0.04, -0.95), segs=12, bevel=0.025, role="trim", hint="trim", name="spindle cover")
+    return p, {}
+
+
+def log_grapple(C):
+    p = Piece("body"); frame_to(p, 1.2, -0.25)
+    p.box((0.2, 1.5, 0.2), (0, 0.7, -0.4), r=0.04, segs=1, role="paint", name="mast")
+    p.box((0.17, 0.17, 1.6), (0, 1.45, -1.1), r=0.04, segs=1, rot=(-0.2, 0, 0), role="paint", name="boom")
+    p.tube((0, 0.6, -0.45), (0, 1.25, -1.0), 0.055, segs=8, hint="chrome", name="ram")
+    p.cyl(0.085, 0.16, "y", (0, 1.2, -1.85), segs=10, bevel=0.02, hint="steel", name="rotator")
+    for s in (1, -1):
+        p.tube((0, 1.1, -1.85), (s * 0.35, 0.7, -1.85), 0.045, segs=6, hint="steel", name="claw")
+        p.tube((s * 0.35, 0.7, -1.85), (s * 0.2, 0.35, -1.85), 0.045, segs=6, hint="steel", name="claw")
+        p.box((0.07, 0.6, 0.07), (s * 0.62, 0.25, -0.75), r=0.02, segs=1, role="paint", name="cradle stake")
+    p.box((1.3, 0.08, 0.5), (0, -0.05, -0.75), r=0.02, segs=1, hint="steel", name="log cradle")
+    return p, {}
+
+
+def snow_plough(C):
+    p = Piece("body"); w = 2.6
+    p.box((0.6, 0.12, 0.5), (0, 0, 0.25), r=0.03, segs=1, hint="steel", name="push frame")
+    for s in (1, -1): p.tube((s * 0.25, 0, 0.0), (s * 0.6, -0.1, 0.6), 0.045, segs=6, role="paint", name="push arm")
+    p.prism([(0.7, -0.45), (0.95, -0.45), (0.82, -0.1), (0.72, 0.25), (0.6, 0.35), (0.56, 0.3), (0.68, 0.0)], w, rot=(0, 0.35, 0), fil=0.0, r=0.0, role="paint", name="blade")
+    p.box((w - 0.06, 0.07, 0.05), (math.sin(0.35) * 0.92, -0.43, math.cos(0.35) * 0.92), r=0.015, segs=1, rot=(0, 0.35, 0), hint="blade", name="cutting edge")
+    for s in (1, -1):
+        x, z = s * w * 0.47 * math.cos(0.35), 0.8 - s * w * 0.47 * math.sin(0.35)
+        p.tube((x, 0.2, z), (x, 1.0, z), 0.016, segs=5, hint="amber", name="marker rod")
+    return p, {}
+
+
+BUILD = {
+    "bicycle": bicycle, "hatchback": hatchback, "pickup": pickup, "jeep": jeep, "boxtruck": boxtruck,
+    "tractor_red": lambda C: tractor(C, False), "tractor_cab": lambda C: tractor(C, True),
+    "trailer": lambda C: trailer_body(C, False), "livestock_trailer": lambda C: trailer_body(C, True),
+    "tiller": lambda C: tiller(C, 3.0), "wide_tiller": lambda C: tiller(C, 5.0), "seeder": seeder, "waterer": waterer,
+    "harvester": harvester, "mower": mower, "log_grapple": log_grapple, "snow_plough": snow_plough,
+}
+
+
+# ------------------------------------------------------------------------------------------------ wheels + steering wheel
+def wheel(kind, r, w):
+    """one wheel at the origin, axle along x, the outer face +x"""
+    from vk_lib import fillet
+    p = Piece("wheel")
+    if kind == "bike":
+        p.torus(r - 0.027, 0.026, "x", segs=18, tsegs=6, hint="rubber", name="tyre")
+        p.torus(r - 0.058, 0.012, "x", segs=20, tsegs=4, hint="chrome", name="rim")
+        for i in range(8):
+            a = i / 8 * 2 * PI
+            p.tube((0.012 * (1 if i % 2 else -1), math.sin(a) * 0.03, math.cos(a) * 0.03), (0, math.sin(a) * (r - 0.06), math.cos(a) * (r - 0.06)), 0.008, segs=4, hint="chrome", name="spoke")
+        p.cyl(0.03, 0.1, "x", segs=8, bevel=0.01, hint="chrome", name="hub")
+        return p
+    tr = kind == "tractor_rear"; dual = kind == "truck_dual"
+    ri = r * (0.66 if tr else 0.6 if kind == "tractor_front" else 0.62)
+    def tyre(dx, tw):
+        rr = min(0.3 * tw, 0.3 * (r - ri))
+        ro = r - 0.045 if tr else r          # tractor lugs stand proud of the tyre and reach r
+        sec = fillet([(ri, -tw / 2), (ro, -tw / 2), (ro, tw / 2), (ri, tw / 2)], [0, rr, rr, 0], 2)
+        p.lathe(sec, "x", (dx, 0, 0), segs=18 if tr else 14, hint="tread", name="tyre")
+        if tr:
+            for i in range(14):
+                a = i / 14 * 2 * PI - PI / 2
+                for sd in (1, -1):
+                    p.box((tw * 0.42, 0.075, 0.13), (dx + sd * tw * 0.22, math.sin(a + sd * 0.1) * (r - 0.04), math.cos(a + sd * 0.1) * (r - 0.04)),
+                          r=0.0, segs=1, rot=(PI / 2 - (a + sd * 0.1), 0, sd * 0.0), hint="rubber", name="lug")
+    if dual: tyre(w * 0.26, w * 0.46); tyre(-w * 0.26, w * 0.46)
+    else: tyre(0, w)
+    span = w * (0.95 if dual else 0.82)
+    trim = "trim" if kind in ("tractor_rear", "tractor_front") else None
+    p.cyl(ri + 0.015, span, "x", segs=14, bevel=min(0.03, ri * 0.15), role=trim, hint="rim", name="rim")
+    if tr:
+        p.cyl(ri * 0.36, span + 0.05, "x", (0.0, 0, 0), segs=10, bevel=0.02, hint="steel", name="hub")
+    else:
+        p.cyl(ri * 0.34, 0.04, "x", (span / 2 - 0.005, 0, 0), r2=ri * 0.22, segs=10, bevel=0.01, hint="chrome", name="hub cap")
+    return p
+
+
+def steering(R):
+    p = Piece("steering")
+    p.torus(R, 0.026, "y", segs=16, tsegs=5, hint="rubber", name="steering wheel")
+    p.box((R * 2, 0.025, 0.035), (0, 0, 0), r=0.008, segs=1, hint="chrome", name="spoke")
+    p.cyl(0.045, 0.06, "y", segs=8, bevel=0.012, hint="chrome", name="hub")
+    return p

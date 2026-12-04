@@ -16,6 +16,7 @@ const state = {
   mud: Math.max(0, Math.min(1, +(q.get('mud') || 0))),
   top: q.get('top') === '1', sockets: q.get('sockets') === '1', spin: q.get('spin') !== '0', turn: q.get('turn') !== '0',
   pixel: q.get('pixel') === '1', lowered: q.get('lowered') !== '0',
+  game: q.get('cam') === 'game',     // Larkfield's camera: looking north, pitched 50° down (the vehicle turned 35° so side + roof show)
 };
 
 // ------------------------------------------------------------------ the scene
@@ -79,7 +80,7 @@ function place(id, at = [0, 0, 0], look = {}) {
 }
 function rebuild() {
   shown.clear(); markers.clear(); models = [];
-  shown.rotation.y = 0;
+  shown.rotation.y = state.game ? -0.6 : 0;
   const id = state.v, kind = kindOf(id);
   const look = { paint: state.paint || CATALOG[id].paint, trim: state.trim || CATALOG[id].trim, mud: state.mud };
   if (state.mode === 'lineup') {
@@ -149,7 +150,8 @@ function frameCamera() {
   const fit = state.top ? Math.max((size.z / 2 + 0.5) / tv, (size.x / 2 + 0.5) / th) + size.y
     : (size.length() / 2 + 0.3) / Math.sin(Math.atan(Math.min(tv, th))) * 0.85;
   controls.target.copy(c).setY(state.top ? 0 : Math.min(1, size.y * 0.35));
-  if (state.top) cam.position.set(c.x, fit * 1.05, c.z + 0.01);
+  if (state.game) { const d = fit * 1.1, p = THREE.MathUtils.degToRad(50); controls.target.copy(c).setY(0); cam.position.set(c.x, d * Math.sin(p), c.z + d * Math.cos(p)); }
+  else if (state.top) cam.position.set(c.x, fit * 1.05, c.z + 0.01);
   else cam.position.set(c.x + fit * 0.6, fit * 0.5, c.z + fit * 0.62);
   cam.near = 0.1; cam.far = fit * 6; cam.updateProjectionMatrix();
   controls.update();
@@ -184,7 +186,7 @@ function seg(el, opts, cur, on) {
   el.textContent = '';
   for (const [v, label] of opts) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(v === cur)); b.addEventListener('click', () => on(v)); el.appendChild(b); }
 }
-const TOGGLES = [['turn', 'Turntable'], ['top', 'Top-down'], ['spin', 'Wheels turning'], ['sockets', 'Seats & sockets'], ['pixel', 'In the world'], ['lowered', 'Attachment down']];
+const TOGGLES = [['turn', 'Turntable'], ['top', 'Top-down'], ['game', 'Game camera'], ['spin', 'Wheels turning'], ['sockets', 'Seats & sockets'], ['pixel', 'In the world'], ['lowered', 'Attachment down']];
 function panel() {
   for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-selected', String(b.dataset.mode === state.mode));
   for (const b of document.querySelectorAll('.vk-chips button')) b.setAttribute('aria-pressed', String(state.mode === 'one' && b.dataset.v === state.v));
@@ -196,7 +198,7 @@ function panel() {
   for (const [k, label] of TOGGLES) {
     if (k === 'lowered' && kindOf(state.v) !== 'implement') continue;
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(!!state[k]));
-    b.addEventListener('click', () => { state[k] = !state[k]; if (k === 'top' || k === 'sockets' || k === 'pixel' || k === 'lowered') rebuild(); else panel(); url(); });
+    b.addEventListener('click', () => { state[k] = !state[k]; if (k === 'top' || k === 'game' || k === 'sockets' || k === 'pixel' || k === 'lowered') rebuild(); else panel(); url(); });
     tg.appendChild(b);
   }
   facts();
@@ -210,7 +212,7 @@ function facts() {
     : [['Size', `${fmt(spec.dims.length)} × ${fmt(spec.dims.width)} m, ${fmt(spec.dims.height)} m tall`], ['Seats', (S.seats || []).length || '—'],
       ['Crate spaces', S.bed?.slots?.length || (S.bed?.animals ? `${S.bed.animals} animals` : '—')], ['Wheels', spec.wheels.filter(w => !w.fixed).length || '—'],
       ['Work width', S.bar ? `${fmt(S.bar.width)} m (${Math.round(S.bar.width)} tiles)` : '—'], ['Triangles', ms ? ms.tris.toLocaleString() : spec.tris.total],
-      ['Draw calls', ms ? ms.draws : '—'], ['Textured', ms?.textured ? 'yes: one painted atlas' : 'NO']];
+      ['Draw calls', ms ? ms.draws : '—'], ['Textured', ms?.textured ? 'yes: hand-painted, one atlas' : 'NO'], ['Materials', spec.hints.length]];
   const dl = $('facts'); dl.textContent = '';
   for (const [k, v] of rows) { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); }
   $('note').textContent = state.mode === 'lineup' ? 'Vehicles in the front row, trailers behind, attachments at the back.' : CATALOG[state.v].note || '';
@@ -240,7 +242,7 @@ function url() {
   const u = new URL(location.href), p = u.searchParams;
   const set = (k, v, d) => (v === d || v == null ? p.delete(k) : p.set(k, v));
   set('mode', state.mode, 'one'); set('v', state.v, 'pickup'); set('paint', state.paint, null); set('trim', state.trim, null); set('mud', state.mud ? String(state.mud) : null, null);
-  set('top', state.top ? '1' : null, null); set('sockets', state.sockets ? '1' : null, null); set('pixel', state.pixel ? '1' : null, null); set('spin', state.spin ? null : '0', null); set('turn', state.turn ? null : '0', null);
+  set('top', state.top ? '1' : null, null); set('cam', state.game ? 'game' : null, null); set('sockets', state.sockets ? '1' : null, null); set('pixel', state.pixel ? '1' : null, null); set('spin', state.spin ? null : '0', null); set('turn', state.turn ? null : '0', null);
   history.replaceState(null, '', u);
 }
 for (const b of document.querySelectorAll('#modes button')) b.addEventListener('click', () => { state.mode = b.dataset.mode; rebuild(); url(); });
@@ -256,7 +258,7 @@ resize();
 let last = performance.now(), t = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-  if (state.turn && !state.top && state.mode === 'one') shown.rotation.y += dt * 0.3;
+  if (state.turn && !state.top && !state.game && state.mode === 'one') shown.rotation.y += dt * 0.3;
   if (state.spin) for (const { model } of models) animateModel(model, { roll: dt * 1.6, steer: Math.sin(t * 0.8) * 0.35, spin: dt * 6 });
   controls.update();
   if (state.pixel) { ctx.cost.calls = 0; ctx.cost.triangles = 0; pixelStyle.frame(ctx); }

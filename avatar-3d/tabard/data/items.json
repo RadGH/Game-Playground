@@ -174,8 +174,11 @@
   "helm_ironjaw": {
    "slot": "head",
    "name": "Ironjaw Visored Helm",
-   "attach": "helm_visor",
-   "hair": "hide"
+   "attach": "helm_visor_gunmetal",
+   "hair": "hide",
+   "recolouredFrom": {
+    "attach": "helm_visor"
+   }
   },
   "helm_northwatch": {
    "slot": "head",
@@ -3326,7 +3329,7 @@
   "robe_pilgrim": {
    "slot": "chest",
    "name": "Pilgrim Robe",
-   "paint": "pilgrim_robe",
+   "paint": "pilgrim_robe_wool",
    "geosets": [
     "robe"
    ],
@@ -3334,7 +3337,10 @@
     "bootcuff_l",
     "bootcuff_r"
    ],
-   "round": "armour-sets-2-2026-12-03"
+   "round": "armour-sets-2-2026-12-03",
+   "recolouredFrom": {
+    "paint": "pilgrim_robe"
+   }
   },
   "tunic_pilgrim": {
    "slot": "chest",
@@ -3351,31 +3357,45 @@
   "bracers_pilgrim": {
    "slot": "bracers",
    "name": "Pilgrim Bindings",
-   "attach": "bracers_pilgrim",
-   "round": "armour-sets-2-2026-12-03"
+   "attach": "bracers_pilgrim_wool",
+   "round": "armour-sets-2-2026-12-03",
+   "recolouredFrom": {
+    "attach": "bracers_pilgrim"
+   }
   },
   "hands_pilgrim": {
    "slot": "hands",
    "name": "Pilgrim Gloves",
-   "paint": "pilgrim",
-   "attach": "glovecuff_pilgrim",
-   "round": "armour-sets-2-2026-12-03"
+   "paint": "pilgrim_wool",
+   "attach": "glovecuff_pilgrim_wool",
+   "round": "armour-sets-2-2026-12-03",
+   "recolouredFrom": {
+    "paint": "pilgrim",
+    "attach": "glovecuff_pilgrim"
+   }
   },
   "legs_pilgrim": {
    "slot": "legs",
    "name": "Pilgrim Leggings",
-   "paint": "pilgrim",
-   "round": "armour-sets-2-2026-12-03"
+   "paint": "pilgrim_wool",
+   "round": "armour-sets-2-2026-12-03",
+   "recolouredFrom": {
+    "paint": "pilgrim"
+   }
   },
   "feet_pilgrim": {
    "slot": "feet",
    "name": "Pilgrim Boots",
-   "paint": "pilgrim",
-   "attach": "bootcuff_pilgrim",
+   "paint": "pilgrim_wool",
+   "attach": "bootcuff_pilgrim_wool",
    "hideWith": [
     "robe"
    ],
-   "round": "armour-sets-2-2026-12-03"
+   "round": "armour-sets-2-2026-12-03",
+   "recolouredFrom": {
+    "paint": "pilgrim",
+    "attach": "bootcuff_pilgrim"
+   }
   },
   "wayfarer_head": {
    "slot": "head",
@@ -3800,14 +3820,20 @@
   "shoulders_ironjaw": {
    "slot": "shoulders",
    "name": "Ironjaw Pauldrons",
-   "attach": "pauldrons_ironjaw",
-   "round": "armour-sets-3-2026-12-03"
+   "attach": "pauldrons_ironjaw_gunmetal",
+   "round": "armour-sets-3-2026-12-03",
+   "recolouredFrom": {
+    "attach": "pauldrons_ironjaw"
+   }
   },
   "chest_ironjaw": {
    "slot": "chest",
    "name": "Ironjaw Hauberk",
-   "paint": "ironjaw",
-   "round": "armour-sets-3-2026-12-03"
+   "paint": "ironjaw_gunmetal",
+   "round": "armour-sets-3-2026-12-03",
+   "recolouredFrom": {
+    "paint": "ironjaw"
+   }
   },
   "belt_ironjaw": {
    "slot": "belt",
@@ -3818,33 +3844,47 @@
   "bracers_ironjaw": {
    "slot": "bracers",
    "name": "Ironjaw Vambraces",
-   "attach": "bracers_ironjaw",
-   "round": "armour-sets-3-2026-12-03"
+   "attach": "bracers_ironjaw_gunmetal",
+   "round": "armour-sets-3-2026-12-03",
+   "recolouredFrom": {
+    "attach": "bracers_ironjaw"
+   }
   },
   "hands_ironjaw": {
    "slot": "hands",
    "name": "Ironjaw Gauntlets",
-   "paint": "ironjaw",
-   "attach": "glovecuff_ironjaw",
+   "paint": "ironjaw_gunmetal",
+   "attach": "glovecuff_ironjaw_gunmetal",
    "material": "plate",
-   "round": "armour-sets-3-2026-12-03"
+   "round": "armour-sets-3-2026-12-03",
+   "recolouredFrom": {
+    "paint": "ironjaw",
+    "attach": "glovecuff_ironjaw"
+   }
   },
   "legs_ironjaw": {
    "slot": "legs",
    "name": "Ironjaw Chausses",
-   "paint": "ironjaw",
-   "round": "armour-sets-3-2026-12-03"
+   "paint": "ironjaw_gunmetal",
+   "round": "armour-sets-3-2026-12-03",
+   "recolouredFrom": {
+    "paint": "ironjaw"
+   }
   },
   "feet_ironjaw": {
    "slot": "feet",
    "name": "Ironjaw Sabatons",
-   "paint": "ironjaw",
-   "attach": "bootcuff_ironjaw",
+   "paint": "ironjaw_gunmetal",
+   "attach": "bootcuff_ironjaw_gunmetal",
    "hideWith": [
     "robe"
    ],
    "material": "plate",
-   "round": "armour-sets-3-2026-12-03"
+   "round": "armour-sets-3-2026-12-03",
+   "recolouredFrom": {
+    "paint": "ironjaw",
+    "attach": "bootcuff_ironjaw"
+   }
   },
   "chest_bulwark": {
    "slot": "chest",
@@ -4031,8 +4071,11 @@
   "shoulders_pilgrim": {
    "slot": "shoulders",
    "name": "Pilgrim Mantle",
-   "attach": "pauldrons_pilgrim",
-   "round": "armour-sets-3-2026-12-03"
+   "attach": "pauldrons_pilgrim_wool",
+   "round": "armour-sets-3-2026-12-03",
+   "recolouredFrom": {
+    "attach": "pauldrons_pilgrim"
+   }
   },
   "stagherald_head": {
    "slot": "head",
@@ -4040,6 +4083,13 @@
    "attach": "stagherald_head",
    "hair": "hide",
    "round": "armour-sets-3-2026-12-03"
+  },
+  "hood_pilgrim": {
+   "slot": "head",
+   "name": "Pilgrim's Wool Hood",
+   "attach": "hood_wanderer_wool",
+   "hair": "hide",
+   "reskinOf": "hood_wanderer"
   }
  },
  "sets": {
@@ -4363,7 +4413,7 @@
    "colours": "deep blue, gold, undyed wool",
    "motif": "road knots and scallop shells",
    "items": [
-    "hood_wanderer",
+    "hood_pilgrim",
     "shoulders_pilgrim",
     "robe_pilgrim",
     "belt_pilgrim",

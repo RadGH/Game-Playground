@@ -10,6 +10,7 @@
 #   $PY tools/faction_tint.py palette <outfit|prop:<id>> [k]   k-means colours of a painting (to pick anchors)
 #   $PY tools/faction_tint.py build [pick…]                     write every reskin (default: all picks)
 #   $PY tools/faction_tint.py tints [id…]                      data/prop-tints.json: recoloured copies of single props
+#   $PY tools/faction_tint.py recolours [set…]                 data/set-recolours.json: look-alike sets recoloured (P1d)
 #   $PY tools/faction_tint.py swatch                            build/faction_swatches.png: anchors -> faction targets
 import json, os, sys, struct, io
 import numpy as np
@@ -207,6 +208,29 @@ def cmd_tints(ids=None):
         tint_prop(t["from"], dst, t["anchors"]); print("RES tint", dst)
 
 
+def cmd_recolours(ids=None):
+    """data/set-recolours.json (P1d): a set's body paintings -> models/<body>/<outfit>_<suffix>.webp (armour boxes only)
+    and its props -> models/props/<prop>_<suffix>.glb. Always from the original files, so re-running is safe."""
+    nofac = {"colors": {}}
+    for sid, R in J("data/set-recolours.json").items():
+        if sid.startswith("_") or (ids and sid not in ids): continue
+        sfx = R["suffix"]
+        for outfit in R["outfits"]:
+            for body in ("male", "female"):
+                im = np.asarray(Image.open(os.path.join(T, "models", body, outfit + ".webp")).convert("RGB")).copy(); m = armour_mask(im.shape[0])
+                im[m] = recolour(im[m], R["anchors"], nofac)
+                Image.fromarray(im).save(os.path.join(T, "models", body, f"{outfit}_{sfx}.webp"), quality=90, method=6)
+        for pid in R["props"]:
+            tint_prop(pid, f"{pid}_{sfx}", R.get("propAnchors", {}).get(pid, R["anchors"]), nofac)
+        # the copies sit where their sources sit (same mesh): their rows in sockets.json, written as tb_prop.py writes it
+        sp = os.path.join(T, "models", "props", "sockets.json"); S = json.load(open(sp))
+        for body in ("male", "female"):
+            for pid in R["props"]:
+                if pid in S.get(body, {}): S[body][f"{pid}_{sfx}"] = S[body][pid]
+        json.dump(S, open(sp, "w"), indent=1)
+        print("RES recolour", sid, sfx)
+
+
 def cmd_swatch():
     FA = J("data/faction-armour.json"); F = J("data/factions.json")["factions"]
     rows = []
@@ -226,3 +250,4 @@ if __name__ == "__main__":
     elif a[0] == "build": cmd_build(a[1:] or None)
     elif a[0] == "swatch": cmd_swatch()
     elif a[0] == "tints": cmd_tints(a[1:] or None)
+    elif a[0] == "recolours": cmd_recolours(a[1:] or None)

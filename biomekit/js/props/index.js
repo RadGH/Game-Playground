@@ -10,9 +10,10 @@ import { ROCKS } from './rocks.js';
 import { CHUNKY } from './chunky.js';
 import { PLANTS } from './plants.js';
 import { REMAINS } from './remains.js';
+import { RIVER } from './river.js';
 import { PROPS } from '../data.js';
 
-export const BUILDERS = { ...ROCKS, ...CHUNKY, ...PLANTS, ...REMAINS };
+export const BUILDERS = { ...ROCKS, ...CHUNKY, ...PLANTS, ...REMAINS, ...RIVER };
 export const lookSeed = (kind, look) => `biomekit:${kind}#${look}`;
 const cache = new Map();
 

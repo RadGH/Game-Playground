@@ -1,0 +1,2386 @@
+{
+ "_doc": "Icon Kit ability library (round 4, 2026-12-04): one icon per ability CONCEPT, named generically (fire bolt, frost nova, bone spear) so any game can use it. Drawn in code by tools/make-abilities.mjs in the small-size style of docs/icon-style.md (one bold silhouette, thick dark outline, flat 3-band colour). A game maps its own ability ids onto these in data/ability-maps/<game>.json and asks kit.iconFor(row, cls, { game }). Families give the colour family (and a background for games that do not use the kit plate). Generated: do not edit by hand.",
+ "families": {
+  "physical": {
+   "name": "Physical",
+   "bg": [
+    "#6b6258",
+    "#2e2924"
+   ],
+   "ring": "#c9b89a"
+  },
+  "fire": {
+   "name": "Fire",
+   "bg": [
+    "#b8401c",
+    "#3e1008"
+   ],
+   "ring": "#ffb040"
+  },
+  "frost": {
+   "name": "Frost",
+   "bg": [
+    "#2f7cc0",
+    "#0c2448"
+   ],
+   "ring": "#9ee6ff"
+  },
+  "arcane": {
+   "name": "Arcane",
+   "bg": [
+    "#7a3cc8",
+    "#240c48"
+   ],
+   "ring": "#d8a8ff"
+  },
+  "holy": {
+   "name": "Holy",
+   "bg": [
+    "#c8962a",
+    "#4a3008"
+   ],
+   "ring": "#fff0a0"
+  },
+  "shadow": {
+   "name": "Shadow",
+   "bg": [
+    "#4a2a7a",
+    "#12061e"
+   ],
+   "ring": "#b088ff"
+  },
+  "nature": {
+   "name": "Nature",
+   "bg": [
+    "#3e8a2a",
+    "#0e2a0a"
+   ],
+   "ring": "#b8f070"
+  },
+  "lightning": {
+   "name": "Lightning",
+   "bg": [
+    "#2a5ab8",
+    "#0a1438"
+   ],
+   "ring": "#fff064"
+  },
+  "poison": {
+   "name": "Poison",
+   "bg": [
+    "#5a8a1a",
+    "#16260a"
+   ],
+   "ring": "#d8ff6a"
+  },
+  "bone": {
+   "name": "Bone and death",
+   "bg": [
+    "#4e5a46",
+    "#141a12"
+   ],
+   "ring": "#e9ddb6"
+  },
+  "blood": {
+   "name": "Blood and rage",
+   "bg": [
+    "#a0201a",
+    "#300606"
+   ],
+   "ring": "#ff8a7a"
+  },
+  "sound": {
+   "name": "Song",
+   "bg": [
+    "#1a8a80",
+    "#062a28"
+   ],
+   "ring": "#7af0d8"
+  },
+  "time": {
+   "name": "Time",
+   "bg": [
+    "#8a6a2a",
+    "#2a1e08"
+   ],
+   "ring": "#ffe0a0"
+  },
+  "star": {
+   "name": "Star",
+   "bg": [
+    "#3a4ab8",
+    "#0a0e38"
+   ],
+   "ring": "#c0d6ff"
+  },
+  "tech": {
+   "name": "Clockwork",
+   "bg": [
+    "#7a6248",
+    "#241a10"
+   ],
+   "ring": "#e2b062"
+  }
+ },
+ "maps": {
+  "oathwild": "data/ability-maps/oathwild.json"
+ },
+ "icons": [
+  {
+   "id": "cleave",
+   "name": "Cleave",
+   "family": "physical",
+   "tags": [
+    "melee",
+    "sweep",
+    "sword"
+   ],
+   "file": "layers/abilities/cleave.svg"
+  },
+  {
+   "id": "shield-bash",
+   "name": "Shield Bash",
+   "family": "physical",
+   "tags": [
+    "melee",
+    "shield",
+    "stun"
+   ],
+   "file": "layers/abilities/shield-bash.svg"
+  },
+  {
+   "id": "charge",
+   "name": "Charge",
+   "family": "physical",
+   "tags": [
+    "dash",
+    "rush"
+   ],
+   "file": "layers/abilities/charge.svg"
+  },
+  {
+   "id": "whirlwind",
+   "name": "Whirlwind",
+   "family": "physical",
+   "tags": [
+    "spin",
+    "around"
+   ],
+   "file": "layers/abilities/whirlwind.svg"
+  },
+  {
+   "id": "ground-slam",
+   "name": "Ground Slam",
+   "family": "physical",
+   "tags": [
+    "slam",
+    "around",
+    "stun"
+   ],
+   "file": "layers/abilities/ground-slam.svg"
+  },
+  {
+   "id": "war-cry",
+   "name": "War Cry",
+   "family": "physical",
+   "tags": [
+    "shout",
+    "buff"
+   ],
+   "file": "layers/abilities/war-cry.svg"
+  },
+  {
+   "id": "leap-strike",
+   "name": "Leap Strike",
+   "family": "physical",
+   "tags": [
+    "leap",
+    "strike"
+   ],
+   "file": "layers/abilities/leap-strike.svg"
+  },
+  {
+   "id": "earthquake",
+   "name": "Earthquake",
+   "family": "physical",
+   "tags": [
+    "quake",
+    "ground"
+   ],
+   "file": "layers/abilities/earthquake.svg"
+  },
+  {
+   "id": "berserk",
+   "name": "Berserk",
+   "family": "blood",
+   "tags": [
+    "rage",
+    "buff"
+   ],
+   "file": "layers/abilities/berserk.svg"
+  },
+  {
+   "id": "multi-shot",
+   "name": "Multi Shot",
+   "family": "physical",
+   "tags": [
+    "arrow",
+    "spread"
+   ],
+   "file": "layers/abilities/multi-shot.svg"
+  },
+  {
+   "id": "piercing-shot",
+   "name": "Piercing Shot",
+   "family": "physical",
+   "tags": [
+    "arrow",
+    "pierce",
+    "line"
+   ],
+   "file": "layers/abilities/piercing-shot.svg"
+  },
+  {
+   "id": "explosive-arrow",
+   "name": "Explosive Arrow",
+   "family": "fire",
+   "tags": [
+    "arrow",
+    "explode"
+   ],
+   "file": "layers/abilities/explosive-arrow.svg"
+  },
+  {
+   "id": "hunter-leap",
+   "name": "Hunter's Leap",
+   "family": "nature",
+   "tags": [
+    "leap",
+    "bow"
+   ],
+   "file": "layers/abilities/hunter-leap.svg"
+  },
+  {
+   "id": "snare-trap",
+   "name": "Snare Trap",
+   "family": "physical",
+   "tags": [
+    "trap",
+    "root"
+   ],
+   "file": "layers/abilities/snare-trap.svg"
+  },
+  {
+   "id": "volley",
+   "name": "Volley",
+   "family": "physical",
+   "tags": [
+    "arrows",
+    "rain",
+    "area"
+   ],
+   "file": "layers/abilities/volley.svg"
+  },
+  {
+   "id": "eagle-eye",
+   "name": "Eagle Eye",
+   "family": "physical",
+   "tags": [
+    "eye",
+    "aim",
+    "buff"
+   ],
+   "file": "layers/abilities/eagle-eye.svg"
+  },
+  {
+   "id": "arrow-rain",
+   "name": "Rain of Arrows",
+   "family": "physical",
+   "tags": [
+    "arrows",
+    "rain",
+    "cloud"
+   ],
+   "file": "layers/abilities/arrow-rain.svg"
+  },
+  {
+   "id": "siege-arrow",
+   "name": "Siege Arrow",
+   "family": "fire",
+   "tags": [
+    "bolt",
+    "heavy",
+    "fire"
+   ],
+   "file": "layers/abilities/siege-arrow.svg"
+  },
+  {
+   "id": "knife-fan",
+   "name": "Fan of Knives",
+   "family": "physical",
+   "tags": [
+    "knives",
+    "around"
+   ],
+   "file": "layers/abilities/knife-fan.svg"
+  },
+  {
+   "id": "eviscerate",
+   "name": "Eviscerate",
+   "family": "blood",
+   "tags": [
+    "slash",
+    "bleed"
+   ],
+   "file": "layers/abilities/eviscerate.svg"
+  },
+  {
+   "id": "shadow-step",
+   "name": "Shadow Step",
+   "family": "shadow",
+   "tags": [
+    "step",
+    "teleport"
+   ],
+   "file": "layers/abilities/shadow-step.svg"
+  },
+  {
+   "id": "poison-cloud",
+   "name": "Poison Cloud",
+   "family": "poison",
+   "tags": [
+    "cloud",
+    "poison",
+    "area"
+   ],
+   "file": "layers/abilities/poison-cloud.svg"
+  },
+  {
+   "id": "blade-rush",
+   "name": "Blade Rush",
+   "family": "physical",
+   "tags": [
+    "dash",
+    "dagger"
+   ],
+   "file": "layers/abilities/blade-rush.svg"
+  },
+  {
+   "id": "smoke-bomb",
+   "name": "Smoke Bomb",
+   "family": "physical",
+   "tags": [
+    "smoke",
+    "bomb",
+    "blind"
+   ],
+   "file": "layers/abilities/smoke-bomb.svg"
+  },
+  {
+   "id": "knife-storm",
+   "name": "Knife Storm",
+   "family": "physical",
+   "tags": [
+    "knives",
+    "spin",
+    "around"
+   ],
+   "file": "layers/abilities/knife-storm.svg"
+  },
+  {
+   "id": "assassinate",
+   "name": "Assassinate",
+   "family": "shadow",
+   "tags": [
+    "kill",
+    "dagger",
+    "leap"
+   ],
+   "file": "layers/abilities/assassinate.svg"
+  },
+  {
+   "id": "fire-bolt",
+   "name": "Fire Bolt",
+   "family": "fire",
+   "tags": [
+    "fireball",
+    "bolt"
+   ],
+   "file": "layers/abilities/fire-bolt.svg"
+  },
+  {
+   "id": "meteor",
+   "name": "Meteor",
+   "family": "fire",
+   "tags": [
+    "meteor",
+    "rock",
+    "area"
+   ],
+   "file": "layers/abilities/meteor.svg"
+  },
+  {
+   "id": "meteor-storm",
+   "name": "Meteor Storm",
+   "family": "fire",
+   "tags": [
+    "meteors",
+    "rain",
+    "area"
+   ],
+   "file": "layers/abilities/meteor-storm.svg"
+  },
+  {
+   "id": "flame-burst",
+   "name": "Flame Burst",
+   "family": "fire",
+   "tags": [
+    "flames",
+    "ground",
+    "area"
+   ],
+   "file": "layers/abilities/flame-burst.svg"
+  },
+  {
+   "id": "flame-wave",
+   "name": "Flame Wave",
+   "family": "fire",
+   "tags": [
+    "wave",
+    "cone"
+   ],
+   "file": "layers/abilities/flame-wave.svg"
+  },
+  {
+   "id": "fire-wall",
+   "name": "Fire Wall",
+   "family": "fire",
+   "tags": [
+    "wall",
+    "line"
+   ],
+   "file": "layers/abilities/fire-wall.svg"
+  },
+  {
+   "id": "fire-nova",
+   "name": "Fire Nova",
+   "family": "fire",
+   "tags": [
+    "nova",
+    "ring",
+    "around"
+   ],
+   "file": "layers/abilities/fire-nova.svg"
+  },
+  {
+   "id": "fire-bomb",
+   "name": "Fire Bomb",
+   "family": "fire",
+   "tags": [
+    "bomb",
+    "explode"
+   ],
+   "file": "layers/abilities/fire-bomb.svg"
+  },
+  {
+   "id": "flame-dash",
+   "name": "Flame Dash",
+   "family": "fire",
+   "tags": [
+    "dash",
+    "trail"
+   ],
+   "file": "layers/abilities/flame-dash.svg"
+  },
+  {
+   "id": "flame-pillar",
+   "name": "Flame Pillar",
+   "family": "fire",
+   "tags": [
+    "pillar",
+    "column"
+   ],
+   "file": "layers/abilities/flame-pillar.svg"
+  },
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "family": "fire",
+   "tags": [
+    "inferno",
+    "big",
+    "around"
+   ],
+   "file": "layers/abilities/inferno.svg"
+  },
+  {
+   "id": "fire-storm",
+   "name": "Fire Storm",
+   "family": "fire",
+   "tags": [
+    "tornado",
+    "storm"
+   ],
+   "file": "layers/abilities/fire-storm.svg"
+  },
+  {
+   "id": "fire-slash",
+   "name": "Fire Slash",
+   "family": "fire",
+   "tags": [
+    "slash",
+    "crescent"
+   ],
+   "file": "layers/abilities/fire-slash.svg"
+  },
+  {
+   "id": "fire-arrow",
+   "name": "Flame Arrow",
+   "family": "fire",
+   "tags": [
+    "arrow",
+    "burn"
+   ],
+   "file": "layers/abilities/fire-arrow.svg"
+  },
+  {
+   "id": "comet-arrow",
+   "name": "Comet Arrow",
+   "family": "fire",
+   "tags": [
+    "arrow",
+    "comet"
+   ],
+   "file": "layers/abilities/comet-arrow.svg"
+  },
+  {
+   "id": "flask-grenade",
+   "name": "Flask Grenade",
+   "family": "fire",
+   "tags": [
+    "flask",
+    "throw",
+    "bomb"
+   ],
+   "file": "layers/abilities/flask-grenade.svg"
+  },
+  {
+   "id": "lava-pool",
+   "name": "Lava Pool",
+   "family": "fire",
+   "tags": [
+    "lava",
+    "pool",
+    "ground"
+   ],
+   "file": "layers/abilities/lava-pool.svg"
+  },
+  {
+   "id": "volcano",
+   "name": "Volcano",
+   "family": "fire",
+   "tags": [
+    "volcano",
+    "erupt"
+   ],
+   "file": "layers/abilities/volcano.svg"
+  },
+  {
+   "id": "dragon-breath",
+   "name": "Dragon Breath",
+   "family": "fire",
+   "tags": [
+    "breath",
+    "cone",
+    "dragon"
+   ],
+   "file": "layers/abilities/dragon-breath.svg"
+  },
+  {
+   "id": "dragon-claw",
+   "name": "Dragon Claw",
+   "family": "fire",
+   "tags": [
+    "claw",
+    "rend"
+   ],
+   "file": "layers/abilities/dragon-claw.svg"
+  },
+  {
+   "id": "dragonscale",
+   "name": "Dragonscale",
+   "family": "fire",
+   "tags": [
+    "scales",
+    "ward",
+    "armour"
+   ],
+   "file": "layers/abilities/dragonscale.svg"
+  },
+  {
+   "id": "wyrmfall",
+   "name": "Wyrmfall",
+   "family": "fire",
+   "tags": [
+    "dive",
+    "wing",
+    "dash"
+   ],
+   "file": "layers/abilities/wyrmfall.svg"
+  },
+  {
+   "id": "holy-fire",
+   "name": "Holy Fire",
+   "family": "holy",
+   "tags": [
+    "fire",
+    "holy"
+   ],
+   "file": "layers/abilities/holy-fire.svg"
+  },
+  {
+   "id": "ice-spikes",
+   "name": "Ice Spikes",
+   "family": "frost",
+   "tags": [
+    "spikes",
+    "line"
+   ],
+   "file": "layers/abilities/ice-spikes.svg"
+  },
+  {
+   "id": "frost-nova",
+   "name": "Frost Nova",
+   "family": "frost",
+   "tags": [
+    "nova",
+    "freeze",
+    "around"
+   ],
+   "file": "layers/abilities/frost-nova.svg"
+  },
+  {
+   "id": "blizzard",
+   "name": "Blizzard",
+   "family": "frost",
+   "tags": [
+    "blizzard",
+    "snow",
+    "storm",
+    "area"
+   ],
+   "file": "layers/abilities/blizzard.svg"
+  },
+  {
+   "id": "deep-freeze",
+   "name": "Deep Freeze",
+   "family": "frost",
+   "tags": [
+    "freeze",
+    "block",
+    "stun"
+   ],
+   "file": "layers/abilities/deep-freeze.svg"
+  },
+  {
+   "id": "frost-arrow",
+   "name": "Frost Arrow",
+   "family": "frost",
+   "tags": [
+    "arrow",
+    "slow"
+   ],
+   "file": "layers/abilities/frost-arrow.svg"
+  },
+  {
+   "id": "ice-storm",
+   "name": "Ice Storm",
+   "family": "frost",
+   "tags": [
+    "shards",
+    "rain",
+    "area"
+   ],
+   "file": "layers/abilities/ice-storm.svg"
+  },
+  {
+   "id": "blink",
+   "name": "Blink",
+   "family": "arcane",
+   "tags": [
+    "teleport",
+    "portal"
+   ],
+   "file": "layers/abilities/blink.svg"
+  },
+  {
+   "id": "arcane-blast",
+   "name": "Arcane Blast",
+   "family": "arcane",
+   "tags": [
+    "blast",
+    "orb"
+   ],
+   "file": "layers/abilities/arcane-blast.svg"
+  },
+  {
+   "id": "arcane-slash",
+   "name": "Arcane Slash",
+   "family": "arcane",
+   "tags": [
+    "slash",
+    "sword"
+   ],
+   "file": "layers/abilities/arcane-slash.svg"
+  },
+  {
+   "id": "arcane-spin",
+   "name": "Arcane Spin",
+   "family": "arcane",
+   "tags": [
+    "spin",
+    "around"
+   ],
+   "file": "layers/abilities/arcane-spin.svg"
+  },
+  {
+   "id": "blade-wave",
+   "name": "Blade Wave",
+   "family": "arcane",
+   "tags": [
+    "wave",
+    "crescent",
+    "line"
+   ],
+   "file": "layers/abilities/blade-wave.svg"
+  },
+  {
+   "id": "rune-blast",
+   "name": "Rune Blast",
+   "family": "arcane",
+   "tags": [
+    "rune",
+    "area"
+   ],
+   "file": "layers/abilities/rune-blast.svg"
+  },
+  {
+   "id": "phase-strike",
+   "name": "Phase Strike",
+   "family": "arcane",
+   "tags": [
+    "phase",
+    "leap",
+    "sword"
+   ],
+   "file": "layers/abilities/phase-strike.svg"
+  },
+  {
+   "id": "magic-ward",
+   "name": "Magic Ward",
+   "family": "arcane",
+   "tags": [
+    "ward",
+    "shield",
+    "barrier"
+   ],
+   "file": "layers/abilities/magic-ward.svg"
+  },
+  {
+   "id": "sword-storm",
+   "name": "Sword Storm",
+   "family": "arcane",
+   "tags": [
+    "swords",
+    "around"
+   ],
+   "file": "layers/abilities/sword-storm.svg"
+  },
+  {
+   "id": "giant-blade",
+   "name": "Giant Blade",
+   "family": "arcane",
+   "tags": [
+    "sword",
+    "giant",
+    "line"
+   ],
+   "file": "layers/abilities/giant-blade.svg"
+  },
+  {
+   "id": "force-shot",
+   "name": "Force Shot",
+   "family": "arcane",
+   "tags": [
+    "arrow",
+    "knockback"
+   ],
+   "file": "layers/abilities/force-shot.svg"
+  },
+  {
+   "id": "sound-blast",
+   "name": "Sound Blast",
+   "family": "sound",
+   "tags": [
+    "sound",
+    "cone"
+   ],
+   "file": "layers/abilities/sound-blast.svg"
+  },
+  {
+   "id": "sour-note",
+   "name": "Sour Note",
+   "family": "sound",
+   "tags": [
+    "note",
+    "curse"
+   ],
+   "file": "layers/abilities/sour-note.svg"
+  },
+  {
+   "id": "healing-song",
+   "name": "Healing Song",
+   "family": "sound",
+   "tags": [
+    "note",
+    "heal"
+   ],
+   "file": "layers/abilities/healing-song.svg"
+  },
+  {
+   "id": "power-chord",
+   "name": "Power Chord",
+   "family": "sound",
+   "tags": [
+    "lute",
+    "around"
+   ],
+   "file": "layers/abilities/power-chord.svg"
+  },
+  {
+   "id": "dancing-blade",
+   "name": "Dancing Blade",
+   "family": "sound",
+   "tags": [
+    "sword",
+    "dance",
+    "dash"
+   ],
+   "file": "layers/abilities/dancing-blade.svg"
+  },
+  {
+   "id": "lullaby",
+   "name": "Lullaby",
+   "family": "sound",
+   "tags": [
+    "sleep",
+    "note"
+   ],
+   "file": "layers/abilities/lullaby.svg"
+  },
+  {
+   "id": "battle-hymn",
+   "name": "Battle Hymn",
+   "family": "sound",
+   "tags": [
+    "drum",
+    "buff"
+   ],
+   "file": "layers/abilities/battle-hymn.svg"
+  },
+  {
+   "id": "crescendo",
+   "name": "Crescendo",
+   "family": "sound",
+   "tags": [
+    "rings",
+    "around"
+   ],
+   "file": "layers/abilities/crescendo.svg"
+  },
+  {
+   "id": "grand-finale",
+   "name": "Grand Finale",
+   "family": "sound",
+   "tags": [
+    "firework",
+    "line"
+   ],
+   "file": "layers/abilities/grand-finale.svg"
+  },
+  {
+   "id": "time-bolt",
+   "name": "Time Bolt",
+   "family": "time",
+   "tags": [
+    "clock",
+    "bolt"
+   ],
+   "file": "layers/abilities/time-bolt.svg"
+  },
+  {
+   "id": "haste",
+   "name": "Haste",
+   "family": "time",
+   "tags": [
+    "speed",
+    "buff"
+   ],
+   "file": "layers/abilities/haste.svg"
+  },
+  {
+   "id": "stasis",
+   "name": "Stasis",
+   "family": "time",
+   "tags": [
+    "freeze",
+    "lock"
+   ],
+   "file": "layers/abilities/stasis.svg"
+  },
+  {
+   "id": "entropy-field",
+   "name": "Entropy Field",
+   "family": "time",
+   "tags": [
+    "decay",
+    "area"
+   ],
+   "file": "layers/abilities/entropy-field.svg"
+  },
+  {
+   "id": "omen-bolt",
+   "name": "Omen Bolt",
+   "family": "arcane",
+   "tags": [
+    "eye",
+    "bolt"
+   ],
+   "file": "layers/abilities/omen-bolt.svg"
+  },
+  {
+   "id": "kind-omen",
+   "name": "Kind Omen",
+   "family": "holy",
+   "tags": [
+    "bird",
+    "heal",
+    "buff"
+   ],
+   "file": "layers/abilities/kind-omen.svg"
+  },
+  {
+   "id": "prophecy",
+   "name": "Prophecy",
+   "family": "arcane",
+   "tags": [
+    "crystal",
+    "foresee"
+   ],
+   "file": "layers/abilities/prophecy.svg"
+  },
+  {
+   "id": "sun-lance",
+   "name": "Sun Lance",
+   "family": "holy",
+   "tags": [
+    "spear",
+    "light",
+    "line"
+   ],
+   "file": "layers/abilities/sun-lance.svg"
+  },
+  {
+   "id": "heal",
+   "name": "Heal",
+   "family": "holy",
+   "tags": [
+    "heal",
+    "plus"
+   ],
+   "file": "layers/abilities/heal.svg"
+  },
+  {
+   "id": "smite",
+   "name": "Smite",
+   "family": "holy",
+   "tags": [
+    "light",
+    "strike",
+    "ground"
+   ],
+   "file": "layers/abilities/smite.svg"
+  },
+  {
+   "id": "revive",
+   "name": "Revive",
+   "family": "holy",
+   "tags": [
+    "revive",
+    "life"
+   ],
+   "file": "layers/abilities/revive.svg"
+  },
+  {
+   "id": "holy-nova",
+   "name": "Holy Nova",
+   "family": "holy",
+   "tags": [
+    "nova",
+    "light",
+    "around"
+   ],
+   "file": "layers/abilities/holy-nova.svg"
+  },
+  {
+   "id": "consecrate",
+   "name": "Consecrate",
+   "family": "holy",
+   "tags": [
+    "ground",
+    "area",
+    "light"
+   ],
+   "file": "layers/abilities/consecrate.svg"
+  },
+  {
+   "id": "divine-hammer",
+   "name": "Divine Hammer",
+   "family": "holy",
+   "tags": [
+    "hammer",
+    "throw",
+    "line"
+   ],
+   "file": "layers/abilities/divine-hammer.svg"
+  },
+  {
+   "id": "judgement",
+   "name": "Judgement",
+   "family": "holy",
+   "tags": [
+    "scales",
+    "justice"
+   ],
+   "file": "layers/abilities/judgement.svg"
+  },
+  {
+   "id": "wrath-of-light",
+   "name": "Wrath of Light",
+   "family": "holy",
+   "tags": [
+    "sun",
+    "wrath"
+   ],
+   "file": "layers/abilities/wrath-of-light.svg"
+  },
+  {
+   "id": "holy-strike",
+   "name": "Holy Strike",
+   "family": "holy",
+   "tags": [
+    "sword",
+    "light",
+    "strike"
+   ],
+   "file": "layers/abilities/holy-strike.svg"
+  },
+  {
+   "id": "holy-charge",
+   "name": "Holy Charge",
+   "family": "holy",
+   "tags": [
+    "dash",
+    "shield"
+   ],
+   "file": "layers/abilities/holy-charge.svg"
+  },
+  {
+   "id": "healing-light",
+   "name": "Healing Light",
+   "family": "holy",
+   "tags": [
+    "heal",
+    "hand"
+   ],
+   "file": "layers/abilities/healing-light.svg"
+  },
+  {
+   "id": "divine-storm",
+   "name": "Divine Storm",
+   "family": "holy",
+   "tags": [
+    "spin",
+    "around"
+   ],
+   "file": "layers/abilities/divine-storm.svg"
+  },
+  {
+   "id": "light-hammer",
+   "name": "Light Hammer",
+   "family": "holy",
+   "tags": [
+    "hammer",
+    "ground",
+    "area"
+   ],
+   "file": "layers/abilities/light-hammer.svg"
+  },
+  {
+   "id": "light-shield",
+   "name": "Shield of Light",
+   "family": "holy",
+   "tags": [
+    "ward",
+    "bubble",
+    "shield"
+   ],
+   "file": "layers/abilities/light-shield.svg"
+  },
+  {
+   "id": "holy-leap",
+   "name": "Holy Leap",
+   "family": "holy",
+   "tags": [
+    "leap",
+    "wing"
+   ],
+   "file": "layers/abilities/holy-leap.svg"
+  },
+  {
+   "id": "holy-avatar",
+   "name": "Holy Avatar",
+   "family": "holy",
+   "tags": [
+    "wings",
+    "halo",
+    "form"
+   ],
+   "file": "layers/abilities/holy-avatar.svg"
+  },
+  {
+   "id": "heaven-hammer",
+   "name": "Heaven's Hammer",
+   "family": "holy",
+   "tags": [
+    "hammer",
+    "sky",
+    "area"
+   ],
+   "file": "layers/abilities/heaven-hammer.svg"
+  },
+  {
+   "id": "holy-arrow",
+   "name": "Holy Arrow",
+   "family": "holy",
+   "tags": [
+    "arrow",
+    "light"
+   ],
+   "file": "layers/abilities/holy-arrow.svg"
+  },
+  {
+   "id": "silver-slash",
+   "name": "Silver Slash",
+   "family": "holy",
+   "tags": [
+    "slash",
+    "silver",
+    "moon"
+   ],
+   "file": "layers/abilities/silver-slash.svg"
+  },
+  {
+   "id": "holy-bomb",
+   "name": "Holy Bomb",
+   "family": "holy",
+   "tags": [
+    "bomb",
+    "light"
+   ],
+   "file": "layers/abilities/holy-bomb.svg"
+  },
+  {
+   "id": "silence-bomb",
+   "name": "Silence Bomb",
+   "family": "holy",
+   "tags": [
+    "silence",
+    "bell"
+   ],
+   "file": "layers/abilities/silence-bomb.svg"
+  },
+  {
+   "id": "purge",
+   "name": "Purge",
+   "family": "holy",
+   "tags": [
+    "cleanse",
+    "chain",
+    "around"
+   ],
+   "file": "layers/abilities/purge.svg"
+  },
+  {
+   "id": "thorn-blast",
+   "name": "Thorn Blast",
+   "family": "nature",
+   "tags": [
+    "thorns",
+    "cone"
+   ],
+   "file": "layers/abilities/thorn-blast.svg"
+  },
+  {
+   "id": "wolf-form",
+   "name": "Wolf Form",
+   "family": "nature",
+   "tags": [
+    "wolf",
+    "shapeshift",
+    "form"
+   ],
+   "file": "layers/abilities/wolf-form.svg"
+  },
+  {
+   "id": "bear-form",
+   "name": "Bear Form",
+   "family": "nature",
+   "tags": [
+    "bear",
+    "shapeshift",
+    "form"
+   ],
+   "file": "layers/abilities/bear-form.svg"
+  },
+  {
+   "id": "cat-form",
+   "name": "Cat Form",
+   "family": "nature",
+   "tags": [
+    "cat",
+    "shapeshift",
+    "form"
+   ],
+   "file": "layers/abilities/cat-form.svg"
+  },
+  {
+   "id": "entangle",
+   "name": "Entangling Roots",
+   "family": "nature",
+   "tags": [
+    "roots",
+    "snare",
+    "area"
+   ],
+   "file": "layers/abilities/entangle.svg"
+  },
+  {
+   "id": "pounce",
+   "name": "Pounce",
+   "family": "nature",
+   "tags": [
+    "leap",
+    "claw"
+   ],
+   "file": "layers/abilities/pounce.svg"
+  },
+  {
+   "id": "roar",
+   "name": "Roar",
+   "family": "nature",
+   "tags": [
+    "roar",
+    "fear",
+    "around"
+   ],
+   "file": "layers/abilities/roar.svg"
+  },
+  {
+   "id": "call-wolves",
+   "name": "Call Wolves",
+   "family": "nature",
+   "tags": [
+    "wolf",
+    "summon",
+    "pack"
+   ],
+   "file": "layers/abilities/call-wolves.svg"
+  },
+  {
+   "id": "tornado",
+   "name": "Tornado",
+   "family": "nature",
+   "tags": [
+    "tornado",
+    "wind"
+   ],
+   "file": "layers/abilities/tornado.svg"
+  },
+  {
+   "id": "healing-bloom",
+   "name": "Healing Bloom",
+   "family": "nature",
+   "tags": [
+    "flower",
+    "heal"
+   ],
+   "file": "layers/abilities/healing-bloom.svg"
+  },
+  {
+   "id": "summon-bear",
+   "name": "Call Bear",
+   "family": "nature",
+   "tags": [
+    "bear",
+    "summon"
+   ],
+   "file": "layers/abilities/summon-bear.svg"
+  },
+  {
+   "id": "stampede",
+   "name": "Stampede",
+   "family": "nature",
+   "tags": [
+    "hooves",
+    "dash",
+    "line"
+   ],
+   "file": "layers/abilities/stampede.svg"
+  },
+  {
+   "id": "nature-storm",
+   "name": "Great Storm",
+   "family": "nature",
+   "tags": [
+    "storm",
+    "leaves",
+    "area"
+   ],
+   "file": "layers/abilities/nature-storm.svg"
+  },
+  {
+   "id": "healing-totem",
+   "name": "Healing Totem",
+   "family": "nature",
+   "tags": [
+    "totem",
+    "heal",
+    "ground"
+   ],
+   "file": "layers/abilities/healing-totem.svg"
+  },
+  {
+   "id": "spirit-bear",
+   "name": "Spirit Bear",
+   "family": "nature",
+   "tags": [
+    "bear",
+    "spirit",
+    "summon"
+   ],
+   "file": "layers/abilities/spirit-bear.svg"
+  },
+  {
+   "id": "stone-skin",
+   "name": "Stone Skin",
+   "family": "nature",
+   "tags": [
+    "stone",
+    "ward",
+    "armour"
+   ],
+   "file": "layers/abilities/stone-skin.svg"
+  },
+  {
+   "id": "venom-slash",
+   "name": "Venom Slash",
+   "family": "poison",
+   "tags": [
+    "slash",
+    "poison"
+   ],
+   "file": "layers/abilities/venom-slash.svg"
+  },
+  {
+   "id": "poison-bomb",
+   "name": "Poison Bomb",
+   "family": "poison",
+   "tags": [
+    "flask",
+    "poison",
+    "area"
+   ],
+   "file": "layers/abilities/poison-bomb.svg"
+  },
+  {
+   "id": "venom-storm",
+   "name": "Venom Storm",
+   "family": "poison",
+   "tags": [
+    "poison",
+    "spin",
+    "around"
+   ],
+   "file": "layers/abilities/venom-storm.svg"
+  },
+  {
+   "id": "plague-cloud",
+   "name": "Plague Cloud",
+   "family": "poison",
+   "tags": [
+    "plague",
+    "cloud",
+    "area"
+   ],
+   "file": "layers/abilities/plague-cloud.svg"
+  },
+  {
+   "id": "lightning-strike",
+   "name": "Lightning Strike",
+   "family": "lightning",
+   "tags": [
+    "bolt",
+    "strike",
+    "ground"
+   ],
+   "file": "layers/abilities/lightning-strike.svg"
+  },
+  {
+   "id": "lightning-storm",
+   "name": "Lightning Storm",
+   "family": "lightning",
+   "tags": [
+    "bolts",
+    "storm",
+    "area"
+   ],
+   "file": "layers/abilities/lightning-storm.svg"
+  },
+  {
+   "id": "thunderstorm",
+   "name": "Thunderstorm",
+   "family": "lightning",
+   "tags": [
+    "cloud",
+    "rain",
+    "bolt"
+   ],
+   "file": "layers/abilities/thunderstorm.svg"
+  },
+  {
+   "id": "shock-strike",
+   "name": "Shock Strike",
+   "family": "lightning",
+   "tags": [
+    "fist",
+    "shock"
+   ],
+   "file": "layers/abilities/shock-strike.svg"
+  },
+  {
+   "id": "thunderclap",
+   "name": "Thunder Clap",
+   "family": "lightning",
+   "tags": [
+    "clap",
+    "around",
+    "stun"
+   ],
+   "file": "layers/abilities/thunderclap.svg"
+  },
+  {
+   "id": "rolling-thunder",
+   "name": "Rolling Thunder",
+   "family": "lightning",
+   "tags": [
+    "bolt",
+    "line",
+    "ground"
+   ],
+   "file": "layers/abilities/rolling-thunder.svg"
+  },
+  {
+   "id": "thunder-leap",
+   "name": "Thunder Leap",
+   "family": "lightning",
+   "tags": [
+    "leap",
+    "bolt"
+   ],
+   "file": "layers/abilities/thunder-leap.svg"
+  },
+  {
+   "id": "lightning-dash",
+   "name": "Lightning Dash",
+   "family": "lightning",
+   "tags": [
+    "dash",
+    "bolt"
+   ],
+   "file": "layers/abilities/lightning-dash.svg"
+  },
+  {
+   "id": "chain-lightning",
+   "name": "Chain Lightning",
+   "family": "lightning",
+   "tags": [
+    "chain",
+    "bounce"
+   ],
+   "file": "layers/abilities/chain-lightning.svg"
+  },
+  {
+   "id": "shock-nova",
+   "name": "Shock Nova",
+   "family": "lightning",
+   "tags": [
+    "nova",
+    "around"
+   ],
+   "file": "layers/abilities/shock-nova.svg"
+  },
+  {
+   "id": "ball-lightning",
+   "name": "Ball Lightning",
+   "family": "lightning",
+   "tags": [
+    "orb",
+    "bolt"
+   ],
+   "file": "layers/abilities/ball-lightning.svg"
+  },
+  {
+   "id": "wind-blast",
+   "name": "Wind Blast",
+   "family": "lightning",
+   "tags": [
+    "wind",
+    "gust",
+    "cone"
+   ],
+   "file": "layers/abilities/wind-blast.svg"
+  },
+  {
+   "id": "static-field",
+   "name": "Static Field",
+   "family": "lightning",
+   "tags": [
+    "field",
+    "ground",
+    "area"
+   ],
+   "file": "layers/abilities/static-field.svg"
+  },
+  {
+   "id": "storm-leap",
+   "name": "Storm Leap",
+   "family": "lightning",
+   "tags": [
+    "leap",
+    "cloud"
+   ],
+   "file": "layers/abilities/storm-leap.svg"
+  },
+  {
+   "id": "storm-beam",
+   "name": "Storm Beam",
+   "family": "lightning",
+   "tags": [
+    "beam",
+    "line"
+   ],
+   "file": "layers/abilities/storm-beam.svg"
+  },
+  {
+   "id": "storm-eye",
+   "name": "Eye of the Storm",
+   "family": "lightning",
+   "tags": [
+    "eye",
+    "cyclone",
+    "around"
+   ],
+   "file": "layers/abilities/storm-eye.svg"
+  },
+  {
+   "id": "wind-palm",
+   "name": "Wind Palm",
+   "family": "physical",
+   "tags": [
+    "palm",
+    "wind",
+    "line"
+   ],
+   "file": "layers/abilities/wind-palm.svg"
+  },
+  {
+   "id": "shadow-burst",
+   "name": "Shadow Burst",
+   "family": "shadow",
+   "tags": [
+    "burst",
+    "area"
+   ],
+   "file": "layers/abilities/shadow-burst.svg"
+  },
+  {
+   "id": "drain-life",
+   "name": "Drain Life",
+   "family": "shadow",
+   "tags": [
+    "drain",
+    "heal",
+    "line"
+   ],
+   "file": "layers/abilities/drain-life.svg"
+  },
+  {
+   "id": "summon-imp",
+   "name": "Summon Imp",
+   "family": "shadow",
+   "tags": [
+    "imp",
+    "demon",
+    "summon"
+   ],
+   "file": "layers/abilities/summon-imp.svg"
+  },
+  {
+   "id": "curse-cloud",
+   "name": "Curse Cloud",
+   "family": "shadow",
+   "tags": [
+    "curse",
+    "cloud",
+    "area"
+   ],
+   "file": "layers/abilities/curse-cloud.svg"
+  },
+  {
+   "id": "dark-wave",
+   "name": "Dark Wave",
+   "family": "shadow",
+   "tags": [
+    "wave",
+    "cone"
+   ],
+   "file": "layers/abilities/dark-wave.svg"
+  },
+  {
+   "id": "shadow-nova",
+   "name": "Shadow Nova",
+   "family": "shadow",
+   "tags": [
+    "nova",
+    "around"
+   ],
+   "file": "layers/abilities/shadow-nova.svg"
+  },
+  {
+   "id": "terror",
+   "name": "Terror",
+   "family": "shadow",
+   "tags": [
+    "fear",
+    "ghost"
+   ],
+   "file": "layers/abilities/terror.svg"
+  },
+  {
+   "id": "blood-pact",
+   "name": "Blood Pact",
+   "family": "blood",
+   "tags": [
+    "blood",
+    "pact",
+    "buff"
+   ],
+   "file": "layers/abilities/blood-pact.svg"
+  },
+  {
+   "id": "demon-gate",
+   "name": "Demon Gate",
+   "family": "shadow",
+   "tags": [
+    "portal",
+    "demon",
+    "summon"
+   ],
+   "file": "layers/abilities/demon-gate.svg"
+  },
+  {
+   "id": "dark-star",
+   "name": "Dark Star",
+   "family": "shadow",
+   "tags": [
+    "star",
+    "void",
+    "area"
+   ],
+   "file": "layers/abilities/dark-star.svg"
+  },
+  {
+   "id": "shadow-slash",
+   "name": "Shadow Slash",
+   "family": "shadow",
+   "tags": [
+    "slash",
+    "claw"
+   ],
+   "file": "layers/abilities/shadow-slash.svg"
+  },
+  {
+   "id": "shadow-leap",
+   "name": "Shadow Leap",
+   "family": "shadow",
+   "tags": [
+    "leap",
+    "shadow"
+   ],
+   "file": "layers/abilities/shadow-leap.svg"
+  },
+  {
+   "id": "darkness",
+   "name": "Darkness",
+   "family": "shadow",
+   "tags": [
+    "dark",
+    "blind",
+    "around"
+   ],
+   "file": "layers/abilities/darkness.svg"
+  },
+  {
+   "id": "shadow-dash",
+   "name": "Shadow Dash",
+   "family": "shadow",
+   "tags": [
+    "dash",
+    "shadow"
+   ],
+   "file": "layers/abilities/shadow-dash.svg"
+  },
+  {
+   "id": "shadow-clones",
+   "name": "Shadow Clones",
+   "family": "shadow",
+   "tags": [
+    "clones",
+    "copies",
+    "summon"
+   ],
+   "file": "layers/abilities/shadow-clones.svg"
+  },
+  {
+   "id": "shadow-army",
+   "name": "Shadow Army",
+   "family": "shadow",
+   "tags": [
+    "army",
+    "many",
+    "summon"
+   ],
+   "file": "layers/abilities/shadow-army.svg"
+  },
+  {
+   "id": "night-strike",
+   "name": "Night Strike",
+   "family": "shadow",
+   "tags": [
+    "night",
+    "dagger",
+    "leap"
+   ],
+   "file": "layers/abilities/night-strike.svg"
+  },
+  {
+   "id": "death-mark",
+   "name": "Death Mark",
+   "family": "shadow",
+   "tags": [
+    "mark",
+    "target",
+    "curse"
+   ],
+   "file": "layers/abilities/death-mark.svg"
+  },
+  {
+   "id": "death-sentence",
+   "name": "Death Sentence",
+   "family": "shadow",
+   "tags": [
+    "execute",
+    "grave"
+   ],
+   "file": "layers/abilities/death-sentence.svg"
+  },
+  {
+   "id": "bone-spikes",
+   "name": "Bone Spikes",
+   "family": "bone",
+   "tags": [
+    "bone",
+    "spikes",
+    "ground"
+   ],
+   "file": "layers/abilities/bone-spikes.svg"
+  },
+  {
+   "id": "raise-skeleton",
+   "name": "Raise Skeleton",
+   "family": "bone",
+   "tags": [
+    "skeleton",
+    "summon",
+    "raise"
+   ],
+   "file": "layers/abilities/raise-skeleton.svg"
+  },
+  {
+   "id": "bone-spear",
+   "name": "Bone Spear",
+   "family": "bone",
+   "tags": [
+    "bone",
+    "spear",
+    "line"
+   ],
+   "file": "layers/abilities/bone-spear.svg"
+  },
+  {
+   "id": "corpse-explosion",
+   "name": "Corpse Explosion",
+   "family": "bone",
+   "tags": [
+    "explode",
+    "corpse",
+    "area"
+   ],
+   "file": "layers/abilities/corpse-explosion.svg"
+  },
+  {
+   "id": "bone-nova",
+   "name": "Bone Nova",
+   "family": "bone",
+   "tags": [
+    "bones",
+    "nova",
+    "around"
+   ],
+   "file": "layers/abilities/bone-nova.svg"
+  },
+  {
+   "id": "grasping-dead",
+   "name": "Grasping Dead",
+   "family": "bone",
+   "tags": [
+    "hands",
+    "grave",
+    "snare"
+   ],
+   "file": "layers/abilities/grasping-dead.svg"
+  },
+  {
+   "id": "bone-armour",
+   "name": "Bone Armour",
+   "family": "bone",
+   "tags": [
+    "bone",
+    "ward",
+    "armour"
+   ],
+   "file": "layers/abilities/bone-armour.svg"
+  },
+  {
+   "id": "grave-army",
+   "name": "Grave Army",
+   "family": "bone",
+   "tags": [
+    "graves",
+    "summon",
+    "army"
+   ],
+   "file": "layers/abilities/grave-army.svg"
+  },
+  {
+   "id": "death-wave",
+   "name": "Death Wave",
+   "family": "bone",
+   "tags": [
+    "scythe",
+    "wave",
+    "around"
+   ],
+   "file": "layers/abilities/death-wave.svg"
+  },
+  {
+   "id": "wild-swing",
+   "name": "Wild Swing",
+   "family": "blood",
+   "tags": [
+    "axe",
+    "swing"
+   ],
+   "file": "layers/abilities/wild-swing.svg"
+  },
+  {
+   "id": "savage-leap",
+   "name": "Savage Leap",
+   "family": "blood",
+   "tags": [
+    "leap",
+    "axe"
+   ],
+   "file": "layers/abilities/savage-leap.svg"
+  },
+  {
+   "id": "rampage",
+   "name": "Rampage",
+   "family": "blood",
+   "tags": [
+    "rage",
+    "fists",
+    "around"
+   ],
+   "file": "layers/abilities/rampage.svg"
+  },
+  {
+   "id": "bull-rush",
+   "name": "Bull Rush",
+   "family": "blood",
+   "tags": [
+    "bull",
+    "dash"
+   ],
+   "file": "layers/abilities/bull-rush.svg"
+  },
+  {
+   "id": "blood-frenzy",
+   "name": "Blood Frenzy",
+   "family": "blood",
+   "tags": [
+    "blood",
+    "frenzy",
+    "buff"
+   ],
+   "file": "layers/abilities/blood-frenzy.svg"
+  },
+  {
+   "id": "battle-roar",
+   "name": "Battle Roar",
+   "family": "blood",
+   "tags": [
+    "roar",
+    "helm",
+    "around"
+   ],
+   "file": "layers/abilities/battle-roar.svg"
+  },
+  {
+   "id": "earth-splitter",
+   "name": "Earth Splitter",
+   "family": "physical",
+   "tags": [
+    "axe",
+    "crack",
+    "line"
+   ],
+   "file": "layers/abilities/earth-splitter.svg"
+  },
+  {
+   "id": "blood-storm",
+   "name": "Blood Storm",
+   "family": "blood",
+   "tags": [
+    "blood",
+    "spin",
+    "around"
+   ],
+   "file": "layers/abilities/blood-storm.svg"
+  },
+  {
+   "id": "palm-strike",
+   "name": "Palm Strike",
+   "family": "physical",
+   "tags": [
+    "palm",
+    "strike"
+   ],
+   "file": "layers/abilities/palm-strike.svg"
+  },
+  {
+   "id": "spinning-kick",
+   "name": "Spinning Kick",
+   "family": "physical",
+   "tags": [
+    "kick",
+    "spin",
+    "around"
+   ],
+   "file": "layers/abilities/spinning-kick.svg"
+  },
+  {
+   "id": "flying-kick",
+   "name": "Flying Kick",
+   "family": "physical",
+   "tags": [
+    "kick",
+    "leap"
+   ],
+   "file": "layers/abilities/flying-kick.svg"
+  },
+  {
+   "id": "rushing-fist",
+   "name": "Rushing Fist",
+   "family": "physical",
+   "tags": [
+    "fist",
+    "dash"
+   ],
+   "file": "layers/abilities/rushing-fist.svg"
+  },
+  {
+   "id": "staff-sweep",
+   "name": "Staff Sweep",
+   "family": "physical",
+   "tags": [
+    "staff",
+    "sweep"
+   ],
+   "file": "layers/abilities/staff-sweep.svg"
+  },
+  {
+   "id": "inner-speed",
+   "name": "Inner Speed",
+   "family": "physical",
+   "tags": [
+    "speed",
+    "buff",
+    "wing"
+   ],
+   "file": "layers/abilities/inner-speed.svg"
+  },
+  {
+   "id": "earth-stomp",
+   "name": "Earth Stomp",
+   "family": "physical",
+   "tags": [
+    "stomp",
+    "ground",
+    "around"
+   ],
+   "file": "layers/abilities/earth-stomp.svg"
+  },
+  {
+   "id": "hundred-fists",
+   "name": "Hundred Fists",
+   "family": "physical",
+   "tags": [
+    "fists",
+    "flurry"
+   ],
+   "file": "layers/abilities/hundred-fists.svg"
+  },
+  {
+   "id": "thunder-kick",
+   "name": "Thunder Kick",
+   "family": "lightning",
+   "tags": [
+    "kick",
+    "bolt",
+    "leap"
+   ],
+   "file": "layers/abilities/thunder-kick.svg"
+  },
+  {
+   "id": "flurry",
+   "name": "Flurry",
+   "family": "physical",
+   "tags": [
+    "thrusts",
+    "rapier"
+   ],
+   "file": "layers/abilities/flurry.svg"
+  },
+  {
+   "id": "lunge",
+   "name": "Lunge",
+   "family": "physical",
+   "tags": [
+    "lunge",
+    "dash",
+    "rapier"
+   ],
+   "file": "layers/abilities/lunge.svg"
+  },
+  {
+   "id": "blade-dance",
+   "name": "Blade Dance",
+   "family": "physical",
+   "tags": [
+    "dance",
+    "spin",
+    "around"
+   ],
+   "file": "layers/abilities/blade-dance.svg"
+  },
+  {
+   "id": "disarm",
+   "name": "Disarming Strike",
+   "family": "physical",
+   "tags": [
+    "disarm"
+   ],
+   "file": "layers/abilities/disarm.svg"
+  },
+  {
+   "id": "grand-flourish",
+   "name": "Grand Flourish",
+   "family": "physical",
+   "tags": [
+    "flourish",
+    "around"
+   ],
+   "file": "layers/abilities/grand-flourish.svg"
+  },
+  {
+   "id": "deadly-lunge",
+   "name": "Deadly Lunge",
+   "family": "blood",
+   "tags": [
+    "lunge",
+    "kill",
+    "dash"
+   ],
+   "file": "layers/abilities/deadly-lunge.svg"
+  },
+  {
+   "id": "perfect-cut",
+   "name": "Perfect Cut",
+   "family": "physical",
+   "tags": [
+    "cut",
+    "katana"
+   ],
+   "file": "layers/abilities/perfect-cut.svg"
+  },
+  {
+   "id": "sweeping-blow",
+   "name": "Sweeping Blow",
+   "family": "physical",
+   "tags": [
+    "sweep",
+    "around"
+   ],
+   "file": "layers/abilities/sweeping-blow.svg"
+  },
+  {
+   "id": "rising-slash",
+   "name": "Rising Slash",
+   "family": "physical",
+   "tags": [
+    "slash",
+    "up",
+    "line"
+   ],
+   "file": "layers/abilities/rising-slash.svg"
+  },
+  {
+   "id": "hundred-cuts",
+   "name": "Hundred Cuts",
+   "family": "physical",
+   "tags": [
+    "cuts",
+    "flurry"
+   ],
+   "file": "layers/abilities/hundred-cuts.svg"
+  },
+  {
+   "id": "battle-stance",
+   "name": "Battle Stance",
+   "family": "physical",
+   "tags": [
+    "stance",
+    "buff"
+   ],
+   "file": "layers/abilities/battle-stance.svg"
+  },
+  {
+   "id": "final-blow",
+   "name": "Final Blow",
+   "family": "physical",
+   "tags": [
+    "execute",
+    "strike"
+   ],
+   "file": "layers/abilities/final-blow.svg"
+  },
+  {
+   "id": "whirling-steel",
+   "name": "Whirling Steel",
+   "family": "physical",
+   "tags": [
+    "spin",
+    "blades",
+    "around"
+   ],
+   "file": "layers/abilities/whirling-steel.svg"
+  },
+  {
+   "id": "scatter-shot",
+   "name": "Scatter Shot",
+   "family": "physical",
+   "tags": [
+    "spread",
+    "crossbow"
+   ],
+   "file": "layers/abilities/scatter-shot.svg"
+  },
+  {
+   "id": "iron-net",
+   "name": "Iron Net",
+   "family": "physical",
+   "tags": [
+    "net",
+    "snare"
+   ],
+   "file": "layers/abilities/iron-net.svg"
+  },
+  {
+   "id": "chain-hook",
+   "name": "Chain Hook",
+   "family": "physical",
+   "tags": [
+    "hook",
+    "pull",
+    "line"
+   ],
+   "file": "layers/abilities/chain-hook.svg"
+  },
+  {
+   "id": "combat-roll",
+   "name": "Combat Roll",
+   "family": "physical",
+   "tags": [
+    "roll",
+    "dodge"
+   ],
+   "file": "layers/abilities/combat-roll.svg"
+  },
+  {
+   "id": "bolt-storm",
+   "name": "Bolt Storm",
+   "family": "physical",
+   "tags": [
+    "bolts",
+    "rain",
+    "area"
+   ],
+   "file": "layers/abilities/bolt-storm.svg"
+  },
+  {
+   "id": "clockwork-bolt",
+   "name": "Clockwork Bolt",
+   "family": "tech",
+   "tags": [
+    "gear",
+    "bolt"
+   ],
+   "file": "layers/abilities/clockwork-bolt.svg"
+  },
+  {
+   "id": "sentry-turret",
+   "name": "Deploy Sentry",
+   "family": "tech",
+   "tags": [
+    "turret",
+    "summon"
+   ],
+   "file": "layers/abilities/sentry-turret.svg"
+  },
+  {
+   "id": "junk-toss",
+   "name": "Junk Toss",
+   "family": "tech",
+   "tags": [
+    "scrap",
+    "throw"
+   ],
+   "file": "layers/abilities/junk-toss.svg"
+  },
+  {
+   "id": "storm-volley",
+   "name": "Storm Volley",
+   "family": "lightning",
+   "tags": [
+    "arrows",
+    "bolt",
+    "area"
+   ],
+   "file": "layers/abilities/storm-volley.svg"
+  },
+  {
+   "id": "finishing-cut",
+   "name": "Finishing Cut",
+   "family": "blood",
+   "tags": [
+    "execute",
+    "cross",
+    "slash"
+   ],
+   "file": "layers/abilities/finishing-cut.svg"
+  },
+  {
+   "id": "silent-leap",
+   "name": "Silent Leap",
+   "family": "physical",
+   "tags": [
+    "leap",
+    "quiet"
+   ],
+   "file": "layers/abilities/silent-leap.svg"
+  },
+  {
+   "id": "star-dart",
+   "name": "Star Dart",
+   "family": "star",
+   "tags": [
+    "star",
+    "bolt"
+   ],
+   "file": "layers/abilities/star-dart.svg"
+  },
+  {
+   "id": "falling-star",
+   "name": "Called Star",
+   "family": "star",
+   "tags": [
+    "star",
+    "fall",
+    "area"
+   ],
+   "file": "layers/abilities/falling-star.svg"
+  },
+  {
+   "id": "star-slash",
+   "name": "Starcut",
+   "family": "star",
+   "tags": [
+    "slash",
+    "star"
+   ],
+   "file": "layers/abilities/star-slash.svg"
+  },
+  {
+   "id": "comet-rush",
+   "name": "Comet Rush",
+   "family": "star",
+   "tags": [
+    "comet",
+    "dash"
+   ],
+   "file": "layers/abilities/comet-rush.svg"
+  }
+ ]
+}

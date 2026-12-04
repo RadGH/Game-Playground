@@ -10,7 +10,7 @@
 </head>
 <body class="bk">
 <!-- Biome Kit review page (js/page.js): every biome as a square of land, every rock and prop in a gallery, and a region of
-     many biomes with a road kept clear. ?mode=biome|gallery|region ?biome=<id> ?group=rocks|plants|remains|ground
+     many biomes with a road kept clear. ?mode=biome|gallery|rocks|region ?biome=<id> ?group=rocks|plants|remains|ground
      ?lod=0|1|2 ?cam=ground|above ?seed=<n> ?fantasy=0|1. window.__bk = { ready, state, set(), stats() } for tests. -->
 <header class="bk-top">
   <a class="bk-back" href="../">← Playground</a>
@@ -24,6 +24,7 @@
   <nav class="bk-modes" id="modes" role="tablist" aria-label="View">
     <button type="button" role="tab" data-mode="biome">Biomes</button>
     <button type="button" role="tab" data-mode="gallery">Rocks &amp; props</button>
+    <button type="button" role="tab" data-mode="rocks">Rock sets</button>
     <button type="button" role="tab" data-mode="region">Region</button>
   </nav>
 </div>
@@ -79,6 +80,20 @@
     <section class="bk-card" data-for="gallery">
       <h2>In this group</h2>
       <ul class="bk-kinds" id="g-kinds"></ul>
+    </section>
+
+    <!-- ROCK SETS -->
+    <section class="bk-card" data-for="rocks">
+      <h2>Rock sets</h2>
+      <p class="bk-about">Each biome's family of rocks, one row each: pebbles, stone, boulder, mossy boulder, slab, outcrop, cluster and split boulder, then the rocks only that family has. They wear their own painted stone, with moss or snow settled on the tops. A game asks for "a boulder" and gets the right one for its biome.</p>
+      <div class="bk-row"><span class="bk-lbl">Detail</span>
+        <div class="bk-seg" id="k-lod"><button type="button" data-v="0">High</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Low</button></div>
+      </div>
+      <dl class="bk-facts" id="k-facts"></dl>
+    </section>
+    <section class="bk-card" data-for="rocks">
+      <h2>The families</h2>
+      <ul class="bk-kinds" id="k-sets"></ul>
     </section>
 
     <!-- REGION -->

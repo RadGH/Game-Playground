@@ -28,7 +28,7 @@ const HAND = {
   dawnfall: { visual: 'ring_of_dawn', school: 'dawn' }, null_circle: { visual: 'ground_generic', school: 'holy' },
   judgement: { visual: 'thunder_strike', school: 'holy' }, consecrate: { visual: 'ring_of_dawn', scale: 0.7 },
   toxic_cloud: 'poison_cloud', smoke: { visual: 'poison_cloud', school: 'shadow', scale: 0.7 },
-  blizzard: 'blizzard', stillfrost: { visual: 'ground_generic', school: 'ice' },
+  blizzard: 'blizzard_storm', meteor_storm: 'meteor_storm', stillfrost: { visual: 'ground_generic', school: 'ice' },
   meteor: 'meteor', called_star: { visual: 'meteor', school: 'arcane' }, starfall_arrow: { visual: 'meteor', school: 'arcane', scale: 0.7 },
   fire_wall: 'fire_wall', flashover: { visual: 'ground_generic', school: 'fire' }, flask_grenade: 'flask_throw',
   rain_of_arrows: 'arrow_rain', caltrop_scatter: { visual: 'ground_generic', school: 'physical', scale: 0.5 },

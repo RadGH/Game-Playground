@@ -14,13 +14,18 @@
 //   groundBlend(biomeAt, x, z, blend) → { color: [r, g, b] 0..1, weights: [one per surface] } (soft borders)
 //   fromAlias(source, name)           → a biome id for another generator's biome name (World Forge, World Build…)
 //   grassOf(id) / grassAt(biomeAt, x, z, blend) → the grass field there: { density, dry, height }
+//   rockSetOf(id)                     → the biome's rock family (data/rocks.json): { id, label, stone, moss, snow, shapes, features, tint }
+//   rockFor(id, shape, { seed, x, z }) → { kind, stone, moss, snow, tone } — the drop-in: a generic shape name (pebbles,
+//                                       stone, boulder, mossy, slab, outcrop, cluster, split) as this biome draws it
+//   stoneOf(kind, set) / rockLook(kind, set, biome, hash) → which painted stone a kind wears, and its moss / snow / tone
 //
-// A placed rock or prop: { kind, x, y, z, rot, size, scale, look, normal: [nx, ny, nz], tone, b (biome id), solid }.
+// A placed rock or prop: { kind, x, y, z, rot, size, scale, look, normal: [nx, ny, nz], tone, b (biome id), solid }; a
+//   rock also { stone (data/rocks.json stones id), moss 0..1, snow 0..1 } — the painted stone it wears and what lies on its top.
 //   y is where its base sits: the lowest ground under its footprint (upright things), or a plane laid on the slope
 //   (slope / decal things) — never above the ground anywhere under it (lessons rule 22 / 25: nothing floats).
 // A collider: { x, z, r, h, kind, of } — circles at body height, measured from the drawn models (data/props.json looks,
 //   data/trunks.json for trees), so what you bump into is what you see.
-import { BIOMES, PROPS, TRUNKS, TRUNK_AGES, LOOKS } from './data.js';
+import { BIOMES, PROPS, ROCKS, TRUNKS, TRUNK_AGES, LOOKS } from './data.js';
 import { planBiome as treekitPlan } from '../../treekit/js/biome.js';
 import { BIOMES as TK_BIOMES, SPECIES } from '../../treekit/js/species.js';
 
@@ -77,6 +82,37 @@ export function trunkHit(id, h, ...ages) {
   const A = TRUNK_AGES[id]; let k = TRUNKS[id] ?? 0.035;
   if (A) for (const s of ages) if (A[s || 'mature'] > k) k = A[s || 'mature'];
   return k * h;
+}
+
+// ------------------------------------------------------------------ rocks: painted stones, sets per biome (data/rocks.json)
+/** Can this kind wear a painted stone? Rock-material kinds, and the glowing rocks that are not fantasy (lava rock, ore). */
+export const stoneable = kind => { const P = PROPS.kinds[kind]; return !!P && (P.material === 'rock' || (P.material === 'glowrock' && !P.fantasy)); };
+export const stoneList = () => Object.entries(ROCKS.stones).map(([id, s]) => ({ id, label: s.label, texture: s.texture }));
+export const rockSets = () => Object.entries(ROCKS.sets).map(([id, s]) => ({ id, label: s.label, about: s.about, stone: s.stone }));
+/** A biome's rock family: its set from data/rocks.json, with the biome's own tint and moss. */
+export function rockSetOf(id) {
+  const B = BIOMES.biomes[id] || {}, S = ROCKS.sets[B.rockSet] || ROCKS.sets.generic;
+  return { id: B.rockSet || 'generic', ...S, moss: B.rockMoss ?? S.moss ?? 0, snow: Math.max(B.ground?.snow ?? 0, S.snow ?? 0), tint: B.rockTint || null };
+}
+/** Which painted stone a kind wears in a set (null: it keeps its own colours — ice, crystals, coral). */
+export const stoneOf = (kind, set) => (stoneable(kind) ? (set.kindStone?.[kind] || set.stone || 'granite') : null);
+const mulHex = (a, b) => { const x = hexRgb(a), y = hexRgb(b); return '#' + x.map((v, i) => Math.round(Math.min(1, v * y[i]) * 255).toString(16).padStart(2, '0')).join(''); };
+/** The look of one rock of `kind` in a set: stone, moss, snow and a seeded tone (u = 0..1 from its spot). */
+export function rockLook(kind, set, u = 0.5, entry = {}) {
+  const stone = entry.stone ?? stoneOf(kind, set);
+  const S = stone && ROCKS.stones[stone];
+  let tone = entry.tone || PROPS.kinds[kind]?.tone || '#ffffff';
+  if (S && !entry.tone) { tone = S.tones[Math.floor(u * S.tones.length) % S.tones.length]; if (set.tint) tone = mulHex(tone, set.tint); }
+  // a mossy kind is mossy wherever it is; the rest take the set's (or the biome's) moss
+  const moss = entry.moss ?? (!S ? 0 : kind === 'mossy_boulder' ? Math.max(0.9, set.moss || 0) : set.moss || 0);
+  return { stone: S ? stone : null, moss, snow: set.snow || 0, tone };
+}
+/** The drop-in: a generic shape (pebbles, stone, boulder, mossy, slab, outcrop, cluster, split) as biome `id` draws it. */
+export function rockFor(id, shape, { seed = 0, x = 0, z = 0 } = {}) {
+  const set = rockSetOf(id), kind = set.shapes?.[shape] || ROCKS.sets.generic.shapes[shape] || shape;
+  if (!PROPS.kinds[kind]) throw new Error(`biomekit: no rock shape "${shape}" (pebbles, stone, boulder, mossy, slab, outcrop, cluster, split)`);
+  const u = (hashStr(`${seed}:${Math.round(x * 10)}:${Math.round(z * 10)}`) & 0xffff) / 0x10000;
+  return { kind, ...rockLook(kind, set, u) };
 }
 
 // ------------------------------------------------------------------ a spatial hash of circles (what is already standing)
@@ -160,6 +196,7 @@ export function planBiome(id, { size = 120, seed = 1, groundAt = flat0, avoid = 
   }
   for (const p of T.piles) { const x = p.x + cx, z = p.z + cz; if (free(x, z)) piles.push({ ...p, x, z, y: seat(groundAt, x, z, p.r, 'decal').y, b: id }); }
   // rocks and props: groups of a kind round a centre, the first of a group the biggest
+  const set = rockSetOf(id);
   const place = (list, out) => {
     for (const e of list) {
       const P = PROPS.kinds[e.kind]; if (!P) continue;
@@ -180,6 +217,7 @@ export function planBiome(id, { size = 120, seed = 1, groundAt = flat0, avoid = 
           if (!P.solid && taken.hits(x, z, Math.min(F.reach, 0.6) * 0.5)) continue;   // a tuft may stand by a rock, not inside it
           const s = seat(groundAt, x, z, F.reach * 0.9, P.align);
           const item = { kind: e.kind, x, y: s.y, z, rot, size: sz, scale: F.scale, look, normal: s.normal, tone: e.tone || P.tone, b: id, solid: !!P.solid };
+          if (P.group === 'rocks' && P.material !== 'prop') Object.assign(item, rockLook(e.kind, set, (rot / TAU * 7.31) % 1, e));
           out.push(item);
           if (P.solid) {
             taken.add(x, z, F.reach * 0.85);

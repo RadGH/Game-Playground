@@ -3401,15 +3401,239 @@
         {"type": "shake", "strength": 0.2}
       ]
     },
-    "ghost_hammer": {"ref":"ground_generic","label":"Light Hammer: a ghost hammer smashes down","school":"holy","ghost":[{"type":"mesh","kind":"hammer","size":2.6,"drop":[7,0.35],"rot":[0,0,0.3],"spin":[0,1.6,0],"life":0.95,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"hammer","size":2.964,"drop":[7,0.35],"rot":[0,0,0.3],"spin":[0,1.6,0],"life":0.95,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.35,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":1.04,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]},
-    "ghost_hammer_big": {"ref":"ground_generic","label":"Heaven's Hammer: a huge ghost hammer from the sky","school":"holy","ghost":[{"type":"mesh","kind":"hammer","size":4.6,"drop":[14,0.35],"rot":[0,0,0.3],"spin":[0,0.8,0],"life":1.5,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"hammer","size":5.243999999999999,"drop":[14,0.35],"rot":[0,0,0.3],"spin":[0,0.8,0],"life":1.5,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.35,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":1.8399999999999999,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]},
-    "ghost_sword_strike": {"ref":"thunder_strike","label":"Judgement: a great ghost sword plunges","school":"holy","ghost":[{"type":"mesh","kind":"sword","size":4.2,"drop":[12,0.35],"rot":[0,0,0.08],"spin":[0,0.4,0],"life":1.4,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"sword","size":4.787999999999999,"drop":[12,0.35],"rot":[0,0,0.08],"spin":[0,0.4,0],"life":1.4,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.35,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":1.6800000000000002,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]},
-    "ghost_mace_strike": {"ref":"thunder_strike","label":"Smite: a ghost mace comes down","school":"holy","ghost":[{"type":"mesh","kind":"mace","size":1.9,"drop":[6,0.35],"rot":[0,0,0.3],"spin":[0,1.6,0],"life":0.95,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"mace","size":2.166,"drop":[6,0.35],"rot":[0,0,0.3],"spin":[0,1.6,0],"life":0.95,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.35,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":0.76,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]},
-    "ghost_sword_slash": {"ref":"elemental_slash","label":"Holy Strike: a ghost sword cleaves down in front","school":"holy","ghost":[{"type":"mesh","kind":"sword","size":2.2,"drop":[3,0.35],"rot":[0.5,0,0],"spin":[0,0,0],"life":0.6,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"sword","size":2.508,"drop":[3,0.35],"rot":[0.5,0,0],"spin":[0,0,0],"life":0.6,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.35,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":0.8800000000000001,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]},
-    "ghost_sword_storm": {"ref":"nova_generic","label":"Divine Storm: a ghost sword plants in the middle","school":"holy","ghost":[{"type":"mesh","kind":"sword","size":2.4,"drop":[6,0.35],"rot":[0,0,0],"spin":[0,6,0],"life":0.9,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"sword","size":2.7359999999999998,"drop":[6,0.35],"rot":[0,0,0],"spin":[0,6,0],"life":0.9,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.35,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":0.96,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]},
-    "ghost_hammer_leap": {"ref":"leap_slam","label":"Holy Leap: a ghost hammer lands with you","school":"holy","ghost":[{"type":"mesh","kind":"hammer","size":2.2,"drop":[5,0.35],"rot":[0,0,0.3],"spin":[0,1.6,0],"life":0.8,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"hammer","size":2.508,"drop":[5,0.35],"rot":[0,0,0.3],"spin":[0,1.6,0],"life":0.8,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.35,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":0.8800000000000001,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]},
-    "ghost_axe_slam": {"ref":"ground_slam","label":"Ground Slam: a ghost great axe bites the ground","school":"physical","ghost":[{"type":"mesh","kind":"axe","size":2.4,"drop":[5,0.35],"rot":[0,0,0.2],"spin":[0,0,0],"life":0.8,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"axe","size":2.7359999999999998,"drop":[5,0.35],"rot":[0,0,0.2],"spin":[0,0,0],"life":0.8,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.25,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":0.96,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]},
-    "ghost_axe_leap": {"ref":"leap_slam","label":"Leap Strike: a ghost axe lands with you","school":"physical","ghost":[{"type":"mesh","kind":"axe","size":2.2,"drop":[5,0.35],"rot":[0,0,0.2],"spin":[0,0,0],"life":0.8,"fadeIn":0.04,"fadeOut":0.3,"opacity":0.85,"color":"mid","edge":"hot"},{"type":"mesh","kind":"axe","size":2.508,"drop":[5,0.35],"rot":[0,0,0.2],"spin":[0,0,0],"life":0.8,"fadeIn":0.04,"fadeOut":0.35,"opacity":0.25,"color":"accent","edge":"mid"},{"type":"emitter","at":"point","tex":"mote_star","rate":40,"duration":0.3,"max":18,"shape":"sphere","radius":0.8800000000000001,"dir":"up","speed":[0.4,1.2],"life":[0.3,0.6],"size":[0.08,0.14],"color":["white","accent","hot"]}]}
+    "ghost_hammer": {
+      "ref": "ground_generic",
+      "label": "Light Hammer: a ghost hammer smashes down",
+      "school": "holy",
+      "ghost": [
+        {"type": "mesh", "kind": "hammer", "size": 2.6, "drop": [7, 0.35], "rot": [0, 0, 0.3], "spin": [0, 1.6, 0], "life": 0.95, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "hammer", "size": 2.964, "drop": [7, 0.35], "rot": [0, 0, 0.3], "spin": [0, 1.6, 0], "life": 0.95, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.35, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 1.04, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "ghost_hammer_big": {
+      "ref": "ground_generic",
+      "label": "Heaven's Hammer: a huge ghost hammer from the sky",
+      "school": "holy",
+      "ghost": [
+        {"type": "mesh", "kind": "hammer", "size": 4.6, "drop": [14, 0.35], "rot": [0, 0, 0.3], "spin": [0, 0.8, 0], "life": 1.5, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "hammer", "size": 5.243999999999999, "drop": [14, 0.35], "rot": [0, 0, 0.3], "spin": [0, 0.8, 0], "life": 1.5, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.35, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 1.8399999999999999, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "ghost_sword_strike": {
+      "ref": "thunder_strike",
+      "label": "Judgement: a great ghost sword plunges",
+      "school": "holy",
+      "ghost": [
+        {"type": "mesh", "kind": "sword", "size": 4.2, "drop": [12, 0.35], "rot": [0, 0, 0.08], "spin": [0, 0.4, 0], "life": 1.4, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "sword", "size": 4.787999999999999, "drop": [12, 0.35], "rot": [0, 0, 0.08], "spin": [0, 0.4, 0], "life": 1.4, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.35, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 1.6800000000000002, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "ghost_mace_strike": {
+      "ref": "thunder_strike",
+      "label": "Smite: a ghost mace comes down",
+      "school": "holy",
+      "ghost": [
+        {"type": "mesh", "kind": "mace", "size": 1.9, "drop": [6, 0.35], "rot": [0, 0, 0.3], "spin": [0, 1.6, 0], "life": 0.95, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "mace", "size": 2.166, "drop": [6, 0.35], "rot": [0, 0, 0.3], "spin": [0, 1.6, 0], "life": 0.95, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.35, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 0.76, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "ghost_sword_slash": {
+      "ref": "elemental_slash",
+      "label": "Holy Strike: a ghost sword cleaves down in front",
+      "school": "holy",
+      "ghost": [
+        {"type": "mesh", "kind": "sword", "size": 2.2, "drop": [3, 0.35], "rot": [0.5, 0, 0], "spin": [0, 0, 0], "life": 0.6, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "sword", "size": 2.508, "drop": [3, 0.35], "rot": [0.5, 0, 0], "spin": [0, 0, 0], "life": 0.6, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.35, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 0.8800000000000001, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "ghost_sword_storm": {
+      "ref": "nova_generic",
+      "label": "Divine Storm: a ghost sword plants in the middle",
+      "school": "holy",
+      "ghost": [
+        {"type": "mesh", "kind": "sword", "size": 2.4, "drop": [6, 0.35], "rot": [0, 0, 0], "spin": [0, 6, 0], "life": 0.9, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "sword", "size": 2.7359999999999998, "drop": [6, 0.35], "rot": [0, 0, 0], "spin": [0, 6, 0], "life": 0.9, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.35, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 0.96, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "ghost_hammer_leap": {
+      "ref": "leap_slam",
+      "label": "Holy Leap: a ghost hammer lands with you",
+      "school": "holy",
+      "ghost": [
+        {"type": "mesh", "kind": "hammer", "size": 2.2, "drop": [5, 0.35], "rot": [0, 0, 0.3], "spin": [0, 1.6, 0], "life": 0.8, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "hammer", "size": 2.508, "drop": [5, 0.35], "rot": [0, 0, 0.3], "spin": [0, 1.6, 0], "life": 0.8, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.35, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 0.8800000000000001, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "ghost_axe_slam": {
+      "ref": "ground_slam",
+      "label": "Ground Slam: a ghost great axe bites the ground",
+      "school": "physical",
+      "ghost": [
+        {"type": "mesh", "kind": "axe", "size": 2.4, "drop": [5, 0.35], "rot": [0, 0, 0.2], "spin": [0, 0, 0], "life": 0.8, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "axe", "size": 2.7359999999999998, "drop": [5, 0.35], "rot": [0, 0, 0.2], "spin": [0, 0, 0], "life": 0.8, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.25, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 0.96, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "ghost_axe_leap": {
+      "ref": "leap_slam",
+      "label": "Leap Strike: a ghost axe lands with you",
+      "school": "physical",
+      "ghost": [
+        {"type": "mesh", "kind": "axe", "size": 2.2, "drop": [5, 0.35], "rot": [0, 0, 0.2], "spin": [0, 0, 0], "life": 0.8, "fadeIn": 0.04, "fadeOut": 0.3, "opacity": 0.85, "color": "mid", "edge": "hot"},
+        {"type": "mesh", "kind": "axe", "size": 2.508, "drop": [5, 0.35], "rot": [0, 0, 0.2], "spin": [0, 0, 0], "life": 0.8, "fadeIn": 0.04, "fadeOut": 0.35, "opacity": 0.25, "color": "accent", "edge": "mid"},
+        {"type": "emitter", "at": "point", "tex": "mote_star", "rate": 40, "duration": 0.3, "max": 18, "shape": "sphere", "radius": 0.8800000000000001, "dir": "up", "speed": [0.4, 1.2], "life": [0.3, 0.6], "size": [0.08, 0.14], "color": ["white", "accent", "hot"]}
+      ]
+    },
+    "blizzard_storm": {
+      "label": "Blizzard",
+      "kind": "area",
+      "school": "ice",
+      "windupTime": 0.6,
+      "aim": {"shape": "circle", "kind": "hostile"},
+      "windup": [
+        {"type": "emitter", "at": "hands", "follow": true, "tex": "mote_star", "rate": 60, "max": 48, "life": [0.4, 0.7], "size": [0.08, 0.13], "shape": "sphere", "radius": 0.45, "converge": true, "color": ["white", "hot", "mid"]},
+        {"type": "emitter", "at": "hands", "follow": true, "tex": "shard_ice", "rate": 18, "max": 18, "life": [0.5, 0.7], "size": [0.16, 0.22], "shape": "ring", "radius": 0.25, "swirl": 5, "spin": [1, 2], "color": ["white", "hot", "mid"]},
+        {"type": "emitter", "at": "hands", "follow": true, "tex": "dot_soft", "rate": 30, "max": 14, "life": [0.18, 0.28], "size": [0.45, 0.6], "alpha": [0, 0.6, 0], "color": ["hot", "mid", "mid"]},
+        {"type": "emitter", "at": "hands", "tex": "spark_streak", "rate": 24, "max": 24, "life": [0.25, 0.45], "size": [0.06, 0.1], "stretch": 0.12, "dir": "up", "speed": [1, 2.4], "spread": 0.6, "drag": 1.5, "color": ["white", "accent", "mid"]},
+        {"type": "decal", "at": "caster", "tex": "rune_{school}", "size": 1.8, "spin": 1.6, "grow": [0.3, 1, 0.2], "fadeIn": 0.05, "fadeOut": 0.25, "opacity": 0.9, "color": "hot", "edge": "deep"},
+        {"type": "decal", "at": "caster", "tex": "ring_shock", "size": 1.6, "grow": [1, 0.2, 0.3], "life": 0.32, "fadeIn": 0, "fadeOut": 0.1, "color": "white", "edge": "accent", "layer": 1},
+        {"type": "light", "at": "hand_r", "intensity": 7, "range": 4, "flicker": 0.2, "y": 0}
+      ],
+      "release": [
+        {"type": "flipbook", "at": "hand_r", "tex": "fx_burst", "size": 1.63, "life": 0.32, "color": ["white", "hot", "mid"], "edge": "deep"},
+        {"type": "emitter", "at": "hand_r", "tex": "burst_star", "burst": 1, "life": 0.2, "size": [1.3, 1.3], "rot": 0, "alpha": [1, 0.85, 0], "color": ["white", "white", "hot"]},
+        {"type": "emitter", "at": "hand_r", "tex": "dot_soft", "burst": 1, "life": 0.22, "size": [1.6, 1.6], "rot": 0, "alpha": [0.9, 0.6, 0], "color": ["hot", "mid", "mid"]},
+        {"type": "emitter", "at": "hand_r", "tex": "mote_star", "burst": 40, "dir": "random", "speed": [2.5, 5], "drag": 3, "life": [0.35, 0.6], "size": [0.09, 0.15], "color": ["white", "accent", "hot"]},
+        {"type": "emitter", "at": "hand_r", "tex": "ring_shock", "burst": 1, "life": 0.32, "size": [0.9, 0.9], "sizeCurve": [0.3, 1, 1.5], "rot": 0, "color": ["white", "accent", "mid"]},
+        {"type": "emitter", "at": "caster", "texs": ["rune_{school}", "mote_star"], "burst": 18, "shape": "ring", "radius": 0.9, "dir": "up", "speed": [1.2, 2.6], "swirl": 3, "life": [0.6, 0.95], "size": [0.4, 0.6], "spin": [1, 3], "alpha": [0, 1, 0], "color": ["white", "hot", "accent"]},
+        {"type": "light", "at": "hand_r", "intensity": 16, "range": 5, "life": 0.25, "y": 0.8}
+      ],
+      "impact": [
+        {"type": "decal", "tex": "ring_shock", "rad": 1.05, "grow": [0.15, 1, 0.6], "life": 0.8, "fadeIn": 0, "fadeOut": 0.5, "opacity": 0.45, "color": "white", "edge": "mid", "layer": 3},
+        {"type": "emitter", "blend": "normal", "texs": ["smoke_1", "smoke_2"], "burst": 14, "shape": "ring", "rad": 0.25, "onGround": true, "offset": [0, 0.4, 0], "dir": "out", "speed": [3, 5], "drag": 1.6, "life": [0.9, 1.4], "size": [1.2, 2], "alpha": [0, 0.35, 0], "color": ["#e8f4ff", "#b0d0ee", "#7090b0"], "edge": "#405070"},
+        {"type": "light", "intensity": 10, "range": 14, "life": 0.6, "y": 5},
+        {"type": "shake", "strength": 0.12}
+      ],
+      "storm": {
+        "radius": 7,
+        "seconds": 4,
+        "layers": [
+          {"type": "cloud", "y": 5.8, "thick": 1.6, "rad": 1.1, "puffs": 56, "size": [3.4, 5.6], "swirl": 0.45, "form": 0.7, "color": ["#5a6472", "#353c48", "#171b22"], "edge": "#06080c", "alpha": 0.92, "wisps": 16, "glow": {"color": ["mid", "deep", "deep"], "alpha": 0.07, "count": 8, "size": [3, 4.5]}},
+          {"type": "emitter", "tex": "mote_star", "rate": 150, "max": 380, "shape": "disc", "rad": 1, "offset": [0, 5, 0], "dir": "down", "speed": [2, 3.4], "spread": 0.25, "swirl": 0.6, "life": [1.4, 2], "size": [0.07, 0.12], "color": ["white", "hot", "mid"], "delay": 0.25},
+          {"type": "emitter", "tex": "shard_ice", "rate": 70, "max": 120, "shape": "disc", "rad": 0.95, "offset": [0, 5.1, 0], "dir": "down", "speed": [9, 12], "spread": 0.08, "stretch": 0.05, "life": [0.45, 0.6], "size": [0.16, 0.26], "color": ["white", "hot", "mid"], "delay": 0.3},
+          {"type": "decal", "tex": "ring_shock", "rad": 1.02, "spin": 0.1, "fadeIn": 0.4, "fadeOut": 1, "opacity": 0.28, "color": "white", "edge": "mid", "layer": 3},
+          {"type": "decal", "tex": "frost_patch", "rad": 1, "grow": [0.3, 1, 3], "fadeIn": 1.2, "fadeOut": 1.5, "opacity": 0.3, "color": "hot", "edge": "deep", "layer": 1},
+          {"type": "emitter", "blend": "normal", "texs": ["smoke_2", "smoke_4"], "rate": 10, "max": 30, "shape": "disc", "rad": 0.95, "onGround": true, "offset": [0, 0.45, 0], "dir": "random", "speed": [0.3, 0.8], "swirl": 0.5, "life": [1.6, 2.4], "size": [1.6, 2.6], "alpha": [0, 0.25, 0], "color": ["#e8f4ff", "#b0d0ee", "#7090b0"], "edge": "#405070"},
+          {"type": "light", "intensity": 6, "range": 12, "y": 4, "flicker": 0.1}
+        ],
+        "drop": {
+          "every": 0.09,
+          "everyLow": 0.12,
+          "height": 5.2,
+          "fall": 0.42,
+          "slant": [0.8, 0.4],
+          "scale": [0.8, 1.2],
+          "layers": [
+            {"type": "emitter", "at": "missile", "follow": true, "tex": "shard_ice", "burst": 1, "max": 1, "life": [0.55, 0.55], "size": [0.5, 0.5], "color": ["white", "hot", "mid"]},
+            {"type": "emitter", "at": "missile", "follow": true, "tex": "dot_soft", "burst": 1, "max": 1, "life": [0.55, 0.55], "size": [0.55, 0.55], "alpha": [0.5, 0.5, 0.3], "color": ["hot", "mid", "deep"]},
+            {"type": "emitter", "at": "missile", "tex": "spark_streak", "rate": 90, "max": 20, "dir": "forward", "speed": [9, 12], "spread": 0.05, "life": [0.08, 0.14], "size": [0.06, 0.1], "stretch": 0.06, "color": ["white", "hot", "mid"]}
+          ],
+          "impact": [
+            {"type": "decal", "tex": "ring_shock", "size": 1.1, "grow": [0.2, 1, 0.2], "life": 0.35, "fadeIn": 0, "fadeOut": 0.2, "opacity": 0.8, "color": "white", "edge": "mid", "layer": 4},
+            {"type": "emitter", "tex": "shard_ice", "burst": 5, "dir": "outUp", "speed": [1.5, 3.5], "gravity": 9, "life": [0.35, 0.6], "size": [0.06, 0.12], "spin": [3, 8], "color": ["white", "hot", "mid"]},
+            {"type": "emitter", "blend": "normal", "tex": "smoke_2", "burst": 2, "dir": "up", "speed": [0.2, 0.5], "life": [0.5, 0.8], "size": [0.5, 0.8], "alpha": [0, 0.4, 0], "color": ["#e8f4ff", "#b0d0ee", "#7090b0"], "edge": "#405070"},
+            {"type": "emitter", "tex": "mote_star", "burst": 4, "dir": "outUp", "speed": [1, 2], "life": [0.25, 0.4], "size": [0.07, 0.1], "color": ["white", "accent", "mid"]}
+          ]
+        },
+        "end": [
+          {"type": "emitter", "tex": "mote_star", "burst": 40, "shape": "disc", "rad": 0.8, "offset": [0, 4.6, 0], "dir": "down", "speed": [1, 2], "life": [1, 1.6], "size": [0.07, 0.11], "color": ["white", "hot", "mid"]}
+        ]
+      }
+    },
+    "meteor_storm": {
+      "label": "Meteor Storm",
+      "kind": "area",
+      "school": "fire",
+      "windupTime": 0.8,
+      "aim": {"shape": "circle", "kind": "hostile"},
+      "windup": [
+        {"type": "emitter", "at": "hands", "follow": true, "texs": ["flame_1", "flame_2", "flame_3", "flame_4", "flame_6"], "rate": 102, "max": 120, "life": [0.3, 0.55], "size": [0.22, 0.35], "sizeCurve": [0.5, 1, 0.3], "color": ["hot", "mid", "deep"], "edge": "deep", "dir": "up", "speed": [0.3, 0.8], "spread": 0.35, "radius": 0.06, "shape": "sphere", "rot": 0},
+        {"type": "emitter", "at": "hands", "follow": true, "tex": "fx_flame", "rate": 21, "max": 18, "life": [0.45, 0.6], "size": [0.41, 0.51], "color": ["hot", "mid", "deep"], "alpha": [0, 0.9, 0], "dir": "up", "speed": [0.2, 0.4], "rot": 0},
+        {"type": "emitter", "at": "hands", "follow": true, "tex": "mote_star", "rate": 48, "max": 48, "life": [0.35, 0.6], "size": [0.08, 0.14], "color": ["white", "hot", "mid"], "shape": "sphere", "radius": 0.5, "converge": true, "alpha": [0, 1, 0.6]},
+        {"type": "emitter", "at": "hands", "follow": true, "tex": "dot_soft", "rate": 36, "max": 24, "life": [0.2, 0.3], "size": [0.43, 0.57], "color": ["hot", "mid", "mid"], "alpha": [0, 0.55, 0]},
+        {"type": "emitter", "at": "hands", "tex": "spark_streak", "rate": 24, "max": 30, "life": [0.3, 0.5], "size": [0.06, 0.1], "stretch": 0.15, "dir": "up", "speed": [1, 2], "spread": 0.5, "drag": 1.5, "color": ["white", "hot", "mid"]},
+        {"type": "light", "at": "hand_r", "intensity": 9.6, "range": 4.55, "flicker": 0.3, "y": 0},
+        {"type": "decal", "at": "caster", "tex": "rune_{school}", "size": 1.8, "spin": 1.6, "grow": [0.3, 1, 0.2], "fadeIn": 0.05, "fadeOut": 0.25, "opacity": 0.9, "color": "hot", "edge": "deep"},
+        {"type": "decal", "at": "caster", "tex": "ring_shock", "size": 1.6, "grow": [1, 0.2, 0.3], "life": 0.32, "fadeIn": 0, "fadeOut": 0.1, "color": "white", "edge": "accent", "layer": 1}
+      ],
+      "release": [
+        {"type": "flipbook", "at": "hand_r", "tex": "fx_burst", "size": 1.3, "life": 0.31, "color": ["white", "hot", "mid"]},
+        {"type": "emitter", "at": "hand_r", "tex": "spark_streak", "burst": 42, "life": [0.33, 0.52], "size": [0.06, 0.11], "stretch": 0.1, "dir": "random", "speed": [2, 4], "gravity": 4, "color": ["white", "hot", "mid"]},
+        {"type": "light", "at": "hand_r", "intensity": 22.4, "range": 5.2, "life": 0.28, "y": 0},
+        {"type": "emitter", "at": "hand_r", "tex": "dot_soft", "burst": 1, "life": 0.22, "size": [1.6, 1.6], "rot": 0, "alpha": [0.9, 0.6, 0], "color": ["hot", "mid", "mid"]},
+        {"type": "emitter", "at": "hand_r", "tex": "mote_star", "burst": 40, "dir": "random", "speed": [2.5, 5], "drag": 3, "life": [0.35, 0.6], "size": [0.09, 0.15], "color": ["white", "accent", "hot"]},
+        {"type": "emitter", "at": "hand_r", "tex": "ring_shock", "burst": 1, "life": 0.32, "size": [0.9, 0.9], "sizeCurve": [0.3, 1, 1.5], "rot": 0, "color": ["white", "accent", "mid"]},
+        {"type": "emitter", "at": "caster", "texs": ["rune_{school}", "mote_star"], "burst": 18, "shape": "ring", "radius": 0.9, "dir": "up", "speed": [1.2, 2.6], "swirl": 3, "life": [0.6, 0.95], "size": [0.4, 0.6], "spin": [1, 3], "alpha": [0, 1, 0], "color": ["white", "hot", "accent"]},
+        {"type": "light", "at": "hand_r", "intensity": 16, "range": 5, "life": 0.25, "y": 0.8}
+      ],
+      "impact": [
+        {"type": "emitter", "tex": "burst_star", "burst": 1, "offset": [0, 6.8, 0], "life": [0.35, 0.35], "size": [5, 5], "rot": 0, "alpha": [1, 0.7, 0], "color": ["white", "hot", "mid"]},
+        {"type": "decal", "tex": "ring_shock", "rad": 1.05, "grow": [0.2, 1, 0.5], "life": 0.7, "fadeIn": 0, "fadeOut": 0.4, "opacity": 0.5, "color": "hot", "edge": "deep", "layer": 3},
+        {"type": "light", "intensity": 16, "range": 18, "life": 0.6, "y": 6.5},
+        {"type": "shake", "strength": 0.12}
+      ],
+      "storm": {
+        "radius": 7,
+        "seconds": 4.5,
+        "layers": [
+          {"type": "cloud", "y": 7.5, "thick": 1.8, "rad": 1, "puffs": 50, "size": [3.6, 5.8], "swirl": 0.3, "form": 0.6, "color": ["#4a3a36", "#2a201e", "#110b0a"], "edge": "#050302", "alpha": 0.93, "wisps": 10, "glow": {"color": ["mid", "deep", "deep"], "alpha": 0.12, "count": 10, "rad": 0.7, "size": [3, 4.5]}, "rift": {"rad": 0.35, "count": 44, "size": [0.9, 1.5], "sparks": 26, "core": ["hot", "mid", "deep"], "coreSize": [2.2, 3], "coreAlpha": 0.35}},
+          {"type": "emitter", "tex": "spark_streak", "rate": 30, "max": 50, "shape": "disc", "rad": 0.8, "offset": [0, 6.6, 0], "dir": "down", "speed": [1.5, 3], "spread": 0.4, "life": [1.8, 2.6], "size": [0.04, 0.07], "stretch": 0.05, "color": ["white", "hot", "mid"], "delay": 0.3},
+          {"type": "decal", "tex": "rune_{school}", "rad": 1, "spin": 0.08, "fadeIn": 0.4, "fadeOut": 1, "opacity": 0.22, "color": "hot", "edge": "deep", "layer": 2},
+          {"type": "decal", "tex": "ring_shock", "rad": 1.02, "spin": -0.1, "fadeIn": 0.4, "fadeOut": 1, "opacity": 0.25, "color": "hot", "edge": "deep", "layer": 3},
+          {"type": "light", "intensity": 9, "range": 18, "y": 6.5, "flicker": 0.35}
+        ],
+        "drop": {
+          "every": 0.3,
+          "everyLow": 0.4,
+          "height": 7.5,
+          "fall": 0.55,
+          "warn": 0.7,
+          "mark": 3,
+          "marked": true,
+          "slant": [1.6, 1],
+          "scale": [0.9, 1.3],
+          "layers": [
+            {"type": "mesh", "kind": "core", "at": "missile", "size": 0.55, "color": "hot", "edge": "deep", "spin": [3, 2, 0], "align": false},
+            {"type": "emitter", "at": "missile", "follow": true, "tex": "dot_soft", "rate": 30, "max": 8, "life": [0.12, 0.2], "size": [1.4, 1.8], "alpha": [0, 0.7, 0], "color": ["hot", "mid", "deep"]},
+            {"type": "emitter", "at": "missile", "texs": ["flame_1", "flame_2", "flame_5"], "rate": 90, "max": 40, "dir": "back", "speed": [1, 2], "life": [0.25, 0.4], "size": [0.5, 0.8], "sizeCurve": [1, 0.8, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"]},
+            {"type": "emitter", "at": "missile", "blend": "normal", "texs": ["smoke_1", "smoke_3"], "rate": 30, "max": 24, "life": [0.6, 1], "size": [0.5, 0.9], "sizeCurve": [0.6, 1, 1.4], "alpha": [0, 0.5, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a"},
+            {"type": "ribbon", "at": "missile", "width": 0.9, "seconds": 0.35, "color": "hot", "edge": "deep", "tex": "band_flame", "texMix": 0.6}
+          ],
+          "impact": [
+            {"type": "flipbook", "tex": "fx_burst", "size": 2.6, "life": 0.4, "color": ["white", "hot", "mid"], "edge": "deep"},
+            {"type": "emitter", "tex": "spark_streak", "burst": 24, "dir": "outUp", "speed": [4, 9], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.4, 0.8], "size": [0.07, 0.12], "stretch": 0.06, "color": ["white", "accent", "hot"]},
+            {"type": "emitter", "texs": ["flame_1", "flame_3"], "burst": 10, "shape": "sphere", "radius": 0.4, "dir": "outUp", "speed": [1.5, 3.5], "gravity": -1, "drag": 1.5, "life": [0.4, 0.7], "size": [0.5, 0.9], "sizeCurve": [0.6, 1, 0.3], "color": ["hot", "mid", "deep"]},
+            {"type": "emitter", "blend": "normal", "texs": ["smoke_1", "smoke_2"], "burst": 6, "dir": "up", "speed": [0.6, 1.4], "life": [1, 1.6], "size": [1, 1.6], "alpha": [0, 0.5, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a"},
+            {"type": "decal", "tex": "scorch", "blend": "normal", "size": 2.2, "life": 5, "fadeIn": 0.05, "fadeOut": 2, "opacity": 0.85, "color": "#100806", "edge": "#2a1a10", "layer": 1},
+            {"type": "decal", "tex": "ring_shock", "size": 3, "grow": [0.1, 1, 0.3], "life": 0.45, "fadeIn": 0, "fadeOut": 0.25, "color": "white", "edge": "accent", "layer": 3},
+            {"type": "light", "intensity": 18, "range": 7, "life": 0.4, "y": 0.8},
+            {"type": "shake", "strength": 0.16},
+            {"type": "emitter", "blend": "normal", "tex": "shard_ice", "burst": 9, "dir": "outUp", "speed": [3, 6], "gravity": 12, "life": [0.5, 0.9], "size": [0.16, 0.3], "spin": [3, 8], "color": ["#5a4234", "#3a2a22", "#1a1412"], "edge": "#100806"},
+            {"type": "emitter", "blend": "normal", "texs": ["dust_1", "smoke_3"], "burst": 6, "shape": "ring", "radius": 0.4, "onGround": true, "dir": "out", "speed": [1.5, 3], "drag": 1.6, "life": [0.9, 1.4], "size": [1, 1.6], "alpha": [0, 0.45, 0], "color": ["#6a5a48", "#4a3a2a", "#2a2018"], "edge": "#140c08"}
+          ]
+        },
+        "end": [
+          {"type": "emitter", "blend": "normal", "texs": ["smoke_1", "smoke_3"], "burst": 10, "shape": "disc", "rad": 0.6, "offset": [0, 7.2, 0], "dir": "random", "speed": [0.4, 1], "life": [1.4, 2], "size": [3, 4.5], "alpha": [0, 0.5, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a"}
+        ]
+      }
+    }
   },
   "spells": {
     "arcane_blast": {"visual": "breath_cone", "school": "arcane", "scale": 1.3},
@@ -3427,7 +3651,7 @@
     "blade_dance": "whirlwind",
     "blade_rush": "charge_rush",
     "blade_wave": {"visual": "line_wave", "school": "arcane"},
-    "blizzard": "blizzard",
+    "blizzard": "blizzard_storm",
     "blood_frenzy": "battle_shout",
     "blood_pact": {"visual": "buff_generic", "school": "shadow"},
     "blood_storm": "whirlwind",
@@ -3468,9 +3692,9 @@
     "deploy_sentry": {"visual": "summon_circle", "school": "physical", "scale": 0.8},
     "disarming_strike": {"visual": "cleave_arc", "scale": 0.85},
     "divine_hammer": {"visual": "line_wave", "scale": 1.2},
-    "divine_storm": "ghost_sword_storm",
+    "divine_storm": "nova_generic",
     "dragonscale": {"visual": "buff_generic", "school": "fire"},
-    "drain_life": {"visual": "line_wave", "school": "shadow"},
+    "drain_life": {"visual": "beam_generic", "school": "shadow"},
     "eagle_eye": "battle_shout",
     "earth_splitter": "earthquake",
     "earth_stomp": "ground_slam",
@@ -3506,22 +3730,22 @@
     "grasping_roots": {"visual": "ground_generic", "school": "nature"},
     "grave_army": "summon_circle",
     "great_storm": {"visual": "ground_generic", "school": "nature"},
-    "ground_slam": "ghost_axe_slam",
-    "heal": {"visual": "bolt_generic", "school": "holy"},
+    "ground_slam": "ground_slam",
+    "heal": "beam_generic",
     "healing_bloom": {"visual": "ground_generic", "school": "nature"},
     "healing_light": {"visual": "bolt_generic", "school": "holy"},
     "healing_song": {"visual": "buff_generic", "school": "arcane"},
     "healing_totem": {"visual": "ground_generic", "school": "nature"},
-    "heavens_hammer": {"visual":"ghost_hammer_big","school":"holy"},
+    "heavens_hammer": {"visual": "ground_generic", "school": "holy"},
     "holy_arrow": "line_wave",
     "holy_avatar": "buff_generic",
     "holy_bomb": {"visual": "ground_generic", "school": "holy"},
     "holy_charge": {"visual": "charge_rush", "school": "holy"},
     "holy_fire": "nova_generic",
     "holy_ground": {"visual": "ground_generic", "school": "holy"},
-    "holy_leap": {"visual":"ghost_hammer_leap","school":"holy"},
+    "holy_leap": {"visual": "leap_slam", "school": "holy"},
     "holy_nova": {"visual": "nova_generic", "scale": 1.25},
-    "holy_strike": {"visual":"ghost_sword_slash","school":"holy"},
+    "holy_strike": {"visual": "elemental_slash", "school": "holy"},
     "hundred_cuts": {"visual": "cleave_arc", "scale": 0.85},
     "hundred_fists": "cleave_arc",
     "hunters_leap": {"visual": "leap_slam", "school": "physical"},
@@ -3530,13 +3754,13 @@
     "inferno": {"visual": "nova_generic", "school": "fire"},
     "inner_speed": "battle_shout",
     "iron_net": "arrow_rain",
-    "judgement": {"visual":"ghost_sword_strike","school":"holy"},
+    "judgement": {"visual": "thunder_strike", "school": "holy"},
     "junk_toss": "arrow",
     "kind_omen": {"visual": "heal_generic", "school": "arcane"},
     "knife_storm": "whirlwind",
     "lava_pool": "fireball",
-    "leap_strike": "ghost_axe_leap",
-    "light_hammer": {"visual":"ghost_hammer","school":"holy"},
+    "leap_strike": "leap_slam",
+    "light_hammer": {"visual": "ground_generic", "school": "holy"},
     "lightning_dash": {"visual": "charge_rush", "school": "lightning"},
     "lightning_storm": {"visual": "ground_generic", "school": "lightning"},
     "lightning_strike": "thunder_strike",
@@ -3544,6 +3768,7 @@
     "lunge": "charge_rush",
     "magic_ward": {"visual": "buff_generic", "school": "arcane"},
     "meteor": "meteor",
+    "meteor_storm": "meteor_storm",
     "multi_shot": "arrow",
     "night_strike": {"visual": "leap_slam", "school": "shadow"},
     "omen_bolt": "arcane_missile",
@@ -3588,7 +3813,7 @@
     "silence_bomb": {"visual": "ground_generic", "school": "holy"},
     "silent_leap": {"visual": "leap_slam", "school": "physical"},
     "silver_slash": {"visual": "elemental_slash", "school": "holy"},
-    "smite": {"visual":"ghost_mace_strike","school":"holy"},
+    "smite": {"visual": "thunder_strike", "school": "holy"},
     "smoke_bomb": "arrow_rain",
     "snare_trap": "arrow_rain",
     "sound_blast": {"visual": "elemental_slash", "school": "arcane"},

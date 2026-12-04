@@ -69,7 +69,7 @@
 .ck-no { font: 900 16px/1 var(--font); }
 .ck-pic svg { width: 90px; height: 120px; display: block; }
 .ck-fits { font-size: 12px; color: #47606a; font-weight: 700; }
-.ck-card.mine { opacity: .6; }
+.game-costume-catwalk[data-phase=vote] .ck-card.mine { opacity: .6; }   /* report #51: only while voting (at the reveal your card is as solid as the rest) */
 .ck-flag { font-style: normal; font-size: 12px; font-weight: 900; color: #1d7a37; min-height: 0; } .ck-flag:empty { display: none; } .ck-card.mine .ck-flag { color: #8a3a6a; }
 .ck-card.picked { outline: 5px solid var(--sun); background: #fff3b8; }
 .ck-ribbon { display: none; font-style: normal; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #2f6fe0; color: #fff; font-size: 11px; font-weight: 900; border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; white-space: nowrap; }
@@ -110,3 +110,42 @@
 .ck-card { position: relative; }
 .ck-pts:not(:empty) { animation: ck-pts .6s backwards .3s; }
 @keyframes ck-pts { from { transform: scale(2.2); opacity: 0; } }
+.ck-meta { display: grid; justify-items: center; gap: 1px; }
+
+/* ---- report #51: a phone (portrait or landscape) — every look is a compact row, so the four of them, the points and
+   the rule fit on one screen (the page scrolls if a small one still needs it; nothing scrolls inside it) ---- */
+@media (max-width: 520px), (max-height: 520px) {
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) { gap: 6px; }
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) .ck-top { padding-right: calc(var(--sr) + 118px); box-sizing: border-box; }   /* clear of the corner buttons */
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) .ck-theme { padding: 3px 10px 4px; min-width: 0; }   /* it wraps rather than push the clock under the corner buttons */
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) .ck-theme b { font-size: 18px; }
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) .ck-theme b { overflow-wrap: anywhere; }
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) .ck-theme small { display: none; }   /* the name is enough here: room for the corner buttons */
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) .ck-top { gap: 6px; }
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) .clock { min-width: 44px; padding: 2px 8px; }
+  .game-costume-catwalk:is([data-phase=vote], [data-phase=reveal]) .ck-gallery { margin-top: 0; width: min(100%, 860px); }
+  .ck-ghead { font-size: 18px; }
+  .ck-cards { grid-template-columns: 1fr; gap: 10px; }
+  .ck-card { grid-template-columns: 60px auto minmax(0, 1fr) auto; grid-template-areas: 'pic no no pts' 'pic meta meta pts' 'pic by vt vt';
+    justify-items: start; align-items: center; column-gap: 8px; row-gap: 3px; padding: 6px 12px 6px 6px; min-height: 88px; text-align: left; border-width: 3px; border-radius: 14px; }
+  .ck-pic { grid-area: pic; align-self: center; border-radius: 10px; background: radial-gradient(circle at 50% 70%, #fff6d0, #e8d4b0 70%); }
+  .ck-pic svg { width: 60px; height: 80px; }
+  .ck-no { grid-area: no; font-size: 16px; line-height: 1.1; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ck-meta { grid-area: meta; justify-items: start; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+  .ck-by { grid-area: by; min-width: 0; max-width: 100%; }
+  .ck-by .chip { font-size: 13px; padding: 1px 8px 1px 1px; border-width: 2px; gap: 4px; }
+  .ck-by .chip .face { width: 24px; height: 24px; border-width: 2px; }
+  .ck-by .chip .nm { max-width: 7em; }
+  .ck-by .chip .cpu-tag { display: none; }                 /* the CPU badge is on the lobby chips; here the name is enough */
+  .ck-vt { grid-area: vt; flex-wrap: wrap; justify-self: start; }
+  .ck-face { width: 24px; height: 24px; border-width: 2px; }
+  .ck-pts { grid-area: pts; font-size: 26px; justify-self: end; }
+  .ck-ribbon { top: -9px; left: 74px; transform: none; }
+  .ck-card.best::before { top: -11px; right: 10px; bottom: auto; left: auto; transform: rotate(3deg); font-size: 12px; padding: 3px 8px; }
+  .ck-both { min-height: 48px; }
+  .ck-note { font-size: 13px; }
+}
+/* a landscape phone: two looks a row, so all four fit the short screen */
+@media (max-height: 520px) and (min-width: 521px) {
+  .ck-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

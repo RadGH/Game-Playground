@@ -241,6 +241,21 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       changed(P);
       return;
     }
+    // dev builds only: learn spell nodes ('warlock/meteor_storm') at that class's top level and put them first on the
+    // bar, full mana (casting both sky storms through the real server: tests/ui/storm-shots.mjs)
+    if (msg.t === 'devSpells' && dev) {
+      const c = P.char, keys = (Array.isArray(msg.nodes) ? msg.nodes : []).filter(k => typeof k === 'string').slice(0, 8);
+      for (const k of keys) {
+        const [cls, id] = k.split('/'); const n = rules.data.classes.classes[cls]?.nodes.find(x => x.id === id);
+        if (!n || n.kind !== 'spell') continue;
+        c.nodes = { ...(c.nodes || {}), [k]: 1 };
+        c.classLevels = { ...(c.classLevels || {}), [cls]: Math.max(c.classLevels?.[cls] || 0, n.level) };
+        c.bar = [n.spell, ...(c.bar || []).filter(x => x !== n.spell)].slice(0, rules.data.classes.rules.barSlots || 8);
+      }
+      changed(P);
+      const v = unitOf(P); if (v) { v.mp = v.maxMp = Math.max(v.maxMp || 0, 999); v.cooldowns = {}; }
+      return;
+    }
     // dev builds only: the experience for `levels` more levels (the level-up window on a phone: tests/ui/levelup-look.mjs)
     if (msg.t === 'devXp' && dev) {
       const c = P.char, n = Math.max(1, Math.min(5, msg.levels | 0 || 1));

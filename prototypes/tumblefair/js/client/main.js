@@ -463,9 +463,16 @@ function showIntro() {
     <p class="goal-line">${esc(ho.goal)}</p><p class="ctl-line">${ctlHtml(m, ho.ctl)}</p>
     <details class="more-rules"><summary>More rules</summary><p class="blurb">${esc(m.blurb)}</p><ul>${m.how.map(l => `<li>${btnText(esc(l), m.controls, { html: true })}</li>`).join('')}</ul></details>
     ${learn.cardNote(can)}${pm.difficulty && S.room.match?.mode === 'endless' ? `<p class="note">Difficulty: <b>${esc(pm.difficulty)}</b></p>` : ''}
-    ${can ? ready : '<p class="note">Watching this one.</p>'}
+    ${can ? ready : `<p class="note">${esc(watchNote())}</p>`}
     <p class="note">${count}</p>${S.room?.match ? `<p class="note match-clock-note">${esc(clockText())}</p>` : ''}</div>`);
   hud.innerHTML = '';
+}
+/** Report #52: what someone without a seat in this minigame is told (in a solo practice: that they will not wait long). */
+function watchNote() {
+  const r = S.room, me = mine();
+  if (!r?.match?.solo || me?.seat != null || me?.display) return 'Watching this one.';
+  const host = members().find(m => m.pid === r.host);
+  return `${host && host.pid !== r.you ? host.name : 'Someone'} is practising alone. When this minigame ends you both go back to the lobby to play together.`;
 }
 function showResults() {
   const pm = S.pm, m = GAMES[pm.game].meta, me = mine();
@@ -645,6 +652,24 @@ function drawKickVote() {
   bar.innerHTML = `<span>Remove <b>${esc(target.name)}</b> from the room? ${kv.yes.length}/${kv.need} votes</span>${yes ? '<em>You voted yes</em>' : `<button class="btn small" data-act="votekick" data-pid="${target.pid}">Yes, remove</button>`}`;
 }
 net.on('room', () => drawKickVote());
+/** Report #52: someone joined while the host practises alone — the host can stop now (it also stops by itself after
+ *  this minigame) so everyone starts the group game from the lobby together. */
+function drawSoloBar() {
+  let bar = document.getElementById('solobar');
+  const r = S.room, joined = r?.match?.solo && isHost() ? members().filter(m => m.wait && !m.cpu) : [];
+  const waitingMe = !!r?.match?.solo && !!mine()?.wait;                 // ... and the one waiting is told why they wait
+  if ((!joined.length && !waitingMe) || S.phase === 'final' || S.phase === 'lobby' || !r) { bar?.remove(); S.soloSeen = null; return; }
+  // the host's bar sits over the game, so it shows for a few seconds each time someone new joins (× closes it sooner;
+  // the ☰ menu keeps "Stop practising"); the one waiting keeps theirs, they are only watching
+  const key = joined.map(m => m.pid).join(',');
+  if (!waitingMe && S.soloSeen !== key) { S.soloSeen = key; S.soloUntil = performance.now() + 12000; clearTimeout(S.soloTimer); S.soloTimer = setTimeout(drawSoloBar, 12100); }
+  if (!waitingMe && performance.now() > S.soloUntil) { bar?.remove(); return; }
+  if (!bar) { bar = h('div', 'solobar'); bar.id = 'solobar'; bar.addEventListener('click', e => { if (e.target.closest('[data-act="soloend"]')) { sfx('tap'); net.send({ t: 'end' }); } else if (e.target.closest('[data-act="soloclose"]')) { S.soloUntil = 0; bar.remove(); } }); document.body.append(bar); }
+  const who = !joined.length ? '' : joined.length === 1 ? esc(joined[0].name) + ' wants' : joined.length + ' players want';
+  const html = waitingMe ? `<span>${esc(watchNote())}</span>` : `<span><b>${who}</b> to play. Practice ends after this minigame.</span><button class="btn small primary" data-act="soloend">Stop now — play together</button><button class="btn small solo-x" data-act="soloclose" aria-label="Close">×</button>`;
+  if (bar.dataset.html !== html) { bar.dataset.html = html; bar.innerHTML = html; }
+}
+net.on('room', () => drawSoloBar());
 net.on('left', () => {
   S.room = null; S.inviting = false; dropPlay(); dropBoard(); history.replaceState(null, '', location.pathname); q.delete('code');
   const sw = S.swapTo; S.swapTo = null;
@@ -894,6 +919,7 @@ function openMenu() {
     <button class="btn big" data-m="comfort">⚙️ Comfort (text, motion, practice)</button>
     <button class="btn big" data-m="fb">Report a bug or idea</button>
     ${account.known ? `<button class="btn big" data-m="signout">Sign out (${esc(account.known.username || account.known.name || 'account')})</button>` : '<button class="btn big" data-m="signin">Sign in (optional)</button>'}
+    ${playing && isHost() ? `<button class="btn big" data-m="end">${S.room?.match?.solo ? 'Stop practising — back to the lobby' : 'End the match — everyone back to the lobby'}</button>` : ''}
     <button class="btn big danger" data-m="home">${inRoom ? 'Leave to the main menu' : 'Main menu'}</button>
     ${inRoom && net.status === 'online' ? `<p class="menu-net"><i class="netq ${netq.className.split(' ')[1] || 'good'}"></i>Connection: ${netText()} round trip</p>` : ''}</div>`;
   el.addEventListener('click', e => {
@@ -909,6 +935,11 @@ function openMenu() {
     else if (m === 'comfort') { closeModal(); comfort.open(); }
     else if (m === 'signin') { closeModal(); openSignIn(ACCT); }
     else if (m === 'signout') { closeModal(); account.signOut(); }
+    else if (m === 'end') {                      // report #52: the host ends the match (a solo practice most often) for everyone
+      const b = e.target.closest('[data-m]');
+      if (!S.room?.match?.solo && !b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to end the match for everyone'; return; }
+      closeModal(); tally('menu_end', { phase: S.phase || '' }); net.send({ t: 'end' });
+    }
     else if (m === 'home') {
       const b = e.target.closest('[data-m]');
       if (inRoom && playing && !b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to leave this game'; return; }

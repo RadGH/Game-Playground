@@ -53,6 +53,19 @@ export default {
       name: 'Dark Star', cast: 2.0, shape: 'ground', element: 'shadow', mult: 4.2, range: 30, radius: 8, delay: 1.2, cooldown: 30, mp: 30,
       knock: { push: 6, down: 3 }, statuses: [{ id: 'curse', seconds: 6 }],
     },
+    meteor_storm: {
+      // 2026-12-04 (owner: "a similar meteor storm ability for another class"): a rift tears open in the sky and 14
+      // burning stones fall over 3.5 s, each on its own spot inside the 7 m circle (the server picks them, js/rules/
+      // spells.js scatterPlan) with a mark 0.7 s before it lands. LEVEL 7 (coordinator, same day: "must be reachable"):
+      // a Warlock needs Mage 3, so with the level cap at 10 a Warlock reaches class level 7 — the top it can use now.
+      // Per stone ~0.25 chance to catch a foe standing still -> ~3.5 stones = ~4.9x spell power: about two thirds of
+      // the level-10 storms (Fire Storm's sure 7.5x, Thunderstorm's 8.4x), i.e. under them per level, paid back by a
+      // knock-down on every stone. Fire: the pact's borrowed power, so its synergies are the pact's own nodes.
+      name: 'Meteor Storm', cast: 1.5, shape: 'ground', element: 'fire', mult: 1.4, range: 28, radius: 7, delay: 0.3,
+      repeats: 14, repeatEvery: 0.25, scatter: { radius: 3, warn: 0.7 }, cooldown: 28, mp: 26,
+      knock: { push: 2, down: 0.6 }, statuses: [{ id: 'burn', seconds: 4 }],
+      synergy: { dark_power: 6, shadow_nova: 8 },
+    },
   },
   nodes: [
     // level 1
@@ -75,6 +88,7 @@ export default {
     passive('walking_cast_2', 'Walking Cast II', 6, { castMovePct: 20 }, { needs: ['walking_cast'] }),
     // level 7
     rank('shadow_burst', 3, 7), rank('drain_life', 3, 7), rank('terror', 2, 7), ranked('cruel_mind', 'Cruel Mind', 7, { critChance: 4 }),
+    spell('meteor_storm', 7),   // the top Warlock level a hero can reach under the level-10 cap (Mage 3 + Warlock 7)
     // level 8
     rank('curse_cloud', 3, 8), rank('dark_wave', 3, 8), rank('summon_imp', 3, 8), ranked('quick_hexes', 'Quick Hexes', 8, { cooldownPct: 6 }),
     // level 9

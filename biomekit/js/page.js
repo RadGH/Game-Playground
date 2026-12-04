@@ -1,6 +1,7 @@
 // Biome Kit review page. Three views, all through the kit's one door (kit.js) and the Tree Kit's:
 //   Biomes          one biome as a 140 m square of rolling land: its ground, trees, rocks, props (and their colliders)
 //   Rocks & props   every prop kind in three looks, a 1.8 m person for scale, bare / moss / snow on the rocks
+//   Rock sets       (K8) every rock family (data/rocks.json) in a row: the generic shapes and its own, in its painted stone
 //   Region          a 360 m map of climate cells → pickBiome → planRegion, soft borders, a road and a town square kept clear
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -10,7 +11,8 @@ import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
-import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS } from './kit.js';
+import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS, rockSets, rockSetOf, rockLook, loadKitTextures } from './kit.js';
+import { ROCKS } from './data.js';
 import { PROPS, BIOMES } from './data.js';
 
 stopPageZoom();
@@ -23,7 +25,8 @@ const LODQ = ['high', 'medium', 'low'];
 const phone = () => innerWidth <= 820;
 
 const state = {
-  mode: pick(q.get('mode'), ['biome', 'gallery', 'region'], 'biome'),
+  mode: pick(q.get('mode'), ['biome', 'gallery', 'rocks', 'region'], 'biome'),
+  set: ROCKS.sets[q.get('set')] ? q.get('set') : null,
   biome: BIOMES.biomes[q.get('biome')] ? q.get('biome') : 'temperate_deciduous',
   group: pick(q.get('group'), Object.keys(PROPS.groups), 'rocks'),
   lod: ['0', '1', '2'].includes(q.get('lod')) ? +q.get('lod') : 1,
@@ -238,6 +241,64 @@ async function viewGallery() {
     li.appendChild(btn); ul.appendChild(li);
   }
 }
+// ---------------------------------------------------------------- rock sets (K8): one row per family, generic shapes first
+const SHAPES = ['pebbles', 'stone', 'boulder', 'mossy', 'slab', 'outcrop', 'cluster', 'split'];
+const SHAPE_SIZE = { pebble: 0.22, stone: 0.6, boulder: 2, mossy_boulder: 2, sandstone_rock: 2.2, tide_rock: 2, slab: 2, cliff_chunk: 5, rock_cluster: 2.6, cracked_boulder: 2.2, scree_patch: 3, basalt_columns: 4.5, lava_rock: 1.6 };
+let rk = null;
+async function viewRocks() {
+  await loadKitTextures();
+  const items = [], rows = [];
+  let z = 0, maxX = 0;
+  for (const s of rockSets()) {
+    const set = { ...ROCKS.sets[s.id], id: s.id, moss: ROCKS.sets[s.id].moss ?? 0, snow: ROCKS.sets[s.id].snow ?? 0 };
+    const kinds = [...SHAPES.map(sh => set.shapes[sh]), ...set.features];
+    let x = 0, deep = 3;
+    kinds.forEach((kind, i) => {
+      const P = PROPS.kinds[kind]; if (!P) return;
+      const size = SHAPE_SIZE[kind] ?? (P.sizeIs === 'scale' ? 1 : (P.size[0] + P.size[1]) / 2), F = propFootprint(kind, 0, size);
+      const gap = Math.max(1.2, F.reach);
+      x += gap;
+      const L = rockLook(kind, set, (i * 0.37) % 1, kind === 'mossy_boulder' || i === 3 ? { moss: Math.max(0.95, set.moss) } : {});
+      // pebbles are a scatter: a small bed of them
+      const n = kind === 'pebble' ? 7 : 1;
+      for (let k = 0; k < n; k++) items.push({ kind, x: x + (k ? Math.cos(k * 2.4) * 0.5 : 0), y: 0, z: -z + (k ? Math.sin(k * 2.4) * 0.5 : 0), rot: 0.7 + i * 1.3 + k, size: kind === 'pebble' ? size * (0.7 + 0.15 * (k % 3)) : size, scale: kind === 'pebble' ? F.scale * (0.7 + 0.15 * (k % 3)) : F.scale, look: (i + k) % LOOKS, normal: [0, 1, 0], ...L, b: null });
+      x += gap; deep = Math.max(deep, F.reach * 2 + 1.5);
+    });
+    rows.push({ id: s.id, label: s.label, about: s.about, z: -z, w: x, d: deep });
+    maxX = Math.max(maxX, x); z += deep + 1.5;
+  }
+  const cx = maxX / 2, cz = -z / 2;
+  for (const it of items) { it.x -= cx; it.z -= cz; }
+  for (const r of rows) { r.x = 0; r.z -= cz; }
+  const props = buildProps(items, { quality: LODQ[state.lod], wind });
+  const group = new THREE.Group(); group.add(props.group);
+  const ground = makeGround({ size: Math.max(maxX, z) + 40, center: [0, 0], biome: 'meadow', res: 2 }); group.add(ground);
+  const p0 = person(-cx - 1.5, 0, rows[0].z, 0.3); if (p0) group.add(p0);
+  scene.add(group);
+  rk = { rows, bounds: { w: maxX, d: z } };
+  view = { group, stats: { props: items.length, triangles: props.stats.triangles, meshes: props.stats.meshes + 1, sets: rows.length }, dispose: () => { props.dispose(); ground.geometry.dispose(); rk = null; } };
+  facts($('k-facts'), [['Families', n0(rows.length)], ['Painted stones', n0(Object.keys(ROCKS.stones).length)], ['Rocks shown', n0(items.length)], ['Triangles', n0(props.stats.triangles)]]);
+  paintMood(MOOD.clear);
+  frameSet();
+}
+/** Frame every family, or the one picked (its row, close, with its name). */
+function frameSet() {
+  if (!rk) return;
+  labels = []; labelsEl.textContent = '';
+  const r = state.set && rk.rows.find(x => x.id === state.set);
+  const aspect = Math.max(0.45, camera.aspect), fov = THREE.MathUtils.degToRad(camera.fov);
+  if (!r) {
+    // from above and in front, steep enough that every row shows (the nearest families at the bottom)
+    const { w, d } = rk.bounds, need = (w / 2 + 2) / (Math.tan(fov / 2) * aspect), dist = Math.max(need * 0.95, d * 0.85);
+    camera.position.set(0, dist * 0.78, d * 0.22 + dist * 0.42); controls.target.set(0, 0, -d * 0.04);
+  } else {
+    const need = (r.w / 2 + 1) / (Math.tan(fov / 2) * aspect), dist = Math.max(need, 8);
+    camera.position.set(0, dist * 0.42, r.z + dist * 0.9); controls.target.set(0, 0.8, r.z);
+    label(r.label, r.about, new THREE.Vector3(0, 0, r.z + r.d * 0.5 + 0.5));
+  }
+  controls.update(); frameSun(controls.target, Math.max(rk.bounds.w, rk.bounds.d) * 0.7 + 10);
+}
+
 /** Frame the whole group: every cell in view, looking down the rows from the small ones at the front. */
 function frameAll() {
   const { w, d } = gal.bounds, aspect = Math.max(0.45, camera.aspect), fov = THREE.MathUtils.degToRad(camera.fov);
@@ -377,7 +438,7 @@ async function rebuild() {
       clearView();
       $('minimap').hidden = true;
       try {
-        if (state.mode === 'biome') await viewBiome(); else if (state.mode === 'gallery') await viewGallery(); else await viewRegion();
+        if (state.mode === 'biome') await viewBiome(); else if (state.mode === 'gallery') await viewGallery(); else if (state.mode === 'rocks') await viewRocks(); else await viewRegion();
       } catch (e) { console.error(e); $('loading').textContent = 'Something went wrong building this view.'; }
     } while (again);
     building = null;
@@ -414,6 +475,19 @@ function panelGallery() {
   seg($('g-cover'), state.cover, v => { state.cover = v; panelGallery(); rebuild(); });
   seg($('g-cols'), state.cols, v => { state.cols = v; panelGallery(); rebuild(); });
 }
+function panelRocks() {
+  seg($('k-lod'), state.lod, v => { state.lod = +v; panelRocks(); rebuild(); });
+  const ul = $('k-sets'); ul.textContent = '';
+  for (const s of rockSets()) {
+    const li = document.createElement('li'), btn = document.createElement('button'), a = document.createElement('span'), b = document.createElement('span');
+    btn.type = 'button'; btn.className = 'bk-kind'; btn.dataset.set = s.id; btn.setAttribute('aria-pressed', String(state.set === s.id));
+    const biomes = biomeList().filter(x => BIOMES.biomes[x.id].rockSet === s.id).map(x => x.label);
+    a.textContent = s.label; b.textContent = `${ROCKS.stones[s.stone].label} · ${biomes.length} biome${biomes.length === 1 ? '' : 's'}`;
+    btn.append(a, b);
+    btn.onclick = () => { state.set = state.set === s.id ? null : s.id; url(); for (const x of ul.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.set === state.set)); frameSet(); };
+    li.appendChild(btn); ul.appendChild(li);
+  }
+}
 function panelRegion() {
   seg($('r-fantasy'), state.fantasy, v => { state.fantasy = +v; panelRegion(); rebuild(); });
   seg($('r-lod'), state.lod, v => { state.lod = +v; panelRegion(); rebuild(); });
@@ -425,6 +499,7 @@ function url() {
   const u = new URL(location.href); u.searchParams.set('mode', state.mode);
   if (state.mode === 'biome') u.searchParams.set('biome', state.biome); else u.searchParams.delete('biome');
   if (state.mode === 'gallery') u.searchParams.set('group', state.group); else u.searchParams.delete('group');
+  if (state.mode === 'rocks' && state.set) u.searchParams.set('set', state.set); else u.searchParams.delete('set');
   history.replaceState(null, '', u);
 }
 function setMode(m) {
@@ -432,7 +507,7 @@ function setMode(m) {
   for (const b of $('modes').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.mode === m));
   for (const c of document.querySelectorAll('[data-for]')) c.hidden = c.dataset.for !== m;
   url(); $('side').scrollTop = 0;
-  if (m === 'biome') panelBiome(); else if (m === 'gallery') panelGallery(); else panelRegion();
+  if (m === 'biome') panelBiome(); else if (m === 'gallery') panelGallery(); else if (m === 'rocks') panelRocks(); else panelRegion();
   return rebuild();
 }
 for (const b of $('modes').querySelectorAll('button')) b.onclick = () => setMode(b.dataset.mode);
@@ -454,5 +529,5 @@ renderer.setAnimationLoop(() => {
   }
 });
 
-window.__bk = { ready: false, state, set: async (o) => { Object.assign(state, o); window.__bk.ready = false; if (o.mode) return setMode(o.mode); if (state.mode === 'biome') panelBiome(); else if (state.mode === 'gallery') panelGallery(); else panelRegion(); return rebuild(); }, stats: () => view?.stats, calls: () => renderer.info.render.calls };
+window.__bk = { ready: false, state, set: async (o) => { Object.assign(state, o); window.__bk.ready = false; if (o.mode) return setMode(o.mode); if (state.mode === 'biome') panelBiome(); else if (state.mode === 'gallery') panelGallery(); else if (state.mode === 'rocks') panelRocks(); else panelRegion(); return rebuild(); }, stats: () => view?.stats, calls: () => renderer.info.render.calls };
 setMode(state.mode);

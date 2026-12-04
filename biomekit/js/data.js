@@ -11,6 +11,10 @@ async function load(file) {
 }
 export const BIOMES = await load(new URL('../data/biomes.json', import.meta.url));
 export const PROPS = await load(new URL('../data/props.json', import.meta.url));
+/** Painted stones, rock sets per biome and the generic shape names (data/rocks.json, README "Rocks"). */
+export const ROCKS = await load(new URL('../data/rocks.json', import.meta.url));
+/** River styles: bank ground, water colours for the water kit, bank decorations, shallows (data/rivers.json, README "Rivers"). */
+export const RIVERS = await load(new URL('../data/rivers.json', import.meta.url));
 export const TRUNKS = await load(new URL('../data/trunks.json', import.meta.url));
 /** The drawn trunk at each age (root flare included) as a share of height — tools/measure-trunk-ages.mjs. Colliders use it. */
 export const TRUNK_AGES = await load(new URL('../data/trunk-ages.json', import.meta.url));

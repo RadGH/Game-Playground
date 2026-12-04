@@ -8,10 +8,17 @@ glow gradient, a gallery in a real grid with one label at a time. **Weather (202
 storm, fog, snow, heatwave, drought, windy) as data, smooth changes, one conditions object that drives the Tree Kit's wind
 and weather and this kit's ground, rocks and grass together, and a seeded day-by-day forecast per biome and season with
 farm rules (section "Weather"). No game uses it yet; Biome Styles shows it (Weather card).
+**Rocks and rivers (K8, 2026-12-04):** every biome has a rock family (10 families, 7 painted stones: grey granite, desert
+sandstone, volcanic basalt, black glass, dark slate, weathered limestone, frost-split granite) — the generic shapes
+(pebbles, stone, boulder, mossy boulder, slab, outcrop, cluster, split boulder) plus the family's own; painted moss lies on
+the tops of rocks in the damp biomes; Oathwild's scattered rocks are these now. Seven river STYLES (bank ground, water
+colours for the coming water kit, bank plants and stones, shallows) on the Biome Styles page (River card). Sections
+"Rocks" and "Rivers".
 **Play:** http://localhost:8401/biomekit/ (dev; on a phone http://192.168.1.111:8401/biomekit/) — views Biomes ·
-Rocks & props · Region.
-**Next:** the owner looks at the three views and says which biomes and props look right; then the World Forge / World
-Build hookup (below), and Oathwild's scatter swapping its flat-colour rocks for these (the aliases are ready). The
+Rocks & props · Rock sets · Region. Rivers: http://localhost:8401/biome-styles/?river=auto (River card).
+**Next:** the owner looks at the views and says which biomes, rocks and river styles look right; the shared water kit
+(K9) draws the water surface from `riverWater(style)`; the Net Kit's rivers take `planRiverBank` for their banks; then the
+World Forge / World Build hookup (below). The
 farming game: take `forecast` / `weatherAt` / `farmDay` as they are (pure, server-safe) and draw its own 2D weather
 from `sceneTargets`.
 **Parked:** see "Parked / not done" at the bottom.
@@ -180,6 +187,92 @@ A new kind: a builder in `js/props/rocks.js` / `plants.js` / `remains.js` (or a 
 4. Oathwild: its scatter decor ids map to our kinds (`aliases.oathwildDecor`) — swapping its flat-colour rocks
    (`kit-props.js`, grandfathered under rule 77) for these is a drop-in once the owner says so.
 
+## Rocks (K8, 2026-12-04)
+
+Owner: *"we need rocks! we should have generic rocks and biome-specific rocks, and some biomes should also have
+moss-covered rocks."* All of it is data in **`data/rocks.json`** plus one field per biome.
+
+- **Painted stones** (`stones`): grey granite, desert sandstone, volcanic basalt, black glass (obsidian), dark swamp
+  slate, weathered coastal limestone, frost-split granite. Each is a seamless painted picture in `textures/<id>.webp`
+  (512 px), worn from three sides at once (no stretching), with a few near-white `tones` for seeded colour variation.
+  The picture carries the colour AND brightness (basalt is dark, limestone pale); the model's own painted shading (lit
+  tops, dark feet, facets) sits under it. Every stone uses ONE shader program with the plain rock (only its picture
+  differs), so a new stone costs no compile.
+- **Moss** is a painted moss picture laid from above on the faces that look up: a little moss (0.2) only on the flattest
+  tops, full moss (1) well down the sides, its clumps breaking the edge. Snow settles the same way (the shader's
+  existing snow). Per rock: `moss` / `snow` 0..1 (per instance — no extra draw call).
+- **Families** (`sets`): field rocks (granite), mossy woodland rocks, river stones, desert sandstone (+ pillars, arches,
+  needles), sun-bleached limestone, coastal rocks (tide-line shore rocks), snow-capped granite (+ scree, ice), mountain rock
+  and scree (+ needles, shards), volcanic basalt and obsidian (+ basalt columns, glowing lava rock, black glass), swamp
+  slate. Each maps the **generic shapes** — `pebbles, stone, boulder, mossy, slab, outcrop, cluster, split` — to its own
+  prop kinds (a desert boulder is a sandstone rock, a coastal one a shore rock, a swamp one a mossy boulder).
+- **Per biome** (`data/biomes.json`): `rockSet` (its family), optional `rockTint` (a colour over the stone: the violet
+  gloom hills, the pale sky meadow) and `rockMoss`; `rocks` = how many of each kind per hectare (every biome has at least
+  three kinds, at least one generic). The planner gives each rock its `stone`, `moss`, `snow` and a seeded `tone`.
+- **Moss coverage:** forest family biomes (broadleaf, mixed, autumn, elder, fey, spirit, mushroom wood) 0.6-1; temperate
+  rainforest 1; tropical rainforest 0.9 on slate; swamp / fen 0.7, haunted marsh 0.55; riverbank 0.5; moor / taiga 0.45-0.5;
+  dry, snowy and volcanic biomes 0. A mossy boulder is mossy (≥ 0.9) wherever it is.
+
+```js
+import { rockFor, rockSetOf, planBiome, buildProps, loadKitTextures } from '<playground>/biomekit/js/kit.js';
+rockFor('sand_desert', 'boulder', { x, z })   // → { kind: 'sandstone_rock', stone: 'sandstone', moss: 0, snow: 0, tone }
+await loadKitTextures();                       // the painted pictures (before a shader warm-up); placeholders until then
+buildProps([{ kind, x, y, z, rot, scale, look, tone, stone, moss, snow }], { quality });   // one draw per kind × look × stone
+```
+
+**Phone budget:** rocks stay instanced (one draw per kind × look × stone in a block), three looks per kind at three
+detail levels (a game uses fewer looks on Low), moss and snow per instance, one shader program for every stone. The
+painted pictures are 10 × 512 px webp (about 240 KB in all).
+
+**Where the pictures come from:** `tools/paint-textures.py` (Blender's Python with numpy + PIL) paints them in a
+stylised hand-painted way — big flat facets each with its own shade, a painted light rim on the lit edge and a dark one
+on the shadow edge, sparse dark cracks, soft brush strokes, colours stepped into a few bands — on a torus, so they repeat
+with no seam. A hand-painted picture in `ref/<id>/painted.png` replaces the kit's own on the next run (made seamless):
+`tools/codex-textures.mjs` asks Codex for one (its picture tool was out of usage on 2026-12-04), `tools/fal-textures.mjs`
+asks a cheap fal.ai picture model (needs the fal key in the environment; capped at US$1 under tag `biomekit-k8`; not used:
+US$0 spent). Review: **Rock sets** view (`?mode=rocks&set=<family>`), pictures in `shots/rocks/`.
+
+**Oathwild** (`prototypes/oathwild/js/client/render/scatter-rocks.js`): the scatter still places every rock and keeps its
+collider; each decor id is a generic shape, region + ground pick a Biome Kit biome (`ROCK_BIOME`: vale woods → broadleaf
+wood, wilds woods → mixed wood, marsh → fen, shore → beach, crags → mountain rock, Ashfield → moor / autumn wood /
+haunted marsh), `rockFor` does the rest; sized so the drawn outline at body height is the server's collider, sat on the
+lowest ground under it, shaders compiled (`renderer.compileAsync`) before the rocks join the world. `?oldrocks=1` shows
+the old flat-colour rocks (before / after). Pictures + frame times: `tests/ui/rock-look.mjs` → `shots/rocks/oathwild-*`.
+
+## Rivers (K8, 2026-12-04)
+
+Owner: *"Can we also get river styles in the biome kit? Rivers might warrant some other colours, ground texture,
+decorations."* **`data/rivers.json`** + **`js/rivers.js`** (pure) + **`js/river-draw.js`** (a preview drawer).
+
+| Style | Water | Bank | Decorations | Shallows |
+|---|---|---|---|---|
+| Clear mountain stream | clear green-blue, fast, foamy | pebbles (gravel) | river stones and mossy boulders in the water, pebbles, ferns, driftwood | riffles, stepping stones |
+| Woodland brook | tea-brown, slow | mud (forest floor) | mossy boulders, ferns, driftwood, reeds, a few lilies | stepping stones |
+| Muddy lowland river | brown, murky, slow | wet mud | reeds and cattails in the shallows, lily pads in slack water, driftwood, grass | a ford |
+| Swamp channel | brown-green, still, duckweed | black mud | lily pads everywhere, cattails, reeds, mossy boulders, sunk driftwood | a ford |
+| Glacial meltwater | milky ice blue, fast, foamy | grey gravel | boulders and river stones, ice blocks, scree | riffles, stepping stones |
+| Desert wash | thin green-blue on a wide pale bed | sand and gravel | stones, pebbles, bleached driftwood, dry grass | a ford |
+| Jungle river | warm green | red-brown mud | lily pads, reeds, ferns, mossy boulders, driftwood | a ford |
+
+Every biome names its style (`biomes`; anything else → muddy lowland). **The water surface is not drawn here** — K9's
+water kit reads `riverWater(style)`: `shallow` / `deep` colours (sRGB hex and linear RGB), `murk`, `milk` (glacial rock
+flour), `foam`, `flow` (m/s), `ripple`, `scum`. The bank: `texture` (painted: mud, pebbles, gravel), `surface` (the
+nearest ground surface for a game's own terrain shader), `color`, `width`, `wet`. New props: **lily pads** (float on the
+water), **cattails**, **driftwood**; ferns are the Tree Kit's.
+
+```js
+import { carveRiver, planRiverBank, riverWater, riverStyleOf, buildRiverPreview } from '<playground>/biomekit/js/kit.js';
+const R = carveRiver(groundAt, path, { width: 9 });          // a small map's river cut in: groundAt, waterAt, near()
+const bank = planRiverBank({ biome: 'meadow', path, width: 9, seed, groundAt: R.groundAt, waterAt: R.waterAt });
+// bank.items → buildProps; bank.shrubs → the Tree Kit's makeForest; bank.colliders → physics; bank.water → the water drawer
+```
+
+Zones across the river: `water` (slack water by the bank, floating), `shallows` (standing in shallow water), `edge` (the
+water line ±1 m), `bank` (up to the bank's width). Rocks wear the biome's painted stone. `buildRiverPreview` draws the
+bank + bed ribbon (painted, wet and dark at the water line, fading into the land), the decorations and a STAND-IN water
+surface coloured from the style (K9 replaces it). Biome Styles' **River** card (`?river=auto|<style>`) shows each one;
+pictures in `shots/rivers/` (`tests/river-shots.mjs`).
+
 ## Weather (2026-12-01)
 
 For the coming top-down pixel-art farming game (weather and forecasts) and any 3D scene the kits draw. Two halves:
@@ -272,7 +365,11 @@ farming game would draw its own rain sprites and tint from the same `sceneTarget
 | `js/page.js`, `index.html`, `css/biomekit.css` | the review page (`?mode=biome\|gallery\|region`, `&biome=…`, `&group=…`, `&focus=<kind>`, `&lod=0\|1\|2`, `&cam=ground\|above`, `&cover=bare\|moss\|snow`, `&fantasy=0\|1`) |
 | `data/weather.json`, `js/weather.js` | weather kinds, seasons, forecast accuracy, farm rules; the pure weather (section "Weather") |
 | `js/weather-scene.js` | three.js: `createSceneWeather` — one conditions object drives trees, ground, grass, rocks, light, fog, rain and snow |
-| `tests/plan.test.mjs`, `tests/props.test.mjs`, `tests/weather.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
+| `data/rocks.json`, `textures/`, `tools/paint-textures.py` | painted stones, rock families, the generic shapes; the painted pictures and their painter (section "Rocks") |
+| `data/rivers.json`, `js/rivers.js`, `js/river-draw.js`, `js/props/river.js` | river styles, the bank planner + carveRiver, the preview drawer, lily pads / cattails / driftwood (section "Rivers") |
+| `tools/codex-textures.mjs`, `tools/fal-textures.mjs`, `tools/textures.json` | ask Codex / a fal.ai picture model for hand-painted versions of the pictures |
+| `tests/plan.test.mjs`, `tests/props.test.mjs`, `tests/weather.test.mjs`, `tests/rocks.test.mjs` | node tests (`node --test biomekit/tests/*.test.mjs`) |
+| `tests/river-shots.mjs` | river style pictures on Biome Styles → `shots/rivers/` |
 | `tests/shots.mjs` | screenshots desktop + phone → `shots/` (not committed); `--jobs "name~query;…"` for any view |
 
 ## Round 2 (2026-11-30, the lead's quality list)
@@ -311,7 +408,9 @@ Before / after pictures of each fix: `shots/before-r2/` (round 1) and `shots/` (
 - **Our own tree mixes are lent to the Tree Kit's planner** (`plan.js treesFor`: a row added to its biome table and
   removed right after the one call). Cleaner: the Tree Kit's `planBiome` could accept a mix object (a Tree Kit change).
 - **Floating sky islands** (the sky meadow is on the ground for now), **water** (lakes, rivers, tide pools as real water)
-  — the next round. Weather per biome is in (2026-12-01); **ash fall** (volcanic) and a **heat shimmer** distortion
+  — the shared water kit (K9); river STYLES are in (K8).
+- **Rock pictures are kit-painted**, not hand-painted: Codex's picture tool was out of usage and no fal key was in reach
+  (K8). Run `tools/codex-textures.mjs` later and `tools/paint-textures.py` again to swap in hand-painted ones. Weather per biome is in (2026-12-01); **ash fall** (volcanic) and a **heat shimmer** distortion
   (heatwave is warm light + haze only) are not.
 - **Fantasy leaf colours** (blighted purple leaves, frost-blue needles): the Tree Kit's `makeForest(species)` override
   could do it; not wired.

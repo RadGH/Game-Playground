@@ -106,7 +106,7 @@ export function loadIconKit(rules) {
 /** The kit once loaded (null before): tests and the review page read it. */
 export const iconKit = () => kitRef.kit;
 /** Oathwild's look: hairline ring in the class colour, round. */
-const OW_LOOK = { frame: 'hairline', frameColor: 'class', shape: 'circle' };
+const OW_LOOK = { frame: 'hairline', frameColor: 'class', shape: 'circle', game: 'oathwild' };   // game: one ability-library icon per ability (iconkit/data/ability-maps/oathwild.json)
 const spellRow = id => { const r = kitRef.rules?.spells?.[id]; return r ? { id, ...r.base } : null; };
 
 // the old pictures: the shared catalog by spell id (most Oathwild spells reuse a Farhold / Thousandvale row and its id),

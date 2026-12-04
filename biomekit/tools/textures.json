@@ -1,0 +1,16 @@
+{
+  "_about": "Biome Kit painted surfaces (Codex paints them: node biomekit/tools/codex-textures.mjs; then node biomekit/tools/build-textures.mjs makes them seamless and small → biomekit/textures/<id>.webp). `metres` = how many metres one repeat of the picture covers on a rock or the ground. `mean` = its brightness, filled in by build-textures.mjs. Rocks wear one stone picture each (data/rocks.json `stone`), moss and snow are laid over the faces that look up; river banks use the bank pictures.",
+  "style": "hand-painted stylised fantasy MMO texture in the style of the classic 2004 fantasy MMO (chunky painted rocks and ground): chunky, readable shapes, bold painted highlights on top edges and dark painted shadows in the cracks, soft brush strokes, NO photo detail, NO noise grain, NO realism, big simple forms readable from far away",
+  "textures": {
+    "stone_granite": { "metres": 2.5, "what": "plain GREY GRANITE rock face, cool mid grey with a hint of warm brown, broken into big chunky angular facets with bold light top edges and dark painted cracks between them, a few small speckles; fairly light overall (average brightness about 60%)" },
+    "stone_sandstone": { "metres": 3, "what": "warm orange-tan desert SANDSTONE rock face with soft horizontal bands of cream, ochre and rust, wind-worn rounded ledges, a few dark cracks along the bands" },
+    "stone_basalt": { "metres": 2.5, "what": "dark VOLCANIC BASALT rock face, blue-black and charcoal grey, hard angular cracked plates like old lava, a few tiny glassy glints, cool highlights on the plate edges (dark overall but still readable: average brightness about 35%)" },
+    "stone_slate": { "metres": 2.5, "what": "dark wet SWAMP SLATE rock face, greenish blue-grey thin layered plates stacked like pages, slick soft highlights, dark damp shadows in the layers" },
+    "stone_limestone": { "metres": 3, "what": "pale sun-bleached weathered COASTAL LIMESTONE rock face, warm cream and light grey, pitted with small round holes and soft eroded grooves, gentle cracks (light overall: average brightness about 75%)" },
+    "stone_snowgranite": { "metres": 2.5, "what": "cold blue-grey FROST-SPLIT GRANITE rock face from high mountains, angular broken facets with crisp pale lichen-white speckles and sharp cracks, cool blue shadows" },
+    "moss": { "metres": 1.6, "what": "thick soft MOSS growing on stone, seen from above: rich green cushions of moss in rounded clumps, light yellow-green tops and deep green shadows between the clumps, a few tiny sprigs; only moss, no stone showing" },
+    "bank_mud": { "metres": 3, "what": "wet RIVER-BANK MUD seen from above: dark brown glossy mud with soft wet highlights, a few shallow footprints-free puddle dips, small embedded twigs and tiny pebbles" },
+    "bank_pebbles": { "metres": 2, "what": "a RIVER-BED of rounded smooth PEBBLES seen from above, packed closely, mixed grey, tan and slate-blue pebbles of different sizes with bold light tops and dark gaps between them" },
+    "bank_gravel": { "metres": 2, "what": "coarse grey-brown GRAVEL bank seen from above: small angular stones and grit packed together with a few bigger stones, light tops and dark gaps" }
+  }
+}

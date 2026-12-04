@@ -77,7 +77,7 @@ const pose = { raise: 0, lean: 0, push: 0, raiseTo: 0, leanTo: 0 };
 function bodyMove(step, info) {
   if (step === 'windup') { pose.raiseTo = 1; pose.leanTo = -0.14; }
   if (step === 'release') { pose.raiseTo = 0.35; pose.leanTo = 0; pose.push = 1; }
-  if (step === 'impact' || step === 'linger') { pose.raiseTo = 0; }
+  if (step === 'impact' || step === 'linger' || step === 'storm') { pose.raiseTo = 0; }
 }
 function animateCaster(dt, t) {
   const k = 1 - Math.exp(-dt * 9);
@@ -222,8 +222,16 @@ function cast(id) {
     caster, hands, target: tgt?.mesh || null, at: aim.clone(), sfx,
     pan: p => Math.max(-1, Math.min(1, p.x / 8)),
     onStep: (step, info) => { bodyMove(step, info); log.push({ step, at: kit.time - t0, info }); drawSteps(r, log); },
-    onImpact: p => {
+    onImpact: (p, _r, info = {}) => {
       R.impacts++;
+      // a sky storm (2026-12-04): an even one hits everything under the cloud each tick and slows it; a marked one's
+      // stone hits what stands in its own small blast
+      if (r.delivery === 'storm') {
+        const rad = info.radius || r.storm.radius;
+        for (const g of golems) if (!g.down && (g.x - p.x) ** 2 + (g.z - p.z) ** 2 <= rad * rad) hit(g, sp.damage, p);
+        if (info.tick && sp.slow) zones.push({ at: p.clone(), r: rad, slow: sp.slow, until: kit.time + 0.6 });
+        return;
+      }
       const rad = r.impact.radius;
       if (r.delivery === 'projectile') {
         hit(tgt, sp.damage, caster.position);
@@ -246,7 +254,7 @@ function nudge(id, why) {
 }
 
 // ---------------------------------------------------------------------------------------------- the panels
-const STEP_NAME = { windup: 'Wind-up', release: 'Release', travel: 'Projectile', marker: 'Ground marker', impact: 'Impact', linger: 'Linger' };
+const STEP_NAME = { windup: 'Wind-up', release: 'Release', travel: 'Projectile', marker: 'Ground marker', impact: 'Impact', linger: 'Linger', storm: 'Storm opens', mark: 'Stone marked' };
 function drawSteps(r, log) {
   $('steps').innerHTML = log.map(({ step, at, info }) => {
     const bits = [];
@@ -263,14 +271,22 @@ function drawRecipes() {
     const rows = [
       ['Button', `Icon Kit glyph “${esc(iconKit.glyph(r.icon.glyph)?.name || r.icon.glyph)}”`],
       ['Wind-up', `${r.windup.seconds} s at the hands (${esc(r.windup.visual)}), sound ${esc(r.windup.sound)}`],
+      ...(r.delivery === 'storm' ? [
+        ['Storm', `a ${r.storm.radius} m ${r.storm.drops === 'marked' ? 'burning rift' : 'storm cloud'} for ${r.storm.seconds} s (${esc(r.storm.visual)}), sound ${esc(r.storm.sound)}`],
+        r.storm.drops === 'marked'
+          ? ['Stones', `${r.storm.pieces.count}, each on its own spot, marked ${r.storm.pieces.warn} s before, ${r.storm.pieces.radius} m blast`]
+          : ['Hits', `everything under the cloud every ${r.storm.tick} s`],
+        ['Range rules', `${whole(sp.mana)} mana, ${sp.cooldown} s cooldown, ${whole(sp.damage)} damage ${r.storm.drops === 'marked' ? 'a stone' : 'a tick'}${sp.slow ? `, ${Math.round(sp.slow * 100)}% slower under the cloud` : ''}`],
+      ] : [
       r.delivery === 'projectile'
         ? ['Projectile', `from the hand at ${r.projectile.speed} m/s (${esc(r.projectile.visual)})${r.projectile.sound ? `, sound ${esc(r.projectile.sound)}` : ''}`]
         : ['Marker', `a ${r.marker.radius} m circle that fills for ${r.marker.seconds} s${r.marker.sound ? `, sound ${esc(r.marker.sound)}` : ''}`],
       ['Impact', `${r.impact.radius} m ${esc(r.impact.shape || 'disc')} (${esc(r.impact.visual)}), sound ${esc(r.impact.sound)}${r.impact.shake ? `, shake ${r.impact.shake}` : ''}`],
       ['Linger', `${r.linger.seconds} s (${esc(r.linger.visual)})${r.linger.sound ? `, sound ${esc(r.linger.sound)}` : ''}`],
       ['Range rules', `${whole(sp.mana)} mana, ${sp.cooldown} s cooldown, ${whole(sp.damage)} damage${sp.splash ? ` (+${whole(sp.splash)} to others in the blast)` : ''}${sp.slow ? `, ${Math.round(sp.slow * 100)}% slower in the frost` : ''}`],
+      ]),
     ];
-    return `<article class="rr-recipe"><header>${iconKit.iconHtml(recipeIconSpec(iconKit, r, { size: 44 }), { label: r.name })}<div><h3>${esc(r.name)}</h3><small>${r.delivery === 'projectile' ? 'Projectile spell' : 'Ground spell'} · key ${esc(sp.key)}</small></div></header>
+    return `<article class="rr-recipe"><header>${iconKit.iconHtml(recipeIconSpec(iconKit, r, { size: 44 }), { label: r.name })}<div><h3>${esc(r.name)}</h3><small>${r.delivery === 'projectile' ? 'Projectile spell' : r.delivery === 'storm' ? 'Sky storm' : 'Ground spell'} · key ${esc(sp.key)}</small></div></header>
       <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></article>`;
   }).join('');
 }

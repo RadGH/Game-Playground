@@ -8,15 +8,19 @@
 //   caster   Object3D (its position = the feet)        hands   [leftHand, rightHand] Object3Ds (the wind-up glows there)
 //   target   Object3D or Vector3 a projectile flies to  at      Vector3 where a ground spell lands
 //   sfx      a Sound Lab instance (sfx/js/sfx.js) or null
-//   onStep(step, info)   'windup' | 'release' | 'travel' | 'marker' | 'impact' | 'linger' — drive the body move here
+//   onStep(step, info)   'windup' | 'release' | 'travel' | 'marker' | 'impact' | 'linger' | 'storm' | 'mark' — drive the body move here
+//   spots(n, radius, at) → [[dx, dz], …]   a STORM recipe with marked pieces: where they land (the consumer's rules;
+//                        default: the kit's even spread). onImpact(point, recipe, { tick | piece, radius }) is then
+//                        called for each tick (even) or each piece as it lands (marked).
 //   pan(point) → -1..1   optional stereo pan for a sound at a point
 // Times run on the KIT's clock (kit.wait), so slow motion slows the whole recipe.
 import { recipeTimeline } from './recipes.js';
 
-export function playRecipe(kit, r, { caster, hands = null, target = null, at = null, sfx = null, onStep = null, onImpact = null, pan = null } = {}) {
+export function playRecipe(kit, r, { caster, hands = null, target = null, at = null, sfx = null, onStep = null, onImpact = null, pan = null, spots = null } = {}) {
   const THREE = kit.THREE;
   const steps = Object.fromEntries(recipeTimeline(r).map(s => [s.step, s]));
-  let cancelled = false, held = null, marker = null;
+  let cancelled = false, held = null, marker = null, storm = null;
+  const timeline = recipeTimeline(r);
   const cue = (id, point) => { if (id && sfx) { try { sfx.play(id, point && pan ? { pan: pan(point) } : {}); } catch { /* sound is optional */ } } };
   const step = (name, info = {}) => onStep?.(name, info);
   const point = (o, out = new THREE.Vector3()) => (o?.isObject3D ? o.getWorldPosition(out).add(new THREE.Vector3(0, 1.1, 0)) : out.copy(o));
@@ -26,6 +30,7 @@ export function playRecipe(kit, r, { caster, hands = null, target = null, at = n
     return caster.getWorldPosition(out).add(new THREE.Vector3(0, 1.3, 0));
   };
 
+  const start = kit.time;
   const done = (async () => {
     // 1. wind-up at the hands (≥ 0.25 s, its own cue) — the body move starts on the same frame
     step('windup', steps.windup);
@@ -37,6 +42,24 @@ export function playRecipe(kit, r, { caster, hands = null, target = null, at = n
     kit.release(held); held = null;
     step('release', steps.release);
     cue(r.release?.sound, caster.position);
+    // 3s. a STORM: the cloud / rift opens over the spot; even storms tick, marked ones drop pieces on their own spots
+    if (r.delivery === 'storm') {
+      const S = r.storm, where = point(at || target); if (kit.heightAt) where.y = kit.heightAt(where.x, where.z);
+      step('storm', steps.storm);
+      cue(S.sound, where);
+      storm = kit.area(where, S.visual, { radius: S.radius, seconds: S.seconds, warn: 0, drops: S.drops !== 'marked', mark: S.pieces?.radius });
+      if (S.shake) kit.shake(S.shake, 0.35);
+      const plan = S.drops === 'marked' ? (spots ? spots(S.pieces.count, S.radius, where) : storm.plan.length ? storm.plan.map(d => [d.x, d.z]) : evenSpots(S.pieces.count, S.radius * 0.85)) : null;
+      const jobs = timeline.filter(x => x.step === 'tick' || x.step === 'mark' || x.step === 'piece');
+      for (const j of jobs) {
+        await kit.wait(Math.max(0, j.at - (kit.time - start)));
+        if (cancelled) break;
+        if (j.step === 'tick') onImpact?.(where.clone(), r, { tick: true, radius: S.radius });
+        else if (j.step === 'mark') { const [dx, dz] = plan[j.i % plan.length]; storm.drop([where.x + dx, where.z + dz], { warn: S.pieces.warn, mark: S.pieces.radius }); cue(S.pieces.sound, where); step('mark', j); }
+        else { const [dx, dz] = plan[j.i % plan.length]; const p = new THREE.Vector3(where.x + dx, 0, where.z + dz); if (kit.heightAt) p.y = kit.heightAt(p.x, p.z); cue(S.pieces.impactSound || 'explosion.small', p); onImpact?.(p, r, { piece: j.i, radius: S.pieces.radius }); }
+      }
+      return where;
+    }
     // 3. travel from the hand, or the marker on the ground
     let hit;
     if (r.delivery === 'projectile') {
@@ -85,6 +108,13 @@ export function playRecipe(kit, r, { caster, hands = null, target = null, at = n
 
   return {
     done,
-    cancel() { cancelled = true; held?.stop(); held = null; marker?.stop?.(); marker = null; },
+    cancel() { cancelled = true; held?.stop(); held = null; marker?.stop?.(); marker = null; storm?.stop(); storm = null; },
   };
+}
+
+/** n spots evenly over a circle (golden-angle spiral, visited out of order) — a storm's default when no rules pick */
+function evenSpots(n, R) {
+  const out = [], g = Math.PI * (3 - Math.sqrt(5)), step = [5, 7, 3].find(k => n % k) || 1;
+  for (let i = 0; i < n; i++) { const k = (i * step) % n, f = Math.sqrt((k + 0.5) / n); out.push([Math.sin(k * g) * f * R, Math.cos(k * g) * f * R]); }
+  return out;
 }

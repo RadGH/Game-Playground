@@ -1,8 +1,8 @@
 # Spell Kit + Spell Lab
 
-**Status:** playable — engine, 51 visuals; 2026-12-01: **presentation recipes** (`data/recipes.json`, `js/recipes.js`, `js/recipe-player.js`) and the **Recipe Range** page that plays them with its own rules (below); the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
+**Status:** playable — engine, 53 visuals; 2026-12-04: **sky storms** — a `cloud` layer (a storm cloud / burning sky rift over an area), `kit.area(…, { drops: false })` + `handle.drop(spot, { warn })` for pieces a game's server places (each with its own short mark), the `blizzard_storm` and `meteor_storm` visuals, recipe delivery `storm` (Blizzard, Meteor Storm) in the Recipe Range (keys 3 / 4); Oathwild's Blizzard and new Meteor Storm use them (below). 2026-12-01: **presentation recipes** (`data/recipes.json`, `js/recipes.js`, `js/recipe-player.js`) and the **Recipe Range** page that plays them with its own rules (below); the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
 **Play:** Spell Lab at `avatar-3d/spellkit/` on the playground server (8400 stable / 8401 dev); Recipe Range at `avatar-3d/spellkit/range/` (keys 1 / 2, tap the ground to aim). `?spell=<visual id>`, `?quality=low`. Click a spell = it casts; Space / Enter / the "Cast again" pill on the stage recast; ground and area spells land where you click on the stage.
-**Next:** give Oathwild spells the new looks (Blizzard → `hailstorm`, a fire strike → `fire_pillar`, Meteor → `meteor_shower`… needs `spell-look.js` to call `kit.area` / `kit.emitter` for those rows); tune each visual in the live game camera; Wyrmroad and others can adopt it.
+**Next:** give more Oathwild spells the area looks (Fire Storm → a rain from a cloud, Thunderstorm → `thunderstorm` with the new cloud, a fire strike → `fire_pillar`… needs `spell-look.js` to call `kit.area` / `kit.emitter` for those rows); tune each visual in the live game camera; Wyrmroad and others can adopt it.
 **Next (recipes):** a recipe per Oathwild / Wyrmroad starter spell so a game swaps its hand-wired cast code for `playRecipe`; line and cone deliveries. **Parked:** server-driven bolts (`missile(…, { track })`, every Oathwild bolt) fly the server's path, so a volley's own curves show in the Lab and `kit.cast` only; soft particles (fading where a particle meets the ground — needs the depth texture); per-spell sounds (Sound Lab ids in the visual data).
 
 Layered, phased spell visuals for three.js games, after the owner's brief (2026-11-23, "more elaborate spell effects
@@ -18,6 +18,45 @@ like in WoW"):
 
 Builds on `avatar-3d/js/spellfx.js`: its element palettes (`ELEMENT_PALETTE`, `elementName`) are the kit's colours.
 spellfx.js is unchanged (Thousandvale and Farhold keep using it).
+
+## Sky storms: the cloud layer, server-placed drops, storm recipes (2026-12-04)
+
+Owner: *"I want some spells like blizzard to create a cloud above that rains down instead of a ground effect, and a
+similar meteor storm ability for another class in Oathwild."*
+
+- **`cloud` layer** (`js/spellkit.js` `Cloud`; any phase, usually `storm.layers`): a storm cloud hanging `y` m over the
+  effect's point, made of the kit's own pooled smoky particles (no new draw call or material): a dark belly, the body
+  and a paler top, turning round the centre (`swirl`), growing out from the middle over `form` s and reborn as they
+  fade so it billows; on stop nothing is reborn and it thins away. Fields: `rad` (1.1 × the effect radius), `y` (7),
+  `thick` (1.4), `puffs` (36), `size` [3, 5], `swirl` (0.35 rad/s), `form` (0.8 s), `color` (3 stops), `edge`,
+  `alpha` (0.75), `texs`, `wisps` (n trails hanging below), `glow` { color, alpha, count, rad, size } (light under
+  the belly, additive), `rift` { rad, count, size, sparks, color, core } (a ring of fire torn in the underside, a hot
+  core, sparks raining out). Height note: Oathwild's over-the-shoulder camera shows ~6–7.5 m over a spot 10–20 m
+  ahead in the top of the frame; 9 m was at its edge.
+- **Server-placed drops**: `kit.area(at, visual, { drops: false, mark })` lays no pieces of its own; the game calls
+  `handle.drop([x, z], { warn, mark })` per piece — a danger circle (`mark` m) fills on that spot for `warn` s and the
+  piece leaves the sky `drop.fall` s before it is full, landing as it fills. Marks are never thinned by the budget
+  (the pieces' looks are). `drop.marked: true` gives the kit's own evenly spread drops the same marks (the Lab, the
+  Range). New drop fields: `warn` (0.7), `mark` (1.5), `markKind`, `marked`.
+- **Visuals** (`tools/storm-visuals.mjs`, safe to run again; Oathwild's `blizzard` → `blizzard_storm`,
+  `meteor_storm` → `meteor_storm`):
+
+| id | what it looks like |
+|---|---|
+| `blizzard_storm` | a cold gust and the light dropping; a dark swirling snow cloud ~5.8 m up with wisps and a pale glow under it; snow drifting and ice shards streaking down out of it all over the circle; chips, a small ring and a puff where each lands; a faint frost rim and a frost patch slowly spreading; low mist |
+| `meteor_storm` | a flash high up as a rift tears open in a dark smoke cloud ~7.5 m up: a ring of fire turning in its underside, a hot core, sparks raining out, the ground lit orange; burning stones (core, flames, smoke, a flame ribbon) fall at a slant onto their marked spots; each lands in a blast, flames, sparks, rock chips, dust, a scorch, a ring and a small shake |
+
+- **Recipes** (`data/recipes.json`): delivery `storm` with a `storm` block { visual (must have a cloud layer), radius,
+  seconds (≥ 1.3), delay, drops: `even` (+ `tick`: the consumer hits the whole circle every tick s — Blizzard) |
+  `marked` (+ `pieces` { count, warn ≥ 0.25, radius < the storm's, sound, impactSound }: each piece on its own spot,
+  marked first — Meteor Storm), sound, shake }. `recipeTimeline` gives `storm`, `tick` / `mark` + `piece` steps;
+  `playRecipe(…, { spots(n, R, at) })` lets the consumer's rules pick the stones' spots and calls `onImpact(point, r,
+  { tick | piece, radius })` for each. Recipe Range: key 3 Blizzard (7 damage a tick under the cloud, 40% slow), key 4
+  Meteor Storm (10 stones, 30 damage in a 2.5 m blast).
+- Browser (2026-12-04, `node avatar-3d/spellkit/tools/range-storms.mjs`, desktop 1366×860 + phone 390×844): both storms cast in the Range, Blizzard 8 ticks, Meteor Storm 10 stones landing, 0 errors, no sideways scroll → `shots/range-storms/`. In Oathwild (its `tests/ui/storm-shots.mjs`): 4 storms at once peak ~2,170 pieces, ~55 spell draws, a phone-sized Low page held 16.7 ms a frame before and during.
+- Tests: `tests/recipes.test.js` 30 (+11: both storms ship with clouds and a rift, 9 broken copies caught — no cloud,
+  no storm phase, too short, no tick, a mark too short to dodge, a stone as big as the storm, no sound, bad drops, a
+  single marker — and the storm timeline); `spellkit-data` / `area-emitter` tests pass with the two new visuals.
 
 ## Presentation recipes + Recipe Range (2026-12-01)
 
@@ -82,6 +121,7 @@ Each piece names a Spell Kit visual, so one recipe can mix them (Fireball flies 
 | `tests/spellkit-data.test.js` | data + texture checks (`npm run test:unit`) |
 | `tests/spellkit-area-emitter.test.js` | the 2026-11-30 round: area + emitter data, budgets, validator, the four fixes, the pure logic |
 | `tools/area-emitter-visuals.mjs` | writes the area / emitter / child visuals and the four fixes into the game file (safe to run again) |
+| `tools/storm-visuals.mjs` | writes the two sky-storm visuals (cloud layer) into the game file and maps Oathwild's Blizzard / Meteor Storm to them (safe to run again) |
 | `tools/look.mjs` | screenshots of chosen spells mid-cast, desktop + phone, real GPU, with frame cost: `node avatar-3d/spellkit/tools/look.mjs hailstorm@2.5 frost_orb@1.8:orb` (`LOOK_QUALITY=low`) → `shots/look/` |
 | `tools/count-phases.mjs` | casts spells on a hand clock and counts the effects each starts (proves drops / children happen) |
 | `../tests/spellkit.spec.js` | browser checks: storm, budget, no shader compiles, dispose, phone layout |
@@ -116,7 +156,7 @@ kit.update(dt); camera.position.add(kit.shakeOffset) /* optional, undo after ren
 | `kit.shakeOn` | the game's camera-shake setting (false = `shake` layers do nothing) |
 | `kit.cast(visual, { caster, hands, target, at, dir, chain, weapon, tip, onPhase })` | a whole cast, phase by phase (the Lab and quick use) |
 | `kit.visualFor(spellId, { kind, element })` | the spells map, then `fallback['<kind>:<element>']`, then `fallback[kind]` |
-| `kit.area(at, visual, { radius, seconds, warn, dir, seed })` → `{ fx, stop(), plan }` | an AREA spell: the warning circle (a telegraph that fills, then flashes), the strike (the visual's `impact`), the lasting `storm.layers`, the falling pieces (`storm.drop`), then `storm.end` |
+| `kit.area(at, visual, { radius, seconds, warn, dir, seed, drops, mark })` → `{ fx, stop(), plan, drop(spot, { warn, mark }) }` | an AREA spell: the warning circle (a telegraph that fills, then flashes), the strike (the visual's `impact`), the lasting `storm.layers`, the falling pieces (`storm.drop`), then `storm.end` |
 | `kit.emitter(from, visual, { dir, at, targets, seconds })` → `{ fx, stop() }` | an EMITTER spell: a carrier (a moving orb / wheel, or a totem standing `at`) that shoots its child spell in a pattern every `every` s, then bursts (the visual's `impact` + `end.count` children) |
 | `kit.missile(…, { bend, layers })` | `bend` = this missile's own curve (`kit.bendFor(def, i, seed)`); `layers` replaces the travel layers (an area's falling pieces) |
 | `kit.update(dt)`, `kit.warm()`, `kit.stats()`, `kit.clear()`, `kit.dispose()`, `kit.wait(s)` | `stats()`: particles, glow/smoke split, budget, effects, draws, lights lit, births refused, objects borrowed |
@@ -213,6 +253,7 @@ spots when none). `from`: where children leave the carrier (a totem's top).
 | `sweep` | weapon trail between base and tip: `seconds`, `tex`; with `kit.swing`: `inner`, `phase` (radians behind — a second blade opposite = pi), `y` (lift), `lean` (a spin band's inner edge lower, m), `tilt` |
 | `light` | pooled point light: `intensity`, `range`, `flicker`, `y` |
 | `shake` | `strength`, `seconds` (trauma-style; `kit.shakeOffset` + `onShake`) |
+| `cloud` | a storm cloud / sky rift over the point: `rad`, `y`, `thick`, `puffs`, `size`, `swirl`, `form`, `color`, `edge`, `alpha`, `texs`, `wisps`, `glow {…}`, `rift {…}` (section "Sky storms" above) |
 
 Visual-level extras: `spin` `{ turns, seconds, height, reach, tail, inner }` — a full-turn `kit.swing` (Whirlwind)
 uses these instead of the caller's numbers (steady speed, the ring at `reach` x the radius). `travel.bend` `{ side, up,

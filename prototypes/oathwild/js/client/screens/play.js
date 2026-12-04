@@ -2,6 +2,7 @@
 // and the crosshair, spells with their ground indicators, interaction (talk, loot, open, use, shrines, revive), the HUD
 // and the windows the server opens. Entered from the world list with the server's 'enter' message.
 import { createLagMeter } from '../lagmeter.js';
+import { reachAt } from '../play/reach.js';
 import * as THREE from 'three';
 import { createAmbient } from '../render/ambient.js';
 import { dungeonAmbient } from '../render/dungeon-draw.js';
@@ -89,8 +90,8 @@ export async function show(app, { enter = null } = {}) {
   const handV = new THREE.Vector3();
   const cfx = createCasterFx(fx, {
     heightAt, looks: fx.looks,
-    handOf: id => {
-      const a = actors.get(id), bone = a?.body?.bones?.hand_r;
+    handOf: (id, off = false) => {
+      const a = actors.get(id), bone = a?.body?.bones?.[off ? 'hand_l' : 'hand_r'];
       if (bone && actors.shown?.(id) !== false) { bone.getWorldPosition(handV); return [handV.x, handV.y, handV.z]; }
       const u = S.units.get(id);
       return u ? [u.x, (u.y || heightAt(u.x, u.z)) + 1.3, u.z] : null;
@@ -371,7 +372,7 @@ export async function show(app, { enter = null } = {}) {
       case 'barrier': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], `+${fmt(e.amount)} shield`, 'heal'); if (e.ward) cfx.ward(e); break; }
       case 'attack': {      // a wand / tome / staff / sceptre's basic attack in its own style (js/rules/caster-attack.js)
         const u = S.units.get(e.who);
-        look.attack(e);                  // its own clip: a point-and-fire, a sceptre's swing, a placed style's push down
+        if (!e.off) look.attack(e);      // its own clip: a point-and-fire, a sceptre's swing, a placed style's push down (an off-hand wand's shot rides the same move)
         cfx.attack(e);
         if (e.who === me && e.shape !== 'bolt' && e.shape !== 'pool' && e.shape !== 'burst') app.sfx(e.shape === 'melee' ? 'melee.swing' : 'cast.start');
         break;
@@ -423,7 +424,9 @@ export async function show(app, { enter = null } = {}) {
       case 'zoneEnd': endPool(e.id); break;
       case 'mount': { const a = actors.get(e.who); if (a) actors.setMounted(a, !!e.on); if (e.who === me && e.thrown) app.toast('Thrown from your horse.', 'bad'); break; }
       case 'leash': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], 'Evade', 'miss'); break; }
-      case 'channelEnd': if (e.who === me) channelSlot = null; break;
+      case 'channelEnd': if (e.who === me) channelSlot = null; look.channelEnd(e); break;
+      // a Meteor Storm stone (js/rules/combat.js 'meteor'): its mark + the stone falling into it, the thud as it lands
+      case 'meteor': look.meteor(e); if (posOf(me) && Math.hypot(posOf(me)[0] - e.at[0], posOf(me)[2] - e.at[1]) < 30) later(e.land ?? 0.7, () => app.sfx('explosion.large')); break;
       // D3: the server's wind-up / channel for me names the spell on the cast bar (the timing comes from the prediction)
       case 'castStart': case 'channel': if (e.who === me && !pred.state.cspell) pred.state.cspell = e.spell; break;
       default: break;
@@ -494,7 +497,12 @@ export async function show(app, { enter = null } = {}) {
   }
   function stopAim() { aimFx?.h.stop(); aimFx = null; windFx?.stop(); windFx = null; S.aimingSlot = null; }
   function cast(slot) {
-    const at = aim ? [aim.point.x, aim.point.y, aim.point.z] : null;
+    let at = aim ? [aim.point.x, aim.point.y, aim.point.z] : null;
+    // report #257: an exploding ball (Fireball) flies as far as the camera's pitch says, not just to where the
+    // crosshair meets the ground under a downward-looking camera (js/client/play/reach.js); a foe under the crosshair
+    // is still hit where it stands
+    const crow = at && !aim.unit ? rowOf(slotSpell(slot)) : null;
+    if (crow?.explode && crow.shape === 'bolt') { at = reachAt(at, { x: pred.state.x, z: pred.state.z }, aim.dir, cam.state.pitch, crow.range || 30); at[1] = heightAt(at[0], at[2]); }
     pending = { slot, at, held: false };
     predictCast(slot);
   }
@@ -1036,6 +1044,8 @@ export async function show(app, { enter = null } = {}) {
   }
   const lerpAngle = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
   // the lag recorder (owner 2026-11-26: stalls on desktop) — ☰ → Send a lag report; every bug report carries its summary
+  // every shader of this place built before its first frame (lag reports #245 / #261; place.js preparePlace)
+  await preparePlace(app, [ambient.ready]);
   const lag = app.lag = createLagMeter({ ...app, play: { me: () => pred?.state ?? null } }, view);
   if (/[?&]camera\b/.test(location.search)) setTimeout(() => app.cameraTuner?.open(), 800);   // ?camera opens the camera tuner
   raf = requestAnimationFrame(frame);

@@ -3419,10 +3419,9 @@
   },
   "lightning_strike": {
    "name": "Lightning Strike",
-   "cast": 1,
    "shape": "ground",
    "element": "lightning",
-   "mult": 1.47,
+   "mult": 1.96,
    "range": 30,
    "radius": 3,
    "delay": 0.25,
@@ -3557,6 +3556,34 @@
     {
      "id": "burn",
      "seconds": 6
+    }
+   ]
+  },
+  "meteor_storm": {
+   "name": "Meteor Storm",
+   "cast": 1.5,
+   "shape": "ground",
+   "element": "fire",
+   "mult": 1.4,
+   "range": 28,
+   "radius": 7,
+   "delay": 0.3,
+   "repeats": 14,
+   "repeatEvery": 0.25,
+   "scatter": {
+    "radius": 3,
+    "warn": 0.7
+   },
+   "cooldown": 28,
+   "mp": 26,
+   "knock": {
+    "push": 2,
+    "down": 0.6
+   },
+   "statuses": [
+    {
+     "id": "burn",
+     "seconds": 4
     }
    ]
   },

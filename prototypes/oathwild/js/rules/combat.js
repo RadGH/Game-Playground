@@ -35,7 +35,7 @@ import {
 import { sheetOf, farholdGear } from './sheet.js';
 import * as Gear from './item-powers.js';
 import { castRow, barFor, formName } from './classes.js';
-import { targetKind, powerFrom, chargeLength } from './spells.js';
+import { targetKind, powerFrom, chargeLength, scatterPlan } from './spells.js';
 import { applyAura, tickAuras, control, removeAura, auraList } from './auras.js';
 import { killXp, addXp, pendingLevels } from './levels.js';
 import { noticeRange, gainSkill, hasPerk } from './skills-use.js';
@@ -476,6 +476,7 @@ function basicAttack(world, u, input) {
   if (u.kind === 'player') Gear.onSwing(world, u);            // "every swing returns x mana"
   if (weapon?.weaponCategory === 'magic' && s.caster) {
     casterAttack(world, u, { dir, at: input.attackAt || null, power, haste: haste + (s.castSpeedPct || 0) / 100 }, CASTER_OPS);
+    offWand(world, u, dir, input.attackAt || null, power, 0.15);
     return;
   }
   if (weapon?.ranged) {
@@ -508,6 +509,14 @@ function basicAttack(world, u, input) {
     const os = strikeAt(off, 0);
     schedule(world, contact + 0.15, { type: 'cone', caster: u.id, row: { ...row, mult: (os.damage || 1) * OFFHAND_DAMAGE * power, reach: Math.max(os.reach, row.reach) }, dir, powerRange: s.offhand, basic: true });
   }
+  offWand(world, u, dir, input.attackAt || null, power, contact + 0.15);
+}
+
+/** Report #238: a wand in the off hand fires its own style `after` s after the main hand's attack, for the off hand's
+ *  share (OFFHAND_DAMAGE) — never a rider-giving tome / orb / focus, which add to the main hand instead (riderFor). */
+function offWand(world, u, dir, at, power, after) {
+  if (!u.sheet?.offCaster) return;
+  schedule(world, after, { type: 'casterOff', caster: u.id, dir: { x: dir.x, z: dir.z }, at, power });
 }
 
 // ---------------------------------------------------------------- spells
@@ -600,7 +609,10 @@ export function castSpell(world, u, spellId, { aim = null, at = null, held = fal
   const powerRange = spellPowerRange(rules, s, row);
   const kind = targetKind(row);
   const origin = { x: u.x, z: u.z };
-  emit(world, { t: 'cast', who: u.id, spell: spellId, rank: row.rank, kind, dir: [dir.x, dir.z], at: at ? [at[0], at[2] ?? at[1]] : null });
+  // `r` / `sec`: a placed spell's true radius and how long its pulses last (Blizzard's storm cloud, Meteor Storm's sky
+  // rift), so every client draws the caster's rank, not its own rank-1 copy of the row
+  const placed = row.shape === 'ground' && (row.repeats || 1) > 1;
+  emit(world, { t: 'cast', who: u.id, spell: spellId, rank: row.rank, kind, dir: [dir.x, dir.z], at: at ? [at[0], at[2] ?? at[1]] : null, ...(placed ? { r: row.radius, sec: Math.round(((row.delay || 0) + (row.repeats || 1) * (row.repeatEvery || 0.5) + (row.scatter?.warn || 0)) * 100) / 100 } : {}) });
 
   // whatever the shape, a few things always happen on the caster
   if (row.selfBuff) applyAura(rules, u, `buff_${spellId}`, { over: { kind: 'buff', element: row.element, ...row.selfBuff }, source: u.id, spell: spellId, bonusSeconds: row.bonusSeconds || 0 });
@@ -625,6 +637,13 @@ export function castSpell(world, u, spellId, { aim = null, at = null, held = fal
     case 'ground': {
       const p = groundPoint(u, dir, at, row.range || 20);
       const reps = row.repeats || 1;
+      if (row.scatter) {
+        // Meteor Storm (2026-12-04): each piece on its OWN spot inside the area, chosen here by the server; its mark
+        // goes out `warn` s before it lands ('meteor' event), so the spot is readable and fair for whoever stands there
+        const spots = scatterPlan(reps, row.radius || 6, world.rng, (row.scatter.radius || 2) * 0.35);
+        for (let i = 0; i < reps; i++) schedule(world, (row.delay || 0) + i * (row.repeatEvery || 0.3), { type: 'meteor', caster: u.id, row, at: { x: p.x + spots[i][0], z: p.z + spots[i][1] }, i, ...ctx });
+        break;
+      }
       for (let i = 0; i < reps; i++) schedule(world, (row.delay || 0) + i * (row.repeatEvery || 0.5), { type: 'area', caster: u.id, row, at: p, ...ctx, first: i === 0 });
       break;
     }
@@ -694,7 +713,17 @@ function stepPending(world) {
     if (!u || !u.alive) continue;
     const ctx = { powerRange: j.powerRange, spell: j.spell, basic: j.basic, vis: j.vis, cx: j.cx };
     if (j.type === 'heal') { const a = world.units.get(j.to); if (a) healUnit(world, u, a, j.row, ctx); continue; }   // a heal over time's pulse (D3)
+    // a scattered storm's piece: the mark now (every client draws a circle filling for `warn` s and the piece falling
+    // into it), the blast when it lands — on the spot, `scatter.radius` round, whoever stands there then
+    if (j.type === 'meteor') {
+      const sc = j.row.scatter, warn = sc.warn || 0;
+      emit(world, { t: 'meteor', who: u.id, spell: j.spell, at: [Math.round(j.at.x * 100) / 100, Math.round(j.at.z * 100) / 100], r: sc.radius || 2, land: warn, i: j.i });
+      schedule(world, warn, { ...j, type: 'meteorHit' });
+      continue;
+    }
+    if (j.type === 'meteorHit') { aroundHit(world, u, { ...j.row, radius: j.row.scatter.radius || 2 }, j.at, ctx); continue; }
     if (j.chan && (j.type === 'line' || j.type === 'cone')) j.dir = aimDir(u);   // a channelled beam follows where you aim now
+    if (j.type === 'casterOff') { if (u.sheet?.offCaster) casterAttack(world, u, { dir: j.dir, at: j.at, power: j.power, echo: { mult: OFFHAND_DAMAGE }, plan: u.sheet.offCaster }, CASTER_OPS); continue; }
     if (j.type === 'casterEcho') { if (u.sheet?.caster) casterAttack(world, u, { dir: j.dir, at: j.at, power: j.power, echo: { mult: j.mult } }, CASTER_OPS); continue; }
     if (j.type === 'area') {
       if (j.row.mult) aroundHit(world, u, j.row, j.at, ctx);

@@ -1,7 +1,7 @@
 // Spell Kit data rules, with no three.js import so Node tests and tools can use them too.
 // validateVisuals(data, { sprites, maps }) → [problem, …] (empty = fine). The kit runs it at load and warns.
 
-export const LAYER_TYPES = ['emitter', 'flipbook', 'decal', 'shell', 'mesh', 'light', 'shake', 'ribbon', 'trail', 'arc', 'sweep'];
+export const LAYER_TYPES = ['emitter', 'flipbook', 'decal', 'shell', 'mesh', 'light', 'shake', 'ribbon', 'trail', 'arc', 'sweep', 'cloud'];   // cloud: a storm cloud / sky rift over an area (2026-12-04)
 // point: drawn at each point of the spell's true shape (kit.spread); area: once at the real radius
 // storm: an area spell's lasting layers (kit.area); emit: an emitter spell's carrier layers (kit.emitter)
 export const PHASES = ['windup', 'release', 'travel', 'impact', 'point', 'area', 'linger', 'aura', 'beam', 'sweep', 'storm', 'emit', 'ghost'];   // ghost: a ghost weapon falling onto the spot (Oathwild #199)
@@ -58,7 +58,7 @@ export function validateVisuals(data, tex = null) {
       if (L.shape && type === 'shell' && !SHELLS.includes(L.shape)) out.push(`${at}: unknown shell shape ${L.shape}`);
       if (type === 'mesh' && L.kind && !MESHES.includes(L.kind)) out.push(`${at}: unknown mesh ${L.kind}`);
       for (const t of [L.tex, ...(L.texs || [])].filter(Boolean)) {
-        const sprite = type === 'emitter' || type === 'flipbook';
+        const sprite = type === 'emitter' || type === 'flipbook' || type === 'cloud';
         if (!texOk(t, sprite ? 'sprite' : 'map')) out.push(`${at}: no ${sprite ? 'particle sprite' : 'texture'} ${t}`);
       }
       for (const c of [].concat(L.color ?? [], L.edge ?? [])) if (typeof c === 'string' && !COLOR.test(c)) out.push(`${at}: colour ${c} is not a palette name or #rrggbb`);

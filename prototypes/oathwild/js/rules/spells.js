@@ -21,6 +21,9 @@ export const SUPPORTED = Object.freeze(new Set([
   'execute', 'pen', 'critBonus', 'petPower', 'bonusSeconds', 'statusStrength', 'explode', 'blink', 'formOnly',
   // D3 casting (js/rules/casting.js): `cast` = seconds of wind-up; `channel: true` = the repeats only land while you channel
   'cast',
+  // 2026-12-04 Meteor Storm: `scatter` = each of the repeats lands on its OWN spot inside `radius` (picked by the
+  // server, scatterPlan below) with a small blast `scatter.radius`, marked on the ground `scatter.warn` s before
+  'scatter',
 ]));
 /** Sub-fields kept inside the nested blocks (the rest is dropped the same way). */
 const SUB = {
@@ -35,6 +38,7 @@ const SUB = {
   revive: ['share'],
   execute: ['below', 'mult'],
   explode: ['radius'],
+  scatter: ['radius', 'warn'],
   ricochet: ['bounces', 'range', 'keep'],
   selfBuff: ['name', 'seconds', 'damage', 'resist', 'haste', 'move', 'armor', 'dealLess', 'takeMore', 'healPerSecond'],
   form: ['id', 'name', 'group', 'toggle', 'seconds', 'body', 'stats', 'basic', 'pack', 'skills'],
@@ -296,3 +300,23 @@ export function rowScore(row) {
   s += (row.applies?.length || 0) + (row.pierce || 0) + (row.critBonus || 0);
   return s;
 }
+
+/**
+ * Where a scattered storm's pieces land (Meteor Storm, 2026-12-04): `n` spots inside a circle of `radius` round 0,0,
+ * even over the circle (a golden-angle spiral with a little jitter) but visited out of order in time, so the pieces
+ * hop near / far / near instead of sweeping round, and no second clumps on one side. `edge` keeps the spots that far
+ * inside the rim. `rng` = the world's random source: the server decides, clients draw the spots it sends ('meteor'
+ * events). Returns [[dx, dz], …] in landing order.
+ */
+export function scatterPlan(n, radius, rng, edge = 0) {
+  const out = [], R = Math.max(0.5, radius - edge), golden = Math.PI * (3 - Math.sqrt(5)), a0 = rng() * Math.PI * 2;
+  const step = n > 2 ? [5, 7, 3, 11, 13].find(k => gcd(k, n) === 1 && k < n) || 1 : 1;
+  for (let i = 0; i < n; i++) {
+    const k = (i * step) % n;   // spiral slot k: share of the radius sqrt(k / n) — an even spread over the area
+    const f = Math.min(1, Math.sqrt((k + 0.2 + rng() * 0.6) / n));
+    const a = a0 + k * golden + (rng() - 0.5) * 0.6;
+    out.push([Math.round(Math.sin(a) * f * R * 100) / 100, Math.round(Math.cos(a) * f * R * 100) / 100]);
+  }
+  return out;
+}
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);

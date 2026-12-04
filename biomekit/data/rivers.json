@@ -1,0 +1,132 @@
+{
+  "_about": "Biome Kit river STYLES (README 'Rivers'): how a river looks in a biome, as data any river drawer can read (the Net Kit's rivers, a game's own water, the coming shared water kit K9). Nothing here says HOW the water surface is drawn. `water`: colours and numbers for the surface — `shallow` / `deep` = the colour at the edge and in the middle (sRGB hex), `murk` 0..1 = how cloudy (0 = see the bed, 1 = nothing), `milk` 0..1 = glacial rock flour (pale, opaque blue), `foam` 0..1 = white water over stones, `flow` = surface speed m/s, `ripple` 0..1 = how choppy, `scum` 0..1 = duckweed and scum in slack water. `bank`: the ground along the water — `texture` = a painted bank picture (textures/<id>.webp), `surface` = the nearest Biome Kit ground surface (data/biomes.json surfaces, for a game's terrain shader), `color` = its tint, `width` = metres of bank from the water line, `wet` = metres of darker wet ground at the edge. `bed`: the river floor seen through the water — `texture`, `color`. `decor`: bank and water decorations — `kind` = a Biome Kit prop (data/props.json) or `tree` = a Tree Kit species (ferns), `zone` = water (on the surface, slack water near the bank) | shallows (standing in the shallow water) | edge (the water line, ±1 m) | bank (on the bank), `per` = how many per 100 m of river, per side, `size` in metres, `cluster` [min, max] and `spread` m as in biomes.json, `moss` for rocks. `shallows`: `width` = metres of shallow water from each bank, `depth` m there, `riffles` 0..1 = stony foamy stretches, `ford` = the kind of crossing that suits this river (a Net Kit / House Kit bridge kind: ford, stepping stones). `biomes`: which style each biome's rivers wear (anything not listed: `default`).",
+  "default": "lowland",
+  "styles": {
+    "mountain_stream": {
+      "label": "Clear mountain stream",
+      "about": "Fast clear water over a bed of rounded pebbles, foam round mossy boulders, ferns on the banks.",
+      "water": { "shallow": "#8fd0c4", "deep": "#2e7487", "murk": 0.08, "milk": 0, "foam": 0.65, "flow": 1.6, "ripple": 0.7, "scum": 0 },
+      "bank": { "texture": "bank_pebbles", "surface": "gravel", "color": "#9a958a", "width": 3, "wet": 0.8 },
+      "bed": { "texture": "bank_pebbles", "color": "#8c8c84" },
+      "decor": [
+        { "kind": "river_stones", "zone": "shallows", "per": 9, "size": [1.2, 2.4] },
+        { "kind": "boulder", "zone": "shallows", "per": 2.5, "size": [1.0, 2.0], "moss": 0.5 },
+        { "kind": "mossy_boulder", "zone": "bank", "per": 3, "size": [1.2, 2.4], "moss": 0.9 },
+        { "kind": "pebble", "zone": "edge", "per": 30, "size": [0.12, 0.25], "cluster": [3, 8], "spread": 1.2 },
+        { "kind": "stone", "zone": "edge", "per": 8, "size": [0.3, 0.6], "cluster": [1, 3], "spread": 1.5 },
+        { "tree": "fern_clump", "zone": "bank", "per": 7, "size": [0.7, 1.1], "cluster": [1, 3], "spread": 1.5 },
+        { "kind": "driftwood", "zone": "edge", "per": 0.8, "size": [1.5, 2.6] }
+      ],
+      "shallows": { "width": 1.8, "depth": 0.25, "riffles": 0.8, "ford": "stepping" }
+    },
+    "forest_brook": {
+      "label": "Woodland brook",
+      "about": "A slow tea-brown brook under the trees: mossy stones, ferns, fallen wood and the odd lily.",
+      "water": { "shallow": "#8a9c6c", "deep": "#2c3f30", "murk": 0.35, "milk": 0, "foam": 0.25, "flow": 0.6, "ripple": 0.3, "scum": 0.1 },
+      "bank": { "texture": "bank_mud", "surface": "forest_floor", "color": "#6a5a3e", "width": 2.5, "wet": 0.7 },
+      "bed": { "texture": "bank_pebbles", "color": "#6e6352" },
+      "decor": [
+        { "kind": "mossy_boulder", "zone": "edge", "per": 4, "size": [1.0, 2.0], "moss": 1 },
+        { "kind": "river_stones", "zone": "shallows", "per": 5, "size": [1.0, 2.0], "moss": 0.4 },
+        { "tree": "fern_clump", "zone": "bank", "per": 12, "size": [0.7, 1.2], "cluster": [2, 4], "spread": 1.5 },
+        { "tree": "story_fern_a", "zone": "bank", "per": 4, "size": [0.6, 1.0] },
+        { "kind": "driftwood", "zone": "edge", "per": 1.5, "size": [1.8, 3.2] },
+        { "kind": "reeds", "zone": "edge", "per": 3, "size": [1.2, 1.7] },
+        { "kind": "lily_pads", "zone": "water", "per": 1.2, "size": [0.8, 1.4] },
+        { "kind": "stone", "zone": "edge", "per": 6, "size": [0.3, 0.6], "cluster": [1, 3], "spread": 1.5, "moss": 0.6 }
+      ],
+      "shallows": { "width": 1.4, "depth": 0.3, "riffles": 0.3, "ford": "stepping" }
+    },
+    "lowland": {
+      "label": "Muddy lowland river",
+      "about": "A wide slow brown river: mud banks, reeds and cattails in the shallows, lily pads in the slack water, driftwood.",
+      "water": { "shallow": "#8f8152", "deep": "#4a4a32", "murk": 0.72, "milk": 0, "foam": 0.12, "flow": 0.5, "ripple": 0.25, "scum": 0.15 },
+      "bank": { "texture": "bank_mud", "surface": "mud", "color": "#6c5a40", "width": 3.5, "wet": 1.2 },
+      "bed": { "texture": "bank_mud", "color": "#5a4a36" },
+      "decor": [
+        { "kind": "reeds", "zone": "shallows", "per": 14, "size": [1.4, 2.2], "cluster": [2, 5], "spread": 2 },
+        { "kind": "cattails", "zone": "edge", "per": 9, "size": [1.4, 2.1], "cluster": [2, 4], "spread": 1.5 },
+        { "kind": "lily_pads", "zone": "water", "per": 5, "size": [1.2, 2.2], "cluster": [1, 3], "spread": 2.5 },
+        { "kind": "driftwood", "zone": "edge", "per": 2, "size": [2.0, 4.0] },
+        { "kind": "grass_tuft", "zone": "bank", "per": 30, "size": [0.6, 0.9], "tone": "#7d9c45", "cluster": [2, 5], "spread": 2 },
+        { "kind": "stone", "zone": "edge", "per": 3, "size": [0.3, 0.5] },
+        { "kind": "puddle_ring", "zone": "bank", "per": 1.5, "size": [0.9, 1.4] }
+      ],
+      "shallows": { "width": 2.5, "depth": 0.4, "riffles": 0.1, "ford": "ford" }
+    },
+    "swamp": {
+      "label": "Swamp channel",
+      "about": "Still brown-green water thick with duckweed and lilies, black mud, cattails and mossy slate.",
+      "water": { "shallow": "#5e6232", "deep": "#252a1a", "murk": 0.88, "milk": 0, "foam": 0.03, "flow": 0.15, "ripple": 0.08, "scum": 0.6 },
+      "bank": { "texture": "bank_mud", "surface": "mud", "color": "#4a4030", "width": 3, "wet": 1.5 },
+      "bed": { "texture": "bank_mud", "color": "#3a3226" },
+      "decor": [
+        { "kind": "lily_pads", "zone": "water", "per": 16, "size": [1.2, 2.4], "cluster": [2, 5], "spread": 3 },
+        { "kind": "cattails", "zone": "shallows", "per": 14, "size": [1.5, 2.2], "cluster": [2, 6], "spread": 2 },
+        { "kind": "reeds", "zone": "edge", "per": 10, "size": [1.3, 2.0], "cluster": [2, 4], "spread": 1.5 },
+        { "kind": "mossy_boulder", "zone": "edge", "per": 2, "size": [1.0, 2.0], "moss": 1 },
+        { "kind": "driftwood", "zone": "shallows", "per": 1.5, "size": [2.0, 3.5] },
+        { "tree": "fern_clump", "zone": "bank", "per": 4, "size": [0.7, 1.0] }
+      ],
+      "shallows": { "width": 3, "depth": 0.5, "riffles": 0, "ford": "ford" }
+    },
+    "glacial": {
+      "label": "Glacial meltwater",
+      "about": "Milky ice-blue water rushing over grey gravel, frost-split granite and the odd block of ice.",
+      "water": { "shallow": "#b2e2ea", "deep": "#3d93b8", "murk": 0.4, "milk": 0.55, "foam": 0.7, "flow": 1.9, "ripple": 0.75, "scum": 0 },
+      "bank": { "texture": "bank_gravel", "surface": "gravel", "color": "#9aa0a4", "width": 3.5, "wet": 0.6 },
+      "bed": { "texture": "bank_gravel", "color": "#8e969c" },
+      "decor": [
+        { "kind": "boulder", "zone": "shallows", "per": 3, "size": [1.0, 2.2] },
+        { "kind": "river_stones", "zone": "shallows", "per": 6, "size": [1.2, 2.2] },
+        { "kind": "ice_chunk", "zone": "edge", "per": 1.5, "size": [0.8, 1.6] },
+        { "kind": "scree_patch", "zone": "bank", "per": 2.5, "size": [1.6, 3] },
+        { "kind": "stone", "zone": "edge", "per": 10, "size": [0.3, 0.7], "cluster": [1, 3], "spread": 1.5 },
+        { "kind": "pebble", "zone": "edge", "per": 25, "size": [0.12, 0.25], "cluster": [3, 8], "spread": 1.2 }
+      ],
+      "shallows": { "width": 2, "depth": 0.3, "riffles": 0.9, "ford": "stepping" }
+    },
+    "desert_wash": {
+      "label": "Desert wash",
+      "about": "A thin green-blue stream down a wide pale sand and gravel bed, sandstone stones and bleached driftwood.",
+      "water": { "shallow": "#9fcab2", "deep": "#3f8a82", "murk": 0.25, "milk": 0.1, "foam": 0.3, "flow": 0.9, "ripple": 0.4, "scum": 0 },
+      "bank": { "texture": "bank_gravel", "surface": "sand", "color": "#d2b48a", "width": 5, "wet": 0.6 },
+      "bed": { "texture": "bank_pebbles", "color": "#b89c78" },
+      "decor": [
+        { "kind": "stone", "zone": "edge", "per": 8, "size": [0.3, 0.7], "cluster": [1, 3], "spread": 1.5 },
+        { "kind": "pebble", "zone": "bank", "per": 25, "size": [0.12, 0.25], "cluster": [3, 8], "spread": 1.5 },
+        { "kind": "driftwood", "zone": "bank", "per": 1.5, "size": [1.5, 3] },
+        { "kind": "dry_grass", "zone": "bank", "per": 8, "size": [0.7, 1.0], "cluster": [1, 3], "spread": 1.5 },
+        { "kind": "reeds", "zone": "edge", "per": 3, "size": [1.1, 1.6] }
+      ],
+      "shallows": { "width": 2, "depth": 0.15, "riffles": 0.4, "ford": "ford" }
+    },
+    "tropical": {
+      "label": "Jungle river",
+      "about": "Warm green water between red-brown mud banks, lilies and reeds at the edge, ferns and dark mossy slate.",
+      "water": { "shallow": "#6aa88e", "deep": "#1f564e", "murk": 0.6, "milk": 0, "foam": 0.15, "flow": 0.7, "ripple": 0.25, "scum": 0.2 },
+      "bank": { "texture": "bank_mud", "surface": "mud", "color": "#7a5236", "width": 3, "wet": 1.0 },
+      "bed": { "texture": "bank_mud", "color": "#5a4030" },
+      "decor": [
+        { "kind": "lily_pads", "zone": "water", "per": 6, "size": [1.2, 2.2], "cluster": [1, 3], "spread": 2 },
+        { "kind": "reeds", "zone": "edge", "per": 8, "size": [1.4, 2.2], "cluster": [2, 4], "spread": 1.5 },
+        { "tree": "fern_clump", "zone": "bank", "per": 14, "size": [0.8, 1.3], "cluster": [2, 4], "spread": 1.5 },
+        { "kind": "mossy_boulder", "zone": "edge", "per": 2, "size": [1.0, 2.0], "moss": 1 },
+        { "kind": "driftwood", "zone": "edge", "per": 1.5, "size": [2.0, 3.5] }
+      ],
+      "shallows": { "width": 2, "depth": 0.4, "riffles": 0.1, "ford": "ford" }
+    }
+  },
+  "biomes": {
+    "temperate_deciduous": "forest_brook", "temperate_mixed": "forest_brook", "boreal_taiga": "mountain_stream", "temperate_rainforest": "forest_brook",
+    "mediterranean": "desert_wash", "savanna": "lowland", "tropical_rainforest": "tropical", "tropical_dry": "desert_wash",
+    "desert_xeric": "desert_wash", "swamp_wetland": "swamp", "mangrove_coast": "swamp", "alpine_treeline": "mountain_stream",
+    "riparian": "lowland", "orchard": "lowland", "citrus_grove": "lowland", "olive_grove": "desert_wash", "autumn_deciduous": "forest_brook",
+    "elder_grove": "forest_brook", "meadow": "lowland", "hills": "mountain_stream", "shrubland": "desert_wash", "moor": "mountain_stream",
+    "tundra": "glacial", "glacier": "glacial", "sand_desert": "desert_wash", "badlands": "desert_wash", "fen": "swamp", "beach": "lowland",
+    "sea_cliffs": "mountain_stream", "mountain_rock": "mountain_stream", "snow_peaks": "glacial", "volcanic_ashlands": "glacial",
+    "fey_glade": "forest_brook", "mushroom_forest": "swamp", "crystal_fields": "mountain_stream", "haunted_marsh": "swamp", "ash_plain": "desert_wash",
+    "blighted_wood": "swamp", "gloom_hills": "mountain_stream", "sky_meadow": "mountain_stream", "ruin_desert": "desert_wash", "tide_shore": "lowland",
+    "spirit_wood": "forest_brook", "bone_fields": "desert_wash", "petrified_forest": "desert_wash", "frostwood": "glacial"
+  }
+}

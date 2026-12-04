@@ -40,7 +40,9 @@ export default {
       ranks: ranks({ radius: 2 }, { repeats: 4 }),
     },
     lightning_strike: {
-      name: 'Lightning Strike', cast: 1.0, shape: 'ground', element: 'lightning', mult: 2.1, range: 30, radius: 3, delay: 0.25,
+      // report #242 (owner 2026-12-04, instead of #237): no wind-up — it goes off the moment you press and the bolt
+      // strikes 0.25 s later. Losing the 1 s cast's x2 power (casting.js castPower) is half paid back: mult 2.1 -> 2.8
+      name: 'Lightning Strike', shape: 'ground', element: 'lightning', mult: 2.8, range: 30, radius: 3, delay: 0.25,
       cooldown: 8, mp: 10, knock: { push: 1.5, down: 1.5 },
       ranks: ranks({ radius: 1 }, { repeats: 2, repeatEvery: 0.4 }),
     },

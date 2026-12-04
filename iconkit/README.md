@@ -1,6 +1,6 @@
 # Icon Kit
 
-**Status:** prototype, round 3 (2026-11-27); 2026-11-28: the old icon sets retrofitted; 2026-12-01: the **Coverage** tab (below) — per game, which icons are authored art, legacy glyphs or generic fallbacks, and which pictures repeat on a hotbar (Oathwild, Wyrmroad). Round 3: the one passive look (no frame, soft faded edge, like a buff), items (square silver frame tinted by rarity — rings and necklaces too, owner 2026-11-27, dark plate, item glyph, quality gem, states, stack count, `itemIconFor`, Items tab), and the round-3 batch importer. **Oathwild uses the kit** (hairline frame in the class colour; passives; bag / loot / shop items). Codex's round-3 art (matrix glyphs, one glyph per named spell, item pictures, item frames) is imported as batches land. **Play:** `iconkit/` on the playground (8401 dev / 8400 stable). **Next:** paint the Coverage tab's generic list (Oathwild's 59 generic item bases first, then the Necromancer bar where 9 spells share one bone glyph); add a Larkfield adapter once that game has data files; re-run the import as the remaining r3 batches finish, look at each batch on the Items and Glyph matrix tabs. **Parked:** a second frame style (iron / silver), animated cooldown in the canvas renderer.
+**Status:** prototype, round 4 (2026-12-04): the **ability library** (below) — 215 drawn icons, one per ability concept, Oathwild maps every ability to its own (no repeats). Round 3 (2026-11-27); 2026-11-28: the old icon sets retrofitted; 2026-12-01: the **Coverage** tab (below) — per game, which icons are authored art, legacy glyphs or generic fallbacks, and which pictures repeat on a hotbar (Oathwild, Wyrmroad). Round 3: the one passive look (no frame, soft faded edge, like a buff), items (square silver frame tinted by rarity — rings and necklaces too, owner 2026-11-27, dark plate, item glyph, quality gem, states, stack count, `itemIconFor`, Items tab), and the round-3 batch importer. **Oathwild uses the kit** (hairline frame in the class colour; passives; bag / loot / shop items). Codex's round-3 art (matrix glyphs, one glyph per named spell, item pictures, item frames) is imported as batches land. **Play:** `iconkit/` on the playground (8401 dev / 8400 stable). **Next:** a Wyrmroad map onto the ability library; passives in the same small-size style; paint the Coverage tab's generic item list (Oathwild's 59 generic item bases); add a Larkfield adapter once that game has data files; re-run the import as the remaining r3 batches finish, look at each batch on the Items and Glyph matrix tabs. **Parked:** a second frame style (iron / silver), animated cooldown in the canvas renderer.
 
 Layered spell and ability icons, in the style of early-2000s RTS spell buttons, that any game can use. The owner asked for this on 2026-11-27: "spell icons like warcraft 3 style, but with customizable icon backgrounds … a subtle color and background change based on the class … a consistent border overlay, square or circular options, with glow, glyph, background layers", plus a tool to review every icon in the games.
 
@@ -59,6 +59,32 @@ Read-only: the adapters import / fetch the games' files and write nothing.
   generic: no painting for that base), 1 generic repeat (Witch Hunter: Holy Arrow / Silver Slash) and 26 same-picture
   repeats (Necromancer: 9 spells on the bone glyph). Wyrmroad 318 things: every gear base drawn from its model, every
   spell, move and button has its own line glyph (legacy — no kit art), no repeats.
+
+## Ability library: one icon per ability (round 4, 2026-12-04)
+
+Owner: *"a distinct icon for every ability … a lot of icons are too detailed for how small they are."* The library is
+**215 icons named by concept** (`fire-bolt`, `frost-nova`, `bone-spear`, `shield-bash`…), not by any game's ids, so
+a future game reuses them by writing a map.
+
+- **Style:** [docs/icon-style.md](docs/icon-style.md) — the short rule set for icons that read at 32–48 px: one bold
+  subject, thick dark outline, 2–3 colours plus the element colour, one light and one shadow band, no texture, no
+  tiny bits. Colour families per element / school (fire, frost, arcane, holy, shadow, nature, lightning, poison, bone,
+  blood, song, time, star, clockwork).
+- **Made in code**, as vector shapes: `tools/abilities/draw.js` (outline + flat 3-band shading), `motifs.js` (≈90
+  shapes: weapons, creatures, elements, effects like burst / ring / speed lines / leap arc / spin), `library.js` (the
+  215 icons). `node iconkit/tools/make-abilities.mjs` → `layers/abilities/<id>.svg` + `data/abilities.json`. No paid
+  images; at 32 px these beat the paintings (crisp, same style everywhere).
+- **Per-game maps:** `data/ability-maps/<game>.json` `{ map: { <game ability id>: <library id> } }`, listed in
+  `abilities.json` `maps` (the build script finds them). `loadKit()` reads them; `kit.iconFor(row, cls, { game })` picks
+  the mapped icon first (glyph id `ability:<id>`, `match: 'named'`). A game without a map keeps the old name matcher.
+  `kit.abilityFor(game, id)`, `kit.abilities` (rows).
+- **Oathwild:** every ability on every class tree (215, including Blizzard and Meteor Storm) has its own icon;
+  `icons.js` and the Coverage adapter pass `game: 'oathwild'`. Coverage: every spell authored, zero repeats.
+- **Contact sheets** (`node iconkit/tools/ability-sheets.mjs`, takes the browser lock) → `shots/abilities/`:
+  `library-full.png` (128 px with names), `library-48.png` and `library-32.png` (drawn at 256 and shrunk — the check
+  for mush), `oathwild-bars.png` (every class bar as the game draws it), `before-after.png`.
+- **Test:** `tests/abilities.test.js` — library rows and files, maps point at real icons and never reuse one, every
+  Oathwild class-tree ability has an icon, none shared, Coverage all authored with no bar repeats.
 
 ## The layer model
 
@@ -169,7 +195,7 @@ The "Painted / Drawn" switch in the top bar flips every tab between the Codex ar
 ## Checks
 
 ```sh
-node --test iconkit/tests/iconkit.test.js iconkit/tests/coverage.test.js   # also in npm run test:unit (on Windows name the files; the folder form fails)
+node --test iconkit/tests/iconkit.test.js iconkit/tests/coverage.test.js iconkit/tests/abilities.test.js   # also in npm run test:unit (on Windows name the files; the folder form fails)
 flock /tmp/oathwild-browser.lock node iconkit/tools/shots.mjs         # every tab, desktop + 360x740 phone → iconkit/shots/
 ```
 

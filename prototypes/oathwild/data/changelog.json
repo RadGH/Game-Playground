@@ -1,6 +1,21 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-sky-storms",
+   "date": "2026-12-04",
+   "title": "Storms from the sky, and a handful of fixes",
+   "items": [
+    "Blizzard now gathers a dark, swirling storm cloud over the spot you aim at. Snow and ice shards pour down out of it for the whole spell, bursting into frost and powder where they land, with only a faint frosty ring on the ground. Its numbers are the same as before.",
+    "New for the Warlock at level 7: Meteor Storm. A burning rift tears open in the sky and 14 flaming stones fall over 3.5 seconds, each on its own spot inside a 7 m circle. A red circle marks every stone's spot just before it lands; each stone hits everything within 3 m, knocks foes down and sets them burning. 26 mana, 28 second cooldown.",
+    "Lightning Strike goes off the moment you press it and the bolt lands a quarter of a second later, and it hits harder to make up for it.",
+    "A wand in your off hand now shoots too: it fires its own attack from your left hand right after each of your attacks, for 60% of its usual damage. Its card says how much.",
+    "Fireball flies further when your camera looks down: it now reaches out to where you are looking instead of bursting a few steps in front of you.",
+    "Training talents you already have from your class (like Wand Training for a Mage) are now closed, and say where you already have that training, so you never spend a talent point on nothing.",
+    "Rings and amulets no longer show a pointless \"enhanced armour\" bonus.",
+    "If your device is set to reduce motion, spells no longer shake the camera."
+   ]
+  },
+  {
    "id": "2026-12-04-wardrobe",
    "date": "2026-12-04",
    "title": "Change your look, set icons and hats over your hair",

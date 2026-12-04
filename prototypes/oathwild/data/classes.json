@@ -5495,6 +5495,16 @@
      }
     },
     {
+     "id": "meteor_storm",
+     "kind": "spell",
+     "spell": "meteor_storm",
+     "level": 7,
+     "synergy": {
+      "dark_power": 6,
+      "shadow_nova": 8
+     }
+    },
+    {
      "id": "curse_cloud_3",
      "kind": "spell",
      "spell": "curse_cloud",

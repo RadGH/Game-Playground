@@ -14,7 +14,8 @@
 //   every frame: kit.update(dt)  (and add kit.shakeOffset to the camera if you want the kit's camera shake)
 //
 // Visuals are data (spell-visuals.json): per phase (windup / release / travel / impact / linger / aura / beam / sweep)
-// a list of layers: emitter, flipbook, decal, shell, ribbon, arc, sweep, mesh, light, shake. README.md has the fields.
+// a list of layers: emitter, flipbook, decal, shell, ribbon, arc, sweep, mesh, light, shake, cloud (a storm cloud / sky
+// rift hanging over an area, 2026-12-04). README.md has the fields.
 // Builds on avatar-3d/js/spellfx.js: its element palettes and names are the kit's colours.
 import { ELEMENT_PALETTE, elementName } from '../../js/spellfx.js';
 import { loadSpellTextures } from './textures.js';
@@ -398,9 +399,12 @@ export class SpellKit {
    * drop.layers while falling and drop.impact where it lands; spread evenly by patterns.dropPlan), then storm.end.
    * Budget: drops come `drop.every` apart (`drop.everyLow` on phone quality) and are skipped as the particle budget
    * fills (kit.pressure()). opts: radius, seconds, warn (seconds, 0 = none), dir, scale, school, seed.
-   * Returns { fx, stop(), plan }.
+   * `drops: false` (2026-12-04, a game whose SERVER picks where the pieces land — Oathwild's Meteor Storm): no pieces of
+   * its own; the game calls `handle.drop(spot, { warn })` for each one: a small telegraph circle fills on that spot for
+   * `warn` s (drop.warn, default 0.7; radius drop.mark or opts.mark) and the piece falls from the sky to land as it
+   * fills — never thinned by the budget, the mark is the fair warning. Returns { fx, stop(), plan, drop(spot, o) }.
    */
-  area(at, visual, { radius, seconds, warn, dir = null, scale, school, seed } = {}) {
+  area(at, visual, { radius, seconds, warn, dir = null, scale, school, seed, drops = true, mark = null } = {}) {
     const THREE = this.THREE, r = this.resolve(visual, { scale, school });
     const S = r.def.storm || {};
     const R = (radius ?? S.radius ?? 4) * r.scale, sec = seconds ?? S.seconds ?? 5;
@@ -409,7 +413,8 @@ export class SpellKit {
     const fx = this.effect(r, 'storm', { point: c, radius: R / r.scale, dir, seconds: W + sec });
     const D = S.drop, low = this.quality === 'low';
     const sd = seed ?? (this._casts = (this._casts || 0) + 1);
-    const plan = D ? dropPlan({ ...D, every: (low && D.everyLow) || D.every }, sec, R, sd) : [];
+    const plan = D && drops !== false ? dropPlan({ ...D, every: (low && D.everyLow) || D.every }, sec, R, sd) : [];
+    const marks = [];   // manual drops waiting to land: { tel, t0, warn, land, launched }
     const rng = seeded(sd * 31 + 7);
     let next = 0, struck = false, ended = false, tel = null, live = true;
     if (W > 0) tel = this.indicator('circle', { at: c, radius: R, kind: S.warn?.kind || 'danger', fill: 0 });
@@ -431,23 +436,46 @@ export class SpellKit {
         const d = plan[next++];
         if (rng() > this.pressure()) continue;   // the budget is filling: fewer pieces, never a pile-up
         land.set(c.x + d.x, 0, c.z + d.z); land.y = this.heightAt ? this.heightAt(land.x, land.z) : c.y;
-        const h = (D.height ?? 12) * r.scale;
-        sky.set(land.x + slant[0] * h * 0.25, land.y + h, land.z + (slant[1] ?? 0) * h * 0.25);
-        const ds = Array.isArray(D.scale) ? D.scale[0] + rng() * (D.scale[1] - D.scale[0]) : (D.scale ?? 1);
-        const piece = { ...r, scale: r.scale * ds };
-        if (D.beam) {   // a bolt from the sky (lightning): drop.layers are arcs, the hit is at once
-          this.beam(sky.clone(), [land.clone()], piece, { seconds: D.beamSeconds ?? 0.22, hop: 0, layers: D.layers });
-          if (D.impact) this.effect(piece, 'impact', { point: land.clone(), radius: 0.8 }).addLayers(D.impact);
-        } else this.missile(sky.clone(), land.clone(), piece, { speed: sky.distanceTo(land) / (D.fall ?? 0.45), arc: 0, layers: D.layers || [] })
-          .then(p => { if (D.impact) this.effect(piece, 'impact', { point: p, radius: 0.8 }).addLayers(D.impact); });
+        if (D.marked) drop(land.clone());   // drop.marked: each piece gets its own mark first (as the game's server drops do)
+        else launch(land, D.fall ?? 0.45);
       }
-      if (s >= sec) {
+      // manual drops (the server's spots): the mark fills, the piece leaves the sky `fall` s before it is full
+      for (let i = marks.length - 1; i >= 0; i--) {
+        const m = marks[i], k = (fx.t - m.t0) / m.warn;
+        m.tel?.set({ fill: Math.max(0, Math.min(1, k)) });
+        if (!m.launched && fx.t >= m.t0 + m.warn - m.fall) { m.launched = true; launch(m.land, Math.max(0.1, Math.min(m.fall, m.t0 + m.warn - fx.t + m.fall))); }
+        if (k >= 1) { m.tel?.flash(0.22); marks.splice(i, 1); }
+      }
+      if (s >= sec && !marks.length) {
         if (!ended) { ended = true; if (S.end) this.effect(r, 'impact', { point: c.clone(), radius: R / r.scale, dir }).addLayers(S.end); }
         fx.mover = null;
       }
     };
-    const stop = () => { live = false; tel?.stop(); tel = null; fx.stop(); };
-    return { fx, stop, plan };
+    const launch = (spot, fall) => {
+      const h = (D.height ?? 12) * r.scale;
+      sky.set(spot.x + slant[0] * h * 0.25, spot.y + h, spot.z + (slant[1] ?? 0) * h * 0.25);
+      const ds = Array.isArray(D.scale) ? D.scale[0] + rng() * (D.scale[1] - D.scale[0]) : (D.scale ?? 1);
+      const piece = { ...r, scale: r.scale * ds };
+      if (D.beam) {   // a bolt from the sky (lightning): drop.layers are arcs, the hit is at once
+        this.beam(sky.clone(), [spot.clone()], piece, { seconds: D.beamSeconds ?? 0.22, hop: 0, layers: D.layers });
+        if (D.impact) this.effect(piece, 'impact', { point: spot.clone(), radius: 0.8 }).addLayers(D.impact);
+      } else this.missile(sky.clone(), spot.clone(), piece, { speed: sky.distanceTo(spot) / fall, arc: 0, layers: D.layers || [] })
+        .then(p => { if (D.impact) this.effect(piece, 'impact', { point: p, radius: 0.8 }).addLayers(D.impact); });
+    };
+    const stop = () => { live = false; tel?.stop(); tel = null; for (const m of marks) m.tel?.stop(); marks.length = 0; fx.stop(); };
+    /** a piece onto `spot` ([x, z] / [x, y, z] / Vector3) in `warn` s, with its own small telegraph circle */
+    const drop = (spot, o = {}) => {
+      if (!live || !D) return null;
+      const p = Array.isArray(spot) && spot.length === 2 ? new THREE.Vector3(spot[0], 0, spot[1]) : toVec(spot, new THREE.Vector3());
+      p.y = this.heightAt ? this.heightAt(p.x, p.z) : c.y;
+      const wn = Math.max(0.05, o.warn ?? D.warn ?? 0.7);
+      const tl = (o.mark ?? mark ?? D.mark ?? 1.5) > 0 ? this.indicator('circle', { at: p, radius: (o.mark ?? mark ?? D.mark ?? 1.5), kind: o.kind || D.markKind || 'danger', fill: 0 }) : null;
+      marks.push({ tel: tl, t0: fx.t, warn: wn, fall: Math.min(wn, D.fall ?? 0.45), land: p, launched: false });
+      if (!fx.mover) fx.mover = mover;   // the storm's own time ran out: keep going until this one lands
+      return tl;
+    };
+    const mover = fx.mover;
+    return { fx, stop, plan, drop };
   }
 
   /**
@@ -892,6 +920,7 @@ class Effect {
 // Each returns { update(dt), stop(), free(), done }.
 const LAYERS = {
   emitter(fx, L, anchor) { return new Emitter(fx.kit, fx, L, anchor); },
+  cloud(fx, L, anchor) { return new Cloud(fx.kit, fx, L, anchor); },
   flipbook(fx, L, anchor) {
     return new Emitter(fx.kit, fx, { burst: L.count ?? 1, rate: 0, life: L.life ?? 0.6, size: L.size ?? 2, spread: 0, speed: 0, alpha: L.alpha ?? [1, 1, 0],
       sizeCurve: L.sizeCurve ?? [0.8, 1, 1.1], max: L.count ?? 1, duration: 0.01, ...L, tex: L.tex || 'fx_burst' }, anchor);
@@ -1238,3 +1267,54 @@ function pathLayer(fx, L) {
   return lay;
 }
 export const LAYER_TYPES = Object.keys(LAYERS);
+
+// ================================================================================================ cloud (2026-12-04)
+/**
+ * A storm cloud (or a burning sky rift) hanging `y` m over the effect's point (owner 2026-12-04: "spells like blizzard
+ * to create a cloud above that rains down instead of a ground effect"). Made of the kit's own pooled particles, so it
+ * costs no draw call and no new material: smoky puffs in three layers (a dark belly, the body, a paler top) that turn
+ * round the centre (`swirl`, faster near the middle), grow out from the centre over `form` s and keep being reborn so
+ * the cloud billows; when the effect stops they are not replaced and the cloud thins away over a puff's life.
+ * Fields: rad (share of the effect radius, 1.1), y (7), thick (1.4), puffs (36 alive in the body), size [3, 5],
+ * swirl (0.35 rad/s), form (0.8), color (3 stops, dark storm grey), edge, alpha (0.75 peak), texs (smoke),
+ * glow { color, alpha, size, count } (light under the belly, additive), wisps (count: trails hanging below),
+ * rift { color, rad, count, size } (a ring of fire / light torn in the underside, additive, falling sparks).
+ */
+class Cloud {
+  constructor(kit, fx, L, anchor) {
+    this.fx = fx; this.L = L; this.t = 0; this.done = false;
+    const y = L.y ?? 7, th = L.thick ?? 1.4, rad = L.rad ?? 1.1, size = L.size || [3, 5], n = L.puffs ?? 36, sw = L.swirl ?? 0.35;
+    const col = L.color || ['#5a6170', '#3a3f4a', '#1c1f26'], edge = L.edge || '#0a0c10', a = L.alpha ?? 0.75;
+    const texs = L.texs || ['smoke_1', 'smoke_2', 'smoke_3', 'smoke_4'];
+    const life = L.life || [2.4, 3.4], mean = (life[0] + life[1]) / 2;
+    const base = { blend: 'normal', texs, follow: true, shape: 'disc', dir: 'random', speed: [0.05, 0.25], spread: 0, life, sizeCurve: [0.55, 1, 1.12], spin: [0.05, 0.2], edge, delay: L.delay || 0 };
+    // body / belly / top: the radius grows over `form` (this.grow scales each `rad` below)
+    this.parts = [
+      { L: { ...base, rad, offset: [0, y, 0], rate: n / mean, burst: Math.round(n * 0.45), max: Math.round(n * 1.3), size, color: col, alpha: [0, a, 0], swirl: sw }, rad },
+      { L: { ...base, rad: rad * 0.55, offset: [0, y - th * 0.45, 0], rate: n * 0.35 / mean, burst: Math.round(n * 0.2), max: Math.round(n * 0.5), size: [size[0] * 1.1, size[1] * 1.15], color: [col[2], col[2], '#101216'], alpha: [0, Math.min(1, a * 1.1), 0], swirl: sw * 1.6 }, rad: rad * 0.55 },
+      { L: { ...base, rad: rad * 0.8, offset: [0, y + th * 0.5, 0], rate: n * 0.3 / mean, burst: Math.round(n * 0.12), max: Math.round(n * 0.45), size: [size[0] * 0.9, size[1]], color: [col[0], col[0], col[1]], alpha: [0, a * 0.6, 0], swirl: sw * 0.7 }, rad: rad * 0.8 },
+    ];
+    if (L.wisps) this.parts.push({ L: { ...base, rad: rad * 0.85, offset: [0, y - th * 0.6, 0], dir: 'down', speed: [0.6, 1.4], spread: 0.15, life: [1.1, 1.7], rate: L.wisps / 1.4, max: Math.round(L.wisps * 1.4), size: [size[0] * 0.35, size[0] * 0.55], sizeCurve: [0.6, 1, 1.6], color: [col[1], col[1], col[2]], alpha: [0, a * 0.45, 0], swirl: sw }, rad: rad * 0.85 });
+    if (L.glow) { const g = L.glow; this.parts.push({ L: { tex: 'dot_soft', follow: true, shape: 'disc', rad: rad * (g.rad ?? 0.7), offset: [0, y - th * 0.55, 0], dir: 'random', speed: [0, 0.1], spread: 0, life: [0.9, 1.5], rate: (g.count ?? 10) / 1.2, burst: Math.round((g.count ?? 10) * 0.5), max: Math.round((g.count ?? 10) * 1.4), size: g.size || [size[0] * 1.2, size[1] * 1.4], sizeCurve: [0.8, 1, 0.9], color: g.color || ['mid', 'mid', 'deep'], edge: 'deep', alpha: [0, g.alpha ?? 0.3, 0], swirl: sw, delay: L.delay || 0 }, rad: rad * (g.rad ?? 0.7) }); }
+    if (L.rift) {
+      const R = L.rift, rr = R.rad ?? 0.35;
+      // the tear: flames licking round a ring on the underside, a hot core in it (a few metres across, never the rift's
+      // width: a big additive core blows out under bloom), sparks raining out of it
+      this.parts.push({ L: { texs: R.texs || ['flame_1', 'flame_2', 'flame_3', 'flame_5'], follow: true, shape: 'ring', rad: rr, jitter: 0.25, offset: [0, y - th * 0.6, 0], dir: 'down', speed: [0.3, 0.9], spread: 0.3, life: [0.35, 0.6], rate: (R.count ?? 40) / 0.45, max: Math.round((R.count ?? 40) * 1.3), size: R.size || [0.9, 1.6], sizeCurve: [0.5, 1, 0.4], rot: 0, color: R.color || ['hot', 'mid', 'deep'], edge: 'deep', alpha: [0, 1, 0], swirl: sw * 2.2, delay: L.delay || 0 }, rad: rr });
+      this.parts.push({ L: { tex: 'dot_soft', follow: true, shape: 'disc', rad: rr * 0.8, offset: [0, y - th * 0.65, 0], dir: 'random', speed: [0, 0.1], life: [0.5, 0.8], rate: 10, burst: 4, max: 10, size: R.coreSize || [2.2, 3], color: R.core || ['white', 'hot', 'mid'], edge: 'deep', alpha: [0, R.coreAlpha ?? 0.4, 0], swirl: sw, delay: L.delay || 0 }, rad: rr * 0.8 });
+      this.parts.push({ L: { tex: 'spark_streak', follow: true, shape: 'disc', rad: rr * 1.2, offset: [0, y - th * 0.7, 0], dir: 'down', speed: [4, 8], spread: 0.12, life: [0.5, 0.9], rate: R.sparks ?? 24, max: Math.round((R.sparks ?? 24) * 1.2), size: [0.05, 0.09], stretch: 0.08, color: ['white', 'hot', 'mid'], edge: 'deep', alpha: [0, 1, 0], delay: L.delay || 0 }, rad: rr * 1.2 });
+    }
+    this.form = Math.max(0.01, L.form ?? 0.8);
+    for (const p of this.parts) { p.em = new Emitter(kit, fx, p.L, anchor); }
+    this.grow(0);
+  }
+  grow(k) { const g = 0.3 + 0.7 * Math.min(1, k); for (const p of this.parts) p.L.rad = p.rad * g; }
+  update(dt) {
+    this.t += dt; this.grow((this.t - (this.L.delay || 0)) / this.form);
+    let alive = false;
+    for (const p of this.parts) { if (!p.em.done) { p.em.update(dt); if (!p.em.done) alive = true; } }
+    this.done = !alive;
+  }
+  stop() { for (const p of this.parts) p.em.stop(); }
+  free() { for (const p of this.parts) p.em.free(); this.done = true; }
+}

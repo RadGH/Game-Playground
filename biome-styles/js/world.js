@@ -7,12 +7,14 @@
 //   W.mood(name, over)                        sky, fog and light for a biome's mood, with a style's changes on top
 //   W.view(name) / W.fly(t)                   the preset views and the slow fly-through
 //   W.tick(dt, t, camera)                     wind, weather, grass round the camera, the sky dome following the camera
+//   W.build({ …, river })                     river: a Biome Kit river style id, 'auto' (the biome's own) or null — a river
+//                                             cut across the place (carveRiver) with its bank, plants, stones and stand-in water
 //   W.weather                                 the Biome Kit's scene weather (biomekit/js/weather-scene.js): W.weather.set('storm')
 //                                             — one conditions object drives the trees, ground, grass, rocks, light, fog, sky,
 //                                             rain and snow; it sits on top of the mood, so every style keeps the weather
 import * as THREE from 'three';
 import { createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
-import { getBiome, planBiome, planRegion, buildBiome, tickGrass, createSceneWeather } from '../../biomekit/js/kit.js';
+import { getBiome, planBiome, planRegion, buildBiome, tickGrass, createSceneWeather, riverStyle, riverStyleOf, carveRiver, buildRiverPreview } from '../../biomekit/js/kit.js';
 
 // the mood of a biome (the same six the Biome Kit page uses), as sky top / horizon, fog and light
 export const MOODS = {
@@ -30,6 +32,7 @@ export const groundFn = amp => (x, z) => amp * (3 * Math.sin(x * 0.035 + 1.3) * 
 // the small region: four biomes in four soft-edged quarters around the middle
 export const REGION_BIOMES = ['temperate_deciduous', 'meadow', 'mushroom_forest', 'crystal_fields'];
 const REGION = 200;
+const RIVER_W = 9;   // the preview river's width in metres
 
 // ------------------------------------------------------------------ the sky dome (a painted gradient, clouds, stars, a moon)
 const SKY_VERT = /* glsl */`varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`;
@@ -118,8 +121,9 @@ export function createWorld(renderer) {
   }
 
   /** Build a biome (or 'region') — the old one is thrown away. */
-  W.build = async ({ biome = 'temperate_deciduous', seed = 1, quality = 'medium' } = {}) => {
+  W.build = async ({ biome = 'temperate_deciduous', seed = 1, quality = 'medium', river = null } = {}) => {
     if (W.group) { W.group.userData.dispose(); W.group = null; }
+    if (W.river) { W.river.dispose(); W.river = null; }
     let plan, groundAt, group, mood;
     if (biome === 'region') {
       groundAt = groundFn(1);
@@ -130,15 +134,25 @@ export function createWorld(renderer) {
       mood = 'clear';
     } else {
       const B = getBiome(biome); groundAt = groundFn(B.relief ?? 1);
-      plan = planBiome(biome, { size: 140, seed, groundAt });
-      group = await buildBiome(plan, { quality, wind, groundAt, groundSize: 220 });
+      let avoid = null, R = null, path = null, style = null;
+      if (river) {
+        // a meandering river across the place, in front of the walk-in view (flows from -x to +x)
+        style = river === 'auto' ? riverStyleOf(biome) : riverStyle(river);
+        path = []; for (let x = -125; x <= 125; x += 5) path.push([x, 52 + 9 * Math.sin(x * 0.028 + 0.6)]);
+        R = carveRiver(groundAt, path, { width: RIVER_W, bank: style.bank.width ?? 3, depth: 1.1 });
+        groundAt = R.groundAt;
+        avoid = (x, z) => { if (Math.abs(z - 52) > 30) return false; const n = R.near(x, z); return n.d < n.half + 1.2; };
+      }
+      plan = planBiome(biome, { size: 140, seed, groundAt, avoid });
+      group = await buildBiome(plan, { quality, wind, groundAt, groundSize: 220, avoid });
+      if (R) { W.river = await buildRiverPreview({ path, width: RIVER_W, style, biome, groundAt, near: R.near, quality, wind, seed }); group.add(W.river.group); }
       mood = plan.mood;
     }
     wind.setSnow(plan.snow || 0, { now: true });
     W.weather.setBaseSnow(plan.snow || 0); W.weather.setGroup(group);
     scene.add(group);
     W.group = group; W.plan = plan; W.groundAt = groundAt; W.moodName = mood;
-    W.built = { biome, seed, quality, region: biome === 'region', relief: biome === 'region' ? 1 : getBiome(biome).relief ?? 1 };
+    W.built = { biome, seed, quality, river: W.river?.style.id || null, region: biome === 'region', relief: biome === 'region' ? 1 : getBiome(biome).relief ?? 1 };
     W.center.set(0, groundAt(0, 20), 20);
     frameSun();
     return { group, plan, stats: group.userData.stats };
@@ -174,6 +188,7 @@ export function createWorld(renderer) {
     skyU.uSunGlow.value = skyBase.sunGlow * S.sunGlow;
     if (S.flash > 0) { skyU.uTop.value.lerp(_c.set('#e8eeff'), S.flash * 0.6); skyU.uHorizon.value.lerp(_c.set('#e8eeff'), S.flash * 0.5); }
     tickGrass(wind, t);
+    W.river?.update(t);
     W.group?.userData?.grass?.update(gcam.position);
     sky.position.copy(camera.position);
     skyU.uTime.value = t;

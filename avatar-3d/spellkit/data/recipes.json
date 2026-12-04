@@ -1,6 +1,6 @@
 {
   "format": "spell-recipe/1",
-  "_doc": "Spell presentation recipes (Codex backlog row 'Spell Lab', 2026-12-01). A recipe is HOW a spell looks and sounds, not what it does: an Icon Kit glyph for its button, a wind-up at the hands, a projectile from the hand OR a ground marker (telegraph), an impact at the spell's TRUE size, a lingering ground effect, and Sound Lab cues for each step. Each piece names a Spell Kit visual (prototypes/oathwild/data/spell-visuals.json), so one recipe can pair the wind-up of one visual with the scorch of another. A game keeps its own rules (damage, mana, cooldown) and plays a recipe with js/recipes.js recipeTimeline(). Rules checked by validateRecipes (game-standards section 14): wind-up >= 0.25 s with a cue, impact radius = the marker radius for ground spells, linger >= 1.3 s, every glyph / visual / sound id exists.",
+  "_doc": "Spell presentation recipes (Codex backlog row 'Spell Lab', 2026-12-01). A recipe is HOW a spell looks and sounds, not what it does: an Icon Kit glyph for its button, a wind-up at the hands, a projectile from the hand OR a ground marker (telegraph), an impact at the spell's TRUE size, a lingering ground effect, and Sound Lab cues for each step. Each piece names a Spell Kit visual (prototypes/oathwild/data/spell-visuals.json), so one recipe can pair the wind-up of one visual with the scorch of another. A game keeps its own rules (damage, mana, cooldown) and plays a recipe with js/recipes.js recipeTimeline(). Rules checked by validateRecipes (game-standards section 14): wind-up >= 0.25 s with a cue, impact radius = the marker radius for ground spells, linger >= 1.3 s, every glyph / visual / sound id exists. Delivery \"storm\" (2026-12-04): a cloud or sky rift over the area that rains pieces — `storm` { visual (with a cloud layer), radius, seconds, drops: even (hits every `tick` s) | marked (`pieces` { count, warn, radius, sound }: each piece on its own spot, marked `warn` s before) }.",
   "recipes": {
     "fireball": {
       "name": "Fireball",
@@ -23,6 +23,33 @@
       "marker": { "shape": "circle", "radius": 4.5, "seconds": 0.8, "kind": "hostile", "sound": "ice.form" },
       "impact": { "visual": "blizzard", "radius": 4.5, "shape": "disc", "sound": "spell.ice.impact", "shake": 0.35 },
       "linger": { "visual": "blizzard", "seconds": 5, "radius": 4.5, "sound": "ice.crack" }
+    },
+    "blizzard": {
+      "name": "Blizzard",
+      "delivery": "storm",
+      "school": "frost",
+      "icon": { "glyph": "frost-area", "element": "frost" },
+      "windup": { "visual": "blizzard_storm", "seconds": 0.6, "sound": "cast.start" },
+      "release": { "sound": "spell.ice.launch" },
+      "storm": { "visual": "blizzard_storm", "radius": 6, "seconds": 4, "delay": 0.3, "drops": "even", "tick": 0.5, "sound": "ambience.wind", "shake": 0.12 }
+    },
+    "meteor_storm": {
+      "name": "Meteor Storm",
+      "delivery": "storm",
+      "school": "fire",
+      "icon": { "glyph": "spell-meteor", "element": "fire" },
+      "windup": { "visual": "meteor_storm", "seconds": 0.8, "sound": "cast.start" },
+      "release": { "sound": "fire.whoosh" },
+      "storm": {
+        "visual": "meteor_storm",
+        "radius": 6.5,
+        "seconds": 4.2,
+        "delay": 0.3,
+        "drops": "marked",
+        "pieces": { "count": 10, "warn": 0.7, "radius": 2.5, "sound": "meteor.fall", "impactSound": "explosion.large" },
+        "sound": "quake.rumble",
+        "shake": 0.15
+      }
     }
   }
 }

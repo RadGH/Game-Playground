@@ -13,7 +13,11 @@
 // 1.3 s, and a sound for the wind-up, the release and the impact.
 
 export const FORMAT = 'spell-recipe/1';
-export const DELIVERIES = Object.freeze(['projectile', 'ground']);
+export const DELIVERIES = Object.freeze(['projectile', 'ground', 'storm']);   // storm (2026-12-04): a cloud / sky rift over the area raining pieces
+/** how a storm's pieces come down: `even` = all over the circle on the kit's own spots (the damage is the whole circle
+ *  every `tick` s — Blizzard); `marked` = each piece on its own spot with its own short mark first (the consumer's
+ *  rules decide where — Meteor Storm) */
+export const STORM_DROPS = Object.freeze(['even', 'marked']);
 export const IMPACT_SHAPES = Object.freeze(['disc', 'ring', 'point']);
 export const MARKER_KINDS = Object.freeze(['valid', 'invalid', 'friendly', 'hostile', 'neutral']);
 export const MIN_WINDUP = 0.25;
@@ -77,6 +81,33 @@ export function validateRecipes(doc, ctx = {}) {
         snd(m.sound, `${at} marker`);
       }
       if (r.projectile) errs.push(`${at}: a ground spell has no projectile (use delivery "projectile")`);
+    } else if (r.delivery === 'storm') {
+      // a sky storm: the cloud / rift and the falling pieces ARE the spell (no flat ground show) — its storm block
+      // gives the true radius and how long it lasts; the ground keeps only a faint rim (the visual's own layers)
+      const S = r.storm;
+      if (!S) errs.push(`${at}: a storm spell needs a storm block`);
+      else {
+        vis(S.visual, `${at} storm`, 'storm');
+        if (visuals && visuals[S.visual] && !hasCloud(visuals, S.visual)) errs.push(`${at}: storm visual "${S.visual}" has no cloud layer (a sky storm rains from something)`);
+        if (!num(S.radius) || S.radius <= 0) errs.push(`${at}: storm radius must be above 0`);
+        if (!num(S.seconds) || S.seconds < MIN_LINGER) errs.push(`${at}: storm lasts ${S.seconds ?? '?'} s, under ${MIN_LINGER} s`);
+        if (!STORM_DROPS.includes(S.drops)) errs.push(`${at}: storm drops "${S.drops}" must be one of ${STORM_DROPS.join(', ')}`);
+        if (S.drops === 'even' && (!num(S.tick) || S.tick <= 0)) errs.push(`${at}: an even storm needs tick (seconds between its hits)`);
+        if (S.drops === 'marked') {
+          const P = S.pieces || {};
+          if (!num(P.count) || P.count < 1) errs.push(`${at}: a marked storm needs pieces.count`);
+          if (!num(P.warn) || P.warn < MIN_WINDUP) errs.push(`${at}: each piece's mark shows ${P.warn ?? '?'} s, under ${MIN_WINDUP} s — too short to dodge`);
+          if (!num(P.radius) || P.radius <= 0 || P.radius >= S.radius) errs.push(`${at}: a piece's blast radius must be above 0 and under the storm's`);
+          snd(P.sound, `${at} pieces`);
+        }
+        if (S.shake != null && (!num(S.shake) || S.shake < 0 || S.shake > MAX_SHAKE)) errs.push(`${at}: shake ${S.shake} must be 0–${MAX_SHAKE}`);
+        if (!S.sound) errs.push(`${at}: no storm sound`); else snd(S.sound, `${at} storm`);
+      }
+      if (r.projectile || r.marker) errs.push(`${at}: a storm spell has no projectile or single marker (its pieces carry their own)`);
+    }
+    if (r.delivery === 'storm') {
+      for (const k of ['windup', 'release']) { const s2 = r[k]?.sound; if (!s2) errs.push(`${at}: no ${k} sound`); else snd(s2, `${at} ${k}`); }
+      continue;
     }
     // impact at the true size
     const i = r.impact;
@@ -117,6 +148,14 @@ function hasPhase(visuals, id, phase, depth = 0) {
   return v.ref ? hasPhase(visuals, v.ref, phase, depth + 1) : false;
 }
 
+/** the visual's storm layers hold a cloud (the sky part of a sky storm) */
+function hasCloud(visuals, id, depth = 0) {
+  const v = visuals[id];
+  if (!v || depth > 4) return false;
+  if ((v.storm?.layers || []).some(L => L.type === 'cloud')) return true;
+  return v.ref ? hasCloud(visuals, v.ref, depth + 1) : false;
+}
+
 /** Validate, then hand back the recipes with their id filled in. `errors` non-empty = do not trust them. */
 export function loadRecipes(doc, ctx = {}) {
   const errors = validateRecipes(doc, ctx);
@@ -136,6 +175,24 @@ export function recipeTimeline(r, { distance = 8 } = {}) {
   out.push({ step: 'windup', at: 0, seconds: w, visual: r.windup?.visual, sound: r.windup?.sound || null });
   out.push({ step: 'release', at: w, sound: r.release?.sound || null });
   let hit = w;
+  if (r.delivery === 'storm') {
+    // the storm opens at the release; even storms hit every `tick` s, marked ones drop a piece every seconds/count s,
+    // each landing its mark's `warn` s after the mark
+    const S = r.storm || {}, sec = S.seconds ?? 0;
+    out.push({ step: 'storm', at: w, seconds: sec, radius: S.radius, visual: S.visual, drops: S.drops, sound: S.sound || null });
+    if (S.drops === 'even') for (let t = S.delay ?? 0.3; t <= sec + 1e-6; t += S.tick) out.push({ step: 'tick', at: +(w + t).toFixed(3), radius: S.radius });
+    else {
+      const P = S.pieces || {}, n = P.count || 1, every = (sec - (P.warn || 0)) / n;
+      for (let i = 0; i < n; i++) {
+        const m = w + (S.delay ?? 0.3) + i * every;
+        out.push({ step: 'mark', at: +m.toFixed(3), seconds: P.warn, radius: P.radius, i, sound: P.sound || null });
+        out.push({ step: 'piece', at: +(m + (P.warn || 0)).toFixed(3), radius: P.radius, i });
+      }
+    }
+    out.sort((a, b) => a.at - b.at);
+    out.push({ step: 'end', at: +(w + sec).toFixed(3) });
+    return out;
+  }
   if (r.delivery === 'projectile') {
     const fly = Math.max(0.05, distance / (r.projectile?.speed || 1));
     out.push({ step: 'travel', at: w, seconds: +fly.toFixed(3), visual: r.projectile?.visual, speed: r.projectile?.speed, sound: r.projectile?.sound || null });

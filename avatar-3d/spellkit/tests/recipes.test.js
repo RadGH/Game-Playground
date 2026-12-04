@@ -81,3 +81,47 @@ test('the button icon uses the recipe glyph and the element glow', () => {
   assert.equal(s.glowColor, ik.themeFor('frost').glow);
   assert.equal(ik.normalize(recipeIconSpec(ik, recipes.fireball)).glyph, 'fireball');
 });
+
+// ---------------------------------------------------------------- sky storms (2026-12-04: Blizzard, Meteor Storm)
+
+test('sky storms ship: Blizzard (even, ticks) and Meteor Storm (marked pieces), both raining from a cloud layer', () => {
+  const { recipes } = loadRecipes(doc, ctx);
+  assert.equal(recipes.blizzard.delivery, 'storm'); assert.equal(recipes.blizzard.storm.drops, 'even');
+  assert.equal(recipes.meteor_storm.delivery, 'storm'); assert.equal(recipes.meteor_storm.storm.drops, 'marked');
+  for (const id of ['blizzard_storm', 'meteor_storm']) assert.ok(visuals[id].storm.layers.some(L => L.type === 'cloud'), `${id} has a cloud`);
+  assert.ok(visuals.meteor_storm.storm.layers.find(L => L.type === 'cloud').rift, 'the meteor cloud has a burning rift');
+});
+
+const stormBreaks = [
+  ['a storm with no cloud', d => { d.recipes.blizzard.storm.visual = 'hailstorm'; }, /has no cloud layer/],
+  ['a storm visual without a storm phase', d => { d.recipes.blizzard.storm.visual = 'fireball'; }, /"fireball" has no storm layers/],
+  ['a too-short storm', d => { d.recipes.blizzard.storm.seconds = 1; }, /storm lasts 1 s, under/],
+  ['an even storm with no tick', d => { delete d.recipes.blizzard.storm.tick; }, /needs tick/],
+  ['a piece mark too short to dodge', d => { d.recipes.meteor_storm.storm.pieces.warn = 0.1; }, /too short to dodge/],
+  ['a piece as big as the storm', d => { d.recipes.meteor_storm.storm.pieces.radius = 9; }, /blast radius must be above 0 and under/],
+  ['no storm sound', d => { delete d.recipes.meteor_storm.storm.sound; }, /no storm sound/],
+  ['bad drops', d => { d.recipes.meteor_storm.storm.drops = 'random'; }, /drops "random"/],
+  ['a storm with a single marker', d => { d.recipes.meteor_storm.marker = { shape: 'circle', radius: 3, seconds: 1 }; }, /storm spell has no projectile or single marker/],
+];
+for (const [name, mutate, want] of stormBreaks) {
+  test(`the validator catches: ${name}`, () => {
+    const d = clone(); mutate(d);
+    const errs = validateRecipes(d, ctx);
+    assert.ok(errs.some(e => want.test(e)), `expected ${want} in:\n${errs.join('\n')}`);
+  });
+}
+
+test('storm timeline: even ticks every tick s; marked pieces each land their warn after their mark, inside the storm', () => {
+  const { recipes } = loadRecipes(doc, ctx);
+  const b = recipeTimeline(recipes.blizzard), w = recipes.blizzard.windup.seconds;
+  const ticks = b.filter(s => s.step === 'tick');
+  assert.equal(b[0].step, 'windup'); assert.equal(b.find(s => s.step === 'storm').at, w);
+  assert.equal(ticks.length, 8);                                   // 0.3, 0.8 … 3.8 inside 4 s
+  for (let i = 1; i < ticks.length; i++) assert.ok(Math.abs(ticks[i].at - ticks[i - 1].at - 0.5) < 1e-6);
+  const m = recipeTimeline(recipes.meteor_storm), P = recipes.meteor_storm.storm.pieces;
+  const marks = m.filter(s => s.step === 'mark'), pieces = m.filter(s => s.step === 'piece');
+  assert.equal(marks.length, P.count); assert.equal(pieces.length, P.count);
+  for (const p of pieces) assert.ok(Math.abs(p.at - marks.find(k => k.i === p.i).at - P.warn) < 1e-6, 'lands warn s after its mark');
+  assert.ok(pieces.at(-1).at <= m.at(-1).at + 1e-6, 'the last stone lands before the storm ends');
+  for (let i = 1; i < m.length; i++) assert.ok(m[i].at >= m[i - 1].at, 'in time order');
+});

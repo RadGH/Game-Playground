@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-music",
+   "date": "2026-12-04",
+   "title": "Oathwild has music",
+   "items": [
+    "Music now plays and changes with what you are doing: a feast tune on the menus, market music in towns, lute and flute out in the wilds, a dark, quiet piece in dungeons, drums when a fight starts and a full orchestra when a boss joins it. Fights come in on the beat; when it is over the walking music picks up where it left off.",
+    "Short pieces mark the big moments: a level up, a finished quest, a beaten boss and going down.",
+    "The music dips while someone is talking to you.",
+    "Settings, Sound: turn the music on or off and set its own volume. It starts the first time you tap or press a key (phones and browsers ask for that)."
+   ]
+  },
+  {
    "id": "2026-12-04-spell-sounds",
    "date": "2026-12-04",
    "title": "Every spell sounds like itself, and more storms from the sky",

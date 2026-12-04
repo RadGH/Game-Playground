@@ -30,7 +30,7 @@ export function open(app, opts = {}) {
   };
   const toggle = (k, label, help) => `<label class="ow-check ow-set-row"><input type="checkbox" data-bool="${k}" ${S[k] ? 'checked' : ''}><span><b>${esc(label)}</b>${help ? `<small>${esc(help)}</small>` : ''}</span></label>`;
   const slider = (k, label, min, max, step, shown) => `<label class="ow-set-row ow-set-slide"><span><b>${esc(label)}</b><small data-out="${k}">${esc(shown(S[k]))}</small></span><input type="range" class="ow-range" data-num="${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`;
-  const SHOW = { sens: v => `${fmt(v, { decimals: 1 })}×`, fov: v => `${fmt(v)}°`, cameraDist: v => `${fmt(v, { decimals: 1 })} m`, volume: v => `${fmt(Math.round(v * 100))}%` };
+  const SHOW = { sens: v => `${fmt(v, { decimals: 1 })}×`, fov: v => `${fmt(v)}°`, cameraDist: v => `${fmt(v, { decimals: 1 })} m`, volume: v => `${fmt(Math.round(v * 100))}%`, musicVolume: v => `${fmt(Math.round(v * 100))}%` };
   const w = openWin({
     id: 'settings', title: 'Settings', size: 'wide', cls: 'ow-set', tabs: () => tabsFor(S), tab: opts.tab || 'game',
     render(body, tab, win) {
@@ -59,7 +59,8 @@ export function open(app, opts = {}) {
       } else if (tab === 'dev' && S.devMode) {
         body.innerHTML = devHtml(app);
       } else if (tab === 'sound') {
-        body.innerHTML = `<section class="ow-section"><h3>Sound</h3>${toggle('sfxOn', 'Sound effects', '')}${slider('volume', 'Volume', 0, 1, 0.05, SHOW.volume)}</section>`;
+        body.innerHTML = `<section class="ow-section"><h3>Sound</h3>${toggle('sfxOn', 'Sound effects', '')}${slider('volume', 'Volume', 0, 1, 0.05, SHOW.volume)}</section>`
+          + `<section class="ow-section"><h3>Music</h3>${toggle('musicOn', 'Music', 'Changes with where you are and what you are doing: towns, the wilds, dungeons, fights and bosses')}${slider('musicVolume', 'Music volume', 0, 1, 0.05, SHOW.musicVolume)}</section>`;
       } else {
         body.innerHTML = controlsHtml(app, win.data.listen);
       }

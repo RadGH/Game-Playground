@@ -96,11 +96,13 @@ body_mat = paint_material("body_painting", kit_image(job["painting"]))
 for o in list(arm.children):
     if o.type != "MESH": continue
     nm = o.name
+    # game-only helpers are left out (not hidden) so the file stays small and opens in old Blender too (2026-12-03):
+    # the face layer (eyes drawn by the game) and the body geosets this outfit does not show
     if nm.startswith("face_layer"):
-        o.hide_set(True); o.hide_render = True; continue   # the face layer's eyes are drawn by the game, not in the kit
+        bpy.data.objects.remove(o, do_unlink=True); continue
     if nm.startswith("geo_"):
         g = nm[4:].split(".")[0]
-        if g not in geo_on or g in geo_off: o.hide_set(True); o.hide_render = True
+        if g not in geo_on or g in geo_off: bpy.data.objects.remove(o, do_unlink=True); continue
     o.data.materials.clear(); o.data.materials.append(body_mat)
 
 # ---------------------------------------------------------------- props on their bones (rest pose)
@@ -250,6 +252,16 @@ for scr in bpy.data.screens:
         if area.type == "VIEW_3D":
             for sp in area.spaces:
                 if sp.type == "VIEW_3D": sp.shading.type = "MATERIAL"
-bpy.ops.wm.save_as_mainfile(filepath=job["out"], compress=True, relative_remap=False)
+# texture paths with forward slashes: Blender on Linux / Mac does not read a Windows backslash as a folder
+for im in bpy.data.images:
+    if im.filepath: im.filepath = im.filepath.replace("\\", "/")
+# curves that never change (bones that hold still in the clip) are dropped: the pose stays, the file is smaller
+for fc in list(act.fcurves):
+    vals = [k.co[1] for k in fc.keyframe_points]
+    if vals and max(vals) - min(vals) < 1e-5:
+        b = fc.data_path; v = vals[0]; ix = fc.array_index
+        act.fcurves.remove(fc)
+print("RES curves kept", len(act.fcurves))
+bpy.ops.wm.save_as_mainfile(filepath=job["out"], compress=False, relative_remap=False)   # uncompressed: the zip deflates it (Blender 2.93 gzip was larger), and it stays openable by any Blender from 2.93 up
 missing = [i.filepath for i in bpy.data.images if i.filepath and not i.filepath.startswith("//")]
 print("RES saved", job["out"], os.path.getsize(job["out"]), "bytes; absolute image paths:", missing)

@@ -1097,3 +1097,14 @@ Lessons:
 - **Portraits** (`js/portrait.js`): the frame is measured from the head's vertices + head / shoulder props across the
   picture; spare height goes to the bottom (crest at the top). Round frames get 20% more room (the circle cuts corners).
   `tests/qa-avatar-shots.mjs` = every set in each size; look at horns and wings at the edges.
+
+
+## Item icons from the models (P2b, 2026-12-04)
+
+`node avatar-3d/tabard/tools/set-icons.mjs` (dev server 8401, takes the browser lock) renders an item icon for every
+Oathwild armour-set piece from the Tabard pieces that item puts on (`prototypes/oathwild/data/armour-sets.json`
+`sets.<set>.tabard.<slot>`): `tools/set-icons.html` dresses a matte mannequin (the man, grey skin, no hair) in only those
+pieces, cuts the body to the part with a box of clipping planes (a helmet shows alone, without the head), one light set,
+one camera direction per slot, then crops to what was drawn and centres it with the same margin (88%). It writes
+`iconkit/layers/tabard/item-<base>-{256,64}.webp` and the Icon Kit rows (`render: 'tabard'`), and a contact sheet
+`shots/set-icons/contact.png`. Re-run it after repainting a set or adding one to Oathwild's list.

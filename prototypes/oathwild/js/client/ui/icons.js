@@ -172,8 +172,10 @@ export function itemIcon(item, size = 40, opts = {}) {
   if (!kit || !item) return null;
   const k = `i|${item.baseKey || item.base}|${item.subtype}|${item.slot}|${kit.rarityOfItem(item)}|${item.quality}|${item.count || 0}|${size}|${opts.equipped ? 1 : 0}${opts.broken ? 1 : 0}${opts.cannotWear ? 1 : 0}${opts.isNew ? 1 : 0}`;
   if (cache.has(k)) return cache.get(k);
-  // a named set piece (data/armour-sets.json) shows its kind's plain picture until the set has painted icons of its own
-  const icon = kitRef.rules?.data?.armourSets?.bases?.[item.baseKey]?.icon;
+  // a named set piece (data/armour-sets.json) shows its own picture rendered from the Tabard model (Icon Kit row
+  // item-<base>, avatar-3d/tabard/tools/set-icons.mjs, P2b 2026-12-04); its kind's plain picture only if that is missing
+  const own = item.baseKey && kit.glyph('item-' + String(item.baseKey).replace(/_/g, '-'));
+  const icon = !own && kitRef.rules?.data?.armourSets?.bases?.[item.baseKey]?.icon;
   const html = kit.iconHtml({ ...kit.itemIconFor(icon ? { ...item, baseKey: icon } : item, opts).spec, size }, { cls: 'ow-ik' });
   cache.set(k, html);
   return html;

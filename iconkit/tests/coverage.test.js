@@ -106,3 +106,15 @@ for (const g of games.filter(x => x.adapter)) {
     assert.equal(r.notes.filter(n => /Could not read/.test(n)).length, 0, r.notes.join(' '));
   });
 }
+
+test('Oathwild: every armour-set piece has its own picture drawn from the Tabard model (no borrowed or repeated ones)', async () => {
+  const g = JSON.parse(readFileSync(new URL('../data/coverage-games.json', import.meta.url), 'utf8')).games.find(x => x.id === 'oathwild');
+  const r = await collectGame(g, env);
+  const sets = JSON.parse(readFileSync(new URL('../../prototypes/oathwild/data/armour-sets.json', import.meta.url), 'utf8'));
+  const rows = r.entries.filter(e => e.group === 'item' && sets.bases[e.id]);
+  assert.equal(rows.length, Object.keys(sets.bases).length, 'every set piece listed');
+  for (const e of rows) assert.equal(e.source, 'authored', `${e.id}: ${e.why}`);
+  assert.equal(new Set(rows.map(e => e.picture)).size, rows.length, 'no two set pieces share a picture');
+  const plain = new Set(r.entries.filter(e => e.group === 'item' && !sets.bases[e.id]).map(e => e.picture));
+  for (const e of rows) assert.ok(!plain.has(e.picture), `${e.id} shows a plain piece's picture`);
+});

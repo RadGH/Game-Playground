@@ -1,15 +1,16 @@
 {
- "file": "tabard-review-kit-2026-12-03.zip",
- "bytes": 4995854,
- "version": "2026-12-03",
- "commit": "ff34e1911a1892002881ee02b70f37f9dbc5e7ee",
+ "file": "tabard-review-kit-2026-12-03b.zip",
+ "bytes": 34957490,
+ "version": "2026-12-03b",
+ "format": "tabard-review-kit/2",
+ "commit": "95b4ac2f65a6ddd6bde834822d780e2bc0d81c11",
  "sets": [
-  "Warrior: Highmoor plate + Highland Claymore"
+  "Highmoor plate + Highland Claymore (the warrior)",
+  "Stonereach mail + Sixfold Flanged Mace",
+  "Nightjar leather + Fang Knife",
+  "Bellflower cloth + Oak Spellstaff"
  ],
  "blend": true,
- "left": [
-  "set stonereach left out (needs 4711916 more bytes)",
-  "set nightjar left out (needs 3250408 more bytes)",
-  "set bellflower left out (needs 5598903 more bytes)"
- ]
+ "sheets": 40,
+ "left": []
 }

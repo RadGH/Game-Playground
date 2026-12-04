@@ -5,7 +5,7 @@ import { createScene } from '../../js/scene.js';
 import { createTabard, loadTabardData, CLIP_NAMES } from '../js/tabard.js';
 import { addAnims } from '../js/anims-extra.js';
 import { writeZip } from '../js/zip.js';
-import { openZip, compareSource, buildOverrides, maskCanvas } from './compare.js';
+import { openZip, compareSource, buildOverrides, maskCanvas, SHEET_NOTE } from './compare.js';
 import { stopPageZoom } from '../../../shared/no-zoom.js';
 import { setupSubmit, changedZip, loadSubmission, reviewSubmission } from './submit.js';
 
@@ -20,7 +20,7 @@ window.addEventListener('unhandledrejection', e => R.errors.push(String(e.reason
 
 const BODY_NAMES = { male: 'Man', female: 'Woman' };
 const CLIPS = ['idle', 'walk', 'run', 'attack', 'ready', 'cast', 'talk'];
-const KIND_NAMES = { 'body-painting': 'Body painting', 'prop-painting': 'Piece painting', prop: '3D piece', body: 'Body model', scene: 'Blender scene', picture: 'Picture', model: 'Model', other: 'Other file' };
+const KIND_NAMES = { 'paint-sheet': 'Paint sheet', 'sheet-outline': 'Sheet outline (guide)', 'body-painting': 'Body painting', 'prop-painting': 'Piece painting', prop: '3D piece', body: 'Body model', scene: 'Blender scene', picture: 'Picture', model: 'Model', other: 'Other file' };
 const state = R.state = { body: 'male', set: null, clip: 'idle', mode: 'side', ab: 'b', highlight: true, only: false, turn: 0, selected: null };
 let D = null, src = null, report = null, view = null, actors = [], built = null, buildTurn = 0;
 
@@ -30,7 +30,7 @@ let D = null, src = null, report = null, view = null, actors = [], built = null,
     const latest = await fetch(at('review-kit/latest.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     R.kit = latest;
     const a = $('#kit-link'); a.href = at('review-kit/' + latest.file); a.textContent = `Download the review kit (${(latest.bytes / 1e6).toFixed(1)} MB)`;
-    $('#kit-note').textContent = `Newest kit: ${latest.version} — ${latest.sets.join('; ')}${latest.blend ? ', with a ready Blender scene' : ''}.`;
+    $('#kit-note').textContent = `Newest kit: ${latest.version} — ${latest.sets.join('; ')}${latest.sheets ? `, ${latest.sheets} paint sheets` : ''}${latest.blend ? ', with a ready Blender scene' : ''}.`;
   } catch { $('#kit-link').hidden = true; }
   drawCredits();
   try { R.submitUi = setupSubmit({ nav: document.querySelector('.rv-links'), listSlot: $('#submit-slot'), cardSlot: $('#send-slot'),
@@ -60,7 +60,7 @@ export async function showSource(source) {
   src = source;
   $('#kit-note').classList.remove('tb-warn'); $('#kit-note').textContent = 'Reading the zip…';
   report = R.report = await compareSource(src, { at });
-  R.changes = report.changes.map(c => ({ path: c.path, kind: c.kind, status: c.status, warnings: c.warnings, share: c.texture?.diff?.share ?? null }));
+  R.changes = report.changes.map(c => ({ path: c.path, kind: c.kind, status: c.status, warnings: c.warnings, info: c.info || [], share: c.texture?.diff?.share ?? null }));
   D = D || await loadTabardData();
   const sets = report.manifest.sets || [];
   state.set = sets[0]?.id || null;
@@ -83,6 +83,9 @@ function drawSummary() {
   const probs = report.changes.filter(c => c.warnings.some(w => !/only for looking/.test(w)));
   $('#summary').textContent = `${ch.length} changed file${ch.length === 1 ? '' : 's'}${added.length ? `, ${added.length} other file${added.length === 1 ? '' : 's'}` : ''}; ${report.unchanged.length} unchanged, ${report.notSent.length} not sent (that's fine).`
     + (probs.length ? ` ${probs.length} need a look.` : '') + (report.warnings.length ? ' ' + report.warnings.join(' ') : '');
+  const sheets = ch.filter(c => c.kind === 'paint-sheet');
+  $('#sheet-note').hidden = !sheets.length;
+  $('#sheet-note').textContent = sheets.length ? `${sheets.length} paint sheet${sheets.length === 1 ? '' : 's'} changed. ${SHEET_NOTE}` : '';
   const ul = $('#files'); ul.replaceChildren();
   for (const c of report.changes) {
     const li = document.createElement('li'), b = document.createElement('button');
@@ -105,6 +108,7 @@ function select(c) {
   $('#detail-card').hidden = false; $('#detail-title').textContent = c.rec?.what || c.path;
   const el = $('#detail'); el.replaceChildren();
   for (const w of c.warnings) { const p = document.createElement('p'); p.className = 'rv-warn'; p.textContent = w; el.append(p); }
+  for (const w of c.info || []) { const p = document.createElement('p'); p.className = 'tb-note rv-info'; p.textContent = w; el.append(p); }
   if (c.texture) textureView(el, c);
   if (c.mesh) meshView(el, c);
   // jump the 3D view to the body / a set that shows it
@@ -301,7 +305,7 @@ function summaryText() {
     let s = `- ${c.path} — ${c.rec?.what || KIND_NAMES[c.kind]}: `;
     if (c.status === 'ignored') s += 'not used by the game';
     else if (c.status === 'unknown') s += 'NOT A KIT FILE';
-    else if (c.texture) s += `${pct(c.texture.diff.share)} of pixels changed`;
+    else if (c.texture) s += `${pct(c.texture.diff.share)} of pixels changed${c.kind === 'paint-sheet' ? ' (projected onto the model on import)' : ''}`;
     else if (c.mesh) s += `${c.mesh.orig.triangles} → ${c.mesh.mine.triangles} triangles`;
     else s += 'changed';
     if (c.warnings.length) s += ` [${c.warnings.join(' ')}]`;

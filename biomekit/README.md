@@ -238,6 +238,9 @@ wood, wilds woods → mixed wood, marsh → fen, shore → beach, crags → moun
 haunted marsh), `rockFor` does the rest; sized so the drawn outline at body height is the server's collider, sat on the
 lowest ground under it, shaders compiled (`renderer.compileAsync`) before the rocks join the world. `?oldrocks=1` shows
 the old flat-colour rocks (before / after). Pictures + frame times: `tests/ui/rock-look.mjs` → `shots/rocks/oathwild-*`.
+Measured 2026-12-04 (1,587 rocks in 24 blocks, 309 draws on High / 120 on a phone, warm-up 0.5-0.6 s while loading):
+median frame desktop 22.3 ms before → 22.0 ms after; phone-sized 16.9 → 16.9 ms (60 fps); 0 shaders built after the world
+showed.
 
 ## Rivers (K8, 2026-12-04)
 

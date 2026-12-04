@@ -13,6 +13,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401'), phone = process.argv.includes('--phone');
 const quality = arg('quality', phone ? 'low' : 'high');
+const SPOT = arg('at', '-330,-30').split(',').map(Number);   // Larkford's west meadow
+const FACE = Number(arg('face', String(-Math.PI / 2)));          // the dummies (and the camera) look west, away from the town walls
 const tag = phone ? 'phone' : 'desktop';
 const OUT = fileURLToPath(new URL('../../shots/storms/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -37,15 +39,16 @@ await page.evaluate(async () => {
   app.on('s', m => { for (const ev of m.ev || []) if (['cast', 'meteor', 'channel', 'channelEnd', 'refused', 'hit'].includes(ev.t)) window.__ev.push({ t: ev.t, spell: ev.spell, at: ev.at, ms: Math.round(performance.now()) }); });
 });
 await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 120000 });
-// an open meadow out of town, the spells learned, dummies ahead
-await page.evaluate(() => window.app.net.send({ t: 'devTp', x: -330, z: -30 }));
+// the west meadow (--at x,z, --face radians), the spells learned, dummies ahead
+await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), SPOT);
 await page.waitForTimeout(5000);
 await page.evaluate(() => window.app.net.send({ t: 'devSpells', nodes: ['warlock/meteor_storm', 'mage/blizzard'] }));
 await page.waitForFunction(() => { const b = window.app.me?.char?.bar || []; return b[0] === 'blizzard' && b[1] === 'meteor_storm'; }, null, { timeout: 30000 });
-await page.evaluate(() => { const p = window.app.play; window.app.net.send({ t: 'devDummy', n: 5, r: 11, face: p.meState().facing ?? 0, clear: true }); });
+await page.evaluate(FACE => { const p = window.app.play; window.app.net.send({ t: 'devDummy', n: 5, r: 11, face: FACE, clear: true }); }, FACE);
 await page.waitForFunction(() => window.app.actors?.shown?.(window.app.play?.S?.meId ?? window.gameEye.state().me?.id), null, { timeout: 180000, polling: 500 }).catch(() => errors.push('my hero never drew'));
 await page.waitForTimeout(2500);
 log('in the meadow with both spells');
+if (!(await page.evaluate(() => !!window.app.fx?.kit))) errors.push('the Spell Kit did not load (fx.kit is null): spells are drawn with the old fallback');
 
 /** face the dummies, the default play pitch (0.18 rad, nearly level: what a player sees) */
 async function faceDummies(pitch = 0.18) {

@@ -25,6 +25,17 @@ ids = targs or [k for k, v in PROPS.items() if v.get("trimOf")]
 _orig_piece = held_piece
 
 
+def stamp(path):
+    """asset.extras.tabardRelayout (as tb_relayout.py): this copy was made from the cleaned source."""
+    import struct
+    b = open(path, "rb").read(); jl = struct.unpack_from("<I", b, 12)[0]
+    J = json.loads(b[20:20 + jl]); rest = b[20 + jl:]
+    J.setdefault("asset", {}).setdefault("extras", {})["tabardRelayout"] = 2
+    js = json.dumps(J, separators=(",", ":")).encode()
+    while len(js) % 4: js += b" "
+    open(path, "wb").write(struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + len(rest)) + struct.pack("<II", len(js), 0x4E4F534A) + js + rest)
+
+
 def run(pid):
     spec = PROPS[pid]["trimOf"]; src = spec["from"]; above = spec["above"]
     pieces = PROPS[src]["build"]["pieces"]
@@ -62,16 +73,40 @@ def run(pid):
                 for v in vs: v.co = Vector((v.co.x * b["guard"], v.co.y, v.co.z))
     globals()["held_piece"] = moved; nb = build_mesh(src); globals()["held_piece"] = _orig_piece
     co_new = [v.co.copy() for v in nb.data.vertices]
-    # the baked mesh: the build file (same points in the same order), its texture layout = the painting's
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(BUILDD, f"prop_{src}.blend"))
-    o = bpy.data.objects[src]
-    if len(co_new) != len(o.data.vertices):
-        raise SystemExit(f"tb_trim {pid}: the rebuilt {src} has {len(co_new)} points, the build file {len(o.data.vertices)}")
-    for a, c in zip(o.data.vertices, co_new): a.co = c
+    # G21: when the source got the clean mesh (tb_relayout.py: build/prop_<src>_clean.blend + _tex_clean.png), the copy
+    # is made from THAT: the clean build is made again with and without the moves, and every point of the clean file
+    # moves as the nearest point of the clean build did (the clean file joined a few points, so the order differs)
+    cleanb = os.path.join(BUILDD, f"prop_{src}_clean.blend")
+    rl = json.load(open(os.path.join(L.TABARD, "data", "relayout.json"), encoding="utf-8"))
+    use_clean = os.path.exists(cleanb) and src not in rl.get("optOut", {})
+    if use_clean:
+        from mathutils import kdtree
+        globals()["CLEAN"] = True
+        count[0] = 0
+        b1 = build_mesh(src); co0 = [v.co.copy() for v in b1.data.vertices]
+        globals()["held_piece"] = moved; b2 = build_mesh(src); globals()["held_piece"] = _orig_piece
+        co1 = [v.co.copy() for v in b2.data.vertices]
+        globals()["CLEAN"] = False
+        kd = kdtree.KDTree(len(co0))
+        for i, c in enumerate(co0): kd.insert(c, i)
+        kd.balance()
+        bpy.ops.wm.open_mainfile(filepath=cleanb)
+        o = bpy.data.objects[src]
+        for v in o.data.vertices:
+            _, i, _ = kd.find(v.co); v.co = v.co + (co1[i] - co0[i])
+        tex = os.path.join(BUILDD, f"prop_{src}_tex_clean.png")
+    else:
+        # the baked mesh: the build file (same points in the same order), its texture layout = the painting's
+        bpy.ops.wm.open_mainfile(filepath=os.path.join(BUILDD, f"prop_{src}.blend"))
+        o = bpy.data.objects[src]
+        if len(co_new) != len(o.data.vertices):
+            raise SystemExit(f"tb_trim {pid}: the rebuilt {src} has {len(co_new)} points, the build file {len(o.data.vertices)}")
+        for a, c in zip(o.data.vertices, co_new): a.co = c
+        tex = os.path.join(BUILDD, f"prop_{src}_tex.png")
     o.data.update()
     m = bpy.data.materials.new(pid); m.use_nodes = True
     bs = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); bs.inputs["Roughness"].default_value = 0.9
-    t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(BUILDD, f"prop_{src}_tex.png"))
+    t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(tex)
     m.node_tree.links.new(t.outputs["Color"], bs.inputs["Base Color"])
     o.data.materials.clear(); o.data.materials.append(m)
     for x in list(bpy.data.objects):
@@ -79,7 +114,8 @@ def run(pid):
     o.name = pid
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUTD, f"{pid}.glb"), use_selection=True, export_image_format="WEBP", export_image_quality=85)
-    print("RES trim", pid, "from", src, "head pieces", head if "head" in spec else [i for i in head], "shaft r", round(shaft_r, 3))
+    if use_clean: stamp(os.path.join(OUTD, f"{pid}.glb"))
+    print("RES trim", "(clean)" if use_clean else "",, pid, "from", src, "head pieces", head if "head" in spec else [i for i in head], "shaft r", round(shaft_r, 3))
 
 
 for pid in ids: run(pid)

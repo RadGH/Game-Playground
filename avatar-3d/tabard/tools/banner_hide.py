@@ -97,5 +97,6 @@ def run(pid):
     print("OK", pid, len(hide), "triangles moved to banner_hide,", len(keep), "kept")
 
 
-for pid in (sys.argv[1:] or JOBS):
-    run(pid)
+if __name__ == "__main__":   # tb_relayout.py imports it and calls run() itself
+    for pid in (sys.argv[1:] or JOBS):
+        run(pid)

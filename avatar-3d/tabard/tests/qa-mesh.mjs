@@ -183,6 +183,23 @@ export function checkMesh(M, texSize = 512, debug = false) {
 /** One score per prop for the worst list: faces in flickering layers count most, then slivers and broken edges. */
 export const score = r => r.flat + r.stacked + 0.5 * r.thin + 0.25 * r.sliver + r.degenerate + 2 * r.nonManifold + r.flipped + 2 * r.dupFaces;
 
+/** What counts as a fault on a cleaned prop: faces on top of each other (either way), slivers, faces with no area, edges
+ *  shared by 3+ faces, neighbours wound opposite ways, repeated faces. (Thin layers 0.5–1.5 mm and open edges are
+ *  listed, not failed: a hat brim or a mail curtain is one sheet on purpose.) */
+export const faultOf = r => !r || r.error ? { error: r?.error || 'missing' } : Object.fromEntries(['flat', 'stacked', 'sliver', 'degenerate', 'nonManifold', 'flipped', 'dupFaces'].filter(k => r[k]).map(k => [k, r[k]]));
+export const fault = r => Object.keys(faultOf(r)).length > 0;
+
+/** The props that must be clean: all of them, minus data/relayout.json optOut (and copies of those) and, during the
+ *  rollout only, the shapes in `pending`. */
+export function cleanSet(ids) {
+  const RL = JSON.parse(fs.readFileSync(path.join(T, 'data/relayout.json'), 'utf8'));
+  const src = id => PROPS[id]?.reskinOf || PROPS[id]?.trimOf?.from || null;
+  const root = id => { let k = id; for (let n = 0; n < 4 && src(k); n++) k = src(k); return k; };
+  const shape = id => PROPS[root(id)]?.build?.shape || root(id);
+  const pending = new Set(RL.pending?.shapes || []);
+  return ids.filter(id => PROPS[id] && !RL.optOut?.[id] && !RL.optOut?.[root(id)] && !pending.has(shape(id)));
+}
+
 function geoHash(M) { return crypto.createHash('sha1').update(Buffer.from(M.pos.buffer)).update(Buffer.from(M.tri.buffer)).digest('hex').slice(0, 12); }
 
 export function checkProp(id, file = path.join(T, 'models/props', id + '.glb')) {
@@ -212,11 +229,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     medianIslands: uniq.map(([, r]) => r.islands).sort((x, y) => x - y)[Math.floor(uniq.length / 2)],
     worst: worst.slice(0, 25).map(([id, s]) => ({ id, score: Math.round(s), ...Object.fromEntries(['tris', 'flat', 'stacked', 'thin', 'sliver', 'degenerate', 'nonManifold', 'flipped', 'islands'].map(k => [k, res[id][k]])) })),
   };
-  // the cleaned props (data/relayout.json, G21) must stay clean: no layers on top of each other, no broken triangles / edges
-  const RL = Object.keys(JSON.parse(fs.readFileSync(path.join(T, 'data/relayout.json'), 'utf8')).props);
-  const fault = r => !r || r.error ? 1 : r.flat + r.stacked + r.degenerate + r.nonManifold + r.flipped + r.dupFaces;
-  const cleanBad = RL.filter(id => id in res && fault(res[id]));
-  const clean = { ids: RL.filter(id => id in res), ok: !cleanBad.length, bad: cleanBad };
+  // G21 (owner 2026-12-04: the cleanup is part of every prop's build): EVERY prop must be clean — no layers on top of
+  // each other, no slivers, no broken triangles / edges — except one data/relayout.json optOut names (with its reason;
+  // copies of it too). While the rollout ran, relayout.json `pending` listed the shapes not reached yet.
+  const cleanIds = cleanSet(ids);
+  const cleanBad = cleanIds.filter(id => fault(res[id]));
+  const clean = { ids: cleanIds, ok: !cleanBad.length, bad: cleanBad, faults: Object.fromEntries(cleanBad.map(id => [id, faultOf(res[id])])) };
   const rep = { _doc: 'Written by tests/qa-mesh.mjs (see its header for what each count means). sameMeshAs: a recoloured copy with the same mesh. clean: the props in data/relayout.json (G21 cleanup) - ok when none has a fault.', tol: TOL, clean, summary, props: res };
   const file = out || (a.length ? null : path.join(T, 'shots/mesh-clean/report.json'));
   if (file) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(rep, null, 1)); }

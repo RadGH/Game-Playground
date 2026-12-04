@@ -4,6 +4,21 @@ Owner 2026-11-22: "Save this workflow and maintain it for future model generatio
 **Tabard for the main (player) characters** — gear swaps per slot; **fal.ai (`avatar-3d/fal/`) for monsters** — one
 model each, no custom gear. Keep this file current whenever a step changes (it is the checklist a new model follows).
 
+> **Every new prop (owner 2026-12-04 — the G21 mesh + UV cleanup is part of the build, not an extra):**
+> 1. **Build clean** — `tb_prop.py build <id>` (projection mesh + clay views), paint, `tools/bake-props.sh <id>`. A new
+>    shape or part in `build_mesh` must also work with `tb_prop.CLEAN = True`: real thickness along the surface's own
+>    normal (never two faces on each other), parts sunk into what they sit on (not floating 1–2 mm off it), no 2 mm
+>    rings at tips (`loft` turns them into one point), seams where an artist would cut (`loft` / `tube` / `sweep` cut one
+>    line along and round each cap by themselves; mark others with `seam()`).
+> 2. **Relayout** — `bake-props.sh` (and `review-rebake.sh`) run `tools/blender/tb_relayout.py` after every bake: the
+>    clean mesh, its UV layout, the painting moved across, the file stamped. Nothing to opt in. A prop that must skip it
+>    needs a written reason in `data/relayout.json` `optOut`. Copies come from the cleaned file: `faction_tint.py build /
+>    recolours / tints`, `tb_trim.py`. Quick look without baking: `tb_relayout.py -- --dry=<dir> <id>`.
+> 3. **qa-mesh** — `node tests/qa-mesh.mjs <id>`: 0 flat / stacked / sliver / degenerate / broken edges / flipped /
+>    repeated faces. `tb_meshshot.py` for the wire + UV pictures.
+> 4. **qa.sh** — `tools/qa.sh` (key `meshClean` fails on ANY prop with a fault), then `npm run test:unit`
+>    (`tests/relayout.test.js` fails a prop without the relayout stamp or an opt-out reason). Details: §2s.
+
 ## 0. Inputs
 - A base body: rigged on the 65-bone UE-style skeleton the CC0 animation library uses (Quaternius Universal Base
   Characters today). A new race (goblin, dwarf…) needs a body on the same skeleton, so every clip plays.

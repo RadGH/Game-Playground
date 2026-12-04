@@ -24,12 +24,51 @@ os.makedirs(OUT, exist_ok=True)
 
 # ------------------------------------------------------------------ modelling helpers
 def loft(bm, rings, cap0=True, cap1=True):
-    """rings: lists of Vectors (same count), bottom to top; quads between, optional end caps."""
-    vs = [[bm.verts.new(p) for p in r] for r in rings]; n = len(rings[0])
-    for a, b in zip(vs, vs[1:]):
+    """rings: lists of Vectors (same count), bottom to top; quads between, optional end caps.
+    CLEAN (G21, tb_relayout.py): UV seams too — one line along the length (column 0) and round every cap, so a tube
+    unfolds into one strip plus a disc per cap. A path that comes back to its start (first ring = last ring) is joined
+    into a closed ring of tube (fur rolls, turbans: they were two caps lying face to face); an uncapped wall that comes
+    back to its start (a band: inner -> outer -> inner) is also cut round that ring (remove_doubles joins it later)."""
+    n = len(rings[0])
+    same = len(rings) > 2 and all((p - q).length < 2e-4 for p, q in zip(rings[0], rings[-1]))
+    closed = CLEAN and same and (cap0 or cap1)
+    band = CLEAN and same and not (cap0 or cap1)
+    if closed: rings = rings[:-1]; cap0 = cap1 = False
+    if CLEAN and not closed and not band:
+        # an end ring under 3 mm from its middle on average (a spike's or a blade's tip) becomes one point: the long faces
+        # running into a 2 mm ring were needles (slivers) and the ring itself a hole or a pin-head cap
+        rings = [list(r) for r in rings]
+        for e in (0, -1):
+            c = sum(rings[e], Vector()) / n
+            if sum((p - c).length for p in rings[e]) / n < 0.003:
+                rings[e] = [c.copy() for _ in range(n)]
+                if e == 0: cap0 = False
+                else: cap1 = False
+    if CLEAN:
+        # rings far apart for their size (a 6 mm tube with 6 cm between rings): extra rings in between, so no face is a
+        # needle (a triangle with a corner under 3°): at most 10 ring edges between rings
+        def edge(r):
+            es = sorted((r[i] - r[(i + 1) % n]).length for i in range(n)); return es[n // 2]
+        out = [rings[0]]
+        for a, b in zip(rings, rings[1:]):
+            e = max(edge(a), edge(b)); d = sum((p - q).length for p, q in zip(a, b)) / n
+            k = min(6, int(d / (10 * e))) if e > 1e-6 else 0
+            ca, cb = sum(a, Vector()) / n, sum(b, Vector()) / n
+            # only between rings turned the same way (a ring turned against the next would shrink to a knot half way)
+            if any((p - ca).length > 1e-6 and (q - cb).length > 1e-6 and (p - ca).normalized().dot((q - cb).normalized()) < 0.7 for p, q in zip(a, b)): k = 0
+            for s_ in range(1, k + 1): out.append([p.lerp(q, s_ / (k + 1)) for p, q in zip(a, b)])
+            out.append(b)
+        rings = out
+    vs = [[bm.verts.new(p) for p in r] for r in rings]
+    pairs = list(zip(vs, vs[1:])) + ([(vs[-1], vs[0])] if closed else [])
+    for a, b in pairs:
         for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
     if cap0: bm.faces.new(list(reversed(vs[0])))
     if cap1: bm.faces.new(vs[-1])
+    if CLEAN:
+        for a, b in pairs: seam(bm, a[0], b[0])
+        for r in ([vs[0]] if cap0 or closed or band else []) + ([vs[-1]] if cap1 or band else []):
+            for i in range(n): seam(bm, r[i], r[(i + 1) % n])
     return vs
 
 
@@ -394,6 +433,10 @@ def thick_band(bm, inner, thick, lip=0.0):
         outer[0] = out(inner[0], thick + lip); outer[-1] = out(inner[-1], thick + lip)
     rings = [inner[0]] + outer + inner[::-1]
     vs = loft(bm, rings, cap0=False, cap1=False)
+    if CLEAN:   # G21: the outside one strip, the inside (with both rims) another
+        m = len(inner[0])
+        for r in [r_ for r_ in vs if any((r_[0].co - q[0]).length < 1e-7 for q in (outer[0], outer[-1]))]:
+            for i in range(m): seam(bm, r[i], r[(i + 1) % m])
     bmesh.ops.remove_doubles(bm, verts=[v for r in vs for v in r], dist=0.0002)
     return outer
 
@@ -416,8 +459,9 @@ def plate_on(bm, at, nrm, up, w, h, d, cuts=2):
     """A flat box (buckle, pouch, plate) at `at`, facing nrm, its height along `up`; with inner points for the bake."""
     nrm = nrm.normalized(); up = (up - nrm * up.dot(nrm)).normalized(); side = up.cross(nrm)
     r = bmesh.ops.create_cube(bm, size=1.0)
+    sink = 0.004 if CLEAN else 0.0    # G21: its back 4 mm into the surface it sits on (it floated 2 mm off a curved band: thin layers)
     for v in r["verts"]:
-        c = v.co.copy(); v.co = at + side * c.x * w + up * c.z * h + nrm * (c.y * d + d / 2)
+        c = v.co.copy(); v.co = at + side * c.x * w + up * c.z * h + nrm * (c.y * (d + sink) + d / 2 - sink / 2)
     subdivided(bm, r["verts"], cuts)
 
 
@@ -534,6 +578,18 @@ def quad_cap(bm, rv, phase, lift):
     return G
 
 
+def head_shell(bm, vs, crown=None):
+    """CLEAN (G21, artist: "one half of the helmet split over three places on the texture"): a head shell built as rings
+    round the head from the front middle (phase -90°) is cut down the back middle too (loft already cuts the front), so it
+    unfolds as a left and a right half; crown(a, b) closes its top ring with a grid of quads (quad_cap) cut front to back."""
+    n = len(vs[0])
+    for a, b in zip(vs, vs[1:]): seam(bm, a[n // 2], b[n // 2])
+    if crown is not None and n % 8 == 0:
+        G = quad_cap(bm, vs[-1], -math.pi / 2, crown); s4 = n // 4
+        for v in range(s4): seam(bm, G[(s4 // 2, v)], G[(s4 // 2, v + 1)])
+        return G
+
+
 def seam(bm, a, b):
     e = bm.edges.get((a, b))
     if e is not None: e.seam = True
@@ -548,7 +604,10 @@ def tube_seams(bm, vs):
 
 def subdivided(bm, verts, cuts=2):
     """Points inside a part's faces: a bare box has only corners, all on the outline in every view, and the bake trims
-    the outline — a part without inner points comes out unpainted (round 2's helm plume)."""
+    the outline — a part without inner points comes out unpainted (round 2's helm plume).
+    CLEAN (G21): skipped — the painting reaches the clean model by a transfer bake, not per point, and the cuts made
+    needles on thin boxes (a 1.2 cm book cover cut into 4 mm x 8 cm strips)."""
+    if CLEAN: return
     bmesh.ops.subdivide_edges(bm, edges=list({e for v in verts for e in v.link_edges}), cuts=cuts, use_grid_fill=True)
 
 
@@ -664,13 +723,16 @@ def part_aventail(bm, H, z_top, pad, drop=0.13):
 def part_tricorne(bm, H, base, flat):
     """A tricorne's brim: out from the band and turned UP between three points (front, back-left, back-right)."""
     c = Vector((0, H["cy"], 0)); rows = []
-    for out, down in ((0.0, 0.0), (0.035, 0.008), (0.07, 0.012), (0.095, 0.014), (0.098, 0.022), (0.06, 0.016), (0.0, 0.01)):
+    for ri, (out, down) in enumerate(((0.0, 0.0), (0.035, 0.008), (0.07, 0.012), (0.095, 0.014), (0.098, 0.022), (0.06, 0.016), (0.0, 0.01))):
         row = []
         for p in base:
             q = Vector((p.x, p.y - c.y, 0)); a = math.atan2(q.y, q.x)
             k = math.sin(1.5 * (a + math.pi / 2)) ** 2                                   # 0 at the three points, 1 between
             o = out * (1 - 0.3 * k); up = 1.5 * k * o                                  # turned up steeply between the points
-            row.append(p + q.normalized() * o + Vector((0, 0, up - down * (1 - k))))
+            # CLEAN (G21): where the brim turns right up its two faces met (the "down" went to 0): the underside keeps
+            # 3-8 mm below the top
+            extra = (0.003 + 0.005 * k) if CLEAN and ri >= 4 else 0.0
+            row.append(p + q.normalized() * o + Vector((0, 0, up - down * (1 - k) - extra)))
         rows.append(row)
     loft(bm, rows, cap0=False, cap1=False)
 
@@ -773,6 +835,8 @@ def held_piece(bm, pc):
             if ser and i % 2 and t < 0.95: pts = [(x - ser[1], y) if x < cx - 0.5 * w else (x, y) for x, y in pts]
             if eg < 0: pts = [(2 * cx - x, y) for x, y in pts][::-1]
             rings.append([Vector((x, y, z)) for x, y in pts])
+        if CLEAN and tip != "flat":   # G21: the tip is one point (a 3-6 mm open ring there made needles and a hole)
+            c_ = sum(rings[-1], Vector()) / len(rings[-1]); rings[-1] = [c_.copy() for _ in rings[-1]]
         loft(bm, rings, cap1=(tip == "flat"))
     elif k == "plate":
         # a flat shape in the XZ plane (axe and cleaver heads, halberd blades, flanges, a hook's spike): from x0 to x1 its
@@ -828,7 +892,10 @@ def held_piece(bm, pc):
             for v in r["verts"]: v.co = c + Vector((v.co.x * w, v.co.y * cv + sg * (d / 2 - cv / 2), v.co.z * h))
             subdivided(bm, r["verts"], 2)
         r = bmesh.ops.create_cube(bm, size=1.0)
-        for v in r["verts"]: v.co = c + Vector((v.co.x * (w - 0.012) + 0.006, v.co.y * (d - 2 * cv), v.co.z * (h - 0.016)))
+        # CLEAN (G21: the page block's sides lay exactly on the covers' inner faces — flicker): 2 mm into each cover,
+        # its open end 1.5 mm short of the covers' ends
+        pk = (0.003, 0.004) if CLEAN else (0.0, 0.0)
+        for v in r["verts"]: v.co = c + Vector((v.co.x * (w - 0.012 - pk[0]) + 0.006 - pk[0] / 2, v.co.y * (d - 2 * cv + pk[1]), v.co.z * (h - 0.016)))
         subdivided(bm, r["verts"], 1)
         r = bmesh.ops.create_cube(bm, size=1.0)                     # the rounded spine
         for v in r["verts"]: v.co = c + Vector((-w / 2 + v.co.x * 0.02, v.co.y * (d + 0.006), v.co.z * (h + 0.004)))
@@ -968,10 +1035,12 @@ def lame_skirt(bm, pid, k_lames, sc, rot, rim_r=0.135, rim_h=-0.06, rim_c=0.02):
         vals = [qs[x][1] for x in ts if abs(x - t) <= 0.15]
         return max(0.062, sum(vals) / len(vals)) if vals else 0.075
     pad = 0.016; K = k_lames
-    n = 9 if CLEAN else 11; phis = [math.radians(-78 + 156 * i / (n - 1)) for i in range(n)]
+    sp = 70 if CLEAN else 78                     # G21: the skirt's two ends 8° in from the sides (there they lay on the dome's rim)
+    n = 9 if CLEAN else 11; phis = [math.radians(-sp + 2 * sp * i / (n - 1)) for i in range(n)]
     paths = []
     for ph in phis:
-        q = rot @ Vector((rim_c + rim_r * 0.96 * math.cos(ph), rim_r * 0.92 * 0.96 * math.sin(ph), rim_h + 0.004)) * sc
+        ri_ = PROPS[pid].get("build", {}).get("lameRim", 0.96) if CLEAN else 0.96   # G21: how far in from the rim the lames start (build.lameRim)
+        q = rot @ Vector((rim_c + rim_r * ri_ * math.cos(ph), rim_r * 0.92 * ri_ * math.sin(ph), rim_h + 0.004)) * sc
         t = max(0.05, min(0.8, (q - p0).dot(d) / Lb)); c = p0 + d * (t * Lb)
         out = q - c; out = out - d * out.dot(d)
         if out.length < 1e-4: out = Vector((0, 0, 1))
@@ -1009,7 +1078,7 @@ def lame_skirt(bm, pid, k_lames, sc, rot, rim_r=0.135, rim_h=-0.06, rim_c=0.02):
         if CLEAN: lift = (th + 0.002) * (K - 1 - k) + 0.002                   # G21: 2 mm clear of the lame below
         rows_o, rows_i = [], []
         us = [u0 + (u1 - u0) * r / 3 for r in range(4)]
-        if k == 0: us = [-0.3] + us                                          # 3 cm on up under the dome
+        if k == 0: us = [-0.15 if CLEAN else -0.3] + us                      # 3 cm on up under the dome (G21: 1.5 cm, tucked in)
         if CLEAN:
             # G21 (artist: "two layers of mesh on top of each other, as if something thick was squashed flat"): the plate
             # was thickened along the arm's outward direction, which lies IN the plate wherever the lame runs from the
@@ -1023,7 +1092,9 @@ def lame_skirt(bm, pid, k_lames, sc, rot, rim_r=0.135, rim_h=-0.06, rim_c=0.02):
                     nn = nn.normalized() if nn.length > 1e-9 else nrm(P_, u)
                     if nn.dot(nrm(P_, u)) < 0: nn = -nn
                     lip = 0.002 if r == len(us) - 1 else 0.0
-                    p = base[r][j]; ro.append((p + nn * (lift + th + lip)) / sc); ri.append((p + nn * lift) / sc)
+                    p = base[r][j]
+                    if u < 0: p = p - nn * (lift + th + 0.008)   # the hidden top tucks in under the rim (it crossed the dome)
+                    ro.append((p + nn * (lift + th + lip)) / sc); ri.append((p + nn * lift) / sc)
                 rows_o.append(ro); rows_i.append(ri)
         else:
             for r, u in enumerate(us):
@@ -1190,7 +1261,8 @@ def build_mesh(pid):
         for r in rings:
             for p in r:
                 if p.y < flat: p.y = flat + (p.y - flat) * 0.25
-        loft(bm, rings, cap0=False)
+        if CLEAN: head_shell(bm, loft(bm, rings, cap0=False, cap1=False), lambda a_, b_: 0.006 * (1 - a_ * a_) * (1 - b_ * b_))
+        else: loft(bm, rings, cap0=False)
         # plume crest: as tall as Codex paints it (about a quarter of the helm's height above the crown), so the painted
         # red plume lands on real geometry (round 1 had a 2 cm ridge; the plume painting fell on nothing)
         if "plume" in parts: part_plume(bm, H, top + 0.045)
@@ -1206,7 +1278,8 @@ def build_mesh(pid):
         n = 16; rings = []
         for z, k, back in ((-0.05, 1.13, 0.006), (0.0, 1.12, 0.003), (0.08, 1.12, 0), (0.16, 1.1, 0.004), (top - 0.03, 1.0, 0.012), (top + 0.015, 0.72, 0.024), (top + 0.04, 0.36, 0.04)):
             rings.append(ring(Vector((0, cy + back, z)), hx * k + 0.012, (y1 - y0) / 2 * k + 0.004, n, phase=-math.pi / 2))
-        loft(bm, rings, cap0=False)
+        if CLEAN: head_shell(bm, loft(bm, rings, cap0=False, cap1=False), lambda a_, b_: 0.006 * (1 - a_ * a_) * (1 - b_ * b_))
+        else: loft(bm, rings, cap0=False)
         rows = []
         for z in (-0.045, -0.01, 0.025, 0.055, 0.085, 0.115, 0.14):
             row = []; snout = 0.055 * math.exp(-((z - 0.05) / 0.055) ** 2)
@@ -1231,14 +1304,18 @@ def build_mesh(pid):
         rings = []
         for t in (0.0, 0.3, 0.55, 0.75, 0.88):
             rings.append(hug_ring(H, lambda a, t=t: zb(a) * (1 - t) + (top + 0.012) * t, n, pad + 0.004 * t, shrink=t))
-        loft(bm, rings, cap0=False, cap1=False)
+        cvs = loft(bm, rings, cap0=False, cap1=False)
         tipz = top + (0.07 if "point" in parts else 0.022)
-        tip = bm.verts.new(Vector((0, H["cy"] + (0.004 if "point" in parts else 0.0), tipz)))
-        lastv = list(bm.verts)[-n - 1:-1]
-        mid = [bm.verts.new((v.co * 0.55 + tip.co * 0.45) + Vector((0, 0, 0.01 if "point" not in parts else 0))) for v in lastv]
-        for i in range(n):
-            j = (i + 1) % n
-            bm.faces.new((lastv[i], lastv[j], mid[j], mid[i])); bm.faces.new((mid[i], mid[j], tip))
+        if CLEAN:   # G21: a grid of quads over the crown (was a ring + a fan of 16 thin triangles to one point)
+            hc = tipz - sum(v.co.z for v in cvs[-1]) / n
+            head_shell(bm, cvs, (lambda a_, b_: hc * (1 - max(abs(a_), abs(b_)))) if "point" in parts else (lambda a_, b_: hc * (1 - a_ * a_) * (1 - b_ * b_)))
+        else:
+            tip = bm.verts.new(Vector((0, H["cy"] + (0.004 if "point" in parts else 0.0), tipz)))
+            lastv = list(bm.verts)[-n - 1:-1]
+            mid = [bm.verts.new((v.co * 0.55 + tip.co * 0.45) + Vector((0, 0, 0.01 if "point" not in parts else 0))) for v in lastv]
+            for i in range(n):
+                j = (i + 1) % n
+                bm.faces.new((lastv[i], lastv[j], mid[j], mid[i])); bm.faces.new((mid[i], mid[j], tip))
         base = rings[0]
         if "nasal" in parts:
             def face_y(z):
@@ -1319,15 +1396,22 @@ def build_mesh(pid):
         vs = loft_open(bm, rows)
         tip = bm.verts.new(tipp)
         for i in range(n - 1): bm.faces.new((vs[-1][i], vs[-1][i + 1], tip))
+        if CLEAN:   # G21: left and right halves (the face opening is the front edge)
+            for a_, b_ in zip(vs, vs[1:]): seam(bm, a_[n // 2], b_[n // 2])
+            seam(bm, vs[-1][n // 2], tip)
         bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=0.0005)
         if "helm" in parts:     # armour pilot: a nasal helm worn OVER the coif (a dome clear of the mail + a nose guard)
             brow = H["brow"]; hp = spec.get("helm_pad", 0.036); m = 16
             zb = lambda a: brow + 0.024 - 0.036 * (1 + math.sin(a))            # the front edge well above the brow (eye rays)
             hr = [hug_ring(H, lambda a, t=t: zb(a) * (1 - t) + (top + 0.016) * t, m, hp + 0.003 * t) for t in (0.0, 0.3, 0.55, 0.75, 0.88)]
-            loft(bm, hr, cap0=False, cap1=False)
-            tp = bm.verts.new(Vector((0, cy + 0.004, top + hp + 0.03)))
-            lastv = list(bm.verts)[-m - 1:-1]
-            for i in range(m): bm.faces.new((lastv[i], lastv[(i + 1) % m], tp))
+            hvs = loft(bm, hr, cap0=False, cap1=False)
+            if CLEAN:
+                hc = top + hp + 0.03 - sum(v.co.z for v in hvs[-1]) / m
+                head_shell(bm, hvs, lambda a_, b_: hc * (1 - a_ * a_) * (1 - b_ * b_))
+            else:
+                tp = bm.verts.new(Vector((0, cy + 0.004, top + hp + 0.03)))
+                lastv = list(bm.verts)[-m - 1:-1]
+                for i in range(m): bm.faces.new((lastv[i], lastv[(i + 1) % m], tp))
             # a thick brow band (a raised ring at the rim)
             band_ = [hug_ring(H, lambda a, dz=dz: zb(a) + dz, m, hp + 0.006) for dz in (0.0, 0.016)]
             loft(bm, band_, cap0=False, cap1=False)
@@ -1346,14 +1430,15 @@ def build_mesh(pid):
         rings = [hug_ring(H, z, n, 0.006) for z in (z0 - 0.011, z0, z0 + 0.011)]
         loft(bm, rings, cap0=False, cap1=False)
         fy = rings[1][0].y
-        path = [Vector((0, fy - 0.004 + 0.3 * (z - z0), z)) for z in (z0 - 0.012, z0 + 0.004, z0 + 0.022, z0 + 0.04, z0 + 0.058)]
+        jy = 0.0 if CLEAN else 0.004   # G21: the band runs through the jewel's middle (its back lay 0.4 mm off the band)
+        path = [Vector((0, fy - jy + 0.3 * (z - z0), z)) for z in (z0 - 0.012, z0 + 0.004, z0 + 0.022, z0 + 0.04, z0 + 0.058)]
         tube(bm, path, [0.013, 0.024, 0.026, 0.015, 0.003], n=6, flat=(Vector((1, 0, 0)), 0.3), cap1=True)
         if "rays" in parts: part_rays(bm, H, z0)
         if "antlers" in parts: part_antlers(bm, H, z0)
         if "tiara" in parts:   # armour pilot: a tiara — four more pointed leaf peaks rising off the band across the brow
             for da, hgt, w in ((-26, 0.042, 0.018), (26, 0.042, 0.018), (-50, 0.028, 0.015), (50, 0.028, 0.015)):
                 a = -math.pi / 2 + math.radians(da)
-                b0 = hug_point(H, a, z0, 0.009); nrm = Vector((math.cos(a), math.sin(a), 0))
+                b0 = hug_point(H, a, z0, 0.006 if CLEAN else 0.009); nrm = Vector((math.cos(a), math.sin(a), 0))   # G21: on the band, not 0.5 mm off it
                 path = [b0 + Vector((0, 0, dz)) + nrm * (0.12 * dz) for dz in (-0.008, hgt * 0.35, hgt * 0.7, hgt)]
                 tube(bm, path, [w * 0.7, w, w * 0.6, 0.002], n=6, flat=(Vector((0, 0, 1)).cross(nrm), 0.3), cap1=True)
     elif shape == "hat_wizard":
@@ -1377,10 +1462,17 @@ def build_mesh(pid):
                     if q.dot(Vector((math.cos(a), math.sin(a), 0))) < need:
                         rg[i] = Vector((math.cos(a) * need, cy + math.sin(a) * need, pt.z))
             cone.append(rg)
-        loft(bm, cone, cap0=False, cap1=False)
-        tip = bm.verts.new(Vector((0, cy + 0.2, zc + 0.29)))
-        lastv = list(bm.verts)[-n - 1:-1]
-        for i in range(n): bm.faces.new((lastv[i], lastv[(i + 1) % n], tip))
+        tipv = Vector((0, cy + 0.2, zc + 0.29))
+        if CLEAN:   # G21: the cone runs on to its bent tip as rings (was a fan of 16 needles to the tip); brim cut off the cone
+            cl = sum(cone[-1], Vector()) / n; cm = cl.lerp(tipv, 0.55)
+            cvs = loft(bm, cone + [[cm + (p - cl) * 0.45 for p in cone[-1]], [tipv.copy() for _ in range(n)]], cap0=False, cap1=False)
+            head_shell(bm, cvs)
+            for i in range(n): seam(bm, cvs[0][i], cvs[0][(i + 1) % n])
+        else:
+            loft(bm, cone, cap0=False, cap1=False)
+            tip = bm.verts.new(tipv)
+            lastv = list(bm.verts)[-n - 1:-1]
+            for i in range(n): bm.faces.new((lastv[i], lastv[(i + 1) % n], tip))
     elif shape == "pauldron_bulwark":
         # left shoulder: a dome over the joint, its axis tipped outward, plus two lames below on the outer side
         n = 16 if CLEAN else 12; rings = []
@@ -1614,7 +1706,19 @@ def build_mesh(pid):
             # the rolled top edge: a ring a little above the top, pushed out by the lip, then round into the inside wall
             top_out = push(outer[0], lip); top_mid = [p + Vector((0, 0, -0.006 if shape == "boot_cuff" else -0.006)) for p in push(outer[0], lip * 0.6)]
             rings_ = [inner[0], top_mid, top_out] + outer[1:] + inner[::-1]
+            if CLEAN:
+                # G21 (owner: "the boot-cuff lip folds back on itself", "plate cuffs read as separate rims"): the old top ran
+                # from the inner wall up and OUT past the cuff (lip 0.6 out), then down to a lip 7 mm proud and back in
+                # 45° to the cuff — an overhanging fold, and from above two rings 15 mm apart. Now one rounded roll: from
+                # the inner wall up over the middle of the wall, out to a 3 mm bead and smoothly down onto the cuff.
+                up_ = lambda r, dz: [p + Vector((0, 0, dz)) for p in r]
+                apex = up_([a.lerp(b, 0.55) for a, b in zip(inner[0], outer[0])], -0.005)
+                top_out = up_(push(outer[0], lip * 0.45), -0.0015)
+                rings_ = [inner[0], apex, top_out, up_(push(outer[0], lip * 0.1), 0.004)] + outer[1:] + inner[::-1]
             vs = loft(bm, rings_, cap0=False, cap1=False)
+            if CLEAN:   # G21: the outside (from the lip down) one strip, the inside with the rolled top another
+                for r in [r_ for r_ in vs if any((r_[0].co - q[0]).length < 1e-7 for q in (top_out, outer[-1]))]:
+                    for i in range(len(r)): seam(bm, r[i], r[(i + 1) % len(r)])
             bmesh.ops.remove_doubles(bm, verts=[v for r in vs for v in r], dist=0.0002)
             pad = off; th = 0.0
         else:
@@ -1637,7 +1741,7 @@ def build_mesh(pid):
                 p, nrm = band_point(F, t, 0.0, pad(t, 0.0) + th + 0.002); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.03, 0.008, 0.004, 1)
         if "strap" in parts:
             tm = (t0 + t1) / 2 if shape == "bracer" or not spec.get("profile", True) else tc + 0.5 * (t1 - tc)
-            sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(tm, a) + th + 0.001, n=20)
+            sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(tm, a) + th + (-0.002 if CLEAN else 0.001), n=20)   # G21: sunk 2 mm (it lay 1 mm off the band)
             thick_band(bm, sr, 0.005)
             p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + 0.006); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)
     elif shape == "glasses":
@@ -1671,6 +1775,9 @@ def build_mesh(pid):
             for i in range(len(vs)):
                 A_, B_ = vs[i], vs[(i + 1) % len(vs)]
                 for j in range(n): bm.faces.new((A_[j], A_[(j + 1) % n], B_[(j + 1) % n], B_[j]))
+                if CLEAN: seam(bm, A_[0], B_[0])                 # G21: the frame ring unfolds as one strip
+            if CLEAN:
+                for j in range(n): seam(bm, vs[0][j], vs[0][(j + 1) % n])
         for sg in (1, -1):
             o_ = outline(sg * ex); loop(o_, fr)
             outer = max(o_, key=lambda q: sg * q.x)
@@ -1785,7 +1892,8 @@ def build_mesh(pid):
         if "bandana" in parts:
             zb = lambda a: brow + 0.006 - 0.035 * (1 + math.sin(a))
             rings_ = [hug_ring(H, lambda a, t=t: zb(a) * (1 - t) + (top + 0.008) * t, n, 0.009 + 0.005 * t) for t in (0.0, 0.3, 0.55, 0.78, 0.9, 0.97)]
-            loft(bm, rings_, cap0=False, cap1=False)
+            bvs = loft(bm, rings_, cap0=False, cap1=False)
+            if CLEAN: head_shell(bm, bvs)
             tip = bm.verts.new(Vector((0, cy + 0.012, top + 0.013)))   # 2026-12-03: was +0.02 (lead: "bandana top a bit tall")
             lastv = list(bm.verts)[-n - 1:-1]
             for i in range(n): bm.faces.new((lastv[i], lastv[(i + 1) % n], tip))

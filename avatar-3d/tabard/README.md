@@ -1,5 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Clean meshes + artist-friendly UVs for every prop (G21 rollout, 2026-12-04):** every prop is now built a second
+> time as a clean mesh (no faces lying on each other, no needle triangles, no broken edges) with a texture layout an
+> artist can paint (a few big pieces cut where an artist would cut), and the existing painting is moved onto it — no
+> repaints. **It is part of every prop's build from now on:** `tools/bake-props.sh` runs it, `tools/qa.sh` fails a prop
+> with a mesh fault, `tests/relayout.test.js` fails a prop that skipped it. How to add a prop: WORKFLOW "Every new prop";
+> numbers per phase in "Mesh and UV cleanup — every prop".
+>
 > **Farm & town wardrobe (2026-12-04, checklist item 10, for Larkfield — Larkfield itself unchanged):** tab **Farm & town**
 > (`?tab=farm`): 20 everyday outfits on both bodies (work shirts, jerkin, overalls, flannel, sweater, cardigan, dresses,
 > apron, denim, field jacket, gilet, smock, waistcoat, braces, ranch shirt, summer clothes, coveralls) + weather wear (rain
@@ -860,6 +867,38 @@ In all ≈ 3–4 helper days plus ~8–10 h of serial Blender time. Every rebuil
 squashed) and hang straighter; the pauldron dome has 16 sides (was 12). The transfer bake resamples the old texture
 once (a slight softening); a fresh paint sheet from the artist goes through the full chain and has no such loss. The
 review kit's .blend joins the triangles back into quads on import; the game file stays triangles (glTF has no quads).
+
+## Mesh and UV cleanup — every prop (rollout, 2026-12-04, checklist G21)
+
+The pilot below went to every prop, in five phases (pauldrons, helmets and hats, belts / bracers / cuffs, held items,
+capes and tabards), and became the default build step (owner 2026-12-04). What it does, per prop
+(`tools/blender/tb_relayout.py`, WORKFLOW §2s and "Every new prop"):
+- builds the prop again with `tb_prop.CLEAN = True`. Generic for every shape: `loft` / `tube` / `sweep` mark a UV seam along
+  their length and round their caps; a path that comes back to its start (fur rolls, turbans) is one closed ring of tube,
+  not two caps lying on each other; a tip ring under 2.5 mm becomes one point; long thin tubes get extra rings (no needle
+  triangles); boxes are not cut into needles (`subdivided` is off); plates, buckles and pouches sink 4 mm into the band
+  they sit on; a book's page block sinks into its covers. Per shape: see the phase notes below;
+- tidies it (points closer than 0.05 mm joined, zero-size and repeated faces dropped; two pieces built end to end — a
+  grip's cap on a blade's cap — the smaller end pushed 3 mm into the other; an end lying on another end facing the same
+  way moved 1 mm behind it), cuts every closed piece with no seam into a front and a back half, unwraps, and falls back to
+  a smart project only for a piece that would fold over itself;
+- moves the painting across with a transfer bake (pauldrons with lames: the lames get a fresh projection, their old
+  texture came from the squashed shape), exports, stamps the file. Copies (faction, set recolours, tints, trimmed
+  two-handers) are made from the cleaned file.
+`data/relayout.json` `optOut` lists the three see-through pieces (wayfarer + crimson capes, ponytail card: one UV piece
+already, no faults; the transfer bake would drop their alpha).
+
+| Phase | Props (copies) | With a mesh fault | Faces on each other (flat + stacked) | Slivers | Degenerate | Broken edges | UV pieces (avg) | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| 1 Pauldrons + mantles | 31 (+26) | 20 → 0 | 3154 → 0 | 18 → 0 | 186 → 0 | 0 → 0 | 39.4 → 9.9 | 19806 → 23580 (long thin faces cut) |
+
+Phase 1 visible changes: the flat ledge that stuck out under many pads' rims is gone (it was the old squashed lame
+tops; the lames now tuck in under the dome and hang straighter); the lame skirt is 8° narrower at each end (70° each side
+of the outer line, was 78°: the ends lay on the dome's rim); Ironjaw's lames start 2 % further out (`build.lameRim 0.98`);
+the Sunmantle pad sits 2° more rolled and 6° tipped back (`place.seat` roll 14, pitch −6: with its new 16-sided dome the
+raised arm in the attack came through 16.6 % of it, the limit is 16 %; now 15.2 / 13.0 %). Otherwise the same shapes and
+paint. Sheets: `shots/mesh-clean/pauldrons/` (`wire_uv_*.jpg`
+before / after wire and UV, `ingame_before.jpg` / `ingame_after.jpg`).
 
 ## Rebuild
 

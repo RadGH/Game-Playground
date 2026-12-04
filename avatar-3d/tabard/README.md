@@ -1,5 +1,14 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Complete sets (2026-12-03, owner G17):** the 13 older presets (Wanderer, Mossgrove, Trailwarden, Trailwarden scout,
+> Northwatch raider, Ironlink, Footman, Tower banneret, Ironjaw knight, Bulwark, Ramhorn warlord, Gullwing herald, Stag
+> herald) were a helmet (and sometimes shoulder guards) over a shared base outfit; each is now a **complete set of its
+> own** — headpiece, shoulder guards, chest, belt, bracers, cuffed gloves and boots, chest crest — in its own colours and
+> motif, keeping the helmet, shoulder guards, tabard, cape and weapons it had. Starweaver and Hooded pilgrim got shoulder
+> mantles. The old base pieces stay for Oathwild's low-level look. A unit test checks every set is complete with pieces of
+> its own. Look: tab **Armour sets** ("Before and after" = the preset as it was), `shots/armour-sets-3/`. Section
+> "Complete sets — the old presets", WORKFLOW §2r.
+>
 > **Round G props (2026-12-03, owner feedback G3 / G4 / G5 / G6 / G7 / G10 / G11 / G13):** helmets no longer show their
 > **eye slits twice** (the bake now takes each spot from the painting that faces it most squarely, the front painting first
 > on head pieces — all 28 head pieces re-baked from their own paintings, none repainted); **weapons sit in a closed fist**
@@ -435,6 +444,42 @@ Tabard sets (F9). To add the new sets: one entry per set id above (item ids `<sl
 (items + banner) or map faction gear to `<item>_<faction>` (e.g. `breastplate_highmoor_redmarch`). Nightjar head
 variants: `mask_nightjar_red`, `mask_nightjar_black`, `mask_nightjar_face` (hair stays out with the mask only).
 
+### Complete sets — the old presets (2026-12-03, owner G17)
+Owner: "Some armor sets still seem incomplete like Ramhorn Warlord and Gullwing Herald. They have helmet and shoulders,
+but nothing else." The 13 older presets wore their own helmet over a shared base outfit. Now each is a complete set of
+its own — headpiece, shoulder guards, chest, belt, bracers, gloves with cuffs, legs, boots with cuffs, a chest crest —
+in its own colours, keeping the helmet, shoulder guards, tabard, cape and weapons it had. Starweaver and Hooded pilgrim
+(done in round G) got shoulder mantles, so they are complete too. Look: tab **Armour sets** (every preset is listed;
+"Before and after" shows it as it was), pictures in `shots/armour-sets-3/`. How: WORKFLOW §2r.
+
+| Preset (key) | Type | Colours · motif | Kept | New |
+|---|---|---|---|---|
+| Wanderer (`cloth`) | cloth | deep blue, gold, dark red · oak leaves | cape, oak staff | wide-brimmed hat, mantle, robe / tunic + leggings, gloves, boots, sash, cuffs |
+| Mossgrove (`sage`) | cloth | moss green, cream, silver, pale blue · leaves + moons | Moonsilver circlet, staff | mantle, robe / tunic, … |
+| Trailwarden (`leather`) | leather | dark brown, moss green, tan, bronze · pine sprigs | sword | hood, shoulder guards, jerkin, … |
+| Trailwarden scout (`ranger`) | leather | dark brown, tan, bronze, forest green · owls | leather cap, Trailwarden pads, bow, cape | jerkin, … |
+| Northwatch raider (`raider`) | leather + mail mitts | dark iron, bronze, wolf-grey fur, faded blue · wolves | Northwatch nasal helm, axe, shield | fur-rolled shoulder guards, jerkin, … |
+| Ironlink (`mail`) | mail | grey steel, dark blue, brown · rings | mail coif, mace, shield | spaulders, hauberk, … |
+| Footman (`footman`) | mail | dull steel, royal blue, white · towers | kettle helm, tower tabard flap, sword, shield | spaulders, hauberk, … |
+| Tower banneret (`banneret`) | mail + plate hands / feet | bright steel, royal blue, silver-white, gold · towers | the nasal helm's shape (its own blue-banded copy), tower tabard | pauldrons, hauberk, … |
+| Ironjaw knight (`knight`) | mail + plate hands / feet | bright steel, brass, black · hounds | Ironjaw visored helm | pauldrons, hauberk, … |
+| Bulwark (`plate`) | plate | polished steel, gold, red · sunbursts | Bulwark greathelm + pauldrons | breastplate, … |
+| Ramhorn warlord (`warlord`) | plate | blackened iron, bronze, dull red, ivory · rams' horns | Ramhorn greathelm, Ironspike pauldrons, axe, shield | breastplate, … |
+| Gullwing herald (`herald`) | plate | polished steel, white, gold, crimson · gull wings | Gullwing greathelm, crimson cape | pauldrons, breastplate, … |
+| Stag herald (`stagherald`) | plate | steel, crimson, black, gold · stags | the Gullwing helm's shape (repainted with crimson wings), stag tabard, cape | pauldrons, breastplate, … |
+
+**Oathwild's low-level gear is unchanged:** the old base pieces stay as they were (`robe_wanderer`, `tunic_wanderer`,
+`wraps_wanderer`, `leggings_wanderer`, `shoes_wanderer`, `jerkin_trail`, `gloves_trail`, `trousers_trail`, `boots_trail`,
+`cuirass_bulwark`, `gauntlets_bulwark`, `legplates_bulwark`, `sabatons_bulwark`, `hauberk_ironlink`, `mitts_ironlink`,
+`chausses_ironlink`, `boots_ironlink`, the Mossgrove robe pieces) — only the presets stopped wearing them.
+**New ids for the Oathwild mapping** (not wired in Oathwild): set id → items `<set>_head` (where new), `shoulders_<set>`,
+`robe_<set>` + `tunic_<set>` (cloth) or `chest_<set>`, `belt_<set>`, `bracers_<set>`, `hands_<set>`, `legs_<set>`,
+`feet_<set>`. Set ids: Wanderer `wayfarer`, Trailwarden `trailwarden`, Bulwark `bulwark`, Ironlink `ironlink` (the four
+base outfits' new versions, e.g. `chest_bulwark`, `robe_wayfarer`, `chest_trailwarden`, `chest_ironlink`), Mossgrove
+`grove`, scout `trailscout`, raider `northwatch`, `footman`, `banneret` (helm `helm_banneret`), knight `ironjaw`, warlord
+`ramhorn`, herald `gullwing`, `stagherald` (helm `stagherald_head`); mantles `shoulders_starweaver`, `shoulders_pilgrim`.
+Wanderer's hat `wayfarer_head`, Trailwarden hood `trailwarden_head`.
+
 ## Banners (2026-12-03, checklist item 6)
 
 Owner: "customizable banners … painted on to specific shields, tabard, cloaks, and other clothing, only over branded
@@ -587,6 +632,87 @@ Approved sends whose artists agreed to be named (also on the review page, from `
 <!-- art-credits:start -->
 None yet.
 <!-- art-credits:end -->
+
+## Mesh and UV cleanup (pilot, 2026-12-03, checklist G21)
+
+**Why.** The artist who looked at the review kit in Blender: changing texture filtering changes nothing, so the texture
+itself is the problem; the Highmoor helmet's halves are split over several places on the texture and its triangles are
+a mishmash; the Highmoor pauldron has two layers of mesh squashed on top of each other (a triangle pattern, flicker).
+He was right on all three. The cause: every prop's UVs came from Blender's automatic "smart project" (dozens of small
+islands cut wherever the angle changes), poles were closed with fans of thin triangles, and the pauldron lames were
+thickened along the arm's outward direction, which lies inside the plate where the lame runs in from the rim — so its
+two faces landed on top of each other.
+
+**What changed (pilot: Highmoor sallet, Highmoor pauldron + its lames).** A clean build of each (`tb_prop.CLEAN`),
+UV seams where an artist would cut, the painting moved onto the new layout by a bake, no repaint
+(WORKFLOW §2s: `tests/qa-mesh.mjs`, `tools/blender/tb_relayout.py`, `data/relayout.json`). Faction copies re-tinted.
+
+| | Sallet before | after | Pauldron before | after |
+|---|---|---|---|---|
+| Triangles | 404 | 452 | 722 (lames 560) | 648 (lames 456) |
+| Quads in the clean model | — (triangles + fans) | 222 of 224 faces | — | 324 of 324 |
+| UV islands | 28 | 7 (2 halves, visor, comb, brow, 2 caps) | 33 | 8 (dome, guard, 3 lames × outside / inside) |
+| Texture used | 46 % | 59 % | 46 % | 50 % |
+| Texel density (px per m, 512 texture) | 729 | 826 | 630 | 673 |
+| Faces lying on another face (≤ 0.5 mm) | 4 | 0 | 153 (518 cm²) | 0 |
+| Thin layers (0.5–1.5 mm) | 0 | 2 (the comb's back end crossing the crown, not lying on it) | 24 | 0 |
+| Degenerate / sliver triangles | 0 / 0 | 0 / 0 | 10 / 2 | 0 / 0 |
+
+The sallet's visor still splits and opens on both bodies (0 of 75 cover points in the head); the pauldron lames now
+hang from the rim as one smooth curve onto the arm (a little less of a flared shelf than before). The painting of
+the left and right halves of the sallet is close but not identical (left vs mirrored right paint view: mean 8.8 / 255,
+7.5 % of pixels clearly differ; the front view's light is one-sided), so the halves are laid out straight, not mirrored
+onto one picture. Mirroring is a next step for an artist's repaint. The pauldron uses `source: "project"` (its lame
+texture came from the squashed lames, so it is projected afresh); the sallet uses the default transfer (same look).
+
+Pictures: `shots/mesh-clean/` — `wire_<id>.jpg` (before above, after below, front / side / low), `wire_quads_<id>.jpg`
+(after as the review kit's .blend shows it, quads), `wire_lames_highmoor.jpg`, `uv_<id>.jpg` (old | new UV layout on
+the texture), `ingame_before.png` / `ingame_after.png` (both bodies, idle, attack, helmet, z-fight close-up),
+`zfight_lames.jpg` (the close-up pair: the sawtooth on the lames is gone), `visor_after_<body>.png`.
+
+**All props (`shots/mesh-clean/report.json`, 466 files, 217 different meshes).** 65 meshes have faces lying on top of each other facing opposite ways (3033 triangles), 43 have duplicate layers (994), 68 have thin layers (1615), 76 have slivers (1662), 3 have edges shared by 3+ faces (401); 182 degenerate triangles in all. The two cleaned props have none (`tools/qa.sh` key `meshClean`). Counted over every .glb on disk on 2026-12-03, including the G17 helper's new, not yet committed props.
+
+| Worst (unique meshes) | Triangles | Flat | Stacked | Thin | Slivers | Broken edges | Islands |
+|---|---|---|---|---|---|---|---|
+| held_silver-longsword | 748 | 0 | 40 | 0 | 2 | 155 | 51 |
+| pauldrons_stormvane | 722 | 231 | 114 | 14 | 4 | 0 | 27 |
+| pauldrons_gullwing | 722 | 223 | 103 | 22 | 2 | 0 | 25 |
+| pauldrons_stagherald | 722 | 223 | 103 | 22 | 2 | 0 | 25 |
+| held_silver-rapier | 868 | 0 | 40 | 0 | 6 | 123 | 71 |
+| held_sword | 684 | 0 | 40 | 0 | 2 | 123 | 51 |
+| pauldrons_seawarden | 690 | 184 | 55 | 42 | 0 | 0 | 29 |
+| wpn_tome_codex | 624 | 104 | 40 | 0 | 208 | 0 | 48 |
+| pauldrons_crownwall | 754 | 141 | 32 | 14 | 0 | 0 | 33 |
+| pauldrons_blackthorn | 834 | 126 | 27 | 24 | 2 | 0 | 55 |
+| wpn_tome_chained | 1000 | 52 | 90 | 0 | 72 | 0 | 137 |
+| pauldrons_banneret | 722 | 125 | 8 | 8 | 0 | 0 | 31 |
+
+By kind: the **pauldron family** (25 meshes on `pauldron_bulwark`, 15 with the same squashed lames) is the worst and
+the cheapest (the lame fix is already in `lame_skirt`, CLEAN path); **held items** (90) have the most slivers and broken
+edges (pieces meeting at an edge shared by 3+ faces in `held_piece`); **boot cuffs, bracers, gauntlet cuffs** have thin
+layers (the rolled lip of `thick_band` doubles back within 1.5 mm); belts have small duplicate layers (buckles / plates
+on the band). UV islands: median 49 per prop.
+
+**Rollout plan (owner decides after the pilot).** Order and effort (helper time; machine time is one Blender job at a
+time, ~1–2 min per prop for build + relayout, then a faction re-tint and one `qa.sh` per batch):
+1. Pauldrons (25 meshes): add each to `data/relayout.json` with `source: "project"` — the clean dome, lames and seams
+   are generic. ~2 h incl. looks + qa.sh. Shapes with extra parts (fur, horn, roll, spikes, tassels, topcap, ridge)
+   need seams on those parts: +1 h.
+2. Helmets and hats (sallet done; helm_bulwark, helm_open, cap, hood, circlet, hat_wizard, mask — ~25 meshes): a CLEAN
+   path per shape (quad caps, sunk parts, seams down the middle) — ~1 h per shape, ~1 day. Face covers: check each
+   with `tests/qa-face-covers.mjs`.
+3. Bands — belts, bracers, gauntlet + boot cuffs (~42): one CLEAN `thick_band` (lip without doubling back, a seam at the
+   back and round the rims) covers most — ~½ day.
+4. Held items, weapons, shields (~108): `held_piece` per piece kind (blade, guard, grip, pommel, head, haft) — seams and
+   shared edges; ~1 day. Trimmed copies (`trimOf`) re-run `tb_trim.py`.
+5. Capes and tabards (~5 shapes): the UV layout drives the banner fields (`brands.json` uv boxes are recomputed by the
+   bake) — move them with care, re-check `tests/banner.test.js` — ~½ day.
+In all ≈ 3–4 helper days plus ~8–10 h of serial Blender time. Every rebuilt prop keeps its paint sheet; no repaint.
+
+**Weak spots.** The pilot meshes are a little different, not only cleaner: the lames are 3.5 mm plates (were 7 mm,
+squashed) and hang straighter; the pauldron dome has 16 sides (was 12). The transfer bake resamples the old texture
+once (a slight softening); a fresh paint sheet from the artist goes through the full chain and has no such loss. The
+review kit's .blend joins the triangles back into quads on import; the game file stays triangles (glTF has no quads).
 
 ## Rebuild
 

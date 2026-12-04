@@ -1,0 +1,4948 @@
+{
+ "format": "tabard-review-kit/2",
+ "version": "2026-12-03c",
+ "created": "2026-12-04T05:40:53.249Z",
+ "commit": "2a567f0a34c09abae66c4e20bc0c4ccccdb57f19",
+ "uncommittedSources": [],
+ "root": "tabard-review-kit-2026-12-03c",
+ "blend": "sets.blend",
+ "limit": null,
+ "sets": [
+  {
+   "id": "highmoor",
+   "name": "Highmoor plate + Highland Claymore (the warrior)",
+   "plain": "Highmoor plate",
+   "material": "plate",
+   "body": "male",
+   "warrior": true,
+   "weapon": "wpn_gsword_highland_2h",
+   "items": [
+    {
+     "id": "sallet_highmoor",
+     "slot": "head",
+     "name": "Highmoor Sallet"
+    },
+    {
+     "id": "pauldrons_highmoor",
+     "slot": "shoulders",
+     "name": "Highmoor Pauldrons"
+    },
+    {
+     "id": "breastplate_highmoor",
+     "slot": "chest",
+     "name": "Highmoor Breastplate"
+    },
+    {
+     "id": "belt_highmoor",
+     "slot": "belt",
+     "name": "Highmoor War Belt"
+    },
+    {
+     "id": "vambraces_highmoor",
+     "slot": "bracers",
+     "name": "Highmoor Vambraces"
+    },
+    {
+     "id": "gauntlets_highmoor",
+     "slot": "hands",
+     "name": "Highmoor Gauntlets"
+    },
+    {
+     "id": "legplates_highmoor",
+     "slot": "legs",
+     "name": "Highmoor Legplates"
+    },
+    {
+     "id": "sabatons_highmoor",
+     "slot": "feet",
+     "name": "Highmoor Sabatons"
+    },
+    {
+     "id": "wpn_gsword_highland_2h",
+     "slot": "mainhand",
+     "name": "Highland Claymore"
+    }
+   ]
+  },
+  {
+   "id": "stonereach",
+   "name": "Stonereach mail + Sixfold Flanged Mace",
+   "plain": "Stonereach mail",
+   "material": "mail",
+   "body": "female",
+   "warrior": false,
+   "weapon": "wpn_mace_sixfold",
+   "items": [
+    {
+     "id": "helm_stonereach",
+     "slot": "head",
+     "name": "Stonereach Coif and Helm"
+    },
+    {
+     "id": "pauldrons_stonereach",
+     "slot": "shoulders",
+     "name": "Stonereach Pauldrons"
+    },
+    {
+     "id": "hauberk_stonereach",
+     "slot": "chest",
+     "name": "Stonereach Hauberk"
+    },
+    {
+     "id": "belt_stonereach",
+     "slot": "belt",
+     "name": "Stonereach Belt"
+    },
+    {
+     "id": "bracers_stonereach",
+     "slot": "bracers",
+     "name": "Stonereach Bracers"
+    },
+    {
+     "id": "gloves_stonereach",
+     "slot": "hands",
+     "name": "Stonereach Gloves"
+    },
+    {
+     "id": "chausses_stonereach",
+     "slot": "legs",
+     "name": "Stonereach Chausses"
+    },
+    {
+     "id": "boots_stonereach",
+     "slot": "feet",
+     "name": "Stonereach Boots"
+    },
+    {
+     "id": "wpn_mace_sixfold",
+     "slot": "mainhand",
+     "name": "Sixfold Flanged Mace"
+    }
+   ]
+  },
+  {
+   "id": "nightjar",
+   "name": "Nightjar leather + Fang Knife",
+   "plain": "Nightjar leather",
+   "material": "leather",
+   "body": "male",
+   "warrior": false,
+   "weapon": "wpn_dagger_fang",
+   "items": [
+    {
+     "id": "mask_nightjar",
+     "slot": "head",
+     "name": "Nightjar Mask"
+    },
+    {
+     "id": "pauldrons_nightjar",
+     "slot": "shoulders",
+     "name": "Nightjar Shoulderguards"
+    },
+    {
+     "id": "jerkin_nightjar",
+     "slot": "chest",
+     "name": "Nightjar Jerkin"
+    },
+    {
+     "id": "belt_nightjar",
+     "slot": "belt",
+     "name": "Nightjar Belt"
+    },
+    {
+     "id": "bracers_nightjar",
+     "slot": "bracers",
+     "name": "Nightjar Bracers"
+    },
+    {
+     "id": "gloves_nightjar",
+     "slot": "hands",
+     "name": "Nightjar Gloves"
+    },
+    {
+     "id": "trousers_nightjar",
+     "slot": "legs",
+     "name": "Nightjar Trousers"
+    },
+    {
+     "id": "boots_nightjar",
+     "slot": "feet",
+     "name": "Nightjar Boots"
+    },
+    {
+     "id": "wpn_dagger_fang",
+     "slot": "mainhand",
+     "name": "Fang Knife"
+    }
+   ]
+  },
+  {
+   "id": "bellflower",
+   "name": "Bellflower cloth + Oak Spellstaff",
+   "plain": "Bellflower cloth",
+   "material": "cloth",
+   "body": "female",
+   "warrior": false,
+   "weapon": "staff_oak",
+   "items": [
+    {
+     "id": "tiara_bellflower",
+     "slot": "head",
+     "name": "Bellflower Tiara"
+    },
+    {
+     "id": "mantle_bellflower",
+     "slot": "shoulders",
+     "name": "Bellflower Mantle"
+    },
+    {
+     "id": "robe_bellflower",
+     "slot": "chest",
+     "name": "Bellflower Robe"
+    },
+    {
+     "id": "sash_bellflower",
+     "slot": "belt",
+     "name": "Bellflower Sash"
+    },
+    {
+     "id": "cuffs_bellflower",
+     "slot": "bracers",
+     "name": "Bellflower Cuffs"
+    },
+    {
+     "id": "gloves_bellflower",
+     "slot": "hands",
+     "name": "Bellflower Gloves"
+    },
+    {
+     "id": "leggings_bellflower",
+     "slot": "legs",
+     "name": "Bellflower Leggings"
+    },
+    {
+     "id": "boots_bellflower",
+     "slot": "feet",
+     "name": "Bellflower Boots"
+    },
+    {
+     "id": "staff_oak",
+     "slot": "mainhand",
+     "name": "Oak Spellstaff"
+    }
+   ]
+  }
+ ],
+ "left": [],
+ "files": [
+  {
+   "path": "bodies/female.glb",
+   "kind": "body",
+   "body": "female",
+   "source": "models/female.glb",
+   "sourceSha1": "48d28f1cece6d4ff1bd220978fb6233592efd117",
+   "piece": "Body (woman)",
+   "what": "Woman body: rigged and skinned, 65 bones, 4962 triangles (all swap-in pieces included)",
+   "sha1": "48d28f1cece6d4ff1bd220978fb6233592efd117",
+   "bytes": 323592,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "bodies/male.glb",
+   "kind": "body",
+   "body": "male",
+   "source": "models/male.glb",
+   "sourceSha1": "3489d74673496c65b41416a1432be4f5de39f517",
+   "piece": "Body (man)",
+   "what": "Man body: rigged and skinned, 65 bones, 5042 triangles (all swap-in pieces included)",
+   "sha1": "3489d74673496c65b41416a1432be4f5de39f517",
+   "bytes": 302636,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/belt_highmoor_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/belt_highmoor.jpg",
+   "piece": "Belt (Highmoor War Belt)",
+   "source": "ref/prop_belt_highmoor/base.png",
+   "warped": true,
+   "what": "Belt (Highmoor War Belt): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "bcff33056959a8365e7589985df7c552923e193b",
+   "bytes": 26606,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/belt_highmoor.jpg",
+   "kind": "paint-sheet",
+   "piece": "Belt (Highmoor War Belt)",
+   "sheetOf": "prop",
+   "prop": "belt_highmoor",
+   "rebuilds": [
+    "belt_highmoor"
+   ],
+   "textures": [
+    "textures/props/belt_highmoor.png"
+   ],
+   "source": "ref/prop_belt_highmoor/paint.png",
+   "sourceSha1": "7bc4791996d0b07c1db6f98886afda95f3f02471",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/belt_highmoor_outline.png",
+   "png": "paint-sheets/belt_highmoor.png",
+   "what": "Belt (Highmoor War Belt): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "0456683518634ac4cb6eaa5bc9403852ea31ab59",
+   "bytes": 146793,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "belt_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/belt_highmoor.png",
+   "kind": "paint-sheet",
+   "piece": "Belt (Highmoor War Belt)",
+   "sheetOf": "prop",
+   "prop": "belt_highmoor",
+   "rebuilds": [
+    "belt_highmoor"
+   ],
+   "textures": [
+    "textures/props/belt_highmoor.png"
+   ],
+   "alt": "paint-sheets/belt_highmoor.jpg",
+   "source": "ref/prop_belt_highmoor/paint.png",
+   "sourceSha1": "7bc4791996d0b07c1db6f98886afda95f3f02471",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/belt_highmoor_outline.png",
+   "sha1": "7bc4791996d0b07c1db6f98886afda95f3f02471",
+   "bytes": 1274105,
+   "what": "Belt (Highmoor War Belt): paint sheet saved as PNG (the same sheet as belt_highmoor.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "belt_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/belt_nightjar_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/belt_nightjar.jpg",
+   "piece": "Belt (Nightjar Belt)",
+   "source": "ref/prop_belt_nightjar/base.png",
+   "warped": true,
+   "what": "Belt (Nightjar Belt): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "ebdd0286ff183e3a8cde55eb5e41dedbe32af897",
+   "bytes": 30927,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/belt_nightjar.jpg",
+   "kind": "paint-sheet",
+   "piece": "Belt (Nightjar Belt)",
+   "sheetOf": "prop",
+   "prop": "belt_nightjar",
+   "rebuilds": [
+    "belt_nightjar"
+   ],
+   "textures": [
+    "textures/props/belt_nightjar.png"
+   ],
+   "source": "ref/prop_belt_nightjar/paint.png",
+   "sourceSha1": "bacdd2ea5cd18eb9913fcd6e54f9c99c521d9104",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/belt_nightjar_outline.png",
+   "png": "paint-sheets/belt_nightjar.png",
+   "what": "Belt (Nightjar Belt): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "ee679e784eec0da0e29eca2b076c189874d31576",
+   "bytes": 133669,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "belt_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/belt_nightjar.png",
+   "kind": "paint-sheet",
+   "piece": "Belt (Nightjar Belt)",
+   "sheetOf": "prop",
+   "prop": "belt_nightjar",
+   "rebuilds": [
+    "belt_nightjar"
+   ],
+   "textures": [
+    "textures/props/belt_nightjar.png"
+   ],
+   "alt": "paint-sheets/belt_nightjar.jpg",
+   "source": "ref/prop_belt_nightjar/paint.png",
+   "sourceSha1": "bacdd2ea5cd18eb9913fcd6e54f9c99c521d9104",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/belt_nightjar_outline.png",
+   "sha1": "bacdd2ea5cd18eb9913fcd6e54f9c99c521d9104",
+   "bytes": 1247716,
+   "what": "Belt (Nightjar Belt): paint sheet saved as PNG (the same sheet as belt_nightjar.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "belt_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/belt_sash_bellflower_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/belt_sash_bellflower.jpg",
+   "piece": "Belt (Bellflower Sash)",
+   "source": "ref/prop_sash_bellflower/base.png",
+   "warped": true,
+   "what": "Belt (Bellflower Sash): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "81a88730ea81b03472fd4ea0c01bf2162f047eae",
+   "bytes": 37524,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/belt_sash_bellflower.jpg",
+   "kind": "paint-sheet",
+   "piece": "Belt (Bellflower Sash)",
+   "sheetOf": "prop",
+   "prop": "sash_bellflower",
+   "rebuilds": [
+    "sash_bellflower"
+   ],
+   "textures": [
+    "textures/props/sash_bellflower.png"
+   ],
+   "source": "ref/prop_sash_bellflower/paint.png",
+   "sourceSha1": "f56d55c262f0765dc8773843a11498919e4e3fa1",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/belt_sash_bellflower_outline.png",
+   "png": "paint-sheets/belt_sash_bellflower.png",
+   "what": "Belt (Bellflower Sash): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "b05f3f5b0b02c1c6db341f063f3d99b5aa074c6e",
+   "bytes": 134949,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "sash_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/belt_sash_bellflower.png",
+   "kind": "paint-sheet",
+   "piece": "Belt (Bellflower Sash)",
+   "sheetOf": "prop",
+   "prop": "sash_bellflower",
+   "rebuilds": [
+    "sash_bellflower"
+   ],
+   "textures": [
+    "textures/props/sash_bellflower.png"
+   ],
+   "alt": "paint-sheets/belt_sash_bellflower.jpg",
+   "source": "ref/prop_sash_bellflower/paint.png",
+   "sourceSha1": "f56d55c262f0765dc8773843a11498919e4e3fa1",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/belt_sash_bellflower_outline.png",
+   "sha1": "f56d55c262f0765dc8773843a11498919e4e3fa1",
+   "bytes": 1256836,
+   "what": "Belt (Bellflower Sash): paint sheet saved as PNG (the same sheet as belt_sash_bellflower.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "sash_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/belt_stonereach_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/belt_stonereach.jpg",
+   "piece": "Belt (Stonereach Belt)",
+   "source": "ref/prop_belt_stonereach/base.png",
+   "warped": true,
+   "what": "Belt (Stonereach Belt): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "c193d90a8330f527afd6c7965890a1779698fce4",
+   "bytes": 27937,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/belt_stonereach.jpg",
+   "kind": "paint-sheet",
+   "piece": "Belt (Stonereach Belt)",
+   "sheetOf": "prop",
+   "prop": "belt_stonereach",
+   "rebuilds": [
+    "belt_stonereach"
+   ],
+   "textures": [
+    "textures/props/belt_stonereach.png"
+   ],
+   "source": "ref/prop_belt_stonereach/paint.png",
+   "sourceSha1": "3f4cd558bac3bba3f33d50ff720cccf005016d74",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/belt_stonereach_outline.png",
+   "png": "paint-sheets/belt_stonereach.png",
+   "what": "Belt (Stonereach Belt): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "23f2cb2143209737c1c8fc1176d54f198857a25b",
+   "bytes": 129265,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "belt_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/belt_stonereach.png",
+   "kind": "paint-sheet",
+   "piece": "Belt (Stonereach Belt)",
+   "sheetOf": "prop",
+   "prop": "belt_stonereach",
+   "rebuilds": [
+    "belt_stonereach"
+   ],
+   "textures": [
+    "textures/props/belt_stonereach.png"
+   ],
+   "alt": "paint-sheets/belt_stonereach.jpg",
+   "source": "ref/prop_belt_stonereach/paint.png",
+   "sourceSha1": "3f4cd558bac3bba3f33d50ff720cccf005016d74",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/belt_stonereach_outline.png",
+   "sha1": "3f4cd558bac3bba3f33d50ff720cccf005016d74",
+   "bytes": 1234571,
+   "what": "Belt (Stonereach Belt): paint sheet saved as PNG (the same sheet as belt_stonereach.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "belt_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_bellflower_female_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_bellflower_female.jpg",
+   "piece": "Body painting: Bellflower cloth, woman (forearms and hands, hips and thighs, shins and feet)",
+   "source": "ref/female/base.png",
+   "warped": true,
+   "what": "Body painting: Bellflower cloth, woman (forearms and hands, hips and thighs, shins and feet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "c43e0c8566663a9c54ee54fc80a65a51e3e409ea",
+   "bytes": 171135,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_bellflower_female.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Bellflower cloth, woman (forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "bellflower",
+   "textures": [
+    "textures/bodies/female/bellflower.png"
+   ],
+   "source": "ref/female/bellflower.png",
+   "sourceSha1": "8c8e99cc079eacbd346ad4be873482db9ce6e0f6",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_bellflower_female_outline.png",
+   "png": "paint-sheets/body_bellflower_female.png",
+   "what": "Body painting: Bellflower cloth, woman (forearms and hands, hips and thighs, shins and feet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "e26cd7043129af89945ce65c10c939d9f831068b",
+   "bytes": 308352,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower",
+    "leggings_bellflower",
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_bellflower_female.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Bellflower cloth, woman (forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "bellflower",
+   "textures": [
+    "textures/bodies/female/bellflower.png"
+   ],
+   "alt": "paint-sheets/body_bellflower_female.jpg",
+   "source": "ref/female/bellflower.png",
+   "sourceSha1": "8c8e99cc079eacbd346ad4be873482db9ce6e0f6",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_bellflower_female_outline.png",
+   "sha1": "8c8e99cc079eacbd346ad4be873482db9ce6e0f6",
+   "bytes": 1864013,
+   "what": "Body painting: Bellflower cloth, woman (forearms and hands, hips and thighs, shins and feet): paint sheet saved as PNG (the same sheet as body_bellflower_female.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower",
+    "leggings_bellflower",
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_bellflower_male_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_bellflower_male.jpg",
+   "piece": "Body painting: Bellflower cloth, man (forearms and hands, hips and thighs, shins and feet)",
+   "source": "ref/male/base.png",
+   "warped": true,
+   "what": "Body painting: Bellflower cloth, man (forearms and hands, hips and thighs, shins and feet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "f9e7131b523116dfb946dace095a4647674f59b1",
+   "bytes": 186892,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_bellflower_male.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Bellflower cloth, man (forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "bellflower",
+   "textures": [
+    "textures/bodies/male/bellflower.png"
+   ],
+   "source": "ref/male/bellflower.png",
+   "sourceSha1": "67f81edba3f8a43440ae817d3c5aa2aeb8634ad5",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_bellflower_male_outline.png",
+   "png": "paint-sheets/body_bellflower_male.png",
+   "what": "Body painting: Bellflower cloth, man (forearms and hands, hips and thighs, shins and feet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "ea96484719a0752f77bcdbc666b8b0cef536f236",
+   "bytes": 337600,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower",
+    "leggings_bellflower",
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_bellflower_male.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Bellflower cloth, man (forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "bellflower",
+   "textures": [
+    "textures/bodies/male/bellflower.png"
+   ],
+   "alt": "paint-sheets/body_bellflower_male.jpg",
+   "source": "ref/male/bellflower.png",
+   "sourceSha1": "67f81edba3f8a43440ae817d3c5aa2aeb8634ad5",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_bellflower_male_outline.png",
+   "sha1": "67f81edba3f8a43440ae817d3c5aa2aeb8634ad5",
+   "bytes": 1887171,
+   "what": "Body painting: Bellflower cloth, man (forearms and hands, hips and thighs, shins and feet): paint sheet saved as PNG (the same sheet as body_bellflower_male.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower",
+    "leggings_bellflower",
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_bellflower_robe_female_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_bellflower_robe_female.jpg",
+   "piece": "Body painting: Bellflower cloth robe, woman (chest and upper arms)",
+   "source": "ref/female/base.png",
+   "warped": true,
+   "what": "Body painting: Bellflower cloth robe, woman (chest and upper arms): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "04eb9424a40c30c1d1f578c151e3bcd26612474b",
+   "bytes": 173860,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_bellflower_robe_female.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Bellflower cloth robe, woman (chest and upper arms)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "bellflower_robe",
+   "textures": [
+    "textures/bodies/female/bellflower_robe.png"
+   ],
+   "source": "ref/female/bellflower_robe.png",
+   "sourceSha1": "b66c82a04b920d71069324afc3947fb258671ac4",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_bellflower_robe_female_outline.png",
+   "png": "paint-sheets/body_bellflower_robe_female.png",
+   "what": "Body painting: Bellflower cloth robe, woman (chest and upper arms): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "0116f52bbc711b193a68bffa277a1e018f7fd64a",
+   "bytes": 257123,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "robe_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_bellflower_robe_female.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Bellflower cloth robe, woman (chest and upper arms)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "bellflower_robe",
+   "textures": [
+    "textures/bodies/female/bellflower_robe.png"
+   ],
+   "alt": "paint-sheets/body_bellflower_robe_female.jpg",
+   "source": "ref/female/bellflower_robe.png",
+   "sourceSha1": "b66c82a04b920d71069324afc3947fb258671ac4",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_bellflower_robe_female_outline.png",
+   "sha1": "b66c82a04b920d71069324afc3947fb258671ac4",
+   "bytes": 1733121,
+   "what": "Body painting: Bellflower cloth robe, woman (chest and upper arms): paint sheet saved as PNG (the same sheet as body_bellflower_robe_female.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "robe_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_bellflower_robe_male_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_bellflower_robe_male.jpg",
+   "piece": "Body painting: Bellflower cloth robe, man (chest and upper arms)",
+   "source": "ref/male/base.png",
+   "warped": true,
+   "what": "Body painting: Bellflower cloth robe, man (chest and upper arms): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "f3005dcb4db4ec84824c9f7bc9f3b262f902c2d6",
+   "bytes": 186451,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_bellflower_robe_male.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Bellflower cloth robe, man (chest and upper arms)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "bellflower_robe",
+   "textures": [
+    "textures/bodies/male/bellflower_robe.png"
+   ],
+   "source": "ref/male/bellflower_robe.png",
+   "sourceSha1": "45017ba1513af3e5068a18c670ba953051d38bb4",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_bellflower_robe_male_outline.png",
+   "png": "paint-sheets/body_bellflower_robe_male.png",
+   "what": "Body painting: Bellflower cloth robe, man (chest and upper arms): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "9ffa2b403648e91864e0f3e6c2ae30888daea0b3",
+   "bytes": 283888,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "robe_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_bellflower_robe_male.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Bellflower cloth robe, man (chest and upper arms)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "bellflower_robe",
+   "textures": [
+    "textures/bodies/male/bellflower_robe.png"
+   ],
+   "alt": "paint-sheets/body_bellflower_robe_male.jpg",
+   "source": "ref/male/bellflower_robe.png",
+   "sourceSha1": "45017ba1513af3e5068a18c670ba953051d38bb4",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_bellflower_robe_male_outline.png",
+   "sha1": "45017ba1513af3e5068a18c670ba953051d38bb4",
+   "bytes": 1770506,
+   "what": "Body painting: Bellflower cloth robe, man (chest and upper arms): paint sheet saved as PNG (the same sheet as body_bellflower_robe_male.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "robe_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_highmoor_female_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_highmoor_female.jpg",
+   "piece": "Body painting: Highmoor plate, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "source": "ref/female/base.png",
+   "warped": true,
+   "what": "Body painting: Highmoor plate, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "e22256273074919ee34da03c7b65f88b3615cb0c",
+   "bytes": 181752,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_highmoor_female.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Highmoor plate, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "highmoor",
+   "textures": [
+    "textures/bodies/female/highmoor.png"
+   ],
+   "source": "ref/female/highmoor.png",
+   "sourceSha1": "2a4ec305b245c97c6c835b0eab53bc94cb58a223",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_highmoor_female_outline.png",
+   "png": "paint-sheets/body_highmoor_female.png",
+   "what": "Body painting: Highmoor plate, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "e3076dcc4228ab144b7a449faaa78a12374c8b59",
+   "bytes": 347833,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "breastplate_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_highmoor_female.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Highmoor plate, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "highmoor",
+   "textures": [
+    "textures/bodies/female/highmoor.png"
+   ],
+   "alt": "paint-sheets/body_highmoor_female.jpg",
+   "source": "ref/female/highmoor.png",
+   "sourceSha1": "2a4ec305b245c97c6c835b0eab53bc94cb58a223",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_highmoor_female_outline.png",
+   "sha1": "2a4ec305b245c97c6c835b0eab53bc94cb58a223",
+   "bytes": 1892541,
+   "what": "Body painting: Highmoor plate, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet saved as PNG (the same sheet as body_highmoor_female.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "breastplate_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_highmoor_male_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_highmoor_male.jpg",
+   "piece": "Body painting: Highmoor plate, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "source": "ref/male/base.png",
+   "warped": true,
+   "what": "Body painting: Highmoor plate, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "4d2caeaaeaf3dea00e563df92e3c597613022b64",
+   "bytes": 185792,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_highmoor_male.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Highmoor plate, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "highmoor",
+   "textures": [
+    "textures/bodies/male/highmoor.png"
+   ],
+   "source": "ref/male/highmoor.png",
+   "sourceSha1": "897fe6b5b9d4d4fe09ba86f18295d42f5dcbf736",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_highmoor_male_outline.png",
+   "png": "paint-sheets/body_highmoor_male.png",
+   "what": "Body painting: Highmoor plate, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "c3ae26fa759245c7a6c9abafef6f7c0e6b852537",
+   "bytes": 399625,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "breastplate_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_highmoor_male.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Highmoor plate, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "highmoor",
+   "textures": [
+    "textures/bodies/male/highmoor.png"
+   ],
+   "alt": "paint-sheets/body_highmoor_male.jpg",
+   "source": "ref/male/highmoor.png",
+   "sourceSha1": "897fe6b5b9d4d4fe09ba86f18295d42f5dcbf736",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_highmoor_male_outline.png",
+   "sha1": "897fe6b5b9d4d4fe09ba86f18295d42f5dcbf736",
+   "bytes": 2033223,
+   "what": "Body painting: Highmoor plate, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet saved as PNG (the same sheet as body_highmoor_male.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "breastplate_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_nightjar_female_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_nightjar_female.jpg",
+   "piece": "Body painting: Nightjar leather, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "source": "ref/female/base.png",
+   "warped": true,
+   "what": "Body painting: Nightjar leather, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "572293701791e2c77ebb66d5bc8ea1955e27f1c0",
+   "bytes": 172429,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_nightjar_female.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Nightjar leather, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "nightjar",
+   "textures": [
+    "textures/bodies/female/nightjar.png"
+   ],
+   "source": "ref/female/nightjar.png",
+   "sourceSha1": "53a681454ecdfae00cc775994887bc91b02ecf27",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_nightjar_female_outline.png",
+   "png": "paint-sheets/body_nightjar_female.png",
+   "what": "Body painting: Nightjar leather, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "ee9f4a44d7e8d4e19fd1feaf86ea6819cb3405b4",
+   "bytes": 263407,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "jerkin_nightjar",
+    "gloves_nightjar",
+    "trousers_nightjar",
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_nightjar_female.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Nightjar leather, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "nightjar",
+   "textures": [
+    "textures/bodies/female/nightjar.png"
+   ],
+   "alt": "paint-sheets/body_nightjar_female.jpg",
+   "source": "ref/female/nightjar.png",
+   "sourceSha1": "53a681454ecdfae00cc775994887bc91b02ecf27",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_nightjar_female_outline.png",
+   "sha1": "53a681454ecdfae00cc775994887bc91b02ecf27",
+   "bytes": 1588323,
+   "what": "Body painting: Nightjar leather, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet saved as PNG (the same sheet as body_nightjar_female.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "jerkin_nightjar",
+    "gloves_nightjar",
+    "trousers_nightjar",
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_nightjar_male_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_nightjar_male.jpg",
+   "piece": "Body painting: Nightjar leather, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "source": "ref/male/base.png",
+   "warped": true,
+   "what": "Body painting: Nightjar leather, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "b4565b3a267bf07e104e0c932f742f1703cc276b",
+   "bytes": 184492,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_nightjar_male.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Nightjar leather, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "nightjar",
+   "textures": [
+    "textures/bodies/male/nightjar.png"
+   ],
+   "source": "ref/male/nightjar.png",
+   "sourceSha1": "b706cf4739601e0c401413543754dc5bbef42f53",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_nightjar_male_outline.png",
+   "png": "paint-sheets/body_nightjar_male.png",
+   "what": "Body painting: Nightjar leather, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "6d6ea01011fc3d023cb55e64b372d13a64d843a3",
+   "bytes": 302029,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "jerkin_nightjar",
+    "gloves_nightjar",
+    "trousers_nightjar",
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_nightjar_male.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Nightjar leather, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "nightjar",
+   "textures": [
+    "textures/bodies/male/nightjar.png"
+   ],
+   "alt": "paint-sheets/body_nightjar_male.jpg",
+   "source": "ref/male/nightjar.png",
+   "sourceSha1": "b706cf4739601e0c401413543754dc5bbef42f53",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_nightjar_male_outline.png",
+   "sha1": "b706cf4739601e0c401413543754dc5bbef42f53",
+   "bytes": 1790398,
+   "what": "Body painting: Nightjar leather, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet saved as PNG (the same sheet as body_nightjar_male.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "jerkin_nightjar",
+    "gloves_nightjar",
+    "trousers_nightjar",
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_skin_female_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_skin_female.jpg",
+   "piece": "Bare skin (woman)",
+   "source": "ref/female/base.png",
+   "warped": true,
+   "what": "Bare skin (woman): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "1a06c261e4a62c437afedcb433b850dba04352ef",
+   "bytes": 168792,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_skin_female.jpg",
+   "kind": "paint-sheet",
+   "piece": "Bare skin (woman)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "skin",
+   "textures": [
+    "textures/bodies/female/skin.png"
+   ],
+   "source": "ref/female/skin.png",
+   "sourceSha1": "e2a139d312f11a26da4ad4308b9b1a64046b1811",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_skin_female_outline.png",
+   "png": "paint-sheets/body_skin_female.png",
+   "what": "Bare skin (woman): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "0f9ad4f70dc9060ece6a879821ca1f7382831519",
+   "bytes": 254910,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_skin_female.png",
+   "kind": "paint-sheet",
+   "piece": "Bare skin (woman)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "skin",
+   "textures": [
+    "textures/bodies/female/skin.png"
+   ],
+   "alt": "paint-sheets/body_skin_female.jpg",
+   "source": "ref/female/skin.png",
+   "sourceSha1": "e2a139d312f11a26da4ad4308b9b1a64046b1811",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_skin_female_outline.png",
+   "sha1": "e2a139d312f11a26da4ad4308b9b1a64046b1811",
+   "bytes": 1506161,
+   "what": "Bare skin (woman): paint sheet saved as PNG (the same sheet as body_skin_female.jpg)",
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_skin_male_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_skin_male.jpg",
+   "piece": "Bare skin (man)",
+   "source": "ref/male/base.png",
+   "warped": true,
+   "what": "Bare skin (man): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "78ce2e3c09ac034c3152401ec97f153eea838b12",
+   "bytes": 186465,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_skin_male.jpg",
+   "kind": "paint-sheet",
+   "piece": "Bare skin (man)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "skin",
+   "textures": [
+    "textures/bodies/male/skin.png"
+   ],
+   "source": "ref/male/skin.png",
+   "sourceSha1": "ba55e2df823f9abbd4da12b7028c841d74c3fc95",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_skin_male_outline.png",
+   "png": "paint-sheets/body_skin_male.png",
+   "what": "Bare skin (man): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "b68475488e75e4c6e79b74db1a54f42b98665c54",
+   "bytes": 252033,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_skin_male.png",
+   "kind": "paint-sheet",
+   "piece": "Bare skin (man)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "skin",
+   "textures": [
+    "textures/bodies/male/skin.png"
+   ],
+   "alt": "paint-sheets/body_skin_male.jpg",
+   "source": "ref/male/skin.png",
+   "sourceSha1": "ba55e2df823f9abbd4da12b7028c841d74c3fc95",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_skin_male_outline.png",
+   "sha1": "ba55e2df823f9abbd4da12b7028c841d74c3fc95",
+   "bytes": 1499313,
+   "what": "Bare skin (man): paint sheet saved as PNG (the same sheet as body_skin_male.jpg)",
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_stonereach_female_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_stonereach_female.jpg",
+   "piece": "Body painting: Stonereach mail, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "source": "ref/female/base.png",
+   "warped": true,
+   "what": "Body painting: Stonereach mail, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "c3c9597f7b379ebab713f964e4e7ec5952d012cf",
+   "bytes": 171919,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_stonereach_female.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Stonereach mail, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "stonereach",
+   "textures": [
+    "textures/bodies/female/stonereach.png"
+   ],
+   "source": "ref/female/stonereach.png",
+   "sourceSha1": "eb2212b3b53df616a1bf1217e6476996f753f710",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_stonereach_female_outline.png",
+   "png": "paint-sheets/body_stonereach_female.png",
+   "what": "Body painting: Stonereach mail, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "7fbc0cb77ca707f2735539088a7fc03587d6672c",
+   "bytes": 364935,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "hauberk_stonereach",
+    "gloves_stonereach",
+    "chausses_stonereach",
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_stonereach_female.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Stonereach mail, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "female",
+   "outfit": "stonereach",
+   "textures": [
+    "textures/bodies/female/stonereach.png"
+   ],
+   "alt": "paint-sheets/body_stonereach_female.jpg",
+   "source": "ref/female/stonereach.png",
+   "sourceSha1": "eb2212b3b53df616a1bf1217e6476996f753f710",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_stonereach_female_outline.png",
+   "sha1": "eb2212b3b53df616a1bf1217e6476996f753f710",
+   "bytes": 1939473,
+   "what": "Body painting: Stonereach mail, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet saved as PNG (the same sheet as body_stonereach_female.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "hauberk_stonereach",
+    "gloves_stonereach",
+    "chausses_stonereach",
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_stonereach_male_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/body_stonereach_male.jpg",
+   "piece": "Body painting: Stonereach mail, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "source": "ref/male/base.png",
+   "warped": true,
+   "what": "Body painting: Stonereach mail, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "36a8bd2b644648419264a05f8cbce03901421fff",
+   "bytes": 186478,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/body_stonereach_male.jpg",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Stonereach mail, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "stonereach",
+   "textures": [
+    "textures/bodies/male/stonereach.png"
+   ],
+   "source": "ref/male/stonereach.png",
+   "sourceSha1": "630f794aba679e432d6e2d16ef039fe6af3ac8e2",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_stonereach_male_outline.png",
+   "png": "paint-sheets/body_stonereach_male.png",
+   "what": "Body painting: Stonereach mail, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "5d7c143bd238af85bcbb936cacecc8b2f5809545",
+   "bytes": 408558,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "hauberk_stonereach",
+    "gloves_stonereach",
+    "chausses_stonereach",
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/body_stonereach_male.png",
+   "kind": "paint-sheet",
+   "piece": "Body painting: Stonereach mail, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "sheetOf": "body",
+   "body": "male",
+   "outfit": "stonereach",
+   "textures": [
+    "textures/bodies/male/stonereach.png"
+   ],
+   "alt": "paint-sheets/body_stonereach_male.jpg",
+   "source": "ref/male/stonereach.png",
+   "sourceSha1": "630f794aba679e432d6e2d16ef039fe6af3ac8e2",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/body_stonereach_male_outline.png",
+   "sha1": "630f794aba679e432d6e2d16ef039fe6af3ac8e2",
+   "bytes": 2241606,
+   "what": "Body painting: Stonereach mail, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): paint sheet saved as PNG (the same sheet as body_stonereach_male.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "hauberk_stonereach",
+    "gloves_stonereach",
+    "chausses_stonereach",
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/boots-cuff_bellflower_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/boots-cuff_bellflower.jpg",
+   "piece": "Boot cuffs (Bellflower Boots)",
+   "source": "ref/prop_bootcuff_bellflower/base.png",
+   "warped": true,
+   "what": "Boot cuffs (Bellflower Boots): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "66f0d1e1c1ff5cead1a65a2460f04742dbe4ad28",
+   "bytes": 103519,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/boots-cuff_bellflower.jpg",
+   "kind": "paint-sheet",
+   "piece": "Boot cuffs (Bellflower Boots)",
+   "sheetOf": "prop",
+   "prop": "bootcuff_bellflower",
+   "rebuilds": [
+    "bootcuff_bellflower"
+   ],
+   "textures": [
+    "textures/props/bootcuff_bellflower.png"
+   ],
+   "source": "ref/prop_bootcuff_bellflower/paint.png",
+   "sourceSha1": "cee49e6bac49ddf73983aa1f2028933f83c3f9e8",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/boots-cuff_bellflower_outline.png",
+   "png": "paint-sheets/boots-cuff_bellflower.png",
+   "what": "Boot cuffs (Bellflower Boots): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "2e28667f9d6491ad6ab7ebb41f3329fd8dd264b7",
+   "bytes": 247968,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/boots-cuff_bellflower.png",
+   "kind": "paint-sheet",
+   "piece": "Boot cuffs (Bellflower Boots)",
+   "sheetOf": "prop",
+   "prop": "bootcuff_bellflower",
+   "rebuilds": [
+    "bootcuff_bellflower"
+   ],
+   "textures": [
+    "textures/props/bootcuff_bellflower.png"
+   ],
+   "alt": "paint-sheets/boots-cuff_bellflower.jpg",
+   "source": "ref/prop_bootcuff_bellflower/paint.png",
+   "sourceSha1": "cee49e6bac49ddf73983aa1f2028933f83c3f9e8",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/boots-cuff_bellflower_outline.png",
+   "sha1": "cee49e6bac49ddf73983aa1f2028933f83c3f9e8",
+   "bytes": 1480181,
+   "what": "Boot cuffs (Bellflower Boots): paint sheet saved as PNG (the same sheet as boots-cuff_bellflower.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/boots-cuff_highmoor_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/boots-cuff_highmoor.jpg",
+   "piece": "Boot cuffs (Highmoor Sabatons)",
+   "source": "ref/prop_bootcuff_highmoor/base.png",
+   "warped": true,
+   "what": "Boot cuffs (Highmoor Sabatons): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "a6585f51e75ce0ccfa8e4c67b89f7a9531318f3b",
+   "bytes": 96225,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/boots-cuff_highmoor.jpg",
+   "kind": "paint-sheet",
+   "piece": "Boot cuffs (Highmoor Sabatons)",
+   "sheetOf": "prop",
+   "prop": "bootcuff_highmoor",
+   "rebuilds": [
+    "bootcuff_highmoor"
+   ],
+   "textures": [
+    "textures/props/bootcuff_highmoor.png"
+   ],
+   "source": "ref/prop_bootcuff_highmoor/paint.png",
+   "sourceSha1": "b67cf158e6a4d485805bd8f43a36883b10ad5196",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/boots-cuff_highmoor_outline.png",
+   "png": "paint-sheets/boots-cuff_highmoor.png",
+   "what": "Boot cuffs (Highmoor Sabatons): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "981054057dca49fc40802373c5fbe4d631fe163d",
+   "bytes": 157454,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/boots-cuff_highmoor.png",
+   "kind": "paint-sheet",
+   "piece": "Boot cuffs (Highmoor Sabatons)",
+   "sheetOf": "prop",
+   "prop": "bootcuff_highmoor",
+   "rebuilds": [
+    "bootcuff_highmoor"
+   ],
+   "textures": [
+    "textures/props/bootcuff_highmoor.png"
+   ],
+   "alt": "paint-sheets/boots-cuff_highmoor.jpg",
+   "source": "ref/prop_bootcuff_highmoor/paint.png",
+   "sourceSha1": "b67cf158e6a4d485805bd8f43a36883b10ad5196",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/boots-cuff_highmoor_outline.png",
+   "sha1": "b67cf158e6a4d485805bd8f43a36883b10ad5196",
+   "bytes": 1307916,
+   "what": "Boot cuffs (Highmoor Sabatons): paint sheet saved as PNG (the same sheet as boots-cuff_highmoor.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/boots-cuff_nightjar_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/boots-cuff_nightjar.jpg",
+   "piece": "Boot cuffs (Nightjar Boots)",
+   "source": "ref/prop_bootcuff_nightjar/base.png",
+   "warped": true,
+   "what": "Boot cuffs (Nightjar Boots): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "ecb25c7b1e4d74545c25806ed399b54e069bc938",
+   "bytes": 83765,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/boots-cuff_nightjar.jpg",
+   "kind": "paint-sheet",
+   "piece": "Boot cuffs (Nightjar Boots)",
+   "sheetOf": "prop",
+   "prop": "bootcuff_nightjar",
+   "rebuilds": [
+    "bootcuff_nightjar"
+   ],
+   "textures": [
+    "textures/props/bootcuff_nightjar.png"
+   ],
+   "source": "ref/prop_bootcuff_nightjar/paint.png",
+   "sourceSha1": "033d1fb310c4377a244a3ade06d6ae39caeaec58",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/boots-cuff_nightjar_outline.png",
+   "png": "paint-sheets/boots-cuff_nightjar.png",
+   "what": "Boot cuffs (Nightjar Boots): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "66bc84c63c9831a68b0dc6299a26be6ce123e4ca",
+   "bytes": 184017,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/boots-cuff_nightjar.png",
+   "kind": "paint-sheet",
+   "piece": "Boot cuffs (Nightjar Boots)",
+   "sheetOf": "prop",
+   "prop": "bootcuff_nightjar",
+   "rebuilds": [
+    "bootcuff_nightjar"
+   ],
+   "textures": [
+    "textures/props/bootcuff_nightjar.png"
+   ],
+   "alt": "paint-sheets/boots-cuff_nightjar.jpg",
+   "source": "ref/prop_bootcuff_nightjar/paint.png",
+   "sourceSha1": "033d1fb310c4377a244a3ade06d6ae39caeaec58",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/boots-cuff_nightjar_outline.png",
+   "sha1": "033d1fb310c4377a244a3ade06d6ae39caeaec58",
+   "bytes": 1345065,
+   "what": "Boot cuffs (Nightjar Boots): paint sheet saved as PNG (the same sheet as boots-cuff_nightjar.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/boots-cuff_stonereach_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/boots-cuff_stonereach.jpg",
+   "piece": "Boot cuffs (Stonereach Boots)",
+   "source": "ref/prop_bootcuff_stonereach/base.png",
+   "warped": true,
+   "what": "Boot cuffs (Stonereach Boots): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "c2f2c62684f2a6a53cd9dce51eceffcffd116496",
+   "bytes": 92814,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/boots-cuff_stonereach.jpg",
+   "kind": "paint-sheet",
+   "piece": "Boot cuffs (Stonereach Boots)",
+   "sheetOf": "prop",
+   "prop": "bootcuff_stonereach",
+   "rebuilds": [
+    "bootcuff_stonereach"
+   ],
+   "textures": [
+    "textures/props/bootcuff_stonereach.png"
+   ],
+   "source": "ref/prop_bootcuff_stonereach/paint.png",
+   "sourceSha1": "cac2d81d39ed9c8ca4f2f86327e7ab3597b56e91",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/boots-cuff_stonereach_outline.png",
+   "png": "paint-sheets/boots-cuff_stonereach.png",
+   "what": "Boot cuffs (Stonereach Boots): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "a9f6e3956d901aa3f214faec13d02d6257d58b53",
+   "bytes": 183718,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/boots-cuff_stonereach.png",
+   "kind": "paint-sheet",
+   "piece": "Boot cuffs (Stonereach Boots)",
+   "sheetOf": "prop",
+   "prop": "bootcuff_stonereach",
+   "rebuilds": [
+    "bootcuff_stonereach"
+   ],
+   "textures": [
+    "textures/props/bootcuff_stonereach.png"
+   ],
+   "alt": "paint-sheets/boots-cuff_stonereach.jpg",
+   "source": "ref/prop_bootcuff_stonereach/paint.png",
+   "sourceSha1": "cac2d81d39ed9c8ca4f2f86327e7ab3597b56e91",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/boots-cuff_stonereach_outline.png",
+   "sha1": "cac2d81d39ed9c8ca4f2f86327e7ab3597b56e91",
+   "bytes": 1347273,
+   "what": "Boot cuffs (Stonereach Boots): paint sheet saved as PNG (the same sheet as boots-cuff_stonereach.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/bracers_cuffs_bellflower_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/bracers_cuffs_bellflower.jpg",
+   "piece": "Bracers (Bellflower Cuffs)",
+   "source": "ref/prop_cuffs_bellflower/base.png",
+   "warped": true,
+   "what": "Bracers (Bellflower Cuffs): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "1962d6e917d98189c26a4ceffbf2d97189f18420",
+   "bytes": 59596,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/bracers_cuffs_bellflower.jpg",
+   "kind": "paint-sheet",
+   "piece": "Bracers (Bellflower Cuffs)",
+   "sheetOf": "prop",
+   "prop": "cuffs_bellflower",
+   "rebuilds": [
+    "cuffs_bellflower"
+   ],
+   "textures": [
+    "textures/props/cuffs_bellflower.png"
+   ],
+   "source": "ref/prop_cuffs_bellflower/paint.png",
+   "sourceSha1": "60f852d6532a95795e4de23259d1ffc997a25d0b",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/bracers_cuffs_bellflower_outline.png",
+   "png": "paint-sheets/bracers_cuffs_bellflower.png",
+   "what": "Bracers (Bellflower Cuffs): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "b9630e794ffebe3bf17eb4101c12119ef77ac589",
+   "bytes": 226911,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "cuffs_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/bracers_cuffs_bellflower.png",
+   "kind": "paint-sheet",
+   "piece": "Bracers (Bellflower Cuffs)",
+   "sheetOf": "prop",
+   "prop": "cuffs_bellflower",
+   "rebuilds": [
+    "cuffs_bellflower"
+   ],
+   "textures": [
+    "textures/props/cuffs_bellflower.png"
+   ],
+   "alt": "paint-sheets/bracers_cuffs_bellflower.jpg",
+   "source": "ref/prop_cuffs_bellflower/paint.png",
+   "sourceSha1": "60f852d6532a95795e4de23259d1ffc997a25d0b",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/bracers_cuffs_bellflower_outline.png",
+   "sha1": "60f852d6532a95795e4de23259d1ffc997a25d0b",
+   "bytes": 1425449,
+   "what": "Bracers (Bellflower Cuffs): paint sheet saved as PNG (the same sheet as bracers_cuffs_bellflower.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "cuffs_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/bracers_nightjar_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/bracers_nightjar.jpg",
+   "piece": "Bracers (Nightjar Bracers)",
+   "source": "ref/prop_bracers_nightjar/base.png",
+   "warped": true,
+   "what": "Bracers (Nightjar Bracers): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "2cbd2f802fe45101dcc1548b2633340f9957e212",
+   "bytes": 64719,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/bracers_nightjar.jpg",
+   "kind": "paint-sheet",
+   "piece": "Bracers (Nightjar Bracers)",
+   "sheetOf": "prop",
+   "prop": "bracers_nightjar",
+   "rebuilds": [
+    "bracers_nightjar"
+   ],
+   "textures": [
+    "textures/props/bracers_nightjar.png"
+   ],
+   "source": "ref/prop_bracers_nightjar/paint.png",
+   "sourceSha1": "4322cd0252eb1ef76d94169c46c7ba76220d37c8",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/bracers_nightjar_outline.png",
+   "png": "paint-sheets/bracers_nightjar.png",
+   "what": "Bracers (Nightjar Bracers): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "e4b1670cf9acad4cc139890679e7b88e6c66104e",
+   "bytes": 184719,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "bracers_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/bracers_nightjar.png",
+   "kind": "paint-sheet",
+   "piece": "Bracers (Nightjar Bracers)",
+   "sheetOf": "prop",
+   "prop": "bracers_nightjar",
+   "rebuilds": [
+    "bracers_nightjar"
+   ],
+   "textures": [
+    "textures/props/bracers_nightjar.png"
+   ],
+   "alt": "paint-sheets/bracers_nightjar.jpg",
+   "source": "ref/prop_bracers_nightjar/paint.png",
+   "sourceSha1": "4322cd0252eb1ef76d94169c46c7ba76220d37c8",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/bracers_nightjar_outline.png",
+   "sha1": "4322cd0252eb1ef76d94169c46c7ba76220d37c8",
+   "bytes": 1350223,
+   "what": "Bracers (Nightjar Bracers): paint sheet saved as PNG (the same sheet as bracers_nightjar.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "bracers_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/bracers_stonereach_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/bracers_stonereach.jpg",
+   "piece": "Bracers (Stonereach Bracers)",
+   "source": "ref/prop_bracers_stonereach/base.png",
+   "warped": true,
+   "what": "Bracers (Stonereach Bracers): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "112cb5781a0c31a5eae2488c5fde489944c53d9f",
+   "bytes": 77352,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/bracers_stonereach.jpg",
+   "kind": "paint-sheet",
+   "piece": "Bracers (Stonereach Bracers)",
+   "sheetOf": "prop",
+   "prop": "bracers_stonereach",
+   "rebuilds": [
+    "bracers_stonereach"
+   ],
+   "textures": [
+    "textures/props/bracers_stonereach.png"
+   ],
+   "source": "ref/prop_bracers_stonereach/paint.png",
+   "sourceSha1": "1bda517add49e357de6c7684bf079acdfc1633b6",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/bracers_stonereach_outline.png",
+   "png": "paint-sheets/bracers_stonereach.png",
+   "what": "Bracers (Stonereach Bracers): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "b649372544ae530797c05a4c7280f8c0983c7f42",
+   "bytes": 190019,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "bracers_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/bracers_stonereach.png",
+   "kind": "paint-sheet",
+   "piece": "Bracers (Stonereach Bracers)",
+   "sheetOf": "prop",
+   "prop": "bracers_stonereach",
+   "rebuilds": [
+    "bracers_stonereach"
+   ],
+   "textures": [
+    "textures/props/bracers_stonereach.png"
+   ],
+   "alt": "paint-sheets/bracers_stonereach.jpg",
+   "source": "ref/prop_bracers_stonereach/paint.png",
+   "sourceSha1": "1bda517add49e357de6c7684bf079acdfc1633b6",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/bracers_stonereach_outline.png",
+   "sha1": "1bda517add49e357de6c7684bf079acdfc1633b6",
+   "bytes": 1381518,
+   "what": "Bracers (Stonereach Bracers): paint sheet saved as PNG (the same sheet as bracers_stonereach.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "bracers_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/bracers_vambraces_highmoor_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/bracers_vambraces_highmoor.jpg",
+   "piece": "Bracers (Highmoor Vambraces)",
+   "source": "ref/prop_vambraces_highmoor/base.png",
+   "warped": true,
+   "what": "Bracers (Highmoor Vambraces): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "a833e960443834d9a53dd3d26ed37d8b1163a25b",
+   "bytes": 59697,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/bracers_vambraces_highmoor.jpg",
+   "kind": "paint-sheet",
+   "piece": "Bracers (Highmoor Vambraces)",
+   "sheetOf": "prop",
+   "prop": "vambraces_highmoor",
+   "rebuilds": [
+    "vambraces_highmoor"
+   ],
+   "textures": [
+    "textures/props/vambraces_highmoor.png"
+   ],
+   "source": "ref/prop_vambraces_highmoor/paint.png",
+   "sourceSha1": "ee19156598ac827734f9d2ebfd2d763f4b3b6208",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/bracers_vambraces_highmoor_outline.png",
+   "png": "paint-sheets/bracers_vambraces_highmoor.png",
+   "what": "Bracers (Highmoor Vambraces): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "b9b5be2908b668fd90a3a17ffc3852f8f571b867",
+   "bytes": 175567,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "vambraces_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/bracers_vambraces_highmoor.png",
+   "kind": "paint-sheet",
+   "piece": "Bracers (Highmoor Vambraces)",
+   "sheetOf": "prop",
+   "prop": "vambraces_highmoor",
+   "rebuilds": [
+    "vambraces_highmoor"
+   ],
+   "textures": [
+    "textures/props/vambraces_highmoor.png"
+   ],
+   "alt": "paint-sheets/bracers_vambraces_highmoor.jpg",
+   "source": "ref/prop_vambraces_highmoor/paint.png",
+   "sourceSha1": "ee19156598ac827734f9d2ebfd2d763f4b3b6208",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/bracers_vambraces_highmoor_outline.png",
+   "sha1": "ee19156598ac827734f9d2ebfd2d763f4b3b6208",
+   "bytes": 1339559,
+   "what": "Bracers (Highmoor Vambraces): paint sheet saved as PNG (the same sheet as bracers_vambraces_highmoor.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "vambraces_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_bellflower_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/gloves-cuff_bellflower.jpg",
+   "piece": "Glove cuffs (Bellflower Gloves)",
+   "source": "ref/prop_glovecuff_bellflower/base.png",
+   "warped": true,
+   "what": "Glove cuffs (Bellflower Gloves): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "c34c220100d3ddca4fe480746868eabf52dfe138",
+   "bytes": 36895,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_bellflower.jpg",
+   "kind": "paint-sheet",
+   "piece": "Glove cuffs (Bellflower Gloves)",
+   "sheetOf": "prop",
+   "prop": "glovecuff_bellflower",
+   "rebuilds": [
+    "glovecuff_bellflower"
+   ],
+   "textures": [
+    "textures/props/glovecuff_bellflower.png"
+   ],
+   "source": "ref/prop_glovecuff_bellflower/paint.png",
+   "sourceSha1": "85c42c914359b4484b64acbd6ef1ef30fa7ad57b",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/gloves-cuff_bellflower_outline.png",
+   "png": "paint-sheets/gloves-cuff_bellflower.png",
+   "what": "Glove cuffs (Bellflower Gloves): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "a937f685e7eae85ebaca94454480b873ccf77dc1",
+   "bytes": 148332,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_bellflower.png",
+   "kind": "paint-sheet",
+   "piece": "Glove cuffs (Bellflower Gloves)",
+   "sheetOf": "prop",
+   "prop": "glovecuff_bellflower",
+   "rebuilds": [
+    "glovecuff_bellflower"
+   ],
+   "textures": [
+    "textures/props/glovecuff_bellflower.png"
+   ],
+   "alt": "paint-sheets/gloves-cuff_bellflower.jpg",
+   "source": "ref/prop_glovecuff_bellflower/paint.png",
+   "sourceSha1": "85c42c914359b4484b64acbd6ef1ef30fa7ad57b",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/gloves-cuff_bellflower_outline.png",
+   "sha1": "85c42c914359b4484b64acbd6ef1ef30fa7ad57b",
+   "bytes": 1280472,
+   "what": "Glove cuffs (Bellflower Gloves): paint sheet saved as PNG (the same sheet as gloves-cuff_bellflower.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_highmoor_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/gloves-cuff_highmoor.jpg",
+   "piece": "Glove cuffs (Highmoor Gauntlets)",
+   "source": "ref/prop_glovecuff_highmoor/base.png",
+   "warped": true,
+   "what": "Glove cuffs (Highmoor Gauntlets): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "15825875bde169d2061f92b2df61967b5d479e00",
+   "bytes": 34683,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_highmoor.jpg",
+   "kind": "paint-sheet",
+   "piece": "Glove cuffs (Highmoor Gauntlets)",
+   "sheetOf": "prop",
+   "prop": "glovecuff_highmoor",
+   "rebuilds": [
+    "glovecuff_highmoor"
+   ],
+   "textures": [
+    "textures/props/glovecuff_highmoor.png"
+   ],
+   "source": "ref/prop_glovecuff_highmoor/paint.png",
+   "sourceSha1": "2d6d52adf726dd4b548e1718458fe3ee7ce771d8",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/gloves-cuff_highmoor_outline.png",
+   "png": "paint-sheets/gloves-cuff_highmoor.png",
+   "what": "Glove cuffs (Highmoor Gauntlets): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "439164f7b4b93411f68c82209402da425c19db23",
+   "bytes": 127065,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "gauntlets_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_highmoor.png",
+   "kind": "paint-sheet",
+   "piece": "Glove cuffs (Highmoor Gauntlets)",
+   "sheetOf": "prop",
+   "prop": "glovecuff_highmoor",
+   "rebuilds": [
+    "glovecuff_highmoor"
+   ],
+   "textures": [
+    "textures/props/glovecuff_highmoor.png"
+   ],
+   "alt": "paint-sheets/gloves-cuff_highmoor.jpg",
+   "source": "ref/prop_glovecuff_highmoor/paint.png",
+   "sourceSha1": "2d6d52adf726dd4b548e1718458fe3ee7ce771d8",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/gloves-cuff_highmoor_outline.png",
+   "sha1": "2d6d52adf726dd4b548e1718458fe3ee7ce771d8",
+   "bytes": 1236958,
+   "what": "Glove cuffs (Highmoor Gauntlets): paint sheet saved as PNG (the same sheet as gloves-cuff_highmoor.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "gauntlets_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_nightjar_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/gloves-cuff_nightjar.jpg",
+   "piece": "Glove cuffs (Nightjar Gloves)",
+   "source": "ref/prop_glovecuff_nightjar/base.png",
+   "warped": true,
+   "what": "Glove cuffs (Nightjar Gloves): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "dd7152eee25ba89bcd2843cf0098e7b7074ae6a6",
+   "bytes": 36653,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_nightjar.jpg",
+   "kind": "paint-sheet",
+   "piece": "Glove cuffs (Nightjar Gloves)",
+   "sheetOf": "prop",
+   "prop": "glovecuff_nightjar",
+   "rebuilds": [
+    "glovecuff_nightjar"
+   ],
+   "textures": [
+    "textures/props/glovecuff_nightjar.png"
+   ],
+   "source": "ref/prop_glovecuff_nightjar/paint.png",
+   "sourceSha1": "1579fcc7488f4e2dfebbf2c424dd687c0ffefd16",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/gloves-cuff_nightjar_outline.png",
+   "png": "paint-sheets/gloves-cuff_nightjar.png",
+   "what": "Glove cuffs (Nightjar Gloves): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "d53cb67083727e52c9d4a20f033a5e050e65d26a",
+   "bytes": 132637,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "gloves_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_nightjar.png",
+   "kind": "paint-sheet",
+   "piece": "Glove cuffs (Nightjar Gloves)",
+   "sheetOf": "prop",
+   "prop": "glovecuff_nightjar",
+   "rebuilds": [
+    "glovecuff_nightjar"
+   ],
+   "textures": [
+    "textures/props/glovecuff_nightjar.png"
+   ],
+   "alt": "paint-sheets/gloves-cuff_nightjar.jpg",
+   "source": "ref/prop_glovecuff_nightjar/paint.png",
+   "sourceSha1": "1579fcc7488f4e2dfebbf2c424dd687c0ffefd16",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/gloves-cuff_nightjar_outline.png",
+   "sha1": "1579fcc7488f4e2dfebbf2c424dd687c0ffefd16",
+   "bytes": 1248276,
+   "what": "Glove cuffs (Nightjar Gloves): paint sheet saved as PNG (the same sheet as gloves-cuff_nightjar.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "gloves_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_stonereach_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/gloves-cuff_stonereach.jpg",
+   "piece": "Glove cuffs (Stonereach Gloves)",
+   "source": "ref/prop_glovecuff_stonereach/base.png",
+   "warped": true,
+   "what": "Glove cuffs (Stonereach Gloves): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "65d516f8001efcc186cb3172dd541a5a10f2c561",
+   "bytes": 36676,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_stonereach.jpg",
+   "kind": "paint-sheet",
+   "piece": "Glove cuffs (Stonereach Gloves)",
+   "sheetOf": "prop",
+   "prop": "glovecuff_stonereach",
+   "rebuilds": [
+    "glovecuff_stonereach"
+   ],
+   "textures": [
+    "textures/props/glovecuff_stonereach.png"
+   ],
+   "source": "ref/prop_glovecuff_stonereach/paint.png",
+   "sourceSha1": "baf492a5a26aa0278f0d48cf3c626a4f922a9074",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/gloves-cuff_stonereach_outline.png",
+   "png": "paint-sheets/gloves-cuff_stonereach.png",
+   "what": "Glove cuffs (Stonereach Gloves): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "7014f3a96a371b390dd0209a814431fe86038513",
+   "bytes": 145294,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "gloves_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/gloves-cuff_stonereach.png",
+   "kind": "paint-sheet",
+   "piece": "Glove cuffs (Stonereach Gloves)",
+   "sheetOf": "prop",
+   "prop": "glovecuff_stonereach",
+   "rebuilds": [
+    "glovecuff_stonereach"
+   ],
+   "textures": [
+    "textures/props/glovecuff_stonereach.png"
+   ],
+   "alt": "paint-sheets/gloves-cuff_stonereach.jpg",
+   "source": "ref/prop_glovecuff_stonereach/paint.png",
+   "sourceSha1": "baf492a5a26aa0278f0d48cf3c626a4f922a9074",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/gloves-cuff_stonereach_outline.png",
+   "sha1": "baf492a5a26aa0278f0d48cf3c626a4f922a9074",
+   "bytes": 1306041,
+   "what": "Glove cuffs (Stonereach Gloves): paint sheet saved as PNG (the same sheet as gloves-cuff_stonereach.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "gloves_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/helmet_coifhelm_stonereach_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/helmet_coifhelm_stonereach.jpg",
+   "piece": "Helmet (Stonereach Coif and Helm)",
+   "source": "ref/prop_coifhelm_stonereach/base.png",
+   "warped": true,
+   "what": "Helmet (Stonereach Coif and Helm): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "cd6b5e62f25727c2375c78679870ab603650082e",
+   "bytes": 150425,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/helmet_coifhelm_stonereach.jpg",
+   "kind": "paint-sheet",
+   "piece": "Helmet (Stonereach Coif and Helm)",
+   "sheetOf": "prop",
+   "prop": "coifhelm_stonereach",
+   "rebuilds": [
+    "coifhelm_stonereach"
+   ],
+   "textures": [
+    "textures/props/coifhelm_stonereach.png"
+   ],
+   "source": "ref/prop_coifhelm_stonereach/paint.png",
+   "sourceSha1": "bed5b4363f61de0d247913526f0a27b9b9c1f90e",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/helmet_coifhelm_stonereach_outline.png",
+   "png": "paint-sheets/helmet_coifhelm_stonereach.png",
+   "what": "Helmet (Stonereach Coif and Helm): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "f61b6ec4f54513482cee6cbd9bb0d2076d8aaed9",
+   "bytes": 332870,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "helm_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/helmet_coifhelm_stonereach.png",
+   "kind": "paint-sheet",
+   "piece": "Helmet (Stonereach Coif and Helm)",
+   "sheetOf": "prop",
+   "prop": "coifhelm_stonereach",
+   "rebuilds": [
+    "coifhelm_stonereach"
+   ],
+   "textures": [
+    "textures/props/coifhelm_stonereach.png"
+   ],
+   "alt": "paint-sheets/helmet_coifhelm_stonereach.jpg",
+   "source": "ref/prop_coifhelm_stonereach/paint.png",
+   "sourceSha1": "bed5b4363f61de0d247913526f0a27b9b9c1f90e",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/helmet_coifhelm_stonereach_outline.png",
+   "sha1": "bed5b4363f61de0d247913526f0a27b9b9c1f90e",
+   "bytes": 1809787,
+   "what": "Helmet (Stonereach Coif and Helm): paint sheet saved as PNG (the same sheet as helmet_coifhelm_stonereach.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "helm_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/helmet_mask_nightjar_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/helmet_mask_nightjar.jpg",
+   "piece": "Helmet (Nightjar Mask)",
+   "source": "ref/prop_mask_nightjar/base.png",
+   "warped": true,
+   "what": "Helmet (Nightjar Mask): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "4da972540d5205362c630b926a52c4580b38412d",
+   "bytes": 104117,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/helmet_mask_nightjar.jpg",
+   "kind": "paint-sheet",
+   "piece": "Helmet (Nightjar Mask)",
+   "sheetOf": "prop",
+   "prop": "mask_nightjar",
+   "rebuilds": [
+    "mask_nightjar"
+   ],
+   "textures": [
+    "textures/props/mask_nightjar.png"
+   ],
+   "source": "ref/prop_mask_nightjar/paint.png",
+   "sourceSha1": "946430f6c697926449bfe364604d010924aa3253",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/helmet_mask_nightjar_outline.png",
+   "png": "paint-sheets/helmet_mask_nightjar.png",
+   "what": "Helmet (Nightjar Mask): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "cd24e91ea8156dc27ef2c4d8430d228336e93d50",
+   "bytes": 180409,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "mask_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/helmet_mask_nightjar.png",
+   "kind": "paint-sheet",
+   "piece": "Helmet (Nightjar Mask)",
+   "sheetOf": "prop",
+   "prop": "mask_nightjar",
+   "rebuilds": [
+    "mask_nightjar"
+   ],
+   "textures": [
+    "textures/props/mask_nightjar.png"
+   ],
+   "alt": "paint-sheets/helmet_mask_nightjar.jpg",
+   "source": "ref/prop_mask_nightjar/paint.png",
+   "sourceSha1": "946430f6c697926449bfe364604d010924aa3253",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/helmet_mask_nightjar_outline.png",
+   "sha1": "946430f6c697926449bfe364604d010924aa3253",
+   "bytes": 1355199,
+   "what": "Helmet (Nightjar Mask): paint sheet saved as PNG (the same sheet as helmet_mask_nightjar.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "mask_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/helmet_sallet_highmoor_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/helmet_sallet_highmoor.jpg",
+   "piece": "Helmet (Highmoor Sallet)",
+   "source": "ref/prop_sallet_highmoor/base.png",
+   "warped": true,
+   "what": "Helmet (Highmoor Sallet): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "d7c543bd9c76098c2c5a701b36ec82bbdb4f79ae",
+   "bytes": 109247,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/helmet_sallet_highmoor.jpg",
+   "kind": "paint-sheet",
+   "piece": "Helmet (Highmoor Sallet)",
+   "sheetOf": "prop",
+   "prop": "sallet_highmoor",
+   "rebuilds": [
+    "sallet_highmoor"
+   ],
+   "textures": [
+    "textures/props/sallet_highmoor.png"
+   ],
+   "source": "ref/prop_sallet_highmoor/paint.png",
+   "sourceSha1": "f0e42560014ad4fa13cbefb3dc15fba593230321",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/helmet_sallet_highmoor_outline.png",
+   "png": "paint-sheets/helmet_sallet_highmoor.png",
+   "what": "Helmet (Highmoor Sallet): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "be39de1e9c207dcb8be18ba4074c55e9d0168395",
+   "bytes": 221698,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "sallet_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/helmet_sallet_highmoor.png",
+   "kind": "paint-sheet",
+   "piece": "Helmet (Highmoor Sallet)",
+   "sheetOf": "prop",
+   "prop": "sallet_highmoor",
+   "rebuilds": [
+    "sallet_highmoor"
+   ],
+   "textures": [
+    "textures/props/sallet_highmoor.png"
+   ],
+   "alt": "paint-sheets/helmet_sallet_highmoor.jpg",
+   "source": "ref/prop_sallet_highmoor/paint.png",
+   "sourceSha1": "f0e42560014ad4fa13cbefb3dc15fba593230321",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/helmet_sallet_highmoor_outline.png",
+   "sha1": "f0e42560014ad4fa13cbefb3dc15fba593230321",
+   "bytes": 1474174,
+   "what": "Helmet (Highmoor Sallet): paint sheet saved as PNG (the same sheet as helmet_sallet_highmoor.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "sallet_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/helmet_tiara_bellflower_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/helmet_tiara_bellflower.jpg",
+   "piece": "Helmet (Bellflower Tiara)",
+   "source": "ref/prop_tiara_bellflower/base.png",
+   "warped": true,
+   "what": "Helmet (Bellflower Tiara): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "1b956408480c2ef854ed905cf7e555ed7da5a364",
+   "bytes": 30734,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/helmet_tiara_bellflower.jpg",
+   "kind": "paint-sheet",
+   "piece": "Helmet (Bellflower Tiara)",
+   "sheetOf": "prop",
+   "prop": "tiara_bellflower",
+   "rebuilds": [
+    "tiara_bellflower"
+   ],
+   "textures": [
+    "textures/props/tiara_bellflower.png"
+   ],
+   "source": "ref/prop_tiara_bellflower/paint.png",
+   "sourceSha1": "8a491caf1c74dda54f8015ca29c552525ea68b25",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/helmet_tiara_bellflower_outline.png",
+   "png": "paint-sheets/helmet_tiara_bellflower.png",
+   "what": "Helmet (Bellflower Tiara): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "f198477853a36626c7df228dca30f9db20bb7679",
+   "bytes": 147462,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "tiara_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/helmet_tiara_bellflower.png",
+   "kind": "paint-sheet",
+   "piece": "Helmet (Bellflower Tiara)",
+   "sheetOf": "prop",
+   "prop": "tiara_bellflower",
+   "rebuilds": [
+    "tiara_bellflower"
+   ],
+   "textures": [
+    "textures/props/tiara_bellflower.png"
+   ],
+   "alt": "paint-sheets/helmet_tiara_bellflower.jpg",
+   "source": "ref/prop_tiara_bellflower/paint.png",
+   "sourceSha1": "8a491caf1c74dda54f8015ca29c552525ea68b25",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/helmet_tiara_bellflower_outline.png",
+   "sha1": "8a491caf1c74dda54f8015ca29c552525ea68b25",
+   "bytes": 1249184,
+   "what": "Helmet (Bellflower Tiara): paint sheet saved as PNG (the same sheet as helmet_tiara_bellflower.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "tiara_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/shoulders_mantle_bellflower_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/shoulders_mantle_bellflower.jpg",
+   "piece": "Shoulder guards (Bellflower Mantle)",
+   "source": "ref/prop_mantle_bellflower/base.png",
+   "warped": true,
+   "what": "Shoulder guards (Bellflower Mantle): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "2b2c3be30ef6fc5146a3e531c7e8b7fc83c9d569",
+   "bytes": 108057,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/shoulders_mantle_bellflower.jpg",
+   "kind": "paint-sheet",
+   "piece": "Shoulder guards (Bellflower Mantle)",
+   "sheetOf": "prop",
+   "prop": "mantle_bellflower",
+   "rebuilds": [
+    "mantle_bellflower"
+   ],
+   "textures": [
+    "textures/props/mantle_bellflower.png"
+   ],
+   "source": "ref/prop_mantle_bellflower/paint.png",
+   "sourceSha1": "1b465427af8151fbcf930772bac90ac4b0300740",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/shoulders_mantle_bellflower_outline.png",
+   "png": "paint-sheets/shoulders_mantle_bellflower.png",
+   "what": "Shoulder guards (Bellflower Mantle): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "1c53ad225cfbe62f67ebb6733a77631a9f4172d7",
+   "bytes": 273935,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "mantle_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/shoulders_mantle_bellflower.png",
+   "kind": "paint-sheet",
+   "piece": "Shoulder guards (Bellflower Mantle)",
+   "sheetOf": "prop",
+   "prop": "mantle_bellflower",
+   "rebuilds": [
+    "mantle_bellflower"
+   ],
+   "textures": [
+    "textures/props/mantle_bellflower.png"
+   ],
+   "alt": "paint-sheets/shoulders_mantle_bellflower.jpg",
+   "source": "ref/prop_mantle_bellflower/paint.png",
+   "sourceSha1": "1b465427af8151fbcf930772bac90ac4b0300740",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/shoulders_mantle_bellflower_outline.png",
+   "sha1": "1b465427af8151fbcf930772bac90ac4b0300740",
+   "bytes": 1543378,
+   "what": "Shoulder guards (Bellflower Mantle): paint sheet saved as PNG (the same sheet as shoulders_mantle_bellflower.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "mantle_bellflower"
+   ]
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_highmoor_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/shoulders_pauldrons_highmoor.jpg",
+   "piece": "Shoulder guards (Highmoor Pauldron)",
+   "source": "ref/prop_pauldrons_highmoor/base.png",
+   "warped": true,
+   "what": "Shoulder guards (Highmoor Pauldron): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "d918217b1a6bdd47c4b674839833c4b9b1ed27bb",
+   "bytes": 87692,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_highmoor.jpg",
+   "kind": "paint-sheet",
+   "piece": "Shoulder guards (Highmoor Pauldron)",
+   "sheetOf": "prop",
+   "prop": "pauldrons_highmoor",
+   "rebuilds": [
+    "pauldrons_highmoor"
+   ],
+   "textures": [
+    "textures/props/pauldrons_highmoor.png"
+   ],
+   "source": "ref/prop_pauldrons_highmoor/paint.png",
+   "sourceSha1": "c2c1fe6e02fe27e52893b94538469ed89e04174f",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/shoulders_pauldrons_highmoor_outline.png",
+   "png": "paint-sheets/shoulders_pauldrons_highmoor.png",
+   "what": "Shoulder guards (Highmoor Pauldron): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "11b2999487abadacef3bcacad399369efbadaa39",
+   "bytes": 168634,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "pauldrons_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_highmoor.png",
+   "kind": "paint-sheet",
+   "piece": "Shoulder guards (Highmoor Pauldron)",
+   "sheetOf": "prop",
+   "prop": "pauldrons_highmoor",
+   "rebuilds": [
+    "pauldrons_highmoor"
+   ],
+   "textures": [
+    "textures/props/pauldrons_highmoor.png"
+   ],
+   "alt": "paint-sheets/shoulders_pauldrons_highmoor.jpg",
+   "source": "ref/prop_pauldrons_highmoor/paint.png",
+   "sourceSha1": "c2c1fe6e02fe27e52893b94538469ed89e04174f",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/shoulders_pauldrons_highmoor_outline.png",
+   "sha1": "c2c1fe6e02fe27e52893b94538469ed89e04174f",
+   "bytes": 1355004,
+   "what": "Shoulder guards (Highmoor Pauldron): paint sheet saved as PNG (the same sheet as shoulders_pauldrons_highmoor.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "pauldrons_highmoor"
+   ]
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_nightjar_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/shoulders_pauldrons_nightjar.jpg",
+   "piece": "Shoulder guards (Nightjar Shoulderguard)",
+   "source": "ref/prop_pauldrons_nightjar/base.png",
+   "warped": true,
+   "what": "Shoulder guards (Nightjar Shoulderguard): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "5bf21f2733e2bd8a9cb23dcdfc1bfb166bb4a7e8",
+   "bytes": 85316,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_nightjar.jpg",
+   "kind": "paint-sheet",
+   "piece": "Shoulder guards (Nightjar Shoulderguard)",
+   "sheetOf": "prop",
+   "prop": "pauldrons_nightjar",
+   "rebuilds": [
+    "pauldrons_nightjar"
+   ],
+   "textures": [
+    "textures/props/pauldrons_nightjar.png"
+   ],
+   "source": "ref/prop_pauldrons_nightjar/paint.png",
+   "sourceSha1": "5bb98f4dbc2d869a175d55871c8c7fad53d286b8",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/shoulders_pauldrons_nightjar_outline.png",
+   "png": "paint-sheets/shoulders_pauldrons_nightjar.png",
+   "what": "Shoulder guards (Nightjar Shoulderguard): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "32c5d4255a249b2b03d644dc91016b450fb50442",
+   "bytes": 200646,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "pauldrons_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_nightjar.png",
+   "kind": "paint-sheet",
+   "piece": "Shoulder guards (Nightjar Shoulderguard)",
+   "sheetOf": "prop",
+   "prop": "pauldrons_nightjar",
+   "rebuilds": [
+    "pauldrons_nightjar"
+   ],
+   "textures": [
+    "textures/props/pauldrons_nightjar.png"
+   ],
+   "alt": "paint-sheets/shoulders_pauldrons_nightjar.jpg",
+   "source": "ref/prop_pauldrons_nightjar/paint.png",
+   "sourceSha1": "5bb98f4dbc2d869a175d55871c8c7fad53d286b8",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/shoulders_pauldrons_nightjar_outline.png",
+   "sha1": "5bb98f4dbc2d869a175d55871c8c7fad53d286b8",
+   "bytes": 1423440,
+   "what": "Shoulder guards (Nightjar Shoulderguard): paint sheet saved as PNG (the same sheet as shoulders_pauldrons_nightjar.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "pauldrons_nightjar"
+   ]
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_stonereach_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/shoulders_pauldrons_stonereach.jpg",
+   "piece": "Shoulder guards (Stonereach Pauldron)",
+   "source": "ref/prop_pauldrons_stonereach/base.png",
+   "warped": true,
+   "what": "Shoulder guards (Stonereach Pauldron): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "0d7d23102e3e7e1c82a8fa4600c5d90d852a99d1",
+   "bytes": 97598,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_stonereach.jpg",
+   "kind": "paint-sheet",
+   "piece": "Shoulder guards (Stonereach Pauldron)",
+   "sheetOf": "prop",
+   "prop": "pauldrons_stonereach",
+   "rebuilds": [
+    "pauldrons_stonereach"
+   ],
+   "textures": [
+    "textures/props/pauldrons_stonereach.png"
+   ],
+   "source": "ref/prop_pauldrons_stonereach/paint.png",
+   "sourceSha1": "4a203090efa949eef82788ce143330c113b159a6",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/shoulders_pauldrons_stonereach_outline.png",
+   "png": "paint-sheets/shoulders_pauldrons_stonereach.png",
+   "what": "Shoulder guards (Stonereach Pauldron): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "ac7f9166b9900c2ee0af6a24d8ee16363d511b74",
+   "bytes": 188474,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "pauldrons_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/shoulders_pauldrons_stonereach.png",
+   "kind": "paint-sheet",
+   "piece": "Shoulder guards (Stonereach Pauldron)",
+   "sheetOf": "prop",
+   "prop": "pauldrons_stonereach",
+   "rebuilds": [
+    "pauldrons_stonereach"
+   ],
+   "textures": [
+    "textures/props/pauldrons_stonereach.png"
+   ],
+   "alt": "paint-sheets/shoulders_pauldrons_stonereach.jpg",
+   "source": "ref/prop_pauldrons_stonereach/paint.png",
+   "sourceSha1": "4a203090efa949eef82788ce143330c113b159a6",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/shoulders_pauldrons_stonereach_outline.png",
+   "sha1": "4a203090efa949eef82788ce143330c113b159a6",
+   "bytes": 1363729,
+   "what": "Shoulder guards (Stonereach Pauldron): paint sheet saved as PNG (the same sheet as shoulders_pauldrons_stonereach.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "pauldrons_stonereach"
+   ]
+  },
+  {
+   "path": "paint-sheets/weapon_dagger_fang_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/weapon_dagger_fang.jpg",
+   "piece": "Weapon (Fang Knife)",
+   "source": "ref/prop_wpn_dagger_fang/base.png",
+   "warped": true,
+   "what": "Weapon (Fang Knife): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "fba4281b0db23fcead139826f3a11bb1adf08901",
+   "bytes": 87340,
+   "sets": [
+    "nightjar"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/weapon_dagger_fang.jpg",
+   "kind": "paint-sheet",
+   "piece": "Weapon (Fang Knife)",
+   "sheetOf": "prop",
+   "prop": "wpn_dagger_fang",
+   "rebuilds": [
+    "wpn_dagger_fang"
+   ],
+   "textures": [
+    "textures/props/wpn_dagger_fang.png"
+   ],
+   "source": "ref/prop_wpn_dagger_fang/paint.png",
+   "sourceSha1": "060ec445aef01bec46ca3a98a3cab1a3a14c04d4",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/weapon_dagger_fang_outline.png",
+   "png": "paint-sheets/weapon_dagger_fang.png",
+   "what": "Weapon (Fang Knife): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "24f347275de0292a7b078b136a7a1a8159e3604d",
+   "bytes": 191634,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "wpn_dagger_fang"
+   ]
+  },
+  {
+   "path": "paint-sheets/weapon_dagger_fang.png",
+   "kind": "paint-sheet",
+   "piece": "Weapon (Fang Knife)",
+   "sheetOf": "prop",
+   "prop": "wpn_dagger_fang",
+   "rebuilds": [
+    "wpn_dagger_fang"
+   ],
+   "textures": [
+    "textures/props/wpn_dagger_fang.png"
+   ],
+   "alt": "paint-sheets/weapon_dagger_fang.jpg",
+   "source": "ref/prop_wpn_dagger_fang/paint.png",
+   "sourceSha1": "060ec445aef01bec46ca3a98a3cab1a3a14c04d4",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/weapon_dagger_fang_outline.png",
+   "sha1": "060ec445aef01bec46ca3a98a3cab1a3a14c04d4",
+   "bytes": 1446077,
+   "what": "Weapon (Fang Knife): paint sheet saved as PNG (the same sheet as weapon_dagger_fang.jpg)",
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "wpn_dagger_fang"
+   ]
+  },
+  {
+   "path": "paint-sheets/weapon_gsword_highland_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/weapon_gsword_highland.jpg",
+   "piece": "Weapon (Highland Claymore)",
+   "source": "ref/prop_wpn_gsword_highland/base.png",
+   "warped": true,
+   "what": "Weapon (Highland Claymore): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "2c7e1dfe7397ff6e6acbdd25f7922b2fc5060e05",
+   "bytes": 71194,
+   "sets": [
+    "highmoor"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/weapon_gsword_highland.jpg",
+   "kind": "paint-sheet",
+   "piece": "Weapon (Highland Claymore)",
+   "sheetOf": "prop",
+   "prop": "wpn_gsword_highland",
+   "rebuilds": [
+    "wpn_gsword_highland",
+    "wpn_gsword_highland_2h"
+   ],
+   "textures": [
+    "textures/props/wpn_gsword_highland_2h.png"
+   ],
+   "source": "ref/prop_wpn_gsword_highland/paint.png",
+   "sourceSha1": "cf0a156501b96813cb1c59bc85c32ac4ddba0deb",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/weapon_gsword_highland_outline.png",
+   "png": "paint-sheets/weapon_gsword_highland.png",
+   "what": "Weapon (Highland Claymore): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "77bf28dca3f316694c7b48ec584fabb693978335",
+   "bytes": 166646,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "wpn_gsword_highland_2h"
+   ]
+  },
+  {
+   "path": "paint-sheets/weapon_gsword_highland.png",
+   "kind": "paint-sheet",
+   "piece": "Weapon (Highland Claymore)",
+   "sheetOf": "prop",
+   "prop": "wpn_gsword_highland",
+   "rebuilds": [
+    "wpn_gsword_highland",
+    "wpn_gsword_highland_2h"
+   ],
+   "textures": [
+    "textures/props/wpn_gsword_highland_2h.png"
+   ],
+   "alt": "paint-sheets/weapon_gsword_highland.jpg",
+   "source": "ref/prop_wpn_gsword_highland/paint.png",
+   "sourceSha1": "cf0a156501b96813cb1c59bc85c32ac4ddba0deb",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/weapon_gsword_highland_outline.png",
+   "sha1": "cf0a156501b96813cb1c59bc85c32ac4ddba0deb",
+   "bytes": 1336103,
+   "what": "Weapon (Highland Claymore): paint sheet saved as PNG (the same sheet as weapon_gsword_highland.jpg)",
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "wpn_gsword_highland_2h"
+   ]
+  },
+  {
+   "path": "paint-sheets/weapon_mace_sixfold_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/weapon_mace_sixfold.jpg",
+   "piece": "Weapon (Sixfold Flanged Mace)",
+   "source": "ref/prop_wpn_mace_sixfold/base.png",
+   "warped": true,
+   "what": "Weapon (Sixfold Flanged Mace): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "6dee6dbcf602533ca295a133bed15bd7ff1fc82b",
+   "bytes": 94615,
+   "sets": [
+    "stonereach"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/weapon_mace_sixfold.jpg",
+   "kind": "paint-sheet",
+   "piece": "Weapon (Sixfold Flanged Mace)",
+   "sheetOf": "prop",
+   "prop": "wpn_mace_sixfold",
+   "rebuilds": [
+    "wpn_mace_sixfold"
+   ],
+   "textures": [
+    "textures/props/wpn_mace_sixfold.png"
+   ],
+   "source": "ref/prop_wpn_mace_sixfold/paint.png",
+   "sourceSha1": "754dd767755154376dd2961bddace043f871ca81",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/weapon_mace_sixfold_outline.png",
+   "png": "paint-sheets/weapon_mace_sixfold.png",
+   "what": "Weapon (Sixfold Flanged Mace): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "18f0ca0066a7c87e160e379a669e3b6779d00f4f",
+   "bytes": 209686,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "wpn_mace_sixfold"
+   ]
+  },
+  {
+   "path": "paint-sheets/weapon_mace_sixfold.png",
+   "kind": "paint-sheet",
+   "piece": "Weapon (Sixfold Flanged Mace)",
+   "sheetOf": "prop",
+   "prop": "wpn_mace_sixfold",
+   "rebuilds": [
+    "wpn_mace_sixfold"
+   ],
+   "textures": [
+    "textures/props/wpn_mace_sixfold.png"
+   ],
+   "alt": "paint-sheets/weapon_mace_sixfold.jpg",
+   "source": "ref/prop_wpn_mace_sixfold/paint.png",
+   "sourceSha1": "754dd767755154376dd2961bddace043f871ca81",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/weapon_mace_sixfold_outline.png",
+   "sha1": "754dd767755154376dd2961bddace043f871ca81",
+   "bytes": 1482310,
+   "what": "Weapon (Sixfold Flanged Mace): paint sheet saved as PNG (the same sheet as weapon_mace_sixfold.jpg)",
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "wpn_mace_sixfold"
+   ]
+  },
+  {
+   "path": "paint-sheets/weapon_staff_oak_outline.png",
+   "kind": "sheet-outline",
+   "of": "paint-sheets/weapon_staff_oak.jpg",
+   "piece": "Weapon (Oak Spellstaff)",
+   "source": "ref/prop_staff_oak/base.png",
+   "warped": true,
+   "what": "Weapon (Oak Spellstaff): clay outline of the paint sheet (a guide layer, lined up with the sheet)",
+   "sha1": "483c32d6dfe61635fc5bc71645f472f3544c2036",
+   "bytes": 60053,
+   "sets": [
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "paint-sheets/weapon_staff_oak.jpg",
+   "kind": "paint-sheet",
+   "piece": "Weapon (Oak Spellstaff)",
+   "sheetOf": "prop",
+   "prop": "staff_oak",
+   "rebuilds": [
+    "staff_oak"
+   ],
+   "textures": [
+    "textures/props/staff_oak.png"
+   ],
+   "source": "ref/prop_staff_oak/paint.png",
+   "sourceSha1": "8dda214abcb25ac1bbfd863f32c4789eca32da9f",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/weapon_staff_oak_outline.png",
+   "png": "paint-sheets/weapon_staff_oak.png",
+   "what": "Weapon (Oak Spellstaff): paint sheet (front, side, back, other side; 1536×1024)",
+   "sha1": "d6010debc687d2bd16e8b381a58b8e123ea4142d",
+   "bytes": 175106,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "staff_oak"
+   ]
+  },
+  {
+   "path": "paint-sheets/weapon_staff_oak.png",
+   "kind": "paint-sheet",
+   "piece": "Weapon (Oak Spellstaff)",
+   "sheetOf": "prop",
+   "prop": "staff_oak",
+   "rebuilds": [
+    "staff_oak"
+   ],
+   "textures": [
+    "textures/props/staff_oak.png"
+   ],
+   "alt": "paint-sheets/weapon_staff_oak.jpg",
+   "source": "ref/prop_staff_oak/paint.png",
+   "sourceSha1": "8dda214abcb25ac1bbfd863f32c4789eca32da9f",
+   "size": [
+    1536,
+    1024
+   ],
+   "outline": "paint-sheets/weapon_staff_oak_outline.png",
+   "sha1": "8dda214abcb25ac1bbfd863f32c4789eca32da9f",
+   "bytes": 1348448,
+   "what": "Weapon (Oak Spellstaff): paint sheet saved as PNG (the same sheet as weapon_staff_oak.jpg)",
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "staff_oak"
+   ]
+  },
+  {
+   "path": "props/belt_highmoor.glb",
+   "kind": "prop",
+   "prop": "belt_highmoor",
+   "slot": "belt",
+   "source": "models/props/belt_highmoor.glb",
+   "sourceSha1": "65f3e8554704e76ba3f72c1fc4e5bf9b70a1fccd",
+   "triangles": 884,
+   "vertices": 723,
+   "piece": "Belt (Highmoor War Belt)",
+   "what": "Belt (Highmoor War Belt): 3D model (884 triangles); its texture is textures/props/belt_highmoor.png",
+   "sheet": "paint-sheets/belt_highmoor.jpg",
+   "sha1": "317e009facfbee2ed3b2f45a178c4a7de7a82ac8",
+   "bytes": 29828,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "belt_highmoor"
+   ],
+   "images": [
+    "textures/props/belt_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/belt_nightjar.glb",
+   "kind": "prop",
+   "prop": "belt_nightjar",
+   "slot": "belt",
+   "source": "models/props/belt_nightjar.glb",
+   "sourceSha1": "526cfb81043f004875159d8cec7a54880962d1a7",
+   "triangles": 884,
+   "vertices": 701,
+   "piece": "Belt (Nightjar Belt)",
+   "what": "Belt (Nightjar Belt): 3D model (884 triangles); its texture is textures/props/belt_nightjar.png",
+   "sheet": "paint-sheets/belt_nightjar.jpg",
+   "sha1": "1bf120dbda1c25ebb5f72c34400cd23e721afd73",
+   "bytes": 29124,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "belt_nightjar"
+   ],
+   "images": [
+    "textures/props/belt_nightjar.png"
+   ]
+  },
+  {
+   "path": "props/belt_stonereach.glb",
+   "kind": "prop",
+   "prop": "belt_stonereach",
+   "slot": "belt",
+   "source": "models/props/belt_stonereach.glb",
+   "sourceSha1": "e910073be5a759f0e143804fed5d543083ed9a05",
+   "triangles": 1180,
+   "vertices": 1146,
+   "piece": "Belt (Stonereach Belt)",
+   "what": "Belt (Stonereach Belt): 3D model (1180 triangles); its texture is textures/props/belt_stonereach.png",
+   "sheet": "paint-sheets/belt_stonereach.jpg",
+   "sha1": "c66ee944e603b1ac8bd702ebfc098097ed139fb7",
+   "bytes": 45156,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "belt_stonereach"
+   ],
+   "images": [
+    "textures/props/belt_stonereach.png"
+   ]
+  },
+  {
+   "path": "props/bootcuff_bellflower.glb",
+   "kind": "prop",
+   "prop": "bootcuff_bellflower",
+   "slot": "feet",
+   "source": "models/props/bootcuff_bellflower.glb",
+   "sourceSha1": "00569a10bcb04cea8c0cef1ff03000904074b346",
+   "triangles": 1488,
+   "vertices": 991,
+   "piece": "Boot cuffs (Bellflower Boots)",
+   "what": "Boot cuffs (Bellflower Boots): 3D model (1488 triangles); its texture is textures/props/bootcuff_bellflower.png",
+   "sheet": "paint-sheets/boots-cuff_bellflower.jpg",
+   "sha1": "30de213f73024474d5e66a4fa0e22cd594d6811f",
+   "bytes": 42064,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "boots_bellflower"
+   ],
+   "images": [
+    "textures/props/bootcuff_bellflower.png"
+   ]
+  },
+  {
+   "path": "props/bootcuff_highmoor.glb",
+   "kind": "prop",
+   "prop": "bootcuff_highmoor",
+   "slot": "feet",
+   "source": "models/props/bootcuff_highmoor.glb",
+   "sourceSha1": "8dedb9fe8af23b90f66420140e264081eeaafb80",
+   "triangles": 1488,
+   "vertices": 1033,
+   "piece": "Boot cuffs (Highmoor Sabatons)",
+   "what": "Boot cuffs (Highmoor Sabatons): 3D model (1488 triangles); its texture is textures/props/bootcuff_highmoor.png",
+   "sheet": "paint-sheets/boots-cuff_highmoor.jpg",
+   "sha1": "28f00edda81b33c9bd4bed8fe5d6358b6311a233",
+   "bytes": 43400,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "sabatons_highmoor"
+   ],
+   "images": [
+    "textures/props/bootcuff_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/bootcuff_nightjar.glb",
+   "kind": "prop",
+   "prop": "bootcuff_nightjar",
+   "slot": "feet",
+   "source": "models/props/bootcuff_nightjar.glb",
+   "sourceSha1": "e365cbf06e991048c80aefc65e6d7acd112616c2",
+   "triangles": 1696,
+   "vertices": 1261,
+   "piece": "Boot cuffs (Nightjar Boots)",
+   "what": "Boot cuffs (Nightjar Boots): 3D model (1696 triangles); its texture is textures/props/bootcuff_nightjar.png",
+   "sheet": "paint-sheets/boots-cuff_nightjar.jpg",
+   "sha1": "01989e104725c959e14a167da9526bb737674da9",
+   "bytes": 51948,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "boots_nightjar"
+   ],
+   "images": [
+    "textures/props/bootcuff_nightjar.png"
+   ]
+  },
+  {
+   "path": "props/bootcuff_stonereach.glb",
+   "kind": "prop",
+   "prop": "bootcuff_stonereach",
+   "slot": "feet",
+   "source": "models/props/bootcuff_stonereach.glb",
+   "sourceSha1": "6ce7821d435c27d9ad0393bea5bec24589d9d355",
+   "triangles": 1488,
+   "vertices": 1048,
+   "piece": "Boot cuffs (Stonereach Boots)",
+   "what": "Boot cuffs (Stonereach Boots): 3D model (1488 triangles); its texture is textures/props/bootcuff_stonereach.png",
+   "sheet": "paint-sheets/boots-cuff_stonereach.jpg",
+   "sha1": "78c07abacacd8ab078c8f4e494e2e3e8d0f2708a",
+   "bytes": 43888,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "boots_stonereach"
+   ],
+   "images": [
+    "textures/props/bootcuff_stonereach.png"
+   ]
+  },
+  {
+   "path": "props/bracers_nightjar.glb",
+   "kind": "prop",
+   "prop": "bracers_nightjar",
+   "slot": "bracers",
+   "source": "models/props/bracers_nightjar.glb",
+   "sourceSha1": "51e5fdd643a2569135e300be6a957817ff8aa7b8",
+   "triangles": 1136,
+   "vertices": 999,
+   "piece": "Bracers (Nightjar Bracers)",
+   "what": "Bracers (Nightjar Bracers): 3D model (1136 triangles); its texture is textures/props/bracers_nightjar.png",
+   "sheet": "paint-sheets/bracers_nightjar.jpg",
+   "sha1": "ff1ce2a62303f225b90c1b59b125ec8e4776d717",
+   "bytes": 40192,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "bracers_nightjar"
+   ],
+   "images": [
+    "textures/props/bracers_nightjar.png"
+   ]
+  },
+  {
+   "path": "props/bracers_stonereach.glb",
+   "kind": "prop",
+   "prop": "bracers_stonereach",
+   "slot": "bracers",
+   "source": "models/props/bracers_stonereach.glb",
+   "sourceSha1": "a8a2c2f18abf2595264d9581f8d7699108028def",
+   "triangles": 768,
+   "vertices": 648,
+   "piece": "Bracers (Stonereach Bracers)",
+   "what": "Bracers (Stonereach Bracers): 3D model (768 triangles); its texture is textures/props/bracers_stonereach.png",
+   "sheet": "paint-sheets/bracers_stonereach.jpg",
+   "sha1": "e0115b844d8edc2e19b54d5a42debecf087fb157",
+   "bytes": 26760,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "bracers_stonereach"
+   ],
+   "images": [
+    "textures/props/bracers_stonereach.png"
+   ]
+  },
+  {
+   "path": "props/coifhelm_stonereach.glb",
+   "kind": "prop",
+   "prop": "coifhelm_stonereach",
+   "slot": "head",
+   "source": "models/props/coifhelm_stonereach.glb",
+   "sourceSha1": "ce1a35aeaa0b1915fc6e8fcf36745a230f7a054b",
+   "triangles": 514,
+   "vertices": 493,
+   "piece": "Helmet (Stonereach Coif and Helm)",
+   "what": "Helmet (Stonereach Coif and Helm): 3D model (514 triangles); its texture is textures/props/coifhelm_stonereach.png",
+   "sheet": "paint-sheets/helmet_coifhelm_stonereach.jpg",
+   "sha1": "b64c0e1635f39e9eefe32e40bc693e71f0a869a0",
+   "bytes": 20280,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "helm_stonereach"
+   ],
+   "images": [
+    "textures/props/coifhelm_stonereach.png"
+   ]
+  },
+  {
+   "path": "props/cuffs_bellflower.glb",
+   "kind": "prop",
+   "prop": "cuffs_bellflower",
+   "slot": "bracers",
+   "source": "models/props/cuffs_bellflower.glb",
+   "sourceSha1": "4179bacf3c1fd7dec32e48f1b8c7146612fd2a95",
+   "triangles": 752,
+   "vertices": 633,
+   "piece": "Bracers (Bellflower Cuffs)",
+   "what": "Bracers (Bellflower Cuffs): 3D model (752 triangles); its texture is textures/props/cuffs_bellflower.png",
+   "sheet": "paint-sheets/bracers_cuffs_bellflower.jpg",
+   "sha1": "2ae440024b2b66eff5befd66e69fa7580c718e5f",
+   "bytes": 26172,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "cuffs_bellflower"
+   ],
+   "images": [
+    "textures/props/cuffs_bellflower.png"
+   ]
+  },
+  {
+   "path": "props/glovecuff_bellflower.glb",
+   "kind": "prop",
+   "prop": "glovecuff_bellflower",
+   "slot": "hands",
+   "source": "models/props/glovecuff_bellflower.glb",
+   "sourceSha1": "67abf8a413b763d1d1717a72e71c73abda30d463",
+   "triangles": 1488,
+   "vertices": 1143,
+   "piece": "Glove cuffs (Bellflower Gloves)",
+   "what": "Glove cuffs (Bellflower Gloves): 3D model (1488 triangles); its texture is textures/props/glovecuff_bellflower.png",
+   "sheet": "paint-sheets/gloves-cuff_bellflower.jpg",
+   "sha1": "1338ce4eef2a86d8ec24af6186241b948c3f6264",
+   "bytes": 46936,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower"
+   ],
+   "images": [
+    "textures/props/glovecuff_bellflower.png"
+   ]
+  },
+  {
+   "path": "props/glovecuff_highmoor.glb",
+   "kind": "prop",
+   "prop": "glovecuff_highmoor",
+   "slot": "hands",
+   "source": "models/props/glovecuff_highmoor.glb",
+   "sourceSha1": "031090f6e1e1406b8b66a02ab2bf6a0dd9b9933f",
+   "triangles": 1488,
+   "vertices": 1099,
+   "piece": "Glove cuffs (Highmoor Gauntlets)",
+   "what": "Glove cuffs (Highmoor Gauntlets): 3D model (1488 triangles); its texture is textures/props/glovecuff_highmoor.png",
+   "sheet": "paint-sheets/gloves-cuff_highmoor.jpg",
+   "sha1": "1524bc05a69766dba250339902d4ebeb332edc4a",
+   "bytes": 45516,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "gauntlets_highmoor"
+   ],
+   "images": [
+    "textures/props/glovecuff_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/glovecuff_nightjar.glb",
+   "kind": "prop",
+   "prop": "glovecuff_nightjar",
+   "slot": "hands",
+   "source": "models/props/glovecuff_nightjar.glb",
+   "sourceSha1": "a5269b918f15dd12a1a2955831b434f215833167",
+   "triangles": 1488,
+   "vertices": 1143,
+   "piece": "Glove cuffs (Nightjar Gloves)",
+   "what": "Glove cuffs (Nightjar Gloves): 3D model (1488 triangles); its texture is textures/props/glovecuff_nightjar.png",
+   "sheet": "paint-sheets/gloves-cuff_nightjar.jpg",
+   "sha1": "00e3a52b2e8ddd249a80710cc82c7a9fff803cab",
+   "bytes": 46924,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "gloves_nightjar"
+   ],
+   "images": [
+    "textures/props/glovecuff_nightjar.png"
+   ]
+  },
+  {
+   "path": "props/glovecuff_stonereach.glb",
+   "kind": "prop",
+   "prop": "glovecuff_stonereach",
+   "slot": "hands",
+   "source": "models/props/glovecuff_stonereach.glb",
+   "sourceSha1": "d14b682ed8e9fd99cfd2566d692abe9536235e43",
+   "triangles": 1488,
+   "vertices": 1143,
+   "piece": "Glove cuffs (Stonereach Gloves)",
+   "what": "Glove cuffs (Stonereach Gloves): 3D model (1488 triangles); its texture is textures/props/glovecuff_stonereach.png",
+   "sheet": "paint-sheets/gloves-cuff_stonereach.jpg",
+   "sha1": "d77024ad081bbf6d6e1606cc3d4182fef36418e3",
+   "bytes": 46936,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "gloves_stonereach"
+   ],
+   "images": [
+    "textures/props/glovecuff_stonereach.png"
+   ]
+  },
+  {
+   "path": "props/mantle_bellflower.glb",
+   "kind": "prop",
+   "prop": "mantle_bellflower",
+   "slot": "shoulders",
+   "source": "models/props/mantle_bellflower.glb",
+   "sourceSha1": "92de19a0f4132fca6a42fc8a3f8dc44fc47f80ad",
+   "triangles": 584,
+   "vertices": 634,
+   "piece": "Shoulder guards (Bellflower Mantle)",
+   "what": "Shoulder guards (Bellflower Mantle): 3D model (584 triangles); its texture is textures/props/mantle_bellflower.png",
+   "sheet": "paint-sheets/shoulders_mantle_bellflower.jpg",
+   "sha1": "571ca5e19bb78b8f80e039b3f30af509e0e21f6c",
+   "bytes": 25204,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "mantle_bellflower"
+   ],
+   "images": [
+    "textures/props/mantle_bellflower.png"
+   ]
+  },
+  {
+   "path": "props/mask_nightjar.glb",
+   "kind": "prop",
+   "prop": "mask_nightjar",
+   "slot": "head",
+   "source": "models/props/mask_nightjar.glb",
+   "sourceSha1": "1d150d5aac9f9957ffcd02809170d7e4f6748383",
+   "triangles": 426,
+   "vertices": 462,
+   "piece": "Helmet (Nightjar Mask)",
+   "what": "Helmet (Nightjar Mask): 3D model (426 triangles); its texture is textures/props/mask_nightjar.png",
+   "sheet": "paint-sheets/helmet_mask_nightjar.jpg",
+   "sha1": "a9dfb6772e1926734eb7e709ba653c5428c3a208",
+   "bytes": 18732,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "mask_nightjar"
+   ],
+   "images": [
+    "textures/props/mask_nightjar.png"
+   ]
+  },
+  {
+   "path": "props/pauldrons_highmoor.glb",
+   "kind": "prop",
+   "prop": "pauldrons_highmoor",
+   "slot": "shoulders",
+   "source": "models/props/pauldrons_highmoor.glb",
+   "sourceSha1": "35a07ee5658dcd73bd6dfe546bbd366b11813765",
+   "triangles": 648,
+   "vertices": 430,
+   "piece": "Shoulder guards (Highmoor Pauldron)",
+   "what": "Shoulder guards (Highmoor Pauldron): 3D model (648 triangles); its texture is textures/props/pauldrons_highmoor.png",
+   "sheet": "paint-sheets/shoulders_pauldrons_highmoor.jpg",
+   "sha1": "520c363a8998c90feb075a844b20f45b6a0f0bbc",
+   "bytes": 19864,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "pauldrons_highmoor"
+   ],
+   "images": [
+    "textures/props/pauldrons_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/pauldrons_nightjar.glb",
+   "kind": "prop",
+   "prop": "pauldrons_nightjar",
+   "slot": "shoulders",
+   "source": "models/props/pauldrons_nightjar.glb",
+   "sourceSha1": "1b11b86f25126918b217c86e6d090dd661cbaefe",
+   "triangles": 690,
+   "vertices": 609,
+   "piece": "Shoulder guards (Nightjar Shoulderguard)",
+   "what": "Shoulder guards (Nightjar Shoulderguard): 3D model (690 triangles); its texture is textures/props/pauldrons_nightjar.png",
+   "sheet": "paint-sheets/shoulders_pauldrons_nightjar.jpg",
+   "sha1": "7cefb21b8c32018efaf027f177636a7e88576784",
+   "bytes": 25836,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "pauldrons_nightjar"
+   ],
+   "images": [
+    "textures/props/pauldrons_nightjar.png"
+   ]
+  },
+  {
+   "path": "props/pauldrons_stonereach.glb",
+   "kind": "prop",
+   "prop": "pauldrons_stonereach",
+   "slot": "shoulders",
+   "source": "models/props/pauldrons_stonereach.glb",
+   "sourceSha1": "ddc0db03fe096042dc08fe001c9652b293b18299",
+   "triangles": 780,
+   "vertices": 748,
+   "piece": "Shoulder guards (Stonereach Pauldron)",
+   "what": "Shoulder guards (Stonereach Pauldron): 3D model (780 triangles); its texture is textures/props/pauldrons_stonereach.png",
+   "sheet": "paint-sheets/shoulders_pauldrons_stonereach.jpg",
+   "sha1": "5e2a49fe0026c4da3d7375a3af6303e4fe9c7030",
+   "bytes": 30836,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "pauldrons_stonereach"
+   ],
+   "images": [
+    "textures/props/pauldrons_stonereach.png"
+   ]
+  },
+  {
+   "path": "props/sallet_highmoor.glb",
+   "kind": "prop",
+   "prop": "sallet_highmoor",
+   "slot": "head",
+   "source": "models/props/sallet_highmoor.glb",
+   "sourceSha1": "c09c1ccb4815ea4eb2768999af75fe4b639b147a",
+   "triangles": 452,
+   "vertices": 303,
+   "piece": "Helmet (Highmoor Sallet)",
+   "what": "Helmet (Highmoor Sallet): 3D model (452 triangles); its texture is textures/props/sallet_highmoor.png",
+   "sheet": "paint-sheets/helmet_sallet_highmoor.jpg",
+   "sha1": "d3f049bfd483cfa16145aaf8f735abb7aa5f4087",
+   "bytes": 13816,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "sallet_highmoor"
+   ],
+   "images": [
+    "textures/props/sallet_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/sash_bellflower.glb",
+   "kind": "prop",
+   "prop": "sash_bellflower",
+   "slot": "belt",
+   "source": "models/props/sash_bellflower.glb",
+   "sourceSha1": "4c45668bc49fd50f2625fbb6b1154df2a9162795",
+   "triangles": 864,
+   "vertices": 771,
+   "piece": "Belt (Bellflower Sash)",
+   "what": "Belt (Bellflower Sash): 3D model (864 triangles); its texture is textures/props/sash_bellflower.png",
+   "sheet": "paint-sheets/belt_sash_bellflower.jpg",
+   "sha1": "1d42ccaf48c407a26afcab7ef7821fc47935aab1",
+   "bytes": 31256,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "sash_bellflower"
+   ],
+   "images": [
+    "textures/props/sash_bellflower.png"
+   ]
+  },
+  {
+   "path": "props/staff_oak.glb",
+   "kind": "prop",
+   "prop": "staff_oak",
+   "slot": "mainhand",
+   "source": "models/props/staff_oak.glb",
+   "sourceSha1": "0cf040eec228986bcf26457a1246bd27792354f2",
+   "triangles": 292,
+   "vertices": 312,
+   "piece": "Weapon (Oak Spellstaff)",
+   "what": "Weapon (Oak Spellstaff): 3D model (292 triangles); its texture is textures/props/staff_oak.png",
+   "sheet": "paint-sheets/weapon_staff_oak.jpg",
+   "sha1": "9204d899d1799ebd90488d10573cfec574057b0d",
+   "bytes": 13100,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "staff_oak"
+   ],
+   "images": [
+    "textures/props/staff_oak.png"
+   ]
+  },
+  {
+   "path": "props/tiara_bellflower.glb",
+   "kind": "prop",
+   "prop": "tiara_bellflower",
+   "slot": "head",
+   "source": "models/props/tiara_bellflower.glb",
+   "sourceSha1": "c0b927763024f3e4aa45e2970503b7c486a097a0",
+   "triangles": 320,
+   "vertices": 620,
+   "piece": "Helmet (Bellflower Tiara)",
+   "what": "Helmet (Bellflower Tiara): 3D model (320 triangles); its texture is textures/props/tiara_bellflower.png",
+   "sheet": "paint-sheets/helmet_tiara_bellflower.jpg",
+   "sha1": "81df76c37c72fb524bade21a3404d8fcbfe339b5",
+   "bytes": 23164,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "tiara_bellflower"
+   ],
+   "images": [
+    "textures/props/tiara_bellflower.png"
+   ]
+  },
+  {
+   "path": "props/vambraces_highmoor.glb",
+   "kind": "prop",
+   "prop": "vambraces_highmoor",
+   "slot": "bracers",
+   "source": "models/props/vambraces_highmoor.glb",
+   "sourceSha1": "c175c3ccd5483e383d797381b36cc2ff750809c4",
+   "triangles": 616,
+   "vertices": 486,
+   "piece": "Bracers (Highmoor Vambraces)",
+   "what": "Bracers (Highmoor Vambraces): 3D model (616 triangles); its texture is textures/props/vambraces_highmoor.png",
+   "sheet": "paint-sheets/bracers_vambraces_highmoor.jpg",
+   "sha1": "29dc67b9fe13ea48d9e6c507e0dfeb86ec718520",
+   "bytes": 20664,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "vambraces_highmoor"
+   ],
+   "images": [
+    "textures/props/vambraces_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/wpn_dagger_fang.glb",
+   "kind": "prop",
+   "prop": "wpn_dagger_fang",
+   "slot": "mainhand",
+   "source": "models/props/wpn_dagger_fang.glb",
+   "sourceSha1": "ce4700b10b27df22082c7e0253c60475250f7d28",
+   "triangles": 344,
+   "vertices": 523,
+   "piece": "Weapon (Fang Knife)",
+   "what": "Weapon (Fang Knife): 3D model (344 triangles); its texture is textures/props/wpn_dagger_fang.png",
+   "sheet": "paint-sheets/weapon_dagger_fang.jpg",
+   "sha1": "9eec76ce190bbf13cd9b29240a0bd8bfe457d591",
+   "bytes": 20200,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "wpn_dagger_fang"
+   ],
+   "images": [
+    "textures/props/wpn_dagger_fang.png"
+   ]
+  },
+  {
+   "path": "props/wpn_gsword_highland_2h.glb",
+   "kind": "prop",
+   "prop": "wpn_gsword_highland_2h",
+   "slot": "mainhand",
+   "source": "models/props/wpn_gsword_highland_2h.glb",
+   "sourceSha1": "94586c7f0368419ebf26bdc3ce21f4637cb072d1",
+   "triangles": 632,
+   "vertices": 822,
+   "piece": "Weapon (Highland Claymore)",
+   "what": "Weapon (Highland Claymore): 3D model (632 triangles); its texture is textures/props/wpn_gsword_highland_2h.png",
+   "sheet": "paint-sheets/weapon_gsword_highland.jpg",
+   "sha1": "e87ae76146100c34308bff9336bc18977c3b44db",
+   "bytes": 31508,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "wpn_gsword_highland_2h"
+   ],
+   "images": [
+    "textures/props/wpn_gsword_highland_2h.png"
+   ]
+  },
+  {
+   "path": "props/wpn_mace_sixfold.glb",
+   "kind": "prop",
+   "prop": "wpn_mace_sixfold",
+   "slot": "mainhand",
+   "source": "models/props/wpn_mace_sixfold.glb",
+   "sourceSha1": "a357917184fd859ff05c3cf2b85f8ec452c5d1a8",
+   "triangles": 596,
+   "vertices": 632,
+   "piece": "Weapon (Sixfold Flanged Mace)",
+   "what": "Weapon (Sixfold Flanged Mace): 3D model (596 triangles); its texture is textures/props/wpn_mace_sixfold.png",
+   "sheet": "paint-sheets/weapon_mace_sixfold.jpg",
+   "sha1": "d6e3eadf8c5d770d3a86d79fe52eb5ad85db1b72",
+   "bytes": 25204,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "wpn_mace_sixfold"
+   ],
+   "images": [
+    "textures/props/wpn_mace_sixfold.png"
+   ]
+  },
+  {
+   "path": "sets.blend",
+   "kind": "scene",
+   "piece": "Blender scene",
+   "what": "Blender scene: Highmoor plate (man), Stonereach mail (woman), Nightjar leather (man), Bellflower cloth (woman), idle; textures linked from the folders here",
+   "sha1": "006491f4d90209f42df3d10bcc7deee3f3860c10",
+   "bytes": 8600628,
+   "sets": [
+    "highmoor",
+    "stonereach",
+    "nightjar",
+    "bellflower"
+   ],
+   "items": []
+  },
+  {
+   "path": "textures/bodies/female/bellflower_robe.png",
+   "kind": "body-painting",
+   "body": "female",
+   "outfit": "bellflower_robe",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/female/bellflower_robe.webp",
+   "sourceSha1": "af49b7f8a10a178b03bb2a60cf9676e72073b105",
+   "piece": "Body painting: Bellflower cloth robe, woman (chest and upper arms)",
+   "what": "Body painting: Bellflower cloth robe, woman (chest and upper arms): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_bellflower_robe_female.jpg",
+   "sha1": "d862d5b1929a0503e4e0699c16ea0f34794f3b93",
+   "bytes": 748980,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "robe_bellflower"
+   ]
+  },
+  {
+   "path": "textures/bodies/female/bellflower.png",
+   "kind": "body-painting",
+   "body": "female",
+   "outfit": "bellflower",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/female/bellflower.webp",
+   "sourceSha1": "c242c5d0d2a35458c81478a8c4235eae4fe2cd70",
+   "piece": "Body painting: Bellflower cloth, woman (forearms and hands, hips and thighs, shins and feet)",
+   "what": "Body painting: Bellflower cloth, woman (forearms and hands, hips and thighs, shins and feet): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_bellflower_female.jpg",
+   "sha1": "3695519898bc0a39bb534741aad13f7edd91e25c",
+   "bytes": 1044661,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower",
+    "leggings_bellflower",
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "textures/bodies/female/highmoor.png",
+   "kind": "body-painting",
+   "body": "female",
+   "outfit": "highmoor",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/female/highmoor.webp",
+   "sourceSha1": "8c44d9c8c904f08884a09e083ba55251292efc08",
+   "piece": "Body painting: Highmoor plate, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "what": "Body painting: Highmoor plate, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_highmoor_female.jpg",
+   "sha1": "6b3763e7c620dfada8b4d6a4903e40c85d8fc978",
+   "bytes": 1123123,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "breastplate_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "textures/bodies/female/nightjar.png",
+   "kind": "body-painting",
+   "body": "female",
+   "outfit": "nightjar",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/female/nightjar.webp",
+   "sourceSha1": "55aaa31bc3629989d01017de777e20297df7560e",
+   "piece": "Body painting: Nightjar leather, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "what": "Body painting: Nightjar leather, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_nightjar_female.jpg",
+   "sha1": "ae9a0b174b16271f74b179ad46417232078ad2c2",
+   "bytes": 803175,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "jerkin_nightjar",
+    "gloves_nightjar",
+    "trousers_nightjar",
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "textures/bodies/female/skin.png",
+   "kind": "body-painting",
+   "body": "female",
+   "outfit": "skin",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/female/skin.webp",
+   "sourceSha1": "42d8850dcd89041976d1cf9310bcf5646e0bdd33",
+   "piece": "Bare skin (woman)",
+   "what": "Bare skin (woman): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_skin_female.jpg",
+   "sha1": "055fa45c39fbaac2569ef7cc120d2af513891d10",
+   "bytes": 825197,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "textures/bodies/female/stonereach.png",
+   "kind": "body-painting",
+   "body": "female",
+   "outfit": "stonereach",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/female/stonereach.webp",
+   "sourceSha1": "c72908ab36c687095ba5173bbd0c3166d9978423",
+   "piece": "Body painting: Stonereach mail, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "what": "Body painting: Stonereach mail, woman (chest and upper arms, forearms and hands, hips and thighs, shins and feet): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_stonereach_female.jpg",
+   "sha1": "178d1e168d50f94fdb123a8f85fc19e67ea1311e",
+   "bytes": 1331101,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "hauberk_stonereach",
+    "gloves_stonereach",
+    "chausses_stonereach",
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "textures/bodies/male/bellflower_robe.png",
+   "kind": "body-painting",
+   "body": "male",
+   "outfit": "bellflower_robe",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/male/bellflower_robe.webp",
+   "sourceSha1": "8916fe1cf509cb4c3ce0103656f0bbe0e7fe51c5",
+   "piece": "Body painting: Bellflower cloth robe, man (chest and upper arms)",
+   "what": "Body painting: Bellflower cloth robe, man (chest and upper arms): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_bellflower_robe_male.jpg",
+   "sha1": "ea62cce2e91c22551074ad336e89439348cb3677",
+   "bytes": 797628,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "robe_bellflower"
+   ]
+  },
+  {
+   "path": "textures/bodies/male/bellflower.png",
+   "kind": "body-painting",
+   "body": "male",
+   "outfit": "bellflower",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/male/bellflower.webp",
+   "sourceSha1": "66c3217b26b1205246110d8e63ee0f954c1d0b5f",
+   "piece": "Body painting: Bellflower cloth, man (forearms and hands, hips and thighs, shins and feet)",
+   "what": "Body painting: Bellflower cloth, man (forearms and hands, hips and thighs, shins and feet): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_bellflower_male.jpg",
+   "sha1": "aebca5ceecaf4636a472c051eb1be3194a7d7c50",
+   "bytes": 1026008,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower",
+    "leggings_bellflower",
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "textures/bodies/male/highmoor.png",
+   "kind": "body-painting",
+   "body": "male",
+   "outfit": "highmoor",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/male/highmoor.webp",
+   "sourceSha1": "a56096e70f6d3cf6174fe6e7fba60908e72e0cf3",
+   "piece": "Body painting: Highmoor plate, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "what": "Body painting: Highmoor plate, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_highmoor_male.jpg",
+   "sha1": "adbf7bb20700fcdea085b4cc06f9b275101d774f",
+   "bytes": 1151629,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "breastplate_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "textures/bodies/male/nightjar.png",
+   "kind": "body-painting",
+   "body": "male",
+   "outfit": "nightjar",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/male/nightjar.webp",
+   "sourceSha1": "42a0dc41c218bc4a9e9c127112bc1d1919c08680",
+   "piece": "Body painting: Nightjar leather, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "what": "Body painting: Nightjar leather, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_nightjar_male.jpg",
+   "sha1": "c4eb472f83096283ccdb01df13a829d7cf456b86",
+   "bytes": 818149,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "jerkin_nightjar",
+    "gloves_nightjar",
+    "trousers_nightjar",
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "textures/bodies/male/skin.png",
+   "kind": "body-painting",
+   "body": "male",
+   "outfit": "skin",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/male/skin.webp",
+   "sourceSha1": "dd4cb70952390469043e97dbe59fc73f0f805319",
+   "piece": "Bare skin (man)",
+   "what": "Bare skin (man): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_skin_male.jpg",
+   "sha1": "a3c97266aa61d1425c1d01e4386480702e533ff4",
+   "bytes": 707989,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "textures/bodies/male/stonereach.png",
+   "kind": "body-painting",
+   "body": "male",
+   "outfit": "stonereach",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/male/stonereach.webp",
+   "sourceSha1": "9113ef4313a27cfd42edfe803e7acfe96abf7a85",
+   "piece": "Body painting: Stonereach mail, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet)",
+   "what": "Body painting: Stonereach mail, man (chest and upper arms, forearms and hands, hips and thighs, shins and feet): final texture (1024×1024, a projected layout)",
+   "sheet": "paint-sheets/body_stonereach_male.jpg",
+   "sha1": "b72a9d92b7af02173ae23bbad8ee5402c41e21b3",
+   "bytes": 1357070,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "hauberk_stonereach",
+    "gloves_stonereach",
+    "chausses_stonereach",
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "textures/props/belt_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "belt_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Belt (Highmoor War Belt)",
+   "source": "models/props/belt_highmoor.glb#image0",
+   "sourceSha1": "c450d601955c1cba0a1163c37e183b65cdda7faf",
+   "sourceMime": "image/webp",
+   "of": "props/belt_highmoor.glb",
+   "what": "Belt (Highmoor War Belt): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/belt_highmoor.jpg",
+   "sha1": "393a054745f3bce120ad314319a6952e3c4fb81a",
+   "bytes": 301550,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "belt_highmoor"
+   ]
+  },
+  {
+   "path": "textures/props/belt_nightjar.png",
+   "kind": "prop-painting",
+   "prop": "belt_nightjar",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Belt (Nightjar Belt)",
+   "source": "models/props/belt_nightjar.glb#image0",
+   "sourceSha1": "6c75b3d2c3c503f964fb56d9fb1579725b215a3b",
+   "sourceMime": "image/webp",
+   "of": "props/belt_nightjar.glb",
+   "what": "Belt (Nightjar Belt): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/belt_nightjar.jpg",
+   "sha1": "8abb403ad808a27182ab57686d484ad790c523fb",
+   "bytes": 220883,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "belt_nightjar"
+   ]
+  },
+  {
+   "path": "textures/props/belt_stonereach.png",
+   "kind": "prop-painting",
+   "prop": "belt_stonereach",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Belt (Stonereach Belt)",
+   "source": "models/props/belt_stonereach.glb#image0",
+   "sourceSha1": "f62180bad10a217889c2d24506f302861c7b9939",
+   "sourceMime": "image/webp",
+   "of": "props/belt_stonereach.glb",
+   "what": "Belt (Stonereach Belt): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/belt_stonereach.jpg",
+   "sha1": "6e90781af53f6b1397628d0027bf7e818e750399",
+   "bytes": 213107,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "belt_stonereach"
+   ]
+  },
+  {
+   "path": "textures/props/bootcuff_bellflower.png",
+   "kind": "prop-painting",
+   "prop": "bootcuff_bellflower",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Boot cuffs (Bellflower Boots)",
+   "source": "models/props/bootcuff_bellflower.glb#image0",
+   "sourceSha1": "598eb4a1649b9faf5ff418750e7f8df62f7b2d39",
+   "sourceMime": "image/webp",
+   "of": "props/bootcuff_bellflower.glb",
+   "what": "Boot cuffs (Bellflower Boots): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/boots-cuff_bellflower.jpg",
+   "sha1": "692b4d73021cdb8be9dc9525c9667a2019f4407b",
+   "bytes": 220494,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "boots_bellflower"
+   ]
+  },
+  {
+   "path": "textures/props/bootcuff_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "bootcuff_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Boot cuffs (Highmoor Sabatons)",
+   "source": "models/props/bootcuff_highmoor.glb#image0",
+   "sourceSha1": "5c78e790dfbc9a430b1d1ecf5e9c5afe1ab870de",
+   "sourceMime": "image/webp",
+   "of": "props/bootcuff_highmoor.glb",
+   "what": "Boot cuffs (Highmoor Sabatons): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/boots-cuff_highmoor.jpg",
+   "sha1": "f5602bde66193925ced427d8e294de3e4ff8974f",
+   "bytes": 202030,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "textures/props/bootcuff_nightjar.png",
+   "kind": "prop-painting",
+   "prop": "bootcuff_nightjar",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Boot cuffs (Nightjar Boots)",
+   "source": "models/props/bootcuff_nightjar.glb#image0",
+   "sourceSha1": "c4a31f21e8e1b980d14a18a5ac4e0fedc8d79945",
+   "sourceMime": "image/webp",
+   "of": "props/bootcuff_nightjar.glb",
+   "what": "Boot cuffs (Nightjar Boots): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/boots-cuff_nightjar.jpg",
+   "sha1": "74c11eb7292571803ce430adde660911b98cf3f3",
+   "bytes": 211598,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "boots_nightjar"
+   ]
+  },
+  {
+   "path": "textures/props/bootcuff_stonereach.png",
+   "kind": "prop-painting",
+   "prop": "bootcuff_stonereach",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Boot cuffs (Stonereach Boots)",
+   "source": "models/props/bootcuff_stonereach.glb#image0",
+   "sourceSha1": "25ccfe9456a8579b899b2bce62fe827f5798d870",
+   "sourceMime": "image/webp",
+   "of": "props/bootcuff_stonereach.glb",
+   "what": "Boot cuffs (Stonereach Boots): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/boots-cuff_stonereach.jpg",
+   "sha1": "26b24619f6bc95343122db457b2ae41032dfadc2",
+   "bytes": 214774,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "boots_stonereach"
+   ]
+  },
+  {
+   "path": "textures/props/bracers_nightjar.png",
+   "kind": "prop-painting",
+   "prop": "bracers_nightjar",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Bracers (Nightjar Bracers)",
+   "source": "models/props/bracers_nightjar.glb#image0",
+   "sourceSha1": "83764858e7a0c1c4dd09f4214fafab12f461d7f7",
+   "sourceMime": "image/webp",
+   "of": "props/bracers_nightjar.glb",
+   "what": "Bracers (Nightjar Bracers): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/bracers_nightjar.jpg",
+   "sha1": "e1cfb4e6bea631d1902e57e626025ad920205a30",
+   "bytes": 185566,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "bracers_nightjar"
+   ]
+  },
+  {
+   "path": "textures/props/bracers_stonereach.png",
+   "kind": "prop-painting",
+   "prop": "bracers_stonereach",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Bracers (Stonereach Bracers)",
+   "source": "models/props/bracers_stonereach.glb#image0",
+   "sourceSha1": "0473375bcb1ac47bc2d51c87b895eb5e49bec0b6",
+   "sourceMime": "image/webp",
+   "of": "props/bracers_stonereach.glb",
+   "what": "Bracers (Stonereach Bracers): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/bracers_stonereach.jpg",
+   "sha1": "1e79debc435e8b13988f31ef88383908b73366dc",
+   "bytes": 248659,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "bracers_stonereach"
+   ]
+  },
+  {
+   "path": "textures/props/coifhelm_stonereach.png",
+   "kind": "prop-painting",
+   "prop": "coifhelm_stonereach",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Helmet (Stonereach Coif and Helm)",
+   "source": "models/props/coifhelm_stonereach.glb#image0",
+   "sourceSha1": "e011f05294bbf07549704a6549d8c69f4c474728",
+   "sourceMime": "image/webp",
+   "of": "props/coifhelm_stonereach.glb",
+   "what": "Helmet (Stonereach Coif and Helm): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/helmet_coifhelm_stonereach.jpg",
+   "sha1": "5569c09bf1379d6c247332fc5f42298ec8178fa7",
+   "bytes": 434074,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "helm_stonereach"
+   ]
+  },
+  {
+   "path": "textures/props/cuffs_bellflower.png",
+   "kind": "prop-painting",
+   "prop": "cuffs_bellflower",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Bracers (Bellflower Cuffs)",
+   "source": "models/props/cuffs_bellflower.glb#image0",
+   "sourceSha1": "3ae0eefa9fb4a871acdbcfce3b850302eefd738a",
+   "sourceMime": "image/webp",
+   "of": "props/cuffs_bellflower.glb",
+   "what": "Bracers (Bellflower Cuffs): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/bracers_cuffs_bellflower.jpg",
+   "sha1": "82865616179d64889f2a13eb46669285b290ee81",
+   "bytes": 224780,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "cuffs_bellflower"
+   ]
+  },
+  {
+   "path": "textures/props/glovecuff_bellflower.png",
+   "kind": "prop-painting",
+   "prop": "glovecuff_bellflower",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Glove cuffs (Bellflower Gloves)",
+   "source": "models/props/glovecuff_bellflower.glb#image0",
+   "sourceSha1": "49fe96d7b02c6372903c70bc0d73780c4abeab80",
+   "sourceMime": "image/webp",
+   "of": "props/glovecuff_bellflower.glb",
+   "what": "Glove cuffs (Bellflower Gloves): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/gloves-cuff_bellflower.jpg",
+   "sha1": "78626cd3601d722e2ab3d7d8aeefabe660eccd8b",
+   "bytes": 288742,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "gloves_bellflower"
+   ]
+  },
+  {
+   "path": "textures/props/glovecuff_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "glovecuff_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Glove cuffs (Highmoor Gauntlets)",
+   "source": "models/props/glovecuff_highmoor.glb#image0",
+   "sourceSha1": "d0af0fafcdfd700abef40dc0279d0eee09ebdf5d",
+   "sourceMime": "image/webp",
+   "of": "props/glovecuff_highmoor.glb",
+   "what": "Glove cuffs (Highmoor Gauntlets): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/gloves-cuff_highmoor.jpg",
+   "sha1": "de2c63642fa14fbfc71c587f074a72497745e5de",
+   "bytes": 233144,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "gauntlets_highmoor"
+   ]
+  },
+  {
+   "path": "textures/props/glovecuff_nightjar.png",
+   "kind": "prop-painting",
+   "prop": "glovecuff_nightjar",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Glove cuffs (Nightjar Gloves)",
+   "source": "models/props/glovecuff_nightjar.glb#image0",
+   "sourceSha1": "18dd8b8a19b1617f6ed6d7cfb5e458dae6dc082d",
+   "sourceMime": "image/webp",
+   "of": "props/glovecuff_nightjar.glb",
+   "what": "Glove cuffs (Nightjar Gloves): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/gloves-cuff_nightjar.jpg",
+   "sha1": "29d2337a402207efa4ed41501b4506cb3c39b980",
+   "bytes": 219377,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "gloves_nightjar"
+   ]
+  },
+  {
+   "path": "textures/props/glovecuff_stonereach.png",
+   "kind": "prop-painting",
+   "prop": "glovecuff_stonereach",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Glove cuffs (Stonereach Gloves)",
+   "source": "models/props/glovecuff_stonereach.glb#image0",
+   "sourceSha1": "dbc1cd192db7bdb342c1c9be8710feebfaa35f60",
+   "sourceMime": "image/webp",
+   "of": "props/glovecuff_stonereach.glb",
+   "what": "Glove cuffs (Stonereach Gloves): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/gloves-cuff_stonereach.jpg",
+   "sha1": "78b494fcb357256d86fe80eb73489c34f6bfcfd2",
+   "bytes": 266216,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "gloves_stonereach"
+   ]
+  },
+  {
+   "path": "textures/props/mantle_bellflower.png",
+   "kind": "prop-painting",
+   "prop": "mantle_bellflower",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Shoulder guards (Bellflower Mantle)",
+   "source": "models/props/mantle_bellflower.glb#image0",
+   "sourceSha1": "f9b19a17942a3bdc927f0312e27768d5688c2736",
+   "sourceMime": "image/webp",
+   "of": "props/mantle_bellflower.glb",
+   "what": "Shoulder guards (Bellflower Mantle): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/shoulders_mantle_bellflower.jpg",
+   "sha1": "cda0fb7369c850022d26bde7b25e07f84bc51f78",
+   "bytes": 389987,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "mantle_bellflower"
+   ]
+  },
+  {
+   "path": "textures/props/mask_nightjar.png",
+   "kind": "prop-painting",
+   "prop": "mask_nightjar",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Helmet (Nightjar Mask)",
+   "source": "models/props/mask_nightjar.glb#image0",
+   "sourceSha1": "872c48f0e9444f81d801a87c6e3330133d237a6a",
+   "sourceMime": "image/webp",
+   "of": "props/mask_nightjar.glb",
+   "what": "Helmet (Nightjar Mask): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/helmet_mask_nightjar.jpg",
+   "sha1": "f2a838345bc5898665b2a65368114285d7cb9f28",
+   "bytes": 250245,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "mask_nightjar"
+   ]
+  },
+  {
+   "path": "textures/props/pauldrons_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "pauldrons_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Shoulder guards (Highmoor Pauldron)",
+   "source": "models/props/pauldrons_highmoor.glb#image0",
+   "sourceSha1": "e80000752d42062881807460b03d24dbd6549565",
+   "sourceMime": "image/webp",
+   "of": "props/pauldrons_highmoor.glb",
+   "what": "Shoulder guards (Highmoor Pauldron): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/shoulders_pauldrons_highmoor.jpg",
+   "sha1": "b4abf28d91ec3194f5c8a6d15380969720b0bf8e",
+   "bytes": 232349,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "pauldrons_highmoor"
+   ]
+  },
+  {
+   "path": "textures/props/pauldrons_nightjar.png",
+   "kind": "prop-painting",
+   "prop": "pauldrons_nightjar",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Shoulder guards (Nightjar Shoulderguard)",
+   "source": "models/props/pauldrons_nightjar.glb#image0",
+   "sourceSha1": "a3f5e8a5be87230a6bc2d71babbb84d4f9518572",
+   "sourceMime": "image/webp",
+   "of": "props/pauldrons_nightjar.glb",
+   "what": "Shoulder guards (Nightjar Shoulderguard): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/shoulders_pauldrons_nightjar.jpg",
+   "sha1": "87c8655ff5090706796ccbf0f96ef27d5f997fd4",
+   "bytes": 288507,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "pauldrons_nightjar"
+   ]
+  },
+  {
+   "path": "textures/props/pauldrons_stonereach.png",
+   "kind": "prop-painting",
+   "prop": "pauldrons_stonereach",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Shoulder guards (Stonereach Pauldron)",
+   "source": "models/props/pauldrons_stonereach.glb#image0",
+   "sourceSha1": "35f8114fef2c9af12b1708c5d3c6526bb9619e72",
+   "sourceMime": "image/webp",
+   "of": "props/pauldrons_stonereach.glb",
+   "what": "Shoulder guards (Stonereach Pauldron): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/shoulders_pauldrons_stonereach.jpg",
+   "sha1": "68d16e32e95bcd85b368d5daf46b3f419e232963",
+   "bytes": 310516,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "pauldrons_stonereach"
+   ]
+  },
+  {
+   "path": "textures/props/sallet_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "sallet_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Helmet (Highmoor Sallet)",
+   "source": "models/props/sallet_highmoor.glb#image0",
+   "sourceSha1": "386c7c05a3a10ff0667b45e78af08d17c6da8766",
+   "sourceMime": "image/webp",
+   "of": "props/sallet_highmoor.glb",
+   "what": "Helmet (Highmoor Sallet): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/helmet_sallet_highmoor.jpg",
+   "sha1": "b0ec2e0caeb56f0b3b3ea1bbf825b8b89ae030fb",
+   "bytes": 234656,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "sallet_highmoor"
+   ]
+  },
+  {
+   "path": "textures/props/sash_bellflower.png",
+   "kind": "prop-painting",
+   "prop": "sash_bellflower",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Belt (Bellflower Sash)",
+   "source": "models/props/sash_bellflower.glb#image0",
+   "sourceSha1": "fcdf6e801d7ae5ff79b2ba1c0a88ca6fdffdc1ba",
+   "sourceMime": "image/webp",
+   "of": "props/sash_bellflower.glb",
+   "what": "Belt (Bellflower Sash): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/belt_sash_bellflower.jpg",
+   "sha1": "24372de97897590fe51538cd54d866d5f42982b5",
+   "bytes": 243336,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "sash_bellflower"
+   ]
+  },
+  {
+   "path": "textures/props/staff_oak.png",
+   "kind": "prop-painting",
+   "prop": "staff_oak",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Weapon (Oak Spellstaff)",
+   "source": "models/props/staff_oak.glb#image0",
+   "sourceSha1": "b03866e73f584f3f781f378fb043d91cff36ea5b",
+   "sourceMime": "image/webp",
+   "of": "props/staff_oak.glb",
+   "what": "Weapon (Oak Spellstaff): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/weapon_staff_oak.jpg",
+   "sha1": "7d4ccc79f2200c56e42e8bc9abf22834f5665106",
+   "bytes": 119869,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "staff_oak"
+   ]
+  },
+  {
+   "path": "textures/props/tiara_bellflower.png",
+   "kind": "prop-painting",
+   "prop": "tiara_bellflower",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Helmet (Bellflower Tiara)",
+   "source": "models/props/tiara_bellflower.glb#image0",
+   "sourceSha1": "921962773a8a3921efb6be27128a2ca5e3a8935c",
+   "sourceMime": "image/webp",
+   "of": "props/tiara_bellflower.glb",
+   "what": "Helmet (Bellflower Tiara): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/helmet_tiara_bellflower.jpg",
+   "sha1": "eba03788ecd3a31ef7c3e8474c012c158cb8bc12",
+   "bytes": 368903,
+   "sets": [
+    "bellflower"
+   ],
+   "items": [
+    "tiara_bellflower"
+   ]
+  },
+  {
+   "path": "textures/props/vambraces_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "vambraces_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Bracers (Highmoor Vambraces)",
+   "source": "models/props/vambraces_highmoor.glb#image0",
+   "sourceSha1": "3a063f325da7ad8e61d963f798ef723250c27e75",
+   "sourceMime": "image/webp",
+   "of": "props/vambraces_highmoor.glb",
+   "what": "Bracers (Highmoor Vambraces): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/bracers_vambraces_highmoor.jpg",
+   "sha1": "9ece3665d8f952ff81e32c3a48ebdffbf4224cbf",
+   "bytes": 201954,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "vambraces_highmoor"
+   ]
+  },
+  {
+   "path": "textures/props/wpn_dagger_fang.png",
+   "kind": "prop-painting",
+   "prop": "wpn_dagger_fang",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Weapon (Fang Knife)",
+   "source": "models/props/wpn_dagger_fang.glb#image0",
+   "sourceSha1": "fb41e434286eae8c34eccabb80d2479efd8e8fb6",
+   "sourceMime": "image/webp",
+   "of": "props/wpn_dagger_fang.glb",
+   "what": "Weapon (Fang Knife): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/weapon_dagger_fang.jpg",
+   "sha1": "8e86df7e4406b5babbbadf98f458ef4dbd392ade",
+   "bytes": 205665,
+   "sets": [
+    "nightjar"
+   ],
+   "items": [
+    "wpn_dagger_fang"
+   ]
+  },
+  {
+   "path": "textures/props/wpn_gsword_highland_2h.png",
+   "kind": "prop-painting",
+   "prop": "wpn_gsword_highland_2h",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Weapon (Highland Claymore)",
+   "source": "models/props/wpn_gsword_highland_2h.glb#image0",
+   "sourceSha1": "1d73ea6c77d1cc1d658521903705d9e127ca7f5a",
+   "sourceMime": "image/webp",
+   "of": "props/wpn_gsword_highland_2h.glb",
+   "what": "Weapon (Highland Claymore): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/weapon_gsword_highland.jpg",
+   "sha1": "9722a5c6ded6bad10fe40d5e9d231d2680691203",
+   "bytes": 208127,
+   "sets": [
+    "highmoor"
+   ],
+   "items": [
+    "wpn_gsword_highland_2h"
+   ]
+  },
+  {
+   "path": "textures/props/wpn_mace_sixfold.png",
+   "kind": "prop-painting",
+   "prop": "wpn_mace_sixfold",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "piece": "Weapon (Sixfold Flanged Mace)",
+   "source": "models/props/wpn_mace_sixfold.glb#image0",
+   "sourceSha1": "959886de0968cfbb1910772cab44284fc7ce979b",
+   "sourceMime": "image/webp",
+   "of": "props/wpn_mace_sixfold.glb",
+   "what": "Weapon (Sixfold Flanged Mace): final texture (512×512, a projected layout)",
+   "sheet": "paint-sheets/weapon_mace_sixfold.jpg",
+   "sha1": "cb9e57240a7806d9cc30caaafd94f77e5bb1983e",
+   "bytes": 353885,
+   "sets": [
+    "stonereach"
+   ],
+   "items": [
+    "wpn_mace_sixfold"
+   ]
+  }
+ ]
+}

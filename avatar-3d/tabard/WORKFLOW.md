@@ -695,6 +695,87 @@ Shots for every item: `shots/round-g-props/<item>/` (before / after or compare s
 - **Stormvane + Thornbloom repaints** — Stormvane's plate painted again with the steel described as "a COOL dark blue-grey gunmetal, never bronze, brass, brown or gold" (Codex had drifted to bronze); its bracers, glove and boot cuffs and Thornbloom's bracers, recoloured copies until now, painted on their own (props.json `shapeOf` keeps the shape they were built in; their prop-tints entries removed). Shots `shots/round-g-props/stormvane-repaint/`.
 - **Codex refusals:** the Stirrup Arbalest was blocked as "illicit" three times; its `kind` / `look` now say "decorative crossbow-shaped ornament for a castle hall display" (a dowel with a dull tip, not a bolt) — passed first try. The crossbow idle (anims-stance) reads the weapon's shape: a butt reaching 25 cm behind the fist pushed the wrist into the glove cuff (8–20 %), so butts end ~16 cm behind it.
 
+### 2r. The old presets as complete sets (owner G17, 2026-12-03)
+Owner: "Some armor sets still seem incomplete like Ramhorn Warlord and Gullwing Herald. They have helmet and shoulders,
+but nothing else." The 13 round-2/3 presets wore their own helmet (sometimes shoulders) over one of the shared base
+outfits (Wanderer / Mossgrove cloth, Trailwarden leather, Bulwark plate, Ironlink mail). Each is now a complete set
+like the 16 new ones — `tools/armour-sets-3.mjs` (data) + `tools/armour-sets-lib.mjs` (the writer, shared with
+armour-sets-2; moving it there changed none of armour-sets-2's output, checked by hash). Steps as §2l.
+- **Identity kept:** every old helmet and the Bulwark, Ironspike and Trailwarden shoulder guards (`keepHead`,
+  `keepShoulders`), each preset's tabard / cape and weapons (`weapon`, `shield`, `extra`), its colours and motif (the
+  new pieces are written in the colours of the helm / tabard / cape it already had).
+- **A helmet two presets shared** gets a copy of its own for one of them: the Tower banneret's helm is the Northwatch
+  nasal helm recoloured (royal-blue bands, silver edges; `data/prop-tints.json` `helm_nasal_banneret`, the raider keeps
+  the original); the Stag herald's greathelm is the Gullwing helm's shape painted again with crimson-and-gold wings
+  (`stagherald_head`; a recolour would have turned the steel's white highlights red with the white feathers).
+- **Mixed presets** (Ironjaw knight and Tower banneret: mail with plate gauntlets and sabatons; Northwatch raider:
+  leather with mail mitts): `names` and `materials` per slot (the dressing room's material filter reads `material`).
+- **The old base pieces stay** (`robe_wanderer`, `jerkin_trail`, `cuirass_bulwark`, `hauberk_ironlink`, … — Oathwild's
+  low-level gear); no preset wears them now. The new ids are in the README ("Complete sets (G17)").
+- **Set ids** avoid the old items' names (`tunic_wanderer`, `robe_mossgrove` exist): Wanderer = `wayfarer`, Mossgrove =
+  `grove`, Trailwarden scout = `trailscout`; the preset keys (`cloth`, `sage`, `ranger`, `warlord`, …) are unchanged
+  (`setKey`), so saved looks and the games' preset names still work.
+- **Before and after:** an upgraded preset keeps its old pieces as `before` (items.json sets); the Armour sets tab and
+  `tests/qa-armour-shots.mjs` show them beside the new set.
+- **Check:** `tests/data.test.js` "complete sets (G17)": every set (but bare and faction recolours) has exactly one piece
+  in each of head, shoulders, chest, belt, bracers, hands, legs, feet, used by no other set and never a base piece; a set
+  meant to go without one needs `noHead` / `noShoulders` … with a reason.
+- **Plate greave tops painted cooler than the legs:** Codex painted the one-colour steel greave tops a bright cool
+  silver beside warmer painted legs (Bulwark, Gullwing, Stag herald, Ironjaw). A piece may carry `tone` in the generator
+  (`{ match: <set>, box: 'leg_lower_l', k: 0.8 }`, as Highmoor's) — only on one-colour steel; cuffs with a coloured
+  lining keep Codex's colours (§2l).
+- **Starweaver's bell mantle** poked 16.7 % in the man's attack (its tabs against the raised arm): seat 1 cm higher and
+  0.5 cm in (`roll 20, dx 0.005, dz 0.03`; picked with `TRY` in qa-pauldron-gap) → 15 % / 12.8 %.
+- **Tests that dress a preset** see the new pieces: qa-hair's physics check dressed `cloth` and the Wanderer's hat hides
+  the hair (no hair mesh) — it now takes the hat off first.
+- **Clay of a preset not written yet:** `tests/qa-set-clay.mjs <set ids>` takes the generator's set ids (items whose prop
+  has that `set`; `WITHPAINT=1` adds the painted pieces) — an old preset keeps its old items until `--done`.
+- Numbers: 30 body paintings (all first try), 67 props (5 needed a 2nd / 3rd try; the Codex usage limit stopped 24 of
+  them for ~2.5 h — the queue re-armed itself for the reset time).
+
+### 2s. Mesh check + clean relayout (G21 pilot, artist feedback 2026-12-03)
+
+An experienced 3D artist opened the review kit in Blender and found: the texture itself is the problem (switching
+Blender's texture filtering changed nothing), the Highmoor helmet's halves sit in pieces all over the texture with a
+messy triangle layout, and the Highmoor pauldron has two layers of mesh squashed on top of each other (flicker and a
+triangle pattern). Two tools came out of it:
+
+- **Mesh check — `tests/qa-mesh.mjs`** (Node, reads the .glb files, no Blender or browser, ~7 s for all props). Per prop:
+  `flat` (two faces on top of each other facing opposite ways, ≤ 0.5 mm — a squashed thickness), `stacked` (the same,
+  facing the same way — a duplicate layer), `thin` (opposite faces 0.5–1.5 mm apart), `degenerate` / `sliver`
+  (no area / an angle under 3°), `nonManifold`, `flipped`, `dupFaces`, `open` (boundary edges — normal for one-sheet
+  pieces, information only), and UV numbers: `islands`, `uvUsed`, `uvOverlap`, `texelPerM`. Recoloured copies are
+  grouped (`sameMeshAs`). `node tests/qa-mesh.mjs` writes `shots/mesh-clean/report.json` + the 25 worst;
+  `node tests/qa-mesh.mjs <id…>` checks just those. `tools/qa.sh` runs it (report key `meshClean`): the props in
+  `data/relayout.json` must have no fault; the rest are listed, not failed, until the rollout reaches them.
+- **Relayout — `tools/blender/tb_relayout.py <id…>`**, a step after the bake for every prop listed in
+  `data/relayout.json` (`tools/bake-props.sh` and `tools/review-rebake.sh` call it, so a new paint sheet flows through):
+  1. builds the prop again with `tb_prop.CLEAN = True` — clean modelling for that shape (quads, a grid of quads
+     instead of a fan of thin triangles at a pole, real thickness along the plate's own normal, parts sunk into the
+     shell instead of floating on it) with UV seams marked where an artist would cut (`seam()`, `tube_seams()`,
+     `quad_cap()` in tb_prop.py);
+  2. cuts the face cover (`data/item-traits.json` `faceCovers` `part.below`) out as its own UV piece and splits any quad
+     the game's per-triangle cut would halve;
+  3. unwraps (angle based), evens the pieces' scale, packs them with `margin` (0.016 = 8 px at 512);
+  4. moves the painting onto the new UVs — `source: "transfer"` (default) bakes the finished texture from the
+     projection mesh (`build/prop_<id>.blend` + `_tex.png`) onto the clean mesh (Cycles selected-to-active: the same
+     look), `source: "project"` runs the paint projection straight onto the clean mesh (for a piece whose shape
+     changed: the old pauldron lames were squashed, so their texture was too);
+  5. exports `models/props/<id>.glb` like the bake (lames / rigid nodes split) and keeps `build/prop_<id>_clean.blend`.
+  The projection mesh (`tb_prop.py build`, CLEAN off) does not change, so paint sheets and their outlines stay valid.
+  Faction copies are recoloured from the new .glb: `FT_PROPS_ONLY=1 $PY tools/faction_tint.py build <pick>`.
+- **Adding a shape:** give its branch in `build_mesh` a `CLEAN` path (keep the old path byte for byte: other props and
+  the paint projection use it), mark seams, add the prop to `data/relayout.json`, run `tb_relayout.py`, then
+  `node tests/qa-mesh.mjs <id>` (0 faults), `tools/blender/tb_meshshot.py` (wire + UV pictures), the faction re-tint,
+  `tools/qa.sh`. Face covers: `tests/qa-face-covers.mjs <id>`.
+- **Pictures — `tools/blender/tb_meshshot.py -- <out> <label> <glb…>`**: shaded + wireframe (only the edges the camera
+  sees) front / side / low, and the UV layout over the texture; `TB_SHOT_QUADS=1` joins the triangles back into quads
+  (as the review kit's .blend shows them: `tb_review_scene.py quads_back`). In-game sheet + z-fight close-up:
+  `tests/qa-mesh-shots.mjs`.
+- **Lesson:** never thicken a plate along a direction that can lie in the plate (the lames used the arm's outward
+  direction; where the lame ran from the rim in toward the arm that direction was IN the plate, so both faces met). Use
+  the surface's own normal, and keep stacked plates ≥ 1.5 mm apart.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

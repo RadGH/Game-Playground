@@ -75,6 +75,21 @@
   "robe_starweaver": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
   "tunic_starweaver": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
   "robe_pilgrim": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
-  "tunic_pilgrim": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45}
+  "tunic_pilgrim": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "robe_wayfarer": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "tunic_wayfarer": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "robe_grove": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "tunic_grove": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "chest_trailwarden": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_trailscout": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_northwatch": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_ironlink": {"shape":"heater","male":{"centre":[0,1.34],"size":[0.14,0.16]},"female":{"centre":[0,1.3],"size":[0.12,0.14]},"detail":0.35},
+  "chest_footman": {"shape":"heater","male":{"centre":[0,1.34],"size":[0.14,0.16]},"female":{"centre":[0,1.3],"size":[0.12,0.14]},"detail":0.35},
+  "chest_banneret": {"shape":"heater","male":{"centre":[0,1.34],"size":[0.14,0.16]},"female":{"centre":[0,1.3],"size":[0.12,0.14]},"detail":0.35},
+  "chest_ironjaw": {"shape":"heater","male":{"centre":[0,1.34],"size":[0.14,0.16]},"female":{"centre":[0,1.3],"size":[0.12,0.14]},"detail":0.35},
+  "chest_bulwark": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.16,0.18]},"female":{"centre":[0,1.32],"size":[0.14,0.16]},"detail":0.3},
+  "chest_ramhorn": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.16,0.18]},"female":{"centre":[0,1.32],"size":[0.14,0.16]},"detail":0.3},
+  "chest_gullwing": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.16,0.18]},"female":{"centre":[0,1.32],"size":[0.14,0.16]},"detail":0.3},
+  "chest_stagherald": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.16,0.18]},"female":{"centre":[0,1.32],"size":[0.14,0.16]},"detail":0.3}
  }
 }

@@ -3376,6 +3376,670 @@
     "robe"
    ],
    "round": "armour-sets-2-2026-12-03"
+  },
+  "wayfarer_head": {
+   "slot": "head",
+   "name": "Wanderer's Hat",
+   "attach": "wayfarer_head",
+   "hair": "hide",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_wayfarer": {
+   "slot": "shoulders",
+   "name": "Wanderer's Mantle",
+   "attach": "pauldrons_wayfarer",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "robe_wayfarer": {
+   "slot": "chest",
+   "name": "Wanderer Robe",
+   "paint": "wayfarer_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "tunic_wayfarer": {
+   "slot": "chest",
+   "name": "Wanderer Tunic",
+   "paint": "wayfarer",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_wayfarer": {
+   "slot": "belt",
+   "name": "Wanderer's Sash",
+   "attach": "belt_wayfarer",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_wayfarer": {
+   "slot": "bracers",
+   "name": "Wanderer's Cuffs",
+   "attach": "bracers_wayfarer",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_wayfarer": {
+   "slot": "hands",
+   "name": "Wanderer Gloves",
+   "paint": "wayfarer",
+   "attach": "glovecuff_wayfarer",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_wayfarer": {
+   "slot": "legs",
+   "name": "Wanderer Leggings",
+   "paint": "wayfarer",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_wayfarer": {
+   "slot": "feet",
+   "name": "Wanderer Boots",
+   "paint": "wayfarer",
+   "attach": "bootcuff_wayfarer",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_grove": {
+   "slot": "shoulders",
+   "name": "Mossgrove Mantle",
+   "attach": "pauldrons_grove",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "robe_grove": {
+   "slot": "chest",
+   "name": "Mossgrove Robe",
+   "paint": "grove_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "tunic_grove": {
+   "slot": "chest",
+   "name": "Mossgrove Tunic",
+   "paint": "grove",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_grove": {
+   "slot": "belt",
+   "name": "Mossgrove Cord",
+   "attach": "belt_grove",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_grove": {
+   "slot": "bracers",
+   "name": "Mossgrove Bindings",
+   "attach": "bracers_grove",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_grove": {
+   "slot": "hands",
+   "name": "Mossgrove Gloves",
+   "paint": "grove",
+   "attach": "glovecuff_grove",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_grove": {
+   "slot": "legs",
+   "name": "Mossgrove Leggings",
+   "paint": "grove",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_grove": {
+   "slot": "feet",
+   "name": "Mossgrove Boots",
+   "paint": "grove",
+   "attach": "bootcuff_grove",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "trailwarden_head": {
+   "slot": "head",
+   "name": "Trailwarden Hood",
+   "attach": "trailwarden_head",
+   "hair": "hide",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_trailwarden": {
+   "slot": "shoulders",
+   "name": "Trailwarden Shoulderguards",
+   "attach": "pauldrons_trailwarden",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_trailwarden": {
+   "slot": "chest",
+   "name": "Trailwarden Jerkin",
+   "paint": "trailwarden",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_trailwarden": {
+   "slot": "belt",
+   "name": "Trailwarden Belt",
+   "attach": "belt_trailwarden",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_trailwarden": {
+   "slot": "bracers",
+   "name": "Trailwarden Bracers",
+   "attach": "bracers_trailwarden",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_trailwarden": {
+   "slot": "hands",
+   "name": "Trailwarden Gloves",
+   "paint": "trailwarden",
+   "attach": "glovecuff_trailwarden",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_trailwarden": {
+   "slot": "legs",
+   "name": "Trailwarden Trousers",
+   "paint": "trailwarden",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_trailwarden": {
+   "slot": "feet",
+   "name": "Trailwarden Boots",
+   "paint": "trailwarden",
+   "attach": "bootcuff_trailwarden",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_trailscout": {
+   "slot": "chest",
+   "name": "Trailwarden Scout Jerkin",
+   "paint": "trailscout",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_trailscout": {
+   "slot": "belt",
+   "name": "Trailwarden Scout Belt",
+   "attach": "belt_trailscout",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_trailscout": {
+   "slot": "bracers",
+   "name": "Trailwarden Scout Bracers",
+   "attach": "bracers_trailscout",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_trailscout": {
+   "slot": "hands",
+   "name": "Trailwarden Scout Gloves",
+   "paint": "trailscout",
+   "attach": "glovecuff_trailscout",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_trailscout": {
+   "slot": "legs",
+   "name": "Trailwarden Scout Trousers",
+   "paint": "trailscout",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_trailscout": {
+   "slot": "feet",
+   "name": "Trailwarden Scout Boots",
+   "paint": "trailscout",
+   "attach": "bootcuff_trailscout",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_northwatch": {
+   "slot": "shoulders",
+   "name": "Northwatch Shoulderguards",
+   "attach": "pauldrons_northwatch",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_northwatch": {
+   "slot": "chest",
+   "name": "Northwatch Jerkin",
+   "paint": "northwatch",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_northwatch": {
+   "slot": "belt",
+   "name": "Northwatch Belt",
+   "attach": "belt_northwatch",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_northwatch": {
+   "slot": "bracers",
+   "name": "Northwatch Bracers",
+   "attach": "bracers_northwatch",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_northwatch": {
+   "slot": "hands",
+   "name": "Northwatch Mail Mitts",
+   "paint": "northwatch",
+   "attach": "glovecuff_northwatch",
+   "material": "mail",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_northwatch": {
+   "slot": "legs",
+   "name": "Northwatch Trousers",
+   "paint": "northwatch",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_northwatch": {
+   "slot": "feet",
+   "name": "Northwatch Boots",
+   "paint": "northwatch",
+   "attach": "bootcuff_northwatch",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_ironlink": {
+   "slot": "shoulders",
+   "name": "Ironlink Spaulders",
+   "attach": "pauldrons_ironlink",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_ironlink": {
+   "slot": "chest",
+   "name": "Ironlink Hauberk",
+   "paint": "ironlink",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_ironlink": {
+   "slot": "belt",
+   "name": "Ironlink Belt",
+   "attach": "belt_ironlink",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_ironlink": {
+   "slot": "bracers",
+   "name": "Ironlink Bracers",
+   "attach": "bracers_ironlink",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_ironlink": {
+   "slot": "hands",
+   "name": "Ironlink Gloves",
+   "paint": "ironlink",
+   "attach": "glovecuff_ironlink",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_ironlink": {
+   "slot": "legs",
+   "name": "Ironlink Chausses",
+   "paint": "ironlink",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_ironlink": {
+   "slot": "feet",
+   "name": "Ironlink Boots",
+   "paint": "ironlink",
+   "attach": "bootcuff_ironlink",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_footman": {
+   "slot": "shoulders",
+   "name": "Footman's Spaulders",
+   "attach": "pauldrons_footman",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_footman": {
+   "slot": "chest",
+   "name": "Footman Hauberk",
+   "paint": "footman",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_footman": {
+   "slot": "belt",
+   "name": "Footman's Belt",
+   "attach": "belt_footman",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_footman": {
+   "slot": "bracers",
+   "name": "Footman's Bracers",
+   "attach": "bracers_footman",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_footman": {
+   "slot": "hands",
+   "name": "Footman Gloves",
+   "paint": "footman",
+   "attach": "glovecuff_footman",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_footman": {
+   "slot": "legs",
+   "name": "Footman Chausses",
+   "paint": "footman",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_footman": {
+   "slot": "feet",
+   "name": "Footman Boots",
+   "paint": "footman",
+   "attach": "bootcuff_footman",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "helm_banneret": {
+   "slot": "head",
+   "name": "Tower Banneret Helm",
+   "attach": "helm_nasal_banneret",
+   "hair": "under",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_banneret": {
+   "slot": "shoulders",
+   "name": "Tower Banneret Pauldrons",
+   "attach": "pauldrons_banneret",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_banneret": {
+   "slot": "chest",
+   "name": "Tower Banneret Hauberk",
+   "paint": "banneret",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_banneret": {
+   "slot": "belt",
+   "name": "Tower Banneret Belt",
+   "attach": "belt_banneret",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_banneret": {
+   "slot": "bracers",
+   "name": "Tower Banneret Vambraces",
+   "attach": "bracers_banneret",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_banneret": {
+   "slot": "hands",
+   "name": "Tower Banneret Gauntlets",
+   "paint": "banneret",
+   "attach": "glovecuff_banneret",
+   "material": "plate",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_banneret": {
+   "slot": "legs",
+   "name": "Tower Banneret Chausses",
+   "paint": "banneret",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_banneret": {
+   "slot": "feet",
+   "name": "Tower Banneret Sabatons",
+   "paint": "banneret",
+   "attach": "bootcuff_banneret",
+   "hideWith": [
+    "robe"
+   ],
+   "material": "plate",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_ironjaw": {
+   "slot": "shoulders",
+   "name": "Ironjaw Pauldrons",
+   "attach": "pauldrons_ironjaw",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_ironjaw": {
+   "slot": "chest",
+   "name": "Ironjaw Hauberk",
+   "paint": "ironjaw",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_ironjaw": {
+   "slot": "belt",
+   "name": "Ironjaw War Belt",
+   "attach": "belt_ironjaw",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_ironjaw": {
+   "slot": "bracers",
+   "name": "Ironjaw Vambraces",
+   "attach": "bracers_ironjaw",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_ironjaw": {
+   "slot": "hands",
+   "name": "Ironjaw Gauntlets",
+   "paint": "ironjaw",
+   "attach": "glovecuff_ironjaw",
+   "material": "plate",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_ironjaw": {
+   "slot": "legs",
+   "name": "Ironjaw Chausses",
+   "paint": "ironjaw",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_ironjaw": {
+   "slot": "feet",
+   "name": "Ironjaw Sabatons",
+   "paint": "ironjaw",
+   "attach": "bootcuff_ironjaw",
+   "hideWith": [
+    "robe"
+   ],
+   "material": "plate",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_bulwark": {
+   "slot": "chest",
+   "name": "Bulwark Breastplate",
+   "paint": "bulwark",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_bulwark": {
+   "slot": "belt",
+   "name": "Bulwark War Belt",
+   "attach": "belt_bulwark",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_bulwark": {
+   "slot": "bracers",
+   "name": "Bulwark Vambraces",
+   "attach": "bracers_bulwark",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_bulwark": {
+   "slot": "hands",
+   "name": "Bulwark Gauntlets",
+   "paint": "bulwark",
+   "attach": "glovecuff_bulwark",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_bulwark": {
+   "slot": "legs",
+   "name": "Bulwark Legplates",
+   "paint": "bulwark",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_bulwark": {
+   "slot": "feet",
+   "name": "Bulwark Sabatons",
+   "paint": "bulwark",
+   "attach": "bootcuff_bulwark",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_ramhorn": {
+   "slot": "chest",
+   "name": "Ramhorn Breastplate",
+   "paint": "ramhorn",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_ramhorn": {
+   "slot": "belt",
+   "name": "Ramhorn War Belt",
+   "attach": "belt_ramhorn",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_ramhorn": {
+   "slot": "bracers",
+   "name": "Ramhorn Vambraces",
+   "attach": "bracers_ramhorn",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_ramhorn": {
+   "slot": "hands",
+   "name": "Ramhorn Gauntlets",
+   "paint": "ramhorn",
+   "attach": "glovecuff_ramhorn",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_ramhorn": {
+   "slot": "legs",
+   "name": "Ramhorn Legplates",
+   "paint": "ramhorn",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_ramhorn": {
+   "slot": "feet",
+   "name": "Ramhorn Sabatons",
+   "paint": "ramhorn",
+   "attach": "bootcuff_ramhorn",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_gullwing": {
+   "slot": "shoulders",
+   "name": "Gullwing Pauldrons",
+   "attach": "pauldrons_gullwing",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_gullwing": {
+   "slot": "chest",
+   "name": "Gullwing Breastplate",
+   "paint": "gullwing",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_gullwing": {
+   "slot": "belt",
+   "name": "Gullwing War Belt",
+   "attach": "belt_gullwing",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_gullwing": {
+   "slot": "bracers",
+   "name": "Gullwing Vambraces",
+   "attach": "bracers_gullwing",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_gullwing": {
+   "slot": "hands",
+   "name": "Gullwing Gauntlets",
+   "paint": "gullwing",
+   "attach": "glovecuff_gullwing",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_gullwing": {
+   "slot": "legs",
+   "name": "Gullwing Legplates",
+   "paint": "gullwing",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_gullwing": {
+   "slot": "feet",
+   "name": "Gullwing Sabatons",
+   "paint": "gullwing",
+   "attach": "bootcuff_gullwing",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_stagherald": {
+   "slot": "shoulders",
+   "name": "Stag Herald Pauldrons",
+   "attach": "pauldrons_stagherald",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "chest_stagherald": {
+   "slot": "chest",
+   "name": "Stag Herald Breastplate",
+   "paint": "stagherald",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "belt_stagherald": {
+   "slot": "belt",
+   "name": "Stag Herald War Belt",
+   "attach": "belt_stagherald",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "bracers_stagherald": {
+   "slot": "bracers",
+   "name": "Stag Herald Vambraces",
+   "attach": "bracers_stagherald",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "hands_stagherald": {
+   "slot": "hands",
+   "name": "Stag Herald Gauntlets",
+   "paint": "stagherald",
+   "attach": "glovecuff_stagherald",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "legs_stagherald": {
+   "slot": "legs",
+   "name": "Stag Herald Legplates",
+   "paint": "stagherald",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "feet_stagherald": {
+   "slot": "feet",
+   "name": "Stag Herald Sabatons",
+   "paint": "stagherald",
+   "attach": "bootcuff_stagherald",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_starweaver": {
+   "slot": "shoulders",
+   "name": "Starweaver Mantle",
+   "attach": "pauldrons_starweaver",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "shoulders_pilgrim": {
+   "slot": "shoulders",
+   "name": "Pilgrim Mantle",
+   "attach": "pauldrons_pilgrim",
+   "round": "armour-sets-3-2026-12-03"
+  },
+  "stagherald_head": {
+   "slot": "head",
+   "name": "Stag Herald Greathelm",
+   "attach": "stagherald_head",
+   "hair": "hide",
+   "round": "armour-sets-3-2026-12-03"
   }
  },
  "sets": {
@@ -3385,28 +4049,63 @@
   },
   "cloth": {
    "name": "Wanderer (cloth)",
-   "items": [
+   "type": "cloth",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "deep blue, gold, dark red",
+   "motif": "oak leaves and acorns",
+   "before": [
     "robe_wanderer",
     "wraps_wanderer",
     "leggings_wanderer",
     "shoes_wanderer",
     "staff_oak",
     "cape_wanderer"
+   ],
+   "items": [
+    "wayfarer_head",
+    "shoulders_wayfarer",
+    "robe_wayfarer",
+    "belt_wayfarer",
+    "bracers_wayfarer",
+    "hands_wayfarer",
+    "legs_wayfarer",
+    "feet_wayfarer",
+    "staff_oak",
+    "cape_wanderer"
    ]
   },
   "leather": {
    "name": "Trailwarden (leather)",
-   "items": [
+   "type": "leather",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "dark brown, moss green, tan, bronze",
+   "motif": "pine sprigs",
+   "before": [
     "jerkin_trail",
     "gloves_trail",
     "trousers_trail",
     "boots_trail",
     "sword_arming"
+   ],
+   "items": [
+    "trailwarden_head",
+    "shoulders_trailwarden",
+    "chest_trailwarden",
+    "belt_trailwarden",
+    "bracers_trailwarden",
+    "hands_trailwarden",
+    "legs_trailwarden",
+    "feet_trailwarden",
+    "sword_arming"
    ]
   },
   "plate": {
    "name": "Bulwark (plate)",
-   "items": [
+   "type": "plate",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "polished steel, gold, red",
+   "motif": "sunbursts",
+   "before": [
     "cuirass_bulwark",
     "gauntlets_bulwark",
     "legplates_bulwark",
@@ -3415,11 +4114,27 @@
     "pauldrons_bulwark",
     "sword_arming",
     "shield_heater"
+   ],
+   "items": [
+    "helm_bulwark",
+    "pauldrons_bulwark",
+    "chest_bulwark",
+    "belt_bulwark",
+    "bracers_bulwark",
+    "hands_bulwark",
+    "legs_bulwark",
+    "feet_bulwark",
+    "sword_arming",
+    "shield_heater"
    ]
   },
   "mail": {
    "name": "Ironlink (mail)",
-   "items": [
+   "type": "mail",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "grey steel, dark blue, brown, iron",
+   "motif": "interlocking rings",
+   "before": [
     "hauberk_ironlink",
     "mitts_ironlink",
     "chausses_ironlink",
@@ -3427,16 +4142,43 @@
     "coif_ironlink",
     "mace_thornhead",
     "shield_bluefield"
+   ],
+   "items": [
+    "coif_ironlink",
+    "shoulders_ironlink",
+    "chest_ironlink",
+    "belt_ironlink",
+    "bracers_ironlink",
+    "hands_ironlink",
+    "legs_ironlink",
+    "feet_ironlink",
+    "mace_thornhead",
+    "shield_bluefield"
    ]
   },
   "sage": {
    "name": "Mossgrove (cloth)",
-   "items": [
+   "type": "cloth",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "moss green, cream, silver, pale blue",
+   "motif": "leaves and small silver moons",
+   "before": [
     "robe_mossgrove",
     "wraps_mossgrove",
     "leggings_mossgrove",
     "sandals_mossgrove",
     "circlet_moon",
+    "staff_oak"
+   ],
+   "items": [
+    "circlet_moon",
+    "shoulders_grove",
+    "robe_grove",
+    "belt_grove",
+    "bracers_grove",
+    "hands_grove",
+    "legs_grove",
+    "feet_grove",
     "staff_oak"
    ]
   },
@@ -3448,6 +4190,7 @@
    "motif": "silver stars and crescent moons",
    "items": [
     "hat_starweaver",
+    "shoulders_starweaver",
     "robe_starweaver",
     "belt_starweaver",
     "bracers_starweaver",
@@ -3455,11 +4198,23 @@
     "legs_starweaver",
     "feet_starweaver",
     "staff_oak"
+   ],
+   "before": [
+    "robe_wanderer",
+    "wraps_wanderer",
+    "leggings_wanderer",
+    "shoes_wanderer",
+    "hat_starweaver",
+    "staff_oak"
    ]
   },
   "ranger": {
    "name": "Trailwarden scout (leather)",
-   "items": [
+   "type": "leather",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "dark brown, tan, bronze, forest green",
+   "motif": "owls and tooled leaves",
+   "before": [
     "jerkin_trail",
     "gloves_trail",
     "trousers_trail",
@@ -3468,11 +4223,27 @@
     "pauldrons_trail",
     "bow_horn",
     "cape_wanderer"
+   ],
+   "items": [
+    "cap_trail",
+    "pauldrons_trail",
+    "chest_trailscout",
+    "belt_trailscout",
+    "bracers_trailscout",
+    "hands_trailscout",
+    "legs_trailscout",
+    "feet_trailscout",
+    "bow_horn",
+    "cape_wanderer"
    ]
   },
   "warlord": {
    "name": "Ramhorn warlord (plate)",
-   "items": [
+   "type": "plate",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "blackened iron, bronze, dull red, ivory",
+   "motif": "curling rams' horns",
+   "before": [
     "cuirass_bulwark",
     "gauntlets_bulwark",
     "legplates_bulwark",
@@ -3481,11 +4252,27 @@
     "pauldrons_ironspike",
     "axe_halfmoon",
     "shield_bastion"
+   ],
+   "items": [
+    "helm_ramhorn",
+    "pauldrons_ironspike",
+    "chest_ramhorn",
+    "belt_ramhorn",
+    "bracers_ramhorn",
+    "hands_ramhorn",
+    "legs_ramhorn",
+    "feet_ramhorn",
+    "axe_halfmoon",
+    "shield_bastion"
    ]
   },
   "herald": {
    "name": "Gullwing herald (plate)",
-   "items": [
+   "type": "plate",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "polished steel, white, gold, crimson",
+   "motif": "gull wings and white feathers",
+   "before": [
     "cuirass_bulwark",
     "gauntlets_bulwark",
     "legplates_bulwark",
@@ -3495,11 +4282,28 @@
     "cape_herald",
     "sword_arming",
     "shield_oakring"
+   ],
+   "items": [
+    "helm_gullwing",
+    "shoulders_gullwing",
+    "chest_gullwing",
+    "belt_gullwing",
+    "bracers_gullwing",
+    "hands_gullwing",
+    "legs_gullwing",
+    "feet_gullwing",
+    "sword_arming",
+    "shield_oakring",
+    "cape_herald"
    ]
   },
   "knight": {
    "name": "Ironjaw knight (mail + plate)",
-   "items": [
+   "type": "mail",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "bright steel, brass, black, white",
+   "motif": "hounds' heads",
+   "before": [
     "hauberk_ironlink",
     "gauntlets_bulwark",
     "chausses_ironlink",
@@ -3508,16 +4312,45 @@
     "pauldrons_bulwark",
     "sword_arming",
     "shield_heater"
+   ],
+   "items": [
+    "helm_ironjaw",
+    "shoulders_ironjaw",
+    "chest_ironjaw",
+    "belt_ironjaw",
+    "bracers_ironjaw",
+    "hands_ironjaw",
+    "legs_ironjaw",
+    "feet_ironjaw",
+    "sword_arming",
+    "shield_heater"
    ]
   },
   "footman": {
    "name": "Footman (mail)",
-   "items": [
+   "type": "mail",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "dull grey steel, royal blue, white, brown",
+   "motif": "castle towers",
+   "before": [
     "hauberk_ironlink",
     "mitts_ironlink",
     "chausses_ironlink",
     "boots_ironlink",
     "helm_kettle",
+    "sword_arming",
+    "shield_oakring",
+    "tabard_tower_flap"
+   ],
+   "items": [
+    "helm_kettle",
+    "shoulders_footman",
+    "chest_footman",
+    "belt_footman",
+    "bracers_footman",
+    "hands_footman",
+    "legs_footman",
+    "feet_footman",
     "sword_arming",
     "shield_oakring",
     "tabard_tower_flap"
@@ -3531,6 +4364,7 @@
    "motif": "road knots and scallop shells",
    "items": [
     "hood_wanderer",
+    "shoulders_pilgrim",
     "robe_pilgrim",
     "belt_pilgrim",
     "bracers_pilgrim",
@@ -3539,11 +4373,24 @@
     "feet_pilgrim",
     "staff_oak",
     "cape_wanderer"
+   ],
+   "before": [
+    "robe_wanderer",
+    "wraps_wanderer",
+    "leggings_wanderer",
+    "shoes_wanderer",
+    "hood_wanderer",
+    "staff_oak",
+    "cape_wanderer"
    ]
   },
   "raider": {
    "name": "Northwatch raider (leather + mail)",
-   "items": [
+   "type": "leather",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "dark iron, bronze, wolf-grey fur, dark brown, faded blue",
+   "motif": "wolves and knotwork",
+   "before": [
     "jerkin_trail",
     "mitts_ironlink",
     "trousers_trail",
@@ -3551,11 +4398,27 @@
     "helm_northwatch",
     "axe_halfmoon",
     "shield_oakring"
+   ],
+   "items": [
+    "helm_northwatch",
+    "shoulders_northwatch",
+    "chest_northwatch",
+    "belt_northwatch",
+    "bracers_northwatch",
+    "hands_northwatch",
+    "legs_northwatch",
+    "feet_northwatch",
+    "axe_halfmoon",
+    "shield_oakring"
    ]
   },
   "banneret": {
    "name": "Tower banneret (mail + tabard)",
-   "items": [
+   "type": "mail",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "bright steel, royal blue, silver-white, gold",
+   "motif": "towers and pennants",
+   "before": [
     "hauberk_ironlink",
     "gauntlets_bulwark",
     "chausses_ironlink",
@@ -3565,11 +4428,28 @@
     "tabard_tower",
     "sword_arming",
     "shield_bluefield"
+   ],
+   "items": [
+    "helm_banneret",
+    "shoulders_banneret",
+    "chest_banneret",
+    "belt_banneret",
+    "bracers_banneret",
+    "hands_banneret",
+    "legs_banneret",
+    "feet_banneret",
+    "sword_arming",
+    "shield_bluefield",
+    "tabard_tower"
    ]
   },
   "stagherald": {
    "name": "Stag herald (plate + tabard)",
-   "items": [
+   "type": "plate",
+   "round": "armour-sets-3-2026-12-03",
+   "colours": "steel, crimson, black, gold",
+   "motif": "leaping stags and antlers",
+   "before": [
     "cuirass_bulwark",
     "gauntlets_bulwark",
     "legplates_bulwark",
@@ -3578,6 +4458,19 @@
     "tabard_stag",
     "cape_herald",
     "sword_arming"
+   ],
+   "items": [
+    "stagherald_head",
+    "shoulders_stagherald",
+    "chest_stagherald",
+    "belt_stagherald",
+    "bracers_stagherald",
+    "hands_stagherald",
+    "legs_stagherald",
+    "feet_stagherald",
+    "sword_arming",
+    "tabard_stag",
+    "cape_herald"
    ]
   },
   "bellflower": {

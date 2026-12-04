@@ -242,5 +242,103 @@
     "to": "keep"
    }
   ]
+ },
+ "helm_nasal_banneret": {
+  "from": "helm_nasal",
+  "note": "G17 2026-12-03: the Tower banneret's own helm — the Northwatch nasal helm (the raider keeps that one) with royal-blue enamelled bands, silver-white edges and brighter steel",
+  "anchors": [
+   {
+    "rgb": [
+     170,
+     107,
+     58
+    ],
+    "to": [
+     52,
+     84,
+     170
+    ]
+   },
+   {
+    "rgb": [
+     122,
+     72,
+     37
+    ],
+    "to": [
+     40,
+     64,
+     140
+    ]
+   },
+   {
+    "rgb": [
+     79,
+     52,
+     34
+    ],
+    "to": [
+     28,
+     42,
+     96
+    ]
+   },
+   {
+    "rgb": [
+     226,
+     177,
+     125
+    ],
+    "to": [
+     214,
+     212,
+     206
+    ]
+   },
+   {
+    "rgb": [
+     81,
+     79,
+     81
+    ],
+    "to": [
+     98,
+     102,
+     110
+    ]
+   },
+   {
+    "rgb": [
+     126,
+     123,
+     126
+    ],
+    "to": [
+     156,
+     159,
+     166
+    ]
+   },
+   {
+    "rgb": [
+     196,
+     190,
+     188
+    ],
+    "to": [
+     222,
+     224,
+     228
+    ]
+   },
+   {
+    "rgb": [
+     1,
+     1,
+     1
+    ],
+    "to": "keep"
+   }
+  ]
  }
 }

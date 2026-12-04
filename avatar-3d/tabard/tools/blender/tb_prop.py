@@ -504,6 +504,48 @@ def loft_open(bm, rows):
     return vs
 
 
+# G21 mesh + UV cleanup pilot (artist feedback 2026-12-03): tools/blender/tb_relayout.py sets CLEAN = True and builds the
+# pilot shapes (sallet, pauldron_bulwark + its lames) again as a clean, game-ready mesh: quads, no fans to one point, no
+# squashed layers, UV seams along natural edges. The paint projection (build / bake) still runs on the mesh built with
+# CLEAN = False, so the paint sheets and their outlines stay valid; tb_relayout.py bakes that result onto the clean mesh.
+CLEAN = False
+
+
+def quad_cap(bm, rv, phase, lift):
+    """Close a ring of points (n a multiple of 8, BMVerts going round counter-clockwise from above, rv[0] at angle
+    `phase`) with an (n/4) x (n/4) grid of quads instead of a fan of thin triangles to one point. lift(a, b) adds height
+    at grid position a, b in -1..1 (0 at the ring). Returns {(u, v): BMVert}; column u = n/8 runs front (v=0) to back
+    when rv[0] faces the front."""
+    n = len(rv); s = n // 4
+    st = round((-3 * math.pi / 4 - phase) / (2 * math.pi / n)) % n
+    G = {}
+    for k in range(4 * s):
+        side, j = divmod(k, s)
+        G[[(j, 0), (s, j), (s - j, s), (0, s - j)][side]] = rv[(st + k) % n]
+    co = lambda u, v: G[(u, v)].co
+    for u in range(1, s):
+        for v in range(1, s):
+            U, V = u / s, v / s
+            p = ((1 - V) * co(u, 0) + V * co(u, s) + (1 - U) * co(0, v) + U * co(s, v)
+                 - ((1 - U) * (1 - V) * co(0, 0) + U * (1 - V) * co(s, 0) + (1 - U) * V * co(0, s) + U * V * co(s, s)))
+            G[(u, v)] = bm.verts.new(p + Vector((0, 0, lift(2 * U - 1, 2 * V - 1))))
+    for u in range(s):
+        for v in range(s): bm.faces.new((G[(u, v)], G[(u + 1, v)], G[(u + 1, v + 1)], G[(u, v + 1)]))
+    return G
+
+
+def seam(bm, a, b):
+    e = bm.edges.get((a, b))
+    if e is not None: e.seam = True
+
+
+def tube_seams(bm, vs):
+    """UV seams for a capped tube (tube()/loft rings): one line along its length and round both caps."""
+    for r in range(len(vs) - 1): seam(bm, vs[r][0], vs[r + 1][0])
+    for r in (vs[0], vs[-1]):
+        for i in range(len(r)): seam(bm, r[i], r[(i + 1) % len(r)])
+
+
 def subdivided(bm, verts, cuts=2):
     """Points inside a part's faces: a bare box has only corners, all on the outline in every view, and the bake trims
     the outline — a part without inner points comes out unpainted (round 2's helm plume)."""
@@ -926,7 +968,7 @@ def lame_skirt(bm, pid, k_lames, sc, rot, rim_r=0.135, rim_h=-0.06, rim_c=0.02):
         vals = [qs[x][1] for x in ts if abs(x - t) <= 0.15]
         return max(0.062, sum(vals) / len(vals)) if vals else 0.075
     pad = 0.016; K = k_lames
-    n = 11; phis = [math.radians(-78 + 156 * i / (n - 1)) for i in range(n)]
+    n = 9 if CLEAN else 11; phis = [math.radians(-78 + 156 * i / (n - 1)) for i in range(n)]
     paths = []
     for ph in phis:
         q = rot @ Vector((rim_c + rim_r * 0.96 * math.cos(ph), rim_r * 0.92 * 0.96 * math.sin(ph), rim_h + 0.004)) * sc
@@ -937,10 +979,19 @@ def lame_skirt(bm, pid, k_lames, sc, rot, rim_r=0.135, rim_h=-0.06, rim_c=0.02):
         a = c + out * (arm_r(t) + pad)
         if (q - c).length < (a - c).length: a = q + out * 0.004          # the rim is already on the arm
         a2 = a + d * (0.03 + 0.017 * K)                                   # on down the arm: 6.4 cm (2 lames), 8.1 cm (3)
-        pts = [q, a, a2]; segs = [(pts[i + 1] - pts[i]).length for i in range(2)]; tot = sum(segs) or 1e-4
+        pts = [q, a, a2]
+        if CLEAN:   # G21: one smooth curve, leaving the rim straight down the dome's side and landing along the arm
+            # (was rim -> straight in to the arm -> down: a flat shelf, or a 4 mm stub, where the plate folded)
+            dn = (rot @ Vector((0, 0, -1))).normalized(); L_ = (a2 - q).length
+            pts = [q, q + dn * 0.45 * L_, a2 - d * 0.4 * L_, a2]
+        segs = [(pts[i + 1] - pts[i]).length for i in range(2)]; tot = sum(segs) or 1e-4
         paths.append((pts, segs, tot, out))
     def at(path, u):
         pts, segs, tot, out = path; s = u * tot
+        if CLEAN:
+            if u < 0: return pts[0] + (pts[0] - pts[1]).normalized() * (-u * 0.1)   # on up inside the dome
+            w = 1 - u
+            return pts[0] * w ** 3 + pts[1] * 3 * w * w * u + pts[2] * 3 * w * u * u + pts[3] * u ** 3
         if u < 0:   # above the rim, up inside the dome (the top lame's hidden top: no gap when the arm swings away)
             up = pts[0] - pts[1]; up = up.normalized() if up.length > 1e-4 else out
             return pts[0] + up * (-u * 0.1)
@@ -950,22 +1001,39 @@ def lame_skirt(bm, pid, k_lames, sc, rot, rim_r=0.135, rim_h=-0.06, rim_c=0.02):
         p = at(path, u); t = max(0.0, min(0.9, (p - p0).dot(d) / Lb)); c = p0 + d * (t * Lb)
         o = p - c; o = o - d * o.dot(d)
         return o.normalized() if o.length > 1e-5 else path[3]
-    th = 0.007
+    th = 0.0035 if CLEAN else 0.007
     lay = bm.faces.layers.int.get("lames") or bm.faces.layers.int.new("lames"); f0 = len(bm.faces)
     for k in range(K):
         u0 = max(0.0, k / K - (0.0 if k == 0 else 0.06)); u1 = min(1.0, (k + 1) / K + 0.05)
         lift = 0.0045 * (K - 1 - k) + 0.002                                   # higher lames outside the lower ones
+        if CLEAN: lift = (th + 0.002) * (K - 1 - k) + 0.002                   # G21: 2 mm clear of the lame below
         rows_o, rows_i = [], []
         us = [u0 + (u1 - u0) * r / 3 for r in range(4)]
         if k == 0: us = [-0.3] + us                                          # 3 cm on up under the dome
-        for r, u in enumerate(us):
-            ro, ri = [], []
-            for j, P_ in enumerate(paths):
-                nn = nrm(P_, u); p = at(P_, u)
-                # the lower edge rolls out a little (a lip), the plate is a little narrower at its sides
-                lip = 0.003 if r == len(us) - 1 else 0.0
-                ro.append((p + nn * (lift + th + lip)) / sc); ri.append((p + nn * lift) / sc)
-            rows_o.append(ro); rows_i.append(ri)
+        if CLEAN:
+            # G21 (artist: "two layers of mesh on top of each other, as if something thick was squashed flat"): the plate
+            # was thickened along the arm's outward direction, which lies IN the plate wherever the lame runs from the
+            # rim in toward the arm, so its two faces met. Now it is thickened along the plate's own normal.
+            base = [[at(P_, u) for P_ in paths] for u in us]; R_, C_ = len(base), len(base[0])
+            for r, u in enumerate(us):
+                ro, ri = [], []
+                for j, P_ in enumerate(paths):
+                    tr = base[r][min(j + 1, C_ - 1)] - base[r][max(j - 1, 0)]; tp = base[min(r + 1, R_ - 1)][j] - base[max(r - 1, 0)][j]
+                    nn = tr.cross(tp)
+                    nn = nn.normalized() if nn.length > 1e-9 else nrm(P_, u)
+                    if nn.dot(nrm(P_, u)) < 0: nn = -nn
+                    lip = 0.002 if r == len(us) - 1 else 0.0
+                    p = base[r][j]; ro.append((p + nn * (lift + th + lip)) / sc); ri.append((p + nn * lift) / sc)
+                rows_o.append(ro); rows_i.append(ri)
+        else:
+            for r, u in enumerate(us):
+                ro, ri = [], []
+                for j, P_ in enumerate(paths):
+                    nn = nrm(P_, u); p = at(P_, u)
+                    # the lower edge rolls out a little (a lip), the plate is a little narrower at its sides
+                    lip = 0.003 if r == len(us) - 1 else 0.0
+                    ro.append((p + nn * (lift + th + lip)) / sc); ri.append((p + nn * lift) / sc)
+                rows_o.append(ro); rows_i.append(ri)
         vo = [[bm.verts.new(p) for p in row] for row in rows_o]
         vi = [[bm.verts.new(p) for p in row] for row in rows_i]
         R = len(vo); C = len(vo[0])
@@ -979,6 +1047,10 @@ def lame_skirt(bm, pid, k_lames, sc, rot, rim_r=0.135, rim_h=-0.06, rim_c=0.02):
         for r in range(R - 1):                                             # the two ends
             bm.faces.new((vo[r][0], vo[r + 1][0], vi[r + 1][0], vi[r][0]))
             bm.faces.new((vo[r][C - 1], vi[r][C - 1], vi[r + 1][C - 1], vo[r + 1][C - 1]))
+        if CLEAN:   # UV seams round the inner face: the outer face + its edges unfold as one piece, the inner as another
+            for j in range(C - 1): seam(bm, vi[0][j], vi[0][j + 1]); seam(bm, vi[R - 1][j], vi[R - 1][j + 1])
+            for r in range(R - 1): seam(bm, vi[r][0], vi[r + 1][0]); seam(bm, vi[r][C - 1], vi[r + 1][C - 1])
+            for r_, c_ in ((0, 0), (0, C - 1), (R - 1, 0), (R - 1, C - 1)): seam(bm, vo[r_][c_], vi[r_][c_])   # the 4 corners
     bm.faces.ensure_lookup_table()
     for i in range(f0, len(bm.faces)): bm.faces[i][lay] = 1                # the bake puts them in their own node "lames"
 
@@ -1293,11 +1365,16 @@ def build_mesh(pid):
         for i in range(n): bm.faces.new((lastv[i], lastv[(i + 1) % n], tip))
     elif shape == "pauldron_bulwark":
         # left shoulder: a dome over the joint, its axis tipped outward, plus two lames below on the outer side
-        n = 12; rings = []
+        n = 16 if CLEAN else 12; rings = []
         fl = 0.02 if "flare" in parts else 0.0         # armour sets 2: the rim flares out like a bell
         for k, (h, r) in enumerate(((-0.06, 0.135 + fl), (-0.02, 0.14 + fl * 0.4), (0.03, 0.13), (0.07, 0.1), (0.095, 0.055), (0.105, 0.01))):
+            if CLEAN and k == 5: break                 # G21: no 1 cm ring + 12-sided cap at the top: a grid of quads
             rings.append(ring(Vector((0.02, 0, h)), r, r * 0.92, n))
-        vs = loft(bm, rings, cap0=False)
+        if CLEAN:
+            vs = loft(bm, rings, cap0=False, cap1=False)
+            quad_cap(bm, vs[-1], 0.0, lambda a_, b_: 0.012 * (1 - a_ * a_) * (1 - b_ * b_))
+        else:
+            vs = loft(bm, rings, cap0=False)
         if "fur" in parts:      # a big fur roll round the lower edge, lumpy
             path = [Vector((0.02 + (0.15 + fl) * math.cos(a), (0.15 + fl) * 0.92 * math.sin(a), -0.05)) for a in [2 * math.pi * i / 20 for i in range(21)]]
             tube(bm, path, [0.036 + 0.006 * math.sin(i * 2.3) for i in range(21)], n=8)
@@ -1562,15 +1639,44 @@ def build_mesh(pid):
                 p = hug_point(H, a, max(z, 0.02), pad + flare); p.z = z        # (over the crown hug_point rounds it off)
                 row.append(p)
             rows.append(row)
-        loft(bm, rows, cap0=False, cap1=False)
-        tp = bm.verts.new(Vector((0, cy + 0.006, top + pad + 0.012)))
-        lastv = list(bm.verts)[-n - 1:-1]
-        for i in range(n): bm.faces.new((lastv[i], lastv[(i + 1) % n], tp))
+        if CLEAN:   # G21: the crown closed with a grid of quads (was a fan of 24 thin triangles to one point); seams
+            # down the middle front and back and over the crown -> two mirror-image halves (tb_relayout.py cuts the visor)
+            vs_ = loft(bm, rows, cap0=False, cap1=False)
+            ch = (top + pad + 0.012) - sum(p.z for p in rows[-1]) / n
+            G = quad_cap(bm, vs_[-1], -math.pi / 2, lambda a_, b_: ch * (1 - a_ * a_) * (1 - b_ * b_))
+            s4 = n // 4
+            for v in range(s4): seam(bm, G[(s4 // 2, v)], G[(s4 // 2, v + 1)])
+            for r in range(len(vs_) - 1): seam(bm, vs_[r][0], vs_[r + 1][0]); seam(bm, vs_[r][n // 2], vs_[r + 1][n // 2])
+        else:
+            loft(bm, rows, cap0=False, cap1=False)
+            tp = bm.verts.new(Vector((0, cy + 0.006, top + pad + 0.012)))
+            lastv = list(bm.verts)[-n - 1:-1]
+            for i in range(n): bm.faces.new((lastv[i], lastv[(i + 1) % n], tp))
         # comb: a low ridge from the brow to the back of the crown
         path = [Vector((0, cy - 0.07, top - 0.02)), Vector((0, cy - 0.035, top + pad + 0.006)), Vector((0, cy + 0.02, top + pad + 0.016)),
                 Vector((0, cy + 0.07, top + pad - 0.008))]
-        tube(bm, path, [0.006, 0.012, 0.012, 0.006], n=6, flat=(Vector((1, 0, 0)), 0.3), cap1=True)
-        if "slit" in parts:   # a raised brow ridge across the front just above the eye slit
+        if CLEAN:   # G21: the comb (a flat band) lay almost on the crown, faces 0.5 mm apart: now its middle runs 1.5 mm
+            # above the shell (a ray down onto it) and it is a little taller, so it sinks 1-4 mm in and stands 4-7 mm out
+            sh = BVHTree.FromBMesh(bm)
+            for i_, p_ in enumerate(path):
+                hit = sh.ray_cast(Vector((p_.x, p_.y, p_.z + 0.2)), Vector((0, 0, -1)), 0.5)
+                if hit[0] is not None: path[i_] = hit[0] + Vector((0, 0, 0.0015))
+        cv = tube(bm, path, [0.006, 0.012, 0.012, 0.006], n=6, flat=(Vector((1, 0, 0)), 0.45 if CLEAN else 0.3), cap1=True)
+        if CLEAN: tube_seams(bm, cv)
+        if "slit" in parts and CLEAN:
+            # G21: the brow ridge's open edges sink 1.5 mm into the shell (they floated 4 mm off it: a see-through gap
+            # and loose edges); the shell's real radius comes from a ray, not the head measure
+            sh = BVHTree.FromBMesh(bm); rows = []
+            for dz, out in ((-0.007, -0.0015), (0.0, 0.0075), (0.007, -0.0015)):
+                row = []
+                for i in range(13):
+                    a = -math.pi / 2 + math.radians(-66 + 11 * i); z = ez + 0.022 + dz; d_ = Vector((math.cos(a), math.sin(a), 0))
+                    o_ = Vector((0, cy, z)); hit = sh.ray_cast(o_, d_, 0.3)
+                    rr = (hit[0] - o_).length if hit[0] is not None else (hug_r(H, a, z) or 0.09) + pad
+                    row.append(o_ + d_ * (rr + out))
+                rows.append(row)
+            loft_open(bm, rows)
+        elif "slit" in parts:   # a raised brow ridge across the front just above the eye slit
             rows = []
             for dz, out in ((-0.007, 0.0), (0.0, 0.009), (0.007, 0.0)):
                 row = []

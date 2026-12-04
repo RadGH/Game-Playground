@@ -170,6 +170,9 @@ const PIECE = {
 // review (its string did not come through), so bows keep the horn bow. Spears and javelins hold fal's leaf-bladed
 // 'guard-spear' (owner report #141: the plain oak staff read as a staff, not a spear)
 const WEAPON = { sword: 'sword_arming', sword2h: 'sword_arming', dagger: 'sword_arming', axe: 'axe_halfmoon', axe2h: 'axe_halfmoon', hammer: 'fal:ow-warhammer', mace: 'mace_thornhead', staff: 'fal:ow-quarterstaff', polearm: 'fal:ow-halberd', spear: 'fal:guard-spear', scepter: 'mace_thornhead', wand: 'staff_oak', bow: 'bow_horn', crossbow: 'bow_horn', javelin: 'fal:guard-spear' };
+// The off-hand weapon (two blades, Tabard P1a 2026-12-03): Tabard's off-hand items are 'off:<main-hand id>' — the same
+// model held in the left fist. A dagger shows as a real dagger there (the main hand still draws it as a sword).
+const OFF_WEAPON = { sword: 'off:sword_arming', dagger: 'off:wpn_dagger_rondel', axe: 'off:wpn_axe_bearded', mace: 'off:mace_thornhead', scepter: 'off:mace_thornhead' };
 const CASTER = { wand: 'fal:ow-wand', sceptre: 'fal:ow-sceptre', tome: 'fal:ow-tome', staff: 'staff_oak', pole: 'staff_oak' };
 const SHIELD = { buckler: 'shield_oakring', shield: 'shield_heater', kite_shield: 'shield_bluefield', tower_shield: 'shield_bastion', aegis_shield: 'shield_bastion', rune_aegis: 'shield_bastion' };
 
@@ -212,6 +215,7 @@ export function tabardItems(rules, char) {
   if (o?.isShield) out.push(SHIELD[o.baseKey] || 'shield_heater');
   else if (casterKind(o) === 'orb' && ck !== 'tome') out.push('fal:ow-orb');   // a tome already fills the left hand
   else if (o?.baseKey === 'quiver') out.push('wpn_quiver_fletcher');          // worn on the back, arrows over the shoulder
+  else if (o && !o.isShield && o.weaponCategory && o.weaponCategory !== 'magic' && !o.twoHanded && OFF_WEAPON[o.subtype]) out.push(OFF_WEAPON[o.subtype]);   // a blade in the off hand (Tabard P1a)
   if (g.chest && !setShoulders && tierOf(rules, g.chest) === 'plate') out.push('pauldrons_bulwark');
   return out;
 }

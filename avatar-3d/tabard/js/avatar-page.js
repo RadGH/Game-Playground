@@ -3,12 +3,15 @@
 // frame; step through every armour set and every helmet to check none is cut off; "Every set" lays them all out.
 //   ?tab=avatar&ap=dialog|party|nameplate&aset=<set id>|look&ahelm=<head item>|none&abody=male|female
 //   &ayaw=&atilt=&afov=&azoom=&acrop=face|head|bust&aframe=gilded|round|plate|none&agrid=1
+//   &aexpr=smile|angry|surprised|sad|closed&amouth=half|open|talk   (P1c: the face, js/face.js EXPRESSIONS)
 import * as THREE from 'three';
 import { createTabard } from './tabard.js';
 import { createPortraitRig, PORTRAIT_PRESETS, PORTRAIT_FRAMES, PORTRAIT_CROPS } from './portrait.js';
+import { EXPRESSION_OPTIONS } from './face.js';
 import { resolvePreset } from './preset.js';
 import { fmt } from '../../../shared/format.js';
 
+const MOUTHS = [['closed', 'Closed', 0], ['half', 'Half open', 0.45], ['open', 'Open', 1], ['talk', 'Talking', null]];
 const PRESET_NAMES = { dialog: 'Dialog', party: 'Party frame', nameplate: 'Nameplate' };
 const SLIDERS = [   // [key, label, min, max, step, unit]
   ['yaw', 'Turn', -70, 70, 1, '°'], ['tilt', 'Tilt', -20, 35, 1, '°'], ['fov', 'Lens', 10, 60, 1, '°'], ['zoom', 'Zoom', 0.6, 1.8, 0.02, '×'],
@@ -28,13 +31,15 @@ export function avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setT
       zoom: num('azoom', PORTRAIT_PRESETS[P0].zoom), crop: PORTRAIT_CROPS[q.get('acrop')] ? q.get('acrop') : PORTRAIT_PRESETS[P0].crop,
       frame: PORTRAIT_FRAMES[q.get('aframe')] ? q.get('aframe') : PORTRAIT_PRESETS[P0].frame },
     grid: q.get('agrid') === '1', actor: null, busy: null, again: false,
+    expr: EXPRESSION_OPTIONS.some(([k]) => k === q.get('aexpr')) ? q.get('aexpr') : 'neutral',
+    mouth: MOUTHS.some(([k]) => k === q.get('amouth')) ? q.get('amouth') : 'closed', talkTimer: 0,
   };
   const rig = createPortraitRig({ THREE, renderer: view.renderer });
   T.portrait = { rig, state: av };
 
   function url() {
     const u = new URL(location.href);
-    const put = { ap: av.preset, abody: av.body, aset: av.set, ahelm: av.helm === 'set' ? null : av.helm, ayaw: av.o.yaw, atilt: av.o.tilt, afov: av.o.fov, azoom: av.o.zoom, acrop: av.o.crop, aframe: av.o.frame, agrid: av.grid ? 1 : null };
+    const put = { ap: av.preset, abody: av.body, aset: av.set, ahelm: av.helm === 'set' ? null : av.helm, ayaw: av.o.yaw, atilt: av.o.tilt, afov: av.o.fov, azoom: av.o.zoom, acrop: av.o.crop, aframe: av.o.frame, agrid: av.grid ? 1 : null, aexpr: av.expr === 'neutral' ? null : av.expr, amouth: av.mouth === 'closed' ? null : av.mouth };
     for (const [k, v] of Object.entries(put)) if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v);
     history.replaceState(null, '', u);
   }
@@ -72,20 +77,20 @@ export function avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setT
     av.busy = (async () => {
       try {
         do { av.again = false; av.grid ? await drawGrid() : await drawOne(); } while (av.again);
-      } finally { av.busy = null; }
+      } finally { av.busy = null; talk(); }
     })();
     return av.busy;
   }
   async function drawOne() {
     await dressActor();
     const box = $('#av-view'); box.classList.remove('grid');
-    const main = rig.render(av.actor, { ...av.o });
+    const main = rig.render(av.actor, { ...av.o, ...faceOpts() });
     main.className = 'av-main'; main.setAttribute('role', 'img');
     main.setAttribute('aria-label', `${PRESET_NAMES[av.preset]} portrait: ${setName(av.set)}`);
     fitMain(main);
     // the other two sizes beside it, with the same turn / tilt, each in its own crop and frame
     const side = Object.keys(PORTRAIT_PRESETS).filter(k => k !== av.preset).map(k => {
-      const P = PORTRAIT_PRESETS[k], c = rig.render(av.actor, { ...P, yaw: av.o.yaw, tilt: av.o.tilt });
+      const P = PORTRAIT_PRESETS[k], c = rig.render(av.actor, { ...P, yaw: av.o.yaw, tilt: av.o.tilt, ...faceOpts() });
       c.className = 'av-small'; c.style.width = `${P.w}px`; c.style.maxWidth = '100%';   // its own size: inline on purpose
       const f = document.createElement('figure'); const cap = document.createElement('figcaption'); cap.textContent = PRESET_NAMES[k]; f.append(c, cap); return f;
     });
@@ -94,8 +99,28 @@ export function avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setT
     const aside = document.createElement('div'); aside.className = 'av-side'; aside.append(...side);
     box.replaceChildren(fig, aside);
     const m = rig.measure(av.actor, av.o);
-    T.portrait.last = { set: av.set, helm: av.helm, preset: av.preset, w: main.width, h: main.height, crop: m, ink: inked(main) };
+    T.portrait.last = { expression: av.expr, mouth: av.mouth, set: av.set, helm: av.helm, preset: av.preset, w: main.width, h: main.height, crop: m, ink: inked(main) };
     drawPanel();
+  }
+  /** The face for the picture: the chosen expression and mouth (Talking: a new opening every ~0.12 s, see talk()). */
+  function faceOpts(open) {
+    const m = MOUTHS.find(x => x[0] === av.mouth);
+    return { expression: av.expr, mouthOpen: open ?? (m[2] ?? 0) };
+  }
+  /** Talking: redraw only the big picture with the mouth opening and closing. */
+  function talk() {
+    clearTimeout(av.talkTimer);
+    if (av.mouth !== 'talk' || av.grid || T.tab !== 'avatar') return;
+    const levels = [0, 0.35, 0.7, 1, 0.5]; let i = 0;
+    const step = () => {
+      if (av.mouth !== 'talk' || av.grid || T.tab !== 'avatar' || !av.actor || av.busy) { if (av.mouth === 'talk' && T.tab === 'avatar') av.talkTimer = setTimeout(step, 200); return; }
+      const old = $('#av-view canvas.av-main'); if (!old) return;
+      const c = rig.render(av.actor, { ...av.o, ...faceOpts(levels[i++ % levels.length]) });
+      c.className = old.className; c.style.width = old.style.width; c.setAttribute('role', 'img'); c.setAttribute('aria-label', old.getAttribute('aria-label'));
+      old.replaceWith(c);
+      av.talkTimer = setTimeout(step, 90 + Math.random() * 90);
+    };
+    av.talkTimer = setTimeout(step, 120);
   }
   function fitMain(c) {   // as big as the stage allows, keeping its shape
     const wrap = $('#av-view'), W = wrap.clientWidth - 24, H = wrap.clientHeight - 24, k = av.o.w / av.o.h;
@@ -118,7 +143,7 @@ export function avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setT
     for (const [i, id] of list.entries()) {
       loading(true, `Framing every set… ${i + 1} of ${list.length}`);
       const keep = av.set; av.set = id; await dressActor(); av.set = keep;
-      const c = rig.render(av.actor, { ...av.o, scale: 1.25 });
+      const c = rig.render(av.actor, { ...av.o, scale: 1.25, ...faceOpts() });
       c.className = 'av-tile';
       const f = document.createElement('figure'); const cap = document.createElement('figcaption'); cap.textContent = setName(id);
       f.append(c, cap); tiles.push(f); box.append(f);
@@ -144,6 +169,8 @@ export function avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setT
     chipsInto($('#av-body'), [['male', 'Man'], ['female', 'Woman']], k => k === av.body, k => { av.body = k; url(); draw(); });
     stepper($('#av-set'), ['look', ...SETS.map(([id]) => id)], av.set, id => { av.set = id; av.grid = false; url(); draw(); }, setName);
     stepper($('#av-helm'), ['set', 'none', ...HEADS.map(([id]) => id)], av.helm, id => { av.helm = id; av.grid = false; url(); draw(); }, helmName);
+    chipsInto($('#av-expr'), EXPRESSION_OPTIONS, k => k === av.expr, k => { av.expr = k; url(); draw(); });
+    chipsInto($('#av-mouth'), MOUTHS.map(([k, n]) => [k, n]), k => k === av.mouth, k => { av.mouth = k; url(); draw(); });
     chipsInto($('#av-crop'), Object.entries(PORTRAIT_CROPS), k => k === av.o.crop, k => { av.o.crop = k; url(); draw(); });
     chipsInto($('#av-frame'), Object.entries(PORTRAIT_FRAMES), k => k === av.o.frame, k => { av.o.frame = k; url(); draw(); });
     for (const [k, , , , , unit] of SLIDERS) {

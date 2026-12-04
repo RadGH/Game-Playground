@@ -48,6 +48,7 @@ const C = (kit, src, label, group, hands, extra = {}) => ({ kit, src, label, gro
 export const EXTRA = {
   // ---- moving
   run: C(null, null, 'Run (new)', 'Move', 'run'),
+  walk: C(null, null, 'Walk (new)', 'Move', 'run'),
   // weapon idles (js/anims-stance.js, owner 2026-12-03): played in place of the idle while the hands hold that kind of
   // weapon (addAnims does it by itself); idleOld = the plain library idle, for comparison
   bowIdle: C(null, null, 'Stand with a bow', 'Move', 'stance'),
@@ -175,7 +176,7 @@ export const EXTRA = {
 
 /** The library clips (js/tabard.js CLIPS) the picker shows beside these, by group. */
 export const LIBRARY_GROUPS = {
-  Move: ['idle', 'walk', 'runOld', 'sprint', 'jump', 'roll', 'crouch', 'formal', 'ready'],
+  Move: ['idle', 'walkOld', 'runOld', 'sprint', 'jump', 'roll', 'crouch', 'formal', 'ready'],
   'Hits & falls': ['hit', 'death'],
   Sword: ['attack'],
   'Wand, orb & tome': ['cast', 'channel'],
@@ -230,6 +231,7 @@ export const OFFHAND_ATTACKS = {
   orb: ['orbCast', 'orbChannel'],
   tome: ['castBook'],
   sword: ['dual', 'dualR', 'dualL', 'crossSlash', 'offSlash', 'offThrust'],
+  haft: ['dual', 'dualR', 'dualL', 'crossSlash', 'offSlash'],              // an axe or mace in the off hand (P1a)
   dagger: ['dualStabR', 'dualStabL', 'dualFlurry'],
 };
 /** The idle each kind of main-hand weapon stands with (js/anims-stance.js); kinds not listed use the plain idle. */

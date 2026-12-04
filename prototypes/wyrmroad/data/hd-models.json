@@ -118,11 +118,11 @@
       "none": []
     },
     "offhand": {
-      "_doc": "Chibi offhand id -> Tabard off-hand items (shields). A second blade (offhandBlades) has no Tabard off-hand piece: hd.js mirrors the main weapon into the left hand.",
+      "_doc": "Chibi offhand id -> Tabard off-hand items: shields, and a second blade (2026-12-03, Tabard P1a: 'off:<main-hand id>' = that weapon held in the left fist). offhandBlades: the Chibi ids that are blades — only when none of the listed off-hand items exists does hd.js mirror the main weapon into the left hand.",
       "round_shield": ["shield_oakring", "shield_heater"], "buckler": ["shield_oakring", "shield_heater"], "g5_targe": ["shield_oakring", "shield_heater"],
       "g5_scutcheon": ["shield_bluefield", "shield_heater"], "kite_shield": ["shield_bluefield", "shield_heater"], "fh_kite_shield": ["shield_bluefield", "shield_heater"],
       "g5_pavise": ["shield_bastion", "shield_heater"], "tower_shield": ["shield_bastion", "shield_heater"],
-      "fh_dagger": [], "g5_leafblade": [], "g5_kris": [], "tv_scimitar": [], "dagger": [], "torch": [], "none": []
+      "fh_dagger": ["off:wpn_dagger_rondel"], "g5_leafblade": ["off:wpn_dagger_thornguard"], "g5_kris": ["off:wpn_dagger_fang"], "tv_scimitar": ["off:wpn_sword_dunewind"], "dagger": ["off:wpn_dagger_rondel"], "torch": [], "none": []
     },
     "offhandBlades": ["fh_dagger", "g5_leafblade", "g5_kris", "tv_scimitar", "dagger"],
     "cape": { "long_cloak": ["cape_herald", "cape_wanderer"], "tattered_cape": ["cape_wanderer"] }

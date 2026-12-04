@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-two-blades-walk",
+   "date": "2026-12-03",
+   "title": "The Duelist's own knife and a new walk",
+   "items": [
+    "With detailed models on, the Duelist holds its own knife in the off hand instead of a copy of the main one, and both blades are aimed in two-blade attacks.",
+    "Detailed heroes walk with planted feet — heel, roll, toes — and the hips, shoulders and arms move with each step; at the usual brisk pace they jog instead of sliding."
+   ]
+  },
+  {
    "id": "2026-12-03-smoother-swings",
    "date": "2026-12-03",
    "title": "Smoother swings and a steadier run",

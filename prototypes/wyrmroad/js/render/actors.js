@@ -601,7 +601,7 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
     } else if (a.shotT <= 0) {
       const [n, rate] = loopFor(a, e, G, a.speed);
       a.loopName = n;
-      if (body) body.loop(n, rate, a.getupFade || 0.15);
+      if (body) body.loop(n, rate, a.getupFade || 0.15, a.speed);   // (the ground speed: a high-detail body times its walk / run by it)
       a.getupFade = 0;
     }
     a.hitAgain = false;

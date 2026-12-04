@@ -1,0 +1,40 @@
+{
+ "_doc": "Look-alike sets told apart by a recolour (P1d, 2026-12-03): Hooded pilgrim was blue and gold like the Wanderer, Ironjaw knight bright steel like the Tower banneret. Each entry recolours a set's finished paintings with tools/faction_tint.py recolours (anchors work as in data/faction-armour.json: the FIRST anchor of a target lands on it, the others keep their light / dark offset; propAnchors.<prop> replaces them for one prop) into new files <outfit>_<suffix> / props/<prop>_<suffix>.glb, and tools/set-recolour.mjs points the set at them (an item only this set wears is switched in place, keeping its id for the games; an item other sets share gets a copy <item>_<suffix>). The old paintings stay (before / after).",
+ "pilgrim": {
+  "suffix": "wool",
+  "note": "undyed grey-brown wool with muted green trim (was deep blue and gold, like the Wanderer)",
+  "outfits": ["pilgrim_robe", "pilgrim"],
+  "props": ["hood_wanderer", "pauldrons_pilgrim", "bracers_pilgrim", "glovecuff_pilgrim", "bootcuff_pilgrim"],
+  "names": { "hood_wanderer": "Pilgrim's Wool Hood" },
+  "copyItems": { "hood_wanderer": "hood_pilgrim" },
+  "anchors": [
+   { "rgb": [36, 40, 62], "to": [112, 100, 84] }, { "rgb": [34, 38, 77], "to": [112, 100, 84] }, { "rgb": [41, 47, 73], "to": [112, 100, 84] },
+   { "rgb": [37, 39, 52], "to": [112, 100, 84] }, { "rgb": [40, 46, 70], "to": [112, 100, 84] },
+   { "rgb": [15, 25, 62], "to": [112, 100, 84] }, { "rgb": [12, 17, 37], "to": [112, 100, 84] }, { "rgb": [23, 42, 100], "to": [112, 100, 84] }, { "rgb": [50, 82, 156], "to": [112, 100, 84] },
+   { "rgb": [216, 149, 67], "to": [120, 134, 84] }, { "rgb": [210, 137, 70], "to": [120, 134, 84] }, { "rgb": [194, 130, 35], "to": [120, 134, 84] },
+   { "rgb": [237, 211, 115], "to": [120, 134, 84] }, { "rgb": [184, 141, 71], "to": [120, 134, 84] }, { "rgb": [178, 111, 50], "to": [120, 134, 84], "k": 0.6 },
+   { "rgb": [208, 175, 136], "to": "keep" }, { "rgb": [215, 177, 131], "to": "keep" }, { "rgb": [227, 208, 186], "to": "keep" }, { "rgb": [179, 159, 139], "to": "keep" },
+   { "rgb": [122, 107, 95], "to": "keep" }, { "rgb": [76, 65, 59], "to": "keep" },
+   { "rgb": [81, 49, 31], "to": "keep" }, { "rgb": [125, 78, 45], "to": "keep" }, { "rgb": [68, 46, 34], "to": "keep" }, { "rgb": [105, 65, 36], "to": "keep" },
+   { "rgb": [151, 110, 72], "to": "keep" }, { "rgb": [111, 60, 19], "to": "keep" }, { "rgb": [6, 4, 4], "to": "keep" }
+  ]
+ },
+ "knight": {
+  "suffix": "gunmetal",
+  "note": "dark gunmetal with brass (was bright steel, like the Tower banneret)",
+  "outfits": ["ironjaw"],
+  "props": ["helm_visor", "pauldrons_ironjaw", "bracers_ironjaw", "glovecuff_ironjaw", "bootcuff_ironjaw"],
+  "anchors": [
+   { "rgb": [146, 130, 115], "to": [70, 74, 82] }, { "rgb": [185, 169, 154], "to": [70, 74, 82] }, { "rgb": [234, 222, 208], "to": [70, 74, 82] },
+   { "rgb": [113, 96, 82], "to": [70, 74, 82] }, { "rgb": [82, 66, 54], "to": [70, 74, 82] },
+   { "rgb": [115, 110, 110], "to": [70, 74, 82] }, { "rgb": [193, 175, 164], "to": [70, 74, 82] }, { "rgb": [150, 143, 143], "to": [70, 74, 82] }, { "rgb": [87, 77, 73], "to": [70, 74, 82] },
+   { "rgb": [241, 224, 201], "to": [70, 74, 82] }, { "rgb": [149, 124, 106], "to": [70, 74, 82] },
+   { "rgb": [116, 114, 113], "to": [70, 74, 82] }, { "rgb": [184, 177, 175], "to": [70, 74, 82] }, { "rgb": [239, 232, 222], "to": [70, 74, 82] }, { "rgb": [64, 58, 53], "to": [70, 74, 82] },
+   { "rgb": [102, 108, 120], "to": [70, 74, 82] }, { "rgb": [76, 81, 90], "to": [70, 74, 82] }, { "rgb": [132, 135, 141], "to": [70, 74, 82] }, { "rgb": [179, 168, 158], "to": [70, 74, 82] }, { "rgb": [233, 218, 191], "to": [70, 74, 82] },
+   { "rgb": [205, 164, 96], "to": [206, 158, 62] }, { "rgb": [216, 157, 69], "to": [206, 158, 62] }, { "rgb": [220, 181, 113], "to": [206, 158, 62] }, { "rgb": [221, 172, 85], "to": [206, 158, 62] },
+   { "rgb": [130, 89, 44], "to": "keep" }, { "rgb": [116, 65, 21], "to": "keep" }, { "rgb": [137, 98, 47], "to": "keep" }, { "rgb": [126, 76, 23], "to": "keep" },
+   { "rgb": [80, 57, 32], "to": "keep" }, { "rgb": [88, 67, 46], "to": "keep" }, { "rgb": [155, 129, 94], "to": "keep" },
+   { "rgb": [52, 40, 31], "to": "keep" }, { "rgb": [3, 2, 1], "to": "keep" }
+  ]
+ }
+}

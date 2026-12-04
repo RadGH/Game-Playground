@@ -22,7 +22,7 @@ export const BOW_FROM = 1.58;
 export function heldKinds(mainId, offId, items = {}) {
   const main = mainId ? weaponKind(mainId, items[mainId]?.name) : null, off = offId ? weaponKind(offId, items[offId]?.name) : null;
   let chain = main;
-  if (main === 'sword' && (off === 'sword' || off === 'dagger')) chain = 'dual';
+  if ((main === 'sword' || main === 'haft') && (off === 'sword' || off === 'dagger' || off === 'haft')) chain = 'dual';   // two blades (an axe or mace too)
   if (main === 'dagger' && (off === 'dagger' || off === 'sword')) chain = 'daggers';
   return { main, off, chain };
 }

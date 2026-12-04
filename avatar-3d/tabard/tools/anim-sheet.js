@@ -12,22 +12,23 @@ const GROUP_GEAR = {
   Move: ['sword_arming'], 'Hits & falls': ['sword_arming'], Sword: ['sword_arming'], 'Axe & mace': ['wpn_axe_bearded'],
   Dagger: ['wpn_dagger_rondel'], Spear: ['wpn_spear_partisan'], Staff: ['wpn_staff_halo'], 'Wand, orb & tome': ['wpn_wand_hoop', 'wpn_orb_armillary'],
   'Bow & crossbow': ['wpn_xbow_stirrup'], Shield: ['sword_arming', 'shield_heater'], 'Two-handers': ['wpn_gsword_ridgeback'],
-  'Dual wield': ['sword_arming'], 'Bare hands': ['sword_arming'], Emotes: ['sword_arming', 'shield_heater'], 'Sit, ride & swim': [], Work: ['wpn_axe_bearded'], Fishing: [],
+  'Dual wield': ['sword_arming', 'off:wpn_sword_dunewind'], 'Bare hands': ['sword_arming'], Emotes: ['sword_arming', 'shield_heater'], 'Sit, ride & swim': [], Work: ['wpn_axe_bearded'], Fishing: [],
 };
 const CLIP_GEAR = { bow: ['wpn_bow_yew', 'wpn_quiver_hunt'], castBook: ['wpn_wand_hoop', 'wpn_tome_codex'], poleGuard: ['wpn_spear_ashleaf'], castPoint: ['wpn_wand_hoop'], wandCast: ['wpn_wand_forked'],
-  dualStabR: ['wpn_dagger_fang'], dualStabL: ['wpn_dagger_fang'], dualFlurry: ['wpn_dagger_fang'], smash: ['wpn_mace_sixfold'], uppercut: ['wpn_mace_studball'], pickSwing: ['wpn_ghammer_crowbeak'],
+  dualStabR: ['wpn_dagger_fang', 'off:wpn_dagger_rondel'], dualStabL: ['wpn_dagger_fang', 'off:wpn_dagger_rondel'], dualFlurry: ['wpn_dagger_fang', 'off:wpn_dagger_rondel'], smash: ['wpn_mace_sixfold'], uppercut: ['wpn_mace_studball'], pickSwing: ['wpn_ghammer_crowbeak'],
   slam: ['wpn_ghammer_ironbound'], smash2h: ['wpn_gaxe_bardiche'], sweep: ['wpn_gaxe_twinmoon'], run: [], runOld: [],
   bowIdle: ['wpn_bow_yew', 'wpn_quiver_hunt'], crossbowIdle: ['wpn_xbow_stirrup'], twohandIdle: ['wpn_gsword_ridgeback'], poleIdle: ['wpn_staff_halo'], idleOld: [] };
 export const gearFor = name => [...BASE, ...(CLIP_GEAR[name] ?? GROUP_GEAR[EXTRA[name]?.group] ?? [])];
-const offCopy = name => EXTRA[name]?.group === 'Dual wield';
+// P1a: dual wield holds a real off-hand weapon ('off:<id>'); the old mirrored copy only when none is given
+const offCopy = (name, items = gearFor(name)) => EXTRA[name]?.group === 'Dual wield' && !items.some(id => id.startsWith('off:'));
 
 const actors = new Map();
 async function make(body, name, items = gearFor(name)) {
-  const key = body + '|' + items.join(',') + '|' + offCopy(name);
+  const key = body + '|' + items.join(',') + '|' + offCopy(name, items);
   if (actors.has(key)) return actors.get(key);
   const t = await createTabard({ body, items, clip: 'idle', calm: 0.6, texSize: 1024 });
   const x = await addAnims(t);
-  if (offCopy(name)) x.offhandCopy(true);
+  if (offCopy(name, items)) x.offhandCopy(true);
   await x.preload();
   const a = { t, x }; actors.set(key, a); return a;
 }
@@ -161,7 +162,7 @@ async function slide(body, clip) {
     s.pelvis = V().setFromMatrixPosition(t.bones.pelvis.matrixWorld); s.head = V().setFromMatrixPosition(t.bones.Head.matrixWorld);
     samples.push(s);
   }
-  const authored = clip === 'run' ? t._extra.clipFor('run').userData.speed : null;
+  const authored = clip === 'run' || clip === 'walk' ? t._extra.clipFor(clip).userData.speed : null;   // (P1b: the new walk is authored too; walkOld = the library's)
   const sides = {}; let vSum = 0, vN = 0;
   for (const side of ['l', 'r']) {
     const low = samples.map(s => s[side].heel.y < s[side].ball.y ? 'heel' : 'ball');

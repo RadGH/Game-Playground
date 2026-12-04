@@ -110,10 +110,11 @@ function driver(H, impl, strike) {
       else if (wind > 0.05 && s) rate = Math.min(4, Math.max(0.6, s / wind));
       else rate = dur > 0 ? Math.min(4, Math.max(0.5, len / dur)) : 1;
     },
-    loop(name, r = 1, fade = 0.15) {
+    loop(name, r = 1, fade = 0.15, speed = null) {
+      if (impl.gait) name = impl.gait(name, speed);
       const k = impl.direct?.(name, false) || pickClip(H, name, impl.has);
       if (k && k !== key) { impl.play(k, fade); key = k; }
-      cur = name; rate = impl.loopRate ? impl.loopRate(k, r) : r;
+      cur = name; rate = impl.loopRate ? impl.loopRate(k, r, speed) : r;
     },
     /** a one-shot by its model clip key (the get-up), fitted to `dur` seconds */
     playKey(k, dur = 0, fade = 0.12) { impl.play(k, fade); key = k; cur = k; const len = impl.len(k) || 0.6; rate = dur > 0 ? Math.min(4, Math.max(0.5, len / dur)) : 1; },
@@ -165,7 +166,7 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low' } = {})
   let x = null, hits = 0;
   try {
     x = await addAnims(t);
-    if (spec.dual && t.worn.mainhand && !t.worn.offhand) x.offhandCopy(true);   // a blade in the off hand: the main one mirrored
+    if (spec.dual && t.worn.mainhand && !t.worn.offhand) x.offhandCopy(true);   // a blade with no Tabard off-hand item: the main one mirrored
     loadStrokes();
     const k0 = kindsOf(t.worn.mainhand, t.worn.offhand, kit.H.items, !!spec.dual);
     await x.warm(['run', 'hit2', 'fall']);
@@ -183,7 +184,11 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low' } = {})
     },
     strike: k => (x && EXTRA[k] ? STROKES[k]?.contact ?? null : null),
     // the new run is planned at x.runSpeed m/s: the game's run rate (speed / 6) becomes speed / that, so the feet keep pace
-    loopRate: (k, r) => (x && k === 'run' ? Math.min(3, r * 6 / x.runSpeed) : r),
+    // the new walk (Tabard P1b, heel-toe, feet planted) likewise at the ground speed / x.walkSpeed; faster than 1.7× its
+    // own speed (~2.5 m/s — the heroes' 4.2 m/s walk is a brisk one) the walk would need 200+ steps a minute, so the
+    // hero jogs: the new run at that ground speed (its rate from the speed, not from the walk's rate)
+    gait: (name, speed) => (x && name === 'walk' && speed > 1.7 * x.walkSpeed && x.clipFor('run') ? 'run' : name),
+    loopRate: (k, r, speed) => (x && k === 'run' ? Math.min(3, speed > 0.05 ? speed / x.runSpeed : r * 6 / x.runSpeed) : x && k === 'walk' && speed > 0.05 ? Math.max(0.5, Math.min(1.7, speed / x.walkSpeed)) : r),
     len: () => t.duration(),
     play: (k, fade) => t.play(k, fade),
     update: dt => t.update(dt),

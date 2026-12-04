@@ -64,8 +64,8 @@ export function tabardFromLook(H, look = {}) {
   // one item per slot (the last listed wins, as Tabard would)
   const bySlot = new Map(); for (const id of out) bySlot.set(items[id].slot, id);
   const res = { body, items: [...bySlot.values()], look: faceLook(look) };
-  // a second blade in the off hand (the Duelist's knife): Tabard has no off-hand blades, so hd.js mirrors the main weapon
-  // into the left hand and the moves become two-blade ones (hd-clips.js)
+  // a second blade in the off hand (the Duelist's knife) is its own Tabard off-hand item ('off:<id>', heroes.offhand);
+  // only when none of those exists does hd.js mirror the main weapon into the left hand; the moves become two-blade ones
   if (!off && look.offhand?.id && (T.offhandBlades || []).includes(look.offhand.id)) res.dual = true;
   // the hero's banner (saved look preset; js/render/tabard-look.js): its short code + the pieces that show it
   if (typeof look.banner === 'string' && look.banner) {

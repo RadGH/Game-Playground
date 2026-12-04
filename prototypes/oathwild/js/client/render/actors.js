@@ -24,7 +24,7 @@ const lookKeyOf = look => { if (!look) return 'null'; const { showHelm, showCape
 import { attachRider } from '../../../../../faunakit/js/rider.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 import { EXTRA } from '../../../../../avatar-3d/tabard/js/anims-catalog.js';
-import { giveExtras, rewarm, setDual, hitClip, blockClip, rideClip, runRate, strokeOf, BOW_FROM } from './hero-anims.js';
+import { giveExtras, rewarm, setDual, hitClip, blockClip, rideClip, runRate, walkRate, gaitFor, strokeOf, BOW_FROM } from './hero-anims.js';
 
 const HAIRS = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'ponytail', 'bun', 'braids', 'spiky', 'curly', 'afro', 'mohawk', 'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
 const HAIR_COLOURS = ['#2a1d14', '#3b2618', '#5a3a22', '#7a4f2a', '#a8733c', '#d2a35c', '#e8d29a', '#9a3a22', '#c8c3ba', '#6a6a72'];
@@ -283,7 +283,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     });
   }
 
-  /** A weapon (not a shield, not magic) in the off hand: two blades (hero-anims setDual mirrors the main one). */
+  /** A weapon (not a shield, not magic) in the off hand: two blades (the hero's own off-hand weapon; hero-anims setDual). */
   const dualOf = info => { const o = info?.gear?.offhand; return !!(o && !o.sh && o.c && o.c !== 'magic'); };
   /** The server sends gear as { slot: { b, s, c, sh, two } } — enough for the worn look. */
   function pseudoGear(g = {}) {
@@ -370,10 +370,12 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       const h = a.mountBody; if (h) { const hw = speed < 0.35 ? 'idle' : speed < 5 ? 'walk' : 'run'; if (h.clip !== hw) h.play(hw, 0.2); }
     }
     if (want === 'sprint' && !b.isTabard) want = 'run';
+    if (!a.mounted && !a.swimming && !a.formBody) want = gaitFor(b, speed, want);   // a brisk walk is a jog (the new walk keeps its feet planted up to ~2.5 m/s)
     if (a.swimming && b.isTabard && !a.formBody) want = speed < 0.35 ? 'Swim_Idle_Loop' : 'Swim_Fwd_Loop';   // the animation library's own swim clips
     if (a.clip !== want) { b.play(want, 0.22); a.clip = want; }
     // the new run at the ground speed it is drawn moving (feet planted: Tabard plans it at x.runSpeed)
     if (want === 'run' && b._extra?.current === 'run') b._extra.setCurrentRate(runRate(b, speed));
+    if (want === 'walk' && b._extra?.current === 'walk') b._extra.setCurrentRate(walkRate(b, speed));   // the new walk too (Tabard P1b)
   }
 
   /** Hold a looping clip (a townsperson's work routine, a villager chatting at a stall); one-shot reactions still win. */

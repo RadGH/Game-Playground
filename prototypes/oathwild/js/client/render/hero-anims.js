@@ -6,6 +6,7 @@
 //            (avatar-3d/tabard/data/anims/strokes.json), so render/swings.js times the clip and its trail from that.
 //   spells   the move's clip by what is held: a wand flick, a staff cast, an orb or tome cast; a heavy blow, a spin
 //   run      the new whole-body run, played at ground speed / its planned speed (no sliding feet)
+//   walk     the new grounded walk (Tabard P1b: heel-toe roll, whole body), at ground speed / its planned speed too
 //   hits     a second stagger beside the library's; a downed hero falls and gets back up when revived
 //   riding   ride / rideGallop on the horse instead of the chair pose
 //   emotes   js/game/emotes.js (the ☰ menu's Emotes window, G)
@@ -27,8 +28,10 @@ let D = null;
 /** What the Tabard body holds, as attack kinds: { main, off, chain } */
 export const heldKinds = t => kindsOf(t.worn.mainhand, t.worn.offhand || (t._ow?.dual ? t.worn.mainhand : null), D?.items.items);
 /**
- * A weapon in the off hand (two blades): Tabard has no off-hand blades, so the main-hand weapon is mirrored into the
- * left hand (anims-extra offhandCopy) and the chain becomes the paired one (dualR / dualL / crossSlash).
+ * A weapon in the off hand (two blades): the hero holds its own off-hand weapon (gear.js tabardItems: Tabard's
+ * 'off:<id>' items, P1a 2026-12-03) and the chain becomes the paired one (dualR / dualL / crossSlash). Only when the
+ * Tabard body has nothing in the off hand (an unknown weapon) is the main-hand weapon mirrored into the left hand
+ * (anims-extra offhandCopy), as before.
  */
 export function setDual(t, on) {
   if (!t?._extra || !t._ow) return;
@@ -75,3 +78,9 @@ export function blockClip(t) { const x = t?._extra; return x && heldKinds(t).off
 export function rideClip(t, speed) { const x = t?._extra; const c = speed > 5 ? 'rideGallop' : 'ride'; return x && x.clipFor(c) ? c : x && x.clipFor('ride') ? 'ride' : 'sit'; }
 /** Play speed for the new run at this ground speed (m/s). */
 export function runRate(t, speed) { const v = t?._extra?.runSpeed || 3.1; return Math.max(0.6, Math.min(2.4, speed / v)); }
+/** Play speed for the new walk (Tabard P1b: feet planted, planned at x.walkSpeed) at this ground speed (m/s). */
+export function walkRate(t, speed) { const v = t?._extra?.walkSpeed || 1.45; return Math.max(0.5, Math.min(WALK_MAX, speed / v)); }
+/** Faster than WALK_MAX × the walk's own speed (~2.5 m/s) a hero breaks into the new run (a jog at that speed): the
+ *  walk would need ~200+ steps a minute to keep its feet planted. */
+export const WALK_MAX = 1.7;
+export function gaitFor(t, speed, want) { const x = t?._extra; return want === 'walk' && x?.walkSpeed && speed > WALK_MAX * x.walkSpeed && x.clipFor('run') ? 'run' : want; }

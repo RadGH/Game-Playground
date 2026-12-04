@@ -26,6 +26,7 @@ import { loadBrandAreas, prepareProp, prepareBody, crestLayout, brandMaterial, b
 import { normalizeBanner } from './banner.js';
 import { applyTraits, faceCoverOf } from './traits.js';
 import { overrideResolver, overrideTag } from './asset-overrides.js';
+import { weaponKind } from './anims-catalog.js';
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -41,9 +42,9 @@ const GRIP_SLOT = { palm_r: 'mainhand', palm_l: 'mainhand', forearm_l: 'offhand'
 
 export async function loadTabardData() {
   if (!DATA) DATA = (async () => {
-    const [regions, items, props, sockets, brands, traits] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
+    const [regions, items, props, sockets, brands, traits, gripFit] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
       .map(p => fetch(at(p)).then(r => r.json())).concat(loadBrandAreas().catch(() => ({ props: {}, chest: {} })),
-        fetch(at('data/item-traits.json')).then(r => r.json()).catch(() => ({}))));
+        fetch(at('data/item-traits.json')).then(r => r.json()).catch(() => ({})), fetch(at('data/grip-fit.json')).then(r => r.json()).catch(() => ({}))));
     applyTraits(items, props.props, traits);
     // every held fal item becomes a Tabard item 'fal:<id>' (new fal weapons show up with no change here); an item in
     // data/items.json with `fal: '<id>'` names one explicitly (its own name / slot win). A missing catalog is fine.
@@ -56,9 +57,28 @@ export async function loadTabardData() {
     for (const [id, f] of Object.entries(fal.items)) {
       if (!named.has(id)) items.items['fal:' + id] = { slot: GRIP_SLOT[f.grip], name: f.name, fal: id, auto: true };
     }
-    return { regions, items, props: props.props, sockets, fal, brands };
+    addOffhandItems(items.items);
+    return { regions, items, props: props.props, sockets, fal, brands, gripFit };
   })();
   return DATA;
+}
+
+// ---- off-hand weapons (P1a, 2026-12-03): every one-handed sword, dagger, axe or mace (Tabard props and fal items) is also
+// an off-hand item 'off:<id>' — the same model held in the LEFT fist, placed as the mirror image of the right-hand grip
+// (attach(): offhandSockets). Massive / two-handed / noDualWield weapons are not. The dual-wield clips aim it as the
+// off-hand blade (js/anims-extra.js, hands 'dual'); a game equips 'off:<its main-hand id>' in the offhand slot.
+export const OFFHAND_KINDS = new Set(['sword', 'dagger', 'haft']);
+export const offhandId = id => (id ? 'off:' + id : null);
+export function canOffhand(id, it) {
+  if (!it || it.slot !== 'mainhand' || it.massive || it.noDualWield || it.hold === 'pole' || it.hairStyle) return false;
+  return OFFHAND_KINDS.has(weaponKind(id, it.name));
+}
+function addOffhandItems(items) {
+  for (const [id, it] of Object.entries(items)) {
+    if (!canOffhand(id, it) || items['off:' + id]) continue;
+    items['off:' + id] = { slot: 'offhand', name: it.name, offOf: id, auto: true, ...(it.attach ? { attach: it.attach } : {}), ...(it.fal ? { fal: it.fal } : {}),
+      ...(it.gripShift != null ? { gripShift: it.gripShift } : {}), ...(it.shrinkAbove ? { shrinkAbove: it.shrinkAbove } : {}), ...(it.wip ? { wip: true } : {}), ...(it.material ? { material: it.material } : {}) };
+  }
 }
 
 // item traits (materials, face covers): js/traits.js (no three.js, node tests read it)
@@ -265,7 +285,7 @@ function shrinkAbove(geo, y0, k) {
 }
 
 // Clips where a staff / two-hander is simply carried (the holding pose applies); swings, casts, falls keep the clip's own arm.
-const HOLD_CLIPS = /^(Idle_Loop|Walk_Loop|Jog_Fwd_Loop|Sprint_Loop|Idle_Talking_Loop|Walk_Formal_Loop|Crouch_Idle_Loop|Crouch_Fwd_Loop)$/;
+const HOLD_CLIPS = /^(tbx_walk|Idle_Loop|Walk_Loop|Jog_Fwd_Loop|Sprint_Loop|Idle_Talking_Loop|Walk_Formal_Loop|Crouch_Idle_Loop|Crouch_Fwd_Loop)$/;
 // Legs a tabard flap keeps clear of: [from bone, to bone, radius there, radius at the end]
 const FLAP_LEGS = [['thigh_l', 'calf_l', 0.085, 0.06], ['calf_l', 'foot_l', 0.055, 0.04], ['thigh_r', 'calf_r', 0.085, 0.06], ['calf_r', 'foot_r', 0.055, 0.04]];
 
@@ -578,9 +598,10 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         // the upper arm) — the pole grip and the holding pose (update), unless the item says otherwise
         if (it.hold == null && (len >= 1.2 || below / len >= 0.3)) pole = true;
       }
-      const socks = fi ? D.sockets[body]?._grips?.[pole && fi.grip === 'palm_r' && D.sockets[body]?._grips?.pole_r ? 'pole_r' : fi.grip]
+      let socks = fi ? D.sockets[body]?._grips?.[pole && fi.grip === 'palm_r' && D.sockets[body]?._grips?.pole_r ? 'pole_r' : fi.grip]
         : D.sockets[body]?.[pid];
       if (!socks) continue;
+      if (it.offOf) { socks = offhandSockets(socks, pg.scene); pole = false; }   // P1a: the right-hand grip mirrored into the left fist
       if (slot === 'mainhand') holdPole = pole;
       for (const s of socks) {
         const bone = bones[s.bone]; if (!bone) continue;
@@ -645,6 +666,46 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (slot === 'mainhand' && !list.length) holdPole = false;
     attached[slot] = list; hairRule(); hideRule(); capeRule();
     if (sheathed && (slot === 'mainhand' || (slot === 'offhand' && !isShieldItem(id)))) for (const h of list) stowOne(h, slot);   // #214: a weapon put on while sheathed goes to its sheath
+  }
+
+  // ---- P1a: a one-handed weapon in the off hand. Its right-hand socket S (in hand_r's frame) mirrored into hand_l:
+  //   L = Bl⁻¹ · Mx · Br · S · F · Rc
+  // Br / Bl = the hands' REST frames (mirror images of each other, so the handle sits in the left fist exactly as in the
+  // right one — the left fist is the right fist mirrored), Mx = the left-right mirror, F = a flip of the item's own
+  // thickness axis (the blade, the axe's bit and the handle are the mirror image of the right hand's; the model itself is
+  // not turned inside out), Rc = a turn about the grip point (the fist's middle, so the handle stays in the fist) that
+  // makes the weapon stand as the mirror image of the right hand's in the library idle — the idle holds the left wrist
+  // turned differently from the right, and a plain mirror laid the left blade across the chest. data/grip-fit.json
+  // `<body>.offhand` (tests/qa-grip.mjs --fit) then moves the grip to the middle of the left fist.
+  let offRig = null;
+  function handFrames(pose) {
+    const keep = new Map();
+    for (const b of Object.values(bones)) keep.set(b, b.quaternion.clone());
+    if (pose) for (const tr of pose.tracks) { const [bn, pr] = tr.name.split('.'); if (pr === 'quaternion' && bones[bn]) bones[bn].quaternion.fromArray(tr.values, 0).normalize(); }
+    else bodyMesh.skeleton.pose();
+    group.updateMatrixWorld(true);
+    const G = group.matrixWorld.clone().invert(), out = { r: G.clone().multiply(bones.hand_r.matrixWorld), l: G.clone().multiply(bones.hand_l.matrixWorld) };
+    for (const [b, q] of keep) b.quaternion.copy(q);
+    group.updateMatrixWorld(true);
+    return out;
+  }
+  function offhandSockets(socks, scene) {
+    if (!offRig) {
+      const mx = new THREE.Matrix4().makeScale(-1, 1, 1);
+      offRig = { mx, rest: handFrames(null), idle: handFrames(A.clips.find(c => c.name === 'Idle_Loop')) };
+    }
+    const bb = new THREE.Box3().setFromObject(scene), sz = bb.getSize(new THREE.Vector3());   // file Y-up: X = holder X, Z = holder -Y
+    const F = sz.x <= sz.z ? new THREE.Matrix4().makeScale(-1, 1, 1) : new THREE.Matrix4().makeScale(1, -1, 1);
+    const fit = D.gripFit?.[body]?.offhand, T = fit ? new THREE.Matrix4().makeTranslation(fit[0], fit[1], 0) : null;
+    const mirrorIn = (H, S) => H.l.clone().invert().multiply(offRig.mx).multiply(H.r).multiply(S).multiply(F);
+    return socks.filter(s => s.bone === 'hand_r').map(s => {
+      const S = new THREE.Matrix4().fromArray(s.matrix);
+      const m = mirrorIn(offRig.rest, S), want = mirrorIn(offRig.idle, S);
+      const q = new THREE.Quaternion().setFromRotationMatrix(m.clone().invert().multiply(want).extractRotation(new THREE.Matrix4().copy(m.clone().invert().multiply(want))));
+      m.multiply(new THREE.Matrix4().makeRotationFromQuaternion(q));
+      if (T) m.multiply(T);
+      return { bone: 'hand_l', matrix: m.toArray() };
+    });
   }
 
   // Capes slide over worn shoulder guards (capes 2026-12-03): each pauldron holder becomes a sphere collider for the
@@ -938,6 +999,12 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     get look() { return curLook; },
     /** A Chibi 2.6 look (see above); null = the body's default look. */
     async setLook(look) { curLook = look; await applyLook(); },
+    /** Face expressions (P1c, js/face.js EXPRESSIONS): 'neutral' | 'smile' | 'angry' | 'surprised' | 'sad' | 'closed';
+     *  { talk: true } opens and closes the mouth like speech until talk: false. Emotes set their own (anims-extra). */
+    setExpression(name, opts = {}) { layers.face?.setExpression?.(name, opts); },
+    setTalking(on) { layers.face?.setTalking?.(on); },
+    get expression() { return layers.face?.expression || 'neutral'; },
+    get talking() { return !!layers.face?.talking; },
     layers,
     update(dt) {
       // three.js only writes a bone when the blended clip value CHANGED since the last frame. A clip held on its last

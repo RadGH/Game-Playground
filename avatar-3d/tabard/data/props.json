@@ -19457,6 +19457,215 @@
    "reskinOf": "helm_nasal",
    "round": "armour-sets-3-2026-12-03",
    "set": "banneret"
+  },
+  "hood_wanderer_wool": {
+   "name": "Pilgrim's Wool Hood",
+   "kind": "hood",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "peak"
+    ]
+   },
+   "look": "a deep blue cloth traveller's hood with a broad gold-embroidered trim band around the face opening, soft folds, the inside of the hood dark shadowed blue, a pointed peak hanging at the back, the bottom edge falling onto the neck and shoulders. The face opening is empty (no face)",
+   "place": {
+    "anchor": "head"
+   },
+   "reskinOf": "hood_wanderer"
+  },
+  "pauldrons_pilgrim_wool": {
+   "name": "Pilgrim Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "roll"
+    ],
+    "scale": 0.94
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 20,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a road pilgrim's shoulder mantle: a small upper cap of cream undyed wool with a small gold scallop shell stitched on it, over a wider lower cap of deep blue wool with a gold-embroidered trim band, a thick cream wool roll round its lower edge",
+   "set": "pilgrim",
+   "reskinOf": "pauldrons_pilgrim"
+  },
+  "bracers_pilgrim_wool": {
+   "name": "Pilgrim Bindings",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide arm guard of worn brown leather wrapped over cream wool, laced up the outer side with blue cord, a small brass scallop shell stitched on the top",
+   "set": "pilgrim",
+   "fitWidth": true,
+   "reskinOf": "bracers_pilgrim"
+  },
+  "glovecuff_pilgrim_wool": {
+   "name": "Pilgrim Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a traveller's glove: worn brown leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, blue stitching on it, a cream wool lining showing at the rolled wide edge",
+   "set": "pilgrim",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_pilgrim"
+  },
+  "bootcuff_pilgrim_wool": {
+   "name": "Pilgrim Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "strap"
+    ],
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a worn brown leather travelling boot: the plain brown shaft is fitted round the leg with a deep blue cloth wrap and a small brass buckle; above, the same leather turns down in a wide flared cuff widest at its top, with cream wool lining showing at the rolled top edge",
+   "set": "pilgrim",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "bootcuff_pilgrim"
+  },
+  "helm_visor_gunmetal": {
+   "name": "Ironjaw Visored Helm",
+   "kind": "helm",
+   "texture": 512,
+   "build": {
+    "shape": "helm_open",
+    "parts": []
+   },
+   "look": "a rounded knight's bascinet of bright steel with a pointed crown, and a hinged visor shut over the face: the visor juts forward into a blunt snout with two dark eye slits across the top and rows of small breathing holes below, brass hinge bolts on each side, a gold-trimmed edge band around the bottom of the helm",
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "fitWidth": true,
+   "reskinOf": "helm_visor"
+  },
+  "pauldrons_ironjaw_gunmetal": {
+   "name": "Ironjaw Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "ridge",
+     "guard"
+    ],
+    "scale": 1.05
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a knight's shoulder guard of bright polished steel: a domed top plate with a raised ridge over it and an upright guard plate on its neck side, a snarling brass hound's head embossed on its outer face, two overlapping steel lames below, brass hinge bolts and brass-trimmed rolled edges, black lining at the inner edge",
+   "set": "ironjaw",
+   "reskinOf": "pauldrons_ironjaw"
+  },
+  "bracers_ironjaw_gunmetal": {
+   "name": "Ironjaw Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "studs"
+    ],
+    "thick": 0.011
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a bright steel vambrace with a raised ridge down the back, brass rivets and brass-trimmed edges, black leather lining showing at the ends",
+   "set": "ironjaw",
+   "fitWidth": true,
+   "reskinOf": "bracers_ironjaw"
+  },
+  "glovecuff_ironjaw_gunmetal": {
+   "name": "Ironjaw Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: bright polished steel fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled brass trim on the wide end, black lining",
+   "set": "ironjaw",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "reskinOf": "glovecuff_ironjaw"
+  },
+  "bootcuff_ironjaw_gunmetal": {
+   "name": "Ironjaw Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a bright polished steel shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled brass trim and a row of brass rivets just below it",
+   "set": "ironjaw",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "ironjaw",
+    "box": "leg_lower_l",
+    "k": 0.8
+   },
+   "reskinOf": "bootcuff_ironjaw"
   }
  }
 }

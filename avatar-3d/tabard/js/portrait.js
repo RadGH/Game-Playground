@@ -11,7 +11,9 @@
 // Options (all optional, a preset fills the rest): w, h (CSS px of the picture), scale (pixel density, default 2),
 //   crop: 'face' | 'head' | 'bust', yaw (degrees: + = the camera to the character's left), tilt (degrees: + = from
 //   above), fov (degrees), zoom (1 = the crop fits; 1.2 = 20% closer), lift (metres: frame centre up/down),
-//   frame: 'gilded' | 'round' | 'plate' | 'none', background: [top, bottom] colours, out: a canvas to draw into.
+//   frame: 'gilded' | 'round' | 'plate' | 'none', background: [top, bottom] colours, out: a canvas to draw into,
+//   expression: 'smile' | 'angry' | 'surprised' | 'sad' | 'closed' | 'neutral' (js/face.js EXPRESSIONS; the face shows
+//   it for this picture only), mouthOpen: 0–1 (a talking frame).
 //   rig.measure(tabard, opts) → the frame it uses ({ top, bottom, height, width, centre }, metres) — tests check helmets fit.
 //
 // The character is drawn where it stands (its own scene for the moment of the picture: the group is lent to it and put
@@ -127,6 +129,8 @@ export function createPortraitRig({ THREE, renderer = null } = {}) {
     const O = opts(o), R = gl();
     const W = Math.max(8, Math.round(O.w * O.scale)), H = Math.max(8, Math.round(O.h * O.scale));
     const parent = t.group.parent, idx = parent ? parent.children.indexOf(t.group) : -1;
+    // P1c: a face for this picture only (expression + mouth open 0–1), put back after
+    const undoFace = (O.expression || O.mouthOpen) && t.layers?.face?.freeze ? t.layers.face.freeze(O.expression || t.expression || 'neutral', O.mouthOpen || 0) : null;
     scene.add(t.group);
     try {
       const C = measure(t, O), { dir } = C.basis;
@@ -159,6 +163,7 @@ export function createPortraitRig({ THREE, renderer = null } = {}) {
       R.setRenderTarget(was.rt); R.setClearColor(was.clear, was.alpha); R.autoClear = was.auto; if (R.xr) R.xr.enabled = was.xr;
       return compose(px, W, H, O);
     } finally {
+      undoFace?.();
       if (parent) { parent.add(t.group); const a = parent.children; a.splice(a.indexOf(t.group), 1); a.splice(idx, 0, t.group); }
       else scene.remove(t.group);
     }

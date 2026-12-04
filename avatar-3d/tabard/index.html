@@ -262,7 +262,7 @@
     </div>
 
     <!-- Avatar (round G, G12): the character in a portrait frame (js/portrait.js — games use the same module).
-         ?ap=dialog|party|nameplate ?aset=<set>|look ?ahelm=<head item>|none ?abody= ?ayaw= ?atilt= ?afov= ?azoom= ?acrop= ?aframe= ?agrid=1 -->
+         ?ap=dialog|party|nameplate ?aset=<set>|look ?ahelm=<head item>|none ?abody= ?ayaw= ?atilt= ?afov= ?azoom= ?acrop= ?aframe= ?agrid=1 ?aexpr=<expression> ?amouth=closed|half|open|talk -->
     <div class="tb-pane" data-pane="avatar">
       <section class="tb-card">
         <h2>Portrait</h2>
@@ -277,6 +277,13 @@
         <div class="tb-chips"><button class="tb-chip" id="av-grid">Every set</button><button class="tb-chip" id="av-save">Save picture</button></div>
       </section>
       <section class="tb-card">
+        <h2>Face</h2>
+        <div class="tb-chips" id="av-expr" aria-label="Expression"></div>
+        <h3 class="tb-sub">Mouth</h3>
+        <div class="tb-chips" id="av-mouth" aria-label="Mouth"></div>
+        <p class="tb-note">Talking opens and closes the mouth like speech, as a game shows it while a line is spoken.</p>
+      </section>
+      <section class="tb-card">
         <h2>Fine-tune</h2>
         <label class="tb-range">Turn <output id="av-yaw-out"></output><input type="range" id="av-yaw" min="-70" max="70" step="1"></label>
         <label class="tb-range">Tilt <output id="av-tilt-out"></output><input type="range" id="av-tilt" min="-20" max="35" step="1"></label>
@@ -287,7 +294,6 @@
         <h3 class="tb-sub">Frame</h3>
         <div class="tb-chips" id="av-frame"></div>
         <div class="tb-chips tb-gap"><button class="tb-chip" id="av-reset">Back to this size's settings</button></div>
-        <p class="tb-note">Expressions: the face has none yet (it blinks); the portrait shows the calm face.</p>
       </section>
     </div>
   </aside>

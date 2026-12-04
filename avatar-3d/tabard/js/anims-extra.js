@@ -7,7 +7,8 @@
 //   t.play('slash');                     // any name in EXTRA (js/anims-catalog.js) or a library clip (CLIPS)
 //   await x.preload(['slash', 'bow']);   // optional: fetch the Chibi source files first (otherwise play() fetches, then plays)
 //
-// `run` plays the new run once the extras are added; the library run is still there as `runOld`.
+// `run` plays the new run once the extras are added; the library run is still there as `runOld`. The same for `walk`
+// (P1b, js/anims-walk.js: a grounded walk, no sliding feet) and the library's `walkOld`.
 //
 // HOW A CLIP IS MADE (at play time, once per body and per pair of things in the hands; ~10-60 ms each; no Blender):
 //   source     data/anims/chibi-<kit>.json: Chibi's own clips, sampled on a real Chibi 2.6 rig holding that kit's kind of
@@ -33,10 +34,11 @@ import { fitCapsules } from './cloth.js';
 import { loadTabardData, itemPropKeys } from './tabard.js';
 import { EXTRA, TONES, stanceFor } from './anims-catalog.js';
 import { buildRun, RUN } from './anims-run.js';
+import { buildWalk, WALK } from './anims-walk.js';
 import { bowPlan, BOW } from './anims-bow.js';
 import { buildStance, STANCES } from './anims-stance.js';
 import { buildStrike, STRIKES } from './anims-strike.js';
-export { EXTRA, RUN, BOW };
+export { EXTRA, RUN, WALK, BOW };
 
 const TABARD = new URL('../', import.meta.url);
 const DEG = Math.PI / 180;
@@ -144,6 +146,8 @@ function ik2(W, S, a, b, c, target, pole, hingeLocal) {
 }
 
 // ------------------------------------------------------------------------------------------------ the module
+/** Emotes that show a face (P1c): clip → [expression, talking]. Any other clip puts the chosen expression back. */
+export const EMOTE_FACE = { cheer: ['smile'], laugh: ['smile', true], wave: ['smile'], clap: ['smile'], dance2: ['smile'], bowGreet: ['smile'], sleep: ['closed'], pray: ['closed'] };
 export async function addAnims(t, opts = {}) {
   if (t._extra) return t._extra;
   const [lib, D] = await Promise.all([libData(), loadTabardData()]);
@@ -400,15 +404,19 @@ export async function addAnims(t, opts = {}) {
   const CAPS = fitCapsules(S.body, [['pelvis', 'spine_01'], ['spine_01', 'spine_02'], ['spine_02', 'spine_03'], ['thigh_l', 'calf_l'], ['thigh_r', 'calf_r']]);
   const capsIn = W => CAPS.map(c => ({ a: c.a.clone().applyQuaternion(W[c.bone].q).add(W[c.bone].p), b: c.b.clone().applyQuaternion(W[c.bone].q).add(W[c.bone].p), r: c.r }));
   const segD = (p, a, b) => { const ab = b.clone().sub(a), u = THREE.MathUtils.clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1); return p.distanceTo(a.clone().addScaledVector(ab, u)); };
-  const depth = (W, pts, pad = 0) => { const cs = capsIn(W); let d = 0; for (const p of pts) for (const c of cs) d = Math.max(d, c.r + pad - segD(p, c.a, c.b)); return d; };
-  function clearArm(W, side, pointsOf, pad = 0, maxDeg = 24) {
+  // + the head (dual wield, P1a: a pommel came down into the head in the cross cut's wind-up)
+  const capsHead = W => capsIn(W).concat({ a: W.neck_01.p.clone(), b: W.Head.p.clone().add(V(0, 0.13, 0.02)), r: 0.11 });
+  const depth = (W, pts, pad = 0, caps = capsIn) => { const cs = caps(W); let d = 0; for (const p of pts) for (const c of cs) d = Math.max(d, c.r + pad - segD(p, c.a, c.b)); return d; };
+  function clearArm(W, side, pointsOf, pad = 0, maxDeg = 24, caps = capsIn) {
     const out = side === 'r' ? -1 : 1, ub = 'upperarm_' + side;
-    let d = depth(W, pointsOf(W), pad);
-    for (let k = 0; k < maxDeg / 3 && d > 0.004; k++) { S.setBone(W, ub, Q().setFromAxisAngle(V(0, 0, 1), out * 3 * DEG).multiply(W[ub].q)); d = depth(W, pointsOf(W), pad); }
+    let d = depth(W, pointsOf(W), pad, caps);
+    for (let k = 0; k < maxDeg / 3 && d > 0.004; k++) { S.setBone(W, ub, Q().setFromAxisAngle(V(0, 0, 1), out * 3 * DEG).multiply(W[ub].q)); d = depth(W, pointsOf(W), pad, caps); }
     return d;
   }
   const holderWorld = (W, side, w) => { const hq = W['hand_' + side].q, hp = W['hand_' + side].p; return { q: hq.clone().multiply(w.q), p: w.pos.clone().applyQuaternion(hq).add(hp), s: w.scale }; };
   const weaponPts = (side, w) => W => { const H = holderWorld(W, side, w); return w.pts.map(p => p.clone().multiplyScalar(H.s).applyQuaternion(H.q).add(H.p)); };
+  // the end below the fist (a pommel, a dagger's butt): weaponPts leaves out the 13 cm round the grip
+  const buttPts = (side, w) => W => { const H = holderWorld(W, side, w); return [0.6, 1].map(k => V(0, 0, w.butt * k).multiplyScalar(H.s).applyQuaternion(H.q).add(H.p)); };
   const forearmPts = side => W => { const e = W['lowerarm_' + side].p, h = W['hand_' + side].p; return [0.35, 0.7, 1].map(k => e.clone().lerp(h, k)); };
   const gripOffset = side => (side === 'r' ? V(-0.034, 0.0765, 0.010) : V(0.034, 0.0765, 0.010));
   const PALM_L = new THREE.Matrix4().fromArray([0, 0.75283, 0.70228, 0, -1.02915, 0.01942, -0.02082, 0, -0.02848, -0.70201, 0.75254, 0, 0.03399, 0.0765, 0.01002, 1]);
@@ -537,6 +545,11 @@ export async function addAnims(t, opts = {}) {
     const fps = duration <= 1.3 ? 60 : 30, N = Math.round(duration * fps), poses = [];
     const hold = file.rig.hold || {};
     const edgeOf = (g, e) => e === '-z' ? g.z.clone().negate() : e === '-x' ? g.x.clone().negate() : g.x;
+    // P1a dual wield with two real blades: Chibi's ready pose hangs both straight down along the shins (where the trunk
+    // capsules do not reach) — a blade pointing steeply down is tipped forward, ahead of the feet
+    const dual = hands === 'dual';
+    // (and out to its own side, clear of a thigh stepping forward)
+    const dualDown = (d, side) => { if (!dual || !d) return d; const k = ss(-d.y / d.length(), 0.3, 0.9); return k > 0 ? d.clone().normalize().add(V((side === 'l' ? 0.45 : -0.45) * k, 0.3 * k, 0.8 * k)).normalize() : d; };
     delete prevHand.r; delete prevHand.l; delete prevHand.offL;
     // where the off hand takes the handle: spec.gap metres from the main fist along the weapon (a great sword: just
     // below it, toward the pommel; a spear or staff: well up the shaft; a crossbow: under the front). Chibi's own off hand
@@ -585,8 +598,11 @@ export async function addAnims(t, opts = {}) {
           // back through the palm (owner round G: "the right hand turns inside out and backwards")
           const fore = W.hand_r.p.clone().sub(W.lowerarm_r.p).normalize(), up = V(0, 1, 0).addScaledVector(fore, -fore.y);
           m.wristR = aimWeapon(W, 'r', { ...wr, rollCost: 0.2 }, fore.clone().add(V(0, 0.15, 0.1)).normalize(), up.lengthSq() > 1e-6 ? up : V(0, 0, 1), 45 * DEG, false);
-        } else m.wristR = hold.right === 'crossbow' ? aimWeapon(W, 'r', wr, grip.r.z, grip.r.x) : aimWeapon(W, 'r', wr, grip.r.down, edgeOf(grip.r, hold.edgeR));
-        m.clearR = clearArm(W, 'r', forearmPts('r'), 0.035); m.clearR = Math.max(m.clearR, clearArm(W, 'r', weaponPts('r', wr), 0));
+        } else m.wristR = hold.right === 'crossbow' ? aimWeapon(W, 'r', wr, grip.r.z, grip.r.x) : aimWeapon(W, 'r', wr, dualDown(grip.r.down, 'r'), edgeOf(grip.r, hold.edgeR));
+        // dual: the fist (and the hilt in it: weaponPts leaves out the 13 cm round the grip) kept 7 cm off the trunk — Chibi
+        // rests its off hand on the hip, which pressed the off-hand blade's hilt into it
+        m.clearR = clearArm(W, 'r', forearmPts('r'), dual ? 0.07 : 0.035, dual ? 36 : 24); m.clearR = Math.max(m.clearR, clearArm(W, 'r', weaponPts('r', wr), dual ? 0.015 : 0, dual ? 36 : 24));
+        if (dual) m.clearR = Math.max(m.clearR, clearArm(W, 'r', buttPts('r', wr), 0.03, 45, capsHead));
       }
       if (twoHanded && probe) {
         const H = holderWorld(W, 'r', wr), P = H.p.clone().addScaledVector(wr.long.clone().applyQuaternion(H.q), along);
@@ -616,7 +632,7 @@ export async function addAnims(t, opts = {}) {
           if (wEff < 0.999) for (const [n, q] of keep) { const ik = W[n].q.clone(); S.setBone(W, n, q.clone()); S.setBone(W, n, q.clone().slerp(ik, wEff)); }
         }
       }
-      if (wl) { m.wristL = aimWeapon(W, 'l', wl, grip.l.down, edgeOf(grip.l, hold.edgeL)); m.clearL = Math.max(clearArm(W, 'l', forearmPts('l'), 0.035), clearArm(W, 'l', weaponPts('l', wl), 0)); }
+      if (wl) { m.wristL = aimWeapon(W, 'l', wl, dualDown(grip.l.down, 'l'), edgeOf(grip.l, hold.edgeL)); m.clearL = Math.max(clearArm(W, 'l', forearmPts('l'), 0.07, 36), clearArm(W, 'l', weaponPts('l', wl), 0.015, 36), clearArm(W, 'l', buttPts('l', wl), 0.03, 45, capsHead)); }
       if (spec.reach) m.reach = reachHands(W, { pts }, spec.reach);
       // a free off arm (and empty hands) keep out of the hips and thighs
       if (!twoHanded || (m.wL ?? 0) < 0.5) m.clearL = Math.max(m.clearL || 0, clearArm(W, 'l', forearmPts('l'), 0.03, 18));
@@ -796,7 +812,7 @@ export async function addAnims(t, opts = {}) {
       let c = SHARED.get(sk);
       if (!c) {
         const t0 = performance.now();
-        c = name === 'run' ? buildRun(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : STRIKES[name] ? buildStrike(name, strikeCtx) : buildPorted(name);
+        c = name === 'run' ? buildRun(ctx) : name === 'walk' ? buildWalk(ctx) : name === 'bow' ? buildBow() : STANCES[name] ? buildStance(name, stanceCtx) : STRIKES[name] ? buildStrike(name, strikeCtx) : buildPorted(name);
         if (!c) return null;                       // a stance with nothing in the hand to hold
         BUILD_STATS.built++; BUILD_STATS.ms += performance.now() - t0;
         SHARED.set(sk, c); if (SHARED.size > 400) SHARED.delete(SHARED.keys().next().value);
@@ -822,7 +838,9 @@ export async function addAnims(t, opts = {}) {
   /** play a clip by name: an extra one (EXTRA), `runOld` (the library run) or any library clip */
   function play(name, fade = 0.2) {
     wanted = name; settled = null;
+    { const f = EMOTE_FACE[name]; t.layers?.face?.setEmoteExpression?.(f ? f[0] : null, f ? !!f[1] : false); }
     if (name === 'runOld') { current = null; return basePlay('run', fade); }
+    if (name === 'walkOld') { current = null; return basePlay('walk', fade); }
     if (name === 'idleOld') { current = null; return basePlay('idle', fade); }
     // standing with a bow, a crossbow, a two-hander, a staff or a spear: that weapon's idle (js/anims-stance.js)
     if (name === 'idle' || name === 'ready') {
@@ -847,7 +865,7 @@ export async function addAnims(t, opts = {}) {
   let rate = 1, settled = null;
   t.play = play;
   t.duration = () => current ? current.clip.duration : baseDuration();
-  Object.defineProperty(t, 'clip', { configurable: true, enumerable: true, get: () => current ? (current.asked || current.name) : (wanted === 'runOld' || wanted === 'idleOld' ? wanted : clipDesc.get.call(t)) });
+  Object.defineProperty(t, 'clip', { configurable: true, enumerable: true, get: () => current ? (current.asked || current.name) : (wanted === 'runOld' || wanted === 'walkOld' || wanted === 'idleOld' ? wanted : clipDesc.get.call(t)) });
   // which stance the hands call for now (null: the plain idle); re-checked each frame while standing, so a weapon put
   // in the hand, sheathed or drawn changes the idle without the game asking again
   let stanceKey = '', stanceMemo = ['', null];
@@ -936,6 +954,8 @@ export async function addAnims(t, opts = {}) {
     weaponInfo, skeleton: S, duration: name => clipFor(name)?.duration ?? 0,
     /** the ground speed (m/s) the new run is planned for on THIS body: play it at speed / runSpeed and the feet don't slide */
     runSpeed: RUN.speed * (S.len('thigh_r', 'calf_r') + S.len('calf_r', 'foot_r')) / 0.885,
+    /** the ground speed (m/s) the new walk (js/anims-walk.js, P1b) is planned for on THIS body: play it at speed / walkSpeed */
+    walkSpeed: WALK.speed * (S.len('thigh_r', 'calf_r') + S.len('calf_r', 'foot_r')) / 0.885,
     /** playback speed of the extra clip playing now (games: the run scaled to the ground speed, a swing to its blow) */
     setCurrentRate(k) { if (current) current.action.timeScale = rate * k; },
     /** jump the extra clip playing now to `sec` (a game starts the long bow clip near its draw) */

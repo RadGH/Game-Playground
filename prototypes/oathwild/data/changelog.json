@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-03-two-blades-walk",
+   "date": "2026-12-03",
+   "title": "Two real blades, a new walk and faces that react",
+   "items": [
+    "A sword, dagger, axe or mace in your off hand now shows as that weapon in your left hand, instead of a copy of your main weapon, and two-blade attacks swing both.",
+    "Heroes walk with planted feet: the heel lands, the foot rolls through and pushes off the toes, with the hips, shoulders and arms moving naturally. At a brisk pace they break into a jog.",
+    "Faces react: cheering, waving and dancing bring a smile, laughing shows an open laughing mouth, and sleeping or praying closes the eyes."
+   ]
+  },
+  {
    "id": "2026-12-03-smoother-swings",
    "date": "2026-12-03",
    "title": "Smoother swings and a steadier run",

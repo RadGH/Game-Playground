@@ -35,10 +35,11 @@ import { telegraphFill } from '../../rules/telegraphs.js';
 import { castSteps, channelSteps, castMoveShare } from '../../rules/casting.js';
 import { sheetOf } from '../../rules/sheet.js';
 import { npcAt, npcPresent, liveObjects, questStatus, npcCall, offersQuest, takesQuest } from '../../world/quests.js';
-import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
+import { STEP, BTN, UF, packButtons, VIEW_METRES } from '../../net/protocol.js';
+import { chestsGone } from '../../rules/loot.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
 import { fmt } from '../../../../../shared/format.js';
-import { usePlace, placeOf } from '../place.js';
+import { usePlace, placeOf, preparePlace } from '../place.js';
 import { revivable } from '../play/revive.js';
 import { EMOTE } from '../../game/emotes.js';
 
@@ -107,7 +108,9 @@ export async function show(app, { enter = null } = {}) {
   if (swings) actors.swingHook = swings.hook;
   // the kit's materials were compiled before the world's lights and fog were set: compile them again once the world is
   // up, so the first swing or spell of a fight builds no shader (lessons rule 29; swing-shots counts them)
-  setTimeout(() => { try { if (alive) fx.kit?.warm?.(); } catch { /* decoration */ } }, 3000);
+  // (view.warm, 2026-12-04: the kit's own warm() compiled the WHOLE scene for the screen — the wrong form, since the frame
+  // draws into the post effects' target — in one long frame; lag reports #245 / #261)
+  setTimeout(() => { try { if (alive && fx.kit?.root) view.warm(fx.kit.root); } catch { /* decoration */ } }, 3000);
   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf: rowFor, unitOf: id => S.units.get(id), handsOf, meId: () => S.meId, shakeOn: () => app.settings.shake !== false, swings });
   app.look = look; app.swings = swings;
   /** the hand of whoever stands where a bolt starts (the bolt is drawn from it) */
@@ -215,6 +218,13 @@ export async function show(app, { enter = null } = {}) {
     // chests that hold something for me, glowing in the colour of the best thing inside (report #172)
     if (m.cb) {
       S.chestBest = new Map(m.cb);
+      // an emptied chest is not drawn (and offers nothing) until it fills again (#253; js/rules/loot.js chestsGone)
+      const me = S.units.get(S.meId);
+      if (me) {
+        const gone = chestsGone(S.chestGone, placements.chests, S.chestBest, me, VIEW_METRES);
+        for (const c of placements.chests || []) { const h = app.worldView?.chestMeshes?.get(c.id); if (h) h.visible = !gone.has(c.id); }
+        S.chestGone = gone;
+      }
       app.lootBags?.syncChests((placements.chests || []).filter(c => S.chestBest.has(c.id)).map(c => ({ id: c.id, x: c.at[0], z: c.at[1], best: S.chestBest.get(c.id) || null })));
     }
     S.downLeft = m.dn?.left ?? S.downLeft;
@@ -585,7 +595,7 @@ export async function show(app, { enter = null } = {}) {
     for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, rarity: b.best, text: `Search ${b.name || 'the remains'}` }, b.x, b.z);
     for (const o of app.arenaUi?.spots() || []) add(o, o.x, o.z);       // the arena's bracket board (js/client/arena-ui.js)
     for (const n of S.npcs) add({ kind: 'talk', id: n.id, name: n.name, r: NPC_R, bias: 0, h: 1.85, text: `Talk to ${npcCall(book.npcs[n.id] || n)}` }, n.x, n.z);
-    for (const c of placements.chests) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, rarity: S.chestBest?.get(c.id) || null, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
+    for (const c of placements.chests) if (!S.chestGone?.has(c.id)) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, rarity: S.chestBest?.get(c.id) || null, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
     for (const o of S.liveObjects || []) { const ob = book.objects[o.object]; if (ob) add({ kind: 'use', id: o.object, name: ob.name, r: OBJ_R + 0.5, bias: -0.5, h: 1.2, text: `${o.kind === 'use' ? 'Use' : 'Search'} ${ob.name}` }, ob.at[0], ob.at[1]); }
     // open graves (Ashfield): dig in — a cache, a skeleton, or a named dead (story graves are quest objects instead)
     for (const g of W.graveyard?.openGraves || []) if (!g.object) add({ kind: 'grave', id: g.id, name: 'the open grave', r: OBJ_R, bias: 0.1, h: 0.5, text: 'Search the open grave' }, g.at[0], g.at[1]);

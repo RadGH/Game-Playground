@@ -60,7 +60,7 @@ export const ACTS = {
   node: [['cls', S, 32], ['node', S, 48]], path: [['cls', S, 32], ['path', S, 32]], talent: [['id', S, 48]], attr: [['key', S, 4]],
   equip: [['item', S, 64], ['slot', S, 16]], unequip: [['slot', S, 16]], destroy: [['item', S, 64]],
   bar: [['slot', N], ['spell', S, 48]],
-  buy: [['npc', S, 64], ['item', S, 64]], sell: [['npc', S, 64], ['item', S, 64]], repair: [['npc', S, 64], ['item', S, 64]],
+  buy: [['npc', S, 64], ['item', S, 64]], sell: [['npc', S, 64], ['item', S, 64], ['items', A, 80]], repair: [['npc', S, 64], ['item', S, 64]],
   // buy back what you sold this visit, for what you were paid; the shop window closed (the buy-back list goes) — #175
   buyback: [['npc', S, 64], ['item', S, 64]], 'shop-close': [['npc', S, 64]],
   horse: [['npc', S, 64]], respec: [['kind', S, 16]], enchant: [['item', S, 64], ['affix', S, 64]], disenchant: [['item', S, 64]],

@@ -1283,7 +1283,7 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
     for (const mv of [...movers.gates, ...movers.secrets, ...movers.levers]) if (mv.mesh) holder.add(mv.mesh);
     holder.add(flames, dust); if (shaft) holder.add(shaft);
     holder.updateMatrixWorld(true);
-    try { if (renderer.compileAsync) await renderer.compileAsync(holder, view.camera, scene); } catch { /* a warm-up only */ }
+    try { if (view.warm) await view.warm(holder); else if (renderer.compileAsync) await renderer.compileAsync(holder, view.camera, scene); } catch { /* a warm-up only */ }
     if (disposed) return;
     root.add(holder);
     stats.buildMs = Math.round(performance.now() - t0);

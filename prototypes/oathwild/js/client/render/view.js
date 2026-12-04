@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { installAtmos, ATMOS } from './atmos.js';
 import { createPost } from './post.js';
+import { warmShaders } from '../../../../../shared/shader-warm.js';
 import { WATER_LOOK } from './water-look.js';
 
 installAtmos();   // height mist + cloud shadows on every fogged material (before any of them compiles)
@@ -204,6 +205,12 @@ export function createView(canvas, { quality = 'medium' } = {}) {
         g.uGreen.value = L.lookGreenCalm; g.uSat.value = L.lookSaturation; g.uCon.value = L.lookContrast; g.uLift.value = L.lookLift; g.uVig.value = L.lookVignette;
       }
     },
+    /**
+     * Build `obj`'s shaders (default: the whole scene) before it is drawn — in the form the real frame uses (into the post
+     * effects' render target, or straight to the screen when there are none) and its shadow-pass form too
+     * (shared/shader-warm.js; lag reports #245 / #261). → Promise of { materials, depth, ms }
+     */
+    warm(obj = scene, opts = {}) { return warmShaders(renderer, obj, { camera, scene, into: [post ? 'target' : 'screen'], ...opts }); },
     shakeOffset: null,                                // the spell kit's camera shake (play.js sets it; zero when Settings → Camera shake is off)
     render() {
       clock += 1 / 60; skyU.time.value = clock; ATMOS.tick(clock); view.applyLook(view.tuning); view.afterLook?.(); view.afterWeather?.();   // afterLook: region looks + effect zones (render/zones.js) on top of the tuning numbers; afterWeather: the weather's gloom / fog / lightning (render/weather.js) last

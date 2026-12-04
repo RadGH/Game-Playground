@@ -199,3 +199,23 @@ test('the shop: a dropped connection clears the buy-back list', async () => {
   R.away(P.key);
   assert.equal(P.sold, null, 'cleared on the drop');
 });
+
+// #243 (owner 2026-12-02): sell by rarity — the shop window names the items (js/game/shop-sort.js sellBatch); quest goods
+// are never sold; everything sold waits under "Sold this visit"; one line for the lot
+test('#243 the shop sells many at once (sell all of a rarity); quest goods stay', async () => {
+  const env = await setup();
+  const { a, c, npcId, it } = await atShop(env, 'Ivo');
+  const more = env.rules.rpg.loot.generate(c.gear.weapon.baseKey, 'magic', 'medium', { rng: makeRng(9), ilvl: 2, level: 2 });
+  more.id = 'sold2'; c.bag.push(more);
+  c.bag.push({ id: 'q1', name: 'The Elder\'s letter', type: 'quest', quest: true });
+  const { sellBatch } = await import('../../js/game/shop-sort.js');
+  const pick = sellBatch(c.bag, 'magic').map(x => x.id);
+  assert.deepEqual(pick.sort(), ['sold1', 'sold2']);
+  await a.send({ t: 'act', a: 'sell', npc: npcId, items: [...pick, 'q1', 'nope'] });
+  assert.ok(!a.last('err'), 'sold: ' + a.last('err')?.msg);
+  assert.ok(!c.bag.some(x => x.id === 'sold1' || x.id === 'sold2'), 'both magic items left the bag');
+  assert.ok(c.bag.some(x => x.id === 'q1'), 'the quest letter stays');
+  assert.ok(c.gold > 1000, 'it paid');
+  assert.equal(a.last('win').sold.length, 2, 'both wait to be bought back');
+  assert.ok(it);
+});

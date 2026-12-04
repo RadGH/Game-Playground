@@ -548,6 +548,19 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
             if ((c.gold || 0) < price) return err(P, `That costs ${price} gold; you have ${c.gold || 0}.`);
             c.gold -= price; const it = structuredClone(stock[i]); it.id = `i${Math.floor(rng() * 1e9).toString(36)}`; c.bag.push(it); stock.splice(i, 1);
             say(P, `Bought ${it.name} for ${price} gold.`, 'gold');
+          } else if (m.a === 'sell' && Array.isArray(m.items)) {
+            // "Sell all common / magic / rare" (#243, js/game/shop-sort.js): the page names the items; one line for the lot
+            let n = 0, sum = 0;
+            if (P.sold?.npc !== m.npc) P.sold = { npc: m.npc, items: [] };
+            for (const id of m.items.slice(0, 80)) {
+              const i = (c.bag || []).findIndex(it => it.id === id); if (i < 0) continue;
+              if (c.bag[i].quest || c.bag[i].type === 'quest') continue;
+              const [it] = c.bag.splice(i, 1); const price = sellPrice(rules, c, it); c.gold = (c.gold || 0) + price;
+              P.sold.items.unshift({ item: it, price }); n++; sum += price;
+            }
+            if (P.sold.items.length > SOLD_KEEP) P.sold.items.length = SOLD_KEEP;
+            if (!n) return err(P, 'Nothing like that in your bag.');
+            say(P, `Sold ${n} item${n === 1 ? '' : 's'} for ${sum} gold.`, 'gold');
           } else if (m.a === 'sell') {
             const i = (c.bag || []).findIndex(it => it.id === m.item); if (i < 0) return err(P, 'Not in your bag.');
             const [it] = c.bag.splice(i, 1); const price = sellPrice(rules, c, it); c.gold = (c.gold || 0) + price;

@@ -30,6 +30,9 @@ export const SHARED = {
   'fish-rack': { kit: 'housekit', kind: 'fishrack', fit: 'w' },
   rowboat: { kit: 'housekit', kind: 'boat', fit: 'w' },
   'fence-rail': { kit: 'housekit', fence: 'wood' },
+  // the smith's anvil: the House Kit's trade anvil on its stump (owner #250, 2026-12-03: "the anvil tip isn't connected" —
+  // Oathwild's own builder hung its horn 8 cm off the body)
+  anvil: { kit: 'housekit', kind: 'anvil', fit: 'h' },
   // ---- Oathwild pieces in House Kit parts (no kit has them yet)
   sacks: { kit: 'atlas', build: sackPile, fit: 'none' },
   'weapon-rack': { kit: 'atlas', build: weaponRack, fit: 'none' },

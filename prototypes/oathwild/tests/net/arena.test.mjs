@@ -127,6 +127,8 @@ test('a level-1 hero wins the Novice bracket: five waves, each out of every gate
   assert.ok(!(a.all('s').at(-1).lb || []).some(x => x[3] === 'reward'), 'no reward box to open in the court (no chest)');
   // too far from the Arena Master: no window (heroes come back to the court beside him, so step away first)
   const at0 = a.last('arena').view.master, back = [u.x, u.z];
+  // owner #239: after a match you come out by the Arena Master (where the reward is handed in), not by the shrine
+  assert.ok(Math.hypot(u.x - at0[0], u.z - at0[1]) < 6, `back beside the Arena Master (${Math.hypot(u.x - at0[0], u.z - at0[1]).toFixed(1)} m)`);
   u.x = at0[0] + 25; u.z = at0[1];
   await a.send({ t: 'act', a: 'arena-claim' });
   assert.match(a.last('err').msg, /Arena Master/);

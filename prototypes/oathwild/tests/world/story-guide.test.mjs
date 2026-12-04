@@ -43,8 +43,9 @@ test('every closed chapter has someone at its edge who offers the quest that ope
     const open = locks.openSet(ws);
     const people = [q.giver, ...(q.helpers || [])].map(id => book.npcs[id]);
     for (const n of people) assert.equal(locks.lockedAt(open, ...n.at), null, `${n.id} stands in open land for ${q.id}`);
-    // within 150 m of the chapter's nearest area there is someone to ask (the town's own chapters excepted: Larkford)
-    if (ch.n <= 2) continue;
+    // within 150 m of the chapter's nearest area there is someone to ask — the River Road too (owner #248: the Fisher at
+    // Lark Bridge gives the bell quest at the edge of town; it used to send you back into Larkford)
+    if (ch.n <= 1) continue;
     const areas = W.data.map.areas.filter(a => ch.areas.includes(a.id));
     const near = people.some(n => areas.some(a => Math.hypot(n.at[0] - a.at[0], n.at[1] - a.at[1]) - a.radius < 150));
     assert.ok(near, `${ch.id}: someone near it offers "${q.title}"`);

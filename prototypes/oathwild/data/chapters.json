@@ -5,7 +5,7 @@
       "line": "The cracked bell, the wolves at the shepherd's fold and the farms round the town." },
     { "id": "river_road", "n": 2, "title": "The River Road", "levels": [2, 2], "areas": ["vale_south", "east_vale", "rook"], "opensAfter": "silent_bell",
       "line": "Night visitors by the river, a runaway mare and a bandit in the woods.",
-      "closed": "Captain Edda's watch keeps the roads out of town closed. Brother Tobin needs you about the bell first." },
+      "closed": "Captain Edda's watch keeps the roads out of town closed until someone sees to the cracked river bell. The Fisher by Lark Bridge can tell you more." },
     { "id": "ford", "n": 3, "title": "The Ford", "levels": [2, 3], "areas": ["ford"], "opensAfter": "tracks_by_the_river",
       "line": "Bandits hold the ford on the road south.",
       "closed": "The watch has the ford road barred. Follow the tracks by the river for Captain Edda first." },

@@ -21,7 +21,7 @@
         { "flag": "bandits_broken", "say": ["The Ford Road is quiet. Quiet makes me nervous, but I will take it."] },
         { "say": ["Four guards, one tower and a wanted board. That is the whole watch. Can you help?"] }
       ] },
-    "sergeant_holt": { "name": "Weapons Master", "role": true, "place": "larkford", "at": [-228.6, 19.4], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "plate", "colour": "#8c3c3c", "fallback": "male" },
+    "sergeant_holt": { "name": "Weapons Master", "role": true, "place": "larkford", "at": [-216.4, 28.3], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "plate", "colour": "#8c3c3c", "fallback": "male" },
       "lines": [{ "say": ["Feet apart. Shield up. Again.", "Strength wins fights, but footwork wins wars."] }],
       "services": [{ "kind": "trainer", "classes": ["warrior", "bladesworn"] }] },
     "wren_ashby": { "name": "Hunter", "role": true, "place": "larkford", "at": [-280.2, -49.6], "body": { "kind": "tabard", "sex": "female", "age": "young", "outfit": "leather", "colour": "#5e7a3c", "fallback": "female" },
@@ -54,7 +54,7 @@
         { "say": ["Hot stew, cold cider, and no questions. Well, few questions."] }
       ],
       "services": [{ "kind": "mirror" }] },
-    "ser_dario": { "name": "Fencing Master", "role": true, "place": "larkford", "at": [-221.4, 25.6], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "leather", "colour": "#6b2a4a", "fallback": "male" },
+    "ser_dario": { "name": "Fencing Master", "role": true, "place": "larkford", "at": [-209.2, 34.5], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "leather", "colour": "#6b2a4a", "fallback": "male" },
       "lines": [{ "say": ["A blade in each hand and a smile on your face. That is the whole art."] }],
       "services": [{ "kind": "trainer", "classes": ["duelist"] }] },
     "miller_hobb": { "name": "Miller", "role": true, "place": "larkford_mill", "at": [-218, -50], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "cloth", "colour": "#d9c9a0", "fallback": "male" },

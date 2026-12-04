@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { rules } from './setup.mjs';
 import { buildCharacter } from './bot.mjs';
 import { PLANS } from './plans.mjs';
-import { createContainer, openFor, takeItem, takeGold, takeAll, isEmpty, rollShare, chestOpenFor, monsterTable } from '../../js/rules/loot.js';
+import { createContainer, openFor, takeItem, takeGold, takeAll, isEmpty, rollShare, chestOpenFor, monsterTable, chestsGone } from '../../js/rules/loot.js';
 import { applyAura, tickAuras, dispel, control, auraList } from '../../js/rules/auras.js';
 import { gainSkill, skillValue, milestonesReached, noticeRange, priceMult, ensureSkills, roundOneSkills, hasPerk } from '../../js/rules/skills-use.js';
 import { talentPointsEarned } from '../../js/rules/talents.js';
@@ -73,7 +73,8 @@ test('chests refill per player on a timer; every chest opens freely (no lockpick
   const a1 = chestOpenFor(rules, ws, 'riverbank_cache', 'a', 0, { char: ch });
   assert.ok(a1.ok);
   takeAll(rules, a1.container, 'a', ch);
-  assert.match(chestOpenFor(rules, ws, 'riverbank_cache', 'a', 60, { char: ch }).why, /fills again in about 19 minutes/);
+  const empty = chestOpenFor(rules, ws, 'riverbank_cache', 'a', 60, { char: ch });
+  assert.ok(!empty.ok && empty.left === 19 && !/fills again|minute/.test(empty.why), 'an emptied chest says no refill time (#253): ' + empty.why);
   assert.ok(chestOpenFor(rules, ws, 'riverbank_cache', 'b', 60, { char: ch }).ok, 'another player has their own fill');
   assert.ok(chestOpenFor(rules, ws, 'riverbank_cache', 'a', 20 * 60 + 1, { char: ch }).ok, 'refilled');
   assert.ok(chestOpenFor(rules, ws, 'bandit_strongbox', 'a', 0, { char: ch }).ok, 'the old "locked" strongbox opens on the first try');
@@ -82,6 +83,16 @@ test('chests refill per player on a timer; every chest opens freely (no lockpick
   const old = { skills: { lockpicking: { v: 30, xp: 0 } } };
   ensureSkills(rules, old);
   assert.ok(!old.skills.lockpicking, 'an old save loses the Lockpicking row');
+});
+
+test('#253 an emptied chest is hidden until it fills again; far chests keep what was known', () => {
+  const chests = [{ id: 'a', at: [0, 0] }, { id: 'b', at: [50, 0] }, { id: 'c', at: [300, 0] }];
+  let gone = chestsGone(null, chests, new Map([['b', 'rare']]), { x: 0, z: 0 }, 95);
+  assert.deepEqual([...gone], ['a'], 'near and not listed by the server = empty for me');
+  gone = chestsGone(gone, chests, new Map(), { x: 300, z: 0 }, 95);
+  assert.deepEqual([...gone].sort(), ['a', 'c'], 'a stays hidden from afar; c is near and empty');
+  gone = chestsGone(gone, chests, new Map([['a', ''], ['b', 'rare']]), { x: 0, z: 0 }, 95);
+  assert.deepEqual([...gone], ['c'], 'a filled again (gold only counts) and shows; c, far off now, stays hidden as last known');
 });
 
 // ------------------------------------------------------------------ auras

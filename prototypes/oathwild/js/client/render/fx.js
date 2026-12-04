@@ -205,11 +205,12 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
     // a program also depends on which attributes the geometry has
     const g = new THREE.Group(), tri = new THREE.PlaneGeometry(0.01, 0.01), grid = drapedGrid(), used = [];
     for (const k of Object.keys(matPool)) for (const geo of [tri, grid]) { const m = takeMat(k); used.push(m); g.add(new THREE.Mesh(geo, m)); }
-    try { r.compile(g, view.camera, scene); } catch { /* a warm-up only */ }
+    // (view.warm: the form the frame really draws — into the post effects' target — and the shadow form; compiles at once)
+    try { if (view.warm) view.warm(g); else r.compile(g, view.camera, scene); } catch { /* a warm-up only */ }
     for (const m of used) giveMat(m);
     tri.dispose(); grid.dispose();
     // the Spell Kit's own pooled pieces only (kit.warm() would compile the whole scene in one frame)
-    try { if (kit?.root) r.compile(kit.root, view.camera, scene); } catch { /* a warm-up only */ }
+    try { if (kit?.root) { if (view.warm) view.warm(kit.root); else r.compile(kit.root, view.camera, scene); } } catch { /* a warm-up only */ }
   }
   const api = {
     flash,

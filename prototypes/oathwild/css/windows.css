@@ -269,3 +269,11 @@
 }
 /* the action row under a node's card: what you have, then the button (a ranked passive shows both) */
 .cls-detail-acts { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+/* the shop's sort row and "Sell all" by rarity (#243; win-shop.js) */
+.ow-shop-sort, .ow-shop-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.ow-shop-sort > span, .ow-shop-bulk > span { font-size: 13px; font-weight: 700; color: var(--ink-dim); margin-right: 2px; }
+.ow-chip { min-height: 36px; padding: 4px 12px; border-radius: 18px; border: 1px solid var(--edge-soft); background: rgba(0, 0, 0, .28); color: var(--ink); font: 700 14px var(--font-ui, inherit); cursor: pointer; }
+.ow-chip:hover, .ow-chip:focus-visible { border-color: var(--gold, #d9b45a); }
+.ow-chip.is-on { background: rgba(217, 180, 90, .22); border-color: var(--gold, #d9b45a); }
+.ow-shop-bulk .ow-chip { border-color: currentColor; }

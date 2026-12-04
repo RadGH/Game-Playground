@@ -188,9 +188,8 @@ test('the quest log model: active with progress and a marker, ready, available, 
   log = QS.questLog(book, ws, ctx(ws, a, 1));
   const e = log.active.find(x => x.id === 'silent_bell');
   assert.equal(e.steps.length, 1);
-  assert.equal(e.marker.label, 'Brother Tobin');
+  assert.equal(e.marker.label, 'the cracked bell');   // #246: the bell by Lark Bridge is the first thing to do
   assert.ok(e.rewards.includes(`${book.quests.silent_bell.rewards.xp} XP`), e.rewards.join(', '));
-  QS.choose(book, rules, ws, 'brother_tobin', 'step:silent_bell', ctx(ws, a, 1));
   QS.notify(book, ws, { t: 'use', object: 'larkford_bell' });
   log = QS.questLog(book, ws, ctx(ws, a, 1));
   assert.equal(log.ready[0].id, 'silent_bell');

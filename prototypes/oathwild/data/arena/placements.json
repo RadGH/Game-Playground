@@ -27,8 +27,8 @@
     { "art": "barrel", "at": [18, 132], "facing": 1.1, "r": 0.5 },
     { "art": "banner-village", "at": [-7, 97], "facing": 0, "r": 0.5 },
     { "art": "banner-village", "at": [7, 97], "facing": 0, "r": 0.5 },
-    { "art": "lamp-post", "at": [-6, 140], "facing": 1.57, "r": 0.4 },
-    { "art": "lamp-post", "at": [6, 140], "facing": -1.57, "r": 0.4 }
+    { "art": "lamp-post", "at": [-6, 140], "facing": 1.57, "r": 0.4, "solid": true },
+    { "art": "lamp-post", "at": [6, 140], "facing": -1.57, "r": 0.4, "solid": true }
   ],
   "objects": [],
   "shrines": [

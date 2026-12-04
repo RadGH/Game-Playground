@@ -28,7 +28,7 @@
 // placed thing, NPC spot and other house before it is kept, along its whole footprint — never by its centre.
 
 import { TREE_SPECIES } from './scatter.js';
-import { houseRecord, houseBoxes, oneStoreyType, planFarm, planStreet, planMarket, colliderOf } from '../../../../housekit/js/layout.js';
+import { houseRecord, houseBoxes, oneStoreyType, planFarm, planStreet, planMarket, colliderOf, fenceBox } from '../../../../housekit/js/layout.js';
 import { describeCastle, insidePoly } from '../../../../housekit/js/castle.js';
 import { fitForm } from '../../../../housekit/js/describe.js';
 
@@ -98,6 +98,9 @@ export function planTowns(T, towns = {}, { placements = null, npcs = null, kit =
   if (towns._travellers) planTravellers(T, towns._travellers, out);
   if (kit) planFarms(T, out, { placements, kit });
   if (kit && castle) for (const [id, def] of Object.entries(towns)) if (!id.startsWith('_') && def.walls) planWalls(T, id, def, out, { placements, kit, castle });
+  // every fence is solid — yards, front yards, farm fields — by the House Kit's own fence box (owner #254, 2026-12-03:
+  // "fences have no collision"); last, so nothing planned above was kept off a fence it could stand behind
+  if (kit) for (const fe of out.fences) out.boxes.push(fromKit(fenceBox(fe, kit, (x, z) => T.heightAt(x, z)), { fence: fe.kind, ...(fe.farm ? { farm: fe.farm } : {}) }));
   return out;
 }
 

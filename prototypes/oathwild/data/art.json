@@ -762,8 +762,9 @@
     0.67
    ],
    "status": "kit",
-   "kit": "oathwild",
-   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by the game scenery kit"
+   "kit": "housekit:anvil",
+   "textured": true,
+   "note": "fal scenery, deprecated 2026-11-30 (fal.ai is for characters only) — drawn by a shared kit"
   },
   {
    "id": "stone-wall-low",

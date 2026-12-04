@@ -163,9 +163,13 @@ export function createArenaMode(api) {
     log('arena.start', { code: meta.code, kind, bracket: bracket?.id, champion: champ?.id, heroes: heroes.length });
     sendView(true);
   }
+  // after a match: in front of the Arena Master, where the reward is handed in (owner #239, 2026-12-03: "come out near
+  // the arena master instead of the shrine") — 3.5 m from him towards the court's shrine, side by side
   function backToCourt(u, i = 0) {
-    const s = W.data.placements.shrines[0];
-    const p = ground.standAt(s.at[0] + 3 + (i % 3) * 1.6, s.at[1] + 4 + Math.floor(i / 3) * 1.6);
+    const s = W.data.placements.shrines[0], m = masterAt();
+    const dx = s.at[0] - m[0], dz = s.at[1] - m[1], d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+    const side = ((i % 5) - 2) * 1.4, back = Math.floor(i / 5) * 1.6;
+    const p = ground.standAt(m[0] + ux * (3.5 + back) - uz * side, m[1] + uz * (3.5 + back) + ux * side);
     if (u.downed) { u.downed = null; u.alive = true; u.statuses = {}; refreshPlayer(world, u.id, { full: true }); world.events.push({ at: Math.round(world.t * 100) / 100, t: 'respawned', who: u.id, at: [p.x, p.z] }); }
     u.x = p.x; u.z = p.z; u.safeUntil = world.t + 4;
     const Q = [...players.values()].find(Q => Q.unitId === u.id); if (Q) { Q.teleport = true; Q.meDirty = true; }

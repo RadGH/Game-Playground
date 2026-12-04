@@ -239,7 +239,8 @@ export function chestOpenFor(rules, ws, chestId, playerId, now, { char = null } 
     const kept = ws.chestLoot?.[chestId]?.[playerId];
     if (kept && !isEmptyFor(kept, playerId)) return { ok: true, why: null, container: kept, view: openFor(rules, kept, playerId, { char }) };
     const left = Math.ceil((refill - (now - last)) / 60);
-    return { ok: false, why: `Empty — it fills again in about ${left} minute${left === 1 ? '' : 's'}.`, refillIn: refill - (now - last) };
+    // (owner report #253: no "fills again in 20 minutes" — the page hides an emptied chest until it fills: chestsGone)
+    return { ok: false, why: 'Nothing left in it.', refillIn: refill - (now - last), left };
   }
   const c = createContainer({ id: `${chestId}:${playerId}:${last ?? 0}`, kind: 'chest', at: def.at, level: def.level, table: def.table, eligible: [playerId], seed: hashStr(`${chestId}:${last ?? 0}`), name: def.name });
   ws.chests = ws.chests || {};
@@ -247,6 +248,22 @@ export function chestOpenFor(rules, ws, chestId, playerId, now, { char = null } 
   ws.chestLoot = ws.chestLoot || {};
   (ws.chestLoot[chestId] = ws.chestLoot[chestId] || {})[playerId] = c;
   return { ok: true, why: null, container: c, view: openFor(rules, c, playerId, { char }) };
+}
+
+/**
+ * The world chests to HIDE for this player (owner report #253, 2026-12-03: "a looted chest says it fills again in 20
+ * minutes" — an emptied chest is not drawn at all until it fills again). The server lists the chests within `view`
+ * metres that hold something for me (`listed`: ids); a chest in that range and not listed is empty for me. A chest
+ * further off keeps what was known of it (the server does not speak of it), so it does not pop in and out at the edge.
+ *   chestsGone(prev: Set, chests: [{ id, at }], listed: Set|Map, me: { x, z }, view) → Set of ids
+ */
+export function chestsGone(prev, chests, listed, me, view) {
+  const out = new Set();
+  for (const c of chests || []) {
+    const near = Math.hypot(c.at[0] - me.x, c.at[1] - me.z) < view - 3;   // (3 m inside the edge: no flicker on its line)
+    if (near ? !listed.has(c.id) : prev?.has(c.id)) out.add(c.id);
+  }
+  return out;
 }
 
 /**

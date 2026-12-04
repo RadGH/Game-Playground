@@ -79,8 +79,11 @@ export function uiIcon(id, size = 24) {
 }
 
 // ---- spell / passive / item pictures: the Icon Kit (iconkit/, round 3, owner 2026-11-27) -----------------------------
-// "Use the Hairline frame for Oathwild with class colours": a spell is the kit's layered icon (class-tinted stone, the
-// spell's glyph and element glow, a hairline ring in the class colour). A passive class node has the kit's passive look
+// A class-tree ability is its own PAINTED picture from the kit's ability library (K7b 2026-12-04, owner: "generated with
+// design", "I don't like icons with UI interfaces in them"): the square painting as is, rounded corners only — no stone
+// plate, ring or glow. The class colour is a thin bar along the bottom of the action-bar slot (.ow-ab-cls, css/
+// ability-icons.css), never a plate behind the picture. A spell the library has no picture for keeps the kit's layered
+// icon (class-tinted stone, glyph, element glow, hairline ring in the class colour). A passive class node has the kit's passive look
 // (no frame, soft faded edge: a buff, not a button). An item is the kit's square item icon (jewellery too), its
 // silver frame tinted by rarity. The kit loads once at boot (loadIconKit, main.js); until it has, every function here
 // returns the old SVG picture, so callers stay synchronous. The kit lives beside prototypes/ on the same origin.
@@ -105,7 +108,7 @@ export function loadIconKit(rules) {
 }
 /** The kit once loaded (null before): tests and the review page read it. */
 export const iconKit = () => kitRef.kit;
-/** Oathwild's look: hairline ring in the class colour, round. */
+/** Oathwild's look for a spell without a library picture: hairline ring in the class colour, round. */
 const OW_LOOK = { frame: 'hairline', frameColor: 'class', shape: 'circle', game: 'oathwild' };   // game: one ability-library icon per ability (iconkit/data/ability-maps/oathwild.json)
 const spellRow = id => { const r = kitRef.rules?.spells?.[id]; return r ? { id, ...r.base } : null; };
 
@@ -129,9 +132,13 @@ export function spellIcon(spellId, size = 40, { cls = null, from = null, passive
   const k = `${kit ? 'k' : 'o'}|${spellId}|${size}|${cls}|${passive ? 1 : 0}`;
   if (cache.has(k)) return cache.get(k);
   const row = kit && spellRow(spellId);
-  const html = row
-    ? kit.iconHtml({ ...kit.iconFor(row, cls, OW_LOOK).spec, size, state: passive ? 'passive' : 'ready' }, { cls: 'ow-ik' })
-    : oldSpellIcon(spellId, size, cls, from);
+  let html;
+  if (row) {
+    const { spec } = kit.iconFor(row, cls, OW_LOOK);
+    html = kit.iconHtml({ ...spec, size, state: passive ? 'passive' : 'ready' }, { cls: 'ow-ik' });
+    // a painted picture: the class colour as a thin bar on the slot (shown by the action bar only), not a plate
+    if (spec.kind === 'picture' && cls) html += `<i class="ow-ab-cls" style="--ow-cls:${kit.themeFor(cls).glow}" aria-hidden="true"></i>`;   // lint-ok: the class colour is data, set as a CSS variable
+  } else html = oldSpellIcon(spellId, size, cls, from);
   cache.set(k, html);
   return html;
 }

@@ -1,0 +1,7 @@
+/* Painted ability pictures (Icon Kit ability library, K7b 2026-12-04). The picture is drawn as is by the kit
+   (.ik-picture: the square painting, rounded corners, no plate / ring / glow). The class colour is only a thin bar
+   along the bottom of an action-bar slot — game UI around the picture, not part of it. Keybind, cooldown sweep and
+   cooldown seconds stay as the slot's own overlays (css/hud.css). */
+.ow-ab-cls { display: none; }
+.hud-slot > .ow-ab-cls { display: block; position: absolute; left: 6px; right: 6px; bottom: 1px; height: 3px; border-radius: 2px; background: var(--ow-cls, #c9a24a); box-shadow: 0 0 4px var(--ow-cls, #c9a24a); pointer-events: none; z-index: 1; }
+.hud-slot > .ik-picture { pointer-events: none; }

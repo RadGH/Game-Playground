@@ -1,0 +1,44 @@
+{
+  "about": "Hand-kept list of every music file Sound Lab plays: where it came from, its licence, which mood it serves and how it is cut. sfx/tools/build-music.mjs downloads, cuts, levels and encodes each one to sfx/assets/music/<id>.mp3 and writes sfx/data/music.json (generated: do not hand-edit that one). Every source here is CC0 (public domain): credit is optional, we give it anyway.",
+  "targets": { "bed": -22, "stinger": -19, "truePeak": -1.5, "bitrate": "96k" },
+  "sets": {
+    "medieval": {
+      "name": "Medieval (Oathwild)",
+      "about": "Lute, flute, strings and drums. RandomMind's CC0 medieval series for the calm moods and the stingers, cynicmusic's orchestral battle theme for bosses, yd and mintodog for dungeons.",
+      "games": ["oathwild"]
+    },
+    "playful": {
+      "name": "Light and playful (Tumblefair)",
+      "about": "Harp arpeggios, a whimsical town tune, a pub jig and a carnival loop, with Kenney's pizzicato jingles as stingers.",
+      "games": []
+    }
+  },
+  "tracks": [
+    { "id": "medieval-kings-feast", "set": "medieval", "moods": ["menu"], "title": "Medieval: King's Feast", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-kings-feast", "url": "https://opengameart.org/sites/default/files/Kings_Feast_0.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-market-day", "set": "medieval", "moods": ["town"], "title": "Medieval: Market Day", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-market-day", "url": "https://opengameart.org/sites/default/files/Market_Day.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-old-tower-inn", "set": "medieval", "moods": ["town"], "title": "Medieval: The Old Tower Inn", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-the-old-tower-inn", "url": "https://opengameart.org/sites/default/files/The_Old_Tower_Inn.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-exploration", "set": "medieval", "moods": ["explore"], "title": "Medieval: Exploration", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-exploration", "url": "https://opengameart.org/sites/default/files/Exploration_0.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-harvest-season", "set": "medieval", "moods": ["explore"], "title": "Medieval: Harvest Season", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-harvest-season", "url": "https://opengameart.org/sites/default/files/harvestseason_2.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-rising-moon", "set": "medieval", "moods": ["night"], "title": "Fantasy: Rising Moon", "author": "RandomMind", "page": "https://opengameart.org/content/fantasy-rising-moon", "url": "https://opengameart.org/sites/default/files/Rising_Moon_0.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-bards-tale", "set": "medieval", "moods": ["night"], "title": "Medieval: The Bard's Tale", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-the-bards-tale", "url": "https://opengameart.org/sites/default/files/The_Bards_Tale.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-battle", "set": "medieval", "moods": ["combat"], "title": "Medieval: Battle", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-battle", "url": "https://opengameart.org/sites/default/files/battle_8.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-boss-battle", "set": "medieval", "moods": ["boss"], "title": "Battle Theme A", "author": "cynicmusic", "page": "https://opengameart.org/content/battle-theme-a", "url": "https://opengameart.org/sites/default/files/battleThemeA_0.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-dungeon-deep", "set": "medieval", "moods": ["dungeon"], "title": "Dungeon Ambience", "author": "yd", "page": "https://opengameart.org/content/dungeon-ambience", "url": "https://opengameart.org/sites/default/files/dungeon002_0.ogg", "license": "CC0 1.0", "target": -25, "note": "a quiet, sparse bed: levelled 3 dB under the others so the boost does not lift its hiss" },
+    { "id": "medieval-great-labyrinth", "set": "medieval", "moods": ["dungeon"], "title": "Great Labyrinth (orchestral dungeon music)", "author": "mintodog", "page": "https://opengameart.org/content/great-labyrinthorchestral-dungeon-music", "url": "https://opengameart.org/sites/default/files/great_labyrinth_bpm160_0.ogg", "license": "CC0 1.0", "bpm": 160 },
+
+    { "id": "medieval-victory", "set": "medieval", "stinger": "victory", "title": "Medieval: Victory Theme (opening)", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-victory-theme", "url": "https://opengameart.org/sites/default/files/victory_0.mp3", "license": "CC0 1.0", "cut": { "start": 0, "end": 6.6, "fadeOut": 0.9 } },
+    { "id": "medieval-boss-victory", "set": "medieval", "stinger": "victory.boss", "title": "Victory Fanfare (short)", "author": "cynicmusic", "page": "https://opengameart.org/content/victory-fanfare-short", "url": "https://opengameart.org/sites/default/files/Heavy_ConceptB.mp3", "license": "CC0 1.0" },
+    { "id": "medieval-levelup", "set": "medieval", "stinger": "levelup", "title": "Medieval: Rejoicing (closing bars)", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-rejoicing", "url": "https://opengameart.org/sites/default/files/Rejoicing_0.mp3", "license": "CC0 1.0", "cut": { "start": 94.4, "end": 99.4, "fadeIn": 0.03, "fadeOut": 1.2 } },
+    { "id": "medieval-quest", "set": "medieval", "stinger": "quest", "title": "Medieval: Minstrel Dance (closing bars)", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-minstrel-dance", "url": "https://opengameart.org/sites/default/files/Minstrel_Dance_0.mp3", "license": "CC0 1.0", "cut": { "start": 131.55, "end": 137.0, "fadeIn": 0.03, "fadeOut": 1.4 } },
+    { "id": "medieval-defeat", "set": "medieval", "stinger": "defeat", "title": "Medieval: Defeat Theme (opening)", "author": "RandomMind", "page": "https://opengameart.org/content/medieval-defeat-theme", "url": "https://opengameart.org/sites/default/files/defeat_0.mp3", "license": "CC0 1.0", "cut": { "start": 0, "end": 7.2, "fadeOut": 1.2 } },
+
+    { "id": "playful-gem-kings-gallery", "set": "playful", "moods": ["menu"], "title": "Gem King's Gallery", "author": "bobjt", "page": "https://opengameart.org/content/gem-kings-gallery", "url": "https://opengameart.org/sites/default/files/gem_kings_gallery_2024_0.mp3", "license": "CC0 1.0" },
+    { "id": "playful-magic-town", "set": "playful", "moods": ["explore"], "title": "Magic Town", "author": "controllerhead", "page": "https://opengameart.org/content/magic-town", "url": "https://opengameart.org/sites/default/files/Magic%20Town_0.mp3", "license": "CC0 1.0" },
+    { "id": "playful-crowded-pub", "set": "playful", "moods": ["town"], "title": "Crowded Pub", "author": "bobjt", "page": "https://opengameart.org/content/crowded-pub", "url": "https://opengameart.org/sites/default/files/crowded_pub_2025_2.mp3", "license": "CC0 1.0" },
+    { "id": "playful-carnival-rides", "set": "playful", "moods": ["combat"], "title": "Carnival Rides", "author": "écrivain", "page": "https://opengameart.org/content/carnival-rides", "url": "https://opengameart.org/sites/default/files/carnivalrides.ogg", "license": "CC0 1.0" },
+    { "id": "playful-victory", "set": "playful", "stinger": "victory", "title": "Music Jingles: pizzicato 02", "author": "Kenney", "page": "https://kenney.nl/assets/music-jingles", "local": "kenney-jingles/jingles_PIZZI02.ogg", "license": "CC0 1.0" },
+    { "id": "playful-levelup", "set": "playful", "stinger": "levelup", "title": "Music Jingles: pizzicato 10", "author": "Kenney", "page": "https://kenney.nl/assets/music-jingles", "local": "kenney-jingles/jingles_PIZZI10.ogg", "license": "CC0 1.0" },
+    { "id": "playful-quest", "set": "playful", "stinger": "quest", "title": "Music Jingles: pizzicato 08", "author": "Kenney", "page": "https://kenney.nl/assets/music-jingles", "local": "kenney-jingles/jingles_PIZZI08.ogg", "license": "CC0 1.0" },
+    { "id": "playful-defeat", "set": "playful", "stinger": "defeat", "title": "Music Jingles: pizzicato 01", "author": "Kenney", "page": "https://kenney.nl/assets/music-jingles", "local": "kenney-jingles/jingles_PIZZI01.ogg", "license": "CC0 1.0" }
+  ]
+}

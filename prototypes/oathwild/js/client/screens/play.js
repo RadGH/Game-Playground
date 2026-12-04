@@ -42,6 +42,7 @@ import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
 import { fmt } from '../../../../../shared/format.js';
 import { usePlace, placeOf, preparePlace } from '../place.js';
 import { revivable } from '../play/revive.js';
+import { pickTap, steerAround } from '../play/tap-pick.js';
 import { EMOTE } from '../../game/emotes.js';
 
 const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel', wardrobe: 'wardrobe' };   // wardrobe: the inn's mirror (P2a)
@@ -78,7 +79,8 @@ export async function show(app, { enter = null } = {}) {
   const view = app.view, actors = app.actors, fx = app.fx;
   app.lootBags.clear();     // a new place: the last place's sacks go
   const IDLES = W.data.towns?.idles || {};                 // townspeople's work routines (data/towns.json)
-  const villagers = W.town ? createVillagers({ plan: W.town, actors: app.actors, heightAt, quality: app.settings.quality }) : null;
+  // villagers live a day on the Schedule Kit (js/world/townsfolk.js); heavy rain or a storm sends them indoors
+  const villagers = W.town ? createVillagers({ plan: W.town, actors: app.actors, heightAt, quality: app.settings.quality, weather: () => { const n = app.weather?.numbers; return !n ? 'clear' : n.lightning > 0.5 ? 'storm' : n.rain > 0.55 ? 'rain' : 'clear'; } }) : null;
   view.tuning = app.lookStyle ? app.lookStyle.tuning(app.tuning) : app.tuning;   // the Look numbers (lighting, grade, bloom, mist, clouds) live from the ?tune panel, with the player's Look preset on top
   // ambient life round the camera (motes, leaves, chimney smoke, birds, butterflies) and the ambience bed for where you stand
   // effect zones and region looks from data/edits.json (render/zones.js — the same module the map editor draws with)
@@ -575,9 +577,24 @@ export async function show(app, { enter = null } = {}) {
       if (aimFx?.kind === 'ground' && dd > rng) { const px = mx + (hit.point.x - mx) / dd * rng, pz = mz + (hit.point.z - mz) / dd * rng; hit.point = { x: px, y: heightAt(px, pz), z: pz }; }
       aim = hit; const s = placeSlot; placeSlot = null; placeScreen = null; stopAim(); app.play.touch?.placing(null); cast(s); return;
     }
-    const thing = pickAtScreen(x, y);
-    if (thing) { reach(thing); return; }
-    if (hit.unit) S.target = hit.unit.id;
+    // what's under the finger wins (js/client/play/tap-pick.js): a chest beside a rat opens the chest, the rat itself is targeted
+    const got = pickTap(tapShapes(), x, y);
+    if (got?.kind === 'thing') reach(got.ref);
+    else if (got) S.target = got.ref.id;
+  }
+  /** Half widths (m) of the things you can use, for their tap shape on screen. */
+  const TAP_W = { chest: 0.7, loot: 0.6, talk: 0.45, revive: 0.6, use: 0.6, grave: 0.8, shrine: 1.0, gate: 1.2, dungeon: 0.6, arena: 1.0 };
+  /** Every tappable thing and unit as an upright capsule on screen (feet → head, its own width) for pickTap. */
+  function tapShapes() {
+    const out = [], rt = cam.right(), cp = view.camera.position;
+    const shape = (x, y, z, h, w) => {
+      const a = project(x, y, z), b = project(x, y + h, z), c = project(x, y + h / 2, z), e = project(x + rt.x * w, y + h / 2, z + rt.z * w);
+      if (!a || !b) return null;
+      return { a, b, r: c && e ? Math.hypot(e.x - c.x, e.y - c.y) : 0, depth: Math.hypot(x - cp.x, y - cp.y, z - cp.z) };
+    };
+    for (const o of interactables(45)) { const s = shape(o.x, o.y, o.z, o.h, o.w ?? TAP_W[o.kind] ?? 0.6); if (s) out.push({ ...s, kind: 'thing', ref: o }); }
+    for (const u of aimUnits()) { const s = shape(u.x, u.y, u.z, u.height, u.radius); if (s) out.push({ ...s, kind: u.hostile ? 'foe' : 'unit', ref: u }); }
+    return out;
   }
 
   // ---------------------------------------------------------------- targeting
@@ -651,22 +668,17 @@ export async function show(app, { enter = null } = {}) {
     }
     return best;
   }
-  /** The usable thing under a screen point (css px): the one whose upright line (feet → head) passes nearest the point. */
+  /** The usable thing under a screen point (css px), by the same rule as a tap (pickTap: what's under the pointer wins);
+   *  null when nothing usable is there or a unit is what's under it (a free click on a foe is not a "use"). */
   function pickAtScreen(x, y) {
-    let best = null;
-    for (const o of interactables(45)) {
-      let px = Infinity;
-      for (const k of [0.15, 0.5, 0.9]) { const p = project(o.x, o.y + o.h * k, o.z); if (p) px = Math.min(px, Math.hypot(p.x - x, p.y - y)); }
-      const near = Math.max(44, 260 / Math.max(2, o.d));   // closer things are bigger on screen
-      if (px <= near && (!best || px + o.d * 2 < best.px + best.d * 2)) best = { ...o, px };
-    }
-    return best;
+    const got = pickTap(tapShapes(), x, y);
+    return got?.kind === 'thing' ? got.ref : null;
   }
   /** Use a thing you tapped or clicked: in reach → use it now; further → walk there first (any move input cancels). */
   function reach(o) {
     if (!o || meUnit()?.downed) return;
     if (o.d <= o.r) { useThing(o); return; }
-    S.goTo = { kind: o.kind, id: o.id, lastD: o.d, stuck: 0 };
+    S.goTo = { kind: o.kind, id: o.id, lastD: o.d, d0: o.d, stuck: 0, side: 0, t: 0, x: pred.state.x, z: pred.state.z };
   }
   function useThing(o) {
     if (o.kind === 'revive') { S.autoRevive = o.id; return; }
@@ -679,9 +691,14 @@ export async function show(app, { enter = null } = {}) {
     const o = interactables(60).find(t => t.kind === g.kind && t.id === g.id);
     if (!o) { S.goTo = null; return null; }
     if (o.d <= o.r - 0.6) { S.goTo = null; useThing(o); return null; }
-    g.stuck = o.d > g.lastD - 0.03 ? g.stuck + STEP : 0; g.lastD = o.d;
-    if (g.stuck > 1.2) { S.goTo = null; app.toast(`You can't reach ${o.name} from here.`, 'info'); return null; }
-    return { x: (o.x - pred.state.x) / o.d, z: (o.z - pred.state.z) / o.d };
+    // stuck = not moving at all (going round a fence can take you a little further off first); a long detour gives up too
+    const me = pred.state, moved = Math.hypot(me.x - g.x, me.z - g.z); g.x = me.x; g.z = me.z; g.t += STEP;
+    g.stuck = moved < 0.03 ? g.stuck + STEP : 0; g.lastD = o.d;
+    // the straight way, or a turn to the side round a fence / house corner (js/client/play/tap-pick.js steerAround)
+    const way = steerAround((a, b) => predGround.settle(a, b), me, { x: o.x, z: o.z }, { side: g.side });
+    if (!way || g.stuck > 1.2 || g.t > 4 + g.d0 * 0.5) { S.goTo = null; app.toast(`You can't reach ${o.name} from here.`, 'info'); return null; }
+    g.side = way.side;
+    return { x: way.x, z: way.z };
   }
   function interact(it) {
     if (!it) return;
@@ -712,6 +729,8 @@ export async function show(app, { enter = null } = {}) {
     drink() { potionPress = true; },
     /** Where a world point is on screen (css px) or null — tests and game-eye aim taps with it. */
     screenOf(x, z, h = 1) { return project(x, heightAt(x, z) + h, z); },
+    /** What a tap at a screen point (css px) would pick: { kind, id, gap } or null (tests). */
+    tapPick(x, y) { const g = pickTap(tapShapes(), x, y); return g && { kind: g.kind, id: g.ref.id, gap: g.gap }; },
     get target() { return S.target; },
     auraUnit(id) {
       const list = S.auras.get(id) || [];

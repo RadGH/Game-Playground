@@ -512,6 +512,26 @@
    "statusNote": "new kit"
   },
   {
+   "id": "schedulekit",
+   "group": "systems",
+   "title": "Schedule Kit",
+   "href": "schedulekit/",
+   "folder": "schedulekit",
+   "summary": "Townsfolk who live a whole day, on any House Kit town: shopkeepers, smiths, innkeepers, healers, grooms, guards on their rounds and market traders keep their places' opening hours (night shifts too); villagers, labourers, elders and children wake, run errands, shop, eat at the inn, chat round the well, read on benches, go to the chapel on Sundays and go home to bed. Weekdays, market days, rain, storms and seasons change the day; everyone walks real routes round the buildings and steps round each other near you. Same seed, same day, same place on every screen. Watch a town at speed with a time slider, follow anyone through their day, see which shops are open and staffed. 200 people in about half a millisecond a frame.",
+   "status": "prototype",
+   "date": "2026-12-04",
+   "isNew": true,
+   "tags": [
+    "ai",
+    "npc",
+    "schedules",
+    "towns",
+    "crowds",
+    "review"
+   ],
+   "statusNote": "new kit"
+  },
+  {
    "id": "dungeonkit",
    "group": "systems",
    "title": "Dungeon Kit",

@@ -39,8 +39,9 @@ def loft(bm, rings, cap0=True, cap1=True):
         # running into a 2 mm ring were needles (slivers) and the ring itself a hole or a pin-head cap
         rings = [list(r) for r in rings]
         for e in (0, -1):
-            c = sum(rings[e], Vector()) / n
-            if sum((p - c).length for p in rings[e]) / n < 0.003:
+            c = sum(rings[e], Vector()) / n; nb = rings[1 if e == 0 else -2]; cn = sum(nb, Vector()) / n
+            mr = sum((p - c).length for p in rings[e]) / n
+            if mr < 0.003 and mr < 0.5 * sum((p - cn).length for p in nb) / n:
                 rings[e] = [c.copy() for _ in range(n)]
                 if e == 0: cap0 = False
                 else: cap1 = False
@@ -534,9 +535,15 @@ def tube(bm, path, radii, n=6, flat=None, cap1=False):
     for i, (p, r) in enumerate(zip(path, radii)):
         t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
         a = t.orthogonal().normalized() if flat is None else flat[0].normalized()
-        a = (a - t * a.dot(t)).normalized(); b = t.cross(a)
+        if CLEAN and flat is None and rings:   # G21: carry the last ring's turn along (t.orthogonal() can flip: twisted needles)
+            a = a_prev
+        a = (a - t * a.dot(t)); a = a.normalized() if a.length > 1e-6 else t.orthogonal().normalized(); a_prev = a; b = t.cross(a)
         k = 1.0 if flat is None else flat[1]
         rings.append([p + a * r * math.cos(2 * math.pi * j / n) + b * r * k * math.sin(2 * math.pi * j / n) for j in range(n)])
+    if CLEAN and len(path) > 3 and (path[0] - path[-1]).length < 1e-5:
+        # G21: a path that comes back to its start (fur roll, turban): the end ring IS the start ring, so loft closes the
+        # tube into a ring (its two end caps lay on each other at the join)
+        rings[-1] = [q.copy() for q in rings[0]]
     return loft(bm, rings, cap0=True, cap1=cap1)
 
 
@@ -626,7 +633,7 @@ def part_wings(bm, H, side_x):
         root = Vector((s * (side_x - 0.004), H["cy"] + 0.01, 0.10))
         for k, (ang, ln, w) in enumerate(((68, 0.22, 0.032), (48, 0.19, 0.030), (28, 0.15, 0.026))):
             a = math.radians(ang); d = Vector((s * 0.28, math.cos(a), math.sin(a))).normalized()
-            base = root + Vector((0, 0.012 * k, -0.018 * k))
+            base = root + Vector((s * 0.003 * k if CLEAN else 0, 0.012 * k, -0.018 * k))   # G21: 3 mm apart sideways at the root (they lay on each other)
             path = [base + d * ln * t + Vector((s * 0.02 * t * t, 0, 0.02 * math.sin(math.pi * t))) for t in (0, 0.25, 0.5, 0.75, 1.0)]
             tube(bm, path, [w, w * 1.05, w * 0.95, w * 0.7, w * 0.12], n=6, flat=(Vector((s, 0, 0)).cross(d), 0.22))
 
@@ -765,10 +772,16 @@ def _lerp_pts(pts, x):
 def sweep(bm, path, radii, n=8, flat=None, caps=(True, True), up=Vector((0, 1, 0))):
     """A tube along a path; flat = squash ratio of the cross-section toward `up` (a blade-like curve lying in the plane
     square to `up`: a sickle or a hook in the XZ plane is flat in Y)."""
-    rings = []
+    rings = []; prev = None
     for i, (p, r) in enumerate(zip(path, radii)):
         t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
-        b = (up - t * up.dot(t)); b = b.normalized() if b.length > 1e-6 else t.orthogonal().normalized()
+        if CLEAN and prev is not None:
+            # G21: carry the last ring's turn along the path (parallel transport) — where the path ran along `up` (glasses
+            # arms going back over the ears) the ring flipped round and its faces twisted into needles
+            b = prev - t * prev.dot(t); b = b.normalized() if b.length > 1e-6 else prev
+        else:
+            b = (up - t * up.dot(t)); b = b.normalized() if b.length > 1e-6 else t.orthogonal().normalized()
+        prev = b
         a = b.cross(t).normalized()
         k = 1.0 if flat is None else flat
         rings.append([p + a * r * math.cos(2 * math.pi * j / n) + b * r * k * math.sin(2 * math.pi * j / n) for j in range(n)])
@@ -1308,7 +1321,13 @@ def build_mesh(pid):
         tipz = top + (0.07 if "point" in parts else 0.022)
         if CLEAN:   # G21: a grid of quads over the crown (was a ring + a fan of 16 thin triangles to one point)
             hc = tipz - sum(v.co.z for v in cvs[-1]) / n
-            head_shell(bm, cvs, (lambda a_, b_: hc * (1 - max(abs(a_), abs(b_)))) if "point" in parts else (lambda a_, b_: hc * (1 - a_ * a_) * (1 - b_ * b_)))
+            if "point" in parts:   # a spangenhelm's point: the same cone as the painted model (ring, middle ring, tip) — a
+                # quad pyramid there missed the painting at its tip (a black spot)
+                tp_ = Vector((0, H["cy"] + 0.004, tipz)); last = [v.co.copy() for v in cvs[-1]]
+                pvs = loft(bm, [last, [q * 0.55 + tp_ * 0.45 for q in last], [tp_.copy() for _ in last]], cap0=False, cap1=False)
+                head_shell(bm, cvs + pvs)
+            else:
+                head_shell(bm, cvs, lambda a_, b_: hc * (1 - a_ * a_) * (1 - b_ * b_))
         else:
             tip = bm.verts.new(Vector((0, H["cy"] + (0.004 if "point" in parts else 0.0), tipz)))
             lastv = list(bm.verts)[-n - 1:-1]
@@ -1391,8 +1410,9 @@ def build_mesh(pid):
             rows.append([Vector((p.x * 0.28, cy + (p.y - cy) * 0.28 + 0.09, top + 0.025)) for p in rows[-2]])
             tipp = Vector((0, cy + 0.16, top - 0.02))
         else:
-            rows.append([Vector((p.x * 0.6, cy + (p.y - cy) * 0.6, top + 0.022)) for p in rows[-1]])
-            tipp = Vector((0, cy, top + 0.03))
+            dn = 0.012 if CLEAN and "helm" in parts else 0.0   # G21: under a helm the coif's crown sits 1.2 cm lower (it lay on the helm's crown)
+            rows.append([Vector((p.x * 0.6, cy + (p.y - cy) * 0.6, top + 0.022 - dn)) for p in rows[-1]])
+            tipp = Vector((0, cy, top + 0.03 - dn))
         vs = loft_open(bm, rows)
         tip = bm.verts.new(tipp)
         for i in range(n - 1): bm.faces.new((vs[-1][i], vs[-1][i + 1], tip))
@@ -1464,8 +1484,11 @@ def build_mesh(pid):
             cone.append(rg)
         tipv = Vector((0, cy + 0.2, zc + 0.29))
         if CLEAN:   # G21: the cone runs on to its bent tip as rings (was a fan of 16 needles to the tip); brim cut off the cone
-            cl = sum(cone[-1], Vector()) / n; cm = cl.lerp(tipv, 0.55)
-            cvs = loft(bm, cone + [[cm + (p - cl) * 0.45 for p in cone[-1]], [tipv.copy() for _ in range(n)]], cap0=False, cap1=False)
+            cl = sum(cone[-1], Vector()) / n
+            rq = Vector((0, 0, 1)).rotation_difference((tipv - cl).normalized())   # rings turn toward the bend as they go (level ones sheared into needles)
+            q0 = Vector((0, 0, 1)).rotation_difference(Vector((0, 0, 1)))
+            tail = [[cl.lerp(tipv, f) + (q0.slerp(rq, f) @ (p - cl)) * k_ for p in cone[-1]] for f, k_ in ((0.35, 0.62), (0.65, 0.36))]
+            cvs = loft(bm, cone + tail + [[tipv.copy() for _ in range(n)]], cap0=False, cap1=False)
             head_shell(bm, cvs)
             for i in range(n): seam(bm, cvs[0][i], cvs[0][(i + 1) % n])
         else:
@@ -1770,6 +1793,8 @@ def build_mesh(pid):
             rings = []
             for i, p in enumerate(pts):
                 t = (pts[(i + 1) % len(pts)] - pts[i - 1]).normalized(); a_ = t.orthogonal().normalized(); b_ = t.cross(a_)
+                if CLEAN:   # G21: the same turn all round the frame (t.orthogonal() flipped at the corners: twisted needles)
+                    b_ = Vector((0, 1, 0)); b_ = (b_ - t * b_.dot(t)).normalized(); a_ = b_.cross(t).normalized()
                 rings.append([p + a_ * r * math.cos(2 * math.pi * j / n) + b_ * r * math.sin(2 * math.pi * j / n) for j in range(n)])
             vs = [[bm.verts.new(q) for q in rg] for rg in rings]
             for i in range(len(vs)):

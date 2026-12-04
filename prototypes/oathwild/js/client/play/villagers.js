@@ -1,14 +1,18 @@
 // Townsfolk (town round 2026-11-25; owner: "The town is motionless, create some townsfolk that walk around and do not
-// have names besides Villager and do not interact"). Each villager walks the loop js/world/town.js planned for it
-// (door → street → stall / fountain / shrine → another door…) on the wall clock, so every player in a world sees the
-// same villager in about the same place without the server sending anything. They are drawn through the actors'
-// Tabard bodies like the townspeople, but they are never units, never talk targets, never tapped and carry no name tag.
-// They step aside when a hero stands in their way (drawn only).
+// have names besides Villager and do not interact"). Drawn through the actors' Tabard bodies like the townspeople, but
+// never units, never talk targets, never tapped and no name tag. Every player in a world sees the same villager in
+// about the same place from the wall clock — the server sends nothing.
+// Since 2026-12-04 (K5, Schedule Kit): each town's villagers live a DAY (js/world/townsfolk.js → shared/schedule.js):
+// out of their own door in the morning, errands at the shops, the market on market days, chats on the square, a meal
+// at the inn, the chapel on Sundays, home by evening; rain sends them in. Near the hero they are Crowd Kit walkers
+// (step round each other and round you). Travellers on the long roads still walk their loop (villagerLoop below).
 //
 //   const V = createVillagers({ plan, actors, heightAt, quality })
 //   V.update(dt, hero)      every frame (hero = the drawn hero's { x, z })
-//   V.list()                [{ id, x, z, moving }] (tests)
+//   V.list()                [{ id, x, z, moving, shown, act }] (tests)
 //   V.dispose()
+import { createTownLife } from '../../../../../shared/schedule.js';
+import { planTownsfolk, townClock, OATHWILD_SCHEDULE, OATHWILD_CLIP, TOWNSFOLK_RATE } from '../../world/townsfolk.js';
 
 const DRAW_R = 75;                                    // bodies only near the camera
 const OUTFITS = [['cloth', 6], ['leather', 2], ['robe', 1]];
@@ -44,17 +48,38 @@ export function villagerAt(v, loop, t) {
   return { x: p.a.x + (p.b.x - p.a.x) * k, z: p.a.z + (p.b.z - p.a.z) * k, facing: Math.atan2(p.b.x - p.a.x, p.b.z - p.a.z), moving: true, clip: 'walk' };
 }
 
-export function createVillagers({ plan, actors, heightAt, quality = 'medium', clock = () => Date.now() / 1000 }) {
+export function createVillagers({ plan, actors, heightAt, quality = 'medium', clock = () => Date.now() / 1000, weather = () => 'clear' }) {
   const count = { low: 4, medium: 10, high: 14 }[quality] ?? 10;
   const all = (plan?.villagers || []);
   // the same villagers in every town, thinned evenly by quality
   const keep = all.filter((v, i) => (i % 14) < count);
-  const V = keep.map(v => {
-    const r = rng(v.seed);
-    const npc = { id: v.id, name: 'Villager', villager: true, body: { kind: 'tabard', sex: r() < 0.5 ? 'female' : 'male', age: r() < 0.18 ? 'old' : 'middle', outfit: pickW(r, OUTFITS) } };
-    return { v, loop: villagerLoop(v), npc, side: 0, facing: 0, shown: false, x: v.route[0].x, z: v.route[0].z, moving: false };
-  });
+  const bodyOf = v => { const r = rng(v.seed); return { kind: 'tabard', sex: r() < 0.5 ? 'female' : 'male', age: r() < 0.18 ? 'old' : 'middle', outfit: pickW(r, OUTFITS) }; };
+  // travellers: their road loop, as before
+  const V = keep.filter(v => v.traveller).map(v => ({ v, loop: villagerLoop(v), npc: { id: v.id, name: 'Villager', villager: true, body: bodyOf(v) }, side: 0, facing: 0, shown: false, x: v.route[0].x, z: v.route[0].z, moving: false }));
+  // townsfolk: one Schedule Kit town per Oathwild town, built once the House Kit's settlement table has loaded
+  const keepIds = new Set(keep.map(v => v.id));
+  const towns = [];       // { id, bounds, life, people: [{ p, npc, shown, facing }] }
+  let ready = false;
+  (async () => {
+    try {
+      const [presets, townsData] = await Promise.all([
+        fetch(new URL('../../../../../housekit/data/settlements.json', import.meta.url)).then(r => r.json()),
+        fetch(new URL('../../../data/towns.json', import.meta.url)).then(r => r.json()),
+      ]);
+      const ids = [...new Set(all.filter(v => !v.traveller).map(v => v.town))];
+      for (const id of ids) {
+        const R = planTownsfolk(plan, id, presets, townsData); if (!R) continue;
+        const roster = R.roster.filter(p => keepIds.has(p.id));
+        if (!roster.length) continue;
+        const life = createTownLife({ town: R.town, data: OATHWILD_SCHEDULE, roster, rate: TOWNSFOLK_RATE, near: 40, slices: 4 });
+        const byId = new Map(all.map(v => [v.id, v]));
+        towns.push({ id, bounds: R.bounds, life, people: life.people.map(p => ({ p, npc: { id: p.npc.id, name: 'Villager', villager: true, body: bodyOf(byId.get(p.npc.id) || { seed: p.npc.seed }) }, shown: false, facing: p.heading })) });
+      }
+      ready = true;
+    } catch (e) { console.warn('villagers: townsfolk days', e); }
+  })();
   const lerpAngle = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+  const near = (b, x, z, m) => x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m;
   return {
     update(dt, hero) {
       const t = clock();
@@ -66,8 +91,8 @@ export function createVillagers({ plan, actors, heightAt, quality = 'medium', cl
         if (s.moving && hd < 1.4) { const side = Math.sign(Math.cos(s.facing) * hx - Math.sin(s.facing) * hz) || 1; want = -side * (1.4 - hd); }
         w.side += (want - w.side) * Math.min(1, dt * 4);
         const x = s.x + Math.cos(s.facing) * w.side, z = s.z - Math.sin(s.facing) * w.side;
-        const near = Math.hypot(x - hero.x, z - hero.z) < DRAW_R;
-        if (!near) { if (w.shown) { actors.drop('npc:' + w.v.id); w.shown = false; } continue; }
+        const nearHero = Math.hypot(x - hero.x, z - hero.z) < DRAW_R;
+        if (!nearHero) { if (w.shown) { actors.drop('npc:' + w.v.id); w.shown = false; } continue; }
         const a = actors.npc(w.npc);
         a.villager = true;
         w.shown = true;
@@ -78,8 +103,28 @@ export function createVillagers({ plan, actors, heightAt, quality = 'medium', cl
         else actors.playLoop(a, s.clip);
         w.x = x; w.z = z; w.moving = s.moving;
       }
+      if (!ready) return;
+      const { day, minute } = townClock(t), wx = weather();
+      for (const T of towns) {
+        // a town far from the hero: nobody drawn, nothing to move (their place is worked out from the clock when you come back)
+        if (!near(T.bounds, hero.x, hero.z, DRAW_R)) { for (const q of T.people) if (q.shown) { actors.drop('npc:' + q.npc.id); q.shown = false; } continue; }
+        if (T.life.ctx.weather !== wx) T.life.setWeather(wx);
+        T.life.update(dt, { day, minute, focus: [hero.x, hero.z], hero: { x: hero.x, z: hero.z, r: 0.45 } });
+        for (const q of T.people) {
+          const p = q.p, show = !p.inside && Math.hypot(p.x - hero.x, p.z - hero.z) < DRAW_R;
+          if (!show) { if (q.shown) { actors.drop('npc:' + q.npc.id); q.shown = false; } continue; }
+          const a = actors.npc(q.npc);
+          a.villager = true; q.shown = true;
+          q.facing = lerpAngle(q.facing, p.heading, Math.min(1, dt * 6));
+          a.place(p.x, heightAt(p.x, p.z), p.z, q.facing);
+          if (p.moving) actors.moveClip(a, Math.min(2.4, Math.max(0.6, p.speedNow ?? p.npc.speed)));
+          else actors.playLoop(a, OATHWILD_CLIP[p.clip] || 'idle');
+        }
+      }
     },
-    list: () => V.map(w => ({ id: w.v.id, x: w.x, z: w.z, moving: w.moving, shown: w.shown })),
-    dispose() { for (const w of V) if (w.shown) actors.drop('npc:' + w.v.id); },
+    list: () => [...V.map(w => ({ id: w.v.id, x: w.x, z: w.z, moving: w.moving, shown: w.shown, act: 'travel' })),
+      ...towns.flatMap(T => T.people.map(q => ({ id: q.npc.id, x: q.p.x, z: q.p.z, moving: q.p.moving, shown: q.shown, act: q.p.act, inside: q.p.inside, town: T.id })))],
+    get ready() { return ready; },
+    dispose() { for (const w of V) if (w.shown) actors.drop('npc:' + w.v.id); for (const T of towns) for (const q of T.people) if (q.shown) actors.drop('npc:' + q.npc.id); },
   };
 }

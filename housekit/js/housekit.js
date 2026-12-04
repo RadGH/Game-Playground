@@ -84,7 +84,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     return {
       group, boxes: L.boxes, bridges: L.bridges, smoke, markets: L.markets, roads, ...(slots ? { decor: slots } : {}), workyards: L.workyards || [],
       walls: W.map(w => ({ style: w.style, stone: w.stone, gates: w.gates, walkTop: w.walkTop, towers: w.towers, stairs: w.stairs, footprint: w.footprint, keep: w.keep, rings: w.rings, stats: w.stats })),
-      houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade,
+      houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade, kind: h.house.kind || null,
         // cutaway + doors (2026-12-01): the tag setCutaway / setLit take, the footprint, floor height, the door and the way it looks
         cutTag: tagOf.get(h).tag, lights: tagOf.get(h).seed, w: h.house.w, d: h.house.d, floorY: h.house.floorY, doorFacing: h.house.facing })),
       /** open the building with this cut tag (0 = none) / night windows (night 0..1, hour) / keep one house lit */

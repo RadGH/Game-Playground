@@ -891,6 +891,7 @@ already, no faults; the transfer bake would drop their alpha).
 | Phase | Props (copies) | With a mesh fault | Faces on each other (flat + stacked) | Slivers | Degenerate | Broken edges | UV pieces (avg) | Triangles |
 |---|---|---|---|---|---|---|---|---|
 | 1 Pauldrons + mantles | 31 (+26) | 20 → 0 | 3154 → 0 | 18 → 0 | 186 → 0 | 0 → 0 | 39.4 → 9.9 | 19806 → 23580 (long thin faces cut) |
+| 2 Helmets, hats, hoods, circlets, masks, glasses | 39 (+30) | 18 → 0 | 93 → 0 | 192 → 0 | 0 → 0 | 0 → 0 | 33.3 → 7.1 | 16700 → 16874 |
 
 Phase 1 visible changes: the flat ledge that stuck out under many pads' rims is gone (it was the old squashed lame
 tops; the lames now tuck in under the dome and hang straighter); the lame skirt is 8° narrower at each end (70° each side
@@ -899,6 +900,17 @@ the Sunmantle pad sits 2° more rolled and 6° tipped back (`place.seat` roll 14
 raised arm in the attack came through 16.6 % of it, the limit is 16 %; now 15.2 / 13.0 %). Otherwise the same shapes and
 paint. Sheets: `shots/mesh-clean/pauldrons/` (`wire_uv_*.jpg`
 before / after wire and UV, `ingame_before.jpg` / `ingame_after.jpg`).
+
+Phase 2 (helmets and hats): every head shell is cut into a left and a right half (the artist's first complaint: one
+half spread over three places); round crowns are closed with a grid of quads instead of a fan of thin triangles;
+pointed caps (nasal helm, Ironhorn, Duneguard) keep their painted cone tip; the visor helms' hole is cut on quad edges
+(`face-cover hole`). Fixes: the tricorne's brim faces met where it turns up (its underside now stays 3–8 mm below the
+top: the brim is a little thicker there); the circlet's jewel and the tiara's peaks sat 0.5 mm off the band (now the
+band runs through them); the winged helms' three feather blades lay on each other at the root (now 3 mm apart); the
+wizard hats' bent tip runs on as two rings turned toward the bend (was a fan of needles); the glasses' frame rings no
+longer twist at the corners and the arms no longer flip where they turn back over the ears (needles); the coif under
+the Stonereach helm sits 1.2 cm lower at the crown (hidden by the helm; it lay on the helm's crown). Sheets:
+`shots/mesh-clean/helmets/`.
 
 ## Rebuild
 

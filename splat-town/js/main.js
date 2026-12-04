@@ -10,14 +10,17 @@
 // you walk past it (no crawling edges); only things that really move — villagers, leaves, grass tips — change pixels.
 import * as THREE from 'three';
 import { createTabard } from '../../avatar-3d/tabard/js/tabard.js';
-import { buildTown, BOUNDS, SQUARE } from './world.js';
+import { buildTown, BOUNDS, SQUARE, TOWN } from './world.js';
 import { splatActor } from './actor.js';
 import { uniforms, groundMat } from './shade.js';
 import { densityFor } from './splats.js';
 import { buildModels } from './models.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWhatsNew } from '../../shared/whats-new.js';
-import { steerMoves } from '../../shared/crowd.js';
+import { createTown, townFromSettlement, makeRoster, createTownLife, dayName } from '../../shared/schedule.js';
+import SCHEDULE from '../../shared/schedule-data.js';
+import { settlementFromBuild } from '../../housekit/js/settlement.js';
+import { addAnims } from '../../avatar-3d/tabard/js/anims-extra.js';
 
 stopPageZoom();
 const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'splat-town', title: "What's new" });
@@ -184,6 +187,7 @@ function applyDraw() {
     if (a.splat) { a.splat.points.visible = !m; if (a.splat.xray) a.splat.xray.visible = !m; }
     a.tab.group.visible = m;
   }
+  hideInside();
 }
 /** sample a villager's splats again (pixel size or zoom changed) */
 function resplat(a) {
@@ -201,13 +205,16 @@ const PEOPLE = [
 // capes and tabards are real cloth (they bend every frame) — splats taken once would freeze them stiff: left off here
 const STIFF_ONLY = id => !/^cape_|^tabard_/.test(id);
 
-async function makePerson(p, i) {
+// the townsfolk's looks: by job, else round the list
+const LOOK_BY_JOB = { smith: 'leather', groom: 'leather', priest: 'pilgrim', innkeeper: 'cloth', shopkeeper: 'cloth', trader: 'ranger', guard: 'mail', watch: 'mail' };
+async function makePerson(p, i, life = null) {
   const D = await (await import('../../avatar-3d/tabard/js/tabard.js')).loadTabardData();
   const items = (D.items.sets[p.set]?.items || []).filter(STIFF_ONLY);
   const tab = await createTabard({ body: p.body, items, clip: 'idle', calm: 0.6 });
-  const spot = p.hero ? [37, -2.5] :(W.spots[(i * 5) % W.spots.length] || [10, 1]);
-  const a = { tab, x: spot[0], z: spot[1], yaw: Math.random() * 6.28, path: null, speed: 0, state: 'idle', wait: 1 + Math.random() * 3, clip: 'idle', npc: !p.hero, seed: 11 + i * 17 };
-  [a.x, a.z] = W.walk.push(a.x, a.z);
+  if (!p.hero) await addAnims(tab).catch(e => console.warn('splat-town: extra clips', e.message));   // work, eat, read, sit, pray…
+  const spot = p.hero ? [37, -2.5] : [life.x, life.z];
+  const a = { tab, x: spot[0], z: spot[1], yaw: p.hero ? 0.8 : life.heading, path: null, speed: 0, state: 'idle', clip: 'idle', npc: !p.hero, seed: 11 + i * 17, life };
+  if (p.hero) [a.x, a.z] = W.walk.push(a.x, a.z);
   resplat(a);
   // the meshes underneath, shown when drawing with 3D models
   tab.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -266,7 +273,7 @@ function stickInput() {
 
 // ---------------------------------------------------------------- moving people
 const RUN = 4.6, WALK = 1.45;
-function setClip(a, clip) { if (a.clip !== clip) { a.clip = clip; a.tab.play(clip, 0.2); } }
+function setClip(a, clip) { if (a.clip !== clip) { a.clip = clip; if (!a.tab.play(clip, 0.25)) a.tab.play(CLIP_FALLBACK[clip] || 'idle', 0.25); } }
 function stepActor(a, dt) {
   let mx = 0, mz = 0, speed = 0;
   if (!a.npc) {
@@ -276,7 +283,7 @@ function stepActor(a, dt) {
       repath -= dt;
       if (repath <= 0) { const g = groundAt(held.x, held.y); if (g) a.path = W.walk.path([a.x, a.z], g); repath = 0.22; }
     }
-  } else npcThink(a, dt);
+  } else return;          // townsfolk: townStep() places them (the Schedule Kit)
   if (!speed && a.path?.length) {
     const [tx, tz] = a.path[0], dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
     if (d < 0.15) { a.path.shift(); if (!a.path.length) a.path = null; }
@@ -292,25 +299,44 @@ function stepActor(a, dt) {
   } else if (a.state !== 'talk') setClip(a, 'idle');
   a.speed = speed;
 }
-function npcThink(a, dt) {
-  if (a.path) return;
-  a.wait -= dt;
-  if (a.wait > 0) return;
-  if (a.state !== 'talk' && Math.random() < 0.25) { a.state = 'talk'; setClip(a, 'talk'); a.wait = 3 + Math.random() * 4; return; }
-  a.state = 'walk';
-  // somewhere to go: a door, the square, or a stroll nearby
-  let to = Math.random() < 0.6 ? W.spots[Math.floor(Math.random() * W.spots.length)] : [a.x + (Math.random() - 0.5) * 24, a.z + (Math.random() - 0.5) * 24];
-  if (Math.hypot(to[0] - a.x, to[1] - a.z) > 45) to = [a.x + (to[0] - a.x) * 0.4, a.z + (to[1] - a.z) * 0.4];
-  a.path = W.walk.path([a.x, a.z], to);
-  a.wait = 2 + Math.random() * 5;
+// ---------------------------------------------------------------- the townsfolk's day (Schedule Kit, K5 2026-12-04)
+// Every villager lives a day from shared/schedule.js: a job at the inn, the smithy, the stable, the chapel, a market
+// stall (market days) or the baker's, meals, errands, chats round the fountain, home and bed. Their own clock runs at
+// RATE game minutes a real second (a 24-minute day) so they walk at a walking pace; "Let the day pass" moves the sun
+// with it. Near the hero they are Crowd Kit walkers (step round each other and round you); inside a building they hide.
+const RATE = 1;
+const TF = { day: q.has('day') ? Math.max(0, Number(q.get('day')) | 0) : 4, min: S.hour * 60 };   // day 4 = a Friday (market day)
+let town = null, life = null, roster = [];
+const CLIP_FALLBACK = { sitEat: 'sit', sitRead: 'sit', sleep: 'idle', stretch: 'idle', crossArms: 'idle', lookAround: 'idle', nod: 'talk', laugh: 'talk', drink: 'idle', point: 'talk', profHammer: 'interact', profChop: 'interact', profStir: 'interact', profGather: 'interact', forage: 'crouch', hoe: 'interact', water: 'interact', pray: 'idle', wave: 'talk', cheer: 'dance' };
+async function setupTown() {
+  const presets = await fetch(new URL('../../housekit/data/settlements.json', import.meta.url)).then(r => r.json());
+  const P = settlementFromBuild(TOWN, W.built, presets, { id: 'splat', label: 'Splat Town', bounds: [BOUNDS.x0, BOUNDS.z0, BOUNDS.x1, BOUNDS.z1] });
+  // the town's own walk map routes them (A* round houses and trunks); the kit keeps them apart near the hero
+  town = createTown({ ...townFromSettlement(P), circles: W.trunks, route: (a, b) => { const p = W.walk.path(a, b); return p ? [a, ...p] : null; } });
+  roster = makeRoster(town, SCHEDULE, { seed: TOWN.seed, count: 12 });
+  life = createTownLife({ town, data: SCHEDULE, roster, rate: RATE, near: 70, seed: TOWN.seed });
+  life.update(0, { day: TF.day, minute: TF.min });
+  return life;
 }
-// the Crowd Kit (shared/crowd.js, owner 2026-11-30): villagers step round each other instead of through, and are
-// pushed apart if they touch; the hero is never pushed; everyone stays on walkable ground
-function separate(dt) {
-  for (const a of actors) { a.r = 0.35; a.fixed = !a.npc; }
-  steerMoves(actors, dt);
-  for (const a of actors) if (a.npc) [a.x, a.z] = W.walk.push(a.x, a.z);
+function townStep(dt) {
+  if (!life) return;
+  TF.min += dt * RATE;
+  if (S.clock) { S.hour = (TF.min / 60) % 24; setTime(S.hour); if (Math.random() < 0.02) syncHour(); }
+  else { const d = ((TF.min - S.hour * 60) % 1440 + 2160) % 1440 - 720; if (Math.abs(d) > 60) TF.min = S.hour * 60 + (TF.min >= 1440 ? 1440 : 0); }   // the hour held: they keep within an hour of it
+  if (TF.min >= 1440) { TF.min -= 1440; TF.day++; }
+  life.update(dt, { day: TF.day, minute: TF.min, focus: player ? [player.x, player.z] : null, hero: player ? { x: player.x, z: player.z, r: 0.4 } : null });
+  for (const a of actors) {
+    if (!a.npc) continue;
+    const p = a.life;
+    a.x = p.x; a.z = p.z;
+    let dy = p.heading - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    a.yaw += dy * Math.min(1, dt * 8);
+    const shown = !p.inside;
+    if (a.shown !== shown) { a.shown = shown; const m = modelMode(); a.tab.group.visible = shown && m; if (a.splat) { a.splat.points.visible = shown && !m; if (a.splat.xray) a.splat.xray.visible = shown && !m; } }
+    setClip(a, p.moving ? 'walk' : p.clip);
+  }
 }
+function hideInside() { for (const a of actors) if (a.npc && a.shown === false) { a.tab.group.visible = false; if (a.splat) { a.splat.points.visible = false; if (a.splat.xray) a.splat.xray.visible = false; } } }
 
 // ---------------------------------------------------------------- time of day: sun, sky, the hero's light
 const skyColour = new THREE.Color('#556070');
@@ -347,10 +373,9 @@ function frame(now) {
   uniforms.uWind.value = S.wind ? 1 : 0;
   uniforms.uPoster.value = S.poster ? 1 : 0;
   uniforms.uShadowOn.value = S.shadows ? 1 : 0;
-  if (S.clock) { S.hour = (S.hour + dt * 24 / 240) % 24; setTime(S.hour); if (Math.random() < 0.02) syncHour(); }
   if (W && !building) {
     for (const a of actors) { a.px = a.x; a.pz = a.z; stepActor(a, dt); }
-    separate(dt);
+    townStep(dt);
     for (const a of actors) {
       const g = a.tab.group; g.position.set(a.x, 0, a.z); g.rotation.y = a.yaw;
       a.tab.update(dt); g.updateMatrixWorld(true); a.splat.update();
@@ -426,7 +451,10 @@ function drawMenu() {
     <section><h3>Camera distance</h3><div class="chips">${chips('zoom', ZOOMS.map(z => [z.id, z.label]), S.zoom)}</div></section>
     <section><h3>Time of day</h3>
       <div class="row"><input id="hour" type="range" min="0" max="24" step="0.1" value="${S.hour}" aria-label="Time of day"><output id="hour-out">${clockText(S.hour)}</output></div>
-      <div class="chips">${chips('clock', [[false, 'Hold the time'], [true, 'Let the day pass']], S.clock)}</div></section>
+      <div class="chips">${chips('clock', [[false, 'Hold the time'], [true, 'Let the day pass']], S.clock)}</div>
+      <p class="help">The day passes at the townsfolk's pace: 24 minutes a day, so people walk where they're going.</p></section>
+    <section><h3>Townsfolk</h3><p class="help">Who is doing what right now — each one lives a whole day (work, meals, errands, chats, home and bed).</p>
+      <ul class="folk" id="folk"></ul></section>
     <section><h3>Look</h3><div class="chips">
       ${chips('shadows', [[true, 'Shadows on'], [false, 'Shadows off']], S.shadows)}</div><div class="chips">
       ${chips('wind', [[true, 'Wind on'], [false, 'Still air']], S.wind)}</div><div class="chips">
@@ -443,12 +471,18 @@ function drawMenu() {
     if (k === 'draw' && old !== v) { applyDraw(); resample(); }
   });
   const hr = body.querySelector('#hour');
-  hr.oninput = () => { S.hour = Number(hr.value); setTime(S.hour); body.querySelector('#hour-out').textContent = clockText(S.hour); store.set('hour', S.hour); };
+  hr.oninput = () => { S.hour = Number(hr.value); TF.min = S.hour * 60; setTime(S.hour); body.querySelector('#hour-out').textContent = clockText(S.hour); store.set('hour', S.hour); };
 }
 function syncHour() { const hr = document.getElementById('hour'); if (hr) { hr.value = S.hour; document.getElementById('hour-out').textContent = clockText(S.hour); } }
 const clockText = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
+function drawFolk() {
+  const ul = document.getElementById('folk'); if (!ul || menu.hidden || !life) return;
+  const day = dayName(TF.day), DAYW = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+  ul.innerHTML = `<li class="folk-day">${DAYW[day]}, ${clockText(TF.min / 60)}</li>` + life.people.map(p => `<li><b>${p.npc.label}</b><span>${p.label}${p.inside ? ' (inside)' : ''}</span></li>`).join('');
+}
 function drawStats() {
   if (!W) return;
+  drawFolk();
   const people = actors.reduce((n, a) => n + a.splat.count, 0);
   if (modelMode()) {
     statsEl.innerHTML = `<b>${fps}</b> frames a second · drawing the 3D models${S.draw === 'pixel' ? `, picture ${lowW}×${lowH}` : ', full size'} · ${renderer.info.render.triangles.toLocaleString()} triangles · ${renderer.info.render.calls} draw calls`;
@@ -458,7 +492,7 @@ function drawStats() {
 }
 
 // ---------------------------------------------------------------- start
-window.splatTown = { ready: false, state: S, actors, get sub() { return blitMat.uniforms.uSub.value.toArray(); }, get cam() { return camera.position.toArray(); }, get world() { return W; }, get models() { return models; }, get drawing() { return modelMode() ? S.draw : 'splats'; } };
+window.splatTown = { ready: false, state: S, actors, get life() { return life; }, get clock() { return { ...TF, weekday: dayName(TF.day) }; }, get sub() { return blitMat.uniforms.uSub.value.toArray(); }, get cam() { return camera.position.toArray(); }, get world() { return W; }, get models() { return models; }, get drawing() { return modelMode() ? S.draw : 'splats'; } };
 let resizeT = 0;
 addEventListener('resize', () => {
   layout();
@@ -471,7 +505,9 @@ try {
   await buildWorld();
   statusEl.textContent = 'Dressing the villagers…';
   player = await makePerson(PEOPLE[0], 0);
-  await Promise.all(PEOPLE.slice(1).map((p, i) => makePerson(p, i + 1)));
+  await setupTown();
+  const looks = PEOPLE.slice(1);
+  await Promise.all(life.people.map((p, i) => { const set = LOOK_BY_JOB[p.npc.job] || looks[i % looks.length].set, body = i % 2 ? 'male' : 'female'; return makePerson({ body, set }, i + 1, p); }));
   document.body.classList.remove('loading');
   document.body.classList.add('ready');
   window.splatTown.ready = true;

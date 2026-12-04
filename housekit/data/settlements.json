@@ -30,6 +30,27 @@
     "watch": "a guard post (tower foot, gate)",
     "patrol": "a route [pts] walked between its hours"
   },
+  "fromBuild": {
+    "_doc": "settlementFromBuild (js/settlement.js): lots + anchors for a town that is not a preset (any hk.build description: Splat Town, a game's own streets). A building's role and hours come from its landmark kind, else its trade (a shop), else it is a home. Props become anchors: a stall a trader's spot behind it, a bench a seat, a well / fountain a water spot people meet round, a notice board a notice.",
+    "kinds": {
+      "inn": { "role": "inn", "label": "Inn", "hours": { "open": 11, "close": 24 }, "staff": 2 },
+      "smithy": { "role": "trade", "label": "Smithy", "hours": { "open": 7, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"] }, "staff": 1 },
+      "chapel": { "role": "civic", "label": "Chapel", "hours": { "open": 7, "close": 19 }, "staff": 1 },
+      "stable": { "role": "trade", "label": "Stable", "hours": { "open": 6, "close": 20 }, "staff": 1 },
+      "tower": { "role": "civic", "label": "Watch tower", "hours": { "open": 0, "close": 24 }, "staff": 2 },
+      "mill": { "role": "trade", "label": "Mill", "hours": { "open": 6, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"] }, "staff": 1 },
+      "townhall": { "role": "civic", "label": "Town hall", "hours": { "open": 9, "close": 17, "days": ["mon", "tue", "wed", "thu", "fri"] }, "staff": 1 },
+      "garage": { "role": "trade", "label": "Garage", "hours": { "open": 7, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"] }, "staff": 1 },
+      "barn": { "role": "farm", "label": "Barn", "hours": { "open": 6, "close": 19 }, "staff": 1 },
+      "shed": null, "haystore": null
+    },
+    "shop": { "role": "shop", "hours": { "open": 8, "close": 18, "days": ["mon", "tue", "wed", "thu", "fri", "sat"] }, "staff": 1 },
+    "home": { "role": "home", "staff": 2 },
+    "props": {
+      "stall": "stall", "stall-green": "stall", "marketstall": "stall", "bench": "sit", "well": "water", "fountain": "water", "notice-board": "notice", "mailbox": "mail", "trough-water": "animals", "hitching-post": "stable"
+    },
+    "market": { "label": "Market", "hours": { "open": 8, "close": 16, "days": ["tue", "fri", "sat"] } }
+  },
   "presets": {
     "farming-village": {
       "label": "Farming village",

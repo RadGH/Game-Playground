@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule Kit — townsfolk's days</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/schedulekit.css">
+</head>
+<body class="sk">
+<!-- Schedule Kit review (js/page.js): a House Kit settlement and its people living a whole day, seen from above.
+     ?place=farming-village|farmstead|market-town|frontier-outpost&seed=3&n=100&day=0&hour=8&speed=10&wx=clear&season=spring&who=<id>
+     window.__sk = { ready, stats(), frame (ms, rolling), setClock(day, minute), setSpeed(x), select(id), life } for tests (tests/look.mjs). -->
+<header class="sk-top">
+  <a class="sk-back" href="../">← Playground</a>
+  <div class="sk-title">
+    <h1>Schedule Kit</h1>
+    <p>Townsfolk with whole days — work, meals, errands, chats, home and bed — on any House Kit town.</p>
+  </div>
+</header>
+
+<main class="sk-main">
+  <section class="sk-stage-wrap">
+    <canvas id="stage" class="sk-stage" aria-label="Top-down view of the town: tap a person to follow their day; drag to move, wheel or pinch to zoom"></canvas>
+    <div class="sk-clock" id="clock" aria-live="off"></div>
+    <dl class="sk-hud" id="hud"></dl>
+    <div class="sk-zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-fit" aria-label="Show the whole town">Fit</button>
+    </div>
+    <p class="sk-hint" id="hint">Tap a person to follow their day.</p>
+  </section>
+
+  <aside class="sk-side">
+    <section class="sk-card">
+      <h2>Time</h2>
+      <div class="sk-time">
+        <input id="time" type="range" min="0" max="1439" step="1" aria-label="Time of day">
+        <output id="time-out"></output>
+      </div>
+      <div class="sk-seg" id="speeds" role="radiogroup" aria-label="Speed"></div>
+      <div class="sk-seg sk-days" id="days" role="radiogroup" aria-label="Day of the week"></div>
+    </section>
+
+    <section class="sk-card">
+      <h2>Town</h2>
+      <div class="sk-row"><span class="sk-lbl">Place</span><div class="sk-seg" id="places" role="radiogroup" aria-label="Place"></div></div>
+      <div class="sk-row"><span class="sk-lbl">People</span><div class="sk-seg" id="counts" role="radiogroup" aria-label="How many people"></div></div>
+      <div class="sk-row"><span class="sk-lbl">Weather</span><div class="sk-seg" id="weathers" role="radiogroup" aria-label="Weather"></div></div>
+      <div class="sk-row"><span class="sk-lbl">Season</span><div class="sk-seg" id="seasons" role="radiogroup" aria-label="Season"></div></div>
+      <div class="sk-row"><span class="sk-lbl">Seed</span><div class="sk-seed"><button type="button" id="seed-prev" aria-label="Previous seed">‹</button><output id="seed-out"></output><button type="button" id="seed-next" aria-label="Next seed">›</button></div></div>
+      <p class="sk-muted" id="checks"></p>
+    </section>
+
+    <section class="sk-card" id="person-card" hidden>
+      <h2 id="person-name">Person</h2>
+      <p class="sk-about" id="person-now"></p>
+      <ol class="sk-day" id="person-day"></ol>
+      <div class="sk-actions"><button type="button" class="sk-btn" id="follow">Follow</button><button type="button" class="sk-btn sk-ghost" id="unselect">Close</button></div>
+    </section>
+
+    <section class="sk-card">
+      <h2>People</h2>
+      <input id="find" type="search" placeholder="Find someone: smith, trader, child…" aria-label="Find someone">
+      <ul class="sk-list" id="people"></ul>
+    </section>
+
+    <section class="sk-card">
+      <h2>Places</h2>
+      <ul class="sk-list sk-places" id="lots"></ul>
+    </section>
+
+    <section class="sk-card">
+      <h2>In your game</h2>
+      <pre class="sk-code" id="code"></pre>
+      <p class="sk-muted">The module is <code>shared/schedule.js</code> with its data in <code>shared/schedule-data.js</code> — pure, no three.js, runs on game servers too. Read <code>schedulekit/README.md</code>.</p>
+    </section>
+  </aside>
+</main>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

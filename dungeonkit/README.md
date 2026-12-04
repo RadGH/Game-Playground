@@ -4,7 +4,7 @@
 
 **Play** — `http://localhost:8401/dungeonkit/` on this PC (`http://192.168.1.111:8401/dungeonkit/` on the LAN). Pick a dungeon and a seed, switch between **3D view** and **Plan**, tap a room (in either view or the Rooms list) to see what it holds. Deep links: `?site=ashfang-lair&seed=7&view=plan&room=wyrm-bed`.
 
-**Next** — Build Oathwild's first kit dungeon in a local Oathwild branch (steps below): load a kit plan as a place, spawn its encounters with the game's monster AI, award objective ids from levers / keys / bars / secrets, and draw it with a kit-aware branch of `dungeon-draw.js`. Add the new monster ids (`drake_whelp`, `drowned_lord`, `deep_troll`, `ashfang`) to `data/monsters.json`.
+**Next** — A second Oathwild kit dungeon (the Sunken Keep fits after the Catacombs: levels 7-9 once Oathwild's cap rises); paint the Biome Kit's fungus and crystals to match (they read flat and pale in the dark); a real-phone frame check inside the caverns.
 
 **Parked** — Free walking in this review page (the route walk is guided), a layout editor, multiplayer sync, sky and space art sets.
 
@@ -100,6 +100,7 @@ Oathwild compiles every new material behind its loading screen (`view.warm`, the
 ## Tests
 
 - `node --test dungeonkit/tests/` — 13 checks: every theme × 5 seeds builds, repeats exactly and passes every check; rooms populated (unique names, no two rooms dressed alike, roles, tiers, tells, ≈ a dozen props a room, a secret and a barred shortcut each); the lair's outdoor approach, cave, barred shortcut, lava arena and all seven event kinds; **Oathwild's `createWalk` consumes each grid** (fits, ramps, gates, props, walking to a door); the route session clears each theme on foot; the validator catches a dark room, a buried chest, a door to nowhere, a weak boss, a level dip and a jump-only boss; export round-trips; the dressed Catacombs keep the game's encounters; plus Codex's Blackpine / Catacombs route tests.
+- `node dungeonkit/tests/qa-props.mjs` — every painted piece passes Tabard's mesh rules (0 faults on all 65). `node dungeonkit/tests/k4-shots.mjs` — the painted look and the monster models on desktop + phone, close-ups in `shots/k4/`, 0 errors.
 - `npx playwright test dungeonkit/tests/review.spec.js` — every theme + the Catacombs on desktop (1366×860) and phone (390×844): builds, 8 checks pass, the boss room card, 3D and plan screenshots, no sideways scroll, zero errors; legend layers, floor picker, a tap on the plan, export; Blackpine walked end to end on a phone. Screenshots: `test-results/dungeonkit/`.
 
 ## Known

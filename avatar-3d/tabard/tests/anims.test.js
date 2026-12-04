@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRIKES } from '../js/anims-strike.js';
-import { KITS, EXTRA, TONES, GROUP_ORDER, LIBRARY_GROUPS, WEAPON_ATTACKS, OFFHAND_ATTACKS, weaponKind, attacksFor } from '../js/anims-catalog.js';
+import { KITS, EXTRA, TONES, GROUP_ORDER, LIBRARY_GROUPS, WEAPON_ATTACKS, OFFHAND_ATTACKS, weaponKind, attacksFor, TOOL_CLIPS, toolOf } from '../js/anims-catalog.js';
 
 const T = join(dirname(fileURLToPath(import.meta.url)), '..');
 const items = JSON.parse(readFileSync(join(T, 'data', 'items.json'), 'utf8')).items;
@@ -36,7 +36,8 @@ test('every held item is a known kind and has fitting attacks', () => {
     if (!['mainhand', 'offhand'].includes(it.slot)) continue;
     const k = weaponKind(id, it.name); assert.ok(k, id);
     (kinds[k] ||= []).push(id);
-    if (it.slot === 'mainhand') assert.ok(WEAPON_ATTACKS[k], `${id} (${k}) has main-hand attacks`);
+    if (it.slot === 'mainhand' && k === 'tool') assert.ok(TOOL_CLIPS[toolOf(id)]?.length, `${id}: a farm tool with its clips`);   // farm wardrobe 2026-12-03
+    else if (it.slot === 'mainhand') assert.ok(WEAPON_ATTACKS[k], `${id} (${k}) has main-hand attacks`);
     const list = it.slot === 'mainhand' ? attacksFor(id, null, items) : attacksFor('sword_arming', id, items);
     assert.ok(list.length > 0, id);
   }

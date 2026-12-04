@@ -19,6 +19,7 @@
   <nav class="tb-tabs" role="tablist">
     <button role="tab" data-tab="dress">Dressing room</button>
     <button role="tab" data-tab="sets">Armour sets</button>
+    <button role="tab" data-tab="farm">Farm &amp; town</button>
     <button role="tab" data-tab="banner">Banner</button>
     <button role="tab" data-tab="factions">Factions</button>
     <button role="tab" data-tab="compare">Comparison</button>
@@ -124,6 +125,55 @@
             <div class="tb-atlas" id="d-atlas"></div>
           </div>
         </details>
+      </section>
+    </div>
+
+    <!-- Farm & town (2026-12-03, js/farm-page.js): everyday countryside clothes, weather wear, hats, glasses, tools with
+         tiers, farm & home clips, both bodies. ?fo= ?fhat= ?fglass= ?fscarf= ?fbelt= ?ftool= ?ftier= ?fclip= ?fcol= -->
+    <div class="tb-pane" data-pane="farm">
+      <section class="tb-card">
+        <p class="tb-note">Everyday clothes for farm and village life — no armour, no weapons. Both bodies wear the same pieces.</p>
+        <details class="tb-acc tb-acc-flat" data-acc="f-outfits">
+          <summary><span class="tb-acc-name">Outfit</span><span class="tb-acc-pick" data-auto></span></summary>
+          <div class="tb-acc-body">
+            <h3 class="tb-sub">Everyday</h3><div class="tb-chips" id="f-outfits-clothes"></div>
+            <h3 class="tb-sub">Weather wear</h3><div class="tb-chips" id="f-outfits-weather"></div>
+          </div>
+        </details>
+        <details class="tb-acc tb-acc-flat" data-acc="f-hats">
+          <summary><span class="tb-acc-name">Hat</span><span class="tb-acc-pick" data-auto></span></summary>
+          <div class="tb-acc-body"><div class="tb-chips" id="f-hats"></div></div>
+        </details>
+        <details class="tb-acc tb-acc-flat" data-acc="f-more">
+          <summary><span class="tb-acc-name">Glasses, scarf, belt</span></summary>
+          <div class="tb-acc-body">
+            <h3 class="tb-sub">Glasses</h3><div class="tb-chips" id="f-glasses"></div>
+            <h3 class="tb-sub">Scarf</h3><div class="tb-chips" id="f-scarf"></div>
+            <h3 class="tb-sub">Belt or seed bag</h3><div class="tb-chips" id="f-belt"></div>
+          </div>
+        </details>
+      </section>
+      <section class="tb-card" id="f-colour-card" hidden>
+        <h2>Colour</h2>
+        <div class="tb-chips" id="f-dye-way" aria-label="How the colour is made"></div>
+        <div class="tb-chips" id="f-colours"></div>
+        <p class="tb-note" id="f-colour-note"></p>
+      </section>
+      <section class="tb-card">
+        <h2>Tools</h2>
+        <div class="tb-chips" id="f-tools"></div>
+        <div class="tb-chips" id="f-tiers" aria-label="Tool tier"></div>
+      </section>
+      <section class="tb-card">
+        <details class="tb-acc tb-acc-flat" data-acc="f-clips">
+          <summary><span class="tb-acc-name">Clips</span><span class="tb-acc-pick" data-auto></span></summary>
+          <div class="tb-acc-body"><div class="tb-chips" id="f-clips"></div>
+            <p class="tb-note">A tool clip puts its tool in the hand; carrying, eating and reading leave the hands free.</p></div>
+        </details>
+      </section>
+      <section class="tb-card">
+        <h2>Wearing</h2>
+        <dl class="tb-stats" id="f-pieces"></dl>
       </section>
     </div>
 

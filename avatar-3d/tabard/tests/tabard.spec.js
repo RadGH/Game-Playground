@@ -363,3 +363,22 @@ test('P1: an off-hand blade from the Off hand list sits in the left fist, the du
   expect(r.walkSpeed).toBeGreaterThan(1.2);
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
+
+test('farm & town tab: both bodies dressed, a tool and its clip, a tier, the dye-test colours, fits a phone', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(URL + '?tab=farm&fo=farm_flannel');
+  await page.waitForFunction(() => window.__tabard.tab === 'farm' && window.__tabard.ready, null, { timeout: 90_000 });
+  expect(await page.evaluate(() => window.__tabard.actors.length)).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  // a tool clip puts its tool in the hand, a tier swaps the model
+  await page.evaluate(() => window.__tabard.farmSet({ clip: 'hoeChop', tool: 'hoe', tier: 'gold' }));
+  const w = await page.evaluate(() => window.__tabard.actors.map(a => [a.worn.mainhand, a.clip]));
+  expect(w).toEqual([['tool_hoe_gold', 'hoeChop'], ['tool_hoe_gold', 'hoeChop']]);
+  // dye test: a colour made ahead, then the same dyed at load
+  await page.evaluate(() => window.__tabard.farmSet({ tool: null, clip: 'idle', colour: 'forest', dye: 'variant' }));
+  expect(await page.evaluate(() => window.__tabard.actors[0].worn.chest)).toBe('farm_flannel_shirt_forest');
+  await page.evaluate(() => window.__tabard.farmSet({ colour: 'navy', dye: 'mask' }));
+  expect(await page.evaluate(() => window.__tabard.farm.dyeMs.length)).toBe(2);
+  expect(errs).toEqual([]);
+});

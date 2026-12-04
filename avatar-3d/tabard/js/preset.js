@@ -56,7 +56,7 @@ export function displayDiff(o) {
 export const BANNER_SLOTS = ['offhand', 'back', 'tabard', 'chest'];
 /** Slots every game should understand (Tabard's own plus room to grow: `tool`, `neck`, `waist`, `ring`… are kept). */
 export const CORE_SLOTS = ['head', 'chest', 'legs', 'feet', 'hands', 'back', 'mainhand', 'offhand'];
-export const TABARD_SLOTS = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
+export const TABARD_SLOTS = ['head', 'hair', 'eyes', 'neck', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];   // eyes (glasses) + neck (scarf): farm wardrobe 2026-12-03
 /** Where a game without Tabard's belt / bracers slots folds them (armour pilot 2026-12-02; Oathwild: belt shows with the
  *  chest armour, bracers with the gloves — they show, but are not slots of their own). Other games may keep them. */
 export const SLOT_FOLD = { belt: 'chest', bracers: 'hands' };

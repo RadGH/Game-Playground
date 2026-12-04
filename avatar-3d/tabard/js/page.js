@@ -10,6 +10,7 @@ import { migratePreset, normalizePreset, resolvePreset, presetFromTabard, preset
 import { fmt } from '../../../shared/format.js';
 import { bannerPage } from './banner-page.js';
 import { avatarPage } from './avatar-page.js';
+import { farmPage } from './farm-page.js';
 import { padNav } from './pad-nav.js';
 import { addAnims } from './anims-extra.js';
 import { CLOTH_STYLE, setClothWind } from './cloth.js';
@@ -47,7 +48,7 @@ const SPEEDS = [[1, 'Normal'], [0.5, 'Half'], [0.25, 'Quarter']];
 const CLOTHS = [['high', 'New'], ['low', 'New, crowd grid'], ['old', 'Old']];
 const ROAMS = [['stand', 'Standing'], ['circle', 'Run a circle'], ['runstop', 'Run, stop, turn']];
 const WINDS = [['calm', 'Calm', 0], ['breeze', 'Breeze', 0.12], ['windy', 'Windy', 0.5], ['gale', 'Gale', 1]];
-const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
+const SLOT_ORDER = ['head', 'hair', 'eyes', 'neck', 'shoulders', 'back', 'chest', 'tabard', 'belt', 'hands', 'bracers', 'legs', 'feet', 'mainhand', 'offhand'];
 
 function chip(label, on, onClick) {
   const b = document.createElement('button'); b.className = 'tb-chip' + (on ? ' on' : ''); b.textContent = label;
@@ -171,7 +172,7 @@ function wireSections(root, openSet, changed) {
 const MAT_NAMES = { cloth: 'Cloth', leather: 'Leather', mail: 'Mail', plate: 'Plate' };
 // weapon kinds for the hands' filter (anims-catalog.js weaponKind), in the order they are offered
 const KIND_NAMES = { sword: 'Swords', haft: 'Axes and maces', dagger: 'Daggers', spear: 'Spears', staff: 'Staffs', wand: 'Wands', bow: 'Bows',
-  crossbow: 'Crossbows', twohander: 'Two-handed', massive: 'Massive', shield: 'Shields', orb: 'Orbs', tome: 'Books', lantern: 'Lanterns', quiver: 'Quivers' };
+  crossbow: 'Crossbows', twohander: 'Two-handed', massive: 'Massive', shield: 'Shields', orb: 'Orbs', tome: 'Books', lantern: 'Lanterns', quiver: 'Quivers', tool: 'Farm tools' };
 // Massive weapons (owner G11 2026-12-03: the big-headed two-handers, items.json `massive`) have their own chip; they still
 // animate as two-handers (weaponKind)
 const kindOf = (id, it) => it?.massive ? 'massive' : weaponKind(id, it?.name);
@@ -217,7 +218,8 @@ function drawGear(a) {
   const searching = !!dress.find.trim();
   let shownSections = 0;
   // Outfit
-  const sets = Object.entries(D.items.sets).filter(([id, st]) => (dress.mat === 'all' || setMaterials(D, id).includes(dress.mat) || id === dress.set) && (words(st.name) || id === dress.set));
+  // (the farm & town outfits have their own tab: js/farm-page.js)
+  const sets = Object.entries(D.items.sets).filter(([id, st]) => (st.category !== 'farm' || id === dress.set) && (dress.mat === 'all' || setMaterials(D, id).includes(dress.mat) || id === dress.set) && (words(st.name) || id === dress.set));
   const outfit = $('details[data-acc="outfit"]');
   chipsInto($('#d-sets'), sets.map(([id, st]) => [id, st.name]), id => id === dress.set, async id => { dress.set = id; await a.wearSet(id); drawDress(); keepLook(); });
   pickLabel($('#d-sets-pick'), D.items.sets[dress.set]?.name || 'Mixed pieces', null, dress.set ? setMaterials(D, dress.set)[0] : null);
@@ -466,6 +468,9 @@ const BP = bannerPage({ D, view, T, $, chip, chipsInto, clearStage, loading,
 const AV = avatarPage({ D, view, T, $, chipsInto, clearStage, loading, setTick: fn => { tick = fn; },
   getPreset: () => dress.preset || migratePreset({ body: dress.body, set: dress.set || 'plate' }, D) });
 
+// ------------------------------------------------------------------ farm & town wardrobe (js/farm-page.js; Larkfield round 2)
+const FP = farmPage({ D, view, T, $, chipsInto, clearStage, loading, setTick: fn => { tick = fn; } });
+
 // ------------------------------------------------------------------ comparison
 const loader = new GLTFLoader();
 const cmp = { set: q.get('set') || 'leather', clip: q.get('clip') || 'idle' };
@@ -593,7 +598,7 @@ function drawCrowd(fps) {
 }
 
 // ------------------------------------------------------------------ tabs
-const SHOW = { dress: showDress, sets: showSets, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd, avatar: AV.showAvatar };
+const SHOW = { dress: showDress, sets: showSets, farm: FP.showFarm, banner: BP.showBanner, factions: BP.showFactions, compare: showCompare, crowd: showCrowd, avatar: AV.showAvatar };
 async function setTab(tab) {
   T.ready = false; T.tab = tab;
   document.body.classList.toggle('av-on', tab === 'avatar');   // the portrait covers the 3D stage on the Avatar tab
@@ -605,7 +610,7 @@ async function setTab(tab) {
 }
 for (const b of document.querySelectorAll('.tb-tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab));
 // the other tabs' long lists fold the same way; a header marked data-auto shows the list's chosen tile or chip
-for (const pane of ['sets', 'banner', 'factions']) {   // open on a wide screen (few lists), folded on a phone
+for (const pane of ['sets', 'farm', 'banner', 'factions']) {   // open on a wide screen (few lists), folded on a phone
   const el = document.querySelector(`.tb-pane[data-pane="${pane}"]`);
   wireSections(el, new Set(NARROW.matches ? [] : [...el.querySelectorAll('details.tb-acc[data-acc]')].map(d => d.dataset.acc)), () => {});
 }

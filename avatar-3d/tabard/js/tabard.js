@@ -345,10 +345,16 @@ async function composePaint(D, body, S, list, want, pkey, g, isCurrent, res = p 
   if (hit) { g.putImageData(hit, 0, 0); return true; }
   g.globalCompositeOperation = 'copy'; g.drawImage(pics.skin, 0, 0, S, S);
   g.globalCompositeOperation = 'source-over';
-  for (const [slot, id] of list) {
+  // boxes (farm wardrobe 2026-12-03): an item may paint other body boxes than its slot's (a sweater its own sleeves down
+  // to the wrist, work gloves only the hands, low shoes only the feet under long trousers). Two passes: first every box an
+  // item borrows from another slot, then every slot's own boxes — so gauntlets still paint the forearms over a sweater's
+  // sleeves, and tall boots the shins over trousers.
+  const own = (slot, it) => (it.boxes || D.regions.slots[slot] || []).filter(r => (D.regions.slots[slot] || []).includes(r));
+  const borrowed = (slot, it) => (it.boxes || []).filter(r => !(D.regions.slots[slot] || []).includes(r));
+  for (const pass of [borrowed, own]) for (const [slot, id] of list) {
     const it = D.items.items[id];
-    const boxes = (D.regions.slots[slot] || []).map(r => D.regions.regions[r].rect)
-      .concat((it.geosets || []).map(gs => D.regions.geosets[gs].rect));
+    const boxes = pass(slot, it).map(r => D.regions.regions[r].rect)
+      .concat(pass === own ? (it.geosets || []).map(gs => D.regions.geosets[gs].rect) : []);
     for (const [x, y, w, h] of boxes) g.drawImage(pics[it.paint], x, y, w, h, x, y, w, h);
   }
   if (want) {                                      // skin colour: recolour only the bare-skin pixels (skinTint)
@@ -1032,7 +1038,9 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       }
       if (holdPole && !sheathed) {   // carrying a staff / two-hander: the holding pose (after calm, on the clean pose — see above)
         let w = 0;
-        for (const c of clips.values()) { const a = mixer.existingAction(c); if (a?.isRunning() && HOLD_CLIPS.test(c.name)) w += a.getEffectiveWeight(); }
+        // every running action, not only the library's: the new walk (tbx_walk, js/anims-walk.js) is an extra clip (farm wardrobe
+        // 2026-12-03: a hoe, a staff or a spear was carried level like a lance while walking)
+        for (const a of mixer._actions) if (a.isRunning() && HOLD_CLIPS.test(a.getClip().name)) w += a.getEffectiveWeight();
         if (w > 0.001) poseHold(Math.min(1, w));
       }
       { const gh = gripHands(); for (const n in FIST) if (gh[n.at(-1)] && bones[n]) bones[n].quaternion.copy(FIST[n]); }   // G5: fists round held items

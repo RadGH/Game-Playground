@@ -87,7 +87,7 @@ test('head props leave the eyes clear (tb_prop.py build / check writes build/pro
     const f = join(T, 'build', `prop_${id}_eyes.json`);
     if (!existsSync(f)) continue;               // build/ is local; the check runs where the props were built
     const r = JSON.parse(readFileSync(f, 'utf8'));
-    if (p.place.coversFace) continue;
+    if (p.place.coversFace || p.build?.shape === 'glasses') continue;   // glasses sit in front of the eyes on purpose (farm wardrobe)
     for (const b of BODIES) assert.equal(r[b].blocked, 0, `${id} on ${b}: ${r[b].blocked}/${r[b].rays} eye rays hit it (first at ${r[b].first_hit})`);
   }
 });
@@ -300,7 +300,7 @@ test('complete sets (G17): every set covers the eight armour slots with pieces o
     'mitts_ironlink', 'chausses_ironlink', 'boots_ironlink', 'robe_mossgrove', 'wraps_mossgrove', 'leggings_mossgrove', 'sandals_mossgrove'];
   for (const id of BASE) assert.ok(I.items[id], `${id}: the old base piece must stay (Oathwild's low-level look)`);
   // faction armour = recoloured copies of a complete set (reskinOf); bare = nothing worn
-  const own = Object.entries(I.sets).filter(([id, s]) => id !== 'bare' && !(s.faction && s.reskinOf));
+  const own = Object.entries(I.sets).filter(([id, s]) => id !== 'bare' && !(s.faction && s.reskinOf) && s.category !== 'farm');   // farm & town outfits are clothes, not armour sets
   assert.ok(own.length >= 31, 'the 16 new sets + Starweaver, Hooded pilgrim + the 13 old presets');
   const users = {};
   for (const [id, s] of own) for (const x of s.items) if (EIGHT.includes(I.items[x]?.slot)) (users[x] ||= []).push(id);

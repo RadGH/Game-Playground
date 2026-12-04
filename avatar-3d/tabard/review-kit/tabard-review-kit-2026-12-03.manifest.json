@@ -1,0 +1,470 @@
+{
+ "format": "tabard-review-kit/1",
+ "version": "2026-12-03",
+ "created": "2026-12-04T00:36:37.481Z",
+ "commit": "a3693fff2dbe9a0f580cacb1ccc6303d96e03e93",
+ "uncommittedSources": [],
+ "root": "tabard-review-kit-2026-12-03",
+ "blend": "warrior.blend",
+ "limit": 5000000,
+ "sets": [
+  {
+   "id": "warrior",
+   "name": "Warrior: Highmoor plate + Highland Claymore",
+   "base": "highmoor",
+   "type": "plate",
+   "items": [
+    {
+     "id": "sallet_highmoor",
+     "slot": "head",
+     "name": "Highmoor Sallet"
+    },
+    {
+     "id": "pauldrons_highmoor",
+     "slot": "shoulders",
+     "name": "Highmoor Pauldrons"
+    },
+    {
+     "id": "breastplate_highmoor",
+     "slot": "chest",
+     "name": "Highmoor Breastplate"
+    },
+    {
+     "id": "belt_highmoor",
+     "slot": "belt",
+     "name": "Highmoor War Belt"
+    },
+    {
+     "id": "vambraces_highmoor",
+     "slot": "bracers",
+     "name": "Highmoor Vambraces"
+    },
+    {
+     "id": "gauntlets_highmoor",
+     "slot": "hands",
+     "name": "Highmoor Gauntlets"
+    },
+    {
+     "id": "legplates_highmoor",
+     "slot": "legs",
+     "name": "Highmoor Legplates"
+    },
+    {
+     "id": "sabatons_highmoor",
+     "slot": "feet",
+     "name": "Highmoor Sabatons"
+    },
+    {
+     "id": "wpn_gsword_highland_2h",
+     "slot": "mainhand",
+     "name": "Highland Claymore"
+    }
+   ]
+  }
+ ],
+ "left": [
+  "set stonereach left out (needs 4711916 more bytes)",
+  "set nightjar left out (needs 3250408 more bytes)",
+  "set bellflower left out (needs 5598903 more bytes)"
+ ],
+ "files": [
+  {
+   "path": "bodies/female.glb",
+   "kind": "body",
+   "body": "female",
+   "source": "models/female.glb",
+   "sourceSha1": "43ed1a19b072a3f18b7b91a353732c3f4af568f1",
+   "what": "Woman body: rigged and skinned, 65 bones, 4962 triangles (all swap-in pieces included)",
+   "sha1": "43ed1a19b072a3f18b7b91a353732c3f4af568f1",
+   "bytes": 323572,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "bodies/male.glb",
+   "kind": "body",
+   "body": "male",
+   "source": "models/male.glb",
+   "sourceSha1": "eab734e333bab47d26438e9644479b5c8a850df2",
+   "what": "Man body: rigged and skinned, 65 bones, 5042 triangles (all swap-in pieces included)",
+   "sha1": "eab734e333bab47d26438e9644479b5c8a850df2",
+   "bytes": 302656,
+   "sets": [],
+   "items": []
+  },
+  {
+   "path": "body-paintings/female/highmoor.png",
+   "kind": "body-painting",
+   "body": "female",
+   "outfit": "highmoor",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/female/highmoor.webp",
+   "sourceSha1": "8c44d9c8c904f08884a09e083ba55251292efc08",
+   "what": "Woman's highmoor painting (1024×1024)",
+   "sha1": "6b3763e7c620dfada8b4d6a4903e40c85d8fc978",
+   "bytes": 1123123,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "breastplate_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "body-paintings/male/highmoor.png",
+   "kind": "body-painting",
+   "body": "male",
+   "outfit": "highmoor",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": "models/male/highmoor.webp",
+   "sourceSha1": "a56096e70f6d3cf6174fe6e7fba60908e72e0cf3",
+   "what": "Man's highmoor painting (1024×1024)",
+   "sha1": "adbf7bb20700fcdea085b4cc06f9b275101d774f",
+   "bytes": 1151629,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "breastplate_highmoor",
+    "gauntlets_highmoor",
+    "legplates_highmoor",
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "props/belt_highmoor.glb",
+   "kind": "prop",
+   "prop": "belt_highmoor",
+   "source": "models/props/belt_highmoor.glb",
+   "sourceSha1": "65f3e8554704e76ba3f72c1fc4e5bf9b70a1fccd",
+   "triangles": 884,
+   "vertices": 723,
+   "what": "Highmoor War Belt: 3D piece (884 triangles), its painting is belt_highmoor.png",
+   "sha1": "82840f8812f68c330f9d56c111680c582b0878cb",
+   "bytes": 29808,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "belt_highmoor"
+   ],
+   "images": [
+    "props/belt_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/belt_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "belt_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "source": "models/props/belt_highmoor.glb#image0",
+   "sourceSha1": "c450d601955c1cba0a1163c37e183b65cdda7faf",
+   "sourceMime": "image/webp",
+   "of": "props/belt_highmoor.glb",
+   "what": "Highmoor War Belt: painting (512×512)",
+   "sha1": "393a054745f3bce120ad314319a6952e3c4fb81a",
+   "bytes": 301550,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "belt_highmoor"
+   ]
+  },
+  {
+   "path": "props/bootcuff_highmoor.glb",
+   "kind": "prop",
+   "prop": "bootcuff_highmoor",
+   "source": "models/props/bootcuff_highmoor.glb",
+   "sourceSha1": "8dedb9fe8af23b90f66420140e264081eeaafb80",
+   "triangles": 1488,
+   "vertices": 1033,
+   "what": "Highmoor Greave Top: 3D piece (1488 triangles), its painting is bootcuff_highmoor.png",
+   "sha1": "a33869fd51f31ab63f20855c61a1348e05213e5a",
+   "bytes": 43380,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "sabatons_highmoor"
+   ],
+   "images": [
+    "props/bootcuff_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/bootcuff_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "bootcuff_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "source": "models/props/bootcuff_highmoor.glb#image0",
+   "sourceSha1": "5c78e790dfbc9a430b1d1ecf5e9c5afe1ab870de",
+   "sourceMime": "image/webp",
+   "of": "props/bootcuff_highmoor.glb",
+   "what": "Highmoor Greave Top: painting (512×512)",
+   "sha1": "f5602bde66193925ced427d8e294de3e4ff8974f",
+   "bytes": 202030,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "sabatons_highmoor"
+   ]
+  },
+  {
+   "path": "props/glovecuff_highmoor.glb",
+   "kind": "prop",
+   "prop": "glovecuff_highmoor",
+   "source": "models/props/glovecuff_highmoor.glb",
+   "sourceSha1": "031090f6e1e1406b8b66a02ab2bf6a0dd9b9933f",
+   "triangles": 1488,
+   "vertices": 1099,
+   "what": "Highmoor Gauntlet Cuff: 3D piece (1488 triangles), its painting is glovecuff_highmoor.png",
+   "sha1": "df3709b76d8e20340d8cd65a7fe3d2ecbd2f5a9f",
+   "bytes": 45500,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "gauntlets_highmoor"
+   ],
+   "images": [
+    "props/glovecuff_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/glovecuff_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "glovecuff_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "source": "models/props/glovecuff_highmoor.glb#image0",
+   "sourceSha1": "d0af0fafcdfd700abef40dc0279d0eee09ebdf5d",
+   "sourceMime": "image/webp",
+   "of": "props/glovecuff_highmoor.glb",
+   "what": "Highmoor Gauntlet Cuff: painting (512×512)",
+   "sha1": "de2c63642fa14fbfc71c587f074a72497745e5de",
+   "bytes": 233144,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "gauntlets_highmoor"
+   ]
+  },
+  {
+   "path": "props/pauldrons_highmoor.glb",
+   "kind": "prop",
+   "prop": "pauldrons_highmoor",
+   "source": "models/props/pauldrons_highmoor.glb",
+   "sourceSha1": "35c934b10c2ad2e362689ed95d9416edee1143df",
+   "triangles": 722,
+   "vertices": 627,
+   "what": "Highmoor Pauldron: 3D piece (722 triangles), its painting is pauldrons_highmoor.png",
+   "sha1": "38a1ad133b9825c422c76c23ed21227a82c77157",
+   "bytes": 26588,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "pauldrons_highmoor"
+   ],
+   "images": [
+    "props/pauldrons_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/pauldrons_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "pauldrons_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "source": "models/props/pauldrons_highmoor.glb#image0",
+   "sourceSha1": "a4f8df7fc199f65ab467af83e303b6841e26f603",
+   "sourceMime": "image/webp",
+   "of": "props/pauldrons_highmoor.glb",
+   "what": "Highmoor Pauldron: painting (512×512)",
+   "sha1": "60ca658a08e53e66f53546119e3ea713a658cce1",
+   "bytes": 286534,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "pauldrons_highmoor"
+   ]
+  },
+  {
+   "path": "props/sallet_highmoor.glb",
+   "kind": "prop",
+   "prop": "sallet_highmoor",
+   "source": "models/props/sallet_highmoor.glb",
+   "sourceSha1": "2466aeb096bef7da88bd3c509d7d7f09dcf26a2d",
+   "triangles": 404,
+   "vertices": 376,
+   "what": "Highmoor Sallet: 3D piece (404 triangles), its painting is sallet_highmoor.png",
+   "sha1": "e58c09911915094440230f9c5d07a2d229b797e2",
+   "bytes": 15836,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "sallet_highmoor"
+   ],
+   "images": [
+    "props/sallet_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/sallet_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "sallet_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "source": "models/props/sallet_highmoor.glb#image0",
+   "sourceSha1": "9967ea89c8c0df03daca59f03c80681dde92f021",
+   "sourceMime": "image/webp",
+   "of": "props/sallet_highmoor.glb",
+   "what": "Highmoor Sallet: painting (512×512)",
+   "sha1": "16cf81209145eb2f9922eebd2b2c8161a9a1a664",
+   "bytes": 225571,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "sallet_highmoor"
+   ]
+  },
+  {
+   "path": "props/vambraces_highmoor.glb",
+   "kind": "prop",
+   "prop": "vambraces_highmoor",
+   "source": "models/props/vambraces_highmoor.glb",
+   "sourceSha1": "c175c3ccd5483e383d797381b36cc2ff750809c4",
+   "triangles": 616,
+   "vertices": 486,
+   "what": "Highmoor Vambraces: 3D piece (616 triangles), its painting is vambraces_highmoor.png",
+   "sha1": "6da6d483001bef8a9c1b9fbdf8fe8cc5be27d9ba",
+   "bytes": 20644,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "vambraces_highmoor"
+   ],
+   "images": [
+    "props/vambraces_highmoor.png"
+   ]
+  },
+  {
+   "path": "props/vambraces_highmoor.png",
+   "kind": "prop-painting",
+   "prop": "vambraces_highmoor",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "source": "models/props/vambraces_highmoor.glb#image0",
+   "sourceSha1": "3a063f325da7ad8e61d963f798ef723250c27e75",
+   "sourceMime": "image/webp",
+   "of": "props/vambraces_highmoor.glb",
+   "what": "Highmoor Vambraces: painting (512×512)",
+   "sha1": "9ece3665d8f952ff81e32c3a48ebdffbf4224cbf",
+   "bytes": 201954,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "vambraces_highmoor"
+   ]
+  },
+  {
+   "path": "props/wpn_gsword_highland_2h.glb",
+   "kind": "prop",
+   "prop": "wpn_gsword_highland_2h",
+   "source": "models/props/wpn_gsword_highland_2h.glb",
+   "sourceSha1": "94586c7f0368419ebf26bdc3ce21f4637cb072d1",
+   "triangles": 632,
+   "vertices": 822,
+   "what": "Highland Claymore: 3D piece (632 triangles), its painting is wpn_gsword_highland_2h.png",
+   "sha1": "72d3431b885785a71210f22c931a0871a9f4fef4",
+   "bytes": 31492,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "wpn_gsword_highland_2h"
+   ],
+   "images": [
+    "props/wpn_gsword_highland_2h.png"
+   ]
+  },
+  {
+   "path": "props/wpn_gsword_highland_2h.png",
+   "kind": "prop-painting",
+   "prop": "wpn_gsword_highland_2h",
+   "image": 0,
+   "size": [
+    512,
+    512
+   ],
+   "alpha": false,
+   "source": "models/props/wpn_gsword_highland_2h.glb#image0",
+   "sourceSha1": "1d73ea6c77d1cc1d658521903705d9e127ca7f5a",
+   "sourceMime": "image/webp",
+   "of": "props/wpn_gsword_highland_2h.glb",
+   "what": "Highland Claymore: painting (512×512)",
+   "sha1": "9722a5c6ded6bad10fe40d5e9d231d2680691203",
+   "bytes": 208127,
+   "sets": [
+    "warrior"
+   ],
+   "items": [
+    "wpn_gsword_highland_2h"
+   ]
+  },
+  {
+   "path": "warrior.blend",
+   "kind": "scene",
+   "what": "Blender scene: the man in the Highmoor plate + Highland Claymore, idle, textures linked from the folders here",
+   "sha1": "9d0b4993e8f67f81840c2bd9be994dc30f679a4a",
+   "bytes": 654120,
+   "sets": [
+    "warrior"
+   ],
+   "items": []
+  }
+ ]
+}

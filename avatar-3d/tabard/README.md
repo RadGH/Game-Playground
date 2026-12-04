@@ -562,6 +562,32 @@ expressions yet (it blinks), so the portrait shows the calm face. Test: `tests/a
 `shots/avatar-tab/` (`node avatar-3d/tabard/tests/qa-avatar-shots.mjs`: every set, dialog for both bodies and party,
 plus the tab on desktop and phone).
 
+## Art review (2026-12-03)
+
+An artist reviews the characters in Blender and Photoshop: `node tools/review-kit.mjs` builds a zip under 5 MB (both
+bodies, the Highmoor plate warrior with the Highland Claymore, PNG paintings, a ready `warrior.blend`, a manifest of
+sha1s, a README for him) into `review-kit/`; the page **`review/`** (live: games.radgh.com/playground/avatar-3d/tabard/review/)
+takes his returned zip in the browser — nothing uploaded — and shows each changed texture beside the original (changes,
+wipe), mesh counts and bone checks, and two characters side by side with his files swapped in (`createTabard({
+assetOverrides: { 'models/props/<id>.glb' | 'models/<body>/<outfit>.webp' | 'models/<body>.glb': url } })`, changed
+pieces glowing). `node tools/review-import.mjs <zip>` puts his files back as WebP / embedded paintings on the
+`art-review` branch, keeps them in `ref/handpainted/` (`--reapply` after any rebuild, which would otherwise re-bake over
+them) and runs qa.sh. All of it: `review/README.md`.
+
+**Sending through games.radgh.com:** signed in with a games.radgh.com account, the artist presses **Send to the owner**
+on the review page (a note, how to credit him: a name, an optional GitHub name, public or not). The server keeps only
+files that changed and that he has not sent before; the owner approves or rejects on the admin page (**Art
+submissions** tab, "Open in the compare page"); `node tools/review-import.mjs --approved` on the `art-review` branch pulls
+approved sends over ssh and commits each with the artist as the author.
+
+### Art credits
+
+Approved sends whose artists agreed to be named (also on the review page, from `data/art-credits.json`):
+
+<!-- art-credits:start -->
+None yet.
+<!-- art-credits:end -->
+
 ## Rebuild
 
 **Blender:** 5.2.2 LTS — the `build/*.blend` files are 5.2 files (Blender 2.93, still in Program Files on the PC,

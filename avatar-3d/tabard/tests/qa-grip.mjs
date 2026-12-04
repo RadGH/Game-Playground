@@ -10,6 +10,7 @@
 //   sockets after). Orbs and tomes are left out: they rest in an open hand, they have no handle.
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { weaponKind } from '../js/anims-catalog.js';
 const T = new URL('../', import.meta.url);
 const D = JSON.parse(readFileSync(new URL('data/items.json', T), 'utf8')).items;
 const P = JSON.parse(readFileSync(new URL('data/props.json', T), 'utf8')).props;
@@ -30,10 +31,18 @@ export function heldItems() {
     if (/orb|tome|codex|folio|grimoire|book/i.test(id + ' ' + (it.name || ''))) continue;
     out.push(id);
   }
+  // P1a: every one-handed sword, dagger, axe or mace of Tabard's own is also an off-hand blade 'off:<id>' (js/tabard.js
+  // canOffhand — the same rule): held in the LEFT fist, checked in the idle and the dual-wield cut
   for (const [fid, fi] of Object.entries(CAT)) {
     if (fi.kind !== 'held' || fi.grip === 'forearm_l' || out.includes('fal:' + fid) || /orb|tome/i.test(fid)) continue;
     if (Object.values(D).some(x => x.fal === fid)) continue;   // already listed under its own Tabard name
     out.push('fal:' + fid);
+  }
+  for (const id of [...out]) {
+    const fi = id.startsWith('fal:') ? CAT[id.slice(4)] : D[id]?.fal ? CAT[D[id].fal] : null;
+    const it = D[id] || (fi ? { slot: 'mainhand', name: fi.name } : null);
+    if (it && it.slot === 'mainhand' && !it.massive && !it.noDualWield && it.hold !== 'pole' && (!fi || fi.grip === 'palm_r')
+      && ['sword', 'dagger', 'haft'].includes(weaponKind(id, it.name))) out.push('off:' + id);
   }
   return out;
 }
@@ -54,9 +63,10 @@ for (const body of ['male', 'female']) {
       if (!a._upd) { a._upd = a.update.bind(a); a.update = () => {}; }
       for (const s of ['mainhand', 'offhand']) await a.equip(s, null).catch(() => {});
       let slot = 'mainhand';
-      try { await a.equip('mainhand', id); if (a.worn.mainhand !== id) throw 0; } catch { slot = 'offhand'; await a.equip('offhand', id); }
+      if (id.startsWith('off:')) { slot = 'offhand'; await a.equip('mainhand', 'sword_arming'); await a.equip('offhand', id); }   // P1a: dual wield
+      else try { await a.equip('mainhand', id); if (a.worn.mainhand !== id) throw 0; } catch { slot = 'offhand'; await a.equip('offhand', id); }
       const holders = []; a.group.traverse(o => { if (o.name && o.name.includes('@hand_') && o.children[0]) holders.push(o); });
-      const h = holders.at(-1);
+      const h = slot === 'offhand' && id.startsWith('off:') ? holders.find(o => o.name.endsWith('@hand_l')) : holders.at(-1);
       if (!h) return { id, err: 'no holder' };
       const side = h.name.endsWith('_l') ? 'l' : 'r';
       if (TRY) {   // try a moved grip: the holder's matrix times a translation in its own frame
@@ -87,7 +97,8 @@ for (const body of ['male', 'female']) {
         return { c, R: cs.reduce((s, x) => s + x.R, 0) / cs.length };
       };
       const D_ = window.__tabard;
-      const clips = ['idle', 'attack'];
+      const clips = id.startsWith('off:') ? ['idle', 'dual'] : ['idle', 'attack'];
+      if (id.startsWith('off:') && a._extra) await a._extra.preload(['dual']);
       let worst = 0, at = '', mean = 0, n = 0, Rm = 0, along = 0; const off = v();
       const o = v(), dir = v(), q = new THREE.Quaternion();
       for (const clip of clips) {
@@ -103,7 +114,7 @@ for (const body of ['male', 'female']) {
           if (d > worst) { worst = d; at = `${clip} ${s}`; }
         }
       }
-      return { id, slot, side,  worst, at, mean: mean / n, R: Rm / n, along: along / n, off: off.multiplyScalar(1 / n).toArray().map(x => +x.toFixed(4)) };
+      return { id, slot, side: id.startsWith('off:') ? 'offhand' : side, worst, at, mean: mean / n, R: Rm / n, along: along / n, off: off.multiplyScalar(1 / n).toArray().map(x => +x.toFixed(4)) };
     }, [id, TRY]);
     rows.push({ body, ...r });
     if (r.err) { console.log(`${body.padEnd(6)} ${id.padEnd(26)} ${r.err}`); continue; }
@@ -114,8 +125,9 @@ await browser.close();
 if (FIT) {   // the mean offset per body + hand, added to what data/grip-fit.json already moves (the rows were measured with it)
   const f = new URL('data/grip-fit.json', T); let G = { _doc: 'Written by tests/qa-grip.mjs --fit: metres every grip is moved in its own frame (x, y: square to the handle) so the handle runs through the middle of the closed fist (owner G5 2026-12-03). tools/blender/tb_prop.py sockets reads it.', male: { r: [0, 0], l: [0, 0] }, female: { r: [0, 0], l: [0, 0] } };
   try { G = JSON.parse(readFileSync(f, 'utf8')); } catch {}
-  for (const b of ['male', 'female']) for (const sd of ['r', 'l']) {
+  for (const b of ['male', 'female']) for (const sd of ['r', 'l', 'offhand']) {   // offhand: the off-hand blades (P1a, js/tabard.js offhandSockets)
     const rs = rows.filter(r => r.body === b && r.side === sd && !r.err && r.worst < 0.06); if (!rs.length) continue;
+    G[b][sd] ||= [0, 0];
     const mx = rs.reduce((s, r) => s + r.off[0], 0) / rs.length, my = rs.reduce((s, r) => s + r.off[1], 0) / rs.length;
     G[b][sd] = [+(G[b][sd][0] + mx).toFixed(4), +(G[b][sd][1] + my).toFixed(4)];
   }

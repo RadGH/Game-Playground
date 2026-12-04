@@ -283,7 +283,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     });
   }
 
-  /** A weapon (not a shield, not magic) in the off hand: two blades (hero-anims setDual mirrors the main one). */
+  /** A weapon (not a shield, not magic) in the off hand: two blades (the hero's own off-hand weapon; hero-anims setDual). */
   const dualOf = info => { const o = info?.gear?.offhand; return !!(o && !o.sh && o.c && o.c !== 'magic'); };
   /** The server sends gear as { slot: { b, s, c, sh, two } } — enough for the worn look. */
   function pseudoGear(g = {}) {

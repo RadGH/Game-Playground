@@ -230,6 +230,7 @@ export const OFFHAND_ATTACKS = {
   orb: ['orbCast', 'orbChannel'],
   tome: ['castBook'],
   sword: ['dual', 'dualR', 'dualL', 'crossSlash', 'offSlash', 'offThrust'],
+  haft: ['dual', 'dualR', 'dualL', 'crossSlash', 'offSlash'],              // an axe or mace in the off hand (P1a)
   dagger: ['dualStabR', 'dualStabL', 'dualFlurry'],
 };
 /** The idle each kind of main-hand weapon stands with (js/anims-stance.js); kinds not listed use the plain idle. */

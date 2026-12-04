@@ -26,7 +26,7 @@ export function kindsOf(mainId, offId, items = {}, dual = false) {
   const main = mainId ? weaponKind(mainId, items[mainId]?.name) : 'none';
   const off = offId ? weaponKind(offId, items[offId]?.name) : dual ? main : null;
   let chain = main;
-  if (main === 'sword' && (off === 'sword' || off === 'dagger')) chain = 'dual';
+  if ((main === 'sword' || main === 'haft') && (off === 'sword' || off === 'dagger' || off === 'haft')) chain = 'dual';   // two blades (an axe or mace too)
   if (main === 'dagger' && (off === 'dagger' || off === 'sword')) chain = 'daggers';
   return { main, off, chain };
 }

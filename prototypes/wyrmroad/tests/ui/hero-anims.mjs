@@ -78,6 +78,12 @@ for (const [tag, cls] of RUNS) {
     perf[`${tag}-${cls}`] = timing;
     if (!move.s.some(n => n === 'run' || n === 'walk')) errors.push('no walk / run clip while moving: ' + move.s.join(','));
     if (extras.length < 2) errors.push(`attacks did not use Tabard's extra clips: ${atk.s.join(',')}`);
+    // the Duelist's second blade is its own off-hand weapon (Tabard P1a 'off:<id>'), held in the left fist — not a mirrored copy
+    if (cls === 'duelist') {
+      const left = await page.evaluate(() => { const G = window.app.session.G, t = window.app.view.actors.get(G.heroes[0].id).body.tabard; return t.bones.hand_l.children.filter(c => !c.isBone && c.visible !== false).map(c => (c.userData.tbExtra === 'offcopy' ? 'copy' : c.name)); });
+      lines.push(`${tag} duelist left hand: ${left.join(', ') || 'empty'}`);
+      if (!atk.worn.offhand?.startsWith('off:') || left.includes('copy') || !left.some(n => n.endsWith('@hand_l'))) errors.push(`the Duelist's off hand should hold its own blade: worn ${atk.worn.offhand}, left hand ${left.join(',')}`);
+    }
     // standing still afterwards: a great sword or a staff hero stands with that weapon's own idle (Tabard
     // js/anims-stance.js, 2026-12-03: played for 'idle' / 'ready' by what is held); blades and axes keep the plain one
     await page.waitForTimeout(1600);

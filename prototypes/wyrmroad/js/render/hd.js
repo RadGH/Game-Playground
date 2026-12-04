@@ -165,7 +165,7 @@ async function buildTabard(kit, spec, { hull = null, clothDetail = 'low' } = {})
   let x = null, hits = 0;
   try {
     x = await addAnims(t);
-    if (spec.dual && t.worn.mainhand && !t.worn.offhand) x.offhandCopy(true);   // a blade in the off hand: the main one mirrored
+    if (spec.dual && t.worn.mainhand && !t.worn.offhand) x.offhandCopy(true);   // a blade with no Tabard off-hand item: the main one mirrored
     loadStrokes();
     const k0 = kindsOf(t.worn.mainhand, t.worn.offhand, kit.H.items, !!spec.dual);
     await x.warm(['run', 'hit2', 'fall']);

@@ -27,8 +27,10 @@ let D = null;
 /** What the Tabard body holds, as attack kinds: { main, off, chain } */
 export const heldKinds = t => kindsOf(t.worn.mainhand, t.worn.offhand || (t._ow?.dual ? t.worn.mainhand : null), D?.items.items);
 /**
- * A weapon in the off hand (two blades): Tabard has no off-hand blades, so the main-hand weapon is mirrored into the
- * left hand (anims-extra offhandCopy) and the chain becomes the paired one (dualR / dualL / crossSlash).
+ * A weapon in the off hand (two blades): the hero holds its own off-hand weapon (gear.js tabardItems: Tabard's
+ * 'off:<id>' items, P1a 2026-12-03) and the chain becomes the paired one (dualR / dualL / crossSlash). Only when the
+ * Tabard body has nothing in the off hand (an unknown weapon) is the main-hand weapon mirrored into the left hand
+ * (anims-extra offhandCopy), as before.
  */
 export function setDual(t, on) {
   if (!t?._extra || !t._ow) return;

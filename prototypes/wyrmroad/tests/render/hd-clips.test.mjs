@@ -13,6 +13,8 @@ const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const classes = J('../../data/classes.json');
 const map = J('../../data/hd-models.json');
 const items = J('../../../../avatar-3d/tabard/data/items.json').items;
+// Tabard's off-hand blades 'off:<id>' (P1a: js/tabard.js loadTabardData adds them for every one-handed weapon)
+for (const [id, it] of Object.entries({ ...items })) if (it.slot === 'mainhand' && !it.massive && it.hold !== 'pole') items['off:' + id] = { slot: 'offhand', name: it.name, offOf: id };
 const strokes = J('../../../../avatar-3d/tabard/data/anims/strokes.json').clips;
 const items3 = J('../../data/items.json'); const all = Object.values(items3.items || items3);
 const firstHas = list => (list || []).find(id => items[id]);
@@ -36,6 +38,7 @@ test('every class move plays a Tabard clip fitting the weapon the class holds', 
     assert.ok(h.main, `${cls}: a Tabard weapon for ${h.chibi}`);
     const k = kindsOf(h.main, h.off, items, h.dual);
     assert.equal(k.chain, want[cls], `${cls} holds ${h.main}${h.off ? ' + ' + h.off : ''}${h.dual ? ' + mirrored blade' : ''}`);
+    if (cls === 'duelist') assert.ok(h.off?.startsWith('off:') && !h.dual, `the Duelist holds its own off-hand blade, not a mirrored copy (${h.off})`);
     const moves = movesOf(def);
     let extra = 0;
     for (const m of moves) {

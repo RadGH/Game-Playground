@@ -35,7 +35,7 @@ await new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('serv
 
 // weapon kind -> the Tabard items held for it (main, off) and the clips that kind's chain may play
 const KINDS = [['sword', 'sword_arming', null], ['axe', null, null, 'haft'], ['spear', null, null, 'spear'], ['great sword', null, null, 'twohander'],
-  ['two swords', 'sword_arming', 'sword_arming'], ['bow', null, null, 'bow'], ['crossbow', null, null, 'crossbow'], ['sword + shield', 'sword_arming', null, null, 'shield']];
+  ['two swords', 'sword_arming', null, null, 'sword'], ['bow', null, null, 'bow'], ['crossbow', null, null, 'crossbow'], ['sword + shield', 'sword_arming', null, null, 'shield']];
 const browser = await chromium.launch();
 const results = [];
 let failed = 0;
@@ -87,14 +87,16 @@ for (const phone of [false, true]) {
       const a = window.app.actors.get(window.gameEye.state().me.id), b = a.body, out = [];
       for (const [label, main0, off0, mk, ok] of KINDS) {
         const main = items[main0] ? main0 : first('mainhand', mk || label.split(' ')[0].replace('axe', 'haft').replace('two', 'sword'));
-        const off = ok ? first('offhand', ok) : null;   // two swords: the main one mirrored (setDual), Tabard has no off-hand blades
+        const off = ok ? first('offhand', ok) : null;   // two swords: a real off-hand blade ('off:<id>', Tabard P1a), not a mirrored copy
         await b.equip('mainhand', main); await b.equip('offhand', off); setDual(b, label === 'two swords'); rewarm(b);
+        // (out of combat the weapons hang at the hips — Tabard sheathe — so the holder is looked for by its name anywhere)
+        const leftHeld = []; b.group.traverse(c => { if (c.userData?.tbExtra === 'offcopy') leftHeld.push('copy'); else if (!c.isBone && c.name?.endsWith('@hand_l')) leftHeld.push(c.name); });
         await b._extra.warm(['slash']); await new Promise(r => setTimeout(r, 400));
         const clips = [];
         for (let i = 0; i < 3; i++) {
           a.once = null; a.act('attack'); clips.push(a.clip);
           await new Promise(r => setTimeout(r, i === 0 ? 260 : 700));
-          if (i === 0) out.push({ label, main, off, shotAt: true });
+          if (i === 0) out.push({ label, main, off, leftHeld, shotAt: true });
         }
         out[out.length - 1].clips = clips;
       }
@@ -107,6 +109,8 @@ for (const phone of [false, true]) {
     for (const k of kinds.out) {
       results.push(`${tag} ${k.label.padEnd(15)} (${k.main}${k.off ? ' + ' + k.off : ''}): ${k.clips.join(' -> ')}`);
       if (!k.clips.every(c => c && !['attack', 'idle', 'walk'].includes(c))) errors.push(`${k.label}: library clip played: ${k.clips.join(',')}`);
+      if (k.label === 'two swords' && !(k.off?.startsWith('off:') && k.leftHeld.length === 1 && k.leftHeld[0] !== 'copy' && k.clips.some(c => /^dual|crossSlash/.test(c))))
+        errors.push(`two swords: the off hand should hold its own blade and play the dual chain: ${JSON.stringify(k)}`);
     }
     results.push(`${tag} staff cast: ${kinds.caster}`);
     await shot('2-weapons');

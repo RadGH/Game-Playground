@@ -362,6 +362,16 @@ createPadNav({ layers: `${SHARED_LAYERS}, .uk-shade`, root: () => document.query
   busy: () => (app.mode === 'battle' || app.mode === 'map') && !windows.count() && !document.querySelector('.gdlg, .wn-modal, .cr-modal, .rgs-signin'),
   back: () => windows.back() });
 
+// While a window or a shared dialog is open, everything behind it is hidden from screen readers and can't take focus
+// (and the screen checks read only what is on top) — Overdrive Frame's way.
+const SHEETS = '.uk-shade, .wn-modal, .cr-modal, .gdlg-modal, .gdlg, .rgs-signin, .tune-panel';
+let sheetOpen = null;
+setInterval(() => {
+  const open = [...document.querySelectorAll(SHEETS)].some(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  if (open === sheetOpen) return; sheetOpen = open;
+  for (const id of ['screens', 'hud', 'labels']) { const el = document.getElementById(id); if (open) { el.setAttribute('aria-hidden', 'true'); el.inert = true; el.classList.add('fh-behind'); } else { el.removeAttribute('aria-hidden'); el.inert = false; el.classList.remove('fh-behind'); } }
+}, 120);
+
 // ------------------------------------------------------------------ the frame loop
 let last = performance.now(), hudT = 0;
 function frame(now) {

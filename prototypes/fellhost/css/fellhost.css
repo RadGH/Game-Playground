@@ -143,7 +143,7 @@ section.fh-create > .fh-create { position: absolute; inset: calc(68px + var(--fh
 .fh-touch-battle .uk-tb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--cd, 0%); background: rgba(0, 0, 0, .6); }
 .fh-touch-battle .uk-tb-big { grid-column: 3; grid-row: 1 / span 2; width: 88px; height: 88px; font-size: 16px; }
 .fh-touch-battle .uk-tb.fh-nomana span { color: var(--fh-blue); }
-@media (pointer: coarse) { .fh-hud-battle .fh-bars { bottom: auto; top: calc(124px + var(--fh-safe-t)); width: min(260px, 60%); } }
+@media (pointer: coarse) { .fh-hud-battle .fh-bars { bottom: auto; top: calc(178px + var(--fh-safe-t)); width: min(260px, 60%); } .fh-orders .fh-chip { padding: 0 10px; font-size: 13px; } }
 
 /* ---------------------------------------------------------------- windows (kit windows in Fellhost's look) */
 .uk-win h2 { font-family: var(--fh-head); color: var(--fh-gold); }
@@ -218,3 +218,8 @@ section.fh-create.fh-screen { background: transparent; }
 .fh-train-list { align-content: start; }
 .fh-create-view { background: transparent; }
 .fh-title-small .wn-open { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--fh-line); background: linear-gradient(#3a3022, #2c241a); color: var(--fh-ink); font: 700 15px var(--fh-font); cursor: pointer; }
+
+/* a window is open: what is behind it steps back (no text reads through it) */
+.fh-behind { visibility: hidden; }
+.uk-toasts { top: calc(64px + var(--fh-safe-t)) !important; }
+@media (pointer: coarse) { .fh-hud-battle ~ * .uk-toasts, .uk-toasts { top: calc(232px + var(--fh-safe-t)) !important; } }

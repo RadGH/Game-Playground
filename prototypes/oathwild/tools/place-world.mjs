@@ -80,9 +80,9 @@ const PROPS = [
   ['woodpile', [-207.4, -12.8]], ['signpost', [-206.5, -7.6]], ['banner-village', [-203.5, 2.6]], ['banner-village', [-203.5, -8.8]],
   ['pumpkins', [-304, 62]], ['haystack', [-330, 70]], ['scarecrow-post', [-335, 40]], ['scarecrow-post', [-345, -36]], ['wheelbarrow', [-320, -64]],
   ['sacks', [-214, -40]], ['barrel', [-210, -36]], ['rowboat', [-194, 16]], ['fish-rack', [-200, 20]],
-  ['fence-rail', [-150, -96]], ['fence-rail', [-150, -120]], ['fence-rail', [-128, -124]], ['fence-rail', [-128, -92]], ['haystack', [-142, -126]], ['trough', [-134, -96]],
+  ['haystack', [-142, -126]], ['trough', [-134, -96]],
   ['signpost', [-36, 14]], ['signpost', [62, 8]], ['road-marker', [20, 12]], ['road-marker', [210, -26]], ['signpost', [150, -20]], ['signpost', [-92, 196]], ['signpost', [252, -218]],
-  ['stone-wall-low', [-110, -30]], ['fence-rail', [-190, 96]], ['fence-rail', [-222, 116]],
+  ['stone-wall-low', [-110, -30]],   // (no lone fence pieces: owner #266 — fences are the House Kit's runs)
   // Thornwatch
   ['tent-large', off('thornwatch', -10, 18)], ['tent-small', off('thornwatch', 14, 22)], ['tent-small', off('thornwatch', 26, 26)], ['campfire', off('thornwatch', 4, 4)],
   ['weapon-rack', off('thornwatch', 18, -26)], ['barrel', off('thornwatch', -14, -24)], ['crate-stack', off('thornwatch', -26, -26)], ['banner-village', [150, -40]], ['woodpile', off('thornwatch', -30, 8)],

@@ -44,7 +44,7 @@
   ],
   "_fields": "Every field stands clear of every road by at least 2.5 m (owner #125 / #179 / #255: \"I keep reporting it and nothing is done\" — a field ran 2-3 m onto lark_west, lark_ring_sw and north_track). tests/world/fields-roads.test.mjs holds it.",
   "fields": [
-    { "id": "west_fields", "name": "Larkford West Fields", "at": [-350.5, -39], "size": [53, 50], "angle": 0.1 },
+    { "id": "west_fields", "name": "Larkford West Fields", "at": [-350.05, -43.48], "size": [53, 41], "angle": 0.1 },
     { "id": "south_fields", "name": "Larkford South Fields", "at": [-333, 42], "size": [54, 60], "angle": -0.05 },
     { "id": "tansy_field", "name": "the Miller's Field", "at": [-204, 104.5], "size": [50, 38], "angle": 0.3 },
     { "id": "north_fields", "name": "North Fields", "at": [-323.5, -111], "size": [39, 40], "angle": -0.2 }

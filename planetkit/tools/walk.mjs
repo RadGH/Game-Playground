@@ -51,12 +51,16 @@ for (const dev of devices) {
   await stage('in-town', async () => { const m = await measure(); return { workMs: +m.workMs.toFixed(1), workP95: +m.workP95.toFixed(1), folk: (await page.evaluate(() => window.planetEye.near().towns))?.folkTabard }; });
   // the nearest bridge: to one end of its road, over the deck, to the far side
   const cs = await page.evaluate(() => window.planetEye.crossings());
-  const c = cs[0];
+  // the nearest crossing with a real deck (a ford or stepping stones has none)
+  const c = cs.find(x => x.built && x.kind && !/ford|stepping/.test(x.kind)) || cs[0];
+  console.log(dev, 'bridge', c?.id, c?.kind, Math.round(c?.d || 0), 'm away');
   if (c) {
     const a = offset(c.dir, c.roadDir, -80), b = offset(c.dir, c.roadDir, 80);
     // (a long way from the town: stand 40 m short of the road's start, then walk the last of it)
     await stage('bridge-start', async () => { await page.evaluate(d => window.planetEye.foot.place(d), offset(c.dir, c.roadDir, -120)); await page.waitForTimeout(2500); await page.evaluate(() => window.planetEye.settle(30000)); return walkTo(a, { near: 3, max: 120 }); });
-    await stage('over-bridge', async () => { const p = walkTo(b, { near: 3, max: 200 }); await page.waitForTimeout(3000); const m = await measure(); const r = await p; return { ...r, workMs: +m.workMs.toFixed(1), workP95: +m.workP95.toFixed(1) }; });
+    // onto the deck: stop in the middle of the bridge for the picture (the camera behind, looking along the deck), then on
+    await stage('on-bridge', async () => { const r = await walkTo(c.dir, { near: 1.5, max: 120 }); const st = await page.evaluate(() => window.planetEye.foot.state()); const m = await measure(); return { ...r, on: st.on, workMs: +m.workMs.toFixed(1), workP95: +m.workP95.toFixed(1) }; });
+    await stage('over-bridge', async () => walkTo(b, { near: 3, max: 200 }));
     // into the river beside the bridge (downstream): wade, then swim
     const side = [c.dir[1] * c.roadDir[2] - c.dir[2] * c.roadDir[1], c.dir[2] * c.roadDir[0] - c.dir[0] * c.roadDir[2], c.dir[0] * c.roadDir[1] - c.dir[1] * c.roadDir[0]];
     const bank = offset(offset(c.dir, c.roadDir, 55), side, 60), mid = offset(c.dir, side, 60);

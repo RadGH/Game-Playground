@@ -623,7 +623,7 @@ window.planetEye = {
     hero: () => hero?.stats || null,
   },
   /** The road × river crossings, nearest the launch site first (dir, river width, angle, id). */
-  crossings: () => (crossings?.list || []).map(c => ({ id: c.id, dir: c.dir.slice(), width: c.width, angle: c.angle, roadDir: c.roadDir?.slice(), d: Math.acos(Math.min(1, c.dir[0] * spot.dir[0] + c.dir[1] * spot.dir[1] + c.dir[2] * spot.dir[2])) * P.radius })).sort((a, b) => a.d - b.d),
+  crossings: () => (crossings?.list || []).map(c => ({ id: c.id, dir: c.dir.slice(), width: c.width, angle: c.angle, roadDir: c.roadDir?.slice(), kind: crossings.state?.get(c.id)?.data?.bridge?.kind || null, built: !!crossings.state?.get(c.id)?.built, d: Math.acos(Math.min(1, c.dir[0] * spot.dir[0] + c.dir[1] * spot.dir[1] + c.dir[2] * spot.dir[2])) * P.radius })).sort((a, b) => a.d - b.d),
   /** Hide (or show) near meshes whose name starts with one of the prefixes (measuring what each kind costs). */
   nearHide(prefixes = [], hide = true) { let n = 0; near.group.traverse(o => { if ((o.isMesh || o.isPoints) && prefixes.some(p => (o.name || o.geometry?.type || '').startsWith(p))) { o.visible = !hide; n++; } }); return n; },
   near: () => ({ ...near.stats, trees: { ...near.trees }, lines: { ...lines.stats }, crossings: crossings ? { ...crossings.stats } : null, towns: towns ? { ...towns.stats } : null }),

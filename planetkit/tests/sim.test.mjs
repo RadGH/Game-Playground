@@ -131,7 +131,7 @@ test('take off and land on the planet, and on the moon, without a hard landing',
 
 test('the whole trip: ground → 100 km orbit → across → moon landing, on the autopilot', () => {
   const s = onPlanet();
-  const r = flyProgramme(s, env, createAutopilot(env, { goal: 'moon' }), { advance, maxTime: 60000 });
+  const r = flyProgramme(s, env, createAutopilot(env, { goal: 'moon', cruise: 0 }), { advance, maxTime: 60000 });
   const phases = r.log.map(l => l.phase);
   assert.ok(r.ok, `${r.reason} — ${JSON.stringify(r.log)}`);
   for (const p of ['liftoff', 'ascent', 'circularize', 'wait-phase', 'transfer', 'coast-moon', 'capture', 'land', 'landed']) assert.ok(phases.includes(p), `went through ${p}`);
@@ -139,6 +139,20 @@ test('the whole trip: ground → 100 km orbit → across → moon landing, on th
   assert.equal(s.soiChanges, 1, 'entered the moon\'s sphere once');
   const orbit = r.log.find(l => l.phase === 'wait-phase');
   assert.ok(orbit.alt > 85000 && orbit.alt < 130000, `parking orbit at ${orbit.alt} m`);
+});
+
+test('the cruise drive (the default, no time speed-up): ground → orbit → straight across → moon landing within ~40 minutes', () => {
+  const s = onPlanet();
+  const r = flyProgramme(s, env, createAutopilot(env, { goal: 'moon' }), { advance, maxTime: 6000 });
+  const phases = r.log.map(l => l.phase);
+  assert.ok(r.ok, `${r.reason} — ${JSON.stringify(r.log)}`);
+  for (const p of ['ascent', 'circularize', 'cruise', 'capture', 'land', 'landed']) assert.ok(phases.includes(p), `went through ${p}`);
+  assert.ok(!phases.includes('wait-phase') && !phases.includes('coast-moon'), 'no waiting, no long coast');
+  assert.equal(s.body, 'moon'); assert.equal(s.landed, true); assert.equal(s.hardLandings, 0);
+  const cruise = r.log.find(l => l.phase === 'cruise'), arrive = r.log.find(l => l.phase === 'capture');
+  const mins = (arrive.t - cruise.t) / 60;
+  assert.ok(mins > 10 && mins < 45, `across in ${mins.toFixed(1)} minutes`);
+  console.log('cruise across', mins.toFixed(1), 'min; whole trip', (s.t / 60).toFixed(1), 'min');
 });
 
 test('same start + same controls = the same flight, bit for bit', () => {

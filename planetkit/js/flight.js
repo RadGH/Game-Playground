@@ -32,7 +32,9 @@ export function createFlight({ env, site }) {
   function shipWorld() { const c = bodyCentre(ship.body); return [c[0] + ship.p[0], c[1] + ship.p[1], c[2] + ship.p[2]]; }
   function altitude() { const r = Math.hypot(...ship.p); return r - groundR(ship.body, ship.p.map(v => v / r)); }
   /** Time speed-up allowed now: fast only when coasting above the air (or standing still). */
+  let maxWarp = Infinity;                    // a shared room: 1 (owner: no time speed-up in multiplayer)
   function warpCap() {
+    if (maxWarp <= 1) return 1;
     const thrust = ctl.throttle > 0 || ctl.lift !== 0;
     if (thrust && !ap) return 1;
     if (ship.landed && !thrust) return 25;
@@ -113,6 +115,7 @@ export function createFlight({ env, site }) {
 
   return {
     get ship() { return ship; }, set ship(s) { ship = s; }, ctl, cam, update, camera, hud, path, shipWorld, bodyCentre, altitude,
+    setMaxWarp(n) { maxWarp = n; }, get maxWarp() { return maxWarp; },
     startAutopilot, stopAutopilot, get autopilot() { return ap; },
     warpUp() { warpI = Math.min(WARPS.length - 1, warpI + 1); }, warpDown() { warpI = Math.max(0, warpI - 1); }, setWarp(i) { warpI = Math.max(0, Math.min(WARPS.length - 1, i)); },
     toggleSteady() { steady = !steady; steadyNose = rotate(ship.q, [0, 0, 1]); return steady; },

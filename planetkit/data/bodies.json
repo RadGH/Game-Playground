@@ -75,6 +75,8 @@
     "steer": 1.6,
     "wingSpeed": 90,
     "landSpeed": 3.5,
-    "crashSpeed": 25
+    "crashSpeed": 25,
+    "cruiseAccel": 19.6,
+    "cruiseNote": "the cruise drive: a steady push all the way to the moon (2 g: ~25 min); 0 = the old Hohmann path with time speed-up"
   }
 }

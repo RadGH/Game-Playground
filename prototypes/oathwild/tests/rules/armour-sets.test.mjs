@@ -10,7 +10,7 @@ import { rules } from './setup.mjs';
 import { makeRng } from '../../js/rules/farhold.js';
 import { armourKindFor } from '../../js/rules/gear-power.js';
 import { levelGate } from '../../js/rules/proficiency.js';
-import { rollItem } from '../../js/rules/loot.js';
+import { rollItem, rollShare, setPieceDrop } from '../../js/rules/loot.js';
 import { tabardItems, shopStock, armourSetOf } from '../../js/game/gear.js';
 
 const S = rules.data.armourSets, FROM = S.fromLevel;
@@ -19,7 +19,7 @@ const KIND = { head: 'helm', chest: 'chest', hands: 'gauntlets', legs: 'legs', f
 const isSet = k => !!S.bases[k];
 
 test('every set has a piece for each Oathwild armour slot, laid over the armour bases, a little better than the plain piece', () => {
-  assert.deepEqual(Object.keys(S.sets).sort(), ['bellflower', 'duskhound', 'hawkridge', 'highmoor', 'ironoak', 'lanternwick', 'nightjar', 'stonereach']);
+  assert.deepEqual(Object.keys(S.sets).sort(), ['bellflower', 'drakehide', 'duskhound', 'glasswing', 'goldmane', 'gryphonmark', 'hawkridge', 'highmoor', 'ironoak', 'lanternwick', 'nightjar', 'stonereach']);
   const A = rules.data.items.armorBases;
   for (const [id, set] of Object.entries(S.sets)) {
     for (const [slot, kind] of Object.entries(KIND)) {
@@ -51,11 +51,11 @@ test('every set has a piece for each Oathwild armour slot, laid over the armour 
 test('set pieces drop and sell only from item level 5, and ask for level 5', () => {
   const rng = makeRng(11), table = { kinds: { armour: 1 }, items: { chance: 1, count: [1, 1] } };
   const roll = level => Array.from({ length: 600 }, () => rollItem(rules, table, level, rng)).filter(Boolean);
-  const low = roll(3), high = roll(8);
+  const low = roll(3), high = roll(10);
   assert.equal(low.filter(it => isSet(it.baseKey)).length, 0, 'none at level 3');
   const sets = high.filter(it => isSet(it.baseKey));
-  assert.ok(sets.length > 20, `${sets.length} set pieces in 600 level-8 rolls`);
-  assert.deepEqual([...new Set(sets.map(it => S.bases[it.baseKey].armourSet))].sort(), ['bellflower', 'duskhound', 'hawkridge', 'highmoor', 'ironoak', 'lanternwick', 'nightjar', 'stonereach']);
+  assert.ok(sets.length > 20, `${sets.length} set pieces in 600 level-10 rolls`);
+  assert.deepEqual([...new Set(sets.map(it => S.bases[it.baseKey].armourSet))].sort(), ['bellflower', 'drakehide', 'duskhound', 'glasswing', 'goldmane', 'gryphonmark', 'hawkridge', 'highmoor', 'ironoak', 'lanternwick', 'nightjar', 'stonereach']);
   for (const it of sets) {
     const from = S.sets[S.bases[it.baseKey].armourSet].fromLevel || FROM;
     assert.ok(it.ilvl >= from && levelGate(rules, it) >= from, `${it.name} ilvl ${it.ilvl}, asks ${levelGate(rules, it)}`);
@@ -104,4 +104,45 @@ test('mid-game sets (O5): from item level 7; at 5-6 they come out as the level-5
     const items = tabardItems(rules, { gear: { chest: gen(`${mid}_chest`), hands: gen(`${mid}_gauntlets`), head: gen(`${mid}_helm`) } });
     for (const id of [`shoulders_${mid}`, `belt_${mid}`, `bracers_${mid}`, `hands_${mid}`, `${mid}_head`]) assert.ok(items.includes(id), `${mid}: ${id}`);
   }
+});
+
+test('endgame sets (O7): from item level 9; at 7-8 they come out as the level-7 set of the same material', () => {
+  const pairs = { glasswing: 'lanternwick', drakehide: 'duskhound', gryphonmark: 'hawkridge', goldmane: 'ironoak' };
+  for (const [top, mid] of Object.entries(pairs)) {
+    assert.equal(S.sets[top].fromLevel, 9);
+    assert.equal(S.sets[top].tier, S.sets[mid].tier);
+    for (const p of ['helm', 'chest', 'gauntlets', 'legs', 'boots']) {
+      assert.equal(armourKindFor(rules, `${top}_${p}`, 9), `${top}_${p}`);
+      assert.equal(armourKindFor(rules, `${top}_${p}`, 8), `${mid}_${p}`);
+      assert.equal(armourKindFor(rules, `${top}_${p}`, 6), S.sets[mid].fromLevel === 7 ? armourKindFor(rules, `${mid}_${p}`, 6) : null);
+      // about a sixth more armour than the level-7 piece
+      const a = S.bases[`${top}_${p}`].armor, b = S.bases[`${mid}_${p}`].armor;
+      assert.ok(a > b && a <= Math.ceil(b * 1.25), `${top}_${p} ${a} vs ${b}`);
+    }
+  }
+  const gen = k => rules.rpg.loot.generate(k, 'normal', 'medium', { rng: makeRng(5), ilvl: 10, level: 10 });
+  for (const top of Object.keys(pairs)) {
+    const items = tabardItems(rules, { gear: { chest: gen(`${top}_chest`), hands: gen(`${top}_gauntlets`), head: gen(`${top}_helm`), legs: gen(`${top}_legs`), feet: gen(`${top}_boots`) } });
+    for (const id of [`shoulders_${top}`, `belt_${top}`, `bracers_${top}`, `hands_${top}`, `${top}_head`, `legs_${top}`, `feet_${top}`]) assert.ok(items.includes(id), `${top}: ${id}`);
+  }
+});
+
+test('boss prizes (O7): Old Rootjaw and the top arena champions may drop an endgame piece, made at item level 9+', () => {
+  const ENDGAME = ['drakehide', 'glasswing', 'goldmane', 'gryphonmark'];
+  const tally = who => { const rng = makeRng(17); const got = []; for (let i = 0; i < 400; i++) { const it = setPieceDrop(rules, who, 7, rng); if (it) got.push(it); } return got; };
+  const root = tally({ monster: 'deep_troll', name: 'Old Rootjaw' });
+  assert.ok(root.length > 90 && root.length < 190, `${root.length} of 400 Rootjaw kills`);
+  for (const it of root) {
+    assert.ok(ENDGAME.includes(S.bases[it.baseKey]?.armourSet), it.baseKey);
+    assert.ok(it.ilvl >= 9 && levelGate(rules, it) >= 9 && it.armor > 0, `${it.name} ilvl ${it.ilvl}`);
+  }
+  assert.deepEqual([...new Set(root.map(it => S.bases[it.baseKey].armourSet))].sort(), ENDGAME);
+  assert.equal(tally({ monster: 'deep_troll', name: 'Deep Troll' }).length, 0, 'a plain deep troll drops none');
+  assert.equal(tally({ monster: 'goblin_warrior' }).length, 0);
+  assert.ok(tally({ champion: 'aldis' }).length > 90, 'the Grand Champion');
+  assert.equal(tally({ champion: 'garran' }).length, 0, 'not the rank-10 champion');
+  // through the corpse share: the boss table with his name
+  let n = 0; const rng = makeRng(23);
+  for (let i = 0; i < 200; i++) n += rollShare(rules, 'boss', 7, rng, { family: 'giant', monster: 'deep_troll', name: 'Old Rootjaw' }).items.filter(it => ENDGAME.includes(S.bases[it.baseKey]?.armourSet)).length;
+  assert.ok(n > 40, `${n} endgame pieces in 200 Rootjaw shares`);
 });

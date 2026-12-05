@@ -106,7 +106,7 @@ const between = (rng, [a, b]) => a + Math.floor(rng() * (b - a + 1));
  * One player's share of a table at `level`. `family` / `monster` (a corpse) add that monster's trophies — they come
  * from its FAMILY whatever its rank, so a named wolf still leaves a pelt. Trophies roll last, so a chest's roll is the same.
  */
-export function rollShare(rules, tableId, level, rng, { family = null, monster = null, magicFind = 0 } = {}) {
+export function rollShare(rules, tableId, level, rng, { family = null, monster = null, name = null, magicFind = 0 } = {}) {
   const cfg = LT(rules);
   const t = cfg.tables[tableId] || cfg.tables.beast;
   const goldK = 1 + cfg.goldPerLevel * (level - 1);
@@ -125,8 +125,37 @@ export function rollShare(rules, tableId, level, rng, { family = null, monster =
   // elites, bosses and boss chests: a chance at a unique or a set piece near this level (data/uniques.json drops, D7)
   const unique = uniqueDrop(rules, tableId, level, rng);
   if (unique) items.push(unique);
+  // O7: a named boss's chance at one endgame armour piece (data/armour-sets.json bossDrops: Old Rootjaw…)
+  const piece = (monster || name) ? setPieceDrop(rules, { monster, name }, level, rng) : null;
+  if (piece) items.push(piece);
   if (family || monster) items.push(...rollTrophies(rules, t, { family, monster }, rng));
   return { gold, items };
+}
+
+/**
+ * O7 (2026-12-05): the endgame armour sets (data/armour-sets.json, the sets with the highest `fromLevel`) as a boss's
+ * prize. `bossDrops.list` rows match a dead monster (`monster` id + `name`) or an arena champion (`champion` ids); on a
+ * hit (`chance`) one piece of a random endgame set is made at item level max(the sets' level, `level`) — always the real
+ * set piece, never its lower-level stand-in — at a rarity from `bossDrops.rarity`. Returns the item or null.
+ */
+export function setPieceDrop(rules, who, level, rng) {
+  const S = rules.data.armourSets, D = S?.bossDrops;
+  if (!D?.list) return null;
+  const row = D.list.find(r => r.champion ? r.champion.includes(who.champion) : (r.monster === who.monster && (!r.name || r.name === who.name)));
+  if (!row || !(rng() < row.chance)) return null;
+  const top = Math.max(...Object.values(S.sets).map(s => s.fromLevel || S.fromLevel || 1));
+  const sets = Object.keys(S.sets).filter(k => (S.sets[k].fromLevel || S.fromLevel) === top);
+  const bases = Object.keys(S.bases).filter(k => sets.includes(S.bases[k].armourSet));
+  if (!bases.length) return null;
+  const baseKey = bases[Math.floor(rng() * bases.length)];
+  const rarity = pickWeighted(D.rarity || { rare: 1 }, rng);
+  const ilvl = Math.max(top, level);
+  const quality = pickWeighted(LT(rules).qualityWeights, rng);
+  const item = rules.rpg.loot.generate(baseKey, rarity, quality, { rng, ilvl, level: ilvl });
+  if (!item) return null;
+  item.id = `i${Math.floor(rng() * 1e9).toString(36)}`;
+  rollOwnAffixes(rules, item, rarity, rng);
+  return item;
 }
 
 /** One item: Emberveil base, Farhold affixes, item level near `level`, rarity weighted by the table. */
@@ -182,7 +211,7 @@ export function openFor(rules, c, playerId, { char = null } = {}) {
   if (!c.eligible.includes(playerId)) return { allowed: false, why: 'Nothing in here is yours — you did not help with this one.', gold: 0, items: [], empty: true };
   if (!c.shares[playerId]) {
     const rng = makeRng((c.seed ^ hashStr(String(playerId))) >>> 0);
-    const share = rollShare(rules, c.table, c.level, rng, { family: c.family, monster: c.monster, magicFind: char ? gearPct(rules, char, 'magicFind') : 0 });
+    const share = rollShare(rules, c.table, c.level, rng, { family: c.family, monster: c.monster, name: c.name, magicFind: char ? gearPct(rules, char, 'magicFind') : 0 });
     // worn "of Fortune" / "of the Plunderer" gear: more gold from every kill (they were printed on the card but did nothing)
     if (c.kind === 'corpse' && char) { const k = goldFindOf(rules, char); if (k) share.gold = Math.round(share.gold * (1 + k / 100)); }
     c.shares[playerId] = { gold: share.gold, items: share.items, opened: true };

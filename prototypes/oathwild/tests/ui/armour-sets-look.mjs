@@ -6,7 +6,9 @@
 // renders of each in shots/armour-sets/. Zero console errors.
 // --mid: the four mid-game sets (Tabard O5, 2026-12-04) instead — the warrior in Ironoak (plate), Hawkridge (mail) and
 // Lanternwick (cloth), the ranger in Duskhound (leather); renders in shots/armour-sets-mid/.
-//   node prototypes/oathwild/tests/ui/armour-sets-look.mjs [--base http://localhost:8401] [--mid]   (page server 8401 up; starts its own world server on 8669)
+// --end: the four endgame sets (Tabard O7, 2026-12-05) on level-10 heroes — the warrior in Goldmane (plate), Gryphonmark
+// (mail) and Glasswing (cloth), the ranger in Drakehide (leather); renders in shots/armour-sets-end/.
+//   node prototypes/oathwild/tests/ui/armour-sets-look.mjs [--base http://localhost:8401] [--mid | --end]   (page server 8401 up; starts its own world server on 8669)
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,26 +23,27 @@ import { tabardItems } from '../../js/game/gear.js';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
 const GAME = fileURLToPath(new URL('../../', import.meta.url));
-const MID = process.argv.includes('--mid');
-const OUT = join(GAME, 'shots', MID ? 'armour-sets-mid' : 'armour-sets'); mkdirSync(OUT, { recursive: true });
+const MID = process.argv.includes('--mid'), END = process.argv.includes('--end');
+const LV = END ? 10 : 7;
+const OUT = join(GAME, 'shots', END ? 'armour-sets-end' : MID ? 'armour-sets-mid' : 'armour-sets'); mkdirSync(OUT, { recursive: true });
 const SAVES = join(tmpdir(), 'oathwild-sets-check'); rmSync(SAVES, { recursive: true, force: true }); mkdirSync(join(SAVES, 'players'), { recursive: true });
 const rules = await bootRules({ seed: 7 });
 const PIECES = ['helm', 'chest', 'gauntlets', 'legs', 'boots'];
 
 function hero(cls, id, sets) {
-  const c = buildCharacter(rules, Array(7).fill(cls), { seed: 3, id, name: cls === 'warrior' ? 'Brannoc' : 'Ysolde' });
+  const c = buildCharacter(rules, Array(LV).fill(cls), { seed: 3, id, name: cls === 'warrior' ? 'Brannoc' : 'Ysolde' });
   const rng = makeRng(9);
   c.bag = c.bag || [];
   for (const set of sets) for (const p of PIECES) {
-    const it = rules.rpg.loot.generate(`${set}_${p}`, 'magic', 'medium', { rng, ilvl: 7, level: 7 });
+    const it = rules.rpg.loot.generate(`${set}_${p}`, 'magic', 'medium', { rng, ilvl: LV, level: LV });
     it.id = `t_${set}_${p}`; c.bag.push(it);
   }
   c.created = new Date().toISOString();
   return c;
 }
 const HEROES = [
-  { cls: 'warrior', dev: 'sets-check-warrior01', sets: MID ? ['ironoak', 'hawkridge', 'lanternwick'] : ['highmoor', 'stonereach', 'bellflower'] },
-  { cls: 'ranger', dev: 'sets-check-ranger001', sets: MID ? ['duskhound'] : ['nightjar'] },
+  { cls: 'warrior', dev: 'sets-check-warrior01', sets: END ? ['goldmane', 'gryphonmark', 'glasswing'] : MID ? ['ironoak', 'hawkridge', 'lanternwick'] : ['highmoor', 'stonereach', 'bellflower'] },
+  { cls: 'ranger', dev: 'sets-check-ranger001', sets: END ? ['drakehide'] : MID ? ['duskhound'] : ['nightjar'] },
 ];
 for (const h of HEROES) {
   h.char = hero(h.cls, `c_${h.cls}`, h.sets);

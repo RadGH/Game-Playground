@@ -22,8 +22,9 @@
     "armourFromLevel": [{ "prefix": "heavy_", "from": 4, "else": "medium_" },
       { "prefix": "bellflower_gauntlets", "from": 5, "else": "light_gauntlets" }, { "prefix": "bellflower_boots", "from": 5, "else": "light_boots" }, { "prefix": "bellflower_", "from": 5, "else": "cloth_" },
       { "prefix": "nightjar_", "from": 5, "else": "light_" }, { "prefix": "stonereach_", "from": 5, "else": "medium_" }, { "prefix": "highmoor_", "from": 5, "else": "heavy_" },
-      { "prefix": "lanternwick_", "from": 7, "else": "bellflower_" }, { "prefix": "duskhound_", "from": 7, "else": "nightjar_" }, { "prefix": "hawkridge_", "from": 7, "else": "stonereach_" }, { "prefix": "ironoak_", "from": 7, "else": "highmoor_" }],
-    "_setsDoc": "2026-12-03 (Tabard F9): the four named sets (data/armour-sets.json) drop and sell from item level 5; below it a set piece is made as the plain piece of its kind (the rows after heavy_ above; cloth has no gloves or boots, so Bellflower's fall back to leather ones). 2026-12-04 (Tabard O5): the four mid-game sets drop and sell from item level 7; below it they are made as the level-5 set of the same material (and below 5 as the plain piece)."
+      { "prefix": "lanternwick_", "from": 7, "else": "bellflower_" }, { "prefix": "duskhound_", "from": 7, "else": "nightjar_" }, { "prefix": "hawkridge_", "from": 7, "else": "stonereach_" }, { "prefix": "ironoak_", "from": 7, "else": "highmoor_" },
+      { "prefix": "glasswing_", "from": 9, "else": "lanternwick_" }, { "prefix": "drakehide_", "from": 9, "else": "duskhound_" }, { "prefix": "gryphonmark_", "from": 9, "else": "hawkridge_" }, { "prefix": "goldmane_", "from": 9, "else": "ironoak_" }],
+    "_setsDoc": "2026-12-03 (Tabard F9): the four named sets (data/armour-sets.json) drop and sell from item level 5; below it a set piece is made as the plain piece of its kind (the rows after heavy_ above; cloth has no gloves or boots, so Bellflower's fall back to leather ones). 2026-12-04 (Tabard O5): the four mid-game sets drop and sell from item level 7; below it they are made as the level-5 set of the same material (and below 5 as the plain piece). 2026-12-05 (Tabard O7): the four endgame sets from item level 9; below it they are made as the level-7 set of the same material."
   },
   "shopAlways": {
     "_doc": "Report #187 (owner 2026-11-29: \"Paladins should have scepter options too - this is a classic in diablo\"): bases every shop selling that kind keeps on its rack besides its random stock (js/game/gear.js shopStock). Sceptres also come up twice as often in the weapon pool (kinds.weapon), and half of them are Hallowed (holy; data/casters.json sceptre.holyShare).",
@@ -37,6 +38,8 @@
       "stonereach_helm", "stonereach_chest", "stonereach_gauntlets", "stonereach_legs", "stonereach_boots", "highmoor_helm", "highmoor_chest", "highmoor_gauntlets", "highmoor_legs", "highmoor_boots",
       "lanternwick_helm", "lanternwick_chest", "lanternwick_gauntlets", "lanternwick_legs", "lanternwick_boots", "duskhound_helm", "duskhound_chest", "duskhound_gauntlets", "duskhound_legs", "duskhound_boots",
       "hawkridge_helm", "hawkridge_chest", "hawkridge_gauntlets", "hawkridge_legs", "hawkridge_boots", "ironoak_helm", "ironoak_chest", "ironoak_gauntlets", "ironoak_legs", "ironoak_boots",
+      "glasswing_helm", "glasswing_chest", "glasswing_gauntlets", "glasswing_legs", "glasswing_boots", "drakehide_helm", "drakehide_chest", "drakehide_gauntlets", "drakehide_legs", "drakehide_boots",
+      "gryphonmark_helm", "gryphonmark_chest", "gryphonmark_gauntlets", "gryphonmark_legs", "gryphonmark_boots", "goldmane_helm", "goldmane_chest", "goldmane_gauntlets", "goldmane_legs", "goldmane_boots",
       "buckler", "shield", "kite_shield", "warded_focus", "quiver"],
     "jewellery": ["ring", "necklace", "silver_amulet", "gold_signet"],
     "magic": ["wand", "wand", "wand", "tome", "tome", "staff", "scepter", "orb", "orb", "warded_focus", "rune_aegis", "spellguard_orb", "arcane_bulwark"],

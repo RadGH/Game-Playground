@@ -136,7 +136,9 @@ def butt_joints(bm, push=0.003):
     kd.balance()
     rad = {f: max((v.co - f.calc_center_median()).length for v in f.verts) for f in fs}
     rmax = max(rad.values()) if rad else 0.0
-    moved = set(); step = {}; n = 0
+    # P3d (2026-12-04): an insertion-ordered dict, not a set — two pushed faces can share a corner and the first to move it
+    # wins; a set's order follows memory addresses, so a rebuild of the same prop came out different run to run
+    moved = {}; step = {}; n = 0
     for f in sorted(fs, key=lambda f: f.calc_area()):
         if f in moved or len(f.verts) < 3: continue
         c = f.calc_center_median()
@@ -153,7 +155,7 @@ def butt_joints(bm, push=0.003):
             if g in moved: break                                                            # this pair is already apart
             if f.calc_area() > g.calc_area() * 1.0001: continue                              # move the smaller one
             # facing each other: on into the neighbour; facing the same way: back into its own piece, behind the other
-            moved.add(f); step[f] = f.normal * (push if f.normal.dot(g.normal) < 0 else -0.001); n += 1
+            moved[f] = True; step[f] = f.normal * (push if f.normal.dot(g.normal) < 0 else -0.001); n += 1
             break
     done = set()
     for f in moved:

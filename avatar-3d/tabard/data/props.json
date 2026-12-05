@@ -22742,9 +22742,11 @@
     "anchor": "shoulder",
     "both": true,
     "seat": {
-     "roll": 48,
-     "dx": 0.033,
-     "dz": 0.054
+     "roll": 34,
+     "pitch": 8,
+     "dx": 0.045,
+     "dz": 0.076,
+     "scale": 0.9
     }
    },
    "look": "a cloth shoulder mantle shaped like a small bell: a rounded cap of deep teal velvet with a big amber lantern embroidered on its outer face, its rim flaring out, a thick cream quilted roll round its lower edge, a ring of ten round polished amber gems in small brass settings sitting just above the roll",
@@ -22848,7 +22850,7 @@
    "place": {
     "anchor": "head"
    },
-   "look": "a tracker's pelt cap: a rounded crown of short dark charcoal-grey hound fur, two pointed hound ears standing up on top with oxblood inner ears, two oxblood leather ear flaps hanging down over the ears stitched in bone white, a small carved bone hound-tooth charm on a thong at the front of the brow",
+   "look": "a tracker's pelt cap: a rounded crown of short dark charcoal-grey hound fur, two big pricked hound ears standing up on top: broad flat triangles covered in the same short charcoal-grey fur as the crown (furry edges, soft fur tufts at the base), only a small oxblood patch inside the FRONT face of each ear, the backs of the ears all grey fur, two oxblood leather ear flaps hanging down over the ears stitched in bone white, a small carved bone hound-tooth charm on a thong at the front of the brow",
    "round": "armour-sets-4-2026-12-04",
    "set": "duskhound"
   },
@@ -23213,7 +23215,9 @@
    "tone": {
     "match": "ironoak",
     "box": "leg_lower_l",
-    "k": 0.8
+    "k": 1,
+    "plain": true,
+    "light": 0.55
    }
   },
   "hat_trade_smith": {
@@ -23578,6 +23582,7 @@
    },
    "reskinOf": "hood_wanderer",
    "tint": "moss",
+   "cap": 0.8,
    "round": "trades-2026-12-04"
   },
   "hood_town_russet": {
@@ -23596,6 +23601,7 @@
    },
    "reskinOf": "hood_wanderer",
    "tint": "rust",
+   "cap": 0.75,
    "round": "trades-2026-12-04"
   },
   "cloak_town_brown": {
@@ -23963,7 +23969,8 @@
       ],
       "tilt": 4
      }
-    ]
+    ],
+    "scale": 1.7
    },
    "place": {
     "anchor": "grip",
@@ -23976,34 +23983,11 @@
   },
   "tool_lute": {
    "name": "Lute",
-   "kind": "lute held by its neck",
+   "kind": "lute",
    "texture": 512,
    "build": {
     "shape": "held",
     "pieces": [
-     {
-      "k": "rod",
-      "z": [
-       -0.12,
-       0.22
-      ],
-      "r": 0.017,
-      "n": 8
-     },
-     {
-      "k": "box",
-      "c": [
-       0,
-       0.012,
-       -0.16
-      ],
-      "s": [
-       0.036,
-       0.024,
-       0.08
-      ],
-      "tilt": 18
-     },
      {
       "k": "ball",
       "c": [
@@ -24011,17 +23995,54 @@
        0,
        0
       ],
-      "r": 0.15,
+      "r": 0.13,
       "s": [
        1,
-       0.42,
-       1.25
+       0.45,
+       1.3
       ],
       "at": [
        0,
-       0.02,
-       0.38
+       0.045,
+       0.135
+      ],
+      "sub": 3
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.27,
+       0.6
+      ],
+      "r": [
+       0.017,
+       0.014
+      ],
+      "n": 8,
+      "at": [
+       0,
+       -0.004,
+       0
       ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.045
+      ],
+      "s": [
+       0.036,
+       0.024,
+       0.09
+      ],
+      "at": [
+       0,
+       -0.004,
+       0.595
+      ],
+      "roll": -22
      }
     ]
    },
@@ -24029,9 +24050,10 @@
     "anchor": "grip",
     "grip": "palm_r"
    },
-   "look": "a minstrel's lute: a rounded pear-shaped body of striped honey and dark walnut wood, a flat pale soundboard with a carved round rose hole, a dark fingerboard with frets along the neck, a pegbox bent back at the end with small pegs, thin strings — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "look": "a minstrel's lute: a big rounded pear-shaped body, its flat pale spruce soundboard with a carved round rose hole and a dark wooden bridge low on it facing the FRONT view, the rounded back of striped honey and dark walnut ribs seen from the BACK view; a long dark fingerboard with pale frets up the neck, a pegbox bent back at the top end with small dark pegs, six thin pale strings running from the bridge up the neck to the pegbox — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
    "type": "tool",
    "tool": "lute",
+   "viewNote": "The wide rounded body is at the BOTTOM of each view, the long neck goes UP from it to the small bent-back pegbox at the top. The FRONT view shows the flat soundboard (rose hole, bridge, strings); the BACK view shows the rounded ribbed back.",
    "round": "trades-2026-12-04"
   },
   "tool_pick": {
@@ -24396,7 +24418,8 @@
       ],
       "tilt": 4
      }
-    ]
+    ],
+    "scale": 1.5
    },
    "place": {
     "anchor": "grip",
@@ -24445,10 +24468,11 @@
      {
       "k": "ring",
       "z": 0.1,
-      "R": 0.024,
+      "R": 0.026,
       "h": 0.012
      }
-    ]
+    ],
+    "scale": 1.6
    },
    "place": {
     "anchor": "grip",

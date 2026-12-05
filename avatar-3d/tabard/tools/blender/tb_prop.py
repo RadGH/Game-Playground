@@ -133,7 +133,8 @@ def seat_matrix(pr):
     painting still fits. Picked with tests/qa-pauldron-gap.mjs TRY=…"""
     st = pr.get("place", {}).get("seat") or {}
     return (Matrix.Translation(Vector((st.get("dx", 0), st.get("dy", 0), st.get("dz", 0))))
-            @ Matrix.Rotation(math.radians(st.get("roll", 0)), 4, "Y") @ Matrix.Rotation(math.radians(st.get("pitch", 0)), 4, "X"))
+            @ Matrix.Rotation(math.radians(st.get("roll", 0)), 4, "Y") @ Matrix.Rotation(math.radians(st.get("pitch", 0)), 4, "X")
+            @ Matrix.Scale(st.get("scale", 1.0), 4))   # P3c: scale = a smaller / bigger pad (same painting), e.g. so a bell mantle fits without tipping far out
 
 
 # ------------------------------------------------------------------ eyes (the eye-clearance check)
@@ -729,12 +730,16 @@ def part_feather(bm, H, z0):
 
 def part_ears(bm, H, top, pad):
     """O5 (2026-12-04): two pointed pelt ears standing on the crown of a hood or cap (a hound / wolf pelt), a little back."""
+    # P3c (2026-12-04, lead: "Duskhound's ears read as little horns"): the old ears were 5 cm cones (a round section 0.35
+    # flat, pointing up) — horns. Now broad flat triangles: a wide base (7 cm) narrowing straight to the tip, thin front to
+    # back (0.24), their flat faces to the FRONT (wide along the head's side-to-side line), set further out and leaning
+    # out like a hound's pricked ears.
     for sx in (1, -1):
-        a = math.radians(-90 + sx * 55)
-        b0 = hug_point(H, a, top - 0.035, pad)
-        nrm = Vector((math.cos(a), math.sin(a), 0)); d = (Vector((0, 0, 1)) + nrm * 0.35 + Vector((0, 0.15, 0))).normalized()
-        tube(bm, [b0 - d * 0.01, b0 + d * 0.02, b0 + d * 0.045, b0 + d * 0.065], [0.024, 0.026, 0.016, 0.003], n=6,
-             flat=(Vector((0, 0, 1)).cross(nrm), 0.35), cap1=True)
+        a = math.radians(-90 + sx * 62)
+        b0 = hug_point(H, a, top - 0.04, pad)
+        nrm = Vector((math.cos(a), math.sin(a), 0)); d = (Vector((0, 0, 1)) + nrm * 0.5 + Vector((0, 0.12, 0))).normalized()
+        tube(bm, [b0 - d * 0.012, b0 + d * 0.012, b0 + d * 0.036, b0 + d * 0.058, b0 + d * 0.076],
+             [0.034, 0.035, 0.025, 0.013, 0.002], n=8, flat=(Vector((1, 0, 0)), 0.24), cap1=True)
 
 
 def part_goggles(bm, H, z0, pad):
@@ -1216,6 +1221,8 @@ def build_mesh(pid):
     rigid = None                                  # capes: their rigid faces go in a face layer "rigid" (cape_shape)
     if shape == "held":
         for pc in spec["pieces"]: held_piece(bm, pc)
+        if spec.get("scale"):   # P3a (2026-12-04): a small hand tool made bigger about the fist (readable at game distance; same
+            for v in bm.verts: v.co *= spec["scale"]   # clay views: they are framed to the prop, so its painting still fits)
     elif shape == "sword_arming":
         n = 8
         loft(bm, [ring(Vector((0, 0, z)), 0.017, 0.017, n) for z in (-0.075, 0.075)])                       # grip
@@ -1899,11 +1906,26 @@ def build_mesh(pid):
         if "strap" in parts:
             tm = (t0 + t1) / 2 if shape == "bracer" or not spec.get("profile", True) else tc + 0.5 * (t1 - tc)
             if CLEAN:   # G21: the strap follows the band along its width and sinks 3 mm into it (it lay on it), the buckle sinks into the strap
-                sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(t, a) + th - 0.0035, n=20)
+                # P3d (2026-12-04): on a profiled cuff the strap sits on the SHAFT, whose wall is only 3.5-7 mm thick there
+                # (its inside is clamped near the skin). A strap sunk a fixed 3.5 mm into it lay within 0.6 mm of the
+                # cuff's walls and the flat buckle's corners met the curved strap: tb_relayout's butt-joint pass then
+                # pushed cuff faces 1-3 mm about -> stacked / flat faces on a rebuild. Now the strap goes right THROUGH the
+                # wall: its inside 2 mm under the skin (hidden in the leg), its outside 6 mm proud of the cuff, with the
+                # cuff's own 24 points round; the buckle (2.4 cm wide) sits in the strap. (A strap 1.5 mm OFF the cuff was
+                # tried: far worse.) tests/qa-rebuild.mjs rebuilds every strap prop and counts faults.
+                if shape != "bracer" and spec.get("profile", True):
+                    sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: -0.002, n=24)
+                    face_ = max(pad(tm - 0.025), pad(tm + 0.025)) + 0.006
+                    thick_ = face_ + 0.002
+                else:
+                    sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(t, a) + th - 0.0035, n=20)
+                    face_ = None; thick_ = 0.0095
             else:
                 sr = band_rings(F, [tm - 0.025, tm + 0.025], lambda t, a: pad(tm, a) + th + 0.001, n=20)
-            thick_band(bm, sr, 0.0095 if CLEAN else 0.005)
-            p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + (0.009 if CLEAN else 0.006)); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)   # G21: its back in the middle of the strap
+            thick_band(bm, sr, thick_ if CLEAN else 0.005)
+            if CLEAN and face_ is not None: p, nrm = band_point(F, tm, outer_ang - 0.5, face_); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.024, 0.03, 0.006, 1, sink=0.0095)   # 2.4 cm wide; its back in the middle of the cuff wall
+            elif CLEAN: p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + 0.009); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)
+            else: p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + 0.006); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)
     elif shape == "glasses":
         # farm 2026-12-03: spectacles — two frame rings in front of the eyes (no glass: the eyes stay clear), a bridge over
         # the nose and two arms back over the ears. build.style: round | square | half (half-moon readers, lower on the
@@ -2286,8 +2308,20 @@ elif cmd == "bake":
         px = a[..., :3].reshape(-1, 3); px = px[(a[..., 3].reshape(-1) > 0) & (px.sum(1) > 30)]
         # colour transfer: each channel's mean and spread moved to the body box's (k of the way), so dark stays dark
         k_ = tone.get("k", 0.8); m0, s0 = px.mean(0), px.std(0) + 1; m1, s1 = bx.mean(0), bx.std(0) + 1
-        moved = (a[..., :3] - m0) * (s1 / s0) + m1
-        a[..., :3] = np.clip(a[..., :3] * (1 - k_) + moved * k_, 0, 255); gain = m1 / m0
+        if tone.get("plain"):
+            # P3c (2026-12-04): Ironoak's greave tops still read lighter than the blackened legs: the whole-texture transfer
+            # matched the MEAN, but bright bronze trim and the dark inside pulled it, leaving the outer steel mid grey. "plain":
+            # only the prop's plain grey metal (low colour) is moved, by a gain, so its mean = the body box's grey metal's
+            # (the bronze, even its dark shades, would warm it); the bronze trim and the brown leather inside keep their colours.
+            def trim(q): mx = q.max(-1); return ((mx - q.min(-1)) / np.maximum(mx, 1) > 0.42) & (mx > 110)
+            def grey(q): mx = q.max(-1); return (mx - q.min(-1)) / np.maximum(mx, 1) < 0.3
+            pp = px[grey(px)]; bp = bx[grey(bx)]   # grey to grey: the body box's steel without its bronze
+            gain = (bp.mean(0) + 1) / (pp.mean(0) + 1) * tone.get("light", 1.0)   # light: a flared rim catches more sun than the upright shin it meets — painted a step darker
+            rgb = a[..., :3]; mx_ = rgb.max(-1); w_ = np.clip((0.4 - (mx_ - rgb.min(-1)) / np.maximum(mx_, 1)) / 0.15, 0, 1)[..., None] * k_   # soft edge
+            a[..., :3] = np.clip(rgb * (1 - w_ + w_ * gain), 0, 255)
+        else:
+            moved = (a[..., :3] - m0) * (s1 / s0) + m1
+            a[..., :3] = np.clip(a[..., :3] * (1 - k_) + moved * k_, 0, 255); gain = m1 / m0
         Image.fromarray(a.astype(np.uint8), "RGBA").convert("RGBA" if has_a else "RGB").save(png)
         bpy.data.images.load(png, check_existing=True).reload()
         print("RES tone", pid, "gain", [round(float(g), 2) for g in gain])

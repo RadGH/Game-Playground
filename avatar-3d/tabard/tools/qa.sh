@@ -18,6 +18,7 @@
 #                                                  (report key heldPoke)
 #  11. mesh faults (tests/qa-mesh.mjs)           faces on top of each other, slivers, broken edges in every prop: any prop
 #                                                  with a fault fails (data/relayout.json optOut skipped) -> meshClean
+#  12. rebuild (tests/qa-rebuild.mjs)            the strap props built again from data (no bake) are as clean -> rebuildClean
 #   5. item close-ups (tests/qa-props.mjs)         every helm/hat/pauldron/cape/shield/weapon (fal ones too), 4 angles,
 #                                                  one sheet per slot per body -> shots/qa/props_<slot>_<body>.png
 # Writes data/qa/report.json with each model file's hash; tests/data.test.js fails when the report is missing, has a
@@ -46,6 +47,8 @@ for b in $BODIES; do (cd "$P" && node avatar-3d/tabard/tests/qa-anim.mjs "$b" --
 # mesh faults (G21): every prop's .glb -> build/qa_mesh.json; EVERY prop must have none (data/relayout.json optOut ones are
 # skipped) since the 2026-12-04 rollout
 (cd "$T" && rm -f build/qa_mesh.json && node tests/qa-mesh.mjs --json build/qa_mesh.json | grep -E "^meshClean")
+# a REBUILD of the strap props (boot cuffs, bracers) must be as clean as the committed files (P3d) -> rebuildClean
+(cd "$T" && rm -f build/qa_rebuild.json && REBUILD_JSON=build/qa_rebuild.json node tests/qa-rebuild.mjs | grep -E "^rebuildClean")
 [ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-props.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" | tail -1 && echo "item close-ups -> shots/qa/props_*.png")
 "$PY" - "$T" <<'PY'
 import json, os, sys, hashlib, glob
@@ -70,6 +73,8 @@ cc = os.path.join(B, "qa_capes.json")
 if os.path.exists(cc): rep["capes"] = json.load(open(cc)).get("ok", False)
 mc = os.path.join(B, "qa_mesh.json")
 if os.path.exists(mc): rep["meshClean"] = json.load(open(mc)).get("clean", {}).get("ok", False)
+rb = os.path.join(B, "qa_rebuild.json")
+if os.path.exists(rb): rep["rebuildClean"] = json.load(open(rb)).get("ok", False)
 for key, fn in (("grip", "qa_grip.json"), ("heldPoke", "qa_held_poke.json")):
     f_ = os.path.join(B, fn)
     if os.path.exists(f_): rep[key] = json.load(open(f_)).get("ok", False)
@@ -88,6 +93,7 @@ bad = [f"mesh {b}/{k}" for b, d in rep["mesh"].items() for k, ok in d.items() if
       (["shoulder guards (build/qa_pauldron.json)"] if rep.get("pauldrons") is False else []) + \
       (["capes (build/qa_capes.json)"] if rep.get("capes") is False else []) + \
       (["held items: handle off the fist (build/qa_grip.json)"] if rep.get("grip") is False else []) + \
-      (["held items in the body (build/qa_held_poke.json)"] if rep.get("heldPoke") is False else []) +       (["mesh faults on a cleaned prop (build/qa_mesh.json clean)"] if rep.get("meshClean") is False else [])
+      (["held items in the body (build/qa_held_poke.json)"] if rep.get("heldPoke") is False else []) +       (["mesh faults on a cleaned prop (build/qa_mesh.json clean)"] if rep.get("meshClean") is False else []) + \
+      (["a rebuilt strap prop has mesh faults (build/qa_rebuild.json)"] if rep.get("rebuildClean") is False else [])
 print("QA report: data/qa/report.json —", "ALL PASS" if not bad else "FAILURES: " + ", ".join(bad))
 PY

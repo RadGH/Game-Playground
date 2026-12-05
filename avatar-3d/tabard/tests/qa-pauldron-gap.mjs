@@ -85,8 +85,13 @@ for (const body of ['male', 'female']) {
           .multiply(new THREE.Matrix4().makeTranslation(p.x, p.y, p.z))
           .multiply(new THREE.Matrix4().makeRotationY((c.roll || 0) * Math.PI / 180))
           .multiply(new THREE.Matrix4().makeRotationX((c.pitch || 0) * Math.PI / 180))
-          .multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+          .multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z))
+          .multiply(new THREE.Matrix4().makeScale(c.scale || 1, c.scale || 1, c.scale || 1));   // P3c: seat.scale (size)
       };
+      // P3c: {"abs": true, …} = this seat INSTEAD of the prop's current place.seat (not on top of it)
+      const PR = (await (await fetch('data/props.json')).json()).props, IT = (await (await fetch('data/items.json')).json()).items;
+      const cur = PR[[].concat(IT[item]?.attach || [])[0]]?.place?.seat || {};
+      const seatOf = c => c.abs ? seatM(cur).invert().multiply(seatM(c)) : seatM(c);
       const cands = TRY || [{}];
       // signed distance of a world point to the posed skin (nearest body point within 15 cm, along its normal)
       let BN = null;
@@ -127,7 +132,7 @@ for (const body of ['male', 'female']) {
         for (let s = 0; s < 8; s++) {
           a._upd(dur / 8); pose();
           for (let ci = 0; ci < cands.length; ci++) {
-            const T = seatM(cands[ci]);
+            const T = seatOf(cands[ci]);
             // poke: the share of ALL of one side's pad points (dome + its lames, which ride their own holder since
             // 2026-12-03) — per holder, moving the lames out made the dome's own share look bigger
             const side = {};

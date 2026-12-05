@@ -38,6 +38,17 @@ export const STANCES = {
     along: -0.1,                       // the off hand just above the main fist (toward the pommel)
     buttRise: 0.26,                    // the butt end of a long haft rises at most this far above the main fist
   },
+  // P3a (2026-12-04, lead: "the lute is held by its neck like a club"): the lute carried across the chest, ready to play —
+  // the right hand on the body by its lower rim (tool_lute's fist), the neck up to the left, the left hand on the neck;
+  // lutePlay is the same with the right hand strumming (the lute rocks a little with each stroke), the left hand moving
+  // along the neck, the head tipped toward the fingers and the body swaying to the beat.
+  luteIdle: {
+    grip: [-0.1, 0.13, 0.21],          // the right hand on the lute's lower body, in front of the right of the belly
+    point: [0.78, 0.52, 0.22],         // the neck up to the left, a little forward
+    face: [0.05, 0.25, 1],             // the soundboard faces forward and a little up
+    along: 0.44,                       // the left hand on the neck, this far from the right hand (metres on the man)
+  },
+  lutePlay: { from: 'luteIdle', strum: 0.5, rock: 6, bob: 0.018, slide: 0.035, head: [14, 10], sway: 2.5 },
   poleIdle: {
     grip: [-0.27, 0, 0.14],            // the main fist by the right side (y: from the shoulder, see below)
     gripBelowShoulder: 0.33,
@@ -54,7 +65,7 @@ export const STANCES = {
 export function buildStance(name, ctx) {
   const { S, THREE, V, Q, DEG, ik2, hinge, aimOnce, weaponInfo, holderWorld, offHandOnHandle, depth, weaponPts, forearmPts,
     clearArm, handPose, fillLoc, relocal, toClip, idleSampler, prevHand, gripOffset, swingTwist } = ctx;
-  const P = STANCES[name];
+  const P = STANCES[name].from ? { ...STANCES[STANCES[name].from], ...STANCES[name] } : STANCES[name];
   const v3 = a => V(a[0], a[1], a[2]);
   const side = name === 'bowIdle' ? 'l' : 'r';
   const w = weaponInfo(side);
@@ -195,6 +206,38 @@ export function buildStance(name, ctx) {
       const along = THREE.MathUtils.clamp(P.along, Math.min(lo, -0.09), Math.max(hi, 0.09));
       m.missL = offHandOnHandle(W, w, along);
       m.weaponIn = depth(W, weaponPts('r', w)(W), 0);
+    } else if (name === 'luteIdle' || name === 'lutePlay') {
+      // one beat = one down-stroke; the loop holds a whole number of them
+      const beats = P.strum ? Math.max(2, Math.round(duration / P.strum)) : 0, ph = beats ? (tt / duration) * beats : 0;
+      const stroke = beats ? Math.pow(Math.abs(Math.sin(Math.PI * ph)), 0.6) : 0;          // 0 at each beat, quick swing between
+      const dir = v3(P.point).normalize();
+      const face = v3(P.face).normalize(); face.addScaledVector(dir, -face.dot(dir)).normalize();
+      if (P.rock) dir.applyAxisAngle(face, -P.rock * stroke * DEG);                          // the stroke rocks the neck down a touch
+      const back = face.clone().negate();                                                    // the lute's +Y (its back) toward the body
+      const lw = { ...w, edge: V(0, 1, 0), fixedEdge: true, rollCost: 100 };
+      const base = pel.clone().add(v3(P.grip)).add(V(0, -(P.bob || 0) * stroke, 0));
+      if (P.sway) for (const [n, kk] of [['spine_02', 0.5], ['spine_03', 0.5]]) S.setBone(W, n, Q().setFromAxisAngle(V(0, 1, 0), P.sway * Math.sin(2 * Math.PI * ph / 2) * kk * DEG).multiply(W[n].q));
+      // forward (once, on the first frame) until the lute and the forearm are out of the belly
+      const turn = Wd => aimOnce(Wd, 'r', lw, dir, back, Math.PI);
+      if (!xbowDir) {
+        const start = cloneW(W), ph0 = Object.fromEntries(Object.entries(prevHand).map(([k, q]) => [k, q.clone()])), ls = { ...lastSwing };
+        const out = V(-0.15, 0.1, 1).normalize(); let push = 0;
+        for (let k = 0; k < 14; k++) {
+          place(W, 'r', lw, V(0, 0, 0), base.clone().addScaledVector(out, push), dir, back, turn);
+          if (depth(W, weaponPts('r', w)(W), 0.01) <= 0.004 && depth(W, forearmPts('r')(W), 0.03) <= 0.004) break;
+          push += 0.012;
+        }
+        copyW(W, start); for (const k of Object.keys(prevHand)) delete prevHand[k]; Object.assign(prevHand, ph0); for (const k of Object.keys(lastSwing)) delete lastSwing[k]; Object.assign(lastSwing, ls);
+        xbowDir = out.multiplyScalar(push); m.pushed = push;
+      }
+      const pl = place(W, 'r', lw, V(0, 0, 0), base.clone().add(xbowDir), dir, back, turn); m.missR = pl.miss; m.wristR = pl.bend;
+      const along = (P.along + (P.slide || 0) * Math.sin(2 * Math.PI * ph / 4)) * w.scale;
+      m.missL = offHandOnHandle(W, w, along);
+      m.weaponIn = depth(W, weaponPts('r', w)(W), 0);
+      if (P.head) {
+        const hq = Q().setFromAxisAngle(V(0, 1, 0), P.head[0] * DEG).multiply(Q().setFromAxisAngle(V(1, 0, 0), (P.head[1] + 2 * stroke) * DEG));
+        S.setBone(W, 'neck_01', Q().slerp(hq, 0.4).multiply(W.neck_01.q)); S.setBone(W, 'Head', Q().slerp(hq, 0.6).multiply(W.Head.q));
+      }
     } else if (name === 'poleIdle') {
       const up = v3(P.up).normalize();
       const sh = W.upperarm_r.p;
@@ -218,7 +261,7 @@ export function buildStance(name, ctx) {
     const loc = relocal(W);
     loc.pelvis.p = loc0.pelvis.p.clone();
     for (const n of ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r', 'ball_l', 'ball_r']) if (loc0[n]) loc[n] = { q: loc0[n].q.clone(), p: loc0[n].p.clone() };
-    const holds = { bowIdle: { l: 0.85, r: 0.5 }, crossbowIdle: { l: 0.85, r: 0.85 }, twohandIdle: { l: 0.85, r: 0.85 }, poleIdle: { l: 0.3, r: 0.85 } }[name];
+    const holds = { bowIdle: { l: 0.85, r: 0.5 }, crossbowIdle: { l: 0.85, r: 0.85 }, twohandIdle: { l: 0.85, r: 0.85 }, poleIdle: { l: 0.3, r: 0.85 }, luteIdle: { l: 0.8, r: 0.45 }, lutePlay: { l: 0.8, r: 0.45 } }[name];
     for (const s of ['l', 'r']) handPose(loc, s, holds[s]);
     poses.push({ loc: fillLoc(loc), m });
   }

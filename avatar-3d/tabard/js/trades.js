@@ -4,7 +4,7 @@
 //   const W = await loadTrades();                       // data/trades.json (tools/trades-wardrobe.mjs writes it)
 //   const D = await loadTabardData();                   // js/tabard.js — the item table (colour copies, wip flags)
 //   const d = dressFor(npc, W, D.items, { sex: 'female' });
-//   // → { outfit: 'trade_smith', name: 'Blacksmith', colour: 'charcoal' | null, items: [...], why: 'job:smith' }
+//   // → { outfit: 'trade_smith', name: 'Blacksmith', colour: 'charcoal' | null, items: [...], why: 'job:smith', tool: 'hammer' }
 //   createTabard({ body: 'female', items: d.items, … })
 //
 // npc = a Schedule Kit roster entry (shared/schedule.js makeRoster: { id, role, job, label, work, seed }) or anything with
@@ -103,7 +103,9 @@ export function dressFor(npc, W, I, opts = {}) {
     const c = colour && items[pid + '_' + colour];
     out.push(c && !c.wip ? pid + '_' + colour : pid);
   }
-  return { outfit: id, name: o.name, colour, items: out, why };
+  // the trade's hand tool (its work clip: js/anims-catalog.js TOOL_CLIPS[tool] — a bard's lute → lutePlay)
+  const tool = pieces.map(pid => items[pid]?.tool).find(Boolean) || null;
+  return { outfit: id, name: o.name, colour, items: out, why, tool };
 }
 
 /** Every Schedule Kit job / role → the outfits it can wear (for the review page and the tests). */

@@ -75,7 +75,7 @@ export function tradesPage({ D, view, T, $, chipsInto, clearStage, loading, setT
     chipsInto($('#t-hands'), [['set', 'Outfit’s own'], ['none', 'Empty hands'], ...hands.map(([id, it]) => [id, it.name])], id => (id === 'none' ? t.hand === null : id === t.hand), id => { t.hand = id === 'none' ? null : id; redress(); });
     const cloaks = of('back', (id, it) => it.trade === 'cloaks' || /^cape_hooded_/.test(id));
     chipsInto($('#t-cloaks'), [['', 'None'], ...cloaks.map(([id, it]) => [id, it.name])], id => (id || null) === t.cloak, id => { t.cloak = id || null; redress(); });
-    const clips = [['idle', 'Stand'], ['walk', 'Walk'], ['sit', 'Sit'], ...['talk', 'wave', 'profHammer', 'profStir', 'profStitch', 'profGather', 'read', 'pray', 'eat', 'carryBox'].filter(k => EXTRA[k]).map(k => [k, EXTRA[k].label])];
+    const clips = [['idle', 'Stand'], ['walk', 'Walk'], ['sit', 'Sit'], ...['talk', 'wave', 'lutePlay', 'profHammer', 'profStir', 'profStitch', 'profGather', 'read', 'pray', 'eat', 'carryBox'].filter(k => EXTRA[k]).map(k => [k, EXTRA[k].label])];
     chipsInto($('#t-clips'), clips, id => id === t.clip, id => { t.clip = id; for (const a of t.actors) a.play(id, 0.2); url(); draw(); });
     const o = W.outfits[t.outfit];
     const rows = [['Made', o?.made === 'reskin' ? `Recoloured from ${D.items.sets[o.from]?.name || o.from}` : 'Painted'],

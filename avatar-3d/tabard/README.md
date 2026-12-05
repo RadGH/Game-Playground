@@ -749,7 +749,7 @@ WORKFLOW §2w (`tools/trades-wardrobe.mjs` + `tools/trades_dye.py`).
 | Monk — brown habit | recolour of the Pilgrim wool robe | pilgrim hood | book | priest, abbey |
 | Scholar — black gown | new | scholar's cap | quill + book | clerk, library / school |
 | Herbalist — green smock | recolour of the gardener's smock | headscarf | herb basket | healer, apothecary / garden |
-| Bard — parti-coloured doublet and hose | new | minstrel's cap | lute | theatre, inn |
+| Bard — parti-coloured doublet and hose | new | minstrel's cap | lute (held across the chest; plays it: `lutePlay`) | theatre, inn |
 | Sailor — canvas shirt, tarred breeches | new | knitted cap | — | dock, harbour |
 | Fisher — navy knit sweater | recolour of the cable-knit sweater | knitted cap (sea green) | landing net | fish stalls, river, labourers |
 | Miner — dusty tunic, padded trousers | new | miner's cap | pickaxe + lantern | mine / quarry, labourers |
@@ -774,6 +774,23 @@ place → resident role, one outfit and colour by the person's seed (schedulekit
 Oathwild's townsfolk use it; the crowd test has **Townsfolk by job** (`?tab=crowd&outfits=town&n=100`).
 Sheets: `shots/trades/` — `trades_*.png` / `town_*.png` (both bodies, front and back), `colours_*.png`, `hats.png`,
 `tools.png`, `crowd_town.png` + `crowd.json`, `page_*.png`.
+
+## Polish round P3 (2026-12-04, from the O5 / O6 weak spots)
+
+- **Lute**: held by its body across the chest, the left hand on the neck (its own idle, `luteIdle`), and a playing loop
+  **Play the lute** (`lutePlay`: strums, the fingers move along the neck, the head tips toward them, a little sway) — the
+  bard's work clip (`TOOL_CLIPS.lute`), an emote, a chip on the Town & trades tab. Repainted (Codex).
+- **Small tools readable at game distance**: quill 1.7x, shears 1.5x, sealed letter 1.6x (same paintings).
+- **Colours**: the wool work dress's white flower smears are gone from the skirt (print kept, softer, on the bodice) and
+  its green toned down; the green / russet wool hoods toned down; the linen trousers are the same grey on both bodies.
+- **Duskhound** pelt cap ears are broad furry hound ears now (were little red horns); **Lanternwick** mantle sits 14°
+  less tipped (34° instead of 48°, 10 % smaller — poke in the attack 11.5 % man / 9.2 % woman, was 14.7 / 9.9);
+  **Ironoak** greave tops are as dark as the blackened legs.
+- **Boot cuffs with a strap** rebuild clean now (they gave stacked faces); `tests/qa-rebuild.mjs` (in qa.sh) checks it.
+- **Townsfolk variety**: no outfit, hat or outfit + colour crowds a town any more (linen coif and the rust tunic were
+  everywhere): role picks weighted, shopkeepers / traders also in town clothes. Schedule Kit test: 100 people, 4 town
+  kinds x 3 seeds, no outfit or hat over 15 %.
+Shots: `shots/polish-p3/` (`*_before.png` / `*_after.png`, `a_lute_*.png`). How: WORKFLOW §2x.
 
 ## Farm & town wardrobe (2026-12-03, checklist item 10 = Larkfield round-2 T3 / T4 / T5 / T7)
 

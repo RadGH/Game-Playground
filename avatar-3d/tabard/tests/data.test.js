@@ -194,6 +194,8 @@ test('QA report is current and clean (tools/qa.sh after every model change)', ()
   }
   assert.ok(rep.poke.length > 0, 'no poke-through results');
   for (const r of rep.poke) assert.ok(r.ok, `${r.body} ${r.piece} ${r.clip}: ${(r.worst * 100).toFixed(1)}% through (limit ${r.limit * 100}%)`);
+  // P3d: the strap props rebuilt from data (tests/qa-rebuild.mjs) are as clean as the committed files
+  assert.equal(rep.rebuildClean, true, 'a rebuilt strap prop (boot cuff / bracer) has mesh faults, or qa-rebuild did not run — build/qa_rebuild.json');
 });
 
 // ---- hair layer (js/hair.js, data/hair.json) — round 4

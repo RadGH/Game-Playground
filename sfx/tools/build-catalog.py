@@ -759,6 +759,34 @@ def world_sounds():
     W.append(entry('ambience.storm', 'ambience', 'Ambience: storm', 3.0, [
         drone(3.0, 500, 1800, 0.8, 'pink', gain=0.4, lfo=0.2, depth=0.5),
         drone(3.0, 60, 200, 1.0, 'brown', gain=0.4, lfo=0.07, depth=0.5)], loop=True))
+    # --- 2026-12-05 (Fellhost F1.4 / F1.5, Oathwild repeat report: the wand played a bow sound): where an arrow
+    # lands (earth, a body, mail or plate), a wand's magic bolt that is clearly NOT a bow, a victory fanfare that
+    # sounds like winning (victory.horn reads as a defeat) and a low horn for a lost battle. Added on Windows with
+    # no Python: tools/freesound.mjs fetched the takes and the same entries were written into catalog.json by hand
+    # (byte-for-byte what this function makes) — a future run of this script reproduces them.
+    W.append(entry('arrow.hit.ground', 'melee', 'Arrow thuds into earth', 0.35, [
+        noise(0.25, 900, 200, 0.9, ftype='lowpass', color='brown', gain=0.9, a=0.001),
+        tone(0.18, 140, 70, 'sine', gain=0.5)]))
+    W.append(entry('arrow.hit.flesh', 'melee', 'Arrow hits a body', 0.30, [
+        noise(0.18, 1400, 500, 1.0, color='pink', gain=0.8, a=0.001),
+        tone(0.12, 180, 90, 'sine', gain=0.5)]))
+    W.append(entry('arrow.hit.armor', 'melee', 'Arrow glances off armour', 0.35, [
+        noise(0.04, 4000, 2500, 1.5, gain=0.7, a=0.001),
+        tone(0.30, 2300, 2200, 'triangle', gain=0.25, a=0.001),
+        tone(0.25, 3400, 3300, 'sine', gain=0.15, a=0.001)]))
+    W.append(entry('wand.bolt', 'spell', 'Wand bolt (magic)', 0.50, [
+        tone(0.45, 600, 1800, 'sine', gain=0.4, a=0.01),
+        grain(0.45, 14, 2500, 6000, 0.01, 0.03, gain=0.3),
+        noise(0.35, 1500, 4000, 2.0, gain=0.2, a=0.02)]))
+    W.append(entry('victory.fanfare', 'sting', 'Victory fanfare', 2.60, [
+        tone(0.30, 233.08, 233.08, 'sawtooth', gain=0.3, a=0.02),
+        tone(1.10, 311.13, 311.13, 'sawtooth', gain=0.35, a=0.03, delay=0.3),
+        chord(1.30, [311.13, 392, 466.16], 'triangle', gain=0.3, stagger=0.0, delay=1.3, a=0.03)],
+        retro_over={'pattern': 'rise', 'wave': 'square', 'dur': 0.9}))
+    W.append(entry('defeat.horn', 'sting', 'Defeat horn (low, sad)', 3.00, [
+        tone(2.60, 196, 174.61, 'triangle', gain=0.5, a=0.2, vib=(4.5, 0.01)),
+        tone(2.40, 130.81, 116.54, 'triangle', gain=0.35, a=0.3, delay=0.15)],
+        retro_over={'pattern': 'fall', 'wave': 'triangle', 'dur': 1.2}))
     return W
 
 

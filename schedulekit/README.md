@@ -105,14 +105,16 @@ woodcutter, stablehand, tailor, shepherd, town guard, courier, vagabond) and 14 
 ```js
 import { loadTrades, dressFor } from '<playground>/avatar-3d/tabard/js/trades.js';
 const W = await loadTrades(), D = await loadTabardData();
-const d = dressFor(person.npc, W, D.items, { sex: 'female' });   // { outfit, name, colour, items, why }
+const d = dressFor(person.npc, W, D.items, { sex: 'female' });   // { outfit, name, colour, items, why, tool } (tool: the trade's hand tool — TOOL_CLIPS[tool] is its work clip)
 createTabard({ body: 'female', items: d.items, … });
 ```
 
 How it picks: the **job** first (smith → Blacksmith, guard / watch → Town guard, priest → Priest or Monk), narrowed by a **word in
 the work place's name** (a shopkeeper at the Bakery dresses as a baker, at the Tailor's as a tailor; a trader at a fish stall
 as a fisher), else the **resident role** (villager → tunics, kirtles, doublets, dresses; labourer → work clothes and the
-labouring trades; elder → coats, robes, fine clothes; child → simple town clothes on the same adult bodies). One of the
+labouring trades; elder → coats, robes, fine clothes; child → simple town clothes on the same adult bodies; since P3 an outfit
+listed for several roles counts 1 / that many, and the work place's lot id only counts when the label names no trade, so no
+outfit takes more than ~15 % of a town — tests/dress.test.mjs). One of the
 matches and one of its colours by the person's seed — same person, same clothes on every machine, nothing to send. Dresses go
 to women when the game gives the body's sex. `tools: false` leaves the hands empty. The review page names it in the person
 card ("wears Blacksmith (charcoal)"). Splat Town and Oathwild's townsfolk use it. Test: `tests/dress.test.mjs`.

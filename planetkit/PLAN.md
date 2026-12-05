@@ -261,12 +261,31 @@ Oathwild; get back in and take off; the ground you walk on equals the drawn grou
 **Accept:** the player-path browser test (land → walk into a town → back → take off) on desktop and phone with 0
 errors; walk height == drawn height along paths every 1 m; smoothness (rule 28) measured.
 
+**Result (2026-12-05, BUILT — README "What M4 adds", "M4 results"):** step out / board on Tellmor and Ossel; a Tabard
+traveller (new walk / run clips by speed, jump, wade, swim); walking on exactly the drawn ground (the mesh's own
+triangles: 0 m off on every metre of the walk run), round Biome Kit trees / rocks, House Kit houses / walls / castles and
+bridge parapets, over Net Kit bridges, wading and swimming in rivers, lakes and the sea; third-person camera; keys, the
+UI Kit touch stick + buttons, a controller. Brooks, streams and 16 lakes in the pass (bridge kinds vary); Tabard
+townsfolk within ~20 m. The walk run (ship → town → over a bridge → river → sea → back → board → take off) passes on
+desktop and phone-sized with 0 errors. **Not done:** a climb / board animation (Tabard has none: you appear beside
+the ship), climbing onto things above 0.55 m.
+
 ### M5 — multiplayer
 
 Node server (Oathwild patterns) with ships and players, distance/height interest, prediction and interpolation, the
 seed-only world, a generator fingerprint check server vs browser.
 **Accept:** two browsers see each other's ships from the ground to orbit and on the moon; a bot-flight soak test;
 bandwidth per player measured at each height.
+
+**Result (2026-12-05, BUILT — README "What M5 adds", "M5 results", "Multiplayer (M5)"):** a local room server
+(ports 8700 / 8701, not deployed) that owns the clock and checks every state; rooms by code / invite link / QR; four
+interest tiers by distance and height; delta + whole-number snapshots; a generator fingerprint check; the page draws the
+others' ships and Tabard travellers, smoothed; no time speed-up in a room; the cruise drive (2 g) as the autopilot's way
+to Ossel (~42 min across). Two browser pages (desktop + phone-sized) in one room flew, landed, walked and saw each
+other with 0 errors. **Not done:** a deployed server, the server simulating flights itself (it checks, it does not
+re-fly), reconnect by itself, the fingerprint of the planet pass (rivers, towns), the "shorter trips" setting (a
+bodies.json change, untried), seeing each other from orbit and on the moon in the browser test (the bot soak covers
+those heights).
 
 ### M6 — polish and look
 

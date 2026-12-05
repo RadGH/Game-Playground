@@ -72,12 +72,59 @@ def cloth_weights(im, boxes, body, pick=None, strict=False, loose=False):
     return inside, w, A
 
 
+def tame(px, w, tgt, cap):
+    """P3b (2026-12-04): the dye keeps each pixel's own colourfulness relative to the cloth (up to 1.8x the target's), so a
+    pale, bright source (the wanderer hood's sky blue, the work dress's light blue) came out neon. `cap`: no pixel more
+    colourful than cap x the target colour (weighted by how much it is cloth)."""
+    if not cap: return px
+    X = D.oklab(px.astype(np.float64)); c = np.hypot(X[:, 1], X[:, 2]); lim = cap * max(0.02, np.hypot(tgt[1], tgt[2]))
+    k = np.where(c > lim, lim / np.maximum(c, 1e-6), 1.0); k = 1 - (1 - k) * np.clip(w, 0, 1)
+    X[:, 1] *= k; X[:, 2] *= k
+    return np.clip(D.oklab_rgb(X) + 0.5, 0, 255).astype(np.uint8)
+
+
+def soften_print(im, body, boxes_all, mode, src=None):
+    """P3b: a small light print (the work dress's white flowers) on a recoloured cloth: in the SKIRT boxes (below the
+    waist, where the skirt stretches the painting into streaks — "white smears") the print is painted out with the cloth
+    round it; above the waist it is blended `mode["top"]` of the way toward that cloth (a quiet print, not stark white).
+    A print pixel = light and nearly colourless, with cloth (not more light) around it (a 9 px median), so a white collar
+    or cuff stays."""
+    from PIL import ImageFilter
+    med = np.asarray(Image.fromarray(im).filter(ImageFilter.MedianFilter(11))).astype(np.float64)
+    # the print is found on the SOURCE painting (before the dye: there it is still white; the dye tints its edges)
+    s_ = im if src is None else src
+    smed = np.asarray(Image.fromarray(s_).filter(ImageFilter.MedianFilter(11))).astype(np.float64)
+    X = D.oklab(s_.reshape(-1, 3).astype(np.float64)).reshape(im.shape); M = D.oklab(smed.reshape(-1, 3)).reshape(im.shape)
+    light = (X[..., 0] > M[..., 0] + 0.08) & (np.hypot(X[..., 1], X[..., 2]) < 0.09)
+    bg_cloth = M[..., 0] < 0.8
+    pr = light & bg_cloth & box_mask(im.shape[0], boxes_all) & (im.sum(2) > 24)
+    pr = np.asarray(Image.fromarray((pr * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+    pr &= box_mask(im.shape[0], boxes_all) & (im.sum(2) > 24)
+    skirt = box_mask(im.shape[0], [b for b in boxes_all if b in mode.get("skirt", [])])
+    out = im.astype(np.float64)
+    a = np.where(skirt, 1.0, mode.get("top", 0.5))[..., None] * pr[..., None]
+    out = out * (1 - a) + med * a
+    # the skirt boxes as a whole: a wide median keeps the folds' light and shade but no print and no stretched streaks
+    # (bits of the flowers' centres and the streaks' edges were left by the pixel mask)
+    wide = np.asarray(Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(mode.get("smooth", 13)))).astype(np.float64)
+    sk = skirt & (im.sum(2) > 24) & (wide.sum(2) > 90)
+    out[sk] = wide[sk]
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8), float(pr.mean())
+
+
 def recolour_step(im, boxes, body, step):
+    all_boxes = boxes
     if step.get("slots"): boxes = sorted({b for s in step["slots"] for b in REG["slots"][s]})   # only these slots' boxes (not the boots)
+    if step.get("boxes"): boxes = step["boxes"]   # P3b: exactly these boxes (the linen trousers: hips, thighs AND shins, not the shirt)
     inside, w, A = cloth_weights(im, boxes, body, step.get("pick"), step.get("strict", False), step.get("loose", False))
     out = im.copy(); px = im[inside]; sel = w > 0.004
+    if step.get("level") and sel.any():
+        # P3b: anchor the lightness on the cloth's OWN mean (not the k-means centre the pick found), so the same dye gives
+        # the same shade on both bodies (the man's darker brown trousers came out near-black slate, the woman's light grey)
+        Xs = D.oklab(px[sel].astype(np.float64)); A = A.copy(); A[0] = float((Xs[:, 0] * w[sel]).sum() / w[sel].sum())
     tgt = D.oklab(np.array(D.hex_rgb(PAL[step["to"]]), np.float64))
-    new = px.copy(); new[sel] = D.recolour(px[sel], w[sel], A, tgt); out[inside] = new
+    new = px.copy(); new[sel] = tame(D.recolour(px[sel], w[sel], A, tgt), w[sel], tgt, step.get("cap")); out[inside] = new
+    if step.get("print"): out, _ = soften_print(out, body, all_boxes, step["print"], src=im)
     return out, float(w.mean())
 
 
@@ -120,7 +167,7 @@ def cmd_outfits(ids=None):
                     rim = np.asarray(Image.open(rp).convert("RGB"))
                     _, _, A = cloth_weights(rim, outfit_boxes(root), body); pick = [int(v) for v in np.clip(D.oklab_rgb(A[None])[0], 0, 255)]
             last = steps[-1] if steps else {}
-            out, sh = recolour_step(im, outfit_boxes(root), body, {"to": o["dye"], "pick": pick, "slots": last.get("slots"), "strict": last.get("strict", False), "loose": last.get("loose", False)})
+            out, sh = recolour_step(im, outfit_boxes(root), body, {"to": o["dye"], "pick": pick, "slots": last.get("slots"), "strict": last.get("strict", False), "loose": last.get("loose", False), "cap": last.get("cap"), "level": last.get("level"), "boxes": last.get("boxes")})
             save(out, body, oid); print("RES colour", body, oid, "cloth share", round(sh, 3))
 
 
@@ -144,7 +191,7 @@ def cmd_props(ids=None):
             dh = np.abs(np.angle(np.exp(1j * (np.arctan2(X[:, 2], X[:, 1]) - np.arctan2(A[2], A[1])))))
             w = np.exp(-(dh / 0.5) ** 2) * np.clip((cp - 0.4 * ca) / (0.2 * ca), 0, 1)
             tgt = D.oklab(np.array(D.hex_rgb(PAL[p["tint"]]), np.float64))
-            px = rgb[opaque]; sel = w > 0.004; new = px.copy(); new[sel] = D.recolour(px[sel], w[sel], A, tgt); rgb[opaque] = new
+            px = rgb[opaque]; sel = w > 0.004; new = px.copy(); new[sel] = tame(D.recolour(px[sel], w[sel], A, tgt), w[sel], tgt, p.get("cap")); rgb[opaque] = new
             a[..., :3] = rgb
             buf = io.BytesIO(); Image.fromarray(a if "A" in mode else a[..., :3]).save(buf, "WEBP", quality=90, method=6)
             js["bufferViews"][im_["bufferView"]]["_data"] = buf.getvalue(); im_["mimeType"] = "image/webp"

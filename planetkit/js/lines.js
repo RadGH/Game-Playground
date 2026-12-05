@@ -8,6 +8,7 @@
 import { makeFrame } from './frame.js';
 import { waterMaterial as kitWater, waterAttributes, styleFor } from '../../waterkit/js/kit.js';
 import { planetWater } from './sea.js';
+import { drawnWidth } from './planetpass.js';
 
 const REACH = { low: { river: 2200, road: 1100 }, medium: { river: 3200, road: 1600 }, high: { river: 4500, road: 2200 } };
 
@@ -155,7 +156,7 @@ export function createLines({ THREE, scene, gen, tier = 'medium', spacing = 0.9,
       if (nk < 2) continue;
       const run = { from: run0.from, pts: run0.pts.slice(0, nk * 3) };
       const surf = i => { const k = run.from + i, k0 = Math.floor(k), t = k - k0; const a = rv.surface[k0], b = rv.surface[Math.min(rv.surface.length - 1, k0 + 1)]; return a + (b - a) * t; };
-      const wid = i => { const k = run.from + i, k0 = Math.floor(k), t = k - k0; const a = rv.width[k0], b = rv.width[Math.min(rv.width.length - 1, k0 + 1)]; return (a + (b - a) * t) + 3; };
+      const wid = i => { const k = run.from + i, k0 = Math.floor(k), t = k - k0; const a = rv.width[k0], b = rv.width[Math.min(rv.width.length - 1, k0 + 1)]; return drawnWidth(a + (b - a) * t); };   // (a little wider than the channel: it meets the banks)
       // the water level as a local y: the sphere of radius R + level, met on the vertical line at (x, z)
       const yAt = (i, x, z) => { const p = frame.toWorld(x, 0, z), pu = p[0] * frame.U[0] + p[1] * frame.U[1] + p[2] * frame.U[2], pp = p[0] * p[0] + p[1] * p[1] + p[2] * p[2], rr = R0 + surf(i); return -pu + Math.sqrt(Math.max(0, pu * pu - pp + rr * rr)); };
       const g = ribbon(run.pts, yAt, wid, 12);

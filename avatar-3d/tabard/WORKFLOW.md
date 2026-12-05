@@ -928,6 +928,39 @@ generator running at the same moment can drop the other's entries — re-run you
 stage only your entries (`TRADES_BASE=<copy of HEAD's files> node tools/trades-wardrobe.mjs`, then `git add` that copy's
 content with `git update-index`).
 
+### 2x. Polish round P3 (2026-12-04, from the O5 / O6 weak spots)
+- **Lute (P3a):** the fist now holds `tool_lute` at the bottom of its body (soundboard to the FRONT view, -Y; neck up +Z),
+  repainted by Codex. Its idle is a stance (`js/anims-stance.js` **luteIdle**: across the chest, right hand on the body,
+  left hand on the neck by `offHandOnHandle`, the soundboard turned forward with a fixed edge); **lutePlay** (`from:
+  'luteIdle'` + strum / rock / bob / slide / head / sway) is the playing loop — catalog group Emotes, `TOOL_CLIPS.lute`,
+  `TOOL_STANCES.lute`, the Town & trades clip chips; `dressFor` returns the trade's `tool` so a game can pick its work clip.
+  The strum moves the whole lute a little (it rides the right hand): a real strum hand off the instrument would need the
+  lute parented to the chest while the clip plays.
+- **Small tools (P3a):** `build.scale` on a `held` prop scales it about the fist; the clay views are framed to the prop,
+  so the old painting still fits — rebuild + bake, no repaint (quill 1.7x, shears 1.5x, letter 1.6x). Watch absolute gaps:
+  the letter's ribbon (R 0.024 on a 0.022 roll) came out as stacked faces once scaled; made 0.026.
+- **Dye fixes (P3b, `tools/trades_dye.py`):** a recolour step may carry `cap` (no pixel more colourful than cap x the dye:
+  the pale sky-blue sources came out neon — work dress, green / russet hoods via props.json `cap`), `level` (anchor the
+  lightness on the cloth's own mean so both bodies get the same shade), `boxes` (exactly these atlas boxes: the linen
+  trousers without the shirt) and `print` (a light print on the cloth: painted out with the cloth round it in the `skirt`
+  boxes — the stretched skirt made it "white smears" — and blended `top` of the way toward the cloth above). Colour
+  variants inherit cap / level / boxes from the outfit's last step.
+- **Ears, mantle, greave tone (P3c):** `part_ears` = broad flat triangles facing front (not 5 cm cones), repainted;
+  props.json `place.seat.scale` (tb_prop.py `seat_matrix`, tests/qa-pauldron-gap.mjs `TRY` with `scale` and `abs: true` =
+  a whole seat instead of one on top of the current); bake `tone.plain` moves only the prop's grey metal toward the body
+  box's grey metal (bronze trim and leather lining keep their colours), `tone.light` darkens it a further step (a flared rim
+  catches more light than the shin it meets).
+- **Strap rebuild (P3d):** two causes. (1) The strap sank a fixed 3.5 mm into a cuff shaft only 3.5-7 mm thick, so it lay
+  within 0.6 mm of the cuff's walls and tb_relayout's butt-joint pass shoved faces about — now it goes right through the
+  wall (inside 2 mm under the skin, outside 6 mm proud; a strap 1.5 mm OFF the cuff was tried and was far worse). (2) That
+  pass collected the faces to push in a Python `set`: two pushed faces sharing a corner, the first to move it won, in an
+  order that followed memory addresses — the same prop rebuilt clean one run and with stacked faces the next. It is an
+  insertion-ordered dict now (same input, same mesh). `tests/qa-rebuild.mjs` (qa.sh key
+  `rebuildClean`, checked by tests/data.test.js) rebuilds every strap prop with `tb_relayout.py --dry`, one Blender run each under one take of the heavy lock, and fails on any mesh fault.
+- **Villager variety (P3e):** `js/trades.js` weights resident-role picks by 1 / (role lists sharing the outfit); shopkeepers
+  and traders also wear town clothes; lot ids (often street names) only count when the label names no trade.
+  schedulekit/tests/dress.test.mjs: 4 presets x 3 seeds x 100 people, no outfit or hat over 15 %, no outfit + colour over 8 %.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

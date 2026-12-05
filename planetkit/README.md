@@ -1,15 +1,16 @@
 # Planet Kit — one seamless planet, from your feet to orbit
 
-**Status:** experiment, M3.5 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
-skyship that flies to Ossel and lands (M2), the kits at ground level (M3), and the M3.5 polish: forests that stay
-forests from 1 km to orbit, a lighter near ground, stone bridges chosen by the Net Kit where roads cross rivers, the
-Water Kit's sea and rivers (the ship floats on the same waves), a castle on a hill by each market town, townsfolk in
-the nearest town, and a first view in ~8 s instead of ~18 s. Plan for all of it: [PLAN.md](PLAN.md).
-**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/).
-**Next:** M4 — step out of the ship as a Tabard character and walk (PLAN.md §3).
-**Parked:** M4–M6 (PLAN.md §3); open from M3.5: the desktop near-ground cost is ~11 ms (not under 9), every bridge is
-a stone viaduct (all planet rivers are ≥ 28 m wide), lakes (the pass has none yet), the Biome Kit's painted ground
-near the camera. Not a game yet: no ☰ menu, What's new or accounts on purpose.
+**Status:** experiment, M5 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
+skyship (M2), the kits at ground level (M3, M3.5), on foot as a Tabard traveller (M4), and now **playing together**: make
+a room, share its code / link / QR, and fly, land and walk with the others — their ships and travellers drawn smoothly,
+on one shared world clock, with no time speed-up in a room (the owner's rule) and the **cruise drive** taking the
+autopilot to Ossel in ~42 minutes instead of ~7 hours. Plan for all of it: [PLAN.md](PLAN.md).
+**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/). For rooms,
+start the room server first: `node planetkit/server/server.mjs` (ports 8700 ws / 8701 wss; local only, not deployed).
+**Next:** M6 — polish and look (PLAN.md §3).
+**Parked:** M6 (PLAN.md §3); open: the desktop near-ground cost (~11 ms, not under 9), no climb / board animation, the room
+server has no package.json of its own yet (it borrows Oathwild's `ws`), no reconnect by itself, the fingerprint covers
+the generator only. Not a game yet: no ☰ menu, What's new or accounts on purpose.
 
 Owner, 2026-12-04: *"set up an experiment … a truly seamless transition from ground, atmosphere, low orbit, space. Like
 No Man's Sky and Kerbal Space Program. No current plan for a game using this system, but it's something I want to nail
@@ -80,6 +81,118 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
   a cool moonlight fill and a faint night sky instead of black.
 - **Water:** the ship splashes down, floats and bobs on a gentle swell, and takes off from the water (`js/sim/env.js`).
 
+## What M5 adds (playing together, 2026-12-05)
+
+- **Rooms** (helper: `server/server.mjs` + `server/hub.mjs`, `js/net.js`, `js/netcodec.js`; README "Multiplayer (M5)"
+  below): **Play together** in the side panel — **Make a room** (a 4-letter code, an invite link `…/planetkit/?room=CODE`
+  and its QR) or type a code and **Join**; opening an invite link joins after the first view. The server keeps the room's
+  clock (the moon stands where everyone sees it), checks every state (known bodies, speeds, no jumps, no time speed-up)
+  and sends each player the others at 20 / 5 / 1 updates a second or a map dot every 15 s, by distance AND height.
+  A generator fingerprint must match (same seed, same world).
+- **The others** (`js/remote.js`, `js/multi.js`): their ships (the painted ship) and, on foot, their Tabard travellers
+  with the walk / run / swim clips at their speed, ~120 ms behind for smooth motion, a name tag over each; a walker's
+  ship stays where it was left. Landing, taking off, stepping out and boarding are sent as events.
+- **No time speed-up in a room** (owner): the speed-up buttons go grey and the flight is held at 1× (the server refuses
+  more too).
+- **The cruise drive** (`js/sim/autopilot.js`, `data/bodies.json` `ship.cruiseAccel` 19.6 = 2 g): to the moon the
+  autopilot now pushes steadily all the way — round the planet first if the moon is behind it, faster half way, slower
+  the other half, holding against gravity — and arrives nearly at rest 60 km over Ossel, then lands as before: **~42
+  minutes across, ~52 minutes pad to moon** (was ~7 hours of coasting). Alone, time may still run 25× faster on the way;
+  in a room it doesn't. `cruiseAccel: 0` brings back the old path.
+- **The walk run** now stops in the middle of the nearest real bridge deck (not a ford) for its picture
+  (`m5walk-desktop-05-on-bridge.png`).
+
+## M5 results (2026-12-05)
+
+**Unit tests:** `node --test planetkit/tests/*.test.mjs` — 98, all passing (new: 11 room tests — the codec, deltas over
+a 500-step flight exact to the cm, smoothing across the planet → moon boundary and through a jump, the four tiers, the
+server's checks, two real clients on a real server — and the cruise trip: across in 42.1 minutes, pad to Ossel 52).
+
+**Two players in one room** (`node planetkit/tools/together.mjs`: a desktop page makes the room, a phone-sized page joins
+by the invite link; B climbs to ~760 m and comes back down, both step out, A walks up to B): each saw the other's ship
+while flying and the other's Tabard traveller on foot, **0 errors** on both pages. Pictures:
+`test-results/planetkit/together-A-sees-B-walking.png`, `together-B-sees-A-walking.png` (B came down on the sea: both
+swimming beside B's floating ship), `together-A-sees-B-flying.png`.
+
+**Bandwidth per player:** in that run 0.4–0.7 KB/s down and 0.2–0.4 KB/s up (JSON before compression). The bot soak
+(`node planetkit/tools/netsoak.mjs`, 16 bots, `README` "Multiplayer (M5)" below): 1.5–3.3 KB/s down, 0.3–0.9 KB/s up
+before compression; on the wire 0.4–1.0 KB/s each way — ground 1.0, climbing 0.6, 50 km 0.7, orbit 0.6, at Ossel 0.4 KB/s down.
+
+**Flight with the cruise drive** (`tools/flight.mjs`, alone: time 25× on the way): pad → orbit → cruise → Ossel, landed on
+both devices at 0.02 m/s, 0 errors, 10 minutes of real time each. **Walk run:** unchanged (0 m feet vs drawn ground),
+and its bridge picture now stands on the deck (`m5walk-desktop-05-on-bridge.png`).
+
+**Honest list:**
+- **Local only:** the room server runs on this PC (`node planetkit/server/server.mjs`); not deployed (as asked). It borrows
+  Oathwild's copy of the `ws` package; it needs its own package.json before it goes anywhere.
+- **The server checks; it does not fly anyone's ship itself.** A changed page could still cheat within the speed limits.
+- **The browser test covered the ground and low flight**; orbit and the moon were covered by the bot soak, not by two
+  browsers.
+- **No reconnect by itself** (joining again with the same code within 60 s gets the same seat).
+- **In a room the trip to Ossel is ~42 minutes of real time** (no speed-up, by the owner's rule); a "shorter trips"
+  world setting (moon closer) is planned, not tried.
+
+## What M4 adds (on foot, 2026-12-05)
+
+- **Step out / board:** when the ship has landed, **Step out** (or **F**, controller **B**) puts you beside it as a
+  Tabard traveller (`js/hero.js`, helper: the dressing room's saved traveller if there is one, else a Trailwarden
+  explorer with a cape; the new walk and run clips played at exactly the walking speed, jump start / air / land, wading
+  with the arms out, swim and tread-water clips). Within 7 m of the ship, **Board the ship** takes you back in; take off
+  as before. On Ossel too (no water there).
+- **The ground you walk on is the ground that is drawn** (`js/drawnground.js`): the same grid points the ground mesh
+  is built from, at the level the terrain draws there, and the same flat triangle under your feet — within 2 mm of the
+  mesh (tested), where the smooth generator height was a few cm off. Under the sea the walker stands on the sea floor
+  (the drawn sea surface is flat).
+- **Walking** (`js/walk.js`, pure, tested): walk 1.6 m/s, run 5.2 m/s, jump 4.2 m/s up (~0.9 m), steps up to 0.55 m
+  climbed and anything higher stops you; it walks round tree trunks, rocks and props (the Biome Kit's own colliders, the
+  same plan the trees are drawn from), house walls, fences, wells, stalls and castle pieces (the House Kit's own collider
+  boxes, `towns.colliders`, helper) and bridge parapets and piers (`crossings.colliders`); on a bridge it walks the
+  deck's own walked line (`crossings.deckLevel`) and the Net Kit's graded ramps; water: wading 0.35–1.3 m deep (slower),
+  deeper it swims with the head out (1.4 m/s, no jumping) — rivers at their carved level, lakes, the sea with its waves.
+- **Camera and controls** (`js/onfoot.js`): a third-person camera behind and above the head that never goes under the
+  ground; keys **W A S D**, **Shift** run, **Space** jump, drag or arrows to look, wheel closer / further; on phones the
+  UI Kit stick walks (pushed all the way: run) with **Jump** and **Run** buttons; a controller: left stick walks, right
+  stick looks, **A** jumps, **B** steps out / boards, a trigger runs.
+- **Tabard townsfolk near you** (helper, `js/towns.js`): the townsfolk within 20 m (Low: 16 m) become real dressed
+  Tabard people — up to 6 (Low: 3), each dressed for their job, faded in over their cheap figure; ~1 ms for 5 on desktop.
+- **Brooks, streams and lakes** (helper; README "Brooks, streams and lakes" below): 684 channels instead of 152, 16 lakes,
+  road tiers — so the Net Kit now chooses fords, stepping stones, timber, covered and stone bridges as well as viaducts.
+- **The scene's lights follow the day where the camera is** (they followed the ship: trees went black when the camera was
+  in daylight and the ship in the night).
+- **Tried, not kept:** the outer near trees (100–210 m) as the painted crowns instead of Tree Kit trees (`?standins=1`):
+  25 % fewer triangles at the pad but no lower frame time.
+
+## M4 results (2026-12-05)
+
+**Unit tests:** `node --test planetkit/tests/*.test.mjs` — 86, all passing (new: the drawn ground equals the mesh to
+2 mm; the walker walks / runs / jumps, stops at trunks and high steps, climbs kerbs, stays on a deck over a river, wades
+slower and swims with the head out; the hero's clip choice; lakes and streams; town colliders). Net Kit 29.
+
+**The on-foot run** (`node planetkit/tools/walk.mjs`: step out → into the home town → over the nearest bridge → the
+river → the sea → back to the ship → board → take off; ms with the GPU waited on):
+
+| | Metres walked | Feet vs drawn ground (on land) | On a deck | Wading | Swimming | Into town | In town | Over the bridge | Errors |
+|---|---|---|---|---|---|---|---|---|---|
+| Desktop | 894 | **0 m** (506 metres checked) | 165 | 44 | 158 | 18.9 (p95 31) | 13.0 | 14.6 | 0 |
+| Phone-sized | 877 | **0 m** (490) | 165 | 42 | 160 | 9.8 (p95 14) | 8.4 | 8.1 | 0 |
+
+Both boarded and took off (590–605 m up after 12 s). ~96 % of the metres were on the finest ground patches.
+**Sweep:** 0 errors, 0 cracks, 0 pops; desktop 2 m 12.8 / 200 m 10.2 / 5 km 6.7 / 300 km 4.0; phone-sized 9.6 / 6.8 /
+3.7 / 2.9. **Landing near the town:** 0 errors, 0 cracks, 0 pops; desktop 400 km 6.2 … 60 m 10.6; phone-sized 3.7 … 7.9.
+**Flight:** both devices landed on Ossel, 0 errors.
+Pictures: `test-results/planetkit/m4walk-desktop-*.png` (step out, into town, in town, bridge, over the bridge, river,
+sea, back, board, take off) and `m4walk-phone-*.png`; the hero's clips `hero-*.png`; townsfolk `towns-folk-tabard*.png`;
+streams and lakes `streams-*.png`.
+
+**Honest list:**
+- **Running into a town costs most** (desktop 18.9 ms, p95 31): the town and its first Tabard townsfolk are being built
+  as you arrive. Standing in the town: 13 ms desktop, 8.4 phone-sized.
+- **No climb / board animation** (Tabard has none): you appear beside the ship and vanish into it.
+- **Not run in the browser: stepping out on Ossel** (the code takes the moon's own ground and moving frame; untested).
+- **The walker never climbs onto anything above 0.55 m** (crates, walls); house floors are inside the house colliders.
+- **Into the sea** the scripted swim stops after 120 s (it swims ~160 m); fine for the check.
+- The desktop pad is still ~11 ms (M3.5); the stand-in trial did not lower it.
+
 ## What M3.5 adds (polish, 2026-12-05)
 
 - **Forests from altitude** (owner: "from ~1 km up the forest fades to flat green"):
@@ -123,6 +236,33 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
   for the page; the page shows once the ground within 4 km is final and the rest in broad strokes; the trees, towns
   and water stream in after (they fade in).
 
+## Brooks, streams and lakes (2026-12-05)
+
+- **Narrower water** (`js/planetpass.js`): the drainage now keeps every channel from ~600 km² of land (was ~2,500):
+  **brooks** 3–8 m wide (0.4–0.6 m deep), **streams** 8–28 m, **rivers** 28 m and up, all one list (`pass.rivers`, each
+  with a `kind`). Width and depth grow downstream; a tributary keeps its own width to the point where it joins (it
+  used to widen into the bigger river over its last 10 km); it never climbs and meets the bigger water at or under
+  its level. About 680 channels, ~42,600 km (was ~150, ~14,400 km).
+- **Lakes** (`pass.lakes`, `pass.lakeNear(dir)`): the 16 deepest basins the drainage filled, at least 40 km apart, each
+  get a lake in the bottom, on the river through it: from the river's lowest point there the land under a rising level
+  is taken (on a 100 m grid), lowest first, until 9, 3.5 or 1.4 km² (the biggest that closes before it spills over a
+  pass); its shore is that land's edge with a small wobble. Every river reaching it must arrive at its level, else the
+  lake is lowered (and shrinks) to the river. The rivers stop at the shore and a new river leaves from the outlet at
+  the lake's level. 1.4–9 km² each, ~80 km² in all, 35 m to 3,300 m up.
+- **Carved and tinted** (`js/planetgen.js`): the bed below the level inside (the land's own deeper ground kept), a beach
+  from the shore, a low rim where the land beside it lies lower (a river's channel cuts through it); the far ground
+  shows the lake as water colour (darker where deep) with no forest. Brooks carve narrower valleys. On land a dip
+  beside a channel now gets its banks (the water never stands over the land between a river's points).
+- **Near the camera** (`js/lakes.js`): each lake within ~3 km (Low 2 km) is a Water Kit surface in its lake style for
+  the biome there (clear mountain, glacial, lowland, peat tarn…) at the lake's level, fading into the far ground.
+- **The ship floats on lakes** (`js/sim/env.js`: the lake's level inside one); planting, forest clumps, towns, roads and
+  the pad keep off them.
+- **Ways get tiers**: market town ↔ market town a highway, a farmstead or outpost at either end a track, the link to a
+  town's second-nearest one step humbler (a road becomes a track, a track a footpath). Where a track or a footpath meets
+  a river (28 m+) the Net Kit plans a road bridge. So the 210 crossings (was 156) now get (all planned, `FULL=1`):
+  127 stone viaducts, 42 fords, 17 timber bridges, 14 stepping stones, 4 covered bridges, 4 stone bridges, 2 footbridges.
+- **Pass time** ~1.3 s (was ~0.75 s), in every worker and on the page.
+
 ## M3.5 results (2026-12-05)
 
 **Unit tests:** 65 in `node --test planetkit/tests/` (new: forest tiles and the canopy share, the sea surface = the
@@ -158,9 +298,7 @@ Pictures (`test-results/planetkit/`): `m35-desk-forest-1k.png`, `-3k`, `-12k`, `
   less to the GPU, but the rainforest pad still draws 4 M triangles in ~380 draws. The rest of the frame (ground shading,
   clouds, towns, ship) is spread thin; no single part is over ~2 ms. Phone-sized Low is 8 ms. Next levers: Tree Kit
   impostor cards for the outer near trees, fewer ground patches at Medium (64 × 64 patches), clouds at half size.
-- **Every bridge is a stone viaduct:** every planet river is ≥ 28 m wide, and the Net Kit picks a viaduct for that.
-  Narrower streams in the planet pass would give fords, humpbacks and footbridges.
-- **No lakes yet:** the planet pass makes none (the Water Kit is ready for them).
+- ~~Every bridge is a stone viaduct~~ and ~~no lakes yet~~: see "Brooks, streams and lakes".
 - **Far forest from 3 km** reads as forest but still a little regular (clumps of one shape); the painted canopy carries
   12 km and up.
 - **Sea foam** shows as small blocky white patches close up (the Water Kit's crest foam); a few 1-pixel bright
@@ -363,13 +501,25 @@ No fal.ai money was spent.
 | `js/forest.js` | forests from 1 to 20 km: canopy clumps per tile (planned in the workers) |
 | `js/treepool.js` | one shared set of Tree Kit draws for every near chunk |
 | `js/crossings.js`, `js/crossworker.js` | bridges: road × river crossings, the Net Kit's pinned plan per crossing (worker), House Kit bridges drawn |
-| `js/planetpass.js` | the planet pass: drainage → rivers, towns, roads; fast lookups (`riverNear`, `roadNear`, `townNear`) |
+| `js/planetpass.js` | the planet pass: drainage → rivers, streams and brooks, lakes, towns, roads (by tier); fast lookups (`riverNear`, `lakeNear`, `roadNear`, `townNear`) |
+| `js/lakes.js` | lakes near the camera: Water Kit surfaces at each lake's level |
 | `js/frame.js` | a flat local frame on the sphere (x east, y up, z south) with the drawn ground, biome, water, where not to plant |
 | `js/nearplan.js`, `js/near.js` | near chunks: Biome Kit planning in the workers; Tree Kit trees, rocks, props, grass, Fauna Kit animals; far crowns |
 | `js/lines.js` | river water ribbons and road ribbons near the camera |
 | `js/towns.js` | towns: House Kit near, painted blocks mid, night lights from orbit (also runs as its own worker) |
-| `js/sim/env.js` | the world as the flight sim sees it: ground, sea swell, rivers |
+| `js/sim/env.js` | the world as the flight sim sees it: ground, sea swell, rivers, lakes |
 | `js/tiers.js` | quality tiers |
+| `js/drawnground.js` | the ground exactly as drawn (the mesh's own triangles) for feet |
+| `js/walk.js` | walking (pure): speeds, steps, jumps, colliders, decks, wading, swimming |
+| `js/onfoot.js` | on foot on the page: step out / board, the hero, the third-person camera |
+| `js/hero.js` | the player's Tabard body and its clips by speed (helper) |
+| `js/lakes.js` | lakes near the camera, drawn by the Water Kit (helper) |
+| `js/multi.js`, `js/remote.js` | playing together on the page: the room panel, the room's clock, the others' ships and travellers |
+| `js/net.js`, `js/netcodec.js`, `server/` | the room client, the shared codec, the room server (helper) |
+| `tools/together.mjs` | two players in one room (desktop + phone-sized): fly, land, walk, see each other |
+| `tools/netsoak.mjs` | bots in a room: bytes per second per player at each height (helper) |
+| `tools/walk.mjs` | the on-foot run: step out → town → over a bridge → river → sea → back → board → take off |
+| `tools/hero.mjs` | the hero's clips on a flat ground (helper) |
 | `data/bodies.json` | planet and moon: radius, seed, relief, air, clouds, orbit |
 | `tools/sweep.mjs` | the altitude sweep (screenshots, frame times, cracks, pops) |
 | `tools/flight.mjs` | the scripted flight in a browser: pad → orbit → moon landing, a picture per stage, frame times |
@@ -402,7 +552,10 @@ The page itself: `window.planetEye.view({ alt: 5000, pitch: -0.2, hour: 18 })`, 
   lies exactly on its parent — planet and moon, coarse and fine; no gap next to a coarser neighbour, also across a
   cube-face seam; skirts deep enough), choosing (finest under the camera, neighbours within one level and marked,
   every child vertex fully morphed at the split distance, nothing behind the horizon, split only when built, patch
-  budgets per tier).
+  budgets per tier). `lakes.test.mjs`: brooks / streams / rivers sized right, never climbing, joining bigger water at or
+  under its level; each lake's bed under its level, its shore at it, an outflow from the water, inflows at its level, no
+  town / road / pad in it, the ship floats on it, the same lakes to the bit, a patch over a shore still morphs exactly.
+  `crossings.test.mjs` prints the bridge kinds (`FULL=1`: all 210 crossings, ~2.5 min).
 - `node planetkit/tools/sweep.mjs` — the browser sweep (takes the machine-wide browser lock): desktop 1280 × 720 and
   phone-sized 390 × 844 (Low): screenshots at 2 m, 200 m, 5 km, 50 km, 300 km, 2,000 km and a strip of all six
   (`test-results/planetkit/sweep-<device>-strip.png`), frame cost per height, the crack detector at six views, the pop
@@ -440,3 +593,69 @@ trim (fewer triangles near the ground or a cheaper ground haze).
 
 3D simplex noise in the cloud shader: Ian McEwan, Ashima Arts and Stefan Gustavson, webgl-noise (MIT licence). The
 CPU noise (`js/noise.js`) is our own version of Stefan Gustavson's public-domain simplex noise. Everything else is ours.
+
+## Multiplayer (M5)
+
+**Start the server** (off by default, like every game server; nothing is saved, rooms live in memory):
+`node planetkit/server/server.mjs` → `ws://<this PC>:8700/ws`. Add `--https-port 8701` for the https pages on the LAN
+(the playground's self-signed certificate in `tools/certs/`). Ports **8700** (ws) / **8701** (wss); 8702 / 8703 kept for
+a stable copy. `GET /healthz` → ok, `GET /status` → rooms, players and bytes per second per player. It borrows the `ws`
+package from Oathwild's `node_modules` (Planet Kit has none of its own).
+
+**Rooms:** make a room → a 4-letter code (no I / O); others join by the code, the invite link
+`…/planetkit/?room=CODE` or its QR picture (`net.qrSvg()`, the shared QR helper). Up to 16 players, each with a name and
+a colour. A dropped player keeps their seat for a minute (same id when they come back).
+
+**The world clock is the server's.** Each room has one sim time (it starts at the host's time when the room is made);
+the moon is where that time puts it, for everyone. **No time speed-up in a room**: the page hides it, the client refuses
+to send it and the server refuses any state that asks for it. Long trips use the cruise drive.
+
+**What is sent:** the seed is not even sent — every page and the server run the same generator, and the first message
+carries the page's **world fingerprint** (heights at 16 fixed directions on Tellmor and Ossel, to the centimetre, plus the
+seeds); a different world is refused with a plain message. After that only players travel: each page sends its own
+state (ship: body, position, velocity, pose, throttle / lift, landed, afloat; on foot: position, heading, speed, run /
+air / swim / wade) up to 20 times a second, and **only what changed** (whole numbers: cm, cm/s; moves as differences
+from the last one). The server checks each one (known body, inside the world, not faster than anything can go, not
+further than its speed allows since the last — a `reset` event allows one jump) and passes events on (boarded, landed,
+splash …).
+
+**Interest by distance and height** (`tierFor` in `js/netcodec.js`; distances between world positions, the moon where
+the room's clock puts it; heights widen the rings up to 100 km):
+
+| Tier | How often | When |
+|---|---|---|
+| near | 20 a second | closer than 2 km + half the higher one's height |
+| mid | 5 a second | closer than 25 km + 2 × height |
+| far | once a second | closer than 400 km + 5 × height, or both above the air (every ship in orbit sees every other) |
+| dot | every 15 s, to 100 m | everyone else (for the map) |
+
+A page nobody sees closely is told to send slower (`rate`). Others are drawn ~120 ms in the past on the server's clock
+(far tiers further back), smoothly across the planet → moon boundary, never blended through a teleport, carried on along
+their speed for at most 0.25 s when a message is late.
+
+**Bandwidth** (`node planetkit/tools/netsoak.mjs --seconds 30`, 16 bots in one room, bytes per second per player,
+"wire" = what crossed the network after compression):
+
+| Group | down | up | wire down | wire up |
+|---|---|---|---|---|
+| ground (4 walkers + a landed ship near the pad) | 3.3 KB | 0.5 KB | 1.0 KB | 0.6 KB |
+| climbing pad → orbit | 1.6 KB | 0.3 KB | 0.6 KB | 0.4 KB |
+| 50 km up (3 ships, 1.5 km/s) | 2.5 KB | 0.9 KB | 0.7 KB | 1.0 KB |
+| 100 km orbit (3 ships + 1 far side) | 2.1 KB | 0.9 KB | 0.6 KB | 1.0 KB |
+| at Ossel (2 ships in orbit + a walker) | 1.5 KB | 0.8 KB | 0.4 KB | 0.9 KB |
+
+**Using it from the page** (`js/net.js`):
+`const net = createNet({ url: defaultUrl(), name, colour, fingerprint: worldFingerprint(BODIES, { makePlanetGen,
+makeMoonGen }).fp, moonState: sys.moonState })` → `await net.create({ st: flight.ship.t })` or `await net.join(code)`
+(`roomFromUrl()` reads `?room=`) → every frame `net.send(state)`, set `ship.t` from `net.serverTime()`, draw
+`net.others()` (each `{ id, name, colour, tier, state }`, `state.world` planet-centred) and `net.blips` on the map;
+`net.event('boarded')`, `net.on('join' | 'leave' | 'event' | 'error', fn)`, `net.stats` (bytes per second, round trip).
+
+**Tests:** `node --test planetkit/tests/net.test.mjs` (11): the codec, delta rows over a long random flight, drawing
+between snapshots (halfway, across the moon's sphere, a teleport, the carry-on cap), the tiers, the message checker,
+the hub on a fake clock (rooms, the clock, warp, speed checks, a reset jump, a walker riding along on Ossel, the rates
+per tier, dots), and a real server with two real clients (see each other, warp and a wrong world refused, bandwidth).
+
+**Not yet:** the server does not fly the ships itself (each page runs its own sim and the server checks the result);
+the fingerprint covers the generator, not the planet pass (rivers / towns); public room list; host tools (remove a
+player); the page wiring (lobby, QR box, other ships and travellers drawn) is the next step.

@@ -177,9 +177,9 @@ add('furcoat', 'town', 'Fur-trimmed winter tunic', {
   hat: 'hat_trade_hunter', roles: [...role('villager', 'elder')], colours: ['navy', 'forest'],
 });
 // ---- regular town clothes: reskins
-add('linen', 'town', 'Linen shirt and trousers', { from: 'farm_linen', recolour: [{ pick: [130, 95, 60], to: 'slate' }], pieces: { chest: ['town_linen_shirt', 'Linen shirt'], legs: ['town_linen_trousers', 'Grey work trousers'], feet: ['town_linen_boots', 'Work boots'] },
+add('linen', 'town', 'Linen shirt and trousers', { from: 'farm_linen', recolour: [{ pick: [130, 95, 60], to: 'slate', boxes: ['torso_lower', 'leg_upper_l', 'leg_upper_r', 'leg_lower_l', 'leg_lower_r'], level: true, cap: 1.1 }], pieces: { chest: ['town_linen_shirt', 'Linen shirt'], legs: ['town_linen_trousers', 'Grey work trousers'], feet: ['town_linen_boots', 'Work boots'] },
   belt: 'belt_farm_leather', hat: 'hat_farm_beanie', roles: [...role('labourer', 'villager', 'child')], colours: ['brown', 'moss'] });
-add('workdress', 'town', 'Wool work dress', { dress: true, from: 'farm_workdress', recolour: [{ pick: [135, 155, 185], to: 'moss', loose: true }], pieces: { chest: ['town_work_dress', 'Wool work dress', { ...ROBE, boxes: robeBoxes }], feet: ['town_dress_boots', 'Ankle boots'] },
+add('workdress', 'town', 'Wool work dress', { dress: true, from: 'farm_workdress', recolour: [{ pick: [135, 155, 185], to: 'moss', loose: true, cap: 1.0, level: true, print: { skirt: ['torso_lower', 'leg_upper_l', 'leg_upper_r', 'leg_lower_l', 'leg_lower_r', 'geo:robe', 'geo:bootcuff_l', 'geo:bootcuff_r'], top: 0.45 } }], pieces: { chest: ['town_work_dress', 'Wool work dress', { ...ROBE, boxes: robeBoxes }], feet: ['town_dress_boots', 'Ankle boots'] },
   robe: true, hat: 'hat_town_headscarf', roles: [...role('villager', 'labourer', 'elder')], colours: ['sky', 'rose'] });
 add('feastdress', 'town', 'Feast-day dress', { dress: true, from: 'farm_sunday', recolour: [{ to: 'rose' }], pieces: { chest: ['town_feast_dress', 'Feast-day dress', { ...ROBE, boxes: robeBoxes }], feet: ['town_feast_shoes', 'Cream shoes', { boxes: B.feet }] },
   robe: true, roles: [...role('villager', 'child')], colours: ['sunflower', 'teal'] });
@@ -240,6 +240,9 @@ reskin('cloak_town_brown', 'cape_hooded_greywatch', 'Brown travelling cloak', 'b
 reskin('cloak_town_blue', 'cape_hooded_greywatch', 'Blue hooded cloak', 'back', 'denim');
 reskin('hat_town_felt_grey', 'hat_town_felt', 'Felt hat (grey)', 'head', 'slate', { hair: 'under' });
 reskin('hat_town_headscarf_red', 'hat_town_headscarf', 'Headscarf (red)', 'head', 'red', { hair: 'under' });
+// P3b (2026-12-04): the wanderer hood's pale sky-blue cloth dyed green / russet came out neon (the dye keeps each pixel's own
+// colourfulness): cap = no pixel more colourful than cap x the dye colour (tools/trades_dye.py tame)
+P.hood_town_green.cap = 0.8; P.hood_town_russet.cap = 0.75;
 
 // hand tools (held, like the farm tools: the fist is the origin, the head along +Z; long ones on the pole grip)
 const rod = (z, r, o = {}) => ({ k: 'rod', z, r, n: 8, ...o });
@@ -248,7 +251,7 @@ const box = (c, s, o = {}) => ({ k: 'box', c, s, ...o });
 const sweep = (pts, r, o = {}) => ({ k: 'sweep', pts, r, n: 6, ...o });
 const ring = (z, Rr, h, o = {}) => ({ k: 'ring', z, R: Rr, h, ...o });
 const PR = { anchor: 'grip', grip: 'palm_r' }, PO = { anchor: 'grip', grip: 'pole_r' };
-const held = pieces => ({ shape: 'held', pieces });
+const held = (pieces, o = {}) => ({ shape: 'held', pieces, ...o });   // o.scale: the whole tool bigger about the fist (P3a)
 const TOOLS = [];
 const tool = (id, name, kind, place, build, look, it = {}) => { prop(id, name, kind, build, place, look, { type: 'tool', tool: id.replace('tool_', '') }); item(id, 'mainhand', name, { attach: id, trade: 'tools', tool: id.replace('tool_', ''), ...it }); TOOLS.push(id); };
 tool('tool_hammer', "Smith's hammer", "blacksmith's forging hammer", PR, held([
@@ -263,12 +266,17 @@ tool('tool_ladle', "Cook's ladle", 'big kitchen ladle', PR, held([
   "a cook's big ladle: a long pale wooden handle and a deep round hammered copper bowl on a curved copper neck, bright copper highlights");
 tool('tool_quill', 'Quill pen', 'writing quill', PR, held([
   rod([-0.03, 0.06], [0.005, 0.004]), sweep([[0, 0, 0.045], [0.004, 0, 0.14], [0.012, 0, 0.22]], [0.0028, 0.0026, 0.0018]),
-  box([0.012, 0, 0.15], [0.028, 0.004, 0.15], { tilt: 4 })]),
+  box([0.012, 0, 0.15], [0.028, 0.004, 0.15], { tilt: 4 })], { scale: 1.7 }),   // P3a: 1.7x — a 22 cm quill was a speck at game distance
   "a scribe's quill pen: a long white goose feather with soft grey-tipped vanes, its quill end cut to a dark ink-stained point");
-tool('tool_lute', 'Lute', 'lute held by its neck', PR, held([
-  rod([-0.12, 0.22], 0.017), box([0, 0.012, -0.16], [0.036, 0.024, 0.08], { tilt: 18 }),
-  ball([0, 0, 0], 0.15, { s: [1, 0.42, 1.25], at: [0, 0.02, 0.38] })]),
-  "a minstrel's lute: a rounded pear-shaped body of striped honey and dark walnut wood, a flat pale soundboard with a carved round rose hole, a dark fingerboard with frets along the neck, a pegbox bent back at the end with small pegs, thin strings");
+// P3a (2026-12-04, lead: "the lute is held by its neck like a club"): the fist now holds the lute at the bottom of its
+// body (the fist on the soundboard by the lower rim), the neck runs on up along +Z; the soundboard faces the FRONT view
+// (-Y). Its idle (js/anims-stance.js luteIdle) carries it across the chest with the left hand on the neck; lutePlay strums.
+tool('tool_lute', 'Lute', 'lute', PR, held([
+  ball([0, 0, 0], 0.13, { s: [1, 0.45, 1.3], at: [0, 0.045, 0.135], sub: 3 }),
+  rod([0.27, 0.6], [0.017, 0.014], { at: [0, -0.004, 0] }),
+  box([0, 0, 0.045], [0.036, 0.024, 0.09], { at: [0, -0.004, 0.595], roll: -22 })]),
+  "a minstrel's lute: a big rounded pear-shaped body, its flat pale spruce soundboard with a carved round rose hole and a dark wooden bridge low on it facing the FRONT view, the rounded back of striped honey and dark walnut ribs seen from the BACK view; a long dark fingerboard with pale frets up the neck, a pegbox bent back at the top end with small dark pegs, six thin pale strings running from the bridge up the neck to the pegbox");
+P.tool_lute.viewNote = 'The wide rounded body is at the BOTTOM of each view, the long neck goes UP from it to the small bent-back pegbox at the top. The FRONT view shows the flat soundboard (rose hole, bridge, strings); the BACK view shows the rounded ribbed back.';
 tool('tool_pick', 'Pickaxe', "miner's pickaxe", PO, held([
   rod([-0.15, 0.56], 0.019, { bumps: [[-0.12, 0.005, 0.02]] }), box([0, 0, 0.57], [0.05, 0.045, 0.07]),
   sweep([[-0.22, 0, 0.52], [-0.1, 0, 0.575], [0, 0, 0.585], [0.1, 0, 0.575], [0.22, 0, 0.52]], [0.004, 0.016, 0.022, 0.016, 0.004])]),
@@ -286,10 +294,10 @@ tool('tool_fork', 'Pitchfork', 'hay pitchfork', PO, held([
   'a hay pitchfork: a long pale ash-wood handle and three long thin curved dark iron tines on an iron crosspiece, rusty at the joins', { hold: 'pole' });
 tool('tool_shears', "Tailor's shears", "tailor's shears", PR, held([
   ring(0, 0.026, 0.012, { roll: 90, at: [0.012, 0, -0.02] }), rod([0.0, 0.05], 0.009),
-  box([0.006, 0, 0.13], [0.018, 0.006, 0.16], { tilt: -4 }), box([-0.006, 0.006, 0.13], [0.018, 0.006, 0.16], { tilt: 4 })]),
+  box([0.006, 0, 0.13], [0.018, 0.006, 0.16], { tilt: -4 }), box([-0.006, 0.006, 0.13], [0.018, 0.006, 0.16], { tilt: 4 })], { scale: 1.5 }),   // P3a: 1.5x
   "a tailor's long iron shears: two long pointed bright steel blades crossed at a brass pivot, round black iron finger loops at the handle");
 tool('tool_scroll', 'Sealed letter', 'rolled letter with a seal', PR, held([
-  rod([-0.1, 0.14], 0.022, { n: 12 }), ball([0, 0, 0], 0.016, { s: [1, 0.5, 1], at: [0, -0.022, 0.02] }), ring(0.1, 0.024, 0.012)]),
+  rod([-0.1, 0.14], 0.022, { n: 12 }), ball([0, 0, 0], 0.016, { s: [1, 0.5, 1], at: [0, -0.022, 0.02] }), ring(0.1, 0.026, 0.012)], { scale: 1.6 }),   // P3a: 1.6x (the ribbon 2 mm proud of the roll: at 0.024 its ends lay on the roll — stacked faces once scaled)
   'a rolled cream parchment letter tied with a red ribbon and closed with a round red wax seal');
 tool('tool_stick', 'Walking stick', 'crooked walking stick', PO, held([
   rod([-0.62, 0.92], 0.016, { wob: 0.012 }), ball([0, 0, 0.93], 0.026)]),
@@ -343,7 +351,7 @@ for (const o of O) {
 for (const [id, p] of Object.entries(P)) {
   if (p.reskinOf) {
     const src = props.props[p.reskinOf] || P[p.reskinOf];
-    props.props[id] = { ...JSON.parse(JSON.stringify(src || {})), name: p.name, reskinOf: p.reskinOf, tint: p.tint, round: ROUND };
+    props.props[id] = { ...JSON.parse(JSON.stringify(src || {})), name: p.name, reskinOf: p.reskinOf, tint: p.tint, ...(p.cap ? { cap: p.cap } : {}), round: ROUND };
   } else props.props[id] = { ...(props.props[id] || {}), ...p, round: ROUND };
 }
 for (const [id, it] of Object.entries(I)) items.items[id] = { ...it, round: ROUND };

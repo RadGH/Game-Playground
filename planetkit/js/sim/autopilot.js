@@ -16,7 +16,7 @@ import { rotate } from './ship.js';
 
 const flat = (v, up) => sub(v, scale(up, dot(v, up)));
 
-export function createAutopilot(env, { goal = 'moon', orbitAlt = 100000 } = {}) {
+export function createAutopilot(env, { goal = 'moon', orbitAlt = 100000, cruise = env.cfg?.cruiseAccel ?? 0 } = {}) {
   const { sys, cfg } = env;
   const P = sys.planet, M = sys.moon;
   let phase = 'start', info = '';
@@ -83,7 +83,8 @@ export function createAutopilot(env, { goal = 'moon', orbitAlt = 100000 } = {}) 
     if (phase === 'circularize') {
       const peAlt = el.pe - P.R;
       if (peAlt > orbitAlt * 0.92 || el.e < 0.004 || el.ap - P.R > orbitAlt * 1.6) {
-        phase = goal === 'orbit' ? 'orbit' : 'wait-phase';
+        // to the moon: the cruise drive (a steady push all the way, no waiting for the moon to line up) when the ship has one
+        phase = goal === 'orbit' ? 'orbit' : cruise > 0 ? 'cruise' : 'wait-phase';
         return out({ hold: { nose: norm(s.v) } }, 0.5, 1, goal === 'orbit' ? { done: true } : {});
       }
       const pro = norm(flat(s.v, L.up));
@@ -92,6 +93,37 @@ export function createAutopilot(env, { goal = 'moon', orbitAlt = 100000 } = {}) 
     }
     if (phase === 'orbit') return out({ hold: { nose: norm(s.v) } }, 5, 1000, { done: true });
 
+    if (phase === 'cruise') {
+      // the cruise drive (PLAN "Long trips": no time speed-up in multiplayer): fly straight at a point 60 km over the moon's
+      // near side, pushing at the cruise strength — speed up half way, turn, slow down the other half — and arrive
+      // nearly at rest beside it; gravity is pushed against on the way. ~20–40 minutes to Ossel instead of ~7 hours.
+      const ms = sys.moonState(s.t);
+      const onMoon = s.body === 'moon';
+      const pw = onMoon ? add(s.p, ms.pos) : s.p, vw = onMoon ? add(s.v, ms.vel) : s.v;   // world (planet-centred)
+      const fromMoon = norm(sub(pw, ms.pos));
+      const target = add(ms.pos, scale(fromMoon, M.R + 60000));
+      let d = sub(target, pw); const dist = len(d), vrel = sub(vw, ms.vel);
+      // the planet in the way (the moon on its far side): go round it first, through a point high over the planet half way
+      // round towards the moon; straight at the moon once the line is clear
+      const u = norm(d), along = -dot(pw, u), close = len(add(pw, scale(u, Math.max(0, Math.min(dist, along)))));
+      if (!onMoon && close < P.R + 400000) {
+        let m = add(norm(pw), norm(target)); if (len(m) < 0.2) m = norm(cross(norm(pw), [0, 1, 0]));
+        d = sub(scale(norm(m), P.R + 1500000), pw);
+      }
+      if (onMoon && dist < 60000 && len(vrel) < 150) { phase = 'capture'; return update(s); }
+      const aMax = cruise, vdes = Math.min(Math.sqrt(2 * aMax * 0.45 * dist), 40000);   // (brake on 45 %: margin for the turn)
+      const want = scale(norm(d), vdes);            // (round the planet: full speed on through the waypoint — dist is still the moon's)
+      const g = scale(L.up, -L.g);                                     // the pull of the body the ship is in
+      // first hold against gravity (never sink into the air), then use what is left to close the speed gap in ~6 s
+      const hold = scale(g, -1), rem = Math.max(0, aMax - len(hold));
+      let steer = scale(sub(want, vrel), 1 / 6);
+      if (!onMoon && L.altSea < 90000 && L.vr < 0) steer = add(steer, scale(L.up, -L.vr / 3));
+      const sl = len(steer); if (sl > rem) steer = scale(steer, rem / sl);
+      const acc = add(hold, steer);
+      info = `${Math.round(dist / 1000)} km to go · ${Math.round(len(vrel))} m/s`;
+      // (alone, time may still run faster on the way — 25×; in a shared room the server keeps it at 1×)
+      return out({ throttle: Math.min(1, len(acc) / cfg.mainAccel), hold: { nose: norm(acc), rate: 1.5 } }, dist > 300000 ? 0.5 : 0.05, dist > 300000 ? 25 : 1, { dist });
+    }
     if (phase === 'wait-phase') {
       // the moon must lead the ship by (180° − how far it moves during the ~7 h trip)
       const ms = sys.moonState(s.t);
@@ -117,7 +149,7 @@ export function createAutopilot(env, { goal = 'moon', orbitAlt = 100000 } = {}) 
       return out({ hold: { nose: norm(s.v) } }, 60, 1000);
     }
     // ---------------------------------------------------------------- at the moon
-    if (s.body !== 'moon' && phase !== 'landed') return out({}, 1, 1, { failed: `left the moon's sphere during ${phase}` });
+    if (s.body !== 'moon' && phase !== 'landed' && phase !== 'cruise') return out({}, 1, 1, { failed: `left the moon's sphere during ${phase}` });
     if (phase === 'correct') {
       const peAlt = el.pe - M.R;
       if (peAlt >= 30000 && peAlt <= 80000) { phase = 'coast-pe'; return update(s); }

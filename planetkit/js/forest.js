@@ -37,7 +37,7 @@ export function planForestTile(gen, key) {
       gen.colorAt(d[0], d[1], d[2], h3[2], col, sp);
       const canopy = col[3];
       if (!(r3 < canopy * 0.95)) continue;
-      if (F) { const rv = F.riverNear(d); if (rv && rv.d < rv.width / 2 + sp * 0.4) continue; const tw = F.townNear(d); if (tw && tw.d < tw.town.radius * 1.2 + sp * 0.4) continue; }
+      if (F) { const rv = F.riverNear(d); if (rv && rv.d < rv.width / 2 + sp * 0.4) continue; const tw = F.townNear(d); if (tw && tw.d < tw.town.radius * 1.2 + sp * 0.4) continue; const lk = F.lakeNear?.(d); if (lk && lk.d < sp * 0.4) continue; }
       const r4 = hash(i * 4099 + a, j * 4253 + b, f * 31 + ring * 7 + 4);
       // a clump of crowns: round, about as tall as it is wide (flat discs read as ripples from above, not as trees)
       const rad = sp * (0.26 + 0.24 * r4), hgt = rad * (1.3 + 0.5 * r2);

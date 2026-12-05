@@ -10,8 +10,8 @@
 //   F.groundAt(x, z)             local y of the DRAWN ground (the finest patches, sea level over the sea)
 //   F.trueGroundAt(x, z)         local y of the ground itself (below sea level under the sea)
 //   F.biomeAt(x, z)              the Biome Kit biome there (null on the sea)
-//   F.waterAt(x, z)              null | { kind: 'river' | 'sea', surface (local y), depth (m) }
-//   F.avoid(x, z, pad = 0)       true on a river (with its banks), a road, inside a town, or on the sea
+//   F.waterAt(x, z)              null | { kind: 'river' | 'lake' | 'sea', surface (local y), depth (m) }
+//   F.avoid(x, z, pad = 0)       true on a river (with its banks), a lake (with its shore), a road, inside a town, or on the sea
 //   F.matrixElements(cam)        16 numbers (column-major) placing the frame relative to the camera (for a THREE.Matrix4)
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -47,6 +47,10 @@ export function makeFrame(gen, dir, { spacing = 0.5, origin = null } = {}) {
   const biomeAt = (x, z) => { const d = dirAt(x, z); return gen.biomeAt(d[0], d[1], d[2]); };
   function waterAt(x, z) {
     const d = dirAt(x, z);
+    if (F?.lakeNear) {
+      const lk = F.lakeNear(d);
+      if (lk && lk.d < 0) { const p = toWorld(x, 0, z), pu = dot(p, U), pp = dot(p, p), r = R + lk.level; return { kind: 'lake', surface: -pu + Math.sqrt(Math.max(0, pu * pu - pp + r * r)), depth: lk.level - hAt(d), lake: lk.lake.id }; }
+    }
     if (F) {
       const rv = F.riverNear(d);
       if (rv && rv.d < rv.width / 2 + 2) { const y = trueGroundAt(x, z), top = y + (rv.surface - hAt(d)); return { kind: 'river', surface: top, depth: rv.surface - hAt(d), width: rv.width }; }
@@ -60,6 +64,7 @@ export function makeFrame(gen, dir, { spacing = 0.5, origin = null } = {}) {
     if (!F) return false;
     const rv = F.riverNear(d); if (rv && rv.d < rv.width / 2 + 8 + pad) return true;
     const rd = F.roadNear(d); if (rd && rd.d < rd.width / 2 + 2 + pad) return true;
+    const lk = F.lakeNear?.(d); if (lk && lk.d < 6 + pad) return true;
     const tw = F.townNear(d); if (tw && tw.d < tw.town.radius * 1.15 + pad) return true;
     // clearings: the launch pad (the ship stands in the open, not in a tree)
     if (F.pads) for (const p of F.pads) if (Math.acos(Math.min(1, d[0] * p[0] + d[1] * p[1] + d[2] * p[2])) * R < 32 + pad) return true;

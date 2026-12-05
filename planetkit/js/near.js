@@ -18,6 +18,7 @@ import { SPECIES } from '../../treekit/js/species.js';
 import { chunkKeyAt, chunkCentre, gridGround } from './nearplan.js';
 import { createTreePool } from './treepool.js';
 
+const STANDINS = typeof location !== 'undefined' && new URLSearchParams(location.search).get('standins') === '1';
 const RINGS = { low: { near: 150, fine: 0, mid: 600, crowns: 14000, density: 0.35 }, medium: { near: 210, fine: 100, mid: 1000, crowns: 36000, density: 0.5 }, high: { near: 360, fine: 200, mid: 1400, crowns: 60000, density: 0.85 } };
 
 // crown colours by tree form (the leaf pictures are greens; a tint multiplies them)
@@ -137,7 +138,8 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     let n = 0;
     const tC = crowns.geometry.attributes.tint, tT = trunks.geometry.attributes.tint;
     for (const [key, ch] of plans) {
-      if (ch === 'pending' || built.get(key)?.done || !ch.mid) continue;
+      // (a light chunk keeps its crowns when the outer trees are stand-ins: STANDINS)
+      if (ch === 'pending' || (built.get(key)?.done && !(STANDINS && built.get(key).q === 'low')) || !ch.mid) continue;
       const F = ch.frame || (ch.frame = frameOf(ch));
       Q.setFromUnitVectors(UP, D.set(F.U[0], F.U[1], F.U[2]));
       for (const t of [...ch.plan.trees, ...ch.plan.deadwood]) {
@@ -183,7 +185,10 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     const holder = new THREE.Group(); holder.matrixAutoUpdate = false; holder.add(g);
     holder.userData.fade = 0;
     const F0 = ch.frame || (ch.frame = frameOf(ch));
-    const trees = await pool2.add(key + '|' + q, [...ch.plan.trees, ...ch.plan.shrubs, ...ch.plan.deadwood], F0, q, () => holder.userData.fade, ch.plan.season || 'summer');
+    // outer (light) chunks: with STANDINS their trees stay the painted crowns (the ground's rocks, props and grass still
+    // come); only the chunks round the camera plant real Tree Kit trees — the pad's biggest single cost (M4 trial)
+    const list = STANDINS && q === 'low' ? [] : [...ch.plan.trees, ...ch.plan.shrubs, ...ch.plan.deadwood];
+    const trees = await pool2.add(key + '|' + q, list, F0, q, () => holder.userData.fade, ch.plan.season || 'summer');
     holder.userData.treeKey = key + '|' + q;
     const warmT = new THREE.Group(); for (const m of trees) warmT.add(m);
     // animals and birds of this patch of land (Fauna Kit: birds by the trees, small animals by rocks and water)
@@ -311,8 +316,26 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
  m.uniforms.uFade.value.set(ring.mid * 0.8, ring.mid); } }
   const settled = () => building === null && ![...plans.values()].includes('pending');
   const debug = cam => { const w = wanted(cam); return { want: w.size, nearest: Math.min(...w.values()), free: pool.free(), active: Math.hypot(...cam) - R }; };
+  /** Things to walk round near a point (planet-centred): every planned chunk's Biome Kit colliders (tree trunks at
+   *  their drawn size, rocks, props) as circles for js/walk.js — the same plan the trees are drawn from. */
+  function colliders(p, r = 4) {
+    const out = [], pl = Math.hypot(p[0], p[1], p[2]), h = pl - R;
+    for (const ch of plans.values()) {
+      if (ch === 'pending' || !ch.plan?.colliders) continue;
+      const F = ch.frame || (ch.frame = frameOf(ch));
+      const d = [p[0] - F.O[0], p[1] - F.O[1], p[2] - F.O[2]];
+      const x = d[0] * F.E[0] + d[1] * F.E[1] + d[2] * F.E[2], z = d[0] * F.S[0] + d[1] * F.S[1] + d[2] * F.S[2];
+      if (Math.abs(x) > ch.half + r + 4 || Math.abs(z) > ch.half + r + 4) continue;
+      const y = d[0] * F.U[0] + d[1] * F.U[1] + d[2] * F.U[2];
+      for (const c of ch.plan.colliders) {
+        if (Math.abs(c.x - x) > r + c.r || Math.abs(c.z - z) > r + c.r) continue;
+        out.push({ kind: 'circle', c: F.toWorld(c.x, y, c.z), r: c.r, top: h + (c.h ?? 2), of: c.kind });
+      }
+    }
+    return out;
+  }
   /** What the near ring draws, by mesh name (for trimming). */
   const draws = () => { const out = {}; group.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine) { const k = (o.name || o.geometry?.type || '?') + (o.isInstancedMesh ? ' [inst ' + o.count + ']' : ''); out[k] = (out[k] || 0) + 1; } }); return out; };
-  const api = { update, light, stats, group, settled, crowns, debug, draws, trees: pool2.stats, hidden: false, fauna: true };
+  const api = { update, light, stats, group, settled, crowns, debug, draws, colliders, trees: pool2.stats, hidden: false, fauna: true };
   return api;
 }

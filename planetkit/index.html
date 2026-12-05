@@ -87,6 +87,22 @@
       <label class="row-label" for="cover">Cloud cover <span id="cover-read" class="muted"></span></label>
       <input id="cover" type="range" min="0" max="1" step="0.01" value="0.5">
     </section>
+    <section id="mp">
+      <h2>Play together</h2>
+      <p class="mp-status" id="mp-status">Not in a room</p>
+      <div id="mp-out">
+        <div class="btn-row"><button id="mp-create" type="button" class="primary">Make a room</button></div>
+        <div class="btn-row"><input id="mp-code" type="text" inputmode="latin" autocomplete="off" maxlength="8" placeholder="Room code" aria-label="Room code"><button id="mp-join" type="button">Join</button></div>
+      </div>
+      <div id="mp-in" hidden>
+        <p class="mp-codeline">Code <b id="mp-codebig">—</b></p>
+        <div class="mp-qr" id="mp-qr" aria-label="Invite QR code"></div>
+        <div class="btn-row"><input id="mp-link" type="text" readonly aria-label="Invite link"><button id="mp-copy" type="button">Copy link</button></div>
+        <ul class="mp-list" id="mp-list"></ul>
+        <div class="btn-row"><button id="mp-leave" type="button">Leave the room</button></div>
+        <p class="mp-note">In a room time runs at normal speed for everyone; the autopilot uses the cruise drive to Ossel (~40 minutes).</p>
+      </div>
+    </section>
     <section>
       <h2>Quality</h2>
       <div class="seg" id="quality" role="radiogroup" aria-label="Quality">
@@ -100,11 +116,17 @@
       <h2>Controls</h2>
       <p class="key-line pc-only">Ship: <b>W / S</b> nose down / up · <b>A / D</b> roll · <b>Q / E</b> turn · <b>Shift / Ctrl</b> engine up / down · <b>Z / X</b> full / off · <b>Space / C</b> lift up / down · <b>T</b> steady · <b>, .</b> time · drag to look round · wheel = zoom</p>
       <p class="key-line pc-only">Free camera: <b>W A S D</b> move · <b>Q / E</b> down / up · <b>Shift</b> faster · drag or arrows to look · wheel = height</p>
+      <p class="key-line pc-only">On foot: <b>W A S D</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>F</b> step out / board · drag or arrows to look · wheel = closer / further</p>
       <p class="key-line touch-only">Ship: stick to steer · Engine slider · hold Lift to rise · drag to look round · pinch to zoom</p>
     </section>
   </aside>
 
   <div id="stick" class="stick touch-only" aria-hidden="true"><i data-knob></i></div>
+  <button id="foot-btn" type="button" class="foot-btn" hidden>Step out</button>
+  <div id="walkctl" class="walkctl touch-only" hidden>
+    <button id="w-jump" type="button" class="round">Jump</button>
+    <button id="w-run" type="button" class="round">Run</button>
+  </div>
 
   <script type="module" src="js/page.js"></script>
 </body>

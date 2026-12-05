@@ -66,7 +66,7 @@ test('a patch with rivers and towns still morphs exactly into its parent (no pop
   for (let b = 0; b <= N; b += 2) for (let a = 0; a <= N; a += 2) {
     const w = at(child, b * (N + 1) + a, 1), p = at(parent, (ob + b / 2) * (N + 1) + oa + a / 2, 0);
     worst = Math.max(worst, Math.hypot(w[0] - p[0], w[1] - p[1], w[2] - p[2]));
-    for (let c = 0; c < 3; c++) assert.equal(child.colorC[(b * (N + 1) + a) * 3 + c], parent.color[((ob + b / 2) * (N + 1) + oa + a / 2) * 3 + c], 'colours match the parent');
+    for (let c = 0; c < 4; c++) assert.equal(child.colorC[(b * (N + 1) + a) * 4 + c], parent.color[((ob + b / 2) * (N + 1) + oa + a / 2) * 4 + c], 'colours (and canopy) match the parent');
   }
   assert.ok(worst < 0.01, `off by ${worst} m`);
 });

@@ -16,6 +16,7 @@ import { planFauna, makeFlock, makeCritter, update as faunaUpdate } from '../../
 import { warmShaders } from '../../shared/shader-warm.js';
 import { SPECIES } from '../../treekit/js/species.js';
 import { chunkKeyAt, chunkCentre, gridGround } from './nearplan.js';
+import { createTreePool } from './treepool.js';
 
 const RINGS = { low: { near: 150, fine: 0, mid: 600, crowns: 14000, density: 0.35 }, medium: { near: 210, fine: 100, mid: 1000, crowns: 36000, density: 0.5 }, high: { near: 360, fine: 200, mid: 1400, crowns: 60000, density: 0.85 } };
 
@@ -92,6 +93,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
   const quality = tier === 'low' ? 'low' : tier === 'high' ? 'high' : 'medium';
   const R = gen.R;
   const group = new THREE.Group(); group.name = 'near'; scene.add(group);
+  // every chunk's trees in one shared set of draws (js/treepool.js)
+  const pool2 = createTreePool({ THREE, wind, addFade });
+  group.add(pool2.group);
   const plans = new Map();         // key → chunk data | 'pending'
   const built = new Map();         // key → { group, frame }
   let building = null, frameNo = 0, lastCam = null, crownsDirty = true, lastNow = null;
@@ -174,8 +178,14 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     const grass = q !== 'low';
     const main = ch.plan.biomes?.[0]?.id || null;
     const avoid = (x, z) => { const i = Math.round((x + ch.half) / ch.cell), j = Math.round((z + ch.half) / ch.cell); return i < 0 || j < 0 || i >= ch.n || j >= ch.n || ch.blocked?.[j * ch.n + i] === 1; };
-    const g = await buildBiome({ ...ch.plan, id: main }, { quality: q, wind, groundAt, ground: false, grass, biomeAt: () => main, avoid });
+    // the trees go to the shared pool; the Biome Kit builds the rest (rocks, props, leaf piles, grass)
+    const g = await buildBiome({ ...ch.plan, id: main, trees: [], shrubs: [], deadwood: [] }, { quality: q, wind, groundAt, ground: false, grass, biomeAt: () => main, avoid });
     const holder = new THREE.Group(); holder.matrixAutoUpdate = false; holder.add(g);
+    holder.userData.fade = 0;
+    const F0 = ch.frame || (ch.frame = frameOf(ch));
+    const trees = await pool2.add(key + '|' + q, [...ch.plan.trees, ...ch.plan.shrubs, ...ch.plan.deadwood], F0, q, () => holder.userData.fade, ch.plan.season || 'summer');
+    holder.userData.treeKey = key + '|' + q;
+    const warmT = new THREE.Group(); for (const m of trees) warmT.add(m);
     // animals and birds of this patch of land (Fauna Kit: birds by the trees, small animals by rocks and water)
     try {
       const fa = planFauna(ch.plan, { seed: ch.plan.trees.length * 7919 + 17, time: 'day', groundAt, maxGroups: tier === 'low' ? 1 : 3 });
@@ -189,6 +199,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     holder.userData.fade = 0;
     addFade(holder, () => holder.userData.fade);
     await warmShaders(renderer, holder, { camera, scene, into: ['screen'], shadows: false, timeout: 3000 });
+    if (trees.length) await warmShaders(renderer, warmT, { camera, scene, into: ['screen'], shadows: false, timeout: 3000 });
+    for (const m of trees) warmT.remove(m);
+    pool2.show(holder.userData.treeKey);
     return holder;
   }
 
@@ -222,8 +235,10 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
       // fading in; once solid, its crowns go (the crowns stood in for it until then)
       const f = Math.min(1, ((now ?? 0) - b.born) / 0.8); b.group.userData.fade = f;
       if (f >= 1 && !b.done) { b.done = true; crownsDirty = true; }
+      if (f >= 1 && !b.committed) { b.committed = true; pool2.commit(b.group.userData.treeKey); }
     }
     for (const b of built.values()) b.group.matrix.fromArray(b.F.matrixElements ? b.F.matrixElements(cam) : [b.F.E[0], b.F.E[1], b.F.E[2], 0, b.F.U[0], b.F.U[1], b.F.U[2], 0, b.F.S[0], b.F.S[1], b.F.S[2], 0, b.F.O[0] - cam[0], b.F.O[1] - cam[1], b.F.O[2] - cam[2], 1]);
+    pool2.update(cam);
     if (anchor) { crowns.position.set(anchor[0] - cam[0], anchor[1] - cam[1], anchor[2] - cam[2]); trunks.position.copy(crowns.position); }
     // the animals move (they look for the camera in the nearest chunk's own frame, to scatter from it)
     if (built.size && api.fauna !== false) {
@@ -269,7 +284,7 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
           building = null; stats.building = 0;
           if (!lastCam) return;
           const old = built.get(key);
-          if (old) { old.group.children[0]?.userData?.dispose?.(); group.remove(old.group); }
+          if (old) { old.group.children[0]?.userData?.dispose?.(); group.remove(old.group); if (old.group.userData.treeKey !== holder.userData.treeKey) pool2.remove(old.group.userData.treeKey); }
           group.add(holder);
           built.set(key, { group: holder, F: holder.userData.F, born: lastNow ?? 0, done: !!old, q });
           crownsDirty = true;
@@ -279,7 +294,7 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     // drop what is far behind (hysteresis), forget far plans
     for (const [key, b] of built) {
       const d = want.get(key);
-      if (d === undefined || d > ring.near * 1.3) { b.group.children[0]?.userData?.dispose?.(); group.remove(b.group); built.delete(key); crownsDirty = true; }
+      if (d === undefined || d > ring.near * 1.3) { b.group.children[0]?.userData?.dispose?.(); group.remove(b.group); pool2.remove(b.group.userData.treeKey); built.delete(key); crownsDirty = true; }
     }
     for (const [key, ch] of plans) {
       if (ch === 'pending') continue;
@@ -292,9 +307,12 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     stats.near = built.size; stats.mid = [...plans.values()].filter(c => c !== 'pending' && c.mid).length;
   }
   /** Sun direction for the crowns' own shading. */
-  function light(sunDir, sunLight = 4.4, amb = 1.1) { for (const m of [cmat, tmat]) { m.uniforms.uSun.value.copy(sunDir); m.uniforms.uSunLight.value = sunLight; m.uniforms.uAmb.value = amb; m.uniforms.uFade.value.set(ring.mid * 0.8, ring.mid); } }
+  function light(sunDir, sunLight = 4.4, amb = 1.1) { for (const m of [cmat, tmat]) { m.uniforms.uSun.value.copy(sunDir); m.uniforms.uSunLight.value = sunLight * 0.7; m.uniforms.uAmb.value = amb * 0.75;   // (a bit darker: the real trees' leaves are shaded inside)
+ m.uniforms.uFade.value.set(ring.mid * 0.8, ring.mid); } }
   const settled = () => building === null && ![...plans.values()].includes('pending');
   const debug = cam => { const w = wanted(cam); return { want: w.size, nearest: Math.min(...w.values()), free: pool.free(), active: Math.hypot(...cam) - R }; };
-  const api = { update, light, stats, group, settled, crowns, debug, hidden: false, fauna: true };
+  /** What the near ring draws, by mesh name (for trimming). */
+  const draws = () => { const out = {}; group.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine) { const k = (o.name || o.geometry?.type || '?') + (o.isInstancedMesh ? ' [inst ' + o.count + ']' : ''); out[k] = (out[k] || 0) + 1; } }); return out; };
+  const api = { update, light, stats, group, settled, crowns, debug, draws, trees: pool2.stats, hidden: false, fauna: true };
   return api;
 }

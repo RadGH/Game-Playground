@@ -241,6 +241,19 @@ roads + simple river decks instead — Net Kit's planNetwork plans its own river
 needs a hook in Net Kit: proposed for M3b), the Water Kit sea and lakes (not committed: hook in js/sea.js), a castle,
 Schedule / Crowd Kit townsfolk, the Biome Kit painted ground near the camera (the planet's ground + grass instead).
 
+### M3.5 — polish M3 before M4 (owner 2026-12-04)
+
+Forests visible from altitude (no pop); desktop near-ground cost under ~9 ms in dense biomes; the Net Kit hook (pass
+rivers / roads pinned, House Kit bridges chosen by the Net Kit); the Water Kit sea / rivers once committed; a castle on a
+hill near a larger town; Schedule Kit townsfolk in the nearest town (cheap tier); a shorter first-view wait.
+**Result (2026-12-05, BUILT — README "What M3.5 adds", "M3.5 results"):** all seven built. Far forest clumps 1–20 km +
+the painted canopy in the ground colour; one shared tree pool, per-patch uniforms only, half-size sky; Net Kit pinned
+mode (additive, fingerprint-tested) + 156 crossings with House Kit bridges; Water Kit near sea + rivers, the ship floats
+on the same waves; 10 castles; 30 / 12 townsfolk; first view ~8 s. **Not reached:** desktop pad ~11 ms with the GPU
+waited on (was 12–16, p95 22 → p95 ~13); phone-sized Low 8 ms. Every bridge is a stone viaduct because every pass
+river is ≥ 28 m wide (narrower streams in the pass would vary them: a pass change, proposed for M4/M5). Lakes: the pass
+has none yet.
+
 ### M4 — on foot and landing
 
 Step out of the ship as a Tabard character; walking, running, swimming in the local frame; the camera and controls of

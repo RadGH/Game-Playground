@@ -7,7 +7,11 @@ import { BODIES } from '../js/data.js';
 import { makePlanetGen } from '../js/planetgen.js';
 import { makePlanetPass } from '../js/planetpass.js';
 import { makeFrame } from '../js/frame.js';
-import { planTown, townLights, townImpostors, townSegments, miniFeatures, lightsPerHouse, sunHour, nightAmount, lightsSchedule } from '../js/towns.js';
+import { planTown, townLights, townImpostors, townSegments, miniFeatures, lightsPerHouse, sunHour, nightAmount, lightsSchedule, planCastles, planCastle, CASTLE_RADIUS, FOLK, FOLK_RATE, FOLK_STRIDE, folkLook, folkRoster, planSeed, HK_STYLES, HK_PRESETS } from '../js/towns.js';
+import { launchSite } from '../js/spot.js';
+import { planSettlement } from '../../housekit/js/settlement.js';
+import { createTown, townFromSettlement, makeRoster, createTownLife } from '../../shared/schedule.js';
+import DATA from '../../shared/schedule-data.js';
 
 const gen = makePlanetGen(BODIES.planet);
 gen.setFeatures(makePlanetPass(gen));
@@ -117,4 +121,78 @@ test('sun time and night at a spot', () => {
   const h = 18, H = (h - 12) / 24 * 2 * Math.PI, m = [0, 0, 1], e = [1, 0, 0];   // east = Y × m
   const sun = [m[0] * Math.cos(H) - e[0] * Math.sin(H), 0, m[2] * Math.cos(H) - e[2] * Math.sin(H)];
   assert.ok(Math.abs(sunHour([0, 0, 1], sun) - 18) < 1e-9);
+});
+
+// ---------------------------------------------------------------- castles (M3.5)
+const home = launchSite(gen, pass);
+pass.pads = [home.dir];                                   // as the page does
+const castles = planCastles(gen, pass);
+
+test('castles: the home town and market towns get one, the same every time', () => {
+  assert.ok(castles.some(c => c.town === home.town.id), 'the home town has a castle');
+  assert.ok(castles.length >= 4, `only ${castles.length} castles`);
+  assert.deepEqual(planCastles(gen, pass), castles);
+  for (const c of castles) assert.ok(pass.towns[c.town].preset === 'market-town' || c.town === home.town.id);
+});
+
+test('castles stand on land, off rivers and roads, clear of every town, 0.6-2 km from theirs', () => {
+  for (const c of castles) {
+    const F = makeFrame(gen, c.dir, { spacing: 0.5 }), t = pass.towns[c.town];
+    const dist = Math.acos(Math.min(1, c.dir.reduce((s, v, i) => s + v * t.dir[i], 0))) * gen.R;
+    assert.ok(dist > 600 && dist < 2100, `castle ${c.id} ${dist.toFixed(0)} m from its town`);
+    for (let k = 0; k <= 16; k++) {
+      const a = k / 16 * Math.PI * 2, r = k === 16 ? 0 : CASTLE_RADIUS, x = Math.sin(a) * r, z = Math.cos(a) * r, d = F.dirAt(x, z);
+      assert.ok(gen.heightAt(d, 4) > 1, `castle ${c.id} in the sea`);
+      const rv = pass.riverNear(d), rd = pass.roadNear(d), tw = pass.townNear(d);
+      assert.ok(!rv || rv.d > rv.width / 2 + 30, `castle ${c.id} in a river`);
+      assert.ok(!rd || rd.d > rd.width / 2 + 5, `castle ${c.id} on a road`);
+      assert.ok(!tw || tw.d > tw.town.radius * 1.15 + 10, `castle ${c.id} in town ${tw?.town.id}`);
+    }
+  }
+});
+
+test('a castle plan: walls, towers, keep and bailey from the House Kit, keep lit at night, on the drawn ground', () => {
+  const c = castles[0], F = makeFrame(gen, c.dir, { spacing: 0.5 });
+  const { plan, P } = planCastle(c, { groundAt: F.groundAt });
+  assert.deepEqual(planCastle(c, { groundAt: F.groundAt }).plan, plan);
+  assert.ok(plan.blocks.length >= 8 && plan.rounds.length >= 4 && plan.keep && plan.houses.length >= 2);
+  const I = townImpostors(plan);
+  assert.equal(I.walls.length, plan.houses.length); assert.equal(I.blocks.length, plan.blocks.length); assert.equal(I.rounds.length, plan.rounds.length); assert.equal(I.cones.length, plan.cones.length);
+  // the blocks are the castle's own colliders (drawn == measured)
+  for (const b of plan.blocks) assert.ok(P.layout.boxes.some(x => x.at[0] === b.at[0] && x.at[1] === b.at[1] && x.w === b.w && x.y1 === b.y1));
+  // everything inside the castle's radius
+  for (const b of [...plan.blocks, ...plan.rounds]) assert.ok(Math.hypot(...b.at) < CASTLE_RADIUS, 'castle piece outside its radius');
+  const L = townLights(plan), keep = [...L.house].filter(h => h === -1).length;
+  assert.ok(keep >= 4, 'keep lights');
+  for (let i = 0; i < L.house.length; i++) if (L.house[i] === -1) {
+    const d = Math.hypot(L.pos[i * 3] - plan.keep.at[0], L.pos[i * 3 + 2] - plan.keep.at[1]);
+    assert.ok(Math.abs(d - plan.keep.r - 0.25) < 0.01 && L.pos[i * 3 + 1] <= plan.keep.top, 'keep light off the keep');
+  }
+  // the worker's ground (the features round its town) is the page's ground at the castle
+  const own = makePlanetGen(BODIES.planet), { rivers } = townSegments(gen, c, F);
+  own.setFeatures(miniFeatures(gen.R, pass.towns[c.town], rivers));
+  const G = makeFrame(own, c.dir, { spacing: 0.5 });
+  for (let i = 0; i < 20; i++) { const x = ((i * 37) % 110) - 55, z = ((i * 53) % 110) - 55; assert.equal(G.groundAt(x, z), F.groundAt(x, z)); }
+});
+
+// ---------------------------------------------------------------- townsfolk (M3.5)
+test('townsfolk: the nearest town day from the Schedule Kit, cheap enough for a worker tick', () => {
+  const t = pass.towns.find(x => x.preset === 'market-town');
+  const P = planSettlement(t.preset, HK_STYLES, HK_PRESETS, { seed: planSeed(t) });
+  const town = createTown(townFromSettlement(P));
+  for (const q of ['low', 'medium']) {
+    const roster = folkRoster(makeRoster(town, DATA, { seed: planSeed(t), count: FOLK[q].count }), FOLK[q].count, DATA);
+    assert.equal(roster.length, FOLK[q].count, `${q}: ${roster.length} people`);
+    const life = createTownLife({ town, data: DATA, roster, rate: FOLK_RATE });
+    const looks = roster.map(folkLook);
+    assert.deepEqual(roster.map(folkLook), looks);                         // same person, same clothes
+    let minute = 10 * 60, ms = 0;
+    for (let f = 0; f < 240; f++) { minute += FOLK_RATE / 60; const t0 = performance.now(); life.update(1 / 60, { day: 2, minute, focus: [0, 0] }); if (f > 20) ms += performance.now() - t0; }
+    ms /= 219;
+    assert.ok(ms < 1, `${q}: ${ms.toFixed(3)} ms a tick`);
+    const out = life.people.filter(p => !p.inside);
+    assert.ok(out.length > 0, 'somebody is out at 10:00');
+    for (const p of out) assert.ok(Math.hypot(p.x, p.z) < t.radius * 1.3, 'a person far outside the town');
+    console.log(`  ${q}: ${roster.length} people, ${out.length} out at 10:00, ${ms.toFixed(3)} ms a tick (in the folk worker), stride ${FOLK_STRIDE}`);
+  }
 });

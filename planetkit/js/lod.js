@@ -8,7 +8,7 @@
 //     ready(key) → true when that patch is built and on the GPU
 //     draw  [{ f, level, i, j, key, coarse, fine }] — the patches to draw; `coarse` / `fine` are 4-bit masks of the sides
 //           whose neighbour is a coarser / finer patch (bit 1 = u-min, 2 = u-max, 4 = v-min, 8 = v-max)
-//     want  [{ f, level, i, j, key, pri }] — patches to build, most urgent first
+//     want  [{ f, level, i, j, key, pri, dist }] — patches to build, most urgent first (dist: metres to the parent)
 //     keep  [key] — built children waiting for their brothers before their parent can split (do not evict)
 //
 // The rule (CDLOD-style): a patch of size s splits when the camera is closer than K·s to it. Its children then morph
@@ -121,11 +121,11 @@ export function createLod(R, { K = 3, maxLevel = 16, occluder = R, hMin = 0, hMa
 
   function select(cam, { ready = () => true, prefetch = 1.25 } = {}) {
     const drawn = new Map(), split = new Set(), want = new Map(), keep = [];
-    const ask = (f, level, i, j, pri) => {
+    const ask = (f, level, i, j, pri, dist = 0) => {
       const key = nodeKey(f, level, i, j);
       if (ready(key)) return;
       const w = want.get(key);
-      if (!w || w.pri > pri) want.set(key, { f, level, i, j, key, pri });
+      if (!w || w.pri > pri) want.set(key, { f, level, i, j, key, pri, dist });
     };
     function visit(f, level, i, j) {
       if (behindHorizon(cam, f, level, i, j)) return;
@@ -135,7 +135,7 @@ export function createLod(R, { K = 3, maxLevel = 16, occluder = R, hMin = 0, hMa
       const wantSplit = level < maxLevel && d < ks;
       if (level < maxLevel && d < ks * prefetch) {
         // build children ahead of need (urgent when the split is due now)
-        for (let c = 0; c < 4; c++) ask(f, level + 1, i * 2 + (c & 1), j * 2 + (c >> 1), (wantSplit ? 0 : 100) + level + d / ks);
+        for (let c = 0; c < 4; c++) ask(f, level + 1, i * 2 + (c & 1), j * 2 + (c >> 1), (wantSplit ? 0 : 100) + level + d / ks, d);
       }
       if (wantSplit) {
         let all = true;

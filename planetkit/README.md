@@ -1,16 +1,15 @@
 # Planet Kit — one seamless planet, from your feet to orbit
 
-**Status:** experiment, M3 built (2026-12-04): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
-skyship that flies to Ossel and lands (M2), and now the kits at ground level: rivers that run downhill to the sea in carved
-channels, roads between towns, House Kit towns (real houses near, painted blocks further out, night lights from orbit),
-Biome Kit forests, rocks and props (Tree Kit trees) round you with the same trees as painted crowns further out, Fauna Kit
-birds and small animals; the ship floats and bobs on the sea and takes off from it. The launch pad stands by a riverside
-town in the rainforest. Plan for all of it: [PLAN.md](PLAN.md).
+**Status:** experiment, M3.5 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
+skyship that flies to Ossel and lands (M2), the kits at ground level (M3), and the M3.5 polish: forests that stay
+forests from 1 km to orbit, a lighter near ground, stone bridges chosen by the Net Kit where roads cross rivers, the
+Water Kit's sea and rivers (the ship floats on the same waves), a castle on a hill by each market town, townsfolk in
+the nearest town, and a first view in ~8 s instead of ~18 s. Plan for all of it: [PLAN.md](PLAN.md).
 **Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/).
 **Next:** M4 — step out of the ship as a Tabard character and walk (PLAN.md §3).
-**Parked:** M4–M6 (PLAN.md §3); in M3 not done: Net Kit's own bridges / road grading (simple decks for now), the Water Kit
-sea (not committed yet: `js/sea.js` hook), Schedule Kit townsfolk (README "M3 results"). Not a game yet: no ☰ menu,
-What's new or accounts on purpose.
+**Parked:** M4–M6 (PLAN.md §3); open from M3.5: the desktop near-ground cost is ~11 ms (not under 9), every bridge is
+a stone viaduct (all planet rivers are ≥ 28 m wide), lakes (the pass has none yet), the Biome Kit's painted ground
+near the camera. Not a game yet: no ☰ menu, What's new or accounts on purpose.
 
 Owner, 2026-12-04: *"set up an experiment … a truly seamless transition from ground, atmosphere, low orbit, space. Like
 No Man's Sky and Kerbal Space Program. No current plan for a game using this system, but it's something I want to nail
@@ -80,6 +79,92 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
 - **Look:** the land from orbit keeps its colour (richer biome colours, lighter haze from high up); the night side has
   a cool moonlight fill and a faint night sky instead of black.
 - **Water:** the ship splashes down, floats and bobs on a gentle swell, and takes off from the water (`js/sim/env.js`).
+
+## What M3.5 adds (polish, 2026-12-05)
+
+- **Forests from altitude** (owner: "from ~1 km up the forest fades to flat green"):
+  - `js/forest.js`: past the near crowns (~1 km) a forest is drawn as clumps of canopy — round domes the size of a
+    group of trees, one instanced draw — in three rings that get sparser and bigger with distance (80, 170, 340 m
+    apart) out to ~20 km (Low ~5.5 km). The clumps come from the workers per ~1.8 km tile (`planForestTile`), only
+    where the ground says forest and never in towns or rivers.
+  - The ground colour now carries a **canopy share** (its alpha, from the Tree Kit planting of each biome:
+    `canopyOf`), and the ground shader paints that forest beyond ~450 m: lit crowns and dark gaps at 32 m and
+    128 m, and from ~2 km up lighter and darker woods at 1 km and 4 km (their own 4 km wrap, so no seams) out to
+    ~100 km; from orbit the biome colour with its own soft variation carries it. Each layer is read only at the
+    distances it shows.
+  - Every ring fades in and out over a band (dithered), the first where the near crowns fade out: no pops.
+- **A lighter near ground:**
+  - All near chunks share one set of tree draws (`js/treepool.js`): each kind of tree is one instanced draw for every
+    chunk, its shape built once. Below High, one look per species and young / old trees use the mature shape at their
+    own height. Tree draws at the pad: 222 → 91.
+  - The ground's 200-odd patches now send only their own five numbers to the GPU after the first one (the air, sun and
+    light ones were re-sent for every patch).
+  - The level of detail is chosen again every 90 frames when nothing moved (was every 8).
+  - A half-size sky pass was built and measured (`?halfsky=1`): no gain here — the sky is only worked out where the
+    ground left the screen empty, so it is off by default. Half-size clouds were not built (they cost 0.3–0.8 ms).
+- **Bridges** (Net Kit, `js/crossings.js`): every place a planet road crosses a planet river (156) is planned by the
+  Net Kit in a ~640 m frame there, with the pass's river and road **pinned** (the Net Kit's new pinned mode — its own
+  tests prove nothing changes without it); the kit chooses the bridge and the House Kit builds it within ~2 km. Roads
+  stop at the deck and follow the kit's graded ramps (`js/lines.js`). The road and river ribbons now face up (they
+  were wound face-down) and are drawn both sides.
+- **Water Kit** (`js/sea.js`, `js/seawave.js`): the sea round the camera (1.6–3.6 km by tier) is a patch of Water
+  Kit water in its sea style for the climate there (tropical lagoon, temperate, cold northern), fading into the
+  ground's far sea; rivers wear the kit's river style for their biome (depth from the middle to the banks, flow
+  downstream). Its waves are laid in a fixed ~15 km tile frame, and the ship floats on the very same numbers (the kit's
+  wave sums redone with the flight sim's own sine, so a flight stays the same on every machine). A splashdown rings the
+  water. River mouths no longer raise sand ridges in the sea.
+- **Castles** (`js/towns.js`, helper): a House Kit keep, bailey and walls on the most prominent rise 0.6–2 km from the
+  home town and every market town that has one (10), off rivers and roads; real near, stand-in blocks mid, keep lights
+  at night.
+- **Townsfolk** (`js/towns.js`, helper): the Schedule Kit runs the nearest town's day in a second worker once you are
+  within ~1.2 km; 30 people (12 on Low) walk within 400 m of the town, the clock from the sun there. Bodies are one
+  instanced low-poly painted figure (Tabard bodies cost ~4.5 ms for 48 — too much here).
+- **First view ~8 s** (was ~18 s): while the cover is up the workers build only the ground, nearest first, never waiting
+  for the page; the page shows once the ground within 4 km is final and the rest in broad strokes; the trees, towns
+  and water stream in after (they fade in).
+
+## M3.5 results (2026-12-05)
+
+**Unit tests:** 65 in `node --test planetkit/tests/` (new: forest tiles and the canopy share, the sea surface = the
+Water Kit wave to 1e-9 m and the ship floats on it, crossings), Net Kit 29 (5 new pinned-mode tests: unchanged without
+it, by fingerprint), Water Kit 13 — all passing.
+
+**Look** (`node planetkit/tools/look.mjs`, desktop Medium 1280 × 720 / phone-sized Low 390 × 844, ms with the GPU
+waited on — this adds ~1.5–2 ms a frame over normal play; the machine was shared with other helpers' jobs, so numbers
+moved by ~1 ms between runs):
+
+| | First view | Pad (rainforest) | Forest 1 km | 3 km | 12 km | 40 km | Orbit 180 km | Sea 6 m | Sea 120 m |
+|---|---|---|---|---|---|---|---|---|---|
+| Desktop | 8.3 s (was ~18) | 10.8 (p95 13.2; was 12–16, p95 22) | 8.2 | 7.9 | 6.9 | 6.5 | 6.3 | 11.4 | 11.4 |
+| Phone-sized | 8.5 s | 8.1 (p95 8.7) | 4.3 | 4.1 | 3.7 | 3.4 | 3.4 | 5.4 | 5.0 |
+
+Pad draws 383 (tree draws 222 → 91), 4.0 M triangles; the near ground's own CPU work 0.2–0.9 ms, the ground's
+level-of-detail work 0.5 ms.
+
+**Altitude sweep** (`tools/sweep.mjs`): 0 errors, 0 crack pixels at six views, 0 pop spikes (worst step 1.42× / 1.56×)
+on both. Desktop 2 m 13.7 (p95 20.8 — that view looks across the forest to the horizon), 200 m 11.5, 5 km 6.6, 50 km
+5.6, 300 km 4.0, 2,000 km 3.9; phone-sized 8.3, 7.1, 3.6, 3.2, 2.8, 3.2.
+**Land near a town** (`tools/landing.mjs`): 0 errors, 0 cracks over the town, 0 pop spikes (worst 1.17× / 1.45×).
+Desktop 400 km 6.1, 60 km 7.4, 12 km 8.8, 3 km 9.8, 900 m 10.0, 250 m 8.9, 60 m 10.7 (p95 13.1); phone-sized 3.9, 4.2,
+4.4, 5.1, 5.0, 7.1, 8.4. Strip: `test-results/planetkit/m35landing-desktop-strip.png` — forest from 900 m to 60 km.
+**Scripted flight** (`tools/flight.mjs`): both devices flew pad → orbit → Ossel and landed (touchdown 0.02 m/s), 0 errors.
+
+Pictures (`test-results/planetkit/`): `m35-desk-forest-1k.png`, `-3k`, `-12k`, `-40k`, `m35-desk-sea-low.png`,
+`m35-desk-sea-high.png`, `m35-desk-bridge-top.png`, `m35-desk-bridge-low.png` (a stone viaduct over the river, side on),
+`m35-desk-pad.png` and the same with `phone`; towns: `towns-castle*.png`, `towns-folk*.png` (`tools/towns.mjs`).
+
+**Honest list:**
+- **Desktop near the ground is ~11 ms, not under 9.** The trees are now one shared set of draws and the ground sends far
+  less to the GPU, but the rainforest pad still draws 4 M triangles in ~380 draws. The rest of the frame (ground shading,
+  clouds, towns, ship) is spread thin; no single part is over ~2 ms. Phone-sized Low is 8 ms. Next levers: Tree Kit
+  impostor cards for the outer near trees, fewer ground patches at Medium (64 × 64 patches), clouds at half size.
+- **Every bridge is a stone viaduct:** every planet river is ≥ 28 m wide, and the Net Kit picks a viaduct for that.
+  Narrower streams in the planet pass would give fords, humpbacks and footbridges.
+- **No lakes yet:** the planet pass makes none (the Water Kit is ready for them).
+- **Far forest from 3 km** reads as forest but still a little regular (clumps of one shape); the painted canopy carries
+  12 km and up.
+- **Sea foam** shows as small blocky white patches close up (the Water Kit's crest foam); a few 1-pixel bright
+  sparkles in the sun's path.
 
 ## M3 results (2026-12-04)
 
@@ -274,7 +359,10 @@ No fal.ai money was spent.
 | `js/sim/dmath.js` | sin, cos, exp in plain arithmetic (the same last digit in every browser and on a server) |
 | `js/flight.js` | the ship on the page: controls, time speed-up, chase camera, instrument numbers |
 | `js/shipmodel.js`, `js/shipview.js` | the painted ship model and its placing / lighting / flames |
-| `js/sea.js` | the hook for the Water Kit's sea (not wired: the Water Kit is not committed yet) |
+| `js/sea.js`, `js/seawave.js` | the near sea drawn by the Water Kit, `planetWater` (a kit material made to work on the planet); the sea surface as numbers for the ship |
+| `js/forest.js` | forests from 1 to 20 km: canopy clumps per tile (planned in the workers) |
+| `js/treepool.js` | one shared set of Tree Kit draws for every near chunk |
+| `js/crossings.js`, `js/crossworker.js` | bridges: road × river crossings, the Net Kit's pinned plan per crossing (worker), House Kit bridges drawn |
 | `js/planetpass.js` | the planet pass: drainage → rivers, towns, roads; fast lookups (`riverNear`, `roadNear`, `townNear`) |
 | `js/frame.js` | a flat local frame on the sphere (x east, y up, z south) with the drawn ground, biome, water, where not to plant |
 | `js/nearplan.js`, `js/near.js` | near chunks: Biome Kit planning in the workers; Tree Kit trees, rocks, props, grass, Fauna Kit animals; far crowns |
@@ -289,6 +377,8 @@ No fal.ai money was spent.
 | `tools/towns.mjs` | pictures of one town at every distance, day and night |
 | `tools/ship/` | the ship's Blender build, clay sheet, painting, bake and pack |
 | `tools/probe.mjs` | one quick look at given heights |
+| `tools/look.mjs` | the M3.5 look: first-view time, pad cost, forests from 1–40 km, the near sea, a bridge |
+| `tools/crossings.mjs` | pictures of the bridge nearest the home town |
 | `tools/survey.mjs` | land share, height spread, biome shares, generator speed |
 
 ## Using it from code

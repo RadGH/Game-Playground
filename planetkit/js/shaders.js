@@ -73,7 +73,7 @@ export const TERRAIN_VS = /* glsl */`
 ${ATMO}
 attribute vec3 morph;
 attribute vec3 normalC;
-attribute vec3 colorC;
+attribute vec4 colorC;
 attribute vec2 hh;
 attribute float edge;
 uniform vec2 uMorph;               // morph band: starts, ends (metres from the camera)
@@ -82,7 +82,9 @@ uniform float uAge;                // 0 … 1 over a new patch's first moments o
 uniform vec3 uBodyC;               // this body's centre relative to the camera
 uniform float uAtmo;               // 1 = inside the planet's air (planet ground), 0 = the moon
 uniform vec3 uTexO;                // patch centre modulo the detail period (metres)
-varying vec3 vNormal, vColor, vUp, vIns, vTrans, vSunL, vDet, vW;
+uniform vec3 uTexO2;               // … and modulo 4096 m (the big forest patches)
+varying vec3 vNormal, vUp, vIns, vTrans, vSunL, vDet, vDet2, vW;
+varying vec4 vColor;
 varying float vH, vDist;
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
@@ -101,6 +103,7 @@ void main() {
   vDist = length(world.xyz);
   vW = world.xyz;
   vDet = uTexO + p;
+  vDet2 = uTexO2 + p;
   gl_Position = projectionMatrix * viewMatrix * world;
   #include <logdepthbuf_vertex>
   if (uAtmo > 0.5) {
@@ -125,13 +128,14 @@ uniform float uSunLight, uAtmo, uAmbL, uWater, uHaze, uSat, uNightL, uHazeFar, u
 uniform sampler2D uDetail;
 uniform float uDetailPeriod;
 uniform float uCamAlt;     // the camera's height above sea level (m)
-varying vec3 vNormal, vColor, vUp, vIns, vTrans, vSunL, vDet, vW;
+varying vec3 vNormal, vUp, vIns, vTrans, vSunL, vDet, vDet2, vW;
+varying vec4 vColor;
 varying float vH, vDist;
 vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
 void main() {
   #include <logdepthbuf_fragment>
   vec3 n = normalize(vNormal), up = normalize(vUp);
-  vec3 albedo = toLinear(vColor);
+  vec3 albedo = toLinear(vColor.rgb);
   float grey = dot(albedo, vec3(0.299, 0.587, 0.114));
   albedo = max(mix(vec3(grey), albedo, uSat), 0.0) * uAlb;          // painterly: the biome colours richer, a touch darker
   float slope = 1.0 - dot(n, up);
@@ -143,6 +147,33 @@ void main() {
     float a = texture(uDetail, q.yz * 64.0).r * w.x + texture(uDetail, q.xz * 64.0).r * w.y + texture(uDetail, q.xy * 64.0).r * w.z;
     float b = texture(uDetail, q.yz * 8.0).g * w.x + texture(uDetail, q.xz * 8.0).g * w.y + texture(uDetail, q.xy * 8.0).g * w.z;
     albedo *= mix(1.0, 0.78 + 0.26 * a + 0.18 * (b - 0.5), near);
+  }
+  // the forest canopy, painted on the ground where the trees themselves are not drawn (beyond ~1 km): lit crowns
+  // and dark gaps from the tiling picture at two sizes (32 m and 128 m clumps), a little greener than the floor;
+  // from orbit the picture blurs to its average — a textured green, never flat
+  float canopy = vColor.a * smoothstep(450.0, 1050.0, vDist);
+  if (canopy > 0.01) {
+    vec3 w2 = abs(up); w2 /= (w2.x + w2.y + w2.z);
+    vec3 q2 = vDet / uDetailPeriod;
+    // (each layer is read only at the distances it shows: from orbit none of them is — the colour alone carries it)
+    float wc = 1.0 - smoothstep(5000.0, 9000.0, vDist), wb = smoothstep(1500.0, 7000.0, vDist) * (1.0 - smoothstep(60000.0, 110000.0, vDist));
+    float crown = 0.5;
+    if (wc > 0.0) {
+    float b1 = texture(uDetail, q2.yz * 8.0).g * w2.x + texture(uDetail, q2.xz * 8.0).g * w2.y + texture(uDetail, q2.xy * 8.0).g * w2.z;
+    float b2 = texture(uDetail, q2.yz * 2.0).r * w2.x + texture(uDetail, q2.xz * 2.0).r * w2.y + texture(uDetail, q2.xy * 2.0).r * w2.z;
+    crown = mix(0.5, smoothstep(0.3, 0.72, b1 * 0.65 + b2 * 0.35), wc);
+    }
+    vec3 leaf = albedo * vec3(0.78, 1.0, 0.72) * (0.45 + 0.85 * crown);
+    albedo = mix(albedo, leaf, canopy);
+    // from km up the crowns are below a pixel: big soft patches of lighter and darker wood (600 m and 2.5 km) keep a
+    // forest textured from high up and from orbit, never one flat green
+    if (wb > 0.0) {
+    vec3 q3 = vDet2 / 4096.0;            // (its own 4096 m wrap: seamless from patch to patch)
+    float b3 = texture(uDetail, q3.yz * 4.0).g * w2.x + texture(uDetail, q3.xz * 4.0).g * w2.y + texture(uDetail, q3.xy * 4.0).g * w2.z;
+    float b4 = texture(uDetail, q3.yz).r * w2.x + texture(uDetail, q3.xz).r * w2.y + texture(uDetail, q3.xy).r * w2.z;
+    float big = clamp(0.5 + (b3 * 0.6 + b4 * 0.4 - 0.5) * 3.2, 0.0, 1.0);    // (the noise sits near 0.5: stretch it)
+    albedo *= mix(1.0, 0.55 + 0.85 * big, canopy * wb);
+    }
   }
   // steep ground shows rock
   vec3 rock = uAtmo > 0.5 ? vec3(0.21, 0.19, 0.17) : albedo * 0.8;

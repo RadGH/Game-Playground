@@ -23,10 +23,13 @@
 // The pure half (no three.js — tests and the worker use it): planTown, townLights, townImpostors, chooseFit,
 // townSegments, miniFeatures, sunHour, nightAmount.
 import { planSettlement } from '../../housekit/js/settlement.js';
+import { describeCastle, CASTLE } from '../../housekit/js/castle.js';
+import { launchSite } from './spot.js';
 import { makeFrame } from './frame.js';
 
 const IS_NODE = typeof process !== 'undefined' && !!process.versions?.node && typeof window === 'undefined' && typeof self === 'undefined';
 const IS_WORKER = !IS_NODE && typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;   // eslint-disable-line no-undef
+const FOLK_WORKER = IS_WORKER && /folk/.test(self.location?.search || '');   // the townsfolk worker (towns.js?folk): runs the Schedule Kit
 async function loadJSON(rel) {
   const url = new URL(rel, import.meta.url);
   if (IS_NODE) return JSON.parse((await import('node:fs')).readFileSync(url, 'utf8'));
@@ -212,7 +215,7 @@ function partArea(p, roof) {
 function lookMix(parts, tags, roof) {
   const m = new Map();
   for (const p of parts) {
-    if (!tags.has(p.tag)) continue;
+    if (tags && !tags.has(p.tag)) continue;
     if (p.s === 'kit') { const key = 'k' + p.kit + ':' + p.id + JSON.stringify(p.cells || {}); const e = m.get(key) || { piece: p.kit + ':' + p.id, cells: p.cells || {}, n: 0 }; e.n++; m.set(key, e); }
     else if (p.m) { const key = 'l' + p.m + (p.t || ''); const e = m.get(key) || { look: p.m, tint: p.t || '#ffffff', a: 0 }; e.a = r3(e.a + partArea(p, roof)); m.set(key, e); }
   }
@@ -293,6 +296,15 @@ export function townLights(plan, { lightsMax = 4 } = {}) {
       house.push(i); sched.push(L.on, L.dark ? L.on : L.off);
     }
   });
+  // a castle's keep: windows round the top and the middle, lit all night (on 17:00, off 06:00 next day)
+  if (plan.keep) {
+    const K = plan.keep;
+    for (let k = 0; k < KEEP_LIGHTS; k++) {
+      const a = k / KEEP_LIGHTS * Math.PI * 2 + 0.4, y = k % 2 ? K.top - 3 : (K.y0 + K.top) / 2;
+      pos.push(K.at[0] + Math.sin(a) * (K.r + 0.25), y, K.at[1] + Math.cos(a) * (K.r + 0.25));
+      house.push(-1); sched.push(17, 30);
+    }
+  }
   return { pos: new Float32Array(pos), house: new Int32Array(house), sched: new Float32Array(sched) };
 }
 /**
@@ -306,11 +318,96 @@ export function townImpostors(plan) {
     const len = (H.alongX ? H.w : H.d) + 2 * H.gable, span = (H.alongX ? H.d : H.w) + 2 * H.eave;
     roofs.push({ at: H.at, yaw: H.facing + (H.alongX ? 0 : Math.PI / 2), len, span, y0: H.wallTop - H.eave * H.rise / Math.max(0.5, (H.alongX ? H.d : H.w) / 2), rise: H.rise + H.eave * H.rise / Math.max(0.5, (H.alongX ? H.d : H.w) / 2) });
   }
-  return { walls, roofs };
+  // a castle: its walls, gates and square keep as blocks, its towers and round keep as columns
+  const blocks = (plan.blocks || []).map(b => ({ ...b })), rounds = (plan.rounds || []).map(r => ({ ...r })), cones = (plan.cones || []).map(c => ({ ...c }));
+  return { walls, roofs, blocks, rounds, cones };
 }
 
+// ---------------------------------------------------------------- castles: a House Kit keep on a rise near the bigger towns
+const KEEP_LIGHTS = 6;
+export const CASTLE_RADIUS = 55;
+const CASTLE_STONES = ['sandstone', 'ashlar-grey', 'mossy-stone', 'fieldstone', 'limestone'];                            // metres from a castle's middle to past its bailey wall
+/**
+ * Where a town's castle stands: the most prominent rise 0.6–2 km from the town (higher than the ground 250 m round
+ * it), on land, fairly even across the bailey, clear of rivers, roads and every town. Pure and repeatable.
+ * → { dir, base (ground height), prominence, dist } or null
+ */
+export function castleSite(gen, pass, town) {
+  const R = gen.R, F = makeFrame(gen, town.dir, { spacing: 20 }), h3 = [0, 0, 0];
+  const hAt = (x, z) => { const d = F.dirAt(x, z); gen.heights(d[0], d[1], d[2], 20, h3); return h3[0]; };
+  const turn = ((town.seed % 360) / 360) * Math.PI * 2;
+  const cand = [];
+  for (const r of [700, 1000, 1300, 1600, 1900]) for (let a = 0; a < 16; a++) {
+    const ang = turn + a / 16 * Math.PI * 2, x = Math.sin(ang) * r, z = Math.cos(ang) * r;
+    const h = hAt(x, z); if (h < 8) continue;
+    let ring = 0; for (let k = 0; k < 6; k++) { const b = k / 6 * Math.PI * 2; ring += hAt(x + Math.sin(b) * 250, z + Math.cos(b) * 250); }
+    cand.push({ x, z, h, prom: h - ring / 6, r });
+  }
+  cand.sort((a, b) => (b.prom - b.r * 0.002) - (a.prom - a.r * 0.002));
+  for (const c of cand.slice(0, 24)) {
+    let lo = Infinity, hi = -Infinity, ok = true;
+    for (let k = 0; k <= 16 && ok; k++) {
+      const b = k / 16 * Math.PI * 2, rr = k === 16 ? 0 : CASTLE_RADIUS, x = c.x + Math.sin(b) * rr, z = c.z + Math.cos(b) * rr;
+      const d = F.dirAt(x, z), h = hAt(x, z);
+      lo = Math.min(lo, h); hi = Math.max(hi, h);
+      if (h < 4 || gen.heightAt(d, 4) < 3) ok = false;          // land at full detail too (the coast is sharp)
+      const rv = pass.riverNear(d); if (rv && rv.d < rv.width / 2 + 60) ok = false;
+      const rd = pass.roadNear(d); if (rd && rd.d < rd.width / 2 + 20) ok = false;
+      const tw = pass.townNear(d); if (tw && tw.d < tw.town.radius * 1.5 + 40) ok = false;
+      for (const p of pass.pads || []) if (Math.acos(Math.min(1, dot(d, p))) * R < 120) ok = false;
+    }
+    if (!ok || hi - lo > 16) continue;
+    const dir = F.dirAt(c.x, c.z);
+    gen.heights(dir[0], dir[1], dir[2], 4, h3);
+    return { dir, base: h3[0], prominence: r3(c.prom), dist: c.r };
+  }
+  return null;
+}
+/**
+ * The planet's castles: one by the home town (the launch site's town, js/spot.js launchSite) and one by every market
+ * town where a rise is found. Pure: the page, a worker or a server get the same list (for the far ground tint too).
+ * → [{ id (1000 + town id), kind: 'castle', town (its town's id), dir, base, seed, style, radius, pop, prominence }]
+ */
+export function planCastles(gen, pass = gen.features, { home = undefined } = {}) {
+  if (!pass) return [];
+  const homeTown = home === undefined ? launchSite(gen, pass)?.town || null : home;
+  const out = [];
+  for (const t of pass.towns) {
+    if (t.preset !== 'market-town' && t.id !== homeTown?.id) continue;
+    const site = castleSite(gen, pass, t); if (!site) continue;
+    out.push({ id: 1000 + t.id, kind: 'castle', town: t.id, dir: site.dir, base: site.base, seed: (t.seed ^ 0x5bd1e995) >>> 0, style: 'castle', radius: CASTLE_RADIUS, pop: 60, preset: 'castle', prominence: site.prominence, home: t.id === homeTown?.id || undefined });
+  }
+  return out;
+}
+/**
+ * A castle's plan (the same shape as a town's, so every band draws it the same way): its bailey buildings as houses,
+ * its walls, gates and keep as blocks, its towers (and a round keep) as columns, the keep for night lights, and the
+ * look mix of its stone. groundAt (castle frame) = the drawn ground. → { plan, P: { layout } }
+ */
+export function planCastle(site, { groundAt = null, quality = 'medium', S = HK_STYLES } = {}) {
+  const seed = planSeed(site);
+  // a light, painted stone by seed (the kit's default castle stone is a near-black slate that reads as a hole from afar)
+  const stone = site.stone || CASTLE_STONES[seed % CASTLE_STONES.length];
+  const C = describeCastle({ seed, style: site.style || 'castle', wall: false, keep: true, stone }, CASTLE, S, { groundAt, quality });
+  const houses = C.houses.map(h => houseShape(h, S, seed));
+  const blocks = C.boxes.filter(b => ['wall', 'gate', 'forebuilding', 'keep'].includes(b.kind) && !b.r).map(b => ({ at: b.at, yaw: b.yaw, w: b.w, d: b.d, y0: b.y0, y1: b.y1 }));
+  const rounds = [...C.towers.map(t => ({ at: t.at, r: t.r, y0: t.y0, y1: t.y1 })), ...C.boxes.filter(b => b.r && b.kind === 'keep').map(b => ({ at: b.at, r: b.r, y0: b.y0, y1: b.y1 }))];
+  const kb = C.boxes.find(b => b.kind === 'keep');
+  const keep = C.keep && kb ? { at: C.keep.at, r: C.keep.radius || Math.max(kb.w, kb.d) / 2, y0: kb.y0, top: kb.y1 - 1 } : null;
+  // cone roofs (towers, the keep, turrets): the kit's own cones (p = the cone's middle)
+  const coneParts = C.parts.filter(p => p.s === 'cone' && /roof/.test(p.tag || ''));
+  const cones = coneParts.map(p => ({ at: [p.p[0], p.p[2]], y0: r3(p.p[1] - p.h / 2), r: p.rb, h: p.h }));
+  // a tower's / the keep's collider reaches to the roof's tip: the column stops where its cone starts
+  for (const r of rounds) { const c = cones.find(c => Math.hypot(c.at[0] - r.at[0], c.at[1] - r.at[1]) < 1.5 && c.y0 < r.y1); if (c) r.y1 = r3(c.y0 + 0.2); }
+  const plan = { id: site.id, kind: 'castle', preset: 'castle', seed, stone, yaw: 0, off: [0, 0], dropped: [], radius: site.radius, pop: site.pop, grounded: !!groundAt, houses, blocks, rounds, cones, keep,
+    stoneMix: lookMix(C.parts.filter(p => !/roof|banner|well|bucket|rope/.test(p.tag || '')), null, false), coneMix: lookMix(coneParts, null, true) };
+  return { plan, P: { layout: { houses: C.houses, world: C.parts, boxes: C.boxes } } };
+}
+/** Plan any site: a town (planTown) or a castle (planCastle). */
+export const planSite = (site, opts = {}) => site.kind === 'castle' ? planCastle(site, opts) : planTown(site, opts);
+
 // ---------------------------------------------------------------- the worker (planning off the main thread)
-if (IS_WORKER) {
+if (IS_WORKER && !FOLK_WORKER) {
   const { BODIES } = await import('./data.js');
   const { makePlanetGen } = await import('./planetgen.js');
   const gen = makePlanetGen(BODIES.planet);
@@ -326,10 +423,10 @@ if (IS_WORKER) {
   function grounded(job) {
     let L = layouts.get(job.town.id);
     if (L) return L;
-    gen.setFeatures(miniFeatures(gen.R, job.town, job.rivers || []));
+    gen.setFeatures(miniFeatures(gen.R, job.town.near || job.town, job.rivers || []));   // (a castle: the features round its town)
     const F = makeFrame(gen, job.town.dir, { spacing: job.spacing });
     const t0 = performance.now();
-    const { plan, P } = planTown(job.town, { groundAt: F.groundAt, quality: job.quality, fit: job.fit || fits.get(job.town.id) });
+    const { plan, P } = planSite(job.town, { groundAt: F.groundAt, quality: job.quality, fit: job.fit || fits.get(job.town.id) });
     L = { plan, P, ms: performance.now() - t0 };
     layouts.set(job.town.id, L);
     if (layouts.size > 3) layouts.delete(layouts.keys().next().value);
@@ -338,7 +435,7 @@ if (IS_WORKER) {
   function run(job) {
     if (job.type === 'plan') {
       const t0 = performance.now();
-      const { plan } = planTown(job.town, { segs: job.segs, quality: job.quality });
+      const { plan } = planSite(job.town, { segs: job.segs, quality: job.quality });
       fits.set(job.town.id, { yaw: plan.yaw, off: plan.off, dropped: plan.dropped });
       self.postMessage({ type: 'plan', id: job.town.id, plan, ms: performance.now() - t0 });
     } else if (job.type === 'ground') {
@@ -363,6 +460,60 @@ if (IS_WORKER) {
   }
   self.onmessage = e => { const m = e.data; if (m.type === 'cancel') { for (let i = queue.length - 1; i >= 0; i--) if (queue[i].town.id === m.id && queue[i].type === m.what) queue.splice(i, 1); return; } queue.push(m); next(); };
   self.postMessage({ type: 'ready' });
+}
+
+// ---------------------------------------------------------------- townsfolk (Schedule Kit) — the folk worker
+/** Folk per quality and how near (m past the town's edge) the camera must be; FOLK_RATE = the page's clock (a day in 30 min). */
+export const FOLK = { low: { count: 12, reach: 400 }, medium: { count: 30, reach: 400 }, high: { count: 30, reach: 400 } };
+export const FOLK_RATE = 1440 / 1800;
+/** Pack of one person a tick: x, z (plan frame), heading, flags (1 moving, 2 inside), clothes index. */
+export const FOLK_STRIDE = 5;
+/** The townsfolk drawn: the kit keeps every worker a town needs (52 in a market town), so a fixed share of the roster by seed. */
+export function folkRoster(roster, count, data = null) {
+  if (roster.length <= count) return roster;
+  // people who are out and about first (residents, the watch, smiths, grooms, traders), then the indoor trades
+  const indoor = p => p.role === 'worker' && !!data?.jobs?.find(j => j.id === p.job)?.inside;
+  return roster.slice().sort((a, b) => (indoor(a) - indoor(b)) || ((a.seed >>> 0) - (b.seed >>> 0))).slice(0, count);
+}
+if (FOLK_WORKER) {
+  const { createTown, townFromSettlement, makeRoster, createTownLife } = await import('../../shared/schedule.js');
+  const DATA = (await import('../../shared/schedule-data.js')).default;
+  let cur = null;
+  self.onmessage = e => {
+    const m = e.data;
+    try {
+      if (m.type === 'folk-town') {
+        const t0 = performance.now();
+        const P = planSettlement(m.town.preset, HK_STYLES, HK_PRESETS, { seed: planSeed(m.town), quality: m.quality });
+        const town = createTown(townFromSettlement(P));
+        const roster = folkRoster(makeRoster(town, DATA, { seed: planSeed(m.town), count: m.count }), m.count, DATA);
+        const life = createTownLife({ town, data: DATA, roster, rate: FOLK_RATE });
+        cur = { id: m.town.id, life, buf: null };
+        self.postMessage({ type: 'folk-ready', id: m.town.id, ms: performance.now() - t0, people: roster.map(n => ({ id: n.id, role: n.role, job: n.job, seed: n.seed })) });
+      } else if (m.type === 'folk-tick' && cur && cur.id === m.id) {
+        const L = cur.life, n = L.people.length;
+        L.update(m.dt, { day: m.day, minute: m.minute, focus: m.focus });
+        const out = new Float32Array(n * FOLK_STRIDE);
+        L.people.forEach((p, i) => { const o = i * FOLK_STRIDE; out[o] = p.x; out[o + 1] = p.z; out[o + 2] = p.heading; out[o + 3] = (p.moving ? 1 : 0) + (p.inside ? 2 : 0); out[o + 4] = i; });
+        self.postMessage({ type: 'folk', id: cur.id, data: out, seq: m.seq }, [out.buffer]);
+      } else if (m.type === 'folk-stop') cur = null;
+    } catch (err) { self.postMessage({ type: 'error', id: m.town?.id ?? m.id, error: String(err?.stack || err) }); }
+  };
+  self.postMessage({ type: 'ready' });
+}
+/** Clothes by job / role (tunic colour, sRGB) — the Tabard trades wardrobe's colours, roughly. */
+const FOLK_CLOTHES = {
+  smith: ['#4a3a2e', '#5a4636'], groom: ['#7a5a36', '#6a5a3a'], carpenter: ['#8a6a3a', '#6e5a40'], innkeeper: ['#7a2e2a', '#8a5a2e'],
+  watch: ['#3a4e7a', '#7a2e2e'], priest: ['#d8d4c8', '#5a5a62'], healer: ['#4e7a5a', '#e0dccf'], clerk: ['#3e4a5e', '#5e4a6e'],
+  farmer: ['#6e7a3a', '#8a7a4a'], shopkeeper: ['#5e3e6e', '#2e5e6a', '#8a4a2e'],
+  villager: ['#a0522d', '#4e6e9a', '#6a8a4a', '#9a7a3a', '#8a3a4a', '#5a7a7a', '#c8b48a'], labourer: ['#6a5a40', '#5a6a4a', '#7a6a5a'],
+  elder: ['#4a4a5a', '#5a3a4a', '#3e5a4a'], child: ['#c06a3a', '#4a8ac0', '#c0a03a', '#6ac07a'],
+};
+const SKINS = ['#f1c6a8', '#d9a07a', '#b07850', '#7a4e32'], HAIRS = ['#2a1e16', '#5a3a22', '#a87a3a', '#d8c08a', '#8a8a8a', '#7a2e1a'];
+/** A person's look from their roster entry: { cloth, skin, hair, small (a child) } — same seed, same look everywhere. */
+export function folkLook(p) {
+  const s = p.seed >>> 0, list = FOLK_CLOTHES[p.job] || FOLK_CLOTHES[p.role] || FOLK_CLOTHES.villager;
+  return { cloth: list[s % list.length], skin: SKINS[(s >>> 5) % SKINS.length], hair: HAIRS[(s >>> 9) % HAIRS.length], small: p.role === 'child' };
 }
 
 // ---------------------------------------------------------------- drawing (the page: three.js comes in as a parameter)
@@ -431,10 +582,10 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
   const R = gen.R;
   const group = new THREE.Group(); group.name = 'towns';
   scene.add(group);
-  const stats = { near: 0, mid: 0, lights: 0, building: null, planned: 0, ms: 0, buildMs: 0 };
+  const stats = { near: 0, mid: 0, lights: 0, building: null, planned: 0, ms: 0, buildMs: 0, folk: 0, castles: 0 };
   const debug = { force: null };                           // 'near' | 'mid' | null — the look harness pins a band
   const T = new Map();                                      // town id → state
-  let pass = null;
+  let pass = null, castles = [];
 
   // ---------------- the House Kit (loaded once; the near towns and warm() need it)
   let hk = null;
@@ -503,12 +654,13 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     W.onerror = e => console.warn('planetkit towns: worker failed —', e.message || e);
   }
   const fitOf = p => ({ yaw: p.yaw, off: p.off, dropped: p.dropped });
-  const plainTown = t => ({ id: t.id, dir: t.dir, preset: t.preset, seed: t.seed, radius: t.radius, base: t.base, pop: t.pop, river: t.river, coast: t.coast });
+  const plainTown = t => ({ id: t.id, kind: t.kind, style: t.style, dir: t.dir, preset: t.preset, seed: t.seed, radius: t.radius, base: t.base, pop: t.pop, river: t.river, coast: t.coast, ...(t.kind === 'castle' ? { near: plainTown(pass.towns[t.town]) } : {}) });
 
   function start() {
     pass = gen.features;
     if (!pass) return false;
-    for (const town of pass.towns) {
+    castles = planCastles(gen, pass); stats.castles = castles.length;
+    for (const town of [...pass.towns, ...castles]) {
       const F = makeFrame(gen, town.dir, { spacing: finestSpacing });
       const centre = F.toWorld(0, 0, 0);
       T.set(town.id, { town, F, centre, up: F.U, plan: null, ground: null, mid: null, near: null, build: null, nearAmt: 0, lightsDirty: false });
@@ -525,7 +677,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
       const s = planOrder[planNext], i = planNext++;
       const { segs } = townSegments(gen, s.town, s.F, { reach: 0 });
       if (W) post({ type: 'plan', pri: 1000 + i, town: plainTown(s.town), segs, quality });
-      else { s.plan = planTown(s.town, { segs, quality }).plan; s.lightsDirty = true; lightsDirty = true; }
+      else { s.plan = planSite(s.town, { segs, quality }).plan; s.lightsDirty = true; lightsDirty = true; }
       if (!W) break;                                        // (no worker: plan one town a frame on the page)
     }
   }
@@ -600,11 +752,13 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     m.customProgramCacheKey = () => 'planetkit-town-standin-v1';
     return m;
   }
+  const unitColumn = new THREE.CylinderGeometry(1, 1, 1, 12, 1).translate(0, 0.5, 0), unitCone = new THREE.ConeGeometry(1, 1, 12, 1).translate(0, 0.5, 0), _stone = new THREE.Color();
   const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), UPV = new THREE.Vector3(0, 1, 0);
   function makeMid(s) {
     const imp = townImpostors(s.plan), mat = midMaterial();
     const g = new THREE.Group(); g.name = 'town stand-ins ' + s.town.id; g.matrixAutoUpdate = false;
-    const walls = new THREE.InstancedMesh(unitBox, mat, imp.walls.length), roofs = new THREE.InstancedMesh(unitRoof, mat, imp.roofs.length);
+    const walls = new THREE.InstancedMesh(unitBox, mat, imp.walls.length + imp.blocks.length), roofs = new THREE.InstancedMesh(unitRoof, mat, Math.max(1, imp.roofs.length));
+    roofs.count = imp.roofs.length;
     imp.walls.forEach((b, i) => {
       _m4.compose(_p.set(b.at[0], b.y0, b.at[1]), _q.setFromAxisAngle(UPV, b.yaw), _s.set(b.w * INSET, Math.max(0.1, b.y1 - b.y0 - 0.12), b.d * INSET));
       walls.setMatrixAt(i, _m4); const H = s.plan.houses[i]; walls.setColorAt(i, mixColour(H.wallMix, H.wallLook, H.wallTint, _c));
@@ -613,11 +767,29 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
       _m4.compose(_p.set(b.at[0], b.y0 - 0.12, b.at[1]), _q.setFromAxisAngle(UPV, b.yaw), _s.set(b.len * INSET, b.rise * INSET, b.span * INSET));
       roofs.setMatrixAt(i, _m4); const H = s.plan.houses[i]; roofs.setColorAt(i, mixColour(H.roofMix, H.roofLook, H.roofTint, _c));
     });
-    for (const m of [walls, roofs]) { m.computeBoundingSphere(); g.add(m); }
+    // a castle: walls, gates and a square keep as more boxes, towers and a round keep as columns, all in its stone
+    if (imp.blocks.length || imp.rounds.length) mixColour(s.plan.stoneMix, 'stone', '#ffffff', _stone);
+    imp.blocks.forEach((b, i) => {
+      _m4.compose(_p.set(b.at[0], b.y0, b.at[1]), _q.setFromAxisAngle(UPV, b.yaw), _s.set(b.w * INSET, Math.max(0.1, b.y1 - b.y0), b.d * INSET));
+      walls.setMatrixAt(imp.walls.length + i, _m4); walls.setColorAt(imp.walls.length + i, _stone);
+    });
+    const meshes = [walls, roofs];
+    if (imp.rounds.length) {
+      const cols = new THREE.InstancedMesh(unitColumn, mat, imp.rounds.length);
+      imp.rounds.forEach((r, i) => { _m4.compose(_p.set(r.at[0], r.y0, r.at[1]), _q.identity(), _s.set(r.r * INSET, Math.max(0.1, r.y1 - r.y0), r.r * INSET)); cols.setMatrixAt(i, _m4); cols.setColorAt(i, _stone); });
+      meshes.push(cols);
+    }
+    if (imp.cones.length) {
+      const cn = new THREE.InstancedMesh(unitCone, mat, imp.cones.length);
+      mixColour(s.plan.coneMix, 'slate', '#ffffff', _c);
+      imp.cones.forEach((r, i) => { _m4.compose(_p.set(r.at[0], r.y0 - 0.1, r.at[1]), _q.identity(), _s.set(r.r * INSET, r.h * INSET, r.r * INSET)); cn.setMatrixAt(i, _m4); cn.setColorAt(i, _c); });
+      meshes.push(cn);
+    }
+    for (const m of meshes) { m.computeBoundingSphere(); g.add(m); }
     group.add(g);
-    s.mid = { group: g, mat, walls, roofs, fade: 0 };
+    s.mid = { group: g, mat, meshes, fade: 0 };
   }
-  function disposeMid(s) { if (!s.mid) return; group.remove(s.mid.group); s.mid.walls.dispose(); s.mid.roofs.dispose(); s.mid.mat.dispose(); s.mid = null; }
+  function disposeMid(s) { if (!s.mid) return; group.remove(s.mid.group); for (const m of s.mid.meshes) m.dispose(); s.mid.mat.dispose(); s.mid = null; }
 
   // ---------------- near: the real House Kit town, put together a few ms a frame from the worker's pieces
   let building = null;                                      // the one town being put together
@@ -675,6 +847,134 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     group.remove(s.near.group); for (const m of s.near.meshes) m.geometry.dispose(); s.near = null; s.nearAmt = 0;
   }
 
+  // ---------------- townsfolk: the Schedule Kit in its own worker, drawn as one instanced, GPU-animated figure
+  const FQ = FOLK[quality] || FOLK.medium;
+  let FW = null, folk = null;
+  if (worker && typeof Worker !== 'undefined') {
+    FW = new Worker(new URL('./towns.js?folk', import.meta.url), { type: 'module' });
+    FW.onmessage = e => onFolk(e.data);
+    FW.onerror = e => console.warn('planetkit towns: folk worker failed —', e.message || e);
+  }
+  // the figure: legs, shoes, tunic + skirt, belt, sleeves, hands, head, hair (~1.75 m, facing +z); per vertex its role
+  // (0 cloth, 1 skin, 2 hair, 3 legs, 4 leather) and limb (1/2 legs from the hip, 3/4 arms from the shoulder)
+  const folkGeo = (() => {
+    const pos = [], nrm = [], role = [], limb = [];
+    const add = (g, [x, y, z], r, l) => { const ng = g.index ? g.toNonIndexed() : g; ng.translate(x, y, z); const P = ng.attributes.position.array, N = ng.attributes.normal.array; for (let i = 0; i < P.length / 3; i++) { pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); nrm.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); role.push(r); limb.push(l); } ng.dispose(); };
+    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    for (const [sx, l] of [[-1, 1], [1, 2]]) { add(B(0.15, 0.82, 0.17), [sx * 0.1, 0.47, 0], 3, l); add(B(0.16, 0.08, 0.27), [sx * 0.1, 0.04, 0.04], 4, l); }
+    add(B(0.44, 0.6, 0.26), [0, 1.18, 0], 0, 0); add(B(0.5, 0.26, 0.31), [0, 0.86, 0], 0, 0); add(B(0.46, 0.05, 0.28), [0, 0.98, 0], 4, 0);
+    for (const [sx, l] of [[-1, 3], [1, 4]]) { add(B(0.11, 0.56, 0.12), [sx * 0.29, 1.19, 0], 0, l); add(B(0.09, 0.1, 0.09), [sx * 0.29, 0.86, 0.01], 1, l); }
+    add(new THREE.IcosahedronGeometry(0.135, 1), [0, 1.62, 0], 1, 0);
+    add(B(0.28, 0.09, 0.28), [0, 1.74, -0.005], 2, 0); add(B(0.28, 0.2, 0.08), [0, 1.64, -0.11], 2, 0);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    g.setAttribute('aRole', new THREE.Float32BufferAttribute(role, 1)); g.setAttribute('aLimb', new THREE.Float32BufferAttribute(limb, 1));
+    return g;
+  })();
+  const folkU = { uTime: { value: 0 } };
+  const folkMat = new THREE.MeshLambertMaterial({ name: 'townsfolk' });
+  folkMat.onBeforeCompile = sh => {
+    sh.uniforms.uTime = folkU.uTime;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute float aRole; attribute float aLimb; attribute vec3 aCloth; attribute vec3 aSkin; attribute vec3 aHair; attribute vec2 aAnim;
+uniform float uTime; varying vec3 vFolkCol;
+vec3 folkSwing(vec3 p, float a, float pivot) { float c = cos(a), s = sin(a); float y = p.y - pivot; return vec3(p.x, pivot + y * c - p.z * s, y * s + p.z * c); }
+float folkAngle() {
+  float t = uTime * 6.5 + aAnim.x, w = sin(t) * 0.55 * aAnim.y + sin(uTime * 1.3 + aAnim.x) * 0.04 * (1.0 - aAnim.y);
+  return aLimb < 0.5 ? 0.0 : aLimb < 1.5 ? w : aLimb < 2.5 ? -w : aLimb < 3.5 ? -w * 0.9 : w * 0.9;
+}`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+float fa = folkAngle(); objectNormal = folkSwing(objectNormal, fa, 0.0);`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+transformed = folkSwing(transformed, fa, aLimb < 2.5 ? 0.88 : 1.46);
+vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aRole < 3.5 ? aCloth * 0.45 + vec3(0.03) : vec3(0.09, 0.06, 0.04);`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFolkCol;')
+      .replace('#include <color_fragment>', 'diffuseColor.rgb *= vFolkCol;');
+  };
+  folkMat.customProgramCacheKey = () => 'planetkit-townsfolk-v1';
+  function folkMesh(n) {
+    const g = folkGeo.clone();
+    for (const [k, sz] of [['aCloth', 3], ['aSkin', 3], ['aHair', 3], ['aAnim', 2]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * sz), sz));
+    const m = new THREE.InstancedMesh(g, folkMat, n); m.frustumCulled = false; m.name = 'townsfolk';
+    return m;
+  }
+  function onFolk(m) {
+    if (m.type === 'error') { console.warn('planetkit towns: townsfolk failed —', m.error); if (folk && folk.id === m.id) folk.failed = true; return; }
+    if (!folk || m.id !== folk.id) return;
+    if (m.type === 'folk-ready') {
+      const n = m.people.length, mesh = folkMesh(Math.max(1, n)), c = new THREE.Color();
+      folk.looks = m.people.map(folkLook);
+      // each person's three colours (linear), copied into whichever instance slot they get this frame
+      folk.cols = folk.looks.map(L => [L.cloth, L.skin, L.hair].map(hex => { c.set(hex); return [c.r, c.g, c.b]; }));
+      folk.phase = m.people.map(p => (p.seed % 628) / 100);
+      mesh.count = 0;
+      folk.inner.add(mesh); folk.mesh = mesh; folk.ready = true; folk.planMs = Math.round(m.ms);
+    } else if (m.type === 'folk') { folk.data = m.data; folk.waiting = false; }
+  }
+  function startFolk(s) {
+    stopFolk();
+    const P = s.plan, g = new THREE.Group(); g.matrixAutoUpdate = false; g.name = 'townsfolk ' + s.town.id;
+    const inner = new THREE.Group(); inner.position.set(P.off[0], 0, P.off[1]); inner.rotation.y = P.yaw; inner.updateMatrix();
+    g.add(inner); group.add(g);
+    folk = { id: s.town.id, s, group: g, inner, mesh: null, ready: false, waiting: false, data: null, seq: 0, day: 2, lastMin: null, acc: 0, ground: new Map(), failed: false };
+    FW.postMessage({ type: 'folk-town', town: plainTown(s.town), quality, count: FQ.count });
+  }
+  function stopFolk() {
+    if (!folk) return;
+    FW?.postMessage({ type: 'folk-stop' });
+    group.remove(folk.group); if (folk.mesh) folk.mesh.geometry.dispose();
+    folk = null; stats.folk = 0;
+  }
+  /** Ground height under a plan-frame spot (2 m grid, cached, bilinear): the people's feet on the drawn ground. */
+  function folkGround(x, z) {
+    const P = folk.s.plan, c = Math.cos(P.yaw), sn = Math.sin(P.yaw), G = folk.ground;
+    const at = (i, j) => { const k = i * 100003 + j; let h = G.get(k); if (h === undefined) { const px = i * 2, pz = j * 2; h = folk.s.F.groundAt(px * c + pz * sn + P.off[0], -px * sn + pz * c + P.off[1]); G.set(k, h); if (G.size > 20000) G.clear(); } return h; };
+    const fx = x / 2, fz = z / 2, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  }
+  const _fq = new THREE.Quaternion(), _fp = new THREE.Vector3(), _fs = new THREE.Vector3(), _fm = new THREE.Matrix4();
+  function updateFolk(cam, sun, dt, now) {
+    if (!FW) return;
+    // the nearest town (castles have no townsfolk yet), with its real town on screen
+    let best = null;
+    for (const s of T.values()) { if (s.town.kind === 'castle' || !s.plan) continue; const d = Math.sqrt(dist2(s.centre, cam)) - s.town.radius; if (!best || d < best.d) best = { s, d }; }
+    if (!best) return;
+    if (best.d < FQ.reach + 800 && (!folk || folk.id !== best.s.town.id)) startFolk(best.s);
+    if (folk && folk.id === best.s.town.id && best.d > FQ.reach + 1200) stopFolk();
+    if (!folk || !folk.ready || folk.failed) { stats.folk = 0; return; }
+    const s = folk.s, show = best.s === s && best.d < FQ.reach + (folk.group.visible ? 100 : 0) && !!s.near?.group.visible;
+    folk.group.visible = show;
+    if (!show) { stats.folk = 0; return; }
+    // the clock: the sun's time at the town; a new day each time it passes midnight
+    const minute = sunHour(s.up, sun) * 60;
+    if (folk.lastMin != null) { if (minute < folk.lastMin - 720) folk.day++; else if (minute > folk.lastMin + 720) folk.day--; }
+    folk.lastMin = minute; folk.acc += dt;
+    if (!folk.waiting) {
+      const L = s.F.toLocal(cam), P = s.plan, c = Math.cos(P.yaw), sn = Math.sin(P.yaw), dx = L[0] - P.off[0], dz = L[2] - P.off[1];
+      FW.postMessage({ type: 'folk-tick', id: folk.id, dt: folk.acc, day: folk.day, minute, focus: [dx * c - dz * sn, dx * sn + dz * c], seq: ++folk.seq });
+      folk.acc = 0; folk.waiting = true;
+    }
+    folkU.uTime.value = now % 1000;
+    const D = folk.data; if (!D) { stats.folk = 0; return; }
+    const mesh = folk.mesh, A = mesh.geometry.attributes;
+    let k = 0;
+    for (let i = 0; i < D.length / FOLK_STRIDE; i++) {
+      const o = i * FOLK_STRIDE, fl = D[o + 3]; if (fl & 2) continue;
+      const x = D[o], z = D[o + 1], L = folk.looks[i], sc = L.small ? 0.72 : 1;
+      _fm.compose(_fp.set(x, folkGround(x, z), z), _fq.setFromAxisAngle(UPV, D[o + 2]), _fs.set(sc, sc, sc));
+      mesh.setMatrixAt(k, _fm);
+      const C = folk.cols[i]; A.aCloth.setXYZ(k, ...C[0]); A.aSkin.setXYZ(k, ...C[1]); A.aHair.setXYZ(k, ...C[2]);
+      A.aAnim.setXY(k, folk.phase[i], fl & 1 ? 1 : 0);
+      k++;
+    }
+    mesh.count = k; mesh.instanceMatrix.needsUpdate = true;
+    for (const key of ['aCloth', 'aSkin', 'aHair', 'aAnim']) A[key].needsUpdate = true;
+    frameM(folk.group, s, cam);
+    stats.folk = k;
+  }
+
   // ---------------- per frame
   const frameM = (obj, s, cam) => { obj.matrix.fromArray(s.F.matrixElements(cam)); obj.matrixWorldNeedsUpdate = true; };
   let lastNow = null;
@@ -695,7 +995,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
       if (d < Q.midFar + 5000 && !s.ground && !pending.has('ground:' + s.town.id) && !pending.has('build:' + s.town.id)) {
         const { rivers } = townSegments(gen, s.town, s.F);
         if (W) post({ type: 'ground', pri: 10 + d / 1000, town: plainTown(s.town), fit: fitOf(s.plan), rivers, spacing: finestSpacing, quality });
-        else { s.ground = planTown(s.town, { groundAt: s.F.groundAt, quality, fit: { yaw: s.plan.yaw, off: s.plan.off, dropped: s.plan.dropped } }).plan; s.plan = s.ground; lightsDirty = true; }
+        else { s.ground = planSite(s.town, { groundAt: s.F.groundAt, quality, fit: { yaw: s.plan.yaw, off: s.plan.off, dropped: s.plan.dropped } }).plan; s.plan = s.ground; lightsDirty = true; }
       }
       // near
       const wantNear = debug.force === 'near' || (debug.force !== 'mid' && d < (s.near?.group.visible ? Q.near * 1.15 : Q.near));
@@ -719,6 +1019,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
       else if (s.mid) s.mid.group.visible = false;
     }
     if (building) stepBuild(Q.budgetMs);
+    updateFolk(cam, sun, dt, now);
     stats.near = near; stats.mid = mid;
     stats.ms = Math.round((performance.now() - t0) * 100) / 100;
   }
@@ -731,21 +1032,22 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     const house = k.house({ at: [0, 0], cells: [2, 2], storeys: 1 }, { shadows: false });
     tmp.add(house.group);
     const mm = midMaterial();
-    for (const geo of [unitBox, unitRoof]) { const im = new THREE.InstancedMesh(geo, mm, 1); im.setColorAt(0, new THREE.Color(1, 1, 1)); tmp.add(im); }   // with instance colours, as drawn
+    for (const geo of [unitBox, unitRoof, unitColumn]) { const im = new THREE.InstancedMesh(geo, mm, 1); im.setColorAt(0, new THREE.Color(1, 1, 1)); tmp.add(im); }   // with instance colours, as drawn
+    const fm = folkMesh(1); fm.setMatrixAt(0, new THREE.Matrix4()); tmp.add(fm);
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute([0, R, 0], 3)); pg.setAttribute('aLight', new THREE.Float32BufferAttribute([18, 22, 0, 100], 4));
     const pts = new THREE.Points(pg, lightMat); pts.frustumCulled = false; tmp.add(pts);
     tmp.traverse(o => { o.frustumCulled = false; });
     tmp.position.set(0, 0, -50);
     sc.add(tmp); tmp.updateMatrixWorld(true);
     const res = await warmShaders(renderer, tmp, { camera, scene: sc, into: ['screen'], shadows: false });
-    sc.remove(tmp); house.dispose(); pg.dispose(); mm.dispose();
+    sc.remove(tmp); house.dispose(); pg.dispose(); mm.dispose(); fm.geometry.dispose();
     return res;
   }
 
   function nearestTown(cam) {
     if (!pass && !start()) return null;
     let best = null;
-    for (const s of T.values()) { const d = Math.sqrt(dist2(s.centre, cam)); if (!best || d < best.d) best = { town: s.town, d }; }
+    for (const s of T.values()) { if (s.town.kind === 'castle') continue; const d = Math.sqrt(dist2(s.centre, cam)); if (!best || d < best.d) best = { town: s.town, d }; }
     return best;
   }
   /** The plan every band of this town is drawn from (the grounded one once it is worked out; else worked out now). */
@@ -754,14 +1056,21 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     const s = T.get(town.id ?? town); if (!s) return null;
     if (s.plan) return s.plan;
     const { segs } = townSegments(gen, s.town, s.F, { reach: 0 });
-    s.plan = planTown(s.town, { segs, quality }).plan; lightsDirty = true;
+    s.plan = planSite(s.town, { segs, quality }).plan; lightsDirty = true;
     return s.plan;
   }
   function dispose() {
     for (const s of T.values()) { disposeNear(s); disposeMid(s); }
-    lights.geometry.dispose(); lightMat.dispose(); unitBox.dispose(); unitRoof.dispose(); W?.terminate(); scene.remove(group);
+    lights.geometry.dispose(); lightMat.dispose(); unitBox.dispose(); unitRoof.dispose(); unitColumn.dispose(); unitCone.dispose(); stopFolk(); folkGeo.dispose(); folkMat.dispose(); FW?.terminate(); W?.terminate(); scene.remove(group);
   }
 
   debug.lookAvg = lookAvg;
-  return { update, warm, stats, group, nearestTown, plan, debug, dispose, ready: hkReady, state: T, lod: Q };
+  /** where the drawn townsfolk stand, in their town's frame (for the look harness and tests) */
+  debug.folkAt = () => {
+    if (!folk?.data) return [];
+    const P = folk.s.plan, c = Math.cos(P.yaw), sn = Math.sin(P.yaw), out = [];
+    for (let i = 0; i < folk.data.length / FOLK_STRIDE; i++) { const o = i * FOLK_STRIDE; if (folk.data[o + 3] & 2) continue; const x = folk.data[o], z = folk.data[o + 1]; out.push({ x: x * c + z * sn + P.off[0], z: -x * sn + z * c + P.off[1], y: folkGround(x, z), moving: !!(folk.data[o + 3] & 1) }); }
+    return out;
+  };
+  return { update, warm, stats, group, nearestTown, plan, debug, dispose, ready: hkReady, state: T, lod: Q, get castles() { if (!pass) start(); return castles; } };
 }

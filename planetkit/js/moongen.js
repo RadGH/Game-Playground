@@ -73,7 +73,7 @@ export function makeMoonGen(body) {
     const mare = smooth(0.05, 0.35, nMare(px / 260, py / 260, pz / 260) * 0.7 + nMare(px / 90, py / 90, pz / 90) * 0.3);
     const t = nTone(px / 40, py / 40, pz / 40) * 0.05;
     const g = clamp01(0.58 - mare * 0.24 + t + smooth(0, 1500, broad) * 0.05);
-    out[0] = g * 1.0; out[1] = g * 0.98; out[2] = g * 0.94;
+    out[0] = g * 1.0; out[1] = g * 0.98; out[2] = g * 0.94; out[3] = 0;
     return out;
   }
   return { body, R, heights, heightAt, colorAt, biomeAt: () => null, climate: null, kind: 'moon' };

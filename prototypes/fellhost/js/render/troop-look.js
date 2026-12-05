@@ -38,10 +38,54 @@ async function horseKit() {
 }
 
 /**
- * Build one soldier of a troop type. opts: { faction, body, texSize }.
+ * Build one soldier of a troop type. opts: { faction, body, texSize }. A troop with look.fal is an Oathwild monster.
  * Returns { group, update(dt), play(act), act, bakeClips, tabard, horse, height }.
  */
-export async function troopCharacter(troop, { faction = 'redmarch', body = null, texSize = 512, pace = null } = {}) {
+export async function troopCharacter(troop, opts = {}) {
+  // Oathwild's monsters wear their own fal.ai bodies (the same art Oathwild draws them with); a body that fails to load
+  // falls back to a Tabard stand-in (look.fallback) so the band still takes the field.
+  if (troop.look?.fal) {
+    try { return await monsterCharacter(troop); }
+    catch (e) { console.warn('[fellhost] monster body', troop.look.fal, 'fell back to a Tabard stand-in:', e?.message || e); return tabardCharacter({ ...troop, look: troop.look.fallback }, opts); }
+  }
+  return tabardCharacter(troop, opts);
+}
+
+let falMod = null;
+const falKit = () => (falMod ||= import('../../../../avatar-3d/fal/js/fal.js'));
+const falHeight = new Map();
+/**
+ * An Oathwild monster as a troop: its fal body (models listed in prototypes/oathwild/data/art.json), armed with its own
+ * catalog weapon + off hand like Oathwild's actors.js armBody, scaled to its real height. Same object as a Tabard troop.
+ */
+export async function monsterCharacter(troop) {
+  const { createFalCharacter, loadCatalog } = await falKit();
+  const look = troop.look;
+  const c = await createFalCharacter(look.fal);
+  // its weapon and off hand (lessons: an armed monster never fights empty-handed)
+  if (c.equip) {
+    const cat = await loadCatalog();
+    const row = cat.bodies.find(b => b.id === look.fal);
+    for (const id of [row?.weapon, row?.offhand]) { const it = id && cat.items.find(i => i.id === id); if (it) await c.equip(it.slot, it.id).catch(() => {}); }
+  }
+  const group = new THREE.Group(); group.name = 'troop-' + troop.id;
+  group.add(c.group);
+  if (!falHeight.has(look.fal)) { c.group.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(c.group); falHeight.set(look.fal, Math.max(0.2, b.max.y - b.min.y)); }
+  c.group.scale.setScalar((look.height || 1.8) / falHeight.get(look.fal));
+  const NAMES = { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', hit: 'hit', die: 'death' };
+  let act = 'idle';
+  const play = (a, fade = 0.2) => { act = a; c.play(NAMES[a] || 'idle', fade); };
+  const update = dt => c.update(dt);
+  const clipSecs = { idle: 2, walk: 1.0, run: 0.7, attack: 1.0, hit: 0.5, die: 1.4 };
+  play('idle', 0); c.update(0);
+  const LOOP = new Set(['idle', 'walk', 'run']);
+  const bakeClips = Object.keys(NAMES).map(a => ({ name: a, seconds: clipSecs[a], loop: LOOP.has(a), play: () => play(a, 0) }));
+  group.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(group);
+  return { group, update, play, get act() { return act; }, bakeClips, tabard: { dispose() {} }, horse: null, height: box.max.y, clipSecs, monster: true };
+}
+
+async function tabardCharacter(troop, { faction = 'redmarch', body = null, texSize = 512, pace = null } = {}) {
   const { items, banner, D } = await troopItems(troop, faction);
   const look = troop.look || {};
   const t = await createTabard({ body: body || (look.body === 'female' ? 'female' : 'male'), items, banner, texSize, clip: 'idle', pace });

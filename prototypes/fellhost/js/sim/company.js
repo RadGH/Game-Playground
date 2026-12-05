@@ -126,7 +126,7 @@ export function heroStats(c, T) {
 
 /**
  * Apply a finished battle to the company.
- * report: { won, field: { troopId: n fielded }, fallen: { troopId: n who fell }, fled: { troopId: n }, foesBeaten,
+ * report: { won, retreated, field: { troopId: n fielded }, fallen: { troopId: n who fell }, fled: { troopId: n }, foesBeaten,
  *           foeTroops: { id: n } (the band), heroDown, loot: [items] }
  * Fallen troops are wounded (a share, T.woundedShare) or killed; the survivors share the experience; the hero gains
  * experience; a win brings silver + spoils; a defeat means captured: a share of the company and silver lost.
@@ -164,6 +164,8 @@ export function applyBattle(c, report, troops, T, rng) {
     c.silver += out.silver;
     out.items = (report.loot || []).slice();
     c.spoils.push(...out.items);
+  } else if (report.retreated) {
+    c.stats.lost++;                                              // left the field: no spoils, nobody taken
   } else {
     c.stats.lost++;
     // captured: they take a share of the company (healthy and wounded alike) and of the silver

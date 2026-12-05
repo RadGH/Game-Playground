@@ -953,6 +953,9 @@ broken edges 401 → 0, flipped 42 → 0, repeated faces 30 → 0; median UV pie
 Thin layers (0.5–1.5 mm, listed, not failed) 1736 → 302: the cuffs' shafts hugging the boot / glove and crossbow
 strings. `tools/qa.sh` key `meshClean` now fails any prop with a fault (512 checked; the 3 opted-out ones are skipped).
 
+Review kit for the artist's second look: `review-kit/tabard-review-kit-2026-12-04d.zip` (`latest.json`; NOT published) —
+the same four sets, now with the cleaned meshes and their new layouts (the .blend joins the triangles back into quads).
+
 ## Rebuild
 
 **Blender:** 5.2.2 LTS — the `build/*.blend` files are 5.2 files (Blender 2.93, still in Program Files on the PC,

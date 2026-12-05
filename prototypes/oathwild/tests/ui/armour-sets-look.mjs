@@ -4,7 +4,9 @@
 // Tabard pieces — the warrior in Highmoor (plate), Stonereach (mail) and Bellflower (cloth), the ranger in Nightjar
 // (leather) with a bow and a quiver, who also shoots (the quiver stays on the back through the attack). Front and back
 // renders of each in shots/armour-sets/. Zero console errors.
-//   node prototypes/oathwild/tests/ui/armour-sets-look.mjs [--base http://localhost:8401]   (page server 8401 up; starts its own world server on 8669)
+// --mid: the four mid-game sets (Tabard O5, 2026-12-04) instead — the warrior in Ironoak (plate), Hawkridge (mail) and
+// Lanternwick (cloth), the ranger in Duskhound (leather); renders in shots/armour-sets-mid/.
+//   node prototypes/oathwild/tests/ui/armour-sets-look.mjs [--base http://localhost:8401] [--mid]   (page server 8401 up; starts its own world server on 8669)
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,7 +21,8 @@ import { tabardItems } from '../../js/game/gear.js';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
 const GAME = fileURLToPath(new URL('../../', import.meta.url));
-const OUT = join(GAME, 'shots', 'armour-sets'); mkdirSync(OUT, { recursive: true });
+const MID = process.argv.includes('--mid');
+const OUT = join(GAME, 'shots', MID ? 'armour-sets-mid' : 'armour-sets'); mkdirSync(OUT, { recursive: true });
 const SAVES = join(tmpdir(), 'oathwild-sets-check'); rmSync(SAVES, { recursive: true, force: true }); mkdirSync(join(SAVES, 'players'), { recursive: true });
 const rules = await bootRules({ seed: 7 });
 const PIECES = ['helm', 'chest', 'gauntlets', 'legs', 'boots'];
@@ -36,8 +39,8 @@ function hero(cls, id, sets) {
   return c;
 }
 const HEROES = [
-  { cls: 'warrior', dev: 'sets-check-warrior01', sets: ['highmoor', 'stonereach', 'bellflower'] },
-  { cls: 'ranger', dev: 'sets-check-ranger001', sets: ['nightjar'] },
+  { cls: 'warrior', dev: 'sets-check-warrior01', sets: MID ? ['ironoak', 'hawkridge', 'lanternwick'] : ['highmoor', 'stonereach', 'bellflower'] },
+  { cls: 'ranger', dev: 'sets-check-ranger001', sets: MID ? ['duskhound'] : ['nightjar'] },
 ];
 for (const h of HEROES) {
   h.char = hero(h.cls, `c_${h.cls}`, h.sets);

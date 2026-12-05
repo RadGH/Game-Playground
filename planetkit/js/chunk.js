@@ -60,7 +60,7 @@ export function buildPatch(gen, node, N) {
   const hs = nodeSize(R, level) / N;                           // nominal metres between vertices
   const G = N + 1 + 2 * B;
   const P = new Float64Array(G * G * 3), PC = new Float64Array(G * G * 3), D = new Float64Array(G * G * 3);
-  const HF = new Float64Array(G * G), HC = new Float64Array(G * G), COL = new Float32Array(G * G * 3);
+  const HF = new Float64Array(G * G), HC = new Float64Array(G * G), COL = new Float32Array(G * G * 3), COL2 = new Float32Array(G * G * 3);
   const d = [0, 0, 0], h3 = [0, 0, 0], c3 = [0, 0, 0];
   for (let b = -B; b <= N + B; b++) for (let a = -B; a <= N + B; a++) {
     const g = (b + B) * G + (a + B);
@@ -72,8 +72,14 @@ export function buildPatch(gen, node, N) {
     P[g * 3] = d[0] * rf; P[g * 3 + 1] = d[1] * rf; P[g * 3 + 2] = d[2] * rf;
     PC[g * 3] = d[0] * rc; PC[g * 3 + 1] = d[1] * rc; PC[g * 3 + 2] = d[2] * rc;
     D[g * 3] = d[0]; D[g * 3 + 1] = d[1]; D[g * 3 + 2] = d[2];
-    gen.colorAt(d[0], d[1], d[2], h3[2], c3);
+    // the colour as this patch shows it (rivers, roads, towns by how much of a spacing they cover) and as the parent
+    // shows it (twice the spacing) — the parent's colours are read only at even points
+    gen.colorAt(d[0], d[1], d[2], h3[2], c3, hs);
     COL[g * 3] = c3[0]; COL[g * 3 + 1] = c3[1]; COL[g * 3 + 2] = c3[2];
+    if (((a + B) & 1) === 0 && ((b + B) & 1) === 0) {
+      gen.colorAt(d[0], d[1], d[2], h3[2], c3, hs * 2);
+      COL2[g * 3] = c3[0]; COL2[g * 3 + 1] = c3[1]; COL2[g * 3 + 2] = c3[2];
+    }
   }
   const gi = (a, b) => (b + B) * G + (a + B);
   const center = faceDir(f, u0 + s / 2, v0 + s / 2).map(x => x * R);
@@ -91,18 +97,18 @@ export function buildPatch(gen, node, N) {
     const l = Math.sqrt(x * x + y * y + z * z) || 1;
     out[0] = x / l; out[1] = y / l; out[2] = z / l; return out;
   };
-  const tent = (a, b, st, out) => {                            // [1 2 1] × [1 2 1] / 16 colour filter at stride st
+  const tent = (a, b, st, out, C = COL) => {                    // [1 2 1] × [1 2 1] / 16 colour filter at stride st
     out[0] = out[1] = out[2] = 0;
     for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
       const w = (x === 0 ? 2 : 1) * (y === 0 ? 2 : 1) / 16, g = gi(a + x * st, b + y * st);
-      out[0] += COL[g * 3] * w; out[1] += COL[g * 3 + 1] * w; out[2] += COL[g * 3 + 2] * w;
+      out[0] += C[g * 3] * w; out[1] += C[g * 3 + 1] * w; out[2] += C[g * 3 + 2] * w;
     }
     return out;
   };
   // parent (coarse) values at even vertices, kept for the odd ones
   const cPos = (a, b, out) => { const g = gi(a, b); out[0] = PC[g * 3]; out[1] = PC[g * 3 + 1]; out[2] = PC[g * 3 + 2]; return out; };
   const cNrm = (a, b, out) => nrm(PC, gi(a - 2, b), gi(a + 2, b), gi(a, b - 2), gi(a, b + 2), out);
-  const cCol = (a, b, out) => tent(a, b, 2, out);
+  const cCol = (a, b, out) => tent(a, b, 2, out, COL2);
   const cH = (a, b) => HC[gi(a, b)];
   const n1 = [0, 0, 0], n2 = [0, 0, 0], p1 = [0, 0, 0], p2 = [0, 0, 0], k1 = [0, 0, 0], k2 = [0, 0, 0];
   let minH = Infinity, maxH = -Infinity, rad = 0;

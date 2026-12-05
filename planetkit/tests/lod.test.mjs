@@ -134,3 +134,13 @@ test('patch counts stay inside each tier\'s budget at every sweep height', () =>
   }
   console.log(rows.join(' · '));
 });
+
+test('standing on the ground with only the six roots built, the root under you is drawn (not hidden by its own samples)', () => {
+  const lod = createLod(R, { K: TIERS.medium.K, maxLevel: TIERS.medium.maxLevel, occluder: R, hMin: 0, hMax: 5000 });
+  for (let f = 0; f < 6; f++) lod.setRange(nodeKey(f, 0, 0, 0), 0, 5000);
+  for (const d of [spot.dir, [0.3, 0.1, 0.95], [-0.7, -0.01, -0.71]]) {
+    const l = Math.hypot(...d), u = d.map(v => v / l), cam = u.map(v => v * (R + Math.max(0, gen.heightAt(u, 1)) + 34));
+    const { draw } = lod.select(cam, { ready: k => k.split('/')[1] === '0' });
+    assert.ok(draw.length >= 1, 'something drawn');
+  }
+});

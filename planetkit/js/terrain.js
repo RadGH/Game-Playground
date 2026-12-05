@@ -44,7 +44,7 @@ export function terrainMaterial({ atmo, tier, body, detail }) {
       ...atmo,
       uMorph: { value: new THREE.Vector2(1e9, 2e9) }, uCoarse: { value: 0 }, uFine: { value: 0 }, uAge: { value: 1 },
       uBodyC: { value: new THREE.Vector3() }, uAtmo: { value: planet ? 1 : 0 }, uWater: { value: planet ? 1 : 0 },
-      uTexO: { value: new THREE.Vector3() }, uSunLight: { value: 4.4 }, uAmbL: { value: 0.3 }, uHaze: { value: 0.7 }, uSat: { value: 1.4 },
+      uTexO: { value: new THREE.Vector3() }, uSunLight: { value: 4.4 }, uAmbL: { value: 0.3 }, uHaze: { value: 0.7 }, uSat: { value: 1.1 }, uAlb: { value: 0.84 }, uNightL: { value: 2.2 }, uHazeFar: { value: 0.42 }, uCamAlt: { value: 0 },
       uDetail: { value: detail }, uDetailPeriod: { value: DETAIL_PERIOD },
     },
   });
@@ -118,6 +118,8 @@ export function createTerrain({ body, gen, tier, pool, material, scene, name, fi
    */
   function update(cam, bodyRel, now, { stream = true } = {}) {
     frame++;
+    // the body's centre relative to the camera: the ground shader's "up" (slopes, sea, sky light) is measured from it
+    material.uniforms.uBodyC.value.set(bodyRel[0], bodyRel[1], bodyRel[2]);
     // choose again only when it can matter: the camera moved a bit (half a percent of its height), a patch arrived, or every
     // 8th frame. In between the morph runs on the GPU per vertex, so nothing is late on screen.
     const h = 0.3 + Math.max(0, Math.hypot(cam[0], cam[1], cam[2]) - R) * 0.005;

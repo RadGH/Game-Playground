@@ -5,7 +5,8 @@
 //   const s = newShip({ body: 'planet', pos, up, heading })   // standing on the ground
 //   step(s, ctl, h, env)            // one fixed step of h seconds
 //   advance(s, ctl, dt, env)        // dt seconds in as many steps as it needs (bigger steps only when coasting in space)
-//   env = { sys (system.js), ground: { planet(dir) → m, moon(dir) → m }, cfg (bodies.json "ship") }
+//   env = { sys (system.js), ground: { planet(dir) → m, moon(dir) → m }, cfg (bodies.json "ship"),
+//           water?(body, dir, t) → the water surface (m above sea level, with the swell) or null }
 //   ctl = { throttle 0…1 (main engine, along the nose), lift −1…1 (the four downward thrusters), pitch / yaw / roll −1…1
 //           (turn rates), hold: null | { nose: [x,y,z], up?: [x,y,z] } (turn towards a pose: autopilot / steady) }
 //
@@ -113,6 +114,8 @@ export function step(s, ctl, h, env) {
       const f = rotate(s.q, [0, 0, 1]);
       s.q = towards(s.q, qFromNoseUp([f[0] - up[0] * dot(f, up), f[1] - up[1] * dot(f, up), f[2] - up[2] * dot(f, up)], up), 1.5 * h);
       s.t += h;
+      // floating: ride the swell (owner 2026-12-04: ships splash down, float and bob, and take off from the water)
+      if (s.afloat && env.water) { const w = env.water(s.body, up, s.t); if (w !== null) { const r = B.R + w; s.p = [up[0] * r, up[1] * r, up[2] * r]; } }
       return s;
     }
   }
@@ -145,14 +148,16 @@ export function step(s, ctl, h, env) {
   const r2 = lenOf(s.p);
   if (r2 - B.R < 12000) {
     const dir = [s.p[0] / r2, s.p[1] / r2, s.p[2] / r2];
-    const gr = B.R + env.ground[s.body](dir);
+    const ground = env.ground[s.body](dir), water = env.water ? env.water(s.body, dir, s.t) : null;
+    const afloat = water !== null && water > ground;
+    const gr = B.R + (afloat ? water : ground);
     if (r2 < gr) {
       s.p = [dir[0] * gr, dir[1] * gr, dir[2] * gr];
       const vr = dot(s.v, dir);
       if (vr < 0) { s.impact = -vr; if (-vr > C.crashSpeed) s.hardLandings++; s.v = [s.v[0] - dir[0] * vr, s.v[1] - dir[1] * vr, s.v[2] - dir[2] * vr]; }
       const k = Math.max(0, 1 - 3 * h);                                     // ground friction
       s.v = [s.v[0] * k, s.v[1] * k, s.v[2] * k];
-      if (lenOf(s.v) < C.landSpeed && dot(a, dir) <= 0.05 * g + 0.05) { s.landed = true; s.v = [0, 0, 0]; }
+      if (lenOf(s.v) < C.landSpeed && dot(a, dir) <= 0.05 * g + 0.05) { s.landed = true; s.afloat = afloat; s.v = [0, 0, 0]; }
     }
   }
   // --- sphere of influence: the moon's pull takes over inside its sphere, the planet's outside it

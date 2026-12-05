@@ -10,12 +10,17 @@ import { atmoUniforms, updateAtmo } from './atmosphere.js';
 import { createSky, createStars, createClouds } from './sky.js';
 import { createFlyCam, MIN_ALT, MAX_ALT } from './camera.js';
 import { TIERS, pickTier } from './tiers.js';
-import { findSpot } from './spot.js';
+import { findSpot, launchSite } from './spot.js';
+import { makePlanetPass } from './planetpass.js';
+import { makeEnv } from './sim/env.js';
+import { createNear } from './near.js';
+import { createLines } from './lines.js';
+import { nodeSize } from './sphere.js';
+import { createWind } from '../../treekit/js/kit.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { warmShaders } from '../../shared/shader-warm.js';
 import { createStick, freshTouchReset } from '../../uikit/js/touch.js';
-import { makeSystem } from './sim/system.js';
 import { createFlight, PHASE_WORDS, WARPS } from './flight.js';
 import { createShipView } from './shipview.js';
 import { createSea } from './sea.js';
@@ -32,6 +37,9 @@ const tier = { ...TIERS[tierId] };
 for (const [k, v] of new URLSearchParams(location.search)) if (k in tier && k !== 'label' && Number.isFinite(Number(v))) tier[k] = Number(v);
 const P = BODIES.planet, M = BODIES.moon;
 const planetGen = makePlanetGen(P), moonGen = makeMoonGen(M);
+// the planet pass: rivers, towns and roads, worked out once (the workers do the same) and carved into the ground
+const pass = makePlanetPass(planetGen);
+planetGen.setFeatures(pass);
 
 // ---------------------------------------------------------------- renderer, scene, camera
 const canvas = $('view');
@@ -75,7 +83,9 @@ const fly = createFlyCam({ gen: planetGen, camera });
 const S = fly.state;
 
 // ---------------------------------------------------------------- sun, moon, the starting spot
-const spot = findSpot(planetGen, P.seed, { maxLat: 0.06 });   // the launch site: near the equator, in the moon's orbit plane
+// the launch site: beside a riverside town near the equator (the moon's orbit plane)
+const spot = launchSite(planetGen, pass) || findSpot(planetGen, P.seed, { maxLat: 0.06 });
+pass.pads = [spot.dir];                                    // a clearing round the pad (the workers do the same)
 let sunDir = new THREE.Vector3(), hour = 16.5, cover = P.clouds.cover;
 const spotFrame = fly.frame(spot.dir.map(v => v * P.radius));
 function sunAt(h) {
@@ -87,16 +97,24 @@ function sunAt(h) {
 sunDir.copy(sunAt(hour));
 void spotFrame;
 // ---------------------------------------------------------------- the flight: the ship, its sim, the moon on its orbit
-const sys = makeSystem(BODIES);
-const env = { sys, cfg: BODIES.ship, ground: { planet: d => Math.max(0, planetGen.heightAt(d, 0.5)), moon: d => moonGen.heightAt(d, 0.5) } };
-// (planet ground stops at sea level: the ship floats there until the Water Kit sea arrives — js/sea.js is the hook)
+const env = makeEnv(BODIES, planetGen, moonGen);         // ground + water (sea swell, rivers): the ship floats and bobs
+const sys = env.sys;
 const flight = createFlight({ env, site: spot });
 let mode = 'ship';                       // 'ship' (chase camera) or 'camera' (free flight)
 let sunMoves = true;
 const DAY_SECONDS = 1800;                // a whole day in 30 real minutes (owner 2026-12-04)
 const moonNow = () => sys.moonState(flight.ship.t).pos;
 const shipView = createShipView({ THREE, scene, quality: tierId });
-const sea = createSea({ THREE, scene, gen: planetGen });   // the Water Kit's sea goes here once it has landed (js/sea.js)
+const sea = createSea({ THREE, scene, gen: planetGen });
+// the near ground: Biome Kit planting + crowns further out (js/near.js), rivers and roads (js/lines.js)
+const finest = nodeSize(P.radius, tier.maxLevel) / tier.N;
+const wind = createWind({ strength: 0.3 });
+const near = createNear({ THREE, scene, renderer, camera, gen: planetGen, pool, tier: tierId, spacing: finest, wind });
+const lines = createLines({ THREE, scene, gen: planetGen, tier: tierId, spacing: finest });
+// towns: House Kit towns near, painted blocks further out, night lights from orbit (js/towns.js)
+let towns = null;
+const townsReady = import('./towns.js').then(m => { towns = m.createTowns({ THREE, scene, gen: planetGen, quality: tierId, finestSpacing: finest }); return towns; })
+  .catch(e => { errors.push('towns: ' + (e?.message || e)); console.error('planetkit towns', e); return null; });   // the Water Kit's sea goes here once it has landed (js/sea.js)
 const pathLine = (() => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(260 * 3), 3)); g.setDrawRange(0, 0);
   const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.75, depthWrite: false }));
@@ -329,6 +347,15 @@ function place(stream = true) {
   clouds.update(cam, t, cover);
   stars.material.uniforms.uPx.value = renderer.getPixelRatio();
   sea.update(cam, sunDir, t);
+  planetMat.uniforms.uCamAlt.value = Math.hypot(...cam) - P.radius;
+  if (stream) near.update(cam, t);
+  { // the crowns' light follows the day where the camera is (bright by day, moonlit by night)
+    const cl = Math.hypot(...cam), du = (cam[0] * sunDir.x + cam[1] * sunDir.y + cam[2] * sunDir.z) / cl, day = Math.min(1, Math.max(0, (du + 0.25) / 0.65));
+    near.light(sunDir, 4.4 * day, 1.1 * day + 0.12);
+  }
+  lines.update(cam, sunDir, t);
+  towns?.update(cam, sunDir, t);
+  wind.update?.(1 / 60);
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -416,9 +443,11 @@ async function start() {
   const warm = new THREE.Group();
   for (const t of [planet, moon]) { const m = t.warmMesh(); if (m) warm.add(m.clone()); }
   await shipView.ready;
+  await townsReady;
+  if (towns?.warm) await towns.warm(renderer, camera, scene);
   // the ship with its engine flames lit (hidden flames are not built until shown: they would stall the first burn)
   shipView.model?.group.userData.setFlame?.(1, 1);
-  warm.add(shipView.group.clone(), pathLine.line.clone());
+  warm.add(shipView.group.clone(), pathLine.line.clone(), near.crowns.clone(), ...lines.materials.map(m => new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m)));
   shipView.model?.group.userData.setFlame?.(0, 0);
   warm.add(sky.mesh.clone(), stars.clone(), ...clouds.layers.map(l => l.clone()));
   await warmShaders(renderer, warm, { camera, scene, into: ['screen'], shadows: false });
@@ -433,12 +462,28 @@ start().catch(e => { errors.push(String(e?.stack || e)); $('prep-text').textCont
 
 // ---------------------------------------------------------------- window.planetEye: tests and Claude drive it
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+/** Free camera looking north at the launch site's town from `alt` metres up, `pitch` down, the town in the middle. */
+function townView(alt, pitch) {
+  const town = spot.town; if (!town) return;
+  const f0 = fly.frame(town.dir.map(v => v * P.radius));
+  const back = alt / Math.tan(Math.max(0.05, -pitch));           // how far south of the town to stand
+  const k = back / P.radius;
+  const d = [town.dir[0] - f0.north[0] * k, town.dir[1] - f0.north[1] * k, town.dir[2] - f0.north[2] * k];
+  const l = Math.hypot(...d);
+  fly.place(d.map(v => v / l), alt);
+  // aim at the town itself (heading and pitch from where we stand)
+  const me = S.pos, t = town.dir.map(v => v * (P.radius + town.base));
+  const v = [t[0] - me[0], t[1] - me[1], t[2] - me[2]], vl = Math.hypot(...v), fr = fly.frame();
+  S.pitch = Math.asin((v[0] * fr.up[0] + v[1] * fr.up[1] + v[2] * fr.up[2]) / vl);
+  S.heading = Math.atan2(v[0] * fr.east[0] + v[1] * fr.east[1] + v[2] * fr.east[2], v[0] * fr.north[0] + v[1] * fr.north[1] + v[2] * fr.north[2]);
+  fly.apply();
+}
 async function settle(timeout = 60000) {
   const t0 = performance.now(); let calm = 0;
   while (performance.now() - t0 < timeout) {
     await nextFrame();
     if (paused) { place(); renderer.render(scene, camera); }        // paused: still build what this view needs
-    if (planet.settled() && moon.settled()) { if (++calm >= 6) return true; } else calm = 0;
+    if (planet.settled() && moon.settled() && near.settled() && !(towns?.stats?.building)) { if (++calm >= 6) return true; } else calm = 0;
   }
   return false;
 }
@@ -446,7 +491,9 @@ window.planetEye = {
   get ready() { return ready; },
   errors,
   tier: tierId,
-  state: () => ({ mode, alt: S.alt, ground: S.ground, heading: S.heading, pitch: S.pitch, hour, cover, ...stats(), settled: planet.settled() && moon.settled(), ship: flight.hud(), warp: lastWarp }),
+  town: () => spot.town && { ...spot.town, dir: spot.town.dir.slice() },
+  near: () => ({ ...near.stats, lines: { ...lines.stats }, towns: towns ? { ...towns.stats } : null }),
+  state: () => ({ mode, cam: S.pos.slice(), alt: S.alt, ground: S.ground, heading: S.heading, pitch: S.pitch, hour, cover, ...stats(), settled: planet.settled() && moon.settled(), ship: flight.hud(), warp: lastWarp }),
   /** The ship: { mode: 'ship' | 'camera', autopilot: 'orbit' | 'moon' | 'land' | null, stop, reset, warp: 0…4 (index), cam: { yaw, pitch, dist }, pause: true / false, hour, sunMoves } */
   ship(o = {}) {
     if (o.mode) setMode(o.mode);
@@ -467,6 +514,7 @@ window.planetEye = {
   view(o = {}) {
     auto = null;
     if (mode !== 'camera') setMode('camera');
+    if (o.town) { townView(o.alt ?? 2000, o.pitch ?? -0.4); if (o.hour != null) { hour = o.hour; sunDir.copy(sunAt(hour)); } showSky(); return; }
     if (o.spot != null) fly.place(findSpot(planetGen, P.seed + o.spot * 7919).dir, o.alt ?? S.alt);
     if (o.alt != null) fly.setAlt(o.alt);
     if (o.pitch != null) S.pitch = o.pitch;
@@ -483,10 +531,14 @@ window.planetEye = {
     const u = planetMat.uniforms;
     if (o.haze != null) u.uHaze.value = o.haze;
     if (o.sat != null) u.uSat.value = o.sat;
+    if (o.alb != null) u.uAlb.value = o.alb;
+    if (o.hazeFar != null) u.uHazeFar.value = o.hazeFar;
     if (o.sun != null) u.uSunLight.value = o.sun;
     if (o.amb != null) u.uAmbL.value = o.amb;
     if (o.exposure != null) renderer.toneMappingExposure = o.exposure;
     if (o.clouds != null) clouds.group.visible = o.clouds;
+    if (o.near != null) near.group.visible = o.near, near.hidden = !o.near;
+    if (o.fauna != null) near.fauna = o.fauna;
     return { haze: u.uHaze.value, sat: u.uSat.value, sun: u.uSunLight.value, amb: u.uAmbL.value, exposure: renderer.toneMappingExposure };
   },
   /** What the ground streaming is doing (for tests and debugging). */
@@ -508,7 +560,7 @@ window.planetEye = {
    * and compare each picture with the one before (a tiny grey copy). A pop is a step that changes the picture far more
    * than its neighbours. Returns every step's change (0 … 1) and the worst spike.
    */
-  async popScan({ from = 400000, to = 3, steps = 160, pitch = -0.25, w = 128, h = 72 } = {}) {
+  async popScan({ from = 400000, to = 3, steps = 160, pitch = -0.25, w = 128, h = 72, town = false } = {}) {
     paused = true;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const cx = cv.getContext('2d', { willReadFrequently: true });
@@ -517,9 +569,9 @@ window.planetEye = {
     S.pitch = pitch;
     for (let k = 0; k <= steps; k++) {
       const alt = Math.exp(Math.log(from) + (Math.log(to) - Math.log(from)) * k / steps);
-      fly.setAlt(alt); fly.apply();
+      if (town) townView(alt, -0.25 - 0.9 * Math.min(1, Math.log(alt / 100) / Math.log(4000))); else { fly.setAlt(alt); fly.apply(); }
       // build what this height needs (the camera stands still meanwhile, so this measures LOD changes, not streaming)
-      for (let i = 0; i < 400; i++) { place(); if (planet.settled() && moon.settled()) break; await new Promise(r => setTimeout(r, 10)); }
+      for (let i = 0; i < 1500; i++) { place(); if (planet.settled() && moon.settled() && near.settled() && !(towns?.stats?.building)) break; await new Promise(r => setTimeout(r, 10)); }
       clock.t += 1;                                      // new patches finish their grow-in
       place(); renderer.render(scene, camera);
       const g = grab();

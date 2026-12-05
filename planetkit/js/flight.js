@@ -18,9 +18,11 @@ export function createFlight({ env, site }) {
   const { sys } = env;
   const R = sys.planet.R;
   const groundR = (body, dir) => sys.bodies[body].R + env.ground[body](dir);
-  let ship = newShip({ body: 'planet', pos: site.dir.map(v => v * groundR('planet', site.dir)) });
+  // facing the site's heading (the launch site faces its town), the chase camera behind
+  const headingVec = dir => { const up = dir; let e = [up[2], 0, -up[0]]; const el = Math.hypot(...e) || 1; e = e.map(v => v / el); const n = [up[1] * e[2] - up[2] * e[1], up[2] * e[0] - up[0] * e[2], up[0] * e[1] - up[1] * e[0]]; const h = site.heading || 0; return [0, 1, 2].map(k => Math.cos(h) * n[k] + Math.sin(h) * e[k]); };
+  let ship = newShip({ body: 'planet', pos: site.dir.map(v => v * groundR('planet', site.dir)), heading: headingVec(site.dir) });
   const ctl = { throttle: 0, lift: 0, pitch: 0, yaw: 0, roll: 0, hold: null };
-  const cam = { yaw: Math.PI * 0.85, pitch: 0.28, dist: 34, look: null };   // around the ship, in its local frame; look: 'moon' | 'planet' = from behind the ship towards that body
+  const cam = { yaw: (site.heading || 0) + Math.PI * 0.92, pitch: 0.22, dist: 34, look: null };   // around the ship, in its local frame; look: 'moon' | 'planet' = from behind the ship towards that body
   let ap = null, apNext = 0, apOut = null, apGoal = null;
   let warpI = 0, steady = false, steadyNose = null;
   const ms = { pos: [0, 0, 0], vel: [0, 0, 0] };
@@ -114,6 +116,6 @@ export function createFlight({ env, site }) {
     startAutopilot, stopAutopilot, get autopilot() { return ap; },
     warpUp() { warpI = Math.min(WARPS.length - 1, warpI + 1); }, warpDown() { warpI = Math.max(0, warpI - 1); }, setWarp(i) { warpI = Math.max(0, Math.min(WARPS.length - 1, i)); },
     toggleSteady() { steady = !steady; steadyNose = rotate(ship.q, [0, 0, 1]); return steady; },
-    reset(dir = site.dir) { ship = newShip({ body: 'planet', pos: dir.map(v => v * groundR('planet', dir)), t: ship.t }); stopAutopilot(); },
+    reset(dir = site.dir) { ship = newShip({ body: 'planet', pos: dir.map(v => v * groundR('planet', dir)), heading: headingVec(dir), t: ship.t }); stopAutopilot(); },
   };
 }

@@ -17,6 +17,8 @@ import { createNear } from './near.js';
 import { createForest } from './forest.js';
 import { createOnFoot } from './onfoot.js';
 import { createLakes } from './lakes.js';
+import { createMulti } from './multi.js';
+import { worldFingerprint } from './netcodec.js';
 import { createCrossings } from './crossings.js';
 import { createLines } from './lines.js';
 import { nodeSize } from './sphere.js';
@@ -133,7 +135,14 @@ const heroReady = import('./hero.js').then(async m => { const h = m.createHero({
   .catch(e => { console.warn('planetkit hero', e?.message || e); return null; });
 const foot = createOnFoot({ THREE, scene, camera, fly, gen: planetGen, moonGen, BODIES, planet, moon, near, towns: () => towns, crossings: () => crossings, flight, quality: tierId, tier, hero: null });
 const footIn = { look: [0, 0], zoom: 1, jumpQueued: false, runHeld: false };
-let footAuto = null, footLog = null;
+// playing together (M5): rooms, the room's clock, the others' ships and travellers (js/multi.js, js/net.js)
+let multi = null;
+try {
+  const fp = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen }).fp;
+  const makeHero = async () => { const m = await import('./hero.js'); const h = m.createHero({ THREE, scene, quality: tierId === 'high' ? 'medium' : 'low' }); await h.ready; await h.warm(renderer, camera, scene); return h; };
+  multi = createMulti({ THREE, scene, flight, foot, shipView, makeHero, quality: tierId, sys: flight.sys || env.sys, fingerprint: fp, el: { box: $('mp'), status: $('mp-status'), create: $('mp-create'), join: $('mp-join'), input: $('mp-code'), inRoom: $('mp-in'), outRoom: $('mp-out'), code: $('mp-codebig'), qr: $('mp-qr'), link: $('mp-link'), copy: $('mp-copy'), list: $('mp-list'), leave: $('mp-leave') } });
+} catch (e) { console.warn('planetkit: playing together is not available', e?.message || e); }
+let footAuto = null, footLog = null, lastLanded = null;
 const localAxesOf = p => { const l = Math.hypot(...p), up = p.map(v => v / l); let n = [-up[1] * up[0], 1 - up[1] * up[1], -up[1] * up[2]]; const nl = Math.hypot(...n) || 1; n = n.map(v => v / nl); return { up, north: n, east: [n[1] * up[2] - n[2] * up[1], n[2] * up[0] - n[0] * up[2], n[0] * up[1] - n[1] * up[0]] }; };
 const pathLine = (() => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(260 * 3), 3)); g.setDrawRange(0, 0);
@@ -227,8 +236,8 @@ function setMode(m) {
 }
 for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => setMode(b.dataset.mode));
 function footToggle() {
-  if (mode === 'walk' && foot.canBoard()) { foot.board(); setMode('ship'); }
-  else if (mode === 'ship' && foot.canLeave()) { foot.leave(clock.t); setMode('walk'); }
+  if (mode === 'walk' && foot.canBoard()) { foot.board(); setMode('ship'); multi?.event('boarded'); }
+  else if (mode === 'ship' && foot.canLeave()) { foot.leave(clock.t); setMode('walk'); multi?.event('left-ship'); }
 }
 $('foot-btn').addEventListener('click', footToggle);
 addEventListener('keydown', e => { if (e.target.closest('input, select, textarea')) return; if (e.code === 'KeyF') footToggle(); if (e.code === 'Space' && mode === 'walk') footIn.jumpQueued = true; });
@@ -250,7 +259,7 @@ $('ap-land').addEventListener('click', () => { setMode('ship'); if (!flight.ship
 $('ap-stop').addEventListener('click', () => { flight.stopAutopilot(); shipIn.throttle = 0; });
 $('warp-up').addEventListener('click', () => flight.warpUp());
 $('warp-down').addEventListener('click', () => flight.warpDown());
-$('ship-reset').addEventListener('click', () => { flight.reset(); shipIn.throttle = 0; setMode('ship'); });
+$('ship-reset').addEventListener('click', () => { multi?.event('reset'); flight.reset(); shipIn.throttle = 0; setMode('ship'); });
 $('thr').addEventListener('input', e => { shipIn.throttle = Number(e.target.value); if (flight.autopilot) flight.stopAutopilot(); });
 const liftBtn = $('lift-btn');
 liftBtn.addEventListener('pointerdown', e => { e.preventDefault(); shipIn.liftHeld = 1; liftBtn.classList.add('on'); });
@@ -447,6 +456,12 @@ function place(stream = true) {
     if (stream && !starting) tm('forest', () => forest.update(cam, sunDir, day, t)); else forest.mesh.visible = false;
   }
   if (starting) return;                // the first view: only the ground (its patches get the whole machine)
+  if (multi) tm('net', () => {
+    multi.update(cam, mode);
+    // no time speed-up in a room (owner): the buttons go grey
+    for (const id of ['warp-up', 'warp-down']) $(id).disabled = multi.inRoom;
+    const l = flight.ship.landed; if (l !== lastLanded) { if (lastLanded != null) multi.event(l ? 'landed' : 'took-off'); lastLanded = l; }
+  });
   tm('lines', () => lines.update(cam, sunDir, t));
   tm('towns', () => towns?.update(cam, sunDir, t, { player: mode === 'walk' && foot.state && foot.body === 'planet' ? foot.state.pos : null }));
   if (stream) tm('crossings', () => crossings?.update(cam, sunDir, t));
@@ -564,7 +579,8 @@ async function start() {
   warm.add(sky.mesh.clone(), stars.clone(), ...clouds.layers.map(l => l.clone()));
   await warmShaders(renderer, warm, { camera, scene, into: ['screen'], shadows: false });
   bar.style.width = '100%';
-  starting = false; firstViewMs = performance.now();          // since the page opened
+  starting = false; firstViewMs = performance.now();
+  multi?.autoJoin();          // since the page opened
   $('prep').classList.add('gone');
   setTimeout(() => $('prep').hidden = true, 700);
   ready = true;
@@ -607,6 +623,8 @@ window.planetEye = {
   tier: tierId,
   town: () => spot.town && { ...spot.town, dir: spot.town.dir.slice() },
   nearDraws: () => near.draws(),
+  /** Playing together: make / join / leave a room, its state (players, bytes per second, the others drawn). */
+  net: { create: () => multi?.create().then(r => r && { code: r.code }), join: code => multi?.join(code).then(r => r && { code: r.code }), leave: () => multi?.leave(), state: () => multi?.state || null },
   /** The ship's direction from its body's centre (unit). */
   shipPos: () => { const q = flight.ship.p, l = Math.hypot(...q); return q.map(v => v / l); },
   /** On foot (M4): step out / board, the walker's state, a scripted walk to a spot (unit dir), the per-metre log. */
@@ -618,7 +636,7 @@ window.planetEye = {
     log(on = true) { if (on) footLog = { rows: [], last: null }; const out = footLog; if (!on) footLog = null; return out?.rows; },
     jump() { footIn.jumpQueued = true; },
     /** Stand somewhere else (tests: skip the long walks). */
-    place(dir, heading = 0) { if (!foot.walker) return false; foot.walker.place(dir, heading, clock.t); return true; },
+    place(dir, heading = 0) { if (!foot.walker) return false; multi?.event('reset'); foot.walker.place(dir, heading, clock.t); return true; },
     debug: () => { const s = foot.state; if (!s) return null; const near0 = near.colliders(s.pos, 3).length, tw = towns?.colliders ? towns.colliders(s.pos.map(v => v / Math.hypot(...s.pos)), 3).length : -1, cr = crossings?.colliders ? crossings.colliders(s.pos, 3).length : -1; return { near: near0, towns: tw, crossings: cr, auto: footAuto && { t: footAuto.t, far: footAuto.lastFar } }; },
     hero: () => hero?.stats || null,
   },

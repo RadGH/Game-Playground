@@ -1,16 +1,16 @@
 # Planet Kit — one seamless planet, from your feet to orbit
 
-**Status:** experiment, M4 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
-skyship that flies to Ossel and lands (M2), the kits at ground level (M3, M3.5), and now **on foot**: land, step out as a
-Tabard traveller and walk anywhere — on exactly the ground that is drawn, round trees, rocks, houses, castle walls and
-bridge parapets, over Net Kit bridges, wading and swimming in rivers, lakes and the sea — then board and take off.
-Brooks, streams and lakes in the planet pass (fords, stepping stones, timber bridges); Tabard townsfolk near you.
-Plan for all of it: [PLAN.md](PLAN.md).
-**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/).
-**Next:** M5 — multiplayer (PLAN.md §3).
-**Parked:** M5–M6 (PLAN.md §3); open: the desktop near-ground cost (~11 ms, not under 9), no climbing / board animation
-(Tabard has none), the Biome Kit's painted ground near the camera. Not a game yet: no ☰ menu, What's new or accounts
-on purpose.
+**Status:** experiment, M5 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
+skyship (M2), the kits at ground level (M3, M3.5), on foot as a Tabard traveller (M4), and now **playing together**: make
+a room, share its code / link / QR, and fly, land and walk with the others — their ships and travellers drawn smoothly,
+on one shared world clock, with no time speed-up in a room (the owner's rule) and the **cruise drive** taking the
+autopilot to Ossel in ~42 minutes instead of ~7 hours. Plan for all of it: [PLAN.md](PLAN.md).
+**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/). For rooms,
+start the room server first: `node planetkit/server/server.mjs` (ports 8700 ws / 8701 wss; local only, not deployed).
+**Next:** M6 — polish and look (PLAN.md §3).
+**Parked:** M6 (PLAN.md §3); open: the desktop near-ground cost (~11 ms, not under 9), no climb / board animation, the room
+server has no package.json of its own yet (it borrows Oathwild's `ws`), no reconnect by itself, the fingerprint covers
+the generator only. Not a game yet: no ☰ menu, What's new or accounts on purpose.
 
 Owner, 2026-12-04: *"set up an experiment … a truly seamless transition from ground, atmosphere, low orbit, space. Like
 No Man's Sky and Kerbal Space Program. No current plan for a game using this system, but it's something I want to nail
@@ -80,6 +80,31 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
 - **Look:** the land from orbit keeps its colour (richer biome colours, lighter haze from high up); the night side has
   a cool moonlight fill and a faint night sky instead of black.
 - **Water:** the ship splashes down, floats and bobs on a gentle swell, and takes off from the water (`js/sim/env.js`).
+
+## What M5 adds (playing together, 2026-12-05)
+
+- **Rooms** (helper: `server/server.mjs` + `server/hub.mjs`, `js/net.js`, `js/netcodec.js`; README "Multiplayer (M5)"
+  below): **Play together** in the side panel — **Make a room** (a 4-letter code, an invite link `…/planetkit/?room=CODE`
+  and its QR) or type a code and **Join**; opening an invite link joins after the first view. The server keeps the room's
+  clock (the moon stands where everyone sees it), checks every state (known bodies, speeds, no jumps, no time speed-up)
+  and sends each player the others at 20 / 5 / 1 updates a second or a map dot every 15 s, by distance AND height.
+  A generator fingerprint must match (same seed, same world).
+- **The others** (`js/remote.js`, `js/multi.js`): their ships (the painted ship) and, on foot, their Tabard travellers
+  with the walk / run / swim clips at their speed, ~120 ms behind for smooth motion, a name tag over each; a walker's
+  ship stays where it was left. Landing, taking off, stepping out and boarding are sent as events.
+- **No time speed-up in a room** (owner): the speed-up buttons go grey and the flight is held at 1× (the server refuses
+  more too).
+- **The cruise drive** (`js/sim/autopilot.js`, `data/bodies.json` `ship.cruiseAccel` 19.6 = 2 g): to the moon the
+  autopilot now pushes steadily all the way — round the planet first if the moon is behind it, faster half way, slower
+  the other half, holding against gravity — and arrives nearly at rest 60 km over Ossel, then lands as before: **~42
+  minutes across, ~52 minutes pad to moon** (was ~7 hours of coasting). Alone, time may still run 25× faster on the way;
+  in a room it doesn't. `cruiseAccel: 0` brings back the old path.
+- **The walk run** now stops in the middle of the nearest real bridge deck (not a ford) for its picture
+  (`m5walk-desktop-05-on-bridge.png`).
+
+## M5 results (2026-12-05)
+
+M5_RESULTS
 
 ## What M4 adds (on foot, 2026-12-05)
 
@@ -463,6 +488,10 @@ No fal.ai money was spent.
 | `js/onfoot.js` | on foot on the page: step out / board, the hero, the third-person camera |
 | `js/hero.js` | the player's Tabard body and its clips by speed (helper) |
 | `js/lakes.js` | lakes near the camera, drawn by the Water Kit (helper) |
+| `js/multi.js`, `js/remote.js` | playing together on the page: the room panel, the room's clock, the others' ships and travellers |
+| `js/net.js`, `js/netcodec.js`, `server/` | the room client, the shared codec, the room server (helper) |
+| `tools/together.mjs` | two players in one room (desktop + phone-sized): fly, land, walk, see each other |
+| `tools/netsoak.mjs` | bots in a room: bytes per second per player at each height (helper) |
 | `tools/walk.mjs` | the on-foot run: step out → town → over a bridge → river → sea → back → board → take off |
 | `tools/hero.mjs` | the hero's clips on a flat ground (helper) |
 | `data/bodies.json` | planet and moon: radius, seed, relief, air, clouds, orbit |
@@ -538,3 +567,69 @@ trim (fewer triangles near the ground or a cheaper ground haze).
 
 3D simplex noise in the cloud shader: Ian McEwan, Ashima Arts and Stefan Gustavson, webgl-noise (MIT licence). The
 CPU noise (`js/noise.js`) is our own version of Stefan Gustavson's public-domain simplex noise. Everything else is ours.
+
+## Multiplayer (M5)
+
+**Start the server** (off by default, like every game server; nothing is saved, rooms live in memory):
+`node planetkit/server/server.mjs` → `ws://<this PC>:8700/ws`. Add `--https-port 8701` for the https pages on the LAN
+(the playground's self-signed certificate in `tools/certs/`). Ports **8700** (ws) / **8701** (wss); 8702 / 8703 kept for
+a stable copy. `GET /healthz` → ok, `GET /status` → rooms, players and bytes per second per player. It borrows the `ws`
+package from Oathwild's `node_modules` (Planet Kit has none of its own).
+
+**Rooms:** make a room → a 4-letter code (no I / O); others join by the code, the invite link
+`…/planetkit/?room=CODE` or its QR picture (`net.qrSvg()`, the shared QR helper). Up to 16 players, each with a name and
+a colour. A dropped player keeps their seat for a minute (same id when they come back).
+
+**The world clock is the server's.** Each room has one sim time (it starts at the host's time when the room is made);
+the moon is where that time puts it, for everyone. **No time speed-up in a room**: the page hides it, the client refuses
+to send it and the server refuses any state that asks for it. Long trips use the cruise drive.
+
+**What is sent:** the seed is not even sent — every page and the server run the same generator, and the first message
+carries the page's **world fingerprint** (heights at 16 fixed directions on Tellmor and Ossel, to the centimetre, plus the
+seeds); a different world is refused with a plain message. After that only players travel: each page sends its own
+state (ship: body, position, velocity, pose, throttle / lift, landed, afloat; on foot: position, heading, speed, run /
+air / swim / wade) up to 20 times a second, and **only what changed** (whole numbers: cm, cm/s; moves as differences
+from the last one). The server checks each one (known body, inside the world, not faster than anything can go, not
+further than its speed allows since the last — a `reset` event allows one jump) and passes events on (boarded, landed,
+splash …).
+
+**Interest by distance and height** (`tierFor` in `js/netcodec.js`; distances between world positions, the moon where
+the room's clock puts it; heights widen the rings up to 100 km):
+
+| Tier | How often | When |
+|---|---|---|
+| near | 20 a second | closer than 2 km + half the higher one's height |
+| mid | 5 a second | closer than 25 km + 2 × height |
+| far | once a second | closer than 400 km + 5 × height, or both above the air (every ship in orbit sees every other) |
+| dot | every 15 s, to 100 m | everyone else (for the map) |
+
+A page nobody sees closely is told to send slower (`rate`). Others are drawn ~120 ms in the past on the server's clock
+(far tiers further back), smoothly across the planet → moon boundary, never blended through a teleport, carried on along
+their speed for at most 0.25 s when a message is late.
+
+**Bandwidth** (`node planetkit/tools/netsoak.mjs --seconds 30`, 16 bots in one room, bytes per second per player,
+"wire" = what crossed the network after compression):
+
+| Group | down | up | wire down | wire up |
+|---|---|---|---|---|
+| ground (4 walkers + a landed ship near the pad) | 3.3 KB | 0.5 KB | 1.0 KB | 0.6 KB |
+| climbing pad → orbit | 1.6 KB | 0.3 KB | 0.6 KB | 0.4 KB |
+| 50 km up (3 ships, 1.5 km/s) | 2.5 KB | 0.9 KB | 0.7 KB | 1.0 KB |
+| 100 km orbit (3 ships + 1 far side) | 2.1 KB | 0.9 KB | 0.6 KB | 1.0 KB |
+| at Ossel (2 ships in orbit + a walker) | 1.5 KB | 0.8 KB | 0.4 KB | 0.9 KB |
+
+**Using it from the page** (`js/net.js`):
+`const net = createNet({ url: defaultUrl(), name, colour, fingerprint: worldFingerprint(BODIES, { makePlanetGen,
+makeMoonGen }).fp, moonState: sys.moonState })` → `await net.create({ st: flight.ship.t })` or `await net.join(code)`
+(`roomFromUrl()` reads `?room=`) → every frame `net.send(state)`, set `ship.t` from `net.serverTime()`, draw
+`net.others()` (each `{ id, name, colour, tier, state }`, `state.world` planet-centred) and `net.blips` on the map;
+`net.event('boarded')`, `net.on('join' | 'leave' | 'event' | 'error', fn)`, `net.stats` (bytes per second, round trip).
+
+**Tests:** `node --test planetkit/tests/net.test.mjs` (11): the codec, delta rows over a long random flight, drawing
+between snapshots (halfway, across the moon's sphere, a teleport, the carry-on cap), the tiers, the message checker,
+the hub on a fake clock (rooms, the clock, warp, speed checks, a reset jump, a walker riding along on Ossel, the rates
+per tier, dots), and a real server with two real clients (see each other, warp and a wrong world refused, bandwidth).
+
+**Not yet:** the server does not fly the ships itself (each page runs its own sim and the server checks the result);
+the fingerprint covers the generator, not the planet pass (rivers / towns); public room list; host tools (remove a
+player); the page wiring (lobby, QR box, other ships and travellers drawn) is the next step.

@@ -11,7 +11,7 @@ export const PHASE_WORDS = {
   liftoff: 'Lifting off', ascent: 'Climbing to orbit', 'coast-ap': 'Coasting up to the top of the climb', circularize: 'Rounding out the orbit',
   orbit: 'In orbit', 'wait-phase': 'Waiting for the moon to line up', transfer: 'Burning for the moon', 'coast-moon': 'Coasting to the moon',
   correct: 'Aiming the pass over the moon', 'coast-pe': 'Falling towards the moon', capture: 'Braking into orbit round the moon',
-  deorbit: 'Leaving orbit', land: 'Coming in to land', landed: 'Landed', missed: 'Missed the moon',
+  cruise: 'Cruise drive to the moon', deorbit: 'Leaving orbit', land: 'Coming in to land', landed: 'Landed', missed: 'Missed the moon',
 };
 
 export function createFlight({ env, site }) {

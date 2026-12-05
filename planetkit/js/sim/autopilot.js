@@ -122,7 +122,7 @@ export function createAutopilot(env, { goal = 'moon', orbitAlt = 100000, cruise 
       const acc = add(hold, steer);
       info = `${Math.round(dist / 1000)} km to go · ${Math.round(len(vrel))} m/s`;
       // (alone, time may still run faster on the way — 25×; in a shared room the server keeps it at 1×)
-      return out({ throttle: Math.min(1, len(acc) / cfg.mainAccel), hold: { nose: norm(acc), rate: 1.5 } }, 0.05, dist > 300000 ? 25 : 1, { dist });
+      return out({ throttle: Math.min(1, len(acc) / cfg.mainAccel), hold: { nose: norm(acc), rate: 1.5 } }, dist > 300000 ? 0.5 : 0.05, dist > 300000 ? 25 : 1, { dist });
     }
     if (phase === 'wait-phase') {
       // the moon must lead the ship by (180° − how far it moves during the ~7 h trip)

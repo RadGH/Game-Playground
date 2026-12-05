@@ -367,7 +367,7 @@ Time to draw one frame, the graphics card waited for (old blade field / tuft cir
 | Where | High | Medium | Low | Phone-sized Low |
 |---|---|---|---|---|
 | Biome Kit page, meadow from the ground | 6.9 → 5.8 ms | 5.5 → 5.4 | 4.6 → 4.5 | 4.2 → 4.3 |
-| Oathwild meadow at the game camera (world pass) | 10.8 → 11.1 | — | — | 11.5 → 10.4 |
+| Oathwild open meadow at the game camera (world pass) | 10.4 → 11.0 | — | — | 8.1 → 8.5 |
 | Oathwild forest edge / wide view | 9.2 → 9.9 / 11.3 → 11.2 | — | — | 5.4 → 5.9 / 8.7 → 8.3 |
 | Planet Kit on foot (desktop Medium, into town) | — | 11.5 → 12.8 | — | no cover on Low (as before) |
 

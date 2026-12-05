@@ -53,7 +53,7 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
   // the field: a Biome Kit place, its trees and rocks kept to the edges (nothing inside the formations)
   const keepOut = (x, z) => Math.abs(z) < T.fieldGap / 2 + 40 && Math.abs(x) < span / 2 - 10;
   const plan = planBiome(BIOME_OF[terrain] || 'meadow', { size: span + 120, seed, keep: (x, z) => !keepOut(x, z), density: quality === 'phone' ? 0.5 : 0.8 });
-  const land = await buildBiome(plan, { quality: quality === 'phone' ? 'low' : 'medium', ground: true, grass: quality !== 'phone' });
+  const land = await buildBiome(plan, { quality: quality === 'phone' ? 'low' : 'medium', ground: true, grass: false });   // no tall grass: it hid whole ranks
   scene.add(land.group || land);
 
   // ------------------------------------------------------------------ armies

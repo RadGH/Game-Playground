@@ -1,0 +1,88 @@
+[
+ {
+  "device": "desktop",
+  "steps": [
+   [
+    "title",
+    2681
+   ],
+   [
+    "W rides north (z falls)",
+    {
+     "z0": 6,
+     "z1": -16,
+     "ok": true
+    }
+   ],
+   [
+    "battle load ms",
+    10909
+   ],
+   [
+    "battle state",
+    {
+     "x": 0.11682030638387131,
+     "z": -35.30146140185085,
+     "yaw": 0,
+     "hp": 420,
+     "max": 420,
+     "alive": true,
+     "mana": 80,
+     "maxMana": 80,
+     "cds": [
+      0,
+      0,
+      0
+     ],
+     "maxCds": [
+      2.5,
+      10,
+      9
+     ],
+     "costs": [
+      10,
+      19,
+      16
+     ],
+     "basicCd": 0,
+     "dodgeCd": 0,
+     "casting": 0,
+     "mounted": true
+    }
+   ],
+   [
+    "big battle load ms",
+    12268
+   ],
+   [
+    "frames at 600",
+    {
+     "fps": 137.52320704118827,
+     "frameMs": 7.271499999999996,
+     "p95Ms": 12.19999999999709,
+     "cpuMs": 6.998499999890725,
+     "cpuP95": 11.800000011920929,
+     "draws": 297,
+     "triangles": 1384334,
+     "near": 10,
+     "mid": 171,
+     "far": 240
+    }
+   ]
+  ],
+  "frames": {
+   "fps": 137.52320704118827,
+   "frameMs": 7.271499999999996,
+   "p95Ms": 12.19999999999709,
+   "cpuMs": 6.998499999890725,
+   "cpuP95": 11.800000011920929,
+   "draws": 297,
+   "triangles": 1384334,
+   "near": 10,
+   "mid": 171,
+   "far": 240
+  },
+  "soldiers": 601,
+  "errors": []
+ }
+]

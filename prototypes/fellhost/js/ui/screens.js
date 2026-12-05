@@ -151,7 +151,7 @@ export function createScreens(app) {
         win.data.sel ||= {};
         if (tab === 'hire') return hireTab(body, t, win);
         if (tab === 'train') return trainTab(body, win);
-        if (tab === 'company') return rosterHtml(true);
+        if (tab === 'company') { body.innerHTML = rosterHtml(true); wire(body, { mount: () => { app.company.hero.mount = app.company.hero.mount === false; app.saveNow(); win.render(); } }); return; }
         return spoilsTab(body, win);
       },
       foot: (f, win) => {
@@ -204,7 +204,7 @@ export function createScreens(app) {
         <div class="fh-compare">${troopCard(from, `${fmt(s.n)} in your company`)}<span class="fh-arrow" aria-hidden="true">→</span>${troopCard(to, '', compareLine(from, to))}</div>
         <p>Each one needs <b>${fmt(q.xpEach)}</b> experience and <b>${fmt(q.silverEach)}</b> silver. ${q0.max ? `You can train <b>${fmt(q0.max)}</b> now.` : ''}</p>
         <div class="fh-row fh-qty"><button type="button" class="fh-btn fh-small" data-q="-1">−1</button><b class="fh-qty-n">${fmt(n)}</b><button type="button" class="fh-btn fh-small" data-q="1">+1</button><button type="button" class="fh-btn fh-small fh-ghost" data-q="max">Most</button></div>
-        <button type="button" class="fh-btn fh-primary" data-act="train" ${q.ok ? '' : 'disabled'}>Train ${fmt(q.n || n)} for ${fmt(q.silver)} silver</button>
+        <button type="button" class="fh-btn fh-primary" data-act="train" ${q.ok ? '' : 'disabled'}>Train ${fmt(q.n || n)} for ${fmt((q.n || n) * q.silverEach)} silver</button>
         ${q.ok ? '' : `<p class="fh-bad">${esc(q.why || '')}</p>`}
       </div></div>`;
     body.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { win.data.from = b.dataset.from; win.data.to = null; win.data.n = null; win.render(); });

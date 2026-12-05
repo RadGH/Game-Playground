@@ -211,3 +211,10 @@ section.fh-results { position: absolute; inset: 0; overflow-y: auto; overscroll-
 .fh-res-grid > .fh-sec { padding: 14px; border-radius: 14px; background: var(--fh-panel); border: 1px solid var(--fh-line); }
 .fh-res-go { display: flex; justify-content: center; }
 @media (min-width: 900px) { .fh-res-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+
+/* ---------------------------------------------------------------- fixes after the first browser look */
+[hidden] { display: none !important; }
+section.fh-create.fh-screen { background: transparent; }
+.fh-train-list { align-content: start; }
+.fh-create-view { background: transparent; }
+.fh-title-small .wn-open { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--fh-line); background: linear-gradient(#3a3022, #2c241a); color: var(--fh-ink); font: 700 15px var(--fh-font); cursor: pointer; }

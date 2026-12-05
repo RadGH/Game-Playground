@@ -77,7 +77,7 @@ const app = {
   get quality() { return qualityNow(); },
   device: touchDevice ? 'touch' : 'keys',
   sound(id) { if (settings.sound) sfx?.cue(id); },
-  toast(text, kind = '', ms) { toasts.toast(text, kind, ms); },
+  toast(text, kind = "", ms) { toasts(text, kind, ms); },
   hint(id) { if (app.device === 'touch') return ''; let t = app.mode === 'battle' ? 'battle' : 'map'; if (!(id in keys[t])) t = t === 'map' ? 'battle' : 'map'; if (!(id in keys[t])) return ''; return bindings[t].hint(keys[t], id, app.device === 'pad' ? 'pad' : 'keys'); },
   pause(on) { app.paused = !!on || windows.count() > 0; },
   bannerColor: f => FACTIONS[f]?.colors?.primary || '#c22c33',
@@ -115,7 +115,7 @@ app.toTitle = async () => {
   // the painted map turning slowly behind the title
   const seed = loadSave()?.world?.seed || 1;
   if (!app.company) { app.world = newWorld(seed, R.world); app.map = worldMap(seed, R.world); }
-  try { mapPlay = await createMapPlay(app, { progress: bootSay }); mapPlay.backdrop = true; } catch (e) { console.warn('[fellhost] map backdrop', e); }
+  try { const mp = await createMapPlay(app, { progress: bootSay }); mp.backdrop = true; mp.seed = app.map.seed; if (app.mode === 'title' && !mapPlay) mapPlay = mp; else mp.dispose(); } catch (e) { console.warn('[fellhost] map backdrop', e); }
 };
 app.continueGame = async () => { const s = loadSave(); if (!s) return; loadGame(s); await app.toMap(); };
 app.newCompanyScreen = async () => {
@@ -133,7 +133,7 @@ app.beginCompany = async st => {
   app.toast(`${app.company.name}'s company rides out from ${app.map.towns.find(t => t.id === app.world.lastTown)?.name}`, 'good', 3500);
 };
 app.toMap = async () => {
-  if (mapPlay?.backdrop) { mapPlay.backdrop = false; }
+  if (mapPlay?.backdrop && mapPlay.seed === app.map.seed) { mapPlay.backdrop = false; }
   else { stopModes(); screens.loading('Unrolling the map', 0.1); mapPlay = await createMapPlay(app, { progress: (t, p) => screens.loading(t, p) }); }
   if (battle) { battle.dispose(); battle = null; }
   app.mode = 'map'; app.map3d = mapPlay.view;

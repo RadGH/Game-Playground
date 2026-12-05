@@ -58,7 +58,8 @@
     }
   },
   "grass": {
-    "_doc": "radius = metres round the camera, spacing = metres between tufts, blades per tuft; none on a surface that is not grass.",
+    "_doc": "radius / spacing set the Foliage setting's scale (Sparse … Lush packs the plants closer); blades = the old tuft circle (?oldgrass=1). cover (K11): the Biome Kit ground cover — the plant mix (biomekit/data/groundcover.json mixes) for the grass, wild grass, forest floor and marsh splat channels, how thick each grows (dens), its tone, and scale (plant height × this: loot and small foes stay visible); the distance layers per quality are the Biome Kit's tiers.",
+    "cover": { "scale": 0.8, "mixes": ["meadow", "wildgrass", "woodland", "wet"], "dens": [1, 1, 0.45, 0.6], "tone": [[1, 1, 1], [1.02, 1, 0.94], [0.92, 0.98, 0.9], [0.95, 1, 0.92]] },
     "low": { "radius": 18, "spacing": 0.95, "blades": 5 },
     "medium": { "radius": 27, "spacing": 0.8, "blades": 6 },
     "high": { "radius": 38, "spacing": 0.66, "blades": 7 }

@@ -536,7 +536,7 @@ function paintGround(geo, map) {
 function plantList(map, groundY, R, phone, inTown) {
   const out = [];
   const sp = OW_LOOK.tree.spacing[phone ? 'phone' : 'desktop'];
-  const clearOf = (x, z, pad) => !onRoad(map, x, z, 3) && !onRiver(map, x, z, 3) && !inTown(x, z, pad) && dist(x, z, map.lake.x, map.lake.z) > map.lake.r + 3;
+  const clearOf = (x, z, pad) => !onRoad(map, x, z, 5) && !onRiver(map, x, z, 3.5) && !inTown(x, z, pad) && dist(x, z, map.lake.x, map.lake.z) > map.lake.r + 3;
   const [h0, h1] = OW_LOOK.tree.h, [g0, g1] = OW_LOOK.tree.giant;
   const pick = (list) => { let s = 0; for (const [, w] of list) s += w; let r = R() * s; for (const [id, w] of list) if ((r -= w) <= 0) return id; return list[0][0]; };
   for (const f of map.forests) {
@@ -721,7 +721,7 @@ function roadsGeometry(map, groundY, deckY) {
         const x = p[0] + nx * w * s, z = p[1] + nz * w * s;
         pos.push(x, deck ?? groundY(x, z) + lift, z); uv.push((s + 1) / 2, along / (rd.w * 1.6));
       }
-      if (row > 0) for (let k = 0; k < 4; k++) { const a0 = base - 5 + k, b0 = base + k; idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }
+      if (row > 0) for (let k = 0; k < 4; k++) { const a0 = base - 5 + k, b0 = base + k; idx.push(a0, a0 + 1, b0, a0 + 1, b0 + 1, b0); }   // (wound to face up: the old strips faced down and were culled — nobody saw them)
       row++;
     }
   }

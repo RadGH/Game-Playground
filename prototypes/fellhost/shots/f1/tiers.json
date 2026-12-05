@@ -1,0 +1,89 @@
+[
+ {
+  "device": "desktop",
+  "rows": [
+   {
+    "dist": 5,
+    "drawn": 0.183,
+    "mid": 0.1824,
+    "ratio": 1.003,
+    "near": 5,
+    "midN": 130,
+    "far": 0,
+    "blend": 0,
+    "tiers": {
+     "near": 5,
+     "mid": 130,
+     "far": 0
+    }
+   },
+   {
+    "dist": 9,
+    "drawn": 0.1655,
+    "mid": 0.1656,
+    "ratio": 1,
+    "near": 5,
+    "midN": 156,
+    "far": 0,
+    "blend": 0,
+    "tiers": {
+     "near": 5,
+     "mid": 156,
+     "far": 0
+    }
+   },
+   {
+    "dist": 15,
+    "drawn": 0.1118,
+    "mid": 0.1118,
+    "ratio": 1,
+    "near": 5,
+    "midN": 199,
+    "far": 0,
+    "blend": 0,
+    "tiers": {
+     "near": 5,
+     "mid": 199,
+     "far": 0
+    }
+   },
+   {
+    "dist": 30,
+    "drawn": 0.0415,
+    "mid": 0.0415,
+    "ratio": 1,
+    "near": 5,
+    "midN": 220,
+    "far": 0,
+    "blend": 0,
+    "tiers": {
+     "near": 5,
+     "mid": 220,
+     "far": 0
+    }
+   },
+   {
+    "moving": {
+     "frames": 240,
+     "fading": 235,
+     "maxFading": 5,
+     "assigned": 1195,
+     "deadPose": 0,
+     "ratios": [
+      1,
+      1,
+      1,
+      1.001,
+      1.002,
+      1.001,
+      1.003,
+      1.002
+     ],
+     "fadingShare": 0.197,
+     "minRatio": 1
+    }
+   }
+  ],
+  "errors": []
+ }
+]

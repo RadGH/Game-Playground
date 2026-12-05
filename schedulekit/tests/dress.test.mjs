@@ -34,3 +34,23 @@ test('a market town roster is dressed by job, the same way every time', () => {
   const outfits = new Set(roster.map(n => dressFor(n, W, I).outfit));
   assert.ok(outfits.size >= 8, `${outfits.size} different outfits among ${roster.length} people`);
 });
+
+test('a 100-person town is varied: no outfit, hat or outfit + colour takes too big a share (P3e)', () => {
+  for (const preset of ['market-town', 'farming-village', 'farmstead', 'frontier-outpost']) for (const seed of [1, 2, 3]) {
+    const town = createTown(townFromSettlement(planSettlement(preset, STYLES, PRESETS, { seed })));
+    const roster = makeRoster(town, DATA, { seed, count: 100 });
+    const outfit = {}, hat = {}, pair = {}, bump = (m, k) => (m[k] = (m[k] || 0) + 1);
+    for (const npc of roster) {
+      const d = dressFor(npc, W, I, { sex: npc.seed % 2 ? 'male' : 'female' });
+      bump(outfit, d.outfit); bump(pair, d.outfit + ' ' + d.colour);
+      const h = d.items.find(x => I.items[x]?.slot === 'head'); if (h) bump(hat, h);
+    }
+    const n = roster.length, top = m => Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+    const [o, on] = top(outfit), [h, hn] = top(hat), [p, pn] = top(pair);
+    assert.ok(on / n <= 0.15, `${preset} #${seed}: ${o} on ${on} of ${n}`);
+    assert.ok(hn / n <= 0.15, `${preset} #${seed}: ${h} on ${hn} of ${n}`);
+    assert.ok(pn / n <= 0.08, `${preset} #${seed}: ${p} on ${pn} of ${n}`);
+    assert.ok((hat.hat_town_coif || 0) / n <= 0.1, `${preset} #${seed}: linen coif on ${hat.hat_town_coif} of ${n}`);
+    assert.ok(Object.keys(outfit).length >= 12, `${preset} #${seed}: only ${Object.keys(outfit).length} outfits`);
+  }
+});

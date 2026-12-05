@@ -1,5 +1,5 @@
 {
- "_doc": "Town & trades wardrobe (Tabard O6, 2026-12-04; tools/trades-wardrobe.mjs writes it — edit there). outfits: every profession (category trade) and regular town outfit (category town): its Tabard set, the Schedule Kit jobs / resident roles / lot words it dresses, the colours made ahead (items <piece>_<colour>, paintings <outfit>_<colour>.webp). dress: the Schedule Kit mapping js/trades.js dressFor uses — a job first, then a word in the person's work place, then the resident role; each list is weighted by order. palette: the colour names.",
+ "_doc": "Town & trades wardrobe (Tabard O6, 2026-12-04; tools/trades-wardrobe.mjs writes it — edit there). outfits: every profession (category trade) and regular town outfit (category town): its Tabard set, the Schedule Kit jobs / resident roles / lot words it dresses, the colours made ahead (items <piece>_<colour>, paintings <outfit>_<colour>.webp). dress: the Schedule Kit mapping js/trades.js dressFor uses — a job first, then a word in the person's work place, then the resident role. dressFor picks within a list evenly, except resident-role lists: an outfit listed for several roles is weighted down (1 / how many role lists it is in) so the shared everyday clothes do not crowd out the rest. palette: the colour names.",
  "round": "trades-2026-12-04",
  "outfits": {
   "trade_smith": {
@@ -11,7 +11,9 @@
     "job:mechanic",
     "word:forge",
     "word:smithy",
-    "word:anvil"
+    "word:anvil",
+    "word:armourer",
+    "word:armorer"
    ],
    "colours": [
     "brown",
@@ -60,10 +62,7 @@
     "job:trader",
     "job:shopkeeper",
     "word:market",
-    "word:merchant",
-    "word:trade",
-    "word:shop",
-    "word:store"
+    "word:merchant"
    ],
    "colours": [
     "plum",
@@ -307,7 +306,8 @@
     "word:healer",
     "word:herb",
     "word:apothecary",
-    "word:garden"
+    "word:garden",
+    "word:alchemist"
    ],
    "colours": [
     "teal",
@@ -345,7 +345,9 @@
     "word:lumber",
     "word:saw",
     "word:wood",
-    "word:mill"
+    "word:mill",
+    "word:cooper",
+    "word:charcoal"
    ],
    "colours": [
     "red",
@@ -376,7 +378,6 @@
    "category": "trade",
    "set": "trade_tailor",
    "roles": [
-    "job:shopkeeper",
     "word:tailor",
     "word:cloth",
     "word:weaver",
@@ -432,7 +433,8 @@
    "set": "town_kirtle",
    "roles": [
     "role:villager",
-    "role:elder"
+    "role:elder",
+    "job:shopkeeper"
    ],
    "colours": [
     "forest",
@@ -447,7 +449,8 @@
    "category": "town",
    "set": "town_bodice",
    "roles": [
-    "role:villager"
+    "role:villager",
+    "role:child"
    ],
    "colours": [
     "moss",
@@ -462,7 +465,9 @@
    "set": "town_doublet",
    "roles": [
     "role:villager",
-    "role:elder"
+    "role:elder",
+    "job:shopkeeper",
+    "job:trader"
    ],
    "colours": [
     "teal",
@@ -477,7 +482,8 @@
    "set": "town_longcoat",
    "roles": [
     "role:villager",
-    "role:elder"
+    "role:elder",
+    "job:shopkeeper"
    ],
    "colours": [
     "navy",
@@ -508,7 +514,10 @@
    "set": "town_laced",
    "roles": [
     "role:villager",
-    "role:labourer"
+    "role:labourer",
+    "role:child",
+    "job:shopkeeper",
+    "job:trader"
    ],
    "colours": [
     "rust",
@@ -614,7 +623,8 @@
    "set": "town_smock",
    "roles": [
     "role:labourer",
-    "role:villager"
+    "role:villager",
+    "role:child"
    ],
    "colours": [
     "denim",
@@ -637,11 +647,16 @@
     "trade_innkeeper"
    ],
    "trader": [
-    "trade_merchant"
+    "trade_merchant",
+    "town_doublet",
+    "town_laced"
    ],
    "shopkeeper": [
     "trade_merchant",
-    "trade_tailor"
+    "town_kirtle",
+    "town_doublet",
+    "town_longcoat",
+    "town_laced"
    ],
    "clerk": [
     "trade_scholar"
@@ -679,6 +694,12 @@
    "anvil": [
     "trade_smith"
    ],
+   "armourer": [
+    "trade_smith"
+   ],
+   "armorer": [
+    "trade_smith"
+   ],
    "bake": [
     "trade_baker"
    ],
@@ -709,15 +730,6 @@
     "trade_merchant"
    ],
    "merchant": [
-    "trade_merchant"
-   ],
-   "trade": [
-    "trade_merchant"
-   ],
-   "shop": [
-    "trade_merchant"
-   ],
-   "store": [
     "trade_merchant"
    ],
    "manor": [
@@ -879,6 +891,9 @@
    "garden": [
     "trade_healer"
    ],
+   "alchemist": [
+    "trade_healer"
+   ],
    "fish": [
     "trade_fisher"
    ],
@@ -895,6 +910,12 @@
     "trade_woodcutter"
    ],
    "wood": [
+    "trade_woodcutter"
+   ],
+   "cooper": [
+    "trade_woodcutter"
+   ],
+   "charcoal": [
     "trade_woodcutter"
    ],
    "stable": [
@@ -977,9 +998,12 @@
    ],
    "child": [
     "town_tunic",
+    "town_bodice",
     "town_smockdress",
+    "town_laced",
     "town_linen",
-    "town_feastdress"
+    "town_feastdress",
+    "town_smock"
    ]
   }
  },

@@ -12234,7 +12234,9 @@
     "job:mechanic",
     "word:forge",
     "word:smithy",
-    "word:anvil"
+    "word:anvil",
+    "word:armourer",
+    "word:armorer"
    ],
    "items": [
     "trade_smith_apron",
@@ -12292,10 +12294,7 @@
     "job:trader",
     "job:shopkeeper",
     "word:market",
-    "word:merchant",
-    "word:trade",
-    "word:shop",
-    "word:store"
+    "word:merchant"
    ],
    "items": [
     "trade_merchant_doublet",
@@ -12584,7 +12583,8 @@
     "word:healer",
     "word:herb",
     "word:apothecary",
-    "word:garden"
+    "word:garden",
+    "word:alchemist"
    ],
    "reskinOf": "farm_smock",
    "items": [
@@ -12629,7 +12629,9 @@
     "word:lumber",
     "word:saw",
     "word:wood",
-    "word:mill"
+    "word:mill",
+    "word:cooper",
+    "word:charcoal"
    ],
    "reskinOf": "farm_flannel",
    "items": [
@@ -12667,7 +12669,6 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
-    "job:shopkeeper",
     "word:tailor",
     "word:cloth",
     "word:weaver",
@@ -12732,7 +12733,8 @@
    "round": "trades-2026-12-04",
    "roles": [
     "role:villager",
-    "role:elder"
+    "role:elder",
+    "job:shopkeeper"
    ],
    "items": [
     "town_kirtle",
@@ -12746,7 +12748,8 @@
    "type": "cloth",
    "round": "trades-2026-12-04",
    "roles": [
-    "role:villager"
+    "role:villager",
+    "role:child"
    ],
    "items": [
     "town_bodice",
@@ -12760,7 +12763,9 @@
    "round": "trades-2026-12-04",
    "roles": [
     "role:villager",
-    "role:elder"
+    "role:elder",
+    "job:shopkeeper",
+    "job:trader"
    ],
    "items": [
     "town_doublet",
@@ -12777,7 +12782,8 @@
    "round": "trades-2026-12-04",
    "roles": [
     "role:villager",
-    "role:elder"
+    "role:elder",
+    "job:shopkeeper"
    ],
    "items": [
     "town_longcoat",
@@ -12807,7 +12813,10 @@
    "round": "trades-2026-12-04",
    "roles": [
     "role:villager",
-    "role:labourer"
+    "role:labourer",
+    "role:child",
+    "job:shopkeeper",
+    "job:trader"
    ],
    "items": [
     "town_laced_shirt",
@@ -12850,7 +12859,7 @@
     "town_linen_trousers",
     "town_linen_boots",
     "belt_farm_leather",
-    "hat_town_coif"
+    "hat_farm_beanie"
    ]
   },
   "town_workdress": {
@@ -12926,7 +12935,8 @@
    "round": "trades-2026-12-04",
    "roles": [
     "role:labourer",
-    "role:villager"
+    "role:villager",
+    "role:child"
    ],
    "reskinOf": "farm_smock",
    "items": [

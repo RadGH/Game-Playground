@@ -328,6 +328,14 @@ Answered after M2 (2026-12-04):
 8. **Ships can splash down, float and bob on the sea, and take off from it** — on the Water Kit sea through `js/sea.js`
    once `waterkit/` is committed (until then: sea level with a small built-in swell).
 
+**Result (2026-12-05, BUILT — README "Look (M6)", "Performance (M6)", "On foot: the hatch gangway and the moon", "Multiplayer (M5)"):**
+half-size clouds with true depth, a painterly sunset / night grade on sky, haze, forest and clouds, lit cloud undersides,
+moonlit nights; town window lights, street lamps, town glows from orbit; the sea's foam and sun glints smoothed; forest
+groves and three crown shapes; Medium ground in 64 × 64 patches (ground draws ~200 → ~90), one set of tree shapes, the
+crown-rebuild stalls removed (into town 15.4 → 11.5 ms), towns and Tabard townsfolk built ahead; the hatch gangway
+step-out / boarding; walking on Ossel tested; the room server with its own package, auto-reconnect, the world check
+covering rivers and towns, a two-player test in orbit and on Ossel. **Not reached:** the desktop pad under 9 ms (~9.6).
+
 ### Long trips without time speed-up (M5 options, owner 2026-12-04)
 The trip to Ossel is ~7 h on a Hohmann path. Choices, each a world setting so a server can pick:
 - **A cruise drive ("long-burn drive")**: above the air, a second engine mode with tiny thrust but no fuel limit that can

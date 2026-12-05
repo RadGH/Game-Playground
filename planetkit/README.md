@@ -1,16 +1,33 @@
 # Planet Kit — one seamless planet, from your feet to orbit
 
-**Status:** experiment, M5 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
-skyship (M2), the kits at ground level (M3, M3.5), on foot as a Tabard traveller (M4), and now **playing together**: make
-a room, share its code / link / QR, and fly, land and walk with the others — their ships and travellers drawn smoothly,
-on one shared world clock, with no time speed-up in a room (the owner's rule) and the **cruise drive** taking the
-autopilot to Ossel in ~42 minutes instead of ~7 hours. Plan for all of it: [PLAN.md](PLAN.md).
-**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/). For rooms,
-start the room server first: `node planetkit/server/server.mjs` (ports 8700 ws / 8701 wss; local only, not deployed).
-**Next:** M6 — polish and look (PLAN.md §3).
-**Parked:** M6 (PLAN.md §3); open: the desktop near-ground cost (~9.6 ms after M6, not under 9 — "Performance (M6)"), no climb / board animation, the room
-server has no package.json of its own yet (it borrows Oathwild's `ws`), no reconnect by itself, the fingerprint covers
-the generator only. Not a game yet: no ☰ menu, What's new or accounts on purpose.
+**Status:** experiment, M6 built (2026-12-05) — all six milestones of PLAN.md: Tellmor and its moon Ossel, seamless from
+2 m to orbit (M1); a painted skyship to orbit and the moon (M2, with the cruise drive); the kits at ground level — forests,
+rivers, streams, lakes, roads, bridges, towns, castles, townsfolk (M3, M3.5); on foot as a Tabard traveller down the
+ship's gangway, on exactly the drawn ground, swimming, on Ossel too (M4); rooms to play together (M5); and the look and
+polish pass — painterly sunsets and nights, half-size clouds, town lights and lamps, calmer sea foam, forest groves,
+a lighter near ground (M6). Plan: [PLAN.md](PLAN.md).
+**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/); rooms need
+`node planetkit/server/server.mjs` running (ports 8700 / 8701; local only, not deployed). How to try it: just below.
+**Next:** the owner's call — a game on top of it, a deployed room server, or more look (cloud shadows, taller clouds).
+**Parked:** the desktop pad at ~9.6 ms (not quite under 9), cloud shadows / cumulus, street lamps on the House Kit's own
+lantern spots, the other players' gangways, a "shorter trips" world setting. Not a game yet: no ☰ menu, What's new or
+accounts on purpose.
+
+## How to try it
+
+1. Open **http://localhost:8401/planetkit/** on this PC (a phone on the same network: **http://192.168.1.111:8401/planetkit/**).
+   The first view takes a few seconds; you start in the painted ship on the launch pad next to a riverside town.
+2. **Fly:** W / S nose down / up, A / D roll, Q / E turn, Shift / Ctrl engine up / down, Space / C lift; on a phone the
+   stick steers, the slider is the engine and **Lift** rises. In the side panel: **Take me to orbit**, **Take me to the
+   moon** (the cruise drive, ~40 minutes; alone you can speed time up with , and .), **Land here**.
+3. **On foot:** when landed press **Step out** (or F): the ramp comes down and your traveller walks out. W A S D walk,
+   Shift runs, Space jumps, drag to look; on a phone the stick walks with **Jump** / **Run** buttons. Walk into the
+   town, over the stone bridge, into the river or the sea (you wade, then swim). Back at the ship press **Board the ship**.
+4. **Together:** start the room server once in Git Bash: `cd /d/playground/playground && node planetkit/server/server.mjs`.
+   In the side panel **Play together → Make a room**; on the other device scan the QR or open the invite link (or type
+   the 4-letter code and **Join**). You see each other's ships and travellers; time runs at normal speed in a room.
+5. **Look around:** the **Free camera** (W A S D, Q / E down / up, drag to look), the time-of-day slider and the cloud
+   slider in the side panel; the quality buttons (Low / Medium / High).
 
 Owner, 2026-12-04: *"set up an experiment … a truly seamless transition from ground, atmosphere, low orbit, space. Like
 No Man's Sky and Kerbal Space Program. No current plan for a game using this system, but it's something I want to nail
@@ -152,6 +169,28 @@ desktop 2 m 8.9, 200 m 7.6, 5 km 4.5, 300 km 4.5; phone-sized 7.8, 6.1, 3.2, 2.9
 and fewer air steps on the ground (4) changed nothing, so the frame is bound by draws and vertices, not pixels.
 **Tried, not kept:** one shared draw per Biome Kit prop kind for all chunks (like the trees): the light and full chunks use
 different prop shapes, so little merged, and the shared draws lost their per-chunk culling — 11 more draws, not fewer.
+
+## M6 results (2026-12-05)
+
+Details: "Look (M6)", "Performance (M6)", "On foot: the hatch gangway and the moon", "Multiplayer (M5)" below. Unit tests: 105,
+all passing. Desktop = Medium 1280 × 720, phone-sized = Low 390 × 844; ms with the GPU waited on (adds ~1.5–2 ms); the
+machine was shared with other helpers' jobs, so ±0.5 ms between runs.
+
+| Check | Desktop | Phone-sized |
+|---|---|---|
+| Pad (rainforest) | 9.6–10.3 ms (was 10.5–11), 226 draws (was ~400) | 7.7 ms |
+| Running into the town | 11.7 ms, p95 13.6 (was 18.9, p95 31) | 8.5, p95 10.4 |
+| On the bridge deck | 11.2 | 7.7 |
+| Land near a town 400 km → 60 m | 4.7 → 10.3, 0 cracks, 0 pops | 3.3 → 7.7, 0 cracks, 0 pops |
+| Altitude sweep (look helper, after all changes) | 0 errors, 0 cracks, 0 pops | same |
+| Walk run | 905 m, feet 0 m off the drawn ground, deck 157 m, swim 160 m | 878 m, 0 m off |
+| Flight with the cruise drive | landed on Ossel, 10.2 min | landed, 10.1 min |
+| Ossel walk (`tools/moonwalk.mjs`) | 97.5 m, 0 m off, jump 5.45 m, boarded | same |
+| Two players (`together.mjs`, `together-space.mjs`) | saw each other flying, on foot, in orbit (~2–3 km apart) and on Ossel; 0 errors | — |
+| Errors | 0 everywhere | 0 everywhere |
+
+Pictures (`test-results/planetkit/`): `m6/after4-*.png` (sunsets, nights, town lights, sea, forest), `stepout-*.png`,
+`moonwalk-*.png`, `together-space-*.png`, `m6walk-*.png`, `m6landing-*-strip.png`, `m6flight-*`.
 
 ## What M5 adds (playing together, 2026-12-05)
 

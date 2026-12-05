@@ -127,6 +127,31 @@ nearestOn, RIVER), `places.js` (planPlaces, bendAround), `roads.js` (planRoads, 
 townDescription, planCastle, describeTown), `checks.js` (checkNetwork). Draw a crossing: `hk.bridge(c.spec)` or
 `describeBridge(c.spec, S)` → parts on the kit's atlas.
 
+## Pinned (planet) mode (2026-12-04, for Planet Kit)
+
+A bigger map that already knows where its rivers, places and roads run (Planet Kit's planet pass) hands them in, and
+the kit does the rest for one region: carves the rivers into the ground, routes or keeps the roads, picks and fits
+every crossing (`chooseCrossing` + `describeBridge`), grades and presses the roads, checks the network.
+
+```js
+planNetwork({ terrain: terrainFrom({ groundAt, bounds, cell }), layouts: false, pinned: {
+  rivers,                 // Net Kit rivers ({ id, kind, pts, surface, width, depth, s, … }): kept exactly, still carved
+  places, exits,          // kept exactly (no planPlaces); either may be []
+  roads,                  // optional [{ id, tier, pts, width?, ends? }]: road lines kept as given (no routing); an end
+                          //   with no `ends` names the place / exit standing there
+  links,                  // without roads: [{ from, to, tier }] place / exit ids routed instead of the usual links
+                          //   (to: null = the nearest road)
+  culture,                // building culture for crossings with no place of a culture near (e.g. 'timber-village')
+} });
+```
+
+Without `pinned` nothing changes: `tests/pinned.test.mjs` compares seeds 7 and 22 (the ground and water grids, every
+river, place, road, crossing and issue) with fingerprints recorded before the hook was added. The same file checks
+that pinned rivers come back exactly (the caller's objects untouched), a road routed between two pinned ways out over
+a pinned river gets a bridge, no road meets water without a deck, pinned road lines are kept, a culture changes the
+kind, and the same input gives the same network. Planet Kit's `js/crossings.js` is the first user (one ~640 m region
+per road-river crossing on the planet).
+
 ## How the map generator uses it
 
 Per region (a map tile or a whole small map): hand it the ground (`terrainFrom({ groundAt, bounds })`) — or let it make
@@ -153,6 +178,7 @@ roads, decks, water and towns (the page does exactly this).
 
 ## Tests
 
+- `tests/pinned.test.mjs` (node, 5): pinned mode (section above) and the "nothing changes without it" fingerprints.
 - `tests/network.test.mjs` (node, 20): on seeds 1, 7, 22, 31 — the whole network keeps every rule; every road reaches
   its ends (place ends at the place, junction ends ON the other road); no road meets water without a deck; every deck
   ends on its banks at its road's height, clears the water, and a walker on it stands on the deck line; rivers only run

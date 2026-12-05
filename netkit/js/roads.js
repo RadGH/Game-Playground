@@ -10,7 +10,9 @@
 // more); stepping on a road already built is cheap, so roads share their way, and a new road that runs on an old one is
 // cut there — its end is put ON the old road (lessons rule 65: a link needs both ends).
 //
-//   planRoads(T, rivers, places, exits, { seed, blocked }) → [road]
+//   planRoads(T, rivers, places, exits, { seed, blocked, links }) → [road]
+//     links (optional): [{ from, to, tier }] place / exit ids (to = null: the nearest road) routed INSTEAD of the usual
+//     town-to-town links (pinned mode, network.js)
 //     road = { id, tier, width, pts: [[x, z]…], ends: [{ place } | { road, at }, …two], name }
 //   ROAD.tiers[tier] → { width, grade, surface }
 
@@ -32,7 +34,7 @@ export const ROAD = {
 };
 const MOVES = (() => { const m = []; for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1]]) m.push([di, dk, Math.hypot(di, dk)]); return m; })();
 
-export function planRoads(T, rivers, places, exits, { blocked = null } = {}) {
+export function planRoads(T, rivers, places, exits, { blocked = null, links = null } = {}) {
   const M = T.coarse, { nx, nz, cell } = M, N = nx * nz, H = M.H;
   const cx = j => M.minX + (j % nx) * cell, cz = j => M.minZ + Math.floor(j / nx) * cell;
   const cellOf = (x, z) => clamp(Math.round((z - M.minZ) / cell), 0, nz - 1) * nx + clamp(Math.round((x - M.minX) / cell), 0, nx - 1);
@@ -139,6 +141,11 @@ export function planRoads(T, rivers, places, exits, { blocked = null } = {}) {
   for (const e of edges) { const ra = find(e.a.id), rb = find(e.b.id); if (ra !== rb) { comp.set(ra, rb); tree.push(e); } else spare.push(e); }
   const isTrade = e => ['town', 'castle'].includes(e.a.kind) && ['town', 'castle'].includes(e.b.kind);
   const jobs = [];
+  if (links) {
+    // the caller says which places / exits are joined (pinned mode)
+    const byId = new Map([...places, ...exits].map(p => [p.id, p]));
+    for (const L of links) { const from = byId.get(L.from), to = L.to == null ? null : byId.get(L.to); if (from && (to || L.to == null)) jobs.push({ from, to, tier: L.tier || 'road' }); }
+  } else {
   for (const e of tree) jobs.push({ from: e.a, to: e.b, tier: isTrade(e) ? 'highway' : 'road' });
   if (spare.length && big.length > 3) jobs.push({ from: spare[0].a, to: spare[0].b, tier: 'road' });
   // exits: the first runs as highway to the walled town, the rest as tracks to the nearest road
@@ -146,6 +153,7 @@ export function planRoads(T, rivers, places, exits, { blocked = null } = {}) {
   exits.forEach((x, i) => jobs.push(i === 0 && main ? { from: x, to: main, tier: 'highway' } : { from: x, to: null, tier: 'track' }));
   for (const p of places) if (p.kind === 'hamlet') jobs.push({ from: p, to: null, tier: 'track' });
   for (const p of places) if (p.kind === 'mill' || p.kind === 'shrine') jobs.push({ from: p, to: null, tier: 'path' });
+  }
   const order = { highway: 0, road: 1, track: 2, path: 3 };
   jobs.sort((a, b) => order[a.tier] - order[b.tier]);
   const walled = places.filter(p => p.walled || p.kind === 'castle');

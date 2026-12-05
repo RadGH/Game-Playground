@@ -16,6 +16,7 @@ import { makeEnv } from './sim/env.js';
 import { createNear } from './near.js';
 import { createForest } from './forest.js';
 import { createOnFoot } from './onfoot.js';
+import { newShip } from './sim/ship.js';
 import { createLakes } from './lakes.js';
 import { createMulti } from './multi.js';
 import { worldFingerprint } from './netcodec.js';
@@ -650,6 +651,20 @@ window.planetEye = {
   ship(o = {}) {
     if (o.mode) setMode(o.mode);
     if (o.reset) { flight.reset(); shipIn.throttle = 0; }
+    // tests: put the ship somewhere at once — { body, alt (m over the ground; 0 = landed), dir? (unit, default: over the
+    // launch site / the moon's near side) } — in a circular orbit when alt > 70 km, standing still otherwise
+    if (o.teleport) {
+      const T = o.teleport, body = T.body || 'planet', B = env.sys.bodies[body], g = body === 'planet' ? planetGen : moonGen;
+      let d = T.dir; if (!d) { if (body === 'planet') d = spot.dir; else { const ms = env.sys.moonState(flight.ship.t).pos, l = Math.hypot(...ms); d = ms.map(v => -v / l); } }
+      const gh = Math.max(body === 'planet' ? 0 : -1e9, g.heightAt(d, 0.5)), alt = T.alt || 0, r = B.R + gh + alt + (alt ? 0 : 0.2);
+      multi?.event('reset');
+      flight.stopAutopilot();
+      const s = newShip({ body, pos: d.map(v => v * r), t: flight.ship.t });
+      if (alt > 70000) { let e = [d[2], 0, -d[0]]; const el = Math.hypot(...e) || 1; e = e.map(v => v / el); const vc = Math.sqrt(B.mu / r); s.v = e.map(v => v * vc); s.landed = false; }
+      else if (alt > 0) s.landed = false;
+      flight.ship = s; shipIn.throttle = 0;
+      if (mode !== 'ship') setMode('ship');
+    }
     if (o.autopilot) flight.startAutopilot(o.autopilot);
     if (o.stop) flight.stopAutopilot();
     if (o.warp != null) flight.setWarp(o.warp);

@@ -13,6 +13,7 @@
 // Paints: data/paints.json (id or '#rrggbb'). Sockets are in model metres (data/contract.json, js/spec.js).
 import * as THREE from 'three';
 import { PACK, BIN, CONTRACT, modelSpec } from './spec.js';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 async function fetchJson(url) {
   if (typeof process !== 'undefined' && process.versions?.node && url.protocol === 'file:') { const { readFileSync } = await import('node:fs'); return JSON.parse(readFileSync(url, 'utf8')); }
@@ -29,11 +30,11 @@ export function atlasTexture() {
   if (TEX) return TEX;
   TEX = typeof document === 'undefined' ? new THREE.Texture() : new THREE.TextureLoader().load(ATLAS_URL.href);
   TEX.colorSpace = THREE.SRGBColorSpace; TEX.magFilter = THREE.LinearFilter; TEX.minFilter = THREE.LinearMipmapLinearFilter;
-  TEX.generateMipmaps = true; TEX.anisotropy = 4; TEX.name = 'vehiclekit atlas';
+  TEX.generateMipmaps = true; TEX.anisotropy = 4; TEX.name = 'vehiclekit atlas'; markPainted(TEX);
   return TEX;
 }
 /** Swap the atlas for another picture of the same layout (a repaint under review). */
-export function setAtlasImage(image) { const t = new THREE.Texture(image); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; vehicleMaterial().map = t; vehicleMaterial().needsUpdate = true; }
+export function setAtlasImage(image) { const t = new THREE.Texture(image); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; markPainted(t); vehicleMaterial().map = t; vehicleMaterial().needsUpdate = true; }
 export function vehicleMaterial() {
   if (MAT) return MAT;
   MAT = new THREE.MeshLambertMaterial({ map: atlasTexture(), vertexColors: true });

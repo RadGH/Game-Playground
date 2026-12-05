@@ -11,6 +11,7 @@ import { campSummary } from '../sim/camp.js';
 import { ORDER_LIST, WHO } from '../play/battle-play.js';
 import { qrSvg } from '../../../../shared/rgs-signin.js';
 import { showCode } from '../../../../shared/dialog.js';
+import { getTextureFilter, setTextureFilter } from '../../../../shared/texfilter.js';
 
 const RARITY_NAME = { normal: 'Plain', magic: 'Magic', rare: 'Rare', set: 'Set', legendary: 'Legendary', unique: 'Unique' };
 const ELEMENT_NAME = { fire: 'Fire', lightning: 'Lightning', ice: 'Frost', holy: 'Holy', physical: 'Weapon', arcane: 'Arcane', nature: 'Nature' };
@@ -461,11 +462,13 @@ export function createScreens(app) {
       const S = app.settings;
       body.innerHTML = `<div class="fh-set">
         <section class="fh-sec"><h3>Graphics</h3><div class="fh-row">${[['auto', 'Fit this device'], ['phone', 'Light'], ['desktop', 'Full']].map(([v, l]) => `<button type="button" class="fh-chip ${S.quality === v ? 'on' : ''}" data-q="${v}" aria-pressed="${S.quality === v}">${l}</button>`).join('')}</div><p class="fh-dim">Now: ${app.quality === 'phone' ? `light, up to ${fmt(app.T.sideCapPhone)} soldiers a side` : `full, up to ${fmt(app.T.sideCapDesktop)} soldiers a side`}. Takes effect at the next battle.</p></section>
+        <section class="fh-sec"><h3>Textures</h3><div class="fh-row">${[['crisp', 'Crisp'], ['smooth', 'Smooth']].map(([v, l]) => `<button type="button" class="fh-chip ${getTextureFilter() === v ? 'on' : ''}" data-tex="${v}" aria-pressed="${getTextureFilter() === v}">${l}</button>`).join('')}</div><p class="fh-dim">${getTextureFilter() === 'crisp' ? 'Painted pixels stay sharp up close, like classic games. Far away they still blend, so nothing sparkles.' : 'Painted pixels blend softly into each other up close.'} Changes at once.</p></section>
         <section class="fh-sec"><h3>Sound</h3><div class="fh-row"><button type="button" class="fh-toggle ${S.sound ? 'on' : ''}" data-act="sound" aria-pressed="${S.sound}">${S.sound ? 'Sound on' : 'Sound off'}</button><label class="fh-range">Volume <input type="range" min="0" max="100" step="5" value="${Math.round(S.volume * 100)}" aria-label="Volume"><b>${pct(S.volume)}</b></label></div></section>
         <section class="fh-sec"><h3>Camera</h3><div class="fh-row"><button type="button" class="fh-toggle ${S.shake ? 'on' : ''}" data-act="shake" aria-pressed="${S.shake}">${S.shake ? 'Camera shake on' : 'Camera shake off'}</button></div></section>
         ${app.cloudBackupRow()}
       </div>`;
       body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { app.setSetting('quality', b.dataset.q); W.find('settings').render(); });
+      body.querySelectorAll('[data-tex]').forEach(b => b.onclick = () => { setTextureFilter(b.dataset.tex); W.find('settings').render(); });
       wire(body, { sound: () => { app.setSetting('sound', !S.sound); W.find('settings').render(); }, shake: () => { app.setSetting('shake', !S.shake); W.find('settings').render(); }, restore: () => app.restoreBackup() });
       const r = body.querySelector('input[type=range]'); r.oninput = () => { app.setSetting('volume', r.value / 100); r.nextElementSibling.textContent = pct(r.value / 100); };
     } });

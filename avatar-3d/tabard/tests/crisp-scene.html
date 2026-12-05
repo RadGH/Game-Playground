@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crisp textures check</title>
+<!-- O9 check page (tests/crisp-shots.mjs): a Tabard traveller, a plate-armoured one, a House Kit house and Biome Kit
+     rocks on one plain yard, with the Crisp / Smooth setting from ?tex=crisp|smooth (not stored). window.__crisp drives
+     the camera. -->
+<script type="importmap">{ "imports": { "three": "../../../vendor/three/three.module.js", "three/addons/": "../../../vendor/three/addons/" } }</script>
+<style>html,body{margin:0;height:100%;background:#1c2029;overflow:hidden} canvas{display:block;width:100vw;height:100vh}</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createTabard, loadTabardData } from '../js/tabard.js';
+import { createHouseKit } from '../../../housekit/js/housekit.js';
+import { buildProps, loadKitTextures } from '../../../biomekit/js/kit.js';
+import { setTextureFilter, applyTextureFilter, getTextureFilter } from '../../../shared/texfilter.js';
+
+const q = new URLSearchParams(location.search);
+const C = window.__crisp = { ready: false, errors: [] };
+addEventListener('error', e => C.errors.push(String(e.message)));
+addEventListener('unhandledrejection', e => C.errors.push(String(e.reason?.message || e.reason)));
+setTextureFilter(q.get('tex') || 'crisp', { store: false });
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fb4c8);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 400);
+scene.add(new THREE.HemisphereLight(0xeef2ff, 0x6a5a48, 1.6));
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.2); sun.position.set(-6, 10, 8); scene.add(sun);
+const yard = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x6f7f52 }));
+yard.rotation.x = -Math.PI / 2; scene.add(yard);
+
+await loadTabardData();
+const traveller = await createTabard({ body: 'male', items: [] }); await traveller.wearSet('cloth');
+traveller.group.position.set(-1.2, 0, 0); scene.add(traveller.group);
+const knight = await createTabard({ body: 'female', items: [] }); await knight.wearSet(q.get('set') || 'plate');
+knight.group.position.set(1.2, 0, 0); scene.add(knight.group);
+traveller.play?.('idle'); knight.play?.('idle');
+
+const hk = await createHouseKit({ quality: 'high' });
+const house = hk.house({ at: [0, -12], facing: 0, cells: [3, 2], storeys: 2, style: 'stonetimber', culture: 'market-town' });
+scene.add(house.group);
+// a far row of houses for the shimmer pan (the walls the eye catches sparkling)
+for (let i = 0; i < 8; i++) { const h = hk.house({ at: [-56 + i * 16, -70], facing: 0, cells: [3, 2], storeys: 2, style: i % 2 ? 'stonetimber' : 'timber', culture: 'market-town' }); scene.add(h.group); }
+await loadKitTextures();
+const rocks = buildProps([
+  { kind: 'boulder', x: 5, y: 0, z: -2, rot: 0.6, scale: 1.4, stone: 'granite', tone: 0 },
+  { kind: 'cracked_boulder', x: 7, y: 0, z: -4, rot: 1.9, scale: 1.2, stone: 'sandstone', tone: 1 },
+  ...Array.from({ length: 24 }, (_, i) => ({ kind: i % 2 ? 'boulder' : 'mossy_boulder', x: -60 + i * 5, y: 0, z: -45 - (i % 3) * 4, rot: i, scale: 1.6, stone: 'granite', tone: i % 4 })),
+], { quality: 'high' });
+scene.add(rocks.group || rocks);
+
+// the setting reaches every painted picture: kits / Tabard through their markPainted, models through one sweep
+applyTextureFilter(scene);
+const clock = new THREE.Clock();
+let frozen = false;
+function frame() { const dt = Math.min(0.05, clock.getDelta()); if (!frozen) { traveller.update(dt); knight.update(dt); } renderer.render(scene, camera); }
+renderer.setAnimationLoop(frame);
+const SHOTS = {
+  character: [[-1.2 + 0.12, 1.62, 0.36], [-1.2, 1.57, 0]],     // the traveller's face, close (painted pixels bigger than screen pixels)
+  armour:    [[1.2 + 0.2, 1.3, 0.45], [1.2, 1.22, 0]],          // the knight's breastplate and belt, close
+  house:     [[0.4, 2.0, -10.4], [0, 2.1, -12]],                 // a painted wall at arm's length
+  rock:      [[5.2, 0.9, -0.7], [5, 0.6, -2]],                   // a granite boulder at arm's length
+  far:       [[0, 4, 10], [0, 3, -60]],                          // the shimmer pan's start
+};
+C.shot = name => { const [p, t] = SHOTS[name]; camera.position.set(...p); camera.lookAt(...t); frozen = true; frame(); };
+C.pan = (x) => { camera.position.set(x, 4, 10); camera.lookAt(x, 3, -60); frozen = true; frame(); };
+C.set = m => { setTextureFilter(m, { store: false }); applyTextureFilter(scene); frame(); return getTextureFilter(); };
+C.mode = getTextureFilter;
+// the shrinking filter a crisp picture uses far away: the shimmer check tries the nearest-mip one too
+C.forceMin = f => {
+  const seen = new Set();
+  scene.traverse(o => { for (const m of [o.material].flat()) { if (!m) continue; for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map(u => u?.value)]) if (v?.isTexture && !seen.has(v) && v.userData?.texfilterMode === 'crisp' && v.minFilter !== THREE.LinearFilter) { seen.add(v); v.minFilter = f; v.needsUpdate = true; } } });
+  frame(); return seen.size;
+};
+// a slow pan across the far houses and rocks: per frame, how much the picture changes (d1) and how much it jumps
+// against the straight line between its neighbours (d2: sparkle; a smooth slide is nearly a straight line)
+C.panMeasure = async (from, to, steps) => {
+  const W = 480, H = Math.round(W * innerHeight / innerWidth), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true }), frames = [];
+  for (let i = 0; i <= steps; i++) { C.pan(from + (to - from) * i / steps); g.drawImage(renderer.domElement, 0, 0, W, H); frames.push(g.getImageData(0, 0, W, H).data.slice()); }
+  let d1 = 0, d2 = 0, n1 = 0, n2 = 0;
+  for (let i = 1; i < frames.length; i++) { const a = frames[i - 1], b = frames[i]; for (let k = 0; k < a.length; k += 4) for (let c = 0; c < 3; c++) d1 += Math.abs(b[k + c] - a[k + c]); n1 += a.length / 4 * 3; }
+  for (let i = 1; i < frames.length - 1; i++) { const a = frames[i - 1], b = frames[i], c2 = frames[i + 1]; for (let k = 0; k < a.length; k += 4) for (let c = 0; c < 3; c++) d2 += Math.abs(a[k + c] + c2[k + c] - 2 * b[k + c]) / 2; n2 += a.length / 4 * 3; }
+  return { frames: frames.length, d1: d1 / n1, d2: d2 / n2 };
+};
+C.sample = name => {   // magFilter of a known texture per kind (the checks read these)
+  const out = {};
+  scene.traverse(o => { const m = o.material; if (!m || Array.isArray(m)) return; const t = m.map || m.uniforms?.map?.value; if (t && !out[o.name || m.type]) out[o.name || m.type] = t.magFilter; });
+  return out;
+};
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+C.shot('character');
+C.ready = true;
+</script>
+</body>
+</html>

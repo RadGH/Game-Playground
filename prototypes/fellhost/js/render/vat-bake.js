@@ -18,6 +18,7 @@
 // poses, cloth and hair are in the bake.
 import * as THREE from 'three';
 import { MeshoptSimplifier } from '../../../../vendor/meshopt/meshopt_simplifier.mjs';
+import { markPainted } from '../../../../shared/texfilter.js';   // O9: the painted atlas follows Settings → Textures
 
 const TEAM_RX = /cape|tabard|shield|banner|surcoat|mantle/i;
 const DROP_RX = /^eye-[lr]$/;
@@ -81,6 +82,7 @@ function buildAtlas(meshes) {
   const atlas = new THREE.CanvasTexture(cv);
   atlas.flipY = false; atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 2;
   atlas.generateMipmaps = true; atlas.minFilter = THREE.LinearMipmapLinearFilter;
+  markPainted(atlas);   // the soldiers' painted clothes (the pos / nrm data textures stay exact)
   return { atlas, rects, width, height };
 }
 

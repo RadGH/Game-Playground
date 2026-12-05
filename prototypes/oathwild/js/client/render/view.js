@@ -7,6 +7,7 @@ import { installAtmos, ATMOS } from './atmos.js';
 import { createPost } from './post.js';
 import { warmShaders } from '../../../../../shared/shader-warm.js';
 import { WATER_LOOK } from './water-look.js';
+import { trackTextureFilter } from '../../../../../shared/texfilter.js';
 
 installAtmos();   // height mist + cloud shadows on every fogged material (before any of them compiles)
 // ?envoff: this round's look switched off (old sun, no sky light, no after-effects, no mist / cloud shade / hills) — for
@@ -37,6 +38,8 @@ export function createView(canvas, { quality = 'medium' } = {}) {
   // PCF for every setting (r186 dropped PCFSoft); High softens it with a wider filter radius (sun.shadow.radius)
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
+  // Settings → Graphics → Textures (O9): painted pictures crisp or smooth; models that load later pick it up within a second
+  const texKeep = trackTextureFilter(scene);
   const fogColour = new THREE.Color(SKY.horizon);
   scene.fog = new THREE.Fog(fogColour, 90, 300);
   scene.background = fogColour.clone();
@@ -214,6 +217,7 @@ export function createView(canvas, { quality = 'medium' } = {}) {
     shakeOffset: null,                                // the spell kit's camera shake (play.js sets it; zero when Settings → Camera shake is off)
     render() {
       clock += 1 / 60; skyU.time.value = clock; ATMOS.tick(clock); view.applyLook(view.tuning); view.afterLook?.(); view.afterWeather?.();   // afterLook: region looks + effect zones (render/zones.js) on top of the tuning numbers; afterWeather: the weather's gloom / fog / lightning (render/weather.js) last
+      texKeep.tick();
       const sh = view.shakeOffset; if (sh) camera.position.addScaledVector(sh, 1.4);
       if (post) { post.sun(sunDir); post.render(); } else renderer.render(scene, camera);
       if (sh) camera.position.addScaledVector(sh, -1.4);

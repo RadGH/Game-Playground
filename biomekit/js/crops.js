@@ -24,6 +24,7 @@
 // (wheat: straws with ears), log (log mushrooms: a log with caps); bush fruit can hang; vines carry balls, long fruit or bunches.
 // The look rows are data (data/crops-look.json): habit, height (sized against a 1.8 m person), spread, leaves, colours, fruit.
 import * as THREE from 'three';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 const LOOK = await fetchJson(new URL('../data/crops-look.json', import.meta.url));
 async function fetchJson(url) {
@@ -483,7 +484,7 @@ let MAT = null;
 export function cropMaterial() {
   if (MAT) return MAT;
   const A = paintCropAtlas(256), tex = new THREE.DataTexture(A.data, A.width, A.height, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true; markPainted(tex);
   MAT = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide });
   MAT.name = 'biomekit crops'; MAT.userData.kind = 'leaf';
   return MAT;

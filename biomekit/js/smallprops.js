@@ -9,6 +9,7 @@
 //                                     at, rot: [rx, ry, rz], s, count, ring, step, dy }] (see each primitive below)
 //   toGeometry(B)          → BufferGeometry (position, normal, uv, color) with userData.triangles
 import * as THREE from 'three';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 export const GOLD = 2.39996;
 export const SMALL_CELLS = { scales: 0, spots: 1, spots_light: 2, fin: 3, skin: 4, bumpy: 5, leaf: 6, petal: 7, feather: 8, wood: 9, ceramic: 10, crust: 11, cloth: 12, glass: 13, metal: 14, shell: 15 };
@@ -54,7 +55,7 @@ let MAT = null;
 export function smallMaterial() {
   if (MAT) return MAT;
   const A = paintSmallAtlas(256), tex = new THREE.DataTexture(A.data, A.size, A.size, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true; markPainted(tex);
   MAT = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide });
   MAT.name = 'biomekit small props'; MAT.userData.kind = 'prop';
   return MAT;

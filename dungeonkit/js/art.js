@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { atlasMaterial } from '../../housekit/js/build.js';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 const BASE = new URL('../', import.meta.url);
 // a House Kit look name (what the plan's style and the old part lists use) → a cell of the painted atlas, metres a repeat
@@ -51,7 +52,7 @@ export function loadDungeonArt({ base = BASE } = {}) {
       new GLTFLoader().loadAsync(new URL('models/props.glb', base).href),
     ]);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.flipY = false; tex.needsUpdate = true;   // (image rows, like the House Kit's)
-    tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; markPainted(tex);
     const S = A.size, inner = A.cell - 2 * A.gutter;
     // a cell's painted square in uv (image rows: v runs down from the top, as the House Kit's atlas)
     const rectOf = ([cx, cy]) => [(cx * A.cell + A.gutter) / S, (cy * A.cell + A.gutter) / S, inner / S, inner / S];

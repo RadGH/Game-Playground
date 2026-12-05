@@ -13,6 +13,7 @@
 //   makeGround({ size, center, groundAt, biomeAt | biome, res, blend }) → THREE.Mesh, the painted, blended ground
 //   buildBiome(plan, { quality, wind, groundAt, ground, biomeAt }) → THREE.Group  (userData: { stats, dispose() })
 import * as THREE from 'three';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
 import { createGrass } from '../../highdef-3d/js/grass.js';
 import { SHARED as HD_SHARED } from '../../highdef-3d/js/materials.js';
@@ -72,7 +73,7 @@ export function loadKitTextures() {
       const loader = new THREE.TextureLoader();
       await Promise.all(Object.keys(PAINT.index).map(async id => {
         const t = await loader.loadAsync(new URL(id + '.webp', base).href);
-        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; markPainted(t);
         PAINT.tex[id] = t; setPaint(id);
       }));
       return true;

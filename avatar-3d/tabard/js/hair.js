@@ -29,6 +29,7 @@
 //   'only' pieces appear, tails below the rim still swing. tests/qa-hair.mjs checks every style × head item × body.
 import { hairCanvas, REGIONS, SIZE } from './hair-paint.js';
 import { Verlet, bodyColliders } from './cloth.js';
+import { markPainted } from '../../../shared/texfilter.js';
 
 const DEG = Math.PI / 180, TAU = Math.PI * 2;
 const NT = 37, NP = 72;                       // scalp grid: θ 0..180 step 5°, φ -180..175 step 5°
@@ -266,7 +267,7 @@ function triCrossesHat(H, P, a, b, c) {
 function material(THREE, color) {
   if (!TEX) {
     TEX = new THREE.CanvasTexture(hairCanvas());
-    TEX.flipY = false; TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 4;
+    TEX.flipY = false; TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 4; markPainted(TEX);
   }
   const key = String(color);
   if (!MATS.has(key)) {

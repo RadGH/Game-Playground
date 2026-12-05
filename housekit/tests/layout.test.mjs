@@ -85,7 +85,7 @@ test('the kit stands on its own: no file in housekit/js reaches into a game, the
     if (!f.endsWith('.js')) continue;
     const src = readFileSync(new URL(f, dir), 'utf8');
     for (const m of src.matchAll(/^(?:import|export)[^;\n]*from\s+'([^']+)'/gm)) assert.ok(!/prototypes\//.test(m[1]), `${f} imports ${m[1]}`);
-    if (f !== 'page.js') for (const m of src.matchAll(/^(?:import|export)[^;\n]*from\s+'([^']+)'/gm)) assert.ok(/^(three|three\/addons\/|\.\/)/.test(m[1]), `${f} imports ${m[1]} (only three.js and its own files)`);
+    if (f !== 'page.js') for (const m of src.matchAll(/^(?:import|export)[^;\n]*from\s+'([^']+)'/gm)) assert.ok(/^(three|three\/addons\/|\.\/)/.test(m[1]) || m[1] === '../../shared/texfilter.js', `${f} imports ${m[1]} (only three.js, its own files and the shared Crisp / Smooth setting)`);
   }
   const entry = readFileSync(new URL('housekit.js', dir), 'utf8');
   for (const name of ['export async function createHouseKit', 'export { describeLayout }', 'build,', 'house:', 'street:', 'bridge:']) assert.ok(entry.includes(name), name);

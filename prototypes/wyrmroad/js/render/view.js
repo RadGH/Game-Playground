@@ -22,6 +22,7 @@ import { createFx } from './fx.js';
 import { createProps } from './props.js';
 import { dressedLook } from '../sim/items.js';
 import { skyTex } from './kit.js';
+import { trackTextureFilter } from '../../../../shared/texfilter.js';
 
 export { HERO_COLORS };
 const DEFAULT_T = { viewWidth: 17, camHeight: 3.2, camDistance: 15, reviveTime: 2, downTime: 6 };
@@ -35,6 +36,7 @@ export async function createView({ canvas, data, quality = 'high', T = null, mod
   const scene = new THREE.Scene();
   scene.background = skyTex([[0, '#3a4a6a'], [1, '#c8a888']]);
   scene.fog = new THREE.Fog(0xc8a888, 30, 260);
+  const texKeep = trackTextureFilter(scene);   // Settings → Textures (O9): painted pictures crisp or smooth, live
   const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.3, 900);
 
   // the light rig: made once, re-coloured per chapter, never added/removed/hidden mid-game
@@ -194,7 +196,7 @@ export async function createView({ canvas, data, quality = 'high', T = null, mod
     if (loading === job) loading = null;
   }
 
-  function draw() { renderer.render(scene, camera); }
+  function draw() { texKeep.tick(); renderer.render(scene, camera); }
 
   const view = {
     renderer, scene, camera,
@@ -306,6 +308,7 @@ export async function createPreview(canvas, { data = null, quality = 'high', bac
   renderer.shadowMap.enabled = !low;
   const scene = new THREE.Scene();
   if (background) scene.background = new THREE.Color(background);
+  const texKeep = trackTextureFilter(scene);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x6a5040, 1.3));
   const key = new THREE.DirectionalLight(0xffe2b8, 2.4); key.position.set(-2.5, 4, 4); key.castShadow = !low; key.shadow.mapSize.set(1024, 1024);
@@ -338,6 +341,7 @@ export async function createPreview(canvas, { data = null, quality = 'high', bac
     if (spinning) yaw += dt * 0.6;
     holder.rotation.y = yaw;
     if (body) body.update(dt);
+    texKeep.tick(now);
     renderer.render(scene, camera);
   }
   resize(); frameCamera(); loop();

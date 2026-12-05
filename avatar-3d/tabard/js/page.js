@@ -14,6 +14,7 @@ import { farmPage } from './farm-page.js';
 import { tradesPage } from './trades-page.js';
 import { loadTrades, dressFor } from './trades.js';
 import { padNav } from './pad-nav.js';
+import { getTextureFilter, setTextureFilter, trackTextureFilter } from '../../../shared/texfilter.js';
 import { addAnims } from './anims-extra.js';
 import { CLOTH_STYLE, setClothWind } from './cloth.js';
 import { EXTRA, GROUP_ORDER, LIBRARY_GROUPS, attacksFor, weaponKind } from './anims-catalog.js';
@@ -70,6 +71,17 @@ function clearStage() {
 const loading = (on, text = 'Loading characters…') => { $('#loading').textContent = text; $('#loading').classList.toggle('done', !on); };
 let tick = null;
 view.addTicker(dt => { if (T.__freeze) return; for (const a of T.actors) a.update(dt); tick?.(dt); });   // __freeze: tests/look.mjs holds a pose
+// Display → Textures (owner O9 2026-12-05): Crisp (each painted pixel a sharp square up close; the default) or Smooth
+// (the old soft blend). Shared with the games (shared/texfilter.js, kept on this device); ?tex=smooth|crisp for shots.
+if (q.get('tex')) try { setTextureFilter(q.get('tex'), { store: false }); } catch { /* unknown value: keep the stored one */ }
+const texKeep = trackTextureFilter(view.scene, { every: 1000 });
+view.addTicker(() => texKeep.tick());
+const TEX_MODES = [['crisp', 'Crisp'], ['smooth', 'Smooth']];
+const TEX_NOTE = { crisp: 'Crisp: every painted pixel stays a sharp square up close, like classic games. Far away it still blends, so nothing sparkles.', smooth: 'Smooth: painted pixels blend softly into each other up close.' };
+const texNote = () => { $('#d-texfilter-note').textContent = TEX_NOTE[getTextureFilter()]; };
+chipsInto($('#d-texfilter'), TEX_MODES, k => k === getTextureFilter(), k => { setTextureFilter(k); texNote(); });
+texNote();
+T.texFilter = { get: getTextureFilter, set: setTextureFilter };   // tests/crisp-shots.mjs
 
 // ------------------------------------------------------------------ dressing room
 // hair colours offered on the page (any colour works: the layer tints one shared picture)

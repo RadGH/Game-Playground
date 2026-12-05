@@ -21,6 +21,7 @@ import { planBiome, buildBiome } from '../../../../biomekit/js/kit.js';
 import { createDragon } from '../sim/dragon.js';
 import { createDragonView } from '../render/dragon-view.js';
 import { createNetHero } from './net-hero.js';
+import { trackTextureFilter } from '../../../../shared/texfilter.js';   // O9: Settings → Textures, crisp or smooth, live
 
 export const ORDER_LIST = [
   { id: 'follow', name: 'Follow me' },
@@ -65,6 +66,7 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
 
   // ------------------------------------------------------------------ scene
   const scene = new THREE.Scene();
+  const texKeep = trackTextureFilter(scene);
   const SKY = new THREE.Color(terrain === 'burnt' ? '#b9a48f' : '#a9c3d8');
   scene.background = SKY; scene.fog = new THREE.Fog(SKY, 110, quality === 'phone' ? 260 : 340);
   scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x5a4a38, 1.5));
@@ -287,6 +289,7 @@ export async function createBattlePlay(app, { band, partyId = null, terrain = 'm
     // F1.7: the horse is gone (or never drew): the rider gets down instead of sitting on air
     if (look.horse && !look.horseOk()) look.dismount();
     for (let k = markers.length - 1; k >= 0; k--) { const m = markers[k]; m.age += dt; const f = m.age / m.life; m.m.material.opacity = 0.9 * (1 - f); m.m.scale.setScalar(m.r * (0.85 + 0.15 * f)); if (f >= 1) { scene.remove(m.m); m.m.material.dispose(); markers.splice(k, 1); } }
+    texKeep.tick();
     renderer.render(scene, camera);
     frames.push({ dt: dtRaw * 1000, cpu: performance.now() - c0 }); if (frames.length > 1200) frames.splice(0, 600);
     // the end

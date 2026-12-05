@@ -121,7 +121,7 @@ export function createScreens(app) {
     if (hint) {
       const want = !c.flags?.hired && !camped ? app.nearestTownHint?.() : null;
       hint.hidden = !want;
-      if (want && hint.dataset.t !== want.id) { hint.dataset.t = want.id; hint.innerHTML = `<b>Hire troops in ${esc(want.name)}</b><span>${esc(want.dir)} · or tap the town on the map</span><button type="button" class="fh-btn fh-small fh-primary" data-act="ridetown">Ride there</button>`; wire(hint, { ridetown: () => app.rideToTown(want.id) }); }
+      if (want && hint.dataset.t !== want.id + want.near) { hint.dataset.t = want.id + want.near; hint.innerHTML = `<b>Hire troops in ${esc(want.name)}</b><span>${esc(want.dir)} · or tap the town on the map</span><button type="button" class="fh-btn fh-small fh-primary" data-act="ridetown">${want.near ? 'Go in' : 'Ride there'}</button>`; wire(hint, { ridetown: () => app.rideToTown(want.id) }); }
     }
   }
   /** A tapped band: who they are, how strong against you, and ride at them. */

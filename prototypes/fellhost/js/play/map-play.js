@@ -77,8 +77,8 @@ export async function createMapPlay(app, { progress = () => {} } = {}) {
     // stick / keys: a direction in map axes, W = north = -z
     const mv = app.mapMove();
     if (Math.hypot(mv.x, mv.z) > 0.15) { if (camp) setCamp(false); steer(st, mv.x, mv.z); chaseId = null; app.screens.bandCard(null); }
-    if (camp && (st.player.tx != null || chaseId != null)) setCamp(false);    // tapped somewhere: break camp and ride
     else if (st.player.sx || st.player.sz) steer(st, 0, 0);
+    if (camp && (st.player.tx != null || chaseId != null)) setCamp(false);    // tapped somewhere: break camp and ride
     if (chaseId != null) { const p = st.parties.find(q => q.id === chaseId); if (p) { st.player.tx = p.x; st.player.tz = p.z; st.player.town = null; } else chaseId = null; }
     const resting = !!camp && (camp.rest === 'heal' || camp.rest > 0);
     const go = moving(st) || waiting || resting;

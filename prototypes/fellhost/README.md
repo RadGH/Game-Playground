@@ -1,7 +1,7 @@
-**Status:** M1 slice + M2 dragon battles + playing with friends (2026-12-05, owner asleep — not yet played by a person): title, new company (6 Oathwild classes, 3D captain), painted overworld, hiring + the troop tree, field battles of hundreds a side, results, saves; Ashfang's lair in the burnt north with warned fire passes and a boss bar; rooms with codes / QR / invite links, a shared map and battles with friends on the game server.
+**Status:** M1 + M2 + friends, and round F1 (owner feedback 2026-12-05, not yet published): roads with bridges and fords, abilities capped against armies with real cast animations and Spell Lab looks, troops solid at every distance, the captain's horse fixed, victory fanfare, bow and arrow sounds, a Hire-and-train troop tree, Set up camp, wearable spoils shown on the captain, loot with pictures, no dodge on horseback.
 **Play:** LAN dev http://localhost:8401/prototypes/fellhost/ · army tech page `tech.html` · test battles `?battle=600` (`&band=goblins|orcs|dead|wolves|dragon`) · with friends: start the game server (`cd prototypes/fellhost && npm start`, ws 8690 / wss 8691), then title → Play with friends · stable 8400 once published · public: ready to publish (games.json entry + card committed locally in rads-game-server, not pushed; the online server is not deployed yet, so live it is solo-only).
-**Next:** owner plays and tunes (`?tune`); the public server address (TODO in docs/NETCODE.md); hire / train online sent to the server; equipping spoils.
-**Parked:** equipping spoils (they sell), dragons on the shared map (solo only), sieges / castles (M3), fog of war, a story campaign.
+**Next:** owner plays round F1 (feel of the caps, the fanfare, the camp); the room server needs a redeploy (battle sim, overworld roads, battle-net caps — rgs release list widened locally); hire / train online sent to the server.
+**Parked:** dragons on the shared map (solo only), sieges / castles (M3), fog of war, a story campaign, routing a tapped town along the roads, signposts (a House Kit piece first).
 
 Fellhost: lead a free company across the Fellmarches. Hire and train troops in towns, meet roaming bands of reavers
 and monsters on a painted map, and fight battles of hundreds of Tabard soldiers in person as an Oathwild hero —
@@ -177,6 +177,27 @@ Troops, Your gear and Spoils. Spoils are whole Oathwild items now: armour and we
 armour/health/power with numbers; Oathwild's own mapping draws the worn armour as Tabard pieces on the captain, the class
 keeps its weapon). Results list every piece of loot with its Icon Kit picture and a "Wear it now" button. No dodge on
 horseback (button greyed: "Dismount to dodge").
+
+### Round F1 hand-back card
+
+- **Checked:** node tests 83 green (tests/ + tests/net/: balance 7, gear 4, camp 3, roads 5 new); game-lint clean; game-reach 0 unreached;
+  `tools/check-f1.mjs` desktop + phone, **0 console errors**: first-ride hint → town tree → hire 20 → train 45 spearmen + 5 bowmen → a
+  mounted battle (horse in place every frame, no fade patch on it, dodge refused "Dismount to dodge") → chain lightning (wind-up +
+  jumps screenshots) → the horse hidden → the captain gets down (on foot in the sim too) → a win with the loot list + pictures →
+  wear a chest piece + legs → seen on the captain in the next battle (`robe_wanderer`, `chausses_ironlink` on the Tabard) → camp:
+  rest 8 h (time +8 h, wounded 24 → 22) → the next battle fields the hired + trained troops. `tools/check-m1.mjs` desktop + phone 0
+  errors (W rides north again — a camp edit had broken keyboard / stick riding for one build, caught here). `tools/check-online.mjs`:
+  two pages, same battle (304 soldiers, tick 459 both, hashes equal), shared map, 0 errors. `tools/check-tiers.mjs`: coverage of
+  your formation at 5 / 9 / 15 / 30 m and moving = the all-baked coverage (ratio 0.995–1.009), desktop + phone; the old build
+  had the fade patch on the captain's horse and 3 near materials drawn by several characters, the new one 0 and 1 (unpatched).
+- **Frame time at 600 soldiers:** desktop 6.2 ms (p95 8.3) vs 5.8 (7.7) before; phone page (4× slower processor) 19.0 ms (p95 35)
+  vs 16.9 (33). Slightly up — the Spell Lab pools + sounds; within run-to-run noise on the phone page, not on the desktop.
+- **Server code changed:** js/sim/battle.js (caps, staggered chain, AI riders hunt captains, AI archers close in), js/net/battle-net.js
+  (SPELL caps), js/net/world-room.js (shared road speeds), js/sim/overworld.js (roads, rivers). Its release needs netkit/js,
+  housekit/js, worldbuild/js, worldgen/js and oathwild/js/world (rads-game-server 20ad67b, local, not pushed).
+- **Weak spots:** a perfectly kiting script still beats 8 v 40 at ~80–90 % health with ranged classes (spam alone loses); the
+  coverage check never dropped even on the old build, so the see-through bug is fixed from its cause, not shown by a number;
+  sounds picked by measurement, not by ear (the fanfare is a herald trumpet call — may read as cartoony); bridges are code-built.
 
 ## Tests
 

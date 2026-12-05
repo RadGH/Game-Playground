@@ -162,9 +162,9 @@ app.nearestTownHint = () => {
   let best = null, bd = Infinity; for (const t of app.map.towns) { const d = Math.hypot(t.x - p.x, t.z - p.z); if (d < bd) { bd = d; best = t; } }
   if (!best) return null;
   const a = Math.atan2(best.x - p.x, -(best.z - p.z)), dirs = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-  return { id: best.id, name: best.name, dir: bd < 6 ? 'right here' : `${dirs[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]}, ${Math.round(bd * 25 / 100) / 10} km` };
+  return { id: best.id, name: best.name, near: bd < 20, dir: bd < 20 ? 'right by you' : `${dirs[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]}, ${Math.round(bd * 25 / 100) / 10} km` };
 };
-app.rideToTown = id => { if (!mapPlay) return; mapPlay.setCamp(false); setTargetTown(app.world, app.map, id); app.sound('ui.click'); };
+app.rideToTown = id => { if (!mapPlay) return; mapPlay.setCamp(false); const h = app.nearestTownHint(); if (h?.near && h.id === id) { app.enterTown(id); return; } setTargetTown(app.world, app.map, id); app.sound('ui.click'); };
 app.newDay = day => {
   const c = app.company;
   const paid = payDay(c, R.troops, T); const healed = healDay(c, T);

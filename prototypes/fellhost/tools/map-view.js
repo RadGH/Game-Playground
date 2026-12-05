@@ -26,9 +26,10 @@ if (qs.get('zoom')) view.setZoom(+qs.get('zoom'));
 // the made-up state: the player by the first town, one band per lair, one of them chasing
 const home = map.towns[0];
 const player = { x: home.x + 2, z: home.z + home.r + 5, tx: null, tz: null, moving: false };
-// ?near=lake | north | marsh | town2 starts somewhere else (for pictures)
+// ?near=lake | north | marsh | town2 | cross (the first bridge / ford) starts somewhere else (for pictures)
 const near = qs.get('near');
 if (near === 'lake') Object.assign(player, { x: map.lake.x, z: map.lake.z + map.lake.r + 8 });
+if (near === 'cross' && map.crossings?.[0]) Object.assign(player, { x: map.crossings[0].x + 4, z: map.crossings[0].z + 10 });
 if (near === 'north') Object.assign(player, { x: 0, z: map.burntZ - 20 });
 if (near === 'marsh' && map.marshes[0]) Object.assign(player, { x: map.marshes[0].x, z: map.marshes[0].z });
 if (near && near.startsWith('town') && map.towns[+near.slice(4)]) { const t = map.towns[+near.slice(4)]; Object.assign(player, { x: t.x, z: t.z + t.r + 5 }); }

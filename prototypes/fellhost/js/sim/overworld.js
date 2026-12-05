@@ -3,7 +3,10 @@
 //
 //   const map = worldMap(seed, W)            the fixed land: towns, lake, forests, hills, marsh, roads, lairs (never saved:
 //                                            rebuilt from the seed)
-//   heightAt(map, x, z) / terrainAt(map, x, z)   land height (map units) and kind: meadow forest hills lake marsh burnt road
+//   heightAt(map, x, z) / terrainAt(map, x, z)   land height (map units) and kind: meadow forest hills lake marsh burnt road river
+//   map.roads [{ id, tier, w, a, b, ja, jb, pts }] · map.rivers [{ id, name, pts, w[], surf[], depth[] }] · map.crossings
+//     [{ x, z, kind: 'bridge' | 'ford', style, a, b, w, surf }] — planned by Net Kit (see 'rivers and roads' below)
+//   onRoad / onRiver(map, x, z, pad) · SPEED_K (terrain speed factors; the server's world room uses the same)
 //   const st = newWorld(seed, W, opts)        the moving part (saved): clock, player token, roaming parties, rng state
 //   const ev = advance(st, map, W, hours, { strength, T, size })   move time on; → events
 //        { k: 'meet', party }  a band reached you (or you reached it)    { k: 'arrive', town }   you rode into a town
@@ -13,6 +16,10 @@
 //   bandStrength(party, troops) / troopPower(def)   strength numbers used for chase / flee and the encounter screen
 //
 // Map units: 1 unit ≈ 25 m of land. Speeds are units per game hour. North = -z (screen up, game-standards §1).
+import { terrainFrom } from '../../../../netkit/js/terrain.js';
+import { boxRivers, carveRivers } from '../../../../netkit/js/rivers.js';
+import { planRoads } from '../../../../netkit/js/roads.js';
+import { resolveCrossings } from '../../../../netkit/js/crossings.js';
 export const STEP_H = 0.1;                     // the sim moves in tenths of an hour
 
 // ------------------------------------------------------------------ seeded numbers (state is a plain number → saved)
@@ -65,30 +72,6 @@ export function worldMap(seed, W) {
     best ||= { x: rand(-H + M, H - M), z: rand(burntZ + 40, H - M) };
     map.towns.push({ ...t, x: Math.round(best.x * 10) / 10, z: Math.round(best.z * 10) / 10, r: t.kind === 'town' ? 9 : 6 });
   }
-  // roads: a spanning tree between towns (Prim), plus one loop between the two closest towns not yet joined
-  const inTree = new Set([0]), edges = [];
-  while (inTree.size < map.towns.length) {
-    let bd = Infinity, bi = -1, bj = -1;
-    for (const i of inTree) for (let j = 0; j < map.towns.length; j++) if (!inTree.has(j)) {
-      const a = map.towns[i], b = map.towns[j], d = dist(a.x, a.z, b.x, b.z);
-      if (d < bd) { bd = d; bi = i; bj = j; }
-    }
-    inTree.add(bj); edges.push([bi, bj]);
-  }
-  let extra = null, ed = Infinity;
-  for (let i = 0; i < map.towns.length; i++) for (let j = i + 1; j < map.towns.length; j++) {
-    if (edges.some(([a, b]) => (a === i && b === j) || (a === j && b === i))) continue;
-    const d = dist(map.towns[i].x, map.towns[i].z, map.towns[j].x, map.towns[j].z); if (d < ed) { ed = d; extra = [i, j]; }
-  }
-  if (extra) edges.push(extra);
-  // each road bends round the lake: a midpoint pushed out of it
-  for (const [i, j] of edges) {
-    const a = map.towns[i], b = map.towns[j];
-    let mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
-    const dl = dist(mx, mz, lake.x, lake.z);
-    if (dl < lake.r + 18) { const k = (lake.r + 22) / (dl || 1); mx = lake.x + (mx - lake.x) * k; mz = lake.z + (mz - lake.z) * k; }
-    map.roads.push({ a: a.id, b: b.id, pts: [[a.x, a.z], [Math.round(mx * 10) / 10, Math.round(mz * 10) / 10], [b.x, b.z]] });
-  }
   // lairs: where each band kind comes from
   const zoneSpot = zone => {
     for (let k = 0; k < 300; k++) {
@@ -108,11 +91,28 @@ export function worldMap(seed, W) {
   for (const [kind, b] of Object.entries(W.bands)) for (let k = 0; k < b.lairs; k++) map.lairs.push({ id: `${kind}-${k}`, kind, ...zoneSpot(b.zone) });
   // the dragon's lair: deep in the burnt north, from its own numbers (adding it moved nothing else on the map)
   if (W.dragon) { const r2 = mulberry(seed * 104729 + 7); map.dragonLair = { x: Math.round((r2() - 0.5) * (S - 2 * M - 60) * 10) / 10, z: Math.round((-H + M + 20 + r2() * Math.max(10, burntZ + H - M - 60)) * 10) / 10, name: W.dragon.name, place: W.dragon.place }; }
+  // rivers (down to the lake) and roads (between the towns, routed over the land: Net Kit) — from their own numbers, so
+  // nothing else on the map moved when they came in (F1.1)
+  Object.assign(map, ways(map, W, seed));
   return map;
 }
 
-/** Land height in map units (hills + a gentle roll; the lake bed dips). */
+/** Land height in map units (hills + a gentle roll; the lake bed dips; river beds cut into it). */
 export function heightAt(map, x, z) {
+  let h = groundBase(map, x, z);
+  if (map.rivers) for (const r of map.rivers) {
+    const b = r.box, reach = 2 + RIVER_BANK * 2.5;
+    if (x < b[0] - reach || x > b[2] + reach || z < b[1] - reach || z > b[3] + reach) continue;
+    const n = nearOn(r.pts, x, z), w = lerpAt(r.w, n), half = w / 2, bank = 1.6 + RIVER_BANK * w;
+    if (n.d > half + bank) continue;
+    const surf = lerpAt(r.surf, n), dep = lerpAt(r.depth, n);
+    if (n.d <= half) { const q = n.d / half; h = Math.min(h, surf - dep * (1 - 0.72 * q * q)); }
+    else { const q = (n.d - half) / bank, sm = q * q * (3 - 2 * q); h = Math.min(h, (surf - dep * 0.28) * (1 - sm) + h * sm); }
+  }
+  return h;
+}
+const RIVER_BANK = 0.55;                                     // a river's bank runs 1.6 + this × its width out from the water
+function groundBase(map, x, z) {
   let h = (vnoise(x / 70, z / 70, map.seed) - 0.5) * 3 + (vnoise(x / 23, z / 23, map.seed + 9) - 0.5) * 0.8;
   for (const k of map.hills) { const d = dist(x, z, k.x, k.z) / k.r; if (d < 1.6) h += k.h * Math.exp(-d * d * 2.2); }
   const dl = dist(x, z, map.lake.x, map.lake.z) / map.lake.r;
@@ -120,21 +120,183 @@ export function heightAt(map, x, z) {
   return h;
 }
 
-/** What the land is at a point (drives speed, the battlefield and the renderer's dressing). */
+/** What the land is at a point (drives speed, the battlefield and the renderer's dressing). On a bridge or ford = road. */
 export function terrainAt(map, x, z) {
   if (dist(x, z, map.lake.x, map.lake.z) < map.lake.r) return 'lake';
   if (onRoad(map, x, z)) return 'road';
+  if (onRiver(map, x, z)) return 'river';
   if (map.marshes.some(m => dist(x, z, m.x, m.z) < m.r)) return 'marsh';
   if (map.forests.some(f => dist(x, z, f.x, f.z) < f.r)) return 'forest';
   if (z < map.burntZ) return 'burnt';
   if (map.hills.some(h => dist(x, z, h.x, h.z) < h.r * 0.55)) return 'hills';
   return 'meadow';
 }
-export function onRoad(map, x, z, w = 5) {
-  for (const rd of map.roads) for (let k = 0; k + 1 < rd.pts.length; k++) if (segDist(x, z, rd.pts[k][0], rd.pts[k][1], rd.pts[k + 1][0], rd.pts[k + 1][1]) < w) return true;
+/** On a road (its drawn half-width + `pad`; the default pad is the sim's: a little either side of the paint). */
+export function onRoad(map, x, z, pad = ROAD_PAD) {
+  for (const rd of map.roads) {
+    const b = rd.box, w = rd.w / 2 + pad;
+    if (x < b[0] - w || x > b[2] + w || z < b[1] - w || z > b[3] + w) continue;
+    for (let k = 0; k + 1 < rd.pts.length; k++) if (segDist(x, z, rd.pts[k][0], rd.pts[k][1], rd.pts[k + 1][0], rd.pts[k + 1][1]) < w) return true;
+  }
   return false;
 }
-const SPEED_K = { road: 1.25, meadow: 1, hills: 0.75, forest: 0.7, marsh: 0.6, burnt: 0.9, lake: 0 };
+const ROAD_PAD = 1;
+/** In a river (its water's half-width + `pad`). */
+export function onRiver(map, x, z, pad = 0) {
+  for (const r of map.rivers || []) {
+    const b = r.box, m = 4 + pad;
+    if (x < b[0] - m || x > b[2] + m || z < b[1] - m || z > b[3] + m) continue;
+    const n = nearOn(r.pts, x, z);
+    if (n.d < lerpAt(r.w, n) / 2 + pad) return true;
+  }
+  return false;
+}
+/** Units-per-hour factor by terrain (the server's world room reads the same table). Roads ≈ 1.35× open meadow. */
+export const SPEED_K = { road: 1.35, meadow: 1, hills: 0.75, forest: 0.7, marsh: 0.6, burnt: 0.9, river: 0.5, lake: 0 };
+const nearOn = (pts, x, z) => {
+  let best = null;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+    if (!best || d < best.d) best = { d, i, t };
+  }
+  return best;
+};
+const lerpAt = (A, n) => A[n.i] + (A[n.i + 1] - A[n.i]) * n.t;
+
+// ------------------------------------------------------------------ rivers and roads (Net Kit, F1.1)
+// Rivers: one or two run from the edge of the map down to the lake (or into another river), feeling their way down the
+// land with a gentle meander, never through a town. Roads: the towns are joined by a spanning tree + one loop (town ↔
+// town = road, anything with a village = track); Net Kit routes each over the land (netkit/js/roads.js: slopes climbed
+// by slants, rivers crossed where narrow and square, old roads shared, junctions ON the old road), the lake is walled
+// off, and every place a road meets a river becomes a crossing chosen by Net Kit (netkit/js/crossings.js: a bridge of
+// the nearest town's building culture, or a ford where a track meets shallow water). Kept small: points every few
+// units (map.roads[].pts), crossings as { x, z, kind: 'bridge' | 'ford', style, a, b, w, surf }.
+export const WAYS = {
+  cell: 4, coarse: 8,                 // Net Kit grids (map units): the ground it reads, and the routing grid
+  lakePad: 9,                         // roads keep this far off the lake's edge
+  simplify: 0.3,                      // a road's line is kept within this of Net Kit's line
+  width: { road: 4.6, track: 3.4 },   // drawn widths (map units); the sim's road = this + ROAD_PAD each side
+  river: { count: 2, step: 5, width: [3.6, 6.6], depth: [0.45, 1.05], drop: 0.55, names: ['the Wend', 'the Fellwater', 'the Cold Run'] },
+};
+const NET_CACHE = new Map();
+function ways(map, W, seed) {
+  // the same land always gives the same ways: planned once per land and copied (the page, the server and tests all ask)
+  const key = JSON.stringify([seed, map.size, map.lake, map.hills, map.towns.map(t => [t.id, t.kind, t.x, t.z]), map.dragonLair ?? null, W.rivers ?? null]);
+  let txt = NET_CACHE.get(key);
+  if (!txt) { txt = JSON.stringify(planWays(map, W, seed)); NET_CACHE.set(key, txt); if (NET_CACHE.size > 6) NET_CACHE.delete(NET_CACHE.keys().next().value); }
+  return JSON.parse(txt);
+}
+/** The building culture of a town (House Kit) — the renderer builds it so and Net Kit picks its bridges by it. */
+export const townCulture = t => (t.kind === 'town' ? (t.faction === 'brightwater' || t.faction === 'calder' ? 'stone-town' : 'market-town') : 'timber-village');
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+const boxOf = pts => [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+
+function planWays(map, W, seed) {
+  const H = map.size / 2, L = map.lake, cfg = { ...WAYS.river, ...(W.rivers || {}) };
+  // ---- rivers
+  const R = mulberry(seed * 31337 + 101), rivers = [], starts = [];
+  const angD = (a, b) => { const d = Math.abs(a - b) % (2 * Math.PI); return Math.min(d, 2 * Math.PI - d); };
+  for (let k = 0; k < cfg.count; k++) {
+    for (let tries = 0; tries < 40; tries++) {
+      const a = R() * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a);
+      const tx = dx > 0 ? (H - 8 - L.x) / dx : dx < 0 ? (-H + 8 - L.x) / dx : Infinity, tz = dz > 0 ? (H - 8 - L.z) / dz : dz < 0 ? (-H + 8 - L.z) / dz : Infinity, te = Math.min(tx, tz);
+      const sx = L.x + dx * te, sz = L.z + dz * te, phase = R() * Math.PI * 2;
+      if (te < L.r + 140 || starts.some(b => angD(a, b) < 1.3)) continue;
+      if (map.towns.some(t => dist(sx, sz, t.x, t.z) < t.r + 30) || (map.dragonLair && dist(sx, sz, map.dragonLair.x, map.dragonLair.z) < 50)) continue;
+      const line = traceRiver(map, sx, sz, phase, cfg, rivers);
+      if (!line) continue;
+      starts.push(a);
+      const n = line.pts.length, surface = [], width = [], depth = [];
+      let s = Infinity;
+      line.pts.forEach((p, i) => { s = Math.min(s, groundBase(map, p[0], p[1]) - cfg.drop); surface.push(r2(s)); const f = i / Math.max(1, n - 1); width.push(r2(cfg.width[0] + (cfg.width[1] - cfg.width[0]) * f)); depth.push(r2(cfg.depth[0] + (cfg.depth[1] - cfg.depth[0]) * f)); });
+      if (line.joins) { const o = rivers.find(r => r.id === line.joins); const m = nearOn(o.pts, ...line.pts[n - 1]); surface[n - 1] = Math.max(Math.min(surface[n - 2] ?? surface[n - 1], lerpAt(o.surface, m)), surface[n - 1]); }
+      rivers.push({ id: 'river' + (k + 1), name: cfg.names[k] || 'a river', kind: 'river', pts: line.pts, surface, width, depth, mouth: line.joins ? 'river' : 'lake', joins: line.joins, flow: 0 });
+      break;
+    }
+  }
+  for (const r of rivers) { const s = [0]; for (let i = 1; i < r.pts.length; i++) s.push(s[i - 1] + dist(r.pts[i][0], r.pts[i][1], r.pts[i - 1][0], r.pts[i - 1][1])); r.s = s.map(r2); r.length = r2(s[s.length - 1]); }
+  boxRivers(rivers);
+  // ---- roads (Net Kit, pinned: our towns, our rivers, our links; the lake walled off)
+  const T = terrainFrom({ groundAt: (x, z) => groundBase(map, x, z), bounds: [-H, -H, H, H], cell: WAYS.cell, coarse: WAYS.coarse, seed });
+  carveRivers(T, rivers);
+  const places = map.towns.map(t => ({ id: t.id, kind: t.kind === 'town' ? 'town' : 'village', name: t.name, at: [t.x, t.z], y: groundBase(map, t.x, t.z), radius: t.r, culture: townCulture(t) }));
+  // the tree's links to a town are roads; village to village and the loop are tracks (narrower; they may ford)
+  const links = townLinks(map.towns).map(([i, j], k, all) => { const a = map.towns[i], b = map.towns[j], loop = k === all.length - 1 && all.length >= map.towns.length; return { from: a.id, to: b.id, tier: !loop && (a.kind === 'town' || b.kind === 'town') ? 'road' : 'track' }; });
+  const roads = planRoads(T, rivers, places, [], { links, blocked: (x, z) => dist(x, z, L.x, L.z) < L.r + WAYS.lakePad });
+  // a stub Net Kit leaves where a later road starts out along an earlier one (a few units from a town onto a road that
+  // already ends there) runs under that road's paint: dropped (only if no other road ends on it)
+  const covered = rd => { const o = roads.filter(q => q !== rd); for (let i = 0; i + 1 < rd.pts.length; i++) { const a = rd.pts[i], b = rd.pts[i + 1], n = Math.ceil(dist(a[0], a[1], b[0], b[1])); for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; if (map.towns.some(t => dist(x, z, t.x, t.z) < t.r)) continue; if (!o.some(q => q.pts.some((p, j) => j + 1 < q.pts.length && segDist(x, z, p[0], p[1], q.pts[j + 1][0], q.pts[j + 1][1]) < 1.5))) return false; } } return true; };
+  for (let i = roads.length - 1; i >= 0; i--) { const rd = roads[i]; if (!roads.some(q => q.ends.some(e => e.road === rd.id)) && covered(rd)) roads.splice(i, 1); }
+  const crossings = resolveCrossings(T, roads, rivers, places, { seed });
+  // ---- kept small
+  const id = new Map(roads.map((r, i) => [r.id, 'road' + (i + 1)]));
+  const outRoads = roads.map(r => {
+    const decks = crossings.filter(c => c.road === r.id).flatMap(c => [c.spec.a, c.spec.b]);
+    const pts = simplifyKeep(r.pts, WAYS.simplify, p => decks.some(q => Math.abs(q[0] - p[0]) < 0.02 && Math.abs(q[1] - p[1]) < 0.02)).map(p => [r1(p[0]), r1(p[1])]);
+    return { id: id.get(r.id), tier: r.tier, w: WAYS.width[r.tier] ?? WAYS.width.road, a: r.ends[0].place ?? null, b: r.ends[1].place ?? null, ja: r.ends[0].road ? id.get(r.ends[0].road) : null, jb: r.ends[1].road ? id.get(r.ends[1].road) : null, pts, box: boxOf(pts) };
+  });
+  const outCross = crossings.map(c => { const rd = outRoads.find(o => o.id === id.get(c.road)); return { id: c.id, road: rd.id, river: c.river, kind: c.wet ? 'ford' : 'bridge', style: c.kind, x: r1(c.at[0]), z: r1(c.at[1]), a: [r1(c.spec.a[0]), r1(c.spec.a[1])], b: [r1(c.spec.b[0]), r1(c.spec.b[1])], w: r1(rd.w + (c.wet ? 0 : 0.8)), surf: r2(c.surface) }; });
+  const outRivers = rivers.map(r => ({ id: r.id, name: r.name, mouth: r.mouth, joins: r.joins, pts: r.pts.map(p => [r1(p[0]), r1(p[1])]), w: r.width, surf: r.surface, depth: r.depth, box: boxOf(r.pts) }));
+  return { rivers: outRivers, roads: outRoads, crossings: outCross, roadsFailed: roads.failed?.length || 0 };
+}
+
+/** Which towns a road joins: a spanning tree (Prim, nearest first) + one loop between the two closest not yet joined. */
+function townLinks(towns) {
+  const inTree = new Set([0]), edges = [];
+  while (inTree.size < towns.length) {
+    let bd = Infinity, bi = -1, bj = -1;
+    for (const i of inTree) for (let j = 0; j < towns.length; j++) if (!inTree.has(j)) { const d = dist(towns[i].x, towns[i].z, towns[j].x, towns[j].z); if (d < bd) { bd = d; bi = i; bj = j; } }
+    inTree.add(bj); edges.push([bi, bj]);
+  }
+  let extra = null, ed = Infinity;
+  for (let i = 0; i < towns.length; i++) for (let j = i + 1; j < towns.length; j++) {
+    if (edges.some(([a, b]) => (a === i && b === j) || (a === j && b === i))) continue;
+    const d = dist(towns[i].x, towns[i].z, towns[j].x, towns[j].z); if (d < ed) { ed = d; extra = [i, j]; }
+  }
+  if (extra) edges.push(extra);
+  return edges;
+}
+
+/** A river's line from (x, z) toward the lake: each step takes the lowest of five headings round the wanted one. */
+function traceRiver(map, x, z, phase, cfg, others) {
+  const L = map.lake, pts = [[x, z]], step = cfg.step;
+  let s = 0;
+  for (let n = 0; n < 260; n++) {
+    const dl = dist(x, z, L.x, L.z), toLake = Math.atan2(L.z - z, L.x - x);
+    if (dl < L.r - 3) return { pts, joins: null };
+    const want = toLake + 0.62 * Math.sin(s / 42 + phase) * Math.min(1, (dl - L.r) / 70);
+    let best = null;
+    for (const off of [-0.55, -0.27, 0, 0.27, 0.55]) {
+      const h = want + off, nx = x + Math.cos(h) * step, nz = z + Math.sin(h) * step;
+      let c = groundBase(map, nx, nz) + 1.4 * Math.abs(off);
+      for (const t of map.towns) { const d = dist(nx, nz, t.x, t.z); if (d < t.r + 22) c += 60 + (t.r + 22 - d) * 4; }
+      if (!best || c < best.c) best = { c, nx, nz };
+    }
+    x = best.nx; z = best.nz; s += step;
+    if (Math.abs(x) > map.size / 2 - 4 || Math.abs(z) > map.size / 2 - 4) return null;
+    if (map.towns.some(t => dist(x, z, t.x, t.z) < t.r + 8)) return null;
+    // meets an earlier river: it ends on it (a tributary)
+    for (const o of others) { const m = nearOn(o.pts, x, z); if (m.d < 9) { const a = o.pts[m.i], b = o.pts[m.i + 1]; pts.push([a[0] + (b[0] - a[0]) * m.t, a[1] + (b[1] - a[1]) * m.t]); return pts.length > 6 ? { pts, joins: o.id } : null; } }
+    pts.push([x, z]);
+  }
+  return null;
+}
+
+/** Douglas-Peucker that never drops a point `keep(p)` says to keep (a deck end). */
+function simplifyKeep(pts, tol, keep) {
+  if (pts.length < 3) return pts.slice();
+  const k = new Uint8Array(pts.length); k[0] = k[pts.length - 1] = 1;
+  pts.forEach((p, i) => { if (keep(p)) k[i] = 1; });
+  const fixed = [...k.keys()].filter(i => k[i]), stack = [];
+  for (let q = 0; q + 1 < fixed.length; q++) stack.push([fixed[q], fixed[q + 1]]);
+  while (stack.length) {
+    const [a, b] = stack.pop(); let bd = -1, bi = -1;
+    for (let i = a + 1; i < b; i++) { const d = segDist(pts[i][0], pts[i][1], pts[a][0], pts[a][1], pts[b][0], pts[b][1]); if (d > bd) { bd = d; bi = i; } }
+    if (bd > tol) { k[bi] = 1; stack.push([a, bi], [bi, b]); }
+  }
+  return pts.filter((p, i) => k[i]);
+}
 
 // ------------------------------------------------------------------ strength
 /** One soldier's worth in a fight (a militia man ≈ 1). Riders and bows count a little more. */

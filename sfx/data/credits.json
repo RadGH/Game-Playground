@@ -362,6 +362,17 @@
    ]
   },
   {
+   "title": "Trumpet Fanfare",
+   "author": "bevibeldesign",
+   "url": "https://freesound.org/people/bevibeldesign/sounds/350428/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/victory.fanfare-1.ogg"
+   ]
+  },
+  {
    "title": "Electrical Shock (Zap).wav",
    "author": "BigKahuna360",
    "url": "https://freesound.org/people/BigKahuna360/sounds/160421/",
@@ -439,6 +450,17 @@
    ]
   },
   {
+   "title": "Clink3.wav",
+   "author": "BMacZero",
+   "url": "https://freesound.org/people/BMacZero/sounds/96136/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.armor-2.ogg"
+   ]
+  },
+  {
    "title": "gong.WAV",
    "author": "BOSS MUSIC",
    "url": "https://freesound.org/people/BOSS MUSIC/sounds/121800/",
@@ -447,6 +469,17 @@
    "source": "freesound",
    "files": [
     "fs/hvf.turn-1.ogg"
+   ]
+  },
+  {
+   "title": "arrow_damage.wav",
+   "author": "braqoon",
+   "url": "https://freesound.org/people/braqoon/sounds/161098/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.flesh-1.ogg"
    ]
   },
   {
@@ -740,6 +773,17 @@
    "files": [
     "fs/hvf.hawk-1.ogg",
     "fs/hvf.hawk-2.ogg"
+   ]
+  },
+  {
+   "title": "S27-02 Hard arrow thud into wooden post.wav",
+   "author": "craigsmith",
+   "url": "https://freesound.org/people/craigsmith/sounds/675822/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.ground-2.ogg"
    ]
   },
   {
@@ -1074,6 +1118,17 @@
    ]
   },
   {
+   "title": "clank.wav",
+   "author": "Empiremonkey",
+   "url": "https://freesound.org/people/Empiremonkey/sounds/616492/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.armor-1.ogg"
+   ]
+  },
+  {
    "title": "weapon drop.wav",
    "author": "Empiremonkey",
    "url": "https://freesound.org/people/Empiremonkey/sounds/616504/",
@@ -1346,6 +1401,17 @@
    ]
   },
   {
+   "title": "magic-spell-06.wav",
+   "author": "igroglaz",
+   "url": "https://freesound.org/people/igroglaz/sounds/632336/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/wand.bolt-2.ogg"
+   ]
+  },
+  {
    "title": "Swish 4",
    "author": "ihitokage",
    "url": "https://freesound.org/people/ihitokage/sounds/395369/",
@@ -1388,6 +1454,17 @@
    "source": "freesound",
    "files": [
     "fs/spell.ice.impact-2.ogg"
+   ]
+  },
+  {
+   "title": "Energy/magic shot",
+   "author": "Iridiuss",
+   "url": "https://freesound.org/people/Iridiuss/sounds/519414/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/wand.bolt-3.ogg"
    ]
   },
   {
@@ -1636,6 +1713,17 @@
    ]
   },
   {
+   "title": "Bullet Blood 4",
+   "author": "JustInvoke",
+   "url": "https://freesound.org/people/JustInvoke/sounds/138481/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.flesh-2.ogg"
+   ]
+  },
+  {
    "title": "Crate Break 4.wav",
    "author": "kevinkace",
    "url": "https://freesound.org/people/kevinkace/sounds/66780/",
@@ -1720,6 +1808,7 @@
    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
    "source": "freesound",
    "files": [
+    "fs/defeat.horn-1.ogg",
     "fs/victory.horn-1.ogg"
    ]
   },
@@ -2224,6 +2313,17 @@
    ]
   },
   {
+   "title": "Arrow_Hit_1",
+   "author": "Mythmazter",
+   "url": "https://freesound.org/people/Mythmazter/sounds/708223/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.ground-1.ogg"
+   ]
+  },
+  {
    "title": "Stone Slab Door Grinding - Heavy Rock Scrape (Mono)",
    "author": "NahuelMartinez",
    "url": "https://freesound.org/people/NahuelMartinez/sounds/844329/",
@@ -2666,6 +2766,17 @@
    ]
   },
   {
+   "title": "Magic Spell",
+   "author": "qubodup",
+   "url": "https://freesound.org/people/qubodup/sounds/442774/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/wand.bolt-1.ogg"
+   ]
+  },
+  {
    "title": "Magic Wand Glitter",
    "author": "qubodup",
    "url": "https://freesound.org/people/qubodup/sounds/211624/",
@@ -2676,6 +2787,17 @@
     "fs/status.sleep.tick-1.ogg",
     "fs/status.sleep.tick-2.ogg",
     "fs/status.sleep.tick-3.ogg"
+   ]
+  },
+  {
+   "title": "Meat Slime Hit Layer 2",
+   "author": "qubodup",
+   "url": "https://freesound.org/people/qubodup/sounds/877026/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.flesh-3.ogg"
    ]
   },
   {
@@ -3314,6 +3436,17 @@
    ]
   },
   {
+   "title": "Arrow.mp3",
+   "author": "thecrow_br",
+   "url": "https://freesound.org/people/thecrow_br/sounds/574044/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.ground-3.ogg"
+   ]
+  },
+  {
    "title": "goreSplat.wav",
    "author": "ThefitzyG",
    "url": "https://freesound.org/people/ThefitzyG/sounds/414296/",
@@ -3516,6 +3649,17 @@
    "source": "freesound",
    "files": [
     "fs/status.blind.apply-1.ogg"
+   ]
+  },
+  {
+   "title": "HeavyBulletPing.mp3",
+   "author": "wilhellboy",
+   "url": "https://freesound.org/people/wilhellboy/sounds/351371/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arrow.hit.armor-3.ogg"
    ]
   },
   {

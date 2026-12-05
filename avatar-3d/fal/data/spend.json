@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 81.217,
+ "total": 82.76,
  "rounds": [
   {
    "tag": "oathwild3",
@@ -57,6 +57,14 @@
    "cap": 5,
    "before": 79.557,
    "rule": "Owner: cheap fal.ai IMAGE models allowed for textures; NEVER Patina, never fal 3D; keep the batch under about US$5, ask before more."
+  },
+  {
+   "tag": "tabard-o7-paint",
+   "name": "Tabard O7: endgame armour set paintings (2026-12-05)",
+   "added": 1.543,
+   "cap": 8,
+   "before": 81.217,
+   "rule": "O7: paintings by Codex, or a cheap fal.ai IMAGE model when Codex is out (it hit its usage limit until Dec 10); never Patina, never fal 3D; under about US$8."
   }
  ],
  "jobs": [
@@ -16129,6 +16137,804 @@
    "submitted": "2026-12-04T18:42:42.668Z",
    "done": "2026-12-04T18:42:51.298Z",
    "seconds": 9
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-1",
+   "endpoint": "fal-ai/flux-pro/kontext",
+   "request_id": "01a246e7-9cbc-72b0-b016-11f2d6476991",
+   "price": 0.04,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-1.png",
+     "bytes": 787035
+    }
+   ],
+   "submitted": "2026-12-05T15:51:53.342Z",
+   "done": "2026-12-05T15:52:10.454Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-2",
+   "endpoint": "fal-ai/flux-pro/kontext",
+   "request_id": "01a246e7-e193-71b0-9acf-28ff00d332c5",
+   "price": 0.04,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-2.png",
+     "bytes": 791827
+    }
+   ],
+   "submitted": "2026-12-05T15:52:11.359Z",
+   "done": "2026-12-05T15:52:21.789Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-3",
+   "endpoint": "fal-ai/flux-pro/kontext",
+   "request_id": "01a246e8-0dab-7043-b252-c0d117f5cb59",
+   "price": 0.04,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-3.png",
+     "bytes": 831490
+    }
+   ],
+   "submitted": "2026-12-05T15:52:22.658Z",
+   "done": "2026-12-05T15:52:33.205Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246e8-7c97-7730-841c-2ad9f80e17fa",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-1.png",
+     "bytes": 921866
+    }
+   ],
+   "submitted": "2026-12-05T15:52:50.588Z",
+   "done": "2026-12-05T15:53:01.590Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246e8-a9b6-7923-a555-adeb815a1543",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-2.png",
+     "bytes": 786894
+    }
+   ],
+   "submitted": "2026-12-05T15:53:02.580Z",
+   "done": "2026-12-05T15:53:13.209Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-3",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246e8-d709-7230-8a3b-a615efa79dd9",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-3.png",
+     "bytes": 787681
+    }
+   ],
+   "submitted": "2026-12-05T15:53:14.201Z",
+   "done": "2026-12-05T15:53:24.577Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-1",
+   "endpoint": "fal-ai/flux/dev/image-to-image",
+   "request_id": "01a246e9-356f-7cc3-b1ab-2fa928985976",
+   "price": 0.04,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-1.png",
+     "bytes": 889186
+    }
+   ],
+   "submitted": "2026-12-05T15:53:37.989Z",
+   "done": "2026-12-05T15:53:46.670Z",
+   "seconds": 9
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-2",
+   "endpoint": "fal-ai/flux/dev/image-to-image",
+   "request_id": "01a246e9-5ab5-75a3-8a5e-97cec081946c",
+   "price": 0.04,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-2.png",
+     "bytes": 884912
+    }
+   ],
+   "submitted": "2026-12-05T15:53:47.554Z",
+   "done": "2026-12-05T15:53:55.977Z",
+   "seconds": 8
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-3",
+   "endpoint": "fal-ai/flux/dev/image-to-image",
+   "request_id": "01a246e9-7dc4-7eb3-8243-3453b76f36ed",
+   "price": 0.04,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-3.png",
+     "bytes": 827314
+    }
+   ],
+   "submitted": "2026-12-05T15:53:56.835Z",
+   "done": "2026-12-05T15:54:07.271Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-1",
+   "endpoint": "fal-ai/qwen-image-edit",
+   "request_id": "01a246e9-d9a5-7b60-b0b3-751daab65e20",
+   "price": 0.05,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-1.png",
+     "bytes": 910185
+    }
+   ],
+   "submitted": "2026-12-05T15:54:20.014Z",
+   "done": "2026-12-05T15:54:31.191Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-2",
+   "endpoint": "fal-ai/qwen-image-edit",
+   "request_id": "01a246ea-0786-70a3-9263-14450e6bca87",
+   "price": 0.05,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-2.png",
+     "bytes": 667686
+    }
+   ],
+   "submitted": "2026-12-05T15:54:32.080Z",
+   "done": "2026-12-05T15:54:42.968Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-3",
+   "endpoint": "fal-ai/qwen-image-edit",
+   "request_id": "01a246ea-3535-7c42-8fff-4a341bc83c31",
+   "price": 0.05,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-3.png",
+     "bytes": 711848
+    }
+   ],
+   "submitted": "2026-12-05T15:54:43.824Z",
+   "done": "2026-12-05T15:54:54.339Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_goldmane_head-paint-2",
+   "endpoint": "fal-ai/qwen-image-edit",
+   "request_id": "01a246ea-baa0-7352-92ed-eb2577dfbd3f",
+   "price": 0.05,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_goldmane_head/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_goldmane_head/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/fal-2.png",
+     "bytes": 978583
+    }
+   ],
+   "submitted": "2026-12-05T15:55:17.906Z",
+   "done": "2026-12-05T15:55:34.580Z",
+   "seconds": 17
+  },
+  {
+   "id": "tabard-prop_goldmane_head-paint-3",
+   "endpoint": "fal-ai/qwen-image-edit",
+   "request_id": "01a246ea-ff33-7103-a05e-9c4ee914d155",
+   "price": 0.05,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_goldmane_head/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_goldmane_head/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/fal-3.png",
+     "bytes": 889780
+    }
+   ],
+   "submitted": "2026-12-05T15:55:35.494Z",
+   "done": "2026-12-05T15:55:45.965Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_goldmane_head-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246eb-7f8e-74b1-906b-d711f13ca806",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_goldmane_head/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_goldmane_head/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/fal-1.png",
+     "bytes": 949765
+    }
+   ],
+   "submitted": "2026-12-05T15:56:07.808Z",
+   "done": "2026-12-05T15:56:22.049Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_goldmane_head-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246eb-b8eb-79f1-a937-3d31358c31d8",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_goldmane_head/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_goldmane_head/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/fal-2.png",
+     "bytes": 948676
+    }
+   ],
+   "submitted": "2026-12-05T15:56:23.043Z",
+   "done": "2026-12-05T15:56:36.485Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-prop_goldmane_head-paint-3",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246eb-f15a-7203-86b9-cea09ea34307",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_goldmane_head/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_goldmane_head/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_goldmane_head/job-paint/fal-3.png",
+     "bytes": 943085
+    }
+   ],
+   "submitted": "2026-12-05T15:56:37.477Z",
+   "done": "2026-12-05T15:56:51.136Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_belt_goldmane-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ec-ffb9-75b1-8ec4-a5829009fbd9",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_goldmane/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/fal-1.png",
+     "bytes": 831154
+    }
+   ],
+   "submitted": "2026-12-05T15:57:46.346Z",
+   "done": "2026-12-05T15:57:57.314Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_pauldrons_goldmane-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ed-000a-73d2-8bba-c8269d1e69e0",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_pauldrons_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_pauldrons_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_pauldrons_goldmane/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_pauldrons_goldmane/job-paint/fal-1.png",
+     "bytes": 880827
+    }
+   ],
+   "submitted": "2026-12-05T15:57:46.331Z",
+   "done": "2026-12-05T15:57:57.358Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_belt_goldmane-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ed-2d6c-7f10-b947-d06d3235b292",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_goldmane/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/fal-2.png",
+     "bytes": 809811
+    }
+   ],
+   "submitted": "2026-12-05T15:57:58.473Z",
+   "done": "2026-12-05T15:58:08.926Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_belt_goldmane-paint-3",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ed-5a6a-7c90-8b2e-1b0e850ac896",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_goldmane/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/fal-3.png",
+     "bytes": 802106
+    }
+   ],
+   "submitted": "2026-12-05T15:58:09.975Z",
+   "done": "2026-12-05T15:58:20.710Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_bracers_goldmane-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ed-8d54-7791-ad9c-3abdeba0eb40",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_bracers_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_bracers_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_bracers_goldmane/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_bracers_goldmane/job-paint/fal-1.png",
+     "bytes": 843206
+    }
+   ],
+   "submitted": "2026-12-05T15:58:21.949Z",
+   "done": "2026-12-05T15:58:33.439Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_glovecuff_goldmane-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ed-8bba-76e0-a4fe-9e53dab8fe76",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_glovecuff_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_glovecuff_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_glovecuff_goldmane/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_glovecuff_goldmane/job-paint/fal-1.png",
+     "bytes": 786799
+    }
+   ],
+   "submitted": "2026-12-05T15:58:21.949Z",
+   "done": "2026-12-05T15:58:36.015Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_bootcuff_goldmane-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ed-c6d5-7353-8de5-0f6748d4f7ef",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_bootcuff_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_bootcuff_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_bootcuff_goldmane/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_bootcuff_goldmane/job-paint/fal-1.png",
+     "bytes": 818325
+    }
+   ],
+   "submitted": "2026-12-05T15:58:37.297Z",
+   "done": "2026-12-05T15:58:48.394Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ed-d502-7be2-9f81-275ae161bb0c",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-2.png",
+     "bytes": 780147
+    }
+   ],
+   "submitted": "2026-12-05T15:58:41.305Z",
+   "done": "2026-12-05T15:58:51.842Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_bootcuff_goldmane-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ed-f534-7af1-973b-93378cbd7bd4",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_bootcuff_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_bootcuff_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_bootcuff_goldmane/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_bootcuff_goldmane/job-paint/fal-2.png",
+     "bytes": 762701
+    }
+   ],
+   "submitted": "2026-12-05T15:58:49.536Z",
+   "done": "2026-12-05T15:58:59.953Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-3",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ee-0243-7020-a54e-ac3d77a24f17",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-3.png",
+     "bytes": 869137
+    }
+   ],
+   "submitted": "2026-12-05T15:58:52.903Z",
+   "done": "2026-12-05T15:59:06.399Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-prop_bracers_gryphonmark-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ee-3d2d-7093-89fd-6197c8851b49",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_bracers_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_bracers_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_bracers_gryphonmark/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_bracers_gryphonmark/job-paint/fal-1.png",
+     "bytes": 819339
+    }
+   ],
+   "submitted": "2026-12-05T15:59:07.591Z",
+   "done": "2026-12-05T15:59:18.443Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_glovecuff_gryphonmark-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ee-3ce9-7893-b7a1-99a39840a073",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_glovecuff_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_glovecuff_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_glovecuff_gryphonmark/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_glovecuff_gryphonmark/job-paint/fal-1.png",
+     "bytes": 833896
+    }
+   ],
+   "submitted": "2026-12-05T15:59:07.607Z",
+   "done": "2026-12-05T15:59:18.484Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_glovecuff_gryphonmark-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ee-6a94-7420-aece-b901fb656777",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_glovecuff_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_glovecuff_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_glovecuff_gryphonmark/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_glovecuff_gryphonmark/job-paint/fal-2.png",
+     "bytes": 829300
+    }
+   ],
+   "submitted": "2026-12-05T15:59:19.620Z",
+   "done": "2026-12-05T15:59:30.024Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_bracers_glasswing-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ee-9995-7c50-a7cb-c36d11f8d1dd",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_bracers_glasswing/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_bracers_glasswing/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_bracers_glasswing/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_bracers_glasswing/job-paint/fal-1.png",
+     "bytes": 894644
+    }
+   ],
+   "submitted": "2026-12-05T15:59:31.207Z",
+   "done": "2026-12-05T15:59:42.370Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_bootcuff_gryphonmark-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ee-9990-73c1-aa39-7988e8444bc7",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_bootcuff_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_bootcuff_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_bootcuff_gryphonmark/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_bootcuff_gryphonmark/job-paint/fal-1.png",
+     "bytes": 827825
+    }
+   ],
+   "submitted": "2026-12-05T15:59:31.191Z",
+   "done": "2026-12-05T15:59:42.385Z",
+   "seconds": 11
+  },
+  {
+   "id": "tabard-prop_belt_goldmane-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ef-3cc6-7b72-8c03-49e72c843f62",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_goldmane/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/fal-1.png",
+     "bytes": 790365
+    }
+   ],
+   "submitted": "2026-12-05T16:00:13.079Z",
+   "done": "2026-12-05T16:00:26.879Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-1",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ef-3cc5-7e43-8abe-f578b9d9b00f",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 1)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-1.png",
+     "bytes": 815946
+    }
+   ],
+   "submitted": "2026-12-05T16:00:13.079Z",
+   "done": "2026-12-05T16:00:26.971Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_belt_goldmane-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ef-7532-7430-8a1a-c5fb5713f6e9",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_goldmane/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/fal-2.png",
+     "bytes": 793180
+    }
+   ],
+   "submitted": "2026-12-05T16:00:27.916Z",
+   "done": "2026-12-05T16:00:41.398Z",
+   "seconds": 13
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-2",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ef-758e-7363-a712-cfb25b359344",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 2)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-2.png",
+     "bytes": 777757
+    }
+   ],
+   "submitted": "2026-12-05T16:00:28.011Z",
+   "done": "2026-12-05T16:00:41.581Z",
+   "seconds": 14
+  },
+  {
+   "id": "tabard-prop_belt_goldmane-paint-3",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ef-adf1-7a33-b413-20ecc1e2df44",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_goldmane/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_goldmane/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_goldmane/job-paint/fal-3.png",
+     "bytes": 749256
+    }
+   ],
+   "submitted": "2026-12-05T16:00:42.440Z",
+   "done": "2026-12-05T16:00:52.800Z",
+   "seconds": 10
+  },
+  {
+   "id": "tabard-prop_belt_gryphonmark-paint-3",
+   "endpoint": "fal-ai/nano-banana/edit",
+   "request_id": "01a246ef-ae9d-7621-8182-c4f8c96bb7eb",
+   "price": 0.039,
+   "tag": "tabard-o7-paint",
+   "input": {
+    "image_url": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/base.png",
+    "prompt": "avatar-3d/tabard/ref/prop_belt_gryphonmark/paint.prompt.txt"
+   },
+   "note": "Tabard O7 painting prop_belt_gryphonmark/paint (try 3)",
+   "files": [
+    {
+     "file": "avatar-3d/tabard/ref/prop_belt_gryphonmark/job-paint/fal-3.png",
+     "bytes": 773639
+    }
+   ],
+   "submitted": "2026-12-05T16:00:42.616Z",
+   "done": "2026-12-05T16:00:52.830Z",
+   "seconds": 10
   }
  ]
 }

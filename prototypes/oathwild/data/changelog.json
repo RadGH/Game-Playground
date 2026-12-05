@@ -1,6 +1,25 @@
 {
  "entries": [
   {
+   "id": "2026-12-05-weapon-sounds",
+   "date": "2026-12-05",
+   "title": "Wands sound like magic",
+   "items": [
+    "Wand, tome and staff attacks no longer make a bow sound: every magic shot now has its own short magic zap, whatever style your wand fires (single bolts, fans, chains, cones, beams and the rest).",
+    "Bows and crossbows still twang, and their arrows now land with a proper thud on a body, or a metal clink when a shield stops them. A thrown javelin whooshes instead of twanging like a bow."
+   ]
+  },
+  {
+   "id": "2026-12-05-endgame-sets",
+   "date": "2026-12-05",
+   "title": "Four endgame armour sets from level 9",
+   "items": [
+    "From level 9, four new top-tier sets drop from monsters and chests and show up at armourers: Glasswing (cloth), Drakehide (leather), Gryphonmark (mail) and Goldmane (plate). Each piece has a bit more armour than the level-7 set of the same kind.",
+    "They look the part: Glasswing's gold circlet with glass butterfly wings, Drakehide's horned cap with a burning drake-eye stone, Gryphonmark's winged helm, and Goldmane's crimson-and-gold great helm with golden wings and a lion's-mane crest. Their gems glow softly, even in the dark.",
+    "Old Rootjaw, deep in the Glowroot Caverns, has a chance to drop a piece of one of these sets, and so do the top three arena champions (Grenna, Corvin and Aldis) every time you beat them."
+   ]
+  },
+  {
    "id": "2026-12-04-mid-sets",
    "date": "2026-12-04",
    "title": "Four new armour sets from level 7",

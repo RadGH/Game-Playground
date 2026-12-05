@@ -1,8 +1,8 @@
 // Tabard: Codex paints an outfit over a body's clay sheet.
-//   node avatar-3d/tabard/tools/paint.mjs <body> <outfit> [--again]
+//   node avatar-3d/tabard/tools/paint.mjs <body> <outfit> [--again] [--fal]   (--fal: FLUX Kontext instead of Codex, see runFal)
 // In:  ref/<body>/base.png (tools/sheet.py), data/outfits.json, ref/<body>/skin.png for every outfit but skin
 // Out: ref/<body>/<outfit>.png + ref/<body>/<outfit>.prompt.txt; the Codex log in ref/<body>/job-<outfit>/codex.log
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, rmdirSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,6 +84,70 @@ function runCodex() {
   }
   return false;
 }
+// --fal (O7, 2026-12-05: Codex hit its image usage limit until Dec 10): the same edit by a cheap fal.ai IMAGE model —
+// FLUX Kontext (US$0.04 a picture; never Patina, never a fal 3D model). Same prompt minus the Codex save line, the result
+// scaled to the sheet's 1536x1024, the same alignment gate. Every call is logged in avatar-3d/fal/data/spend.json (tag
+// tabard-o7-paint) and refused past the round's cap (US$8). The key is read at run time, never printed.
+// --fal=<model>: nano (default; Gemini image edit, keeps the sheet's layout), kontext (FLUX Kontext: re-laid the four views
+// out as a 2 x 2 grid on the first try, 2026-12-05)
+const FAL_ARG = process.argv.find(a => a.startsWith('--fal')), FAL = !!FAL_ARG, FAL_TAG = 'tabard-o7-paint', FAL_CAP = 8;
+const FAL_MODELS = {
+  nano: { ep: 'fal-ai/nano-banana/edit', price: 0.039, body: (url, text, attempt) => ({ image_urls: [url], prompt: text, output_format: 'png', aspect_ratio: '3:2', num_images: 1 }) },
+  // img2img: denoises FROM the clay sheet, so the four views cannot move (strength = how far it may repaint)
+  i2i: { ep: 'fal-ai/flux/dev/image-to-image', price: 0.04, flux: true, body: (url, text, attempt) => ({ image_url: url, prompt: text, strength: Number(process.env.FAL_STRENGTH || 0.82), num_inference_steps: 40, guidance_scale: 3.5, seed: 11 + attempt, output_format: 'png', enable_safety_checker: true }) },
+  // Qwen image edit: an instruction edit that keeps the picture's own size and layout (US$0.03 a megapixel)
+  qwen: { ep: 'fal-ai/qwen-image-edit', price: 0.05, body: (url, text, attempt) => ({ image_url: url, prompt: text, output_format: 'png', num_inference_steps: 30, guidance_scale: 4, seed: 5 + attempt, enable_safety_checker: true }) },
+  kontext: { ep: 'fal-ai/flux-pro/kontext', price: 0.04, body: (url, text, attempt) => ({ image_url: url, prompt: text, output_format: 'png', guidance_scale: 3.5, aspect_ratio: '3:2', seed: 7 + attempt }) }
+};
+const FM = FAL_MODELS[(FAL_ARG || '').split('=')[1] || 'nano'], FAL_PRICE = FM?.price, FAL_EP = FM?.ep;
+const FAL_DIR = join(ROOT, '..', 'fal', 'data');
+function falKey() {
+  if (process.env.FALAI_API_KEY) return process.env.FALAI_API_KEY;
+  if (process.env.FAL_KEY) return process.env.FAL_KEY;
+  const m = readFileSync('D:/playground/secrets/.env', 'utf8').match(/^\s*(?:export\s+)?FALAI_API_KEY\s*=\s*['"]?([^'"\s]+)/m);
+  if (!m) throw new Error('no fal key'); return m[1];
+}
+const falSpent = () => JSON.parse(readFileSync(join(FAL_DIR, 'spend.json'), 'utf8')).jobs.filter(j => j.tag === FAL_TAG).reduce((a, j) => a + j.price, 0);
+async function falLog(row) {
+  const lock = join(FAL_DIR, '.spend.lock');
+  for (let i = 0; ; i++) { try { mkdirSync(lock); break; } catch { if (i > 400) throw new Error('spend.json is locked'); await new Promise(r => setTimeout(r, 50)); } }
+  try {
+    const f = join(FAL_DIR, 'spend.json'), s = JSON.parse(readFileSync(f, 'utf8'));
+    if (!s.rounds.some(r => r.tag === FAL_TAG)) s.rounds.push({ tag: FAL_TAG, name: 'Tabard O7: endgame armour set paintings (2026-12-05)', added: 0, cap: FAL_CAP, before: s.total, rule: 'O7: paintings by Codex, or a cheap fal.ai IMAGE model when Codex is out (it hit its usage limit until Dec 10); never Patina, never fal 3D; under about US$8.' });
+    s.jobs.push(row);
+    s.total = Math.round(s.jobs.reduce((a, j) => a + j.price, 0) * 1000) / 1000;
+    const r = s.rounds.find(x => x.tag === FAL_TAG); r.added = Math.round(s.jobs.filter(j => j.tag === FAL_TAG).reduce((a, j) => a + j.price, 0) * 1000) / 1000;
+    writeFileSync(f, JSON.stringify(s, null, 1));
+  } finally { rmdirSync(lock); }
+}
+async function runFal(attempt) {
+  rmSync(join(job, 'painted.png'), { force: true });
+  if (falSpent() + FAL_PRICE > FAL_CAP + 1e-9) { console.error(`BUDGET: ${FAL_TAG} would pass US$${FAL_CAP}`); process.exit(3); }
+  const key = falKey(), auth = { Authorization: 'Key ' + key };
+  const text = FM.flux ? `A model sheet of one game prop shown four times in a row on a flat light-grey background (front, left side, back, right side views, same size and position as the grey clay model): ${subject}. ${O.style}. Painted texture on the exact clay shapes, nothing outside them, no text.`
+    : prompt.replace(/^Use your image generation tool[^\n]*\n/, '').replace(/base\.png/g, 'this picture');
+  const url = 'data:image/png;base64,' + readFileSync(join(job, 'base.png')).toString('base64');
+  const t0 = Date.now();
+  const r = await fetch('https://queue.fal.run/' + FAL_EP, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(FM.body(url, text, attempt)) });
+  if (!r.ok) { console.error('fal submit ' + r.status + ' ' + (await r.text()).slice(0, 200)); return false; }
+  const q = await r.json();
+  for (;;) {
+    const st = await (await fetch(q.status_url, { headers: auth })).json();
+    if (st.status === 'COMPLETED') break;
+    if (st.status !== 'IN_QUEUE' && st.status !== 'IN_PROGRESS') { console.error('fal status ' + JSON.stringify(st).slice(0, 200)); return false; }
+    await new Promise(res => setTimeout(res, 3000));
+  }
+  const res = await (await fetch(q.response_url, { headers: auth })).json();
+  const img = res.images?.[0]?.url;
+  if (!img || !/^https:\/\/[a-z0-9.-]*fal\.(media|ai|run)\//.test(img)) { console.error('fal: no image'); return false; }
+  const buf = Buffer.from(await (await fetch(img)).arrayBuffer());
+  const raw = join(job, `fal-${attempt}.png`); writeFileSync(raw, buf);
+  await falLog({ id: `tabard-${body}-${outfit}-${attempt}`, endpoint: FAL_EP, request_id: q.request_id || null, price: FAL_PRICE, tag: FAL_TAG, input: { image_url: `avatar-3d/tabard/ref/${body}/job-${outfit}/base.png`, prompt: `avatar-3d/tabard/ref/${body}/${outfit}.prompt.txt` }, note: `Tabard O7 painting ${body}/${outfit} (try ${attempt})`, files: [{ file: `avatar-3d/tabard/ref/${body}/job-${outfit}/fal-${attempt}.png`, bytes: buf.length }], submitted: new Date(t0).toISOString(), done: new Date().toISOString(), seconds: Math.round((Date.now() - t0) / 1000) });
+  // the sheet is 1536x1024; Kontext answers at its own 3:2 size
+  const z = spawnSync(PY, ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").resize((1536,1024),Image.LANCZOS).save(sys.argv[2])', raw, join(job, 'painted.png')], { encoding: 'utf8' });
+  if (z.status) { console.error('resize failed ' + z.stderr); return false; }
+  return true;
+}
 // Python for align.py: $PYTHON, else python3 (Linux VM), else Blender's own Python on the Windows PC (tools/env.sh's rule;
 // the PC has no other Python — 2026-12-02, the first paintings made on Windows)
 const PY = process.env.PYTHON || (process.platform === 'win32'
@@ -93,11 +157,12 @@ const PY = process.env.PYTHON || (process.platform === 'win32'
 process.env.PYTHONUTF8 = '1';
 // alignment gate: the painted figures must be within 3% of the clay size, else try again (twice at most)
 for (let attempt = 1; attempt <= 3; attempt++) {
-  if (!runCodex()) { console.error(`${body}/${outfit}: Codex made no picture (try ${attempt}, see ${job}/codex.log)`); continue; }
+  if (!(FAL ? await runFal(attempt) : runCodex())) { console.error(`${body}/${outfit}: ${FAL ? 'fal' : 'Codex'} made no picture (try ${attempt}, see ${job}/codex.log)`); continue; }
   copyFileSync(join(job, 'painted.png'), out);
-  const a = spawnSync(PY, [join(ROOT, 'tools', 'align.py'), body, outfit, ...(o.prop?.seeThrough ? ['--see-through'] : []), ...(o.prop?.fitWidth ? ['--fit-width'] : [])], { encoding: 'utf8' });
+  const a = spawnSync(PY, [join(ROOT, 'tools', 'align.py'), body, outfit, ...(o.prop?.seeThrough ? ['--see-through'] : []), ...(o.prop?.fitWidth && !FAL ? ['--fit-width'] : []), ...(FAL ? ['--fit-box'] : [])], { encoding: 'utf8' });
   const rep = JSON.parse(readFileSync(join(ROOT, 'build', `${body}_${outfit}_align.json`), 'utf8'));
-  const worst = Math.max(...Object.values(rep).map(v => Math.abs(v.scale - 1)));
+  // fal paintings are fitted box to box (--fit-box): the gate is the share of the clay outline left unpainted (<= 8 % a view; the bake fills those pixels from the other views)
+  const worst = FAL ? Math.max(...Object.values(rep).map(v => v.bgkey_pct / 100)) * 3 / 8 : Math.max(...Object.values(rep).map(v => Math.abs(v.scale - 1)));
   if (worst <= 0.03) { console.log(`${body}/${outfit}: ref/${body}/${outfit}.png (try ${attempt}, worst scale off ${(worst * 100).toFixed(1)}%)`); process.exit(0); }
   console.error(`${body}/${outfit}: figures ${(worst * 100).toFixed(1)}% off the clay size on try ${attempt} — painting again`);
   copyFileSync(out, join(dir, `${outfit}.rejected-${attempt}.png`));

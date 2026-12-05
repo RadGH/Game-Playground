@@ -1,17 +1,246 @@
 {
-  "_doc": "Fellhost's overlay on Oathwild's rules. Classes and spells are Oathwild's (imported through js/rules.js: name, role, blurb, every ability's shape, multiplier, reach / radius / range, cooldown and mana come from Oathwild's spell row). This file only says which classes a captain may be, which three abilities each brings to a field battle, how each class looks in Tabard gear, and the few mass-battle numbers Oathwild's one-on-few rules don't have: chain lightning FORKS here (arcs, fork, jump, falloff), and how far an ability throws soldiers. Damage = Oathwild multiplier x repeats x the hero's power (tuning.json heroPower).",
-  "classes": {
-    "warrior":     { "abilities": ["cleave", "charge", "whirlwind"],              "basic": "melee",  "look": { "set": "plate",   "weapon": "wpn_sword_crossroads", "shield": true } },
-    "ranger":      { "abilities": ["piercing_shot", "explosive_arrow", "multi_shot"], "basic": "ranged", "look": { "set": "leather", "weapon": "wpn_bow_yew" } },
-    "mage":        { "abilities": ["fireball", "frost_nova", "ice_spikes"],        "basic": "ranged", "look": { "set": "cloth",   "weapon": "wpn_staff_spire" } },
-    "cleric":      { "abilities": ["sunlance", "smite", "heal"],                   "basic": "melee",  "look": { "set": "mail",    "weapon": "wpn_mace_crownhead", "shield": true } },
-    "shaman":      { "abilities": ["shock_strike", "thunderclap", "lava_pool"],    "basic": "melee",  "look": { "set": "leather", "weapon": "wpn_mace_studball" } },
-    "stormcaller": { "abilities": ["chain_lightning", "shock_nova", "ball_lightning"], "basic": "ranged", "look": { "set": "cloth", "weapon": "wpn_staff_halo" } }
+ "_doc": "Fellhost's overlay on Oathwild's rules. Classes and spells are Oathwild's (imported through js/rules.js: name, role, blurb, every ability's shape, multiplier, reach / radius / range, cooldown and mana come from Oathwild's spell row). This file only says which classes a captain may be, which three abilities each brings to a field battle, how each class looks in Tabard gear, and the few mass-battle numbers Oathwild's one-on-few rules don't have: chain lightning FORKS here (arcs, fork, jump, falloff), and how far an ability throws soldiers. Damage = Oathwild multiplier x repeats x the hero's power (tuning.json heroPower).",
+ "classes": {
+  "warrior": {
+   "abilities": [
+    "cleave",
+    "charge",
+    "whirlwind"
+   ],
+   "basic": "melee",
+   "look": {
+    "set": "plate",
+    "weapon": "wpn_sword_crossroads",
+    "shield": true
+   }
   },
-  "order": ["stormcaller", "warrior", "mage", "ranger", "cleric", "shaman"],
-  "chain": { "arcs": 34, "fork": 2, "jump": 7, "falloff": 0.88, "shock": 3 },
-  "knock": { "push": 0.55, "downSeconds": 0.8 },
-  "elements": { "fire": { "burn": 4 }, "lightning": { "shock": 3 }, "ice": { "shock": 3.5 }, "holy": {}, "physical": {} },
-  "heal": { "share": 0.3 },
-  "zone": { "seconds": 5, "every": 1 }
+  "ranger": {
+   "abilities": [
+    "piercing_shot",
+    "explosive_arrow",
+    "multi_shot"
+   ],
+   "basic": "ranged",
+   "look": {
+    "set": "leather",
+    "weapon": "wpn_bow_yew"
+   }
+  },
+  "mage": {
+   "abilities": [
+    "fireball",
+    "frost_nova",
+    "ice_spikes"
+   ],
+   "basic": "ranged",
+   "look": {
+    "set": "cloth",
+    "weapon": "wpn_staff_spire"
+   }
+  },
+  "cleric": {
+   "abilities": [
+    "sunlance",
+    "smite",
+    "heal"
+   ],
+   "basic": "melee",
+   "look": {
+    "set": "mail",
+    "weapon": "wpn_mace_crownhead",
+    "shield": true
+   }
+  },
+  "shaman": {
+   "abilities": [
+    "shock_strike",
+    "thunderclap",
+    "lava_pool"
+   ],
+   "basic": "melee",
+   "look": {
+    "set": "leather",
+    "weapon": "wpn_mace_studball"
+   }
+  },
+  "stormcaller": {
+   "abilities": [
+    "chain_lightning",
+    "shock_nova",
+    "ball_lightning"
+   ],
+   "basic": "ranged",
+   "look": {
+    "set": "cloth",
+    "weapon": "wpn_staff_halo"
+   }
+  }
+ },
+ "order": [
+  "stormcaller",
+  "warrior",
+  "mage",
+  "ranger",
+  "cleric",
+  "shaman"
+ ],
+ "chain": {
+  "arcs": 10,
+  "fork": 2,
+  "jump": 4.5,
+  "falloff": 0.7,
+  "shock": 2,
+  "stagger": 0.06
+ },
+ "knock": {
+  "push": 0.55,
+  "downSeconds": 0.8
+ },
+ "elements": {
+  "fire": {
+   "burn": 4
+  },
+  "lightning": {
+   "shock": 3
+  },
+  "ice": {
+   "shock": 3.5
+  },
+  "holy": {},
+  "physical": {}
+ },
+ "heal": {
+  "share": 0.3
+ },
+ "zone": {
+  "seconds": 5,
+  "every": 1
+ },
+ "mass": {
+  "_doc": "F1 rebalance (owner 2026-12-05: chain lightning wiped whole wings; every ability was too strong against armies). Per ability, Fellhost-only numbers on top of Oathwild's row: cooldown (s) and mana REPLACE Oathwild's (its are for one-on-few fights); targets = most soldiers one hit / pulse can damage (the nearest to the centre / the caster first); edge = damage at the rim as a share of the centre; the rest inside the area are SCATTERED (pushed back + a short panic, no damage). zoneMult / zoneTargets = a lingering zone's later pulses. Chain lightning: overlay.chain (arcs = targets, falloff per jump, stagger = seconds per jump). tests/balance.test.mjs: no single cast kills more than 8% of a 300-strong army.",
+  "chain_lightning": {
+   "cooldown": 7,
+   "mana": 28,
+   "targets": 10
+  },
+  "shock_nova": {
+   "cooldown": 16,
+   "mana": 30,
+   "targets": 10,
+   "edge": 0.4
+  },
+  "ball_lightning": {
+   "cooldown": 14,
+   "mana": 30,
+   "targets": 10,
+   "edge": 0.4
+  },
+  "cleave": {
+   "cooldown": 5,
+   "mana": 10,
+   "targets": 5
+  },
+  "charge": {
+   "cooldown": 12,
+   "mana": 20,
+   "targets": 8
+  },
+  "whirlwind": {
+   "cooldown": 14,
+   "mana": 25,
+   "targets": 6
+  },
+  "fireball": {
+   "cooldown": 6,
+   "mana": 18,
+   "targets": 8,
+   "edge": 0.5
+  },
+  "frost_nova": {
+   "cooldown": 16,
+   "mana": 25,
+   "targets": 12,
+   "edge": 0.5
+  },
+  "ice_spikes": {
+   "cooldown": 6,
+   "mana": 14,
+   "targets": 6
+  },
+  "piercing_shot": {
+   "cooldown": 7,
+   "mana": 14,
+   "targets": 5
+  },
+  "explosive_arrow": {
+   "cooldown": 12,
+   "mana": 22,
+   "targets": 8,
+   "edge": 0.45
+  },
+  "multi_shot": {
+   "cooldown": 6,
+   "mana": 12,
+   "targets": 6
+  },
+  "sunlance": {
+   "cooldown": 7,
+   "mana": 16,
+   "targets": 5
+  },
+  "smite": {
+   "cooldown": 10,
+   "mana": 22,
+   "targets": 6,
+   "edge": 0.5
+  },
+  "heal": {
+   "cooldown": 14,
+   "mana": 25
+  },
+  "shock_strike": {
+   "cooldown": 5,
+   "mana": 10,
+   "targets": 5
+  },
+  "thunderclap": {
+   "cooldown": 15,
+   "mana": 28,
+   "targets": 10,
+   "edge": 0.4
+  },
+  "lava_pool": {
+   "cooldown": 22,
+   "mana": 35,
+   "targets": 8,
+   "edge": 0.5,
+   "zoneMult": 0.35,
+   "zoneTargets": 5
+  }
+ },
+ "scatter": {
+  "push": 1.6,
+  "panic": 1.2
+ },
+ "castClips": {
+  "_doc": "F1.2: the Tabard clip each ability plays when cast (avatar-3d/tabard/js/anims-catalog.js names). In the saddle only the upper body plays it (js/render/hero-look.js).",
+  "chain_lightning": "castStaff",
+  "shock_nova": "staffSwing",
+  "ball_lightning": "staffChannel",
+  "fireball": "castStaff",
+  "frost_nova": "staffSwing",
+  "ice_spikes": "staffChannel",
+  "cleave": "arcCut",
+  "charge": "lunge",
+  "whirlwind": "whirl",
+  "piercing_shot": "bow",
+  "explosive_arrow": "bow",
+  "multi_shot": "bow",
+  "sunlance": "wandCast",
+  "smite": "smash",
+  "heal": "pray",
+  "shock_strike": "smash",
+  "thunderclap": "chop",
+  "lava_pool": "wandCast"
+ }
 }

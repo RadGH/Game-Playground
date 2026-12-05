@@ -6,6 +6,8 @@ import { esc } from '../../../../uikit/js/windows.js';
 import { bindingTableHtml, wireBindingTable } from '../../../../uikit/js/rebind.js';
 import { troopPower, bandStrength, bandCount, clockText, isNight } from '../sim/overworld.js';
 import { companySize, woundedCount, dailyWages, recruitsLeft, recruit, upgradeQuote, upgrade, spoilPrice, sellSpoil, heroStats, heroLevelFor } from '../sim/company.js';
+import { GEAR_SLOTS, SLOT_NAME, slotOf, equipSpoil, unequipSlot, canWear, itemBonus, tabardGear } from '../sim/gear.js';
+import { campSummary } from '../sim/camp.js';
 import { ORDER_LIST, WHO } from '../play/battle-play.js';
 import { qrSvg } from '../../../../shared/rgs-signin.js';
 import { showCode } from '../../../../shared/dialog.js';
@@ -67,7 +69,7 @@ export function createScreens(app) {
             <div class="fh-row"><input class="fh-input" maxlength="24" value="${esc(st.name)}" aria-label="Your name"><button type="button" class="fh-btn fh-small" data-act="rename">New name</button></div></section>
           <section class="fh-sec"><h3>Class</h3><div class="fh-classes">${app.R.classes.map(c => `<button type="button" class="fh-class ${c.id === st.cls ? 'on' : ''}" data-cls="${c.id}" aria-pressed="${c.id === st.cls}"><b>${esc(c.name)}</b><span>${esc(c.role)}</span></button>`).join('')}</div>
             <div class="fh-class-card"><p class="fh-blurb">${esc(cls.blurb)}</p>
-              <ul class="fh-abilities">${cls.abilities.map((a, k) => `<li><b>${esc(a.name)}</b><span class="fh-el fh-el-${a.element}">${esc(ELEMENT_NAME[a.element] || a.element)}</span><span>${esc(SHAPE_TEXT(a))}</span><span class="fh-num">Damage ${a.kind === 'heal' ? '—' : fmt(Math.round(a.mult * a.repeats * heroStats({ hero: { xp: 0 } }, app.T).power))} · Mana ${fmt(Math.round(a.mp * app.T.manaCostMult))} · Every ${fmt(a.cooldown, { decimals: 1 })} s</span>${k === 0 && a.kind === 'chain' ? '<em>Forks from soldier to soldier through whole ranks</em>' : ''}</li>`).join('')}</ul></div></section>
+              <ul class="fh-abilities">${cls.abilities.map((a, k) => `<li>${abilityIcon(a, cls.id)}<b>${esc(a.name)}</b><span class="fh-el fh-el-${a.element}">${esc(ELEMENT_NAME[a.element] || a.element)}</span><span>${esc(SHAPE_TEXT(a))}</span><span class="fh-num">${abilityNumbers(a, heroStats({ hero: { xp: 0 } }, app.T).power).map(esc).join(' · ')}</span>${k === 0 && a.kind === 'chain' ? '<em>Arcs from soldier to soldier: a few files at a time</em>' : ''}</li>`).join('')}</ul></div></section>
           <section class="fh-sec"><h3>Banner</h3><div class="fh-banners">${factions.map(f => `<button type="button" class="fh-banner ${f.id === st.banner ? 'on' : ''}" data-banner="${f.id}" aria-pressed="${f.id === st.banner}"><i style="--c:${f.color}"></i><span>${esc(f.name)}</span></button>`).join('')}</div></section>
           <section class="fh-sec"><h3>Into battle</h3><div class="fh-row"><button type="button" class="fh-toggle ${st.mount ? 'on' : ''}" data-act="mount" aria-pressed="${st.mount}">${st.mount ? 'On horseback' : 'On foot'}</button><span class="fh-dim">You can change this at any town.</span></div></section>
           <div class="fh-create-go"><button type="button" class="fh-btn fh-primary fh-big" data-act="begin">Ride out</button></div>
@@ -88,14 +90,16 @@ export function createScreens(app) {
     hud.className = 'fh-hud-map';
     hud.innerHTML = `
       <div class="fh-top">${menuBtn()}
-        <div class="fh-pills"><span class="fh-pill fh-clock"></span><span class="fh-pill fh-silver"></span><span class="fh-pill fh-men"></span></div>
+        <div class="fh-pills"><span class="fh-pill fh-clock"></span><span class="fh-pill fh-silver"></span><span class="fh-pill fh-men"></span><span class="fh-pill fh-camp-line" hidden></span></div>
       </div>
       <div class="fh-map-btns">
         <button type="button" class="fh-btn fh-hudbtn" data-act="company">Company ${kbd('company')}</button>
+        ${opts.online ? '' : `<button type="button" class="fh-btn fh-hudbtn fh-campbtn" data-act="camp">Set up camp ${kbd('camp')}</button>`}
         ${opts.online ? `<button type="button" class="fh-btn fh-hudbtn" data-act="invite">Room ${esc(app.online.net?.room?.code || '')}</button>` : `<button type="button" class="fh-btn fh-hudbtn fh-wait" data-act="wait" aria-pressed="false">Wait ${kbd('wait')}</button>`}
       </div>
-      <div class="fh-band-card" hidden></div>`;
-    wire(hud, { menu: () => menu(), company: () => companyWin(), wait: () => app.mapPlayNow?.toggleWait(), invite: () => roomWin() });
+      <div class="fh-band-card" hidden></div>
+      <div class="fh-map-hint" hidden></div>`;
+    wire(hud, { menu: () => menu(), company: () => companyWin(), wait: () => app.mapPlayNow?.toggleWait(), invite: () => roomWin(), camp: () => app.toggleCamp() });
     updateMapHud();
   }
   function updateMapHud() {
@@ -108,6 +112,17 @@ export function createScreens(app) {
     const w = woundedCount(c);
     q('.fh-men').textContent = `${fmt(companySize(c))} troops${w ? ` (${fmt(w)} wounded)` : ''}`;
     const wait = q('.fh-wait'); if (wait) { const on = !!app.map?.waiting; wait.classList.toggle('on', on); wait.setAttribute('aria-pressed', String(on)); }
+    // camp: the button says what it does now; while camped the rest shows as a line on the bar
+    const cb = q('.fh-campbtn'), camped = app.campState?.();
+    if (cb) { cb.classList.toggle('on', !!camped); cb.firstChild.textContent = camped ? 'Camp ' : 'Set up camp '; }
+    const cl = q('.fh-camp-line'); if (cl) { cl.hidden = !camped; cl.textContent = camped || ''; }
+    // the first ride: where to hire (F1.9: "make hiring discoverable") until the first militia are hired
+    const hint = q('.fh-map-hint');
+    if (hint) {
+      const want = !c.flags?.hired && !camped ? app.nearestTownHint?.() : null;
+      hint.hidden = !want;
+      if (want && hint.dataset.t !== want.id + want.near) { hint.dataset.t = want.id + want.near; hint.innerHTML = `<b>Hire troops in ${esc(want.name)}</b><span>${esc(want.dir)} · or tap the town on the map</span><button type="button" class="fh-btn fh-small fh-primary" data-act="ridetown">${want.near ? 'Go in' : 'Ride there'}</button>`; wire(hint, { ridetown: () => app.rideToTown(want.id) }); }
+    }
   }
   /** A tapped band: who they are, how strong against you, and ride at them. */
   function bandCard(p) {
@@ -170,13 +185,18 @@ export function createScreens(app) {
   function town(t) {
     const c = app.company;
     const w = W.open({ id: 'town', title: t.name, sub: t.kind === 'town' ? 'Town' : 'Village', size: 'wide', cls: 'fh-town',
-      tabs: [{ id: 'hire', label: 'Hire' }, { id: 'train', label: 'Train' }, { id: 'company', label: 'Your company' }, { id: 'spoils', label: 'Sell spoils', badge: c.spoils.length ? String(c.spoils.length) : '' }],
+      tabs: [{ id: 'troops', label: 'Hire and train' }, { id: 'company', label: 'Your company' }, { id: 'gear', label: 'Your gear' }, { id: 'spoils', label: 'Sell spoils', badge: c.spoils.length ? String(c.spoils.length) : '' }],
       render: (body, tab, win) => {
         win.data.sel ||= {};
-        if (tab === 'hire') return hireTab(body, t, win);
-        if (tab === 'train') return trainTab(body, win);
+        if (tab === 'troops' || tab === 'hire' || tab === 'train') {
+          troopsTab(body, t, win);
+          // the first town: say plainly what this place is for (F1.9: the owner never hired anyone)
+          if (!c.flags?.hired) body.insertAdjacentHTML('afterbegin', '<p class="fh-callout"><b>Hire troops here.</b> Militia cost a little silver and fight for wages. Win battles and they gain experience to train along the tree below: spearmen, bowmen and riders.</p>');
+          return;
+        }
         if (tab === 'company') { body.innerHTML = rosterHtml(true); wire(body, { mount: () => { app.company.hero.mount = app.company.hero.mount === false; app.saveNow(); win.render(); } }); return; }
-        return spoilsTab(body, win);
+        if (tab === 'gear') return gearTab(body, win);
+        return spoilsList(body, win, true);
       },
       foot: (f, win) => {
         f.innerHTML = `<span class="fh-dim fh-foot-info">${fmt(c.silver)} silver · wages ${fmt(dailyWages(c, app.R.troops))} a day</span><button type="button" class="fh-btn" data-act="rest">Rest a day</button><button type="button" class="fh-btn fh-primary" data-act="leave">Leave town</button>`;
@@ -185,61 +205,6 @@ export function createScreens(app) {
       onClose: () => app.leftTown(),
     });
     return w;
-  }
-  function hireTab(body, t, win) {
-    const c = app.company, left = recruitsLeft(app.world, t, app.T), cost = app.R.troops.militia.cost;
-    const n = Math.max(1, Math.min(win.data.n ?? Math.min(10, left), left || 1));
-    win.data.n = n;
-    const afford = Math.floor(c.silver / cost);
-    body.innerHTML = `<div class="fh-hire">
-      ${troopCard('militia', `${fmt(left)} willing to join today`)}
-      <div class="fh-hire-pick">
-        <div class="fh-row fh-qty"><button type="button" class="fh-btn fh-small" data-q="-10">−10</button><button type="button" class="fh-btn fh-small" data-q="-1">−1</button><b class="fh-qty-n">${fmt(n)}</b><button type="button" class="fh-btn fh-small" data-q="1">+1</button><button type="button" class="fh-btn fh-small" data-q="10">+10</button><button type="button" class="fh-btn fh-small fh-ghost" data-q="max">Most</button></div>
-        <p>Costs <b>${fmt(n * cost)}</b> silver now and <b>${fmt(n * app.R.troops.militia.pay)}</b> more in wages a day.</p>
-        <button type="button" class="fh-btn fh-primary" data-act="hire" ${!left || afford < 1 ? 'disabled' : ''}>Hire ${fmt(n)} militia</button>
-        ${!left ? '<p class="fh-bad">No one else will join here today. Come back tomorrow.</p>' : afford < n ? `<p class="fh-bad">You have silver for ${fmt(afford)}.</p>` : ''}
-      </div></div>`;
-    body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = b.dataset.q; win.data.n = q === 'max' ? Math.max(1, Math.min(left, afford)) : Math.max(1, Math.min(left || 1, n + +q)); win.render(); });
-    body.querySelector('[data-act="hire"]').onclick = () => { const r = recruit(c, app.world, t, n, app.R.troops, app.T); if (r.ok) { app.sound('coin'); app.toast(`${fmt(r.n)} militia joined your company`, 'good'); app.saveNow(); } else app.toast(r.why, 'bad'); win.data.n = null; win.render(); };
-  }
-  function troopCard(id, extra = '', more = '') {
-    const t = app.R.troops[id];
-    return `<div class="fh-troop-card"><h4>${esc(t.name)} <span class="fh-tier">Tier ${fmt(t.tier)} · ${esc(ROLE(t))}</span></h4>
-      <dl class="fh-stats"><dt>Health</dt><dd>${fmt(t.hp)}</dd><dt>Attack</dt><dd>${fmt(t.atk)}</dd><dt>Armour</dt><dd>${fmt(t.def)}</dd><dt>Speed</dt><dd>${fmt(t.speed, { decimals: 1 })} m/s</dd>${t.range ? `<dt>Bow range</dt><dd>${fmt(t.range)} m</dd>` : `<dt>Reach</dt><dd>${fmt(t.reach, { decimals: 1 })} m</dd>`}${t.vsMounted ? `<dt>Against riders</dt><dd>×${fmt(t.vsMounted, { decimals: 1 })}</dd>` : ''}${t.charge ? `<dt>Charging</dt><dd>×${fmt(t.charge, { decimals: 1 })}</dd>` : ''}<dt>Wages</dt><dd>${fmt(t.pay)} a day</dd></dl>
-      ${extra ? `<p class="fh-dim">${esc(extra)}</p>` : ''}${more}</div>`;
-  }
-  /** Training: pick a troop and what it trains into (looking), then a number, then Train (committing). Lessons 47. */
-  function trainTab(body, win) {
-    const c = app.company, T = app.T, troops = app.R.troops;
-    const rows = Object.entries(c.roster).filter(([id]) => (troops[id].upgrades || []).length);
-    if (!rows.length) { body.innerHTML = '<p class="fh-empty">Nobody in your company can train further. Hire militia and win battles to train them.</p>'; return; }
-    const from = win.data.from && c.roster[win.data.from] ? win.data.from : rows[0][0];
-    const to = win.data.to && troops[from].upgrades.includes(win.data.to) ? win.data.to : troops[from].upgrades[0];
-    const q0 = upgradeQuote(c, from, to, 1e9, troops, T);
-    const n = Math.max(1, Math.min(win.data.n ?? q0.max, Math.max(1, q0.max)));
-    const q = upgradeQuote(c, from, to, n, troops, T);
-    win.data.from = from; win.data.to = to; win.data.n = n;
-    const s = c.roster[from];
-    body.innerHTML = `<div class="fh-train">
-      <div class="fh-train-list" role="list">${rows.map(([id, st]) => `<button type="button" class="fh-train-row ${id === from ? 'on' : ''}" data-from="${id}"><b>${esc(troops[id].name)}</b><span>${fmt(st.n - st.wounded)} fit · ${fmt(Math.floor(st.xp))} experience</span><i class="fh-xpbar"><i style="width:${Math.min(100, st.xp / Math.max(1, troops[id].xp) * 100)}%"></i></i></button>`).join('')}</div>
-      <div class="fh-train-pick">
-        <p class="fh-dim">${esc(troops[from].name)} train into</p>
-        <div class="fh-row">${troops[from].upgrades.map(u => `<button type="button" class="fh-chip ${u === to ? 'on' : ''}" data-to="${u}" aria-pressed="${u === to}">${esc(troops[u].name)}</button>`).join('')}</div>
-        <div class="fh-compare">${troopCard(from, `${fmt(s.n)} in your company`)}<span class="fh-arrow" aria-hidden="true">→</span>${troopCard(to, '', compareLine(from, to))}</div>
-        <p>Each one needs <b>${fmt(q.xpEach)}</b> experience and <b>${fmt(q.silverEach)}</b> silver. ${q0.max ? `You can train <b>${fmt(q0.max)}</b> now.` : ''}</p>
-        <div class="fh-row fh-qty"><button type="button" class="fh-btn fh-small" data-q="-1">−1</button><b class="fh-qty-n">${fmt(n)}</b><button type="button" class="fh-btn fh-small" data-q="1">+1</button><button type="button" class="fh-btn fh-small fh-ghost" data-q="max">Most</button></div>
-        <button type="button" class="fh-btn fh-primary" data-act="train" ${q.ok ? '' : 'disabled'}>Train ${fmt(q.n || n)} for ${fmt((q.n || n) * q.silverEach)} silver</button>
-        ${q.ok ? '' : `<p class="fh-bad">${esc(q.why || '')}</p>`}
-      </div></div>`;
-    body.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { win.data.from = b.dataset.from; win.data.to = null; win.data.n = null; win.render(); });
-    body.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { win.data.to = b.dataset.to; win.data.n = null; win.render(); });
-    body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const v = b.dataset.q; win.data.n = v === 'max' ? Math.max(1, q0.max) : Math.max(1, Math.min(Math.max(1, q0.max), n + +v)); win.render(); });
-    body.querySelector('[data-act="train"]').onclick = () => { const r = upgrade(c, from, to, n, troops, T); if (r.ok) { app.sound('levelup'); app.toast(`${fmt(r.n)} ${troops[from].name.toLowerCase()} trained into ${troops[to].name.toLowerCase()}`, 'good'); app.saveNow(); } win.data.n = null; win.render(); };
-  }
-  function compareLine(a, b) {
-    const A = app.R.troops[a], B = app.R.troops[b];
-    const d = (k, label) => { const v = (B[k] || 0) - (A[k] || 0); return v ? `<li class="${v > 0 ? 'fh-up' : 'fh-down'}">${esc(label)} ${v > 0 ? '+' : '−'}${fmt(Math.abs(v), { decimals: 1 })}</li>` : ''; };
-    return `<ul class="fh-diff">${d('hp', 'Health')}${d('atk', 'Attack')}${d('def', 'Armour')}${d('range', 'Bow range')}${B.mount && !A.mount ? '<li class="fh-up">Rides a horse</li>' : ''}</ul>`;
   }
   function rosterHtml(inTown = false) {
     const c = app.company, troops = app.R.troops, hs = heroStats(c, app.T);
@@ -255,14 +220,145 @@ export function createScreens(app) {
       </tbody><tfoot><tr><td>Total</td><td>${fmt(companySize(c) - woundedCount(c))}</td><td>${fmt(woundedCount(c))}</td><td></td><td>${fmt(dailyWages(c, troops))} a day</td></tr></tfoot></table>
       <p class="fh-dim">Battles won ${fmt(c.stats.won)} of ${fmt(c.stats.battles)} · foes beaten ${fmt(c.stats.foes)} · troops lost ${fmt(c.stats.lostMen)}</p></div>`;
   }
-  function spoilsTab(body, win) {
-    const c = app.company;
-    if (!c.spoils.length) { body.innerHTML = '<p class="fh-empty">No spoils yet. Beaten bands leave gear behind.</p>'; return; }
-    body.innerHTML = `<ul class="fh-spoils">${c.spoils.map(it => `<li class="fh-r-${esc(it.rarity)}"><b>${esc(it.name)}</b><span>${esc(RARITY_NAME[it.rarity] || 'Plain')} · item level ${fmt(it.level)}</span><button type="button" class="fh-btn fh-small" data-sell="${esc(it.id)}">Sell for ${fmt(spoilPrice(it))}</button></li>`).join('')}</ul>`;
-    body.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { const p = sellSpoil(c, b.dataset.sell); app.sound('coin'); app.toast(`Sold for ${fmt(p)} silver`, 'good'); app.saveNow(); win.render(); });
-  }
   function companyWin() {
     return W.open({ id: 'company', title: 'Your company', size: 'wide', render: body => { body.innerHTML = rosterHtml(false); }, foot: (f, w) => { f.innerHTML = '<button type="button" class="fh-btn fh-primary" data-close>Close</button>'; void w; } });
+  }
+
+  // ------------------------------------------------------------------ icons (Icon Kit, loaded at boot: app.icons)
+  const SLOT_GLYPH = { weapon: '⚔', offhand: '⛨', head: '⛑', chest: '▣', hands: '✋', legs: '‖', feet: '⌂' };   // stand-in until the kit is in
+  function itemIcon(it, o = {}) {
+    const K = app.icons;
+    if (K) { try { const r = K.itemIconFor(it, { equipped: !!o.equipped, isNew: !!o.isNew }); return `<span class="fh-ico">${K.iconHtml({ ...r.spec, size: o.size || 40 }, { label: '' })}</span>`; } catch { /* the stand-in below */ } }
+    return `<span class="fh-ico fh-ico-plain fh-r-${esc(it.rarity || 'normal')}" aria-hidden="true">${SLOT_GLYPH[slotOf(it)] || '◆'}</span>`;
+  }
+  function abilityIcon(a, clsId, size = 40) {
+    const K = app.icons;
+    if (K) { try { const r = K.iconFor({ id: a.id, name: a.name, element: a.element }, clsId, { game: 'oathwild', shape: 'circle', frame: 'hairline', frameColor: 'class' }); return `<span class="fh-ico">${K.iconHtml({ ...r.spec, size }, { label: '' })}</span>`; } catch { /* the stand-in below */ } }
+    return `<span class="fh-ico fh-ico-plain fh-el-${esc(a.element)}" aria-hidden="true">${esc(a.name.slice(0, 1))}</span>`;
+  }
+  /** What a worn piece adds, in words with numbers. */
+  function bonusText(it) { const b = itemBonus(it); return [b.armor ? `+${fmt(b.armor)} armour` : '', b.hp ? `+${fmt(b.hp)} health` : '', b.power ? `+${fmt(Math.round(b.power * 1000) / 10, { decimals: 1 })} % power` : ''].filter(Boolean).join(' · ') || 'no bonus'; }
+  /** Every number an ability card shows (F1.2: "write the numbers on ability cards"). */
+  function abilityNumbers(a, power, T = app.T) {
+    const mana = a.mana != null ? a.mana : Math.round(a.mp * T.manaCostMult);
+    const dmg = Math.round(a.mult * a.repeats * power);
+    const bits = [];
+    if (a.kind === 'heal') bits.push(`Heals ${fmt(Math.round(app.R.overlay.heal.share * 100))} % of your health`);
+    else if (a.kind === 'chain') bits.push(`Damage ${fmt(dmg)}`, `up to ${fmt(a.chain.arcs)} foes`, `×${fmt(a.chain.falloff, { decimals: 2 })} each jump`, `jumps ${fmt(a.chain.jump, { decimals: 1 })} m`);
+    else {
+      bits.push(`Damage ${fmt(Math.round(a.mult * power))}${a.repeats > 1 ? ` × ${fmt(a.repeats)}` : ''}`);
+      if (a.targets) bits.push(`up to ${fmt(a.targets)} foes`);
+      if (a.edge != null && a.edge < 1) bits.push(`${fmt(Math.round(a.edge * 100))} % at the edge`);
+      if (a.zone) bits.push(`burns ${fmt(Math.round(app.R.overlay.zone.seconds))} s (${fmt(a.zoneTargets || a.targets)} a second)`);
+    }
+    bits.push(`Mana ${fmt(mana)}`, `Every ${fmt(a.cooldown, { decimals: a.cooldown % 1 ? 1 : 0 })} s`);
+    return bits;
+  }
+
+  // ------------------------------------------------------------------ troops: hire + the troop tree (F1.6)
+  /** The whole tree drawn: militia (hire) at the root, each line of training below it, every card with its numbers,
+   *  each step with what it needs and buttons to train 1, 5, 10 or as many as you can. */
+  function troopsTab(body, t, win) {
+    const c = app.company, troops = app.R.troops, T = app.T;
+    const left = t ? recruitsLeft(app.world, t, T) : 0, cost = troops.militia.cost, afford = Math.floor(c.silver / cost);
+    const have = id => c.roster[id] || { n: 0, wounded: 0, xp: 0 };
+    const card = (id, foot = '') => {
+      const u = troops[id], s = have(id);
+      return `<div class="fh-tnode ${s.n ? 'has' : ''}" data-node="${id}">
+        <h4>${esc(u.name)} <span class="fh-tier">Tier ${fmt(u.tier)} · ${esc(ROLE(u))}</span></h4>
+        <dl class="fh-stats fh-stats-tight"><dt>Health</dt><dd>${fmt(u.hp)}</dd><dt>Attack</dt><dd>${fmt(u.atk)}</dd><dt>Armour</dt><dd>${fmt(u.def)}</dd><dt>Speed</dt><dd>${fmt(u.speed, { decimals: 1 })} m/s</dd>${u.range ? `<dt>Bow range</dt><dd>${fmt(u.range)} m</dd>` : `<dt>Reach</dt><dd>${fmt(u.reach, { decimals: 1 })} m</dd>`}${u.vsMounted ? `<dt>Against riders</dt><dd>×${fmt(u.vsMounted, { decimals: 1 })}</dd>` : ''}${u.charge ? `<dt>Charging</dt><dd>×${fmt(u.charge, { decimals: 1 })}</dd>` : ''}<dt>Wages</dt><dd>${fmt(u.pay)} a day</dd></dl>
+        <p class="fh-tnode-have">${s.n ? `You have <b>${fmt(s.n - s.wounded)}</b> fit${s.wounded ? `, ${fmt(s.wounded)} wounded` : ''}${(u.upgrades || []).length ? ` · ${fmt(Math.floor(s.xp))} experience` : ''}` : '<span class="fh-dim">None in your company</span>'}</p>${foot}</div>`;
+    };
+    const qty = (key, max) => `<div class="fh-row fh-qty-row">${[1, 5, 10].map(k => `<button type="button" class="fh-btn fh-small" data-${key}="${k}" ${max >= 1 ? '' : 'disabled'}>${k > max && max >= 1 ? fmt(max) : '+' + fmt(k)}</button>`).join('')}<button type="button" class="fh-btn fh-small fh-primary" data-${key}="max" ${max >= 1 ? '' : 'disabled'}>All ${fmt(Math.max(0, max))}</button></div>`;
+    const step = (from, to) => {
+      const q = upgradeQuote(c, from, to, 1e9, troops, T);
+      return `<div class="fh-tstep" data-step="${from}>${to}"><span class="fh-tstep-arrow" aria-hidden="true">↓</span>
+        <p><b>Train ${esc(troops[from].name)} → ${esc(troops[to].name)}</b><br><span class="fh-dim">${fmt(q.xpEach)} experience + ${fmt(q.silverEach)} silver each</span></p>
+        ${q.max ? `<p class="fh-good">You can train ${fmt(q.max)} now.</p>` : `<p class="fh-bad">${esc(q.why || 'Not yet')}</p>`}
+        ${qty('train-' + from + '-' + to, q.max)}</div>`;
+    };
+    const hire = t ? `<div class="fh-thire"><p><b>Hire militia here</b> · ${fmt(cost)} silver each · ${fmt(left)} willing today</p>${!left ? '<p class="fh-bad">No one else will join here today. Come back tomorrow.</p>' : afford < 1 ? '<p class="fh-bad">Not enough silver.</p>' : ''}${qty('hire', Math.min(left, afford))}</div>`
+      : '<p class="fh-dim">Hire militia in any town or village. Train them here or anywhere once they have the experience.</p>';
+    const lines = troops.militia.upgrades.map(t2 => `<div class="fh-tline">${step('militia', t2)}${card(t2)}${(troops[t2].upgrades || []).map(t3 => step(t2, t3) + card(t3)).join('')}</div>`).join('');
+    body.innerHTML = `<div class="fh-tree" role="group" aria-label="Troop tree">
+      <div class="fh-tree-top">${card('militia', hire)}<p class="fh-dim fh-tree-note">Militia win battles and gain experience; with enough experience and silver each one trains into the next troop. Wounded troops cannot train.</p></div>
+      <div class="fh-tlines">${lines}</div></div>`;
+    body.querySelectorAll('[data-hire]').forEach(b => b.onclick = () => {
+      const v = b.dataset.hire, n = v === 'max' ? Math.min(left, afford) : +v;
+      const r = recruit(c, app.world, t, n, troops, T);
+      if (r.ok) { c.flags = { ...(c.flags || {}), hired: true }; app.sound('coin'); app.toast(`${fmt(r.n)} militia joined your company`, 'good'); app.saveNow(); } else app.toast(r.why, 'bad');
+      win.render();
+    });
+    body.querySelectorAll('[data-step] [class*="fh-btn"]').forEach(b => {
+      const key = Object.keys(b.dataset).find(k => k.startsWith('train')); if (!key) return;
+      const [from, to] = b.closest('[data-step]').dataset.step.split('>');
+      b.onclick = () => {
+        const v = b.dataset[key], n = v === 'max' ? 1e9 : +v;
+        const r = upgrade(c, from, to, n, troops, T);
+        if (r.ok) { app.sound('levelup'); app.toast(`${fmt(r.n)} ${troops[from].name.toLowerCase()} trained into ${troops[to].name.toLowerCase()}`, 'good'); app.saveNow(); } else app.toast(r.why || 'Not yet', 'bad');
+        win.render();
+      };
+    });
+  }
+
+  // ------------------------------------------------------------------ camp (F1.6 + F1.9)
+  /** The camp window: rest (time passes, the wounded heal faster), the troops, the captain's gear, the spoils. */
+  function campWin(tab = 'rest') {
+    const c = app.company;
+    return W.open({ id: 'camp', title: 'Camp', sub: 'Rest, tend the wounded, see to your gear', size: 'wide', cls: 'fh-camp', tab,
+      tabs: [{ id: 'rest', label: 'Rest' }, { id: 'troops', label: 'Troops' }, { id: 'gear', label: 'Your gear' }, { id: 'spoils', label: 'Spoils', badge: c.spoils.length ? String(c.spoils.length) : '' }],
+      render: (body, t, win) => {
+        if (t === 'rest') return campRestTab(body, win);
+        if (t === 'troops') return troopsTab(body, null, win);
+        if (t === 'gear') return gearTab(body, win);
+        return spoilsList(body, win, false);
+      },
+      foot: (f, win) => {
+        f.innerHTML = `<span class="fh-dim fh-foot-info">${fmt(c.silver)} silver · wages ${fmt(dailyWages(c, app.R.troops))} a day</span><button type="button" class="fh-btn" data-act="break">Break camp</button><button type="button" class="fh-btn fh-primary" data-act="close" data-primary>Back to camp</button>`;
+        wire(f, { break: () => { win.close(); app.breakCamp(); }, close: () => win.close() });
+      },
+    });
+  }
+  function campRestTab(body, win) {
+    const c = app.company, s = campSummary(c, app.R.troops, app.T), st = app.world;
+    const toMorning = ((6 - st.hour) % 24 + 24) % 24 || 24;
+    body.innerHTML = `<div class="fh-camp-rest">
+      <div class="fh-camp-facts">
+        <div><b class="fh-big-num">${fmt(s.wounded)}</b><span>wounded${s.wounded ? ` · fit again in about ${fmt(s.days)} day${s.days === 1 ? '' : 's'} of camp` : ''}</span></div>
+        <div><b class="fh-big-num">${fmt(s.wages)}</b><span>silver in wages a day · ${Number.isFinite(s.daysOfSilver) ? `${fmt(s.daysOfSilver)} days of silver left` : 'nobody to pay'}</span></div>
+        <div><b class="fh-big-num">${fmt(Math.round(app.T.campHealPerDay * 100))} %</b><span>of the wounded heal a day in camp (${fmt(Math.round(app.T.healPerDay * 100))} % on the road)</span></div>
+      </div>
+      <p class="fh-dim">Time runs ${fmt(app.T.campHoursMult)}× faster while you rest. Bands still roam: if one finds your camp, you fight or pull back.</p>
+      <div class="fh-row fh-camp-go">
+        <button type="button" class="fh-btn" data-rest="8">Rest 8 hours</button>
+        <button type="button" class="fh-btn" data-rest="${toMorning}">Until morning</button>
+        <button type="button" class="fh-btn fh-primary" data-rest="heal" ${s.wounded ? '' : 'disabled'}>Until the wounded are fit</button>
+      </div>
+      ${app.campState?.() ? `<p class="fh-good">${esc(app.campState())}</p>` : ''}</div>`;
+    body.querySelectorAll('[data-rest]').forEach(b => b.onclick = () => { const v = b.dataset.rest; win.close(); app.campRest(v === 'heal' ? { heal: true } : { hours: +v }); });
+  }
+  function gearTab(body, win) {
+    const c = app.company, T = app.T, hs = heroStats(c, T), g = c.hero.gear || {};
+    const bonus = bonusText;
+    const wearable = c.spoils.filter(it => slotOf(it));
+    body.innerHTML = `<div class="fh-gear">
+      <div class="fh-gear-hero"><div class="fh-preview fh-gear-preview" aria-label="Your captain"></div>
+        <dl class="fh-stats"><dt>Level</dt><dd>${fmt(hs.level)}</dd><dt>Health</dt><dd>${fmt(hs.hp)}</dd><dt>Armour</dt><dd>${fmt(hs.armor)}</dd><dt>Power</dt><dd>${fmt(hs.power, { decimals: 1 })}</dd></dl></div>
+      <div class="fh-gear-slots">
+        <h4>Worn</h4>
+        <ul class="fh-items">${GEAR_SLOTS.map(sl => { const it = g[sl]; return `<li class="${it ? 'fh-r-' + esc(it.rarity) : 'fh-empty-slot'}">${it ? itemIcon(it, { equipped: true }) : `<span class="fh-ico fh-ico-plain" aria-hidden="true">${SLOT_GLYPH[sl]}</span>`}<div><b>${esc(SLOT_NAME[sl])}</b><span>${it ? `${esc(it.name)} · ${esc(bonus(it))}` : 'Nothing'}</span></div>${it ? `<button type="button" class="fh-btn fh-small" data-off="${sl}">Take off</button>` : ''}</li>`; }).join('')}</ul>
+        <h4>From your spoils</h4>
+        ${wearable.length ? `<ul class="fh-items">${wearable.map(it => { const why = canWear(c, it, T), sl = slotOf(it); return `<li class="fh-r-${esc(it.rarity)}">${itemIcon(it)}<div><b>${esc(it.name)}</b><span>${esc(SLOT_NAME[sl])} · ${esc(RARITY_NAME[it.rarity] || 'Plain')} · item level ${fmt(it.level || it.ilvl || 1)}</span><span>${esc(bonus(it))}${g[sl] ? ` <span class="fh-dim">(now: ${esc(bonus(g[sl]) || 'nothing')})</span>` : ''}</span>${why ? `<span class="fh-bad">${esc(why)}</span>` : ''}</div><button type="button" class="fh-btn fh-small fh-primary" data-wear="${esc(it.id)}" ${why ? 'disabled' : ''}>Wear</button></li>`; }).join('')}</ul>` : '<p class="fh-empty">No armour or weapons in your spoils yet. Beaten bands leave gear behind.</p>'}
+      </div></div>`;
+    body.querySelectorAll('[data-wear]').forEach(b => b.onclick = () => { const r = equipSpoil(c, b.dataset.wear, T); if (r.ok) { app.sound('equip'); app.toast(`Wearing ${c.hero.gear[r.slot].name}`, 'good'); app.saveNow(); } else app.toast(r.why, 'bad'); win.render(); });
+    body.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { unequipSlot(c, b.dataset.off); app.sound('equip'); app.saveNow(); win.render(); });
+    app.preview({ cls: c.cls, banner: c.banner, mount: false, gear: tabardGear(app.R.rules, c) }, body.querySelector('.fh-gear-preview'));
+  }
+  function spoilsList(body, win, sell = true) {
+    const c = app.company;
+    if (!c.spoils.length) { body.innerHTML = '<p class="fh-empty">No spoils yet. Beaten bands leave gear behind.</p>'; return; }
+    body.innerHTML = `<ul class="fh-items">${c.spoils.map(it => `<li class="fh-r-${esc(it.rarity)}">${itemIcon(it)}<div><b>${esc(it.name)}</b><span>${esc(RARITY_NAME[it.rarity] || 'Plain')} · item level ${fmt(it.level || it.ilvl || 1)}${slotOf(it) ? ` · ${esc(SLOT_NAME[slotOf(it)])}` : ''}</span></div>${sell ? `<button type="button" class="fh-btn fh-small" data-sell="${esc(it.id)}">Sell for ${fmt(spoilPrice(it))}</button>` : `<span class="fh-dim">sells for ${fmt(spoilPrice(it))}</span>`}</li>`).join('')}</ul>`;
+    body.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { const p = sellSpoil(c, b.dataset.sell); app.sound('coin'); app.toast(`Sold for ${fmt(p)} silver`, 'good'); app.saveNow(); win.render(); });
   }
 
   // ------------------------------------------------------------------ battle bar
@@ -282,7 +378,7 @@ export function createScreens(app) {
       </div>
       ${B.dragon ? `<div class="fh-boss" role="group" aria-label="${esc(B.dragon.name)}"><b>${esc(B.dragon.name)}</b><div class="fh-bar"><i></i><span></span></div></div>` : ''}
       <div class="fh-bars"><div class="fh-bar fh-hp"><i></i><span></span></div><div class="fh-bar fh-mana"><i></i><span></span></div></div>
-      ${touch ? '' : `<div class="fh-abil">${cls.abilities.map((a, k) => `<button type="button" class="fh-ab" data-ab="${k}"><span class="fh-ab-name">${esc(a.name)}</span>${kbd('ab' + (k + 1))}<i class="fh-cd"></i></button>`).join('')}<button type="button" class="fh-ab fh-ab-dodge" data-act="dodge"><span class="fh-ab-name">Dodge</span>${kbd('dodge')}<i class="fh-cd"></i></button></div>`}
+      ${touch ? '' : `<div class="fh-abil">${cls.abilities.map((a, k) => `<button type="button" class="fh-ab" data-ab="${k}">${abilityIcon(a, cls.id, 32)}<span class="fh-ab-name">${esc(a.name)}</span><span class="fh-ab-num">${fmt(a.mana != null ? a.mana : Math.round(a.mp * app.T.manaCostMult))} mana · ${fmt(a.cooldown)} s${a.targets || a.chain ? ` · ${fmt(a.chain ? a.chain.arcs : a.targets)} foes` : ''}</span>${kbd('ab' + (k + 1))}<i class="fh-cd"></i></button>`).join('')}<button type="button" class="fh-ab fh-ab-dodge" data-act="dodge"><span class="fh-ab-name">Dodge</span><span class="fh-ab-num fh-dodge-tip"></span>${kbd('dodge')}<i class="fh-cd"></i></button></div>`}
       <div class="fh-down" hidden><b>You are down</b><span>Your company fights on.</span><button type="button" class="fh-btn fh-small" data-act="leave">Leave the field</button></div>`;
     hud.querySelectorAll('[data-order]').forEach(b => b.onclick = () => app.giveOrder(b.dataset.order));
     hud.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { B.input.cast = +b.dataset.ab; });
@@ -297,7 +393,8 @@ export function createScreens(app) {
     q('.fh-mana i').style.width = `${h.mana / h.maxMana * 100}%`; q('.fh-mana span').textContent = `${fmt(Math.floor(h.mana))} / ${fmt(h.maxMana)}`;
     const who = WHO.find(w => w.id === B.who); q('.fh-who').firstChild.textContent = `${who.name} `;
     hud.querySelectorAll('[data-ab]').forEach(b => { const k = +b.dataset.ab; b.querySelector('.fh-cd').style.height = `${h.cds[k] / h.maxCds[k] * 100}%`; b.classList.toggle('fh-nomana', h.mana < h.costs[k]); });
-    const dg = q('.fh-ab-dodge .fh-cd'); if (dg) dg.style.height = `${h.dodgeCd / app.T.dodgeCooldown * 100}%`;
+    const dg = q('.fh-ab-dodge .fh-cd'); if (dg) dg.style.height = `${h.mounted ? 0 : h.dodgeCd / app.T.dodgeCooldown * 100}%`;
+    const db = q('.fh-ab-dodge'); if (db) { db.classList.toggle('fh-off', !!h.mounted); db.setAttribute('aria-disabled', String(!!h.mounted)); const tip = db.querySelector('.fh-dodge-tip'); if (tip) tip.textContent = h.mounted ? 'Dismount to dodge' : ''; }   // F1.8
     q('.fh-down').hidden = h.alive;
     if (s.dragon && q('.fh-boss')) { q('.fh-boss .fh-bar i').style.width = `${Math.max(0, s.dragon.hp) / s.dragon.max * 100}%`; q('.fh-boss .fh-bar span').textContent = s.dragon.state === 'dead' ? 'Beaten' : `${fmt(Math.ceil(Math.max(0, s.dragon.hp)))} / ${fmt(s.dragon.max)}${s.dragon.state === 'ground' ? ' · on the ground' : ''}`; }
     app.touchUpdate?.(h);
@@ -321,13 +418,13 @@ export function createScreens(app) {
           <section class="fh-sec"><h3>The foe</h3>
             <ul class="fh-troops">${Object.entries(extra.foesFallen || {}).map(([id, n]) => `<li><span>${esc(troops[id].name)}</span><b>${fmt(n)} beaten</b></li>`).join('') || '<li><span>None beaten</span></li>'}${extra.foesFled ? `<li><span>Ran from the field</span><b>${fmt(extra.foesFled)}</b></li>` : ''}</ul></section>
           <section class="fh-sec"><h3>${out.won ? 'Spoils' : 'Losses'}</h3>
-            ${out.won ? `<p class="fh-big-num">+${fmt(out.silver)} silver</p>${out.items.length ? `<ul class="fh-spoils">${out.items.map(it => `<li class="fh-r-${esc(it.rarity)}"><b>${esc(it.name)}</b><span>${esc(RARITY_NAME[it.rarity] || 'Plain')} · item level ${fmt(it.level)}</span></li>`).join('')}</ul><p class="fh-dim">Sell spoils in any town.</p>` : ''}`
+            ${out.won ? `<p class="fh-loot-silver"><span class="fh-coin" aria-hidden="true"></span><b class="fh-big-num">+${fmt(out.silver)}</b> silver</p>${out.items.length ? `<ul class="fh-items">${out.items.map(it => `<li class="fh-r-${esc(it.rarity)}">${itemIcon(it, { isNew: true })}<div><b>${esc(it.name)}</b><span>${esc(RARITY_NAME[it.rarity] || 'Plain')} · item level ${fmt(it.level || it.ilvl || 1)}${slotOf(it) ? ` · ${esc(SLOT_NAME[slotOf(it)])}: ${esc(bonusText(it))}` : ''}</span></div></li>`).join('')}</ul><div class="fh-row"><button type="button" class="fh-btn fh-small" data-act="gear">Wear it now</button><span class="fh-dim">Or wear it at camp, or sell it in a town.</span></div>` : '<p class="fh-dim">No gear this time.</p>'}`
               : out.captured ? `<p>Taken: <b>${fmt(Object.values(out.captured.troops).reduce((a, b) => a + b, 0))}</b> troops and <b>${fmt(out.captured.silver)}</b> silver.</p><p class="fh-dim">You wake near ${esc(extra.townName)}.</p>` : '<p>No spoils this time.</p>'}
             <p>You: +${fmt(out.heroXp)} experience${out.levelUp ? ` · <b class="fh-good">level ${fmt(heroLevelFor(c.hero.xp, app.T))}!</b>` : ''}</p></section>
         </div>
         <div class="fh-res-go"><button type="button" class="fh-btn fh-primary fh-big" data-act="go" data-primary>${extra.online ? 'Back to your friends' : 'Back to the map'}</button></div>
       </div>`);
-    wire(s, { go: () => (extra.online ? app.online.back() : app.toMap()) });
+    wire(s, { go: () => (extra.online ? app.online.back() : app.toMap()), gear: () => campWin('gear') });
   }
 
   // ------------------------------------------------------------------ the ☰ menu, settings, controls
@@ -459,7 +556,7 @@ export function createScreens(app) {
 
   return {
     get current() { return W.top() ? (W.top().id || current) : current; }, get base() { return current; },
-    title, create, mapHud, updateMapHud, bandCard, encounter, dragonMeet, online, lobby, onlineStatus, roomWin, town, companyWin, battleHud, updateBattleHud, results, menu, settings, controls, loading,
+    title, create, mapHud, updateMapHud, bandCard, encounter, dragonMeet, online, lobby, onlineStatus, roomWin, town, companyWin, campWin, battleHud, updateBattleHud, results, menu, settings, controls, loading,
     clearHud,
   };
 }

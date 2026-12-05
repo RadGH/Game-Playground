@@ -44,13 +44,17 @@ export function abilityOf(rules, overlay, id) {
   const row = spellRow(rules, id);
   if (!row) return null;
   const repeats = row.repeats || 1;
+  const m = overlay.mass?.[id] || {};
   const kind = id === 'chain_lightning' ? 'chain' : row.target === 'ally' ? 'heal' : row.shape;   // melee around dash bolt ground beam chain heal
   return {
     id, name: row.name, kind, element: row.element || 'physical', mult: row.mult || 0, repeats, repeatEvery: row.repeatEvery || 0.3,
     reach: row.reach || 0, arc: row.arc || 0, radius: row.radius || row.explode?.radius || row.splash || 0, range: row.range || row.dash?.range || 0,
-    width: row.width || 0, delay: row.delay || 0, cast: row.cast || 0, cooldown: row.cooldown || 1, mp: row.mp || 0,
+    width: row.width || 0, delay: row.delay || 0, cast: row.cast || 0, cooldown: m.cooldown ?? (row.cooldown || 1), mp: row.mp || 0, mana: m.mana ?? null,
     push: row.knock?.push || 0, down: row.knock?.down || 0, healPower: row.healPower || 0, zone: row.place?.kind === 'zone' ? row.place : null,
-    chain: kind === 'chain' ? { ...overlay.chain } : null,
+    chain: kind === 'chain' ? { ...overlay.chain, arcs: m.targets ?? overlay.chain.arcs } : null,
+    // F1 mass-battle caps (overlay.mass): most soldiers a hit / pulse damages, rim damage share, a zone's later pulses
+    targets: m.targets ?? null, edge: m.edge ?? 1, zoneMult: m.zoneMult ?? null, zoneTargets: m.zoneTargets ?? null,
+    oathwild: { cooldown: row.cooldown || 1, mp: row.mp || 0 }, clip: overlay.castClips?.[id] || null,
   };
 }
 
@@ -76,7 +80,9 @@ export async function loadRules({ seed = 1 } = {}) {
       const tableId = monsterTable(rules, m);
       const table = (cfg?.tables || {})[tableId] || (cfg?.tables || {}).beast || { kinds: { armour: 1 } };
       const it = rollItem(rules, table, level, rng);
-      if (it) items.push({ id: it.id, name: it.name, rarity: it.rarity, slot: it.slot || it.type, level: it.ilvl || level });
+      // the whole Oathwild item (F1.9: it can be WORN — js/sim/gear.js — and drawn on the hero through Oathwild's own
+      // look mapping); `level` kept for older saves and prices
+      if (it) items.push({ ...it, slot: it.slot || it.type, level: it.ilvl || level });
     }
     return items;
   }

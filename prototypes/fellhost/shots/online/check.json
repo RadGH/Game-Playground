@@ -2,13 +2,13 @@
  "steps": [
   [
    "room made",
-   "HXBP"
+   "QXUG"
   ],
   [
    "both seated",
    {
     "a": {
-     "code": "HXBP",
+     "code": "QXUG",
      "mode": "skirmish",
      "phase": "lobby",
      "seats": 2,
@@ -16,7 +16,7 @@
      "host": "p1"
     },
     "b": {
-     "code": "HXBP",
+     "code": "QXUG",
      "mode": "skirmish",
      "phase": "lobby",
      "seats": 2,
@@ -27,7 +27,7 @@
   ],
   [
    "battle on both pages, load ms",
-   16544
+   16537
   ],
   [
    "same battle",
@@ -36,18 +36,18 @@
     "bSoldiers": 304,
     "aTime": 23,
     "bTime": 23,
-    "aYours": 150,
-    "bYours": 150,
-    "aFoes": 128,
-    "bFoes": 128
+    "aYours": 149,
+    "bYours": 149,
+    "aFoes": 122,
+    "bFoes": 122
    }
   ],
   [
    "ticks + hashes",
    {
-    "ta": 457,
-    "tb": 460,
-    "same": "different ticks"
+    "ta": 459,
+    "tb": 459,
+    "same": true
    }
   ],
   [
@@ -56,7 +56,7 @@
     "a": {
      "status": "online",
      "room": {
-      "code": "NVCW",
+      "code": "KATP",
       "mode": "world",
       "phase": "play",
       "seats": 2,
@@ -65,20 +65,20 @@
      },
      "world": {
       "you": {
-       "x": -260.2,
-       "z": 195.1,
+       "x": 48.7,
+       "z": -96.6,
        "busy": false
       },
       "players": 1,
-      "parties": 0,
-      "clock": "Day 2, 20:00"
+      "parties": 3,
+      "clock": "Day 2, 12:24"
      },
      "battle": false
     },
     "b": {
      "status": "online",
      "room": {
-      "code": "NVCW",
+      "code": "KATP",
       "mode": "world",
       "phase": "play",
       "seats": 2,
@@ -87,13 +87,13 @@
      },
      "world": {
       "you": {
-       "x": -177.2,
-       "z": 160.6,
+       "x": -65.7,
+       "z": -53.2,
        "busy": false
       },
       "players": 1,
       "parties": 0,
-      "clock": "Day 2, 20:00"
+      "clock": "Day 2, 12:24"
      },
      "battle": false
     }

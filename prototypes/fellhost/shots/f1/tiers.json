@@ -1,0 +1,35 @@
+[
+ {
+  "device": "desktop",
+  "rows": [
+   {
+    "moving": {
+     "frames": 240,
+     "fading": 440,
+     "maxFading": 5,
+     "assigned": 1105,
+     "deadPose": 0,
+     "ratios": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1.001,
+      1,
+      1.001,
+      1.001,
+      1.002
+     ],
+     "fadingShare": 0.398,
+     "minRatio": 1,
+     "sharedNearMaterials": 1,
+     "captainHorseMeshesWithFade": 0
+    }
+   }
+  ],
+  "errors": []
+ }
+]

@@ -11,6 +11,7 @@
 //   pickField(c, cap) → { troopId: n }       who takes the field when the company is bigger than the battle cap
 //   applyBattle(c, report, troops, T, rng)  → the results screen's numbers; changes the company
 //   heroLevelFor(xp, T) / heroStats(c, T)    the hero's level, health, mana, power
+import { gearBonus } from './gear.js';
 export const TREE_ROOT = 'militia';
 
 export function newCompany({ name = 'Captain', cls = 'stormcaller', banner = 'redmarch', T }) {
@@ -121,7 +122,9 @@ export function pickBand(band, cap) {
 export function heroLevelFor(xp, T) { let lvl = 1, need = T.heroXpPerLevel; while (xp >= need && lvl < 50) { xp -= need; lvl++; need = T.heroXpPerLevel * lvl; } return lvl; }
 export function heroStats(c, T) {
   const level = heroLevelFor(c.hero.xp, T);
-  return { level, hp: T.heroHp + T.heroHpPerLevel * (level - 1), mana: T.heroMana, power: T.heroPower * (1 + T.heroPowerPerLevel * (level - 1)), armor: T.heroArmor };
+  // worn spoils add their numbers (F1.9: js/sim/gear.js)
+  const g = gearBonus(c);
+  return { level, hp: T.heroHp + T.heroHpPerLevel * (level - 1) + g.hp, mana: T.heroMana, power: T.heroPower * (1 + T.heroPowerPerLevel * (level - 1)) * (1 + g.power), armor: T.heroArmor + g.armor, gear: g };
 }
 
 /**
@@ -185,5 +188,5 @@ export function applyBattle(c, report, troops, T, rng) {
 
 /** What a spoil sells for in a town (by rarity and level). */
 export const RARITY_PRICE = { normal: 8, magic: 22, rare: 55, set: 90, legendary: 140, unique: 160 };
-export const spoilPrice = it => Math.round((RARITY_PRICE[it.rarity] || 8) * (1 + (it.level || 1) * 0.15));
+export const spoilPrice = it => Math.round((RARITY_PRICE[it.rarity] || 8) * (1 + (it.level || it.ilvl || 1) * 0.15));
 export function sellSpoil(c, id) { const i = c.spoils.findIndex(s => s.id === id); if (i < 0) return 0; const p = spoilPrice(c.spoils[i]); c.spoils.splice(i, 1); c.silver += p; return p; }

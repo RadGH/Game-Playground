@@ -24605,6 +24605,746 @@
    "type": "tool",
    "tool": "basket",
    "round": "trades-2026-12-04"
+  },
+  "glasswing_head": {
+   "name": "Glasswing Circlet",
+   "kind": "winged circlet",
+   "texture": 512,
+   "build": {
+    "shape": "circlet",
+    "parts": [
+     "tiara",
+     "wings"
+    ],
+    "wings": 0.6
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a high archmage's winged circlet: a slim band of polished gold round the forehead with four pointed gold leaf peaks rising across the brow, the tall front setting holding a big glowing aqua teardrop gem, and at each temple a swept pair of butterfly-like wings made of three long blades of translucent glass, pale aqua shading to violet at the tips with fine gold veins and gold edges",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "glasswing",
+   "glow": {
+    "hue": 180,
+    "range": 26,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#7ffff0",
+    "strength": 0.9
+   }
+  },
+  "pauldrons_glasswing": {
+   "name": "Glasswing Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "topcap",
+     "flare",
+     "roll",
+     "gem"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 34,
+     "pitch": 8,
+     "dx": 0.045,
+     "dz": 0.076,
+     "scale": 0.9
+    }
+   },
+   "look": "a two-tier silk shoulder mantle: a small upper cap of violet silk layered over a wider bell-shaped ivory silk cap whose rim flares out, both edged in thick gold embroidery with small stars, pale aqua-and-violet butterfly wing patterns on the ivory, a thick ivory-and-gold quilted roll round the lower edge, and one big oval glowing aqua gem in a raised gold setting on the outer face",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "glasswing",
+   "glow": {
+    "hue": 180,
+    "range": 26,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#7ffff0",
+    "strength": 0.9
+   }
+  },
+  "belt_glasswing": {
+   "name": "Glasswing Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle",
+     "studs"
+    ],
+    "height": 0.06,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad violet silk sash wound round the hips with gold-embroidered edges and a row of small glowing aqua star gems, a big round gold clasp at the front shaped like a butterfly with aqua glass wings",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "glasswing",
+   "fitWidth": true,
+   "glow": {
+    "hue": 180,
+    "range": 26,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#7ffff0",
+    "strength": 0.9
+   }
+  },
+  "bracers_glasswing": {
+   "name": "Glasswing Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide silk arm cuff: a band of ivory silk embroidered with a gold butterfly, violet silk lacing up the outer side, a row of small round glowing aqua beads, thick gold-corded edges",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "glasswing",
+   "fitWidth": true,
+   "glow": {
+    "hue": 180,
+    "range": 26,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#7ffff0",
+    "strength": 0.9
+   }
+  },
+  "glovecuff_glasswing": {
+   "name": "Glasswing Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [
+     "studs"
+    ],
+    "flare": 0.032
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine silk glove: ivory silk fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, gold embroidered stars on it and a row of small glowing aqua gems, a violet lining showing at the rolled wide edge with a thick gold trim",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "glasswing",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 180,
+    "range": 26,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#7ffff0",
+    "strength": 0.9
+   }
+  },
+  "bootcuff_glasswing": {
+   "name": "Glasswing Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "studs"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a tall ivory leather boot: the shaft is plain ivory leather fitted to the leg with small gold studs up the outer side, the turned-down cuff above it grows wider to its top edge, violet lining showing at the rolled top with a thick gold trim and small glowing aqua stones",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "glasswing",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 180,
+    "range": 26,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#7ffff0",
+    "strength": 0.9
+   }
+  },
+  "drakehide_head": {
+   "name": "Drakehide Horned Cap",
+   "kind": "horned cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "earflaps",
+     "horns",
+     "gem"
+    ],
+    "tall": 0.01
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a drake hunter's horned cap: a rounded crown of dark black-green drake scales edged in gold, two big curved drake horns of polished dark bone with gold bands and gold tips rising from the sides and curling up, crimson leather ear flaps stitched in gold hanging over the ears, and a big oval glowing fire-orange gem like a burning drake eye set in a gold claw setting on the brow",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "drakehide",
+   "glow": {
+    "hue": 26,
+    "range": 14,
+    "sat": 0.62,
+    "val": 0.78,
+    "colour": "#ffb060",
+    "strength": 1
+   }
+  },
+  "pauldrons_drakehide": {
+   "name": "Drakehide Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "flare",
+     "tiers",
+     "ridge",
+     "gem"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a drake hunter's shoulder guard: a domed cap of dark black-green drake scales with a flared bell-shaped rim edged in gold, a tall comb of jagged gold-tipped drake spines running over its top from front to back, a big oval glowing fire-orange gem like a burning drake eye in a gold claw setting on the outer face, three overlapping crimson leather lames below it edged in gold",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "drakehide",
+   "glow": {
+    "hue": 26,
+    "range": 14,
+    "sat": 0.62,
+    "val": 0.78,
+    "colour": "#ffb060",
+    "strength": 1
+   }
+  },
+  "belt_drakehide": {
+   "name": "Drakehide Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide black drake-scale leather belt with a row of gold studs along both edges, a big gold buckle shaped like a drake head with glowing fire-orange eyes at the front, two crimson leather plates with gold rims either side",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "drakehide",
+   "fitWidth": true,
+   "glow": {
+    "hue": 26,
+    "range": 14,
+    "sat": 0.62,
+    "val": 0.78,
+    "colour": "#ffb060",
+    "strength": 1
+   }
+  },
+  "bracers_drakehide": {
+   "name": "Drakehide Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "studs"
+    ],
+    "thick": 0.011
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a drake-scale bracer: dark black-green scaled leather with a raised row of gold-tipped spines down the back, a row of gold studs, crimson leather edges with gold stitching",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "drakehide",
+   "fitWidth": true,
+   "glow": {
+    "hue": 26,
+    "range": 14,
+    "sat": 0.62,
+    "val": 0.78,
+    "colour": "#ffb060",
+    "strength": 1
+   }
+  },
+  "glovecuff_drakehide": {
+   "name": "Drakehide Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [
+     "studs"
+    ],
+    "flare": 0.034
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a drake hunter's glove: black leather fitted round the wrist, growing out into a big flared cuff of black-green drake scales toward the elbow, widest at its top edge, gold studs on it, a crimson lining showing at the rolled wide edge with a gold trim",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "drakehide",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 26,
+    "range": 14,
+    "sat": 0.62,
+    "val": 0.78,
+    "colour": "#ffb060",
+    "strength": 1
+   }
+  },
+  "bootcuff_drakehide": {
+   "name": "Drakehide Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "studs"
+    ],
+    "flare": 0.032
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall black leather boot: the plain black leather shaft is fitted close round the leg with rows of gold studs on its outer side; above, black-green drake-scale leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with a crimson lining and a gold trim at the rolled top edge",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "drakehide",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 26,
+    "range": 14,
+    "sat": 0.62,
+    "val": 0.78,
+    "colour": "#ffb060",
+    "strength": 1
+   }
+  },
+  "gryphonmark_head": {
+   "name": "Gryphonmark Winged Helm",
+   "kind": "winged helm",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "point",
+     "aventail",
+     "wings",
+     "gem"
+    ],
+    "wings": 0.8
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a gryphon knight's winged helm of bright polished silver steel: a pointed segmented skull cap with white-gold bands and rivets, a curtain of bright chainmail hanging from its rim round the sides and back of the neck, a big oval glowing sky-blue gem in a white-gold setting on the brow, and at each side a swept gryphon wing of three long white-and-silver feathers with sapphire blue tips and white-gold quills, the face left open",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "gryphonmark",
+   "glow": {
+    "hue": 195,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.7,
+    "colour": "#a8e4ff",
+    "strength": 0.9
+   }
+  },
+  "pauldrons_gryphonmark": {
+   "name": "Gryphonmark Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "flare",
+     "studs",
+     "gem"
+    ],
+    "scale": 1.04
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a gryphon knight's shoulder guard: a domed bright silver steel cap with a flared bell-shaped rim, white-gold gryphon wings embossed spreading round it, a ring of ten round white-gold rivet studs just above the rim, a big oval glowing sky-blue gem in a white-gold setting on the outer face, three overlapping bright steel lames below edged in white gold, sapphire lining at the edge",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "gryphonmark",
+   "glow": {
+    "hue": 195,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.7,
+    "colour": "#a8e4ff",
+    "strength": 0.9
+   }
+  },
+  "belt_gryphonmark": {
+   "name": "Gryphonmark Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates",
+     "studs"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide sapphire blue leather belt with white-gold studs along both edges, a big white-gold buckle shaped like a gryphon head with a glowing sky-blue gem eye at the front, two bright steel plates with white-gold rims and a wing engraving either side",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "gryphonmark",
+   "fitWidth": true,
+   "glow": {
+    "hue": 195,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.7,
+    "colour": "#a8e4ff",
+    "strength": 0.9
+   },
+   "reskinOf": "belt_ironoak",
+   "recolour": [
+    {
+     "pick": "#2e4a22",
+     "to": "#1f4c9e",
+     "spread": 0.7
+    }
+   ]
+  },
+  "bracers_gryphonmark": {
+   "name": "Gryphonmark Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "studs"
+    ],
+    "thick": 0.011
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a bright polished steel bracer with a raised ridge down the back engraved with a long gryphon feather, a row of white-gold studs, sapphire lining showing at the ends, thick white-gold rolled edges",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "gryphonmark",
+   "fitWidth": true,
+   "glow": {
+    "hue": 195,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.7,
+    "colour": "#a8e4ff",
+    "strength": 0.9
+   }
+  },
+  "glovecuff_gryphonmark": {
+   "name": "Gryphonmark Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [
+     "studs"
+    ],
+    "flare": 0.036
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a gryphon knight's glove: white leather fitted round the wrist, flaring into a wide cuff of bright steel plates toward the elbow, widest at its top edge, white-gold studs, a thick white-gold trim on the wide end, sapphire lining",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "gryphonmark",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 195,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.7,
+    "colour": "#a8e4ff",
+    "strength": 0.9
+   }
+  },
+  "bootcuff_gryphonmark": {
+   "name": "Gryphonmark Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "studs"
+    ],
+    "flare": 0.032
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a tall white leather boot: the plain white leather shaft is fitted close round the leg; above, it turns down in a wide flared cuff of bright steel widest at its top with a sapphire cloth lining at the rolled top edge, a thick white-gold trim and a row of white-gold studs",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "gryphonmark",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 195,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.7,
+    "colour": "#a8e4ff",
+    "strength": 0.9
+   }
+  },
+  "goldmane_head": {
+   "name": "Goldmane Great Helm",
+   "kind": "winged great helm",
+   "texture": 512,
+   "build": {
+    "shape": "helm_bulwark",
+    "parts": [
+     "wings",
+     "plume",
+     "gem"
+    ],
+    "pad": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "look": "a lion king's great helm of crimson enamelled steel: a tall rounded helm closed over the face with a narrow dark eye slit and breathing holes in a sunburst, thick polished gold trims and rivets, a big oval glowing amber-gold gem in a gold sunburst setting on the brow above the eye slit, a tall crest of flowing golden lion mane along the top from brow to nape, and at each temple a swept wing of three long polished gold feathers",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "goldmane",
+   "glow": {
+    "hue": 42,
+    "range": 14,
+    "sat": 0.65,
+    "val": 0.85,
+    "colour": "#ffd27a",
+    "strength": 0.9
+   }
+  },
+  "pauldrons_goldmane": {
+   "name": "Goldmane Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard",
+     "ridge",
+     "studs",
+     "gem"
+    ],
+    "scale": 1.14
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a huge lion king's shoulder guard of crimson enamelled steel: a domed top plate with a thick gold-edged collar plate lying along its neck side, a raised gold comb running over its top from front to back, a gold lion face with a flowing mane embossed round a big oval glowing amber-gold gem in a gold sunburst setting on the outer face, a ring of ten big round gold studs above the rim, three overlapping crimson lames below with thick polished gold rolled edges, ivory lining at the inner edge",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "goldmane",
+   "glow": {
+    "hue": 42,
+    "range": 14,
+    "sat": 0.65,
+    "val": 0.85,
+    "colour": "#ffd27a",
+    "strength": 0.9
+   }
+  },
+  "belt_goldmane": {
+   "name": "Goldmane War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates",
+     "studs"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide crimson leather war belt with a row of gold studs, a big polished gold buckle shaped like a roaring lion head with a small glowing amber gem in its mouth at the front, two crimson enamelled steel plates with thick gold rims either side",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "goldmane",
+   "fitWidth": true,
+   "glow": {
+    "hue": 42,
+    "range": 14,
+    "sat": 0.65,
+    "val": 0.85,
+    "colour": "#ffd27a",
+    "strength": 0.9
+   },
+   "reskinOf": "belt_ironoak",
+   "recolour": [
+    {
+     "pick": "#2e4a22",
+     "to": "#8e1c26",
+     "spread": 0.7
+    }
+   ]
+  },
+  "bracers_goldmane": {
+   "name": "Goldmane Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "studs"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace of crimson enamel with a raised gold ridge down the back, a row of round gold studs, thick polished gold rolled edges with a lion mane pattern, ivory lining showing at the ends",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "goldmane",
+   "fitWidth": true,
+   "glow": {
+    "hue": 42,
+    "range": 14,
+    "sat": 0.65,
+    "val": 0.85,
+    "colour": "#ffd27a",
+    "strength": 0.9
+   }
+  },
+  "glovecuff_goldmane": {
+   "name": "Goldmane Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [
+     "studs"
+    ],
+    "flare": 0.042
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: crimson enamelled steel fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two gold-riveted lames, widest at its top edge, a thick rolled polished gold trim on the wide end with a small gold sunburst",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "goldmane",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 42,
+    "range": 14,
+    "sat": 0.65,
+    "val": 0.85,
+    "colour": "#ffd27a",
+    "strength": 0.9
+   }
+  },
+  "bootcuff_goldmane": {
+   "name": "Goldmane Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "studs"
+    ],
+    "flare": 0.032,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a crimson enamelled steel shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled polished gold trim and a row of gold rivets just below it",
+   "round": "armour-sets-5-2026-12-05",
+   "set": "goldmane",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 42,
+    "range": 14,
+    "sat": 0.65,
+    "val": 0.85,
+    "colour": "#ffd27a",
+    "strength": 0.9
+   }
   }
  }
 }

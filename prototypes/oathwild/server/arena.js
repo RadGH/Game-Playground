@@ -21,9 +21,9 @@ import {
 } from '../js/rules/arena.js';
 import { refreshPlayer } from '../js/rules/combat.js';
 import { addXp } from '../js/rules/levels.js';
-import { createContainer, takeItem, takeGold, takeAll, isEmptyFor } from '../js/rules/loot.js';
+import { createContainer, takeItem, takeGold, takeAll, isEmptyFor, setPieceDrop } from '../js/rules/loot.js';
 import { onFloor } from '../js/world/arena-place.js';
-import { hashStr } from '../js/rules/farhold.js';
+import { hashStr, makeRng } from '../js/rules/farhold.js';
 import { npcAt } from '../js/world/quests.js';
 import { fmt } from '../../../shared/format.js';
 
@@ -200,6 +200,10 @@ export function createArenaMode(api) {
           const nx = nextChampion(rules, P.char);
           if (nx) { const why = challengeRefusal(rules, P.char, nx.id); say(P, why ? `Next on the ladder: ${nx.name} (rank ${nx.rank}). ${why}` : `Next on the ladder: ${nx.name} (rank ${nx.rank}) is ready for you.`, 'quest'); }
         }
+        // O7: the top champions may also hand over a piece of endgame armour (data/armour-sets.json bossDrops), every
+        // win — its own box beside the pick-one offer, so taking the pick never takes it away
+        const piece = setPieceDrop(rules, { champion: c.id }, Math.max(c.level, P.char.level || 1), makeRng(hashStr(`set:${meta.code}:${M.no}:${P.char.id}`)));
+        if (piece) { piece.from = `Champion: ${c.name}`; giveReward(P, { id: `${M.no}_${P.char.id}_armour`, kind: 'champion', champion: c.id, bracket: null, title: `${c.name}'s armour`, level: c.level, first: false, gold: 0, items: [piece] }); }
         const xp = Math.round(120 + 25 * c.level);
         const ax = addXp(rules, P.char, xp); r.xp = ax.added;
         giveReward(P, r);

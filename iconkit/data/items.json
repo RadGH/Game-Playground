@@ -1638,6 +1638,398 @@
    },
    "file": "layers/tabard/item-ironoak-boots-256.webp",
    "small": "layers/tabard/item-ironoak-boots-64.webp"
+  },
+  {
+   "id": "item-glasswing-helm",
+   "base": "glasswing_helm",
+   "name": "Glasswing Circlet",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "glasswing_head"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-glasswing-helm-256.webp",
+   "small": "layers/tabard/item-glasswing-helm-64.webp"
+  },
+  {
+   "id": "item-glasswing-chest",
+   "base": "glasswing_chest",
+   "name": "Glasswing Robe",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "robe_glasswing",
+    "shoulders_glasswing",
+    "belt_glasswing"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-glasswing-chest-256.webp",
+   "small": "layers/tabard/item-glasswing-chest-64.webp"
+  },
+  {
+   "id": "item-glasswing-gauntlets",
+   "base": "glasswing_gauntlets",
+   "name": "Glasswing Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hands_glasswing",
+    "bracers_glasswing"
+   ],
+   "placeholder": "layers/placeholder/item-light-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-glasswing-gauntlets-256.webp",
+   "small": "layers/tabard/item-glasswing-gauntlets-64.webp"
+  },
+  {
+   "id": "item-glasswing-legs",
+   "base": "glasswing_legs",
+   "name": "Glasswing Leggings",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legs_glasswing"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-glasswing-legs-256.webp",
+   "small": "layers/tabard/item-glasswing-legs-64.webp"
+  },
+  {
+   "id": "item-glasswing-boots",
+   "base": "glasswing_boots",
+   "name": "Glasswing Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "feet_glasswing"
+   ],
+   "placeholder": "layers/placeholder/item-light-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-glasswing-boots-256.webp",
+   "small": "layers/tabard/item-glasswing-boots-64.webp"
+  },
+  {
+   "id": "item-drakehide-helm",
+   "base": "drakehide_helm",
+   "name": "Drakehide Horned Cap",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "drakehide_head"
+   ],
+   "placeholder": "layers/placeholder/item-light-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-drakehide-helm-256.webp",
+   "small": "layers/tabard/item-drakehide-helm-64.webp"
+  },
+  {
+   "id": "item-drakehide-chest",
+   "base": "drakehide_chest",
+   "name": "Drakehide Jerkin",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "chest_drakehide",
+    "shoulders_drakehide",
+    "belt_drakehide"
+   ],
+   "placeholder": "layers/placeholder/item-light-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-drakehide-chest-256.webp",
+   "small": "layers/tabard/item-drakehide-chest-64.webp"
+  },
+  {
+   "id": "item-drakehide-gauntlets",
+   "base": "drakehide_gauntlets",
+   "name": "Drakehide Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hands_drakehide",
+    "bracers_drakehide"
+   ],
+   "placeholder": "layers/placeholder/item-light-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-drakehide-gauntlets-256.webp",
+   "small": "layers/tabard/item-drakehide-gauntlets-64.webp"
+  },
+  {
+   "id": "item-drakehide-legs",
+   "base": "drakehide_legs",
+   "name": "Drakehide Trousers",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legs_drakehide"
+   ],
+   "placeholder": "layers/placeholder/item-light-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-drakehide-legs-256.webp",
+   "small": "layers/tabard/item-drakehide-legs-64.webp"
+  },
+  {
+   "id": "item-drakehide-boots",
+   "base": "drakehide_boots",
+   "name": "Drakehide Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "feet_drakehide"
+   ],
+   "placeholder": "layers/placeholder/item-light-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-drakehide-boots-256.webp",
+   "small": "layers/tabard/item-drakehide-boots-64.webp"
+  },
+  {
+   "id": "item-gryphonmark-helm",
+   "base": "gryphonmark_helm",
+   "name": "Gryphonmark Winged Helm",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "gryphonmark_head"
+   ],
+   "placeholder": "layers/placeholder/item-medium-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-gryphonmark-helm-256.webp",
+   "small": "layers/tabard/item-gryphonmark-helm-64.webp"
+  },
+  {
+   "id": "item-gryphonmark-chest",
+   "base": "gryphonmark_chest",
+   "name": "Gryphonmark Hauberk",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "chest_gryphonmark",
+    "shoulders_gryphonmark",
+    "belt_gryphonmark"
+   ],
+   "placeholder": "layers/placeholder/item-medium-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-gryphonmark-chest-256.webp",
+   "small": "layers/tabard/item-gryphonmark-chest-64.webp"
+  },
+  {
+   "id": "item-gryphonmark-gauntlets",
+   "base": "gryphonmark_gauntlets",
+   "name": "Gryphonmark Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hands_gryphonmark",
+    "bracers_gryphonmark"
+   ],
+   "placeholder": "layers/placeholder/item-medium-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-gryphonmark-gauntlets-256.webp",
+   "small": "layers/tabard/item-gryphonmark-gauntlets-64.webp"
+  },
+  {
+   "id": "item-gryphonmark-legs",
+   "base": "gryphonmark_legs",
+   "name": "Gryphonmark Chausses",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legs_gryphonmark"
+   ],
+   "placeholder": "layers/placeholder/item-medium-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-gryphonmark-legs-256.webp",
+   "small": "layers/tabard/item-gryphonmark-legs-64.webp"
+  },
+  {
+   "id": "item-gryphonmark-boots",
+   "base": "gryphonmark_boots",
+   "name": "Gryphonmark Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "feet_gryphonmark"
+   ],
+   "placeholder": "layers/placeholder/item-medium-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-gryphonmark-boots-256.webp",
+   "small": "layers/tabard/item-gryphonmark-boots-64.webp"
+  },
+  {
+   "id": "item-goldmane-helm",
+   "base": "goldmane_helm",
+   "name": "Goldmane Great Helm",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "goldmane_head"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-goldmane-helm-256.webp",
+   "small": "layers/tabard/item-goldmane-helm-64.webp"
+  },
+  {
+   "id": "item-goldmane-chest",
+   "base": "goldmane_chest",
+   "name": "Goldmane Breastplate",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "chest_goldmane",
+    "shoulders_goldmane",
+    "belt_goldmane"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-goldmane-chest-256.webp",
+   "small": "layers/tabard/item-goldmane-chest-64.webp"
+  },
+  {
+   "id": "item-goldmane-gauntlets",
+   "base": "goldmane_gauntlets",
+   "name": "Goldmane Gauntlets",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hands_goldmane",
+    "bracers_goldmane"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-goldmane-gauntlets-256.webp",
+   "small": "layers/tabard/item-goldmane-gauntlets-64.webp"
+  },
+  {
+   "id": "item-goldmane-legs",
+   "base": "goldmane_legs",
+   "name": "Goldmane Legplates",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legs_goldmane"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-goldmane-legs-256.webp",
+   "small": "layers/tabard/item-goldmane-legs-64.webp"
+  },
+  {
+   "id": "item-goldmane-boots",
+   "base": "goldmane_boots",
+   "name": "Goldmane Sabatons",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "feet_goldmane"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-goldmane-boots-256.webp",
+   "small": "layers/tabard/item-goldmane-boots-64.webp"
   }
  ]
 }

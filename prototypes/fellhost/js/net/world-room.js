@@ -13,11 +13,10 @@
 //   w.step(hours) → [{ k: 'meet', pid, party }, { k: 'arrive', pid, town }, { k: 'day', day }, { k: 'spawn', party }]
 //   w.view(pid) → ['w', day, hour×100, you, players, parties]   only the cells around that player (interest)
 //   w.afterBattle(partyId, foeTroopsLeft)    the band shrinks or is gone
-import { worldMap, newWorld, terrainAt, playerSpeed, bandStrength, bandCount, rngNext, STEP_H } from '../sim/overworld.js';
+import { worldMap, newWorld, terrainAt, playerSpeed, bandStrength, bandCount, rngNext, STEP_H, SPEED_K } from '../sim/overworld.js';
 import { CELL, q } from './protocol.js';
 
-// overworld.js keeps its terrain speeds private; the same table (keep in step with SPEED_K there)
-const SPEED_K = { road: 1.25, meadow: 1, hills: 0.75, forest: 0.7, marsh: 0.6, burnt: 0.9, lake: 0 };
+// terrain speeds: overworld.js's own table (F1.1: roads 1.35×, rivers 0.5×), so online and solo ride alike
 const MODES = ['wander', 'chase', 'flee'];
 const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 

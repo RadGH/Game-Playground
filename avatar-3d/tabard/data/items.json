@@ -10758,6 +10758,235 @@
    "trade": "tools",
    "tool": "basket",
    "round": "trades-2026-12-04"
+  },
+  "glasswing_head": {
+   "slot": "head",
+   "name": "Glasswing Circlet",
+   "attach": "glasswing_head",
+   "hair": "keep",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "shoulders_glasswing": {
+   "slot": "shoulders",
+   "name": "Glasswing Mantle",
+   "attach": "pauldrons_glasswing",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "robe_glasswing": {
+   "slot": "chest",
+   "name": "Glasswing Robe",
+   "paint": "glasswing_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "tunic_glasswing": {
+   "slot": "chest",
+   "name": "Glasswing Tunic",
+   "paint": "glasswing",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "belt_glasswing": {
+   "slot": "belt",
+   "name": "Glasswing Sash",
+   "attach": "belt_glasswing",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "bracers_glasswing": {
+   "slot": "bracers",
+   "name": "Glasswing Cuffs",
+   "attach": "bracers_glasswing",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "hands_glasswing": {
+   "slot": "hands",
+   "name": "Glasswing Gloves",
+   "paint": "glasswing",
+   "attach": "glovecuff_glasswing",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "legs_glasswing": {
+   "slot": "legs",
+   "name": "Glasswing Leggings",
+   "paint": "glasswing",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "feet_glasswing": {
+   "slot": "feet",
+   "name": "Glasswing Boots",
+   "paint": "glasswing",
+   "attach": "bootcuff_glasswing",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "drakehide_head": {
+   "slot": "head",
+   "name": "Drakehide Horned Cap",
+   "attach": "drakehide_head",
+   "hair": "under",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "shoulders_drakehide": {
+   "slot": "shoulders",
+   "name": "Drakehide Shoulderguards",
+   "attach": "pauldrons_drakehide",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "chest_drakehide": {
+   "slot": "chest",
+   "name": "Drakehide Jerkin",
+   "paint": "drakehide",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "belt_drakehide": {
+   "slot": "belt",
+   "name": "Drakehide Belt",
+   "attach": "belt_drakehide",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "bracers_drakehide": {
+   "slot": "bracers",
+   "name": "Drakehide Bracers",
+   "attach": "bracers_drakehide",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "hands_drakehide": {
+   "slot": "hands",
+   "name": "Drakehide Gloves",
+   "paint": "drakehide",
+   "attach": "glovecuff_drakehide",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "legs_drakehide": {
+   "slot": "legs",
+   "name": "Drakehide Trousers",
+   "paint": "drakehide",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "feet_drakehide": {
+   "slot": "feet",
+   "name": "Drakehide Boots",
+   "paint": "drakehide",
+   "attach": "bootcuff_drakehide",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "gryphonmark_head": {
+   "slot": "head",
+   "name": "Gryphonmark Winged Helm",
+   "attach": "gryphonmark_head",
+   "hair": "hide",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "shoulders_gryphonmark": {
+   "slot": "shoulders",
+   "name": "Gryphonmark Pauldrons",
+   "attach": "pauldrons_gryphonmark",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "chest_gryphonmark": {
+   "slot": "chest",
+   "name": "Gryphonmark Hauberk",
+   "paint": "gryphonmark",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "belt_gryphonmark": {
+   "slot": "belt",
+   "name": "Gryphonmark Belt",
+   "attach": "belt_gryphonmark",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "bracers_gryphonmark": {
+   "slot": "bracers",
+   "name": "Gryphonmark Bracers",
+   "attach": "bracers_gryphonmark",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "hands_gryphonmark": {
+   "slot": "hands",
+   "name": "Gryphonmark Gloves",
+   "paint": "gryphonmark",
+   "attach": "glovecuff_gryphonmark",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "legs_gryphonmark": {
+   "slot": "legs",
+   "name": "Gryphonmark Chausses",
+   "paint": "gryphonmark",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "feet_gryphonmark": {
+   "slot": "feet",
+   "name": "Gryphonmark Boots",
+   "paint": "gryphonmark",
+   "attach": "bootcuff_gryphonmark",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "goldmane_head": {
+   "slot": "head",
+   "name": "Goldmane Great Helm",
+   "attach": "goldmane_head",
+   "hair": "hide",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "shoulders_goldmane": {
+   "slot": "shoulders",
+   "name": "Goldmane Pauldrons",
+   "attach": "pauldrons_goldmane",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "chest_goldmane": {
+   "slot": "chest",
+   "name": "Goldmane Breastplate",
+   "paint": "goldmane",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "belt_goldmane": {
+   "slot": "belt",
+   "name": "Goldmane War Belt",
+   "attach": "belt_goldmane",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "bracers_goldmane": {
+   "slot": "bracers",
+   "name": "Goldmane Vambraces",
+   "attach": "bracers_goldmane",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "hands_goldmane": {
+   "slot": "hands",
+   "name": "Goldmane Gauntlets",
+   "paint": "goldmane",
+   "attach": "glovecuff_goldmane",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "legs_goldmane": {
+   "slot": "legs",
+   "name": "Goldmane Legplates",
+   "paint": "goldmane",
+   "round": "armour-sets-5-2026-12-05"
+  },
+  "feet_goldmane": {
+   "slot": "feet",
+   "name": "Goldmane Sabatons",
+   "paint": "goldmane",
+   "attach": "bootcuff_goldmane",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-5-2026-12-05"
   }
  },
  "sets": {
@@ -12944,6 +13173,83 @@
     "town_smock_trousers",
     "town_smock_boots",
     "hat_farm_straw"
+   ]
+  },
+  "glasswing": {
+   "name": "Glasswing (cloth)",
+   "pilot": "cloth",
+   "type": "cloth",
+   "round": "armour-sets-5-2026-12-05",
+   "colours": "ivory white, glowing aqua, violet, gold",
+   "motif": "glass butterfly wings and stars",
+   "items": [
+    "glasswing_head",
+    "shoulders_glasswing",
+    "robe_glasswing",
+    "belt_glasswing",
+    "bracers_glasswing",
+    "hands_glasswing",
+    "legs_glasswing",
+    "feet_glasswing",
+    "wpn_staff_halo"
+   ]
+  },
+  "drakehide": {
+   "name": "Drakehide (leather)",
+   "pilot": "leather",
+   "type": "leather",
+   "round": "armour-sets-5-2026-12-05",
+   "colours": "black-green drake scale, crimson, gold, glowing fire orange",
+   "motif": "drake scales, horns and burning eyes",
+   "items": [
+    "drakehide_head",
+    "shoulders_drakehide",
+    "chest_drakehide",
+    "belt_drakehide",
+    "bracers_drakehide",
+    "hands_drakehide",
+    "legs_drakehide",
+    "feet_drakehide",
+    "wpn_sword_copperleaf"
+   ]
+  },
+  "gryphonmark": {
+   "name": "Gryphonmark (mail)",
+   "pilot": "mail",
+   "type": "mail",
+   "round": "armour-sets-5-2026-12-05",
+   "colours": "bright silver steel, sapphire blue, white gold, glowing sky blue",
+   "motif": "gryphon wings and stars",
+   "items": [
+    "gryphonmark_head",
+    "shoulders_gryphonmark",
+    "chest_gryphonmark",
+    "belt_gryphonmark",
+    "bracers_gryphonmark",
+    "hands_gryphonmark",
+    "legs_gryphonmark",
+    "feet_gryphonmark",
+    "wpn_spear_partisan"
+   ]
+  },
+  "goldmane": {
+   "name": "Goldmane (plate)",
+   "pilot": "plate",
+   "type": "plate",
+   "round": "armour-sets-5-2026-12-05",
+   "colours": "crimson enamel, polished gold, ivory, glowing sun amber",
+   "motif": "lions, manes and sunbursts",
+   "items": [
+    "goldmane_head",
+    "shoulders_goldmane",
+    "chest_goldmane",
+    "belt_goldmane",
+    "bracers_goldmane",
+    "hands_goldmane",
+    "legs_goldmane",
+    "feet_goldmane",
+    "wpn_sword_crossroads",
+    "shield_heater"
    ]
   }
  }

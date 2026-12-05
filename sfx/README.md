@@ -120,6 +120,22 @@ use is fine and credit is optional, but every author is listed on the credits pa
   rising), `crowd.roar` (stadium roar: boss out, victory), `crowd.groan` (disappointed "oh"/"aww", a defeat),
   `arena.drum` (one heavy drum hit: end of a breather) and the loop `ambience.arena` (a big crowd murmuring).
 
+- 2026-12-05 (Fellhost F1.4 / F1.5 and an Oathwild repeat report — the wand played a bow sound): new ids
+  `arrow.hit.ground` (an arrow landing in earth: dull, low thuds), `arrow.hit.flesh` (a short meaty thwack),
+  `arrow.hit.armor` (a metal clank / clink / ping off mail or plate — not a sword clash), `wand.bolt` (a wand's magic
+  bolt, 0.6 s, clearly a spell: no bow string, no arrow whoosh), `victory.fanfare` (a medieval herald trumpet call
+  that rises and lands on its home note, 3 s — for a WON battle) and `defeat.horn` (the low brass horn that was
+  `victory.horn`; the owner hears it as a defeat). `victory.horn` itself is unchanged because Wyrmroad and Overdrive
+  Frame play it; a game that wants a win to sound like a win should use `victory.fanfare`. `arrow.shot` was checked:
+  its three takes are bow releases (string twang + loose). Every take was picked by measurement (length, how fast it
+  starts, low/mid/high energy, a rough pitch track for the fanfare), not by ear — play them in the gallery.
+- **No Python on the Windows PC**: `node sfx/tools/freesound.mjs` is the Node twin of `freesound.py` — `search`, `page <id>`
+  (title, tags, description), `fetch` (same options and output, plus `--skip S` to drop a lead-in) and `measure <files>`
+  (length, peak, loudness, onset, low/mid/high energy, the level every 50 ms). Until Python is back, a new id goes into
+  `build-catalog.py` AND, by hand, the same entry into `data/catalog.json` (Python's json format: `0.0`, not `0`), then
+  `node sfx/tools/build-credits.mjs` and `node --test sfx/tests/*.test.js` (on Windows Node 22 the bare folder form
+  `node --test sfx/tests/` does not work).
+
 To change a sound: search, fetch over the old file (same name), `python3 sfx/tools/build-catalog.py`,
 `node sfx/tools/build-credits.mjs`, `node --test sfx/tests/`.
 

@@ -175,7 +175,12 @@ export function createBattle(opts) {
     // enemy group nearest this group's centre
     let foe = null, fd = Infinity;
     for (const o of groups) { if (o.side === g.side || o.order === 'rout') continue; const oc = o.hero ? (o.heroS.alive ? { x: o.heroS.x, z: o.heroS.z } : null) : groupCentre(o); if (!oc) continue; const d = Math.hypot(oc.x - c.x, oc.z - c.z); if (d < fd) { fd = d; foe = oc; } }
+    // AI riders hunt an enemy captain in reach (a hero picking a band apart from horseback is ridden down: F1.10)
+    if (g.ai && g.def.mount && g.order !== 'rout') { let hd = 70, hz = null; for (const h of heroes) { if (h.side === g.side || !h.alive) continue; const d = Math.hypot(h.x - c.x, h.z - c.z); if (d < hd) { hd = d; hz = h; } } if (hz) { foe = { x: hz.x, z: hz.z }; fd = hd; g.hunt = hz.i; } else g.hunt = -1; }
     if (g.ai && g.order === 'hold' && foe && fd < (g.def.range ? g.def.range * 0.9 : 30)) g.order = g.def.range ? 'hold' : 'charge';
+    // AI archers holding out of bow reach walk up until the nearest foes are in reach (a battle of two bow lines
+    // standing apart never ended once the hero's spells stopped clearing the field: F1 2026-12-05)
+    if (g.ai && g.order === 'hold' && g.def.range && foe && fd > g.def.range * 0.9) { const k = 1 - g.def.range * 0.8 / fd; g.goalX = g.x + (foe.x - g.x) * k; g.goalZ = g.z + (foe.z - g.z) * k; }
     if (g.ai && g.order === 'advance' && foe && fd < (g.def.range ? g.def.range * 0.85 : 22)) g.order = g.def.range ? 'hold' : 'charge';
     switch (g.order) {
       case 'follow': { const L = (g.leader != null && groups[g.leader]?.heroS) || hero; if (L) { gx = L.x - Math.sin(L.yaw) * 7; gz = L.z - Math.cos(L.yaw) * 7; g.facing = L.yaw; } } break;
@@ -214,6 +219,7 @@ export function createBattle(opts) {
       if ((s.i + tick) % THINK === 0 || (s.tgt >= 0 && !soldiers[s.tgt].alive)) {
         const seek = g.order === 'rout' ? 0 : def.range ? def.range : g.order === 'charge' ? 26 : g.order === 'hold' || g.order === 'line' ? 4.5 : 9;
         s.tgt = seek ? nearestFoe(s, seek) : -1;
+        if (g.hunt >= 0 && soldiers[g.hunt].alive && Math.hypot(soldiers[g.hunt].x - s.x, soldiers[g.hunt].z - s.z) < 26) s.tgt = g.hunt;
       }
       let speed = def.speed * (s.shock > 0 ? 0.5 : 1), wx = 0, wz = 0, acted = false;
       const t = s.tgt >= 0 ? soldiers[s.tgt] : null;
@@ -261,8 +267,10 @@ export function createBattle(opts) {
     for (let k = pending.length - 1; k >= 0; k--) {
       const p = pending[k]; if (p.at > time) continue;
       pending.splice(k, 1);
+      if (p.zap) { const b = soldiers[p.b]; if (b.alive) { b.shock = Math.max(b.shock, p.shock); damage(b, p.dmg, p.by >= 0 ? soldiers[p.by] : null, 'lightning', { gen: p.gen }); } continue; }
       const a = soldiers[p.a], b = soldiers[p.b];
       if (p.hit && b.alive) damage(b, a.def.atk * rand(0.8, 1.2) * 40 / (40 + (b.def.def || 0) * 6), a, 'arrow');
+      else events.push({ k: 'arrowMiss', i: p.b });     // it lands in the turf by its mark (a thud: F1.5)
     }
     resolveOverlaps(alive, { iterations: 2, gap: 0.04, grid, bounds: { x: 0, z: 0, r: Math.max(field.w, field.h) * 0.75 } });
   }
@@ -274,7 +282,7 @@ export function createBattle(opts) {
    * until `arcs` arcs are spent. Damage falls by `falloff` per generation; each hit is shocked (half speed).
    * → [{ a: [x, z], b: [x, z], gen, i }] in firing order (for drawing).
    */
-  function chain(from, aim, { dmg = 20, arcs = 24, fork = T.arcFork, jump = T.arcJump, range = 22, falloff = 0.86, shock = 3 } = {}) {
+  function chain(from, aim, { dmg = 20, arcs = 24, fork = T.arcFork, jump = T.arcJump, range = 22, falloff = 0.86, shock = 3, stagger = 0 } = {}) {
     alive.length = 0; for (const s of soldiers) if (s.alive && !s.fled) alive.push(s);
     grid.build(alive);
     const side = from.side ?? SIDE_PLAYER, hit = new Set(), out = [];
@@ -290,8 +298,10 @@ export function createBattle(opts) {
         if (hit.has(w.s.i)) continue;
         hit.add(w.s.i); spent++;
         out.push({ a: [w.px, w.pz], b: [w.s.x, w.s.z], gen, i: w.s.i });
-        w.s.shock = Math.max(w.s.shock, shock);
-        damage(w.s, dmg * Math.pow(falloff, gen), from.i != null ? soldiers[from.i] : null, 'lightning', { gen });
+        // the first soldier is struck at once; with `stagger` each later jump lands `stagger` s after the one before
+        // (the bolt is SEEN arcing soldier to soldier: F1 2026-12-05), through the pending list so online copies agree
+        if (gen === 0 || !stagger) { w.s.shock = Math.max(w.s.shock, shock); damage(w.s, dmg * Math.pow(falloff, gen), from.i != null ? soldiers[from.i] : null, 'lightning', { gen }); }
+        else pending.push({ at: time + gen * stagger - 1e-9, zap: true, b: w.s.i, dmg: dmg * Math.pow(falloff, gen), by: from.i ?? -1, gen, shock });
         const n = grid.near(w.s.x, w.s.z, jump, near, -1), cand = [];
         for (let q = 0; q < n; q++) { const o = alive[near[q]]; if (o.side === side || hit.has(o.i) || !o.alive && o.deadAt < time) continue; cand.push(o); }
         cand.sort((p, r) => Math.hypot(p.x - w.s.x, p.z - w.s.z) - Math.hypot(r.x - w.s.x, r.z - w.s.z) || p.i - r.i);
@@ -299,7 +309,7 @@ export function createBattle(opts) {
       }
       wave = next; gen++;
     }
-    events.push({ k: 'chain', arcs: out.length, list: out, from: { x: from.x, z: from.z } });   // list: for drawing on pages that did not cast it
+    events.push({ k: 'chain', arcs: out.length, list: out, from: { x: from.x, z: from.z }, stagger });   // list: for drawing on pages that did not cast it
     return out;
   }
 
@@ -308,19 +318,23 @@ export function createBattle(opts) {
    * sides unless `side` is given: a dragon burns its own too) takes `dmg` (less toward the far end), catches fire for
    * `burn` s, and the living near it panic and scatter for `panic` s.
    */
-  function cone(x, z, dir, angle, length, { dmg = 30, burn = 4, panic = 2.5, side = null, by = null } = {}) {
+  function cone(x, z, dir, angle, length, { dmg = 30, burn = 4, panic = 2.5, side = null, by = null, max = Infinity } = {}) {
     alive.length = 0; for (const s of soldiers) if (s.alive && !s.fled) alive.push(s);
     grid.build(alive);
     const n = grid.near(x, z, length + 4, near, -1), out = [];
     const ca = Math.cos(angle);
+    // a hero's flame wave burns the `max` nearest (F1); a dragon's breath has no cap
+    let order = null;
+    if (max < Infinity) { order = []; for (let q = 0; q < n; q++) order.push(near[q]); order.sort((a, b) => Math.hypot(alive[a].x - x, alive[a].z - z) - Math.hypot(alive[b].x - x, alive[b].z - z) || alive[a].i - alive[b].i); }
+    let burnt = 0;
     for (let q = 0; q < n; q++) {
-      const s = alive[near[q]];
+      const s = alive[order ? order[q] : near[q]];
       if (side != null && s.side !== side) continue;
       if (s.fixed && side == null && by && s.side === by.side) continue;
       const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz); if (d < 0.01) continue;
       const fx = Math.sin(dir), fz = Math.cos(dir), dot = (dx * fx + dz * fz) / d;
-      if (d <= length && dot >= ca) {
-        out.push(s.i);
+      if (d <= length && dot >= ca && burnt < max) {
+        out.push(s.i); burnt++;
         s.burn = Math.max(s.burn, burn); events.push({ k: 'burn', i: s.i });
         damage(s, dmg * (1 - 0.45 * d / length) * rand(0.85, 1.15), by, 'fire');
       } else if (d <= length + 4 && dot >= ca - 0.25) {
@@ -336,6 +350,29 @@ export function createBattle(opts) {
   // Each takes a `side` that is SPARED (the caster's side) and { dmg, kind, push, down, burn, shock, by } and returns the
   // indices it hit. `push` throws a soldier `push` m away from `from` (heavier bodies less), `down` lays it down for
   // that many seconds (it neither moves nor strikes), burn / shock as in cone() and chain().
+  /** Pushed back with a short panic but not hurt: the soldiers inside an area beyond its target cap (F1). */
+  function scatterHit(s, ox, oz, o) {
+    if (s.fixed) return;
+    const dx = s.x - ox, dz = s.z - oz, d = Math.hypot(dx, dz) || 1, k = (o.scatter?.push ?? 1.6) / Math.sqrt(s.mass || 1);
+    s.x += dx / d * k; s.z += dz / d * k; s.vx = dx / d * k * 3; s.vz = dz / d * k * 3;
+    s.panic = Math.max(s.panic, o.scatter?.panic ?? 1.2); s.fleeX = ox; s.fleeZ = oz;
+    events.push({ k: 'scatter', i: s.i });
+  }
+  /**
+   * The cap shared by every area (F1): `o.max` = most soldiers damaged (the nearest to the centre / caster first; ties
+   * by index so it is the same everywhere); `o.edge` = damage at the rim as a share of the centre; with `o.scatter`
+   * the rest are pushed back instead. `list` = [{ s, d (distance used for order), f (0 centre … 1 rim) }].
+   */
+  function capped(list, ox, oz, o) {
+    list.sort((a, b) => a.d - b.d || a.s.i - b.s.i);
+    const max = o.max ?? Infinity, edge = o.edge ?? 1, out = [];
+    for (let k = 0; k < list.length; k++) {
+      const { s, f } = list[k];
+      if (k < max) { areaHit(s, ox, oz, edge < 1 ? { ...o, dmg: o.dmg * (1 - (1 - edge) * Math.min(1, f)) } : o); out.push(s.i); }
+      else if (o.scatter) scatterHit(s, ox, oz, o);
+    }
+    return out;
+  }
   function areaHit(s, ox, oz, o) {
     s.shock = Math.max(s.shock, o.shock || 0);
     if (o.burn) { s.burn = Math.max(s.burn, o.burn); events.push({ k: 'burn', i: s.i }); }
@@ -356,29 +393,38 @@ export function createBattle(opts) {
   }
   /** Everyone of the other side within `radius` of (x, z): novas, explosions, slams. */
   function burst(x, z, radius, side, o = {}) {
-    const out = [];
-    for (const s of within(x, z, radius + 1, side)) { if (Math.hypot(s.x - x, s.z - z) > radius + s.r) continue; areaHit(s, x, z, o); out.push(s.i); }
+    const list = [];
+    for (const s of within(x, z, radius + 1, side)) { const d = Math.hypot(s.x - x, s.z - z); if (d > radius + s.r) continue; list.push({ s, d, f: d / Math.max(0.1, radius) }); }
+    const out = capped(list, x, z, o);
     if (out.length) events.push({ k: 'area', n: out.length });
     return out;
   }
   /** A swing: everyone of the other side within `reach` and `arc` (whole angle, radians) of the facing `dir`. */
   function sweep(x, z, dir, arc, reach, side, o = {}) {
-    const out = [], fx = Math.sin(dir), fz = Math.cos(dir), ca = Math.cos(Math.min(Math.PI, arc / 2));
+    const list = [], fx = Math.sin(dir), fz = Math.cos(dir), ca = Math.cos(Math.min(Math.PI, arc / 2));
     for (const s of within(x, z, reach + 1, side)) {
       const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz);
       if (d > reach + s.r) continue;
       if (d > 0.3 && (dx * fx + dz * fz) / d < ca) continue;
-      areaHit(s, x, z, o); out.push(s.i);
+      list.push({ s, d, f: d / Math.max(0.1, reach) });
     }
-    return out;
+    return capped(list, x, z, o);
   }
   /** A line `length` m long and `width` m wide from (x, z) toward `dir`: beams, piercing shots, a charge's path. */
   function line(x, z, dir, length, width, side, o = {}) {
-    const out = [], fx = Math.sin(dir), fz = Math.cos(dir);
+    const list = [], fx = Math.sin(dir), fz = Math.cos(dir);
     for (const s of within(x + fx * length / 2, z + fz * length / 2, length / 2 + width + 1, side)) {
       const dx = s.x - x, dz = s.z - z, along = dx * fx + dz * fz, aside = Math.abs(dx * fz - dz * fx);
       if (along < -0.5 || along > length + s.r || aside > width / 2 + s.r) continue;
-      areaHit(s, x + fx * Math.max(0, along - 1), z + fz * Math.max(0, along - 1), o); out.push(s.i);
+      list.push({ s, d: along, f: Math.max(0, along) / Math.max(1, length), along });
+    }
+    // a line pierces the first `max` it meets; each is thrown from just behind where it stood
+    list.sort((a, b) => a.d - b.d || a.s.i - b.s.i);
+    const out = [], max = o.max ?? Infinity, edge = o.edge ?? 1;
+    for (let k = 0; k < list.length; k++) {
+      const { s, f, along } = list[k], ox = x + fx * Math.max(0, along - 1), oz = z + fz * Math.max(0, along - 1);
+      if (k < max) { areaHit(s, ox, oz, edge < 1 ? { ...o, dmg: o.dmg * (1 - (1 - edge) * f) } : o); out.push(s.i); }
+      else if (o.scatter && along < (list[max - 1]?.along ?? 0) + 3) scatterHit(s, ox, oz, o);
     }
     return out;
   }

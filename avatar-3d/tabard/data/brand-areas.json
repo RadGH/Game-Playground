@@ -97,6 +97,11 @@
   "tunic_lanternwick": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
   "chest_duskhound": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
   "chest_hawkridge": {"shape":"heater","male":{"centre":[0,1.34],"size":[0.14,0.16]},"female":{"centre":[0,1.3],"size":[0.12,0.14]},"detail":0.35},
-  "chest_ironoak": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.16,0.18]},"female":{"centre":[0,1.32],"size":[0.14,0.16]},"detail":0.3}
+  "chest_ironoak": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.16,0.18]},"female":{"centre":[0,1.32],"size":[0.14,0.16]},"detail":0.3},
+  "robe_glasswing": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "tunic_glasswing": {"shape":"kite","male":{"centre":[0,1.33],"size":[0.13,0.17]},"female":{"centre":[0,1.29],"size":[0.11,0.15]},"detail":0.45},
+  "chest_drakehide": {"shape":"round","male":{"centre":[0,1.35],"size":[0.12,0.12]},"female":{"centre":[0,1.31],"size":[0.11,0.11]},"detail":0.4},
+  "chest_gryphonmark": {"shape":"heater","male":{"centre":[0,1.34],"size":[0.14,0.16]},"female":{"centre":[0,1.3],"size":[0.12,0.14]},"detail":0.35},
+  "chest_goldmane": {"shape":"heater","male":{"centre":[0,1.36],"size":[0.16,0.18]},"female":{"centre":[0,1.32],"size":[0.14,0.16]},"detail":0.3}
  }
 }

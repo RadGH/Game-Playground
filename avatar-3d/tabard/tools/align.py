@@ -45,7 +45,28 @@ for v, d in meta["views"].items():
     solid_p = np.abs(P[:, sx0:sx1] - bg).sum(axis=2) > 40
     solid_m = M[:, x0:x0 + w] > 128
     mx0, my0, mx1, my1 = box_of(solid_m)
-    px0, py0, px1, py1 = box_of(solid_p); px0 += sx0 - x0; px1 += sx0 - x0
+    if "--fit-box" in sys.argv:
+        # O7 (2026-12-05, fal.ai paintings): the image-edit models redraw the figure bigger / smaller and may write a
+        # caption under it. Take the biggest band of solid rows (a caption is a separate band), then fit the painted box
+        # to the clay box on BOTH axes (kx, ky). The gate is then how much of the clay outline the painting covers
+        # (bgkey_pct below), not the scale.
+        solid_p = np.abs(P[:, x0:x0 + w] - bg).sum(axis=2) > 40; sx0 = x0
+        rows = solid_p.sum(axis=1) > 2; runs = []; r0 = None; gap = 0
+        for y, on in enumerate(rows):
+            if on:
+                if r0 is None: r0 = y
+                last = y; gap = 0
+            elif r0 is not None:
+                gap += 1
+                if gap > 10: runs.append((r0, last + 1)); r0 = None
+        if r0 is not None: runs.append((r0, last + 1))
+        ry0, ry1 = max(runs, key=lambda r: r[1] - r[0])
+        band = solid_p.copy(); band[:ry0] = False; band[ry1:] = False
+        px0, py0, px1, py1 = box_of(band)
+    else:
+        px0, py0, px1, py1 = box_of(solid_p); px0 += sx0 - x0; px1 += sx0 - x0
+    kx = None
+    if "--fit-box" in sys.argv: kx = (px1 - px0) / (mx1 - mx0)
     # painted size / clay size: by height, or by width (--fit-width) when the painter added something on top that is
     # not in the model (a helm's plume) and would make the height lie
     k = (px1 - px0) / (mx1 - mx0) if "--fit-width" in sys.argv else (py1 - py0) / (my1 - my0)
@@ -53,7 +74,7 @@ for v, d in meta["views"].items():
     # clay pixel (x, y) -> painting pixel: soles anchor the vertical, box middles the horizontal
     ys = np.arange(H); xs = np.arange(w)
     src_y = py1 + (ys - my1) * k
-    src_x = cxp + (xs - cxm) * k + x0
+    src_x = cxp + (xs - cxm) * (kx if kx else k) + x0
     src_y = np.clip(np.round(src_y).astype(int), 0, P.shape[0] - 1)
     src_x = np.clip(np.round(src_x).astype(int), 0, P.shape[1] - 1)
     rgb = P[src_y][:, src_x].astype(np.uint8)
@@ -83,6 +104,7 @@ for v, d in meta["views"].items():
     Image.fromarray(out, "RGBA").save(os.path.join(B, f"{body}_{outfit}_{v}.png"))
     report[v] = {"scale": round(float(k), 4), "shift_x": round(float(cxp - cxm), 1), "shift_soles": round(float(py1 - my1), 1)}
     report[v]["bgkey_pct"] = bgpct
+    if kx: report[v]["scale_x"] = round(float(kx), 4)
     if bgpct > 4: print(f"WARN {body}/{outfit} {v}: {bgpct}% of the figure looks like background (bgkey)")
     if abs(k - 1) > 0.06: print(f"WARN {body}/{outfit} {v}: painted figure is {k:.2f}x the clay height")
 json.dump(report, open(os.path.join(B, f"{body}_{outfit}_align.json"), "w"), indent=1)

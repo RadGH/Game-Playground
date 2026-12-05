@@ -14,7 +14,7 @@
 // Lights are made once and only change colour / strength (rule 29). Every model wears a picture (rule 77).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { heightAt, onRoad } from '../sim/overworld.js';
+import { heightAt, onRoad, onRiver, townCulture } from '../sim/overworld.js';
 import { buildProps, groundBlend, SURFACES } from '../../../../biomekit/js/kit.js';
 import { makeForest, createWind, configureTufts } from '../../../../treekit/js/kit.js';
 import { createHouseKit } from '../../../../housekit/js/housekit.js';
@@ -30,7 +30,9 @@ export const OW_LOOK = {
   tokenEase: 10,                      // drawn piece catch-up rate toward the sim position (1/s)
   tree: { spacing: { desktop: 6.1, phone: 7.2 }, h: [9, 14], giant: [15.5, 17.5] },
   town: { scale: 0.21, size: { town: 0.85, village: 0.5 } },
-  road: { width: 3.2, step: 1.5 },
+  road: { step: 1.4, lift: 0.12, edge: '#5b4128', fill: '#e2cc9c', rut: '#c2a576' },   // widths come from the sim (map.roads[].w)
+  bridge: { clear: 0.75, wood: '#8a5f37', woodDark: '#5c3c22', stone: '#a8a294', stoneDark: '#7b766b', ford: '#9c9a90' },
+  river: { style: 'mountain_stream' },
   board: { depth: 7 },                // how far the board's side drops to the table
   groundScale: 0.075,                 // the painted ground picture repeats every ~13 units
   player: { color: '#c22c33', rim: '#d9b04a' },
@@ -70,7 +72,7 @@ export async function createOverworldView({ renderer, map, W = null, quality = '
   const pools = [];
   for (const m of map.marshes) for (let k = 0; k < (phone ? 4 : 6); k++) {
     const a = R() * TAU, rr = m.r * 0.65 * Math.sqrt(R()), x = m.x + Math.cos(a) * rr, z = m.z + Math.sin(a) * rr, r = 4 + R() * 4;
-    if (onRoad(map, x, z, r + 3) || inTown(x, z, r + 6) || pools.some(p => dist(x, z, p.x, p.z) < p.r + r + 2)) continue;
+    if (onRoad(map, x, z, r + 2) || onRiver(map, x, z, r + 3) || inTown(x, z, r + 6) || pools.some(p => dist(x, z, p.x, p.z) < p.r + r + 2)) continue;
     let lo = heightAt(map, x, z); for (let q = 0; q < 16; q++) { const b = q / 16 * TAU; lo = Math.min(lo, heightAt(map, x + Math.cos(b) * r * 1.4, z + Math.sin(b) * r * 1.4)); }
     pools.push({ x, z, r, level: lo - 0.12 });
   }
@@ -111,20 +113,27 @@ export async function createOverworldView({ renderer, map, W = null, quality = '
   const table = new THREE.Mesh(own(new THREE.PlaneGeometry(5000, 5000).rotateX(-Math.PI / 2)), own(new THREE.MeshStandardMaterial({ map: tableTex, roughness: 0.7 })));
   table.position.y = -OW_LOOK.board.depth - 0.02; table.receiveShadow = !phone; scene.add(table);
 
-  // ---------------------------------------------------------------- roads: painted dirt strips through each road's 3 points
+  // ---------------------------------------------------------------- roads: painted ribbons along the sim's road lines (F1.1)
+  // light packed earth with darker worn edges and two cart ruts, soft at the very edge; on a bridge the ribbon is the
+  // deck's top; through a ford it runs down the shallow bed (seen through the water). One mesh for every road.
   progress('Laying the roads', 0.15); await tick();
-  const roadMap = own(makeSurface('dirt', { size: 256, seed: 21 }).map);
-  roadMap.wrapS = roadMap.wrapT = THREE.RepeatWrapping;
+  const roadMap = own(roadTexture());
   const roadAlpha = own(roadEdgeTexture());
-  const roadMat = own(new THREE.MeshStandardMaterial({ map: roadMap, alphaMap: roadAlpha, transparent: true, depthWrite: false, roughness: 1, color: '#cdb38a', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  const roadGeo = own(roadsGeometry(map, groundY));
+  const roadMat = own(new THREE.MeshStandardMaterial({ map: roadMap, alphaMap: roadAlpha, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const deckY = c => Math.max(groundY(...c.a), groundY(...c.b), c.surf + OW_LOOK.bridge.clear);
+  const roadGeo = own(roadsGeometry(map, groundY, deckY));
   const roads = new THREE.Mesh(roadGeo, roadMat); roads.renderOrder = 1; roads.receiveShadow = !phone; roads.name = 'roads';
-  scene.add(roads); lap('roads');
+  scene.add(roads);
+  // bridges (a timber or stone deck with rails / parapets on abutments) and fords (stepping stones): one mesh
+  const crossGeo = crossingsGeometry(map, groundY, deckY);
+  if (crossGeo) { own(crossGeo); const m = new THREE.Mesh(crossGeo, own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }))); m.castShadow = m.receiveShadow = !phone; m.name = 'bridges'; scene.add(m); }
+  lap('roads');
 
   // ---------------------------------------------------------------- the lake (Water Kit)
   progress('Filling the lake', 0.22); await tick();
   const water = createWaterWorld({ groundAt: groundY });
   water.add({ kind: 'lake', style: 'clear_lake', level, shape: { x: lake.x, z: lake.z, r: lake.r + 4 } });
+  for (const r of map.rivers || []) water.add({ id: r.id, kind: 'river', style: OW_LOOK.river.style, path: r.pts, width: r.w, surface: r.surf, smooth: 2, fords: (map.crossings || []).filter(c => c.river === r.id && c.kind === 'ford').map(c => ({ x: c.x, z: c.z, r: c.w })) });
   for (const p of pools) water.add({ kind: 'pond', style: 'swamp_water', level: p.level, shape: { x: p.x, z: p.z, r: p.r + 1.5 } });
   const waterView = createWaterView(water, { quality: phone ? 'low' : 'medium', resolution: phone ? 1.1 : 1.6 });
   scene.add(waterView.group); lap('water');
@@ -527,7 +536,7 @@ function paintGround(geo, map) {
 function plantList(map, groundY, R, phone, inTown) {
   const out = [];
   const sp = OW_LOOK.tree.spacing[phone ? 'phone' : 'desktop'];
-  const clearOf = (x, z, pad) => !onRoad(map, x, z, 3.2) && !inTown(x, z, pad) && dist(x, z, map.lake.x, map.lake.z) > map.lake.r + 3;
+  const clearOf = (x, z, pad) => !onRoad(map, x, z, 5) && !onRiver(map, x, z, 3.5) && !inTown(x, z, pad) && dist(x, z, map.lake.x, map.lake.z) > map.lake.r + 3;
   const [h0, h1] = OW_LOOK.tree.h, [g0, g1] = OW_LOOK.tree.giant;
   const pick = (list) => { let s = 0; for (const [, w] of list) s += w; let r = R() * s; for (const [id, w] of list) if ((r -= w) <= 0) return id; return list[0][0]; };
   for (const f of map.forests) {
@@ -585,7 +594,7 @@ function propList(map, groundY, R, phone, inTown) {
     if (Math.abs(x) > H - 2 || Math.abs(z) > H - 2) return;
     out.push({ kind, x, y: groundY(x, z) - 0.05, z, rot: R() * TAU, scale, look: Math.floor(R() * 3), b, ...extra });
   };
-  const clear = (x, z) => !onRoad(map, x, z, 3) && !inTown(x, z, 6) && dist(x, z, map.lake.x, map.lake.z) > map.lake.r + 1.5;
+  const clear = (x, z) => !onRoad(map, x, z, 2.5) && !onRiver(map, x, z, 1) && !inTown(x, z, 6) && dist(x, z, map.lake.x, map.lake.z) > map.lake.r + 1.5;
   const k = phone ? 0.6 : 1;
   // hills: boulders and outcrops near the crests
   for (const h of map.hills) {
@@ -611,7 +620,7 @@ function propList(map, groundY, R, phone, inTown) {
   // the lake shore: reeds and river stones on the waterline
   for (let i = 0; i < Math.round(30 * k); i++) {
     const a = R() * TAU, rr = map.lake.r + 0.5 + R() * 3, x = map.lake.x + Math.cos(a) * rr, z = map.lake.z + Math.sin(a) * rr;
-    if (!onRoad(map, x, z, 3)) add(i % 3 ? 'reeds' : 'river_stones', x, z, 1.3 + R() * 0.6, 'riparian');
+    if (!onRoad(map, x, z, 2)) add(i % 3 ? 'reeds' : 'river_stones', x, z, 1.3 + R() * 0.6, 'riparian');
   }
   // meadows: flower patches and field stones (desktop only; flowers are small and nothing walks into them)
   for (let i = 0; i < (phone ? 40 : 150); i++) {
@@ -656,8 +665,8 @@ function buildTown(hk, t, map, groundY, phone) {
   // the main street lines up with the first road out of town
   const rd = map.roads.find(r => r.a === t.id || r.b === t.id);
   let yaw = 0;
-  if (rd) { const p = rd.a === t.id ? rd.pts[1] : rd.pts[1]; const dx = p[0] - t.x, dz = p[1] - t.z; yaw = Math.atan2(-dz, dx); }
-  const culture = t.kind === 'town' ? (t.faction === 'brightwater' || t.faction === 'calder' ? 'stone-town' : 'market-town') : 'timber-village';
+  if (rd) { const line = rd.a === t.id ? rd.pts : rd.pts.slice().reverse(), p = line.find(q => dist(q[0], q[1], t.x, t.z) > t.r) || line[line.length - 1]; const dx = p[0] - t.x, dz = p[1] - t.z; yaw = Math.atan2(-dz, dx); }
+  const culture = townCulture(t);
   const seed = Math.abs(Math.round(t.x * 13 + t.z * 7)) + map.seed;
   const groundAt = (x, z) => groundY(t.x + x * s, t.z + z * s) / s;
   const spec = { margin: 5, size: OW_LOOK.town.size[t.kind] || 0.5, density: t.kind === 'town' ? 0.62 : 0.55, seed, culture, market: t.kind === 'town', yaw, quality: phone ? 'low' : 'medium' };
@@ -673,32 +682,46 @@ function buildTown(hk, t, map, groundY, phone) {
 }
 
 // ================================================================== roads
-function roadsGeometry(map, groundY) {
+/** A line with its corners rounded (two rounds of corner cutting; the ends stay). */
+function roundLine(pts) {
+  let P = pts;
+  for (let k = 0; k < 2; k++) { const o = [P[0]]; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } o.push(P[P.length - 1]); P = o; }
+  return P;
+}
+function roadsGeometry(map, groundY, deckY) {
   const pos = [], uv = [], idx = [];
-  const w = OW_LOOK.road.width / 2, step = OW_LOOK.road.step;
+  const step = OW_LOOK.road.step, lift = OW_LOOK.road.lift;
   const townOf = id => map.towns.find(t => t.id === id);
+  const bridges = (map.crossings || []).filter(c => c.kind === 'bridge');
+  // on a bridge span: the deck's height there (the ribbon lies on the deck), else null
+  const onDeck = (x, z) => {
+    for (const c of bridges) {
+      const dx = c.b[0] - c.a[0], dz = c.b[1] - c.a[1], L = Math.hypot(dx, dz), t = ((x - c.a[0]) * dx + (z - c.a[1]) * dz) / (L * L);
+      if (t < -0.02 || t > 1.02) continue;
+      if (Math.abs((x - c.a[0]) * dz - (z - c.a[1]) * dx) / L > c.w / 2 + 0.5) continue;
+      return deckY(c) + 0.04;
+    }
+    return null;
+  };
   for (const rd of map.roads) {
-    const [a, m, b] = rd.pts;
-    // a quadratic curve that passes through the middle point
-    const c = [2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2];
-    const at = t => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
-    const len = dist(a[0], a[1], m[0], m[1]) + dist(m[0], m[1], b[0], b[1]);
-    const n = Math.max(4, Math.ceil(len / step));
+    const P = roundLine(rd.pts), w = rd.w / 2;
     const ta = townOf(rd.a), tb = townOf(rd.b);
-    let along = 0, prev = null, row = 0;
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, p = at(t), q = at(Math.min(1, t + 0.5 / n)), o = at(Math.max(0, t - 0.5 / n));
-      if (prev) along += dist(p[0], p[1], prev[0], prev[1]);
-      prev = p;
+    // even steps along the rounded line
+    const line = [];
+    for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], n = Math.max(1, Math.ceil(dist(a[0], a[1], b[0], b[1]) / step)); for (let k = i ? 1 : 0; k <= n; k++) line.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+    let along = 0, row = 0;
+    for (let i = 0; i < line.length; i++) {
+      const p = line[i], q = line[Math.min(line.length - 1, i + 1)], o = line[Math.max(0, i - 1)];
+      if (i) along += dist(p[0], p[1], o[0], o[1]);
       // inside a town its own streets take over
-      if ((ta && dist(p[0], p[1], ta.x, ta.z) < ta.r * 0.5) || (tb && dist(p[0], p[1], tb.x, tb.z) < tb.r * 0.5)) { row = 0; continue; }
+      if ((ta && dist(p[0], p[1], ta.x, ta.z) < ta.r * 0.55) || (tb && dist(p[0], p[1], tb.x, tb.z) < tb.r * 0.55)) { row = 0; continue; }
       let dx = q[0] - o[0], dz = q[1] - o[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-      const nx = -dz, nz = dx, base = pos.length / 3;
-      for (const s of [-1, -0.5, 0, 0.5, 1]) {
+      const nx = -dz, nz = dx, base = pos.length / 3, deck = onDeck(p[0], p[1]);
+      for (const s of [-1, -0.6, 0, 0.6, 1]) {
         const x = p[0] + nx * w * s, z = p[1] + nz * w * s;
-        pos.push(x, groundY(x, z) + 0.1, z); uv.push(along / 3.2, (s + 1) / 2);
+        pos.push(x, deck ?? groundY(x, z) + lift, z); uv.push((s + 1) / 2, along / (rd.w * 1.6));
       }
-      if (row > 0) for (let k = 0; k < 4; k++) { const a0 = base - 5 + k, b0 = base + k; idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }
+      if (row > 0) for (let k = 0; k < 4; k++) { const a0 = base - 5 + k, b0 = base + k; idx.push(a0, a0 + 1, b0, a0 + 1, b0 + 1, b0); }   // (wound to face up: the old strips faced down and were culled — nobody saw them)
       row++;
     }
   }
@@ -707,6 +730,53 @@ function roadsGeometry(map, groundY) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
   return g;
+}
+
+/** Bridges and fords as ONE vertex-coloured mesh: decks, rails or parapets, abutments; stepping stones at a ford. */
+function crossingsGeometry(map, groundY, deckY) {
+  const parts = [], C = OW_LOOK.bridge, col = new THREE.Color();
+  const put = (geo, color, x, y, z, yaw = 0) => {
+    geo.rotateY(yaw); geo.translate(x, y, z);
+    col.set(color); const n = geo.getAttribute('position').count, c = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    parts.push(geo.index ? geo.toNonIndexed() : geo);
+  };
+  for (const c of map.crossings || []) {
+    const dx = c.b[0] - c.a[0], dz = c.b[1] - c.a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, px = -uz, pz = ux;
+    const yaw = Math.atan2(dx, dz), mx = (c.a[0] + c.b[0]) / 2, mz = (c.a[1] + c.b[1]) / 2;
+    if (c.kind === 'ford') {
+      // two lines of flat stepping stones either side of the wading line
+      const n = Math.max(3, Math.round(L / 1.6));
+      for (const side of [-1, 1]) for (let i = 0; i <= n; i++) {
+        const t = i / n, j = Math.sin(i * 12.9898 + c.x) * 0.25, x = c.a[0] + dx * t + px * (c.w / 2 + 0.5 + j) * side, z = c.a[1] + dz * t + pz * (c.w / 2 + 0.5 + j) * side;
+        const st = new THREE.IcosahedronGeometry(0.55 + 0.15 * Math.abs(j * 4) % 0.3, 0); st.scale(1, 0.45, 1);
+        put(st, i % 2 ? C.ford : '#b7b3a6', x, Math.max(groundY(x, z), c.surf - 0.08), z, i);
+      }
+      continue;
+    }
+    const stone = ['stone', 'humpback', 'viaduct', 'culvert'].includes(c.style), y = deckY(c), W = c.w;
+    const light = stone ? C.stone : C.wood, dark = stone ? C.stoneDark : C.woodDark;
+    // the deck (its top is the road ribbon's height)
+    put(new THREE.BoxGeometry(W, 0.45, L + 0.6), light, mx, y - 0.24, mz, yaw);
+    // rails (timber: posts + a top rail) or parapets (stone: a low wall)
+    for (const side of [-1, 1]) {
+      const sx = mx + px * (W / 2 + 0.15) * side, sz = mz + pz * (W / 2 + 0.15) * side;
+      if (stone) put(new THREE.BoxGeometry(0.4, 0.75, L + 0.6), dark, sx, y + 0.3, sz, yaw);
+      else {
+        put(new THREE.BoxGeometry(0.16, 0.16, L + 0.4), dark, sx, y + 0.75, sz, yaw);
+        const n = Math.max(2, Math.round(L / 2.2));
+        for (let i = 0; i <= n; i++) { const t = i / n - 0.5; put(new THREE.BoxGeometry(0.2, 0.85, 0.2), dark, sx + ux * L * t, y + 0.4, sz + uz * L * t, yaw); }
+      }
+    }
+    // abutments at both banks, down into the ground; stone gets an arch-shaded face under the middle
+    for (const [ex, ez] of [c.a, c.b]) { const g0 = groundY(ex, ez), h = Math.max(0.6, y - g0 + 0.8); put(new THREE.BoxGeometry(W + 0.5, h, 1.2), dark, ex, y - 0.45 - h / 2 + 0.2, ez, yaw); }
+    if (stone) { const h = Math.max(0.5, y - c.surf); put(new THREE.BoxGeometry(W * 0.98, h * 0.45, L * 0.55), dark, mx, y - 0.45 - h * 0.22, mz, yaw); }
+    else { const n = Math.max(1, Math.round(L / 4)); for (let i = 1; i < n; i++) { const t = i / n - 0.5, x = mx + ux * L * t, z = mz + uz * L * t, h = Math.max(0.5, y - groundY(x, z)); for (const side of [-1, 1]) put(new THREE.BoxGeometry(0.3, h, 0.3), dark, x + px * W * 0.38 * side, y - h / 2, z + pz * W * 0.38 * side, yaw); } }
+  }
+  if (!parts.length) return null;
+  for (const p of parts) { p.deleteAttribute('uv'); }
+  return mergeGeometries(parts, false);
 }
 
 // ================================================================== the board's sides
@@ -760,10 +830,24 @@ function earthTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
 }
 function roadEdgeTexture() {
-  const c = canvas(4, 64), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
-  gr.addColorStop(0, '#000'); gr.addColorStop(0.2, '#bbb'); gr.addColorStop(0.35, '#fff'); gr.addColorStop(0.65, '#fff'); gr.addColorStop(0.8, '#bbb'); gr.addColorStop(1, '#000');
-  g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
-  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
+  // across the road (u): soft at the very edge only, so the dark edge line reads as the road's border
+  const c = canvas(64, 4), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 64, 0);
+  gr.addColorStop(0, '#000'); gr.addColorStop(0.07, '#fff'); gr.addColorStop(0.93, '#fff'); gr.addColorStop(1, '#000');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 4);
+  return new THREE.CanvasTexture(c);
+}
+/** The painted road: u across (worn darker edges, a light packed middle, two cart ruts), v along (repeats). */
+function roadTexture() {
+  const L = OW_LOOK.road, c = canvas(128, 256), g = c.getContext('2d'), R = rng(17);
+  g.fillStyle = L.fill; g.fillRect(0, 0, 128, 256);
+  speckle(g, 0, 0, 128, 256, 900, ['#d3b986', '#efdcb0', '#c9ad7c', '#e8d4a4'], 2.4, R);
+  g.fillStyle = L.rut; g.globalAlpha = 0.55;
+  for (const x of [38, 86]) for (let y = 0; y < 256; y += 2) g.fillRect(x + Math.sin(y / 23) * 1.5, y, 5, 2);
+  g.globalAlpha = 1;
+  for (const [x0, w] of [[0, 13], [115, 13]]) { g.fillStyle = L.edge; g.fillRect(x0, 0, w, 256); }
+  g.fillStyle = '#7a5a38'; for (const x0 of [13, 109]) g.fillRect(x0, 0, 6, 256);
+  speckle(g, 0, 0, 19, 256, 160, ['#4a3420', '#6d5032'], 2, R); speckle(g, 109, 0, 19, 256, 160, ['#4a3420', '#6d5032'], 2, R);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
 
 // ================================================================== the pieces (tokens)

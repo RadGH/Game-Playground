@@ -8,11 +8,11 @@
  },
  "heroHpPerLevel": { "value": 40, "min": 0, "max": 200, "step": 5, "label": "Hero health per level", "group": "Hero"
  },
- "heroRegen": { "value": 3, "min": 0, "max": 30, "step": 0.5, "label": "Hero health back per second", "group": "Hero", "unit": "/s"
+ "heroRegen": { "value": 1.5, "min": 0, "max": 30, "step": 0.5, "label": "Hero health back per second", "group": "Hero", "unit": "/s"
  },
- "heroMana": { "value": 80, "min": 20, "max": 300, "step": 5, "label": "Hero mana", "group": "Hero"
+ "heroMana": { "value": 100, "min": 20, "max": 300, "step": 5, "label": "Hero mana", "group": "Hero"
  },
- "manaRegen": { "value": 5, "min": 0, "max": 30, "step": 0.5, "label": "Mana back per second", "group": "Hero", "unit": "/s"
+ "manaRegen": { "value": 2, "min": 0, "max": 30, "step": 0.5, "label": "Mana back per second", "group": "Hero", "unit": "/s"
  },
  "manaCostMult": { "value": 1.6, "min": 0.2, "max": 5, "step": 0.1, "label": "Ability mana cost × Oathwild cost", "group": "Hero"
  },
@@ -27,6 +27,12 @@
  "basicEvery": { "value": 0.55, "min": 0.2, "max": 2, "step": 0.05, "label": "Seconds between basic attacks", "group": "Hero", "unit": "s"
  },
  "basicMult": { "value": 1.1, "min": 0.2, "max": 4, "step": 0.1, "label": "Basic attack × power", "group": "Hero"
+ },
+ "basicShotMult": { "value": 0.5, "min": 0.1, "max": 2, "step": 0.05, "label": "Basic shot (casters, bows) × power", "group": "Hero", "note": "F1: a mounted caster shooting while riding away beat 40 with 8 (was 0.88)"
+ },
+ "basicShotEvery": { "value": 0.8, "min": 0.2, "max": 2, "step": 0.05, "label": "Seconds between basic shots", "group": "Hero", "unit": "s"
+ },
+ "basicSlow": { "value": 0.25, "min": 0, "max": 1, "step": 0.05, "label": "Seconds a basic attack slows you", "group": "Hero", "unit": "s"
  },
  "basicRange": { "value": 26, "min": 8, "max": 40, "step": 1, "label": "Basic shot range", "group": "Hero", "unit": "m"
  },
@@ -97,6 +103,10 @@
  "recruitsVillage": { "value": 18, "min": 0, "max": 200, "step": 1, "label": "Recruits a village offers each day", "group": "Company"
  },
  "healPerDay": { "value": 0.3, "min": 0, "max": 1, "step": 0.05, "label": "Share of wounded who heal each day", "group": "Company"
+ },
+ "campHealPerDay": { "value": 0.6, "min": 0, "max": 1, "step": 0.05, "label": "Share of wounded who heal a day in camp", "group": "Company"
+ },
+ "campHoursMult": { "value": 3, "min": 1, "max": 10, "step": 0.5, "label": "How much faster time runs in camp", "group": "Map"
  },
  "upgradeSilverShare": { "value": 0.5, "min": 0, "max": 2, "step": 0.05, "label": "Training cost × the price difference", "group": "Company"
  },

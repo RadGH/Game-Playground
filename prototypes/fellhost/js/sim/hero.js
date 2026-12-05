@@ -22,7 +22,12 @@ export function createHero(battle, { cls, stats, T, overlay }) {
   const mounted = () => !!me.def.mount;
   const power = () => stats.power;
   const elem = el => overlay.elements[el] || {};
-  const opts = (a, mult) => ({ dmg: mult * power(), kind: a.element === 'physical' ? 'melee' : a.element, by: me, push: a.push * overlay.knock.push, down: a.down ? overlay.knock.downSeconds * a.down : 0, burn: elem(a.element).burn || 0, shock: elem(a.element).shock || 0 });
+  // F1 (2026-12-05): every area is capped — a.targets soldiers at most (nearest first), rim damage a.edge, the rest scattered
+  const opts = (a, mult, max = a.targets) => ({ dmg: mult * power(), kind: a.element === 'physical' ? 'melee' : a.element, by: me, push: a.push * overlay.knock.push, down: a.down ? overlay.knock.downSeconds * a.down : 0, burn: elem(a.element).burn || 0, shock: elem(a.element).shock || 0, max: max ?? undefined, edge: a.edge ?? 1, scatter: overlay.scatter || { push: 1.6, panic: 1.2 } });
+  /** Mana an ability costs: Fellhost's own (overlay.mass) or Oathwild's × tuning. */
+  const costOf = a => (a.mana != null ? a.mana : Math.round(a.mp * T.manaCostMult));
+  /** Seconds from pressing a spell to its release: the cast animation's wind-up (melee swings and charges go at once). */
+  const windupOf = a => (a.kind === 'melee' || a.kind === 'dash' || a.kind === 'heal' ? 0 : Math.min(0.45, Math.max(0.2, (a.cast || 0) * 0.4)));
 
   /** Where a spell lands: the aim point, else the nearest foe ahead within range, else straight ahead at range. */
   function aimPoint(a, aim) {
@@ -40,8 +45,8 @@ export function createHero(battle, { cls, stats, T, overlay }) {
       case 'chain': {
         // Oathwild's chain lightning is a 3-pulse beam; here ONE bolt that forks through the ranks with the whole power
         const at = aimPoint(a, aim);
-        const arcs = battle.chain({ x, z, side, i: me.i }, at, { dmg: per * a.repeats * power(), arcs: a.chain.arcs, fork: a.chain.fork, jump: a.chain.jump, falloff: a.chain.falloff, range: a.range, shock: a.chain.shock });
-        looks.push({ k: 'chain', from: { x, z }, arcs, hits: arcs.length });
+        const arcs = battle.chain({ x, z, side, i: me.i }, at, { dmg: per * a.repeats * power(), arcs: a.chain.arcs, fork: a.chain.fork, jump: a.chain.jump, falloff: a.chain.falloff, range: a.range, shock: a.chain.shock, stagger: a.chain.stagger || 0 });
+        looks.push({ k: 'chain', from: { x, z }, arcs, hits: arcs.length, stagger: a.chain.stagger || 0 });
         break;
       }
       case 'melee': {
@@ -75,7 +80,7 @@ export function createHero(battle, { cls, stats, T, overlay }) {
         const at = aimPoint(a, aim);
         looks.push({ k: 'mark', x: at.x, z: at.z, radius: a.radius || 4, seconds: Math.max(0.3, a.delay), element: a.element });
         const pulses = a.zone ? Math.max(1, Math.round(overlay.zone.seconds / overlay.zone.every)) : 1;
-        for (let r = 0; r < pulses; r++) pending.push({ at: battle.time + Math.max(0.3, a.delay) + r * overlay.zone.every, run: () => { const hit = battle.burst(at.x, at.z, a.radius || 4, side, opts(a, r === 0 ? per : (a.zone?.strike?.mult || 0.5))); looks.push({ k: 'impact', shape: 'ring', x: at.x, z: at.z, radius: a.radius || 4, element: a.element, hits: hit.length, explode: r === 0, linger: !!a.zone }); } });
+        for (let r = 0; r < pulses; r++) pending.push({ at: battle.time + Math.max(0.3, a.delay) + r * overlay.zone.every, run: () => { const hit = battle.burst(at.x, at.z, a.radius || 4, side, (r === 0 ? opts(a, per) : { ...opts(a, a.zoneMult ?? a.zone?.strike?.mult ?? 0.5, a.zoneTargets ?? a.targets), burn: Math.min(2, elem(a.element).burn || 0), scatter: null })); looks.push({ k: 'impact', shape: 'ring', x: at.x, z: at.z, radius: a.radius || 4, element: a.element, hits: hit.length, explode: r === 0, linger: !!a.zone }); } });
         break;
       }
       case 'heal': {
@@ -120,7 +125,8 @@ export function createHero(battle, { cls, stats, T, overlay }) {
     }
     battle.moveHero(x, z, me.yaw);
     // dodge
-    if (input.dodge && dodgeCd <= 0) {
+    if (input.dodge && mounted()) looks.push({ k: 'refuse', why: 'mounted' });     // F1.8: no dodge on horseback
+    else if (input.dodge && dodgeCd <= 0) {
       let dx = input.mx || 0, dz = input.mz || 0; const l = Math.hypot(dx, dz);
       if (l < 0.1) { dx = -Math.sin(me.yaw); dz = -Math.cos(me.yaw); } else { dx /= l; dz /= l; }
       dodgeDir = [dx, dz]; dodgeLeft = T.dodgeTime; dodgeCd = T.dodgeCooldown;
@@ -129,24 +135,27 @@ export function createHero(battle, { cls, stats, T, overlay }) {
     }
     // abilities
     if (input.cast != null && cls.abilities[input.cast]) {
-      const a = cls.abilities[input.cast], k = input.cast, cost = Math.round(a.mp * T.manaCostMult);
+      const a = cls.abilities[input.cast], k = input.cast, cost = costOf(a);
       if (cds[k] > 0) looks.push({ k: 'refuse', why: 'cooldown', slot: k });
       else if (mana < cost) looks.push({ k: 'refuse', why: 'mana', slot: k });
       else {
-        mana -= cost; cds[k] = a.cooldown; casting = Math.max(0.35, a.cast * 0.5);
-        looks.push({ k: 'cast', slot: k, id: a.id, name: a.name, element: a.element, x: me.x, z: me.z, yaw: me.yaw });
-        fire(a, input.aim || null);
+        const wind = windupOf(a), aim = input.aim || null;
+        mana -= cost; cds[k] = a.cooldown; casting = Math.max(0.35, wind + 0.15, a.cast * 0.5);
+        looks.push({ k: 'cast', slot: k, id: a.id, name: a.name, element: a.element, kind: a.kind, wind, x: me.x, z: me.z, yaw: me.yaw });
+        // the cast animation winds up, then the spell is released where the hero now faces
+        if (wind > 0) pending.push({ at: battle.time + wind - 1e-9, run: () => fire(a, aim) }); else fire(a, aim);
       }
     }
     // the basic attack (held = keeps swinging / shooting)
     if (input.attack && basicCd <= 0 && casting <= 0) {
-      basicCd = T.basicEvery;
+      basicCd = cls.basic === 'ranged' ? (T.basicShotEvery ?? T.basicEvery) : T.basicEvery;
+      casting = Math.max(casting, T.basicSlow ?? 0.25);      // drawing a shot or a swing slows you a moment (lessons 91; F1.10: no free kiting)
       if (cls.basic === 'ranged') {
         const t = battle.nearestTo(me.x, me.z, T.basicRange, side, me.yaw, 1.0);
         if (t >= 0) {
           const s = battle.soldiers[t], d = Math.hypot(s.x - me.x, s.z - me.z), flight = 0.1 + d / 40;
           looks.push({ k: 'shot', from: { x: me.x, z: me.z }, to: { x: s.x, z: s.z }, flight, element: cls.abilities[0]?.element || 'arcane', basic: true });
-          pending.push({ at: battle.time + flight, run: () => { if (s.alive) battle.damage(s.i, T.basicMult * power() * 0.8, 'spell', me.i); } });
+          pending.push({ at: battle.time + flight, run: () => { if (s.alive) battle.damage(s.i, (T.basicShotMult ?? T.basicMult * 0.8) * power(), 'spell', me.i); } });
         } else looks.push({ k: 'swing', x: me.x, z: me.z, yaw: me.yaw, hits: 0, ranged: true });
       } else {
         const hit = battle.sweep(me.x, me.z, me.yaw, 1.9, T.basicReach + (mounted() ? 0.4 : 0), side, { dmg: T.basicMult * power(), kind: 'melee', by: me, push: 0.4 });
@@ -158,7 +167,7 @@ export function createHero(battle, { cls, stats, T, overlay }) {
   return {
     step,
     get me() { return me; },
-    state: () => ({ x: me.x, z: me.z, yaw: me.yaw, hp: me.hp, max: me.max, alive: me.alive, mana, maxMana: stats.mana, cds: cds.slice(), maxCds: cls.abilities.map(a => a.cooldown), costs: cls.abilities.map(a => Math.round(a.mp * T.manaCostMult)), basicCd, dodgeCd, casting, mounted: mounted() }),
+    state: () => ({ x: me.x, z: me.z, yaw: me.yaw, hp: me.hp, max: me.max, alive: me.alive, mana, maxMana: stats.mana, cds: cds.slice(), maxCds: cls.abilities.map(a => a.cooldown), costs: cls.abilities.map(costOf), basicCd, dodgeCd, casting, mounted: mounted() }),
     drain: () => looks.splice(0, looks.length),
   };
 }

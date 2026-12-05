@@ -483,7 +483,8 @@ function basicAttack(world, u, input) {
     const t = swingTiming(weapon, 0, 1 / haste);   // Farhold's hasteK is a TIME factor (< 1 = faster): attack speed divides it (D8 reader test found every +attack speed slowing swings)
     u.swingAt = world.t + Math.max(0.35, t.every);
     const row = { mult: power, element: 'physical', range: 46, applies: [] };
-    fireBolt(world, u, row, dir, { powerRange: s.ranged, speed: C.projectile.arrow, basic: true });
+    // shot: the weapon subtype, so the client plays a bow / crossbow / javelin's own sounds (a wand's bolt carries vis instead)
+    fireBolt(world, u, row, dir, { powerRange: s.ranged, speed: C.projectile.arrow, basic: true, shot: weapon.subtype || weapon.baseKey || 'bow' });
     return;
   }
   const t = swingTiming(weapon || null, u.swingStep, 1 / haste);   // (a time factor, as above)
@@ -796,7 +797,8 @@ function fireBolt(world, u, row, dir, ctx) {
       ...(row.homing ? { homing: row.homing } : {}),
     });
   }
-  emit(world, { t: 'projectile', who: u.id, spell: ctx.spell || null, n, dir: [dir.x, dir.z] });
+  // what flew, for its sound (2026-12-05 repeat report: a wand's bolt played the bow sound): vis = a magic weapon's bolt, shot = an arrow's weapon
+  emit(world, { t: 'projectile', who: u.id, spell: ctx.spell || null, n, dir: [dir.x, dir.z], ...(ctx.vis && !ctx.spell ? { vis: ctx.vis } : {}), ...(ctx.shot ? { shot: ctx.shot } : {}) });
 }
 
 function stepProjectiles(world, dt) {
@@ -1035,7 +1037,7 @@ export function hit(world, u, t, row, ctx = {}) {
   if (t.kind === 'player') dismount(world, t);
   if (t.casting && res.amount > 0 && isFoe(u, t)) pushBack(world, t);   // D3: a blow pushes a wind-up back
   if (u.kind === 'player') dismount(world, u);
-  emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(shieldK < 1 ? { shield: 1 } : {}), ...(ek !== 1 ? { ek: round2(ek) } : {}), ...(ctx.vis ? { vis: ctx.vis } : {}) });
+  emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(shieldK < 1 ? { shield: 1 } : {}), ...(ek !== 1 ? { ek: round2(ek) } : {}), ...(ctx.vis ? { vis: ctx.vis } : {}), ...(ctx.shot ? { shot: ctx.shot } : {}) });
   // D9: a blow on a caster winding up stops its spell; an elite's ward waits for the blows to stop; a vampiric elite drinks
   if (t.kind === 'monster') { if (t.wardMax) t.wardHitAt = world.t; if (t.windup && u.side !== t.side) Foes.interruptOnHit(world, t, u, FOE_OPS); }
   if (u.affixes && u.kind === 'monster') Foes.afterFoeHit(world, u, t, res, FOE_OPS);
@@ -1516,8 +1518,8 @@ function stepWindup(world, m, ctl, dt) {
     // a caster's shot is a spell bolt in its element's colour (the client draws `vis` like a wand's bolt and plays the
     // cast clip), never an arrow (owner report #180, 2026-11-29: "goblin shaman shoots arrows?")
     const bolt = monsterShot(m);
-    world.projectiles.push({ id: newId(world, 'b'), owner: m.id, x: m.x, z: m.z, dx: k.x, dz: k.z, speed: CF(rules).projectile.arrow * 0.6, left: m.ranged.range + 2, row: { mult, element: m.ranged.element || 'physical', ranged: true, applies }, ctx: { basic: true, ...(bolt.vis ? { vis: bolt.vis } : {}) }, pierce: 0, hit: new Set(), bounces: 0, keep: 1 });
-    emit(world, { t: 'projectile', who: m.id, to: target.id, ...(bolt.cast ? { cast: 1 } : {}) });
+    world.projectiles.push({ id: newId(world, 'b'), owner: m.id, x: m.x, z: m.z, dx: k.x, dz: k.z, speed: CF(rules).projectile.arrow * 0.6, left: m.ranged.range + 2, row: { mult, element: m.ranged.element || 'physical', ranged: true, applies }, ctx: { basic: true, ...(bolt.vis ? { vis: bolt.vis } : {}), ...(bolt.cast ? {} : { shot: 'bow' }) }, pierce: 0, hit: new Set(), bounces: 0, keep: 1 });
+    emit(world, { t: 'projectile', who: m.id, to: target.id, ...(bolt.cast ? { cast: 1 } : { shot: 'bow' }) });
     return;
   }
   // the blow lands on whoever is still in front of it and within reach (+ a little slack)

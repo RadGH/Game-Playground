@@ -423,5 +423,49 @@
    "fs/arena.drum-2.ogg"
   ],
   "note": "One heavy drum hit: a big cinematic tom (Johnnie_Holiday) and a low timpani (Terry93D), 1.5 s \u2014 end of a breather, \"fight!\" (Oathwild #171)."
+ },
+ "arrow.hit.ground": {
+  "files": [
+   "fs/arrow.hit.ground-1.ogg",
+   "fs/arrow.hit.ground-2.ogg",
+   "fs/arrow.hit.ground-3.ogg"
+  ],
+  "note": "An arrow landing in earth: a compound-bow arrow into a foam butt (Mythmazter), a hard arrow thud into a wooden post with its whoosh cut off (craigsmith), a dull arrow hit (thecrow_br). Low, short, no ring (Fellhost F1.4, 2026-12-05)."
+ },
+ "arrow.hit.flesh": {
+  "files": [
+   "fs/arrow.hit.flesh-1.ogg",
+   "fs/arrow.hit.flesh-2.ogg",
+   "fs/arrow.hit.flesh-3.ogg"
+  ],
+  "note": "An arrow into a body: a short swoosh-and-meaty-hit (braqoon), a bullet-into-flesh thwack (JustInvoke), a wet meat hit (qubodup). 0.2-0.4 s (Fellhost F1.4, 2026-12-05)."
+ },
+ "arrow.hit.armor": {
+  "files": [
+   "fs/arrow.hit.armor-1.ogg",
+   "fs/arrow.hit.armor-2.ogg",
+   "fs/arrow.hit.armor-3.ogg"
+  ],
+  "note": "An arrow glancing off mail or plate: a short clank made for armour being hit (Empiremonkey), a dry metal clink (BMacZero), a ping off metal (wilhellboy). Ticks, not a sword clash (Fellhost F1.4, 2026-12-05)."
+ },
+ "wand.bolt": {
+  "files": [
+   "fs/wand.bolt-1.ogg",
+   "fs/wand.bolt-2.ogg",
+   "fs/wand.bolt-3.ogg"
+  ],
+  "note": "A wand's magic bolt, 0.55-0.6 s: a fast fantasy spell (qubodup, made for a fantasy RPG), a short rpg wizard spell (igroglaz), a magic energy shot (Iridiuss). No bow string, no arrow whoosh (Oathwild repeat report, Fellhost F1.5, 2026-12-05)."
+ },
+ "victory.fanfare": {
+  "files": [
+   "fs/victory.fanfare-1.ogg"
+  ],
+  "note": "A medieval herald trumpet fanfare (bevibeldesign), the first phrase: a rising call that lands on the home note, 2.95 s. Replaces victory.horn for a won battle; that horn reads as a defeat (Fellhost F1.5, 2026-12-05). Not a cartoon jingle (banned.json)."
+ },
+ "defeat.horn": {
+  "files": [
+   "fs/defeat.horn-1.ogg"
+  ],
+  "note": "The low brass horn that was victory.horn (Kubatko, same recording): the owner hears it as a lost battle, so it is that now (Fellhost F1.5, 2026-12-05)."
  }
 }

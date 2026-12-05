@@ -20,7 +20,7 @@ import { createReporter, openReport } from '../../../uikit/js/report.js';
 import { createTouchControls, createStick } from '../../../uikit/js/touch.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
 import { loadRules } from './rules.js';
-import { worldMap, newWorld, bandStrength, troopPower, removeParty, shrinkParty, pullBack as simPullBack, placeAtTown, terrainAt, rngNext, dragonBattle, afterDragon } from './sim/overworld.js';
+import { worldMap, newWorld, bandStrength, troopPower, removeParty, shrinkParty, pullBack as simPullBack, placeAtTown, terrainAt, rngNext, dragonBattle, afterDragon, setTargetTown } from './sim/overworld.js';
 import { newCompany, companySize as cSize, payDay, healDay, applyBattle } from './sim/company.js';
 import { SAVE_KEY, makeSave, loadSave, writeSave, describeSaves, loadSettings, writeSettings, clearSave } from './save.js';
 import { createScreens } from './ui/screens.js';
@@ -78,6 +78,9 @@ const app = {
   get quality() { return qualityNow(); },
   device: touchDevice ? 'touch' : 'keys',
   sound(id) { if (settings.sound) sfx?.cue(id); },
+  /** A cue with options: { gain, pan, pitch } (battle crowds: js/play/battle-sounds.js). */
+  sfxPlay(id, o = {}) { if (settings.sound) sfx?.cue(id, o); },
+  icons: null,                                    // the Icon Kit once loaded (item and ability pictures)
   toast(text, kind = "", ms) { toasts(text, kind, ms); },
   hint(id) { if (app.device === 'touch') return ''; let t = app.mode === 'battle' ? 'battle' : 'map'; if (!(id in keys[t])) t = t === 'map' ? 'battle' : 'map'; if (!(id in keys[t])) return ''; return bindings[t].hint(keys[t], id, app.device === 'pad' ? 'pad' : 'keys'); },
   pause(on) { app.paused = !!on || windows.count() > 0; },
@@ -148,6 +151,20 @@ app.toMap = async () => {
   screens.mapHud(); touch.showMap();
   app.saveNow();
 };
+// ------------------------------------------------------------------ camp (F1.6) and the first-ride hint (F1.9)
+app.toggleCamp = () => { if (app.mode !== 'map' || !mapPlay) return; const on = !mapPlay.camped; mapPlay.setCamp(on); if (on) screens.campWin('rest'); };
+app.campState = () => (app.mode === 'map' && mapPlay?.camp) || null;
+app.campRest = o => mapPlay?.restCamp(o);
+app.breakCamp = () => mapPlay?.setCamp(false);
+/** The nearest town and which way it lies (the map's first-ride hint). */
+app.nearestTownHint = () => {
+  const p = app.world?.player; if (!p || !app.map) return null;
+  let best = null, bd = Infinity; for (const t of app.map.towns) { const d = Math.hypot(t.x - p.x, t.z - p.z); if (d < bd) { bd = d; best = t; } }
+  if (!best) return null;
+  const a = Math.atan2(best.x - p.x, -(best.z - p.z)), dirs = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+  return { id: best.id, name: best.name, near: bd < 20, dir: bd < 20 ? 'right by you' : `${dirs[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]}, ${Math.round(bd * 25 / 100) / 10} km` };
+};
+app.rideToTown = id => { if (!mapPlay) return; mapPlay.setCamp(false); const h = app.nearestTownHint(); if (h?.near && h.id === id) { app.enterTown(id); return; } setTargetTown(app.world, app.map, id); app.sound('ui.click'); };
 app.newDay = day => {
   const c = app.company;
   const paid = payDay(c, R.troops, T); const healed = healDay(c, T);
@@ -202,7 +219,7 @@ async function startBattle({ band, partyId = null, kind = 'reavers', terrain = '
 }
 app.showResults = (out, extra) => {
   stopModes(); app.mode = 'results';
-  app.sound(out.won ? 'victory.horn' : 'crowd.groan');
+  app.sound(out.won ? 'victory.fanfare' : 'defeat.horn');   // F1.4: a rising call for a win, the low horn for a loss
   screens.results(out, extra);
   app.lastResult = { won: out.won, out, foesBeaten: out.foesBeaten };
 }
@@ -212,7 +229,7 @@ Object.defineProperty(app, 'mapPlayNow', { get: () => mapPlay });
 app.giveOrder = what => { if (!battle) return; const n = battle.order(what); const o = ORDER_LIST.find(x => x.id === what); const w = WHO.find(x => x.id === battle.who); app.toast(n ? `${w.name}: ${o.name}` : `No ${w.name.toLowerCase()} left to hear you`, n ? '' : 'bad', 1400); };
 app.cycleWho = () => { if (!battle) return; const k = WHO.findIndex(w => w.id === battle.who); battle.setWho(WHO[(k + 1) % WHO.length].id); app.sound('ui.tab'); screens.updateBattleHud(battle); };
 app.leaveField = async () => { if (!battle) return; if (await ask({ title: 'Leave the field?', text: 'Your company pulls back. Nobody is taken, but there are no spoils.', ok: 'Leave the field' })) battle.leave(); };
-app.refuse = l => { app.toast(l.why === 'mana' ? 'Not enough mana' : 'Not ready yet', 'bad', 900); };
+app.refuse = l => { app.toast(l.why === 'mana' ? 'Not enough mana' : l.why === 'mounted' ? 'Dismount to dodge: fight on foot (choose it in a town)' : 'Not ready yet', 'bad', l.why === 'mounted' ? 1800 : 900); };
 function endBattle({ won, retreated, battle: b, tally: t, F, partyId, band, dragon }) {
   const bandName = dragon ? `${dragon.name}, the dragon of ${R.world.dragon.place}` : R.world.bands[battle?.kind || 'reavers']?.name || 'The band';
   if (dragon && !won) retreated = true;        // a dragon takes no prisoners: a lost fight is a flight
@@ -233,7 +250,7 @@ function endBattle({ won, retreated, battle: b, tally: t, F, partyId, band, drag
   else if (!won && partyId != null) simPullBack(app.world, app.map, partyId, T);
   app.saveNow();
   stopModes(); app.mode = 'results';
-  app.sound(won ? 'victory.horn' : 'crowd.groan');
+  app.sound(won ? 'victory.fanfare' : 'defeat.horn');
   screens.results(out, { field: F.field, foesFallen: t.foesFallen, foesFled: t.foesFled, retreated, bandName, townName, dragon });
   app.lastResult = { won, retreated, out, foesBeaten: t.foesBeaten };
 }
@@ -242,7 +259,7 @@ app.saveAndQuit = () => { app.saveNow(); app.company = null; app.toTitle(); };
 // ------------------------------------------------------------------ the hero preview on the new-company screen
 app.preview = async (st, box) => {
   if (box) app.previewBox = box;
-  const key = `${st.cls}|${st.banner}|${st.mount}`;
+  const key = `${st.cls}|${st.banner}|${st.mount}|${(st.gear || []).join(',')}`;
   if (preview?.key === key) return;
   const mine = { key, loading: true };
   preview = mine;
@@ -251,13 +268,30 @@ app.preview = async (st, box) => {
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3, 6, 4); scene.add(sun);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#4a3d2a' })); scene.add(floor);
   const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-  const h = await heroCharacter({ cls: R.byClass[st.cls], banner: st.banner, mount: st.mount, texSize: 1024 });
+  const h = await heroCharacter({ cls: R.byClass[st.cls], banner: st.banner, mount: st.mount, texSize: 1024, gear: st.gear || null });
   if (preview !== mine) { h.dispose?.(); return; }
   scene.add(h.group);
   const H = h.height;
   cam.position.set(H * 1.25, H * 0.72, H * 2.1); cam.lookAt(0, H * 0.5, 0);
   Object.assign(mine, { scene, cam, h, loading: false, t: 0 });
 };
+/** The captain in a window (camp / town gear tab, F1.9): a window's panel covers the canvas, so the captain is drawn in
+ *  the canvas's bottom-left corner and copied into a small 2D canvas inside the window's box, every frame it shows. */
+function drawPreviewCopy(dt) {
+  const box = app.previewBox; if (!preview?.scene || !box?.isConnected || !box.classList.contains('fh-gear-preview')) return;
+  const r = box.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return;
+  let cv = box.querySelector('canvas'); if (!cv) { cv = document.createElement('canvas'); cv.className = 'fh-preview-cv'; box.append(cv); }
+  const pr = renderer.getPixelRatio(), w = Math.round(r.width * pr), h = Math.round(r.height * pr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  preview.t += dt; preview.h.group.rotation.y = -0.5 + Math.sin(preview.t * 0.4) * 0.6; preview.h.update(dt);
+  preview.cam.aspect = r.width / r.height; preview.cam.updateProjectionMatrix();
+  renderer.setScissorTest(true); renderer.setScissor(0, 0, r.width, r.height); renderer.setViewport(0, 0, r.width, r.height);
+  renderer.setClearColor('#2b2318', 1); renderer.clear();
+  renderer.render(preview.scene, preview.cam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  const src = renderer.domElement;
+  cv.getContext('2d').drawImage(src, 0, src.height - h, w, h, 0, 0, w, h);
+}
 function drawPreview(dt) {
   const box = app.previewBox; if (!preview?.scene || !box?.isConnected) return;
   const r = box.getBoundingClientRect(); if (r.width < 4) return;
@@ -290,6 +324,7 @@ addEventListener('keydown', e => {
   } else if (app.mode === 'map' || app.mode === 'netmap') {
     if (is('map', 'menu')) { e.preventDefault(); screens.menu(); return; }
     if (is('map', 'company')) { screens.companyWin(); return; }
+    if (is('map', 'camp') && app.mode === 'map') { app.toggleCamp(); return; }
     if (is('map', 'wait') && app.mode === 'map') { e.preventDefault(); mapPlay?.toggleWait(); return; }
     if (is('map', 'zoomIn')) app.map3d?.zoomBy(1 / 1.2);
     if (is('map', 'zoomOut')) app.map3d?.zoomBy(1.2);
@@ -372,7 +407,7 @@ const touch = (() => {
       destroy(); if (!touchDevice) return;
       lookPad();
       const cls = R.byClass[app.company.cls];
-      ctl = createTouchControls({ host: hud, layout: { buttons: [{ id: 'attack', label: 'Attack', big: true }, { id: 'dodge', label: 'Dodge' }, ...cls.abilities.map((a, k) => ({ id: 'ab' + k, label: a.name }))] },
+      ctl = createTouchControls({ host: hud, layout: { buttons: [{ id: 'attack', label: 'Attack', big: true }, { id: 'dodge', label: app.company?.hero?.mount !== false ? 'No dodge riding' : 'Dodge' }, ...cls.abilities.map((a, k) => ({ id: 'ab' + k, label: a.name }))] },
         onMove: (x, y) => { touchMove = { x, y }; },
         onDown: id => { if (!battle) return; if (id === 'attack') touchAttack = true; else if (id === 'dodge') battle.input.dodge = true; else battle.input.cast = +id.slice(2); },
         onUp: id => { if (id === 'attack') touchAttack = false; } });
@@ -419,12 +454,15 @@ function frame(now) {
     if (app.mode === 'netmap') { hudT -= dt; if (hudT <= 0) { hudT = 0.25; screens.updateMapHud(); } }
   } else if (app.mode === 'create') { renderer.setClearColor('#14110d', 1); renderer.clear(); drawPreview(dt); }
   else if (app.mode === 'results' || app.mode === 'loading') { /* the screen covers the canvas */ }
-  if (pad && (app.mode === 'map' || app.mode === 'netmap') && !windows.count()) { if (padEdge(pad, 'map', 'wait')) mapPlay?.toggleWait(); if (padEdge(pad, 'map', 'company')) screens.companyWin(); if (padEdge(pad, 'map', 'menu')) screens.menu(); }
+  if (app.mode !== 'create') drawPreviewCopy(dt);
+  if (pad && (app.mode === 'map' || app.mode === 'netmap') && !windows.count()) { if (padEdge(pad, 'map', 'wait')) mapPlay?.toggleWait(); if (padEdge(pad, 'map', 'company')) screens.companyWin(); if (padEdge(pad, 'map', 'camp')) app.toggleCamp(); if (padEdge(pad, 'map', 'menu')) screens.menu(); }
   if (pad) padPrev = pad.buttons.map(b => b.pressed);
 }
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); battle?.resize(innerWidth, innerHeight); mapPlay?.resize(innerWidth, innerHeight); });
 
 // ------------------------------------------------------------------ cloud saves with the whole conflict kit (game-standards §3)
+// the Icon Kit (item + ability pictures on cards, results and the camp); the screens draw simple stand-ins until it is in
+import('../../../iconkit/js/iconkit.js').then(m => m.loadKit()).then(k => { app.icons = k; }).catch(e => console.warn('[fellhost] icon kit not loaded', e?.message));
 import('../../../shared/rgs-cloudsave.js').then(({ cloudSave }) => {
   app.cloud = cloudSave({ game: 'fellhost', keys: { save: SAVE_KEY }, describe: describeSaves, canRestore: () => ['title', 'boot'].includes(app.mode), onRestore: () => location.reload() });
 }).catch(e => console.info('[fellhost] cloud saves unavailable', e?.message));

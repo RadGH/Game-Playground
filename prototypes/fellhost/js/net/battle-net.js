@@ -23,9 +23,10 @@ export const BATTLE_SECONDS = 8 * 60;     // a battle nobody wins is called afte
 
 /** Ability numbers for the online battle (the page maps its class abilities onto these kinds). Cooldowns in seconds. */
 export const SPELL = {
-  chain: { cd: 6, dmg: 1.0, arcs: 24, range: 24 },
-  nova: { cd: 8, dmg: 0.8, radius: 6, push: 3, down: 0.8 },
-  fire: { cd: 7, dmg: 0.7, length: 16, angle: 0.4, burn: 3, panic: 1.5 },
+  // F1 rebalance (2026-12-05): capped like the solo abilities (data/overlay.json "mass") — a cast clears a few files, not a wing
+  chain: { cd: 8, dmg: 1.0, arcs: 10, range: 24, jump: 4.5, falloff: 0.7, stagger: 0.06 },
+  nova: { cd: 16, dmg: 0.8, radius: 6, push: 3, down: 0.8, max: 10, edge: 0.4 },
+  fire: { cd: 10, dmg: 0.7, length: 16, angle: 0.4, burn: 3, panic: 1.5, max: 8 },
   dodge: { cd: 1.1, time: 0.35 },
   heal: { cd: 12, amount: 90 },
   strike: { cd: 0.5, dmg: 1.1, arc: 1.9, reach: 3 },      // the hero's basic swing (the game page's held attack)
@@ -113,9 +114,9 @@ export function applyInput(b, rec, power = 28) {
     const [, , gid, si, ax, az, dir] = rec, h = heroOf(b, gid);
     if (!h || !h.alive) return;
     const sp = SPELLS[si], P = SPELL[sp], side = h.side, foe = side === SIDE_PLAYER ? SIDE_FOE : SIDE_PLAYER;
-    if (sp === 'chain') b.chain({ x: h.x, z: h.z, side, i: h.i }, { x: ax, z: az }, { dmg: power * P.dmg, arcs: P.arcs, range: P.range });
-    else if (sp === 'nova' && b.burst) b.burst(h.x, h.z, P.radius, side, { dmg: power * P.dmg, push: P.push, down: P.down, by: h, kind: 'spell' });
-    else if (sp === 'fire') b.cone(h.x, h.z, dir ?? h.yaw, P.angle, P.length, { dmg: power * P.dmg, burn: P.burn, panic: P.panic, side: foe, by: h });
+    if (sp === 'chain') b.chain({ x: h.x, z: h.z, side, i: h.i }, { x: ax, z: az }, { dmg: power * P.dmg, arcs: P.arcs, range: P.range, jump: P.jump, falloff: P.falloff, stagger: P.stagger });
+    else if (sp === 'nova' && b.burst) b.burst(h.x, h.z, P.radius, side, { dmg: power * P.dmg, push: P.push, down: P.down, by: h, kind: 'spell', max: P.max, edge: P.edge, scatter: { push: 1.6, panic: 1.2 } });
+    else if (sp === 'fire') b.cone(h.x, h.z, dir ?? h.yaw, P.angle, P.length, { dmg: power * P.dmg, burn: P.burn, panic: P.panic, side: foe, by: h, max: P.max });
     else if (sp === 'dodge' && b.guard) b.guard(h.i, P.time);
     else if (sp === 'heal' && b.heal) b.heal(h.i, P.amount);
     else if (sp === 'strike' && b.sweep) b.sweep(h.x, h.z, dir ?? h.yaw, P.arc, P.reach + (h.def.mount ? 0.4 : 0), side, { dmg: power * P.dmg, by: h, kind: 'melee', push: 0.4 });

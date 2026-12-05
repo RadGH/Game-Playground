@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-05-f1",
+      "date": "2026-12-05",
+      "title": "Roads, a camp, gear you can wear, and spells that look like spells",
+      "items": [
+        "Painted roads now join every town on the map, with bridges and fords where they cross rivers. Your company rides faster on a road.",
+        "Every hero ability has its own cast animation and proper spell effects. Chain lightning now visibly jumps from soldier to soldier.",
+        "Abilities were far too strong against whole armies. Each one now hits a set number of foes (written on its card), big blasts are weaker at the edge and scatter the rest, cooldowns are longer and every cast costs real mana. A cast clears a few files, not a whole wing.",
+        "Fixed your own soldiers looking see-through and lifeless a few steps away.",
+        "Winning a battle plays a proper victory call; a loss gets the low horn.",
+        "Bows now twang and arrows thud into the ground or hit armour and flesh, without a hundred archers drowning everything out.",
+        "Towns have a clear Hire and train screen: the whole troop tree with every number, and buttons to hire or train 1, 5, 10 or all at once. The map points you to the nearest town until you have hired your first troops.",
+        "Set up camp anywhere on the map: rest while time passes, the wounded heal twice as fast, and see your troops, wages, spoils and gear.",
+        "Gear from beaten bands can now be worn. It shows on your captain and raises armour, health or power. The results screen lists every piece of loot with its picture.",
+        "You cannot dodge on horseback any more (the button says so). If your horse is ever lost, your captain gets down and fights on foot."
+      ]
+    },
+    {
       "id": "2026-12-05-dragon",
       "date": "2026-12-05",
       "title": "Ashfang wakes in the Cinderfells",

@@ -4,6 +4,7 @@
 import { createLagMeter } from '../lagmeter.js';
 import { reachAt } from '../play/reach.js';
 import { createSpellSounds } from '../play/spell-sounds.js';
+import { shotSound, casterAttackSound, arrowHitSound } from '../play/attack-sounds.js';
 import * as THREE from 'three';
 import { createAmbient } from '../render/ambient.js';
 import { dungeonAmbient } from '../render/dungeon-draw.js';
@@ -390,7 +391,7 @@ export async function show(app, { enter = null } = {}) {
         const lk = look.hit(e) || { scale: 1 };
         if (p && e.spell) { const at = p.map((v, i) => (i === 1 ? v + 1.1 : v)); fx.impact(at, e.spell, e.element, 1.2, lk); fx.noteHit(at, e.spell); }
         else if (p && e.vis) fx.impact(p.map((v, i) => (i === 1 ? v + 1.1 : v)), fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);   // a magic weapon's hit lands in its element
-        if (e.from === me || e.to === me) app.sfx(e.crit ? 'melee.crit' : e.spell ? snd.cue(e.spell, 'impact', e.element) : e.vis ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit');
+        if (e.from === me || e.to === me) app.sfx(arrowHitSound(e) || (e.crit ? 'melee.crit' : e.spell ? snd.cue(e.spell, 'impact', e.element) : e.vis ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit'));   // an arrow lands with its own thud (attack-sounds.js)
         if (e.from === me && S.units.get(e.to)?.hostile) softTarget = { id: e.to, until: performance.now() + 6000 };
         break;
       }
@@ -401,7 +402,7 @@ export async function show(app, { enter = null } = {}) {
         const u = S.units.get(e.who);
         if (!e.off) look.attack(e);      // its own clip: a point-and-fire, a sceptre's swing, a placed style's push down (an off-hand wand's shot rides the same move)
         cfx.attack(e);
-        if (e.who === me && e.shape !== 'bolt' && e.shape !== 'pool' && e.shape !== 'burst') app.sfx(e.shape === 'melee' ? 'melee.swing' : 'cast.start');
+        if (e.who === me) { const id = casterAttackSound(e); if (id) app.sfx(id); }   // a bolt sounds on its projectile (wand.bolt, never the bow's)
         break;
       }
       case 'hop': cfx.hop(e); break;
@@ -424,7 +425,7 @@ export async function show(app, { enter = null } = {}) {
         if (e.who === me) { lastCastAt = performance.now() / 1000; app.sfx(snd.cue(e.spell, 'cast', rowFor(e.spell, me)?.element)); }
         break;
       }
-      case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } if (e.who === me) app.sfx(e.spell ? snd.cue(e.spell, 'travel', rowFor(e.spell, me)?.element) : 'arrow.shot'); break; }   // e.cast: a caster monster's bolt (report #180)
+      case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } if (e.who === me) app.sfx(e.spell ? snd.cue(e.spell, 'travel', rowFor(e.spell, me)?.element) : shotSound(e)); break; }   // e.cast: a caster monster's bolt (report #180)
       case 'zone': if (e.hostile) { pool(e); break; } { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); const lg = snd.cue(e.spell, 'linger'); if (lg && posOf(me) && Math.hypot(posOf(me)[0] - e.at[0], posOf(me)[2] - e.at[1]) < 25) app.sfx(lg); break; }
       case 'death': { dying.add(e.who); const u = S.units.get(e.who); if (u?.info.k === 'monster') app.sfx(/wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); break; }
       case 'downed': actors.get(e.who)?.act('death'); if (e.who === me) { app.toast('You have fallen.', 'bad'); input.unlock(); } break;

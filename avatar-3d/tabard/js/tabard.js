@@ -23,6 +23,51 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { blendTo } from '../../js/anim-blend.js';
 import { loadBrandAreas, prepareProp, prepareBody, crestLayout, brandMaterial, brandItem, applyBanner, fieldLight } from './brand.js';
+
+// ---- O7 (2026-12-05): glow on a prop's stones / glass. props.json `glow: { hue, range, sat, val, colour, strength }`:
+// the pixels of the prop's own painting with that hue (± range degrees), at least that colourfulness (sat, HSV 0-1) and
+// brightness (val) are copied into an emissive map — the rest black — so only the painted gems, glass and glowing
+// trims light up, whatever the scene's lights. One small canvas pass per painting (cached), no extra file, no shader.
+const glowCache = new Map();
+export function glowMask(tex, g) {
+  const img = tex?.image;
+  if (!img || typeof document === 'undefined' || !img.width) return null;
+  const key = `${tex.uuid}|${g.hue}|${g.range}|${g.sat}|${g.val}`;
+  if (glowCache.has(key)) return glowCache.get(key);
+  let out = null;
+  try {
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), p = d.data, R = g.range ?? 20;
+    const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+    let lit = 0;
+    for (let i = 0; i < p.length; i += 4) {
+      const r = p[i] / 255, gg = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dl = mx - mn;
+      let w = 0;
+      if (dl > 0.0001) {
+        let h = mx === r ? ((gg - b) / dl) % 6 : mx === gg ? (b - r) / dl + 2 : (r - gg) / dl + 4; h *= 60; if (h < 0) h += 360;
+        const dh = Math.min(Math.abs(h - g.hue), 360 - Math.abs(h - g.hue));
+        w = clamp(1 - (dh - R * 0.6) / (R * 0.4)) * clamp((dl / mx - (g.sat ?? 0.4)) / 0.12) * clamp((mx - (g.val ?? 0.6)) / 0.1);
+      }
+      if (w > 0.02) lit++;
+      p[i] *= w; p[i + 1] *= w; p[i + 2] *= w;
+    }
+    if (lit) {
+      x.putImageData(d, 0, 0);
+      out = new THREE.CanvasTexture(c);
+      out.colorSpace = THREE.SRGBColorSpace; out.flipY = tex.flipY; out.wrapS = tex.wrapS; out.wrapT = tex.wrapT; out.channel = tex.channel;
+      out.userData.lit = lit / (p.length / 4);   // share of the painting that shines (tests, tuning)
+    }
+  } catch { out = null; }
+  glowCache.set(key, out);
+  return out;
+}
+function glowMaterial(mat, g) {
+  const em = glowMask(mat.map, g);
+  if (!em) return;
+  mat.emissive = new THREE.Color(g.colour || '#ffffff'); mat.emissiveMap = em; mat.emissiveIntensity = g.strength ?? 0.9;
+  mat.userData.glow = true;
+}
 import { normalizeBanner } from './banner.js';
 import { applyTraits, faceCoverOf } from './traits.js';
 import { overrideResolver, overrideTag } from './asset-overrides.js';
@@ -642,6 +687,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           m.material = fi ? new THREE.MeshLambertMaterial({ map: src.map || src.emissiveMap || null, color: (src.map || src.emissiveMap) ? 0xffffff : src.color, side: THREE.DoubleSide })
             : new THREE.MeshLambertMaterial({ map: src.map, alphaTest: 0.5, side: THREE.DoubleSide });
           if (m.material.map) m.material.map.colorSpace = THREE.SRGBColorSpace;
+          if (!fi && pr?.glow) glowMaterial(m.material, pr.glow);   // O7: the endgame sets' stones shine
           if (it.shrinkAbove) m.geometry = shrinkAbove(m.geometry, -shift + it.shrinkAbove.from, it.shrinkAbove.k);
         } });
         brandProp(slot, pid || itemPropKeys(D, id)[0], inner);   // before cloth / flaps reseat the meshes (brand.js)

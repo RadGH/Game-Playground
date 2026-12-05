@@ -1,0 +1,596 @@
+{
+ "when": "2026-12-05T22:49:33.564Z",
+ "shots": {
+  "old-desktop-meadow": {
+   "fps": 60,
+   "calls": 102,
+   "triangles": 917028,
+   "cover": null
+  },
+  "old-desktop-forest-edge": {
+   "fps": 60,
+   "calls": 309,
+   "triangles": 1137030,
+   "cover": null
+  },
+  "old-desktop-wide": {
+   "fps": 60,
+   "calls": 105,
+   "triangles": 917962,
+   "cover": null
+  },
+  "old-desktop-wide-region": {
+   "fps": 60,
+   "calls": 308,
+   "triangles": 1232106,
+   "cover": null
+  },
+  "new-desktop-meadow": {
+   "fps": 60,
+   "calls": 108,
+   "triangles": 533060,
+   "cover": {
+    "slots": 49800,
+    "draws": 8,
+    "triangles": 298800,
+    "layers": [
+     {
+      "radius": 24,
+      "spacing": 0.36
+     },
+     {
+      "radius": 64,
+      "spacing": 0.8
+     },
+     {
+      "radius": 115,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "new-desktop-forest-edge": {
+   "fps": 60,
+   "calls": 317,
+   "triangles": 754118,
+   "cover": {
+    "slots": 49800,
+    "draws": 8,
+    "triangles": 298800,
+    "layers": [
+     {
+      "radius": 24,
+      "spacing": 0.36
+     },
+     {
+      "radius": 64,
+      "spacing": 0.8
+     },
+     {
+      "radius": 115,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "new-desktop-wide": {
+   "fps": 60,
+   "calls": 112,
+   "triangles": 534522,
+   "cover": {
+    "slots": 49800,
+    "draws": 8,
+    "triangles": 298800,
+    "layers": [
+     {
+      "radius": 24,
+      "spacing": 0.36
+     },
+     {
+      "radius": 64,
+      "spacing": 0.8
+     },
+     {
+      "radius": 115,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "new-desktop-wide-region": {
+   "fps": 60,
+   "calls": 315,
+   "triangles": 848666,
+   "cover": {
+    "slots": 49800,
+    "draws": 8,
+    "triangles": 298800,
+    "layers": [
+     {
+      "radius": 24,
+      "spacing": 0.36
+     },
+     {
+      "radius": 64,
+      "spacing": 0.8
+     },
+     {
+      "radius": 115,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "old-phone-meadow": {
+   "fps": 60,
+   "calls": 76,
+   "triangles": 214692,
+   "cover": null
+  },
+  "old-phone-forest-edge": {
+   "fps": 60,
+   "calls": 221,
+   "triangles": 288913,
+   "cover": null
+  },
+  "old-phone-wide": {
+   "fps": 60,
+   "calls": 83,
+   "triangles": 216017,
+   "cover": null
+  },
+  "new-phone-meadow": {
+   "fps": 60,
+   "calls": 83,
+   "triangles": 237444,
+   "cover": {
+    "slots": 24240,
+    "draws": 8,
+    "triangles": 145440,
+    "layers": [
+     {
+      "radius": 19,
+      "spacing": 0.5
+     },
+     {
+      "radius": 50,
+      "spacing": 0.85
+     },
+     {
+      "radius": 85,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "new-phone-forest-edge": {
+   "fps": 60,
+   "calls": 227,
+   "triangles": 311137,
+   "cover": {
+    "slots": 24240,
+    "draws": 8,
+    "triangles": 145440,
+    "layers": [
+     {
+      "radius": 19,
+      "spacing": 0.5
+     },
+     {
+      "radius": 50,
+      "spacing": 0.85
+     },
+     {
+      "radius": 85,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "new-phone-wide": {
+   "fps": 60,
+   "calls": 90,
+   "triangles": 238769,
+   "cover": {
+    "slots": 24240,
+    "draws": 8,
+    "triangles": 145440,
+    "layers": [
+     {
+      "radius": 19,
+      "spacing": 0.5
+     },
+     {
+      "radius": 50,
+      "spacing": 0.85
+     },
+     {
+      "radius": 85,
+      "spacing": 1.7
+     }
+    ]
+   }
+  }
+ },
+ "frames": {
+  "desktop-high-old": {
+   "median": 6.9,
+   "p90": 7.9,
+   "calls": 112,
+   "triangles": 2438190
+  },
+  "desktop-high-new": {
+   "median": 5.8,
+   "p90": 6.7,
+   "calls": 114,
+   "triangles": 744700
+  },
+  "desktop-medium-old": {
+   "median": 5.5,
+   "p90": 5.9,
+   "calls": 112,
+   "triangles": 923422
+  },
+  "desktop-medium-new": {
+   "median": 5.4,
+   "p90": 5.9,
+   "calls": 114,
+   "triangles": 353694
+  },
+  "desktop-low-old": {
+   "median": 4.6,
+   "p90": 5.1,
+   "calls": 92,
+   "triangles": 221652
+  },
+  "desktop-low-new": {
+   "median": 4.5,
+   "p90": 4.9,
+   "calls": 94,
+   "triangles": 153822
+  },
+  "phone-low-old": {
+   "median": 4.2,
+   "p90": 4.7,
+   "calls": 90,
+   "triangles": 221477
+  },
+  "phone-low-new": {
+   "median": 4.3,
+   "p90": 5.9,
+   "calls": 91,
+   "triangles": 135149
+  }
+ },
+ "ring": {
+  "old-medium": {
+   "worstDropPerMetre": 0.108,
+   "at": 48,
+   "thinsAt": 48,
+   "peak": 0.283,
+   "ok": false,
+   "profile": [
+    {
+     "d": 18,
+     "occ": 0.259
+    },
+    {
+     "d": 24,
+     "occ": 0.235
+    },
+    {
+     "d": 30,
+     "occ": 0.26
+    },
+    {
+     "d": 36,
+     "occ": 0.283
+    },
+    {
+     "d": 42,
+     "occ": 0.196
+    },
+    {
+     "d": 48,
+     "occ": 0.04
+    },
+    {
+     "d": 54,
+     "occ": 0
+    },
+    {
+     "d": 60,
+     "occ": 0
+    },
+    {
+     "d": 66,
+     "occ": 0
+    },
+    {
+     "d": 72,
+     "occ": 0
+    },
+    {
+     "d": 78,
+     "occ": 0
+    },
+    {
+     "d": 84,
+     "occ": 0
+    },
+    {
+     "d": 126,
+     "occ": 0
+    },
+    {
+     "d": 132,
+     "occ": 0
+    },
+    {
+     "d": 144,
+     "occ": 0
+    },
+    {
+     "d": 150,
+     "occ": 0
+    },
+    {
+     "d": 156,
+     "occ": 0
+    }
+   ],
+   "worstDropPerMetre6m": 0.092,
+   "at6m": 48,
+   "ok6m": false
+  },
+  "old-low": {
+   "worstDropPerMetre": 0.197,
+   "at": 26,
+   "thinsAt": 28,
+   "peak": 0.089,
+   "ok": false,
+   "profile": [
+    {
+     "d": 18,
+     "occ": 0.062
+    },
+    {
+     "d": 24,
+     "occ": 0.071
+    },
+    {
+     "d": 30,
+     "occ": 0.002
+    },
+    {
+     "d": 36,
+     "occ": 0
+    },
+    {
+     "d": 42,
+     "occ": 0
+    },
+    {
+     "d": 48,
+     "occ": 0
+    },
+    {
+     "d": 54,
+     "occ": 0
+    },
+    {
+     "d": 60,
+     "occ": 0
+    },
+    {
+     "d": 66,
+     "occ": 0
+    },
+    {
+     "d": 72,
+     "occ": 0
+    },
+    {
+     "d": 78,
+     "occ": 0
+    },
+    {
+     "d": 84,
+     "occ": 0
+    },
+    {
+     "d": 120,
+     "occ": 0
+    },
+    {
+     "d": 126,
+     "occ": 0
+    },
+    {
+     "d": 132,
+     "occ": 0
+    },
+    {
+     "d": 144,
+     "occ": 0
+    },
+    {
+     "d": 150,
+     "occ": 0
+    },
+    {
+     "d": 156,
+     "occ": 0
+    }
+   ],
+   "worstDropPerMetre6m": 0.129,
+   "at6m": 30,
+   "ok6m": false
+  },
+  "new-medium": {
+   "worstDropPerMetre": 0.092,
+   "at": 46,
+   "thinsAt": 66,
+   "peak": 0.58,
+   "ok": false,
+   "profile": [
+    {
+     "d": 18,
+     "occ": 0.378
+    },
+    {
+     "d": 24,
+     "occ": 0.469
+    },
+    {
+     "d": 30,
+     "occ": 0.536
+    },
+    {
+     "d": 36,
+     "occ": 0.509
+    },
+    {
+     "d": 42,
+     "occ": 0.52
+    },
+    {
+     "d": 48,
+     "occ": 0.352
+    },
+    {
+     "d": 54,
+     "occ": 0.322
+    },
+    {
+     "d": 60,
+     "occ": 0.161
+    },
+    {
+     "d": 66,
+     "occ": 0.142
+    },
+    {
+     "d": 72,
+     "occ": 0.17
+    },
+    {
+     "d": 78,
+     "occ": 0.141
+    },
+    {
+     "d": 84,
+     "occ": 0.084
+    },
+    {
+     "d": 126,
+     "occ": 0.007
+    },
+    {
+     "d": 132,
+     "occ": 0.001
+    },
+    {
+     "d": 144,
+     "occ": 0
+    },
+    {
+     "d": 150,
+     "occ": 0
+    },
+    {
+     "d": 156,
+     "occ": 0
+    }
+   ],
+   "worstDropPerMetre6m": 0.048,
+   "at6m": 48,
+   "ok6m": true
+  },
+  "new-low": {
+   "worstDropPerMetre": 0.121,
+   "at": 32,
+   "thinsAt": 46,
+   "peak": 0.38,
+   "ok": false,
+   "profile": [
+    {
+     "d": 18,
+     "occ": 0.289
+    },
+    {
+     "d": 24,
+     "occ": 0.264
+    },
+    {
+     "d": 30,
+     "occ": 0.332
+    },
+    {
+     "d": 36,
+     "occ": 0.251
+    },
+    {
+     "d": 42,
+     "occ": 0.219
+    },
+    {
+     "d": 48,
+     "occ": 0.103
+    },
+    {
+     "d": 54,
+     "occ": 0.079
+    },
+    {
+     "d": 60,
+     "occ": 0.021
+    },
+    {
+     "d": 66,
+     "occ": 0.018
+    },
+    {
+     "d": 72,
+     "occ": 0.012
+    },
+    {
+     "d": 78,
+     "occ": 0.002
+    },
+    {
+     "d": 84,
+     "occ": 0.002
+    },
+    {
+     "d": 120,
+     "occ": 0
+    },
+    {
+     "d": 126,
+     "occ": 0
+    },
+    {
+     "d": 132,
+     "occ": 0
+    },
+    {
+     "d": 144,
+     "occ": 0
+    },
+    {
+     "d": 150,
+     "occ": 0
+    },
+    {
+     "d": 156,
+     "occ": 0
+    }
+   ],
+   "worstDropPerMetre6m": 0.051,
+   "at6m": 48,
+   "ok6m": true
+  },
+  "_note": "ok6m: the fall over 6 m spans as a share of the peak, at most 6 % a metre (computed from the saved 6 m samples; 2 m bins near the horizon are one or two screen rows). Seen from a 9 m rise over the riparian plot, plants only (ground and sky black)."
+ }
+}

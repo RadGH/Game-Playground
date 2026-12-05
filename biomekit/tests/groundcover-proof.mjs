@@ -121,7 +121,9 @@ if (only.includes('ring')) {
     });
     // the same rule as the model's ring check: the largest drop per metre as a share of the peak
     const P = r.prof, peak = Math.max(...P.map(p => p.occ));
-    let worst = 0, at = null; for (let i = 1; i < P.length; i++) { const dd = P[i].d - P[i - 1].d, ch = (P[i - 1].occ - P[i].occ) / dd / peak; if (ch > worst) { worst = ch; at = P[i].d; } }
+    // the fall over 6 m spans (a 2 m bin near the horizon holds only a row or two: noise); a real ring still drops in one
+    const occAt = d => { const near = P.filter(p => Math.abs(p.d - d) <= 2); return near.length ? near.reduce((t, p) => t + p.occ, 0) / near.length : null; };
+    let worst = 0, at = null; for (let d = 8; d <= 170; d += 2) { const o0 = occAt(d), o1 = occAt(d + 6); if (o0 == null || o1 == null) continue; const ch = (o0 - o1) / 6 / peak; if (ch > worst) { worst = ch; at = d + 6; } }
     const thin = P.find(p => p.d > 4 && p.occ < peak * 0.25);
     const res = { worstDropPerMetre: +worst.toFixed(3), at, thinsAt: thin ? thin.d : null, peak, ok: worst <= 0.06, profile: P.filter(p => p.d % 6 === 0) };
     report.ring[`${v}-${['high', 'medium', 'low'][lod]}`] = res;

@@ -13,6 +13,7 @@ const sizes = arg('sizes', '200,600,1200,2000').split(',').map(Number);
 const secs = +arg('secs', 8);
 const only = arg('only', null);
 const shots = process.argv.includes('--shots');
+const VIEW = arg('view', 'battle');
 const base = arg('base', 'http://localhost:8401/prototypes/fellhost/tech.html');
 const OUT = new URL('../shots/tech/', import.meta.url); mkdirSync(OUT, { recursive: true });
 
@@ -36,11 +37,11 @@ for (const d of DEVICES) {
   const loadMs = Date.now() - t0;
   const bake = (await page.evaluate(() => window.techEye.state())).bake;
   for (const n of sizes) {
-    await page.evaluate(n => window.techEye.setCount(n), n);
+    await page.evaluate(([n, v]) => { window.techEye.setCount(n); window.techEye.view(v); }, [n, VIEW]);
     await page.waitForTimeout(3500);    // armies close in
     const r = await page.evaluate(s => window.techEye.measure(s), secs);
-    results.push({ device: d.name, n, ...r });
-    console.log(`${d.name.padEnd(8)} ${String(n).padStart(5)} soldiers: ${r.fps.toFixed(0).padStart(4)} fps, frame ${r.frameMs.toFixed(1)} ms (p95 ${r.p95Ms.toFixed(1)}), cpu ${r.cpuMs.toFixed(1)} ms, gpu ${r.gpuMs == null ? '-' : r.gpuMs.toFixed(1)} ms, draws ${r.draws}, tris ${r.triangles}, near/mid/far ${r.near}/${r.mid}/${r.far} (+${r.blend} blending, ${r.culled} out of view)`);
+    results.push({ device: d.name, n, view: VIEW, ...r });
+    console.log(`${d.name.padEnd(8)} ${String(n).padStart(5)} soldiers: ${r.fps.toFixed(0).padStart(4)} fps, frame ${r.frameMs.toFixed(1)} ms (p95 ${r.p95Ms.toFixed(1)}), cpu ${r.cpuMs.toFixed(1)} ms (sim ${r.simMs.toFixed(1)}, near ${r.nearMs.toFixed(1)}, tiers ${r.tierMs.toFixed(1)}), gpu ${r.gpuMs == null ? '-' : r.gpuMs.toFixed(1)} ms, draws ${r.draws}, tris ${r.triangles}, near/mid/far ${r.near}/${r.mid}/${r.far} (+${r.blend} blending, ${r.culled} out of view)`);
     if (shots) await page.screenshot({ path: fileURLToPath(new URL(`${d.name}-${n}.png`, OUT)) });
   }
   // the big area attacks on the biggest army: how long a frame with them takes
@@ -60,4 +61,4 @@ for (const d of DEVICES) {
   await ctx.close();
 }
 await b.close();
-writeFileSync(new URL('measure.json', OUT), JSON.stringify(results, null, 1));
+writeFileSync(new URL(`measure-${VIEW}.json`, OUT), JSON.stringify(results, null, 1));

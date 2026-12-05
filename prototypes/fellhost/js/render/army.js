@@ -24,8 +24,8 @@ const FAR_CLIP = ['idle', 'walk', 'run', 'attack', 'idle', 'die', 'attack'];
 
 /** Tier distances and pool sizes per quality. Phones keep a smaller near pool and bring impostors in sooner. */
 export const QUALITY = {
-  phone:   { nearR: 13, near: 20, farR: 34, band: 7, budget: 1500 },
-  desktop: { nearR: 17, near: 36, farR: 55, band: 9, budget: 2200 },
+  phone:   { nearR: 12, near: 10, farR: 34, band: 7, budget: 1500, fullR: 6 },
+  desktop: { nearR: 17, near: 30, farR: 55, band: 9, budget: 2200, fullR: 9 },
 };
 
 export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null }) {
@@ -35,7 +35,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   const root = new THREE.Group(); root.name = 'army'; scene.add(root);
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere(new THREE.Vector3(), 1.6);
   let ry = new Float32Array(0), charred = new Uint8Array(0), seenN = 0;
-  const stat = { near: 0, mid: 0, far: 0, culled: 0, blend: 0, bake: [], draws: 0 };
+  const stat = { near: 0, mid: 0, far: 0, culled: 0, blend: 0, bake: [], draws: 0, nearMs: 0, tierMs: 0 };
   let debugTint = false;
   const tierCol = [new THREE.Color('#3fd17a'), new THREE.Color('#ffd23a'), new THREE.Color('#ff5a7a')];
 
@@ -73,10 +73,11 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   function kindOf(battle, s) { return byKey.get(s.kind || (s.kind = keyFor(battle, s))); }
   function keyFor(battle, s) { return `${s.troop}|${battle.groups[s.g].livery || ''}`; }
 
-  let nextAssign = 0;
+  let nextAssign = 0, frameNo = 0;
   function update(battle, alpha = 1, dt = 1 / 60) {
     const S = battle.soldiers, n = S.length;
     if (ry.length < n) { const r2 = new Float32Array(n); r2.set(ry); for (let i = ry.length; i < n; i++) r2[i] = S[i].yaw; ry = r2; const c2 = new Uint8Array(n); c2.set(charred); charred = c2; }
+    frameNo++;
     const now = battle.time - STEP * (1 - alpha);
     time.value = now;
     camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
@@ -115,6 +116,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       }
     }
     // ---- near: drive the characters; their fade decides how much of the mid soldier still shows
+    const tn = performance.now();
     const nearFade = new Map();
     for (const v of byKey.values()) for (const a of v.pool.actors) {
       if (a.soldier < 0) continue;
@@ -130,11 +132,17 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
         const lag = now - s.actT; if (lag > 0 && lag < 3 && a.act >= 0) a.c.update(Math.min(lag, 0.5));
         a.act = s.act; a.actT = s.actT;
       }
-      a.c.update(dt);
+      // the nearest animate every frame; the rest every other frame with the time saved up (each Tabard update
+      // poses ~65 bones, cloth and hair: about 1 ms on a desktop processor, the near tier's real cost)
+      a.acc = (a.acc || 0) + dt;
+      const dn = Math.hypot(x - cx, z - cz);
+      if (dn <= Q.fullR || ((frameNo + a.c.group.id) & 1) === 0) { a.c.update(a.acc); a.acc = 0; }
       nearFade.set(s.i, a.fade);
       stat.near++;
     }
 
+    stat.nearMs = stat.nearMs * 0.9 + (performance.now() - tn) * 0.1;
+    const tt = performance.now();
     // ---- mid + far
     for (const v of byKey.values()) { v.mid.begin(); v.far.begin(); }
     const nearR = Q.nearR, farR = Q.farR, band = Q.band;
@@ -166,6 +174,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       }
     }
     for (const v of byKey.values()) { v.mid.end(); v.far.end(); }
+    stat.tierMs = stat.tierMs * 0.9 + (performance.now() - tt) * 0.1;
     stat.draws = renderer.info.render.calls;
   }
 

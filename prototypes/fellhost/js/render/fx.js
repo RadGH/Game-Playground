@@ -46,6 +46,10 @@ export function createFx(scene, camera) {
   const warnMat = new THREE.MeshBasicMaterial({ color: 0xff5a1a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   const warn = new THREE.Mesh(new THREE.BufferGeometry(), warnMat); warn.renderOrder = 2; root.add(warn);
   let warnT = 0, warnLife = 0;
+  // ---- a ring warning (a dragon's tail swipe), filling to the moment it lands
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  const ring = new THREE.Mesh(new THREE.CircleGeometry(1, 48), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09; ring.renderOrder = 2; root.add(ring);
+  let ringT = 0, ringLife = 0;
 
   // ---- arrows: short streaks
   const arrows = [];
@@ -83,6 +87,8 @@ export function createFx(scene, camera) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); g.setIndex(idx);
       warn.geometry.dispose(); warn.geometry = g; warnT = 0; warnLife = seconds; void P;
     },
+    ringWarn(x, z, r, seconds) { ring.position.x = x; ring.position.z = z; ring.scale.set(r, r, 1); ringT = 0; ringLife = seconds; },
+    dust(x, z, r) { for (let k = 0; k < 60; k++) { const a = rnd() * 6.283, q = rnd() * r; spark(x + Math.cos(a) * q, 0.4, z + Math.sin(a) * q, 1, [0.5, 0.42, 0.3], 2.6, 3, 1.2); } },
     breath(x, z, dir, angle, length) {
       // a sheet of flame rolling down the cone, then fires left burning where it struck
       for (let k = 0; k < 900 && parts.length < MAX_FLAME; k++) {
@@ -125,6 +131,7 @@ export function createFx(scene, camera) {
       ptGeo.setDrawRange(0, m); for (const k of ['position', 'color', 'size']) ptGeo.attributes[k].needsUpdate = true;
       // warning cone: pulses brighter as the moment comes (lessons rule 92: fills to the moment it lands)
       if (warnLife > 0) { warnT += dt; const f = Math.min(1, warnT / warnLife); warnMat.opacity = warnT > warnLife + 0.25 ? 0 : 0.15 + 0.35 * f + 0.1 * Math.sin(warnT * 20); if (warnT > warnLife + 0.25) warnLife = 0; }
+      if (ringLife > 0) { ringT += dt; const f = Math.min(1, ringT / ringLife); ringMat.opacity = ringT > ringLife + 0.2 ? 0 : 0.18 + 0.4 * f; if (ringT > ringLife + 0.2) ringLife = 0; }
       // arrows: a short dark streak flying an arc
       let a = 0;
       for (let k = arrows.length - 1; k >= 0; k--) { arrows[k].age += dt; if (arrows[k].age > arrows[k].life) { arrows[k] = arrows[arrows.length - 1]; arrows.pop(); } }

@@ -861,6 +861,44 @@ and re-run it; it never touches other entries.
    "Farm & town wardrobe → Dye test".
 Sheets: `node avatar-3d/tabard/tests/farm-shots.mjs [outfits|extras|tools|clips|dye|look]` → `shots/farm-wardrobe/`.
 
+### 2v. Mid-game sets + shoulder fixes (owner O5, 2026-12-04)
+**Step 0 — two shoulder nits (lead's look at `shots/mesh-clean/pauldrons/ingame_after.jpg`).**
+- **Mantle tabs floated** 6–8 cm under the cloth mantles (Bellflower, Moonquill, Thornbloom, Wayfarer, Grove, Starweaver),
+  loose strips beside the upper arm. Cause: `tassels` were placed AFTER the dome is tipped 25° outward, at a height that
+  only made sense before the tip. Fix without repainting: the tabs are still built where the paintings saw them (face layer
+  `tassel` = tab number), and `TASSEL_MOVES[pid]` says where each tab really goes — its top tucked up inside the dome's rim
+  (inside the roll / fur when there is one), hanging from it. `tb_relayout.py` moves them (`tb_prop.tassel_move`) AFTER the
+  painting is carried onto the clean mesh, so each tab keeps its own painted strip. Mantles need only `tb_relayout.py <id>`.
+- **Loose flat plate on plate pads** — the `guard` part was a single flat sheet standing up on the neck side (Crownwall,
+  Blackthorn, Gullwing, Banneret, Ironjaw, Highmoor + its faction copies) and the `ridge` a thin fin hovering up to 1 cm
+  over the dome (Stormvane, Crownwall, Ironjaw, Stag herald). Now both are solid and sit ON the dome: `on_dome(a, h, off)`
+  (tb_prop.py, pauldron branch) gives points on the dome's own outline, `guard` is a thick collar plate lying along the neck
+  side (rolled-out upper edge, sunk 7 mm — the 16-sided dome's flat faces lie up to 2.5 mm inside the curve, at 3 mm the
+  mesh check counted "thin" faces), `ridge` a comb sunk 4 mm into the dome from front to back. Rebuilt with the views their
+  paintings were aligned to (`build/o5_step0.sh`, the G6 pattern) and re-baked; copies from the new files
+  (`FT_PROPS_ONLY=1 faction_tint.py build plate cloth`, `faction_tint.py recolours knight`).
+- Close-ups: `node tests/qa-pad-look.mjs <out.jpg> <shoulder items> [label]` (front, low, top; both bodies).
+  Before / after: `shots/armour-sets-4/step0/`.
+
+**The four mid-game sets** (`tools/armour-sets-4.mjs`, same writer as §2l / §2r; Oathwild levels 7+). Every piece is an
+existing base shape told apart by ADDED parts and its own painting — the owner's "same base model, different decorations
+and textures". New parts this round: pauldron `studs` (ten round studs / gems above the rim or roll), `ears` (two pelt
+ears on the crown of a cap or hood, `part_ears`), hood `band` (a rolled trim round the face opening + a gem over the brow;
+built and checked, no set wears it yet). The first try gave Lanternwick and Duskhound hoods; tests/data.test.js allows ONE
+hood among the sets (owner: "don't generate 4 different hoods"), so both became caps (repainted). Boot cuffs with `strap`
+rebuilt today show stacked faces in the mesh check (Redfern's too; the committed files are fine), so the new boots use
+laces / studs. `OUTFITS=` rebuilds keep the other robes' untouched copies (robe_paint / seam_clean ran twice on them
+before — neither is safe to repeat on an atlas it already changed).
+| Set | Type | Colours · motif | Helmet (base + parts) | Shoulders (pauldron_bulwark +) |
+|---|---|---|---|---|
+| Lanternwick | cloth | deep teal, amber, cream · lanterns + moths | scholar's cap: cap + fold + feather | flare, roll, studs (amber gems) |
+| Duskhound | leather | oxblood, charcoal, bone · hounds + claw marks | pelt cap: cap + earflaps + ears | fur, spikes (bone claws), tiers |
+| Hawkridge | mail | bright steel, wine red, brass · hawk feathers | spangen helm: cap + point + nasal + aventail + feather | lames, flare, studs |
+| Ironoak | plate | blackened steel, bronze, forest green · oak + acorns | great helm: helm_bulwark + crown (closed face) | tiers, guard (collar), studs |
+Belts, bracers and cuffs are the usual bands with other part mixes. Steps: `node tools/armour-sets-4.mjs` →
+`build/o5_props.sh` (STAGE=clay / paint / bake) → `OUTFITS="lanternwick lanternwick_robe duskhound hawkridge ironoak"
+tools/rebuild-body.sh male female` (new: `OUTFITS` bakes only these paintings) → `--done=all` → `tools/set-icons.mjs`.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

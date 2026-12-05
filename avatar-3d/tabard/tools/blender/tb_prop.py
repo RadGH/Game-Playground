@@ -572,6 +572,7 @@ def loft_open(bm, rows):
 # squashed layers, UV seams along natural edges. The paint projection (build / bake) still runs on the mesh built with
 # CLEAN = False, so the paint sheets and their outlines stay valid; tb_relayout.py bakes that result onto the clean mesh.
 CLEAN = False
+TASSEL_LEN = 1.0      # share of a tab's length kept when it moves up to the rim (0.7 tried: more of each tab lay tucked under the dome, worse poke)
 TASSEL_MOVES = {}   # pid -> ([(old top, old dir, new top, new dir) per tab], scale): mantle tabs, see pauldron_bulwark
 
 
@@ -586,8 +587,9 @@ def tassel_move(o, pid):
         if k: [owner.setdefault(v, k) for v in p.vertices]
     for vi, k in owner.items():
         b0, d, top, nd = moves[k - 1]; q = d.rotation_difference(nd)
-        co = me.vertices[vi].co / sc
-        me.vertices[vi].co = (top + q @ (co - b0)) * sc
+        co = me.vertices[vi].co / sc; r = co - b0; along = r.dot(d)
+        r = r + d * (along * (TASSEL_LEN - 1.0))       # shorter tabs: at full length the raised arm in the attack came through them
+        me.vertices[vi].co = (top + q @ r) * sc
     me.attributes.remove(at); me.update()
     return len(owner)
 
@@ -723,6 +725,16 @@ def part_feather(bm, H, z0):
     st = hug_point(H, math.radians(-90 + 70), z0 + 0.01, 0.02)
     path = [st + Vector((0.03 * t, 0.16 * t, 0.12 * math.sin(t * 1.4))) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
     tube(bm, path, [0.006, 0.026, 0.032, 0.03, 0.02, 0.003], n=6, flat=(Vector((1, 0, 0)), 0.18), cap1=True)
+
+
+def part_ears(bm, H, top, pad):
+    """O5 (2026-12-04): two pointed pelt ears standing on the crown of a hood or cap (a hound / wolf pelt), a little back."""
+    for sx in (1, -1):
+        a = math.radians(-90 + sx * 55)
+        b0 = hug_point(H, a, top - 0.035, pad)
+        nrm = Vector((math.cos(a), math.sin(a), 0)); d = (Vector((0, 0, 1)) + nrm * 0.35 + Vector((0, 0.15, 0))).normalized()
+        tube(bm, [b0 - d * 0.01, b0 + d * 0.02, b0 + d * 0.045, b0 + d * 0.065], [0.024, 0.026, 0.016, 0.003], n=6,
+             flat=(Vector((0, 0, 1)).cross(nrm), 0.35), cap1=True)
 
 
 def part_goggles(bm, H, z0, pad):
@@ -1427,6 +1439,7 @@ def build_mesh(pid):
         if "feather" in parts: part_feather(bm, H, zb(0.0))
         if "tricorne" in parts: part_tricorne(bm, H, base, 0)
         if "goggles" in parts: part_goggles(bm, H, brow + 0.04, pad + 0.012)
+        if "ears" in parts: part_ears(bm, H, top + spec.get("tall", 0.0), pad + 0.004)   # O5: pelt ears on a fur cap
         if "turban" in parts: part_turban(bm, H, zb, pad)
         if "aventail" in parts: part_aventail(bm, H, zb(math.pi / 2) + 0.004, pad + 0.004)
         if "crown" in parts: part_crown(bm, H, brow + 0.022, pad + 0.012, h=0.05)
@@ -1459,22 +1472,16 @@ def build_mesh(pid):
                 else:
                     row.append(hug_point(H, a, z, pad * (0.55 + 0.45 * loose)))
             rows.append(row)
-        if "band" in parts or "ears" in parts:   # O5 mid-game sets (hood only): a rolled trim round the face opening + a gem
+        if "band" in parts or "ears" in parts:   # O5 (hood): band = a rolled trim round the face opening + a gem; ears (part_ears)
             hem = [r_[0] for r_ in rows] + [r_[-1] for r_ in reversed(rows[:-1])]
             if "band" in parts:
                 c_ = Vector((0, cy, 0))
-                path = [p + Vector((p.x, p.y - c_.y, 0)).normalized() * 0.004 for p in hem]
+                path = [p + Vector((p.x, p.y - c_.y, 0)).normalized() * 0.008 for p in hem]
                 tube(bm, path, [0.011] * len(path), n=6)
                 top_ = rows[-2]; g0 = (top_[0] + top_[-1]) / 2                            # the gem at the brow, over the opening's top
                 gp = [g0 + Vector((0, -0.012, dz)) for dz in (-0.022, -0.008, 0.01, 0.024)]
                 tube(bm, gp, [0.008, 0.017, 0.016, 0.004], n=8, flat=(Vector((1, 0, 0)), 0.45), cap1=True)
-            if "ears" in parts:                                                              # two pelt ears on the crown
-                for sx in (1, -1):
-                    a = math.radians(-90 + sx * 55)
-                    b0 = hug_point(H, a, top - 0.035, 0.03 * (0.55 + 0.45 * loose) - 0.004)
-                    nrm = Vector((math.cos(a), math.sin(a), 0)); d = (Vector((0, 0, 1)) + nrm * 0.35 + Vector((0, 0.15, 0))).normalized()
-                    tube(bm, [b0 - d * 0.01, b0 + d * 0.02, b0 + d * 0.045, b0 + d * 0.065], [0.024, 0.026, 0.016, 0.003], n=6,
-                         flat=(Vector((0, 0, 1)).cross(nrm), 0.35), cap1=True)
+            if "ears" in parts: part_ears(bm, H, top, 0.03 * (0.55 + 0.45 * loose) - 0.004)
         if "peak" in parts:
             rows.append([Vector((p.x * 0.62, cy + (p.y - cy) * 0.62 + 0.035, top + 0.03)) for p in rows[-1]])
             rows.append([Vector((p.x * 0.28, cy + (p.y - cy) * 0.28 + 0.09, top + 0.025)) for p in rows[-2]])
@@ -1665,10 +1672,10 @@ def build_mesh(pid):
                 bm.faces.ensure_lookup_table()
                 for j in range(f0, len(bm.faces)): bm.faces[j][lay] = i + 1
                 rolled = bool({"roll", "fur"} & parts)
-                top = R @ (on_dome(a, -0.048 if rolled else -0.044, -0.007) + Vector((0, 0, 0)))
+                top = R @ on_dome(a, -0.058, 0.004 if rolled else -0.004)   # just inside the rim's lower edge (tucked 1.2 cm higher, the raised arm met the tucked tops)
                 hz = Vector((math.cos(a), 0.92 * math.sin(a), 0)).normalized()
-                nd = (hz * 0.32 + Vector((0, 0, -1))).normalized()
-                moves.append((b0, d, top - nd * 0.012, nd))
+                nd = (hz * (0.8 if rolled else 0.55) + Vector((0, 0, -1))).normalized()   # splayed out ~29 deg: straight down, the raised arm in the attack came through them
+                moves.append((b0, d, top, nd))
             TASSEL_MOVES[pid] = (moves, spec.get("scale", 1.0))
         sc = spec.get("scale", 1.0)
         if sc != 1.0:

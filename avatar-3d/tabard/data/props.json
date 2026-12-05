@@ -22703,6 +22703,518 @@
    "round": "farm-2026-12-03",
    "reskinOf": "tool_rod",
    "tier": "gold"
+  },
+  "lanternwick_head": {
+   "name": "Lanternwick Cap",
+   "kind": "scholar's cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold",
+     "feather"
+    ],
+    "tall": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 8,
+    "lift": 0.008
+   },
+   "look": "a soft scholar's cap of deep teal velvet with a rounded crown, a broad turned-up cream band round its base embroidered with small amber lanterns and pale moths, a small brass lantern charm with a glowing amber gem pinned at the front of the band, and one long pale cream moth-wing feather with amber eye-spots tucked into the band on the left side sweeping back",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick"
+  },
+  "pauldrons_lanternwick": {
+   "name": "Lanternwick Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "flare",
+     "roll",
+     "studs"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 48,
+     "dx": 0.033,
+     "dz": 0.054
+    }
+   },
+   "look": "a cloth shoulder mantle shaped like a small bell: a rounded cap of deep teal velvet with a big amber lantern embroidered on its outer face, its rim flaring out, a thick cream quilted roll round its lower edge, a ring of ten round polished amber gems in small brass settings sitting just above the roll",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick"
+  },
+  "belt_lanternwick": {
+   "name": "Lanternwick Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle",
+     "pouches"
+    ],
+    "height": 0.058,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad cream linen sash wound round the hips with amber-embroidered edges, a round brass clasp shaped like a small lantern at the front, two deep teal cloth pouches with amber flaps and brass buttons",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick",
+   "fitWidth": true
+  },
+  "bracers_lanternwick": {
+   "name": "Lanternwick Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of deep teal velvet embroidered with a pale moth, amber silk lacing up the outer side, a row of small round amber beads, cream-corded edges",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick",
+   "fitWidth": true
+  },
+  "glovecuff_lanternwick": {
+   "name": "Lanternwick Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark teal cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, a small amber lantern stitched on it, a cream lining showing at the rolled wide edge with amber piping",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_lanternwick": {
+   "name": "Lanternwick Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "laces"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft deep teal suede boot: the shaft is plain teal suede fitted to the leg with amber crossed laces up the inner side, the turned-down cuff above it grows wider to its top edge, cream lining showing at the rolled top with a thin amber trim",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "duskhound_head": {
+   "name": "Duskhound Pelt Cap",
+   "kind": "pelt cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "earflaps",
+     "ears"
+    ],
+    "tall": 0.01
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a tracker's pelt cap: a rounded crown of short dark charcoal-grey hound fur, two pointed hound ears standing up on top with oxblood inner ears, two oxblood leather ear flaps hanging down over the ears stitched in bone white, a small carved bone hound-tooth charm on a thong at the front of the brow",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound"
+  },
+  "pauldrons_duskhound": {
+   "name": "Duskhound Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur",
+     "spikes",
+     "tiers"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a tracker's shoulder guard: a domed oxblood boiled leather cap tooled with three claw-mark slashes and a hound head, bone-white stitching, four curved bone-white claw spikes standing out from it, a thick lumpy roll of charcoal-grey fur round its lower edge, three overlapping charcoal leather lames below it edged with bone-white stitching",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound"
+  },
+  "belt_duskhound": {
+   "name": "Duskhound Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide charcoal leather belt with bone-white stitching and a row of small dark iron studs, a heavy dark iron buckle shaped like a hound head at the front, two oxblood leather pouches with charcoal flaps and bone toggles",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound",
+   "fitWidth": true
+  },
+  "bracers_duskhound": {
+   "name": "Duskhound Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "studs",
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: oxblood boiled leather tooled with claw marks, bone-white stitched edges, a row of dark iron studs and one charcoal strap with an iron buckle",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound",
+   "fitWidth": true
+  },
+  "glovecuff_duskhound": {
+   "name": "Duskhound Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a tracker's glove: charcoal leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, bone-white stitched seams running up it, an oxblood lining showing at the rolled wide edge",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_duskhound": {
+   "name": "Duskhound Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "studs"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall oxblood leather boot: the plain oxblood leather shaft is fitted close round the leg with rows of round dark iron studs on its outer side; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with charcoal-grey fur lining showing at the rolled top edge",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "hawkridge_head": {
+   "name": "Hawkridge Helm",
+   "kind": "spangen helm",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "point",
+     "nasal",
+     "aventail",
+     "feather"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a ridge scout's spangen helm of bright polished steel: a pointed segmented skull cap with brass-riveted bands and a brass brow band, a nose guard, a curtain of bright chainmail hanging from its rim round the sides and back of the neck down onto the shoulders, and one long brown-and-cream hawk feather with dark bars tucked into a brass holder on the left side sweeping back, the face left open",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge"
+  },
+  "pauldrons_hawkridge": {
+   "name": "Hawkridge Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "flare",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.019,
+     "dz": 0.016
+    }
+   },
+   "look": "a scout's shoulder guard: a domed bright steel cap with a flared bell-shaped rim, a brass hawk with spread wings embossed on it, a ring of ten round brass rivet studs just above the rim, wine-red leather lining at the edge, two overlapping bright steel lames below it edged with brass",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge"
+  },
+  "belt_hawkridge": {
+   "name": "Hawkridge Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.058
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide wine-red leather belt with brass studs along both edges, a big brass buckle shaped like a hawk's head at the front, two small bright steel plates with brass rims and a feather engraving either side",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge",
+   "fitWidth": true
+  },
+  "bracers_hawkridge": {
+   "name": "Hawkridge Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "strap"
+    ],
+    "thick": 0.011
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a bright steel bracer with a raised ridge down the back engraved with a long feather, brass rivets, one wine-red leather strap with a brass buckle, wine-red lining showing at the ends",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge",
+   "fitWidth": true
+  },
+  "glovecuff_hawkridge": {
+   "name": "Hawkridge Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.034
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a scout's glove: dark brown leather fitted round the wrist, flaring into a wide cuff of bright steel plates toward the elbow, widest at its top edge, a thick brass trim on the wide end, wine-red lining",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_hawkridge": {
+   "name": "Hawkridge Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy dark brown leather boot: the plain dark brown shaft is fitted close round the leg; above, it turns down in a wide flared cuff widest at its top with a wine-red cloth lining at the rolled top edge and a row of brass rivets",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "ironoak_head": {
+   "name": "Ironoak Great Helm",
+   "kind": "crowned great helm",
+   "texture": 512,
+   "build": {
+    "shape": "helm_bulwark",
+    "parts": [
+     "crown"
+    ],
+    "pad": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "look": "a forest knight's great helm of dark blackened steel: a tall rounded helm closed over the face with a narrow dark eye slit and breathing holes in the shape of small acorns, bronze trims and rivets, and a crown of upright bronze oak leaves with small acorns between them round its top",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak"
+  },
+  "pauldrons_ironoak": {
+   "name": "Ironoak Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard",
+     "studs"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large forest knight's shoulder guard of dark blackened steel: a domed top plate with a thick collar plate lying along its neck side, a bronze oak branch with acorns embossed on the dome, a ring of ten big round bronze studs above the rim, three overlapping dark steel lames below, thick bronze-trimmed rolled edges, forest-green lining at the inner edge",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak"
+  },
+  "belt_ironoak": {
+   "name": "Ironoak War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates",
+     "studs"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide forest-green leather war belt with a row of bronze studs, a big bronze buckle shaped like an oak leaf at the front, two small dark steel plates with bronze rims either side",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak",
+   "fitWidth": true
+  },
+  "bracers_ironoak": {
+   "name": "Ironoak Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "studs"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace of dark blackened steel with a raised ridge down the back, a row of round bronze studs, thick bronze-trimmed rolled edges, forest-green lining showing at the ends",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak",
+   "fitWidth": true
+  },
+  "glovecuff_ironoak": {
+   "name": "Ironoak Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark blackened steel fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled bronze trim on the wide end with a small bronze oak leaf",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_ironoak": {
+   "name": "Ironoak Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark blackened steel shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled bronze trim and a row of bronze rivets just below it",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "ironoak",
+    "box": "leg_lower_l",
+    "k": 0.8
+   }
   }
  }
 }

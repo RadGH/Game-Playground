@@ -14,7 +14,7 @@
 import { chromium } from 'playwright';
 const ALL = 'pauldrons_nightjar,pauldrons_stonereach,pauldrons_highmoor,mantle_bellflower,pauldrons_trail,pauldrons_bulwark,pauldrons_ironspike,' +
   'shoulders_moonquill,shoulders_sunmantle,shoulders_thornbloom,shoulders_redfern,shoulders_saltwind,shoulders_copperwick,shoulders_ironhorn,shoulders_seawarden,shoulders_duneguard,shoulders_crownwall,shoulders_blackthorn,shoulders_stormvane,' +
-  'shoulders_wayfarer,shoulders_grove,shoulders_trailwarden,shoulders_northwatch,shoulders_ironlink,shoulders_footman,shoulders_banneret,shoulders_ironjaw,shoulders_gullwing,shoulders_stagherald,shoulders_starweaver,shoulders_pilgrim';   // + G17 (old presets made complete)   // + armour sets 2 (seats: Sunmantle roll 12, Redfern 1 cm out + 3 cm up)
+  'shoulders_wayfarer,shoulders_grove,shoulders_trailwarden,shoulders_northwatch,shoulders_ironlink,shoulders_footman,shoulders_banneret,shoulders_ironjaw,shoulders_gullwing,shoulders_stagherald,shoulders_starweaver,shoulders_pilgrim,shoulders_lanternwick,shoulders_duskhound,shoulders_hawkridge,shoulders_ironoak';   // + O5 mid-game sets   // + G17 (old presets made complete)   // + armour sets 2 (seats: Sunmantle roll 12, Redfern 1 cm out + 3 cm up)
 const [itemList = ALL, port = '8401'] = process.argv.slice(2);
 const TRY = process.env.TRY ? JSON.parse(process.env.TRY) : null;
 // Before the seat (2026-12-03), idle: inner edge 3.0–6.2 cm off the skin on average (Stonereach worst), attack poke up to 19 %.

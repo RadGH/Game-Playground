@@ -1,5 +1,14 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Mid-game armour sets (2026-12-04, owner O5):** four new complete sets for Oathwild levels 7+, one per material —
+> **Lanternwick** (cloth: teal, amber, cream; lanterns + moths; scholar's cap with a moth feather), **Duskhound** (leather:
+> oxblood, charcoal, bone; hound pelt cap with ears, claw-spiked fur pads), **Hawkridge** (mail: bright steel, wine red,
+> brass; spangen helm with a mail curtain and a hawk feather), **Ironoak** (plate: blackened steel, bronze, forest green;
+> great helm crowned with oak leaves). Every piece is an existing base shape with ADDED parts (new: pauldron `studs`,
+> `ears`, hood `band`) and its own Codex painting. Also two shoulder fixes: mantle tabs now hang from the rim (they
+> floated below it) and plate neck guards / crests sit on the pad (they stood up like loose flaps). Look: tab **Armour
+> sets**, `shots/armour-sets-4/` (step 0 before / after in `step0/`). How: WORKFLOW §2v.
+>
 > **Clean meshes + artist-friendly UVs for every prop (G21 rollout, 2026-12-04):** every prop is now built a second
 > time as a clean mesh (no faces lying on each other, no needle triangles, no broken edges) with a texture layout an
 > artist can paint (a few big pieces cut where an artist would cut), and the existing painting is moved onto it — no
@@ -515,6 +524,24 @@ base outfits' new versions, e.g. `chest_bulwark`, `robe_wayfarer`, `chest_trailw
 `grove`, scout `trailscout`, raider `northwatch`, `footman`, `banneret` (helm `helm_banneret`), knight `ironjaw`, warlord
 `ramhorn`, herald `gullwing`, `stagherald` (helm `stagherald_head`); mantles `shoulders_starweaver`, `shoulders_pilgrim`.
 Wanderer's hat `wayfarer_head`, Trailwarden hood `trailwarden_head`.
+
+### Mid-game sets (2026-12-04, owner O5)
+"Start on another new set of armor for each tier somewhere mid-game" — Oathwild gear from level 7, between the level-5
+pilot sets and endgame. Data: `tools/armour-sets-4.mjs` (same writer as sets 2 / 3). Ids follow the G17 pattern:
+`<set>_head`, `shoulders_<set>`, `robe_<set>` + `tunic_<set>` (cloth) or `chest_<set>`, `belt_<set>`, `bracers_<set>`,
+`hands_<set>`, `legs_<set>`, `feet_<set>`.
+
+| Set | Type | Colours · motif | Helmet | Base shapes reused (+ added parts) |
+|---|---|---|---|---|
+| Lanternwick | cloth | deep teal, warm amber, cream · lanterns + moths | Lanternwick Cap (cap + fold + feather) | mantle: dome + flare + roll + studs (amber gems); sash + buckle + pouches; cuffs laces + studs; boot cuff fold + laces |
+| Duskhound | leather | oxblood, charcoal, bone · hound heads + claw marks | Duskhound Pelt Cap (cap + earflaps + ears) | pad: dome + fur + spikes (bone claws) + three lames; belt buckle + studs + pouches; bracers studs + strap; boot cuff fold + studs |
+| Hawkridge | mail | bright steel, wine red, brass · hawk feathers | Hawkridge Helm (cap + point + nasal + aventail + feather) | pad: dome + lames + flare + studs; belt buckle + plates; bracers ridge + strap |
+| Ironoak | plate | blackened steel, bronze, forest green · oak + acorns | Ironoak Great Helm (great helm + crown, closed face) | pad: dome + three lames + neck collar + studs; war belt buckle + plates + studs; vambraces ridge + studs |
+
+Oathwild: `prototypes/oathwild/data/armour-sets.json` (`fromLevel` 7, about a sixth more armour than the level-5 set of the
+same material; below item level 7 a piece comes out as that level-5 set, below 5 as the plain piece), item icons from the
+models (`tools/set-icons.mjs`). Seats: Lanternwick's bell mantle sits tipped well out (roll 48°), Hawkridge's 1 cm further
+out — both picked with `TRY` in qa-pauldron-gap (attack poke under 16 %).
 
 ## Banners (2026-12-03, checklist item 6)
 

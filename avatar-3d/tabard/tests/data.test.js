@@ -264,15 +264,15 @@ test('capes: every cape is worn on the back, banner-ready, and the new ones are 
 });
 
 // ---- armour pilot (2026-12-02): belt + bracers slots, the four new sets
-test('armour sets (pilot + item 2): belt and bracers are their own slots, every set is complete, before sets exist, 16 kinds of headpiece', () => {
+test('armour sets (pilot + item 2): belt and bracers are their own slots, every set is complete, before sets exist, 20 kinds of headpiece', () => {
   for (const s of ['belt', 'bracers']) assert.ok(I.slots[s], `no ${s} slot`);
   const page = readFileSync(join(T, 'js', 'page.js'), 'utf8');
   assert.ok(/SLOT_ORDER = \[[^\]]*'belt'[^\]]*'bracers'/.test(page), 'the dressing room does not list belt + bracers');
   const preset = readFileSync(join(T, 'js', 'preset.js'), 'utf8');
   assert.ok(/TABARD_SLOTS = \[[^\]]*'belt'[^\]]*'bracers'/.test(preset), 'preset.js TABARD_SLOTS lacks belt / bracers');
   const pilots = Object.entries(I.sets).filter(([, s]) => s.pilot);
-  assert.equal(pilots.length, 16, 'the four pilot sets + 12 more (item 2)');
-  for (const t of ['cloth', 'leather', 'mail', 'plate']) assert.equal(pilots.filter(([, s]) => s.pilot === t).length, 4, `four ${t} sets`);
+  assert.equal(pilots.length, 20, 'the four pilot sets + 12 more (item 2) + the four mid-game sets (O5)');
+  for (const t of ['cloth', 'leather', 'mail', 'plate']) assert.equal(pilots.filter(([, s]) => s.pilot === t).length, 5, `five ${t} sets`);
   const kinds = new Set();
   for (const [id, s] of pilots) {
     kinds.add(s.pilot);
@@ -284,7 +284,7 @@ test('armour sets (pilot + item 2): belt and bracers are their own slots, every 
   assert.deepEqual([...kinds].sort(), ['cloth', 'leather', 'mail', 'plate']);
   // every set's helm is a different kind of headpiece (owner: "Don't generate 4 different hoods")
   const heads = pilots.map(([, s]) => P[I.items[s.items.find(x => I.items[x].slot === 'head')].attach]);
-  assert.equal(new Set(heads.map(h => `${h.build?.shape}/${(h.build?.parts || []).join('+')}`)).size, 16, 'two set heads share a shape');
+  assert.equal(new Set(heads.map(h => `${h.build?.shape}/${(h.build?.parts || []).join('+')}`)).size, 20, 'two set heads share a shape');
   assert.ok(heads.filter(h => h.build?.shape === 'hood').length <= 1, 'more than one hood');
   for (const [id, it] of Object.entries(I.items)) for (const g of it.hideWith || []) assert.ok(R.geosets[g], `${id}: hideWith names unknown piece ${g}`);
   for (const [id, p] of Object.entries(P)) assert.ok(['palm_r', 'forearm_l', 'head', 'head_back', 'shoulder', 'upper_back', 'belt', 'chest', 'waist', 'forearm', 'shin', 'grip'].includes(p.place.anchor), `${id}: unknown anchor ${p.place.anchor}`);
@@ -300,7 +300,7 @@ test('complete sets (G17): every set covers the eight armour slots with pieces o
     'mitts_ironlink', 'chausses_ironlink', 'boots_ironlink', 'robe_mossgrove', 'wraps_mossgrove', 'leggings_mossgrove', 'sandals_mossgrove'];
   for (const id of BASE) assert.ok(I.items[id], `${id}: the old base piece must stay (Oathwild's low-level look)`);
   // faction armour = recoloured copies of a complete set (reskinOf); bare = nothing worn
-  const own = Object.entries(I.sets).filter(([id, s]) => id !== 'bare' && !(s.faction && s.reskinOf) && s.category !== 'farm');   // farm & town outfits are clothes, not armour sets
+  const own = Object.entries(I.sets).filter(([id, s]) => id !== 'bare' && !(s.faction && s.reskinOf) && !['farm', 'trade', 'town'].includes(s.category));   // farm, trade and town outfits are clothes, not armour sets
   assert.ok(own.length >= 31, 'the 16 new sets + Starweaver, Hooded pilgrim + the 13 old presets');
   const users = {};
   for (const [id, s] of own) for (const x of s.items) if (EIGHT.includes(I.items[x]?.slot)) (users[x] ||= []).push(id);

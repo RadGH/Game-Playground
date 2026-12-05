@@ -5570,6 +5570,235 @@
    "round": "farm-2026-12-03",
    "reskinOf": "farm_tan_boots",
    "colour": "handgreen"
+  },
+  "lanternwick_head": {
+   "slot": "head",
+   "name": "Lanternwick Cap",
+   "attach": "lanternwick_head",
+   "hair": "under",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "shoulders_lanternwick": {
+   "slot": "shoulders",
+   "name": "Lanternwick Mantle",
+   "attach": "pauldrons_lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "robe_lanternwick": {
+   "slot": "chest",
+   "name": "Lanternwick Robe",
+   "paint": "lanternwick_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "tunic_lanternwick": {
+   "slot": "chest",
+   "name": "Lanternwick Tunic",
+   "paint": "lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "belt_lanternwick": {
+   "slot": "belt",
+   "name": "Lanternwick Sash",
+   "attach": "belt_lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "bracers_lanternwick": {
+   "slot": "bracers",
+   "name": "Lanternwick Cuffs",
+   "attach": "bracers_lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hands_lanternwick": {
+   "slot": "hands",
+   "name": "Lanternwick Gloves",
+   "paint": "lanternwick",
+   "attach": "glovecuff_lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "legs_lanternwick": {
+   "slot": "legs",
+   "name": "Lanternwick Leggings",
+   "paint": "lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "feet_lanternwick": {
+   "slot": "feet",
+   "name": "Lanternwick Boots",
+   "paint": "lanternwick",
+   "attach": "bootcuff_lanternwick",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "duskhound_head": {
+   "slot": "head",
+   "name": "Duskhound Pelt Cap",
+   "attach": "duskhound_head",
+   "hair": "under",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "shoulders_duskhound": {
+   "slot": "shoulders",
+   "name": "Duskhound Shoulderguards",
+   "attach": "pauldrons_duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "chest_duskhound": {
+   "slot": "chest",
+   "name": "Duskhound Jerkin",
+   "paint": "duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "belt_duskhound": {
+   "slot": "belt",
+   "name": "Duskhound Belt",
+   "attach": "belt_duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "bracers_duskhound": {
+   "slot": "bracers",
+   "name": "Duskhound Bracers",
+   "attach": "bracers_duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hands_duskhound": {
+   "slot": "hands",
+   "name": "Duskhound Gloves",
+   "paint": "duskhound",
+   "attach": "glovecuff_duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "legs_duskhound": {
+   "slot": "legs",
+   "name": "Duskhound Trousers",
+   "paint": "duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "feet_duskhound": {
+   "slot": "feet",
+   "name": "Duskhound Boots",
+   "paint": "duskhound",
+   "attach": "bootcuff_duskhound",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hawkridge_head": {
+   "slot": "head",
+   "name": "Hawkridge Helm",
+   "attach": "hawkridge_head",
+   "hair": "hide",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "shoulders_hawkridge": {
+   "slot": "shoulders",
+   "name": "Hawkridge Pauldrons",
+   "attach": "pauldrons_hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "chest_hawkridge": {
+   "slot": "chest",
+   "name": "Hawkridge Hauberk",
+   "paint": "hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "belt_hawkridge": {
+   "slot": "belt",
+   "name": "Hawkridge Belt",
+   "attach": "belt_hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "bracers_hawkridge": {
+   "slot": "bracers",
+   "name": "Hawkridge Bracers",
+   "attach": "bracers_hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hands_hawkridge": {
+   "slot": "hands",
+   "name": "Hawkridge Gloves",
+   "paint": "hawkridge",
+   "attach": "glovecuff_hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "legs_hawkridge": {
+   "slot": "legs",
+   "name": "Hawkridge Chausses",
+   "paint": "hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "feet_hawkridge": {
+   "slot": "feet",
+   "name": "Hawkridge Boots",
+   "paint": "hawkridge",
+   "attach": "bootcuff_hawkridge",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "ironoak_head": {
+   "slot": "head",
+   "name": "Ironoak Great Helm",
+   "attach": "ironoak_head",
+   "hair": "hide",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "shoulders_ironoak": {
+   "slot": "shoulders",
+   "name": "Ironoak Pauldrons",
+   "attach": "pauldrons_ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "chest_ironoak": {
+   "slot": "chest",
+   "name": "Ironoak Breastplate",
+   "paint": "ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "belt_ironoak": {
+   "slot": "belt",
+   "name": "Ironoak War Belt",
+   "attach": "belt_ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "bracers_ironoak": {
+   "slot": "bracers",
+   "name": "Ironoak Vambraces",
+   "attach": "bracers_ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hands_ironoak": {
+   "slot": "hands",
+   "name": "Ironoak Gauntlets",
+   "paint": "ironoak",
+   "attach": "glovecuff_ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "legs_ironoak": {
+   "slot": "legs",
+   "name": "Ironoak Legplates",
+   "paint": "ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "feet_ironoak": {
+   "slot": "feet",
+   "name": "Ironoak Sabatons",
+   "paint": "ironoak",
+   "attach": "bootcuff_ironoak",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-4-2026-12-04"
   }
  },
  "sets": {
@@ -6957,6 +7186,83 @@
     "farm_coverall_gloves",
     "farm_coverall_legs",
     "farm_black_boots"
+   ]
+  },
+  "lanternwick": {
+   "name": "Lanternwick (cloth)",
+   "pilot": "cloth",
+   "type": "cloth",
+   "round": "armour-sets-4-2026-12-04",
+   "colours": "deep teal, warm amber, cream",
+   "motif": "lanterns and moths",
+   "items": [
+    "lanternwick_head",
+    "shoulders_lanternwick",
+    "robe_lanternwick",
+    "belt_lanternwick",
+    "bracers_lanternwick",
+    "hands_lanternwick",
+    "legs_lanternwick",
+    "feet_lanternwick",
+    "staff_oak"
+   ]
+  },
+  "duskhound": {
+   "name": "Duskhound (leather)",
+   "pilot": "leather",
+   "type": "leather",
+   "round": "armour-sets-4-2026-12-04",
+   "colours": "oxblood red-brown, charcoal black, bone white",
+   "motif": "hound heads and claw marks",
+   "items": [
+    "duskhound_head",
+    "shoulders_duskhound",
+    "chest_duskhound",
+    "belt_duskhound",
+    "bracers_duskhound",
+    "hands_duskhound",
+    "legs_duskhound",
+    "feet_duskhound",
+    "sword_arming"
+   ]
+  },
+  "hawkridge": {
+   "name": "Hawkridge (mail)",
+   "pilot": "mail",
+   "type": "mail",
+   "round": "armour-sets-4-2026-12-04",
+   "colours": "bright steel, wine red, brass",
+   "motif": "hawk feathers and spread wings",
+   "items": [
+    "hawkridge_head",
+    "shoulders_hawkridge",
+    "chest_hawkridge",
+    "belt_hawkridge",
+    "bracers_hawkridge",
+    "hands_hawkridge",
+    "legs_hawkridge",
+    "feet_hawkridge",
+    "sword_arming"
+   ]
+  },
+  "ironoak": {
+   "name": "Ironoak (plate)",
+   "pilot": "plate",
+   "type": "plate",
+   "round": "armour-sets-4-2026-12-04",
+   "colours": "blackened steel, bronze, forest green",
+   "motif": "oak leaves and acorns",
+   "items": [
+    "ironoak_head",
+    "shoulders_ironoak",
+    "chest_ironoak",
+    "belt_ironoak",
+    "bracers_ironoak",
+    "hands_ironoak",
+    "legs_ironoak",
+    "feet_ironoak",
+    "sword_arming",
+    "shield_heater"
    ]
   }
  }

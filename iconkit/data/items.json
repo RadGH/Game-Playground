@@ -1246,6 +1246,398 @@
    },
    "file": "layers/tabard/item-highmoor-boots-256.webp",
    "small": "layers/tabard/item-highmoor-boots-64.webp"
+  },
+  {
+   "id": "item-lanternwick-helm",
+   "base": "lanternwick_helm",
+   "name": "Lanternwick Cap",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "lanternwick_head"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-lanternwick-helm-256.webp",
+   "small": "layers/tabard/item-lanternwick-helm-64.webp"
+  },
+  {
+   "id": "item-lanternwick-chest",
+   "base": "lanternwick_chest",
+   "name": "Lanternwick Robe",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "robe_lanternwick",
+    "shoulders_lanternwick",
+    "belt_lanternwick"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-lanternwick-chest-256.webp",
+   "small": "layers/tabard/item-lanternwick-chest-64.webp"
+  },
+  {
+   "id": "item-lanternwick-gauntlets",
+   "base": "lanternwick_gauntlets",
+   "name": "Lanternwick Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hands_lanternwick",
+    "bracers_lanternwick"
+   ],
+   "placeholder": "layers/placeholder/item-light-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-lanternwick-gauntlets-256.webp",
+   "small": "layers/tabard/item-lanternwick-gauntlets-64.webp"
+  },
+  {
+   "id": "item-lanternwick-legs",
+   "base": "lanternwick_legs",
+   "name": "Lanternwick Leggings",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legs_lanternwick"
+   ],
+   "placeholder": "layers/placeholder/item-cloth-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-lanternwick-legs-256.webp",
+   "small": "layers/tabard/item-lanternwick-legs-64.webp"
+  },
+  {
+   "id": "item-lanternwick-boots",
+   "base": "lanternwick_boots",
+   "name": "Lanternwick Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "feet_lanternwick"
+   ],
+   "placeholder": "layers/placeholder/item-light-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-lanternwick-boots-256.webp",
+   "small": "layers/tabard/item-lanternwick-boots-64.webp"
+  },
+  {
+   "id": "item-duskhound-helm",
+   "base": "duskhound_helm",
+   "name": "Duskhound Pelt Cap",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "duskhound_head"
+   ],
+   "placeholder": "layers/placeholder/item-light-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-duskhound-helm-256.webp",
+   "small": "layers/tabard/item-duskhound-helm-64.webp"
+  },
+  {
+   "id": "item-duskhound-chest",
+   "base": "duskhound_chest",
+   "name": "Duskhound Jerkin",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "chest_duskhound",
+    "shoulders_duskhound",
+    "belt_duskhound"
+   ],
+   "placeholder": "layers/placeholder/item-light-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-duskhound-chest-256.webp",
+   "small": "layers/tabard/item-duskhound-chest-64.webp"
+  },
+  {
+   "id": "item-duskhound-gauntlets",
+   "base": "duskhound_gauntlets",
+   "name": "Duskhound Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hands_duskhound",
+    "bracers_duskhound"
+   ],
+   "placeholder": "layers/placeholder/item-light-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-duskhound-gauntlets-256.webp",
+   "small": "layers/tabard/item-duskhound-gauntlets-64.webp"
+  },
+  {
+   "id": "item-duskhound-legs",
+   "base": "duskhound_legs",
+   "name": "Duskhound Trousers",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legs_duskhound"
+   ],
+   "placeholder": "layers/placeholder/item-light-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-duskhound-legs-256.webp",
+   "small": "layers/tabard/item-duskhound-legs-64.webp"
+  },
+  {
+   "id": "item-duskhound-boots",
+   "base": "duskhound_boots",
+   "name": "Duskhound Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "feet_duskhound"
+   ],
+   "placeholder": "layers/placeholder/item-light-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-duskhound-boots-256.webp",
+   "small": "layers/tabard/item-duskhound-boots-64.webp"
+  },
+  {
+   "id": "item-hawkridge-helm",
+   "base": "hawkridge_helm",
+   "name": "Hawkridge Helm",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hawkridge_head"
+   ],
+   "placeholder": "layers/placeholder/item-medium-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-hawkridge-helm-256.webp",
+   "small": "layers/tabard/item-hawkridge-helm-64.webp"
+  },
+  {
+   "id": "item-hawkridge-chest",
+   "base": "hawkridge_chest",
+   "name": "Hawkridge Hauberk",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "chest_hawkridge",
+    "shoulders_hawkridge",
+    "belt_hawkridge"
+   ],
+   "placeholder": "layers/placeholder/item-medium-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-hawkridge-chest-256.webp",
+   "small": "layers/tabard/item-hawkridge-chest-64.webp"
+  },
+  {
+   "id": "item-hawkridge-gauntlets",
+   "base": "hawkridge_gauntlets",
+   "name": "Hawkridge Gloves",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hands_hawkridge",
+    "bracers_hawkridge"
+   ],
+   "placeholder": "layers/placeholder/item-medium-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-hawkridge-gauntlets-256.webp",
+   "small": "layers/tabard/item-hawkridge-gauntlets-64.webp"
+  },
+  {
+   "id": "item-hawkridge-legs",
+   "base": "hawkridge_legs",
+   "name": "Hawkridge Chausses",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legs_hawkridge"
+   ],
+   "placeholder": "layers/placeholder/item-medium-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-hawkridge-legs-256.webp",
+   "small": "layers/tabard/item-hawkridge-legs-64.webp"
+  },
+  {
+   "id": "item-hawkridge-boots",
+   "base": "hawkridge_boots",
+   "name": "Hawkridge Boots",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "feet_hawkridge"
+   ],
+   "placeholder": "layers/placeholder/item-medium-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-hawkridge-boots-256.webp",
+   "small": "layers/tabard/item-hawkridge-boots-64.webp"
+  },
+  {
+   "id": "item-ironoak-helm",
+   "base": "ironoak_helm",
+   "name": "Ironoak Great Helm",
+   "slot": "head",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "ironoak_head"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-helm.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-ironoak-helm-256.webp",
+   "small": "layers/tabard/item-ironoak-helm-64.webp"
+  },
+  {
+   "id": "item-ironoak-chest",
+   "base": "ironoak_chest",
+   "name": "Ironoak Breastplate",
+   "slot": "chest",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "chest_ironoak",
+    "shoulders_ironoak",
+    "belt_ironoak"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-chest.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-ironoak-chest-256.webp",
+   "small": "layers/tabard/item-ironoak-chest-64.webp"
+  },
+  {
+   "id": "item-ironoak-gauntlets",
+   "base": "ironoak_gauntlets",
+   "name": "Ironoak Gauntlets",
+   "slot": "hands",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "hands_ironoak",
+    "bracers_ironoak"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-gauntlets.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-ironoak-gauntlets-256.webp",
+   "small": "layers/tabard/item-ironoak-gauntlets-64.webp"
+  },
+  {
+   "id": "item-ironoak-legs",
+   "base": "ironoak_legs",
+   "name": "Ironoak Legplates",
+   "slot": "legs",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "legs_ironoak"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-legs.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-ironoak-legs-256.webp",
+   "small": "layers/tabard/item-ironoak-legs-64.webp"
+  },
+  {
+   "id": "item-ironoak-boots",
+   "base": "ironoak_boots",
+   "name": "Ironoak Sabatons",
+   "slot": "feet",
+   "subtype": null,
+   "shape": "square",
+   "render": "tabard",
+   "tabard": [
+    "feet_ironoak"
+   ],
+   "placeholder": "layers/placeholder/item-heavy-boots.svg",
+   "fit": {
+    "circle": 0.573,
+    "square": 0.639
+   },
+   "file": "layers/tabard/item-ironoak-boots-256.webp",
+   "small": "layers/tabard/item-ironoak-boots-64.webp"
   }
  ]
 }

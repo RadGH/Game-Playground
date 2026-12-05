@@ -35,6 +35,8 @@ const LINE = {
   pad: '<rect x="3.5" y="8" width="17" height="9" rx="4.5"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="17" cy="13.5" r=".8"/>',
   keyboard: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6.5 10h1M9.5 10h1M12.5 10h1M15.5 10h1M7 14h10"/>',
   sound: '<path d="M5 10h3l4-3.5v11L8 14H5zM15.5 9.5a3.5 3.5 0 0 1 0 5M17.5 7.5a6.5 6.5 0 0 1 0 9"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>',   // the hero preview's still pose (#268 add-on)
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   eye: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
   mirror: '<ellipse cx="12" cy="10" rx="5.5" ry="6.5"/><path d="M12 16.5V20M8 20h8M9.5 7.5c.7-1 1.6-1.5 2.6-1.6"/>',   // the wardrobe (P2a)
   sword: '<path d="M14.5 4.5h5v5L10 19l-2-2zM6 15l3 3M5 20l2-2"/>',

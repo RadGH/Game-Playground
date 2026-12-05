@@ -5,3 +5,15 @@
 .ow-ab-cls { display: none; }
 .hud-slot > .ow-ab-cls { display: block; position: absolute; left: 6px; right: 6px; bottom: 1px; height: 3px; border-radius: 2px; background: var(--ow-cls, #c9a24a); box-shadow: 0 0 4px var(--ow-cls, #c9a24a); pointer-events: none; z-index: 1; }
 .hud-slot > .ik-picture { pointer-events: none; }
+
+/* The slot frame (owner #269, 2026-12-05: "they had a frame before and now they don't"). The painted picture stays clean
+   (no ring or plate drawn IN it — the owner's standing rule); the frame is game UI drawn round it: a two-tone bronze
+   bevel (light inner line, dark outer) like the hairline ring the bar had before the painted round, in the bar, the
+   spellbook and the class trees. In the action bar the picture sits inset in a dark recessed well so the frame shows. */
+.ow-ik.ik-picture { box-shadow: 0 0 0 1px rgba(0, 0, 0, .9), 0 0 0 2px #c79d58, 0 0 0 3.5px #6b5332, 0 0 0 4.5px rgba(0, 0, 0, .75), 0 2px 6px 4px rgba(0, 0, 0, .35); }
+.hud-slot:has(> .ik-picture) { background: radial-gradient(circle at 50% 40%, #2a2118 0%, #120e0a 75%); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .12), inset 0 -2px 4px rgba(0, 0, 0, .55); }
+.hud-slot > .ik-picture { width: 40px !important; height: 40px !important; }   /* lint-ok: overrides the kit's inline size (50 px) so the frame fits the 52 px slot */
+.hud-slot:hover > .ik-picture, .hud-slot.pad-focus > .ik-picture, .hud-slot.aiming > .ik-picture { box-shadow: 0 0 0 1px rgba(0, 0, 0, .9), 0 0 0 2px #f3d48c, 0 0 0 3.5px #9a7742, 0 0 0 4.5px rgba(0, 0, 0, .75); }
+@media (max-width: 760px) {
+  .hud-slot > .ik-picture { width: 33px !important; height: 33px !important; }   /* lint-ok: the 44 px phone slot */
+}

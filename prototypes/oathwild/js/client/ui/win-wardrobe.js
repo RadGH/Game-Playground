@@ -8,7 +8,7 @@
 import { openWin, esc, ask } from './kit.js';
 import { glyph } from './icons.js';
 import { fmt } from '../../../../../shared/format.js';
-import { createPreview, lookRows, lookRowHtml } from '../screens/creator.js';
+import { createPreview, lookRows, lookRowHtml, pauseButton } from '../screens/creator.js';
 import { tabardItems } from '../../game/gear.js';
 import { charPreset, bannerOf, displayOfLook } from '../../game/tabard-look.js';
 import { cleanLook } from '../../net/protocol.js';
@@ -41,7 +41,8 @@ export function open(app, opts = {}) {
       st.preview?.dispose(); st.preview = null;
       body.innerHTML = `<div class="ow-wd">
         <div class="ow-wd-stage"><canvas class="ow-wd-canvas" aria-label="Your hero"></canvas>
-          <button type="button" class="ow-btn ow-small ow-ghost ow-wd-spin" data-wd="spin" aria-pressed="true">${glyph('refresh', 18)}<span>Turn</span></button></div>
+          <div class="ow-wd-spin"><button type="button" class="ow-btn ow-small ow-ghost" data-wd="spin" aria-pressed="true">${glyph('refresh', 18)}<span>Turn</span></button>
+          <button type="button" class="ow-btn ow-small ow-ghost" data-wd="pause" aria-pressed="false">${glyph('pause', 18)}<span>Pause</span></button></div></div>
         <div class="ow-wd-panel"></div></div>`;
       st.preview = createPreview(body.querySelector('.ow-wd-canvas'), { quality: app.settings.quality });
       redress(); panel();
@@ -176,6 +177,7 @@ export function open(app, opts = {}) {
     if (t.dataset.wdTab) { st.tab = t.dataset.wdTab; panel(); w.body.querySelector('.ow-wd-panel')?.scrollIntoView({ block: 'nearest' }); return; }
     const a = t.dataset.wd;
     if (a === 'spin') { st.preview.spin = !st.preview.spin; t.setAttribute('aria-pressed', String(st.preview.spin)); return; }
+    if (a === 'pause') { st.preview.paused = !st.preview.paused; pauseButton(t, st.preview.paused); return; }
     if (a === 'save') return save();
     if (a === 'undo') { st.look = clone(saved); return changed(); }
     if (a === 'bname') { const b = generateBanner(char.name || 'Hero', { variant: st.variant++, name: '' }); const old = banner(); if (old?.shape) b.shape = old.shape; setBanner(b); return changed(); }
@@ -198,5 +200,6 @@ export function open(app, opts = {}) {
     }
   });
   footState();
+  w.preview = () => st.preview;                    // checks: the turn is kept while picking (#268)
   return w;
 }

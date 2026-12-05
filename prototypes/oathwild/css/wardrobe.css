@@ -9,7 +9,9 @@
   border-right: 1px solid var(--edge-soft);
 }
 .ow-wd-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
-.ow-wd-spin { position: absolute; left: 12px; bottom: 12px; }
+.ow-wd-spin { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.ow-wd-spin .ow-btn { background: rgba(20, 16, 11, .72); }
+.ow-wd-spin [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 .ow-wd-panel { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 20px; min-width: 0; }
 .ow-wd-tabs { flex-wrap: wrap; }
 .ow-wd-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

@@ -14,7 +14,7 @@
 // Soldiers are plain objects { x, z, r, vx, vz, mass } so the Crowd Kit (shared/crowd.js) keeps bodies apart and its
 // spatial hash answers "who is near". AI is TIME-SLICED: each soldier re-picks its target every THINK steps (a
 // quarter of the army per step), everybody moves every step.
-import { crowdRng, SpatialHash, resolveOverlaps } from '../../../../shared/crowd.js';
+import { SpatialHash, resolveOverlaps } from '../../../../shared/crowd.js';
 
 export const STEP = 0.05;          // seconds per step (20 Hz)
 export const THINK = 4;            // a soldier thinks every 4th step (0.2 s); the army is spread over the 4 slices
@@ -49,7 +49,10 @@ const RANKS = { line: 3, hold: 5, follow: 4, advance: 4, charge: 4 };
 export function createBattle(opts) {
   const { seed = 1, troops, field = { w: 240, h: 240 } } = opts;
   const T = { arcJump: 7, arcFork: 2, ...(opts.tuning || {}) };
-  const rng = crowdRng(seed);
+  // the same numbers as shared/crowd.js crowdRng(seed), with its state reachable so a network resync can copy it
+  // (exportState / importState below; js/net/battle-net.js)
+  let rs = (Math.floor(seed) >>> 0) || 0x9e3779b9;
+  const rng = () => { rs = (rs + 0x6d2b79f5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const rand = (a, b) => a + (b - a) * rng();
   const soldiers = [], groups = [], events = [], pending = [];
   const grid = new SpatialHash(3), near = new Int32Array(96);
@@ -82,13 +85,20 @@ export function createBattle(opts) {
     }
   }
 
-  let hero = null;
-  if (opts.hero) {
-    const h = opts.hero, def = { id: 'hero', name: h.name || 'Hero', hp: h.hp, atk: h.atk || 10, def: h.def || 4, speed: h.speed || 6, reach: 1.8, every: 0.9, mount: !!h.mount };
+  // a group's `leader` (online: each player's companies follow their own hero; default the first hero)
+  opts.groups.forEach((spec, k) => { if (spec.leader != null) groups[k].leader = spec.leader; });
+
+  function makeHero(h) {
+    const def = { id: 'hero', name: h.name || 'Hero', hp: h.hp, atk: h.atk || 10, def: h.def || 4, speed: h.speed || 6, reach: 1.8, every: 0.9, mount: !!h.mount };
     const g = { id: groups.length, side: h.side ?? SIDE_PLAYER, troop: 'hero', def, order: 'hold', x: h.x, z: h.z, facing: h.yaw || 0, goalX: h.x, goalZ: h.z, members: [], morale: 1, start: 1, slots: [], fled: 0, hero: true, ai: false };
     groups.push(g);
-    hero = addSoldier(g, def, h.x, h.z, h.yaw || 0, { fixed: true, hero: true, r: h.mount ? 0.85 : 0.45 });
+    return (g.heroS = addSoldier(g, def, h.x, h.z, h.yaw || 0, { fixed: true, hero: true, r: h.mount ? 0.85 : 0.45 }));
   }
+  let hero = null;
+  if (opts.hero) hero = makeHero(opts.hero);
+  // more heroes (online: one per player in the battle, after the first); each is its own group
+  const heroes = hero ? [hero] : [];
+  for (const h of opts.heroes || []) heroes.push(makeHero(h));
 
   // ------------------------------------------------------------------ helpers
   const isFoe = (a, b) => a.side !== b.side;
@@ -111,6 +121,7 @@ export function createBattle(opts) {
 
   function damage(s, amount, by, kind = 'hit', extra = null) {
     if (!s.alive) return 0;
+    if (s.safeUntil > time) { events.push({ k: 'dodged', i: s.i }); return 0; }      // the hero's dodge
     const dmg = Math.max(1, Math.round(amount));
     s.hp -= dmg;
     events.push({ k: 'hit', i: s.i, by: by ? by.i : -1, dmg, kind, ...(extra || {}) });
@@ -146,7 +157,9 @@ export function createBattle(opts) {
     events.push({ k: 'order', g: gid, order: what });
   }
 
-  function moveHero(x, z, yaw) {
+  /** Move the hero; `gid` = that hero's group id when there are several (online), else the first hero. */
+  function moveHero(x, z, yaw, gid = null) {
+    const hero = gid == null ? heroes[0] : groups[gid]?.heroS;
     if (!hero || !hero.alive) return;
     hero.vx = (x - hero.x) / STEP; hero.vz = (z - hero.z) / STEP;
     hero.x = x; hero.z = z; hero.yaw = yaw;
@@ -161,11 +174,11 @@ export function createBattle(opts) {
     let gx = g.x, gz = g.z;
     // enemy group nearest this group's centre
     let foe = null, fd = Infinity;
-    for (const o of groups) { if (o.side === g.side || o.order === 'rout') continue; const oc = o.hero ? (hero.alive ? { x: hero.x, z: hero.z } : null) : groupCentre(o); if (!oc) continue; const d = Math.hypot(oc.x - c.x, oc.z - c.z); if (d < fd) { fd = d; foe = oc; } }
+    for (const o of groups) { if (o.side === g.side || o.order === 'rout') continue; const oc = o.hero ? (o.heroS.alive ? { x: o.heroS.x, z: o.heroS.z } : null) : groupCentre(o); if (!oc) continue; const d = Math.hypot(oc.x - c.x, oc.z - c.z); if (d < fd) { fd = d; foe = oc; } }
     if (g.ai && g.order === 'hold' && foe && fd < (g.def.range ? g.def.range * 0.9 : 30)) g.order = g.def.range ? 'hold' : 'charge';
     if (g.ai && g.order === 'advance' && foe && fd < (g.def.range ? g.def.range * 0.85 : 22)) g.order = g.def.range ? 'hold' : 'charge';
     switch (g.order) {
-      case 'follow': if (hero) { gx = hero.x - Math.sin(hero.yaw) * 7; gz = hero.z - Math.cos(hero.yaw) * 7; g.facing = hero.yaw; } break;
+      case 'follow': { const L = (g.leader != null && groups[g.leader]?.heroS) || hero; if (L) { gx = L.x - Math.sin(L.yaw) * 7; gz = L.z - Math.cos(L.yaw) * 7; g.facing = L.yaw; } } break;
       case 'advance': case 'charge': if (foe) { gx = foe.x; gz = foe.z; g.facing = Math.atan2(foe.x - g.x, foe.z - g.z); } break;
       case 'rout': if (foe) { const d = Math.hypot(c.x - foe.x, c.z - foe.z) || 1; gx = c.x + (c.x - foe.x) / d * 40; gz = c.z + (c.z - foe.z) / d * 40; } break;
       default: gx = g.goalX; gz = g.goalZ;   // hold, line: stand at the goal
@@ -196,6 +209,7 @@ export function createBattle(opts) {
       if (s.shock > 0) s.shock -= STEP;
       if (s.panic > 0) s.panic -= STEP;
       s.cd -= STEP;
+      if (s.down > 0) { s.down -= STEP; s.vx *= 0.8; s.vz *= 0.8; s.x += s.vx * STEP; s.z += s.vz * STEP; continue; }   // knocked down: on the ground a moment
       // think: a quarter of the army per step
       if ((s.i + tick) % THINK === 0 || (s.tgt >= 0 && !soldiers[s.tgt].alive)) {
         const seek = g.order === 'rout' ? 0 : def.range ? def.range : g.order === 'charge' ? 26 : g.order === 'hold' || g.order === 'line' ? 4.5 : 9;
@@ -318,6 +332,72 @@ export function createBattle(opts) {
     return out;
   }
 
+  // ------------------------------------------------------------------ the hero's abilities (areas, not bullets)
+  // Each takes a `side` that is SPARED (the caster's side) and { dmg, kind, push, down, burn, shock, by } and returns the
+  // indices it hit. `push` throws a soldier `push` m away from `from` (heavier bodies less), `down` lays it down for
+  // that many seconds (it neither moves nor strikes), burn / shock as in cone() and chain().
+  function areaHit(s, ox, oz, o) {
+    s.shock = Math.max(s.shock, o.shock || 0);
+    if (o.burn) { s.burn = Math.max(s.burn, o.burn); events.push({ k: 'burn', i: s.i }); }
+    damage(s, o.dmg * rand(0.9, 1.1), o.by || null, o.kind || 'spell');
+    if (s.alive && !s.fixed && o.push) {
+      const dx = s.x - ox, dz = s.z - oz, d = Math.hypot(dx, dz) || 1, k = o.push / Math.sqrt(s.mass || 1);
+      s.x += dx / d * k; s.z += dz / d * k; s.vx = dx / d * k * 3; s.vz = dz / d * k * 3;
+    }
+    if (s.alive && !s.fixed && o.down) { s.down = Math.max(s.down || 0, o.down / Math.sqrt(s.mass || 1)); setAct(s, ACT.hit); }
+  }
+  function within(x, z, r, side) {
+    alive.length = 0; for (const s of soldiers) if (s.alive && !s.fled) alive.push(s);
+    grid.build(alive);
+    const n = grid.near(x, z, r, near, -1), out = [];
+    for (let q = 0; q < n; q++) { const s = alive[near[q]]; if (s.side !== side) out.push(s); }
+    out.sort((a, b) => a.i - b.i);
+    return out;
+  }
+  /** Everyone of the other side within `radius` of (x, z): novas, explosions, slams. */
+  function burst(x, z, radius, side, o = {}) {
+    const out = [];
+    for (const s of within(x, z, radius + 1, side)) { if (Math.hypot(s.x - x, s.z - z) > radius + s.r) continue; areaHit(s, x, z, o); out.push(s.i); }
+    if (out.length) events.push({ k: 'area', n: out.length });
+    return out;
+  }
+  /** A swing: everyone of the other side within `reach` and `arc` (whole angle, radians) of the facing `dir`. */
+  function sweep(x, z, dir, arc, reach, side, o = {}) {
+    const out = [], fx = Math.sin(dir), fz = Math.cos(dir), ca = Math.cos(Math.min(Math.PI, arc / 2));
+    for (const s of within(x, z, reach + 1, side)) {
+      const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz);
+      if (d > reach + s.r) continue;
+      if (d > 0.3 && (dx * fx + dz * fz) / d < ca) continue;
+      areaHit(s, x, z, o); out.push(s.i);
+    }
+    return out;
+  }
+  /** A line `length` m long and `width` m wide from (x, z) toward `dir`: beams, piercing shots, a charge's path. */
+  function line(x, z, dir, length, width, side, o = {}) {
+    const out = [], fx = Math.sin(dir), fz = Math.cos(dir);
+    for (const s of within(x + fx * length / 2, z + fz * length / 2, length / 2 + width + 1, side)) {
+      const dx = s.x - x, dz = s.z - z, along = dx * fx + dz * fz, aside = Math.abs(dx * fz - dz * fx);
+      if (along < -0.5 || along > length + s.r || aside > width / 2 + s.r) continue;
+      areaHit(s, x + fx * Math.max(0, along - 1), z + fz * Math.max(0, along - 1), o); out.push(s.i);
+    }
+    return out;
+  }
+  /** The nearest living soldier of the other side to (x, z) within `r` (aim help), or -1. */
+  function nearestTo(x, z, r, side, dir = null, cone = Math.PI) {
+    let best = -1, bd = Infinity;
+    const fx = dir == null ? 0 : Math.sin(dir), fz = dir == null ? 0 : Math.cos(dir), ca = Math.cos(cone / 2);
+    for (const s of within(x, z, r, side)) {
+      const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz); if (d > r) continue;
+      if (dir != null && d > 0.5 && (dx * fx + dz * fz) / d < ca) continue;
+      if (d < bd) { bd = d; best = s.i; }
+    }
+    return best;
+  }
+  /** The hero's dodge: no damage until `seconds` from now. */
+  function guard(i, seconds) { const s = soldiers[i]; if (s) s.safeUntil = time + seconds; }
+  /** Heal a soldier (the hero's heal). */
+  function heal(i, amount) { const s = soldiers[i]; if (s && s.alive) s.hp = Math.min(s.max, s.hp + amount); }
+
   // ------------------------------------------------------------------ outputs
   function groupState() {
     // [id, x, z, facing (0..65535), order index, alive, morale 0..255] — ~10 bytes a group when packed
@@ -345,8 +425,42 @@ export function createBattle(opts) {
   }
   const drain = () => events.splice(0, events.length);
 
+  // ------------------------------------------------------------------ network resync (js/net/battle-net.js)
+  // The whole moving state as plain JSON: exact numbers (no rounding), so a copy on another machine continues step for
+  // step. importState() needs a battle made from the SAME opts (same soldiers, groups, heroes); fixed fields (side,
+  // troop, size, look …) come from those opts and are not sent.
+  const FIXED_S = new Set(['i', 'side', 'g', 'troop', 'def', 'r', 'mass', 'max', 'look', 'fixed', 'hero']);
+  const SKIP_G = new Set(['def', 'heroS', 'members', 'slots', 'id', 'side', 'troop', 'start', 'hero', 'livery']);
+  function exportState() {
+    const keys = [];
+    for (const s of soldiers) for (const k in s) if (!FIXED_S.has(k) && !keys.includes(k)) keys.push(k);
+    const rows = soldiers.map(s => keys.map(k => (s[k] === undefined ? null : s[k])));
+    const gs = groups.map(g => {
+      const o = {}; for (const k in g) if (!SKIP_G.has(k)) o[k] = g[k];
+      o.slots = g.slots.map(p => [p.s, p.f]);
+      return o;
+    });
+    return { tick, time, rs, keys, rows, groups: gs, pending: pending.map(p => ({ ...p })) };
+  }
+  function importState(st) {
+    if (!st || st.rows.length !== soldiers.length || st.groups.length !== groups.length) throw new Error('battle state does not fit this battle');
+    tick = st.tick; time = st.time; rs = st.rs >>> 0;
+    soldiers.forEach((s, n) => { const row = st.rows[n]; st.keys.forEach((k, j) => { if (row[j] === null) delete s[k]; else s[k] = row[j]; }); });
+    st.groups.forEach((o, n) => {
+      const g = groups[n];
+      for (const k in g) if (!SKIP_G.has(k) && !(k in o)) delete g[k];
+      for (const k in o) if (k !== 'slots') g[k] = o[k];
+      g.slots.length = o.slots.length;
+      o.slots.forEach(([sv, fv], q) => { const p = g.slots[q] || (g.slots[q] = { s: 0, f: 0 }); p.s = sv; p.f = fv; });
+    });
+    pending.length = 0; for (const p of st.pending) pending.push({ ...p });
+    events.length = 0;
+  }
+
   return {
-    soldiers, groups, get hero() { return hero; }, get time() { return time; }, get tick() { return tick; },
-    step, order, moveHero, chain, cone, groupState, result, hash, drain, damage: (i, n, kind) => damage(soldiers[i], n, null, kind),
+    soldiers, groups, get hero() { return hero; }, get heroes() { return heroes; }, get time() { return time; }, get tick() { return tick; },
+    step, order, moveHero, chain, cone, burst, sweep, line, nearestTo, guard, heal, groupState, result, hash, drain,
+    damage: (i, n, kind, by = null) => damage(soldiers[i], n, by == null ? null : soldiers[by], kind),
+    exportState, importState,
   };
 }

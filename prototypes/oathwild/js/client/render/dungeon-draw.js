@@ -1180,6 +1180,9 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
       if (c.stone.n) geos.push(c.stone.geometry());
       if (c.parts.length) { const sink = kit.sink(); kit.addParts(sink, c.parts, null); if (sink.triangles) geos.push(sink.geometry()); }
       if (geos.length) {
+        // only the attributes every piece has: the House Kit's sink adds `hkCut` (cutaway tags, 2026-12-01) that the
+        // stone strips do not, and mergeGeometries then returned null — the Catacombs drew BLACK (found by #263's pictures)
+        if (geos.length > 1) { const common = Object.keys(geos[0].attributes).filter(k => geos.every(g => g.attributes[k])); for (const g of geos) for (const k of Object.keys(g.attributes)) if (!common.includes(k)) g.deleteAttribute(k); }
         const geo = geos.length > 1 ? mergeGeometries(geos, false) : geos[0];
         geos.forEach(g => g !== geo && g.dispose());
         bake(geo); geo.computeBoundingSphere(); geo.computeBoundingBox();

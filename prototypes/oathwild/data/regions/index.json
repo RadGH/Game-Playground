@@ -1,28 +1,28 @@
 {
-  "_doc": "Oathwild's regions (owner 2026-11-27: 'new regions, separated by travel points and loading screens … each zone a specific level bracket'; docs/BRAINSTORM-2026-11-27-regions.md §1). A hosted world holds every region; each region is its own map, made by its `kind`'s generator (js/world/regions/), loaded when entered, run as its own room on the server sharing the world's quests and story flags (server/hub.js). `home`: where a new hero starts. `points`: travel points — walk to one and confirm to travel to `to` (a point in another region; you arrive `arrive` metres in front of it, along its `facing` — radians, 0 = +z). `loading`: the loading screen's picture, line and tip. js/world/regions/index.js is the one reader.",
+  "_doc": "Oathwild's regions (owner 2026-11-27: 'new regions, separated by travel points and loading screens … each zone a specific level bracket'; docs/BRAINSTORM-2026-11-27-regions.md §1). A hosted world holds every region; each region is its own map, made by its `kind`'s generator (js/world/regions/), loaded when entered, run as its own room on the server sharing the world's quests and story flags (server/hub.js). `home`: where a new hero starts. `points`: travel points — walk to one and confirm to travel to `to` (a point in another region; you arrive `arrive` metres in front of it, along its `facing` — radians, 0 = +z). `loading`: the loading screen's picture (a real in-game screenshot made by tools/region-shots.mjs from `shots` — owner #263: no AI pictures; `pick` = which spot, default the first; the map's region cards show it too), line and tip. js/world/regions/index.js is the one reader.",
   "home": "vale",
   "regions": {
     "vale": {
       "name": "Brightwater Vale", "levels": [1, 5], "kind": "wilds",
-      "loading": { "art": "img/loading/vale.webp", "line": "Farms, mills and old roads between the hills — and the goblins, wolves and bandits who prey on them.", "tip": "Lantern posts in each town are waypoints: touch one to travel back to it later from the Places list (M)." }
+      "loading": { "art": "img/regions/vale.webp", "shots": [{ "name": "larkford", "at": [-262, 34], "yaw": 3.142, "pitch": 0.38, "dist": 28 }, { "name": "square", "at": [-262, 8], "yaw": 3.142, "pitch": 0.2, "dist": 7 }, { "name": "fields", "at": [-296, 42], "yaw": -1.571, "pitch": 0.32, "dist": 22 }], "line": "Farms, mills and old roads between the hills — and the goblins, wolves and bandits who prey on them.", "tip": "Lantern posts in each town are waypoints: touch one to travel back to it later from the Places list (M)." }
     },
     "ashfield": {
       "name": "Ashfield", "levels": [3, 8], "kind": "graveyard", "data": "data/regions/ashfield.json",
-      "loading": { "art": "img/loading/ashfield.webp", "line": "The old cemetery on the hill has not been quiet for a month. The hamlet at the crossing keeps its lanterns lit all night.", "tip": "Some open graves are worth a look. Some are worth a fight." }
+      "loading": { "art": "img/regions/ashfield.webp", "shots": [{ "name": "hamlet", "at": [152, 30], "yaw": -1.571, "pitch": 0.16, "dist": 8 }, { "name": "chapel", "at": [-15, -38], "yaw": 3.142, "pitch": 0.2, "dist": 7 }, { "name": "cemetery", "at": [-60, 30], "yaw": 2.67, "pitch": 0.42, "dist": 34 }], "pick": 2, "line": "The old cemetery on the hill has not been quiet for a month. The hamlet at the crossing keeps its lanterns lit all night.", "tip": "Some open graves are worth a look. Some are worth a fight." }
     },
     "arena": {
       "name": "The Grand Arena", "levels": [1, 10], "kind": "arena",
       "_doc": "Owner report #186 (2026-11-29): the arena is a building by Larkford in every world (the House Kit's arena piece, js/world/arena-gate.js) — walk into its gate and you are in the arena place (js/world/arena-place.js) as one more region of the same world. Old arena worlds still load as they were.",
-      "loading": { "art": "img/loading/vale.webp", "line": "Five waves, four gates, and a crowd that wants blood.", "tip": "The Bracket Board picks your fight; the Arena Master hands out what you win." }
+      "loading": { "art": "img/regions/arena.webp", "shots": [{ "name": "floor", "at": [0, 30], "yaw": 3.142, "pitch": 0.35, "dist": 24 }, { "name": "court", "at": [-12, 112], "yaw": 3.142, "pitch": 0.25, "dist": 12 }], "line": "Five waves, four gates, and a crowd that wants blood.", "tip": "The Bracket Board picks your fight; the Arena Master hands out what you win." }
     },
     "glowroot": {
       "name": "Glowroot Caverns", "levels": [5, 7], "kind": "dungeon", "data": "data/dungeons/glowroot.json",
       "_doc": "Oathwild's first Dungeon Kit dungeon (K1, 2026-12-04): data/dungeons/glowroot.json, baked by tools/bake-dungeon.mjs. Its cave mouth is on Ogre Hill's south flank (point vale-glowroot).",
-      "loading": { "art": "img/loading/glowroot.webp", "line": "Under Ogre Hill the goblins have dug into caves lit by glowing fungus — and something big lives in the drowned deep.", "tip": "Levers, barred doors and cracked walls: look around before you push on." }
+      "loading": { "art": "img/regions/glowroot.webp", "shots": [{ "name": "grove", "room": "glowroot-grove", "pitch": 0.14, "dist": 7 }, { "name": "biggest", "room": "biggest", "pitch": 0.16, "dist": 8 }], "line": "Under Ogre Hill the goblins have dug into caves lit by glowing fungus — and something big lives in the drowned deep.", "tip": "Levers, barred doors and cracked walls: look around before you push on." }
     },
     "catacombs": {
       "name": "The Catacombs", "levels": [6, 8], "kind": "dungeon", "data": "data/dungeons/catacombs.json",
-      "loading": { "art": "img/loading/catacombs.webp", "line": "Below the Mausoleum Hill the dead are laid in halls older than the town — and something has dug in from the deep.", "tip": "Monsters only notice you when they can see you: walls and pillars hide you." }
+      "loading": { "art": "img/regions/catacombs.webp", "shots": [{ "name": "first-columns", "room": "first-columns", "pitch": 0.2, "dist": 9 }, { "name": "bone-hall", "room": "bone-hall", "pitch": 0.2, "dist": 8 }, { "name": "old-chapel", "room": "old-chapel", "pitch": 0.2, "dist": 8 }, { "name": "throne", "room": "throne", "pitch": 0.25, "dist": 10 }], "line": "Below the Mausoleum Hill the dead are laid in halls older than the town — and something has dug in from the deep.", "tip": "Monsters only notice you when they can see you: walls and pillars hide you." }
     }
   },
   "points": [

@@ -1,4 +1,4 @@
-// The Glowroot Caverns' loading picture (img/loading/glowroot.webp) from the game itself: a dev server, a hero walked
+// The Glowroot Caverns' first loading picture (2026-12-04; replaced by tools/region-shots.mjs -> img/regions/glowroot.webp, #263) from the game itself: a dev server, a hero walked
 // into the glowing grove, the HUD hidden, one picture at 1672 x 941 (the size of the other loading pictures).
 //   node prototypes/oathwild/tests/ui/glowroot-loading.mjs [--base http://localhost:8401] [--room glowroot-grove]
 import { fileURLToPath } from 'node:url';

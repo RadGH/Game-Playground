@@ -177,6 +177,7 @@ app.fight = async pid => {
 // ------------------------------------------------------------------ battle
 async function startBattle({ band, partyId = null, kind = 'reavers', terrain = 'meadow', seed = 1 }) {
   stopModes(); app.mode = 'loading'; app.pause(false);
+  renderer.shadowMap.enabled = false;   // the map view turns shadows on for desktop; the battle measured its 600 soldiers without them
   screens.loading('Laying out the field', 0);
   battle = await createBattlePlay(app, { band, partyId, terrain, seed, progress: (t, p) => screens.loading(t, p) });
   battle.kind = kind;

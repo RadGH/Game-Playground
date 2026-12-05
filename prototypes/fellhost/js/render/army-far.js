@@ -117,7 +117,7 @@ export function createFarTier(imp, capacity, time) {
         if (c.a < 0.5) discard;
         float m = texture2D(uMask, vUv).r;
         float L = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-        vec3 col = mix(c.rgb, vTint.rgb * (0.3 + L * 1.7), m * 0.9);
+        vec3 col = mix(c.rgb, vTint.rgb * (0.45 + L * 2.1), m * 0.9);
         col = mix(col, vec3(0.07, 0.055, 0.05), clamp(charOrFire, 0.0, 1.0) * 0.85);
         gl_FragColor = vec4(col * uLight, 1.0);
         #include <colorspace_fragment>

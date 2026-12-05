@@ -360,6 +360,22 @@ chunks (one tier lighter than the chunk: up to four chunks round the camera each
 than the cover reaches draws none), Oathwild (`render/grass.js` on its splat maps and height grid, its ground painted
 under the plants; `?oldgrass=1` = the old tuft circle).
 
+**K11 numbers** (2026-12-05, this PC's RTX 3080 Ti, shared with other helpers; `tests/groundcover-proof.mjs` →
+`shots/groundcover/` + `proof.json`; Oathwild: `prototypes/oathwild/tests/ui/grass-look.mjs` → its `shots/groundcover/`).
+Time to draw one frame, the graphics card waited for (old blade field / tuft circle → ground cover):
+
+| Where | High | Medium | Low | Phone-sized Low |
+|---|---|---|---|---|
+| Biome Kit page, meadow from the ground | 6.9 → 5.8 ms | 5.5 → 5.4 | 4.6 → 4.5 | 4.2 → 4.3 |
+| Oathwild meadow at the game camera (world pass) | 10.8 → 11.1 | — | — | 11.5 → 10.4 |
+| Oathwild forest edge / wide view | 9.2 → 9.9 / 11.3 → 11.2 | — | — | 5.4 → 5.9 / 8.7 → 8.3 |
+| Planet Kit on foot (desktop Medium, into town) | — | 11.5 → 12.8 | — | no cover on Low (as before) |
+
+Draws: +2 to +3 (3–4 of the 8 wedges in view). The ring check on the screen (plants only, from a 9 m rise, fall over
+6 m spans as a share of the peak): old field Medium 9.2 %/m (gone by 48 m), Low 12.9 % (gone by 28 m); ground cover
+Medium 4.8 % (thins at 66 m), Low 5.1 % (thins at 46 m) — and the ground under it is painted, so nothing ends in a line.
+Not measured: a physical phone (the phone-sized page runs on this PC's card) — measure on an iPhone before trusting Low.
+
 **Larkfield (on hold — not touched).** Its steps when it is picked up again: (1) in its 3D ground view, replace its grass
 with `createGroundCover` and a site from its own height grid and field mask (`gcSite` returns 0 on tilled soil, paths,
 yards and buildings; rows = `coverRows(['meadow', 'lush', 'wet'])` for pasture, garden edges and the pond); (2) call

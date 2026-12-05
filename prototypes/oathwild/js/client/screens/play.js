@@ -194,6 +194,9 @@ export async function show(app, { enter = null } = {}) {
   }
   if (app.ws?.dg && W.dungeon?.kit) dungeonSync(app.ws.dg);
   offs.push(app.on('wstate', m => { wxSent = m.time ?? null; if (m.time != null) wxClock = { t: m.time, at: performance.now() }; chapterCheck(); }));
+  // the world state that came with the join (before this screen listened): the chapter you arrive in, so the next one
+  // to open is told as a NEW chapter, not taken for where you arrived (#264 check)
+  if (app.ws?.quests) chapterCheck();
   const onSnap = m => {
     const now = performance.now() / 1000;
     const off = m.wt - now;

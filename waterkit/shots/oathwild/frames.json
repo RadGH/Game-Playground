@@ -1,5 +1,5 @@
 {
- "when": "2026-12-04T20:15:38.340Z",
+ "when": "2026-12-05T04:05:06.555Z",
  "spots": [
   {
    "g": "fast",
@@ -21,71 +21,71 @@
    "spots": [
     {
      "g": "fast",
-     "frames": 425,
-     "median": 11.9,
-     "p95": 17.8,
-     "worst": 144,
+     "frames": 480,
+     "median": 9.9,
+     "p95": 15.5,
+     "worst": 127,
      "calls": 1,
      "triangles": 1
     },
     {
      "g": "slow",
-     "frames": 191,
-     "median": 30.9,
-     "p95": 38.3,
-     "worst": 46,
-     "calls": 1,
-     "triangles": 1
-    }
-   ],
-   "newPrograms": 1,
-   "errors": [],
-   "median": 21.4
-  },
-  "kit-desktop": {
-   "spots": [
-    {
-     "g": "fast",
-     "frames": 328,
-     "median": 15.7,
-     "p95": 26.5,
-     "worst": 185,
-     "calls": 1,
-     "triangles": 1
-    },
-    {
-     "g": "slow",
-     "frames": 174,
-     "median": 31.2,
-     "p95": 55.2,
-     "worst": 174,
+     "frames": 241,
+     "median": 24.3,
+     "p95": 29.9,
+     "worst": 36,
      "calls": 1,
      "triangles": 1
     }
    ],
    "newPrograms": 0,
    "errors": [],
-   "median": 23.4
+   "median": 17.1
+  },
+  "kit-desktop": {
+   "spots": [
+    {
+     "g": "fast",
+     "frames": 552,
+     "median": 9.4,
+     "p95": 12.3,
+     "worst": 154,
+     "calls": 1,
+     "triangles": 1
+    },
+    {
+     "g": "slow",
+     "frames": 245,
+     "median": 24.2,
+     "p95": 27.9,
+     "worst": 35,
+     "calls": 1,
+     "triangles": 1
+    }
+   ],
+   "newPrograms": 0,
+   "errors": [],
+   "median": 16.8
   },
   "old-phone": {
    "spots": [
     {
      "g": "fast",
-     "frames": 1716,
-     "median": 3.4,
-     "p95": 4.5,
-     "worst": 7,
+     "frames": 1800,
+     "median": 3.2,
+     "p95": 4.4,
+     "worst": 15,
      "calls": 63,
-     "triangles": 268696
+     "triangles": 268924
     },
     {
      "g": "slow",
-     "frames": 565,
-     "median": 10.4,
-     "p95": 12.7,
-     "worst": 18,
-     "calls": 186,
-     "triangles": 663730
+     "frames": 553,
+     "median": 10.6,
+     "p95": 12.8,
+     "worst": 19,
+     "calls": 188,
+     "triangles": 667820
     }
    ],
    "newPrograms": 0,
@@ -96,26 +96,26 @@
    "spots": [
     {
      "g": "fast",
-     "frames": 987,
-     "median": 5.9,
-     "p95": 8.2,
-     "worst": 23,
+     "frames": 1913,
+     "median": 3,
+     "p95": 3.8,
+     "worst": 7,
      "calls": 63,
-     "triangles": 287276
+     "triangles": 278432
     },
     {
      "g": "slow",
-     "frames": 486,
-     "median": 11.4,
-     "p95": 17.9,
-     "worst": 43,
-     "calls": 186,
-     "triangles": 662624
+     "frames": 570,
+     "median": 10.2,
+     "p95": 13.1,
+     "worst": 18,
+     "calls": 187,
+     "triangles": 667990
     }
    ],
    "newPrograms": 0,
    "errors": [],
-   "median": 8.7
+   "median": 6.6
   }
  }
 }

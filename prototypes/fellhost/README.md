@@ -121,6 +121,16 @@ wounded heal over days. Saves on the device and to the account while signed in (
 | `tech.html`, `js/tech/tech.js` | The army tech page |
 | `tools/measure-army.mjs` | Measures 200 / 600 / 1,200 / 2,000 soldiers on desktop and phone-sized pages |
 
+## Round F1 (owner feedback)
+
+**Roads (F1.1):** roads now join every town over the land — planned by Net Kit (`netkit/js/roads.js` routing over the
+map's own heights, the lake walled off; town ↔ town = road, village links + the loop = track) and drawn as wide painted
+ribbons (light packed earth, darker worn edges, cart ruts). One or two rivers run from the map edge down to the lake;
+every place a road meets one is a Net Kit crossing (a timber / covered / stone bridge by the nearest town's building
+culture, or a ford with stepping stones on a track over shallow water). Riding on a road is 1.35× (off-road rivers 0.5×),
+for you and the bands. Data: `map.roads` / `map.rivers` / `map.crossings` (js/sim/overworld.js, pure + seeded, ~6 KB
+a map); tests `tests/roads.test.mjs`; pictures `shots/f1/`.
+
 ## Tests
 
 - `node --test prototypes/fellhost/tests/` — battle sim: rank slots, determinism (same seed + orders → same battle),

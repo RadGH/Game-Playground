@@ -18,7 +18,8 @@ test('the land comes from the seed: same seed = same map, another seed = another
   for (let i = 0; i < a.towns.length; i++) for (let j = i + 1; j < a.towns.length; j++) assert.ok(Math.hypot(a.towns[i].x - a.towns[j].x, a.towns[i].z - a.towns[j].z) > 40, 'towns are spread out');
   // every town is on the road network, which joins them all
   const seen = new Set([a.towns[0].id]); let grew = true;
-  while (grew) { grew = false; for (const r of a.roads) { if (seen.has(r.a) !== seen.has(r.b)) { seen.add(r.a); seen.add(r.b); grew = true; } } }
+  const on = new Set();                                     // roads reached (a road may end ON another road: a junction)
+  while (grew) { grew = false; for (const r of a.roads) { if (on.has(r.id)) continue; if (seen.has(r.a) || seen.has(r.b) || on.has(r.ja) || on.has(r.jb) || a.roads.some(o => on.has(o.id) && (o.ja === r.id || o.jb === r.id))) { on.add(r.id); if (r.a) seen.add(r.a); if (r.b) seen.add(r.b); grew = true; } } }
   assert.equal(seen.size, a.towns.length, 'roads join every town');
   assert.ok(Number.isFinite(heightAt(a, 0, 0)));
   assert.ok(heightAt(a, a.lake.x, a.lake.z) < 0, 'the lake bed dips');

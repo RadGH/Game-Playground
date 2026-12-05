@@ -19,6 +19,7 @@ test('the server address: this host on 8690 (http) / 8691 (https), ?server= wins
   assert.equal(serverUrl({ protocol: 'http:', hostname: 'localhost', search: '' }), 'ws://localhost:8690/ws');
   assert.equal(serverUrl({ protocol: 'https:', hostname: '192.168.1.111', search: '' }), 'wss://192.168.1.111:8691/ws');
   assert.equal(serverUrl({ protocol: 'http:', hostname: 'x', search: '?server=ws://h:1/ws' }), 'ws://h:1/ws');
+  assert.equal(serverUrl({ protocol: 'https:', hostname: 'games.radgh.com', host: 'games.radgh.com', search: '' }), 'wss://games.radgh.com/ws/fellhost');
 });
 
 test('every class ability maps onto a spell the server knows', () => {

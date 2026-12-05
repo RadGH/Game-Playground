@@ -11,12 +11,13 @@ import { worldMap, clockText } from '../sim/overworld.js';
 import { pickField, applyBattle } from '../sim/company.js';
 import { tally } from '../sim/field.js';
 
-/** The game server for this page: ?server=… wins; else this host, port 8690 (http pages) / 8691 (https pages). */
+/** The game server for this page: ?server=… wins; the live site goes through its own address (Caddy passes
+ *  wss://games.radgh.com/ws/fellhost to the server on the RGS droplet); else this host, port 8690 (http pages) / 8691 (https pages). */
 export function serverUrl(loc = location, params = new URLSearchParams(loc.search)) {
   const s = params.get('server'); if (s) return s;
+  if (/(^|\.)games\.radgh\.com$/.test(loc.hostname || '')) return `wss://${loc.host || loc.hostname}/ws/fellhost`;
   const secure = loc.protocol === 'https:';
   return `${secure ? 'wss' : 'ws'}://${loc.hostname || 'localhost'}:${secure ? 8691 : 8690}/ws`;
-  // TODO (going live): the public address will be wss://fellhost.games.radgh.com/ws (docs/NETCODE.md)
 }
 
 export function createOnline(app) {

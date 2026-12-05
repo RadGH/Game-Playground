@@ -2,6 +2,8 @@
 // browser (one heavy job): page A makes a company and a quick-battle room, page B joins it by the invite link, both see
 // the seats, A starts, both pages draw the same battle; then a shared-map room where they see each other ride.
 // Zero console errors.   node prototypes/fellhost/tools/check-online.mjs [--phone] [--port 8690]
+// Against the LIVE server (no local server started; the page picks its own address):
+//   node prototypes/fellhost/tools/check-online.mjs --remote https://games.radgh.com/playground/prototypes/fellhost/index.html
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -9,13 +11,14 @@ import { fileURLToPath } from 'node:url';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const PORT = +arg('port', 8690), phone = process.argv.includes('--phone');
-const base = arg('base', 'http://localhost:8401/prototypes/fellhost/index.html') + `?server=ws://localhost:${PORT}/ws`;
+const remote = arg('remote', null);
+const base = remote ? remote + (remote.includes('?') ? '&' : '?') + 'live=1' : arg('base', 'http://localhost:8401/prototypes/fellhost/index.html') + `?server=ws://localhost:${PORT}/ws`;
 const OUT = new URL('../shots/online/', import.meta.url); mkdirSync(OUT, { recursive: true });
 const IGNORE = [/api\/(report|inbox)/, /Failed to load resource/, /rgs\.|games\.radgh\.com/];
 const serverDir = fileURLToPath(new URL('..', import.meta.url));
 
-const server = spawn(process.execPath, ['server/main.mjs', '--port', String(PORT), '--build', 'test', '--host', '127.0.0.1'], { cwd: serverDir, stdio: ['ignore', 'pipe', 'pipe'] });
-await new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('server did not start')), 15000); server.stdout.on('data', d => { if (/listen|ws|8690|ready/i.test(String(d))) { clearTimeout(t); res(); } }); server.on('exit', c => rej(new Error('server exited ' + c))); });
+const server = remote ? null : spawn(process.execPath, ['server/main.mjs', '--port', String(PORT), '--build', 'test', '--host', '127.0.0.1'], { cwd: serverDir, stdio: ['ignore', 'pipe', 'pipe'] });
+if (server) await new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('server did not start')), 15000); server.stdout.on('data', d => { if (/listen|ws|8690|ready/i.test(String(d))) { clearTimeout(t); res(); } }); server.on('exit', c => rej(new Error('server exited ' + c))); });
 const rec = { steps: [] };
 const step = (k, v = true) => { rec.steps.push([k, v]); console.log(k, typeof v === 'object' ? JSON.stringify(v) : v); };
 const b = await chromium.launch({ args: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] });
@@ -83,5 +86,5 @@ try {
   await shot(A, '04-shared-map'); await shot(B, '04-shared-map');
   rec.errors = Object.fromEntries(pages.map(P => [P.who, P.errors]));
   console.log('errors', JSON.stringify(rec.errors));
-} finally { await b.close(); server.kill(); }
-writeFileSync(new URL(`check${phone ? '-phone' : ''}.json`, OUT), JSON.stringify(rec, null, 1));
+} finally { await b.close(); server?.kill(); }
+writeFileSync(new URL(`check${remote ? '-live' : ''}${phone ? '-phone' : ''}.json`, OUT), JSON.stringify(rec, null, 1));

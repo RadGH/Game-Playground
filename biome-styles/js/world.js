@@ -26,6 +26,9 @@ export const MOODS = {
   glow: { top: '#5a8cc0', sky: '#8fb9d8', fog: '#a7c6d8', hemi: 1.35, sun: 2.2, sunC: '#fff2dc', near: 160, far: 620, ground: '#3e5a3a' },
 };
 
+// K11 ground cover (Biome Kit: painted plants out to 80–150 m, ground painted under them); ?cover=0 = the old blade field
+const COVER = typeof location === 'undefined' || new URLSearchParams(location.search).get('cover') !== '0';
+
 // the land: the Biome Kit page's rolling ground (each biome's `relief` scales it)
 export const groundFn = amp => (x, z) => amp * (3 * Math.sin(x * 0.035 + 1.3) * Math.cos(z * 0.028 - 0.4) + 1.4 * Math.sin(x * 0.085 + z * 0.06) + 0.45 * Math.sin(x * 0.21 - z * 0.17));
 
@@ -130,7 +133,7 @@ export function createWorld(renderer) {
       const cells = REGION_BIOMES.map((id, i) => ({ id, x: (i % 2 ? 1 : -1) * 55, z: (i < 2 ? -1 : 1) * 55 }));
       const biomeAt = (x, z) => { let b = cells[0], d = Infinity; for (const c of cells) { const dd = (c.x - x) ** 2 + (c.z - z) ** 2; if (dd < d) { d = dd; b = c; } } return b.id; };
       plan = planRegion({ biomeAt, bounds: [-REGION / 2, -REGION / 2, REGION / 2, REGION / 2], seed, groundAt, density: 0.85, blend: 12 });
-      group = await buildBiome(plan, { quality, wind, groundAt, biomeAt, groundSize: REGION + 80 });
+      group = await buildBiome(plan, { quality, wind, groundAt, biomeAt, groundSize: REGION + 80, cover: COVER });
       mood = 'clear';
     } else {
       const B = getBiome(biome); groundAt = groundFn(B.relief ?? 1);
@@ -145,7 +148,7 @@ export function createWorld(renderer) {
         avoid = (x, z) => { if (Math.abs(z - 52) > 30) return false; const n = R.near(x, z); return n.d < n.half + 1.2; };
       }
       plan = planBiome(biome, { size: 140, seed, groundAt, avoid });
-      group = await buildBiome(plan, { quality, wind, groundAt, groundSize: 220, avoid });
+      group = await buildBiome(plan, { quality, wind, groundAt, groundSize: 220, avoid, cover: COVER });
       if (R) { W.river = await buildRiverPreview({ path, width: RIVER_W, style, biome, groundAt, near: R.near, quality, wind, seed }); group.add(W.river.group); }
       mood = plan.mood;
     }
@@ -198,7 +201,7 @@ export function createWorld(renderer) {
     if (S.flash > 0) { skyU.uTop.value.lerp(_c.set('#e8eeff'), S.flash * 0.6); skyU.uHorizon.value.lerp(_c.set('#e8eeff'), S.flash * 0.5); }
     tickGrass(wind, t);
     W.river?.update(t, { rain: wx.cond?.rain ?? 0, wind: Math.min(1.2, wx.cond?.wind ?? 0.3), sky: skyU.uHorizon.value });
-    W.group?.userData?.grass?.update(gcam.position);
+    W.group?.userData?.grass?.update(gcam.position, camera);
     sky.position.copy(camera.position);
     skyU.uTime.value = t;
   };

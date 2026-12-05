@@ -1,6 +1,6 @@
 // Biome Kit — the data files, loaded once (fetch in a browser, the file system in node — the Tree Kit's way).
 // Pure: no three.js, no DOM.
-async function load(file) {
+export async function load(file) {
   if (typeof process !== 'undefined' && process.versions?.node && typeof window === 'undefined') {
     const fs = await import('node:fs');
     return JSON.parse(fs.readFileSync(file, 'utf8'));

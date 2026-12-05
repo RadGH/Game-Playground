@@ -1,0 +1,107 @@
+{
+ "steps": [
+  [
+   "room made",
+   "XSQP"
+  ],
+  [
+   "both seated",
+   {
+    "a": {
+     "code": "XSQP",
+     "mode": "skirmish",
+     "phase": "lobby",
+     "seats": 2,
+     "you": "p1",
+     "host": "p1"
+    },
+    "b": {
+     "code": "XSQP",
+     "mode": "skirmish",
+     "phase": "lobby",
+     "seats": 2,
+     "you": "p2",
+     "host": "p1"
+    }
+   }
+  ],
+  [
+   "battle on both pages, load ms",
+   17415
+  ],
+  [
+   "same battle",
+   {
+    "aSoldiers": 304,
+    "bSoldiers": 304,
+    "aTime": 24,
+    "bTime": 24,
+    "aYours": 150,
+    "bYours": 150,
+    "aFoes": 129,
+    "bFoes": 129
+   }
+  ],
+  [
+   "ticks + hashes",
+   {
+    "ta": 477,
+    "tb": 477,
+    "same": true
+   }
+  ],
+  [
+   "shared map",
+   {
+    "a": {
+     "status": "online",
+     "room": {
+      "code": "TGYS",
+      "mode": "world",
+      "phase": "play",
+      "seats": 2,
+      "you": "p1",
+      "host": "p1"
+     },
+     "world": {
+      "you": {
+       "x": -93.3,
+       "z": -26.9,
+       "busy": false
+      },
+      "players": 1,
+      "parties": 1,
+      "clock": "Day 2, 07:00"
+     },
+     "battle": false
+    },
+    "b": {
+     "status": "online",
+     "room": {
+      "code": "TGYS",
+      "mode": "world",
+      "phase": "play",
+      "seats": 2,
+      "you": "p2",
+      "host": "p1"
+     },
+     "world": {
+      "you": {
+       "x": -216.6,
+       "z": 67.4,
+       "busy": false
+      },
+      "players": 1,
+      "parties": 2,
+      "clock": "Day 2, 07:00"
+     },
+     "battle": false
+    }
+   }
+  ]
+ ],
+ "errors": {
+  "a": [],
+  "b": []
+ }
+}

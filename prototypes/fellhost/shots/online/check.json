@@ -2,13 +2,13 @@
  "steps": [
   [
    "room made",
-   "VZTK"
+   "HXBP"
   ],
   [
    "both seated",
    {
     "a": {
-     "code": "VZTK",
+     "code": "HXBP",
      "mode": "skirmish",
      "phase": "lobby",
      "seats": 2,
@@ -16,7 +16,7 @@
      "host": "p1"
     },
     "b": {
-     "code": "VZTK",
+     "code": "HXBP",
      "mode": "skirmish",
      "phase": "lobby",
      "seats": 2,
@@ -27,27 +27,27 @@
   ],
   [
    "battle on both pages, load ms",
-   24032
+   16544
   ],
   [
    "same battle",
    {
     "aSoldiers": 304,
     "bSoldiers": 304,
-    "aTime": 25,
-    "bTime": 25,
-    "aYours": 149,
-    "bYours": 149,
-    "aFoes": 129,
-    "bFoes": 129
+    "aTime": 23,
+    "bTime": 23,
+    "aYours": 150,
+    "bYours": 150,
+    "aFoes": 128,
+    "bFoes": 128
    }
   ],
   [
    "ticks + hashes",
    {
-    "ta": 501,
-    "tb": 501,
-    "same": true
+    "ta": 457,
+    "tb": 460,
+    "same": "different ticks"
    }
   ],
   [
@@ -56,7 +56,7 @@
     "a": {
      "status": "online",
      "room": {
-      "code": "AHJF",
+      "code": "NVCW",
       "mode": "world",
       "phase": "play",
       "seats": 2,
@@ -65,20 +65,20 @@
      },
      "world": {
       "you": {
-       "x": 216.8,
-       "z": 9.6,
+       "x": -260.2,
+       "z": 195.1,
        "busy": false
       },
       "players": 1,
-      "parties": 3,
-      "clock": "Day 2, 18:36"
+      "parties": 0,
+      "clock": "Day 2, 20:00"
      },
      "battle": false
     },
     "b": {
      "status": "online",
      "room": {
-      "code": "AHJF",
+      "code": "NVCW",
       "mode": "world",
       "phase": "play",
       "seats": 2,
@@ -87,13 +87,13 @@
      },
      "world": {
       "you": {
-       "x": 103,
-       "z": 45,
+       "x": -177.2,
+       "z": 160.6,
        "busy": false
       },
       "players": 1,
-      "parties": 4,
-      "clock": "Day 2, 18:36"
+      "parties": 0,
+      "clock": "Day 2, 20:00"
      },
      "battle": false
     }

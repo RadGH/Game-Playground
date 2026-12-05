@@ -40,7 +40,11 @@ for (const dev of devices) {
   await page.evaluate(() => window.planetEye.foot.log(true));
   await stage('step-out', async () => ({ ok: await page.evaluate(() => window.planetEye.foot.leave()) }));
   for (let k = 0; k < 40; k++) { if (await page.evaluate(() => window.planetEye.foot.state()?.hero)) break; await page.waitForTimeout(500); }
-  await page.waitForTimeout(1500);
+  // the step-out walk down the gangway (~4 s) before the controls are ours
+  for (let k = 0; k < 40; k++) { if (!(await page.evaluate(() => window.planetEye.foot.state()?.busy))) break; await page.waitForTimeout(250); }
+  await page.waitForTimeout(500);
+  // where the gangway put us down: we come back here to board
+  const exitDir = await page.evaluate(() => { const p = window.planetEye.foot.state().pos, l = Math.hypot(...p); return p.map(v => v / l); });
   const town = await page.evaluate(() => window.planetEye.town());
   // walk into the town: measure frame times on the way
   await stage('into-town', async () => {
@@ -72,7 +76,7 @@ for (const dev of devices) {
   // back to the ship, board, take off
   const ship = await page.evaluate(() => { const s = window.planetEye.state().ship; return s; });
   const shipDir = await page.evaluate(() => { const p = window.planetEye.shipPos?.(); return p; });
-  await stage('back-to-ship', async () => { const side = offset(shipDir, [0, 1, 0], 40); await page.evaluate(d => window.planetEye.foot.place(d), side); await page.waitForTimeout(2500); return walkTo(shipDir, { near: 4, max: 120 }); });
+  await stage('back-to-ship', async () => { const side = offset(exitDir, [0, 1, 0], 30); await page.evaluate(d => window.planetEye.foot.place(d), side); await page.waitForTimeout(2500); return walkTo(exitDir, { near: 1.5, max: 120 }); });   // (to the gangway's foot)   // (the hull is solid now: 6.5 m from its middle is beside it)
   await stage('board', async () => ({ ok: await page.evaluate(() => window.planetEye.foot.board()) }));
   await stage('take-off', async () => { await page.evaluate(() => window.planetEye.ship({ autopilot: 'orbit' })); await page.waitForTimeout(12000); const h = await page.evaluate(() => window.planetEye.state().ship); return { alt: Math.round(h.alt), speed: Math.round(h.speed) }; });
   void ship;

@@ -1,16 +1,33 @@
 # Planet Kit — one seamless planet, from your feet to orbit
 
-**Status:** experiment, M5 built (2026-12-05): Tellmor and its moon Ossel, seamless from 2 m to orbit (M1), a painted
-skyship (M2), the kits at ground level (M3, M3.5), on foot as a Tabard traveller (M4), and now **playing together**: make
-a room, share its code / link / QR, and fly, land and walk with the others — their ships and travellers drawn smoothly,
-on one shared world clock, with no time speed-up in a room (the owner's rule) and the **cruise drive** taking the
-autopilot to Ossel in ~42 minutes instead of ~7 hours. Plan for all of it: [PLAN.md](PLAN.md).
-**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/). For rooms,
-start the room server first: `node planetkit/server/server.mjs` (ports 8700 ws / 8701 wss; local only, not deployed).
-**Next:** M6 — polish and look (PLAN.md §3).
-**Parked:** M6 (PLAN.md §3); open: the desktop near-ground cost (~11 ms, not under 9), no climb / board animation, the room
-server has no package.json of its own yet (it borrows Oathwild's `ws`), no reconnect by itself, the fingerprint covers
-the generator only. Not a game yet: no ☰ menu, What's new or accounts on purpose.
+**Status:** experiment, M6 built (2026-12-05) — all six milestones of PLAN.md: Tellmor and its moon Ossel, seamless from
+2 m to orbit (M1); a painted skyship to orbit and the moon (M2, with the cruise drive); the kits at ground level — forests,
+rivers, streams, lakes, roads, bridges, towns, castles, townsfolk (M3, M3.5); on foot as a Tabard traveller down the
+ship's gangway, on exactly the drawn ground, swimming, on Ossel too (M4); rooms to play together (M5); and the look and
+polish pass — painterly sunsets and nights, half-size clouds, town lights and lamps, calmer sea foam, forest groves,
+a lighter near ground (M6). Plan: [PLAN.md](PLAN.md).
+**Play:** http://localhost:8401/planetkit/ on this PC (phone on the LAN: http://192.168.1.111:8401/planetkit/); rooms need
+`node planetkit/server/server.mjs` running (ports 8700 / 8701; local only, not deployed). How to try it: just below.
+**Next:** the owner's call — a game on top of it, a deployed room server, or more look (cloud shadows, taller clouds).
+**Parked:** the desktop pad at ~9.6 ms (not quite under 9), cloud shadows / cumulus, street lamps on the House Kit's own
+lantern spots, the other players' gangways, a "shorter trips" world setting. Not a game yet: no ☰ menu, What's new or
+accounts on purpose.
+
+## How to try it
+
+1. Open **http://localhost:8401/planetkit/** on this PC (a phone on the same network: **http://192.168.1.111:8401/planetkit/**).
+   The first view takes a few seconds; you start in the painted ship on the launch pad next to a riverside town.
+2. **Fly:** W / S nose down / up, A / D roll, Q / E turn, Shift / Ctrl engine up / down, Space / C lift; on a phone the
+   stick steers, the slider is the engine and **Lift** rises. In the side panel: **Take me to orbit**, **Take me to the
+   moon** (the cruise drive, ~40 minutes; alone you can speed time up with , and .), **Land here**.
+3. **On foot:** when landed press **Step out** (or F): the ramp comes down and your traveller walks out. W A S D walk,
+   Shift runs, Space jumps, drag to look; on a phone the stick walks with **Jump** / **Run** buttons. Walk into the
+   town, over the stone bridge, into the river or the sea (you wade, then swim). Back at the ship press **Board the ship**.
+4. **Together:** start the room server once in Git Bash: `cd /d/playground/playground && node planetkit/server/server.mjs`.
+   In the side panel **Play together → Make a room**; on the other device scan the QR or open the invite link (or type
+   the 4-letter code and **Join**). You see each other's ships and travellers; time runs at normal speed in a room.
+5. **Look around:** the **Free camera** (W A S D, Q / E down / up, drag to look), the time-of-day slider and the cloud
+   slider in the side panel; the quality buttons (Low / Medium / High).
 
 Owner, 2026-12-04: *"set up an experiment … a truly seamless transition from ground, atmosphere, low orbit, space. Like
 No Man's Sky and Kerbal Space Program. No current plan for a game using this system, but it's something I want to nail
@@ -81,6 +98,100 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
   a cool moonlight fill and a faint night sky instead of black.
 - **Water:** the ship splashes down, floats and bobs on a gentle swell, and takes off from the water (`js/sim/env.js`).
 
+## Look (M6, 2026-12-05)
+
+- **Clouds at half size** (`js/sky.js` createClouds, `js/shaders.js` CLOUD_COMP_*): each shell is painted into its own
+  half-size picture just before it is due in the frame (from the composite's `onBeforeRender`, a frame inside the frame
+  as three's Reflector does), and a full-screen pass lays it back with the shell's own depth worked out per pixel (the
+  view ray met with the shell's sphere), so mountains, trees and the ship in front of a cloud still hide it pixel-sharp.
+  The cloud shader also skips the shell's far side behind the planet before any noise (it used to be paid in full and
+  thrown away by the depth test: half the screen at the pad). `?halfclouds=0` draws them straight in. The shell mesh stands a little outside its
+  sphere and each pixel finds where its ray meets the TRUE sphere (the flat triangles used to sag up to ~130 m inside
+  it, which showed as steps along the deck's edge when flying just above it); at least 64 cells a face
+  (`?cloudGrid=N` sets it exactly). From above a shell there are two pictures (its near side, and its far side past the
+  planet's edge, each with its own depth — one picture for both painted far-side clouds onto the ground in half-size
+  steps along the horizon). Desktop, clouds on − off (`m6cost`, median of 3; the machine was shared, so ±0.2 ms): before
+  pad 0.3–1.6 ms, 3 km 1.0–1.3, 150 km 0.3–0.5 → after pad 0.0–0.3 (within the noise), 3 km 0.4–0.6, 150 km 0.2–0.33.
+- **Painterly sky and clouds** (still the physical air underneath, graded): `duskGrade` (in ATMO) warms the low air on
+  the sun's side at sunset, puts a rose band above it and a violet-blue opposite — the sky, the ground's haze, the
+  forest clumps and the clouds all go through it, so the horizon stays one colour. Clouds: lit undersides and a gold
+  rim at dusk, a rose-orange afterglow for a while after sunset (no dark cut-outs over a sunset), relief on a deck seen
+  from above (heaps brighter, hollows darker), and at night a navy cloud whose thin edges the moon lights silver. The
+  night sky is a deep blue, lighter at the horizon, brighter under a full moon, with a soft halo round the moon
+  (`uMoonDir` / `uMoonL` in the shared air uniforms, set by the sky each frame from the moon's place and phase).
+- **Town lights** (`js/towns.js`): every window its own warm colour (candle orange … pale lamp yellow) and brightness,
+  a slow flicker; street lamps (`townLamps(plan)`: one lantern glow in front of about every other house, dusk to dawn)
+  from ~100 m out to ~4 km, where the House Kit's own lanterns take over close up; from orbit each town is a soft warm
+  glow (core + wide halo) sized by its people, not a dot.
+- **Near sea** (`js/sea.js` planetWater, no Water Kit change): crest foam from three turned noise layers (the kit's one
+  square-grid noise showed as small square blocks close up), and specular anti-aliasing (the highlight widens by how
+  much the ripple normal changes across a pixel, a little with distance) — the sun's path on the water is a band of
+  glints, not 1-pixel dots. Rivers (`js/lines.js`) wear the same wrapper.
+- **Far forest** (`js/forest.js`): groves and clearings from one planet-wide noise (`groveAt`, the same for every ring),
+  sizes that vary a lot (a few big crowns), each grove its own tint, and three crown shapes from the clump's own numbers
+  (round, pointed, broad and lumpy, each lobed and leaning its own way) — no new data per clump; ~23 % fewer clumps.
+- Pictures (before / after, same views): `test-results/planetkit/m6/before-*.png` and `after4-*.png` (sky at 6.5, 12,
+  18.3, 19, 23 h from 3 m, 3 km and 150 km; town at night from 150 m to orbit; the near sea into the sun; forest from
+  2, 3 and 8 km).
+- Honest list: the cloud grade is by eye (no Bruneton tables); clouds still have no shadows on the ground and no
+  cumulus impostors (PLAN.md §2.5); on High the two shells each have their own half-size picture (exact depth for
+  each); the street lamps stand where the plan's houses face their street, not on the House Kit's lantern spots (the
+  plan does not carry the props).
+
+## Performance (M6, 2026-12-05)
+
+- **Fewer, bigger ground patches on Medium** (`js/tiers.js`): 64 × 64 squares a patch, split at 0.8 × its size (was 32 ×
+  32 at 1.6), finest level 15 (was 16) — the same 0.45 m finest spacing and the same spacing at every distance (the walker's
+  drawn ground is the very same grid), in less than half the patches: at the pad ~270 chosen, ~90 ground draws on screen (was
+  ~645 and ~200). Patches kept in memory 560 (was 1,500; each is 4× bigger). Low is unchanged.
+- **One set of tree shapes on Medium** (`js/near.js`): the light outer chunks plant the same Tree Kit shapes as the chunks
+  round you, so the shared tree draws halve (91 → 48); a light chunk rebuilt in full keeps its trees (no fade again).
+- **Near-town meshes in 64 m pieces** (was 32 m, `js/towns.js`): half the town draws.
+- **The ground's choice of patches** (`js/lod.js`) makes no new arrays per patch, and on foot it is made again every 1 m
+  walked (was 0.3 m — every 4th frame at a run; the finest patches split 23 m out).
+- **Running into a town**: the stalls were the far crowns (18,000 of them rebuilt from the plans each time a near chunk
+  arrived or faded in: 20–50 ms) and the near ring asking the generator for ~240 chunk heights every 8th frame. Each
+  chunk's crowns are now worked out once and the shared draw is put together by copying (`js/near.js`), and chunk heights
+  are remembered. The Tabard townsfolk bodies are built **ahead** (`js/towns.js`): for the people within 3 × the show
+  distance of you now or 2.5 s from now (your speed and heading), one at a time, warmed and hidden until their person is
+  near; and the real House Kit town starts building earlier the faster you close on it (12 s of approach, up to 6 km more).
+  `?prebuild=0` turns the bodies-ahead off for comparisons.
+- **Fixed:** after the tree pool's frame moved (every 3 km) its trees kept their old places until their kind was rebuilt.
+
+Measured in one session against a copy of the code before these changes (`node planetkit/tools/look.mjs "?" cost`, two runs
+each; the machine shared with other helpers): **desktop pad 10.5–10.7 → 9.5–9.8 ms** (p95 13.0 → 12.2; draws 399 → 226;
+CPU submit 3.4 → 2.1 ms); **phone-sized pad 7.8 → 7.7** (unchanged tier). **Into town** (`tools/walk.mjs`, desktop):
+**15.4 ms (p95 30.2) → 11.5 (p95 12.9)**, in town 13.0 → 12.5; phone-sized 9.4 (p95 13.7) → 8.6 (p95 10.3). First view
+unchanged (~9.8 s desktop). Sweep (`--tag m6perf`): 0 errors, 0 cracks, 0 pop spikes on both (worst step 1.13× / 1.52×);
+desktop 2 m 8.9, 200 m 7.6, 5 km 4.5, 300 km 4.5; phone-sized 7.8, 6.1, 3.2, 2.9.
+**Not reached: under 9 ms at the pad** — ~9.6. Turning parts off shows where the rest is: the shared trees ~1 ms, the ground
+~1 ms, everything else (crowns, grass, props, towns, clouds) 0.1–0.4 ms each. A smaller drawing size (pixel ratio 1.25)
+and fewer air steps on the ground (4) changed nothing, so the frame is bound by draws and vertices, not pixels.
+**Tried, not kept:** one shared draw per Biome Kit prop kind for all chunks (like the trees): the light and full chunks use
+different prop shapes, so little merged, and the shared draws lost their per-chunk culling — 11 more draws, not fewer.
+
+## M6 results (2026-12-05)
+
+Details: "Look (M6)", "Performance (M6)", "On foot: the hatch gangway and the moon", "Multiplayer (M5)" below. Unit tests: 105,
+all passing. Desktop = Medium 1280 × 720, phone-sized = Low 390 × 844; ms with the GPU waited on (adds ~1.5–2 ms); the
+machine was shared with other helpers' jobs, so ±0.5 ms between runs.
+
+| Check | Desktop | Phone-sized |
+|---|---|---|
+| Pad (rainforest) | 9.6–10.3 ms (was 10.5–11), 226 draws (was ~400) | 7.7 ms |
+| Running into the town | 11.7 ms, p95 13.6 (was 18.9, p95 31) | 8.5, p95 10.4 |
+| On the bridge deck | 11.2 | 7.7 |
+| Land near a town 400 km → 60 m | 4.7 → 10.3, 0 cracks, 0 pops | 3.3 → 7.7, 0 cracks, 0 pops |
+| Altitude sweep (look helper, after all changes) | 0 errors, 0 cracks, 0 pops | same |
+| Walk run | 905 m, feet 0 m off the drawn ground, deck 157 m, swim 160 m | 878 m, 0 m off |
+| Flight with the cruise drive | landed on Ossel, 10.2 min | landed, 10.1 min |
+| Ossel walk (`tools/moonwalk.mjs`) | 97.5 m, 0 m off, jump 5.45 m, boarded | same |
+| Two players (`together.mjs`, `together-space.mjs`) | saw each other flying, on foot, in orbit (~2–3 km apart) and on Ossel; 0 errors | — |
+| Errors | 0 everywhere | 0 everywhere |
+
+Pictures (`test-results/planetkit/`): `m6/after4-*.png` (sunsets, nights, town lights, sea, forest), `stepout-*.png`,
+`moonwalk-*.png`, `together-space-*.png`, `m6walk-*.png`, `m6landing-*-strip.png`, `m6flight-*`.
+
 ## What M5 adds (playing together, 2026-12-05)
 
 - **Rooms** (helper: `server/server.mjs` + `server/hub.mjs`, `js/net.js`, `js/netcodec.js`; README "Multiplayer (M5)"
@@ -123,11 +234,11 @@ both devices at 0.02 m/s, 0 errors, 10 minutes of real time each. **Walk run:** 
 and its bridge picture now stands on the deck (`m5walk-desktop-05-on-bridge.png`).
 
 **Honest list:**
-- **Local only:** the room server runs on this PC (`node planetkit/server/server.mjs`); not deployed (as asked). It borrows
-  Oathwild's copy of the `ws` package; it needs its own package.json before it goes anywhere.
+- **Local only:** the room server runs on this PC (`node planetkit/server/server.mjs`); not deployed (as asked). Since M6
+  it has its own `planetkit/server/package.json` (`ws` 8).
 - **The server checks; it does not fly anyone's ship itself.** A changed page could still cheat within the speed limits.
-- **The browser test covered the ground and low flight**; orbit and the moon were covered by the bot soak, not by two
-  browsers.
+- **The browser test covered the ground and low flight**; orbit and the moon: M6's `tools/together-space.mjs` (below,
+  "Multiplayer (M5)").
 - **No reconnect by itself** (joining again with the same code within 60 s gets the same seat).
 - **In a room the trip to Ossel is ~42 minutes of real time** (no speed-up, by the owner's rule); a "shorter trips"
   world setting (moon closer) is planned, not tried.
@@ -187,11 +298,48 @@ streams and lakes `streams-*.png`.
 **Honest list:**
 - **Running into a town costs most** (desktop 18.9 ms, p95 31): the town and its first Tabard townsfolk are being built
   as you arrive. Standing in the town: 13 ms desktop, 8.4 phone-sized.
-- **No climb / board animation** (Tabard has none): you appear beside the ship and vanish into it.
-- **Not run in the browser: stepping out on Ossel** (the code takes the moon's own ground and moving frame; untested).
+- ~~No climb / board animation~~ — M6: the hatch gangway (see "On foot: the hatch gangway and the moon").
+- ~~Not run in the browser: stepping out on Ossel~~ — M6: `tools/moonwalk.mjs`.
 - **The walker never climbs onto anything above 0.55 m** (crates, walls); house floors are inside the house colliders.
 - **Into the sea** the scripted swim stops after 120 s (it swims ~160 m); fine for the check.
 - The desktop pad is still ~11 ms (M3.5); the stand-in trial did not lower it.
+
+## On foot: the hatch gangway and the moon (M6, 2026-12-05)
+
+- **Stepping out** (`js/gangway.js`, pure; drawn by `js/shipmodel.js`, driven by `js/onfoot.js`): the painted hatch door
+  (its own triangles, cut out of the hull mesh at load, so nothing was re-painted) swings open on its hinge, showing a
+  dark doorway in a frame; a telescoping gangway of four steel planks, stowed flat under the hatch step, swings down and
+  slides out until its tip rests on what is under it — the drawn ground, or the water's top when the ship floats
+  (`fitRamp`: ~26° on flat ground, steeper or shallower to reach). Then the traveller walks out of the door, down onto the
+  step and down the planks (the walk clip at 2.1 m/s, feet on the planks' tops) onto the ground — into the water and
+  swimming at sea. ~1.2 s of door and gangway, ~2.5 s of walking; the camera eases from the chase camera round the
+  traveller (in front of them first, behind them at the end) and the controls start only when the walk is done.
+- **Drawn == walked:** one function (`rampY`) gives the walking surface; the planks are placed from the same pose, and
+  `tests/gangway.test.mjs` checks the drawn plank tops against it to 1 mm. While the gangway is down it is a walkable
+  deck for the walker (`walk.js` `deck`), so you can walk back up it onto the step.
+- **The ship is solid now:** the walker walks round its hull (no walking under it), its four feet and the two wing pods.
+- **Boarding:** within 7 m of the ship (or 4 m of the gangway's foot) **Board the ship** walks you to the gangway's foot
+  (round the nose or the tail from the far side; swimming at sea), up the planks and in; the gangway slides in and
+  swings up, the door shuts, and the camera eases back to the chase camera before the ship takes the controls.
+- API: `foot.leave(t)`, `foot.board(onInside)` (the page switches to the ship in `onInside`), `foot.busy`,
+  `foot.finish()` (ends either at once; the page calls it when it leaves walking another way), `foot.gangway` →
+  `{ u, fit }`; ship model `group.userData.setGangway(u, fit)`; `createOnFoot({ …, shipView })`. Page hooks:
+  `planetEye.foot.board()` now resolves once inside; `planetEye.foot.state()` has `busy` and `gangway`;
+  `planetEye.foot.gangway()`.
+- **Check:** `node --test planetkit/tests/gangway.test.mjs`; in the browser `node planetkit/tools/moonwalk.mjs` (step
+  out and board at the launch site and at sea, then on Ossel: step out, walk ~100 m, a standing jump, walk back, board).
+- **The on-foot camera on Ossel was upside down** (it took "up" from the planet's centre through `fly.apply()`); it is now
+  turned from the walker's own body (`onfoot.js`), `fly.state` still filled for the HUD and the streaming.
+
+**Results (2026-12-05, `moonwalk.mjs`, desktop + phone-sized):** both 0 errors. Step-out at the launch site: gangway
+33° / 3.3 m, tip on the ground to 0 mm, ~3.8 s (phone 4.5 s) from the button to the controls; boarded back in ~4.5 s.
+At sea: 26° / 2.8–2.9 m to the water's top, the traveller ends swimming; boarded back from the water. Ossel: step-out,
+97.5 m walked, **feet 0 m off the drawn ground** (188 / 189 metres checked), a standing jump **5.45 m high, 5.2 s in the
+air** (4.2 m/s at 1.63 m/s²: 5.41 m, 5.15 s), walked back and boarded. Pictures: `test-results/planetkit/stepout-*.png`
+(door, swing, planks, walking down, stepped out, boarding, closing, inside; `sea-` the same at sea) and
+`moonwalk-*.png`. Honest: the moon's near side was in night at that hour, so the Ossel pictures are dark (the horizon
+and stars show the camera the right way up); the gangway's planks are plain steel (no treads); the open door has no
+collider (it is above head height off the step); other players' ships do not show the gangway yet.
 
 ## What M3.5 adds (polish, 2026-12-05)
 
@@ -512,6 +660,8 @@ No fal.ai money was spent.
 | `js/drawnground.js` | the ground exactly as drawn (the mesh's own triangles) for feet |
 | `js/walk.js` | walking (pure): speeds, steps, jumps, colliders, decks, wading, swimming |
 | `js/onfoot.js` | on foot on the page: step out / board, the hero, the third-person camera |
+| `js/gangway.js` | the hatch door and telescoping gangway: fit to the ground / water, poses, the walking surface (`rampY`), the step-out path (pure) |
+| `tools/moonwalk.mjs` | browser check: step out / board at the launch site and at sea, walk + jump on Ossel |
 | `js/hero.js` | the player's Tabard body and its clips by speed (helper) |
 | `js/lakes.js` | lakes near the camera, drawn by the Water Kit (helper) |
 | `js/multi.js`, `js/remote.js` | playing together on the page: the room panel, the room's clock, the others' ships and travellers |
@@ -599,20 +749,35 @@ CPU noise (`js/noise.js`) is our own version of Stefan Gustavson's public-domain
 **Start the server** (off by default, like every game server; nothing is saved, rooms live in memory):
 `node planetkit/server/server.mjs` → `ws://<this PC>:8700/ws`. Add `--https-port 8701` for the https pages on the LAN
 (the playground's self-signed certificate in `tools/certs/`). Ports **8700** (ws) / **8701** (wss); 8702 / 8703 kept for
-a stable copy. `GET /healthz` → ok, `GET /status` → rooms, players and bytes per second per player. It borrows the `ws`
-package from Oathwild's `node_modules` (Planet Kit has none of its own).
+a stable copy. `GET /healthz` → ok, `GET /status` → rooms, players and bytes per second per player. It has its own
+`planetkit/server/package.json` (one dependency, `ws` 8): run `npm install` in `planetkit/server` once on a new machine
+(`node_modules` stays out of git; `package-lock.json` is kept). It takes ~1.5 s to start (it builds the planet pass once
+for the world check).
 
 **Rooms:** make a room → a 4-letter code (no I / O); others join by the code, the invite link
 `…/planetkit/?room=CODE` or its QR picture (`net.qrSvg()`, the shared QR helper). Up to 16 players, each with a name and
 a colour. A dropped player keeps their seat for a minute (same id when they come back).
+
+**Dropped connection** (Wi-Fi blip, phone asleep, server restart): the page tries again by itself after 1, 2, 4, 8, then
+every 15 s (up to 30 tries), says hello with the same token, rejoins the same room — the server still holds the seat, so
+it is the same player with the same id — sends its latest state again and is sent everyone whole. The panel shows
+"Reconnecting… (room CODE)" meanwhile (`net.on('reconnecting' | 'reconnected')`, `net.reconnecting`). If the room is
+gone by then, the panel says so.
+
+**A refused state heals by itself:** if the server refuses a state (moved further than its speed allows — e.g. a jump
+whose page stalled before its first state from the new place got out), the page sends the next one whole, and if
+refusals go on for over a second it sends a `reset` (at most every 3.5 s). A reset allows one jump within 10 s.
 
 **The world clock is the server's.** Each room has one sim time (it starts at the host's time when the room is made);
 the moon is where that time puts it, for everyone. **No time speed-up in a room**: the page hides it, the client refuses
 to send it and the server refuses any state that asks for it. Long trips use the cruise drive.
 
 **What is sent:** the seed is not even sent — every page and the server run the same generator, and the first message
-carries the page's **world fingerprint** (heights at 16 fixed directions on Tellmor and Ossel, to the centimetre, plus the
-seeds); a different world is refused with a plain message. After that only players travel: each page sends its own
+carries the page's **world fingerprint** (heights at 16 fixed directions on Tellmor and Ossel, to the centimetre, the
+seeds, and a short summary of the **planet pass**: the number of rivers plus every 8th river's source and width, every
+town's place to ~600 m and its kind, the roads and their length, every lake's level); a different world is refused with
+a plain message. The page reuses the pass it builds at load (`worldFingerprint(BODIES, { makePlanetGen, makeMoonGen,
+pass })`); the server builds its own once at start (`makePlanetPass`, cached). Fingerprints now start `pk2-`. After that only players travel: each page sends its own
 state (ship: body, position, velocity, pose, throttle / lift, landed, afloat; on foot: position, heading, speed, run /
 air / swim / wade) up to 20 times a second, and **only what changed** (whole numbers: cm, cm/s; moves as differences
 from the last one). The server checks each one (known body, inside the world, not faster than anything can go, not
@@ -646,16 +811,35 @@ their speed for at most 0.25 s when a message is late.
 
 **Using it from the page** (`js/net.js`):
 `const net = createNet({ url: defaultUrl(), name, colour, fingerprint: worldFingerprint(BODIES, { makePlanetGen,
-makeMoonGen }).fp, moonState: sys.moonState })` → `await net.create({ st: flight.ship.t })` or `await net.join(code)`
+makeMoonGen, pass }).fp, moonState: sys.moonState })` → `await net.create({ st: flight.ship.t })` or `await net.join(code)`
 (`roomFromUrl()` reads `?room=`) → every frame `net.send(state)`, set `ship.t` from `net.serverTime()`, draw
 `net.others()` (each `{ id, name, colour, tier, state }`, `state.world` planet-centred) and `net.blips` on the map;
 `net.event('boarded')`, `net.on('join' | 'leave' | 'event' | 'error', fn)`, `net.stats` (bytes per second, round trip).
 
-**Tests:** `node --test planetkit/tests/net.test.mjs` (11): the codec, delta rows over a long random flight, drawing
+**Tests:** `node --test planetkit/tests/net.test.mjs` (13): the codec, delta rows over a long random flight, drawing
 between snapshots (halfway, across the moon's sphere, a teleport, the carry-on cap), the tiers, the message checker,
 the hub on a fake clock (rooms, the clock, warp, speed checks, a reset jump, a walker riding along on Ossel, the rates
-per tier, dots), and a real server with two real clients (see each other, warp and a wrong world refused, bandwidth).
+per tier, dots), a real server with two real clients (see each other, warp and a wrong world refused, bandwidth), the
+server dropping a socket mid-room (the page comes back with the same id and both see each other again), a refused jump
+healing by itself, and the fingerprint (a precomputed pass gives the server's text; a moved town, a wider river, a
+raised lake or a missing road is refused).
+
+**Two browsers in space** (`node planetkit/tools/together-space.mjs`, M6, 2026-12-05: desktop page + phone-sized page in
+one room, the page's `planetEye.ship({ teleport })`): **PASS, 0 errors on both pages.**
+- *100 km orbit*, B put there a second after A: each saw the other's ship — A drew B **2.7 km** behind, B drew A **1.9 km**
+  ahead (the gap between the two is the ~120 ms drawing delay at 2.25 km/s). Per player: page 1.4 KB/s down, 0.85 KB/s
+  up (JSON); on the wire 0.36–0.39 KB/s down, 0.32–0.34 KB/s up.
+- *Landed on Ossel 40 m apart*: each saw the other's ship (40 m). Two still ships cost almost nothing: ~0.1 KB/s down,
+  pings only up; on the wire ~20 B/s.
+- *Both stepped out*: each saw the other's traveller (40 m). On the wire 0.16–0.21 KB/s each way.
+- Pictures: `test-results/planetkit/together-space-B-orbit.png`, `-A-orbit.png`, `-A-orbit-back.png`, `-A-moon-ships.png`,
+  `-B-moon-ships.png`, `-A-moon-walking.png`, `-B-moon-walking.png`.
+- Found and fixed on the way: after a jump to Ossel the page stalled for over 2 s loading it, so the server refused its
+  first state from there (the reset's free jump had run out) and a landed ship never changed, so it was never sent again
+  — both players stayed invisible to each other. Now the free jump lasts 10 s and a refused page heals by itself (above).
+- **Seen in the pictures, not fixed (not a network file):** walking on Ossel, the on-foot camera is upside down — stars
+  below the horizon, the traveller head-down (`together-space-*-moon-walking.png`). The orbit pictures are fine. At
+  2 km the other ship in orbit is only a few pixels and its name tag is hard to spot.
 
 **Not yet:** the server does not fly the ships itself (each page runs its own sim and the server checks the result);
-the fingerprint covers the generator, not the planet pass (rivers / towns); public room list; host tools (remove a
-player); the page wiring (lobby, QR box, other ships and travellers drawn) is the next step.
+public room list; host tools (remove a player).

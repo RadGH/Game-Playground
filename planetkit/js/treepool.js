@@ -80,7 +80,9 @@ export function createTreePool({ THREE, wind = null, addFade = null }) {
     }
     fill(kind.meshes, kind, lists);
   }
-  function rebuildAll() { for (const key of kinds.keys()) rebuildKind(key); for (const c of chunks.values()) placeChunk(c); }
+  // (M6: the chunks are placed in the new anchor's frame FIRST, then the shared draws filled — it was the other way round,
+  // so after the anchor moved the trees kept their old places until their kind was next rebuilt)
+  function rebuildAll() { for (const c of chunks.values()) placeChunk(c); for (const key of kinds.keys()) rebuildKind(key); }
   // a chunk's trees (anchor-local matrices); incoming chunks get their own fading draws
   function placeChunk(c) {
     const T = chunkToAnchor(c.F);

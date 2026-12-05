@@ -49,6 +49,25 @@ void atmoMarch(vec3 d, float t0, float t1, out vec3 ins, out vec3 trans) {
   trans = exp(-od);
 }
 
+// (M6) painterly sunset (the physics stays; this grades it): while the sun is near the camera's horizon the low air on
+// the sun's side glows warmer and richer, a rose band sits above it, and the air opposite turns a deep violet-blue.
+// The sky, the ground's haze and the clouds' haze all go through it, so the horizon stays one colour.
+vec3 duskGrade(vec3 col, vec3 d) {
+  vec3 up = normalize(uCamP);
+  float sunH = dot(up, uSun), h = dot(d, up);
+  float inAir = 1.0 - smoothstep((uTop - uR) * 0.5, uTop - uR, length(uCamP) - uR);
+  float dusk = smoothstep(0.32, 0.03, sunH) * smoothstep(-0.18, -0.02, sunH) * inAir;
+  if (dusk < 0.001) return col;
+  vec3 hd = d - up * h, hs = uSun - up * sunH;
+  float side = 0.5 + 0.5 * dot(hd, hs) * inversesqrt(max(dot(hd, hd) * dot(hs, hs), 1e-8));
+  float low = 1.0 - smoothstep(-0.02, 0.35, h);
+  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  vec3 sat = max(mix(vec3(lum), col, 1.0 + 0.35 * dusk), 0.0);                                // richer, never greyer
+  vec3 warm = sat * mix(vec3(1.0), vec3(1.3, 0.92, 0.62), low * side) * mix(vec3(1.0), vec3(1.12, 0.86, 1.08), (1.0 - low) * smoothstep(0.05, 0.6, h) * side * 0.8);
+  warm = mix(warm, warm * vec3(0.78, 0.84, 1.18), (1.0 - side) * 0.6);
+  return mix(col, warm, dusk);
+}
+
 // where the ray from the camera is inside the atmosphere: (t0, t1); t1 < 0 = never. Stops at the ground (sea level).
 vec2 atmoSpan(vec3 d, out float ground) {
   ground = 0.0;
@@ -110,7 +129,7 @@ void main() {
     vec3 dir = world.xyz / max(vDist, 1e-3);
     float g; vec2 sp = atmoSpan(dir, g);
     float t1 = min(sp.y, vDist);
-    if (t1 > sp.x) atmoMarch(dir, sp.x, t1, vIns, vTrans); else { vIns = vec3(0.0); vTrans = vec3(1.0); }
+    if (t1 > sp.x) { atmoMarch(dir, sp.x, t1, vIns, vTrans); vIns = duskGrade(vIns, dir); } else { vIns = vec3(0.0); vTrans = vec3(1.0); }
     vec3 P = uCamP + world.xyz;
     float r = length(P);
     vSunL = sunTrans(max(r - uR, 0.0), dot(P, uSun) / r);
@@ -226,7 +245,8 @@ void main() {
 export const SKY_FS = /* glsl */`
 ${ATMO}
 uniform vec4 uMoon;                // the moon (centre relative to the camera, radius): rays that hit it first stop there
-uniform float uSunSize;
+uniform float uSunSize, uMoonL;
+uniform vec3 uMoonDir;
 varying vec3 vRay;
 void main() {
   vec3 d = normalize(vRay);
@@ -240,7 +260,18 @@ void main() {
   vec3 col = ins;
   // a faint blue night sky inside the air (moonlight and starlight scattered), so the night is dark, not black
   // (only from inside the air: from space it would draw the air's shell as a dim disc)
-  if (t1 > sp.x) { float night = (1.0 - smoothstep(-0.3, 0.05, dot(normalize(uCamP), uSun))) * (1.0 - smoothstep((uTop - uR) * 0.5, uTop - uR, length(uCamP) - uR)); col += vec3(0.006, 0.01, 0.022) * night * (1.4 - max(dot(d, normalize(uCamP)), 0.0)); }
+  if (t1 > sp.x) {
+    vec3 up = normalize(uCamP);
+    float sunH = dot(up, uSun), h = dot(d, up);
+    float inAir = 1.0 - smoothstep((uTop - uR) * 0.5, uTop - uR, length(uCamP) - uR);
+    float night = (1.0 - smoothstep(-0.3, 0.05, sunH)) * inAir;
+    // (M6) a deep blue night, lighter towards the horizon, brighter under a full moon, with a soft halo round the moon
+    float hor = 1.0 - smoothstep(0.0, 0.45, max(h, 0.0));
+    vec3 nb = mix(vec3(0.010, 0.019, 0.055), vec3(0.026, 0.04, 0.085), hor) * (0.45 + 0.8 * uMoonL);
+    nb += vec3(0.06, 0.075, 0.11) * uMoonL * (pow(max(dot(d, uMoonDir), 0.0), 30.0) + 0.25 * pow(max(dot(d, uMoonDir), 0.0), 6.0)) * smoothstep(-0.05, 0.1, dot(uMoonDir, up));
+    col += nb * night;
+    col = duskGrade(col, d);
+  }
   if (ground < 0.5 && moonT > 1e29) {
     // the sun: a disc (reddened by the air it shines through) and a soft glow
     float c = dot(d, uSun);
@@ -308,19 +339,20 @@ export const CLOUD_VS = /* glsl */`
 #include <common>
 #include <logdepthbuf_pars_vertex>
 ${ATMO}
-varying vec3 vDir, vIns, vTrans, vSunL;
+varying vec3 vDir, vIns, vTrans, vSunL, vW;
 varying float vDist;
 uniform float uShellR;
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
   vDir = normalize(position);
   vDist = length(world.xyz);
+  vW = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
   #include <logdepthbuf_vertex>
   vec3 dir = world.xyz / max(vDist, 1e-3);
   float g; vec2 sp = atmoSpan(dir, g);
   float t1 = min(sp.y, vDist);
-  if (t1 > sp.x) atmoMarch(dir, sp.x, t1, vIns, vTrans); else { vIns = vec3(0.0); vTrans = vec3(1.0); }
+  if (t1 > sp.x) { atmoMarch(dir, sp.x, t1, vIns, vTrans); vIns = duskGrade(vIns, dir); } else { vIns = vec3(0.0); vTrans = vec3(1.0); }
   vSunL = sunTrans(uShellR - uR, dot(vDir, uSun));
 }
 `;
@@ -329,12 +361,35 @@ export const CLOUD_FS = /* glsl */`
 #include <logdepthbuf_pars_fragment>
 ${SNOISE}
 uniform vec3 uSun, uCamP;
-uniform float uShellR, uR, uCover, uTime, uSeed, uSunLight, uAmbL, uThick;
-varying vec3 vDir, vIns, vTrans, vSunL;
+uniform float uShellR, uR, uCover, uTime, uSeed, uSunLight, uAmbL, uThick, uCgnd, uMoonL, uCs;
+uniform float uSide;               // which meeting with the sphere this pass draws: 0 the near one, 1 the far one, 2 both
+uniform vec3 uMoonDir;
+varying vec3 vDir, vIns, vTrans, vSunL, vW;
 varying float vDist;
 void main() {
   #include <logdepthbuf_fragment>
-  vec3 q = vDir * (uShellR / 1000.0);                 // kilometres on the shell
+  // (M6) the exact shell: the mesh is a little larger than the sphere (its flat triangles would sag inside it and show
+  // as steps along the deck's edge), and each pixel finds where its ray meets the true sphere — the near meeting for the
+  // near side of the mesh, the far one for the far side (uCs = camR² − shellR², CPU double precision)
+  vec3 rd = vW / max(vDist, 1e-3);
+  float sb = dot(uCamP, rd), sdisc = sb * sb - uCs;
+  if (sdisc < 0.0) discard;
+  float ss = sqrt(sdisc), sD;
+  if (uCs > 0.0) {
+    if (sb >= 0.0) discard;
+    float t0 = uCs / (-sb + ss), t1 = -sb + ss;
+    bool nearHit = vDist < (t0 + t1) * 0.5;
+    if ((uSide < 0.5 && !nearHit) || (uSide > 0.5 && uSide < 1.5 && nearHit)) discard;
+    sD = nearHit ? t0 : t1;
+  } else sD = -uCs / (sb + ss);
+  vec3 sDir = normalize(uCamP + rd * sD);
+  // the shell's far side, behind the planet: the sea-level sphere is nearer along this ray → hidden, skip all the
+  // noise (it used to be paid in full and thrown away by the depth test — half the screen at the pad)
+  {
+    float dg = sb * sb - uCgnd;
+    if (dg > 0.0 && sb < 0.0) { float tg = uCgnd / (-sb + sqrt(dg)); if (tg > 0.0 && tg < sD * 0.999 - 30.0) discard; }
+  }
+  vec3 q = sDir * (uShellR / 1000.0);                 // kilometres on the shell
   vec3 wind = vec3(uTime * 0.004, 0.0, uTime * 0.0025);
   // weather: big fronts (1,000 km) decide where clouds may be; then the shapes, finer and finer
   float front = snoise(q / 900.0 + uSeed) * 0.6 + snoise(q / 340.0 - uSeed) * 0.4;
@@ -354,18 +409,102 @@ void main() {
   float a = smoothstep(0.02, 0.32, c) * uThick;
   if (a < 0.003) discard;
   // fade when the camera is close (flying through a layer never shows a flat sheet)
-  a *= smoothstep(60.0, 900.0, vDist);
+  a *= smoothstep(60.0, 900.0, sD);
   float camAlt = length(uCamP) - uShellR;
   float below = step(camAlt, 0.0);
-  float lit = max(dot(vDir, uSun), 0.0);
-  float day = smoothstep(-0.2, 0.25, dot(vDir, uSun));
+  float lit = max(dot(sDir, uSun), 0.0);
+  float day = smoothstep(-0.2, 0.25, dot(sDir, uSun));
   vec3 sunL = vSunL * uSunLight;
-  vec3 col = sunL * (0.55 + 0.45 * lit) * mix(1.0, 0.62 + 0.25 * (1.0 - smoothstep(0.1, 0.5, c)), below) + vec3(0.42, 0.52, 0.7) * uAmbL * day * 0.9 + vec3(0.03, 0.04, 0.07) * (1.0 - day);
+  // (M6) painterly light. thin = the cloud's edges and wisps (the noise just over its threshold), where light gets through
+  float thin = 1.0 - smoothstep(0.1, 0.5, c);
+  float sunUp = dot(sDir, uSun);
+  vec3 V = rd;                                       // from the camera to this bit of cloud
+  // sunset at this cloud: the sun low over its horizon; the reddened sunlight (vSunL) then lights the undersides too
+  float dusk = smoothstep(0.38, 0.06, sunUp) * smoothstep(-0.13, 0.0, sunUp);
+  float under = mix(0.6 + 0.3 * thin, 0.95 + 0.25 * thin, dusk);
+  vec3 col = sunL * (0.55 + 0.45 * lit) * mix(1.0, under, below);
+  // a bright rim where the sun shines through the edges towards the eye (silver lining; gold at dusk)
+  col += sunL * thin * pow(max(dot(V, uSun), 0.0), 6.0) * (0.9 + 0.8 * dusk);
+  // sky fill: blue by day, a rose-violet shade on the sides the low sun does not reach
+  col += mix(vec3(0.42, 0.52, 0.7), vec3(0.62, 0.42, 0.55), dusk) * uAmbL * day * 0.9;
+  // afterglow: the sun just under this cloud's horizon still lights it from below — rose-orange towards the sun, a
+  // dusky pink away from it (the clouds over a sunset are never dark cut-outs)
+  float after = smoothstep(-0.24, -0.04, sunUp) * smoothstep(0.12, -0.02, sunUp);
+  vec3 hv = V - sDir * dot(V, sDir), hsn = uSun - sDir * sunUp;
+  float toSun = 0.5 + 0.5 * dot(hv, hsn) * inversesqrt(max(dot(hv, hv) * dot(hsn, hsn), 1e-8));
+  col += after * mix(vec3(0.3, 0.13, 0.16), vec3(1.25, 0.45, 0.2), toSun * toSun) * (0.75 + 0.35 * below) * (0.8 + 0.4 * thin);
+  // night: a blue-grey cloud lit by the moon, its thin edges glowing silver, brightest round the moon itself
+  float nightK = 1.0 - day;
+  float moonUp = smoothstep(-0.08, 0.2, dot(sDir, uMoonDir)) * uMoonL;
+  vec3 moonC = vec3(0.16, 0.2, 0.3);
+  col += nightK * (vec3(0.014, 0.02, 0.045) * (0.5 + 0.7 * thin)
+       + moonC * moonUp * (0.35 + 0.4 * thin + thin * 2.6 * pow(max(dot(V, uMoonDir), 0.0), 10.0)));
+  // relief: a deck seen from above is never one flat sheet — the denser heaps stand brighter, the thinner hollows
+  // between them sink darker (from below the thick cores were already the darker ones)
+  // (the finer octaves' own sum: under a full overcast the total is high everywhere, the shapes still vary)
+  float heap = clamp(shape * 2.4, -0.6, 0.6);
+  col *= mix(1.0 + 0.32 * heap, 1.0, below);
   col *= 0.92;
   col = col * vTrans + vIns;
+  #ifdef CLOUD_PREMUL
+  gl_FragColor = vec4(col * a, a);      // half-size picture (linear, premultiplied): the composite tone-maps it
+  #else
   gl_FragColor = vec4(col, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  #endif
+}
+`;
+
+// the half-size clouds put back on the full-size frame: a full-screen triangle that reads the cloud picture and writes
+// the depth of its own shell (the ray met with that sphere, worked out per pixel), so the ground, mountains, trees and
+// the ship in front of a cloud still hide it pixel-sharp
+export const CLOUD_COMP_VS = /* glsl */`
+uniform mat4 uInvProj;
+uniform mat3 uCamRot;
+varying vec3 vRay, vRayV;
+void main() {
+  vec2 p = vec2((gl_VertexID == 1) ? 3.0 : -1.0, (gl_VertexID == 2) ? 3.0 : -1.0);
+  vec4 v = uInvProj * vec4(p, -1.0, 1.0);
+  vRayV = v.xyz / v.w;
+  vRay = uCamRot * vRayV;
+  gl_Position = vec4(p, 0.0, 1.0);
+}
+`;
+export const CLOUD_COMP_FS = /* glsl */`
+uniform sampler2D uClouds;
+uniform vec2 uPix;
+uniform vec3 uCamP;
+uniform float uCs;                 // camR² − shellR² (CPU, double precision): < 0 = the camera is inside the shell
+uniform float uCgnd, uFar;         // camR² − R² (the sea-level sphere); uFar = 1: this is the shell's far side
+#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+uniform float logDepthBufFC;
+#endif
+varying vec3 vRay, vRayV;
+void main() {
+  vec4 c = texture2D(uClouds, gl_FragCoord.xy * uPix);
+  if (c.a < 0.002) discard;
+  vec3 d = normalize(vRay);
+  float b = dot(uCamP, d), disc = b * b - uCs;
+  if (disc < 0.0) discard;
+  float s = sqrt(disc), t;
+  if (uCs < 0.0) t = -uCs / (b + s);                 // inside: the way out (written so it stays exact near the ground)
+  else if (uFar < 0.5) { if (b > 0.0) discard; t = uCs / (-b + s); } // outside: the way in
+  else {                                             // outside, the far side: the way out, never over the planet's disc
+    if (b > 0.0) discard;
+    float dg = b * b - uCgnd; if (dg > 0.0) discard;
+    t = -b + s;
+  }
+  float w = t * (-normalize(vRayV).z);               // view depth of that point
+  #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+  gl_FragDepth = log2(1.0 + w) * logDepthBufFC * 0.5;
+  #else
+  gl_FragDepth = 0.5;
+  #endif
+  gl_FragColor = vec4(c.rgb / c.a, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  gl_FragColor = vec4(gl_FragColor.rgb * c.a, c.a);
 }
 `;
 

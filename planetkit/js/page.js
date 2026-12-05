@@ -134,12 +134,12 @@ const townsReady = import('./towns.js').then(m => { towns = m.createTowns({ THRE
 let hero = null;
 const heroReady = import('./hero.js').then(async m => { const h = m.createHero({ THREE, scene, quality: tierId }); await h.ready; h.group.visible = false; hero = h; foot.hero = h; return h; })
   .catch(e => { console.warn('planetkit hero', e?.message || e); return null; });
-const foot = createOnFoot({ THREE, scene, camera, fly, gen: planetGen, moonGen, BODIES, planet, moon, near, towns: () => towns, crossings: () => crossings, flight, quality: tierId, tier, hero: null });
+const foot = createOnFoot({ THREE, scene, camera, fly, gen: planetGen, moonGen, BODIES, planet, moon, near, towns: () => towns, crossings: () => crossings, flight, quality: tierId, tier, hero: null, shipView });
 const footIn = { look: [0, 0], zoom: 1, jumpQueued: false, runHeld: false };
 // playing together (M5): rooms, the room's clock, the others' ships and travellers (js/multi.js, js/net.js)
 let multi = null;
 try {
-  const fp = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen }).fp;
+  const fp = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, pass }).fp;   // pass: the planet pass built above (rivers / towns / roads checked too)
   const makeHero = async () => { const m = await import('./hero.js'); const h = m.createHero({ THREE, scene, quality: tierId === 'high' ? 'medium' : 'low' }); await h.ready; await h.warm(renderer, camera, scene); return h; };
   multi = createMulti({ THREE, scene, flight, foot, shipView, makeHero, quality: tierId, sys: flight.sys || env.sys, fingerprint: fp, el: { box: $('mp'), status: $('mp-status'), create: $('mp-create'), join: $('mp-join'), input: $('mp-code'), inRoom: $('mp-in'), outRoom: $('mp-out'), code: $('mp-codebig'), qr: $('mp-qr'), link: $('mp-link'), copy: $('mp-copy'), list: $('mp-list'), leave: $('mp-leave') } });
 } catch (e) { console.warn('planetkit: playing together is not available', e?.message || e); }
@@ -222,6 +222,7 @@ $('panel-toggle').addEventListener('click', () => {
 
 // ---------------------------------------------------------------- the ship: mode, autopilot, time, touch controls
 function setMode(m) {
+  if (m !== 'walk' && foot.busy) foot.finish();          // left walking mid step-out / boarding: end it at once
   mode = m;
   for (const b of document.querySelectorAll('#mode button')) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(b.dataset.mode === m)); }
   $('shiphud').classList.toggle('off', m !== 'ship');
@@ -237,7 +238,7 @@ function setMode(m) {
 }
 for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => setMode(b.dataset.mode));
 function footToggle() {
-  if (mode === 'walk' && foot.canBoard()) { foot.board(); setMode('ship'); multi?.event('boarded'); }
+  if (mode === 'walk' && foot.canBoard()) foot.board(() => { setMode('ship'); multi?.event('boarded'); });   // walks in, the gangway closes, then the ship
   else if (mode === 'ship' && foot.canLeave()) { foot.leave(clock.t); setMode('walk'); multi?.event('left-ship'); }
 }
 $('foot-btn').addEventListener('click', footToggle);
@@ -631,8 +632,11 @@ window.planetEye = {
   /** On foot (M4): step out / board, the walker's state, a scripted walk to a spot (unit dir), the per-metre log. */
   foot: {
     leave() { if (mode !== 'ship') setMode('ship'); if (!foot.canLeave()) return false; foot.leave(clock.t); setMode('walk'); return true; },
-    board() { if (!foot.canBoard()) return false; foot.board(); setMode('ship'); return true; },
-    state: () => foot.state && { ...foot.state, pos: foot.state.pos.slice(), body: foot.body, hero: !!hero, canBoard: foot.canBoard() },
+    /** resolves true once inside with the gangway shut (the page is back in the ship), false if too far away */
+    board() { if (!foot.canBoard()) return false; return new Promise(res => foot.board(() => { setMode('ship'); multi?.event('boarded'); res(true); })); },
+    state: () => foot.state && { ...foot.state, pos: foot.state.pos.slice(), body: foot.body, hero: !!hero, canBoard: foot.canBoard(), busy: foot.busy, gangway: foot.gangway.u },
+    /** the hatch gangway: { u (0 shut … 1 open), fit (js/gangway.js fitRamp: angle, st, length, tip) } */
+    gangway: () => ({ ...foot.gangway }),
     walkTo(dir, { run = false, near = 2.5, max = 240 } = {}) { return new Promise(res => { footAuto = { to: dir, run, near, max, t: 0, lastT: 0, lastFar: Infinity, res }; }); },
     log(on = true) { if (on) footLog = { rows: [], last: null }; const out = footLog; if (!on) footLog = null; return out?.rows; },
     jump() { footIn.jumpQueued = true; },

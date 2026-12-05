@@ -138,7 +138,8 @@ export function createTerrain({ body, gen, tier, pool, material, scene, name, fi
     material.uniforms.uBodyC.value.set(bodyRel[0], bodyRel[1], bodyRel[2]);
     // choose again only when it can matter: the camera moved a bit (half a percent of its height), a patch arrived, or every
     // 90th frame. In between the morph runs on the GPU per vertex, so nothing is late on screen.
-    const h = 0.3 + Math.max(0, Math.hypot(cam[0], cam[1], cam[2]) - R) * 0.005;
+    // (M6) 1 m on foot (was 0.3 m: a fresh choice every 4th frame at a run; the finest patches split 23 m out)
+    const h = 1 + Math.max(0, Math.hypot(cam[0], cam[1], cam[2]) - R) * 0.005;
     const moved = !last.cam ? Infinity : Math.hypot(cam[0] - last.cam[0], cam[1] - last.cam[1], cam[2] - last.cam[2]);
     const fresh = !last.res || moved > h || frame - last.frame >= 90 || last.built !== stat.built || !stream;
     if (fresh) { last.res = lod.select(cam, { ready: key => ready.has(key) }); last.cam = cam.slice(); last.frame = frame; last.built = stat.built; }

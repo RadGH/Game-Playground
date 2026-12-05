@@ -153,9 +153,8 @@ sockets with 1012 so pages reconnect by themselves. Battles in progress are not 
   draws friends as pieces with their names; battles with friends use the game's battle screen in net mode
   (js/play/battle-play.js + js/play/net-hero.js: your hero predicted and sent, other captains drawn with `heroPose`). The page
   maps class abilities onto chain / nova / fire / heal and the held attack onto a new `strike` spell (battle-net.js SPELL).
-  Server address: `?server=` wins, else this host on **8690 (http pages) / 8691 (https pages)**.
-  **TODO (going live):** the public address `wss://fellhost.games.radgh.com/ws` (an RGS subdomain + systemd unit) — not set
-  up; the page will need that address when it is served from games.radgh.com.
+  Server address: `?server=` wins; on games.radgh.com **wss://games.radgh.com/ws/fellhost** (RGS droplet unit `fellhost`,
+  127.0.0.1:8692, live 2026-12-05; `rgs update fellhost`, go-live refreshes it); else this host on **8690 (http pages) / 8691 (https pages)**.
 - **Town visits online** change your roster on your page only; the server keeps the company you declared when you joined
   (re-join to bring new troops). Dragons are solo-only for now (world-room.js has no lair).
 - **Companies are declared by the page** (`company` on create / join, cleaned and capped to 300). The server does not

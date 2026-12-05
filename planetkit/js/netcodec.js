@@ -6,7 +6,8 @@
 //   diffRecord(prev, cur) / applyRow(prev, row)   "only what changed": a row holds only the fields that moved
 //   createInterp({ moonState })                   a player drawn ~120 ms in the past on the server's clock
 //   tierFor(a, b, sys, t)                         how often A hears about B (by distance AND height)
-//   worldFingerprint(BODIES, { makePlanetGen, makeMoonGen })   heights at 16 fixed directions → a short text
+//   worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, makePlanetPass | pass })   heights at 16 fixed directions
+//                                                 + the planet pass's rivers / towns / roads / lakes → a short text
 //   parseFrame(text, MSGS) / createBuckets(now)   the message checker and per-type rate limits
 //
 // A player's state (what the page hands net.send):
@@ -290,21 +291,47 @@ export function createInterp({ moonState, maxExtrap = 0.25, keep = 4 } = {}) {
 
 // ---------------------------------------------------------------- the world's fingerprint
 // 12 directions on the planet + 4 on the moon, fixed numbers (no trig), heights at full detail rounded to the cm, plus
-// the seeds and radii. Built from FRESH generators (no rivers / towns carved in yet: those come from the planet pass).
+// the seeds and radii — from FRESH generators (nothing carved in) — plus a short summary of the planet pass (rivers,
+// towns, roads, lakes: js/planetpass.js), so a page whose rivers or towns differ from the server's is refused too.
 const FP_DIRS = [
   [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1],
   [0.6, 0.8, 0], [0.48, -0.6, 0.64], [-0.36, 0.48, -0.8], [0.267, 0.534, 0.802], [-0.7, -0.1, 0.707], [0.123, -0.987, -0.1],
   [0.8, 0, 0.6], [-0.6, 0.64, 0.48], [0.1, -0.2, 0.9747], [-0.5, -0.5, -0.7071],
 ];
 function fnv(str, seed = 0x811c9dc5) { let h = seed >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; }
-/** → { fp: 'pk1-xxxxxxxxxxxxxxxx', heights } */
-export function worldFingerprint(BODIES, { makePlanetGen, makeMoonGen }) {
+
+/** The planet pass in a few numbers: rivers (count, then the first point and width of every 8th, rounded), towns (count,
+ *  every town's direction to ~600 m and its preset), roads (count, total points), lakes (count, levels to the dm).
+ *  Same pass → same text; a moved river, town or lake → a different one. */
+export function passPrint(pass) {
+  if (!pass) return 'nopass';
+  const k = v => Math.round(v * 1000);
+  const rivers = pass.rivers || [], towns = pass.towns || [], roads = pass.roads || [], lakes = pass.lakes || [];
+  const rv = rivers.filter((_, i) => i % 8 === 0).map(r => `${k(r.pts[0])}:${k(r.pts[1])}:${k(r.pts[2])}:${Math.round(r.width?.[0] || 0)}:${(r.pts.length / 3) | 0}`);
+  const tw = towns.map(t => `${k(t.dir[0])}:${k(t.dir[1])}:${k(t.dir[2])}:${t.preset}`);
+  const rd = roads.reduce((n, r) => n + ((r.pts?.length || 0) / 3 | 0), 0);
+  const lk = lakes.map(l => Math.round(l.level * 10));
+  return ['r' + rivers.length, ...rv, 't' + towns.length, ...tw, 'd' + roads.length, rd, 'l' + lakes.length, ...lk].join(',');
+}
+const passCache = new Map();          // planet seed,radius → passPrint (the pass takes ~1.3 s: build it once per process)
+/** → { fp: 'pk2-xxxxxxxxxxxxxxxx', heights, pass: 'pass summary' }
+ *  pass: the page's own planet pass (it builds one at load anyway); else makePlanetPass builds one from a fresh
+ *  generator (once per process: cached). Neither → the pass is left out (an older-style fingerprint; never matches a
+ *  server that has one). */
+export function worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, makePlanetPass = null, pass = null }) {
   const P = makePlanetGen(BODIES.planet), M = makeMoonGen(BODIES.moon);
   const heights = FP_DIRS.map((d, i) => {
     const l = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), u = [d[0] / l, d[1] / l, d[2] / l];
     return Math.round((i < 12 ? P : M).heightAt(u, 1) * 100);
   });
-  const text = [BODIES.planet.seed, BODIES.planet.radius, BODIES.moon.seed, BODIES.moon.radius, BODIES.moon.orbit?.distance, BODIES.moon.orbit?.phase, ...heights].join(',');
+  let pp = 'nopass';
+  if (pass) pp = passPrint(pass);
+  else if (makePlanetPass) {
+    const key = `${BODIES.planet.seed},${BODIES.planet.radius}`;
+    if (!passCache.has(key)) passCache.set(key, passPrint(makePlanetPass(makePlanetGen(BODIES.planet))));
+    pp = passCache.get(key);
+  }
+  const text = [BODIES.planet.seed, BODIES.planet.radius, BODIES.moon.seed, BODIES.moon.radius, BODIES.moon.orbit?.distance, BODIES.moon.orbit?.phase, ...heights, pp].join(',');
   const a = fnv(text), b = fnv(text, a ^ 0x9e3779b9);
-  return { fp: 'pk1-' + a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0'), heights };
+  return { fp: 'pk2-' + a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0'), heights, pass: pp };
 }

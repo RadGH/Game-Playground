@@ -1,0 +1,12 @@
+{
+  "name": "planetkit-server",
+  "private": true,
+  "type": "module",
+  "description": "Planet Kit's room server (M5): rooms to fly, land and walk together.",
+  "scripts": {
+    "start": "node server.mjs --port 8700 --https-port 8701"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

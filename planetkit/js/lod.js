@@ -84,30 +84,34 @@ export function createLod(R, { K = 3, maxLevel = 16, occluder = R, hMin = 0, hMa
     return faceDir(f, Math.min(u0 + s, Math.max(u0, u)), Math.min(v0 + s, Math.max(v0, v)), near3);
   }
   /** Lower bound of the distance from the camera to a patch (never more than the truth: splits happen early, not late). */
+  // (M6) the 5 × 5 samples and the nearest point are read in place (no new arrays per patch: select() runs every few
+  // frames while walking, over ~1,000 patches)
   function minDist(cam, f, level, i, j) {
-    const dirs = [...dirsOf(f, level, i, j), ...nearestDir(cam, f, level, i, j)];
+    const dirs = dirsOf(f, level, i, j), nd = nearestDir(cam, f, level, i, j);
     const [h0, h1] = rangeOf(f, level, i, j);
     const cr = Math.hypot(cam[0], cam[1], cam[2]);
     const r = Math.min(R + h1, Math.max(R + h0, cr));
     let best = Infinity;
-    for (let k = 0; k < dirs.length; k += 3) {
-      const dx = cam[0] - dirs[k] * r, dy = cam[1] - dirs[k + 1] * r, dz = cam[2] - dirs[k + 2] * r;
+    for (let k = 0; k <= dirs.length; k += 3) {
+      const D = k < dirs.length ? dirs : nd, o = k < dirs.length ? k : 0;
+      const dx = cam[0] - D[o] * r, dy = cam[1] - D[o + 1] * r, dz = cam[2] - D[o + 2] * r;
       const dd = dx * dx + dy * dy + dz * dz; if (dd < best) best = dd;
     }
-    const n = Math.round(Math.sqrt((dirs.length - 3) / 3));
+    const n = Math.round(Math.sqrt(dirs.length / 3));
     const gap = nodeSize(R, level) / (n - 1) * 0.75;               // half a sample cell's diagonal, rounded up
     return Math.max(0, Math.sqrt(best) - gap);
   }
 
   /** True when every sample of the patch (at its highest) is hidden behind the occluding sphere. */
   function behindHorizon(cam, f, level, i, j) {
-    const dirs = [...dirsOf(f, level, i, j), ...nearestDir(cam, f, level, i, j)];
+    const dirs = dirsOf(f, level, i, j), nd = nearestDir(cam, f, level, i, j);
     const top = R + rangeOf(f, level, i, j)[1] + 2;
     const cc = cam[0] * cam[0] + cam[1] * cam[1] + cam[2] * cam[2];
     const o2 = occluder * occluder;
     if (cc <= o2) return false;
-    for (let k = 0; k < dirs.length; k += 3) {
-      const px = dirs[k] * top, py = dirs[k + 1] * top, pz = dirs[k + 2] * top;
+    for (let k = 0; k <= dirs.length; k += 3) {
+      const D = k < dirs.length ? dirs : nd, o = k < dirs.length ? k : 0;
+      const px = D[o] * top, py = D[o + 1] * top, pz = D[o + 2] * top;
       // segment cam → p against the sphere: hidden if it dips inside
       const vx = px - cam[0], vy = py - cam[1], vz = pz - cam[2];
       const vv = vx * vx + vy * vy + vz * vz;

@@ -52,6 +52,8 @@ export function atmoUniforms(body) {
     uMieG: { value: A.mieG }, uBetaM: { value: A.mie }, uAmb: { value: A.ambient },
     uBetaR: { value: new THREE.Vector3(...A.rayleigh) }, uBetaO: { value: new THREE.Vector3(...A.ozone) },
     uCtop: { value: 0 }, uCgnd: { value: 0 },
+    // (M6) the moon, for the night sky and moonlit cloud edges: its direction from the camera and its light (0 new … 1 full)
+    uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonL: { value: 0 },
   };
 }
 

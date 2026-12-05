@@ -5,7 +5,9 @@
 // how many cloud shells (each costs a full pass over the sky part of the screen); stars = how many stars.
 export const TIERS = {
   low: { label: 'Low (phones)', N: 32, K: 1.5, maxLevel: 15, workers: 2, pixelRatio: 1.25, patches: 1100, skySteps: 10, airSteps: 4, cloudOct: 3, cloudLayers: 1, cloudGrid: 32, stars: 2600, detail: true },
-  medium: { label: 'Medium', N: 32, K: 1.6, maxLevel: 16, workers: 3, pixelRatio: 1.5, patches: 1500, skySteps: 14, airSteps: 6, cloudOct: 4, cloudLayers: 1, cloudGrid: 48, stars: 5000, detail: true },
+  // (M6) Medium: 64 × 64 patches split half as early and one level less deep — the same 0.45 m finest spacing and the same
+  // spacing at every distance, in less than half the patches: the pad draws ~90 ground patches on screen (was ~200)
+  medium: { label: 'Medium', N: 64, K: 0.8, maxLevel: 15, workers: 3, pixelRatio: 1.5, patches: 560, skySteps: 14, airSteps: 6, cloudOct: 4, cloudLayers: 1, cloudGrid: 48, stars: 5000, detail: true },
   high: { label: 'High', N: 32, K: 2.4, maxLevel: 17, workers: 4, pixelRatio: 2, patches: 2600, skySteps: 20, airSteps: 8, cloudOct: 5, cloudLayers: 2, cloudGrid: 64, stars: 8000, detail: true },
 };
 

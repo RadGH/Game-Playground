@@ -10,26 +10,16 @@ import https from 'node:https';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
-import { createRequire } from 'node:module';
+import { WebSocketServer } from 'ws';                  // planetkit/server/package.json (npm install there)
 import { BODIES } from '../js/data.js';
 import { makeSystem } from '../js/sim/system.js';
 import { makePlanetGen } from '../js/planetgen.js';
 import { makeMoonGen } from '../js/moongen.js';
+import { makePlanetPass } from '../js/planetpass.js';
 import { worldFingerprint, MAX_FRAME, STEP_HZ } from '../js/netcodec.js';
 import { createHub } from './hub.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), PLAY = resolve(HERE, '..', '..');
-
-/** The `ws` package: Planet Kit has no node_modules of its own, so use the copy another game's server already has. */
-async function loadWs() {
-  try { return await import('ws'); } catch { /* not beside us */ }
-  for (const game of ['oathwild', 'fellhost', 'tumblefair']) {
-    const pkg = join(PLAY, 'prototypes', game, 'package.json');
-    if (!existsSync(pkg)) continue;
-    try { return createRequire(pkg)('ws'); } catch { /* next */ }
-  }
-  throw new Error("planetkit server: the 'ws' package was not found (npm install in prototypes/oathwild, or add it beside this server)");
-}
 
 function originOk(origin, reqHost) {
   if (!origin) return true;
@@ -39,10 +29,9 @@ function originOk(origin, reqHost) {
 }
 
 export async function startServer({ port = 8700, httpsPort = null, host = '0.0.0.0', certs = join(PLAY, 'tools/certs'), quiet = false, now = () => Date.now() } = {}) {
-  const { WebSocketServer } = await loadWs();
   const log = quiet ? () => {} : (what, d) => console.log(new Date().toISOString(), what, JSON.stringify(d));
   const sys = makeSystem(BODIES);
-  const { fp } = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen });
+  const { fp } = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, makePlanetPass });
   const hub = createHub({ sys, fingerprint: fp, now, log });
   const started = Date.now();
 
@@ -109,7 +98,7 @@ export async function startServer({ port = 8700, httpsPort = null, host = '0.0.0
     for (const ws of wss.clients) { try { ws.close(1012, 'restart'); } catch { /* gone */ } }
     await Promise.all(servers.map(s => new Promise(res => { s.close(() => res()); s.closeAllConnections?.(); })));
   }
-  return { port: realPort, hub, fingerprint: fp, close };
+  return { port: realPort, hub, fingerprint: fp, close, wss };   // wss: the tests drop sockets with it
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -308,6 +308,22 @@ export function townLights(plan, { lightsMax = 4 } = {}) {
   return { pos: new Float32Array(pos), house: new Int32Array(house), sched: new Float32Array(sched) };
 }
 /**
+ * (M6) Street lamps of a plan, in the town's frame: one lantern-height glow a little in front of about every other
+ * house (where the House Kit puts its street lanterns, on the lane's edge), lit from dusk to dawn.
+ *   → { pos: Float32Array xyz, sched: Float32Array (on, off) }
+ */
+export function townLamps(plan) {
+  const pos = [], sched = [];
+  plan.houses.forEach(H => {
+    const f = x => x - Math.floor(x), r = f(H.lights * 91.7 + 0.13);
+    if (r > 0.5) return;
+    const c = Math.cos(H.facing), s = Math.sin(H.facing), lx = (f(H.lights * 17.3) - 0.5) * H.w * 0.8, lz = -H.d / 2 - 2.4;
+    pos.push(H.at[0] + lx * c + lz * s, (H.baseY ?? H.floorY) + 3.1, H.at[1] - lx * s + lz * c);
+    sched.push(17.2 + r * 0.8, 30.5);
+  });
+  return { pos: new Float32Array(pos), sched: new Float32Array(sched) };
+}
+/**
  * The mid-distance stand-ins of a plan, in the town's frame: one wall box and one roof prism per house.
  *   walls: [{ at, yaw, w, d, y0, y1 }]   roofs: [{ at, yaw (ridge along local x), len, span, y0, rise }]
  */
@@ -544,12 +560,14 @@ export function folkLook(p) {
 const LIGHT_VS = /* glsl */`
 #include <common>
 #include <logdepthbuf_pars_vertex>
-attribute vec4 aLight;            // house light: on, off (hours), 0, town radius   ·   town glow: size (m), 0, 1, town radius
+attribute vec4 aLight;            // window: on, off (hours), tint 0…0.3, town radius · street lamp: on, off, 0.4, town radius · town glow: size (m), pop, 1, town radius
 uniform vec3 uSun;
 uniform float uPx;                // pixels per radian-ish: drawing-buffer height / 2 / tan(fov / 2)
 uniform float uNear0, uNear1;     // house lights fade out between these camera distances (the real windows take over)
+uniform float uTime;
 varying float vA;
 varying float vSoft;
+varying vec3 vTint;
 void main() {
   vec3 up = normalize(position);
   float night = smoothstep(0.05, -0.15, dot(up, uSun));
@@ -566,14 +584,29 @@ void main() {
   gl_Position = projectionMatrix * mv;
   float townPx = aLight.w * uPx / dist;
   float size;
-  if (aLight.z < 0.5) {
-    float lit = (hr >= aLight.x && hr < aLight.y) ? 1.0 : 0.3;     // after bedtime: a dim lamp-and-street glow
-    vA = night * lit * smoothstep(uNear0, uNear1, dist) * smoothstep(2.0, 8.0, townPx);
+  if (aLight.z < 0.35) {
+    // (M6) windows: each its own warm colour — candle orange, lamp amber, a few paler yellow — and a slow flicker
+    float tn = aLight.z / 0.3;
+    vTint = mix(vec3(1.0, 0.5, 0.18), vec3(1.0, 0.8, 0.45), tn);
+    float lit = (hr >= aLight.x && hr < aLight.y) ? 1.0 : 0.22;    // after bedtime: a dim lamp-and-street glow
+    float fl = 0.9 + 0.1 * sin(uTime * (2.3 + tn * 3.0) + aLight.x * 40.0);
+    vA = night * lit * fl * (0.75 + 0.5 * fract(tn * 7.13)) * smoothstep(uNear0, uNear1, dist) * smoothstep(2.0, 8.0, townPx);
     size = clamp(1.6 * uPx / dist, 1.6, 5.0);
     vSoft = 0.0;
+  } else if (aLight.z < 0.5) {
+    // street lamps: a warm lantern with a soft halo (about a metre and a half), from mid distance in to ~100 m, where the
+    // House Kit's own lanterns are close enough to read
+    vTint = vec3(1.0, 0.66, 0.32);
+    float lit = (hr >= aLight.x && hr < aLight.y) ? 1.0 : 0.0;
+    vA = night * lit * 0.8 * smoothstep(60.0, 140.0, dist) * (1.0 - smoothstep(2500.0, 4500.0, dist)) * smoothstep(1.5, 6.0, townPx);
+    size = clamp(3.0 * uPx / dist, 2.0, 22.0);
+    vSoft = 0.5;
   } else {
-    vA = night * (1.0 - smoothstep(10.0, 30.0, townPx));
-    size = max(aLight.x * uPx / dist * 2.0, 1.5 + 3.5 * aLight.y);
+    // the town's glow (what orbit sees): a warm core and a wide soft halo, brighter for bigger towns
+    vTint = vec3(1.0, 0.56, 0.24);
+    vA = night * (1.0 - smoothstep(10.0, 30.0, townPx)) * (0.6 + 0.4 * min(1.0, aLight.y));
+    size = max(aLight.x * uPx / dist * 3.0, 7.0 + 12.0 * min(aLight.y, 1.5));
+    vA *= mix(0.45, 1.0, smoothstep(30.0, 6.0, size));      // a big soft glow is fainter per pixel than a small one
     vSoft = 1.0;
   }
   if (vA < 0.003) size = 0.0;
@@ -586,13 +619,16 @@ const LIGHT_FS = /* glsl */`
 uniform vec3 uColor;
 varying float vA;
 varying float vSoft;
+varying vec3 vTint;
 void main() {
   #include <logdepthbuf_fragment>
   vec2 q = gl_PointCoord * 2.0 - 1.0;
   float r2 = dot(q, q);
   if (r2 > 1.0) discard;
-  float a = vSoft > 0.5 ? exp(-r2 * 3.0) * 0.85 : exp(-r2 * 2.2);
-  gl_FragColor = vec4(uColor * a * vA, 1.0);
+  float a = vSoft > 0.75 ? (exp(-r2 * 9.0) * 0.55 + exp(-r2 * 2.6) * 0.32) * (1.0 - r2)       // town glow: core + soft halo
+          : vSoft > 0.25 ? (exp(-r2 * 30.0) * 1.4 + exp(-r2 * 4.0) * 0.28) * (1.0 - r2)       // lamp: bright flame, soft halo
+          : exp(-r2 * 2.2);
+  gl_FragColor = vec4(uColor * vTint * a * vA, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -718,7 +754,7 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
   }
 
   // ---------------- night lights: every town, one Points draw
-  const lightU = { uSun: { value: new THREE.Vector3(1, 0, 0) }, uPx: { value: 600 }, uNear0: { value: 350 }, uNear1: { value: 900 }, uColor: { value: new THREE.Color(1.0, 0.62, 0.3).multiplyScalar(5) } };
+  const lightU = { uSun: { value: new THREE.Vector3(1, 0, 0) }, uPx: { value: 600 }, uNear0: { value: 350 }, uNear1: { value: 900 }, uColor: { value: new THREE.Color(1, 1, 1).multiplyScalar(5) }, uTime: { value: 0 } };
   const lightMat = new THREE.ShaderMaterial({ name: 'town lights', uniforms: lightU, vertexShader: LIGHT_VS, fragmentShader: LIGHT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const lights = new THREE.Points(new THREE.BufferGeometry(), lightMat);
   lights.name = 'town lights'; lights.frustumCulled = false; lights.matrixAutoUpdate = false; lights.renderOrder = 8;
@@ -729,14 +765,16 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
   // each town's points are worked out once per plan (planet-centred, in doubles until the final Float32Array) and
   // kept; a rebuild only joins them, so plans arriving from the worker cost next to nothing on the page
   function townPoints(s) {
-    const L = townLights(s.plan, { lightsMax: Q.lightsMax }), n = L.house.length;
-    const pos = new Float64Array((n + 1) * 3), att = new Float32Array((n + 1) * 4);
+    const L = townLights(s.plan, { lightsMax: Q.lightsMax }), n = L.house.length, Lm = townLamps(s.plan), nl = Lm.sched.length / 2;
+    const pos = new Float64Array((n + nl + 1) * 3), att = new Float32Array((n + nl + 1) * 4);
     for (let i = 0; i < n; i++) {
       const P = s.F.toWorld(L.pos[i * 3], L.pos[i * 3 + 1], L.pos[i * 3 + 2]);
-      pos.set(P, i * 3); att.set([L.sched[i * 2], L.sched[i * 2 + 1], 0, s.town.radius], i * 4);
+      const tint = ((L.sched[i * 2] * 7.31 + i * 0.618) % 1) * 0.3;       // each window its own warm colour (0 … 0.3)
+      pos.set(P, i * 3); att.set([L.sched[i * 2], L.sched[i * 2 + 1], tint, s.town.radius], i * 4);
     }
-    pos.set(s.F.toWorld(0, 4, 0), n * 3); att.set([s.town.radius * 0.55, Math.sqrt(s.town.pop / 900), 1, s.town.radius], n * 4);   // the town's glow
-    return { pos, att, n: n + 1 };
+    for (let i = 0; i < nl; i++) { pos.set(s.F.toWorld(Lm.pos[i * 3], Lm.pos[i * 3 + 1], Lm.pos[i * 3 + 2]), (n + i) * 3); att.set([Lm.sched[i * 2], Lm.sched[i * 2 + 1], 0.4, s.town.radius], (n + i) * 4); }
+    pos.set(s.F.toWorld(0, 4, 0), (n + nl) * 3); att.set([s.town.radius * 0.55, Math.sqrt(s.town.pop / 900), 1, s.town.radius], (n + nl) * 4);   // the town's glow
+    return { pos, att, n: n + nl + 1 };
   }
   function rebuildLights() {
     let n = 0;
@@ -823,7 +861,8 @@ export function createTowns({ THREE, scene, gen, quality = 'medium', finestSpaci
     const { rivers } = townSegments(gen, s.town, s.F);
     if (W) post({ type: 'build', pri: 0, town: plainTown(s.town), fit: fitOf(s.plan), rivers, spacing: finestSpacing, quality });
   }
-  const CHUNK = 32;                                         // metres per near-town mesh (smaller pieces: none takes long to finish)
+  // metres per near-town mesh (M6: 64, was 32 — a third of the draws; each piece is still finished an attribute a slice)
+  const CHUNK = (typeof location !== 'undefined' && Number(new URLSearchParams(location.search).get('townchunk'))) || 64;
   const PART_STEP = 24;                                     // a house's parts are added this many at a time
   // a chunk's geometry, one attribute per step (the kit's Sink.geometry, spread so no single step is long)
   const GEO_STEPS = [['position', 'pos', 3, false], ['normal', 'nrm', 3, false], ['uv', 'uv', 2, false], ['tile', 'tile', 4, true], ['color', 'col', 4, true], ['hkCut', 'cut', 4, false]];
@@ -969,6 +1008,12 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
   // while the cheap figure fades out on the same pattern; past TAB.out metres it fades back. Bodies are kept for re-use.
   const TAB = { low: { max: 3, in: 16, out: 20 }, medium: { max: 6, in: 20, out: 24 }, high: { max: 6, in: 20, out: 24 } }[quality] || { max: 6, in: 20, out: 24 };
   const TAB_FADE = 0.45;                                      // seconds
+  // (M6) bodies are built AHEAD: for the people within TAB_AHEAD × TAB.in of the player now or ~TAB_LEAD s from now (by the
+  // player's own speed and heading), so a body is built, warmed and waiting (hidden) by the time its person is near —
+  // running into a town no longer builds them on arrival. ?prebuild=0 turns it off (for before / after measurements).
+  const TAB_AHEAD = 3, TAB_LEAD = 2.5, TAB_SPARE = 4;
+  const PREBUILD = !(typeof location !== 'undefined' && /[?&]prebuild=0/.test(location.search));
+  let tabPrev = null;
   let tabLast = null, tabKit = null, tabLoading = null, tabBuilding = 0, warmR = null, warmC = null;
   const nextFrame = () => new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout)(() => r()));
   function loadTabardKit() {
@@ -1020,29 +1065,38 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
   function dropBody(e) { e.dropped = true; if (e.body) { e.body.group.parent?.remove(e.body.group); e.body.dispose?.(); e.body = null; } }
   function tabardFolk(D, player, dt) {
     const t0 = performance.now();
-    let want = new Set();
+    let want = new Set(), prep = new Set();
+    if (!player) tabPrev = null;
     if (player && TAB.max > 0) {
       // the player in this town's plan frame
       const P = folk.s.plan, L = folk.s.F.toLocal(player), c = Math.cos(P.yaw), sn = Math.sin(P.yaw), dx = L[0] - P.off[0], dz = L[2] - P.off[1];
       const px = dx * c - dz * sn, pz = dx * sn + dz * c;
-      const near = [];
+      // where the player will be in TAB_LEAD seconds (their velocity in the plan frame, smoothed; capped at a run)
+      let vx = 0, vz = 0;
+      if (tabPrev && dt > 0) { const k = Math.min(1, dt * 4); vx = tabPrev.vx + ((px - tabPrev.px) / dt - tabPrev.vx) * k; vz = tabPrev.vz + ((pz - tabPrev.pz) / dt - tabPrev.vz) * k; const sp = Math.hypot(vx, vz); if (sp > 8) { vx *= 8 / sp; vz *= 8 / sp; } }
+      tabPrev = { px, pz, vx, vz };
+      const qx = px + vx * TAB_LEAD, qz = pz + vz * TAB_LEAD, reach = TAB.in * TAB_AHEAD;
+      const near = [], ahead = [];
       for (let i = 0; i < D.length / FOLK_STRIDE; i++) {
         const o = i * FOLK_STRIDE; if (D[o + 3] & 2) continue;
         const d = Math.hypot(D[o] - px, D[o + 1] - pz), e = folk.tab.get(i);
         if (d < (e?.fade > 0 ? TAB.out : TAB.in)) near.push([d, i]);
+        if (PREBUILD) { const dq = Math.min(d, Math.hypot(D[o] - qx, D[o + 1] - qz)); if (dq < reach) ahead.push([dq, i]); }
       }
-      near.sort((a, b) => a[0] - b[0]);
-      tabLast = { px: +px.toFixed(1), pz: +pz.toFixed(1), near: near.length, kit: !!tabKit, building: tabBuilding };
+      near.sort((a, b) => a[0] - b[0]); ahead.sort((a, b) => a[0] - b[0]);
       want = new Set(near.slice(0, TAB.max).map(n => n[1]));
+      prep = new Set([...want, ...ahead.slice(0, TAB.max + 2).map(n => n[1])]);
+      tabLast = { px: +px.toFixed(1), pz: +pz.toFixed(1), near: near.length, ahead: ahead.length, kit: !!tabKit, building: tabBuilding };
       if (want.size && !tabKit && tabKit !== false) loadTabardKit();
     }
     // bodies for the wanted (one being built at a time), fades, placing, animation
     let shown = 0;
-    for (const i of want) if (!folk.tab.has(i) && !tabBuilding && tabKit) { const e = { fade: 0 }; folk.tab.set(i, e); buildBody(e, folk.people[i]); }
+    // the wanted first, then the ones the player is heading for (built hidden, shown only once they are wanted)
+    if (!tabBuilding && tabKit) for (const set of [want, prep]) { let go = false; for (const i of set) if (!folk.tab.has(i)) { const e = { fade: 0 }; folk.tab.set(i, e); buildBody(e, folk.people[i]); go = true; break; } if (go) break; }
     for (const [i, e] of folk.tab) {
       const on = want.has(i) && !!e.body;
       e.fade = Math.max(0, Math.min(1, e.fade + (on ? 1 : -1) * dt / TAB_FADE));
-      if (!e.body) { if (!want.has(i) && !tabBuilding) folk.tab.delete(i); continue; }
+      if (!e.body) { if (!prep.has(i) && !tabBuilding) folk.tab.delete(i); continue; }
       e.u.value = e.fade;
       e.body.group.visible = e.fade > 0.002;
       if (!e.body.group.visible) continue;
@@ -1055,8 +1109,10 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
       e.body.update(dt);
     }
     // keep a few spare bodies for people who come back; drop the oldest beyond that
-    const idle = [...folk.tab].filter(([i, e]) => e.body && e.fade === 0 && !want.has(i));
-    if (folk.tab.size > TAB.max + 3) for (const [i, e] of idle.slice(0, folk.tab.size - TAB.max - 3)) { dropBody(e); folk.tab.delete(i); }
+    // (bodies built ahead count as wanted: never dropped while the player is heading for their person)
+    const idle = [...folk.tab].filter(([i, e]) => e.body && e.fade === 0 && !want.has(i) && !prep.has(i)), cap = TAB.max + 3 + (PREBUILD ? TAB_SPARE : 0);
+    if (folk.tab.size > cap) for (const [i, e] of idle.slice(0, folk.tab.size - cap)) { dropBody(e); folk.tab.delete(i); }
+    stats.tabardBodies = [...folk.tab.values()].filter(e => e.body).length;
     stats.folkTabard = shown;
     stats.tabardMs = Math.round((performance.now() - t0) * 100) / 100;
   }
@@ -1106,6 +1162,7 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
   // ---------------- per frame
   const frameM = (obj, s, cam) => { obj.matrix.fromArray(s.F.matrixElements(cam)); obj.matrixWorldNeedsUpdate = true; };
   let lastNow = null;
+  const LEAD_S = 12, LEAD_MAX = 6000;                       // (M6) start a town this many seconds of approach early (at most 6 km)
   /** opts.player: the player's position on foot (planet-centred metres) or null (in the ship / free camera). */
   function update(cam, sunDir, now = performance.now() / 1000, { player = null } = {}) {
     const t0 = performance.now();
@@ -1113,12 +1170,17 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
     if (!planOrder || planNext < planOrder.length) queuePlans(cam);
     const dt = lastNow == null ? 0 : Math.min(0.25, Math.max(0, now - lastNow)); lastNow = now;
     const sun = [sunDir.x, sunDir.y, sunDir.z];
-    lightU.uSun.value.copy(sunDir);
+    lightU.uSun.value.copy(sunDir); lightU.uTime.value = now;
     lights.matrix.makeTranslation(-cam[0], -cam[1], -cam[2]); lights.matrixWorldNeedsUpdate = true;
     if (lightsDirty && (now - lightsAt > 0.5 || lightsAt < 0)) { rebuildLights(); lightsAt = now; }
     let near = 0, mid = 0;
     for (const s of T.values()) {
       const d = Math.sqrt(dist2(s.centre, cam));
+      // (M6) how fast the camera closes on this town (m/s, smoothed): the real town is started that many seconds earlier
+      // (LEAD_S, capped), so flying or riding in fast it is put together, a slice a frame, before it is due on screen
+      if (s.lastD != null && dt > 0) s.closing = (s.closing || 0) + (((s.lastD - d) / dt) - (s.closing || 0)) * Math.min(1, dt * 2);
+      s.lastD = d;
+      const lead = Math.min(LEAD_MAX, Math.max(0, s.closing || 0) * LEAD_S);
       if (!s.plan) continue;
       // ground: work out the plan on the drawn ground before the stand-ins show (and before the near town)
       if (d < Q.midFar + 5000 && !s.ground && !pending.has('ground:' + s.town.id) && !pending.has('build:' + s.town.id)) {
@@ -1128,12 +1190,12 @@ vFolkCol = aRole < 0.5 ? aCloth : aRole < 1.5 ? aSkin : aRole < 2.5 ? aHair : aR
       }
       // near
       const wantNear = debug.force === 'near' || (debug.force !== 'mid' && d < (s.near?.group.visible ? Q.near * 1.15 : Q.near));
-      if (debug.force !== 'mid' && (d < Q.near + Q.ahead || debug.force === 'near') && !s.near && !s.build && !building && hk) startBuild(s);
+      if (debug.force !== 'mid' && (d < Q.near + Q.ahead + lead || debug.force === 'near') && !s.near && !s.build && !building && hk) startBuild(s);
       if (s.near) {
         if (wantNear) { s.near.group.visible = true; s.nearAmt = Math.min(1, s.nearAmt + dt / SWAP_S); if (debug.force) s.nearAmt = 1; }
         else { s.nearAmt = Math.max(0, s.nearAmt - dt / SWAP_S); if (debug.force) s.nearAmt = 0; if (s.nearAmt <= 0) s.near.group.visible = false; }
         if (s.near.group.visible) { frameM(s.near.group, s, cam); near++; hk.night(nightAmount(s.up, sun), sunHour(s.up, sun)); }
-        if (d > Q.near + Q.ahead + 1500 && !debug.force) disposeNear(s);
+        if (d > Q.near + Q.ahead + 1500 + lead && !debug.force) disposeNear(s);
       }
       // mid
       const inMid = debug.force === 'mid' || (debug.force !== 'near' && d < Q.midFar);

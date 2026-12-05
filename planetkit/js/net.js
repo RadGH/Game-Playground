@@ -13,7 +13,12 @@
 //                                shape + world, planet-centred); far players later, map dots in net.blips
 //   net.players                  Map id → { id, name, colour, away, tier, interp, latest }
 //   net.blips                    Map id → { body, mode, p (body-centred, ~100 m), at }
-//   net.on('join' | 'leave' | 'away' | 'event' | 'error' | 'close' | 'room' | 'rate', fn)
+//   net.on('join' | 'leave' | 'away' | 'event' | 'error' | 'close' | 'room' | 'rate' | 'reconnecting' | 'reconnected', fn)
+//                                'reconnecting' { attempt, inMs }: the socket dropped while in a room; it tries again after
+//                                1, 2, 4, 8, 15, 15 … s, says hello with the same token and rejoins the same room (the
+//                                server keeps the seat 60 s: same id), then sends the latest state again → 'reconnected'
+//                                { code, id, attempts }. It gives up after net.retry.max tries (or when the room is gone)
+//                                → 'close'. net.reconnecting is true in between.
 //   net.stats                    { bytesIn, bytesOut (per second, this page), rtt (ms), server: { in, out, wireIn, wireOut } }
 //   net.inviteLink(code?)        …/planetkit/?room=CODE (from wherever the page was opened)
 //   await net.qrSvg(code?)       the invite link as a QR picture (SVG text; the shared QR helper)
@@ -30,7 +35,7 @@ export function defaultUrl(loc = globalThis.location) {
 /** The room code in the page's address (?room=ABCD), or null. */
 export const roomFromUrl = (loc = globalThis.location) => { try { return new URL(loc.href).searchParams.get('room')?.toUpperCase() || null; } catch { return null; } };
 
-export function createNet({ url = defaultUrl(), name = 'Traveller', colour = null, fingerprint, moonState, delay = 0.12, maxExtrap = 0.25, sendHz = STEP_HZ, WebSocketImpl = globalThis.WebSocket, token = null } = {}) {
+export function createNet({ url = defaultUrl(), name = 'Traveller', colour = null, fingerprint, moonState, delay = 0.12, maxExtrap = 0.25, sendHz = STEP_HZ, WebSocketImpl = globalThis.WebSocket, token = null, retry = { delays: [1, 2, 4, 8, 15], max: 30 } } = {}) {
   const nowS = () => performance.now() / 1000;
   const handlers = new Map();
   const emit = (type, d) => { for (const f of handlers.get(type) || []) { try { f(d); } catch (e) { console.error(e); } } };
@@ -41,6 +46,7 @@ export function createNet({ url = defaultUrl(), name = 'Traveller', colour = nul
   let clock = { offset: null, bestRtt: Infinity, samples: [] };
   let lastSent = null, lastSendAt = 0, pending = null, flushTimer = null, pingTimer = null, wantHz = sendHz;
   const waiting = [];                       // [{ types, resolve, reject }]
+  let latest = null, closedByUs = false, again = null;   // again: { code, attempt, timer } while reconnecting
 
   function raw(m) { if (!ws || ws.readyState !== 1) return false; const s = JSON.stringify(m); stats.totalOut += s.length; meter.out += s.length; ws.send(s); return true; }
   function expect(types) { return new Promise((resolve, reject) => waiting.push({ types, resolve, reject })); }
@@ -62,12 +68,39 @@ export function createNet({ url = defaultUrl(), name = 'Traveller', colour = nul
         clearInterval(pingTimer); clearTimeout(flushTimer);
         for (const w of waiting.splice(0)) w.reject(Object.assign(new Error('closed'), { code: 'closed' }));
         reject(Object.assign(new Error('closed'), { code: 'closed' }));
-        opened = null; room = null; emit('close', { code: ev.code, reason: ev.reason });
+        opened = null;
+        // dropped while in a room (not by us): keep the room and its players, try again with the same token
+        if (room && !closedByUs && ev.code !== 4001) { reconnect(); return; }
+        room = null; emit('close', { code: ev.code, reason: ev.reason });
       });
       ws.addEventListener('error', () => {});
       waiting.push({ types: ['welcome', 'err'], resolve: m => { welcome = m; token = m.token; startPings(); resolve(m); }, reject });
     });
     return opened;
+  }
+  function reconnect() {
+    if (!again) again = { code: room.code, attempt: 0, timer: null };
+    if (again.attempt >= retry.max) { const code = again.code; again = null; room = null; emit('close', { code: 1006, reason: 'gave up', room: code }); return; }
+    const inMs = Math.min(15, retry.delays[Math.min(again.attempt, retry.delays.length - 1)]) * 1000;
+    again.attempt++;
+    emit('reconnecting', { attempt: again.attempt, inMs, code: again.code });
+    again.timer = setTimeout(async () => {
+      if (!again || closedByUs) return;
+      try {
+        await connect();
+        const p = expect(['room', 'err']); raw({ t: 'join', code: again.code });
+        const m = await p;
+        const n = again.attempt; again = null;
+        if (latest) { pending = latest; lastSendAt = 0; flush(); }   // the latest state again (the server forgot nothing, but whole)
+        emit('reconnected', { code: m.code, id: m.id, attempts: n });
+      } catch (e) {
+        if (!again) return;
+        if (e.code === 'no-room' || e.code === 'full' || e.code === 'fingerprint' || e.code === 'version') { again = null; room = null; emit('error', { code: e.code, text: e.message }); emit('close', { code: 4000, reason: e.code }); return; }
+        // 'closed': the socket's close handler has already planned the next try. Anything else: drop this socket,
+        // and its close handler plans the next one.
+        if (e.code !== 'closed') { try { ws?.close(); } catch { /* gone */ } }
+      }
+    }, inMs);
   }
   function startPings() {
     let n = 0;
@@ -125,9 +158,23 @@ export function createNet({ url = defaultUrl(), name = 'Traveller', colour = nul
       case 'rate': wantHz = Math.min(sendHz, m.hz); emit('rate', wantHz); return;
       case 'bw': stats.server = { in: m.in, out: m.out, wireIn: m.wireIn, wireOut: m.wireOut }; return;
       case 'ev': emit('event', { id: m.id, e: m.e, d: m.d, st: m.st, player: players.get(m.id) || null }); return;
-      case 'err': if (!settle(m)) emit('error', m); return;
+      case 'err':
+        if (m.code === 'refused') refused();
+        if (!settle(m)) emit('error', m); return;
       default: settle(m);
     }
+  }
+  // The server refused a state (moved too far: a jump whose reset came too late, a long stall). An honest page heals by
+  // itself: the next state goes whole; if refusals keep coming for over a second, a 'reset' event (at most every 3.5 s,
+  // the server allows one every 3) lets the next state through. A landed ship that never changes would otherwise stay
+  // wherever the server last accepted it.
+  let refusedSince = 0, lastAutoReset = -1e9;
+  function refused() {
+    const t = nowS();
+    lastSent = null;
+    if (!refusedSince || t - refusedSince > 5) refusedSince = t;
+    else if (t - refusedSince > 1 && t - lastAutoReset > 3.5) { lastAutoReset = t; refusedSince = 0; raw({ t: 'ev', e: 'reset', d: { auto: true } }); }
+    if (latest && !flushTimer) flushTimer = setTimeout(() => { flushTimer = null; if (latest && !pending) pending = latest; flush(); }, 250);
   }
   function addPlayer(p) {
     let P = players.get(p.id);
@@ -141,6 +188,7 @@ export function createNet({ url = defaultUrl(), name = 'Traveller', colour = nul
 
   function send(state) {
     if (!room) return false;
+    if (!(state.warp != null && state.warp > 1)) latest = state;
     if (state.warp != null && state.warp > 1) { emit('error', { code: 'warp', text: 'Time speed-up is off in multiplayer.' }); return false; }
     pending = state;
     const t = nowS(), gap = 1 / wantHz;
@@ -191,14 +239,15 @@ export function createNet({ url = defaultUrl(), name = 'Traveller', colour = nul
     connect,
     async create({ st = 0, public: pub = false } = {}) { await connect(); const p = expect(['room', 'err']); raw({ t: 'create', st, public: pub }); return p; },
     async join(code) { await connect(); const p = expect(['room', 'err']); raw({ t: 'join', code: String(code || '').toUpperCase() }); return p; },
-    leave() { raw({ t: 'leave' }); room = null; players.clear(); blips.clear(); lastSent = null; },
+    leave() { if (again) { clearTimeout(again.timer); again = null; } raw({ t: 'leave' }); room = null; latest = null; players.clear(); blips.clear(); lastSent = null; },
     send, flush, event(e, d) { if (room) raw({ t: 'ev', e, d: d || undefined }); },
     serverTime, others, inviteLink, qrSvg,
     on(type, fn) { if (!handlers.has(type)) handlers.set(type, []); handlers.get(type).push(fn); return () => handlers.set(type, handlers.get(type).filter(f => f !== fn)); },
-    close() { clearInterval(meterTimer); clearInterval(pingTimer); clearTimeout(flushTimer); try { ws?.close(1000); } catch { /* gone */ } },
+    close() { closedByUs = true; if (again) { clearTimeout(again.timer); again = null; } clearInterval(meterTimer); clearInterval(pingTimer); clearTimeout(flushTimer); try { ws?.close(1000); } catch { /* gone */ } },
     get me() { return me; }, get room() { return room; }, get players() { return players; }, get blips() { return blips; },
     get stats() { return stats; }, get noWarp() { return !!room; }, get sendHz() { return wantHz; }, get welcome() { return welcome; }, get token() { return token; },
     get open() { return !!ws && ws.readyState === 1; },
+    get reconnecting() { return !!again; }, get retry() { return retry; },
     /** for tests: send a raw message */
     _raw: raw,
   };

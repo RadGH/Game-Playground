@@ -10,7 +10,7 @@ import { createNet, roomFromUrl } from './net.js';
 import { createRemotes } from './remote.js';
 
 export function createMulti({ THREE, scene, flight, foot, shipView, makeHero, quality, sys, fingerprint, el = {}, name = null }) {
-  let net = null, room = null, lastErr = null;
+  let net = null, room = null, lastErr = null, seen = null;
   const others = createRemotes({ THREE, scene, shipView, makeHero, quality });
   const myName = name || (() => { try { return localStorage.getItem('planetkit.name') || 'Traveller'; } catch { return 'Traveller'; } })();
 
@@ -18,7 +18,7 @@ export function createMulti({ THREE, scene, flight, foot, shipView, makeHero, qu
     if (net) return net;
     net = createNet({ name: myName, fingerprint, moonState: t => sys.moonState(t) });
     net.on('error', e => { lastErr = e?.text || e?.message || String(e); show(); });
-    net.on('join', show); net.on('leave', show); net.on('close', () => { room = null; flight.setMaxWarp(Infinity); show(); });
+    net.on('join', show); net.on('leave', show); net.on('reconnecting', show); net.on('reconnected', show); net.on('close', () => { room = null; flight.setMaxWarp(Infinity); show(); });
     return net;
   }
   async function enter(r) {
@@ -49,8 +49,10 @@ export function createMulti({ THREE, scene, flight, foot, shipView, makeHero, qu
     // the clock: the room's time (drift corrected gently; the moon and everyone's ships move on it)
     const st = net.serverTime(), d = st - flight.ship.t;
     if (Math.abs(d) > 2) flight.ship.t = st; else flight.ship.t += d * 0.1;
-    net.send(myState(mode));
+    const mine = myState(mode); net.send(mine);
     const list = net.others(), map = new Map();
+    // for planetEye / the tests: where I am, and how far each drawn player is from me (m, same body only)
+    seen = { mine: { mode: mine.mode, body: mine.body, p: mine.p.slice() }, others: list.filter(o => o.state).map(o => ({ id: o.id, mode: o.state.mode, body: o.state.body, d: o.state.body === mine.body ? Math.round(Math.hypot(o.state.p[0] - mine.p[0], o.state.p[1] - mine.p[1], o.state.p[2] - mine.p[2])) : null })) };
     for (const o of list) {
       const s = o.state; if (!s) continue;
       if (s.mode === 'ship') lastShip.set(o.id, { p: s.p, q: s.q, body: s.body });
@@ -67,7 +69,7 @@ export function createMulti({ THREE, scene, flight, foot, shipView, makeHero, qu
   async function show() {
     if (!el.box) return;
     const players = net ? [...net.players.values()] : [];
-    el.status.textContent = room ? `Room ${room.code} · ${players.length + 1} here` : lastErr ? `Could not join: ${lastErr}` : 'Not in a room';
+    el.status.textContent = room && net?.reconnecting ? `Reconnecting… (room ${room.code})` : room ? `Room ${room.code} · ${players.length + 1} here` : lastErr ? `Could not join: ${lastErr}` : 'Not in a room';
     el.code.textContent = room ? room.code : '—';
     el.inRoom.hidden = !room; el.outRoom.hidden = !!room;
     if (room) {
@@ -89,7 +91,7 @@ export function createMulti({ THREE, scene, flight, foot, shipView, makeHero, qu
   return {
     create, join, leave, update, event, others,
     autoJoin: () => (pending && !room ? join(pending) : null),
-    get state() { return { room: room && { code: room.code }, me: myName, players: net ? [...net.players.values()].map(p => ({ id: p.id, name: p.name, tier: p.tier, away: p.away })) : [], stats: net ? { ...net.stats } : null, others: { ...others.stats }, error: lastErr }; },
+    get state() { return { room: room && { code: room.code }, me: myName, players: net ? [...net.players.values()].map(p => ({ id: p.id, name: p.name, tier: p.tier, away: p.away })) : [], stats: net ? { ...net.stats } : null, others: { ...others.stats }, error: lastErr, reconnecting: !!net?.reconnecting, seen }; },
     get inRoom() { return !!room; },
   };
 }

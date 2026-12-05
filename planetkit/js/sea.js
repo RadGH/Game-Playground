@@ -31,11 +31,19 @@ export function planetWater(THREE, m, { far = [1e9, 1e9] } = {}) {
       .replace('#include <common>', '#include <common>\nvarying float vPkDist;')
       .replace('vec4 wkWp = modelMatrix * vec4(transformed, 1.0);', 'vec4 wkWp = vec4(transformed, 1.0);   // planet: the mesh\'s own flat frame\n  vPkDist = length((modelMatrix * vec4(position, 1.0)).xyz);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform mat3 uPkRot; uniform vec2 uPkFar; varying float vPkDist;')
+      // (M6) crest foam: the kit reads one value noise on a square 0.3 m grid, which close up shows as small square
+      // blocks; here three turned layers (no shared grid) and softer edges make it streaky, rounded white water
+      .replace('smoothstep(0.55, 0.85, crest) * smoothstep(0.45, 0.8, wkNb)', 'smoothstep(0.5, 0.9, crest) * smoothstep(0.42, 0.78, pkFoamN(wkP.xz, wkT))')
+      // (M6) sun sparkles: ripples finer than a pixel turned the sharp sun into lone 1-pixel dots. Widen the highlight by
+      // how much the normal changes across the pixel (specular anti-aliasing) and a little with distance
+      .replace('roughnessFactor = mix(wkLook < 0.5 ? 0.035 : 0.08, 0.6, max(wkFoam, wkScum));', 'roughnessFactor = mix(wkLook < 0.5 ? 0.035 : 0.08, 0.6, max(wkFoam, wkScum));\n  { vec3 pdx = dFdx(wkN3), pdy = dFdy(wkN3); float pkVar = 0.5 * (dot(pdx, pdx) + dot(pdy, pdy));\n    float pkR = roughnessFactor * roughnessFactor + min(2.0 * pkVar, 0.25) + smoothstep(30.0, 900.0, vPkDist) * 0.012;\n    roughnessFactor = sqrt(clamp(pkR, 0.0, 1.0)); }')
+      .replace('#include <common>', '#include <common>\nuniform mat3 uPkRot; uniform vec2 uPkFar; varying float vPkDist;\nfloat pkH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat pkNz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(pkH(i), pkH(i + vec2(1.0, 0.0)), f.x), mix(pkH(i + vec2(0.0, 1.0)), pkH(i + vec2(1.0, 1.0)), f.x), f.y); }\nfloat pkFoamN(vec2 p, float t) {\n  return pkNz(mat2(0.8, -0.6, 0.6, 0.8) * p * 1.3 - t * 0.17) * 0.5 + pkNz(mat2(0.28, 0.96, -0.96, 0.28) * p * 3.4 + t * 0.23 + 4.1) * 0.32 + pkNz(mat2(-0.5, 0.87, -0.87, -0.5) * p * 7.9 - t * 0.31 + 9.7) * 0.18; }');
+    if (sh.fragmentShader.indexOf('pkFoamN(wkP') < 0) console.warn('planetWater: the Water Kit shader changed; the M6 foam fix is not applied');
+    sh.fragmentShader = sh.fragmentShader
       .replace('normal = normalize((viewMatrix * vec4(wkN3, 0.0)).xyz);', 'normal = normalize((viewMatrix * vec4(uPkRot * wkN3, 0.0)).xyz);')
       .replace('#include <opaque_fragment>', 'diffuseColor.a *= 1.0 - smoothstep(uPkFar.x, uPkFar.y, vPkDist);\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|planet'; };
+  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|planet-m6'; };
   m.needsUpdate = true;
   /** The frame's axes (E, U, S): the mesh's local x, y, z in the world. */
   m.userData.setFrame = F => U.uPkRot.value.set(F.E[0], F.U[0], F.S[0], F.E[1], F.U[1], F.S[1], F.E[2], F.U[2], F.S[2]);

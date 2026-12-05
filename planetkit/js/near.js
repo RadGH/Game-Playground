@@ -18,6 +18,7 @@ import { SPECIES } from '../../treekit/js/species.js';
 import { chunkKeyAt, chunkCentre, gridGround } from './nearplan.js';
 import { createTreePool } from './treepool.js';
 
+const ONE_TREE_LOD = !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('treelod') === '2');
 const STANDINS = typeof location !== 'undefined' && new URLSearchParams(location.search).get('standins') === '1';
 const RINGS = { low: { near: 150, fine: 0, mid: 600, crowns: 14000, density: 0.35 }, medium: { near: 210, fine: 100, mid: 1000, crowns: 36000, density: 0.5 }, high: { near: 360, fine: 200, mid: 1400, crowns: 60000, density: 0.85 } };
 
@@ -133,40 +134,56 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     return { O, E, U, S, toWorld: (x, y, z) => [O[0] + E[0] * x + U[0] * y + S[0] * z, O[1] + E[1] * x + U[1] * y + S[1] * z, O[2] + E[2] * x + U[2] * y + S[2] * z] };
   }
 
-  function rebuildCrowns(cam) {
-    anchor = cam.slice();
-    let n = 0;
-    const tC = crowns.geometry.attributes.tint, tT = trunks.geometry.attributes.tint;
-    for (const [key, ch] of plans) {
-      // (a light chunk keeps its crowns when the outer trees are stand-ins: STANDINS)
-      if (ch === 'pending' || (built.get(key)?.done && !(STANDINS && built.get(key).q === 'low')) || !ch.mid) continue;
-      const F = ch.frame || (ch.frame = frameOf(ch));
-      Q.setFromUnitVectors(UP, D.set(F.U[0], F.U[1], F.U[2]));
-      for (const t of [...ch.plan.trees, ...ch.plan.deadwood]) {
-        if (n >= ring.crowns) break;
-        const sp = SPECIES[t.id] || {};
+  // (M6) each chunk's crowns and trunks are worked out ONCE (matrices relative to the chunk's own origin, tints) and the
+  // shared draws are put together by copying those blocks: rebuilding 18,000 crowns from the plans every time a chunk
+  // arrived or faded in was a 20–50 ms stall while walking or flying low (the "running into a town" spikes)
+  function crownBlock(ch) {
+    if (ch.crownBlock) return ch.crownBlock;
+    const F = ch.frame || (ch.frame = frameOf(ch));
+    Q.setFromUnitVectors(UP, D.set(F.U[0], F.U[1], F.U[2]));
+    const list = [...ch.plan.trees, ...ch.plan.deadwood], dead0 = ch.plan.trees.length, n = list.length;
+    const cm = new Float32Array(n * 16), tm = new Float32Array(n * 16), ct = new Float32Array(n * 3), tt = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) {
+      const t = list[k];
+      const sp = SPECIES[t.id] || {};
         const h = t.h || 10, form = sp.form || 'round';
         const cr = Math.max(1.5, (sp.crown?.radius || 4) * h / (sp.size?.height || 12));
         const conifer = form === 'conifer' || form === 'spire';
         const start = sp.trunk?.crownStart ?? 0.4;
         const P = F.toWorld(t.x, t.y, t.z);
-        const rel = [P[0] - anchor[0], P[1] - anchor[1], P[2] - anchor[2]];
+        const rel = [P[0] - F.O[0], P[1] - F.O[1], P[2] - F.O[2]];
         // trunk: from the ground to the crown's middle
         const top = conifer ? h * 0.35 : h * (start + 0.12);
         const tr = Math.max(0.25, (sp.trunk?.radius || 0.5) * h / (sp.size?.height || 12));
-        M4.compose(V.set(rel[0], rel[1], rel[2]), Q, S3.set(tr, top, tr)); trunks.setMatrixAt(n, M4);
+        M4.compose(V.set(rel[0], rel[1], rel[2]), Q, S3.set(tr, top, tr)); M4.toArray(tm, k * 16);
         const bt = sp.bark?.tint || [1, 1, 1];
-        tT.setXYZ(n, 0.1 * bt[0], 0.075 * bt[1], 0.055 * bt[2]);
+        tt[k * 3] = 0.1 * bt[0]; tt[k * 3 + 1] = 0.075 * bt[1]; tt[k * 3 + 2] = 0.055 * bt[2];
         // crown: a squashed ball (a tall cone-ish ball for conifers) round the crown's middle
         const cy = conifer ? h * 0.55 : h * (start + (1 - start) * 0.52);
         const ry = conifer ? h * 0.45 : (h * (1 - start) * 0.55);
         const off = [F.U[0] * cy, F.U[1] * cy, F.U[2] * cy];
-        M4.compose(V.set(rel[0] + off[0], rel[1] + off[1], rel[2] + off[2]), Q, S3.set(conifer ? cr * 0.6 : cr, ry, conifer ? cr * 0.6 : cr)); crowns.setMatrixAt(n, M4);
+        M4.compose(V.set(rel[0] + off[0], rel[1] + off[1], rel[2] + off[2]), Q, S3.set(conifer ? cr * 0.6 : cr, ry, conifer ? cr * 0.6 : cr)); M4.toArray(cm, k * 16);
         const g = FORM_GREEN[form] || FORM_GREEN.round, lt = sp.leaves?.tint || [1, 1, 1];
-        const dead = t.state === 'dead' || t.state === 'snag' || ch.plan.deadwood.includes(t);
-        if (dead) tC.setXYZ(n, 0.16, 0.13, 0.1); else tC.setXYZ(n, g[0] * lt[0], g[1] * lt[1], g[2] * lt[2]);
-        n++;
-      }
+        const dead = t.state === 'dead' || t.state === 'snag' || k >= dead0;
+        if (dead) { ct[k * 3] = 0.16; ct[k * 3 + 1] = 0.13; ct[k * 3 + 2] = 0.1; } else { ct[k * 3] = g[0] * lt[0]; ct[k * 3 + 1] = g[1] * lt[1]; ct[k * 3 + 2] = g[2] * lt[2]; }
+    }
+    return (ch.crownBlock = { n, cm, tm, ct, tt });
+  }
+  function rebuildCrowns(cam) {
+    anchor = cam.slice();
+    let n = 0;
+    const tC = crowns.geometry.attributes.tint.array, tT = trunks.geometry.attributes.tint.array, mC = crowns.instanceMatrix.array, mT = trunks.instanceMatrix.array;
+    for (const [key, ch] of plans) {
+      // (a light chunk keeps its crowns when the outer trees are stand-ins: STANDINS)
+      if (ch === 'pending' || (built.get(key)?.done && !(STANDINS && built.get(key).q === 'low')) || !ch.mid) continue;
+      const B = crownBlock(ch), F = ch.frame, m = Math.min(B.n, ring.crowns - n);
+      if (m <= 0) break;
+      mC.set(m === B.n ? B.cm : B.cm.subarray(0, m * 16), n * 16); mT.set(m === B.n ? B.tm : B.tm.subarray(0, m * 16), n * 16);
+      tC.set(m === B.n ? B.ct : B.ct.subarray(0, m * 3), n * 3); tT.set(m === B.n ? B.tt : B.tt.subarray(0, m * 3), n * 3);
+      // the block is relative to the chunk's origin: move it to the anchor (translation only)
+      const ox = F.O[0] - anchor[0], oy = F.O[1] - anchor[1], oz = F.O[2] - anchor[2];
+      for (let k = n; k < n + m; k++) { const o = k * 16 + 12; mC[o] += ox; mC[o + 1] += oy; mC[o + 2] += oz; mT[o] += ox; mT[o + 1] += oy; mT[o + 2] += oz; }
+      n += m;
     }
     crowns.count = trunks.count = n;
     for (const m of [crowns, trunks]) { m.instanceMatrix.needsUpdate = true; m.geometry.attributes.tint.needsUpdate = true; }
@@ -188,8 +205,13 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     // outer (light) chunks: with STANDINS their trees stay the painted crowns (the ground's rocks, props and grass still
     // come); only the chunks round the camera plant real Tree Kit trees — the pad's biggest single cost (M4 trial)
     const list = STANDINS && q === 'low' ? [] : [...ch.plan.trees, ...ch.plan.shrubs, ...ch.plan.deadwood];
-    const trees = await pool2.add(key + '|' + q, list, F0, q, () => holder.userData.fade, ch.plan.season || 'summer');
-    holder.userData.treeKey = key + '|' + q;
+    // (M6) on Medium every near tree uses the full-detail tree shapes, the light chunks too: one set of shapes instead of two
+    // halves the shared tree draws (~90 → ~45; draws, not triangles, are what the pad is short of)
+    const tq = ONE_TREE_LOD && quality === 'medium' ? 'medium' : q;
+    // (a light chunk built again in full keeps the very same trees: they stay as they are, no fade)
+    const same = built.get(key)?.group.userData.treeKey === key + '|' + tq;
+    const trees = same ? [] : await pool2.add(key + '|' + tq, list, F0, tq, () => holder.userData.fade, ch.plan.season || 'summer');
+    holder.userData.treeKey = key + '|' + tq; holder.userData.reused = same;
     const warmT = new THREE.Group(); for (const m of trees) warmT.add(m);
     // animals and birds of this patch of land (Fauna Kit: birds by the trees, small animals by rocks and water)
     try {
@@ -206,10 +228,21 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
     await warmShaders(renderer, holder, { camera, scene, into: ['screen'], shadows: false, timeout: 3000 });
     if (trees.length) await warmShaders(renderer, warmT, { camera, scene, into: ['screen'], shadows: false, timeout: 3000 });
     for (const m of trees) warmT.remove(m);
-    pool2.show(holder.userData.treeKey);
+    if (!same) pool2.show(holder.userData.treeKey);
     return holder;
   }
 
+  // (M6) a chunk's middle on the ground, worked out once per chunk (the generator's height was asked again for ~240 chunks
+  // every 8th frame: 2–5 ms each time)
+  const centres = new Map();
+  function centreOf(key) {
+    let w = centres.get(key);
+    if (w) return w;
+    const c = chunkCentre(key), gh = Math.max(0, gen.heightAt(c, 50));
+    w = [c[0] * (R + gh), c[1] * (R + gh), c[2] * (R + gh)];
+    if (centres.size > 4000) centres.clear();
+    centres.set(key, w); return w;
+  }
   function wanted(cam) {
     // the chunks round the camera's spot on the ground: sample the tangent plane every 150 m
     const r = Math.hypot(...cam), up = cam.map(v => v / r);
@@ -220,10 +253,9 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
       if (a * a + b * b > reach * reach) continue;
       const p = [up[0] * R + E[0] * a + N[0] * b, up[1] * R + E[1] * a + N[1] * b, up[2] * R + E[2] * a + N[2] * b];
       const l = Math.hypot(...p);
-      const key = chunkKeyAt(p.map(v => v / l));
+      const key = chunkKeyAt([p[0] / l, p[1] / l, p[2] / l]);
       if (out.has(key)) continue;
-      const c = chunkCentre(key), gh = gen.heightAt(c, 50);
-      const w = [c[0] * (R + Math.max(0, gh)), c[1] * (R + Math.max(0, gh)), c[2] * (R + Math.max(0, gh))];
+      const w = centreOf(key);
       out.set(key, Math.hypot(w[0] - cam[0], w[1] - cam[1], w[2] - cam[2]));
     }
     return out;
@@ -289,6 +321,7 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
           building = null; stats.building = 0;
           if (!lastCam) return;
           const old = built.get(key);
+          if (holder.userData.reused && !old) { holder.children[0]?.userData?.dispose?.(); return; }   // dropped meanwhile: its trees went with it
           if (old) { old.group.children[0]?.userData?.dispose?.(); group.remove(old.group); if (old.group.userData.treeKey !== holder.userData.treeKey) pool2.remove(old.group.userData.treeKey); }
           group.add(holder);
           built.set(key, { group: holder, F: holder.userData.F, born: lastNow ?? 0, done: !!old, q });
@@ -336,6 +369,17 @@ export function createNear({ THREE, scene, renderer, camera, gen, pool, tier = '
   }
   /** What the near ring draws, by mesh name (for trimming). */
   const draws = () => { const out = {}; group.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine) { const k = (o.name || o.geometry?.type || '?') + (o.isInstancedMesh ? ' [inst ' + o.count + ']' : ''); out[k] = (out[k] || 0) + 1; } }); return out; };
-  const api = { update, light, stats, group, settled, crowns, debug, draws, colliders, trees: pool2.stats, hidden: false, fauna: true };
+  /** Measuring aid: hide parts of the ring ({ trees, crowns, grass, props }: false hides). */
+  function showParts(o = {}) {
+    if (o.trees != null) pool2.group.visible = o.trees;
+    if (o.crowns != null) crowns.visible = trunks.visible = o.crowns;
+    for (const b of built.values()) b.group.children[0]?.traverse(c => {
+      if (!c.isMesh && !c.isPoints) return;
+      const isGrass = /grass/.test(c.name || '') && !/tuft/.test(c.name || '');
+      if (isGrass && o.grass != null) c.visible = o.grass; else if (!isGrass && o.props != null) c.visible = o.props;
+    });
+  }
+  const api = { update, light, stats, group, settled, crowns, debug, draws, colliders, showParts, trees: pool2.stats, hidden: false, fauna: true };
+  if (typeof window !== 'undefined') window.planetNear = api;     // (measuring: tools and the console reach showParts / draws)
   return api;
 }

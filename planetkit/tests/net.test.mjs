@@ -8,6 +8,7 @@ import { BODIES } from '../js/data.js';
 import { makeSystem } from '../js/sim/system.js';
 import { makePlanetGen } from '../js/planetgen.js';
 import { makeMoonGen } from '../js/moongen.js';
+import { makePlanetPass } from '../js/planetpass.js';
 import { quantise, dequantise, diffRecord, applyRow, createInterp, tierFor, TIER, worldFingerprint, parseFrame, PROTOCOL, worldOf } from '../js/netcodec.js';
 import { createHub } from '../server/hub.mjs';
 import { startServer } from '../server/server.mjs';
@@ -15,7 +16,7 @@ import { createNet } from '../js/net.js';
 
 const sys = makeSystem(BODIES);
 const R = sys.planet.R, RM = sys.moon.R;
-const FP = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen }).fp;
+const FP = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, makePlanetPass }).fp;
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b} (±${tol})`);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const ship = (p, v = [0, 0, 0], extra = {}) => ({ mode: 'ship', body: 'planet', p, v, q: [0, 0, 0, 1], throttle: 0, lift: 0, landed: false, ...extra });
@@ -275,12 +276,83 @@ test('real server: create, join by code, two clients see each other, warp and a 
   } finally { A.close(); B.close(); await srv.close(); }
 });
 
-test('the fingerprint: same world → same text; any seed change → different', () => {
-  const a = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen });
-  assert.equal(a.fp, FP); assert.equal(a.heights.length, 16);
-  assert.ok(a.heights.some(h => h !== 0));
-  const b = worldFingerprint({ ...BODIES, moon: { ...BODIES.moon, seed: BODIES.moon.seed + 1 } }, { makePlanetGen, makeMoonGen });
+test('reconnect: the server drops a socket mid-room → the page comes back by itself, same id, seen again', async () => {
+  const srv = await startServer({ port: 0, host: '127.0.0.1', quiet: true });
+  const url = `ws://127.0.0.1:${srv.port}/ws`;
+  const moonState = t => sys.moonState(t);
+  const A = createNet({ url, name: 'Ana', fingerprint: FP, moonState });
+  const B = createNet({ url, name: 'Bram', fingerprint: FP, moonState });
+  let pump = null;
+  try {
+    const room = await A.create({ st: 50 });
+    const rb = await B.join(room.code);
+    const idA = room.id;
+    let x = 0;
+    pump = setInterval(() => { x += 1; A.send(ship([R + 500 + x, 0, 0], [60, 0, 0])); B.send(walker([R, 0, 200], { speed: 0 })); }, 16);
+    await until(() => B.others().find(o => o.id === idA) && A.others().find(o => o.id === rb.id));
+    const log = [];
+    A.on('reconnecting', e => log.push(['reconnecting', e]));
+    const back = new Promise(r => A.on('reconnected', r));
+    const away = new Promise(r => B.on('away', r));
+    const closed = new Promise(r => A.on('close', r));
+    // kill A's socket on the server side (the first one it accepted), as a dropped Wi-Fi would
+    [...srv.wss.clients][0].terminate();
+    assert.equal((await away).id, idA, 'B hears A went away (its seat is kept)');
+    const r = await Promise.race([back, closed.then(() => { throw new Error('gave up instead of reconnecting'); }), wait(8000).then(() => { throw new Error('no reconnect in 8 s'); })]);
+    assert.equal(r.id, idA, 'same seat, same id'); assert.equal(r.code, room.code);
+    assert.equal(log[0][0], 'reconnecting'); assert.equal(log[0][1].attempt, 1); assert.equal(log[0][1].inMs, 1000);
+    assert.ok(A.room && A.open && !A.reconnecting);
+    // both see each other again: A's latest state was sent again, A was sent B whole
+    await until(() => { const o = B.players.get(idA); return o && !o.away && o.latest && Math.abs(o.latest.p[0] - (R + 500 + x)) < 200; }, 3000);
+    await until(() => A.others().find(o => o.id === rb.id), 3000);
+    assert.equal(srv.hub.status().list[0].players.length, 2, 'still two in the room (no second seat)');
+    // a server restart (close code 1012) also starts the retries (on whichever page that socket was)
+    const again = new Promise(res => A.on('reconnecting', res));
+    for (const w of srv.wss.clients) { w.close(1012, 'restart'); break; }
+    await Promise.race([again, until(() => B.reconnecting, 3000)]);
+  } finally { clearInterval(pump); A.close(); B.close(); await srv.close(); }
+});
+
+test('a refused jump heals by itself: the page resends whole, then sends a reset, and the server takes the new place', async () => {
+  const srv = await startServer({ port: 0, host: '127.0.0.1', quiet: true });
+  const A = createNet({ url: `ws://127.0.0.1:${srv.port}/ws`, name: 'Ana', fingerprint: FP, moonState: t => sys.moonState(t) });
+  let pump = null;
+  try {
+    await A.create({ st: 10 });
+    let st = ship([R + 100000, 0, 0], [0, 0, 2246]);
+    pump = setInterval(() => A.send(st), 16);
+    await until(() => srv.hub.status().list[0]?.players[0]?.body === 'planet', 3000);
+    // jump 50 km sideways with no reset first, then stand still (a landed ship sends nothing new on its own)
+    st = ship([R + 2, 50000, 0], [0, 0, 0], { landed: true });
+    const errs = []; A.on('error', e => errs.push(e.code));
+    await until(() => errs.includes('refused'), 3000);
+    const P = () => srv.hub.rooms.values().next().value.players.get(1);
+    await until(() => P().accepted && Math.abs(P().accepted.st.p[1] - 50000) < 1, 6000);
+    assert.ok(P().strikes >= 1);
+  } finally { clearInterval(pump); A.close(); await srv.close(); }
+});
+
+test('the fingerprint: same world → same text; any seed change, a moved river / town or a missing pass → different (refused)', () => {
+  const gen = makePlanetGen(BODIES.planet), pass = makePlanetPass(gen);
+  const a = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, pass });            // the page's way: its own pass
+  assert.equal(a.fp, FP, 'a precomputed pass gives the same fingerprint as the server building its own');
+  assert.equal(a.heights.length, 16); assert.ok(a.heights.some(h => h !== 0));
+  assert.match(a.pass, /^r[0-9]+,/); assert.ok(pass.rivers.length > 10 && pass.towns.length > 10);
+  assert.equal(worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, makePlanetPass }).fp, FP, 'cached: same again');
+  const b = worldFingerprint({ ...BODIES, moon: { ...BODIES.moon, seed: BODIES.moon.seed + 1 } }, { makePlanetGen, makeMoonGen, pass });
   assert.notEqual(b.fp, FP);
+  // the planet pass changed (a town moved ~1 km, a river widened, a lake raised, a road dropped) → a different world
+  const moved = { ...pass, towns: pass.towns.map((t, i) => (i === 3 ? { ...t, dir: [t.dir[0] + 2e-3, t.dir[1], t.dir[2]] } : t)) };
+  const wider = { ...pass, rivers: pass.rivers.map((r, i) => (i === 0 ? { ...r, width: [r.width[0] + 5, ...r.width.slice(1)] } : r)) };
+  const lake = { ...pass, lakes: pass.lakes.map((l, i) => (i === 0 ? { ...l, level: l.level + 1 } : l)) };
+  const road = { ...pass, roads: pass.roads.slice(1) };
+  for (const [what, p] of [['town', moved], ['river', wider], ['lake', lake], ['road', road]]) {
+    const fp = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, pass: p }).fp;
+    assert.notEqual(fp, FP, what);
+    const H = fakeHub(), c = H.client(); c.say({ t: 'hello', v: PROTOCOL, name: 'X', fp });
+    assert.equal(c.last('err')?.code, 'fingerprint', `a page with a different ${what} is refused`);
+  }
+  assert.notEqual(worldFingerprint(BODIES, { makePlanetGen, makeMoonGen }).fp, FP, 'no pass at all → refused');
   void worldOf;
 });
 

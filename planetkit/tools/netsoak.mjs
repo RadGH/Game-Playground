@@ -13,6 +13,7 @@ import { BODIES } from '../js/data.js';
 import { makeSystem } from '../js/sim/system.js';
 import { makePlanetGen } from '../js/planetgen.js';
 import { makeMoonGen } from '../js/moongen.js';
+import { makePlanetPass } from '../js/planetpass.js';
 import { worldFingerprint, TIERS } from '../js/netcodec.js';
 import { createNet } from '../js/net.js';
 import { startServer } from '../server/server.mjs';
@@ -20,7 +21,7 @@ import { startServer } from '../server/server.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const SECONDS = +arg('seconds', 30), JSON_OUT = process.argv.includes('--json');
 const sys = makeSystem(BODIES), R = sys.planet.R, RM = sys.moon.R;
-const { fp } = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen });
+const { fp } = worldFingerprint(BODIES, { makePlanetGen, makeMoonGen, makePlanetPass });
 const srv = arg('url', null) ? null : await startServer({ port: 0, host: '127.0.0.1', quiet: true });
 const url = arg('url', `ws://127.0.0.1:${srv?.port}/ws`);
 

@@ -83,7 +83,7 @@ test('three.js build: one material, flames hidden until throttled', () => {
   const { group, sockets, size, tris } = shipFromData(J, BUF);
   assert.equal(tris, J.tris); assert.equal(size.length, J.size.length); assert.equal(sockets, J.sockets);
   const mats = new Set(); let drawn = 0;
-  group.traverse(o => { if (o.isMesh && o.name === 'ship hull') { mats.add(o.material); drawn += o.geometry.index.count / 3; } });
+  group.traverse(o => { if (o.isMesh && o.material?.name === 'ship') { mats.add(o.material); drawn += o.geometry.index.count / 3; } });   // the hull + its hatch door (cut out, js/gangway.js)
   assert.equal(mats.size, 1); assert.equal(drawn, J.tris);
   const [mat] = mats; assert.ok(mat.isMeshStandardMaterial && Math.abs(mat.roughness - 0.7) < 1e-9 && Math.abs(mat.metalness - 0.2) < 1e-9);
   const flames = group.children.filter(o => o.name === 'flame');

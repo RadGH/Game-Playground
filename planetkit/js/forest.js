@@ -10,6 +10,16 @@
 import { faceDir, nodeRect, nodeSize, nodeKey, parseKey, cubeToFace, sphereToCube, cubePoint } from './sphere.js';
 import { canopyOf } from './planetgen.js';
 import { ATMO } from './shaders.js';
+import { makeNoise3 } from './noise.js';
+
+// (M6) groves and gaps: one noise field over the whole planet (the same for every ring, so the rings agree where they
+// hand over) — woods gather into groves (~700 m and ~220 m) with clearings between, and each grove has its own tint
+const groveNoise = makeNoise3(4711), tintNoise = makeNoise3(9127);
+export function groveAt(x, y, z) {   // planet-centred metres → 0 (clearing) … 1 (deep grove)
+  const a = groveNoise(x / 700, y / 700, z / 700), b = groveNoise(x / 220 + 31.7, y / 220, z / 220);
+  const v = 0.5 + 0.62 * a + 0.3 * b;
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
 
 export const TILE_LEVEL = 9;
 const SPACINGS = [80, 170, 340];
@@ -36,16 +46,24 @@ export function planForestTile(gen, key) {
       if (h3[0] < 1.5) continue;
       gen.colorAt(d[0], d[1], d[2], h3[2], col, sp);
       const canopy = col[3];
-      if (!(r3 < canopy * 0.95)) continue;
+      const px = d[0] * R, py = d[1] * R, pz = d[2] * R, grove = groveAt(px, py, pz);
+      // groves and clearings: the noise decides how many cells keep a clump (full in a grove, few at its edge, none in
+      // a clearing); the forest's overall share stays near the ground's canopy share
+      const gs = Math.min(1, Math.max(0, (grove - 0.2) / 0.55)), gk = gs * gs * (3 - 2 * gs);
+      if (!(r3 < canopy * (0.22 + 1.5 * gk))) continue;
       if (F) { const rv = F.riverNear(d); if (rv && rv.d < rv.width / 2 + sp * 0.4) continue; const tw = F.townNear(d); if (tw && tw.d < tw.town.radius * 1.2 + sp * 0.4) continue; const lk = F.lakeNear?.(d); if (lk && lk.d < sp * 0.4) continue; }
       const r4 = hash(i * 4099 + a, j * 4253 + b, f * 31 + ring * 7 + 4);
       // a clump of crowns: round, about as tall as it is wide (flat discs read as ripples from above, not as trees)
-      const rad = sp * (0.26 + 0.24 * r4), hgt = rad * (1.3 + 0.5 * r2);
+      // sizes vary a lot (a few big old crowns, many small ones), bigger in the heart of a grove; heights vary too
+      const r6 = hash(i * 4099 + a, j * 4253 + b, f * 31 + ring * 7 + 6);
+      const rad = sp * (0.18 + 0.2 * r4 + 0.22 * r4 * r4 * r4 + 0.2 * gk), hgt = rad * (0.95 + 0.85 * r2 * r2 + 0.3 * r6);
       const g = h3[0];
       // a crown green from the ground's own colour (the forest floor of that biome), lifted a little
       // a crown green from the ground's own colour (the forest floor of that biome), each clump a little lighter or darker
       const sh = 0.8 + 0.4 * hash(i * 4099 + a, j * 4253 + b, f * 31 + ring * 7 + 5);
-      const cr = col[0] * 0.72 * sh, cg = col[1] * 1.08 * sh, cb = col[2] * 0.58 * sh;   // a little brighter than the floor: blobs, not holes
+      // each grove its own tint (yellower, bluer, darker), each clump a little off that
+      const tn = tintNoise(px / 900, py / 900, pz / 900), tw2 = (r6 - 0.5) * 0.12;
+      const cr = col[0] * 0.72 * sh * (1 + 0.22 * tn + tw2), cg = col[1] * 1.08 * sh * (1 + 0.05 * tn), cb = col[2] * 0.58 * sh * (1 - 0.25 * tn - tw2);   // a little brighter than the floor: blobs, not holes
       out.push(d[0] * (R + g) - c0[0], d[1] * (R + g) - c0[1], d[2] * (R + g) - c0[2], rad, hgt, cr, cg, cb);
     }
     return new Float32Array(out);
@@ -106,7 +124,19 @@ export function createForest({ THREE, scene, gen, pool, tier = 'medium', atmo })
         vY = position.y;
         vec3 up = normalize(uAnchor + aOff);
         vec3 E = normalize(cross(vec3(0.0, 1.0, 0.0), up)); vec3 N = cross(up, E);
-        vec3 lp = vec3(position.x * aSize.x, position.y * aSize.y, position.z * aSize.x);
+        // (M6) three crown shapes from the clump's own numbers (no new data: its size is already random): a round
+        // dome, a tall pointed one (a stand of conifers) and a broad lumpy one, each turned and lobed its own way
+        float sd = fract(aSize.x * 5.173 + aSize.y * 2.297);
+        float kind = sd < 0.18 ? 1.0 : (sd < 0.55 ? 2.0 : 0.0), ph = sd * 37.0;
+        vec3 q = position;
+        float ang = atan(q.z, q.x) + ph;
+        float lobe = 1.0 + (0.07 + 0.05 * float(kind == 2.0)) * sin(ang * 3.0) + 0.04 * sin(ang * 5.0 + ph * 1.7);
+        float top = smoothstep(0.55, 1.0, q.y);
+        q.xz *= mix(lobe, 1.0, top * 0.6);
+        if (kind == 1.0) q.xz *= 1.0 - 0.45 * smoothstep(0.2, 1.0, q.y);          // pointed: narrower towards the top
+        if (kind == 2.0) { q.xz *= 1.12; q.y *= 0.85; }                           // broad and low
+        q.xz += vec2(cos(ph), sin(ph)) * 0.1 * top;                              // the top leans a little
+        vec3 lp = vec3(q.x * aSize.x, q.y * aSize.y * (kind == 1.0 ? 1.2 : 1.0), q.z * aSize.x);
         vec3 w = (modelMatrix * vec4(aOff, 1.0)).xyz + E * lp.x + up * (lp.y - 0.3 * aSize.y) + N * lp.z;
         vN = normalize(E * normal.x + up * normal.y + N * normal.z);
         vCol = aCol;
@@ -116,7 +146,7 @@ export function createForest({ THREE, scene, gen, pool, tier = 'medium', atmo })
         gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
         #include <logdepthbuf_vertex>
         vec3 dir = w / max(d, 1e-3); float g; vec2 sp = atmoSpan(dir, g); float t1 = min(sp.y, d);
-        if (t1 > sp.x) atmoMarch(dir, sp.x, t1, vIns, vTrans); else { vIns = vec3(0.0); vTrans = vec3(1.0); }
+        if (t1 > sp.x) { atmoMarch(dir, sp.x, t1, vIns, vTrans); vIns = duskGrade(vIns, dir); } else { vIns = vec3(0.0); vTrans = vec3(1.0); }
       }`,
     fragmentShader: /* glsl */`
       #include <common>

@@ -57,7 +57,8 @@ export function createHub({ sys, fingerprint, now = () => Date.now(), rand = Mat
     }
     function seat(R, rejoin = null) {
       let P = rejoin;
-      if (P) { P.conn = C; P.awayUntil = 0; }
+      // back after a drop: the page starts from nothing (players cleared, deltas from scratch), so send it everyone whole
+      if (P) { P.conn = C; P.awayUntil = 0; P.sentTo.clear(); P.tierOf.clear(); P.base = null; P.wantHz = 0; }
       else {
         const used = new Set([...R.players.values()].map(p => p.colour));
         const colour = C.colour && !used.has(C.colour) ? C.colour : PALETTE.find(c => !used.has(c)) || C.colour || PALETTE[0];
@@ -121,7 +122,9 @@ export function createHub({ sys, fingerprint, now = () => Date.now(), rand = Mat
       if (m.e === 'reset') {
         const t = roomTime(R);
         if (t - P.lastJump < TELEPORT_GAP_S) return err('reset', 'Too many resets; wait a moment.');
-        P.lastJump = t; P.freeJumpUntil = t + 2;
+        // one free jump, used by the next state that arrives within 10 s (a page loading Ossel after a jump can stall for
+        // a few seconds before its first state from the new place gets out)
+        P.lastJump = t; P.freeJumpUntil = t + 10;
       }
       toRoom(R, { t: 'ev', id: P.id, e: m.e, d: m.d || null, st: roomTime(R) }, P);
     }

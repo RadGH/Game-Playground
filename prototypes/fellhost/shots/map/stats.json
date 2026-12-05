@@ -1,0 +1,340 @@
+{
+ "desktop": {
+  "draws": 244,
+  "triangles": 1469288,
+  "load": 3646,
+  "times": {
+   "ground": 952,
+   "roads": 86,
+   "water": 85,
+   "trees": 710,
+   "props": 552,
+   "towns": 877,
+   "warm": 383
+  },
+  "trees": 2108,
+  "props": 403,
+  "pick": {
+   "x": -122,
+   "z": -64.0544267108003
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "desktop-far": {
+  "draws": 399,
+  "triangles": 2036764,
+  "load": 3078,
+  "times": {
+   "ground": 737,
+   "roads": 92,
+   "water": 82,
+   "trees": 686,
+   "props": 535,
+   "towns": 885,
+   "warm": 62
+  },
+  "trees": 2108,
+  "props": 403,
+  "pick": {
+   "x": -122,
+   "z": -82.25714432722299
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "desktop-close": {
+  "draws": 173,
+  "triangles": 1205428,
+  "load": 3040,
+  "times": {
+   "ground": 732,
+   "roads": 92,
+   "water": 79,
+   "trees": 657,
+   "props": 533,
+   "towns": 885,
+   "warm": 62
+  },
+  "trees": 2108,
+  "props": 403,
+  "pick": {
+   "x": -122,
+   "z": -57.08683510088924
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "desktop-dusk": {
+  "draws": 255,
+  "triangles": 1404176,
+  "load": 3077,
+  "times": {
+   "ground": 765,
+   "roads": 99,
+   "water": 85,
+   "trees": 646,
+   "props": 540,
+   "towns": 881,
+   "warm": 62
+  },
+  "trees": 2108,
+  "props": 403,
+  "pick": {
+   "x": -122,
+   "z": -64.0544267108003
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "desktop-night": {
+  "draws": 257,
+  "triangles": 1435298,
+  "load": 3020,
+  "times": {
+   "ground": 724,
+   "roads": 97,
+   "water": 81,
+   "trees": 651,
+   "props": 526,
+   "towns": 880,
+   "warm": 61
+  },
+  "trees": 2108,
+  "props": 403,
+  "pick": {
+   "x": -122,
+   "z": -64.0544267108003
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "desktop-seed2": {
+  "draws": 433,
+  "triangles": 2257220,
+  "load": 2958,
+  "times": {
+   "ground": 731,
+   "roads": 92,
+   "water": 73,
+   "trees": 621,
+   "props": 520,
+   "towns": 857,
+   "warm": 64
+  },
+  "trees": 1751,
+  "props": 425,
+  "pick": {
+   "x": 81.1,
+   "z": 36.40469658164845
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "desktop-lake": {
+  "draws": 401,
+  "triangles": 2294762,
+  "load": 2979,
+  "times": {
+   "ground": 729,
+   "roads": 92,
+   "water": 78,
+   "trees": 621,
+   "props": 518,
+   "towns": 866,
+   "warm": 75
+  },
+  "trees": 2108,
+  "props": 403,
+  "pick": {
+   "x": 27.649615239351988,
+   "z": 115.32172942028801
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "desktop-north": {
+  "draws": 167,
+  "triangles": 603904,
+  "load": 2986,
+  "times": {
+   "ground": 722,
+   "roads": 91,
+   "water": 81,
+   "trees": 632,
+   "props": 527,
+   "towns": 869,
+   "warm": 64
+  },
+  "trees": 2108,
+  "props": 403,
+  "pick": {
+   "x": 0,
+   "z": -228.11097445354335
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "desktop-marsh": {
+  "draws": 377,
+  "triangles": 2162446,
+  "load": 4837,
+  "times": {
+   "ground": 847,
+   "roads": 117,
+   "water": 96,
+   "trees": 740,
+   "props": 606,
+   "towns": 2364,
+   "warm": 66
+  },
+  "trees": 2108,
+  "props": 403,
+  "pick": {
+   "x": 28.69471987709403,
+   "z": 150.34437823699437
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "phone-lake": {
+  "draws": 70,
+  "triangles": 259790,
+  "load": 2929,
+  "times": {
+   "ground": 638,
+   "roads": 92,
+   "water": 57,
+   "trees": 621,
+   "props": 453,
+   "towns": 789,
+   "warm": 281
+  },
+  "trees": 1452,
+  "props": 219,
+  "pick": {
+   "x": 27.649615239351988,
+   "z": 118.62883424620327
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "phone": {
+  "draws": 56,
+  "triangles": 251284,
+  "load": 2767,
+  "times": {
+   "ground": 663,
+   "roads": 92,
+   "water": 52,
+   "trees": 615,
+   "props": 497,
+   "towns": 786,
+   "warm": 63
+  },
+  "trees": 1452,
+  "props": 219,
+  "pick": {
+   "x": -122,
+   "z": -64.05442671080027
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "phone-far": {
+  "draws": 89,
+  "triangles": 322186,
+  "load": 3575,
+  "times": {
+   "ground": 956,
+   "roads": 110,
+   "water": 96,
+   "trees": 794,
+   "props": 569,
+   "towns": 992,
+   "warm": 58
+  },
+  "trees": 1452,
+  "props": 219,
+  "pick": {
+   "x": -122,
+   "z": -78.31397976696407
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ },
+ "phone-night": {
+  "draws": 56,
+  "triangles": 251284,
+  "load": 3200,
+  "times": {
+   "ground": 828,
+   "roads": 106,
+   "water": 69,
+   "trees": 725,
+   "props": 503,
+   "towns": 912,
+   "warm": 58
+  },
+  "trees": 1452,
+  "props": 219,
+  "pick": {
+   "x": -122,
+   "z": -64.05442671080027
+  },
+  "picks": {
+   "town": "harrowford",
+   "party": 2,
+   "wantParty": 2
+  },
+  "errors": []
+ }
+}

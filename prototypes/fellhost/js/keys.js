@@ -28,6 +28,7 @@ export const MAP_KEYS = [
   { group: 'Ride', id: 'zoomIn', name: 'Zoom in', keys: ['Equal', 'NumpadAdd'], pad: [] },
   { group: 'Ride', id: 'zoomOut', name: 'Zoom out', keys: ['Minus', 'NumpadSubtract'], pad: [] },
   { group: 'Company', id: 'company', name: 'Your company', keys: ['KeyP'], pad: [2] },
+  { group: 'Company', id: 'camp', name: 'Set up camp / camp', keys: ['KeyC'], pad: [1] },
   { group: 'Company', id: 'fight', name: 'Fight (when a band is met)', keys: ['KeyF'], pad: [] },
   { group: 'Company', id: 'pullback', name: 'Pull back (when a band is met)', keys: ['KeyB'], pad: [] },
   { group: 'Menu', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },

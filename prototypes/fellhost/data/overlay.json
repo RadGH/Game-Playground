@@ -221,5 +221,26 @@
  "scatter": {
   "push": 1.6,
   "panic": 1.2
+ },
+ "castClips": {
+  "_doc": "F1.2: the Tabard clip each ability plays when cast (avatar-3d/tabard/js/anims-catalog.js names). In the saddle only the upper body plays it (js/render/hero-look.js).",
+  "chain_lightning": "castStaff",
+  "shock_nova": "staffSwing",
+  "ball_lightning": "staffChannel",
+  "fireball": "castStaff",
+  "frost_nova": "staffSwing",
+  "ice_spikes": "staffChannel",
+  "cleave": "arcCut",
+  "charge": "lunge",
+  "whirlwind": "whirl",
+  "piercing_shot": "bow",
+  "explosive_arrow": "bow",
+  "multi_shot": "bow",
+  "sunlance": "wandCast",
+  "smite": "smash",
+  "heal": "pray",
+  "shock_strike": "smash",
+  "thunderclap": "chop",
+  "lava_pool": "wandCast"
  }
 }

@@ -70,12 +70,13 @@ export function createFx(scene, camera) {
 
   return {
     root,
-    /** arcs from battle.chain(): generation by generation, a little delay each, flash + sparks at every soldier hit */
-    chain(from, arcs) {
+    /** arcs from battle.chain(): generation by generation, `stagger` s apart, flash + sparks at every soldier hit */
+    chain(from, arcs, stagger = 0.05) {
+      // jump by jump at the sim's own pace (each generation lands `stagger` s after the one before: F1.2)
       for (const a of arcs) {
         const pts = jag([a.a[0], a.gen ? 1.2 : 2.2, a.a[1]], [a.b[0], 1.1, a.b[1]], [], 0.7);
-        bolts.push({ pts, age: -a.gen * 0.05, life: 0.42 });
-        bolts.push({ pts: jag([a.a[0], a.gen ? 1.2 : 2.2, a.a[1]], [a.b[0], 1.1, a.b[1]], [], 1.1), age: -a.gen * 0.05 - 0.04, life: 0.3, dim: true });
+        bolts.push({ pts, age: -a.gen * stagger, life: 0.42 });
+        bolts.push({ pts: jag([a.a[0], a.gen ? 1.2 : 2.2, a.a[1]], [a.b[0], 1.1, a.b[1]], [], 1.1), age: -a.gen * stagger - 0.04, life: 0.3, dim: true });
       }
       if (arcs[0]) spark(from.x, 2.2, from.z, 26, [0.6, 0.8, 1.6], 1.4, 5);
     },

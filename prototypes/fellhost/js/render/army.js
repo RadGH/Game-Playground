@@ -42,7 +42,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere(new THREE.Vector3(), 1.6);
   let ry = new Float32Array(0), charred = new Uint8Array(0), seenN = 0;
   const stat = { near: 0, mid: 0, far: 0, culled: 0, blend: 0, bake: [], draws: 0, nearMs: 0, tierMs: 0 };
-  let debugTint = false;
+  let debugTint = false, onlySide = null, force = null;   // checks: one side only; force = 'mid' draws everyone baked (tools/check-tiers.mjs)
   const tierCol = [new THREE.Color('#3fd17a'), new THREE.Color('#ffd23a'), new THREE.Color('#ff5a7a')];
 
   async function prepare(progress = () => {}) {
@@ -153,15 +153,22 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     for (const v of byKey.values()) for (const a of v.pool.actors) {
       if (a.soldier < 0) continue;
       const s = S[a.soldier];
+      a.c.group.visible = !force && (onlySide == null || s.side === onlySide);
+      if (force) continue;
       a.fade = Math.max(0, Math.min(1, a.fade + (a.leaving ? -dt : dt) / 0.35));
       if (a.leaving && a.fade <= 0) { a.soldier = -1; a.c.group.visible = false; continue; }
       const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
       a.c.group.position.set(x, 0, z);
       a.c.group.rotation.y = ry[s.i];
       if (a.act !== s.act || a.actT !== s.actT) {
-        a.c.play(NEAR_ACT[s.act] || 'idle', a.act < 0 ? 0 : 0.15);
-        // catch up to where the clip already is (so mid and near show the same moment)
-        const lag = now - s.actT; if (lag > 0 && lag < 3 && a.act >= 0) a.c.update(Math.min(lag, 0.5));
+        const fresh = a.act < 0, name = NEAR_ACT[s.act] || 'idle';
+        a.c.play(name, fresh ? 0 : 0.15);
+        // catch up to where the clip already is, so near and mid show the SAME pose while they cross-fade (a freshly
+        // handed-over character used to start its clip from the top: two different poses half-drawn each = a ghost)
+        const loopPhase = s.act <= ACT.run ? (s.look / 65536) * 2.4 : 0, len = a.c.clipSecs?.[name] || 1;
+        const lag = now - s.actT + loopPhase;
+        if (fresh && lag > 0) a.c.update(s.act <= ACT.run ? lag % len : Math.min(lag, len));
+        else if (lag > 0 && lag < 3) a.c.update(Math.min(lag, 0.5));
         a.act = s.act; a.actT = s.actT;
       }
       // the nearest animate every frame; the rest every other frame with the time saved up (each Tabard update
@@ -180,7 +187,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     const nearR = Q.nearR, farR = Q.farR, band = Q.band;
     for (let i = 0; i < n; i++) {
       const s = S[i];
-      if (s.fled || s.hero) continue;
+      if (s.fled || s.hero || (onlySide != null && s.side !== onlySide)) continue;
       const v = kindOf(battle, s); if (!v) continue;
       const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
       sphere.center.set(x, 1, z);
@@ -192,7 +199,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       const team = debugTint ? null : v.team;
       const d = Math.hypot(x - cx, z - cz);
       const nf = nearFade.get(i) ?? 0;
-      const tFar = Math.min(1, Math.max(0, (d - farR) / band));
+      const tFar = force ? 0 : Math.min(1, Math.max(0, (d - farR) / band));
       const midFade = (1 - nf) * (1 - tFar);
       const loopPhase = (s.act <= ACT.run) ? (s.look / 65536) * 2.4 : 0;
       if (midFade > 0.001) {
@@ -213,6 +220,8 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   return {
     prepare, update, root, time,
     setDebugTint(on) { debugTint = !!on; },
+    setOnlySide(side) { onlySide = side; },
+    setForce(f) { force = f; },
     stats: () => ({ ...stat, kinds: byKey.size, quality: Q }),
     get quality() { return Q; },
     kinds: byKey,

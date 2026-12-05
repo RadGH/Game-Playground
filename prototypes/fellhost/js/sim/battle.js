@@ -270,6 +270,7 @@ export function createBattle(opts) {
       if (p.zap) { const b = soldiers[p.b]; if (b.alive) { b.shock = Math.max(b.shock, p.shock); damage(b, p.dmg, p.by >= 0 ? soldiers[p.by] : null, 'lightning', { gen: p.gen }); } continue; }
       const a = soldiers[p.a], b = soldiers[p.b];
       if (p.hit && b.alive) damage(b, a.def.atk * rand(0.8, 1.2) * 40 / (40 + (b.def.def || 0) * 6), a, 'arrow');
+      else events.push({ k: 'arrowMiss', i: p.b });     // it lands in the turf by its mark (a thud: F1.5)
     }
     resolveOverlaps(alive, { iterations: 2, gap: 0.04, grid, bounds: { x: 0, z: 0, r: Math.max(field.w, field.h) * 0.75 } });
   }

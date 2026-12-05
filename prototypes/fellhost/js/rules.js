@@ -54,7 +54,7 @@ export function abilityOf(rules, overlay, id) {
     chain: kind === 'chain' ? { ...overlay.chain, arcs: m.targets ?? overlay.chain.arcs } : null,
     // F1 mass-battle caps (overlay.mass): most soldiers a hit / pulse damages, rim damage share, a zone's later pulses
     targets: m.targets ?? null, edge: m.edge ?? 1, zoneMult: m.zoneMult ?? null, zoneTargets: m.zoneTargets ?? null,
-    oathwild: { cooldown: row.cooldown || 1, mp: row.mp || 0 },
+    oathwild: { cooldown: row.cooldown || 1, mp: row.mp || 0 }, clip: overlay.castClips?.[id] || null,
   };
 }
 
@@ -80,7 +80,9 @@ export async function loadRules({ seed = 1 } = {}) {
       const tableId = monsterTable(rules, m);
       const table = (cfg?.tables || {})[tableId] || (cfg?.tables || {}).beast || { kinds: { armour: 1 } };
       const it = rollItem(rules, table, level, rng);
-      if (it) items.push({ id: it.id, name: it.name, rarity: it.rarity, slot: it.slot || it.type, level: it.ilvl || level });
+      // the whole Oathwild item (F1.9: it can be WORN — js/sim/gear.js — and drawn on the hero through Oathwild's own
+      // look mapping); `level` kept for older saves and prices
+      if (it) items.push({ ...it, slot: it.slot || it.type, level: it.ilvl || level });
     }
     return items;
   }

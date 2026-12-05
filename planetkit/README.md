@@ -113,7 +113,34 @@ The planet is **Tellmor** and its moon is **Ossel** (owner 2026-12-04: original 
 
 ## M4 results (2026-12-05)
 
-M4_RESULTS
+**Unit tests:** `node --test planetkit/tests/*.test.mjs` — 86, all passing (new: the drawn ground equals the mesh to
+2 mm; the walker walks / runs / jumps, stops at trunks and high steps, climbs kerbs, stays on a deck over a river, wades
+slower and swims with the head out; the hero's clip choice; lakes and streams; town colliders). Net Kit 29.
+
+**The on-foot run** (`node planetkit/tools/walk.mjs`: step out → into the home town → over the nearest bridge → the
+river → the sea → back to the ship → board → take off; ms with the GPU waited on):
+
+| | Metres walked | Feet vs drawn ground (on land) | On a deck | Wading | Swimming | Into town | In town | Over the bridge | Errors |
+|---|---|---|---|---|---|---|---|---|---|
+| Desktop | 894 | **0 m** (506 metres checked) | 165 | 44 | 158 | 18.9 (p95 31) | 13.0 | 14.6 | 0 |
+| Phone-sized | 877 | **0 m** (490) | 165 | 42 | 160 | 9.8 (p95 14) | 8.4 | 8.1 | 0 |
+
+Both boarded and took off (590–605 m up after 12 s). ~96 % of the metres were on the finest ground patches.
+**Sweep:** 0 errors, 0 cracks, 0 pops; desktop 2 m 12.8 / 200 m 10.2 / 5 km 6.7 / 300 km 4.0; phone-sized 9.6 / 6.8 /
+3.7 / 2.9. **Landing near the town:** 0 errors, 0 cracks, 0 pops; desktop 400 km 6.2 … 60 m 10.6; phone-sized 3.7 … 7.9.
+**Flight:** both devices landed on Ossel, 0 errors.
+Pictures: `test-results/planetkit/m4walk-desktop-*.png` (step out, into town, in town, bridge, over the bridge, river,
+sea, back, board, take off) and `m4walk-phone-*.png`; the hero's clips `hero-*.png`; townsfolk `towns-folk-tabard*.png`;
+streams and lakes `streams-*.png`.
+
+**Honest list:**
+- **Running into a town costs most** (desktop 18.9 ms, p95 31): the town and its first Tabard townsfolk are being built
+  as you arrive. Standing in the town: 13 ms desktop, 8.4 phone-sized.
+- **No climb / board animation** (Tabard has none): you appear beside the ship and vanish into it.
+- **Not run in the browser: stepping out on Ossel** (the code takes the moon's own ground and moving frame; untested).
+- **The walker never climbs onto anything above 0.55 m** (crates, walls); house floors are inside the house colliders.
+- **Into the sea** the scripted swim stops after 120 s (it swims ~160 m); fine for the check.
+- The desktop pad is still ~11 ms (M3.5); the stand-in trial did not lower it.
 
 ## What M3.5 adds (polish, 2026-12-05)
 

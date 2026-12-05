@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { createFalCharacter } from '../../../../avatar-3d/fal/js/fal.js';
 
-export const DRAGON_LOOK = { height: 7.5, tint: '#6a2a1e' };   // ~4× a person at the shoulder, wings wider
+export const DRAGON_LOOK = { height: 10, tint: '#6a2a1e' };   // ~4× a person at the shoulder, wings wider
 
 export async function createDragonView(scene, fx) {
   const c = await createFalCharacter('drake');

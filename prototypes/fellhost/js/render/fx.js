@@ -90,11 +90,13 @@ export function createFx(scene, camera) {
     ringWarn(x, z, r, seconds) { ring.position.x = x; ring.position.z = z; ring.scale.set(r, r, 1); ringT = 0; ringLife = seconds; },
     dust(x, z, r) { for (let k = 0; k < 60; k++) { const a = rnd() * 6.283, q = rnd() * r; spark(x + Math.cos(a) * q, 0.4, z + Math.sin(a) * q, 1, [0.5, 0.42, 0.3], 2.6, 3, 1.2); } },
     breath(x, z, dir, angle, length) {
-      // a sheet of flame rolling down the cone, then fires left burning where it struck
-      for (let k = 0; k < 900 && parts.length < MAX_FLAME; k++) {
-        const d = rnd() * length, a = dir + (rnd() * 2 - 1) * angle * (0.3 + 0.7 * d / length);
-        const sp = 18 + rnd() * 10;
-        parts.push({ x: x + Math.sin(a) * 2, y: 4 + rnd() * 2, z: z + Math.cos(a) * 2, vx: Math.sin(a) * sp, vy: -2 + rnd() * 3, vz: Math.cos(a) * sp, life: Math.max(0.3, d / sp), age: -rnd() * 0.5, size: 1.6 + rnd() * 2.4, c: [1.6, 0.6 + rnd() * 0.3, 0.12], grow: 1.6 });
+      // a sheet of flame that sweeps down the cone at ~45 m/s: each flame starts where the sweep reaches it, licks up
+      // and fades, so the whole marked area burns once, front to back
+      for (let k = 0; k < 1100 && parts.length < MAX_FLAME; k++) {
+        const t = Math.sqrt(rnd()), d = t * length, a = dir + (rnd() * 2 - 1) * angle * 0.95;
+        const hot = rnd();
+        parts.push({ x: x + Math.sin(a) * d, y: 0.4 + rnd() * 1.6, z: z + Math.cos(a) * d, vx: Math.sin(dir) * 3 + (rnd() - 0.5) * 2, vy: 2 + rnd() * 3.5, vz: Math.cos(dir) * 3 + (rnd() - 0.5) * 2,
+          life: 0.7 + rnd() * 0.9, age: -d / 45 - rnd() * 0.15, size: 1.4 + rnd() * 2.2 * (0.5 + t), c: hot < 0.2 ? [0.9, 0.75, 0.35] : [0.85, 0.32 + hot * 0.12, 0.06], grow: 1.2 });
       }
     },
     /** sim events → small effects */

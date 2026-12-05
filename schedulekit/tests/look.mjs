@@ -76,8 +76,9 @@ if (!only || only === 'splat') {
   }
 }
 
-if (!only || only === 'oathwild') {
-  const page = await open('desktop', 'oathwild');
+if (!only || only === 'oathwild') for (const dev of ['desktop', 'phone']) {   // phone too since O6 (townsfolk dressed by job)
+  const sfx = dev === 'phone' ? '-phone' : '';
+  const page = await open(dev, 'oathwild');
   await page.goto(`${base}/prototypes/oathwild/?quality=high`);
   await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 240000 });
   await page.evaluate(async () => {
@@ -95,12 +96,13 @@ if (!only || only === 'oathwild') {
   await page.evaluate(() => { const c = window.app.play.cam; c.setYaw(Math.PI); c.state.pitch = 0.8; c.state.wantDist = 30; c.state.dist = 30; });
   const v0 = await page.evaluate(() => window.app.play.villagers.list());
   await page.waitForTimeout(4000);
-  await page.screenshot({ path: `${out}oathwild-larkford.png` });
-  report.oathwild = await page.evaluate(v0 => {
+  await page.screenshot({ path: `${out}oathwild-larkford${sfx}.png` });
+  report['oathwild' + sfx] = await page.evaluate(v0 => {
     const v = window.app.play.villagers.list(), lark = v.filter(x => x.town === 'larkford');
     const moved = v.filter(x => { const a = v0.find(y => y.id === x.id); return a && Math.hypot(a.x - x.x, a.z - x.z) > 0.5; }).length;
     const bodies = [...window.app.actors.actors.values()].filter(a => a.npc?.villager && a.body).length;
-    return { townsfolk: v.filter(x => x.town).length, travellers: v.filter(x => !x.town).length, larkford: lark.length, larkfordOut: lark.filter(x => !x.inside).length, drawn: v.filter(x => x.shown).length, bodies, moved4s: moved, acts: lark.map(x => x.act + (x.inside ? ' (in)' : '')) };
+    const dressed = [...window.app.actors.actors.values()].filter(a => a.npc?.villager && a.npc.body?.items).length;   // by job (Tabard trades)
+    return { dressed, townsfolk: v.filter(x => x.town).length, travellers: v.filter(x => !x.town).length, larkford: lark.length, larkfordOut: lark.filter(x => !x.inside).length, drawn: v.filter(x => x.shown).length, bodies, moved4s: moved, acts: lark.map(x => x.act + (x.inside ? ' (in)' : '')) };
   }, v0);
   await page.context().close();
 }

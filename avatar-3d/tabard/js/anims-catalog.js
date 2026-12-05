@@ -257,8 +257,11 @@ export const OFFHAND_ATTACKS = {
 };
 /** Farm tools (data/items.json tool_*, tiers included): which tool, the clips that use it, the idle it stands with. */
 export const toolOf = id => /^tool_([a-z]+)/.exec(id || '')?.[1] || null;
-export const TOOL_CLIPS = { hoe: ['hoeChop'], can: ['water'], axe: ['axeChop', 'chopSwing'], maul: ['splitMaul'], scythe: ['scytheSweep'], rod: ['rodCast', 'rodWait', 'rodReel', 'fishShow'] };
-export const TOOL_STANCES = { hoe: 'poleIdle', scythe: 'poleIdle', rod: 'poleIdle', axe: 'poleIdle', maul: 'twohandIdle' };
+export const TOOL_CLIPS = { hoe: ['hoeChop'], can: ['water'], axe: ['axeChop', 'chopSwing'], maul: ['splitMaul'], scythe: ['scytheSweep'], rod: ['rodCast', 'rodWait', 'rodReel', 'fishShow'],
+  // town & trades hand tools (O6 2026-12-04): the work clip each one suits (the hands-free work clips, the tool kept in the hand)
+  hammer: ['profHammer'], pin: ['profStir'], ladle: ['profStir'], quill: ['read'], lute: ['wave'], pick: ['axeChop'], net: ['forage'], crook: ['point'],
+  fork: ['profGather'], shears: ['profStitch'], scroll: ['read'], stick: ['lookAround'], basket: ['forage'] };
+export const TOOL_STANCES = { hoe: 'poleIdle', scythe: 'poleIdle', rod: 'poleIdle', axe: 'poleIdle', maul: 'twohandIdle', pick: 'poleIdle', net: 'poleIdle', crook: 'poleIdle', fork: 'poleIdle', stick: 'poleIdle' };
 /** The idle each kind of main-hand weapon stands with (js/anims-stance.js); kinds not listed use the plain idle. */
 export const IDLE_STANCES = { bow: 'bowIdle', crossbow: 'crossbowIdle', twohander: 'twohandIdle', spear: 'poleIdle', staff: 'poleIdle' };
 /** stanceFor('wpn_bow_yew', null, items) -> 'bowIdle' (null: the plain idle). A two-handed stance needs a free off hand. */

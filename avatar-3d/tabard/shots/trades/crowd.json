@@ -1,0 +1,36 @@
+{
+ "repeat": {
+  "meanMs": 42.23,
+  "p95Ms": 48.8,
+  "dressS": 7,
+  "fps": 25.75787596576825,
+  "characters": 100,
+  "triangles": 1955500,
+  "draws": 2102,
+  "gpuTextures": 379,
+  "shared": {
+   "paints": 8,
+   "faces": 12,
+   "users": 200
+  },
+  "dressMs": 7021.199999988079,
+  "sharing": true
+ },
+ "town": {
+  "meanMs": 32.05,
+  "p95Ms": 39,
+  "dressS": 6.4,
+  "fps": 30.102932607924988,
+  "characters": 100,
+  "triangles": 1073650,
+  "draws": 1049,
+  "gpuTextures": 429,
+  "shared": {
+   "paints": 70,
+   "faces": 6,
+   "users": 200
+  },
+  "dressMs": 6352.699999988079,
+  "sharing": true
+ }
+}

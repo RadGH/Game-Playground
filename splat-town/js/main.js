@@ -21,6 +21,7 @@ import { createTown, townFromSettlement, makeRoster, createTownLife, dayName } f
 import SCHEDULE from '../../shared/schedule-data.js';
 import { settlementFromBuild } from '../../housekit/js/settlement.js';
 import { addAnims } from '../../avatar-3d/tabard/js/anims-extra.js';
+import { loadTrades, dressFor } from '../../avatar-3d/tabard/js/trades.js';
 
 stopPageZoom();
 const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'splat-town', title: "What's new" });
@@ -205,11 +206,11 @@ const PEOPLE = [
 // capes and tabards are real cloth (they bend every frame) — splats taken once would freeze them stiff: left off here
 const STIFF_ONLY = id => !/^cape_|^tabard_/.test(id);
 
-// the townsfolk's looks: by job, else round the list
-const LOOK_BY_JOB = { smith: 'leather', groom: 'leather', priest: 'pilgrim', innkeeper: 'cloth', shopkeeper: 'cloth', trader: 'ranger', guard: 'mail', watch: 'mail' };
+// the townsfolk's looks: dressed by their job from Tabard's town & trades wardrobe (js/trades.js: the smith in a leather
+// apron, the baker in white, the priest in vestments, villagers in town clothes, each in one of the outfit's colours)
 async function makePerson(p, i, life = null) {
   const D = await (await import('../../avatar-3d/tabard/js/tabard.js')).loadTabardData();
-  const items = (D.items.sets[p.set]?.items || []).filter(STIFF_ONLY);
+  const items = (p.items || D.items.sets[p.set]?.items || []).filter(STIFF_ONLY);
   const tab = await createTabard({ body: p.body, items, clip: 'idle', calm: 0.6 });
   if (!p.hero) await addAnims(tab).catch(e => console.warn('splat-town: extra clips', e.message));   // work, eat, read, sit, pray…
   const spot = p.hero ? [37, -2.5] : [life.x, life.z];
@@ -506,8 +507,8 @@ try {
   statusEl.textContent = 'Dressing the villagers…';
   player = await makePerson(PEOPLE[0], 0);
   await setupTown();
-  const looks = PEOPLE.slice(1);
-  await Promise.all(life.people.map((p, i) => { const set = LOOK_BY_JOB[p.npc.job] || looks[i % looks.length].set, body = i % 2 ? 'male' : 'female'; return makePerson({ body, set }, i + 1, p); }));
+  const [W, D] = await Promise.all([loadTrades(), import('../../avatar-3d/tabard/js/tabard.js').then(m => m.loadTabardData())]);
+  await Promise.all(life.people.map((p, i) => { const body = i % 2 ? 'male' : 'female'; return makePerson({ body, items: dressFor(p.npc, W, D.items, { sex: body }).items }, i + 1, p); }));
   document.body.classList.remove('loading');
   document.body.classList.add('ready');
   window.splatTown.ready = true;

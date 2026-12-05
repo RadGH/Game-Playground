@@ -899,6 +899,35 @@ Belts, bracers and cuffs are the usual bands with other part mixes. Steps: `node
 `build/o5_props.sh` (STAGE=clay / paint / bake) → `OUTFITS="lanternwick lanternwick_robe duskhound hawkridge ironoak"
 tools/rebuild-body.sh male female` (new: `OUTFITS` bakes only these paintings) → `--done=all` → `tools/set-icons.mjs`.
 
+### 2w. Town & trades wardrobe (owner O6, 2026-12-04)
+Everything is data in **`tools/trades-wardrobe.mjs`** (same pattern as §2u farm-wardrobe; it touches only entries of round
+`trades-2026-12-04`): outfits `trade_<id>` (professions, sets `category: 'trade'` with the Schedule Kit `roles` they dress) and
+`town_<id>` (regular clothes, `category: 'town'`), hats `hat_trade_*` / `hat_town_*`, hand tools `tool_*`, recoloured hats /
+hoods / cloaks, and **`data/trades.json`** (the table games read: outfits, colours, the job / word / role → outfit mapping).
+1. **New outfits** (`paint:` in the generator, `style: 'town'` → `outfits.json styleTown`: the same painterly look, medieval-fantasy
+   town clothes, nothing modern): `node tools/paint.mjs <body> <id>` (queue two Codex jobs at a time, ~1–2.5 min each) →
+   `tools/bake-outfits.sh <id…>` (~1 min an outfit for both bodies).
+2. **Reskins** (`from:` + `recolour: [{ pick, to }]`): no painting — **`$PY tools/trades_dye.py outfits`** recolours the source
+   painting into `models/<body>/<id>.webp` (the dye test's OKLab recolour: each pixel keeps its painted light and shade). A
+   step picks the cloth inside the boxes the source's pieces paint (+ the robe skirt / cuff corners of the atlas): the cluster
+   nearest `pick` (an rgb) or the biggest colourful one, by hue, colourfulness and lightness (a cream shirt next to a brown
+   apron stays cream), never skin. A robe reskin (`legsFrom`) recolours the legs / hands / feet painting too (`<id>_legs`).
+3. **Colours** (`colours: [dye ids]`, data/dye.json palette): the same tool, `<outfit>_<colour>.webp` + items `<piece>_<colour>`;
+   a reskin's colours re-dye the cloth its recolour changed, a painted outfit's its biggest colourful cloth. Re-run
+   `trades_dye.py outfits` after any re-bake.
+4. **Props**: hats are the `cap` shape with existing parts (fold, bill, brim + feather, earflaps, turban, flat / pull, tall) —
+   check POKE ≤ 5 mm and EYES 0/10 on both bodies (`tools/build-props.sh`); brimmed hats needed `turn` ~20°, `lift` ~3 cm and
+   `back: 0.012` to clear the woman's head. Tools are `held` pieces (rod, ball, box, sweep, ring; fist at the origin, head along
+   +Z; long ones on the pole grip + `hold: 'pole'`). Clay → `paint.mjs prop <id>` → `bake-props.sh` (relayout runs) →
+   `node tests/qa-mesh.mjs <ids>`. Recoloured hats / hoods / cloaks (`reskinOf` + `tint`): `trades_dye.py props` (texture
+   recoloured, same mesh, rows copied in sockets.json).
+5. Re-run `node tools/trades-wardrobe.mjs` last: it clears `wip` from every piece whose painting / model now exists.
+Sheets: `node avatar-3d/tabard/tests/trades-shots.mjs [lineup|colours|props|crowd|look]` → `shots/trades/`.
+**Shared files:** the generator rewrites outfits / items / props.json whole (like every generator here). Another helper's
+generator running at the same moment can drop the other's entries — re-run yours before baking and before committing, and
+stage only your entries (`TRADES_BASE=<copy of HEAD's files> node tools/trades-wardrobe.mjs`, then `git add` that copy's
+content with `git update-index`).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

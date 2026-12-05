@@ -20,6 +20,8 @@
   "cape_split_tidewatch": {"fields":[{"face":"-z","centre":[0,-0.27],"size":[0.26,0.28],"shape":"heater","fill":0.86,"detail":0.45}]},
   "cape_split_duskmoor": {"fields":[{"face":"-z","centre":[0,-0.27],"size":[0.26,0.28],"shape":"heater","fill":0.86,"detail":0.45}]},
   "cape_hooded_greywatch": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cloak_town_brown": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]},
+  "cloak_town_blue": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]},
   "cape_hooded_sandstride": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]},
   "cape_hooded_hollowlight": {"fields":[{"face":"-z","centre":[0,-0.52],"size":[0.28,0.3],"shape":"heater","fill":0.86,"detail":0.45}]},
   "cape_harrowfield": {"fields":[{"face":"-z","centre":[0,-0.38],"size":[0.3,0.34],"shape":"heater","fill":0.86,"detail":0.45}]},

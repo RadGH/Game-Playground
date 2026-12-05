@@ -246,7 +246,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     const info = a.info;
     a.tabardPending = true;
     const look = a.npc ? npcLook(a.npc) : (info.look || { body: 'male' });
-    const items = a.npc ? (OUTFIT[a.npc.body?.outfit] || OUTFIT.cloth) : tabardItems(rules, { gear: pseudoGear(info.gear) });
+    const items = a.npc ? (a.npc.body?.items || OUTFIT[a.npc.body?.outfit] || OUTFIT.cloth) : tabardItems(rules, { gear: pseudoGear(info.gear) });   // body.items: townsfolk dressed by job (Tabard js/trades.js)
     a.lookKey = lookKeyOf(look); a.dispKey = JSON.stringify(displayOfLook(look)); a.gearKey = JSON.stringify(items); a.bodyKind = look.body === 'female' ? 'female' : 'male';
     later(async () => {
       try {

@@ -382,3 +382,19 @@ test('farm & town tab: both bodies dressed, a tool and its clip, a tier, the dye
   expect(await page.evaluate(() => window.__tabard.farm.dyeMs.length)).toBe(2);
   expect(errs).toEqual([]);
 });
+
+test('town & trades tab: both bodies in a profession outfit, a colour, the role filter, fits a phone', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(URL + '?tab=trades&to=trade_smith');
+  await page.waitForFunction(() => window.__tabard.tab === 'trades' && window.__tabard.ready, null, { timeout: 90_000 });
+  expect(await page.evaluate(() => window.__tabard.actors.map(a => [a.worn.chest, a.worn.head, a.worn.mainhand]))).toEqual([['trade_smith_apron', 'hat_trade_smith', 'tool_hammer'], ['trade_smith_apron', 'hat_trade_smith', 'tool_hammer']]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  await page.evaluate(() => window.__tabard.tradesSet({ colour: 'charcoal' }));
+  expect(await page.evaluate(() => window.__tabard.actors[0].worn.chest)).toBe('trade_smith_apron_charcoal');
+  // the role filter: a priest's outfits only
+  await page.evaluate(() => window.__tabard.tradesSet({ role: 'job:priest', outfit: 'trade_priest', colour: null, hand: null }));
+  expect(await page.evaluate(() => [...document.querySelectorAll('#t-outfits-trade button')].map(b => b.textContent))).toEqual(['Priest', 'Monk']);
+  expect(await page.evaluate(() => window.__tabard.actors[0].worn.mainhand || null)).toBe(null);
+  expect(errs).toEqual([]);
+});

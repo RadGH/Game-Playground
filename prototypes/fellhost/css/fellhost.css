@@ -222,7 +222,7 @@ section.fh-create.fh-screen { background: transparent; }
 /* a window is open: what is behind it steps back (no text reads through it) */
 .fh-behind { visibility: hidden; }
 .uk-toasts { top: calc(64px + var(--fh-safe-t)) !important; }
-@media (pointer: coarse) { .uk-toasts { top: calc(292px + var(--fh-safe-t)) !important; } }
+@media (pointer: coarse) { body[data-mode="battle"] .uk-toasts { top: calc(292px + var(--fh-safe-t)) !important; } }
 
 /* the dragon: a boss bar that floats over the field (lessons 68: it never pushes anything) */
 .fh-boss { position: absolute; top: calc(122px + var(--fh-safe-t)); left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); display: grid; gap: 4px; justify-items: center; pointer-events: none; }

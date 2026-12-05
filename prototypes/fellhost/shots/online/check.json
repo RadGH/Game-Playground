@@ -1,0 +1,107 @@
+{
+ "steps": [
+  [
+   "room made",
+   "VZTK"
+  ],
+  [
+   "both seated",
+   {
+    "a": {
+     "code": "VZTK",
+     "mode": "skirmish",
+     "phase": "lobby",
+     "seats": 2,
+     "you": "p1",
+     "host": "p1"
+    },
+    "b": {
+     "code": "VZTK",
+     "mode": "skirmish",
+     "phase": "lobby",
+     "seats": 2,
+     "you": "p2",
+     "host": "p1"
+    }
+   }
+  ],
+  [
+   "battle on both pages, load ms",
+   24032
+  ],
+  [
+   "same battle",
+   {
+    "aSoldiers": 304,
+    "bSoldiers": 304,
+    "aTime": 25,
+    "bTime": 25,
+    "aYours": 149,
+    "bYours": 149,
+    "aFoes": 129,
+    "bFoes": 129
+   }
+  ],
+  [
+   "ticks + hashes",
+   {
+    "ta": 501,
+    "tb": 501,
+    "same": true
+   }
+  ],
+  [
+   "shared map",
+   {
+    "a": {
+     "status": "online",
+     "room": {
+      "code": "AHJF",
+      "mode": "world",
+      "phase": "play",
+      "seats": 2,
+      "you": "p1",
+      "host": "p1"
+     },
+     "world": {
+      "you": {
+       "x": 216.8,
+       "z": 9.6,
+       "busy": false
+      },
+      "players": 1,
+      "parties": 3,
+      "clock": "Day 2, 18:36"
+     },
+     "battle": false
+    },
+    "b": {
+     "status": "online",
+     "room": {
+      "code": "AHJF",
+      "mode": "world",
+      "phase": "play",
+      "seats": 2,
+      "you": "p2",
+      "host": "p1"
+     },
+     "world": {
+      "you": {
+       "x": 103,
+       "z": 45,
+       "busy": false
+      },
+      "players": 1,
+      "parties": 4,
+      "clock": "Day 2, 18:36"
+     },
+     "battle": false
+    }
+   }
+  ]
+ ],
+ "errors": {
+  "a": [],
+  "b": []
+ }
+}

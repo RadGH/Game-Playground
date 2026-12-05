@@ -404,6 +404,7 @@ setInterval(() => {
 let last = performance.now(), hudT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (document.body.dataset.mode !== app.mode) document.body.dataset.mode = app.mode;   // (phone toasts sit lower in battle)
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const pad = readPad();
   if (app.mode === 'battle' && battle) {

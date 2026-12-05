@@ -50,7 +50,7 @@ export function createOnline(app) {
     ensure();
     if (net.room) onRoom(net.room); else { app.mode = 'online'; app.screens.online(); net.listRooms(); }
   }
-  function create({ mode = 'world', pub = false, perSide = null } = {}) { ensure(); busy = 'create'; net.createRoom({ name: `${app.company.name}'s company`, public: pub, mode, perSide: perSide || app.sideCap(), company: declared() }); }
+  function create({ mode = 'world', pub = false, perSide = null } = {}) { ensure(); busy = 'create'; net.createRoom({ name: `${app.company.name} and friends`, public: pub, mode, perSide: perSide || app.sideCap(), company: declared() }); }
   function join(code) { ensure(); busy = 'join'; net.joinRoom(code ? String(code).toUpperCase() : null, declared()); }
   const quick = () => join(null);
   function leave() { if (net?.room) net.leave(); }
@@ -64,6 +64,7 @@ export function createOnline(app) {
   }
   function leftRoom(why) {
     disposeView();
+    if (net) net.battle = null;                           // a battle of the room we left is over for this page
     if (app.mode === 'battle' && app.currentBattle?.net) { app.goOnline(); }
     app.mode = 'online'; app.screens.online();
     if (why && why !== 'left') app.toast(why === 'closed' ? 'The room was closed.' : 'You left the room.', '', 2500);

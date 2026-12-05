@@ -75,8 +75,10 @@ try {
   await B.page.evaluate(c => window.gameEye.app.online.join(c), code2);
   await mode(B, 'netmap', 120000);
   await A.page.waitForFunction(() => (window.gameEye.state().online.world?.players || 0) >= 2, null, { timeout: 30000 }).catch(() => {});
-  await B.page.evaluate(() => { const n = window.gameEye.app.online.net, w = n.world; n.ride({ x: w.you.x, z: w.you.z - 30 }); });
-  await A.page.waitForTimeout(3000);
+  const aw = (await st(A)).online.world.you;
+  await B.page.evaluate(p => window.gameEye.app.online.net.ride({ x: p.x, z: p.z }), aw);
+  await A.page.waitForFunction(() => (window.gameEye.state().online.world?.players || 0) >= 1, null, { timeout: 90000 }).catch(() => {});
+  await A.page.waitForTimeout(1500);
   step('shared map', { a: (await st(A)).online, b: (await st(B)).online });
   await shot(A, '04-shared-map'); await shot(B, '04-shared-map');
   rec.errors = Object.fromEntries(pages.map(P => [P.who, P.errors]));

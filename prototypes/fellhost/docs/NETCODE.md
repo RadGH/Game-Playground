@@ -147,8 +147,17 @@ sockets with 1012 so pages reconnect by themselves. Battles in progress are not 
 
 ## Not done yet (and why)
 
-- **The game page does not use it yet.** The single-player screens are being built by another helper at the same time;
-  wiring `client.js` into the title (Play online / room list / code entry / connection dot) is the next step.
+- **The game page uses it (2026-12-05):** title → Play with friends (js/play/online.js): create a room (shared map or quick
+  battle, public or invite only), join by code, an invite link (`?code=ABCD`) or a QR code, quick join, the public list;
+  seats + host options (read-only for the others) on the lobby / Room button; Leave the room in the ☰ menu; the shared map
+  draws friends as pieces with their names; battles with friends use the game's battle screen in net mode
+  (js/play/battle-play.js + js/play/net-hero.js: your hero predicted and sent, other captains drawn with `heroPose`). The page
+  maps class abilities onto chain / nova / fire / heal and the held attack onto a new `strike` spell (battle-net.js SPELL).
+  Server address: `?server=` wins, else this host on **8690 (http pages) / 8691 (https pages)**.
+  **TODO (going live):** the public address `wss://fellhost.games.radgh.com/ws` (an RGS subdomain + systemd unit) — not set
+  up; the page will need that address when it is served from games.radgh.com.
+- **Town visits online** change your roster on your page only; the server keeps the company you declared when you joined
+  (re-join to bring new troops). Dragons are solo-only for now (world-room.js has no lair).
 - **Companies are declared by the page** (`company` on create / join, cleaned and capped to 300). The server does not
   own rosters, silver or saves yet, so a changed page could bring a bigger company. Fine for friends; server-owned
   companies (and accounts) come with going live.

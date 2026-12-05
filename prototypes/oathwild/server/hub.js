@@ -31,7 +31,7 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
   const seats = new Map();             // key -> the socket's session (travel moves its room)
   const families = new Map();          // world code -> the share every region room of that world holds
   const HOME = homeRegion(regionIndex);
-  const SHARED = ['quests', 'flags', 'playerFlags', 'shrines', 'found'];
+  const SHARED = ['quests', 'flags', 'playerFlags', 'shrines', 'found', 'history'];   // history: kills / visits / pick-ups for early quest progress (#267)
   const roomKey = (code, region) => (!region || region === HOME ? code : `${code}~${region}`);
   const parentOf = key => String(key).split('~')[0];
   const isSub = key => String(key).includes('~');
@@ -45,7 +45,7 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
   function familyOf(code) {
     if (!families.has(code)) {
       const st = store.loadWorld(code)?.state || {};
-      families.set(code, { quests: st.quests || {}, flags: st.flags || [], playerFlags: st.playerFlags || {}, shrines: st.shrines || [], found: st.found || [] });
+      families.set(code, { quests: st.quests || {}, flags: st.flags || [], playerFlags: st.playerFlags || {}, shrines: st.shrines || [], found: st.found || [], history: st.history && typeof st.history === 'object' ? st.history : {} });
     }
     return families.get(code);
   }
@@ -196,7 +196,7 @@ export function createHub({ rules, W, ground, arenaPlace = null, places = {}, re
       if (msg.t === 'hello') { S.helloing = hello(msg).finally(() => { S.helloing = null; }); return S.helloing; }
       if (S.helloing) await S.helloing;            // only while a hello (an account ticket) is still being checked
       if (!S.key) return fail('hello', 'Say hello first.');
-      if (S.room && (msg.t === 'in' || msg.t === 'act' || msg.t === 'devTp' || msg.t === 'devGear' || msg.t === 'devDummy' || msg.t === 'devKnock' || msg.t === 'devTell' || msg.t === 'devFoe' || msg.t === 'devDown' || msg.t === 'devGold' || msg.t === 'devXp' || msg.t === 'devQuest' || msg.t === 'devSpells' || msg.t === 'devWeather' || msg.t === 'devArena')) return S.room.message(S.key, msg);   // devTp / devGear: the room ignores them outside dev builds
+      if (S.room && (msg.t === 'in' || msg.t === 'act' || msg.t === 'devTp' || msg.t === 'devRegion' || msg.t === 'devGear' || msg.t === 'devDummy' || msg.t === 'devKnock' || msg.t === 'devTell' || msg.t === 'devFoe' || msg.t === 'devDown' || msg.t === 'devGold' || msg.t === 'devXp' || msg.t === 'devQuest' || msg.t === 'devSpells' || msg.t === 'devWeather' || msg.t === 'devArena')) return S.room.message(S.key, msg);   // devTp / devGear: the room ignores them outside dev builds
       switch (msg.t) {
         case 'chars': return send({ t: 'chars', list: profile(S.key).chars.map(summary) });
         case 'charNew': {

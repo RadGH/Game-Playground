@@ -8,6 +8,7 @@ import { esc } from './text.js';
 import { fmt, pct } from '../../../../shared/format.js';
 import { openSheet } from './kit.js';
 import { displayOfLook, setDisplay } from '../render/tabard-look.js';
+import { getTextureFilter, setTextureFilter } from '../../../../shared/texfilter.js';
 import { SCHEMES, ACTION_NAMES, ACTION_HELP, keyName, padName, KEYBOARD_LAYOUTS, MOUSE_LABELS } from '../input/bindings.js';
 
 export function openMenu(app, { onClose = null } = {}) {
@@ -70,6 +71,8 @@ export function openSettings(app) {
       <div class="wr-range"><input type="range" min="0" max="1" step="0.05" value="${S.volume}" aria-label="Sound volume"><output>${fmt(Math.round(S.volume * 100))}%</output></div></div>
     <div class="wr-set-row"><div><b>Graphics</b><small>Low is lighter on phones and older computers (used the next time the game opens)</small></div>
       <div class="wr-toggle">${['high', 'low'].map(q => `<button type="button" class="${S.quality === q ? 'on' : ''}" data-q="${q}" aria-pressed="${S.quality === q}">${q === 'high' ? 'High' : 'Low'}</button>`).join('')}</div></div>
+    <div class="wr-set-row"><div><b>Textures</b><small data-tex-sub>${esc(TEX_TEXT[getTextureFilter()])}</small></div>
+      <div class="wr-toggle" role="group" aria-label="Textures">${['crisp', 'smooth'].map(m => `<button type="button" class="${getTextureFilter() === m ? 'on' : ''}" data-tex="${m}" aria-pressed="${getTextureFilter() === m}">${m === 'crisp' ? 'Crisp' : 'Smooth'}</button>`).join('')}</div></div>
     <div class="wr-set-row"><div><b>Characters</b><small data-models-sub>${esc(MODELS_TEXT[S.models === 'hd' ? 'hd' : 'legacy'])}</small></div>
       <div class="wr-toggle" role="group" aria-label="Character models">${['hd', 'legacy'].map(m => `<button type="button" class="${(S.models === 'hd' ? 'hd' : 'legacy') === m ? 'on' : ''}" data-models="${m}" aria-pressed="${(S.models === 'hd' ? 'hd' : 'legacy') === m}">${m === 'hd' ? 'High detail' : 'Legacy'}</button>`).join('')}</div></div>
     ${layoutRow(S)}
@@ -90,6 +93,8 @@ export function openSettings(app) {
     if (L) { pickLayout(app, sh.body, L.dataset.layout); return; }
     const md = e.target.closest('[data-models]');
     if (md) { app.setSetting('models', md.dataset.models); app.audio.play('ui.click'); sh.body.querySelectorAll('[data-models]').forEach(b => { const on = b.dataset.models === md.dataset.models; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); sh.body.querySelector('[data-models-sub]').textContent = MODELS_TEXT[md.dataset.models]; return; }
+    const tx = e.target.closest('[data-tex]');
+    if (tx) { setTextureFilter(tx.dataset.tex); app.audio.play('ui.click'); sh.body.querySelectorAll('[data-tex]').forEach(b => { const on = b.dataset.tex === getTextureFilter(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); sh.body.querySelector('[data-tex-sub]').textContent = TEX_TEXT[getTextureFilter()]; return; }
     const q = e.target.closest('[data-q]');
     if (q) { app.setSetting('quality', q.dataset.q); sh.body.querySelectorAll('[data-q]').forEach(b => { const on = b.dataset.q === S.quality; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
     if (e.target.closest('[data-act="controls"]')) openControls(app);
@@ -126,6 +131,8 @@ function heroLookFlip(app, k) {
   }
 }
 
+/** Textures (owner O9 2026-12-05): kept on this device for every game (shared/texfilter.js), applied live. */
+const TEX_TEXT = { crisp: 'Painted pixels stay sharp up close, like classic games', smooth: 'Painted pixels blend softly up close' };
 /** Character models (js/ui/models.js asks on the first start): switched live, everyone on screen rebuilds. */
 const MODELS_TEXT = { hd: 'Hand-painted heroes and monsters', legacy: 'The original round heroes and monsters' };
 

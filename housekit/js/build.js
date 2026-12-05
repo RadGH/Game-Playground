@@ -23,6 +23,7 @@
 // across neighbouring pieces and start at the floor line.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 const ROOT = new URL('../../', import.meta.url);                 // the playground folder
 const HERE = new URL('../', import.meta.url);                    // housekit/
@@ -187,6 +188,7 @@ async function loadHouseKitFresh({ quality = 'medium', styles = null, atlas = nu
   const tex = await new THREE.TextureLoader().loadAsync(new URL('textures/' + file + '?v=' + atlasVersion(A), HERE).href);
   tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  markPainted(tex);
   const size = small ? A.size / 2 : A.size;
   const material = atlasMaterial(tex, size, A);
   // every piece the styles may ask for, loaded once

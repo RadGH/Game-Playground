@@ -12,6 +12,7 @@ import { accountButton, openSignIn } from '../../../shared/rgs-signin.js';
 import { account } from '../../../shared/rgs-account.js';
 import { ask } from '../../../shared/dialog.js';
 import { fmt } from '../../../shared/format.js';
+import { applyTextureFilter } from '../../../shared/texfilter.js';
 import { createWindows } from '../../../uikit/js/windows.js';
 import { createPadNav, SHARED_LAYERS } from '../../../uikit/js/nav.js';
 import { createToasts } from '../../../uikit/js/toast.js';
@@ -287,6 +288,7 @@ function drawPreviewCopy(dt) {
   preview.cam.aspect = r.width / r.height; preview.cam.updateProjectionMatrix();
   renderer.setScissorTest(true); renderer.setScissor(0, 0, r.width, r.height); renderer.setViewport(0, 0, r.width, r.height);
   renderer.setClearColor('#2b2318', 1); renderer.clear();
+  if ((preview.texN = (preview.texN || 0) + 1) % 30 === 1) applyTextureFilter(preview.scene);   // Settings → Textures (O9)
   renderer.render(preview.scene, preview.cam);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
   const src = renderer.domElement;
@@ -300,6 +302,7 @@ function drawPreview(dt) {
   const y = innerHeight - r.bottom;
   renderer.setScissorTest(true); renderer.setScissor(r.left, y, r.width, r.height); renderer.setViewport(r.left, y, r.width, r.height);
   renderer.setClearColor('#2b2318', 1); renderer.clear();
+  if ((preview.texN = (preview.texN || 0) + 1) % 30 === 1) applyTextureFilter(preview.scene);
   renderer.render(preview.scene, preview.cam);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
 }

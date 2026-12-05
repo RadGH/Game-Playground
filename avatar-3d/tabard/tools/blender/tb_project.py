@@ -22,23 +22,36 @@ def _lin(x): return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
 
 
 class View:
+    """One orthographic camera. Old sheets: meta views {w, centre?} with the fixed directions above (height h_px, scale
+    h_px / height_m, middle at centre_z). Paint-sheet v2 (O8, tools/blender/tb_sheet2.py): meta views {w, h, cam: {x, y, d,
+    c}} with the scale meta["ppm"] — any direction (an arm seen square-on from its outer side, rolled upright). Both are
+    the same sum: picture x = w/2 + (p - c)·X * ppm, picture y = h/2 + (p - c)·Y * ppm (rows from the bottom)."""
     def __init__(self, name, meta, path):
         self.name = name
-        self.axis, self.sign, self.dir = VIEWS[name]
-        self.w = meta["views"][name]["w"]; self.c = meta["views"][name].get("centre", 0.0)
-        self.H = meta["h_px"]; self.ppm = meta["h_px"] / meta["height_m"]; self.cz = meta["centre_z"]
+        mv = meta["views"][name]
+        self.w = mv["w"]
+        if "cam" in mv:
+            cm = mv["cam"]
+            self.X, self.Y, self.dir, self.C = (Vector(cm[k]) for k in ("x", "y", "d", "c"))
+            self.H = mv["h"]; self.ppm = meta["ppm"]
+        else:
+            axis, sign, d = VIEWS[name]
+            self.dir = d; self.H = meta["h_px"]; self.ppm = meta["h_px"] / meta["height_m"]
+            c = mv.get("centre", 0.0)
+            self.X = Vector((sign, 0, 0)) if axis == "x" else Vector((0, sign, 0)); self.Y = Vector((0, 0, 1))
+            self.C = Vector((c, 0, meta["centre_z"])) if axis == "x" else Vector((0, c, meta["centre_z"]))
         self.img = bpy.data.images.load(path, check_existing=False)
         a = np.empty(self.w * self.H * 4, dtype=np.float32); self.img.pixels.foreach_get(a)
         self.px = a.reshape(self.H, self.w, 4)                   # row 0 = bottom
 
     def sample(self, co):
-        hor = (co.x if self.axis == "x" else co.y) - self.c
-        x = self.w / 2 + hor * self.sign * self.ppm; y = self.H / 2 + (co.z - self.cz) * self.ppm
+        q = co - self.C
+        x = self.w / 2 + q.dot(self.X) * self.ppm; y = self.H / 2 + q.dot(self.Y) * self.ppm
         return self.px[min(self.H - 1, max(0, int(y))), min(self.w - 1, max(0, int(x)))]
 
 
 def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=False, spread=0.015, label="", occl=None, occl_for=None,
-                 grazing=None, smooth_normals=0, sharp=0, front_bias=0.0):
+                 grazing=None, smooth_normals=0, sharp=0, front_bias=0.0, view_mask=None, view_bvh=None):
     """occl (optional): extra things that hide spots from the cameras but are not baked (the painted, pre-fit hands);
     occl_for(p) says whether a spot is tested against it.
     grazing (optional, (lo, hi)): spots that NO view faces better than `hi` (cosine) are painted from their well-seen
@@ -56,7 +69,10 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
     front_bias (with sharp): added to the front view's facing before the power, so the front painting keeps the surface
     until it turns well away (~70° at 0.35). The real cause of the doubled slits: Codex's SIDE views draw the eye slit
     and breathing holes on the helm's front corner as seen from the side, a little further back than the front view
-    ends its own — so the corner showed a second slit. Head props use 0.35 (props.json bakeFront)."""
+    ends its own — so the corner showed a second slit. Head props use 0.35 (props.json bakeFront).
+    view_mask / view_bvh (paint-sheet v2, O8): per view, which vertices it may paint (a list of bools: only the part the
+    view shows — an arm view never paints the torso) and what can hide a spot from it (only that part: the arms are not
+    in the trunk's views, so they hide nothing there)."""
     views = {k: View(k, meta, p) for k, p in pics.items()}
     me = obj.data; mw = obj.matrix_world
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.normal_update()
@@ -75,14 +91,16 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
     for v in bm.verts:
         p = ppos[v.index]; n = pnrm[v.index]; best, bw = None, 0
         for k, vw in views.items():
+            if view_mask is not None and k in view_mask and not view_mask[k][v.index]: continue
             f = fnrm[v.index].dot(vw.dir)
             if f <= 0.15 or n.dot(vw.dir) <= 0.0: continue
             # five rays (centre + a little either way in the picture plane): a spot right beside something in front
             # of it counts as hidden too, because the painted outline of that thing is a little wider than the mesh
-            hz = Vector((1, 0, 0)) if vw.axis == "x" else Vector((0, 1, 0))
+            hz = vw.X; vz = vw.Y
             o0 = p + vw.dir * 0.004 + n * 0.002
-            offs = (Vector(),) if not spread else (Vector(), hz * spread, hz * -spread, Vector((0, 0, spread)), Vector((0, 0, -spread)))
-            if any(bvh.ray_cast(o0 + off + (vw.dir * 0.03 if off.length else Vector()), vw.dir, 10.0)[0] is not None for off in offs):
+            offs = (Vector(),) if not spread else (Vector(), hz * spread, hz * -spread, vz * spread, vz * -spread)
+            bvh_k = view_bvh.get(k, bvh) if view_bvh else bvh
+            if any(bvh_k.ray_cast(o0 + off + (vw.dir * 0.03 if off.length else Vector()), vw.dir, 10.0)[0] is not None for off in offs):
                 continue
             if occl is not None and occl_for(p) and any(occl.ray_cast(o0 + off, vw.dir, 10.0)[0] is not None for off in offs):
                 continue
@@ -160,10 +178,14 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
         terms = []; wsum = None; ssum = None
         if sharp and not alpha_pass:
             geo = nt.nodes.new("ShaderNodeNewGeometry")
+        def dotc(vec):   # (p - C)·vec as nodes
+            sb = nt.nodes.new("ShaderNodeVectorMath"); sb.operation = "SUBTRACT"; Lk(tr.outputs[0], sb.inputs[0]); sb.inputs[1].default_value = tuple(vw.C)
+            dp_ = nt.nodes.new("ShaderNodeVectorMath"); dp_.operation = "DOT_PRODUCT"; Lk(sb.outputs[0], dp_.inputs[0]); dp_.inputs[1].default_value = tuple(vec)
+            return dp_.outputs["Value"]
+
         for k, vw in views.items():
-            hor = m("SUBTRACT", sep.outputs["X" if vw.axis == "x" else "Y"], vw.c)
-            u = m("ADD", m("MULTIPLY", hor, vw.sign * vw.ppm / vw.w), 0.5)
-            vv = m("ADD", m("MULTIPLY", m("SUBTRACT", sep.outputs["Z"], vw.cz), vw.ppm / vw.H), 0.5)
+            u = m("ADD", m("MULTIPLY", dotc(vw.X), vw.ppm / vw.w), 0.5)
+            vv = m("ADD", m("MULTIPLY", dotc(vw.Y), vw.ppm / vw.H), 0.5)
             cmb = nt.nodes.new("ShaderNodeCombineXYZ"); Lk(u, cmb.inputs[0]); Lk(vv, cmb.inputs[1])
             tex = nt.nodes.new("ShaderNodeTexImage"); tex.image = vw.img; tex.extension = "EXTEND"; tex.interpolation = "Linear"
             Lk(cmb.outputs[0], tex.inputs[0])

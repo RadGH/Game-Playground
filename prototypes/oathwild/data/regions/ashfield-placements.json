@@ -19,7 +19,8 @@
     { "art": "campfire", "at": [-100, 124], "facing": 0, "r": 0.8, "walk": true },
     { "art": "stolen-goods", "at": [-95, 128], "facing": 0.3, "r": 0.8 },
     { "art": "fence-rail", "at": [70, 104], "facing": 0.5, "r": 0.5, "box": [3.04, 0.3] },
-    { "art": "fence-rail", "at": [76, 100], "facing": 0.5, "r": 0.5, "box": [3.04, 0.3] },
+    { "art": "fence-rail", "at": [72.67, 102.54], "facing": 0.5, "r": 0.5, "box": [3.04, 0.3] },
+    { "art": "fence-rail", "at": [75.34, 101.09], "facing": 0.5, "r": 0.5, "box": [3.04, 0.3] },
     { "art": "haystack", "at": [90, 108], "facing": 0.2, "r": 1.2 }
   ],
   "objects": [

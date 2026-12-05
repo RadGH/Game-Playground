@@ -1,0 +1,16 @@
+The FIRST picture shows the SAME clay 3D model of belt three times — from its LEFT side, its BACK and its RIGHT side — on a flat light-grey background.
+The SECOND picture is the finished FRONT painting of this exact prop. Paint the three views so they match it exactly: the same materials, colours, trims, studs and detail, continuing the design round the sides and back.
+Task: paint this exact model as a finished game texture reference, as if painting directly onto the clay. This is an in-place edit of the picture, not a new drawing.
+The flat colour zones painted on the clay are the DESIGN GUIDE. They say exactly where each material goes, and they are the same on every view, so the finished painting matches from every side. Paint the finished texture OVER them: keep every zone where it is, with the same shape and edges; give each zone its material with painted light, shade, wear and detail:
+  - crimson zones (#7c1b24): crimson leather (the belt itself), with stitching along its edges
+  - edge zones (#4a1016): the belt's dark, burnished leather edges
+  - gold zones (#d6a533): polished gold: the big buckle shaped like a roaring lion head (with a small glowing amber gem in its mouth), the round studs and the plates' thick rims
+  - enamel zones (#a3222e): crimson enamelled steel plates
+Areas left as skin or bare clay stay as they are.
+Subject: a wide crimson leather war belt with a row of gold studs, a big polished gold buckle shaped like a roaring lion head with a small glowing amber gem in its mouth at the front, two crimson enamelled steel plates with thick gold rims either side.
+Style: hand-painted stylized fantasy MMO character texture style: every surface painted by hand with soft lighting baked in from above, gentle dark occlusion in creases and under overlaps, warm saturated earthy colours, bold readable shapes, thick trims, chunky stitched seams, large rivets and buckles, crisp painted highlights on metal edges; no photographic detail, no noise, no skin pores, no thin wrinkles, no muscle definition; like a classic hand-painted 2000s MMO or a painted tabletop miniature.
+Hard rules (the painting is projected back onto the 3D model, so alignment matters more than anything):
+- Keep every piece EXACTLY where it is: same outline, same size, same position on the sheet. Do not move, resize, turn, join or redraw the pieces; paint on top of them.
+- Paint only inside each piece's outline; nothing sticks out past it.
+- Even, flat studio lighting; keep the plain flat light-grey background exactly as it is, including the gaps between the pieces; no floor shadow.
+- No text, no labels, no watermark, no extra figures.

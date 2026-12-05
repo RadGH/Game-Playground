@@ -127,7 +127,8 @@ button.scr-creator-attr-text { background: none; border: 0; padding: 0; text-ali
   .scr-creator-clslist { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
 .scr-creator-stage { position: relative; min-height: 0; }
-.scr-creator-tools { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; }
+.scr-creator-tools { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.scr-creator-tools > * { pointer-events: auto; }
 .scr-creator-tools .ow-btn { background: rgba(20, 16, 11, .7); }
 .scr-creator-tools [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 .scr-creator-panel { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--edge-soft); background: rgba(20, 16, 11, .6); }

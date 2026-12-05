@@ -27,7 +27,7 @@ import { repairItem, repairPrice, enchant, disenchant, carriedWeight, mountDef }
 import { auraList } from '../js/rules/auras.js';
 import { finishCaster } from '../js/rules/casters.js';
 import { makeRng, hashStr } from '../js/rules/farhold.js';
-import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, escorts, storyStep, handInWords } from '../js/world/quests.js';
+import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, servicesOf, liveObjects, looseObjects, escorts, storyStep, handInWords, history as questHistory } from '../js/world/quests.js';
 import { spawnCampFor, spawnZone } from '../js/world/encounters.js';
 import { equip, unequip, buyPrice, sellPrice, shopStock, dropUnwearable } from '../js/game/gear.js';
 import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons, cleanLook, cleanPreset, DISPLAY_DEFAULT } from '../js/net/protocol.js';
@@ -216,6 +216,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       return;
     }
     // dev builds only (the LAN dev server; never `stable…`): jump somewhere for screenshots and look checks
+    // dev builds only: straight to another region (its travel point `arrive`, else its own start) — region pictures (#263)
+    if (msg.t === 'devRegion' && dev) { if (transfer && typeof msg.region === 'string') transfer(P.key, { region: msg.region === 'vale' ? null : msg.region, arrive: msg.arrive || null }); return; }
     if (msg.t === 'devTp' && dev) { const u = unitOf(P); if (u && Number.isFinite(msg.x) && Number.isFinite(msg.z)) { u.x = msg.x; u.z = msg.z; u.safeUntil = world.t + 600; P.teleport = true; } return; }
     // dev builds only: hold a magic weapon of a given base / style / element (screenshots of every caster style)
     if (msg.t === 'devGear' && dev) {
@@ -731,7 +733,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     const o = book.objects[id];
     if (!o) return err(P, 'Nothing to use there.');
     if (!near(u, o.at, USE_METRES + 1.5)) return err(P, 'Walk closer.');
-    const live = liveObjects(book, ws).find(x => x.object === id);
+    // a quest item can be picked up before its quest asks for it (#267): it counts when that step comes
+    const live = liveObjects(book, ws).find(x => x.object === id) || looseObjects(book, ws).find(x => x.object === id);
     if (!live) return say(P, `${cap(o.name)}: nothing more to do here now.`);
     if (live.kind === 'use') { questEvents(notify(book, ws, { t: 'use', object: id, player: P.char.id }), P); return; }
     // a quest container: the item shows in a loot window for everyone in the world (progress belongs to the world)
@@ -761,6 +764,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       if (e.t === 'quest-count') broadcast({ t: 'say', text: `${q.title}: ${e.progress}`, kind: 'quest' });
       else if (e.t === 'quest-step') broadcast({ t: 'say', text: `${q.title}: ${q.steps[ws.quests[e.quest]?.step]?.text || 'ready to hand in'}`, kind: 'quest' });
       else if (e.t === 'quest-start') broadcast({ t: 'say', text: `New quest: ${q.title}`, kind: 'quest' });
+      else if (e.t === 'quest-early') broadcast({ t: 'say', text: `${q.title}: already done before — ${e.text}`, kind: 'quest' });
       else if (e.t === 'quest-ready') broadcast({ t: 'say', text: `${q.title}: return to ${handInWords(book, q)}.`, kind: 'quest' });
       else if (e.t === 'quest-done') { broadcast({ t: 'say', text: `Quest complete: ${q.title}`, kind: 'quest' }); note(ws, `${q.title} was completed.`); }
       else if (e.t === 'flag') { /* class unlocks etc.: the world-state message carries them */ }
@@ -848,7 +852,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         if (name) broadcast({ t: 'say', text: `${name} is cleared.`, kind: 'quest' });
       } else if (e.t === 'xp' || e.t === 'skill') {
         const P = byUnit(e.who); if (P) P.meDirty = true;
-        if (e.t === 'xp' && P && e.ready) P.send(JSON.stringify({ t: 'say', text: 'You can level up! Open the level-up window.', kind: 'level' }));
+        // once, the moment a level is earned (owner #265: not on every kill while it waits — the unit frame's up-arrow shows it)
+        if (e.t === 'xp' && P && e.earned > 0) P.send(JSON.stringify({ t: 'say', text: 'You can level up! Open the level-up window.', kind: 'level' }));
       } else if (e.t === 'respawned' || e.t === 'revived' || e.t === 'form' || e.t === 'mount') {
         const P = byUnit(e.who); if (P) P.meDirty = true;
       } else if (e.t === 'refused') {
@@ -1023,7 +1028,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function speedOf(u) { return R2(walkSpeedOf(world, u)); }
   function sendWorld(P) {
     P.send(JSON.stringify({
-      t: 'wstate', far: farShrines(), flags: ws.flags, my: ws.playerFlags[P.char.id] || [], quests: ws.quests, shrines: ws.shrines, found: ws.found, camps: ws.camps,
+      t: 'wstate', far: farShrines(), flags: ws.flags, my: ws.playerFlags[P.char.id] || [], quests: ws.quests, shrines: ws.shrines, found: ws.found, camps: ws.camps, took: questHistory(ws).took,
       players: [...players.values()].map(Q => ({ id: Q.unitId, name: Q.char.name, level: Q.char.level, cls: Q.char.classOrder })), time: R2(ws.time),
       esc: escorts(book, ws).map(e => ({ npc: e.npc, at: e.at })),
       wx: weatherWire(ws.weather), wxs: ws.seed >>> 0,                    // the weather per region + the seed lightning is timed by

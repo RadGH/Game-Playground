@@ -41,7 +41,7 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(0.9, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.28 }));
   scene.add(floor);
   const holder = new THREE.Group(); scene.add(holder);
-  const st = { yaw: 0.35, focus: 'body', dist: 4.2, ty: 0.95, wantDist: 4.2, wantTy: 0.95, drag: null, spin: true, hero: null, version: 0, disposed: false, idleT: 0 };
+  const st = { yaw: 0.35, focus: 'body', dist: 4.2, ty: 0.95, wantDist: 4.2, wantTy: 0.95, drag: null, spin: true, paused: false, hero: null, version: 0, disposed: false, idleT: 0 };
   let raf = 0, last = performance.now();
 
   function resize() {
@@ -68,7 +68,7 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
     holder.rotation.y = st.yaw;
     camera.position.set(0, st.ty + 0.12, st.dist);
     camera.lookAt(0, st.ty, 0);
-    st.hero?.update(dt);
+    st.hero?.update(st.paused ? 0 : dt);              // paused: the idle stands still (a friend: "it bounces a lot")
     renderer.render(scene, camera);
   }
   raf = requestAnimationFrame(frame);
@@ -91,14 +91,27 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
       } catch (e) { console.warn('preview hero', e); }
     },
     setFocus(f) {
+      // only a CHANGE of focus moves the camera (owner #268: picking a face detail after turning the hero snapped the
+      // view back to the front — every redraw called this with the same focus and reset the turn)
+      if (f === st.focus) return;
       st.focus = f;
       if (f === 'face') { st.wantDist = 1.05; st.wantTy = 1.6; st.spin = false; st.yaw = 0; }
       else { st.wantDist = 4.2; st.wantTy = 0.95; }
     },
     set spin(v) { st.spin = !!v; }, get spin() { return st.spin; },
+    /** Hold the idle animation still (Pause / Play in the creator and the wardrobe). */
+    set paused(v) { st.paused = !!v; }, get paused() { return st.paused; },
+    /** The turn and zoom now (tests: the view is kept while picking). */
+    get view() { return { yaw: st.yaw, focus: st.focus, dist: st.wantDist }; },
     get ready() { return !!st.hero; },
     dispose() { st.disposed = true; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); },
   };
+}
+
+/** The Pause / Play button's face: "Pause" while the hero moves, "Play" while it stands still (creator + wardrobe). */
+export function pauseButton(btn, paused) {
+  btn.setAttribute('aria-pressed', String(paused));
+  btn.innerHTML = `${glyph(paused ? 'play' : 'pause', 18)}<span>${paused ? 'Play' : 'Pause'}</span>`;   // lint-ok: fixed words + our own glyph
 }
 
 /** Tabard items for a class's starting kit (classes.json `starter` → the same item look the game draws). */
@@ -215,6 +228,7 @@ export async function show(app, opts = {}) {
         <canvas class="scr-creator-canvas" aria-label="Your hero"></canvas>
         <div class="scr-creator-tools">
           <button type="button" class="ow-btn ow-small ow-ghost" data-act="spin" aria-pressed="true">${glyph('refresh', 18)}<span>Turn</span></button>
+          <button type="button" class="ow-btn ow-small ow-ghost" data-act="pause" aria-pressed="false">${glyph('pause', 18)}<span>Pause</span></button>
           <button type="button" class="ow-btn ow-small ow-ghost" data-act="random">${glyph('star', 18)}<span>Random look</span></button>
           ${traveller ? `<button type="button" class="ow-btn ow-small ow-ghost" data-act="traveller">${glyph('check', 18)}<span>My saved look</span></button>` : ''}
         </div>
@@ -401,6 +415,7 @@ export async function show(app, opts = {}) {
     const act = t.dataset.act;
     if (act === 'menu') return app.openWindow('menu', { where: 'creator' });
     if (act === 'spin') { preview.spin = !preview.spin; t.setAttribute('aria-pressed', String(preview.spin)); return; }
+    if (act === 'pause') { preview.paused = !preview.paused; pauseButton(t, preview.paused); return; }
     if (act === 'random') { const { banner, bannerOn } = st.look; st.look = freshLook(st.look.body); if (banner) Object.assign(st.look, { banner, bannerOn }); return changed(); }   // a new face keeps the banner
     if (act === 'traveller' && traveller) { useTraveller(); const m = st.msg; changed(true); st.msg = m; return foot(); }
     if (act === 'rname') { st.name = pick(NAMES[st.look.body].filter(n => n !== st.name)); const n = $('#scr-creator-name-in'); if (n) n.value = st.name; return foot(); }
@@ -462,6 +477,7 @@ export async function show(app, opts = {}) {
   return {
     get view() { return preview.ready ? 'ready' : 'loading'; },
     get step() { return st.step; },
+    get preview() { return preview; },              // checks: the turn is kept while picking (#268)
     close() { preview.dispose(); app.draftChar = null; },
   };
 }

@@ -65,10 +65,9 @@ const SETS = [
     glow: { hue: 42, range: 14, sat: 0.65, val: 0.85, colour: '#ffd27a', strength: 0.9 } }
 ];
 
-const RESKIN = {
-  belt_goldmane: [{ pick: '#2e4a22', to: '#8e1c26', spread: 0.7 }],
-  belt_gryphonmark: [{ pick: '#2e4a22', to: '#1f4c9e', spread: 0.7 }]
-};
+// O8 (2026-12-05): the two stand-in belts (recoloured Ironoak belts) were repainted on their own shapes with paint-sheet v2
+// (tools/paint2.mjs, data/guides/prop_belt_*.json) — no reskins left. Kept as an empty table so the code below still runs.
+const RESKIN = {};
 const ids = writeSets(SETS, ROUND);
 // glow (O7): every piece of a set shines where its painting has the set's stone colour (js/tabard.js glowMaterial). The
 // helm and the shoulders carry the big stones; belts, cuffs and boots their small ones. Written after writeSets (which

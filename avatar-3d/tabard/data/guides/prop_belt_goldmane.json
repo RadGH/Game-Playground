@@ -1,0 +1,22 @@
+{
+ "_doc": "Paint-sheet v2 design guide (O8, 2026-12-05) for a prop — our own layout. Zones pick the prop's loose pieces (main = the biggest, the band; large = the other big pieces, e.g. buckle and plates; small = studs; {phi: [a, b]} = big pieces whose middle sits in that angle, degrees round the prop, 0 = front, + = the wearer's left; or a list of piece ids from build/v2/prop_<id>/views.json pieces). band: z [0..1] of the main piece's height. edge: a rim of `width` metres round each picked piece.",
+ "name": "Goldmane War Belt",
+ "colours": {"crimson": "#7c1b24", "edge": "#4a1016", "gold": "#d6a533", "enamel": "#a3222e"},
+ "legend": {
+  "crimson": "crimson leather (the belt itself), with stitching along its edges",
+  "edge": "the belt's dark, burnished leather edges",
+  "gold": "polished gold: the big buckle shaped like a roaring lion head (with a small glowing amber gem in its mouth), the round studs and the plates' thick rims",
+  "enamel": "crimson enamelled steel plates"
+ },
+ "zones": [
+  {"fill": "crimson", "pieces": "main"},
+  {"band": "edge", "pieces": "main", "z": [0, 0.12]},
+  {"band": "edge", "pieces": "main", "z": [0.88, 1]},
+  {"fill": "gold", "pieces": {"phi": [-10, 10]}},
+  {"fill": "enamel", "pieces": {"phi": [15, 60]}},
+  {"fill": "enamel", "pieces": {"phi": [-60, -15]}},
+  {"edge": "gold", "pieces": {"phi": [15, 60]}, "width": 0.007},
+  {"edge": "gold", "pieces": {"phi": [-60, -15]}, "width": 0.007},
+  {"fill": "gold", "pieces": "small"}
+ ]
+}

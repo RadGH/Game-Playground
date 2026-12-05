@@ -34,6 +34,7 @@
     <div id="stage" class="tb-stage"></div>
     <div id="av-view" class="av-view" aria-live="polite"></div>
     <div id="loading" class="tb-loading">Loading characters…</div>
+    <button type="button" id="stage-pause" class="tb-stage-pause" aria-pressed="false" aria-label="Pause the animation">Pause</button>
   </section>
 
   <aside class="tb-side">
@@ -113,6 +114,11 @@
         <h2>Saved look</h2>
         <p class="tb-note" id="d-look-note"></p>
         <div class="tb-chips"><button class="tb-chip" id="d-look-copy">Copy look</button><button class="tb-chip" id="d-look-reset">Start over</button></div>
+      </section>
+      <section class="tb-card">
+        <h2>Display</h2>
+        <div class="tb-speed"><span>Textures</span><div class="tb-chips" id="d-texfilter" role="group" aria-label="Texture pixels"></div></div>
+        <p class="tb-note" id="d-texfilter-note"></p>
       </section>
       <section class="tb-card">
         <h2>This character</h2>

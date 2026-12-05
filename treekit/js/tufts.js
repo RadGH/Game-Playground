@@ -27,6 +27,7 @@
 import * as THREE from 'three';
 import { LEAVES } from './species.js';
 import { paintKind } from './leafpaint.js';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -51,7 +52,7 @@ export function tuftAtlas() {
   const mk = c => {
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-    return t;
+    return markPainted(t);
   };
   const A = { grid, canvas: cv, texture: mk(cv), get cellSize() { return CELL; } };
   function grow() {

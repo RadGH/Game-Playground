@@ -8,6 +8,7 @@ import { BINDINGS } from '../input/bindings.js';
 import { bindingTableHtml, wireBindingTable } from '../../../../../uikit/js/rebind.js';
 import { lookPanelHtml, bindLookPanel } from './look-panel.js';
 import { displayOfLook } from '../../game/tabard-look.js';
+import { getTextureFilter, setTextureFilter } from '../../../../../shared/texfilter.js';
 
 const TABS = [{ id: 'game', label: 'Game' }, { id: 'graphics', label: 'Graphics' }, { id: 'sound', label: 'Sound' }, { id: 'controls', label: 'Controls' }];
 // Developer (owner #221, 2026-12-01: "Move the Tune Camera feature to a developer mode panel that only shows if dev mode
@@ -18,6 +19,9 @@ const tabsFor = S => (S.devMode ? [...TABS, DEV_TAB] : TABS);
 /** Foliage density (owner 2026-11-30): grass round you, bushes and saplings, leaf litter, falling leaves. */
 export const FOLIAGE = Object.freeze({ sparse: 0.5, normal: 1, dense: 1.3, lush: 1.6 });
 const FOLIAGE_ROWS = [['sparse', 'Sparse', 'Half the grass and bushes: for slow phones'], ['normal', 'Normal', 'As the quality setting draws it'], ['dense', 'Dense', 'A third more grass, bushes and leaves'], ['lush', 'Lush', 'Thick grass and undergrowth: needs a strong graphics card']];
+// Textures (owner O9 2026-12-05: "I do like the crisp pixels more than the blur"): kept on this device for every game
+// (shared/texfilter.js), applied live
+const TEXTURES = [['crisp', 'Crisp', 'Painted pixels stay sharp squares up close, like classic games; far away still blends so nothing sparkles'], ['smooth', 'Smooth', 'Painted pixels blend softly into each other up close']];
 const QUALITY = [['low', 'Low', 'Simpler trees, fewer plants and stones, no shadows or after-effects: smoothest on phones'], ['medium', 'Medium', 'Shadows near you, colour grading and a soft glow, most plants'], ['high', 'High', 'Every plant, longer sharper shadows, soft shade where things meet the ground']];
 
 export function open(app, opts = {}) {
@@ -54,6 +58,7 @@ export function open(app, opts = {}) {
         </section>`;
       } else if (tab === 'graphics') {
         body.innerHTML = `<section class="ow-section"><h3>Quality</h3><div class="ow-set-choices">${QUALITY.map(([id, name, help]) => `<button type="button" class="ow-set-choice${S.quality === id ? ' ow-set-on' : ''}" data-quality="${id}" ${S.quality === id ? 'data-primary' : ''}><b>${esc(name)}</b><small>${esc(help)}</small></button>`).join('')}</div></section>`
+          + `<section class="ow-section"><h3>Textures</h3><div class="ow-set-choices">${TEXTURES.map(([id, name, help]) => `<button type="button" class="ow-set-choice${getTextureFilter() === id ? ' ow-set-on' : ''}" data-texfilter="${id}" ${getTextureFilter() === id ? 'data-primary' : ''}><b>${esc(name)}</b><small>${esc(help)}</small></button>`).join('')}</div></section>`
           + `<section class="ow-section"><h3>Grass and foliage</h3><div class="ow-set-choices">${FOLIAGE_ROWS.map(([id, name, help]) => `<button type="button" class="ow-set-choice${(S.foliage || 'normal') === id ? ' ow-set-on' : ''}" data-foliage="${id}" ${(S.foliage || 'normal') === id ? 'data-primary' : ''}><b>${esc(name)}</b><small>${esc(help)}</small></button>`).join('')}</div></section>`
           + lookPanelHtml(S.look, { quality: S.quality });   // the Look: presets, Custom sliders, effects with their phone cost
         bindLookPanel(body, { get: () => app.settings.look || { id: 'classic' }, set: next => { S.look = next; app.saveSettings(); app.lookStyle?.set(next); }, rerender: () => win.render() });
@@ -69,6 +74,7 @@ export function open(app, opts = {}) {
       body.querySelectorAll('[data-dev]').forEach(b => { b.onclick = () => devAction(app, win, b.dataset.dev); });
       body.querySelectorAll('[data-hero]').forEach(i => { i.onchange = () => heroDisplay(app, win, i.dataset.hero, i.checked); });
       body.querySelectorAll('[data-num]').forEach(i => { i.oninput = () => { const k = i.dataset.num; set(k, +i.value); const o = body.querySelector(`[data-out="${k}"]`); if (o) o.textContent = SHOW[k](+i.value); }; });
+      body.querySelectorAll('[data-texfilter]').forEach(b => { b.onclick = () => { setTextureFilter(b.dataset.texfilter); win.render(); }; });
       body.querySelectorAll('[data-foliage]').forEach(b => { b.onclick = () => { set('foliage', b.dataset.foliage); win.render(); }; });
       body.querySelectorAll('[data-quality]').forEach(b => { b.onclick = () => { app.settings.qualityAuto = false; set('quality', b.dataset.quality); win.render(); }; });   // the player's own pick: never changed for them again
       // Controls: the kit's rebinding screen (a key moves from any action that had it; Esc / Cancel keeps the old one)

@@ -1,0 +1,15 @@
+This picture shows ONE game prop — belt — as a plain clay 3D model seen from the FRONT, large, on a flat light-grey background.
+Task: paint this exact model as a finished game texture reference, as if painting directly onto the clay. This is an in-place edit of the picture, not a new drawing.
+The flat colour zones painted on the clay are the DESIGN GUIDE. They say exactly where each material goes, and they are the same on every view, so the finished painting matches from every side. Paint the finished texture OVER them: keep every zone where it is, with the same shape and edges; give each zone its material with painted light, shade, wear and detail:
+  - blue zones (#22427c): sapphire-blue leather (the belt itself)
+  - edge zones (#e4d8a8): white-gold stud rows and trim along both edges of the belt
+  - whitegold zones (#efe4bd): white gold: the big buckle shaped like a gryphon head with a glowing sky-blue gem eye, the round studs and the plates' rims
+  - steel zones (#9aa5b3): bright steel plates with a wing engraving
+Areas left as skin or bare clay stay as they are.
+Subject: a wide sapphire blue leather belt with white-gold studs along both edges, a big white-gold buckle shaped like a gryphon head with a glowing sky-blue gem eye at the front, two bright steel plates with white-gold rims and a wing engraving either side.
+Style: hand-painted stylized fantasy MMO character texture style: every surface painted by hand with soft lighting baked in from above, gentle dark occlusion in creases and under overlaps, warm saturated earthy colours, bold readable shapes, thick trims, chunky stitched seams, large rivets and buckles, crisp painted highlights on metal edges; no photographic detail, no noise, no skin pores, no thin wrinkles, no muscle definition; like a classic hand-painted 2000s MMO or a painted tabletop miniature.
+Hard rules (the painting is projected back onto the 3D model, so alignment matters more than anything):
+- Keep every piece EXACTLY where it is: same outline, same size, same position on the sheet. Do not move, resize, turn, join or redraw the pieces; paint on top of them.
+- Paint only inside each piece's outline; nothing sticks out past it.
+- Even, flat studio lighting; keep the plain flat light-grey background exactly as it is, including the gaps between the pieces; no floor shadow.
+- No text, no labels, no watermark, no extra figures.

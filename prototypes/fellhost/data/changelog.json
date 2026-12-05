@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "2026-12-05-crisp-textures",
+      "date": "2026-12-05",
+      "title": "Crisp painted textures",
+      "items": [
+        "Painted clothes, armour, buildings and rocks now show their pixels as sharp little squares up close, like classic games, instead of a soft blur. Far away they still blend, so walls and stones don't sparkle as the camera moves.",
+        "Prefer the old soft look? Settings → Textures has Crisp and Smooth. It changes at once, and your pick carries over to the other games on this device."
+      ]
+    },
+    {
       "id": "2026-12-05-f1",
       "date": "2026-12-05",
       "title": "Roads, a camp, gear you can wear, and spells that look like spells",

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 const ROOT = new URL('../../', import.meta.url);                 // the playground folder
 const KIT = { town: 'assets/kenney/fantasy-town/', survival: 'assets/kenney/survival/' };
@@ -37,7 +38,7 @@ export function kenneyPalette(img) {
     x.fillStyle = g2; x.fillRect(i * cw + cw / 2, 0, cw / 2, rh);
   });
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+  t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; markPainted(t);
   return t;
 }
 

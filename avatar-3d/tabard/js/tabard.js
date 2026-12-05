@@ -57,6 +57,7 @@ export function glowMask(tex, g) {
       out = new THREE.CanvasTexture(c);
       out.colorSpace = THREE.SRGBColorSpace; out.flipY = tex.flipY; out.wrapS = tex.wrapS; out.wrapT = tex.wrapT; out.channel = tex.channel;
       out.userData.lit = lit / (p.length / 4);   // share of the painting that shines (tests, tuning)
+      markPainted(out);
     }
   } catch { out = null; }
   glowCache.set(key, out);
@@ -72,6 +73,7 @@ import { normalizeBanner } from './banner.js';
 import { applyTraits, faceCoverOf } from './traits.js';
 import { overrideResolver, overrideTag } from './asset-overrides.js';
 import { weaponKind } from './anims-catalog.js';
+import { markPainted } from '../../../shared/texfilter.js';   // O9: painted pictures follow the Crisp / Smooth setting
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -369,7 +371,7 @@ async function settle(cv, tex, size, isCurrent) {
 // TEXTURE_SHARING.on = false goes back to one texture per character (the crowd test's before / after).
 export const TEXTURE_SHARING = { on: true };
 const SHARED = new Map();                                       // key → { key, refs, tex, ready }
-function sharedTex() { const t = new THREE.Texture(); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function sharedTex() { const t = new THREE.Texture(); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return markPainted(t); }
 function releaseShared(e) {
   if (!e || --e.refs > 0) return;
   if (SHARED.get(e.key) === e) SHARED.delete(e.key);
@@ -454,7 +456,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   let ctx = null;
   const ctxOf = () => ctx || (ctx = canvas.getContext('2d', { willReadFrequently: true }));   // the skin recolour reads it back: keep it in memory
   const tex = new THREE.CanvasTexture(canvas);
-  tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; markPainted(tex);
   const mat = new THREE.MeshLambertMaterial({ map: tex });
   const matGeo = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
   const geosets = {}; const bones = {}; let bodyMesh = null, faceMesh = null;
@@ -463,7 +465,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   // .faceCanvas, .faceTex). polygonOffset keeps it drawn over the skin it sits 0.4 mm above.
   const faceCanvas = document.createElement('canvas'); faceCanvas.width = faceCanvas.height = 1024;
   const faceTex = new THREE.CanvasTexture(faceCanvas);
-  faceTex.flipY = false; faceTex.colorSpace = THREE.SRGBColorSpace; faceTex.anisotropy = 4;
+  faceTex.flipY = false; faceTex.colorSpace = THREE.SRGBColorSpace; faceTex.anisotropy = 4; markPainted(faceTex);
   const matFace = new THREE.MeshLambertMaterial({ map: faceTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   root.traverse(o => {
     if (o.isBone) bones[o.name] = o;
@@ -686,7 +688,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           // fal files may keep their painting in the emissive slot (Rodin) and have no cut-out parts
           m.material = fi ? new THREE.MeshLambertMaterial({ map: src.map || src.emissiveMap || null, color: (src.map || src.emissiveMap) ? 0xffffff : src.color, side: THREE.DoubleSide })
             : new THREE.MeshLambertMaterial({ map: src.map, alphaTest: 0.5, side: THREE.DoubleSide });
-          if (m.material.map) m.material.map.colorSpace = THREE.SRGBColorSpace;
+          if (m.material.map) { m.material.map.colorSpace = THREE.SRGBColorSpace; markPainted(m.material.map); }
           if (!fi && pr?.glow) glowMaterial(m.material, pr.glow);   // O7: the endgame sets' stones shine
           if (it.shrinkAbove) m.geometry = shrinkAbove(m.geometry, -shift + it.shrinkAbove.from, it.shrinkAbove.k);
         } });

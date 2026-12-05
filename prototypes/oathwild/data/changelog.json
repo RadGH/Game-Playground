@@ -1,6 +1,30 @@
 {
  "entries": [
   {
+   "id": "2026-12-05-reports-263-269",
+   "date": "2026-12-05",
+   "title": "Quests you already did, real pictures and calmer menus",
+   "items": [
+    "Quests now work like the classics: if you already beat a named foe, found the place or picked up the item before taking the quest, it counts the moment you take it. The Bandit Chief you already beat stays beaten.",
+    "Quest items can be picked up before anyone asks for them; they count when the quest reaches that step.",
+    "No more \"You can level up\" in the chat on every kill. A small gold arrow next to your level shows a level is waiting; tap it to open the level-up window.",
+    "A new chapter's title card now waits until you close the talk, reward or other window you are in.",
+    "Loading screens and the map's region pictures are real pictures from the game now.",
+    "Action bar and spellbook pictures have their frame back.",
+    "The character creator and Change your look keep the view where you turned it while you pick face details, and a Pause button holds your hero still.",
+    "Removed a lonely fence piece standing in the Miller's Field and the loose rails at the shepherd's fold; trees no longer grow in the middle of the crops."
+   ]
+  },
+  {
+   "id": "2026-12-05-crisp-textures",
+   "date": "2026-12-05",
+   "title": "Crisp painted textures",
+   "items": [
+    "Painted clothes, armour, buildings and rocks now show their pixels as sharp little squares up close, like classic games, instead of a soft blur. Far away they still blend, so walls and stones don't sparkle as the camera moves.",
+    "Prefer the old soft look? Settings → Graphics → Textures has Crisp and Smooth. It changes at once, and your pick carries over to the other games on this device."
+   ]
+  },
+  {
    "id": "2026-12-05-weapon-sounds",
    "date": "2026-12-05",
    "title": "Wands sound like magic",

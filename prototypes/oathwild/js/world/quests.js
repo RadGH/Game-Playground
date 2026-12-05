@@ -11,6 +11,12 @@
 //                                           { t: 'talk', npc, player }        { t: 'reach', at: [x, z], player }
 //                                           { t: 'take', object, player }     (a quest item taken from a container)
 //                                           { t: 'use', object, player }      (an object used: a bell, a cage, a seal)
+//                                         Every event is also kept in the world's history (ws.history: remember) —
+//                                         owner #267, "like Diablo: you can do them any time and they auto-complete
+//                                         early": a step that starts finds what was already done (a named foe killed,
+//                                         a place visited, a quest item picked up before the quest) and counts it.
+//   history(ws) / remember(book, ws, ev)  that history: kills by monster (and camp), places reached, items taken; also per hero
+//   looseObjects(book, ws)                quest items lying about for a quest not at that step yet (pick them up early)
 //   escortTick(book, ws, heroes, dt, { walkable })  move every escort toward its nearest hero → events
 //   talkTo(book, ws, npcId, ctx)          the dialogue the player sees: { npc, lines, options: [{ id, text, kind }] }
 //   choose(book, rules, ws, npcId, optionId, ctx)   act on an option → { lines, events, open, rewards }
@@ -138,7 +144,108 @@ function enterStep(book, ws, id) {
     const from = book.npcs[s.npc].at;
     st.data.escort = { x: from[0], z: from[1], moving: false };
   }
-  return [];
+  return early(book, ws, id);
+}
+
+// ---------------------------------------------------------------- the world's history (owner #267, 2026-12-05: "I already
+// defeated the bandit chief and have the quest to defeat him again. Quests like this should behave like Diablo: you can do
+// them any time and they auto-complete early.") Kills, visits and pick-ups are kept for the world (quest progress is the
+// world's) and for each hero; a step that starts counts what was done before it.
+
+/** The world's history (made on first use; the region rooms of one world share it by reference — server/hub.js). */
+export function history(ws) {
+  const h = ws.history || (ws.history = {});
+  for (const k of ['kills', 'camps', 'heroes']) if (!h[k] || typeof h[k] !== 'object') h[k] = {};
+  for (const k of ['places', 'took']) if (!Array.isArray(h[k])) h[k] = [];
+  return h;
+}
+const heroOf = (h, id) => (h.heroes[id] = h.heroes[id] || { kills: {}, places: [], took: [] });
+const addOnce = (list, v) => { if (!list.includes(v)) list.push(v); };
+
+/** A kill target that counts kills made before its step: one named foe (count 1 — a chief, a king, a troll), or a target
+ *  marked `early` in data/quests.json. "Kill 6 wolves" counts from the step on (or every quest would start finished). */
+export const earlyTarget = t => t.early ?? (t.count === 1);
+
+/** Places some quest asks you to reach (with the widest radius any step gives it), per book. */
+const REACH = new WeakMap();
+function reachPlaces(book) {
+  if (REACH.has(book)) return REACH.get(book);
+  const m = new Map();
+  for (const q of Object.values(book.quests)) for (const s of q.steps) if (s.kind === 'reach' && book.places[s.place]) {
+    const p = book.places[s.place];
+    m.set(p.id, { p, r: Math.max(m.get(p.id)?.r || 0, s.radius || p.radius || 12) });
+  }
+  const list = [...m.values()];
+  REACH.set(book, list);
+  return list;
+}
+
+/** Keep one world happening (the same events notify() reads) in the history. */
+export function remember(book, ws, ev) {
+  const h = history(ws);
+  if (ev.t === 'death' && ev.def) {
+    if (!ev.by?.length) return;                          // only foes that fell with a hero there
+    h.kills[ev.def] = (h.kills[ev.def] || 0) + 1;
+    if (ev.camp) { const k = `${ev.camp}:${ev.def}`; h.camps[k] = (h.camps[k] || 0) + 1; }
+    for (const p of ev.by) { const r = heroOf(h, p); r.kills[ev.def] = (r.kills[ev.def] || 0) + 1; }
+  } else if (ev.t === 'reach' && ev.at) {
+    for (const { p, r } of reachPlaces(book)) {
+      if (elsewhere(book, p) || Math.hypot(ev.at[0] - p.at[0], ev.at[1] - p.at[1]) > r) continue;
+      addOnce(h.places, p.id);
+      if (ev.player) addOnce(heroOf(h, ev.player).places, p.id);
+    }
+  } else if (ev.t === 'take' && ev.object) {
+    addOnce(h.took, ev.object);
+    if (ev.player) addOnce(heroOf(h, ev.player).took, ev.object);
+  }
+}
+
+/** How many of kill target t the world has already killed (a camp target also counts a camp already cleared: the
+ *  history began 2026-12-05, a cleared camp says its named foe fell before that). */
+function killedBefore(ws, t) {
+  const h = history(ws);
+  let n = t.monster ? (t.camp ? Math.max(h.camps[`${t.camp}:${t.monster}`] || 0, h.kills[t.monster] || 0) : h.kills[t.monster] || 0) : 0;
+  if (t.camp && (ws.camps?.[t.camp]?.times || 0) > 0) n = Math.max(n, 1);
+  return n;
+}
+
+/** A step just started: count what the world did before it, and move on when that already finishes it. */
+function early(book, ws, id) {
+  const q = book.quests[id], st = ws.quests[id], s = q.steps[st.step];
+  if (!s) return [];
+  const h = history(ws);
+  let counted = false, done = false;
+  if (s.kind === 'kill') {
+    s.targets.forEach((t, i) => {
+      if (!earlyTarget(t)) return;
+      const key = `${s.id}:${i}`, have = st.data[key] || 0, n = Math.min(t.count, killedBefore(ws, t));
+      if (n > have) { st.data[key] = n; counted = true; }
+    });
+    done = s.targets.every((t, i) => (st.data[`${s.id}:${i}`] || 0) >= t.count);
+  } else if (s.kind === 'collect') {
+    const list = st.data[s.id] = st.data[s.id] || [];
+    for (const o of s.objects) if (h.took.includes(o) && !list.includes(o)) { list.push(o); counted = true; }
+    done = list.length >= stepCount(s);
+  } else if (s.kind === 'reach') {
+    done = h.places.includes(s.place);
+  }
+  if (!done) return counted ? [{ t: 'quest-count', quest: id, step: s.id, progress: progressText(book, ws, id), early: true }] : [];
+  return [{ t: 'quest-early', quest: id, step: s.id, text: s.text }, ...advance(book, ws, id)];
+}
+
+/** Quest items lying about for a quest that is not at that step yet (not taken, not started, or an earlier step): they
+ *  can be picked up early and count when the step comes (#267). */
+export function looseObjects(book, ws) {
+  const out = [], seen = new Set(), took = history(ws).took;
+  for (const id of book.order) {
+    const st = ws.quests[id];
+    if (st?.done) continue;
+    book.quests[id].steps.forEach((s, i) => {
+      if (s.kind !== 'collect' || (st && i <= st.step)) return;
+      for (const o of s.objects) if (!seen.has(o) && !took.includes(o) && book.objects[o] && !elsewhere(book, book.objects[o])) { seen.add(o); out.push({ object: o, quest: id, step: s.id, kind: 'collect', item: s.item || null, early: true }); }
+    });
+  }
+  return out;
 }
 
 function ready(book, ws, id) {
@@ -167,8 +274,9 @@ function advance(book, ws, id) {
 
 // ---------------------------------------------------------------- progress
 
-/** One world happening → quest events. Only quests already started count it (nothing completes ahead of time). */
+/** One world happening → quest events for the steps running now; the history keeps it for steps that start later (#267). */
 export function notify(book, ws, ev, ctx = {}) {
+  remember(book, ws, ev);
   const out = [];
   for (const id of book.order) {
     const st = ws.quests[id];

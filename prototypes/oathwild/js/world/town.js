@@ -528,6 +528,8 @@ function planOne(T, id, def, out, { placements, npcs, kit, landmarks = [] }) {
     const a = r() * Math.PI * 2, d = radius * (0.25 + 0.72 * Math.sqrt(r())), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
     const art = pickW(r, treeKinds), sp = TREE_SPECIES[art], scale = 0.95 + r() * 0.25, crown = sp.crown * scale, trunk = sp.trunk * scale;
     if (inRoad(x, z, trunk + 1.2) || inPad(x, z, crown * 0.5) || inKeep(x, z, crown * 0.6) || !T.walkable(x, z)) continue;
+    // never in a farm field: a tree among the crops left a bare patch in the wheat (owner #266)
+    if (T.fieldAt && [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => T.fieldAt(x + u * crown * 0.7, z + v * crown * 0.7))) continue;
     if (out.boxes.some(b => toLocalIn(b, x, z, crown + 0.4)) || mine.some(b => toLocalIn(b, x, z, trunk + 0.6))) continue;
     if (placedT.some(t => Math.hypot(t.x - x, t.z - z) < (t.crown + crown) * 0.9)) continue;
     const t = { art, x: r2(x), z: r2(z), y: r2(T.heightAt(x, z)), rot: r2(r() * 6.283), scale: r2(scale), r: r2(trunk), h: r2(sp.h * scale), crown: r2(crown), town: id };

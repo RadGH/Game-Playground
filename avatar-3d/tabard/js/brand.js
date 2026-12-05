@@ -16,6 +16,7 @@
 // so an old painted emblem bigger than the field never ghosts round it (Wayfarer tree, Crimson Herald stag).
 import * as THREE from 'three';
 import { paintBanner, encodeBanner, normalizeBanner, fieldShape } from './banner.js';
+import { markPainted } from '../../../shared/texfilter.js';
 
 const AREAS_URL = new URL('../data/brand-areas.json', import.meta.url);
 let AREAS = null;
@@ -167,7 +168,7 @@ export function bannerAtlas(L, banner) {
       g.save(); g.strokeStyle = 'rgba(16,12,8,0.7)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, rx, ry, 0, 0, Math.PI * 2); g.stroke(); g.restore();
     }
   }
-  const tex = new THREE.CanvasTexture(cv); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const tex = new THREE.CanvasTexture(cv); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; markPainted(tex);
   atlases.set(key, tex);
   if (atlases.size > ATLAS_MAX) { const [k, t] = atlases.entries().next().value; atlases.delete(k); t.dispose(); }
   return tex;
@@ -251,7 +252,7 @@ const plains = new Map();
 /** The emblem-free copy of a prop's painting (brand-areas.json `plain`, a file next to the prop models). */
 function plainTexture(file) {
   if (!plains.has(file)) plains.set(file, new THREE.TextureLoader().loadAsync(new URL('../models/props/' + file, import.meta.url).href).then(t => {
-    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return markPainted(t);
   }).catch(() => null));
   return plains.get(file);
 }

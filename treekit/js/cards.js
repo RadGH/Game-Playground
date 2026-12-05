@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { LEAVES } from './species.js';
 import { paintCard } from './leafpaint.js';
+import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 export const CARD_KINDS = Object.freeze(Object.keys(LEAVES.cards));
 const COLS = 8, CELL = 256;
@@ -18,7 +19,7 @@ export function cardAtlas() {
   const rows = CARD_KINDS.length;
   const cv = document.createElement('canvas'); cv.width = COLS * CELL; cv.height = rows * CELL;
   const texture = new THREE.CanvasTexture(cv);
-  texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4; texture.generateMipmaps = true; texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4; texture.generateMipmaps = true; texture.minFilter = THREE.LinearMipmapLinearFilter; markPainted(texture);
   const painted = new Set(), pad = 3 / CELL;
   const cell = (kind, look = 0) => {
     const row = Math.max(0, CARD_KINDS.indexOf(kind)), spec = LEAVES.cards[CARD_KINDS[row]];

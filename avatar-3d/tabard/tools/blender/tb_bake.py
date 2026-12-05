@@ -19,6 +19,13 @@ import tb_lib as L, tb_pose as P
 body, outfit = sys.argv[sys.argv.index("--") + 1:][:2]
 BUILD = os.path.join(L.TABARD, "build")
 meta = json.load(open(os.path.join(BUILD, f"{body}_views.json")))
+# paint-sheet v2 (O8, 2026-12-05): an outfit adopted from separated-part sheets (ref/<body>/<outfit>.v2.json, written by
+# tools/paint2.py adopt) is projected from its part views (build/v2/<body>/views.json + <outfit>_<view>.png); each view
+# paints only the part it shows and only that part hides things from it. TB_V2=1 bakes the v2 views of an outfit that is
+# not adopted yet (to compare); TB_V2=0 forces the old sheet.
+V2 = os.environ.get("TB_V2") == "1" or (os.environ.get("TB_V2") != "0" and os.path.exists(os.path.join(L.TABARD, "ref", body, f"{outfit}.v2.json")))
+if outfit in ("clay", "head"): V2 = False
+if V2: meta = json.load(open(os.path.join(BUILD, "v2", body, "views.json")))
 bpy.ops.wm.open_mainfile(filepath=L.paint_blend(body))
 mesh = bpy.data.objects["Body"]; arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 P.a_pose(arm, 62)
@@ -60,13 +67,41 @@ for g in [posed] + geos:
 # only the body can hide something from a camera (a robe must not hide the legs from the skin bake)
 _bm = [posed.matrix_world @ v.co for v in posed.data.vertices]
 bvh = BVHTree.FromPolygons(_bm, [tuple(p.vertices) for p in posed.data.polygons])
+class _F:   # the posed body's faces before the join (index + vertices), for the v2 per-view hit tests
+    def __init__(self, p): self.index = p.index; self.vertices = tuple(p.vertices)
+_faces = [_F(p) for p in posed.data.polygons]
+
+# v2: which atlas region each body face belongs to (its UV middle) — the part views are cut by region
+import json as _j
+_REG = _j.load(open(os.path.join(L.TABARD, "data", "regions.json")))["regions"]
+
+
+def _region_of(u, v):
+    x, y = u * 1024, (1 - v) * 1024
+    for k_, r_ in _REG.items():
+        x0, y0, w0, h0 = r_["rect"]
+        if x0 <= x < x0 + w0 and y0 <= y < y0 + h0: return k_
+    return None
+
+
+face_reg = None
+if V2:
+    uvd = posed.data.uv_layers.active.data
+    face_reg = [_region_of(sum(uvd[li].uv.x for li in p.loop_indices) / p.loop_total, sum(uvd[li].uv.y for li in p.loop_indices) / p.loop_total)
+                for p in posed.data.polygons]
+    vert_regs = [set() for _ in posed.data.vertices]
+    for p in posed.data.polygons:
+        if face_reg[p.index]:
+            for vi in p.vertices: vert_regs[vi].add(face_reg[p.index])
+    n_posed = len(posed.data.vertices)
 
 # Hands shrunk by tb_fit.py AFTER painting: the painter still drew the old, bigger hand in front of the thigh. So the
 # old hands (from _uv.blend, posed the same) also hide things from the cameras — except from the new hands themselves,
 # which sit inside them. Without this the hand's paint lands on the thigh behind it (round 2, 2026-11-22).
 occl, occl_for = None, None
 _uv = os.path.join(BUILD, f"{body}_uv.blend")
-if L.final_blend(body) != _uv and os.path.exists(_uv):
+# (v2 needs none: its views were rendered from this very shape, and no hand hangs in front of anything)
+if L.final_blend(body) != _uv and os.path.exists(_uv) and not V2:
     with bpy.data.libraries.load(_uv) as (src, dst):
         dst.meshes = [mesh.data.name]
     old = bpy.data.objects.new("PaintedShape", dst.meshes[0]); bpy.context.scene.collection.objects.link(old)
@@ -113,11 +148,34 @@ def proxy(i, p, n):
 # shade every painting follows, for tools/head_clean.py (bald scalp, shaved face). Not an outfit: not published.
 if outfit == "clay":
     pics = {k: os.path.join(BUILD, f"{body}_view_{k}.png") for k in TP.VIEWS}; out_png = os.path.join(BUILD, f"{body}_clay_shade.png")
+elif V2:   # the part views that passed the painting gates (paint2.py pick); a view left out is simply not used
+    pics = {k: os.path.join(BUILD, "v2", body, f"{outfit}_{k}.png") for k in meta["views"]}
+    pics = {k: p for k, p in pics.items() if os.path.exists(p)}
+    out_png = os.path.join(BUILD, f"{body}_{outfit}_atlas.png")
 else:   # outfit "head" (tools/paint.mjs <body> head: the skin painting made bald and clean-shaven) is not published
     pics = {k: os.path.join(BUILD, f"{body}_{outfit}_{k}.png") for k in TP.VIEWS}
     out_png = os.path.join(BUILD, f"{body}_headpaint.png" if outfit == "head" else f"{body}_{outfit}_atlas.png")
+view_mask = view_bvh = None
+if V2:
+    # per view: the vertices of the parts it shows (body points by their faces' regions; swap-in pieces by the body point
+    # they borrow paint from) and a hit test made of those parts only
+    vreg = []
+    for i in range(len(me.vertices)):
+        if i < n_posed: vreg.append(vert_regs[i])
+        else:
+            p_, n_ = proxy(i, posed.matrix_world @ me.vertices[i].co, Vector((0, 0, 1)))
+            hit = bvh.find_nearest(p_)
+            vreg.append({face_reg[hit[2]]} if hit[2] is not None and face_reg[hit[2]] else set())
+    view_mask, view_bvh, cache = {}, {}, {}
+    for k in pics:
+        rs = frozenset(meta["views"][k]["regions"])
+        view_mask[k] = [bool(r_ & rs) for r_ in vreg]
+        if rs not in cache:
+            cache[rs] = BVHTree.FromPolygons(_bm, [tuple(p.vertices) for p in _faces if face_reg[p.index] in rs])
+        view_bvh[k] = cache[rs]
+    print("RES v2 views", len(pics), "of", len(meta["views"]))
 # GRAZING: spots that every view sees edge-on (no view faces them better than 0.4; fully below 0.2) take their
 # well-seen neighbours' paint — their own samples are streaks (shoulder tops, 2026-11-23); facing is judged on
 # normals averaged over the neighbourhood (6 passes ≈ 3 cm), so the best view does not flip point to point
 TP.project_bake(posed, bvh, meta, pics, out_png, 1024, proxy=proxy, label=f"{body}/{outfit}",
-                occl=occl, occl_for=occl_for, grazing=(0.2, 0.4), smooth_normals=6)
+                occl=occl, occl_for=occl_for, grazing=(0.2, 0.4), smooth_normals=6, view_mask=view_mask, view_bvh=view_bvh)

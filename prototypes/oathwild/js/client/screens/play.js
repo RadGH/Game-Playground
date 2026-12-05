@@ -36,7 +36,7 @@ import { targetKind, spellRow, chargeLength } from '../../rules/spells.js';
 import { telegraphFill } from '../../rules/telegraphs.js';
 import { castSteps, channelSteps, castMoveShare } from '../../rules/casting.js';
 import { sheetOf } from '../../rules/sheet.js';
-import { npcAt, npcPresent, liveObjects, questStatus, npcCall, offersQuest, takesQuest } from '../../world/quests.js';
+import { npcAt, npcPresent, liveObjects, looseObjects, questStatus, npcCall, offersQuest, takesQuest } from '../../world/quests.js';
 import { STEP, BTN, UF, packButtons, VIEW_METRES } from '../../net/protocol.js';
 import { chestsGone } from '../../rules/loot.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
@@ -194,6 +194,9 @@ export async function show(app, { enter = null } = {}) {
   }
   if (app.ws?.dg && W.dungeon?.kit) dungeonSync(app.ws.dg);
   offs.push(app.on('wstate', m => { wxSent = m.time ?? null; if (m.time != null) wxClock = { t: m.time, at: performance.now() }; chapterCheck(); }));
+  // the world state that came with the join (before this screen listened): the chapter you arrive in, so the next one
+  // to open is told as a NEW chapter, not taken for where you arrived (#264 check)
+  if (app.ws?.quests) chapterCheck();
   const onSnap = m => {
     const now = performance.now() / 1000;
     const off = m.wt - now;
@@ -616,7 +619,7 @@ export async function show(app, { enter = null } = {}) {
 
   // ---------------------------------------------------------------- interaction (E / Use)
   const LOOT_R = 4.5, NPC_R = 4.5, OBJ_R = 4, SHRINE_R = 6;
-  function wsLike() { const c = app.me?.char; return { quests: app.ws?.quests || {}, flags: app.ws?.flags || [], playerFlags: c ? { [c.id]: app.ws?.my || [] } : {}, shrines: app.ws?.shrines || [], players: {} }; }
+  function wsLike() { const c = app.me?.char; return { quests: app.ws?.quests || {}, flags: app.ws?.flags || [], playerFlags: c ? { [c.id]: app.ws?.my || [] } : {}, shrines: app.ws?.shrines || [], players: {}, history: { took: app.ws?.took || [] } }; }
   /** Everything near you can use, with where it stands on screen-height terms (feet `y`, height `h`) and its reach `r`.
    *  One list for the E / Use prompt, a tap on a phone and a click with a free mouse. */
   function interactables(maxD = 60) {
@@ -630,7 +633,7 @@ export async function show(app, { enter = null } = {}) {
     for (const o of app.arenaUi?.spots() || []) add(o, o.x, o.z);       // the arena's bracket board (js/client/arena-ui.js)
     for (const n of S.npcs) add({ kind: 'talk', id: n.id, name: n.name, r: NPC_R, bias: 0, h: 1.85, text: `Talk to ${npcCall(book.npcs[n.id] || n)}` }, n.x, n.z);
     for (const c of placements.chests) if (!S.chestGone?.has(c.id) && !(c.hidden && Math.hypot(c.at[0] - me.x, c.at[1] - me.z) > 3.5)) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, rarity: S.chestBest?.get(c.id) || null, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
-    for (const o of S.liveObjects || []) { const ob = book.objects[o.object]; if (ob) add({ kind: 'use', id: o.object, name: ob.name, r: OBJ_R + 0.5, bias: -0.5, h: 1.2, text: `${o.kind === 'use' ? 'Use' : 'Search'} ${ob.name}` }, ob.at[0], ob.at[1]); }
+    for (const o of [...(S.liveObjects || []), ...(S.looseObjects || [])]) { const ob = book.objects[o.object]; if (ob) add({ kind: 'use', id: o.object, name: ob.name, r: OBJ_R + 0.5, bias: -0.5, h: 1.2, text: `${o.kind === 'use' ? 'Use' : 'Search'} ${ob.name}` }, ob.at[0], ob.at[1]); }
     // a Dungeon Kit dungeon (K1): levers, the bar, the key, locked gates, cracked walls to search (server/dungeon-kit.js)
     for (const o of dungeonUses()) add(o, o.at[0], o.at[1]);
     // open graves (Ashfield): dig in — a cache, a skeleton, or a named dead (story graves are quest objects instead)
@@ -1026,6 +1029,7 @@ export async function show(app, { enter = null } = {}) {
     if ((slowTick += dt) > 0.5) {
       slowTick = 0;
       S.liveObjects = liveObjects(book, wsLike());
+      S.looseObjects = looseObjects(book, wsLike());   // quest items you can pick up before their quest (#267): a prompt, no glint
       const area = T.areaAt?.(pred.state.x, pred.state.z);
       S.placeName = area?.name || T.map?.regions?.[T.regionAt(pred.state.x, pred.state.z)]?.name || W.data.map?.regions?.[T.regionAt(pred.state.x, pred.state.z)]?.name || '';
       if (softTarget && performance.now() > softTarget.until) softTarget = null;

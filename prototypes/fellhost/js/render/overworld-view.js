@@ -20,6 +20,7 @@ import { makeForest, createWind, configureTufts } from '../../../../treekit/js/k
 import { createHouseKit } from '../../../../housekit/js/housekit.js';
 import { createWaterWorld, createWaterView } from '../../../../waterkit/js/kit.js';
 import { makeSurface } from '../../../../highdef-3d/js/kit/textures.js';
+import { trackTextureFilter } from '../../../../shared/texfilter.js';   // O9: Settings → Textures, crisp or smooth, live
 
 // every look number in one place
 export const OW_LOOK = {
@@ -53,6 +54,7 @@ export async function createOverworldView({ renderer, map, W = null, quality = '
   const disposables = new Set();
   const own = x => { disposables.add(x); return x; };
   const scene = new THREE.Scene();
+  const texKeep = trackTextureFilter(scene);
   const camera = new THREE.PerspectiveCamera(OW_LOOK.fov, 1, 1, 3000);
   renderer.shadowMap.enabled = !phone;
   // PCF, not PCFSoft: this three.js removed PCFSoft and swaps it for PCF only when the shadow map is drawn, so shaders
@@ -259,7 +261,7 @@ export async function createOverworldView({ renderer, map, W = null, quality = '
     waterView.update(dt, { sky: scene.background });
     labels.place(frame % 3 === 0);
   }
-  function render() { renderer.render(scene, camera); }
+  function render() { texKeep.tick(); renderer.render(scene, camera); }
   function resize(w, h) {
     W_ = Math.max(1, w); H_ = Math.max(1, h);
     camera.aspect = W_ / H_; camera.updateProjectionMatrix();

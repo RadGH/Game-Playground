@@ -88,7 +88,7 @@ function shellGeometry(r, n) {
 export function createClouds({ atmo, tier, body }) {
   const C = body.clouds, R = body.radius;
   const group = new THREE.Group(); group.name = 'clouds';
-  const layers = C.layers.map((h, k) => {
+  const layers = C.layers.slice(0, tier.cloudLayers ?? 2).map((h, k) => {
     const mat = new THREE.ShaderMaterial({
       vertexShader: CLOUD_VS, fragmentShader: CLOUD_FS,
       defines: { ATMO_STEPS: Math.max(3, tier.airSteps - 2), ATMO_STEP_LEN: '6000.0', CLOUD_OCT: tier.cloudOct },
@@ -111,7 +111,7 @@ export function createClouds({ atmo, tier, body }) {
       }
       // the higher shell draws first when you are below both, the lower first when above (fewer sorting mistakes)
       const alt = Math.hypot(...camP) - R;
-      layers[0].renderOrder = alt > C.layers[1] ? 10 : 11; layers[1].renderOrder = alt > C.layers[1] ? 11 : 10;
+      if (layers[1]) { layers[0].renderOrder = alt > C.layers[1] ? 10 : 11; layers[1].renderOrder = alt > C.layers[1] ? 11 : 10; }
     },
   };
 }

@@ -52,12 +52,12 @@ export function terrainMaterial({ atmo, tier, body, detail }) {
 
 function freeArray() { this.array = null; }
 
-export function createTerrain({ body, gen, tier, pool, material, scene, name }) {
+export function createTerrain({ body, gen, tier, pool, material, scene, name, finest = null }) {
   const R = gen.R;
   const relief = body.relief;
   const planet = body.kind === 'planet';
   const lod = createLod(R, {
-    K: tier.K, maxLevel: tier.maxLevel,
+    K: tier.K, maxLevel: finest ?? tier.maxLevel,
     occluder: planet ? R : R - relief.deep,
     hMin: planet ? 0 : -relief.deep * 1.6, hMax: relief.peak * 1.3,
   });

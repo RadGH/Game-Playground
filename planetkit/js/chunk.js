@@ -37,7 +37,7 @@ export function patchIndices(N) {
     const k2 = (k + 1) % ring.length;
     const t0 = at(...ring[k]), t1 = at(...ring[k2]), s0 = base + k, s1 = base + k2;
     if (ring[k][2] !== ring[k2][2]) continue;                // not along one side (corner wrap)
-    idx.push(t0, s0, t1, t1, s0, s1, t0, t1, s0, t1, s1, s0);  // both windings: the curtain shows from either side
+    idx.push(t0, s0, t1, t1, s0, s1, t0, t1, s0, t1, s1, s0);  // both windings (one-sided let a 1-pixel hole through at 300 km)
   }
   return new Uint32Array(idx);
 }

@@ -303,13 +303,17 @@ void main() {
   float front = snoise(q / 900.0 + uSeed) * 0.6 + snoise(q / 340.0 - uSeed) * 0.4;
   float shape = 0.0, amp = 0.5, f = 1.0 / 120.0;
   float px = length(fwidth(q));   // km per pixel here
+  float base = front * 0.55 + (uCover - 0.5) * 0.9;
+  float rest = 0.5 * (1.0 - pow(0.5, float(CLOUD_OCT))) * 2.0;    // the most the octaves still to come could add
   for (int i = 0; i < CLOUD_OCT; i++) {
+    // clear sky here whatever the finer octaves do: stop early (most of a clear sky costs one or two noises)
+    if (base + shape + rest * 0.75 < 0.02) discard;
     float lam = 1.0 / f;
     float w = clamp((lam / max(px, 1e-4) - 3.0) * 0.5, 0.0, 1.0);    // octaves smaller than a few pixels fade out
     shape += snoise(q * f + wind * float(i + 1) + uSeed * 3.1) * amp * w;
-    amp *= 0.5; f *= 2.3;
+    rest -= amp; amp *= 0.5; f *= 2.3;
   }
-  float c = front * 0.55 + shape + (uCover - 0.5) * 0.9;
+  float c = base + shape;
   float a = smoothstep(0.02, 0.32, c) * uThick;
   if (a < 0.003) discard;
   // fade when the camera is close (flying through a layer never shows a flat sheet)

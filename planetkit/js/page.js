@@ -15,6 +15,10 @@ import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { warmShaders } from '../../shared/shader-warm.js';
 import { createStick, freshTouchReset } from '../../uikit/js/touch.js';
+import { makeSystem } from './sim/system.js';
+import { createFlight, PHASE_WORDS, WARPS } from './flight.js';
+import { createShipView } from './shipview.js';
+import { createSea } from './sea.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -23,7 +27,9 @@ addEventListener('error', e => errors.push(String(e.message || e)));
 addEventListener('unhandledrejection', e => errors.push(String(e.reason?.message || e.reason)));
 
 const tierId = pickTier(location.search);
-const tier = TIERS[tierId];
+// ?K=1.5&maxLevel=15&airSteps=4 … try a tier number without editing tiers.js (tuning by measurement)
+const tier = { ...TIERS[tierId] };
+for (const [k, v] of new URLSearchParams(location.search)) if (k in tier && k !== 'label' && Number.isFinite(Number(v))) tier[k] = Number(v);
 const P = BODIES.planet, M = BODIES.moon;
 const planetGen = makePlanetGen(P), moonGen = makeMoonGen(M);
 
@@ -52,10 +58,12 @@ const detail = detailTexture();
 const planetMat = terrainMaterial({ atmo, tier, body: P, detail });
 const moonMat = terrainMaterial({ atmo, tier, body: M, detail });
 const planet = createTerrain({ body: P, gen: planetGen, tier, pool, material: planetMat, scene, name: 'planet' });
-const moon = createTerrain({ body: M, gen: moonGen, tier, pool, material: moonMat, scene, name: 'moon' });
+// the moon's faces are a third the size: two levels fewer give the same finest spacing as on the planet
+const moon = createTerrain({ body: M, gen: moonGen, tier, pool, material: moonMat, scene, name: 'moon', finest: tier.maxLevel - Math.round(Math.log2(P.radius / M.radius)) });
 moon.group.traverse(o => { o.renderOrder = -20; });
 moonMat.depthWrite = false;
-moonMat.uniforms.uSunLight.value = 9;  // painterly: a moon that still reads in a day sky (the air dims what is behind it)            // the moon is always far behind everything: the sky pass may draw over it
+moonMat.uniforms.uSunLight.value = 9;  // painterly: a moon that still reads in a day sky (the air dims what is behind it)
+// (seen from inside the air the moon is drawn first with no depth, so the sky pass can dim it; from space it is solid)
 const sky = createSky({ atmo, tier });
 scene.add(sky.mesh);
 const stars = createStars({ count: tier.stars });
@@ -67,7 +75,7 @@ const fly = createFlyCam({ gen: planetGen, camera });
 const S = fly.state;
 
 // ---------------------------------------------------------------- sun, moon, the starting spot
-const spot = findSpot(planetGen, P.seed);
+const spot = findSpot(planetGen, P.seed, { maxLat: 0.06 });   // the launch site: near the equator, in the moon's orbit plane
 let sunDir = new THREE.Vector3(), hour = 16.5, cover = P.clouds.cover;
 const spotFrame = fly.frame(spot.dir.map(v => v * P.radius));
 function sunAt(h) {
@@ -77,12 +85,23 @@ function sunAt(h) {
   return m.multiplyScalar(Math.cos(H) * Math.cos(dec)).add(east.multiplyScalar(-Math.sin(H) * Math.cos(dec))).add(new THREE.Vector3(0, Math.sin(dec), 0)).normalize();
 }
 sunDir.copy(sunAt(hour));
-// the moon: low in the eastern sky of the starting spot, opposite the evening sun (a near-full moon)
-const moonPos = (() => {
-  const s = sunAt(16.5), up = new THREE.Vector3(...spotFrame.up);
-  const away = s.clone().negate();
-  const d = away.addScaledVector(up, 0.55).normalize();
-  return d.multiplyScalar(M.orbit.distance).toArray();
+void spotFrame;
+// ---------------------------------------------------------------- the flight: the ship, its sim, the moon on its orbit
+const sys = makeSystem(BODIES);
+const env = { sys, cfg: BODIES.ship, ground: { planet: d => Math.max(0, planetGen.heightAt(d, 0.5)), moon: d => moonGen.heightAt(d, 0.5) } };
+// (planet ground stops at sea level: the ship floats there until the Water Kit sea arrives — js/sea.js is the hook)
+const flight = createFlight({ env, site: spot });
+let mode = 'ship';                       // 'ship' (chase camera) or 'camera' (free flight)
+let sunMoves = true;
+const DAY_SECONDS = 1800;                // a whole day in 30 real minutes (owner 2026-12-04)
+const moonNow = () => sys.moonState(flight.ship.t).pos;
+const shipView = createShipView({ THREE, scene, quality: tierId });
+const sea = createSea({ THREE, scene, gen: planetGen });   // the Water Kit's sea goes here once it has landed (js/sea.js)
+const pathLine = (() => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(260 * 3), 3)); g.setDrawRange(0, 0);
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.75, depthWrite: false }));
+  l.frustumCulled = false; l.renderOrder = 12; l.visible = false; scene.add(l);
+  return { line: l, next: 0, centre: [0, 0, 0] };
 })();
 
 // ---------------------------------------------------------------- input
@@ -102,16 +121,22 @@ canvas.addEventListener('pointermove', e => {
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     const [c, d] = [...pointers.values()];
     const d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
-    if (d0 > 0 && d1 > 0) fly.setAlt(S.alt * (d0 / d1) ** 2.2);
+    if (d0 > 0 && d1 > 0) { if (mode === 'ship') zoomShip((d0 / d1) ** 2.2); else fly.setAlt(S.alt * (d0 / d1) ** 2.2); }
     return;
   }
   pointers.set(e.pointerId, [e.clientX, e.clientY]);
   const k = 0.0042 * (55 / 60);
+  if (mode === 'ship') {                                        // drag = look round the ship
+    flight.cam.yaw += (e.clientX - prev[0]) * k;
+    flight.cam.pitch = Math.max(-1.4, Math.min(1.5, flight.cam.pitch + (e.clientY - prev[1]) * k));
+    return;
+  }
   S.heading += (e.clientX - prev[0]) * k;
   S.pitch = Math.max(-1.55, Math.min(1.45, S.pitch - (e.clientY - prev[1]) * k));
 });
 for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, e => { pointers.delete(e.pointerId); if (!pointers.size) drag = null; });
-canvas.addEventListener('wheel', e => { e.preventDefault(); stopAuto(); fly.setAlt(S.alt * Math.pow(1.0018, e.deltaY)); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); stopAuto(); if (mode === 'ship') zoomShip(Math.pow(1.0018, e.deltaY)); else fly.setAlt(S.alt * Math.pow(1.0018, e.deltaY)); }, { passive: false });
+function zoomShip(f) { flight.cam.dist = Math.max(9, Math.min(2.5e7, flight.cam.dist * f)); }
 let stickV = [0, 0];
 const stickEl = $('stick');
 const stick = createStick(stickEl, { radius: 48, dead: 0.12, onMove: (x, y) => { stickV = [x, y]; if (x || y) stopAuto(); } });
@@ -121,8 +146,9 @@ freshTouchReset(document.body, () => stick.reset());
 const LMIN = Math.log(2), LMAX = Math.log(MAX_ALT);
 const sliderToAlt = v => Math.exp(LMIN + (LMAX - LMIN) * v / 1000);
 const altToSlider = a => Math.round((Math.log(Math.max(2, a)) - LMIN) / (LMAX - LMIN) * 1000);
-$('alt-slider').addEventListener('input', e => { stopAuto(); fly.setAlt(sliderToAlt(Number(e.target.value))); });
+$('alt-slider').addEventListener('input', e => { stopAuto(); setMode('camera'); fly.setAlt(sliderToAlt(Number(e.target.value))); });
 $('hour').addEventListener('input', e => { hour = Number(e.target.value); sunDir.copy(sunAt(hour)); showSky(); });
+$('sun-moves').addEventListener('change', e => { sunMoves = e.target.checked; });
 $('cover').addEventListener('input', e => { cover = Number(e.target.value); showSky(); });
 function showSky() {
   const h = Math.floor(hour), m = Math.round((hour - h) * 60);
@@ -145,6 +171,40 @@ $('panel-toggle').addEventListener('click', () => {
   $('panel-toggle').setAttribute('aria-expanded', String(!closed));
 });
 
+// ---------------------------------------------------------------- the ship: mode, autopilot, time, touch controls
+function setMode(m) {
+  mode = m;
+  for (const b of document.querySelectorAll('#mode button')) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(b.dataset.mode === m)); }
+  $('shiphud').classList.toggle('off', m !== 'ship');
+  $('shipctl').classList.toggle('on', m === 'ship');
+  if (m === 'camera') {
+    // the free camera starts where the chase camera was (over the planet); near the moon it starts above the launch site
+    const l = Math.hypot(...S.pos);
+    if (!(l > P.radius) || flight.ship.body === 'moon') fly.place(spot.dir, 2000);
+    else fly.clampGround();
+    fly.apply();
+  }
+}
+for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+$('ap-orbit').addEventListener('click', () => { setMode('ship'); flight.startAutopilot('orbit'); });
+$('ap-moon').addEventListener('click', () => { setMode('ship'); flight.startAutopilot('moon'); });
+$('ap-land').addEventListener('click', () => { setMode('ship'); if (!flight.ship.landed) flight.startAutopilot('land'); });
+$('ap-stop').addEventListener('click', () => { flight.stopAutopilot(); shipIn.throttle = 0; });
+$('warp-up').addEventListener('click', () => flight.warpUp());
+$('warp-down').addEventListener('click', () => flight.warpDown());
+$('ship-reset').addEventListener('click', () => { flight.reset(); shipIn.throttle = 0; setMode('ship'); });
+$('thr').addEventListener('input', e => { shipIn.throttle = Number(e.target.value); if (flight.autopilot) flight.stopAutopilot(); });
+const liftBtn = $('lift-btn');
+liftBtn.addEventListener('pointerdown', e => { e.preventDefault(); shipIn.liftHeld = 1; liftBtn.classList.add('on'); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) liftBtn.addEventListener(ev, () => { shipIn.liftHeld = 0; liftBtn.classList.remove('on'); });
+$('steady-btn').addEventListener('click', () => $('steady-btn').classList.toggle('on', flight.toggleSteady()));
+addEventListener('keydown', e => {
+  if (e.target.closest('input, select, textarea') || mode !== 'ship') return;
+  if (e.code === 'KeyT') $('steady-btn').classList.toggle('on', flight.toggleSteady());
+  if (e.code === 'Period') flight.warpUp();
+  if (e.code === 'Comma') flight.warpDown();
+});
+
 // ---------------------------------------------------------------- automatic flights (descend / climb / sweep)
 let auto = null;
 function stopAuto() { if (auto && !auto.locked) auto = null; }
@@ -160,11 +220,13 @@ function stepAuto(dt) {
   S.pitch = auto.p0 + (auto.p1 - auto.p0) * e;
   if (k >= 1) { const r = auto.res; auto = null; r(); }
 }
-$('go-down').addEventListener('click', () => flyTo(2, 45, { p1: -0.12 }));
-$('go-up').addEventListener('click', () => flyTo(350000, 30, { p1: -0.35 }));
+$('go-down').addEventListener('click', () => { setMode('camera'); flyTo(2, 45, { p1: -0.12 }); });
+$('go-up').addEventListener('click', () => { setMode('camera'); flyTo(350000, 30, { p1: -0.35 }); });
 $('go-moon').addEventListener('click', () => {
   const d = fly.look(), up = fly.frame().up;
-  const m = moonPos.map((v, k) => v - S.pos[k]); const l = Math.hypot(...m); const md = m.map(v => v / l);
+  setMode('camera');
+  const mp = moonNow();
+  const m = mp.map((v, k) => v - S.pos[k]); const l = Math.hypot(...m); const md = m.map(v => v / l);
   const { north, east } = fly.frame();
   const sp = md[0] * up[0] + md[1] * up[1] + md[2] * up[2];
   S.pitch = Math.asin(Math.max(-1, Math.min(1, sp)));
@@ -174,6 +236,7 @@ $('go-moon').addEventListener('click', () => {
 let spotSeed = 0;
 $('go-spot').addEventListener('click', () => {
   const s = findSpot(planetGen, P.seed + (++spotSeed) * 7919);
+  setMode('camera');
   fly.place(s.dir, S.alt);
 });
 
@@ -182,7 +245,44 @@ const clock = { last: performance.now(), t: 0 };
 const frames = [];                 // [{ dt, work }]
 let measuring = false, syncPx = new Uint8Array(4);
 let paused = false;
+function pathWanted0() {
+  if (mode !== 'ship' || flight.ship.landed) return false;
+  const h = flight.hud();
+  return (flight.altitude() > 20000 || flight.cam.dist > 3000) && h.pe > 0;
+}
+// ship controls held between frames
+const shipIn = { throttle: 0, liftHeld: 0 };
+function shipInput(dt) {
+  const k = c => keys.has(c);
+  if (k('ShiftLeft') || k('ShiftRight')) shipIn.throttle = Math.min(1, shipIn.throttle + dt * 0.8);
+  if (k('ControlLeft') || k('ControlRight')) shipIn.throttle = Math.max(0, shipIn.throttle - dt * 0.8);
+  if (k('KeyZ')) shipIn.throttle = 1;
+  if (k('KeyX')) shipIn.throttle = 0;
+  const pitch = (k('KeyS') ? 1 : 0) - (k('KeyW') ? 1 : 0) - stickV[1];
+  const roll = (k('KeyD') ? 1 : 0) - (k('KeyA') ? 1 : 0) + stickV[0];
+  const yaw = (k('KeyQ') ? 1 : 0) - (k('KeyE') ? 1 : 0);
+  const lift = (k('Space') ? 1 : 0) - (k('KeyC') ? 1 : 0) + shipIn.liftHeld;
+  const any = !!(pitch || roll || yaw || lift || k('KeyZ') || k('ShiftLeft') || k('ShiftRight'));
+  return { pitch: Math.max(-1, Math.min(1, pitch)), roll: Math.max(-1, Math.min(1, roll)), yaw, lift: Math.max(-1, Math.min(1, lift)), throttle: shipIn.throttle, any };
+}
+let lastWarp = 1;
+const _m4 = new THREE.Matrix4(), _v0 = new THREE.Vector3(), _vt = new THREE.Vector3(), _vu = new THREE.Vector3();
 function update(dt) {
+  // the day goes round on its own (a whole day in 30 real minutes), whatever the time speed-up
+  if (sunMoves && !paused) { hour = (hour + dt * 24 / DAY_SECONDS) % 24; sunDir.copy(sunAt(hour)); }
+  // the ship flies in every mode (time and the moon move on with it)
+  const si = mode === 'ship' ? shipInput(dt) : { throttle: flight.ctl.throttle };
+  if (flight.autopilot && !si.any) si.throttle = undefined;
+  if (si.any && flight.autopilot) { flight.stopAutopilot(); shipIn.throttle = 0; si.throttle = 0; }
+  lastWarp = flight.update(dt, si);
+  if (mode === 'ship') {
+    const c = flight.camera();
+    S.pos = c.pos;
+    _vt.set(c.target[0] - c.pos[0], c.target[1] - c.pos[1], c.target[2] - c.pos[2]); _vu.set(...c.up);
+    _m4.lookAt(_v0, _vt, _vu); camera.quaternion.setFromRotationMatrix(_m4); camera.position.set(0, 0, 0); camera.updateMatrixWorld(true);
+    S.alt = flight.altitude(); S.ground = 0;
+    return;
+  }
   // keys / stick
   const fast = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 6 : 1;
   const speed = Math.max(4, S.alt * 0.9) * fast;
@@ -202,11 +302,33 @@ function place(stream = true) {
   updateAtmo(atmo, cam, sunDir);
   const t = clock.t;
   planet.update(cam, [-cam[0], -cam[1], -cam[2]], t, { stream });
+  const moonPos = moonNow();
   const mc = [cam[0] - moonPos[0], cam[1] - moonPos[1], cam[2] - moonPos[2]];
+  // inside the planet's air the moon is a backdrop the sky dims; from space it is solid ground like any other
+  moonMat.depthWrite = Math.hypot(...cam) - P.radius > P.atmosphere.top;
+  // the ship, drawn relative to the camera, and its path
+  const sw = flight.shipWorld();
+  { const sp = flight.ship.p, sl = Math.hypot(...sp); shipView.place([sw[0] - cam[0], sw[1] - cam[1], sw[2] - cam[2]], flight.ship.q, flight.ctl, sunDir, [sp[0] / sl, sp[1] / sl, sp[2] / sl]); }
+  shipView.group.visible = mode === 'ship' || Math.hypot(sw[0] - cam[0], sw[1] - cam[1], sw[2] - cam[2]) < 20000;
+  const hd = flight.ship;
+  // the path round the current body, while it is an orbit or an escape (not when it ends in the ground: a fall or a landing)
+  const hh = pathWanted0();
+  const pathWanted = hh;
+  pathLine.line.visible = pathWanted;
+  if (pathWanted) {
+    if (clock.t >= pathLine.next) {
+      const pth = flight.path(), a = pathLine.line.geometry.attributes.position;
+      const n = Math.min(260, pth.points.length);
+      for (let i = 0; i < n; i++) a.setXYZ(i, pth.points[i][0], pth.points[i][1], pth.points[i][2]);
+      a.needsUpdate = true; pathLine.line.geometry.setDrawRange(0, n); pathLine.centre = pth.centre; pathLine.next = clock.t + 0.25;
+    }
+    pathLine.line.position.set(pathLine.centre[0] - cam[0], pathLine.centre[1] - cam[1], pathLine.centre[2] - cam[2]);
+  }
   moon.update(mc, [-mc[0], -mc[1], -mc[2]], t, { stream });
   sky.update(camera, [-mc[0], -mc[1], -mc[2]], M.radius);
   clouds.update(cam, t, cover);
   stars.material.uniforms.uPx.value = renderer.getPixelRatio();
+  sea.update(cam, sunDir, t);
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -228,11 +350,26 @@ function altText(a) {
   if (a < 100000) return `${fmt(a / 1000, { decimals: 1 })} km`;
   return `${fmt(Math.round(a / 1000), { decimals: 0 })} km`;
 }
+const BODY_NAMES = { planet: P.name, moon: M.name };
+const speedText = v => (Math.abs(v) < 1000 ? `${fmt(Math.round(v), { decimals: 0 })} m/s` : `${fmt(v / 1000, { decimals: 2 })} km/s`);
 function hud(now) {
   if (now - lastHud < 200) return; lastHud = now;
   $('alt').textContent = altText(S.alt);
   const ground = S.ground;
-  $('alt-sub').textContent = S.alt > 70000 ? 'above the air' : `ground ${fmt(Math.round(ground), { decimals: 0 })} m above the sea`;
+  if (mode === 'ship') {
+    const h = flight.hud();
+    $('alt-sub').textContent = h.landed ? `landed on ${BODY_NAMES[h.body]}` : `over ${BODY_NAMES[h.body]}${h.air > 0 ? '' : ' · above the air'}`;
+    $('sh-speed').textContent = speedText(h.speed);
+    $('sh-vs').textContent = `${h.vs >= 0 ? '+' : '−'}${speedText(Math.abs(h.vs))}`;
+    $('sh-orbit-row').style.display = h.landed || h.altSea < 5000 ? 'none' : '';
+    $('sh-orbit').textContent = h.bound ? `high ${altText(Math.max(0, h.ap))} · low ${h.pe < 0 ? 'under the ground' : altText(h.pe)}` : `leaving · closest ${h.pe < 0 ? 'under the ground' : altText(h.pe)}`;
+    $('sh-thr').textContent = `${Math.round(h.throttle * 100)}%${h.lift ? (h.lift > 0 ? ' · lift' : ' · lift down') : ''}`;
+    $('sh-warp').textContent = h.warp > 1 ? `${fmt(h.warp, { decimals: 0 })}× faster` : h.warpWanted > 1 ? 'normal (faster above the air)' : 'normal';
+    $('sh-phase').textContent = h.phase ? `${PHASE_WORDS[h.phase] || 'Flying'}${h.phaseInfo && h.phase === 'wait-phase' ? ` · ${h.phaseInfo}` : ''}` : (h.steady ? 'Holding steady' : '');
+    const thr = $('thr'); if (document.activeElement !== thr) thr.value = h.throttle;
+  } else $('alt-sub').textContent = S.alt > 70000 ? 'above the air' : `ground ${fmt(Math.round(ground), { decimals: 0 })} m above the sea`;
+  if (document.activeElement !== $('hour')) $('hour').value = hour;
+  showSky();
   const sl = $('alt-slider'); if (document.activeElement !== sl) sl.value = altToSlider(S.alt);
   const st = stats();
   $('stats').innerHTML = [
@@ -263,9 +400,9 @@ function stats() {
 async function start() {
   const bar = $('prep-bar'), txt = $('prep-text');
   await pool.ready;
-  fly.place(spot.dir, 350000);
-  S.heading = spot.heading; S.pitch = -0.32;
-  fly.apply();
+  // open on the launch pad, in the ship, looking at it from behind and above
+  fly.place(spot.dir, 350000); S.heading = spot.heading; S.pitch = -0.32; fly.apply();
+  setMode('ship'); update(0);
   // stream the first view behind the cover (frames drawn here also build every shader once)
   const t0 = performance.now();
   for (;;) {
@@ -278,6 +415,11 @@ async function start() {
   txt.textContent = 'Warming up the shaders…';
   const warm = new THREE.Group();
   for (const t of [planet, moon]) { const m = t.warmMesh(); if (m) warm.add(m.clone()); }
+  await shipView.ready;
+  // the ship with its engine flames lit (hidden flames are not built until shown: they would stall the first burn)
+  shipView.model?.group.userData.setFlame?.(1, 1);
+  warm.add(shipView.group.clone(), pathLine.line.clone());
+  shipView.model?.group.userData.setFlame?.(0, 0);
   warm.add(sky.mesh.clone(), stars.clone(), ...clouds.layers.map(l => l.clone()));
   await warmShaders(renderer, warm, { camera, scene, into: ['screen'], shadows: false });
   bar.style.width = '100%';
@@ -295,6 +437,7 @@ async function settle(timeout = 60000) {
   const t0 = performance.now(); let calm = 0;
   while (performance.now() - t0 < timeout) {
     await nextFrame();
+    if (paused) { place(); renderer.render(scene, camera); }        // paused: still build what this view needs
     if (planet.settled() && moon.settled()) { if (++calm >= 6) return true; } else calm = 0;
   }
   return false;
@@ -303,10 +446,27 @@ window.planetEye = {
   get ready() { return ready; },
   errors,
   tier: tierId,
-  state: () => ({ alt: S.alt, ground: S.ground, heading: S.heading, pitch: S.pitch, hour, cover, ...stats(), settled: planet.settled() && moon.settled() }),
+  state: () => ({ mode, alt: S.alt, ground: S.ground, heading: S.heading, pitch: S.pitch, hour, cover, ...stats(), settled: planet.settled() && moon.settled(), ship: flight.hud(), warp: lastWarp }),
+  /** The ship: { mode: 'ship' | 'camera', autopilot: 'orbit' | 'moon' | 'land' | null, stop, reset, warp: 0…4 (index), cam: { yaw, pitch, dist }, pause: true / false, hour, sunMoves } */
+  ship(o = {}) {
+    if (o.mode) setMode(o.mode);
+    if (o.reset) { flight.reset(); shipIn.throttle = 0; }
+    if (o.autopilot) flight.startAutopilot(o.autopilot);
+    if (o.stop) flight.stopAutopilot();
+    if (o.warp != null) flight.setWarp(o.warp);
+    if (o.cam) Object.assign(flight.cam, o.cam);
+    if (o.pause != null) paused = o.pause;
+    if (o.hour != null) { hour = o.hour; sunDir.copy(sunAt(hour)); }
+    if (o.sunMoves != null) { sunMoves = o.sunMoves; $('sun-moves').checked = sunMoves; }
+    if (o.controls) Object.assign(shipIn, o.controls);
+    return flight.hud();
+  },
+  /** Draw one frame now (also while paused): for screenshots after a jump. */
+  draw() { update(0); place(); renderer.render(scene, camera); lastHud = 0; hud(performance.now()); },
   /** Jump: { alt, pitch, heading, hour, cover, spot } (radians for angles). */
   view(o = {}) {
     auto = null;
+    if (mode !== 'camera') setMode('camera');
     if (o.spot != null) fly.place(findSpot(planetGen, P.seed + o.spot * 7919).dir, o.alt ?? S.alt);
     if (o.alt != null) fly.setAlt(o.alt);
     if (o.pitch != null) S.pitch = o.pitch;
@@ -396,17 +556,18 @@ window.planetEye = {
     const inv = camera.projectionMatrixInverse, rot = camera.matrixWorld;
     const cam = S.pos, R = P.radius;
     const v = new THREE.Vector3();
-    let holes = 0, onPlanet = 0;
+    let holes = 0, onPlanet = 0; const where = [];   // where: the first holes (edge ≈ 0 = right at the planet's rim)
     for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
       v.set((x + 0.5) / W * 2 - 1, (y + 0.5) / H * 2 - 1, 1).applyMatrix4(inv).transformDirection(rot);
       const b = cam[0] * v.x + cam[1] * v.y + cam[2] * v.z;
       const c = (Math.hypot(...cam) - R) * (Math.hypot(...cam) + R);
-      const hits = b < 0 && b * b - c > 0;
+      // count only rays clearly inside the planet's disc: the rim pixel itself is half sky (antialiasing)
+      const hits = b < 0 && b * b - c > 0 && Math.sqrt(b * b - c) / Math.hypot(...cam) > 0.005;
       if (!hits) continue;
       onPlanet++;
       const i = (y * W + x) * 4;
-      if (px[i] > 200 && px[i + 1] < 60 && px[i + 2] > 200) holes++;
+      if (px[i] > 200 && px[i + 1] < 60 && px[i + 2] > 200) { holes++; if (where.length < 5) where.push({ x, y: H - 1 - y, edge: +(Math.sqrt(b * b - c) / Math.hypot(...cam)).toFixed(4) }); }
     }
-    return { holes, onPlanet, w: W, h: H };
+    return { holes, onPlanet, w: W, h: H, where };
   },
 };

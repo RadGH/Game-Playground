@@ -1,0 +1,189 @@
+{
+ "_doc": "Planet Kit skyship (tools/ship/ship_pack.py). Model space: metres, y up, nose +z, +x = the pilot's left, feet on y = 0. ship.bin blocks at `off`: position f32\u00d73, normal f32\u00d73, uv f32\u00d72 (v = 1 is the top row of ship.png), index u16/u32 \u2014 each padded to 4 bytes.",
+ "format": "planetkit-ship-1",
+ "bin": "ship.bin",
+ "texture": "ship.png",
+ "textureLow": "ship-low.png",
+ "textureSize": 1024,
+ "vertices": 8754,
+ "tris": 8375,
+ "layout": {
+  "position": {
+   "off": 0,
+   "type": "f32",
+   "size": 3,
+   "count": 8754
+  },
+  "normal": {
+   "off": 105048,
+   "type": "f32",
+   "size": 3,
+   "count": 8754
+  },
+  "uv": {
+   "off": 210096,
+   "type": "f32",
+   "size": 2,
+   "count": 8754
+  },
+  "index": {
+   "off": 280128,
+   "type": "u16",
+   "size": 1,
+   "count": 25125
+  }
+ },
+ "sockets": {
+  "engines": [
+   {
+    "at": [
+     0,
+     2.75,
+     -6.78
+    ],
+    "dir": [
+     0,
+     0,
+     -1
+    ],
+    "r": 1.12
+   }
+  ],
+  "lifts": [
+   {
+    "at": [
+     3.05,
+     0.95,
+     -2.55
+    ],
+    "dir": [
+     0,
+     -1,
+     0
+    ],
+    "r": 0.473
+   },
+   {
+    "at": [
+     -3.05,
+     0.95,
+     -2.55
+    ],
+    "dir": [
+     0,
+     -1,
+     0
+    ],
+    "r": 0.473
+   },
+   {
+    "at": [
+     0,
+     0.485,
+     3.55
+    ],
+    "dir": [
+     0,
+     -1,
+     0
+    ],
+    "r": 0.43
+   },
+   {
+    "at": [
+     0,
+     0.314,
+     -3.85
+    ],
+    "dir": [
+     0,
+     -1,
+     0
+    ],
+    "r": 0.43
+   }
+  ],
+  "feet": [
+   [
+    1.95,
+    0.0,
+    3.15
+   ],
+   [
+    2.55,
+    0.0,
+    -4.35
+   ],
+   [
+    -1.95,
+    0.0,
+    3.15
+   ],
+   [
+    -2.55,
+    0.0,
+    -4.35
+   ]
+  ],
+  "cockpit": [
+   0.45,
+   4.003,
+   3.0
+  ],
+  "hatch": [
+   2.81,
+   0.0,
+   1.0
+  ],
+  "bounds": {
+   "min": [
+    -4.18,
+    0.0,
+    -6.78
+   ],
+   "max": [
+    4.18,
+    5.191,
+    6.19
+   ]
+  }
+ },
+ "size": {
+  "length": 12.97,
+  "width": 8.36,
+  "height": 5.191
+ },
+ "parts": {
+  "hull": 618,
+  "spine": 284,
+  "keel": 574,
+  "canopy": 128,
+  "engine collar": 160,
+  "main bell": 576,
+  "engine core": 110,
+  "bell strut": 64,
+  "wing": 284,
+  "wing tip": 374,
+  "tip lamp": 104,
+  "fin": 316,
+  "lift pod": 264,
+  "pod band": 453,
+  "lift bell": 1536,
+  "lift core": 232,
+  "leg strut": 96,
+  "leg knee": 373,
+  "leg piston": 64,
+  "foot": 752,
+  "hatch": 124,
+  "hatch window": 58,
+  "hatch hinge": 82,
+  "hatch step": 89,
+  "nose lamp ring": 34,
+  "nose lamp": 30,
+  "vent": 288,
+  "porthole ring": 132,
+  "porthole": 116,
+  "antenna": 12,
+  "antenna tip": 48
+ }
+}

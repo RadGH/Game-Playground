@@ -1,8 +1,8 @@
 // Planet Kit — a good place to start: land a little above the sea, with the coast and some mountains in reach, not
-// near the poles. Same seed → same spot. Returns { dir, heading } (heading: facing the sea, 0 = north).
+// near the poles (or within maxLat of the equator: a launch site in the moon's orbit plane). Same seed → same spot. Returns { dir, heading } (heading: facing the sea, 0 = north).
 import { makeRng } from './noise.js';
 
-export function findSpot(gen, seed) {
+export function findSpot(gen, seed, { maxLat = 0.62 } = {}) {
   const rnd = makeRng(seed >>> 0);
   const R = gen.R;
   const at = (d, dir, dist) => {                                 // a point `dist` metres away along a local direction
@@ -14,7 +14,7 @@ export function findSpot(gen, seed) {
     let x, y, z, l;
     do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; l = Math.hypot(x, y, z); } while (l > 1 || l < 0.1);
     const d = [x / l, y / l, z / l];
-    if (Math.abs(d[1]) > 0.62) continue;                         // keep away from the ice caps
+    if (Math.abs(d[1]) > maxLat) continue;                       // keep away from the ice caps (a launch site: near the equator)
     const h = gen.heightAt(d, 40);
     if (h < 60 || h > 700) continue;
     // local frame

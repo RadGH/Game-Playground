@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyship look</title>
+<style>html, body { margin: 0; height: 100%; background: #8a8d91; overflow: hidden; } canvas { display: block; }</style>
+<script type="importmap">{ "imports": { "three": "../../../vendor/three/three.module.js", "three/addons/": "../../../vendor/three/addons/" } }</script>
+</head>
+<body>
+<script type="module">
+// A quick look at the painted skyship (tools/ship/shot.mjs takes the pictures): ?view=front|back|side|top|under &flame=0..1
+import * as THREE from 'three';
+import { loadShip } from '../../js/shipmodel.js';
+const q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8a8d91);
+scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x5a5650, 1.1));
+const sun = new THREE.DirectionalLight(0xfff3e0, 2.4); sun.position.set(12, 20, 9); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 48), new THREE.MeshStandardMaterial({ color: 0x7c7f83, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const { group, size, tris } = await loadShip({ quality: q.get('quality') || 'high' });
+scene.add(group);
+const f = parseFloat(q.get('flame') || '0'); group.userData.setFlame(f, f);
+const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 200);
+const V = { front: [10, 6.5, 17], back: [-11, 7, -16], side: [24, 3, 0], top: [0.01, 28, 0], under: [9, -3.5, 13] }[q.get('view') || 'front'];
+cam.position.set(...V); cam.lookAt(0, 2.1, 0);
+renderer.render(scene, cam);
+window.__ship = { ready: true, size, tris };
+</script>
+</body>
+</html>

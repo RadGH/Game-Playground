@@ -61,7 +61,9 @@ async function run(name) {
   console.log(`${name} cracks: ${cracks.map(c => `${c.alt} m → ${c.holes} of ${c.onPlanet}`).join(' · ')}`);
   let pops = null;
   if (!flag('no-pops')) {
-    await page.evaluate(() => window.planetEye.view({ alt: 400000, hour: 15 }));
+    // the pop scan judges the GROUND's detail changes: clouds are hidden (flying through a cloud layer is a big, real
+    // change of picture that would read as a pop)
+    await page.evaluate(() => { window.planetEye.view({ alt: 400000, hour: 15 }); window.planetEye.tune({ clouds: false }); });
     await page.evaluate(() => window.planetEye.settle(60000));
     pops = await page.evaluate(n => window.planetEye.popScan({ from: 400000, to: 3, steps: n, pitch: -0.25 }), name === 'phone' ? 110 : 160);
     console.log(`${name} pop scan: ${pops.pops} spikes; worst step ${pops.worst.ratio.toFixed(2)}× its neighbours (change ${(pops.worst.d * 100).toFixed(2)}% at ${Math.round(pops.worst.alt)} m)`);

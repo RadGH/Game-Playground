@@ -208,7 +208,8 @@ height slider, descend / climb flights, and the automated sweep. Tiers, shader w
 spikes; frame times within the targets above; a review page in the playground index.
 **Result (2026-12-04):** 19 unit tests green; sweep 0 errors, 0 crack pixels, 0 pop spikes on both page sizes;
 phone-sized Low 2.6–6.2 ms at every height (target met on this PC); desktop Medium 3.8–8.2 ms from 200 m up but
-**10.4 ms at 2 m — over the 8 ms target** (≈ 1 M triangles near the ground). Table in README "M1 results".
+**10.4 ms at 2 m — over the 8 ms target** (≈ 1 M triangles near the ground). Table in README "M1 results". **Real iPhone (owner, Low tier): "very smooth on iPhone at all
+levels"** — the first real-device result; headroom for M2/M3 on phones, keep measuring.
 
 ### M2 — flight, orbits and the moon
 
@@ -219,6 +220,9 @@ moon ground at full detail (the same patch system), landing and take-off on both
 re-entry from orbit to the ground without a frame over budget; flight-path sweep (a scripted descent at real speeds)
 with streaming under load — 0 cracks, pop scan clean, frame p95 ≤ 12 ms desktop / phone-sized; moon landing in the
 browser.
+**Result (2026-12-04, BUILT):** see README "M2 results". Re-entry from orbit back to Tellmor is tested in node ("Land here" from a
+100 km orbit lands softly through the air) but not yet flown in the browser sweep (the browser flight is ground → orbit
+→ Ossel landing).
 
 ### M3 — the kits at ground level, blended into far LOD
 
@@ -269,15 +273,21 @@ if this becomes a game.
 7. **Cost of the generator** (~14 µs per full-detail point; a 37 × 37 patch ≈ 20 ms in a worker). Fine for M1;
    M3's overrides add more. *Mitigation:* cache heights per patch, move noise to WASM only if measured slow.
 
-## 5. Open questions for the owner
+## 5. Owner answers (2026-12-04) and open questions
 
-1. Can you open the review page on your iPhone (Low tier) and tell me the frame time it shows at 2 m, 5 km and 300 km?
-   (Desktop-sized numbers here are from this PC's GPU; a phone-sized page on this PC is not a phone.)
-2. Names: the planet and the moon are "the planet" and "the moon" for now. Want names?
-3. Day length / sun: the review page has a time-of-day slider and a fixed sun. Should the sun move on its own (a day of
-   N minutes) from M2?
-4. How big should towns look from orbit — realistic (a 180 m town is under a pixel from 300 km; only night lights show)
-   or exaggerated (bigger glows / painted marks so settlements read from orbit)? The plan assumes lights at night plus
-   a slightly exaggerated colour mark by day.
-5. Ship look: Vehicle Kit style built in code (like the farm vehicles), or a fal.ai model? (fal.ai is for characters
-   only under the current rule, so code is the default.)
+Answered:
+1. **iPhone (Low tier, M1): "very smooth on iPhone at all levels."**
+2. **Names:** original names chosen — the planet **Tellmor**, its moon **Ossel**.
+3. **Day:** the sun moves on its own, a whole day in about 30 real minutes; the time slider stays for testing (built in M2).
+4. **Towns from orbit:** night lights plus a slight daytime exaggeration (the plan's default; M3).
+5. **Ship:** built in code (Blender, clean meshes, Tabard-style UVs) and hand-painted (Codex, or a cheap fal.ai image
+   model under ~US$5, never Patina, never fal 3D) — built in M2 with Codex, no money spent.
+
+Open:
+1. The planet does not turn under the sun yet (the day is the sun going round): fine for a review page, but a game
+   with a launch window or a place's local time would want the planet to spin (and the moon's orbit to stay put). Turn
+   it in M3?
+2. Time speed-up is per player; with several players (M5) the usual answer is "only when everyone nearby agrees" or a
+   personal speed-up only far from everyone (KSP-style). Which do you prefer?
+3. The ship floats on the sea for now. Land on water (and sink / swim out) when the Water Kit sea arrives?
+

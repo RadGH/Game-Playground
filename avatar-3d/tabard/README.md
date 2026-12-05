@@ -892,6 +892,9 @@ already, no faults; the transfer bake would drop their alpha).
 |---|---|---|---|---|---|---|---|---|
 | 1 Pauldrons + mantles | 31 (+26) | 20 → 0 | 3154 → 0 | 18 → 0 | 186 → 0 | 0 → 0 | 39.4 → 9.9 | 19806 → 23580 (long thin faces cut) |
 | 2 Helmets, hats, hoods, circlets, masks, glasses | 39 (+30) | 18 → 0 | 93 → 0 | 192 → 0 | 0 → 0 | 0 → 0 | 33.3 → 7.1 | 16700 → 16874 |
+| 3 Belts, bracers, glove + boot cuffs, scarf | 131 (+102) | 67 → 0 | 400 → 0 | 448 → 0 | 0 → 0 | 0 → 0 | 33.7 → 8.2 | 157264 → 149424 |
+| 4 Weapons, shields, off-hand blades, tomes, lanterns, quivers, farm tools | 108 + 12 trimmed two-handers (+18) | 75 → 0 | 1059 → 0 | 1381 → 0 | 27 → 0 | 401 → 0 (+30 repeated faces → 0) | 41.8 → 15.7 | 77349 → 72632 |
+| 5 Capes (mantle, split, hooded, two wayfarer cuts), tabard flaps + tops | 15 | 6 → 0 | 0 → 0 | 42 → 0 | 12 → 0 | 0 → 0 (+126 flipped neighbours → 0) | 14.2 → 3.7 | 8724 → 9534 |
 
 Phase 1 visible changes: the flat ledge that stuck out under many pads' rims is gone (it was the old squashed lame
 tops; the lames now tuck in under the dome and hang straighter); the lame skirt is 8° narrower at each end (70° each side
@@ -911,6 +914,47 @@ wizard hats' bent tip runs on as two rings turned toward the bend (was a fan of 
 longer twist at the corners and the arms no longer flip where they turn back over the ears (needles); the coif under
 the Stonereach helm sits 1.2 cm lower at the crown (hidden by the helm; it lay on the helm's crown). Sheets:
 `shots/mesh-clean/helmets/`.
+
+Phase 3 (bands): every band unfolds as an outside strip and an inside strip. **Boot and glove cuffs:** the top edge
+used to run from the inside wall up and out past the cuff, down to a lip 7 mm proud and back in at 45° — a fold that
+turned back on itself, and from above two rings 15 mm apart (the "separate rims"); now it is one rounded roll from the
+inside wall over the middle of the wall to a 3 mm bead and smoothly down onto the cuff (the lip is a little smaller).
+The shaft's inside wall is at least ~3.5 mm from the outside at its end (1.5 mm made needles). Straps follow the band
+along their width and sit 3.5 mm into it (they lay on it), their buckle sits in the strap; buckles, plates, pouches
+and knots on belts sink into the band by 60 % of its thickness (they floated 2 mm off it); studs sit 2 mm proud (their
+backs met the band's inner wall where the hips are hollow), and studs hidden under a strap or a pouch are left out; the
+sash's two tails start 4 mm apart in height; the seed bag's mouth sits 4 mm further out. Sheets: `shots/mesh-clean/bands/`.
+
+Phase 4 (held items): the old held swords (`held_sword`, `held_silver-longsword`, `held_silver-rapier`) had been
+painted on a build with doubled pieces (401 broken edges, 40 doubled faces) — the clean build has each piece once.
+Knife edges are one line (two edge lines 0.1 mm apart made thousands of needles: the war-chief cleaver had 5 330), blade
+and spike tips end in a point, tome page blocks sink into their covers and the covers are no longer cut into needles,
+the watering can's handle ends sit in the lid (they lay on it, facing it), chain links and other looped paths are one
+ring of tube, a piece that crosses its own mirror (a spear's lugs drawn from the middle) is cut at the middle so the
+two halves meet instead of lying on each other, a sweep's start sits 8 % inside what it grows from (a bow's limbs lay
+on the grip), shield faces are one face each split into good triangles (fans from the middle were 38 cm needles) with
+their outline points spread evenly, axe / halberd plates end in strips across the edge. A last pass in tb_relayout.py
+runs the mesh check's own test and moves any face still lying on another 2 mm apart. Trimmed two-handers are made from
+the cleaned source (each point moved by its own piece's trim); the targe's and pavise's emblem-free copies (`plain`,
+shown under a banner) are moved onto the new layout with them (`tools/plain_emblem.py` now writes the projected-layout
+copy, `tb_relayout.py` moves it). Sheets: `shots/mesh-clean/held/`.
+
+Phase 5 (capes and tabards): the cloth faces used to be turned away from the neck one by one, which left the fur hem's
+tube with neighbours wound opposite ways (126 "flipped"); now each piece is made consistent and an open sheet as a whole
+faces away from the neck. The capes' banner fields are measured again on the new layout (`models/props/brands.json`
+`uv`; banners themselves are placed by position, `js/brand.js`, so they line up as before); cloth (`place.cloth`)
+reads the mesh by position through its own grid, so it is unchanged; the mantles' and hooded capes' rigid collar /
+cowl / hood keep their own node. The see-through wayfarer and crimson capes and the ponytail card stay as they were
+(`optOut`: already one UV piece, no faults, and a transfer bake would drop their alpha). Sheets: `shots/mesh-clean/capes/`.
+
+**Whole catalogue after the rollout** (`shots/mesh-clean/report.json`, 515 props, 238 different meshes; before → after):
+props with faces on each other 68 + 45 → 0 (flat 3050 → 0, stacked 998 → 0), slivers 1715 → 0, degenerate 185 → 0,
+broken edges 401 → 0, flipped 42 → 0, repeated faces 30 → 0; median UV pieces 33 → 10; triangles 169 049 → 164 322.
+Thin layers (0.5–1.5 mm, listed, not failed) 1736 → 302: the cuffs' shafts hugging the boot / glove and crossbow
+strings. `tools/qa.sh` key `meshClean` now fails any prop with a fault (512 checked; the 3 opted-out ones are skipped).
+
+Review kit for the artist's second look: `review-kit/tabard-review-kit-2026-12-04d.zip` (`latest.json`; NOT published) —
+the same four sets, now with the cleaned meshes and their new layouts (the .blend joins the triangles back into quads).
 
 ## Rebuild
 

@@ -72,7 +72,7 @@ def tidy(bm):
     """Join points closer than 0.05 mm, dissolve faces with no area, drop a face that repeats another, split faces with
     5+ corners into well-shaped triangles (the exporter would fan them)."""
     bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=5e-5)
-    bmesh.ops.dissolve_degenerate(bm, edges=list(bm.edges), dist=1e-5)
+    bmesh.ops.dissolve_degenerate(bm, edges=list(bm.edges), dist=2e-4)   # edges under 0.2 mm (knife edges built 0.1 mm apart)
     seen, dup = set(), []
     for f in bm.faces:
         k = tuple(sorted(v.index for v in f.verts))
@@ -82,9 +82,41 @@ def tidy(bm):
     loose = [v for v in bm.verts if not v.link_faces]
     if loose: bmesh.ops.delete(bm, geom=loose, context="VERTS")
     nl = long_quads(bm); fix_diagonals(bm)
-    bm.normal_update(); nb = butt_joints(bm)
+    bm.normal_update(); nb = butt_joints(bm); bm.normal_update(); nb += butt_joints(bm)
     ng = [f for f in bm.faces if len(f.verts) > 4]
     if ng: bmesh.ops.triangulate(bm, faces=ng, quad_method="BEAUTY", ngon_method="BEAUTY")
+    # a triangle that is almost a line (a cut met a 5-sided face): turn its longest edge over to the neighbour's far corner
+    flat_ = []
+    for _ in range(4):
+        bad = []
+        for f in bm.faces:
+            if len(f.verts) != 3: continue
+            vs = [v.co for v in f.verts]
+            if min_angle(*vs) < 3.0:
+                e = max(f.edges, key=lambda e: e.calc_length())
+                if len(e.link_faces) == 2 and e not in bad: bad.append(e)
+                elif len(e.link_faces) == 1:   # on the open edge: a sliver whose third corner is within 1.5 mm of that edge goes
+                    m_ = next(v.co for v in f.verts if v not in e.verts); a_, b_ = e.verts[0].co, e.verts[1].co
+                    if ((m_ - a_).cross(b_ - a_)).length / max((b_ - a_).length, 1e-9) < 0.0015: flat_.append(f)
+        if flat_: bmesh.ops.delete(bm, geom=flat_, context="FACES"); flat_ = []
+        if not bad: break
+        bmesh.ops.rotate_edges(bm, edges=bad, use_ccw=False)
+    for _ in range(6):
+        if not separate_layers(bm): break
+    fix_diagonals(bm)   # (the moves above can turn a quad's split into a needle)
+    # a corner lying on the line between the other two (a cut's point on an edge it could not turn): merged into the
+    # nearer of the two, so the face goes and the outline stays where it was
+    for _ in range(60):
+        done_ = False
+        bm.faces.ensure_lookup_table()
+        for f in list(bm.faces):
+            if not f.is_valid or len(f.verts) != 3 or min_angle(*[v.co for v in f.verts]) >= 3.0: continue
+            e = max(f.edges, key=lambda e: e.calc_length()); a_, b_ = e.verts
+            m_ = next(v for v in f.verts if v not in e.verts)
+            if ((m_.co - a_.co).cross(b_.co - a_.co)).length / max(e.calc_length(), 1e-9) < 0.004:
+                t_ = a_ if (m_.co - a_.co).length < (m_.co - b_.co).length else b_
+                bmesh.ops.pointmerge(bm, verts=[m_, t_], merge_co=t_.co.copy()); done_ = True; break
+        if not done_: break
     return len(dup), nb
 
 
@@ -92,7 +124,8 @@ def butt_joints(bm, push=0.003):
     """Two pieces built end to end (a grip's top cap on the blade's bottom cap, a chain on a rod's end) leave their two end
     faces lying on each other, facing opposite ways (flicker, and a wall inside the joint): the smaller end face moves
     `push` metres on into the other piece (that piece is a little longer, its end hidden). An end lying on another end
-    facing the same way (a hammer's face inside its iron band's rim): the smaller one moves 1 mm back behind it."""
+    facing the same way (a hammer's face inside its iron band's rim, a lantern's bars ending in its lid): the smaller one
+    moves 1 mm back behind it. Any two faces of different pieces count, not only ends."""
     from mathutils import kdtree
     bm.faces.ensure_lookup_table()
     comp = {}
@@ -101,19 +134,25 @@ def butt_joints(bm, push=0.003):
     fs = list(bm.faces); kd = kdtree.KDTree(len(fs))
     for i, f in enumerate(fs): kd.insert(f.calc_center_median(), i)
     kd.balance()
+    rad = {f: max((v.co - f.calc_center_median()).length for v in f.verts) for f in fs}
+    rmax = max(rad.values()) if rad else 0.0
     moved = set(); step = {}; n = 0
     for f in sorted(fs, key=lambda f: f.calc_area()):
         if f in moved or len(f.verts) < 3: continue
-        c = f.calc_center_median(); r = max((v.co - c).length for v in f.verts) + 0.06
-        for _, j, _ in kd.find_range(c, r):
+        c = f.calc_center_median()
+        for _, j, _ in kd.find_range(c, rad[f] + rmax + 0.001):
             g = fs[j]
             if g is f or comp[g] == comp[f] or abs(f.normal.dot(g.normal)) < 0.98: continue
-            if abs(g.normal.dot(c - g.calc_center_median())) > 0.0006: continue
-            # f's middle must lie on g (projected into g's plane)
-            if not bmesh.geometry.intersect_face_point(g, c - g.normal * g.normal.dot(c - g.calc_center_median())): continue
-            if f.calc_area() > g.calc_area() * 1.0001 and g not in moved: continue          # move the smaller one
-            # facing each other: on into the neighbour; facing the same way (one end lying on the other): back into
-            # its own piece by 1 mm, behind the bigger face
+            cg = g.calc_center_median()
+            if min(abs(g.normal.dot(q - cg)) for q in [c] + [v.co for v in f.verts]) > 0.0006: continue
+            on_g = lambda q: bmesh.geometry.intersect_face_point(g, q - g.normal * g.normal.dot(q - cg))
+            on_f = lambda q: bmesh.geometry.intersect_face_point(f, q - f.normal * f.normal.dot(q - c))
+            # do they overlap: a middle on the other, or a corner pulled 20 % in on the other (a handle's cap half on a lid)
+            if not (on_g(c) or on_f(cg) or any(on_g(v.co.lerp(c, 0.2)) for v in f.verts)
+                    or any(on_f(v.co.lerp(cg, 0.2)) for v in g.verts)): continue
+            if g in moved: break                                                            # this pair is already apart
+            if f.calc_area() > g.calc_area() * 1.0001: continue                              # move the smaller one
+            # facing each other: on into the neighbour; facing the same way: back into its own piece, behind the other
             moved.add(f); step[f] = f.normal * (push if f.normal.dot(g.normal) < 0 else -0.001); n += 1
             break
     done = set()
@@ -123,10 +162,10 @@ def butt_joints(bm, push=0.003):
     return n
 
 
-def long_quads(bm, ratio=10.0):
+def long_quads(bm, ratio=18.0):
     """A quad much longer than it is wide (a 1.2 cm book cover's 24 cm side) can only be split into needle triangles.
     Cut it across — the cut runs round the whole ring of quads it belongs to (box sides, tube walls), so no face is left
-    with a T in its edge — until no piece is over `ratio` times as long as wide."""
+    with a T in its edge — until no piece is over `ratio` times as long as wide (18: its triangles keep corners over 3°)."""
     n = 0
     for _ in range(3):
         bm.edges.ensure_lookup_table(); todo = {}
@@ -134,8 +173,10 @@ def long_quads(bm, ratio=10.0):
             if len(f.verts) != 4: continue
             es = list(f.loops); ls = [l.edge.calc_length() for l in es]
             a, b = (ls[0] + ls[2]) / 2, (ls[1] + ls[3]) / 2
-            if min(a, b) < 1e-6 or max(a, b) / min(a, b) <= ratio: continue
-            k = min(8, math.ceil(max(a, b) / (ratio * 0.8 * min(a, b))) - 1)
+            sa, sb = min(ls[0], ls[2]), min(ls[1], ls[3])   # (a tapering quad: its short end counts)
+            short = sa if a < b else sb
+            if short < 3e-4 or max(a, b) / short <= ratio: continue   # (a sub-0.3 mm side is a knife edge: left to the tidy)
+            k = min(8, math.ceil(max(a, b) / (ratio * 0.8 * short)) - 1)
             long_ = [es[0].edge, es[2].edge] if a > b else [es[1].edge, es[3].edge]
             # the edge ring through these long edges (across quads, opposite edge to opposite edge)
             stack = list(long_)
@@ -153,6 +194,51 @@ def long_quads(bm, ratio=10.0):
         for k, es in by_k.items():
             bmesh.ops.subdivide_edges(bm, edges=[e for e in es if e.is_valid], cuts=k, use_grid_fill=True); n += len(es)
     return n
+
+
+def separate_layers(bm, tol=0.0005):
+    """The last pass, the mesh check's own test (tests/qa-mesh.mjs), on the triangles the faces will be split into: any
+    two triangles of faces that are not neighbours, (anti)parallel within 10°, with a sample point (middle, or half way
+    to a corner) of one within `tol` of the other's plane and inside it, are a layer on a layer. The smaller face's
+    corners move 2 mm away from the other: behind it when they face the same way, into it when they face each other.
+    Returns how many faces moved."""
+    from mathutils import kdtree
+    from mathutils.geometry import normal as tri_normal, intersect_point_tri
+    bm.faces.ensure_lookup_table(); bm.normal_update()
+    tris = []
+    for lt in bm.calc_loop_triangles():
+        a, b, c = (l.vert.co.copy() for l in lt); f = lt[0].face
+        if (b - a).cross(c - a).length < 1e-10: continue
+        tris.append((f, (a, b, c), tri_normal(a, b, c), (a + b + c) / 3))
+    if not tris: return 0
+    kd = kdtree.KDTree(len(tris))
+    for i, t in enumerate(tris): kd.insert(t[3], i)
+    kd.balance()
+    rmax = max(max((p - t[3]).length for p in t[1]) for t in tris)
+    cos10 = math.cos(math.radians(10)); step = {}
+    def on(t, q):
+        a, b, c = t[1]; d = t[2].dot(q - a)
+        return abs(d) < tol and intersect_point_tri(q - t[2] * d, a, b, c) is not None
+    samples = lambda t: [t[3]] + [p.lerp(t[3], 0.5) for p in t[1]]
+    for ti, t in enumerate(tris):
+        f = t[0]
+        if f in step: continue
+        for _, j, _ in kd.find_range(t[3], 2 * rmax + 0.002):
+            u = tris[j]; g = u[0]
+            if g is f or g in step or set(f.verts) & set(g.verts): continue
+            if abs(t[2].dot(u[2])) < cos10: continue
+            if not (any(on(u, q) for q in samples(t)) or any(on(t, q) for q in samples(u))): continue
+            f_, g_ = (f, g) if f.calc_area() <= g.calc_area() else (g, f)
+            nf = t[2] if f_ is f else u[2]; ng = u[2] if f_ is f else t[2]
+            step[f_] = nf * (0.002 if nf.dot(ng) < 0 else -0.002)
+            break
+    if os.environ.get("TB_SEP_DEBUG"):
+        for f in step: print("SEP", [round(x * 1000, 1) for x in f.calc_center_median()], [round(x, 2) for x in f.normal], len(f.verts))
+    done = set()
+    for f, st in step.items():
+        for v in f.verts:
+            if v not in done: v.co += st; done.add(v)
+    return len(step)
 
 
 def min_angle(a, b, c):
@@ -264,6 +350,18 @@ def relayout(pid):
     # 2. tidy, face outward as the bake does (open shells, capes, tabard sheets)
     bm = bmesh.new(); bm.from_mesh(me); ndup, nbutt = tidy(bm); bm.to_mesh(me); bm.free()
     TP.unwrap(o)                                   # (its smart project is replaced below; it only sets the normals here)
+    if pr.get("build", {}).get("shape") in ("cape_mantle", "cape_split", "cape_hooded"):
+        # the bake turns every cloth face away from the neck one by one (tb_prop.unwrap), which left a fur hem's tube with
+        # neighbours wound opposite ways: here each piece is made consistent, a closed piece faces out, an open sheet faces
+        # away from the neck's line as a whole
+        ay = TP.back_fit()["ay"]
+        bm = bmesh.new(); bm.from_mesh(me)
+        for comp in components(list(bm.faces)):
+            bmesh.ops.recalc_face_normals(bm, faces=comp)
+            if any(len(e.link_faces) == 1 for f in comp for e in f.edges):
+                out = sum(f.normal.dot(Vector((f.calc_center_median().x, f.calc_center_median().y - ay, 0))) * f.calc_area() for f in comp)
+                if out < 0: bmesh.ops.reverse_faces(bm, faces=comp)
+        bm.to_mesh(me); bm.free(); me.update()
     # 3. halves for unseamed closed pieces, the face cover
     fc = TRAITS.get(pr.get("reskinOf", pid)) or {}
     part = fc.get("part") if fc.get("kind") in ("visor", "mask") else None

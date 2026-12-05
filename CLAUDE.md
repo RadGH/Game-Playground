@@ -85,6 +85,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `dungeonkit/` | Dungeon Kit with seeded layouts, gates, objectives, lifts and platforms. Tile-accurate dressed dungeons (Sunken Keep, Glowroot Caverns, Ashfang's Lair, Catacombs, Blackpine) in 3D and plan view. |
 | `vehiclekit/` | Vehicle Kit (2026-12-02, Larkfield round 3): era vehicles built in code on one painted atlas (bicycle, hatchback, pickup, jeep, box truck, tractor open / cab, two trailers, 8 tractor attachments), paint swaps + mud, seat / hitch / mount / pet / crate sockets, review page |
 | `waterkit/` | Water Kit (2026-12-04, K9): lakes, ponds, flowing rivers, seas, puddles; 21 styles (Biome Kit river styles + its own) by biome; depth colour, foam, flow, rain rings, fake sky reflection; height / depth / wade / swim queries, splashes, floating things; Low/Medium/High; used by the Biome Kit rivers and Oathwild |
+| `planetkit/` | Planet Kit (2026-12-04, M2): Tellmor (600 km) + moon Ossel, seamless from 2 m to orbit (cube-sphere morphing LOD, floating origin, log depth, Biome Kit biome colours, air, clouds, stars) + a painted skyship: arcade flight blending into real orbits, the moon's pull inside its sphere, take-off/landing on both, autopilot to the moon, time speed-up, 30-minute day; PLAN.md M3–M6 |
 
 ## Prototypes (games)
 

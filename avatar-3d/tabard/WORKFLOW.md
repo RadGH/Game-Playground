@@ -769,26 +769,34 @@ triangle pattern). Two tools came out of it:
   (no area / an angle under 3°), `nonManifold`, `flipped`, `dupFaces`, `open` (boundary edges — normal for one-sheet
   pieces, information only), and UV numbers: `islands`, `uvUsed`, `uvOverlap`, `texelPerM`. Recoloured copies are
   grouped (`sameMeshAs`). `node tests/qa-mesh.mjs` writes `shots/mesh-clean/report.json` + the 25 worst;
-  `node tests/qa-mesh.mjs <id…>` checks just those. `tools/qa.sh` runs it (report key `meshClean`): the props in
-  `data/relayout.json` must have no fault; the rest are listed, not failed, until the rollout reaches them.
-- **Relayout — `tools/blender/tb_relayout.py <id…>`**, a step after the bake for every prop listed in
-  `data/relayout.json` (`tools/bake-props.sh` and `tools/review-rebake.sh` call it, so a new paint sheet flows through):
+  `node tests/qa-mesh.mjs <id…>` checks just those. `tools/qa.sh` runs it (report key `meshClean`): EVERY prop must
+  have no fault (since the 2026-12-04 rollout; the `optOut` ones in `data/relayout.json` and their copies are skipped).
+- **Relayout — `tools/blender/tb_relayout.py <id…>`**, a step after the bake for every prop (opt-out only with a
+  reason: `optOut` in `data/relayout.json`; `tools/bake-props.sh` and `tools/review-rebake.sh` call it, so a new paint
+  sheet flows through; `--dry=<dir>` builds and unfolds only, for a quick `qa-mesh` look):
   1. builds the prop again with `tb_prop.CLEAN = True` — clean modelling for that shape (quads, a grid of quads
      instead of a fan of thin triangles at a pole, real thickness along the plate's own normal, parts sunk into the
      shell instead of floating on it) with UV seams marked where an artist would cut (`seam()`, `tube_seams()`,
      `quad_cap()` in tb_prop.py);
-  2. cuts the face cover (`data/item-traits.json` `faceCovers` `part.below`) out as its own UV piece and splits any quad
-     the game's per-triangle cut would halve;
+  2. tidies it: points closer than 0.05 mm joined, zero-size / repeated faces dropped, long thin quads cut across,
+     sheared quads split along their better diagonal, end faces lying on each other pushed apart, near-flat triangles
+     turned or merged, and a last pass of the mesh check's own test moving any face still on another 2 mm apart; a
+     closed piece with no seam is cut into front / back halves; the face cover (`data/item-traits.json` `faceCovers`
+     `part.below`, and a visor's `hole`) gets its own UV piece with the quads on its edge split the way the game cuts;
   3. unwraps (angle based), evens the pieces' scale, packs them with `margin` (0.016 = 8 px at 512);
   4. moves the painting onto the new UVs — `source: "transfer"` (default) bakes the finished texture from the
      projection mesh (`build/prop_<id>.blend` + `_tex.png`) onto the clean mesh (Cycles selected-to-active: the same
-     look), `source: "project"` runs the paint projection straight onto the clean mesh (for a piece whose shape
-     changed: the old pauldron lames were squashed, so their texture was too);
-  5. exports `models/props/<id>.glb` like the bake (lames / rigid nodes split) and keeps `build/prop_<id>_clean.blend`.
+     look), `source: "project"` runs the paint projection straight onto the clean mesh, `"lames"` (the default for a
+     pauldron with lames) transfers everything but projects the lames afresh (their old shape was squashed); a
+     shield's emblem-free `plain` copy is moved the same way;
+  5. exports `models/props/<id>.glb` like the bake (lames / rigid nodes split, tabard flaps per node, capes' banner
+     fields measured again into `brands.json`, `banner_hide` split), stamps it (`asset.extras.tabardRelayout`,
+     `tests/relayout.test.js`) and keeps `build/prop_<id>_clean.blend`.
   The projection mesh (`tb_prop.py build`, CLEAN off) does not change, so paint sheets and their outlines stay valid.
   Faction copies are recoloured from the new .glb: `FT_PROPS_ONLY=1 $PY tools/faction_tint.py build <pick>`.
-- **Adding a shape:** give its branch in `build_mesh` a `CLEAN` path (keep the old path byte for byte: other props and
-  the paint projection use it), mark seams, add the prop to `data/relayout.json`, run `tb_relayout.py`, then
+- **Adding a shape:** the generic CLEAN rules (seams from `loft` / `tube` / `sweep`, closed paths, tips, long tubes,
+  sunk plates) cover most shapes; where they do not, give its branch in `build_mesh` a `CLEAN` path (keep the old path
+  byte for byte: the paint projection uses it), mark seams, run `tb_relayout.py --dry=<dir> <id>`, then
   `node tests/qa-mesh.mjs <id>` (0 faults), `tools/blender/tb_meshshot.py` (wire + UV pictures), the faction re-tint,
   `tools/qa.sh`. Face covers: `tests/qa-face-covers.mjs <id>`.
 - **Pictures — `tools/blender/tb_meshshot.py -- <out> <label> <glb…>`**: shaded + wireframe (only the edges the camera

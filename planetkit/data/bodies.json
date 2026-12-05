@@ -1,0 +1,80 @@
+{
+  "_about": "Planet Kit bodies (README 'Bodies'). Distances in metres. `radius`: sea level (planet) or the mean ground (moon). `seed`: every field of the generator is a child of it, so one number makes the whole world. `relief`: tallest peak / deepest sea floor in metres. `atmosphere`: top height, Rayleigh (air, blue) and Mie (haze) scale heights and strengths per metre, sun strength — painterly-tuned, not Earth's. `clouds`: two thin shells (height in metres), how much sky they cover. `orbit` (moon): distance from the planet's centre and where it starts in the sky. Names (owner 2026-12-04: original names): the planet Tellmor, its moon Ossel. Planet size is KSP-like (owner 2026-12-04: ~600 km).",
+  "planet": {
+    "kind": "planet",
+    "radius": 600000,
+    "seed": 20261204,
+    "relief": {
+      "peak": 6200,
+      "deep": 3200,
+      "landShare": 0.42
+    },
+    "atmosphere": {
+      "top": 70000,
+      "rayleighHeight": 8000,
+      "mieHeight": 1300,
+      "rayleigh": [
+        0.0000062,
+        0.0000145,
+        0.000034
+      ],
+      "mie": 0.000015,
+      "mieG": 0.78,
+      "ozone": [
+        6.5e-7,
+        0.00000188,
+        8.5e-8
+      ],
+      "sun": 14,
+      "ambient": 0.07
+    },
+    "clouds": {
+      "layers": [
+        2600,
+        4200
+      ],
+      "cover": 0.5,
+      "drift": 6
+    },
+    "gravity": 9.81,
+    "name": "Tellmor",
+    "air": {
+      "dragHeight": 8000,
+      "top": 70000,
+      "fade": [
+        55000,
+        70000
+      ]
+    }
+  },
+  "moon": {
+    "kind": "moon",
+    "radius": 200000,
+    "seed": 77031,
+    "relief": {
+      "peak": 3800,
+      "deep": 3000
+    },
+    "orbit": {
+      "distance": 12000000,
+      "phase": 2.2,
+      "incline": 0
+    },
+    "gravity": 1.63,
+    "name": "Ossel"
+  },
+  "ship": {
+    "mainAccel": 32,
+    "liftAccel": 14,
+    "turn": [
+      1.1,
+      0.9,
+      2
+    ],
+    "drag": 0.00012,
+    "steer": 1.6,
+    "wingSpeed": 90,
+    "landSpeed": 3.5,
+    "crashSpeed": 25
+  }
+}

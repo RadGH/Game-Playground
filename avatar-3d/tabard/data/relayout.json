@@ -8,26 +8,5 @@
   "cape_wayfarer": "see-through cloth sheet: already one UV piece with no mesh faults; the transfer bake would drop its see-through edge (alpha)",
   "cape_crimson": "see-through cloth sheet: already one UV piece with no mesh faults; the transfer bake would drop its see-through edge (alpha)",
   "hair_ponytail": "two crossed see-through hair cards (32 triangles, 2 UV pieces, no faults); the transfer bake would drop the alpha between strands"
- },
- "pending": {
-  "_doc": "ROLLOUT ONLY (2026-12-04): shapes the G21 rollout has not reached yet; qa-mesh and tests/relayout.test.js list them instead of failing. Emptied phase by phase, removed at the end.",
-  "shapes": [
-   "belt",
-   "bracer",
-   "gauntlet_cuff",
-   "boot_cuff",
-   "scarf",
-   "held",
-   "shield",
-   "shield_heater",
-   "staff_oak",
-   "sword_arming",
-   "cape_mantle",
-   "cape_split",
-   "cape_hooded",
-   "cape_wayfarer",
-   "tabard_flap",
-   "tabard_top"
-  ]
  }
 }

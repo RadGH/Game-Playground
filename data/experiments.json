@@ -1366,6 +1366,27 @@
     "character"
    ],
    "deprecated": "Owner 2026-11-30: deprecated. 3D characters (Tabard, Chibi 2.6) replaced the paper doll."
+  },
+  {
+   "id": "planetkit",
+   "group": "world",
+   "title": "Planet Kit",
+   "href": "planetkit/",
+   "folder": "planetkit",
+   "summary": "One seamless planet, from your feet to orbit: a 600 km world and its moon you can view from 2 m up to 30,000 km with no loading screens, no pops and no cracks. Ground in morphing cube-sphere patches built in workers, seeded continents, seas and mountains, ground colours from the Biome Kit's own biome choice, blue days and orange sunsets in the air, two cloud layers, stars, the sun and the moon. Phone and desktop tiers, a height slider and a 45-second descent from orbit to the ground. The plan covers flight, orbits, the kits at ground level, walking as a Tabard character and multiplayer.",
+   "status": "prototype",
+   "statusNote": "new kit",
+   "date": "2026-12-04",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "planet",
+    "space",
+    "lod",
+    "atmosphere",
+    "procedural",
+    "review"
+   ]
   }
  ]
 }

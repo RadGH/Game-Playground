@@ -7,8 +7,8 @@
    "items": [
     { "title": "Jersey 10", "author": "Sarah Cadigan-Fried (The Soft Type Project)", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Jersey+10", "games": ["kindlewild"] },
     { "title": "Alegreya SC", "author": "Juan Pablo del Peral (Huerta Tipográfica)", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Alegreya+SC", "games": ["bannerline", "thousandvale", "wyrmroad"] },
-    { "title": "Alegreya Sans", "author": "Juan Pablo del Peral (Huerta Tipográfica)", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Alegreya+Sans", "games": ["wyrmroad", "oathwild"] },
-    { "title": "Cinzel", "author": "Natanael Gama", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Cinzel", "games": ["emberveil", "lanternfall", "thousandvale", "spirehold", "grimring", "oathwild"] },
+    { "title": "Alegreya Sans", "author": "Juan Pablo del Peral (Huerta Tipográfica)", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Alegreya+Sans", "games": ["fellhost", "wyrmroad", "oathwild"] },
+    { "title": "Cinzel", "author": "Natanael Gama", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Cinzel", "games": ["fellhost", "emberveil", "lanternfall", "thousandvale", "spirehold", "grimring", "oathwild"] },
     { "title": "Spectral", "author": "Production Type", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Spectral", "games": ["emberveil", "spirehold", "grimring"] },
     { "title": "Chakra Petch", "author": "Cadson Demak", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Chakra+Petch", "games": ["frontier-foundry", "voidwright", "overdrive-frame"] },
     { "title": "Rajdhani", "author": "Indian Type Foundry", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Rajdhani", "games": ["voidwright"] },
@@ -53,11 +53,11 @@
    "id": "code",
    "title": "Code libraries",
    "items": [
-    { "title": "three.js", "author": "three.js authors", "license": "MIT", "licenseUrl": "https://github.com/mrdoob/three.js/blob/dev/LICENSE", "url": "https://threejs.org", "games": ["arcline", "overdrive-frame", "wyrmroad", "bannerline", "emberveil", "farhold", "frontier-foundry", "grimring", "hullforge", "knockabout", "oddhaven", "roverlands", "rogueloot", "thousandvale", "tumblefair", "oathwild"] },
-    { "title": "Fluffy tree technique (camera-facing leaf tufts)", "author": "Michael Dougall (douges.dev), after Pontus Karlsson; leoawen/fluffytree-threejs", "license": "Technique only (no code copied); fluffytree-threejs is MIT", "licenseUrl": "https://github.com/leoawen/fluffytree-threejs", "url": "https://douges.dev/blog/threejs-trees-1", "games": ["oathwild"] },
+    { "title": "three.js", "author": "three.js authors", "license": "MIT", "licenseUrl": "https://github.com/mrdoob/three.js/blob/dev/LICENSE", "url": "https://threejs.org", "games": ["fellhost", "arcline", "overdrive-frame", "wyrmroad", "bannerline", "emberveil", "farhold", "frontier-foundry", "grimring", "hullforge", "knockabout", "oddhaven", "roverlands", "rogueloot", "thousandvale", "tumblefair", "oathwild"] },
+    { "title": "Fluffy tree technique (camera-facing leaf tufts)", "author": "Michael Dougall (douges.dev), after Pontus Karlsson; leoawen/fluffytree-threejs", "license": "Technique only (no code copied); fluffytree-threejs is MIT", "licenseUrl": "https://github.com/leoawen/fluffytree-threejs", "url": "https://douges.dev/blog/threejs-trees-1", "games": ["fellhost", "oathwild"] },
     { "title": "cannon-es", "author": "Stefan Hedman and the pmndrs contributors", "license": "MIT", "licenseUrl": "https://github.com/pmndrs/cannon-es/blob/master/LICENSE", "url": "https://github.com/pmndrs/cannon-es", "games": ["knockabout"] },
     { "title": "Rapier", "author": "Dimforge", "license": "Apache 2.0", "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0", "url": "https://rapier.rs", "games": ["oddhaven", "roverlands"] },
-    { "title": "meshoptimizer decoder", "author": "Arseny Kapoulkine", "license": "MIT", "licenseUrl": "https://github.com/zeux/meshoptimizer/blob/master/LICENSE.md", "url": "https://github.com/zeux/meshoptimizer", "games": ["thousandvale"] },
+    { "title": "meshoptimizer decoder", "author": "Arseny Kapoulkine", "license": "MIT", "licenseUrl": "https://github.com/zeux/meshoptimizer/blob/master/LICENSE.md", "url": "https://github.com/zeux/meshoptimizer", "games": ["fellhost", "thousandvale"] },
     { "title": "PeerJS", "author": "Michelle Bu, Eric Zhang and contributors", "license": "MIT", "licenseUrl": "https://github.com/peers/peerjs/blob/master/LICENSE", "url": "https://peerjs.com", "games": ["bannerline"] },
     { "title": "QR Code Generator", "author": "Kazuhiko Arase", "license": "MIT", "licenseUrl": "https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE", "url": "https://github.com/kazuhikoarase/qrcode-generator", "games": ["*"] },
     { "title": "pluralize", "author": "Blake Embrey", "license": "MIT", "licenseUrl": "https://github.com/plurals/pluralize/blob/master/LICENSE", "url": "https://github.com/plurals/pluralize", "games": ["emberveil"] },
@@ -69,11 +69,11 @@
    "id": "art",
    "title": "Art and animation",
    "items": [
-    { "title": "Universal Animation Library", "author": "Quaternius", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://quaternius.com", "games": ["oathwild"] },
-    { "title": "Fantasy Town Kit (town walls, windows, doors, stalls, lamps, fountain)", "author": "Kenney", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://kenney.nl/assets/fantasy-town-kit", "games": ["oathwild"] },
-    { "title": "Animated animals (stag, cow, bull, sheep, horse, raccoon, chicken, rat, bat; 2026-11-30 for the Fauna Kit: fox, doe, wild horse, donkey, alpaca, pig)", "author": "Quaternius", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://quaternius.com", "games": ["oathwild"] },
+    { "title": "Universal Animation Library", "author": "Quaternius", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://quaternius.com", "games": ["fellhost", "oathwild"] },
+    { "title": "Fantasy Town Kit (town walls, windows, doors, stalls, lamps, fountain)", "author": "Kenney", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://kenney.nl/assets/fantasy-town-kit", "games": ["fellhost", "oathwild"] },
+    { "title": "Animated animals (stag, cow, bull, sheep, horse, raccoon, chicken, rat, bat; 2026-11-30 for the Fauna Kit: fox, doe, wild horse, donkey, alpaca, pig)", "author": "Quaternius", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://quaternius.com", "games": ["fellhost", "oathwild"] },
     { "title": "Shiba Inu, Husky and Pug (pets; 2026-12-02 Fauna Kit pet test, poly.pizza) — plus the Dog and Cat looked at and not used", "author": "Quaternius", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://poly.pizza/u/Quaternius", "games": ["larkfield"] },
-    { "title": "Survival Kit (barrels, crates, tools, yard clutter)", "author": "Kenney", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://kenney.nl/assets/survival-kit", "games": ["oathwild"] }
+    { "title": "Survival Kit (barrels, crates, tools, yard clutter)", "author": "Kenney", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "url": "https://kenney.nl/assets/survival-kit", "games": ["fellhost", "oathwild"] }
    ]
   }
  ]

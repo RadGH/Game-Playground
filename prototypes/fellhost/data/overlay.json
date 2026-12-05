@@ -1,0 +1,17 @@
+{
+  "_doc": "Fellhost's overlay on Oathwild's rules. Classes and spells are Oathwild's (imported through js/rules.js: name, role, blurb, every ability's shape, multiplier, reach / radius / range, cooldown and mana come from Oathwild's spell row). This file only says which classes a captain may be, which three abilities each brings to a field battle, how each class looks in Tabard gear, and the few mass-battle numbers Oathwild's one-on-few rules don't have: chain lightning FORKS here (arcs, fork, jump, falloff), and how far an ability throws soldiers. Damage = Oathwild multiplier x repeats x the hero's power (tuning.json heroPower).",
+  "classes": {
+    "warrior":     { "abilities": ["cleave", "charge", "whirlwind"],              "basic": "melee",  "look": { "set": "plate",   "weapon": "wpn_sword_crossroads", "shield": true } },
+    "ranger":      { "abilities": ["piercing_shot", "explosive_arrow", "multi_shot"], "basic": "ranged", "look": { "set": "leather", "weapon": "wpn_bow_yew" } },
+    "mage":        { "abilities": ["fireball", "frost_nova", "ice_spikes"],        "basic": "ranged", "look": { "set": "cloth",   "weapon": "wpn_staff_spire" } },
+    "cleric":      { "abilities": ["sunlance", "smite", "heal"],                   "basic": "melee",  "look": { "set": "mail",    "weapon": "wpn_mace_crownhead", "shield": true } },
+    "shaman":      { "abilities": ["shock_strike", "thunderclap", "lava_pool"],    "basic": "melee",  "look": { "set": "leather", "weapon": "wpn_mace_studball" } },
+    "stormcaller": { "abilities": ["chain_lightning", "shock_nova", "ball_lightning"], "basic": "ranged", "look": { "set": "cloth", "weapon": "wpn_staff_halo" } }
+  },
+  "order": ["stormcaller", "warrior", "mage", "ranger", "cleric", "shaman"],
+  "chain": { "arcs": 34, "fork": 2, "jump": 7, "falloff": 0.88, "shock": 3 },
+  "knock": { "push": 0.55, "downSeconds": 0.8 },
+  "elements": { "fire": { "burn": 4 }, "lightning": { "shock": 3 }, "ice": { "shock": 3.5 }, "holy": {}, "physical": {} },
+  "heal": { "share": 0.3 },
+  "zone": { "seconds": 5, "every": 1 }
+}

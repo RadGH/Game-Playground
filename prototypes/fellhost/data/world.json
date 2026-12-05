@@ -1,0 +1,19 @@
+{
+  "_doc": "Fellhost overworld (js/sim/overworld.js). size = map edge in map units (1 unit ≈ 25 m of land; the map is a painted miniature). North is -z (screen up). towns: names + kind; the sim places them from the seed. bands: the roaming party kinds — troops [troop id, share], size [min, max] at day 1, growth = extra size per day (capped by maxScale), speed in units per hour, sight in units, lairs = how many spawn points, keep = parties kept alive per lair, zone = where lairs sit (any, north, hills, forest, marsh). Every feel number (speeds, hours, wages) is in tuning.json.",
+  "size": 640,
+  "towns": [
+    { "id": "harrowford", "name": "Harrowford", "kind": "town", "faction": "redmarch" },
+    { "id": "coldbrook", "name": "Coldbrook", "kind": "village", "faction": "frostpine" },
+    { "id": "wendlow", "name": "Wendlow", "kind": "town", "faction": "brightwater" },
+    { "id": "greystave", "name": "Greystave", "kind": "village", "faction": "ashford" },
+    { "id": "thornhallow", "name": "Thornhallow", "kind": "town", "faction": "calder" },
+    { "id": "millbeck", "name": "Millbeck", "kind": "village", "faction": "brightwater" }
+  ],
+  "bands": {
+    "reavers": { "name": "Brackenwald reavers", "short": "Reavers", "troops": [["reaver", 0.55], ["reaver_bow", 0.28], ["reaver_rider", 0.17]], "size": [24, 46], "growth": 0.12, "maxScale": 6, "speed": 13, "sight": 70, "lairs": 2, "keep": 2, "zone": "forest", "color": "#b8862f" },
+    "goblins": { "name": "Goblin war band", "short": "Goblins", "troops": [["goblin_warrior", 0.6], ["goblin_sneak", 0.4]], "size": [26, 50], "growth": 0.12, "maxScale": 6, "speed": 12, "sight": 60, "lairs": 1, "keep": 2, "zone": "hills", "color": "#6f8f3a" },
+    "orcs": { "name": "Orc raiders", "short": "Orcs", "troops": [["orc_grunt", 0.65], ["goblin_warrior", 0.35]], "size": [18, 34], "growth": 0.13, "maxScale": 6, "speed": 11, "sight": 65, "lairs": 1, "keep": 1, "zone": "north", "color": "#8a3b2a", "fromDay": 3 },
+    "dead": { "name": "The restless dead", "short": "The dead", "troops": [["skeleton_warrior", 0.65], ["skeleton_archer", 0.35]], "size": [24, 44], "growth": 0.12, "maxScale": 6, "speed": 9, "sight": 55, "lairs": 1, "keep": 2, "zone": "marsh", "color": "#9aa3a8", "nightOnly": false },
+    "wolves": { "name": "Wolf pack", "short": "Wolves", "troops": [["vale_wolf", 1]], "size": [10, 20], "growth": 0.08, "maxScale": 4, "speed": 17, "sight": 75, "lairs": 1, "keep": 2, "zone": "forest", "color": "#7a7f86" }
+  }
+}

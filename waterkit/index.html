@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water Kit — lakes, ponds, rivers, seas and puddles</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/waterkit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body class="wk">
+<!-- Water Kit review page (js/page.js). ?view=overview|lake|river|ford|sea|pond|puddles ?quality=low|medium|high
+     ?rain=off|light|heavy|storm ?wind=calm|breeze|gale ?flow=0 ?river=<style> ?lake=<style> ?pond=<style> ?sea=<style>
+     ?puddle=<style> ?look=realistic|cartoon|pixel|clear ?refl=off|sky|mirror ?waves=style|calm|ripples|rolling. window.__wk = { ready, state, set(o), stats(), world, view } for tests (tests/review-shots.mjs). -->
+<header class="wk-top">
+  <a class="wk-back" href="../">← Playground</a>
+  <div class="wk-title">
+    <h1>Water Kit</h1>
+    <p>One kind of water for every game: lakes, ponds, rivers that flow, seas with surf, and rain puddles.</p>
+  </div>
+</header>
+
+<main class="wk-main">
+  <section class="wk-stage-wrap" aria-label="3D view">
+    <div class="wk-stage" id="stage"></div>
+    <div class="wk-loading" id="loading">Filling the lake…</div>
+    <div class="wk-readout" id="readout" aria-live="off"></div>
+    <p class="wk-hint" id="hint">Tap the water to splash · drag to look round</p>
+  </section>
+
+  <aside class="wk-side">
+    <section class="wk-card">
+      <h2>Views</h2>
+      <div class="wk-chips" id="views"></div>
+    </section>
+
+    <section class="wk-card">
+      <h2>Shader style</h2>
+      <div class="wk-seg" id="look"></div>
+      <h3>Reflections</h3>
+      <div class="wk-seg" id="refl"></div>
+      <h3>Waves</h3>
+      <div class="wk-seg" id="waves"></div>
+      <h3>Apply to</h3>
+      <div class="wk-seg" id="scope"></div>
+      <p class="wk-note" id="look-note"></p>
+    </section>
+
+    <section class="wk-card">
+      <h2>Weather and motion</h2>
+      <h3>Rain</h3>
+      <div class="wk-seg" id="rain"></div>
+      <h3>Wind</h3>
+      <div class="wk-seg" id="wind"></div>
+      <h3>Rivers</h3>
+      <div class="wk-seg" id="flow"></div>
+    </section>
+
+    <section class="wk-card">
+      <h2>Styles</h2>
+      <div id="styles"></div>
+    </section>
+
+    <section class="wk-card" id="look-card">
+      <h2 id="look-title">Style</h2>
+      <p class="wk-about" id="look-about"></p>
+      <dl class="wk-facts" id="look-facts"></dl>
+    </section>
+
+    <section class="wk-card">
+      <h2>Quality</h2>
+      <div class="wk-seg" id="quality"></div>
+      <p class="wk-note" id="quality-note"></p>
+    </section>
+  </aside>
+</main>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

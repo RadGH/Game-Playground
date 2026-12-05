@@ -22,6 +22,7 @@ SEAMS = {"highmoor": {"male": ["torso_upper"]}}
 R = 30
 body = sys.argv[1]
 for outfit, per_body in SEAMS.items():
+    if os.environ.get("OUTFITS") and outfit not in os.environ["OUTFITS"].split(): continue   # rebuild-body.sh OUTFITS=: only re-baked atlases (not idempotent: twice smears the band)
     boxes = per_body.get(body, [])
     if not boxes: continue
     p = os.path.join(T, "build", f"{body}_{outfit}_atlas.png")

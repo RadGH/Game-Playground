@@ -1,0 +1,105 @@
+{
+ "_doc": "Fellhost feel numbers (shared/tune.js: press the backquote key or add ?tune to change them live). Read every time they are used.",
+ "heroRunSpeed": { "value": 6.5, "min": 3, "max": 12, "step": 0.5, "label": "Hero run speed", "group": "Hero", "unit": "m/s"
+ },
+ "heroRideSpeed": { "value": 11, "min": 5, "max": 18, "step": 0.5, "label": "Hero riding speed", "group": "Hero", "unit": "m/s"
+ },
+ "heroHp": { "value": 420, "min": 100, "max": 2000, "step": 10, "label": "Hero health at level 1", "group": "Hero"
+ },
+ "heroHpPerLevel": { "value": 40, "min": 0, "max": 200, "step": 5, "label": "Hero health per level", "group": "Hero"
+ },
+ "heroRegen": { "value": 3, "min": 0, "max": 30, "step": 0.5, "label": "Hero health back per second", "group": "Hero", "unit": "/s"
+ },
+ "heroMana": { "value": 80, "min": 20, "max": 300, "step": 5, "label": "Hero mana", "group": "Hero"
+ },
+ "manaRegen": { "value": 5, "min": 0, "max": 30, "step": 0.5, "label": "Mana back per second", "group": "Hero", "unit": "/s"
+ },
+ "manaCostMult": { "value": 1.6, "min": 0.2, "max": 5, "step": 0.1, "label": "Ability mana cost × Oathwild cost", "group": "Hero"
+ },
+ "heroPower": { "value": 28, "min": 5, "max": 120, "step": 1, "label": "Spell and weapon power at level 1", "group": "Hero", "note": "damage = Oathwild multiplier × this"
+ },
+ "heroPowerPerLevel": { "value": 0.12, "min": 0, "max": 0.5, "step": 0.01, "label": "Power gained per level", "group": "Hero"
+ },
+ "heroArmor": { "value": 6, "min": 0, "max": 30, "step": 1, "label": "Hero armour", "group": "Hero"
+ },
+ "basicReach": { "value": 2.8, "min": 1.5, "max": 5, "step": 0.1, "label": "Basic swing reach", "group": "Hero", "unit": "m"
+ },
+ "basicEvery": { "value": 0.55, "min": 0.2, "max": 2, "step": 0.05, "label": "Seconds between basic attacks", "group": "Hero", "unit": "s"
+ },
+ "basicMult": { "value": 1.1, "min": 0.2, "max": 4, "step": 0.1, "label": "Basic attack × power", "group": "Hero"
+ },
+ "basicRange": { "value": 26, "min": 8, "max": 40, "step": 1, "label": "Basic shot range", "group": "Hero", "unit": "m"
+ },
+ "dodgeDistance": { "value": 5, "min": 2, "max": 10, "step": 0.5, "label": "Dodge distance", "group": "Hero", "unit": "m"
+ },
+ "dodgeTime": { "value": 0.28, "min": 0.1, "max": 0.8, "step": 0.02, "label": "Dodge time", "group": "Hero", "unit": "s"
+ },
+ "dodgeCooldown": { "value": 1.1, "min": 0.2, "max": 4, "step": 0.1, "label": "Dodge cooldown", "group": "Hero", "unit": "s"
+ },
+ "heroXpPerFoe": { "value": 6, "min": 0, "max": 50, "step": 1, "label": "Hero experience per foe beaten", "group": "Hero"
+ },
+ "heroXpPerLevel": { "value": 220, "min": 50, "max": 2000, "step": 10, "label": "Experience for the next level (× level)", "group": "Hero"
+ },
+ "camDistance": { "value": 8, "min": 3, "max": 30, "step": 0.5, "label": "Camera distance", "group": "Camera", "unit": "m"
+ },
+ "camHeight": { "value": 3.4, "min": 1, "max": 20, "step": 0.2, "label": "Camera height", "group": "Camera", "unit": "m"
+ },
+ "camTurn": { "value": 2.6, "min": 0.5, "max": 6, "step": 0.1, "label": "Camera turn speed (keys and stick)", "group": "Camera"
+ },
+ "sideCapPhone": { "value": 300, "min": 50, "max": 1000, "step": 10, "label": "Soldiers per side on phones", "group": "Battle"
+ },
+ "sideCapDesktop": { "value": 700, "min": 100, "max": 2000, "step": 10, "label": "Soldiers per side on computers", "group": "Battle"
+ },
+ "fieldGap": { "value": 80, "min": 30, "max": 200, "step": 5, "label": "Distance between the two armies at the start", "group": "Battle", "unit": "m"
+ },
+ "woundedShare": { "value": 0.6, "min": 0, "max": 1, "step": 0.05, "label": "Share of fallen troops who are only wounded", "group": "Battle"
+ },
+ "troopXpPerFoe": { "value": 8, "min": 0, "max": 60, "step": 1, "label": "Troop experience per foe beaten", "group": "Battle"
+ },
+ "silverPerFoe": { "value": 4, "min": 0, "max": 40, "step": 1, "label": "Silver looted per foe beaten", "group": "Battle"
+ },
+ "itemChance": { "value": 0.6, "min": 0, "max": 1, "step": 0.05, "label": "Chance of an item after a win", "group": "Battle"
+ },
+ "defeatLoseShare": { "value": 0.45, "min": 0, "max": 1, "step": 0.05, "label": "Share of troops lost when captured", "group": "Battle"
+ },
+ "defeatSilverShare": { "value": 0.3, "min": 0, "max": 1, "step": 0.05, "label": "Share of silver lost when captured", "group": "Battle"
+ },
+ "mapSpeed": { "value": 18, "min": 4, "max": 60, "step": 1, "label": "Riding speed on the map", "group": "Map", "unit": "units/h"
+ },
+ "mapSpeedMin": { "value": 10, "min": 2, "max": 40, "step": 1, "label": "Slowest riding speed (big company)", "group": "Map", "unit": "units/h"
+ },
+ "mapSpeedPerMan": { "value": 0.02, "min": 0, "max": 0.2, "step": 0.005, "label": "Speed lost per soldier", "group": "Map"
+ },
+ "hoursPerSecond": { "value": 0.7, "min": 0.1, "max": 4, "step": 0.05, "label": "Game hours per second while riding", "group": "Map", "unit": "h/s"
+ },
+ "chaseRatio": { "value": 1.15, "min": 0.5, "max": 3, "step": 0.05, "label": "A band chases you when this much stronger", "group": "Map"
+ },
+ "fleeRatio": { "value": 0.6, "min": 0.1, "max": 1, "step": 0.05, "label": "A band runs when this much weaker", "group": "Map"
+ },
+ "meetRange": { "value": 5, "min": 1, "max": 20, "step": 0.5, "label": "Meeting distance", "group": "Map", "unit": "units"
+ },
+ "wanderRange": { "value": 70, "min": 10, "max": 200, "step": 5, "label": "How far bands roam from home", "group": "Map", "unit": "units"
+ },
+ "spawnChance": { "value": 0.25, "min": 0, "max": 1, "step": 0.05, "label": "Chance per hour a lair sends out a new band", "group": "Map"
+ },
+ "pullBackDistance": { "value": 24, "min": 5, "max": 80, "step": 1, "label": "Pull back distance", "group": "Map", "unit": "units"
+ },
+ "pullBackHours": { "value": 3, "min": 0, "max": 24, "step": 0.5, "label": "Hours a band waits after you pull back", "group": "Map", "unit": "h"
+ },
+ "pullBackLossShare": { "value": 0.06, "min": 0, "max": 0.5, "step": 0.01, "label": "Share of troops left behind when pulling back from a chase", "group": "Map"
+ },
+ "startSilver": { "value": 400, "min": 0, "max": 5000, "step": 10, "label": "Silver at the start", "group": "Company"
+ },
+ "startMilitia": { "value": 30, "min": 0, "max": 300, "step": 1, "label": "Militia at the start", "group": "Company"
+ },
+ "recruitsTown": { "value": 30, "min": 0, "max": 200, "step": 1, "label": "Recruits a town offers each day", "group": "Company"
+ },
+ "recruitsVillage": { "value": 18, "min": 0, "max": 200, "step": 1, "label": "Recruits a village offers each day", "group": "Company"
+ },
+ "healPerDay": { "value": 0.3, "min": 0, "max": 1, "step": 0.05, "label": "Share of wounded who heal each day", "group": "Company"
+ },
+ "upgradeSilverShare": { "value": 0.5, "min": 0, "max": 2, "step": 0.05, "label": "Training cost × the price difference", "group": "Company"
+ },
+ "desertShare": { "value": 0.1, "min": 0, "max": 1, "step": 0.05, "label": "Share of unpaid troops who leave", "group": "Company"
+ }
+}

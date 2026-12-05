@@ -233,6 +233,13 @@ and towns, town lights at night.
 **Accept:** "drawn == measured" for every far form; a town seen from 5 km, 50 km and orbit (lights at night) in the
 sweep; ground-level look checks (Oathwild env-shot style: no washed-out picture, rule 75); trees big with big leaves
 (rule 74); frame times within budget at 2 m in a town and in a forest on both tiers.
+**Result (2026-12-04, BUILT — see README "What M3 adds", "Towns", "M3 results"):** planet pass (rivers, towns, roads) carved and
+tinted into the one ground (morph-exact, tested); Biome Kit + Tree Kit + Fauna Kit near, crowns mid, biome colour far;
+House Kit towns near, blocks mid, night lights from orbit (drawn == measured, tested); rivers / roads as ribbons near,
+colour far; the "land near a town" sweep. **Not done from this list:** Net Kit regions with pinned ends (the pass's own
+roads + simple river decks instead — Net Kit's planNetwork plans its own rivers and places per region, so pinning ours
+needs a hook in Net Kit: proposed for M3b), the Water Kit sea and lakes (not committed: hook in js/sea.js), a castle,
+Schedule / Crowd Kit townsfolk, the Biome Kit painted ground near the camera (the planet's ground + grass instead).
 
 ### M4 — on foot and landing
 
@@ -283,11 +290,23 @@ Answered:
 5. **Ship:** built in code (Blender, clean meshes, Tabard-style UVs) and hand-painted (Codex, or a cheap fal.ai image
    model under ~US$5, never Patina, never fal 3D) — built in M2 with Codex, no money spent.
 
-Open:
-1. The planet does not turn under the sun yet (the day is the sun going round): fine for a review page, but a game
-   with a launch window or a place's local time would want the planet to spin (and the moon's orbit to stay put). Turn
-   it in M3?
-2. Time speed-up is per player; with several players (M5) the usual answer is "only when everyone nearby agrees" or a
-   personal speed-up only far from everyone (KSP-style). Which do you prefer?
-3. The ship floats on the sea for now. Land on water (and sink / swim out) when the Water Kit sea arrives?
+Answered after M2 (2026-12-04):
+6. **Tellmor does not spin**; the sun keeps circling (the day is the sun going round).
+7. **No time speed-up in multiplayer.** Long trips must stay playable without it (options just below).
+8. **Ships can splash down, float and bob on the sea, and take off from it** — on the Water Kit sea through `js/sea.js`
+   once `waterkit/` is committed (until then: sea level with a small built-in swell).
+
+### Long trips without time speed-up (M5 options, owner 2026-12-04)
+The trip to Ossel is ~7 h on a Hohmann path. Choices, each a world setting so a server can pick:
+- **A cruise drive ("long-burn drive")**: above the air, a second engine mode with tiny thrust but no fuel limit that can
+  hold a steady push for the whole trip: accelerate half way, turn, brake half way. At 0.5 g it is ~40 minutes to Ossel,
+  at 2 g ~20 minutes; still real gravity, still visible orbits, and other players see the ship move (no one's clock
+  skips). Recommended default.
+- **Shorter trips world setting**: the same planet with the moon closer (e.g. 3,000 km instead of 12,000 km: Hohmann
+  ~1.6 h, with a cruise drive ~10 minutes) — a data change in `bodies.json`, nothing else.
+- **Rails ("lanes")**: a marked transfer lane flown on autopilot at a fixed fast cruise (like a ferry), entered at
+  orbit and left at the moon's sphere; others see you in the lane. Simple, least physical.
+- **Shared speed-up only when everyone near agrees** — rejected by the owner ruling above (no speed-up at all).
+The plan for M5: cruise drive as the default, shorter-trips as a setting, both tested in the bot soak.
+
 

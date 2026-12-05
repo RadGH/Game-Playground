@@ -572,6 +572,26 @@ def loft_open(bm, rows):
 # squashed layers, UV seams along natural edges. The paint projection (build / bake) still runs on the mesh built with
 # CLEAN = False, so the paint sheets and their outlines stay valid; tb_relayout.py bakes that result onto the clean mesh.
 CLEAN = False
+TASSEL_LEN = 1.0      # share of a tab's length kept when it moves up to the rim (0.7 tried: more of each tab lay tucked under the dome, worse poke)
+TASSEL_MOVES = {}   # pid -> ([(old top, old dir, new top, new dir) per tab], scale): mantle tabs, see pauldron_bulwark
+
+
+def tassel_move(o, pid):
+    """Move a mantle's tabs (face layer "tassel") from where the paintings saw them to the dome's rim (a rigid move per
+    tab: its texture layout stays). tb_relayout.py calls it after the painting is moved onto the clean mesh."""
+    me = o.data; at = me.attributes.get("tassel")
+    if at is None or pid not in TASSEL_MOVES: return 0
+    moves, sc = TASSEL_MOVES[pid]; owner = {}
+    for p in me.polygons:
+        k = at.data[p.index].value
+        if k: [owner.setdefault(v, k) for v in p.vertices]
+    for vi, k in owner.items():
+        b0, d, top, nd = moves[k - 1]; q = d.rotation_difference(nd)
+        co = me.vertices[vi].co / sc; r = co - b0; along = r.dot(d)
+        r = r + d * (along * (TASSEL_LEN - 1.0))       # shorter tabs: at full length the raised arm in the attack came through them
+        me.vertices[vi].co = (top + q @ r) * sc
+    me.attributes.remove(at); me.update()
+    return len(owner)
 
 
 def quad_cap(bm, rv, phase, lift):
@@ -705,6 +725,16 @@ def part_feather(bm, H, z0):
     st = hug_point(H, math.radians(-90 + 70), z0 + 0.01, 0.02)
     path = [st + Vector((0.03 * t, 0.16 * t, 0.12 * math.sin(t * 1.4))) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
     tube(bm, path, [0.006, 0.026, 0.032, 0.03, 0.02, 0.003], n=6, flat=(Vector((1, 0, 0)), 0.18), cap1=True)
+
+
+def part_ears(bm, H, top, pad):
+    """O5 (2026-12-04): two pointed pelt ears standing on the crown of a hood or cap (a hound / wolf pelt), a little back."""
+    for sx in (1, -1):
+        a = math.radians(-90 + sx * 55)
+        b0 = hug_point(H, a, top - 0.035, pad)
+        nrm = Vector((math.cos(a), math.sin(a), 0)); d = (Vector((0, 0, 1)) + nrm * 0.35 + Vector((0, 0.15, 0))).normalized()
+        tube(bm, [b0 - d * 0.01, b0 + d * 0.02, b0 + d * 0.045, b0 + d * 0.065], [0.024, 0.026, 0.016, 0.003], n=6,
+             flat=(Vector((0, 0, 1)).cross(nrm), 0.35), cap1=True)
 
 
 def part_goggles(bm, H, z0, pad):
@@ -1409,6 +1439,7 @@ def build_mesh(pid):
         if "feather" in parts: part_feather(bm, H, zb(0.0))
         if "tricorne" in parts: part_tricorne(bm, H, base, 0)
         if "goggles" in parts: part_goggles(bm, H, brow + 0.04, pad + 0.012)
+        if "ears" in parts: part_ears(bm, H, top + spec.get("tall", 0.0), pad + 0.004)   # O5: pelt ears on a fur cap
         if "turban" in parts: part_turban(bm, H, zb, pad)
         if "aventail" in parts: part_aventail(bm, H, zb(math.pi / 2) + 0.004, pad + 0.004)
         if "crown" in parts: part_crown(bm, H, brow + 0.022, pad + 0.012, h=0.05)
@@ -1441,6 +1472,16 @@ def build_mesh(pid):
                 else:
                     row.append(hug_point(H, a, z, pad * (0.55 + 0.45 * loose)))
             rows.append(row)
+        if "band" in parts or "ears" in parts:   # O5 (hood): band = a rolled trim round the face opening + a gem; ears (part_ears)
+            hem = [r_[0] for r_ in rows] + [r_[-1] for r_ in reversed(rows[:-1])]
+            if "band" in parts:
+                c_ = Vector((0, cy, 0))
+                path = [p + Vector((p.x, p.y - c_.y, 0)).normalized() * 0.008 for p in hem]
+                tube(bm, path, [0.011] * len(path), n=6)
+                top_ = rows[-2]; g0 = (top_[0] + top_[-1]) / 2                            # the gem at the brow, over the opening's top
+                gp = [g0 + Vector((0, -0.012, dz)) for dz in (-0.022, -0.008, 0.01, 0.024)]
+                tube(bm, gp, [0.008, 0.017, 0.016, 0.004], n=8, flat=(Vector((1, 0, 0)), 0.45), cap1=True)
+            if "ears" in parts: part_ears(bm, H, top, 0.03 * (0.55 + 0.45 * loose) - 0.004)
         if "peak" in parts:
             rows.append([Vector((p.x * 0.62, cy + (p.y - cy) * 0.62 + 0.035, top + 0.03)) for p in rows[-1]])
             rows.append([Vector((p.x * 0.28, cy + (p.y - cy) * 0.28 + 0.09, top + 0.025)) for p in rows[-2]])
@@ -1550,11 +1591,41 @@ def build_mesh(pid):
         if "topcap" in parts:     # a second, smaller dome layered on top (a two-tier mantle)
             r2 = [ring(Vector((0.02, 0, h)), r, r * 0.92, n) for h, r in ((0.02, 0.105), (0.06, 0.1), (0.1, 0.075), (0.125, 0.04), (0.132, 0.008))]
             loft(bm, r2, cap0=False)
-        if "ridge" in parts:    # a raised crest from front to back over the top
-            rows = []
-            for hgt in (0.0, 0.02, 0.034):
-                rows.append([Vector((0.02, 0.13 * math.sin(a) * (1 - hgt), 0.1 * math.cos(a) * 0.98 + 0.008 + hgt)) for a in [math.radians(-70 + 17.5 * i) for i in range(9)]])
-            loft_open(bm, rows)
+        # the dome's own outline (rim to crown) as a polyline: points ON its surface, for parts that must sit on it (O5 step 0,
+        # 2026-12-04, lead's look: Stormvane's ridge hovered over the dome and the plate pads' neck guard stood up as a loose flap)
+        PROF = [(0.135 + fl, -0.06), (0.14 + fl * 0.4, -0.02), (0.13, 0.03), (0.1, 0.07), (0.055, 0.095), (0.0, 0.106)]
+        def on_dome(a, h_or_s, off, by_s=False):
+            """the point at angle a round the dome (0 = outer side, pi = neck side), height h (or share s of the outline
+            rim -> crown), `off` metres out along the surface's normal (negative: under it)."""
+            segs = [((r0, h0), (r1, h1)) for (r0, h0), (r1, h1) in zip(PROF, PROF[1:])]
+            lens = [math.hypot(r1 - r0, h1 - h0) for (r0, h0), (r1, h1) in segs]; tot = sum(lens)
+            if by_s: d = h_or_s * tot
+            else:
+                d = 0.0
+                for ((r0, h0), (r1, h1)), ln in zip(segs, lens):
+                    if h_or_s <= h1: d += ln * max(0.0, (h_or_s - h0) / (h1 - h0)); break
+                    d += ln
+            def at(d):
+                d = min(max(d, 0.0), tot)
+                for ((r0, h0), (r1, h1)), ln in zip(segs, lens):
+                    if d <= ln + 1e-9: t = d / ln; return r0 + (r1 - r0) * t, h0 + (h1 - h0) * t
+                    d -= ln
+                return PROF[-1]
+            (ra, ha), (rb, hb) = at(d - 0.012), at(d + 0.012); r, h = at(d)
+            nr, nh = hb - ha, -(rb - ra); ln = math.hypot(nr, nh) or 1.0; nr, nh = nr / ln, nh / ln
+            rr = max(r + off * nr, 0.0)
+            return Vector((0.02 + rr * math.cos(a), rr * 0.92 * math.sin(a), h + off * nh))
+        if "ridge" in parts:    # a raised crest from front to back over the top: a solid comb sunk into the dome
+            path = []
+            for k in range(13):                                    # front (y < 0) over the crown to the back
+                u = k / 12; s_ = 0.42 + 0.58 * (1 - abs(2 * u - 1))
+                a = -math.pi / 2 if u < 0.5 else math.pi / 2
+                path.append((a, s_, math.sin(math.pi * (0.08 + 0.84 * u))))
+            rings = []
+            for a, s_, tp in path:
+                lo, hi = on_dome(a, s_, -0.004, True), on_dome(a, s_, 0.008 + 0.018 * tp, True)
+                rings.append([lo + Vector((-0.008, 0, 0)), lo + Vector((0.008, 0, 0)), hi + Vector((0.004, 0, 0)), hi + Vector((-0.004, 0, 0))])
+            loft(bm, rings)
         if "horn" in parts:     # one big horn curving up and out from the dome's outer side
             st = Vector((0.1, 0.0, 0.05))
             path = [st + Vector((0.09 * t, -0.02 * t, 0.2 * t ** 1.6)) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
@@ -1562,11 +1633,21 @@ def build_mesh(pid):
         if "roll" in parts:     # armour pilot: a padded roll round the dome's lower edge (cloth / leather mantles)
             path = [Vector((0.02 + 0.146 * math.cos(a), 0.146 * 0.92 * math.sin(a), -0.052)) for a in [2 * math.pi * i / 16 for i in range(17)]]
             tube(bm, path, [0.022] * 17, n=8)
-        if "guard" in parts:    # armour pilot: a raised plate standing up on the neck side (plate: a haute-piece)
-            rows = []
-            for hgt in (0.03, 0.065, 0.1):
-                rows.append([Vector((-0.085 + 0.01 * (hgt - 0.03) / 0.07, 0.12 * math.sin(a), hgt + 0.012 * math.cos(a))) for a in [math.radians(-60 + 15 * i) for i in range(9)]])
-            loft_open(bm, rows)
+        if "guard" in parts:    # a neck guard: a thick collar plate lying ON the dome's neck side, its upper edge rolled out
+            # (O5 step 0: it was a flat sheet standing up off the dome, read as a loose flap)
+            hs = (0.0, 0.025, 0.05, 0.07, 0.084); cols = []
+            for i in range(9):
+                a = math.pi + math.radians(-52 + 13 * i); end = 1.0 if 0 < i < 8 else 0.55
+                outer = [on_dome(a, h, (0.006 + (0.006 if j == len(hs) - 1 else 0.0)) * end) for j, h in enumerate(hs)]
+                inner = [on_dome(a, h, -0.007) for h in reversed(hs)]   # under the 16-sided dome's flat faces (they lie up to 2.5 mm inside the curve)
+                cols.append(outer + inner)
+            loft(bm, cols)
+        if "studs" in parts:    # O5 mid-game sets: a row of round studs / gems round the dome just above its rim (or the roll)
+            hst = -0.028 if {"roll", "fur"} & parts else -0.04
+            for i in range(10):
+                a = 2 * math.pi * i / 10 + math.pi / 10
+                at_ = on_dome(a, hst, -0.003); nrm = (on_dome(a, hst, 0.01) - at_).normalized()
+                stud(bm, at_, nrm, r=0.011)
         if "spikes" in parts:   # four iron spikes: crown, outer side, front, back
             part_spikes(bm, [(Vector((0.02, 0, 0.098)), Vector((0.1, 0, 1)), 0.024), (Vector((0.15, 0, 0.035)), Vector((1, 0, 0.45)), 0.026),
                              (Vector((0.06, -0.115, 0.045)), Vector((0.35, -1, 0.5)), 0.022), (Vector((0.06, 0.115, 0.045)), Vector((0.35, 1, 0.5)), 0.022)])
@@ -1576,11 +1657,26 @@ def build_mesh(pid):
         k_l = 3 if "tiers" in parts else 2 if "lames" in parts else 0
         if k_l: lame_skirt(bm, pid, k_l, spec.get("scale", 1.0), Matrix.Rotation(math.radians(-25), 3, "Y"), rim_r=0.135 + fl)
         if "tassels" in parts:  # armour pilot: cloth tabs hanging from the outer edge (a mantle's fringe)
+            # Built where the paintings saw them (below the untilted rim: they hung 6-8 cm under the tilted dome, loose beside
+            # the arm — lead's look, O5 step 0). Each tab's faces carry face layer "tassel" = k + 1 and TASSEL_MOVES[pid] says
+            # where it goes: its top tucked up under the dome's rim (inside the roll / fur when there is one), hanging from it.
+            # tb_relayout.py moves them after the painting is carried across (tassel_move), so no repaint was needed.
+            lay = bm.faces.layers.int.get("tassel") or bm.faces.layers.int.new("tassel"); moves = []
+            R = Matrix.Rotation(math.radians(-25), 3, "Y")
             for i in range(6):
+                f0 = len(bm.faces)
                 a = math.radians(-62 + 124 * i / 5); r = 0.145
                 b0 = Vector((0.03 + r * math.cos(a), r * 0.95 * math.sin(a), -0.07))
                 d = Vector((math.cos(a) * 0.25, math.sin(a) * 0.2, -1)).normalized()
                 tube(bm, [b0, b0 + d * 0.05, b0 + d * 0.09], [0.016, 0.017, 0.012], n=6, flat=(Vector((math.cos(a), math.sin(a), 0)), 0.22), cap1=True)
+                bm.faces.ensure_lookup_table()
+                for j in range(f0, len(bm.faces)): bm.faces[j][lay] = i + 1
+                rolled = bool({"roll", "fur"} & parts)
+                top = R @ on_dome(a, -0.058, 0.004 if rolled else -0.004)   # just inside the rim's lower edge (tucked 1.2 cm higher, the raised arm met the tucked tops)
+                hz = Vector((math.cos(a), 0.92 * math.sin(a), 0)).normalized()
+                nd = (hz * (0.8 if rolled else 0.55) + Vector((0, 0, -1))).normalized()   # splayed out ~29 deg: straight down, the raised arm in the attack came through them
+                moves.append((b0, d, top, nd))
+            TASSEL_MOVES[pid] = (moves, spec.get("scale", 1.0))
         sc = spec.get("scale", 1.0)
         if sc != 1.0:
             for v in bm.verts: v.co *= sc

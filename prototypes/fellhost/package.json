@@ -1,0 +1,16 @@
+{
+  "name": "fellhost",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fellhost: open-world army game. The page is served by the playground; this package is the game server (authoritative Node + WebSocket: rooms, the shared overworld, lockstep battles — js/net/hub.js).",
+  "author": "Radley Sustaire",
+  "scripts": {
+    "start": "node server/main.mjs",
+    "test": "node --test tests/*.test.mjs tests/net/*.test.mjs",
+    "test:net": "node --test tests/net/*.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

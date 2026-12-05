@@ -418,6 +418,7 @@ def relayout(pid):
     if DRY:
         os.makedirs(DRY, exist_ok=True)
         for ob in bpy.context.view_layer.objects: ob.select_set(False)
+        TP.tassel_move(o, pid)
         o.select_set(True); TP.split_rigid(o)
         bpy.ops.export_scene.gltf(filepath=os.path.join(DRY, f"{pid}.glb"), use_selection=True)
         return
@@ -432,6 +433,8 @@ def relayout(pid):
         project(pid, o, pp); transfer(pid, o, png, spec); merge_lames(o, png, pp)
     else:
         transfer(pid, o, png, spec)
+    nt = TP.tassel_move(o, pid)                      # mantle tabs: from where the paintings saw them up to the rim (O5 step 0)
+    if nt: print(f"RES {pid}: {nt} tab points moved up to the rim")
     plain_copy(pid, o, spec)
     # 6. final material, export as the bake does
     finish(pid, o, png)

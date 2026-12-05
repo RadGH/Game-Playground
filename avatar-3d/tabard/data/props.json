@@ -22703,6 +22703,1884 @@
    "round": "farm-2026-12-03",
    "reskinOf": "tool_rod",
    "tier": "gold"
+  },
+  "lanternwick_head": {
+   "name": "Lanternwick Cap",
+   "kind": "scholar's cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold",
+     "feather"
+    ],
+    "tall": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 8,
+    "lift": 0.008
+   },
+   "look": "a soft scholar's cap of deep teal velvet with a rounded crown, a broad turned-up cream band round its base embroidered with small amber lanterns and pale moths, a small brass lantern charm with a glowing amber gem pinned at the front of the band, and one long pale cream moth-wing feather with amber eye-spots tucked into the band on the left side sweeping back",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick"
+  },
+  "pauldrons_lanternwick": {
+   "name": "Lanternwick Mantle",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "flare",
+     "roll",
+     "studs"
+    ],
+    "scale": 0.95
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 48,
+     "dx": 0.033,
+     "dz": 0.054
+    }
+   },
+   "look": "a cloth shoulder mantle shaped like a small bell: a rounded cap of deep teal velvet with a big amber lantern embroidered on its outer face, its rim flaring out, a thick cream quilted roll round its lower edge, a ring of ten round polished amber gems in small brass settings sitting just above the roll",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick"
+  },
+  "belt_lanternwick": {
+   "name": "Lanternwick Sash",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "sash",
+     "buckle",
+     "pouches"
+    ],
+    "height": 0.058,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a broad cream linen sash wound round the hips with amber-embroidered edges, a round brass clasp shaped like a small lantern at the front, two deep teal cloth pouches with amber flaps and brass buttons",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick",
+   "fitWidth": true
+  },
+  "bracers_lanternwick": {
+   "name": "Lanternwick Cuffs",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "laces",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a wide cloth arm cuff: a band of deep teal velvet embroidered with a pale moth, amber silk lacing up the outer side, a row of small round amber beads, cream-corded edges",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick",
+   "fitWidth": true
+  },
+  "glovecuff_lanternwick": {
+   "name": "Lanternwick Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a fine cloth glove: dark teal cloth fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, a small amber lantern stitched on it, a cream lining showing at the rolled wide edge with amber piping",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_lanternwick": {
+   "name": "Lanternwick Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "laces"
+    ],
+    "flare": 0.026
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and wide fold-down top of a soft deep teal suede boot: the shaft is plain teal suede fitted to the leg with amber crossed laces up the inner side, the turned-down cuff above it grows wider to its top edge, cream lining showing at the rolled top with a thin amber trim",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "lanternwick",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "duskhound_head": {
+   "name": "Duskhound Pelt Cap",
+   "kind": "pelt cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "earflaps",
+     "ears"
+    ],
+    "tall": 0.01
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a tracker's pelt cap: a rounded crown of short dark charcoal-grey hound fur, two pointed hound ears standing up on top with oxblood inner ears, two oxblood leather ear flaps hanging down over the ears stitched in bone white, a small carved bone hound-tooth charm on a thong at the front of the brow",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound"
+  },
+  "pauldrons_duskhound": {
+   "name": "Duskhound Shoulderguard",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "fur",
+     "spikes",
+     "tiers"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a tracker's shoulder guard: a domed oxblood boiled leather cap tooled with three claw-mark slashes and a hound head, bone-white stitching, four curved bone-white claw spikes standing out from it, a thick lumpy roll of charcoal-grey fur round its lower edge, three overlapping charcoal leather lames below it edged with bone-white stitching",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound"
+  },
+  "belt_duskhound": {
+   "name": "Duskhound Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "studs",
+     "pouches"
+    ]
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide charcoal leather belt with bone-white stitching and a row of small dark iron studs, a heavy dark iron buckle shaped like a hound head at the front, two oxblood leather pouches with charcoal flaps and bone toggles",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound",
+   "fitWidth": true
+  },
+  "bracers_duskhound": {
+   "name": "Duskhound Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "studs",
+     "strap"
+    ]
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a hardened leather bracer: oxblood boiled leather tooled with claw marks, bone-white stitched edges, a row of dark iron studs and one charcoal strap with an iron buckle",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound",
+   "fitWidth": true
+  },
+  "glovecuff_duskhound": {
+   "name": "Duskhound Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a tracker's glove: charcoal leather fitted round the wrist, growing out into a big flared cuff toward the elbow, widest at its top edge, bone-white stitched seams running up it, an oxblood lining showing at the rolled wide edge",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_duskhound": {
+   "name": "Duskhound Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "studs"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and big fold-down top of a tall oxblood leather boot: the plain oxblood leather shaft is fitted close round the leg with rows of round dark iron studs on its outer side; above, the same leather turns down in a wide flared cuff that grows out of the shaft and is widest at its top, with charcoal-grey fur lining showing at the rolled top edge",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "duskhound",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "hawkridge_head": {
+   "name": "Hawkridge Helm",
+   "kind": "spangen helm",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "point",
+     "nasal",
+     "aventail",
+     "feather"
+    ]
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a ridge scout's spangen helm of bright polished steel: a pointed segmented skull cap with brass-riveted bands and a brass brow band, a nose guard, a curtain of bright chainmail hanging from its rim round the sides and back of the neck down onto the shoulders, and one long brown-and-cream hawk feather with dark bars tucked into a brass holder on the left side sweeping back, the face left open",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge"
+  },
+  "pauldrons_hawkridge": {
+   "name": "Hawkridge Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "lames",
+     "flare",
+     "studs"
+    ]
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.019,
+     "dz": 0.016
+    }
+   },
+   "look": "a scout's shoulder guard: a domed bright steel cap with a flared bell-shaped rim, a brass hawk with spread wings embossed on it, a ring of ten round brass rivet studs just above the rim, wine-red leather lining at the edge, two overlapping bright steel lames below it edged with brass",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge"
+  },
+  "belt_hawkridge": {
+   "name": "Hawkridge Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.058
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide wine-red leather belt with brass studs along both edges, a big brass buckle shaped like a hawk's head at the front, two small bright steel plates with brass rims and a feather engraving either side",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge",
+   "fitWidth": true
+  },
+  "bracers_hawkridge": {
+   "name": "Hawkridge Bracers",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "strap"
+    ],
+    "thick": 0.011
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a bright steel bracer with a raised ridge down the back engraved with a long feather, brass rivets, one wine-red leather strap with a brass buckle, wine-red lining showing at the ends",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge",
+   "fitWidth": true
+  },
+  "glovecuff_hawkridge": {
+   "name": "Hawkridge Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.034
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a scout's glove: dark brown leather fitted round the wrist, flaring into a wide cuff of bright steel plates toward the elbow, widest at its top edge, a thick brass trim on the wide end, wine-red lining",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_hawkridge": {
+   "name": "Hawkridge Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the upper shaft and fold-down top of a sturdy dark brown leather boot: the plain dark brown shaft is fitted close round the leg; above, it turns down in a wide flared cuff widest at its top with a wine-red cloth lining at the rolled top edge and a row of brass rivets",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "hawkridge",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "ironoak_head": {
+   "name": "Ironoak Great Helm",
+   "kind": "crowned great helm",
+   "texture": 512,
+   "build": {
+    "shape": "helm_bulwark",
+    "parts": [
+     "crown"
+    ],
+    "pad": 0.02
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "look": "a forest knight's great helm of dark blackened steel: a tall rounded helm closed over the face with a narrow dark eye slit and breathing holes in the shape of small acorns, bronze trims and rivets, and a crown of upright bronze oak leaves with small acorns between them round its top",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak"
+  },
+  "pauldrons_ironoak": {
+   "name": "Ironoak Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard",
+     "studs"
+    ],
+    "scale": 1.08
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a large forest knight's shoulder guard of dark blackened steel: a domed top plate with a thick collar plate lying along its neck side, a bronze oak branch with acorns embossed on the dome, a ring of ten big round bronze studs above the rim, three overlapping dark steel lames below, thick bronze-trimmed rolled edges, forest-green lining at the inner edge",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak"
+  },
+  "belt_ironoak": {
+   "name": "Ironoak War Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates",
+     "studs"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a wide forest-green leather war belt with a row of bronze studs, a big bronze buckle shaped like an oak leaf at the front, two small dark steel plates with bronze rims either side",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak",
+   "fitWidth": true
+  },
+  "bracers_ironoak": {
+   "name": "Ironoak Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge",
+     "studs"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a steel vambrace of dark blackened steel with a raised ridge down the back, a row of round bronze studs, thick bronze-trimmed rolled edges, forest-green lining showing at the ends",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak",
+   "fitWidth": true
+  },
+  "glovecuff_ironoak": {
+   "name": "Ironoak Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "parts": [],
+    "flare": 0.04
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a plate gauntlet: dark blackened steel fitted round the wrist, flaring into a wide bell-shaped cuff toward the elbow in two riveted lames, widest at its top edge, a thick rolled bronze trim on the wide end with a small bronze oak leaf",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_ironoak": {
+   "name": "Ironoak Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.03,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a steel plate greave: a dark blackened steel shaft fitted close round the leg, flaring out at the top into a wide bell-shaped rim widest at its top edge, the rim finished with a thick rolled bronze trim and a row of bronze rivets just below it",
+   "round": "armour-sets-4-2026-12-04",
+   "set": "ironoak",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "tone": {
+    "match": "ironoak",
+    "box": "leg_lower_l",
+    "k": 0.8
+   }
+  },
+  "hat_trade_smith": {
+   "name": "Smith's skullcap",
+   "kind": "leather skullcap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 4,
+    "lift": 0.004
+   },
+   "look": "a blacksmith's close-fitting skullcap of scorched dark brown leather, stitched in four panels meeting at the top, a darker rolled edge round the bottom — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_baker": {
+   "name": "Baker's cap",
+   "kind": "tall soft baker's cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold"
+    ],
+    "tall": 0.075
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a baker's tall soft white cotton cap, puffed and gathered at the top, a wide folded white band round the bottom, a few flour smudges — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_cook": {
+   "name": "Cook's kerchief",
+   "kind": "headscarf",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a cook's kerchief: a faded red cotton headscarf with small white dots, tied tight round the head with a rolled knotted band at the bottom — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_merchant": {
+   "name": "Merchant's hat",
+   "kind": "brimmed hat with a feather",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.02,
+    "brim": 1.05
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 20,
+    "lift": 0.03,
+    "back": 0.012
+   },
+   "look": "a merchant's hat of deep teal felt with a rounded crown, a narrow brim turned up all round, a gold band and a long curling cream ostrich feather at the side — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_noble": {
+   "name": "Velvet beret",
+   "kind": "velvet beret with a feather",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "feather"
+    ],
+    "flat": 0.93,
+    "pull": 0.01
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 8,
+    "lift": 0.014
+   },
+   "look": "a noble's soft velvet beret in deep crimson, worn tilted, a gold brooch with a red gem at the side and a long white feather — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_scholar": {
+   "name": "Scholar's cap",
+   "kind": "soft scholar's cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.008
+   },
+   "look": "a scholar's soft black wool cap, a flat round crown and a thick turned-up band round the bottom, a small black tassel on top — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_bard": {
+   "name": "Minstrel's cap",
+   "kind": "feathered cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "bill",
+     "feather"
+    ],
+    "flat": 0.95,
+    "pull": 0.006,
+    "bill": 0.07
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 12,
+    "lift": 0.006
+   },
+   "look": "a minstrel's jaunty cap of bright green felt with a pointed front peak turned up, a golden band and a long red pheasant feather sweeping back — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_courier": {
+   "name": "Courier's cap",
+   "kind": "small brimmed cap with a feather",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim",
+     "feather"
+    ],
+    "tall": 0.012,
+    "brim": 0.85
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 18,
+    "lift": 0.024,
+    "back": 0.01
+   },
+   "look": "a courier's small round felt cap in sky blue with a short brim all round, a white band and a white feather standing up at the side — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_sailor": {
+   "name": "Knitted cap",
+   "kind": "knitted watch cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold"
+    ],
+    "tall": 0.012
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a sailor's knitted wool watch cap in dark navy blue, thick ribbed knit, a wide turned-up cuff at the bottom, no bobble — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_miner": {
+   "name": "Miner's cap",
+   "kind": "leather cap with a short peak",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "bill"
+    ],
+    "tall": 0.01,
+    "bill": 0.06
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 10,
+    "lift": 0.006
+   },
+   "look": "a miner's hardened brown leather cap with a short stiff front peak, riveted bands over the crown, a small brass candle holder riveted on the front, dusty with grey rock dust — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_hunter": {
+   "name": "Fur cap",
+   "kind": "fur cap with ear flaps",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold",
+     "earflaps"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.004
+   },
+   "look": "a trapper's warm cap: a brown leather crown with a thick turned-up band of grey-brown fur all round and fur-lined ear flaps hanging at the sides — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_priest": {
+   "name": "Priestly skullcap",
+   "kind": "small round skullcap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": []
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 4,
+    "lift": 0.004
+   },
+   "look": "a priest's small round skullcap of cream white silk, a thin gold embroidered sun on the front, a gold rolled edge round the bottom — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_coif": {
+   "name": "Linen coif",
+   "kind": "linen coif tied under the chin",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "earflaps"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 4,
+    "lift": 0.004
+   },
+   "look": "a plain undyed cream linen coif: a close-fitting cloth bonnet covering the top and sides of the head, two flaps over the ears, a stitched seam over the top — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_headscarf": {
+   "name": "Headscarf",
+   "kind": "cloth headscarf",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "earflaps"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a villager's headscarf of soft blue-green cotton with a small cream flower print, wrapped over the head and over the ears, the hem rolled — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_felt": {
+   "name": "Felt hat",
+   "kind": "wide felt hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim"
+    ],
+    "tall": 0.03,
+    "brim": 1.25,
+    "droop": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 22,
+    "lift": 0.032,
+    "back": 0.012
+   },
+   "look": "a townsman's brown felt hat with a rounded crown and a wide soft brim, a plain dark leather band round the crown with a small brass buckle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_chaperon": {
+   "name": "Rolled chaperon",
+   "kind": "rolled cloth hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "turban"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a chaperon: a soft wine-red wool hat with a thick padded roll of cloth round the head and a loose cloth crown gathered on top — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_sailor_teal": {
+   "name": "Knitted cap (sea green)",
+   "kind": "knitted watch cap",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "fold"
+    ],
+    "tall": 0.012
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a sailor's knitted wool watch cap in dark navy blue, thick ribbed knit, a wide turned-up cuff at the bottom, no bobble — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04",
+   "reskinOf": "hat_trade_sailor",
+   "tint": "teal"
+  },
+  "hood_trade_beggar": {
+   "name": "Ragged wool hood",
+   "kind": "hood",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "peak"
+    ]
+   },
+   "look": "a deep blue cloth traveller's hood with a broad gold-embroidered trim band around the face opening, soft folds, the inside of the hood dark shadowed blue, a pointed peak hanging at the back, the bottom edge falling onto the neck and shoulders. The face opening is empty (no face)",
+   "place": {
+    "anchor": "head"
+   },
+   "reskinOf": "hood_wanderer",
+   "tint": "slate",
+   "round": "trades-2026-12-04"
+  },
+  "hood_town_green": {
+   "name": "Green wool hood",
+   "kind": "hood",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "peak"
+    ]
+   },
+   "look": "a deep blue cloth traveller's hood with a broad gold-embroidered trim band around the face opening, soft folds, the inside of the hood dark shadowed blue, a pointed peak hanging at the back, the bottom edge falling onto the neck and shoulders. The face opening is empty (no face)",
+   "place": {
+    "anchor": "head"
+   },
+   "reskinOf": "hood_wanderer",
+   "tint": "moss",
+   "round": "trades-2026-12-04"
+  },
+  "hood_town_russet": {
+   "name": "Russet wool hood",
+   "kind": "hood",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "peak"
+    ]
+   },
+   "look": "a deep blue cloth traveller's hood with a broad gold-embroidered trim band around the face opening, soft folds, the inside of the hood dark shadowed blue, a pointed peak hanging at the back, the bottom edge falling onto the neck and shoulders. The face opening is empty (no face)",
+   "place": {
+    "anchor": "head"
+   },
+   "reskinOf": "hood_wanderer",
+   "tint": "rust",
+   "round": "trades-2026-12-04"
+  },
+  "cloak_town_brown": {
+   "name": "Brown travelling cloak",
+   "kind": "hooded cloak",
+   "texture": 512,
+   "build": {
+    "shape": "cape_hooded"
+   },
+   "look": "a full hooded travelling cloak with the hood lowered: the hood lies as a soft folded bag on the upper back below a thick cowl rolled round the neck: heather grey-green heavy wool, the cowl and hood edged with brown leather binding, a band of darker green along the bottom hem. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border below the lowered hood, the panel a darker grey-green.",
+   "brand": {
+    "centre": [
+     0,
+     -0.52
+    ],
+    "size": [
+     0.28,
+     0.3
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 10
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge.",
+   "reskinOf": "cape_hooded_greywatch",
+   "tint": "brown",
+   "round": "trades-2026-12-04"
+  },
+  "cloak_town_blue": {
+   "name": "Blue hooded cloak",
+   "kind": "hooded cloak",
+   "texture": 512,
+   "build": {
+    "shape": "cape_hooded"
+   },
+   "look": "a full hooded travelling cloak with the hood lowered: the hood lies as a soft folded bag on the upper back below a thick cowl rolled round the neck: heather grey-green heavy wool, the cowl and hood edged with brown leather binding, a band of darker green along the bottom hem. Leave a clean FIELD for a crest: a plain flat-coloured panel in the middle of the upper back (no emblem painted inside it unless told), outlined by a thin stitched border below the lowered hood, the panel a darker grey-green.",
+   "brand": {
+    "centre": [
+     0,
+     -0.52
+    ],
+    "size": [
+     0.28,
+     0.3
+    ],
+    "shape": "shield"
+   },
+   "place": {
+    "anchor": "upper_back",
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 10
+    }
+   },
+   "viewNote": "Which side is which: the FRONT view shows the side that lies against the wearer's back (the plain lining); the BACK view shows the outside, where the borders and the crest field are painted. The side views show its edge.",
+   "reskinOf": "cape_hooded_greywatch",
+   "tint": "denim",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_felt_grey": {
+   "name": "Felt hat (grey)",
+   "kind": "wide felt hat",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim"
+    ],
+    "tall": 0.03,
+    "brim": 1.25,
+    "droop": 1.3
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 22,
+    "lift": 0.032,
+    "back": 0.012
+   },
+   "look": "a townsman's brown felt hat with a rounded crown and a wide soft brim, a plain dark leather band round the crown with a small brass buckle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04",
+   "reskinOf": "hat_town_felt",
+   "tint": "slate"
+  },
+  "hat_town_headscarf_red": {
+   "name": "Headscarf (red)",
+   "kind": "cloth headscarf",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "earflaps"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "turn": 6,
+    "lift": 0.006
+   },
+   "look": "a villager's headscarf of soft blue-green cotton with a small cream flower print, wrapped over the head and over the ears, the hem rolled — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "round": "trades-2026-12-04",
+   "reskinOf": "hat_town_headscarf",
+   "tint": "red"
+  },
+  "tool_hammer": {
+   "name": "Smith's hammer",
+   "kind": "blacksmith's forging hammer",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.1,
+       0.27
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.08,
+        0.005,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.014,
+       0,
+       0.305
+      ],
+      "s": [
+       0.155,
+       0.065,
+       0.07
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "ring",
+      "z": 0.262,
+      "R": 0.024,
+      "h": 0.022
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a blacksmith's forging hammer: a short dark ash-wood handle worn smooth with a leather wrap at the end, a heavy dark grey forged steel head with a flat square striking face on one side and a rounded wedge on the other, bright worn edges — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "hammer",
+   "round": "trades-2026-12-04"
+  },
+  "tool_pin": {
+   "name": "Rolling pin",
+   "kind": "baker's rolling pin",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.07,
+       0.05
+      ],
+      "r": 0.013,
+      "n": 8
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.05,
+       0.33
+      ],
+      "r": 0.03,
+      "n": 12
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.33,
+       0.43
+      ],
+      "r": 0.013,
+      "n": 8
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.075
+      ],
+      "r": 0.017
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.44
+      ],
+      "r": 0.017
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a baker's wooden rolling pin: a long smooth pale beech-wood roller with two turned handles with round knobs, a little flour dusted on the roller — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "pin",
+   "round": "trades-2026-12-04"
+  },
+  "tool_ladle": {
+   "name": "Cook's ladle",
+   "kind": "big kitchen ladle",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.08,
+       0.3
+      ],
+      "r": 0.011,
+      "n": 8,
+      "bumps": [
+       [
+        -0.06,
+        0.003,
+        0.03
+       ]
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.29
+       ],
+       [
+        0,
+        -0.02,
+        0.34
+       ],
+       [
+        0,
+        -0.045,
+        0.36
+       ]
+      ],
+      "r": [
+       0.01,
+       0.009,
+       0.009
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.048,
+      "s": [
+       1,
+       1,
+       0.62
+      ],
+      "at": [
+       0,
+       -0.07,
+       0.36
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a cook's big ladle: a long pale wooden handle and a deep round hammered copper bowl on a curved copper neck, bright copper highlights — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "ladle",
+   "round": "trades-2026-12-04"
+  },
+  "tool_quill": {
+   "name": "Quill pen",
+   "kind": "writing quill",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.03,
+       0.06
+      ],
+      "r": [
+       0.005,
+       0.004
+      ],
+      "n": 8
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.045
+       ],
+       [
+        0.004,
+        0,
+        0.14
+       ],
+       [
+        0.012,
+        0,
+        0.22
+       ]
+      ],
+      "r": [
+       0.0028,
+       0.0026,
+       0.0018
+      ],
+      "n": 6
+     },
+     {
+      "k": "box",
+      "c": [
+       0.012,
+       0,
+       0.15
+      ],
+      "s": [
+       0.028,
+       0.004,
+       0.15
+      ],
+      "tilt": 4
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a scribe's quill pen: a long white goose feather with soft grey-tipped vanes, its quill end cut to a dark ink-stained point — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "quill",
+   "round": "trades-2026-12-04"
+  },
+  "tool_lute": {
+   "name": "Lute",
+   "kind": "lute held by its neck",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.12,
+       0.22
+      ],
+      "r": 0.017,
+      "n": 8
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.012,
+       -0.16
+      ],
+      "s": [
+       0.036,
+       0.024,
+       0.08
+      ],
+      "tilt": 18
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.15,
+      "s": [
+       1,
+       0.42,
+       1.25
+      ],
+      "at": [
+       0,
+       0.02,
+       0.38
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a minstrel's lute: a rounded pear-shaped body of striped honey and dark walnut wood, a flat pale soundboard with a carved round rose hole, a dark fingerboard with frets along the neck, a pegbox bent back at the end with small pegs, thin strings — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "lute",
+   "round": "trades-2026-12-04"
+  },
+  "tool_pick": {
+   "name": "Pickaxe",
+   "kind": "miner's pickaxe",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.56
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.12,
+        0.005,
+        0.02
+       ]
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.57
+      ],
+      "s": [
+       0.05,
+       0.045,
+       0.07
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.22,
+        0,
+        0.52
+       ],
+       [
+        -0.1,
+        0,
+        0.575
+       ],
+       [
+        0,
+        0,
+        0.585
+       ],
+       [
+        0.1,
+        0,
+        0.575
+       ],
+       [
+        0.22,
+        0,
+        0.52
+       ]
+      ],
+      "r": [
+       0.004,
+       0.016,
+       0.022,
+       0.016,
+       0.004
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a miner's pickaxe: a long ash-wood handle and a curved dark grey forged steel pick head with two long pointed ends, scratched and dusty — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "pick",
+   "round": "trades-2026-12-04"
+  },
+  "tool_net": {
+   "name": "Landing net",
+   "kind": "fisher's landing net",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.35,
+       0.85
+      ],
+      "r": 0.014,
+      "n": 8
+     },
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.15,
+      "h": 0.014,
+      "roll": 90,
+      "at": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.13,
+      "s": [
+       1,
+       0.7,
+       1
+      ],
+      "at": [
+       0,
+       0.07,
+       1
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a fisher's landing net: a long pale wooden pole, a round bent-wood hoop at the end bound with twine, a deep bag of brown knotted fishing net hanging from the hoop — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "net",
+   "round": "trades-2026-12-04"
+  },
+  "tool_crook": {
+   "name": "Shepherd's crook",
+   "kind": "shepherd's crook",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.5,
+       0.98
+      ],
+      "r": 0.016,
+      "n": 8,
+      "wob": 0.006
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.95
+       ],
+       [
+        0,
+        0,
+        1.06
+       ],
+       [
+        0.04,
+        0,
+        1.13
+       ],
+       [
+        0.1,
+        0,
+        1.14
+       ],
+       [
+        0.14,
+        0,
+        1.09
+       ],
+       [
+        0.13,
+        0,
+        1.03
+       ]
+      ],
+      "r": [
+       0.0135,
+       0.0145,
+       0.0145,
+       0.0145,
+       0.0135,
+       0.012
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a shepherd's crook: a long knobbly pale hazel-wood staff ending in a big round curled hook, worn smooth where the hand holds it — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "crook",
+   "round": "trades-2026-12-04"
+  },
+  "tool_fork": {
+   "name": "Pitchfork",
+   "kind": "hay pitchfork",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.45,
+       0.92
+      ],
+      "r": 0.017,
+      "n": 8
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.935
+      ],
+      "s": [
+       0.13,
+       0.025,
+       0.03
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.24
+      ],
+      "r": [
+       0.007,
+       0.003
+      ],
+      "n": 8,
+      "at": [
+       -0.055,
+       0,
+       0.95
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.25
+      ],
+      "r": [
+       0.007,
+       0.003
+      ],
+      "n": 8,
+      "at": [
+       0,
+       0,
+       0.95
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.24
+      ],
+      "r": [
+       0.007,
+       0.003
+      ],
+      "n": 8,
+      "at": [
+       0.055,
+       0,
+       0.95
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a hay pitchfork: a long pale ash-wood handle and three long thin curved dark iron tines on an iron crosspiece, rusty at the joins — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "fork",
+   "round": "trades-2026-12-04"
+  },
+  "tool_shears": {
+   "name": "Tailor's shears",
+   "kind": "tailor's shears",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.026,
+      "h": 0.012,
+      "roll": 90,
+      "at": [
+       0.012,
+       0,
+       -0.02
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.05
+      ],
+      "r": 0.009,
+      "n": 8
+     },
+     {
+      "k": "box",
+      "c": [
+       0.006,
+       0,
+       0.13
+      ],
+      "s": [
+       0.018,
+       0.006,
+       0.16
+      ],
+      "tilt": -4
+     },
+     {
+      "k": "box",
+      "c": [
+       -0.006,
+       0.006,
+       0.13
+      ],
+      "s": [
+       0.018,
+       0.006,
+       0.16
+      ],
+      "tilt": 4
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a tailor's long iron shears: two long pointed bright steel blades crossed at a brass pivot, round black iron finger loops at the handle — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "shears",
+   "round": "trades-2026-12-04"
+  },
+  "tool_scroll": {
+   "name": "Sealed letter",
+   "kind": "rolled letter with a seal",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.1,
+       0.14
+      ],
+      "r": 0.022,
+      "n": 12
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "r": 0.016,
+      "s": [
+       1,
+       0.5,
+       1
+      ],
+      "at": [
+       0,
+       -0.022,
+       0.02
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.1,
+      "R": 0.024,
+      "h": 0.012
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a rolled cream parchment letter tied with a red ribbon and closed with a round red wax seal — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "scroll",
+   "round": "trades-2026-12-04"
+  },
+  "tool_stick": {
+   "name": "Walking stick",
+   "kind": "crooked walking stick",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.62,
+       0.92
+      ],
+      "r": 0.016,
+      "n": 8,
+      "wob": 0.012
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.93
+      ],
+      "r": 0.026
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a crooked wooden walking stick: a knobbly grey-brown branch, bark peeling in places, a round worn knob at the top — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "stick",
+   "round": "trades-2026-12-04"
+  },
+  "tool_basket": {
+   "name": "Herb basket",
+   "kind": "herbalist's basket",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        -0.1,
+        -0.11
+       ],
+       [
+        0,
+        -0.02,
+        -0.09
+       ],
+       [
+        0,
+        0.01,
+        0
+       ],
+       [
+        0,
+        -0.02,
+        0.09
+       ],
+       [
+        0,
+        -0.1,
+        0.11
+       ]
+      ],
+      "r": [
+       0.011,
+       0.012,
+       0.012,
+       0.012,
+       0.011
+      ],
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.13
+      ],
+      "r": [
+       0.125,
+       0.105
+      ],
+      "n": 12,
+      "roll": 90,
+      "at": [
+       0,
+       -0.1,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0,
+      "R": 0.128,
+      "h": 0.016,
+      "roll": 90,
+      "at": [
+       0,
+       -0.1,
+       0
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a herbalist's round wicker basket with a bent-willow handle, woven golden-brown willow, bunches of green herbs and small white flowers piled inside — chunky stylized hand-painted prop, bold readable shapes, painted light and shade, everyday medieval-fantasy town life",
+   "type": "tool",
+   "tool": "basket",
+   "round": "trades-2026-12-04"
   }
  }
 }

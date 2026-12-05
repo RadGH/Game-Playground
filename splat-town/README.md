@@ -43,6 +43,10 @@ building they are hidden. Their clips are Tabard's (hammering at the smithy, eat
 with `addAnims`). The ☰ menu's **Townsfolk** list says who is doing what. The clock: "Let the day pass" now runs at
 24 minutes a day (it was 4) so walking looks like walking; "Hold the time" keeps them within an hour of the chosen hour.
 Address: `?day=0..6` (day of the week, Monday first).
+**Dressed by job (2026-12-04, Tabard O6):** each townsperson wears the clothes of their job from Tabard's town & trades
+wardrobe (`avatar-3d/tabard/js/trades.js dressFor`): the smith a leather apron and hammer, the baker white with a rolling
+pin, the priest vestments, the traders a merchant's doublet, the groom shirt and braces with a pitchfork, residents everyday
+town clothes — each in one of the outfit's colours (was a handful of armour sets).
 
 ## Draw with: splats or 3D models (owner 2026-11-30)
 

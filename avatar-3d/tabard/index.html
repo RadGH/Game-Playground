@@ -20,6 +20,7 @@
     <button role="tab" data-tab="dress">Dressing room</button>
     <button role="tab" data-tab="sets">Armour sets</button>
     <button role="tab" data-tab="farm">Farm &amp; town</button>
+    <button role="tab" data-tab="trades">Town &amp; trades</button>
     <button role="tab" data-tab="banner">Banner</button>
     <button role="tab" data-tab="factions">Factions</button>
     <button role="tab" data-tab="compare">Comparison</button>
@@ -174,6 +175,49 @@
       <section class="tb-card">
         <h2>Wearing</h2>
         <dl class="tb-stats" id="f-pieces"></dl>
+      </section>
+    </div>
+
+    <!-- Town & trades (O6 2026-12-04, js/trades-page.js): profession outfits + regular town clothes, both bodies, filtered by
+         the Schedule Kit job / role they dress. ?to=<outfit> ?trole=<job:x|role:x> ?tcol=<colour> ?thand=none ?that=none ?tclip= -->
+    <div class="tb-pane" data-pane="trades">
+      <section class="tb-card">
+        <p class="tb-note">Work clothes for every trade in town and everyday town clothes — no armour. Townsfolk in the games dress by their job from this list.</p>
+        <details class="tb-acc tb-acc-flat" data-acc="t-roles">
+          <summary><span class="tb-acc-name">Who wears it</span><span class="tb-acc-pick" data-auto></span></summary>
+          <div class="tb-acc-body"><div class="tb-chips" id="t-roles"></div>
+            <p class="tb-note">Jobs and residents of the Schedule Kit: picking one shows only the outfits that person can be given.</p></div>
+        </details>
+        <details class="tb-acc tb-acc-flat" data-acc="t-outfits">
+          <summary><span class="tb-acc-name">Outfit</span><span class="tb-acc-pick" data-auto></span></summary>
+          <div class="tb-acc-body">
+            <h3 class="tb-sub">Trades</h3><div class="tb-chips" id="t-outfits-trade"></div>
+            <h3 class="tb-sub">Town clothes</h3><div class="tb-chips" id="t-outfits-town"></div>
+          </div>
+        </details>
+      </section>
+      <section class="tb-card">
+        <h2>Colour</h2>
+        <div class="tb-chips" id="t-colours"></div>
+        <p class="tb-note">Each outfit comes in a few colours so a crowd doesn't look cloned.</p>
+      </section>
+      <section class="tb-card">
+        <details class="tb-acc tb-acc-flat" data-acc="t-extras">
+          <summary><span class="tb-acc-name">Hat, hands, cloak</span></summary>
+          <div class="tb-acc-body">
+            <h3 class="tb-sub">Hat</h3><div class="tb-chips" id="t-hats"></div>
+            <h3 class="tb-sub">In the hand</h3><div class="tb-chips" id="t-hands"></div>
+            <h3 class="tb-sub">Cloak</h3><div class="tb-chips" id="t-cloaks"></div>
+          </div>
+        </details>
+        <details class="tb-acc tb-acc-flat" data-acc="t-clips">
+          <summary><span class="tb-acc-name">Clips</span><span class="tb-acc-pick" data-auto></span></summary>
+          <div class="tb-acc-body"><div class="tb-chips" id="t-clips"></div></div>
+        </details>
+      </section>
+      <section class="tb-card">
+        <h2>Wearing</h2>
+        <dl class="tb-stats" id="t-pieces"></dl>
       </section>
     </div>
 

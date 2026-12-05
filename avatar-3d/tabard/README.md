@@ -1,11 +1,29 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Mid-game armour sets (2026-12-04, owner O5):** four new complete sets for Oathwild levels 7+, one per material —
+> **Lanternwick** (cloth: teal, amber, cream; lanterns + moths; scholar's cap with a moth feather), **Duskhound** (leather:
+> oxblood, charcoal, bone; hound pelt cap with ears, claw-spiked fur pads), **Hawkridge** (mail: bright steel, wine red,
+> brass; spangen helm with a mail curtain and a hawk feather), **Ironoak** (plate: blackened steel, bronze, forest green;
+> great helm crowned with oak leaves). Every piece is an existing base shape with ADDED parts (new: pauldron `studs`,
+> `ears`, hood `band`) and its own Codex painting. Also two shoulder fixes: mantle tabs now hang from the rim (they
+> floated below it) and plate neck guards / crests sit on the pad (they stood up like loose flaps). Look: tab **Armour
+> sets**, `shots/armour-sets-4/` (step 0 before / after in `step0/`). How: WORKFLOW §2v.
+>
 > **Clean meshes + artist-friendly UVs for every prop (G21 rollout, 2026-12-04):** every prop is now built a second
 > time as a clean mesh (no faces lying on each other, no needle triangles, no broken edges) with a texture layout an
 > artist can paint (a few big pieces cut where an artist would cut), and the existing painting is moved onto it — no
 > repaints. **It is part of every prop's build from now on:** `tools/bake-props.sh` runs it, `tools/qa.sh` fails a prop
 > with a mesh fault, `tests/relayout.test.js` fails a prop that skipped it. How to add a prop: WORKFLOW "Every new prop";
 > numbers per phase in "Mesh and UV cleanup — every prop".
+>
+> **Town & trades wardrobe (2026-12-04, owner O6):** tab **Town & trades** (`?tab=trades`): **23 profession outfits** on both
+> bodies (smith, baker, cook, innkeeper, merchant, noble doublet + gown, priest, monk, scholar, herbalist, bard, sailor, fisher,
+> miner, hunter, woodcutter, stablehand, tailor, shepherd, town guard, courier, vagabond — 14 new Codex paintings, 9 recoloured
+> from existing ones), each with headwear and most with a hand tool (13 new: hammer, rolling pin, ladle, quill, lute, pickaxe,
+> landing net, crook, pitchfork, shears, sealed letter, walking stick, herb basket), **14 town outfits** (8 new, 6 recoloured),
+> 16 new hats + 8 recoloured hats / hoods / cloaks, 1–3 colours per outfit. `js/trades.js dressFor()` dresses Schedule Kit
+> townsfolk by job (Splat Town, Oathwild). No child outfits (adult bodies only). Section "Town & trades wardrobe", WORKFLOW §2w,
+> shots `shots/trades/`.
 >
 > **Farm & town wardrobe (2026-12-04, checklist item 10, for Larkfield — Larkfield itself unchanged):** tab **Farm & town**
 > (`?tab=farm`): 20 everyday outfits on both bodies (work shirts, jerkin, overalls, flannel, sweater, cardigan, dresses,
@@ -516,6 +534,24 @@ base outfits' new versions, e.g. `chest_bulwark`, `robe_wayfarer`, `chest_trailw
 `ramhorn`, herald `gullwing`, `stagherald` (helm `stagherald_head`); mantles `shoulders_starweaver`, `shoulders_pilgrim`.
 Wanderer's hat `wayfarer_head`, Trailwarden hood `trailwarden_head`.
 
+### Mid-game sets (2026-12-04, owner O5)
+"Start on another new set of armor for each tier somewhere mid-game" — Oathwild gear from level 7, between the level-5
+pilot sets and endgame. Data: `tools/armour-sets-4.mjs` (same writer as sets 2 / 3). Ids follow the G17 pattern:
+`<set>_head`, `shoulders_<set>`, `robe_<set>` + `tunic_<set>` (cloth) or `chest_<set>`, `belt_<set>`, `bracers_<set>`,
+`hands_<set>`, `legs_<set>`, `feet_<set>`.
+
+| Set | Type | Colours · motif | Helmet | Base shapes reused (+ added parts) |
+|---|---|---|---|---|
+| Lanternwick | cloth | deep teal, warm amber, cream · lanterns + moths | Lanternwick Cap (cap + fold + feather) | mantle: dome + flare + roll + studs (amber gems); sash + buckle + pouches; cuffs laces + studs; boot cuff fold + laces |
+| Duskhound | leather | oxblood, charcoal, bone · hound heads + claw marks | Duskhound Pelt Cap (cap + earflaps + ears) | pad: dome + fur + spikes (bone claws) + three lames; belt buckle + studs + pouches; bracers studs + strap; boot cuff fold + studs |
+| Hawkridge | mail | bright steel, wine red, brass · hawk feathers | Hawkridge Helm (cap + point + nasal + aventail + feather) | pad: dome + lames + flare + studs; belt buckle + plates; bracers ridge + strap |
+| Ironoak | plate | blackened steel, bronze, forest green · oak + acorns | Ironoak Great Helm (great helm + crown, closed face) | pad: dome + three lames + neck collar + studs; war belt buckle + plates + studs; vambraces ridge + studs |
+
+Oathwild: `prototypes/oathwild/data/armour-sets.json` (`fromLevel` 7, about a sixth more armour than the level-5 set of the
+same material; below item level 7 a piece comes out as that level-5 set, below 5 as the plain piece), item icons from the
+models (`tools/set-icons.mjs`). Seats: Lanternwick's bell mantle sits tipped well out (roll 48°), Hawkridge's 1 cm further
+out — both picked with `TRY` in qa-pauldron-gap (attack poke under 16 %).
+
 ## Banners (2026-12-03, checklist item 6)
 
 Owner: "customizable banners … painted on to specific shields, tabard, cloaks, and other clothing, only over branded
@@ -691,6 +727,53 @@ at them; an item only that set wears keeps its id with `recolouredFrom` = the ol
 pilgrim's `hood_pilgrim`, so Oathwild's blue Wanderer's Hood is unchanged). Line-ups at game distance:
 `shots/lookalike/lineup_{front34,back,side}.png` (`tests/qa-lookalike-shots.mjs`). Weak: Ironjaw's boot cuffs still catch the
 light paler than its body from the front.
+
+## Town & trades wardrobe (2026-12-04, owner O6)
+
+Owner: "Let's generate more regular clothing for NPCs or for the player and a variety of professions; some can just be
+reskins." Tab **Town & trades** (`?tab=trades`): both bodies side by side, a **Who wears it** filter (every Schedule Kit job
+and resident role), the outfit, its colours, hat / hand tool / cloak swaps, a few work clips. Town outfits stay out of the
+dressing room's armour Outfit list (like the farm ones); their pieces are in the slot lists like any gear. How it is made:
+WORKFLOW §2w (`tools/trades-wardrobe.mjs` + `tools/trades_dye.py`).
+
+**23 professions** (category `trade`; *new painting* or recoloured from an existing one):
+| Outfit | Made | Headwear | In the hands | Dresses (Schedule Kit) |
+|---|---|---|---|---|
+| Blacksmith — leather apron, rolled sleeves | new | leather skullcap | smith's hammer | smith, mechanic, forge |
+| Baker — white apron, flour | new | tall baker's cap | rolling pin | bakery / mill shopkeepers |
+| Cook — russet tunic, half apron | new | red kerchief | ladle | innkeeper, kitchen |
+| Innkeeper — striped shirt, red apron | recolour of the farm apron outfit | red kerchief | — | innkeeper, inn / tavern |
+| Merchant — teal doublet, silk sash | new | feathered hat | ledger (off hand) | trader, shopkeeper, market |
+| Noble (doublet) / Noble (gown) | new ×2 | velvet beret | — | manor / hall / keep, elders |
+| Priest — cream and gold vestments | recolour of the Sunmantle robe | silk skullcap | holy book | priest, chapel |
+| Monk — brown habit | recolour of the Pilgrim wool robe | pilgrim hood | book | priest, abbey |
+| Scholar — black gown | new | scholar's cap | quill + book | clerk, library / school |
+| Herbalist — green smock | recolour of the gardener's smock | headscarf | herb basket | healer, apothecary / garden |
+| Bard — parti-coloured doublet and hose | new | minstrel's cap | lute | theatre, inn |
+| Sailor — canvas shirt, tarred breeches | new | knitted cap | — | dock, harbour |
+| Fisher — navy knit sweater | recolour of the cable-knit sweater | knitted cap (sea green) | landing net | fish stalls, river, labourers |
+| Miner — dusty tunic, padded trousers | new | miner's cap | pickaxe + lantern | mine / quarry, labourers |
+| Hunter — green tunic, leather jerkin | new | fur cap | longbow + quiver | lodge / tannery |
+| Woodcutter — rust check shirt | recolour of the plaid flannel | wool beanie | wood axe | carpenter, sawmill, labourers |
+| Stablehand — shirt and braces | recolour of the farm braces outfit | flat cap | pitchfork | groom, stable / barn |
+| Tailor — plum waistcoat | recolour of the tweed waistcoat | reading glasses | shears | tailor / draper shopkeepers |
+| Shepherd — oat jerkin | recolour of the canvas jerkin | straw hat | crook | farmer, pasture, labourers |
+| Town guard — gambeson + town surcoat | new | kettle helm | spear | guard, watch, gate / tower |
+| Courier — sky-blue riding tunic, satchel strap | new | courier's cap | sealed letter | post / notice |
+| Vagabond — patched rags | new | ragged hood (recolour) | walking stick | labourers, alleys |
+
+**14 town outfits** (category `town`): new — Belted wool tunic, Laced kirtle, Blouse bodice and skirt, Quilted doublet,
+Travelling coat, Linen smock dress, Laced shirt and vest, Fur-trimmed winter tunic; recoloured — Linen shirt and trousers
+(farm linen), Wool work dress (farm work dress), Feast-day dress (Sunday dress), Canvas jerkin, Plain wool robe (Wanderer
+robe), Gardener's smock. **New hats**: linen coif, headscarf, felt hat, rolled chaperon (+ the 12 trade hats);
+**recolours**: green / russet wool hoods, brown / blue hooded cloaks, grey felt hat, red headscarf. Children: the Tabard bodies
+are adult only, so there are no child outfits — the Schedule Kit's children wear the simpler town clothes.
+**Colours**: every outfit has 1–3 colours made ahead (`<piece>_<colour>`; the dye test's recolour, data/dye.json names) so a
+crowd doesn't look cloned. **Dressing townsfolk** — `js/trades.js dressFor(npc, W, D.items, { sex })`: job → word in the work
+place → resident role, one outfit and colour by the person's seed (schedulekit/README "Clothes by job"). Splat Town and
+Oathwild's townsfolk use it; the crowd test has **Townsfolk by job** (`?tab=crowd&outfits=town&n=100`).
+Sheets: `shots/trades/` — `trades_*.png` / `town_*.png` (both bodies, front and back), `colours_*.png`, `hats.png`,
+`tools.png`, `crowd_town.png` + `crowd.json`, `page_*.png`.
 
 ## Farm & town wardrobe (2026-12-03, checklist item 10 = Larkfield round-2 T3 / T4 / T5 / T7)
 

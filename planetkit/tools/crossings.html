@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planet Kit bridges look</title>
+  <!-- A look harness for js/crossings.js (not a player page): the bridge of the crossing nearest the home town, built by
+       createCrossings (planned in its worker by the Net Kit, drawn by the House Kit), on a stand-in ground from the
+       frame's groundAt with the river ribbon and the road ribbon drawn the way lines.js would use near() / roadLevel().
+       Driven by tools/crossings.mjs through window.crossLook. -->
+  <style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; left: 8px; top: 6px; color: #fff; font: 13px system-ui, sans-serif; text-shadow: 0 1px 2px #000; max-width: 70%; }</style>
+  <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="hud"></div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { BODIES } from '../js/data.js';
+    import { makePlanetGen } from '../js/planetgen.js';
+    import { makePlanetPass } from '../js/planetpass.js';
+    import { makeFrame } from '../js/frame.js';
+    import { launchSite } from '../js/spot.js';
+    import { createCrossings, levelY } from '../js/crossings.js';
+
+    const q = new URLSearchParams(location.search);
+    const quality = q.get('q') || 'medium';
+    const gen = makePlanetGen(BODIES.planet);
+    const pass = makePlanetPass(gen); gen.setFeatures(pass);
+    const R = gen.R;
+    const home = launchSite(gen, pass).town;
+    const canvas = document.getElementById('view');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.5;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 6e7);
+    const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+    addEventListener('resize', resize); resize();
+    const sunL = new THREE.DirectionalLight(0xfff2dd, 6.0), fill = new THREE.HemisphereLight(0x9fc3ff, 0x6b5a44, 2.2);
+    const sunTarget = new THREE.Object3D(); scene.add(sunL, fill, sunTarget); sunL.target = sunTarget;
+
+    const crossings = createCrossings({ THREE, scene, gen, quality, finestSpacing: 0.5 });
+    window.crossings = crossings;
+    const dd = c => Math.acos(Math.min(1, c.dir[0] * home.dir[0] + c.dir[1] * home.dir[1] + c.dir[2] * home.dir[2])) * R;
+    crossings.update([0, 0, 0], new THREE.Vector3(0, 1, 0), 0);          // (starts: lists the crossings)
+    const cross = crossings.list.slice().sort((a, b) => dd(a) - dd(b))[0];
+    const F = makeFrame(gen, cross.dir, { spacing: 0.5 });
+    const hud = document.getElementById('hud');
+
+    // ---- stand-in ground round the crossing (the generator's colours), the river and road ribbons
+    function groundMesh(half, step, lift = 0) {
+      const n = Math.round(half * 2 / step) + 1, pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), h3 = [0, 0, 0], c3 = [0, 0, 0];
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        const x = -half + i * step, z = -half + j * step, k = (j * n + i) * 3;
+        pos[k] = x; pos[k + 1] = F.groundAt(x, z) - lift; pos[k + 2] = z;
+        const d = F.dirAt(x, z); gen.heights(d[0], d[1], d[2], step, h3); gen.colorAt(d[0], d[1], d[2], h3[2], c3, step);
+        col[k] = c3[0]; col[k + 1] = c3[1]; col[k + 2] = c3[2];
+      }
+      const idx = [];
+      for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+      return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
+    }
+    function ribbon(P, mat) {          // P: [[x, y, z, halfWidth]…]
+      const pos = [], idx = [];
+      for (let k = 0; k < P.length; k++) {
+        const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)];
+        let tx = b[0] - a[0], tz = b[2] - a[2]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+        const [x, y, z, w] = P[k];
+        pos.push(x + tz * w, y, z - tx * w, x - tz * w, y, z + tx * w);
+        if (k) { const i = (k - 1) * 2; idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, mat); m.frustumCulled = false; return m;
+    }
+    const world = new THREE.Group(); world.matrixAutoUpdate = false; scene.add(world);
+    world.add(groundMesh(600, 2.5), groundMesh(9000, 150, 40));
+    const waterMat = new THREE.MeshLambertMaterial({ color: 0x2f5f70, transparent: true, opacity: 0.86, depthWrite: false });
+    const roadMat = new THREE.MeshLambertMaterial({ color: 0xd8d0b8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    // the pass river near the crossing, at its drawn water level (as lines.js), from the pass itself
+    {
+      const rv = pass.rivers.find(r => r.id === cross.river), np = rv.pts.length / 3, P = [];
+      for (let k = 0; k < np - 1; k++) for (let s = 0; s < 20; s++) {
+        const t = s / 20, a = [rv.pts[k * 3], rv.pts[k * 3 + 1], rv.pts[k * 3 + 2]], b = [rv.pts[k * 3 + 3], rv.pts[k * 3 + 4], rv.pts[k * 3 + 5]];
+        const d = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], l = Math.hypot(...d);
+        const L = F.toLocal([d[0] / l * R, d[1] / l * R, d[2] / l * R]); if (Math.hypot(L[0], L[2]) > 900) continue;
+        const lv = rv.surface[k] + (rv.surface[k + 1] - rv.surface[k]) * t, w = rv.width[k] + (rv.width[k + 1] - rv.width[k]) * t;
+        P.push([L[0], levelY(F, L[0], L[2], lv), L[2], w / 2 + 1.5]);
+      }
+      const m = ribbon(P, waterMat); m.renderOrder = 6; world.add(m);
+    }
+    let roadMesh = null;
+    function drawRoad() {             // the road ribbon the way lines.js would: stops where near(), rides roadLevel() on the ramps
+      if (roadMesh) { world.remove(roadMesh); roadMesh.geometry.dispose(); }
+      const rd = pass.roads.find(r => r.id === cross.road), np = rd.pts.length / 3, runs = [[]];
+      for (let k = 0; k < np - 1; k++) for (let s = 0; s < 200; s++) {
+        const t = s / 200, a = [rd.pts[k * 3], rd.pts[k * 3 + 1], rd.pts[k * 3 + 2]], b = [rd.pts[k * 3 + 3], rd.pts[k * 3 + 4], rd.pts[k * 3 + 5]];
+        const v = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], l = Math.hypot(...v), d = v.map(x => x / l);
+        const L = F.toLocal([d[0] * R, d[1] * R, d[2] * R]); if (Math.hypot(L[0], L[2]) > 600) continue;
+        if (crossings.near(d)) { if (runs[runs.length - 1].length) runs.push([]); continue; }
+        const lvl = crossings.roadLevel(d);
+        runs[runs.length - 1].push([L[0], lvl == null ? F.groundAt(L[0], L[2]) + 0.06 : levelY(F, L[0], L[2], lvl), L[2], rd.width / 2]);
+      }
+      roadMesh = new THREE.Group();
+      for (const P of runs) if (P.length > 1) roadMesh.add(ribbon(P, roadMat));
+      world.add(roadMesh);
+    }
+
+    function sunAt(h) {
+      const m = new THREE.Vector3(cross.dir[0], 0, cross.dir[2]).normalize(), east = new THREE.Vector3(0, 1, 0).cross(m).normalize();
+      const H = (h - 12) / 24 * Math.PI * 2, dec = 0.2;
+      return m.multiplyScalar(Math.cos(H) * Math.cos(dec)).add(east.multiplyScalar(-Math.sin(H) * Math.cos(dec))).add(new THREE.Vector3(0, Math.sin(dec), 0)).normalize();
+    }
+    // views in the crossing's frame: along the river (u = downstream), across it (v = along the road)
+    const rl = F.toLocal([cross.dir[0] * R + cross.riverDir[0], cross.dir[1] * R + cross.riverDir[1], cross.dir[2] * R + cross.riverDir[2]]), r0 = F.toLocal([cross.dir[0] * R, cross.dir[1] * R, cross.dir[2] * R]);
+    const U = [rl[0] - r0[0], rl[2] - r0[2]], Ul = Math.hypot(...U); U[0] /= Ul; U[1] /= Ul;
+    const V0 = [-U[1], U[0]];
+    const pt = (u, v, y) => [U[0] * u + V0[0] * v, y, U[1] * u + V0[1] * v];
+    const rd0 = F.toLocal([cross.dir[0] * R + cross.roadDir[0], cross.dir[1] * R + cross.roadDir[1], cross.dir[2] * R + cross.roadDir[2]]), RD = [rd0[0] - r0[0], rd0[2] - r0[2]], RDl = Math.hypot(...RD); RD[0] /= RDl; RD[1] /= RDl;
+    const onRoad = (s, up) => { const x = RD[0] * s, z = RD[1] * s; return [x, F.groundAt(x, z) + up, z]; };
+    let deckY = 5;
+    const VIEWS = () => ({
+      overview: { eye: pt(-150, -110, deckY + 70), at: [0, deckY - 2, 0] },
+      side: { eye: pt(-120, -70, deckY + 9), at: pt(0, 0, deckY - 1) },
+      approach: { eye: onRoad(-150, 1.8), at: [0, deckY, 0] },
+      deck: { eye: [RD[0] * -30, deckY + 1.8, RD[1] * -30], at: [RD[0] * 40, deckY + 1, RD[1] * 40] },
+      far: { eye: pt(-1300, -700, deckY + 420), at: [0, deckY, 0], fov: 18 },
+    });
+    let cur = null, cam = F.toWorld(0, 300, 0), hour = 15.5;
+    function place() {
+      const sun = sunAt(hour);
+      sunL.position.copy(sun).multiplyScalar(1000); fill.position.set(...F.U);
+      scene.background = new THREE.Color(0x6f9bd0);
+      world.matrix.fromArray(F.matrixElements(cam)); world.matrixWorldNeedsUpdate = true;
+      camera.position.set(0, 0, 0); camera.up.set(...F.U);
+      const T = F.toWorld(...cur.at); camera.lookAt(T[0] - cam[0], T[1] - cam[1], T[2] - cam[2]);
+      return sun;
+    }
+    let t = 0; const times = [];
+    function frame(dt = 1 / 60) {
+      t += dt; const sun = place();
+      const t0 = performance.now(); crossings.update(cam, sun, t); times.push(performance.now() - t0);
+      renderer.render(scene, camera);
+    }
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    window.crossLook = {
+      ready: false,
+      async init() {
+        cur = VIEWS().overview;
+        const w = await crossings.warm(renderer, camera, scene);
+        cam = F.toWorld(...cur.eye);
+        // let the worker plan it and the bridge build + fade in
+        const t0 = performance.now();
+        while (!(crossings.stats.visible && crossings.state.get(cross.id)?.fade >= 1) && performance.now() - t0 < 60000) { frame(); await wait(16); }
+        const s = crossings.state.get(cross.id), d = s?.data;
+        deckY = d?.bridge ? (d.bridge.spec.ya + d.bridge.spec.yb) / 2 : 5;
+        drawRoad();
+        this.info = { home: home.id, crossing: cross.id, dist: Math.round(dd(cross)), width: cross.width, angle: cross.angle, kind: d?.bridge?.kind, label: d?.bridge?.label, length: d?.bridge?.length, ya: d?.bridge?.spec.ya, yb: d?.bridge?.spec.yb, waterY: d?.bridge?.waterY, ms: d?.ms, waitMs: Math.round(performance.now() - t0), warm: w, issues: d?.issues, stats: { ...crossings.stats }, reasons: d?.bridge?.reasons };
+        hud.textContent = `${d?.bridge?.label} · ${cross.width.toFixed(0)} m river · ${d?.bridge?.length} m span · planned ${d?.ms?.total} ms`;
+        this.ready = true; return this.info;
+      },
+      async show(name) {
+        cur = VIEWS()[name]; camera.fov = cur.fov || 55; camera.updateProjectionMatrix();
+        cam = F.toWorld(...cur.eye);
+        for (let i = 0; i < 4; i++) { frame(); await wait(16); }
+        return { stats: { ...crossings.stats } };
+      },
+      measure(n = 120) { times.length = 0; for (let i = 0; i < n; i++) frame(); const s = times.slice().sort((a, b) => a - b); return { avg: s.reduce((a, b) => a + b, 0) / s.length, p95: s[Math.floor(s.length * 0.95)], max: s[s.length - 1] }; },
+    };
+    window.crossLook.init().catch(e => { hud.textContent = 'failed: ' + e.message; console.error(e); });
+  </script>
+</body>
+</html>

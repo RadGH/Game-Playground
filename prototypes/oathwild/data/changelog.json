@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-04-mid-sets",
+   "date": "2026-12-04",
+   "title": "Four new armour sets from level 7",
+   "items": [
+    "From level 7, four new named sets drop from monsters and chests and show up at armourers: Lanternwick (cloth), Duskhound (leather), Hawkridge (mail) and Ironoak (plate). Each piece has a bit more armour than the level-5 set of the same kind.",
+    "Each set has its own look on your hero: Lanternwick's teal scholar's cap with a moth feather and a gem-studded mantle, Duskhound's fur cap with hound ears and claw-spiked shoulders, Hawkridge's pointed helm with a mail curtain and a hawk feather, and Ironoak's great helm crowned with bronze oak leaves.",
+    "Shoulder mantles: the cloth tabs now hang from the edge of the mantle instead of floating below it, and the neck plates on plate shoulder guards now lie flat against the guard."
+   ]
+  },
+  {
    "id": "2026-12-04-tap-chest",
    "date": "2026-12-04",
    "title": "Tapping things on a phone",

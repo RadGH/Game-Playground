@@ -5570,6 +5570,5194 @@
    "round": "farm-2026-12-03",
    "reskinOf": "farm_tan_boots",
    "colour": "handgreen"
+  },
+  "lanternwick_head": {
+   "slot": "head",
+   "name": "Lanternwick Cap",
+   "attach": "lanternwick_head",
+   "hair": "under",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "shoulders_lanternwick": {
+   "slot": "shoulders",
+   "name": "Lanternwick Mantle",
+   "attach": "pauldrons_lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "robe_lanternwick": {
+   "slot": "chest",
+   "name": "Lanternwick Robe",
+   "paint": "lanternwick_robe",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "tunic_lanternwick": {
+   "slot": "chest",
+   "name": "Lanternwick Tunic",
+   "paint": "lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "belt_lanternwick": {
+   "slot": "belt",
+   "name": "Lanternwick Sash",
+   "attach": "belt_lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "bracers_lanternwick": {
+   "slot": "bracers",
+   "name": "Lanternwick Cuffs",
+   "attach": "bracers_lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hands_lanternwick": {
+   "slot": "hands",
+   "name": "Lanternwick Gloves",
+   "paint": "lanternwick",
+   "attach": "glovecuff_lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "legs_lanternwick": {
+   "slot": "legs",
+   "name": "Lanternwick Leggings",
+   "paint": "lanternwick",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "feet_lanternwick": {
+   "slot": "feet",
+   "name": "Lanternwick Boots",
+   "paint": "lanternwick",
+   "attach": "bootcuff_lanternwick",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "duskhound_head": {
+   "slot": "head",
+   "name": "Duskhound Pelt Cap",
+   "attach": "duskhound_head",
+   "hair": "under",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "shoulders_duskhound": {
+   "slot": "shoulders",
+   "name": "Duskhound Shoulderguards",
+   "attach": "pauldrons_duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "chest_duskhound": {
+   "slot": "chest",
+   "name": "Duskhound Jerkin",
+   "paint": "duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "belt_duskhound": {
+   "slot": "belt",
+   "name": "Duskhound Belt",
+   "attach": "belt_duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "bracers_duskhound": {
+   "slot": "bracers",
+   "name": "Duskhound Bracers",
+   "attach": "bracers_duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hands_duskhound": {
+   "slot": "hands",
+   "name": "Duskhound Gloves",
+   "paint": "duskhound",
+   "attach": "glovecuff_duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "legs_duskhound": {
+   "slot": "legs",
+   "name": "Duskhound Trousers",
+   "paint": "duskhound",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "feet_duskhound": {
+   "slot": "feet",
+   "name": "Duskhound Boots",
+   "paint": "duskhound",
+   "attach": "bootcuff_duskhound",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hawkridge_head": {
+   "slot": "head",
+   "name": "Hawkridge Helm",
+   "attach": "hawkridge_head",
+   "hair": "hide",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "shoulders_hawkridge": {
+   "slot": "shoulders",
+   "name": "Hawkridge Pauldrons",
+   "attach": "pauldrons_hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "chest_hawkridge": {
+   "slot": "chest",
+   "name": "Hawkridge Hauberk",
+   "paint": "hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "belt_hawkridge": {
+   "slot": "belt",
+   "name": "Hawkridge Belt",
+   "attach": "belt_hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "bracers_hawkridge": {
+   "slot": "bracers",
+   "name": "Hawkridge Bracers",
+   "attach": "bracers_hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hands_hawkridge": {
+   "slot": "hands",
+   "name": "Hawkridge Gloves",
+   "paint": "hawkridge",
+   "attach": "glovecuff_hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "legs_hawkridge": {
+   "slot": "legs",
+   "name": "Hawkridge Chausses",
+   "paint": "hawkridge",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "feet_hawkridge": {
+   "slot": "feet",
+   "name": "Hawkridge Boots",
+   "paint": "hawkridge",
+   "attach": "bootcuff_hawkridge",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "ironoak_head": {
+   "slot": "head",
+   "name": "Ironoak Great Helm",
+   "attach": "ironoak_head",
+   "hair": "hide",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "shoulders_ironoak": {
+   "slot": "shoulders",
+   "name": "Ironoak Pauldrons",
+   "attach": "pauldrons_ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "chest_ironoak": {
+   "slot": "chest",
+   "name": "Ironoak Breastplate",
+   "paint": "ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "belt_ironoak": {
+   "slot": "belt",
+   "name": "Ironoak War Belt",
+   "attach": "belt_ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "bracers_ironoak": {
+   "slot": "bracers",
+   "name": "Ironoak Vambraces",
+   "attach": "bracers_ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "hands_ironoak": {
+   "slot": "hands",
+   "name": "Ironoak Gauntlets",
+   "paint": "ironoak",
+   "attach": "glovecuff_ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "legs_ironoak": {
+   "slot": "legs",
+   "name": "Ironoak Legplates",
+   "paint": "ironoak",
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "feet_ironoak": {
+   "slot": "feet",
+   "name": "Ironoak Sabatons",
+   "paint": "ironoak",
+   "attach": "bootcuff_ironoak",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "armour-sets-4-2026-12-04"
+  },
+  "trade_smith_apron": {
+   "slot": "chest",
+   "name": "Smith's leather apron",
+   "paint": "trade_smith",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_smith_trousers": {
+   "slot": "legs",
+   "name": "Grey work trousers",
+   "paint": "trade_smith",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_smith_boots": {
+   "slot": "feet",
+   "name": "Heavy work boots",
+   "paint": "trade_smith",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_smith_apron_brown": {
+   "slot": "chest",
+   "name": "Smith's leather apron (chestnut brown)",
+   "paint": "trade_smith_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_smith_apron",
+   "colour": "brown"
+  },
+  "trade_smith_trousers_brown": {
+   "slot": "legs",
+   "name": "Grey work trousers (chestnut brown)",
+   "paint": "trade_smith_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_smith_trousers",
+   "colour": "brown"
+  },
+  "trade_smith_boots_brown": {
+   "slot": "feet",
+   "name": "Heavy work boots (chestnut brown)",
+   "paint": "trade_smith_brown",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_smith_boots",
+   "colour": "brown"
+  },
+  "trade_smith_apron_charcoal": {
+   "slot": "chest",
+   "name": "Smith's leather apron (charcoal)",
+   "paint": "trade_smith_charcoal",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_smith_apron",
+   "colour": "charcoal"
+  },
+  "trade_smith_trousers_charcoal": {
+   "slot": "legs",
+   "name": "Grey work trousers (charcoal)",
+   "paint": "trade_smith_charcoal",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_smith_trousers",
+   "colour": "charcoal"
+  },
+  "trade_smith_boots_charcoal": {
+   "slot": "feet",
+   "name": "Heavy work boots (charcoal)",
+   "paint": "trade_smith_charcoal",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_smith_boots",
+   "colour": "charcoal"
+  },
+  "trade_baker_shirt": {
+   "slot": "chest",
+   "name": "Baker's apron",
+   "paint": "trade_baker",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_baker_trousers": {
+   "slot": "legs",
+   "name": "Brown wool trousers",
+   "paint": "trade_baker",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_baker_shoes": {
+   "slot": "feet",
+   "name": "Brown leather shoes",
+   "paint": "trade_baker",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_baker_shirt_oat": {
+   "slot": "chest",
+   "name": "Baker's apron (oatmeal)",
+   "paint": "trade_baker_oat",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_baker_shirt",
+   "colour": "oat"
+  },
+  "trade_baker_trousers_oat": {
+   "slot": "legs",
+   "name": "Brown wool trousers (oatmeal)",
+   "paint": "trade_baker_oat",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_baker_trousers",
+   "colour": "oat"
+  },
+  "trade_baker_shoes_oat": {
+   "slot": "feet",
+   "name": "Brown leather shoes (oatmeal)",
+   "paint": "trade_baker_oat",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_baker_shoes",
+   "colour": "oat"
+  },
+  "trade_baker_shirt_sky": {
+   "slot": "chest",
+   "name": "Baker's apron (sky blue)",
+   "paint": "trade_baker_sky",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_baker_shirt",
+   "colour": "sky"
+  },
+  "trade_baker_trousers_sky": {
+   "slot": "legs",
+   "name": "Brown wool trousers (sky blue)",
+   "paint": "trade_baker_sky",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_baker_trousers",
+   "colour": "sky"
+  },
+  "trade_baker_shoes_sky": {
+   "slot": "feet",
+   "name": "Brown leather shoes (sky blue)",
+   "paint": "trade_baker_sky",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_baker_shoes",
+   "colour": "sky"
+  },
+  "trade_cook_tunic": {
+   "slot": "chest",
+   "name": "Cook's tunic",
+   "paint": "trade_cook",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_cook_apron": {
+   "slot": "legs",
+   "name": "Half apron and trousers",
+   "paint": "trade_cook",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_cook_shoes": {
+   "slot": "feet",
+   "name": "Kitchen shoes",
+   "paint": "trade_cook",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_cook_tunic_moss": {
+   "slot": "chest",
+   "name": "Cook's tunic (moss green)",
+   "paint": "trade_cook_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_cook_tunic",
+   "colour": "moss"
+  },
+  "trade_cook_apron_moss": {
+   "slot": "legs",
+   "name": "Half apron and trousers (moss green)",
+   "paint": "trade_cook_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_cook_apron",
+   "colour": "moss"
+  },
+  "trade_cook_shoes_moss": {
+   "slot": "feet",
+   "name": "Kitchen shoes (moss green)",
+   "paint": "trade_cook_moss",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_cook_shoes",
+   "colour": "moss"
+  },
+  "trade_cook_tunic_teal": {
+   "slot": "chest",
+   "name": "Cook's tunic (teal)",
+   "paint": "trade_cook_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_cook_tunic",
+   "colour": "teal"
+  },
+  "trade_cook_apron_teal": {
+   "slot": "legs",
+   "name": "Half apron and trousers (teal)",
+   "paint": "trade_cook_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_cook_apron",
+   "colour": "teal"
+  },
+  "trade_cook_shoes_teal": {
+   "slot": "feet",
+   "name": "Kitchen shoes (teal)",
+   "paint": "trade_cook_teal",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_cook_shoes",
+   "colour": "teal"
+  },
+  "trade_merchant_doublet": {
+   "slot": "chest",
+   "name": "Merchant's doublet",
+   "paint": "trade_merchant",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_merchant_hose": {
+   "slot": "legs",
+   "name": "Brown wool hose",
+   "paint": "trade_merchant",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_merchant_boots": {
+   "slot": "feet",
+   "name": "Soft ankle boots",
+   "paint": "trade_merchant",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_merchant_doublet_plum": {
+   "slot": "chest",
+   "name": "Merchant's doublet (plum)",
+   "paint": "trade_merchant_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_doublet",
+   "colour": "plum"
+  },
+  "trade_merchant_hose_plum": {
+   "slot": "legs",
+   "name": "Brown wool hose (plum)",
+   "paint": "trade_merchant_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_hose",
+   "colour": "plum"
+  },
+  "trade_merchant_boots_plum": {
+   "slot": "feet",
+   "name": "Soft ankle boots (plum)",
+   "paint": "trade_merchant_plum",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_boots",
+   "colour": "plum"
+  },
+  "trade_merchant_doublet_red": {
+   "slot": "chest",
+   "name": "Merchant's doublet (barn red)",
+   "paint": "trade_merchant_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_doublet",
+   "colour": "red"
+  },
+  "trade_merchant_hose_red": {
+   "slot": "legs",
+   "name": "Brown wool hose (barn red)",
+   "paint": "trade_merchant_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_hose",
+   "colour": "red"
+  },
+  "trade_merchant_boots_red": {
+   "slot": "feet",
+   "name": "Soft ankle boots (barn red)",
+   "paint": "trade_merchant_red",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_boots",
+   "colour": "red"
+  },
+  "trade_merchant_doublet_forest": {
+   "slot": "chest",
+   "name": "Merchant's doublet (forest green)",
+   "paint": "trade_merchant_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_doublet",
+   "colour": "forest"
+  },
+  "trade_merchant_hose_forest": {
+   "slot": "legs",
+   "name": "Brown wool hose (forest green)",
+   "paint": "trade_merchant_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_hose",
+   "colour": "forest"
+  },
+  "trade_merchant_boots_forest": {
+   "slot": "feet",
+   "name": "Soft ankle boots (forest green)",
+   "paint": "trade_merchant_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_merchant_boots",
+   "colour": "forest"
+  },
+  "trade_noble_doublet": {
+   "slot": "chest",
+   "name": "Noble's velvet doublet",
+   "paint": "trade_noble",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_noble_hose": {
+   "slot": "legs",
+   "name": "Fine silk hose",
+   "paint": "trade_noble",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_noble_boots": {
+   "slot": "feet",
+   "name": "Polished knee boots",
+   "paint": "trade_noble",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04"
+  },
+  "trade_noble_doublet_navy": {
+   "slot": "chest",
+   "name": "Noble's velvet doublet (navy)",
+   "paint": "trade_noble_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_doublet",
+   "colour": "navy"
+  },
+  "trade_noble_hose_navy": {
+   "slot": "legs",
+   "name": "Fine silk hose (navy)",
+   "paint": "trade_noble_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_hose",
+   "colour": "navy"
+  },
+  "trade_noble_boots_navy": {
+   "slot": "feet",
+   "name": "Polished knee boots (navy)",
+   "paint": "trade_noble_navy",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_boots",
+   "colour": "navy"
+  },
+  "trade_noble_doublet_forest": {
+   "slot": "chest",
+   "name": "Noble's velvet doublet (forest green)",
+   "paint": "trade_noble_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_doublet",
+   "colour": "forest"
+  },
+  "trade_noble_hose_forest": {
+   "slot": "legs",
+   "name": "Fine silk hose (forest green)",
+   "paint": "trade_noble_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_hose",
+   "colour": "forest"
+  },
+  "trade_noble_boots_forest": {
+   "slot": "feet",
+   "name": "Polished knee boots (forest green)",
+   "paint": "trade_noble_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_boots",
+   "colour": "forest"
+  },
+  "trade_noble_gown": {
+   "slot": "chest",
+   "name": "Noble's velvet gown",
+   "paint": "trade_noblegown",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_noble_slippers": {
+   "slot": "feet",
+   "name": "Silk slippers",
+   "paint": "trade_noblegown",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_noble_gown_red": {
+   "slot": "chest",
+   "name": "Noble's velvet gown (barn red)",
+   "paint": "trade_noblegown_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_gown",
+   "colour": "red"
+  },
+  "trade_noble_slippers_red": {
+   "slot": "feet",
+   "name": "Silk slippers (barn red)",
+   "paint": "trade_noblegown_red",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_slippers",
+   "colour": "red"
+  },
+  "trade_noble_gown_plum": {
+   "slot": "chest",
+   "name": "Noble's velvet gown (plum)",
+   "paint": "trade_noblegown_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_gown",
+   "colour": "plum"
+  },
+  "trade_noble_slippers_plum": {
+   "slot": "feet",
+   "name": "Silk slippers (plum)",
+   "paint": "trade_noblegown_plum",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_slippers",
+   "colour": "plum"
+  },
+  "trade_noble_gown_forest": {
+   "slot": "chest",
+   "name": "Noble's velvet gown (forest green)",
+   "paint": "trade_noblegown_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_gown",
+   "colour": "forest"
+  },
+  "trade_noble_slippers_forest": {
+   "slot": "feet",
+   "name": "Silk slippers (forest green)",
+   "paint": "trade_noblegown_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_noble_slippers",
+   "colour": "forest"
+  },
+  "trade_scholar_gown": {
+   "slot": "chest",
+   "name": "Scholar's gown",
+   "paint": "trade_scholar",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_scholar_shoes": {
+   "slot": "feet",
+   "name": "Black shoes",
+   "paint": "trade_scholar",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_scholar_gown_navy": {
+   "slot": "chest",
+   "name": "Scholar's gown (navy)",
+   "paint": "trade_scholar_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_scholar_gown",
+   "colour": "navy"
+  },
+  "trade_scholar_shoes_navy": {
+   "slot": "feet",
+   "name": "Black shoes (navy)",
+   "paint": "trade_scholar_navy",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_scholar_shoes",
+   "colour": "navy"
+  },
+  "trade_scholar_gown_brown": {
+   "slot": "chest",
+   "name": "Scholar's gown (chestnut brown)",
+   "paint": "trade_scholar_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_scholar_gown",
+   "colour": "brown"
+  },
+  "trade_scholar_shoes_brown": {
+   "slot": "feet",
+   "name": "Black shoes (chestnut brown)",
+   "paint": "trade_scholar_brown",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_scholar_shoes",
+   "colour": "brown"
+  },
+  "trade_bard_doublet": {
+   "slot": "chest",
+   "name": "Minstrel's doublet",
+   "paint": "trade_bard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_bard_hose": {
+   "slot": "legs",
+   "name": "Parti-coloured hose",
+   "paint": "trade_bard",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_bard_boots": {
+   "slot": "feet",
+   "name": "Pointed suede boots",
+   "paint": "trade_bard",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_bard_doublet_teal": {
+   "slot": "chest",
+   "name": "Minstrel's doublet (teal)",
+   "paint": "trade_bard_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_bard_doublet",
+   "colour": "teal"
+  },
+  "trade_bard_hose_teal": {
+   "slot": "legs",
+   "name": "Parti-coloured hose (teal)",
+   "paint": "trade_bard_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_bard_hose",
+   "colour": "teal"
+  },
+  "trade_bard_boots_teal": {
+   "slot": "feet",
+   "name": "Pointed suede boots (teal)",
+   "paint": "trade_bard_teal",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_bard_boots",
+   "colour": "teal"
+  },
+  "trade_bard_doublet_plum": {
+   "slot": "chest",
+   "name": "Minstrel's doublet (plum)",
+   "paint": "trade_bard_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_bard_doublet",
+   "colour": "plum"
+  },
+  "trade_bard_hose_plum": {
+   "slot": "legs",
+   "name": "Parti-coloured hose (plum)",
+   "paint": "trade_bard_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_bard_hose",
+   "colour": "plum"
+  },
+  "trade_bard_boots_plum": {
+   "slot": "feet",
+   "name": "Pointed suede boots (plum)",
+   "paint": "trade_bard_plum",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_bard_boots",
+   "colour": "plum"
+  },
+  "trade_sailor_shirt": {
+   "slot": "chest",
+   "name": "Sailor's canvas shirt",
+   "paint": "trade_sailor",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_sailor_breeches": {
+   "slot": "legs",
+   "name": "Tarred breeches",
+   "paint": "trade_sailor",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_sailor_shoes": {
+   "slot": "feet",
+   "name": "Buckled shoes",
+   "paint": "trade_sailor",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_sailor_shirt_red": {
+   "slot": "chest",
+   "name": "Sailor's canvas shirt (barn red)",
+   "paint": "trade_sailor_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_sailor_shirt",
+   "colour": "red"
+  },
+  "trade_sailor_breeches_red": {
+   "slot": "legs",
+   "name": "Tarred breeches (barn red)",
+   "paint": "trade_sailor_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_sailor_breeches",
+   "colour": "red"
+  },
+  "trade_sailor_shoes_red": {
+   "slot": "feet",
+   "name": "Buckled shoes (barn red)",
+   "paint": "trade_sailor_red",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_sailor_shoes",
+   "colour": "red"
+  },
+  "trade_sailor_shirt_slate": {
+   "slot": "chest",
+   "name": "Sailor's canvas shirt (slate grey)",
+   "paint": "trade_sailor_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_sailor_shirt",
+   "colour": "slate"
+  },
+  "trade_sailor_breeches_slate": {
+   "slot": "legs",
+   "name": "Tarred breeches (slate grey)",
+   "paint": "trade_sailor_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_sailor_breeches",
+   "colour": "slate"
+  },
+  "trade_sailor_shoes_slate": {
+   "slot": "feet",
+   "name": "Buckled shoes (slate grey)",
+   "paint": "trade_sailor_slate",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_sailor_shoes",
+   "colour": "slate"
+  },
+  "trade_miner_tunic": {
+   "slot": "chest",
+   "name": "Miner's tunic",
+   "paint": "trade_miner",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_miner_gloves": {
+   "slot": "hands",
+   "name": "Miner's gloves",
+   "paint": "trade_miner",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_miner_trousers": {
+   "slot": "legs",
+   "name": "Padded work trousers",
+   "paint": "trade_miner",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_miner_boots": {
+   "slot": "feet",
+   "name": "Hobnailed boots",
+   "paint": "trade_miner",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_miner_tunic_slate": {
+   "slot": "chest",
+   "name": "Miner's tunic (slate grey)",
+   "paint": "trade_miner_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_miner_tunic",
+   "colour": "slate"
+  },
+  "trade_miner_gloves_slate": {
+   "slot": "hands",
+   "name": "Miner's gloves (slate grey)",
+   "paint": "trade_miner_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_miner_gloves",
+   "colour": "slate"
+  },
+  "trade_miner_trousers_slate": {
+   "slot": "legs",
+   "name": "Padded work trousers (slate grey)",
+   "paint": "trade_miner_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_miner_trousers",
+   "colour": "slate"
+  },
+  "trade_miner_boots_slate": {
+   "slot": "feet",
+   "name": "Hobnailed boots (slate grey)",
+   "paint": "trade_miner_slate",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_miner_boots",
+   "colour": "slate"
+  },
+  "trade_miner_tunic_mustard": {
+   "slot": "chest",
+   "name": "Miner's tunic (mustard)",
+   "paint": "trade_miner_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_miner_tunic",
+   "colour": "mustard"
+  },
+  "trade_miner_gloves_mustard": {
+   "slot": "hands",
+   "name": "Miner's gloves (mustard)",
+   "paint": "trade_miner_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_miner_gloves",
+   "colour": "mustard"
+  },
+  "trade_miner_trousers_mustard": {
+   "slot": "legs",
+   "name": "Padded work trousers (mustard)",
+   "paint": "trade_miner_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_miner_trousers",
+   "colour": "mustard"
+  },
+  "trade_miner_boots_mustard": {
+   "slot": "feet",
+   "name": "Hobnailed boots (mustard)",
+   "paint": "trade_miner_mustard",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_miner_boots",
+   "colour": "mustard"
+  },
+  "trade_hunter_jerkin": {
+   "slot": "chest",
+   "name": "Hunter's jerkin",
+   "paint": "trade_hunter",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_hunter_trousers": {
+   "slot": "legs",
+   "name": "Buckskin trousers",
+   "paint": "trade_hunter",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_hunter_boots": {
+   "slot": "feet",
+   "name": "Fur-topped boots",
+   "paint": "trade_hunter",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04"
+  },
+  "trade_hunter_jerkin_brown": {
+   "slot": "chest",
+   "name": "Hunter's jerkin (chestnut brown)",
+   "paint": "trade_hunter_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_hunter_jerkin",
+   "colour": "brown"
+  },
+  "trade_hunter_trousers_brown": {
+   "slot": "legs",
+   "name": "Buckskin trousers (chestnut brown)",
+   "paint": "trade_hunter_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_hunter_trousers",
+   "colour": "brown"
+  },
+  "trade_hunter_boots_brown": {
+   "slot": "feet",
+   "name": "Fur-topped boots (chestnut brown)",
+   "paint": "trade_hunter_brown",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_hunter_boots",
+   "colour": "brown"
+  },
+  "trade_hunter_jerkin_moss": {
+   "slot": "chest",
+   "name": "Hunter's jerkin (moss green)",
+   "paint": "trade_hunter_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_hunter_jerkin",
+   "colour": "moss"
+  },
+  "trade_hunter_trousers_moss": {
+   "slot": "legs",
+   "name": "Buckskin trousers (moss green)",
+   "paint": "trade_hunter_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_hunter_trousers",
+   "colour": "moss"
+  },
+  "trade_hunter_boots_moss": {
+   "slot": "feet",
+   "name": "Fur-topped boots (moss green)",
+   "paint": "trade_hunter_moss",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_hunter_boots",
+   "colour": "moss"
+  },
+  "trade_guard_gambeson": {
+   "slot": "chest",
+   "name": "Watchman's surcoat",
+   "paint": "trade_guard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_guard_gloves": {
+   "slot": "hands",
+   "name": "Leather gloves",
+   "paint": "trade_guard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_guard_trousers": {
+   "slot": "legs",
+   "name": "Blue wool trousers",
+   "paint": "trade_guard",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_guard_boots": {
+   "slot": "feet",
+   "name": "Watch boots",
+   "paint": "trade_guard",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04"
+  },
+  "trade_guard_gambeson_red": {
+   "slot": "chest",
+   "name": "Watchman's surcoat (barn red)",
+   "paint": "trade_guard_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_guard_gambeson",
+   "colour": "red"
+  },
+  "trade_guard_gloves_red": {
+   "slot": "hands",
+   "name": "Leather gloves (barn red)",
+   "paint": "trade_guard_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_guard_gloves",
+   "colour": "red"
+  },
+  "trade_guard_trousers_red": {
+   "slot": "legs",
+   "name": "Blue wool trousers (barn red)",
+   "paint": "trade_guard_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_guard_trousers",
+   "colour": "red"
+  },
+  "trade_guard_boots_red": {
+   "slot": "feet",
+   "name": "Watch boots (barn red)",
+   "paint": "trade_guard_red",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_guard_boots",
+   "colour": "red"
+  },
+  "trade_guard_gambeson_forest": {
+   "slot": "chest",
+   "name": "Watchman's surcoat (forest green)",
+   "paint": "trade_guard_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_guard_gambeson",
+   "colour": "forest"
+  },
+  "trade_guard_gloves_forest": {
+   "slot": "hands",
+   "name": "Leather gloves (forest green)",
+   "paint": "trade_guard_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_guard_gloves",
+   "colour": "forest"
+  },
+  "trade_guard_trousers_forest": {
+   "slot": "legs",
+   "name": "Blue wool trousers (forest green)",
+   "paint": "trade_guard_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_guard_trousers",
+   "colour": "forest"
+  },
+  "trade_guard_boots_forest": {
+   "slot": "feet",
+   "name": "Watch boots (forest green)",
+   "paint": "trade_guard_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_guard_boots",
+   "colour": "forest"
+  },
+  "trade_courier_tunic": {
+   "slot": "chest",
+   "name": "Courier's tunic",
+   "paint": "trade_courier",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_courier_trousers": {
+   "slot": "legs",
+   "name": "Fawn trousers",
+   "paint": "trade_courier",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_courier_boots": {
+   "slot": "feet",
+   "name": "Riding boots",
+   "paint": "trade_courier",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04"
+  },
+  "trade_courier_tunic_red": {
+   "slot": "chest",
+   "name": "Courier's tunic (barn red)",
+   "paint": "trade_courier_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_courier_tunic",
+   "colour": "red"
+  },
+  "trade_courier_trousers_red": {
+   "slot": "legs",
+   "name": "Fawn trousers (barn red)",
+   "paint": "trade_courier_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_courier_trousers",
+   "colour": "red"
+  },
+  "trade_courier_boots_red": {
+   "slot": "feet",
+   "name": "Riding boots (barn red)",
+   "paint": "trade_courier_red",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_courier_boots",
+   "colour": "red"
+  },
+  "trade_courier_tunic_forest": {
+   "slot": "chest",
+   "name": "Courier's tunic (forest green)",
+   "paint": "trade_courier_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_courier_tunic",
+   "colour": "forest"
+  },
+  "trade_courier_trousers_forest": {
+   "slot": "legs",
+   "name": "Fawn trousers (forest green)",
+   "paint": "trade_courier_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_courier_trousers",
+   "colour": "forest"
+  },
+  "trade_courier_boots_forest": {
+   "slot": "feet",
+   "name": "Riding boots (forest green)",
+   "paint": "trade_courier_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_courier_boots",
+   "colour": "forest"
+  },
+  "trade_beggar_tunic": {
+   "slot": "chest",
+   "name": "Patched tunic",
+   "paint": "trade_beggar",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_beggar_trousers": {
+   "slot": "legs",
+   "name": "Torn trousers",
+   "paint": "trade_beggar",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_beggar_wraps": {
+   "slot": "feet",
+   "name": "Foot-wraps",
+   "paint": "trade_beggar",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_beggar_tunic_slate": {
+   "slot": "chest",
+   "name": "Patched tunic (slate grey)",
+   "paint": "trade_beggar_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_beggar_tunic",
+   "colour": "slate"
+  },
+  "trade_beggar_trousers_slate": {
+   "slot": "legs",
+   "name": "Torn trousers (slate grey)",
+   "paint": "trade_beggar_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_beggar_trousers",
+   "colour": "slate"
+  },
+  "trade_beggar_wraps_slate": {
+   "slot": "feet",
+   "name": "Foot-wraps (slate grey)",
+   "paint": "trade_beggar_slate",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_beggar_wraps",
+   "colour": "slate"
+  },
+  "trade_innkeeper_apron": {
+   "slot": "chest",
+   "name": "Innkeeper's shirt and apron",
+   "paint": "trade_innkeeper",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_innkeeper_trousers": {
+   "slot": "legs",
+   "name": "Apron and trousers",
+   "paint": "trade_innkeeper",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_innkeeper_boots": {
+   "slot": "feet",
+   "name": "Dark leather boots",
+   "paint": "trade_innkeeper",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_innkeeper_apron_forest": {
+   "slot": "chest",
+   "name": "Innkeeper's shirt and apron (forest green)",
+   "paint": "trade_innkeeper_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_innkeeper_apron",
+   "colour": "forest"
+  },
+  "trade_innkeeper_trousers_forest": {
+   "slot": "legs",
+   "name": "Apron and trousers (forest green)",
+   "paint": "trade_innkeeper_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_innkeeper_trousers",
+   "colour": "forest"
+  },
+  "trade_innkeeper_boots_forest": {
+   "slot": "feet",
+   "name": "Dark leather boots (forest green)",
+   "paint": "trade_innkeeper_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_innkeeper_boots",
+   "colour": "forest"
+  },
+  "trade_innkeeper_apron_navy": {
+   "slot": "chest",
+   "name": "Innkeeper's shirt and apron (navy)",
+   "paint": "trade_innkeeper_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_innkeeper_apron",
+   "colour": "navy"
+  },
+  "trade_innkeeper_trousers_navy": {
+   "slot": "legs",
+   "name": "Apron and trousers (navy)",
+   "paint": "trade_innkeeper_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_innkeeper_trousers",
+   "colour": "navy"
+  },
+  "trade_innkeeper_boots_navy": {
+   "slot": "feet",
+   "name": "Dark leather boots (navy)",
+   "paint": "trade_innkeeper_navy",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_innkeeper_boots",
+   "colour": "navy"
+  },
+  "trade_priest_robe": {
+   "slot": "chest",
+   "name": "Priestly robe",
+   "paint": "trade_priest",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_priest_hands": {
+   "slot": "hands",
+   "name": "Priestly gloves",
+   "paint": "trade_priest_legs",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_priest_legs": {
+   "slot": "legs",
+   "name": "Priestly leggings",
+   "paint": "trade_priest_legs",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_priest_shoes": {
+   "slot": "feet",
+   "name": "Priestly shoes",
+   "paint": "trade_priest_legs",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_priest_robe_plum": {
+   "slot": "chest",
+   "name": "Priestly robe (plum)",
+   "paint": "trade_priest_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_priest_robe",
+   "colour": "plum"
+  },
+  "trade_priest_hands_plum": {
+   "slot": "hands",
+   "name": "Priestly gloves (plum)",
+   "paint": "trade_priest_legs_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_priest_hands",
+   "colour": "plum"
+  },
+  "trade_priest_legs_plum": {
+   "slot": "legs",
+   "name": "Priestly leggings (plum)",
+   "paint": "trade_priest_legs_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_priest_legs",
+   "colour": "plum"
+  },
+  "trade_priest_shoes_plum": {
+   "slot": "feet",
+   "name": "Priestly shoes (plum)",
+   "paint": "trade_priest_legs_plum",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_priest_shoes",
+   "colour": "plum"
+  },
+  "trade_priest_robe_sky": {
+   "slot": "chest",
+   "name": "Priestly robe (sky blue)",
+   "paint": "trade_priest_sky",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_priest_robe",
+   "colour": "sky"
+  },
+  "trade_priest_hands_sky": {
+   "slot": "hands",
+   "name": "Priestly gloves (sky blue)",
+   "paint": "trade_priest_legs_sky",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_priest_hands",
+   "colour": "sky"
+  },
+  "trade_priest_legs_sky": {
+   "slot": "legs",
+   "name": "Priestly leggings (sky blue)",
+   "paint": "trade_priest_legs_sky",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_priest_legs",
+   "colour": "sky"
+  },
+  "trade_priest_shoes_sky": {
+   "slot": "feet",
+   "name": "Priestly shoes (sky blue)",
+   "paint": "trade_priest_legs_sky",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_priest_shoes",
+   "colour": "sky"
+  },
+  "trade_monk_robe": {
+   "slot": "chest",
+   "name": "Monk's habit",
+   "paint": "trade_monk",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_monk_hands": {
+   "slot": "hands",
+   "name": "Wool hand-wraps",
+   "paint": "trade_monk_legs",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_monk_legs": {
+   "slot": "legs",
+   "name": "Wool leggings",
+   "paint": "trade_monk_legs",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_monk_shoes": {
+   "slot": "feet",
+   "name": "Sandals",
+   "paint": "trade_monk_legs",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_monk_robe_charcoal": {
+   "slot": "chest",
+   "name": "Monk's habit (charcoal)",
+   "paint": "trade_monk_charcoal",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_monk_robe",
+   "colour": "charcoal"
+  },
+  "trade_monk_hands_charcoal": {
+   "slot": "hands",
+   "name": "Wool hand-wraps (charcoal)",
+   "paint": "trade_monk_legs_charcoal",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_monk_hands",
+   "colour": "charcoal"
+  },
+  "trade_monk_legs_charcoal": {
+   "slot": "legs",
+   "name": "Wool leggings (charcoal)",
+   "paint": "trade_monk_legs_charcoal",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_monk_legs",
+   "colour": "charcoal"
+  },
+  "trade_monk_shoes_charcoal": {
+   "slot": "feet",
+   "name": "Sandals (charcoal)",
+   "paint": "trade_monk_legs_charcoal",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_monk_shoes",
+   "colour": "charcoal"
+  },
+  "trade_monk_robe_oat": {
+   "slot": "chest",
+   "name": "Monk's habit (oatmeal)",
+   "paint": "trade_monk_oat",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_monk_robe",
+   "colour": "oat"
+  },
+  "trade_monk_hands_oat": {
+   "slot": "hands",
+   "name": "Wool hand-wraps (oatmeal)",
+   "paint": "trade_monk_legs_oat",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_monk_hands",
+   "colour": "oat"
+  },
+  "trade_monk_legs_oat": {
+   "slot": "legs",
+   "name": "Wool leggings (oatmeal)",
+   "paint": "trade_monk_legs_oat",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_monk_legs",
+   "colour": "oat"
+  },
+  "trade_monk_shoes_oat": {
+   "slot": "feet",
+   "name": "Sandals (oatmeal)",
+   "paint": "trade_monk_legs_oat",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_monk_shoes",
+   "colour": "oat"
+  },
+  "trade_healer_smock": {
+   "slot": "chest",
+   "name": "Herbalist's smock",
+   "paint": "trade_healer",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_healer_gloves": {
+   "slot": "hands",
+   "name": "Gardening gloves",
+   "paint": "trade_healer",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_healer_trousers": {
+   "slot": "legs",
+   "name": "Trousers with knee pads",
+   "paint": "trade_healer",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_healer_boots": {
+   "slot": "feet",
+   "name": "Ankle boots",
+   "paint": "trade_healer",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_healer_smock_teal": {
+   "slot": "chest",
+   "name": "Herbalist's smock (teal)",
+   "paint": "trade_healer_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_healer_smock",
+   "colour": "teal"
+  },
+  "trade_healer_gloves_teal": {
+   "slot": "hands",
+   "name": "Gardening gloves (teal)",
+   "paint": "trade_healer_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_healer_gloves",
+   "colour": "teal"
+  },
+  "trade_healer_trousers_teal": {
+   "slot": "legs",
+   "name": "Trousers with knee pads (teal)",
+   "paint": "trade_healer_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_healer_trousers",
+   "colour": "teal"
+  },
+  "trade_healer_boots_teal": {
+   "slot": "feet",
+   "name": "Ankle boots (teal)",
+   "paint": "trade_healer_teal",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_healer_boots",
+   "colour": "teal"
+  },
+  "trade_healer_smock_plum": {
+   "slot": "chest",
+   "name": "Herbalist's smock (plum)",
+   "paint": "trade_healer_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_healer_smock",
+   "colour": "plum"
+  },
+  "trade_healer_gloves_plum": {
+   "slot": "hands",
+   "name": "Gardening gloves (plum)",
+   "paint": "trade_healer_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_healer_gloves",
+   "colour": "plum"
+  },
+  "trade_healer_trousers_plum": {
+   "slot": "legs",
+   "name": "Trousers with knee pads (plum)",
+   "paint": "trade_healer_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_healer_trousers",
+   "colour": "plum"
+  },
+  "trade_healer_boots_plum": {
+   "slot": "feet",
+   "name": "Ankle boots (plum)",
+   "paint": "trade_healer_plum",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_healer_boots",
+   "colour": "plum"
+  },
+  "trade_fisher_sweater": {
+   "slot": "chest",
+   "name": "Fisher's knit sweater",
+   "paint": "trade_fisher",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_fisher_trousers": {
+   "slot": "legs",
+   "name": "Canvas trousers",
+   "paint": "trade_fisher",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_fisher_boots": {
+   "slot": "feet",
+   "name": "Pull-on boots",
+   "paint": "trade_fisher",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_fisher_sweater_oat": {
+   "slot": "chest",
+   "name": "Fisher's knit sweater (oatmeal)",
+   "paint": "trade_fisher_oat",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_fisher_sweater",
+   "colour": "oat"
+  },
+  "trade_fisher_trousers_oat": {
+   "slot": "legs",
+   "name": "Canvas trousers (oatmeal)",
+   "paint": "trade_fisher_oat",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_fisher_trousers",
+   "colour": "oat"
+  },
+  "trade_fisher_boots_oat": {
+   "slot": "feet",
+   "name": "Pull-on boots (oatmeal)",
+   "paint": "trade_fisher_oat",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_fisher_boots",
+   "colour": "oat"
+  },
+  "trade_fisher_sweater_forest": {
+   "slot": "chest",
+   "name": "Fisher's knit sweater (forest green)",
+   "paint": "trade_fisher_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_fisher_sweater",
+   "colour": "forest"
+  },
+  "trade_fisher_trousers_forest": {
+   "slot": "legs",
+   "name": "Canvas trousers (forest green)",
+   "paint": "trade_fisher_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_fisher_trousers",
+   "colour": "forest"
+  },
+  "trade_fisher_boots_forest": {
+   "slot": "feet",
+   "name": "Pull-on boots (forest green)",
+   "paint": "trade_fisher_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_fisher_boots",
+   "colour": "forest"
+  },
+  "trade_woodcutter_shirt": {
+   "slot": "chest",
+   "name": "Woodcutter's check shirt",
+   "paint": "trade_woodcutter",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_woodcutter_trousers": {
+   "slot": "legs",
+   "name": "Work trousers",
+   "paint": "trade_woodcutter",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_woodcutter_boots": {
+   "slot": "feet",
+   "name": "Work boots",
+   "paint": "trade_woodcutter",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_woodcutter_shirt_red": {
+   "slot": "chest",
+   "name": "Woodcutter's check shirt (barn red)",
+   "paint": "trade_woodcutter_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_woodcutter_shirt",
+   "colour": "red"
+  },
+  "trade_woodcutter_trousers_red": {
+   "slot": "legs",
+   "name": "Work trousers (barn red)",
+   "paint": "trade_woodcutter_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_woodcutter_trousers",
+   "colour": "red"
+  },
+  "trade_woodcutter_boots_red": {
+   "slot": "feet",
+   "name": "Work boots (barn red)",
+   "paint": "trade_woodcutter_red",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_woodcutter_boots",
+   "colour": "red"
+  },
+  "trade_woodcutter_shirt_mustard": {
+   "slot": "chest",
+   "name": "Woodcutter's check shirt (mustard)",
+   "paint": "trade_woodcutter_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_woodcutter_shirt",
+   "colour": "mustard"
+  },
+  "trade_woodcutter_trousers_mustard": {
+   "slot": "legs",
+   "name": "Work trousers (mustard)",
+   "paint": "trade_woodcutter_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_woodcutter_trousers",
+   "colour": "mustard"
+  },
+  "trade_woodcutter_boots_mustard": {
+   "slot": "feet",
+   "name": "Work boots (mustard)",
+   "paint": "trade_woodcutter_mustard",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_woodcutter_boots",
+   "colour": "mustard"
+  },
+  "trade_groom_shirt": {
+   "slot": "chest",
+   "name": "Shirt and braces",
+   "paint": "trade_groom",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_groom_trousers": {
+   "slot": "legs",
+   "name": "Brown wool trousers",
+   "paint": "trade_groom",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_groom_boots": {
+   "slot": "feet",
+   "name": "Hobnail boots",
+   "paint": "trade_groom",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_groom_shirt_brown": {
+   "slot": "chest",
+   "name": "Shirt and braces (chestnut brown)",
+   "paint": "trade_groom_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_groom_shirt",
+   "colour": "brown"
+  },
+  "trade_groom_trousers_brown": {
+   "slot": "legs",
+   "name": "Brown wool trousers (chestnut brown)",
+   "paint": "trade_groom_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_groom_trousers",
+   "colour": "brown"
+  },
+  "trade_groom_boots_brown": {
+   "slot": "feet",
+   "name": "Hobnail boots (chestnut brown)",
+   "paint": "trade_groom_brown",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_groom_boots",
+   "colour": "brown"
+  },
+  "trade_groom_shirt_slate": {
+   "slot": "chest",
+   "name": "Shirt and braces (slate grey)",
+   "paint": "trade_groom_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_groom_shirt",
+   "colour": "slate"
+  },
+  "trade_groom_trousers_slate": {
+   "slot": "legs",
+   "name": "Brown wool trousers (slate grey)",
+   "paint": "trade_groom_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_groom_trousers",
+   "colour": "slate"
+  },
+  "trade_groom_boots_slate": {
+   "slot": "feet",
+   "name": "Hobnail boots (slate grey)",
+   "paint": "trade_groom_slate",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_groom_boots",
+   "colour": "slate"
+  },
+  "trade_tailor_waistcoat": {
+   "slot": "chest",
+   "name": "Tailor's waistcoat",
+   "paint": "trade_tailor",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_tailor_trousers": {
+   "slot": "legs",
+   "name": "Tailor's trousers",
+   "paint": "trade_tailor",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_tailor_shoes": {
+   "slot": "feet",
+   "name": "Polished shoes",
+   "paint": "trade_tailor",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_tailor_waistcoat_teal": {
+   "slot": "chest",
+   "name": "Tailor's waistcoat (teal)",
+   "paint": "trade_tailor_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_tailor_waistcoat",
+   "colour": "teal"
+  },
+  "trade_tailor_trousers_teal": {
+   "slot": "legs",
+   "name": "Tailor's trousers (teal)",
+   "paint": "trade_tailor_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_tailor_trousers",
+   "colour": "teal"
+  },
+  "trade_tailor_shoes_teal": {
+   "slot": "feet",
+   "name": "Polished shoes (teal)",
+   "paint": "trade_tailor_teal",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_tailor_shoes",
+   "colour": "teal"
+  },
+  "trade_tailor_waistcoat_navy": {
+   "slot": "chest",
+   "name": "Tailor's waistcoat (navy)",
+   "paint": "trade_tailor_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_tailor_waistcoat",
+   "colour": "navy"
+  },
+  "trade_tailor_trousers_navy": {
+   "slot": "legs",
+   "name": "Tailor's trousers (navy)",
+   "paint": "trade_tailor_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_tailor_trousers",
+   "colour": "navy"
+  },
+  "trade_tailor_shoes_navy": {
+   "slot": "feet",
+   "name": "Polished shoes (navy)",
+   "paint": "trade_tailor_navy",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_tailor_shoes",
+   "colour": "navy"
+  },
+  "trade_shepherd_jerkin": {
+   "slot": "chest",
+   "name": "Shepherd's jerkin",
+   "paint": "trade_shepherd",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_shepherd_gloves": {
+   "slot": "hands",
+   "name": "Leather gloves",
+   "paint": "trade_shepherd",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "trade_shepherd_trousers": {
+   "slot": "legs",
+   "name": "Corduroy trousers",
+   "paint": "trade_shepherd",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_shepherd_boots": {
+   "slot": "feet",
+   "name": "Laced ankle boots",
+   "paint": "trade_shepherd",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "trade_shepherd_jerkin_moss": {
+   "slot": "chest",
+   "name": "Shepherd's jerkin (moss green)",
+   "paint": "trade_shepherd_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_shepherd_jerkin",
+   "colour": "moss"
+  },
+  "trade_shepherd_gloves_moss": {
+   "slot": "hands",
+   "name": "Leather gloves (moss green)",
+   "paint": "trade_shepherd_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_shepherd_gloves",
+   "colour": "moss"
+  },
+  "trade_shepherd_trousers_moss": {
+   "slot": "legs",
+   "name": "Corduroy trousers (moss green)",
+   "paint": "trade_shepherd_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_shepherd_trousers",
+   "colour": "moss"
+  },
+  "trade_shepherd_boots_moss": {
+   "slot": "feet",
+   "name": "Laced ankle boots (moss green)",
+   "paint": "trade_shepherd_moss",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_shepherd_boots",
+   "colour": "moss"
+  },
+  "trade_shepherd_jerkin_rust": {
+   "slot": "chest",
+   "name": "Shepherd's jerkin (rust)",
+   "paint": "trade_shepherd_rust",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_shepherd_jerkin",
+   "colour": "rust"
+  },
+  "trade_shepherd_gloves_rust": {
+   "slot": "hands",
+   "name": "Leather gloves (rust)",
+   "paint": "trade_shepherd_rust",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_shepherd_gloves",
+   "colour": "rust"
+  },
+  "trade_shepherd_trousers_rust": {
+   "slot": "legs",
+   "name": "Corduroy trousers (rust)",
+   "paint": "trade_shepherd_rust",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_shepherd_trousers",
+   "colour": "rust"
+  },
+  "trade_shepherd_boots_rust": {
+   "slot": "feet",
+   "name": "Laced ankle boots (rust)",
+   "paint": "trade_shepherd_rust",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "trade_shepherd_boots",
+   "colour": "rust"
+  },
+  "town_tunic": {
+   "slot": "chest",
+   "name": "Wool tunic",
+   "paint": "town_tunic",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_tunic_hose": {
+   "slot": "legs",
+   "name": "Wool hose",
+   "paint": "town_tunic",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_turnshoes": {
+   "slot": "feet",
+   "name": "Turn-shoes",
+   "paint": "town_tunic",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_tunic_rust": {
+   "slot": "chest",
+   "name": "Wool tunic (rust)",
+   "paint": "town_tunic_rust",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_tunic",
+   "colour": "rust"
+  },
+  "town_tunic_hose_rust": {
+   "slot": "legs",
+   "name": "Wool hose (rust)",
+   "paint": "town_tunic_rust",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_tunic_hose",
+   "colour": "rust"
+  },
+  "town_turnshoes_rust": {
+   "slot": "feet",
+   "name": "Turn-shoes (rust)",
+   "paint": "town_tunic_rust",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_turnshoes",
+   "colour": "rust"
+  },
+  "town_tunic_denim": {
+   "slot": "chest",
+   "name": "Wool tunic (denim blue)",
+   "paint": "town_tunic_denim",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_tunic",
+   "colour": "denim"
+  },
+  "town_tunic_hose_denim": {
+   "slot": "legs",
+   "name": "Wool hose (denim blue)",
+   "paint": "town_tunic_denim",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_tunic_hose",
+   "colour": "denim"
+  },
+  "town_turnshoes_denim": {
+   "slot": "feet",
+   "name": "Turn-shoes (denim blue)",
+   "paint": "town_tunic_denim",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_turnshoes",
+   "colour": "denim"
+  },
+  "town_tunic_mustard": {
+   "slot": "chest",
+   "name": "Wool tunic (mustard)",
+   "paint": "town_tunic_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_tunic",
+   "colour": "mustard"
+  },
+  "town_tunic_hose_mustard": {
+   "slot": "legs",
+   "name": "Wool hose (mustard)",
+   "paint": "town_tunic_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_tunic_hose",
+   "colour": "mustard"
+  },
+  "town_turnshoes_mustard": {
+   "slot": "feet",
+   "name": "Turn-shoes (mustard)",
+   "paint": "town_tunic_mustard",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_turnshoes",
+   "colour": "mustard"
+  },
+  "town_kirtle": {
+   "slot": "chest",
+   "name": "Laced kirtle",
+   "paint": "town_kirtle",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_kirtle_shoes": {
+   "slot": "feet",
+   "name": "Brown shoes",
+   "paint": "town_kirtle",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_kirtle_forest": {
+   "slot": "chest",
+   "name": "Laced kirtle (forest green)",
+   "paint": "town_kirtle_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_kirtle",
+   "colour": "forest"
+  },
+  "town_kirtle_shoes_forest": {
+   "slot": "feet",
+   "name": "Brown shoes (forest green)",
+   "paint": "town_kirtle_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_kirtle_shoes",
+   "colour": "forest"
+  },
+  "town_kirtle_navy": {
+   "slot": "chest",
+   "name": "Laced kirtle (navy)",
+   "paint": "town_kirtle_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_kirtle",
+   "colour": "navy"
+  },
+  "town_kirtle_shoes_navy": {
+   "slot": "feet",
+   "name": "Brown shoes (navy)",
+   "paint": "town_kirtle_navy",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_kirtle_shoes",
+   "colour": "navy"
+  },
+  "town_kirtle_plum": {
+   "slot": "chest",
+   "name": "Laced kirtle (plum)",
+   "paint": "town_kirtle_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_kirtle",
+   "colour": "plum"
+  },
+  "town_kirtle_shoes_plum": {
+   "slot": "feet",
+   "name": "Brown shoes (plum)",
+   "paint": "town_kirtle_plum",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_kirtle_shoes",
+   "colour": "plum"
+  },
+  "town_bodice": {
+   "slot": "chest",
+   "name": "Bodice, skirt and shawl",
+   "paint": "town_bodice",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_bodice_shoes": {
+   "slot": "feet",
+   "name": "Low black shoes",
+   "paint": "town_bodice",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_bodice_moss": {
+   "slot": "chest",
+   "name": "Bodice, skirt and shawl (moss green)",
+   "paint": "town_bodice_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_bodice",
+   "colour": "moss"
+  },
+  "town_bodice_shoes_moss": {
+   "slot": "feet",
+   "name": "Low black shoes (moss green)",
+   "paint": "town_bodice_moss",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_bodice_shoes",
+   "colour": "moss"
+  },
+  "town_bodice_rose": {
+   "slot": "chest",
+   "name": "Bodice, skirt and shawl (rose)",
+   "paint": "town_bodice_rose",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_bodice",
+   "colour": "rose"
+  },
+  "town_bodice_shoes_rose": {
+   "slot": "feet",
+   "name": "Low black shoes (rose)",
+   "paint": "town_bodice_rose",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_bodice_shoes",
+   "colour": "rose"
+  },
+  "town_doublet": {
+   "slot": "chest",
+   "name": "Quilted doublet",
+   "paint": "town_doublet",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_breeches": {
+   "slot": "legs",
+   "name": "Breeches and stockings",
+   "paint": "town_doublet",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_buckle_shoes": {
+   "slot": "feet",
+   "name": "Buckled shoes",
+   "paint": "town_doublet",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_doublet_teal": {
+   "slot": "chest",
+   "name": "Quilted doublet (teal)",
+   "paint": "town_doublet_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_doublet",
+   "colour": "teal"
+  },
+  "town_breeches_teal": {
+   "slot": "legs",
+   "name": "Breeches and stockings (teal)",
+   "paint": "town_doublet_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_breeches",
+   "colour": "teal"
+  },
+  "town_buckle_shoes_teal": {
+   "slot": "feet",
+   "name": "Buckled shoes (teal)",
+   "paint": "town_doublet_teal",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_buckle_shoes",
+   "colour": "teal"
+  },
+  "town_doublet_red": {
+   "slot": "chest",
+   "name": "Quilted doublet (barn red)",
+   "paint": "town_doublet_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_doublet",
+   "colour": "red"
+  },
+  "town_breeches_red": {
+   "slot": "legs",
+   "name": "Breeches and stockings (barn red)",
+   "paint": "town_doublet_red",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_breeches",
+   "colour": "red"
+  },
+  "town_buckle_shoes_red": {
+   "slot": "feet",
+   "name": "Buckled shoes (barn red)",
+   "paint": "town_doublet_red",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_buckle_shoes",
+   "colour": "red"
+  },
+  "town_doublet_slate": {
+   "slot": "chest",
+   "name": "Quilted doublet (slate grey)",
+   "paint": "town_doublet_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_doublet",
+   "colour": "slate"
+  },
+  "town_breeches_slate": {
+   "slot": "legs",
+   "name": "Breeches and stockings (slate grey)",
+   "paint": "town_doublet_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_breeches",
+   "colour": "slate"
+  },
+  "town_buckle_shoes_slate": {
+   "slot": "feet",
+   "name": "Buckled shoes (slate grey)",
+   "paint": "town_doublet_slate",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_buckle_shoes",
+   "colour": "slate"
+  },
+  "town_longcoat": {
+   "slot": "chest",
+   "name": "Travelling coat",
+   "paint": "town_longcoat",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_longcoat_boots": {
+   "slot": "feet",
+   "name": "Tall black boots",
+   "paint": "town_longcoat",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04"
+  },
+  "town_longcoat_navy": {
+   "slot": "chest",
+   "name": "Travelling coat (navy)",
+   "paint": "town_longcoat_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_longcoat",
+   "colour": "navy"
+  },
+  "town_longcoat_boots_navy": {
+   "slot": "feet",
+   "name": "Tall black boots (navy)",
+   "paint": "town_longcoat_navy",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_longcoat_boots",
+   "colour": "navy"
+  },
+  "town_longcoat_forest": {
+   "slot": "chest",
+   "name": "Travelling coat (forest green)",
+   "paint": "town_longcoat_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_longcoat",
+   "colour": "forest"
+  },
+  "town_longcoat_boots_forest": {
+   "slot": "feet",
+   "name": "Tall black boots (forest green)",
+   "paint": "town_longcoat_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_longcoat_boots",
+   "colour": "forest"
+  },
+  "town_longcoat_charcoal": {
+   "slot": "chest",
+   "name": "Travelling coat (charcoal)",
+   "paint": "town_longcoat_charcoal",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_longcoat",
+   "colour": "charcoal"
+  },
+  "town_longcoat_boots_charcoal": {
+   "slot": "feet",
+   "name": "Tall black boots (charcoal)",
+   "paint": "town_longcoat_charcoal",
+   "material": "leather",
+   "trade": "clothes",
+   "tall": true,
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_longcoat_boots",
+   "colour": "charcoal"
+  },
+  "town_smockdress": {
+   "slot": "chest",
+   "name": "Linen smock dress",
+   "paint": "town_smockdress",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_sandals": {
+   "slot": "feet",
+   "name": "Leather sandals",
+   "paint": "town_smockdress",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_smockdress_sky": {
+   "slot": "chest",
+   "name": "Linen smock dress (sky blue)",
+   "paint": "town_smockdress_sky",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smockdress",
+   "colour": "sky"
+  },
+  "town_sandals_sky": {
+   "slot": "feet",
+   "name": "Leather sandals (sky blue)",
+   "paint": "town_smockdress_sky",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_sandals",
+   "colour": "sky"
+  },
+  "town_smockdress_rose": {
+   "slot": "chest",
+   "name": "Linen smock dress (rose)",
+   "paint": "town_smockdress_rose",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smockdress",
+   "colour": "rose"
+  },
+  "town_sandals_rose": {
+   "slot": "feet",
+   "name": "Leather sandals (rose)",
+   "paint": "town_smockdress_rose",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_sandals",
+   "colour": "rose"
+  },
+  "town_smockdress_sunflower": {
+   "slot": "chest",
+   "name": "Linen smock dress (sunflower)",
+   "paint": "town_smockdress_sunflower",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smockdress",
+   "colour": "sunflower"
+  },
+  "town_sandals_sunflower": {
+   "slot": "feet",
+   "name": "Leather sandals (sunflower)",
+   "paint": "town_smockdress_sunflower",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_sandals",
+   "colour": "sunflower"
+  },
+  "town_laced_shirt": {
+   "slot": "chest",
+   "name": "Laced shirt and vest",
+   "paint": "town_laced",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_legwraps": {
+   "slot": "legs",
+   "name": "Trousers and leg-wraps",
+   "paint": "town_laced",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_soft_shoes": {
+   "slot": "feet",
+   "name": "Soft shoes",
+   "paint": "town_laced",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_laced_shirt_rust": {
+   "slot": "chest",
+   "name": "Laced shirt and vest (rust)",
+   "paint": "town_laced_rust",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_laced_shirt",
+   "colour": "rust"
+  },
+  "town_legwraps_rust": {
+   "slot": "legs",
+   "name": "Trousers and leg-wraps (rust)",
+   "paint": "town_laced_rust",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_legwraps",
+   "colour": "rust"
+  },
+  "town_soft_shoes_rust": {
+   "slot": "feet",
+   "name": "Soft shoes (rust)",
+   "paint": "town_laced_rust",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_soft_shoes",
+   "colour": "rust"
+  },
+  "town_laced_shirt_navy": {
+   "slot": "chest",
+   "name": "Laced shirt and vest (navy)",
+   "paint": "town_laced_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_laced_shirt",
+   "colour": "navy"
+  },
+  "town_legwraps_navy": {
+   "slot": "legs",
+   "name": "Trousers and leg-wraps (navy)",
+   "paint": "town_laced_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_legwraps",
+   "colour": "navy"
+  },
+  "town_soft_shoes_navy": {
+   "slot": "feet",
+   "name": "Soft shoes (navy)",
+   "paint": "town_laced_navy",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_soft_shoes",
+   "colour": "navy"
+  },
+  "town_laced_shirt_plum": {
+   "slot": "chest",
+   "name": "Laced shirt and vest (plum)",
+   "paint": "town_laced_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_laced_shirt",
+   "colour": "plum"
+  },
+  "town_legwraps_plum": {
+   "slot": "legs",
+   "name": "Trousers and leg-wraps (plum)",
+   "paint": "town_laced_plum",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_legwraps",
+   "colour": "plum"
+  },
+  "town_soft_shoes_plum": {
+   "slot": "feet",
+   "name": "Soft shoes (plum)",
+   "paint": "town_laced_plum",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_soft_shoes",
+   "colour": "plum"
+  },
+  "town_furcoat": {
+   "slot": "chest",
+   "name": "Fur-trimmed tunic",
+   "paint": "town_furcoat",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "effect": "cold",
+   "round": "trades-2026-12-04"
+  },
+  "town_mittens": {
+   "slot": "hands",
+   "name": "Wool mittens",
+   "paint": "town_furcoat",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_winter_trousers": {
+   "slot": "legs",
+   "name": "Grey wool trousers",
+   "paint": "town_furcoat",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_fur_boots": {
+   "slot": "feet",
+   "name": "Fur-lined boots",
+   "paint": "town_furcoat",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_furcoat_navy": {
+   "slot": "chest",
+   "name": "Fur-trimmed tunic (navy)",
+   "paint": "town_furcoat_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "effect": "cold",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_furcoat",
+   "colour": "navy"
+  },
+  "town_mittens_navy": {
+   "slot": "hands",
+   "name": "Wool mittens (navy)",
+   "paint": "town_furcoat_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_mittens",
+   "colour": "navy"
+  },
+  "town_winter_trousers_navy": {
+   "slot": "legs",
+   "name": "Grey wool trousers (navy)",
+   "paint": "town_furcoat_navy",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_winter_trousers",
+   "colour": "navy"
+  },
+  "town_fur_boots_navy": {
+   "slot": "feet",
+   "name": "Fur-lined boots (navy)",
+   "paint": "town_furcoat_navy",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_fur_boots",
+   "colour": "navy"
+  },
+  "town_furcoat_forest": {
+   "slot": "chest",
+   "name": "Fur-trimmed tunic (forest green)",
+   "paint": "town_furcoat_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "effect": "cold",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_furcoat",
+   "colour": "forest"
+  },
+  "town_mittens_forest": {
+   "slot": "hands",
+   "name": "Wool mittens (forest green)",
+   "paint": "town_furcoat_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_mittens",
+   "colour": "forest"
+  },
+  "town_winter_trousers_forest": {
+   "slot": "legs",
+   "name": "Grey wool trousers (forest green)",
+   "paint": "town_furcoat_forest",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_winter_trousers",
+   "colour": "forest"
+  },
+  "town_fur_boots_forest": {
+   "slot": "feet",
+   "name": "Fur-lined boots (forest green)",
+   "paint": "town_furcoat_forest",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_fur_boots",
+   "colour": "forest"
+  },
+  "town_linen_shirt": {
+   "slot": "chest",
+   "name": "Linen shirt",
+   "paint": "town_linen",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_linen_trousers": {
+   "slot": "legs",
+   "name": "Grey work trousers",
+   "paint": "town_linen",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_linen_boots": {
+   "slot": "feet",
+   "name": "Work boots",
+   "paint": "town_linen",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_linen_shirt_brown": {
+   "slot": "chest",
+   "name": "Linen shirt (chestnut brown)",
+   "paint": "town_linen_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_linen_shirt",
+   "colour": "brown"
+  },
+  "town_linen_trousers_brown": {
+   "slot": "legs",
+   "name": "Grey work trousers (chestnut brown)",
+   "paint": "town_linen_brown",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_linen_trousers",
+   "colour": "brown"
+  },
+  "town_linen_boots_brown": {
+   "slot": "feet",
+   "name": "Work boots (chestnut brown)",
+   "paint": "town_linen_brown",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_linen_boots",
+   "colour": "brown"
+  },
+  "town_linen_shirt_moss": {
+   "slot": "chest",
+   "name": "Linen shirt (moss green)",
+   "paint": "town_linen_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_linen_shirt",
+   "colour": "moss"
+  },
+  "town_linen_trousers_moss": {
+   "slot": "legs",
+   "name": "Grey work trousers (moss green)",
+   "paint": "town_linen_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_linen_trousers",
+   "colour": "moss"
+  },
+  "town_linen_boots_moss": {
+   "slot": "feet",
+   "name": "Work boots (moss green)",
+   "paint": "town_linen_moss",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_linen_boots",
+   "colour": "moss"
+  },
+  "town_work_dress": {
+   "slot": "chest",
+   "name": "Wool work dress",
+   "paint": "town_workdress",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_dress_boots": {
+   "slot": "feet",
+   "name": "Ankle boots",
+   "paint": "town_workdress",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_work_dress_sky": {
+   "slot": "chest",
+   "name": "Wool work dress (sky blue)",
+   "paint": "town_workdress_sky",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_work_dress",
+   "colour": "sky"
+  },
+  "town_dress_boots_sky": {
+   "slot": "feet",
+   "name": "Ankle boots (sky blue)",
+   "paint": "town_workdress_sky",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_dress_boots",
+   "colour": "sky"
+  },
+  "town_work_dress_rose": {
+   "slot": "chest",
+   "name": "Wool work dress (rose)",
+   "paint": "town_workdress_rose",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_work_dress",
+   "colour": "rose"
+  },
+  "town_dress_boots_rose": {
+   "slot": "feet",
+   "name": "Ankle boots (rose)",
+   "paint": "town_workdress_rose",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_dress_boots",
+   "colour": "rose"
+  },
+  "town_feast_dress": {
+   "slot": "chest",
+   "name": "Feast-day dress",
+   "paint": "town_feastdress",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_feast_shoes": {
+   "slot": "feet",
+   "name": "Cream shoes",
+   "paint": "town_feastdress",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_feast_dress_sunflower": {
+   "slot": "chest",
+   "name": "Feast-day dress (sunflower)",
+   "paint": "town_feastdress_sunflower",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_feast_dress",
+   "colour": "sunflower"
+  },
+  "town_feast_shoes_sunflower": {
+   "slot": "feet",
+   "name": "Cream shoes (sunflower)",
+   "paint": "town_feastdress_sunflower",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_feast_shoes",
+   "colour": "sunflower"
+  },
+  "town_feast_dress_teal": {
+   "slot": "chest",
+   "name": "Feast-day dress (teal)",
+   "paint": "town_feastdress_teal",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "torso_lower",
+    "leg_upper_l",
+    "leg_upper_r",
+    "leg_lower_l",
+    "leg_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_feast_dress",
+   "colour": "teal"
+  },
+  "town_feast_shoes_teal": {
+   "slot": "feet",
+   "name": "Cream shoes (teal)",
+   "paint": "town_feastdress_teal",
+   "material": "leather",
+   "trade": "clothes",
+   "boxes": [
+    "foot_l",
+    "foot_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_feast_shoes",
+   "colour": "teal"
+  },
+  "town_jerkin": {
+   "slot": "chest",
+   "name": "Canvas jerkin",
+   "paint": "town_jerkin",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_jerkin_gloves": {
+   "slot": "hands",
+   "name": "Work gloves",
+   "paint": "town_jerkin",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_jerkin_trousers": {
+   "slot": "legs",
+   "name": "Corduroy trousers",
+   "paint": "town_jerkin",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_jerkin_boots": {
+   "slot": "feet",
+   "name": "Laced ankle boots",
+   "paint": "town_jerkin",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_jerkin_slate": {
+   "slot": "chest",
+   "name": "Canvas jerkin (slate grey)",
+   "paint": "town_jerkin_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_jerkin",
+   "colour": "slate"
+  },
+  "town_jerkin_gloves_slate": {
+   "slot": "hands",
+   "name": "Work gloves (slate grey)",
+   "paint": "town_jerkin_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_jerkin_gloves",
+   "colour": "slate"
+  },
+  "town_jerkin_trousers_slate": {
+   "slot": "legs",
+   "name": "Corduroy trousers (slate grey)",
+   "paint": "town_jerkin_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_jerkin_trousers",
+   "colour": "slate"
+  },
+  "town_jerkin_boots_slate": {
+   "slot": "feet",
+   "name": "Laced ankle boots (slate grey)",
+   "paint": "town_jerkin_slate",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_jerkin_boots",
+   "colour": "slate"
+  },
+  "town_jerkin_moss": {
+   "slot": "chest",
+   "name": "Canvas jerkin (moss green)",
+   "paint": "town_jerkin_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_jerkin",
+   "colour": "moss"
+  },
+  "town_jerkin_gloves_moss": {
+   "slot": "hands",
+   "name": "Work gloves (moss green)",
+   "paint": "town_jerkin_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "hand_l",
+    "hand_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_jerkin_gloves",
+   "colour": "moss"
+  },
+  "town_jerkin_trousers_moss": {
+   "slot": "legs",
+   "name": "Corduroy trousers (moss green)",
+   "paint": "town_jerkin_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_jerkin_trousers",
+   "colour": "moss"
+  },
+  "town_jerkin_boots_moss": {
+   "slot": "feet",
+   "name": "Laced ankle boots (moss green)",
+   "paint": "town_jerkin_moss",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_jerkin_boots",
+   "colour": "moss"
+  },
+  "town_plain_robe": {
+   "slot": "chest",
+   "name": "Plain wool robe",
+   "paint": "town_robe",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_robe_wraps": {
+   "slot": "hands",
+   "name": "Cloth hand-wraps",
+   "paint": "town_robe_legs",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_robe_leggings": {
+   "slot": "legs",
+   "name": "Leggings",
+   "paint": "town_robe_legs",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_robe_boots": {
+   "slot": "feet",
+   "name": "Soft boots",
+   "paint": "town_robe_legs",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_plain_robe_slate": {
+   "slot": "chest",
+   "name": "Plain wool robe (slate grey)",
+   "paint": "town_robe_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_plain_robe",
+   "colour": "slate"
+  },
+  "town_robe_wraps_slate": {
+   "slot": "hands",
+   "name": "Cloth hand-wraps (slate grey)",
+   "paint": "town_robe_legs_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_robe_wraps",
+   "colour": "slate"
+  },
+  "town_robe_leggings_slate": {
+   "slot": "legs",
+   "name": "Leggings (slate grey)",
+   "paint": "town_robe_legs_slate",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_robe_leggings",
+   "colour": "slate"
+  },
+  "town_robe_boots_slate": {
+   "slot": "feet",
+   "name": "Soft boots (slate grey)",
+   "paint": "town_robe_legs_slate",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_robe_boots",
+   "colour": "slate"
+  },
+  "town_plain_robe_moss": {
+   "slot": "chest",
+   "name": "Plain wool robe (moss green)",
+   "paint": "town_robe_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "geosets": [
+    "robe"
+   ],
+   "hides": [
+    "bootcuff_l",
+    "bootcuff_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_plain_robe",
+   "colour": "moss"
+  },
+  "town_robe_wraps_moss": {
+   "slot": "hands",
+   "name": "Cloth hand-wraps (moss green)",
+   "paint": "town_robe_legs_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_robe_wraps",
+   "colour": "moss"
+  },
+  "town_robe_leggings_moss": {
+   "slot": "legs",
+   "name": "Leggings (moss green)",
+   "paint": "town_robe_legs_moss",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_robe_leggings",
+   "colour": "moss"
+  },
+  "town_robe_boots_moss": {
+   "slot": "feet",
+   "name": "Soft boots (moss green)",
+   "paint": "town_robe_legs_moss",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_robe_boots",
+   "colour": "moss"
+  },
+  "town_smock": {
+   "slot": "chest",
+   "name": "Wool smock",
+   "paint": "town_smock",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04"
+  },
+  "town_smock_trousers": {
+   "slot": "legs",
+   "name": "Trousers with knee pads",
+   "paint": "town_smock",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_smock_boots": {
+   "slot": "feet",
+   "name": "Ankle boots",
+   "paint": "town_smock",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04"
+  },
+  "town_smock_denim": {
+   "slot": "chest",
+   "name": "Wool smock (denim blue)",
+   "paint": "town_smock_denim",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smock",
+   "colour": "denim"
+  },
+  "town_smock_trousers_denim": {
+   "slot": "legs",
+   "name": "Trousers with knee pads (denim blue)",
+   "paint": "town_smock_denim",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smock_trousers",
+   "colour": "denim"
+  },
+  "town_smock_boots_denim": {
+   "slot": "feet",
+   "name": "Ankle boots (denim blue)",
+   "paint": "town_smock_denim",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smock_boots",
+   "colour": "denim"
+  },
+  "town_smock_mustard": {
+   "slot": "chest",
+   "name": "Wool smock (mustard)",
+   "paint": "town_smock_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "boxes": [
+    "torso_upper",
+    "arm_upper_l",
+    "arm_upper_r",
+    "arm_lower_l",
+    "arm_lower_r"
+   ],
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smock",
+   "colour": "mustard"
+  },
+  "town_smock_trousers_mustard": {
+   "slot": "legs",
+   "name": "Trousers with knee pads (mustard)",
+   "paint": "town_smock_mustard",
+   "material": "cloth",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smock_trousers",
+   "colour": "mustard"
+  },
+  "town_smock_boots_mustard": {
+   "slot": "feet",
+   "name": "Ankle boots (mustard)",
+   "paint": "town_smock_mustard",
+   "material": "leather",
+   "trade": "clothes",
+   "round": "trades-2026-12-04",
+   "reskinOf": "town_smock_boots",
+   "colour": "mustard"
+  },
+  "hat_trade_smith": {
+   "slot": "head",
+   "name": "Smith's skullcap",
+   "attach": "hat_trade_smith",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_baker": {
+   "slot": "head",
+   "name": "Baker's cap",
+   "attach": "hat_trade_baker",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_cook": {
+   "slot": "head",
+   "name": "Cook's kerchief",
+   "attach": "hat_trade_cook",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_merchant": {
+   "slot": "head",
+   "name": "Merchant's hat",
+   "attach": "hat_trade_merchant",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_noble": {
+   "slot": "head",
+   "name": "Velvet beret",
+   "attach": "hat_trade_noble",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_scholar": {
+   "slot": "head",
+   "name": "Scholar's cap",
+   "attach": "hat_trade_scholar",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_bard": {
+   "slot": "head",
+   "name": "Minstrel's cap",
+   "attach": "hat_trade_bard",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_courier": {
+   "slot": "head",
+   "name": "Courier's cap",
+   "attach": "hat_trade_courier",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_sailor": {
+   "slot": "head",
+   "name": "Knitted cap",
+   "attach": "hat_trade_sailor",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_miner": {
+   "slot": "head",
+   "name": "Miner's cap",
+   "attach": "hat_trade_miner",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_hunter": {
+   "slot": "head",
+   "name": "Fur cap",
+   "attach": "hat_trade_hunter",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_priest": {
+   "slot": "head",
+   "name": "Priestly skullcap",
+   "attach": "hat_trade_priest",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_coif": {
+   "slot": "head",
+   "name": "Linen coif",
+   "attach": "hat_town_coif",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_headscarf": {
+   "slot": "head",
+   "name": "Headscarf",
+   "attach": "hat_town_headscarf",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_felt": {
+   "slot": "head",
+   "name": "Felt hat",
+   "attach": "hat_town_felt",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_chaperon": {
+   "slot": "head",
+   "name": "Rolled chaperon",
+   "attach": "hat_town_chaperon",
+   "hair": "under",
+   "trade": "hats",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_trade_sailor_teal": {
+   "slot": "head",
+   "name": "Knitted cap (sea green)",
+   "attach": "hat_trade_sailor_teal",
+   "trade": "hats",
+   "material": "cloth",
+   "hair": "under",
+   "round": "trades-2026-12-04"
+  },
+  "hood_trade_beggar": {
+   "slot": "head",
+   "name": "Ragged wool hood",
+   "attach": "hood_trade_beggar",
+   "trade": "hats",
+   "material": "cloth",
+   "hair": "hide",
+   "round": "trades-2026-12-04"
+  },
+  "hood_town_green": {
+   "slot": "head",
+   "name": "Green wool hood",
+   "attach": "hood_town_green",
+   "trade": "hats",
+   "material": "cloth",
+   "hair": "hide",
+   "round": "trades-2026-12-04"
+  },
+  "hood_town_russet": {
+   "slot": "head",
+   "name": "Russet wool hood",
+   "attach": "hood_town_russet",
+   "trade": "hats",
+   "material": "cloth",
+   "hair": "hide",
+   "round": "trades-2026-12-04"
+  },
+  "cloak_town_brown": {
+   "slot": "back",
+   "name": "Brown travelling cloak",
+   "attach": "cloak_town_brown",
+   "trade": "cloaks",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "cloak_town_blue": {
+   "slot": "back",
+   "name": "Blue hooded cloak",
+   "attach": "cloak_town_blue",
+   "trade": "cloaks",
+   "material": "cloth",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_felt_grey": {
+   "slot": "head",
+   "name": "Felt hat (grey)",
+   "attach": "hat_town_felt_grey",
+   "trade": "hats",
+   "material": "cloth",
+   "hair": "under",
+   "round": "trades-2026-12-04"
+  },
+  "hat_town_headscarf_red": {
+   "slot": "head",
+   "name": "Headscarf (red)",
+   "attach": "hat_town_headscarf_red",
+   "trade": "hats",
+   "material": "cloth",
+   "hair": "under",
+   "round": "trades-2026-12-04"
+  },
+  "tool_hammer": {
+   "slot": "mainhand",
+   "name": "Smith's hammer",
+   "attach": "tool_hammer",
+   "trade": "tools",
+   "tool": "hammer",
+   "round": "trades-2026-12-04"
+  },
+  "tool_pin": {
+   "slot": "mainhand",
+   "name": "Rolling pin",
+   "attach": "tool_pin",
+   "trade": "tools",
+   "tool": "pin",
+   "round": "trades-2026-12-04"
+  },
+  "tool_ladle": {
+   "slot": "mainhand",
+   "name": "Cook's ladle",
+   "attach": "tool_ladle",
+   "trade": "tools",
+   "tool": "ladle",
+   "round": "trades-2026-12-04"
+  },
+  "tool_quill": {
+   "slot": "mainhand",
+   "name": "Quill pen",
+   "attach": "tool_quill",
+   "trade": "tools",
+   "tool": "quill",
+   "round": "trades-2026-12-04"
+  },
+  "tool_lute": {
+   "slot": "mainhand",
+   "name": "Lute",
+   "attach": "tool_lute",
+   "trade": "tools",
+   "tool": "lute",
+   "round": "trades-2026-12-04"
+  },
+  "tool_pick": {
+   "slot": "mainhand",
+   "name": "Pickaxe",
+   "attach": "tool_pick",
+   "trade": "tools",
+   "tool": "pick",
+   "hold": "pole",
+   "round": "trades-2026-12-04"
+  },
+  "tool_net": {
+   "slot": "mainhand",
+   "name": "Landing net",
+   "attach": "tool_net",
+   "trade": "tools",
+   "tool": "net",
+   "hold": "pole",
+   "round": "trades-2026-12-04"
+  },
+  "tool_crook": {
+   "slot": "mainhand",
+   "name": "Shepherd's crook",
+   "attach": "tool_crook",
+   "trade": "tools",
+   "tool": "crook",
+   "hold": "pole",
+   "round": "trades-2026-12-04"
+  },
+  "tool_fork": {
+   "slot": "mainhand",
+   "name": "Pitchfork",
+   "attach": "tool_fork",
+   "trade": "tools",
+   "tool": "fork",
+   "hold": "pole",
+   "round": "trades-2026-12-04"
+  },
+  "tool_shears": {
+   "slot": "mainhand",
+   "name": "Tailor's shears",
+   "attach": "tool_shears",
+   "trade": "tools",
+   "tool": "shears",
+   "round": "trades-2026-12-04"
+  },
+  "tool_scroll": {
+   "slot": "mainhand",
+   "name": "Sealed letter",
+   "attach": "tool_scroll",
+   "trade": "tools",
+   "tool": "scroll",
+   "round": "trades-2026-12-04"
+  },
+  "tool_stick": {
+   "slot": "mainhand",
+   "name": "Walking stick",
+   "attach": "tool_stick",
+   "trade": "tools",
+   "tool": "stick",
+   "hold": "pole",
+   "round": "trades-2026-12-04"
+  },
+  "tool_basket": {
+   "slot": "mainhand",
+   "name": "Herb basket",
+   "attach": "tool_basket",
+   "trade": "tools",
+   "tool": "basket",
+   "round": "trades-2026-12-04"
   }
  },
  "sets": {
@@ -6957,6 +12145,795 @@
     "farm_coverall_gloves",
     "farm_coverall_legs",
     "farm_black_boots"
+   ]
+  },
+  "lanternwick": {
+   "name": "Lanternwick (cloth)",
+   "pilot": "cloth",
+   "type": "cloth",
+   "round": "armour-sets-4-2026-12-04",
+   "colours": "deep teal, warm amber, cream",
+   "motif": "lanterns and moths",
+   "items": [
+    "lanternwick_head",
+    "shoulders_lanternwick",
+    "robe_lanternwick",
+    "belt_lanternwick",
+    "bracers_lanternwick",
+    "hands_lanternwick",
+    "legs_lanternwick",
+    "feet_lanternwick",
+    "staff_oak"
+   ]
+  },
+  "duskhound": {
+   "name": "Duskhound (leather)",
+   "pilot": "leather",
+   "type": "leather",
+   "round": "armour-sets-4-2026-12-04",
+   "colours": "oxblood red-brown, charcoal black, bone white",
+   "motif": "hound heads and claw marks",
+   "items": [
+    "duskhound_head",
+    "shoulders_duskhound",
+    "chest_duskhound",
+    "belt_duskhound",
+    "bracers_duskhound",
+    "hands_duskhound",
+    "legs_duskhound",
+    "feet_duskhound",
+    "sword_arming"
+   ]
+  },
+  "hawkridge": {
+   "name": "Hawkridge (mail)",
+   "pilot": "mail",
+   "type": "mail",
+   "round": "armour-sets-4-2026-12-04",
+   "colours": "bright steel, wine red, brass",
+   "motif": "hawk feathers and spread wings",
+   "items": [
+    "hawkridge_head",
+    "shoulders_hawkridge",
+    "chest_hawkridge",
+    "belt_hawkridge",
+    "bracers_hawkridge",
+    "hands_hawkridge",
+    "legs_hawkridge",
+    "feet_hawkridge",
+    "sword_arming"
+   ]
+  },
+  "ironoak": {
+   "name": "Ironoak (plate)",
+   "pilot": "plate",
+   "type": "plate",
+   "round": "armour-sets-4-2026-12-04",
+   "colours": "blackened steel, bronze, forest green",
+   "motif": "oak leaves and acorns",
+   "items": [
+    "ironoak_head",
+    "shoulders_ironoak",
+    "chest_ironoak",
+    "belt_ironoak",
+    "bracers_ironoak",
+    "hands_ironoak",
+    "legs_ironoak",
+    "feet_ironoak",
+    "sword_arming",
+    "shield_heater"
+   ]
+  },
+  "trade_smith": {
+   "name": "Blacksmith",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:smith",
+    "job:mechanic",
+    "word:forge",
+    "word:smithy",
+    "word:anvil"
+   ],
+   "items": [
+    "trade_smith_apron",
+    "trade_smith_trousers",
+    "trade_smith_boots",
+    "hat_trade_smith",
+    "tool_hammer"
+   ]
+  },
+  "trade_baker": {
+   "name": "Baker",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "word:bake",
+    "word:baker",
+    "word:bakery",
+    "word:bread",
+    "word:mill"
+   ],
+   "items": [
+    "trade_baker_shirt",
+    "trade_baker_trousers",
+    "trade_baker_shoes",
+    "hat_trade_baker",
+    "tool_pin"
+   ]
+  },
+  "trade_cook": {
+   "name": "Cook",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:innkeeper",
+    "word:kitchen",
+    "word:cook",
+    "word:tavern"
+   ],
+   "items": [
+    "trade_cook_tunic",
+    "trade_cook_apron",
+    "trade_cook_shoes",
+    "hat_trade_cook",
+    "tool_ladle"
+   ]
+  },
+  "trade_merchant": {
+   "name": "Merchant",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:trader",
+    "job:shopkeeper",
+    "word:market",
+    "word:merchant",
+    "word:trade",
+    "word:shop",
+    "word:store"
+   ],
+   "items": [
+    "trade_merchant_doublet",
+    "trade_merchant_hose",
+    "trade_merchant_boots",
+    "hat_trade_merchant",
+    "wpn_tome_folio"
+   ]
+  },
+  "trade_noble": {
+   "name": "Noble (doublet)",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "word:manor",
+    "word:hall",
+    "word:keep",
+    "word:castle",
+    "word:noble",
+    "role:elder"
+   ],
+   "items": [
+    "trade_noble_doublet",
+    "trade_noble_hose",
+    "trade_noble_boots",
+    "hat_trade_noble"
+   ]
+  },
+  "trade_noblegown": {
+   "name": "Noble (gown)",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "word:manor",
+    "word:hall",
+    "word:keep",
+    "word:castle",
+    "word:noble",
+    "role:elder"
+   ],
+   "items": [
+    "trade_noble_gown",
+    "trade_noble_slippers",
+    "hat_trade_noble"
+   ]
+  },
+  "trade_scholar": {
+   "name": "Scholar",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:clerk",
+    "word:library",
+    "word:school",
+    "word:archive",
+    "word:scribe",
+    "word:hall"
+   ],
+   "items": [
+    "trade_scholar_gown",
+    "trade_scholar_shoes",
+    "hat_trade_scholar",
+    "tool_quill",
+    "wpn_tome_codex"
+   ]
+  },
+  "trade_bard": {
+   "name": "Bard",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "word:theatre",
+    "word:stage",
+    "word:bard",
+    "word:inn",
+    "word:saloon"
+   ],
+   "items": [
+    "trade_bard_doublet",
+    "trade_bard_hose",
+    "trade_bard_boots",
+    "hat_trade_bard",
+    "tool_lute"
+   ]
+  },
+  "trade_sailor": {
+   "name": "Sailor",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "word:dock",
+    "word:harbour",
+    "word:harbor",
+    "word:pier",
+    "word:quay",
+    "word:ship",
+    "word:warehouse"
+   ],
+   "items": [
+    "trade_sailor_shirt",
+    "trade_sailor_breeches",
+    "trade_sailor_shoes",
+    "hat_trade_sailor"
+   ]
+  },
+  "trade_miner": {
+   "name": "Miner",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:labourer",
+    "word:mine",
+    "word:quarry",
+    "word:pit"
+   ],
+   "items": [
+    "trade_miner_tunic",
+    "trade_miner_gloves",
+    "trade_miner_trousers",
+    "trade_miner_boots",
+    "belt_farm_tool",
+    "hat_trade_miner",
+    "tool_pick",
+    "wpn_lantern_tinwork"
+   ]
+  },
+  "trade_hunter": {
+   "name": "Hunter",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "word:hunt",
+    "word:trap",
+    "word:lodge",
+    "word:tannery",
+    "word:furrier"
+   ],
+   "items": [
+    "trade_hunter_jerkin",
+    "trade_hunter_trousers",
+    "trade_hunter_boots",
+    "belt_farm_leather",
+    "hat_trade_hunter",
+    "wpn_bow_yew",
+    "wpn_quiver_hunt"
+   ]
+  },
+  "trade_guard": {
+   "name": "Town guard",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:guard",
+    "job:watch",
+    "word:barracks",
+    "word:tower",
+    "word:gate",
+    "word:watch"
+   ],
+   "items": [
+    "trade_guard_gambeson",
+    "trade_guard_gloves",
+    "trade_guard_trousers",
+    "trade_guard_boots",
+    "belt_farm_leather",
+    "helm_kettle",
+    "wpn_spear_ashleaf"
+   ]
+  },
+  "trade_courier": {
+   "name": "Courier",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "word:post",
+    "word:mail",
+    "word:courier",
+    "word:notice"
+   ],
+   "items": [
+    "trade_courier_tunic",
+    "trade_courier_trousers",
+    "trade_courier_boots",
+    "belt_farm_leather",
+    "hat_trade_courier",
+    "tool_scroll"
+   ]
+  },
+  "trade_beggar": {
+   "name": "Vagabond",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:labourer",
+    "word:alley",
+    "word:gate"
+   ],
+   "items": [
+    "trade_beggar_tunic",
+    "trade_beggar_trousers",
+    "trade_beggar_wraps",
+    "hood_trade_beggar",
+    "tool_stick"
+   ]
+  },
+  "trade_innkeeper": {
+   "name": "Innkeeper",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:innkeeper",
+    "word:inn",
+    "word:saloon",
+    "word:tavern"
+   ],
+   "reskinOf": "farm_apron",
+   "items": [
+    "trade_innkeeper_apron",
+    "trade_innkeeper_trousers",
+    "trade_innkeeper_boots",
+    "hat_trade_cook"
+   ]
+  },
+  "trade_priest": {
+   "name": "Priest",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:priest",
+    "word:chapel",
+    "word:shrine",
+    "word:temple",
+    "word:church"
+   ],
+   "reskinOf": "sunmantle_robe",
+   "items": [
+    "trade_priest_robe",
+    "trade_priest_hands",
+    "trade_priest_legs",
+    "trade_priest_shoes",
+    "hat_trade_priest",
+    "wpn_tome_codex"
+   ]
+  },
+  "trade_monk": {
+   "name": "Monk",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:priest",
+    "word:abbey",
+    "word:chapel",
+    "word:monastery"
+   ],
+   "reskinOf": "pilgrim_robe_wool",
+   "items": [
+    "trade_monk_robe",
+    "trade_monk_hands",
+    "trade_monk_legs",
+    "trade_monk_shoes",
+    "hood_pilgrim",
+    "wpn_tome_folio"
+   ]
+  },
+  "trade_healer": {
+   "name": "Herbalist",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:healer",
+    "word:clinic",
+    "word:healer",
+    "word:herb",
+    "word:apothecary",
+    "word:garden"
+   ],
+   "reskinOf": "farm_smock",
+   "items": [
+    "trade_healer_smock",
+    "trade_healer_gloves",
+    "trade_healer_trousers",
+    "trade_healer_boots",
+    "hat_town_headscarf",
+    "tool_basket"
+   ]
+  },
+  "trade_fisher": {
+   "name": "Fisher",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:labourer",
+    "word:fish",
+    "word:pond",
+    "word:river",
+    "word:dock",
+    "word:harbour"
+   ],
+   "reskinOf": "farm_sweater",
+   "items": [
+    "trade_fisher_sweater",
+    "trade_fisher_trousers",
+    "trade_fisher_boots",
+    "hat_trade_sailor_teal",
+    "tool_net"
+   ]
+  },
+  "trade_woodcutter": {
+   "name": "Woodcutter",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:carpenter",
+    "role:labourer",
+    "word:lumber",
+    "word:saw",
+    "word:wood",
+    "word:mill"
+   ],
+   "reskinOf": "farm_flannel",
+   "items": [
+    "trade_woodcutter_shirt",
+    "trade_woodcutter_trousers",
+    "trade_woodcutter_boots",
+    "belt_farm_leather",
+    "hat_farm_beanie",
+    "tool_axe"
+   ]
+  },
+  "trade_groom": {
+   "name": "Stablehand",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:groom",
+    "word:stable",
+    "word:barn",
+    "word:paddock"
+   ],
+   "reskinOf": "farm_braces",
+   "items": [
+    "trade_groom_shirt",
+    "trade_groom_trousers",
+    "trade_groom_boots",
+    "hat_farm_flatcap",
+    "tool_fork"
+   ]
+  },
+  "trade_tailor": {
+   "name": "Tailor",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:shopkeeper",
+    "word:tailor",
+    "word:cloth",
+    "word:weaver",
+    "word:draper",
+    "word:loom"
+   ],
+   "reskinOf": "farm_waistcoat",
+   "items": [
+    "trade_tailor_waistcoat",
+    "trade_tailor_trousers",
+    "trade_tailor_shoes",
+    "glasses_half",
+    "tool_shears"
+   ]
+  },
+  "trade_shepherd": {
+   "name": "Shepherd",
+   "category": "trade",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "job:farmer",
+    "role:labourer",
+    "word:farm",
+    "word:field",
+    "word:pasture",
+    "word:pen",
+    "word:fold"
+   ],
+   "reskinOf": "farm_jerkin",
+   "items": [
+    "trade_shepherd_jerkin",
+    "trade_shepherd_gloves",
+    "trade_shepherd_trousers",
+    "trade_shepherd_boots",
+    "hat_farm_straw",
+    "tool_crook"
+   ]
+  },
+  "town_tunic": {
+   "name": "Belted wool tunic",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:labourer",
+    "role:child"
+   ],
+   "items": [
+    "town_tunic",
+    "town_tunic_hose",
+    "town_turnshoes",
+    "belt_farm_leather",
+    "hat_town_coif"
+   ]
+  },
+  "town_kirtle": {
+   "name": "Laced kirtle",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:elder"
+   ],
+   "items": [
+    "town_kirtle",
+    "town_kirtle_shoes",
+    "hat_town_headscarf"
+   ]
+  },
+  "town_bodice": {
+   "name": "Blouse, bodice and skirt",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager"
+   ],
+   "items": [
+    "town_bodice",
+    "town_bodice_shoes"
+   ]
+  },
+  "town_doublet": {
+   "name": "Quilted doublet",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:elder"
+   ],
+   "items": [
+    "town_doublet",
+    "town_breeches",
+    "town_buckle_shoes",
+    "belt_farm_leather",
+    "hat_town_felt"
+   ]
+  },
+  "town_longcoat": {
+   "name": "Travelling coat",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:elder"
+   ],
+   "items": [
+    "town_longcoat",
+    "town_longcoat_boots",
+    "hat_town_felt"
+   ]
+  },
+  "town_smockdress": {
+   "name": "Linen smock dress",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:child"
+   ],
+   "items": [
+    "town_smockdress",
+    "town_sandals",
+    "hat_town_headscarf"
+   ]
+  },
+  "town_laced": {
+   "name": "Laced shirt and vest",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:labourer"
+   ],
+   "items": [
+    "town_laced_shirt",
+    "town_legwraps",
+    "town_soft_shoes",
+    "belt_farm_leather",
+    "hat_town_chaperon"
+   ]
+  },
+  "town_furcoat": {
+   "name": "Fur-trimmed winter tunic",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:elder"
+   ],
+   "items": [
+    "town_furcoat",
+    "town_mittens",
+    "town_winter_trousers",
+    "town_fur_boots",
+    "hat_trade_hunter"
+   ]
+  },
+  "town_linen": {
+   "name": "Linen shirt and trousers",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:labourer",
+    "role:villager",
+    "role:child"
+   ],
+   "reskinOf": "farm_linen",
+   "items": [
+    "town_linen_shirt",
+    "town_linen_trousers",
+    "town_linen_boots",
+    "belt_farm_leather",
+    "hat_town_coif"
+   ]
+  },
+  "town_workdress": {
+   "name": "Wool work dress",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:labourer",
+    "role:elder"
+   ],
+   "reskinOf": "farm_workdress",
+   "items": [
+    "town_work_dress",
+    "town_dress_boots",
+    "hat_town_headscarf"
+   ]
+  },
+  "town_feastdress": {
+   "name": "Feast-day dress",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:villager",
+    "role:child"
+   ],
+   "reskinOf": "farm_sunday",
+   "items": [
+    "town_feast_dress",
+    "town_feast_shoes"
+   ]
+  },
+  "town_jerkin": {
+   "name": "Canvas jerkin",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:labourer"
+   ],
+   "reskinOf": "farm_jerkin",
+   "items": [
+    "town_jerkin",
+    "town_jerkin_gloves",
+    "town_jerkin_trousers",
+    "town_jerkin_boots",
+    "belt_farm_tool",
+    "hat_farm_flatcap"
+   ]
+  },
+  "town_robe": {
+   "name": "Plain wool robe",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:elder"
+   ],
+   "reskinOf": "wayfarer_robe",
+   "items": [
+    "town_plain_robe",
+    "town_robe_wraps",
+    "town_robe_leggings",
+    "town_robe_boots"
+   ]
+  },
+  "town_smock": {
+   "name": "Gardener's smock",
+   "category": "town",
+   "type": "cloth",
+   "round": "trades-2026-12-04",
+   "roles": [
+    "role:labourer",
+    "role:villager"
+   ],
+   "reskinOf": "farm_smock",
+   "items": [
+    "town_smock",
+    "town_smock_trousers",
+    "town_smock_boots",
+    "hat_farm_straw"
    ]
   }
  }

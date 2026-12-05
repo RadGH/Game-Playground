@@ -85,7 +85,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `dungeonkit/` | Dungeon Kit with seeded layouts, gates, objectives, lifts and platforms. Tile-accurate dressed dungeons (Sunken Keep, Glowroot Caverns, Ashfang's Lair, Catacombs, Blackpine) in 3D and plan view. |
 | `vehiclekit/` | Vehicle Kit (2026-12-02, Larkfield round 3): era vehicles built in code on one painted atlas (bicycle, hatchback, pickup, jeep, box truck, tractor open / cab, two trailers, 8 tractor attachments), paint swaps + mud, seat / hitch / mount / pet / crate sockets, review page |
 | `waterkit/` | Water Kit (2026-12-04, K9): lakes, ponds, flowing rivers, seas, puddles; 21 styles (Biome Kit river styles + its own) by biome; depth colour, foam, flow, rain rings, fake sky reflection; height / depth / wade / swim queries, splashes, floating things; Low/Medium/High; used by the Biome Kit rivers and Oathwild |
-| `planetkit/` | Planet Kit (2026-12-04, M2): Tellmor (600 km) + moon Ossel, seamless from 2 m to orbit (cube-sphere morphing LOD, floating origin, log depth, Biome Kit biome colours, air, clouds, stars) + a painted skyship: arcade flight blending into real orbits, the moon's pull inside its sphere, take-off/landing on both, autopilot to the moon, time speed-up, 30-minute day; PLAN.md M3–M6 |
+| `planetkit/` | Planet Kit (2026-12-04, M3): Tellmor (600 km) + moon Ossel, seamless from 2 m to orbit; a painted skyship (arcade air → real orbits, moon landing, floats on the sea); a planet pass of rivers / towns / roads carved into the ground; Biome Kit + Tree Kit forests, rocks, grass, Fauna Kit animals near, crowns further out; House Kit towns near, blocks mid, night lights from orbit; PLAN.md M4–M6 |
 
 ## Prototypes (games)
 
@@ -107,6 +107,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `prototypes/wyrmroad/` | Side-scrolling 3D beat 'em up, Chibi 2.6, story + gear, co-op 1–4 local/online, own server 8640/8641 | live |
 | `prototypes/oathwild/` | Third-person co-op open-world RPG, own server 8660/8661; tools: `editor/` (map editor), with `housekit/`, `treekit/`, `worldbuild/` (README "Tools") | live |
 | `prototypes/larkfield/` | Farming life-sim in one valley, Tabard people in the Biome Styles pixel-art look, 1–4 co-op later (plan in docs/PLAN.md) | round 0 (scaffold + contracts) |
+| `prototypes/fellhost/` | Open-world army game: hundreds of Tabard soldiers in three render tiers (full / baked VAT instanced / cards), Oathwild hero + chain lightning, dragons (plan in docs/PLAN.md) | M0 army tech |
 | `prototypes/tinyrts/` | Symlink to its own repo `~/claude/tinyrts` — commit THERE; keep its `master` green (stable serves it) | playable |
 | `prototypes/lanternfall/` | Side-scrolling pixel action RPG (`docs/HANDOFF.md` = remaining work) | playable |
 | `prototypes/bannerline/` | Lockstep RTS of game modes (lane wars, hunters vs farmers) | abandoned (owner 2026-11-30) |

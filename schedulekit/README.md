@@ -95,6 +95,28 @@ Oddhaven's people are a needs-driven sim (`js/sim/people.js`: utility choices at
 3. **Places:** its `places.js` slots and hours map to kit lots / anchors (`openAt` has the same past-midnight rule as its `inWindow`), so `life.isOpen` / `life.staffed` can back its "who is at work" UI.
 4. Keep its own detail levels (they are the same idea as the kit's near / far split) and its save format (the kit stores nothing).
 
+## Clothes by job (2026-12-04, Tabard O6)
+
+Townsfolk wear what their job needs: Tabard's **town & trades wardrobe** (`avatar-3d/tabard/js/trades.js`, table
+`avatar-3d/tabard/data/trades.json`) maps every kit job and resident role to outfits — 23 trades (smith in a leather apron,
+baker in white, innkeeper, cook, merchant, noble, priest, monk, scholar, herbalist, bard, sailor, fisher, miner, hunter,
+woodcutter, stablehand, tailor, shepherd, town guard, courier, vagabond) and 14 everyday town outfits — each in a few colours.
+
+```js
+import { loadTrades, dressFor } from '<playground>/avatar-3d/tabard/js/trades.js';
+const W = await loadTrades(), D = await loadTabardData();
+const d = dressFor(person.npc, W, D.items, { sex: 'female' });   // { outfit, name, colour, items, why }
+createTabard({ body: 'female', items: d.items, … });
+```
+
+How it picks: the **job** first (smith → Blacksmith, guard / watch → Town guard, priest → Priest or Monk), narrowed by a **word in
+the work place's name** (a shopkeeper at the Bakery dresses as a baker, at the Tailor's as a tailor; a trader at a fish stall
+as a fisher), else the **resident role** (villager → tunics, kirtles, doublets, dresses; labourer → work clothes and the
+labouring trades; elder → coats, robes, fine clothes; child → simple town clothes on the same adult bodies). One of the
+matches and one of its colours by the person's seed — same person, same clothes on every machine, nothing to send. Dresses go
+to women when the game gives the body's sex. `tools: false` leaves the hands empty. The review page names it in the person
+card ("wears Blacksmith (charcoal)"). Splat Town and Oathwild's townsfolk use it. Test: `tests/dress.test.mjs`.
+
 ## The review page
 
 `schedulekit/` — a settlement from above (2D, cheap on phones): roads, buildings, work places marked, every anchor, patrol lines; people as dots coloured by what they are doing (work gold, meals orange, chatting / market / play pink, errands / shopping teal, walking blue with a heading tick); a number at a door = how many are inside; the dashed ring is the detail zone (Crowd Kit inside it, plan-placed outside). **Time** slider, speed (pause, walking pace, 10×, 60×, 300×), day of the week; **Town**: place (four presets), 50 / 100 / 200 people, weather, season, seed, and the checks; **People**: everyone with what they are doing now, search ("smith", "trader", "child"), tap to follow — their whole day with the current block marked and today's walks drawn; **Places**: hours, open / shut, staffed, how many are there. Drag to pan, wheel or pinch to zoom.

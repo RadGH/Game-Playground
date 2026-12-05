@@ -104,9 +104,33 @@ export function makePlanetGen(body) {
       }
       res[k] = H;
     }
+    if (features) { const q = [x, y, z]; const rv = features.riverNear(q), tw = features.townNear(q); if (rv || tw) { res[0] = carve(res[0], h, rv, tw); res[1] = carve(res[1], h2, rv, tw); } }
     out[0] = res[0]; out[1] = res[1]; out[2] = res[2];
     return out;
   }
+
+  // ---- the planet pass carved in (PLAN.md §2.3): river channels and their valleys, towns' ground eased level.
+  // A function of (direction, spacing) only, like everything above, so patches still morph exactly into their parents.
+  let features = null;
+  function carve(H, s, rv, tw) {
+    if (tw && tw.d < tw.town.radius * 1.5) {
+      // keep half the relief under a town (houses stand on plinths and steps for the rest — lessons rule 76c)
+      const f = 0.5 * smooth(tw.town.radius * 1.5, tw.town.radius * 0.75, tw.d);
+      H += (tw.town.base - H) * f;
+    }
+    if (rv) {
+      const half = rv.width / 2, eff = Math.max(half, s * 0.75), L = rv.surface;
+      const valley = Math.min(560, rv.width * 3 + 120 + Math.max(0, H - L) * 1.5);
+      if (rv.d < valley) {
+        const bank = L + 0.6, bed = L - rv.depth * (half / eff);
+        if (rv.d < eff) H = bed + (bank - bed) * smooth(0, eff, rv.d);
+        else H = bank + (H - bank) * smooth(eff, valley, rv.d);
+      }
+    }
+    return H;
+  }
+  /** Hand the generator the planet pass (rivers, towns, roads): from then on heights and colours include them. */
+  function setFeatures(f) { features = f; cache.clear(); }
 
   const tmp3 = [0, 0, 0];
   function heightAt(d, spacing = 0.5) { heights(d[0], d[1], d[2], spacing, tmp3); return tmp3[0]; }
@@ -160,7 +184,7 @@ export function makePlanetGen(body) {
     return c;
   }
   /** Ground colour at a direction, given its broad height (out[2] of heights). Sea floor gets a sand / silt colour. */
-  function colorAt(x, y, z, broad, out = [0, 0, 0]) {
+  function colorAt(x, y, z, broad, out = [0, 0, 0], spacing = 1) {
     if (broad <= 0) { out[0] = 0.62; out[1] = 0.58; out[2] = 0.45; return out; }
     const id = biomeOf(climate(x, y, z, broad));
     const c = biomeColour(id);
@@ -169,7 +193,27 @@ export function makePlanetGen(body) {
     const v = nTint(px / 60, py / 60, pz / 60) * 0.6 + nTint(px / 25, py / 25, pz / 25) * 0.4;
     const k = 1 + v * 0.11;
     out[0] = clamp01(c[0] * k * (1 + v * 0.03)); out[1] = clamp01(c[1] * k); out[2] = clamp01(c[2] * k * (1 - v * 0.03));
+    if (features) tint(x, y, z, spacing, out);
     return out;
   }
-  return { body, R, heights, heightAt, climate, biomeAt, biomeOf, colorAt, kind: 'planet' };
+  /** Rivers, roads and towns in the far ground colour, by how much of a vertex's footprint (spacing) they cover:
+   *  a 40 m river is a line from 20 km, a faint thread from orbit; a town is its roofs and lanes, drawn a little
+   *  bigger than it is (owner 2026-12-04: "a slight daytime exaggeration"). */
+  function tint(x, y, z, spacing, out) {
+    const q = [x, y, z];
+    const tw = features.townNear(q);
+    if (tw) {
+      const r = tw.town.radius * 1.6;
+      if (tw.d < r) { const f = 0.62 * (1 - smooth(r * 0.55, r, tw.d)); out[0] += (0.56 - out[0]) * f; out[1] += (0.38 - out[1]) * f; out[2] += (0.3 - out[2]) * f; }
+    }
+    const rd = features.roadNear(q);
+    if (rd) { const w = rd.width + 2; const cov = Math.min(1, w / spacing) * (1 - smooth(w / 2, w / 2 + spacing, rd.d)); if (cov > 0) { const f = cov * 0.75; out[0] += (0.55 - out[0]) * f; out[1] += (0.47 - out[1]) * f; out[2] += (0.35 - out[2]) * f; } }
+    const rv = features.riverNear(q);
+    if (rv) {
+      const w = rv.width;
+      const cov = Math.min(1, w / spacing) * (1 - smooth(w / 2, w / 2 + spacing, rv.d));
+      if (cov > 0) { const f = cov * 0.9; out[0] += (0.16 - out[0]) * f; out[1] += (0.3 - out[1]) * f; out[2] += (0.34 - out[2]) * f; }
+    }
+  }
+  return { body, R, heights, heightAt, climate, biomeAt, biomeOf, colorAt, setFeatures, get features() { return features; }, kind: 'planet' };
 }

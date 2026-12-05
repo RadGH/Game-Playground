@@ -16,8 +16,8 @@ colours for the coming water kit, bank plants and stones, shallows) on the Biome
 "Rocks" and "Rivers".
 **Play:** http://localhost:8401/biomekit/ (dev; on a phone http://192.168.1.111:8401/biomekit/) — views Biomes ·
 Rocks & props · Rock sets · Region. Rivers: http://localhost:8401/biome-styles/?river=auto (River card).
-**Next:** the owner looks at the views and says which biomes, rocks and river styles look right; the shared water kit
-(K9) draws the water surface from `riverWater(style)`; the Net Kit's rivers take `planRiverBank` for their banks; then the
+**Next:** the owner looks at the views and says which biomes, rocks and river styles look right; the shared Water Kit
+(K9, `waterkit/`) now draws the water surface from the same style; the Net Kit's rivers take `planRiverBank` for their banks; then the
 World Forge / World Build hookup (below). The
 farming game: take `forecast` / `weatherAt` / `farmDay` as they are (pure, server-safe) and draw its own 2D weather
 from `sceneTargets`.
@@ -288,8 +288,9 @@ const bank = planRiverBank({ biome: 'meadow', path, width: 9, seed, groundAt: R.
 
 Zones across the river: `water` (slack water by the bank, floating), `shallows` (standing in shallow water), `edge` (the
 water line ±1 m), `bank` (up to the bank's width). Rocks wear the biome's painted stone. `buildRiverPreview` draws the
-bank + bed ribbon (painted, wet and dark at the water line, fading into the land), the decorations and a STAND-IN water
-surface coloured from the style (K9 replaces it). Biome Styles' **River** card (`?river=auto|<style>`) shows each one;
+bank + bed ribbon (painted, wet and dark at the water line, fading into the land), the decorations and the water, drawn by
+the Water Kit (`waterkit/`, K9 2026-12-04: the flat stand-in is gone — flowing ripples, white water round the stones in
+the shallows, rain rings; `view.water` answers `waterAt` / `inWater`). Biome Styles' **River** card (`?river=auto|<style>`) shows each one;
 with a river the page gets a **River** view (above the water, looking down and along it). Pictures in `shots/rivers/`
 (`tests/river-shots.mjs`: River view + overlook on desktop, River view on a phone, every style).
 
@@ -427,8 +428,8 @@ Before / after pictures of each fix: `shots/before-r2/` (round 1) and `shots/` (
   (or the trunk's two ends) from its plan so a chain of circles can follow it.
 - **Our own tree mixes are lent to the Tree Kit's planner** (`plan.js treesFor`: a row added to its biome table and
   removed right after the one call). Cleaner: the Tree Kit's `planBiome` could accept a mix object (a Tree Kit change).
-- **Floating sky islands** (the sky meadow is on the ground for now), **water** (lakes, rivers, tide pools as real water)
-  — the shared water kit (K9); river STYLES are in (K8).
+- **Floating sky islands** (the sky meadow is on the ground for now); lakes and tide pools placed BY a biome plan (the
+  Water Kit draws them — `styleFor('lake', biome)` — but no biome plan places one yet).
 - Weather per biome is in (2026-12-01); **ash fall** (volcanic) and a **heat shimmer** distortion
   (heatwave is warm light + haze only) are not.
 - **Fantasy leaf colours** (blighted purple leaves, frost-blue needles): the Tree Kit's `makeForest(species)` override

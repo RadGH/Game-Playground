@@ -15,7 +15,7 @@
 // towards it over the far part of their own range (morphRange), reaching it exactly at the distance where the parent
 // would take over — so a split or a merge never changes the picture. A patch splits only when all four children are
 // built; until then the parent keeps drawing (no holes, ever). Patches entirely behind the horizon are left out.
-import { faceDir, cubePoint, cubeToFace, nodeRect, nodeSize, nodeKey, parseKey } from './sphere.js';
+import { FACES, faceDir, cubePoint, cubeToFace, nodeRect, nodeSize, nodeKey, parseKey } from './sphere.js';
 
 /** A patch as one number (fast map keys): level, face, row, column. Exact up to level 20. */
 const nk = (f, level, i, j) => ((level * 6 + f) * 1048576 + j) * 1048576 + i;
@@ -71,9 +71,21 @@ export function createLod(R, { K = 3, maxLevel = 16, occluder = R, hMin = 0, hMa
     return [p[0] - m, p[1] + m];
   }
 
+  /** The point of a patch nearest the camera's direction: the camera's direction pushed onto the patch's face and
+   *  held inside the patch (a big patch's 5 × 5 samples can all be far from the camera standing in its middle). */
+  const near3 = [0, 0, 0];
+  function nearestDir(cam, f, level, i, j) {
+    const F = FACES[f], cl = Math.hypot(cam[0], cam[1], cam[2]);
+    const dn = (cam[0] * F.n[0] + cam[1] * F.n[1] + cam[2] * F.n[2]) / cl;
+    const { u0, v0, s } = nodeRect(level, i, j);
+    let u, v;
+    if (dn > 1e-3) { u = (cam[0] * F.a[0] + cam[1] * F.a[1] + cam[2] * F.a[2]) / cl / dn; v = (cam[0] * F.b[0] + cam[1] * F.b[1] + cam[2] * F.b[2]) / cl / dn; }
+    else { u = u0 + s / 2; v = v0 + s / 2; }
+    return faceDir(f, Math.min(u0 + s, Math.max(u0, u)), Math.min(v0 + s, Math.max(v0, v)), near3);
+  }
   /** Lower bound of the distance from the camera to a patch (never more than the truth: splits happen early, not late). */
   function minDist(cam, f, level, i, j) {
-    const dirs = dirsOf(f, level, i, j);
+    const dirs = [...dirsOf(f, level, i, j), ...nearestDir(cam, f, level, i, j)];
     const [h0, h1] = rangeOf(f, level, i, j);
     const cr = Math.hypot(cam[0], cam[1], cam[2]);
     const r = Math.min(R + h1, Math.max(R + h0, cr));
@@ -82,14 +94,14 @@ export function createLod(R, { K = 3, maxLevel = 16, occluder = R, hMin = 0, hMa
       const dx = cam[0] - dirs[k] * r, dy = cam[1] - dirs[k + 1] * r, dz = cam[2] - dirs[k + 2] * r;
       const dd = dx * dx + dy * dy + dz * dz; if (dd < best) best = dd;
     }
-    const n = Math.round(Math.sqrt(dirs.length / 3));
+    const n = Math.round(Math.sqrt((dirs.length - 3) / 3));
     const gap = nodeSize(R, level) / (n - 1) * 0.75;               // half a sample cell's diagonal, rounded up
     return Math.max(0, Math.sqrt(best) - gap);
   }
 
   /** True when every sample of the patch (at its highest) is hidden behind the occluding sphere. */
   function behindHorizon(cam, f, level, i, j) {
-    const dirs = dirsOf(f, level, i, j);
+    const dirs = [...dirsOf(f, level, i, j), ...nearestDir(cam, f, level, i, j)];
     const top = R + rangeOf(f, level, i, j)[1] + 2;
     const cc = cam[0] * cam[0] + cam[1] * cam[1] + cam[2] * cam[2];
     const o2 = occluder * occluder;

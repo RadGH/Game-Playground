@@ -1,0 +1,1052 @@
+{
+ "_doc": "Town & trades wardrobe (Tabard O6, 2026-12-04; tools/trades-wardrobe.mjs writes it — edit there). outfits: every profession (category trade) and regular town outfit (category town): its Tabard set, the Schedule Kit jobs / resident roles / lot words it dresses, the colours made ahead (items <piece>_<colour>, paintings <outfit>_<colour>.webp). dress: the Schedule Kit mapping js/trades.js dressFor uses — a job first, then a word in the person's work place, then the resident role; each list is weighted by order. palette: the colour names.",
+ "round": "trades-2026-12-04",
+ "outfits": {
+  "trade_smith": {
+   "name": "Blacksmith",
+   "category": "trade",
+   "set": "trade_smith",
+   "roles": [
+    "job:smith",
+    "job:mechanic",
+    "word:forge",
+    "word:smithy",
+    "word:anvil"
+   ],
+   "colours": [
+    "brown",
+    "charcoal"
+   ],
+   "made": "painted"
+  },
+  "trade_baker": {
+   "name": "Baker",
+   "category": "trade",
+   "set": "trade_baker",
+   "roles": [
+    "word:bake",
+    "word:baker",
+    "word:bakery",
+    "word:bread",
+    "word:mill"
+   ],
+   "colours": [
+    "oat",
+    "sky"
+   ],
+   "made": "painted"
+  },
+  "trade_cook": {
+   "name": "Cook",
+   "category": "trade",
+   "set": "trade_cook",
+   "roles": [
+    "job:innkeeper",
+    "word:kitchen",
+    "word:cook",
+    "word:tavern"
+   ],
+   "colours": [
+    "moss",
+    "teal"
+   ],
+   "made": "painted"
+  },
+  "trade_merchant": {
+   "name": "Merchant",
+   "category": "trade",
+   "set": "trade_merchant",
+   "roles": [
+    "job:trader",
+    "job:shopkeeper",
+    "word:market",
+    "word:merchant",
+    "word:trade",
+    "word:shop",
+    "word:store"
+   ],
+   "colours": [
+    "plum",
+    "red",
+    "forest"
+   ],
+   "made": "painted"
+  },
+  "trade_noble": {
+   "name": "Noble (doublet)",
+   "category": "trade",
+   "set": "trade_noble",
+   "roles": [
+    "word:manor",
+    "word:hall",
+    "word:keep",
+    "word:castle",
+    "word:noble",
+    "role:elder"
+   ],
+   "colours": [
+    "navy",
+    "forest"
+   ],
+   "made": "painted"
+  },
+  "trade_noblegown": {
+   "name": "Noble (gown)",
+   "category": "trade",
+   "set": "trade_noblegown",
+   "roles": [
+    "word:manor",
+    "word:hall",
+    "word:keep",
+    "word:castle",
+    "word:noble",
+    "role:elder"
+   ],
+   "colours": [
+    "red",
+    "plum",
+    "forest"
+   ],
+   "made": "painted",
+   "dress": true
+  },
+  "trade_scholar": {
+   "name": "Scholar",
+   "category": "trade",
+   "set": "trade_scholar",
+   "roles": [
+    "job:clerk",
+    "word:library",
+    "word:school",
+    "word:archive",
+    "word:scribe",
+    "word:hall"
+   ],
+   "colours": [
+    "navy",
+    "brown"
+   ],
+   "made": "painted"
+  },
+  "trade_bard": {
+   "name": "Bard",
+   "category": "trade",
+   "set": "trade_bard",
+   "roles": [
+    "word:theatre",
+    "word:stage",
+    "word:bard",
+    "word:inn",
+    "word:saloon"
+   ],
+   "colours": [
+    "teal",
+    "plum"
+   ],
+   "made": "painted"
+  },
+  "trade_sailor": {
+   "name": "Sailor",
+   "category": "trade",
+   "set": "trade_sailor",
+   "roles": [
+    "word:dock",
+    "word:harbour",
+    "word:harbor",
+    "word:pier",
+    "word:quay",
+    "word:ship",
+    "word:warehouse"
+   ],
+   "colours": [
+    "red",
+    "slate"
+   ],
+   "made": "painted"
+  },
+  "trade_miner": {
+   "name": "Miner",
+   "category": "trade",
+   "set": "trade_miner",
+   "roles": [
+    "role:labourer",
+    "word:mine",
+    "word:quarry",
+    "word:pit"
+   ],
+   "colours": [
+    "slate",
+    "mustard"
+   ],
+   "made": "painted"
+  },
+  "trade_hunter": {
+   "name": "Hunter",
+   "category": "trade",
+   "set": "trade_hunter",
+   "roles": [
+    "word:hunt",
+    "word:trap",
+    "word:lodge",
+    "word:tannery",
+    "word:furrier"
+   ],
+   "colours": [
+    "brown",
+    "moss"
+   ],
+   "made": "painted"
+  },
+  "trade_guard": {
+   "name": "Town guard",
+   "category": "trade",
+   "set": "trade_guard",
+   "roles": [
+    "job:guard",
+    "job:watch",
+    "word:barracks",
+    "word:tower",
+    "word:gate",
+    "word:watch"
+   ],
+   "colours": [
+    "red",
+    "forest"
+   ],
+   "made": "painted"
+  },
+  "trade_courier": {
+   "name": "Courier",
+   "category": "trade",
+   "set": "trade_courier",
+   "roles": [
+    "word:post",
+    "word:mail",
+    "word:courier",
+    "word:notice"
+   ],
+   "colours": [
+    "red",
+    "forest"
+   ],
+   "made": "painted"
+  },
+  "trade_beggar": {
+   "name": "Vagabond",
+   "category": "trade",
+   "set": "trade_beggar",
+   "roles": [
+    "role:labourer",
+    "word:alley",
+    "word:gate"
+   ],
+   "colours": [
+    "slate"
+   ],
+   "made": "painted"
+  },
+  "trade_innkeeper": {
+   "name": "Innkeeper",
+   "category": "trade",
+   "set": "trade_innkeeper",
+   "roles": [
+    "job:innkeeper",
+    "word:inn",
+    "word:saloon",
+    "word:tavern"
+   ],
+   "colours": [
+    "forest",
+    "navy"
+   ],
+   "made": "reskin",
+   "from": "farm_apron"
+  },
+  "trade_priest": {
+   "name": "Priest",
+   "category": "trade",
+   "set": "trade_priest",
+   "roles": [
+    "job:priest",
+    "word:chapel",
+    "word:shrine",
+    "word:temple",
+    "word:church"
+   ],
+   "colours": [
+    "plum",
+    "sky"
+   ],
+   "made": "reskin",
+   "from": "sunmantle_robe"
+  },
+  "trade_monk": {
+   "name": "Monk",
+   "category": "trade",
+   "set": "trade_monk",
+   "roles": [
+    "job:priest",
+    "word:abbey",
+    "word:chapel",
+    "word:monastery"
+   ],
+   "colours": [
+    "charcoal",
+    "oat"
+   ],
+   "made": "reskin",
+   "from": "pilgrim_robe_wool"
+  },
+  "trade_healer": {
+   "name": "Herbalist",
+   "category": "trade",
+   "set": "trade_healer",
+   "roles": [
+    "job:healer",
+    "word:clinic",
+    "word:healer",
+    "word:herb",
+    "word:apothecary",
+    "word:garden"
+   ],
+   "colours": [
+    "teal",
+    "plum"
+   ],
+   "made": "reskin",
+   "from": "farm_smock"
+  },
+  "trade_fisher": {
+   "name": "Fisher",
+   "category": "trade",
+   "set": "trade_fisher",
+   "roles": [
+    "role:labourer",
+    "word:fish",
+    "word:pond",
+    "word:river",
+    "word:dock",
+    "word:harbour"
+   ],
+   "colours": [
+    "oat",
+    "forest"
+   ],
+   "made": "reskin",
+   "from": "farm_sweater"
+  },
+  "trade_woodcutter": {
+   "name": "Woodcutter",
+   "category": "trade",
+   "set": "trade_woodcutter",
+   "roles": [
+    "job:carpenter",
+    "role:labourer",
+    "word:lumber",
+    "word:saw",
+    "word:wood",
+    "word:mill"
+   ],
+   "colours": [
+    "red",
+    "mustard"
+   ],
+   "made": "reskin",
+   "from": "farm_flannel"
+  },
+  "trade_groom": {
+   "name": "Stablehand",
+   "category": "trade",
+   "set": "trade_groom",
+   "roles": [
+    "job:groom",
+    "word:stable",
+    "word:barn",
+    "word:paddock"
+   ],
+   "colours": [
+    "brown",
+    "slate"
+   ],
+   "made": "reskin",
+   "from": "farm_braces"
+  },
+  "trade_tailor": {
+   "name": "Tailor",
+   "category": "trade",
+   "set": "trade_tailor",
+   "roles": [
+    "job:shopkeeper",
+    "word:tailor",
+    "word:cloth",
+    "word:weaver",
+    "word:draper",
+    "word:loom"
+   ],
+   "colours": [
+    "teal",
+    "navy"
+   ],
+   "made": "reskin",
+   "from": "farm_waistcoat"
+  },
+  "trade_shepherd": {
+   "name": "Shepherd",
+   "category": "trade",
+   "set": "trade_shepherd",
+   "roles": [
+    "job:farmer",
+    "role:labourer",
+    "word:farm",
+    "word:field",
+    "word:pasture",
+    "word:pen",
+    "word:fold"
+   ],
+   "colours": [
+    "moss",
+    "rust"
+   ],
+   "made": "reskin",
+   "from": "farm_jerkin"
+  },
+  "town_tunic": {
+   "name": "Belted wool tunic",
+   "category": "town",
+   "set": "town_tunic",
+   "roles": [
+    "role:villager",
+    "role:labourer",
+    "role:child"
+   ],
+   "colours": [
+    "rust",
+    "denim",
+    "mustard"
+   ],
+   "made": "painted"
+  },
+  "town_kirtle": {
+   "name": "Laced kirtle",
+   "category": "town",
+   "set": "town_kirtle",
+   "roles": [
+    "role:villager",
+    "role:elder"
+   ],
+   "colours": [
+    "forest",
+    "navy",
+    "plum"
+   ],
+   "made": "painted",
+   "dress": true
+  },
+  "town_bodice": {
+   "name": "Blouse, bodice and skirt",
+   "category": "town",
+   "set": "town_bodice",
+   "roles": [
+    "role:villager"
+   ],
+   "colours": [
+    "moss",
+    "rose"
+   ],
+   "made": "painted",
+   "dress": true
+  },
+  "town_doublet": {
+   "name": "Quilted doublet",
+   "category": "town",
+   "set": "town_doublet",
+   "roles": [
+    "role:villager",
+    "role:elder"
+   ],
+   "colours": [
+    "teal",
+    "red",
+    "slate"
+   ],
+   "made": "painted"
+  },
+  "town_longcoat": {
+   "name": "Travelling coat",
+   "category": "town",
+   "set": "town_longcoat",
+   "roles": [
+    "role:villager",
+    "role:elder"
+   ],
+   "colours": [
+    "navy",
+    "forest",
+    "charcoal"
+   ],
+   "made": "painted"
+  },
+  "town_smockdress": {
+   "name": "Linen smock dress",
+   "category": "town",
+   "set": "town_smockdress",
+   "roles": [
+    "role:villager",
+    "role:child"
+   ],
+   "colours": [
+    "sky",
+    "rose",
+    "sunflower"
+   ],
+   "made": "painted",
+   "dress": true
+  },
+  "town_laced": {
+   "name": "Laced shirt and vest",
+   "category": "town",
+   "set": "town_laced",
+   "roles": [
+    "role:villager",
+    "role:labourer"
+   ],
+   "colours": [
+    "rust",
+    "navy",
+    "plum"
+   ],
+   "made": "painted"
+  },
+  "town_furcoat": {
+   "name": "Fur-trimmed winter tunic",
+   "category": "town",
+   "set": "town_furcoat",
+   "roles": [
+    "role:villager",
+    "role:elder"
+   ],
+   "colours": [
+    "navy",
+    "forest"
+   ],
+   "made": "painted"
+  },
+  "town_linen": {
+   "name": "Linen shirt and trousers",
+   "category": "town",
+   "set": "town_linen",
+   "roles": [
+    "role:labourer",
+    "role:villager",
+    "role:child"
+   ],
+   "colours": [
+    "brown",
+    "moss"
+   ],
+   "made": "reskin",
+   "from": "farm_linen"
+  },
+  "town_workdress": {
+   "name": "Wool work dress",
+   "category": "town",
+   "set": "town_workdress",
+   "roles": [
+    "role:villager",
+    "role:labourer",
+    "role:elder"
+   ],
+   "colours": [
+    "sky",
+    "rose"
+   ],
+   "made": "reskin",
+   "dress": true,
+   "from": "farm_workdress"
+  },
+  "town_feastdress": {
+   "name": "Feast-day dress",
+   "category": "town",
+   "set": "town_feastdress",
+   "roles": [
+    "role:villager",
+    "role:child"
+   ],
+   "colours": [
+    "sunflower",
+    "teal"
+   ],
+   "made": "reskin",
+   "dress": true,
+   "from": "farm_sunday"
+  },
+  "town_jerkin": {
+   "name": "Canvas jerkin",
+   "category": "town",
+   "set": "town_jerkin",
+   "roles": [
+    "role:labourer"
+   ],
+   "colours": [
+    "slate",
+    "moss"
+   ],
+   "made": "reskin",
+   "from": "farm_jerkin"
+  },
+  "town_robe": {
+   "name": "Plain wool robe",
+   "category": "town",
+   "set": "town_robe",
+   "roles": [
+    "role:elder"
+   ],
+   "colours": [
+    "slate",
+    "moss"
+   ],
+   "made": "reskin",
+   "from": "wayfarer_robe"
+  },
+  "town_smock": {
+   "name": "Gardener's smock",
+   "category": "town",
+   "set": "town_smock",
+   "roles": [
+    "role:labourer",
+    "role:villager"
+   ],
+   "colours": [
+    "denim",
+    "mustard"
+   ],
+   "made": "reskin",
+   "from": "farm_smock"
+  }
+ },
+ "dress": {
+  "jobs": {
+   "smith": [
+    "trade_smith"
+   ],
+   "mechanic": [
+    "trade_smith"
+   ],
+   "innkeeper": [
+    "trade_cook",
+    "trade_innkeeper"
+   ],
+   "trader": [
+    "trade_merchant"
+   ],
+   "shopkeeper": [
+    "trade_merchant",
+    "trade_tailor"
+   ],
+   "clerk": [
+    "trade_scholar"
+   ],
+   "guard": [
+    "trade_guard"
+   ],
+   "watch": [
+    "trade_guard"
+   ],
+   "priest": [
+    "trade_priest",
+    "trade_monk"
+   ],
+   "healer": [
+    "trade_healer"
+   ],
+   "carpenter": [
+    "trade_woodcutter"
+   ],
+   "groom": [
+    "trade_groom"
+   ],
+   "farmer": [
+    "trade_shepherd"
+   ]
+  },
+  "words": {
+   "forge": [
+    "trade_smith"
+   ],
+   "smithy": [
+    "trade_smith"
+   ],
+   "anvil": [
+    "trade_smith"
+   ],
+   "bake": [
+    "trade_baker"
+   ],
+   "baker": [
+    "trade_baker"
+   ],
+   "bakery": [
+    "trade_baker"
+   ],
+   "bread": [
+    "trade_baker"
+   ],
+   "mill": [
+    "trade_baker",
+    "trade_woodcutter"
+   ],
+   "kitchen": [
+    "trade_cook"
+   ],
+   "cook": [
+    "trade_cook"
+   ],
+   "tavern": [
+    "trade_cook",
+    "trade_innkeeper"
+   ],
+   "market": [
+    "trade_merchant"
+   ],
+   "merchant": [
+    "trade_merchant"
+   ],
+   "trade": [
+    "trade_merchant"
+   ],
+   "shop": [
+    "trade_merchant"
+   ],
+   "store": [
+    "trade_merchant"
+   ],
+   "manor": [
+    "trade_noble",
+    "trade_noblegown"
+   ],
+   "hall": [
+    "trade_noble",
+    "trade_noblegown",
+    "trade_scholar"
+   ],
+   "keep": [
+    "trade_noble",
+    "trade_noblegown"
+   ],
+   "castle": [
+    "trade_noble",
+    "trade_noblegown"
+   ],
+   "noble": [
+    "trade_noble",
+    "trade_noblegown"
+   ],
+   "library": [
+    "trade_scholar"
+   ],
+   "school": [
+    "trade_scholar"
+   ],
+   "archive": [
+    "trade_scholar"
+   ],
+   "scribe": [
+    "trade_scholar"
+   ],
+   "theatre": [
+    "trade_bard"
+   ],
+   "stage": [
+    "trade_bard"
+   ],
+   "bard": [
+    "trade_bard"
+   ],
+   "inn": [
+    "trade_bard",
+    "trade_innkeeper"
+   ],
+   "saloon": [
+    "trade_bard",
+    "trade_innkeeper"
+   ],
+   "dock": [
+    "trade_sailor",
+    "trade_fisher"
+   ],
+   "harbour": [
+    "trade_sailor",
+    "trade_fisher"
+   ],
+   "harbor": [
+    "trade_sailor"
+   ],
+   "pier": [
+    "trade_sailor"
+   ],
+   "quay": [
+    "trade_sailor"
+   ],
+   "ship": [
+    "trade_sailor"
+   ],
+   "warehouse": [
+    "trade_sailor"
+   ],
+   "mine": [
+    "trade_miner"
+   ],
+   "quarry": [
+    "trade_miner"
+   ],
+   "pit": [
+    "trade_miner"
+   ],
+   "hunt": [
+    "trade_hunter"
+   ],
+   "trap": [
+    "trade_hunter"
+   ],
+   "lodge": [
+    "trade_hunter"
+   ],
+   "tannery": [
+    "trade_hunter"
+   ],
+   "furrier": [
+    "trade_hunter"
+   ],
+   "barracks": [
+    "trade_guard"
+   ],
+   "tower": [
+    "trade_guard"
+   ],
+   "gate": [
+    "trade_guard",
+    "trade_beggar"
+   ],
+   "watch": [
+    "trade_guard"
+   ],
+   "post": [
+    "trade_courier"
+   ],
+   "mail": [
+    "trade_courier"
+   ],
+   "courier": [
+    "trade_courier"
+   ],
+   "notice": [
+    "trade_courier"
+   ],
+   "alley": [
+    "trade_beggar"
+   ],
+   "chapel": [
+    "trade_priest",
+    "trade_monk"
+   ],
+   "shrine": [
+    "trade_priest"
+   ],
+   "temple": [
+    "trade_priest"
+   ],
+   "church": [
+    "trade_priest"
+   ],
+   "abbey": [
+    "trade_monk"
+   ],
+   "monastery": [
+    "trade_monk"
+   ],
+   "clinic": [
+    "trade_healer"
+   ],
+   "healer": [
+    "trade_healer"
+   ],
+   "herb": [
+    "trade_healer"
+   ],
+   "apothecary": [
+    "trade_healer"
+   ],
+   "garden": [
+    "trade_healer"
+   ],
+   "fish": [
+    "trade_fisher"
+   ],
+   "pond": [
+    "trade_fisher"
+   ],
+   "river": [
+    "trade_fisher"
+   ],
+   "lumber": [
+    "trade_woodcutter"
+   ],
+   "saw": [
+    "trade_woodcutter"
+   ],
+   "wood": [
+    "trade_woodcutter"
+   ],
+   "stable": [
+    "trade_groom"
+   ],
+   "barn": [
+    "trade_groom"
+   ],
+   "paddock": [
+    "trade_groom"
+   ],
+   "tailor": [
+    "trade_tailor"
+   ],
+   "cloth": [
+    "trade_tailor"
+   ],
+   "weaver": [
+    "trade_tailor"
+   ],
+   "draper": [
+    "trade_tailor"
+   ],
+   "loom": [
+    "trade_tailor"
+   ],
+   "farm": [
+    "trade_shepherd"
+   ],
+   "field": [
+    "trade_shepherd"
+   ],
+   "pasture": [
+    "trade_shepherd"
+   ],
+   "pen": [
+    "trade_shepherd"
+   ],
+   "fold": [
+    "trade_shepherd"
+   ]
+  },
+  "roles": {
+   "elder": [
+    "trade_noble",
+    "trade_noblegown",
+    "town_kirtle",
+    "town_doublet",
+    "town_longcoat",
+    "town_furcoat",
+    "town_workdress",
+    "town_robe"
+   ],
+   "labourer": [
+    "trade_miner",
+    "trade_beggar",
+    "trade_fisher",
+    "trade_woodcutter",
+    "trade_shepherd",
+    "town_tunic",
+    "town_laced",
+    "town_linen",
+    "town_workdress",
+    "town_jerkin",
+    "town_smock"
+   ],
+   "villager": [
+    "town_tunic",
+    "town_kirtle",
+    "town_bodice",
+    "town_doublet",
+    "town_longcoat",
+    "town_smockdress",
+    "town_laced",
+    "town_furcoat",
+    "town_linen",
+    "town_workdress",
+    "town_feastdress",
+    "town_smock"
+   ],
+   "child": [
+    "town_tunic",
+    "town_smockdress",
+    "town_linen",
+    "town_feastdress"
+   ]
+  }
+ },
+ "palette": {
+  "red": {
+   "name": "Barn red",
+   "hex": "#a8322a"
+  },
+  "rust": {
+   "name": "Rust",
+   "hex": "#b0562a"
+  },
+  "mustard": {
+   "name": "Mustard",
+   "hex": "#c9a032"
+  },
+  "sunflower": {
+   "name": "Sunflower",
+   "hex": "#e8c440"
+  },
+  "moss": {
+   "name": "Moss green",
+   "hex": "#5e7a34"
+  },
+  "forest": {
+   "name": "Forest green",
+   "hex": "#2f5a3a"
+  },
+  "teal": {
+   "name": "Teal",
+   "hex": "#2f7a76"
+  },
+  "sky": {
+   "name": "Sky blue",
+   "hex": "#6aa2cc"
+  },
+  "denim": {
+   "name": "Denim blue",
+   "hex": "#3d5f8c"
+  },
+  "navy": {
+   "name": "Navy",
+   "hex": "#26344f"
+  },
+  "plum": {
+   "name": "Plum",
+   "hex": "#6a3a62"
+  },
+  "rose": {
+   "name": "Rose",
+   "hex": "#c86a7c"
+  },
+  "oat": {
+   "name": "Oatmeal",
+   "hex": "#cbb894"
+  },
+  "brown": {
+   "name": "Chestnut brown",
+   "hex": "#6e4428"
+  },
+  "slate": {
+   "name": "Slate grey",
+   "hex": "#5c636b"
+  },
+  "charcoal": {
+   "name": "Charcoal",
+   "hex": "#2e2f33"
+  }
+ }
+}

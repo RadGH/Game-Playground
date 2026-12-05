@@ -32,6 +32,7 @@ import { createWeather, createWind, DEBRIS } from '../../../../../treekit/js/kit
 import { makeNoise2D } from '../../../../../worldgen/js/noise.js';
 import { numbersAt, regionNumbers, strikesBetween, WEATHER_SETUP } from '../../world/weather.js';
 import { ATMOS } from './atmos.js';
+import { WK as WATER_KIT } from '../../../../../waterkit/js/kit.js';
 import { wind as ONE_WIND } from './wind.js';
 
 /** The game's graphics setting → the weather's tier (treekit WEATHER_QUALITY has the counts; low = phones). Kept for tools. */
@@ -269,6 +270,7 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       fx.update(dt, { camera, weather: { rain: N.rain, snow: N.snow, gloom: N.gloom, mist: Math.max(N.fog || 0, (N.rain || 0) * 0.6), cloud: N.cloud, dust: N.dust || 0 },
         colour: rainCol, flash: flash * flash, viewHeight: view.size?.h || 720, fogColour: fogNow, daylight: 1 - N.gloom * 0.4 });
       state.wet = lastWet = fx.wet;
+      WATER_KIT.uWkRain.value = N.rain || 0; WATER_KIT.uWkWind.value = Math.min(1.2, N.wind || 0);   // rain rings and choppier water (Water Kit)
       // splash rings are drawn fainter here and take the rain's own colour
       if (precip.splashes) { precip.splashes.uniforms.uAmount.value *= 0.42; precip.splashes.uniforms.uColor.value.copy(rainCol).multiplyScalar(1.3); }
       // ---- clouds

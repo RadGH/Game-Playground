@@ -12,7 +12,7 @@ export function createPool(count) {
       if (m.ready) { idle.push(w); if (++readyN === count) resolveReady(); return; }
       const job = waiting.get(m.id); waiting.delete(m.id);
       idle.push(w);
-      if (m.error) job.reject(new Error(m.error)); else job.resolve(m.patch);
+      if (m.error) job.reject(new Error(m.error)); else job.resolve(m.patch || m.chunk);
     };
     w.onerror = e => console.error('planetkit worker', e.message || e);
     workers.push(w);

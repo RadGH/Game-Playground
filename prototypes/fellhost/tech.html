@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fellhost — army tech</title>
+<link rel="stylesheet" href="../../shared/tooltip.css">
+<link rel="stylesheet" href="css/tech.css">
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="loading"><div class="ld-card"><h1>Fellhost army tech</h1><p id="ld-text">Loading</p><div class="ld-bar"><i id="ld-fill"></i></div></div></div>
+<aside id="panel" hidden>
+  <header><h1>Army tech</h1><button id="fold" class="ghost" aria-label="Fold the panel">Fold</button></header>
+  <section class="row">
+    <h2>Soldiers on the field</h2>
+    <div class="chips" id="counts"></div>
+  </section>
+  <section class="row">
+    <h2>Try it</h2>
+    <div class="chips">
+      <button id="chain">Chain lightning <kbd>1</kbd></button>
+      <button id="breath">Fire breath <kbd>2</kbd></button>
+      <button id="charge">Charge <kbd>3</kbd></button>
+      <button id="dragon">Dragon <kbd>4</kbd></button>
+      <button id="reset">Start again <kbd>R</kbd></button>
+    </div>
+    <div class="chips">
+      <button id="tiers" class="toggle">Colour by tier</button>
+      <button id="fly" class="toggle on">Camera path</button>
+    </div>
+  </section>
+  <section class="row" id="numbers"></section>
+  <section class="row"><h2>Baked troop types</h2><div id="bakes"></div></section>
+</aside>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="js/tech/tech.js"></script>
+</body>
+</html>

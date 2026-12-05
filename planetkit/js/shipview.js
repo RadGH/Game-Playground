@@ -38,6 +38,9 @@ export function createShipView({ THREE, scene, quality = 'high' }) {
       group.quaternion.set(q[0], q[1], q[2], q[3]);
       sun.position.copy(group.position).addScaledVector(sunDir, 1000);
       fill.position.set(up[0], up[1], up[2]);          // the sky side of the fill light is the local up
+      // the sun sets for the ship (and the towns' houses, lit by the same lights): dim with the sun's height there
+      const sh = sunDir.x * up[0] + sunDir.y * up[1] + sunDir.z * up[2], day = Math.min(1, Math.max(0, (sh + 0.08) / 0.25));
+      sun.intensity = 6.0 * day * day * (3 - 2 * day); fill.intensity = 0.35 + 1.85 * day;
       setFlame?.(Math.max(0, ctl.throttle || 0), Math.max(0, ctl.lift || 0));
     },
   };

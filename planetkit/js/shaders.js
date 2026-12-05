@@ -121,9 +121,10 @@ export const TERRAIN_FS = /* glsl */`
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform vec3 uSun;
-uniform float uSunLight, uAtmo, uAmbL, uWater, uHaze, uSat;
+uniform float uSunLight, uAtmo, uAmbL, uWater, uHaze, uSat, uNightL, uHazeFar, uAlb;
 uniform sampler2D uDetail;
 uniform float uDetailPeriod;
+uniform float uCamAlt;     // the camera's height above sea level (m)
 varying vec3 vNormal, vColor, vUp, vIns, vTrans, vSunL, vDet, vW;
 varying float vH, vDist;
 vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
@@ -132,7 +133,7 @@ void main() {
   vec3 n = normalize(vNormal), up = normalize(vUp);
   vec3 albedo = toLinear(vColor);
   float grey = dot(albedo, vec3(0.299, 0.587, 0.114));
-  albedo = max(mix(vec3(grey), albedo, uSat), 0.0);                 // painterly: the biome colours a little richer
+  albedo = max(mix(vec3(grey), albedo, uSat), 0.0) * uAlb;          // painterly: the biome colours richer, a touch darker
   float slope = 1.0 - dot(n, up);
   // painted near detail: a tiling noise picture read from three sides, fading out by 400 m
   float near = 1.0 - smoothstep(60.0, 400.0, vDist);
@@ -159,7 +160,8 @@ void main() {
   float wrap = max((ndl + 0.18) / 1.18, 0.0);                       // a little wrap: soft painterly terminator
   float dayUp = smoothstep(-0.25, 0.4, dot(up, uSun));
   vec3 sunL = vSunL * uSunLight;
-  vec3 amb = (uAtmo > 0.5 ? vec3(0.5, 0.58, 0.72) : vec3(0.05)) * uAmbL * dayUp + vec3(0.004, 0.006, 0.012);
+  // sky fill by day; by night a cool moonlight fill (owner: the night side was pitch black)
+  vec3 amb = (uAtmo > 0.5 ? vec3(0.5, 0.58, 0.72) : vec3(0.05)) * uAmbL * dayUp + vec3(0.05, 0.075, 0.13) * uNightL * (1.0 - dayUp);
   vec3 col = albedo * (sunL * wrap + amb * (0.6 + 0.4 * dot(N, up)));
   if (spec > 0.0) {
     // sun glint and sky sheen on the sea (view direction = from the fragment to the camera)
@@ -170,7 +172,8 @@ void main() {
     col += sunL * pow(max(dot(N, H), 0.0), 220.0) * 2.5 * step(0.0, ndl);
   }
   // the air between: painterly-real — a little lighter than the physics, so the land keeps its colour from orbit
-  col = mix(col, col * vTrans + vIns, uHaze);
+  // seen from high up the haze is lighter still, so the land keeps its colour from orbit (painterly, not physics)
+  col = mix(col, col * vTrans + vIns, mix(uHaze, uHazeFar, smoothstep(15000.0, 120000.0, uCamAlt)));
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -204,6 +207,9 @@ void main() {
   float t1 = min(sp.y, moonT);
   if (t1 > sp.x) atmoMarch(d, sp.x, t1, ins, trans);
   vec3 col = ins;
+  // a faint blue night sky inside the air (moonlight and starlight scattered), so the night is dark, not black
+  // (only from inside the air: from space it would draw the air's shell as a dim disc)
+  if (t1 > sp.x) { float night = (1.0 - smoothstep(-0.3, 0.05, dot(normalize(uCamP), uSun))) * (1.0 - smoothstep((uTop - uR) * 0.5, uTop - uR, length(uCamP) - uR)); col += vec3(0.006, 0.01, 0.022) * night * (1.4 - max(dot(d, normalize(uCamP)), 0.0)); }
   if (ground < 0.5 && moonT > 1e29) {
     // the sun: a disc (reddened by the air it shines through) and a soft glow
     float c = dot(d, uSun);
@@ -323,7 +329,7 @@ void main() {
   float lit = max(dot(vDir, uSun), 0.0);
   float day = smoothstep(-0.2, 0.25, dot(vDir, uSun));
   vec3 sunL = vSunL * uSunLight;
-  vec3 col = sunL * (0.55 + 0.45 * lit) * mix(1.0, 0.62 + 0.25 * (1.0 - smoothstep(0.1, 0.5, c)), below) + vec3(0.42, 0.52, 0.7) * uAmbL * day * 0.9 + vec3(0.01);
+  vec3 col = sunL * (0.55 + 0.45 * lit) * mix(1.0, 0.62 + 0.25 * (1.0 - smoothstep(0.1, 0.5, c)), below) + vec3(0.42, 0.52, 0.7) * uAmbL * day * 0.9 + vec3(0.03, 0.04, 0.07) * (1.0 - day);
   col *= 0.92;
   col = col * vTrans + vIns;
   gl_FragColor = vec4(col, a);

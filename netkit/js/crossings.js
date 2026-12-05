@@ -80,7 +80,7 @@ export function chooseCrossing({ width, depth, tier, culture = null, moat = fals
 const inOrder = (c, p) => Math.hypot(c.spec.a[0] - p[0], c.spec.a[1] - p[1]) <= Math.hypot(c.spec.b[0] - p[0], c.spec.b[1] - p[1]) ? [c.spec.a, c.spec.b] : [c.spec.b, c.spec.a];
 
 /** Resolve every crossing (mutates roads: straight over each deck). waters = rivers + moats; heightAt = the carved ground. */
-export function resolveCrossings(T, roads, waters, places, { seed = 1 } = {}) {
+export function resolveCrossings(T, roads, waters, places, { seed = 1, culture = undefined, maxSide = CROSS.maxSide } = {}) {   // culture: used where no place with one is near; maxSide: how far along the road to look for a bank (pinned mode)
   const byId = new Map(waters.map(w => [w.id, w]));
   const hits = findCrossings(roads, waters);
   const crossings = [];
@@ -93,7 +93,7 @@ export function resolveCrossings(T, roads, waters, places, { seed = 1 } = {}) {
       const wetAt = u => { const p = pointAt(rd.pts, S, u).p, q = nearestOn(w, p[0], p[1]); return q.d <= q.half + 0.2 || (q.d <= q.half + bankOf(q.width) && T.heightAt(p[0], p[1]) < n.surface + 0.02); };   // (land lower than the water beyond a levee is not the river)
       // walk out from the crossing both ways to dry bank
       let s0 = h.s, s1 = h.s;
-      const side = Math.min(CROSS.maxSide, n.width * 1.5 + 20);
+      const side = Math.min(maxSide, maxSide === CROSS.maxSide ? n.width * 1.5 + 20 : Infinity);
       while (s0 > 0 && h.s - s0 < side && wetAt(s0)) s0 -= 0.5;
       while (s1 < S[S.length - 1] && s1 - h.s < side && wetAt(s1)) s1 += 0.5;
       spans.push({ h, w, n, s0, s1 });
@@ -110,7 +110,7 @@ export function resolveCrossings(T, roads, waters, places, { seed = 1 } = {}) {
       const total = S[S.length - 1];
       const bankY = u => T.heightAt(...pointAt(rd.pts, S, clamp(u, 0, total)).p);
       const rise = Math.min(bankY(sp.s0 - CROSS.margin.dry), bankY(sp.s1 + CROSS.margin.dry)) - n.surface;
-      const ch = chooseCrossing({ width: n.width, depth: n.depth, tier: rd.tier, culture: near?.culture, moat, rise: Math.max(0, rise), span: drySpan });
+      const ch = chooseCrossing({ width: n.width, depth: n.depth, tier: rd.tier, culture: near?.culture ?? culture, moat, rise: Math.max(0, rise), span: drySpan });
       const wet = ch.kind === 'ford' || ch.kind === 'stepping';
       const m = wet ? CROSS.margin.wet : ch.kind === 'culvert' ? 1.4 : CROSS.margin.dry;
       let u0 = clamp(sp.s0 - m, 0.5, total - 0.5), u1 = clamp(sp.s1 + m, 0.5, total - 0.5);
@@ -138,7 +138,7 @@ export function resolveCrossings(T, roads, waters, places, { seed = 1 } = {}) {
       }
       if (ch.kind === 'culvert') spec.hole = r2(Math.max(1.2, n.width + 0.4));
       const id = 'x' + (crossings.length + 1);
-      crossings.push({ id, road: rd.id, tier: rd.tier, river: w.id, waterKind: w.kind, kind: ch.kind, reasons: ch.reasons, at: [r2(n.x), r2(n.z)], u0: r2(u0), u1: r2(u1), length: r2(L), width: r2(n.width), depth: r2(n.depth), surface: r2(n.surface), rise: r2(Math.max(0, rise)), culture: near?.culture ?? null, town: near?.name ?? null, spec, wet });
+      crossings.push({ id, road: rd.id, tier: rd.tier, river: w.id, waterKind: w.kind, kind: ch.kind, reasons: ch.reasons, at: [r2(n.x), r2(n.z)], u0: r2(u0), u1: r2(u1), length: r2(L), width: r2(n.width), depth: r2(n.depth), surface: r2(n.surface), rise: r2(Math.max(0, rise)), culture: near?.culture ?? culture ?? null, town: near?.name ?? null, spec, wet });
     }
   }
   // the road runs straight over each deck: its points between the two ends become exactly the deck's ends

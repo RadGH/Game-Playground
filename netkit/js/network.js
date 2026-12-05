@@ -12,6 +12,18 @@
 //   net.issues     [] when every rule holds (js/checks.js)
 //   walkAt(net, x, z) → { y, on: 'deck' | 'road' | 'ground' | 'water' | 'swim', crossing? }
 //
+// Pinned mode (a bigger map already planned the rivers, places and roads — e.g. Planet Kit's planet pass):
+//   planNetwork({ terrain, pinned: { rivers, places, exits, roads, links, culture } })
+//     rivers   Net Kit river objects (pts, surface, width, depth …): kept exactly, still carved into the terrain
+//     places / exits   kept exactly (no planPlaces)
+//     roads    optional [{ id, tier, pts, ends?, width? }]: road lines kept as given (no routing), then crossings,
+//              grading and pressing as always;  without roads, links [{ from, to, tier }] (place / exit ids; to = null:
+//              the nearest road) are routed instead of the usual town-to-town links
+//     culture  the building culture a crossing uses when no place with one is near (default: none → stone)
+//     maxSide  how far along a road (m) to look for the far bank (default CROSS.maxSide, 70: a road meeting a wide river
+//              at a slant needs more)
+//   Without `pinned` nothing changes (tests/pinned.test.mjs proves the output is byte-for-byte the same).
+//
 // Steps: terrain → rivers (carved) → places → roads (routed) → castle + moat + channel (dug) → crossings (bridges, fords,
 // drawbridge) → roads graded (pinned to every deck end and junction; ramps where a deck stands above its bank) → roads
 // pressed into the ground, ground kept under every deck (housekit bridgeGroundClear) → towns (House Kit planner, walls
@@ -21,6 +33,7 @@ import { makeTerrain } from './terrain.js';
 import { planRivers, carveRivers, boxRivers, riverAt } from './rivers.js';
 import { planPlaces } from './places.js';
 import { planRoads, straightEntries, ROAD, arc } from './roads.js';
+import { surfaceFor } from './surfaces.js';
 import { resolveCrossings } from './crossings.js';
 import { planCastle, describeTown, insidePoly } from './towns.js';
 import { checkNetwork } from './checks.js';
@@ -38,16 +51,16 @@ export const NET = {
   wade: 0.9,           // deeper water than this is swum
 };
 
-export function planNetwork({ seed = 1, size = 1024, towns = 4, rivers: riverCount = 2, tributaries = 3, S = NODE_STYLES, terrain = null, quality = 'medium', layouts = true } = {}) {
+export function planNetwork({ seed = 1, size = 1024, towns = 4, rivers: riverCount = 2, tributaries = 3, S = NODE_STYLES, terrain = null, quality = 'medium', layouts = true, pinned = null } = {}) {
   const t0 = now(), time = {};
   const T = terrain || makeTerrain({ seed, size });
   time.terrain = lap(t0);
-  const rivers = boxRivers(planRivers(T, { seed, count: riverCount, tributaries }));
+  const rivers = boxRivers(pinned ? (pinned.rivers || []).map(r => ({ ...r })) : planRivers(T, { seed, count: riverCount, tributaries }));
   const water = carveRivers(T, rivers);
   time.rivers = lap(t0);
-  const { places, exits } = planPlaces(T, rivers, { seed, towns });
+  const { places, exits } = pinned ? { places: (pinned.places || []).map(p => ({ ...p })), exits: (pinned.exits || []).map(p => ({ ...p })) } : planPlaces(T, rivers, { seed, towns });
   time.places = lap(t0);
-  const roads = planRoads(T, rivers, places, exits);
+  const roads = pinned?.roads ? pinned.roads.map((r, i) => pinRoad(r, i, [...places, ...exits])) : planRoads(T, rivers, places, exits, pinned?.links ? { links: pinned.links } : undefined);
   for (const p of places) if (p.walled || p.kind === 'castle') straightEntries(roads, p);
   for (let i = roads.length - 1; i >= 0; i--) if (roads[i].drop) roads.splice(i, 1);
   time.roads = lap(t0);
@@ -67,7 +80,7 @@ export function planNetwork({ seed = 1, size = 1024, towns = 4, rivers: riverCou
     if (bailey) for (const rd of roads) for (const [ei, end] of rd.ends.entries()) if (end.place === p.id) trimInto(rd, ei, bailey);
   }
   boxRivers(waters);
-  const crossings = resolveCrossings(T, roads, waters, places, { seed });
+  const crossings = resolveCrossings(T, roads, waters, places, pinned ? { seed, culture: pinned.culture, maxSide: pinned.maxSide } : { seed });
   for (const c of crossings) { const d = describeBridge(c.spec, S); c.deck = d.deck; c.bridgeWidth = d.width; c.label = d.label || (c.kind === 'stone' ? 'Arched stone bridge' : 'Timber bridge'); c.parts = d.parts.length; }
   time.crossings = lap(t0);
   gradeRoads(T, roads, crossings, water);
@@ -83,6 +96,13 @@ export function planNetwork({ seed = 1, size = 1024, towns = 4, rivers: riverCou
   time.total = lap(t0);
   net.fingerprint = () => fingerprint(T.fine.data) + ':' + JSON.stringify(roads.map(r => [r.tier, r.pts.length, r.pts[0], r.pts[r.pts.length - 1]])).length + ':' + crossings.map(c => c.kind).join(',');
   return net;
+}
+
+/** A road line handed in by the caller (pinned mode): kept as given; an end without one names the place / exit there. */
+function pinRoad(r, i, all) {
+  const tier = r.tier || 'road', pts = r.pts.map(p => [p[0], p[1]]);
+  const endAt = p => { const q = all.find(o => Math.hypot(o.at[0] - p[0], o.at[1] - p[1]) < 0.5); return q ? { place: q.id, at: q.at } : { at: p }; };
+  return { id: r.id || 'road' + (i + 1), tier, width: r.width ?? ROAD.tiers[tier].width, surface: r.surface ?? surfaceFor(tier), pts, ends: r.ends ? r.ends.map(e => ({ ...e })) : [endAt(pts[0]), endAt(pts[pts.length - 1])], name: r.name ?? null, pinned: true };
 }
 
 /** Cut a road's end (0 = start, 1 = end) back to 4 m inside a ring it ends in. */

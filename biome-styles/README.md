@@ -6,8 +6,8 @@ person**, and the biome's animals from the Fauna Kit (Creatures On / Off). **Rou
 (clear, cloudy, rain, storm, fog, snow, heatwave, drought, windy) laid over any style, changing smoothly or at once, and a
 week's forecast for the place and season (tap a day to see its real weather and what it does to a farm). No game uses it yet.
 **River card (K8, 2026-12-04):** a river across the place in any of the Biome Kit's seven river styles (or the place's
-own): its bank ground, plants and stones, shallows, and a stand-in water surface coloured from the style (the shared water
-kit draws the real one later). `?river=auto|<style>`; pictures in `biomekit/shots/rivers/`.
+own): its bank ground, plants and stones, shallows, and the water itself, drawn by the shared Water Kit (`waterkit/`, K9
+2026-12-04: flowing, white water round stones, rain rings from the Weather card). `?river=auto|<style>`; pictures in `biomekit/shots/rivers/`.
 **Play:** http://localhost:8401/biome-styles/ (dev) · on a phone on the LAN http://192.168.1.111:8401/biome-styles/
 **Next:** the owner walks the ranger through a few styles and picks which are worth keeping. **Pixel art is kept** (owner ruling for
 Larkfield, 2026-12-01): it now lives in the shared module `js/shared-style/` that games import (see "Using a style in a game").

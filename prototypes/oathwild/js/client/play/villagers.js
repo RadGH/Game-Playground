@@ -13,6 +13,7 @@
 //   V.dispose()
 import { createTownLife } from '../../../../../shared/schedule.js';
 import { planTownsfolk, townClock, OATHWILD_SCHEDULE, OATHWILD_CLIP, TOWNSFOLK_RATE } from '../../world/townsfolk.js';
+import { loadTrades, dressFor } from '../../../../../avatar-3d/tabard/js/trades.js';
 
 const DRAW_R = 75;                                    // bodies only near the camera
 const OUTFITS = [['cloth', 6], ['leather', 2], ['robe', 1]];
@@ -62,10 +63,14 @@ export function createVillagers({ plan, actors, heightAt, quality = 'medium', cl
   let ready = false;
   (async () => {
     try {
-      const [presets, townsData] = await Promise.all([
+      const [presets, townsData, W, D] = await Promise.all([
         fetch(new URL('../../../../../housekit/data/settlements.json', import.meta.url)).then(r => r.json()),
         fetch(new URL('../../../data/towns.json', import.meta.url)).then(r => r.json()),
+        loadTrades().catch(() => null), import('../../../../../avatar-3d/tabard/js/tabard.js').then(m => m.loadTabardData()).catch(() => null),   // loaded late: node tests import this file without three.js
       ]);
+      // townsfolk dress by their Schedule Kit role from Tabard's town & trades wardrobe (labourers in work clothes, elders in
+      // coats and robes, villagers in tunics and dresses), hands empty in town; without the table they keep the old outfits
+      const dressed = (npc, body) => { if (W && D) { const d = dressFor(npc, W, D.items, { sex: body.sex, tools: false }); if (d.items.length) body.items = d.items; } return body; };
       const ids = [...new Set(all.filter(v => !v.traveller).map(v => v.town))];
       for (const id of ids) {
         const R = planTownsfolk(plan, id, presets, townsData); if (!R) continue;
@@ -73,7 +78,7 @@ export function createVillagers({ plan, actors, heightAt, quality = 'medium', cl
         if (!roster.length) continue;
         const life = createTownLife({ town: R.town, data: OATHWILD_SCHEDULE, roster, rate: TOWNSFOLK_RATE, near: 40, slices: 4 });
         const byId = new Map(all.map(v => [v.id, v]));
-        towns.push({ id, bounds: R.bounds, life, people: life.people.map(p => ({ p, npc: { id: p.npc.id, name: 'Villager', villager: true, body: bodyOf(byId.get(p.npc.id) || { seed: p.npc.seed }) }, shown: false, facing: p.heading })) });
+        towns.push({ id, bounds: R.bounds, life, people: life.people.map(p => ({ p, npc: { id: p.npc.id, name: 'Villager', villager: true, body: dressed(p.npc, bodyOf(byId.get(p.npc.id) || { seed: p.npc.seed })) }, shown: false, facing: p.heading })) });
       }
       ready = true;
     } catch (e) { console.warn('villagers: townsfolk days', e); }

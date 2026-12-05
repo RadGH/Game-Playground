@@ -1,0 +1,188 @@
+// Fellhost — the army renderer: every soldier of a battle drawn in one of three tiers, handed between them by distance
+// with dithered cross-fades (no pops):
+//   NEAR  full Tabard characters (pool per troop type, the nearest few dozen in view)
+//   MID   instanced vertex-animation soldiers, one draw call per troop type (army-mid.js)
+//   FAR   impostor cards baked from the same mid soldier (army-far.js)
+//
+//   const army = createArmyRenderer({ renderer, scene, camera, kinds, quality });
+//   await army.prepare(progress)      bake + build + warm every shader BEFORE the battle shows
+//   army.update(battle, alpha, dt)    each frame (alpha = how far between the last two sim steps)
+//   army.stats()                      { near, mid, far, culled, draws, bakeMs, ... }
+//
+// kinds: [{ key, troop (troops.json row), faction, side, team: '#hex' }] — one per troop type + livery on the field.
+import * as THREE from 'three';
+import { bakeTroop } from './vat-bake.js';
+import { createMidTier } from './army-mid.js';
+import { bakeImpostors, createFarTier } from './army-far.js';
+import { createNearPool, NEAR_ACT } from './army-near.js';
+import { troopCharacter } from './troop-look.js';
+import { warmShaders } from '../../../../shared/shader-warm.js';
+import { STEP, ACT } from '../sim/battle.js';
+
+const MID_CLIP = ['idle', 'walk', 'run', 'attack', 'hit', 'die', 'attack'];   // ACT index → baked clip
+const FAR_CLIP = ['idle', 'walk', 'run', 'attack', 'idle', 'die', 'attack'];
+
+/** Tier distances and pool sizes per quality. Phones keep a smaller near pool and bring impostors in sooner. */
+export const QUALITY = {
+  phone:   { nearR: 12, near: 10, farR: 34, band: 7, budget: 1500, fullR: 6 },
+  desktop: { nearR: 17, near: 30, farR: 55, band: 9, budget: 2200, fullR: 9 },
+};
+
+export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null }) {
+  const Q = { ...(QUALITY[quality] || QUALITY.desktop) };
+  const time = { value: 0 };
+  const byKey = new Map();
+  const root = new THREE.Group(); root.name = 'army'; scene.add(root);
+  const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere(new THREE.Vector3(), 1.6);
+  let ry = new Float32Array(0), charred = new Uint8Array(0), seenN = 0;
+  const stat = { near: 0, mid: 0, far: 0, culled: 0, blend: 0, bake: [], draws: 0, nearMs: 0, tierMs: 0 };
+  let debugTint = false;
+  const tierCol = [new THREE.Color('#3fd17a'), new THREE.Color('#ffd23a'), new THREE.Color('#ff5a7a')];
+
+  async function prepare(progress = () => {}) {
+    const total = kinds.length;
+    let done = 0;
+    for (const k of kinds) {
+      progress(`Baking ${k.troop.name}`, done / total);
+      const c = await troopCharacter(k.troop, { faction: k.faction, texSize: 512 });
+      const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget: k.troop.mount ? Q.budget * 1.6 : Q.budget });
+      c.tabard.dispose?.();
+      const imp = bakeImpostors(renderer, vat);
+      const cap = k.capacity || 600;
+      const mid = createMidTier(vat, cap, time), far = createFarTier(imp, cap, time);
+      root.add(mid.mesh); root.add(far.mesh);
+      const nearN = nearPerKind ?? Math.max(2, Math.round(Q.near / total));
+      const pool = await createNearPool(k.troop, { faction: k.faction, size: nearN, scene: root });
+      byKey.set(k.key, { ...k, vat, imp, mid, far, pool, team: new THREE.Color(k.team) });
+      stat.bake.push({ troop: k.troop.name, ...vat.stats, impostor: `${imp.width}×${imp.height}` });
+      done++;
+    }
+    progress('Warming shaders', 0.95);
+    // every tier drawn once so each shader is built before the battle shows (lessons rule 29)
+    for (const v of byKey.values()) {
+      v.mid.begin(); v.mid.add(0, -50, 0, 0, v.vat.clips.idle, 0, v.team, 0, 1); v.mid.end();
+      v.far.begin(); v.far.add(0, -50, 0, 0, v.imp.columns.idle, 0, v.team, 0, 1); v.far.end();
+      for (const a of v.pool.actors) a.c.group.visible = true;
+    }
+    const w = await warmShaders(renderer, root, { camera, scene, into: ['screen'] });
+    for (const v of byKey.values()) { v.mid.begin(); v.mid.end(); v.far.begin(); v.far.end(); for (const a of v.pool.actors) a.c.group.visible = false; }
+    progress('Ready', 1);
+    return { warm: w, bake: stat.bake };
+  }
+
+  function kindOf(battle, s) { return byKey.get(s.kind || (s.kind = keyFor(battle, s))); }
+  function keyFor(battle, s) { return `${s.troop}|${battle.groups[s.g].livery || ''}`; }
+
+  let nextAssign = 0, frameNo = 0;
+  function update(battle, alpha = 1, dt = 1 / 60) {
+    const S = battle.soldiers, n = S.length;
+    if (ry.length < n) { const r2 = new Float32Array(n); r2.set(ry); for (let i = ry.length; i < n; i++) r2[i] = S[i].yaw; ry = r2; const c2 = new Uint8Array(n); c2.set(charred); charred = c2; }
+    frameNo++;
+    const now = battle.time - STEP * (1 - alpha);
+    time.value = now;
+    camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
+    const cx = camera.position.x, cz = camera.position.z;
+    stat.near = stat.mid = stat.far = stat.culled = stat.blend = 0;
+
+    // ---- near: hand the closest soldiers in view to the pooled characters (every 0.2 s, with hysteresis)
+    nextAssign -= dt;
+    if (nextAssign <= 0) {
+      nextAssign = 0.2;
+      for (const v of byKey.values()) {
+        const held = new Set(v.pool.actors.filter(a => a.soldier >= 0 && !a.leaving).map(a => a.soldier));
+        // let go of soldiers that walked away or out of view
+        for (const a of v.pool.actors) {
+          if (a.soldier < 0 || a.leaving) continue;
+          const s = S[a.soldier]; const d = Math.hypot(s.x - cx, s.z - cz);
+          sphere.center.set(s.x, 1, s.z);
+          if (d > Q.nearR * 1.2 || !frustum.intersectsSphere(sphere) || s.fled || (!s.alive && battle.time - s.deadAt > 8)) a.leaving = true;
+        }
+        const free = v.pool.actors.filter(a => a.soldier < 0);
+        if (!free.length) continue;
+        const cand = [];
+        for (let i = 0; i < n; i++) {
+          const s = S[i]; if (s.fled || held.has(i) || s.hero || kindOf(battle, s) !== v) continue;
+          if (!s.alive && battle.time - s.deadAt > 4) continue;
+          const d = Math.hypot(s.x - cx, s.z - cz); if (d > Q.nearR) continue;
+          sphere.center.set(s.x, 1, s.z); if (!frustum.intersectsSphere(sphere)) continue;
+          cand.push([d, i]);
+        }
+        cand.sort((p, q) => p[0] - q[0]);
+        for (let k = 0; k < Math.min(free.length, cand.length); k++) {
+          const a = free[k], s = S[cand[k][1]];
+          a.soldier = s.i; a.leaving = false; a.fade = 0; a.act = -1; a.actT = -1;
+          a.c.group.visible = true;
+        }
+      }
+    }
+    // ---- near: drive the characters; their fade decides how much of the mid soldier still shows
+    const tn = performance.now();
+    const nearFade = new Map();
+    for (const v of byKey.values()) for (const a of v.pool.actors) {
+      if (a.soldier < 0) continue;
+      const s = S[a.soldier];
+      a.fade = Math.max(0, Math.min(1, a.fade + (a.leaving ? -dt : dt) / 0.35));
+      if (a.leaving && a.fade <= 0) { a.soldier = -1; a.c.group.visible = false; continue; }
+      const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
+      a.c.group.position.set(x, 0, z);
+      a.c.group.rotation.y = ry[s.i];
+      if (a.act !== s.act || a.actT !== s.actT) {
+        a.c.play(NEAR_ACT[s.act] || 'idle', a.act < 0 ? 0 : 0.15);
+        // catch up to where the clip already is (so mid and near show the same moment)
+        const lag = now - s.actT; if (lag > 0 && lag < 3 && a.act >= 0) a.c.update(Math.min(lag, 0.5));
+        a.act = s.act; a.actT = s.actT;
+      }
+      // the nearest animate every frame; the rest every other frame with the time saved up (each Tabard update
+      // poses ~65 bones, cloth and hair: about 1 ms on a desktop processor, the near tier's real cost)
+      a.acc = (a.acc || 0) + dt;
+      const dn = Math.hypot(x - cx, z - cz);
+      if (dn <= Q.fullR || ((frameNo + a.c.group.id) & 1) === 0) { a.c.update(a.acc); a.acc = 0; }
+      nearFade.set(s.i, a.fade);
+      stat.near++;
+    }
+
+    stat.nearMs = stat.nearMs * 0.9 + (performance.now() - tn) * 0.1;
+    const tt = performance.now();
+    // ---- mid + far
+    for (const v of byKey.values()) { v.mid.begin(); v.far.begin(); }
+    const nearR = Q.nearR, farR = Q.farR, band = Q.band;
+    for (let i = 0; i < n; i++) {
+      const s = S[i];
+      if (s.fled || s.hero) continue;
+      const v = kindOf(battle, s); if (!v) continue;
+      const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
+      sphere.center.set(x, 1, z);
+      if (!frustum.intersectsSphere(sphere)) { stat.culled++; continue; }
+      // facing: turned smoothly toward the sim's facing
+      let dy = s.yaw - ry[i]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); ry[i] += dy * Math.min(1, dt * 12);
+      if (s.burn > 0 && !s.alive) charred[i] = 1;
+      const char = s.burn > 0 && s.alive ? 1 + Math.min(1, s.burn / 2) : charred[i] ? 1 : 0;
+      const team = debugTint ? null : v.team;
+      const d = Math.hypot(x - cx, z - cz);
+      const nf = nearFade.get(i) ?? 0;
+      const tFar = Math.min(1, Math.max(0, (d - farR) / band));
+      const midFade = (1 - nf) * (1 - tFar);
+      const loopPhase = (s.act <= ACT.run) ? (s.look / 65536) * 2.4 : 0;
+      if (midFade > 0.001) {
+        const row = v.vat.clips[MID_CLIP[s.act]] || v.vat.clips.idle;
+        v.mid.add(x, 0, z, ry[i], row, s.actT - loopPhase, debugTint ? (nf > 0 ? tierCol[0] : tierCol[1]) : team, char, midFade);
+        if (nf <= 0) stat.mid++;
+      }
+      if (tFar > 0.001) {
+        v.far.add(x, 0, z, ry[i], v.imp.columns[FAR_CLIP[s.act]] || v.imp.columns.idle, s.actT - loopPhase, debugTint ? tierCol[2] : team, Math.min(1, char), tFar);
+        if (tFar >= 0.999) stat.far++; else stat.blend++;
+      }
+    }
+    for (const v of byKey.values()) { v.mid.end(); v.far.end(); }
+    stat.tierMs = stat.tierMs * 0.9 + (performance.now() - tt) * 0.1;
+    stat.draws = renderer.info.render.calls;
+  }
+
+  return {
+    prepare, update, root, time,
+    setDebugTint(on) { debugTint = !!on; },
+    stats: () => ({ ...stat, kinds: byKey.size, quality: Q }),
+    get quality() { return Q; },
+    kinds: byKey,
+  };
+}

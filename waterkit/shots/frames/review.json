@@ -1,0 +1,501 @@
+{
+ "desktop": {
+  "views": {
+   "overview": {
+    "median": 1,
+    "p95": 1.6
+   },
+   "lake": {
+    "median": 1.1,
+    "p95": 2.1
+   },
+   "river": {
+    "median": 1,
+    "p95": 1.8
+   },
+   "ford": {
+    "median": 0.8,
+    "p95": 1.3
+   },
+   "sea": {
+    "median": 0.7,
+    "p95": 1.1
+   },
+   "pond": {
+    "median": 0.7,
+    "p95": 1.1
+   },
+   "puddles": {
+    "median": 0.9,
+    "p95": 1.3
+   }
+  },
+  "styles": {
+   "mountain_stream": {
+    "meshes": 5,
+    "materials": 5,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 15,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "forest_brook": {
+    "meshes": 5,
+    "materials": 6,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "lowland": {
+    "meshes": 5,
+    "materials": 7,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "swamp": {
+    "meshes": 5,
+    "materials": 8,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "glacial": {
+    "meshes": 5,
+    "materials": 9,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "desert_wash": {
+    "meshes": 5,
+    "materials": 10,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "tropical": {
+    "meshes": 5,
+    "materials": 11,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "clear_lake": {
+    "meshes": 5,
+    "materials": 11,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "glacial_lake": {
+    "meshes": 5,
+    "materials": 12,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "lowland_lake": {
+    "meshes": 5,
+    "materials": 13,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 1,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "peat_tarn": {
+    "meshes": 5,
+    "materials": 14,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "murky_pond": {
+    "meshes": 5,
+    "materials": 15,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "swamp_water": {
+    "meshes": 5,
+    "materials": 16,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "spirit_pool": {
+    "meshes": 5,
+    "materials": 17,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "tropical_lagoon": {
+    "meshes": 5,
+    "materials": 18,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "garden_pond": {
+    "meshes": 5,
+    "materials": 18,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "marsh_pool": {
+    "meshes": 5,
+    "materials": 19,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 16,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "temperate_sea": {
+    "meshes": 5,
+    "materials": 19,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "northern_sea": {
+    "meshes": 5,
+    "materials": 20,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "rain_puddle": {
+    "meshes": 5,
+    "materials": 20,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   },
+   "clear_puddle": {
+    "meshes": 5,
+    "materials": 21,
+    "vertices": 25369,
+    "triangles": 49080,
+    "bodies": 11,
+    "splashes": 0,
+    "floaters": 15,
+    "quality": "high",
+    "programs": 59
+   }
+  },
+  "rain": {
+   "median": 1.1,
+   "p95": 1.5
+  },
+  "splashes": 37,
+  "looks": {
+   "realistic": {
+    "river": {
+     "median": 1,
+     "p95": 1.4
+    },
+    "lake": {
+     "median": 1,
+     "p95": 1.5
+    },
+    "sea": {
+     "median": 0.9,
+     "p95": 1.5
+    },
+    "overview": {
+     "median": 1,
+     "p95": 1.7
+    }
+   },
+   "cartoon": {
+    "river": {
+     "median": 0.7,
+     "p95": 1.1
+    },
+    "lake": {
+     "median": 0.8,
+     "p95": 1.2
+    },
+    "sea": {
+     "median": 0.8,
+     "p95": 1.2
+    },
+    "overview": {
+     "median": 0.8,
+     "p95": 1.3
+    }
+   },
+   "pixel": {
+    "river": {
+     "median": 0.8,
+     "p95": 1.2
+    },
+    "lake": {
+     "median": 0.7,
+     "p95": 1.1
+    },
+    "sea": {
+     "median": 0.7,
+     "p95": 1.1
+    },
+    "overview": {
+     "median": 0.8,
+     "p95": 1.1
+    }
+   },
+   "clear": {
+    "river": {
+     "median": 0.8,
+     "p95": 1.2
+    },
+    "lake": {
+     "median": 0.7,
+     "p95": 1.1
+    },
+    "sea": {
+     "median": 0.7,
+     "p95": 1.1
+    },
+    "overview": {
+     "median": 0.8,
+     "p95": 1.1
+    }
+   }
+  },
+  "rolling": {
+   "median": 0.8,
+   "p95": 1.1
+  },
+  "mirror": {
+   "median": 1,
+   "p95": 1.5
+  },
+  "newPrograms": 0,
+  "q-low": {
+   "median": 0.9,
+   "p95": 1.6
+  },
+  "q-medium": {
+   "median": 1.1,
+   "p95": 1.6
+  },
+  "q-high": {
+   "median": 1.1,
+   "p95": 1.6
+  }
+ },
+ "phone": {
+  "views": {
+   "overview": {
+    "median": 0.7,
+    "p95": 0.9
+   },
+   "lake": {
+    "median": 0.6,
+    "p95": 0.9
+   },
+   "river": {
+    "median": 0.7,
+    "p95": 1.1
+   },
+   "ford": {
+    "median": 0.6,
+    "p95": 1.1
+   },
+   "sea": {
+    "median": 0.6,
+    "p95": 1.1
+   },
+   "pond": {
+    "median": 0.7,
+    "p95": 1
+   },
+   "puddles": {
+    "median": 0.7,
+    "p95": 1.1
+   }
+  },
+  "styles": {},
+  "rain": {
+   "median": 0.8,
+   "p95": 1.3
+  },
+  "splashes": 37,
+  "looks": {
+   "realistic": {
+    "river": {
+     "median": 0.7,
+     "p95": 0.9
+    },
+    "lake": {
+     "median": 0.6,
+     "p95": 0.9
+    },
+    "sea": {
+     "median": 0.6,
+     "p95": 0.9
+    },
+    "overview": {
+     "median": 0.7,
+     "p95": 1.1
+    }
+   },
+   "cartoon": {
+    "river": {
+     "median": 0.7,
+     "p95": 1.3
+    },
+    "lake": {
+     "median": 0.6,
+     "p95": 0.9
+    },
+    "sea": {
+     "median": 0.6,
+     "p95": 0.9
+    },
+    "overview": {
+     "median": 0.7,
+     "p95": 1.2
+    }
+   },
+   "pixel": {
+    "river": {
+     "median": 0.7,
+     "p95": 1
+    },
+    "lake": {
+     "median": 0.6,
+     "p95": 1
+    },
+    "sea": {
+     "median": 0.6,
+     "p95": 1.1
+    },
+    "overview": {
+     "median": 0.7,
+     "p95": 0.9
+    }
+   },
+   "clear": {
+    "river": {
+     "median": 0.7,
+     "p95": 1.2
+    },
+    "lake": {
+     "median": 0.6,
+     "p95": 1.1
+    },
+    "sea": {
+     "median": 0.6,
+     "p95": 0.8
+    },
+    "overview": {
+     "median": 0.7,
+     "p95": 1
+    }
+   }
+  },
+  "rolling": {
+   "median": 0.6,
+   "p95": 0.8
+  },
+  "mirror": {
+   "median": 0.6,
+   "p95": 1
+  },
+  "newPrograms": 0,
+  "q-low": {
+   "median": 0.7,
+   "p95": 0.9
+  },
+  "q-medium": {
+   "median": 0.7,
+   "p95": 1
+  },
+  "q-high": {
+   "median": 0.7,
+   "p95": 1
+  }
+ },
+ "errors": []
+}

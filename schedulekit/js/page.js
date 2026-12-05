@@ -3,6 +3,10 @@
 import { planSettlement } from '../../housekit/js/settlement.js';
 import { createTown, townFromSettlement, makeRoster, createTownLife, checkDay, planDay, dayName, clockText, DAYS, SEASONS } from '../../shared/schedule.js';
 import DATA from '../../shared/schedule-data.js';
+import { loadTrades, dressFor } from '../../avatar-3d/tabard/js/trades.js';
+// what each person wears: Tabard's town & trades wardrobe dresses them by job (games draw it; here it is named)
+let WARDROBE = null; loadTrades().then(w => { WARDROBE = w; }).catch(() => {});
+const wearsOf = npc => { if (!WARDROBE) return ''; const d = dressFor(npc, WARDROBE, {}); return d.outfit ? ` · wears ${d.name}${d.colour ? ' (' + (WARDROBE.palette[d.colour]?.name || d.colour).toLowerCase() + ')' : ''}` : ''; };
 
 const q = new URLSearchParams(location.search);
 const PLACES = [['farming-village', 'Farming village'], ['market-town', 'Market town'], ['frontier-outpost', 'Frontier outpost'], ['farmstead', 'Farmstead']];
@@ -262,7 +266,7 @@ function drawPerson(tick = false) {
   card.hidden = !p; if (!p) return;
   $('person-name').textContent = p.npc.label;
   const trait = p.npc.trait ? ` · ${DATA.traits[p.npc.trait].label.toLowerCase()}` : '';
-  $('person-now').textContent = `${p.label}${p.inside ? ' (inside)' : ''} — ${clockText(p.from)} to ${clockText(p.to)}${trait}`;
+  $('person-now').textContent = `${p.label}${p.inside ? ' (inside)' : ''} — ${clockText(p.from)} to ${clockText(p.to)}${trait}${wearsOf(p.npc)}`;
   $('follow').textContent = S.follow ? 'Stop following' : 'Follow';
   if (tick && card.dataset.day === String(p.w.day) + p.npc.id + S.weather + S.season) { markNow(p); return; }
   card.dataset.day = String(p.w.day) + p.npc.id + S.weather + S.season;
